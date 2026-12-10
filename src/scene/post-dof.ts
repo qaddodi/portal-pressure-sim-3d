@@ -16,7 +16,7 @@
 //     PASS 2 (full size): the blur blended over the picture by that alpha (a pixel whose texels are in focus has alpha 0 and is not touched at all: `discard`).
 //   - between the two passes of scene.ts the depth is not cleared while the pass runs (the vessels' pass draws nothing once the body has gone), so the depth the pass reads is the figure's.
 //   - the programs fail soft like FXAA's: a driver that refuses one turns the pass off for good (userData.onFail through the shader guard) and the figure is drawn as it was.
-import { DepthTexture, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, UnsignedInt248Type, DepthStencilFormat, Vector2, Vector3, Vector4, WebGLRenderTarget, type PerspectiveCamera, type WebGLRenderer } from 'three';
+import { type Texture, DepthTexture, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, UnsignedInt248Type, DepthStencilFormat, Vector2, Vector3, Vector4, WebGLRenderTarget, type PerspectiveCamera, type WebGLRenderer } from 'three';
 import { LOBULE_SCALE, SIN_SCALE } from './lobule/frames.ts';
 import { LOBULE_T } from './lobule/shots.ts';
 import { useSettings } from '../state/settings.ts';
@@ -333,7 +333,17 @@ export class PostDof {
 
   /** The two passes, with the scene already drawn into `into` (which carries a depth texture): the blur at half size, then over the picture. Leaves `into` as the render target; the caller puts the canvas back. */
   run(gl: Pick<WebGLRenderer, 'render' | 'setRenderTarget'>, into: WebGLRenderTarget): void {
-    if (this.failed || (this.share <= 0 || !into.depthTexture) && this.bandShare <= 0) return;
+    const t = this.blur(gl, into);
+    if (!t) return;
+    this.mix.uniforms.tBlur!.value = t;
+    gl.setRenderTarget(into);
+    gl.render(this.mixScene, this.cam);
+  }
+
+  /** The blur alone (pass 0 and the gather), with the scene already drawn into `into`: the half-size picture whose alpha is each pixel's circle, for the canvas's copy to lay over the
+   *  picture (post-aa.ts COMPOSITE_FS, Mohammad's pick 1A, 10 Dec 2026) in place of the mix into the 4x target. Null when nothing is blurred this frame or a program was refused. */
+  blur(gl: Pick<WebGLRenderer, 'render' | 'setRenderTarget'>, into: WebGLRenderTarget): Texture | null {
+    if (this.failed || (this.share <= 0 || !into.depthTexture) && this.bandShare <= 0) return null;
     // (the depth's part only with a depth texture; the band's on its own otherwise)
     if (!into.depthTexture) (this.gather.uniforms.gate!.value as Vector2).x = 0;
     if (this.bandShare <= 0) (this.gather.uniforms.bandK!.value as Vector4).w = 0;
@@ -347,17 +357,15 @@ export class PostDof {
     this.copy.uniforms.tFrom!.value = into.texture;
     gl.setRenderTarget(this.src!);
     gl.render(this.copyScene, this.cam);
-    if (this.failed) return;
+    if (this.failed) return null;
     const u = this.gather.uniforms;
     u.tSrc!.value = this.src!.texture; u.tDepth!.value = into.depthTexture;
     (u.texel!.value as Vector2).set(1 / into.width, 1 / into.height);
     (u.focus!.value as Vector4).w = DOF_MAX_FRAC * into.height;
     gl.setRenderTarget(this.half);
     gl.render(this.gatherScene, this.cam);
-    if (this.failed) return;   // (a refused gather: nothing is mixed in, the picture stays as drawn)
-    this.mix.uniforms.tBlur!.value = this.half.texture;
-    gl.setRenderTarget(into);
-    gl.render(this.mixScene, this.cam);
+    if (this.failed) return null;   // (a refused gather: nothing is mixed in, the picture stays as drawn)
+    return this.half!.texture;
   }
 
   /** The depth texture the figure's target carries when the pass wants one (post-aa.ts). */

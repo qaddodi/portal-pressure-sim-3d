@@ -23,7 +23,7 @@ import { GASTRIC_VS, gastricShaderSource } from '../ui/tests/endo/gastric-shader
 import { LOBULE_PLATE_FS, LOBULE_PLATE_VS } from '../scene/lobule/plate.ts';
 import { CELLS_FS, CELLS_VS } from '../scene/lobule/hepatocytes.ts';
 import { LOBULE_FIELD_FS, LOBULE_FIELD_VS } from '../scene/lobule/field.ts';
-import { AA_FS, AA_VS, COPY_FS } from '../scene/post-aa.ts';
+import { AA_FS, AA_VS, COPY_FS, COMPOSITE_FS } from '../scene/post-aa.ts';
 import { DOF_COPY_FS, DOF_GATHER_FS, DOF_MIX_FS, DOF_VS } from '../scene/post-dof.ts';
 import { highpSamplers } from '../ui/tests/highp-samplers.js';
 import { createShared } from '../scene/materials/cel.ts';
@@ -106,6 +106,7 @@ export function rawPrograms(fibroText: string): Program[] {
     ...organArtPrograms(),
     lateMaterialProgram('post aa', AA_VS, AA_FS),
     lateMaterialProgram('post copy', AA_VS, COPY_FS),
+    lateMaterialProgram('post composite', AA_VS, COMPOSITE_FS),
     lateMaterialProgram('post dof', DOF_VS, DOF_GATHER_FS),
     lateMaterialProgram('post dof copy', DOF_VS, DOF_COPY_FS),
     lateMaterialProgram('post dof mix', DOF_VS, DOF_MIX_FS),

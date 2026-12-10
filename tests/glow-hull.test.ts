@@ -44,7 +44,7 @@ test('the mask is blurred in two separable passes and laid outside itself, cappe
   const fx = readFileSync('src/scene/glow-fx.ts', 'utf8');
   assert.match(fx, /GLOW_LAYER/); assert.match(fx, /blendEquation: AddEquation/);
   const scene = sceneSource();
-  assert.match(scene, /if \(this\.highlight\.glowing\) this\.glowFx\.run\(gl, into, cam, this\.scene, dpr\)/, 'only while a glow is showing');
+  assert.match(scene, /const glowNext = this\.highlight\.glowing/, 'only while a glow is showing');
 });
 
 test('the glow meshes of a vessel are its own geometry and uniforms, on the glow\'s own layer (never the figure\'s passes), painted by max', () => {

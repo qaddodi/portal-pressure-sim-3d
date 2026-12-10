@@ -98,7 +98,7 @@ test('the scene draws both passes into the texture, then the canvas takes the re
   const at = (s: string) => scene.indexOf(s, scene.indexOf('render(gl: WebGLRenderer)'));
   assert.ok(at('this.post.target(gl)') > 0 && at('gl.setRenderTarget(into)') > at('this.post.target(gl)'));
   assert.ok(at('gl.setRenderTarget(null)') > at('cam.layers.set(VESSEL_LAYER)'), 'the canvas is back only after the vessels');
-  assert.ok(at('this.post.resolve(gl)') > at('gl.setRenderTarget(null)'));
+  assert.ok(at('this.post.resolve(gl, ') > at('gl.setRenderTarget(null)'));
   const stage = readFileSync('src/scene/Stage.tsx', 'utf8');
   assert.match(stage, /const mode = aaMode\(\);/);
   assert.match(stage, /antialias: false/, 'the samples are the target\'s: a multisampled canvas as well would double the memory and add nothing');

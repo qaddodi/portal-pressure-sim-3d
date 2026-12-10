@@ -16,8 +16,9 @@
 // step is the figure drawn to a
 // canvas that lacks them (the artery over the portal vein, the IVC through it, the chevrons' outlines doubled).
 // The same target carries a depth texture, on a laptop or desktop with Settings > Figure depth > depth of field on, for the dive's depth of field (post-dof.ts, after the scene and before this pass).
-import { PostDof } from './post-dof.ts';
-import { LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderTarget, type WebGLRenderer } from 'three';
+import { PostDof, DOF_MIX_FROM, DOF_MIX_TO } from './post-dof.ts';
+import { GLOW_LAY_GLSL } from './glow-fx.ts';
+import { type Texture, LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderTarget, type WebGLRenderer } from 'three';
 
 export type AaMode = 'msaa' | 'fxaa' | 'off';
 
@@ -101,6 +102,37 @@ void main() {
   gl_FragColor = vec4(texture2D(tDiffuse, vUv).xyz, 1.0);
 }`;
 
+// The plain copy with the two over-the-figure blends folded in (Mohammad's pick 1A, 10 Dec 2026, re-audit B8; mock /mnt/project-files/look-fixes-reaudit-10dec/1-msaa-glow.png).
+// The picked vessel's glow lay (glow-fx.ts LAY_FS) and the depth of field's mix (post-dof.ts DOF_MIX_FS) were drawn INTO the 4x multisampled target: a full-screen blend into every sample,
+// which on a tile GPU (the iPhone's) loads the 4x samples back from memory after the glow's and the blur's own targets, and stores and resolves them again. A blend is a straight mix and the
+// resolve an average, so blending once over the resolved pixel is the same picture (within 8-bit rounding: at most 1 of 255). Here the copy does both, in the order they were drawn:
+// the glow over the figure, then the blur over that. The organ glow is not here: its lay is a quad inside the organs' pass, behind the vessels.
+export const COMPOSITE_FS = /* glsl */ `
+uniform sampler2D tDiffuse;
+uniform sampler2D tGlowBlur;   // the glow's blurred mask (premultiplied colour, weight), glow-fx.ts
+uniform sampler2D tGlowMask;   // its sharp mask
+uniform sampler2D tDofBlur;    // the depth of field's half-size gather (colour, circle), post-dof.ts
+uniform vec2 on;               // x: the glow, y: the blur
+varying vec2 vUv;
+${GLOW_LAY_GLSL}
+void main() {
+  vec3 c = texture2D(tDiffuse, vUv).xyz;
+  if (on.x > 0.5) {
+    vec4 g = texture2D(tGlowBlur, vUv);
+    float a = glowLayAlpha(g, texture2D(tGlowMask, vUv).a);
+    if (a > 0.0) c = mix(c, clamp(glowLayColour(g), 0.0, 1.0), min(a, 1.0));   // (clamped as the target's 8 bits clamped the lay's colour and the blender its alpha)
+  }
+  if (on.y > 0.5) {
+    vec4 b = texture2D(tDofBlur, vUv);
+    float w = smoothstep(${DOF_MIX_FROM.toFixed(1)}, ${DOF_MIX_TO.toFixed(1)}, b.a);
+    if (w > 0.0) c = mix(c, b.rgb, w);
+  }
+  gl_FragColor = vec4(c, 1.0);
+}`;
+
+/** What the copy folds in this frame (`PostAA.resolve`): the glow's two textures after its `prepare`, the depth of field's gather after its `blur`. */
+export type Folded = { glow?: { blur: Texture; mask: Texture } | null; dof?: Texture | null };
+
 /** What `PostAA.target` asks of the renderer: the size of its drawing buffer and (when it can say) how many samples a multisampled target may have. */
 export type AaRenderer = Pick<WebGLRenderer, 'getDrawingBufferSize'> & { capabilities?: { maxSamples?: number } };
 
@@ -110,6 +142,9 @@ export class PostAA {
   readonly material: ShaderMaterial;
   /** The plain copy program (MSAA's resolve, and FXAA's own fallback). */
   readonly copyMaterial: ShaderMaterial;
+  /** The copy with the glow and the blur folded in (COMPOSITE_FS): drawn in place of the copy on a frame that has either. */
+  readonly compositeMaterial: ShaderMaterial;
+  private compositeFailed = false;
   private readonly quad = new Scene();
   private readonly cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private readonly mesh: Mesh;
@@ -137,6 +172,12 @@ export class PostAA {
       name: 'post copy', vertexShader: AA_VS, fragmentShader: COPY_FS, depthTest: false, depthWrite: false,
       uniforms: { tDiffuse: { value: null } },
     });
+    this.compositeMaterial = new ShaderMaterial({
+      name: 'post composite', vertexShader: AA_VS, fragmentShader: COMPOSITE_FS, depthTest: false, depthWrite: false,
+      uniforms: { tDiffuse: { value: null }, tGlowBlur: { value: null }, tGlowMask: { value: null }, tDofBlur: { value: null }, on: { value: new Vector2(0, 0) } },
+    });
+    // (a refused composite: the glow and the blur are drawn into the target as before, `folds` false)
+    this.compositeMaterial.userData.onFail = () => { this.compositeFailed = true; };
     // a failure the driver reports on either program is told here by the shader guard (debug/shader-guard.ts `extras`)
     this.material.userData.onFail = () => { this.fxaaFailed = true; };
     this.copyMaterial.userData.onFail = () => { this.copyFailed = true; this.free(); this.onDirect?.(); };
@@ -149,7 +190,7 @@ export class PostAA {
    * Both programs of the pass: the shader guard watches both, and Stage compiles both under the splash (a device with no samples, or a refused program, falls to the
    * other without a compile in the frame).
    */
-  get materials(): ShaderMaterial[] { return [this.material, this.copyMaterial]; }
+  get materials(): ShaderMaterial[] { return [this.material, this.copyMaterial, this.compositeMaterial]; }
 
   /** Whether the next frame goes through the pass (a target, then a resolve onto the canvas). */
   get on(): boolean { return this.mode !== 'off' && !this.copyFailed; }
@@ -170,6 +211,9 @@ export class PostAA {
   private resolver(samples: number): ShaderMaterial {
     return (this.mode === 'fxaa' || (this.mode === 'msaa' && samples === 0)) && !this.fxaaFailed ? this.material : this.copyMaterial;
   }
+  /** Whether this frame's copy can take the glow and the blur (`resolve` with `Folded`): the target goes to the canvas by the plain copy (MSAA, or the copy as FXAA's fallback) and the
+   *  composite program was not refused. Under FXAA the filter must see the glow and the blur, so they are drawn into the target first, as before. */
+  get folds(): boolean { return this.on && !!this.rt && this.resolver(this.rtSamples) === this.copyMaterial && !this.compositeFailed; }
   /** What is drawing the edges now, for `?perf` and the tests: `aa` ('MSAA 4x', 'FXAA', 'none'), the target's size and its samples. */
   describe(): { aa: string; samples: number; width: number; height: number } {
     const samples = this.rtSamples, w = this.rt?.width ?? 0, h = this.rt?.height ?? 0;
@@ -201,9 +245,15 @@ export class PostAA {
   }
 
   /** The pass: the texture the scene was drawn into, taken onto the canvas. Call with the render target already back on the canvas. */
-  resolve(gl: Pick<WebGLRenderer, 'render'>): void {
+  resolve(gl: Pick<WebGLRenderer, 'render'>, fold?: Folded): void {
     if (!this.rt) return;
-    const m = this.resolver(this.rtSamples);
+    const glow = fold?.glow ?? null, dof = fold?.dof ?? null;
+    const m = (glow || dof) && this.folds ? this.compositeMaterial : this.resolver(this.rtSamples);
+    if (m === this.compositeMaterial) {
+      const u = m.uniforms;
+      u.tGlowBlur!.value = glow?.blur ?? this.rt.texture; u.tGlowMask!.value = glow?.mask ?? this.rt.texture; u.tDofBlur!.value = dof ?? this.rt.texture;
+      (u.on!.value as Vector2).set(glow ? 1 : 0, dof ? 1 : 0);
+    }
     m.uniforms.tDiffuse!.value = this.rt.texture;
     this.mesh.material = m;
     gl.render(this.quad, this.cam);

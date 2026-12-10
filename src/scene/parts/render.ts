@@ -93,14 +93,25 @@ export const renderPart = scenePart<CelScene>()({
     gl.autoClear = false;
     if (!dof) { gl.clearDepth(); gl.clearStencil(); }   // (the stencil goes with the depth; every bit has one owner whichever way, scene/compositor.ts)
     cam.layers.set(PASSES.vessels.layer);
-    // (nor pass 2 when the glow lays over it next: the lay reads its own textures, never this target's)
-    const glowNext = this.highlight.glowing;
-    if (glowNext) drawUnresolved(into, () => gl.render(this.scene, cam));
+    // THE GLOW AND THE BLUR GO OVER THE RESOLVED PICTURE (Mohammad's pick 1A, 10 Dec 2026, re-audit B8): the canvas's copy lays them (post-aa.ts COMPOSITE_FS), so neither blends into the
+    // 4x samples and the iPhone's tile GPU never loads them back for it. The same picture within 8-bit rounding (a blend is a straight mix, the resolve an average). Where the copy cannot take
+    // them (FXAA, which must see them, or a refused composite) they are drawn into the target as before. With both on the glow is laid into the target first, because the blur is made from
+    // the picture with the glow in it (its order before); the blur still goes over in the copy.
+    const glowNext = this.highlight.glowing, blurNext = !!into && (dof || band), fold = !!into && this.post.folds;
+    const glowInto = glowNext && (!fold || blurNext);
+    // (nor pass 2 when the glow lays into it next: the lay reads its own textures, never this target's)
+    if (glowInto) drawUnresolved(into, () => gl.render(this.scene, cam));
     else gl.render(this.scene, cam);
     lap('render: pass 2, vessel layer');
     if (sp && into) { confine(into, null); gl.setRenderTarget(into); }
-    if (glowNext) this.glowFx.run(gl, into, cam, this.scene, dpr);   // (the picked vessel's glow: its mask, blurred, over the figure outside it)
-    if (into) { if (dof || band) this.post.dof.run(gl, into); gl.setRenderTarget(null); this.post.resolve(gl); }
+    // (the picked vessel's glow: its mask, blurred, over the figure outside it)
+    if (glowInto) this.glowFx.run(gl, into, cam, this.scene, dpr);
+    else if (glowNext) this.glowFx.prepare(gl, cam, this.scene, dpr);
+    if (into) {
+      const blurred = blurNext ? (fold ? this.post.dof.blur(gl, into) : (this.post.dof.run(gl, into), null)) : null;
+      gl.setRenderTarget(null);
+      this.post.resolve(gl, fold ? { glow: glowNext && !glowInto ? this.glowFx.folded : null, dof: blurred } : undefined);
+    }
     lap('render: glow, blur, resolve');
     gl.autoClear = ac;
     cam.layers.mask = mask;

@@ -9,7 +9,7 @@
 //
 // Two instances, one pipeline. The vessels' (`run`, GLOW_LAYER): mask, blur and lay after the figure's two passes, over the figure. The organs' (ORGAN_GLOW_LAYER, `prepare` before the figure's first pass, and `figure`, the
 // lay as a quad IN the figure at the organ's own place in its draw order, behind the vessels): the same blur, so the organ's glow is a true distance fall-off (a Gaussian of the organ's silhouette), not stacked hulls.
-import { AddEquation, Color, CustomBlending, DataTexture, HalfFloatType, LinearFilter, Mesh, NoBlending, OneFactor, OneMinusSrcAlphaFactor, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, SrcAlphaFactor, UnsignedByteType, Vector2, WebGLRenderTarget, ZeroFactor, type Camera, type TextureDataType, type WebGLRenderer } from 'three';
+import { AddEquation, Color, CustomBlending, DataTexture, HalfFloatType, LinearFilter, Mesh, NoBlending, OneFactor, OneMinusSrcAlphaFactor, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, SrcAlphaFactor, UnsignedByteType, Vector2, WebGLRenderTarget, ZeroFactor, type Camera, type Texture, type TextureDataType, type WebGLRenderer } from 'three';
 import { layerListsOf } from './compositor.ts';
 import { BLUR_TAPS, GLOW_A_MAX, GLOW_GAIN, GLOW_LAYER, GLOW_SIGMA, blurTaps } from './glow.ts';
 import { glslNum as F } from './cel-glsl.ts';
@@ -34,19 +34,29 @@ void main() {
   gl_FragColor = s / ws;
 }`;
 
-export const LAY_FS = /* glsl */ `varying vec2 vUv;
-uniform sampler2D tBlur;   // the blurred mask (premultiplied colour, weight)
-uniform sampler2D tMask;   // the sharp mask
-void main() {
-  vec4 g = texture2D(tBlur, vUv);
+/** The lay's arithmetic, one text for the two programs that lay the glow: LAY_FS (into the figure's target: FXAA, a refused composite, the glow with the blur, the organs' glow) and
+ *  post-aa.ts COMPOSITE_FS (over the resolved picture, Mohammad's pick 1A, 10 Dec 2026). `g` is the blurred mask, `maskA` the sharp mask's alpha. */
+export const GLOW_LAY_GLSL = /* glsl */ `
+float glowLayAlpha(vec4 g, float maskA) {
   // INSIDE IS COVERAGE, NOT OPACITY (23 Nov, white blobs where a picked shunt fades into the cava): the mask's alpha is the vessel's alpha times its pick weight, so a translucent part (a join into the receded cava, 0.45) was only half 'inside' and half the halo, lifted
   // toward white on the dark looks, was laid over the vessel's own body. Any pixel the vessel covers at all keeps the halo off it; the halo's strength still comes from the blurred mask, so it eases in with the pick as before (the organs' lay has always been this one).
-  float inside = step(0.5 / 255.0, texture2D(tMask, vUv).a);
+  float inside = step(0.5 / 255.0, maskA);
   float a = clamp(g.a * ${F(GLOW_GAIN)}, 0.0, ${F(GLOW_A_MAX)}) * (1.0 - inside);
   // a hair of noise so the soft tail never steps in an 8-bit canvas
   a += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0 * step(0.004, a);
+  return a;
+}
+vec3 glowLayColour(vec4 g) { return g.rgb / max(g.a, 1e-4); }`;
+
+export const LAY_FS = /* glsl */ `varying vec2 vUv;
+uniform sampler2D tBlur;   // the blurred mask (premultiplied colour, weight)
+uniform sampler2D tMask;   // the sharp mask
+${GLOW_LAY_GLSL}
+void main() {
+  vec4 g = texture2D(tBlur, vUv);
+  float a = glowLayAlpha(g, texture2D(tMask, vUv).a);
   if (a <= 0.0) discard;
-  gl_FragColor = vec4(g.rgb / max(g.a, 1e-4), a);
+  gl_FragColor = vec4(glowLayColour(g), a);
 }`;
 
 /** The glow's two passes, compiled by the GLSL compile test and the ?gl page (src/debug/gl-auto.ts reads this). */
@@ -137,6 +147,10 @@ export class GlowFx {
     this.lay.uniforms.tBlur!.value = b.texture; this.lay.uniforms.tMask!.value = mask.texture;
     gl.setRenderTarget(target); gl.setClearColor(clear, clearA); gl.autoClear = ac;
   }
+
+  /** The glow's two textures after `prepare` (the blurred mask and the sharp one), for the canvas's copy to lay over the resolved picture (post-aa.ts COMPOSITE_FS, the lay's same arithmetic;
+   *  Mohammad's pick 1A, 10 Dec 2026) in place of `layOver` into the 4x target. */
+  get folded(): { blur: Texture; mask: Texture } | null { return this.b && this.mask ? { blur: this.b.texture, mask: this.mask.texture } : null; }
 
   /** Step 3: the lay over what `into` holds now (the canvas's texture, or null for the canvas itself), after `prepare`. */
   layOver(gl: WebGLRenderer, into: WebGLRenderTarget | null): void {
