@@ -1,7 +1,7 @@
 // A device's solid body on the screen, as the room the labels keep clear of (the labels are over every device; they never draw under one, and nothing cuts them): the tube rings' centres projected.
 import { Vector3 } from 'three';
 import type { Ring } from '../tube-rings.ts';
-import type { Pt, ScreenEnv } from './screen.ts';
+import { projectorOf, type Pt, type ScreenEnv } from './screen.ts';
 import type { Box } from '../../labels/geometry.ts';
 import { TUBE_CLAIM_CAP, addClaim } from '../../labels/probe-claims.ts';
 
@@ -15,10 +15,11 @@ export function ringsClaims(env: ScreenEnv, runs: readonly RingRun[], sc: number
   // (A box per `stride` px of the tube's own length on screen, up to TUBE_CLAIM_CAP of them: a box every five rings met the 12-box cap of the probe's list 70 rings down a 300-ring shaft, so the lower
   //  shaft, where "Varices 0.3" stands, was never claimed (3 Dec 2026).)
   let n = 0, x0 = 0, y0 = 0, r0 = 0, xe = 0, ye = 0, re = 0, len = 0;
+  const project = projectorOf(env);   // (thousands of rings down a shaft: the figure's place read once, not once a ring)
   for (const run of runs) for (let i = run.from; i <= run.to; i++) {
     const g = run.rings[i];
     if (!g) continue;
-    env.project(V.copy(g.c), P);
+    project(V.copy(g.c), P);
     const r = g.r * sc;
     if (n === 0) { x0 = P.x; y0 = P.y; r0 = r; len = 0; }
     else len += Math.hypot(P.x - xe, P.y - ye);

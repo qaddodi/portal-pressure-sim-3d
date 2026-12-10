@@ -157,6 +157,44 @@ const CLEAR_AT = [], FRESH_AT = [];   // (indexes into PLACE_POSES, written in p
 
 // What probePose's options stand for while one search runs (set by setSearch; the search is never nested).
 let cG = null, cR = 0, cAway = false, cW = 0, cH = 0, cCards = NO_LIST, cAvoid = NO_LIST, cBusy = NO_LIST, cKeep = 0, cKeepReach = 0, cKeepRev = false, cSlack = 0, cK = 1, cBase = 0, cD0 = 0;
+// The drawings' points, read once a search (busyBoth): the search weighs some 5000 points at each of its 24 places (iPhone ?perf at 217769e4: the Doppler's first place was 42 ms,
+// 20 ms in node, tests/first-open-spikes.test.ts). A place's body and its whole count are one walk, and a point beyond the place's reach of the gate is passed over at one compare.
+let NEAR = new Float64Array(0), nearN = 0, nearOf = null;
+const BOTH = [0, 0];
+function readBusy() {
+  if (nearOf === cBusy) return;   // (read again by every fitPoseInto / probePoseInto: the caller fills one list in place)
+  nearOf = cBusy; nearN = cBusy.length;
+  if (NEAR.length < nearN * 5) NEAR = new Float64Array(Math.max(nearN * 5, NEAR.length * 2));
+  for (let i = 0, j = 0; i < nearN; i++, j += 5) {
+    const b = cBusy[i], q = b[2] === undefined ? 0 : b[2];
+    // (x, y, q, k, and how near the point can be to any place's body or line of sight: its distance from the gate less twice its own half-width)
+    NEAR[j] = b[0]; NEAR[j + 1] = b[1]; NEAR[j + 2] = q; NEAR[j + 3] = b[3] === undefined ? 1 : b[3]; NEAR[j + 4] = Math.hypot(b[0] - cG[0], b[1] - cG[1]) - 2 * q;
+  }
+}
+/**
+ * busyAt(..., false) and busyAt(..., true) for the place at `ang`, `D`, in one walk, in the list's own order, so the counts are busyAt's to the bit. A point counts for the body only inside
+ * (-3 - q .. LEN + q) along and HALF + q + 3 across it, and for the line of sight only short of D and within 4 + q of it, so none farther from the gate than D + (LEN + HALF) * size + 6 + 2q
+ * does: it is passed over.
+ */
+function busyBoth(ang, D) {
+  BOTH[0] = 0; BOTH[1] = 0;
+  if (!cBusy?.length) return;
+  readBusy();
+  const g = cG, r = cR, size = cK, c = Math.cos(rad(ang)), s = Math.sin(rad(ang)), far = gateAt(r), fx = g[0] + D * c, fy = g[1] + D * s;
+  const reach = D + (PROBE.LEN + PROBE.HALF) * size + 7;
+  let n = 0, nb = 0;
+  for (let j = 0, m = nearN * 5; j < m; j += 5) {
+    if (!(NEAR[j + 4] <= reach)) continue;
+    const x = NEAR[j], y = NEAR[j + 1], q = NEAR[j + 2], k = NEAR[j + 3];
+    const bx = x - fx, by = y - fy, bu = bx * c + by * s, bv = Math.abs(-bx * s + by * c);
+    if (bu >= -3 - q && bu <= PROBE.LEN * size + q && bv <= PROBE.HALF * size + q + 3) { n += k; nb += k; continue; }
+    const dx = x - g[0], dy = y - g[1], u = dx * c + dy * s, v = Math.abs(-dx * s + dy * c);
+    if (u > far + Math.max(0, r) + q && u < D && v <= 4 + q) n += 0.5 * k;
+  }
+  BOTH[0] = n; BOTH[1] = nb;
+}
+/** busyBoth for a test: the counts at one place, read from `o` as the search reads it (tests/doppler-busy-both.test.ts holds them to busyAt's). */
+export function busyCountsAt(o, k, ang, D) { nearOf = null; setSearch(o, k, 0); busyBoth(ang, D); return [BOTH[0], BOTH[1]]; }
 function setSearch(o, k, keep) {
   cG = o.g; cR = o.r === undefined ? 0 : o.r; cAway = o.away === undefined ? false : o.away; cW = o.w; cH = o.h;
   cCards = o.cards === undefined ? NO_LIST : o.cards; cAvoid = o.avoid === undefined ? NO_LIST : o.avoid; cBusy = o.busy === undefined ? NO_LIST : o.busy;
@@ -199,7 +237,7 @@ function fillPose(p, s, D, reach, rev) {
   }
   for (let a = 0; a < cAvoid.length; a++) labB += 0 + overlap(box, cAvoid[a]);
   p.side = s; p.rev = rev; p.reach = reach; p.ang = ang; p.lab = labL + labB;
-  p.busy = busyAt(cG, ang, D, cR, cBusy, cK); p.body = busyAt(cG, ang, D, cR, cBusy, cK, true);
+  busyBoth(ang, D); p.busy = BOTH[0]; p.body = BOTH[1];
   p.phi = phi; p.D = D; p.k = cK; p.cost = off + hidden; p.clear = off + hidden === 0; p.seen = seen; p.headOff = undefined; p.none = undefined;
 }
 /** The four poses at one distance and reach (each side, each end) from PLACE_POSES[n]; the next free index. */
@@ -290,6 +328,7 @@ function search(o, k, keep, dst) {
  * toward the probe, degrees), D (gate to face, px), box (the body), lab, busy, clear, headOff (only the marks fit: the head fades) }.
  */
 export function probePoseInto(out, o) {
+  nearOf = null;
   search(o, o.k === undefined ? 1 : o.k, o.keep === undefined ? 0 : o.keep, out);
   return out;
 }
@@ -315,6 +354,7 @@ export const ZOOMED_OUT = 0.6;
  *  the size one step up could fit only while it stands smaller, and it swung between the two (iPhone, Tests › Doppler, 20 Oct).
  *  Written into `out` (makeProbePose), which it returns, with k, its size; nothing is made. o is probePoseInto's, and sc, keepK. */
 export function fitPoseInto(out, o) {
+  nearOf = null;
   const sc = o.sc === undefined ? 1 : o.sc, keepK = o.keepK || 1, keep = o.keep === undefined ? 0 : o.keep;
   let best = FIT_A, cur = FIT_B;
   search(o, 1, keepK === 1 ? keep : 0, best);

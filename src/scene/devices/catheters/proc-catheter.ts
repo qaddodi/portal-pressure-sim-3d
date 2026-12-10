@@ -265,7 +265,9 @@ export class ProcCatheter {
     if (this.liveSeen === this.r3.liveVersion()) return false;
     this.liveSeen = this.r3.liveVersion();
     this.shaftAt = -1;
-    if (this.active) this.set(this.last);
+    // (only a catheter on the figure is laid again and asks for a frame: one made ahead and parked (scene/prepare.ts) is laid at its first `set`)
+    if (!this.active) return false;
+    this.set(this.last);
     return true;
   }
 

@@ -121,6 +121,8 @@ function esoCentre(): CentreGrid | null {
   try { eso = bakeGeometry(ORGAN_MESHES.stomach!()); } catch { return null; }   // (not loaded yet: asked again at the next pose)
   return eso;
 }
+/** Bakes the oesophagus's middle and the way's sideways shift ahead of the first scope or band (scene/prepare.ts): baked at their first ask, 24 ms in node inside that frame. */
+export function prepareEso(): void { esoCentre(); wayShift(0); }
 /** The scope's depth at a scene point: the middle of the oesophagus and stomach there. */
 // (The organ is drawn moved along z by ORGAN_Z (organs/z.ts), but the grid is baked from the raw mesh: the scope ran 0.06 in front of the oesophagus's real middle, so any turned view slid it off the tube
 //  (owner, 20 Nov 2026: "the scope is NOT inside the esophagus"). The middle is the placed organ's: the raw middle plus the organ's own shift.)

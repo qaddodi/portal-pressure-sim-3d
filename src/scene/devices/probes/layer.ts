@@ -5,7 +5,7 @@ import type { CelShared } from '../../materials/cel.ts';
 import type { Palette } from '../../palette.ts';
 import { DopplerProbe } from './doppler-probe.ts';
 import { FibroProbe } from './fibro-probe.ts';
-import { EndoScope, type EusDrive, type ScopeDrive } from './scope.ts';
+import { EndoScope, prepareEso, type EusDrive, type ScopeDrive } from './scope.ts';
 import { glueTarget3 } from '../glue-cast.ts';
 import { useProbes, type FibroOrgan } from './state.ts';
 import type { ScreenEnv } from './screen.ts';
@@ -81,6 +81,19 @@ export class ProbeLayer {
     const env = this.env.screen!, sp = this.scope.coverRuns();
     this.claim.length = 0; dd.footprint(this.claim); if (sp && sp.alpha >= 0.95) ringsClaims(env, sp.runs, basisAt(env, sp.at, this.cb).sc, this.claim); const cc = this.env.catheter?.(); if (cc && cc.alpha >= 0.95) ringsClaims(env, cc.runs, basisAt(env, cc.at, this.cb).sc, this.claim); probeClaims.set(this.claim);   // (the labels and callouts keep clear of the settled probe)
     dp.on = dd.overlay && dd.shown > 0; dp.alpha = dd.shown; dp.shut = dd.sampleShut; dp.lines.set(dd.lines);
+  }
+
+  /**
+   * What the devices bake at their first use, made ahead in the quiet background (scene/prepare.ts): each organ's edge mask the FibroScan probe rests on (19 ms in node, inside the frame
+   * the probe first came up) and the oesophagus's middle the scope and the bands travel on (24 ms). Asked with a line that meets nothing: only the bake is wanted.
+   */
+  prepareJobs(): [string, () => void][] {
+    const at = new Vector3(), aim = new Vector3(1, 0, 0), out = new Vector3();
+    return [
+      ...(['liver', 'spleen'] as const).map((organ): [string, () => void] => [`organ edge ${organ}`, () => { this.env.organEdge?.(organ, at, aim, out); }]),
+      ['oesophagus middle', prepareEso],
+      ...(this.env.screen ? [['doppler place search', () => { this.doppler.prepare(this.env.screen!); }] as [string, () => void]] : []),
+    ];
   }
 
   /** Every device object, for the scene's look and phone switches. */

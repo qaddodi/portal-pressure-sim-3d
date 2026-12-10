@@ -2,7 +2,7 @@
 // Part of CelScene (scene.ts): these methods are mixed into the class, so `this` is the scene. Moved from scene.ts as they were.
 import { edgeOnLine, maskOf } from '../devices/probes/organ-edge.ts';
 import { stamp } from '../../boot/timeline.ts';
-import { Box3 } from 'three';
+import { Box3, Vector3 } from 'three';
 import { NETWORK, NETWORK_BY_ID } from '../vessels/network.ts';
 import { PresenceTracks } from '../vessels/presence-track.ts';
 import { FeederLives } from '../vessels/feeder-live.ts';
@@ -188,6 +188,8 @@ export const buildPart = scenePart<CelScene>()({
       catheter: () => this.procs.coverRuns(),
       screen: {
         project: (p, out) => this.rig.project(this.body.localToWorld(p.clone()), out),
+        // (localToWorld brought the body's world matrix up to date for every point: 5 ms of the Doppler's first look round its gate in node)
+        projector: () => { this.body.updateWorldMatrix(true, false); const m = this.body.matrixWorld, v = new Vector3(); return (p, out) => this.rig.project(v.copy(p).applyMatrix4(m), out); },
         size: () => this.rig.stageSize,
         cards: () => probeCards(),
         avoid: () => probeAvoid(),

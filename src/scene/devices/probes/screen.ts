@@ -7,10 +7,14 @@ import { Vector3 } from 'three';
 export interface Box { x0: number; y0: number; x1: number; y1: number }
 export interface Pt { x: number; y: number }
 
+/** `project` for a run of points in one go: the scene's projector when it has one (the figure's place read once), else `project` itself. */
+export const projectorOf = (env: ScreenEnv): ((p: Vector3, out: Pt) => Pt) => env.projector?.() ?? ((p, out) => env.project(p, out));
 /** What the scene gives the devices: the screen map and the boxes to keep off. The layer is built without it in tests (the devices then keep the 2D numbers at figure scale 1). */
 export interface ScreenEnv {
   /** Where a scene point is on the stage now, CSS px (the figure's own transform included). */
   project(p: Vector3, out: Pt): Pt;
+  /** `project` for many points in one go (the Doppler's look round the gate, thousands of points): the figure's place is read once, not once a point. Same numbers as `project`. */
+  projector?(): (p: Vector3, out: Pt) => Pt;
   /** The stage's size, CSS px. */
   size(): { w: number; h: number };
   /** The pieces that cover the figure: the slide's cards, the Tests card, the bars (blockers.js BLOCKER_SEL, padded as the 2D probe pads them). */

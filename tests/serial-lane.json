@@ -14,6 +14,7 @@
   "tests/skin-mesh.test.ts",
   "tests/slide-change-repeat-step.test.ts",
   "tests/tamponade-soft-balloon.test.ts",
-  "tests/skin-baked.test.ts"
+  "tests/skin-baked.test.ts",
+  "tests/first-open-spikes.test.ts"
  ]
 }

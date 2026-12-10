@@ -26,7 +26,7 @@ import type { LookId } from '../../palette.ts';
 import { LOOKS } from '../../../looks/looks.ts';
 import { DOP_BODY_PX, DOP_INK, DOP_RIM_PX, mixHex } from '../edges.ts';
 import { BANDS, BEAD, CABLE, SEAMS, SEAM_INK_PX, SEAM_SOFT, SEAM_SOFT_PX, SWATCH, bodyStations, cableAt, radiusAt, stations, type Station } from './probe-shape.ts';
-import { basisAt, newBasis, toPlate, toScreen, towardCamera, type Basis, type Box, type Pt, type ScreenEnv } from './screen.ts';
+import { basisAt, newBasis, projectorOf, toPlate, toScreen, towardCamera, type Basis, type Box, type Pt, type ScreenEnv } from './screen.ts';
 import type { DopplerSeg } from './state.ts';
 import { addClaim, addStroke } from '../../labels/probe-claims.ts';
 
@@ -290,6 +290,25 @@ export class DopplerProbe {
     return f;
   }
 
+  /**
+   * The place search run once ahead on the portal vein as the screen stands, its answer thrown away (scene/prepare.ts): the first runs of the search are the code's first, 5 to 10 ms in node of the
+   * Doppler's first frames even with the drawings read once (tests/first-open-spikes.test.ts). The probe's own state is left as it was; its lists are written again by the next real search.
+   */
+  prepare(env: ScreenEnv): void {
+    const g = gateOf('PV_TRUNK', 0.5, { p: new Vector3(), t: new Vector3(), r: 0 });
+    if (!g) return;
+    const kept = this.gate3.clone();
+    try {
+      this.gate3.copy(g.p);
+      const B = basisAt(env, g.p, newBasis()), ts = toScreen(B, g.t.x, g.t.y, { x: 0, y: 0 }), tl = Math.hypot(ts.x, ts.y) || 1, size = env.size();
+      const busy = this.busyAround(env, B, 'PV_TRUNK', PROBE.GAP + PROBE.LEN + 140, []);
+      const o = { ...this.opt, g: [B.ox, B.oy], t: [ts.x / tl, ts.y / tl], r: g.r * B.sc, away: false, w: size.w, h: size.h, cards: env.cards(), keep: 0, keepK: 1,
+        sc: B.sc / UNITS_PER_SCENE, avoid: [], busy, ban: [], lock: false, slack: SLACK };
+      // (three runs: a script engine compiles a function for speed only once it has run a few times; the first real place is then the code's fourth)
+      for (let i = 0; i < 3; i++) fitPoseInto(makeProbePose(), o);
+    } finally { this.gate3.copy(kept); }
+  }
+
   /** Steps the probe toward what is asked (on a vessel, or away); true while it moves. `env`: the screen (the scene's); without it the probe keeps the 2D numbers at the figure's scale. `nowMs`: the clock. */
   update(dtMs: number, on: boolean, edge: string, seg: DopplerSeg, env: ScreenEnv | null = null, nowMs = 0): boolean {
     return env ? this.stepScreen(dtMs, nowMs, on, edge, seg, env) : this.stepFigure(dtMs, on, edge, seg);
@@ -333,7 +352,7 @@ export class DopplerProbe {
   // ── with a screen: the 2D probe's own rules ──
   private busyAround(env: ScreenEnv, B: Basis, id: string, R: number, out: number[][]): number[][] {
     let n = 0;
-    const g = this.gate3, rs = R / B.sc + 0.1, p = this.tmp, pt = this.sm;
+    const g = this.gate3, rs = R / B.sc + 0.1, p = this.tmp, pt = this.sm, project = projectorOf(env);
     for (const v of NETWORK) {
       if (v.pts.length < 2) continue;
       // the vessel the probe samples counts too, but only where it is away from the gate: its own course right at the gate is what the line of sight meets, and further along a stent or a vein runs under a probe standing
@@ -347,7 +366,7 @@ export class DopplerProbe {
       let lx = NaN, ly = NaN;
       for (let i = 0; i < v.pts.length; i++) {
         const a = v.pts[i]!;
-        env.project(p.set(a[0], a[1], g.z), pt);
+        project(p.set(a[0], a[1], g.z), pt);
         if (Math.abs(pt.x - B.ox) >= R + q || Math.abs(pt.y - B.oy) >= R + q) { lx = NaN; continue; }
         if (own && Math.hypot(pt.x - B.ox, pt.y - B.oy) < OWN_CLEAR + q) { lx = NaN; continue; }
         if (!Number.isNaN(lx)) {

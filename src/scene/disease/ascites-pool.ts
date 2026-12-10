@@ -64,7 +64,9 @@ export function crossings(poly: readonly [number, number][], x: number): [number
 }
 
 /** The wall's bulge step (half units, 0..68) for a shown volume (stage-transitions.js drawAscites: u * 34, in halves). */
-export const bulgeStep = (ml: number): number => Math.round(Math.min(1, Math.max(0, ml / 8500)) * 34 * 2);
+/** The last of the belly's fluid steps (bulgeStep: 0 .. BULGE_STEPS). */
+export const BULGE_STEPS = 34 * 2;
+export const bulgeStep = (ml: number): number => Math.round(Math.min(1, Math.max(0, ml / 8500)) * BULGE_STEPS);
 
 /** The colour and alpha of the fluid `d` 2D units under its surface (veins-gl.js fluidAt, straight alpha): `ink` rgb 0..1 and its opacity `a` at depth. */
 export function fluidTone(ink: readonly [number, number, number], a: number, d: number): [number, number, number, number] {

@@ -15,17 +15,21 @@ import { VeinStent, canStent } from '../devices/stent/vein-stent.ts';
 import { OSTIUM_U } from './ostium.ts';
 import { Tamponade } from '../devices/balloons/tamponade.ts';
 import { tamponadeAt } from '../devices/balloons/tamponade-shape.ts';
+import { tubeLine } from '../devices/balloons/tamponade-path.ts';
+import { BULGE_STEPS, polyOf } from '../disease/ascites-pool.ts';
 import { ParacentesisNeedle } from '../devices/paracentesis.ts';
 import { dipsFrame, paracentesisAt, paracentesisFluidAt } from './instrument-frames.ts';
 import { Bands } from '../devices/bands.ts';
 import { GlueCast } from '../devices/glue-cast.ts';
 import type { ScopeDrive } from '../devices/probes/scope.ts';
-import { procFrame as procFrameJs, specOf } from './copied/proc-anim.js';
+import { procFrame as procFrameJs, specOf, PROCS, MEASURES, GRAFTS, ENDO, PLUGS } from './copied/proc-anim.js';
 import { setDrawnDiameter } from '../../engine/tract-override.ts';
 import { TRACT_EDGE, TRACT_RELEASE_MS, TRACT_STENT_MM, tractDiameter, tractEdgeOf, tractTimes } from './tract.ts';
 import './instrument-specs.ts';   // (registers EVL, tamponade, DIPS, DSRS and paracentesis in the procedure table)
 import { CATH_END } from './copied/cath-arrival.js';
 import { type StepClock, makeStepClock, aim as aimClock, stepClock, landed } from './step-clock.ts';
+/** Every procedure in the table, for the catheters made ahead (prepareJobs). */
+const PREPARED_KINDS: readonly string[] = [PROCS, MEASURES, GRAFTS, ENDO, PLUGS].flatMap((t) => Object.keys(t as object));
 
 const procFrame = procFrameJs as (kind: string, t: number, stops?: Record<string, [number, number]> | null, into?: object | null, from?: number) => Rec;
 /** How a procedure's devices leave when the slide is left (2D presenter-lapse.js cathOut): the balloon and the column to nothing in 400 ms, the whole device's opacity in 650 ms, in place. */
@@ -125,6 +129,28 @@ export class ProcedureLayer {
   /** The scope's glue (Endoscopy › Stomach): the same cast the EUS glue leaves, with no coil, played once on the clock (ms since the button). */
   private egd: { t: number } | null = null;
   constructor(shared: CelShared) { this.shared = shared; this.group.name = 'procedures'; this.tamponade = new Tamponade(shared); this.group.add(this.tamponade.group); this.paracentesis = new ParacentesisNeedle(shared); this.group.add(this.paracentesis.group); this.bands = new Bands(shared); this.group.add(this.bands.group); this.glue = new GlueCast(shared); this.group.add(this.glue.group); }
+
+  /**
+   * Each procedure's catheter made ahead, parked, one a job (scene/prepare.ts, run in the quiet background after the first picture):
+   * made at the first play it held that frame 10 to 50 ms in node (its tube written along the whole route, tests/first-open-spikes.test.ts).
+   * A parked catheter costs a frame nothing: it is laid again for a new width only once it is on the figure (ProcCatheter.setLive).
+   */
+  prepareJobs(): [string, () => void][] {
+    // (one catheter a route and balloon: kinds that share both share it)
+    const seen = new Set<string>();
+    return PREPARED_KINDS.flatMap((k): [string, () => void][] => {
+      const rk = this.routeKindOf(k), key = `${rk}|${(specOf(k) as { balloonSpan?: string } | null)?.balloonSpan ?? ''}`;
+      if (!rk || seen.has(key)) return [];
+      seen.add(key);
+      return [[`catheter ${k}`, () => { if (!this.gone) this.catheterFor(k); }]];
+    }).concat([
+      // (the tamponade tube's line on the stomach mesh: its GE junction found from the mesh, 256 ms in node inside the balloon's first frame)
+      ['tamponade line', () => { tubeLine(); }],
+      // (the belly's outline at each of its 69 fluid steps: the paracentesis needle meets the wall at the volume it drains to, a new step every few frames, 10 to 14 ms the first time each)
+      ...Array.from({ length: BULGE_STEPS + 1 }, (_, i): [string, () => void] => [`belly outline ${i}`, () => { polyOf(i); }]),
+    ]);
+  }
+  private gone = false;
 
   /** Every object the layer draws, for the scene's look and phone switches and for disposal. */
   get objects() { return [...this.caths.values()].flatMap((c) => c.objects); }
@@ -473,5 +499,12 @@ export class ProcedureLayer {
   }
 
   private shapeSeen = -1;
-  dispose(): void { this.tractMm = 0; this.tractDriven = false; setDrawnDiameter(this.tractEdge, 0); for (const o of this.objects) o.dispose(); for (const s of this.stents.values()) s.dispose(); for (const s of this.veinStents.values()) s.dispose(); this.tamponade.dispose(); this.paracentesis.dispose(); this.bands.dispose(); this.glue.dispose(); }
+  dispose(): void {
+    this.gone = true;
+    this.tractMm = 0; this.tractDriven = false; setDrawnDiameter(this.tractEdge, 0);
+    for (const o of this.objects) o.dispose();
+    for (const s of this.stents.values()) s.dispose();
+    for (const s of this.veinStents.values()) s.dispose();
+    this.tamponade.dispose(); this.paracentesis.dispose(); this.bands.dispose(); this.glue.dispose();
+  }
 }

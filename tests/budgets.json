@@ -36,5 +36,6 @@
   "tests/skin-live-holes.test.ts": { "EXTRA_HOLE_MAX": 0.02 },
   "tests/smooth-calibre.test.ts": { "SLOPE_MAX": 0.25 },
   "tests/vessel-wobble.test.ts": { "LATERAL_MAX_R": 0.15, "TURN_MAX_DEG": 1.5, "RADIUS_STEP_MAX": 0.04 },
-  "tests/wide-figure-fills-room.test.ts": { "GLASS_SHRINK_MAX": 0.1 }
+  "tests/wide-figure-fills-room.test.ts": { "GLASS_SHRINK_MAX": 0.1 },
+  "tests/first-open-spikes.test.ts": { "FIRST_OPEN_FRAME_MAX_MS": 15 }
 }
