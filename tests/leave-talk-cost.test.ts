@@ -7,8 +7,10 @@ const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'u
 
 test('the shell never mounts or unmounts the Tests dock on a mode change', () => {
   const shell = read('src/ui/shell/Shell.tsx');
-  assert.ok(!/mode === '(free|deck)' && <TestsLayer/.test(shell), 'TestsLayer is not conditional on the mode');
-  assert.match(shell, /<TestsLayer away=\{mode === 'deck'\} \/>/);
+  assert.ok(!/mode === '(free|deck)' && <Tests(Layer|Slot)/.test(shell), 'the dock is not conditional on the mode');
+  assert.match(shell, /<TestsSlot away=\{mode === 'deck'\} \/>/);
+  // (the slot, once its chunk is in, keeps it mounted: nothing unsets Ready)
+  assert.match(read('src/ui/tests/TestsSlot.tsx'), /return Ready \? createElement\(Ready, props\) : null;/);
 });
 test('in a talk the dock is hidden and keeps no room for the figure', () => {
   assert.match(read('src/ui/tests/tests.css'), /\.t-pos\[data-away="true"\]\s*\{[^}]*visibility: hidden/);

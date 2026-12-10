@@ -149,7 +149,7 @@
 .kd-split-fill[data-i="0"] { background: color-mix(in srgb, var(--text-3) 55%, var(--surface-2)); }
 .kd-split-fill[data-i="1"] { background: color-mix(in srgb, var(--text-3) 80%, var(--surface-2)); }
 .kd-split-fill[data-i="2"] { background: var(--text-2); }
-.kd-split-cut { border-left: 1.5px solid var(--surface-2); opacity: 0; }
+.kd-split-cut { border-left: 1.5px solid var(--surface-2); opacity: 0; transition: opacity var(--d-small) var(--ease); }
 .kd-split-cut[data-on] { opacity: 1; }
 .kd-split-names { position: relative; height: 44px; margin-top: var(--sp-1); }
 .kd-split-name { display: flex; flex-direction: column; white-space: nowrap; }

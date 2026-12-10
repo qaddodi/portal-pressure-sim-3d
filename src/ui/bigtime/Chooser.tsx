@@ -86,7 +86,7 @@ export function Chooser({ data }: { data: Data }) {
             // (a group is drawn while any of it is: one tap hides it all, the next shows it all)
             const shownNow = g.keys.some((k) => !hidden.has(k));
             return (
-              <button key={g.id} type="button" className="bt-mrow" aria-pressed={shownNow} data-off={!shownNow || undefined} aria-label={BT.markRow(g.name, shownNow)} onClick={() => setMarks(g.keys, !shownNow)}>
+              <button key={g.id} type="button" className="bt-row bt-mrow" aria-pressed={shownNow} data-off={!shownNow || undefined} aria-label={BT.markRow(g.name, shownNow)} onClick={() => setMarks(g.keys, !shownNow)}>
                 <span className="bt-tick" aria-hidden="true"><Icon n="check" className="bt-tick-ic" /></span>
                 <span className="bt-name">{g.name}</span>
                 <span className="bt-mark" data-mark={g.mark} aria-hidden="true" />

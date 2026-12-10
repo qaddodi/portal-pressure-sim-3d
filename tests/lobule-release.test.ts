@@ -18,6 +18,7 @@ interface Lob {
   strNow: unknown; strTimes: unknown; marksKey: string; texFront: unknown; awayTimer: unknown;
   lines: { renderOrder: number; parent: unknown } | null; group: unknown;
   strNext: unknown; texSpare: unknown; atlas?: unknown;
+  hep: { mat: { uniforms: Record<string, { value: { addEventListener(n: 'dispose', f: () => void): void } }> } } | null;
   update(on: boolean, under: number, now: number, rate: number, force: boolean): boolean;
 }
 const bitmaps: { open: boolean }[] = [];
@@ -43,7 +44,11 @@ test('out of sight for a while: the rasters go; shown again: the worker paints t
   assert.ok(lob.awayTimer, 'a release is waiting'); assert.equal(clock.stats().timers.length, timers + 1);
   lob.update(false, 0, 0, 1, false); assert.equal(clock.stats().timers.length, timers + 1, 'one timer, not one a frame');
   assert.ok(LOBULE_RELEASE_MS >= 30_000, 'long enough that the next slide on the Lobule finds its rasters');
+  // (the cells' textures go too: about 17 MB the budget table did not count, audit 10 Dec)
+  const cells = new Set(lob.hep ? ['uSd', 'uIds', 'uSeeds'].map((k) => lob.hep!.mat.uniforms[k]!.value) : []), cellsGone = new Set<unknown>();
+  for (const t of cells) t.addEventListener('dispose', () => cellsGone.add(t));
   lob.releaseRasters();
+  assert.equal(cellsGone.size, cells.size, 'the cells\' textures left the GPU');
   assert.equal(lob.releases, 1); assert.equal(lob.strNow, null); assert.equal(lob.strTimes, null); assert.equal(lob.marksKey, '');
   assert.equal(lob.plateIn, true, 'the priming does not start again');
   assert.equal(bitmaps.filter((b) => b.open).length, 0, 'every bitmap was closed');

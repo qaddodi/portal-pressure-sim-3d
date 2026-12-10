@@ -1303,7 +1303,7 @@ export class Lobule3D {
     if (this.awayTimer || !this.plates.available) return;
     this.awayTimer = clock.after(() => { this.awayTimer = null; this.releaseRasters(); }, LOBULE_RELEASE_MS, 'lobule-release');
   }
-  /** Let the lobule's rasters go: the plate, the strands, their times and the zoom window (about 84 MB at the fit).
+  /** Let the lobule's rasters go: the plate, the strands, their times, the zoom window and the cells' textures (about 101 MB at the fit).
    *  Shown again, the worker paints them as for the first plate (a plate still on its way is dropped when it lands). */
   releaseRasters(): void {
     if (!this.plates.available || this.group.visible) return;
@@ -1322,6 +1322,8 @@ export class Lobule3D {
     u.map!.value = this.blankColl; u.mapB!.value = this.blankColl; u.mixB!.value = 0;
     this.crossing = false; this.crossT = 0; this.marksKey = ''; this.plateParams = null;
     this.detail?.reset();
+    // (the cells' textures too, kept on the CPU and sent again when the cells are next drawn)
+    this.hep?.releaseGpu();
     this.syncColl();
     this.releases++;
   }
