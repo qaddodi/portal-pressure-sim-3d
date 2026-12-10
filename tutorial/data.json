@@ -1,6 +1,6 @@
 {
  "note": "Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.",
- "engine": "f19e5b6b8467e3142cb325bb64b07ee2ea0ad95d",
+ "engine": "f27cb44fbce0e0ebcabccb32931104350e5ce5b4",
  "author": "Mohammad Almeqdadi, MD",
  "credit": "© 2026 Mohammad Almeqdadi, MD",
  "numbers": {
@@ -29,11 +29,11 @@
    "pvVel": 39.6
   },
   "pvt-acute": {
-   "pv": 32.3,
-   "whvp": 7.7,
+   "pv": 32.4,
+   "whvp": 7.6,
    "fhvp": 5.6,
-   "hvpg": 2.1,
-   "ppg": 27.2,
+   "hvpg": 2,
+   "ppg": 27.3,
    "ra": 3.3,
    "ivc": 5.1,
    "map": 90.5,
@@ -137,28 +137,28 @@
    "pvVel": 16.3
   },
   "cirr-decomp-tips": {
-   "pv": 16.9,
-   "whvp": 16.9,
-   "fhvp": 8.5,
-   "hvpg": 8.4,
-   "ppg": 8.6,
-   "ra": 5.9,
-   "ivc": 8.3,
-   "map": 82.7,
+   "pv": 16.4,
+   "whvp": 16.3,
+   "fhvp": 8.4,
+   "hvpg": 7.9,
+   "ppg": 8.3,
+   "ra": 5.8,
+   "ivc": 8.1,
+   "map": 82.6,
    "lsm": 48,
-   "pvVel": 37
+   "pvVel": 37.5
   },
   "cirr-hepatofugal": {
-   "pv": 21.1,
-   "whvp": 21.4,
-   "fhvp": 8.5,
-   "hvpg": 12.9,
-   "ppg": 12.8,
-   "ra": 6,
-   "ivc": 8.3,
-   "map": 85.4,
-   "lsm": 44.1,
-   "pvVel": -13
+   "pv": 20.8,
+   "whvp": 21,
+   "fhvp": 8.4,
+   "hvpg": 12.6,
+   "ppg": 12.7,
+   "ra": 5.8,
+   "ivc": 8.1,
+   "map": 85.3,
+   "lsm": 43.7,
+   "pvVel": -11.7
   },
   "gastric-varix": {
    "pv": 27.2,
@@ -168,7 +168,7 @@
    "ppg": 18.1,
    "ra": 7,
    "ivc": 9.1,
-   "map": 85.5,
+   "map": 85.6,
    "lsm": 45.9,
    "pvVel": 15.4
   },
@@ -269,14 +269,14 @@
    "pvVel": 21.4
   },
   "healthy-pv-clot": {
-   "pv": 30.6,
-   "whvp": 6.3,
-   "fhvp": 4,
+   "pv": 30.7,
+   "whvp": 6.2,
+   "fhvp": 3.9,
    "hvpg": 2.3,
-   "ppg": 27.1,
+   "ppg": 27.2,
    "ra": 1.6,
    "ivc": 3.5,
-   "map": 85.4,
+   "map": 85.5,
    "lsm": 5,
    "pvVel": 0
   }

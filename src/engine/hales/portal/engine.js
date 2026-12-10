@@ -298,7 +298,7 @@ const PICARD_SHRINK = 0.7, PICARD_ALPHA_MIN = 1 / 16;
 // A step is a swing when its pressures' change points back along the step before's: their cosine below -SWING_COS.
 const SWING_COS = 0.5;
 const SHARE_E = { shunted: 0, stentQ: 0, sinusoid: 0, share: 0 };   // alloc-rare: made once (slowStep reads its share at once)
-export const HABR_FULL = 1.5;
+export const HABR_FULL = 1.0;
 /** The share of the way a first-order lag of time constant tau closes in t (the exact exponential, never the Euler step min(1, t / tau)): so a long step and many short ones
  *  agree, on every slow process of the disease clock (engine review L2, 3 Dec 2026: eight of them stepped by Euler, the rest exactly). */
 export const lag = (t, tau) => 1 - Math.exp(-t / tau);
@@ -1703,7 +1703,10 @@ export class Engine {
     const kh = 2.0 * (1 - 0.5 * p.cirrhosis) * p.habrStrength;
     // (HABR_FULL: the buffer's answer when nearly all the portal blood is gone, as after a TIPS. The linear term alone raised the artery 1.5 times and left the liver at 42% of its
     // healthy inflow; CT perfusion after TIPS measures the arterial inflow 2.4 times higher and the total unchanged (Preibsch 2017, n 23: 15.9 to 37.7 and 53.5 to 53.4 mL/100 mL/min;
-    // his ruling Q5 A, 3 Dec 2026). Its eighth power leaves a partial loss as it was (a decompensated liver's half: 0.01 more; at the fourth, terlipressin's fall in the
+    // his ruling Q5 A, 3 Dec 2026). 1.5 until 10 Dec 2026, then 1.0 (his pick A, hepatic artery Doppler fit): at 1.5 a compensated liver tripled its arterial flow with a TIPS
+    // (389 to 1224 mL/min), over the published rises. At 1.0 decompensated cirrhosis with a 10 mm TIPS raises it 1.95 times (Patel 2001, n 24: 254 to 508 mL/min, 2.0 times),
+    // its peak systolic velocity 1.59 times (Foshager 1995, n 40: 79 to 131; Ferral 1993, n 19: 77 to 119) and keeps the liver's total inflow at 97% of what it was
+    // (Preibsch: unchanged). Its eighth power leaves a partial loss as it was (a decompensated liver's half: 0.01 more; at the fourth, terlipressin's fall in the
     // gradient dropped under its published 10%, test/plausibility.test.js).)
     const loss = clamp((this.Qpref - Qp) / this.Qpref, 0, 1);
     const ht = 1 + kh * loss + HABR_FULL * p.habrStrength * loss ** 8;

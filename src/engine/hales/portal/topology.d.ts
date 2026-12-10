@@ -120,6 +120,8 @@ export declare const PORTAL_TERRITORY: Set<string>;
 export declare const PORTOSYSTEMIC_EDGES: string[];
 export declare const SPLANCHNIC_ARTERIES: string[];
 export declare const STENT_DOPPLER_K = 2.6;
+export declare const ARTERY_DOPPLER_K = 1;
+export declare const isHepaticArteryProbe: (e: EdgeLike | undefined) => boolean;
 export declare const dopplerK: (e: EdgeLike | undefined) => number;
 export declare const STENT_SITES: {
     proximal: number;

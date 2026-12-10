@@ -123,6 +123,8 @@ export function kidneyTerms(e, k = e.slow.kid) {
   const h = pressure - KID.kH * H - sDrive + KID.betaRenin * renal;
   const b = -KID.kB * (1 - beta1) * ((e.baroMap ?? e.baro) - 1);
   // The natriuretic response to stretch is limited in congestive failure.
+  // (Untreated at cirrhosis 100 % this term is what closes the balance, at a transmural RA of about 10.5: why the atrium reads 10 to 13 there.
+  // Kept by Mohammad's ruling, 10 Dec 2026; the arithmetic and the laws tried are in literature/notes/untreated-ra-overflow.md.)
   const a = Math.tanh((e.raFill() - r.ra) / KID.sA);
   return { h, b, a, N: h + b + a, rpp: e.MAPf - prv, prv };
 }

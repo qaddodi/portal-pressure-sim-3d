@@ -408,7 +408,16 @@ export const SPLANCHNIC_ARTERIES = ['A_SMA', 'A_IMA', 'A_SPL', 'A_LGA'];
 // fades in decompensated cirrhosis (engine.js REFLEX), so a TIPS raises the output 23 % (Colombato 1996: 32 %) and the stent carries 4 % more; at 2.6 the
 // 8 mm stent read 194, over Mitchell's 185.)
 export const STENT_DOPPLER_K = 2.5;
-export const dopplerK = (e) => (e?.kind !== 'shunt' ? 1 / 0.57 : isStent(e) ? STENT_DOPPLER_K : 2);
+// The hepatic arteries (the common hepatic artery and the two lobar arteries, the only arteries the Doppler samples) are read with their own factor,
+// ARTERY_DOPPLER_K, not the portal vein's 1/0.57 (10 Dec 2026, his pick A after the re-audit's A12: with the portal factor a healthy common hepatic artery read
+// 109/35 cm/s). No source gives a peak-to-mean factor for the hepatic artery, so it is fitted, as the stent's is, to the published peak systolic velocities
+// (PubMed abstracts, read 10 Dec 2026): healthy 47.7 (left, Hübner 2005, n 9) and 66 (proximal right, Han 2002, n 17); cirrhosis 69.6 (proper, Popov 2012,
+// n 67: Child A 70.2, C 71.6), 67 (Han) and 65.9 (Hübner); before TIPS 79 (Foshager 1995), 77 (Ferral 1993) and 60.8 (Patel 2001). Paired with the model's
+// probes and patients the ratios average 0.96 to 1.02, so 1: healthy reads 62/20, compensated cirrhosis 63/18, decompensated 87/24. The resistive index is
+// a ratio and does not move (healthy 0.68; published 0.67 to 0.72).
+export const ARTERY_DOPPLER_K = 1;
+export const isHepaticArteryProbe = (e) => e?.kind === 'artery' || !!e?.lobar;
+export const dopplerK = (e) => (e?.kind !== 'shunt' ? (isHepaticArteryProbe(e) ? ARTERY_DOPPLER_K : 1 / 0.57) : isStent(e) ? STENT_DOPPLER_K : 2);
 // Stents: the TIPS, the DIPS and the shunts drawn with the stent tool. Each is sampled by Doppler at its portal end
 // (proximal), its middle and its systemic end (distal). A stent may hold two narrowings (stent-geom.js): an end stenosis, a short
 // pinch at the portal (proximal) or hepatic vein (distal) end (params.stenosisSite, distal by default, where a TIPS usually narrows),
