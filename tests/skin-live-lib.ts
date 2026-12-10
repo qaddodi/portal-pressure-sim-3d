@@ -30,6 +30,10 @@ export function swellOf(d: number, baseD: number, kind: number): number {
 export interface LiveVariant {
   /** the depth hold-out judges the pixel against the arm's capsule at its LIVE width (before b9154a0c) instead of at rest */
   holdoutLive?: boolean;
+  /** the presence dither as it was before the weights of a pixel with no kept arm at all were shared among the kept arms (9 Dec, SVC dot): such a pixel (the pure stub of an arm that is not there) had no weight and was dropped whole */
+  oldPres?: boolean;
+  /** leave the presence dither out of the twin (the pixels it drops are not counted as holes) */
+  noPres?: boolean;
   /** a growing arm that is not there stays in the outline union and the seam pad (before f07a2725) */
   absentInUnion?: boolean;
   /** the depth hold-out of each arm on its own (before 22 Nov, 18:00): a pixel every kept arm holds out (it lies on the stub of an arm that is not there) was dropped. The shipped rule takes it relative to the least-held kept arm (skin/shaders.ts skinSdPx). */
@@ -114,7 +118,13 @@ export function rasterLive(skin: GateSkin, cam: PerspectiveCamera, w: number, h:
       const fragP = [0, 1, 2].map((k) => (l0 * mesh.position[a * 3 + k]! / sw[a]! + l1 * mesh.position[b * 3 + k]! / sw[b]! + l2 * mesh.position[c * 3 + k]! / sw[c]!) * fragW);
       const raw = rawAt(a).map((_, i) => (l0 * rawAt(a)[i]! / sw[a]! + l1 * rawAt(b)[i]! / sw[b]! + l2 * rawAt(c)[i]! / sw[c]!) * fragW);
       const vRest = pc(mesh.restR), vCenW = pc(cenW);
-      const gW = gWKeepOf(raw), wAt = raw.map((r, i) => r * (cs.keep[i] ? 1 : 0) * gW);
+      const gW = gWKeepOf(raw), keptSum = raw.reduce((t, r, i) => t + r * (cs.keep[i] ? 1 : 0), 0), nKept = Math.max(1, cs.keep.filter(Boolean).length);
+      // (skin/shaders.ts wAt: a pixel with no kept arm in it, the pure stub of an arm that is not there, is shared out among the kept arms: its weights would be nothing, and so would its presence)
+      const gHole = variant.oldPres || cs.keep.every(Boolean) ? 0 : Math.max(0, 1 - keptSum * 1e4);
+      const wAt = raw.map((r, i) => r * (cs.keep[i] ? 1 : 0) * gW + (cs.keep[i] ? gHole / nKept : 0));
+      // (the presence dither: the kept arms are all drawn, presence 1 each; skin/shaders.ts `pres`, the tube's own screen pattern)
+      const pres = wAt.reduce((t, w) => t + w, 0);
+      const presDrop = !variant.noPres && pres < 0.999 && ((v) => v - Math.floor(v))(52.9829189 * ((q) => q - Math.floor(q))(fx * 0.06711056 + fy * 0.00583715)) >= pres;
       let swB = 0; for (let i = 0; i < n; i++) swB += wAt[i]! * cs.swell[i]!;
       const wpcAx = wpc(vCenW), inkDev = inkCss(vRest * swB / wpcAx) * dpr, kPx = kM / wpcAx * dpr;
       // skinArmPx
@@ -174,7 +184,7 @@ export function rasterLive(skin: GateSkin, cam: PerspectiveCamera, w: number, h:
       if (!variant.noRescue && sd > band && ref <= -0.5) sd = ref;
       if (!variant.noInkRescue && sd > -0.5 && ref < -(inkDev + 0.5)) sd = ref;
       if (opts?.shade && sd <= band) { const cur0 = shadeBest.get(y * W2 + x); if (!cur0 || fragW < cur0.w) shadeBest.set(y * W2 + x, { w: fragW, p: fragP, k: skinShadeK(kM, wpc(fragW)) }); }
-      const drop = sd > band, key = y * W2 + x, cur = best.get(key) ?? { w: Infinity, lumen: false, ref: false, deep: false };
+      const drop = sd > band || presDrop, key = y * W2 + x, cur = best.get(key) ?? { w: Infinity, lumen: false, ref: false, deep: false };
       cur.ref = cur.ref || ref <= -0.5;
       if (!drop && fragW < cur.w) { cur.w = fragW; cur.lumen = sd <= -0.5; cur.deep = sd > -0.5 && ref < -(inkDev + 0.5); }
       best.set(key, cur);

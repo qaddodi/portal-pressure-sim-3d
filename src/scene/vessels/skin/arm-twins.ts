@@ -114,11 +114,16 @@ export function presentAlpha(w: readonly number[], fades: readonly number[], pre
   return num / Math.max(den, 1e-4);
 }
 
-/** The weights the fragment stage blends by (skin/shaders.ts `wAt`): the mesh's weights shared among the arms that are THERE (`keep` 1), an arm that is not (a closed shunt, a dotted thread: `keep` 0) handing its weight to the others. Every arm kept: the weights as they are.
- *  A pixel whose weight is all in absent arms has nothing to draw (all 0). */
+/**
+ * The weights the fragment stage blends by (skin/shaders.ts `wAt`): the mesh's weights shared among the arms that are THERE (`keep` 1),
+ * an arm that is not (a closed shunt, a dotted thread: `keep` 0) handing its weight to the others.
+ * Every arm kept: the weights as they are. A pixel whose weight is all in absent arms (the pure stub of an arm that is not there) is the kept arms' alike: it is the host's wall seen through the stub's mouth, and with no weight
+ * it had no presence and the dither dropped it whole, a round hole (9 Dec, the dot on the SVC). Continuous: the share nothing is left of, 1 - sum * 1e4, goes to the kept arms evenly.
+ */
 export function keptWeights(w: readonly number[], keep: readonly number[]): number[] {
   if (keep.every((k, i) => k === 1 || i >= w.length)) return [...w];
-  let sum = 0;
-  for (let i = 0; i < w.length; i++) sum += (w[i] ?? 0) * (keep[i] ?? 1);
-  return w.map((x, i) => (sum > 1e-4 ? (x * (keep[i] ?? 1)) / sum : 0));
+  let sum = 0, nKept = 0;
+  for (let i = 0; i < w.length; i++) { sum += (w[i] ?? 0) * (keep[i] ?? 1); nKept += keep[i] ?? 1; }
+  const hole = Math.max(0, 1 - sum * 1e4), n = Math.max(nKept, 1);
+  return w.map((x, i) => (x * (keep[i] ?? 1)) / Math.max(sum, 1e-4) + (hole * (keep[i] ?? 1)) / n);
 }

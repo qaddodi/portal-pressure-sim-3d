@@ -52,12 +52,14 @@ test('the twin: the weights of the arms that are there are the mesh\'s weights s
   assert.ok(Math.abs(presentAlpha([0.2, 0.2, 0.6], [0.45, 0.45, 1], [1, 1, 0]) - 0.45) < 1e-12);
   assert.ok(Math.abs([0.2, 0.2, 0.6].reduce((t, w, i) => t + w * [1, 1, 0][i]!, 0) - 0.4) < 1e-12, 'the old presence at that pixel');
   assert.ok(Math.abs(keptWeights([0.2, 0.2, 0.6], [1, 1, 0]).reduce((t, w, i) => t + w * [1, 1, 0][i]!, 0) - 1) < 1e-12, 'the new one');
-  assert.deepEqual(keptWeights([0, 0, 1], [1, 1, 0]), [0, 0, 0], 'a pixel with only the absent arm in it has nothing to draw');
+  // (the pure stub of the absent arm: the host's wall seen through its mouth, shared out evenly, never weightless: 9 Dec, the dot on the SVC)
+  assert.deepEqual(keptWeights([0, 0, 1], [1, 1, 0]), [0.5, 0.5, 0], 'a pixel with only the absent arm in it is the kept arms\' alike');
 });
 
 test('the fragment stage shares the weights among the kept arms (one wAt for the whole shader) and the skin takes the flags', () => {
-  assert.match(SKIN_FS, /float wAt\(int i\) \{ return rawW\(i\) \* keepOf\(i\) \* gWKeep; \}/);
-  assert.match(SKIN_FS, /gWKeep = [^;]*> exp2\(float\(6\)\) - 1\.5 \? 1\.0 : 1\.0 \/ max\(kept, 1\.0e-4\)/, 'every arm kept: the weights as they are');
+  assert.match(SKIN_FS, /float wAt\(int i\) \{ return rawW\(i\) \* keepOf\(i\) \* gWKeep \+ gWHole \* keepOf\(i\) \/ gKeptN; \}/);
+  // every arm kept: the weights as they are; a pixel no kept arm is in is shared out, not dropped
+  assert.match(SKIN_FS, /allKept = [^;]*> exp2\(float\(6\)\) - 1\.5;[\s\S]*gWKeep = allKept \? 1\.0 : 1\.0 \/ max\(kept, 1\.0e-4\);[\s\S]*gWHole = allKept \? 0\.0 : max\(0\.0, 1\.0 - kept \* 1\.0e4\)/);
   assert.doesNotMatch(SKIN_FS, /vWeight\[i\] \* armCopy/, 'no blend reads the raw weights');
 });
 

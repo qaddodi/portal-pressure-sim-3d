@@ -358,10 +358,13 @@ varying vec3 vFadeB;
 // the arms that stay, so the skin at the pixels it owned is the host's own lumen. Before, its weight stayed in the blend with presence 0: the presence dither (pres, below) threw away every pixel it owned, and the host's tube is cut away under the skin
 // (a hole), so the cava was missing there with a screen-door edge. Kept arms: the weights as the mesh has them (the sum of the weights is 1, so nothing changes where every arm is kept).
 float gWKeep = 1.0;
+// the share of a pixel's weight that no kept arm has (the pure stub of an arm that is not there): shared out evenly among the kept arms, so the pixel is the host's (9 Dec, the dot on the SVC)
+float gWHole = 0.0;
+float gKeptN = 1.0;
 float rawW(int i) { return i < 4 ? vWeight[i] : vWeight2[i - 4]; }
 float growOf(int i) { return mod(floor(skinGrowMask / exp2(float(i))), 2.0); }
 float keepOf(int i) { return mod(floor(armFlow[1].w / exp2(float(i))), 2.0); }   // the kept arms as bits of one float in a free slot of armFlow (skin-object.ts setKeep): a uniform of its own would go over the fragment stage's 120 vectors
-float wAt(int i) { return rawW(i) * keepOf(i) * gWKeep; }
+float wAt(int i) { return rawW(i) * keepOf(i) * gWKeep + gWHole * keepOf(i) / gKeptN; }
 // an arm's alpha HERE: its tube's fade at this place along the arm (the vertex stage), or its value at the seam where the arm carries no u-fade (vFade < 0)
 float fadeOf(int i) { float v = i < 4 ? vFadeA[i] : vFadeB[i - 4]; return v >= 0.0 ? v : armAF[i].y; }
 float swAt(int i) { return i < 4 ? vSwell[i] : vSwell2[i - 4]; }
@@ -527,7 +530,15 @@ float chevOwn(float sc) {
   return max(smoothstep(${F(SKIN_HEAD_OWN_FROM)}, ${F(SKIN_HEAD_OWN_TO)}, share), tubeSide);
 }
 void main() {
-  { float kept = 0.0; for (int i = 0; i < ${SKIN_ARMS}; i++) kept += rawW(i) * keepOf(i); gWKeep = armFlow[1].w > exp2(float(${SKIN_ARMS})) - 1.5 ? 1.0 : 1.0 / max(kept, 1.0e-4); }   // (every arm kept: the weights as they are)
+  {
+    float kept = 0.0, nKept = 0.0;
+    for (int i = 0; i < ${SKIN_ARMS}; i++) { kept += rawW(i) * keepOf(i); nKept += keepOf(i); }
+    bool allKept = armFlow[1].w > exp2(float(${SKIN_ARMS})) - 1.5;   // (every arm kept: the weights as they are)
+    gWKeep = allKept ? 1.0 : 1.0 / max(kept, 1.0e-4);
+    // (a pixel with no kept arm in it at all, the pure stub of an arm that is not there, had no weight and so no presence: the dither dropped it whole, a round hole in the host. Its weight is the kept arms' alike)
+    gWHole = allKept ? 0.0 : max(0.0, 1.0 - kept * 1.0e4);
+    gKeptN = max(nKept, 1.0);
+  }
   // (a welded skin's normal is interpolated between vertices whose normals can face apart at a crease: its length can come to nothing, and normalize() of nothing is NaN, which the flow marks turned into
   // specks of any colour, one channel lost reading green on a blue lumen. Mohammad 20 Nov, gone with ?joins=nomarks. The length is checked first, everywhere in this shader)
   float nLen = length(vN);
