@@ -37,7 +37,7 @@ import { useTestsRoom } from '../tests/room.ts';
 import { useActionRoom } from '../action/action-room.ts';
 import { probePans, probeShift } from '../tests/place.ts';
 import { useProbes } from '../../scene/devices/probes/state.ts';
-import { TestsLayer } from '../tests/TestsLayer.tsx';
+import { TestsSlot } from '../tests/TestsSlot.tsx';
 import { useTestsAppClasses } from '../tests/dock/app-classes.ts';
 import { CompareBanner } from '../compare/CompareUi.tsx';
 import { startCompare } from '../compare/bind.ts';
@@ -214,7 +214,7 @@ export function Shell() {
             {caseSeen && <Suspense fallback={null}><CaseUi thumb={thumb} /></Suspense>}
           </main>
           {/* the Tests dock is a child of .app, as in 2D: the lifted stylesheets reach it through `.app.dock-open` (shell/InApp.tsx) */}
-          <TestsLayer away={mode === 'deck'} />
+          <TestsSlot away={mode === 'deck'} />
         </div>
         <CompareBanner />
         <SheetsSlot />

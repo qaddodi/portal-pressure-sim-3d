@@ -99,7 +99,7 @@ const CARD_BUTTONS: Record<string, { feature: string; pane: PaneId }> = {
   ir: { feature: 'ir', pane: 'hvpg' },
 };
 test('every card button that opens an instrument runs its feature, and the Tests card answers each with its pane', () => {
-  const layer = readFileSync('src/ui/tests/TestsLayer.tsx', 'utf8');
+  const layer = readFileSync('src/ui/tests/TestsSlot.tsx', 'utf8');
   const seen = new Set<string>();
   for (const c of fx.cards) {
     const card = cardFor(c.sel);
@@ -114,7 +114,7 @@ test('every card button that opens an instrument runs its feature, and the Tests
     }
   }
   assert.deepEqual([...seen].sort(), Object.keys(CARD_BUTTONS).sort(), 'each kind of button is on some card');
-  // the Tests card's handlers: the feature opens its pane, and the Doppler's puts the probe on the card's vessel first
+  // the Tests card's handlers (wired at boot by its slot, TestsSlot.tsx, so a tap before the chunk is in still opens it): the feature opens its pane, and the Doppler's puts the probe on the card's vessel first
   assert.match(layer, /registerFeature\('doppler', \(\) => \{ probeSelected\(\); show\('doppler'\)\(\); \}\)/);
   for (const b of Object.values(CARD_BUTTONS)) if (b.feature !== 'doppler' && b.feature !== 'ir') assert.ok(layer.includes(`registerFeature('${b.feature}', show('${b.pane}'))`), b.feature);
   // "Test TIPS in IR": the card closes with the tap, so the Tests card hands the stent over first and the IR pane takes it

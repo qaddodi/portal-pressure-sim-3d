@@ -661,7 +661,7 @@
  "src/ui/talk/variant-state.ts": 4,
  "src/ui/tests/Cv.tsx": 1,
  "src/ui/tests/ReadoutsPane.tsx": 1,
- "src/ui/tests/TestsLayer.tsx": 10,
+ "src/ui/tests/TestsLayer.tsx": 9,
  "src/ui/tests/abdomen/AbdomenPane.tsx": 2,
  "src/ui/tests/abdomen/model.ts": 5,
  "src/ui/tests/cam-release.ts": 1,

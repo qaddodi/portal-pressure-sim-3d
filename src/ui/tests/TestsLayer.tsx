@@ -10,7 +10,6 @@ import './tests.css';
 import './dock/dock-side.generated.css';
 import { useUi } from '../ui-store.ts';
 import { layoutOf, cardScale } from '../layout/rules2d.ts';
-import { registerFeature } from '../shell/features.ts';
 import { useTests } from './store.ts';
 import { PaneHost } from './Cv.tsx';
 import { TABS, PANE_ORDER, shortName, tinyName, PANES, type PaneId } from './panes.ts';
@@ -18,14 +17,13 @@ import { testsPlace, sideVars, sidewaysWidth, HEAD_H, PEEK_H } from './place.ts'
 import { fitPlace, fillsRoom, AROUND } from './pane-need.ts';
 import { useTestsRoom } from './room.ts';
 import { publishPanel } from '../surface/room.ts';
-import { closeMenu, useColumnStep } from '../surface/wire.ts';
+import { useColumnStep } from '../surface/wire.ts';
 import { steppedPlace } from '../surface/panel-place.ts';
 import { TAB_ICONS } from './copied/dock-words.copied.js';
 import { CompareLine } from './CompareLine.tsx';
 import { ReadoutsPane } from './ReadoutsPane.tsx';
 import { startFeed } from './feed.ts';
 import { notYet } from '../shell/words.ts';
-import { probeSelected, handOverStent } from './from-orders.ts';
 import { useSurfaceMode } from '../surface/mode.ts';
 import { need, needAll, LOADERS } from './dock/lazy.ts';
 import { usePaneSwap } from './dock/swap.ts';
@@ -156,15 +154,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
   useEffect(() => runSegGlide(), []);
   // the instruments that load after the first paint come in when the card opens, and when the app is idle (2D load(), main.js lazy())
   useEffect(() => { if (open) needAll(); }, [open]);   // (when the app is idle the preload ladder reads them in, one a slot: boot/warm.ts)
-  // the Tests button, the I key and the palette
-  useEffect(() => registerFeature('tests', () => useTests.getState().toggle()), []);
-  // the card buttons that open an instrument: Doppler, Endoscope, FibroScan (a liver or spleen card), and "Test TIPS in IR" (the stent's card)
-  useEffect(() => {
-    // (a menu goes; a panel beside the card stays, the slot table's: surface/wire.ts)
-    const show = (id: PaneId) => () => { closeMenu(); useTests.getState().show(id); };
-    const offs = [registerFeature('doppler', () => { probeSelected(); show('doppler')(); }), registerFeature('endoscopy', show('endoscopy')), registerFeature('fibroscan', show('fibroscan')), registerFeature('ir', () => { handOverStent(); show('hvpg')(); })];
-    return () => offs.forEach((f) => f());
-  }, []);
+  // (the Tests button and the instrument buttons are wired by the slot that loads this chunk, ui/tests/TestsSlot.tsx, so a tap before it is in still opens the card)
   // a card that was pulled shut (surface/sheet-pull.ts) closed without a leave of its own: opening again takes the mark off, so the next close is the usual one
   useEffect(() => { if (open) posRef.current?.removeAttribute('data-swiped'); }, [open]);
   // the figure keeps the room the card leaves
