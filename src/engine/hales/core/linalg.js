@@ -7,7 +7,7 @@ export function solveInPlace(A, b, n) {
       const v = Math.abs(A[i * n + k]);
       if (v > max) { max = v; p = i; }
     }
-    if (max < 1e-300) throw new Error('Singular matrix');
+    if (!(max > 1e-300) || !Number.isFinite(max)) throw new Error('Singular matrix');   // (a NaN pivot is not below 1e-300: it passed and filled the solution with NaN)
     if (p !== k) {
       for (let j = k; j < n; j++) {
         const t = A[k * n + j]; A[k * n + j] = A[p * n + j]; A[p * n + j] = t;

@@ -573,7 +573,9 @@ export function createCore(post, { baked } = {}) {
         // (A patient the app's build loaded already (`baked`, made on the same kind of engine as this one, restingEngine): its first load here is a restore, as a repeat load is.
         // Only this live load reads them: a deck's chain starts every slide on a fresh Engine and keeps its own numbers.)
         { const key = keptKey(id, days != null ? days + (PRESETS.find((p) => p.id === id)?.days || 0) : undefined, eng.params.seed), b = baked?.get(key);
-          if (b && !keptPresets.has(key)) { if (keptPresets.size >= KEPT_MAX) keptPresets.delete(keptPresets.keys().next().value); keptPresets.set(key, { snap: b }); } }
+          // (A baked entry is `{ snap, warm }`: the snapshot the load leaves and the one its 40 s run-in leaves, both made at build time, so the first switch to it runs no run-in
+          // either. The first shape, the bare snapshot, is still taken: it has the run-in to run, as before.)
+          if (b && !keptPresets.has(key)) { if (keptPresets.size >= KEPT_MAX) keptPresets.delete(keptPresets.keys().next().value); keptPresets.set(key, b.snap ? { snap: b.snap, ...(b.warm ? { warm: b.warm } : {}) } : { snap: b }); } }
         const opts = days != null ? { days: days + (PRESETS.find((p) => p.id === id)?.days || 0) } : {};
         const kKey = keptKey(id, opts.days, eng.params.seed);
         // A patient switched to before comes back from the state its run-in ended at (10 Dec 2026, speed audit 2.3c: the 40 s run-in below is 3,200 steps, about 0.7 s on a laptop
@@ -612,6 +614,7 @@ export function createCore(post, { baked } = {}) {
     step() {
       running = false;
       if (morph || lapse) return;
+      endHistory(false);   // (a history under way is of the state this step leaves)
       stepAcc = 0; diseaseAcc = 0;
       if (clock === 'disease') {
         const r = eng.advanceDays(STEP_DAYS);
@@ -643,7 +646,7 @@ export function createCore(post, { baked } = {}) {
     },
     // The presenter's slide that turns breathing off stops it on the live model as the slide begins (only that switch;
     // a morph under way keeps easing to its own state).
-    breath({ on }) { eng.params.respiration = !!on; paramsDirty = true; },
+    breath({ on }) { endHistory(false); eng.params.respiration = !!on; paramsDirty = true; },
     visibility({ visible: v }) { visible = v; },
     // (Plan "Holding 120 Hz, always" §3.2: a page that says so (ackPaint) tells the worker each model frame it has painted; while one is
     // unpainted the clock's next frame waits (up to ACK_MAX_MS), so frames the page could not paint are never built, cloned and posted.)
@@ -652,6 +655,7 @@ export function createCore(post, { baked } = {}) {
     // restartClock: the days are the patient's past (the patient aged before the story starts), so the clock and
     // event log start fresh at day 0 afterwards.
     *advance({ days, untilEvent, restartClock }) {
+      endHistory(false);   // (a history under way is of the state the days leave)
       morph = null; jumpDirty = true;
       const n0 = eng.eventCount;   // (a count, not the log's length: the log is capped at 200)
       let done = 0;
@@ -666,7 +670,7 @@ export function createCore(post, { baked } = {}) {
       if (restartClock) { eng.restartClock(); eng.eventLog = []; eng.newEvents = []; }
       paramsDirty = true;
     },
-    settle() { eng.settle(); },
+    settle() { endHistory(false); eng.settle(); },
     action({ action }) { stateChanged(false); morph = null; applyAction(eng, action); paramsDirty = true; },
     // Run the model forward at bedside time (so the vitals have settled before they are shown).
     *preroll({ seconds, reqId }) {

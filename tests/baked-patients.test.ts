@@ -7,6 +7,7 @@ import { test } from 'node:test';
 
 import { createCore, keptKey } from '../src/engine/hales/host/worker-core.js';
 import { PRESETS } from '../src/engine/hales/portal/scenario.js';
+import { Engine } from '../src/engine/hales/portal/engine.js';
 
 const file = new URL('../public/patients/baked.json', import.meta.url);
 const pairs = JSON.parse(readFileSync(file, 'utf8')) as [string, unknown][];
@@ -31,11 +32,19 @@ test('every preset with years of disease is baked, under the worker\'s own key',
   }
 });
 
-test('a baked load is the same patient as the slow load, and much faster (cirr-comp: every preset shares the path)', async () => {
+test('a baked load is the same patient as the slow load, runs no run-in, and is much faster (cirr-comp: every preset shares the path)', async () => {
   const slow = await load('cirr-comp');
-  const fast = await load('cirr-comp', { baked });
+  // (a baked entry is { snap, warm }: the run-in is made at build time, hales-engine worker-core.js; the first switch to a baked patient ran 3,200 steps before, 10 Dec re-audit A3)
+  const entry = baked.get(keptKey('cirr-comp', undefined, 1)) as { snap?: unknown; warm?: unknown };
+  assert.ok(entry && entry.snap && entry.warm, 'the baked entry carries its snapshot and its warm snapshot');
+  let steps = 0; const step = Engine.prototype.step; Engine.prototype.step = function (this: unknown, ...a: [number]) { steps++; return step.apply(this, a); };
+  let fast: Awaited<ReturnType<typeof load>>;
+  try { fast = await load('cirr-comp', { baked }); } finally { Engine.prototype.step = step; }
   assert.deepEqual(fast.params, slow.params);
-  assert.equal(fast.snap, slow.snap);
+  // (only the shown means' breath window starts over, a few 1e-5 mmHg: engine-warm-kept.test.ts; the pressures, flows and volumes are the run-in's own, to the last bit)
+  const a = JSON.parse(fast.snap) as Record<string, unknown>, b = JSON.parse(slow.snap) as Record<string, unknown>;
+  for (const k of ['P', 'Q', 'V', 't', 'cyc', 'rng']) assert.deepEqual(a[k], b[k], `${k}: the live run-in's, to the last bit`);
+  assert.ok(steps < 200, `a baked patient runs no run-in (${steps} steps; the resting engine's own few are not it)`);
   assert.ok(fast.ms < slow.ms, `baked ${fast.ms.toFixed(0)} ms, slow ${slow.ms.toFixed(0)} ms`);
 });
 
