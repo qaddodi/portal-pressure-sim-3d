@@ -18,11 +18,14 @@ import { buildStent, RING_STEPS, WIRE_MAX_R, type StentPaths, type StentSpec } f
 import { EDGES, STENT_SITES } from '../../../engine/hales/portal/topology.js';
 import { endOf, endSiteOf, geomOf, kindOf, waistSpan } from '../../../engine/hales/portal/stent-geom.js';
 import { STENT_DEPLOY_MS, STENT_RETRACT_MS, stentDeploy } from './stent-deploy.ts';
+import { clock } from '../../../clock/frame.ts';
 import { stentOpen } from '../../../engine/hales/portal/stent-ease.js';
 import { indexOf } from '../../../engine/vessel-data.ts';
 
 const INSET = 2 / UNITS_PER_SCENE;   // the 2D draws the stent from 2 figure units in to 2 from the end (stage-transitions.js stentMesh)
 const FADE_MS = 420;
+/** What a frame spends building a stent's new shape (ms): the rest waits for the next frame (StentDevice.runJob). */
+const STENT_BUILD_MS = 3;
 /** The depth a stent is moved toward the camera, in the shunt tube's radii (the tube is 0.25 figure units wider than the stent): the far wires sit a stent
     radius behind the axis, the front wall a tube radius before it. */
 export const STENT_DEPTH_PUSH = 2.1;
@@ -127,7 +130,13 @@ export class StentDevice {
     const spec = this.specFor(params, dq);
     this.geom = spec.geom; this.lastR = spec.R; this.setDepth(spec.R);   // (the waist's bracket follows the params at once, as the card's picture does)
     const key = [dq.toFixed(2), spec.geom.len, spec.geom.waist, spec.geom.trans, spec.geom.red.toFixed(4), spec.s.toFixed(4), spec.site.toFixed(3)].join('|');
-    if (goal && key !== this.key) { this.key = key; this.rebuild(spec); moved = true; }
+    if (goal && key !== this.key) {
+      this.key = key; moved = true;
+      // (built in steps over the next frames, swapped in whole when done: built here it was 24 to 30 ms of wires and sleeve inside the engine frame that
+      //  brought a TIPS patient, node, "engine: vessel data" 23 to 27 ms in the frame walk. The first frame of the page, under the splash, builds it at once)
+      this.job = this.rebuildSteps(spec);
+      if (instant) this.runJob(Infinity);
+    }
     if (moved) this.dirty = true;
     return moved;
   }
@@ -136,17 +145,39 @@ export class StentDevice {
       in front still hides it (STENT_DEPTH_PUSH). */
   private setDepth(R: number): void { const v = stentDepthPush(R); for (const o of this.objects) o.setDepthPush(v); }
 
-  private rebuild(spec: StentSpec): void {
-    const p = (this.paths = buildStent(spec));
+  /** The stent's build for a new shape, in steps (`runJob`); null when the shown one is current. */
+  private job: Generator<void, void, void> | null = null;
+  /** Whether a new shape is still being built (it goes on whole when done). */
+  get building(): boolean { return this.job !== null; }
+  /** Runs the build for about `ms` (at least one step). True while more is left. */
+  private runJob(ms: number): boolean {
+    const job = this.job;
+    if (!job) return false;
+    const end = clock.now() + ms;
+    do { if (job.next().done) { if (this.job === job) this.job = null; return false; } } while (clock.now() < end);
+    return true;
+  }
+  /** The same pieces the stent was built from in one go, each a step; the five tubes go on together at the end, so a frame never shows half a stent. */
+  private *rebuildSteps(spec: StentSpec): Generator<void, void, void> {
+    const p = buildStent(spec);
+    yield;
     const wr = Math.min(p.wireR, WIRE_MAX_R), near = p.wires.map((w) => w.slice(0, RING_STEPS + 1)), far = p.wires.map((w) => w.slice(RING_STEPS));
-    swap(this.wires, mergeTubes(near.map((w) => w.map((r) => ({ ...r, r: wr }))), WIRE_RADIAL));
-    swap(this.back, mergeTubes(far.map((w) => w.map((r) => ({ ...r, r: wr * BACK_R }))), WIRE_RADIAL));
-    swap(this.glint, mergeTubes(near.map((w) => w.map((r) => ({ ...r, r: wr * GLINT_R }))), WIRE_RADIAL));
-    swap(this.graft, mergeTubes([p.graft], GRAFT_RADIAL));
+    const wires = mergeTubes(near.map((w) => w.map((r) => ({ ...r, r: wr }))), WIRE_RADIAL);
+    yield;
+    const back = mergeTubes(far.map((w) => w.map((r) => ({ ...r, r: wr * BACK_R }))), WIRE_RADIAL);
+    yield;
+    const glint = mergeTubes(near.map((w) => w.map((r) => ({ ...r, r: wr * GLINT_R }))), WIRE_RADIAL);
+    yield;
+    const graft = mergeTubes([p.graft], GRAFT_RADIAL);
+    const gold = mergeTubes([p.band.map((r) => ({ ...r, r: wr * 2.2 })), p.tab.map((r) => ({ ...r, r: wr * 1.8 }))], GOLD_RADIAL);
+    yield;
+    this.paths = p;
+    swap(this.wires, wires); swap(this.back, back); swap(this.glint, glint); swap(this.graft, graft);
     this.graft.setShadowRadius(p.graft.reduce((s, r) => s + r.r, 0) / Math.max(1, p.graft.length));   // (the sleeve's mean radius: the shadow keeps its proportions)
-    swap(this.gold, mergeTubes([p.band.map((r) => ({ ...r, r: wr * 2.2 })), p.tab.map((r) => ({ ...r, r: wr * 1.8 }))], GOLD_RADIAL));
+    swap(this.gold, gold);
     this.narrowVessel(spec, p);
     this.apply();
+    this.dirty = true;
   }
 
   /** The vessel narrows with the stent: the shader shrinks the tube by `narrow` at each vertex, by its place along the stent. */
@@ -211,13 +242,15 @@ export class StentDevice {
 
   /** Eases the amount. True while it moves (or draws once more). */
   update(dtMs: number): boolean {
-    let moving = this.dirty; this.dirty = false;
+    const building = this.runJob(STENT_BUILD_MS);
+    let moving = this.dirty || building; this.dirty = false;
     if (this.ghost !== this.ghostGoal) {
       const k = Math.min(1, dtMs / FADE_MS) * (1 - GHOST_SHARE);
       this.ghost = Math.abs(this.ghostGoal - this.ghost) <= k ? this.ghostGoal : this.ghost + Math.sign(this.ghostGoal - this.ghost) * k;
       this.apply(); moving = true;
     }
-    if (this.amount !== this.goal) {
+    // (a stent coming in waits for its first build: it opens from its portal end once it is there, never a part of it shown late)
+    if (this.amount !== this.goal && !(this.goal > 0 && !this.paths)) {
       const k = Math.min(1, dtMs / (this.goal ? STENT_DEPLOY_MS : STENT_RETRACT_MS));
       this.amount = Math.abs(this.goal - this.amount) <= k ? this.goal : this.amount + Math.sign(this.goal - this.amount) * k;
       this.apply(); moving = true;

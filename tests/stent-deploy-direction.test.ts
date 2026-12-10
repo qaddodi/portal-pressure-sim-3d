@@ -36,6 +36,8 @@ for (const id of ['TIPS', 'DIPS'] as const) {
     const st = new StentDevice(id, createShared());
     const D = new Float32Array(EDGE_COUNT); D[indexOf(id)] = 8;
     st.sync({ D } as never, null, false);
+    // (its shape is built in steps over the first frames and goes on whole; the opening starts once it is there: stent-device.ts rebuildSteps)
+    while (st.building) st.update(0);
     assert.equal(st.goal, 1); assert.equal(st.amount, 0);
     const pts = courseOf(id), portal = { x: pts[0]![0], y: pts[0]![1], z: pts[0]![2] };
     // every part of the stent (wires, graft, band, tab) carries its place along the stent, 0 at the portal end to 1 at the other
@@ -69,6 +71,7 @@ test('the shadow and every part of the stent take the one front', () => {
   const st = new StentDevice('TIPS', createShared());
   const D = new Float32Array(EDGE_COUNT); D[indexOf('TIPS')] = 8;
   st.sync({ D } as never, null, false);
+  while (st.building) st.update(0);
   st.update(STENT_DEPLOY_MS * 0.4);
   const f = front(st.wires);
   assert.ok(f > 0.05 && f < 0.95, `mid-deploy (${f})`);
