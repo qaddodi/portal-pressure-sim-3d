@@ -8,8 +8,8 @@ const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'u
 
 test('the Tests dock is a child of .app (Shell.tsx), the Treat card and the action card go in through InApp', () => {
   const shell = read('src/ui/shell/Shell.tsx'), sheets = read('src/ui/shell/Sheets.tsx');
-  const appOpen = shell.indexOf('id="app"'), appClose = shell.indexOf('</div>', shell.indexOf('<Dock '));
-  const at = shell.indexOf('<TestsSlot');   // (the slot mounts TestsLayer where it stands once its chunk is in: ui/tests/TestsSlot.tsx)
+  const appOpen = shell.indexOf('id="app"'), appClose = shell.indexOf('</div>', shell.indexOf('<KeptDock '));
+  const at = shell.indexOf('<KeptTestsSlot');   // (kept: memo, tests/shell-subscriptions.test.ts; the slot mounts TestsLayer where it stands once its chunk is in: ui/tests/TestsSlot.tsx)
   assert.ok(appOpen > 0 && at > appOpen && at < appClose, 'TestsSlot (and so TestsLayer) sits inside the .app element');
   // (one InApp holds every panel of the shell: the cards, Compare and Why)
   const inAppBlock = sheets.match(/<InApp>((?:(?!<\/InApp>)[\s\S])*)<\/InApp>/)![1]!;

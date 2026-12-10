@@ -60,12 +60,13 @@ export function Tabs({ variant, items, value, onPick, label, className, fit = FI
   const chosenKey = items.map((t) => (t.selected ?? t.id === value ? `${t.id}${t.slot ?? ''}` : '')).join('|');
   useLayoutEffect(() => {
     const row = own.current;
-    if (!row) return;
+    // (the places are read only in a tight row, the one that moves its tabs: a read here lays the whole card out inside the frame a tab changes in, a Tests swipe's landing; 10 Dec)
+    if (!row || !fit.tight) { was.current = null; return; }
     const now: Record<string, number> = {}, bs = new Map<string, HTMLElement>();
     for (const b of row.querySelectorAll<HTMLElement>(':scope > .instr-tab')) { const id = b.dataset.tab!; bs.set(id, b); now[id] = readPlace(b).left; }
     const before = was.current;
     was.current = now;
-    if (!before || !fit.tight) return;
+    if (!before) return;
     // (Reduce Motion: a tab that moved does not travel; it fades in at its new place over the same time (a11y/motion.ts motionFor('travel')), never a jump; review A8-01)
     const m = motionFor('travel', D_SMALL);
     for (const [id, b] of bs) {

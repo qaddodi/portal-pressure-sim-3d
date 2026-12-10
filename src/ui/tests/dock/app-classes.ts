@@ -17,12 +17,14 @@ export function appClasses(s: { open: boolean; pane: PaneId; second: PaneId | nu
   return ' dock-open' + (s.focus ? ' instrument-focus' : '') + ([s.pane, s.second].some((id) => id && GRADIENT_PANES.has(id)) ? ' tests-grad' : '') + (s.side ? ' dock-side' : '');
 }
 
-/** The Shell's hook: the string above for the card as it stands (re-renders only when the string changes). */
+/**
+ * The Shell's hook: the string above for the card as it stands. It subscribes to the string itself, so the Shell (and the whole app under it) re-renders only when the string changes:
+ * subscribed to the open pane, every swipe between two Tests tabs re-rendered the app at the swipe's landing (iPhone ?perf, 10 Dec: "tween: motion" 24 to 26 ms; tests/shell-renders.test.ts).
+ */
 export function useTestsAppClasses(): string {
   const free = !useTalkOn();
-  const open = useTests((s) => s.open && free), pane = useTests((s) => s.pane), second = useTests((s) => s.second), focus = useTests((s) => s.state === 'focus');
   const side = useTestsRoom((s) => s.place?.kind === 'side');
-  return appClasses({ open, pane, second, focus, side });
+  return useTests((s) => appClasses({ open: s.open && free, pane: s.pane, second: s.second, focus: s.state === 'focus', side }));
 }
 
 /** Writes `--side-ws-w` on `.app` (the card's width when it is on the right; taken off otherwise). */

@@ -1,7 +1,7 @@
 // The UI layer above the stage. Free play: the top bar, the view pills, the play bar and the zoom group (a laptop or an iPad on its side), or the top bar, the view row,
 // the play bar and the bottom bar (a phone or an upright iPad), with the 2D app's words and behaviour. A talk: its own cards, wallet and presenter pill (src/ui/DeckUi.tsx, its own chunk: ui/shell/deck-ui-load.ts).
 // The sheets, the toast and the diagnostics are the same in both.
-import { Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { memo, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { fadeChrome } from './deck-fade.ts';
 import './shell.css';
 import './chrome-3d.css';
@@ -156,12 +156,36 @@ function usePublishedLayout(app: React.RefObject<HTMLDivElement | null>, thumb: 
   }, [app, vp, thumb, cardH, caseUp, stain]);
 }
 
+/**
+ * The shell's two jobs that follow fast-changing state (the Tests card's place, every panel's box, the probe on show, an action card's height), each in a leaf of its own that draws
+ * nothing. As hooks of the Shell they re-rendered the whole app on every change they read: a swipe between two Tests tabs landing re-rendered some 310 components in the swipe's
+ * frame (iPhone ?perf, 10 Dec: "tween: motion 2" 24 to 65 ms on tests-swipe). Here a change re-renders only the leaf; its effects do what they did (tests/shell-subscriptions.test.ts).
+ */
+function FreeCamera(): null { useFreeCamera(); return null; }
+function PublishedLayout({ app, thumb }: { app: React.RefObject<HTMLDivElement | null>; thumb: boolean }): null { usePublishedLayout(app, thumb); return null; }
+
 /** A case's bar and cards (ui/case/CaseUi.tsx) are their own chunk: a normal load never plays a case, so it neither downloads nor runs them before the first picture (tests/boot-entry.test.ts).
  *  They mount when the first case starts, every part faded in by its own `data-on` once its content is there, and stay mounted after. */
 const CaseUi = lazyRetry(() => import('../case/CaseUi.tsx').then((m) => ({ default: m.CaseUi })));
 
 /** The 2D chrome's measured numbers as `--m-*` on the shell root: the sheets' places (shell.css, history.css, why.css) read them, and without them every `calc(... var(--m-side-pad))` is invalid and the sheet falls to the corner. */
 const METRICS = metricVars() as CSSProperties;
+
+/**
+ * The app's parts under the Shell, each re-rendered only by its own state or a prop that changed. The Shell re-renders when one of the classes it puts on .app changes (a sheet opening,
+ * a Tests pane that shows the HVPG): unkept, each of those re-rendered every part of the app, some 310 components, inside the frame it happened in (a Tests swipe landing: iPhone ?perf,
+ * 10 Dec, "tween: motion 2" 24 to 65 ms). Every part reads its own stores; none reads one in its render without subscribing to it.
+ */
+const KeptTopBar = memo(TopBar);
+const KeptZoomGroup = memo(ZoomGroup);
+const KeptCredit = memo(Credit);
+const KeptDock = memo(Dock);
+const KeptTestsSlot = memo(TestsSlot);
+const KeptCompareBanner = memo(CompareBanner);
+const KeptSheetsSlot = memo(SheetsSlot);
+const KeptToast = memo(Toast);
+const KeptDiagnostics = memo(Diagnostics);
+const KeptDeckUiSlot = memo(DeckUiSlot);
 
 export function Shell() {
   const probe = useRef<HTMLDivElement>(null);
@@ -173,7 +197,6 @@ export function Shell() {
   const wasMode = useRef(mode);
   useLayoutEffect(() => { if (wasMode.current === mode) return; const away = mode === 'deck'; wasMode.current = mode; if (appRef.current) fadeChrome(appRef.current, away); if (!away) restoreFocus(appRef.current?.querySelector<HTMLElement>('.topbar button') ?? null); }, [mode]);   // (the bar and dock fade by their parts, deck-fade.ts)
   useKeys();
-  useFreeCamera();
   useEffect(() => syncTransport(), []);
   // (a talk's Back in the browser's history, a Safari tab's edge swipe: one slide back, never out of the app; talk.ts wireTalkHistory)
   useEffect(() => wireTalkHistory(), []);
@@ -198,29 +221,31 @@ export function Shell() {
   const caseOn = useCase((s) => caseBarUp(s.phase)) && mode === 'free';   // (a case plays: its bar stands in the play bar's place, case.css)
   const [caseSeen, setCaseSeen] = useState(false);
   if (caseOn && !caseSeen) setCaseSeen(true);
-  usePublishedLayout(appRef, thumb);
   useChromeClaims(thumb);
   return (
     <>
-      {mode === 'deck' && <DeckUiSlot />}
+      {mode === 'deck' && <KeptDeckUiSlot />}
       <div className="sh-root" data-device={device} data-bottom={thumb} data-mode={mode} style={METRICS}>
         <div ref={probe} aria-hidden="true" style={{ position: 'absolute', visibility: 'hidden', pointerEvents: 'none', paddingTop: 'var(--safe-t)', paddingRight: 'var(--safe-r)', paddingBottom: 'var(--safe-b)', paddingLeft: 'var(--safe-l)' }} />
         <div className={`app${thumb ? ' thumb' : ''}${view === 'sinusoid' ? ' sin-focus' : ''}${lensFixed}${sheetUp ? ' menu-sheet-open' : ''}${cardOver ? ' ac-over-pill' : ''}${chartUp ? ' bt-up' : ''}${caseOn ? ' case-on' : ''}${testsCls}`} id="app" ref={appRef} inert={mode === 'deck'}>
-          <TopBar />
+          <KeptTopBar />
           <main className={`stage-wrap${view === 'circuit' ? ' cmap' : ''}`} id="stageWrap" aria-label="Figure">
-            <div className={`stage-view${view === 'lobule' || view === 'sinusoid' ? ' in-lobule' : ''}`} id="stageView"><ZoomGroup /></div>
-            <Credit />
-            <Dock thumb={thumb} caseOn={caseOn} />
+            <div className={`stage-view${view === 'lobule' || view === 'sinusoid' ? ' in-lobule' : ''}`} id="stageView"><KeptZoomGroup /></div>
+            <KeptCredit />
+            <KeptDock thumb={thumb} caseOn={caseOn} />
             {caseSeen && <Suspense fallback={null}><CaseUi thumb={thumb} /></Suspense>}
           </main>
           {/* the Tests dock is a child of .app, as in 2D: the lifted stylesheets reach it through `.app.dock-open` (shell/InApp.tsx) */}
-          <TestsSlot away={mode === 'deck'} />
+          <KeptTestsSlot away={mode === 'deck'} />
         </div>
-        <CompareBanner />
-        <SheetsSlot />
-        <Toast />
-        <Diagnostics />
+        <KeptCompareBanner />
+        <KeptSheetsSlot />
+        <KeptToast />
+        <KeptDiagnostics />
       </div>
+      {/* (last, so their effects run after the app's own, as when they were the Shell's hooks) */}
+      <FreeCamera />
+      <PublishedLayout app={appRef} thumb={thumb} />
     </>
   );
 }
