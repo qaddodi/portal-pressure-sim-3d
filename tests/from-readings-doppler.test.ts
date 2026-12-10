@@ -4,7 +4,7 @@
 // readings. Every one stays optional.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STEPS, FACTS, NEEDS_TIPS, readingsOf } from '../src/ui/readings/copied/from-readings.copied.js';
+import { STEPS, FACTS, NEEDS_TIPS, readingsOf, keyboardFor } from '../src/ui/readings/copied/from-readings.copied.js';
 import { createInverseRemote } from '../src/ui/readings/copied/inverse-remote.copied.js';
 import { READINGS } from '../src/engine/hales/portal/inverse.js';
 
@@ -62,4 +62,14 @@ test('the stent readings count only while a TIPS is said to be there: set back t
   assert.deepEqual(Object.keys(liveRaw(raw)).sort(), ['pv', 'tips', 'tipsMid', 'tipsProx']);
   assert.deepEqual(Object.keys(liveRaw({ ...raw, tips: 0 })).sort(), ['pv', 'tips']);
   assert.deepEqual(Object.keys(liveRaw({ pv: '14', tipsd: '10' })), ['pv']);
+});
+
+test('a row that may be negative asks for a keyboard with a minus (audit 10 Dec: iOS\'s decimal pad has none, so hepatofugal flow could not be typed on an iPhone)', () => {
+  assert.equal(keyboardFor(READINGS.pvVel), 'text', 'the portal vein velocity: negative is hepatofugal');
+  assert.ok(READINGS.pvVel.min < 0);
+  for (const s of STEPS) for (const k of s.keys) {
+    const r = (READINGS as Record<string, { min?: number }>)[k] ?? (FACTS as Record<string, { min?: number }>)[k];
+    if (r && typeof r.min === 'number') assert.equal(keyboardFor(r as { min: number }), r.min < 0 ? 'text' : 'decimal', k);
+  }
+  assert.equal(readingsOf({ pvVel: '\u221212' }).pvVel, -12, 'the true minus sign reads as a minus'); assert.equal(readingsOf({ pvVel: '-12' }).pvVel, -12);
 });
