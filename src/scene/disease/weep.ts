@@ -221,6 +221,16 @@ export function facing(n: P3, toEye: P3): number {
   return t * t * (3 - 2 * t);
 }
 
+/** The glow shows while its stretch of the edge is the liver's outline and fades as it turns behind: whole at the cosine GLOW_FACE[1], gone at GLOW_FACE[0]. Not FACE_FADE:
+ *  the edge IS the horizon, its normal square to the eye face on, so FACE_FADE's band (centred on the horizon) drew the glow at 0.1 to 0.56 of itself, a different share at
+ *  each point, and the band went in vertical strands (his "strandy", 10 Dec). */
+export const GLOW_FACE = [-0.5, -0.2] as const;
+/** The glow's facing in TypeScript (GLOW_VS glowFacing): `n` the edge's normal there (unit), `toEye` unit, both in the liver's frame. */
+export function glowFacing(n: P3, toEye: P3): number {
+  const t = Math.min(1, Math.max(0, (n[0] * toEye[0] + n[1] * toEye[1] + n[2] * toEye[2] - GLOW_FACE[0]) / (GLOW_FACE[1] - GLOW_FACE[0])));
+  return t * t * (3 - 2 * t);
+}
+
 /** How far the glow reaches past the edge (px): half its line and three of its blurs, where it has faded to nothing (glowAt): the strip's half-width and its round ends. */
 export const GLOW_REACH_PX = GLOW.width / 2 + 3 * GLOW.blur;
 /** A bead's place at rest in the outline's plane, as the mock laid it: a runner's centre 1 px left and 2.5 px in from the edge (its top there), a bead its depth inside it. */
@@ -473,7 +483,6 @@ attribute vec2 aE;
 varying vec2 vD;
 varying float vY;
 varying float vF;
-${FACE_GLSL}
 void main() {
   vec3 c = aC + aT * (aE.y * uReach);
   vec4 mv = modelViewMatrix * vec4(c, 1.0);
@@ -484,7 +493,8 @@ void main() {
   vD = vec2(aE.x, aE.y) * uReach;
   // (the corner's height in the liver's own frame: the point's, and the offset taken back into it)
   vY = c.y + dot(modelViewMatrix[1].xyz, vec3(o, 0.0)) / (s * s);
-  vF = dewFacing(aN, mv);
+  vec3 toEye = projectionMatrix[2][3] < -0.5 ? normalize(-mv.xyz) : vec3(0.0, 0.0, 1.0);
+  vF = smoothstep(${glslNum(GLOW_FACE[0])}, ${glslNum(GLOW_FACE[1])}, dot(normalize(normalMatrix * aN), toEye));
   gl_Position = projectionMatrix * mv;
 }`;
 const GLOW_FS = /* glsl */ `
@@ -582,6 +592,12 @@ export class LiverWeep {
   glowWays(): P3[] {
     const T = this.glow?.geometry.getAttribute('aT');
     return T ? Array.from({ length: GLOW_PTS }, (_, k) => [T.getX((k + 1) * 2), T.getY((k + 1) * 2), T.getZ((k + 1) * 2)] as P3) : [];
+  }
+
+  /** The glow's normal at each of its points (unit, the liver's units): what its program fades it by. */
+  glowNormals(): P3[] {
+    const N = this.glow?.geometry.getAttribute('aN');
+    return N ? Array.from({ length: GLOW_PTS }, (_, k) => [N.getX((k + 1) * 2), N.getY((k + 1) * 2), N.getZ((k + 1) * 2)] as P3) : [];
   }
 
   /** Lays the weeping on the liver's geometry (its rest shape: the liver is built at rest); `fade` is the liver's own dissolve uniform, so the weeping goes with the liver on the dive. */
@@ -688,8 +704,20 @@ export class LiverWeep {
     //  sections crossed and each fold drew a streak across the edge, his "radiating lines", 10 Dec)
     const gg = glow.geometry, GC = at(gg, 'aC'), GT = at(gg, 'aT'), GN = at(gg, 'aN'), hull = this.hull ? this.hull.array as ArrayLike<number> : null;
     const span = 2 * GLOW_REACH_PX * LIVER_DEW_PX;
+    // (its normal: the rim's, the mean over the same span each side, weighed down to nothing at its ends, so one vertex's tilt does not light or dim its point alone)
+    const L = e.s[e.s.length - 1]!, normalAt = (f: number): P3 => {
+      if (!hull) return [0, 0, 1];
+      const m: P3 = [0, 0, 0];
+      for (let i = 0; i < this.edge.length; i++) {
+        const g = 1 - Math.abs(e.s[i]! - f * L) / span;
+        if (g <= 0) continue;
+        const v = this.edge[i]! * 3; m[0] += g * hull[v]!; m[1] += g * hull[v + 1]!; m[2] += g * hull[v + 2]!;
+      }
+      const l = Math.hypot(...m) || 1;
+      return [m[0] / l, m[1] / l, m[2] / l];
+    };
     for (let k = 0; k < GLOW_PTS + 2; k++) {
-      const q = edge3(e, Math.min(GLOW_PTS - 1, Math.max(0, k - 1)) / (GLOW_PTS - 1), span), v = this.edge[q.i]! * 3, n: P3 = hull ? [hull[v]!, hull[v + 1]!, hull[v + 2]!] : [0, 0, 1];
+      const f = Math.min(GLOW_PTS - 1, Math.max(0, k - 1)) / (GLOW_PTS - 1), q = edge3(e, f, span), n = normalAt(f);
       for (let j = 0; j < 2; j++) { GC.setXYZ(k * 2 + j, ...q.p); GT.setXYZ(k * 2 + j, ...q.t); GN.setXYZ(k * 2 + j, ...n); }
     }
     for (const a of [GC, GT, GN]) a.needsUpdate = true;

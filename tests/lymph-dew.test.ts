@@ -38,7 +38,7 @@ import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { DISC_R, inletRadius } from '../src/scene/lobule/widths.ts';
 import { lobClipUniforms } from '../src/scene/lobule/plate.ts';
 import { block, shaderText } from './shader-text.ts';
-import { CROSSING, CROSSING_HALF_PX, GL_PROGRAMS, GLOW, GLOW_REACH_PX, LIVER_DEW_PX, LiverWeep, RUNNERS, beadNow, facing, glowAt, liverDew, meshOutline, trailNow, weepingEdge } from '../src/scene/disease/weep.ts';
+import { CROSSING, CROSSING_HALF_PX, GL_PROGRAMS, GLOW, GLOW_REACH_PX, LIVER_DEW_PX, LiverWeep, RUNNERS, beadNow, facing, glowAt, glowFacing, liverDew, meshOutline, trailNow, weepingEdge } from '../src/scene/disease/weep.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 import { D_SMALL } from '../src/ui/motion.ts';
@@ -744,4 +744,25 @@ test('the glow never folds: on the scarred liver too, from near and far, front, 
       }
     }
   }
+});
+
+// His "still the glow is strandy / streaky", 10 Dec 2026 (after the folds were gone): faint vertical strands in the band under the edge. The glow faded by the drops' facing
+// (FACE_FADE, centred on the horizon) of the nearest rim vertex's normal; the rim IS the horizon, so face on every point sat inside that band, drawn at 0.1 to 0.56 of itself, a
+// different share from one point to the next: a strand at each. Its normal is now the rim's over the strip's width, and it fades only once its stretch has turned behind.
+test('the glow is one even band: face on every point of it is drawn whole, and its share never jumps from one point to the next, from any side', () => {
+  const w = new LiverWeep(); w.bind(geo); w.step(0, 1, 1, 1, 1, new Matrix4());
+  const ns = w.glowNormals();
+  assert.equal(ns.length, w.glowEdge().pts.length);
+  for (const [k, n] of ns.entries()) assert.equal(glowFacing(n, [0, 0, 1]), 1, `face on, glow point ${k} drawn at ${glowFacing(n, [0, 0, 1]).toFixed(2)}`);
+  for (const [yaw, pitch] of [[0, 0], [40, 0], [-60, 0], [0, -45], [0, 30], [180, 0]] as const) {
+    const y = yaw * Math.PI / 180, q = pitch * Math.PI / 180, eye: [number, number, number] = [Math.sin(y) * Math.cos(q), Math.sin(q), Math.cos(y) * Math.cos(q)];
+    // (a share that changes along the edge is a soft fade, read straight across each stretch; a point lit or dimmed against both its neighbours is a strand)
+    const a = ns.map((n) => glowFacing(n, eye));
+    for (let k = 1; k + 1 < a.length; k++) {
+      const d = Math.min(Math.abs(a[k]! - a[k - 1]!), Math.abs(a[k]! - a[k + 1]!)), spike = (a[k]! - a[k - 1]!) * (a[k]! - a[k + 1]!) > 0;
+      assert.ok(!spike || d < 0.02, `yaw ${yaw} pitch ${pitch}: glow point ${k} drawn ${d.toFixed(3)} off both its neighbours`);
+    }
+  }
+  const gvs = shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew glow')!.vs);
+  assert.ok(!gvs.includes('dewFacing') && gvs.includes('vF = smoothstep(-0.5000, -0.2000, dot(normalize(normalMatrix * aN), toEye));'), 'the glow fades by its own facing');
 });
