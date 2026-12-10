@@ -42,7 +42,7 @@ Integration branch head when this file was written: 624ab7889 (before this file'
 - From readings has a Doppler step after Fluid: splenic vein, hepatic artery, a TIPS as a known fact with stent diameter and three stent velocities (594e69a57, engine 7e5808b). Sheet docs/approved/from-readings-doppler.md. Not browser-tested; the step was read-checked only.
 - Copy link is one form everywhere: the page address plus `#s=<code>`; the code holds only what differs from the preset (a healthy patient with a TIPS went from 1647 characters to 144); the long form still opens (7c73ccc4a, 5cc9f7f5f).
 - Liver shape is each figure's own, so a schistosomiasis liver beside a cirrhotic one no longer draws the cirrhotic nodular edge (9b16a3a24). The split orbit's two figures had shared one baked mesh.
-- Liver wears no pinned or tapped outline and no organ halos anywhere; he kept the lymph dew's green edge glow on the liver (cd723c968, bcffa80cc, 9878349dc).
+- A slide never outlines the liver and no organ wears a halo; a tapped liver takes the selection line like every organ (10 Dec); he kept the lymph dew's green edge glow on the liver (cd723c968, bcffa80cc, 9878349dc).
 - Kidney card: round 19 picks (Blood B, Sodium A, Fluid B), smooth vessel-to-branch junctions and a ring that never touches the kidney (e6371341f, bf77276b3). Ascites 7 carries the fluid balance card, one size on every slide (59ad521ec, 5200528e9).
 - Lymph dew: clear drops with a hint of straw, trails in straw, drops blur as they fade, drops seep outward from the lobule's centre (319cb37cb, ea1ec2ae3, a55b3d97a and others). Sheet docs/approved/lymph-dew.md.
 

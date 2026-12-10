@@ -186,7 +186,8 @@ test('a tapped or pinned organ takes its outline and NO glow (Mohammad, 9 Dec 20
   assert.equal(hi('heart-ra'), 0);
   pins.select([]); pins.set(['liver', 'spleen', 'stomach', 'kidney-l', 'bowel', 'colon', 'duodenum']);
   for (let i = 0; i < 30; i++) pins.step(16, byId);
-  assert.equal(hi('liver'), 1);
+  // a slide's pin never outlines the liver (9 Dec); a tap does (10 Dec): highlight.ts ORGANS_WITHOUT_PIN
+  assert.equal(hi('liver'), 0, 'a slide does not outline the liver'); assert.equal(hi('spleen'), 1);
   for (const [id, o] of byId) { assert.equal(o.group.children.filter((c) => c.name.startsWith('highlight/glow/')).length, 0, `${id}: no glow mesh or hulls`); assert.ok(!organTakesGlow(id), id); }
   assert.equal(pins.glowing, false); assert.equal(pins.glowAmount, 0);
   pins.select([]); pins.set([]);

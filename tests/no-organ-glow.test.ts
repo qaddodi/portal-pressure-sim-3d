@@ -13,7 +13,8 @@ import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { figurePlan } from '../src/ui/deck/figure-plan.ts';
 import { figureCalls } from '../src/ui/deck/figure-calls.ts';
-import { OrganPins, ORGANS_WITHOUT_OUTLINE, organTakesOutline } from '../src/scene/highlight.ts';
+import { MESHES_OF } from '../src/scene/organs/pick.ts';
+import { OrganPins, ORGANS_WITHOUT_PIN, organTakesPin } from '../src/scene/highlight.ts';
 import type { CelObject } from '../src/scene/materials/cel.ts';
 import { ORGAN_STYLE } from '../src/scene/organs/layer.ts';
 import { ORGANS_TAKE_GLOW, organTakesGlow } from '../src/scene/organs/glow-mask.ts';
@@ -55,7 +56,7 @@ test('no slide of any talk makes any organ glow: every organ it pins gets its ou
     assert.equal(pins.glowAmount, 0, `${at}`);
     for (const [id, o] of organs) {
       assert.equal(o.group.children.filter((m) => m.name.startsWith('highlight/glow/')).length, 0, `${at}: ${id} has a glow mesh`);
-      assert.equal(o.ink.uniforms.hiOn!.value, organTakesOutline(id) ? 1 : 0, `${at}: ${id} ${organTakesOutline(id) ? 'keeps' : 'wears no'} outline`);
+      assert.equal(o.ink.uniforms.hiOn!.value, organTakesPin(id) ? 1 : 0, `${at}: ${id} ${organTakesPin(id) ? 'keeps' : 'wears no'} outline`);
     }
   }
   assert.ok(slides > 500 && pinned > 20 && liverSlides > 5, `${slides} slides, ${pinned} pin organs, ${liverSlides} pin the liver`);
@@ -86,18 +87,34 @@ test('no slide authors an organ glow: the slides that name the liver still ask f
   }
 });
 
-// THE LIVER'S PALE OUTLINE (Mohammad, 9 Dec 2026, Ascites talk, "Schistosomiasis stays dry, and cirrhosis fills": "I thought we're not doing outline for the liver anymore"). A pinned or tapped organ's
-// ink line turns to its brighter highlight colour; on the liver that read as a pale outline round it. OrganPins.step is the only writer of an organ's hiOn and asks organTakesOutline first.
-test('the liver wears no pinned or tapped outline, however it is lit; every other organ still does', () => {
-  assert.ok(ORGANS_WITHOUT_OUTLINE.has('liver'));
-  assert.equal(organTakesOutline('liver'), false);
-  for (const id of Object.keys(ORGAN_STYLE)) assert.equal(organTakesOutline(id), id !== 'liver', id);
+// THE LIVER'S PALE OUTLINE (Mohammad, 9 Dec 2026, Ascites talk, "Schistosomiasis stays dry, and cirrhosis fills": "I thought we're not doing outline for the liver anymore"). A slide's pin
+// turns the organ's ink line to its brighter highlight colour for the whole slide; on the liver that read as an always-on pale outline, so a slide never pins the liver's line.
+// THE LIVER'S SELECTION (Mohammad, 10 Dec 2026: "When i click on liver or organ; other organs have like selection line around them; liver does NOT have that.. i want it"): a tap is not a pin,
+// and every organ, the liver too, takes the selection line while it is selected. OrganPins.step is the only writer of an organ's hiOn.
+test('a slide never outlines the liver; a tap outlines every organ, the liver too, only while it is selected', () => {
+  assert.ok(ORGANS_WITHOUT_PIN.has('liver'));
+  assert.equal(organTakesPin('liver'), false);
+  for (const id of Object.keys(ORGAN_STYLE)) assert.equal(organTakesPin(id), id !== 'liver', id);
+  const want = { set: { liver: 0, spleen: 1 }, select: { liver: 1, spleen: 1 }, both: { liver: 1, spleen: 1 } } as const;
   for (const how of ['set', 'select', 'both'] as const) {
     const liver = fakeOrgan(), spleen = fakeOrgan(), pins = new OrganPins();
     if (how !== 'select') pins.set(['liver', 'spleen']);
     if (how !== 'set') pins.select(['liver', 'spleen']);
     for (let i = 0; i < 40; i++) pins.step(50, new Map([['liver', liver], ['spleen', spleen]]));
-    assert.equal(liver.ink.uniforms.hiOn!.value, 0, `liver, lit by ${how}`);
-    assert.equal(spleen.ink.uniforms.hiOn!.value, 1, `spleen, lit by ${how}`);
+    assert.equal(liver.ink.uniforms.hiOn!.value, want[how].liver, `liver, lit by ${how}`);
+    assert.equal(spleen.ink.uniforms.hiOn!.value, want[how].spleen, `spleen, lit by ${how}`);
+    // deselected: the liver's line eases back to its own dark ink, even on a slide that names it
+    pins.select([]);
+    for (let i = 0; i < 40; i++) pins.step(50, new Map([['liver', liver], ['spleen', spleen]]));
+    assert.equal(liver.ink.uniforms.hiOn!.value, 0, `liver, ${how} then deselected`);
+  }
+});
+
+test('a tap on the liver reaches the same selection path as every other organ (boot.ts outline, pick.ts MESHES_OF)', () => {
+  for (const [og, meshes] of Object.entries(MESHES_OF)) {
+    const objs = new Map(meshes.map((m) => [m, fakeOrgan()] as const)), pins = new OrganPins();
+    pins.select(meshes);
+    for (let i = 0; i < 40; i++) pins.step(50, objs);
+    for (const [m, o] of objs) assert.equal(o.ink.uniforms.hiOn!.value, 1, `${og}: ${m} takes the selection line`);
   }
 });

@@ -263,13 +263,15 @@ export class Highlight {
 
 /** Fade in and out of a pinned organ's outline, ms (2D OL_FADE: a flip's step). */
 export const PIN_FADE_MS = 300;
-// The organs that wear no pinned or tapped outline: the liver (Mohammad, 9 Dec 2026, on the Ascites talk's "Schistosomiasis stays dry, and cirrhosis fills" slide,
-// the cirrhotic liver ringed in a pale line: "I thought we're not doing outline for the liver anymore"; docs/approved/organ-glow.md).
-// A pin turns the organ's ink line into its brighter highlight colour; the liver's stays its own dark ink line, whatever lit it
-// (a slide's `glow`, `spot` or term, a `lapseGlow`, a tap). THE ONE GATE: `OrganPins.step` is the only writer of an organ's `hiOn`, and it asks this first.
-export const ORGANS_WITHOUT_OUTLINE: ReadonlySet<string> = new Set(['liver']);
-/** Whether a lit organ (by the organ layer's id) takes the pinned outline: every organ but those in ORGANS_WITHOUT_OUTLINE. */
-export const organTakesOutline = (id: string): boolean => !ORGANS_WITHOUT_OUTLINE.has(id);
+// The organs a slide never outlines: the liver (Mohammad, 9 Dec 2026, on the Ascites talk's "Schistosomiasis stays dry, and cirrhosis fills" slide,
+// the cirrhotic liver ringed in a pale line: "I thought we're not doing outline for the liver anymore"; docs/approved/organ-glow.md). A slide's pin (`glow`, `spot`, a term,
+// a `lapseGlow`) turns the organ's ink line into its brighter highlight colour for the whole slide, and on the liver that read as an always-on pale outline.
+// A TAP is not a pin: every organ, the liver too, takes the selection outline while the learner has it selected (Mohammad, 10 Dec 2026: "When i click on liver or organ;
+// other organs have like selection line around them; liver does NOT have that.. i want it"). THE ONE GATE: `OrganPins.step` is the only writer of an organ's `hiOn`, and it asks this
+// for a slide's pin only; the selection goes through for every organ alike.
+export const ORGANS_WITHOUT_PIN: ReadonlySet<string> = new Set(['liver']);
+/** Whether an organ a slide pins (by the organ layer's id) takes the pinned outline: every organ but those in ORGANS_WITHOUT_PIN. A tapped organ always takes its selection outline. */
+export const organTakesPin = (id: string): boolean => !ORGANS_WITHOUT_PIN.has(id);
 /** The thin line of the normal-sized spleen inside an enlarged one (2D OL_LOOK.normal: 1.4 px, half an alpha). */
 /** What a slide's pin and a tapped organ add to the organ's own 1.1 line: a modest step up (Mohammad, 20 Nov: "insanely thick"). */
 export const PIN_PX = 0, SELECT_PX = 0;   // (figure units, as the organ's own 1.1 line is: 1.6 and 3.6 drew a white band several times the line when zoomed, 20 Nov)
@@ -331,7 +333,7 @@ export class OrganPins {
     const k = Math.min(1, dtMs / PIN_FADE_MS);
     let moving = false;
     for (const [id, o] of byId) {
-      const goal = organTakesOutline(id) && (this.want.has(id) || this.chosen.has(id)) ? 1 : 0, was = this.on.get(id) ?? 0;
+      const goal = this.chosen.has(id) || (this.want.has(id) && organTakesPin(id)) ? 1 : 0, was = this.on.get(id) ?? 0;
       const px = this.chosen.has(id) ? SELECT_PX : PIN_PX;
       if (o.ink.uniforms.hiPx!.value !== px) { o.ink.uniforms.hiPx!.value = px; moving = true; }
       if (was !== goal) {
