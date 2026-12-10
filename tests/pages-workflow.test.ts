@@ -22,14 +22,15 @@ const indexOfStep = (name: string, label: string): number => stepsOf(name).findI
 const runs = (name: string): string[] => stepsOf(name).map((s) => str(s.run)).filter(Boolean);
 const lines = (y: Yaml | undefined): string[] => str(y).split('\n').filter(Boolean);
 
-test('Pages builds main to / and the integration branch to /preview/; the only test run is the one full run a day', () => {
+test('Pages builds main to / and the integration branch to /preview/ and runs no tests (10 Dec: the daily Actions run was dropped; the full suite is the off-Actions nightly)', () => {
   const checkouts = stepsOf('deploy').filter((s) => str(s.uses).startsWith('actions/checkout@'));
   assert.deepEqual(checkouts.map((s) => [withOf(s).ref, withOf(s).path]), [['main', 'live'], ['claude/project-thread-ge1swr', 'preview']]);
   const build = stepNamed('deploy', 'Build the preview (integration branch) into site/preview');
   assert.equal(obj(build.env).VITE_CHANNEL, 'preview');
   assert.ok(str(build.run).includes('cp -r dist ../site/preview'));
-  assert.deepEqual(Object.keys(jobs), ['deploy', 'tests'], 'the deploy and the daily test job');
-  for (const j of ['deploy', 'tests']) for (const r of runs(j)) assert.ok(!/npm (run )?test\b|npm run check|playwright/i.test(r), `no step runs a push-time suite or a browser: ${r}`);
+  assert.deepEqual(Object.keys(jobs), ['deploy'], 'the deploy alone: no test job spends Actions minutes');
+  assert.ok(Number(job('deploy')['timeout-minutes']) >= 20, 'room for a cold build of main (10 Dec audit 1.2)');
+  for (const j of ['deploy']) for (const r of runs(j)) assert.ok(!/npm (run )?test\b|npm run check|playwright/i.test(r), `no step runs a push-time suite or a browser: ${r}`);
   assert.ok(!runs('deploy').some((r) => r.includes('tests-daily')), 'the deploy only builds');
 });
 
@@ -59,9 +60,27 @@ test('the deploy caches node_modules and the baked files, never waits on a fixed
   assert.ok(str(stepNamed('deploy', 'Wait until the artifact is listed').run).includes('actions/runs/${{ github.run_id }}/artifacts'), 'the artifact is polled for');
   assert.equal(obj(wf.permissions).actions, 'read');
   assert.equal(withOf(stepsOf('deploy')[0])['sparse-checkout'], 'package.json', 'main is a package.json until it has the app');
-  const live = str(stepNamed('deploy', 'Build the live site (main) into site/').run);
-  assert.ok(live.startsWith(`if grep -q '"build"' live/package.json`));
+  assert.ok(str(stepNamed('deploy', 'Does main have the app?').run).startsWith(`if grep -q '"build"' live/package.json`));
+  assert.ok(str(stepNamed('deploy', 'Build the live site (main) into site/').run).includes(`steps.live.outputs.app`));
   assert.equal(runs('deploy').filter((r) => r.includes('npm ci')).length, 2, 'one install for the preview and one for main');
+});
+
+test('the live build (main) is cached like the preview: its own node_modules key and its own bake prefix (10 Dec audit 1.2)', () => {
+  const modules = stepNamed('deploy', "Restore main's node_modules");
+  assert.equal(modules.id, 'live_modules');
+  assert.equal(withOf(modules).path, 'live/node_modules');
+  assert.equal(withOf(modules).key, "modules-${{ runner.os }}-node22-${{ hashFiles('live/package-lock.json') }}");
+  const install = stepsOf('deploy').find((s) => str(s.run) === 'npm ci' && s['working-directory'] === 'live');
+  assert.ok(install, 'main installs with npm ci');
+  assert.ok(str(install.if).includes("steps.live_modules.outputs.cache-hit != 'true'"), 'only without a cached node_modules');
+  const bakes = withOf(stepNamed('deploy', "Restore main's baked files"));
+  assert.equal(bakes.key, 'live-bakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}');
+  assert.deepEqual(lines(bakes['restore-keys']), ['live-bakes-'], 'never a preview bake');
+  const paths = lines(bakes.path);
+  assert.ok(paths.every((p) => p.startsWith('live/public/')) && !paths.includes('live/public/anatomy/organs.bin'));
+  const save = stepNamed('deploy', "Save main's baked files");
+  assert.ok(str(save.if).startsWith('always()'), 'saved even on a cancel');
+  assert.ok(indexOfStep('deploy', "Save main's baked files") > indexOfStep('deploy', 'Build the live site (main) into site/'));
 });
 
 test('the build runs the six bakes at once and each bake skips itself on an unchanged signature', () => {
@@ -72,9 +91,9 @@ test('the build runs the six bakes at once and each bake skips itself on an unch
 
 test('a push that cancels a running deploy cannot starve the caches: each is saved the moment its files exist, the bakes even on a cancel', () => {
   // (the plain cache action saves only when the whole job succeeds)
-  for (const j of ['deploy', 'tests']) assert.ok(!stepsOf(j).some((s) => str(s.uses).startsWith('actions/cache@')), `${j} uses restore and save apart`);
+  assert.ok(!stepsOf('deploy').some((s) => str(s.uses).startsWith('actions/cache@')), 'deploy uses restore and save apart');
   const restores = stepsOf('deploy').filter((s) => str(s.uses).startsWith('actions/cache/restore@'));
-  assert.deepEqual(restores.map((s) => withOf(s).path.toString().split('\n')[0]), ['preview/.tests-started', 'preview/node_modules', 'preview/public/baked'], 'the day\'s marker, node_modules and the bakes (no test result: nothing stamps it on the site)');
+  assert.deepEqual(restores.map((s) => withOf(s).path.toString().split('\n')[0]), ['preview/node_modules', 'preview/public/baked', 'live/node_modules', 'live/public/baked'], 'node_modules and the bakes, for the preview and for main (no test result: nothing stamps it on the site)');
   const saveModules = stepNamed('deploy', 'Save node_modules');
   assert.equal(saveModules.if, "steps.modules.outputs.cache-hit != 'true'");
   assert.ok(str(saveModules.uses).startsWith('actions/cache/save@'));
@@ -95,38 +114,21 @@ test('the deploy is tried up to three times, and only the last attempt can fail 
   assert.deepEqual(stepsOf('deploy').filter((s) => /^sleep \d+$/.test(str(s.run))).map((s) => str(s.run)), ['sleep 15', 'sleep 45'], 'a wait before each retry');
 });
 
-test('the daily test job: one run a UTC day, started by the first push, never cancelled by a deploy, its count in the job log, never on the site', () => {
-  assert.equal(wf.concurrency, undefined, 'concurrency is per job, so a push cancels only the deploy');
+test('a push cancels only an older deploy', () => {
+  assert.equal(wf.concurrency, undefined, 'concurrency is per job');
   assert.deepEqual(job('deploy').concurrency, { group: 'pages', 'cancel-in-progress': 'true' });
-  assert.deepEqual(job('tests').concurrency, { group: 'tests-daily', 'cancel-in-progress': 'false' });
-  // the deploy asks, without a download, whether today's run has started, and passes the answer on
-  const started = stepsOf('deploy').find((s) => s.id === 'started');
-  assert.ok(started);
-  assert.deepEqual([withOf(started).key, withOf(started)['lookup-only']], ['tests-started-${{ steps.day.outputs.d }}', 'true']);
-  assert.equal(obj(job('deploy').outputs).tests_due, "${{ steps.started.outputs.cache-hit != 'true' }}");
-  assert.equal(job('tests').needs, 'deploy');
-  assert.equal(job('tests').if, "needs.deploy.outputs.tests_due == 'true'");
-  assert.ok(!stepsOf('deploy').some((s) => str(withOf(s).path).includes('tests-status')), 'the deploy lays no test result for the build');
-  // the started marker is saved BEFORE the suite runs, so a run that dies is not retried all day; the result is saved after it
-  const tests = stepsOf('tests');
-  const suite = tests.findIndex((s) => str(s.run) === 'node scripts/tests-daily.mjs');
-  const saves = tests.map((s, i) => [i, s] as const).filter(([, s]) => str(s.uses).startsWith('actions/cache/save@') && withOf(s).path === 'preview/.tests-started');
-  assert.ok(suite > 0 && saves.length === 1 && saves[0][0] < suite, 'the marker is saved before the suite');
-  // every step after the marker's check stands down when the day was taken by a run queued ahead of this one
-  for (const s of tests.slice(tests.findIndex((x) => x.id === 'started') + 1)) assert.ok(str(s.if).includes("steps.started.outputs.cache-hit != 'true'"), `stands down: ${str(s.name) || str(s.run) || str(s.uses)}`);
+  assert.ok(!stepsOf('deploy').some((s) => str(withOf(s).path).includes('tests-status') || str(withOf(s).path).includes('tests-started')), 'the deploy lays no test result and keeps no test marker');
 });
 
 test('the feedback address is only ever a secret, handed to the two builds and never echoed', () => {
   const withAddress = stepsOf('deploy').filter((s) => 'VITE_FEEDBACK_EMAIL' in obj(s.env ?? {}));
   assert.equal(withAddress.length, 2, 'both builds (preview and live) get the address');
   for (const s of withAddress) assert.equal(obj(s.env).VITE_FEEDBACK_EMAIL, '${{ secrets.FEEDBACK_EMAIL }}');
-  for (const j of ['deploy', 'tests']) assert.ok(!runs(j).some((r) => /echo[^\n]*FEEDBACK_EMAIL|printenv|\benv\b\s*$/m.test(r)), 'no step prints the address or the environment');
+  for (const j of ['deploy']) assert.ok(!runs(j).some((r) => /echo[^\n]*FEEDBACK_EMAIL|printenv|\benv\b\s*$/m.test(r)), 'no step prints the address or the environment');
 });
 
-test('the daily job installs glslang before the run, so the GLSL compile gate runs instead of skipping (review 2 Dec, F-06)', () => {
-  const install = indexOfStep('tests', 'Install glslang (the GLSL compile gate)');
-  const run = indexOfStep('tests', 'Run the whole suite');
-  assert.ok(install >= 0 && run > install, 'glslang is installed before the whole suite runs');
-  assert.match(str(stepNamed('tests', 'Install glslang (the GLSL compile gate)').run), /apt-get install .*glslang-tools/);
-  assert.match(str(stepNamed('tests', 'Install glslang (the GLSL compile gate)')['if']), /started\.outputs\.cache-hit != 'true'/, 'a day already started installs nothing');
+test('no apt install on Actions: glslang is the glslang-wasm dev dependency (10 Dec audit 1.2)', () => {
+  for (const r of runs('deploy')) assert.ok(!r.includes('apt-get'), `no apt step: ${r}`);
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { devDependencies?: Record<string, string> };
+  assert.ok(pkg.devDependencies?.['glslang-wasm'], 'glslang-wasm is a dev dependency');
 });

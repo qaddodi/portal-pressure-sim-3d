@@ -1,5 +1,5 @@
-# The only workflow in this repo: build the site and publish it on GitHub Pages, plus ONE full test run a day (owner, 25 Nov: allowed for that run only; every push still tests only
-# what it touched, in the cloud thread, before the push). No browser runs.
+# The only workflow in this repo: build the site and publish it on GitHub Pages. No tests run here (10 Dec: the daily full run on Actions was dropped; its count was only
+# ever in the job log and spent 1-2 hours of minutes a day; the full suite is the off-Actions nightly, scripts/nightly-check.mjs). No browser runs.
 #
 #   /          the live site, built from main (until main has the app, a redirect to /preview/)
 #   /preview/  the integration branch claude/project-thread-ge1swr, with the orange "PREVIEW · <commit>" pill
@@ -30,13 +30,12 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    # (a newer push cancels an older deploy; the daily test job below is NOT cancelled with it)
+    # 20, not 10 (10 Dec audit 1.2): the first build of main bakes everything from cold, and a 10-minute job could time out before the live cache below is ever filled.
+    timeout-minutes: 20
+    # (a newer push cancels an older deploy)
     concurrency:
       group: pages
       cancel-in-progress: true
-    outputs:
-      tests_due: ${{ steps.started.outputs.cache-hit != 'true' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment3.outputs.page_url || steps.deployment2.outputs.page_url || steps.deployment.outputs.page_url }}
@@ -57,15 +56,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # (Whether today's test run has started is a free lookup (no download), so a push that finds it started starts no test job at all.)
-      - id: day
-        run: echo "d=$(date -u +%F)" >> "$GITHUB_OUTPUT"
-      - id: started
-        uses: actions/cache/restore@v4
-        with:
-          path: preview/.tests-started
-          key: tests-started-${{ steps.day.outputs.d }}
-          lookup-only: true
       # restore and save are separate steps on purpose: a push that lands while a run is going CANCELS it (the deploy job's concurrency), and the plain cache action saves only when the whole job
       # succeeds, so a cold run (about 3 minutes of bakes) that kept being cancelled would never fill the cache. Each save runs the moment its files exist, and the bakes' save runs even on a cancel.
       - name: Restore node_modules
@@ -127,20 +117,78 @@ jobs:
             preview/public/anatomy/organs-baked.bin
             preview/public/anatomy/organs-baked.bin.sig
           key: bakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Build the live site (main) into site/
-        env:
-          VITE_FEEDBACK_EMAIL: ${{ secrets.FEEDBACK_EMAIL }}
+      # The live site (main) gets the same two caches as the preview (10 Dec audit 1.2): node_modules keyed on main's own lock file, and main's own bakes under their own key
+      # prefix, so a preview bake never stands in for a live one (each bake still checks its signature). Whether main has an app is decided first; without one nothing is restored.
+      - name: Does main have the app?
+        id: live
         run: |
           if grep -q '"build"' live/package.json; then
             git -C live sparse-checkout disable
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Restore main's node_modules
+        id: live_modules
+        if: steps.live.outputs.app == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: live/node_modules
+          key: modules-${{ runner.os }}-node22-${{ hashFiles('live/package-lock.json') }}
+      - name: Restore main's baked files
+        if: steps.live.outputs.app == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            live/public/baked
+            live/public/lobule
+            live/public/anatomy/skins.bin
+            live/public/anatomy/skins.bin.sig
+            live/public/anatomy/circuit-skins.bin
+            live/public/anatomy/circuit-skins.bin.sig
+            live/public/anatomy/organs-baked.bin
+            live/public/anatomy/organs-baked.bin.sig
+          key: live-bakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            live-bakes-
+      - name: Install main's packages (only without a cached node_modules)
+        if: steps.live.outputs.app == 'true' && steps.live_modules.outputs.cache-hit != 'true'
+        working-directory: live
+        run: npm ci
+      - name: Save main's node_modules
+        if: steps.live.outputs.app == 'true' && steps.live_modules.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: live/node_modules
+          key: modules-${{ runner.os }}-node22-${{ hashFiles('live/package-lock.json') }}
+      - name: Build the live site (main) into site/
+        id: live_build
+        env:
+          VITE_FEEDBACK_EMAIL: ${{ secrets.FEEDBACK_EMAIL }}
+        run: |
+          if [ "${{ steps.live.outputs.app }}" = "true" ]; then
             cd live
-            npm ci
             VITE_CHANNEL=live VITE_BUILD="main@$(git rev-parse --short=8 HEAD)" npm run build
             cp -r dist/. ../site/
           else
             echo "main has no app yet: / redirects to /preview/"
             printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./preview/"><title>Portal Pressure 3D</title><a href="./preview/">Open the preview</a>' > site/index.html
           fi
+      # (saved even when the build was cancelled, as the preview's bakes are: each bake writes its signature only once its file is whole)
+      - name: Save main's baked files
+        if: always() && steps.live.outputs.app == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            live/public/baked
+            live/public/lobule
+            live/public/anatomy/skins.bin
+            live/public/anatomy/skins.bin.sig
+            live/public/anatomy/circuit-skins.bin
+            live/public/anatomy/circuit-skins.bin.sig
+            live/public/anatomy/organs-baked.bin
+            live/public/anatomy/organs-baked.bin.sig
+          key: live-bakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
       # The artifact's name carries the attempt: a re-run of a run (Re-run failed jobs) uploads again into the SAME run, and two artifacts named "github-pages" made deploy-pages stop with
       # "Multiple artifacts named github-pages were unexpectedly found" (25 Nov, a16515d0). One name per attempt, handed to deploy-pages below, so a re-run always deploys its own.
       - uses: actions/upload-pages-artifact@v3
@@ -186,76 +234,3 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
-
-  # One full run of the suite a day (W6; its count is in this job's log, never on the pill). Started by the first push of a UTC day (a skipped job costs no minutes); a started marker is saved first, so a run that dies
-  # is not retried until tomorrow. Its own concurrency group and never cancelled: a push that cancels the deploy above must not kill an hour-long run. The result is the job's log line
-  # (scripts/tests-daily.mjs; nothing stamps it on the site). It never fails a deploy.
-  tests:
-    needs: deploy
-    if: needs.deploy.outputs.tests_due == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 180
-    permissions:
-      contents: read
-      actions: read
-    concurrency:
-      group: tests-daily
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: claude/project-thread-ge1swr
-          path: preview
-      - id: day
-        run: echo "d=$(date -u +%F)" >> "$GITHUB_OUTPUT"
-      # (looked at again: a run queued behind another one finds the day already taken)
-      - id: started
-        uses: actions/cache/restore@v4
-        with:
-          path: preview/.tests-started
-          key: tests-started-${{ steps.day.outputs.d }}
-          lookup-only: true
-      - if: steps.started.outputs.cache-hit != 'true'
-        run: date -u +%FT%TZ > preview/.tests-started
-      - if: steps.started.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: preview/.tests-started
-          key: tests-started-${{ steps.day.outputs.d }}
-      - if: steps.started.outputs.cache-hit != 'true'
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - id: modules
-        if: steps.started.outputs.cache-hit != 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: preview/node_modules
-          key: modules-${{ runner.os }}-node22-${{ hashFiles('preview/package-lock.json') }}
-      - if: steps.started.outputs.cache-hit != 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            preview/public/baked
-            preview/public/lobule
-            preview/public/anatomy/skins.bin
-            preview/public/anatomy/skins.bin.sig
-            preview/public/anatomy/circuit-skins.bin
-            preview/public/anatomy/circuit-skins.bin.sig
-            preview/public/anatomy/organs-baked.bin
-            preview/public/anatomy/organs-baked.bin.sig
-          key: bakes-none
-          restore-keys: bakes-
-      - name: Install packages (only without a cached node_modules)
-        if: steps.started.outputs.cache-hit != 'true' && steps.modules.outputs.cache-hit != 'true'
-        working-directory: preview
-        run: npm ci
-      # glslang is the first of the three layers between a shader and the owner's device (docs/gpu-robustness.md): without it the program compile tests skip, and a skip is a gate that did not run.
-      # tests/may-skip.json does not list them, so a run without glslang counts them as unexpected skips and the record is red (scripts/tests-status.mjs, F-06 of the 2 Dec review).
-      - name: Install glslang (the GLSL compile gate)
-        if: steps.started.outputs.cache-hit != 'true'
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq glslang-tools
-      - name: Run the whole suite
-        if: steps.started.outputs.cache-hit != 'true'
-        working-directory: preview
-        run: node scripts/tests-daily.mjs
