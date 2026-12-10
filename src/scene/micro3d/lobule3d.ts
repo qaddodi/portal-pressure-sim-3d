@@ -30,7 +30,8 @@ const BILE_BC_R = 0.0036;
 import { CASING } from '../vessels/cel-ink.ts';
 import { LensFade } from '../lenses/fade.ts';
 import type { LensId } from '../lenses/model.ts';
-import { type InkContext, type Seg, inkAt, inkSignature, laneShares, pickStream, sinW, streamsOf } from '../lobule/ink.ts';
+import { type InkContext, type Seg, inkAt, inkSignature, laneShares, sinW, streamsOf } from '../lobule/ink.ts';
+import { InkClient, type InkLut, type InkPart, fillInk, fillSkins, inkLut, inkPart, inkReader, skinCount } from '../lobule/ink-fill.ts';
 import { lookColours } from '../lobule/lz-colours.ts';
 import { TRI_EASE_MS, stromaUv, triEase, triPalette } from '../lobule/trichrome.ts';
 import { RET_LINE_CSS, retPalette } from '../lobule/trichrome.ts';
@@ -161,6 +162,8 @@ interface Coloured {
   to?: Float32Array; from?: Float32Array;
   /** Each vertex's place across its vessel (-1 .. 1), and the junction skins' arms (the stream lenses lay their streams by them: lobule/ink.ts inkAcross). */
   ac?: Float32Array; skins?: SkinInk[];
+  /** Its fixed numbers for the ink kernel (lobule/ink-fill.ts), made once. */
+  plan?: InkPart;
 }
 
 const quant = (s: PlateState): PlateState => { const q = (x: number) => Math.round(clamp(x, 0, 1) * 32) / 32; return { congU: q(s.congU), septU: q(s.septU), fibSin: q(s.fibSin), act: q(s.act), fibPre: q(s.fibPre), fibPost: q(s.fibPost) }; };
@@ -237,6 +240,10 @@ export const groundStays = (body: number): number => {
 /** Whether two colour arrays hold the same floats. */
 /** The priming's ink steps end every this many vertices plus one (8192 vertices; a step was 7 ms at most in node under Blood origin). */
 const INK_YIELD = 8191;
+/** Under the lane lenses (Blood origin, First pass) a vertex is a melted stream pick (lobule/ink-pick.ts), about 0.8 us in node: a step is 2048 vertices (about 2 ms), or 512 skin vertices. */
+const INK_YIELD_LANES = 2048;
+/** The clock's tag for the frame that lays the ink worker's colours in. */
+const INK_TAG = 'lobule-ink';
 function sameFloats(a: Float32Array, b: Float32Array): boolean {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
@@ -587,7 +594,11 @@ export class Lobule3D {
     // The tiles are built for the state the model ASKS for, once, in small steps across frames, and eased between the two builds on the CPU (no rebuild per eased step: 388 cells a step, a stall each on a phone).
     // The first build, a look change, or a build that lands while the lobule is still dissolved (the zoom's far end) is laid at once.
     const goal = f.goalState, ck = cellKeyOf(goal), unseen = fs < 0.05;
-    if (look !== this.cellLook) { this.cellLook = look; this.cellKey = ck; this.cellGen = null; this.cellTween = null; this.buildCells(look, goal.congU, goal.septU); }
+    // (the tiles under a whole hepatocyte plate are never drawn again and nothing on the page reads them: nothing of them is built for a new state or look (it was 3 to 5 ms of a frame
+    //  on every patient step in node, about double on an iPhone, 10 Dec). Their state is kept as last built, so they are built again should they ever be drawn)
+    const buried = this.tilesBuried;
+    if (buried) { this.cellGen = null; this.cellTween = null; }
+    else if (look !== this.cellLook) { this.cellLook = look; this.cellKey = ck; this.cellGen = null; this.cellTween = null; this.buildCells(look, goal.congU, goal.septU); }
     else if (ck !== this.cellKey) { this.cellKey = ck; this.cellGen = this.cellSteps(look, goal.congU, goal.septU); }
     this.lap('tiles for a new look');
     const cellsBusy = this.stepCells(unseen);
@@ -728,6 +739,11 @@ export class Lobule3D {
     return true;
   }
   private inkPrime: Generator<void, void, void> | null = null;
+  /** The priming waits for the ink worker's colours: the micro views' priming stands down until `onInkIn` (parts/micro.ts), no slice spins on it. */
+  get inkWaiting(): boolean { return this.inkWait; }
+  private inkWait = false;
+  /** The ink worker's colours came back (the priming that stood down for them goes on: parts/micro.ts). */
+  onInkIn: (() => void) | null = null;
   private *inkPrimeSteps(): Generator<void, void, void> {
     // (the look first, as the frame lays it: a new look sets every vessel's casing and asks for the colours again)
     const look = this.flat.look;
@@ -738,6 +754,17 @@ export class Lobule3D {
     if (this.inkLens != null && ctx.lens !== this.inkLens && this.inkKey !== '') return;
     const key = inkSignature(ctx);
     if (key === this.inkKey) return;
+    if (this.inkClient.available) {
+      // (the worker's way: each part's fixed numbers made a step at a time and sent once, then the colours asked for; the priming stands down until they are in)
+      for (const e of this.coloured) if (!e.plan) { this.planOf(e); yield; }
+      if (this.inkClient.partsSent !== this.inkBuild) { this.inkClient.setParts(this.inkBuild, this.inkParts()); yield; }
+      if (key !== this.inkAsked) this.askInk(ctx, key);
+      while (this.inkKey !== key && !this.inkLanded && this.inkClient.available && this.inkAsked === key) { this.inkWait = true; yield; }
+      this.inkWait = false;
+      if (this.inkLanded) { this.layLanded(clock.now()); return; }
+      if (this.inkKey === key || this.inkClient.available) return;
+      // (the worker failed: the colours are worked out here, in steps, as with no worker)
+    }
     yield* this.inkSteps(ctx);
     this.inkLens = ctx.lens; this.inkKey = key;
     this.showInk(this.inkFade.step(clock.now()));
@@ -745,24 +772,85 @@ export class Lobule3D {
   private stepInk(now: number): boolean {
     const ctx = this.flat.inkContext();
     if (!ctx) return false;
+    // (a rebuild of the vessels or a new look (inkKey '') has nothing of these colours laid: they are laid at once, here, as ever, never a frame of white vessels. It is rare; a model step or
+    //  a lens change, every few frames while the model runs, goes to the worker)
+    if (this.inkKey === '') { this.inkLanded = null; this.inkAsked = ''; this.inkClient.cancel(); }
+    else if (this.inkClient.available || this.inkLanded) {
+      // (the worker's way: a lens state whose colours differ from those laid is asked for, and the frame goes on with the colours it has; the answer is laid in the frame after it lands,
+      //  faded in from what shows when the lens changed. No vertex is coloured in a drawn frame)
+      const key = inkSignature(ctx);
+      if (key !== this.inkAsked && key !== this.inkKey && this.inkClient.available) this.askInk(ctx, key);
+      else if (key === this.inkKey && this.inkAsked !== key && this.inkClient.busy) { this.inkClient.cancel(); this.inkAsked = key; }
+      if (this.inkLanded) { this.layLanded(now); return this.inkFade.moving; }
+      if (!this.inkFade.moving) return false;
+      this.showInk(this.inkFade.step(now));
+      return this.inkFade.moving;
+    }
     // a new lens fades in from the colours showing (lenses/fade.ts, the one fade of every view); a rebuild or a new look (inkKey '') lands at once
     const lensChanged = this.inkLens != null && ctx.lens !== this.inkLens && this.inkKey !== '';
-    if (lensChanged) {
-      for (const e of this.coloured) {
-        const col = e.part.geometry.getAttribute('color') as BufferAttribute | undefined;
-        if (!col) continue;
-        const arr = col.array as Float32Array;
-        if (e.from?.length !== arr.length) e.from = new Float32Array(arr.length);
-        e.from.set(arr);
-      }
-      this.inkFade.start(now);
-    }
+    if (lensChanged) { this.captureFrom(); this.inkFade.start(now); }
     this.inkLens = ctx.lens;
     const key = inkSignature(ctx), keyChanged = key !== this.inkKey;
     if (keyChanged) { this.inkKey = key; this.writeInk(ctx); }
     if (!keyChanged && !lensChanged && !this.inkFade.moving) return false;
     this.showInk(this.inkFade.step(now));
     return this.inkFade.moving;
+  }
+  /** The colours showing now become the fade's start. */
+  private captureFrom(): void {
+    for (const e of this.coloured) {
+      const col = e.part.geometry.getAttribute('color') as BufferAttribute | undefined;
+      if (!col) continue;
+      const arr = col.array as Float32Array;
+      if (e.from?.length !== arr.length) e.from = new Float32Array(arr.length);
+      e.from.set(arr);
+    }
+  }
+  // ---- the ink worker (lobule/ink-fill.ts, ink-worker.ts) ---------------------------------------------------------------------
+  private readonly inkClient = new InkClient();
+  /** Which build of the vessels the coloured parts are (a rebuild makes new parts: an answer for the old ones is dropped). */
+  private inkBuild = 0;
+  /** The lens state last asked of the worker (its signature), and the answer that has come and waits for the next frame. */
+  private inkAsked = '';
+  private inkLanded: { key: string; lens: LensId; cols: Float32Array[] } | null = null;
+  /** A coloured part's fixed numbers for the kernel (made once per part). */
+  private planOf(e: Coloured): InkPart {
+    return (e.plan ??= inkPart({
+      seg: e.seg, ...(e.seg2 ? { seg2: e.seg2 } : {}), w: e.w, ...(e.w2 ? { w2: e.w2 } : {}), ...(e.m ? { m: e.m } : {}), k: e.k,
+      ...(e.ac ? { ac: e.ac } : {}), ...(e.skins ? { skins: e.skins } : {}),
+    }));
+  }
+  private inkParts(): InkPart[] { return this.coloured.map((e) => this.planOf(e)); }
+  /** The lens state's table: each kind's colour at the places the vertices read, and under the lane lenses the streams there, the numbers the page's loop always read (shares kept as float32). */
+  private inkLutOf(ctx: InkContext): InkLut {
+    const lanes = ctx.lens === 'origin' || ctx.lens === 'firstpass', f: number[] = [], sh = new Float32Array(5);
+    return inkLut(lanes, (seg, w, out) => { inkAt(ctx, seg, w, out); }, (seg, w) => {
+      laneShares(ctx, seg, w, f); sh.set(f);
+      return streamsOf(ctx.lens as 'origin' | 'firstpass', sh, { cols: [], w: [] });
+    });
+  }
+  private askInk(ctx: InkContext, key: string): void {
+    this.inkAsked = key;
+    const id = this.inkBuild, lens = ctx.lens;
+    this.inkClient.setParts(id, this.inkParts());
+    this.inkClient.ask(id, this.inkLutOf(ctx), (cols) => {
+      if (this.disposed || id !== this.inkBuild) return;
+      // (the worker failed: the frame after colours on the page, as with no worker)
+      if (!cols) { this.inkAsked = ''; this.inkKey = ''; clock.invalidate(INK_TAG); this.onInkIn?.(); return; }
+      this.inkLanded = { key, lens, cols };
+      clock.invalidate(INK_TAG);
+      this.onInkIn?.();
+    });
+  }
+  /** Lays the worker's colours in: each part's `to`, faded in from what shows when the lens changed (a rebuild, a new look or a Lobule seen again lands at once). */
+  private layLanded(now: number): void {
+    const d = this.inkLanded!;
+    this.inkLanded = null;
+    const lensChanged = this.inkLens != null && d.lens !== this.inkLens && this.inkKey !== '';
+    if (lensChanged) { this.captureFrom(); this.inkFade.start(now); }
+    this.inkLens = d.lens; this.inkKey = d.key;
+    this.coloured.forEach((e, i) => { e.to = d.cols[i]; });
+    this.showInk(this.inkFade.step(now));
   }
   /** The colours on the vertices: each part's `to`, faded in from `from` at `k` while a lens change fades. */
   private showInk(k: number): void {
@@ -780,67 +868,21 @@ export class Lobule3D {
   private inkLens: LensId | null = null;
   private readonly inkFade = new LensFade();
 
-  /** The lens's colours for every coloured vertex now, into each part's `to` (stepInk shows them, faded in from `from` across a lens change). */
+  /** The lens's colours for every coloured vertex now, into each part's `to` (stepInk shows them, faded in from `from` across a lens change): the page's own way, where there is no worker. */
   private writeInk(ctx: InkContext): void { for (const _ of this.inkSteps(ctx)) { /* (whole, in the frame that asks) */ } }
-  /** The lens colours, one coloured part a step (writeInk takes them all at once). */
+  /** The lens colours on the page (lobule/ink-fill.ts, the kernel the worker runs), a share of a part a step.
+   *  Under the lane lenses a vertex costs a melted stream pick, so a step is a quarter as long. */
   private *inkSteps(ctx: InkContext): Generator<void, void, void> {
-    const lanes = ctx.lens === 'origin' || ctx.lens === 'firstpass';
-    const N = 64, tmp: [number, number, number] = [0, 0, 0], tmp2: [number, number, number] = [0, 0, 0];
-    // per segment and place along: the colour (every lens) and the sources' shares (the stream lenses), read once, not per vertex
-    const luts = new Map<Seg, { col: Float32Array; sh: Float32Array; st: ReturnType<typeof streamsOf>[] }>();
-    const lutOf = (seg: Seg) => {
-      let l = luts.get(seg);
-      if (l) return l;
-      l = { col: new Float32Array((N + 1) * 3), sh: new Float32Array((N + 1) * 5), st: [] };
-      const f: number[] = [];
-      for (let i = 0; i <= N; i++) {
-        inkAt(ctx, seg, i / N, tmp); l.col[i * 3] = tmp[0]; l.col[i * 3 + 1] = tmp[1]; l.col[i * 3 + 2] = tmp[2];
-        // (the streams at this place, from the shares as kept: what inkAcross works out from them for each vertex, once)
-        if (lanes && seg !== 'art') {
-          laneShares(ctx, seg, i / N, f); l.sh.set(f, i * 5);
-          l.st.push(streamsOf(ctx.lens as 'origin' | 'firstpass', l.sh.subarray(i * 5, i * 5 + 5), { cols: [], w: [] }));
-        }
-      }
-      luts.set(seg, l);
-      return l;
-    };
-    const colourAt = (seg: Seg, w: number, across: number, out: [number, number, number]) => {
-      const l = lutOf(seg), j = Math.round(clamp(w, 0, 1) * N);
-      if (!lanes || seg === 'art') { out[0] = l.col[j * 3]!; out[1] = l.col[j * 3 + 1]!; out[2] = l.col[j * 3 + 2]!; return out; }
-      return pickStream(l.st[j]!, across, out);
-    };
+    const lut = this.inkLutOf(ctx), read = inkReader(lut), share = lut.lanes ? INK_YIELD_LANES : INK_YIELD + 1;
     for (const e of this.coloured) {
       const col = e.part.geometry.getAttribute('color') as BufferAttribute | undefined;
       if (!col) continue;
       if (e.to?.length !== col.array.length) e.to = new Float32Array(col.array.length);
-      const arr = e.to;
-      // (each vertex's place across its vessel, -1 .. 1: what the streams are laid by; a part without it takes the middle)
-      const ac = lanes ? e.ac : undefined;
-      for (let v = 0; v < e.k.length; v++) {
-        const k = e.k[v]!, across = ac ? ac[v]! : 0;
-        if (e.seg && e.seg2 && e.w2 && e.m && e.m[v]! > 0) {
-          // (a junction that joins two colour families: the one's colour at its place and the other's at its, blended by the skin's weights, a gradient through the junction)
-          colourAt(e.seg, e.w[v]!, across, tmp); colourAt(e.seg2, e.w2[v]!, across, tmp2);
-          const t = e.m[v]!;
-          for (let q = 0; q < 3; q++) arr[v * 3 + q] = lerp(tmp[q]!, tmp2[q]!, t) * k;
-        } else if (e.seg) { colourAt(e.seg, e.w[v]!, across, tmp); arr[v * 3] = tmp[0] * k; arr[v * 3 + 1] = tmp[1] * k; arr[v * 3 + 2] = tmp[2] * k; }
-        else { arr[v * 3] = k; arr[v * 3 + 1] = k; arr[v * 3 + 2] = k; }
-        if ((v & INK_YIELD) === INK_YIELD) yield;
-      }
-      // a junction under the stream lenses: each arm's streams, at the vertex's place across THAT arm, blended by the skin's weights, so every stream runs on into the junction from each side and
-      // they meet in it (one place across for the whole skin, the host's, left the other arms' half to one stream: the plain blocks at the joints, 26 Nov)
-      if (lanes && e.skins && e.seg) for (const sk of e.skins) for (let j = 0; j < sk.n; j++) {
-        const v = sk.v0 + j, k = e.k[v]!;
-        let r = 0, g = 0, b = 0, tot = 0;
-        for (let i = 0; i < 4; i++) {
-          const wt = sk.wt[4 * j + i]!;
-          if (wt <= 1e-4) continue;
-          colourAt(sk.other[i] && e.seg2 ? e.seg2 : e.seg, sk.place[4 * j + i]!, sk.acr[4 * j + i]!, tmp);
-          r += tmp[0] * wt; g += tmp[1] * wt; b += tmp[2] * wt; tot += wt;
-        }
-        if (tot > 0) { arr[v * 3] = (r / tot) * k; arr[v * 3 + 1] = (g / tot) * k; arr[v * 3 + 2] = (b / tot) * k; }
-      }
-      yield;
+      const p = this.planOf(e), n = p.k.length, ns = skinCount(p, lut);
+      for (let v = 0; v < n; v += share) { fillInk(p, lut, e.to, v, Math.min(n, v + share), read); if (v + share < n) yield; }
+      // (a junction skin vertex under a lane lens is four picks: a quarter of the share)
+      for (let v = 0; v < ns; v += share >> 2) { fillSkins(p, lut, e.to, v, Math.min(ns, v + (share >> 2)), read); yield; }
+      if (ns === 0) yield;
     }
   }
 
@@ -905,6 +947,8 @@ export class Lobule3D {
   }
 
   /** One frame of the tiles' change: a few ms of the next build, then the ease between the old build and the new. True while either runs. */
+  /** The tiles are under a whole hepatocyte plate (stepHep hid them for good): never drawn, never read. */
+  private get tilesBuried(): boolean { return !this.cells.group.visible && this.hep !== null && this.hep.ready && this.hep.opacity >= 1; }
   private stepCells(unseen: boolean): boolean {
     const nowMs = clock.now(), dt = this.cellAt < 0 ? 0 : Math.min(100, nowMs - this.cellAt);
     this.cellAt = nowMs;
@@ -1712,6 +1756,8 @@ export class Lobule3D {
     yield* mouths(this.mouthLv, by('lv'), DISC_R.lv, null, true, (LZ.tube + LT_R * R) * POUR);
     yield* mouths(this.mouthCv, by('cv'), DISC_R.cv, 'cv', true, (OVER_Z + sinRadius('s2', DISC_R.cv) * R) * POUR);
     // the rebuild overwrote every vertex colour: the lens colours are written again at the next stepInk, whichever path finished the build
+    // (new parts: the worker is sent them, and an answer for the old ones on its way is dropped)
+    this.inkAsked = ''; this.inkLanded = null; this.inkBuild++; this.inkClient.cancel();
     this.inkKey = '';
   }
 
@@ -1760,7 +1806,7 @@ export class Lobule3D {
     this.disposed = true;
     setStainWaiting(null);
     for (const p of this.partsForTest) p.dispose();
-    this.hep?.dispose();
+    this.hep?.dispose(); this.inkClient.dispose();
     this.awayUp?.dispose(); this.awayUp = null;
     this.marks.geometry.dispose(); this.marksMat.dispose(); this.unitInk.dispose(); this.tex?.dispose(); this.texSpare?.dispose(); this.emptyPool(); this.plates.dispose(); this.detail?.dispose();
     if (this.awayTimer) clock.cancel(this.awayTimer);

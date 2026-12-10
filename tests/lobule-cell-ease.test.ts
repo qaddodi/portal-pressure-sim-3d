@@ -48,30 +48,28 @@ test('a change of the septa eases only the arrays that differ, and ends on exact
   } finally { performance.now = real; }
 });
 
-// (review P10-08, 3 Dec: once the hepatocytes stand over the tiles, the tiles are hidden; a new build lands at once, exactly, sent once, with no 900 ms ease of whole arrays on the CPU)
-test('hidden under the hepatocytes, the tiles take a new build at once and exactly, with no ease', () => {
+// (review P10-08, 3 Dec: once the hepatocytes stand over the tiles, the tiles are hidden. 10 Dec, the micro spikes: hidden for good, they are never drawn and nothing reads them, yet every patient
+//  step built them again inside the frame, 3 to 5 ms of node. Now nothing of them is built or sent while they are buried)
+test('buried under the whole hepatocyte plate, the tiles are never built again nor sent, whatever the patient does', () => {
   const flat = new LobuleView(createShared()), l3 = new Lobule3D(flat, createShared());
   flat.snapModel(fib(0.6)); flat.setVisible(true);
   l3.buildForTest('light');
   while (!l3.primeCells()) { /* (the hepatocytes' data, as the idle priming builds it) */ }
   let t = 1000; flat.update(t); l3.update(true, 0, t, 1, true);
   assert.equal((l3 as unknown as { cells: { group: { visible: boolean } } }).cells.group.visible, false, 'the hepatocytes stand over the tiles');
-  const real = performance.now.bind(performance); let fake = real();
-  performance.now = () => (fake += 0.5);
-  try {
-    const before = attrs(l3).map((a) => Float32Array.from(a.array));
-    flat.setModel(fib(0.25));
-    let landed = -1, eased = false;
-    for (let i = 0; i < 3000 && landed < 0; i++) {
-      t += 16; flat.update(t); l3.update(true, 0, t, 1, false);
-      if ((l3 as unknown as { cellTween: Tw | null }).cellTween) eased = true;
-      if (attrs(l3).some((a, j) => !same(a.array, before[j]!))) landed = i;
-    }
-    assert.ok(landed >= 0, 'the new build landed');
-    assert.equal(eased, false, 'no ease ran');
-    const now = attrs(l3).map((a) => Float32Array.from(a.array)), v0 = attrs(l3).map((a) => a.version);
-    for (let i = 0; i < 60; i++) { t += 16; flat.update(t); l3.update(true, 0, t, 1, false); }
-    assert.deepEqual(attrs(l3).map((a) => a.version), v0, 'nothing is sent again after it landed');
-    attrs(l3).forEach((a, j) => assert.ok(same(a.array, now[j]!), `array ${j} stays as it landed`));
-  } finally { performance.now = real; }
+  const priv = l3 as unknown as { cellSteps: (...a: unknown[]) => Generator<void>; buildCells: (...a: unknown[]) => void };
+  let builds = 0;
+  const steps = priv.cellSteps.bind(l3), whole = priv.buildCells.bind(l3);
+  priv.cellSteps = (...a) => { builds++; return steps(...a); };
+  priv.buildCells = (...a) => { builds++; whole(...a); };
+  const v0 = attrs(l3).map((a) => a.version), before = attrs(l3).map((a) => Float32Array.from(a.array));
+  for (const m of [fib(0.25), fib(0.9), fib(0)]) {
+    flat.setModel(m);
+    for (let i = 0; i < 200; i++) { t += 16; flat.update(t); l3.update(true, 0, t, 1, false); }
+  }
+  flat.applyLook('dark');
+  for (let i = 0; i < 30; i++) { t += 16; flat.update(t); l3.update(true, 0, t, 1, false); }
+  assert.equal(builds, 0, 'no build of the tiles for a new state or look');
+  assert.deepEqual(attrs(l3).map((a) => a.version), v0, 'nothing sent to the GPU');
+  attrs(l3).forEach((a, j) => assert.ok(same(a.array, before[j]!), `array ${j} as it was`));
 });

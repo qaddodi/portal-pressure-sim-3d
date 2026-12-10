@@ -33,6 +33,7 @@ export const microPart = scenePart<CelScene>()({
     lobule.onLines = (mesh) => this.onLateProgram?.(mesh);
     lobule.onCellsIn = () => this.resumeMicro();   // (the cell plate's data came back from its worker: the priming goes on)
     lobule.onPlateIn = () => this.resumeMicro();   // (the worker's first plate came back: the priming that stood down for it goes on)
+    lobule.onInkIn = () => this.resumeMicro();   // (the ink worker's colours came back: the priming that stood down for them goes on)
     if (this.weldsWanted) lobule.wantWelds();
     if (this.microDpr) lobule.setDpr(this.microDpr);
     this.moving = true;
@@ -113,6 +114,8 @@ export const microPart = scenePart<CelScene>()({
       else if (!this.lobuleInked) {
         // (the vessels' colours for the lens, a step of their own: they were 13 of the first frame's 24 ms on an iPhone, ?perf at 2bf4d9eb, "most in ink")
         this.microWhat = 'lobule ink'; if (this.micro.lobule.primeInk()) this.lobuleInked = true;
+        // (the colours are worked out in the ink worker (lobule/ink-fill.ts): the priming stands down, and is made again when they are in, `onInkIn`. No slice spins on it)
+        else if (this.micro.lobule.inkWaiting) { this.microWhat = 'lobule ink (worker)'; this.microJob = null; return true; }
       }
       else if (!this.lobuleFramed) {
         this.lobuleFramed = true; this.microWhat = 'lobule first frame'; this.micro.lobule.timeParts = true; this.micro.lobule.update(true, 0, 0, 1, true);

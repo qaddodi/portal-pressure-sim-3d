@@ -31,7 +31,8 @@ test('an eased patient change builds the tiles once, and no frame of it takes mo
     t += 16; flat.update(t);
     times.push(timeOf(() => l3.update(true, 0, t, 1, true)));
   }
-  assert.equal(gens.n, 1, 'one build for the whole ease, not one per step');
+  // (at most one: under a whole hepatocyte plate the tiles are buried and built not at all, 10 Dec, tests/lobule-cell-ease.test.ts)
+  assert.ok(gens.n <= 1, `one build for the whole ease at most, not one per step (${gens.n})`);
   assert.ok(l3.paints - before <= 1, `the plate is painted once (${l3.paints - before})`);
   // (wall time on a shared CPU spikes on a frame the machine starved; a per-step rebuild would make most frames slow, so the 90th percentile is held to the same 40 ms)
   const p90 = [...times].sort((a, b) => a - b)[Math.floor(times.length * 0.9)]!;
