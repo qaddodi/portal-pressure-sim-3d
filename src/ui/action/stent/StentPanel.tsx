@@ -193,13 +193,21 @@ export function StentEditor({ id, lead = false }: StentEditorProps) {
 
 /** The TIPS and DIPS vessel card's three numbers (2D tips-vessel.js): the PPG, the flow, the peak velocity, as the engine's frame has them. */
 function VesselKeys({ id }: { id: string }) {
-  useEngine((s) => s.frames);
-  const m = (latest.frame?.metrics ?? null) as Record<string, any> | null;   // eslint-disable-line @typescript-eslint/no-explicit-any
-  const st = m ? (id === 'DIPS' ? m.dips : m.tips) : null;
+  // (the three numbers as printed, read in the engine's selector: a frame that prints the same re-renders nothing, so the row is built once and only its figures change)
+  const printed = useEngine((s) => {
+    void s.frames;
+    const m = (latest.frame?.metrics ?? null) as Record<string, any> | null;   // eslint-disable-line @typescript-eslint/no-explicit-any
+    const st = m ? (id === 'DIPS' ? m.dips : m.tips) : null;
+    return JSON.stringify(VESSEL_KEYS.map((t: { id: string; v(m: unknown, st: unknown): number | null; d: number }) => {
+      const raw = m && (st || t.id === 'ppg') ? t.v(m, st) : null;
+      return raw != null && Number.isFinite(raw) ? fmt(raw, t.d) : null;
+    }));
+  });
+  const shown = JSON.parse(printed) as (string | null)[];
   return (
     <div className="ir-keys tv-keys">
-      {VESSEL_KEYS.map((t: { id: string; k: string; u: string; d: number; aria?: string; v(m: unknown, st: unknown): number | null }) => {
-        const raw = m && (st || t.id === 'ppg') ? t.v(m, st) : null, ok = raw != null && Number.isFinite(raw), txt = ok ? fmt(raw, t.d) : '—';
+      {VESSEL_KEYS.map((t: { id: string; k: string; u: string; d: number; aria?: string }, i: number) => {
+        const txt = shown[i] ?? '—', ok = shown[i] != null;
         return <span key={t.id} className="ir-kv" data-k={t.id} aria-label={`${t.aria || t.k || t.u}: ${ok ? `${txt} ${t.u}` : 'not measured'}`}>{t.k ? <em>{t.k}</em> : null}<b>{txt}</b><u>{t.u}</u></span>;
       })}
     </div>
@@ -209,13 +217,16 @@ function VesselKeys({ id }: { id: string }) {
 /** The stent drawn to scale in the vessel card (2D tips-vessel.js): its lumen coloured by velocity, the waist's and the end stenosis's brackets, the three Doppler gates' numbers and the two ends'. It
  *  follows the engine's frame and the params as they are edited (a slider drag moves it at once; the brackets fade with their narrowing). The chart under it is Tests > IR's alone (`chart: false`). */
 function CardFigure({ id }: { id: string }) {
-  useEngine((s) => s.frames);
   useParamsTick((s) => s.tick);
   const keep = useRef(newKeep());
   const sid = id === 'DIPS' ? 'DIPS' : 'TIPS';
-  const st = stentState(latest.frame, sid, currentParams() as never);
-  const r = (v: number, k = 10) => Math.round(v * k);
-  const sig = [st.have ? 1 : 0, r(st.flow, 100), r(st.dp), r(st.ppg), r(st.ivc), st.g.map((g) => r(g, 1)).join(), r(st.tract, 100), r(st.wall, 100), r(st.ends, 100), r(st.jet, 100), r(st.sh.len, 100), r(st.sh.waist, 100), r(st.sh.trans, 100), r(st.sh.red || 0, 1000), r(st.d), r(st.s, 1000), r(st.site, 1000)].join('|');
+  // (the picture's signature, read in the engine's selector: the card re-renders only when what it draws changes, never on a frame that moves nothing in it)
+  const sig = useEngine((s) => {
+    void s.frames;
+    const st = stentState(latest.frame, sid, currentParams() as never);
+    const r = (v: number, k = 10) => Math.round(v * k);
+    return [st.have ? 1 : 0, r(st.flow, 100), r(st.dp), r(st.ppg), r(st.ivc), st.g.map((g) => r(g, 1)).join(), r(st.tract, 100), r(st.wall, 100), r(st.ends, 100), r(st.jet, 100), r(st.sh.len, 100), r(st.sh.waist, 100), r(st.sh.trans, 100), r(st.sh.red || 0, 1000), r(st.d), r(st.s, 1000), r(st.site, 1000)].join('|');
+  });
   // (the bracket row, the waist's and the end stenosis's brackets, 14 px, has its room from the first paint; the brackets fade in the picture with their narrowing)
   return (
     <div className="tf tf-card">

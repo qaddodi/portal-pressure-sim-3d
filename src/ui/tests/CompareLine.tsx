@@ -1,17 +1,21 @@
 // The comparison line under the Tests head while a moment is pinned (2D dock.js updateHeader, .workspace-comparison): "Since <when>", then the HVPG, the liver flow and the shunt as their change
-// since then. Folded away (hidden) when nothing is pinned. Its own component, so a model frame re-renders only this line, and only while a moment is pinned.
+// since then. Folded away (hidden) when nothing is pinned. Its own component, so a model frame re-renders only this line, only while a moment is pinned, and only when a printed number changes.
 import { useCompare } from '../compare/store.ts';
-import { useFrame } from './frame.ts';
+import { useEngine, latest } from '../../engine/index.ts';
 import { hiddenNow } from './hidden.ts';
 import { compareRows } from './copied/idle-keys.copied.js';
 import { fmt } from './copied/num.copied.js';
 import { fadeAttrs } from '../fade.tsx';
 
 function Rows({ when, a }: { when: string; a: Record<string, number> }) {
-  const f = useFrame();
-  const b = f?.metrics as Record<string, number> | undefined;
-  if (!b) return null;
-  const rows = compareRows(a, b, !hiddenNow()?.has('trueHVPG'), true, fmt) as ReadonlyArray<readonly [string, string]>;
+  // (the rows as printed, read in the engine's selector: a frame whose printed numbers are the same re-renders nothing; the line is built once and only its figures change)
+  const printed = useEngine((s) => {
+    void s.frames;
+    const b = latest.frame?.metrics as Record<string, number> | undefined;
+    return b ? JSON.stringify(compareRows(a, b, !hiddenNow()?.has('trueHVPG'), true, fmt)) : '';
+  });
+  if (!printed) return null;
+  const rows = JSON.parse(printed) as ReadonlyArray<readonly [string, string]>;
   return (
     <>
       <span className="comparison-label">{`Since ${when}`}</span>
