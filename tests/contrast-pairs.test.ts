@@ -17,7 +17,7 @@ test('the resolver follows var() chains and srgb color-mix, and the ratio is the
 
 test('every ink on every ground in every look reaches 4.5:1, or is a named pair of the baseline', async () => {
   const { rows, inks } = await contrastPairs();
-  assert.ok(inks.length > 30 && rows.length > 500, `${inks.length} inks, ${rows.length} pairs: the walk read the sheets`);
+  assert.ok(inks.length > 30 && rows.length > 400, `${inks.length} inks, ${rows.length} pairs: the walk read the sheets`);
   for (const core of ['text', 'text-2', 'text-3', 'accent-ink']) assert.ok(inks.includes(core), `${core} is read from the sheets`);
   const known = new Set(JSON.parse(readFileSync(BASELINE, 'utf8')).failing as string[]);
   const fresh = rows.filter((r: { ratio: number }) => r.ratio < NEED).map(keyOf).filter((k: string) => !known.has(k));

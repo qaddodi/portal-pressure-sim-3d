@@ -511,13 +511,13 @@ button.finding { cursor: pointer; }
 .sv-region .v { letter-spacing: 0; text-transform: none; font-weight: 500; font-size: calc(var(--t-cap) * var(--label-scale, 1)); color: var(--text-2); }
 .sv-region .v b { font-weight: 600; font-size: calc(var(--t-lab) * var(--label-scale, 1)); color: var(--text); margin-right: 1px; }
 /* The fenestrae named as the cells are (small tinted capitals, the lining's slate), their state a quiet value beneath. */
-.sv-region-fen { font-size: calc(var(--t-cap) * var(--label-scale, 1)); color: var(--sv-fenestra); gap: 2px; }
+.sv-region-fen { font-size: calc(var(--t-cap) * var(--label-scale, 1)); color: var(--sv-fenestra-ink); gap: 2px; }
 .sv-region-fen > span:first-child { opacity: .9; }
 .sv-region-fen .v { font-size: calc(var(--t-cap) * var(--label-scale, 1)); font-weight: 500; color: var(--text-2); opacity: .9; }
 .sv-region-fen .v { font-variant-numeric: tabular-nums; }
 .sv-region-fen .v b { font-size: calc(var(--t-cap) * var(--label-scale, 1)); font-weight: 600; color: var(--text-2); margin-right: 2px; transition: opacity var(--d-small) var(--ease); }
 .sv-region-sin { color: var(--text); font-size: calc(var(--t-lab) * var(--label-scale, 1)); }
-.sv-region-disse, .sv-region-lymph { color: var(--sv-disse); }
+.sv-region-disse, .sv-region-lymph { color: var(--sv-disse-ink); }
 .sv-region > span:first-child { white-space: pre-line; }
 /* As a journal figure (NEJM) sets its secondary names: the ends' venules are the Sinusoid's caption a size smaller and a
    little faded, and the cells are named small, in a faded tint of their own colour. */
@@ -534,9 +534,9 @@ button.finding { cursor: pointer; }
 .sv-region:is(.sv-region-fen, .sv-region-lymph) .v b { font-size: calc(var(--t-name) * var(--label-scale, 1)); font-weight: 600; color: var(--text); margin-right: 2px; }
 .sv-region-lymph .v + .v b { font-size: calc(var(--t-cap) * var(--label-scale, 1)); font-weight: 500; color: var(--text-3); margin-right: 0; }   /* (its protein, the second line on a phone: quiet, as the unit) */
 .sv-region-hsc, .sv-region-hep { font-size: calc(var(--t-cap) * var(--label-scale, 1)); } .sv-region-hsc > *, .sv-region-hep > * { opacity: .9; }
-.sv-region-hsc { color: var(--sv-hsc); }
-.sv-region-kup { font-size: calc(var(--t-cap) * var(--label-scale, 1)); color: var(--sv-kupffer); } .sv-region-kup > * { opacity: .85; }
-.sv-region-hep { color: var(--sv-hepatocyte); }
+.sv-region-hsc { color: var(--sv-hsc-ink); }
+.sv-region-kup { font-size: calc(var(--t-cap) * var(--label-scale, 1)); color: var(--sv-kupffer-ink); } .sv-region-kup > * { opacity: .85; }
+.sv-region-hep { color: var(--sv-hepatocyte-ink); }
 .sv-region-bc { font-size: calc(var(--t-cap) * var(--label-scale, 1)); color: color-mix(in srgb, var(--bile-duct) 80%, var(--text)); } .sv-region-bc > * { opacity: .9; }
 /* The sinusoid view is a focused mode: only the way back to the lobule and the lens key stay (every lens to pick, lenses/in-view.ts; locked: .lens-fixed). The zoom pill keeps its place at the bottom right: its minus and fit step back out to the lobule, its plus rests (there is nothing closer to go to). */
 #zoomPill .ib:disabled { opacity: var(--dim-off); pointer-events: none; }

@@ -196,6 +196,12 @@ export const TOKENS = {
     'lv-sep': '#FFF4E6', 'lv-nod': '#C9955C',
     'zone-1': 'rgb(186, 66, 48)', 'zone-2': 'rgb(150, 100, 32)', 'zone-3': 'rgb(96, 72, 182)',
     'sv-lumen-hidden': '#A0939C', 'sv-fenestra': '#56688A', 'sv-disse': '#4F7440', 'sv-hsc': '#93603F', 'sv-kupffer': '#5E4690', 'sv-hepatocyte': '#A0625A',
+    // (the sinusoid's cell names are words: each colour's ink twin takes only as much of the text colour as it needs for 4.5:1 on every card and the page, look-fixes pick 3A, 10 Dec)
+    'sv-hepatocyte-ink': 'color-mix(in srgb, var(--sv-hepatocyte) 84%, var(--text))',
+    'sv-hsc-ink': 'color-mix(in srgb, var(--sv-hsc) 90%, var(--text))',
+    'sv-disse-ink': 'color-mix(in srgb, var(--sv-disse) 92%, var(--text))',
+    'sv-fenestra-ink': 'color-mix(in srgb, var(--sv-fenestra) 95%, var(--text))',
+    'sv-kupffer-ink': 'var(--sv-kupffer)',
     'albumin': '#E39A1E',
     // guided tour: portal and systemic sides
     'tour-portal': '#B8326F', 'tour-sys': '#3F7FCB',
@@ -247,8 +253,14 @@ export const TOKENS = {
     'gut-a': '.70',
     'organ-a': '.52',
     'bg': '#DDD0B9',
-    'flow-reversed-ink': 'color-mix(in srgb, var(--flow-reversed) 50%, var(--text))',   // (Oat's ground is darker: 4.7:1 at half. ST-3)
-    'tr-pv-ink': 'color-mix(in srgb, var(--tr-pv) 55%, var(--text))', 'tr-ppg-ink': 'color-mix(in srgb, var(--tr-ppg) 55%, var(--text))', 'tr-hvpg-ink': 'color-mix(in srgb, var(--tr-hvpg) 55%, var(--text))', 'tr-wedge-ink': 'color-mix(in srgb, var(--tr-wedge) 55%, var(--text))', 'tr-sin-ink': 'color-mix(in srgb, var(--tr-sin) 55%, var(--text))', 'tr-hv-ink': 'color-mix(in srgb, var(--tr-hv) 55%, var(--text))', 'tr-ra-ink': 'color-mix(in srgb, var(--tr-ra) 55%, var(--text))', 'tr-ivc-ink': 'color-mix(in srgb, var(--tr-ivc) 55%, var(--text))', 'tr-var-ink': 'color-mix(in srgb, var(--tr-var) 55%, var(--text))', 'tr-cav-ink': 'color-mix(in srgb, var(--tr-cav) 55%, var(--text))', 'tr-scler-ink': 'color-mix(in srgb, var(--tr-scler) 55%, var(--text))',   // (Oat's cards are darker: a step more toward the text)
+    'flow-reversed-ink': 'color-mix(in srgb, var(--flow-reversed) 45%, var(--text))',   // (Oat's ground is darker: 4.6:1 on its darkest card at 45 %. ST-3, 3A)
+    // (Oat's cards are darker still for the sinusoid's names: their twins take a third of the text colour, 3A)
+    'sv-hepatocyte-ink': 'color-mix(in srgb, var(--sv-hepatocyte) 63%, var(--text))',
+    'sv-hsc-ink': 'color-mix(in srgb, var(--sv-hsc) 68%, var(--text))',
+    'sv-disse-ink': 'color-mix(in srgb, var(--sv-disse) 69%, var(--text))',
+    'sv-fenestra-ink': 'color-mix(in srgb, var(--sv-fenestra) 72%, var(--text))',
+    'sv-kupffer-ink': 'color-mix(in srgb, var(--sv-kupffer) 97%, var(--text))',
+    'tr-pv-ink': 'color-mix(in srgb, var(--tr-pv) 55%, var(--text))', 'tr-ppg-ink': 'color-mix(in srgb, var(--tr-ppg) 55%, var(--text))', 'tr-hvpg-ink': 'color-mix(in srgb, var(--tr-hvpg) 55%, var(--text))', 'tr-wedge-ink': 'color-mix(in srgb, var(--tr-wedge) 46%, var(--text))', 'tr-sin-ink': 'color-mix(in srgb, var(--tr-sin) 55%, var(--text))', 'tr-hv-ink': 'color-mix(in srgb, var(--tr-hv) 55%, var(--text))', 'tr-ra-ink': 'color-mix(in srgb, var(--tr-ra) 55%, var(--text))', 'tr-ivc-ink': 'color-mix(in srgb, var(--tr-ivc) 55%, var(--text))', 'tr-var-ink': 'color-mix(in srgb, var(--tr-var) 55%, var(--text))', 'tr-cav-ink': 'color-mix(in srgb, var(--tr-cav) 55%, var(--text))', 'tr-scler-ink': 'color-mix(in srgb, var(--tr-scler) 55%, var(--text))',   // (Oat's cards are darker: a step more toward the text)
     // (ST-5: Oat is the weakest look for coloured text. The ink forms take 20 % of the text colour, not 12, so they hold 4.5:1 on its darkest card, surface-3; white on the amber fill, 6.6:1, for the dark ink's 2.8:1; the day counter's amber a step deeper)
     'ok-ink': 'color-mix(in srgb, var(--ok) 80%, var(--text))', 'danger-ink': 'color-mix(in srgb, var(--danger) 80%, var(--text))', 'critical-ink': 'color-mix(in srgb, var(--critical) 80%, var(--text))',
     'on-caution': '#FFFFFF',
@@ -334,7 +346,7 @@ export const TOKENS = {
     'ot-shunt': '#F0914A', 'ot-lsm': '#E08A6A', 'ot-asc': '#A3C060',   // (Over time, frame.ts colourOf: the dark looks' shunt, liver stiffness and ascites)
     'flow-normal': '#2CC5BD', 'flow-reversed': '#FF8C42',
     'flow-reversed-ink': 'var(--flow-reversed)',   // (6.8:1 on the dark ground already: the same orange)
-    'tr-pv-ink': 'var(--tr-pv)', 'tr-ppg-ink': 'var(--tr-ppg)', 'tr-hvpg-ink': 'color-mix(in srgb, var(--tr-hvpg) 70%, var(--text))', 'tr-wedge-ink': 'var(--tr-wedge)', 'tr-sin-ink': 'var(--tr-sin)', 'tr-hv-ink': 'var(--tr-hv)', 'tr-ra-ink': 'var(--tr-ra)', 'tr-ivc-ink': 'var(--tr-ivc)', 'tr-var-ink': 'var(--tr-var)', 'tr-cav-ink': 'var(--tr-cav)', 'tr-scler-ink': 'var(--tr-scler)',   // (the dark looks' traces are already light enough to read as words)
+    'tr-pv-ink': 'color-mix(in srgb, var(--tr-pv) 92%, var(--text))', 'tr-ppg-ink': 'var(--tr-ppg)', 'tr-hvpg-ink': 'color-mix(in srgb, var(--tr-hvpg) 70%, var(--text))', 'tr-wedge-ink': 'var(--tr-wedge)', 'tr-sin-ink': 'var(--tr-sin)', 'tr-hv-ink': 'var(--tr-hv)', 'tr-ra-ink': 'var(--tr-ra)', 'tr-ivc-ink': 'var(--tr-ivc)', 'tr-var-ink': 'var(--tr-var)', 'tr-cav-ink': 'var(--tr-cav)', 'tr-scler-ink': 'var(--tr-scler)',   // (the dark looks' traces are already light enough to read as words)
     'critical-ink': 'color-mix(in srgb, var(--critical) 75%, var(--text))',   // (ST-5: 4.2:1 on Dark's raised card, surface-3, at 12 %; 4.7 at 25)
     // lens ramps for a dark ground (visual-style C1): the light looks' ramps fall to dark ends that sink into the ground (a 30 mmHg vessel was 1.41:1).
     // Pressure keeps its hue path (ice, sky, cornflower, violet, magenta, wine) and keeps lightness falling at every stop (OKLab L .92 to .50); the flow,
@@ -377,6 +389,11 @@ export const TOKENS = {
     'lv-sep': '#E8C4AE', 'lv-nod': '#6E4428',
     'zone-1': 'rgb(246, 140, 120)', 'zone-2': 'rgb(232, 186, 112)', 'zone-3': 'rgb(170, 150, 246)',
     'sv-lumen-hidden': '#58607A', 'sv-fenestra': '#B8C6E2', 'sv-disse': '#B5D3A3', 'sv-hsc': '#D9B092', 'sv-kupffer': '#D6C6F2', 'sv-hepatocyte': '#E3B2A9',
+    'sv-hepatocyte-ink': 'var(--sv-hepatocyte)',
+    'sv-hsc-ink': 'var(--sv-hsc)',
+    'sv-disse-ink': 'var(--sv-disse)',
+    'sv-fenestra-ink': 'var(--sv-fenestra)',
+    'sv-kupffer-ink': 'var(--sv-kupffer)',
     'tour-portal': '#E06AA2', 'tour-sys': '#79AEEF',
     'collagen': 'rgb(199, 186, 153)', 'lz-field-sin-pale': '#2E1A26', 'lz-septum': 'rgb(199, 186, 153)', 'lz-zone-line': 'rgba(255, 255, 255, .3)', 'lz-nodule-ink': 'rgba(30, 14, 28, .22)', 'lz-nodule-shadow': 'rgba(0, 0, 0, .5)', 'lz-plate-line': 'rgba(255, 255, 255, .1)',
     'lz-duct-cell': '#8E9150', 'lz-duct-edge': 'rgba(36, 38, 16, .55)', 'lz-duct-nucleus': '#3E4120', 'lz-duct-lumen': '#2C2F16',

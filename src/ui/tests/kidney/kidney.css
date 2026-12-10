@@ -54,7 +54,6 @@
 .kd-ureter-c { fill: none; stroke: var(--og-kidney-3); stroke-width: 6.5; }
 .kd-ureter { fill: none; stroke: var(--urine); stroke-width: 4; }
 .kd-arrow { fill: none; stroke: var(--text-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.kd-arrow-thin { stroke-width: 1.4; }
 /* every moving part of the picture glides by transform only: the vessels' runs and bends, the gap's arrow, the words */
 .kd-ves-g, .kd-wd, .kd-gap { transform-box: view-box; transform-origin: 0 0; transition: transform var(--d-small) var(--ease); }
 .kd-gap { stroke: var(--text); stroke-width: 1.5; }

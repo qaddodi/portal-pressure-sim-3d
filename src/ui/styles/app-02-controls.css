@@ -64,9 +64,6 @@
 
 /* SVG anatomy: organs are quiet solid forms (fill, a soft shade inside the edge, a crisp
    outline); vessels are tubes (dark casing + pressure-colored lumen) drawn over them. */
-.organ-liver { color: var(--organ-liver); } .organ-stomach { color: var(--organ-stomach); }
-.organ-spleen { color: var(--organ-spleen); } .organ-pancreas { color: var(--organ-pancreas); }
-.organ-heart { color: var(--organ-heart); }
 .ghost { pointer-events: none; }   /* the figure's ghost layer */
 /* Congestion (organ picks, 20 Oct, "even dusk"): an even dusky tone over the liver and the pale islands round the portal tracts. */
 /* Cirrhosis (organ picks, 20 Oct): larger nodules (x 1.35), the pattern at half strength ("faintest"). */

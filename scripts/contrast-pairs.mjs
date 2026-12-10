@@ -13,6 +13,8 @@ export const NEED = 4.5;
 export const BASELINE = 'tests/contrast-baseline.json';
 /** Inks that are never words on a ground: each paints a word on its own fill, which is the ground it is judged on (the button, the badge, the toggle's knob), so a card or the page under it is not. */
 export const ON_A_FILL = { 'on-accent': 'words on an accent-filled button', 'on-danger': 'words on a danger-filled button', 'on-caution': 'words on a caution fill', 'on-straw': 'words on the straw fills of the kidney Sodium bar (tests/kidney-bar-contrast.test.ts)', white: 'words on a coloured fill or the figure', surface: 'words cut out of a filled badge', 'stage-bg': 'words cut out of a filled tag' };
+/** Inks that are words only on a ground of their own, judged on that ground and no other: the red wale words (endo.css) are drawn only on the scope's dark screen. */
+export const ON_OWN_GROUND = { 'red-wale': 'scope-bg' };
 const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '');
 
 /** The custom properties every `color:` declaration reads first (`color: var(--x)` or `var(--x, …)`), from stylesheet texts. */
@@ -80,7 +82,7 @@ export async function contrastPairs(root = '.') {
     for (const ink of inks.filter((k) => !(k in ON_A_FILL))) {
       const fg = resolve(`var(--${ink})`, vars);
       if (!fg) { unread.push(`${look} ${ink}`); continue; }
-      for (const g of GROUNDS) { const bg = resolve(`var(--${g})`, vars); if (bg) rows.push({ look, ink, ground: g, ratio: ratio(fg, bg) }); }
+      for (const g of ON_OWN_GROUND[ink] ? [ON_OWN_GROUND[ink]] : GROUNDS) { const bg = resolve(`var(--${g})`, vars); if (bg) rows.push({ look, ink, ground: g, ratio: ratio(fg, bg) }); }
     }
   }
   return { rows, unread, inks };
