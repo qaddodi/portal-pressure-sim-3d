@@ -574,11 +574,26 @@ export function createCore(post, { baked } = {}) {
         // Only this live load reads them: a deck's chain starts every slide on a fresh Engine and keeps its own numbers.)
         { const key = keptKey(id, days != null ? days + (PRESETS.find((p) => p.id === id)?.days || 0) : undefined, eng.params.seed), b = baked?.get(key);
           if (b && !keptPresets.has(key)) { if (keptPresets.size >= KEPT_MAX) keptPresets.delete(keptPresets.keys().next().value); keptPresets.set(key, { snap: b }); } }
-        yield* loadPresetKept(eng, keptPresets, id, days != null ? { days: days + (PRESETS.find((p) => p.id === id)?.days || 0) } : {});
-        // The other patients open at their bedside rest too (play-test A1, 16 Nov 2026): the settle that made them runs without the breath and the pulse, and the
-        // beating model's means sit a little off it (HVPG 0.1 to 0.6 mmHg, MAP about 1), so a patient picked drifted for 8 to 10 s (Decompensated 16.7, then 16.0).
-        // Forty seconds of the bedside run-in (WARM_STEPS), before the page is told, start it there, and the slow means have converged.
-        if (beat) yield* bedsideRun(eng);
+        const opts = days != null ? { days: days + (PRESETS.find((p) => p.id === id)?.days || 0) } : {};
+        const kKey = keptKey(id, opts.days, eng.params.seed);
+        // A patient switched to before comes back from the state its run-in ended at (10 Dec 2026, speed audit 2.3c: the 40 s run-in below is 3,200 steps, about 0.7 s on a laptop
+        // and several times that on a phone, paid again on every switch to a patient already seen). Restored, the model steps on exactly as the run-in left it (pressures and flows
+        // equal to the last bit after 8 s, test/warm-kept.mjs); only the shown means' breath window starts over, a few 1e-5 mmHg.
+        const warm = beat ? keptPresets.get(kKey)?.warm : null;
+        if (warm) {
+          eng.restore(warm); eng.beat = true;
+          eng.eventLog = []; eng.newEvents = []; eng.eventCount = 0;
+        } else {
+          yield* loadPresetKept(eng, keptPresets, id, opts);
+          // The other patients open at their bedside rest too (play-test A1, 16 Nov 2026): the settle that made them runs without the breath and the pulse, and the
+          // beating model's means sit a little off it (HVPG 0.1 to 0.6 mmHg, MAP about 1), so a patient picked drifted for 8 to 10 s (Decompensated 16.7, then 16.0).
+          // Forty seconds of the bedside run-in (WARM_STEPS), before the page is told, start it there, and the slow means have converged.
+          if (beat) {
+            yield* bedsideRun(eng);
+            const k = keptPresets.get(kKey);
+            if (k) k.warm = eng.snapshot();
+          }
+        }
         // The patient's starting state, for the History's events (events.js), is taken from where the patient now stands, after the run-in: taken before it, a reading a
         // few tenths from its cut-off crossed it in the first seconds and "Ascites forming" fired on a patient that began with ascites (play-test, 16 Nov 2026).
         if (beat) { eng.evState = {}; eng.evAvg = null; detectEvents(eng, true); eng.newEvents = []; }
