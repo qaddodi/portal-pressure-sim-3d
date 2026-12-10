@@ -12,7 +12,7 @@
 // The edge is the liver mesh's own outline (its rim ring, the one the organ's outline is drawn on), from the lobe's tip on the right round the bottom to 38 px up past the
 // outline's leftmost point, as the mock traced it; every part rides on the outline's vertices, so the scarring's reshape and the shrink carry it as they carry the liver.
 // It shows wherever the engine's lymph overflows at the liver: free play and every talk, every device (his "No dew" on free play, 9 Dec 2026).
-import { BufferGeometry, Color, CustomBlending, DoubleSide, Float32BufferAttribute, Group, Matrix4, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Vector2 } from 'three';
+import { BufferGeometry, Color, CustomBlending, DoubleSide, Float32BufferAttribute, Group, Matrix4, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Vector2, Vector4 } from 'three';
 import type { BufferAttribute } from 'three';
 import { ORDER } from '../compositor.ts';
 import { gate } from '../gate.ts';
@@ -44,6 +44,24 @@ export const EDGE_PAST_LEFT_PX = 38;
 const RUN_R = 4.4;
 /** Points along the edge the glow's program reads. */
 const GLOW_PTS = 64;
+/** The glow's segments in runs of GLOW_RUN, each with its box (uRunBox): a pixel skips a run whose box lies further than the nearest segment found so far. The nearest
+ *  segment is then still among those measured, so the distance, and the picture, are exactly what the full loop gave (10 Dec audit 2.1.2: 63 segments for every pixel). */
+const GLOW_RUN = 8, GLOW_RUNS = Math.ceil((GLOW_PTS - 1) / GLOW_RUN);
+/** How far each run's box is grown (the liver's units): far above the rounding of a distance, so a box is never judged nearer than the segments inside it are. */
+const GLOW_BOX_PAD = 1e-3;
+/** Each run's box of the glow's points (min x, min y, max x, max y), grown by GLOW_BOX_PAD: run r holds segments r * GLOW_RUN to r * GLOW_RUN + GLOW_RUN - 1, so the points up to one past them. */
+export function glowRunBoxes(pts: readonly (readonly [number, number])[]): [number, number, number, number][] {
+  const out: [number, number, number, number][] = [];
+  for (let r = 0; r < GLOW_RUNS; r++) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let k = r * GLOW_RUN; k <= Math.min(pts.length - 1, (r + 1) * GLOW_RUN); k++) {
+      const [x, y] = pts[k]!; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+    }
+    out.push([x0 - GLOW_BOX_PAD, y0 - GLOW_BOX_PAD, x1 + GLOW_BOX_PAD, y1 + GLOW_BOX_PAD]);
+  }
+  return out;
+}
+export { GLOW_PTS, GLOW_RUN, GLOW_RUNS };
 
 /** The mesh's outline seen down -z, as vertex indices in order: the organ's own rim ring (`ringD` 0, the steps from the silhouette that organs/prepare.ts works out from the
  *  file's exact positions, contour.ts ringDistance) walked along the mesh's edges; the longest loop. Not the facing of the triangles worked out again here: the page's organs are the
@@ -348,6 +366,7 @@ void main() {
 }`;
 const GLOW_FS = /* glsl */ `
 uniform vec2 uEdge[${GLOW_PTS}];
+uniform vec4 uRunBox[${GLOW_RUNS}];   // each run's box of segments: (min x, min y, max x, max y), grown by GLOW_BOX_PAD
 uniform float uLow;
 uniform float uPx;
 uniform float uGlow;
@@ -365,11 +384,26 @@ void main() {
   float up = h < ${GLOW.full.toFixed(1)} ? 1.0 : h < ${GLOW.mid.toFixed(1)} ? mix(1.0, ${GLOW.midA.toFixed(2)}, (h - ${GLOW.full.toFixed(1)}) / ${(GLOW.mid - GLOW.full).toFixed(1)})
     : mix(${GLOW.midA.toFixed(2)}, 0.0, clamp((h - ${GLOW.mid.toFixed(1)}) / ${(GLOW.none - GLOW.mid).toFixed(1)}, 0.0, 1.0));
   if (up <= 0.0) discard;
+  // (each run's box distance first; the nearest run is measured first, so the others are mostly skipped)
+  float boxD[${GLOW_RUNS}];
+  int first = 0;
+  for (int r = 0; r < ${GLOW_RUNS}; r++) {
+    vec4 bx = uRunBox[r];
+    boxD[r] = length(max(max(bx.xy - vP, vP - bx.zw), 0.0));
+    if (boxD[r] < boxD[first]) first = r;
+  }
   float d = 1e9;
-  for (int i = 0; i < ${GLOW_PTS - 1}; i++) {
-    vec2 a = uEdge[i], ab = uEdge[i + 1] - a;
-    float t = clamp(dot(vP - a, ab) / max(dot(ab, ab), 1e-12), 0.0, 1.0);
-    d = min(d, length(vP - a - ab * t));
+  for (int k = 0; k <= ${GLOW_RUNS}; k++) {
+    int r = k == 0 ? first : k - 1;
+    if (k > 0 && r == first) continue;
+    if (boxD[r] > d) continue;
+    for (int j = 0; j < ${GLOW_RUN}; j++) {
+      int i = r * ${GLOW_RUN} + j;
+      if (i >= ${GLOW_PTS - 1}) break;
+      vec2 a = uEdge[i], ab = uEdge[i + 1] - a;
+      float t = clamp(dot(vP - a, ab) / max(dot(ab, ab), 1e-12), 0.0, 1.0);
+      d = min(d, length(vP - a - ab * t));
+    }
   }
   float x = d / uPx, hw = ${(GLOW.width / 2).toFixed(1)}, b = ${GLOW.blur.toFixed(1)};
   float a = ${GLOW.alpha.toFixed(2)} * (dewPhi((x + hw) / b) - dewPhi((x - hw) / b)) * up * uGlow;
@@ -410,7 +444,9 @@ export class LiverWeep {
     const life = () => ({ uT: { value: 0 }, uStill: { value: 0 }, uAmt: { value: 0 }, uOn: { value: 0 } });
     this.uDew = { ...life(), uPeak: { value: DEW_PEAK }, ...dewDropUniforms() };
     this.uTrail = { ...life(), uPx: { value: LIVER_DEW_PX }, uTrail: { value: new Color() } };
-    this.uGlow = { uEdge: { value: Array.from({ length: GLOW_PTS }, () => new Vector2()) }, uLow: { value: 0 }, uPx: { value: LIVER_DEW_PX }, uGlow: { value: 0 }, uGlowC: { value: new Color() } };
+    this.uGlow = {
+      uEdge: { value: Array.from({ length: GLOW_PTS }, () => new Vector2()) }, uRunBox: { value: Array.from({ length: GLOW_RUNS }, () => new Vector4()) },
+      uLow: { value: 0 }, uPx: { value: LIVER_DEW_PX }, uGlow: { value: 0 }, uGlowC: { value: new Color() } };
   }
   get bound(): boolean { return this.pos !== null; }
   /** Where the cycle stands (0..1 of a turn) and how far Reduce Motion holds it still (0..1). */
@@ -510,6 +546,8 @@ export class LiverWeep {
     for (let i = 0; i < e.x.length; i++) { low = Math.min(low, e.y[i]!); x0 = Math.min(x0, e.x[i]!); x1 = Math.max(x1, e.x[i]!); zs += e.z[i]!; }
     const E = this.uGlow.uEdge!.value as Vector2[];
     for (let k = 0; k < GLOW_PTS; k++) { const { p } = along(e, k / (GLOW_PTS - 1), this.out); E[k]!.set(p[0], p[1]); }
+    const B = this.uGlow.uRunBox!.value as Vector4[];
+    glowRunBoxes(E.map((v) => [v.x, v.y] as P2)).forEach((b, r) => B[r]!.set(b[0], b[1], b[2], b[3]));
     this.uGlow.uLow!.value = low;
     const reach = (GLOW.width / 2 + 3 * GLOW.blur) * px, top = low + GLOW.none * px, z = zs / e.x.length, G = glow.geometry.getAttribute('position') as BufferAttribute;
     G.setXYZ(0, x0 - reach, low - reach, z); G.setXYZ(1, x1 + reach, low - reach, z); G.setXYZ(2, x1 + reach, top, z); G.setXYZ(3, x0 - reach, top, z);
