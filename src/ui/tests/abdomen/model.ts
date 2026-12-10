@@ -16,6 +16,7 @@ export const FLUID_MIN_ML = 150;   // (below this there is nothing to tap: 2D `a
 export { IAP_MAX, IAP_SAY, IAP_WORD, GRADE, GRADE_TIP };
 
 /** The 2D labels and tips this pane writes that are not tables (instruments.js createAbdomen). tests/b11-abdomen.test.ts checks each against the 2D source when it is at hand. */
+export type AbTab = 'belly' | 'fluid';
 export const WORDS = {
   drain: 'Drain', noAscites: 'No ascites', albumin: 'Albumin', optional: 'Optional', advised: 'Advised',
   serumAlbumin: 'Serum albumin', diuretics: 'Diuretics', diureticsSub: DIURETICS_PANE.sub,
@@ -23,6 +24,8 @@ export const WORDS = {
   iapKey: 'Intra-abdominal pressure', iap: 'IAP', iapTip: '≥12 mmHg: intra-abdominal hypertension · ≥20 mmHg: abdominal compartment syndrome',
   dialTip: 'Intra-abdominal pressure (IAP). IAP ≥12 mmHg: intra-abdominal hypertension (IAH). IAP ≥20 mmHg: abdominal compartment syndrome.',
   paracentesis: 'Paracentesis', volume: 'Volume to drain', volumeToDrain: 'Volume to drain, liters', decrease: 'Decrease volume to drain', increase: 'Increase volume to drain',
+  // (the head's two views, Mohammad, 10 Dec 2026: "option 3" and "2" on the names: Abdomen | Fluid balance)
+  views: [['belly', 'Abdomen'], ['fluid', 'Fluid balance']] as const, viewsAria: 'Ascites view',
   tiles: ['SAAG', 'Fluid protein', 'Fluid albumin'], unit: 'g/dL', none: 'No ascites to sample', little: 'Too little ascites to sample',
 } as const;
 // (the 2D card gives one dose, the rule's high end, ALBUMIN_PER_L[1]; the cut-off and the grams are the shared rule's, decks/lvp-albumin.ts)

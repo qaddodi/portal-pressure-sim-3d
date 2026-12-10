@@ -104,12 +104,31 @@ export function abBellyWant(w: number): number {
   const sheet = w > 600 ? Math.round(w * COL_SHARE) : w - 16, inst = sheet - 2 * 14;
   return Math.max(AB.belly, Math.min(inst >= 640 ? 250 : 340, Math.floor(0.455 * inst - 14)));
 }
-function abdomenBody(i: NeedIn, belly: number = AB.belly): number {
+/** The Fluid balance view's screen (Mohammad, 10 Dec 2026, the head's second view; docs/approved/ascites-fluid-view.md): the slides' day card with its forces (charts/fluid, no title line) between the
+ *  screen's 12 px over and under. The card's height by the width it is laid at (the sheet less the pane's 2 x 14 and the screen's 2 x 16): 345 on a phone (382 under 316 px, where the
+ *  wordings wrap), and, where the card's type grows with the width (fluidRowPx, a thirtieth of it from 390 px, u = W / 390), 324 x u;
+ *  tests/ascites-fluid-view.test.ts holds each at or over the frame's own. */
+export const AB_FLUID = { card: 345, narrow: 382, narrowUnder: 316, perUnit: 324, tablet: 446, padY: 24, sides: 2 * 14 + 2 * 16 } as const;
+export function abFluidH(w: number): number {
+  // (an upright iPad's card is laid in the tablet's larger type: 446 px on a mini and an Air, then taller with the column, 546 on a 13 inch Pro:
+  //  the pane is sized for the first, and the larger cards scroll in their screen at Half, as the Half the sheet shares holds no more than 100 px under Full)
+  if (w > 600) return AB_FLUID.tablet + AB_FLUID.padY;
+  const W = w - 16 - AB_FLUID.sides;
+  return (W < AB_FLUID.narrowUnder ? AB_FLUID.narrow : Math.max(AB_FLUID.card, Math.ceil(AB_FLUID.perUnit * W / 390))) + AB_FLUID.padY;
+}
+/** The Abdomen view's parts under the head (the Seg, SEG_H, and a gap), or, where it is the taller, the Fluid balance view's screen: the two stand in one place, so the pane is the taller's height. */
+function abdomenView(i: NeedIn, belly: number = AB.belly): number {
   const wide = i.w > 600, tight = !!i.tight, hit = AB.hit;
   const row = tight ? hit : hit + (wide ? 10 : 6);
   // (the Diuretics row's doses on two lines: 57 px on a phone; one line on an iPad's sheet, inside the row)
   const two = wide || !i.note ? 0 : 57 - row;
-  return AROUND.pad + belly + 2 * (wide ? 16 : 8) + AB.figs + 4 * row + two + hit + 3 * (tight ? AB.tightGap : AB.gap);
+  // (at the last step, the lines aside, the head's track pokes 4 px over and under into the gaps: 8 px less, which a Pro holds the pane with while a case's bar is up)
+  const head = (i.note ? SEG_H : SEG_H - 8) + (tight ? AB.tightGap : AB.gap);
+  return AROUND.pad + head + belly + 2 * (wide ? 16 : 8) + AB.figs + 4 * row + two + hit + 3 * (tight ? AB.tightGap : AB.gap);
+}
+function abdomenBody(i: NeedIn, belly: number = AB.belly): number {
+  const head = (i.note ? SEG_H : SEG_H - 8) + (i.tight ? AB.tightGap : AB.gap);
+  return Math.max(abdomenView(i, belly), AROUND.pad + head + abFluidH(i.w));
 }
 
 /** A phone on its side: the Tests card's pane padding (app-06-plate.css, phone-side: --sp-3, 12 px all round) and the gaps of the two-column layouts (the pane sheets' data-side rules:
@@ -121,7 +140,8 @@ const G = SIDE.rowGap;
 /** Ascites on a phone on its side (abdomen.css, data-side): the left column (the screen round the belly, 8 over and under; 8; the figures, 3 x 24; 8; Drain) and the right column (two
  *  stepper rows: hairline, 4, the name 14/1.25, 4, the stepper, 4; two switch rows at the tap size and their hairline). */
 const abSide = {
-  left: (belly: number) => belly + 2 * 8 + 8 + 3 * 24 + 8 + AB.hit,
+  // (the head, the Seg, stands across the top of the left column)
+  left: (belly: number) => SEG_H + 8 + belly + 2 * 8 + 8 + 3 * 24 + 8 + AB.hit,
   right: 2 * (1 + 4 + 14 * 1.25 + 4 + AB.hit + 4) + 2 * (1 + AB.hit),
 } as const;
 /** The belly sideways: as large as the left column's width leaves it beside the dial (the dial is 76/128 of it, 6 px off its left side) and the card's height leaves the column, never under
@@ -297,4 +317,4 @@ export function abFullBelly(inst: number, screenH: number, halfBelly: number): n
   const byW = (inst - 2 * AB_FILL.side - AB_FILL.gap) * 128 / (128 + 76);
   return Math.max(halfBelly, Math.min(byW, screenH, AB_FILL.max));
 }
-export { abdomenBody };
+export { abdomenBody, abdomenView };

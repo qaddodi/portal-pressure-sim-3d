@@ -21,7 +21,7 @@ const SCREENS = [
   { vp: { w: 390, h: 844, safe: { top: 0, right: 0, bottom: 0, left: 0 } }, d: 'phone-portrait' as const },
   { vp: { w: 393, h: 852, safe: { top: 59, right: 0, bottom: 34, left: 0 } }, d: 'phone-portrait' as const },
   { vp: { w: 430, h: 932, safe: { top: 59, right: 0, bottom: 34, left: 0 } }, d: 'phone-portrait' as const },
-  // the phones the app is designed for (owner, 2 Dec): iPhone 18 Pro and Pro Max, where no pane scrolls
+  // the phones the app is designed for (owner, 2 Dec): iPhone 18 Pro and Pro Max, where no pane scrolls but Ascites at Half with a case's bar up (the head)
   { vp: { w: 402, h: 874, safe: { top: 62, right: 0, bottom: 34, left: 0 } }, d: 'phone-portrait' as const },
   { vp: { w: 440, h: 956, safe: { top: 62, right: 0, bottom: 34, left: 0 } }, d: 'phone-portrait' as const },
   { vp: { w: 820, h: 1180, safe: { top: 24, right: 0, bottom: 20, left: 0 } }, d: 'tablet-portrait' as const },
@@ -108,7 +108,7 @@ test('every Tests pane declares how it meets the sheet\'s height: a minimum, or 
   for (const id of ids as PaneId[]) {
     const n = NEEDS[id];
     if (n.kind === 'scrolls') { assert.ok(n.why.length > 10, `${id} says why it scrolls`); assert.equal(paneNeed(id, { w: 390, h: 844, organ: 'liver', note: true }), 0); continue; }
-    const least = paneNeed(id, { w: 390, h: 844, organ: 'liver', note: false });
+    const least = paneNeed(id, { w: 390, h: 844, organ: 'liver', note: false, tight: true });
     assert.ok(least > AROUND.pad + CHART_MIN - 1, `${id}: a picture at its floor and its padding at the least (${least})`);
     const tall = testsPlace({ w: 390, h: 844, safe: { top: 47, right: 0, bottom: 34, left: 0 } }, 'phone-portrait', { sheetSize: 0 }), cap = Math.max(tall.stops![0], tall.stops![1] - FULL_CLEAR);
     assert.ok(least + HEAD_H <= cap, `${id}: ${least + HEAD_H} px with its head is more than a 390x844 phone\'s Half can give, grown to its cap (${cap})`);
@@ -127,8 +127,10 @@ test('every Tests pane declares how it meets the sheet\'s height: a minimum, or 
 //  as IR does; the iPhone 18 Pro and Pro Max hold it in every phase, upright and sideways.)
 const SCROLLS: Record<string, string[]> = {
   // (the sheet's one Half: WANT_CLEAR under Full, lifted by a pane's least toward FULL_CLEAR under it, so only where even that cannot hold a pane does it scroll: his picks 4 Dec 2026)
-  'off 375x667/20': ['hvpg', 'abdomen', 'kidney'], 'stop 375x667/20': ['hvpg', 'endoscopy', 'abdomen', 'kidney'], 'stop 390x844/47': ['hvpg', 'kidney'], 'stop 393x852/59': ['hvpg', 'kidney'],
-  'travel 375x667/20': ['hvpg', 'endoscopy', 'abdomen', 'kidney'], 'travel 390x844/47': ['hvpg', 'kidney'], 'travel 393x852/59': ['hvpg', 'kidney'], 'left 375x667/20': ['hvpg', 'abdomen', 'kidney'],
+  // (10 Dec 2026: Ascites' head, Abdomen | Fluid balance, costs the pane 50 px, so with a case's bar up it scrolls at Half on the 390 and 393 px phones and on the 18 Pro (Half 509, its least 532); it holds at Full)
+  'off 375x667/20': ['hvpg', 'abdomen', 'kidney'], 'stop 375x667/20': ['hvpg', 'endoscopy', 'abdomen', 'kidney'], 'stop 390x844/47': ['hvpg', 'abdomen', 'kidney'], 'stop 393x852/59': ['hvpg', 'abdomen', 'kidney'],
+  'stop 402x874/62': ['abdomen'], 'travel 402x874/62': ['abdomen'],
+  'travel 375x667/20': ['hvpg', 'endoscopy', 'abdomen', 'kidney'], 'travel 390x844/47': ['hvpg', 'abdomen', 'kidney'], 'travel 393x852/59': ['hvpg', 'abdomen', 'kidney'], 'left 375x667/20': ['hvpg', 'abdomen', 'kidney'],
 };
 
 test('no pane clips at the Half stop: it fits, or it keeps its least and scrolls in the card; Half is grown to the minimum within the cap', () => {

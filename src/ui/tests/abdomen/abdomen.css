@@ -3,7 +3,8 @@
    instrument's classes (`.ab`, `.ab-*`; tests/abdomen-own-look.test.ts). A host (the Tests card beside the figure or floating, the phone's sheet, a slide's data card) gives the root its box and
    nothing else; inside, the instrument sizes itself from its own width with a container query on the root: three type steps (reading, label, caption), the belly and the rows.
    No selector is deeper than two. The parts, in the layout's order: the screen (the belly, its litres, grade and daily balance written in it, and the pressure dial hugging its left side:
-   Mohammad, 3 Dec 2026, the gauge returns and the belly is bigger), the figures (SAAG | Fluid protein, Fluid albumin), the settings (Serum albumin, Diuretics, Volume to drain, Albumin) and the action (Drain). Ascites has no head and no line. */
+   Mohammad, 3 Dec 2026, the gauge returns and the belly is bigger), the figures (SAAG | Fluid protein, Fluid albumin), the settings (Serum albumin, Diuretics, Volume to drain, Albumin) and the action (Drain). Ascites has no line. Its head (Mohammad, 10 Dec 2026: Abdomen | Fluid balance, docs/approved/ascites-fluid-view.md) is the one raised control, left-aligned, as Kidney's: the Abdomen
+   view is every part below, the Fluid balance view the day card of the slides on a screen that stands over those parts and crossfades with them (4b). */
 
 /* ── the root: the container its steps are set from ── */
 .ab { container: ab / inline-size; display: flex; flex-direction: column; gap: var(--sp-3); flex: none; min-width: 0; min-height: var(--pane-min, auto); transition: gap var(--d-small) var(--ease); }
@@ -13,8 +14,8 @@
    Diuretics row's second line where its doses wrap (--ab-dr, its height on two lines) and the action at --hit: 156 px and five --hit here. Where the sheet is short, pane-need.ts takes the
    rows' steps below first (resolveNeed), so the belly keeps that size wherever the card has the height. The dial is as tall as the belly: --ab-dw wide, its 76 x 128 drawing's shape) */
 .ab > * {
-  --ab-read: 16px; --ab-lab: 14px; --ab-cap: 12px; --ab-row: calc(var(--hit) + 10px); --ab-pad: var(--sp-4); --ab-gap: var(--sp-3); --ab-dr: 0px; --ab-max: 340px; --ab-want: calc(45.5cqi - 14px);
-  --ab-belly: clamp(96px, min(var(--ab-want), calc(100cqh - 2 * var(--ab-pad) - 3 * var(--ab-gap) - 48px - 4 * var(--ab-row) - max(0px, var(--ab-dr) - var(--ab-row)) - var(--hit))), var(--ab-max));
+  --ab-read: 16px; --ab-lab: 14px; --ab-cap: 12px; --ab-row: calc(var(--hit) + 10px); --ab-pad: var(--sp-4); --ab-gap: var(--sp-3); --ab-dr: 0px; --ab-max: 340px; --ab-want: calc(45.5cqi - 14px); --ab-hd: calc(var(--hit) + 6px);
+  --ab-belly: clamp(96px, min(var(--ab-want), calc(100cqh - var(--ab-hd) - 2 * var(--ab-pad) - 4 * var(--ab-gap) - 48px - 4 * var(--ab-row) - max(0px, var(--ab-dr) - var(--ab-row)) - var(--hit))), var(--ab-max));
   --ab-dw: calc(var(--ab-belly) * 76 / 128);
 }
 /* (a phone's sheet and a phone on its side, 440 px or narrower: the screen's 8 px, rows of --hit + 6, the Diuretics line on two lines (57 px), so 131 px and five --hit; the width sets the belly) */
@@ -29,7 +30,24 @@
    easing their room back (`aside`). The type, the figures, the rows and the belly's floor stay. */
 .ab[data-fit] { gap: var(--sp-2); }
 .ab[data-fit] > * { --ab-row: var(--hit); --ab-gap: var(--sp-2); }
-.ab[data-fit="aside"] > * { --ab-dr: 0px; }
+.ab[data-fit="aside"] > * { --ab-dr: 0px; --ab-hd: calc(var(--hit) - 2px); }
+/* (and, with the lines aside, the head's track pokes 4 px over and under its slot, into the gaps: 8 px less. A Pro holds the pane with a case's bar up on it: pane-need.ts abdomenBody) */
+.ab[data-fit="aside"] > .ab-head { margin-block: -4px; }
+
+/* (the Fluid balance view stands over the parts: the root is its frame) */
+.ab { position: relative; }
+/* ── 1 the head: the views, the one raised control, left-aligned (Kidney's, kidney.css .kd-head) ── */
+.ab-head { flex: none; display: flex; align-items: center; min-width: 0; }
+
+/* ── 4b the Fluid balance view: the slides' day card (charts/fluid, no title line: the head names it) on the screen's inner panel. It stands over the Abdomen view's parts, from under the head to
+   the pane's foot, and crossfades with them, so the pane has the Abdomen view's height from the first frame and a view change never resizes it. The card is centred in the screen; where the
+   room is short (a phone on its side) it scrolls in the screen rather than clipping. ── */
+.ab-fv { position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--ab-hd) + var(--ab-gap)); box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-inner); background: var(--surface-2); overflow: hidden auto; opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
+.ab-fv[data-on] { opacity: 1; visibility: visible; transition: opacity var(--d-small) var(--ease), visibility 0s; }
+/* (the Abdomen view's parts, easing out as the screen comes in, and back) */
+.ab > :not(.ab-head):not(.ab-fv) { transition: opacity var(--d-small) var(--ease), visibility 0s; }
+.ab[data-view="fluid"] > :not(.ab-head):not(.ab-fv) { opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
 
 /* ── 2 the screen: the belly on the card's dark inner panel, the full width, centred, and the pressure dial hugging its left side, as tall as the belly (as before the layout) ── */
 .ab-screen { display: flex; justify-content: center; padding: var(--ab-pad) 0; border-radius: var(--r-inner); background: var(--surface-2); }
@@ -115,12 +133,13 @@
 /* ── a phone on its side (the Tests card beside the figure, 325 to 363 px tall; 4 Dec 2026 bug hunt; data-side from pane-need.ts sideFit): two columns, nothing scrolls. At the left the
    screen (the belly the size its column leaves, --ab-sb, the dial at its left), the three figures in one column, and Drain at the foot; at the right the four rows at the tap size, each
    stepper under its name, the rows' small lines aside. pane-need.ts NEEDS.abdomen.side counts the same. ── */
-.ab[data-side] { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2) var(--sp-4); }
-.ab[data-side] > * { --ab-belly: var(--ab-sb, 96px); --ab-row: var(--hit); }
-.ab[data-side] > .ab-screen { grid-area: 1 / 1; padding-left: calc(var(--ab-dw) + var(--sp-1) * 1.5); }
-.ab[data-side] > .ab-figs { grid-area: 2 / 1; grid-template-columns: minmax(0, 1fr); }
-.ab[data-side] > .ab-foot { grid-area: 3 / 1; align-self: end; }
-.ab[data-side] > .ab-sets { grid-area: 1 / 2 / 4 / 3; }
+.ab[data-side] { display: grid; grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2) var(--sp-4); }
+.ab[data-side] > * { --ab-belly: var(--ab-sb, 96px); --ab-row: var(--hit); --ab-gap: var(--sp-2); }
+.ab[data-side] > .ab-head { grid-area: 1 / 1; }
+.ab[data-side] > .ab-screen { grid-area: 2 / 1; padding-left: calc(var(--ab-dw) + var(--sp-1) * 1.5); }
+.ab[data-side] > .ab-figs { grid-area: 3 / 1; grid-template-columns: minmax(0, 1fr); }
+.ab[data-side] > .ab-foot { grid-area: 4 / 1; align-self: end; }
+.ab[data-side] > .ab-sets { grid-area: 1 / 2 / 5 / 3; }
 .ab[data-side] .ab-row:not(.ab-tg) { flex-direction: column; align-items: stretch; gap: var(--sp-1); }
 .ab[data-side] .ab-step { align-self: end; }
 
