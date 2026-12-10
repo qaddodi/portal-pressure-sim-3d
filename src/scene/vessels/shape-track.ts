@@ -179,12 +179,19 @@ export class ShapeTracks {
    */
   private pump<T>(job: Job<T>, deadline: number): T | undefined {
     for (;;) {
-      if (this.sliced && clock.now() >= deadline) return undefined;
+      // (a unit is begun only when the frame's budget still holds one of the size the last ones took: a unit begun 0.1 ms before the deadline ran its
+      //  3 to 8 ms past it, and a patient's glide had `shapes` frames of 8 to 10 ms in node against the 4 ms budget, tests/first-open-walk.ts)
+      const at = clock.now();
+      if (this.sliced && (at >= deadline || (deadline !== Infinity && at + this.unitMs > deadline))) return undefined;
       const r = job.steps.next();
+      const took = clock.now() - at;
+      this.unitMs = this.unitMs * 0.7 + took * 0.3;
       this.stats.slices++; this.sliced = true;
       if (r.done) return r.value;
     }
   }
+  /** What a unit of tube work has been taking lately (ms, eased): `pump` begins one only while the frame's budget still holds that much. */
+  private unitMs = 0;
 
   /**
    * A coiling vessel is drawn by blending two key frames of its shape, built at the coil strengths on either side of the present one: the coil easing for
