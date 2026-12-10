@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createUpdater, parseBuildCommit, newerBuild, type UpdaterEnv } from '../src/pwa/update.ts';
+import { createUpdater, parseBuildCommit, newerBuild, mayAsk, type UpdaterEnv } from '../src/pwa/update.ts';
 import { useUpdate } from '../src/pwa/update-state.ts';
 import { updateText, buildLabel } from '../src/ui/shell/build-pill.ts';
 import { buildSw } from '../scripts/pwa.mjs';
@@ -76,4 +76,10 @@ test('a newer build is told once (pill + note) and nothing else happens: no relo
   await u.check();
   assert.equal(u.pending, true); assert.equal(useUpdate.getState().commit, 'bbbbbbbb'); assert.deepEqual(w.log, ['offer']);
   await u.check(); u.found('cccccccc'); assert.deepEqual(w.log, ['offer']);
+});
+
+test('the build check waits while a talk runs or the tab is behind (audit 10 Dec, 1.3.3)', () => {
+  assert.equal(mayAsk(false, false), true);
+  assert.equal(mayAsk(false, true), false, 'in a talk');
+  assert.equal(mayAsk(true, false), false, 'behind');
 });

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createClock } from '../src/clock/frame.ts';
-import { createDock, closedPx, shows, settleOf, translateAt, DOCK_MS } from '../src/ui/cards/dock.ts';
+import { createDock, closedPx, shows, settleOf, translateAt, DOCK_MS, FADE_MS } from '../src/ui/cards/dock.ts';
 import { planLayout } from '../src/ui/layout/plan.ts';
 
 // Mohammad, 20 Nov: on mobile "when I swipe up the instrument card doesn't move up slowly and hide except a little handle, then I can swipe anywhere down to open it". 2D's dock (presenter.js dockTouch):
@@ -45,6 +45,27 @@ test('the card follows the finger, then glides to where it was heading and lands
   dock.glide(0, 380, () => { done++; });
   for (let i = 0; i < 40; i++) tick(16);
   assert.equal(done, 2); assert.equal(pos.v.translate, undefined); assert.equal(inner.v.opacity, undefined); assert.equal(pos.v.transition, undefined);
+});
+
+test('Reduce Motion cross-fades the card (out at its place, in at the new one) instead of jumping in one frame (HUMANIZED-DESIGN.md section 2; audit 10 Dec, dock.ts:71)', () => {
+  const { dock, tick } = world();
+  const pos = el(), inner = el();
+  dock.begin({ pos, inner }, 266, 0);
+  let done = 0, moved = 0;
+  dock.onGlide = () => { moved++; };
+  dock.glide(1, DOCK_MS, () => { done++; }, true);
+  assert.equal(done, 0, 'not landed in the same frame');
+  tick(16); tick(16);
+  const op = parseFloat(pos.v.opacity!);
+  assert.ok(op > 0 && op < 1, 'fading out');
+  assert.equal(pos.v.translate, '0 0.00px', 'still at its place while it fades out');
+  for (let i = 0; i < 9; i++) tick(16);   // (past half way: faded out, now at the closed place, fading in)
+  assert.equal(pos.v.translate, '0 -266.00px');
+  assert.ok(parseFloat(pos.v.opacity!) < 0.5);
+  for (let i = 0; i < Math.ceil(FADE_MS / 16) + 2; i++) tick(16);
+  assert.equal(done, 1); assert.equal(pos.v.translate, '0 -266.00px'); assert.equal(pos.v.opacity, undefined, 'nothing left written on the card once it is in');
+  assert.equal(moved, 0, 'no camera glide under Reduce Motion');
+  assert.ok(FADE_MS >= 240 && FADE_MS <= 420);
 });
 
 test('a stalled frame never throws the glide to its end', () => {

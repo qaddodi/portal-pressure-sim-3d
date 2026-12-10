@@ -40,7 +40,7 @@ export const wantsCaveat = (o: { caveat?: boolean }, params: FluidParams | null 
  *  the card is built again only when this changes (a live card used to be built on every engine frame: the words alone cost 5 to 10 ms of each, and the clock never went idle; 10 Dec 2026). */
 export function settledKey(f: Fluid | null, F: Forces | null, p: FluidParams | null | undefined): string {
   const t = (x: number | null | undefined, k: number) => (x == null || !Number.isFinite(x) ? '' : Math.round(x * k));
-  const day = f ? [f.hep, f.spl, f.cap, f.back, f.net].map((x) => t(x * 1440, 1)).join(',') : '';
+  const day = f ? [f.hep, f.spl, f.cap, f.back, f.net].map((x) => t(x * 1440, 1)).join(',') + `,${t(f.prot, 100)}` : '';
   const fo = F ? [F.out, F.pull, F.pc, F.pi, F.pic, F.pii, F.sin, F.cv].map((x) => t(x, 10)).concat(t(F.sigma, 100)).join(',') : '';
   return `${day}|${fo}|${t(p?.albumin, 10)}|${p?.cirrhosis ?? ''}|${p?.diuretics ? 1 : 0}`;
 }

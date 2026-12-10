@@ -57,3 +57,9 @@ export function trapStep(count: number, at: number, shift: boolean): number | 'b
   if (shift && at === 0) return count - 1;
   return null;
 }
+
+/** The control a menu's focus goes to as it opens: its first row, never a text field (a phone would raise its keyboard for a menu that only opened), else the menu's own box. */
+export function menuFocusTarget<E extends { tagName: string; getAttribute(n: string): string | null }>(rows: E[], box: E): E {
+  const typed = (e: E) => (e.tagName === 'INPUT' && !/^(checkbox|radio|range|button)$/.test(e.getAttribute('type') ?? 'text')) || e.tagName === 'TEXTAREA';
+  return rows.find((e) => !typed(e)) ?? box;
+}

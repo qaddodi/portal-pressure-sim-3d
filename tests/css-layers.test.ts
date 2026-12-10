@@ -44,6 +44,9 @@ test('every stylesheet puts all its rules in one layer, as its first and last li
     // the registered custom properties are the one thing that sits outside a layer (a registration is not a rule that competes), and only in tokens.css
     const stray = outside.filter((p) => !(f === 'ui/styles/tokens.css' && p.startsWith('@property ')));
     if (stray.length) bad.push(`${f}: rules outside the layer: ${stray.slice(0, 3).join(' | ')}`);
+    // and a registration sits nowhere else: not inside this sheet's layer either (glass.css and deck-ui.css held three inside theirs; audit 10 Dec, 1.5)
+    const inside = (css.replace(/\/\*[\s\S]*?\*\//g, '').match(/@property\s/g) ?? []).length - outside.filter((p) => p.startsWith('@property ')).length;
+    if (inside > 0) bad.push(`${f}: ${inside} @property inside a layer: register it at the top of tokens.css`);
     const lines = css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).trimEnd().split('\n');   // (a header comment may come first; the layer's block opens at the first line after it)
     const open = lines.findIndex((l) => l.trim() !== '' && !l.startsWith('@layer ' + ORDER) && !l.startsWith('@property'));
     if (layers[0] && !new RegExp(`^@layer ${layers[0]} \\{$`).test(lines[open] ?? '')) bad.push(`${f}: the layer opens on line ${open + 1}, not as its first line`);

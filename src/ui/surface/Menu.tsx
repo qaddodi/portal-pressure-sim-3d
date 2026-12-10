@@ -28,6 +28,8 @@ import { leaveMs } from './motion.ts';
 import { usePresence } from './presence.ts';
 import { useOutsidePress } from './outside.ts';
 import { CloseX, GrabBar } from './parts.tsx';
+import { focusables } from './dialog-stack.ts';
+import { trapStep, menuFocusTarget } from './dialog-fit.ts';
 import { menuDomId } from './kinds.ts';
 import { MENU_SKINS, headOf, type MenuId, type MenuSkin, type MenuWidth } from './menu-head.ts';
 import './menu.css';
@@ -87,7 +89,39 @@ export function useMenu(id: MenuId, { state, from = id, align = 'start', side = 
   }, [shown, sheet, from, align, side, atKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   // a sheet follows a pull down and closes past a short one (2D util.js swipeSheet); it is in the page only while shown, and the hook wires whichever element is there
   useSheetSwipe(ref, close, () => sheet, shown);
+  useMenuFocus(ref, open);
   return { id, open, mode, sheet, shown, leaving, ref, close, pressClose };
+}
+
+/** Focus for a menu (audit 10 Dec, 7.2: a menu took no focus as it opened and gave none back as it closed, so a keyboard or VoiceOver user was left on the opener with the menu out of
+ *  reach, and Tab walked off a phone's sheet into the page under its scrim). Into the menu in the commit that shows it, unless it is there already (a menu that focuses its own Search);
+ *  back to the opener as it closes when focus is still in the menu or nowhere, as the dialog shell does (Dialog.tsx).
+ *  On a phone's sheet (modal, over a scrim) Tab walks the menu's own controls and wraps: menuKey below. */
+function useMenuFocus(ref: RefObject<HTMLDivElement | null>, open: boolean): void {
+  const opener = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!open || !el) return;
+    const was = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    opener.current = was && was !== document.body && !el.contains(was) ? was : null;
+    if (!was || !el.contains(was)) menuFocusTarget(focusables(el), el).focus({ preventScroll: true });
+    return () => {
+      const back = opener.current, now = document.activeElement;
+      opener.current = null;
+      if (back?.isConnected && !back.closest('[inert]') && (!now || now === document.body || el.contains(now))) back.focus({ preventScroll: true });
+    };
+  }, [open, ref]);
+}
+
+/** Tab inside an open menu walks its own controls and wraps (dialog-fit.ts trapStep, as a dialog's); true when the key was the menu's. */
+export function menuKey(e: { key: string; shiftKey: boolean; preventDefault(): void }, box: HTMLElement): boolean {
+  if (e.key !== 'Tab') return false;
+  const list = focusables(box), at = list.indexOf(document.activeElement as HTMLElement);
+  const step = trapStep(list.length, at, e.shiftKey);
+  if (step === null) return false;
+  e.preventDefault();
+  (step === 'box' ? box : list[step]!).focus({ preventScroll: true });
+  return true;
 }
 
 /** A page pushed inside a menu (2D util.js menuPush): History, Help, Advanced and Figure's More from Settings. It lies over the menu's rows at the menu's own height and scrolls by itself. */
@@ -176,7 +210,7 @@ function MenuFrame(p: MenuProps & { ctl: MenuCtl }) {
   const cn = [s.base, cls, sheet && s.sheet, leaving && s.leaving, pushed && 'pushed', extraCls, 'sf-menu'].filter(Boolean).join(' ');
   const menu = (
     <div ref={ref} id={menuDomId(id)} className={cn} data-glass role="dialog" aria-modal={sheet || undefined} aria-label={label} data-kind={id} data-mode={mode} data-w={width} data-open={open}
-      inert={!open} style={style} onKeyDown={onKeyDown} {...data}>
+      inert={!open} tabIndex={-1} style={style} onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented && open && sheet) menuKey(e, e.currentTarget); }} {...data}>
       {onBack ? <div className="menu-root" inert={pushed}>{rows}</div> : rows}
       {onBack && pg.shown && kept.current && <MenuPageView page={kept.current} pushed={pushed} geo={geo} leaving={leaving} onBack={onBack} onClose={close} />}
     </div>

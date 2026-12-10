@@ -38,6 +38,11 @@
 /* (scroll-edges.js: 1 while a list has more beyond its top / bottom; they inherit so a menu's veils, its ::before and ::after, read them) */
 @property --sedge-t { syntax: '<number>'; inherits: true; initial-value: 0; }
 @property --sedge-b { syntax: '<number>'; inherits: true; initial-value: 0; }
+/* (moved here from glass.css and deck-ui.css, where they sat inside a layer, against the rule above; audit 10 Dec, 1.5. The frost over the lobule and sinusoid (glass.md), and the lens key's
+   glass clip (PresenterBar writes them; lens-key.md)) */
+@property --pz-frost { syntax: "<percentage>"; inherits: true; initial-value: 66%; }
+@property --kg-w { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --kg-h { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --gl-tint { syntax: '<color>'; inherits: false; initial-value: transparent; }
 @property --pz-turn-d { syntax: '<length>'; inherits: true; initial-value: 20px; }
 @property --sink { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }

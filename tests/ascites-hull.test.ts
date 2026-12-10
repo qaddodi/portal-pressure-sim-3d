@@ -7,6 +7,7 @@ import { fluidLevel } from '../src/scene/disease/copied/fluid-step.js';
 import { bulgeStep, outlinePolygon } from '../src/scene/disease/ascites.ts';
 import { HULL, HullLayout, fluidBase, hullHit, hullProfile, hullThickness } from '../src/scene/disease/ascites-hull.ts';
 import { x2d, y2d } from '../src/scene/frame2d.ts';
+import { createHash } from 'node:crypto';
 import { steady, timeOf } from './timing.ts';
 
 const { NS, NT, NK, MID } = HULL;
@@ -105,6 +106,25 @@ test('ROOT CAUSE of the thin sliver (22 Nov): the water is as deep front to back
   assert.ok(th.tf <= HULL.TF_MAX && th.tb <= HULL.TB_MAX, 'the caps hold');
   assert.deepEqual(hullThickness(L.radius, 0), { tf: 0, tb: 0 }, 'living off is flat');
   assert.ok(hullThickness(20, 1).tf < 0.01, 'a first film is a thin lens');
+});
+
+// Every attribute of the laid hull, byte for byte, as laid before the 10 Dec cleanup (audit 2.2: the direction away from the wall and its aG writes were always overwritten by the round
+// glass's pass; segments that cannot be nearer are now skipped; the slices are read without a tuple per row). Same bytes at every volume: the speed-up changed nothing drawn.
+const LAID_BYTES: Record<number, string> = {
+  300: '5bca4a13ea399663',
+  800: '4abf72664c7fb5df',
+  1500: 'c9feaeb42352c15f',
+  3000: 'deb312c5a74abe7b',
+  5000: '0742d7546061092d',
+  8500: 'aa71548fd275d74f',
+  12000: 'aa71548fd275d74f',
+};
+test('the hull is laid byte for byte as before the 10 Dec cleanup, at every volume', () => {
+  for (const [ml, want] of Object.entries(LAID_BYTES)) {
+    const { L } = laid(Number(ml)), h = createHash('sha256');
+    for (const a of [L.pos, L.aD, L.aW, L.aG, L.aE, L.aK, L.aLid, L.index]) h.update(Buffer.from(a.buffer, a.byteOffset, a.byteLength));
+    assert.equal(h.digest('hex').slice(0, 16), want, `${ml} mL`);
+  }
 });
 
 test('budget: layHull median <= 1 ms at 8500 mL, and the arrays are never reallocated', () => {

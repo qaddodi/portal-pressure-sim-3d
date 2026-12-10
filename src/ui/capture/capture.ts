@@ -3,6 +3,7 @@
 // (they ride inside the file, in its name and in the note), and the state that makes the
 // view (patient, slide, look, lens, camera, sliders) inside the file as a text chunk (png-text.ts) and as a link that reopens the exact view (share-wire.ts). A phone or an iPad hands the
 // file to the share sheet (Save Image, Messages, Mail, Files); a laptop downloads it. The toast that follows offers the link. Runs on a tap or the shortcut, never in a frame.
+import { copyText } from '../shell/copy-text.ts';
 import { patient as engPatient } from '../../engine/index.ts';
 import { isCustomCase } from '../action/case-name.ts';
 import { figureShot } from '../../scene/figure-shot.ts';
@@ -102,8 +103,7 @@ function noteFor(rec: CaptureRecord, build: string, link: string, file: string, 
 
 function copyNote(text: string): void {
   const done = () => say(CAPTURE.linkCopied), fail = () => say(CAPTURE.linkFailed, 'bad');
-  if (!navigator.clipboard?.writeText) { fail(); return; }
-  navigator.clipboard.writeText(text).then(done, fail);
+  void copyText(text).then((ok) => { if (ok) done(); else fail(); });
 }
 
 function download(m: Made): void {

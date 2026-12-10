@@ -3,7 +3,7 @@
 // the screen is the view's picture with its own reading in its top line; the figures are ruled rows; Diuretics is the one settings row; the line says what the model has not.
 // Both views stand in the same cell, the one not shown faded out, so the card is the height of the taller from the first frame and never changes size when the view changes.
 // Its look is its own sheet, kidney.css beside this file: a host gives the root its box and nothing else.
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { Row } from '../../surface/Row.tsx';
 import { Seg } from '../../surface/Seg.tsx';
 import { latest, useEngine } from '../../../engine/index.ts';
@@ -15,6 +15,7 @@ import { measure } from '../../charts/measure.ts';
 import { kidneySvg, kidneyVesselsSvg, iapRingSvg } from './kidney-figure.ts';
 import { placeRow } from './place-row.ts';
 import './kidney.css';
+import { useView } from '../views.ts';
 
 /** The view of the newest frame. */
 function viewNow(): KidneyView | null {
@@ -247,7 +248,8 @@ export function FluidScreen({ v }: { v: KidneyView }) {
 export function KidneyPane({ side = false, tight = false, noteAside = false }: { side?: boolean; tight?: boolean; noteAside?: boolean }) {
   const json = useEngine((s) => { void s.frames; return JSON.stringify(viewNow()); });
   const v = useMemo(() => (json ? JSON.parse(json) as KidneyView | null : null), [json]);
-  const [tab, setTab] = useState<KidneyTab>('blood');
+  // (the view is held while the tab is away, views.ts: the pane unmounts when another tab is picked)
+  const [tab, setTab] = useView<KidneyTab>('kidney', 'blood', ['blood', 'sodium', 'fluid']);
   if (!v) return <p className="ctl-sub">{WORDS.waiting}</p>;
   const views: { id: KidneyTab; screen: ReactNode; figs: [string, Reading][] }[] = [
     // (Blood stands when the engine gives the kidney's perfusion: kidneyRead perf, from the first frame since engine 0377808 (it waited for the clock's first day, so a new patient had no Blood tab))

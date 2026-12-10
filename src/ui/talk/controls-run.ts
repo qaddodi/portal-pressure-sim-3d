@@ -53,7 +53,13 @@ async function pickCompareRun(deck: Deck, i: number, o: CompareOpt): Promise<voi
   // a button that moves an instrument: the Doppler's sample spot, or one option of the slide's instrument; the model is left alone (2D abPick)
   if (o.gate) { useDopplerProbe.getState().setGate(o.gate as Gate); return; }
   if (o.tool) { useToolPatch.getState().set(slideKey(deck, i), o.tool); return; }
-  if (o.how === 'unit') { pickUnit(o.unit); return; }
+  // (a unit button in a row that speaks brings its words too, as every other button does: lobule/voronoi's Textbook says what the textbook hexagon is. Until 10 Dec it only switched the
+  // drawing, so the card kept the Voronoi words over the textbook lobule, and the card had not reserved them: tests/variant-reserve.test.ts)
+  if (o.how === 'unit') {
+    pickUnit(o.unit);
+    if (speaks(slide.controls?.compare?.opts ?? [])) useVariant.getState().set(key, o.own ? null : variantWords(slide, o, null), null);
+    return;
+  }
   if (o.how === 'lens') {
     const own = slide.scene?.lens ?? DEFAULT_LENS;
     const lens = o.own && !(LENS_IDS as readonly string[]).includes(o.lens ?? '') ? own : o.lens!;

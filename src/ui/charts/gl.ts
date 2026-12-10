@@ -97,7 +97,13 @@ class Drawer {
   constructor(surface: Surface, onLost: () => void, onBack: () => void) {
     this.surface = surface; this.onLost = onLost; this.onBack = onBack;
     surface.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; this.onLost(); });
-    surface.addEventListener('webglcontextrestored', () => { this.lost = false; this.init(); this.onBack(); });
+    // (restored: the old program, array and buffer belong to the lost context, so they are dropped before the new ones are made; a compile that fails now leaves the drawer not ok
+    // (the charts fall back as on a browser with no WebGL2) instead of throwing out of the event with the dead handles still in place; audit 10 Dec, 7.1)
+    surface.addEventListener('webglcontextrestored', () => {
+      this.prog = null; this.vao = null; this.buf = null; this.bufBytes = 0; this.uSize = null;
+      try { this.init(); } catch (e) { this.prog = null; console.warn('[charts] the chart context came back but its program would not build', e); return; }
+      this.lost = false; this.onBack();
+    });
     this.init();
   }
   get ok() { return !!this.gl && !this.lost && !!this.prog; }
@@ -288,7 +294,7 @@ function sharedDrawer(): Drawer | null {
   if (shared && (shared.ok || shared.lost)) return shared;
   if (sharedFailed || typeof OffscreenCanvas === 'undefined') return null;
   try {
-    const d = new Drawer(new OffscreenCanvas(1, 1), () => undefined, () => { for (const c of clients) c.redraw(); });
+    const d = new Drawer(new OffscreenCanvas(1, 1), () => undefined, () => { for (const c of clients) { c.redraw(); c.onRestored?.(); } });   // (as a chart with its own context does)
     if (!d.ok) { sharedFailed = true; return null; }
     shared = d;
     return d;

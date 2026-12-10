@@ -2,6 +2,7 @@
 // The 2D app's rows, in its order and words (rows.ts, from the inventory). The same sheet opens from the top bar's gear (a panel under it), from the
 // phone's bottom bar (a sheet from the foot) and from the presenter pill's gear (a panel above it). While a talk is on, the Model rows and Reset are left out, as in 2D.
 // Model: Advanced physiology is a page of this menu (Advanced.tsx, the 2D panel's own rows); From readings opens the 2D flow in its own menu (readings/FromReadings.tsx).
+import { copyText } from '../shell/copy-text.ts';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { UI } from '../strings.generated.ts';
 import { useSettings, FIGURE_DETAIL } from '../../state/settings.ts';
@@ -89,7 +90,7 @@ function BuildRow() {
   const reload = () => { if (busy) return; setBusy(true); void loadNewestBuild(); };
   const copy = () => {
     const done = () => { setCopied(true); if (timer.current !== null) clock.cancel(timer.current); timer.current = clock.after(() => setCopied(false), 1600); };
-    if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(commit || 'local').then(done, () => undefined);
+    void copyText(commit || 'local').then((ok) => { if (ok) done(); });
   };
   // Check for updates: asks the host now, says the answer in the row's words for a moment, never reloads (the row's Update now is the only way in).
   const check = () => {

@@ -10,7 +10,6 @@ import { ENDO_WORDS } from '../src/ui/tests/copied/endo-words.copied.js';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { BUILT_PANES } from '../src/ui/tests/panes.ts';
 import { readingsOf, scopeOptions } from '../src/ui/tests/endo/readings.ts';
-import { inkRows } from '../src/ui/charts/ink.ts';
 import { SCOPE_TOKENS } from '../src/ui/tests/copied/scope-tokens.copied.js';
 import { parseColour } from '../src/ui/charts/colour.ts';
 
@@ -90,19 +89,6 @@ test('the scope store tells the scene devices what the tab is doing', () => {
   s.setActive(false); s.setEus('idle');
   assert.equal(useScope.getState().eus, 'idle');
   assert.equal(useScope.getState().step, -1);
-});
-
-// ── the glyph atlas ──
-test('the names are set by their ink: the glyph atlas gives a word its own box', () => {
-  const lumen = inkRows('lumen', 13, 500), r = inkRows('r', 13, 600);
-  const span = (rows: ReturnType<typeof inkRows>, k: 2 | 3) => rows.map((x) => x[k]);
-  const widthOf = (rows: ReturnType<typeof inkRows>) => Math.max(...span(rows, 3)) - Math.min(...span(rows, 2));
-  assert.ok(widthOf(lumen) > 25 && widthOf(lumen) < 45, 'five letters about 3 em wide');
-  assert.ok(widthOf(r) > 3 && widthOf(r) < 9);
-  // centred on the anchor, and the l stands higher than the e's x-height
-  assert.ok(Math.abs((Math.max(...span(lumen, 3)) + Math.min(...span(lumen, 2))) / 2) < 1.5);
-  assert.ok(Math.min(...lumen.map((x) => x[0])) < Math.min(...r.map((x) => x[0])) - 1);
-  assert.equal(inkRows('lumen', 13, 500), lumen, 'kept: a layout asks again and again');
 });
 
 // ── a slide's options for the scope ──

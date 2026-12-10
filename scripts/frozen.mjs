@@ -29,7 +29,17 @@ export const FROZEN = [
   'tests/contrast-baseline.json',   // text colours under 4.5:1 on a ground, per look (scripts/contrast-pairs.mjs; review 4 Dec, C-17)
   'tests/budgets.json',            // every ceiling a test tolerates (counts, shares, ms, files, degrees), read by tests through tests/budgets.ts; tests/budgets-not-inline.test.ts fails on one declared inline (review 5 Dec, daab307cf raised three to get green)
   'tests/type-in-code.json',       // off-ladder weights written in code and em font sizes per file (scripts/type-in-code.mjs; review 4 Dec, T-04)
+  // (audit 10 Dec, 5.2: five allowances the lint and tests read were not frozen, so a thread could raise them by hand)
+  'scripts/lint-allow.json',        // AST rule hits allowed per rule (unsafe-cast, layout-read, raw-time ...: scripts/lint-rules.mjs)
+  'scripts/lint-long-lines.json',   // lines over 200 characters per file; a move (lint --rebaseline-long) may shift them between files, so only its TOTAL is frozen (SUM_ONLY)
+  'scripts/lint-reduced-motion.json', // Reduce Motion reads allowed per stylesheet (rule reduced-motion)
+  'scripts/boot-budget.json',       // wire bytes a first visit downloads (scripts/boot-bytes.mjs): budgetKb only comes down
+  'tests/snap-allow.json',          // uniforms switched in one frame in src/scene (Plan 39 G6)
 ];
+
+/** Frozen files whose per-key counts may move between keys (a file split in parts) as long as their sum does not rise. */
+export const SUM_ONLY = new Set(['scripts/lint-long-lines.json']);
+const sumOf = (o) => Object.entries(o ?? {}).reduce((s, [k, v]) => s + (k.startsWith('_') || typeof v !== 'number' ? 0 : v), 0);
 
 /** The trailer that lets a frozen file rise. */
 export const TRAILER = 'Allowance-Raise';
@@ -82,7 +92,7 @@ export function frozenProblems(files, now, then, raised = new Set()) {
     if (a == null || b == null || raised.has(f)) continue;
     let after, before;
     try { after = JSON.parse(a); before = JSON.parse(b); } catch { problems.push(`${f}: not valid JSON`); continue; }
-    const rises = risesOf(before, after);
+    const rises = SUM_ONLY.has(f) ? (sumOf(after) > sumOf(before) ? [`the total rose from ${sumOf(before)} to ${sumOf(after)}`] : []) : risesOf(before, after);
     if (rises.length) problems.push(`${f} is frozen and went up (${rises.length}): ${rises.slice(0, 4).join('; ')}${rises.length > 4 ? '; ...' : ''}. Fix the cause instead; a raise the owner has decided goes in a commit with the trailer "${TRAILER}: ${f} <who decided, why>"`);
   }
   return problems;

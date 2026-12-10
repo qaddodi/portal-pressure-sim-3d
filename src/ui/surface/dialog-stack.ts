@@ -6,6 +6,7 @@
 //   Tab      walks the top dialog's controls and wraps (dialog-fit.ts trapStep).
 // The listeners are on the window, in the capture phase, only while a dialog is open.
 import { FOCUSABLE, trapStep, type CancelBy, type DialogId } from './dialog-fit.ts';
+import { pageBackdrop, type PageBackdrop } from './backdrop.ts';
 
 export interface OpenDialog {
   id: DialogId;
@@ -81,14 +82,24 @@ function listen(on: boolean): void {
   else { window.removeEventListener('keydown', onKey, true); window.removeEventListener('pointerdown', onPress, true); }
 }
 
+// (the page behind the top dialog is inert while it is up: backdrop.ts)
+let back: PageBackdrop | null | undefined;
+function holdBehind(): void {
+  if (back === undefined) back = pageBackdrop();
+  const box = topDialog()?.box() ?? null;
+  if (box) back?.hold(box); else back?.release();
+}
+
 /** A dialog came up: it is the top one until it goes (or one opens over it). Returns its remover. */
 export function openDialog(d: OpenDialog): () => void {
   stack.push(d);
   listen(true);
+  holdBehind();
   return () => {
     const i = stack.indexOf(d);
     if (i >= 0) stack.splice(i, 1);
     if (!stack.length) listen(false);
+    holdBehind();
   };
 }
 

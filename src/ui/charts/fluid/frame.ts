@@ -125,7 +125,7 @@ function fluidBuild(f: Fluid | null, forces: Forces | null, c: ChartCtx, o: Flui
     //    then the lymph formed against the lymphatics' capacity, where the rest goes, and the answer. Every row is always there, so the card keeps its height. ──
     const u = fluidRowPx(W, em) / 13, d = fluidDay(f), sw = dayWords(d);
     if (o.forces) {
-      y += wallBlock(shapes, forces, c, W, u, y);
+      y += wallBlock(shapes, forces, c, W, u, y, f?.prot ?? null);
       y += 12 * u;
       shapes.push({ k: 'line', x1: 0, y1: y + 0.5, x2: W, y2: y + 0.5, pen: { color: a(text, 0.14), w: 1 } });
       y += 8 * u;
@@ -177,7 +177,8 @@ function fluidBuild(f: Fluid | null, forces: Forces | null, c: ChartCtx, o: Flui
     const returnedSaid = d.over > 0 ? 'lymphatics returning at capacity' : 'all returned by lymphatics';
     label = `${o.forces ? `${wallLabel(forces)} ` : ''}Fluid balance, mL/day: ${sw.title}${d.net ? `, ${mlInt(Math.abs(d.net))}` : ''}. `
       + `Lymph formed ${mlInt(d.made)} (hepatic ${mlInt(d.liver)}, splanchnic ${mlInt(d.gut)}); ${returnedSaid}, capacity ${mlInt(d.limit)}. `
-      + `Transudation into the peritoneum ${mlInt(d.over)}; peritoneal reabsorption ${mlInt(d.back)}.`;
+      + `Transudation into the peritoneum ${mlInt(d.over)}; peritoneal reabsorption ${mlInt(d.back)}.`
+      + (o.forces && f?.prot != null ? ` The lymph carries ${Math.round(f.prot * 100)} % of the plasma's protein.` : '');
   } else {
     // ── the flow picture ──
     const L = fluidFlows(f, W, FLOW_H);

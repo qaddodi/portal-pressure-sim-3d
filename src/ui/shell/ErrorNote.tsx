@@ -1,3 +1,4 @@
+import { copyText } from './copy-text.ts';
 import { useState } from 'react';
 import { useCrashNet, dismissBroken, detailsNow } from '../../boot/crash-net.ts';
 import { reloadKeepingState } from '../../boot/reload.ts';
@@ -16,7 +17,7 @@ export function ErrorNote() {
       aria-hidden={!broken} inert={!broken} style={{ opacity: broken ? 1 : 0, pointerEvents: broken ? 'auto' : 'none' }}>
       <span>{ERROR_NOTE.text}</span>
       <Button kind="text" onClick={() => { void reloadKeepingState(); }}>{ERROR_NOTE.reload}</Button>
-      <Button kind="text" quiet onClick={() => { void navigator.clipboard?.writeText(detailsNow(ERROR_NOTE.text)).then(() => setCopied(true), () => undefined); }}>{copied ? ERROR_NOTE.copied : ERROR_NOTE.copy}</Button>
+      <Button kind="text" quiet onClick={() => { void copyText(detailsNow(ERROR_NOTE.text)).then(setCopied); }}>{copied ? ERROR_NOTE.copied : ERROR_NOTE.copy}</Button>
       {email ? <Button kind="text" quiet onClick={() => { void import('./send-feedback.ts').then((m) => m.sendFeedback(email)); }}>{ERROR_NOTE.send}</Button> : null}
       <Button kind="text" quiet onClick={() => { setCopied(false); dismissBroken(); }}>{ERROR_NOTE.keep}</Button>
     </div>

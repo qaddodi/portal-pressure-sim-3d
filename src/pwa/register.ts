@@ -11,6 +11,7 @@ import { lowData } from '../boot/data-saver.ts';
 import { buildLabel } from '../ui/shell/build-pill.ts';
 
 import { clock } from '../clock/frame.ts';
+import { STORAGE_PREFIX } from '../state/settings.ts';
 import { whenQuietOnce } from '../clock/idle.ts';
 import { stamp } from '../boot/timeline.ts';
 export const UPDATE_TOAST = 'A new version is ready. Reload whenever it suits you.';
@@ -62,14 +63,19 @@ function askFiles(sw: ServiceWorker): Promise<unknown> {
 }
 
 /** Where the person is asked once whether this site may keep its files (a home-screen app on an iPhone is then less likely to lose its copy; a refusal is harmless). */
-export const PERSIST_KEY = 'pps:persist-asked';
+// (under the app's own prefix, so Settings' "Clear my data on this device" takes it with the rest: it was 'pps:persist-asked', which the clear left behind; audit 10 Dec, 7.1)
+export const PERSIST_KEY = `${STORAGE_PREFIX}persist-asked`;
+/** The key's old name, taken away once where it is found. */
+export const PERSIST_KEY_OLD = 'pps:persist-asked';
 /** Asks the browser to keep this site's storage, once per device (the answer is not asked again whatever it was). Resolves true only when the browser said yes. */
-export async function persistOnce(storage: { persist?: () => Promise<boolean> } | undefined, flag: Pick<Storage, 'getItem' | 'setItem'> | null): Promise<boolean> {
+type Flag = Pick<Storage, 'getItem' | 'setItem'> & Partial<Pick<Storage, 'removeItem'>>;
+export async function persistOnce(storage: { persist?: () => Promise<boolean> } | undefined, flag: Flag | null): Promise<boolean> {
+  try { if (flag?.getItem(PERSIST_KEY_OLD)) { flag.removeItem?.(PERSIST_KEY_OLD); flag.setItem(PERSIST_KEY, '1'); } } catch { /* blocked storage */ }
   if (!storage?.persist) return false;
   try { if (flag?.getItem(PERSIST_KEY)) return false; flag?.setItem(PERSIST_KEY, '1'); } catch { /* a browser that keeps nothing asks each visit: harmless */ }
   try { return await storage.persist(); } catch { return false; }
 }
-const door = (): Pick<Storage, 'getItem' | 'setItem'> | null => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } };
+const door = (): Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } };
 
 /** Asks the worker to hold the parts opened later; it answers on the port when it has (the boot timeline's "fill done"). */
 function askFill(sw: ServiceWorker | null): void {

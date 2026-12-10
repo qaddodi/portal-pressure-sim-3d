@@ -25,6 +25,7 @@ import { Seg } from '../../surface/Seg.tsx';
 import { useSlidePin } from '../slide/pin.ts';
 import { observeThenFit } from '../../layout/fit-later.ts';
 import { fadeAttrs } from '../../fade.tsx';
+import { useView } from '../views.ts';
 
 const same = (a: Report | null, b: Report) => !!a && JSON.stringify(a) === JSON.stringify(b);
 
@@ -36,7 +37,9 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   m.setBank(p.bank ?? null);
   const pinN = useSlidePin((s) => s.n);
   const painter = useRef<ChartPainter | null>(null);
-  const [mode, setMode] = useState<DopMode>(m.mode);
+  // the display is held while the tab is away (views.ts: the pane, and its model, are made again when the tab comes back); a slide's card keeps its own, set by the slide
+  const [mode, setMode] = useView<DopMode>('doppler', m.mode, ['spectrum', 'velocity', 'variance'], !!p.slide);
+  m.mode = mode;
   const [invert, setInvert] = useState(m.invert);
   const [sweepIndex, setSweepIndex] = useState(m.sweepIndex);
   // (the report is the pane's first render, not an effect's: tiles, note and gauge empty on the first paint made the card grow when they came, 24 Nov)

@@ -8,7 +8,7 @@ import { layoutOf, isSideways } from '../layout/rules2d.ts';
 import { Icon } from '../shell/icons.tsx';
 import { ICON_PATHS } from '../shell/icon-paths.ts';
 import { barControls } from '../shell/features.ts';
-import { layoutNow } from '../layout/layout-class.ts';
+import { useLayout } from '../layout/layout-class.ts';
 import { opener } from '../surface/kinds.ts';
 import { stopTalk } from '../shell/talk.ts';
 import { finishTalk } from '../cards/finish.ts';
@@ -37,6 +37,8 @@ export function PresenterBar() {
   // (while a recording runs the Stop button stands in the pill as one more even cell, before the gear: the pill grows leftwards by that cell on every screen, the same number the key dock
   //  and the labels read, plan.ts pillExtra; review 3 Dec P-14: a phone's pill kept its five-cell width while the key moved 44 px, and a wide pill's gear cell held two buttons)
   const more = pillExtra(vp, useRecordingNow());
+  // (subscribed, not read once in render: a split-view resize or a turned phone that changes the layout class re-renders the pill with its controls; audit 10 Dec, 3.3)
+  const layout = useLayout();
   // (the lens key stands in the pill (scene/labels/key-dock.ts): the pill's one glass grows to the left to take it in, or upward on a sideways phone, easing as the key
   //  fades in and back as it leaves (Mohammad, 2 Dec: "the pill should expand to include the lens legend"). --key-l and --key-t are how far the glass reaches past the buttons.)
   const keyed = useLabels((s) => s.key !== null), box = useLabels((s) => s.keyBox);
@@ -74,7 +76,7 @@ export function PresenterBar() {
         // an iPhone's pill is anchored by its lower right corner (its width is its buttons', never a guessed one), inside the words card
         ? { ...face, right: vp.w - (place.rect.x + place.rect.w), top: place.rect.y, left: 'auto', bottom: 'auto', height: place.rect.h, width: pillWidth(vp, more) }
         : { ...face, left: place.rect.x - more, top: place.rect.y, width: pillWidth(vp, more), height: place.rect.h, right: 'auto', bottom: 'auto' }}>
-        {barControls('pill', layoutNow()).map((c) => {
+        {barControls('pill', layout).map((c) => {
           // (the table says what stands in the pill and in which order: Back, the count, Next, the gear, End talk. A wide screen adds the key to a tooltip, a phone has none to press)
           switch (c.id) {
             case 'prev': return <button key={c.id} type="button" className="ib" aria-label={c.word} title={c.tip!} disabled={first} onClick={() => move('back')}><Chevron icon={c.icon!} /></button>;

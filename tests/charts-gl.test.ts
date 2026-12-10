@@ -94,6 +94,20 @@ test('when the shared context is lost and comes back, every chart draws its last
   for (const { c } of charts) assert.deepEqual(c.shown, { w: 200, h: 80 }, 'each chart shows its picture again');
 });
 
+test('a chart on the shared context is told it came back, as one with its own is; a program that will not build on the way back leaves the charts not ok, never with dead handles (audit 10 Dec)', () => {
+  const c = new FakeCanvas(); const g = new ChartGL(c as unknown as HTMLCanvasElement); g.size(200, 80, 1); g.draw(mesh); flushCharts();
+  let told = 0; g.onRestored = () => { told++; };
+  const off = world.offscreen!;
+  off.fire('webglcontextlost'); off.fire('webglcontextrestored');
+  assert.equal(told, 1); assert.ok(g.ok);
+  // the next loss comes back with a driver that will not link the program
+  off.fire('webglcontextlost');
+  const gl = off.ctx as Record<string, unknown>;
+  off.ctx = new Proxy({}, { get: (_t, k: string) => (k === 'getProgramParameter' ? () => false : Reflect.get(gl, k)) });
+  assert.doesNotThrow(() => off.fire('webglcontextrestored'));
+  assert.equal(g.ok, false, 'not ok: the charts fall back rather than draw with the lost program');
+});
+
 test('a chart that is let go leaves the shared drawer, and its canvas is not resized before it draws (no blank flash)', () => {
   const c = new FakeCanvas(), g = new ChartGL(c as unknown as HTMLCanvasElement);
   g.size(200, 80, 1); g.draw(mesh); flushCharts();

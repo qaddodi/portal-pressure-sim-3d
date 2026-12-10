@@ -33,3 +33,11 @@ this card in place of the ladder, its four buttons each a patient, and its model
 
 Pictures: `fluid-balance-card-dark.png`, `fluid-balance-card-light.png` (healthy, CSPH, compensated, decompensated presets, 340 px).
 Test: `tests/charts-fluid.test.ts`.
+
+## Lymph protein in the drawing (Mohammad, 10 Dec 2026, option 3 of the mocks)
+His ask: "should we add something about %protein of the lymph?? mock it"; his pick: option 3, inside the sinusoid drawing.
+- The share of the plasma's protein that the liver lymph carries (the engine's own `prot.lymphProt`, engine.js starling: sieved by the wall's reflection coefficient and the filtration rate; not the oncotic formula), as "Lymph protein 91%" in the drawing's lower band, centred between the sigma and the net. Healthy 91 %, compensated cirrhosis 58, decompensated 45, Budd-Chiari and right heart failure 81 on the engine's presets.
+- No new height: the card is the size it was, with or without it. Where the share is not known (an older fingerprint) a dash holds its place. As the room narrows the words step down (Lymph protein, Protein, the figure alone). On the slides and in the Tests card's Ascites view alike, since it is one card.
+- The aria sentence adds "The lymph carries 58 % of the plasma's protein." on the card with its forces.
+- Not shown, by design: ascitic protein in g/dL (the Abdomen view has it as Fluid protein), and gut lymph (no source found). Sources and the five patients' numbers: `/mnt/project-files/lymph-protein-mocks-10dec/NOTES.md` (Dumont, Witte and Witte 1975: cirrhotic liver lymph 52 % of plasma on average, normal about 90 %).
+- Tests: `tests/fluid-lymph-protein.test.ts`.

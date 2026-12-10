@@ -6,7 +6,7 @@
 // file, each asked again on a failed answer and skipped when already held, so an install cut short goes on from where it stopped and a worker that is active can
 // always start the app offline. The second list is filled once the page is quiet ('pps:fill', src/pwa/register.ts), and any of it asked for before then is kept as it is served.
 // A new build installs its cache, takes over, and drops the older ones, except the newest of them and every one an open tab still runs (a tab left open through three deploys keeps finding its own
-// files: on activate the worker asks each open tab its build, 'pps:build', src/pwa/register.ts; a tab that does not answer in time, one from before this question existed, keeps them all until it is closed).
+// files: on activate the worker asks each open tab its build, 'pps:build', src/pwa/register.ts; a tab that does not answer in time (one from before this question existed, or a frozen iOS tab) keeps the three newest older builds).
 // "Newest" is the order the caches were made in (caches.keys() lists them so), never the order of their names: a name ends in a commit hash, and hashes do not sort by date.
 // The build pill (src/ui/shell/BuildPill.tsx) drops this copy's worker and caches to load the newest build at once. Pages (navigations) are network first
 // (a new build shows when online) and fall back to this build's page when offline, or when the network says nothing for 1.5 s and a copy is held (NAV_WAIT_MS: a bad signal does not keep a
@@ -120,6 +120,8 @@ self.addEventListener('install', (e) => { e.waitUntil(holdAll(BOOT, true).then((
 
 // The builds the open tabs of this scope run, each asked on its own port; null when a tab does not answer in time (one that predates the question: nothing is dropped on that guess).
 const ASK_MS = 1500;
+/** How many older builds stay when a tab does not say which it runs. */
+const KEEP_UNANSWERED = 3;
 const runningBuilds = async () => {
   let tabs;
   try { tabs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true }); } catch { return null; }
@@ -136,7 +138,10 @@ self.addEventListener('activate', (e) => {
     // keys() lists caches in the order they were made: the last of the older ones is the build before this (a tab still open on it), and every build an open tab says it runs stays; the rest go
     const older = (await caches.keys()).filter((k) => k.startsWith(PREFIX) && k !== NAME);
     const running = await runningBuilds();
-    await Promise.all(older.slice(0, -1).filter((k) => running && !running.has(k.slice(PREFIX.length))).map((k) => caches.delete(k)));
+    // (a tab that does not answer (one from before the question, or an iOS tab frozen in the background, which never answers) keeps the newest KEEP_UNANSWERED older builds, not all of
+    // them: a tab frozen for weeks used to stop every prune for as long as it stayed open, one whole build's files per deploy; audit 10 Dec, 1.3.4)
+    const unsure = running ? 1 : KEEP_UNANSWERED;
+    await Promise.all(older.slice(0, -unsure).filter((k) => !running || !running.has(k.slice(PREFIX.length))).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });

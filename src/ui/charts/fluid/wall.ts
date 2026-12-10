@@ -38,7 +38,7 @@ export function wallInks(c: ChartCtx) {
 interface Tok { s: string; sub?: string; col?: Rgba; key?: string }
 
 /** The top half from y (px), W wide, u px to the mock's px (the card's text size over 13). F null: the equation and the wall with no arrows, every number a dash, the same height. */
-export function wallBlock(out: Shape[], F: Forces | null, c: ChartCtx, W: number, u: number, y0: number): number {
+export function wallBlock(out: Shape[], F: Forces | null, c: ChartCtx, W: number, u: number, y0: number, prot: number | null = null): number {
   const K = wallInks(c), S = F ? starlingShown(F) : null;
   const halo = { color: K.halo, w: HALO_W };
   const text = (x: number, y: number, s: string, size: number, weight: number, color: Rgba, anchor: 'start' | 'middle' | 'end' = 'start', o: { halo?: boolean; font?: 'math' } = {}) =>
@@ -143,6 +143,20 @@ export function wallBlock(out: Shape[], F: Forces | null, c: ChartCtx, W: number
   const sw0 = measure('σ ', 12 * u, 500);
   text(6 * u, lb, 'σ ', 12 * u, 500, K.text3, 'start', { halo: true });
   text(6 * u + sw0, lb, S ? f1(S.sigma) : NOT_SHOWN, 12 * u, 600, K.sigma, 'start', { halo: true });
+  // the lymph's protein, in the same band between them (Mohammad, 10 Dec 2026, option 3: docs/approved/fluid-balance-card.md): the share of the plasma's that the lymph carries, the sieve's own answer
+  // (σ 0.1 lets nearly all of it through: 91 %; σ 0.5, a capillarized wall, holds back half). Centred in the room the two leave; the words step down
+  // (Lymph protein, Protein, the figure alone) as it narrows.
+  const pv = prot == null ? NOT_SHOWN : `${Math.round(prot * 100)}%`, ps = 12 * u;
+  const room0 = 6 * u + sw0 + measure(S ? f1(S.sigma) : NOT_SHOWN, ps, 600) + 10 * u;
+  const netW = measure(netS, ls, 600), room1 = Math.min(xsA[4]!, W - netW / 2 - 2) - netW / 2 - 10 * u;
+  for (const word of ['Lymph protein ', 'Protein ', '']) {
+    const w0 = measure(word, ps, 500), wv = measure(pv, ps, 600), tot = w0 + wv;
+    if (tot > room1 - room0 && word !== '') continue;
+    const x0 = Math.max(room0, (room0 + room1) / 2 - tot / 2);
+    if (word) text(x0, lb, word, ps, 500, K.text3, 'start', { halo: true });
+    text(x0 + w0, lb, pv, ps, 600, K.text, 'start', { halo: true });
+    break;
+  }
   return wall + disseH + hepH - y0;
 }
 
