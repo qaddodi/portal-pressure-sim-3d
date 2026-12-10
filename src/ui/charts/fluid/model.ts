@@ -8,28 +8,32 @@ import { fmt } from '../fmt.ts';
 export { LYMPH_UNIT };
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const NI: Record<string, number> = Object.fromEntries((NODES as { id: string }[]).map((n, i) => [n.id, i]));
+/** A share of the plasma's protein, 0 to 1 (a few percent over 1 is the engine's own rounding), or null. */
+const share = (x: unknown): number | null => { const v = x == null ? null : +(x as number); return v != null && Number.isFinite(v) && v >= 0 && v <= 1.5 ? v : null; };
 const num = (x: unknown) => (Number.isFinite(+(x as number)) && x != null ? +(x as number) : null);
 
 /** The fluid balance (mL/min). made = liver + gut; carried = what the lymphatics carry (made, up to their capacity); back = what the belly takes back; drained = carried + back;
  *  net = made − drained, the ascites made (negative while it shrinks). */
-export interface Fluid { hep: number; spl: number; made: number; cap: number; carried: number; spare: number; over: number; back: number; drained: number; net: number; perDay: number }
+export interface Fluid { hep: number; spl: number; made: number; cap: number; carried: number; spare: number; over: number; back: number; drained: number; net: number; perDay: number;
+  /** the liver lymph's protein as a share of the plasma's, 0 to 1 (the engine's prot.lymphProt: sieved by the sinusoid wall's reflection coefficient and the filtration rate); null where unknown */
+  prot: number | null }
 
 /** The balance from a fingerprint (hepLymph, splLymph, lymphCap, lymphOver, lymphBack, lymphNet) or from a live frame's metrics (metrics.ascites: hepLymph, splLymph, lymphCap, ratePerDay), or null when it has none. */
 export function fluidOf(src: any): Fluid | null {
   if (!src) return null;
-  let hep, spl, cap, over, back, net;
+  let hep, spl, cap, over, back, net, prot: number | null;
   if (src.ascites) {
     const a = src.ascites;
-    hep = num(a.hepLymph); spl = num(a.splLymph); cap = num(a.lymphCap);
+    hep = num(a.hepLymph); spl = num(a.splLymph); cap = num(a.lymphCap); prot = share(a.lymphProt);
     if (hep == null || spl == null || cap == null || num(a.ratePerDay) == null) return null;
     over = Math.max(0, hep + spl - cap); net = a.ratePerDay / 1440; back = over - net;
   } else {
-    hep = num(src.hepLymph); spl = num(src.splLymph); cap = num(src.lymphCap); over = num(src.lymphOver); back = num(src.lymphBack); net = num(src.lymphNet);
+    hep = num(src.hepLymph); spl = num(src.splLymph); cap = num(src.lymphCap); over = num(src.lymphOver); back = num(src.lymphBack); net = num(src.lymphNet); prot = share(src.lymphProt);
     if ([hep, spl, cap, over, back, net].some((x) => x == null)) return null;
   }
   const h = hep!, s = spl!, c = cap!, b = back!, n = net!;
   const made = h + s, carried = Math.min(made, c), drained = carried + b;
-  return { hep: h, spl: s, made, cap: c, carried, spare: Math.max(0, c - made), over: over!, back: b, drained, net: n, perDay: n * 1440 };
+  return { hep: h, spl: s, made, cap: c, carried, spare: Math.max(0, c - made), over: over!, back: b, drained, net: n, perDay: n * 1440, prot };
 }
 
 /** The Starling terms across the sinusoid wall (mmHg), as the engine's starling() weighs them: pc the mid-sinusoidal pressure, pi the tissue's (the belly's), sigma the wall's reflection
