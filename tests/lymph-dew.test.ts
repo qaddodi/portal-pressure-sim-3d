@@ -14,7 +14,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { type BufferGeometry, Color, Matrix4, type Mesh, ShaderMaterial, Vector2 } from 'three';
+import { type BufferGeometry, Color, DoubleSide, Matrix4, Mesh, MeshBasicMaterial, Raycaster, ShaderMaterial, Vector2, Vector3 } from 'three';
 import { ORGAN_MESHES, setBakedOrgans, setOrganData } from '../src/scene/organs/meshes.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
@@ -38,7 +38,7 @@ import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { DISC_R, inletRadius } from '../src/scene/lobule/widths.ts';
 import { lobClipUniforms } from '../src/scene/lobule/plate.ts';
 import { block, shaderText } from './shader-text.ts';
-import { CROSSING, CROSSING_HALF_PX, GL_PROGRAMS, GLOW, LIVER_DEW_PX, LiverWeep, RUNNERS, beadNow, glowAt, liverDew, meshOutline, trailNow, weepingEdge } from '../src/scene/disease/weep.ts';
+import { CROSSING, CROSSING_HALF_PX, GL_PROGRAMS, GLOW, LIVER_DEW_PX, LiverWeep, RUNNERS, beadNow, facing, glowAt, liverDew, meshOutline, trailNow, weepingEdge } from '../src/scene/disease/weep.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 import { D_SMALL } from '../src/ui/motion.ts';
@@ -80,22 +80,23 @@ test('a fine liver drop nucleates small, grows, holds whole at its place, then s
   assert.ok(whole > 330 && whole < 380, `whole and still at its place ${whole / 10}% of the turn`);
   assert.ok(gone > 40 && gone < 100, `gone ${gone / 10}% of the turn`);
   assert.ok(dripLife(0.929)[3] < 0.002 && dripLife(0.929)[2] > 0.95, 'faded to nothing at the end of its seep');
-  // every fine drop: straight down from its place, DRIP_R of its radii, its trail from its place to it, fading with it
+  // every fine drop: down its way on the surface from its place, DRIP_R of its radii, its trail from its place to it, fading with it
   const weep = new LiverWeep();
   weep.bind(geo);
-  const at = weep.anchors(), fine = weep.beads.map((b, i) => [b, at[i]!] as const).filter(([b]) => b.run === 0);
+  const at = weep.anchors(), sf = weep.surface(), fine = weep.beads.map((b, i) => [b, at[i]!, sf[i]!.d] as const).filter(([b]) => b.run === 0);
   assert.ok(fine.length >= 30, `${fine.length} fine drops`);
-  for (const [b, anchor] of fine) {
-    const mid = beadNow(b, anchor, 0.5 - b.phase, 1, 0);
+  for (const [b, anchor, d] of fine) {
+    const mid = beadNow(b, anchor, d, 0.5 - b.phase, 1, 0);
     assert.deepEqual(mid.c, anchor, 'whole at its place mid turn');
     for (let u = 0.6; u < 0.93; u += 0.01) {
-      const now = beadNow(b, anchor, u - b.phase, 1, 0), t = trailNow(b, u - b.phase, 1, 0), k = dripLife(u);
-      assert.ok(Math.abs(now.c[0] - anchor[0]) < 1e-12 && Math.abs(anchor[1] - now.c[1] - k[2] * DRIP_R * b.r) < 1e-12, 'straight down');
+      const now = beadNow(b, anchor, d, u - b.phase, 1, 0), t = trailNow(b, u - b.phase, 1, 0), k = dripLife(u);
+      const went = [0, 1, 2].map((j) => now.c[j]! - anchor[j]!), along = went[0]! * d[0] + went[1]! * d[1] + went[2]! * d[2];
+      assert.ok(Math.abs(along - k[2] * DRIP_R * b.r) < 1e-9 && Math.abs(Math.hypot(...went) - Math.abs(along)) < 1e-9, 'down its way');
       assert.ok(Math.abs(t.len - k[2]) < 1e-12 && Math.abs(t.L - DRIP_R * b.r) < 1e-12, 'its trail runs from its place to it');
       assert.ok(Math.abs(t.a - TRAIL.a * now.a) < 1e-9, 'and fades with it');
     }
     for (const u of [0, 0.3, 0.7, 0.9]) {
-      const still = beadNow(b, anchor, u, 1, 1);
+      const still = beadNow(b, anchor, d, u, 1, 1);
       assert.deepEqual([still.c, still.a, trailNow(b, u, 1, 1).a], [anchor, 1, 0], 'Reduce Motion: whole and still at its place, no trail');
     }
   }
@@ -317,6 +318,45 @@ test('the liver\'s dew lies in the band inside its edge, none touching, none whe
   assert.equal(CROSSING_HALF_PX, 30);
 });
 
+// His words, 10 Dec 2026: "can you make it so the seaping of the drops is on the surface of the liver? i mean right now when i rotate the view they seem inside on a flat
+// plane?". They were: every drop at its rim vertex's depth (the liver's middle), its quad flat in the outline's plane, and the glow one flat sheet; face on it looked right.
+test('the weeping lies on the liver\'s surface, not on a plane through it: each drop sits on the front surface at its place, seeps down the surface, and only what faces the camera shows, from every side', () => {
+  const w = new LiverWeep(); w.bind(geo);
+  const at = w.anchors(), sf = w.surface(), mesh = new Mesh(geo, new MeshBasicMaterial({ side: DoubleSide })), rc = new Raycaster();
+  assert.equal(w.beads.length, liverDew(P, weepingEdge(P, meshOutline(I, RD))).length, 'every drop the mock laid finds the surface');
+  w.beads.forEach((b, i) => {
+    const c = at[i]!, { p, n, d } = sf[i]!;
+    // (its place is the front of the liver there: nothing of the liver in front of it, along the view the talks use)
+    rc.set(new Vector3(p[0], p[1], 10), new Vector3(0, 0, -1));
+    const front = rc.intersectObject(mesh)[0]!;
+    assert.ok(Math.abs(front.point.z - p[2]) < 1e-4, `drop ${i} sits ${(front.point.z - p[2]).toFixed(4)} behind the front surface`);
+    assert.ok(Math.abs(Math.hypot(c[0] - p[0], c[1] - p[1], c[2] - p[2]) - b.r) < 1e-6 && (c[0] - p[0]) * n[0] + (c[1] - p[1]) * n[1] + (c[2] - p[2]) * n[2] > b.r * 0.999, 'on it, one radius out');
+    if (b.run > 0) {
+      assert.ok(n[1] < -0.2, `runner ${i} hangs where the surface faces down (n.y ${n[1].toFixed(2)})`);
+      assert.deepEqual(d, [0, -1, 0], 'and falls straight down, off the liver');
+    } else assert.ok(d[1] < -0.3 && d[0] * n[0] + d[1] * n[1] + d[2] * n[2] > -1e-6, 'a fine drop seeps down along the surface, never into it');
+  });
+  // (from the front, turned, from below and from behind: no drop the liver's own body hides is drawn, and every drop facing the eye is)
+  for (const [yaw, pitch] of [[0, 0], [40, 0], [-60, 0], [75, 0], [0, -45], [180, 0]] as const) {
+    const y = yaw * Math.PI / 180, q = pitch * Math.PI / 180, eye: [number, number, number] = [Math.sin(y) * Math.cos(q), Math.sin(q), Math.cos(y) * Math.cos(q)];
+    let shown = 0;
+    w.beads.forEach((b, i) => {
+      const c = at[i]!, a = facing(sf[i]!.n, eye);
+      rc.set(new Vector3(c[0] + eye[0] * 1e-3, c[1] + eye[1] * 1e-3, c[2] + eye[2] * 1e-3), new Vector3(...eye));
+      const hidden = rc.intersectObject(mesh).length > 0;
+      if (hidden) assert.ok(a < 0.06, `yaw ${yaw} pitch ${pitch}: drop ${i}, behind the liver, drawn at ${a.toFixed(2)}`);
+      if (a > 0.5) shown++;
+    });
+    if (yaw === 0) assert.equal(shown, w.beads.length, `face on (pitch ${pitch}) every drop shows`);
+  }
+  // (the glow runs along the edge where it is in 3D: the rim's own depths, not one flat sheet)
+  const zs = w.glowEdge().pts.map((p) => p[2]);
+  assert.ok(Math.max(...zs) - Math.min(...zs) > 10 * LIVER_DEW_PX, 'the glow follows the edge\'s depth');
+  const vs = shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew')!.vs), gvs = shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew glow')!.vs);
+  assert.ok(vs.includes('vec4 mv = modelViewMatrix * vec4(c, 1.0);') && vs.includes('vA *= dewFacing(aN, mv);'), 'the drop is placed in 3D and fades as it turns away');
+  assert.ok(!gvs.includes('vec4(position') && gvs.includes('vec3 c = aC + aT * (aE.y * uReach);'), 'the glow is a strip along the edge in 3D, no flat quad');
+});
+
 test('the glow is the mock\'s: a 12 px line blurred 6 px at 0.32, the same on both sides of the edge, faded upward to nothing 157 px over the lowest point', () => {
   assert.ok(Math.abs(glowAt(0, -30) - 0.32 * 0.6827) < 0.003, `on the edge ${glowAt(0, -30)}`);
   assert.ok(Math.abs(glowAt(6, -30) - 0.32 * 0.4772) < 0.003, 'at the line\'s side');
@@ -495,7 +535,7 @@ test('a drop blurs as it fades and keeps its size: its edge stays within 2% of t
   // (the twins: as soft as faded, by its own turn, the liver's quad grown with it; whole at its place it is crisp; under Reduce Motion a fine drop holds whole and crisp)
   const P = geo.getAttribute('position').array, liv = liverDew(P, weepingEdge(P, meshOutline(geo.index!.array, geo.getAttribute('ringD').array)));
   const drip = liv.find((b) => b.run === 0)!, runner = liv.find((b) => b.run > 0)!;
-  const at = (b: typeof drip, u: number, still = 0) => beadNow(b, [0, 0], u - b.phase, 1, still);
+  const at = (b: typeof drip, u: number, still = 0) => beadNow(b, [0, 0, 0], [0, -1, 0], u - b.phase, 1, still);
   assert.equal(at(drip, 0.4).soft, 0);
   assert.ok(Math.abs(at(drip, 0.85).soft - DROP_BLUR * (1 - dripLife(0.85)[3])) < 1e-12 && at(drip, 0.85).soft > 0.2);
   const d85 = at(drip, 0.85), l85 = dripLife(0.85);
@@ -508,7 +548,7 @@ test('a drop blurs as it fades and keeps its size: its edge stays within 2% of t
   const lv = shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew')!.vs), bv = shaderText(LOBULE_PROGRAMS.find((p) => p.name === 'lobule dew')!.vs);
   assert.ok(lv.includes('vSoft = 0.4500 * (1.0 - a);') && bv.includes('vSoft = 0.4500 * (1.0 - life.y);'));
   for (const v of [lv, bv]) assert.ok(v.includes('float q = 1.3500 + 0.7500 * vSoft;'), 'the quad grows with the blur');
-  assert.ok(lv.includes('vQ = aQ * q;') && lv.includes('vec2 p = c + aQ * q * aB.x * size;'));
+  assert.ok(lv.includes('vQ = aQ * q;') && lv.includes('mv.xy += aQ * q * aB.x * size * length(modelViewMatrix[0].xyz);'));
   assert.ok(bv.includes('vQ = vec2(aQ.x, -aQ.y) * q;') && bv.includes('vec2 p = w + aQ * q * aB.x * scr.x * max(life.x * vis, 0.001);'));
   const g = shaderText(DEW_DROP_GLSL);
   assert.ok(g.includes('float a = 1.0 - smoothstep(1.0 + 0.5 * wi - 0.5 * px - 1.2500 * soft, 1.0 + 0.5 * wi + 0.5 * px + 0.7500 * soft, d);'), 'the outline blurs across its edge');
@@ -537,9 +577,9 @@ test('a drop appears colourless and gains its straw as it nears the drop: the st
   const P = geo.getAttribute('position').array, liv = liverDew(P, weepingEdge(P, meshOutline(geo.index!.array, geo.getAttribute('ringD').array)));
   const drip = liv.find((b) => b.run === 0)!, runner = liv.find((b) => b.run > 0)!;
   for (const u of [0.02, 0.2, 0.34, 0.5, 0.6, 0.8]) {
-    assert.ok(Math.abs(beadNow(drip, [0, 0], u - drip.phase, 1, 0).hue - dropHue(u, 0.6)) < 1e-9);
-    assert.ok(Math.abs(beadNow(runner, [0, 0], u - runner.phase, 1, 0).hue - dropHue(u, 0.35)) < 1e-9);
-    assert.ok(Math.abs(beadNow(drip, [0, 0], u - drip.phase, 1, 1).hue - 1) < 1e-12, 'Reduce Motion: whole');
+    assert.ok(Math.abs(beadNow(drip, [0, 0, 0], [0, -1, 0], u - drip.phase, 1, 0).hue - dropHue(u, 0.6)) < 1e-9);
+    assert.ok(Math.abs(beadNow(runner, [0, 0, 0], [0, -1, 0], u - runner.phase, 1, 0).hue - dropHue(u, 0.35)) < 1e-9);
+    assert.ok(Math.abs(beadNow(drip, [0, 0, 0], [0, -1, 0], u - drip.phase, 1, 1).hue - 1) < 1e-12, 'Reduce Motion: whole');
   }
   const lb = lobuleDew(buildLobule())[0]!;
   for (const u of [0.02, 0.3, 0.6, 0.8]) {
