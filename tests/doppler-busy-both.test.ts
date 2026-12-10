@@ -1,5 +1,5 @@
 // The Doppler search counts the busy points near each pose in one pass that skips points out of reach
-// (busyBoth, dop-probe.copied.js, 10 Dec: the first placement cost 20-30 ms on a phone). It must count
+// (busyBoth, dop-probe.copied.js, 10 Dec: the first placement cost 20-30 ms on a phone), and only the points in the lane of its direction. It must count
 // exactly what the plain per-point busyAt counts, for the probe's box and for the line to it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,8 +20,12 @@ test('the one-pass busy count equals busyAt on random poses', () => {
     }
     const a = rnd() * 6.28, r = rnd() * 30, k = 0.3 + rnd() * 1.2, ang = rnd() * 360, D = PROBE.GAP * k + r + rnd() * 200;
     const o = { g, t: [Math.cos(a), Math.sin(a)], r, w: 1200, h: 900, busy };
-    const [both, body] = busyCountsAt(o, k, ang, D);
-    assert.equal(both, busyAt(g, ang, D, r, busy, k), `busy count, case ${t}`);
-    assert.equal(body, busyAt(g, ang, D, r, busy, k, true), `body count, case ${t}`);
+    // (a search asks the same four directions at many distances and sizes: the lanes made for the first ask serve the rest, and sizes over 1 walk every point)
+    for (let a2 = 0; a2 < 4; a2++) for (const kk of [k, 1, 0.55, 1.3]) {
+      const ang2 = ang + a2 * 77, D2 = D + a2 * 13;
+      const [both, body] = busyCountsAt(o, kk, ang2, D2, a2 === 0 && kk === k);
+      assert.equal(both, busyAt(g, ang2, D2, r, busy, kk), `busy count, case ${t}`);
+      assert.equal(body, busyAt(g, ang2, D2, r, busy, kk, true), `body count, case ${t}`);
+    }
   }
 });

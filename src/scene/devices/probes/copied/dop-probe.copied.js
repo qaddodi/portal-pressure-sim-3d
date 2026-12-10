@@ -163,7 +163,7 @@ let NEAR = new Float64Array(0), nearN = 0, nearOf = null;
 const BOTH = [0, 0];
 function readBusy() {
   if (nearOf === cBusy) return;   // (read again by every fitPoseInto / probePoseInto: the caller fills one list in place)
-  nearOf = cBusy; nearN = cBusy.length;
+  nearOf = cBusy; nearN = cBusy.length; laneN = 0;
   if (NEAR.length < nearN * 5) NEAR = new Float64Array(Math.max(nearN * 5, NEAR.length * 2));
   for (let i = 0, j = 0; i < nearN; i++, j += 5) {
     const b = cBusy[i], q = b[2] === undefined ? 0 : b[2];
@@ -183,7 +183,10 @@ function busyBoth(ang, D) {
   const g = cG, r = cR, size = cK, c = Math.cos(rad(ang)), s = Math.sin(rad(ang)), far = gateAt(r), fx = g[0] + D * c, fy = g[1] + D * s;
   const reach = D + (PROBE.LEN + PROBE.HALF) * size + 7;
   let n = 0, nb = 0;
-  for (let j = 0, m = nearN * 5; j < m; j += 5) {
+  // (at a size of 1 or less, only the points in this direction's lane can count: laneOf)
+  const lane = size <= 1 ? laneOf(ang, c, s) : null, m = lane ? lane[0] : nearN;
+  for (let i = 0; i < m; i++) {
+    const j = lane ? lane[i + 1] : i * 5;
     if (!(NEAR[j + 4] <= reach)) continue;
     const x = NEAR[j], y = NEAR[j + 1], q = NEAR[j + 2], k = NEAR[j + 3];
     const bx = x - fx, by = y - fy, bu = bx * c + by * s, bv = Math.abs(-bx * s + by * c);
@@ -193,8 +196,30 @@ function busyBoth(ang, D) {
   }
   BOTH[0] = n; BOTH[1] = nb;
 }
-/** busyBoth for a test: the counts at one place, read from `o` as the search reads it (tests/doppler-busy-both.test.ts holds them to busyAt's). */
-export function busyCountsAt(o, k, ang, D) { nearOf = null; setSearch(o, k, 0); busyBoth(ang, D); return [BOTH[0], BOTH[1]]; }
+// The points beside each direction the search looks in (an angle of the probe from the gate: four in a search, the same four at every size). A point counts for a place's body only
+// within HALF * size + q + 3 of its axis, and for its line of sight only within 4 + q of it: both are the line from the gate at that angle, so a point farther from that line than
+// HALF + q + 3 counts at no distance and no size up to 1, and is left out of the lane. (Its distance from the line is the line of sight's own sum, to the bit; the body's is the same
+// line moved along itself, equal to within a rounding, which the 1e-6 of room covers.) The counts add whole and half points, so they are the same in any order.
+let LANE_ANG = [], LANES = [], laneN = 0;
+function laneOf(ang, c, s) {
+  for (let i = 0; i < laneN; i++) if (LANE_ANG[i] === ang) return LANES[i];
+  if (laneN === LANES.length) LANES.push(new Int32Array(0));
+  let L = LANES[laneN];
+  if (L.length < nearN + 1) L = LANES[laneN] = new Int32Array(Math.max(nearN + 1, L.length * 2));
+  const gx = cG[0], gy = cG[1];
+  let k = 0;
+  for (let i = 0, j = 0; i < nearN; i++, j += 5) {
+    const dx = NEAR[j] - gx, dy = NEAR[j + 1] - gy;
+    if (Math.abs(-dx * s + dy * c) <= PROBE.HALF + NEAR[j + 2] + 3 + 1e-6) L[++k] = j;
+  }
+  L[0] = k; LANE_ANG[laneN++] = ang;
+  return L;
+}
+/**
+ * busyBoth for a test: the counts at one place, read from `o` as the search reads it (tests/doppler-busy-both.test.ts holds them to busyAt's);
+ * `fresh` false keeps the lanes of the last call on the same `o`.
+ */
+export function busyCountsAt(o, k, ang, D, fresh = true) { if (fresh) nearOf = null; setSearch(o, k, 0); busyBoth(ang, D); return [BOTH[0], BOTH[1]]; }
 function setSearch(o, k, keep) {
   cG = o.g; cR = o.r === undefined ? 0 : o.r; cAway = o.away === undefined ? false : o.away; cW = o.w; cH = o.h;
   cCards = o.cards === undefined ? NO_LIST : o.cards; cAvoid = o.avoid === undefined ? NO_LIST : o.avoid; cBusy = o.busy === undefined ? NO_LIST : o.busy;
@@ -237,7 +262,8 @@ function fillPose(p, s, D, reach, rev) {
   }
   for (let a = 0; a < cAvoid.length; a++) labB += 0 + overlap(box, cAvoid[a]);
   p.side = s; p.rev = rev; p.reach = reach; p.ang = ang; p.lab = labL + labB;
-  busyBoth(ang, D); p.busy = BOTH[0]; p.body = BOTH[1];
+  // (its busy counts are walked only when the search weighs this place, countBusy: most places are passed over for a card or the stage's edge first)
+  p.busy = NaN; p.body = NaN;
   p.phi = phi; p.D = D; p.k = cK; p.cost = off + hidden; p.clear = off + hidden === 0; p.seen = seen; p.headOff = undefined; p.none = undefined;
 }
 /** The four poses at one distance and reach (each side, each end) from PLACE_POSES[n]; the next free index. */
@@ -246,7 +272,13 @@ function fillAt(n, D, reach) {
   fillPose(PLACE_POSES[n++], -1, D, reach, false); fillPose(PLACE_POSES[n++], -1, D, reach, true);
   return n;
 }
-const placeScore = (p) => p.busy + (p.rev ? 3 : 0) + 2 * Math.abs(p.reach);
+/** A place's two busy counts (busyBoth), walked the first time the search weighs it, inside its own search (cG, cK as it was filled). */
+function countBusy(p) {
+  if (p.busy === p.busy) return p;
+  busyBoth(p.ang, p.D); p.busy = BOTH[0]; p.body = BOTH[1];
+  return p;
+}
+const placeScore = (p) => countBusy(p).busy + (p.rev ? 3 : 0) + 2 * Math.abs(p.reach);
 
 /**
  * Where the probe stands, written into `dst`. g: the gate (stage px); t: the vessel's direction there, as its blood normally runs (any length);
@@ -266,7 +298,7 @@ const placeScore = (p) => p.busy + (p.rev ? 3 : 0) + 2 * Math.abs(p.reach);
 function search(o, k, keep, dst) {
   setSearch(o, k, keep);
   const side = o.side === undefined ? 0 : o.side, rev = o.rev === undefined ? false : o.rev;
-  if (side) { fillPose(dst, side, cD0, 0, rev); return; }
+  if (side) { fillPose(dst, side, cD0, 0, rev); countBusy(dst); return; }
   // Every place clear of the slide's free space and the cards, at its usual distance or closer in (Mohammad, 20 Oct: visible
   // wherever there is room), or farther out past a crowded figure; none fits and it hides. Closer in counts too where the usual distance is busy: on a phone the only
   // places clear of the card at the usual distance can be the busiest (Sinusoidal 5/13: it stood on two vessels with an empty
@@ -298,10 +330,10 @@ function search(o, k, keep, dst) {
       const q = PLACE_POSES[m];
       if (p.cost !== q.cost ? p.cost < q.cost : placeScore(p) < placeScore(q)) m = i;
     }
-    if (m >= 0) { copyPose(dst, PLACE_POSES[m]); dst.headOff = true; return; }
+    if (m >= 0) { copyPose(dst, countBusy(PLACE_POSES[m])); dst.headOff = true; return; }
     const a = PLACE_POSES[n], b = PLACE_POSES[n + 1];
     fillPose(a, 1, cD0, 0, false); fillPose(b, -1, cD0, 0, false);
-    copyPose(dst, a.cost <= b.cost ? a : b);
+    copyPose(dst, countBusy(a.cost <= b.cost ? a : b));
     dst.none = true;
     return;
   }
@@ -316,9 +348,9 @@ function search(o, k, keep, dst) {
   }
   let kept = null;
   if (keep) for (let i = 0; i < nPool; i++) { const p = PLACE_POSES[pool[i]]; if (p.side === keep && p.reach === cKeepReach && p.rev === !!cKeepRev) { kept = p; break; } }
-  if (!kept) { copyPose(dst, best); return; }
-  if (o.lock !== undefined && o.lock) { copyPose(dst, kept); return; }
-  copyPose(dst, (kept.lab > 0 && best.lab === 0) || (best.lab <= kept.lab && placeScore(best) < 0.6 * placeScore(kept) - 2) ? best : kept);
+  if (!kept) { copyPose(dst, countBusy(best)); return; }
+  if (o.lock !== undefined && o.lock) { copyPose(dst, countBusy(kept)); return; }
+  copyPose(dst, countBusy((kept.lab > 0 && best.lab === 0) || (best.lab <= kept.lab && placeScore(best) < 0.6 * placeScore(kept) - 2) ? best : kept));
 }
 
 /**
