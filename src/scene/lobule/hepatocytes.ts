@@ -731,6 +731,8 @@ void main() {
   gl_FragColor = c * uOpacity;
 }`;
 
+/** The cells' textures (the distance, the ids, the seeds): texture-budget.ts counts them. */
+const CELL_TEXTURES = ['uSd', 'uIds', 'uSeeds'] as const;
 const dataTex = (data: Uint8Array, w: number, h: number, linear: boolean): DataTexture => {
   const t = new DataTexture(data, w, h, RGBAFormat, UnsignedByteType);
   t.minFilter = linear ? LinearFilter : NearestFilter; t.magFilter = linear ? LinearFilter : NearestFilter; t.generateMipmaps = false; t.flipY = false; t.needsUpdate = true;
@@ -964,9 +966,12 @@ export class CellPlate {
   get opacity(): number { return this.mat.uniforms.uOpacity!.value as number; }
   /** The built data (tests). */
   get data(): CellData | undefined { return this.box.data; }
+  /** The cells' textures leave the GPU while the Lobule is out of sight (Lobule3D.releaseRasters, audit 10 Dec: about 17 MB were held all the time,
+   *  and the budget table did not count them). Their bytes stay here, so three sends them again on the first frame the cells are drawn: no rebuild. */
+  releaseGpu(): void { for (const k of CELL_TEXTURES) (this.mat.uniforms[k]!.value as DataTexture).dispose(); }
   dispose(): void {
     this.mesh.geometry.dispose(); this.mat.dispose();
-    for (const k of ['uSd', 'uIds', 'uSeeds']) (this.mat.uniforms[k]!.value as DataTexture).dispose();
+    for (const k of CELL_TEXTURES) (this.mat.uniforms[k]!.value as DataTexture).dispose();
   }
 }
 
