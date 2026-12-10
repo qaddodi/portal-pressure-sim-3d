@@ -38,6 +38,9 @@ const GRAPH_ID = (() => {
 const GRAPH_BEFORE_PLEXUS = { nodes: ['PBP_R', 'PBP_L'], edges: ['PBP_RS', 'PBP_LS', 'AF_R', 'AF_L'] };
 /** The longest step the live (not quiet) clock takes in one piece, seconds. */
 export const MAX_LIVE_DT = 0.1;
+/** settleQuick's most quiet 5 s steps, and the largest pressure move (mmHg, any node, one step) that still counts as moving: the screens print a tenth. */
+export const SETTLE_QUICK_STEPS = 10;
+export const SETTLE_QUICK_TOL = 1e-5;
 /** The forward flow (mL/s, all the PSG shunts together) under which a shunt is taken as not working and protects no varix (shuntProtects): 0.5 mL/s,
  *  30 mL/min, a numerical floor well under a stenosed stent's flow (a 10 mm TIPS 70 % narrowed carries 14 mL/s), not a fitted constant. */
 export const SHUNT_FLOW_MIN = 0.5;
@@ -424,6 +427,7 @@ export class Engine {
   /** @type {Engine | undefined} */ _nsTwin;
   /** @type {object | null | undefined} */ _paramsOf;
   /** @type {Float64Array | undefined} */ _V0;
+  /** @type {Float64Array | undefined} */ _sqP;   // (settleQuick's pressures before its last step)
 
   /** @param {{ params?: object, seed?: number, constants?: object }} [opts] `constants`: this engine's own values for a TUNABLE table (a patch,
    *  deep-merged over the module's frozen table), for a counterfactual in a test, a spike or a sensitivity run; every other engine keeps the
@@ -1944,9 +1948,19 @@ export class Engine {
     this.V[i] += mL;
     this.P[i] = this.ext[i] + ptmOf(this.V[i], this.nodeC[i], Pk, Ps);
   }
+  /** The disease clock's relaxation between two days: quiet 5 s steps, up to SETTLE_QUICK_STEPS, that stop once a step moves no node's pressure by
+   *  SETTLE_QUICK_TOL or more (re-audit A5, 10 Dec 2026: after a disease day the first step moved the pressures by 2.5e-6 mmHg and the other nine by less
+   *  than 1e-6, yet all ten ran, 1.5 ms a call and about 95% of a From readings patient's run). The clock is put back, as before. */
   settleQuick() {
     const q = this.quiet, t = this.t, cyc = this.cyc; this.quiet = true;
-    for (let i = 0; i < 10; i++) this.step(5);
+    const P = this.P, was = this._sqP || (this._sqP = new Float64Array(P.length));
+    for (let i = 0; i < SETTLE_QUICK_STEPS; i++) {
+      was.set(P);
+      this.step(5);
+      let d = 0;
+      for (let k = 0; k < P.length; k++) { const x = Math.abs(P[k] - was[k]); if (!(x <= d)) d = x; }   // (a NaN counts as a move: it never ends the loop early)
+      if (d < SETTLE_QUICK_TOL) break;
+    }
     this.quiet = q; this.t = t; this.cyc = cyc;
   }
 

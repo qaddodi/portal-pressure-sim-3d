@@ -207,12 +207,15 @@ export function rank(raw, points) {
   const { readings, dropped, warnings, facts } = normalise(raw);
   const keys = Object.keys(readings), n = keys.length;
   if (n < 1) return { readings, dropped, warnings, facts, n, ready: false, few: false, fit: { ok: true, perReading: 0, worst: [], conflict: [] }, healthy: false, families: [], possible: FAMILIES.length, play: [], next: null, tieNotes: [] };
-  const by = new Map(FAMILIES.map((f) => [f.id, []]));
+  const by = new Map(FAMILIES.map((f) => [f.id, []])), rev = readings.pvVel < 0;
   for (const pt of points) {
     const fam = by.get(pt.f);
     if (!fam) continue;
-    // (A patient with a stent is only scored against a stent entered, and the other way round: the library holds none, so a TIPS is first fitted live: seedPoints.)
+    // (A patient with a stent is only scored against a stent entered, and the other way round. The library holds stent patients at LIBRARY_TIPS_D; another diameter entered
+    // is first fitted live from seedPoints.)
     if (facts.tips ? !('tipsd' in pt.p) || (facts.d != null && pt.p.tipsd !== facts.d) : 'tipsd' in pt.p) continue;
+    // (A spontaneous splenorenal shunt is only scored when the portal flow entered is hepatofugal, the one case it is searched for: every other ranking is as before.)
+    if ('srs' in pt.p && !rev) continue;
     if (HEART_FAMILY.has(pt.f) && !(pt.r.ra >= HEART_RA)) continue;   // (a heart lesion that leaves the atrium normal is a way to hold fluid, not a lesion: review E7)
     const s = scorePoint(readings, pt.r);
     fam.push({ ...pt, ...s, score: s.chi + costOf(pt.f, pt.p) });
@@ -435,7 +438,7 @@ export function refinePoints(result, known, { families = 12, max = 40, round = 1
   const pts = known instanceof Map ? [...known.values()] : [], seen = new Set(known instanceof Map ? known.keys() : known);
   const keys = Object.keys(result.readings), lists = [];
   // What the readings make known, for which side settings the fit may move: a stent (its diameter, when entered, is fixed), a hepatic artery velocity (the buffer response).
-  const ctx = { tips: !!result.facts?.tips, d: result.facts?.d ?? null, ha: 'haPsv' in result.readings || 'haEdv' in result.readings };
+  const ctx = { tips: !!result.facts?.tips, d: result.facts?.d ?? null, ha: 'haPsv' in result.readings || 'haEdv' in result.readings, rev: result.readings.pvVel < 0 };
   fitCandidates(result, families).forEach((f, rankIn) => {
     const fam = FAMILY[f.id], base = f.best, mine = [];
     const push = (p) => { const key = keyOf(fam.id, p); if (seen.has(key)) return false; seen.add(key); mine.push({ f: f.id, p }); return true; };
@@ -512,14 +515,28 @@ export function refinePoints(result, known, { families = 12, max = 40, round = 1
 }
 
 /**
- * The patients a stent's fit starts from. The library holds none with a stent, and a stent changes every pressure and flow, so with a TIPS entered the fit starts here:
+ * The patients a stent's fit starts from. A stent changes every pressure and flow, so the no-stent grid is no start for one: with a TIPS entered the fit starts here,
  * each lesion alone at three severities, and the cirrhosis slider with each other lesion, all with the stent diameter entered (10 mm to start from when it was not; the fit moves it).
- * About thirty patients; the live fit's rounds refine from the best of them as they do from the library.
+ * About thirty patients; the live fit's rounds refine from the best of them as they do from the library. The library ships them at LIBRARY_TIPS_D (libraryExtras), so
+ * only another diameter entered waits for them to run (re-audit A4a, 10 Dec 2026: 31 cold patients, about 30 s, before the first full ranking).
  */
 export function seedPoints(facts) {
   const d = facts.d ?? 10, out = [];
   for (const id of LESION_IDS) for (const u of [0.3, 0.6, 1]) out.push({ f: id, p: { [id]: u, tipsd: d } });
   for (const f of FAMILIES) if (f.axes.length === 2 && f.axes.includes('sinus')) out.push({ f: f.id, p: { ...Object.fromEntries(f.axes.map((a) => [a, 0.6])), tipsd: d } });
+  return out;
+}
+/** The stent diameters (mm) the shipped library holds seed patients for: the common covered stents, 8 and 10 mm, and the slider's widest. */
+export const LIBRARY_TIPS_D = Object.freeze([8, 10, 12]);
+/** The levels of each lesion alone the library holds with a spontaneous splenorenal shunt open (the one-lesion grid's own levels). */
+const SRS_LEVELS = [0.15, 0.3, 0.4, 0.55, 0.58, 0.61, 0.65, 0.75, 1];
+/**
+ * The library's patients beyond the no-stent grid (scripts/gen-inverse-library.mjs runs them after it): the stent seeds at each LIBRARY_TIPS_D, and each lesion alone
+ * at the grid's levels with a spontaneous splenorenal shunt open (the side searched when the portal flow is hepatofugal), so both are ranked at once, before the live fit.
+ */
+export function libraryExtras() {
+  const out = LIBRARY_TIPS_D.flatMap((d) => seedPoints({ tips: true, d }));
+  for (const id of LESION_IDS) for (const u of SRS_LEVELS) out.push({ f: id, p: { [id]: u, srs: 1 } });
   return out;
 }
 /** Whether `points` (a Map or an array of { f, p }) already holds a patient with the stent these facts describe. */

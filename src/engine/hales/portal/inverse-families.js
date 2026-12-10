@@ -125,11 +125,16 @@ const SIDES = [
   { id: 'tipsd', label: 'Stent diameter', lo: TIPS_D[0], hi: TIPS_D[1], probe: 1, round: 0.5, free: true, applies: (a, c) => !!c.tips && c.d == null, def: () => 8, text: (v) => `${v} mm` },
   // The hepatic arterial buffer response (the model's habrStrength): searched only when a hepatic artery velocity was entered, and charged for how far it sits from the model's own 1.
   { id: 'habr', label: 'Hepatic arterial buffer response', lo: 0, hi: 2, probe: 0.5, round: 0.1, applies: (a, c) => a.length > 0 && !!c.ha, def: () => 1, text: (v) => `${v} (the model's setting is 1)` },
+  // A spontaneous splenorenal shunt (the model's collateral C6, splenic vein to left renal vein): searched only when the portal flow entered is hepatofugal (re-audit A4b,
+  // 10 Dec 2026). Without it no cirrhotic patient of the model reverses its portal flow (the library's lowest was +2 cm/s), so PV -12, HVPG 14, LSM 35 had no fit at all;
+  // the engine's own "Cirrhosis with reversed portal flow" patient carries it (scenario.js cirr-hepatofugal). Open or not, nothing between: 1 is open, and it costs
+  // SIDE_COST when open, as much as a lesion, so it is used only when the readings call for it.
+  { id: 'srs', label: 'Spontaneous splenorenal shunt', lo: 0, hi: 1, probe: 1, round: 1, applies: (a, c) => a.length > 0 && !!c.rev, def: () => 0, text: (v) => (v >= 0.5 ? 'open' : 'none') },
 ];
 export const SIDE = Object.freeze(Object.fromEntries(SIDES.map((x) => [x.id, x])));
 const LESION_VOLUME = Object.fromEntries(LESIONS.map((l) => [l.id, l.volume]));
 /** The side settings family axes `axes` has, with the value each takes when the search leaves it alone (a function of the lesions' severities in `p`). */
-// (`ctx`: what the readings entered make known: { tips: a stent is there, d: its diameter if entered, ha: a hepatic artery velocity was entered }.)
+// (`ctx`: what the readings entered make known: { tips: a stent is there, d: its diameter if entered, ha: a hepatic artery velocity was entered, rev: the portal flow entered is hepatofugal }.)
 export const sidesOf = (axes, ctx = {}) => SIDES.filter((x) => x.applies(axes, ctx));
 export const sideDefault = (axes, id, p) => SIDE[id].def(axes, p);
 /** `v` for side `id` as the model keeps it: inside the slider's range, to its resolution. */
@@ -138,6 +143,7 @@ const sideOverlay = (p) => ({
   ...('contr' in p ? { contractility: p.contr } : {}), ...('tr' in p ? { tr: p.tr } : {}), ...('tone' in p ? { splanchnicTone: p.tone } : {}),
   ...('alb' in p ? { albumin: p.alb, diuretics: p.alb < 4 } : {}),
   ...('tipsd' in p ? { tips: { on: true, d: p.tipsd } } : {}), ...('habr' in p ? { habrStrength: p.habr } : {}),
+  ...('srs' in p ? { spontaneous: { C6: p.srs >= 0.5 } } : {}),
 });
 
 /** Each lesion as a setting the search varies: its severity. `step` is the live fit's coarsest move. */
@@ -181,7 +187,7 @@ function familiesOf() {
         // A side setting the search chose replaces the lesion's own line for it (or joins the list when the lesion has none), and is listed as chosen, not as what follows.
         for (const x of SIDES) {
           if (x.id === 'vol' || !(x.id in p)) continue;
-          const row = { ...kv(x.label, x.text(p[x.id])), lesion: x.id === 'tone' || x.id === 'tipsd' || x.id === 'habr' ? axes[0] : x.id === 'alb' ? 'sinus' : 'rhf' }, at = rows.findIndex((r) => r.label === x.label);
+          const row = { ...kv(x.label, x.text(p[x.id])), lesion: x.id === 'tone' || x.id === 'tipsd' || x.id === 'habr' || x.id === 'srs' ? axes[0] : x.id === 'alb' ? 'sinus' : 'rhf' }, at = rows.findIndex((r) => r.label === x.label);
           if (at >= 0) rows[at] = row; else rows.push(row);
         }
         return rows;
