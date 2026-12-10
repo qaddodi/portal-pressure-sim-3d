@@ -64,6 +64,7 @@ import { inspectPart, type InspectPart } from './parts/inspect.ts';
 import { renderPart, type RenderPart } from './parts/render.ts';
 import { buildPart, type BuildPart } from './parts/build.ts';
 import { mixInto } from './parts/define.ts';
+import { liveScene } from './parts/sweep.ts';
 import { type FigureView, type SceneOptions } from './parts/shared.ts';
 export { SIN_SHOW_FROM, LOBULE_UNDER_FROM, DIVE_OUT, DIVE_IN, bodyFade, lobuleCorners, sinusoidCorners } from './parts/shared.ts';
 export type { FigureView, SceneOptions } from './parts/shared.ts';
@@ -252,6 +253,7 @@ export class CelScene {
   constructor(opts: SceneOptions = {}) {
     // (the matrices are updated once a frame, by render and drawShared themselves: each gl.render of the two passes walked the whole scene again to update them, 12-prong review P10-04)
     this.scene.matrixWorldAutoUpdate = false;
+    liveScene(this);
     this.building = this.build(opts);
     if (!opts.sliced) this.finishNow();
   }

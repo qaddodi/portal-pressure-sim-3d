@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { splitRegions, confine } from '../src/scene/twin/region.ts';
 import { Twin, healthyFrame, liveTwins } from '../src/scene/twin/twin.ts';
 import { flowRate } from '../src/scene/flow-rate.ts';
+import { heldBy } from '../src/scene/parts/sweep.ts';
 
 test('the canvas is cut into two whole-pixel regions with no gap and no overlap', () => {
   for (const [w, at] of [[1000, 0.5], [1001, 0.37], [3, 0.5], [2, 0], [2, 1]] as const) {
@@ -29,8 +30,12 @@ test('a twin reads its own patient, leaves the page\'s flow rate alone, and is l
   assert.equal(twin.scene.src, twin.source);
   assert.equal(twin.scene.src.frame(), frame);
   twin.step(0); twin.step(16);
+  // (everything it holds on the GPU is let go with it, not only what each part's own list names: parts/sweep.ts; about 170 were left before, audit 10 Dec)
+  const held = heldBy(twin.scene.uploadRoots), gone = new Set<unknown>();
+  for (const x of held as Set<unknown>) (x as { addEventListener(n: 'dispose', f: () => void): void }).addEventListener('dispose', () => gone.add(x));
   twin.dispose();
   assert.equal(twin.disposed, true);
+  assert.equal([...held].filter((x) => !gone.has(x)).length, 0, 'nothing it held is left on the GPU');
   assert.equal(liveTwins(), before, 'leaving the slide takes the count back');
   assert.equal(twin.step(32), false);
   twin.dispose();

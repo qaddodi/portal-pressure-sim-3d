@@ -11,6 +11,7 @@ import { FOCUS_REVEAL_U, resetFocusReveal } from '../focus-reveal/uniforms.ts';
 import { gate } from '../gate.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
+import { heldBy, sweepScene } from './sweep.ts';
 import { DIVE_IN, _bA, _bB, _bE0, _bE1, _bEnds } from './shared.ts';
 
 export const renderPart = scenePart<CelScene>()({
@@ -124,6 +125,8 @@ export const renderPart = scenePart<CelScene>()({
     confine(into, null); gl.setRenderTarget(into);
   },
   dispose(): void {
+    // (what the graph holds is read first: a part's own dispose may take its meshes off it, parts/sweep.ts)
+    const held = heldBy(this.uploadRoots);
     this.disposed = true; for (const e of this.eases) e.dispose();
     // (a scene let go part-built, the split orbit's twin when its slide is left while it is still being made in slices, 9 Dec: the parts the build had not reached are not there to let go;
     //  nothing of it has been drawn, so there is nothing on the GPU to free)
@@ -142,6 +145,8 @@ export const renderPart = scenePart<CelScene>()({
     (this.procs as typeof this.procs | undefined)?.dispose(); (this.probes as typeof this.probes | undefined)?.dispose();
     this.organMap.dispose(); resetOrganVeil(); resetFocusReveal();
     (this.tubes as typeof this.tubes | undefined)?.dispose(); (this.resistors as typeof this.resistors | undefined)?.dispose(); this.post.dispose(); this.glowFx.dispose(); this.organGlowFx.dispose();
+    // (what no part's own list named: parts/sweep.ts)
+    sweepScene(this, held);
   },
 });
 export type RenderPart = typeof renderPart;
