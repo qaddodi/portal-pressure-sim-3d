@@ -24,7 +24,7 @@ const DECK_DATA: CopiedDeck = {
   ],
   [
    "After a bleed, on carvedilol the HVPG falls from 18 to 17 mmHg. Is that a response?",
-   "No: a 6% fall is under the {fact:nsbb.response.bleed.fall} that counts after a bleed, and 17 mmHg is still above 12, so it fails the rule: {fact:nsbb.response.bleed}."
+   "No. After a bleed the rule is {fact:nsbb.response.after-bleed}: a 6% fall is short of {fact:nsbb.response.secondary}, and 17 mmHg is still above 12."
   ],
   [
    "He rebleeds despite carvedilol and EVL. What comes next?",
@@ -250,12 +250,41 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Carvedilol",
    "site": "sin",
    "title": "What does carvedilol do to the HVPG?",
-   "line": "Once titrated, carvedilol lowers the HVPG from {hvpg@after} to {hvpg} and the heart rate to {hr}. After a bleed, a response is {fact:nsbb.response.bleed}.",
-   "notes": "Carvedilol is started at {fact:carvedilol.dose-6p25-mgday} and increased to {fact:carvedilol.dose-12p5-mgday} if blood pressure allows. It reduces portal inflow, as propranolol does, and also lowers intrahepatic resistance, so it lowers the HVPG more; Baveno VIII prefers it after a bleed. This man is a clear responder, as the fall on the response tile shows; many patients respond less. HVPG is rarely measured in practice, so the response is usually assumed. Reduce or stop carvedilol if the systolic blood pressure stays {fact:carvedilol.hold.sbp}, the MAP {fact:carvedilol.hold.map}, or HRS-AKI develops. (Baveno VIII 4.6, 4.8.) The response rule after a bleed is Feu 1995 (Lancet, PMID 7564785): in 69 patients on propranolol after a bleed, a fall of {fact:nsbb.response.bleed.fall} at 3 months went with rebleeding in 2 of 25, against 23 of 44 with a smaller fall, and none of the 8 whose HVPG reached {fact:nsbb.response.hvpg} rebled. Baveno VIII states no percentage for this setting: its kept statement, a fall of {fact:nsbb.response.primary} or an HVPG {fact:nsbb.response.hvpg}, is for primary prophylaxis. The response tile is the third tile on this slide because the fall is the point of it. A beta-blocker does not shrink the varices within days, so the varix is not shown here; in the model it follows the pressure over weeks.",
+   "line": "Once titrated, carvedilol lowers the HVPG from {hvpg@after} to {hvpg} and the heart rate to {hr}. After a bleed, a response is {fact:nsbb.response.after-bleed}.",
+   "notes": "Carvedilol is started at {fact:carvedilol.dose-6p25-mgday} and increased to {fact:carvedilol.dose-12p5-mgday} if blood pressure allows. It reduces portal inflow, as propranolol does, and also lowers intrahepatic resistance, so it lowers the HVPG more; Baveno VIII prefers it after a bleed. This man is a clear responder, as the fall on the response tile shows; many patients respond less. HVPG is rarely measured in practice, so the response is usually assumed. Reduce or stop carvedilol if the systolic blood pressure stays {fact:carvedilol.hold.sbp}, the MAP {fact:carvedilol.hold.map}, or HRS-AKI develops. (Baveno VIII 4.6, 4.8.) The rule after a bleed is from Feu and colleagues (Lancet 1995); the next slide has the paper. Before a bleed, the fall needed is {fact:nsbb.response.primary}, an earlier Baveno statement that Baveno VIII keeps. The response tile is the third tile on this slide because the fall is the point of it. A beta-blocker does not shrink the varices within days, so the varix is not shown here; in the model it follows the pressure over weeks.",
    "ask": [
     "What fall in HVPG marks a response to a beta-blocker after a bleed?",
-    "{fact:nsbb.response.bleed} (Feu 1995). In primary prophylaxis, before any bleed, the cut is lower: a fall of {fact:nsbb.response.primary} (Baveno VIII)."
+    "{fact:nsbb.response.after-bleed}. Before any bleed the fall needed is {fact:nsbb.response.primary}."
    ]
+  },
+  {
+   "id": "nsbb-paper",
+   "sameAs": "nsbb",
+   "cam": "varices",
+   "tool": {
+    "kind": "study",
+    "authors": "Feu",
+    "year": 1995,
+    "journal": "Lancet",
+    "who": "69 patients with cirrhosis on propranolol after a variceal bleed, their HVPG measured before and at 3 months.",
+    "counted": "Rebleeding over 28 months (SD 17), set against how far the HVPG had fallen at 3 months.",
+    "found": "The HVPG fell 20% or more in 25: 2 of them rebled, against 23 of the other 44. None of the 8 who reached 12 mmHg or less rebled.",
+    "limit": "A cohort, not a trial: it links the HVPG response to rebleeding, and does not show that changing the drug lowers the rebleeding.",
+    "where": "Barcelona, Spain.",
+    "pmid": "7564785"
+   },
+   "data": "tiles",
+   "tiles": [
+    "hvpg"
+   ],
+   "key": [
+    "hvpg"
+   ],
+   "kicker": "Carvedilol",
+   "site": "sin",
+   "title": "What share rebled when the HVPG fell 20% or more?",
+   "line": "The HVPG after three months of a beta-blocker sorted the patients: those who responded rebled far less than those who did not.",
+   "notes": "Feu 1995 (Lancet, PMID 7564785) is the source of the response rule after a bleed. In 69 patients on propranolol after a bleed, the cumulative rebleeding at 1, 2 and 3 years was 4%, 9% and 9% when the HVPG had fallen 20% or more, and 28%, 39% and 66% when it had not (relative risk 0.09). The study was of propranolol, and the HVPG was measured at 3 months. Before any bleed, Baveno VIII keeps a lower cut-off, a fall of {fact:nsbb.response.primary} or an HVPG {fact:nsbb.response.hvpg}."
   },
   {
    "id": "secprop",

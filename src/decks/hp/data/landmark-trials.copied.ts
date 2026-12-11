@@ -199,8 +199,11 @@ const DECK_DATA: CopiedDeck = {
    "preset": "cirr-comp",
    "cam": "fit",
    "tool": {
-    "kind": "trial",
-    "id": "groszmann"
+    "kind": "trialpair",
+    "ids": [
+     "groszmann",
+     "predesci"
+    ]
    },
    "data": "tiles",
    "tiles": [
@@ -443,9 +446,11 @@ const DECK_DATA: CopiedDeck = {
     "kind": "treat"
    },
    "tool": {
-    "kind": "trial",
-    "id": "lvtips",
-    "at": "who-tips"
+    "kind": "trialpair",
+    "ids": [
+     "earlytips",
+     "lvtips"
+    ]
    },
    "data": "tiles",
    "tiles": [
@@ -478,9 +483,11 @@ const DECK_DATA: CopiedDeck = {
     "kind": "treat"
    },
    "tool": {
-    "kind": "trial",
-    "id": "monescillo",
-    "at": "who-tips"
+    "kind": "trialpair",
+    "ids": [
+     "monescillo",
+     "earlytips"
+    ]
    },
    "data": "tiles",
    "tiles": [
@@ -801,7 +808,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "What each treatment moved, and what each trial counted",
    "line": "The model shows the pressure and flow each treatment changes. Only the trials show who decompensated, bled, developed HE or died.",
-   "notes": "Each pair is a control and its treatment on the model. Propranolol, the arm his HVPG fall chose, lowers the HVPG; three units of red cells raise the portal vein pressure; a covered TIPS lowers the portal pressure, sends most portal blood around the liver and raises the risk of HE. The HE column is filled only for the two TIPS pairs, where the trials counted HE as an outcome of the stent; for the beta-blocker and transfusion pairs the model's HE estimate moves a little with liver flow, which is not a trial finding, so those cells are left blank. An HVPG response to an NSBB, {fact:nsbb.response}, is accepted as a surrogate (an earlier Baveno statement that Baveno VIII leaves standing); every other outcome here is a count of patients over weeks to years, and those numbers are on the trial cards.",
+   "notes": "Each pair is a control and its treatment on the model. Propranolol, the arm his HVPG fall chose, lowers the HVPG; three units of red cells raise the portal vein pressure; a covered TIPS lowers the portal pressure, sends most portal blood around the liver and raises the risk of HE. The HE column is filled only for the two TIPS pairs, where the trials counted HE as an outcome of the stent; for the beta-blocker and transfusion pairs the model's HE estimate moves a little with liver flow, which is not a trial finding, so those cells are left blank. An HVPG response to an NSBB is accepted as a surrogate: {fact:nsbb.response} before any bleed (an earlier Baveno statement that Baveno VIII keeps), {fact:nsbb.response.after-bleed} after one (Feu 1995); every other outcome here is a count of patients over weeks to years, and those numbers are on the trial cards.",
    "ask": [
     "What can the model show about a trial, and what can it not?",
     "It shows the mechanism, such as the fall in pressure; it cannot show how many patients decompensate, bleed or die."

@@ -31,8 +31,11 @@ import { FlowsCard } from '../charts/flows/FlowsCard.tsx';
 import { flowsInputOf } from '../charts/flows/parts.ts';
 import { PlaneCard } from '../charts/plane/PlaneCard.tsx';
 import { loadPoints, planeRows, pointsSync, trailStops } from '../charts/plane/data.ts';
-import { TrialCard, PressureCard } from '../charts/trial/TrialCard.tsx';
+import { TrialCard, PressureCard, TrialPairCard } from '../charts/trial/TrialCard.tsx';
+import type { PairRow } from '../charts/trial/pair.ts';
 import { ForestCard } from '../charts/forest/ForestCard.tsx';
+import { StudyCard } from '../charts/study/StudyCard.tsx';
+import { studyOf } from '../../decks/study.ts';
 import { TraceCard } from '../charts/trace/TraceCard.tsx';
 import { chainFor, citedHvpg, traceProps } from '../charts/trace/data.ts';
 import { ShiftCard } from '../charts/shift/ShiftCard.tsx';
@@ -185,12 +188,15 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
       if (typeof tool.id === 'string') return <TrialCard id={tool.id} fit={fitFor(tool, fp, params, fpOf, results, copied.slides as CopiedSlide[])} head />;
       return tool.pressure ? <PressureCard pressure={{ from: num(refOf(cs, i, copied.slides as CopiedSlide[], fpOf, stateOf)?.hvpg), to: num(fp?.hvpg) }} /> : null;
     }
+    case 'trialpair': return <TrialPairCard ids={tool.ids} ask={typeof tool.ask === 'string' ? tool.ask : undefined} rows={Array.isArray(tool.rows) ? (tool.rows as PairRow[]) : undefined} />;
     case 'flowtime': return <FlowTime fpOf={fpOf} deck={deck} slide={slide} i={i} tool={tool} trail={((st as { trail?: unknown } | undefined)?.trail as never) ?? null} before={(tool.delta ?? (cs as Rec).delta) != null ? flowStartOf(tool.clock === 'days' && !cs.preset, i > 0 ? fpOf((copied.slides as CopiedSlide[])[stateOf[i - 1]!]!.id) : null, refOf(cs, i, copied.slides as CopiedSlide[], fpOf, stateOf)) : null} />;
     case 'saag': return <SaagCard rows={(((tool.of ?? cs.of) as unknown[] | undefined) ?? []).map((o) => { const x = (typeof o === 'string' ? { id: o } : o) as { id?: string; name?: string; title?: string; short?: string }; return { id: x.id, name: x.name ?? x.title ?? deck.slides.find((s) => s.id === x.id)?.title ?? x.id ?? '', short: x.short, f: x.id ? (fpOf(x.id) as never) : null }; })} extra={(tool.extra as never) ?? []} own={(tool.own as string | undefined) ?? null} room={room} />;
     case 'evgraph': return <EvGraph runKey={`${deck.id}/${slide.id}`} cs={cs} fp={fp} before={results?.[i]?.before as { fp: Fp } | undefined} opened={i > 0 ? ((results?.[i - 1]?.fp as Fp | undefined) ?? null) : null} />;
     case 'vitals': return <VitalsCard tool={tool} fp={fp as never} />;
     // (across the lobule: the shown state's portal vein, mid-sinusoid and central vein, the stations the 3D lobule reads)
     case 'lobule': return <LobuleCard p={{ pv: num(fp?.pv), sin: num(fp?.sin), cv: num(fp?.cv) }} rest={tool.view} />;
+    // (a paper: every fact is the slide's own tool, read once; the question that comes before it keeps the finding back, ui/cards/StudyAsk.tsx)
+    case 'study': return ((s) => (s ? <StudyCard study={s} /> : null))(studyOf(tool));
     case 'forest': return <ForestCard ids={(tool.ids as string[] | undefined) ?? []} />;
     case 'stiffness': return <StiffCard lsm={(fp?.lsm as number | null | undefined) ?? null} plt={(fp?.plt as number | null | undefined) ?? null} ctx={stiffCtxOf(fp, null)} note />;
     case 'trace':

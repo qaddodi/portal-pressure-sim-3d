@@ -72,7 +72,7 @@ Each list below is read from the code, not typed here a second time. A value out
 
 | Registry | Values | Where |
 |---|---|---|
-| `CHART_TOOLS` | `criteria`, `path`, `profile`, `curve`, `course`, `fluid`, `stent`, `lumen`, `flows`, `plane`, `trial`, `forest`, `trace`, `shift`, `stiffness`, `flowtime`, `saag`, `evgraph`, `vitals`, `menu`, `scores`, `lobule` | `src/decks/charts.ts`, the `tool.kind` of a chart in the data card |
+| `CHART_TOOLS` | `criteria`, `path`, `profile`, `curve`, `course`, `fluid`, `stent`, `lumen`, `flows`, `plane`, `trial`, `trialpair`, `forest`, `trace`, `shift`, `stiffness`, `flowtime`, `saag`, `evgraph`, `vitals`, `menu`, `scores`, `lobule`, `study` | `src/decks/charts.ts`, the `tool.kind` of a chart in the data card |
 | `INSTRUMENT_TOOLS` | `doppler`, `fibroscan`, `abdomen`, `reading`, `hvpg`, `scope` | `src/decks/charts.ts`, the `tool.kind` of a Tests device mounted in the data card |
 | `VISUALS` | `table`, `ladders`, `outline`, `check`, `plane`, `scale`, `quadrant`, `walls`, `allpatients`, `ranked` | `src/decks/author.ts`, the `visual` that replaces the figure's card |
 | `PROCEDURE_PLAYS` | `tips`, `tipsgrad`, `brto`, `parto`, `carto`, `bato`, `hvpgcath`, `irivc`, `irpv`, `eus`, `eusglue`, `rex`, `evl`, `tamponade`, `dips`, `dsrs`, `paracentesis` | `src/scene/procedures/plays.ts`, the `procedure` a slide plays on the figure |
@@ -121,11 +121,26 @@ The room commits (chooses or guesses a number), then the model reveals: the slid
 |---|---|---|
 | `choose` | `{ kind: 'choose', options: [{ text, right?, why }] }` (2 to 4, exactly one `right`) | says whether the pick was right and why; a wrong pick offers `back` to the slide that teaches it |
 | `predict` | `{ kind: 'predict', reading, min, max, step?, unit?, tolerance? }` | slide to a guess for one reading; default tolerance 15 % of the range |
+| `predict` (a paper's number) | `{ kind: 'predict', answer, min, max, step?, unit?, tolerance? }` | the same guess, set against the number a paper gives (the study card, below): "You said 8 mmHg. The paper found 12 mmHg." |
 
 `prompt` is the question in the slide's own words, shown on the slide's first card under the kicker "Your turn" (a slide with a case or question keeps those and adds the controls under them).
 `back` names a slide of the same deck. `interactProblems` (`src/decks/interact.ts`) is the one rule for what can be played; a slide that fails it plays without the question and with a notice.
 
 **Every slide that asks keeps its answer back (2 Dec).** A case's question (`caseQ`), a question slide (`question`) and an `interact` are one kind of slide, `asksFirst` (`src/decks/schema.ts`): the first beat is the question, the next beat is the answer. While the question is up the figure holds the state the answer starts from (the slide before's, or the new patient as it starts; `src/decks/hp/answer-hold.ts`), and it eases to the slide's own state when the answer is shown. A question carries no Show answer button (removed 8 Dec 2026): Next shows the answer, and the next slide teaches it. `tests/answer-hold.test.ts` holds every question of every talk to the hold and fails if the button returns.
+
+## A paper on a slide (the study card)
+
+```
+tool: { kind: 'study', authors, year, journal, who, counted, found, limit, where, pmid? }
+```
+
+One record of seven plain facts, written once on the slide's `tool` (`src/decks/study.ts`, `studyProblems` is the rule; a deck of your own that breaks it plays without the card and with a notice). Every place that shows the paper reads it from there:
+
+- **The data card** (`src/ui/charts/study`): the year large with the journal beside it, then Who, Counted, Found, Limit, Where as labelled lines. The header is the first author and the year.
+- **The question's card**, when the slide also has an `interact`: its kicker is the year and journal, and Who and Counted stand over the question (`src/ui/cards/StudyAsk.tsx`), so the room has the paper when it guesses. The finding, the limit and the place are held for the data card of the same slide, one Next later.
+- **The reveal**: once the room has committed, the card says the paper's finding (the study's `found`) unless the slide wrote its own `reveal`. A `predict` with `answer` says "You said 8 mmHg. The paper found 12 mmHg."
+
+`pmid` is the PubMed number the facts were read against; it is kept for the next reader and not drawn. Never write a paper's number from memory: read the abstract, and put its PubMed number on the record.
 
 **A new way of asking is a new `commit` kind in `interact.ts` and one branch in `src/ui/cards/InteractControls.tsx`. It is never a new slide field.**
 

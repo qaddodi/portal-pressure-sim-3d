@@ -11,4 +11,6 @@ export const OWN_3D_SLIDES: readonly string[] = [
   'lobule/units', 'lobule/voronoi', 'lobule/stain', 'lobule/schisto-stain', 'lobule/cirr-stain', 'lobule/sos-stain', 'ncph/psvd-stain',
   // (where the pressure is: Mohammad, 8 Dec 2026, "do it" on the ascites talk recommendations)
   'ascites/where', 'ascites/where-sin', 'ascites/where-fig', 'ascites/ladder',
+  // (ANSWER, MACHT and ATTIRE as one slide: Mohammad, 11 Dec 2026, the deck review's heavy merges; their three 2D slides are gone from the fixture)
+  'albumin/trials',
 ];

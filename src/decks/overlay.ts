@@ -55,7 +55,7 @@ const INTERACT: Readonly<Record<string, Interact>> = expandFactsIn({
   'variceal-bleed/path': {
     prompt: 'Band ligation controlled the bleed. He is 54, Child–Pugh C 10, and otherwise fit for a TIPS. Does he qualify for a preemptive TIPS?',
     commit: { kind: 'choose', options: [
-      { text: 'Yes, within {fact:tips.window.max}', right: true, why: 'Child–Pugh C 10 to 13 meets a preemptive TIPS criterion, ideally within 24 hours (Baveno VIII 5.31).' },
+      { text: 'Yes, within {fact:tips.window.max}', right: true, why: 'Child–Pugh C 10 to 13 meets a preemptive TIPS criterion, ideally within {fact:tips.within-24-hours} (Baveno VIII 5.31).' },
       { text: 'No: the bleed is controlled, so carvedilol and banding', why: 'Control of the bleed does not decide it. If he meets the criteria, a preemptive TIPS is indicated (5.31).' },
       { text: 'Only if his HVPG is {fact:tips.preemptive.hvpg}', why: 'The HVPG is one of three routes in. Child–Pugh C 10 to 13 alone qualifies (5.31).' },
     ] },
@@ -66,8 +66,17 @@ const INTERACT: Readonly<Record<string, Interact>> = expandFactsIn({
     commit: { kind: 'choose', options: [
       { text: 'Start carvedilol now', why: 'Not without CSPH. Baveno VIII 3.16 advises against a beta-blocker to prevent decompensation when it is absent.' },
       { text: 'No beta-blocker yet; treat the cause and screen for HCC', right: true,
-        why: 'There is no CSPH to treat. He starts weight loss, glycemic control and ultrasound every 6 months (Baveno VIII 3.16).' },
+        why: 'There is no CSPH to treat. He starts weight loss, glycemic control and ultrasound every {fact:interval.every-6-months} (Baveno VIII 3.16).' },
     ] },
+  },
+  // the two papers Mohammad picked for the study card (11 Dec 2026): the room guesses the paper's share, then the card says what the paper found
+  'next-bleed/nsbb-paper': {
+    prompt: 'In 69 patients on propranolol after a bleed, the HVPG had fallen 20% or more at 3 months in 25. What share of those 25 had rebled by year 3?',
+    commit: { kind: 'predict', answer: 9, min: 0, max: 100, step: 1, unit: '%' },
+  },
+  'variceal-bleed/blood-paper': {
+    prompt: 'In 921 patients with severe upper gastrointestinal bleeding, transfusing below 7 g/dL was set against below 9. What share of the restrictive group was alive at 6 weeks?',
+    commit: { kind: 'predict', answer: 95, min: 70, max: 100, step: 1, unit: '%' },
   },
   'ten-years/y2-lsm': {
     prompt: 'Year 2. His LSM is now past the rule-in line for non-obese MASLD. Measure the HVPG first, or start carvedilol?',
@@ -243,7 +252,7 @@ export const splitPages = (): Readonly<Record<string, number>> => {
  *  Kidney's terlipressin slide is not split any more: its second sentence is the first slide's caveat. */
 export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'albumin/path': 'For refractory ascites, the algorithm recommends a TIPS',
-  'albumin/path-2': 'Without a TIPS, the algorithm adds long-term albumin',
+  'albumin/path-2': 'When a TIPS is not possible',
   'ascites/path-asc-2': 'Without a TIPS, the algorithm takes other branches',
   'carvedilol/ascites-2': 'When to reduce or stop carvedilol',
   'day/breath-2': 'Breathing moves the portal pressure, not the HVPG',
@@ -276,11 +285,11 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'ten-years/path-ladder-end': 'Where did he begin?',
   'tips-candidacy/heart-2': 'Congestion, not only the sinusoids, drives his ascites',
   'tips-complete/waist-2': 'A short waist restricts flow at one point',
-  'treatment/prop-2': 'Primary prophylaxis defines a response by the HVPG fall',
-  'treatment/carv-2': "Carvedilol's fall is judged by the same response",
-  'treatment/terli': 'Terlipressin lowers portal inflow, with albumin in HRS-AKI',
-  'treatment/terli-2': 'In variceal bleeding, terlipressin is given without albumin',
-  'two-inflows/path-pvtgrid': 'The arterial buffer keeps perfusion; it does not treat the clot',
+  'treatment/prop-2': 'How a response is judged',
+  'treatment/carv-2': 'How carvedilol is judged',
+  'treatment/terli': 'Terlipressin in HRS-AKI',
+  'treatment/terli-2': 'Terlipressin in a variceal bleed',
+  'two-inflows/path-pvtgrid': 'Does the arterial buffer treat the clot?',
   'two-inflows/path-pvtgrid-2': 'His permanent risk factor calls for long-term anticoagulation',
   'variceal-bleed/path-2': 'Child–Pugh C 10 and the preemptive TIPS criteria',
   'variceal-bleed/path2-2': 'Where does the algorithm send bleeding that banding does not control?',

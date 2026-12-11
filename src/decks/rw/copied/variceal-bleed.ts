@@ -287,6 +287,36 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    ]
   },
   {
+   "id": "blood-paper",
+   "sameAs": "blood",
+   "cam": "bleed",
+   "tool": {
+    "kind": "study",
+    "authors": "Villanueva",
+    "year": 2013,
+    "journal": "N Engl J Med",
+    "who": "921 patients with severe upper gastrointestinal bleeding: 461 transfused below 7 g/dL (restrictive), 460 below 9 g/dL (liberal).",
+    "counted": "Survival at 6 weeks, further bleeding, and the portal pressure gradient over the first 5 days in the patients with cirrhosis.",
+    "found": "Alive at 6 weeks 95% restrictive against 91% liberal (hazard ratio 0.55); further bleeding 10% against 16%. The gradient rose only in the liberal arm.",
+    "limit": "No survival benefit in Child–Pugh C (hazard ratio 1.04); the benefit was in Child–Pugh A and B and in ulcer bleeding.",
+    "where": "Sant Pau, Barcelona, Spain.",
+    "pmid": "23281973"
+   },
+   "data": "tiles",
+   "tiles": [
+    "hbTo"
+   ],
+   "key": [
+    "hbTo"
+   ],
+   "cite": "Baveno VIII 5.4",
+   "kicker": "Volume",
+   "site": "sin",
+   "title": "Does a lower hemoglobin target save lives after a bleed?",
+   "line": "A restrictive strategy lowered mortality at 6 weeks and the rebleeding, and the portal pressure rose only when more blood was given.",
+   "notes": "Villanueva 2013 (N Engl J Med, PMID 23281973) randomized patients with severe upper gastrointestinal bleeding, with cirrhosis stratified. Baveno VIII 5.4 transfuses restrictively, to a hemoglobin of {fact:hb.transfuse.target}. In Child–Pugh C the trial found no difference, so the portal-pressure mechanism, not the survival gain, is the point for the sickest patients. The Landmark trials talk replays this trial."
+  },
+  {
    "id": "donts",
    "cam": "bleed",
    "data": "tiles",
@@ -368,7 +398,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "cite": "Baveno VIII 5.18, 5.29",
    "kicker": "Endoscopy",
    "site": "sin",
-   "title": "Endoscopy within 12 hours",
+   "title": "How soon does he need endoscopy?",
    "line": "Endoscopy within {fact:endoscopy.within-12-hours} of presentation, after initial resuscitation, and as soon as feasible if instability persists. Band ligation obliterates the varix and the bleeding stops, but the portal pressure does not fall.",
    "notes": "Band ligation controls most variceal bleeds; over the following days it raises the HVPG slightly as the varix is obliterated. The ring on the varices opens the endoscopic view: it shows the bleeding as the slide arrives, and the jet fades as the bands are placed. If bleeding cannot be controlled, a covered self-expanding esophageal stent (preferred over balloon tamponade where available) serves as a bridge to a salvage TIPS, which the last section of this talk follows. Once the bleed is controlled, oral nutrition starts as soon as possible (Baveno VIII 5.12), and a PPI started before endoscopy is stopped once the bleed is shown to come from portal hypertension, unless there is a strong reason to continue it (5.14). Every patient has abdominal imaging, preferably contrast-enhanced CT or MRI, to exclude portal or splanchnic vein thrombosis and HCC and to map the collaterals (5.30). (Baveno VIII 5.18, 5.29.)",
    "ask": [
@@ -480,7 +510,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
      "for Child–Pugh C 10 to 13, or within {fact:tips.late.cps-b} for Child–Pugh B above 7 with active bleeding, may still provide benefit. It is a weak " +
      "recommendation on limited evidence.",
    "notes": "Baveno VIII 5.32 is new in Baveno VIII (level of evidence 4, weak recommendation, 88% agreement). It does not move the preferred window: 5.31 still " +
-     "asks for a TIPS within 72 hours, ideally within 24. It covers the bedside case where the patient met the criteria and the stent could not be placed in " +
+     "asks for the TIPS as early as possible, ideally within {fact:tips.within-24-hours}. It covers the bedside case where the patient met the criteria and the stent could not be placed in " +
      "time, as when an admission falls on a weekend. The figure shows the same man as on the algorithm slide, after band ligation and with no stent yet, " +
      "because the model has no late stent of its own. The weeks are a ceiling, not a target: the earlier the better. The other statements still apply: a " +
      "raised bilirubin, a high MELD score, ACLF, overt encephalopathy or severe alcohol-associated hepatitis are not absolute contraindications (5.33). " +

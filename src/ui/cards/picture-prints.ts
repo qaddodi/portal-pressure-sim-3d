@@ -74,6 +74,7 @@ export const PICTURES: Readonly<Record<string, Picture>> = {
   // the day card with the forces draws the sinusoid with its two ends' pressures, Sinusoids among them (round 4 variation 4, 9 Dec 2026: docs/approved/fluid-balance-card.md)
   fluid: { prints: (t) => (t.window && t.forces ? ['sin'] : []), namesItself: false },
   forest: { prints: NONE, namesItself: false },
+  trialpair: { prints: NONE, namesItself: false },
   lobule: { prints: NONE, namesItself: false },
   menu: { prints: NONE, namesItself: false },
   reading: { prints: NONE, namesItself: false },

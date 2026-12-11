@@ -93,7 +93,8 @@ test('a case that departs from practice says so on its card (his Q10)', () => {
 test('notes and say lines type no model number the card prints: next-bleed and hyperdynamic read their numbers from the slides', () => {
   const n = decks.find((d) => d.id === 'next-bleed')!.slides, h = decks.find((d) => d.id === 'hyperdynamic')!.slides;
   const nsbb = n.find((s) => s.id === 'nsbb')!.notes!, rel = n.find((s) => s.id === 'relation')!.notes!, resist = h.find((s) => s.id === 'resist')!.notes!;
-  assert.doesNotMatch(nsbb, /\d+%/, 'the response tile prints the fall');
+  // (the two response rules' cut-offs, written ≥10% and ≥20% from their facts, are rules and not the fall the tile prints)
+  assert.doesNotMatch(nsbb.replace(/≥\d+%/g, ''), /\d+%/, 'the response tile prints the fall');
   assert.doesNotMatch(rel, /17\.6|5\.0 mm/);
   assert.doesNotMatch(resist, /\d+ ÷ \d/);
   assert.match(n.find((s) => s.id === 'after')!.notes!, /2 to 5 days|vasoactive/i, 'octreotide runs its course, it is not stopped at control');

@@ -11,6 +11,7 @@ import { OVERLAY_FIELDS } from './overlay.ts';
 import { isSource } from './source.ts';
 import { expandTemplate } from './templates.ts';
 import { interactProblems } from './interact.ts';
+import { studyProblems } from './study.ts';
 import { PROCEDURE_PLAYS } from '../scene/procedures/plays.ts';
 import { PRESETS } from '../engine/hales/portal/scenario.js';
 import { cleanEq, unsafeIn } from '../ui/deck/from2d/import-safety.js';
@@ -66,6 +67,7 @@ export function authorSlide(raw0: Obj, i: number, deckId: string, deckTitle: str
   const drop = (k: string, why: string): void => { delete out[k]; notices.push(`${at}: ${why}, so “${k}” was left out.`); };
   if (out.preset != null && !PRESET_IDS.has(str(out.preset))) { drop('preset', `there is no patient “${str(out.preset)}”`); delete out.params; delete out.presetDays; }
   if (isObj(out.tool) && !TOOL_KINDS.has(str(out.tool.kind))) drop('tool', `there is no instrument or chart “${str(out.tool.kind)}”`);
+  if (isObj(out.tool) && str(out.tool.kind) === 'study') { const why = studyProblems(out.tool); if (why.length) drop('tool', `the paper cannot be drawn (${why.join('; ')})`); }
   if (out.visual != null && !VISUALS.has(str(out.visual))) drop('visual', `there is no visual “${str(out.visual)}”`);
   if (out.cath != null && !(CATHS as readonly string[]).includes(str(out.cath))) drop('cath', `there is no catheter state “${str(out.cath)}”`);
   if (out.view != null && out.view !== 'circuit' && out.view !== 'anatomic') drop('view', `the view “${str(out.view)}” is not one of anatomic or circuit`);

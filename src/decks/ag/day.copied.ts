@@ -80,9 +80,9 @@ const DAY_DATA: CopiedDeck = {
    "vignette": "A 52-year-old man has cirrhosis with CSPH and no ascites. He is fasting, and his hepatologist wants to know how much ordinary daily events change his portal pressure.",
    "kicker": "Before breakfast",
    "site": "sin",
-   "title": "Fasting, his portal pressure is at its lowest of the day",
+   "title": "His portal pressure before breakfast",
    "line": "Before breakfast, the portal vein pressure is {pv} and the portal venous velocity is {pvVel}. Ordinary daily events change both.",
-   "notes": "The first measurement is fasting: no meal, no IV fluid, quiet breathing. These fasting values are the baseline for the next slides. The Doppler sample volume is in the main portal vein. Everything on the next slides comes from the model: Baveno VIII gives one rule about timing, that liver stiffness is measured fasting, and says nothing about what a meal, a liter of fluid or a Valsalva maneuver does to the portal pressure.",
+   "notes": "The first measurement is fasting: no meal, no IV fluid, quiet breathing. These fasting values are the baseline for the next slides. The Doppler sample volume is in the main portal vein. Everything on the next slides comes from the model: Baveno VIII gives one rule about timing, that liver stiffness is measured fasting, and says nothing about what a meal, a liter of fluid or a Valsalva maneuver does to the portal pressure. In patients the HVPG follows a small daily rhythm: in ten patients with alcohol-associated cirrhosis it peaked at about 8:30 AM and fell to a low of 16.8 mmHg at 7 PM, and a survey of the time of 101 variceal bleeds found two peaks across the day (García-Pagán and colleagues, Hepatology 1994). The model has no daily rhythm, so its fasting value is a baseline, not the lowest of the day.",
    "ask": [
     "Why does it matter whether a portal pressure is measured fasting?",
     "A meal changes portal flow and pressure, so a fasting measurement is the baseline for comparison."
@@ -126,7 +126,7 @@ const DAY_DATA: CopiedDeck = {
    "delta": "fasting",
    "kicker": "After eating",
    "site": "sin",
-   "title": "A meal raises portal flow, portal pressure and liver stiffness",
+   "title": "Thirty minutes after a meal",
    "cite": "Baveno VIII 1.4",
    "line": "Thirty minutes after a meal, portal flow is {pvFlow} and the portal vein pressure is {pv}. Liver stiffness is {lsm}, which is why VCTE is performed fasting.",
    "notes": "Baveno VIII 1.4 applies the fasting rule to the diagnosis of cACLD and of CSPH alike. In the model a meal causes splanchnic arteriolar vasodilation, so portal inflow rises. With intrahepatic resistance unchanged, the portal pressure rises, and liver stiffness rises with it. In cirrhosis the splanchnic circulation is already vasodilated, so it responds less than in a healthy patient. The meal plays over a few seconds here.",
@@ -159,7 +159,7 @@ const DAY_DATA: CopiedDeck = {
    ],
    "kicker": "After a liter of saline",
    "site": "sin",
-   "title": "In the model, 1 L of saline raises venous pressure, not the HVPG",
+   "title": "A liter of saline: which pressures move?",
    "line": "Fasting, he gets 1 L of IV saline. Portal and IVC pressures rise to {pv} and {ivc}, the HVPG only to {hvpg}: the sinusoids distend, so liver resistance falls as flow rises to {pvFlow}.",
    "notes": "The saline expands the whole venous compartment. The wedged and free hepatic venous pressures (WHVP, FHVP) rise with the portal vein pressure, and the HVPG is their difference. This is why the HVPG is reliable after IV fluid, and why an isolated portal vein pressure is not. The infusion runs over 10 to 15 minutes of model time. Neither guideline gives a figure for it; the numbers are the model's.",
    "ask": [
@@ -205,7 +205,7 @@ const DAY_DATA: CopiedDeck = {
    ],
    "kicker": "Breathing and straining",
    "site": "sin",
-   "title": "The portal pressure varies from breath to breath",
+   "title": "Does the HVPG move with each breath?",
    "line": "With deep breathing, the portal pressure varies with each respiratory cycle. The mean portal pressure stays at {pv}, and the HVPG barely moves, from {hvpg@fasting} to {hvpg}.",
    "notes": "Each respiratory cycle changes intrathoracic and intra-abdominal pressure. The model calculates its HVPG from mean pressures. The strip on the trace is a schematic rhythm timed to the model's heart rate, not a modeled ECG. In practice the HVPG is read from the mean over a stable stretch of tracing for the same reason.",
    "ask": [
@@ -232,7 +232,7 @@ const DAY_DATA: CopiedDeck = {
    ],
    "kicker": "Breathing and straining",
    "site": "sin",
-   "title": "A Valsalva maneuver raises the portal pressure while held",
+   "title": "A Valsalva maneuver",
    "line": "During a Valsalva maneuver, intrathoracic and intra-abdominal pressure rise: the portal vein pressure climbs and the MAP falls. On release, both return to baseline.",
    "notes": "A Valsalva maneuver is forced expiration against a closed glottis. In the model, when held, the strain builds over 1.5 seconds, and the right atrial pressure rises with the portal vein pressure. The HVPG is lower during the strain, because the same external pressure acts on both veins it is measured across. Recovery after release takes a few seconds. The model does not record a trace of the strain. Neither guideline says what a Valsalva maneuver does to the portal pressure, so these numbers are the model's. The same physiology applies in the second stage of labor, and in coughing or straining in a patient with a hernia.",
    "ask": [
@@ -277,7 +277,7 @@ const DAY_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "What changes the portal pressure over a day",
    "line": "A meal raises portal flow, pressure and liver stiffness. Saline lifts portal and IVC pressures together and lowers liver resistance, so the gradient holds; breathing barely moves it.",
-   "notes": "A Valsalva maneuver raises the portal pressure only while it is held, so it has no row. A meal acts through splanchnic vasodilation, and liver stiffness is measured fasting for that reason (Baveno VIII 1.4). Neither guideline gives a figure for these effects; the numbers are the model's.",
+   "notes": "A Valsalva maneuver raises the portal pressure only while it is held, so it has no row. A meal acts through splanchnic vasodilation, and liver stiffness is measured fasting for that reason (Baveno VIII 1.4). Neither guideline gives a figure for these effects; the numbers are the model's. Exercise is not in the model. In 8 patients with portal hypertension, cycling at 30% of peak workload raised the HVPG from 16.7 to 19.2 mmHg and cut hepatic blood flow (García-Pagán and colleagues, Gastroenterology 1996). In a double-blind study of 23 patients, the HVPG rose from 16.7 to 19.0 mmHg on placebo and fell from 16.3 to 12.9 mmHg on propranolol (Bandi and colleagues, Hepatology 1998).",
    "ask": [
     "Which of the three, a meal, a 1 L saline bolus or deep breathing, changes the HVPG?",
     "A meal raises it, because the extra flow crosses the same resistance. In the model, saline and breathing barely change it: saline also distends the sinusoids and lowers their resistance."

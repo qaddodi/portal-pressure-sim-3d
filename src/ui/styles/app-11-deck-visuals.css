@@ -474,3 +474,9 @@ body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
 .pz-gpills, .pz-pstrip { transition: opacity var(--d-surface) var(--ease); }
 .pz-cell[data-hold] .pz-gpills, .pz-pstrip.hold { opacity: 0; }
 }
+/* The paper on a question's card (ui/cards/StudyAsk.tsx, docs/approved/study-card.md): who was studied and what was counted, two labelled lines in the card's own face, over the question.
+   The label is a quiet word in its own column; nothing is a chip, and the numbers are tabular so a count reads straight. The finding is not here: the room guesses it. */
+.pz-study-ask { align-self: stretch; display: flex; flex-direction: column; gap: .4em; margin: 0; font: 500 max(var(--t-cap), var(--t-body))/1.35 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-2); }
+.pz-study-row { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 0 .9em; align-items: baseline; }
+.pz-study-ask dt { margin: 0; color: var(--text-3); }
+.pz-study-ask dd { margin: 0; text-wrap: pretty; }

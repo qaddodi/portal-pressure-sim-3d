@@ -1,6 +1,7 @@
 {
  "carvedilol/restart | 1.3 L": "setting",
  "circuit/where | 90 mmHg": "normal",
+ "day/fasting | 16.8 mmHg": "trial",
  "doppler/relation | 10 mmHg": "curve",
  "doppler/relation | 15 cm/s": "curve",
  "doppler/relation | 26 cm/s": "curve",
@@ -14,6 +15,7 @@
  "kidney/pressure-2 | 5 mmHg": "normal",
  "lobule/voronoi | 0.89 mm": "trial",
  "lobule/voronoi | 1,035": "trial",
+ "lobule/wedge | 10 mmHg": "guideline",
  "masld/surgery | 12 mmHg": "guideline",
  "ncph/relation | 10 kPa": "curve",
  "ncph/relation | 5 mmHg": "curve",

@@ -3,9 +3,10 @@
 import type { CopiedDeck, CopiedSlide } from '../types.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
 
-// The two buttons the weeks-of-pregnancy slides share: the patient is on propranolol from her first visit, and Untreated shows what the same weeks do without it.
-const UNTREATED_OR_PROPRANOLOL: NonNullable<CopiedSlide['compare']> = [
- { "label": "Untreated", "short": "Untreated", "params": { "drugs": { "propranolol": false } } },
+// The two buttons the weeks-of-pregnancy slides share: the patient is on propranolol from her first visit, and Untreated shows what the same weeks do without it
+// (its own words, so the card never names propranolol beside a patient who is off it).
+const untreatedOrPropranolol = (untreatedLine: string): NonNullable<CopiedSlide['compare']> => [
+ { "label": "Untreated", "short": "Untreated", "line": untreatedLine, "params": { "drugs": { "propranolol": false } } },
  { "label": "On propranolol", "short": "Propranolol", "own": true, "params": { "drugs": { "propranolol": true }, "nsbbGain": 2 } },
 ];
 
@@ -150,7 +151,7 @@ const DECK_DATA: CopiedDeck = {
     "hvpg"
    ],
    "delta": "before",
-   "compare": UNTREATED_OR_PROPRANOLOL,
+   "compare": untreatedOrPropranolol("Without propranolol her portal flow is {pvFlow} and her HVPG {hvpg}."),
    "kicker": "Pregnancy",
    "site": "sin",
    "title": "What does more portal inflow do against a fixed resistance?",
@@ -183,7 +184,7 @@ const DECK_DATA: CopiedDeck = {
    "key": [
     "varix"
    ],
-   "compare": UNTREATED_OR_PROPRANOLOL,
+   "compare": untreatedOrPropranolol("Without propranolol the varix measures {varix} and her HVPG {hvpg}, with red wale marks."),
    "kicker": "Management",
    "site": "sin",
    "title": "Does the second-trimester EGD show an enlarging varix?",

@@ -18,7 +18,7 @@ import { CIRC_ARTERY, CIRC_BED, CIRC_BRANCH_MIN, CIRC_VEIN_MAX, CIRC_VEIN_MIN, M
 import { VesselObject, type LensShared } from '../vessels/vessel-object.ts';
 import { attachCircuit } from './geometry.ts';
 import { CIRCUIT_TREES, CUSTOM_EDGES, NODE_CIRCUIT, ROUTER_STATIONS, VB_CIRC } from './data.copied.ts';
-import { customShuntCourse, resample3 } from './custom-course.ts';
+import { customShuntCourse, landingAlpha, loadShuntCourses, resample3, shuntCoursesReady } from './custom-course.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
 import { CIRCUIT_COURSE_D } from './junction-cuts.ts';
 import { mapCurve } from './course.ts';
@@ -93,6 +93,8 @@ function bodyPoints(course: readonly Vec3[], n: number): Vector3[] {
   return resample3(course, n).map(([x, y, z]) => new Vector3(x, y, z));
 }
 
+/** An added shunt's wire stent: the braid's pitch (one turn of a wire, in the tube's radii) and how far in from each end it stops (radii), as mocked on 11 Dec. */
+export const BRAID_PITCH_R = 7, BRAID_INSET_R = 1.5;
 export type TubeKind = 'tree' | 'caud' | 'custom';
 interface Entry { id: string; kind: TubeKind; obj: VesselObject; parent: string; goal: number; amount: number; /** a custom shunt's body course (scene points) and tube radius, for the finger's reach on the body */ body?: { pts: Vector3[]; radius: number }; /** a custom shunt closed and opened again: the old tube eases out and goes */ dead?: boolean; /** the vessel's two course lengths (scene units), when it has two */ lens?: readonly [number, number]; /** where its map course lies in the flow (0 gut, 1 heart): a map-only tube comes in as its own stretch of the map lands */ rank: number }
 
@@ -126,6 +128,8 @@ export class CircuitTubes {
   constructor(shared: CelShared, lens: LensShared, blood: BloodShared, circuit: CircuitShared) {
     this.deps = { shared, lens, blood, circuit };
     this.group.name = 'circuit-only';
+    // (the added shunts' laid courses: read in now, behind the first picture, so one is in long before a learner adds a shunt)
+    void loadShuntCourses();
     // the liver's branches: each a tube from its parent's lane to where it ends, a share of the parent's caliber
     for (const [id, list] of Object.entries(CIRCUIT_TREES)) {
       const parent = NETWORK_BY_ID.get(id);
@@ -217,6 +221,8 @@ export class CircuitTubes {
     // past a dozen at once there is no room left to route another clear of the rest (and the search would stall): those stay unrouted
     const room = Math.max(0, 12 - this.routed.size), fresh = want.filter((id) => !this.routed.has(id)).slice(0, room);
     if (!fresh.length) return [];
+    // (the body courses come in their own chunk, asked for as the scene is built: until they are in, nothing is routed, and the next engine frame asks again)
+    if (!shuntCoursesReady()) { void loadShuntCourses(); return []; }
     const lines: [number, number][][] = Object.values(CIRCUIT_COURSE_D).map((d) => courseOf(d));
     for (const list of Object.values(CIRCUIT_TREES)) for (const b of list) lines.push(courseOf(b.d));
     const router = createRouter({ lines, stations: ROUTER_STATIONS.map((p) => [p[0], p[1]]), bounds: [VB_CIRC[0], 100, VB_CIRC[0] + VB_CIRC[2], VB_CIRC[1] + VB_CIRC[3] + 10] });
@@ -233,7 +239,15 @@ export class CircuitTubes {
       const e = edgeById.get(id)!, dmm = open[id]!, radius = radiusOf(widthPx(e, dmm)), body = customShuntCourse(id, radius);
       if (!body) continue;
       for (const old of this.entries) if (old.id === id) old.dead = true;
-      this.add(id, 'custom', id, dense, radius, e.portal ? 'portal' : 'sys', dmm, 0, body.pts, undefined, undefined, undefined, undefined, customEnds(id, dmm) ?? undefined);
+      const made = this.add(id, 'custom', id, dense, radius, e.portal ? 'portal' : 'sys', dmm, 0, body.pts, undefined, undefined, undefined, undefined, customEnds(id, dmm) ?? undefined);
+      // its opacity eases along it from the opacity of the vein it leaves to that of the vein it joins, as drawn where it lands (Mohammad, 11 Dec: "if a shunt starts from a vessel
+      // that's full shown and ends in a vessel that has a 50% faded the shunt should ... transition to 50% faded as it traverses"): never a solid end in a faded vein
+      const a0 = landingAlpha(body.hosts[0], body.ends[0]), a1 = landingAlpha(body.hosts[1], body.ends[1]);
+      if (Math.min(a0, a1) < 0.999) made.obj.setTipFade({ mode: 1, from: 0, to: 1, a0, a1, keep: false });
+      // its stent: a braid of black wire from end to end, a radius and a half in from each (11 Dec: "mock stents for all those shunts (different than TIPS stents) like black wire
+      // stents"; TIPS and DIPS keep the gold covered stent, a sewn shunt has none: "And surgical shunts no stents")
+      const inset = Math.min(0.2, (BRAID_INSET_R * radius) / Math.max(made.lens?.[0] ?? 1, 1e-6));
+      made.obj.setBraid(1, inset, 1 - inset, BRAID_PITCH_R);
       done.push(id);
     }
     return done;

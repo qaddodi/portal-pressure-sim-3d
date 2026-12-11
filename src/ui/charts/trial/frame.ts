@@ -4,6 +4,7 @@ import { measure } from '../measure.ts';
 import { look } from '../looks.ts';
 import type { Frame, Shape } from '../scene.ts';
 import { trialLayout, pressureLayout, trialWords, TONE } from './model.ts';
+import { pairLayout, pairWords, type PairOpts } from './pair.ts';
 import { type TrialLayout, type Fit, type Trial, type TrialOpts, type TrialPressure } from './model.ts';
 
 /** The HVPG scale with no trial under it (the Treatment slides' beta-blocker cards). */
@@ -13,6 +14,11 @@ export function pressureFrame(p: TrialPressure, c: ChartCtx): Frame {
 }
 export function trialFrame(t: Trial, fit: Fit | null, c: ChartCtx, opts: TrialOpts = {}): Frame {
   return frameOf(trialLayout(t, Math.max(160, c.w), c.type.sm, measure, fit, opts), c, trialWords(t, fit));
+}
+
+/** Two trials side by side in the same rows (tool kind 'trialpair'). */
+export function pairFrame(a: Trial, b: Trial, c: ChartCtx, opts: PairOpts = {}): Frame {
+  return frameOf(pairLayout(a, b, Math.max(160, c.w), c.type.sm, measure, opts), c, pairWords(a, b, opts));
 }
 
 function frameOf(L: TrialLayout, c: ChartCtx, label: string): Frame {
