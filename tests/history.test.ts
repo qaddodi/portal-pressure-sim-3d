@@ -29,10 +29,19 @@ test('the history talk is a built-in talk: listed with its count, loaded by the 
     if (s.id === 'summary') { assert.ok(!s.interact, 'the summary only shows'); continue; }
     assert.ok(s.interact, `${s.id} asks first`);
     assert.deepEqual(interactProblems(s.interact, ids), [], s.id);
+    // (Mohammad, 11 Dec: "make it multiple choice not slider": four answers to pick from, never a slider)
+    const c = s.interact!.commit;
+    assert.equal(c.kind, 'choose', `${s.id}: a choice, not a slider`);
+    assert.equal(c.kind === 'choose' ? c.options.length : 0, 4, `${s.id}: four answers`);
     const t = s.tool as Record<string, unknown> | undefined;
     assert.equal(t?.kind, 'study', `${s.id}: one paper on its card`);
     assert.deepEqual(studyProblems(t), [], s.id);
     assert.match(String(t!.pmid ?? ''), /^\d{6,9}$/, `${s.id}: the PubMed record the card was read from`);
+    assert.ok(t!.result, `${s.id}: the finding as numbers, shown large on the card and in the reveal`);
+    // (the card carries the finding: the slide's words under it do not say its numbers again)
+    for (const n of (t!.result as { numbers: { value: string }[] }).numbers) {
+      if (/%/.test(n.value) || / of /.test(n.value)) assert.ok(!String(s.line ?? '').includes(n.value), `${s.id}: the slide's words repeat ${n.value}`);
+    }
   }
 });
 
