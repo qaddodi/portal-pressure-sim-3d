@@ -131,6 +131,8 @@ export class SinusoidView {
 
   private static readonly ALIAS: Record<string, string> = { '--sv-gl-bile': '--bile-duct', '--sv-gl-albumin': ALBUMIN_TOKENS.fill };
   private static readonly FIXED: Record<string, string> = { '--sv-gl-shade': '#2A2430' };
+  /** Resolves the look's tokens now (cached app-wide by look), so the palette's first read after it does not: the sinusoid's background catch-up reads them as a step of their own. */
+  warmTokens(): void { paletteOf(this.look); }
   private token(n: string, d?: string): string {
     const p = paletteOf(this.look);
     if (p.has(n.slice(2))) return n;

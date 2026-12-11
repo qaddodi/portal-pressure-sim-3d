@@ -96,7 +96,8 @@ test('the idle slices prime the lobule and the sinusoid hidden, so the first sho
   const sc = sceneSource();
   assert.match(sc, /this\.micro\.lobule\.update\(true, 0, 0, 1, true\)/);
   assert.match(sc, /this\.micro\.lobule\.primeCells\(\)/);
-  assert.match(sc, /this\.micro\.sinus\.update\(true, 1, true, up\)/);
+  // (the sinusoid: one keyed piece of its catch-up a slice, then its first frame; tests/sinusoid-first-frame.test.ts holds that the shown frames then build nothing)
+  assert.match(sc, /if \(!sin\.catchUpStep\(\)\)[^\n]*\n\s+else \{[^\n]*sin\.update\(true, 1, true\)/);
   assert.match(sc, /get microPrimedNow/);
 });
 

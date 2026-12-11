@@ -128,15 +128,16 @@ test('with a weld plan laid in (the device\'s path), the lobule\'s steps stay in
 test('the priming is steps of its own: the lobule\'s tiles in several, the sinusoid\'s tail a keyed piece a step, and the scene is primed once they end', () => {
   const sc = new CelScene();
   let tileSteps = 0, tailSteps = 0;
-  const cells = Lobule3D.prototype.primeCells, upd = Sinusoid3D.prototype.update;
+  const cells = Lobule3D.prototype.primeCells, up = Sinusoid3D.prototype.catchUpStep;
   Lobule3D.prototype.primeCells = function (this: InstanceType<typeof Lobule3D>) { const r = cells.call(this); if (!r) tileSteps++; return r; };
-  Sinusoid3D.prototype.update = function (this: InstanceType<typeof Sinusoid3D>, on: boolean, rate?: number, force?: boolean, upTo?: number) { if (upTo != null && upTo < 9) tailSteps++; return upd.call(this, on, rate, force, upTo); };
+  // (the sinusoid's priming is its catch-up, a keyed piece a step: Sinusoid3D.catchUpStep)
+  Sinusoid3D.prototype.catchUpStep = function (this: InstanceType<typeof Sinusoid3D>) { const r = up.call(this); if (!r) tailSteps++; return r; };
   try {
     let n = 0;
     while (!(sc as unknown as { microStep(): boolean }).microStep()) if (++n > 20000) assert.fail('the priming never ended');
-  } finally { Lobule3D.prototype.primeCells = cells; Sinusoid3D.prototype.update = upd; }
+  } finally { Lobule3D.prototype.primeCells = cells; Sinusoid3D.prototype.catchUpStep = up; }
   assert.ok(tileSteps >= 5, `the tiles took ${tileSteps} steps (they were one)`);
-  assert.equal(tailSteps, 4, 'the sinusoid\'s tail: the tail, the colours, the stellate cell\'s, the rest');
+  assert.ok(tailSteps >= 10, `the sinusoid's tokens, palette, tail, colours, wall, pores and Kupffer cell took ${tailSteps} steps`);
   assert.ok(sc.microPrimedNow);
 });
 

@@ -850,8 +850,8 @@ export class MeshBuilder {
   // Before, a frame allocated about 750 KB of arrays in the Sinusoid view (iPhone ?perf 058a1e1d: pauses of 61 to 96 ms in the camera phase).
   // `settle` cuts the arrays to what was written, before they are read.
   private reusing = false; private rp = 0; private rc = 0; private ri = 0;
-  /** Empties the builder to be filled again, over the same arrays. */
-  reset(): this { this.reusing = true; this.rp = 0; this.rc = 0; this.ri = 0; return this; }
+  /** Empties the builder to be filled again, over the same arrays (`aux` and `aux2` are pushed to by their callers, so they start again empty). */
+  reset(): this { this.reusing = true; this.rp = 0; this.rc = 0; this.ri = 0; this.aux.length = 0; this.aux2.length = 0; return this; }
   private settle(): void {
     if (!this.reusing) return;
     if (this.p.length !== this.rp) { this.p.length = this.rp; this.n.length = this.rp; }

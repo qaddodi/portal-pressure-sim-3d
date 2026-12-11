@@ -35,12 +35,15 @@ function primed(): { flat: any; s3: any; n: Record<string, number>; now: () => n
   let t = 1000;
   flat.update(t); s3.update(true, 1);
   const n: Record<string, number> = { tail: 0, wall: 0, colour: 0, bores: 0, life: 0 };
-  for (const [m, k] of [['buildTail', 'tail'], ['paintWall', 'wall'], ['colour', 'colour']] as const) {
+  // (a tail built whole in a frame, or a step at a time by the catch-up: each counted once, as it begins)
+  const ts = s3.tailSteps.bind(s3); s3.tailSteps = function* () { n.tail!++; yield* ts(); };
+  for (const [m, k] of [['paintWall', 'wall'], ['colour', 'colour']] as const) {
     const f = s3[m].bind(s3); s3[m] = (...a: unknown[]) => { n[k]!++; return f(...a); };
   }
   const bores = s3.bores.geometry;
-  const sp = s3.stepPores.bind(s3);
-  s3.stepPores = (p: number) => { const a = bores.getAttribute('position'), v = a?.version; sp(p); const b = bores.getAttribute('position'); if (b !== a || b?.version !== v) n.bores!++; };
+  // (the pores bored whole in a frame (stepPores) or a part a step by the catch-up: both run poreSteps)
+  const sp = s3.poreSteps.bind(s3);
+  s3.poreSteps = function* (p: number) { const a = bores.getAttribute('position'), v = a?.version; yield* sp(p); const b = bores.getAttribute('position'); if (b !== a || b?.version !== v) n.bores!++; };
   const sl = s3.stepLife.bind(s3); s3.stepLife = (force?: boolean) => { if (force) n.life!++; sl(force); };
   return { flat, s3, n, now: () => (t += 16) };
 }

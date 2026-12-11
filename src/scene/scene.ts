@@ -151,7 +151,6 @@ export class CelScene {
   primeSnapped = false;
   /** The first Lobule plate has been asked of the worker (parts/micro.ts microStep). */
   plateAsked = false;
-  primeSinusAt = 0;
   onMicroBuilt: (() => void) | null = null;
   /** Called once the micro views are built AND primed: the page then sends every geometry no frame has drawn yet (the two views, the Circuit's tubes, skins and map) to the GPU, one per idle slice (materials/warm.ts GeometryUploader). */
   onMicroPrimed: (() => void) | null = null;

@@ -238,10 +238,10 @@ export const groundStays = (body: number): number => {
 };
 
 /** Whether two colour arrays hold the same floats. */
-/** The priming's ink steps end every this many vertices plus one (8192 vertices; a step was 7 ms at most in node under Blood origin). */
-const INK_YIELD = 8191;
-/** Under the lane lenses (Blood origin, First pass) a vertex is a melted stream pick (lobule/ink-pick.ts), about 0.8 us in node: a step is 2048 vertices (about 2 ms), or 512 skin vertices. */
-const INK_YIELD_LANES = 2048;
+/** The priming's ink steps end every this many vertices plus one (4096 vertices: 8192 was 4.1 to 4.6 ms in node's step walk, over its 4 ms cap). */
+const INK_YIELD = 4095;
+/** Under the lane lenses (Blood origin, First pass) a vertex is a melted stream pick (lobule/ink-pick.ts), about 0.8 us in node: a step is 1024 vertices (about 1 ms), or 256 skin vertices. */
+const INK_YIELD_LANES = 1024;
 /** The clock's tag for the frame that lays the ink worker's colours in. */
 const INK_TAG = 'lobule-ink';
 function sameFloats(a: Float32Array, b: Float32Array): boolean {

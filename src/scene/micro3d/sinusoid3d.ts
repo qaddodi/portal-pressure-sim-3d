@@ -14,7 +14,7 @@
 // (cel3d.ts), and only the albumin, the red cells and the fenestrae's gap table are rewritten while the view is up.
 import { ORDER } from '../compositor.ts';
 import { whenQuiet, type QuietJob } from '../../clock/idle.ts';
-import { Color, DataTexture, Float32BufferAttribute, Group, Matrix4, NearestFilter, RGBAFormat, UnsignedByteType, Vector3, Vector4, type ShaderMaterial } from 'three';
+import { BufferAttribute, Color, DataTexture, Float32BufferAttribute, Group, Matrix4, NearestFilter, RGBAFormat, UnsignedByteType, Vector3, Vector4, type ShaderMaterial } from 'three';
 import type { CelShared } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
 import type { SinusoidView } from '../sinusoid/view.ts';
@@ -45,6 +45,8 @@ export const tailKey = (S: { act: number }): string => `${q64(S.act)}`;
 const poreKey = (por: number): number => Math.round(Math.max(0, Math.min(1, por)) * 1024);
 /** A slice of the background slot for the sinusoid's catch-up (several pieces a slice while they are small). */
 const CATCH_UP_MS = 6;
+/** The wall's colours are painted in runs of this many vertices, a step each, by the background catch-up. */
+const WALL_RUN = 16_384;
 export const REACH = 200;
 /** The traffic runs this far each way (µm): past the ends' blur, short of the scene's ends, so its density stays 2D's. */
 export const TRAFFIC_REACH = 150;
@@ -161,6 +163,8 @@ const deep = (a: RGB, k = 0.48): [number, number, number] => mul3(a, k);
 interface Flat {
   cur: { por: number; col: number; bm: number; mv: number; act: number; lum: number; pinch: number; v: number; filt: number; prot: number; hct: number };
   pal: { palette(dark: boolean): Record<string, unknown> };
+  /** Resolves the look's tokens now (SinusoidView.warmTokens). */
+  warmTokens(): void;
   traffic: { pts: Float32Array; readonly flowX: number; readonly lymX: number };
   geo: { xs: number; xk: number; pores: Pore[][] };
   g: { halfW(x: number): number; disseW(x: number): number; wallIn(x: number): number; hepIn(x: number): number };
@@ -392,17 +396,21 @@ export class Sinusoid3D {
     //  A dive that sees it before the slot is done builds the rest here, as before)
     if (!force && this.fade.value <= 0 && this.keyedDue(P)) { this.askCatchUp(); return changed; }
     const key = shapeKey(S, f.geo.xk);
-    if (key !== this.builtKey) { this.builtKey = key; this.tailKey = tailKey(S); this.buildTail(); this.kupT = Number.NaN; this.stepLife(true); this.gapKey = -1; }
-    else if (tailKey(S) !== this.tailKey) { this.tailKey = tailKey(S); this.buildTail(); }
+    if (key !== this.builtKey) { this.builtKey = key; this.tailKey = tailKey(S); this.tailGen = null; this.buildTail(); this.kupT = Number.NaN; this.stepLife(true); this.gapKey = -1; }
+    else if (tailKey(S) !== this.tailKey) { this.tailKey = tailKey(S); this.tailGen = null; this.buildTail(); }
+    else if (this.tailGen) { while (!this.tailGen.next().done); this.tailGen = null; }   // (what the background catch-up had still to build)
     if (upTo < 2) return changed;   // (the idle priming does one piece a step, `upTo` 1..4: each piece is keyed, so the next call skips what is done and nothing is built twice)
     // (the colours are the palette's: the stellate cell's activation tints only the stellate cell, `colourHsc`; before, an activation different from the one the idle priming saw repainted the whole wall's
     //  per-vertex colours inside the first shown frame, 8 ms on a laptop, 100 ms and more on an iPhone)
+    if (this.wallGen) { while (!this.wallGen.next().done); this.wallGen = null; }   // (what the background catch-up had still to paint)
     const lk = this.lookOf(P);
     if (lk !== this.lookKey) { this.lookKey = lk; this.look = f.look; this.hscKey = -1; this.colour(P); }
+    else if (this.wallOf(P) !== this.wallKey) { this.lastPal = P; this.wallKey = this.wallOf(P); this.paintWall(); }   // (the catch-up's colours left the wall to a step of its own)
     if (upTo < 3) return changed;
     const ak = q(S.act);
     if (ak !== this.hscKey) { this.hscKey = ak; this.colourHsc(P, S.act); }
     if (upTo < 4) return changed;
+    if (this.poreGen) { while (!this.poreGen.next().done); this.poreGen = null; }   // (the pores the background catch-up was still boring)
     this.stepPores(S.por);
     this.stepLife();
     this.stepAlbumin();
@@ -414,12 +422,16 @@ export class Sinusoid3D {
   }
 
   private palOf(dark: boolean): Pal { return this.flat.pal.palette(dark) as unknown as Pal; }
+  private wallOf(P: Pal): string { return `${P.cEndo.join(',')}|${P.cEndoS.join(',')}`; }
+  /** The tail the catch-up is building a step at a time (tailSteps), null when none is. */
+  private tailGen: Generator<void> | null = null;
   private lookOf(P: Pal): string { return `${this.flat.look}|${P.cLumen.join(',')}|${P.cLymph.join(',')}`; }
   /** A keyed piece update() would build now (its keys against the state and the palette). */
   private keyedDue(P: Pal): boolean {
     const f = this.flat, S = f.cur;
-    return shapeKey(S, f.geo.xk) !== this.builtKey || tailKey(S) !== this.tailKey || this.lookOf(P) !== this.lookKey || q64(S.act) !== this.hscKey
-      || poreKey(S.por) !== this.gapKey || Number.isNaN(this.kupT);
+    return shapeKey(S, f.geo.xk) !== this.builtKey || tailKey(S) !== this.tailKey || this.tailGen !== null || this.wallGen !== null || this.poreGen !== null
+      || this.lookOf(P) !== this.lookKey || this.wallOf(P) !== this.wallKey
+      || q64(S.act) !== this.hscKey || poreKey(S.por) !== this.gapKey || Number.isNaN(this.kupT);
   }
   private catchUpJob: QuietJob | null = null;
   private disposed = false;
@@ -432,18 +444,39 @@ export class Sinusoid3D {
   /** One keyed piece of what the first shown frame would build, built while the sinusoid cannot be seen (the same calls update() makes, one a step); true when none is left. */
   catchUpStep(): boolean {
     if (this.disposed || !this.shapeReady) return true;
-    const f = this.flat, S = f.cur, P = this.palOf(LOOKS[f.look].scheme === 'dark');
+    const f = this.flat, S = f.cur, dark = LOOKS[f.look].scheme === 'dark';
     const key = shapeKey(S, f.geo.xk);
-    if (key !== this.builtKey) { this.builtKey = key; this.tailKey = tailKey(S); this.buildTail(); this.kupT = Number.NaN; this.gapKey = -1; return false; }
-    if (tailKey(S) !== this.tailKey) { this.tailKey = tailKey(S); this.buildTail(); return false; }
-    const lk = this.lookOf(P);
-    if (lk !== this.lookKey) { this.lookKey = lk; this.look = f.look; this.hscKey = -1; this.colour(P); return false; }
+    if (key !== this.builtKey) {
+      this.builtKey = key; this.tailKey = tailKey(S); this.tailGen = this.tailSteps(); this.kupT = Number.NaN; this.gapKey = -1;
+      // (the look's tokens, then the palette, each read alone, a step of its own: the first read of a look resolves every token of it (ui/charts/palette.ts paletteOf), 3 to 3.6 ms in node,
+      //  and the palette's own colours from them 0.6 ms; together with the tail's first part they were a 4 to 5 ms step in the step walk)
+      this.caughtUp = 'look tokens'; this.flat.warmTokens(); this.palDue = true; return false;
+    }
+    else if (tailKey(S) !== this.tailKey) { this.tailKey = tailKey(S); this.tailGen = this.tailSteps(); }
+    if (this.palDue) { this.palDue = false; this.caughtUp = 'palette'; this.palOf(dark); return false; }
+    this.caughtUp = 'stellate cell and collagen';
+    if (this.tailGen) { if (this.tailGen.next().done) this.tailGen = null; return false; }   // (the tail a part a step)
+    const P = this.palOf(dark), lk = this.lookOf(P);
+    this.caughtUp = 'colours';
+    if (lk !== this.lookKey) { this.lookKey = lk; this.look = f.look; this.hscKey = -1; this.colour(P, false); return false; }
+    this.caughtUp = 'wall colours';
+    if (this.wallOf(P) !== this.wallKey) { this.lastPal = P; this.wallKey = this.wallOf(P); this.wallGen = this.paintWallSteps(); }
+    if (this.wallGen) { if (this.wallGen.next().done) this.wallGen = null; return false; }   // (the wall a run a step)
+    this.caughtUp = 'stellate cell colour';
     const ak = q64(S.act);
     if (ak !== this.hscKey) { this.hscKey = ak; this.colourHsc(P, S.act); return false; }
-    if (poreKey(S.por) !== this.gapKey) { this.stepPores(S.por); return false; }
-    if (Number.isNaN(this.kupT)) this.stepLife(true);
+    this.caughtUp = 'pores';
+    if (poreKey(S.por) !== this.gapKey) this.poreGen = this.poreSteps(S.por);
+    if (this.poreGen) { if (this.poreGen.next().done) this.poreGen = null; return false; }   // (a side a step, then the bores' mesh)
+    this.caughtUp = 'Kupffer cell';
+    if (Number.isNaN(this.kupT)) { this.stepLife(true); return false; }
+    this.caughtUp = '';
     return true;
   }
+  /** Whether the catch-up's next step reads the palette (after the look's tokens). */
+  private palDue = false;
+  /** What the last catchUpStep built (the background slot's label). */
+  caughtUp = '';
 
   // ---- the cells' slow life ----------------------------------------------------------------------------------------------------------
   // (Mohammad 20 Nov 2026: "maybe animate its podocytes. Same for hepatocyte microvilli animate them very slowly". Calm, never a pulse: periods of several seconds, a small reach, each arm and
@@ -515,7 +548,8 @@ export class Sinusoid3D {
 
   // ---- colours -------------------------------------------------------------------------------------------------------------------
 
-  private colour(P: Pal): void {
+  /** `wall`: the wall's vertex colours too, when the lining's colours moved (the background catch-up paints them in a step of their own). */
+  private colour(P: Pal, wall = true): void {
     // the hepatocytes' line: their own colour darkened (2D's cleft tone), run round every microvillus too, the one thin line where two neighbours touch, and the ring round each canaliculus
     // (the ground under the cells takes the same tone: it shows only in that hair of contact and in the round gap; Mohammad 20 Nov 2026: "next to each other and just have like a circular
     // gap around the bile duct between them")
@@ -529,8 +563,8 @@ export class Sinusoid3D {
     // (only the lining's own colours repaint the wall: the blood's, which moves with every pressure step, is the uniform above. Before, each step rewrote and sent
     //  the wall's 58 000 colours, 0.4 ms a step in node and 4.6 ms in the first shown frame)
     this.lastPal = P;
-    const wk = `${P.cEndo.join(',')}|${P.cEndoS.join(',')}`;
-    if (wk !== this.wallKey) { this.wallKey = wk; this.paintWall(); }
+    const wk = this.wallOf(P);
+    if (wall && wk !== this.wallKey) { this.wallKey = wk; this.paintWall(); }
     this.disse.setTint(P.cLymph);
     // (the hepatocytes take the Lobule's granular cytoplasm and N5's mauve nucleus: sinusoid/lens.ts; the villi keep the old cell colour and line)
     const H = hepatocyteLook(this.look);
@@ -561,26 +595,43 @@ export class Sinusoid3D {
 
   /** The wall's colours: per vertex, the lining's colour and the cell's lighter sheet by its share; the blood's, by the fade down the curve, is the shader's
    *  (`lum`, cel3d.ts LUMEN; cf. sinusoid-wall.ts Weights). */
-  private paintWall(): void {
+  private paintWall(): void { this.wallGen = null; for (const _ of this.paintWallSteps()); }
+  /** The wall paint the background catch-up is laying a run at a time (paintWallSteps), null when none is. */
+  private wallGen: Generator<void> | null = null;
+  /** paintWall in runs of WALL_RUN vertices (each `yield` a place the catch-up's step may end: the shell's 55 000 colours were 3 to 4.4 ms in one step, cold, in node). */
+  private *paintWallSteps(): Generator<void> {
     const P = this.lastPal;
     if (!P) return;
     for (const [part, w] of [[this.bead, this.shellW], [this.beadLine, this.cutW]] as const) {
       const col = part.geometry.getAttribute('color');
       if (!col || col.count !== w.cell.length) continue;
-      const a = col.array as Float32Array;
+      const a = col.array as Float32Array, n = w.cell.length;
       // (no array per vertex: a lerp written straight in, mix3(endo, endoS, cell); the shader melts it into the blood's, m + (lumen - m) * lum)
       const e = P.cEndo, es = P.cEndoS;
-      for (let i = 0; i < w.cell.length; i++) {
-        const c = w.cell[i]!;
-        for (let k = 0; k < 3; k++) a[i * 3 + k] = e[k]! + (es[k]! - e[k]!) * c;
+      for (let i0 = 0; i0 < n; i0 += WALL_RUN) {
+        const i1 = Math.min(n, i0 + WALL_RUN);
+        for (let i = i0; i < i1; i++) {
+          const c = w.cell[i]!;
+          for (let k = 0; k < 3; k++) a[i * 3 + k] = e[k]! + (es[k]! - e[k]!) * c;
+        }
+        col.needsUpdate = true;
+        if (i1 < n) yield;
       }
-      col.needsUpdate = true;
     }
   }
 
   // ---- the shapes that follow the state (rebuilt at 1/64 steps of it) ------------------------------------------------------------
 
-  private buildShape(): void { for (const _ of this.shapeSteps()); }
+  private buildShape(): void { for (const _ of this.shapeSteps()); this.shapeBs.clear(); }
+  /** The shapes' builders, kept from one pass to the next while the passes run: every pass lays the same number of vertices, so from the second on each writes over the arrays the first
+   *  grew (MeshBuilder.reset) instead of growing new ones (11 Dec: arrays grown by push to hundreds of thousands, nine times over, were most of a shapes step's 4 to 22 ms in node,
+   *  and of its garbage). Let go once the shapes are ready. */
+  private readonly shapeBs = new Map<string, MeshBuilder>();
+  private shapeB(name: string): MeshBuilder {
+    const b = this.shapeBs.get(name);
+    if (b) return b.reset();
+    const nb = new MeshBuilder(); this.shapeBs.set(name, nb); return nb;
+  }
   /** The shapes' build in sections: each `yield` is a place an idle slice may end (a pass is hundreds of ms on a phone, as one task). */
   private *shapeSteps(): Generator<void> {
     const g = this.shapeG ?? this.flat.g;
@@ -596,8 +647,9 @@ export class Sinusoid3D {
     // the lumen: an open trough, an ellipse across (the lumen's half width wide, Z.trough of it deep)
     {
       // (from the wall's own surface down: the shell (sinusoid-wall.ts) covers the curve up to WALL.phi1 from the cut, so the trough stops where it ends and the two meet exactly)
-      const b = new MeshBuilder(), K = 20, rows: number[] = [], T1 = Math.PI / 2 - WALL.phi1;
+      const b = this.shapeB('trough'), K = 20, rows: number[] = [], T1 = Math.PI / 2 - WALL.phi1;
       for (const x of xs) {
+        if (pace.due()) yield;   // (a step ends between columns: the trough and the far troughs are 8 000 and 19 000 vertices, two and five steps' worth)
         rows.push(b.count);
         const h = g.halfW(x), D = h * Z.trough;
         for (let k = 0; k <= K; k++) {
@@ -614,49 +666,53 @@ export class Sinusoid3D {
     // the wall (sinusoid-wall.ts): the shell round the lumen, its cut, and the nucleus's section on the cut. The colours are weights, painted in paintWall()
     {
       const wx = wallColumns(X0, X1);
-      const sh = new MeshBuilder(), cu = new MeshBuilder(), nu = new MeshBuilder(), shW = newWeights(), cuW = newWeights();
+      const sh = this.shapeB('shell'), cu = this.shapeB('cut'), nu = this.shapeB('nucleus section'), shW = newWeights(), cuW = newWeights();
       for (const side of [-1, 1] as (-1 | 1)[]) {
         yield* buildShellSteps(sh, shW, g, wx, side, 'in', Z.disse, pace);
         yield* buildShellSteps(sh, shW, g, wx, side, 'out', Z.disse, pace);
         buildCut(cu, cuW, g, wx, side);
         const nsd = side < 0 ? SEED.nucUp : SEED.nucDn;
-        for (let n = Math.floor(X0 / 38) - 1; n <= Math.ceil(X1 / 38) + 1; n++) buildNucleusSection(nu, g, side, nucAt(n, nsd));
+        for (let n = Math.floor(X0 / 38) - 1; n <= Math.ceil(X1 / 38) + 1; n++) { if (pace.due()) yield; buildNucleusSection(nu, g, side, nucAt(n, nsd)); }
         if (pace.due()) yield;
       }
       yield* sh.buildSteps(this.bead.geometry, pace); yield* cu.buildSteps(this.beadLine.geometry, pace); yield* nu.buildSteps(this.endoNi.geometry, pace);
       this.shellW = shW; this.cutW = cuW;
       this.bead.geometry.setAttribute('lum', new Float32BufferAttribute(shW.lum, 1));
       if (pace.due()) yield;
-      this.wallKey = ''; this.paintWall();
+      this.wallKey = this.lastPal ? this.wallOf(this.lastPal) : ''; this.paintWall();   // (none yet: painted with the first colours)
       this.gapKey = -1;   // (the bores follow the lumen's width: written again)
     }
     if (pace.due()) yield;
 
     // Disse's floor, each side, and the beyond's (the next sinusoid's Disse and lumen, as flat as 2D draws its repeat)
     {
-      const b = new MeshBuilder();
+      const b = this.shapeB('disse');
       const bandZ = (y0: (x: number) => number, y1: (x: number) => number, z: number) => band(b, xs, y0, y1, z, true);
       for (const s of [-1, 1] as Side[]) {
         bandZ((x) => Y(s * (g.wallIn(x) - 0.1)), (x) => Y(s * (g.hepIn(x) + 1.0)), Z.disse);
+        if (pace.due()) yield;
         // (and under the lining itself, unstreaked: a fenestra is a real gap through the lining, so the space of Disse is what shows in it, never the ground)
         band(b, xs, (x) => Y(s * (g.halfW(x) - 0.1)), (x) => Y(s * (g.wallIn(x) - 0.1)), Z.disse);
         for (let i = 0; i < xs.length * 2; i++) b.aux.push(-1);
+        if (pace.due()) yield;
         // beyond the plate: Disse, the lining, the next lumen, its lining, Disse, then the next plate (flat bands; the next lumen is a shallow trough below)
         for (let r = 0; r < BEYOND; r++) {
           const base = (x: number) => g.hepIn(x) + UM.hep + r * PERIOD;
           bandZ((x) => Y(s * (base(x) - 1.0)), (x) => Y(s * (base(x) + UM.disse + 0.1)), Z.disse);
           bandZ((x) => Y(s * (base(x) + 2 * UM.endo + UM.disse + 2 * UM.lum - 0.1)), (x) => Y(s * (base(x) + PERIOD - UM.hep + 1.0)), Z.disse);
+          if (pace.due()) yield;
         }
       }
       yield* b.buildSteps(this.disse.geometry, pace);
     }
     if (pace.due()) yield;
     {
-      const b = new MeshBuilder();
+      const b = this.shapeB('far trough');
       for (let r = 0; r < BEYOND; r++) for (const s of [-1, 1] as Side[]) {
         const K = r ? 8 : 14;   // (the one past it lies deep in the blur: a coarser trough)
         const rows: number[] = [];
         for (const x of xs) {
+          if (pace.due()) yield;
           rows.push(b.count);
           const mid = g.hepIn(x) + UM.hep + UM.disse + UM.endo + UM.lum + r * PERIOD, h = UM.lum + UM.endo * 0.5, D = h * 0.7;
           for (let k = 0; k <= K; k++) {
@@ -672,7 +728,7 @@ export class Sinusoid3D {
 
     // the plates: hepatocytes as raised tiles (their borders 2D's own bent lines), each with its domed nucleus; the bile canaliculi on the borders
     {
-      const cells = new MeshBuilder(), nuc = new MeshBuilder(), nol = new MeshBuilder(), bile = new MeshBuilder();
+      const cells = this.shapeB('cells'), nuc = this.shapeB('nuclei'), nol = this.shapeB('nucleoli'), bile = this.shapeB('bile');
       const plate = function* (sd: number, s: Side, face: (x: number) => number, far = false, beyond = false): Generator<void> {
         // (beyond: a plate in the blur has no canaliculi, too fine to read there; far: one deep in it keeps its tiles and nuclei, coarser, without the nucleoli: a phone still draws the whole scene)
         const j0 = Math.floor(X0 / CELL) - 1, j1 = Math.ceil(X1 / CELL) + 1;
@@ -733,6 +789,7 @@ export class Sinusoid3D {
   }
   private finishShapes(parts: MicroPart[]): boolean {
     // (the moves are worked out part by part, the wall's fifth-degree fit in chunks of vertices: each call of this method does one of them, and the last one makes the shapes ready)
+    this.shapeBs.clear();
     this.finalGen ??= this.shapeFinalSteps(parts);
     if (!this.finalGen.next().done) return false;
     this.finalGen = null;
@@ -746,50 +803,50 @@ export class Sinusoid3D {
   /** What follows the passes: each part's moves (`dD`, `dH`, the anchored parts' `ax`, the wall's five columns) from the samples the passes took, one part at a time, the wall's polynomial in chunks of FIT_CHUNK vertices. */
   private *shapeFinalSteps(parts: MicroPart[]): Generator<void> {
     const N = SHAPE_NODES.length, p0 = this.shapeSnaps[N + 2]!, pD = this.shapeSnaps[N]!, pR = this.shapeSnaps[N + 1]!, inv = shapeInverse();
+    // (every move is worked out in runs of FIT_CHUNK vertices, a step each, and laid on as it stands, not copied again: a part's whole move in one step was 6 to 8 ms in node, 11 Dec)
+    const runs = function* (n: number, w: number, f: (k0: number, k1: number) => void): Generator<void> {
+      for (let k0 = 0; k0 < n; k0 += FIT_CHUNK * 3) { const k1 = Math.min(n, k0 + FIT_CHUNK * 3); f(k0, k1); meshWork.n += w * (k1 - k0) / 3; yield; }
+    };
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i]!;
       const z = p0[i]!, c = pD[i]!, samples = SHAPE_NODES.map((_, k) => this.shapeSnaps[k]![i]!);
       for (const smp of [c, pR[i]!, ...samples]) if (smp.length !== z.length) throw new Error(`sinusoid shape: ${p.toonMesh.name} changed its vertex count with the state`);
       const second = p === this.bead, dd = new Float32Array(z.length);
-      for (let k = 0; k < z.length; k++) dd[k] = c[k]! - z[k]!;
-      p.geometry.setAttribute('dD', new Float32BufferAttribute(dd, 3));
-      meshWork.n += COPY_W * z.length / 3;
-      yield;   // (a big part's own moves are several steps: its first, the second linear one below, then the anchored one)
+      yield* runs(z.length, COPY_W, (k0, k1) => { for (let k = k0; k < k1; k++) dd[k] = c[k]! - z[k]!; });
+      p.geometry.setAttribute('dD', new BufferAttribute(dd, 3));
       if (!second) {
         // (linear in H: one sample is the whole move)
         const dh = new Float32Array(z.length), a = samples[0]!, n = SHAPE_NODES[0]!;
-        for (let k = 0; k < z.length; k++) dh[k] = (a[k]! - z[k]!) / n;
-        p.geometry.setAttribute('dH', new Float32BufferAttribute(dh, 3));
-        meshWork.n += COPY_W * z.length / 3;
-        yield;
+        yield* runs(z.length, COPY_W, (k0, k1) => { for (let k = k0; k < k1; k++) dh[k] = (a[k]! - z[k]!) / n; });
+        p.geometry.setAttribute('dH', new BufferAttribute(dh, 3));
         if (this.anchored.has(p)) {
           // (the x each vertex follows: its move at H = rest + 1 + RAMP x is its slope times 1 + RAMP times that x)
           const r = pR[i]!, ax = new Float32Array(z.length / 3);
-          for (let k = 0; k < ax.length; k++) {
-            const o = k * 3; let aa = 0, ar = 0;
-            for (let c = 0; c < 3; c++) { aa += dh[o + c]! * dh[o + c]!; ar += dh[o + c]! * (r[o + c]! - z[o + c]!); }
-            ax[k] = aa > 1e-6 ? (ar / aa - 1) / SHAPE_RAMP : z[o]!;
-          }
-          p.geometry.setAttribute('ax', new Float32BufferAttribute(ax, 1));
-          meshWork.n += ax.length / 4;
+          yield* runs(z.length, 0.25, (k0, k1) => {
+            for (let k = k0 / 3; k < k1 / 3; k++) {
+              const o = k * 3; let aa = 0, ar = 0;
+              for (let c = 0; c < 3; c++) { aa += dh[o + c]! * dh[o + c]!; ar += dh[o + c]! * (r[o + c]! - z[o + c]!); }
+              ax[k] = aa > 1e-6 ? (ar / aa - 1) / SHAPE_RAMP : z[o]!;
+            }
+          });
+          p.geometry.setAttribute('ax', new BufferAttribute(ax, 1));
         }
-        yield;
         continue;
       }
       // (the wall's shell lays its columns at equal arc length down an ellipse that scales with H: a polynomial of the fifth degree through the five samples, per vertex)
       const co = [0, 1, 2, 3, 4].map(() => new Float32Array(z.length));
-      for (let k0 = 0; k0 < z.length; k0 += FIT_CHUNK * 3) {
-        const k1 = Math.min(z.length, k0 + FIT_CHUNK * 3);
+      yield* runs(z.length, 1.5, (k0, k1) => {
         for (let k = k0; k < k1; k++) for (let r = 0; r < N; r++) { let v = 0; for (let q = 0; q < N; q++) v += inv[r]![q]! * (samples[q]![k]! - z[k]!); co[r]![k] = v; }
-        meshWork.n += 1.5 * (k1 - k0) / 3;
-        yield;
-      }
-      ['dH', 'dH2', 'dH3', 'dH4', 'dH5'].forEach((nm, r) => p.geometry.setAttribute(nm, new Float32BufferAttribute(co[r]!, 3)));
+      });
+      ['dH', 'dH2', 'dH3', 'dH4', 'dH5'].forEach((nm, r) => p.geometry.setAttribute(nm, new BufferAttribute(co[r]!, 3)));
     }
   }
 
+
   /** The parts that follow the stellate cell's activation and the collagen: the stellate cells, the basement membrane and the fibres in Disse (built after the shapes they lie on). */
-  private buildTail(): void {
+  private buildTail(): void { const t = this.tailSteps(); while (!t.next().done); }
+  /** buildTail in steps (each `yield` a place the background catch-up's step may end): the stellate cells, this one's then its neighbours', the basement membrane, the collagen. */
+  private *tailSteps(): Generator<void> {
     const g = this.flat.g, geo = this.flat.geo, S = this.flat.cur;
     const xs: number[] = [];
     for (let x = -REACH; x <= REACH + 1e-6; x += 1) xs.push(x);
@@ -800,6 +857,7 @@ export class Sinusoid3D {
       const mid = (x: number) => -(g.wallIn(x) + g.disseW(x) * 0.5 + 0.2);
       const body = 5.2 * (1 + 0.35 * a), thick = 1.25 * (1 + 0.45 * a);
       ellipsoid(b, x0, Y(mid(x0) - 0.4 * a), Z.disse + 0.9, body, thick, 1.1 + 0.3 * a, 0, undefined, 48, 12, true, true);
+      yield;
       for (const dir of [-1, 1]) for (const [len, off, r0] of [[22 + 8 * a, 0, 0.62], [12 + 5 * a, -1.0, 0.42]] as [number, number, number][]) {
         const path: [number, number, number][] = [];
         for (let i = 0; i <= 14; i++) {
@@ -809,6 +867,7 @@ export class Sinusoid3D {
         tube(b, path, (i) => lerp(r0 * (1 + 0.3 * a), 0.1, i / 14), undefined, 8, true);
       }
       ellipsoid(bn, x0, Y(mid(x0) - 0.4 * a), Z.disse + 1.25 + 0.25 * a, 2.1, 0.75 * (1 + 0.3 * a), 0.85, 0, undefined, 16, 8);
+      yield;
       // one in each neighbour's Disse too (the next Disse past each plate), activated as this one is, a little smaller, away from this one along the flow
       for (const [s, xo] of [[-1, 21], [1, -27]] as [Side, number][]) {
         const xf = x0 + xo, sc = 0.8, farMid = (x: number) => s * (g.hepIn(x) + UM.hep + UM.disse * 0.5);
@@ -819,19 +878,24 @@ export class Sinusoid3D {
           tube(b, path, (i) => lerp(0.5 * (1 + 0.3 * a), 0.1, i / 12), undefined, 8, true);
         }
         ellipsoid(bn, xf, Y(farMid(xf)), Z.disse + 1.2, 1.7, 0.65 * (1 + 0.3 * a), 0.75, 0, undefined, 14, 8);
+        yield;
       }
       b.build(this.hsc.geometry); bn.build(this.hscN.geometry);
     }
+    yield;
 
     // the basement membrane (cirrhosis): a band on Disse's lining side, shown by its own opacity
     {
       const b = new MeshBuilder();
       for (const s of [-1, 1] as Side[]) band(b, xs, (x) => Y(s * (g.wallIn(x) - 0.05)), (x) => Y(s * (g.wallIn(x) + 0.55)), Z.disse + 0.12);
+      yield;
       // and on the neighbour's lining side of its Disse
       for (const s of [-1, 1] as Side[]) band(b, xs, (x) => Y(s * (g.hepIn(x) + UM.hep + UM.disse - 0.55)), (x) => Y(s * (g.hepIn(x) + UM.hep + UM.disse + 0.05)), Z.disse + 0.12);
+      yield;
       b.build(this.bm.geometry);
     }
 
+    yield;
     // collagen in Disse (capillarization): fibres along it, more and thicker with col
     {
       let n = 0;
@@ -860,7 +924,12 @@ export class Sinusoid3D {
   /** The fenestrae: real gaps through the lining (the bead and its edges, from the lumen to Disse), each as wide as it is open (they close as the lining capillarizes); none under an endothelial
    *  cell's swell. The same slots as the host's (poreAt, its seeds), out past the scene's reach so no stretch of lining is without them. Rewritten only when the open share moves. */
   private readonly boreB = new MeshBuilder();
-  private stepPores(por: number): void {
+  private stepPores(por: number): void { this.poreGen = null; for (const _ of this.poreSteps(por)); }
+  /** The pores the background catch-up is boring a part at a time (poreSteps), null when none is. */
+  private poreGen: Generator<void> | null = null;
+  /** stepPores in parts (each `yield` a place the catch-up's step may end): a quarter of each side's pores, then the bores' mesh
+   *  (the first boring of all was 8.6 to 12 ms in one step, cold, in node). */
+  private *poreSteps(por: number): Generator<void> {
     const key = poreKey(por);
     if (key === this.gapKey) return;
     this.gapKey = key;
@@ -870,6 +939,7 @@ export class Sinusoid3D {
     for (let side = 0; side < 2; side++) {
       const sd = side === 0 ? SEED.poreUp : SEED.poreDn, nsd = side === 0 ? SEED.nucUp : SEED.nucDn;
       for (let j = GAP_X0; j < GAP_X0 + GAP_SLOTS; j++) {
+        if (((j - GAP_X0) & 127) === 127) yield;   // (a quarter of a side's slots a step)
         const p = poreAt(j, sd);
         if (!p) continue;
         const o = poreOpenness(p.th, por);
@@ -881,6 +951,7 @@ export class Sinusoid3D {
         // (the bore itself: the gutter the cut makes and the whole cylinder lower on the curve, as wide as the gap is, from the lumen to the wall's far face)
         if (Math.abs(p.x) <= REACH) buildBore(bb, g, side === 0 ? -1 : 1, p.x, p.w * 0.5 * o);
       }
+      yield;
     }
     bb.build(this.bores.geometry);
     this.gapTex.needsUpdate = true;

@@ -132,10 +132,10 @@ export const microPart = scenePart<CelScene>()({
       }
       else if (!this.micro.sinus.shapeReady) { this.microWhat = 'sinusoid shapes'; this.micro.sinus.prepareShapeStep(); }
       else if (!this.microPrimed2) {   // (the same for the sinusoid's tail, Kupffer cell, pores and colours: one keyed piece a step)
-        const up = ++this.primeSinusAt;
-        this.microWhat = `sinusoid piece ${up}`;
-        this.micro.sinus.update(true, 1, true, up);
-        if (up >= 4) this.microPrimed2 = true;
+        // (each piece the sinusoid's catch-up builds is a step of its own (Sinusoid3D.catchUpStep), then its first frame: "sinusoid piece 1" was the tail and the Kupffer cell together, 9 ms in node)
+        const sin = this.micro.sinus;
+        if (!sin.catchUpStep()) this.microWhat = `sinusoid ${sin.caughtUp}`;
+        else { this.microWhat = 'sinusoid first frame'; sin.update(true, 1, true); this.microPrimed2 = true; }
       }
       // (the Lobule is whole: a dive waiting for it goes now, and what is left, the sinusoid's shapes, is made at the idle slices' own pace, never rushed through the flight)
       if (this.lobuleReadyNow && !this.microPrimedNow && this.heldDive && this.figureView === 'lobule') { this.releaseDive(); return !this.microJob; }
