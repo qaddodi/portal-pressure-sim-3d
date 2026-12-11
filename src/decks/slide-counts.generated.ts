@@ -13,7 +13,7 @@ export const SLIDE_COUNTS: Readonly<Record<string, number>> = {
   "doppler": 12,
   "encephalopathy": 13,
   "endoscopy": 7,
-  "gastric-varices": 14,
+  "gastric-varices": 12,
   "hvpg": 15,
   "hyperdynamic": 10,
   "kidney": 8,
@@ -41,4 +41,7 @@ export const SLIDE_COUNTS: Readonly<Record<string, number>> = {
   "two-lesions": 9,
   "tips-candidacy": 12,
   "tips-complete": 22,
+  "first-tap": 8,
+  "history": 12,
+  "bleed-72h": 10,
 };

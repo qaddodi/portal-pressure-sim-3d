@@ -93,6 +93,11 @@
     "file": "src/ui/talk/controls-run.ts",
     "follows": "echoed by the next frame's params",
     "tick": "adoptFrame"
+   },
+   {
+    "file": "src/ui/patients/steps.ts",
+    "follows": "a kept or given-up volume of a loaded fitted patient; echoed by the next frame's params, then updateParams settles the page copy on the patient's own base",
+    "tick": "adoptFrame"
    }
   ],
   "morph": [

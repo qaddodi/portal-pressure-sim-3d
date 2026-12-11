@@ -46,6 +46,9 @@ export const NO_NORMAL: Readonly<Record<string, string>> = {
   iap: 'the intra-abdominal pressure of tense ascites is shown as it is: this app gives it no cut-off, the abdominal perfusion pressure beside it is the reading the slide draws on',
   aalb: 'the albumin of ascitic fluid has no normal range: the serum–ascites gradient (SAAG, with its own cut-off) is the rated reading',
   rpp: 'no guideline gives the abdominal perfusion pressure a cut-off (kidney-cuts.js)',
+  // (the kidney's two numbers the Tests > Kidney card prints with no normal beside them: docs/approved/kidney-card.md, "Drop the perfusion cut", 7 Dec 2026)
+  renalPerf: 'no guideline gives the renal perfusion pressure a normal range, and the Kidney card prints it as a number only',
+  rbf: 'no guideline gives the renal blood flow a normal range, and the Kidney card prints it as a number only',
   // (the five readings of each stent, TIPS and DIPS)
   ...Object.fromEntries(['tips', 'dips'].flatMap((s) => ['Flow', 'Dp', 'Bench', 'Lumen', 'LocalPct'].map((x) => [s + x, STENT_WHY]))),
 };

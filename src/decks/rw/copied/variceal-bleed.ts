@@ -171,9 +171,10 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "map",
-    "hb",
+    "hr",
     "hbTo",
-    "hr"
+    "renalPerf",
+    "rbf"
    ],
    "key": [
     "hb",
@@ -184,7 +185,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Minutes after the rupture",
    "line": "Minutes later the heart rate is {hr} and the blood pressure has fallen to {map}. The hemoglobin has not moved; it falls to about {hbTo} over hours.",
-   "notes": "Whole blood is lost, red cells and plasma together, so the first hemoglobin is close to normal even in shock. It falls over the next {fact:interval.range-24-to-72-hours} as interstitial fluid and infusions restore the plasma volume (hemodilution). Judge severity by the vital signs, urine output and lactate. Intubate before endoscopy for altered consciousness, as with hepatic encephalopathy, or ongoing hematemesis (Baveno VIII 5.5).",
+   "notes": "Whole blood is lost, red cells and plasma together, so the first hemoglobin is close to normal even in shock. It falls over the next {fact:interval.range-24-to-72-hours} as interstitial fluid and infusions restore the plasma volume (hemodilution). Judge severity by the vital signs, urine output and lactate. Intubate before endoscopy for altered consciousness, as with hepatic encephalopathy, or ongoing hematemesis (Baveno VIII 5.5). The kidney tiles show the cost of the blood loss early: renal perfusion and blood flow fall with the pressure, long before the hemoglobin does.",
    "ask": [
     "A hemoglobin of 13.5 g/dL in a patient with hematemesis and a heart rate of 140/min. Is the bleed small?",
     "No: the hemoglobin lags. The tachycardia indicates a large bleed."
@@ -300,6 +301,19 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
     "found": "Alive at 6 weeks 95% restrictive against 91% liberal (hazard ratio 0.55); further bleeding 10% against 16%. The gradient rose only in the liberal arm.",
     "limit": "No survival benefit in Child–Pugh C (hazard ratio 1.04); the benefit was in Child–Pugh A and B and in ulcer bleeding.",
     "where": "Sant Pau, Barcelona, Spain.",
+    "result": {
+     "what": "Alive at 6 weeks",
+     "numbers": [
+      {
+       "value": "95%",
+       "label": "restrictive (7 g/dL)"
+      },
+      {
+       "value": "91%",
+       "label": "liberal (9 g/dL)"
+      }
+     ]
+    },
     "pmid": "23281973"
    },
    "data": "tiles",

@@ -1,6 +1,6 @@
 # Writing a deck for the 3D app
 
-One way to author a slide, whoever you are and whichever deck it is in. The built-in decks (40 of them), a script you build in the app, and a deck file you import all play through the
+One way to author a slide, whoever you are and whichever deck it is in. The built-in decks (40 of them, and the talks written in 3D), a script you build in the app, and a deck file you import all play through the
 same path and can use the same fields. If a field works on one slide it works on every slide.
 
 This page is checked against the code: `tests/deck-author-guide.test.ts` reads its tables and fails when a field, registry value, API or file it names is not the real one, so edit the page and the code together.
@@ -144,6 +144,21 @@ One record of seven plain facts, written once on the slide's `tool` (`src/decks/
 
 **A new way of asking is a new `commit` kind in `interact.ts` and one branch in `src/ui/cards/InteractControls.tsx`. It is never a new slide field.**
 
+## Adding a talk written in 3D
+
+A talk with no 2D deck behind it (the first, 11 Dec 2026: The first paracentesis) is one file in `src/decks/nw/`, a deck in the same shape as the copied ones, played by the same path. Six places agree:
+
+| Touch | Where |
+|---|---|
+| the deck | `src/decks/nw/<id>.ts`, exported through `expandFactsIn` |
+| its loader | `NW_LOADERS` in `src/decks/nw/raw.ts` |
+| its menu row and topic | `UI.decks` and a topic of `UI.topics` in `src/ui/strings.generated.ts`; its heading in `SECTIONS` (`src/ui/menu/library.ts`) |
+| its say lines | `src/decks/nw/say.ts` |
+| its slide count | `node scripts/gen-slide-counts.mjs` |
+| its own test | `tests/<id>.test.ts`: its slide count, its asks, and that every card mounts |
+
+The deck counts in the tests read `40 + NW_IDS.length`, so a new talk changes no other test's number.
+
 ## Adding a slide to a built-in deck
 
 A slide the 2D deck never had (the five stain slides on 30 Nov, PARTO and CARTO on 2 Dec) is written into the deck's file in the order it plays, and then **five places must agree**. Each is read by a test, so a missed one fails and says which:
@@ -205,6 +220,19 @@ After a deck's words or numbers change, rebake its charts: `node scripts/bake-ch
 | `runFeature` | `src/ui/shell/features.ts` |
 | `showRows` | `src/ui/shell/show-rows.ts` |
 | `occlusionOf` | `src/scene/procedures/copied/procedure-names.js` |
+
+## The kidney tiles (built 11 Dec 2026, used by no slide yet)
+
+A slide's `tiles` may list four kidney readings, from the engine's kidney record (`metrics.kidney`, carried in each state's fingerprint; the same numbers Tests > Kidney prints):
+
+| key | name (short) | unit | word and bar |
+|---|---|---|---|
+| `una` | Urine sodium (Urine Na) | mmol/day | "Retaining" under 75, "Meets target" from 75 (the balance target is 78, the Kidney card allows 3 either side); bar ticks at 75 |
+| `renin` | Renin | × normal | "Normal" within 0.9 to 1.1, "Raised" above, "Low" (gray) below; ticks at 0.9 and 1.1 |
+| `renalPerf` | Renal perfusion pressure (Renal perfusion) | mmHg | number only, plain track: renal artery less renal vein, not the APP tile (`rpp`) |
+| `rbf` | Renal blood flow (Renal flow) | L/min | number only, plain track |
+
+They read like every other tile: `tiles: ['una', 'renin']`, `key`, `delta` all work. The decompensated preset reads 78 on its diuretic; turn the diuretic off and the numbers move at once and over the days (urine sodium 22 on the instant, 26 at day 1, 70 at day 30; renin 6.0, 5.3, 2.6), and a TIPS lifts urine sodium to 103 on day 1 and lets renin fall to 1.7 by day 30. Tests: `tests/kidney-tile.test.ts`.
 
 ## Checks to run
 

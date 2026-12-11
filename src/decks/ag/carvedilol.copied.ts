@@ -282,7 +282,9 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "asc",
-    "varix"
+    "varix",
+    "renin",
+    "una"
    ],
    "key": [
     "varix"
@@ -292,7 +294,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Ascites and large varices on carvedilol: stop it?",
    "line": "Six years in, four on carvedilol, she has {asc} of ascites and varices of {varix}. The ascites came despite carvedilol; Baveno VIII still advises it, to prevent a first bleed, while her blood pressure holds. Persistent systolic pressure {fact:carvedilol.hold.sbp}, mean arterial pressure {fact:carvedilol.hold.map} or HRS-AKI calls for a lower dose or stopping it, and it is restarted once these recover.",
-   "notes": "Source: Baveno VIII 4.4; AASLD 2024. Carvedilol also lowers the risk of ascites-related complications, and it is preferred over the other nonselective beta-blockers. AASLD 2024 adds that these drugs are safe and probably beneficial in ascites, but a systolic blood pressure {fact:carvedilol.hold.sbp} may abolish the survival benefit, so blood pressure is checked at every visit. Ascites is her first decompensation, and from here she should also be considered for liver transplantation (Baveno VIII 4.3).",
+   "notes": "Source: Baveno VIII 4.4; AASLD 2024. Carvedilol also lowers the risk of ascites-related complications, and it is preferred over the other nonselective beta-blockers. AASLD 2024 adds that these drugs are safe and probably beneficial in ascites, but a systolic blood pressure {fact:carvedilol.hold.sbp} may abolish the survival benefit, so blood pressure is checked at every visit. The renin and urine sodium tiles show what her kidney is doing about the ascites. Ascites is her first decompensation, and from here she should also be considered for liver transplantation (Baveno VIII 4.3).",
    "ask": [
     "Does ascites mean stopping carvedilol?",
     "No. With ascites and varices it is still recommended, and the dose is reduced only for hypotension or HRS-AKI."
@@ -308,7 +310,9 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "map",
-    "rpp"
+    "rpp",
+    "renalPerf",
+    "rbf"
    ],
    "key": [
     "map"
@@ -326,7 +330,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A large bleed, and carvedilol's limits",
    "line": "After 1.3 L of blood loss her blood pressure is {map} and her heart rate rises. The rail marks Baveno VIII 4.6's two thresholds: systolic {fact:carvedilol.hold.sbp|pill}, MAP {fact:carvedilol.hold.map|pill}.",
-   "notes": "Source: Baveno VIII 4.6. The rail shows her blood pressure as a bar from diastolic to systolic with a dot at the MAP. Either one is enough. Hemorrhage narrows the pulse pressure as stroke volume falls. HRS-AKI comes on the next slide. Carvedilol is still on in the model here. Infection and overdiuresis can cause the same hypotension.",
+   "notes": "Source: Baveno VIII 4.6. The rail shows her blood pressure as a bar from diastolic to systolic with a dot at the MAP. Either one is enough. Hemorrhage narrows the pulse pressure as stroke volume falls. HRS-AKI comes on the next slide. The kidney tiles show why a large bleed puts the kidney at risk: its perfusion pressure and blood flow fall with the blood pressure. Carvedilol is still on in the model here. Infection and overdiuresis can cause the same hypotension.",
    "ask": [
     "What blood pressure thresholds call for holding carvedilol?",
     "A systolic blood pressure {fact:carvedilol.hold.sbp} or a MAP {fact:carvedilol.hold.map} (Baveno VIII 4.6)."

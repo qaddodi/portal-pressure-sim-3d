@@ -271,6 +271,19 @@ const DECK_DATA: CopiedDeck = {
     "found": "The HVPG fell 20% or more in 25: 2 of them rebled, against 23 of the other 44. None of the 8 who reached 12 mmHg or less rebled.",
     "limit": "A cohort, not a trial: it links the HVPG response to rebleeding, and does not show that changing the drug lowers the rebleeding.",
     "where": "Barcelona, Spain.",
+    "result": {
+     "what": "Rebled within the study",
+     "numbers": [
+      {
+       "value": "2 of 25",
+       "label": "HVPG fell 20% or more"
+      },
+      {
+       "value": "23 of 44",
+       "label": "it did not"
+      }
+     ]
+    },
     "pmid": "7564785"
    },
    "data": "tiles",

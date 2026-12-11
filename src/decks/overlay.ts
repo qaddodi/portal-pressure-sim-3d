@@ -71,12 +71,22 @@ const INTERACT: Readonly<Record<string, Interact>> = expandFactsIn({
   },
   // the two papers Mohammad picked for the study card (11 Dec 2026): the room guesses the paper's share, then the card says what the paper found
   'next-bleed/nsbb-paper': {
-    prompt: 'In 69 patients on propranolol after a bleed, the HVPG had fallen 20% or more at 3 months in 25. What share of those 25 had rebled by year 3?',
-    commit: { kind: 'predict', answer: 9, min: 0, max: 100, step: 1, unit: '%' },
+    prompt: 'In 69 patients on propranolol after a bleed, the HVPG had fallen 20% or more at 3 months in 25. What share of those 25 rebled over the next two years?',
+    commit: { kind: 'choose', options: [
+      { text: 'Almost none: about 1 in 12', right: true, why: '2 of the 25 rebled, against 23 of the 44 whose HVPG fell less (Feu 1995).' },
+      { text: 'About 1 in 4', why: 'Fewer than that: 2 of the 25 rebled, against 23 of the 44 whose HVPG fell less (Feu 1995).' },
+      { text: 'About 1 in 2', why: 'That is closer to the patients whose HVPG fell less: 23 of 44 rebled (Feu 1995).' },
+      { text: 'Most of them', why: 'The reverse: 2 of the 25 rebled, and 23 of the 44 whose HVPG fell less (Feu 1995).' },
+    ] },
   },
   'variceal-bleed/blood-paper': {
     prompt: 'In 921 patients with severe upper gastrointestinal bleeding, transfusing below 7 g/dL was set against below 9. What share of the restrictive group was alive at 6 weeks?',
-    commit: { kind: 'predict', answer: 95, min: 70, max: 100, step: 1, unit: '%' },
+    commit: { kind: 'choose', options: [
+      { text: 'About 80%', why: 'Higher: 95% of the restrictive group were alive at 6 weeks, against 91% of the liberal group (Villanueva 2013).' },
+      { text: 'About 88%', why: 'Higher: 95% of the restrictive group were alive at 6 weeks, against 91% of the liberal group (Villanueva 2013).' },
+      { text: 'About 95%', right: true, why: '95% of the restrictive group were alive at 6 weeks, against 91% of the liberal group (Villanueva 2013).' },
+      { text: 'About 99%', why: 'Lower: 95% of the restrictive group were alive at 6 weeks, against 91% of the liberal group (Villanueva 2013).' },
+    ] },
   },
   'ten-years/y2-lsm': {
     prompt: 'Year 2. His LSM is now past the rule-in line for non-obese MASLD. Measure the HVPG first, or start carvedilol?',
@@ -256,7 +266,7 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'ascites/path-asc-2': 'Without a TIPS, the algorithm takes other branches',
   'carvedilol/ascites-2': 'When to reduce or stop carvedilol',
   'day/breath-2': 'Breathing moves the portal pressure, not the HVPG',
-  'gastric-varices/brto-2': 'After BRTO, esophageal varices can grow',
+  'gastric-varices/brto-2': 'What do we watch for after BRTO?',
   'gastric-varices/summary': 'Gastric varices: before treatment, and a TIPS',
   'gastric-varices/summary-2': 'Gastric varices: BRTO, if a TIPS is contraindicated',
   'gastric-varices/summary-3': 'Splenic vein thrombosis: coils with cyanoacrylate',

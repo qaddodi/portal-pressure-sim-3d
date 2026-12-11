@@ -251,11 +251,9 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     tips: 'Glue controls the bleeding, and the TIPS prevents the next one. The PPG falls and the fundal varix shrinks.',
     brto: 'When a TIPS is not suitable and there is a gastrorenal shunt,'
       + ' balloon-occluded retrograde transvenous obliteration (BRTO) closes it from the left renal vein. The fundal varix closes, but the PPG rises, so repeat endoscopy.',
-    parto: 'Plug-assisted retrograde transvenous obliteration (PARTO) shuts the same shunt with a vascular plug and fills the varix with gelatin sponge, so no balloon is held up for hours.'
-      + ' The varix closes and the PPG rises, as with BRTO.',
-    carto: 'Coil-assisted retrograde transvenous obliteration (CARTO) packs the same shunt with coils, then sclerosant fills the varix behind them.'
-      + ' Same result as BRTO: the varix closes and the PPG rises.',
-    bato: 'Balloon-occluded antegrade transvenous obliteration (BATO) reaches the same varices from the portal side. Same result: the varix closes and the PPG rises.',
+    variants: 'Three more ways to close the shunt: plug-assisted retrograde transvenous obliteration (PARTO),'
+      + ' coil-assisted retrograde transvenous obliteration (CARTO) and balloon-occluded antegrade transvenous obliteration (BATO).'
+      + ' Ask when each fits.',
     svt: 'A soft liver, a pancreatic pseudocyst and a bleeding fundal varix. Splenic vein thrombosis: left-sided portal hypertension with a normal portal pressure.',
     eusglue: 'EUS-guided coils and cyanoacrylate obliterate the bleeding varix. Step through it with Next; the splenic vein is still blocked.',
     splenectomy: 'Glue treated the varix, not the cause. Splenectomy or partial splenic embolization decompresses the splenic bed, and the platelets rise.',
@@ -377,9 +375,9 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     base: 'Plain MASLD cirrhosis: the HVPG and the PPG agree. Two lesions will break that, one before the liver and one after.',
     clot: 'An occlusive portal vein clot. The PPG rises, and the HVPG falls, because less blood reaches the sinusoids.',
     varices: 'A lower HVPG does not mean a lower risk. The varices grow and the platelets fall, following the pressure behind the clot.',
-    both: 'Now constriction. The right atrium lifts the free and wedged pressures together, and the HVPG falls further.',
+    both: 'Now right heart failure with tricuspid regurgitation. The right atrium lifts the free and wedged pressures together, and the HVPG falls further.',
     unclot: 'The vein reopens and the PPG falls. The congestion stays, so the portal pressure stays high.',
-    unsqueeze: 'After pericardiectomy and diuresis, the HVPG is back near where he started. The cirrhosis was there all along.',
+    unsqueeze: 'With the heart failure treated, the HVPG is back near where he started. The cirrhosis was there all along.',
     together: 'Press the buttons with both lesions back. The HVPG falls under {fact:hvpg.under-10-mmhg} while the portal pressure stays high.',
     measure: 'When the gradients do not fit, image the portal vein and measure the free, IVC and right atrial pressures. Look for a cause when the right atrium is high.',
     summary: 'The clot raises the PPG and lowers the HVPG; in this patient congestion lowers both too. Together the gradients mislead; the absolute pressures do not.',
