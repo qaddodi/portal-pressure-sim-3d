@@ -5,7 +5,8 @@ import type { Frame } from './scene.ts';
 import { ZONES, zonesFrame } from './criteria/zones.ts';
 import { flowsFrame } from './flows/frame.ts';
 import { ROUTES, LIVER, OTHER, type Part } from './flows/parts.ts';
-import { trialFrame } from './trial/frame.ts';
+import { trialFrame, pairFrame } from './trial/frame.ts';
+import type { PairOpts } from './trial/pair.ts';
 import { TRIALS } from './trial/trials.generated.ts';
 import type { Fit } from './trial/model.ts';
 import { stiffFrame } from './stiff/frame.ts';
@@ -53,6 +54,9 @@ const part = (id: string, pct: number): Part => {
   return { id, name: r[1], tone: r[2], pct };
 };
 const SPLIT = [part('liver', 62), part(ROUTES[0]![0], 21), part(ROUTES[1]![0], 11), part('other', 6)];
+const pairSpecimen = (ids: [string, string], label: string, o: PairOpts = {}): Specimen => ({
+  id: `${ids.join('-')}${o.rows ? '-rows' : o.ask ? '-ask' : ''}`, label, build: (c) => pairFrame(TRIALS[ids[0]]!, TRIALS[ids[1]]!, c, o),
+});
 const trialSpecimen = (id: string, fit: Fit | null, label: string): Specimen => ({ id: `${id}${fit ? '-' + fit.verdict : ''}`, label, build: (c) => trialFrame(TRIALS[id]!, fit, c) });
 
 export interface Specimen { id: string; label: string; build(c: ChartCtx): Frame }
@@ -82,6 +86,12 @@ export const CHARTS: ChartKind[] = [
   { kind: 'trial', what: 'A trial: arms, shares, effect, fit to the patient', slides: 18, status: 'done',
     specimens: [trialSpecimen(Object.keys(TRIALS)[0]!, null, 'A trial, as the Tests card shows it'), trialSpecimen(Object.keys(TRIALS)[0]!, { verdict: 'no', rows: [{ rule: 'Child–Pugh B or C', state: 'no', value: 'A' }] }, 'On a slide: the patient does not fit'),
       trialSpecimen(Object.keys(TRIALS)[1]!, { verdict: 'fits', met: 3, of: 3, rows: [] }, 'On a slide: the patient fits')] },
+  { kind: 'trialpair', what: 'Two trials side by side in the same rows', status: 'done',
+    specimens: [
+      pairSpecimen(['answer', 'attire'], 'Two albumin trials, with the question under the rows', { ask: 'Why did two albumin trials disagree?' }),
+      pairSpecimen(['predesci', 'macht'], 'A trial with no result per arm beside one with two'),
+      pairSpecimen(['answer', 'attire'], 'With rows the slide adds', { rows: [{ label: 'Where', a: 'Hospitals in one country', b: 'Hospitals in another country' }] }),
+    ] },
   { kind: 'flows', what: 'Portal blood bar: where the blood goes', slides: 12, status: 'done',
     specimens: [{ id: 'portal', label: 'Where the portal blood goes (cirrhosis)', build: (c) => flowsFrame({ of: 'portal', parts: SPLIT, healthy: [part('liver', 100)], tiers: null }, c).frame }] },
   { kind: 'lumen', what: 'A vessel cross-section: open, clot, stent', slides: 7, status: 'done',

@@ -50,7 +50,8 @@ const TABLE: Feature[] = [
   done('tiles', 'B13b', "The data card of tiles: each reading from the engine on the 2D tile (rating word and colour, scale bar, the change from another state), an instrument card's readings in its header", 'src/ui/cards/TilesCard.tsx'),
   // charts and instruments in the data card
   chart('criteria', 'Guideline rule list with live rows, or the Baveno VIII zones graph'),
-  chart('flowtime', 'Lines over days'), chart('trial', 'A trial card'), chart('flows', 'Where the portal blood goes'), chart('lumen', 'A vessel cross-section'),
+  chart('flowtime', 'Lines over days'), chart('trial', 'A trial card'),
+  chart('trialpair', 'Two trials side by side in the same rows'), chart('flows', 'Where the portal blood goes'), chart('lumen', 'A vessel cross-section'),
   chart('forest', 'Forest plot of trials'), chart('profile', 'Pressure profile, gut to heart'), chart('path', 'Guideline path map'), chart('curve', 'One quantity against another'),
   chart('plane', 'Two-quantity plane with zones'), chart('shift', 'Change from healthy'), chart('trace', 'The course on one chart'), chart('evgraph', 'Event graph'),
   chart('lobule', 'Across the lobule: the blood\'s path from portal triad to central vein, under the lens the figure wears'),
