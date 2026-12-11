@@ -47,6 +47,7 @@ for (const c of fx.cards) for (const v of c.verbs ?? []) if (typeof v.label === 
 // (11 Dec 2026, Mohammad: "the shunts other than TIPS and DIPS should not have the options for stenosis diameter waist etc; just allow me to remove them": 2D's added shunt card had the stent
 // editor; the 3D card has Remove alone, tests/shunt-options.test.ts)
 for (const c of fx.cards) if (c.sel?.type === 'edge' && /^X_/.test(c.sel.id) && c.verbs) c.verbs = c.verbs.filter((v: J) => v.type !== 'panel');
+for (const rec of Object.values<J>(fx.readings)) for (const [k, r] of Object.entries<J>(rec)) if (/^edge:X_/.test(k) && r?.verbs) r.verbs = r.verbs.filter((v: J) => v.type !== 'panel');
 // Plan 17 (22 Nov): a piece of a split vein is the vein (its tap selects the host), so 2D's separate card for a piece is the one place 3D departs on purpose: tests/piece-sel.test.ts holds that.
 const isPiece = (s: J) => s?.type === 'edge' && partOf(s.id) !== s.id;
 fx.cards = fx.cards.filter((c: J) => !isPiece(c.sel));
