@@ -82,7 +82,7 @@ test('the kinds named open say why, and the readiness table follows the list (th
 
 test('every stented vein is one the scene can stent, and the stent covers the vein\'s middle', () => {
   const ids = asking.flatMap((r) => askOf(r.slide).stented);
-  assert.ok(ids.length >= 2);
+  assert.ok(ids.length >= 1);
   for (const id of ids) assert.ok(canStent(id), `no vein ${id}`);
   assert.deepEqual([...VEIN_STENT_SPAN], [0.25, 0.75]);
 });

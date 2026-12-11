@@ -96,7 +96,7 @@ const TIPPING_DATA: CopiedDeck = {
      "preset": "csph",
      "params": {},
      "title": "Before carvedilol",
-     "line": "Before carvedilol his HVPG is {hvpg} ({≥10 mmHg}): CSPH, with no ascites and no variceal bleeding."
+     "line": "Before carvedilol his HVPG is {hvpg} ({fact:csph.hvpg}): CSPH, with no ascites and no variceal bleeding."
     }
    ]
   },
@@ -207,7 +207,7 @@ const TIPPING_DATA: CopiedDeck = {
    "title": "The same man, now with an infection",
    "cite": "Baveno VIII 3.10",
    "line": "In the same man, before the flare, a bacterial infection causes vasodilation. On carvedilol his heart rate rises only to {hr}, his blood pressure falls to {map} and the HVPG is {hvpg}.",
-   "notes": "Baveno VIII 3.10: a bacterial infection in compensated cirrhosis with CSPH can precipitate decompensation or ACLF, and so worsen the natural history; without CSPH its effect on the course is unclear (3.11, LoE 5). Infection dilates the splanchnic and systemic arteries. Splanchnic inflow into the portal vein increases, and the faster heart rate maintains the blood pressure. The model has no infection and no inflammation: it shows only the vasodilation, as a lower arterial tone. Carvedilol blunts the faster heart that would hold the pressure up, so in the model the pressure falls further than without it. A real infection can take the MAP lower and cause AKI, which the model does not show.",
+   "notes": "Baveno VIII 3.10: a bacterial infection in compensated cirrhosis with CSPH can precipitate decompensation or ACLF, and so worsen the natural history; without CSPH its effect on the course is unclear (3.11, LoE 5). Infection dilates the splanchnic and systemic arteries. Splanchnic inflow into the portal vein increases, and the faster heart rate maintains the blood pressure. The model has no infection and no inflammation: it shows only the vasodilation, as a lower arterial tone, and the model's reflexes keep the MAP {fact:map.gt-65-mmhg}. Carvedilol blunts the faster heart that would hold the pressure up, so in the model the pressure falls further than without it. A real infection can take the MAP lower and cause AKI, which the model does not show.",
    "ask": [
     "What does a bacterial infection do to the circulation of a man with CSPH?",
     "It causes arterial vasodilation, so the heart rate rises, the MAP falls, and the portal inflow and the HVPG rise."
@@ -418,7 +418,7 @@ const TIPPING_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "What precipitates decompensation",
    "line": "A second liver injury, an infection or surgery can precipitate decompensation, even on carvedilol. Dental care may help. No long-term antibiotic is started to prevent the next one.",
-   "notes": "Each row is its own course from the same start on carvedilol, not one course in sequence. Decompensation in compensated cirrhosis with CSPH often follows a second hit. The statements are 3.7 (liver injury), 3.10 (infection) and 3.13 (surgery, especially major surgery). The risk of surgery rises with the HVPG, and an HVPG ≥16 mmHg carries a higher short-term mortality (an earlier Baveno statement that Baveno VIII leaves standing). The dental statements are 3.12 and 3.23. The antibiotic statement, 4.12, applies after the first decompensating event; other indications for prophylaxis are unchanged.",
+   "notes": "Each row is its own course from the same start on carvedilol, not one course in sequence. Decompensation in compensated cirrhosis with CSPH often follows a second hit. The statements are 3.7 (liver injury), 3.10 (infection) and 3.13 (surgery, especially major surgery). The risk of surgery rises with the HVPG, and an HVPG {fact:hvpg.ge-16-mmhg} carries a higher short-term mortality (an earlier Baveno statement that Baveno VIII leaves standing). The dental statements are 3.12 and 3.23. The antibiotic statement, 4.12, applies after the first decompensating event; other indications for prophylaxis are unchanged.",
    "ask": [
     "Name three events that can precipitate decompensation in a compensated patient with CSPH.",
     "A second liver injury, a bacterial infection and surgery, especially major surgery."

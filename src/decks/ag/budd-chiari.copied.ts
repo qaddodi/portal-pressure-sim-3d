@@ -97,7 +97,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "vignette": "A 34-year-old man with polycythemia vera has had 3 weeks of right upper quadrant pain and increasing abdominal girth. He has tender hepatomegaly.",
    "kicker": "What it is",
    "site": "post",
-   "title": "A man with polycythemia vera and a swollen belly",
+   "title": "A man with polycythemia vera and a swollen abdomen",
    "line": "The [hepatic veins](hv) are occluded, so the liver is congested. Portal pressure rises to {pv}, and {asc} of ascites accumulates.",
    "notes": "Source: Baveno VIII 8.21 to 8.23. Budd–Chiari syndrome (BCS) is hepatic venous outflow obstruction at any level from the small hepatic veins to the cavoatrial junction (8.21), and it is the preferred name for any obstruction of the hepatic venous outflow tract (8.22). It is secondary when caused by extrinsic compression or by a tumor or parasite within the lumen, and primary otherwise (8.23). Vascular liver diseases in adults without cirrhosis often have more than one cause, which may be occult, so the workup is thorough (8.3). Here all three hepatic veins are occluded.",
    "ask": [

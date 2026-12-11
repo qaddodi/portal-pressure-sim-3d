@@ -34,7 +34,7 @@ const KEY_STILL: Record<string, number[]> = {
   // (7 Dec, engine PR 61, the RA ramp: the decompensated dots moved again; ten-years names its dots at 790 and is off it there, and next-bleed's crowd at 790 in the
   //  light look, so it carries numbers and a key there (Mohammad's 4 Dec pick); cause-treated names its dots at 300 again and is off it. Thirteen widths.)
   'ten-years/relation': [300, 350, 370],
-  'recompensation/relation': [300, 350, 370],
+  // (11 Dec, carvedilol in the Recompensation case: its dots moved and the card names them at every width, so it is off the list altogether.)
   // (8 Dec, engine edd57d9, carvedilol and the renal arteries: next-bleed names its dots at 790 again and is off the list there, and outflow names its own at 300 and is off it altogether.)
   'next-bleed/relation': [300, 350, 370, 532],
 };

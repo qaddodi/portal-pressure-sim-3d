@@ -36,7 +36,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
   },
   stiffness: {
     measure: 'VCTE times a shear wave through the right lobe. The stiffer the liver, the faster it travels; normal is {fact:stiffness.lt-7-kpa}.',
-    fibrosis: 'Hepatitis B, lost to follow-up. His LSM falls between 10 and 15 kPa, suggestive of cACLD, with an HVPG below {fact:hvpg.below-10-mmhg}. Each step of 5 kPa up carries a higher risk of decompensation.',
+    fibrosis: 'Hepatitis B, lost to follow-up. His LSM falls between 10 and 15 kPa, suggestive of cACLD, with an HVPG below {fact:hvpg.below-10-mmhg}. Each step up the rule of 5 raises the risk.',
     'fibrosis-lobule': 'Collagen fills the space of Disse and bridges the portal tracts to the central veins. The sinusoids narrow, and stiffness and pressure rise together.',
     spleen: 'Her platelets fall a little more each year. A spleen enlarged by portal pressure holds them, so a falling count is a marker of CSPH.',
     ssm: 'Spleen stiffness follows the portal pressure more closely than liver stiffness does. Read hers on the card beside her HVPG.',
@@ -98,7 +98,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     path2: 'Her rebleed is failure, so the algorithm turns to TIPS.',
     bridge: 'Bridge her to the TIPS. A covered esophageal stent is preferred; balloon tamponade is the fallback, for 24 hours at most.',
     rescue: 'A covered rescue TIPS brings the PPG under {fact:ppg.under-12-mmhg} and the bleeding stops. The cost is portal flow to the liver.',
-    relation: 'Blood loss lowers the portal pressure with the blood pressure. Overtransfusion raises the portal pressure more than the blood pressure, the reason for the {fact:protein.cutoff-7-gdl} rule.',
+    relation: 'Blood loss lowers the portal pressure with the blood pressure. Overtransfusion raises it more than the blood pressure: the reason for the {fact:protein.cutoff-7-gdl} rule.',
     summary: 'Vital signs track the volume and the hemoglobin lags. The portal pressure falls with the bleed and again with the TIPS.',
   },
   'next-bleed': {

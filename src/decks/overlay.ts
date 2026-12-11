@@ -12,6 +12,7 @@ import { FRAME_FIXES, HOLD, resolvedCam, type FrameFix } from './overlay/frames.
 import { SCORES, type SlideScores } from './overlay/scores.ts';
 import type { SplitSlide } from './split-slides.ts';
 import type { Interact } from './interact.ts';
+import { expandFactsIn } from '../clinical/expand.ts';
 import { amendAscites } from './ag/ascites-amend.ts';
 import { amendAlbumin } from './ag/albumin-amend.ts';
 import { amendControls } from './overlay/controls.ts';
@@ -50,7 +51,7 @@ const SPLIT: Readonly<Record<string, SplitSlide>> = {
 };
 
 /** Questions inside the talk, by slide (decks/interact.ts). No clinical wording lives here until the owner has approved it. */
-const INTERACT: Readonly<Record<string, Interact>> = {
+const INTERACT_DATA: Readonly<Record<string, Interact>> = {
   // (Mohammad picked the paper card for this slide, 11 Dec: the room guesses the lowest HVPG among the 49 who had bled, Garcia-Tsao, Hepatology 1985, PMID 3873388)
   'hvpg/hvpg-paper': {
     prompt: 'What was the lowest HVPG among those who bled?',
@@ -87,7 +88,7 @@ const INTERACT: Readonly<Record<string, Interact>> = {
     },
   },
   'prehepatic/anticoag': {
-    prompt: 'She starts therapeutic anticoagulation at once and takes it for 6 months. What does the model show for the thrombus and the HVPG?',
+    prompt: 'She starts therapeutic anticoagulation at once and takes it for {fact:interval.ge-6-months}. What does the model show for the thrombus and the HVPG?',
     commit: {
       kind: 'choose',
       options: [
@@ -114,12 +115,12 @@ const INTERACT: Readonly<Record<string, Interact>> = {
       options: [
         {
           text: 'Yes, he is abstinent and off diuretics',
-          why: 'Not yet. Every criterion holds but the time: the events must stay absent for more than 6 months in a row, and he is at 60 days (Baveno VIII 7.4).',
+          why: 'Not yet. Every criterion holds but the time: the events must stay absent for {fact:interval.gt-6-months} in a row, and he is at 60 days (Baveno VIII 7.4).',
         },
         {
           text: 'Not yet',
           right: true,
-          why: 'Right. Only the time is open: more than 6 months with no ascites off diuretics, no HE and no bleeding, and then Child–Pugh A5 or A6.',
+          why: 'Right. Only the time is open: {fact:interval.gt-6-months} with no ascites off diuretics, no HE and no bleeding, and then Child–Pugh A5 or A6.',
         },
         {
           text: 'No, ascites that clears on diuretics does not count',
@@ -192,6 +193,8 @@ const INTERACT: Readonly<Record<string, Interact>> = {
     },
   },
 };
+/** The words, with the clinical facts filled in. */
+const INTERACT: Readonly<Record<string, Interact>> = expandFactsIn(INTERACT_DATA);
 
 const put = <K extends keyof SlideOverlay>(out: Record<string, SlideOverlay>, field: K, table: Readonly<Record<string, SlideOverlay[K]>>): void => {
   for (const [key, v] of Object.entries(table)) (out[key] ??= {})[field] = v;

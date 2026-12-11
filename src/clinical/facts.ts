@@ -106,6 +106,16 @@ const HAND = {
     check: 'unchecked',
     guard: [`<${SSM_CUTS.spareScope} kPa`],
   },
+  // (11 Dec 2026, deck review: the rule of 5, Baveno VIII 1.8, read in the pre-proof; the steps are the guideline's)
+  'lsm.rule-of-5': {
+    text: '10-15-20-25 kPa', value: [10, 25], unit: 'kPa',
+    means: 'The rule of 5 for LSM: 10, 15, 20 and 25 kPa denote progressively higher relative risks of decompensation and liver-related death, '
+      + 'whatever the cause of the chronic liver disease.',
+    source: { doc: B8, ref: '1.8', quote: null },
+    check: 'unchecked',
+    note: 'Read 11 Dec 2026 in the Baveno VIII pre-proof, statement 1.8 (LoE 2): "A rule of 5 for LSM (10-15-20-25 kPa) denotes progressively higher relative risks of decompensation".',
+    guard: ['10-15-20-25 kPa'],
+  },
   'lsm.ruleout': {
     text: `≤${LSM_CUTS.likely} kPa`, value: LSM_CUTS.likely, unit: 'kPa',
     means: `A liver stiffness of ${LSM_CUTS.likely} kPa or less by VCTE, with a platelet count of ${LSM_CUTS.ruleOutPlt}K or more, rules CSPH out.`,
