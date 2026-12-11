@@ -218,6 +218,10 @@
    "teaching | bleeding risk | 12 mmHg",
    "teaching | falls from | 18 to 13 mmHg",
    "teaching | fell by | 28%",
+   "teaching | Mean HVPG | 20.4 mmHg",
+   "case | less than | 12 mmHg",
+   "teaching | less than | 12 mmHg",
+   "trial | 19.8 against | 18.3 mmHg",
    "teaching | 5 and | 10 mmHg",
    "teaching | atrial pressure | 19 mmHg",
    "teaching | lesion HVPG | 1 mmHg",
@@ -854,6 +858,7 @@
   "src/decks/say/core.ts": [
    "case | 5 then | 10 mmHg",
    "teaching | within about | 2 mmHg",
+   "teaching | less than | 12 mmHg",
    "model | 10 and | 15 kPa",
    "case | disease a | 30%",
    "teaching | cirrhosis LSM | 12 kPa",

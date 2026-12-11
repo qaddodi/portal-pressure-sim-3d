@@ -50,7 +50,10 @@ const SPLIT: Readonly<Record<string, SplitSlide>> = {
 };
 
 /** Questions inside the talk, by slide (decks/interact.ts). No clinical wording lives here until the owner has approved it. */
-const INTERACT: Readonly<Record<string, Interact>> = {};
+const INTERACT: Readonly<Record<string, Interact>> = {
+  // (Mohammad picked the paper card for this slide, 11 Dec: the room guesses the lowest HVPG among the 49 who had bled, Garcia-Tsao, Hepatology 1985, PMID 3873388)
+  'hvpg/hvpg-paper': { prompt: 'What was the lowest HVPG among those who bled?', commit: { kind: 'predict', answer: 12, min: 4, max: 24, step: 1, unit: 'mmHg' } },
+};
 
 const put = <K extends keyof SlideOverlay>(out: Record<string, SlideOverlay>, field: K, table: Readonly<Record<string, SlideOverlay[K]>>): void => {
   for (const [key, v] of Object.entries(table)) (out[key] ??= {})[field] = v;

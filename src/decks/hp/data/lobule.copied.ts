@@ -595,10 +595,10 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Optional",
    "title": "The lobule can be drawn three ways",
    "line": "Each is a fair cut of the same tissue. They differ in what sits in the middle, and that is why zones 1 to 3 belong to one of them.",
-   "notes": "Classic lobule (Kiernan, 1833): the central vein in the middle and a portal tract at each corner; this talk follows the blood with it. " +
-    "Portal lobule (Mall, 1906): a portal tract in the middle and a central vein at each corner, the unit of bile secretion. " +
-    "Acinus (Rappaport, 1954): built on the blood supply of the terminal portal branches along the edge two lobules share, " +
-    "with zone 1 nearest the portal tracts and zone 3 nearest the central veins. " +
+   "notes": "Classic lobule (Kiernan, 1833): drawn around the central vein, with a portal tract at each corner; this talk follows the blood with it. " +
+    "Portal lobule (Mall, 1906): centered on one portal tract, which makes it the unit of bile secretion. " +
+    "Acinus (Rappaport, 1954): built on the terminal portal branches along the edge two lobules share, " +
+    "with zone 1 nearest the inflow and zone 3 nearest the outflow. " +
     "The zones are functional: no histologic landmark marks them in any species (Lau and colleagues, Sci Rep 2021). " +
     "The primary lobule (Matsumoto), the single-sinusoid unit and the cholehepaton are used less and are not drawn.",
    "ask": [
