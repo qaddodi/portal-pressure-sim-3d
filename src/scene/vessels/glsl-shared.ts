@@ -287,7 +287,7 @@ vec2 seamStitch(vec4 A, vec4 B, float sl, float aa, float rr, float fwAcr) {
   return vec2(cov * dsh, ink * dsh);
 }`;
 
-/** The stent in the Circuit, the surgical stitches, the stump's tie and the wedge's amber column, painted on the tube (a part of main, in its own locals: c, across, pxArc, fwPx, fwTh, fwAcr, inkT; with stentU, stentWire, stentGoldC, seamA, seamB, stump, wedge, wedgeD, wedgeCol, circT, len, vU, vR, vR0, vArcLen, vUv, and what the stent's heading needs). Spliced exactly where it stood in vessels/shaders.ts. */
+/** The stent in the Circuit, the surgical stitches, the stump's tie and the wedge's amber column, painted on the tube (a part of main, in its own locals: c, across, pxArc, fwPx, fwTh, fwAcr, inkT; with braidU, inkColor, inkColorCirc, stentU, stentWire, stentGoldC, seamA, seamB, stump, wedge, wedgeD, wedgeCol, circT, len, vU, vR, vR0, vArcLen, vUv, and what the stent's heading needs). Spliced exactly where it stood in vessels/shaders.ts. */
 export const PROCEDURE_MARKS_GLSL = /* glsl */ `  ${THREAD_GLSL}   // (a pale suture and its dark edge, on every look)
   // the stent in the Circuit (the 3D device is the body's; the map draws it on the shunt's own lane, as 2D does): the bare open cells (rings of five crowns, every other one turned half a crown), the gold band where the
   // graft starts, the nested rings along the graft and the graft's faint sleeve, all sized by the lumen (a twelfth of its half width is the mocks' unit, stent-build.ts), eased in with the morph
@@ -321,6 +321,20 @@ export const PROCEDURE_MARKS_GLSL = /* glsl */ `  ${THREAD_GLSL}   // (a pale su
     }
     c = mix(c, stentWire.rgb, stentWire.a * cov * kS);
     c = mix(c, stentGoldC.rgb, stentGoldC.a * gold * kS);
+  }
+  // an added shunt's stent (Mohammad, 11 Dec: "mock stents for all those shunts (different than TIPS stents) like black wire stents"): a braid of ink wires along its whole course, three each
+  // way round, crossing in diamonds; the near wires firm, the far ones faint (seen through the wall), eased in over a radius at each end. A wire is a helix: along the tube it advances
+  // its pitch for each turn round, so on the near half it lies at the place across's angle, on the far half at the angle's mirror; its distance is in screen pixels, as the stent's are
+  if (braidU.x > 0.001 && vUv.x > braidU.y && vUv.x < braidU.z) {
+    float Lw = vArcLen * vU, sp = vUv.x * Lw - vSkew, rB = max(vR0, 0.3), P = braidU.w * rB, k = P / 6.2831853, sep = P / 3.0, s0 = braidU.y * Lw;
+    float th = asin(clamp(across, -1.0, 1.0)), den = max(pxArc + k * fwTh, 1e-5), nearW = 0.0, farW = 0.0;
+    for (int h = 0; h < 2; h++) {
+      float sg = h == 0 ? 1.0 : -1.0, q = (sp - s0 - sg * k * th) / sep, qb = (sp - s0 - sg * k * (3.14159265 - th)) / sep;
+      nearW = max(nearW, 1.0 - smoothstep(0.7, 1.5, abs(q - floor(q + 0.5)) * sep / den));
+      farW = max(farW, 1.0 - smoothstep(0.5, 1.2, abs(qb - floor(qb + 0.5)) * sep / den));
+    }
+    float braidEnd = smoothstep(braidU.y * Lw, braidU.y * Lw + rB, vUv.x * Lw) * (1.0 - smoothstep(braidU.z * Lw - rB, braidU.z * Lw, vUv.x * Lw));
+    c = mix(c, mix(inkColor, inkColorCirc, circT), braidU.x * braidEnd * max(0.84 * nearW, 0.18 * farW));
   }
   // the running stitch at a surgical shunt's sewn end (suture-marks.js seamDashes): dashes along the curve where the host's wall crosses the shunt (a slanted curve, found on the 2D courses), a dark halo under a thin thread,
   // with the 2D's thread and edge colours; a shunt in no host keeps 2D's three ticks. The distance to the curve is taken square to it (its slant against the tube's half width).

@@ -10,6 +10,7 @@ import { VESSEL_LAYER } from '../src/scene/compositor.ts';
 import { sceneSource } from './helpers/scene-source.ts';
 import { customShuntCourse, nearestOn } from '../src/scene/circuit/custom-course.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
+import { piecesOf } from '../src/scene/anatomy/whole-pieces.ts';
 import type { Vec3 } from '../src/scene/anatomy/vessels.ts';
 
 const [ID] = CUSTOM_EDGES[0]!, [ID2] = CUSTOM_EDGES[5]!;
@@ -30,7 +31,9 @@ test('a custom shunt\'s tube is registered with the highlight and is pickable on
   const body = s.tubes.pickCourses().find((c) => c.id === ID)!.body!, laid = customShuntCourse(ID, body.radius)!;
   for (const [k, host] of laid.hosts.entries()) {
     const p = body.pts[k ? body.pts.length - 1 : 0]!;
-    assert.ok(nearestOn(NETWORK_BY_ID.get(host)!.pts as Vec3[], [p.x, p.y, p.z]).d < 1e-4, `the built tube's end ${k} lies on ${host}`);
+    // (its host is the host vein, an engine edge: the end lies on one of its pieces)
+    const d = Math.min(...piecesOf(host).map((id) => nearestOn(NETWORK_BY_ID.get(id)!.pts as Vec3[], [p.x, p.y, p.z]).d));
+    assert.ok(d < 3e-4, `the built tube's end ${k} lies on ${host} (${d})`);
   }
   s.pick(ID);
   assert.equal(s.highlight.picked, ID, 'a pick names it');

@@ -381,6 +381,9 @@ uniform vec4 seamB[2];   // (c4, how many dashes (0: three ticks), one dash's sh
 uniform vec4 stentWire;   // the stent's wire in the Circuit: rgb the Anatomy stent's own wire colour, a its strength (stent-look.ts, one source for both views)
 uniform vec4 stentGoldC;  // the band's colour and strength, the same way
 uniform float stentRev;   // how far the Circuit's stent has opened along its length, 0 to 1 (stent-deploy.ts: from its start, the portal end of a TIPS, to its end)
+// an added shunt's wire stent (Add shunt, 11 Dec; never TIPS or DIPS, which carry the gold stent, nor a sewn shunt): x its share shown (0 none),
+// y and z where it starts and ends along the course (0..1), w its braid's pitch in the tube's radii
+uniform vec4 braidU;
 uniform vec4 stentU;   // a stent in this vessel, drawn on the tube in the Circuit (where the 3D device is faded out): x its share shown (0 none), y and z where it starts and ends along the course (0..1), w where its graft starts
 // smooth joins, as in the vertex shader: the ends that carry on into another vessel (x < 0 where nothing); their last stretch draws no ink, so no flat cut is outlined where a branch meets its trunk
 uniform vec3 mate0;
