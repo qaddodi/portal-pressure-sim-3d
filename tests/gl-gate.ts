@@ -62,7 +62,11 @@ export function uniformKindProblems(p: Program): string[] {
 
 /** (c) the uniform check, whole: declared and present, with a value, of the right kind and length. */
 /** Render-pass inputs: a full-screen pass is handed the previous pass's render target each frame, just before it draws (post-aa.ts, post-dof.ts, glow-fx.ts), so the texture is null until then by design. */
-export const PASS_INPUTS = new Set(['post aa:tDiffuse', 'post copy:tDiffuse', 'post dof:tSrc', 'post dof:tDepth', 'post dof copy:tFrom', 'post dof mix:tBlur', 'glow blur:tSrc']);
+// (inputs a pass sets on every draw, before it renders: no value at construction is right. The composite's four: post-aa.ts resolve)
+export const PASS_INPUTS = new Set([
+  'post aa:tDiffuse', 'post copy:tDiffuse', 'post dof:tSrc', 'post dof:tDepth', 'post dof copy:tFrom', 'post dof mix:tBlur', 'glow blur:tSrc',
+  'post composite:tDiffuse', 'post composite:tGlowBlur', 'post composite:tGlowMask', 'post composite:tDofBlur',
+]);
 export const uniformChecks = (p: Program): string[] => [...uniformProblems(p), ...uniformKindProblems(p)]
   .filter((s) => !(/its uniform has no value$/.test(s) && PASS_INPUTS.has(`${p.name}:${/^(?:.*?: )?(\w+): its uniform/.exec(s)?.[1]}`)))
   .map((s) => (s.startsWith(p.name) ? s : `${p.name}: ${s}`));
