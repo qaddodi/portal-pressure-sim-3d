@@ -232,7 +232,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "Red wale marks: banding or propranolol?",
    "cite": "Baveno VIII 8.18",
    "line": "She has taken propranolol since her first visit: her HVPG is {hvpg} and her heart rate {hr}. Red wale marks flag a high-risk varix; for a medium or " +
-     "large one banding is usually preferred, one treatment and not both.",
+     "large one banding alone is usually preferred, not both.",
    "caveat": "She responds well to propranolol, so the pressure falls. Fetal growth is monitored.",
    "notes": "Baveno VIII 8.18, written for vascular liver disease, says prophylaxis in pregnancy follows the same principles as outside it, including propranolol, and 3.15 recommends a nonselective beta-blocker for CSPH whatever the varices, so she started propranolol at her first visit and the model has her on it from slide 2. AASLD 2024 offers a beta-blocker or banding for medium and large varices, one treatment and not both, and prefers banding when red signs are present, so that choice is made at the EGD. Propranolol is titrated to a resting heart rate of 55 to 60 beats/min, as outside pregnancy; the model gives one fixed dose, so its heart rate stays above that target. Fetal growth is monitored by ultrasound. AASLD 2024 notes weak evidence, from studies in cardiac patients, that carvedilol causes less fetal growth restriction than propranolol. Neither Baveno VIII nor AASLD 2024 lists neonatal monitoring for bradycardia and hypoglycemia; it is standard practice after in utero beta-blocker exposure. A beta-blocker does not shrink varices within days, so the varix is not shown here; in the model it follows the pressure over weeks.",
    "ask": [

@@ -636,7 +636,8 @@ test('the lobule\'s drops are never under 2 pt on screen, laid on softly: close 
     over++;
     assert.ok(weepAmount(liverOverflow(s.fp)) > 0, `${deck} ${s.id}: overflow ${s.fp.lymphOver} but no dew`);
   }
-  assert.ok(over >= 40, `${over} overflowing slides`);
+  // (39 since the six-deck and ten-deck merges, 11 Dec: slides that overflowed went with the cuts)
+  assert.ok(over >= 39, `${over} overflowing slides`);
 });
 
 test('the draw orders: the lobule\'s wash over the cells and under the marks, its dew over the unit\'s outline; the liver\'s dew after the gut and before the pool', () => {
