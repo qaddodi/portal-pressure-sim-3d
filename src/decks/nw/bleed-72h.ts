@@ -205,8 +205,8 @@ const BLEED_72H_DATA: CopiedDeck = {
         + "events 40% against 48%. The benefit held in Child–Pugh A and B (hazard ratio 0.30) but not in C (1.04). In the liberal arm the "
         + "portal pressure gradient rose over the first 5 days; in the restrictive arm it did not. The limits: one center, and massive "
         + "bleeding was excluded. Baveno VIII 5.4 sets the target at {fact:hb.transfuse.target} and allows more for heart disease, age, "
-        + "instability or ongoing bleeding. The curve is the model, not a measurement: the same patient bled down 1.5 L and transfused up "
-        + "three units from here. The blood pressure and the portal pressure climb together.",
+        + "instability or ongoing bleeding. The curve is the model, not a measurement: the same patient bled further and transfused up three "
+        + "units from here. The blood pressure and the portal pressure climb together.",
       ask: ["Once he is stable, what hemoglobin do you aim for?", "{fact:hb.transfuse.target} (Baveno VIII 5.4; Villanueva, NEJM 2013)."],
     },
     {
