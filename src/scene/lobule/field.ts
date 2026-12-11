@@ -10,7 +10,7 @@ import { geometryFilled } from '../geometry-filled.ts';
 import { CEL_TISSUE_GLSL, FIELD_EDGE_PER_MIP } from './cel.ts';
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 import {
-  CustomBlending, Matrix4, OneFactor, OneMinusSrcAlphaFactor, OrthographicCamera, Quaternion, Vector3, WebGLRenderTarget, type Camera, type WebGLRenderer,
+  CustomBlending, Group, Matrix4, OneFactor, OneMinusSrcAlphaFactor, OrthographicCamera, Quaternion, Vector3, WebGLRenderTarget, type Camera, type Material, type Object3D, type WebGLRenderer,
 } from 'three';
 import { CanvasTexture, Color, LinearSRGBColorSpace, Mesh, PlaneGeometry, RepeatWrapping, LinearFilter, Texture, DataTexture, LinearMipmapLinearFilter, ShaderMaterial, Vector2 } from 'three';
 import { makeDrawTile } from './from2d/field-tile.generated.js';
@@ -18,7 +18,7 @@ import { useTokens } from './from2d/lobule-paint.generated.js';
 import { EDGE_FADE, FADE_MID, FADE_SPAN, NEIGHBOUR_FLAT, blurWrapped, neighbourBlur, surroundGrade } from './from2d/lobule-look.generated.js';
 import { LOBULE_R } from './shots.ts';
 import { LOB_WARP_GLSL, VORONOI_RING, voronoiCells, type UnitShape, type VoronoiCell } from './geometry.ts';
-import { PLATE_BOX, PLATE_Z, blankTexture } from './plate.ts';
+import { PLATE_BOX, PLATE_Z, blankTexture, type LobClipUniforms } from './plate.ts';
 import { GROW_H, TAU_LO } from './growth.ts';
 import { PX_PER_R, TRACT_REACH_PX, tractRadiusPx, tractSoftPx } from './collagen-edge.ts';
 import { hexOf, lookColours, type RGB } from './lz-colours.ts';
@@ -614,8 +614,8 @@ void main() {
   vec2 qr = axRound(vLob);
   float ring = (abs(qr.x) + abs(qr.y) + abs(qr.x + qr.y)) * 0.5;
   if (ring > ${COPY_RING}.5) discard;
-  // (what the lobule in focus draws itself, inside its unit, is not drawn twice)
-  if (ring < 0.5 && u.z > 0.999) discard;
+  // (what lies inside the unit is drawn live, by the lobule in focus and by the band of its neighbours (LiveBand), never twice)
+  if (u.z > 0.999) discard;
   float f = 3.46 * u.y / PB2, sc = max(1.0, f / max(max(length(gx), length(gy)), 1e-6));
   vec2 c = centreOf(qr), o = vLob - c;
   vec4 col = pic(uBody, o, gx, gy, sc, f);
@@ -678,6 +678,8 @@ export class LobuleCopies {
     this.b = s; this.kb = 0;
     this.sync();
   }
+  /** The unit going out and the one coming in (null: none): the live band follows the same two. */
+  slots(): [UnitShape | null, UnitShape | null] { return [this.a, this.b]; }
   /** Whether any unit is wanted or still shown. */
   get wanted(): boolean { return !!this.b; }
   get shown(): boolean { return this.ka > 0 || this.kb > 0; }
@@ -771,3 +773,123 @@ export class LobuleCopies {
 const _cA = new Vector3(), _cB = new Vector3(), _cP = new Vector3(), _cS = new Vector3(), _cQ = new Quaternion();
 /** How far above its plate the flat camera sits (lobule radii, the lobule's own frame). */
 const COPY_CAM_UP = 100;
+
+// ---- the unit's neighbours, live (Mohammad, 11 Dec 2026: "they don't have the arrows when they're in focus ... need to have them do well") --------------------------------------
+// The part of a unit that lies in a neighbouring lobule (the triangle's other two kites, the diamond's other half) is drawn live: the lobule's own meshes, shared, laid again at the neighbour's
+// place, each draw keeping only what lies inside the unit. So the arrows, the cells and the colours there are the real ones, not a picture. The portal tracts, the unit's outline and the dew are the
+// lobule in focus's alone: every tract of the units lies at one of its corners and is drawn whole there.
+/** The lobules (lattice offsets from the one in focus, not itself) the unit reaches into, found by laying points over the unit and asking which lobule each lies in. */
+/** The lobule (lattice q, r) a plate point lies in: the hexagon it is nearest the centre of (cube rounding, as the shader's axRound). */
+function hexCellOf(x: number, y: number): [number, number] {
+  const q = x / 1.5, r = y / SQ3 - q / 2, qq = Math.round(q), rr = Math.round(r), ss = Math.round(-q - r);
+  const dq = Math.abs(qq - q), dr = Math.abs(rr - r), ds = Math.abs(ss + q + r);
+  const fq = dq > dr && dq > ds ? -rr - ss : qq, fr = dq > dr && dq > ds ? rr : dr > ds ? -qq - ss : rr;
+  return [fq || 0, fr || 0];
+}
+const lobulesOf = new WeakMap<UnitShape, [number, number][]>();
+export function unitLobules(s: UnitShape | null): [number, number][] {
+  if (!s) return [];
+  const had = lobulesOf.get(s);
+  if (had) return had;
+  const seen = new Map<string, [number, number]>(), poly = s.poly, n = poly.length;
+  const put = (x: number, y: number) => { const c = hexCellOf(x, y); if (c[0] !== 0 || c[1] !== 0) seen.set(`${c[0]},${c[1]}`, c); };
+  const cx = poly.reduce((a, p) => a + p[0], 0) / n, cy = poly.reduce((a, p) => a + p[1], 0) / n;
+  for (let i = 0; i < n; i++) {
+    const a = poly[i]!, b = poly[(i + 1) % n]!;
+    for (let k = 0; k <= 12; k++) {
+      const t = k / 12, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
+      // (a point a little inside the unit: on an edge shared by two lobules it belongs to one of them only by rounding)
+      for (const w of [0.02, 0.2, 0.5, 0.8]) put(x + (cx - x) * w, y + (cy - y) * w);
+    }
+  }
+  const out = [...seen.values()].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  lobulesOf.set(s, out);
+  return out;
+}
+/** The lattice centre (plate units, y down) of a lattice cell. */
+const cellCentre = (c: readonly [number, number]): [number, number] => [1.5 * c[0], SQ3 * (c[1] + c[0] / 2)];
+
+interface BandCell { key: string; at: [number, number]; root: Group; sA: Vector2[]; sB: Vector2[] }
+
+/** The neighbours' live band: for each lobule the unit reaches into, a mirror of the lobule's meshes (shared geometry and materials), moved to that lobule, drawn keeping what lies inside the unit. */
+export class LiveBand {
+  readonly group = new Group();
+  private readonly cells = new Map<string, BandCell>();
+  private on = false;
+  /** How many neighbour lobules are drawn now (the tests, ?perf). */
+  drawn = 0;
+  private readonly source: Object3D;
+  private readonly clip: LobClipUniforms;
+  private readonly leave: () => Set<Object3D>;
+  constructor(source: Object3D, clip: LobClipUniforms, leave: () => Set<Object3D>) {
+    this.source = source; this.clip = clip; this.leave = leave;
+    this.group.name = 'lobule3d/live-band';
+  }
+  /** Follows the unit going out and the one coming in: lobules each reaches into are drawn while the clip lets any of the unit through. Returns whether anything is drawn. */
+  step(a: UnitShape | null, b: UnitShape | null): boolean {
+    const n = this.clip.uClipN.value, active = n.z + n.w > 0.001;
+    const want = new Map<string, [number, number]>();
+    if (active) for (const sh of [a, b]) for (const c of unitLobules(sh)) want.set(`${c[0]},${c[1]}`, c);
+    for (const [k, c] of this.cells) if (!want.has(k)) { this.group.remove(c.root); this.cells.delete(k); }
+    const skip = this.leave();
+    for (const [k, at] of want) {
+      let c = this.cells.get(k);
+      if (!c) {
+        const root = new Group(); root.name = `lobule3d/live-band/${k}`;
+        c = { key: k, at: cellCentre(at), root, sA: Array.from({ length: 6 }, () => new Vector2()), sB: Array.from({ length: 6 }, () => new Vector2()) };
+        root.position.set(c.at[0] * LOBULE_R, -c.at[1] * LOBULE_R, 0);
+        this.cells.set(k, c); this.group.add(root);
+      }
+      this.mirror(this.source, c.root, c, skip, false);
+    }
+    this.drawn = this.cells.size;
+    return this.cells.size > 0;
+  }
+  /**
+   * Makes `dst`'s tree the same as `src`'s (a group for a group, a mesh sharing the geometry and the material for a mesh), as it is now:
+   * parts are built, shown and given new geometry while the page runs.
+   */
+  private mirror(src: Object3D, dst: Object3D, c: BandCell, skip: Set<Object3D>, hidden: boolean): void {
+    const kids = src.children.filter((k) => !skip.has(k) && k !== this.group);
+    if (dst.children.length !== kids.length || dst.children.some((d, i) => d.userData.of !== kids[i])) {
+      dst.clear();
+      for (const k of kids) dst.add(this.make(k, c));
+    }
+    kids.forEach((k, i) => {
+      const d = dst.children[i]!;
+      // (a part that is not shown is taken off the camera's layers, which a boolean would pop; a layer is not inherited, so what hangs under it goes with it)
+      const off = hidden || !k.visible;
+      d.layers.mask = off ? 0 : k.layers.mask; d.position.copy(k.position); d.quaternion.copy(k.quaternion); d.scale.copy(k.scale); d.renderOrder = k.renderOrder;
+      const m = d as Mesh, o = k as Mesh;
+      if (o.isMesh) { m.geometry = o.geometry; m.material = o.material; }
+      else this.mirror(k, d, c, skip, off);
+    });
+  }
+  private make(k: Object3D, c: BandCell): Object3D {
+    const o = k as Mesh;
+    if (!o.isMesh) { const g = new Group(); g.userData.of = k; g.name = k.name; return g; }
+    const m = new Mesh(o.geometry, o.material);
+    m.userData.of = k; m.name = `${k.name}/band`; m.frustumCulled = false;
+    m.onBeforeRender = (_r, _s, _c, _g, mat) => this.enter(c, mat as Material);
+    m.onAfterRender = (_r, _s, _c, _g, mat) => this.exit(mat as Material);
+    return m;
+  }
+  private savedA: Vector2[] | null = null;
+  private savedB: Vector2[] | null = null;
+  private savedN = 0;
+  /** Before a neighbour's draw: the unit's corners are moved the lobule's way (so the lobule's own place on the plate is tested against the unit), and the clip is told to keep only the unit. */
+  private enter(c: BandCell, mat: Material): void {
+    const u = this.clip, A = u.uClipA.value, B = u.uClipB.value, N = u.uClipN.value;
+    for (let i = 0; i < 6; i++) { c.sA[i]!.set(A[i]!.x - c.at[0], A[i]!.y - c.at[1]); c.sB[i]!.set(B[i]!.x - c.at[0], B[i]!.y - c.at[1]); }
+    this.savedA = A; this.savedB = B; this.savedN = N.x;
+    u.uClipA.value = c.sA; u.uClipB.value = c.sB; N.x = this.savedN + 8;
+    (mat as ShaderMaterial).uniformsNeedUpdate = true;
+  }
+  /** After it: the lobule in focus's own clip is back, and the next draw with this material sends it again. */
+  private exit(mat: Material): void {
+    const u = this.clip;
+    if (this.savedA) { u.uClipA.value = this.savedA; u.uClipB.value = this.savedB!; u.uClipN.value.x = this.savedN; this.savedA = null; }
+    (mat as ShaderMaterial).uniformsNeedUpdate = true;
+  }
+  dispose(): void { this.group.clear(); this.cells.clear(); }
+}

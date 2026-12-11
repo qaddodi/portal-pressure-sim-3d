@@ -21,6 +21,7 @@ import type { LobuleView } from '../lobule/view.ts';
 import type { LookId } from '../../looks/looks.ts';
 import type { Course, LobuleNet, P2 as LP2 } from '../lobule/geometry.ts';
 import { LOBULE_R } from '../lobule/shots.ts';
+import { LiveBand } from '../lobule/field.ts';
 import { UnitInk } from '../lobule/mark.ts';
 import { LobuleDew } from '../lobule/dew.ts';
 import type { UnitShape } from '../lobule/geometry.ts';
@@ -130,7 +131,7 @@ interface Flat {
   fade: { readonly detail: { value: number } };
   group: Group & { setFade(detail: number, ground: number): void };
   /** The neighbours' copies of this lobule (field.ts LobuleCopies): told when the lobule's picture changes. */
-  copies: { touch(): void };
+  copies: { touch(): void; slots(): [UnitShape | null, UnitShape | null] };
   goalState: { congU: number; septU: number; fibSin: number; act: number; fibPre: number; fibPost: number };
   cur: {
     fibSin: number; fibPre: number; fibPost: number; congU: number; septU: number; act: number; lum: number; flow: number; portal: number; art: number; lymphRate: number; seal: number;
@@ -384,6 +385,8 @@ export class Lobule3D {
   private readonly res: { value: Vector2 };
   /** The lymph weeping on the lobule (lobule/dew.ts; docs/approved/lymph-dew.md). */
   readonly dew: LobuleDew;
+  /** The neighbours of the unit in focus, drawn live (lobule/field.ts LiveBand): what the unit holds in the lobules round this one. */
+  readonly band: LiveBand;
   private readonly canvas: HTMLCanvasElement | null;
   private readonly tex: CanvasTexture | null;
   private readonly shape: ReturnType<typeof plateShape>;
@@ -496,6 +499,9 @@ export class Lobule3D {
     // the lymph weeping (lobule/dew.ts): the dew over every tube and mouth, the faint wash over the cells and under the vessels; both on the lobule's warp, clip and one fade
     this.dew = new LobuleDew(this.flat.net, R, LZ.marks + 0.006, LZ.cellTop + 0.007, this.fade, this.flat.warp, this.flat.clip, res, true);
     this.group.add(this.dew.wash, this.dew.trails, this.dew.beads);
+    // (the band mirrors every mesh of this lobule but the portal tracts, the unit's outline and the dew: the unit's tracts lie at the lobule in focus's own corners and are drawn whole there)
+    this.band = new LiveBand(this.group, this.flat.clip, () => this.bandLeaves());
+    this.group.add(this.band.group);
     // (the vessels' meshes are the constructor's heavy part: Scene's idle slices build them in a slice of their own, prepareVessels, hidden; update() builds them at once if nobody has)
     if (!lazy) this.buildVessels();
     this.group.visible = false;
@@ -655,6 +661,8 @@ export class Lobule3D {
     const unitBusy = this.stepUnit(now);
     // (the neighbours' copies are this lobule's picture: drawn again when it changes, never for the flow's marks, the dew or the unit's outline, which they leave out)
     if (cellsBusy || marksBusy || inkBusy || hepBusy || washing || changed) f.copies.touch();
+    const [slotA, slotB] = f.copies.slots();
+    this.band.step(slotA, slotB);
     return flowing || washing || dewing || changed || cellsBusy || marksBusy || inkBusy || hepBusy || unitBusy;
   }
 
@@ -662,12 +670,17 @@ export class Lobule3D {
 
   // ---- the wedge's wash (HVPG and PPG decks, slide 5): amber over the blood's own vessels, the sinusoids and the central vein, in a front from the centre out ----------------
 
+  /** What the live band does not mirror: the four portal tracts' vessels, the unit's outline and the lymph dew. */
+  private bandLeaves(): Set<Object3D> {
+    const tracts: Object3D[] = [this.mouthPv, this.mouthHa, this.mouthBd, this.mouthLv].map((p) => p.group);
+    return new Set<Object3D>([...tracts, this.unitInk.mesh, this.dew.wash, this.dew.trails, this.dew.beads]);
+  }
   /** Draws this lobule flat into `target` for the neighbours' copies (field.ts LobuleCopies): its body (no portal tract's vessels, no unit outline, no dew) or its tracts' vessels
    *  alone, through `cam`, the whole lobule whatever unit is in focus (the unit's clip is off for the draw), with no flow marks, lines `dpr` target px to a CSS px over a `res` CSS px
    *  square. Everything it changes is put back. */
   paintCopy(gl: WebGLRenderer, target: WebGLRenderTarget, cam: OrthographicCamera, part: 'body' | 'tracts', dpr: number, res: number): void {
     const tracts = new Set<Object3D>([this.mouthPv, this.mouthHa, this.mouthBd, this.mouthLv].map((p) => p.group));
-    const left = new Set<Object3D>([this.unitInk.mesh, this.dew.wash, this.dew.trails, this.dew.beads]);
+    const left = new Set<Object3D>([this.unitInk.mesh, this.dew.wash, this.dew.trails, this.dew.beads, this.band.group]);
     // (what is left out of this picture is taken off the camera's layers for the draw, never switched with a boolean: the lobule's own frame is drawn untouched before and after.
     //  A layer is not inherited: every object under a part that is left out has its own mask taken off, or its meshes would still draw, and each picture would hold the whole lobule.
     //  Root cause of the grey discs and the doubled "levels" Mohammad saw, 11 Dec.)

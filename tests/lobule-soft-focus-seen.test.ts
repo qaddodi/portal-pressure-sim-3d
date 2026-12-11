@@ -104,7 +104,9 @@ test('the soft focus is drawn in the real scene: both pictures of the lobule, wh
       const v = ndc(c), rc = new Raycaster(); rc.setFromCamera(new Vector2(v.x, v.y), cam); rc.layers.set(0);
       const shown = (o: { visible: boolean; parent: unknown }) => { let x: any = o; while (x) { if (!x.visible) return false; x = x.parent; } return true; };
       const hits = rc.intersectObjects(s.scene.children, true).filter((h) => shown(h.object as never));
-      assert.equal(hits[0]?.object.name, 'lobule/copies', `nearest along the ray: ${hits.slice(0, 3).map((h) => h.object.name).join(', ')}`);
+      // (where the unit reaches into a neighbour the live band lies over the copies, LiveBand; everywhere else the copies are what is seen)
+      const first = hits[0]?.object.name ?? '';
+      assert.ok(first === 'lobule/copies' || first.endsWith('/band'), `nearest along the ray: ${hits.slice(0, 3).map((h) => h.object.name).join(', ')}`);
     }
     // Acinus: the copies follow the unit; its clip comes on for the lobule in the frame, and is off for every picture of it (a clipped picture would have the outside of the unit missing in every copy)
     pics.length = 0; mains.length = 0;
