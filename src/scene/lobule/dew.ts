@@ -88,29 +88,58 @@ function edgeLymphatic(net: LobuleNet, k: number): P2[] | null {
   return from && to ? [...[...from.pts].reverse(), ...to.pts.slice(1)] : null;
 }
 
+/** How far past a segment's box a place must lie to skip measuring it (far above a distance's rounding, far below any gap). */
+const BOX_SLACK = 1e-9;
+
 /** The lobule's dew, placed (pure: the same net gives the same beads). Two passes, the second laid clear of the first. Each pass, for each tract: up to LOBULE_DEW_PER.tract beads round
  *  its lymphatic, then up to LOBULE_DEW_PER.edge along the interportal lymphatic to the next tract, standing clear of the inlet venule beside it (the interportal vein). */
 export function lobuleDew(net: LobuleNet): LobuleBead[] {
+  const g = lobuleDewSteps(net);
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
+}
+/** `lobuleDew` in steps: each `yield` (after each tract of each pass, and each run of the seeps) is a place a background step may end. The same beads, try for try. */
+export function* lobuleDewSteps(net: LobuleNet): Generator<void, LobuleBead[]> {
   const px = LOBULE_DEW_PX, placed: [number, number, number][] = [], out: LobuleBead[] = [];
   // (nothing on the tract's other vessels: the venule, the arteriole and the ductule, each with a little room)
   const keepOff: [number, number, number][] = [];
   for (const t of net.triads) keepOff.push([t.x, t.y, DISC_R.pv + 2 * px], [t.ha[0], t.ha[1], DISC_R.ha * 1.6 + 2 * px], [t.bd[0], t.bd[1], DISC_R.bd * 1.6 + 2 * px]);
-  const clear = (x: number, y: number, r: number) => keepOff.every(([a, b, q]) => Math.hypot(x - a, y - b) > q + r);
+  // (a place more than its reach off along x or y is clear of that vessel without measuring the distance: the same answer)
+  const clear = (x: number, y: number, r: number) => {
+    for (const [a, b, q] of keepOff) {
+      const lim = q + r;
+      if (Math.abs(x - a) - lim > BOX_SLACK || Math.abs(y - b) - lim > BOX_SLACK) continue;
+      if (!(Math.hypot(x - a, y - b) > lim)) return false;
+    }
+    return true;
+  };
+  const seepClear = (b: LobuleBead, on: number) => { for (let i = 0; i < on; i++) if (!clear(b.x + b.sx * (i + 1) / 20, b.y + b.sy * (i + 1) / 20, b.r)) return false; return true; };
   // (an interportal drop's whole body stands clear of every inlet venule's wall, which flares out of the tract's venule)
-  const inlets = net.courses.filter((c) => c.kind === 'in');
-  const clearOfInlet = (x: number, y: number, r: number) => inlets.every((c) => c.pts.every((q, i) => {
-    if (i + 1 >= c.pts.length) return true;
-    const w = inletRadius(i, c.pts.length, Math.hypot(q[0] - c.pts[0]![0], q[1] - c.pts[0]![1]));
-    return segDist(x, y, q, c.pts[i + 1]!) > w + r + LOBULE_EDGE_GAP_PX * px;
-  }));
+  // (each segment's wall and the box round it worked out once, not for every try: the placing was 11 of the Lobule's constructor's 15 ms in node, a background step of 25 ms cold.
+  //  A segment whose box lies farther off than the gap is farther still itself, so only the near ones are measured; the answer is the same, try for try)
+  const segs: { a: readonly number[]; b: readonly number[]; w: number; x0: number; x1: number; y0: number; y1: number }[] = [];
+  for (const c of net.courses) if (c.kind === 'in') c.pts.forEach((q, i) => {
+    if (i + 1 >= c.pts.length) return;
+    const b = c.pts[i + 1]!, w = inletRadius(i, c.pts.length, Math.hypot(q[0] - c.pts[0]![0], q[1] - c.pts[0]![1]));
+    segs.push({ a: q, b, w, x0: Math.min(q[0], b[0]), x1: Math.max(q[0], b[0]), y0: Math.min(q[1], b[1]), y1: Math.max(q[1], b[1]) });
+  });
+  const clearOfInlet = (x: number, y: number, r: number) => {
+    for (const g of segs) {
+      const lim = g.w + r + LOBULE_EDGE_GAP_PX * px;
+      if (Math.max(g.x0 - x, x - g.x1) - lim > BOX_SLACK || Math.max(g.y0 - y, y - g.y1) - lim > BOX_SLACK) continue;
+      if (!(segDist(x, y, g.a, g.b) > lim)) return false;
+    }
+    return true;
+  };
   const sizeTract = (u: number, g: () => number) => u < 0.5 ? 1.6 + g() * 1.0 : u < 0.88 ? 2.6 + g() * 1.0 : 3.6 + g() * 0.8;
-  const pass = (rnd: () => number, when: (() => number) | null, tractTries: number, edgeTries: number, near: number, shift: number) => {
+  const pass = function* (rnd: () => number, when: (() => number) | null, tractTries: number, edgeTries: number, near: number, shift: number): Generator<void> {
     const bead = (x: number, y: number, r0: number, at: LobuleBead['at'], th: number, [sx, sy]: [number, number]) => {
       const r = r0 * DEW_K, phase = when ? when() : rnd();
       // (a tract's big drops leave a trail, and so do the big drops of an interportal lymphatic)
       out.push({ x, y, r: r * px, ink: dewInk(r), phase, th, at, sx, sy, on: 1, trail: r0 >= LOBULE_TRAIL_R0 });
     };
-    net.triads.forEach((t, k) => {
+    for (let k = 0; k < net.triads.length; k++) {
+      const t = net.triads[k]!;
+      if (k > 0) yield;
       // a few round the tract's lymphatic, open toward the lobule (7.5 to 18.5 px out, mostly small)
       const c = t.lv;
       for (let n = 0, j = 0; n < tractTries && j < LOBULE_DEW_PER.tract; n++) {
@@ -122,7 +151,7 @@ export function lobuleDew(net: LobuleNet): LobuleBead[] {
       // most of the dew: along the interportal lymphatic to the next tract. It leaves the lymphatic's line (2 to 5 px inside the lobule's rim) and seeps OUTWARD across the rim, its place
       // clear of the lymphatic's wall and of the interportal vein's, the drops spread along the line's middle 84%.
       const lt = edgeLymphatic(net, k);
-      if (!lt) return;
+      if (!lt) continue;
       for (let n = 0, j = 0; n < edgeTries && j < LOBULE_DEW_PER.edge; n++) {
         const f = 0.08 + 0.84 * rnd(), r0 = 1.2 + rnd() * (j % 3 === 0 ? 2.0 : 1.2), r = r0 * DEW_K * px;
         // (its place stands out from the line by the tube's wall, its own radius and a gap, and up to 12 px more)
@@ -133,14 +162,18 @@ export function lobuleDew(net: LobuleNet): LobuleBead[] {
         if (!clear(x, y, r) || !clearOfInlet(x, y, r) || !dewFits(placed, x, y, r0 * px, px)) continue;
         bead(x, y, r0, 'edge', 0.05 + 0.5 * ((j + shift) / LOBULE_DEW_PER.edge), fromLine([sg * nn[0], sg * nn[1]], d)); j++;
       }
-    });
+    }
   };
-  pass(dewRandom(11), null, 80, 160, 1.4, 0);
-  pass(dewRandom(29), dewRandom(37), 400, 240, 1.2, 0.5);
+  yield* pass(dewRandom(11), null, 80, 160, 1.4, 0);
+  yield;
+  yield* pass(dewRandom(29), dewRandom(37), 400, 240, 1.2, 0.5);
+  yield;
   // (how far each seeps on past its place: as far again, or less where that would cross the tract's other vessels, in twentieths)
-  for (const b of out) {
+  for (let i = 0; i < out.length; i++) {
+    const b = out[i]!;
+    if (i > 0 && i % 60 === 0) yield;
     let on = 20;
-    while (on > 0 && ![...Array(on).keys()].every((i) => clear(b.x + b.sx * (i + 1) / 20, b.y + b.sy * (i + 1) / 20, b.r))) on--;
+    while (on > 0 && !seepClear(b, on)) on--;
     b.on = on / 20;
   }
   return out;
@@ -345,45 +378,30 @@ export class LobuleDew {
   readonly beads: Mesh;
   readonly trails: Mesh;
   readonly wash: Mesh;
-  readonly placed: readonly LobuleBead[];
+  /** The beads, once placed (none before: `lazy`, placeSteps). */
+  placed: readonly LobuleBead[] = [];
   private readonly bm: ShaderMaterial;
   private readonly tm: ShaderMaterial;
   private readonly wm: ShaderMaterial;
   private turn = 0;
   private stillK = NaN;
   private at = -1;
-  /** `R` scene units per lobule radius; `z` the beads' height (over every tube), `washZ` the wash's (over the cells, under the vessels). */
-  constructor(net: LobuleNet, R: number, z: number, washZ: number, fade: { value: number }, warp: { value: Vector2[] }, clip: LobClipUniforms, res: { value: Vector2 }) {
-    this.placed = lobuleDew(net);
-    const n = this.placed.length, C = new Float32Array(n * 8), Q = new Float32Array(n * 8), B = new Float32Array(n * 16), Sp = new Float32Array(n * 12);
-    const I: number[] = [];
-    this.placed.forEach((b, i) => {
-      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([qx, qy], k) => {
-        const v = i * 4 + k;
-        C.set([b.x, b.y], v * 2); Q.set([qx!, qy!], v * 2); B.set([b.r, b.ink, b.phase, b.th], v * 4); Sp.set([b.sx, b.sy, b.on], v * 3);
-      });
-      I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
-    });
+  private readonly net: LobuleNet;
+  private placing: Generator<void, LobuleBead[]> | null = null;
+  /** The beads are placed and laid in their meshes. */
+  laid = false;
+  /** `R` scene units per lobule radius; `z` the beads' height (over every tube), `washZ` the wash's (over the cells, under the vessels).
+   *  `lazy`: the beads are placed later, a piece a step (placeSteps: the Lobule's constructor was one background step of 25 ms cold in node, 11 of it this); now otherwise. */
+  constructor(net: LobuleNet, R: number, z: number, washZ: number, fade: { value: number }, warp: { value: Vector2[] }, clip: LobClipUniforms, res: { value: Vector2 }, lazy = false) {
+    this.net = net;
     const g = new BufferGeometry();
-    g.setAttribute('position', new Float32BufferAttribute(new Float32Array(n * 12), 3));
-    g.setAttribute('aC', new Float32BufferAttribute(C, 2)); g.setAttribute('aQ', new Float32BufferAttribute(Q, 2)); g.setAttribute('aB', new Float32BufferAttribute(B, 4));
-    g.setAttribute('aS', new Float32BufferAttribute(Sp, 3));
-    g.setIndex(I);
     this.bm = new ShaderMaterial({ name: 'lobule dew', vertexShader: BEAD_VS, fragmentShader: BEAD_FS, ...premult,
       uniforms: { uR: { value: R }, uZ: { value: z }, uRes: res, uT: { value: 0 }, uStill: { value: 0 }, uAmt: { value: 0 }, uOn: { value: 0 }, uPeak: { value: DEW_PEAK },
         ...dewDropUniforms(), fade, uWarp: warp, ...clip } });
     this.beads = new Mesh(g, this.bm);
     this.beads.name = 'lobule3d/dew'; this.beads.frustumCulled = false; this.beads.renderOrder = ORDER.lobuleDew; gate(this.beads, 0);
     // the big drops' trails: a strip of 8 steps each along its seep, sharing the beads' cycle
-    const tr = this.placed.filter((b) => b.trail), S = 8, tc: number[] = [], ts: number[] = [], tb: number[] = [], tv: number[] = [], ti: number[] = [];
-    tr.forEach((b, j) => {
-      for (let k = 0; k <= S; k++) for (const side of [-1, 1]) { tc.push(b.x, b.y); ts.push(b.sx, b.sy, b.on); tb.push(b.r, b.phase, b.th, 0); tv.push(k / S, side); }
-      for (let k = 0; k < S; k++) { const a = j * (S + 1) * 2 + k * 2; ti.push(a, a + 1, a + 3, a, a + 3, a + 2); }
-    });
     const tg = new BufferGeometry();
-    tg.setAttribute('position', new Float32BufferAttribute(new Float32Array(tc.length / 2 * 3), 3));
-    tg.setAttribute('aC', new Float32BufferAttribute(tc, 2)); tg.setAttribute('aS', new Float32BufferAttribute(ts, 3)); tg.setAttribute('aB', new Float32BufferAttribute(tb, 4));
-    tg.setAttribute('aV', new Float32BufferAttribute(tv, 2)); tg.setIndex(ti);
     const bu = this.bm.uniforms;
     this.tm = new ShaderMaterial({ name: 'lobule dew trail', vertexShader: TRAIL_VS, fragmentShader: TRAIL_FS, ...premult,
       uniforms: { uR: bu.uR!, uZ: bu.uZ!, uRes: res, uT: bu.uT!, uStill: bu.uStill!, uAmt: bu.uAmt!, uOn: bu.uOn!, uTrail: { value: new Color() }, fade, uWarp: warp, ...clip } });
@@ -398,6 +416,46 @@ export class LobuleDew {
     this.wash = new Mesh(wg, this.wm);
     this.wash.name = 'lobule3d/dew-wash'; this.wash.frustumCulled = false; this.wash.renderOrder = ORDER.lobuleWash; gate(this.wash, 0);
     this.applyLook('light');
+    // (the meshes stand empty until their beads are laid: their programs are made with the rest, the beads come in a step of their own)
+    if (lazy) this.layIn([]); else this.layIn(lobuleDew(net));
+    this.laid = !lazy;
+  }
+  /** The placing in steps (Lobule3D's vessel steps): true each step until the beads are laid. */
+  *placeSteps(): Generator<void> {
+    if (this.laid) return;
+    this.placing ??= lobuleDewSteps(this.net);
+    for (;;) {
+      const r = this.placing.next();
+      if (r.done) { this.placing = null; this.layIn(r.value); this.laid = true; return; }
+      yield;
+    }
+  }
+  /** The beads and the big drops' trails written into their meshes. */
+  private layIn(placed: readonly LobuleBead[]): void {
+    this.placed = placed;
+    const n = placed.length, C = new Float32Array(n * 8), Q = new Float32Array(n * 8), B = new Float32Array(n * 16), Sp = new Float32Array(n * 12);
+    const I: number[] = [];
+    placed.forEach((b, i) => {
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([qx, qy], k) => {
+        const v = i * 4 + k;
+        C.set([b.x, b.y], v * 2); Q.set([qx!, qy!], v * 2); B.set([b.r, b.ink, b.phase, b.th], v * 4); Sp.set([b.sx, b.sy, b.on], v * 3);
+      });
+      I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
+    });
+    const g = this.beads.geometry;
+    g.setAttribute('position', new Float32BufferAttribute(new Float32Array(n * 12), 3));
+    g.setAttribute('aC', new Float32BufferAttribute(C, 2)); g.setAttribute('aQ', new Float32BufferAttribute(Q, 2)); g.setAttribute('aB', new Float32BufferAttribute(B, 4));
+    g.setAttribute('aS', new Float32BufferAttribute(Sp, 3));
+    g.setIndex(I);
+    const tr = placed.filter((b) => b.trail), S = 8, tc: number[] = [], ts: number[] = [], tb: number[] = [], tv: number[] = [], ti: number[] = [];
+    tr.forEach((b, j) => {
+      for (let k = 0; k <= S; k++) for (const side of [-1, 1]) { tc.push(b.x, b.y); ts.push(b.sx, b.sy, b.on); tb.push(b.r, b.phase, b.th, 0); tv.push(k / S, side); }
+      for (let k = 0; k < S; k++) { const a = j * (S + 1) * 2 + k * 2; ti.push(a, a + 1, a + 3, a, a + 3, a + 2); }
+    });
+    const tg = this.trails.geometry;
+    tg.setAttribute('position', new Float32BufferAttribute(new Float32Array(tc.length / 2 * 3), 3));
+    tg.setAttribute('aC', new Float32BufferAttribute(tc, 2)); tg.setAttribute('aS', new Float32BufferAttribute(ts, 3)); tg.setAttribute('aB', new Float32BufferAttribute(tb, 4));
+    tg.setAttribute('aV', new Float32BufferAttribute(tv, 2)); tg.setIndex(ti);
   }
   applyLook(look: LookId): void {
     const c = dewColours(look);
