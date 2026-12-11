@@ -3,13 +3,13 @@
 // has none, on the nearest piece of the same whole vein that does (Mohammad, 11 Dec: "Can't have the shunt join the faded portion of the vessel"). A vein drawn receded along all
 // of its length (the cava, the renal vein: fades.ts CAVA_LIKE, RECEDE) is solid at its own level, and the shunt fades into it there (11 Dec, the fade hand-off).
 // Pure data on NETWORK: the generator and tests/shunt-courses.test.ts both read it, so the table's signature changes whenever what it was laid from does.
-import { CUSTOM_EDGES } from '../data.copied.ts';
-import { NODES } from '../../../engine/hales/portal/topology.js';
-import { NETWORK, NETWORK_BY_ID, radiusOf, widthPx, type NetVessel } from '../../vessels/network.ts';
-import { vesselAlphaAt } from '../../vessels/fade-alpha.ts';
-import { CAVA_LIKE, CAVA_RECEDE, RECEDE } from '../../vessels/fades.ts';
-import { WHOLE_OF, WHOLE_PIECES } from '../../anatomy/whole-pieces.ts';
-import { customHost } from '../custom-course.ts';
+import { CUSTOM_EDGES } from '../../src/scene/circuit/data.copied.ts';
+import { NODES } from '../../src/engine/hales/portal/topology.js';
+import { NETWORK, NETWORK_BY_ID, radiusOf, widthPx, type NetVessel } from '../../src/scene/vessels/network.ts';
+import { vesselAlphaAt } from '../../src/scene/vessels/fade-alpha.ts';
+import { CAVA_LIKE, CAVA_RECEDE, RECEDE } from '../../src/scene/vessels/fades.ts';
+import { WHOLE_OF, WHOLE_PIECES } from '../../src/scene/anatomy/whole-pieces.ts';
+import { customHost } from '../../src/scene/circuit/custom-course.ts';
 import { solidSpan, type RouteVessel, type V } from './shunt-router.ts';
 
 /** The diameter (mm) every added shunt is laid at: the Add shunt's own. */

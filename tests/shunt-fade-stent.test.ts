@@ -8,6 +8,10 @@ import type { Vector4 } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
 import { customShuntCourse, landingAlpha } from '../src/scene/circuit/custom-course.ts';
 import { CAVA_RECEDE } from '../src/scene/vessels/fades.ts';
+import { loadShuntCourses } from '../src/scene/circuit/custom-course.ts';
+
+// (the added shunts' laid courses are a chunk of their own, read in behind the first picture: in before any shunt is laid here)
+await loadShuntCourses();
 
 const ctx = (open: Record<string, number>) => ({ ramp: 0, t: 0, body: 1, drawn: () => true, caudPin: false, open });
 const v4 = (o: { toon: { uniforms: Record<string, { value: unknown }> } }, k: string): Vector4 => o.toon.uniforms[k]!.value as Vector4;

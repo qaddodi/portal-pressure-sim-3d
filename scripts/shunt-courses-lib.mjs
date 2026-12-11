@@ -20,11 +20,11 @@ export async function organMeshes() {
 
 /** The jobs and the vessels, and the signature of all a course depends on. */
 export async function shuntInputs() {
-  const { shuntJobs, routeVessels } = await import(new URL('src/scene/circuit/route/shunt-jobs.ts', root).href);
+  const { shuntJobs, routeVessels } = await import(new URL('scripts/shunt-route/shunt-jobs.ts', root).href);
   const jobs = shuntJobs(), vessels = routeVessels();
   const h = createHash('sha256');
   h.update(readFileSync(new URL('public/anatomy/organs.bin', root)));
-  for (const f of ['src/scene/circuit/route/shunt-router.ts', 'src/scene/circuit/route/organ-field.ts', 'scripts/gen-shunt-courses.mjs']) h.update(readFileSync(new URL(f, root)));
+  for (const f of ['scripts/shunt-route/shunt-router.ts', 'scripts/shunt-route/organ-field.ts', 'scripts/gen-shunt-courses.mjs']) h.update(readFileSync(new URL(f, root)));
   const r5 = (x) => Math.round(x * 1e5);
   h.update(JSON.stringify(jobs));
   h.update(JSON.stringify(vessels.map((v) => [v.id, r5(v.radius), v.pts.map((p) => p.map(r5))])));

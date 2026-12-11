@@ -18,7 +18,7 @@ import { CIRC_ARTERY, CIRC_BED, CIRC_BRANCH_MIN, CIRC_VEIN_MAX, CIRC_VEIN_MIN, M
 import { VesselObject, type LensShared } from '../vessels/vessel-object.ts';
 import { attachCircuit } from './geometry.ts';
 import { CIRCUIT_TREES, CUSTOM_EDGES, NODE_CIRCUIT, ROUTER_STATIONS, VB_CIRC } from './data.copied.ts';
-import { customShuntCourse, landingAlpha, resample3 } from './custom-course.ts';
+import { customShuntCourse, landingAlpha, loadShuntCourses, resample3, shuntCoursesReady } from './custom-course.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
 import { CIRCUIT_COURSE_D } from './junction-cuts.ts';
 import { mapCurve } from './course.ts';
@@ -128,6 +128,8 @@ export class CircuitTubes {
   constructor(shared: CelShared, lens: LensShared, blood: BloodShared, circuit: CircuitShared) {
     this.deps = { shared, lens, blood, circuit };
     this.group.name = 'circuit-only';
+    // (the added shunts' laid courses: read in now, behind the first picture, so one is in long before a learner adds a shunt)
+    void loadShuntCourses();
     // the liver's branches: each a tube from its parent's lane to where it ends, a share of the parent's caliber
     for (const [id, list] of Object.entries(CIRCUIT_TREES)) {
       const parent = NETWORK_BY_ID.get(id);
@@ -219,6 +221,8 @@ export class CircuitTubes {
     // past a dozen at once there is no room left to route another clear of the rest (and the search would stall): those stay unrouted
     const room = Math.max(0, 12 - this.routed.size), fresh = want.filter((id) => !this.routed.has(id)).slice(0, room);
     if (!fresh.length) return [];
+    // (the body courses come in their own chunk, asked for as the scene is built: until they are in, nothing is routed, and the next engine frame asks again)
+    if (!shuntCoursesReady()) { void loadShuntCourses(); return []; }
     const lines: [number, number][][] = Object.values(CIRCUIT_COURSE_D).map((d) => courseOf(d));
     for (const list of Object.values(CIRCUIT_TREES)) for (const b of list) lines.push(courseOf(b.d));
     const router = createRouter({ lines, stations: ROUTER_STATIONS.map((p) => [p[0], p[1]]), bounds: [VB_CIRC[0], 100, VB_CIRC[0] + VB_CIRC[2], VB_CIRC[1] + VB_CIRC[3] + 10] });

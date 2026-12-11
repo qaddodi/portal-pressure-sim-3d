@@ -1,20 +1,24 @@
 // Every added shunt runs from a vein to a vein, smoothly, through nothing (Mohammad, 11 Dec: "every possible shunt ... start from a vein and end in a vein without intersecting
 // inside the stomach or any other organ or vein"; on his mock: "Can't have the shunt join the faded portion of the vessel").
 // Root cause: the course was laid on every open (custom-course.ts) with no organs in view and ends on the half of the station's piece, faded or not: 45 of 119 crossed an organ (23 the
-// stomach, 17 the heart), 29 touched a vessel, 16 wobbled four times or more, 44 ended on a faded stretch. Now the shunt router (circuit/route/shunt-router.ts) lays them all once
+// stomach, 17 the heart), 29 touched a vessel, 16 wobbled four times or more, 44 ended on a faded stretch. Now the shunt router (scripts/shunt-route/shunt-router.ts) lays them all once
 // (scripts/gen-shunt-courses.mjs) and the app reads the table. This checks the table is what its inputs lay, and every course in it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CUSTOM_EDGES } from '../src/scene/circuit/data.copied.ts';
 import { BEND_R, bendR, customShuntCourse, landingAlpha, nearestOn } from '../src/scene/circuit/custom-course.ts';
 import { SHUNT_COURSES_SIG } from '../src/scene/circuit/shunt-courses.generated.ts';
-import { bodyGrid, buildOrganFields } from '../src/scene/circuit/route/organ-field.ts';
-import { CLEAR, RouteSpace, SOLID, type RouteVessel } from '../src/scene/circuit/route/shunt-router.ts';
-import type { EndJob, ShuntJob } from '../src/scene/circuit/route/shunt-jobs.ts';
+import { bodyGrid, buildOrganFields } from '../scripts/shunt-route/organ-field.ts';
+import { CLEAR, RouteSpace, SOLID, type RouteVessel } from '../scripts/shunt-route/shunt-router.ts';
+import type { EndJob, ShuntJob } from '../scripts/shunt-route/shunt-jobs.ts';
 import { hostOf } from '../src/scene/anatomy/whole-pieces.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import type { Vec3 } from '../src/scene/anatomy/vessels.ts';
 import { organMeshes, shuntInputs } from '../scripts/shunt-courses-lib.mjs';
+import { loadShuntCourses } from '../src/scene/circuit/custom-course.ts';
+
+// (the added shunts' laid courses are a chunk of their own, read in behind the first picture: in before any shunt is laid here)
+await loadShuntCourses();
 
 const { jobs, vessels, sig } = (await shuntInputs()) as { jobs: ShuntJob[]; vessels: RouteVessel[]; sig: string };
 const space = new RouteSpace(buildOrganFields(await organMeshes(), bodyGrid(0.02)), vessels);

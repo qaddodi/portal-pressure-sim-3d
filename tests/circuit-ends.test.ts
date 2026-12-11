@@ -135,6 +135,10 @@ import { COURSES } from '../src/scene/circuit/course.ts';
 import { MAP_DROPPED, sewnEnds, weldedEnds } from '../src/scene/circuit/map-sewn.ts';
 import { CIRCUIT_MATES } from '../src/scene/circuit/mates.ts';
 import { findCircuitJunctions } from '../src/scene/circuit/skins.ts';
+import { loadShuntCourses } from '../src/scene/circuit/custom-course.ts';
+
+// (the added shunts' laid courses are a chunk of their own, read in behind the first picture: in before any shunt is laid here)
+await loadShuntCourses();
 
 test('every collateral, shunt and stent end on the map is sunk and flared, a growing arm\'s whether or not a skin welds it (the tube is what grows, the skin comes in over it at growth 0.9 to 1); only a permanent arm\'s end is taken whole by a skin', () => {
   const w = weldedEnds();

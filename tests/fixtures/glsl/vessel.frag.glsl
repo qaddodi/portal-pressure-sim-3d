@@ -174,6 +174,9 @@ uniform vec4 seamB[2];   // (c4, how many dashes (0: three ticks), one dash's sh
 uniform vec4 stentWire;   // the stent's wire in the Circuit: rgb the Anatomy stent's own wire colour, a its strength (stent-look.ts, one source for both views)
 uniform vec4 stentGoldC;  // the band's colour and strength, the same way
 uniform float stentRev;   // how far the Circuit's stent has opened along its length, 0 to 1 (stent-deploy.ts: from its start, the portal end of a TIPS, to its end)
+// an added shunt's wire stent (Add shunt, 11 Dec; never TIPS or DIPS, which carry the gold stent, nor a sewn shunt): x its share shown (0 none),
+// y and z where it starts and ends along the course (0..1), w its braid's pitch in the tube's radii
+uniform vec4 braidU;
 uniform vec4 stentU;   // a stent in this vessel, drawn on the tube in the Circuit (where the 3D device is faded out): x its share shown (0 none), y and z where it starts and ends along the course (0..1), w where its graft starts
 // smooth joins, as in the vertex shader: the ends that carry on into another vessel (x < 0 where nothing); their last stretch draws no ink, so no flat cut is outlined where a branch meets its trunk
 uniform vec3 mate0;
@@ -936,6 +939,20 @@ void main() {
     }
     c = mix(c, stentWire.rgb, stentWire.a * cov * kS);
     c = mix(c, stentGoldC.rgb, stentGoldC.a * gold * kS);
+  }
+  // an added shunt's stent (Mohammad, 11 Dec: "mock stents for all those shunts (different than TIPS stents) like black wire stents"): a braid of ink wires along its whole course, three each
+  // way round, crossing in diamonds; the near wires firm, the far ones faint (seen through the wall), eased in over a radius at each end. A wire is a helix: along the tube it advances
+  // its pitch for each turn round, so on the near half it lies at the place across's angle, on the far half at the angle's mirror; its distance is in screen pixels, as the stent's are
+  if (braidU.x > 0.001 && vUv.x > braidU.y && vUv.x < braidU.z) {
+    float Lw = vArcLen * vU, sp = vUv.x * Lw - vSkew, rB = max(vR0, 0.3), P = braidU.w * rB, k = P / 6.2831853, sep = P / 3.0, s0 = braidU.y * Lw;
+    float th = asin(clamp(across, -1.0, 1.0)), den = max(pxArc + k * fwTh, 1e-5), nearW = 0.0, farW = 0.0;
+    for (int h = 0; h < 2; h++) {
+      float sg = h == 0 ? 1.0 : -1.0, q = (sp - s0 - sg * k * th) / sep, qb = (sp - s0 - sg * k * (3.14159265 - th)) / sep;
+      nearW = max(nearW, 1.0 - smoothstep(0.7, 1.5, abs(q - floor(q + 0.5)) * sep / den));
+      farW = max(farW, 1.0 - smoothstep(0.5, 1.2, abs(qb - floor(qb + 0.5)) * sep / den));
+    }
+    float braidEnd = smoothstep(braidU.y * Lw, braidU.y * Lw + rB, vUv.x * Lw) * (1.0 - smoothstep(braidU.z * Lw - rB, braidU.z * Lw, vUv.x * Lw));
+    c = mix(c, mix(inkColor, inkColorCirc, circT), braidU.x * braidEnd * max(0.84 * nearW, 0.18 * farW));
   }
   // the running stitch at a surgical shunt's sewn end (suture-marks.js seamDashes): dashes along the curve where the host's wall crosses the shunt (a slanted curve, found on the 2D courses), a dark halo under a thin thread,
   // with the 2D's thread and edge colours; a shunt in no host keeps 2D's three ticks. The distance to the curve is taken square to it (its slant against the tube's half width).

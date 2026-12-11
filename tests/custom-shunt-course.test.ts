@@ -9,6 +9,10 @@ import { customHost, customShuntCourse, nearestOn } from '../src/scene/circuit/c
 import { NETWORK } from '../src/scene/vessels/network.ts';
 import { NODES } from '../src/engine/hales/portal/topology.js';
 import type { Vec3 } from '../src/scene/anatomy/vessels.ts';
+import { loadShuntCourses } from '../src/scene/circuit/custom-course.ts';
+
+// (the added shunts' laid courses are a chunk of their own, read in behind the first picture: in before any shunt is laid here)
+await loadShuntCourses();
 
 const nameOf = (n: string): string => (NODES as { id: string; label: string }[]).find((q) => q.id === n)!.label;
 

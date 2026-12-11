@@ -1,5 +1,5 @@
 // Where a custom shunt (Add shunt: any portal vein to any systemic vein, or two portal veins; topology.js customShuntId) lies on the BODY figure, in 3D.
-// The course is laid once, in node, by the shunt router (route/shunt-router.ts, scripts/gen-shunt-courses.mjs) and read here from shunt-courses.generated.ts (plan of 11 Dec,
+// The course is laid once, in node, by the shunt router (scripts/shunt-route/shunt-router.ts, scripts/gen-shunt-courses.mjs) and read here from shunt-courses.generated.ts (plan of 11 Dec,
 // Mohammad: "start from a vein and end in a vein without intersecting inside the stomach", "Good implement"):
 //   1. each end lands on the vein its engine station names (customHost), on a stretch of it the figure draws solid ("Can't have the shunt join the faded portion of the vessel");
 //   2. the course keeps clear of every organ (the liver only when an end lies inside it) and of every other drawn vessel;
@@ -10,7 +10,6 @@
 import { NETWORK, NETWORK_BY_ID, type NetVessel } from '../vessels/network.ts';
 import { vesselAlphaAt } from '../vessels/fade-alpha.ts';
 import { piecesOf } from '../anatomy/whole-pieces.ts';
-import { SHUNT_COURSES } from './shunt-courses.generated.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
 
 type V = Vec3;
@@ -86,11 +85,21 @@ function unpack(lines: readonly string[]): V[] {
   return out;
 }
 
+type Table = Readonly<Record<string, readonly [string, string, readonly string[]]>>;
+let table: Table | null = null, loading: Promise<void> | null = null;
+/** The laid courses, read in on first need: a chunk of their own (about 130 kB), never in the boot entry (tests/boot-entry.test.ts); the scene asks for it as it is built. */
+export function loadShuntCourses(): Promise<void> {
+  return (loading ??= import('./shunt-courses.generated.ts').then((m) => { table = m.SHUNT_COURSES; }));
+}
+/** Whether the laid courses are in (until then no added shunt is laid; the next engine frame asks again). */
+export const shuntCoursesReady = (): boolean => table != null;
+
 /** The body course of custom shunt `id`, flow order (portal end first), or null when it has none. Its hosts are the host veins (engine edges) its two ends land on.
- *  (`_r`, the tube's radius, no longer changes it: every course is laid once at the Add shunt's 10 mm, shunt-jobs.ts LAY_MM.) */
+ *  (`_r`, the tube's radius, no longer changes it: every course is laid once at the Add shunt's 10 mm, shunt-jobs LAY_MM.) Null too until the courses are in (loadShuntCourses). */
 export function customShuntCourse(id: string, _r = 0.02): CustomCourse | null {
   if (memo.has(id)) return memo.get(id)!;
-  const row = SHUNT_COURSES[id], pts = row ? unpack(row[2]) : null;
+  if (!table) { void loadShuntCourses(); return null; }
+  const row = table[id], pts = row ? unpack(row[2]) : null;
   const out = row && pts && pts.length > 1 ? { pts, hosts: [row[0], row[1]] as const, ends: [pts[0]!, pts[pts.length - 1]!] as const } : null;
   memo.set(id, out);
   return out;

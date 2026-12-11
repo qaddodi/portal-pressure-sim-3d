@@ -12,6 +12,10 @@ import { customShuntCourse, nearestOn } from '../src/scene/circuit/custom-course
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { piecesOf } from '../src/scene/anatomy/whole-pieces.ts';
 import type { Vec3 } from '../src/scene/anatomy/vessels.ts';
+import { loadShuntCourses } from '../src/scene/circuit/custom-course.ts';
+
+// (the added shunts' laid courses are a chunk of their own, read in behind the first picture: in before any shunt is laid here)
+await loadShuntCourses();
 
 const [ID] = CUSTOM_EDGES[0]!, [ID2] = CUSTOM_EDGES[5]!;
 const ctx = (open: Record<string, number>) => ({ ramp: 0, t: 0, body: 1, drawn: () => true, caudPin: false, open });
