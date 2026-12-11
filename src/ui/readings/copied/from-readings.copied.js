@@ -5,12 +5,12 @@
 //
 // Five short steps (pressures; stiffness; spleen, blood and varices; fluid; Doppler, with a TIPS asked first and its stent rows), each with a "3 of 8 lesions still fit" strip under the progress
 // bar so the narrowing is the feedback, and a Skip on every one: nothing is required, and a reading left blank is unknown, never a guess. Once two
-// readings are in, the scenarios are listed as one compact row each (ties as ties: name, share of the likelihood, a bar, a chip per reading, one line of
-// why); a tap opens the row's card (what it cannot explain, the settings that fit, what it would predict for the readings that were not entered), and
-// the limits of the model stay folded under it. The next reading that would split the candidates is named at the top, or the plain statement that
-// none the model makes would. "Open as patient" saves the scenario under Patients as "Yours" and loads it.
+// readings are in, the scenarios are listed best first (results-view.js, option A of 11 Dec 2026): ties under one rule, each scenario with its share, every
+// lesion's fitted range as a track and one line of why; a tap opens what the model gives back for each reading and the settings that give it. The next reading
+// that would split the candidates is named under the list. "Open as patient" saves the scenario under Patients as "Yours" and loads it.
 //
-// While the fit runs on the model the list holds still, dimmed, with a progress line; it is rebuilt once, when the fit is done (review U5).
+// While the fit runs on the model the list follows it round by round: numbers, ticks and words are written into their slots, and the view is built again
+// under the shared fade only when the scenarios or their order change.
 // Nothing here moves a frame: a step is swapped in with the shared fade (swapFade; Reduce Motion keeps the fade), a row opens by the shared
 // transform fold (fold-slide.js), and every colour is a token.
 
@@ -18,11 +18,10 @@ import { h, svgIcon, popover, closePopover, swapFade, swapText, announce } from 
 import { slideFold } from './fold-slide.copied.js';
 import { D_SMALL } from '../dom2d.ts';
 import { createInverseRemote } from './inverse-remote.copied.js';
-import { FAMILIES, FAMILY, AXES, LESION, LESION_IDS, settingsOf } from '../../../engine/hales/portal/inverse-families.js';
+import { FAMILIES, FAMILY, LESION, LESION_IDS } from '../../../engine/hales/portal/inverse-families.js';
 import { TRY_CASES } from '../../../engine/hales/portal/inverse-try-cases.js';
-import {
-  READINGS, READING_KEYS, MIN_READINGS, FEW_READINGS, OUTSIDE, readingText, chipText, modelText, numberText, gapLine, rangeText, reasonsFor, bandsOf,
-} from '../../../engine/hales/portal/inverse.js';
+import { READINGS, READING_KEYS, MIN_READINGS, chipText } from '../../../engine/hales/portal/inverse.js';
+import { resultsModel, buildResults } from '../results-view.js';
 
 export const STEPS = Object.freeze([
   { id: 'pressures', name: 'Pressures', q: 'Do you have pressures?', sub: 'From a hepatic vein catheter, an EUS or a right heart study. Enter any you have.', keys: ['whvp', 'fhvp', 'hvpg', 'pv', 'ppg', 'ivc', 'ra'] },
@@ -51,7 +50,6 @@ const SUBS = {
 export const NEEDS_TIPS = new Set(['tipsd', 'tipsMid', 'tipsProx', 'tipsDist']);
 const tipsIn = (raw) => Number(raw.tips) === 1;
 const WAITING_WORDS = 'The shipped grid holds stents of 8, 10 and 12 mm only, so starting patients at this diameter are run now. The list appears in a few seconds and then refines.';
-const stentWords = (facts) => (facts.d != null ? `Stent diameter ${facts.d} mm, as entered.` : 'Stent diameter not entered: the fit chooses it, 6 to 12 mm.');
 /** A reading the person does not type because it is made from two they did: the field shows it, read-only, and says where it comes from (review U8). */
 // (SAAG, Mohammad 4 Dec: "instead of asking for SAAG ask for Ascitic albumin and Serum albumin and make it calculate it just like HVPG". The two albumins are
 // not model readings, so they are made into the SAAG here, once, in entered(): the search, the review and "Open as patient" all read that one value.)
@@ -77,7 +75,6 @@ const RESULT_MIN = MIN_READINGS;
 
 /** Words for a family's status in the chips and cards. */
 const STATUS_WORD = { best: 'Fits best', tie: 'Fits about equally', possible: 'Possible', out: 'Ruled out' };
-const MARK_WORD = { fit: 'fits', near: 'close', off: 'does not fit' };
 
 /** The state of the flow, kept for the page's life so the sheet can be closed and opened again where it was left. */
 const state = { step: 0, raw: {}, view: 'steps', edit: false, back: null, open: new Set(), caseId: null, guess: new Set(), guessed: false };   // view: 'steps' | 'review' | 'results' | 'cases' | 'guess' (a case to guess before the scenarios; caseId the case, guess the lesions picked, guessed that they were revealed); edit: a step opened from the review (back: 'review') or from the results (back: 'results') to change one reading; open: the scenario rows that are open   // raw: what was typed, by reading key (a string, or a grade index for asc and varix)
@@ -280,83 +277,6 @@ export function createFromReadings(ctx) {
     askT = setTimeout(() => { remote.set(entered()); }, 450);   // (the refinement waits for the typing to rest; the ranking above is already live)
   }
 
-  // ── The scenarios ──
-  function nextText(res) {
-    const nx = res.next;
-    if (!nx) return null;
-    const lab = (id) => FAMILY[id].short, r = READINGS[nx.key];
-    const val = (id) => { const v = nx.by.find((x) => x.id === id)?.value; return v == null ? null : modelText(nx.key, v); };
-    if (nx.verdict === 'none') return { lead: 'No reading this model makes would split them.', rest: res.play.map((f) => `${lab(f.id)}: ${OUTSIDE[f.id]}`) };
-    const [a, b] = nx.pair, va = val(a), vb = val(b), pair = va && vb ? ` ${lab(a)} predicts about ${va}, ${lab(b)} about ${vb}.` : '';
-    return { lead: nx.verdict === 'splits' ? `Next reading to take: ${r.label.toLowerCase()}. It would split ${lab(a)} from ${lab(b)}.${pair}` : `Next reading: ${r.label.toLowerCase()} helps only a little.${pair}`, rest: [] };
-  }
-  const refineText = () => {
-    const s = remote.status(), p = remote.progress();
-    if (s === 'refining') return `Fitting on the model, round ${Math.max(1, p.round + 1)} of ${p.rounds}. The list updates when it is done.`;
-    if (s === 'done') return 'The fit on the model is finished, so this list is final.';
-    if (s === 'library') return 'Searched the grid of settings only; the finer fit is not available here.';
-    return '';
-  };
-  const fitChips = (f, res) => h('span', { class: 'fr-marks', role: 'list', 'aria-label': 'How each reading you entered fits' },
-    Object.keys(res.readings).map((k) => h('span', { class: 'fr-mark', 'data-m': f.marks[k], role: 'listitem', 'aria-label': `${READINGS[k].short} ${MARK_WORD[f.marks[k]]}` }, READINGS[k].short)));
-  const fitWith = (f) => FAMILY[f.id].axes.map((k) => `${AXES[k].label.toLowerCase()} ${rangeText(k, f.ranges[k])}`);
-  // The exact settings the best fit gives the model (the ones the fit chose, then the ones that follow from them), and what the model gives back beside what was entered.
-  const settingList = (rows) => h('ul', { class: 'fr-set' }, rows.map((x) => h('li', {}, h('span', {}, x.label), h('b', {}, x.text))));
-  const settingBlocks = (f) => {
-    const all = settingsOf(f.id, f.best.p), chosen = all.filter((x) => !x.follows), follows = all.filter((x) => x.follows);
-    return h('div', {}, h('p', { class: 'fr-sub' }, 'Model settings that give this'), settingList(chosen),
-      follows.length ? [h('p', { class: 'fr-sub fr-sub2' }, 'Follow from those'), settingList(follows)] : null);
-  };
-  // (Each unit once, in the row's name: a number column never wraps, review U11.)
-  const backRows = (f, res) => Object.keys(res.readings).map((k) => {
-    const r = READINGS[k], v = f.best.pred[k];
-    // (A soft reading the model misses by more than two allowed errors is marked as one the model cannot reach, so the gap reads as the model's limit and not as a misfit it should fix.)
-    const soft = r.soft && Math.abs(f.best.per[k]) > 2;
-    return h('li', { 'data-m': f.marks[k], 'data-soft': soft ? '1' : '0' },
-      h('span', {}, r.unit ? `${r.short} (${r.unit})` : r.short), h('em', {}, numberText(k, res.readings[k])), h('b', {}, v == null ? 'none' : numberText(k, v, true)));
-  });
-  const ratingShort = (f) => (f.rating >= 0.995 ? '99%+' : f.rating < 0.01 ? '<1%' : `${Math.round(f.rating * 100)}%`);
-  const PREDICT_KEYS = ['pv', 'ppg', 'ra', 'ivc', 'ssm', 'pvVel', 'saag', 'lsm', 'spleen', 'plt'];
-  const predictLine = (f, res) => PREDICT_KEYS.filter((k) => !(k in res.readings) && f.predicts[k]).slice(0, 4).map((k) => {
-    const [lo, hi] = f.predicts[k], r = READINGS[k], t = (v) => readingText(k, v).replace(` ${r.unit}`, '');
-    return `${r.short} ${Math.abs(hi - lo) < (r.kind === 'log' ? lo * 0.03 : 0.15) ? t(lo) : `${t(lo)} to ${t(hi)}`}${r.unit ? ' ' + r.unit : ''}`;
-  });
-  /** One scenario: a compact row (name, share, bar, one chip per reading, one line of why) that opens its card on a tap. */
-  function card(f, res, topRating) {
-    const fam = FAMILY[f.id], why = reasonsFor(fam, res.readings, f.best), n = fam.axes.length, open = state.open.has(f.id), ok = res.fit.ok;   // (no rating or bar when no scenario gives the readings: a share between scenarios says nothing then, review E1)
-    const lead = why[0] || (f.gaps.length ? `Does not fit: ${f.gaps.map((g) => READINGS[g.key].short).join(', ')}.` : 'Every reading you entered is within the usual error.');
-    const bar = h('i', {}); bar.style.setProperty('--fit', String(Math.max(0.02, Math.min(1, f.rating / Math.max(topRating, 1e-6)))));
-    const head = h('button', { type: 'button', class: 'fr-ch', 'aria-expanded': String(open), 'aria-label': `${fam.label}. ${ok ? `${STATUS_WORD[f.status]}, relative fit ${ratingShort(f)}` : 'Does not fit all the readings'}. ${open ? 'Close' : 'Open'} the details` },
-      h('span', { class: 'fr-ct' }, h('b', {}, fam.label), ok ? h('span', { class: 'fr-rate' }, ratingShort(f)) : null),
-      h('span', { class: 'fr-st' }, (ok ? STATUS_WORD[f.status] : 'Closest fit') + (n > 1 ? ` · ${n === 2 ? 'two' : 'three'} lesions` : '')),
-      ok ? h('span', { class: 'fr-bar', 'aria-hidden': 'true' }, bar) : null,
-      fitChips(f, res), h('span', { class: 'fr-why1' }, lead), svgIcon('chev-right', 'fr-chev'));
-    const bands = bandsOf(f.best.pred, fam);
-    const anySoft = Object.keys(res.readings).some((k) => READINGS[k].soft && Math.abs(f.best.per[k]) > 2);
-    const softNote = anySoft ? h('p', { class: 'fr-fine' }, 'Grey: the model cannot reach this reading, so it counts for less in the fit.') : null;
-    const detail = h('div', { class: 'fr-cd' },
-      why.length > 1 ? h('ul', { class: 'fr-why' }, why.slice(1).map((t) => h('li', {}, t))) : null,
-      h('div', { class: 'fr-fit' }, n ? settingBlocks(f) : h('div', {}, h('p', { class: 'fr-sub' }, 'Model settings that give this'), h('p', { class: 'fr-fine' }, 'None changed: every setting is the healthy one.')),
-        h('div', {}, h('p', { class: 'fr-sub' }, 'The model gives back'), h('ul', { class: 'fr-back' }, h('li', { class: 'fr-bh' }, h('span', {}, ''), h('em', {}, 'You'), h('b', {}, 'Model')), backRows(f, res)), softNote)),
-      h('dl', { class: 'fr-kv' },
-        bands.length ? [h('dt', {}, 'In the model'), h('dd', {}, bands.map((b) => h('span', { class: 'fr-band' }, `${b.label} ${b.text}: ${b.band}.`)))] : null,
-        n ? [h('dt', {}, 'Settings could be'), h('dd', {}, fitWith(f).join('; '))] : null,
-        // (Review T3: the readings that decide between this scenario and the next one down: what you entered, what each gives.)
-        f.why?.length ? [h('dt', {}, 'Beats the next one'), h('dd', {}, f.why.map((w) => h('span', { class: 'fr-band' }, `${READINGS[w.key].short}: you entered ${readingText(w.key, w.entered)}; this gives ${w.mine == null ? 'none' : modelText(w.key, w.mine)}, the next ${w.theirs == null ? 'none' : modelText(w.key, w.theirs)}.`)))] : null,
-        h('dt', {}, 'Cannot explain'), h('dd', {}, f.gaps.length ? f.gaps.map((g) => gapLine(g)).join(' ') : 'Nothing: every reading you entered is within the usual error.'),
-        predictLine(f, res).length ? [h('dt', {}, 'Would predict'), h('dd', {}, predictLine(f, res).join(', ') + '. You did not enter these.')] : null),
-      disclosure('Limits of the model', () => h('div', { class: 'fr-lim' }, [fam.limits, OUTSIDE[f.id], fam.ev].filter(Boolean).map((t) => h('p', {}, t)))),
-      // (secondary on every card: several cards can be open at once, and a surface has one primary or none; 3 Dec review 06 B-20)
-      h('div', { class: 'fr-acts' }, h('button', { type: 'button', class: 'ui-b ui-b-secondary', onclick: () => openYours(f) }, 'Open as patient')));
-    const box = h('div', { class: 'fr-cb' + (open ? ' on' : '') }, detail);
-    const art = h('article', { class: 'fr-card', 'data-s': f.status, 'data-f': f.id, 'data-tie': f.tieGroup || null }, head, box);
-    head.addEventListener('click', () => {
-      const on = !box.classList.contains('on');
-      if (on) state.open.add(f.id); else state.open.delete(f.id);
-      head.setAttribute('aria-expanded', String(on)); fold(art, box, on);
-    });
-    return art;
-  }
   // ── Your readings: only what was entered, each a button that opens its step; what was not entered is one line of buttons that add it ──
   const typed = (k) => String(state.raw[k] ?? '').trim().replace(',', '.');
   function editReading(k, back) { state.caseId = null; state.step = STEPS.findIndex((st) => st.keys.includes(k)); state.view = 'steps'; state.edit = true; state.back = back; show(k); }
@@ -421,8 +341,6 @@ export function createFromReadings(ctx) {
     if (rest.length) parts.push(`${rest.length} other ${rest.length === 1 ? 'mix' : 'mixes'}`);
     return parts.length ? `Ruled out by your readings: ${parts.join(', and ')}.` : null;
   }
-  /** The names of readings, as a list: "WHVP, FHVP and RA". */
-  const nameList = (keys) => { const n = keys.map((k) => READINGS[k].short); return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : n[0] || ''; };
   // (Pressures that cannot all be true together are kept and said, quietly: a wrong zero level or a slip is not a disease. Review E8.)
   const notes = (res) => (res.warnings?.length ? h('div', { class: 'fr-notes' }, res.warnings.map((w) => h('p', { class: 'fr-note' }, w.text))) : null);
   // The textbook case or the one to guess, with what the search found, once the scenarios are up (review T1, T2).
@@ -477,46 +395,32 @@ export function createFromReadings(ctx) {
       pills,
       h('div', { class: 'fr-foot' }, h('div', { class: 'fr-btns' }, h('button', { type: 'button', class: 'ui-b ui-b-secondary', onclick: () => { state.view = 'cases'; show(); } }, 'Back'), reveal)));
   }
+  // ── The scenarios: results-view.js (option A, "scenario first", 11 Dec 2026). The view is built once; each round of the live fit is written into it in place
+  // (numbers, ticks, words), and it is built again under the shared fade only when the scenarios or their order change. ──
+  let live = null;
+  const resultCtx = (res) => ({ status: remote.status(), ...remote.progress(), raw: liveRaw(state.raw), ruled: res.ready ? ruledOutText(res) ?? '' : '', waitingWords: WAITING_WORDS });
   function resultView() {
     const res = remote.peek(entered());   // (what was entered, over the grid and every patient the refinement has added: one source, never a result left over from earlier)
-    const top = res.families.filter((f) => f.status === 'best' || f.status === 'tie'), possible = res.families.filter((f) => f.status === 'possible');
-    const nx = nextText(res), dropped = res.dropped, topRating = res.families[0]?.rating ?? 1;
-    const poor = res.ready && !res.fit.ok, bad = poor ? (res.fit.worst.length ? res.fit.worst.map((x) => x.key) : res.fit.conflict) : [];
-    const head = res.waiting ? 'Fitting the model with the TIPS.' : !res.ready ? 'Not enough readings yet.' : poor ? 'No model scenario gives all of these readings.' : res.healthy ? 'These readings are in the model’s normal range.' : res.few ? `A short list from ${res.n} readings.` : top.length > 1 ? `${top.length} scenarios fit about equally.` : 'One scenario fits best.';
-    const have = Object.keys(res.readings), ruled = res.ready ? ruledOutText(res) : null;
-    const kids = [
-      h('p', { class: 'fr-q' }, head),
-      caseBanner(res),
-      res.waiting ? h('p', { class: 'fr-small' }, WAITING_WORDS) : null,
-      res.facts?.tips ? h('p', { class: 'fr-fine' }, h('b', {}, 'With a TIPS. '), stentWords(res.facts)) : null,
-      h('p', { class: 'fr-small' }, poor ? `The closest the model gets still misses ${bad.length ? nameList(bad) : 'several readings'} by more than the usual error. Check ${bad.length ? 'those readings' : 'the readings'} for a slip or a different zero level, or the cause may be one the model does not draw. These are the closest it gets, not scenarios that fit.` : res.healthy ? 'Every reading is within the model’s healthy range, so no lesion is needed. The model’s healthy patient is one set of readings; normal ranges in people are wider.' : res.few ? `With under ${FEW_READINGS} readings several lesions can fit, so this is what is possible, not a ranking. Each added reading narrows it.` : res.ready ? 'Each is a made-up patient built from your readings. The percentage is its relative fit, its share of the likelihood across the scenarios. Fewer lesions, each closer to healthy, rate higher. Opening one saves it under Patients as “Yours”.' : `The search needs ${RESULT_MIN} readings; ${res.n} entered.`),
-      notes(res),
-      // (the next reading goes straight under the head, where it teaches most)
-      res.ready && nx ? h('div', { class: 'fr-next-note' }, h('span', { class: 'fr-pillnote' }, 'Next'), h('div', {}, h('p', {}, nx.lead), nx.rest.map((t) => h('p', { class: 'fr-fine' }, t)))) : null,
-      have.length ? h('div', { class: 'fr-yr' }, h('p', { class: 'fr-sub' }, 'Your readings: tap one to change it'),
-        h('div', { class: 'fr-chips' }, have.map((k) => h('button', { type: 'button', class: 'fr-rc', 'data-k': k, onclick: () => editReading(k, 'results') }, `${READINGS[k].short} ${chipText(k, res.readings[k])}`)))) : null,
-      dropped.length ? h('p', { class: 'fr-fine fr-dropped' }, 'Left out: ' + dropped.map((d) => `${ROWS[d.key].short} (${d.why})`).join('; ') + '.') : null,
-      res.ready ? h('p', { class: 'fr-fine fr-key' }, h('b', {}, 'Your readings: '), 'dark fits, grey is close, struck through does not fit.') : null,
-      poor ? h('p', { class: 'fr-sub' }, 'Closest the model gets') : null,
-      res.ready ? h('div', { class: 'fr-list' }, top.map((f) => card(f, res, topRating))) : null,
-      // (Review T5: scenarios the model cannot tell apart are one teaching sentence, not three cards at 25%.)
-      res.ready && !poor && res.tieNotes?.length ? h('div', { class: 'fr-ties' }, res.tieNotes.map((t) => h('p', { class: 'fr-fine' }, h('b', {}, 'The model cannot tell these apart. '), t.text))) : null,
-      res.ready && possible.length ? h('div', { class: 'fr-also' }, h('p', { class: 'fr-sub' }, 'Also possible'), possible.map((f) => card(f, res, topRating))) : null,
-      ruled ? h('p', { class: 'fr-fine' }, ruled) : null,
-      res.ready || res.waiting ? h('p', { class: 'fr-fine fr-refine', 'aria-live': 'polite' }, refineText()) : null,
-      h('p', { class: 'fr-fine' }, h('b', {}, 'Model scenarios, not diagnoses.'), ' Saved on this device only.'),
-      h('div', { class: 'fr-foot' }, h('div', { class: 'fr-btns' }, h('button', { type: 'button', class: 'ui-b ui-b-secondary', onclick: () => { state.view = 'review'; show(); } }, 'Your readings'),
-        h('button', { type: 'button', class: 'ui-b ui-b-text ui-b-quiet', onclick: startOver }, 'Start over'))),
-    ];
-    return h('div', { class: 'fr-results', 'data-fitting': remote.status() === 'refining' ? '1' : '0' }, kids);
+    // (the leader opens on arrival until a card is opened or shut by hand, as the mock shows it)
+    const lead = res.ready ? res.families.find((f) => !f.redundant) : null;
+    if (lead && !state.openTouched && !state.open.size) state.open.add(lead.id);
+    live = buildResults(resultsModel(res, resultCtx(res)), {
+      isOpen: (id) => state.open.has(id),
+      toggle: (id, on) => { state.openTouched = true; if (on) state.open.add(id); else state.open.delete(id); },
+      fold,
+      openPatient: (id) => { const f = remote.peek(entered()).families.find((x) => x.id === id); if (f) openYours(f); },
+      change: () => { state.view = 'review'; show(); },
+      startOver,
+      lead: [caseBanner(res), notes(res)].filter(Boolean),
+    });
+    return live.el;
   }
-  const sigOf = (res) => res.families.map((f) => `${f.id}${f.status}${f.score.toFixed(1)}${JSON.stringify(f.ranges)}`).join('|') + remote.status() + remote.progress().round;
 
   async function openYours(f) {
     const res = remote.peek(entered()), r = { ...res.readings };
     try { await ctx.openYours(f.id, f.best.p, r); closePopover(); } catch { announce('The patient could not be made right now.'); }
   }
-  function startOver() { state.caseId = null; state.guess = new Set(); state.guessed = false; state.raw = {}; state.step = 0; state.view = 'steps'; state.edit = false; state.back = null; state.open = new Set(); remote.set({}); show(); }
+  function startOver() { state.openTouched = false; state.caseId = null; state.guess = new Set(); state.guessed = false; state.raw = {}; state.step = 0; state.view = 'steps'; state.edit = false; state.back = null; state.open = new Set(); remote.set({}); show(); }
   function go(d) {
     if (state.view === 'review') { if (d > 0) { clearTimeout(askT); remote.set(entered()); state.view = 'results'; lastSig = ''; show(); } return; }
     const to = state.step + d;
@@ -540,17 +444,13 @@ export function createFromReadings(ctx) {
       if (focus) { const t = body.querySelector(`input[data-k="${focus}"]`) || body.querySelector(`[data-k="${focus}"] button[aria-pressed="true"]`); t?.focus({ preventScroll: true }); }
     });
   }
-  // While the fit runs the list holds still (dimmed, with its progress line), and is rebuilt once when it is done: the leader changes in
-  // about a fifth of the cases between the grid's answer and the fitted one, so a list rebuilt every round moved under the reader (review U5).
+  // Each round of the live fit is written into the view that is up (results-view.js update: numbers, ticks and words in their slots, no layout), so the list follows
+  // the fit and says so ("This list will update"); a round that changes the scenarios or their order builds the view again under the shared fade.
   function onRemote() {
     if (state.view !== 'results' || !body) return;
-    const line = body.querySelector('.fr-refine'), t = refineText();
-    if (line && line.textContent !== t) swapText(line, t);
-    if (remote.status() === 'refining') return;
-    const res = remote.peek(entered()), sig = sigOf(res);
-    if (sig === lastSig) return;
-    lastSig = sig;
-    swapFade(body, () => body.replaceChildren(resultView()), { instant: false });
+    const res = remote.peek(entered());
+    if (live && live.update(resultsModel(res, resultCtx(res)))) return;
+    swapFade(body, () => body.replaceChildren(resultView()));
   }
 
   return {
