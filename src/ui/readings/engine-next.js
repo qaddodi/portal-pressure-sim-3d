@@ -27,8 +27,9 @@ export function heldFacts(facts, raw = {}) {
   if (hasFactsSummary) return [...(engineSummary(facts ?? {})?.held ?? [])];
   const out = [];
   if (facts?.tips) out.push(facts.d != null ? `TIPS, ${facts.d} mm stent` : 'TIPS, stent diameter fitted');
-  else if (raw.tips != null && raw.tips !== '' && Number(raw.tips) === 0) out.push('No TIPS');
-  const alb = typedNumber(raw.salb);
+  // (the facts step, 11 Dec: a TIPS answered No is 'no', and the serum albumin is the fact `alb`; the older forms still read)
+  else if (raw.tips === 'no' || (raw.tips != null && raw.tips !== '' && Number(raw.tips) === 0)) out.push('No TIPS');
+  const alb = typedNumber(raw.alb ?? raw.salb);
   if (alb != null) out.push(`Serum albumin ${alb.toFixed(1)}`);
   return out;
 }
