@@ -51,8 +51,12 @@ test('C1: every tile rating the app prints is the 2D table\'s or one of the rati
   assert.doesNotMatch(src, /from '\.\.\/deck\/from2d\/table-marks\.js'[^;]*\brate(Of|Shown)\b/, 'a rating is asked of ratings.ts, never the 2D table directly');
 });
 
-test('C2 (Q12, 3 Dec): the response tile judges every fall by one rule, a fall of 10% or more or an HVPG of 12 mmHg or less, before and after a bleed', () => {
-  assert.deepEqual(RESPONSE_CUT, { primary: 10, acute: 10 });
+test('C2 (two rules, owner 11 Dec): the response tile judges the fall by the slide\'s use: 10% before a bleed, 20% after one, and an HVPG of 12 or less in both', () => {
+  assert.deepEqual(RESPONSE_CUT, { primary: 10, acute: 10, secondary: 20 });
+  assert.deepEqual(rateOf('hvpgFall', { hvpgFall: 13, respCut: 20, respAt: 15 }), ['hi', '<20%'], 'a 13% fall is not a response after a bleed');
+  assert.deepEqual(rateOf('hvpgFall', { hvpgFall: 13, respCut: 20, respAt: 12 }), ['ok', '≤12 mmHg']);
+  assert.deepEqual(rateOf('hvpgFall', { hvpgFall: 22, respCut: 20, respAt: 15 }), ['ok', '≥20%']);
+  assert.deepEqual(scaleOf('hvpgFall', { respCut: 20 })![2], [20], 'the bar\'s line is the same cut');
   assert.deepEqual(rateOf('hvpgFall', { hvpgFall: 13, respCut: 10 }), ['ok', '≥10%']);
   assert.deepEqual(rateOf('hvpgFall', { hvpgFall: 6, respCut: 10, respAt: 15 }), ['hi', '<10%'], 'a 6% fall to 15 mmHg is no response');
   assert.deepEqual(rateOf('hvpgFall', { hvpgFall: 6, respCut: 10, respAt: 12 }), ['ok', '≤12 mmHg']);
@@ -60,8 +64,9 @@ test('C2 (Q12, 3 Dec): the response tile judges every fall by one rule, a fall o
   assert.deepEqual(scaleOf('hvpgFall', {})![2], [10]);
 });
 
-test('C2: respFp carries the one cut into the tile, whatever the use', () => {
-  const s = (rule?: 'primary' | 'acute') => ({ hvpgResp: true, hvpgRule: rule }) as never;
+test('C2: respFp carries the slide\'s rule into the tile', () => {
+  const s = (rule?: 'primary' | 'acute' | 'secondary') => ({ hvpgResp: true, hvpgRule: rule }) as never;
+  assert.equal(respFp(s('secondary'), { hvpg: 15 }, 17)!.respCut, 20);
   assert.equal(respFp(s('acute'), { hvpg: 15 }, 17)!.respCut, 10);
   assert.equal(respFp(s('primary'), { hvpg: 15 }, 17)!.respCut, 10);
   assert.equal(respFp(s(undefined), { hvpg: 15 }, 17)!.respCut, 10);

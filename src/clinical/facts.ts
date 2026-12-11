@@ -61,8 +61,8 @@ export interface Fact {
 }
 
 const B8 = 'Baveno VIII';
-/** The NSBB response rule (owner ruling Q12): a fall of this many percent, or an HVPG at or under this. */
-const NSBB_FALL = 10, NSBB_HVPG = 12;
+/** The NSBB response rules (owner, 11 Dec 2026, two rules): a fall of this many percent before a bleed, of NSBB_FALL_AFTER_BLEED after one, or an HVPG at or under NSBB_HVPG in both. */
+const NSBB_FALL = 10, NSBB_FALL_AFTER_BLEED = 20, NSBB_HVPG = 12;
 /** Erythromycin before the endoscopy of a bleed, in minutes (Baveno VIII 5.20). */
 const ERY_MIN = [30, 90] as const;
 /** The pre-emptive TIPS age criterion: under this age (Baveno VIII AVB algorithm figure footnote; owner ruling, 10 Dec 2026). */
@@ -153,31 +153,63 @@ const HAND = {
     guard: [`<${KIDNEY_CUTS.mapBeta} mmHg`],
   },
 
-  // ---- the response to a beta-blocker (owner ruling Q12, 3 Dec 2026: ONE rule, read in every talk as {fact:nsbb.response}) ----
-  // Baveno VIII has no numbered Table 3 and states no percentage (Baveno VII 1.14 gives none either): the rule is Baveno VI's, an earlier statement Baveno VIII leaves standing.
+  // ---- the response to a beta-blocker (owner, 11 Dec 2026, deck review card 1, "Two rules, each sourced"; this replaces his one-rule ruling Q12 of 3 Dec) ----
+  // Before any bleed (primary prophylaxis) the rule is a fall of 10% or more, or to 12 mmHg or less: Baveno V and VI, in the table of earlier statements that Baveno VIII keeps.
+  // After a bleed (secondary prophylaxis) it is a fall of 20% or more, or to 12 mmHg or less: Feu 1995 (Lancet; PMID 7564785).
+  // {fact:nsbb.response} is the first, {fact:nsbb.response.after-bleed} the second.
   'nsbb.response': {
     text: `a fall of ${NSBB_FALL}% or more or an HVPG of ${NSBB_HVPG} mmHg or less`, value: [NSBB_FALL, NSBB_HVPG], unit: '% fall, or mmHg',
-    means: `A non-selective beta-blocker has worked when the HVPG falls by ${NSBB_FALL}% or more from baseline, or to ${NSBB_HVPG} mmHg or less, in primary and secondary prophylaxis alike.`,
-    source: { doc: 'Baveno VI', ref: 'the HVPG response to an NSBB (an earlier Baveno statement that Baveno VIII leaves standing)', quote: null },
+    means: `Before any bleed (primary prophylaxis), a non-selective beta-blocker has worked when the HVPG falls by ${NSBB_FALL}% or more from baseline, or to ${NSBB_HVPG} mmHg or less.`,
+    source: {
+      doc: 'Baveno VI', ref: 'the HVPG response in primary prophylaxis (Baveno V and VI, kept in Baveno VIII\'s table of earlier statements)',
+      quote: 'a decrease in HVPG of at least 10% from baseline or to ≤12 mmHg after chronic treatment with NSBB is clinically relevant in the setting of primary prophylaxis',
+    },
+    check: 'matches-pre-proof',
+    note: 'Read 11 Dec 2026 in the Baveno VIII pre-proof\'s table of statements kept from earlier meetings (Baveno V, VI). Owner, 11 Dec 2026: two rules, this one before a bleed.',
+    guard: [],
+    guardedBy: 'tests/clinical-citations.test.ts',
+  },
+  'nsbb.response.after-bleed': {
+    text: `a fall of ${NSBB_FALL_AFTER_BLEED}% or more or an HVPG of ${NSBB_HVPG} mmHg or less`, value: [NSBB_FALL_AFTER_BLEED, NSBB_HVPG], unit: '% fall, or mmHg',
+    means: `After a variceal bleed (secondary prophylaxis), a non-selective beta-blocker has worked when the HVPG falls by ${NSBB_FALL_AFTER_BLEED}% or more `
+      + `from baseline, or to ${NSBB_HVPG} mmHg or less.`,
+    source: { doc: 'Feu 1995', ref: 'Lancet 1995, PMID 7564785: 69 patients on propranolol after a variceal bleed, HVPG at baseline and at 3 months', quote: null },
     check: 'unchecked',
-    note: 'Owner ruling Q12, 3 Dec 2026: one shared rule, a fall of 10% or more or an HVPG of 12 mmHg or less, in every talk. Re-cited from "Baveno VIII Table 3", which does not exist.',
+    note: 'Read 11 Dec 2026 in the abstract: a fall of 20% or more gave rebleeding of 4%, 9% and 9% at 1, 2 and 3 years against 28%, 39% and 66%; '
+      + 'none of the 8 whose HVPG fell to 12 mmHg or less rebled. Owner, 11 Dec 2026: two rules, this one after a bleed.',
     guard: [],
     guardedBy: 'tests/clinical-citations.test.ts',
   },
   'nsbb.response.primary': {
     text: `≥${NSBB_FALL}%`, value: NSBB_FALL, unit: '%',
-    means: `A fall of the HVPG of ${NSBB_FALL}% or more from baseline is a response to a non-selective beta-blocker (the first half of nsbb.response).`,
-    source: { doc: 'Baveno VI', ref: 'the HVPG response to an NSBB (an earlier Baveno statement that Baveno VIII leaves standing)', quote: null },
-    check: 'unchecked',
-    note: 'Re-cited 3 Dec 2026 from "Baveno VIII Table 3" (Baveno VIII has no numbered Table 3; external review 01-clinical C1, C2).',
+    means: `Before any bleed, a fall of the HVPG of ${NSBB_FALL}% or more from baseline is a response to a non-selective beta-blocker (the first half of nsbb.response); `
+      + 'the acute IV propranolol test uses the same fall.',
+    source: {
+      doc: 'Baveno VI', ref: 'the HVPG response in primary prophylaxis and to IV propranolol (Baveno V and VI, kept in Baveno VIII\'s table of earlier statements)',
+      quote: 'a decrease in HVPG of at least 10% from baseline or to ≤12 mmHg after chronic treatment with NSBB is clinically relevant in the setting of primary prophylaxis',
+    },
+    check: 'matches-pre-proof',
+    note: 'Read 11 Dec 2026 in the Baveno VIII pre-proof\'s table of statements kept from earlier meetings.',
     guard: [`(?<!weight loss of )(?<![\\w{])≥${NSBB_FALL}%(?! of body weight)`],
+  },
+  'nsbb.response.secondary': {
+    text: `≥${NSBB_FALL_AFTER_BLEED}%`, value: NSBB_FALL_AFTER_BLEED, unit: '%',
+    means: `After a bleed, a fall of the HVPG of ${NSBB_FALL_AFTER_BLEED}% or more from baseline is a response to a non-selective beta-blocker (the first half of nsbb.response.after-bleed).`,
+    source: { doc: 'Feu 1995', ref: 'Lancet 1995, PMID 7564785', quote: null },
+    check: 'unchecked',
+    note: 'Owner, 11 Dec 2026: two rules.',
+    guard: [`(?<![\\w{])≥${NSBB_FALL_AFTER_BLEED}%`],
   },
   'nsbb.response.hvpg': {
     text: `≤${NSBB_HVPG} mmHg`, value: NSBB_HVPG, unit: 'mmHg',
-    means: `An HVPG at or under ${NSBB_HVPG} mmHg is a response to a non-selective beta-blocker, whatever the fall (the second half of nsbb.response).`,
-    source: { doc: 'Baveno VI', ref: 'the HVPG response to an NSBB (an earlier Baveno statement that Baveno VIII leaves standing)', quote: null },
-    check: 'unchecked',
-    note: 'Re-cited 3 Dec 2026 from "Baveno VIII Table 3" (external review 01-clinical C1, C2).',
+    means: `An HVPG at or under ${NSBB_HVPG} mmHg is a response to a non-selective beta-blocker, whatever the fall, before or after a bleed (the second half of both rules).`,
+    source: {
+      doc: 'Baveno VI', ref: 'the HVPG response in primary prophylaxis (Baveno V and VI, kept in Baveno VIII\'s table of earlier statements)',
+      quote: 'a decrease in HVPG of at least 10% from baseline or to ≤12 mmHg after chronic treatment with NSBB is clinically relevant in the setting of primary prophylaxis',
+    },
+    also: [{ doc: 'Feu 1995', ref: 'Lancet 1995, PMID 7564785: none of the 8 whose HVPG fell to 12 mmHg or less rebled', quote: null }],
+    check: 'matches-pre-proof',
+    note: 'Read 11 Dec 2026 in the Baveno VIII pre-proof (primary prophylaxis) and in the Feu 1995 abstract (after a bleed).',
     guard: [`\\{(?:<=|≤)${NSBB_HVPG} mmHg\\}`, `(?<!\\{)≤${NSBB_HVPG} mmHg`],
   },
 
