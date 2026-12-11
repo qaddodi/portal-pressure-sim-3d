@@ -58,7 +58,8 @@ test('every trial card judges its patient before the trial\'s own treatment, in 
       if (rx.on(st, slides, states, j)) bad.push(`${id}/${s.id}: ${t.id} is judged on ${slides[j]!.id}, already on the trial's treatment (${fitWords(fitTrial(trial as never, metricsOfFp(st.fp as never), st.params as never, (t.facts as never) ?? null) as never)})`);
     });
   }
-  assert.ok(cards >= 19, `only ${cards} trial cards found`);
+  // (the walk finds every trial card of every talk; the floor says it is still walking them. 19 -> 16 on 11 Dec: the deck review merged the Albumin trials' three slides into one forest and turned the Treatment replays into notes)
+  assert.ok(cards >= 16, `only ${cards} trial cards found`);
   assert.deepEqual(bad, []);
 });
 
