@@ -34,6 +34,8 @@ import { loadPoints, planeRows, pointsSync, trailStops } from '../charts/plane/d
 import { TrialCard, PressureCard, TrialPairCard } from '../charts/trial/TrialCard.tsx';
 import type { PairRow } from '../charts/trial/pair.ts';
 import { ForestCard } from '../charts/forest/ForestCard.tsx';
+import { StudyCard } from '../charts/study/StudyCard.tsx';
+import { studyOf } from '../../decks/study.ts';
 import { TraceCard } from '../charts/trace/TraceCard.tsx';
 import { chainFor, citedHvpg, traceProps } from '../charts/trace/data.ts';
 import { ShiftCard } from '../charts/shift/ShiftCard.tsx';
@@ -193,6 +195,8 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
     case 'vitals': return <VitalsCard tool={tool} fp={fp as never} />;
     // (across the lobule: the shown state's portal vein, mid-sinusoid and central vein, the stations the 3D lobule reads)
     case 'lobule': return <LobuleCard p={{ pv: num(fp?.pv), sin: num(fp?.sin), cv: num(fp?.cv) }} rest={tool.view} />;
+    // (a paper: every fact is the slide's own tool, read once; the question that comes before it keeps the finding back, ui/cards/StudyAsk.tsx)
+    case 'study': return ((s) => (s ? <StudyCard study={s} /> : null))(studyOf(tool));
     case 'forest': return <ForestCard ids={(tool.ids as string[] | undefined) ?? []} />;
     case 'stiffness': return <StiffCard lsm={(fp?.lsm as number | null | undefined) ?? null} plt={(fp?.plt as number | null | undefined) ?? null} ctx={stiffCtxOf(fp, null)} note />;
     case 'trace':
