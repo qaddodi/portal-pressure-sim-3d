@@ -85,7 +85,7 @@ const DECK_DATA: CopiedDeck = {
     "central vein": "lobule:central"
    },
    "kicker": "The lobule",
-   "title": "Blood crosses the lobule from portal tract to central vein",
+   "title": "Which way does blood run in the lobule?",
    "line": "Blood from portal venules and hepatic arterioles enters at the corners, runs through the sinusoids and drains to the central vein.",
    "notes": "The classic lobule is a hexagon about a millimeter across. The corners are the portal tracts; the blood runs along hepatocyte plates one cell thick, and the central vein is the terminal hepatic venule. Each disease in this talk adds resistance at one point on that path, and that site determines the pressures, the HVPG and the character of the ascites.",
    "ask": [
@@ -115,108 +115,12 @@ const DECK_DATA: CopiedDeck = {
     }
    ],
    "kicker": "The lobule",
-   "title": "Zone 3 receives the least oxygen",
+   "title": "Which zone is injured first?",
    "line": "Oxygen tension falls as blood crosses the lobule from the portal tract to the central vein, so zone 3 hepatocytes are injured first.",
    "notes": "The zones belong to Rappaport's acinus, the functional unit used in pathology. In the acinus, zone 1 lies next to the portal tract and zone 3 around the central vein. Zone 3 hepatocytes contain most of the cytochrome P450 enzymes, and the zone is injured first by hypoperfusion (ischemic hepatitis), by congestion and by toxins activated there, such as acetaminophen. Zone 1 is injured first by directly acting toxins, and is where periportal disease begins.",
    "ask": [
     "Why is zone 3 the vulnerable zone?",
     "It is last along the sinusoid, so it receives the least oxygen, and it is where many drugs are metabolically activated."
-   ]
-  },
-  {
-   "id": "units",
-   "preset": "healthy",
-   "cam": "lobule:unit-classic",
-   "layers": [
-    "units"
-   ],
-   "unit": "classic",
-   "compare": [
-    {
-     "label": "Classic",
-     "unit": "classic",
-     "own": true
-    },
-    {
-     "label": "Portal",
-     "unit": "portal"
-    },
-    {
-     "label": "Acinus",
-     "unit": "acinus"
-    }
-   ],
-   "kicker": "The lobule",
-   "title": "The lobule can be drawn three ways",
-   "line": "Each is a fair cut of the same tissue. They differ in what sits in the middle, and that is why zones 1 to 3 belong to one of them.",
-   "notes": "Classic lobule (Kiernan, 1833): the central vein in the middle and a portal tract at each corner; this talk follows the blood with it. " +
-    "Portal lobule (Mall, 1906): a portal tract in the middle and a central vein at each corner, the unit of bile secretion. " +
-    "Acinus (Rappaport, 1954): built on the blood supply of the terminal portal branches along the edge two lobules share, " +
-    "with zone 1 nearest the portal tracts and zone 3 nearest the central veins. " +
-    "The zones are functional: no histologic landmark marks them in any species (Lau and colleagues, Sci Rep 2021). " +
-    "The primary lobule (Matsumoto), the single-sinusoid unit and the cholehepaton are used less and are not drawn.",
-   "ask": [
-    "Which unit gives us zones 1 to 3?",
-    "The acinus: zone 1 beside the portal tract, zone 3 toward the central veins."
-   ]
-  },
-  {
-   "id": "voronoi",
-   "preset": "healthy",
-   "cam": "lobule:unit-voronoi",
-   "layers": [
-    "units"
-   ],
-   "unit": "voronoi",
-   "compare": [
-    {
-     "label": "Textbook",
-     "unit": "classic",
-     "line": "The textbook lobule is a regular hexagon around one central vein, with a portal tract at each corner."
-    },
-    {
-     "label": "Voronoi",
-     "unit": "voronoi",
-     "own": true
-    }
-   ],
-   "tool": {
-    "kind": "criteria",
-    "title": "Voronoi model, human liver",
-    "short": "Voronoi lobules",
-    "ticks": false,
-    "rows": [
-     {
-      "text": "Heptagons",
-      "note": "34 %"
-     },
-     {
-      "text": "Hexagons",
-      "note": "32 %"
-     },
-     {
-      "text": "Mean lobule area",
-      "note": "0.89 mm²"
-     },
-     {
-      "text": "Landmarks in the right zone",
-      "note": "85 to 90 %"
-     }
-    ]
-   },
-   "kicker": "The lobule",
-   "title": "Real lobules are not regular hexagons",
-   "line": "Grow a cell outward from each central vein and the cells meet in the pattern a Voronoi diagram predicts. Most human lobules have 6 or 7 sides.",
-   "caveat": "The lobule in focus keeps six sides, one of the shapes the study found.",
-   "notes": "Lau and colleagues (Sci Rep 2021) traced classic lobules in normal pig and human liver and drew the Voronoi diagram of the central veins. " +
-     "In 1,035 human lobules from five sections, heptagons were the commonest shape (34 %), then hexagons (32 %); the mean lobule area was 0.89 mm². " +
-     "Across five ways of drawing the zones from the Voronoi cells, 85 to 90 % of the landmarks fell in the right zone " +
-     "(portal tracts in zone 1, glutamine synthetase-positive hepatocytes in zone 3). " +
-     "Pig lobules were most often pentagons (40 %). The study is two-dimensional and the human sections came from one centre. " +
-     "Under Voronoi the figure lets the cells round the lobule in focus vary, and gives that one a cell of its own so that it meets its neighbours with no gap.",
-   "ask": [
-    "Why is the hexagon only a drawing?",
-    "Central veins sit off the lattice, so each lobule is the region nearer its own vein than any other: a Voronoi cell, most often with 6 or 7 sides."
    ]
   },
   {
@@ -237,7 +141,7 @@ const DECK_DATA: CopiedDeck = {
     }
    ],
    "kicker": "The lobule",
-   "title": "Trichrome stains collagen blue",
+   "title": "What does a trichrome stain show?",
    "line": "Masson's trichrome colors hepatocyte cytoplasm red and collagen blue, so a biopsy shows where in the lobule the fibrosis lies.",
    "notes": "Masson's trichrome is the routine stain for fibrosis on a liver biopsy. Nuclei stain blue-black; thin new collagen stains pale and dense old collagen deep blue. In a normal liver the blue is limited to the portal tract stroma and the wall of the central vein. The model draws only collagen added by disease, so the healthy lobule here shows none. Fibrosis is staged on this stain. METAVIR: F0 no fibrosis, F1 portal fibrosis without septa, F2 portal fibrosis with few septa, F3 numerous septa without cirrhosis, F4 cirrhosis. The slides that follow show where each disease lays the collagen down, not a stage.",
    "ask": [
@@ -264,7 +168,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Presinusoidal",
    "site": "presin",
-   "title": "Schistosomiasis causes fibrosis around the portal venules",
+   "title": "Schistosomiasis",
    "vignette": "A 28-year-old man raised by the Nile has had variceal bleeding. His liver tests are normal, and he has splenomegaly and no ascites.",
    "line": "Eggs lodge in the portal venules, and granulomas cause portal tract fibrosis upstream of the sinusoids. The portal vein pressure is {pv}, but the HVPG only {hvpg}.",
    "notes": "Schistosoma mansoni and japonicum eggs reach the liver in the portal blood, and the granulomas heal into pipestem fibrosis. The sinusoidal pressure, and the wedged pressure that reflects it, stay near normal. Liver function is preserved for years. Porto-sinusoidal vascular disorder behaves the same way. Only a direct portal pressure measurement, or an EUS-guided PPG, shows the gradient.",
@@ -287,7 +191,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Presinusoidal",
    "site": "presin",
-   "title": "On trichrome the collagen cuffs the portal tracts",
+   "title": "Schistosomiasis on trichrome",
    "line": "The blue stays around the portal venules, with little in the sinusoids, so the resistance sits upstream of them. The HVPG is {hvpg}.",
    "notes": "This is Symmers pipestem fibrosis: the lobular architecture is kept, with no nodules. With the sinusoids spared, liver function is preserved. On biopsy the granulomas, sometimes with eggs, sit in the portal tracts. A needle core can miss the large tracts, and ultrasound grades periportal fibrosis better than biopsy does.",
    "ask": [
@@ -346,7 +250,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Sinusoidal",
    "site": "sin",
-   "title": "Cirrhosis narrows the sinusoid",
+   "title": "Cirrhosis",
    "vignette": "A 61-year-old woman with MASH cirrhosis has ascites controlled on spironolactone and furosemide. Her albumin is 2.3 g/dL, and her platelets are 54K.",
    "line": "Collagen fills the space of Disse, the fenestrae close, and stellate cells contract around the sinusoid.",
    "notes": "The collagen comes from activated stellate cells, and the endothelium gains a basement membrane (capillarization). Fibrosis and regenerative nodules distort and compress the sinusoids. This structural component accounts for about three quarters of the increased resistance. The rest is dynamic tone: reduced intrahepatic nitric oxide and stellate cell contraction, which is why carvedilol can lower it. With the sinusoidal wall capillarized, protein no longer crosses freely, so cirrhotic ascites is low in protein.",
@@ -378,7 +282,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Sinusoidal",
    "site": "sin",
-   "title": "Broad septa come with a higher HVPG",
+   "title": "Cirrhosis on trichrome",
    "line": "Blue septa link the portal tracts and ring nodules of hepatocytes. Thin pale septa are young collagen; broad deep blue septa are older. The HVPG is {hvpg}.",
    "notes": "The septa join central veins as well as portal tracts. Septal thickness and small nodule size on biopsy each correlate with the HVPG (Nagula, J Hepatol 2006), which is why the Laennec system splits F4 into 4A to 4C by septal width. Histology is still not how CSPH is found: Baveno VIII defines it as an HVPG {fact:csph.hvpg}, and in most patients an LSM {fact:lsm.rulein} rules it in without a catheter. In the model the stain shows how far the collagen has matured from compensated to decompensated disease.",
    "ask": [
@@ -405,7 +309,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Postsinusoidal",
    "site": "postsin",
-   "title": "Sinusoidal obstruction syndrome (SOS) blocks small central veins",
+   "title": "Sinusoidal obstruction syndrome (SOS)",
    "vignette": "Three weeks after busulfan conditioning for a hematopoietic stem cell transplant, a 45-year-old woman has tender hepatomegaly, 4 kg of weight gain and a bilirubin of 3.1 mg/dL.",
    "line": "Sloughed endothelial cells occlude the sinusoids and small central veins, between the wedged and free positions. The HVPG rises to {hvpg} and the portal vein pressure to {pv}.",
    "notes": "Toxic injury to the sinusoidal endothelium, from myeloablative conditioning, oxaliplatin or pyrrolizidine alkaloids in herbal teas, causes the cells to round up and slough; red cells join them in the occlusion, and the small central veins then become fibrotic. An HVPG {fact:hvpg.ge-10-mmhg} at transjugular biopsy supports the diagnosis (EASL 2016); Baveno VIII gives no cut-off of its own for sinusoidal obstruction. The sinusoidal wall remains fenestrated, so the ascites is protein-rich. Defibrotide is the treatment for severe disease.",
@@ -427,7 +331,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Postsinusoidal",
    "site": "postsin",
-   "title": "On trichrome, collagen narrows the small central veins",
+   "title": "SOS on trichrome",
    "line": "Collagen rings the central vein and reaches into zone 3, downstream of the sinusoids. The wedged pressure sees it, and the HVPG is {hvpg}.",
    "notes": "As sinusoidal obstruction syndrome evolves, the collagen is loose and is laid down first under the venular endothelium. Trichrome shows it best: the vein lumen narrows to a slit inside a blue collar. Early disease is mostly sinusoidal dilatation, congestion and hemorrhage in zone 3, with little collagen. When the diagnosis is unclear and the platelet count is low, a transjugular biopsy gives the histology and the HVPG in one procedure.",
    "ask": [
@@ -469,7 +373,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Cardiac",
    "site": "cardiac",
-   "title": "Congestion dilates the sinusoids of zone 3",
+   "title": "Congestive hepatopathy",
    "vignette": "A 71-year-old woman with pulmonary hypertension and severe TR has an elevated JVP, ascites and tender hepatomegaly. Her ALT is mildly elevated.",
    "line": "Venous congestion dilates the sinusoids around the central vein, so zone 3 hepatocytes are injured first. The portal vein pressure is {pv} and the HVPG {hvpg}.",
    "notes": "A high right atrial pressure is transmitted back through the hepatic veins into zone 3, and the cut surface has a nutmeg appearance. Low cardiac output adds hypoxia, and zone 3 hepatocytes atrophy and undergo necrosis. Over years, bridging fibrosis develops between central veins (cardiac cirrhosis). The high pressure reaches every vein back from the right atrium, so the wedged and free pressures rise together. The sinusoidal wall remains fenestrated, so the ascites is protein-rich.",
@@ -491,9 +395,9 @@ const DECK_DATA: CopiedDeck = {
    "column": true,
    "kicker": "Measuring",
    "site": "presin",
-   "title": "The wedged pressure reflects the sinusoids",
+   "title": "What does the wedged pressure reflect?",
    "line": "In cirrhosis sinusoidal pressure approximates portal pressure, so the wedged pressure (WHVP) estimates it. In schistosomiasis the portal pressure is high but sinusoidal pressure is not: the WHVP stays normal.",
-   "notes": "Wedging the catheter, or inflating its balloon, stops flow in that hepatic vein. The static column of blood upstream of the tip then equilibrates with the pressure where it next meets flowing blood: the sinusoids. In schistosomiasis, shown here, the HVPG is normal as well. Only a direct portal pressure measurement or the PPG shows presinusoidal resistance.",
+   "notes": "Wedging the catheter, or inflating its balloon, stops flow in that hepatic vein. The static column of blood upstream of the tip then equilibrates with the pressure where it next meets flowing blood: the sinusoids. In schistosomiasis, shown here, the HVPG is normal as well. Only a direct portal pressure measurement or the PPG shows presinusoidal resistance. Part of the resistance is presinusoidal in some sinusoidal disease too: Baveno VIII keeps its statement that in MASLD-related cirrhosis signs of portal hypertension can appear below an HVPG of {fact:hvpg.below-10-mmhg}, and the {talk:masld} talk takes it up.",
    "ask": [
     "Which sites of resistance does the wedged pressure miss?",
     "Prehepatic and presinusoidal resistance, such as portal vein thrombosis and schistosomiasis."
@@ -518,7 +422,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Measuring",
    "site": "presin",
-   "title": "In schistosomiasis, sinusoids sit well below portal pressure",
+   "title": "Why is the wedged pressure normal?",
    "line": "Resistance upstream of the sinusoids holds the sinusoidal pressure to {sin} while the portal pressure is {pv}. The wedged column ends in the sinusoids, so the WHVP, {whvp}, is normal.",
    "notes": "In schistosomiasis the eggs obstruct the portal venules in the portal tracts. The HVPG stays normal as well. Only a direct portal pressure measurement or the PPG shows the presinusoidal resistance.",
    "ask": [
@@ -663,6 +567,102 @@ const DECK_DATA: CopiedDeck = {
    "ask": [
     "Three weeks after a stem cell transplant: ascites with a high total protein and an elevated HVPG. Where does the resistance lie?",
     "At the central veins: sinusoidal obstruction syndrome. Without that history, think first of cirrhosis, whose ascitic protein can rise after diuresis."
+   ]
+  },
+  {
+   "id": "units",
+   "preset": "healthy",
+   "cam": "lobule:unit-classic",
+   "layers": [
+    "units"
+   ],
+   "unit": "classic",
+   "compare": [
+    {
+     "label": "Classic",
+     "unit": "classic",
+     "own": true
+    },
+    {
+     "label": "Portal",
+     "unit": "portal"
+    },
+    {
+     "label": "Acinus",
+     "unit": "acinus"
+    }
+   ],
+   "kicker": "Optional",
+   "title": "The lobule can be drawn three ways",
+   "line": "Each is a fair cut of the same tissue. They differ in what sits in the middle, and that is why zones 1 to 3 belong to one of them.",
+   "notes": "Classic lobule (Kiernan, 1833): the central vein in the middle and a portal tract at each corner; this talk follows the blood with it. " +
+    "Portal lobule (Mall, 1906): a portal tract in the middle and a central vein at each corner, the unit of bile secretion. " +
+    "Acinus (Rappaport, 1954): built on the blood supply of the terminal portal branches along the edge two lobules share, " +
+    "with zone 1 nearest the portal tracts and zone 3 nearest the central veins. " +
+    "The zones are functional: no histologic landmark marks them in any species (Lau and colleagues, Sci Rep 2021). " +
+    "The primary lobule (Matsumoto), the single-sinusoid unit and the cholehepaton are used less and are not drawn.",
+   "ask": [
+    "Which unit gives us zones 1 to 3?",
+    "The acinus: zone 1 beside the portal tract, zone 3 toward the central veins."
+   ]
+  },
+  {
+   "id": "voronoi",
+   "preset": "healthy",
+   "cam": "lobule:unit-voronoi",
+   "layers": [
+    "units"
+   ],
+   "unit": "voronoi",
+   "compare": [
+    {
+     "label": "Textbook",
+     "unit": "classic",
+     "line": "The textbook lobule is a regular hexagon around one central vein, with a portal tract at each corner."
+    },
+    {
+     "label": "Voronoi",
+     "unit": "voronoi",
+     "own": true
+    }
+   ],
+   "tool": {
+    "kind": "criteria",
+    "title": "Voronoi model, human liver",
+    "short": "Voronoi lobules",
+    "ticks": false,
+    "rows": [
+     {
+      "text": "Heptagons",
+      "note": "34 %"
+     },
+     {
+      "text": "Hexagons",
+      "note": "32 %"
+     },
+     {
+      "text": "Mean lobule area",
+      "note": "0.89 mm²"
+     },
+     {
+      "text": "Landmarks in the right zone",
+      "note": "85 to 90 %"
+     }
+    ]
+   },
+   "kicker": "Optional",
+   "title": "Is the lobule really a hexagon?",
+   "line": "Grow a cell outward from each central vein and the cells meet in the pattern a Voronoi diagram predicts. Most human lobules have 6 or 7 sides.",
+   "caveat": "The lobule in focus keeps six sides, one of the shapes the study found.",
+   "notes": "Lau and colleagues (Sci Rep 2021) traced classic lobules in normal pig and human liver and drew the Voronoi diagram of the central veins. " +
+     "In 1,035 human lobules from five sections, heptagons were the commonest shape (34 %), then hexagons (32 %); the mean lobule area was 0.89 mm². " +
+     "Across five ways of drawing the zones from the Voronoi cells, 85 to 90 % of the landmarks fell in the right zone " +
+     "(portal tracts in zone 1, glutamine synthetase-positive hepatocytes in zone 3). " +
+     "Pig lobules were most often pentagons (40 %). The study is two-dimensional and the human sections came from one centre. " +
+     "Under Voronoi the figure lets the cells round the lobule in focus vary, and gives that one a cell of its own so that it meets its neighbours with no gap.",
+   "ask": [
+    "Why is the hexagon only a drawing?",
+    "Central veins sit off the lattice, so each lobule is the region nearer its own vein than any other: a Voronoi cell, most often with 6 or 7 sides."
    ]
   }
  ]

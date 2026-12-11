@@ -1445,6 +1445,32 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])20 mg(?![\\w/])"],
   },
+  "pmn.gt-250-mm3": {
+    text: ">250/mm³", value: 250, unit: "/mm³",
+    means: "Spontaneous bacterial peritonitis is diagnosed by an ascitic neutrophil (PMN) count over 250 per cubic millimeter.",
+    source: {
+      doc: "AASLD 2021", ref: "SBP diagnosis (Biggins, Hepatology 2021, p. 1028)",
+      quote: "The diagnosis of SBP/SBE is established with a fluid polymorphonuclear (PMN) leukocyte count >250/mm3.",
+    },
+    also: [{ doc: "EASL 2018", ref: "decompensated cirrhosis CPG, diagnosis of ascites", quote: "A neutrophil count above 250 cells/μl is required to diagnose SBP (II-2;1)." }],
+    note: 'Read 11 Dec 2026 in the full texts in hales-engine/literature/pdf (biggins2021.txt, easl2018.txt). Baveno VIII states no cut-off. '
+      + 'The Ascites talk\'s notes say ≥250/mm³; both guidelines say over 250.',
+    check: 'unchecked',
+    scope: 'words',
+    guard: ["(?<![\\w.,<>≥≤])>250/mm³(?![\\w/])"],
+  },
+  "ada.ge-39-iul": {
+    text: "≥39 IU/L", value: 39, unit: "IU/L",
+    means: "An ascitic adenosine deaminase at or over 39 IU/L supports tuberculous peritonitis (pooled sensitivity 100%, specificity 97%).",
+    source: {
+      doc: "Riquelme, J Clin Gastroenterol 2006", ref: "meta-analysis, PMID 16940883",
+      quote: "Optimal cut-off point was determined at 39 IU/L, and LRs were 26.8 and 0.038 for values above and below this cut-off.",
+    },
+    note: 'Read 11 Dec 2026 in the PubMed abstract. AASLD 2021 names ADA among the tests for a low SAAG (its Fig. 1) without a cut-off.',
+    check: 'unchecked',
+    scope: 'words',
+    guard: ["(?<![\\w.,<>≥≤])≥39 IU/L(?![\\w/])"],
+  },
   "protein.ge-2p5-gdl": {
     text: "≥2.5 g/dL", value: 2.5, unit: "g/dL",
     means: "Read in the talks as: “nsion?, ≥1.1 g/dL. ], [ A high SAAG with an ascitic total protein ≥2.5 g/dL. Where is the problem?, Posthepatic or card”.",

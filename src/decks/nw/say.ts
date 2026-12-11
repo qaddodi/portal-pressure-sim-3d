@@ -1,0 +1,31 @@
+// The say lines of the talks written in 3D (nw/raw.ts), one block per talk, in the same voice and under the same rules as say/core.ts and say/more.ts (tests/say-lines.test.ts).
+import { expandFactsIn } from '../../clinical/expand.ts';
+
+const SAY_NW_DATA: Record<string, Record<string, string>> = {
+  'first-tap': {
+    tap: 'Ask what they would send before you show it. Most say exudate or transudate; the albumin gradient replaced that split a generation ago.',
+    cirrhosis: 'Do the subtraction out loud once: serum albumin minus ascitic albumin. A high gradient and a low protein is the cirrhotic fluid.',
+    heart: 'Same gradient, but the protein is high. The sinusoids are congested and still leak protein, so look at the neck veins first.',
+    veins: 'The heart is normal, so look past the sinusoids at the hepatic veins. Postpartum pain and a big tender liver fit Budd–Chiari syndrome.',
+    peritoneum: 'A low gradient means the peritoneum made this fluid, not portal hypertension. Cytology is positive in nearly every carcinomatosis.',
+    tb: 'Lymphocytes, a low gradient and a negative cytology. Send adenosine deaminase, then get a peritoneal biopsy; the smear is almost always negative.',
+    infection: 'Same man, same corner of the map, and he has a fever. Only the neutrophil count tells you this fluid is infected.',
+    summary: 'The gradient and the protein put each fluid in a corner. Then something else settles it: the neck veins, the Doppler, the cytology, the deaminase or the neutrophils.',
+  },
+  'history': {
+    lebrec: 'Get a number from the room before you show it. The dose here was set by the heart rate; the pressure target comes from the next papers.',
+    'garcia-tsao': 'One look at 93 patients, and nobody who had bled was below 12. Ask whether that alone proves that lowering the pressure protects.',
+    groszmann: 'Same man, now on propranolol. Here the line became a target: those who got there did not bleed, on either arm.',
+    feu: 'After a bleed the bar is higher. Ask for the cut before you show it; most carry over the smaller fall from primary prophylaxis.',
+    richter: 'Three patients, a stent in each tract. Rösch had described this shunt as experimental work about twenty years before.',
+    rossle: 'A hundred patients and no control group. The pressure fell as hoped; the stents narrowed or closed in about a third.',
+    bureau: 'The same man a month later, with the bare stent narrowed inside. Covering the stent is what changed that.',
+    'early-tips': 'By 2010 the question was no longer whether a TIPS works but when. Ask who was enrolled before you show the survival.',
+    'gines-1987': 'Ask which arm had more trouble. Then point out that every tap came with albumin, which is the next question.',
+    'gines-1988': 'Same man, tapped. Albumin did not change survival here; it protected the kidneys and the sodium.',
+    sort: 'The antibiotic cleared the infection in both arms. What albumin changed was the kidneys, and the deaths in hospital.',
+    summary: 'Read the table across one patient. Then ask which of these numbers the room uses every week.',
+  },
+};
+
+export const SAY_NW: Record<string, Record<string, string>> = expandFactsIn(SAY_NW_DATA);

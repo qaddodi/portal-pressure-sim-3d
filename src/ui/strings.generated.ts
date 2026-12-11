@@ -1837,6 +1837,11 @@ export const UI = {
      "head": "Ascites"
     },
     {
+     "id": "first-tap",
+     "short": "The first paracentesis",
+     "head": "First paracentesis"
+    },
+    {
      "id": "encephalopathy",
      "short": "Encephalopathy and shunting",
      "head": "Encephalopathy"
@@ -1984,6 +1989,11 @@ export const UI = {
      "head": "Landmark trials"
     },
     {
+     "id": "history",
+     "short": "How we learned PH",
+     "head": "History"
+    },
+    {
      "id": "same-gradient",
      "short": "Same gradient, different patient",
      "head": "Same gradient"
@@ -2062,6 +2072,15 @@ export const UI = {
    "topic": "complications",
    "level": "core",
    "minutes": 18
+  },
+  {
+   "id": "first-tap",
+   "title": "The first paracentesis",
+   "short": "The first paracentesis",
+   "summary": "Six ascitic fluids, one at a time: work out the SAAG, place the fluid on the SAAG and protein map, then meet the patient behind it and the test that settled it.",
+   "topic": "complications",
+   "level": "advanced",
+   "minutes": 12
   },
   {
    "id": "budd-chiari",
@@ -2194,6 +2213,15 @@ export const UI = {
    "title": "Landmark trials, replayed on the model",
    "short": "Landmark trials replayed",
    "summary": "The trials behind beta-blockers, restrictive transfusion, preemptive TIPS and rifaximin, in the order a patient meets them: who was enrolled, and what each found.",
+   "topic": "more",
+   "level": "advanced",
+   "minutes": 14
+  },
+  {
+   "id": "history",
+   "title": "How we learned portal hypertension",
+   "short": "How we learned PH",
+   "summary": "Eleven papers from 1981 to 2010 behind the pressure numbers, the stent shunt and albumin: guess each finding, then see the paper and the patient set to it.",
    "topic": "more",
    "level": "advanced",
    "minutes": 14

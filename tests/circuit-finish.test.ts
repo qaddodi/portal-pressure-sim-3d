@@ -24,6 +24,10 @@ import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { createRouter } from '../src/scene/circuit/router.copied.js';
 import { customShuntCourse } from '../src/scene/circuit/custom-course.ts';
 import { sceneSource } from './helpers/scene-source.ts';
+import { loadShuntCourses } from '../src/scene/circuit/custom-course.ts';
+
+// (the added shunts' laid courses are a chunk of their own, read in behind the first picture: in before any shunt is laid here)
+await loadShuntCourses();
 
 // ── the flow peel's tangent ──
 test('the peel slope is the derivative of the peel with the rank', () => {

@@ -10,6 +10,7 @@ import { ShowMenu } from './ShowMenu.tsx';
 import { ContextMenu } from './context-menu/ContextMenu.tsx';
 import { TimelineSheet } from '../bigtime/TimelineSheet.tsx';
 import { DifferencesSheet } from '../compare/DifferencesSheet.tsx';
+import { CompareBanner } from '../compare/CompareUi.tsx';
 import { WhySheet } from '../why/WhySheet.tsx';
 import { RESET } from './words.ts';
 import { resetEverything } from './reset.ts';
@@ -43,6 +44,8 @@ export function Sheets() {
   const talk = useTalkOn();
   return (
     <>
+      {/* (the compare switch under the top bar stands where it did, beside the sheets: a comparison is pinned by a tap, which reads this chunk in at once, so its door is never shut) */}
+      <CompareBanner />
       {/* every panel stands inside #app, where the lifted 2D sheets reach it (InApp.tsx): the panel shell places it (surface/Panel.tsx), menus and dialogs stand over it */}
       <InApp>
         {!talk && <ActionCard />}

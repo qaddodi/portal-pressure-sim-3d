@@ -111,7 +111,7 @@ test('the sheets (menu, Settings, Search, History, the timeline chart, Why, the 
   const load = readFileSync(resolve(root, 'src/ui/shell/sheets-load.ts'), 'utf8');
   assert.match(load, /import\('\.\/Sheets\.tsx'\)/);
   assert.doesNotMatch(load, /^import[^\n]*Sheets\.tsx/m);
-  assert.match(readFileSync(resolve(root, 'src/ui/shell/Shell.tsx'), 'utf8'), /<SheetsSlot \/>/);
+  assert.match(readFileSync(resolve(root, 'src/ui/shell/Shell.tsx'), 'utf8'), /<KeptSheetsSlot \/>/);
   // the slot reads them in when the cover is up and the page is quiet, and at once for a touch, a key, an open sheet or dialog, a selected structure, or the case's guard
   const slot = readFileSync(resolve(root, 'src/ui/shell/SheetsSlot.tsx'), 'utf8');
   for (const w of ['quietSlot(', 'lowData()', "'pointerdown'", "'keydown'", 'useShell.subscribe', 'useSelection.subscribe', 'useDialogs.subscribe', 'useGuard.subscribe']) assert.ok(slot.includes(w), `SheetsSlot: ${w}`);

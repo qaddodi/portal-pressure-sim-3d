@@ -12,7 +12,7 @@ Then six headings:
 - **Vascular liver disease**: Portal vein thrombosis, Children with PVT, Presinusoidal portal hypertension, Budd–Chiari, Congestion: SOS, the heart and the IVC
 - **Treatment**: Lowering portal pressure, Gastric varices, Albumin, The kidney in cirrhosis, Doppler of TIPS
 - **Special patients**: Treating the cause, What tips compensated cirrhosis over, MASLD, Pregnancy
-- **Cases and trials**: Where is the resistance?, Choose the treatment, Who should get a TIPS, Same gradient different patient, When the HVPG misleads (was Two lesions, one circulation), One patient ten years, Landmark trials
+- **Cases and trials**: Where is the resistance?, Choose the treatment, Who should get a TIPS, Same gradient different patient, When the HVPG misleads (was Two lesions, one circulation), One patient ten years, Landmark trials, The first paracentesis (new talk C of the deck review, approved 11 Dec 2026, "create the new ones"; written in 3D, src/decks/nw/)
 
 Traits in his words: "Sites is a core important one"; core first (28 Nov ruling kept).
 

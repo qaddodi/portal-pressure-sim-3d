@@ -26,7 +26,6 @@ import { fontsReady } from './boot/fonts.ts';
 import { appStylesReady } from './boot/styles.ts';
 import { useEngine } from './engine/index.ts';
 import { App } from './App.tsx';
-import { mountPerf } from './ui/perf/mount.ts';
 import { hasWebGL2, softwareRenderer } from './boot/webgl.ts';
 import { layoutOnly } from './boot/layout-only.ts';
 import { NoWebGL } from './ui/shell/NoWebGL.tsx';
@@ -110,7 +109,8 @@ async function start() {
   createRoot(document.getElementById('root')!).render(<StrictMode><AppBoundary layer="root"><App /></AppBoundary></StrictMode>);
   if (DEBUG && isPreview() && flagOn('capture')) void import('./debug/look-app.ts').then((m) => m.mountLookCapture(location.search));
   mountA11y();   // the live region, the figure's description, slide announcements, Reduce Motion fades (batch B14)
-  mountPerf();
+  // ?perf: the readout and the meter are a chunk of their own, read in only when the address asks (ui/perf/mount.ts and the files that only it feeds are not in the boot entry)
+  if (new URLSearchParams(location.search).has('perf')) void import('./ui/perf/mount.ts').then((m) => m.mountPerf());
   if (DEBUG && inspectRequested()) void import('./ui/debug/inspect/panel.ts').then((m) => m.mountInspect());   // ?inspect, ?joins=debug: the inspector's panel (turn the figure, switch shaders, passes and layers live)
   if (flagOn('gl')) void import('./debug/gl-check.tsx').then((m) => m.mountGl());   // ?gl: every shader program, compiled on this device (WP10)
   if (DEBUG) {

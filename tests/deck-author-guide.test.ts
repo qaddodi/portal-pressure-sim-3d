@@ -17,6 +17,7 @@ import { OCCLUSIONS } from '../src/scene/procedures/copied/procedure-names.js';
 import { OWN_3D_SLIDES } from './own-slides.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { UI } from '../src/ui/strings.generated.ts';
+import { NW_IDS } from '../src/decks/nw/raw.ts';
 
 const root = new URL('../', import.meta.url);
 const read = (f: string): string => readFileSync(new URL(f, root), 'utf8');
@@ -102,7 +103,7 @@ test('every file, test and API the guide names exists', () => {
 });
 
 test('the facts the guide states are the code\'s: the deck count, the display and glue tokens, the stain slides', async () => {
-  assert.equal(Number(/\((\d+) of them\)/.exec(guide)![1]), UI.decks.length, 'the number of built-in decks');
+  assert.equal(Number(/\((\d+) of them, and the talks written in 3D\)/.exec(guide)![1]), UI.decks.length - NW_IDS.length, 'the number of built-in decks copied from 2D');
   const css = read('src/ui/shell/global.css') + read('src/ui/styles/tokens.css');
   for (const t of ticks(guide).filter((x) => /^--[\w-]+$/.test(x))) assert.ok(css.includes(`${t}:`), `${t} is a token the guide names and no stylesheet defines it`);
   const stain = ticks(lines.find((l) => l.includes('The five stain slides'))!).filter((x) => /^[\w-]+\/[\w-]+$/.test(x));
