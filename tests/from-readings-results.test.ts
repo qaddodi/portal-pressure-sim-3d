@@ -101,6 +101,15 @@ test('the scenarios the readings cannot tell apart stand under one rule, with th
   assert.ok(states[0]!.startsWith('Fits best · ') && states.slice(1).every((s) => s.startsWith('Fits about equally · ')));
 });
 
+test('Open as patient is secondary on every scenario card, and the results carry no primary', () => {
+  const c = CASES.find((x) => x.id === 'cirrhosis-rhf')!, { el } = mount(rank(c.readings, LIB));
+  const opens = el.qa('button').filter((b) => b.textContent === 'Open as patient');
+  assert.equal(opens.length, el.qa('article.frr-card').length);
+  for (const b of opens) assert.ok(b.classList.contains('ui-b-secondary'));
+  assert.equal(el.qa('button.ui-b-primary').length, 0);
+  assert.ok(el.qa('div.fr-foot button').some((b) => b.textContent === 'Change a reading'), 'Change a reading at the foot');
+});
+
 test('one scenario alone stands with no rule', () => {
   const c = CASES.find((x) => x.id === 'compensated')!, res = rank(c.readings, LIB);
   const { el } = mount(res);
