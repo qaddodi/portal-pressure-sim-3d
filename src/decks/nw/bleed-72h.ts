@@ -20,7 +20,7 @@ const BLEED_72H_DATA: CopiedDeck = {
   summary: "One variceal bleed hour by hour, from the door to the first week.",
   objectives: [
     "Order the first hours of care in a variceal bleed",
-    "Decide at the endoscopy who needs a transjugular intrahepatic portosystemic shunt (TIPS), and by when",
+    "Decide at the endoscopy who needs a TIPS, and by when",
     "Recognize treatment failure and what follows it",
     "Plan the first week after the bleed",
   ],
