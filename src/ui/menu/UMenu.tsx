@@ -135,14 +135,14 @@ function Inline({ open, children }: { open: boolean; children: ReactNode }) {
   return <div className={`um-inline on${leaving ? ' out' : ''}`}><div>{children}</div></div>;
 }
 
-interface ItemProps { k: string; row: Row; filtered: boolean; current?: boolean; info: string; open: boolean; onInfo(): void; onHover(el: HTMLElement | null): void; onPress(): void; lead?: ReactNode; text: string; sub?: ReactNode; metas: ReactNode; trail?: ReactNode; pv: ReactNode; isNew?: boolean }
-function Item({ k, row, filtered, current, info, open, onInfo, onHover, onPress, lead, text, sub, metas, trail, pv }: ItemProps) {
+interface ItemProps { k: string; row: Row; filtered: boolean; current?: boolean; info: string; open: boolean; onInfo(): void; onHover(el: HTMLElement | null): void; onPress(): void; lead?: ReactNode; text: string; sub?: ReactNode; metas: ReactNode; pv: ReactNode; isNew?: boolean }
+function Item({ k, row, filtered, current, info, open, onInfo, onHover, onPress, lead, text, sub, metas, pv }: ItemProps) {
   return (
     <li {...fadeAttrs(!filtered, 'y')}><div className="fade-in um-li-in">
       <button type="button" className="um-row" data-k={k} data-find={row.find} aria-current={current ? 'true' : undefined} onClick={onPress}
         onPointerEnter={(e) => { if (e.pointerType === 'mouse') onHover(e.currentTarget); }} onPointerLeave={() => onHover(null)}
         onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) onHover(e.currentTarget); }} onBlur={() => onHover(null)}>
-        {lead}<span className="um-t rw-cur">{text}{sub}</span>{metas}{trail}{CHECK}
+        {lead}<span className="um-t rw-cur">{text}{sub}</span>{metas}{CHECK}
       </button>
       <button type="button" className="um-info" aria-label={`About ${info}`} aria-expanded={open} onClick={onInfo}><I n="info" /></button>
       <Inline open={open}>{pv}</Inline>
@@ -444,7 +444,7 @@ export function UMenu() {
                   return (
                     <Item key={k} k={k} row={rowOf(k)} filtered={!shownT.has(k)} current={patientId === p.id} info={p.label} open={openRow === k} onInfo={() => toggleInfo(k)} onHover={onHover(k)}
                       onPress={() => { void loadPatient(p.id).then((ok) => { if (ok) close(); }); }}
-                      text={p.label} metas={null} trail={patientId === p.id ? <I n="check" className="um-check" /> : null} pv={<PatientPv id={p.id} label={p.label} group={g.group} />} />
+                      text={p.label} metas={null} pv={<PatientPv id={p.id} label={p.label} group={g.group} />} />
                   );
                 })}
               </ul>
@@ -462,7 +462,7 @@ export function UMenu() {
                     <Item key={k} k={k} row={rowOf(k)} filtered={!shownH.has(k)} current={patientId === h.id} info={h.name} open={openRow === k} onInfo={() => toggleInfo(k)} onHover={onHover(k)}
                       onPress={() => { void openFromMenu(h.id, false); }}
                       text={h.name} sub={<span className="um-sub">{h.state.map((x, i) => <span key={i}>{i ? ', ' : ''}{x.tone === 'danger' ? <span className="hh-danger">{x.text}</span> : x.text}</span>)}</span>}
-                      metas={<span className="um-m">{lengthWords(h.days)}</span>} trail={patientId === h.id ? <I n="check" className="um-check" /> : null} pv={<HistoryPv h={h} />} />
+                      metas={<span className="um-m">{lengthWords(h.days)}</span>} pv={<HistoryPv h={h} />} />
                   );
                 })}
               </ul>

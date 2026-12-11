@@ -65,7 +65,9 @@ test('Settings and Help rows are the one Row: a toggle is the one switch, a key 
 });
 
 test('the main menu marks the deck or patient you are on as every list does: its words by weight and the check, no accent wash', () => {
-  assert.ok(read('src/ui/menu/UMenu.tsx').includes('<span className="um-t rw-cur">{text}{sub}</span>{metas}{trail}{CHECK}'));
+  assert.ok(read('src/ui/menu/UMenu.tsx').includes('<span className="um-t rw-cur">{text}{sub}</span>{metas}{CHECK}'));
+  // (one mark for the row you are on: the shared check. The menu's own accent check beside it drew a second tick on the current patient, 11 Dec review)
+  assert.ok(!read('src/ui/menu/UMenu.tsx').includes('um-check'));
   const sheets = ['src/ui/styles/app-07-floating.css', 'src/ui/histories/histories.css'].map((f) => blank(read(f))).join('\n');
   const own = [...sheets.matchAll(/([^{}]+)\{[^{}]*\}/g)].map((m) => m[1]!).filter((s) => s.includes('um-row[aria-current'));
   assert.deepEqual(own, [], 'the row you are on is painted only by surface/row.css');

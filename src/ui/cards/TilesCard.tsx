@@ -10,7 +10,7 @@ import { useLayoutEffect, useMemo, useRef, type MouseEvent, type RefObject } fro
 import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { useStates } from '../../decks/hp/calc.ts';
 import { useShown } from '../talk/shown-state.ts';
-import { useLapse } from '../../decks/hp/lapse.ts';
+import { useLapse, startFpOf } from '../../decks/hp/lapse.ts';
 import type { Slide } from '../../decks/schema.ts';
 import { useAfter, useProc } from '../deck/procs-state.ts';
 import { gatedSlide } from './proc-gate.ts';
@@ -56,16 +56,12 @@ export function useSlideTiles(deckId: string, slideId: string): (SlideTiles & { 
   return useMemo(() => {
     if (!copied) return null;
     const lay = layoutOf(vp.w, vp.h), slides = copied.slides as CopiedSlide[], i = slides.findIndex((x) => x.id === slideId);
-    const fp = after ? after : liveKey ? liveFp() : lap > 0 ? liveFp() : lap === 0 ? startOf(results, i) : null;
+    const fp = after ? after : liveKey ? liveFp() : lap > 0 ? liveFp() : lap === 0 ? (startFpOf(results, i) as Fp | null) : null;
     const live = fp ? liveResults(results, i, fp) : null;
     const t = tilesAt(slides, (live ?? results) as never, i, lay === 'stack' || lay === 'tab');
     return t && live ? { ...t, live: true } : t;
   }, [copied, results, slideId, vp.w, vp.h, lap, after, liveKey]);
 }
-
-/** Where a slide's days begin: the state the engine made them from (its `start`), else the slide before's. */
-const startOf = (results: readonly (object | undefined)[] | undefined, i: number): Fp | null =>
-  ((results?.[i] as { start?: { fp?: Fp } } | undefined)?.start?.fp ?? (results?.[i - 1] as { fp?: Fp } | undefined)?.fp) ?? null;
 
 /** The card's header (.pz-dh): its title, and an instrument card's readings beside it. The title is 2D's cardTitle (presenter-question.js): the slide's own `dataTitle`, else its instrument's
  *  (ui/talk/tool-title.ts), else "The patient" for a tiles card with no instrument; a phone, or a phone held sideways, takes the short form of a long one. A unit in it keeps its own case (.pz-unit). */

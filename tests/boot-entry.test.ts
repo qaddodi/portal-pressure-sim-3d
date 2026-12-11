@@ -71,7 +71,7 @@ test('a talk\'s charts are a chunk of their own: the card layer mounts a shell, 
   assert.match(shell, /import\('\.\/ToolCardBody\.tsx'\)/);
   assert.doesNotMatch(shell, /^import[^\n]*charts\//m);
   const talk = readFileSync(resolve(root, 'src/ui/shell/talk.ts'), 'utf8');
-  assert.ok(talk.indexOf('loadToolCard().then(() => show(deck, at, slideId))') > 0 && talk.indexOf('loadToolCard()') < talk.indexOf('openDeck(deck, at, slideId)'), 'the talk opens after its charts are in');
+  assert.ok(talk.indexOf('loadToolCard().then(() => { chartsTried = true; show(deck, at, slideId, mine); })') > 0 && talk.indexOf('loadToolCard()') < talk.indexOf('openDeck(deck, at, slideId)'), 'the talk opens after its charts are in');
   assert.match(readFileSync(resolve(root, 'src/boot/warm.ts'), 'utf8'), /loadToolCard\(\)/);
   assert.match(readFileSync(resolve(root, 'src/main.tsx'), 'utf8'), /warmLater\(\);/);
   // the loader: one read however often it is asked, never a rejection, and a failed read is tried again

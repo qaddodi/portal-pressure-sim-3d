@@ -11,15 +11,22 @@ export const shortLabel = (l: string) => l.replace(/\s[+×]?[\d.]+(\s?(%|mm|mL|L
 
 export function waterfall(r: Explanation): WfRow[] {
   if (r.valid === false) return [];
-  const maxAbs = Math.max(1e-6, ...r.contributions.map((c) => Math.abs(c.delta)), Math.abs(r.total));
   const tiny = Math.pow(10, -r.digits) * 0.5;
   const shown: Contribution[] = r.contributions.filter((c) => Math.abs(c.delta) >= tiny).slice(0, 8);
   // The changes reverted one at a time do not add up to the whole (they interact): the rest is a row of its own, so the bars always sum to the change shown above them.
   const rest = r.total - shown.reduce((a, c) => a + c.delta, 0);
   if (shown.length && Math.abs(rest) >= Math.max(tiny, 0.05 * Math.abs(r.total))) shown.push({ label: WHY.other, delta: rest, other: true });
+  // The scale is taken from every row that will be drawn, the rest included (11 Dec review: four +1 changes on a total of 1 leave a rest of -3,
+  // which was drawn from -100% and 150% wide, across its own label).
+  const maxAbs = Math.max(1e-6, ...shown.map((c) => Math.abs(c.delta)), Math.abs(r.total));
   return shown.map((c, i) => {
-    const w = (Math.abs(c.delta) / maxAbs) * 50;
-    return { key: `${i}:${c.label}`, short: shortLabel(c.label), full: c.label, left: c.delta >= 0 ? '50%' : `${50 - w}%`, width: `${Math.max(1, w)}%`, kind: c.other ? 'other' : c.delta >= 0 ? 'up' : 'down', value: (c.delta >= 0 ? '+' : '−') + fmt(Math.abs(c.delta), r.digits) };
+    // (the least a bar shows is 1%; a negative bar's left edge is taken from that width, so a tiny one stays on its side of the zero line)
+    const w = Math.max(1, (Math.abs(c.delta) / maxAbs) * 50);
+    const value = (c.delta >= 0 ? '+' : '−') + fmt(Math.abs(c.delta), r.digits);
+    return {
+      key: `${i}:${c.label}`, short: shortLabel(c.label), full: c.label, left: c.delta >= 0 ? '50%' : `${50 - w}%`, width: `${w}%`,
+      kind: c.other ? 'other' : c.delta >= 0 ? 'up' : 'down', value,
+    };
   });
 }
 

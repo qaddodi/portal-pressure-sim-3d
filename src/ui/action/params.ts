@@ -4,7 +4,7 @@
 import { deepMerge } from '../../engine/hales/portal/scenario.js';
 import { migratePieceKeys } from './piece-keys.ts';
 import { sendParams } from '../../engine/params-send.ts';
-import { patient, useParamsTick } from '../../engine/store.ts';
+import { patient, useParamsTick, patientStarted } from '../../engine/store.ts';
 import { caseAsk, paramsKind } from '../case/guard.ts';
 
 /** The model's parameter record (engine/hales/portal/scenario.js defaultParams), as a loose tree: the engine is JavaScript. */
@@ -34,6 +34,7 @@ let base: { id: string; params: Params } | null = null;
  *  as the 2D app's loadPreset does. `params` are the patient's own settings (the worker's `presetLoaded`). */
 export function presetStarted(id: string, params: Params): void {
   base = { id, params: structuredClone(params) }; past = []; future = []; bump();
+  patientStarted();
   for (const h of hooks) h({ label: '', history: false });
 }
 /** The learner's change history as it stands (the base the changes count from, the changes, and the ones Redo would bring back), copied, so a patient switch can be taken back (patients/keep.ts). */
@@ -42,6 +43,7 @@ export const keepChanges = (): KeptChanges => ({ base: base ? { id: base.id, par
 /** Put a kept change history back (the settings themselves are sent to the model by the caller: this is only the list Treat and Undo read). */
 export function putChanges(k: KeptChanges): void {
   base = k.base ? { id: k.base.id, params: structuredClone(k.base.params) } : null; past = structuredClone(k.past); future = structuredClone(k.future); bump();
+  patientStarted();
   for (const h of hooks) h({ label: '', history: false });
 }
 /** The loaded patient's own settings (the 2D `presetBase`), or null when there is none yet. */

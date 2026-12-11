@@ -29,8 +29,11 @@ import { holdAwakeWhileTalk } from './talk-awake.ts';
 
 holdAwakeWhileTalk();   // (the screen stays awake while a talk is on, on this page as in the presenter's window: talk-awake.ts)
 let saved: Saved | null = null;
-let chartsAsked = false;
-/** A start overtaken by a newer start, or by leaving (2D startGen): the older one installs nothing. */
+/** The charts' chunk was asked for and has answered once (it is never asked for again: where it cannot be fetched the talk still opens, and a card asks again when it mounts). */
+let chartsTried = false;
+/** A start overtaken by a newer start, or by leaving (2D startGen): the older one installs nothing. Taken when a start has its talk in hand (`startTalk`), not when the cover begins:
+ *  a first request still waiting on the talk's chunks must lose to a second one asked after it, whichever chunk answers last
+ *  (11 Dec review: the older request resumed after the newer had begun, and its start took over). */
 let startGen = 0;
 let stopping = false;
 const wait = (ms: number) => new Promise<void>((r) => clock.after(r, ms));
@@ -53,24 +56,32 @@ export function talkMissing(): void {
 export function startTalk(deckId: string, at = 0, slideId: string | null = null): boolean {
   // (an old id opens its new talk at the start: openById; its slide ids are the old talk's, so they name nothing)
   const named = isAlias(deckId) ? null : slideId;
-  const ok = openById(deckId, at, { open: (d, n) => show(d, n, named), fail: () => useShell.getState().say(LAZY_WORDS.failed('This talk'), 'bad') });
+  // (the start's number is taken where the talk's data is in hand and the shell begins to wait on its chunks, so a mistyped link, which opens nothing, overtakes nothing)
+  const ok = openById(deckId, at, { open: (d, n) => show(d, n, named, ++startGen), fail: () => useShell.getState().say(LAZY_WORDS.failed('This talk'), 'bad') });
   if (!ok) talkMissing();
   // (everything free play has open goes, each by its own eased close, while the cover fades in: talk-closes.ts, the one table of what can be open)
   else closeForTalk();
   return ok;
 }
-function show(deck: Deck, at: number, slideId: string | null = null): void {
+function show(deck: Deck, at: number, slideId: string | null, mine: number): void {
+  if (mine !== startGen) return;   // (a newer start, or leaving, was asked while this one waited for a chunk: it opens nothing)
   // the talk's own UI is a chunk of its own (deck-ui-load.ts; the idle ladder has usually read it in): the talk opens once it is in, so the slot mounts it in the commit that opens the deck. Out of reach after three tries, it says so in words.
-  if (!deckUiReady()) { void loadDeckUi().then((ok) => { if (ok) show(deck, at, slideId); else useShell.getState().say(chunkProblem(deckUiFailure(), {}, 'This talk').text, 'bad'); }); return; }
+  if (!deckUiReady()) {
+    void loadDeckUi().then((ok) => {
+      if (mine !== startGen) return;
+      if (ok) show(deck, at, slideId, mine); else useShell.getState().say(chunkProblem(deckUiFailure(), {}, 'This talk').text, 'bad');
+    });
+    return;
+  }
   // a talk's charts are their own chunk (ui/talk/ToolCard.tsx): the talk opens once they are in, so no slide's card shows before its chart can draw
   // (asked once: where they cannot be fetched the talk still opens, and a card asks again when it mounts)
-  if (!toolCardReady() && !chartsAsked) { chartsAsked = true; void loadToolCard().then(() => show(deck, at, slideId)); return; }
-  void begin(deck, at, slideId);
+  if (!toolCardReady() && !chartsTried) { void loadToolCard().then(() => { chartsTried = true; show(deck, at, slideId, mine); }); return; }
+  void begin(deck, at, slideId, mine);
 }
 /** The start is one composed reveal (2D presenter-start.js start): a calm "Preparing the slides" cover fades over the screen, the projector layout, the first patient and the first slide are set
  *  up under it, and it fades away once the first slide has landed (the camera still, its cards in). */
-async function begin(deck: Deck, at: number, slideId: string | null): Promise<void> {
-  const mine = ++startGen;
+async function begin(deck: Deck, at: number, slideId: string | null, mine: number): Promise<void> {
+  if (mine !== startGen) return;
   await Promise.all([coverUp(deck.title), fontsIn()]);
   if (mine !== startGen) return;
   mark('talk:cover-up');

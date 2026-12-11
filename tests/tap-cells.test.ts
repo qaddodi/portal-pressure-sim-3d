@@ -71,10 +71,10 @@ test('a wide screen\'s pill and an upright iPad\'s: five cells that take a fifth
 test('the cells are real in the CSS: the button boxes take no touch, each ::after is its cell, the ends reach out, the count fills its box', () => {
   const T = '\\.deck-ui:is\\(\\[data-layout="phone"\\], \\[data-layout="tablet-tall"\\]\\) \\.dk-bar\\.phone';
   assert.match(deck, new RegExp(`${T} > :is\\(\\.ib, button\\.pzb-n\\),\\s*${T} \\.dk-settings > \\.ib \\{ pointer-events: none; \\}`));
-  assert.match(deck, new RegExp(`> :is\\(\\.ib, button\\.pzb-n\\)::after,\\s*${T} \\.dk-settings > \\.ib::after \\{[^}]*top: 0; bottom: 0; left: var\\(--tap-ox\\); right: var\\(--tap-ox\\); pointer-events: auto;`));
-  assert.ok(deck.includes('[data-layout="tablet-tall"] .dk-bar.phone > button.pzb-n::after { left: 0; right: 0; }'));
-  assert.match(deck, new RegExp(`${T} > \\.ib:first-child::after \\{ left: calc\\(-1 \\* var\\(--tap-ox\\)\\); \\}`));
-  assert.match(deck, new RegExp(`${T} > \\.ib:last-child::after \\{ right: calc\\(-1 \\* var\\(--tap-ox\\)\\); \\}`));
+  assert.match(deck, new RegExp(`> :is\\(\\.ib, button\\.pzb-n\\)::after,\\s*${T} \\.dk-settings > \\.ib::after \\{[^}]*top: calc\\(-1 \\* var\\(--tap-bw, 0px\\)\\); bottom: calc\\(-1 \\* var\\(--tap-bw, 0px\\)\\); left: calc\\(var\\(--tap-ox\\) - var\\(--tap-bw, 0px\\)\\); right: calc\\(var\\(--tap-ox\\) - var\\(--tap-bw, 0px\\)\\); pointer-events: auto;`));
+  assert.ok(deck.includes('[data-layout="tablet-tall"] .dk-bar.phone > button.pzb-n::after { left: calc(-1 * var(--tap-bw, 0px)); right: calc(-1 * var(--tap-bw, 0px)); }'));
+  assert.match(deck, new RegExp(`${T} > \\.ib:first-child::after \\{ left: calc\\(-1 \\* var\\(--tap-ox\\) - var\\(--tap-bw, 0px\\)\\); \\}`));
+  assert.match(deck, new RegExp(`${T} > \\.ib:last-child::after \\{ right: calc\\(-1 \\* var\\(--tap-ox\\) - var\\(--tap-bw, 0px\\)\\); \\}`));
   assert.match(deck, /\.dk-bar\.phone > button\.pzb-n \{[^}]*min-height: 44px; margin-block: 0/, 'the count is 44 tall');
 });
 test('the press tint is ::before, so the cells\' ::after is free and nothing else paints on it', () => {
@@ -95,4 +95,38 @@ test('no card changes height: the pill is out of flow, only its width moved (the
   const plan = readFileSync('src/ui/layout/plan.ts', 'utf8');
   assert.match(plan, /BAR_H_PHONE = 44/);
   assert.doesNotMatch(plan.replace(/^.*PILL_W.*$/gm, ''), /PILL_W_PHONE/, 'the pill\'s width never enters a card height');
+});
+
+// The measured cell (11 Dec review). An offset on an absolutely placed ::after is taken from its parent's PADDING box, so the 4 px clear border the bar's buttons wear (app-05 `--tap-bw`)
+// cut 4 px off every side: Back and End 36 x 36, the count and Next 24 x 36 on a phone. The test reads each rule's offsets out of the sheets, puts the border back, and measures the cell from the border box.
+const offsets = (css: string, selector: string): Record<string, string> => {
+  const at = css.indexOf(selector); assert.ok(at >= 0, `no rule ${selector}`);
+  const body = css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at));
+  return Object.fromEntries([...body.matchAll(/(?:^|;|\s)(top|bottom|left|right): ([^;]+);/g)].map((m) => [m[1]!, m[2]!]));
+};
+const cssPx = (expr: string, ox: number, bw: number): number => {
+  const e = expr.replace(/var\(--tap-bw, 0px\)/g, String(bw)).replace(/var\(--tap-ox\)/g, String(ox)).replace(/calc/g, '').replace(/px/g, '');
+  assert.ok(/^[-\d.+*() ]+$/.test(e), `cannot read ${expr}`);
+  return Function(`return (${e})`)() as number;
+};
+test('each bar button\'s tap cell is its drawn slot and 44 tall, border or none: the border box edge to the cell edge is the slot\'s reach, never 4 px short', () => {
+  const css = readFileSync('src/ui/deck-ui.css', 'utf8');
+  const bordered = readFileSync('src/ui/styles/app-05-presenter-cards.css', 'utf8');
+  assert.ok(bordered.includes('.pz.stack .pz-bar > :is(.ib, button.pzb-n) { --tap-bw: 4px; border: 4px solid transparent;'), 'the width the cells put back is the border the buttons wear');
+  const T = '.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone';
+  const mid = offsets(css, `${T} > :is(.ib, button.pzb-n)::after,`), first = offsets(css, `${T} > .ib:first-child::after`), last = offsets(css, `${T} > .ib:last-child::after`);
+  for (const bw of [0, 4]) for (const ox of [0, 2, 3, 3.5, 6]) {
+    // (a cell edge measured from the button's border box: the border width plus the offset from the padding box)
+    assert.equal(bw + cssPx(mid.top!, ox, bw), 0, `top, border ${bw}`);
+    assert.equal(bw + cssPx(mid.bottom!, ox, bw), 0, `bottom, border ${bw}`);
+    assert.equal(bw + cssPx(mid.left!, ox, bw), ox, `left, border ${bw}, reach ${ox}`);
+    assert.equal(bw + cssPx(mid.right!, ox, bw), ox, `right, border ${bw}, reach ${ox}`);
+    assert.equal(bw + cssPx(first.left!, ox, bw), -ox + 0, `Back reaches out ${ox} past its box, border ${bw}`);
+    assert.equal(bw + cssPx(last.right!, ox, bw), -ox + 0, `End reaches out ${ox} past its box, border ${bw}`);
+  }
+  // the upright iPad's count and Next: the whole box (reach 0)
+  const tab = offsets(css, '.deck-ui[data-layout="tablet-tall"] .dk-bar.phone > button.pzb-n::after');
+  for (const bw of [0, 4]) { assert.equal(bw + cssPx(tab.left!, 0, bw), 0); assert.equal(bw + cssPx(tab.right!, 0, bw), 0); }
+  // the sideways phone's buttons have no border (no `stack` on its root), so its own rules stay as they were
+  assert.ok(css.includes('[data-layout="phone-side"] .dk-bar.phone .dk-settings > .ib::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--tap-ox)'));
 });

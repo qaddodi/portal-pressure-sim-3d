@@ -715,6 +715,5 @@
  "src/ui/ui-store.ts": 4,
  "src/ui/wallet/Strip.tsx": 3,
  "src/ui/wallet/useSwipe.ts": 1,
- "src/ui/why/WhySheet.tsx": 1,
- "src/ui/why/model.ts": 1
+ "src/ui/why/WhySheet.tsx": 1
 }

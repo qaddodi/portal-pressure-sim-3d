@@ -153,14 +153,15 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, 
    upright iPad) and whichever came later in the page took the shared strip: Back lost 6 px to the count, Next and the gear were 32 px wide. The boxes stay as they are (they paint
    the press tint and place the icon, so the look is the same); the touch moves off them onto a pseudo-element that is each button's own cell: its slot (the 32 px it takes in the pill)
    and 44 px tall, never over a neighbour. The two ends reach out past the pill's edge for the rest of their 44 px (Back to the left, Exit to the right); the count, being wide, is
-   its slot. ::after is free here (the press tint is ::before). The gear's sheet is a sibling of its button, so it is not touched. */
+   its slot. ::after is free here (the press tint is ::before).
+   An offset on an absolutely placed box is taken from its parent's PADDING box, so the buttons' 4 px clear border (app-05, which keeps the tint 4 px inside the pill) cut 4 px off every side of the cell: a Back or End of 36 x 36 and a count or Next of 24 x 36 on a phone (11 Dec review). `--tap-bw` is that border where the button has one (0 where it has none, the sideways phone), and every offset reaches back over it, so the cell is the slot it was drawn as. The gear's sheet is a sibling of its button, so it is not touched. */
 .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone > :is(.ib, button.pzb-n),
 .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone .dk-settings > .ib { pointer-events: none; }
 .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone > :is(.ib, button.pzb-n)::after,
-.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone .dk-settings > .ib::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--tap-ox); right: var(--tap-ox); pointer-events: auto; }
-.deck-ui[data-layout="tablet-tall"] .dk-bar.phone > button.pzb-n::after { left: 0; right: 0; }
-.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone > .ib:first-child::after { left: calc(-1 * var(--tap-ox)); }
-.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone > .ib:last-child::after { right: calc(-1 * var(--tap-ox)); }
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone .dk-settings > .ib::after { content: ""; position: absolute; top: calc(-1 * var(--tap-bw, 0px)); bottom: calc(-1 * var(--tap-bw, 0px)); left: calc(var(--tap-ox) - var(--tap-bw, 0px)); right: calc(var(--tap-ox) - var(--tap-bw, 0px)); pointer-events: auto; }
+.deck-ui[data-layout="tablet-tall"] .dk-bar.phone > button.pzb-n::after { left: calc(-1 * var(--tap-bw, 0px)); right: calc(-1 * var(--tap-bw, 0px)); }
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone > .ib:first-child::after { left: calc(-1 * var(--tap-ox) - var(--tap-bw, 0px)); }
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone > .ib:last-child::after { right: calc(-1 * var(--tap-ox) - var(--tap-bw, 0px)); }
 
 /* Reduce Motion: src/ui/a11y/reduced.css (nothing travels, nothing pops: everything cross-fades) */
 
