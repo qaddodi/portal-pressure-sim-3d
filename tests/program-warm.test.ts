@@ -78,7 +78,7 @@ test('the stand-ins are on the scene graph (hidden), each one wears its material
   assert.equal(programsOf(protos).size >= names.length, true);
 });
 
-test('the liver\'s weeping (bound to the built liver after the splash) adds no program: its stand-ins have the dew\'s, the trails\' and the glow\'s', async () => {
+test('the liver\'s weeping (bound to the built liver after the splash) adds no program: its stand-ins have the dew\'s and the trails\'', async () => {
   const sc = new CelScene();
   await sc.organsBuilt;
   sc.constructMicro();
@@ -90,7 +90,7 @@ test('the liver\'s weeping (bound to the built liver after the splash) adds no p
   (weep as unknown as { bind(g: BufferGeometry, f: { value: number }): void }).bind(lp!.geometry, lp!.fade);
   assert.equal(weep.bound, true);
   const made = programsOf(weep.group);
-  assert.equal(made.size, 3, 'the dew, the trails and the glow');
+  assert.equal(made.size, 2, 'the dew and the trails');
   assert.deepEqual([...made.keys()].filter((k) => !boot.has(k)).map((k) => made.get(k)), [], 'a liver dew program the warm-up did not compile');
 });
 
@@ -143,7 +143,7 @@ const SITES: Record<string, { n: number; how: 'graph' | 'micro' | 'stand-in' | '
   'scene/glow-fx.ts': { n: 2, how: 'pass', why: 'the glow\'s full-screen blur and lay (a pass, not a scene object): compiled under the splash with passMaterials (materials/warm.ts)' },
   'scene/materials/cel.ts': { n: 2, how: 'graph', why: 'the toon and the ink of every object' },
   'scene/materials/prototypes.ts': { n: 8, how: 'stand-in', why: 'the stand-ins themselves (8 sites: the four gut depth variants are one loop, the liver dew\'s three programs another)' },
-  'scene/disease/weep.ts': { n: 3, how: 'stand-in', why: 'WEEP_FLAGS: the liver\'s dew, its runners\' trails and its glow (made when the liver is first bound, the first frame after the splash)' },
+  'scene/disease/weep.ts': { n: 2, how: 'stand-in', why: 'WEEP_FLAGS: the liver\'s dew and its runners\' trails (made when the liver is first bound, the first frame after the splash)' },
   'scene/lobule/dew.ts': { n: 3, how: 'micro', why: 'the lobule\'s dew, its big drops\' trails and its wash, made in the lobule\'s constructor with its marks' },
   'scene/organs/layer.ts': { n: 3, how: 'graph', why: 'the organ seat, the gut\'s depth pass (a mesh in each gut part\'s group, so on the boot graph with its organ), and the focus reveal\'s solid twin of an occluder\'s fill (solidTwinOf: the SAME shader source and defines as the organ\'s own fill, so the program is the one already compiled; only its uniforms and stencil state differ)' },
   'scene/post-aa.ts': { n: 3, how: 'pass', why: 'the anti-aliasing pass\'s copy, FXAA and composite (the copy with the glow and the blur folded in, his pick 1A, 10 Dec 2026) programs: compiled under the splash with passMaterials, into the canvas\'s colour space' },

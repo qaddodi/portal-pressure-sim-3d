@@ -210,12 +210,12 @@ export const dewInk = (rPx: number): number => Math.min(0.8, Math.max(0.4, rPx *
 
 /** The dew's colours in a look: the drop's straw (the look's own ascites, tokens --ascites), the light it gathers (the straw half way to white), its ink (the straw at
  *  DROP.ink); the trail the drop's own straw (Mohammad 8 Dec 2026, 10:42 PM ET: "the trails should be similar color as the drops": at its middle, whole, it tints what is
- *  under it TRAIL.a of the way, as the drop's plain middle does DROP.tint); the liver's edge glow and the lobule's wash (theme-tokens.js --dew-*, one set for every look). */
-export interface DewColours { straw: RGB; gather: RGB; ink: RGB; trail: RGB; glow: RGB; wash: RGB }
+ *  under it TRAIL.a of the way, as the drop's plain middle does DROP.tint); and the lobule's wash (theme-tokens.js --dew-wash, one for every look). */
+export interface DewColours { straw: RGB; gather: RGB; ink: RGB; trail: RGB; wash: RGB }
 export function dewColours(look: LookId): DewColours {
   const L = lookColours(look), s = L.rgb01('--ascites'), g = DROP.gatherWhite;
   return { straw: s, gather: [s[0] + (1 - s[0]) * g, s[1] + (1 - s[1]) * g, s[2] + (1 - s[2]) * g], ink: [s[0] * DROP.ink, s[1] * DROP.ink, s[2] * DROP.ink],
-    trail: s, glow: L.rgb01('--dew-glow'), wash: L.rgb01('--dew-wash') };
+    trail: s, wash: L.rgb01('--dew-wash') };
 }
 /** The drop's colour uniforms (written only by `setDewDrop`, from a look). */
 export function dewDropUniforms(): { uStraw: { value: Color }; uGather: { value: Color }; uDropInk: { value: Color } } {

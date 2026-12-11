@@ -24,6 +24,8 @@ bead's place, size and colour), `peak5.mjs`. Artifact: https://claude.ai/artifac
 - Liver (the fill slide): fine dew in a band just inside the weeping edge (the lower edge, from the lobe's tip round the bottom and up the left side),
   denser and larger toward the edge, none where the cava and the portal vessels cross it; five heavier drops hang from the edge, sag and run down
   with a faint wet trail (#C9DFBC).
+- REMOVED 11 Dec 2026 (his words: "let's just get rid of the glow for weaping drops ascites from liver"): the liver edge glow below is gone, with its
+  program, mesh and `--dew-glow` token. The weeping is the dew and its trails only. What follows about the glow is the history.
 - The glow: a pale green (#DDEFC8) line 12 px wide at 0.32, blurred 6 px, along the weeping edge. Faded upwards by a vertical gradient: whole
   18 px under the edge's lowest point, 0.6 at 43 px over it, nothing by 157 px over it (the mock's y 425, 364 and 250).
 - Every bead grows in from nothing, swells, holds, fades to nothing; the runners let go and run. One loop is 14 s.

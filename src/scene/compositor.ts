@@ -190,10 +190,9 @@ export const ORDER = {
   organStep: 2,
   /** The ascites pool: after every organ and its line (organs run to `2 * 9 + 1`). */
   pool: 19,
-  /** The liver's weeping (disease/weep.ts): the faint glow along its lower edge after the liver's fill and seat and before its line (the edge stays one crisp line over it);
-   *  the runners' wet trails, then the dew and the drops, after the gut's lines (the drops run down over the bowel below the liver, as in the mock) and before the pool. The
-   *  vessels' pass comes later, so a vessel crossing the edge lies over them (lymph-dew.md). */
-  liverWeepGlow: 10.7, liverWeepTrail: 15.8, liverWeep: 15.85,
+  /** The liver's weeping (disease/weep.ts): the runners' wet trails, then the dew and the drops, after the gut's lines (the drops run down over the bowel below the
+   *  liver, as in the mock) and before the pool. The vessels' pass comes later, so a vessel crossing the edge lies over them (lymph-dew.md). */
+  liverWeepTrail: 15.8, liverWeep: 15.85,
   /** The sinusoid's Kupffer cell and its nucleus (blended, writing depth), and its basement membrane / marks. */
   kupffer: 10, kupfferNucleus: 11, sinusoidFocus: 20, lobuleMark: 1,
   // the vessels' pass (vessels/vessel-object.ts, skin-object.ts, suture.ts)
