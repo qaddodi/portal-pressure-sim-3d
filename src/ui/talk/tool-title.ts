@@ -6,6 +6,8 @@ import { TITLE, SHORT_TITLE } from './tool-titles.generated.js';
 import { titleParts } from './title-units.generated.js';
 import { PATHS, knownOf } from '../charts/path/model.ts';
 import { trialOf } from '../charts/trial/model.ts';
+import { pairTitle } from '../charts/trial/pair.ts';
+import { studyOf, studyTitle } from '../../decks/study.ts';
 import { curveLines, lineMeta, axisMeta } from '../charts/curve/curve-pure.generated.js';
 import { courseOf } from '../charts/curve/course-pure.generated.js';
 import { lumenName } from '../charts/lumen/model.ts';
@@ -32,6 +34,10 @@ const EXT: Record<string, { title: (t: T, s?: S) => string; short: (t: T) => str
   path: { title: (t) => t?.title || (PATHS as any)[knownOf(t?.of)].label, short: (t) => t?.short || (PATHS as any)[knownOf(t?.of)].short },             // ext-teaching.js
   // (the trial's short name, so the header stays one row: "Early TIPS 2010", not "Early TIPS after variceal bleeding"; Mohammad, 3 Dec 2026)
   trial: { title: (t) => trialOf(t?.id)?.short || 'Trial', short: (t) => trialOf(t?.id)?.short || 'Trial' },
+  // (both trials' short names: "ANSWER and ATTIRE"; a phone's card says "Two trials")
+  trialpair: { title: (t) => pairTitle(t?.ids), short: () => 'Two trials' },
+  // (the paper's first author and year, so the header stays one row: "Garcia-Tsao 1985")
+  study: { title: (t) => { const s = studyOf(t); return s ? studyTitle(s) : 'Paper'; }, short: (t) => { const s = studyOf(t); return s ? studyTitle(s) : 'Paper'; } },
   saag: { title: (t) => t?.title || 'SAAG and ascitic protein', short: (t) => t?.short || 'SAAG' },
   forest: { title: (t) => t?.title || 'The trials on one scale', short: (t) => t?.short || 'Trials' },
   reading: { title: (t, s) => t?.title || readingTitle(s?.procedure ?? t?.of), short: (t) => t?.short || 'Tracing' },

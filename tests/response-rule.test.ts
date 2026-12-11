@@ -1,7 +1,7 @@
 // C2 (owner, 27 Nov 2026): the HVPG response is a fall of >=10% in primary prophylaxis (and the acute IV propranolol test) and >=20% (or an HVPG of 12 mmHg or less) after a bleed.
 // Every slide with a response tile says which use it is, so the tile, the slide's words and its chart are one rule. Node only.
-// 3 Dec (owner, Q12 of the twelve-prong review): a fall of >=10% or an HVPG of 12 mmHg or less is one rule in every talk, printed by the fact nsbb.response; a slide that
-// prints it has named its rule whatever the use, as the 10% tile also passes an HVPG of 12 mmHg or less (ui/cards/ratings.ts).
+// 3 Dec (owner, Q12): one rule, >=10% or <=12 mmHg, in every talk. 11 Dec (owner, deck review card 1, "Two rules, each sourced"): Q12 is replaced and C2 returns:
+// before any bleed {fact:nsbb.response} (>=10% or <=12 mmHg, Baveno V and VI kept by Baveno VIII), after one {fact:nsbb.response.after-bleed} (>=20% or <=12 mmHg, Feu 1995).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadSource } from '../src/decks/source.ts';
@@ -12,8 +12,8 @@ import { HP_IDS } from '../src/decks/hp/index.ts';
 import { RW_IDS } from '../src/decks/rw/copied/index.ts';
 import { factText } from '../src/clinical/facts.ts';
 
-const ONE_RULE = factText('nsbb.response');
-const names = (line: string, cut: number): boolean => line.includes(`≥${cut}%`) || (cut === 10 && line.includes(ONE_RULE));
+const BEFORE = factText('nsbb.response'), AFTER = factText('nsbb.response.after-bleed');
+const names = (line: string, cut: number): boolean => line.includes(`≥${cut}%`) || (cut === 10 && line.includes(BEFORE)) || (cut === 20 && line.includes(AFTER));
 
 type Slide = { id: string; line: string; hvpgResp?: unknown; hvpgRule?: keyof typeof RESPONSE_CUT; tool?: { zone?: { fall?: number } } };
 const slideOf = async (key: string): Promise<Slide> => {
@@ -38,21 +38,24 @@ test('every slide with a response tile is ruled, and its rule is the one in RESP
   assert.deepEqual(seen.sort(), Object.keys(RESPONSE_RULE).sort());
 });
 
-test('a slide names the cut its tile applies: the one rule, or "10%" with its use', async () => {
+test('a slide names the cut its tile applies: the rule before a bleed, the rule after one, or "10%" with its use', async () => {
   for (const [key, rule] of Object.entries(RESPONSE_RULE)) {
     const { line } = await slideOf(key);
     const cut = RESPONSE_CUT[rule];
     assert.ok(names(line, cut), `${key} (${rule}) names ≥${cut}%`);
-    if (rule === 'primary' && !line.includes(ONE_RULE)) assert.match(line, /primary prophylaxis|before any bleed/, `${key} says it is the primary rule`);
+    if (rule === 'primary' && !line.includes(BEFORE)) assert.match(line, /primary prophylaxis|before any bleed/, `${key} says it is the primary rule`);
+    if (rule === 'secondary') assert.match(line, /after a bleed/i, `${key} says it is the rule after a bleed`);
     if (rule === 'acute') assert.match(line, /IV propranolol/, `${key} says it is the IV test`);
   }
 });
 
-test('Q12: no talk teaches a separate 20% response after a bleed (words, cards, say lines and the response buttons)', async () => {
+test('two rules (11 Dec): no talk says the response after a bleed is the same as before one, and the 20% rule is said only of a bleed', async () => {
   const bad: string[] = [];
   for (const id of [...AG_IDS, ...HP_IDS, ...RW_IDS]) {
     const text = JSON.stringify(await loadSource(id));
-    for (const m of text.matchAll(/[^."]{0,80}(?:≥|>=)?20%[^."]{0,80}/g)) if (/respon|after a bleed|secondary/i.test(m[0])) bad.push(`${id}: ${m[0].trim()}`);
+    const same = /[^."]{0,120}(?:before or after a bleed|after a bleed as before|same rule as in primary|before and after a bleed alike)[^."]{0,80}/gi;
+    for (const m of text.matchAll(same)) bad.push(`${id}: ${m[0].trim()}`);
+    for (const m of text.matchAll(/[^."]{0,120}(?:≥|>=)20%[^."]{0,120}/g)) if (/respon/i.test(m[0]) && !/bleed|secondary/i.test(m[0])) bad.push(`${id}: ${m[0].trim()}`);
   }
   assert.deepEqual(bad, []);
 });

@@ -70,7 +70,7 @@ export const deltaOf = (s: CopiedSlide, i: number, changes: (s: CopiedSlide) => 
 export function respFp(s: CopiedSlide, f: Fp | null, base: number | null | undefined): Fp | null {
   if (!s.hvpgResp || !f) return f;
   const b = base ?? 0;
-  // (the fall that counts as a response: one rule before and after a bleed, Q12; ratings.ts RESPONSE_CUT)
+  // (the fall that counts as a response is the slide's own use: ≥10% before any bleed, ≥20% after one, owner 11 Dec 2026; ratings.ts RESPONSE_CUT)
   const respCut = RESPONSE_CUT[(s.hvpgRule as ResponseRule | undefined) ?? 'primary'];
   // (no fall is counted from, or to, an HVPG nobody can measure)
   const known = b > 0 && f.hvpg != null && !hvpgNotMeasurable(f);

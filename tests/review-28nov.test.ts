@@ -140,7 +140,7 @@ test('the owner\'s rulings of 28 Nov are in the words', async () => {
   // 3: primary prophylaxis response is a fall of 10% or an HVPG of 12 or less, in the treatment deck of a never-bled patient
   const tr = JSON.stringify((await loadSource('treatment')).slides.map((s) => [s.line, s.lineAhead, s.ask]));
   assert.ok(!/decompensated patient a (?:response|fall)|≥20%/.test(tr), 'a never-bled patient is judged on the primary prophylaxis rule');
-  // (since his Q12 ruling, 3 Dec: one response rule for primary and secondary prophylaxis, the shared token nsbb.response)
+  // (Q12, 3 Dec, made one rule; since 11 Dec there are two again: nsbb.response before a bleed, nsbb.response.after-bleed after one)
   assert.equal(factText('nsbb.response'), 'a fall of 10% or more or an HVPG of 12 mmHg or less');
   assert.ok(tr.includes(factText('nsbb.response')), 'the treatment talk says the one response rule');
   // 4 and 5: PSVD is diagnosed by the Baveno VIII criteria, and the spleen stiffness rule that spares an endoscopy is cited to its source

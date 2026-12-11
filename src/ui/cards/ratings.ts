@@ -7,7 +7,8 @@
 //     the normal green;
 //   - the HVPG, and the EUS-PPG read on its lines, says "CSPH" only where CSPH can be said: a liver with no sinusoidal scar (SOS, portal vein thrombosis, schistosomiasis, PSVD) has portal
 //     hypertension, not cirrhotic CSPH, so its tile keeps the plain number;
-//   - the HVPG response is a fall of ≥10% or an HVPG ≤12 mmHg, before and after a bleed alike (Q12, fact nsbb.response); the slide names its use (`hvpgRule`, decks/overlay/controls.ts).
+//   - the HVPG response is a fall of ≥10% or an HVPG ≤12 mmHg before any bleed (fact nsbb.response), and ≥20% or ≤12 mmHg after one (fact nsbb.response.after-bleed; owner, 11 Dec 2026,
+//     two rules); the slide names its use (`hvpgRule`, decks/overlay/controls.ts).
 // Every place that reads a tile's rating (the tile, its bar, the colour of a number in the words) asks here, never the 2D table directly, so the rule is one rule.
 import { rateOf as rateOf2d, rateShown as rateShown2d, tileOf, tileShown, RAW, SCALE as SCALE2d } from '../deck/from2d/table-marks.js';
 import { lsmContext } from '../cuts.ts';
@@ -26,8 +27,11 @@ const PLAIN_WORD: Readonly<Record<string, string>> = { ok: 'Normal', mid: 'High'
 export const FLOW_NORMAL = [0.9, 1.3] as const;
 /** The one platelet line Baveno VIII draws: ≥150K is half of the CSPH rule-out (with an LSM ≤15 kPa). */
 export const PLT_RULE_OUT = 150;
-/** The HVPG fall that marks a response: one rule before and after a bleed (owner ruling Q12, 3 Dec 2026; fact nsbb.response), named by use only so a slide says which it is. */
-export const RESPONSE_CUT = { primary: factValue('nsbb.response.primary'), acute: factValue('nsbb.response.primary') } as const;
+/** The HVPG fall that marks a response, by use (owner, 11 Dec 2026, two rules): before any bleed and in the acute IV propranolol test ≥10% (fact nsbb.response.primary), after a bleed ≥20%
+ *  (fact nsbb.response.secondary). An HVPG at or under RESPONSE_HVPG_AT is a response in both. */
+export const RESPONSE_CUT = {
+  primary: factValue('nsbb.response.primary'), acute: factValue('nsbb.response.primary'), secondary: factValue('nsbb.response.secondary'),
+} as const;
 export type ResponseRule = keyof typeof RESPONSE_CUT;
 /** An HVPG at or under this (mmHg) is a response whatever the fall (fact nsbb.response); the Then and now card's response line reads it too. */
 const RESPONSE_HVPG_AT = factValue('nsbb.response.hvpg');

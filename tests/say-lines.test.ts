@@ -16,8 +16,9 @@ const authored = (d: Deck) => blocksOf(d).map((b) => b.parts[0]!.id);
 const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
 /** The human-writer list: words a person teaching fellows would not say (tests/helpers/deck-voice-rules.ts, also read over every field of every talk by tests/deck-voice.test.ts). */
 const BANNED = AI_WORDS;
-/** A model reading typed as a number ("the HVPG is 11.1 mmHg"): the card shows it, live. Thresholds carry a comparison (≥10 mmHg, <12 mmHg) and pass. */
-const TYPED = /\b(HVPG|PPG|WHVP|FHVP|MAP|gradient|ascites|varix|varices|sinusoidal flow)\b[^.;:]{0,25}?\b(?:is|was|of|at|to|reads?|now)\s+(?:about\s+)?\d+(?:\.\d+)?\s?(?:mmHg|L|mm|%)(?![\w/])/;
+/** A model reading typed as a number ("the HVPG is 11.1 mmHg"): the card shows it, live. Thresholds carry a comparison (≥10 mmHg, <12 mmHg, or a fact's words
+ *  "an HVPG of 12 mmHg or less") and pass. */
+const TYPED = /\b(HVPG|PPG|WHVP|FHVP|MAP|gradient|ascites|varix|varices|sinusoidal flow)\b[^.;:]{0,25}?\b(?:is|was|of|at|to|reads?|now)\s+(?:about\s+)?\d+(?:\.\d+)?\s?(?:mmHg|L|mm|%)(?![\w/])(?!\s+or (?:less|more)\b)/;
 
 test('every slide of every talk has a say line, and every line belongs to a slide', async () => {
   const missing: string[] = [], stray: string[] = [];

@@ -5,9 +5,14 @@ import { centredBox } from '../layout/plan.ts';
 import { sentences } from './pages.ts';
 import { glueShort } from '../text/glue-short.ts';
 import { InteractControls } from './InteractControls.tsx';
+import { StudyAsk } from './StudyAsk.tsx';
+import { studyOfSlide } from './study-of.ts';
+import { studyKicker } from '../../decks/study.ts';
 
 /** The patient the slide starts with, on a card of its own before the slide's words (the 2D deck's "Case"). */
 export function CaseCard({ slide, deck }: { slide: Slide; deck: Deck }) {
+  // (a question that stands on a paper: its year and journal are the kicker, who and what was counted stand over the question; the finding is held for the slide that follows)
+  const study = slide.interact ? studyOfSlide(deck, slide) : null;
   const c = caseOf(slide) ?? { kicker: 'Case', text: '' };
   const text = glueShort(sentences(c.text).join(' '));
   const mark = useRef<HTMLSpanElement>(null);
@@ -27,7 +32,8 @@ export function CaseCard({ slide, deck }: { slide: Slide; deck: Deck }) {
   }, [slide.id, text, vp.w, vp.h, fonts]);
   return (
     <>
-      <span ref={mark} className="pz-site pz-case-tag">{c.kicker}</span>
+      <span ref={mark} className="pz-site pz-case-tag">{study ? studyKicker(study) : c.kicker}</span>
+      {study ? <StudyAsk study={study} /> : null}
       <p className="pz-case-p">{text}</p>
       {slide.caseQ ? <p className="pz-case-p pz-case-q">{glueShort(slide.caseQ)}</p> : null}
       {slide.interact && deck ? <InteractControls slide={slide} deck={deck} /> : null}
