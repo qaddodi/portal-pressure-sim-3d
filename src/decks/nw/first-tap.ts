@@ -47,7 +47,7 @@ const SLIDES: CopiedSlide[] = [
       },
     },
     kicker: 'The first paracentesis',
-    title: 'The first paracentesis: cell count, albumin, protein and culture',
+    title: 'What do you send on the first paracentesis?',
     line: 'Send a cell count with differential, the ascitic albumin with a serum albumin from the same day, the total protein, and culture in blood '
       + 'culture bottles filled at the bedside. The serum–ascites albumin gradient (SAAG) is the serum albumin minus the ascitic albumin; the map '
       + 'plots it against the protein.',
@@ -85,7 +85,7 @@ const SLIDES: CopiedSlide[] = [
       },
     },
     kicker: 'Fluid 1',
-    title: 'Fluid 1: portal hypertension behind capillarized sinusoids',
+    title: 'Fluid 1: where does it fall, and why?',
     line: 'He has alcohol-related cirrhosis. The SAAG of {saag}, {fact:saag.ge-1p1-gdl}, says portal hypertension made the fluid. The protein of {tp}, '
       + '{fact:protein.lt-2p5-gdl}, says the sinusoids have capillarized: their fenestrae have closed, so the [lymph](lymph) that leaks from the '
       + '[sinusoid](sinusoid) carries little protein.',
@@ -121,7 +121,7 @@ const SLIDES: CopiedSlide[] = [
       },
     },
     kicker: 'Fluid 2',
-    title: 'Fluid 2: congestion from the heart',
+    title: 'Fluid 2: where does it fall, and why?',
     line: 'A 74-year-old man with ischemic cardiomyopathy and severe tricuspid regurgitation; his jugular venous pressure (JVP) reaches his earlobes. '
       + 'The SAAG of {saag} is portal hypertension from the heart. The protein of {tp}, {fact:protein.ge-2p5-gdl}, comes from a [sinusoid](sinusoid) '
       + 'that is congested but still fenestrated, so its [lymph](lymph) is rich in protein.',
@@ -158,7 +158,7 @@ const SLIDES: CopiedSlide[] = [
       },
     },
     kicker: 'Fluid 3',
-    title: 'Fluid 3: the hepatic veins',
+    title: 'Fluid 3: where do you look?',
     line: 'A 26-year-old woman, 3 months postpartum, with 2 months of right upper quadrant pain and a large, tender liver. Doppler shows thrombosed '
       + '[hepatic veins](hv): Budd–Chiari syndrome. The block lies past [sinusoids](sin) that are not yet fibrotic, so the fluid looks like the '
       + 'heart\'s: SAAG {saag}, protein {tp}.',
@@ -191,7 +191,7 @@ const SLIDES: CopiedSlide[] = [
       },
     },
     kicker: 'Fluid 4',
-    title: 'Fluid 4: tumor on the peritoneum',
+    title: 'Fluid 4: where does it fall, and why?',
     line: 'A 63-year-old woman with 2 months of early satiety and weight loss. A SAAG {fact:saag.lt-1p1-gdl} means no portal hypertension: the fluid '
       + 'comes from the peritoneum. Cytology shows adenocarcinoma, peritoneal carcinomatosis. The model has no peritoneum to seed, so its portal '
       + 'pressures stay normal, it makes no ascites, and this fluid is drawn on the map from her sample.',
@@ -228,7 +228,7 @@ const SLIDES: CopiedSlide[] = [
       },
     },
     kicker: 'Fluid 5',
-    title: 'Fluid 5: tuberculous peritonitis',
+    title: 'Fluid 5: which test settles it?',
     line: 'A 34-year-old man with 6 weeks of fevers, night sweats and weight loss. The SAAG is under the line and the fluid is lymphocytic. The '
       + 'adenosine deaminase is high, {fact:ada.ge-39-iul}, and laparoscopy finds peritoneal nodules with granulomas. Like fluid 4, this fluid is '
       + 'drawn on the map from her sample: the model has no peritoneum.',
@@ -264,7 +264,7 @@ const SLIDES: CopiedSlide[] = [
       },
     },
     kicker: 'Fluid 6',
-    title: 'Fluid 6: spontaneous bacterial peritonitis',
+    title: 'Fluid 6: what does the map add?',
     line: 'Neutrophils {fact:pmn.gt-250-mm3} in his ascites make the diagnosis: spontaneous bacterial peritonitis (SBP). Start antibiotics and albumin '
       + 'before the culture comes back. The model has no white cells and no bacteria, so the figure and the map show his fluid as it was: SAAG '
       + '{saag}, protein {tp}.',
