@@ -183,7 +183,7 @@ const CIRCULATION_DATA: CopiedDeck = {
    },
    "cam": "lobule:fit",
    "kicker": "Inside the liver",
-   "title": "Blood crosses the lobule from portal tract to central vein",
+   "title": "Inside the lobule: which way does blood run?",
    "line": "Blood from portal venules and hepatic arterioles enters at the corners of this hexagon, about 1 mm across, crosses the sinusoids and drains to the central vein.",
    "notes": "The hexagon is the classic lobule, with a portal tract at each corner and a central vein (terminal hepatic venule) in the middle. Each portal tract holds a portal venule, a hepatic arteriole and a bile ductule, with lymphatics, in connective tissue; bile leaves through the ductule, against the direction of blood flow. Hepatocyte plates, one cell thick, line the sinusoids. Central veins join into sublobular veins and then the three hepatic veins (right, middle and left), which open into the IVC just below the right atrium. The caudate lobe drains straight into the IVC by its own small veins, which is why it hypertrophies in Budd–Chiari syndrome. In the acinus, zone 1 lies near the portal tract and receives the most oxygen; zone 3, around the central vein, receives the least and is injured first by congestion and hypoperfusion. Presinusoidal diseases (schistosomiasis, porto-sinusoidal vascular disorder) raise resistance in the portal venules, upstream of the sinusoids, and a high right atrial pressure is transmitted back through the hepatic veins into the sinusoids.",
    "ask": [
@@ -307,7 +307,7 @@ const CIRCULATION_DATA: CopiedDeck = {
     }
    ],
    "kicker": "Definition",
-   "title": "Same flow, higher gradient",
+   "title": "Two livers carrying the same flow",
    "line": "Each line from the origin is one resistance. Fibrosis moves the patient onto a steeper line, so the same portal flow produces a much higher gradient.",
    "notes": "Portal flow is on the x-axis and the PPG on the y-axis. The healthy liver carries about {pvFlow@inflow} at a PPG near {ppg@inflow}. For the patient with CSPH the PPG is {ppg}, so the resistance is about three times higher. The resistance on this plane is that of the whole portal circuit, the PPG divided by the flow in mmHg per L/min. (AASLD 2024 p. 1181: portal pressure is proportional to the splanchnic inflow and to the resistance opposing it.)",
    "ask": [

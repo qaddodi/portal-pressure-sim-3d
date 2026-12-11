@@ -397,7 +397,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "presin",
    "title": "What does the wedged pressure reflect?",
    "line": "In cirrhosis sinusoidal pressure approximates portal pressure, so the wedged pressure (WHVP) estimates it. In schistosomiasis the portal pressure is high but sinusoidal pressure is not: the WHVP stays normal.",
-   "notes": "Wedging the catheter, or inflating its balloon, stops flow in that hepatic vein. The static column of blood upstream of the tip then equilibrates with the pressure where it next meets flowing blood: the sinusoids. In schistosomiasis, shown here, the HVPG is normal as well. Only a direct portal pressure measurement or the PPG shows presinusoidal resistance. Part of the resistance is presinusoidal in some sinusoidal disease too: Baveno VIII keeps its statement that in MASLD-related cirrhosis signs of portal hypertension can appear below an HVPG of 10 mmHg, and the {talk:masld} talk takes it up.",
+   "notes": "Wedging the catheter, or inflating its balloon, stops flow in that hepatic vein. The static column of blood upstream of the tip then equilibrates with the pressure where it next meets flowing blood: the sinusoids. In schistosomiasis, shown here, the HVPG is normal as well. Only a direct portal pressure measurement or the PPG shows presinusoidal resistance. Part of the resistance is presinusoidal in some sinusoidal disease too: Baveno VIII keeps its statement that in MASLD-related cirrhosis signs of portal hypertension can appear below an HVPG of {fact:hvpg.below-10-mmhg}, and the {talk:masld} talk takes it up.",
    "ask": [
     "Which sites of resistance does the wedged pressure miss?",
     "Prehepatic and presinusoidal resistance, such as portal vein thrombosis and schistosomiasis."

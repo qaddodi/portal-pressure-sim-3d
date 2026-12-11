@@ -287,7 +287,7 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "How PPG is read",
    "site": "sin",
-   "title": "PPG: the portal vein minus the IVC pressure",
+   "title": "How is the PPG measured?",
    "eq": [
     "<mi>PPG</mi><mo>=</mo><msub class=\"eq-pv\"><mi>P</mi><mtext>portal vein</mtext></msub><mo>−</mo><msub class=\"eq-ivc\"><mi>P</mi><mtext>IVC</mtext></msub>"
    ],
@@ -365,7 +365,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Where HVPG misleads",
    "site": "cardiac",
-   "title": "Right heart failure",
+   "title": "Both hepatic venous pressures are high",
    "line": "[Wedged](whvp) {whvp} and [free](fhvp) {fhvp} hepatic venous pressures are both high, so the HVPG is normal. The elevated FHVP points to right heart failure (Rt HF), a cardiac cause.",
    "notes": "The HVPG is a difference, so it cancels whatever pressure the WHVP and FHVP share. Constrictive pericarditis raises every pressure in the same way, and the PPG stays normal too. Always record the FHVP and the right atrial pressure as well. The same pattern with a normal right atrial pressure points to resistance between the hepatic veins and the heart, such as an IVC web. The figure shows congestion in every vein from the right atrium back to the splanchnic circulation.",
    "ask": [

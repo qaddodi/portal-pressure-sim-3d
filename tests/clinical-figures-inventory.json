@@ -128,6 +128,7 @@
    "model | meets about | 2 mmHg"
   ],
   "src/decks/ag/circulation.copied.ts": [
+   "teaching | an estimated | 25 to 50%",
    "case | subclinical from | 10 mmHg",
    "teaching | From about | 12 mmHg",
    "teaching | 5 then | 10 mmHg",
@@ -138,11 +139,15 @@
   "src/decks/ag/day.copied.ts": [
    "teaching | meal a | 1 L",
    "case | conditions. A | 1 L",
-   "model | the model | 1 L",
-   "model | he gets | 1 L",
+   "teaching | low of | 16.8 mmHg",
+   "teaching | he gets | 1 L",
    "model | model a | 1 L",
    "teaching | Saline title | 1 L",
-   "model | meal a | 1 L"
+   "model | cycling at | 30%",
+   "model | HVPG from | 16.7 to 19.2 mmHg",
+   "teaching | rose from | 16.7 to 19.0 mmHg",
+   "teaching | fell from | 16.3 to 12.9 mmHg",
+   "teaching | meal a | 1 L"
   ],
   "src/decks/ag/doppler.copied.ts": [
    "teaching | gradient. Within | 2 years",
@@ -150,6 +155,8 @@
    "teaching | baseline at | 15 cm/s",
    "teaching | up to | 100%",
    "teaching | present at | 1 hour",
+   "teaching | found in | 26%",
+   "teaching | with cirrhosis | 10.8%",
    "case | has had | 5 days",
    "case | has had | 6 weeks",
    "case | refractory ascites | 6 months",
@@ -207,7 +214,6 @@
    "case | MAP of | 75 mmHg",
    "teaching | albumin of | 2.3 g/dL",
    "teaching | full tick | 1 L",
-   "teaching | title A | 1 L",
    "teaching | line A | 1 L",
    "teaching | the same | 1 L",
    "case | hemoglobin of | 10 g/dL",
@@ -255,17 +261,17 @@
    "model | 93% against | 52%"
   ],
   "src/decks/hp/data/lobule.copied.ts": [
+   "case | albumin is | 2.3 g/dL",
+   "case | bilirubin of | 3.1 mg/dL",
+   "model | pressure of | 20 mmHg",
+   "case | pressure of | 8 mmHg",
    "teaching | Heptagons note | 34 %",
    "teaching | Hexagons note | 32 %",
    "teaching | zone note | 85 to 90 %",
    "teaching | commonest shape | 34 %",
    "teaching | then hexagons | 32 %",
    "teaching | Voronoi cells | 85 to 90 %",
-   "teaching | often pentagons | 40 %",
-   "case | albumin is | 2.3 g/dL",
-   "case | bilirubin of | 3.1 mg/dL",
-   "model | pressure of | 20 mmHg",
-   "case | pressure of | 8 mmHg"
+   "teaching | often pentagons | 40 %"
   ],
   "src/decks/hp/data/masld.copied.ts": [
    "teaching | HVPG of | 11 mmHg",
@@ -565,7 +571,10 @@
    "teaching | PVT. Is | 6 months",
    "case | liver transplant | 10 days",
    "case | would keep | 71%",
-   "case | 71% and | 38%"
+   "case | 71% and | 38%",
+   "teaching | up 44 | 4%",
+   "teaching | Gastroenterology 1990 | 44%",
+   "model | leave about | 58%"
   ],
   "src/decks/rw/copied/two-lesions.ts": [
    "teaching | falls from | 11 to 8 mmHg",

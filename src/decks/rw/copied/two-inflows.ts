@@ -246,7 +246,7 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    ],
    "delta": "dual",
    "kicker": "The arterial buffer",
-   "title": "Hepatic artery thrombosis",
+   "title": "Ten days after liver transplant",
    "vignette": "A 52-year-old man had a deceased-donor liver transplant 10 days ago. His AST and ALT have risen sharply overnight.",
    "caseQ": "Which structures have lost their only blood supply?",
    "line": "With [hepatic artery](ha) thrombosis, portal flow barely changes. Liver blood flow falls to {liver} of normal, and the bile ducts lose their only blood supply.",
@@ -325,7 +325,7 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    "delta": "cirr",
    "kicker": "Cirrhosis and TIPS",
    "site": "sin",
-   "title": "Hepatic blood flow after TIPS",
+   "title": "The liver after a TIPS",
    "line": "After TIPS, intrahepatic portal flow turns hepatofugal, toward the stent, and the hepatic [artery](ha) dilates. Liver blood flow holds at {liver} of normal, most of it now arterial.",
    "notes": "Hepatic artery velocity rises as the buffer responds. With little hepatic reserve, liver failure can follow: a rising bilirubin and hepatic encephalopathy are the warning signs, and the reason TIPS is avoided in very advanced liver failure.",
    "ask": [

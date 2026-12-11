@@ -128,7 +128,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Cirrhosis",
    "site": "sin",
-   "title": "Higher output, lower pressure",
+   "title": "Is the heart failing?",
    "line": "The cardiac output rises to {co}, yet the blood pressure is {map}. A higher flow at a lower pressure means the systemic vascular resistance has fallen by even more.",
    "notes": "Rearranged, SVR = MAP ÷ CO: {map:mean@rest} ÷ {co@rest} in health, and {map:mean} ÷ {co} in this case, roughly a third lower. The same pattern marks vasodilation in sepsis or pregnancy, and it is the opposite of heart failure, with its low output and vasoconstriction. Both values can still be within their normal ranges (4 to 8 L/min, and a MAP {fact:map.ge-65-mmhg}): what counts is the change from baseline, not a cut-off. The heart is not spared. Cirrhotic cardiomyopathy, a latent mix of reduced contractility, diastolic dysfunction and a prolonged QT interval, shows under strain, as at TIPS insertion or transplantation (Møller and Henriksen, J Hepatol 2010). The model's heart has no such dysfunction: its high output comes from the vasodilation alone.",
    "ask": [

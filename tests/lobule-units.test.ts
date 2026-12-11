@@ -113,10 +113,10 @@ test('the ink crosses from one unit to the next and eases in and out, never a sn
   ink.dispose();
 });
 
-test('Inside the lobule slide 4: Classic, Portal and Acinus buttons; the slide owns the outline and its unit', () => {
+test('Inside the lobule, the optional "drawn three ways" slide: Classic, Portal and Acinus buttons; the slide owns the outline and its unit', () => {
   const s = lobule.slides.find((x) => x.id === 'units') as CopiedSlide;
   const ids = lobule.slides.map((x) => x.id);
-  assert.equal(ids.indexOf('units'), ids.indexOf('zones') + 1, 'after the zones slide');
+  assert.ok(ids.indexOf('units') > ids.indexOf('summary'), 'an optional slide after the summary (11 Dec 2026)');
   const c = controlsOf(s)!.compare!;
   assert.deepEqual(c.opts.map((o) => [o.label, o.unit, o.how]), [['Classic', 'classic', 'unit'], ['Portal', 'portal', 'unit'], ['Acinus', 'acinus', 'unit']]);
   assert.ok(c.opts[0]!.own);
@@ -129,7 +129,7 @@ test('Inside the lobule slide 4: Classic, Portal and Acinus buttons; the slide o
   for (const o of lobule.slides) if (o.id !== 'units' && o.id !== 'voronoi') assert.equal(unitOf(o as CopiedSlide), 'classic', `${o.id} draws the Classic lobule`);
 });
 
-test('Inside the lobule slide 5: Textbook and Voronoi buttons, the Voronoi lobule its own, and the study\'s four rows', () => {
+test('Inside the lobule, the optional Voronoi slide: Textbook and Voronoi buttons, the Voronoi lobule its own, and the study\'s four rows', () => {
   const s = lobule.slides.find((x) => x.id === 'voronoi') as CopiedSlide;
   const ids = lobule.slides.map((x) => x.id);
   assert.equal(ids.indexOf('voronoi'), ids.indexOf('units') + 1, 'after the three ways');

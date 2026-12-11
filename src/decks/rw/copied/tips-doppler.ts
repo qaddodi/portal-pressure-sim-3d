@@ -53,7 +53,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
    "kicker": "Before TIPS",
    "title": "The study before TIPS",
    "line": "Sinusoidal resistance slows the main portal vein to {fact:velocity.lt-15-cms|pill}, so the portal veins are indigo or blue on the velocity map. Under the trace, the model draws the hepatic vein triphasic. Every follow-up study is compared with this one.",
-   "notes": "The pre-TIPS study confirms portal vein patency and records flow direction and velocity. In decompensated cirrhosis main portal vein flow may also be bidirectional or hepatofugal. Colored by velocity, each vessel is compared with its own normal range: indigo when slower, teal when normal and coral when faster. After TIPS these velocities should rise. The strip under the trace is the right hepatic vein, which follows the right atrium: a small reversal (a), the forward wave of systole (S), a short pause (v) and the forward wave of diastole (D) make it triphasic. The model gives every patient this shape before TIPS. In real cirrhosis it is often flattened already: in 60 patients it was normal in half and dampened or flat in the rest, more often with a worse Child–Pugh class (Bolondi and colleagues, Radiology 1991; the Doppler talk shows it). The comparison that counts is with the patient's own baseline study.",
+   "notes": "The pre-TIPS study confirms portal vein patency and records flow direction and velocity. In decompensated cirrhosis main portal vein flow may also be bidirectional or hepatofugal. Colored by velocity, each vessel is compared with its own normal range: indigo when slower, teal when normal and coral when faster. After TIPS these velocities should rise. The strip under the trace is the right hepatic vein, which follows the right atrium: a small reversal (a), the forward wave of systole (S), a short pause (v) and the forward wave of diastole (D) make it triphasic. The model gives every patient this shape before TIPS. In real cirrhosis it is often flattened already: in 60 patients it was normal in half and dampened or flat in the rest, more often with a worse Child–Pugh class (Bolondi and colleagues, Radiology 1991; the {talk:doppler} talk shows it). The comparison that counts is with the patient's own baseline study.",
    "ask": [
     "Why study the portal vein with Doppler before TIPS?",
     "To confirm patency and to record flow direction and velocity for comparison."
@@ -170,7 +170,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
     "pair": true
    },
    "kicker": "A patent TIPS",
-   "title": "Main portal vein velocity after TIPS",
+   "title": "What does the stent do to portal vein velocity?",
    "line": "With the stent patent, main portal vein velocity rises above baseline, usually {fact:velocity.gt-30-cms|pill}. A later fall to {fact:velocity.lt-30-cms|pill} is one sign of TIPS stenosis. Under the trace, the hepatic vein is monophasic: it no longer reverses.",
    "notes": "The ghost reading is the pre-TIPS study, and the rise comes from the greater flow the stent draws through the vein. Flow remains hepatopetal: toward the liver and into the stent. The strip under the trace is the right hepatic vein: the stent delivers portal blood into it, so the triphasic pattern flattens, to biphasic or monophasic.",
    "ask": [
@@ -342,7 +342,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
     "pvVel"
    ],
    "kicker": "TIPS stenosis",
-   "title": "Main portal vein velocity at six months",
+   "title": "Rebleeding after TIPS",
    "line": "Upstream of the stenosed stent, main portal vein velocity falls again, to {pvVel}: it was {pvVel@mpv} with the patent stent and {pvVel@before} before the TIPS, and the varices refill.",
    "notes": "The ghost reading is the main portal vein with the patent stent. With the stent stenosed, portal flow is again directed through the liver and the collaterals.",
    "ask": [
