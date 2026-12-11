@@ -5,6 +5,11 @@
 // can), keeps clear of stations it does not serve and of the zone captions, and turns as rarely as
 // it can. The search is A* on a fine grid over (cell, heading). Pure: no DOM.
 
+// How near a course may run beside another line, the same way, before it lies on top of it: the widest vein's lane is 15 units (width.ts CIRC_VEIN_MAX), so two lanes
+// whose middles are nearer than that overlap. Mohammad, 11 Dec: "It's ok to overlap like subway system you know cross but not be on top of each other". Before, only
+// within 5.4 units (the grid's own step) was "along one": near a station, and when no other way was found, an added shunt ran 10 to 21 units on top of a lane
+// (11 of 119 alone: the azygos's beside the collaterals C9 and C1b, the confluence's beside the superior mesenteric vein).
+const SIDE = 14;
 // The eight headings as steps in x and in y, in order round the compass (the turns below are steps in this order).
 const DIR_X = [1, 1, 0, -1, -1, -1, 0, 1], DIR_Y = [0, 1, 1, 1, 0, -1, -1, -1];
 // Heading class: 0 horizontal, 1 diagonal ↘, 2 vertical, 3 diagonal ↗ (a direction and its reverse share one).
@@ -85,7 +90,7 @@ export class CircuitRouter {
     const nx = this.nx = Math.ceil((X1 - X0) / step) + 1, ny = this.ny = Math.ceil((Y1 - Y0) / step) + 1, NC = this.NC = nx * ny;
     this.step = step; this.lane = lane; this.turn45 = turn45; this.turn90 = turn90; this.cross = cross; this.maxBends = maxBends;
     if (this.near.length < NC) this.growGrids(NC);
-    this.near.fill(0, 0, NC); this.on.fill(0, 0, NC); this.wide.fill(0, 0, NC); this.mine.fill(0, 0, NC); this.blocked.fill(0, 0, NC);
+    this.near.fill(0, 0, NC); this.on.fill(0, 0, NC); this.side.fill(0, 0, NC); this.wide.fill(0, 0, NC); this.mine.fill(0, 0, NC); this.blocked.fill(0, 0, NC);
     for (const pts of lines) this.addLine(pts);
     for (const [x, y] of stations) this.stamp(this.blocked, x, y, 18, 1);
     for (const [a, b, c, d] of keepOut) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
@@ -95,6 +100,7 @@ export class CircuitRouter {
     return this;
   }
   growGrids(NC) {
+    this.side = new Uint8Array(NC);   // alloc-rare: pool growth, as below
     this.near = new Uint8Array(NC); this.on = new Uint8Array(NC); this.wide = new Uint8Array(NC); this.mine = new Uint8Array(NC);   // alloc-rare: pool growth, only when the area is bigger than any before (reset)
     this.blocked = new Uint8Array(NC); this.zone = new Uint8Array(NC);   // alloc-rare: pool growth, only when the area is bigger than any before (reset)
   }
@@ -114,7 +120,7 @@ export class CircuitRouter {
     }
   }
   addLine(pts, custom = false) {
-    const { near, on, wide, mine, lane, step } = this;
+    const { near, on, side, wide, mine, lane, step } = this;
     for (let m = 1; m < pts.length; m++) {
       const [ax, ay] = pts[m - 1], [bx, by] = pts[m], L = Math.hypot(bx - ax, by - ay);
       if (L < 1e-6) continue;
@@ -123,7 +129,9 @@ export class CircuitRouter {
         const x = ax + ((bx - ax) * k) / n, y = ay + ((by - ay) * k) / n;
         this.stamp(near, x, y, lane, bits);
         this.stamp(on, x, y, step * 0.9, bits);
-        this.stamp(wide, x, y, 12, 1);
+        this.stamp(side, x, y, SIDE, bits);
+        // (no turn this near a line: the drawn course rounds each corner with a radius of 16 (route() below), and a corner turned nearer lay along the line for its length)
+        this.stamp(wide, x, y, 16, 1);
         if (custom) this.stamp(mine, x, y, 15, 1);
       }
     }
@@ -140,7 +148,10 @@ export class CircuitRouter {
     const n = this.search(p, q, false, 42, out);
     if (n >= 0) return n;
     const n2 = this.search(p, q, false, 90, out);
-    return n2 >= 0 ? n2 : this.search(p, q, true, 42, out);
+    if (n2 >= 0) return n2;
+    const n3 = this.search(p, q, true, 42, out);
+    // (last, only at a station whose every side is taken: a lane's width beside a line, and corners near one, are let go, as before 11 Dec; a course is drawn rather than none)
+    return n3 >= 0 ? n3 : this.search(p, q, true, 42, out, true);
   }
   /** The course from p to q as corner points (orthogonal / 45° runs), or null if none is found (routeInto's, as a fresh list of points). */
   route(p, q) {
@@ -150,8 +161,8 @@ export class CircuitRouter {
     for (let i = 0; i < n; i++) pts.push([ROUTE[2 * i], ROUTE[2 * i + 1]]);   // alloc-rare: as above, once for each custom shunt routed
     return pts;
   }
-  search(p, q, relaxed, endR, out) {
-    const { nx, ny, NC, step, turn45, turn90, cross, maxBends, near, on, wide, mine, blocked, zone } = this;
+  search(p, q, relaxed, endR, out, loose = false) {
+    const { nx, ny, NC, step, turn45, turn90, cross, maxBends, near, on, wide, mine, blocked, zone } = this, side = loose ? on : this.side;
     const s0 = this.cell(p[0], p[1]), g0 = this.cell(q[0], q[1]);
     if (s0 < 0 || g0 < 0) return -1;
     const gx = this.cx(g0), gy = this.cy(g0);
@@ -182,15 +193,18 @@ export class CircuitRouter {
         const nc = nj * nx + ni, z = zone[nc];
         if (blocked[nc] && z < 2) continue;
         const k = 1 << CLASS(dx, dy);
-        if (z === 0 && ((relaxed ? on : near)[nc] & k)) continue;   // would run alongside another line
+        if (z === 0 && ((relaxed ? side : near)[nc] & k)) continue;   // would run alongside another line
         const beside = relaxed && z === 0 && (near[nc] & k) ? 30 : 0;
         // A slant only in open ground: lines are crossed square, never at 45°.
         if (z === 0 && (k & 10) && near[nc]) continue;
         if (z === 0 && !relaxed && mine[nc] && !mine[c]) continue;   // never across another custom shunt (unless there is no other way)
         // Turns only clear of other lines (a crossing goes straight over, never bends on one).
-        if (t !== 0 && z === 0 && wide[c]) continue;
-        if ((z === 1 || z === 2) && (on[nc] & k)) continue;   // would run right along one
+        // (and near a station too, but at its very dot: a corner rounded on a lane lies along it for the corner's length)
+        if (t !== 0 && z < 3 && wide[c]) continue;
+        if ((z === 1 || z === 2) && (side[nc] & k)) continue;   // would run right along one (on top of it: within SIDE, a lane's width)
         let cost = beside + Math.hypot(dx, dy) * step + (t === 0 ? 0 : Math.abs(t) === 1 ? turn45 : turn90);
+        // (the loose last try still pays for every step on top of a lane, so it lies on one for as short a stretch as it can)
+        if (loose && (this.side[nc] & k)) cost += 4 * step;
         // Entering another line's course (a crossing); entering a parallel band from inside the
         // end zone is free. Crossing at 45° costs more than crossing square.
         if (z === 0 && on[nc] && !on[c]) cost += (on[nc] & (1 << ((CLASS(dx, dy) + 2) % 4))) ? cross : cross * 1.6;
