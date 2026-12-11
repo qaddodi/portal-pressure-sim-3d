@@ -13,6 +13,8 @@ export const REMOVED_SLIDES: Readonly<Record<string, string>> = {
   'budd-chiari/stent-lumen': 'budd-chiari', 'budd-chiari/alf': 'budd-chiari',
   'prehepatic/anticoag-lumen': 'prehepatic', 'prehepatic/path-pvtdur': 'prehepatic', 'prehepatic/pvt-anticoag-lumen': 'prehepatic',
   'stiffness/aasld': 'stiffness',
+  // (11 Dec 2026: Carvedilol's rise-path is the rise slide, and Next bleed's fundal detour is taught in full by Gastric varices)
+  'carvedilol/rise-path': 'carvedilol', 'next-bleed/gastric': 'gastric-varices',
   'tips-complete/baseline': 'tips-doppler', 'tips-complete/jet': 'tips-doppler', 'tips-complete/dysfunction': 'tips-doppler',
 };
 /** Slides moved from a retired talk into its successor: old "deck/slide" → new "deck/slide". */

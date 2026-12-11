@@ -10,7 +10,7 @@ import { stopLapse } from '../../decks/hp/lapse.ts';
 import { patchOf, valueAt, speaks, variantWords, movesReadings, sliderStops, type CompareOpt, type Scale } from '../../decks/controls.ts';
 import { useVariant, variantOf, useSliderAt, type VariantState } from './variant-words.ts';
 import { create } from 'zustand';
-import { variantStateOf, sliderOpt, replayOf, type Picked, type Seq, type Replay } from './variant-state.ts';
+import { variantStateOf, sliderOpt, replayOf, changesAction, type Picked, type Seq, type Replay } from './variant-state.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { LENS_IDS, type LensId, DEFAULT_LENS } from '../../scene/lenses/model.ts';
@@ -104,7 +104,7 @@ const secondSeq: Seq = (steps, base) => snapsOf(steps as Step[], base);
 /** What a parameter button on slide i replays: the slide's own step from the slide before's state, when the slide lives days (variant-state.ts replayOf). */
 function replayAt(deck: Deck, i: number): Replay | undefined {
   const cs = copiedOf(deck.id)?.slides[i];
-  return i > 0 && cs ? replayOf(stepOf(cs) as Replay['step'], stateOf(deck, i - 1)) : undefined;
+  return i > 0 && cs ? replayOf(stepOf(cs) as Replay['step'], stateOf(deck, i - 1), changesAction(deck.slides[i]?.controls?.compare?.opts)) : undefined;
 }
 
 /** What every button of a slide's compare row puts the slide's readings at, worked out ahead of the press (the slide on show and the next one): the press is then at once, and the words hold room for

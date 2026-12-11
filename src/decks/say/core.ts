@@ -69,7 +69,6 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
   carvedilol: {
     first: 'MASH cirrhosis, LSM 12 kPa, normal platelets: CSPH is ruled out. A beta-blocker would not prevent decompensation, so treat the cause and repeat the LSM in a year.',
     rise: 'Two years on, her LSM is {fact:lsm.ge-25-kpa} and her BMI is under 30, so CSPH is ruled in without an HVPG. Carvedilol starts today.',
-    'rise-path': 'The same first-visit algorithm, now lit for her new LSM. The path ends at carvedilol.',
     start: 'Carvedilol is the preferred NSBB at CSPH: it prevents decompensation and improves survival. We measured her HVPG only to show the fall.',
     scope: 'She takes an NSBB, so endoscopy would not change anything. Only a patient who cannot take one needs screening, unless LSM, platelets or spleen stiffness spare it.',
     ascites: 'Ascites and large varices on carvedilol. Keep it: it still prevents a first bleed, as long as her blood pressure holds.',
@@ -105,8 +104,6 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
   },
   'next-bleed': {
     after: 'The bleed is controlled; the portal hypertension is not. Without secondary prophylaxis up to 60% rebleed within a year, most in the first 6 weeks.',
-    gastric: 'Had the varix been fundal, it would be glue for hemostasis, then TIPS or'
-      + ' balloon-occluded retrograde transvenous obliteration (BRTO) to prevent the next bleed.',
     bands: 'Banding {fact:bleed.evl.interval} to eradication shrinks the varices. The HVPG on the card does not fall.',
     slough: 'Ask the room: will they come back on banding alone? Yes; the pressure behind them never fell. Endoscopy {fact:endoscopy.range-3-to-6-months} after eradication, then every 6 to 12.',
     nsbb: 'Carvedilol lowers the pressure behind the varices. After a bleed the response is a bigger fall than before one: {fact:nsbb.response.after-bleed}.',

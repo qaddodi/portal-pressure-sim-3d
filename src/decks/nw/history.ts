@@ -449,6 +449,7 @@ const HISTORY_DATA: CopiedDeck = {
           ],
         },
       },
+      lineAhead: 'The tap will drain 6 L.',
       line: 'The tap drains 6 L and leaves {asc}.',
       notes: 'The same man, tapped. Renal impairment or hyponatremia after the first tap, with other complications in that admission, predicted death in their '
         + 'multivariate analysis, though survival by arm was similar. Today\'s dose is per liter removed; see {talk:albumin}. With hepatologists, skip the '
@@ -505,13 +506,13 @@ const HISTORY_DATA: CopiedDeck = {
       asc: false,
       rowHead: 'Paper',
       of: [
-        { id: 'garcia-tsao', kicker: 'Garcia-Tsao 1985', title: 'Above the line', ref: true },
-        { id: 'groszmann', kicker: 'Groszmann 1990', title: 'On propranolol', vs: 'garcia-tsao' },
-        { id: 'feu', kicker: 'Feu 1995', title: 'After a bleed, on propranolol' },
-        { id: 'rossle', kicker: 'Rössle 1994', title: 'Bare 8 mm stent', ref: true },
-        { id: 'bureau', kicker: 'Bureau 2004', title: 'Bare stent, narrowed', vs: 'rossle' },
-        { id: 'gines-1987', kicker: 'Ginès 1987', title: 'Tense ascites', ref: true },
-        { id: 'gines-1988', kicker: 'Ginès 1988', title: 'After the tap', vs: 'gines-1987' },
+        { id: 'garcia-tsao', kicker: 'Garcia-Tsao 1985', title: 'Above the line', ref: true, note: 'None of the 49 who had bled was under 12' },
+        { id: 'groszmann', kicker: 'Groszmann 1990', title: 'On propranolol', vs: 'garcia-tsao', note: 'No bleeds in the 21 who reached 12 or less' },
+        { id: 'feu', kicker: 'Feu 1995', title: 'After a bleed, on propranolol', note: 'Rebled: 2 of 25 with a 20% fall, 23 of 44 without' },
+        { id: 'rossle', kicker: 'Rössle 1994', title: 'Bare 8 mm stent', ref: true, note: 'Gradient down 57%; 31 of 100 narrowed or closed' },
+        { id: 'bureau', kicker: 'Bureau 2004', title: 'Bare stent, narrowed', vs: 'rossle', note: 'Dysfunction: 44% bare, 13% covered' },
+        { id: 'gines-1987', kicker: 'Ginès 1987', title: 'Tense ascites', ref: true, note: 'Complications: 10 with the tap, 36 on diuretics' },
+        { id: 'gines-1988', kicker: 'Ginès 1988', title: 'After the tap', vs: 'gines-1987', note: 'Kidney or sodium trouble: 1 with albumin, 11 without' },
       ],
       line: 'The model shows the pressures each paper turned on. The papers counted the bleeds, the narrowed stents, the kidneys and the deaths.',
       notes: 'Each row is a slide of this talk. Read across: the line from 1985, the drug that takes a man under it, the stent that takes the gradient lower still, '

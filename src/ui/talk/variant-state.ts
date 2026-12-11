@@ -21,8 +21,15 @@ export const patientKey = (o: { preset: string; params?: unknown; days?: number 
 /** The slide's own step and the state its days start from (the slide before's settled model): a parameter button on a slide that lives days replays them (`replayOf`). */
 export interface Replay { step: { params?: unknown; days?: number; [k: string]: unknown }; base: unknown }
 /** The replay a parameter button needs on slide i: only a slide that lives days (its own step has `days`), and only once the slide before's state is in. */
-export function replayOf(step: Replay['step'] | undefined, before: Own | undefined): Replay | undefined {
-  return step && (step.days ?? 0) > 0 && !step.sameAs && !step.restoreStep && before?.base ? { step, base: before.base } : undefined;
+export function replayOf(step: Replay['step'] | undefined, before: Own | undefined, force = false): Replay | undefined {
+  return step && (force || (step.days ?? 0) > 0) && !step.sameAs && !step.restoreStep && before?.base ? { step, base: before.base } : undefined;
+}
+/** Whether a compare row has a button that changes the slide's own action (decks/controls.ts `action`): its slide is replayed from the slide before even when it lives no days itself. */
+export const changesAction = (opts: readonly CompareOpt[] | undefined): boolean => !!opts?.some((o) => o.action);
+/** The slide's action with a button's change laid on each action of the same kind (the others stay): `{ kind: 'paracentesis', albumin: true }` on a tap gives the tap its albumin. */
+export function patchAction(action: unknown, patch: Record<string, unknown>): unknown {
+  const put = (a: unknown): unknown => (a && typeof a === 'object' && (patch.kind == null || (a as { kind?: unknown }).kind === patch.kind) ? { ...(a as object), ...patch } : a);
+  return Array.isArray(action) ? action.map(put) : put(action);
 }
 
 /** The answers that have arrived (a pending one is still queued). */
@@ -54,6 +61,14 @@ export function variantStateOf(
     // (a button with days of its own lives them from where it is pressed, the slide's settled state, as on any slide (below): "With the stent", 1 day, on a slide that lived 60 days
     //  relived the 60 days with the stent in from day one and read a right atrium that FELL, under words that say more blood returns, and unlike the same patient's stent in the other TIPS talk,
     //  review 4 Dec W-09. Only a button without days of its own makes its choice where the slide's days begin.)
+    // a button that changes the slide's own action (a tap with albumin): the slide's step is lived again from the slide before's state with the action changed and the button's own days after
+    // it, so the choice is made at the tap, where the model makes it, and the kidney's next day carries it. The slide's own button keeps the slide's own state.
+    if (o.action && ctx.replay && !o.own) {
+      const { step, base } = ctx.replay;
+      const params = deepMerge((step.params ?? {}) as Record<string, unknown>, (o.params ?? {}) as Record<string, unknown>);
+      const run = { ...step, params, action: patchAction(step.action, o.action), days: o.days ?? 0 };
+      return keep(`action|${ctx.slideKey}|${JSON.stringify([o.params ?? {}, o.action, o.days ?? 0])}`, () => seq([run], base).then((r) => ({ snap: r[0]?.snap, state: asState(r[0]) })));
+    }
     if (ctx.replay && !o.days) {
       if (o.own) return Promise.resolve({ snap: own?.snap, state: null });
       // (the days are lived again WITH their trail, so the slide's time-lapse chart draws the button's run: "No albumin" said 2.7 g/dL and 1.2 L over a chart that still drew

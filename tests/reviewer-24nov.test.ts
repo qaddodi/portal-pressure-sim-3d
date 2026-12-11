@@ -60,7 +60,7 @@ test('Recompensation (Baveno VIII 7.4): one row per criterion, the interval on t
 });
 test('HE after TIPS (Baveno VIII 6.17): the precipitant and lactulose together; recurrent or persistent HE; embolization allowed', () => {
   for (const [d, id] of [[TEN_YEARS, 'he-answer'], [TIPS_COMPLETE, 'he']] as const) {
-    const s = at(d, id); assert.ok(!s.tool.ordered); assert.match(s.title, /together/); assert.match(JSON.stringify(s.tool.rows), /Recurrent or persistent HE/); assert.match(s.line, /embolized/);
+    const s = at(d, id); assert.ok(!s.tool.ordered); assert.match(`${s.title} ${s.tool.lead}`, /together/i, 'the title or the card says the two go together (ten-years asks since the deck review)'); assert.match(JSON.stringify(s.tool.rows), /Recurrent or persistent HE/); assert.match(s.line, /embolized/);
   }
 });
 test('Who should get a TIPS: congestion raises the free and wedged pressures together; the gradients understate the portal pressure', () => {
@@ -196,7 +196,8 @@ test('the beat card is done only when its strip holds the whole past and average
   assert.equal(beatAgrees(rec(300, 17, 4.1), pin, 20, true), true, 'a slide that hides the portal vein is not held by it');
 });
 test('Resuscitating 15: the covered stent is the preferred bridge, the balloon the fallback (Baveno VIII 5.35)', () => {
-  const s = at(VARICEAL_BLEED, 'bridge'); assert.match(s.title, /preferred bridge/); assert.match(s.title, /balloon tamponade is the fallback/); assert.match(s.line, /5\.35/); assert.match(s.mark.label, /fallback/);
+  // (the title asks since the deck review, 11 Dec; the answer stands in the line)
+  const s = at(VARICEAL_BLEED, 'bridge'); assert.match(`${s.title} ${s.line}`, /preferred bridge/); assert.match(`${s.title} ${s.line}`, /balloon tamponade is the fallback/); assert.match(s.line, /5\.35/); assert.match(s.mark.label, /fallback/);
 });
 test('endoscopy within 12 hours follows the first resuscitation (Resuscitating 8, Gastric varices 4)', () => {
   assert.match(at(VARICEAL_BLEED, 'band').line, /after initial resuscitation, and as soon as feasible if instability persists/);
