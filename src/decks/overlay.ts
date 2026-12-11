@@ -174,7 +174,7 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'ascites/path-asc-2': 'Without a TIPS, the algorithm takes other branches',
   'carvedilol/ascites-2': 'When to reduce or stop carvedilol',
   'day/breath-2': 'Breathing moves the portal pressure, not the HVPG',
-  'gastric-varices/brto-2': 'After BRTO, esophageal varices can grow',
+  'gastric-varices/brto-2': 'What do we watch for after BRTO?',
   'gastric-varices/summary': 'Gastric varices: before treatment, and a TIPS',
   'gastric-varices/summary-2': 'Gastric varices: BRTO, if a TIPS is contraindicated',
   'gastric-varices/summary-3': 'Splenic vein thrombosis: coils with cyanoacrylate',

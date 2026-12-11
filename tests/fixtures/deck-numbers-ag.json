@@ -4476,31 +4476,6 @@
      }
     },
     {
-     "id": "bato",
-     "models": true,
-     "fp": {
-      "pv": 23.486751736967086,
-      "whvp": 23.019411315405566,
-      "fhvp": 5.651946922234435,
-      "hvpg": 17.3,
-      "ra": 4.821003176925034,
-      "ivc": 5.341477436954044,
-      "ppg": 18.2,
-      "varix": 7.85860246924092,
-      "gv": 2.399561562098784,
-      "spleen": 17.4258196884489,
-      "plt": 62.88374767691877,
-      "he": 0.5937492889288838,
-      "liver": 52.99962274191776,
-      "ssm": 67.15231033337696,
-      "map": 83.22987355303574,
-      "sbp": 112.48095792037046,
-      "dbp": 68.60433136936838,
-      "hr": 90.49093013282703,
-      "co": 6.469037364934513
-     }
-    },
-    {
      "id": "svt",
      "models": true,
      "fp": {
@@ -4693,30 +4668,6 @@
     },
     {
      "where": "brto.line",
-     "token": "varix",
-     "kind": "tile",
-     "key": "varix",
-     "whole": false,
-     "shown": "7.9 mm"
-    },
-    {
-     "where": "bato.line",
-     "token": "gv",
-     "kind": "tile",
-     "key": "gv",
-     "whole": false,
-     "shown": "2.4 mm"
-    },
-    {
-     "where": "bato.line",
-     "token": "ppg",
-     "kind": "tile",
-     "key": "ppg",
-     "whole": false,
-     "shown": "18.2 mmHg"
-    },
-    {
-     "where": "bato.line",
      "token": "varix",
      "kind": "tile",
      "key": "varix",
