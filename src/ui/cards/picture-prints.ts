@@ -75,6 +75,8 @@ export const PICTURES: Readonly<Record<string, Picture>> = {
   fluid: { prints: (t) => (t.window && t.forces ? ['sin'] : []), namesItself: false },
   forest: { prints: NONE, namesItself: false },
   trialpair: { prints: NONE, namesItself: false },
+  // The paper card's top line is the paper's own name, journal and year (11 Dec, ui/charts/study), so its title row would say the same again.
+  study: { prints: NONE, namesItself: true },
   lobule: { prints: NONE, namesItself: false },
   menu: { prints: NONE, namesItself: false },
   reading: { prints: NONE, namesItself: false },
