@@ -28,12 +28,52 @@ const { createLedger } = await import('../src/clock/ledger.ts');
 const { NODE_SPEEDUP } = await import('../src/clock/budget.ts');
 const { LENS_IDS } = await import('../src/scene/lenses/model.ts');
 const { walkLoad } = await import('./walk-load.ts');
+const H = await import('../src/scene/lobule/hepatocytes.ts');
+const F = await import('../src/scene/lobule/ink-fill.ts');
+const { buildLobule } = await import('../src/scene/lobule/geometry.ts');
 type PresetStateT = Awaited<ReturnType<typeof presetState>>;
 type LedgerEntryT = ReturnType<ReturnType<typeof createLedger>['rows']>[number];
 
 // (a garbage collection inside a frame is the machine's, not the figure's: one is run before each open, so the walk times the figure's own work)
 setFlagsFromString('--expose-gc');
 const gc = runInNewContext('gc') as () => void;
+/**
+ * The Lobule's workers, stood in for as the page sees them (node has no Worker): each answers a turn of the event loop later, its work done off the frame, as a phone's worker does.
+ * Without them the page fallback builds the cell plate's morph and colours the vessels inside a frame, a 1.1 s frame no phone has (lobule thread, 11 Dec: cell-worker.ts and
+ * ink-worker.ts are what these mirror; tests/cell-worker.test.ts, tests/lobule-ink-worker.test.ts).
+ */
+function standInWorkers(): void {
+  H.cellWorkers.make = () => {
+    const w: import('../src/scene/lobule/hepatocytes.ts').CellWorkerLike = {
+      onmessage: null, onerror: null, terminate() {},
+      postMessage() {
+        setImmediate(() => {
+          const box: { data?: import('../src/scene/lobule/hepatocytes.ts').CellData } = {};
+          const g = H.cellDataSteps(buildLobule(), box, true);
+          while (!g.next().done) { /* (the worker's own thread: the whole build) */ }
+          w.onmessage?.({ data: { data: box.data } } as MessageEvent);
+        });
+      },
+    };
+    return w;
+  };
+  F.inkWorkers.make = () => {
+    let parts: import('../src/scene/lobule/ink-fill.ts').InkPart[] = [], id = -1;
+    const w: import('../src/scene/lobule/ink-fill.ts').InkWorkerLike = {
+      onmessage: null, onerror: null, terminate() {},
+      postMessage(m: unknown) {
+        const a = structuredClone(m) as import('../src/scene/lobule/ink-fill.ts').InkAsk;
+        if (a.type === 'parts') { parts = a.parts; id = a.id; return; }
+        setImmediate(() => w.onmessage?.({ data: { id: a.id, seq: a.seq, cols: a.id === id ? F.fillAll(parts, a.lut) : null } } as MessageEvent));
+      },
+    };
+    return w;
+  };
+}
+/** A turn of the event loop, for a stand-in worker's answer to land between two frames. */
+const turn = (): Promise<void> => new Promise((r) => setImmediate(r));
+/** The longest the walk waits for the Lobule and the Sinusoid to be built and primed (ms of wall time). */
+const PRIME_WAIT_MS = 120_000;
 /** A load sample is taken once every this many frames of the walk. */
 const LOAD_EVERY = 100;
 /** The frames after an open that are held to the budget. */
@@ -43,7 +83,7 @@ export interface Walk {
   pending: number; made: number; after: number; over: string[]; worst: string[]; slowSteps: string[]; modelOver: string[]; glideOver: string[]; modelWorst: string;
   /** the budget ledger over every frame after the boot frames (clock/ledger.ts, node caps): every part over its cap, with its worst frame and what the walk was doing then */
   ledger: { counted: number; overOwn: number; rows: LedgerEntryT[] };
-  /** the same for the frames in the Lobule and the Sinusoid, kept apart: in node their plates and fields are painted on the page (no worker), so a whole frame there is not a phone's */
+  /** the same for the frames in the Lobule and the Sinusoid, kept apart (their cell plate and vessel colours come from stand-in workers, standInWorkers; their other workers' work is still painted on the page in node) */
   microLedger: { counted: number; overOwn: number; rows: LedgerEntryT[] };
   /** frames walked, and the walk's wall time (ms) */
   frames: number; ms: number;
@@ -62,6 +102,7 @@ export async function walk(budget: number, stepBudget: number, mode: Mode = null
   // (a real patient, so every engine frame reaches the scene as it does in the app: the vessels' live widths, the disease, the presence)
   const stateOf = async (id: string): Promise<PresetStateT> => states.find((x) => x.id === id) ?? presetState(id);
   const [well, sick] = [await stateOf('healthy'), await stateOf('cirr-decomp')];
+  if (mode) standInWorkers();
   const src = fixedSource({ ...well.frame, running: true } as never, well.params, { P: well.healthyP, Q: well.frame.Q as never });
   const s = new CelScene({ source: src });
   await s.organsBuilt;
@@ -164,24 +205,29 @@ export async function walk(budget: number, stepBudget: number, mode: Mode = null
   if (mode) {
     // EVERYTHING ELSE A PERSON CHANGES, each frame to the ledger: every patient in every view (the four views; the Lobule and Sinusoid once their parts are built, as the app's dive waits
     // for them), then every lens. A patient change is a jump frame, a few engine frames with the widths moving, then its glide.
-    for (let g = 0; g < 4000 && !s.microStep(); g++) { /* (the micro views' parts, as the background builds them) */ }
+    // (the micro views' parts, as the background builds them, waiting out each worker's answer as the app's slot does)
+    const prime0 = performance.now();
+    while (!s.microPrimedNow && performance.now() - prime0 < PRIME_WAIT_MS) if (s.microStep() && !s.microPrimedNow) await new Promise((r) => setTimeout(r, 5));
+    if (!s.microPrimedNow) throw new Error(`the Lobule and the Sinusoid were not primed in ${PRIME_WAIT_MS / 1000} s`);
+    // (in the micro views every frame is followed by a turn, so a stand-in worker's answer lands between frames as a phone's does)
+    const tick = async (engineMs = 0): Promise<void> => { frame(engineMs); if (inMicro) await turn(); };
     for (const view of ['body', 'circuit', 'lobule', 'sinusoid'] as const) {
       doing = `view ${view}`;
       inMicro = view === 'lobule' || view === 'sinusoid';
       s.setView(view, now);
-      for (let i = 0; i < 90; i++) frame();
+      for (let i = 0; i < 90; i++) await tick();
       for (const st of states) {
         const D = Float64Array.from(st.frame.D);
         doing = `${view}: patient ${st.id}`;
         gc();
         src.set({ ...st.frame, D, running: true, jump: true } as never, st.params);
-        let t0 = performance.now(); s.dataChanged(); frame(performance.now() - t0);
+        let t0 = performance.now(); s.dataChanged(); await tick(performance.now() - t0);
         for (let i = 0; i < 6; i++) {
           const k = 1 + 0.004 * Math.sin(i);
           src.set({ ...st.frame, D: D.map((d) => d * k), running: true } as never, st.params);
-          t0 = performance.now(); s.dataChanged(); frame(performance.now() - t0);
+          t0 = performance.now(); s.dataChanged(); await tick(performance.now() - t0);
         }
-        for (let i = 0; i < 45; i++) frame();
+        for (let i = 0; i < 45; i++) await tick();
       }
     }
     s.setView('body', now);

@@ -24,7 +24,7 @@ import type { Walk, Mode } from './first-open-walk.ts';
 const run = promisify(execFile);
 const CEILING: Record<string, Record<string, number>> = {
   ahead: budgetTable(import.meta.url, 'AHEAD_MAX_MS'), race: budgetTable(import.meta.url, 'RACE_MAX_MS'),
-  // (the Lobule and the Sinusoid, kept apart: in node their plates and fields are painted on the page, where a phone paints them in a worker, so their frames are not a phone's)
+  // (the Lobule and the Sinusoid, kept apart: their cell plate and vessel colours come from stand-in workers (first-open-walk.ts standInWorkers), their other workers' work is still painted on the page in node)
   'ahead micro': budgetTable(import.meta.url, 'AHEAD_MICRO_MAX_MS'), 'race micro': budgetTable(import.meta.url, 'RACE_MICRO_MAX_MS'),
 };
 
