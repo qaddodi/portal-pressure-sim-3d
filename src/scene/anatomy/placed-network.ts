@@ -18,6 +18,7 @@ import { x2d, y2d } from '../frame2d.ts';
 import { aroundEso, onEso } from './eso-wall.ts';
 import { WHOLE_HOSTS, WHOLE_PIECES, firstPieceOf, lastPieceOf, pieceEndingAt, piecesOf } from './whole-pieces.ts';
 import { settleRounds } from '../settle.ts';
+import { SEWN_COURSES } from './sewn-courses.generated.ts';
 
 export type V3 = [number, number, number];
 type P2 = [number, number];
@@ -192,6 +193,8 @@ function fair(D: V3[], zone: readonly [number, number] = [-Infinity, Infinity]):
 export const RUNON_WINDOW = 0.12;
 export const PLACED_EDGE_3D: Record<string, V3[]> = {};
 export const PLACED_NODE_3D: Record<string, V3> = {};
+/** The two mouths (first and last points) of each re-laid surgical shunt as the placement puts them, before its course is laid over (scripts/gen-sewn-courses.mjs lays between them). */
+export const PLACED_SEWN_MOUTHS: Record<string, readonly [V3, V3]> = {};
 export interface PlacedSplit { /** where the split is along the drawn vein, 0 to 1 by length from its root (the portal veins' start, the hepatic veins' IVC end), liver-branches.ts Tree.q */ q: number; /** the side branch, flow order */ side: V3[] }
 export const PLACED_SPLIT: Record<string, PlacedSplit> = {};
 export const PLACED_CAUDATE_VEINS: V3[][] = [];
@@ -866,6 +869,24 @@ function buildPlaced(): void {
       }
       PLACED_EDGE_3D[id] = D;
     }
+  }
+
+  // ---- THE MESO-REX RE-LAID (Mohammad, 11 Dec: card 4 = A on the mocks of 01-app-mocks-sheet-1.png, then "Do it"). The Meso-Rex bypass hooked off the superior mesenteric vein and
+  // braided round the portal vein (258 degrees of turn, bends of 3 of its radii). A sewn shunt with a course in SEWN_COURSES is laid in node between its two mouths above by the shunt
+  // router (scripts/shunt-route/sewn-route.ts: one sweep clear of every organ and vessel, off its hosts on the screen, in front of the portal trunk), and that course is laid over the
+  // placement's here, last, so nothing above moves with it. The mouths of every sewn shunt are kept, for the generator.
+  // A course laid for other mouths is left out (the placement's own stands) until the table is laid again (tests/sewn-courses.test.ts fails meanwhile). ----
+  for (const id of SEWN_ENDS) {
+    const D = PLACED_EDGE_3D[id], c = SEWN_COURSES[id];
+    if (!D) continue;
+    const a = D[0]!, b = D[D.length - 1]!;
+    PLACED_SEWN_MOUTHS[id] = [a, b];
+    if (!c || c.length < 2 || len(sub(c[0] as V3, a)) > 1e-4 || len(sub(c[c.length - 1] as V3, b)) > 1e-4) continue;
+    const P = c.map((p): V3 => [p[0], p[1], p[2]]);
+    P[0] = a; P[P.length - 1] = b;
+    const R = resample(P, STEP);
+    R[0] = a; R[R.length - 1] = b;
+    PLACED_EDGE_3D[id] = R;
   }
 
   // ---- 2D projections: the courses in the 2D figure's units, for the rules written in them (joins, coils, strands), and their depths ----
