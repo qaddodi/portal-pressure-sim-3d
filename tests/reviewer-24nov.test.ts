@@ -117,7 +117,9 @@ test('Choose the treatment: homozygous factor V Leiden means long-term anticoagu
   assert.match(at(CHOOSE_TREATMENT, 'a4').line, /homozygous factor V Leiden is permanent, so it continues long term/);
 });
 test('The portal circulation: the HVPG definition is scoped to sinusoidal portal hypertension', () => {
-  const s = at(CIRCULATION, 'define'); assert.match(s.title, /sinusoidal portal hypertension/); assert.match(s.notes, /presinusoidal/);
+  // (since 11 Dec the slide's title asks a question and no longer states the scope, deck review 780442617; the scope stands in the speaker notes: only where the resistance is sinusoidal, not in prehepatic or presinusoidal disease)
+  const s = at(CIRCULATION, 'define'); assert.doesNotMatch(s.title, /\bis above\b/, 'the title asks, it does not state the answer');
+  assert.match(s.notes, /defines portal hypertension only where the resistance is sinusoidal/); assert.match(s.notes, /presinusoidal/); assert.match(s.notes, /prehepatic/);
 });
 test('Carvedilol in ascites carries its stop conditions (Baveno VIII 4.6, 4.7)', () => {
   const l = at(CARVEDILOL, 'ascites').line; assert.match(l, /<90 mmHg/); assert.match(l, /<65 mmHg/); assert.match(l, /HRS-AKI/);
