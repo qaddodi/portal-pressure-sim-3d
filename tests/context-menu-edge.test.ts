@@ -15,3 +15,14 @@ test('the vein menu has the slide pill\'s outline, and its rim is the glass rim 
   assert.ok(shadows.length >= 3, shadows.join('\n'));
   for (const s of shadows) assert.ok(s.includes('inset 0 0 0 1px var(--glass-edge)'), s);
 });
+
+// The vein card (tap a vein: its name, pressures, Stenosis, Thrombus, Doppler) had no edge at all (Mohammad, 11 Dec: "no hairline", then "add it to vein cards"). Its paper is a plate
+// child (.ac-plate) that stood at inset -1px over the card's own 1 px border, and the card clips to its padding box (overflow: hidden), so the plate's border was cut away whole.
+// The plate stands inside the clip and wears the same line and rim as the pill and the menu.
+test('the vein card\'s plate draws the pill\'s line inside its card\'s clip', () => {
+  const pill = decl('.pz-bar', 'border');
+  assert.equal(decl('.ac-card > .ac-plate', 'border'), pill, 'the vein card wears the pill\'s line');
+  assert.ok(decl('.ac-card > .ac-plate', 'box-shadow')?.includes('inset 0 0 0 1px var(--glass-edge)'), 'and the glass rim');
+  const clip = decl('.ac-card', 'overflow'), inset = decl('.ac-card > .ac-plate', 'inset') ?? '';
+  if (clip === 'hidden' || clip === 'clip') assert.ok(!/-\d/.test(inset), `the card clips to its padding box, so a plate at inset ${inset} loses its border`);
+});
