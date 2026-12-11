@@ -22,6 +22,7 @@ import { REST, coursesOf } from '../src/scene/vessels/shape.ts';
 import { drawnShare } from '../src/scene/procedures/route3d.ts';
 import { PLACED_EDGE_3D, WHOLE_PIECES, SEWN_ENDS, SEWN_MIN, SEWN_HEAD_R, SEWN_FRONT_GAP, SEWN_FRONT_FROM, SEWN_FRONT_TO } from '../src/scene/anatomy/placed-network.ts';
 import { piecesOf } from '../src/scene/anatomy/whole-pieces.ts';
+import { certainlyDivided } from '../src/scene/vessels/divide.ts';
 import { Matrix4 } from 'three';
 
 type V = readonly [number, number, number];
@@ -92,7 +93,10 @@ test('a surgical shunt\'s sewn ends leave their hosts end to side, and on the sc
       const w = Object.entries(WHOLE_PIECES).find(([, ps]) => ps.includes(piece))?.[0], axis = w ? whole(w) : (PLACED_EDGE_3D[piece]! as V[]);
       let acc = 0, k = 1; for (; k < pts.length - 1 && acc < SEWN_HEAD_R * r; k++) acc += len(sub(pts[k]!, pts[k - 1]!));
       const ang = (Math.acos(Math.min(1, Math.abs(dot(nrm(sub(pts[k]!, p)), near(axis, p).t)))) * 180) / Math.PI;
-      assert.ok(ang >= SEWN_MIN - 1, `${id}: its ${end ? 'end' : 'start'} leaves ${piece} ${ang.toFixed(0)} degrees off its axis (end to side: at least ${SEWN_MIN})`);
+      // (an end sewn to a vein this shunt divides runs straight on from the cut vein instead, end to end: the distal splenorenal shunt's splenic end, Mohammad 11 Dec, "Build it"
+      //  on the straight run-on with the shorter stump; tests/sewn-courses.test.ts holds its run-on and its clearance of the tied stump)
+      if (certainlyDivided(id, piece)) assert.ok(ang < SEWN_MIN, `${id}: its ${end ? 'end' : 'start'} runs on from the divided ${piece}, yet leaves ${ang.toFixed(0)} degrees off its axis (end to side)`);
+      else assert.ok(ang >= SEWN_MIN - 1, `${id}: its ${end ? 'end' : 'start'} leaves ${piece} ${ang.toFixed(0)} degrees off its axis (end to side: at least ${SEWN_MIN})`);
       // on the screen (x, y), past SEWN_FRONT_FROM of the two radii from this mouth and up to SEWN_FRONT_TO, its wall clears its host's wall (it is not a second tube along it)
       const hr = NETWORK_BY_ID.get(piece)!.radius, oc = axis.map((q): V => [q[0], q[1], 0]), from = SEWN_FRONT_FROM * (r + hr);
       let s = 0;

@@ -1,5 +1,6 @@
 // Junction skins, WP1 (spec 4.4): where each arm's tube is cut and hands over to the skin. The seam is one of the tube's own rings, never a new one: the skin starts on those same vertices, so there is no crack.
 // Pure geometry on the tubes `buildTubes` made; no scene objects. The hull rule (4.4 rule 3) is WP2's, called back through `hullOk`.
+import { certainlyDivided } from '../divide.ts';
 import type { BufferGeometry } from 'three';
 import { TUBE_RADIAL } from '../tubes.ts';
 import { settleRounds } from '../../settle.ts';
@@ -77,6 +78,11 @@ export function armWalk(a: Pick<SkinArm, 'end' | 'side'>, tubular: number): { fr
 
 /** The two side arms of one vessel (a junction in the middle of a vein, spec 10.1): they run on into each other through J as ONE straight tube, so neither is "another arm" to the other's seam (the union of their capsules is the vein itself, no blend lies between them). */
 export const isThroughPair = (a: Pick<SkinArm, 'vesselId' | 'side'>, b: Pick<SkinArm, 'vesselId' | 'side'>): boolean => !!a.side && !!b.side && a.vesselId === b.vesselId && a.side.dir !== b.side.dir;
+/** Two arms of one junction that are never drawn whole together: a divided vein's cut end (`leaves`, types.ts) and the shunt it leaves for. While the shunt is in, the vein's cut end is out of
+ *  the skin (the part built without it, plain.ts); while it is out, the shunt is (a side-to-side portocaval keeps its trunk whole: divide.ts certainlyDivided). So neither seam has to clear the other's capsule: the distal splenorenal shunt runs straight on from the
+ *  splenic vein along the line of the divided stretch it stands for (owner's pick, 11 Dec, "Shorter stump, smooth run-on"). */
+export const neverTogether = (a: Pick<SkinArm, 'vesselId' | 'leaves'>, b: Pick<SkinArm, 'vesselId' | 'leaves'>): boolean =>
+  (!!a.leaves && a.leaves === b.vesselId && certainlyDivided(a.leaves, a.vesselId)) || (!!b.leaves && b.leaves === a.vesselId && certainlyDivided(b.leaves, b.vesselId));
 
 /** The arm's capsule (spec 4.3): its axis from J outward, the tube's own ring centres, out to `CAPSULE_R` of its radii, with the radius the tube really has at each (tapers included). */
 function capsuleOf(from: Vec3, rings: readonly Ring[], restR: number): Capsule {
@@ -129,7 +135,7 @@ export function chooseCuts(j: SkinJunction, tubes: ReadonlyMap<string, ArmTube>,
     if (dist3(g.centre, a.at ?? j.J) < SEAM_MIN_R * a.restR) return 'too near J (2)';
     const need = (clear.k * k + clear.r * a.restR) * slack;
     for (let o = 0; o < n; o++) {
-      if (o === i || isThroughPair(a, j.arms[o]!)) continue;
+      if (o === i || isThroughPair(a, j.arms[o]!) || neverTogether(a, j.arms[o]!)) continue;
       for (let v = 0; v < RADIAL; v++) if (sdCapsule(g.verts, v * 3, caps[o]!) < need) return `${j.arms[o]!.vesselId}${j.arms[o]!.side ? ' (side)' : ''}`;
     }
     return null;

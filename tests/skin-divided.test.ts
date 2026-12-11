@@ -16,6 +16,7 @@ import { foldedTriangles } from '../src/scene/vessels/skin/mesh.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { DIVIDED, divideOf, fitStump, stumpOf } from '../src/scene/vessels/divide.ts';
 import { PINCH_W } from '../src/scene/vessels/glsl-shared.ts';
+import { DSRS_STUMP_FROM } from '../scripts/shunt-route/sewn-route.ts';
 import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
 import type { VesselObject } from '../src/scene/vessels/vessel-object.ts';
 import { skinKey, membersOf, partKeyOf, partIdsOf, expectedPartKeys, PART_FOLDED } from './skin-names-lib.ts';
@@ -64,6 +65,13 @@ test('SVD with the shunt: the skin is {V_SPL, S_DSR} (or {V_SPL, S_DSR, C2}), th
     const folded = PART_FOLDED.filter((f) => f.skin === svdKey).map((f) => f.key);
     assert.deepEqual([...svd.keys()].sort(), expectedPartKeys(svdArms).filter((k) => !folded.includes(k)).sort());
     assert.deepEqual([...conf.keys()], ['3L']);
+    // the welded skin (every grower there) is the skin WITHOUT the divided vein's start: the shunt runs straight on from the splenic vein along the stretch it divides, and the two are
+    // never drawn together, so no skin holds both (owner's pick, 11 Dec, "Shorter stump, smooth run-on"; skin-set.ts `drawKeep`)
+    if (svdArms.some((a) => a.leaves)) {
+      const welded = b.set.liveDraws().find((d) => (d as SkinObject).mesh.name === `skin:${svdKey}`)!;
+      assert.deepEqual(b.set.armIdsOf(welded), partIdsOf(svdArms, growers(svdArms), true), 'the welded skin has no SV_MID arm');
+      assert.ok(![...svd.keys()].some((k) => !k.endsWith('L') && k.split('.').map(Number).some((i) => svdArms[i]!.vesselId === 'S_DSR')), 'no part holds the shunt and the whole vein');
+    }
     const idsOf = (n: string, k: string): readonly string[] => b.set.armIdsOf(b.set.partsOf(n).get(k)!.draw);
     const others = growers(svdArms).filter((g) => g !== 'S_DSR');
     // (when the divided vein's start is an arm of the skin (the skin of the shunt alone) it LEAVES while the shunt is in: parts `L`. When a merged skin takes the whole stretch (SV+SVD hides SV_MID, the vein's start, whole), there is no such arm and no `L` part: the skin is read from its own arms)
@@ -120,16 +128,17 @@ test('the skin that is DRAWN follows the vein: with the shunt in and the vein di
     const modeOf = (n: string, k?: string) => (k ? (b.set.partsOf(keyOf(n)).get(k)!.draw as SkinObject) : (b.set.liveDraws().find((d) => (d as SkinObject).mesh.name === `skin:${keyOf(n)}`) as SkinObject)).weldOf!();
     const svdArms = b.set.skinOf(keyOf('SVD'))!.junction.arms, growers = svdArms.filter((a) => a.grow).map((a) => a.vesselId), others = growers.filter((g) => g !== 'S_DSR');
     const L = svdArms.some((a) => a.leaves), vein = svdArms.find((a) => !a.grow && a.vesselId.startsWith('V_SPL'))!.vesselId;
-    const kShunt = partKeyOf(svdArms, ['S_DSR'], L), kAll = partKeyOf(svdArms, growers, L), kUndivided = partKeyOf(svdArms, ['S_DSR']);
+    const kShunt = partKeyOf(svdArms, ['S_DSR'], L), kAll = partKeyOf(svdArms, growers, L);
     // (at rest every collateral is drawn: only the shunt is in here; the collaterals of the skin and C2, which keeps the tube's own end, are out)
     for (const c of ['C2', ...others]) (b.scene.vesselObject(c) as VesselObject).group.visible = false;
     show(b, 'S_DSR'); b.set.sync();
     assert.deepEqual(modeOf('SVD', kShunt), [1, 1], 'Warren: the part without SV_MID is the skin in');
     if (L) assert.equal((b.scene.vesselObject('SV_MID') as VesselObject).skinWeld(0), 0, 'the divided vein\'s own start is left to its stump (the cut end is not given to a skin)');
     assert.equal((b.scene.vesselObject(vein) as VesselObject).skinWeld(1), 1, 'the splenic vein\'s other half is welded');
+    // (drawn under a hair, before the stump's cut opens, the shunt still stands for the vein's start: no skin holds both, so the skin in is the same and the vein's start is its own tube's end)
     flags.S_DSR = false; b.set.sync();
-    assert.deepEqual(modeOf('SVD', kUndivided), [1, 1], 'the vein not divided (the shunt\'s drawing under a hair): the skin that carries it');
-    if (L) assert.equal((b.scene.vesselObject('SV_MID') as VesselObject).skinWeld(0), 1);
+    assert.deepEqual(modeOf('SVD', kShunt), [1, 1], 'the shunt drawn under a hair: still the part without SV_MID');
+    if (L) assert.equal((b.scene.vesselObject('SV_MID') as VesselObject).skinWeld(0), 0);
     flags.S_DSR = true; for (const c of others) show(b, c); b.set.sync();
     assert.deepEqual(modeOf('SVD', b.set.partsOf(keyOf('SVD')).has(kAll) ? kAll : undefined), [1, 1], `with the skin's other growers too (${others.join(', ')}): the shunt, the vein's far half and them`);
     // the portocaval: end-to-side divides the trunk, side-to-side keeps it
@@ -235,6 +244,13 @@ test('the stump lies inside the tube\'s own stretch: its round end and its tie e
   const [c, t] = fitStump(45.3, 57.5, 43.1);
   assert.ok(Math.abs(t + PINCH_W - (43.1 - 1)) < 1e-9, `the pinch ends a unit before the seam (tie ${t.toFixed(2)})`);
   assert.ok(Math.abs(45.3 - c - (57.5 - t)) < 1e-9, 'the cut and the tie move together');
+  // given the round end, the tie first comes toward the cut until its pinch starts at the round end's foot, and the cut moves back only by what is left: the stump drawn shorter (owner's
+  // pick, 11 Dec, "Shorter stump, smooth run-on": the distal splenorenal shunt runs straight on past it)
+  const [c2, t2] = fitStump(45.3, 57.5, 43.1, 5.8);
+  assert.ok(Math.abs(t2 + PINCH_W - (43.1 - 1)) < 1e-9, 'the pinch still ends a unit before the seam');
+  assert.ok(Math.abs(t2 - PINCH_W - (c2 + 5.8)) < 1e-9, `the pinch starts at the round end's foot (cut ${c2.toFixed(2)}, tie ${t2.toFixed(2)})`);
+  assert.ok(c2 - c > 3, 'and the stump begins further from the cut end than the cut moved back whole');
+  assert.deepEqual(fitStump(10, 20, 100, 5.8), [10, 20], 'a stump that fits is still not moved');
   // the figure: the divided vein's far seam, where the skin takes the vein over, is past the fitted stump (the cap is one radius past the cut, the tie past the cap and the pinch)
   const b = built(() => false);
   try {
@@ -245,9 +261,11 @@ test('the stump lies inside the tube\'s own stretch: its round end and its tie e
       const other = end ? 0 : 1;
       for (const j of findSkinJunctions()) for (const a of j.arms) if (a.vesselId === vein && a.end === other) { const m = b.set.skinOf(skinKey(b.set.nodes, j.node) ?? j.node); const k = m?.cuts.find((q) => q.vesselId === vein && q.end === other); if (k) seam = end ? 1 - k.u : k.u; }
       const len = (b.scene.vesselObject(vein) as VesselObject).toon.uniforms.len!.value as number * UNITS_PER_SCENE;
-      const [cut, tie] = Number.isFinite(seam) ? fitStump(d.cut, d.tie, seam * len) : [d.cut, d.tie];
+      const [cut, tie] = Number.isFinite(seam) ? fitStump(d.cut, d.tie, seam * len, d.cap) : [d.cut, d.tie];
       if (Number.isFinite(seam)) assert.ok(tie + PINCH_W <= seam * len + 1e-6, `${vein}: the tie's pinch ends at ${(tie + PINCH_W).toFixed(1)}, the skin's seam is at ${(seam * len).toFixed(1)}`);
       assert.ok(tie - cut >= R + PINCH_W - 1e-9, `${vein}: the tie stays past the round end`);
+      // the distal splenorenal shunt's course was laid to clear the splenic stump from DSRS_STUMP_FROM of the vein on (scripts/shunt-route/sewn-route.ts): the stump drawn begins there or further
+      if (shunt === 'S_DSR' && end === 0) assert.ok(cut / len >= DSRS_STUMP_FROM, `${vein}: the stump begins ${(cut / len).toFixed(3)} of the vein from SVD, the course was laid clear of it from ${DSRS_STUMP_FROM}`);
     }
   } finally { done(b); }
 });

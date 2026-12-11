@@ -9,12 +9,12 @@ import { organMeshes, shuntInputs } from './shunt-courses-lib.mjs';
 const root = new URL('../', import.meta.url);
 const only = process.argv[2]?.split(',');
 const { bodyGrid, buildOrganFields } = await import(new URL('scripts/shunt-route/organ-field.ts', root).href);
-const { RouteSpace, routeShunt } = await import(new URL('scripts/shunt-route/shunt-router.ts', root).href);
+const { ORGAN_GRID, RouteSpace, routeShunt } = await import(new URL('scripts/shunt-route/shunt-router.ts', root).href);
 const { hostOf } = await import(new URL('src/scene/anatomy/whole-pieces.ts', root).href);
 const { bendR } = await import(new URL('src/scene/circuit/custom-course.ts', root).href);
 
 const { jobs, vessels, sig } = await shuntInputs();
-const organs = buildOrganFields(await organMeshes(), bodyGrid(0.01));
+const organs = buildOrganFields(await organMeshes(), bodyGrid(ORGAN_GRID));
 const space = new RouteSpace(organs, vessels);
 
 // a course as int16 triples (scene units x 1e4: the body spans -1.3 to 1.9), base64, cut into lines of 120

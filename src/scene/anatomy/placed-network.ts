@@ -871,8 +871,9 @@ function buildPlaced(): void {
     }
   }
 
-  // ---- THE MESO-REX RE-LAID (Mohammad, 11 Dec: card 4 = A on the mocks of 01-app-mocks-sheet-1.png, then "Do it"). The Meso-Rex bypass hooked off the superior mesenteric vein and
-  // braided round the portal vein (258 degrees of turn, bends of 3 of its radii). A sewn shunt with a course in SEWN_COURSES is laid in node between its two mouths above by the shunt
+  // ---- THE MESO-REX AND THE DSRS RE-LAID (Mohammad, 11 Dec: card 4 = A on the mocks of 01-app-mocks-sheet-1.png, then "Do it"). The Meso-Rex bypass hooked off the superior mesenteric vein and
+  // braided round the portal vein (258 degrees of turn, bends of 3 of its radii); the distal splenorenal shunt left the splenic vein at 57 degrees, a kink (owner's pick, 11 Dec:
+  // "Shorter stump, smooth run-on", then "Build it": it now runs straight on from the splenic vein). A sewn shunt with a course in SEWN_COURSES is laid in node between its two mouths above by the shunt
   // router (scripts/shunt-route/sewn-route.ts: one sweep clear of every organ and vessel, off its hosts on the screen, in front of the portal trunk), and that course is laid over the
   // placement's here, last, so nothing above moves with it. The mouths of every sewn shunt are kept, for the generator.
   // A course laid for other mouths is left out (the placement's own stands) until the table is laid again (tests/sewn-courses.test.ts fails meanwhile). ----

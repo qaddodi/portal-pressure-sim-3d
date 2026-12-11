@@ -21,12 +21,13 @@ import { PIN_MARGIN, type Pin } from '../coil.ts';
 import { TUBE_RADIAL, buildTubes } from '../tubes.ts';
 import { attachNear, nearLandings, wallJunctions, wallLandings } from './wall.ts';
 import { MIN_ARMS, declaredRuns, dropFarGrowers, growerEndsByNode, isLiverBranch, findSkinJunctions, nodesBeyondReach, skinNodesForPhase, withoutGrowers } from './inventory.ts';
-import { armWalk, isThroughPair, planSkins, type ArmTube, type HullOk } from './cuts.ts';
+import { armWalk, isThroughPair, neverTogether, planSkins, type ArmTube, type HullOk } from './cuts.ts';
 import { BULGE_AIM, BULGE_MAX, PACES, buildSkinSteady, creased, hullCovers, onWall, searchBulge } from './mesh.ts';
 import { skinsDigest, type BakedSkin, type BakedSkins, type PlainBake } from './baked.ts';
 import { sdArm, skinKOf, type Capsule } from './sdf.ts';
 import { SKIN_CUT_NONE, armR, SKIN_GROWERS, SKIN_HIDDEN, SKIN_HOLE_NONE, SkinBuildError, type SkinCut, type SkinJunction, type SkinMesh, type Vec3 } from './types.ts';
-import { partKey, partOf, partSpecs, plainOf, weldOf } from './plain.ts';
+import { partKey, partOf, partSpecs, plainOf, weldOf, type PlainPlan } from './plain.ts';
+import { certainlyDivided } from '../divide.ts';
 import { embolFactorOf } from '../embolized.ts';
 import { armKept, othersThereFor } from './arm-keep.ts';
 import { armPresenceAt, hiWeightAt, lensUAt, liveFadeAt, uFadeOf, wedgeSeamD, type FadeState, type HiState } from './arm-twins.ts';
@@ -149,6 +150,9 @@ interface Built {
   plain: PlainBuilt | null;
   /** a skin with more than one growing arm: the skin of the permanent arms and each proper set of the growers (plain.ts partOf), by partKey; the welded skin is every grower, the plain trunk none. Drawn when exactly that set of growers is there (Plan 16) */
   parts: Map<string, PlainBuilt>;
+  /** the arms (indices) the welded skin's mesh and draw carry: null, every arm; else every arm but a divided vein's cut end whose shunt is a grower of this skin and divides it whenever it is
+   *  drawn (divide.ts certainlyDivided): the two are never drawn whole together, so the welded skin (every grower there) is the skin without the vein's cut end */
+  drawKeep: number[] | null;
   /** the weld share last written (NaN: not yet), and which skins stand in for the pair then (`in` the one with the growers there, `out` the one without the grower that is coming or going; '' none) */
   w: number; sel: string;
   /** the nodes (one, or two for a merged skin) and every vessel the skin stands on, hidden ones included: what a mark is matched against, and what a rebuild plans again */
@@ -407,7 +411,7 @@ export class SkinSet {
   armIdsOf(draw: SkinDraw): readonly string[] {
     const b = this.built.find((x) => x.draw === draw || x.plain?.draw === draw || [...x.parts.values()].some((p) => p.draw === draw));
     if (!b) return [];
-    if (b.draw === draw) return b.arms.map((a) => a.id);
+    if (b.draw === draw) return (b.drawKeep ?? b.arms.map((_, i) => i)).map((i) => b.arms[i]!.id);
     const q = b.plain?.draw === draw ? b.plain : [...b.parts.values()].find((p) => p.draw === draw)!;
     return q.keep.map((i) => b.arms[i]!.id);
   }
@@ -415,7 +419,7 @@ export class SkinSet {
   liveDraws(): readonly SkinDraw[] { return this.drawn.map((b) => b.draw!).filter(Boolean); }
   /** The drawn skins' objects, each with the vessel ids of its arms (the inspector hides a skin when none of its arms is shown). */
   drawnArms(): { object: Object3D; node: string; arms: readonly string[] }[] {
-    return this.drawn.flatMap((b) => [{ object: b.draw.object, node: b.node, arms: b.arms.map((a) => a.id) }, ...(b.plain ? [{ object: b.plain.draw.object, node: `${b.node}~plain`, arms: b.plain.keep.map((i) => b.arms[i]!.id) }] : []), ...[...b.parts].map(([k, p]) => ({ object: p.draw.object, node: `${b.node}~with${k}`, arms: p.keep.map((i) => b.arms[i]!.id) }))]);
+    return this.drawn.flatMap((b) => [{ object: b.draw.object, node: b.node, arms: (b.drawKeep ?? b.arms.map((_, i) => i)).map((i) => b.arms[i]!.id) }, ...(b.plain ? [{ object: b.plain.draw.object, node: `${b.node}~plain`, arms: b.plain.keep.map((i) => b.arms[i]!.id) }] : []), ...[...b.parts].map(([k, p]) => ({ object: p.draw.object, node: `${b.node}~with${k}`, arms: p.keep.map((i) => b.arms[i]!.id) }))]);
   }
   /** The plain trunks standing beside the welded skins (a node with a growing arm and three or more arms that stay). */
   plainDraws(): readonly SkinDraw[] { return this.drawn.flatMap((b) => (b.plain ? [b.plain.draw] : [])); }
@@ -513,7 +517,7 @@ export class SkinSet {
     const caps = drawnAxes(j, tubes, cuts, 0).map(capsuleOf);
     const k = skinKOf(j.arms), { pos } = this.ringsFor(tubes, cuts);
     for (let i = 0; i < j.arms.length; i++) for (let o = 0; o < j.arms.length; o++) {
-      if (o === i || isThroughPair(j.arms[i]!, j.arms[o]!)) continue;
+      if (o === i || isThroughPair(j.arms[i]!, j.arms[o]!) || neverTogether(j.arms[i]!, j.arms[o]!)) continue;
       for (let v = 0; v < TUBE_RADIAL; v++) if (sdArm(caps[o]!, pos[i]![3 * v]!, pos[i]![3 * v + 1]!, pos[i]![3 * v + 2]!) < k) return i;
     }
     return -1;
@@ -588,6 +592,29 @@ export class SkinSet {
     return { made, lost };
   }
 
+  /** The mesh of a part (plain.ts partOf: the arms that stay with a set of growers, or the skin without a divided vein's cut end), judged as the welded skin is (at rest and with its
+   *  permanent arms swollen, mesh.ts searchBulge): built at the least widening of NECK_FRACTIONS that stays inside BULGE_AIM, then the same ladder with the blend sized from the growers'
+   *  necks (neckJunction); one that none brings inside BULGE_MAX keeps its least bulging build and is named in `bulgeOver`. Its seam rings take the tubes' own rest radii. */
+  private partMesh(pq: PlainPlan, axesFor: (f: number) => ArmAxis[], pos: Float32Array[], nor: Float32Array[], rest: Float32Array[], grows: boolean[]): { axes: ArmAxis[]; mesh: SkinMesh } {
+    const make = (ax: ArmAxis[], neck = false): SkinMesh => {
+      const m = buildSkinSteady(neck ? neckJunction(pq.junction, ax) : pq.junction, pq.cuts, pq.keep.map((i) => pos[i]!), pq.keep.map((i) => nor[i]!), ax.map(capsuleOf), undefined, this.paces);
+      m.seamVerts.forEach((ids, a) => ids.forEach((v, q) => { m.restR[v] = rest[pq.keep[a]!]![q]!; }));
+      return m;
+    };
+    let axes = axesFor(0), mesh = make(axes), best = searchBulge(mesh, axes, grows);
+    for (const neck of [false, true]) {
+      for (let q = neck ? 0 : 1; q < NECK_FRACTIONS.length && best > BULGE_AIM; q++) {
+        const ax = axesFor(NECK_FRACTIONS[q]!);
+        let m: SkinMesh;
+        try { m = make(ax, neck); } catch (e) { if (e instanceof SkinBuildError) continue; throw e; }
+        const b = searchBulge(m, ax, grows);
+        if (b < best && !creased(m)) { best = b; axes = ax; mesh = m; }
+      }
+    }
+    if (best > BULGE_MAX) this.bulgeOver.push({ node: pq.junction.node, bulge: best });
+    return { axes, mesh };
+  }
+
   /** The skin of one plan, made but not yet in the scene: its mesh, its drawing object and the handover links. Throws a SkinBuildError (or any error) the caller turns into a fallback. Null: an arm's vessel is not in this scene. */
   /** (`seamPos`: the seam rings of a skin made in the worker, which come with it; `tubes` is then null, and only a baked skin can be laid in) */
   private makeBuilt(plan: ReturnType<typeof planSkins>['plans'][number], tubes: ReadonlyMap<string, ArmTube> | null, ready?: BakedSkin, seamPos?: Float32Array[]): Built | null {
@@ -615,7 +642,21 @@ export class SkinSet {
     // a junction with growing arms is built STILL: they are whole arms of one static shape (the welded skin), and the arms that stay get a static skin of their own (the plain trunk); the tube's own flared end is what grows, and the weld hands over at growth 0.9 to 1
     const growing = j.arms.some((a) => a.grow);
     let axes: ArmAxis[], mesh: SkinMesh;
-    if (ready) { axes = ready.axes; mesh = ready.mesh; }
+    // THE SHUNT THAT STANDS FOR A DIVIDED VEIN AT THE VEIN'S OWN NODE (owner's pick, 11 Dec, "Shorter stump, smooth run-on"): the distal splenorenal shunt runs straight on from the splenic
+    // vein at SVD along the line of the stretch it divides, so a welded skin with both arms whole has two arms on one line and no seam loop between them ("2 seam loops for 3 arms": the
+    // shunt was dropped and the junction fell back). They are never drawn whole together (the vein is divided whenever the shunt is drawn at all), so the welded skin of every grower is
+    // the skin without the vein's cut end, built as a `leave` part is, and the parts that would hold both are never made.
+    const growers = j.arms.map((a, i) => (a.grow ? i : -1)).filter((i) => i >= 0);
+    const standsFor = (g: number): boolean => j.arms.some((a) => !!a.leaves && a.leaves === j.arms[g]!.vesselId && certainlyDivided(a.leaves, a.vesselId));
+    const lone0 = growing && growers.some(standsFor) ? partOf(plan, growers, true) : null;
+    // (it is the node's own skin: named as the node, as every welded skin is)
+    const lone = lone0 && { ...lone0, junction: { ...lone0.junction, node: j.node } };
+    let drawAxesW: ArmAxis[] | null = null;
+    if (lone) {
+      axes = axesAt(0);
+      if (ready) { drawAxesW = ready.axes; mesh = ready.mesh; }
+      else { const w = this.partMesh(lone, (f) => leaveAxesAt(lone.keep, f), pos, nor, rest, lone.keep.map((i) => !!j.arms[i]!.grow)); drawAxesW = w.axes; mesh = w.mesh; }
+    } else if (ready) { axes = ready.axes; mesh = ready.mesh; }
     else {
       axes = axesAt(0); mesh = buildSkinSteady(j, plan.cuts, pos, nor, axes.map(capsuleOf), undefined, this.paces);
       if (growing) {
@@ -640,7 +681,7 @@ export class SkinSet {
       }
     }
     // on a seam ring the skin's rest radius is the tube's own, exactly (the mesh builder measures the ring's mean radius, a few parts in 10^4 off the tube's `radius * rk`): the live move of a seam vertex is then the tube's to the last bit (spec 4.6)
-    if (!ready) mesh.seamVerts.forEach((ids, a) => ids.forEach((v, q) => { mesh.restR[v] = rest[a]![q]!; }));   // (a baked mesh has had it done)
+    if (!ready && !lone) mesh.seamVerts.forEach((ids, a) => ids.forEach((v, q) => { mesh.restR[v] = rest[a]![q]!; }));   // (a baked mesh has had it done; a lone welded skin, partMesh)
     const pp = growing ? plainOf(plan) : null;
     let plain: PlainBuilt | null = null;
     if (pp && ready?.plain !== null) {
@@ -660,40 +701,16 @@ export class SkinSet {
     for (const spec of growing || j.arms.some((a) => a.leaves) ? partSpecs(plan) : []) {
       const pq = partOf(plan, spec.there, spec.leave);
       if (!pq) continue;
+      // (with a shunt that stands for its divided vein here: no part holds both, and the part of every grower without the vein is the welded skin itself)
+      if (lone && (spec.leave ? spec.there.length === growers.length : spec.there.some(standsFor))) continue;
       const key = spec.key, node = pq.junction.node, baked = ready?.parts?.[key];
       if (baked === null) { partBake[key] = null; continue; }
       try {
         const sub = (ax: readonly ArmAxis[]): ArmAxis[] => pq.keep.map((i) => { const a = ax[i]!, m = a.mate === undefined ? -1 : pq.keep.indexOf(a.mate); return m >= 0 ? { ...a, mate: m } : { pts: a.pts, radii: a.radii }; });
         const axesFor = (f: number): ArmAxis[] => (spec.leave ? leaveAxesAt(pq.keep, f) : sub(f === 0 ? axes : axesAt(f)));
-        const make = (ax: ArmAxis[], neck = false): SkinMesh => {
-          const m = buildSkinSteady(neck ? neckJunction(pq.junction, ax) : pq.junction, pq.cuts, pq.keep.map((i) => pos[i]!), pq.keep.map((i) => nor[i]!), ax.map(capsuleOf), undefined, this.paces);
-          m.seamVerts.forEach((ids, a) => ids.forEach((v, q) => { m.restR[v] = rest[pq.keep[a]!]![q]!; }));
-          return m;
-        };
-        // (a part is judged as the welded skin is: at rest and with its permanent arms swollen, mesh.ts searchBulge)
-        const partGrows = pq.keep.map((i) => !!j.arms[i]!.grow);
         let axesQ: ArmAxis[], meshQ: SkinMesh;
         if (baked) { axesQ = baked.axes; meshQ = baked.mesh; this.paces.set(node, baked.pace); }
-        else {
-          axesQ = axesFor(0); meshQ = make(axesQ);
-          let best = searchBulge(meshQ, axesQ, partGrows);
-          for (let q = 1; q < NECK_FRACTIONS.length && best > BULGE_AIM; q++) {
-            const ax = axesFor(NECK_FRACTIONS[q]!);
-            let m: SkinMesh;
-            try { m = make(ax); } catch (e) { if (e instanceof SkinBuildError) continue; throw e; }
-            const b = searchBulge(m, ax, partGrows);
-            if (b < best && !creased(m)) { best = b; axesQ = ax; meshQ = m; }
-          }
-          // (none inside: the same ladder with the blend sized from the growers' necks, neckJunction; only such a part takes it, every other keeps the nominal blend its neighbours' normals were judged with)
-          for (let q = 0; q < NECK_FRACTIONS.length && best > BULGE_AIM; q++) {
-            const ax = axesFor(NECK_FRACTIONS[q]!);
-            let m: SkinMesh;
-            try { m = make(ax, true); } catch (e) { if (e instanceof SkinBuildError) continue; throw e; }
-            const b = searchBulge(m, ax, partGrows);
-            if (b < best && !creased(m)) { best = b; axesQ = ax; meshQ = m; }
-          }
-          if (best > BULGE_MAX) this.bulgeOver.push({ node, bulge: best });
-        }
+        else ({ axes: axesQ, mesh: meshQ } = this.partMesh(pq, axesFor, pos, nor, rest, pq.keep.map((i) => !!j.arms[i]!.grow)));
         const bake: PlainBake = { axes: axesQ, mesh: meshQ, pace: this.paces.get(node) ?? 0 };
         partBake[key] = bake;
         parts.set(key, { mesh: meshQ, draw: this.deps.make(meshQ, axesQ, pq.keep.map((i) => objs[i]!) as VesselObject[]), keep: pq.keep, bake });
@@ -702,7 +719,7 @@ export class SkinSet {
     // without a plain trunk the whole skin comes in over the tubes' cut ends, and a hole or a hidden vessel cannot be dithered back: such a skin takes no growing arm (the retry ladder drops it and names it)
     if (growing && !plain && plan.hidden.length) throw new SkinBuildError(j.node, 'a growing arm on a skin that hides a vessel whole, and no plain trunk to weld from');
     if (plain) plain.draw = this.deps.make(plain.mesh, plain.bake.axes, pp!.keep.map((i) => objs[i]!) as VesselObject[]);
-    const draw = this.deps.make(mesh, axes, objs as VesselObject[]);
+    const draw = lone ? this.deps.make(mesh, drawAxesW!, lone.keep.map((i) => objs[i]!) as VesselObject[]) : this.deps.make(mesh, axes, objs as VesselObject[]);
     if (!growing) for (const p of parts.values()) p.draw.setWeld?.(1, 0);   // (a part of a skin with no grower is not drawn until its vein is divided: sync)
     // (a wall skin's host is cut by a HOLE, the stretch between its two seams: the host's own ends belong to the skins at them, so this skin never writes their weld; takeCuts leaves them alone for the same reason)
     const holes = holesOf(plan.cuts);
@@ -716,7 +733,7 @@ export class SkinSet {
     const sources = plan.merged ?? [j.node];
     const vessels = new Set<string>(this.sources.filter((s) => sources.includes(s.node)).flatMap((s) => s.arms.map((a) => a.vesselId)));
     for (const a of j.arms) vessels.add(a.vesselId);
-    return { node: j.node, mesh, draw, arms, plain, parts, w: NaN, sel: '', sources, vessels, hidden: plan.hidden, dirty: false, slow: false, at: -Infinity, holes, bake: { plan, axes, mesh, pace: this.paces.get(j.node) ?? 0, ...(growing && pp ? { plain: plain ? plain.bake : null } : {}), ...(parts.size || Object.keys(partBake).length ? { parts: partBake } : {}) } };
+    return { node: j.node, mesh, draw, arms, plain, parts, drawKeep: lone ? lone.keep : null, w: NaN, sel: '', sources, vessels, hidden: plan.hidden, dirty: false, slow: false, at: -Infinity, holes, bake: { plan, axes: drawAxesW ?? axes, mesh, pace: this.paces.get(j.node) ?? 0, ...(growing && pp ? { plain: plain ? plain.bake : null } : {}), ...(parts.size || Object.keys(partBake).length ? { parts: partBake } : {}) } };
   }
 
   /** Records a skin's cuts and skinned ends (its arms' ends, and every vessel it replaces whole), without touching the tubes. */
@@ -853,7 +870,7 @@ export class SkinSet {
   private lost(node: string): Built {
     const sources = node.split('+');
     const vessels = new Set<string>(this.sources.filter((s) => sources.includes(s.node)).flatMap((s) => s.arms.map((a) => a.vesselId)));
-    return { node, mesh: null, draw: null, arms: [], plain: null, parts: new Map(), w: NaN, sel: '', sources, vessels, hidden: [], dirty: false, slow: false, at: -Infinity, holes: [], bake: null };
+    return { node, mesh: null, draw: null, arms: [], plain: null, parts: new Map(), drawKeep: null, w: NaN, sel: '', sources, vessels, hidden: [], dirty: false, slow: false, at: -Infinity, holes: [], bake: null };
   }
 
   private fail(node: string, message: string, warn: (m: string) => void): void {
@@ -1009,7 +1026,7 @@ export class SkinSet {
       // the node cannot be built on this shape: today's joins until an arm changes again
       this.unweld(b); this.release(b, true);
       this.dropCuts(b);
-      b.draw = null; b.plain = null; b.parts = new Map(); b.mesh = null; b.arms = [];
+      b.draw = null; b.plain = null; b.parts = new Map(); b.drawKeep = null; b.mesh = null; b.arms = [];
       this.deps.endsChanged?.();
     }
   }
@@ -1064,7 +1081,7 @@ export class SkinSet {
         return armPresenceAt(x.obj.group.visible, xu.reveal!.value as number, (xu.fade!.value as number) / embolFactorOf(x.id), x.u);
       });
       b.arms.forEach((a, i) => {
-        const both = (fn: (d: SkinDraw, k: number) => void): void => { fn(b.draw, i); if (b.plain && a.pi >= 0) fn(b.plain.draw, a.pi); for (const p of b.parts.values()) { const k = p.keep.indexOf(i); if (k >= 0) fn(p.draw, k); } };
+        const both = (fn: (d: SkinDraw, k: number) => void): void => { const kw = b.drawKeep ? b.drawKeep.indexOf(i) : i; if (kw >= 0) fn(b.draw, kw); if (b.plain && a.pi >= 0) fn(b.plain.draw, a.pi); for (const p of b.parts.values()) { const k = p.keep.indexOf(i); if (k >= 0) fn(p.draw, k); } };
         const u = a.obj.toon.uniforms, v = (k: string) => u[k]!.value as { x: number; y: number; z: number; w: number };
         const fade: FadeState = { mode: u.fadeMode!.value as number, a: [v('fadeA').x, v('fadeA').y, v('fadeA').z, v('fadeA').w], line: [v('fadeLine').x, v('fadeLine').y, v('fadeLine').z, v('fadeLine').w], cavaEnd: [v('cavaEnd').x, v('cavaEnd').y], stumpCut: v('stump').x, stumpEnd: v('stump').w > 0.5 ? 1 : 0, len: u.len!.value as number, units: 300 };
         const hi: HiState = { on: u.hiOn!.value as number, dir: u.hiDir!.value as number, offset: u.hiOffset!.value as number, ahead: u.hiAhead!.value as number, behind: u.hiBehind!.value as number, ends: [v('hiEnds').x, v('hiEnds').y], fade: u.hiFade!.value as number, len: u.len!.value as number };
@@ -1127,7 +1144,10 @@ export class SkinSet {
       // never the one that carries it at alpha 0 (the lump in the splenic vein and the fade cut over the shunt, 23 Nov). A part that failed to build falls back to the welded skin, named in `partFailed`.
       // An arm whose divider is no arm of this skin (the coronary vein's end at PVT_L, cut by the Warren shunt: plain.ts leavesForOutside) leaves whatever growers are there, while its
       // vein is divided.
-      const divides = (i: number): boolean => b.arms.some((x) => x.leaves === b.arms[i]!.id) && !!this.deps.divided?.(b.arms[i]!.id);
+      // (a shunt that stands for its divided vein in a lone welded skin (drawKeep) divides it whenever it is there: no skin holds both, so even drawn under a hair, before the stump's cut
+      //  opens, the vein's start is its own tube's end and not a seam no skin draws)
+      const standsIn = (i: number): boolean => !!b.drawKeep && b.arms.some((x, xi) => x.leaves === b.arms[i]!.id && !b.drawKeep!.includes(xi));
+      const divides = (i: number): boolean => b.arms.some((x) => x.leaves === b.arms[i]!.id) && (standsIn(i) || !!this.deps.divided?.(b.arms[i]!.id));
       const outside = b.arms.some((x) => x.leaves !== undefined && !b.arms.some((y) => y.id === x.leaves) && !!this.deps.divided?.(x.leaves));
       const leaving = (set: readonly number[]): boolean => outside || set.some(divides);
       const skinOf = (set: readonly number[]): SkinDraw | null => {
@@ -1135,7 +1155,7 @@ export class SkinSet {
         return lp ? lp.draw : set.length === gi.length ? b.draw : set.length === 0 ? b.plain?.draw ?? null : b.parts.get(partKey(set))?.draw ?? null;
       };
       const inD = there.length ? skinOf(there) ?? b.draw : null, outD = there.length ? skinOf(there.filter((i) => i !== coming)) ?? b.plain?.draw ?? null : b.plain?.draw ?? null;
-      const lvIn = leaving(there) && b.parts.has(`${partKey(there)}L`);   // (the skin drawn for the growers that are there is the one without the divided vein's cut end)
+      const lvIn = leaving(there) && (b.parts.has(`${partKey(there)}L`) || (!!b.drawKeep && there.length === gi.length));   // (the skin drawn for the growers that are there is the one without the divided vein's cut end)
       // (this arm has left the skin drawn now: its shunt is a grower that is there, or a vessel elsewhere)
       const leftNow = (a: ArmLink): boolean => lvIn && a.leaves !== undefined && (there.some((g) => b.arms[g]!.id === a.leaves) || (outside && !b.arms.some((y) => y.id === a.leaves)));
       const sel = `${weld}|${there.join('.')}|${coming}|${lvIn ? 1 : 0}${gi.filter(divides).join('.')}|${outside ? 1 : 0}`;

@@ -136,8 +136,13 @@ export function evenly(c: readonly V[], step: number): V[] {
 }
 /** What a course must meet to be laid: no bend under BEND_FLOOR radii, its wall off every vessel's, and at most a hair into an organ's surface (the field is a centimetre grid). */
 export const BEND_FLOOR = 3.05;
-const passes = (j: { bend: number; vessel: number; organ: number }): boolean => j.bend >= BEND_FLOOR && j.vessel >= 0 && j.organ >= -0.004;
-const merit = (j: { bend: number; vessel: number; organ: number }): number => Math.min(1, j.bend / BEND_FLOOR) + 20 * Math.min(0, j.vessel) + 20 * Math.min(0, j.organ + 0.004) - 1e-3;
+/** The hair a course may run into an organ's surface, on the field it is laid on (ORGAN_GRID): tests/shunt-courses.test.ts judges on that same field with this same give. */
+export const ORGAN_GIVE = 0.004;
+/** The organ field's grid, a centimetre: laid and judged on one field, so the laying and the check cannot disagree (on a 2 cm field the check read 2 to 4 mm deeper). */
+export const ORGAN_GRID = 0.01;
+const passes = (j: { bend: number; vessel: number; organ: number }): boolean => j.bend >= BEND_FLOOR && j.vessel >= 0 && j.organ >= -ORGAN_GIVE;
+const merit = (j: { bend: number; vessel: number; organ: number }): number =>
+  Math.min(1, j.bend / BEND_FLOOR) + 20 * Math.min(0, j.vessel) + 20 * Math.min(0, j.organ + ORGAN_GIVE) - 1e-3;
 
 /** The course of one shunt between two veins: the ways below in turn, the first whose course passes (else the one that comes nearest): one cubic straight across, then the
  *  search, each first landing only where no other vessel joins the vein, then anywhere on its solid stretch. */

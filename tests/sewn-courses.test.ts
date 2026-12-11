@@ -1,4 +1,5 @@
-// The Meso-Rex bypass, re-laid (Mohammad, 11 Dec: card 4 = A on the mocks, then "Do it").
+// The Meso-Rex bypass, re-laid (Mohammad, 11 Dec: card 4 = A on the mocks, then "Do it"), and the distal splenorenal shunt's straight run-on (11 Dec: "Shorter stump, smooth run-on",
+// then "Build it": it left the splenic vein at 57 degrees, a kink).
 // Root cause: its course was the placement's, drawn by hand and pushed about afterwards (placed-network.ts SEWN_ENDS turned it out at its mouth, THE TRACTS CROSS NOTHING pushed it off
 // the portal vein), so the bypass hooked off the superior mesenteric vein and braided round the portal vein (258 degrees of turn, bends of 3 of its radii). Now the shunt router lays it
 // between its two placed mouths (scripts/gen-sewn-courses.mjs) and the placement lays that course over its own. This checks the table is in step with what it is laid from, and the
@@ -9,12 +10,12 @@ import { SEWN_COURSES, SEWN_COURSES_SIG } from '../src/scene/anatomy/sewn-course
 import { PLACED_EDGE_3D, PLACED_SEWN_MOUTHS } from '../src/scene/anatomy/placed-network.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { bodyGrid, buildOrganFields } from '../scripts/shunt-route/organ-field.ts';
-import { KMIN, RouteSpace, type RouteVessel, type V } from '../scripts/shunt-route/shunt-router.ts';
-import { SEWN_RELAID, hostAt, sewnStats } from '../scripts/shunt-route/sewn-route.ts';
+import { KMIN, ORGAN_GRID, RouteSpace, type RouteVessel, type V } from '../scripts/shunt-route/shunt-router.ts';
+import { DSRS_FROM_VEIN, DSRS_TO_VEIN, SEWN_RELAID, dsrsRunOn, hostAt, sewnStats, stumpGap } from '../scripts/shunt-route/sewn-route.ts';
 import { organMeshes, sewnInputs } from '../scripts/shunt-courses-lib.mjs';
 
 const { vessels, sig } = (await sewnInputs()) as { vessels: RouteVessel[]; sig: string };
-const space = new RouteSpace(buildOrganFields(await organMeshes(), bodyGrid(0.02)), vessels);
+const space = new RouteSpace(buildOrganFields(await organMeshes(), bodyGrid(ORGAN_GRID)), vessels);
 const skip = new Set(vessels.filter((v) => /^(C\d|S_|TIPS|DIPS|X_|EPI)/.test(v.id)).map((v) => v.id));
 const dist = (a: readonly number[], b: readonly number[]): number => Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
 
@@ -46,4 +47,11 @@ test('each is one clear sweep: no organ, no vessel touched, no tight bend, no ba
     assert.equal(st.flips, 0, `${id}: its bend changes side ${st.flips} times`);
     assert.ok(st.turn < 150, `${id} turns ${st.turn.toFixed(0)} degrees in all (the Meso-Rex braided through 258)`);
   }
+});
+
+test('the distal splenorenal shunt runs straight on from the splenic vein (no kink) and clears the tied stump it runs past', () => {
+  const P = NETWORK_BY_ID.get('S_DSR')!.pts as V[], r = NETWORK_BY_ID.get('S_DSR')!.radius;
+  const st = sewnStats(space, { hostA: DSRS_FROM_VEIN, hostB: DSRS_TO_VEIN, r }, P, dsrsRunOn(space));
+  assert.ok(st.runOn <= 5, `it leaves ${st.runOn.toFixed(1)} degrees off the splenic vein's heading (was 57)`);
+  assert.ok(stumpGap(space, P, r) >= 0, `${stumpGap(space, P, r).toFixed(4)} from the stump's wall`);
 });

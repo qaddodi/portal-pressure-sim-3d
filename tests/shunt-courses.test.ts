@@ -9,7 +9,7 @@ import { CUSTOM_EDGES } from '../src/scene/circuit/data.copied.ts';
 import { BEND_R, bendR, customShuntCourse, landingAlpha, nearestOn } from '../src/scene/circuit/custom-course.ts';
 import { SHUNT_COURSES_SIG } from '../src/scene/circuit/shunt-courses.generated.ts';
 import { bodyGrid, buildOrganFields } from '../scripts/shunt-route/organ-field.ts';
-import { CLEAR, RouteSpace, SOLID, type RouteVessel } from '../scripts/shunt-route/shunt-router.ts';
+import { CLEAR, ORGAN_GIVE, ORGAN_GRID, RouteSpace, SOLID, type RouteVessel } from '../scripts/shunt-route/shunt-router.ts';
 import type { EndJob, ShuntJob } from '../scripts/shunt-route/shunt-jobs.ts';
 import { hostOf } from '../src/scene/anatomy/whole-pieces.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
@@ -21,7 +21,8 @@ import { loadShuntCourses } from '../src/scene/circuit/custom-course.ts';
 await loadShuntCourses();
 
 const { jobs, vessels, sig } = (await shuntInputs()) as { jobs: ShuntJob[]; vessels: RouteVessel[]; sig: string };
-const space = new RouteSpace(buildOrganFields(await organMeshes(), bodyGrid(0.02)), vessels);
+// (on the field the router lays on, a centimetre grid: on a 2 cm one this check read 2 to 4 mm deeper than the router, and a course it laid clean failed here, 11 Dec)
+const space = new RouteSpace(buildOrganFields(await organMeshes(), bodyGrid(ORGAN_GRID)), vessels);
 const dist = (a: Vec3, b: Vec3): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const angle = (a: Vec3, b: Vec3): number => {
@@ -91,8 +92,8 @@ test('every course stays out of every organ (the liver only when an end lies in 
       const v = space.vesselGap(D[i]!, (id) => ((inA || inB) && (space.same(id, A) || space.same(id, B))) || (inA && near[0]!.has(id)) || (inB && near[1]!.has(id)));
       if (v.g < vessel.g) vessel = v;
     }
-    // (the field here is 2 cm coarse, the router's 1 cm: a hair of give for its corners)
-    if (organ.g < r - 0.006) bad.push(`${j.id} comes ${(organ.g - r).toFixed(3)} into the ${organ.id}`);
+    // (the router's own hair of give into an organ's surface, on its own field)
+    if (organ.g < r - ORGAN_GIVE) bad.push(`${j.id} comes ${(organ.g - r).toFixed(3)} into the ${organ.id}`);
     if (vessel.g < r - 0.001) bad.push(`${j.id} runs ${(r - vessel.g).toFixed(3)} into ${vessel.id}`);
   }
   assert.deepEqual(bad, [], `wall to wall, at least ${CLEAR} is laid for`);

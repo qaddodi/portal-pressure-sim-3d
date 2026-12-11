@@ -38,7 +38,7 @@ function offCourse(c: readonly V[], p: V): number {
   return best;
 }
 
-interface Take { node: string; id: string; end: 0 | 1; rootToNode: number; off: number; oldOff: number; reaches: boolean; seamR: number }
+interface Take { node: string; id: string; end: 0 | 1; rootToNode: number; off: number; oldOff: number; reaches: boolean; seamR: number; run: boolean }
 
 let cached: Take[] | undefined;
 /** Every growing arm's take-off, built once for the file (the skins are the slow part). */
@@ -63,7 +63,7 @@ function takeOffs(): Take[] {
           const end = arm.end ? course[course.length - 1]! : course[0]!;
           out.push({
             node: mesh.junction.node, id: arm.vesselId, end: arm.end, rootToNode: dist(ax.pts[0]!, node), seamR,
-            off: Math.max(offCourse(course, ax.pts[0]!), offCourse(course, ax.pts[1]!)) / seamR, oldOff: offCourse(course, old) / seamR, reaches: dist(end, node) < 1.5 * seamR,
+            off: Math.max(offCourse(course, ax.pts[0]!), offCourse(course, ax.pts[1]!)) / seamR, oldOff: offCourse(course, old) / seamR, reaches: dist(end, node) < 1.5 * seamR, run: ax.mate !== undefined,
           });
         });
         return new SkinObject(mesh, arms[0]!, axes, arms);
@@ -84,6 +84,9 @@ test('every growing arm of every skin starts at its node and leaves along its tu
   const bad: string[] = [];
   for (const t of all) {
     const name = `${t.id} at ${t.node} (end ${t.end})`;
+    // (a shunt that carries its vein's run on, through-paired with it, is one straight capsule with it from seam to seam: the distal splenorenal shunt where its vein is divided,
+    //  owner's pick 11 Dec, "Shorter stump, smooth run-on". It leaves no host at an angle, so it has no take-off to bridge)
+    if (t.run) continue;
     if (!(t.rootToNode < 1e-9)) bad.push(`${name}: its capsule's root is ${(t.rootToNode / t.seamR).toFixed(2)} radii off the node`);
     else if (t.reaches && !(t.off <= TAKEOFF_OFF_R)) bad.push(`${name}: its capsule leaves ${t.off.toFixed(2)} radii off the tube's own course (at most ${TAKEOFF_OFF_R})`);
   }
@@ -91,9 +94,9 @@ test('every growing arm of every skin starts at its node and leaves along its tu
 });
 
 test('the check sees the defect: the straight line back from the seam missed the node\'s course by more than a radius for the spontaneous splenorenal shunt and several others', () => {
-  const all = takeOffs().filter((t) => t.reaches), missed = new Set(all.filter((t) => t.oldOff > 1).map((t) => t.id));
+  const all = takeOffs().filter((t) => t.reaches && !t.run), missed = new Set(all.filter((t) => t.oldOff > 1).map((t) => t.id));
   assert.ok(missed.has('C6'), 'the spontaneous splenorenal shunt (C6)');
-  assert.ok(missed.has('S_DSR'), 'the distal splenorenal shunt (S_DSR)');
+  // (the distal splenorenal shunt missed it too while it left the splenic vein at 57 degrees; it runs straight on from the vein now, 11 Dec, so its seam's line holds)
   assert.ok(missed.size >= 5, `${[...missed].join(', ')} missed by over a radius`);
   assert.ok(Math.max(...all.map((t) => t.off)) < Math.min(...all.filter((t) => t.oldOff > 1).map((t) => t.oldOff)), 'the bridge is nearer the course than every line that missed it');
 });

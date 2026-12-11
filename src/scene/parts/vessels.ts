@@ -6,7 +6,7 @@ import { embolizedIds, setEmbolized, isEmbolized } from '../vessels/embolized.ts
 import { originsOf } from '../vessels/starts.ts';
 import { PresenceTracks } from '../vessels/presence-track.ts';
 import { caudateShownFor, CAUDATE_VEIN_ID, CAUDATE_WHEN } from '../vessels/caudate-veins.ts';
-import { DIVIDED, stumpOf, fitStump, PV_START } from '../vessels/divide.ts';
+import { DIVIDED, divideOf, stumpOf, fitStump, PV_START } from '../vessels/divide.ts';
 import { UNITS_PER_SCENE } from '../frame2d.ts';
 import { SEWN_IDS, seamsFor } from '../vessels/seams.ts';
 import { VesselObject } from '../vessels/vessel-object.ts';
@@ -55,7 +55,7 @@ export const vesselsPart = scenePart<CelScene>()({
       const sc = o.toon.uniforms.skinCut!.value as { x: number; y: number }, len = o.toon.uniforms.len!.value as number;
       const seamU = end ? (sc.x >= 0 ? 1 - sc.x : 2) : sc.y;
       let cut = cut0, tie = tie0;
-      if (k > 0 && seamU <= 1) { const f = fitStump(cut0 / k, tie0, seamU * len * UNITS_PER_SCENE); cut = f[0] * k; tie = f[1]; }
+      if (k > 0 && seamU <= 1) { const f = fitStump(cut0 / k, tie0, seamU * len * UNITS_PER_SCENE, divideOf(shunt, vein)?.cap); cut = f[0] * k; tie = f[1]; }
       if (o.setStump(cut, tie, k, end)) this.moving = true;
     }
     // the stitch rings at a surgical shunt's sewn ends: where the shunt is drawn at all (they ease with its drawing on, as the tube does)

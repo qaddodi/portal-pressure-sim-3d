@@ -2,6 +2,7 @@
 // `LPV_U+LPV_X`, `SV_S+SVD`: cuts.ts mergedNode). The junction table (engine topology.js JUNCTION_ROWS) decides which nodes exist and which cluster, so a test never types a skin's key: it asks for
 // the skin a node is part of, or the skin a vessel's growing end is an arm of, and the answer follows the table when a row moves.
 import type { SkinMesh } from '../src/scene/vessels/skin/types.ts';
+import { certainlyDivided } from '../src/scene/vessels/divide.ts';
 
 /** The nodes a built skin is made of: its key split at the merges. */
 export const membersOf = (key: string): string[] => key.split('+');
@@ -31,10 +32,14 @@ export function partIdsOf(arms: readonly ArmLike[], ids: readonly string[], leav
 /** Every part key a skin has, worked out from its arms by the rule alone (plain.ts partSpecs: the proper sets of growers, and each set holding the shunt of a divided vein once more with `L`), sorted. */
 export function expectedPartKeys(arms: readonly ArmLike[]): string[] {
   const g = arms.map((a, i) => (a.grow ? i : -1)).filter((i) => i >= 0), out: string[] = [];
+  // (a shunt that divides its vein whenever it is drawn (divide.ts certainlyDivided: the distal splenorenal shunt at SVD) is never in a part that holds the vein's cut end, and the part of every
+  //  grower without it is the welded skin itself: skin-set.ts `drawKeep`, owner's pick 11 Dec)
+  const stands = (i: number): boolean => arms.some((a) => !!a.leaves && a.leaves === arms[i]!.vesselId && certainlyDivided(a.leaves, a.vesselId));
+  const lone = g.some(stands);
   for (let m = 1; m < 1 << g.length; m++) {
     const there = g.filter((_, k) => m & (1 << k)), key = there.join('.');
-    if (there.length < g.length) out.push(key);
-    if (arms.some((a) => a.leaves && there.some((i) => arms[i]!.vesselId === a.leaves))) out.push(`${key}L`);
+    if (there.length < g.length && !(lone && there.some(stands))) out.push(key);
+    if (arms.some((a) => a.leaves && there.some((i) => arms[i]!.vesselId === a.leaves)) && !(lone && there.length === g.length)) out.push(`${key}L`);
   }
   return out.sort();
 }
