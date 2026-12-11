@@ -15,9 +15,10 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { budgetTable } from './budgets.ts';
-import { steadyAsync } from './timing.ts';
 import { presetIds, presetState } from './b4-presets.ts';
 import { rowOf, OWN_WORK, nodeMs } from '../src/clock/budget.ts';
+import { bakedFirst, busyWords, loadFactor } from './walk-load.ts';
+import { overInEveryWalk, type Over } from './timing.ts';
 import type { Walk, Mode } from './first-open-walk.ts';
 
 const run = promisify(execFile);
@@ -45,28 +46,39 @@ const cold = async (mode: Mode): Promise<Walk> => {
   return JSON.parse(stdout.trim().split('\n').pop()!) as Walk;
 };
 
-/** Each ledger row over its ceiling: the budget (node's half), or the part's own measured ceiling where it is still over today. */
-export function overCeiling(w: Walk, mode: 'ahead' | 'race'): string[] {
-  const out: string[] = [];
+/**
+ * Each ledger row over its ceiling: the budget (node's half), or the part's own measured ceiling where it is still over today; either held at the machine's load while the walk ran
+ * (tests/walk-load.ts: beside other tests on a shared CPU every part takes longer, the code no more than before).
+ */
+export function overCeiling(w: Walk, mode: 'ahead' | 'race'): Over[] {
+  const out: Over[] = [], load = loadFactor(w.load);
   for (const [table, rows] of [[mode, w.ledger.rows], [`${mode} micro`, w.microLedger.rows]] as const) for (const e of rows) {
     const row = e.key === OWN_WORK.key ? OWN_WORK : rowOf(e.key);
-    const ceil = CEILING[table]![e.key] ?? nodeMs(row?.cap ?? 0);
-    if (e.worst > ceil) out.push(`${table === mode ? '' : '(Lobule, Sinusoid) '}${e.key}: worst ${e.worst.toFixed(1)} ms (ceiling ${ceil.toFixed(1)}), ${e.over} frames over its cap, while "${e.worstTags.join(', ')}", spent on ${e.worstTop.map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', ')}`);
+    const ceil = (CEILING[table]![e.key] ?? nodeMs(row?.cap ?? 0)) * load;
+    const key = `${table === mode ? '' : '(Lobule, Sinusoid) '}${e.key}`;
+    if (e.worst > ceil) out.push({ key, line: `${key}: worst ${e.worst.toFixed(1)} ms (ceiling ${ceil.toFixed(1)} at load ${load.toFixed(2)}), ${e.over} frames over its cap, while "${e.worstTags.join(', ')}", spent on ${e.worstTop.map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', ')}` });
   }
   return out;
 }
 
 for (const mode of ['ahead', 'race'] as const) {
   test(`every frame of the walk (${mode === 'ahead' ? 'background made first' : 'background not run'}) holds every part to its budget or its measured ceiling`, { timeout: 1_800_000 }, async () => {
-    const w = await steadyAsync(() => cold(mode), (r) => overCeiling(r, mode).length === 0, (r) => overCeiling(r, mode).length);
+    await bakedFirst();
+    const { last: w, over } = await overInEveryWalk(() => cold(mode), (r) => overCeiling(r, mode));
     if (process.env.FRAME_WALK_LOG) {
-      console.log(`${mode}: ${w.frames} frames in ${(w.ms / 1000).toFixed(0)} s, ${w.ledger.counted} counted, ${w.ledger.overOwn} over the own-work cap`);
+      console.log(`${mode}: load ${loadFactor(w.load).toFixed(2)}, others busy ${w.load.neighbours?.toFixed(2) ?? '?'}, ${w.frames} frames in ${(w.ms / 1000).toFixed(0)} s, ${w.ledger.counted} counted, ${w.ledger.overOwn} over the own-work cap`);
       for (const e of [...w.ledger.rows, ...w.microLedger.rows]) console.log(`  ${e.key}: ${e.over} over, worst ${e.worst.toFixed(1)} while "${e.worstTags.join(', ')}"`);
     }
     assert.ok(w.microLedger.counted > 1000, `the Lobule and Sinusoid counted ${w.microLedger.counted} frames`);
     assert.ok(w.ledger.counted > 5000, `the walk counted ${w.ledger.counted} frames`);
-    assert.deepEqual(overCeiling(w, mode), [], 'a part of a frame over its budget in node (half the phone\'s, clock/budget.ts): find what that part does in the frame and move it out (scene/prepare.ts, a worker, or stale until shown)');
-    const stale = Object.keys(CEILING[mode]!).filter((k) => { const e = w.ledger.rows.find((r) => r.key === k); return !e || e.worst <= nodeMs((k === OWN_WORK.key ? OWN_WORK : rowOf(k))?.cap ?? 0); });
+    assert.deepEqual(over, [], `a part of a frame over its ceiling in every walk (the budget is half the phone's in node, clock/budget.ts): find what that part does in the frame and move it out (scene/prepare.ts, a worker, or stale until shown)${busyWords(w.load)}`);
+    // (a scene system's ceiling at the table's lowest scene ceiling is the noise floor every scene system shares, one garbage collection in a frame: never stale)
+    const scene = Object.entries(CEILING[mode]!).filter(([k]) => k.startsWith('camera: scene ')).map(([, v]) => v), noise = Math.min(...scene);
+    const stale = Object.keys(CEILING[mode]!).filter((k) => {
+      if (k.startsWith('camera: scene ') && CEILING[mode]![k]! <= noise) return false;
+      const e = w.ledger.rows.find((r) => r.key === k);
+      return !e || e.worst <= nodeMs((k === OWN_WORK.key ? OWN_WORK : rowOf(k))?.cap ?? 0);
+    });
     if (stale.length) console.log(`${mode}: inside the budget now, so their ceilings in tests/budgets.json can go: ${stale.join(', ')}`);
   });
 }

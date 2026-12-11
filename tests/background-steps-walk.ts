@@ -25,9 +25,11 @@ const { prepareAhead, prepareStep } = await import('../src/scene/prepare.ts');
 const prepareMod = await import('../src/scene/prepare.ts');
 const { solverWarmer } = await import('../src/scene/labels/solver-warm.ts');
 const { startCalibration } = await import('../src/clock/calibrate.ts');
+const { walkLoad } = await import('./walk-load.ts');
 const { bindSplit, splitWant } = await import('../src/scene/twin/split.ts');
 
-export interface StepsWalk { stats: ReturnType<typeof slotStats>; pending: number; ms: number }
+/** stats: the slot's, per job; load: a sample every 25 turns, how crowded the machine was (tests/walk-load.ts) */
+export interface StepsWalk { stats: ReturnType<typeof slotStats>; pending: number; ms: number; load: import('./walk-load.ts').LoadRecord }
 
 export async function walkSteps(): Promise<StepsWalk> {
   const p = await presetState('cirr-decomp');
@@ -51,13 +53,15 @@ export async function walkSteps(): Promise<StepsWalk> {
   const healthy = await presetState('healthy');
   bindSplit({ scene: s, stage: () => ({ w: 440, h: 894 }), look: () => s.currentLook, phone: () => true });
   splitWant({ left: 'Healthy', right: 'Decompensated', then: { key: 'walk', frame: healthy.frame as never, params: healthy.params } });
-  const t0 = performance.now();
+  const t0 = performance.now(), load = walkLoad();
+  let turn = 0;
   // (the slot runs its jobs in tasks of their own between the page's frames: a frame, then a turn of the event loop, until every job is done)
   while (slotPending() > 0 && performance.now() - t0 < 240_000) {
     frame();
+    if (++turn % 25 === 0) load.sample();
     await new Promise((r) => setTimeout(r, 2));
   }
-  const out = { stats: slotStats(), pending: slotPending(), ms: performance.now() - t0 };
+  const out = { stats: slotStats(), pending: slotPending(), ms: performance.now() - t0, load: load.record() };
   bindSplit(null);
   s.dispose();
   return out;

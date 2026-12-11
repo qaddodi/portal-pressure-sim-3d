@@ -39,3 +39,22 @@ export async function steadyAsync<T>(measure: () => Promise<T>, ok: (t: T) => bo
   }
   return best as T;
 }
+
+/** A part over its ceiling: its name, and the line that says by how much. */
+export interface Over { key: string; line: string }
+
+/**
+ * Walk up to `tries` times in fresh processes and keep only what is over in EVERY walk: a part the code made slow is slow each time, one a neighbour on the CPU or a garbage
+ * collection made slow once is not (11 Dec: beside other tests the frame walk failed on a different part each run, and passed alone). Stops at the first walk with nothing over.
+ * The lines are the last walk's.
+ */
+export async function overInEveryWalk<T>(walk: () => Promise<T>, over: (t: T) => Over[], tries = 3): Promise<{ last: T; over: string[] }> {
+  let keep: Map<string, string> | null = null, last: T | undefined;
+  for (let i = 0; i < tries; i++) {
+    last = await walk();
+    const now = new Map(over(last).map((o) => [o.key, o.line]));
+    keep = keep ? new Map([...now].filter(([k]) => keep!.has(k))) : now;
+    if (!keep.size) break;
+  }
+  return { last: last!, over: [...keep!.values()] };
+}

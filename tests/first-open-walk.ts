@@ -27,12 +27,15 @@ const { presetState } = await import('./b4-presets.ts');
 const { createLedger } = await import('../src/clock/ledger.ts');
 const { NODE_SPEEDUP } = await import('../src/clock/budget.ts');
 const { LENS_IDS } = await import('../src/scene/lenses/model.ts');
+const { walkLoad } = await import('./walk-load.ts');
 type PresetStateT = Awaited<ReturnType<typeof presetState>>;
 type LedgerEntryT = ReturnType<ReturnType<typeof createLedger>['rows']>[number];
 
 // (a garbage collection inside a frame is the machine's, not the figure's: one is run before each open, so the walk times the figure's own work)
 setFlagsFromString('--expose-gc');
 const gc = runInNewContext('gc') as () => void;
+/** A load sample is taken once every this many frames of the walk. */
+const LOAD_EVERY = 100;
 /** The frames after an open that are held to the budget. */
 const OPEN_FRAMES = 40;
 
@@ -44,6 +47,8 @@ export interface Walk {
   microLedger: { counted: number; overOwn: number; rows: LedgerEntryT[] };
   /** frames walked, and the walk's wall time (ms) */
   frames: number; ms: number;
+  /** a load sample every LOAD_EVERY frames: how crowded the machine was while it walked (tests/walk-load.ts) */
+  load: import('./walk-load.ts').LoadRecord;
 }
 /** What the full walk does (frame-cost-walk): `ahead` with the background's work made first, `race` without; null is the first-open walk alone. */
 export type Mode = 'ahead' | 'race' | null;
@@ -62,6 +67,7 @@ export async function walk(budget: number, stepBudget: number, mode: Mode = null
   await s.organsBuilt;
   s.resize(440, 894); s.setPhone(true);
   let now = 0, frames = 0;
+  const load = walkLoad();
   // (every frame after the boot frames goes to the ledger, as the clock hands ?perf's on the phone: the model's numbers as 'engine: vessel data', each of the figure's systems as
   //  'camera: scene <id>'; `doing` is what the walk was doing, the ledger's "asked by")
   const ledger = createLedger({ speedup: NODE_SPEEDUP, from: () => (counting ? 0 : undefined) });
@@ -70,6 +76,7 @@ export async function walk(budget: number, stepBudget: number, mode: Mode = null
   const cost = new Map<string, number>(), phases = { engine: 0, tween: 0, camera: 0, render: 0, tags: 0 };
   const frame = (engineMs = 0): { ms: number; by: string } => {
     const was = { ...s.systemMs };
+    if (frames % LOAD_EVERY === 0) load.sample();
     now += 16; s.update(now); frames++;
     let ms = 0, by = '', top = 0;
     cost.clear();
@@ -190,7 +197,7 @@ export async function walk(budget: number, stepBudget: number, mode: Mode = null
   return {
     pending, made, after, over, worst: worsts, slowSteps, modelOver, glideOver, modelWorst: `${modelWorst.ms.toFixed(1)} ms, ${modelWorst.at}`,
     ledger: { counted: ledger.counted, overOwn: ledger.overOwn, rows: ledger.rows() },
-    microLedger: { counted: microLedger.counted, overOwn: microLedger.overOwn, rows: microLedger.rows() }, frames, ms: performance.now() - wall0,
+    microLedger: { counted: microLedger.counted, overOwn: microLedger.overOwn, rows: microLedger.rows() }, frames, ms: performance.now() - wall0, load: load.record(),
   };
 }
 

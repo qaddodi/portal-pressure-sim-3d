@@ -10,9 +10,10 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { budgetTable } from './budgets.ts';
-import { steadyAsync } from './timing.ts';
 import { JOBS, type JobEntry } from '../src/clock/jobs.ts';
 import { nodeMs, STEP_CAP_MS } from '../src/clock/budget.ts';
+import { bakedFirst, busyWords, loadFactor } from './walk-load.ts';
+import { overInEveryWalk, type Over } from './timing.ts';
 import type { StepsWalk } from './background-steps-walk.ts';
 
 const CEILING = budgetTable(import.meta.url, 'STEP_MAX_MS');
@@ -28,20 +29,21 @@ export const stepKey = (tag: string, what: string): string => {
   const w = what.split(',')[0]!.trim();
   return w === tag || !w ? tag : `${tag}: ${w}`;
 };
-/** Every step over its ceiling: the cap, or the step's own measured ceiling where it has one. */
-export function overCeiling(w: StepsWalk): string[] {
-  const out: string[] = [];
+/** Every step over its ceiling: the cap, or the step's own measured ceiling where it has one, held at the machine's load while the walk ran (tests/walk-load.ts). */
+export function overCeiling(w: StepsWalk): Over[] {
+  const out: Over[] = [], load = loadFactor(w.load);
   for (const s of w.stats) {
     for (const [what, ms] of Object.entries(s.overBy ?? {})) {
-      const key = stepKey(s.tag, what), ceil = CEILING[key] ?? cap;
-      if (ms > ceil) out.push(`${key}: ${ms.toFixed(1)} ms (ceiling ${ceil})`);
+      const key = stepKey(s.tag, what), ceil = (CEILING[key] ?? cap) * load;
+      if (ms > ceil) out.push({ key, line: `${key}: ${ms.toFixed(1)} ms (ceiling ${ceil.toFixed(1)} at load ${load.toFixed(2)})` });
     }
   }
   return out;
 }
 
 test('every background job is registered, and every one node can run runs to its end', { timeout: 900_000 }, async () => {
-  const w = await steadyAsync(cold, (r) => overCeiling(r).length === 0, (r) => overCeiling(r).length);
+  await bakedFirst();
+  const { last: w, over } = await overInEveryWalk(cold, overCeiling);
   if (process.env.STEPS_LOG) for (const s of w.stats) console.log(s.tag, s.steps, s.worstStepMs.toFixed(1), JSON.stringify(s.overBy));
   assert.equal(w.pending, 0, 'every job finished');
   const ran = new Set(w.stats.map((s) => s.tag));
@@ -49,7 +51,7 @@ test('every background job is registered, and every one node can run runs to its
   const missing = (Object.entries(JOBS) as [string, JobEntry][]).filter(([t, e]) => e.notInNode === null && !ran.has(t)).map(([t]) => t);
   assert.deepEqual(missing, [], 'a job marked as runnable in node did not run in the walk: start it in tests/background-steps-walk.ts, or say in clock/jobs.ts why it cannot run in node');
   for (const s of w.stats) assert.ok(s.done, `${s.tag} finished`);
-  assert.deepEqual(overCeiling(w), [], `a background step over ${cap} ms in node (${STEP_CAP_MS} on a phone) holds the page between two frames: make it in smaller steps (scene/prepare.ts stepsOf)`);
+  assert.deepEqual(over, [], `a background step over ${cap} ms in node, in every walk (${STEP_CAP_MS} on a phone) holds the page between two frames: make it in smaller steps (scene/prepare.ts stepsOf)${busyWords(w.load)}`);
   // (a ceiling for a step that is now under the cap is stale: take it out, the cap holds it from here)
   const seen = new Set(w.stats.flatMap((s) => Object.keys(s.overBy ?? {}).map((what) => stepKey(s.tag, what))));
   const stale = Object.keys(CEILING).filter((k) => !seen.has(k));
