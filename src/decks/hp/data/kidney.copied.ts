@@ -10,7 +10,7 @@ const DECK_DATA: CopiedDeck = {
  "minutes": 13,
  "objectives": [
   "Explain why the kidney retains sodium behind a raised sinusoidal pressure and not a raised portal vein pressure, and name the two studies that showed it",
-  "State when carvedilol is reduced, stopped and restarted: systolic BP {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map} or HRS-AKI",
+  "When carvedilol is held and restarted: SBP {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map} or HRS-AKI",
   "Name the drugs for HRS-AKI, and the renal assessment before a TIPS",
   "Explain why the abdominal perfusion pressure is a pressure, not kidney function"
  ],

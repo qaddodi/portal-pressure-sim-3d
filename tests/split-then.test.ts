@@ -23,7 +23,7 @@ const PAIRS = [
   { deck: 'meso-rex', slide: 'months', with: 'child', n: 8, mock: true },
   { deck: 'cause-treated', slide: 'year2', with: 'before', n: 3, mock: true },
   // (8 Dec, the ascites talk: schistosomiasis beside cirrhosis; its whole-figure shot never overhung a half, so it is not one of the 3 Dec mock's two defects)
-  { deck: 'ascites', slide: 'where-fig', with: 'where', n: 8, mock: false },
+  { deck: 'ascites', slide: 'where-fig', with: 'where', n: 7, mock: false },
 ] as const;
 
 /** Rooms the cards leave on the owner's three screens (CSS px: the viewport, then the free room), cards on the left on the larger two, at the foot on the phone. */

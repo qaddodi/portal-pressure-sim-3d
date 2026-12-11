@@ -10,7 +10,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
  "minutes": 11,
  "summary": "Budd–Chiari syndrome from diagnosis and its causes through the four steps of management, the choice of anticoagulant, assessment of response, acute liver failure and HCC surveillance.",
  "objectives": [
-  "Describe how Budd–Chiari syndrome is diagnosed, why biopsy is rarely needed, and which causes to look for",
+  "Diagnose Budd–Chiari, say why biopsy is rarely needed, and list its causes",
   "Name the four steps of management in order, and choose the anticoagulant",
   "Assess response, and manage acute liver failure"
  ],

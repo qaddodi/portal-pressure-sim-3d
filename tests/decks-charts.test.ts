@@ -22,7 +22,8 @@ test('slides with a chart tool get a data card and a chart visual is the centred
     d.slides.forEach((s, i) => {
       if (!hasChart(s)) return;
       charts++;
-      const pos = { stop: i + 1, beat: s.vignette || s.question ? 1 : 0 };
+      // (an ask-first slide opens on its question, a centred case card; its chart card comes with the reveal, the next beat)
+      const pos = { stop: i + 1, beat: s.vignette || s.question || (s as { interact?: unknown }).interact ? 1 : 0 };
       const v = viewAt(stops, pos);
       // a chart tool is the instrument's data card beside the words; a summary table or a chart visual is 2D's one centred panel (words 'visual', no data card beside it: c85413e)
       if (hasToolChart(s)) { assert.equal(v.data, 'ladder', `${id}/${s.id} has a data card`); assert.equal(v.words, 'teach', `${id}/${s.id}`); }

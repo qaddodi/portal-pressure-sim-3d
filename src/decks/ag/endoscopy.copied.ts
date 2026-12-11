@@ -11,10 +11,10 @@ const ENDOSCOPY_DATA: CopiedDeck = {
  "summary": "What the endoscopist sees and decides: varix size and red wale marks, the Sarin classes of gastric varices, gastropathy against GAVE, the banding " +
   "ulcer, ectopic varices, and why a varix that looks flatter under air is no better.",
  "objectives": [
-  "Distinguish a small varix (<5 mm) from a large one (≥5 mm), and read red wale marks as a separate finding",
-  "Name the Sarin classes of gastric varices and which are managed like esophageal varices",
-  "Tell portal hypertensive gastropathy from GAVE, and manage a bleeding banding ulcer or ectopic varix",
-  "Explain why a flatter varix under insufflation does not mean milder portal hypertension"
+  "Tell small (<5 mm) from large (≥5 mm) varices, and read red wale marks separately",
+  "Name the Sarin classes of gastric varices and which are managed as esophageal",
+  "Tell gastropathy from GAVE, and manage a bleeding banding ulcer or ectopic varix",
+  "Explain why a flatter varix under insufflation is not milder portal hypertension"
  ],
  "checks": [
   [

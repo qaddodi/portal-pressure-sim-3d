@@ -709,6 +709,7 @@ const ASCITES_DATA: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "asc",
+    "pv",
     "una",
     "renin",
     "he"

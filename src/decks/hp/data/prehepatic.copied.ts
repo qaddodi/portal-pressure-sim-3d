@@ -33,7 +33,7 @@ const DECK_DATA: CopiedDeck = {
  "objectives": [
   "Read acute PVT on Doppler; explain the normal HVPG and high PPG",
   "Describe cavernous transformation: varices, normal liver stiffness",
-  "Tell a bland from a tumor thrombus in cirrhosis, and do not delay anticoagulation for variceal prophylaxis"
+  "Do not delay anticoagulation in cirrhosis for variceal prophylaxis"
  ],
  "checks": [
   [
@@ -544,7 +544,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Anticoagulation",
    "site": "sin",
    "title": "Six months of anticoagulation in cirrhosis",
-   "line": "In cirrhosis, anticoagulation can recanalize the portal vein {fact:anticoagulation.within-6-months}; here the portal pressure falls to {pv}. The vein flows slower, at {pvVel}, because the cirrhotic liver resists inflow.",
+   "line": "Anticoagulation can recanalize the portal vein {fact:anticoagulation.within-6-months}; here the portal pressure falls to {pv}. The vein flows slower, at {pvVel}, because the cirrhotic liver resists inflow.",
    "notes": "Source: Baveno VIII 9.18 to 9.21. Baveno VIII advises anticoagulation for transplant candidates with any PVT (9.18), and considers it for recent partial ({fact:share.lt-50-pct} remnant lumen) or complete thrombosis of the main portal vein and for symptomatic PVT (9.19). Transplant candidates continue it until transplant; other patients receive at least six months, and long-term use is considered whether or not the vein recanalizes (9.20). If it is stopped, imaging at 1 month and then every {fact:imaging.every-3-months} looks for recurrence or progression (9.21). In the model the lumen is fully patent in cross-section at 6 months, faster than in most patients. Baveno VIII and AASLD 2024 give no recanalization rate for cirrhosis; EASL 2025 does. In a meta-analysis of 353 patients, anticoagulation gave recanalization in 71% against 42% without it, and complete recanalization in 53% against 33%, with less progression (9% against 33%); an individual-patient meta-analysis of 500 patients with mostly non-occlusive PVT gave 58% against 33%, and anticoagulation lowered all-cause mortality (subdistribution HR 0.6), independent of recanalization, which is a reason to treat. AASLD 2020 adds that PVT in cirrhosis recanalizes spontaneously in up to 40%.",
    "ask": [
     "The portal vein has recanalized after 6 months of anticoagulation in cirrhosis. Must anticoagulation be stopped?",

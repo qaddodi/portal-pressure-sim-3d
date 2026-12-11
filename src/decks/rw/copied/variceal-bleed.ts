@@ -330,7 +330,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "line": "A restrictive strategy lowered mortality at 6 weeks and the rebleeding, and the portal pressure rose only when more blood was given.",
    "notes": "Villanueva 2013 (N Engl J Med, PMID 23281973) is a randomized trial; randomization was stratified by cirrhosis. Baveno VIII 5.4 transfuses " +
      "restrictively, to a hemoglobin of {fact:hb.transfuse.target}. In Child–Pugh C the trial found no difference, so the portal-pressure mechanism, not the " +
-     "survival gain, is the point for the sickest patients. The Landmark trials talk replays this trial."
+     "survival gain, is the point for the sickest patients. The {talk:landmark-trials} talk replays this trial."
   },
   {
    "id": "donts",
