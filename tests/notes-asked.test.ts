@@ -57,7 +57,7 @@ test('the notes ask the picked questions under their slides and gather every oth
   }
 });
 
-test('the Do line names every press a slide takes beyond one Next: its case or question card, its buttons, slider, hold button, extra views, time-lapse and procedure', async () => {
+test('the Do line names every press a slide takes beyond one Next: its case, question or Your turn card, its buttons, slider, hold button, extra views, time-lapse and procedure', async () => {
   let n = 0;
   for (const d of await all()) for (const s of d.slides) {
     const line = doOf(d, s).join(' · ');
@@ -65,6 +65,9 @@ test('the Do line names every press a slide takes beyond one Next: its case or q
     if (s.vignette) want.push('Case card first');
     else if (s.question) want.push('Question card first');
     else if (s.interact) want.push('Your turn card first');
+    // (a slide that asks with an interact names its choice or its slider on the card: notes-model.ts doOf)
+    if (s.interact?.commit.kind === 'choose') want.push(`The room picks one of ${s.interact.commit.options.length} on the card`);
+    else if (s.interact?.commit.kind === 'predict') want.push('Slide to the room\'s guess on the card');
     for (const o of s.controls?.compare?.opts ?? []) want.push(o.label);
     if (s.controls?.whatIf) want.push(`Slider: ${s.controls.whatIf.label}`);
     if (s.controls?.strain) want.push(`Hold: ${s.controls.strain.label}`);

@@ -20,7 +20,7 @@ const BLEED_72H_DATA: CopiedDeck = {
   summary: "One variceal bleed hour by hour, from the door to the first week.",
   objectives: [
     "Order the first hours of care in a variceal bleed",
-    "Decide at the endoscopy who needs a transjugular intrahepatic portosystemic shunt (TIPS), and by when",
+    "Decide at the endoscopy who needs a TIPS, and by when",
     "Recognize treatment failure and what follows it",
     "Plan the first week after the bleed",
   ],
@@ -62,7 +62,7 @@ const BLEED_72H_DATA: CopiedDeck = {
       mark: { edges: ["C1a", "C1b"], label: "Bleeding varix" },
       tool: { kind: "trace", range: "beats", deltaLabel: "at the door", bp: true },
       data: "tiles",
-      tiles: ["hr", "map", "hb"],
+      tiles: ["hr", "map", "hb", "hbTo"],
       key: ["hr", "map"],
       kicker: "Hour 0",
       site: "sin",
@@ -205,8 +205,8 @@ const BLEED_72H_DATA: CopiedDeck = {
         + "events 40% against 48%. The benefit held in Child–Pugh A and B (hazard ratio 0.30) but not in C (1.04). In the liberal arm the "
         + "portal pressure gradient rose over the first 5 days; in the restrictive arm it did not. The limits: one center, and massive "
         + "bleeding was excluded. Baveno VIII 5.4 sets the target at {fact:hb.transfuse.target} and allows more for heart disease, age, "
-        + "instability or ongoing bleeding. The curve is the model, not a measurement: the same patient bled down 1.5 L and transfused up "
-        + "three units from here. The blood pressure and the portal pressure climb together.",
+        + "instability or ongoing bleeding. The curve is the model, not a measurement: the same patient bled further and transfused up three "
+        + "units from here. The blood pressure and the portal pressure climb together.",
       ask: ["Once he is stable, what hemoglobin do you aim for?", "{fact:hb.transfuse.target} (Baveno VIII 5.4; Villanueva, NEJM 2013)."],
     },
     {
@@ -492,14 +492,14 @@ const BLEED_72H_DATA: CopiedDeck = {
       vs: "first",
       rowHead: "Hour",
       of: [
-        { id: "door", kicker: "Hour 0", title: "At the door" },
-        { id: "first-hour", kicker: "Hour 1", title: "Drugs, one unit" },
-        { id: "volume", kicker: "Hour 3", title: "Second unit" },
-        { id: "scope", kicker: "Hour 10", title: "Band ligation" },
-        { id: "slot", kicker: "Hour 58", title: "Waiting for the TIPS" },
-        { id: "rebleed", kicker: "Hour 60", title: "Rebleed" },
-        { id: "salvage", kicker: "Hour 62", title: "Salvage TIPS" },
-        { id: "week", kicker: "Day 7", title: "Before discharge" },
+        { id: "door", kicker: "Hour 0", title: "At the door", note: "Hemoglobin not yet fallen" },
+        { id: "first-hour", kicker: "Hour 1", title: "Drugs, one unit", note: "Octreotide, ceftriaxone, lactulose" },
+        { id: "volume", kicker: "Hour 3", title: "Second unit", note: "Portal pressure rises with volume" },
+        { id: "scope", kicker: "Hour 10", title: "Band ligation", note: "Bleeding stopped, pressure unchanged" },
+        { id: "slot", kicker: "Hour 58", title: "Waiting for the TIPS", note: "Hemoglobin caught up" },
+        { id: "rebleed", kicker: "Hour 60", title: "Rebleed", note: "Treatment failure" },
+        { id: "salvage", kicker: "Hour 62", title: "Salvage TIPS", note: "Gradient falls, bleeding stops" },
+        { id: "week", kicker: "Day 7", title: "Before discharge", note: "Iron for the anemia" },
       ],
       kicker: "Summary",
       title: "Hour 0 to day 7",

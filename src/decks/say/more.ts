@@ -144,6 +144,8 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
   albumin: {
     ind: 'Short-term albumin has four indications: SBP, AKI beyond stage 1A, LVP, and HRS-AKI with terlipressin. He has tense ascites, so LVP comes first.',
     tap: 'Above 5 L, give {fact:albumin.lvp.dose} of albumin per liter removed. His serum albumin does not set the dose.',
+    gines: 'In 1988, 105 patients with tense ascites were tapped with or without albumin. Ask how many lost renal function or sodium without it.',
+    sort: 'In 1999, 126 patients with SBP got cefotaxime with or without albumin. Ask how many died in hospital without it.',
     long: 'Suppose his ascites keeps coming back and he cannot have a TIPS. Long-term albumin may improve ascites control; it is a weak recommendation.',
     path: 'For recurrent or refractory ascites the algorithm says TIPS. When a TIPS is not possible, long-term albumin, while transplant is discussed.',
     trials: 'ANSWER gave weekly albumin for up to {fact:diuretics.upto-18-months}; ATTIRE gave daily infusions in hospital. Ask why they disagreed: who was enrolled, how much, what was counted.',

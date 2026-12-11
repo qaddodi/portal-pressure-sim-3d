@@ -5,7 +5,7 @@ import type { CopiedSlide } from './hp/types.ts';
 
 /** hvpg eus-ladder, ncph eus-ladder */
 export const EUS_LADDER: Partial<CopiedSlide> = {
- "title": "The EUS-PPG spans the resistance that the HVPG misses",
+ "title": "What does the EUS-PPG span that the HVPG misses?",
  "line": "The HVPG is {hvpg:0}. The EUS-PPG starts in the portal vein, upstream of the resistance, and reads {eus:0}, close to the PPG of {ppg:0}.",
  "notes": "The same patient, with the three gradients side by side. The HVPG is the wedged minus the free hepatic venous pressure, so it spans the sinusoids only. " +
           "The EUS-PPG ends in the left hepatic vein, while the PPG runs on to the IVC. " +

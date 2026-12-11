@@ -5,6 +5,8 @@ export const OWN_3D_SLIDES: readonly string[] = [
   // (the trichrome teaching slides: Mohammad, 30 Nov 2026, "integrate the trichrome in some slides ... with some teaching points")
   // (PARTO and CARTO, the gastrorenal shunt's other two closures: Mohammad, 2 Dec 2026, "Yes should get everything"; folded with BATO into one slide, variants, 11 Dec 2026 deck review)
   'gastric-varices/variants',
+  // (two papers on the albumin talk's slides, Mohammad, 11 Dec 2026, "agree with all six": Gines 1988 after the tap, Sort 1999 on SBP)
+  'albumin/gines', 'albumin/sort',
   // (Sharma 2009 and Bass 2010 on the two-trial card: Mohammad, 11 Dec 2026, "sure let's do it")
   'encephalopathy/prevent',
   // (the gradients talk's opening slide and its stepped PPG measurement, moved into the HVPG talk when that talk was folded in: Mohammad, 2 Dec 2026, merge 10; tests/retired-2d.ts)
@@ -15,4 +17,6 @@ export const OWN_3D_SLIDES: readonly string[] = [
   'ascites/where', 'ascites/where-sin', 'ascites/where-fig', 'ascites/ladder',
   // (ANSWER, MACHT and ATTIRE as one slide: Mohammad, 11 Dec 2026, the deck review's heavy merges; their three 2D slides are gone from the fixture)
   'albumin/trials',
+  // (the paper cards Mohammad picked, 11 Dec 2026: Feu 1995 beside the carvedilol slide, Villanueva 2013 beside the transfusion slide, and Baveno VIII 5.32's late TIPS)
+  'next-bleed/nsbb-paper', 'variceal-bleed/blood-paper', 'variceal-bleed/late',
 ];

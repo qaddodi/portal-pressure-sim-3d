@@ -61,6 +61,8 @@ export interface Fact {
 }
 
 const B8 = 'Baveno VIII';
+/** Baveno VIII 5.32, copied from the pre-proof (read 11 Dec 2026). */
+const LATE_QUOTE = 'TIPS placement within 2 weeks in patients with Child-Pugh class C 10-13 or within 1 week in patients with Child-Pugh class B >7 with active bleeding may still provide benefit';
 /** The NSBB response rules (owner, 11 Dec 2026, two rules): a fall of this many percent before a bleed, of NSBB_FALL_AFTER_BLEED after one, or an HVPG at or under NSBB_HVPG in both. */
 const NSBB_FALL = 10, NSBB_FALL_AFTER_BLEED = 20, NSBB_HVPG = 12;
 /** Erythromycin before the endoscopy of a bleed, in minutes (Baveno VIII 5.20). */
@@ -230,6 +232,21 @@ const HAND = {
     source: { doc: B8, ref: '5.31', quote: null },
     check: 'unchecked',
     guard: ['within 72 hours'],
+  },
+  // (new in Baveno VIII, 5.32: the late window for a patient who met the preemptive criteria and was not shunted within 72 hours; LoE 4, weak recommendation)
+  'tips.late.cps-c': {
+    text: '2 weeks', value: 2, unit: 'weeks',
+    means: 'A patient who met the preemptive TIPS criteria and was not shunted within 72 hours may still benefit from a TIPS within 2 weeks if Child-Pugh class C 10 to 13.',
+    source: { doc: B8, ref: '5.32', quote: LATE_QUOTE },
+    check: 'matches-pre-proof',
+    guard: ['within 2 weeks'],
+  },
+  'tips.late.cps-b': {
+    text: '1 week', value: 1, unit: 'weeks',
+    means: 'A patient who met the preemptive TIPS criteria and was not shunted within 72 hours may still benefit from a TIPS within 1 week if Child-Pugh class B above 7 with active bleeding.',
+    source: { doc: B8, ref: '5.32', quote: LATE_QUOTE },
+    check: 'matches-pre-proof',
+    guard: ['within 1 week'],
   },
   'trial.early-tips.window': {
     text: '72 hours', value: 72, unit: 'hours',

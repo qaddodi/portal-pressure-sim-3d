@@ -573,7 +573,7 @@ const ASCITES_DATA: CopiedDeck = {
      "params": {
       "diuretics": false
      },
-     "line": "Without diuretics the kidneys keep retaining sodium and water, and the ascites stands at {asc}."
+     "line": "Without diuretics the kidney comes back into sodium balance only once the belly holds what it kept, and the ascites stands at {asc}."
     },
     {
      "label": "Diuretics",
@@ -585,12 +585,14 @@ const ASCITES_DATA: CopiedDeck = {
    ],
    "data": "tiles",
    "tiles": [
-    "asc"
+    "asc",
+    "una",
+    "renin"
    ],
    "kicker": "Treatment",
    "title": "What do diuretics do to the ascites?",
    "line": "Spironolactone with furosemide and a {fact:furosemide.dose-2-gday} sodium restriction produce a natriuresis, so less sodium and water are retained and the ascites stabilizes at {asc}.",
-   "notes": "In the model, diuretics act on the kidney's sodium balance, not on the peritoneum. Spironolactone {fact:spironolactone.dose-100-mgday}, with furosemide {fact:furosemide.dose-40-mgday} for recurrent ascites. EASL advises spironolactone alone for a first episode, adding furosemide if weight loss is slow or hyperkalemia develops. Both are increased in a 100:40 ratio to 400 and {fact:drug.dose-160-mgday}. That sodium restriction is about {fact:sodium.dose-5-g} of salt; there is no fluid restriction unless the serum sodium is <125 mEq/L. Aim for a weight loss of up to 0.5 kg/day without peripheral edema, 1 kg/day with it. Reduce or stop for AKI, a serum sodium <125 mEq/L, hepatic encephalopathy or muscle cramps. Diuresis also concentrates the ascites, so its total protein rises.",
+   "notes": "In the model, diuretics act on the kidney's sodium balance, not on the peritoneum. The kidney tiles read the end of the four weeks: without a diuretic the kidney is back in sodium balance, with the fluid it kept now in the belly; on the diuretic the ascites falls and renin stays raised, the price of the natriuresis. Spironolactone {fact:spironolactone.dose-100-mgday}, with furosemide {fact:furosemide.dose-40-mgday} for recurrent ascites. EASL advises spironolactone alone for a first episode, adding furosemide if weight loss is slow or hyperkalemia develops. Both are increased in a 100:40 ratio to 400 and {fact:drug.dose-160-mgday}. That sodium restriction is about {fact:sodium.dose-5-g} of salt; there is no fluid restriction unless the serum sodium is <125 mEq/L. Aim for a weight loss of up to 0.5 kg/day without peripheral edema, 1 kg/day with it. Reduce or stop for AKI, a serum sodium <125 mEq/L, hepatic encephalopathy or muscle cramps. Diuresis also concentrates the ascites, so its total protein rises.",
    "ask": [
     "Starting doses of spironolactone and furosemide?",
     "Spironolactone {fact:spironolactone.dose-100-mgday}, with furosemide {fact:furosemide.dose-40-mgday} for recurrent ascites; both are increased in a 100:40 ratio to 400 and {fact:drug.dose-160-mgday}."
