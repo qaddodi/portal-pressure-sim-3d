@@ -74,7 +74,9 @@ test('G1: the mesh drawn at a patient is the union of the arms that are there: e
         bite = Math.max(bite, was.p95);
       }
     }
-    assert.ok(bite > 10, `the welded skins were at most ${bite.toFixed(1)} px off at p95 (the test bites)`);
+    // (more than 10 px until 11 Dec: the longest absent stubs were the Meso-Rex bypass's, which left its hosts nearly along them; re-laid to leave them cleanly
+    //  (tests/sewn-courses.test.ts), the most any welded skin stands out is 5.9 px, past the 4 every part must bite by above)
+    assert.ok(bite > 5, `the welded skins were at most ${bite.toFixed(1)} px off at p95 (the test bites)`);
     // (the lower cava's part is judged on the IVC web: since 5 Dec 2026 Budd-Chiari keeps the lumbar vein and the portocaval shunt shut (docs/pathology-spec.md decision 5), so its cava skin is whole; the web is the patient whose cava keeps one of them)
     assert.ok(seen.includes(`ivc-web:${CAVA}`), seen.join(' '));
     assert.ok(parts >= 1, `${parts} part cases judged`);
