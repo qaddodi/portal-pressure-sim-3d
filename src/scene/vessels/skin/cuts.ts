@@ -79,7 +79,8 @@ export function armWalk(a: Pick<SkinArm, 'end' | 'side'>, tubular: number): { fr
 /** The two side arms of one vessel (a junction in the middle of a vein, spec 10.1): they run on into each other through J as ONE straight tube, so neither is "another arm" to the other's seam (the union of their capsules is the vein itself, no blend lies between them). */
 export const isThroughPair = (a: Pick<SkinArm, 'vesselId' | 'side'>, b: Pick<SkinArm, 'vesselId' | 'side'>): boolean => !!a.side && !!b.side && a.vesselId === b.vesselId && a.side.dir !== b.side.dir;
 /** Two arms of one junction that are never drawn whole together: a divided vein's cut end (`leaves`, types.ts) and the shunt it leaves for. While the shunt is in, the vein's cut end is out of
- *  the skin (the part built without it, plain.ts); while it is out, the shunt is (a side-to-side portocaval keeps its trunk whole: divide.ts certainlyDivided). So neither seam has to clear the other's capsule: the distal splenorenal shunt runs straight on from the
+ *  the skin (the part built without it, plain.ts); while it is out, the shunt is (a side-to-side portocaval keeps its trunk whole: divide.ts certainlyDivided).
+ *  So neither seam has to clear the other's capsule: the distal splenorenal shunt runs straight on from the
  *  splenic vein along the line of the divided stretch it stands for (owner's pick, 11 Dec, "Shorter stump, smooth run-on"). */
 export const neverTogether = (a: Pick<SkinArm, 'vesselId' | 'leaves'>, b: Pick<SkinArm, 'vesselId' | 'leaves'>): boolean =>
   (!!a.leaves && a.leaves === b.vesselId && certainlyDivided(a.leaves, a.vesselId)) || (!!b.leaves && b.leaves === a.vesselId && certainlyDivided(b.leaves, b.vesselId));

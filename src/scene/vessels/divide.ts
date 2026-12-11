@@ -54,7 +54,14 @@ export function clearArc(vcur: readonly Pt[], scur: readonly Pt[], need: number)
 }
 const lengthOf = (c: readonly Pt[]): number => { let s = 0; for (let i = 1; i < c.length; i++) s += Math.hypot(c[i]![0] - c[i - 1]![0], c[i]![1] - c[i - 1]![1]); return s; };
 
-export interface Divide { /** the divided stretch, 2D units, whole */ cut: number; /** the tie's place from the vein's start */ tie: number; /** the stump's round end: a quarter circle over one radius from the cut */ cap: number }
+export interface Divide {
+  /** the divided stretch, 2D units, whole */
+  cut: number;
+  /** the tie's place from the vein's start */
+  tie: number;
+  /** the stump's round end: a quarter circle over one radius from the cut */
+  cap: number;
+}
 const memo = new Map<string, Divide | null>();
 /** The cut a vein takes when its shunt is wholly drawn: as long as the vein is wide (2.2 widths and the outline), and at least the stretch where it still lies against what it is cut from (the
  *  shunt, or the
