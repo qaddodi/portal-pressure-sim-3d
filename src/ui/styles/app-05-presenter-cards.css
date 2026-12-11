@@ -226,16 +226,16 @@
    never under 12, so they never read larger than the words (they had kept 14 px while a tight slide's words went to 12) nor
    smaller than the usual size's 14 px at a larger text size.) */
 /* (each chip is --hit tall on the screen after the row's zoom, --abz: 44 px on touch, 36 with a mouse; 4 Dec UI review K-01) */
-.pz.stack .pz-text > .pz-ab { --abz: min(1, max(calc(var(--pz-fit, 1) * 13 / 14 / .8), calc(12 / 14))); zoom: var(--abz); }
+.pz.stack .pz-text > .pz-ab, .pz.stack .pz-text > .pz-abg > .pz-ab { --abz: min(1, max(calc(var(--pz-fit, 1) * 13 / 14 / .8), calc(12 / 14))); zoom: var(--abz); }
 /* (A phone on its side: the same one row at the roles' own size, not the side panel's 1.4x words, which set the lens buttons
    at 16.8 px in two rows of two on an 844x390 screen.) */
 .pz.low .pz-ab { --s-lab: calc(var(--t-lab) * var(--ts, 1)); --s-body: calc(var(--t-body) * var(--ts, 1)); }
 .pz.low .pz-abb { font-size: max(var(--s-lab), var(--t-body)); min-height: calc(var(--hit) / var(--abz, 1)); padding: .4em .6em; white-space: nowrap; }
-.pz.low .pz-text > .pz-ab { --abz: min(1, max(calc(var(--pz-fit, 1) * 13 / 14 / .8), calc(12 / 14))); zoom: var(--abz); }   /* (as upright: 14 px at Regular, 13 at Compact, never under 12 px on the screen) */
+.pz.low .pz-text > .pz-ab, .pz.low .pz-text > .pz-abg > .pz-ab { --abz: min(1, max(calc(var(--pz-fit, 1) * 13 / 14 / .8), calc(12 / 14))); zoom: var(--abz); }   /* (as upright: 14 px at Regular, 13 at Compact, never under 12 px on the screen) */
 @media (max-width: 359px) {
   /* (a 320 px card fitted smaller keeps its buttons at 12 px on the screen (they had been 9.6): the row zooms no smaller than
      that, and its height is set to what it was at the card's zoom, so the card, the figure above it and the credit stay put) */
-  .pz.stack .pz-text > .pz-ab { --abz: max(var(--pz-fit, 1), calc(1 / var(--ts, 1))); zoom: var(--abz); padding: calc(3px * var(--pz-fit, 1) / var(--abz)) 3px; }
+  .pz.stack .pz-text > .pz-ab, .pz.stack .pz-text > .pz-abg > .pz-ab { --abz: max(var(--pz-fit, 1), calc(1 / var(--ts, 1))); zoom: var(--abz); padding: calc(3px * var(--pz-fit, 1) / var(--abz)) 3px; }
   .pz.stack .pz-abb { font-size: var(--s-lab); min-height: calc(var(--hit) / var(--abz)); padding-block: 0; }   /* (its gap above the pill in its own zoom) */
 }
 /* A what-if is the one slider row (slider-row.css, Mohammad's pick U1, 1 Dec 2026): "What if" and its name, a 140 px track, the value. It sits on the card with no box of its own. */

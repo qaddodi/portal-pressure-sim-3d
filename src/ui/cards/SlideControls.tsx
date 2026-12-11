@@ -11,6 +11,7 @@ import { useVariant } from '../talk/variant-words.ts';
 import { useStates } from '../../decks/hp/calc.ts';
 import { SliderRow } from '../controls/SliderRow.tsx';
 import { midSentence } from './what-if-name.ts';
+import { choiceNoun } from '../../decks/choice-nouns.ts';
 
 /** 2D shows no scale pill (Anatomy, Lobule, Sinusoid) in a talk; kept off here the same. */
 export const SCALE_PILL = false;
@@ -63,7 +64,9 @@ function Compare({ slide, deck, i }: { slide: Slide; deck: Deck; i: number }) {
   // a slide shown again starts with its own words and its own button
   useEffect(() => { setOn(own); useVariant.getState().set(`${deck.id}/${slide.id}`, null); }, [slide.id, own, deck.id]);
   const row = useChoiceRowFit<HTMLDivElement>([slide.id, opts]);
-  return (
+  // the noun above the row says what the buttons change (B3, docs/approved/choice-noun.md): noun and row are one group, so the row's fit and zoom rules stay on the row alone
+  const noun = choiceNoun(deck.id, slide.id);
+  const buttons = (
     <div ref={row} className="pz-ab" role="group" aria-label={name}>
       {opts.map((o, k) => (
         <button key={k} type="button" className="pz-abb" aria-pressed={on === k} {...(o.short ? { 'data-full': o.label, 'data-short': o.short, 'aria-label': o.label, title: o.label } : {})}
@@ -71,6 +74,7 @@ function Compare({ slide, deck, i }: { slide: Slide; deck: Deck; i: number }) {
       ))}
     </div>
   );
+  return noun ? <div className="pz-abg"><p className="pz-ab-k" aria-hidden="true">{noun}</p>{buttons}</div> : buttons;
 }
 
 function WhatIf({ slide, deck, i }: { slide: Slide; deck: Deck; i: number }) {

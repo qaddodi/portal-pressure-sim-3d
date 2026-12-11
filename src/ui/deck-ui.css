@@ -308,6 +308,10 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):first-child { display: none; }
 body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
 .deck-ui .pz-zbtn { pointer-events: auto; }
 
+/* The noun above a row of choices (Mohammad, 11 Dec 2026, B3 pick A; docs/approved/choice-noun.md): a noun and its row are one group in the card's column (the column's gap stays between groups, 6 px
+   inside this one): the noun in the caption role, the quiet ink, centred over the row as the row is centred, plain words (no box, no tag, no underline). The row keeps its own fit and zoom rules. */
+.pz-text > .pz-abg { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); min-width: 0; }
+.pz-abg > .pz-ab-k { margin: 0; max-width: 100%; text-align: center; font: 500 var(--t-cap) / 1.2 var(--font-ui); color: var(--text-3); }
 /* A row of choices is one row (2D presenter-ladders.js abShort, src/ui/cards/ab-short.ts): where the full names would wrap, each button that has a compact label shows it instead (the full name stays its accessible name and tooltip). */
 .pz-abb .ab-s { display: none; }
 .pz-ab[data-compact] .pz-abb .ab-f { display: none; }
