@@ -84,9 +84,10 @@ const TEN_YEARS_DATA: CopiedDeck = {
    ],
    "kicker": "Year 0",
    "site": "sin",
-   "title": "Year 0: cirrhosis, but not yet CSPH",
+   "title": "Year 0: carvedilol now?",
    "cite": "Baveno VIII 3.16",
    "vignette": "A 56-year-old man with type 2 diabetes and a BMI of 28 has a nodular liver on an ultrasound done for gallstones. He feels well, and his platelets are 155K.",
+   "caseQ": "His HVPG excludes CSPH. Does he need carvedilol?",
    "line": "His HVPG is {hvpg}, not {fact:csph.hvpg|pill}: no beta-blocker yet. He starts weight loss, glycemic control and ultrasound surveillance for hepatocellular carcinoma every {fact:surveillance.every-6-months}.",
    "notes": "In compensated cirrhosis without clinically significant portal hypertension, Baveno VIII advises against a beta-blocker to prevent decompensation (3.16). His liver stiffness (LSM) and platelets are in the indeterminate zone, shown as the ring on the plane in the data card, so HVPG measurement decides. HVPG = WHVP − FHVP (wedged minus free hepatic venous pressure). An HVPG {fact:hvpg.gt-5-mmhg} is portal hypertension; {fact:hvpg.ge-10-mmhg} is clinically significant (CSPH), where varices and decompensation become possible, and the risk rises with the gradient. HVPG measurement is the reference standard but invasive, so most centers reserve it for trials, uncertain cases and evaluation before liver resection. The weight-loss target is {fact:share.ge-7-to-10-pct}, with control of lipids and alcohol abstinence as well. HCC surveillance, with or without AFP, begins at the diagnosis of cirrhosis and continues indefinitely. In this case the injury is never removed, so every later step over the next ten years can be shown in the same man. Fibrosis advances steadily in the model; nothing else changes until carvedilol.",
    "ask": [
@@ -113,7 +114,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    ],
    "kicker": "Year 0",
    "site": "sin",
-   "title": "He starts at the first of four stages",
+   "title": "Where does he start on the four stages?",
    "line": "An LSM of {lsm} indicates cACLD, and with no decompensation he is compensated. His HVPG of {hvpg} does not meet {fact:csph.hvpg|pill}, so the second stage is still ahead.",
    "notes": "Source: Baveno VIII Fig. 2, 1.16, 3.1, 3.2, 4.1. The cACLD thresholds are an LSM {fact:lsm.ge-10-kpa} (suggested) and {fact:lsm.ge-15-kpa} (indicated). The second stage, cACLD with CSPH, is shown by LSM, a validated model, varices, collaterals or the HVPG. Ascites, bleeding or overt encephalopathy is the first decompensation (3.3), and a second decompensating event, rebleeding, recurrent OHE, or after ascites ≥3 large-volume paracenteses within {fact:rebleeding.within-1-year}, SBP or HRS-AKI, is further decompensation (4.1). This man passes through all four stages: CSPH at year 2, ascites at year 6, and the variceal bleeds of years 8 and 9. Each stage changes the guideline recommendations, and the later slides take them in turn.",
    "ask": [
@@ -146,7 +147,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "delta": "d0",
    "kicker": "Year 2",
    "site": "sin",
-   "title": "Year 2: the LSM rules in CSPH",
+   "title": "Year 2: catheter or carvedilol?",
    "cite": "Baveno VIII 1.16",
    "line": "In non-obese MASLD, an LSM of {lsm} meets the {fact:lsm.rulein|pill} rule, and with platelets of {plt}, CSPH is ruled in without HVPG measurement. Start carvedilol.",
    "notes": "That rule (Baveno VIII 1.16b) holds in viral and alcohol-associated disease and in non-obese MASLD, meaning a BMI <30. In MASLD with obesity it does not apply, and ANTICIPATE-NASH, which adds the BMI, decides. Between 15 and 25 kPa the LSM alone does not decide. Baveno VIII calls CSPH present when a validated model (ANTICIPATE, or ANTICIPATE-NASH in MASLD, built on LSM, platelet count and BMI) puts its probability at {fact:anticipate.ge-75-pct} (1.16a), or when the spleen stiffness (SSM) with the 100 Hz probe is {fact:ssm.rulein}. In the simulation, the HVPG has risen above {fact:hvpg.above-12-mmhg} over two years. LSM and platelet count are inexpensive and repeatable, which is why they are used to follow patients between HVPG measurements. (Baveno VIII 1.15, 1.16.)",
@@ -174,7 +175,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "delta": "d0",
    "kicker": "Year 2",
    "site": "sin",
-   "title": "Year 2: HVPG measurement confirms CSPH",
+   "title": "Year 2: what does the HVPG add?",
    "line": "Measured here to follow carvedilol, the HVPG is {hvpg}, up from {hvpg@d0} at diagnosis and past the {fact:csph.hvpg|pill} where CSPH begins. Varices and decompensation are now possible.",
    "notes": "Here the HVPG is measured as well, as in a study, to show the effect of carvedilol on it; in practice the LSM and platelets were enough to start carvedilol. From about 12 mmHg the risk of variceal bleeding climbs, and the risk of ascites and other decompensation rises with each mmHg. Repeat HVPG measurements are not routine; in practice LSM, platelet count and endoscopy track this rise, and grade 1 ascites, seen only on ultrasound, may already be present without constituting decompensation.",
    "ask": [
@@ -208,7 +209,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "hvpgResp": "y2-hvpg",
    "kicker": "Year 2",
    "site": "sin",
-   "title": "Carvedilol at CSPH prevents decompensation",
+   "title": "Year 2: what does carvedilol do to his HVPG?",
    "cite": "Baveno VIII 3.15",
    "line": "Baveno VIII recommends carvedilol at CSPH to prevent decompensation. His HVPG falls to {hvpg}; a response is {fact:nsbb.response}.",
    "notes": "Carvedilol lowers both portal inflow and intrahepatic resistance, so it lowers the HVPG more than propranolol. Baveno VIII prefers it in compensated cirrhosis with CSPH (3.15), as in the PREDESCI trial, and it replaces the screening endoscopy for most patients who take it. The dose is titrated ({fact:drug.dose-6p25-mg}, then {fact:drug.dose-12p5-mgday}), keeping systolic blood pressure {fact:pressure.gt-90-mmhg}. The tile shows the percent fall from the previous measurement.",
@@ -315,7 +316,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "delta": "ascites",
    "kicker": "Year 6",
    "site": "sin",
-   "title": "Add diuretics and less salt; continue carvedilol",
+   "title": "Year 6: what else today?",
    "line": "Diuretics and less sodium reduce the ascites to {asc}. Keep carvedilol unless systolic stays {fact:carvedilol.hold.sbp} or MAP {fact:carvedilol.hold.map}, or HRS-AKI develops.",
    "notes": "Ascites with varices is a reason to keep carvedilol, not to stop it: Baveno VIII 4.4 recommends it to prevent a first bleed and to lower the risk of ascites complications. Carvedilol is also reduced or stopped for a MAP {fact:carvedilol.hold.map}, and restarted when these problems resolve. (Baveno VIII 4.4, 4.6.)",
    "ask": [
@@ -399,7 +400,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "delta": "bleed",
    "kicker": "Year 8",
    "site": "sin",
-   "title": "Carvedilol with banding until variceal eradication",
+   "title": "Year 8: what prevents the next bleed?",
    "line": "Carvedilol keeps the HVPG at {hvpg}, and three banding sessions reduce the varix to {varix}.",
    "notes": "Banding obliterates the varices but leaves portal pressure unchanged; carvedilol lowers portal pressure but leaves the varices. Baveno VIII 4.8 combines them as first-line secondary prophylaxis, with carvedilol preferred, whether or not the patient was taking carvedilol before the bleed. Banding is repeated {fact:bleed.evl.interval} until eradication.",
    "ask": [
@@ -429,7 +430,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    },
    "kicker": "Year 8",
    "site": "sin",
-   "title": "The bleed is not his only decompensating event",
+   "title": "Is the bleed his only decompensating event?",
    "line": "The algorithm first asks whether the bleed is the only decompensating event. He developed ascites at year 6, so TIPS and transplant may be considered alongside carvedilol and banding.",
    "notes": "Source: Baveno VIII 4.8 to 4.10, for a patient recovering from an esophageal variceal bleed who is not a candidate for rescue or preemptive TIPS, as he is not. If the bleed is the only decompensation, carvedilol with banding is first-line, and either is given alone if he cannot have both (4.8, 4.9). His branch, a bleed after another decompensating event, is 4.10 (weak). The transplant referral of year 6 becomes more pressing. TIPS is considered if he rebleeds on both, as he does at year 9.",
    "ask": [
@@ -494,7 +495,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "delta": "rebleed",
    "kicker": "Year 9",
    "site": "sin",
-   "title": "TIPS when secondary prophylaxis fails",
+   "title": "Year 9: what lowers the pressure further?",
    "line": "A covered TIPS lowers the gradient, now the portosystemic gradient (PSG), to {ppg}. The cost: most portal blood now bypasses the liver, and liver blood flow, {liver}, is mostly arterial.",
    "notes": "Baveno VIII advises considering a TIPS for bleeding despite secondary prophylaxis with carvedilol and banding (4.13). The stent creates a channel from the portal vein to a hepatic vein, so the gradient falls below the level at which varices bleed. The portal blood that bypasses the liver also carries a risk of hepatic encephalopathy.",
    "ask": [
@@ -562,7 +563,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    },
    "kicker": "Year 9",
    "site": "sin",
-   "title": "Treat the precipitant and lactulose together; reduce the stent last",
+   "title": "Year 9: what comes first for the encephalopathy?",
    "line": "Look for infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia and treat them while giving lactulose. Add rifaximin after a recurrence. If HE recurs or persists despite these measures, a large spontaneous shunt can be embolized or the stent reduced or occluded.",
    "notes": "The shunt and stent step is Baveno VIII 6.17. Before an elective TIPS, rifaximin should be considered (6.16). TIPS reduction is last because it reverses part of the portal decompression.",
    "ask": [
@@ -599,7 +600,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    },
    "kicker": "Year 9",
    "site": "sin",
-   "title": "A TIPS that ends the bleeding is not recompensation",
+   "title": "A year without bleeding: has he recompensated?",
    "line": "After TIPS, recompensation (7.8) also requires removal of the cause, no ascites or HE off treatment and no rebleeding for {fact:interval.gt-6-months} in a row, and Child–Pugh A5 or A6.",
    "notes": "The full criteria are those of Baveno VIII 7.4. Ascites cleared by the TIPS alone, or no recurrent variceal bleeding alone, is not evidence of recompensation. 7.7 adds that a patient free of encephalopathy only because of lactulose, rifaximin or LOLA has not recompensated either. This man has had no rebleeding since TIPS, but he needed treatment for hepatic encephalopathy (7.4).",
    "ask": [
@@ -661,7 +662,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    },
    "kicker": "Year 10",
    "site": "sin",
-   "title": "He ends at the fourth of four stages",
+   "title": "Where does he end?",
    "line": "He began at stage 1 of the four, compensated. Ascites, two variceal bleeds and hepatic encephalopathy have taken him to stage 4, further decompensation, where Baveno VIII recommends transplant evaluation.",
    "notes": "Source: Baveno VIII Fig. 2, 4.1, 6.1. The same chart as at year 0, with the last stage lit. Further decompensation (4.1) is a second decompensating event (ascites, bleeding, OHE or jaundice); after a first ascites, also ≥3 large-volume paracenteses within {fact:figure.within-1-year}, SBP or HRS-AKI; after a variceal bleed, rebleeding; after OHE, recurrent OHE. It carries a higher mortality than the first decompensation; the transplant evaluation is statement 6.1. Each treatment over the ten years lowered portal pressure for a time; none moved him back a stage, and the cause was never removed. A patient who recompensates can move back (7.4), which this man did not.",
    "ask": [

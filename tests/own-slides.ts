@@ -17,4 +17,6 @@ export const OWN_3D_SLIDES: readonly string[] = [
   'ascites/where', 'ascites/where-sin', 'ascites/where-fig', 'ascites/ladder',
   // (ANSWER, MACHT and ATTIRE as one slide: Mohammad, 11 Dec 2026, the deck review's heavy merges; their three 2D slides are gone from the fixture)
   'albumin/trials',
+  // (the paper cards Mohammad picked, 11 Dec 2026: Feu 1995 beside the carvedilol slide, Villanueva 2013 beside the transfusion slide, and Baveno VIII 5.32's late TIPS)
+  'next-bleed/nsbb-paper', 'variceal-bleed/blood-paper', 'variceal-bleed/late',
 ];
