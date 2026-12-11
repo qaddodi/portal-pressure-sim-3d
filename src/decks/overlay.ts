@@ -171,7 +171,7 @@ export const splitPages = (): Readonly<Record<string, number>> => {
 export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'albumin/path': 'For refractory ascites, the algorithm recommends a TIPS',
   'albumin/path-2': 'When a TIPS is not possible',
-  'ascites/path-asc-2': 'Without a TIPS, the algorithm takes other branches',
+  'ascites/path-asc-2': 'What if a TIPS is not possible?',
   'carvedilol/ascites-2': 'When to reduce or stop carvedilol',
   'day/breath-2': 'Breathing moves the portal pressure, not the HVPG',
   'gastric-varices/brto-2': 'What do we watch for after BRTO?',
