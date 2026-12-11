@@ -19,9 +19,9 @@ export async function syncYours(records: unknown[] = list()): Promise<void> {
   await engine().request({ type: 'yours', list: records });
   told = sig;
 }
-/** Save the scenario (family f at settings p, made from `readings`) as a patient of this device and tell the engine. Returns its record, or null when the model cannot make it. */
-export async function keepYours(f: string, p: unknown, readings: unknown): Promise<Rec | null> {
-  const { list: all, rec } = saveYours(f, p, readings) as { list: unknown[]; rec: Rec | null };
+/** Save the scenario (family f at settings p, made from `readings`, then `steps`) as a patient of this device and tell the engine. Returns its record, or null when the model cannot make it. */
+export async function keepYours(f: string, p: unknown, readings: unknown, steps: unknown[] = []): Promise<Rec | null> {
+  const { list: all, rec } = saveYours(f, p, readings, steps) as { list: unknown[]; rec: Rec | null };
   if (!rec) return null;
   await syncYours(all);
   return rec;
