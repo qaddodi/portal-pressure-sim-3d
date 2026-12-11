@@ -1,6 +1,7 @@
 // The noun above every row of choices on a slide card (Mohammad, 11 Dec 2026, outside review B3, pick A: a short noun centred over the row, "Beta-blocker response" over None / Usual /
-// Strong; then "1. All 69 rows, drafted words" for the rest). One entry per compare row of every talk, keyed "deck/slide"; tests/choice-nouns.test.ts fails a row with no noun and a noun with
-// no row. The words are US physician voice, one to three words, never the buttons' own words repeated (a noun names what the buttons change).
+// Strong; then "1. All 69 rows, drafted words" for the rest). One entry per compare row of every talk, keyed "deck/slide" as the deck holds the slide before it is cut into parts.
+// decks/overlay/controls.ts lays each onto its slide as `compareNoun`, decks/controls.ts carries it in the row's own data (`compare.noun`), and the card reads it from there.
+// tests/choice-nouns.test.ts fails a row with no noun and a noun with no row. The words are US physician voice, one to three words, never the buttons' own words repeated.
 export const CHOICE_NOUNS: Readonly<Record<string, string>> = {
   'albumin/tap': 'Albumin',
   'albumin/long': 'Treatment',
@@ -12,17 +13,17 @@ export const CHOICE_NOUNS: Readonly<Record<string, string>> = {
   'carvedilol/start': 'Beta-blocker response',
   'cause-treated/year2-lobule': 'Timing',
   'circuit/resist': 'Drug',
-  'day/breath-2': 'Breathing',
+  'day/breath': 'Breathing',
   'encephalopathy/tips': 'Stent diameter',
   'endoscopy/size': 'Varix size',
   'endoscopy/red': 'Finding',
   'gastric-varices/splenectomy': 'Spleen',
   'kidney/two': 'Cause',
-  'kidney/carv-2': 'Drug',
+  'kidney/carv': 'Drug',
   'kidney/terli': 'Drug',
   'landmark-trials/predesci-test': 'Beta-blocker response',
-  'landmark-trials/predesci-arms-2': 'Treatment',
-  'landmark-trials/transfusion-arms-2': 'Transfusion',
+  'landmark-trials/predesci-arms': 'Treatment',
+  'landmark-trials/transfusion-arms': 'Transfusion',
   'landmark-trials/earlytips': 'Treatment',
   'landmark-trials/covered-arms': 'Treatment',
   'landmark-trials/rifaximin': 'Timing',
@@ -47,7 +48,7 @@ export const CHOICE_NOUNS: Readonly<Record<string, string>> = {
   'tipping/infection': 'Treatment',
   'tips-candidacy/reserve': 'Fibrosis',
   'tips-complete/path': 'Stent',
-  'tips-complete/waist-2': 'Waist',
+  'tips-complete/waist': 'Waist',
   'tips-complete/reduce': 'Stent size',
   'tips-complete/dips': 'Shunt',
   'tips-complete/gastric': 'Procedure',
@@ -56,7 +57,7 @@ export const CHOICE_NOUNS: Readonly<Record<string, string>> = {
   'tips-doppler/narrow': 'Sample site',
   'tips-doppler/fix': 'Stent',
   'treatment/carv-sin': 'Drug',
-  'treatment/terli-2': 'Drug',
+  'treatment/terli': 'Drug',
   'treatment/schisto': 'Drug',
   'two-inflows/meet': 'Color',
   'two-inflows/clot': 'Color',
@@ -72,6 +73,3 @@ export const CHOICE_NOUNS: Readonly<Record<string, string>> = {
   'where-resistance/doppler': 'Case',
   'where-resistance/causes': 'Cause',
 };
-
-/** the noun a slide's compare row wears, or undefined for a slide with none (a row that is not a compare row) */
-export const choiceNoun = (deckId: string, slideId: string): string | undefined => CHOICE_NOUNS[`${deckId}/${slideId}`];

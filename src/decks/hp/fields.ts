@@ -20,7 +20,7 @@ export const FIELD_HOME: Record<string, FieldHome> = {
   // the data card and the controls on the teaching card
   visual: 'slide', tool: 'slide', lapse: 'slide', cath: 'slide', beats: 'slide',
   data: 'slide', tiles: 'slide', key: 'slide', delta: 'slide',
-  compare: 'slide', whatIf: 'slide', response: 'slide', hvpgResp: 'slide', hvpgRule: 'slide', scales: 'slide',
+  compare: 'slide', compareNoun: 'slide', whatIf: 'slide', response: 'slide', hvpgResp: 'slide', hvpgRule: 'slide', scales: 'slide',
   // (the response buttons' own gains and lines, decks/overlay/controls.ts)
   responseGains: 'slide', responseLines: 'slide',
   cols: 'slide', of: 'slide', vs: 'slide', asc: 'slide', rowHead: 'slide', foot: 'slide', note: 'slide', calm: 'slide', focusRow: 'slide', window: 'slide',
@@ -47,6 +47,8 @@ export const SLIDE_PROP: Record<string, string> = {
   compare: 'controls', whatIf: 'controls', response: 'controls', hvpgResp: 'tiles', hvpgRule: 'tiles', scales: 'controls', responseGains: 'controls', responseLines: 'controls',
   cols: 'table', of: 'table', vs: 'table', asc: 'table', rowHead: 'table', foot: 'table', note: 'table', calm: 'table', focusRow: 'table', window: 'table',
   ask: 'ask',
+  // (the noun over a compare row rides in the row's own data: decks/controls.ts compareOf)
+  compareNoun: 'controls',
 };
 
 /** The fields of a slide that no home in FIELD_HOME names (empty: every field of the slide is one the app knows what to do with). */

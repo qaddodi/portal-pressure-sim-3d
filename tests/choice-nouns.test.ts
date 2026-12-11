@@ -8,7 +8,7 @@ import { renderToString } from 'react-dom/server';
 import { createServer, type Plugin } from 'vite';
 import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
-import { CHOICE_NOUNS, choiceNoun } from '../src/decks/choice-nouns.ts';
+import { CHOICE_NOUNS } from '../src/decks/overlay/choice-nouns.ts';
 import type { Deck } from '../src/decks/schema.ts';
 
 const decks: Deck[] = [];
@@ -16,17 +16,21 @@ for (const d of UI.decks) { const deck = await loadBuiltin(d.id); if (deck) deck
 const rows: { key: string; deck: Deck; slide: Deck['slides'][number] }[] = [];
 for (const deck of decks) for (const slide of deck.slides) if (slide.controls?.compare) rows.push({ key: `${deck.id}/${slide.id}`, deck, slide });
 
+// (a slide cut into parts keeps its row on the last part, `-2`; the table is keyed by the slide as the deck holds it, before the cut)
+const base = (key: string): string => (key in CHOICE_NOUNS ? key : key.replace(/-\d+$/, ''));
+
 test('every compare row of every talk has a noun, and every noun has a row', () => {
   assert.ok(rows.length >= 69, `${rows.length} rows of choices`);
-  const missing = rows.filter((r) => !CHOICE_NOUNS[r.key]).map((r) => r.key);
+  const missing = rows.filter((r) => !r.slide.controls!.compare!.noun).map((r) => r.key);
   assert.deepEqual(missing, [], 'a row of choices with no noun above it');
-  const have = new Set(rows.map((r) => r.key));
+  assert.deepEqual(rows.filter((r) => r.slide.controls!.compare!.noun !== CHOICE_NOUNS[base(r.key)]).map((r) => r.key), [], 'the slide carries the overlay\'s noun');
+  const have = new Set(rows.map((r) => base(r.key)));
   assert.deepEqual(Object.keys(CHOICE_NOUNS).filter((k) => !have.has(k)), [], 'a noun for a slide that has no row of choices (renamed or removed?)');
 });
 
 test('a noun is one to three plain words, never one of its own buttons, and the response rows say what they are', () => {
   for (const r of rows) {
-    const noun = choiceNoun(r.deck.id, r.slide.id)!;
+    const noun = r.slide.controls!.compare!.noun!;
     assert.match(noun, /^[A-Z][A-Za-z-]*( [A-Za-z-]+){0,2}$/, `${r.key}: "${noun}" is one to three words, capitalised at the start, no stops or symbols`);
     for (const o of r.slide.controls!.compare!.opts) for (const w of [o.label, o.short ?? '']) assert.notEqual(noun.toLowerCase(), w.toLowerCase(), `${r.key}: the noun "${noun}" repeats its own button`);
     if (r.slide.controls!.compare!.name.startsWith('Change how well')) assert.equal(noun, 'Beta-blocker response', `${r.key}: the response row`);
@@ -63,7 +67,7 @@ test('the card of every compare row renders with its noun in the row\'s group, b
           useUi.setState({ pos: { stop: at, beat } });
           const html = renderToString(createElement(CardLayer, { deck: r.deck }));
           const m = html.match(/<div class="pz-abg"><p class="pz-ab-k"[^>]*>([^<]*)<\/p><div[^>]*class="pz-ab"/);
-          if (m) { ok = m[1] === CHOICE_NOUNS[r.key]; seen++; if (ok) break; }
+          if (m) { ok = m[1] === CHOICE_NOUNS[base(r.key)]; seen++; if (ok) break; }
         }
         if (!ok) bad.push(`${r.key} (${size.name})`);
       }
