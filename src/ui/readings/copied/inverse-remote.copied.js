@@ -1,71 +1,180 @@
 // Copied from the 2D app (src/ui/inverse-remote.js). Only the import addresses differ. Kept here since 28 Nov 2026: edit this file directly.
-// Work backward as the screen sees it: the search over the shipped library at once (ranking the 537 library patients is a few milliseconds, so
-// it runs on the page at every reading typed) and the live refinement in its worker (inverse-worker.js) adding patients near the best fits,
-// round by round, until the best score stops moving. The same calls whether or not a worker could be made:
+// Work backward as the screen sees it: the search over the shipped library at once (ranking the library's patients is a few milliseconds, so
+// it runs on the page at every reading typed) and the live refinement, which adds patients near the best fits round by round until the best score stops moving.
+// The same calls whether or not a worker could be made:
 //   peek(raw)      the ranking of these readings now, nothing started (a screen asks it at every key typed)
 //   set(raw)       the readings now entered: ranks at once and starts a refinement; returns the result
 //   result()       the latest ranking (library and everything refined so far)
 //   status()       'idle' | 'refining' | 'done' | 'library' (no worker, or it failed: the ranking is the grid's, and says so)
-// The worker is made when the first refinement is asked for (a person has entered enough readings), never before: opening the screen costs nothing.
 //   progress()     { round, rounds } while refining
 //   on(fn)         fn(result) after each round; returns the off function
-//   dispose()      ends the worker
-// A reply to an older request is dropped, a refinement that has been silent for REFINE_TIMEOUT_MS is given up (the worker ended, the ranking
+//   dispose()      ends the workers
+//   held()         how many patients the table holds (the library and every one run since): for the test that checks no runner's row is lost
+// The workers are made when the first refinement is asked for (a person has entered enough readings), never before: opening the screen costs nothing.
+// A reply to an older request is kept as a fact but moves no progress, a refinement that has been silent for REFINE_TIMEOUT_MS is given up (the ranking
 // stays the grid's plus what came back), and nothing here ever blocks the page.
-import { rank, pointsOf, normalise, rawOf, MIN_READINGS, REFINE_ROUNDS as ROUNDS } from '../../../engine/hales/portal/inverse.js';
+//
+// Where the fit runs (11 Dec 2026, the fit redesign): a round's patients (up to STEP_SCALES step lengths per family, each independent of the others) run in
+// parallel on a pool of identical runner workers (inverse-worker.js, poolSize: one fewer than the cores, one to four), so a round takes about 1/N of the time.
+// The deciding (rank, refinePoints, the stent seeds, the early stop) runs here on the page, not in a worker of its own: it is a few milliseconds a round, the
+// page already holds the one table of patients (so a patient a worker held and the page lacked can no longer happen), and iOS Safari has had no workers made
+// inside workers until recently, so an orchestrator worker could not own the runners there. Each runner holds one patient at a time; the rest wait in the
+// queue here, so a new request drops the waiting ones at once and only waits for those already running (a run cannot be stopped midway; its row is kept).
+import { rank, refinePoints, seedPoints, hasStentPoints, pointsOf, normalise, rawOf, MIN_READINGS,
+  REFINE_ROUNDS as ROUNDS, REFINE_PER_ROUND as PER_ROUND } from '../../../engine/hales/portal/inverse.js';
 import { LIBRARY } from '../../../engine/hales/portal/inverse-library.js';
 import { keyOf } from '../../../engine/hales/portal/inverse-families.js';
 
 export const REFINE_TIMEOUT_MS = 40000;
+/** Three rounds in a row that move the best score by less than EARLY_STOP end the fit (review E11). */
+export const EARLY_STOP = 0.2;
+export const STALLED = 3;
+/** The stent seed patients appear in lots of this many as they come. */
+export const SEED_LOT = 8;
+/** How many runners: one core is left to the page and the live figure's engine worker; at most four (a phone's memory holds an engine in each). */
+export const poolSize = (cores) => Math.min(4, Math.max(1, (cores || 2) - 1));
+/** Whether these readings ask for the hepatic artery's beat (it costs every run a tenth of a second, so it runs only when an artery velocity is entered). */
+export const needsArtery = (readings) => 'haPsv' in readings || 'haEdv' in readings;
 
-/** `makeWorker()` returns the worker (the module that holds the URL builds it, so the bundle can point it at its file). */
-export function createInverseRemote(makeWorker, { setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
+/** `makeWorker()` returns one runner worker (the module that holds the URL builds it, so the bundle can point it at its file); it is called once per runner. */
+export function createInverseRemote(makeWorker, { setTimer = setTimeout, clearTimer = clearTimeout, size = poolSize(globalThis.navigator?.hardwareConcurrency) } = {}) {
   const points = new Map(pointsOf(LIBRARY).map((pt) => [keyOf(pt.f, pt.p), pt]));
-  let w = null, state = typeof Worker === 'function' && makeWorker ? 'idle' : 'library', seq = 0, res = rank({}, []), raw = {}, round = 0, timer = null;
+  // (The patients run without the artery's beat: their artery velocities are null, so a ranking with an artery velocity entered leaves them out and the fit runs them again with it.)
+  const bare = new Set();
+  let pool = null, state = typeof Worker === 'function' && makeWorker ? 'idle' : 'library', seq = 0, res = rank({}, []), raw = {}, round = 0, timer = null;
+  // The patients waiting for a runner ({ key, f, p, artery, seq }), the ones running (by key, and `|a` when with the beat), and what the refinement waits on now.
+  let queue = [], wait = null;
+  const running = new Map();
   const subs = new Set();
   const emit = () => { for (const fn of subs) fn(res); };
-  const rerank = () => { res = rank(raw, [...points.values()]); };
+  const table = (r) => {
+    if (!bare.size || !needsArtery(normalise(r).readings)) return points;
+    return new Map([...points].filter(([k]) => !bare.has(k)));
+  };
+  const rerank = () => { res = rank(raw, [...table(raw).values()]); };
   const quiet = () => { if (timer != null) { clearTimer(timer); timer = null; } };
-  const giveUp = () => { quiet(); if (state === 'refining') { state = 'library'; try { w?.postMessage({ t: 'cancel' }); } catch { /* (the worker is gone) */ } emit(); } };
+  const settle = (ok) => { const w0 = wait; wait = null; if (w0) w0.resolve(ok); };
+  const stop = () => { queue = []; settle(false); };
+  const giveUp = () => { quiet(); if (state === 'refining') { state = 'library'; stop(); emit(); } };
+  const fail = () => { state = 'library'; quiet(); stop(); emit(); };
   const arm = () => { quiet(); timer = setTimer(giveUp, REFINE_TIMEOUT_MS); };
-  // (The worker, made on the first refinement: its replies are read by seq, so a reply to an older request is dropped.)
-  function ensure() {
-    if (w || state === 'library') return !!w;
-    try { w = makeWorker(); } catch { w = null; }
-    if (!w) { state = 'library'; return false; }
-    w.onmessage = (e) => {
-      const m = e.data;
-      // (A patient the worker ran is a fact whatever request asked for it, so its readings are kept even from a reply to an older request; only the
-      // progress and the end of a fit belong to the current one.)
-      if (m.t === 'points') for (const row of m.rows) { const pt = pointsOf([row])[0]; points.set(keyOf(pt.f, pt.p), pt); }
-      if (m.seq !== seq || state !== 'refining') { if (m.t === 'points' && m.rows.length) { rerank(); emit(); } return; }
-      if (m.t === 'error') { giveUp(); return; }
-      if (m.t !== 'points') return;
-      round = m.round;
-      if (m.done) { quiet(); state = 'done'; } else arm();
+  const runKey = (key, artery) => (artery ? key + '|a' : key);
+
+  // Hand each idle runner the next waiting patient.
+  function pump() {
+    if (!pool) return;
+    for (const r of pool) {
+      if (r.job || !queue.length) continue;
+      const job = queue.shift();
+      r.job = job; running.set(runKey(job.key, job.artery), job);
+      try { r.w.postMessage({ t: 'run', seq: job.seq, key: job.key, f: job.f, p: job.p, artery: job.artery }); } catch { fail(); return; }
+    }
+  }
+  function onReply(r, m) {
+    if (!m || (m.t !== 'row' && m.t !== 'error')) return;
+    r.job = null;
+    running.delete(runKey(m.key, m.artery));
+    if (m.t === 'error') {
+      if (state === 'refining' && (m.seq === seq || (wait && wait.keys.has(m.key)))) giveUp(); else pump();
+      return;
+    }
+    // (A patient a runner ran is a fact whatever request asked for it, so its readings are kept even from a reply to an older request; only the
+    // progress and the end of a fit belong to the current one. A run without the beat never replaces one with it.)
+    const pt = pointsOf([m.row])[0], key = keyOf(pt.f, pt.p);
+    if (m.artery || !points.has(key) || bare.has(key)) { points.set(key, pt); if (m.artery) bare.delete(key); else bare.add(key); }
+    if (state === 'refining' && m.seq === seq) arm();
+    if (wait && wait.keys.has(key) && (m.artery || !wait.artery)) {
+      wait.keys.delete(key);
+      if (wait.onRow) wait.onRow();
+      if (!wait.keys.size) settle(true);
+    } else if (state !== 'refining') { rerank(); emit(); }
+    pump();
+  }
+  // Runs the patients of `list` not yet in the table; resolves true when every one is in, false when the request it belongs to is over.
+  function runAll(list, artery, mySeq, onRow = null) {
+    return new Promise((resolve) => {
+      if (mySeq !== seq) { resolve(false); return; }
+      const keys = new Set();
+      for (const t of list) {
+        const key = keyOf(t.f, t.p);
+        if (keys.has(key) || (points.has(key) && !(artery && bare.has(key)))) continue;
+        keys.add(key);
+        // (A patient already running for an older request is waited for, not run twice.)
+        if (running.has(runKey(key, true)) || (!artery && running.has(key))) continue;
+        queue.push({ key, f: t.f, p: t.p, artery, seq: mySeq });
+      }
+      if (!keys.size) { resolve(true); return; }
+      wait = { keys, artery, onRow, resolve };
+      pump();
+    });
+  }
+  async function refine(mySeq, req) {
+    const { facts, readings } = normalise(req), artery = needsArtery(readings);
+    const live = () => mySeq === seq && state === 'refining';
+    // A stent entered: the library may hold no patient with that diameter, so the fit starts from the seed patients, shown in lots as they come.
+    if (facts.tips && !hasStentPoints(table(req), facts)) {
+      let n = 0;
+      const ok = await runAll(seedPoints(facts), artery, mySeq, () => { if (++n % SEED_LOT === 0) { rerank(); emit(); } });
+      if (!ok || !live()) return;
       rerank(); emit();
-    };
-    w.onerror = w.onmessageerror = () => { state = 'library'; quiet(); emit(); };
+    }
+    let before = null, still = 0;
+    for (let r = 1; r <= ROUNDS; r++) {
+      const known = table(req), now = rank(req, [...known.values()]);
+      const best = now.ready && now.families.length ? now.families[0].score : null;
+      still = r > 1 && before !== null && best !== null && Math.abs(before - best) < EARLY_STOP ? still + 1 : 0;
+      if (still >= STALLED) break;
+      before = best;
+      const todo = now.ready ? refinePoints(now, known, { families: 12, max: PER_ROUND, round: r }) : [];
+      if (!todo.length) break;
+      if (!(await runAll(todo, artery, mySeq)) || !live()) return;
+      round = r; arm(); rerank(); emit();
+    }
+    if (live()) { quiet(); state = 'done'; round = ROUNDS; rerank(); emit(); }
+  }
+  // (The runners, made on the first refinement. One that cannot be made leaves the pool smaller; none at all is the grid's ranking.)
+  function ensure() {
+    if (pool) return true;
+    if (state === 'library') return false;
+    const made = [];
+    for (let i = 0; i < Math.max(1, size); i++) {
+      let w = null;
+      try { w = makeWorker(); } catch { w = null; }
+      if (!w) break;
+      made.push(w);
+    }
+    if (!made.length) { state = 'library'; return false; }
+    pool = made.map((w) => {
+      const r = { w, job: null };
+      w.onmessage = (e) => onReply(r, e.data);
+      w.onerror = w.onmessageerror = () => fail();
+      return r;
+    });
     return true;
   }
   return {
     set(next) {
       raw = next || {};
       rerank();
-      const was = state;
-      seq++; quiet();
+      seq++; quiet(); stop();
       const { readings, facts } = normalise(raw);
       if (state !== 'library' && Object.keys(readings).length >= MIN_READINGS && ensure()) {
         state = 'refining'; round = 0; arm();
-        try { w.postMessage({ t: 'refine', seq, readings: rawOf(readings, facts) }); } catch { state = 'library'; quiet(); }
-      } else if (state !== 'library') { state = 'idle'; if (was === 'refining') try { w?.postMessage({ t: 'cancel' }); } catch { /* (the worker is gone) */ } }
+        const mySeq = seq;
+        refine(mySeq, rawOf(readings, facts)).catch(() => { if (mySeq === seq) giveUp(); });
+      } else if (state !== 'library') state = 'idle';
       return res;
     },
-    peek: (next) => rank(next || {}, [...points.values()]),
+    peek: (next) => rank(next || {}, [...table(next || {}).values()]),
     result: () => res,
     status: () => state,
     progress: () => ({ round, rounds: ROUNDS }),
+    held: () => points.size,
     on(fn) { subs.add(fn); return () => subs.delete(fn); },
-    dispose() { quiet(); subs.clear(); if (w) { w.onmessage = w.onerror = w.onmessageerror = null; try { w.terminate(); } catch { /* (already gone) */ } w = null; } state = 'library'; },
+    dispose() {
+      quiet(); subs.clear(); stop();
+      for (const r of pool || []) { r.w.onmessage = r.w.onerror = r.w.onmessageerror = null; try { r.w.terminate(); } catch { /* (already gone) */ } }
+      pool = null; running.clear(); state = 'library';
+    },
   };
 }
