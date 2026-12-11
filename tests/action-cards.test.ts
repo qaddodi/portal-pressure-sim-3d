@@ -41,6 +41,9 @@ for (const c of fx.cards) if (c.verbs) c.verbs = c.verbs.filter((v: J) => v.type
 for (const c of fx.cards) for (const v of c.verbs ?? []) if (v.id === 'remove' && v.icon === 'close') v.icon = 'remove';
 // (3 Dec 2026, one name per action, learner-language review item 3: the 3D app names these four once, in src/ui/shell/action-names.ts; 2D's words for them are the old names)
 for (const c of fx.cards) for (const v of c.verbs ?? []) if (typeof v.label === 'string' && RENAMED[v.label]) v.label = RENAMED[v.label];
+// (11 Dec 2026, Mohammad: "the shunts other than TIPS and DIPS should not have the options for stenosis diameter waist etc; just allow me to remove them": 2D's added shunt card had the stent
+// editor; the 3D card has Remove alone, tests/shunt-options.test.ts)
+for (const c of fx.cards) if (c.sel?.type === 'edge' && /^X_/.test(c.sel.id) && c.verbs) c.verbs = c.verbs.filter((v: J) => v.type !== 'panel');
 // Plan 17 (22 Nov): a piece of a split vein is the vein (its tap selects the host), so 2D's separate card for a piece is the one place 3D departs on purpose: tests/piece-sel.test.ts holds that.
 const isPiece = (s: J) => s?.type === 'edge' && partOf(s.id) !== s.id;
 fx.cards = fx.cards.filter((c: J) => !isPiece(c.sel));
