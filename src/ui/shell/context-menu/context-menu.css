@@ -2,8 +2,10 @@
 /* The figure's right-click menu (docs/approved/context-menu.md; mock menu-mocks.png A, T, D). A ruled list on the card's own glass (glass.css): the name in the display face, its readings
    under it, plain rows on hairlines under small headings. Words only: no icons, pills, dots or underlines. The chosen row is told by the accent wash, as in the mock. It fades in over
    --d-small and out over --d-flip; a sheet rises as every phone sheet does (menu-motion.css). The only shadow is the card's soft lift. */
+/* Its edge is the glass pills' and cards' (the slide pill .dk-bar, .pz-bar, the cards .pz-data): a 1 px line in the text ink at 10 % round the glass's own hairline rim (--glass-edge). It wore the rim alone,
+   which the frost all but hides (Mohammad, 11 Dec: "the vein menu that pops up should have the same thin hairline that other pills and UI menus have"; tests/context-menu-edge.test.ts). */
 .fcm { position: absolute; left: 0; top: 0; z-index: var(--z-popover); width: 236px; max-width: calc(100vw - 16px); max-height: calc(100dvh - var(--top-safe, 64px) - 16px); overflow: hidden; display: flex; flex-direction: column;
-  border-radius: var(--r-card); background: var(--glass); box-shadow: 0 8px 24px var(--glass-drop), inset 0 0 0 1px var(--hairline); font: 400 var(--t-lab)/1.2 var(--font-ui); color: var(--text);
+  border-radius: var(--r-card); background: var(--glass); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); box-shadow: 0 8px 24px var(--glass-drop), inset 0 0 0 1px var(--glass-edge); font: 400 var(--t-lab)/1.2 var(--font-ui); color: var(--text);
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; animation: fcm-in var(--d-small) var(--ease-arrive); transition: opacity var(--d-flip) var(--ease-in); }
 .fcm.leaving { opacity: 0; pointer-events: none; }
 /* The menu itself is never a scroller: a glass that is its own scroll container is drawn with no blur (owner, 1 Dec: "right click menu should be glass/blur too", an unblurred panel
@@ -51,13 +53,13 @@
 .fcm-row:focus-visible { outline: none; }
 
 /* made by a finger: a sheet at the foot, rows 44 px (the touch floor), the name and readings a size up; it rises as every phone sheet does and leaves the same way back */
-.fcm[data-mode="sheet"] { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-width: none; border-radius: var(--r-card) var(--r-card) 0 0; box-shadow: 0 -6px 24px var(--glass-drop), inset 0 0 0 1px var(--hairline);
+.fcm[data-mode="sheet"] { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-width: none; border-radius: var(--r-card) var(--r-card) 0 0; box-shadow: 0 -6px 24px var(--glass-drop), inset 0 0 0 1px var(--glass-edge);
   max-height: calc(100dvh - var(--top-safe, 64px) - 12px); padding-bottom: var(--safe-b, 0px); font-size: var(--t-name); animation: mn-sheet-in var(--d-small) var(--sheet-ease) both; transition: none; }
 html.thumb-ui .sh-clip-in > .fcm[data-mode="sheet"] { z-index: var(--z-sheet-phone); }
 /* Over the thumb dock the sheet rests where every menu sheet rests (app-10-thumb-dock.css `.menu.as-sheet`): one gap above the dock and its view switch (--thumb-occ), 6 px in from the sides, and held to the room
    between that and the top bar, scrolling past it. Resting at the screen's foot put its last rows under the view switch and the timeline bar (owner's iPhone, 1 Dec: "Open the lobule" cut off by the switcher). */
 html.thumb-ui .fcm[data-mode="sheet"] { --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); left: calc(var(--safe-l) + var(--edge-phone)); right: calc(var(--safe-r) + var(--edge-phone)); bottom: var(--thumb-bot); padding-bottom: 0;
-  max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); border-radius: var(--r-card); box-shadow: 0 8px 24px var(--glass-drop), inset 0 0 0 1px var(--hairline); }
+  max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); border-radius: var(--r-card); box-shadow: 0 8px 24px var(--glass-drop), inset 0 0 0 1px var(--glass-edge); }
 .fcm[data-mode="sheet"].leaving { opacity: 1; animation: mn-sheet-out var(--d-small) var(--sheet-ease) forwards; }
 .fcm[data-mode="sheet"] .fcm-head { padding: 6px 14px 10px; }
 /* Type-ladder exception (docs/approved/context-menu.md: the touch sheet's "name 20 px"): R5 had made it --t-val (16 px on a phone). */

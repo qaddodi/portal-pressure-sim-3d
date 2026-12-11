@@ -114,8 +114,7 @@ test('the finger\'s reach covers the custom shunts, on the body and on the map',
   s.dispose();
 });
 
-test('the shunt\'s card has its menu: Edit stent and Remove shunt (2D actions.js), and a tap on the shunt selects it as it does any vessel', () => {
+test('the shunt\'s card has Remove shunt and no stent to edit (Mohammad, 11 Dec: only the TIPS and the DIPS have stent options), and a tap on the shunt selects it as it does any vessel', () => {
   const cards = readFileSync(new URL('../src/ui/action/cards.ts', import.meta.url), 'utf8');
-  assert.match(cards, /e\.shunt === 'custom'[\s\S]{0,200}stent: id/);
   assert.match(cards, /label: 'Remove shunt'[\s\S]{0,300}delete c\[id\]/);
 });

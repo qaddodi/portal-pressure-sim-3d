@@ -175,8 +175,14 @@ function edgeCard(e: Edge): Card {
       verbs.push({ type: 'panel', id: 'stent', label: 'Edit stent', stent: id });
       verbs.push({ type: 'button', id: 'remove', key, label: `Remove ${id}`, short: 'Remove', icon: 'remove', danger: true, run: (a) => { a.update({ [key]: { on: false } }, { label: `Remove ${id}` }); a.select(null); } });
     } else if (e.shunt === 'custom') {
-      verbs.push({ type: 'panel', id: 'stent', label: 'Edit stent', stent: id });
-      verbs.push({ type: 'button', id: 'remove', key: 'customShunts', label: 'Remove shunt', short: 'Remove', icon: 'remove', danger: true, run: (a) => { a.update((p) => { const c = { ...(p.customShunts || {}) }; delete c[id]; p.customShunts = c; return p; }, { label: `Remove ${e.label}` }); a.select(null); } });
+      // (Only the TIPS and the DIPS are stents with a diameter, a stenosis and a waist to set: every other shunt is removed or kept, nothing else; Mohammad, 11 Dec:
+      //  "the shunts other than TIPS and DIPS should not have the options for stenosis diameter waist etc; just allow me to remove them". An added shunt stays at the size it was made.)
+      verbs.push({ type: 'button', id: 'remove', key: 'customShunts', label: 'Remove shunt', short: 'Remove', icon: 'remove', danger: true, run: (a) => { a.update((p) => {
+        const c = { ...(p.customShunts || {}) }; delete c[id]; p.customShunts = c;
+        // (and any narrowing or waist an earlier editor set on it, which no control can undo now: the same shunt added again is a new, open one)
+        delete p.stenosis[id]; if (p.stentGeom) delete p.stentGeom[id]; if (p.stenosisSite) delete p.stenosisSite[id];
+        return p;
+      }, { label: `Remove ${e.label}` }); a.select(null); } });
     }
     if (['S_PC', 'S_DSR', 'S_MC', 'REX'].includes(id)) {
       const key = { S_PC: 'portocaval', S_DSR: 'dsrs', S_MC: 'mesocaval', REX: 'rex' }[id]!;
