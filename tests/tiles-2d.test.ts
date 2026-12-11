@@ -32,8 +32,8 @@ const ADDED_TILES: Record<string, string[]> = {
   'lobule/wedge-sinusoid': ['whvp'],
   'outflow/web': ['ivc'],
   // (1 Dec 2026, the freeze lifted: every number a slide's words cite is a tile on every talk; tests/numbers-shown.test.ts)
-  'prehepatic/anticoag-lumen': ['pvVel'],
-  'prehepatic/pvt-anticoag-lumen': ['pvVel'],
+  'prehepatic/anticoag': ['pvVel'],
+  'prehepatic/pvt-anticoag': ['pvVel'],
   'prehepatic/relation': ['ppg', 'hvpg'],
   'ncph/path-psvdscope': ['ssm'],
   'ncph/path-psvdscore': ['ssm'],

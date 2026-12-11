@@ -64,6 +64,133 @@ const INTERACT: Readonly<Record<string, Interact>> = {
       ],
     },
   },
+  // (owner, 11 Dec, deck review: the room commits before the criteria card shows its answer)
+  'budd-chiari/shunt': {
+    prompt: 'Anticoagulation did not clear his ascites, and none of the three hepatic veins can be opened. What decompresses the liver?',
+    commit: {
+      kind: 'choose',
+      options: [
+        {
+          text: 'A TIPS from a hepatic vein',
+          why: 'A TIPS starts in a hepatic vein, and none can be used. Press TIPS to see the portal pressure stay high.',
+        },
+        {
+          text: 'A shunt from the IVC through the caudate lobe (DIPS)',
+          right: true,
+          why: 'Right. Baveno VIII names a TIPS as the third step (8.34); with no usable hepatic vein the stent runs from the IVC, and the portal pressure falls.',
+        },
+        {
+          text: 'A stent in a hepatic vein',
+          why: 'That is the second step, for a short stenosis. All three veins are occluded, so there is nothing to open.',
+        },
+      ],
+    },
+  },
+  'prehepatic/anticoag': {
+    prompt: 'She starts therapeutic anticoagulation at once and takes it for 6 months. What does the model show for the thrombus and the HVPG?',
+    commit: {
+      kind: 'choose',
+      options: [
+        {
+          text: 'The thrombus persists; only extension is prevented',
+          why: 'Early anticoagulation is what recanalizes the vein (Baveno VIII 9.6). Press No anticoagulation to see the clot that does persist.',
+        },
+        {
+          text: 'The vein reopens and the PPG falls; the HVPG was normal and stays so',
+          right: true,
+          why: 'Right, in the model. It shows the favorable case: real veins reopen less often. The HVPG never moved, because the clot sits upstream of the sinusoids.',
+        },
+        {
+          text: 'The vein reopens, but the HVPG rises as the portal flow returns',
+          why: 'The HVPG does not follow the thrombus. The sinusoids are downstream of it, so the wedge pressure was the same before and after.',
+        },
+      ],
+    },
+  },
+  'recompensation/recomp': {
+    prompt: 'He is abstinent. His ascites cleared and he has now been off diuretics for 60 days, with no ascites on imaging. Has he recompensated?',
+    commit: {
+      kind: 'choose',
+      options: [
+        {
+          text: 'Yes, he is abstinent and off diuretics',
+          why: 'Not yet. Every criterion holds but the time: the events must stay absent for more than 6 months in a row, and he is at 60 days (Baveno VIII 7.4).',
+        },
+        {
+          text: 'Not yet',
+          right: true,
+          why: 'Right. Only the time is open: more than 6 months with no ascites off diuretics, no HE and no bleeding, and then Child–Pugh A5 or A6.',
+        },
+        {
+          text: 'No, ascites that clears on diuretics does not count',
+          why: 'That rule is real (7.6), but he is already off diuretics. It also covers HE on lactulose or rifaximin (7.7) and bleeding prevented by a TIPS alone (7.8). He fails only on time.',
+        },
+      ],
+    },
+  },
+  'tipping/injury': {
+    prompt: 'A flare of his hepatitis B injures the liver again. Over two weeks on carvedilol, what happens to his HVPG and his ascites?',
+    commit: {
+      kind: 'choose',
+      options: [
+        {
+          text: 'The HVPG stays down and no ascites forms',
+          why: 'The HVPG still rises. Carvedilol lowers the pressure under the injury, it does not cancel the injury.',
+        },
+        {
+          text: 'The HVPG rises, but little ascites forms',
+          right: true,
+          why: 'Right, in the model. The drug lowers the pressure the injury raises, so far less fluid leaves the sinusoids. Press No carvedilol for the same two weeks without it.',
+        },
+        {
+          text: 'The same ascites forms as without the drug',
+          why: 'No. With carvedilol the pressure is lower at every step, so the same injury makes less ascites.',
+        },
+      ],
+    },
+  },
+  'tipping/infection': {
+    prompt: 'A bacterial infection dilates his arteries. On carvedilol, what does his heart rate do, compared with the same man off the drug?',
+    commit: {
+      kind: 'choose',
+      options: [
+        {
+          text: 'It rises just as far',
+          why: 'It does not. Carvedilol blocks the beta-receptors that speed the heart, so the rise is smaller.',
+        },
+        {
+          text: 'It rises less, so the blood pressure falls further',
+          right: true,
+          why: 'Right. A faster heart is how he would keep his pressure up, and carvedilol limits it. A real infection can take the pressure lower still, which the model does not show.',
+        },
+        {
+          text: 'It falls',
+          why: 'Vasodilation lowers the pressure, and the body answers with a faster heart. Carvedilol blunts that answer, it does not reverse it.',
+        },
+      ],
+    },
+  },
+  'tipping/antibiotic': {
+    prompt: 'After his first ascites, should he start a long-term antibiotic to prevent the next decompensation?',
+    commit: {
+      kind: 'choose',
+      options: [
+        {
+          text: 'Yes, a daily antibiotic',
+          why: 'No. Baveno VIII 4.12 advises against a long-term antibiotic to prevent further decompensation.',
+        },
+        {
+          text: 'No',
+          right: true,
+          why: 'Right (4.12). A low ascitic protein is a separate question, primary SBP prophylaxis in selected patients, and the next card answers it.',
+        },
+        {
+          text: 'Yes, if his ascitic protein is low',
+          why: 'That is the other question, a first SBP, not decompensation. It does not make a long-term antibiotic right for this purpose (4.12).',
+        },
+      ],
+    },
+  },
 };
 
 const put = <K extends keyof SlideOverlay>(out: Record<string, SlideOverlay>, field: K, table: Readonly<Record<string, SlideOverlay[K]>>): void => {
@@ -134,7 +261,7 @@ function holdFrames(deck: string, slides: CopiedSlide[]): CopiedSlide[] {
 export const SPLIT_PAGES: Readonly<Record<string, number>> = {
   'albumin/path': 2, 'ascites/path-asc': 2, 'carvedilol/ascites': 2, 'day/breath': 2, 'gastric-varices/brto': 2, 'gastric-varices/summary': 4,
   'kidney/pressure': 2, 'kidney/carv': 2, 'landmark-trials/predesci-arms': 2, 'landmark-trials/transfusion-arms': 2, 'landmark-trials/summary': 2,
-  'masld/bmi': 2, 'prehepatic/path-pvtdur': 2, 'prehepatic/carv': 2, 'stiffness/ssm': 2, 'ten-years/he-answer': 2, 'tips-candidacy/heart': 2,
+  'masld/bmi': 2, 'prehepatic/carv': 2, 'stiffness/ssm': 2, 'ten-years/he-answer': 2, 'tips-candidacy/heart': 2,
   'ten-years/path-ladder-end': 2, 'tips-complete/waist': 2, 'treatment/prop': 2, 'treatment/carv': 2, 'treatment/terli': 2,
   'two-inflows/path-pvtgrid': 2, 'variceal-bleed/path': 2, 'variceal-bleed/path2': 2,
   // (summary tables still past their card at Mac size after the units moved under the heads, the no-GPU walk of 5 Dec; Gastric varices went from three slides to four
@@ -200,7 +327,6 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'landmark-trials/summary': 'What propranolol and transfusion moved, and what trials counted',
   'landmark-trials/summary-2': 'What a covered TIPS moved, and what each trial counted',
   'masld/bmi': 'Her liver stiffness and platelets are the starting point',
-  'prehepatic/path-pvtdur': 'Anticoagulate at once, and look for her risk factors',
   'prehepatic/carv-2': 'Choose the anticoagulant by liver function',
   'prehepatic/summary': 'PVT raises the PPG and not the HVPG: occlusion and cavernoma',
   'prehepatic/summary-2': 'PVT raises the PPG and not the HVPG: in cirrhosis',

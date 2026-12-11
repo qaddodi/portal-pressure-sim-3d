@@ -62,7 +62,7 @@ test('item 17: a held slide shows the picture of the slide before it, so the cam
 test('items 1 to 14: the picked slides are framed on their subjects', () => {
   const shot = (k: string) => { const [id, slide] = k.split('/'); return decks.find((d) => d.id === id)!.slides.find((s) => s.id === slide)!.scene!.shot; };
   // (Budd-Chiari 1, 6 and 7 and Doppler 8 on the Budd-Chiari frame of slides 2 to 5)
-  for (const k of ['budd-chiari/bcs', 'budd-chiari/stent', 'budd-chiari/stent-lumen', 'doppler/a3']) assert.ok(frameReach(shot('budd-chiari/dx'), shot(k)) < HOLD_REACH, k);
+  for (const k of ['budd-chiari/bcs', 'budd-chiari/stent', 'doppler/a3']) assert.ok(frameReach(shot('budd-chiari/dx'), shot(k)) < HOLD_REACH, k);
   // (the stent slides on the stent: the same frame as the other stent slides of their talks)
   assert.ok(same(shot('tips-complete/diameter'), shot('carvedilol/tips')), 'tips-complete/diameter on the stent');
   assert.ok(same(shot('tips-doppler/alias'), shot('tips-doppler/narrow')), 'tips-doppler/alias on the stent');

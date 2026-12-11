@@ -44,14 +44,14 @@ test('the sources moved to the notes: the speaker notes still name AASLD, EASL a
   const all = notes.map((n) => n.text).join('\n');
   for (const name of ['AASLD 2024', 'AASLD 2021', 'EASL 2025', 'WSACS']) assert.ok(all.includes(name), `${name} is named in a note`);
   const of = (deck: string, slide: string) => notes.find((n) => n.at.startsWith(`${deck}.slides[`) && n.at.endsWith('.notes') && DECKS.find((d) => d.id === deck) && (DECKS.find((d) => d.id === deck)!.deck as { slides: { id: string; notes: string }[] }).slides.find((s) => s.id === slide)?.notes === n.text)?.text ?? '';
-  assert.match(of('stiffness', 'aasld'), /rule of five/);
-  assert.match(of('prehepatic', 'anticoag-lumen'), /EASL 2025/);
+  assert.match(of('stiffness', 'path'), /rule of five/);
+  assert.match(of('prehepatic', 'anticoag'), /EASL 2025/);
   assert.match(of('albumin', 'terli'), /AASLD 2021/);
 });
 
 test('the two stiffness slides that set AASLD against Baveno VIII are Baveno VIII alone', () => {
   const st = (DECKS.find((d) => d.id === 'stiffness')!.deck as { slides: { id: string; line: string; tool?: { of?: string }; sides?: { who: string }[] }[] }).slides;
-  const a = st.find((s) => s.id === 'aasld')!, c = st.find((s) => s.id === 'a3')!;
+  const a = st.find((s) => s.id === 'path')!, c = st.find((s) => s.id === 'a3')!;
   assert.equal(a.tool?.of, 'first-visit');
   assert.ok(a.line.includes('Baveno VIII'));
   // (4 Dec 2026, his "abbreviated a lot more": one short Baveno VIII line a column, no column named for another guideline; tests/teach-card-room.test.ts)

@@ -2100,7 +2100,7 @@ export const UI = {
    "id": "budd-chiari",
    "title": "Budd–Chiari syndrome, step by step",
    "short": "Budd–Chiari syndrome",
-   "summary": "Budd–Chiari syndrome from diagnosis through the four steps of management (anticoagulation, angioplasty and stenting, TIPS or DIPS, and transplant), the choice of anticoagulant, assessment of response, acute liver failure and HCC surveillance.",
+   "summary": "Budd–Chiari syndrome from diagnosis and its causes through the four steps of management, the choice of anticoagulant, assessment of response, acute liver failure and HCC surveillance.",
    "topic": "more",
    "level": "advanced",
    "minutes": 11
@@ -2307,7 +2307,7 @@ export const UI = {
    "id": "prehepatic",
    "title": "Portal vein thrombosis",
    "short": "Portal vein thrombosis",
-   "summary": "Prehepatic resistance from PVT: acute thrombosis on Doppler, the normal HVPG and high PPG, cavernous transformation months later, and partial PVT in cirrhosis from diagnosis to 6 months of anticoagulation.",
+   "summary": "Prehepatic resistance from PVT: acute thrombosis on Doppler, a normal HVPG and high PPG, cavernous transformation, then PVT in cirrhosis: bland or tumor, and six months of anticoagulation.",
    "topic": "more",
    "level": "advanced",
    "minutes": 10
@@ -2316,7 +2316,7 @@ export const UI = {
    "id": "recompensation",
    "title": "Decompensation and recompensation",
    "short": "Decompensation and recovery",
-   "summary": "One patient over two years: CSPH, the first ascites, diuretics, then removal of the cause and recompensation. The portal pressure falls, but recompensation is not a cure.",
+   "summary": "One patient over two years: CSPH, carvedilol, the first ascites, diuretics, then the cause removed and recompensation. The portal pressure falls, but recompensation is not a cure.",
    "topic": "more",
    "level": "core",
    "minutes": 11
@@ -2343,7 +2343,7 @@ export const UI = {
    "id": "stiffness",
    "title": "Stiffness, platelets and the first visit",
    "short": "Stiffness and the first visit",
-   "summary": "Liver stiffness, spleen size and platelets against the portal pressure gradient, then five compensated patients at a first visit.",
+   "summary": "Liver stiffness, spleen size and platelets against the portal pressure gradient, then five compensated patients at a first visit, and what the numbers predict.",
    "topic": "measuring",
    "level": "core",
    "minutes": 15
@@ -2361,7 +2361,7 @@ export const UI = {
    "id": "tipping",
    "title": "What tips compensated cirrhosis over",
    "short": "Precipitants of decompensation",
-   "summary": "A man with CSPH can stay compensated for years, until a second hit: a liver injury, an infection or surgery. What each does, and what may prevent it.",
+   "summary": "A man with CSPH on carvedilol stays compensated until a second hit: a liver injury, an infection or surgery. What each does, what may prevent it, and the course without the drug.",
    "topic": "more",
    "level": "advanced",
    "minutes": 8
@@ -2415,7 +2415,7 @@ export const UI = {
    "id": "two-lesions",
    "title": "When the HVPG misleads",
    "short": "When the HVPG misleads",
-   "summary": "One man with cirrhosis and CSPH gets a portal vein clot, then constrictive pericarditis, then loses each lesion in turn. Read the HVPG and the PPG at every step.",
+   "summary": "One man with cirrhosis and CSPH gets a portal vein clot, then right heart failure with tricuspid regurgitation, then loses each in turn. Read the HVPG and the PPG at every step.",
    "topic": "more",
    "level": "advanced",
    "minutes": 10

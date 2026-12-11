@@ -64,6 +64,7 @@ test('the Do line names every press a slide takes beyond one Next: its case or q
     const want: string[] = [];
     if (s.vignette) want.push('Case card first');
     else if (s.question) want.push('Question card first');
+    else if (s.interact) want.push('Your turn card first');
     for (const o of s.controls?.compare?.opts ?? []) want.push(o.label);
     if (s.controls?.whatIf) want.push(`Slider: ${s.controls.whatIf.label}`);
     if (s.controls?.strain) want.push(`Hold: ${s.controls.strain.label}`);
