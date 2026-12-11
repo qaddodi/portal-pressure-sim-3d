@@ -51,20 +51,25 @@ test('C1: every tile rating the app prints is the 2D table\'s or one of the rati
   assert.doesNotMatch(src, /from '\.\.\/deck\/from2d\/table-marks\.js'[^;]*\brate(Of|Shown)\b/, 'a rating is asked of ratings.ts, never the 2D table directly');
 });
 
-test('C2 (Q12, 3 Dec): the response tile judges every fall by one rule, a fall of 10% or more or an HVPG of 12 mmHg or less, before and after a bleed', () => {
-  assert.deepEqual(RESPONSE_CUT, { primary: 10, acute: 10 });
+test('the response tile judges a fall by its use: 10% or an HVPG of 12 mmHg or less in primary prophylaxis, 20% or 12 after a bleed (his pick, 11 Dec 2026)', () => {
+  assert.deepEqual(RESPONSE_CUT, { primary: 10, acute: 10, bleed: 20 });
   assert.deepEqual(rateOf('hvpgFall', { hvpgFall: 13, respCut: 10 }), ['ok', '≥10%']);
   assert.deepEqual(rateOf('hvpgFall', { hvpgFall: 6, respCut: 10, respAt: 15 }), ['hi', '<10%'], 'a 6% fall to 15 mmHg is no response');
   assert.deepEqual(rateOf('hvpgFall', { hvpgFall: 6, respCut: 10, respAt: 12 }), ['ok', '≤12 mmHg']);
   assert.deepEqual(rateOf('hvpgFall', { hvpgFall: 13 }), ['ok', '≥10%'], 'with no rule named it is the same rule');
   assert.deepEqual(scaleOf('hvpgFall', {})![2], [10]);
+  assert.deepEqual(rateOf('hvpgFall', { hvpgFall: 13, respCut: 20, respAt: 15 }), ['hi', '<20%'], 'after a bleed a 13% fall to 15 mmHg is no response');
+  assert.deepEqual(rateOf('hvpgFall', { hvpgFall: 22, respCut: 20 }), ['ok', '≥20%']);
+  assert.deepEqual(rateOf('hvpgFall', { hvpgFall: 13, respCut: 20, respAt: 11 }), ['ok', '≤12 mmHg'], 'an HVPG of 12 or less counts after a bleed too');
+  assert.deepEqual(scaleOf('hvpgFall', { respCut: 20 })![2], [20]);
 });
 
-test('C2: respFp carries the one cut into the tile, whatever the use', () => {
-  const s = (rule?: 'primary' | 'acute') => ({ hvpgResp: true, hvpgRule: rule }) as never;
+test('respFp carries the cut of the slide\'s use into the tile', () => {
+  const s = (rule?: 'primary' | 'acute' | 'bleed') => ({ hvpgResp: true, hvpgRule: rule }) as never;
   assert.equal(respFp(s('acute'), { hvpg: 15 }, 17)!.respCut, 10);
   assert.equal(respFp(s('primary'), { hvpg: 15 }, 17)!.respCut, 10);
   assert.equal(respFp(s(undefined), { hvpg: 15 }, 17)!.respCut, 10);
+  assert.equal(respFp(s('bleed'), { hvpg: 15 }, 17)!.respCut, 20);
 });
 
 test('C1 and C2 sweep: every slide with a response tile names its rule', async () => {

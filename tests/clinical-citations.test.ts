@@ -3,7 +3,7 @@
 //      Baveno VIII has no Table 1 to 3 (its text cites only Supplementary Table S1), so "Baveno VIII Table 3" names nothing.
 //   2. A fact's meaning and its guard carry the fact's own value, so a number held by the engine (the CSPH line, the stiffness cut-offs) cannot be typed a second time and drift (CH-07).
 //   3. A renamed key (RENAMED in facts.ts) lives only while some talk still reads it.
-//   4. The NSBB response is one rule (Q12): {fact:nsbb.response} is built from its two halves.
+//   4. The NSBB response has two rules, each sourced (his pick, 11 Dec 2026; Q12 had made it one): {fact:nsbb.response} (primary prophylaxis, Baveno VIII) and {fact:nsbb.response.bleed} (after a bleed, Feu 1995).
 //   5. The words that cite what the source does not say only go down, talk by talk, to zero (the talks are owned by their deck threads; CEILING below is lowered as they land).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -61,11 +61,16 @@ test('a renamed key names a fact in the table, is not itself a fact, and lives o
   }
 });
 
-test('the NSBB response is one rule in every talk (owner ruling Q12): a fall of 10% or more or an HVPG of 12 mmHg or less', () => {
+test('the NSBB response is two rules, each with its source (his pick, 11 Dec 2026): primary prophylaxis, and after a bleed', () => {
   assert.equal(factText('nsbb.response'), 'a fall of 10% or more or an HVPG of 12 mmHg or less');
   assert.equal(factText('nsbb.response.primary'), '≥10%');
   assert.equal(factText('nsbb.response.hvpg'), '≤12 mmHg');
-  assert.equal(FACTS['nsbb.response'].source.doc, 'Baveno VI');
+  assert.equal(FACTS['nsbb.response'].source.doc, 'Baveno VIII');
+  assert.match(FACTS['nsbb.response'].source.ref, /primary prophylaxis/);
+  assert.equal(factText('nsbb.response.bleed'), 'a fall of 20% or more or an HVPG of 12 mmHg or less');
+  assert.equal(factText('nsbb.response.bleed.fall'), '≥20%');
+  assert.equal(FACTS['nsbb.response.bleed'].source.doc, 'Feu 1995');
+  assert.match(FACTS['nsbb.response.bleed'].source.ref, /7564785/);
   // the 12 mmHg line is the post-TIPS target only (owner ruling Q11)
   assert.equal(factText('psg.target'), '<12 mmHg');
   assert.equal(FACTS['psg.target'].source.doc, 'Baveno VII');
@@ -81,7 +86,7 @@ const CEILING: { id: string; what: string; re: RegExp }[] = [
   { id: 'stiffness-rule-after-cure', what: 'the 7.19 stiffness rule applied after cure in a patient who never decompensated (owner ruling W-16, 4 Dec)', re: /rules CSPH out after cure|by Baveno VIII 7\.19|The same 7\.19 cut-offs rule CSPH out after cure/g },
   { id: '4-13-strong-recommendation', what: '"4.13 is a strong recommendation" (4.13 reads "should be considered")', re: /4\.13 is a strong recommendation/g },
   { id: 'ppg-12-bleeding-cutoff', what: 'a PPG of 12 mmHg as a bleeding cut-off, as a token or as an outlined pill (Q11: it is the post-TIPS target only; UI review W-17)', re: /\{fact:ppg\.ge-12-mmhg\}|\{(?:>=|≥)12 mmHg\}/g },
-  { id: 'response-20-pct-secondary', what: 'the 20% secondary-prophylaxis response (Q12: one rule, {fact:nsbb.response})', re: /\{fact:(?:fall\.ormore-20-pct|fall\.under-20-pct|nsbb\.response\.secondary|share\.ge-20-pct|hvpgfall\.ge-10-pct)\}/g },
+  { id: 'response-20-pct-secondary', what: 'a 20% response typed through a key that does not exist (the after-a-bleed rule is {fact:nsbb.response.bleed})', re: /\{fact:(?:fall\.ormore-20-pct|fall\.under-20-pct|nsbb\.response\.secondary|share\.ge-20-pct|hvpgfall\.ge-10-pct)\}/g },
 ];
 
 test('the words that cite what the source does not say only go down', (t) => {

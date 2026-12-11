@@ -54,9 +54,9 @@ export const RESPONSE: Response = expandFactsIn(RESPONSE_DATA);
 /** Which use of the drug each HVPG response tile judges (owner, 27 Nov, C2): a fall of ≥10% in primary prophylaxis and in the acute IV propranolol test, ≥20% (or an HVPG ≤12 mmHg) after a bleed.
  *  Every slide with a response tile (`hvpgResp`) is here, and its words name the use (tests/response-rule.test.ts).
  *  The treatment talk's patient has never bled, so its response is the primary one (owner, 28 Nov 2026; before that the patient was judged as after a bleed). */
-export const RESPONSE_RULE: Readonly<Record<string, 'primary' | 'acute'>> = {
-  // one rule before and after a bleed, a fall of ≥10% or an HVPG ≤12 mmHg (his Q12, 3 Dec 2026): the post-bleed slide is judged by it too
-  'next-bleed/nsbb': 'primary',
+export const RESPONSE_RULE: Readonly<Record<string, 'primary' | 'acute' | 'bleed'>> = {
+  // two rules, each with its source (his pick, 11 Dec 2026): ≥10% or ≤12 in primary prophylaxis (Baveno VIII), ≥20% or ≤12 after a bleed (Feu 1995); the post-bleed slide is judged by the second
+  'next-bleed/nsbb': 'bleed',
   'landmark-trials/predesci-test': 'acute',
   'carvedilol/start': 'primary',
   'varices/predesci': 'primary',

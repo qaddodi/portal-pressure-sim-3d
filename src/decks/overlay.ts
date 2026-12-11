@@ -19,6 +19,7 @@ import { amendLadder } from './overlay/ladder.ts';
 import { amendInstruments, amendStentCurves } from './overlay/instruments.ts';
 import { amendLobule } from './overlay/lobule.ts';
 import { expandTalksIn } from './talk-links.ts';
+import { expandFactsIn } from '../clinical/expand.ts';
 
 /** The 3D fields a slide may carry beyond the 2D deck's own. */
 export interface SlideOverlay {
@@ -49,8 +50,80 @@ const SPLIT: Readonly<Record<string, SplitSlide>> = {
   'ascites/where-fig': { against: 'Schistosomiasis', againstNote: 'Block before the sinusoids', label: 'Cirrhosis', labelNote: 'Block in the sinusoids', with: 'where' },
 };
 
-/** Questions inside the talk, by slide (decks/interact.ts). No clinical wording lives here until the owner has approved it. */
-const INTERACT: Readonly<Record<string, Interact>> = {};
+/** Questions inside the talk, by slide (decks/interact.ts). His 11 Dec 2026 picks (ask first, a decision a year in Ten years); the words come from the slides' own notes and statements. */
+const INTERACT: Readonly<Record<string, Interact>> = expandFactsIn({
+  'variceal-bleed/path': {
+    prompt: 'Band ligation controlled the bleed. He is 54, Child–Pugh C 10, and otherwise fit for a TIPS. Does he qualify for a preemptive TIPS?',
+    commit: { kind: 'choose', options: [
+      { text: 'Yes, within {fact:tips.window.max}', right: true, why: 'Child–Pugh C 10 to 13 meets a preemptive TIPS criterion, ideally within 24 hours (Baveno VIII 5.31).' },
+      { text: 'No: the bleed is controlled, so carvedilol and banding', why: 'Control of the bleed does not decide it. If he meets the criteria, a preemptive TIPS is indicated (5.31).' },
+      { text: 'Only if his HVPG is {fact:tips.preemptive.hvpg}', why: 'The HVPG is one of three routes in. Child–Pugh C 10 to 13 alone qualifies (5.31).' },
+    ] },
+    back: 'band',
+  },
+  'ten-years/d0': {
+    prompt: 'His HVPG excludes CSPH. Does he need carvedilol?',
+    commit: { kind: 'choose', options: [
+      { text: 'Start carvedilol now', why: 'Not without CSPH. Baveno VIII 3.16 advises against a beta-blocker to prevent decompensation when it is absent.' },
+      { text: 'No beta-blocker yet; treat the cause and screen for HCC', right: true,
+        why: 'There is no CSPH to treat. He starts weight loss, glycemic control and ultrasound every 6 months (Baveno VIII 3.16).' },
+    ] },
+  },
+  'ten-years/y2-lsm': {
+    prompt: 'Year 2. His LSM is now past the rule-in line for non-obese MASLD. Measure the HVPG first, or start carvedilol?',
+    commit: { kind: 'choose', options: [
+      { text: 'Measure the HVPG first', why: 'Not needed here: an LSM of {fact:lsm.rulein} rules CSPH in non-obese MASLD without it (Baveno VIII 1.16).' },
+      { text: 'Start carvedilol', right: true, why: 'An LSM of {fact:lsm.rulein} rules CSPH in non-obese MASLD without an HVPG (1.16), and Baveno VIII recommends carvedilol at CSPH (3.15).' },
+    ] },
+    back: 'path-ladder',
+  },
+  'ten-years/diuretics': {
+    prompt: 'Year 6. His first ascites, on carvedilol, and the transplant referral is made. What else today?',
+    commit: { kind: 'choose', options: [
+      { text: 'Stop carvedilol and add diuretics',
+        why: 'Carvedilol stays unless the systolic pressure stays {fact:carvedilol.hold.sbp}, the MAP {fact:carvedilol.hold.map}, or HRS-AKI develops (Baveno VIII 4.4, 4.6).' },
+      { text: 'Diuretics and less sodium; continue carvedilol', right: true, why: 'Ascites with varices is a reason to keep carvedilol, not to stop it (Baveno VIII 4.4).' },
+      { text: 'Place a TIPS', why: 'Not yet. He has not bled, and a TIPS is considered when bleeding continues despite secondary prophylaxis (4.13).' },
+    ] },
+    back: 'ascites',
+  },
+  'ten-years/bands': {
+    prompt: 'Year 8. He has bled on carvedilol, and the bleed is controlled. What prevents the next one?',
+    commit: { kind: 'choose', options: [
+      { text: 'Carvedilol and banding', right: true, why: 'Baveno VIII 4.8 combines them as first-line, whether or not he took carvedilol before the bleed.' },
+      { text: 'Banding alone: carvedilol has failed', why: 'A bleed on carvedilol is not, on that fact alone, a failure of it. Baveno VIII 4.8 keeps carvedilol with the banding.' },
+      { text: 'A preemptive TIPS now',
+        why: 'He does not meet the criteria: Child–Pugh B 8, no active bleeding at endoscopy, and an HVPG that does not reach {fact:tips.preemptive.hvpg} (Baveno VIII 5.31).' },
+    ] },
+    back: 'bleed',
+  },
+  'ten-years/tips': {
+    prompt: 'Year 9. He rebleeds on carvedilol and repeat banding. What next?',
+    commit: { kind: 'choose', options: [
+      { text: 'Consider a covered TIPS', right: true, why: 'Baveno VIII 4.13 says to consider a TIPS when bleeding continues despite secondary prophylaxis.' },
+      { text: 'Continue both and band again', why: 'Carvedilol and banding have been given and have failed, so continuing them alone is unlikely to help.' },
+    ] },
+    back: 'rebleed',
+  },
+  'ten-years/he-answer': {
+    prompt: 'Two months after the TIPS he has grade 2 overt encephalopathy. What is the first move?',
+    commit: { kind: 'choose', options: [
+      { text: 'Reduce the stent', why: 'Reduction comes last: a narrower stent raises the portal pressure again and brings back the risk of bleeding.' },
+      { text: 'Look for a precipitant and start lactulose', right: true,
+        why: 'Infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia are treated while lactulose is given (Baveno VIII 6.17).' },
+    ] },
+    back: 'he',
+  },
+  'ten-years/list': {
+    prompt: 'Year 10. When should he have been referred for transplant evaluation?',
+    commit: { kind: 'choose', options: [
+      { text: 'At year 2, when CSPH was ruled in', why: 'He was still compensated. Baveno VIII 4.3 asks for the referral to be considered with decompensated cirrhosis.' },
+      { text: 'At year 6, with the first ascites', right: true, why: 'The first decompensation (Baveno VIII 4.3). Further decompensation makes the evaluation a strong recommendation (6.1).' },
+      { text: 'At year 9, after the encephalopathy', why: 'By then he had had four decompensating events.' },
+    ] },
+    back: 'ascites',
+  },
+});
 
 const put = <K extends keyof SlideOverlay>(out: Record<string, SlideOverlay>, field: K, table: Readonly<Record<string, SlideOverlay[K]>>): void => {
   for (const [key, v] of Object.entries(table)) (out[key] ??= {})[field] = v;
@@ -181,11 +254,11 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'gastric-varices/summary-4': 'Splenic vein thrombosis: splenectomy cures it',
   'kidney/pressure-2': 'His IAP lowers his APP below his MAP',
   'kidney/carv-2': 'When to reduce or stop carvedilol',
-  'landmark-trials/predesci-arms': 'On propranolol, his HVPG falls',
-  'landmark-trials/transfusion-arms': 'Two more units raise his portal pressure',
+  'landmark-trials/predesci-arms': 'What does propranolol do to his HVPG?',
+  'landmark-trials/transfusion-arms': 'What do two more units do to his portal pressure?',
   'landmark-trials/summary': 'What propranolol and transfusion moved, and what trials counted',
   'landmark-trials/summary-2': 'What a covered TIPS moved, and what each trial counted',
-  'masld/bmi': 'Her liver stiffness and platelets are the starting point',
+  'masld/bmi': 'Where do her liver stiffness and platelets stand?',
   'prehepatic/path-pvtdur': 'Anticoagulate at once, and look for her risk factors',
   'prehepatic/carv-2': 'Choose the anticoagulant by liver function',
   'prehepatic/summary': 'PVT raises the PPG and not the HVPG: occlusion and cavernoma',
@@ -198,9 +271,9 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'same-gradient/summary': 'One HVPG: sinusoidal and MASLD cirrhosis',
   'same-gradient/summary-2': 'One HVPG: high inflow and a splenorenal shunt',
   'stiffness/ssm-2': 'Spleen stiffness can rule CSPH in or spare an endoscopy',
-  'ten-years/he-answer': 'Treat the precipitant and give lactulose together',
-  'ten-years/he-answer-2': 'Reduce the stent only if HE persists or recurs',
-  'ten-years/path-ladder-end': 'He began at the first of four stages',
+  'ten-years/he-answer': 'Year 9: what comes first for the encephalopathy?',
+  'ten-years/he-answer-2': 'When is the stent reduced?',
+  'ten-years/path-ladder-end': 'Where did he begin?',
   'tips-candidacy/heart-2': 'Congestion, not only the sinusoids, drives his ascites',
   'tips-complete/waist-2': 'A short waist restricts flow at one point',
   'treatment/prop-2': 'Primary prophylaxis defines a response by the HVPG fall',
@@ -209,8 +282,8 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'treatment/terli-2': 'In variceal bleeding, terlipressin is given without albumin',
   'two-inflows/path-pvtgrid': 'The arterial buffer keeps perfusion; it does not treat the clot',
   'two-inflows/path-pvtgrid-2': 'His permanent risk factor calls for long-term anticoagulation',
-  'variceal-bleed/path-2': 'The Child–Pugh score calls for a preemptive TIPS',
-  'variceal-bleed/path2-2': 'The algorithm bridges with a covered stent to a TIPS',
+  'variceal-bleed/path-2': 'Child–Pugh C 10 and the preemptive TIPS criteria',
+  'variceal-bleed/path2-2': 'Where does the algorithm send bleeding that banding does not control?',
 };
 
 /** What a later part shows on the figure that the part before it does not, by "deck/part id"
@@ -236,7 +309,10 @@ export const partBaseOf = (deckId: string, id: string): string | null => {
 /** The id of slide `i` (0-based) of a slide that became several. */
 export const partId = (id: string, i: number): string => (i === 0 ? id : `${id}-${i + 1}`);
 
-export const FIRST = ['eq', 'eqLegend', 'vignette', 'caseQ', 'question', 'preset', 'presetDays', 'params', 'action', 'days', 'relax', 'sameAs', 'ramp', 'lapse', 'procedure', 'lineAhead'] as const;
+export const FIRST = [
+  'eq', 'eqLegend', 'vignette', 'caseQ', 'question', 'interact', 'preset', 'presetDays', 'params', 'action',
+  'days', 'relax', 'sameAs', 'ramp', 'lapse', 'procedure', 'lineAhead',
+] as const;
 // (the question for the room is asked once, on the last part, after all the slide's words: a part never asks what its own words have not reached; 3 Dec review X1, D16.7)
 const LAST = ['caveat', 'cite', 'controls', 'compare', 'whatIf', 'sides', 'rail', 'causes', 'causesHead', 'ask'] as const;
 

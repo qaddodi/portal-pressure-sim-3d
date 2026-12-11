@@ -24,7 +24,7 @@ const DECK_DATA: CopiedDeck = {
   ],
   [
    "After a bleed, on carvedilol the HVPG falls from 18 to 17 mmHg. Is that a response?",
-   "No: a 6% fall is under {fact:nsbb.response.primary}, and 17 mmHg is still above 12, so it fails the one response rule: {fact:nsbb.response}, before or after a bleed."
+   "No: a 6% fall is under the {fact:nsbb.response.bleed.fall} that counts after a bleed, and 17 mmHg is still above 12, so it fails the rule: {fact:nsbb.response.bleed}."
   ],
   [
    "He rebleeds despite carvedilol and EVL. What comes next?",
@@ -66,7 +66,7 @@ const DECK_DATA: CopiedDeck = {
    "vignette": "A 58-year-old man with alcohol-associated cirrhosis and diuretic-controlled ascites had an esophageal variceal bleed 5 days ago, controlled with octreotide, ceftriaxone and EVL. He did not meet preemptive TIPS criteria.",
    "kicker": "After the bleed",
    "site": "sin",
-   "title": "The bleeding has stopped, the portal hypertension has not",
+   "title": "Five days after the bleed",
    "line": "One band stopped the bleeding, but the varices are still {varix} and the HVPG {hvpg}. Without secondary prophylaxis, up to 60% rebleed within a year, and the risk is highest in the first 6 weeks.",
    "notes": "Secondary prophylaxis starts before discharge, within {fact:interval.within-7-days} of admission. The acute treatment did not lower the portal pressure: octreotide runs for {fact:bleed.vasoactive.days} and then stops, and the band treats one varix, not the pressure behind it. He is Child–Pugh B 8 and was not actively bleeding at endoscopy; the criteria are Child–Pugh C 10 to 13, or B 8 to 9 with active bleeding. Patients who had a preemptive TIPS need no further prophylaxis; everyone else needs a plan before discharge. (AASLD 2024, prevention of rebleeding.)",
    "ask": [
@@ -94,7 +94,7 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "After the bleed",
    "site": "sin",
-   "title": "A fundal bleed would take another path",
+   "title": "What if the bleed had been fundal?",
    "line": "A fundal (GOV2 or IGV1) bleed would have two phases: cyanoacrylate for hemostasis, then TIPS for secondary prophylaxis, or balloon-occluded retrograde transvenous obliteration (BRTO) when a TIPS is contraindicated.",
    "notes": "His varices are esophageal, so he undergoes EVL and then takes carvedilol. Such a bleed is high risk, and its phases start in parallel (Baveno VIII Fig. 3, 5.39 to 5.41). In experienced centers the acute phase can be EUS-guided coils with cyanoacrylate. The preemptive TIPS criteria belong to esophageal and GOV1 bleeding, which he did not meet at Child–Pugh B 8 without active bleeding. When neither TIPS nor BRTO is suitable, other endoscopic or surgical options follow after a team discussion. The {talk:gastric-varices} talk follows this path.",
    "ask": [
@@ -144,7 +144,7 @@ const DECK_DATA: CopiedDeck = {
    "delta": "after",
    "kicker": "EVL alone",
    "site": "sin",
-   "title": "EVL shrinks the varices, not the portal pressure",
+   "title": "What does banding do to the portal pressure?",
    "line": "EVL {fact:bleed.evl.interval} until eradication shrinks the varices to {varix}. The portal pressure behind them does not fall: the HVPG is {hvpg}.",
    "notes": "Each band ligates a variceal column, which necroses and sloughs over the next days. AASLD favors the 4-week interval, to let post-banding ulcers heal. Obliterating the collateral removes a decompressing route for portal flow, so the portal pressure, if anything, rises slightly; the model shows such a rise, though the evidence for it in patients is weak. (AASLD 2024 statement 20.)",
    "ask": [
@@ -205,7 +205,7 @@ const DECK_DATA: CopiedDeck = {
    "delta": "after",
    "kicker": "EVL alone",
    "site": "sin",
-   "title": "Bands slough and the varices recur",
+   "title": "Ten months without surveillance",
    "line": "Without surveillance for ten months, the varices regrow to {varix} while the HVPG stays high, at {hvpg}. Hence endoscopy {fact:endoscopy.range-3-to-6-months} after eradication, then every {fact:eradication.every-6-to-12-months}.",
    "notes": "EVL is a local treatment. As long as the portal pressure stays high, portal flow keeps reopening the left gastric (coronary) vein and the esophageal collaterals, and new varices form where the old ones were. Surveillance endoscopy finds them and bands them again. This is why EVL alone is not enough after a bleed. Post-banding ulcers form where the bands slough, and they can bleed. Baveno VIII calls this rare but serious (5.47). Management is individualized: a vasoactive drug, endoscopic hemostasis, a temporary stent or balloon tamponade, and a rescue TIPS when needed. The risk is highest with a MELD score >18 or after emergency banding. There is not enough evidence to give a PPI routinely to prevent these ulcers (5.48). Ulcers are one reason the sessions are spaced {fact:interval.range-1-to-4-weeks} apart. The model loses one banding session's effect about every {fact:banding.every-50-days}, a simplification of how varices return. (AASLD 2024 statement 20.)",
    "ask": [
@@ -249,12 +249,12 @@ const DECK_DATA: CopiedDeck = {
    "cite": "Baveno VIII 4.8",
    "kicker": "Carvedilol",
    "site": "sin",
-   "title": "Carvedilol lowers the pressure behind the varices",
-   "line": "Once titrated, carvedilol lowers the HVPG from {hvpg@after} to {hvpg} and the heart rate to {hr}. A response, after a bleed as before one, is {fact:nsbb.response}.",
-   "notes": "Carvedilol is started at {fact:carvedilol.dose-6p25-mgday} and increased to {fact:carvedilol.dose-12p5-mgday} if blood pressure allows. It reduces portal inflow, as propranolol does, and also lowers intrahepatic resistance, so it lowers the HVPG more; Baveno VIII prefers it after a bleed. This man is a clear responder, as the fall on the response tile shows; many patients respond less. HVPG is rarely measured in practice, so the response is usually assumed. Reduce or stop carvedilol if the systolic blood pressure stays {fact:carvedilol.hold.sbp}, the MAP {fact:carvedilol.hold.map}, or HRS-AKI develops. (Baveno VIII 4.6, 4.8; the response rule is an earlier Baveno statement that Baveno VIII leaves standing.) The response tile is the third tile on this slide because the fall is the point of it. A beta-blocker does not shrink the varices within days, so the varix is not shown here; in the model it follows the pressure over weeks.",
+   "title": "What does carvedilol do to the HVPG?",
+   "line": "Once titrated, carvedilol lowers the HVPG from {hvpg@after} to {hvpg} and the heart rate to {hr}. After a bleed, a response is {fact:nsbb.response.bleed}.",
+   "notes": "Carvedilol is started at {fact:carvedilol.dose-6p25-mgday} and increased to {fact:carvedilol.dose-12p5-mgday} if blood pressure allows. It reduces portal inflow, as propranolol does, and also lowers intrahepatic resistance, so it lowers the HVPG more; Baveno VIII prefers it after a bleed. This man is a clear responder, as the fall on the response tile shows; many patients respond less. HVPG is rarely measured in practice, so the response is usually assumed. Reduce or stop carvedilol if the systolic blood pressure stays {fact:carvedilol.hold.sbp}, the MAP {fact:carvedilol.hold.map}, or HRS-AKI develops. (Baveno VIII 4.6, 4.8.) The response rule after a bleed is Feu 1995 (Lancet, PMID 7564785): in 69 patients on propranolol after a bleed, a fall of {fact:nsbb.response.bleed.fall} at 3 months went with rebleeding in 2 of 25, against 23 of 44 with a smaller fall, and none of the 8 whose HVPG reached {fact:nsbb.response.hvpg} rebled. Baveno VIII states no percentage for this setting: its kept statement, a fall of {fact:nsbb.response.primary} or an HVPG {fact:nsbb.response.hvpg}, is for primary prophylaxis. The response tile is the third tile on this slide because the fall is the point of it. A beta-blocker does not shrink the varices within days, so the varix is not shown here; in the model it follows the pressure over weeks.",
    "ask": [
     "What fall in HVPG marks a response to a beta-blocker after a bleed?",
-    "{fact:nsbb.response}: the same rule as in primary prophylaxis."
+    "{fact:nsbb.response.bleed} (Feu 1995). In primary prophylaxis, before any bleed, the cut is lower: a fall of {fact:nsbb.response.primary} (Baveno VIII)."
    ]
   },
   {
@@ -274,7 +274,7 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "Carvedilol",
    "site": "sin",
-   "title": "His ascites adds TIPS and transplant to the options",
+   "title": "What does his ascites add?",
    "line": "After a bleed, carvedilol with EVL comes first. His ascites is a second decompensating event, so Baveno VIII adds that TIPS and liver transplant may be considered.",
    "notes": "This is the chart of Baveno VIII 4.8 to 4.10 for a patient recovering from an esophageal variceal bleed who is not eligible for rescue or preemptive TIPS, lit for the man on the slide. When the bleed is the only decompensating event, carvedilol is preferred over the other beta-blockers, with EVL, whether or not the patient took one before (4.8, strong). A patient who cannot receive one of the two continues the other alone (4.9, strong). The branch for a non-bleeding decompensating event, such as ascites or encephalopathy, is 4.10, a weak recommendation. His path ends on that branch; 4.10 does not withdraw carvedilol and EVL, which the next slides follow. He can take both treatments, which the chart takes from the case.",
    "ask": [
@@ -324,7 +324,7 @@ const DECK_DATA: CopiedDeck = {
    "delta": "after",
    "kicker": "Both together",
    "site": "sin",
-   "title": "Carvedilol plus EVL is first-line",
+   "title": "Carvedilol and banding together",
    "line": "EVL shrinks the varices to {varix}. On both, the HVPG is {hvpg}: a little above {hvpg@nsbb} on carvedilol alone, as banding closes a collateral, and below {hvpg@bands} on EVL alone.",
    "notes": "Compared with EVL alone, adding an NSBB lowered rebleeding in every subgroup and improved survival in Child–Pugh B and C. The two act on different targets: EVL obliterates the varix, and carvedilol lowers the portal pressure that refills it. A patient who cannot receive one of the two continues the other. (Baveno VIII 4.8; AASLD 2024 statement 38.)",
    "ask": [
@@ -388,7 +388,7 @@ const DECK_DATA: CopiedDeck = {
    "delta": "after",
    "kicker": "Both together",
    "site": "sin",
-   "title": "With carvedilol the varices stay smaller",
+   "title": "Ten months on both",
    "line": "Ten months later, the varices have regrown only to {varix}, against {varix@slough} with EVL alone, because carvedilol keeps the portal pressure lower. Surveillance endoscopy bands any recurrent varices.",
    "notes": "The bands still slough, but collateral flow is lower.",
    "ask": [

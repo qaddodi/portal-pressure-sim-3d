@@ -1,7 +1,13 @@
 // Copied from src/ui/decks/*.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
-import type { CopiedDeck } from '../types.ts';
+import type { CopiedDeck, CopiedSlide } from '../types.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
+
+// The two buttons the weeks-of-pregnancy slides share: the patient is on propranolol from her first visit, and Untreated shows what the same weeks do without it.
+const UNTREATED_OR_PROPRANOLOL: NonNullable<CopiedSlide['compare']> = [
+ { "label": "Untreated", "short": "Untreated", "params": { "drugs": { "propranolol": false } } },
+ { "label": "On propranolol", "short": "Propranolol", "own": true, "params": { "drugs": { "propranolol": true }, "nsbbGain": 2 } },
+];
 
 const DECK_DATA: CopiedDeck = {
  "id": "pregnancy",
@@ -59,9 +65,10 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Before pregnancy",
    "site": "sin",
-   "title": "Compensated cirrhosis before pregnancy",
-   "line": "Her HVPG is {hvpg} ({fact:csph.hvpg|pill}): clinically significant portal hypertension (CSPH). Baveno VIII (3.15, 8.18) would start propranolol now; here it is withheld to show what pregnancy does.",
-   "notes": "Women with compensated cirrhosis can carry a pregnancy, but the risks rise with the severity of the liver disease. Preconception counseling includes EGD within the year before conception (AASLD 2024 statement 55), with large varices treated first; her last EGD is older than that, so she counts as unscreened. Of the nonselective beta-blockers, propranolol is the one named for pregnancy (8.18). Her medications are reviewed for safety in pregnancy. For her autoimmune hepatitis, the disease should be in remission for at least a year before conception; azathioprine and corticosteroids continue through pregnancy, because a flare is the greater risk, while mycophenolate is stopped and replaced at least {fact:interval.atleast-6-weeks} before conception because it is teratogenic. That advice comes from autoimmune hepatitis guidance, not from the portal hypertension guidelines this talk cites.",
+   "title": "What does she need before she conceives?",
+   "line": "Her HVPG is {hvpg} ({fact:csph.hvpg|pill}): clinically significant portal hypertension (CSPH). Baveno VIII (3.15, 8.18) starts propranolol now, so she " +
+     "begins it at this visit and the slides that follow show her on it.",
+   "notes": "Women with compensated cirrhosis can carry a pregnancy, but the risks rise with the severity of the liver disease. Preconception counseling includes EGD within the year before conception (AASLD 2024 statement 55), with large varices treated first; her last EGD is older than that, so she counts as unscreened. Of the nonselective beta-blockers, propranolol is the one named for pregnancy (8.18). Her medications are reviewed for safety in pregnancy. For her autoimmune hepatitis, the disease should be in remission for at least a year before conception; azathioprine and corticosteroids continue through pregnancy, because a flare is the greater risk, while mycophenolate is stopped and replaced at least {fact:interval.atleast-6-weeks} before conception because it is teratogenic. That advice comes from autoimmune hepatitis guidance, not from the portal hypertension guidelines this talk cites. For counseling: in 103 Swedish pregnancies in women with cirrhosis, compared with more than 1.3 million without, caesarean delivery was 36% against 16%, preterm delivery 19% against 5% and low birth weight 15% against 3%; severe maternal and fetal events were rare and most ended without complications (Hagström, Hepatol Commun 2018, PMID 30411076).",
    "ask": [
     "What should a woman with cirrhosis and CSPH have before she conceives?",
     "Counseling on her risks, EGD within the year before conception with large varices treated first, and a nonselective beta-blocker such as propranolol for the CSPH (Baveno VIII 3.15, 8.18)."
@@ -70,7 +77,11 @@ const DECK_DATA: CopiedDeck = {
   {
    "id": "weeks",
    "params": {
-    "gestation": 24
+    "gestation": 24,
+    "drugs": {
+     "propranolol": true
+    },
+    "nsbbGain": 2
    },
    "cam": "fit",
    "labels": [
@@ -109,9 +120,9 @@ const DECK_DATA: CopiedDeck = {
    "delta": "before",
    "kicker": "Pregnancy",
    "site": "sin",
-   "title": "Pregnancy expands blood volume and cardiac output",
+   "title": "How does pregnancy change blood volume and cardiac output?",
    "line": "At 24 weeks’ gestation, blood volume is {bv} and cardiac output {co}.",
-   "notes": "Drag Weeks of gestation to watch the varix enlarge. Blood volume rises by 30% to 50%, mostly in the first and second trimesters, and peaks around 32 weeks. Stroke volume and heart rate rise, and systemic vascular resistance falls. In a normal liver none of this raises portal pressure much. In cirrhosis the extra inflow meets a fixed intrahepatic resistance, the collaterals fill and the varices enlarge.",
+   "notes": "She is on propranolol from this slide on, so dragging Weeks of gestation shows the varix held down; the Untreated button on the next two slides shows what pregnancy does without the drug. Blood volume rises by 30% to 50%, mostly in the first and second trimesters, and peaks around 32 weeks. Stroke volume and heart rate rise, and systemic vascular resistance falls. In a normal liver none of this raises portal pressure much. In cirrhosis the extra inflow meets a fixed intrahepatic resistance, the collaterals fill and the varices enlarge.",
    "ask": [
     "By how much does blood volume rise in pregnancy?",
     "By 30% to 50%, peaking around 32 weeks."
@@ -139,10 +150,11 @@ const DECK_DATA: CopiedDeck = {
     "hvpg"
    ],
    "delta": "before",
+   "compare": UNTREATED_OR_PROPRANOLOL,
    "kicker": "Pregnancy",
    "site": "sin",
-   "title": "More portal inflow meets a fixed intrahepatic resistance",
-   "line": "Portal flow rises to {pvFlow}, and across the cirrhotic liver the HVPG rises to {hvpg}.",
+   "title": "What does more portal inflow do against a fixed resistance?",
+   "line": "On propranolol her portal flow is {pvFlow} and her HVPG {hvpg}. Press Untreated to see the flow and the pressure without it: both are higher.",
    "notes": "Splanchnic vasodilation increases portal inflow. A normal liver accommodates it by sinusoidal recruitment; a cirrhotic liver cannot, so pressure rises with flow. That is why the varices enlarge most in the second trimester, when blood volume and cardiac output rise fastest.",
    "ask": [
     "Why does the same rise in flow raise portal pressure more in cirrhosis?",
@@ -171,11 +183,12 @@ const DECK_DATA: CopiedDeck = {
    "key": [
     "varix"
    ],
+   "compare": UNTREATED_OR_PROPRANOLOL,
    "kicker": "Management",
    "site": "sin",
-   "title": "Second-trimester EGD shows an enlarging varix",
+   "title": "Does the second-trimester EGD show an enlarging varix?",
    "cite": "Baveno VIII 8.17",
-   "line": "Without EGD in the year before conception, screen in the second trimester. The varix now measures {varix}, with red wale marks.",
+   "line": "Without EGD in the year before conception, screen in the second trimester. On propranolol the varix measures {varix}, with red wale marks; press Untreated to see it enlarge.",
    "notes": "AASLD 2024 gives that timing in statements 55 and 56, with the EGD early in the second trimester, and Baveno VIII 8.17, written for vascular liver disease, gives the same. The second trimester follows organogenesis and precedes both the peak in blood volume and labor. Varices can enlarge quickly, so a normal EGD before pregnancy does not settle the question. For medium and large varices AASLD 2024 recommends a nonselective beta-blocker or band ligation in pregnancy, and prefers band ligation when cherry-red spots or red wale marks are present, as here. It notes that few data exist to guide the management of varices in pregnancy.",
    "ask": [
     "Why is the second trimester chosen for screening EGD?",
@@ -202,7 +215,6 @@ const DECK_DATA: CopiedDeck = {
    "key": [
     "hvpg"
    ],
-   "delta": true,
    "tool": {
     "kind": "criteria",
     "title": "Monitor on propranolol",
@@ -216,11 +228,12 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "Management",
    "site": "sin",
-   "title": "Red wale marks favor banding; propranolol lowers the HVPG",
+   "title": "Red wale marks: banding or propranolol?",
    "cite": "Baveno VIII 8.18",
-   "line": "Red wale marks flag a high-risk varix; banding is usually preferred. One treatment, not both: propranolol takes her HVPG to {hvpg} and heart rate to {hr}.",
+   "line": "She has taken propranolol since her first visit: her HVPG is {hvpg} and her heart rate {hr}. Red wale marks flag a high-risk varix; for a medium or " +
+     "large one banding is usually preferred, one treatment and not both.",
    "caveat": "She responds well to propranolol, so the pressure falls. Fetal growth is monitored.",
-   "notes": "Baveno VIII 8.18, written for vascular liver disease, says prophylaxis in pregnancy follows the same principles as outside it, including propranolol, and 3.15 recommends a nonselective beta-blocker for CSPH whatever the varices, and AASLD 2024 prefers band ligation when red signs are present, so banding is usually her one treatment. Propranolol is titrated to a resting heart rate of 55 to 60 beats/min, as outside pregnancy; the model gives one fixed dose, so its heart rate stays above that target. Fetal growth is monitored by ultrasound. AASLD 2024 notes weak evidence, from studies in cardiac patients, that carvedilol causes less fetal growth restriction than propranolol. Neither Baveno VIII nor AASLD 2024 lists neonatal monitoring for bradycardia and hypoglycemia; it is standard practice after in utero beta-blocker exposure. A beta-blocker does not shrink varices within days, so the varix is not shown here; in the model it follows the pressure over weeks.",
+   "notes": "Baveno VIII 8.18, written for vascular liver disease, says prophylaxis in pregnancy follows the same principles as outside it, including propranolol, and 3.15 recommends a nonselective beta-blocker for CSPH whatever the varices, so she started propranolol at her first visit and the model has her on it from slide 2. AASLD 2024 offers a beta-blocker or banding for medium and large varices, one treatment and not both, and prefers banding when red signs are present, so that choice is made at the EGD. Propranolol is titrated to a resting heart rate of 55 to 60 beats/min, as outside pregnancy; the model gives one fixed dose, so its heart rate stays above that target. Fetal growth is monitored by ultrasound. AASLD 2024 notes weak evidence, from studies in cardiac patients, that carvedilol causes less fetal growth restriction than propranolol. Neither Baveno VIII nor AASLD 2024 lists neonatal monitoring for bradycardia and hypoglycemia; it is standard practice after in utero beta-blocker exposure. A beta-blocker does not shrink varices within days, so the varix is not shown here; in the model it follows the pressure over weeks.",
    "ask": [
     "What is monitored in the fetus and neonate when the mother takes propranolol?",
     "Fetal growth before delivery and, in standard practice, neonatal heart rate and glucose after it."
@@ -263,7 +276,7 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "Delivery and after",
    "site": "sin",
-   "title": "Vaginal delivery with a shortened second stage",
+   "title": "Why is the second stage of labor shortened?",
    "line": "Repeated Valsalva in the second stage is thought to raise the risk of variceal bleeding, so the second stage is shortened. At 38 weeks her HVPG is {hvpg}.",
    "notes": "The second stage is usually shortened by assisted delivery with forceps or vacuum. The model does not show this risk: a sustained Valsalva lowers the transmural variceal pressure here. The delivery advice, vaginal delivery in preference to cesarean when there is no obstetric contraindication and the platelet count is >20K, is Baveno VIII 8.19 (a weak recommendation), and AASLD guidance on pregnancy and liver disease gives it too. Baveno VIII 8.18 continues propranolol. Both are written for vascular liver disease, and this talk applies them to cirrhosis. Cesarean delivery transects abdominal wall collaterals, which can bleed, so it is reserved for obstetric indications. If a varix bleeds, AASLD 2024 advises somatostatin or octreotide rather than terlipressin, which stimulates uterine contraction, and reports band ligation in case series. EASL 2025 gives the platelet thresholds for anesthesia: above 75K is safe for an epidural and above 50K for spinal anesthesia, so her platelets of about {plt} clear both. None of the guidance cited here gives the advice on forceps or vacuum: it is standard obstetric practice.",
    "ask": [
@@ -294,7 +307,7 @@ const DECK_DATA: CopiedDeck = {
    "delta": "weeks",
    "kicker": "Delivery and after",
    "site": "sin",
-   "title": "Hemodynamics return to baseline after delivery",
+   "title": "Do the hemodynamics return to baseline after delivery?",
    "cite": "Baveno VIII 8.20",
    "line": "On propranolol the HVPG falls to {hvpg}, and blood volume falls back to {bv}.",
    "notes": "Propranolol is continued, and Baveno VIII 8.20 says nonselective beta-blockers are safe during breastfeeding. Hepatic decompensation can still occur in the months after delivery, so she is followed closely and EGD is repeated. Postpartum flares of autoimmune hepatitis are common as the immune tolerance of pregnancy ends, so her liver tests are checked every few weeks and immunosuppression is maintained. The model returns to baseline at once; in patients it takes about {fact:interval.range-6-to-12-weeks}; no Baveno VIII statement gives that figure (8.20 is about breastfeeding).",
@@ -324,10 +337,6 @@ const DECK_DATA: CopiedDeck = {
     },
     {
      "id": "weeks",
-     "title": "24 weeks"
-    },
-    {
-     "id": "propranolol",
      "title": "24 weeks, propranolol"
     },
     {
@@ -341,7 +350,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "Pregnancy raises portal inflow against a fixed resistance",
-   "line": "Blood volume and portal inflow rise through the second trimester and the varices enlarge; propranolol lowers the portal pressure again.",
+   "line": "Blood volume and portal inflow rise through the second trimester and, untreated, the varices enlarge; propranolol, started at the first visit, holds the portal pressure down.",
    "notes": "Cardiac output rises as well. A normal liver accommodates the extra flow; in cirrhosis it raises portal pressure. Screen in the second trimester, treat medium or large varices with propranolol or band ligation, not both, and shorten the second stage of labor.",
    "ask": [
     "Which two periods carry the highest risk of variceal bleeding?",
