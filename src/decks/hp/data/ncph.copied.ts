@@ -62,7 +62,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "The patient",
    "site": "presin",
-   "title": "Varices with normal liver function",
+   "title": "Varices with normal liver function: what do you consider?",
    "vignette": "A 27-year-old woman who grew up near Lake Victoria in Uganda is admitted with hematemesis. She has never had jaundice, and she does not drink alcohol.",
    "line": "A young adult with varices of {varix}, a spleen length of {spleen} and platelets of {plt}, but no jaundice, no ascites and normal liver tests.",
    "notes": "This is the typical presentation of noncirrhotic portal hypertension: a first variceal bleed, or incidental splenomegaly. The bleed is usually well tolerated because hepatic reserve is preserved. Worldwide, schistosomiasis is a leading cause; where it is absent, porto-sinusoidal vascular disorder is the most common intrahepatic cause.",
@@ -107,9 +107,9 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "Site of resistance",
    "site": "presin",
-   "title": "The resistance is in the portal tracts",
+   "title": "Why does her liver function stay normal?",
    "line": "Schistosome eggs lodge in the portal venules; granulomas and fibrosis narrow them, while the sinusoids downstream stay at {sin}.",
-   "notes": "Adult Schistosoma mansoni and S. japonicum live in the mesenteric veins; their eggs embolize to the liver. The granulomas heal as periportal (pipestem) fibrosis. The sinusoids and hepatocytes are spared, which is why liver function is preserved and ascites is less common.",
+   "notes": "Adult Schistosoma mansoni and S. japonicum live in the mesenteric veins; their eggs embolize to the liver. The granulomas heal as periportal (pipestem) fibrosis. The sinusoids and hepatocytes are spared, which is why liver function is preserved and ascites is less common. Praziquantel treats the infection and belongs in her care, but it does not undo the periportal fibrosis already laid down. Regression, where it comes, is slow (on ultrasound from 7 months to more than 2 years after treatment) and is likelier the earlier the treatment, though some adults improve too (Richter, Acta Trop 2003, PMID 12745135). So she still needs variceal prophylaxis and bleeding management as in cirrhosis, and the evidence for choosing among beta-blockers, ligation, surgery and TIPS in hepatosplenic schistosomiasis is thin (Tamarozzi, PLoS Negl Trop Dis 2021, PMID 33764979).",
    "ask": [
     "Why is liver function preserved for years in schistosomiasis?",
     "The resistance is in the portal venules; the sinusoids and hepatocytes are spared."
@@ -128,7 +128,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Site of resistance",
    "site": "presin",
-   "title": "The WHVP reflects normal sinusoidal pressure",
+   "title": "Why does the wedge pressure read normal?",
    "line": "The resistance is presinusoidal, so the HVPG is {hvpg}. Only direct portal pressure measurement shows the gradient: a PPG of {ppg}.",
    "notes": "In presinusoidal resistance the HVPG is normal or only mildly elevated and underestimates portal pressure, often by a wide margin. A normal HVPG in a patient with varices or splenomegaly points to a presinusoidal or prehepatic cause. Direct measurement is made at TIPS or with an EUS-guided needle.",
    "ask": [
@@ -153,7 +153,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Site of resistance",
    "site": "presin",
-   "title": "EUS-PPG measures the portal pressure gradient directly",
+   "title": "Can the portal pressure gradient be measured directly?",
    "line": "An EUS-guided needle passed through the stomach measures the portal and hepatic vein pressures. Here the EUS-PPG is {eus}, while the HVPG was {hvpg}.",
    "notes": "Press Next to step through it: the echoendoscope in, the portal vein, the hepatic vein, and the gradient. A linear echoendoscope in the proximal stomach images the left lobe; the needle enters the left portal vein first, then the left hepatic vein, and the EUS-PPG is their difference, from one needle in one session. Because the EUS-PPG measures the portal vein directly, it detects the presinusoidal resistance the HVPG misses. The value of EUS-guided portal pressure gradient measurement in PSVD or noncirrhotic portal fibrosis (NCPF) is still a research question for Baveno VIII (RA8.18, RA8.24), so it is not a standard test; it is done in expert centers under sedation. The model does not change: the measurement reads the vessels as they are.",
    "ask": [
@@ -184,7 +184,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Site of resistance",
    "site": "presin",
-   "title": "Liver stiffness stays low despite high portal pressure",
+   "title": "Why does liver stiffness stay low?",
    "line": "In presinusoidal disease such as schistosomiasis or PSVD, liver stiffness (LSM) stays low despite portal hypertension: here {lsm}, {fact:lsm.lt-10-kpa}. In cirrhosis it tracks the HVPG. Varices with a normal LSM point to a noncirrhotic cause.",
    "notes": "LSM rises with fibrosis and with hepatic congestion; in prehepatic disease too it stays normal or only mildly elevated. Spleen stiffness (SSM), where available, is high because it tracks portal pressure; Baveno VIII counts an SSM {fact:ssm.gt-40-kpa} as a specific sign of portal hypertension here (8.44). The LSM and platelet rules that spare a screening EGD in cirrhosis do not apply in PSVD: screen with EGD at diagnosis unless the SSM is {fact:ssm.spare} with a bilirubin {fact:bilirubin.lt-1-mgdl} (8.46, 8.47).",
    "ask": [
@@ -206,7 +206,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Another patient",
    "site": "presin",
-   "title": "Porto-sinusoidal vascular disorder narrows portal venules",
+   "title": "What narrows the portal venules without schistosomiasis?",
    "vignette": "A 34-year-old man who has never left Europe has splenomegaly and a platelet count of 72K. His liver tests are normal, his liver stiffness is 5.3 kPa, and he takes no medications.",
    "line": "In another patient, without schistosomiasis, the same picture comes from obliterative portal venopathy: the portal venules narrow and disappear. Liver biopsy makes the diagnosis.",
    "causesHead": "Associated with",
@@ -236,7 +236,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Another patient",
    "site": "presin",
-   "title": "On trichrome, PSVD has no cirrhosis",
+   "title": "What does the trichrome stain show in PSVD?",
    "line": "The collagen stays in the portal tracts, with no septa ringing nodules. That absence is part of the diagnosis, and it is why the LSM is only {lsm}.",
    "notes": "Thin, incomplete septa can occur and are one of the specific lesions (incomplete septal fibrosis). The portal venules are narrowed or absent (obliterative portal venopathy), and a reticulin stain shows nodular regenerative hyperplasia better than the trichrome does. The model draws only the portal tract collagen. A biopsy counts as adequate at 15 mm or more with a fragment of 10 mm or more, or when an expert pathologist finds it adequate (8.41).",
    "ask": [
@@ -265,7 +265,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Another patient",
    "site": "presin",
-   "title": "In PSVD the stiffness rules do not apply: screen with EGD",
+   "title": "In PSVD, do the stiffness rules spare the endoscopy?",
    "line": "A spleen stiffness of {ssm} does not spare the endoscopy: the stiffness and platelet rules for compensated cirrhosis do not apply to PSVD, so screen with EGD at diagnosis.",
    "notes": "Baveno VIII 8.48 covers noncirrhotic portal fibrosis (NCPF) as well, and 8.46 sets the screening at diagnosis. Screening can be omitted, at diagnosis and in follow-up, only when the spleen stiffness is {fact:ssm.spare} and the bilirubin is {fact:bilirubin.lt-1-mgdl} (<17 µmol/L), because varices are then unlikely (8.47); a patient at exactly 40 kPa or 1 mg/dL is not spared. When EGD is done, it is repeated every {fact:egd.every-2-years} if it shows no varices and every year if it shows small varices (8.46). At his spleen stiffness, EGD is indicated regardless of the bilirubin. The bilirubin of 0.8 mg/dL and the small varices on the lower row are the slide's own assumptions, not the model's; the lower row gives only the follow-up after an EGD that showed no varices or small varices.",
    "ask": [
@@ -296,7 +296,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Another patient",
    "site": "presin",
-   "title": "Baveno VIII scores PSVD from the signs and the biopsy",
+   "title": "How is PSVD scored from the signs and the biopsy?",
    "line": "A spleen stiffness of {ssm}, above {fact:ssm.above-40-kpa} without a myeloproliferative neoplasm, is a specific sign of portal hypertension and scores 3. With a minor lesion on the biopsy (2) the total is 5: definite PSVD. A specific sign with normal histology scores 3, possible PSVD. Cirrhosis must first be excluded on an adequate biopsy.",
    "notes": "This is the diagnostic score of Baveno VIII (Fig. 4, 8.42 to 8.44). It applies only when cirrhosis has been ruled out on an adequate liver biopsy (a specimen of 15 mm or more with a fragment of 10 mm or more, or one an expert pathologist finds adequate, 8.41) and no exclusion criterion is present. Clinical signs of portal hypertension score 3 if specific (medium or large esophageal varices, gastric varices, spontaneous portosystemic collaterals, or the sign on the slide), 2 if nonspecific (clinical ascites, small esophageal varices, platelets <150K, splenomegaly) and 0 if there is none. Histology scores 5 for a major lesion (nodular regenerative hyperplasia, muscularized portal venules, or stenosis of the portal venules in {fact:share.ormore-50-pct} or more of the portal tracts), 2 for a minor lesion (an abnormal distribution of the vascular structures, stenosis in 25% to 49% of the tracts, or regenerative changes without clear nodules) and 0 if normal; all three minor criteria together count as a major one (8.43). A condition known to be associated with PSVD adds 1, and a concomitant cause of cirrhosis subtracts 1. A total of 5 or more is a definite PSVD or NCPF; 3 or 4 is possible, which calls for further tests such as a repeat biopsy or elastography, referral to an expert center in vascular liver disease and follow-up for new signs. On the slide the model gives the spleen stiffness; the biopsy and the associated conditions are the case's own facts.",
    "ask": [
@@ -335,9 +335,9 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "Another patient",
    "site": "presin",
-   "title": "Variceal bleeding in PSVD is managed as in cirrhosis",
+   "title": "How is variceal bleeding in PSVD managed?",
    "line": "If he bleeds, acute management and secondary prophylaxis follow the cirrhosis guidelines. TIPS is for recurrent or refractory bleeding, and liver transplant for severe complications.",
-   "notes": "Baveno VIII 8.12: this applies in every vascular liver disease with acute portal hypertensive bleeding. 8.8 and 8.9: there is no evidence to favor endoscopic variceal ligation over a beta-blocker, or carvedilol over another nonselective beta-blocker. 8.14: unlike the TIPS of 8.13, there are no data for preemptive TIPS. 8.49: at diagnosis, contrast-enhanced cross-sectional imaging shows the portal veins, any collaterals or hepatic veno-venous communications and any nodules. 8.50: with signs of portal hypertension, Doppler ultrasound every {fact:doppler.every-6-months} screens for PVT. 8.53: the indications are refractory portal hypertension, hepatopulmonary syndrome, HCC or advanced liver dysfunction, discussed in a transplant center with vascular liver disease expertise.",
+   "notes": "Baveno VIII 8.12: this applies in every vascular liver disease with acute portal hypertensive bleeding. 8.8 and 8.9: there is no evidence to favor endoscopic variceal ligation over a beta-blocker, or carvedilol over another nonselective beta-blocker. 8.14: unlike the TIPS of 8.13, there are no data for preemptive TIPS. 8.49: at diagnosis, contrast-enhanced cross-sectional imaging shows the portal veins, any collaterals or hepatic veno-venous communications and any nodules. 8.50: with signs of portal hypertension, Doppler ultrasound every {fact:doppler.every-6-months} screens for PVT. 8.53: the indications are refractory portal hypertension, hepatopulmonary syndrome, HCC or advanced liver dysfunction, discussed in a transplant center with vascular liver disease expertise. Anticoagulation in PSVD: Baveno VIII gives no recommendation to anticoagulate to prevent PVT, and its research agenda still asks whether it helps (RA8.15, RA8.16). So he is not anticoagulated for the PSVD alone: the Doppler screen (8.50) is what finds a thrombus, and if one appears it is treated as PVT, since the thrombus does not rule out PSVD (8.40). When anticoagulation is indicated, DOACs may be the first choice, except in pregnancy, double or triple positive antiphospholipid syndrome, Child-Pugh C and a GFR under 30 (8.6), and the treatment is revisited regularly (8.7).",
    "ask": [
     "A man with PSVD has recurrent variceal bleeding despite a beta-blocker and band ligation. What comes next?",
     "TIPS should be considered for recurrent or refractory bleeding (Baveno VIII 8.13)."
@@ -384,7 +384,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "site": "presin",
-   "title": "Liver stiffness and the PPG rise together only in cirrhosis",
+   "title": "When do liver stiffness and the PPG rise together?",
    "line": "Along the line, cirrhosis raises LSM, PPG and spleen length together. The schistosomiasis patient has a PPG of {ppg} and a spleen of {spleen}, yet an LSM of only {lsm}.",
    "notes": "The line is the model's cirrhosis from none to severe, each point settled for a year, with LSM on the x axis. The point marks cirrhosis with CSPH. The ring is the schistosomiasis patient; at that stiffness the line reads a PPG of about 5 mmHg and a spleen of about 11 cm. The resistance is presinusoidal, so LSM stays normal while the pressure upstream of the portal tracts climbs. PSVD gives the same picture. The dashes mark 10 kPa: an LSM {fact:lsm.lt-10-kpa} with signs of portal hypertension points to vascular liver disease. (Baveno VIII 1.6; EASL 2025: LSM normal or only mildly elevated in PSVD and chronic PVT.) One model patient per point; real patients vary far more.",
    "ask": [

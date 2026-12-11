@@ -58,6 +58,7 @@ const TABLE: Feature[] = [
   instrument('doppler', 'The Doppler spectrum with its probe on the figure'),
   instrument('fibroscan', 'FibroScan reading with the probe on the figure'),
   instrument('hvpg', 'The HVPG monitor tracing'),
+  chart('study', 'A paper: year, journal, who was studied, what was counted, what was found, the limit and where'),
   done('tool:vitals', 'B11', 'The bedside monitor: EKG strip over heart rate, pressure, output, hemoglobin', 'src/ui/charts/vitals/VitalsCard.tsx'),
   instrument('abdomen', 'The abdomen picture: ascites and the pressure inside'),
   instrument('reading', 'The measurement card: the pressure monitor following the slide\'s procedure'),

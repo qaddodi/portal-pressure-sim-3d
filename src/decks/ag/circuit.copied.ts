@@ -93,7 +93,7 @@ const CIRCUIT_DATA: CopiedDeck = {
     "ppg"
    ],
    "kicker": "The circuit",
-   "title": "Pressure falls in proportion to flow and resistance",
+   "title": "Pressure, flow and resistance",
    "eq": [
     "<mrow><mi mathvariant=\"normal\">Δ</mi><mi>P</mi></mrow><mo>=</mo><mi>Q</mi><mo>×</mo><mi class=\"eq-wedge\">R</mi>",
     "ΔP pressure drop · Q flow · R resistance"
@@ -126,7 +126,7 @@ const CIRCUIT_DATA: CopiedDeck = {
     "hvpg"
    ],
    "kicker": "The circuit",
-   "title": "Most of the pressure drop is across the splanchnic arterioles",
+   "title": "Where does the arterial pressure go?",
    "line": "Most of the arterial pressure is dissipated across the splanchnic arterioles; a healthy liver adds a drop of only a few mmHg.",
    "notes": "Mean arterial pressure (MAP) is about 90 mmHg; portal vein pressure is {fact:pressure.lt-10-mmhg}. The splanchnic arterioles also regulate portal inflow. Normal sinusoids are wide and numerous, so the HVPG is {fact:hvpg.range-1-to-5-mmhg}.",
    "ask": [
@@ -183,7 +183,7 @@ const CIRCUIT_DATA: CopiedDeck = {
    ],
    "delta": true,
    "kicker": "The circuit",
-   "title": "A meal raises portal flow but barely changes the gradient",
+   "title": "A meal in a healthy liver",
    "line": "A healthy liver offers very little resistance, so even a large rise in flow adds little pressure (gradient = flow × resistance).",
    "notes": "In humans portal flow rises by {fact:flow.range-40-to-80-pct} after a meal; the model shows a rise of about 50%. This is the Q term. The same meal in cirrhosis follows two slides later. The meal plays over a few seconds, for the 30 minutes it takes in a patient, without advancing the disease.",
    "ask": [
@@ -264,7 +264,7 @@ const CIRCUIT_DATA: CopiedDeck = {
    ],
    "kicker": "The circuit",
    "site": "sin",
-   "title": "Cirrhosis raises the resistance in the liver",
+   "title": "Cirrhosis: the resistance term",
    "vignette": "A 58-year-old woman with alcohol-associated cirrhosis, abstinent from alcohol for a year, has small varices on screening EGD. She has never had ascites.",
    "line": "Fibrosis raises intrahepatic resistance several-fold. Part of the rise is vascular tone, which drugs can reduce.",
    "notes": "This is the R term. In cirrhosis about three quarters of the added resistance is structural (fibrosis, regenerative nodules, capillarized sinusoids) and a quarter is dynamic: stellate cell contraction and reduced intrahepatic nitric oxide. The structural part does not respond to drugs. The tiles compare with the healthy liver on the first slide; portal flow is almost the same. The buttons apply two drugs to this liver. Propranolol lowers the portal pressure by reducing flow (Q). Carvedilol reduces flow as well and relaxes intrahepatic vascular tone, so it lowers resistance (R) too (AASLD 2024).",
@@ -324,7 +324,7 @@ const CIRCUIT_DATA: CopiedDeck = {
    "delta": true,
    "kicker": "The circuit",
    "site": "sin",
-   "title": "In cirrhosis a meal raises the gradient and the flow",
+   "title": "The same meal in cirrhosis",
    "line": "The gradient rises although the flow rises only modestly, because the extra flow now crosses a higher resistance.",
    "notes": "In cirrhosis the splanchnic arterioles are persistently dilated (nitric oxide, glucagon, bacterial products), so portal inflow stays high: the hyperdynamic circulation. Increased resistance and increased inflow multiply. The rise is smaller than the resistance alone would predict: in cirrhosis the meal raises flow less, and part of the flow is diverted through collaterals. Large-volume transfusion raises portal pressure the same way and can precipitate variceal bleeding; meals may as well.",
    "ask": [
@@ -358,7 +358,7 @@ const CIRCUIT_DATA: CopiedDeck = {
    "delta": false,
    "kicker": "The circuit",
    "site": "sin",
-   "title": "Collaterals divert flow without normalizing the gradient",
+   "title": "Collaterals open: does the gradient fall?",
    "eq": [
     "<mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>R</mi><mtext>total</mtext></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub class=\"eq-wedge\"><mi>R</mi><mtext>liver</mtext></msub></mrow></mfrac><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub class=\"eq-var\"><mi>R</mi><mtext>collaterals</mtext></msub></mrow></mfrac>",
     "Resistances in parallel: the total is lower than either"
@@ -416,7 +416,7 @@ const CIRCUIT_DATA: CopiedDeck = {
    },
    "kicker": "The circuit",
    "site": "sin",
-   "title": "TIPS lowers the gradient by bypassing the liver",
+   "title": "A covered stent in parallel",
    "line": "A covered stent in parallel with the sinusoids has far lower resistance than they or any collateral, so it carries most portal flow: the gradient falls from a PPG of {ppg@parallel} without a stent to a portosystemic gradient (PSG) of {ppg}.",
    "notes": "Covered stents are {fact:tips.stent.range} wide. The gradient falls to {fact:gradient.lt-12-mmhg}; the cost is reduced hepatic portal perfusion and a risk of hepatic encephalopathy. An 8 mm stent balances the two. The chart draws the PSG and the shunted share of the blood at each stent width, and the ring is this stent: the wider the stent, the lower the PSG and the more portal blood bypasses the liver, while liver blood flow barely moves because the hepatic artery makes up the difference. Drag Stent width and the ring follows.",
    "ask": [

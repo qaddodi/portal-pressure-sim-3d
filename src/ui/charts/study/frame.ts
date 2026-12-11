@@ -8,9 +8,10 @@ import { studyLayout } from './model.ts';
 
 export function studyFrame(s: Study, c: ChartCtx): Frame {
   const W = Math.max(160, c.w), L = studyLayout(s, W, c.type.sm, measure);
-  const shapes: Shape[] = L.texts.map((t) => {
+  const shapes: Shape[] = L.rects.map((r) => ({ k: 'rect', x: r.x, y: r.y, w: r.w, h: r.h, r: r.r, fill: look(c, { host: 'trial' }, r.look, {}, {}).fill }));
+  for (const t of L.texts) {
     const l = look(c, { host: 'trial' }, t.look, {}, {});
-    return { k: 'text', x: t.x, y: t.y, s: t.t, size: l.size!, weight: l.weight, color: l.fill!, anchor: t.anchor, ls: l.ls };
-  });
+    shapes.push({ k: 'text', x: t.x, y: t.y, s: t.t, size: l.size!, weight: l.weight, color: l.fill!, anchor: t.anchor, ls: l.ls });
+  }
   return { w: W, h: L.H, shapes, label: studyWords(s) };
 }

@@ -5,6 +5,7 @@
 import type { Deck } from './schema.ts';
 import { AG_IDS } from './ag/raw.ts';
 import { RW_IDS } from './rw/copied/index.ts';
+import { NW_IDS } from './nw/raw.ts';
 import { loadSource } from './source.ts';
 import { toDeck } from './hp/deck.ts';
 import { loadBakedDeck, trustBaked } from '../ui/charts/baked/store.ts';
@@ -18,5 +19,5 @@ type Register = (d: { id: string; slides: number; load(): Promise<Deck> }) => vo
 
 export function registerAllDecks(register: Register): void {
   for (const id of AG_IDS) register({ id, slides: slidesOf(id), load: async () => { const c = (await Promise.all([loadSource(id), loadBakedDeck(id)]))[0]; trustBaked(c); return toDeck(c as never); } });
-  for (const id of RW_IDS) register({ id, slides: slidesOf(id), load: async () => { const c = (await Promise.all([loadSource(id), loadBakedDeck(id)]))[0]; trustBaked(c); return toDeck(c as never); } });
+  for (const id of [...RW_IDS, ...NW_IDS]) register({ id, slides: slidesOf(id), load: async () => { const c = (await Promise.all([loadSource(id), loadBakedDeck(id)]))[0]; trustBaked(c); return toDeck(c as never); } });
 }

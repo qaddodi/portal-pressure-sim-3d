@@ -18,5 +18,6 @@ test('C8 and C14: no talk\'s on-screen words carry the dropped phrases', async (
     return d;
   })));
   assert.doesNotMatch(all, /Bureau, Ann Intern Med 2021/, 'C14: a non-Baveno citation is for the notes');
-  assert.doesNotMatch(all, /every 2 to 4 weeks/, 'C8: banding is every 1 to 4 weeks until eradication');
+  // (C8 said every 1 to 4 weeks; the owner reversed it on 11 Dec 2026, "Go with Baveno": every 2 to 4 weeks, as the Baveno VIII bleeding algorithm gives it)
+  assert.doesNotMatch(all, /every 1 to 4 weeks|every 1–4 weeks/, 'banding is every 2 to 4 weeks until eradication (Baveno VIII Fig. 3)');
 });

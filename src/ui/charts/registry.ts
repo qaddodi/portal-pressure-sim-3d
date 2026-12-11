@@ -64,6 +64,7 @@ const trialSpecimen = (id: string, fit: Fit | null, label: string): Specimen => 
 const STUDY_SPECIMEN: Study = {
   authors: 'Specimen', year: 2000, journal: 'Journal of Examples', who: 'A made-up group of 100 people, to show the card.', counted: 'A made-up count, over a made-up year.',
   found: 'A made-up finding, with one number in it: 42.', limit: 'A made-up limit, so the card shows where one goes.', where: 'Nowhere in particular.',
+  result: { what: 'A made-up count, over a made-up year', numbers: [{ value: '42%', label: 'in the made-up group (50)' }, { value: '17%', label: 'in the made-up comparison (50)' }] },
 };
 
 export interface Specimen { id: string; label: string; build(c: ChartCtx): Frame }
@@ -131,7 +132,8 @@ export const CHARTS: ChartKind[] = [
   lobuleEntry,
   // (the specimen is a made-up paper, so the gallery shows a look and never a claim)
   { kind: 'study', what: 'A paper: year, journal, who was studied, what was counted, what was found, the limit and where', slides: 0, status: 'done',
-    specimens: [{ id: 'paper', label: 'A made-up paper (specimen words)', build: (c) => studyFrame(STUDY_SPECIMEN, c) }] },
+    specimens: [{ id: 'paper', label: 'A made-up paper with numbers (specimen words)', build: (c) => studyFrame(STUDY_SPECIMEN, c) },
+      { id: 'paper-words', label: 'A made-up paper with no numbers', build: (c) => studyFrame({ ...STUDY_SPECIMEN, result: undefined }, c) }] },
 ];
 
 export const chartScore = () => ({ done: CHARTS.filter((c) => c.status === 'done').length, of: CHARTS.length });

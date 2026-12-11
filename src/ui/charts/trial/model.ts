@@ -19,6 +19,7 @@ export interface Fit { verdict: 'fits' | 'no' | 'unknown'; rows?: { rule?: strin
 export const TYPE: Record<string, readonly [number, number]> = {
   'trial.name': [600, 1.25], 'trial.src': [500, 1], 'trial.v': [500, 1], 'trial.lab': [500, 1], 'trial.pct': [600, 2.5], 'trial.big': [600, 4.75], 'trial.n': [500, 1],
   'trial.eff': [600, 1.08], 'trial.note': [500, 1], 'trial.warn': [600, 1], 'trialfit.t': [500, 1.08],
+  'study.top': [600, 0.85], 'study.lab': [600, 0.8], 'study.hero': [600, 3.4], 'study.hero2': [600, 3.4],
 };
 export const TONE: Record<string, string> = { treat: 's1', control: 'text-3' };
 

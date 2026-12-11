@@ -19,4 +19,8 @@
 export const MAP_BETA_CUT = 65;
 export const SBP_BETA_CUT = 90;
 export const IAP_REST = 5;
-export const KIDNEY_CUTS = Object.freeze({ mapBeta: MAP_BETA_CUT, sbpBeta: SBP_BETA_CUT, iapRest: IAP_REST });
+// - unaNeed: the urine sodium (mmol/day) that keeps the patient's sodium in balance, the diet (KID.naIn 88) less the sweat and stool (KID.naLoss 10), as kidney.js kidneyRead's `need`.
+//   The model's own balance, not a guideline number. It is held here, with no imports, so a page's data-card tile can read the target without loading the kidney model;
+//   test/kidney-read.mjs keeps it equal to the kidney's.
+export const UNA_NEED = 78;
+export const KIDNEY_CUTS = Object.freeze({ mapBeta: MAP_BETA_CUT, sbpBeta: SBP_BETA_CUT, iapRest: IAP_REST, unaNeed: UNA_NEED });

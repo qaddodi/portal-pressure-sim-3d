@@ -58,8 +58,9 @@ export const BLEED = Object.freeze({
     duration: 'up to 5 days',
     maxDays: 5,
   }),
-  /** Banding to eradication: sessions every 1 to 4 weeks (the talks' interval; a history's gaps stay inside it). */
-  evl: Object.freeze({ interval: 'every 1 to 4 weeks', minWeeks: 1, maxWeeks: 4 }),
+  /** Banding to eradication: sessions every 2 to 4 weeks, as the Baveno VIII acute variceal bleeding algorithm (Fig. 3) gives it (owner's ruling, 11 Dec 2026: "Go with Baveno";
+   *  it was every 1 to 4, the AASLD range). A history's gaps between bands stay inside it. */
+  evl: Object.freeze({ interval: 'every 2 to 4 weeks', minWeeks: 2, maxWeeks: 4 }),
 });
 
 /** One line a history says at every bleed's first step. */

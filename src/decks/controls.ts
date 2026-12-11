@@ -13,6 +13,9 @@ export interface CompareOpt {
   gate?: string; tool?: Record<string, unknown>;
   /** the days the patient this button names lives at its params (2D `days`) */
   days?: number;
+  /** a change to the slide's own action, made where the slide does it (a tap given albumin, `{ kind: 'paracentesis', albumin: true }`): the slide's step is lived again from the slide before's state
+   *  with this patched into the action of the same kind and the button's `days` after it, so the choice is made at the tap and the days that follow carry it (variant-state.ts) */
+  action?: Record<string, unknown>;
   /** the words this button brings with its patient (2D variantWords): its own title, line, kicker and level */
   title?: string; line?: string; kicker?: string; site?: string;
   /** what pressing it does (2D abChoice): switch the lens, ease the model to a state (a patient, another slide, the slide's own), or patch the live parameters */
@@ -80,6 +83,7 @@ function compareOf(s: CopiedSlide): SlideControls['compare'] {
     ...(typeof o.unit === 'string' ? { unit: o.unit } : {}),
     ...(typeof o.gate === 'string' ? { gate: o.gate } : {}), ...(rec(o.tool) ? { tool: o.tool } : {}),
     ...(typeof o.days === 'number' ? { days: o.days } : {}),
+    ...(rec(o.action) ? { action: o.action } : {}),
     ...(typeof o.title === 'string' ? { title: o.title } : {}), ...(typeof o.line === 'string' ? { line: o.line } : {}),
     ...(typeof o.kicker === 'string' ? { kicker: o.kicker } : {}), ...(typeof o.site === 'string' ? { site: o.site } : {}),
     how: howOf(recs, k),

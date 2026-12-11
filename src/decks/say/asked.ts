@@ -18,7 +18,7 @@ export const ASKED: Record<string, readonly string[]> = {
   encephalopathy: ['firstpass', 'trigger', 'relation'],
   recompensation: ['cure', 'traps', 'relation'],
   // more talks
-  albumin: ['tap', 'attire', 'terli-alb'],
+  albumin: ['tap', 'trials', 'terli-alb'],
   'budd-chiari': ['stent', 'shunt', 'alf'],
   'cause-treated': ['before', 'year2-lobule', 'relation'],
   'choose-treatment': ['a2-fluid', 'a4-grid', 'relation'],
@@ -46,4 +46,8 @@ export const ASKED: Record<string, readonly string[]> = {
   'two-inflows': ['clot', 'artery', 'summary'],
   'two-lesions': ['clot', 'varices', 'unsqueeze'],
   'where-resistance': ['a2', 'a5', 'ladders'],
+  // talks written in 3D (src/decks/nw)
+  'first-tap': ['cirrhosis', 'veins', 'infection'],
+  'bleed-72h': ['door', 'volume', 'ptips'],
+  history: ['garcia-tsao', 'feu', 'gines-1988'],
 };

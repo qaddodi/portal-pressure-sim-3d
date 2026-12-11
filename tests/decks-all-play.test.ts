@@ -14,8 +14,8 @@ import { PLAYABLE } from '../src/ui/menu/library.ts';
 const ids: string[] = UI.decks.map((d) => d.id);
 const decks = new Map(await Promise.all(ids.map(async (id) => [id, (await loadBuiltin(id))!] as const)));
 
-test('every talk of the menu is registered, with the slide count the menu shows, and is in PLAYABLE (40 since merges 9 and 10, 2 Dec 2026)', () => {
-  assert.equal(ids.length, 40);
+test('every talk of the menu is registered, with the slide count the menu shows, and is in PLAYABLE (40 copied since merges 9 and 10, 2 Dec 2026, and the talks written in 3D)', () => {
+  assert.equal(ids.length, 40 + NW_IDS.length);   // (the talks written in 3D, src/decks/nw/raw.ts, from 11 Dec 2026: each pins its own slides in its test)
   for (const id of ids) { assert.ok(isBuiltin(id), id); assert.ok(id in PLAYABLE, `${id} is offered by the menu`); }
   for (const l of lazyDecks()) assert.equal(decks.get(l.id)!.slides.length, l.slides, `${l.id} slide count`);
 });
@@ -57,6 +57,7 @@ test('the quick check pages by whole questions, none dropped', () => {
 import { stopsOf, viewAt, goto } from '../src/ui/deck/presenter-machine.ts';
 import { caseOf } from '../src/decks/schema.ts';
 import { hasVisualChart } from '../src/decks/charts.ts';
+import { NW_IDS } from '../src/decks/nw/raw.ts';
 
 test('a question slide is asked on a card of its own first (two beats), and a slide with a case keeps its case', () => {
   let questions = 0;

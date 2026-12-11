@@ -113,9 +113,9 @@ const DOPPLER_DATA: CopiedDeck = {
     "mode": "color"
    },
    "kicker": "Doppler",
-   "title": "Hepatic vein flow is phasic with the cardiac cycle",
+   "title": "The hepatic vein waveform",
    "line": "Flow toward the heart lies below the baseline: S and D waves each cardiac cycle, with a small v wave between them. Atrial contraction briefly reverses flow (the a wave).",
-   "notes": "The hepatic veins drain into the right atrium through a short segment of IVC, so their waveform reflects right atrial pressure. Forward flow is displayed in blue, and the reversal in orange-red. The S wave comes in ventricular systole, the v wave turns toward the baseline as the atrium fills, and the D wave carries blood forward again in diastole. Tricuspid regurgitation enlarges the v wave. A noncompliant cirrhotic liver dampens the waveform to biphasic or monophasic. A tall a wave and S-wave reversal point to tricuspid regurgitation or an elevated right atrial pressure.",
+   "notes": "The hepatic veins drain into the right atrium through a short segment of IVC, so their waveform reflects right atrial pressure. Forward flow is displayed in blue, and the reversal in orange-red. The S wave comes in ventricular systole, the v wave turns toward the baseline as the atrium fills, and the D wave carries blood forward again in diastole. Tricuspid regurgitation enlarges the v wave. A noncompliant cirrhotic liver dampens the waveform to biphasic or monophasic: in 60 patients with cirrhosis it was normal in half and flattened in the rest, more often with a worse Child–Pugh class (Bolondi and colleagues, Radiology 1991). A tall a wave and S-wave reversal point to tricuspid regurgitation or an elevated right atrial pressure.",
    "ask": [
     "What causes the brief reversal in the normal hepatic vein waveform?",
     "Atrial contraction (the a wave)."
@@ -161,7 +161,7 @@ const DOPPLER_DATA: CopiedDeck = {
    ],
    "delta": true,
    "kicker": "Doppler",
-   "title": "Portal flow rises after a meal",
+   "title": "Portal Doppler after a meal",
    "line": "Within 30 minutes of a meal, the splanchnic arterioles dilate and portal flow rises by {fact:flow.range-40-to-80-pct}. Scan fasting, or velocity is overestimated and slow flow missed.",
    "notes": "The response is called postprandial hyperemia. Portal velocity rises by up to 100%, and the rise is still present at 1 hour; it is blunted in cirrhosis. A normal liver accommodates the extra flow with little rise in pressure. The slow flow a meal can mask is that of early cirrhosis. Liver stiffness also rises after a meal, which is why VCTE (FibroScan) is also done fasting.",
    "ask": [
@@ -193,11 +193,11 @@ const DOPPLER_DATA: CopiedDeck = {
    ],
    "kicker": "Cirrhosis",
    "site": "sin",
-   "title": "Cirrhosis lowers portal vein velocity",
+   "title": "What is an abnormal portal vein velocity?",
    "vignette": "A 62-year-old man with alcohol-associated cirrhosis has large esophageal varices, and his ascites is controlled on diuretics. He comes fasting for a Doppler ultrasound.",
    "caseQ": "What will his portal vein velocity be?",
    "line": "Sinusoidal resistance slows portal flow to {pvVel}. A main portal vein velocity {fact:velocity.lt-15-cms|pill}, measured with the angle corrected, supports portal hypertension; read it with the rest of the examination.",
-   "notes": "As intrahepatic resistance rises, the portal vein also dilates (a main portal vein diameter >13 mm is a supportive but nonspecific sign). The congestion index, cross-sectional area divided by mean velocity, is about 0.07 cm × s in health; >0.1 suggests portal hypertension. These signs are specific but insensitive: a normal Doppler does not exclude clinically significant portal hypertension. Splenomegaly, portosystemic collaterals and hepatofugal flow in a recanalized paraumbilical vein support the diagnosis. The tile shows the mean (time-averaged) velocity, at an insonation angle <60°. Published cut-offs are for the peak velocity, which runs above the mean, so a mean just under the line can belong to a peak above it: at the scanner, read the cut-off against the peak.",
+   "notes": "As intrahepatic resistance rises, the portal vein also dilates (a main portal vein diameter >13 mm is a supportive but nonspecific sign). The congestion index, cross-sectional area divided by mean velocity, is about 0.07 cm × s in health; >0.1 suggests portal hypertension. These signs are specific but insensitive: a normal Doppler does not exclude clinically significant portal hypertension. Splenomegaly, portosystemic collaterals and hepatofugal flow in a recanalized paraumbilical vein support the diagnosis. A patent paraumbilical vein, found in 26% of 181 patients with cirrhosis, went with a higher HVPG and a higher grade of esophageal varices (Kondo and colleagues, J Clin Gastroenterol 2014). The tile shows the mean (time-averaged) velocity, at an insonation angle <60°. Published cut-offs are for the peak velocity, which runs above the mean, so a mean just under the line can belong to a peak above it: at the scanner, read the cut-off against the peak.",
    "ask": [
     "What portal vein velocity is abnormal?",
     "A velocity {fact:velocity.lt-15-cms}."
@@ -252,9 +252,9 @@ const DOPPLER_DATA: CopiedDeck = {
    "caseQ": "What direction will his portal flow be?",
    "kicker": "Portal inflow",
    "site": "sin",
-   "title": "Below the baseline: hepatofugal portal flow",
+   "title": "Doppler before a TIPS is considered",
    "line": "The spectrum is below the baseline: portal flow is hepatofugal, out through a splenorenal shunt. It signals a large spontaneous shunt and a worse prognosis.",
-   "notes": "Hepatofugal flow appears in advanced cirrhosis, when intrahepatic resistance exceeds that of the collaterals. The liver then depends on the hepatic artery. It raises the risk of portal vein thrombosis and of hepatic encephalopathy, and it is a caution before TIPS. Bidirectional (to-and-fro) flow precedes full reversal. On the color map the reversed portal and splenic veins are blue, the color of flow away from the transducer.",
+   "notes": "Hepatofugal flow appears in advanced cirrhosis, when intrahepatic resistance exceeds that of the collaterals. The liver then depends on the hepatic artery. It raises the risk of portal vein thrombosis and of hepatic encephalopathy, and it is a caution before TIPS. Bidirectional (to-and-fro) flow precedes full reversal. On the color map the reversed portal and splenic veins are blue, the color of flow away from the transducer. Read the direction in the splenic and superior mesenteric veins as well as the portal trunk. In 222 patients with cirrhosis, 10.8% had bidirectional or reversed portal flow; they had lower albumin, worse Child–Pugh and MELD scores, a splenorenal shunt, and lower survival in Child–Pugh B and C (Kondo and colleagues, World J Gastroenterol 2015).",
    "ask": [
     "What does hepatofugal portal flow tell you about the liver?",
     "Intrahepatic resistance exceeds that of the collaterals, so portal blood leaves through them: advanced cirrhosis."
@@ -290,7 +290,7 @@ const DOPPLER_DATA: CopiedDeck = {
    ],
    "kicker": "Portal inflow",
    "site": "pre",
-   "title": "No signal: occlusive portal vein thrombosis",
+   "title": "Five days of abdominal pain",
    "line": "An occlusive thrombus leaves no Doppler signal in the portal vein, and the HVPG stays {hvpg} because the resistance is prehepatic.",
    "notes": "Baveno VIII 9.2 makes Doppler ultrasound the first-line test for portal vein thrombosis: solid material in the lumen, or a network of porto-portal collaterals suggesting cavernous transformation. On color Doppler the thrombosed segment shows no color fill. Absent flow counts only with correct technique: angle <60°, gain and velocity scale low enough for slow flow, and the sample volume within the lumen. An acute thrombus may be nearly anechoic, so absent flow matters more than the grayscale image. When portal flow falls, the hepatic artery dilates and its flow rises (the hepatic arterial buffer response). Multiphase CT then confirms the thrombus and shows its extension into the splenic and mesenteric veins (9.2).",
    "ask": [
@@ -341,7 +341,7 @@ const DOPPLER_DATA: CopiedDeck = {
    "caseQ": "What will her right hepatic vein waveform show?",
    "kicker": "Outflow",
    "site": "post",
-   "title": "Absent hepatic vein flow: Budd–Chiari syndrome",
+   "title": "Six weeks of pain and a growing abdomen",
    "line": "The hepatic veins are thrombosed, so flow is absent or flat. Portal vein velocity falls to {pvVel}, from the healthy {pvVel@normal}, and ascites accumulates.",
    "notes": "A normal hepatic vein waveform is mostly below the baseline, toward the heart, in two waves each cardiac cycle with a brief reversal as the atrium contracts. Doppler ultrasound is the usual first test for Budd–Chiari syndrome. It looks for absent, reversed or flat flow in the hepatic veins, comma-shaped intrahepatic collaterals (spider-web veins) and caudate lobe hypertrophy. Baveno VIII 8.25 makes the diagnosis by showing obstruction of the venous lumen, or hepatic vein collaterals with no patent hepatic veins. Portal flow may even become hepatofugal. It is the mirror image of portal vein thrombosis, where the portal vein has no flow and the hepatic veins are normal.",
    "ask": [
@@ -376,7 +376,7 @@ const DOPPLER_DATA: CopiedDeck = {
    ],
    "kicker": "Outflow",
    "site": "cardiac",
-   "title": "Pulsatile portal flow points to the right heart",
+   "title": "Ascites and edema, liver tests mildly raised",
    "line": "Portal vein flow is pulsatile, in phase with the hepatic vein. A pulsatility index, (Vmax − Vmin) / Vmax, of {>=0.30} is mildly abnormal; many centers use ≥0.5, and Baveno VIII gives no cut-off. Right atrial pressure is {ra} and the HVPG stays {hvpg}.",
    "notes": "In right heart failure, tricuspid regurgitation and constrictive pericarditis, elevated right atrial pressure is transmitted through the sinusoids and portal flow becomes pulsatile; with severe regurgitation it may reverse in systole. The stricter cut-off many centers use, a pulsatility index ≥0.50, is the same number as the PI the Doppler calipers print. The HVPG is normal because the wedged and free hepatic venous pressures (WHVP, FHVP) rise together. A dilated IVC and hepatic veins point to the heart, not the liver. The narrow trace below the portal vein is the right hepatic vein.",
    "ask": [
@@ -428,7 +428,7 @@ const DOPPLER_DATA: CopiedDeck = {
    "caseQ": "What direction will his left portal vein flow be?",
    "kicker": "After TIPS",
    "site": "sin",
-   "title": "Hepatopetal again: TIPS stenosis",
+   "title": "Ascites back six months after TIPS",
    "line": "Left portal vein flow is hepatopetal again: the stent no longer draws flow toward it. The TIPS has stenosed, and the portosystemic gradient (PSG) has risen to {ppg}.",
    "notes": "With a patent TIPS, flow in the intrahepatic portal branches is hepatofugal. Signs of TIPS stenosis besides the hepatopetal branch: a stent velocity <90 or {fact:velocity.gt-190-cms} at the proximal, mid or distal stent, a change of {fact:stent.gt-50-cms} from the baseline study, and a main portal vein velocity {fact:velocity.lt-30-cms}. Stenoses form mostly at the hepatic vein end, where a jet exceeds {fact:velocity.exceed-190-cms} while velocity in the rest of the stent is low. TIPS venography with a portosystemic gradient confirms it, and angioplasty or a new stent treats it. The {talk:tips-doppler} talk covers the stent itself.",
    "ask": [

@@ -191,7 +191,7 @@ test('Alcohol, abstinent: the cause removed, the fluid goes, diuretics stop only
   assert.equal(b.now.tipsMm, null);
 });
 
-test('PSVD: the HVPG is normal (under 5) on every day and the PPG is not; a bleed, a band and a vasoactive drug that day, a beta-blocker after, banding every 1 to 4 weeks', () => {
+test('PSVD: the HVPG is normal (under 5) on every day and the PPG is not; a bleed, a band and a vasoactive drug that day, a beta-blocker after, banding every 2 to 4 weeks', () => {
   const b = by('hist-psvd');
   assert.ok(every(b, (v) => v.hvpg < 5), 'normal HVPG throughout');
   // (over 10, the level of clinically significant portal hypertension: on carvedilol, whose blood-pressure effect was retuned on 28 Nov, C8, the PSVD patient's PPG falls to about 11)
@@ -204,7 +204,7 @@ test('PSVD: the HVPG is normal (under 5) on every day and the PPG is not; a blee
   assert.equal(b.now.tipsMm, null);
 });
 
-test('BRTO: a gastric varix bleeds, the shunt is closed within days, the esophageal varices that follow are treated with carvedilol and bands every 1 to 4 weeks', () => {
+test('BRTO: a gastric varix bleeds, the shunt is closed within days, the esophageal varices that follow are treated with carvedilol and bands every 2 to 4 weeks', () => {
   const b = by('hist-brto');
   const bleed = find(b, (e) => e.evId === 'VARIX_RUPTURE')!, brto = find(b, (e) => e.step === 'brto')!, carv = find(b, (e) => e.step === 'carvedilol')!;
   assert.equal(bleed.label, 'Gastric varix ruptured');

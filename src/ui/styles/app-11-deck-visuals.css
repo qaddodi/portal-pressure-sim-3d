@@ -474,9 +474,15 @@ body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
 .pz-gpills, .pz-pstrip { transition: opacity var(--d-surface) var(--ease); }
 .pz-cell[data-hold] .pz-gpills, .pz-pstrip.hold { opacity: 0; }
 }
-/* The paper on a question's card (ui/cards/StudyAsk.tsx, docs/approved/study-card.md): who was studied and what was counted, two labelled lines in the card's own face, over the question.
-   The label is a quiet word in its own column; nothing is a chip, and the numbers are tabular so a count reads straight. The finding is not here: the room guesses it. */
-.pz-study-ask { align-self: stretch; display: flex; flex-direction: column; gap: .4em; margin: 0; font: 500 max(var(--t-cap), var(--t-body))/1.35 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-2); }
-.pz-study-row { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 0 .9em; align-items: baseline; }
-.pz-study-ask dt { margin: 0; color: var(--text-3); }
-.pz-study-ask dd { margin: 0; text-wrap: pretty; }
+/* The paper on a question's card (ui/cards/StudyAsk.tsx, docs/approved/study-card.md): who was studied and what was counted, one quiet paragraph in the card's own face, over the question. Nothing is a chip;
+   the numbers are tabular so a count reads straight. The finding is not here: the room answers it, and the reveal says it large (.pz-study-result). */
+.pz-study-ask { align-self: stretch; margin: 0; font: 500 max(var(--t-cap), var(--t-body))/1.4 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-2); text-wrap: pretty; }
+/* The reveal of a paper that gives its numbers (11 Dec, his pick A: the numbers lead): what was counted, then the numbers large side by side, the first one in the accent. Drawn in the reveal's own cell, so the
+   card keeps its size when the room answers. */
+.pz-study-result { display: flex; flex-direction: column; align-items: center; gap: .3em; margin-top: .2em; font-variant-numeric: tabular-nums; }
+.pz-study-what { margin: 0; color: var(--text-2); text-align: center; }
+.pz-study-nums { display: flex; flex-wrap: wrap; justify-content: center; gap: .1em 1.6em; margin: 0; padding: 0; list-style: none; }
+.pz-study-nums li { display: flex; flex-direction: column; align-items: center; gap: .05em; color: var(--text-2); }
+.pz-study-nums b { font-weight: 600; font-size: 2.7em; line-height: 1.05; letter-spacing: var(--ls-tight); color: var(--text-2); }
+.pz-study-nums li[data-lead] b { color: var(--accent-ink, var(--accent)); }
+.pz-study-nums li[data-lead] span { color: var(--text); }

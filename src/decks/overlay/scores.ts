@@ -16,5 +16,9 @@ export const SCORES: Readonly<Record<string, SlideScores>> = Object.freeze({
   // bilirubin 4.1, INR 1.8, creatinine 1.4: MELD 22; refractory ascites; the slide sets the albumin 2.5
   'tips-candidacy/meld': { bili: 4.1, inr: 1.8, creatinine: 1.4, albumin: 2.5, ascites: 'moderate', he: 'none', focus: 'elective' },
   // the liver back to Child–Pugh A5 or A6: no ascites off diuretics, no HE, the model's albumin
+  // Ten years, one man: bilirubin, INR and creatinine are set for his story (the card names them), the albumin is the model's. Year 9, after the TIPS and the encephalopathy: not yet A5 or A6.
+  'ten-years/tips-recomp': { bili: 2.6, inr: 1.6, creatinine: 1.1, ascites: 'none', he: 'mild', focus: 'recompensation' },
+  // Year 10, at the listing decision
+  'ten-years/list': { bili: 3.4, inr: 1.9, creatinine: 1.3, ascites: 'none', he: 'mild', focus: null },
   'recompensation/recomp': { bili: 0.9, inr: 1.1, creatinine: 0.9, ascites: 'none', he: 'none', focus: 'recompensation' },
 });

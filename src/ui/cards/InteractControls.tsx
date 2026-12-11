@@ -8,6 +8,7 @@ import { wasRight } from '../../decks/interact.ts';
 import { useInteract } from '../deck/interact-state.ts';
 import { useUi } from '../ui-store.ts';
 import { studyOfSlide } from './study-of.ts';
+import { StudyResult } from './StudyAsk.tsx';
 
 const num = (v: number, unit?: string): string => `${Math.round(v * 10) / 10}${unit ? ` ${unit}` : ''}`;
 
@@ -23,7 +24,7 @@ export function InteractControls({ slide, deck }: { slide: Slide; deck: Deck }) 
   const commit = (a: number | null) => useInteract.getState().commit(key, a);
   const backAt = it.back ? deck.slides.findIndex((x) => x.id === it.back) : -1;
   // (a question that stands on a paper says the paper's finding once the room has committed, unless the slide wrote its own reveal: one source for the finding)
-  const study = studyOfSlide(deck, slide), found = it.reveal ? null : study?.found ?? null;
+  const study = studyOfSlide(deck, slide), shows = !it.reveal && study, found = shows && !study.result ? study.found : null;
   const chosen = c.kind === 'choose' && answer != null ? c.options[answer] : null;
   const after = c.kind === 'predict' && c.answer != null ? `The paper found ${num(c.answer, c.unit)}.` : 'Press Next to see what the model gives.';
   const say = c.kind === 'choose' ? (chosen ? `${right ? 'Right. ' : 'Not quite. '}${chosen.why}` : '')
@@ -51,6 +52,7 @@ export function InteractControls({ slide, deck }: { slide: Slide; deck: Deck }) 
           {/* (a guess against a paper keeps its line from the start, so the finding under it does not move down when the room commits) */}
           {c.kind === 'predict' && (answer != null || c.answer != null) ? <p className="pz-int-p">{say || '\u00A0'}</p> : null}
           {it.reveal ? <p className="pz-int-p">{it.reveal}</p> : null}
+          {shows && study.result ? <StudyResult study={study} /> : null}
           {found ? <p className="pz-int-p">{found}</p> : null}
           {done && !right && backAt >= 0 ? <Button kind="text" className="pz-int-back" onClick={() => go(backAt + 1)}>{`Back to “${deck.slides[backAt]!.title}”`}</Button> : null}
         </div>

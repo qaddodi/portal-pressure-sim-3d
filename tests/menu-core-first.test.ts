@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { presentTopics, CORE_TALKS, PLAYABLE } from '../src/ui/menu/library.ts';
 import { UI } from '../src/ui/strings.generated.ts';
+import { NW_IDS } from '../src/decks/nw/raw.ts';
 
 test('the core path leads the menu in the ruled order', () => {
   const t = presentTopics();
@@ -15,7 +16,7 @@ test('every talk that plays here is listed exactly once, none lost', () => {
   assert.equal(new Set(all).size, all.length);
   const want = UI.topics.flatMap((x) => x.decks.map((d) => d.id)).filter((id) => id in PLAYABLE);
   assert.deepEqual([...all].sort(), [...want].sort());
-  assert.equal(all.length, 40);   // (TIPS and shunts, and HVPG/PPG/EUS-PPG compared, folded into their talks, 2 Dec 2026)
+  assert.equal(all.length, 40 + NW_IDS.length);   // (TIPS and shunts, and HVPG/PPG/EUS-PPG compared, folded into their talks, 2 Dec 2026; then the talks written in 3D, src/decks/nw/raw.ts, 11 Dec)
 });
 test('Who should get a TIPS sits under Cases and trials', () => {
   const cases = presentTopics().find((x) => x.label === 'Cases and trials')!;

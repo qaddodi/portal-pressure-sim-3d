@@ -1,6 +1,6 @@
 # Writing a deck for the 3D app
 
-One way to author a slide, whoever you are and whichever deck it is in. The built-in decks (40 of them), a script you build in the app, and a deck file you import all play through the
+One way to author a slide, whoever you are and whichever deck it is in. The built-in decks (40 of them, and the talks written in 3D), a script you build in the app, and a deck file you import all play through the
 same path and can use the same fields. If a field works on one slide it works on every slide.
 
 This page is checked against the code: `tests/deck-author-guide.test.ts` reads its tables and fails when a field, registry value, API or file it names is not the real one, so edit the page and the code together.
@@ -131,18 +131,33 @@ The room commits (chooses or guesses a number), then the model reveals: the slid
 ## A paper on a slide (the study card)
 
 ```
-tool: { kind: 'study', authors, year, journal, who, counted, found, limit, where, pmid? }
+tool: { kind: 'study', authors, year, journal, who, counted, found, limit, where?, result?, pmid? }
 ```
 
-One record of seven plain facts, written once on the slide's `tool` (`src/decks/study.ts`, `studyProblems` is the rule; a deck of your own that breaks it plays without the card and with a notice). Every place that shows the paper reads it from there:
+One record of plain facts (`where` and `result` are optional), written once on the slide's `tool` (`src/decks/study.ts`, `studyProblems` is the rule; a deck of your own that breaks it plays without the card and with a notice). Every place that shows the paper reads it from there:
 
-- **The data card** (`src/ui/charts/study`): the year large with the journal beside it, then Who, Counted, Found, Limit, Where as labelled lines. The header is the first author and the year.
-- **The question's card**, when the slide also has an `interact`: its kicker is the year and journal, and Who and Counted stand over the question (`src/ui/cards/StudyAsk.tsx`), so the room has the paper when it guesses. The finding, the limit and the place are held for the data card of the same slide, one Next later.
-- **The reveal**: once the room has committed, the card says the paper's finding (the study's `found`) unless the slide wrote its own `reveal`. A `predict` with `answer` says "You said 8 mmHg. The paper found 12 mmHg."
+- **The data card** (`src/ui/charts/study`; 11 Dec, his pick A, "the numbers lead"): one quiet top line (AUTHOR · JOURNAL · YEAR, the year said once), then, when the record has a `result`, what was counted and the numbers large side by side, the first one in the accent (`result: { what: 'Free of rebleeding at one year', numbers: [{ value: '96%', label: 'on propranolol (38)' }, { value: '50%', label: 'on placebo (36)' }] }`, two or three numbers, each value up to 8 characters), a hairline, then Who and Limit under small labels. A paper with no `result` shows Who, Counted, Found (large, in words) and Limit. `where` is drawn only when the paper gives a place (a line that only says "not given" is not drawn). The header is the first author and the year.
+- **The question's card**, when the slide also has an `interact`: its kicker is the year and journal, and Who and Counted stand over the question as one quiet paragraph (`src/ui/cards/StudyAsk.tsx`), so the room has the paper when it guesses. The finding, the limit and the place are held for the data card of the same slide, one Next later.
+- **The reveal**: once the room has committed, the card shows the paper's `result` large (`StudyResult`, the same look as the data card), or, with no `result`, says the finding (the study's `found`); a slide's own `reveal` wins. Both are drawn in the reveal's own cell from the start, so the card does not change size when the room answers. The ask itself is the deck's: write it as `choose` (four rows) for a learner, a `predict` slider only where a number on a scale is the point. A `predict` with `answer` says "You said 8 mmHg. The paper found 12 mmHg."
 
 `pmid` is the PubMed number the facts were read against; it is kept for the next reader and not drawn. Never write a paper's number from memory: read the abstract, and put its PubMed number on the record.
 
 **A new way of asking is a new `commit` kind in `interact.ts` and one branch in `src/ui/cards/InteractControls.tsx`. It is never a new slide field.**
+
+## Adding a talk written in 3D
+
+A talk with no 2D deck behind it (the first, 11 Dec 2026: The first paracentesis) is one file in `src/decks/nw/`, a deck in the same shape as the copied ones, played by the same path. Six places agree:
+
+| Touch | Where |
+|---|---|
+| the deck | `src/decks/nw/<id>.ts`, exported through `expandFactsIn` |
+| its loader | `NW_LOADERS` in `src/decks/nw/raw.ts` |
+| its menu row and topic | `UI.decks` and a topic of `UI.topics` in `src/ui/strings.generated.ts`; its heading in `SECTIONS` (`src/ui/menu/library.ts`) |
+| its say lines | `src/decks/nw/say.ts` |
+| its slide count | `node scripts/gen-slide-counts.mjs` |
+| its own test | `tests/<id>.test.ts`: its slide count, its asks, and that every card mounts |
+
+The deck counts in the tests read `40 + NW_IDS.length`, so a new talk changes no other test's number.
 
 ## Adding a slide to a built-in deck
 
@@ -205,6 +220,21 @@ After a deck's words or numbers change, rebake its charts: `node scripts/bake-ch
 | `runFeature` | `src/ui/shell/features.ts` |
 | `showRows` | `src/ui/shell/show-rows.ts` |
 | `occlusionOf` | `src/scene/procedures/copied/procedure-names.js` |
+
+## The kidney tiles (built 11 Dec 2026, used by no slide yet)
+
+A slide's `tiles` may list four kidney readings, from the engine's kidney record (`metrics.kidney`, carried in each state's fingerprint; the same numbers Tests > Kidney prints):
+
+| key | name (short) | unit | word and bar |
+|---|---|---|---|
+| `una` | Urine sodium (Urine Na) | mmol/day | "Retaining" under 75, "Meets target" from 75 (the balance target is 78, the Kidney card allows 3 either side); bar ticks at 75 |
+| `renin` | Renin | × normal | "Normal" within 0.9 to 1.1, "Raised" above, "Low" (gray) below; ticks at 0.9 and 1.1 |
+| `renalPerf` | Renal perfusion pressure (Renal perfusion) | mmHg | number only, plain track: renal artery less renal vein, not the APP tile (`rpp`) |
+| `rbf` | Renal blood flow (Renal flow) | L/min | number only, plain track |
+
+They read like every other tile: `tiles: ['una', 'renin']`, `key`, `delta` all work. The decompensated preset reads 78 on its diuretic; turn the diuretic off and the numbers move at once and over the days (urine sodium 22 on the instant, 26 at day 1, 70 at day 30; renin 6.0, 5.3, 2.6), and a TIPS lifts urine sodium to 103 on day 1 and lets renin fall to 1.7 by day 30. Tests: `tests/kidney-tile.test.ts`.
+
+A tap's kidney shows only a day later, so a slide that does a paracentesis can carry a compare row that changes the tap: `compare: [{ label: 'At paracentesis', own: true }, { label: 'Next day, no albumin', action: { kind: 'paracentesis', albumin: false }, days: 1 }, { label: 'Next day, albumin', action: { kind: 'paracentesis', albumin: true }, days: 1 }]`. A button's `action` is laid on the slide's own action of the same kind; the slide is lived again from the slide before's state with it, then the button's `days` (`ui/talk/variant-state.ts`), so the slide's own state and every number after it stay as they were. Used on Ascites `lvp` and Albumin `tap`; test `tests/compare-action.test.ts`.
 
 ## Checks to run
 

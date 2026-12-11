@@ -5,6 +5,10 @@ export { RETIRED_TALKS };
 /** Slides taken out of a talk that stays ("deck/slide"): each is taught in the talk named. */
 export const REMOVED_SLIDES: Readonly<Record<string, string>> = {
   'kidney/path-carv': 'carvedilol', 'kidney/hold': 'carvedilol', 'kidney/confirm': 'albumin',
+  // (11 Dec 2026 deck review: ANSWER, ATTIRE and MACHT are the one trials slide; BATO is folded into the variants slide)
+  'albumin/answer': 'albumin', 'albumin/attire': 'albumin', 'albumin/macht': 'albumin', 'gastric-varices/bato': 'gastric-varices', 'encephalopathy/embolize-flows': 'encephalopathy',
+  // (11 Dec 2026: Carvedilol's rise-path is the rise slide, and Next bleed's fundal detour is taught in full by Gastric varices)
+  'carvedilol/rise-path': 'carvedilol', 'next-bleed/gastric': 'gastric-varices',
   'tips-complete/baseline': 'tips-doppler', 'tips-complete/jet': 'tips-doppler', 'tips-complete/dysfunction': 'tips-doppler',
 };
 /** Slides moved from a retired talk into its successor: old "deck/slide" → new "deck/slide". */

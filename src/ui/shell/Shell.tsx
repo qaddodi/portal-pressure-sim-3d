@@ -39,7 +39,6 @@ import { probePans, probeShift } from '../tests/place.ts';
 import { useProbes } from '../../scene/devices/probes/state.ts';
 import { TestsSlot } from '../tests/TestsSlot.tsx';
 import { useTestsAppClasses } from '../tests/dock/app-classes.ts';
-import { CompareBanner } from '../compare/CompareUi.tsx';
 import { startCompare } from '../compare/bind.ts';
 import { startTimeline } from '../timeline/index.ts';
 import { startHistory } from '../history/bind.ts';
@@ -181,7 +180,6 @@ const KeptZoomGroup = memo(ZoomGroup);
 const KeptCredit = memo(Credit);
 const KeptDock = memo(Dock);
 const KeptTestsSlot = memo(TestsSlot);
-const KeptCompareBanner = memo(CompareBanner);
 const KeptSheetsSlot = memo(SheetsSlot);
 const KeptToast = memo(Toast);
 const KeptDiagnostics = memo(Diagnostics);
@@ -238,7 +236,6 @@ export function Shell() {
           {/* the Tests dock is a child of .app, as in 2D: the lifted stylesheets reach it through `.app.dock-open` (shell/InApp.tsx) */}
           <KeptTestsSlot away={mode === 'deck'} />
         </div>
-        <KeptCompareBanner />
         <KeptSheetsSlot />
         <KeptToast />
         <KeptDiagnostics />
