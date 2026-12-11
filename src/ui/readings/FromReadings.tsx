@@ -17,8 +17,8 @@ interface Flow { open(anchor: unknown): void; dispose(): void }
 let flow: Flow | null = null, loading: Promise<Flow> | null = null;
 
 /** "Open as patient" (2D main.js openYours): saved on this device as Yours, the engine told, the patient loaded, and a line that says what it is. */
-async function openYours(f: string, p: unknown, readings: unknown): Promise<void> {
-  const rec = await keepYours(f, p, readings);
+async function openYours(f: string, p: unknown, readings: unknown, steps: unknown = null): Promise<void> {
+  const rec = await keepYours(f, p, readings, steps);
   if (!rec) throw new Error('not a patient the model can make');
   if (!(await loadPatient(rec.id))) throw new Error('the patient did not load');
   useShell.getState().say(`${rec.label}. ${YOURS_NOTE}`);

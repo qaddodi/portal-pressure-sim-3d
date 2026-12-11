@@ -30,7 +30,9 @@ export const READINGS = Object.freeze({
   plt: { label: 'Platelets', short: 'Platelets', unit: 'K/µL', kind: 'log', sigma: 0.18, floor: 10, min: 10, max: 600 },
   pvVel: { label: 'Portal vein velocity', short: 'PV velocity', unit: 'cm/s', kind: 'abs', sigma: 6, min: -40, max: 80, note: '0 is no flow; negative is hepatofugal.' },
   saag: { label: 'SAAG', short: 'SAAG', unit: 'g/dL', kind: 'abs', sigma: 0.3, min: 0, max: 5 },
-  asctp: { label: 'Ascitic total protein', short: 'Ascitic protein', unit: 'g/dL', kind: 'abs', sigma: 0.5, min: 0, max: 8 },
+  // (Soft since 11 Dec 2026, his pick on the model-limits review: the model's ascitic protein runs low in a congested liver (2.0 at serum albumin 3.0 against his patient's 3.15),
+  // so its miss is shown but cannot decide the fit.)
+  asctp: { label: 'Ascitic total protein', short: 'Ascitic protein', unit: 'g/dL', kind: 'abs', sigma: 0.5, min: 0, max: 8, soft: true, note: 'The model’s protein runs low when the liver is congested; shown, not decisive.' },
   asc: { label: 'Ascites', short: 'Ascites', unit: '', kind: 'grade', sigma: 0.35, grades: ['None', 'Grade 1', 'Grade 2', 'Grade 3'] },
   varix: { label: 'Esophageal varices', short: 'Varices', unit: '', kind: 'grade', sigma: 1, grades: ['None', 'Small', 'Large'] },
   // Doppler beyond the portal vein (9 Dec 2026). Each is a mean over a few breaths, so the allowed error is a fraction (breathing and the sampling angle move a velocity by that much).
@@ -76,6 +78,21 @@ export const costOf = (f, p) => {
   let c = 0;
   for (const k of axes) c += LESION_COST + SEVERITY_COST * p[k] + (LESION[k].prior || 0);   // (a rarer cause of the same readings costs its prior, so the common one leads a tie: constrictive pericarditis behind right heart failure)
   for (const id in SIDE) if (id in p && !SIDE[id].free) c += (SIDE_COST * Math.abs(p[id] - sideDefault(axes, id, p))) / (SIDE[id].hi - SIDE[id].lo);   // (a side the search chose; the stent diameter is free)
+  return c;
+};
+/**
+ * What a lesion costs when imaging the person entered argues against it (normalise facts): a patent, hepatopetal main portal vein against a portal vein clot,
+ * patent hepatic veins against a hepatic vein block, a patent IVC against an IVC web. His ruling (11 Dec 2026): imaging makes the lesion costlier, never impossible.
+ * IMAGING_COST is POSSIBLE: the lesion starts as far behind as the edge of what can still give the readings, so it leads only when every scenario without it
+ * misses the readings by more than that (his 11 Dec patient: a portal clot 0.175 with an IVC web led because only a narrowed trunk gives a portal velocity of 67 cm/s).
+ */
+export const IMAGING_COST = 12;
+export const IMAGING_AGAINST = Object.freeze({ pvOpen: 'pvt', hvOpen: 'bcs', ivcOpen: 'ivcweb' });
+/** The imaging cost of family `f` under these facts: IMAGING_COST for each of its lesions a fact argues against. */
+export const imagingCostOf = (f, facts) => {
+  if (!facts) return 0;
+  let c = 0;
+  for (const [fact, lesion] of Object.entries(IMAGING_AGAINST)) if (facts[fact] && FAMILY[f].axes.includes(lesion)) c += IMAGING_COST;
   return c;
 };
 /** A heart lesion is a raised right atrial pressure: a heart lesion whose fit leaves the RA below this is only a way of holding fluid, and is not a scenario (review E7). */
@@ -132,7 +149,10 @@ export function normalise(raw = {}) {
     const n = +raw.tipsd;
     if (Number.isFinite(n) && n >= TIPS_D[0] && n <= TIPS_D[1]) d = Math.round(n * 2) / 2; else dropped.push({ key: 'tipsd', why: `outside ${TIPS_D[0]} to ${TIPS_D[1]} mm` });
   }
-  const facts = { tips, d };
+  // What imaging already showed (11 Dec 2026, his picks A and "makes it costlier only"): `pvOpen` (1: the main portal vein is patent, flow toward the liver),
+  // `hvOpen` (1: the hepatic veins are patent), `ivcOpen` (1: the IVC is patent). Each makes the lesion it argues against cost IMAGING_COST (imagingCostOf), never rules it out.
+  const open = (k) => Number(raw[k]) === 1;
+  const facts = { tips, d, pvOpen: open('pvOpen'), hvOpen: open('hvOpen'), ivcOpen: open('ivcOpen') };
   for (const key of READING_KEYS) {
     const v = raw[key];
     if (v == null || v === '' || (typeof v === 'number' && Number.isNaN(v))) continue;
@@ -144,6 +164,9 @@ export function normalise(raw = {}) {
     } else if (n < r.min || n > r.max) { dropped.push({ key, why: `outside ${r.min} to ${r.max} ${r.unit}` }); continue; }
     readings[key] = n;
   }
+  // (A SAAG or an ascitic protein entered says there was fluid to tap. With no ascites grade entered, that is scored as its own term, TAPPED (scorePoint), so a patient
+  // with too little fluid is told how far short it is and the live fit sees which way the fluid lies; the SAAG and protein a dry patient cannot give count MISS as before.)
+  facts.tapped = ('saag' in readings || 'asctp' in readings) && !('asc' in readings);
   const f1 = (v) => tenth(v).toString(), warn = (code, text, keys) => warnings.push({ code, text, keys });
   if ('hvpg' in readings && 'whvp' in readings && 'fhvp' in readings) {
     const made = readings.whvp - readings.fhvp;
@@ -175,11 +198,23 @@ export function resid(key, readings, pred) {
   return key === 'plt' && 'spleen' in readings ? (d * logSigma(READINGS.plt, readings.plt)) / Math.sqrt(PLT_WITH_SPLEEN ** 2 + (READINGS.plt.floor / readings.plt) ** 2) : d;
 }
 
-/** One virtual patient's score: { chi (sum of squared residuals), per (residual of each entered reading) }. */
-export function scorePoint(readings, pred) {
+/**
+ * The term a tap adds (normalise facts.tapped: a SAAG or ascitic protein entered, no ascites grade): 0 with fluid enough to tap (ASCITES_CUTS[0], the least a tap samples,
+ * inverse-run.js TAP_ML), else how far short the patient's volume is, on the ascites grade's own scale and allowed error. Not a reading: no mark, no row (11 Dec 2026).
+ */
+export const TAPPED = 'tapped';
+export const tapResid = (pred) => (pred.asc >= ASCITES_CUTS[0] ? 0 : (scaleOf('asc', Math.max(0, pred.asc || 0)) - scaleOf('asc', ASCITES_CUTS[0])) / READINGS.asc.sigma);
+/** The residual of `key` (an entered reading, or TAPPED) for prediction `pred`, as the live fit's step reads it (effective). */
+const stepResid = (key, readings, pred) => (key === TAPPED ? tapResid(pred) : effective(key, resid(key, readings, pred)));
+/** The keys the live fit's step fits: the readings entered, and TAPPED when the facts carry it. */
+const stepKeys = (readings, facts) => [...Object.keys(readings), ...(facts?.tapped ? [TAPPED] : [])];
+
+/** One virtual patient's score: { chi (sum of squared residuals), per (residual of each entered reading, and TAPPED when `facts` carry it) }. */
+export function scorePoint(readings, pred, facts = null) {
   let chi = 0;
   const per = {};
   for (const key of Object.keys(readings)) { const d = resid(key, readings, pred); per[key] = d; chi += READINGS[key].soft ? Math.min(d * d, SOFT_CAP) : d * d; }
+  if (facts?.tapped) { const d = tapResid(pred); per[TAPPED] = d; chi += d * d; }
   return { chi, per };
 }
 
@@ -217,8 +252,8 @@ export function rank(raw, points) {
     // (A spontaneous splenorenal shunt is only scored when the portal flow entered is hepatofugal, the one case it is searched for: every other ranking is as before.)
     if ('srs' in pt.p && !rev) continue;
     if (HEART_FAMILY.has(pt.f) && !(pt.r.ra >= HEART_RA)) continue;   // (a heart lesion that leaves the atrium normal is a way to hold fluid, not a lesion: review E7)
-    const s = scorePoint(readings, pt.r);
-    fam.push({ ...pt, ...s, score: s.chi + costOf(pt.f, pt.p) });
+    const s = scorePoint(readings, pt.r, facts);
+    fam.push({ ...pt, ...s, score: s.chi + costOf(pt.f, pt.p) + imagingCostOf(pt.f, facts) });
   }
   const fams = [];
   // A stent is entered and none of its patients is run yet: nothing to rank, said as waiting (the screen shows that the fit is running, never an empty result).
@@ -227,7 +262,7 @@ export function rank(raw, points) {
     const pts = by.get(f.id);
     if (!pts.length) continue;
     const best = pts.reduce((a, b) => (b.score < a.score ? b : a));
-    const cost = costOf(f.id, best.p);
+    const cost = costOf(f.id, best.p) + imagingCostOf(f.id, facts);
     const ok = pts.filter((pt) => pt.score <= best.score + RANGE_SLACK);
     const ranges = {}, predicts = {};
     for (const k of f.axes) {
@@ -416,6 +451,8 @@ function fitCandidates(result, count) {
   return [...out].slice(0, count);
 }
 
+/** The lengths, as shares of the damped step, the live fit tries in one round (refinePoints). */
+export const STEP_SCALES = Object.freeze([1, 0.5, 0.25]);
 /** The step of the finite differences that measure how each reading moves with each severity. */
 export const PROBE = 0.06;
 /** How many of the best families also move their side settings (the pump, the volume, the albumin, the tone): each adds probes, so the leaders only. */
@@ -436,7 +473,7 @@ const NEIGHBOUR = 0.3;
 export function refinePoints(result, known, { families = 12, max = 40, round = 1, sides = SIDE_FAMILIES } = {}) {
   if (!result.ready) return [];
   const pts = known instanceof Map ? [...known.values()] : [], seen = new Set(known instanceof Map ? known.keys() : known);
-  const keys = Object.keys(result.readings), lists = [];
+  const keys = stepKeys(result.readings, result.facts), lists = [];
   // What the readings make known, for which side settings the fit may move: a stent (its diameter, when entered, is fixed), a hepatic artery velocity (the buffer response).
   const ctx = { tips: !!result.facts?.tips, d: result.facts?.d ?? null, ha: 'haPsv' in result.readings || 'haEdv' in result.readings, rev: result.readings.pvVel < 0 };
   fitCandidates(result, families).forEach((f, rankIn) => {
@@ -465,28 +502,35 @@ export function refinePoints(result, known, { families = 12, max = 40, round = 1
     if (!missing.length) {
       const D = near.map((x) => t(x.p)), w = D.map((d) => 1 / (1 + (Math.hypot(...d) / 0.12) ** 2));
       const G = moves.map((_, a) => moves.map((__, b) => D.reduce((acc, d, i) => acc + w[i] * d[a] * d[b], 0) + (a === b ? 1e-6 : 0)));
-      const cols = keys.map((key, ki) => solve(G, moves.map((_, a) => D.reduce((acc, d, i) => acc + w[i] * d[a] * (effective(key, resid(key, result.readings, near[i].r)) - effective(key, base.per[key])), 0))));
+      const cols = keys.map((key, ki) => solve(G, moves.map((_, a) => D.reduce((acc, d, i) => acc + w[i] * d[a] * (stepResid(key, result.readings, near[i].r) - stepResid(key, result.readings, base.pred)), 0))));
       if (!cols.some((c) => !c)) J = moves.map((_, a) => cols.map((c) => c[a]));
     }
     if (missing.length || !J.length) { for (const p of missing) push(p); lists.push(mine); return; }
-    const r0 = keys.map((key) => effective(key, base.per[key])), t0 = moves.map((m) => value(base.p, m)), trust = Math.max(0.03, 0.4 * 0.75 ** (round - 1));
+    const r0 = keys.map((key) => stepResid(key, result.readings, base.pred)), t0 = moves.map((m) => value(base.p, m)), trust = Math.max(0.03, 0.4 * 0.75 ** (round - 1));
     // The Occam cost's slope along each move (per unit of the move): a lesion's severity cost, or a side setting's pull back toward where its lesion puts it.
     const lean = moves.map((m, a) => (m.side && SIDE[m.k].free ? 0 : m.side ? SIDE_COST * (Math.abs(t0[a] - sideDefault(fam.axes, m.k, base.p)) < 1e-9 ? 0 : Math.sign(t0[a] - sideDefault(fam.axes, m.k, base.p))) : SEVERITY_COST));
+    // (11 Dec 2026, the fit redesign: one step a family a round, and a step the straight-line picture oversold was only shortened the round after, so his patient's fit
+    // spent rounds 3 to 8 re-trying one family's step a little shorter each time, 35 runs of 576. Now each round tries the step at STEP_SCALES of its length at once,
+    // so the rounds' runs can go in parallel and a step that overshoots still leaves a shorter one that lands.)
     for (let tries = 0, lam = 0.3; tries < 8 && !mine.length; tries++, lam *= 2.5) {
       const A = moves.map((_, a) => moves.map((__, b) => J[a].reduce((t, v, i) => t + v * J[b][i], 0) + (a === b ? lam : 0)));
       const g = moves.map((_, a) => -(J[a].reduce((t, v, i) => t + v * r0[i], 0)) - lean[a] / 2);
       const sol = solve(A, g);
       if (!sol) break;
-      const move = sol.map((v) => Math.max(-trust, Math.min(trust, v)));
-      if (Math.max(...move.map(Math.abs)) < 0.004) break;
-      const p = { ...base.p };
-      moves.forEach((m, a) => {
-        const v = Math.min(m.hi, Math.max(m.lo, t0[a] + move[a] * m.scale));
-        if (!m.side) p[m.k] = Math.round(v * 1000) / 1000;
-        else if (Math.abs(move[a]) * m.scale >= SIDE[m.k].round / 2) p[m.k] = sideClamp(m.k, v);
-      });
-      for (const m of moves) if (m.side && m.k !== 'tipsd' && m.k in p && Math.abs(p[m.k] - sideDefault(fam.axes, m.k, p)) < SIDE[m.k].round / 2) delete p[m.k];
-      push(p);
+      const full = sol.map((v) => Math.max(-trust, Math.min(trust, v)));
+      if (Math.max(...full.map(Math.abs)) < 0.004) break;
+      for (const sc of STEP_SCALES) {
+        const move = full.map((v) => v * sc);
+        if (Math.max(...move.map(Math.abs)) < 0.004) continue;
+        const p = { ...base.p };
+        moves.forEach((m, a) => {
+          const v = Math.min(m.hi, Math.max(m.lo, t0[a] + move[a] * m.scale));
+          if (!m.side) p[m.k] = Math.round(v * 1000) / 1000;
+          else if (Math.abs(move[a]) * m.scale >= SIDE[m.k].round / 2) p[m.k] = sideClamp(m.k, v);
+        });
+        for (const m of moves) if (m.side && m.k !== 'tipsd' && m.k in p && Math.abs(p[m.k] - sideDefault(fam.axes, m.k, p)) < SIDE[m.k].round / 2) delete p[m.k];
+        push(p);
+      }
     }
     lists.push(mine);
   });
@@ -542,7 +586,8 @@ export function libraryExtras() {
 /** Whether `points` (a Map or an array of { f, p }) already holds a patient with the stent these facts describe. */
 export const hasStentPoints = (points, facts) => [...(points instanceof Map ? points.values() : points)].some((pt) => 'tipsd' in pt.p && (facts.d == null || pt.p.tipsd === facts.d));
 /** What a request to the live fit carries: the readings and the stent facts, in the form rank() and normalise() read. */
-export const rawOf = (readings, facts) => ({ ...readings, ...(facts.tips ? { tips: 1, ...(facts.d != null ? { tipsd: facts.d } : {}) } : {}) });
+export const rawOf = (readings, facts) => ({ ...readings, ...(facts.tips ? { tips: 1, ...(facts.d != null ? { tipsd: facts.d } : {}) } : {}),
+  ...Object.fromEntries(Object.keys(IMAGING_AGAINST).filter((k) => facts[k]).map((k) => [k, 1])) });
 
 /** The library's compact rows [family, settings (in the family's axes order), readings (in READING_KEYS order), side settings the search chose (an object, only when there are any)] as points the search scores. */
 export function pointsOf(rows) {
