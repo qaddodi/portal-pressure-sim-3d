@@ -219,7 +219,7 @@
    "teaching | falls from | 18 to 13 mmHg",
    "teaching | fell by | 28%",
    "teaching | Mean HVPG | 20.4 mmHg",
-   "case | less than | 12 mmHg",
+   "teaching | less than | 12 mmHg",
    "teaching | less than | 12 mmHg",
    "trial | 19.8 against | 18.3 mmHg",
    "teaching | 5 and | 10 mmHg",
@@ -635,6 +635,15 @@
   "src/decks/nw/say.ts": [
    "case | slot past | 72 hours"
   ],
+  "src/decks/overlay.ts": [
+   "teaching | text ' | 8 mmHg",
+   "teaching | less than | 12 mmHg",
+   "teaching | text ' | 10 mmHg",
+   "teaching | less than | 12 mmHg",
+   "teaching | text ' | 12 mmHg",
+   "teaching | less than | 12 mmHg",
+   "teaching | text ' | 16 mmHg"
+  ],
   "src/decks/overlay/controls.ts": [
    "case | less than | 10%",
    "teaching | 'Partial embolization | 4 weeks",
@@ -893,6 +902,9 @@
   "src/decks/shared-slides.ts": [
    "case | HVPG is | 3 mmHg",
    "case | the EUS-PPG | 15 mmHg"
+  ],
+  "src/decks/study.ts": [
+   "teaching | such as | 96%"
   ],
   "src/decks/templates.ts": [
    "case | gradient of | 14 mmHg"

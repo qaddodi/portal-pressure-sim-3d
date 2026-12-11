@@ -200,14 +200,26 @@ const DECK_DATA: CopiedDeck = {
     "who": "93 patients with alcohol-associated cirrhosis: 49 had bled from varices, 44 had not.",
     "counted": "HVPG by hepatic vein catheterization, against varices, their size and variceal bleeding.",
     "found": "Mean HVPG 20.4 mmHg in those who bled, 16.0 in those who had not. None who bled had an HVPG less than 12 mmHg.",
-    "limit": "One look at each patient: it shows who had bled, not who would bleed, and only in alcohol-associated cirrhosis.",
-    "where": "Not stated in the abstract."
+    "result": {
+     "what": "Mean HVPG, mmHg",
+     "numbers": [
+      {
+       "value": "20.4",
+       "label": "in the 49 who bled"
+      },
+      {
+       "value": "16.0",
+       "label": "in the 44 who had not"
+      }
+     ]
+    },
+    "limit": "One look at each patient: it shows who had bled, not who would bleed, and only in alcohol-associated cirrhosis."
    },
    "kicker": "Measuring portal pressure",
    "site": "sin",
    "title": "HVPG and bleeding in 93 patients",
    "line": "In 1985, none of the 49 patients who had bled from varices had an HVPG less than 12 mmHg, and all 72 with varices were over 12.",
-   "notes": "Ask the room for a number before the answer. " +
+   "notes": "Ask the room before the answer. " +
     "This is the first look at HVPG against bleeding, from one measurement in each patient, before any trial aimed at a target. " +
     "Six of the 15 patients without varices had a gradient that low. " +
     "The mean HVPG did not differ between small and large varices (19.8 against 18.3 mmHg). " +

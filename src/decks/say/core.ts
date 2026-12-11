@@ -22,7 +22,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     wedge: 'Inflate the balloon and flow stops, so the column reads the sinusoids upstream. Wait for a stable tracing, at least a minute, and take it three times.',
     'wedge-sinusoid': 'In cirrhosis the sinusoids no longer talk to each other, so the wedged pressure on the card sits right on the sinusoidal pressure.',
     hvpg: 'HVPG is WHVP minus FHVP. Read his on the card: {fact:pressure.ge-10-mmhg} is CSPH, and Baveno VIII starts carvedilol here.',
-    'hvpg-paper': 'Ask for a number first: the lowest HVPG among the 49 who had bled. In 1985, none had a gradient less than 12 mmHg. One measurement each, so it marks who bled, not who will.',
+    'hvpg-paper': 'Ask first: the lowest HVPG among the 49 who had bled. In 1985, none had a gradient less than 12 mmHg. One measurement each, so it marks who bled, not who will.',
     where: 'Three gradients, three spans. The HVPG spans the sinusoids, the EUS-PPG the liver, and the PPG the portal vein to the IVC.',
     presin: 'Varices, a big spleen and a normal HVPG. The resistance is in the portal tracts, upstream of the wedge, so the wedge never sees it.',
     eus: 'EUS puts a needle straight into the left portal vein, then the left hepatic vein, in one session. Step through it with Next.',

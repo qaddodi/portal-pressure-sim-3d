@@ -52,7 +52,18 @@ const SPLIT: Readonly<Record<string, SplitSlide>> = {
 /** Questions inside the talk, by slide (decks/interact.ts). No clinical wording lives here until the owner has approved it. */
 const INTERACT: Readonly<Record<string, Interact>> = {
   // (Mohammad picked the paper card for this slide, 11 Dec: the room guesses the lowest HVPG among the 49 who had bled, Garcia-Tsao, Hepatology 1985, PMID 3873388)
-  'hvpg/hvpg-paper': { prompt: 'What was the lowest HVPG among those who bled?', commit: { kind: 'predict', answer: 12, min: 4, max: 24, step: 1, unit: 'mmHg' } },
+  'hvpg/hvpg-paper': {
+    prompt: 'What was the lowest HVPG among those who bled?',
+    commit: {
+      kind: 'choose',
+      options: [
+        { text: '8 mmHg', why: 'None of the 49 who bled had an HVPG less than 12 mmHg, so 8 is too low.' },
+        { text: '10 mmHg', why: 'None of the 49 who bled had an HVPG less than 12 mmHg. Ten is the CSPH threshold, not the lowest value in this study.' },
+        { text: '12 mmHg', right: true, why: 'None of the 49 who bled had an HVPG less than 12 mmHg.' },
+        { text: '16 mmHg', why: 'Sixteen is the mean of the 44 who had not bled. Those who bled reached down to 12.' },
+      ],
+    },
+  },
 };
 
 const put = <K extends keyof SlideOverlay>(out: Record<string, SlideOverlay>, field: K, table: Readonly<Record<string, SlideOverlay[K]>>): void => {
