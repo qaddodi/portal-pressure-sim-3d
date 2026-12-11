@@ -104,7 +104,7 @@ test('F-15: one antibiotic duration. The histories and every talk, note and char
   for (const g of given) assert.equal(Number(g.m[1]), BLEED.antibiotic.maxDays, `${g.at}: ${g.m[0]}`);
 });
 
-test('F-15: one banding interval. Histories, talks and the flowchart say "every 1 to 4 weeks", and a history\'s gaps between bands sit inside it', () => {
+test('F-15: one banding interval. Histories, talks and the flowchart say "every 2 to 4 weeks" (Baveno VIII Fig. 3; owner, 11 Dec), and a history\'s gaps between bands sit inside it', () => {
   const every = lines(/(?:every|spaced) (\d)(?: to |–|-)(\d) weeks/g);
   assert.ok(every.length >= 8, `${every.length} places give the banding interval`);
   for (const e of every) assert.deepEqual([Number(e.m[1]), Number(e.m[2])], [BLEED.evl.minWeeks, BLEED.evl.maxWeeks], `${e.at}: ${e.m[0]}`);
