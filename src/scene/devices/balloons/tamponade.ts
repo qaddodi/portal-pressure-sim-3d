@@ -118,6 +118,8 @@ export class Tamponade {
 
   /** The tube goes in, then the gastric balloon fills (the traction in its second half), then the esophageal one; let down, the reverse (stage-balloon.js). True while it moves. */
   update(dtMs: number): boolean {
+    // (a clock stepped back never moves the balloon: a negative step would grow a tube that has no line yet)
+    if (!(dtMs > 0)) dtMs = 0;
     // (the balloon wanted before its line is whole: a few milliseconds of the line this frame, and nothing eases until it is in)
     if ((this.wantGas || this.followed || this.state.adv > 0.001) && !this.lineIn(LINE_STEP_MS)) return true;
     const s = this.state, a = dtMs / BALLOON_MS.adv, i = dtMs / BALLOON_MS.inflate, e = dtMs / BALLOON_MS.eso;

@@ -1,23 +1,23 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "tips-complete" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
-import { TIPS_ASCITES, TIPS_PRICE, TIPS_RESERVE } from '../../shared-slides.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
 
 const TIPS_COMPLETE_DATA: CopiedDeck = {
  "id": "tips-complete",
  "level": "core",
  "title": "TIPS: indication to follow-up",
- "minutes": 24,
+ "minutes": 17,
  "objectives": [
   "Name who is offered a preemptive, a rescue, a salvage and an elective TIPS",
-  "Explain why a failing liver, a congested heart and past encephalopathy change the decision",
+  "Name what is assessed before a TIPS: the heart, the kidneys and past encephalopathy",
   "Read the PSG after a TIPS, and say what a wider or a reduced stent costs"
  ],
  "checks": [
   [
-   "A man bleeds from varices and banding controls it. He is Child–Pugh C 11 with a bilirubin of 6 mg/dL. Does the bilirubin rule out a preemptive TIPS?",
-   "No. Once he meets the criteria, a high bilirubin and the MELD score are not absolute contraindications (Baveno VIII 5.33). Place the stent within {fact:tips.window.max}, ideally within 24."
+   "Name the four points at which a TIPS is considered.",
+   "Preemptive after a high-risk bleed, rescue after a rebleed despite carvedilol and banding, salvage for bleeding that drugs and banding do not control, " +
+    "and elective for recurrent or refractory ascites."
   ],
   [
    "A TIPS is placed for recurrent ascites. How is the result judged?",
@@ -150,7 +150,8 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "kicker": "Choosing the patient",
    "site": "sin",
    "title": "TIPS for high-risk, recurrent or uncontrolled bleeds, or ascites",
-   "line": "Preemptive after a high-risk bleed, rescue after a rebleed on carvedilol and banding, salvage when bleeding will not stop, and elective for recurrent or refractory ascites.",
+   "line": "Preemptive after a high-risk bleed, rescue after a rebleed on carvedilol and banding, salvage when bleeding will not stop, and elective for recurrent " +
+    "or refractory ascites. Who qualifies, patient by patient, is taught in the {talk:tips-candidacy} talk.",
    "notes": "The words rescue and salvage follow AASLD 2024, which defines a rescue TIPS by a rebleed despite vasoactive therapy and band ligation. Baveno VIII 5.31 sets the criteria for a preemptive TIPS, 4.13 and 5.36 to 5.37 the rescue and the salvage, and 6.3 recurrent or refractory ascites. TIPS as the first treatment to prevent rebleeding is kept for patients who have another indication, such as refractory ascites (AASLD 2024 statement 39). Each of the next slides takes one.",
    "ask": [
     "Name the four points at which TIPS is considered.",
@@ -171,142 +172,54 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "ghostStent": true
   },
   {
-   "id": "pre",
-   "preset": "cirr-decomp",
-   "action": {
-    "kind": "band"
-   },
-   "cam": "varices",
-   "labels": [
-    "VAR"
-   ],
+   "id": "covered",
+   "lens": "flow",
+   "cam": "fit",
    "data": "tiles",
    "tiles": [
-    "ppg",
-    "varix"
+    "ppg"
    ],
    "key": [
     "ppg"
    ],
-   "vignette": "A 54-year-old man with alcohol-associated cirrhosis bled from varices; banding controlled it. Child–Pugh C 12, bilirubin 5.2 mg/dL, MELD 23, creatinine 1.1 mg/dL, no heart failure.",
-   "caseQ": "Is he too sick for a TIPS?",
    "tool": {
-    "kind": "criteria",
-    "title": "Preemptive TIPS",
-    "short": "Preemptive",
-    "lead": "One of the first three; the last row is whom the trials enrolled.",
-    "rule": "Baveno VIII 5.31, 5.33",
-    "rows": [
-     {
-      "text": "Child–Pugh C",
-      "cut": "C 10–13",
-      "note": "C 12",
-      "met": true,
-      "lit": true
-     },
-     {
-      "text": "Child–Pugh B, active bleeding at endoscopy",
-      "cut": "B 8–9",
-      "note": "not B"
-     },
-     {
-      "text": "HVPG, where measured",
-      "cut": "{fact:tips.preemptive.hvpg}",
-      "note": "not given"
-     },
-     {
-      "text": "Trials enrolled: creatinine {fact:creatinine.lt-3-mgdl}, no heart failure",
-      "note": "1.1, none"
-     }
-    ],
-    "verdict": "He qualifies."
-   },
-   "kicker": "Choosing the patient",
-   "site": "sin",
-   "title": "A high bilirubin and MELD do not rule out a preemptive TIPS",
-   "line": "Place a covered TIPS within {fact:tips.window.max}, ideally within 24, to lower the PPG of {ppg}. Once he meets the criteria, bilirubin and MELD alone do not exclude it.",
-   "notes": "Baveno VIII 5.31 sets the criteria for a preemptive TIPS after esophageal or GOV1 bleeding: Child–Pugh C 10 to 13, or Child–Pugh B above 7 with active bleeding at the first endoscopy, or an HVPG of {fact:hvpg.ormore-20-mmhg} or more at the time of the bleed, with a PTFE-covered stent. The footnote of the Baveno VIII bleeding algorithm (Fig. 3) adds age {fact:tips.preemptive.trial-age}, a creatinine under {fact:creatinine.under-3-mgdl} and no heart failure, as the preemptive TIPS trials enrolled; age above 75 is research question RA5.10, so a woman of 79 with the same Child–Pugh score does not meet the preemptive criteria. Acute-on-chronic liver failure, overt encephalopathy and severe alcohol-associated hepatitis are not absolute contraindications either (5.33). If the window is missed, a TIPS within {fact:tips.within-2-weeks} for Child–Pugh C or within {fact:tips.within-1-week} for Child–Pugh B may still help (5.32). AASLD 2024 statement 32 gives the same Child–Pugh criteria; its text adds that mortality after a preemptive TIPS is high when the MELD score is above 19, but still lower than with standard therapy. Statement 32 adds that if TIPS is not available locally, transfer to a center that can place one should be considered. The HVPG is a criterion here because it is measured before the stent; after the stent the reading is the PPG.",
-   "ask": [
-    "Which findings do not exclude a preemptive TIPS in a patient who meets the criteria?",
-    "Acute-on-chronic liver failure, overt encephalopathy, a high bilirubin, the MELD score and severe alcohol-associated hepatitis (Baveno VIII 5.33)."
-   ]
-  },
-  {
-   "id": "rescue",
-   "preset": "cirr-decomp",
-   "params": {
-    "drugs": {
-     "carvedilol": true
-    }
-   },
-   "action": [
-    {
-     "kind": "band"
+    "kind": "study",
+    "authors": "Bureau",
+    "year": 2004,
+    "journal": "Gastroenterology",
+    "who": "80 patients with cirrhosis needing a TIPS for uncontrolled bleeding, recurrent bleeding or refractory ascites, randomized to a covered or a bare stent",
+    "counted": "Shunt dysfunction (the lumen narrowed by more than half, or a gradient {fact:pressure.gt-12-mmhg}) and clinical relapse, over a median of 300 days",
+    "found": "Dysfunction in 13% with the covered stent against 44% with the bare one; clinical relapse in 8% against 29%; no more encephalopathy",
+    "limit": "Too small to show a survival difference: 65% against 41% at 2 years was not significant",
+    "where": "Led from Toulouse, France",
+    "result": {
+     "what": "Shunt dysfunction",
+     "numbers": [
+      {
+       "value": "13%",
+       "label": "covered stent (39)"
+      },
+      {
+       "value": "44%",
+       "label": "bare stent (41)"
+      }
+     ]
     },
-    {
-     "kind": "band"
-    },
-    {
-     "kind": "band"
-    }
-   ],
-   "days": 30,
-   "cam": "varices",
-   "labels": [
-    "VAR"
-   ],
-   "data": "tiles",
-   "tiles": [
-    "ppg",
-    "varix"
-   ],
-   "key": [
-    "ppg"
-   ],
-   "vignette": "A 68-year-old woman with alcohol-associated cirrhosis bled again from esophageal varices on carvedilol and banding. Child–Pugh B 9, creatinine 1.1 mg/dL, no heart failure.",
-   "caseQ": "Is a TIPS now an option for her?",
-   "tool": {
-    "kind": "criteria",
-    "title": "TIPS after a bleed",
-    "short": "After a bleed",
-    "lead": "Either one is an indication.",
-    "rule": "Baveno VIII 4.13, 5.35 to 5.37",
-    "rows": [
-     {
-      "text": "**Rebleeding** despite carvedilol and **banding**",
-      "note": "rebled",
-      "met": true,
-      "lit": true
-     },
-     {
-      "text": "Bleeding **not controlled** by drugs and banding",
-      "note": "not this"
-     }
-    ],
-    "verdict": "She rebled on both: a rescue TIPS is considered."
+    "pmid": "14762784"
    },
-   "kicker": "Choosing the patient",
+   "kicker": "Choosing the stent",
    "site": "sin",
-   "title": "Rescue TIPS for a rebleed, salvage for uncontrolled bleeding",
-   "line": "On carvedilol and three bands her PPG is {ppg}; a rebleed despite both is an indication to consider TIPS. Uncontrolled bleeding is bridged by a covered esophageal stent, preferred over balloon tamponade, then salvage TIPS.",
-   "notes": "Baveno VIII 4.13 says a TIPS should be considered for bleeding despite secondary prophylaxis, and the prophylaxis it names is carvedilol or a nonselective beta-blocker plus banding. AASLD 2024 calls this a rescue TIPS and calls a TIPS for bleeding that drugs and banding do not control a salvage TIPS (statement 35). Baveno VIII 5.36 and 5.37: salvage TIPS for refractory bleeding, regardless of age, Child–Pugh class or MELD score, case by case; the esophageal stent of 5.35 is a dedicated covered self-expanding metal stent, and it bridges to TIPS or transplant. AASLD 2024 notes that these stents are not FDA approved in the United States and recommends a covered esophageal stent where available or balloon tamponade as the bridge (statement 34), so in most US centers the bridge is balloon tamponade. The bridge itself is in the {talk:variceal-bleed} talk. AASLD 2024 recommends TIPS especially when the rebleed comes within the first 6 weeks, and as the first treatment to prevent rebleeding only in patients who have another indication.",
+   "title": "A covered stent stays open far more often than a bare one",
+   "line": "In the trial that settled it, a covered stent narrowed far less often than a bare one, and fewer patients rebled or reaccumulated ascites, with no more encephalopathy.",
+   "notes": "Bare stents failed often: the trial's own background puts dysfunction at about half of patients in a year. Bureau and colleagues randomized patients " +
+    "to a stent covered with polytetrafluoroethylene (PTFE) or a bare stent and followed them with Doppler and repeat angiography. The covered stent cut " +
+    "dysfunction and clinical relapse without more encephalopathy; survival favored it but did not reach significance in a trial this size. Baveno VIII " +
+    "writes its TIPS recommendations for PTFE-covered stents (5.31).",
    "ask": [
-    "What is the difference between a rescue and a salvage TIPS?",
-    "Rescue: a rebleed despite vasoactive drugs and banding. Salvage: bleeding that drugs and banding do not control."
-   ]
-  },
-  {
-   ...TIPS_ASCITES,
-   "id": "ascites",
-   "vignette": "A 61-year-old woman with alcohol-associated cirrhosis needs a 5 L paracentesis every two weeks; diuretics stopped at sodium 124 mmol/L. MELD 11, no encephalopathy, normal echocardiogram.",
-   "kicker": "Choosing the patient",
-   "notes": "Baveno VIII 6.3 grades the TIPS recommendation level 1, strong, and the joint discussion with liver transplant is 6.4. Renal function is staged first (6.9). Recurrent ascites returns on three or more occasions within {fact:interval.within-12-months} despite sodium restriction and diuretics; refractory ascites cannot be mobilized, recurs early, or cannot be treated with diuretics because of their complications, as with her hyponatremia (AASLD 2021). The covered TIPS trial enrolled patients who needed repeated large-volume paracentesis; the card gives its numbers. AASLD 2021 says careful selection is the key to success: the benefit is largest in younger patients with a low MELD score, with a smaller covered stent and a complete response."
-  },
-  {
-   ...TIPS_PRICE,
-   "id": "price",
-   "kicker": "Choosing the patient",
-   "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A patient who has not cleared the ascites at 12 months despite a widely patent TIPS is referred for transplant evaluation. A covered stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of the blood that bypasses the liver is called the shunt fraction; the model counts the arterial blood that leaves through the stent as well as the portal blood."
+    "What did the covered stent change in the Bureau trial?",
+    "Fewer shunt dysfunctions and clinical relapses, with no more encephalopathy; survival was not significantly different."
+   ],
+   "ghostStent": true
   },
   {
    "id": "beyond",
@@ -371,127 +284,12 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "kicker": "Before the stent",
    "site": "sin",
    "title": "First assess the heart, kidneys and HE risk",
-   "line": "A TIPS raises preload and diverts ammonia-rich portal blood past the liver. Assess the heart, kidneys and prior encephalopathy. Age ≥70 or frailty alone does not exclude it.",
+   "line": "A TIPS raises preload and diverts ammonia-rich portal blood past the liver. Assess the heart, kidneys and prior encephalopathy; the " +
+    "{talk:tips-candidacy} talk shows each on a patient. Age ≥70 or frailty alone does not exclude it.",
    "notes": "Baveno VIII asks for renal function to be staged before TIPS for ascites (6.9) and for the history of hepatic encephalopathy and its medicines to be reviewed (6.14). A history of overt hepatic encephalopathy is not an absolute contraindication (6.15); rifaximin should be considered before an elective TIPS (6.16). Not absolute contraindications: for a preemptive TIPS, acute-on-chronic liver failure, overt hepatic encephalopathy, a high bilirubin, the MELD score and severe alcohol-associated hepatitis (5.33); a liver tumor, unless it lies along the planned TIPS tract (4.15); frailty or sarcopenia alone, which should neither indicate nor contraindicate a TIPS (4.19); and age 70 or over with refractory ascites, judged case by case (6.8). Cardiac and renal function carry the most weight, and TIPS and liver transplant are discussed together (6.4).",
    "ask": [
     "A woman with refractory ascites is referred for TIPS. Which three areas do you assess first?",
     "The heart, the kidneys and the brain: heart failure, renal function, and the history of hepatic encephalopathy, with rifaximin considered."
-   ]
-  },
-  {
-   ...TIPS_RESERVE,
-   "id": "liver",
-   "kicker": "Before the stent",
-   "notes": "The model has no MELD score or bilirubin, only the fibrosis. The HE risk is the model's own, built from the share of the blood that bypasses the liver and the flow that still reaches it; it is not a clinical score. AASLD 2021: patients with a MELD score of 18 or more are in general poor candidates for TIPS for ascites, advanced age, cardiopulmonary insufficiency and sarcopenia predispose to complications and encephalopathy, and the survival benefit is largest in patients with a low MELD score; those with liver dysfunction that precludes TIPS are considered for transplant. Baveno VIII 5.33 points the other way for a bleed that meets the preemptive criteria, because there the stent is lifesaving and the alternative is worse: the stakes, not the MELD, differ."
-  },
-  {
-   "id": "heart",
-   "lens": "flow",
-   "preset": "cirr-decomp",
-   "params": {
-    "diuretics": false,
-    "pericardial": 0.9
-   },
-   "action": {
-    "kind": "retain",
-    "mL": 800
-   },
-   "days": 60,
-   "cam": "route",
-   "labels": [
-    "CONF",
-    "RHV",
-    "RA"
-   ],
-   "sites": [
-    "ra"
-   ],
-   "data": "tiles",
-   "tiles": [
-    "ra",
-    "co"
-   ],
-   "key": [
-    "ra"
-   ],
-   "compare": [
-    {
-     "label": "Before the stent",
-     "short": "Before",
-     "own": true
-    },
-    {
-     "label": "With the stent",
-     "short": "Stent",
-     "params": {
-      "tips": {
-       "on": true,
-       "d": 8
-      }
-     },
-     "days": 1,
-     "title": "A stent sends more blood to a right atrium that is already full",
-     "line": "With the stent the right atrium reads {ra} and cardiac output {co}: more blood returns to a heart that is already full, and the cardiac contribution to the ascites is untouched."
-    }
-   ],
-   "vignette": "A 66-year-old man with MASLD cirrhosis has ascites that returns after every paracentesis. His jugular veins are distended and the echocardiogram shows a thickened pericardium.",
-   "caseQ": "Will a TIPS clear it?",
-   "kicker": "Before the stent",
-   "site": "cardiac",
-   "title": "High right atrial pressure supports a cardiac contribution",
-   "line": "His right atrial pressure is {ra} and cardiac output {co}, with distended jugular veins and a thickened pericardium. Congestion is adding to the ascites, and a TIPS would raise venous return to a heart that is already full.",
-   "notes": "A raised right atrial pressure lifts the free and wedged hepatic vein pressures together, so the HVPG reports only the liver's share and misses the pressure the heart adds; the right atrium shows it. A high ascitic fluid protein ({fact:protein.gt-2p5-gdl}) also points to a cardiac source (AASLD 2021). The same constriction is the Constrictive pericarditis patient of the model. With the stent the model shows the first day, when portal blood reaches the right atrium without passing the liver. In the weeks after, the ascites drains and the right atrium falls, but it stays high. A congested heart is treated first, and for constrictive pericarditis that is pericardiectomy (EASL 2025 asks for a hemodynamic study when constriction is suspected). Baveno VIII 6.5 names cardiac failure with encephalopathy as the risk of overshunting, Figure 3 lists no heart failure among the conditions for a preemptive TIPS, and AASLD 2021 lists cardiopulmonary insufficiency among the risks of complications. In a normal heart the first days with the stent also raise the right atrial pressure and the cardiac output, and both settle as the ascites clears. None of the guidelines gives a right atrial pressure above which a TIPS is refused; the app's rating of it is its own. The right atrial pressure alone does not show that the ascites is only cardiac: his cirrhosis adds a sinusoidal part, which is why the hemodynamic study and the echocardiogram decide, not one number.",
-   "ask": [
-    "Why does a TIPS add load to a failing heart?",
-    "It returns portal blood straight to the right atrium, so venous return and preload rise."
-   ]
-  },
-  {
-   "id": "brain",
-   "preset": "cirr-decomp",
-   "params": {
-    "diuretics": false,
-    "albumin": 2.5,
-    "tips": {
-     "on": true,
-     "d": 8
-    }
-   },
-   "relax": 200,
-   "days": 30,
-   "lens": "flow",
-   "cam": "liver",
-   "mark": {
-    "edges": [
-     "TIPS"
-    ],
-    "label": "Covered stent",
-    "kind": "treat"
-   },
-   "tool": {
-    "kind": "trial",
-    "id": "rifaximin",
-    "at": "ascites"
-   },
-   "data": "tiles",
-   "tiles": [
-    "he",
-    "liver"
-   ],
-   "key": [
-    "he"
-   ],
-   "vignette": "A 63-year-old woman with refractory ascites had one episode of overt encephalopathy after a GI bleed two years ago. She takes lactulose. MELD 12.",
-   "caseQ": "Does that rule out a TIPS?",
-   "kicker": "Before the stent",
-   "site": "sin",
-   "title": "Past overt encephalopathy: decide case by case, do not refuse",
-   "cite": "Baveno VIII 6.14 to 6.16",
-   "line": "Baveno VIII asks for the decision to be individualized: her encephalopathy history and medicines are reviewed, and rifaximin is considered before the stent. The model's HE risk with the stent is {he}.",
-   "notes": "The review and the rifaximin are Baveno VIII 6.14 and 6.16, for an elective TIPS, and rifaximin is a strong recommendation; 6.15 adds that a past episode is not an absolute contraindication. The card is the rifaximin trial, which enrolled patients scheduled for TIPS for ascites or to prevent rebleeding. A smaller stent also lowers the risk (6.5; AASLD 2021). If encephalopathy returns after the stent despite treatment, reducing or occluding it may be considered (6.17).",
-   "ask": [
-    "Is a past episode of overt encephalopathy an absolute contraindication to an elective TIPS?",
-    "No. It is reviewed, rifaximin is considered, and the decision is individualized (6.14 to 6.16)."
    ]
   },
   {

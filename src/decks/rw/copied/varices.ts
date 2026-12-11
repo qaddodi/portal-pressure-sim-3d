@@ -7,7 +7,7 @@ const VARICES_DATA: CopiedDeck = {
  "id": "varices",
  "level": "core",
  "title": "Collaterals and varices",
- "minutes": 17,
+ "minutes": 13,
  "sections": [
   [
    "How collaterals form",
@@ -34,7 +34,8 @@ const VARICES_DATA: CopiedDeck = {
    ]
   ]
  ],
- "summary": "Six months of progression, then the esophageal varices, carvedilol at CSPH, and the other collateral routes. Ends with why heart failure rarely causes varices.",
+ "summary": "Six months of progression, then the esophageal varices, what makes one bleed, the prophylaxis in outline, carvedilol at CSPH, and the other collateral " +
+  "routes. Ends with why heart failure rarely causes varices.",
  "objectives": [
   "Name the main portosystemic collaterals and where they form",
   "Relate varix size and HVPG to bleeding risk",
@@ -363,9 +364,12 @@ const VARICES_DATA: CopiedDeck = {
    ],
    "kicker": "Varices",
    "site": "sin",
+   "question": "Two varices sit at the same HVPG. What else decides which one bleeds first?",
    "title": "Size, red wale marks and liver function predict a first bleed",
    "line": "Beyond the HVPG, a large varix, red wale marks (red streaks that show a thin wall) and Child–Pugh B or C each raise the risk of a first bleed.",
-   "notes": "About 5% of small varices and 15% of large ones bleed each year (AASLD 2024; Baveno VIII).",
+   "notes": "On the scope the marks run lengthwise along the varix, where its wall is thinnest; with the wall stress on the last slide, " +
+    "they are why a varix of the same size and pressure can be the one that ruptures. The scope here shows a large varix carrying them. Child–Pugh B or C " +
+    "adds poor hemostasis and a higher portal pressure. How each sign is graded at endoscopy is taught in the {talk:endoscopy} talk.",
    "ask": [
     "What besides the HVPG predicts a first bleed?",
     "Varix size, red wale marks and Child–Pugh B or C."
@@ -393,7 +397,14 @@ const VARICES_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A beta-blocker or band ligation prevents the first bleed",
    "line": "For large varices, or small ones with red wale marks or Child–Pugh C, carvedilol or another NSBB prevents the first bleed. Band ligation is used when an NSBB is contraindicated or not tolerated.",
-   "notes": "Carvedilol is the preferred NSBB (Baveno VIII; AASLD 2024).",
+   "notes": "Baveno VIII moved the target from the varix to CSPH: an NSBB, carvedilol preferred, is recommended in compensated cirrhosis with CSPH to prevent " +
+    "decompensation and improve survival (3.15), and a patient on one needs no screening endoscopy (3.18). Banding is kept for large varices (OV and " +
+     "GOV1) in the patient who cannot take an NSBB, and it does nothing to prevent ascites or the other non-bleeding decompensations (3.19). With " +
+    "ascites and varices, carvedilol still prevents the first bleed (4.4), and it is reduced or stopped when the systolic pressure stays " +
+    "{fact:carvedilol.hold.sbp} or the mean arterial pressure is {fact:carvedilol.hold.map}, or with HRS-AKI (4.6). AASLD 2024 also prefers carvedilol. The " +
+    "card sets two trials of carvedilol against banding side by side (Tripathi, Hepatology 2009; Shah, J Hepatol 2014): the first found fewer first bleeds " +
+    "on carvedilol, the second found no difference and was too small to tell. Neither found banding better, and only carvedilol lowers the portal pressure " +
+    "behind the varix, which is why it comes first. Who gets it, and when, is taught on one patient in the {talk:carvedilol} talk.",
    "ask": [
     "Which treatments prevent the first variceal bleed?",
     "An NSBB, preferably carvedilol, or band ligation when an NSBB cannot be given."
@@ -422,7 +433,11 @@ const VARICES_DATA: CopiedDeck = {
    "site": "sin",
    "title": "After a bleed, an NSBB with band ligation prevents rebleeding",
    "line": "Now a patient with decompensated cirrhosis who has bled: the first-line treatment is an NSBB with band ligation, repeated until the varices are gone. A TIPS has two indications: a rebleed despite both (rescue), or a high-risk bleed at presentation, when a preemptive TIPS within {fact:tips.window.max}, ideally 24, is advised (Baveno VIII 4.8, 5.31).",
-   "notes": "This is secondary prophylaxis (Baveno VIII 4.8; AASLD 2024).",
+   "notes": "This is secondary prophylaxis. Carvedilol is preferred over other NSBBs, whether or not one was taken before the bleed (Baveno VIII 4.8; AASLD " +
+    "2024). If only one of the two is tolerated, that one is kept alone (4.9). A rebleed despite both is an indication for a TIPS (4.13). When a high-risk " +
+    "patient misses the preemptive window, a TIPS within {fact:tips.within-2-weeks} for Child–Pugh C 10 to 13, or within {fact:tips.within-1-week} for " +
+    "Child–Pugh B with active bleeding, may still help (5.32). The first days of the bleed are taught in the {talk:variceal-bleed} talk, and what follows " +
+    "it in the {talk:next-bleed} talk.",
    "ask": [
     "How is a second variceal bleed prevented?",
     "An NSBB with band ligation; a TIPS if it bleeds again or the first bleed was high-risk."
@@ -562,8 +577,11 @@ const VARICES_DATA: CopiedDeck = {
    "site": "cardiac",
    "title": "Varices are rare in heart failure: no portal pressure gradient",
    "vignette": "A 73-year-old man with severe TR has ascites, leg edema and an elevated JVP. Screening EGD shows no varices.",
+   "caseQ": "His congested liver raises the portal pressure. Why are there no varices?",
    "line": "Collaterals need a portal pressure gradient, and in heart failure portal and systemic venous pressures are both high, so the PPG is {ppg} and varices are rare.",
-   "notes": "Constrictive pericarditis removes the gradient in the same way. In Budd–Chiari syndrome the resistance lies between the liver and the heart: portal pressure is high, while the systemic veins that receive collateral flow (the azygos, the right atrium) stay at normal pressure, so a gradient forms and varices develop.",
+   "notes": "Constrictive pericarditis, which is rare, removes the gradient in the same way. In Budd–Chiari syndrome the resistance lies between the liver and the " +
+    "heart: portal pressure is high, while the systemic veins that receive collateral flow (the azygos, the right atrium) stay at normal pressure, so a " +
+    "gradient forms and varices develop.",
    "ask": [
     "Why do varices form in Budd–Chiari syndrome but rarely in heart failure?",
     "In Budd–Chiari the resistance lies between the liver and the heart, so the systemic veins that receive collateral flow (the azygos, the right atrium) stay at normal pressure and a gradient forms; in heart failure their pressure is high too."

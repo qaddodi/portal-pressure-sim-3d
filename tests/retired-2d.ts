@@ -10,6 +10,11 @@ export const REMOVED_SLIDES: Readonly<Record<string, string>> = {
   // (11 Dec 2026: Carvedilol's rise-path is the rise slide, and Next bleed's fundal detour is taught in full by Gastric varices)
   'carvedilol/rise-path': 'carvedilol', 'next-bleed/gastric': 'gastric-varices',
   'tips-complete/baseline': 'tips-doppler', 'tips-complete/jet': 'tips-doppler', 'tips-complete/dysfunction': 'tips-doppler',
+  // (Mohammad, 11 Dec 2026, deck review: the candidacy section TIPS complete shared word for word with TIPS candidacy is taught there only)
+  'tips-complete/pre': 'tips-candidacy', 'tips-complete/rescue': 'tips-candidacy', 'tips-complete/ascites': 'tips-candidacy', 'tips-complete/price': 'tips-candidacy',
+  'tips-complete/liver': 'tips-candidacy', 'tips-complete/heart': 'tips-candidacy', 'tips-complete/brain': 'tips-candidacy',
+  // (Mohammad, 11 Dec 2026, deck review, "What the scope sees": one insufflation slide; the transmural pressure and its curve are taught on endoscopy/air)
+  'endoscopy/across': 'endoscopy', 'endoscopy/relation': 'endoscopy',
 };
 /** Slides moved from a retired talk into its successor: old "deck/slide" → new "deck/slide". */
 export const MOVED_SLIDES: Readonly<Record<string, string>> = { 'gradients/where': 'hvpg/where', 'gradients/how-ppg': 'hvpg/how-ppg' };

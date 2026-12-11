@@ -69,6 +69,57 @@ const INTERACT: Readonly<Record<string, Interact>> = expandFactsIn({
         why: 'There is no CSPH to treat. He starts weight loss, glycemic control and ultrasound every {fact:interval.every-6-months} (Baveno VIII 3.16).' },
     ] },
   },
+  // the two albumin papers' questions (11 Dec 2026, moved here from the copied deck: a copy carries no 3D field)
+  'albumin/gines': {
+    prompt: "Without albumin after each paracentesis, what happened?",
+    commit: {
+      kind: "choose",
+      options: [
+        {
+          text: "Nothing different",
+          why: "11 of 53 without albumin developed renal impairment or severe hyponatremia, against 1 of 52 with it."
+        },
+        {
+          text: "More renal impairment or low sodium",
+          right: true,
+          why: "11 of 53 without albumin, against 1 of 52 with it."
+        },
+        {
+          text: "More deaths",
+          why: "Survival was the same in both groups. Renal impairment or severe hyponatremia: 11 of 53 without albumin, 1 of 52 with it."
+        },
+        {
+          text: "A longer hospital stay",
+          why: "The stay was about 11 days in both groups. Renal impairment or severe hyponatremia: 11 of 53 without albumin, 1 of 52 with it."
+        }
+      ]
+    }
+  },
+  'albumin/sort': {
+    prompt: "How many of the 63 patients on the antibiotic alone died in hospital?",
+    commit: {
+      kind: "choose",
+      options: [
+        {
+          text: "About 1 in 10",
+          why: "That was the albumin arm: 6 of 63 (10%). On the antibiotic alone it was 18 of 63 (29%)."
+        },
+        {
+          text: "About 3 in 10",
+          right: true,
+          why: "18 of 63 (29%) on the antibiotic alone, against 6 of 63 (10%) with albumin."
+        },
+        {
+          text: "About half",
+          why: "18 of 63 (29%) died in hospital on the antibiotic alone; at 3 months it was 41%."
+        },
+        {
+          text: "Almost none",
+          why: "18 of 63 (29%) died in hospital on the antibiotic alone."
+        }
+      ]
+    }
+  },
   // the two papers Mohammad picked for the study card (11 Dec 2026): the room guesses the paper's share, then the card says what the paper found
   'next-bleed/nsbb-paper': {
     prompt: 'In 69 patients on propranolol after a bleed, the HVPG had fallen 20% or more at 3 months in 25. What share of those 25 rebled over the next two years?',
@@ -152,6 +203,46 @@ const INTERACT: Readonly<Record<string, Interact>> = expandFactsIn({
         { text: '10 mmHg', why: 'None of the 49 who bled had an HVPG less than 12 mmHg. Ten is the CSPH threshold, not the lowest value in this study.' },
         { text: '12 mmHg', right: true, why: 'None of the 49 who bled had an HVPG less than 12 mmHg.' },
         { text: '16 mmHg', why: 'Sixteen is the mean of the 44 who had not bled. Those who bled reached down to 12.' },
+      ],
+    },
+  },
+  // (Kidney rebuild, deck review approved 11 Dec: Unikowsky 1983, J Clin Invest, PMID 6630520, numbers from the abstract)
+  'kidney/dogs': {
+    prompt: 'Dogs were given biliary cirrhosis and, at the same operation, a side-to-side portacaval shunt that let the liver drain. ' +
+      'How many retained sodium and formed ascites while the shunt stayed open?',
+    commit: {
+      kind: 'choose',
+      options: [
+        { text: 'None of them', right: true, why: 'None did: all 11 with an open shunt kept their balance. The 2 whose shunt closed formed ascites.' },
+        { text: 'About a quarter', why: 'Fewer than that: no dog with an open shunt retained sodium.' },
+        { text: 'About half', why: 'Far fewer: retention came only in the dogs whose shunt closed.' },
+        { text: 'Nearly all', why: 'The cirrhosis was there in every dog, but with the liver drained none retained sodium.' },
+      ],
+    },
+  },
+  // (Kidney rebuild, deck review approved 11 Dec: Jalan 1997, Gut, PMID 9203948, numbers from the abstract)
+  'kidney/jalan': {
+    prompt: 'In patients with a TIPS, the shunt was occluded at a routine portogram while the blood flow to one kidney was measured. What happened to it?',
+    commit: {
+      kind: 'choose',
+      options: [
+        { text: 'It did not change', why: 'It changed a great deal, although the blood pressure did not.' },
+        { text: 'It rose a little', why: 'It went the other way: it fell as the portal pressure rose.' },
+        { text: 'It fell by a tenth', why: 'That is nearer the fall in cardiac output. Renal blood flow fell much further.' },
+        { text: 'It fell by almost half', right: true, why: 'Renal blood flow fell by 43.5%, in step with the rise in the portal-atrial gradient.' },
+      ],
+    },
+  },
+  // (the paper card's multiple choice on Bureau 2004, Gastroenterology, PMID 14762784: Mohammad, 11 Dec, "agree with all six", then "Make it multiple Choice not slider")
+  'tips-complete/covered': {
+    prompt: 'Eighty patients were given a TIPS with a covered or a bare stent and followed for a median of 300 days. What share of the bare stents failed?',
+    commit: {
+      kind: 'choose',
+      options: [
+        { text: 'About one in ten', why: 'That is nearer the covered stents, at 13%. The bare stents did far worse.' },
+        { text: 'About one in four', why: 'Fewer than happened: the bare stents failed more often than that.' },
+        { text: 'Nearly half', right: true, why: '44% of the bare stents became dysfunctional, against 13% of the covered ones.' },
+        { text: 'Nearly all', why: 'Too many: most bare stents still worked over the follow-up, but nearly half did not.' },
       ],
     },
   },

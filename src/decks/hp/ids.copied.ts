@@ -64,7 +64,7 @@ export const HP_DECKS: readonly { id: string; short: string; head: string; topic
  },
  {
   "id": "kidney",
-  "short": "The kidney in cirrhosis",
+  "short": "Same pressure, different kidney",
   "head": "Kidney",
   "topic": "more"
  },

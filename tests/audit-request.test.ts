@@ -74,7 +74,7 @@ test('a feature means the same set of things every time: its slides, lenses and 
   const s = scope('feature:junctions');
   assert.deepEqual(s.features, ['junctions']);
   for (const d of ['encephalopathy', 'tips-candidacy', 'tips-complete', 'tips-doppler', 'same-gradient', 'variceal-bleed', 'circuit']) assert.ok(s.decks.includes(d), d);
-  assert.ok(s.slides.includes('tips-complete:17') && s.slides.includes('tips-candidacy:9') && !s.slides.includes('tips-candidacy:3'), 'the slides that show it, from the review\'s list of slides whose numbers moved, not whole talks');
+  assert.ok(s.slides.includes('tips-complete:10') && s.slides.includes('tips-candidacy:10') && !s.slides.includes('tips-candidacy:4'), 'the slides that show it, from the review\'s list of slides whose numbers moved, not whole talks');
   assert.deepEqual(s.lenses, ['pressure', 'flow']);
   assert.equal(JSON.stringify(scope('feature:junctions')), JSON.stringify(s));
   assert.deepEqual(scope('feature:junctions+layout:iphone+layout:mac').sizes, ['mac', 'iphone'], 'the device table\'s order, whatever order they were typed in');

@@ -172,9 +172,9 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "tiles": [
     "map",
     "hr",
+    "hb",
     "hbTo",
-    "renalPerf",
-    "rbf"
+    "renalPerf"
    ],
    "key": [
     "hb",

@@ -172,7 +172,7 @@ test('every panel floated over the figure wears the one glass, or says why not',
 test('playing a case: on a phone the tab row keeps the glass while the dock\'s face steps aside for the case bar', () => {
   const caseCss = readFileSync('src/ui/case/case.css', 'utf8');
   assert.match(caseCss, /\.app\.thumb\.case-on \.vdock:not\(\.mini\) > :is\(\.vd-face/, 'the face steps aside');
-  assert.match(readFileSync('src/ui/shell/Shell.tsx', 'utf8'), /<Dock thumb=\{thumb\} caseOn=\{caseOn\} \/>/, 'the tab row wears the glass while a case plays (the same flag as .case-on on .app)');
+  assert.match(readFileSync('src/ui/shell/Shell.tsx', 'utf8'), /<(Kept)?Dock thumb=\{thumb\} caseOn=\{caseOn\} \/>/, 'the tab row wears the glass while a case plays (the same flag as .case-on on .app)');
   assert.doesNotMatch(caseCss.replace(/\/\*[\s\S]*?\*\//g, ''), /\.cs-passing\[data-on="true"\] \{[^}]*opacity/, 'the notes\' wrapper never fades (the notes fade themselves)');
 });
 

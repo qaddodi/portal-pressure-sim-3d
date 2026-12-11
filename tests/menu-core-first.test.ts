@@ -32,7 +32,8 @@ test('the level words match the menu: core path Core, How it works Foundation, t
 });
 test('the four renamed talks (2 Dec 2026) carry their new titles in the menu and in the deck', async () => {
   const { loadBuiltin } = await import('../src/decks/registry.ts');
-  const want: Record<string, string> = { endoscopy: 'Reading varices at endoscopy', 'two-lesions': 'When the HVPG misleads', tipping: 'What tips compensated cirrhosis over', outflow: 'Congestion: SOS, the heart and the IVC' };
+  // (Endoscopy renamed again on 11 Dec 2026: the deck review's rewrite, "What the scope sees", which Mohammad approved as "rebuild ... endoscopy ... I agree")
+  const want: Record<string, string> = { endoscopy: 'What the scope sees', 'two-lesions': 'When the HVPG misleads', tipping: 'What tips compensated cirrhosis over', outflow: 'Congestion: SOS, the heart and the IVC' };
   const all = presentTopics().flatMap((g) => g.decks);
   for (const [id, t] of Object.entries(want)) { assert.equal(all.find((d) => d.id === id)!.title, t); assert.equal((await loadBuiltin(id))!.title, t); }
 });

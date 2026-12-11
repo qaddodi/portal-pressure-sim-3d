@@ -6,13 +6,15 @@ import { expandFactsIn } from '../../clinical/expand.ts';
 const ENDOSCOPY_DATA: CopiedDeck = {
  "id": "endoscopy",
  "level": "advanced",
- "title": "Reading varices at endoscopy",
- "minutes": 8,
- "summary": "Small and large varices, red wale marks as a separate finding, and what insufflation does to the varix seen at endoscopy and to its transmural pressure.",
+ "title": "What the scope sees",
+ "minutes": 9,
+ "summary": "What the endoscopist sees and decides: varix size and red wale marks, the Sarin classes of gastric varices, gastropathy against GAVE, the banding " +
+  "ulcer, ectopic varices, and why a varix that looks flatter under air is no better.",
  "objectives": [
-  "Distinguish a small varix (<5 mm) from a large one (≥5 mm)",
-  "Explain why insufflation flattens a varix and lowers its transmural pressure",
-  "Explain why a flatter varix at endoscopy does not mean milder portal hypertension"
+  "Distinguish a small varix (<5 mm) from a large one (≥5 mm), and read red wale marks as a separate finding",
+  "Name the Sarin classes of gastric varices and which are managed like esophageal varices",
+  "Tell portal hypertensive gastropathy from GAVE, and manage a bleeding banding ulcer or ectopic varix",
+  "Explain why a flatter varix under insufflation does not mean milder portal hypertension"
  ],
  "checks": [
   [
@@ -20,8 +22,12 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    "At ≥5 mm; a varix <5 mm is small. Red wale marks are a separate finding and do not change the size grade."
   ],
   [
-   "What does insufflation do to a varix?",
-   "It raises the intraluminal (esophageal) pressure, so the transmural pressure falls and the varix looks flatter. The intravariceal pressure is unchanged."
+   "Which gastric varices are managed like esophageal varices?",
+   "GOV1, which continue from the esophagus along the lesser curve. GOV2 and IGV1 are cardiofundal and are treated differently."
+  ],
+  [
+   "A patient with cirrhosis needs repeated transfusions for GAVE. What is the treatment?",
+   "Endoscopic therapy, with band ligation preferred over argon plasma coagulation (Baveno VIII 5.43). Lowering the portal pressure does not treat GAVE."
   ],
   [
    "The varix looks flatter at endoscopy. Has the portal hypertension improved?",
@@ -29,8 +35,8 @@ const ENDOSCOPY_DATA: CopiedDeck = {
   ]
  ],
  "topic": "more",
- "short": "Reading varices",
- "head": "Insufflation",
+ "short": "What the scope sees",
+ "head": "Endoscopy",
  "slides": [
   {
    "id": "size",
@@ -121,6 +127,181 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    ]
   },
   {
+   "id": "classes",
+   "cam": "fundus",
+   "labels": [
+    "LGV"
+   ],
+   "terms": [
+    "gv"
+   ],
+   "site": "sin",
+   "data": "tiles",
+   "tiles": [
+    "hvpg"
+   ],
+   "key": [
+    "hvpg"
+   ],
+   "tool": {
+    "kind": "criteria",
+    "title": "Sarin classes",
+    "ticks": false,
+    "lead": "Classified by location.",
+    "rule": "Baveno VIII 5.38",
+    "rows": [
+     "**GOV1**, along the lesser curvature",
+     "**GOV2**, toward the fundus",
+     "**IGV1**, isolated in the fundus",
+     "**IGV2**, elsewhere in the stomach"
+    ]
+   },
+   "question": "A varix runs on from the esophagus down the lesser curve. Is it treated like an esophageal varix?",
+   "kicker": "Where they lie",
+   "title": "GOV1 are treated like esophageal varices; cardiofundal varices are not",
+   "line": "Gastric varices are named by where they lie: GOV1 continue down the lesser curve, GOV2 run toward the fundus, IGV1 sit alone in the fundus and IGV2 lie elsewhere in the stomach.",
+   "notes": "Baveno VIII recommends the Sarin classification for every gastric varix, to report them the same way, judge the bleeding risk and choose the treatment " +
+    "(5.38). GOV1 are managed like esophageal varices. GOV2 and IGV1 are the cardiofundal varices: a bleed from one is a high-risk event (5.39), stopped " +
+    "with cyanoacrylate or EUS-guided therapy (5.40) and followed as soon as possible by a TIPS, with or without embolization (5.41). Before any bleed, a " +
+    "patient with gastric varices has CSPH and is given an NSBB, carvedilol preferred (3.21). The model's endoscope stays in the esophagus, so this slide " +
+    "shows the fundus from outside. The {talk:gastric-varices} talk follows one patient with a fundal varix.",
+   "ask": [
+    "Which gastric varices are managed like esophageal varices?",
+    "GOV1, which continue from the esophagus along the lesser curve."
+   ]
+  },
+  {
+   "id": "phg",
+   "cam": "fundus",
+   "labels": [
+    "LGV"
+   ],
+   "terms": [
+    "gv"
+   ],
+   "site": "sin",
+   "data": "tiles",
+   "tiles": [
+    "hvpg"
+   ],
+   "key": [
+    "hvpg"
+   ],
+   "tool": {
+    "kind": "criteria",
+    "title": "Two red stomachs",
+    "ticks": false,
+    "lead": "Told apart at endoscopy, because the treatments differ.",
+    "rule": "Baveno VIII 5.43, 5.44",
+    "rows": [
+     "**Portal hypertensive gastropathy**: a mosaic pattern with red spots, mostly in the fundus and body; lower the portal pressure",
+     "**GAVE**: red stripes or spots in the antrum; treat at endoscopy, band ligation over argon plasma coagulation"
+    ]
+   },
+   "question": "He oozes from a red stomach. Will lowering the portal pressure stop it?",
+   "kicker": "Gastropathy",
+   "title": "Gastropathy follows the portal pressure; GAVE does not",
+   "line": "Portal hypertensive gastropathy is treated by lowering the portal pressure, with an NSBB first and a TIPS for severe or refractory bleeding. GAVE is " +
+    "not a lesion of portal pressure and is treated at endoscopy.",
+   "notes": "Baveno VIII keeps the earlier statement that the two must be told apart, because their treatments differ. Statement 5.44 puts the NSBB first for " +
+    "gastropathy and calls the TIPS its most effective rescue; endoscopic therapy is kept for focal lesions or salvage, because it leaves the portal " +
+    "pressure where it was. For GAVE that needs repeated transfusion, band ligation is recommended over " +
+    "argon plasma coagulation: it eradicates the lesions more often and in fewer sessions, with less rebleeding, fewer admissions and fewer transfusions " +
+    "(5.43). Gastropathy occurs only with portal hypertension, mostly as a mosaic pattern in the proximal stomach; GAVE lies in the antrum and also occurs " +
+    "without portal hypertension. In a series of patients given a TIPS, gastropathy improved and GAVE did not (Kamath, Gastroenterology 2000, PMID " +
+    "10784589). The model has no gastric mucosa, so the card carries the difference.",
+   "ask": [
+    "A patient with cirrhosis bleeds from GAVE. Will a TIPS help?",
+    "No. GAVE does not respond to lowering the portal pressure; it is treated at endoscopy, with band ligation preferred when transfusions are repeated."
+   ]
+  },
+  {
+   "id": "ulcer",
+   "cam": "gej",
+   "labels": [
+    "VAR"
+   ],
+   "terms": [
+    "varix"
+   ],
+   "site": "sin",
+   "data": "tiles",
+   "tiles": [
+    "hvpg"
+   ],
+   "key": [
+    "hvpg"
+   ],
+   "tool": {
+    "kind": "criteria",
+    "title": "Bleeding from a banding ulcer",
+    "ticks": false,
+    "lead": "Chosen for each patient.",
+    "rule": "Baveno VIII 5.47, 5.48",
+    "rows": [
+     "A vasoactive drug",
+     "Endoscopic hemostasis",
+     "A temporary stent or balloon tamponade",
+     "A rescue TIPS with embolization, above all when the MELD is above 18 or the banding was an emergency",
+     "No routine PPI to prevent it"
+    ]
+   },
+   "vignette": "A 58-year-old man with alcohol-associated cirrhosis had his large varices banded last week. Today he vomits blood.",
+   "caseQ": "His varices were banded. What is bleeding now?",
+   "kicker": "After banding",
+   "title": "A bleed after banding can come from the banding ulcer",
+   "line": "Banding leaves ulcers, and bleeding from one is rare but serious. It is managed case by case, and a TIPS is the rescue.",
+   "notes": "Baveno VIII calls bleeding from a post-banding ulcer rare but serious and names the steps, chosen for each patient: a vasoactive drug, endoscopic " +
+    "hemostasis, a temporary esophageal stent or balloon tamponade, and a rescue TIPS with embolization when needed, above all in high-risk patients, with " +
+    "a MELD above 18 or banding done as an emergency (5.47). The evidence is too thin to recommend a proton pump inhibitor routinely to prevent these " +
+    "ulcers or their bleeding (5.48). The model draws the varix, not the ulcer, so the card carries the steps.",
+   "ask": [
+    "Should every patient get a PPI after banding to prevent ulcer bleeding?",
+    "No. Baveno VIII finds the evidence too thin to recommend it routinely (5.48)."
+   ]
+  },
+  {
+   "id": "ectopic",
+   "cam": "rectum",
+   "labels": [],
+   "terms": [],
+   "site": "sin",
+   "marks": [
+    {
+     "edges": [
+      "C4"
+     ],
+     "label": "Rectal varices",
+     "kind": "note"
+    }
+   ],
+   "tool": {
+    "kind": "flows"
+   },
+   "data": "tiles",
+   "tiles": [
+    "hvpg"
+   ],
+   "key": [
+    "hvpg"
+   ],
+   "question": "Blood at the stoma of a patient with cirrhosis. Could it be a varix?",
+   "kicker": "Elsewhere",
+   "title": "Varices can open anywhere portal and systemic veins meet",
+   "line": "Ectopic varices are collaterals outside the esophagus and stomach: in the duodenum, the rectum or around a stoma. A bleed from one is treated at " +
+    "endoscopy or from inside the veins, with a TIPS or transvenous obliteration.",
+   "notes": "Baveno VIII advises either endovascular treatment (a TIPS or transvenous obliteration) or endoscopic treatment for ectopic varices; the evidence is " +
+    "case series (5.42, level of evidence 4). Reviews define them as dilated portosystemic collaterals outside the gastroesophageal region. Duodenal " +
+    "varices are seen above all with extrahepatic portal vein obstruction. Rectal varices lie above the dentate line and collapse with pressure, unlike " +
+    "hemorrhoids, which portal hypertension does not make more common. Stomal varices give a purple ring around the stoma, as after colectomy for " +
+    "ulcerative colitis in primary sclerosing cholangitis (Clinicopathological features and treatment of ectopic varices with portal hypertension, " +
+    "PMC3170857). The figure shows the rectal veins carrying portal flow to the systemic veins.",
+   "ask": [
+    "Where do ectopic varices form?",
+    "Outside the gastroesophageal region: most often the duodenum, the rectum and around a stoma."
+   ]
+  },
+  {
    "id": "air",
    "cam": "gej",
    "labels": [
@@ -140,7 +321,8 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    ],
    "tool": {
     "kind": "scope",
-    "open": true
+    "open": true,
+    "readings": true
    },
    "whatIf": {
     "label": "Insufflation pressure",
@@ -151,42 +333,15 @@ const ENDOSCOPY_DATA: CopiedDeck = {
     "unit": "mmHg"
    },
    "kicker": "Insufflation",
-   "title": "Insufflation flattens the varix seen at endoscopy",
+   "title": "Insufflation flattens the varix seen at endoscopy, and lowers its transmural pressure",
    "line": "Insufflation raises the intraluminal pressure around the varix, so it looks narrower, and at a high enough pressure it looks flat.",
-   "notes": "The slider sets the intraluminal (esophageal) pressure from insufflation, from {fact:pressure.range-0-to-20-mmhg}. That is a teaching range, not a clinical one, and not a setting on an endoscope. The varix keeps its size grade, because its resting diameter does not change; only its apparent size does. The intravariceal pressure and the HVPG are held constant, a teaching assumption rather than a claim that insufflation never changes the circulation. This is not advice to insufflate until a varix flattens.",
-   "ask": [
-    "What does insufflation do to the varix seen at endoscopy?",
-    "It raises the intraluminal pressure, so the varix looks narrower and, at a high enough pressure, flat. Its resting size is unchanged."
-   ]
-  },
-  {
-   "id": "across",
-   "cam": "gej",
-   "labels": [
-    "VAR",
-    "LGV"
-   ],
-   "terms": [
-    "varix"
-   ],
-   "site": "sin",
-   "data": "tiles",
-   "tiles": [
-    "hvpg"
-   ],
-   "key": [
-    "hvpg"
-   ],
-   "tool": {
-    "kind": "scope",
-    "open": true,
-    "readings": true,
-    "air": 10
-   },
-   "kicker": "Insufflation",
-   "title": "Insufflation lowers the transmural pressure of the varix",
-   "line": "The pressure inside the varix does not change; insufflation raises the intraluminal pressure, so the transmural pressure falls.",
-   "notes": "AASLD 2024 relates variceal wall tension to the transmural (transluminal) pressure, the diameter and the wall thickness. In this teaching model, transmural pressure = intravariceal pressure − intraluminal pressure; the wall tension falls with it, and the varix looks narrower. An insufflation pressure of about 9 mmHg was reported in one diagnostic study (Ushimaru et al., Sci Rep 2020, PMID 33097772), with a wide spread. That is context, not a dose, and the slider range of {fact:pressure.range-0-to-20-mmhg} is a teaching range.",
+   "notes": "The slider sets the intraluminal (esophageal) pressure from insufflation, from {fact:pressure.range-0-to-20-mmhg}. That is a teaching range, not a " +
+    "clinical one, and not a setting on an endoscope. The varix keeps its size grade, because its resting diameter does not change; only its apparent size " +
+    "does. The intravariceal pressure and the HVPG are held constant, a teaching assumption rather than a claim that insufflation never changes the " +
+    "circulation. This is not advice to insufflate until a varix flattens. The readings give the pressure inside the varix and the transmural pressure: " +
+    "transmural pressure = intravariceal pressure − intraluminal pressure, so the transmural pressure, and the wall tension with it, falls as the varix " +
+    "looks narrower. AASLD 2024 relates variceal wall tension to the transmural pressure, the diameter and the wall thickness. An insufflation pressure of " +
+    "about 9 mmHg was reported in one diagnostic study (Ushimaru et al., Sci Rep 2020, PMID 33097772), with a wide spread; that is context, not a dose.",
    "ask": [
     "The intravariceal pressure is 18 mmHg and the intraluminal pressure is 10 mmHg. What is the transmural pressure?",
     "8 mmHg: the intravariceal pressure minus the intraluminal pressure (18 − 10)."
@@ -265,47 +420,6 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    "ask": [
     "What does the HVPG tell you that endoscopy does not?",
     "The portal pressure behind the varix, which stays high however the varix looks."
-   ]
-  },
-  {
-   "id": "relation",
-   "cam": "gej",
-   "labels": [
-    "VAR",
-    "LGV"
-   ],
-   "terms": [
-    "varix"
-   ],
-   "site": "sin",
-   "data": "tiles",
-   "tiles": [
-    "hvpg"
-   ],
-   "key": [
-    "hvpg"
-   ],
-   "tool": {
-    "kind": "curve",
-    "param": "scope.air",
-    "from": 0,
-    "to": 20,
-    "step": 1,
-    "lines": [
-     "seen",
-     "across"
-    ],
-    "cuts": [
-     5
-    ]
-   },
-   "kicker": "Summary",
-   "title": "Insufflation narrows the varix; the HVPG holds",
-   "line": "As the intraluminal pressure rises, the varix seen at endoscopy narrows and its transmural pressure falls, while the HVPG stays {hvpg}.",
-   "notes": "Both lines come from the same varix, about {varix} across at rest, a large one. Transmural pressure = intravariceal pressure − intraluminal pressure, so it falls 1 mmHg for every 1 mmHg of insufflation. The apparent size falls slowly at first and then quickly as wall tension is lost, and from an intraluminal pressure of about 16 mmHg the varix would be graded small (<5 mm). Its resting grade has not changed. The range is a teaching one, not a setting on an endoscope. AASLD 2024 relates variceal wall tension to the transmural pressure, the diameter and the wall thickness (p. 1193); the shape of the lines is Laplace's law applied in the model, and no guideline gives these numbers.",
-   "ask": [
-    "The same varix looks small at one endoscopy and large at the next. What else should you ask?",
-    "How much insufflation was used each time. Size varices at the same insufflation, or the change may reflect the insufflation alone."
    ]
   }
  ]
