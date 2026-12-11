@@ -68,10 +68,10 @@
 .fr-sum p b { font-weight: 600; color: var(--text); }
 .fr-sum p.fr-fine { font-size: var(--t-cap); color: var(--text-3); }
 
-/* Before and after the TIPS (his pick A, the paired grid): one switch, then a name and two fields a row, the made HVPG and PPG gray. A name's source line stands on a wide popover only (the screen's class, never a raw width). */
-.ui-seg.fr-mode { min-width: 0; }
+/* Before and after the TIPS (his pick of the merge mock, version 1, 11 Dec): with a TIPS a name, two fields and the unit a row, the made HVPG and PPG gray. The unit stays on each
+   row as on the one-column step ("keep mmHg"): at 375 wide the name keeps about 110 px. A name's source line stands on a wide popover only (the screen's class, never a raw width). */
 .fr-pair { display: flex; flex-direction: column; }
-.fr-prow { display: grid; grid-template-columns: minmax(0, 1fr) 88px 88px; align-items: center; gap: var(--sp-1) var(--sp-2); padding: var(--sp-1) 0; border-top: 1px solid var(--hairline); }
+.fr-prow { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px auto; align-items: center; gap: var(--sp-1) var(--sp-2); padding: var(--sp-1) 0; border-top: 1px solid var(--hairline); }
 .fr-phead { padding: 0; border-top: 0; font-size: var(--t-cap); font-weight: 600; color: var(--text-3); }
 .fr-phead span + span { text-align: center; }
 .fr-pair .fr-l i { display: none; }
@@ -80,7 +80,8 @@
 .fr-cell[data-derived="1"] input { border-color: var(--border); background: transparent; color: var(--text-2); }
 .fr-cell[data-bad="1"] input { border-color: var(--border-strong); }
 .fr-pnote { margin-top: var(--sp-1); }
-:where(:root[data-layout="wide"], :root[data-layout="tablet-tall"]) .menu.fr-pop:not(.as-sheet) .fr-prow { grid-template-columns: minmax(0, 1fr) 110px 110px; }
+.fr-pu { font-style: normal; font-size: var(--t-cap); color: var(--text-3); min-width: 3.4em; }
+:where(:root[data-layout="wide"], :root[data-layout="tablet-tall"]) .menu.fr-pop:not(.as-sheet) .fr-prow { grid-template-columns: minmax(0, 1fr) 110px 110px auto; }
 :where(:root[data-layout="wide"], :root[data-layout="tablet-tall"]) .menu.fr-pop:not(.as-sheet) .fr-pair .fr-l i { display: block; }
 
 /* Still possible: a count and every lesion type as a pill. The state is an attribute; the fill and the strike are layers that fade and scale. */

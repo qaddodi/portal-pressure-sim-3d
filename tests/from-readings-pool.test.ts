@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { createInverseRemote, poolSize } from '../src/ui/readings/copied/inverse-remote.copied.js';
 import { runJob } from '../src/ui/readings/copied/inverse-worker.copied.js';
 import { LIBRARY } from '../src/engine/hales/portal/inverse-library.js';
+import { pointsOf } from '../src/engine/hales/portal/inverse.js';
 
 // (createInverseRemote makes runners only where the page has workers.)
 const g = globalThis as { Worker?: unknown };
@@ -50,7 +51,8 @@ test('the pool size leaves a core and stays between one and four', () => {
 test('a refinement over three runners ends with done, every runner works, and every row reaches the table', async () => {
   const f = fakes(), remote = createInverseRemote(f.make, { size: 3 });
   const lib = remote.held();
-  assert.equal(lib, LIBRARY.length);
+  // (a paired library row is two patients: the one before the TIPS and the one after at each stent size)
+  assert.equal(lib, pointsOf(LIBRARY).length);
   const done = until(remote, (r) => r.status() === 'done');
   remote.set(CASE);
   assert.equal(remote.status(), 'refining');

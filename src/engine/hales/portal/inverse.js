@@ -12,11 +12,11 @@ import { HVPG_CUTS } from './pressure-cuts.js';
 import { LSM_CUTS, CONGESTION_FHVP } from './lsm-cuts.js';
 import { ASCITES_CUTS, VARIX_NONE_MM, VARIX_LARGE_MM } from './grades.js';
 import { tenth } from '../core/gap.js';
-import { FAMILIES, FAMILY, SIDE, sidesOf, sideDefault, sideClamp, spanOf, keyOf, settingText, settingsOf, pctText, LESION, LESION_IDS, U_MIN, U_MAX, TIPS_D } from './inverse-families.js';
+import { FAMILIES, FAMILY, SIDE, sidesOf, sideDefault, sideClamp, spanOf, keyOf, settingText, settingsOf, pctText, LESION, LESION_IDS, U_MIN, U_MAX, TIPS_D, stepsOf } from './inverse-families.js';
 
 /** How a reading is compared. 'abs': difference in its unit; 'log': the log of the ratio (a stiffness or a count is wrong by a fraction);
  *  'grade': the person chose a grade, so a prediction inside the grade's range is a perfect fit and outside it is judged from the nearer edge. */
-export const READINGS = Object.freeze({
+const BASE_READINGS = {
   whvp: { label: 'Wedged hepatic vein pressure', short: 'WHVP', unit: 'mmHg', kind: 'abs', sigma: 1.5, min: 0, max: 60 },
   fhvp: { label: 'Free hepatic vein pressure', short: 'FHVP', unit: 'mmHg', kind: 'abs', sigma: 1.2, min: 0, max: 40 },
   hvpg: { label: 'HVPG', short: 'HVPG', unit: 'mmHg', kind: 'abs', sigma: 1.9, min: -5, max: 50 },
@@ -44,8 +44,28 @@ export const READINGS = Object.freeze({
   tipsDist: { label: 'TIPS velocity, hepatic vein end', short: 'TIPS hepatic end', unit: 'cm/s', kind: 'log', sigma: 0.2, min: 5, max: 400, needs: 'tips', soft: true, note: 'Distal. The model keeps the stent’s three points within a few percent of each other.' },
   haPsv: { label: 'Hepatic artery peak systolic velocity', short: 'Artery peak', unit: 'cm/s', kind: 'log', sigma: 0.25, min: 10, max: 400, soft: true, note: 'Depends on the arterial buffer response, which the model sets by one number.' },
   haEdv: { label: 'Hepatic artery end-diastolic velocity', short: 'Artery end-diastolic', unit: 'cm/s', kind: 'log', sigma: 0.25, min: 1, max: 200, soft: true, note: 'Depends on the arterial buffer response, which the model sets by one number.' },
+};
+/**
+ * The pressures taken again after a TIPS put in during the same study (11 Dec 2026, his ask: "we should be able to fit pre and post tips pressures"; the two columns are one
+ * session, no time between them, no biopsy). Each is its before reading's twin, `needs: 'pair'` (normalise: facts.pair), `before` naming it; same unit and allowed error.
+ * They come last, so the library's rows (the readings before, in READING_KEYS order) keep their places.
+ */
+export const AFTER_OF = Object.freeze(['whvp', 'fhvp', 'hvpg', 'pv', 'ppg', 'ivc', 'ra']);
+export const afterKey = (k) => `${k}After`;
+export const READINGS = Object.freeze({
+  ...BASE_READINGS,
+  ...Object.fromEntries(AFTER_OF.map((k) => {
+    const r = BASE_READINGS[k];
+    return [afterKey(k), { ...r, label: `${r.label} after TIPS`, short: `${r.short} after`, needs: 'pair', before: k }];
+  })),
 });
 export const READING_KEYS = Object.freeze(Object.keys(READINGS));
+/** The readings before (every one but the after-TIPS twins): the library's columns. */
+export const BEFORE_KEYS = Object.freeze(READING_KEYS.filter((k) => READINGS[k].needs !== 'pair'));
+/** The after-TIPS readings a paired library row keeps for each stent diameter, in this order: the after pressures and the stent's three velocities. */
+export const AFTER_ROW_KEYS = Object.freeze([...AFTER_OF.map(afterKey), 'tipsMid', 'tipsProx', 'tipsDist']);
+/** Whether reading `key` can be taken under these facts: a stent velocity needs a stent (in place, or put in during the study), an after reading a paired study. */
+export const canRead = (key, facts) => (READINGS[key].needs === 'tips' ? !!(facts?.tips || facts?.pair) : READINGS[key].needs === 'pair' ? !!facts?.pair : true);
 
 /** The mL range of each ascites grade and the mm range of each varix grade: the grades are the app's own (metrics.js), so the search reads the same cut-offs. */
 const GRADE_RANGE = Object.freeze({
@@ -73,28 +93,84 @@ export const SEVERITY_COST = 0.5;
  */
 export const SIDE_COST = 3;
 /** The Occam cost of family `f` at settings `p`: each lesion's share, its severity, and the distance of any side setting from where its lesion would put it. */
-export const costOf = (f, p) => {
-  const fam = FAMILY[f], axes = fam.axes;
+export const costOf = (f, p, facts = null) => {
+  const fam = FAMILY[f], axes = fam.axes, held = heldOf(facts);
   let c = 0;
   for (const k of axes) c += LESION_COST + SEVERITY_COST * p[k] + (LESION[k].prior || 0);   // (a rarer cause of the same readings costs its prior, so the common one leads a tie: constrictive pericarditis behind right heart failure)
-  for (const id in SIDE) if (id in p && !SIDE[id].free) c += (SIDE_COST * Math.abs(p[id] - sideDefault(axes, id, p))) / (SIDE[id].hi - SIDE[id].lo);   // (a side the search chose; the stent diameter is free)
+  // (a side the search chose; the stent diameter is free, and a value the person gave, held, costs nothing)
+  for (const id in SIDE) if (id in p && !SIDE[id].free && !(id in held)) c += (SIDE_COST * Math.abs(p[id] - sideDefault(axes, id, p))) / (SIDE[id].hi - SIDE[id].lo);
   return c;
 };
 /**
- * What a lesion costs when imaging the person entered argues against it (normalise facts): a patent, hepatopetal main portal vein against a portal vein clot,
- * patent hepatic veins against a hepatic vein block, a patent IVC against an IVC web. His ruling (11 Dec 2026): imaging makes the lesion costlier, never impossible.
- * IMAGING_COST is POSSIBLE: the lesion starts as far behind as the edge of what can still give the readings, so it leads only when every scenario without it
- * misses the readings by more than that (his 11 Dec patient: a portal clot 0.175 with an IVC web led because only a narrowed trunk gives a portal velocity of 67 cm/s).
+ * What a scenario costs when what the person knows for sure argues against it (normalise facts; the FACTS step). His ruling (11 Dec 2026): a fact makes a lesion costlier,
+ * never impossible. IMAGING_COST is POSSIBLE: the scenario starts as far behind as the edge of what can still give the readings, so it leads only when every scenario that agrees
+ * with the facts misses the readings by more than that (his 11 Dec patient: a portal clot 0.175 with an IVC web led because only a narrowed trunk gives a portal velocity of 67 cm/s).
+ * Each fact counts once: a patent portal vein against a clot, a clotted one against every scenario without one; a hepatic vein seen open against a block that shuts it (the model
+ * shuts them right, then middle, then left: inverse-families.js bcs), one seen blocked against a scenario that leaves it open; a patent IVC against a web, a narrowed one against
+ * every scenario without one; the portal flow's direction against a scenario that sends it the other way (from the prediction, scorePoint).
  */
 export const IMAGING_COST = 12;
-export const IMAGING_AGAINST = Object.freeze({ pvOpen: 'pvt', hvOpen: 'bcs', ivcOpen: 'ivcweb' });
-/** The imaging cost of family `f` under these facts: IMAGING_COST for each of its lesions a fact argues against. */
-export const imagingCostOf = (f, facts) => {
+const HV_ORDER = ['rhv', 'mhv', 'lhv'];
+/** The imaging cost of family `f` at settings `p` under these facts (the portal flow's direction is judged from the prediction: flowCost). */
+export const imagingCostOf = (f, facts, p = null) => {
   if (!facts) return 0;
+  const axes = FAMILY[f].axes, has = (id) => axes.includes(id);
   let c = 0;
-  for (const [fact, lesion] of Object.entries(IMAGING_AGAINST)) if (facts[fact] && FAMILY[f].axes.includes(lesion)) c += IMAGING_COST;
+  if (facts.pvState === 'open' ? has('pvt') : facts.pvState === 'clotted' && !has('pvt')) c += IMAGING_COST;
+  if (facts.ivcState === 'open' ? has('ivcweb') : facts.ivcState === 'narrowed' && !has('ivcweb')) c += IMAGING_COST;
+  const shut = has('bcs') ? LESION.bcs.set(p && Number.isFinite(p.bcs) ? p.bcs : 1).veins : 0;   // (how many veins this scenario shuts, in the model's order)
+  if (HV_ORDER.some((v, i) => (facts[v] === 'open' && i < shut) || (facts[v] === 'blocked' && i >= shut))) c += IMAGING_COST;
   return c;
 };
+/** The cost of a prediction whose portal flow runs against the direction the person saw on Doppler (facts.pvFlow): IMAGING_COST, as for any fact. */
+export const flowCost = (pred, facts) => (facts?.pvFlow === 'in' ? pred.pvVel < 0 : facts?.pvFlow === 'out' && pred.pvVel > 0) ? IMAGING_COST : 0;
+
+/**
+ * What the person knows for sure (11 Dec 2026, his pick A: one new first step), in the order the step shows it. "Unknown" is the screen's own first choice: the key left out.
+ * `options` are [value, words]; a number fact has `kind: 'number'`, its unit and range. A fact either makes a scenario costlier (imagingCostOf, flowCost) or is held as given
+ * (heldOf: the albumin, the meal, a shunt, the stent): never searched, never removed.
+ */
+export const FACTS = Object.freeze([
+  { id: 'pvState', group: 'Portal vein', label: 'Portal vein', sub: 'On imaging', options: [['open', 'Open'], ['clotted', 'Clotted']] },
+  { id: 'pvFlow', group: 'Portal vein', label: 'Portal flow', sub: 'On Doppler', options: [['in', 'Hepatopetal'], ['out', 'Hepatofugal']] },
+  { id: 'rhv', group: 'Hepatic veins and IVC', label: 'Right hepatic vein', options: [['open', 'Open'], ['blocked', 'Blocked']] },
+  { id: 'mhv', group: 'Hepatic veins and IVC', label: 'Middle hepatic vein', options: [['open', 'Open'], ['blocked', 'Blocked']] },
+  { id: 'lhv', group: 'Hepatic veins and IVC', label: 'Left hepatic vein', options: [['open', 'Open'], ['blocked', 'Blocked']] },
+  { id: 'ivcState', group: 'Hepatic veins and IVC', label: 'IVC', sub: 'Above the liver', options: [['open', 'Open'], ['narrowed', 'Narrowed']] },
+  { id: 'fed', group: 'Other', label: 'Fed or fasting', sub: 'At the Doppler', options: [['fasting', 'Fasting'], ['fed', 'Fed']] },
+  { id: 'tips', group: 'Other', label: 'TIPS', sub: 'Shunt in place', options: [['no', 'No'], ['yes', 'Yes']] },
+  { id: 'tipsd', group: 'Other', label: 'Stent diameter', sub: 'If there is a TIPS', kind: 'number', unit: 'mm', min: TIPS_D[0], max: TIPS_D[1], needs: 'tips' },
+  { id: 'shunt', group: 'Other', label: 'Known shunt', sub: 'On imaging', options: [['none', 'None'], ['srs', 'Splenorenal']] },
+  { id: 'alb', group: 'Other', label: 'Serum albumin', sub: 'Same day as the labs', kind: 'number', unit: 'g/dL', min: SIDE.alb.lo, max: SIDE.alb.hi },
+]);
+export const FACT_NOTE = 'A fact makes a lesion costlier. It never removes one.';
+/** The settings a scenario holds because the person gave them (never searched, never charged): the albumin, a meal, a shunt, the stent put in during a paired study. */
+export function heldOf(facts) {
+  if (!facts) return {};
+  return { ...(facts.alb != null ? { alb: facts.alb } : {}), ...(facts.fed === 'fed' ? { meal: 1 } : {}), ...(facts.shunt === 'srs' ? { srs: 1 } : {}),
+    ...(facts.pair && facts.d != null ? { stentd: facts.d } : {}) };
+}
+/** Whether point settings `p` carry every held value (a library patient made before the facts were given does not, and is used only until one that does is run). */
+const holds = (p, held) => Object.entries(held).every(([k, v]) => p[k] === v);
+/** The facts as two lists of words, for "Held as given: …" and "Counts against: …". */
+export function factsSummary(facts) {
+  const held = [], against = [];
+  if (!facts) return { held, against };
+  if (facts.pair) held.push(`a TIPS put in between the two sets of pressures${facts.d != null ? `, ${facts.d} mm` : ''}`);
+  else if (facts.tips) held.push(`a TIPS in place${facts.d != null ? `, ${facts.d} mm` : ''}`);
+  else if (facts.tipsNo) held.push('no TIPS');
+  if (facts.alb != null) held.push(`albumin ${facts.alb.toFixed(1)} g/dL`);
+  if (facts.fed) held.push(facts.fed === 'fed' ? 'fed at the Doppler' : 'fasting at the Doppler');
+  if (facts.shunt) held.push(facts.shunt === 'srs' ? 'a splenorenal shunt' : 'no shunt');
+  if (facts.pvState) against.push(facts.pvState === 'open' ? 'a portal vein clot' : 'a patent portal vein');
+  if (facts.pvFlow) against.push(facts.pvFlow === 'in' ? 'reversed portal flow' : 'portal flow toward the liver');
+  const name = { rhv: 'right', mhv: 'middle', lhv: 'left' };
+  const open = HV_ORDER.filter((v) => facts[v] === 'open'), blocked = HV_ORDER.filter((v) => facts[v] === 'blocked');
+  if (open.length) against.push(`a ${open.map((v) => name[v]).join(' or ')} hepatic vein block`);
+  if (blocked.length) against.push(`an open ${blocked.map((v) => name[v]).join(' or ')} hepatic vein`);
+  if (facts.ivcState) against.push(facts.ivcState === 'open' ? 'an IVC web' : 'a patent IVC');
+  return { held, against };
+}
 /** A heart lesion is a raised right atrial pressure: a heart lesion whose fit leaves the RA below this is only a way of holding fluid, and is not a scenario (review E7). */
 export const HEART_RA = 8;
 /** The fit is called poor when the best scenario misses by more than this many allowed errors per reading on average, or any one reading by more than WORST_MISS (review E1). */
@@ -142,22 +218,38 @@ export function normalise(raw = {}) {
   /** @type {Record<string, number>} */
   const readings = {};
   const dropped = [], warnings = [];
-  // The facts the person gives about a device, not readings: `tips` (1: a TIPS is in) and `tipsd` (its diameter in mm, if known; blank: the fit finds it).
-  const tips = Number(raw.tips) === 1;
+  // What the person knows for sure (FACTS). A choice is kept only when it is one of its row's values; anything else is Unknown. Older requests said `tips: 1`, `pvOpen: 1`,
+  // `hvOpen: 1` (every hepatic vein) and `ivcOpen: 1`, and still mean the same.
+  const pick = (id) => { const v = raw[id]; return FACTS.find((x) => x.id === id).options.some(([o]) => o === v) ? v : undefined; };
+  const tipsYes = raw.tips === 'yes' || Number(raw.tips) === 1, tipsNo = raw.tips === 'no';
+  // `pair` (1): the pressures were taken before and after a TIPS put in during the study, one session (his ruling, 11 Dec 2026: no time between them, no biopsy). The before
+  // column is the patient without a stent; the stent and what came with it are the steps the patient opens with (inverse-families.js stepsOf).
+  const pair = tipsYes && Number(raw.pair) === 1;
   let d = null;
-  if (tips && raw.tipsd != null && raw.tipsd !== '') {
+  if (tipsYes && raw.tipsd != null && raw.tipsd !== '') {
     const n = +raw.tipsd;
     if (Number.isFinite(n) && n >= TIPS_D[0] && n <= TIPS_D[1]) d = Math.round(n * 2) / 2; else dropped.push({ key: 'tipsd', why: `outside ${TIPS_D[0]} to ${TIPS_D[1]} mm` });
   }
-  // What imaging already showed (11 Dec 2026, his picks A and "makes it costlier only"): `pvOpen` (1: the main portal vein is patent, flow toward the liver),
-  // `hvOpen` (1: the hepatic veins are patent), `ivcOpen` (1: the IVC is patent). Each makes the lesion it argues against cost IMAGING_COST (imagingCostOf), never rules it out.
-  const open = (k) => Number(raw[k]) === 1;
-  const facts = { tips, d, pvOpen: open('pvOpen'), hvOpen: open('hvOpen'), ivcOpen: open('ivcOpen') };
+  let alb = null;
+  if (raw.alb != null && raw.alb !== '') {
+    const n = +raw.alb;
+    if (Number.isFinite(n) && n >= SIDE.alb.lo && n <= SIDE.alb.hi) alb = Math.round(n * 10) / 10; else dropped.push({ key: 'alb', why: `outside ${SIDE.alb.lo} to ${SIDE.alb.hi} g/dL` });
+  }
+  const allHv = Number(raw.hvOpen) === 1 ? 'open' : undefined;
+  const facts = {
+    tips: tipsYes && !pair, tipsNo, pair, d, alb,
+    pvState: pick('pvState') ?? (Number(raw.pvOpen) === 1 ? 'open' : undefined), pvFlow: pick('pvFlow'),
+    rhv: pick('rhv') ?? allHv, mhv: pick('mhv') ?? allHv, lhv: pick('lhv') ?? allHv,
+    ivcState: pick('ivcState') ?? (Number(raw.ivcOpen) === 1 ? 'open' : undefined), fed: pick('fed'), shunt: pick('shunt'),
+    tapped: false, ha: false,
+  };
+  for (const k of Object.keys(facts)) if (facts[k] === undefined) delete facts[k];
   for (const key of READING_KEYS) {
     const v = raw[key];
     if (v == null || v === '' || (typeof v === 'number' && Number.isNaN(v))) continue;
     const r = READINGS[key], n = +v;
-    if (r.needs === 'tips' && !tips) { dropped.push({ key, why: 'there is no TIPS to read' }); continue; }
+    if (r.needs === 'tips' && !canRead(key, facts)) { dropped.push({ key, why: 'there is no TIPS to read' }); continue; }
+    if (r.needs === 'pair' && !facts.pair) { dropped.push({ key, why: 'the pressures are not before and after a TIPS' }); continue; }
     if (!Number.isFinite(n)) { dropped.push({ key, why: 'not a number' }); continue; }
     if (r.kind === 'grade') {
       if (!Number.isInteger(n) || n < 0 || n >= r.grades.length) { dropped.push({ key, why: 'not a grade' }); continue; }
@@ -167,6 +259,7 @@ export function normalise(raw = {}) {
   // (A SAAG or an ascitic protein entered says there was fluid to tap. With no ascites grade entered, that is scored as its own term, TAPPED (scorePoint), so a patient
   // with too little fluid is told how far short it is and the live fit sees which way the fluid lies; the SAAG and protein a dry patient cannot give count MISS as before.)
   facts.tapped = ('saag' in readings || 'asctp' in readings) && !('asc' in readings);
+  facts.ha = 'haPsv' in readings || 'haEdv' in readings;   // (the runner beats the heart for the artery's velocities only when one was entered: inverse-run.js runPoint)
   const f1 = (v) => tenth(v).toString(), warn = (code, text, keys) => warnings.push({ code, text, keys });
   if ('hvpg' in readings && 'whvp' in readings && 'fhvp' in readings) {
     const made = readings.whvp - readings.fhvp;
@@ -179,6 +272,13 @@ export function normalise(raw = {}) {
     const off = Math.abs(readings.ppg - made), allowed = 2 * READINGS.ppg.sigma;
     if (off > allowed) warn('ppg-mismatch', `The PPG you entered (${f1(readings.ppg)}) is not portal vein − IVC (${f1(made)}); only the two pressures are used.`, ['ppg', 'pv', 'ivc']);
     delete readings.ppg; dropped.push({ key: 'ppg', why: 'made from the two pressures above' });
+  }
+  // (The after column, the same rule: its HVPG and PPG count once.)
+  for (const [g, a, b, made] of [['hvpg', 'whvp', 'fhvp', 'WHVP − FHVP'], ['ppg', 'pv', 'ivc', 'portal vein − IVC']]) {
+    const [G, A, B] = [g, a, b].map(afterKey);
+    if (!(G in readings && A in readings && B in readings)) continue;
+    if (Math.abs(readings[G] - (readings[A] - readings[B])) > 2 * READINGS[G].sigma) warn(`${g}-after-mismatch`, `The ${READINGS[g].short} after TIPS you entered (${f1(readings[G])}) is not ${made} after TIPS (${f1(readings[A] - readings[B])}); only the two pressures are used.`, [G, A, B]);
+    delete readings[G]; dropped.push({ key: G, why: 'made from the two pressures above' });
   }
   // Physiology checks (review E8): pressures that cannot all be true together are kept, and said, so a wrong zero level or a typing slip is not read as a disease.
   if ('fhvp' in readings && 'ra' in readings && readings.fhvp < readings.ra - 2) warn('fhvp-below-ra', `FHVP (${f1(readings.fhvp)}) is below the right atrial pressure (${f1(readings.ra)}): a hepatic vein cannot be at a lower pressure than the right atrium it drains into. Check the zero level.`, ['fhvp', 'ra']);
@@ -224,6 +324,20 @@ export const fitMark = (d) => (Math.abs(d) < 1 ? 'fit' : Math.abs(d) < 2 ? 'near
 /** A family's place against the best one: 'best' (the top, with the ties), 'tie' (within TIE of it), 'possible' (within POSSIBLE), 'out'. */
 export const statusOf = (delta) => (delta <= 0 ? 'best' : delta <= TIE ? 'tie' : delta <= POSSIBLE ? 'possible' : 'out');
 
+/** Whether the portal flow is hepatofugal, by the velocity entered or the direction the person saw (the one case a spontaneous splenorenal shunt is searched for). */
+const isRev = (readings, facts) => readings.pvVel < 0 || facts?.pvFlow === 'out';
+/**
+ * Whether a patient with settings `p` is one these facts allow at all: a stent in place only against a stent entered (at its diameter, when entered), and the other way round;
+ * a stent put in during the study only in a paired study (at its diameter, when entered); a splenorenal shunt only with hepatofugal flow or a shunt seen, never with none seen.
+ */
+export function fits(p, facts, rev = false) {
+  if (facts?.tips ? !('tipsd' in p) || (facts.d != null && p.tipsd !== facts.d) : 'tipsd' in p) return false;
+  if (facts?.pair ? !('stentd' in p) || (facts.d != null && p.stentd !== facts.d) : 'stentd' in p) return false;
+  if (p.srs >= 0.5 && (facts?.shunt === 'none' || (!rev && facts?.shunt !== 'srs'))) return false;
+  if ('srs' in p && !(p.srs >= 0.5) && !rev && facts?.shunt == null) return false;   // (a shunt searched and closed is the library's grid patient again; scored as before only where searched)
+  return true;
+}
+
 /**
  * Rank the lesion families against the entered readings.
  *  raw     what was typed (normalise() tidies it).
@@ -242,19 +356,18 @@ export function rank(raw, points) {
   const { readings, dropped, warnings, facts } = normalise(raw);
   const keys = Object.keys(readings), n = keys.length;
   if (n < 1) return { readings, dropped, warnings, facts, n, ready: false, few: false, fit: { ok: true, perReading: 0, worst: [], conflict: [] }, healthy: false, families: [], possible: FAMILIES.length, play: [], next: null, tieNotes: [] };
-  const by = new Map(FAMILIES.map((f) => [f.id, []])), rev = readings.pvVel < 0;
+  const by = new Map(FAMILIES.map((f) => [f.id, []])), rev = isRev(readings, facts), held = heldOf(facts), holding = new Set();
   for (const pt of points) {
     const fam = by.get(pt.f);
-    if (!fam) continue;
-    // (A patient with a stent is only scored against a stent entered, and the other way round. The library holds stent patients at LIBRARY_TIPS_D; another diameter entered
-    // is first fitted live from seedPoints.)
-    if (facts.tips ? !('tipsd' in pt.p) || (facts.d != null && pt.p.tipsd !== facts.d) : 'tipsd' in pt.p) continue;
-    // (A spontaneous splenorenal shunt is only scored when the portal flow entered is hepatofugal, the one case it is searched for: every other ranking is as before.)
-    if ('srs' in pt.p && !rev) continue;
+    if (!fam || !fits(pt.p, facts, rev)) continue;
     if (HEART_FAMILY.has(pt.f) && !(pt.r.ra >= HEART_RA)) continue;   // (a heart lesion that leaves the atrium normal is a way to hold fluid, not a lesion: review E7)
     const s = scorePoint(readings, pt.r, facts);
-    fam.push({ ...pt, ...s, score: s.chi + costOf(pt.f, pt.p) + imagingCostOf(pt.f, facts) });
+    const h = holds(pt.p, held);
+    if (h) holding.add(pt.f);
+    fam.push({ ...pt, ...s, held: h, score: s.chi + costOf(pt.f, pt.p, facts) + imagingCostOf(pt.f, facts, pt.p) + flowCost(pt.r, facts) });
   }
+  // (Values the person gave are held: once a family has a patient run with them, its patients without them, made before the facts were given, no longer count.)
+  for (const id of holding) by.set(id, by.get(id).filter((pt) => pt.held));
   const fams = [];
   // A stent is entered and none of its patients is run yet: nothing to rank, said as waiting (the screen shows that the fit is running, never an empty result).
   if (![...by.values()].some((l) => l.length)) return { readings, dropped, warnings, facts, n, ready: false, waiting: true, few: false, fit: { ok: true, perReading: 0, worst: [], conflict: [] }, healthy: false, families: [], possible: FAMILIES.length, play: [], next: null, tieNotes: [] };
@@ -262,7 +375,7 @@ export function rank(raw, points) {
     const pts = by.get(f.id);
     if (!pts.length) continue;
     const best = pts.reduce((a, b) => (b.score < a.score ? b : a));
-    const cost = costOf(f.id, best.p) + imagingCostOf(f.id, facts);
+    const cost = costOf(f.id, best.p, facts) + imagingCostOf(f.id, facts, best.p) + flowCost(best.r, facts);
     const ok = pts.filter((pt) => pt.score <= best.score + RANGE_SLACK);
     const ranges = {}, predicts = {};
     for (const k of f.axes) {
@@ -270,7 +383,7 @@ export function rank(raw, points) {
       ranges[k] = { lo, hi, whole: shi > slo && lo <= slo && hi >= shi, fixed: shi === slo };
     }
     for (const k of READING_KEYS) {
-      if (k in readings || (READINGS[k].needs === 'tips' && !facts.tips)) continue;
+      if (k in readings || !canRead(k, facts)) continue;
       const v = ok.map((pt) => pt.r[k]).filter((x) => x != null);
       if (v.length) predicts[k] = [Math.min(...v), Math.max(...v)];
     }
@@ -360,7 +473,7 @@ export function nextReading(readings, play, facts = null) {
   if (play.length < 2) return null;
   let best = null;
   for (const key of READING_KEYS) {
-    if (key in readings || (READINGS[key].needs === 'tips' && !facts?.tips)) continue;
+    if (key in readings || !canRead(key, facts)) continue;
     const r = READINGS[key];
     const vals = play.map((f) => ({ id: f.id, value: f.best.pred[key] })).filter((x) => x.value != null);
     if (vals.length < 2) continue;
@@ -475,11 +588,15 @@ export function refinePoints(result, known, { families = 12, max = 40, round = 1
   const pts = known instanceof Map ? [...known.values()] : [], seen = new Set(known instanceof Map ? known.keys() : known);
   const keys = stepKeys(result.readings, result.facts), lists = [];
   // What the readings make known, for which side settings the fit may move: a stent (its diameter, when entered, is fixed), a hepatic artery velocity (the buffer response).
-  const ctx = { tips: !!result.facts?.tips, d: result.facts?.d ?? null, ha: 'haPsv' in result.readings || 'haEdv' in result.readings, rev: result.readings.pvVel < 0 };
+  const facts = result.facts || {}, held = heldOf(facts);
+  const ctx = { tips: !!facts.tips, d: facts.d ?? null, ha: 'haPsv' in result.readings || 'haEdv' in result.readings, rev: isRev(result.readings, facts), pair: !!facts.pair, alb: facts.alb ?? null, shunt: facts.shunt ?? null };
   fitCandidates(result, families).forEach((f, rankIn) => {
     const fam = FAMILY[f.id], base = f.best, mine = [];
-    const push = (p) => { const key = keyOf(fam.id, p); if (seen.has(key)) return false; seen.add(key); mine.push({ f: f.id, p }); return true; };
-    const mineAll = pts.filter((x) => x.f === f.id);
+    // (every patient the fit asks for carries the values the person gave: heldOf)
+    const push = (p0) => { const p = { ...p0, ...held }, key = keyOf(fam.id, p); if (seen.has(key)) return false; seen.add(key); mine.push({ f: f.id, p }); return true; };
+    // (A family whose best is a library patient made before the facts were given is run once with them first: its slopes are then taken among patients that hold them.)
+    if (!holds(base.p, held)) { push(base.p); lists.push(mine); return; }
+    const mineAll = pts.filter((x) => x.f === f.id && holds(x.p, held));
     // The settings the fit moves: each lesion's severity, and (for the best few families) each side setting, all in units of their own range so one trust region fits them.
     const moves = [
       ...fam.axes.map((k) => ({ k, side: false, lo: U_MIN, hi: U_MAX, scale: 1, probe: PROBE })),
@@ -528,7 +645,7 @@ export function refinePoints(result, known, { families = 12, max = 40, round = 1
           if (!m.side) p[m.k] = Math.round(v * 1000) / 1000;
           else if (Math.abs(move[a]) * m.scale >= SIDE[m.k].round / 2) p[m.k] = sideClamp(m.k, v);
         });
-        for (const m of moves) if (m.side && m.k !== 'tipsd' && m.k in p && Math.abs(p[m.k] - sideDefault(fam.axes, m.k, p)) < SIDE[m.k].round / 2) delete p[m.k];
+        for (const m of moves) if (m.side && m.k !== 'tipsd' && m.k !== 'stentd' && m.k in p && Math.abs(p[m.k] - sideDefault(fam.axes, m.k, p)) < SIDE[m.k].round / 2) delete p[m.k];
         push(p);
       }
     }
@@ -544,7 +661,9 @@ export function refinePoints(result, known, { families = 12, max = 40, round = 1
       if (l === k || LESION[l].slot !== LESION[k].slot || axes.includes(l)) continue;
       const id = axes.map((a) => (a === k ? l : a)).sort((a, b) => LESION_IDS.indexOf(a) - LESION_IDS.indexOf(b)).join('+');
       if (!FAMILY[id]) continue;
-      const p = Object.fromEntries(FAMILY[id].axes.map((a) => [a, a === l ? f.best.p[k] : f.best.p[a]])), key = keyOf(id, p);
+      // (with the values held and, in a paired study, the stent and the volume that came with it, so the start is the same study)
+      const carry = Object.fromEntries(['stentd', 'retAfter'].filter((x) => x in f.best.p).map((x) => [x, f.best.p[x]]));
+      const p = { ...Object.fromEntries(FAMILY[id].axes.map((a) => [a, a === l ? f.best.p[k] : f.best.p[a]])), ...carry, ...held }, key = keyOf(id, p);
       if (!seen.has(key)) { seen.add(key); seeds.push({ f: id, p }); }
     }
   }
@@ -565,10 +684,31 @@ export function refinePoints(result, known, { families = 12, max = 40, round = 1
  * only another diameter entered waits for them to run (re-audit A4a, 10 Dec 2026: 31 cold patients, about 30 s, before the first full ranking).
  */
 export function seedPoints(facts) {
-  const d = facts.d ?? 10, out = [];
-  for (const id of LESION_IDS) for (const u of [0.3, 0.6, 1]) out.push({ f: id, p: { [id]: u, tipsd: d } });
-  for (const f of FAMILIES) if (f.axes.length === 2 && f.axes.includes('sinus')) out.push({ f: f.id, p: { ...Object.fromEntries(f.axes.map((a) => [a, 0.6])), tipsd: d } });
+  const d = facts.d ?? 10, out = [], stent = facts.pair ? { stentd: d } : { tipsd: d }, held = heldOf(facts);   // (a paired study's stent goes in after the before column: stepsOf)
+  for (const id of LESION_IDS) for (const u of [0.3, 0.6, 1]) out.push({ f: id, p: { [id]: u, ...stent, ...held } });
+  for (const f of FAMILIES) if (f.axes.length === 2 && f.axes.includes('sinus')) out.push({ f: f.id, p: { ...Object.fromEntries(f.axes.map((a) => [a, 0.6])), ...stent, ...held } });
   return out;
+}
+/** The stent diameters (mm) the shipped library holds a paired study's after column for (pointsOf): the common covered stents. */
+export const LIBRARY_PAIR_D = Object.freeze([8, 10]);
+/**
+ * The patients the fit must run before its first ranking (the worker runs these, then ranks): a stent in place at a diameter the library has no patients for (seedPoints), or a
+ * paired study at such a diameter. [] when the library already covers the facts (a stent of 8, 10 or 12 mm, a paired study at 8 or 10 mm or with the diameter not entered).
+ */
+export function startPoints(facts, known) {
+  const pts = [...(known instanceof Map ? known.values() : known || [])];
+  if (facts.tips && !hasStentPoints(pts, facts)) return seedPoints(facts);
+  if (facts.pair && facts.d != null && !pts.some((pt) => pt.p.stentd === facts.d)) return seedPoints(facts);
+  return [];
+}
+/**
+ * The patient a fitted scenario opens as: { f, p, steps } for yours.js yoursRecord. A paired study's patient is the before column's patient with its steps (the stent put in,
+ * the volume taken on), so it opens after the TIPS, as the after column was scored; the stent and the volume leave `p` for the steps.
+ */
+export function patientFor(f, p, facts = null) {
+  const steps = stepsOf(p), q = { ...p };
+  delete q.stentd; delete q.retAfter;
+  return { f, p: q, steps };
 }
 /** The stent diameters (mm) the shipped library holds seed patients for: the common covered stents, 8 and 10 mm, and the slider's widest. */
 export const LIBRARY_TIPS_D = Object.freeze([8, 10, 12]);
@@ -586,15 +726,20 @@ export function libraryExtras() {
 /** Whether `points` (a Map or an array of { f, p }) already holds a patient with the stent these facts describe. */
 export const hasStentPoints = (points, facts) => [...(points instanceof Map ? points.values() : points)].some((pt) => 'tipsd' in pt.p && (facts.d == null || pt.p.tipsd === facts.d));
 /** What a request to the live fit carries: the readings and the stent facts, in the form rank() and normalise() read. */
-export const rawOf = (readings, facts) => ({ ...readings, ...(facts.tips ? { tips: 1, ...(facts.d != null ? { tipsd: facts.d } : {}) } : {}),
-  ...Object.fromEntries(Object.keys(IMAGING_AGAINST).filter((k) => facts[k]).map((k) => [k, 1])) });
+export const rawOf = (readings, facts) => ({ ...readings,
+  ...(facts.tips || facts.pair ? { tips: 'yes', ...(facts.pair ? { pair: 1 } : {}), ...(facts.d != null ? { tipsd: facts.d } : {}) } : facts.tipsNo ? { tips: 'no' } : {}),
+  ...Object.fromEntries(FACTS.filter((x) => x.options && x.id !== 'tips' && facts[x.id] != null).map((x) => [x.id, facts[x.id]])),
+  ...(facts.alb != null ? { alb: facts.alb } : {}) });
 
 /** The library's compact rows [family, settings (in the family's axes order), readings (in READING_KEYS order), side settings the search chose (an object, only when there are any)] as points the search scores. */
+// (A library row may carry a fifth part, { diameter: [AFTER_ROW_KEYS values] }: the same patient's after column with a stent of that diameter put in (stepsOf, no volume taken on).
+// Each becomes a patient of its own, with `stentd` in its settings, scored only in a paired study: fits.)
 export function pointsOf(rows) {
-  return rows.map(([f, vals, rs, side]) => ({
-    f, p: { ...Object.fromEntries(FAMILY[f].axes.map((k, i) => [k, vals[i]])), ...(side || {}) },
-    r: Object.fromEntries(READING_KEYS.map((k, i) => [k, rs[i]])),
-  }));
+  return rows.flatMap(([f, vals, rs, side, after]) => {
+    const p = { ...Object.fromEntries(FAMILY[f].axes.map((k, i) => [k, vals[i]])), ...(side || {}) };
+    const r = Object.fromEntries(READING_KEYS.map((k, i) => [k, rs[i] ?? null]));
+    return [{ f, p, r }, ...Object.entries(after || {}).map(([d, xs]) => ({ f, p: { ...p, stentd: +d }, r: { ...r, ...Object.fromEntries(AFTER_ROW_KEYS.map((k, i) => [k, xs[i]])) } }))];
+  });
 }
 /** A point's readings as the library row keeps them. */
 export const rowOf = (f, p, r) => {
@@ -662,4 +807,4 @@ export function bandsOf(pred, fam = null) {
 }
 
 // Constant tables, frozen all the way down (core/physiology.js deepFreeze; test/frozen-constants.mjs).
-for (const t of [NATURAL_TIES, READINGS]) deepFreeze(t);
+for (const t of [NATURAL_TIES, READINGS, FACTS, AFTER_OF, AFTER_ROW_KEYS, BEFORE_KEYS, LIBRARY_PAIR_D]) deepFreeze(t);

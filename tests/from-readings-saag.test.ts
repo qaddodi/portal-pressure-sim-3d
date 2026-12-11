@@ -35,7 +35,7 @@ test('the search reads the made SAAG and never the albumins; a typed SAAG is use
   const res = remote.peek(readingsOf({ whvp: '20', fhvp: '6', alb: '3.4', aalb: '1.2' }));
   assert.equal(res.readings.saag, 2.2, 'the search holds the made SAAG');
   assert.ok(!('alb' in res.readings) && !('aalb' in res.readings), 'the albumins are not readings: the serum albumin is a fact, held as given');
-  const flip = remote.peek(readingsOf({ whvp: '20', fhvp: '6', alb: '1.2', aalb: '3.4' }));
+  const flip = remote.peek(readingsOf({ whvp: '20', fhvp: '6', alb: '1.8', aalb: '3.4' }));
   assert.ok(!('saag' in flip.readings) && flip.dropped.some((d: { key: string }) => d.key === 'saag'), 'albumins the wrong way round are left out, and said');
 });
 

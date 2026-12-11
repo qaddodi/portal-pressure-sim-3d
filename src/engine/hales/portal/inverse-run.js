@@ -5,7 +5,9 @@
 import { Engine } from './engine.js';
 import { computeMetrics } from './metrics.js';
 import { presetFromPatch } from './scenario.js';
-import { patientOf } from './inverse-families.js';
+import { patientOf, stepsOf } from './inverse-families.js';
+import { AFTER_OF, afterKey } from './inverse.js';
+import { replaySteps } from './yours.js';
 import { ASCITES_CUTS } from './grades.js';
 
 import { tenth as r1 } from '../core/gap.js';   // (as the tiles print it: the one rounding rule)
@@ -42,14 +44,29 @@ export function arteryWave(e) {
  *  artery's velocities need (0.11 to 0.13 s of every run; the outside review measured 815 to 736 ms median): the live fit asks for it only when an artery velocity was entered,
  *  and the two are null without it. Every other reading is the same either way (the beat runs last). */
 export function runPatient(f, p, { artery = true, quick = true } = {}) {
+  const e = loadPoint(f, p, quick);
+  const m = computeMetrics(e), svVel = e.dopplerVelocity('SV_MID');
+  if (!('stentd' in p)) return readingsOf(m, { svVel, ...(artery ? arteryWave(e) : {}) });
+  // A paired TIPS study (inverse.js normalise: pair): the readings before, then the patient's steps (the stent put in, the volume taken on: inverse-families.js stepsOf)
+  // replayed exactly as an opened patient replays them (yours.js replaySteps), and the after column read from that. The artery's beat, when asked for, is read before.
+  const before = readingsOf(m, { svVel, ...(artery ? arteryWave(e) : {}) });
+  e.beat = false;
+  replaySteps(e, stepsOf(p));
+  return { ...before, ...afterOf(readingsOf(computeMetrics(e))) };
+}
+/** The after column of a paired study from the readings of the patient after its steps: the pressures as their after twins, and the stent's velocities. */
+export const afterOf = (r) => ({ ...Object.fromEntries(AFTER_OF.map((k) => [afterKey(k), r[k]])), tipsMid: r.tipsMid, tipsProx: r.tipsProx, tipsDist: r.tipsDist });
+/** A fresh engine with family `f`'s patient at settings `p` loaded, on the fit's clock when `quick`. */
+export function loadPoint(f, p, quick = true) {
   const { patch, days, volume } = patientOf(f, p);
   const e = new Engine();
   if (quick) e.clockTol = FIT_CLOCK_TOL;
   e.loadPreset(null, { preset: presetFromPatch({ id: 'inverse-run', patch, days, volume }) });
   e.clockTol = undefined;
-  const m = computeMetrics(e), svVel = e.dopplerVelocity('SV_MID');
-  return readingsOf(m, { svVel, ...(artery ? arteryWave(e) : {}) });
+  return e;
 }
+/** The readings of point `pt` ({ f, p }) under the facts of a request (inverse.js normalise): the worker's one call. The artery's beat runs only when an artery velocity was entered. */
+export const runPoint = (pt, facts = {}) => runPatient(pt.f, pt.p, { artery: !!facts.ha });
 
 /** How still the disease clock's relaxations must be in the patients the fit runs (Engine clockTol), in mmHg a step: 1e-3, not SETTLE_QUICK_TOL's 1e-5 (the slow
  *  organs read the pressures through day-long lags, and the load ends in a full settle). Measured 11 Dec 2026 over all 894 library patients against the full clock:

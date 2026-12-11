@@ -64,8 +64,8 @@ class El {
 const { rank, pointsOf, READINGS } = await import('../src/engine/hales/portal/inverse.js');
 const { LIBRARY } = await import('../src/engine/hales/portal/inverse-library.js');
 const { TRY_CASES } = await import('../src/engine/hales/portal/inverse-try-cases.js');
-const { resultsModel, buildResults, shapeOf, rowKeys, readingName, missText, statusText } = await import('../src/ui/readings/results-view.js');
-const { heldFacts, isAfter, beforeOf, hasFactsSummary } = await import('../src/ui/readings/engine-next.js');
+const { resultsModel, buildResults, shapeOf, rowKeys, readingName, missText, statusText, isAfter, beforeOf } = await import('../src/ui/readings/results-view.js');
+const { factsSummary } = await import('../src/engine/hales/portal/inverse.js');
 
 type Res = ReturnType<typeof rank>;
 const RD: Record<string, { kind: string; soft?: boolean; grades?: readonly string[] }> = READINGS;
@@ -214,11 +214,11 @@ test('the status line: fitting round n of 8, then checked on the full model', ()
 });
 
 test('the header says the readings in one line and what is known for sure', () => {
-  const res = rank({ ...HIS, tips: 1, tipsd: 10 }, LIB);
-  const m = resultsModel(res, { ...ctx, raw: { tips: 1, tipsd: '10', salb: '3.0' } });
+  const res = rank({ ...HIS, tips: 'yes', tipsd: 10, alb: 3 }, LIB);
+  const m = resultsModel(res, ctx);
   assert.equal(m.readings, 'WHVP 14.0 · FHVP 9.0 · RA 7.0 · Spleen 15.4 · Platelets 356 · PV velocity 67');
-  if (!hasFactsSummary) assert.equal(m.known, 'TIPS, 10 mm stent · Serum albumin 3.0');
-  assert.deepEqual(heldFacts({ tips: false, d: null }, { tips: 0 }), hasFactsSummary ? heldFacts({ tips: false, d: null }, { tips: 0 }) : ['No TIPS']);
+  assert.equal(m.known, factsSummary(res.facts).held.join(' · '), 'the engine\'s own words for what is held');
+  assert.ok(m.known.includes('a TIPS in place, 10 mm · albumin 3.0 g/dL'), m.known);
 });
 
 test('paired TIPS readings: an after reading is a row of its own, "<reading> after TIPS", after the before readings', () => {

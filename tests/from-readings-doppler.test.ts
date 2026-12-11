@@ -28,7 +28,7 @@ test('the TIPS question and its diameter are on the first step (11 Dec 2026), th
 
 test('a TIPS and its diameter are facts, with the stent slider\'s range; the stent points are readings', () => {
   assert.equal(FACT_ROWS.tips.kind, 'fact');
-  assert.deepEqual(FACT_ROWS.tips.options!.map(([, t]: readonly [string, string]) => t), ['No', 'Yes']);
+  assert.deepEqual(FACT_ROWS.tips.options!.map(([, t]) => t), ['No', 'Yes']);
   assert.equal(FACT_ROWS.tipsd.unit, 'mm');
   assert.ok(FACT_ROWS.tipsd.min === 6 && FACT_ROWS.tipsd.max === 12);
   for (const k of ['tipsMid', 'tipsProx', 'tipsDist']) assert.equal((READINGS as Record<string, { needs?: string }>)[k].needs, 'tips');
@@ -37,8 +37,7 @@ test('a TIPS and its diameter are facts, with the stent slider\'s range; the ste
 test('the search is told the TIPS and its diameter, and a stent reading without a TIPS is left out and said', () => {
   const remote = createInverseRemote(null);
   const raw = readingsOf({ pvVel: '42', svVel: '22.5', tips: 'yes', tipsd: '12', tipsMid: '61' });
-  assert.deepEqual({ ...raw, tips: undefined }, { pvVel: 42, svVel: 22.5, tips: undefined, tipsd: 12, tipsMid: 61 });
-  assert.ok(raw.tips === 'yes' || raw.tips === 1, 'Yes is a TIPS (said the old way until the engine sync)');
+  assert.deepEqual(raw, { pvVel: 42, svVel: 22.5, tips: 'yes', tipsd: 12, tipsMid: 61 }, 'Yes is said as the engine reads it');
   const withTips = remote.peek(raw);
   assert.ok(withTips.facts.tips && withTips.facts.d === 12);
   assert.ok(!withTips.waiting && withTips.families.length > 0 && withTips.families.every((f: { best: { p: Record<string, number> } }) => f.best.p.tipsd === 12), 'a 12 mm stent ranks from the shipped grid at once, stent patients only');

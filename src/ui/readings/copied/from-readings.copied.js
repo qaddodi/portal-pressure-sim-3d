@@ -20,19 +20,26 @@ import { D_SMALL } from '../dom2d.ts';
 import { createInverseRemote } from './inverse-remote.copied.js';
 import { FAMILIES, FAMILY, LESION, LESION_IDS } from '../../../engine/hales/portal/inverse-families.js';
 import { TRY_CASES } from '../../../engine/hales/portal/inverse-try-cases.js';
-import { READING_KEYS, MIN_READINGS, chipText } from '../../../engine/hales/portal/inverse.js';
+import {
+  READINGS, READING_KEYS, MIN_READINGS, chipText, FACTS, FACT_NOTE, AFTER_OF as PAIR_KEYS, afterKey, factsSummary, normalise, patientFor,
+} from '../../../engine/hales/portal/inverse.js';
 import { resultsModel, buildResults } from '../results-view.js';
-// (11 Dec 2026: the facts, the after-TIPS rows and patientFor come through one adapter until the engine sync brings them; engine-facts.ts says how to delete it)
-import { FACTS, FACT_NOTE, READINGS_ALL as READINGS, PAIR_KEYS, AFTER, AFTER_KEYS, summaryOf, searchRaw, patientFor } from '../engine-facts.ts';
+/** The after-TIPS key of each paired pressure ('whvp' -> 'whvpAfter'), and the set of them (the engine's READINGS rows with `needs: 'pair'`). */
+const AFTER = Object.freeze(Object.fromEntries(PAIR_KEYS.map((k) => [k, afterKey(k)])));
+const AFTER_KEYS = new Set(Object.values(AFTER));
+/** What the facts hold and count against, in the engine's words: factsSummary of the normalised facts. */
+const summaryOf = (raw) => factsSummary(normalise(raw).facts);
 
 // (11 Dec 2026, Mohammad's pick A of the From readings mocks, "Ok just do it": a first step of what imaging and labs already settled. Every row starts Unknown, and
 // Unknown leaves its key out of what the search reads. The TIPS question and the serum albumin moved here; the albumin is held as given.)
+// (11 Dec 2026, Mohammad: "FHVP then WHVP not Wedge first": the free pressure, then the wedged one, then the gradient made from them, on every screen that lists them)
+const PRESSURES = ['fhvp', 'whvp', 'hvpg', 'pv', 'ppg', 'ivc', 'ra'];
 export const STEPS = Object.freeze([
   {
     id: 'facts', name: 'Known for sure', q: 'What do you already know for sure?', keys: FACTS.map((r) => r.id),
     sub: 'From imaging and labs. Leave anything you are unsure of as Unknown. Nothing here is required.',
   },
-  { id: 'pressures', name: 'Pressures', q: 'Do you have pressures?', sub: 'From a hepatic vein catheter, an EUS or a right heart study. Enter any you have.', keys: ['whvp', 'fhvp', 'hvpg', 'pv', 'ppg', 'ivc', 'ra'] },
+  { id: 'pressures', name: 'Pressures', q: 'Do you have pressures?', sub: 'From a hepatic vein catheter, an EUS or a right heart study. Enter any you have.', keys: PRESSURES },
   { id: 'stiffness', name: 'Stiffness', q: 'Do you have liver or spleen stiffness?', sub: 'Either one helps.', keys: ['lsm', 'ssm'] },
   { id: 'size', name: 'Spleen and blood', q: 'Spleen, platelets and varices?', sub: 'Size on ultrasound or CT, the blood count, the endoscopy.', keys: ['spleen', 'plt', 'varix'] },
   { id: 'fluid', name: 'Fluid', q: 'Ascites?', sub: 'Ultrasound and diagnostic paracentesis.', keys: ['asc', 'aalb', 'saag', 'asctp'] },
@@ -58,8 +65,12 @@ const SUBS = {
 export const NEEDS_TIPS = new Set(['tipsd', 'tipsMid', 'tipsProx', 'tipsDist']);
 /** A TIPS is there: the facts step's Yes (an older raw's `tips: 1` still means yes). */
 export const tipsIn = (raw) => raw.tips === 'yes' || Number(raw.tips) === 1;
-/** The pressures step holds two columns, before and after the TIPS (only with a TIPS; raw.pair = 1). */
-export const pairOn = (raw) => tipsIn(raw) && Number(raw.pair) === 1;
+/**
+ * With a TIPS the pressures step is two columns, before and after it (11 Dec 2026, his pick of the merge mock, version 1: no switch). What the search reads is made from what
+ * was typed (readingsOf): any before pressure is a paired study (pair: 1, the after column as the *After readings); only after pressures are a stent already in place (they are
+ * read as the usual readings, no pair); nothing typed is a TIPS and no pressures.
+ */
+export const pairOn = (raw) => readingsOf(raw).pair === 1;
 const WAITING_WORDS = 'The shipped grid holds stents of 8, 10 and 12 mm only, so starting patients at this diameter are run now. The list appears in a few seconds and then refines.';
 /** A reading the person does not type because it is made from two they did: the field shows it, read-only, and says where it comes from (review U8). */
 // (SAAG, Mohammad 4 Dec: "instead of asking for SAAG ask for Ascitic albumin and Serum albumin and make it calculate it just like HVPG". The two albumins are
@@ -84,8 +95,8 @@ export const FACT_ROWS = Object.freeze(Object.fromEntries(FACTS.map((r) => [r.id
 const isChoice = (k) => FACT_ROWS[k]?.kind === 'fact';
 /** Every row of the entry: the model's readings (with the after-TIPS column), the ascitic albumin and the facts. */
 const ROWS = Object.freeze({ ...READINGS, ...ALBUMINS, ...FACT_ROWS });
-/** A step's rows now: the pressures step adds the after-TIPS column while it is on. */
-export const keysOf = (st, raw) => (st.id === 'pressures' && pairOn(raw) ? [...st.keys, ...PAIR_KEYS.map((k) => AFTER[k])] : st.keys);
+/** A step's rows now: with a TIPS the pressures step adds the after-TIPS column. */
+export const keysOf = (st, raw) => (st.id === 'pressures' && tipsIn(raw) ? [...st.keys, ...st.keys.map((k) => AFTER[k])] : st.keys);
 const tolText = (k) => { const r = READINGS[k]; return r.kind === 'grade' ? '' : r.kind === 'log' ? `±${Math.round(r.sigma * 100)}%` : `±${r.sigma}${r.unit ? ' ' + r.unit : ''}`; };
 const RESULT_MIN = MIN_READINGS;
 
@@ -141,25 +152,34 @@ const choiceOf = (k, v) => {
 };
 /**
  * What the search reads: the typed readings, the facts (a choice left Unknown is no key at all), the paired column's switch, and the SAAG made from the two albumins when both are in
- * (a typed SAAG then is not used, as the HVPG is not with both pressures). Handed through the adapter, which says a TIPS the old way until the engine sync.
+ * (a typed SAAG then is not used, as the HVPG is not with both pressures). The engine's normalise reads a TIPS as 'yes' or 'no' (and an older 1).
  */
 export function readingsOf(raw) {
+  /** @type {Record<string, number | string>} */
   const out = {};
   for (const k of Object.keys(raw)) {
     if (k in ALBUMINS) continue;
-    if (k === 'pair') { if (Number(raw.pair) === 1) out.pair = 1; continue; }
+    // (an older raw's switch: the columns say it now)
+    if (k === 'pair' || (AFTER_KEYS.has(k) && !tipsIn(raw))) continue;
     const v = isChoice(k) ? choiceOf(k, raw[k]) : parse(k, raw[k]);
     if (v !== null) out[k] = v;
   }
   const saag = saagOf(raw);
   if (saag !== null) out.saag = saag;
-  return searchRaw(out);
+  if (tipsIn(raw)) {
+    // (a before cell that is not a number is no pressure: the review says it is not used)
+    const before = PAIR_KEYS.some((k) => Number.isFinite(out[k]));
+    if (before) out.pair = 1;
+    // (only the after column: the stent was already in, so those are the readings with it, as the search read a TIPS before the paired study)
+    else for (const k of PAIR_KEYS) if (AFTER[k] in out) { out[k] = out[AFTER[k]]; delete out[AFTER[k]]; }
+  }
+  return out;
 }
 // (the stent readings count only while a TIPS is said to be there: set back to No or Unknown, their rows go dim and what was typed in them is no reading, audit 10 Dec)
-// (11 Dec: the paired column and its switch count only while a TIPS is there and the switch says before and after)
+// (11 Dec: the after column counts only while a TIPS is there; an older raw's switch is dropped)
 export const liveRaw = (raw) => {
-  const tips = tipsIn(raw), pair = pairOn(raw);
-  return Object.fromEntries(Object.entries(raw).filter(([k]) => (tips || (!NEEDS_TIPS.has(k) && k !== 'pair')) && (pair || !AFTER_KEYS.has(k))));
+  const tips = tipsIn(raw);
+  return Object.fromEntries(Object.entries(raw).filter(([k]) => k !== 'pair' && (tips || (!NEEDS_TIPS.has(k) && !AFTER_KEYS.has(k)))));
 };
 const entered = () => readingsOf(liveRaw(state.raw));
 
@@ -251,8 +271,6 @@ export function createFromReadings(ctx) {
     seg.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b || !seg.contains(b)) return;
       if (b.dataset.v === '') delete state.raw[k]; else state.raw[k] = b.dataset.v;
-      // (Not a TIPS any more: the pressures step goes back to one set, and the after column stops counting.)
-      if (k === 'tips' && !tipsIn(state.raw)) delete state.raw.pair;
       for (const x of seg.children) x.setAttribute('aria-pressed', String(x === b));
       changed();
     });
@@ -281,20 +299,9 @@ export function createFromReadings(ctx) {
       h('p', { class: 'fr-fine' }, FACT_NOTE));
   }
 
-  // ── Before and after the TIPS (11 Dec 2026, his pick A, the paired grid): one session, two columns; HVPG and PPG made in each column ──
+  // ── Before and after the TIPS (11 Dec 2026, his pick of the merge mock, version 1): with a TIPS, the same rows with a before and an after column, no switch;
+  // HVPG and PPG made in each column; each row keeps its unit, as the one-column step does ("keep mmHg") ──
   const PAIR_NOTE = 'Gray numbers are made from two others: WHVP − FHVP, portal vein − IVC.';
-  /** The pressures step's switch, shown only with a TIPS: one set of pressures, or before and after the TIPS. */
-  function pairSwitch() {
-    const on = pairOn(state.raw);
-    const seg = h('div', { class: 'ui-seg fr-fseg fr-mode', role: 'group', 'aria-label': 'Pressures' },
-      [['0', 'One set of pressures'], ['1', 'Before and after the TIPS']].map(([v, label]) => h('button', { type: 'button', 'aria-pressed': String((on ? '1' : '0') === v), 'data-v': v }, label)));
-    seg.addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b || !seg.contains(b) || b.getAttribute('aria-pressed') === 'true') return;
-      if (b.dataset.v === '1') state.raw.pair = 1; else delete state.raw.pair;
-      changed(); show();
-    });
-    return seg;
-  }
   /** One cell of the grid: a field for key k in the before or after column. */
   function pairCell(k) {
     const r = ROWS[k], c = DERIVED[k] ? { bad: false } : rowCheck(k, state.raw[k]);
@@ -306,17 +313,17 @@ export function createFromReadings(ctx) {
     wireInput(input, k, cell, null);
     return cell;
   }
-  function pairGrid() {
-    const rows = PAIR_KEYS.map((k) => h('div', { class: 'fr-prow' },
+  function pairGrid(keys) {
+    const rows = keys.map((k) => h('div', { class: 'fr-prow' },
       h('span', { class: 'fr-l' }, h('b', {}, READINGS[k].short), subOf(k) ? h('i', {}, DERIVED[k] ? DERIVED[k].note : subOf(k)) : null),
-      pairCell(k), pairCell(AFTER[k])));
+      pairCell(k), pairCell(AFTER[k]), h('em', { class: 'fr-pu' }, READINGS[k].unit)));
     return h('div', { class: 'fr-pair' },
-      h('div', { class: 'fr-prow fr-phead', 'aria-hidden': 'true' }, h('span', {}, 'mmHg'), h('span', {}, 'Before TIPS'), h('span', {}, 'After TIPS')),
+      h('div', { class: 'fr-prow fr-phead', 'aria-hidden': 'true' }, h('span', {}), h('span', {}, 'Before TIPS'), h('span', {}, 'After TIPS'), h('span', {})),
       rows, h('p', { class: 'fr-fine fr-pnote', 'aria-live': 'polite' }, PAIR_NOTE));
   }
   /** The grid's one line under it: the note, or what is wrong in the first red cell. */
   const pairNote = () => {
-    for (const k of PAIR_KEYS.flatMap((x) => [x, AFTER[x]])) {
+    for (const k of PRESSURES.flatMap((x) => [x, AFTER[x]])) {
       const input = body?.querySelector(`input[data-k="${k}"]`);
       if (!input || input.readOnly) continue;
       const c = rowCheck(k, state.raw[k]);
@@ -345,15 +352,14 @@ export function createFromReadings(ctx) {
     const here = hereIn(st);
     const dots = h('div', { class: 'fr-prog', role: 'img', 'aria-label': `Step ${state.step + 1} of ${STEPS.length + 1}` }, [...STEPS, null].map((_, i) => h('i', { class: i <= state.step ? 'on' : '' })));
     const nextBtn = h('button', { type: 'button', class: 'ui-b ui-b-primary fr-next', onclick: () => go(1) }, nextLabel(here, last));
-    // (the pressures step: with a TIPS, a switch for one set or before and after; before and after is the paired grid)
-    const tipsHere = st.id === 'pressures' && tipsIn(state.raw), pair = st.id === 'pressures' && pairOn(state.raw);
+    // (the pressures step: with a TIPS, the same rows before and after it, under its own question)
+    const pair = st.id === 'pressures' && tipsIn(state.raw);
     const rows = st.id === 'facts' ? factRows(st.keys) : pair ? null : st.keys.map((k) => (ROWS[k].kind === 'grade' ? gradeRow(k) : numRow(k)));
     const kids = [
-      dots, still.el, h('p', { class: 'fr-q' }, st.q), h('p', { class: 'fr-small' }, pair ? PAIR_SUB : st.sub),
+      dots, still.el, h('p', { class: 'fr-q' }, pair ? PAIR_Q : st.q), h('p', { class: 'fr-small' }, pair ? PAIR_SUB : st.sub),
       // (Nothing entered yet, first step: a way in for a learner who has no patient to type: a textbook case, or one to guess. Review T1, T2.)
       state.step === 0 && !state.edit && !Object.keys(state.raw).length ? h('button', { type: 'button', class: 'fr-try', onclick: () => { state.view = 'cases'; show(); } }, h('span', {}, h('b', {}, 'No patient to enter?'), h('i', {}, 'Try a textbook case, or guess one')), svgIcon('chev-right', 'fr-chev')) : null,
-      tipsHere ? pairSwitch() : null,
-      pair ? pairGrid() : h('div', { class: 'fr-rows' }, rows),
+      pair ? pairGrid(st.keys) : h('div', { class: 'fr-rows' }, rows),
       st.id === 'facts' ? factsBox() : null,
       h('p', { class: 'fr-fine' }, h('b', {}, 'Model scenarios, not diagnoses.')),
       // (the foot stays on screen while the rows scroll, so Next is never below the fold or under the keyboard: review U6)
@@ -362,8 +368,9 @@ export function createFromReadings(ctx) {
     ];
     return h('div', { class: 'fr-step', 'data-step': st.id }, kids);
   }
-  const PAIR_SUB = 'From a hepatic vein catheter, an EUS or a right heart study. Before readings find the disease. After readings check the stent.';
-  /** Whether anything is entered on this step (its rows now, the paired column too while it is on). */
+  const PAIR_Q = 'Pressures before and after the TIPS?';
+  const PAIR_SUB = 'From the same procedure. Before readings find the disease. After readings check the stent. Leave a column empty if you have none.';
+  /** Whether anything is entered on this step (its rows now, the after column too with a TIPS). */
   const hereIn = (st) => keysOf(st, state.raw).some((k) => state.raw[k] != null && state.raw[k] !== '');
   // The one button's words: while a reading is being changed from the review (or the scenarios) it goes back there; otherwise the next step, or the review after the last.
   // (The facts step is never skipped: Unknown is an answer, so it always says where it goes next.)
@@ -374,8 +381,8 @@ export function createFromReadings(ctx) {
   const madeOf = (k, res) => {
     const d = DERIVED[k]; if (!d) return null;
     if (d.typed) return saagOf(state.raw);
-    // (the after column is made from what was typed in it: the search reads the two pressures, as it does before)
-    if (d.after) { const [a, b] = d.from.map((x) => goodRaw(liveRaw(state.raw), x)); return a === null || b === null ? null : a - b; }
+    // (with a TIPS each column is made from what was typed in it: the search may read the after column as the usual readings, so never from the search's own)
+    if (d.after || tipsIn(state.raw)) { const [a, b] = d.from.map((x) => goodRaw(liveRaw(state.raw), x)); return a === null || b === null ? null : a - b; }
     const [a, b] = d.from; return a in res.readings && b in res.readings ? res.readings[a] - res.readings[b] : null;
   };
   /**

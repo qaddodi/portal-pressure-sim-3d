@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "238d1a624c7464b8f93271937254c55270a6154b"
+    "commit": "df4c9e2bd19f29b58f6bcaac751a16fc48214fc8"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -26,12 +26,12 @@
     "hales/portal/flow-cuts.js": "6e4af0704b9ddb385cc0e341ac74fb19dcba65f9fc91c2405bd4c8dfb4b11cce",
     "hales/portal/grades.js": "33b0c024b1dd5d35971d3a8bee4a949428159143f84e1bea57f22071e72682c1",
     "hales/portal/hb-refill.js": "e2e824d6abf074860f3aa53976649bbc7653925c479adbd417b4263c288ead22",
-    "hales/portal/inverse-families.js": "d8f45ce4a22d6d2b828ce6d7e05f09b09393d4fab7693772bde3be00f1b1c96f",
-    "hales/portal/inverse-library.js": "f426e5433e316b18027dd672fe72da3b68751f94f5223c1f3f50d1692e00bb00",
-    "hales/portal/inverse-run.js": "2e0f5535551f75bd02cff3bea3a0b0280d54b8890930489e7aa65a829a5a039e",
+    "hales/portal/inverse-families.js": "f5ae1f6c74435b01ac7b304d23e05f3492f971f8d2bae0da59ef952a64c0bd69",
+    "hales/portal/inverse-library.js": "7a75f9fc18944e991019e5e11421ce7b241cb65352f7cc0fb5a4e598a1fb65c8",
+    "hales/portal/inverse-run.js": "08bd3f6f0a7036a5eab401fb5e2b52f9dbb8462614d9f3b646ad7c79c7cda211",
     "hales/portal/inverse-try-cases.js": "09ca9162c72bd2a607896967068bc1004cfdc785ba573953798d097c02c59422",
     "hales/portal/inverse-try-readings.js": "940ca8db9262c361f989e87b23201dbde010dfb95ac26ebe510c6d1057408705",
-    "hales/portal/inverse.js": "185afbb3c178d762492fc1023d5529ab4485208e3733b156ef91d04793d0db40",
+    "hales/portal/inverse.js": "a0ee27df30d64232bdbb0afa1516b47ab2f6555ed9dae4d4a64b817be4a6d40b",
     "hales/portal/junctions.d.ts": "fe0440ad544cc76769dcdf222593c48a02276814cab67be00ddc735bb2f4d3a6",
     "hales/portal/junctions.js": "3a35a3239c3eb17db35304a5ac6be19bbcb909844cb06c67f468ca72c6b77bb6",
     "hales/portal/kidney-cuts.js": "e0534d1944cc3987d4ad4290eb493755b218094e52e9c6ecb201f49cbd819e29",

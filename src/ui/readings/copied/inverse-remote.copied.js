@@ -20,7 +20,7 @@
 // page already holds the one table of patients (so a patient a worker held and the page lacked can no longer happen), and iOS Safari has had no workers made
 // inside workers until recently, so an orchestrator worker could not own the runners there. Each runner holds one patient at a time; the rest wait in the
 // queue here, so a new request drops the waiting ones at once and only waits for those already running (a run cannot be stopped midway; its row is kept).
-import { rank, refinePoints, seedPoints, hasStentPoints, pointsOf, normalise, rawOf, MIN_READINGS,
+import { rank, refinePoints, startPoints, pointsOf, normalise, rawOf, MIN_READINGS,
   REFINE_ROUNDS as ROUNDS, REFINE_PER_ROUND as PER_ROUND } from '../../../engine/hales/portal/inverse.js';
 import { LIBRARY } from '../../../engine/hales/portal/inverse-library.js';
 import { keyOf } from '../../../engine/hales/portal/inverse-families.js';
@@ -111,10 +111,12 @@ export function createInverseRemote(makeWorker, { setTimer = setTimeout, clearTi
   async function refine(mySeq, req) {
     const { facts, readings } = normalise(req), artery = needsArtery(readings);
     const live = () => mySeq === seq && state === 'refining';
-    // A stent entered: the library may hold no patient with that diameter, so the fit starts from the seed patients, shown in lots as they come.
-    if (facts.tips && !hasStentPoints(table(req), facts)) {
+    // The patients the facts need before the first ranking (the engine's startPoints): a stent in place, or a paired study, at a diameter the library holds no patient for.
+    // They are shown in lots as they come. None when the library covers the facts.
+    const start = startPoints(facts, table(req));
+    if (start.length) {
       let n = 0;
-      const ok = await runAll(seedPoints(facts), artery, mySeq, () => { if (++n % SEED_LOT === 0) { rerank(); emit(); } });
+      const ok = await runAll(start, artery, mySeq, () => { if (++n % SEED_LOT === 0) { rerank(); emit(); } });
       if (!ok || !live()) return;
       rerank(); emit();
     }

@@ -18,6 +18,9 @@ const r2 = (v) => Math.round(v * 100) / 100;
 const r3 = (v) => Math.round(v * 1000) / 1000;
 /** What a lesion that is a rarer cause of the same readings costs (his rulings, 8 Dec 2026: right heart failure over constriction and over an IVC web, cirrhosis over SOS, portal vein thrombosis over a presinusoidal block) the ranking before the readings are looked at (inverse.js costOf), in the same unit as a misfit. */
 export const RARER_PRIOR = 3;
+/** What constrictive pericarditis costs before the readings are looked at (his ruling, 11 Dec 2026: "a rare diagnosis that we should always weigh heavily against"): as much
+ *  as the edge of what can still give the readings (inverse.js POSSIBLE), so it leads only when no other heart lesion comes within that of the readings. */
+export const CONSTR_PRIOR = 12;
 const bound = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 /** The stent diameters the model takes (mm): the stent card's own slider, 6 to 12 on a 0.5 step, 8 unless set. */
@@ -73,7 +76,7 @@ const LESIONS = [
     days: () => 60, volume: (u) => LES_SET.rhf(u).vol,
     limits: 'The model’s heart is RV contractility, tricuspid regurgitation and the volume it holds; it cannot draw the RA waveform that separates heart failure from constriction.', ev: '',
     outside: 'Echocardiography with the RA waveform, which the model cannot draw.' },
-  { id: 'constr', short: 'Constrictive pericarditis', label: 'Constrictive pericarditis', sub: 'Pericardial constriction raises the RA pressure.', group: 'Cardiac', slot: 'heart', step: 0.1, prior: RARER_PRIOR,
+  { id: 'constr', short: 'Constrictive pericarditis', label: 'Constrictive pericarditis', sub: 'Pericardial constriction raises the RA pressure.', group: 'Cardiac', slot: 'heart', step: 0.1, prior: CONSTR_PRIOR,
     set: (u) => ({ peric: r2(0.5 + 0.5 * u), vol: Math.round(200 + 1600 * u) }),
     patch: (u) => ({ pericardial: LES_SET.constr(u).peric }),
     settings: (u) => { const s = LES_SET.constr(u); return [kv('Constriction', `${s.peric} (0 to 1)`)]; },
@@ -118,7 +121,8 @@ const SIDES = [
     def: (a, p) => { let m = 0; for (const k of a) m = Math.max(m, LESION_VOLUME[k](p[k])); return m; }, text: (v) => `${Math.round(v)} mL` },
   { id: 'contr', label: 'RV contractility', lo: 0.15, hi: 1.2, probe: 0.1, round: 0.01, applies: (a) => a.includes('rhf'), def: (a, p) => LES_SET.rhf(p.rhf).contr, text: (v) => `${v} (1 is normal)` },
   { id: 'tr', label: 'Tricuspid regurgitation', lo: 0, hi: 1, probe: 0.15, round: 0.01, applies: (a) => a.includes('rhf'), def: (a, p) => LES_SET.rhf(p.rhf).tr, text: (v) => `${v} (0 to 1)` },
-  { id: 'alb', label: 'Albumin', lo: 1.5, hi: 4.5, probe: 0.4, round: 0.1, applies: (a) => a.includes('sinus'), def: (a, p) => LES_SET.sinus(p.sinus).alb, text: (v) => `${v} g/dL` },
+  // (Searched for cirrhosis only, and only while the person has not given the serum albumin: a given albumin is held, inverse.js heldOf, on every family.)
+  { id: 'alb', label: 'Albumin', lo: 1.5, hi: 4.5, probe: 0.4, round: 0.1, applies: (a, c) => a.includes('sinus') && c.alb == null, def: (a, p) => (a.includes('sinus') ? LES_SET.sinus(p.sinus).alb : 4), text: (v) => `${v} g/dL` },
   { id: 'tone', label: 'Splanchnic arteriolar tone', lo: 0.5, hi: 2, probe: 0.2, round: 0.01, applies: (a) => a.length > 0, def: () => 1, text: (v) => `${v} (1 is normal)` },
   // A TIPS is a fact the person gives (inverse.js normalise: facts), never a lesion the search guesses: a point with `tipsd` in it is a patient with a stent of that diameter, and the
   // library (no stent) is not used for one. The diameter is searched only when it was not entered, and it is `free`: no Occam cost, because the model's own 8 mm is no prior for a stent.
@@ -129,12 +133,23 @@ const SIDES = [
   // 10 Dec 2026). Without it no cirrhotic patient of the model reverses its portal flow (the library's lowest was +2 cm/s), so PV -12, HVPG 14, LSM 35 had no fit at all;
   // the engine's own "Cirrhosis with reversed portal flow" patient carries it (scenario.js cirr-hepatofugal). Open or not, nothing between: 1 is open, and it costs
   // SIDE_COST when open, as much as a lesion, so it is used only when the readings call for it.
-  { id: 'srs', label: 'Spontaneous splenorenal shunt', lo: 0, hi: 1, probe: 1, round: 1, applies: (a, c) => a.length > 0 && !!c.rev, def: () => 0, text: (v) => (v >= 0.5 ? 'open' : 'none') },
+  // (A shunt imaging showed, or ruled out, is held and never searched: inverse.js heldOf.)
+  { id: 'srs', label: 'Spontaneous splenorenal shunt', lo: 0, hi: 1, probe: 1, round: 1, applies: (a, c) => a.length > 0 && !!c.rev && !c.shunt, def: () => 0, text: (v) => (v >= 0.5 ? 'open' : 'none') },
+  // Fed or fasting at the Doppler (11 Dec 2026, his pick on the model-limits review: a fact that sets the model, never searched): the engine's meal, 0 fasting to 1 fed.
+  { id: 'meal', label: 'Meal', lo: 0, hi: 1, probe: 1, round: 1, free: true, applies: () => false, def: () => 0, text: (v) => (v >= 0.5 ? 'fed' : 'fasting') },
+  // The stent put in between the two columns of a paired TIPS study (inverse.js normalise: pair): not part of the patient (sideOverlay leaves it out), it is the step the
+  // patient opens with (patientFor). Held at the diameter entered; searched, at no cost, only when none was.
+  // The volume the patient took on between the two columns of a paired TIPS study (contrast, saline, the blood the stent moved into a stiff heart): the second step the
+  // patient opens with. Measured 11 Dec 2026 on his patient (portal 29 to 30, RA 14 to 23): the model's stent alone raised the RA by 1.5 mmHg, and 560 mL more gave the 23.
+  // Searched whenever the study is paired, and charged like every side, so it is used only when the after column calls for it.
+  { id: 'retAfter', label: 'Volume taken on with the TIPS', lo: -500, hi: 1500, probe: 100, round: 10, applies: (a, c) => !!c.pair, def: () => 0, text: (v) => `${v >= 0 ? '+' : ''}${Math.round(v)} mL` },
+  { id: 'stentd', label: 'Stent placed', lo: TIPS_D[0], hi: TIPS_D[1], probe: 1, round: 0.5, free: true, applies: (a, c) => !!c.pair && c.d == null, def: () => 10, text: (v) => `${v} mm` },
 ];
 export const SIDE = Object.freeze(Object.fromEntries(SIDES.map((x) => [x.id, x])));
 const LESION_VOLUME = Object.fromEntries(LESIONS.map((l) => [l.id, l.volume]));
 /** The side settings family axes `axes` has, with the value each takes when the search leaves it alone (a function of the lesions' severities in `p`). */
-// (`ctx`: what the readings entered make known: { tips: a stent is there, d: its diameter if entered, ha: a hepatic artery velocity was entered, rev: the portal flow entered is hepatofugal }.)
+// (`ctx`: what the readings and facts make known: { tips: a stent is there, d: its diameter if entered, ha: a hepatic artery velocity was entered, rev: the portal flow is hepatofugal,
+// pair: before and after a TIPS placed in the study, alb: the serum albumin given (held), shunt: a shunt imaging showed or ruled out (held) }.)
 export const sidesOf = (axes, ctx = {}) => SIDES.filter((x) => x.applies(axes, ctx));
 export const sideDefault = (axes, id, p) => SIDE[id].def(axes, p);
 /** `v` for side `id` as the model keeps it: inside the slider's range, to its resolution. */
@@ -143,7 +158,7 @@ const sideOverlay = (p) => ({
   ...('contr' in p ? { contractility: p.contr } : {}), ...('tr' in p ? { tr: p.tr } : {}), ...('tone' in p ? { splanchnicTone: p.tone } : {}),
   ...('alb' in p ? { albumin: p.alb, diuretics: p.alb < 4 } : {}),
   ...('tipsd' in p ? { tips: { on: true, d: p.tipsd } } : {}), ...('habr' in p ? { habrStrength: p.habr } : {}),
-  ...('srs' in p ? { spontaneous: { C6: p.srs >= 0.5 } } : {}),
+  ...('srs' in p ? { spontaneous: { C6: p.srs >= 0.5 } } : {}), ...('meal' in p ? { meal: p.meal } : {}),
 });
 
 /** Each lesion as a setting the search varies: its severity. `step` is the live fit's coarsest move. */
@@ -187,7 +202,7 @@ function familiesOf() {
         // A side setting the search chose replaces the lesion's own line for it (or joins the list when the lesion has none), and is listed as chosen, not as what follows.
         for (const x of SIDES) {
           if (x.id === 'vol' || !(x.id in p)) continue;
-          const row = { ...kv(x.label, x.text(p[x.id])), lesion: x.id === 'tone' || x.id === 'tipsd' || x.id === 'habr' || x.id === 'srs' ? axes[0] : x.id === 'alb' ? 'sinus' : 'rhf' }, at = rows.findIndex((r) => r.label === x.label);
+          const row = { ...kv(x.label, x.text(p[x.id])), lesion: x.id === 'alb' && axes.includes('sinus') ? 'sinus' : x.id === 'contr' || x.id === 'tr' ? 'rhf' : axes[0] }, at = rows.findIndex((r) => r.label === x.label);
           if (at >= 0) rows[at] = row; else rows.push(row);
         }
         return rows;
@@ -213,6 +228,11 @@ export function patientOf(f, p) {
   const fam = FAMILY[f];
   return { patch: fam.patch(p), days: fam.days(p), volume: fam.volume(p) };
 }
+
+/** The steps a patient from a paired TIPS study opens with (yours.js cleanSteps, replaySteps): the stent put in at `stentd` mm, then the volume taken on with it
+ *  (`retAfter`, when there is any). [] for every other patient. The runner (inverse-run.js) and the opened patient (inverse.js patientFor) both read this, so the after
+ *  column the fit scored is the patient that opens. */
+export const stepsOf = (p) => ('stentd' in p ? [{ k: 'set', d: { 'tips.on': true, 'tips.d': p.stentd } }, ...(p.retAfter ? [{ k: 'retain', ml: p.retAfter }] : [])] : []);
 
 /** The exact engine settings of family `f` at severities `p`: [{ lesion, label, text }]. */
 export const settingsOf = (f, p) => FAMILY[f].settings(p);

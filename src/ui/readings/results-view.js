@@ -10,9 +10,13 @@
 //                            same shape (the same scenarios in the same places, the same readings), and returns false when it has not, so the flow rebuilds
 //                            the view under the shared fade. Every number is tabular in a fixed-width slot: a new round changes no layout.
 import { h, svgIcon, swapText } from './dom2d.ts';
-import { READINGS, READING_KEYS, MIN_READINGS, FEW_READINGS, numberText, modelText, rangeText } from '../../engine/hales/portal/inverse.js';
+import { READINGS, READING_KEYS, MIN_READINGS, FEW_READINGS, numberText, modelText, rangeText, factsSummary } from '../../engine/hales/portal/inverse.js';
 import { FAMILY, LESION, U_MIN, U_MAX } from '../../engine/hales/portal/inverse-families.js';
-import { heldFacts, isAfter, beforeOf } from './engine-next.js';
+
+/** A reading taken after the TIPS in a paired study (the engine's READINGS: `needs: 'pair'`). */
+export const isAfter = (k) => READINGS[k]?.needs === 'pair';
+/** The before reading an after reading pairs with (its `before`). */
+export const beforeOf = (k) => READINGS[k]?.before ?? k;
 
 const MINUS = '−';
 const STATUS_WORD = { best: 'Fits best', tie: 'Fits about equally', possible: 'Possible', out: 'Ruled out' };
@@ -194,7 +198,8 @@ export function resultsModel(res, ctx = {}) {
     ...leaders.map((f) => cardOf(f, res, tie ? 'tie' : 'lead')),
     ...(poor ? [] : possible.map((f) => cardOf(f, res, 'also'))),
   ];
-  const known = heldFacts(res.facts, ctx.raw ?? {});
+  // (what is held as given, in the engine's words: factsSummary of the normalised facts)
+  const known = factsSummary(res.facts).held;
   return {
     readings: have.map((k) => `${readingName(k)} ${numberText(k, res.readings[k])}`).join(' · '),
     known: known.join(' · '),
