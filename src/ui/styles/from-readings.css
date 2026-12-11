@@ -47,7 +47,6 @@
 /* The stent rows before a TIPS is said to be there, and a reading the model cannot reach: dimmed, never hidden, so nothing moves. */
 .fr-row[data-off="1"] { opacity: .45; transition: opacity var(--d-flip) var(--ease); }
 .fr-row[data-off="0"] { transition: opacity var(--d-flip) var(--ease); }
-.fr-back li[data-soft="1"] b { color: var(--text-3); }
 .fr-hint { grid-column: 1 / -1; font-size: var(--t-cap); color: var(--text-2); min-height: 0; }
 .fr-hint:empty { display: none; }
 .fr-grade { grid-template-columns: 1fr; }
@@ -104,51 +103,19 @@
 .fr-btns .ui-b-primary { flex: 2 1 0; }
 
 /* The scenarios: one compact row each (name, share, bar, chips, one line of why); a tap opens the card under it by the shared transform fold. */
-.fr-list, .fr-also { display: flex; flex-direction: column; gap: 8px; }
-.fr-card { position: relative; border-radius: var(--r-inner); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hairline); overflow: hidden; transition: opacity var(--d-flip) var(--ease); }
-.fr-card[data-s="possible"] { background: transparent; }
-.fr-results[data-fitting="1"] .fr-card { opacity: .62; }
-.fr-ch { position: relative; display: flex; flex-direction: column; gap: 5px; width: 100%; min-height: 44px; padding: 10px 34px 10px 12px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.fr-ch:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-@media (hover: hover) { .fr-ch:hover { background: var(--surface-3); } }
-.fr-ct { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.fr-ct b { font-size: var(--t-body); font-weight: 600; line-height: 1.25; color: var(--text); }
-.fr-rate { flex: none; font-size: var(--t-body); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
-.fr-st { font-size: var(--t-cap); color: var(--text-2); }
-.fr-bar { display: block; height: 4px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
-.fr-bar i { display: block; width: 100%; height: 100%; border-radius: 4px; background: var(--accent); transform-origin: left center; transform: scaleX(var(--fit, 1)); }
-.fr-card[data-s="possible"] .fr-bar i { opacity: .55; }
-.fr-why1 { overflow: hidden; font-size: var(--t-lab); line-height: 1.4; color: var(--text-2); }
-.fr-ch .fr-chev, .fr-dh .fr-chev { position: absolute; right: 9.5px; top: 12.5px; translate: none; transform: rotate(90deg); transition: transform var(--d-flip) var(--ease); }
+.fr-dh .fr-chev { position: absolute; right: 9.5px; top: 12.5px; translate: none; transform: rotate(90deg); transition: transform var(--d-flip) var(--ease); }
 .fr-dh .fr-chev { top: 10.5px; }
-.fr-ch[aria-expanded="true"] .fr-chev, .fr-dh[aria-expanded="true"] .fr-chev { transform: rotate(-90deg); }
+.fr-dh[aria-expanded="true"] .fr-chev { transform: rotate(-90deg); }
 /* A row opens by the shared fold (fold-slide.js): closed it takes no room, open it is laid out at once and slides in by transform. */
 .fr-cb { display: none; overflow: hidden; }
 .fr-cb.on { display: block; }
-.fr-cd { display: flex; flex-direction: column; gap: 10px; padding: 4px 12px 12px; }
-.fr-marks { display: flex; flex-wrap: wrap; gap: 4px; }
-.fr-mark { padding: 1px 7px; border-radius: var(--r-pill); font-size: var(--t-cap); line-height: 1.5; border: 1px solid var(--border-strong); color: var(--text-2); }
-.fr-mark[data-m="fit"] { background: var(--fr-fill); border-color: var(--accent-line); color: var(--text); }
-.fr-mark[data-m="off"] { border-style: dashed; color: var(--text-3); text-decoration: line-through; text-decoration-thickness: 1px; }
-.fr-key { margin-top: -2px; }
 /* The card's details: one column on a phone (a 7 em label column left "Not in the model" 30 lines long), two from 640 px (review U12). */
-.fr-kv { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 10px; margin: 0; }
-.fr-kv dt { font-size: var(--t-cap); font-weight: 600; color: var(--text-3); padding-top: 6px; }
-.fr-kv dd { margin: 0; font-size: var(--t-lab); line-height: 1.45; color: var(--text-2); }
-.fr-band { display: block; }
 .fr-acts { display: flex; }
 .fr-acts .ui-b { flex: 1; }
 .fr-disc { display: flex; flex-direction: column; }
 .fr-dh { position: relative; display: flex; align-items: center; width: 100%; min-height: 40px; padding: 0 28px 0 0; border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: var(--t-lab); font-weight: 600; text-align: left; cursor: pointer; }
 .fr-dh .fr-chev { right: 1.5px; top: 11.5px; }
 .fr-dh:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.fr-lim { display: flex; flex-direction: column; gap: 6px; padding: 2px 0 8px; }
-.fr-lim p { margin: 0; font-size: var(--t-lab); line-height: 1.45; color: var(--text-2); }
-.fr-next-note { display: flex; gap: 10px; align-items: baseline; padding: 10px 12px; border-radius: var(--r-inner); box-shadow: inset 0 0 0 1px var(--accent-line); background: var(--accent-soft); }
-.fr-next-note p { margin: 0 0 4px; font-size: var(--t-lab); line-height: 1.45; color: var(--text); }
-.fr-next-note p.fr-fine { color: var(--text-2); }
-.fr-pillnote { flex: none; padding: 1px 8px; border-radius: var(--r-pill); font-size: var(--t-cap); font-weight: 600; background: var(--accent); color: var(--on-accent); }
-.fr-refine { min-height: 1.4em; }
 /* Your readings as chips (the results head, and "not entered" on the review): each opens its step. */
 .fr-yr, .fr-miss { display: flex; flex-direction: column; gap: 6px; }
 .fr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -190,28 +157,11 @@ svg.fr-chev { width: var(--ic-s); height: var(--ic-s); justify-self: end; transl
 @media (hover: hover) { .fr-rv:hover { background: var(--surface-3); } }
 
 /* The exact settings beside what the model gives back (in each card): numbers only, the unit once in the row's name (review U11). */
-.fr-why { margin: 0; padding-left: 16px; font-size: var(--t-lab); line-height: 1.4; color: var(--text); }
-.fr-why li + li { margin-top: 3px; }
-.fr-fit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.fr-fit .fr-sub { margin: 0 0 4px; }
-.fr-fit .fr-sub2 { margin-top: 10px; }
-.fr-set, .fr-back { list-style: none; margin: 0; padding: 0; font-size: var(--t-body); }
-.fr-set li, .fr-back li { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 4px 0; border-top: 1px solid var(--hairline); font-variant-numeric: tabular-nums; }
-.fr-set li:first-child, .fr-back li:first-child { border-top: 0; }
-.fr-set li > span, .fr-back li > span { color: var(--text-2); }
-.fr-back li { grid-template-columns: minmax(0, 1fr) 3.6em 3.6em; }
-.fr-back li em { font-style: normal; text-align: right; color: var(--text-2); }
-.fr-back li b { text-align: right; white-space: nowrap; }
 /* (A reading the model only comes close to is plain; the caution colour stays with pressures. One it does not fit is underlined, as its chip is struck through.) */
-.fr-back li[data-m='near'] b { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.fr-back li[data-m='off'] b { text-decoration: underline dashed; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.fr-back .fr-bh em, .fr-back .fr-bh b { font-size: var(--t-cap); font-weight: 600; letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
-@media (min-width: 640px) { .fr-fit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; } .fr-kv { grid-template-columns: 8em minmax(0, 1fr); } .fr-kv dt { padding-top: 2px; } }
 
 /* Quiet notes (pressures that cannot all be true), the case banner, the entry's way in to cases, and the guess (review E8, T1, T2). Plain text on the card ground: no marks at an edge. */
 .fr-notes { display: flex; flex-direction: column; gap: 6px; }
 .fr-note { margin: 0; padding: 8px 12px; border-radius: var(--r-inner); background: var(--surface-2); font-size: var(--t-lab); line-height: 1.4; color: var(--text-2); }
-.fr-ties { display: flex; flex-direction: column; gap: 6px; }
 .fr-case { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: var(--r-inner); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hairline); }
 .fr-case p { margin: 0; font-size: var(--t-lab); line-height: 1.45; color: var(--text); }
 .fr-case p.fr-sub { color: var(--text-3); }

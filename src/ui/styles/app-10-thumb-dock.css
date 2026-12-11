@@ -15,7 +15,7 @@
 .nb-tab:is([aria-pressed="true"], [aria-expanded="true"]) > svg { stroke: var(--accent); }
 .nb-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 /* What moved to the tab row leaves the top bar and the play bar. */
-.app.thumb :is(.top-right, #btnBlood, #btnLobuleLayers, .tl-hist, #zoomIn, #zoomOut) { display: none !important; }
+.app.thumb :is(.top-right, #btnBlood, #btnLobuleLayers, #zoomIn, #zoomOut) { display: none !important; }
 .app.thumb .topbar .tb-id { flex: 0 1 auto; min-width: 0; }
 .app.thumb .topbar .stage-bar.top { flex: 1 1 auto; order: 0; justify-content: flex-end; }
 .app.thumb .topbar .sb-left { display: none; }

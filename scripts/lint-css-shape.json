@@ -103,8 +103,8 @@
   "box-shadow": 5
  },
  "src/ui/styles/from-readings.css": {
-  "border-radius": 3,
-  "box-shadow": 6
+  "border-radius": 1,
+  "box-shadow": 4
  },
  "src/ui/styles/guideline-sides.css": {
   "border-radius": 1
