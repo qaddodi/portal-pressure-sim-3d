@@ -19,4 +19,6 @@ export const OWN_3D_SLIDES: readonly string[] = [
   'albumin/trials',
   // (the paper cards Mohammad picked, 11 Dec 2026: Feu 1995 beside the carvedilol slide, Villanueva 2013 beside the transfusion slide, and Baveno VIII 5.32's late TIPS)
   'next-bleed/nsbb-paper', 'variceal-bleed/blood-paper', 'variceal-bleed/late',
+  // (the liver-function card at years 0, 6 and 8 of Ten years: Mohammad, 11 Dec 2026, the deck review's last three)
+  'ten-years/d0-liver', 'ten-years/diuretics-liver', 'ten-years/bands-liver',
 ];

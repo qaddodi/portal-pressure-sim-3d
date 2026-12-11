@@ -138,42 +138,11 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "kicker": "First visit",
    "site": "sin",
    "title": "Two years later: what has changed?",
-   "line": "Her LSM is now {lsm} ({fact:lsm.rulein|pill}), with platelets of {plt}. CSPH is ruled in without HVPG measurement, and carvedilol is started. The next slide shows the algorithm.",
-   "notes": "Source: Baveno VIII 1.16. That rule-in applies to non-obese MASLD, as here (BMI <30). With obesity the rule does not apply, and a model that includes BMI decides. Over two years the model's HVPG has risen above {fact:hvpg.above-12-mmhg}. LSM and platelet count are inexpensive and repeatable, which is why they are used to follow patients between HVPG measurements.",
+   "line": "Her LSM is now {lsm} ({fact:lsm.rulein|pill}), with platelets of {plt}. On the first-visit path that rules in CSPH without an HVPG, and she starts carvedilol.",
+   "notes": "Source: Baveno VIII 1.16. That rule-in applies to non-obese MASLD, as here (BMI <30), so the first-visit algorithm, lit for her new LSM and platelet count, now ends at carvedilol. With obesity the rule does not apply, and a model that includes BMI decides. Over two years the model's HVPG has risen above {fact:hvpg.above-12-mmhg}. LSM and platelet count are inexpensive and repeatable, which is why they are used to follow patients between HVPG measurements.",
    "ask": [
     "Her LSM was 12 kPa two years ago and is now 29 kPa. What changed?",
     "CSPH is now ruled in (LSM {fact:lsm.rulein} in non-obese MASLD), so carvedilol is started."
-   ]
-  },
-  {
-   "id": "rise-path",
-   "cam": "liver",
-   "tool": {
-    "kind": "path",
-    "of": "first-visit",
-    "short": "First-visit path",
-    "patient": {
-     "bmi": false,
-     "ant": false
-    }
-   },
-   "data": "tiles",
-   "tiles": [
-    "lsm",
-    "plt"
-   ],
-   "key": [
-    "lsm"
-   ],
-   "delta": "first",
-   "kicker": "First visit",
-   "site": "sin",
-   "title": "Where does this LSM lead on the first-visit path?",
-   "line": "On the first-visit path, an LSM of {lsm} rules in CSPH and leads to carvedilol.",
-   "notes": "Source: Baveno VIII 1.16. The same woman as on the previous slide, two years later. The first-visit path starts from her LSM and platelet count; in non-obese MASLD the rule-in at {fact:lsm.ge-25-kpa} needs no HVPG measurement.",
-   "ask": [
-    "Where does an LSM of 29 kPa lead on the first-visit path?",
-    "CSPH is ruled in (LSM {fact:lsm.rulein} in non-obese MASLD), so carvedilol is started."
    ]
   },
   {
