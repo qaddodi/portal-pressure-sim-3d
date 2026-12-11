@@ -71,7 +71,7 @@ const CIRCULATION_DATA: CopiedDeck = {
     "pv"
    ],
    "kicker": "The portal circulation",
-   "title": "Portal blood drains the intestine and spleen",
+   "title": "Where does portal blood come from?",
    "line": "The splenic and superior mesenteric veins join behind the pancreas to form the portal vein, which supplies about three quarters of hepatic blood flow.",
    "notes": "Portal blood drains the GI tract from the distal esophagus to the upper rectum, and the spleen, pancreas and gallbladder. It carries absorbed nutrients, toxins and bacterial products to the liver first. The inferior mesenteric vein most often joins the splenic vein. Portal flow is about 1 to 1.2 L/min; the hepatic artery supplies the remaining hepatic blood flow and about half of hepatic oxygen delivery. On the figure, in the origin view, each vein keeps the color of its source, and the colors run side by side into the portal vein.",
    "ask": [
@@ -130,7 +130,7 @@ const CIRCULATION_DATA: CopiedDeck = {
     "ppg"
    ],
    "kicker": "The portal circulation",
-   "title": "Splanchnic blood crosses two capillary beds in series",
+   "title": "How many capillary beds does the blood cross?",
    "line": "The first bed is the intestinal and splenic capillaries {#1}, the second the hepatic sinusoids {#2}. In series, resistance in the liver or beyond raises pressure in every vein upstream.",
    "notes": "A portal system is a set of veins running between two capillary beds. The veins upstream of the liver are the portal vein, the splenic vein and the mesenteric veins.",
    "ask": [
@@ -212,9 +212,9 @@ const CIRCULATION_DATA: CopiedDeck = {
     "sin"
    ],
    "kicker": "Inside the liver",
-   "title": "Sinusoids let plasma protein through",
+   "title": "What does the sinusoidal wall let through?",
    "line": "Fenestrae about 100 nm wide and no basement membrane let protein into the space of Disse, so the oncotic gradient barely opposes filtration and higher sinusoidal pressure increases lymph formation.",
-   "notes": "The fenestrae belong to the sinusoidal endothelial cells, and through them plasma, albumin and other proteins reach the hepatocytes. Fluid filtered there leaves as lymph, almost as rich in protein as plasma; the liver produces a quarter to a half of total body lymph. Most ascites in portal hypertension originates here. In cirrhosis the sinusoidal wall loses its fenestrae (capillarization), so cirrhotic ascites is protein-poor; the {talk:ascites} talk returns to it. Stellate cells, which store vitamin A and produce collagen in cirrhosis, reside in the space of Disse.",
+   "notes": "The fenestrae belong to the sinusoidal endothelial cells, and through them plasma, albumin and other proteins reach the hepatocytes. Fenestrae range from 50 to 300 nm across (Szafranska and colleagues, Front Physiol 2021); the card's 100 nm is a round figure inside that range. Fluid filtered there leaves as lymph, almost as rich in protein as plasma; the liver produces an estimated 25 to 50% of the lymph that flows through the thoracic duct (Ohtani and Ohtani, Anat Rec 2008). Most ascites in portal hypertension originates here. In cirrhosis the sinusoidal wall loses its fenestrae (capillarization), so cirrhotic ascites is protein-poor; the {talk:ascites} talk returns to it. Stellate cells, which store vitamin A and produce collagen in cirrhosis, reside in the space of Disse.",
    "ask": [
     "Why does a rise in sinusoidal pressure produce so much lymph?",
     "Protein crosses the sinusoidal wall, so almost no oncotic gradient opposes filtration."
@@ -242,7 +242,7 @@ const CIRCULATION_DATA: CopiedDeck = {
    ],
    "kicker": "Definition",
    "site": "sin",
-   "title": "In sinusoidal portal hypertension, the HVPG is above {fact:hvpg.above-5-mmhg}",
+   "title": "When is the portal pressure too high?",
    "vignette": "A 52-year-old man with hepatitis C cirrhosis comes to his first hepatology visit. He has never bled or had ascites, and his platelets are 88K.",
    "line": "In this case of compensated cirrhosis, the HVPG is {hvpg}. An HVPG >5 to {fact:hvpg.lt-10-mmhg} is subclinical; from 10 mmHg varices and ascites become possible and risk rises.",
    "notes": "Portal hypertension is a portal pressure gradient {fact:gradient.gt-5-mmhg}; in cirrhosis it is measured as the HVPG. An HVPG {fact:csph.hvpg} is clinically significant portal hypertension (CSPH); the decompensation it makes possible includes variceal bleeding and encephalopathy as well as ascites. From about 12 mmHg the risk of variceal bleeding rises. In this cirrhotic liver the largest pressure drop is across the sinusoids. The HVPG measures that drop, so it defines portal hypertension only where the resistance is sinusoidal. In prehepatic portal hypertension (portal vein thrombosis) and presinusoidal portal hypertension (schistosomiasis, portosinusoidal vascular disorder) the resistance lies upstream of the wedged pressure and the HVPG can be normal while the portal pressure is high.",
@@ -275,8 +275,8 @@ const CIRCULATION_DATA: CopiedDeck = {
    ],
    "kicker": "Definition",
    "site": "sin",
-   "title": "CSPH is the second stage of compensated cirrhosis",
-   "line": "Compensated cirrhosis has two stages, defined by the HVPG. At {hvpg} ({fact:csph.hvpg|pill}), this patient has CSPH. Ascites, variceal bleeding or overt hepatic encephalopathy would mark decompensation.",
+   "title": "Two stages of compensated cirrhosis",
+   "line": "Compensated cirrhosis has two stages, defined by the HVPG. At {hvpg} this patient is in the second stage, CSPH. Ascites, variceal bleeding or overt hepatic encephalopathy would mark decompensation.",
    "notes": "Source: Baveno VIII Fig. 2, 3.1 to 3.3. Cirrhosis is compensated while there is no current or past decompensation. The two stages are without and with clinically significant portal hypertension (CSPH). Besides the HVPG, CSPH is shown by a liver stiffness {fact:lsm.rulein} (only in viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; the stiffness pathway covers other cases), varices or collaterals. The ascites must be clinically evident; events after the first decompensation are further decompensation, with a higher mortality. He has never bled or had ascites, so he is compensated, at the second stage. The {talk:recompensation} talk follows the stages in order.",
    "ask": [
     "Which three events mark the end of compensated cirrhosis?",
@@ -307,7 +307,7 @@ const CIRCULATION_DATA: CopiedDeck = {
     }
    ],
    "kicker": "Definition",
-   "title": "The gradient is flow times resistance",
+   "title": "Same flow, higher gradient",
    "line": "Each line from the origin is one resistance. Fibrosis moves the patient onto a steeper line, so the same portal flow produces a much higher gradient.",
    "notes": "Portal flow is on the x-axis and the PPG on the y-axis. The healthy liver carries about {pvFlow@inflow} at a PPG near {ppg@inflow}. For the patient with CSPH the PPG is {ppg}, so the resistance is about three times higher. The resistance on this plane is that of the whole portal circuit, the PPG divided by the flow in mmHg per L/min. (AASLD 2024 p. 1181: portal pressure is proportional to the splanchnic inflow and to the resistance opposing it.)",
    "ask": [

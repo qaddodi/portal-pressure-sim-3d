@@ -51,9 +51,9 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
    },
    "vignette": "A 53-year-old woman with HCV cirrhosis, SVR 4 years ago, has recurrent esophageal variceal bleeding despite band ligation and a beta-blocker. She has a fasting Doppler study before planned TIPS.",
    "kicker": "Before TIPS",
-   "title": "Before TIPS, portal vein velocity is low",
-   "line": "Sinusoidal resistance slows the main portal vein to {fact:velocity.lt-15-cms|pill}, so the portal veins are indigo or blue on the velocity map. Under the trace, the hepatic vein is triphasic. Every follow-up study is compared with this one.",
-   "notes": "The pre-TIPS study confirms portal vein patency and records flow direction and velocity. In decompensated cirrhosis main portal vein flow may also be bidirectional or hepatofugal. Colored by velocity, each vessel is compared with its own normal range: indigo when slower, teal when normal and coral when faster. After TIPS these velocities should rise. The strip under the trace is the right hepatic vein, which follows the right atrium: a small reversal (a), the forward wave of systole (S), a short pause (v) and the forward wave of diastole (D) make it triphasic.",
+   "title": "The study before TIPS",
+   "line": "Sinusoidal resistance slows the main portal vein to {fact:velocity.lt-15-cms|pill}, so the portal veins are indigo or blue on the velocity map. Under the trace, the model draws the hepatic vein triphasic. Every follow-up study is compared with this one.",
+   "notes": "The pre-TIPS study confirms portal vein patency and records flow direction and velocity. In decompensated cirrhosis main portal vein flow may also be bidirectional or hepatofugal. Colored by velocity, each vessel is compared with its own normal range: indigo when slower, teal when normal and coral when faster. After TIPS these velocities should rise. The strip under the trace is the right hepatic vein, which follows the right atrium: a small reversal (a), the forward wave of systole (S), a short pause (v) and the forward wave of diastole (D) make it triphasic. The model gives every patient this shape before TIPS. In real cirrhosis it is often flattened already: in 60 patients it was normal in half and dampened or flat in the rest, more often with a worse Child–Pugh class (Bolondi and colleagues, Radiology 1991; the Doppler talk shows it). The comparison that counts is with the patient's own baseline study.",
    "ask": [
     "Why study the portal vein with Doppler before TIPS?",
     "To confirm patency and to record flow direction and velocity for comparison."
@@ -147,7 +147,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
     }
    ],
    "kicker": "A patent TIPS",
-   "title": "Velocities above the Nyquist limit alias",
+   "title": "Why do the peaks wrap below the baseline?",
    "line": "The velocity scale reaches 120 cm/s each way and stent velocity is higher, so the peaks wrap below the baseline. That is aliasing, not reversed flow.",
    "notes": "Pulsed-wave Doppler samples echoes intermittently, so it can measure a frequency shift only up to half the pulse repetition frequency (PRF), the Nyquist limit, which the scanner displays as the velocity scale. Aliasing also obscures the true peak. Tap Baseline down: shifting the baseline gives the direction of flow more of the scale without changing the Nyquist limit, so the whole spectrum fits above it. Raising the velocity scale (a higher PRF) raises the limit itself, and a lower-frequency transducer helps too. Measure the peak velocity only once the whole spectrum is displayed without aliasing.",
    "ask": [
@@ -170,7 +170,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
     "pair": true
    },
    "kicker": "A patent TIPS",
-   "title": "Main portal vein velocity rises",
+   "title": "Main portal vein velocity after TIPS",
    "line": "With the stent patent, main portal vein velocity rises above baseline, usually {fact:velocity.gt-30-cms|pill}. A later fall to {fact:velocity.lt-30-cms|pill} is one sign of TIPS stenosis. Under the trace, the hepatic vein is monophasic: it no longer reverses.",
    "notes": "The ghost reading is the pre-TIPS study, and the rise comes from the greater flow the stent draws through the vein. Flow remains hepatopetal: toward the liver and into the stent. The strip under the trace is the right hepatic vein: the stent delivers portal blood into it, so the triphasic pattern flattens, to biphasic or monophasic.",
    "ask": [
@@ -193,7 +193,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
     "vessel": "PVH_L"
    },
    "kicker": "A patent TIPS",
-   "title": "After a TIPS the portal branches flow toward the stent",
+   "title": "Which way does the left portal vein flow?",
    "line": "With a patent TIPS the intrahepatic branches drain toward the stent, so the [left portal vein](lpv) is hepatofugal. Here only the right portal segment before the stent is hepatopetal.",
    "notes": "The stent is the lowest-resistance outflow from the liver, so blood in the left portal vein, much of it hepatic arterial blood that has entered the sinusoids, flows back to the bifurcation and into the stent. Before TIPS this branch was hepatopetal. Here hepatofugal flow is the expected finding, a sign of a patent stent, not of advanced disease. Colored by direction, reversed flow is orange. That segment is short because the stent starts close to the bifurcation. Beyond the stent the right portal branches drain back toward it, hepatofugal like the left. (Lechowicz 2015, Polish Ultrasound Society standards.)",
    "ask": [
@@ -283,7 +283,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
     }
    ],
    "kicker": "TIPS stenosis",
-   "title": "A stenosed stent shows low velocity with a focal jet",
+   "title": "Ascites returns at six months",
    "line": "At 6 months, {asc} of ascites has formed. The jet at the stenosis reads {tipsVel}, past the {190 cm/s} cut-off. The rest of the stent is {fact:stent.lt-90-cms|pill}, and the PSG has risen to {ppg}.",
    "notes": "Stenosis usually develops at the hepatic vein end of the stent, or in the hepatic vein beyond it, often from intimal hyperplasia at the junction of the stent and the hepatic vein, or from a stent that does not extend to the IVC. Within the stent, pseudointimal hyperplasia or a kink can narrow it, and at the portal end the stent can be too short or angled against the vein wall. Doppler localizes the stenosis by its jet: the highest of the three velocities, with low velocity on either side. That is why all three points are sampled: a gate away from the stenosis measures only the low velocity. The indication for the TIPS recurs: ascites, or varices that can bleed. The tile compares with the patent stent. Tap Proximal, Mid or Distal to move the stenosis along the stent; the gate follows it. The model draws a stenosis as one short segment, about 1 cm long, at the portal or hepatic vein end; a longer narrowing mid stent is the Waist on the stent card. In patients it can be longer or lie in the hepatic vein beyond the stent.",
    "ask": [
@@ -317,7 +317,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
     ]
    },
    "kicker": "TIPS stenosis",
-   "title": "Hepatopetal left portal vein flow signals TIPS dysfunction",
+   "title": "Hepatopetal flow: is it normal?",
    "line": "Hepatopetal flow looks normal, but with a TIPS the [left portal vein](lpv) should flow toward the stent. Hepatopetal flow here suggests stenosis.",
    "notes": "A stenosed stent no longer draws flow from the intrahepatic branches. The sign is easily missed when the branch is viewed in isolation. Reversal of branch flow is a late and insensitive sign, so it is interpreted with the stent and portal vein velocities and the change from the baseline study. Drag Stent stenosis toward Patent and watch the branch turn back toward the stent.",
    "ask": [
@@ -342,7 +342,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
     "pvVel"
    ],
    "kicker": "TIPS stenosis",
-   "title": "Main portal vein velocity falls again",
+   "title": "Main portal vein velocity at six months",
    "line": "Upstream of the stenosed stent, main portal vein velocity falls again, to {pvVel}: it was {pvVel@mpv} with the patent stent and {pvVel@before} before the TIPS, and the varices refill.",
    "notes": "The ghost reading is the main portal vein with the patent stent. With the stent stenosed, portal flow is again directed through the liver and the collaterals.",
    "ask": [
@@ -403,7 +403,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
     }
    ],
    "kicker": "TIPS stenosis",
-   "title": "TIPS venography confirms stenosis, and the stent is dilated",
+   "title": "What confirms the stenosis?",
    "line": "Doppler raises the suspicion. TIPS venography measures the gradient, and angioplasty or a new stent lowers the PSG. With the stenosis it is {ppg}.",
    "notes": "At venography the gradient is measured across the stent. Angioplasty is by balloon, a new stent relines the old one, and the gradient is then measured again. Afterward stent velocity returns toward baseline, and both portal branches flow toward the stent again. Tap the buttons to compare the stenosed and the dilated stent.",
    "ask": [

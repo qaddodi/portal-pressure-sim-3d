@@ -83,7 +83,7 @@ const DECK_DATA: CopiedDeck = {
     "hepatic vein": "hv"
    },
    "line": "A balloon catheter is advanced from the right internal jugular vein through the superior vena cava, the right atrium and the IVC into a hepatic vein.",
-   "caveat": "His stiffness and platelets already make CSPH likely, so in practice he could start carvedilol without a catheter; he is measured here to show the method.",
+   "caveat": "His LSM is just under {fact:lsm.rulein}, the rule-in cut-off; in practice ANTICIPATE or spleen stiffness could settle CSPH. He is measured here to show the method.",
    "notes": "The vein is punctured under local anesthetic and ultrasound guidance, and the catheter is passed under fluoroscopy, usually into the right hepatic vein. The transducer is zeroed at the mid-axillary line and each measurement is taken in triplicate; deep sedation is avoided because it alters the measurements. A transjugular liver biopsy can be obtained in the same session.",
    "ask": [
     "Why the right internal jugular vein?",
@@ -118,7 +118,7 @@ const DECK_DATA: CopiedDeck = {
     "catheter": true
    },
    "kicker": "Measuring portal pressure",
-   "title": "The wedged pressure reflects sinusoidal pressure",
+   "title": "What does the wedged pressure reflect?",
    "terms": {
     "sinusoids": "whvp"
    },
@@ -147,7 +147,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Measuring portal pressure",
    "site": "sin",
-   "title": "In cirrhosis, the wedge reads the sinusoidal pressure",
+   "title": "The wedge in cirrhosis",
    "line": "The occluded hepatic vein holds a static column that ends in the sinusoids. In cirrhosis the sinusoids no longer intercommunicate, so the WHVP, {whvp}, approximates the sinusoidal pressure, {sin}.",
    "notes": "The blood upstream of the balloon tip equilibrates with the pressure where it next meets flowing blood. The sinusoidal pressure is close to the portal pressure, which is why the WHVP, and so the HVPG, estimates the portal pressure in cirrhosis. Where the resistance lies before the sinusoids, the WHVP does not follow the portal pressure.",
    "ask": [
@@ -176,7 +176,7 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "Measuring portal pressure",
    "site": "sin",
-   "title": "HVPG measures the pressure drop across the sinusoids",
+   "title": "Reading the HVPG",
    "eq": [
     "<mi>HVPG</mi><mo>=</mo><mi class=\"eq-wedge\">WHVP</mi><mo>−</mo><mi class=\"eq-hv\">FHVP</mi>"
    ],
@@ -204,7 +204,7 @@ const DECK_DATA: CopiedDeck = {
     "spans": []
    },
    "kicker": "Three readings",
-   "title": "A gradient is the difference between two pressures",
+   "title": "HVPG, EUS-PPG and PPG",
    "line": "HVPG spans the sinusoids. EUS-PPG spans the liver, from the left portal vein to the left hepatic vein. PPG spans the portal vein to the IVC.",
    "notes": "HVPG is the wedged minus the free hepatic venous pressure, WHVP minus FHVP (AASLD 2024 Box 2). EUS-PPG is measured with one EUS-guided needle through the gastric wall; it spans the portal tracts, the sinusoids and the central veins of the left lobe, but not the extrahepatic portal vein. The PPG includes all resistance between the portal vein and the heart. A resistance outside a gradient's two measurement points does not change that gradient. The card shows the five measurement sites, and each gradient as a bracket between its two; the drops along the way appear once the pressures are measured. The patient is the one just measured: cirrhosis with clinically significant portal hypertension (CSPH). The cut-offs are the HVPG's 5 and 10 mmHg for HVPG and EUS-PPG, and {fact:gradient.gt-5-mmhg} (portal hypertension) for the PPG, with {fact:psg.target} the target after a TIPS.",
    "ask": [
@@ -235,7 +235,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Where HVPG misleads",
    "site": "presin",
-   "title": "Normal HVPG, high portal pressure",
+   "title": "Varices with a normal HVPG",
    "vignette": "A 34-year-old woman who grew up by the Nile has had variceal bleeding. Her liver tests are normal, she has splenomegaly, and her HVPG was normal.",
    "line": "In schistosomiasis the resistance is in the portal tracts, upstream of the sinusoids. The HVPG is {hvpg:0} and the portal pressure {pv}.",
    "notes": "The WHVP reflects only the pressure downstream of the resistance, here the portal venules. In presinusoidal disease (schistosomiasis, porto-sinusoidal vascular disorder, early primary biliary cholangitis) the sinusoids are near normal, so the WHVP and the HVPG are normal or only mildly elevated and underestimate the portal pressure. A normal HVPG in a patient with varices or splenomegaly points to a presinusoidal or prehepatic cause.",
@@ -262,7 +262,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Where HVPG misleads",
    "site": "presin",
-   "title": "EUS-PPG measures the gradient from inside the portal vein",
+   "title": "The EUS-guided gradient",
    "line": "In the same woman with schistosomiasis, an EUS-guided transgastric needle measures the left portal and left hepatic veins. The EUS-PPG is {eus}; the HVPG is {hvpg}.",
    "notes": "Press Next to step through it: echoendoscope placement, the portal vein, the hepatic vein and the gradient. A linear echoendoscope in the proximal stomach images the left lobe; the needle is 25-gauge, each vein is measured with a compact manometer, and the EUS-PPG is the portal minus the hepatic vein pressure, from one needle in one session. Because the portal vein itself is measured, the EUS-PPG captures the presinusoidal resistance the WHVP misses, here schistosomiasis, and porto-sinusoidal vascular disorder the same way. It needs no catheter, no radiation and no contrast, and varices can be treated or a liver biopsy obtained in the same session. It is interpreted against the HVPG cut-offs. In early series it agrees well with the HVPG in cirrhosis, but the EUS-PPG is not yet a guideline standard, and it is performed in expert centers under sedation, which can lower the measurements.",
    "ask": [
@@ -327,7 +327,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Where HVPG misleads",
    "site": "pre",
-   "title": "The PPG detects resistance the HVPG misses",
+   "title": "A clot in the portal vein",
    "eq": [
     "<mi>PPG</mi><mo>=</mo><msub class=\"eq-pv\"><mi>P</mi><mtext>portal vein</mtext></msub><mo>−</mo><msub class=\"eq-ivc\"><mi>P</mi><mtext>IVC</mtext></msub>"
    ],
@@ -365,7 +365,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Where HVPG misleads",
    "site": "cardiac",
-   "title": "In right heart failure every pressure is high",
+   "title": "Right heart failure",
    "line": "[Wedged](whvp) {whvp} and [free](fhvp) {fhvp} hepatic venous pressures are both high, so the HVPG is normal. The elevated FHVP points to right heart failure (Rt HF), a cardiac cause.",
    "notes": "The HVPG is a difference, so it cancels whatever pressure the WHVP and FHVP share. Constrictive pericarditis raises every pressure in the same way, and the PPG stays normal too. Always record the FHVP and the right atrial pressure as well. The same pattern with a normal right atrial pressure points to resistance between the hepatic veins and the heart, such as an IVC web. The figure shows congestion in every vein from the right atrium back to the splanchnic circulation.",
    "ask": [
@@ -383,7 +383,7 @@ const DECK_DATA: CopiedDeck = {
    "cath": "blocked",
    "kicker": "Where HVPG misleads",
    "site": "post",
-   "title": "In Budd–Chiari the catheter often cannot enter the hepatic veins",
+   "title": "Budd–Chiari syndrome",
    "line": "The hepatic veins or the IVC above them are thrombosed or webbed. No wedged or free reading can be taken, so the HVPG cannot be measured.",
    "notes": "Often only a hepatic vein stump remains, and where a wedge is achieved in a stump, both the wedged and the free readings lie upstream of the resistance, so the HVPG would read near zero and mislead. Doppler ultrasound, CT or MR venography make the diagnosis; venography shows a spider-web of collaterals. Treatment is stepwise: anticoagulation, angioplasty or a stent for short stenoses, TIPS, then liver transplantation.",
    "ask": [
@@ -421,7 +421,7 @@ const DECK_DATA: CopiedDeck = {
     }
    ],
    "kicker": "Where HVPG misleads",
-   "title": "The HVPG and PPG together separate five patients",
+   "title": "Five patients on one plane",
    "line": "The healthy liver is low on both. Schistosomiasis and portal vein thrombosis (PVT) raise only the PPG. Cirrhosis raises both. Right heart failure raises every pressure but no gradient.",
    "notes": "Each point is one patient from this talk, plotted with the HVPG on the x-axis and the PPG on the y-axis, with the app's cut-offs (HVPG 5 and 10 mmHg, PPG {fact:gradient.gt-5-mmhg}). The HVPG 10 line marks clinically significant portal hypertension (CSPH: an HVPG of {fact:hvpg.ormore-10-mmhg} or more, Baveno VIII and AASLD 2024), and an HVPG to its right is CSPH, whatever the PPG. In both presinusoidal causes the WHVP reflects only the pressure downstream of the resistance. The EUS-PPG measures the portal gradient in such a patient with one transgastric needle into the portal and the hepatic vein. Budd–Chiari is not plotted: the catheter cannot enter the thrombosed veins, so there is no HVPG to plot.",
    "ask": [

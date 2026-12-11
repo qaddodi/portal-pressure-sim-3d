@@ -207,7 +207,7 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'treatment/carv-2': 'How carvedilol is judged',
   'treatment/terli': 'Terlipressin in HRS-AKI',
   'treatment/terli-2': 'Terlipressin in a variceal bleed',
-  'two-inflows/path-pvtgrid': 'The arterial buffer keeps perfusion; it does not treat the clot',
+  'two-inflows/path-pvtgrid': 'Does the arterial buffer treat the clot?',
   'two-inflows/path-pvtgrid-2': 'His permanent risk factor calls for long-term anticoagulation',
   'variceal-bleed/path-2': 'The Child–Pugh score calls for a preemptive TIPS',
   'variceal-bleed/path2-2': 'The algorithm bridges with a covered stent to a TIPS',
