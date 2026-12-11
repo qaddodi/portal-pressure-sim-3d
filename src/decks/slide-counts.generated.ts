@@ -42,4 +42,5 @@ export const SLIDE_COUNTS: Readonly<Record<string, number>> = {
   "tips-candidacy": 12,
   "tips-complete": 22,
   "first-tap": 8,
+  "history": 12,
 };

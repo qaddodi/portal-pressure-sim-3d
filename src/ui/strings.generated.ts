@@ -1989,6 +1989,11 @@ export const UI = {
      "head": "Landmark trials"
     },
     {
+     "id": "history",
+     "short": "How we learned PH",
+     "head": "History"
+    },
+    {
      "id": "same-gradient",
      "short": "Same gradient, different patient",
      "head": "Same gradient"
@@ -2208,6 +2213,15 @@ export const UI = {
    "title": "Landmark trials, replayed on the model",
    "short": "Landmark trials replayed",
    "summary": "The trials behind beta-blockers, restrictive transfusion, preemptive TIPS and rifaximin, in the order a patient meets them: who was enrolled, and what each found.",
+   "topic": "more",
+   "level": "advanced",
+   "minutes": 14
+  },
+  {
+   "id": "history",
+   "title": "How we learned portal hypertension",
+   "short": "How we learned PH",
+   "summary": "Eleven papers from 1981 to 2010 behind the pressure numbers, the stent shunt and albumin: guess each finding, then see the paper and the patient set to it.",
    "topic": "more",
    "level": "advanced",
    "minutes": 14
