@@ -18,6 +18,8 @@ import { useLayout } from '../layout/layout-class.ts';
 import { BT } from './words.ts';
 import { viewVisit, viewWord } from './view.ts';
 import { I } from '../shell/icons.tsx';
+import { Fade } from '../fade.tsx';
+import { HIST } from '../history/words.ts';
 import './chart-head.css';
 
 /** The reading and its change over `win`. It reads the model's number as it is now while the window ends at now; on the past it reads the record at the window's right edge. */
@@ -63,9 +65,11 @@ export interface HeadProps {
   tools?: ReactNode;
   /** a phone's Story or What to graph page (S1 option A): the title row alone; the scales and the reading ease shut, as they read the chart that is not shown */
   bare?: boolean;
+  /** a desktop card whose side column is folded away (B2, 11 Dec): the Story's empty sentence is said in the reading row and eases out as the column opens; left out (a phone), no such line */
+  quiet?: boolean;
 }
 
-export function ChartHead({ full, win, preset, atNow, compact, onPreset, onNow, tools, bare = false }: HeadProps) {
+export function ChartHead({ full, win, preset, atNow, compact, onPreset, onNow, tools, bare = false, quiet }: HeadProps) {
   const side = useLayout() === 'phone-side';
   const hero = useHero(win, atNow), mean = useBig((s) => s.mean), set = useBig.getState().set;
   const running = useEngine((s) => { void s.frames; return !!latest.frame?.running; });
@@ -103,6 +107,7 @@ export function ChartHead({ full, win, preset, atNow, compact, onPreset, onNow, 
         <span className="ch-word">{hero.word}</span>
         <span className="ch-delta" data-dir={hero.dir}>{hero.delta}</span>
         {compact && state}
+        {quiet !== undefined && <Fade on={quiet} as="span" className="ch-nothing"><b>{HIST.nothing}</b>{HIST.nothingHint}</Fade>}
         {/* the lines as the beats they are, or their mean: a choice only for a window of 2 min or less (lod.ts meanChoice) */}
         {meanChoice(win[1] - win[0]) && (
           // (the one raised control, Seg: HUMANIZED s3, I-10 4 Dec; it was a control of its own with a raw corner)

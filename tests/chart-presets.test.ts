@@ -68,7 +68,7 @@ test('keys: arrows pan, + and - zoom, End is now, Home the start, others nothing
   assert.equal(keyMove('x'), null);
 });
 test('openChart sets the side, the window or the preset, and a window drops a preset', () => {
-  assert.deepEqual(openPatch({ side: 'story' }), { panel: 'story' });
+  assert.deepEqual(openPatch({ side: 'story' }), { panel: 'story', side: true });
   assert.deepEqual(openPatch({ preset: '2m' }), { preset: '2m', win: null });
   assert.deepEqual(openPatch({ win: [3, 4], preset: '2m' }), { win: [3, 4], preset: null });
   assert.deepEqual(openPatch(), {});

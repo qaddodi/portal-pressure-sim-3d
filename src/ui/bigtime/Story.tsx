@@ -200,6 +200,9 @@ export function UndoRedo() {
   );
 }
 
+/** Nothing has happened yet: the course holds only its start. The one predicate for the Story's empty sentence and for the side column folding away (TimelineCard.tsx). */
+export const storyEmpty = (): boolean => timeline.entries().length <= 1;
+
 /** The story. `onPick(day)` puts the chart's playhead on a day (and brings the day into the window). */
 export function Story({ onPick }: { onPick(day: number): void }) {
   const v = useView(true), entries = timeline.entries();
@@ -255,7 +258,7 @@ export function Story({ onPick }: { onPick(day: number): void }) {
     user.current = false;
     at?.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'smooth' });
   }, [pin]);
-  if (entries.length <= 1) return <div className="hs-story"><p className="hist-empty"><b>{HIST.nothing}</b>{HIST.nothingHint}</p></div>;
+  if (storyEmpty()) return <div className="hs-story"><p className="hist-empty"><b>{HIST.nothing}</b>{HIST.nothingHint}</p></div>;
   // (a tap on a card moves the playhead to its day; the figure moves only on its button)
   const tap = (e: React.MouseEvent) => {
     const t = e.target as Element, el = t.closest<HTMLElement>('.hs-mo');

@@ -34,6 +34,14 @@
 .bt-empty { margin: 18px 0; font: 400 var(--t-body) / 1.45 var(--ui); color: var(--text-2); } .bt-empty b { color: var(--text); font-weight: 600; }
 
 .bt-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+/* The side column folds away while nothing has happened and no one asked for it (B2, owner's pick A, 11 Dec; TimelineCard.tsx `folded`): its track and the gap before it ease to nothing, so the
+   chart takes the whole card, and ease back when the first thing is recorded or Story or What to graph is tapped. What is inside keeps the width it has open and slides in from the card's
+   edge as the track grows (a drawer, never a squeeze); the aside itself fades (fade.tsx). The rule names the sheet so it outranks a phone held sideways' own column (above). */
+.bt { transition: grid-template-columns var(--d-surface) var(--ease), column-gap var(--d-surface) var(--ease); }
+.sh-sheet[data-kind="timeline"] .bt[data-side="folded"] { grid-template-columns: minmax(0, 1fr) 0px; column-gap: 0; }
+.bt-side > * { min-width: 270px; }
+/* the head's two ways in while it is folded: Story and What to graph as text buttons, then the X the column's head would hold */
+.bt-ways > .fade-in { display: flex; align-items: center; }
 /* the side column's head (docs/approved/buttons.md, the Chart): Story | What to graph, the one two-part control (surface/Seg.tsx), and the X */
 .bt-tabs { display: flex; align-items: center; gap: 12px; padding: 0 0 10px; }
 .bt-seg { flex: 1; }

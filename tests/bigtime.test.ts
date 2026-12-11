@@ -484,7 +484,7 @@ test('a phone\'s Chart follows the placement rules, and no sheet is raised over 
   const card = readFileSync(new URL('../src/ui/bigtime/TimelineCard.tsx', import.meta.url), 'utf8');
   // (owner, 3 Dec, S1 option A: the Chart, the Story and What to graph are three pages of a phone's sheet under one switch; Play the case at the Story's foot)
   assert.ok(/pageOf\('story', <>\{story\}<PlayCase \/><\/>\)[\s\S]*<Seg className="bt-seg" label=\{BT\.pages\} options=\{PAGES\}/.test(card), 'a phone: three pages, the switch at the foot, the primary at the Story\'s foot');
-  assert.ok(/const tools = <>\{<UndoRedo \/>\}\{compact && x\}<\/>;/.test(card), 'the X joins Undo and Redo in the head on a phone');
+  assert.ok(/const tools = <>\{<UndoRedo \/>\}\{compact \? x : ways\}<\/>;/.test(card), 'the X joins Undo and Redo in the head on a phone (and, folded on a desktop, with Story and What to graph)');
   assert.ok(/<header className="bt-tabs">\{seg\}\{x\}<\/header>/.test(card), 'beside the chart, the side column\'s head holds the switch and the X');
   assert.ok(!/raised|bt-foot|bt-done|bt-sidefoot|useSheetSwipe|BT\.done/.test(card), 'no raised sheet, no foot pair, no Done beside the X');
   // (What to graph keeps the standard row height on a phone and scrolls in its pane: owner, 24 Nov)
