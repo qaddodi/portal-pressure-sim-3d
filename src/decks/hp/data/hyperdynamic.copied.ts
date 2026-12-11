@@ -97,7 +97,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Cirrhosis",
    "site": "sin",
-   "title": "Cirrhosis causes arterial vasodilation",
+   "title": "What happens to the arteries in cirrhosis?",
    "line": "Nitric oxide and other vasodilators dilate the arteries. A year later, the heart rate is {hr} and the cardiac output {co}, yet the blood pressure has fallen to {map}.",
    "notes": "Both the splanchnic and the systemic arteries are affected, and they also respond less to vasoconstrictors. The baroreflex drives the faster heart rate; this is the hyperdynamic circulation that AASLD describes once portal hypertension is clinically significant. In the flow view, the figure shows a higher flow through the dilated splanchnic arteries. (AASLD 2024.)",
    "ask": [
@@ -128,9 +128,9 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Cirrhosis",
    "site": "sin",
-   "title": "A higher cardiac output, a lower systemic vascular resistance",
+   "title": "Is the heart failing?",
    "line": "The cardiac output rises to {co}, yet the blood pressure is {map}. A higher flow at a lower pressure means the systemic vascular resistance has fallen by even more.",
-   "notes": "Rearranged, SVR = MAP ÷ CO: {map:mean@rest} ÷ {co@rest} in health, and {map:mean} ÷ {co} in this case, roughly a third lower. The same pattern marks vasodilation in sepsis or pregnancy, and it is the opposite of heart failure, with its low output and vasoconstriction. Both values can still be within their normal ranges (4 to 8 L/min, and a MAP {fact:map.ge-65-mmhg}): what counts is the change from baseline, not a cut-off.",
+   "notes": "Rearranged, SVR = MAP ÷ CO: {map:mean@rest} ÷ {co@rest} in health, and {map:mean} ÷ {co} in this case, roughly a third lower. The same pattern marks vasodilation in sepsis or pregnancy, and it is the opposite of heart failure, with its low output and vasoconstriction. Both values can still be within their normal ranges (4 to 8 L/min, and a MAP {fact:map.ge-65-mmhg}): what counts is the change from baseline, not a cut-off. The heart is not spared. Cirrhotic cardiomyopathy, a latent mix of reduced contractility, diastolic dysfunction and a prolonged QT interval, shows under strain, as at TIPS insertion or transplantation (Møller and Henriksen, J Hepatol 2010). The model's heart has no such dysfunction: its high output comes from the vasodilation alone.",
    "ask": [
     "A patient with cirrhosis has a MAP of 75 mmHg and a cardiac output of 7 L/min. Is the heart failing?",
     "No. An output above that of health with a low MAP means a low systemic vascular resistance (SVR): the hyperdynamic circulation."
@@ -153,9 +153,9 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Cirrhosis",
    "site": "sin",
-   "title": "Arterial underfilling drives renal sodium retention",
+   "title": "Why does the blood volume rise?",
    "line": "Dilated arteries are sensed as underfilled, so the kidneys retain sodium and water. The blood volume reaches {bv}, and ascites begins to accumulate.",
-   "notes": "The fall in effective arterial blood volume activates the renin–angiotensin–aldosterone system, the sympathetic nervous system and vasopressin. The plasma volume expands, yet the arteries stay underfilled, because the extra volume sits in the dilated splanchnic circulation and leaks into the peritoneal cavity. At the end stage, renal vasoconstriction produces hepatorenal syndrome (AASLD 2024, Figure 2). The model raises the blood volume with the disease; it does not model the kidneys.",
+   "notes": "The fall in effective arterial blood volume activates the renin–angiotensin–aldosterone system, the sympathetic nervous system and vasopressin. The plasma volume expands, yet the arteries stay underfilled, because the extra volume sits in the dilated splanchnic circulation and leaks into the peritoneal cavity. At the end stage, renal vasoconstriction produces hepatorenal syndrome (AASLD 2024, Figure 2). In the model the kidney does retain sodium: its urine sodium and renin follow the arterial pressure and, in cirrhosis, the sinusoidal pressure gradient, and the blood volume on this slide is the result. The Kidney tab of the Tests card shows both.",
    "ask": [
     "Why does the blood volume rise in cirrhosis although the arteries seem underfilled?",
     "The kidneys retain sodium and water in response to the low effective arterial blood volume, but the extra fluid sits in the dilated splanchnic circulation and the peritoneal cavity."
@@ -192,9 +192,9 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "Cirrhosis",
    "site": "sin",
-   "title": "Splanchnic vasodilation keeps the portal pressure high",
+   "title": "What keeps the portal pressure up?",
    "line": "Dilated splanchnic arteries increase inflow into the [portal vein](pv) and keep its pressure at {pv}. Splanchnic vasoconstriction lowers it, as nonselective beta-blockers do.",
-   "notes": "The slider sets the splanchnic arteriolar tone. Portal pressure is portal inflow × the resistance it meets. Intrahepatic resistance rises first, in the fibrotic liver; once the gradient reaches about {fact:gradient.reachesabout-10-mmhg}, collaterals and splanchnic vasodilation follow, and the extra inflow raises the pressure further (AASLD 2024, Figure 2). On the chart, the lower panel shows the splanchnic arterial inflow and the portal pressure rising together from healthy, and dragging the slider moves a ring off the last state. That arterial inflow is not portal vein flow; in advanced cirrhosis much of it bypasses the liver through collaterals, so the portal vein can carry less while the inflow rises.",
+   "notes": "The slider sets the splanchnic arteriolar tone. Portal pressure is portal inflow × the resistance it meets. Intrahepatic resistance rises first, in the fibrotic liver; once the gradient reaches about {fact:gradient.reachesabout-10-mmhg}, collaterals and splanchnic vasodilation follow, and the extra inflow raises the pressure further (AASLD 2024, Figure 2). On the chart, the lower panel shows the splanchnic arterial inflow and the portal pressure rising together from healthy, and dragging the slider moves a ring off the last state. That arterial inflow is not portal vein flow; in advanced cirrhosis much of it bypasses the liver through collaterals, so the portal vein can carry less while the inflow rises. Beta-blockers act on a circulation that is already vasodilated: Baveno VIII advises reducing or stopping carvedilol and the other NSBBs when the systolic pressure stays {fact:carvedilol.hold.sbp} or the MAP {fact:carvedilol.hold.map}, or in HRS-AKI (4.6), and restarting them once HRS-AKI has resolved or the pressure has recovered (4.7).",
    "ask": [
     "Two factors determine the portal pressure. Name them.",
     "The resistance to portal flow (the liver and the collaterals) and the portal inflow from the splanchnic arteries."
@@ -223,7 +223,7 @@ const DECK_DATA: CopiedDeck = {
    "vignette": "A 49-year-old woman with MASH cirrhosis has ascites controlled on spironolactone and furosemide, large esophageal varices and a serum albumin of 2.3 g/dL. She couldn’t tolerate a beta-blocker.",
    "kicker": "Hemorrhage",
    "site": "sin",
-   "title": "Blood volume contributes to the portal pressure",
+   "title": "Does blood volume matter to the portal pressure?",
    "line": "The blood volume is {bv}, and the [portal vein](pv) pressure is {pv}. Volume that expands the circulation expands the portal system too.",
    "notes": "Cirrhosis dilates the splanchnic and systemic arteries, and the kidneys retain sodium and water to fill them, so the blood volume is larger than in health. The portal pressure depends on intrahepatic resistance and on portal inflow. Volume changes the second.",
    "ask": [
@@ -255,7 +255,7 @@ const DECK_DATA: CopiedDeck = {
    "tick": "1 L loss",
    "kicker": "Hemorrhage",
    "site": "sin",
-   "title": "A 1 L blood loss lowers the portal pressure",
+   "title": "A liter of blood loss",
    "line": "A 1 L blood loss lowers the blood pressure to {map} and raises the heart rate to {hr}. Less volume means less portal inflow: the portal pressure falls to {pv}.",
    "notes": "Blood loss also lowers the cardiac output, and pressures fall along the whole portal system. The heart rate and the arterial pressure show the loss first; the hemoglobin lags for hours, until fluid shifts into the vessels (the {talk:variceal-bleed} talk shows this beat by beat, with the transfusion target of {fact:hb.transfuse.target}). A healthy circulation tolerates the same 1 L better, because its arteries can still constrict.",
    "ask": [
@@ -318,7 +318,7 @@ const DECK_DATA: CopiedDeck = {
    "tick": "Eight units",
    "kicker": "Hemorrhage",
    "site": "sin",
-   "title": "Overtransfusion raises the portal pressure",
+   "title": "Transfusing a bleeding patient",
    "line": "Eight units of red cells overshoot her starting volume and raise the portal pressure to {pv}, above the prebleed {pv@full}. The hemoglobin target is {fact:hb.transfuse.target}.",
    "caveat": "Eight units at once is more than anyone gives, to make the overshoot plain.",
    "notes": "This is why transfusion in variceal hemorrhage is restrictive, starting at a hemoglobin {fact:hemoglobin.lt-7-gdl}. In cirrhosis the dilated splanchnic circulation takes up the extra volume, and in the trials a liberal target brought more rebleeding and more deaths. The rise above the prebleed level comes from work in portal hypertensive animals (Kravetz). Plasma given to correct coagulation tests adds volume of its own. Eight units is deliberately more than anyone would give, and the chart's blood volume ends above baseline. The heart rate settles below baseline, a sign of volume overload. In patients the overshoot is smaller and builds over hours; the model compresses it to show its direction. Patients with cardiovascular disease or ongoing massive hemorrhage may need more. (Baveno VIII 5.4.)",

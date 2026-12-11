@@ -61,3 +61,7 @@ His earlier words on the same feature: "Add this to inside the lobule slide deck
 ## His words, 8 Dec 2026 5:26 PM ET (iPhone screenshot of Voronoi: the lobule sharp, nothing round it)
 - "Still can't see unfocused ones in voronoi".
 - Root cause: the Voronoi cells' mesh was made lazily (3be7a1e0f) and asked "has a position attribute?" to know whether it was built. The warm-up (materials/warm.ts primeForCompile) gives every empty geometry an empty position attribute, so the answer was always yes and the cells were never built: 0 vertices drawn where 5,832 belong, while the regular field left that place to them. Fixed by asking `geometryFilled` (scene/geometry-filled.ts, vertex count > 0); tests/lazy-geometry-primed.test.ts primes the lobule as the app does and checks every cell vertex is drawn. No other part asks the old question.
+
+
+## 11 Dec 2026, deck review (his approval of the lighter edits to ten decks, relayed by the coordinator)
+- Inside the lobule: "The lobule can be drawn three ways" and the Voronoi slide moved to the end of the talk, after the summary, as optional slides (kicker "Optional"). Buttons, units, cameras and the study rows are unchanged. The Voronoi slide's title is now the question "Is the lobule really a hexagon?". The positions in the traits above (slides 4 and 5, after the zones slide) are superseded.
