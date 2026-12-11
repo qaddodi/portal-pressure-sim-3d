@@ -29,7 +29,8 @@
     "export:lectures": "node scripts/export-lectures.mjs",
     "layout-check": "node scripts/layout-check.mjs",
     "look:serve": "node scripts/look-serve.mjs",
-    "look:diff": "node scripts/look-diff.mjs"
+    "look:diff": "node scripts/look-diff.mjs",
+    "spoiler-check": "node scripts/spoiler-check.mjs"
   },
   "author": "Mohammad Almeqdadi, MD",
   "license": "UNLICENSED",
