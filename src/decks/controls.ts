@@ -46,7 +46,8 @@ export function sliderStops(w: Pick<WhatIf, 'min' | 'max' | 'step'>, n = 5): num
 }
 export type Scale = 'anatomy' | 'lobule' | 'sinusoid';
 export interface SlideControls {
-  compare?: { opts: CompareOpt[]; name: string };
+  /** `noun`: the short caption over the row, what the buttons change (decks/overlay/choice-nouns.ts, owner 11 Dec 2026) */
+  compare?: { opts: CompareOpt[]; name: string; noun?: string };
   whatIf?: WhatIf;
   /** the scale pill: the scales offered, the slide's own first, and the camera each lands on (a lobule camera name, or the anatomy's region) */
   scales?: { own: Scale; list: Scale[]; cam: Partial<Record<Scale, string>> };
@@ -63,6 +64,10 @@ const ownGain = (s: CopiedSlide): number => ((s.params as { nsbbGain?: number } 
 const rec = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
 function compareOf(s: CopiedSlide): SlideControls['compare'] {
+  const row = compareRow(s);
+  return row && typeof s.compareNoun === 'string' ? { ...row, noun: s.compareNoun } : row;
+}
+function compareRow(s: CopiedSlide): SlideControls['compare'] {
   if (s.response === true) {
     // (a slide may carry its own three gains, solved for the falls the buttons stand for, and a line for a button: decks/overlay/controls.ts)
     const gains = Array.isArray(s.responseGains) && s.responseGains.length === NSBB_LEVELS.length ? (s.responseGains as number[]) : NSBB_LEVELS.map((l) => l.gain);

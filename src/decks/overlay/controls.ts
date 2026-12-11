@@ -9,6 +9,7 @@
 import type { CopiedDeck } from '../hp/types.ts';
 import { expandFactsIn } from '../../clinical/expand.ts';
 import { fact } from '../../clinical/facts.ts';
+import { CHOICE_NOUNS } from './choice-nouns.ts';
 
 type Loose = Record<string, any>;   // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -85,7 +86,7 @@ const NOTES: Readonly<Record<string, { from: string; to: string }>> = {
 /** The deck with the control changes laid on a copy (the loaded module is never changed). A slide or a button that is not there is left alone. */
 export function amendControls(deck: CopiedDeck): CopiedDeck {
   const mine = (k: string) => k.startsWith(`${deck.id}/`);
-  if (![...Object.keys(RESPONSE), ...Object.keys(RESPONSE_RULE), ...Object.keys(BUTTON_DAYS), ...NO_COMPARE, ...Object.keys(NOTES)].some(mine)) return deck;
+  if (![...Object.keys(RESPONSE), ...Object.keys(RESPONSE_RULE), ...Object.keys(BUTTON_DAYS), ...NO_COMPARE, ...Object.keys(NOTES), ...Object.keys(CHOICE_NOUNS)].some(mine)) return deck;
   const d = JSON.parse(JSON.stringify(deck)) as CopiedDeck, slides = d.slides as Loose[];
   const by = (key: string): Loose | undefined => (mine(key) ? slides.find((s) => s.id === key.slice(deck.id.length + 1).split('/')[0]) : undefined);
   for (const [k, r] of Object.entries(RESPONSE)) {
@@ -102,6 +103,8 @@ export function amendControls(deck: CopiedDeck): CopiedDeck {
     if (o) { o.days = b.days; o.label = b.label; }
   }
   for (const k of NO_COMPARE) { const s = by(k); if (s) delete s.compare; }
+  // the noun over a row of choices (owner, 11 Dec 2026, B3): a field of the slide, read by controls.ts compareOf into the row's own data
+  for (const [k, n] of Object.entries(CHOICE_NOUNS)) { const s = by(k); if (s && (s.compare || s.response === true)) s.compareNoun = n; }
   for (const [k, n] of Object.entries(NOTES)) { const s = by(k); if (s && typeof s.notes === 'string') s.notes = s.notes.replace(n.from, n.to); }
   return d;
 }
