@@ -3,7 +3,7 @@
 Built 11 Dec 2026 from his word "for 1, 2, 3, 6 ... build and suggest using them" on the deck review's feature 5 and its mock 05 (/mnt/project-files/deck-review-11dec/mocks/05-history-predict.png, the left and middle cards).
 **Not on any slide yet and no deck changed**: he picks the slides from the suggested list. This sheet records the build, not an approved look; the traits below are the mock's, and anything the mock did not draw is marked.
 
-Code: `src/decks/study.ts` (the record and its rule), `src/ui/charts/study/` (model, frame, card, gallery entry), `src/ui/cards/StudyAsk.tsx` and `study-of.ts` (the question card's lead-in), `InteractControls.tsx` (the reveal), `app-11-deck-visuals.css` (`.pz-study-ask`). Test: `tests/study-card.test.ts`. Author guide: "A paper on a slide" in docs/deck-authoring.md.
+Code: `src/decks/study.ts` (the record and its rule), `src/ui/charts/study/` (model, frame, card; the gallery specimen is in registry.ts), `src/ui/cards/StudyAsk.tsx` and `study-of.ts` (the question card's lead-in), `InteractControls.tsx` (the reveal), `app-11-deck-visuals.css` (`.pz-study-ask`). Test: `tests/study-card.test.ts`. Author guide: "A paper on a slide" in docs/deck-authoring.md.
 
 Traits:
 - **One record, written once** on the slide's `tool`: `{ kind: 'study', authors, year, journal, who, counted, found, limit, where, pmid? }`. Every place that shows the paper reads it from there; nothing about a paper is typed twice.

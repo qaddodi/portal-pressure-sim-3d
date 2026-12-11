@@ -35,7 +35,8 @@ import { rankedRows } from './ranked/model.ts';
 import { menuEntry } from './menu/entry.ts';
 import { scoresEntry } from './scores/entry.ts';
 import { lobuleEntry } from './lobule/entry.ts';
-import { studyEntry } from './study/entry.ts';
+import { studyFrame } from './study/frame.ts';
+import type { Study } from '../../decks/study.ts';
 
 /** A smooth made-up time-lapse for a gallery specimen: [day, a, b] rows rising (or falling) along an ease. Specimens show a look, not a patient. */
 const specimenTrail = (days: number, a: [number, number], b: [number, number]) => Array.from({ length: 61 }, (_, i) => { const t = i / 60, e = t * t * (3 - 2 * t); return [days * t, a[0] + (a[1] - a[0]) * e, b[0] + (b[1] - b[0]) * e]; });
@@ -59,6 +60,11 @@ const pairSpecimen = (ids: [string, string], label: string, o: PairOpts = {}): S
   id: `${ids.join('-')}${o.rows ? '-rows' : o.ask ? '-ask' : ''}`, label, build: (c) => pairFrame(TRIALS[ids[0]]!, TRIALS[ids[1]]!, c, o),
 });
 const trialSpecimen = (id: string, fit: Fit | null, label: string): Specimen => ({ id: `${id}${fit ? '-' + fit.verdict : ''}`, label, build: (c) => trialFrame(TRIALS[id]!, fit, c) });
+
+const STUDY_SPECIMEN: Study = {
+  authors: 'Specimen', year: 2000, journal: 'Journal of Examples', who: 'A made-up group of 100 people, to show the card.', counted: 'A made-up count, over a made-up year.',
+  found: 'A made-up finding, with one number in it: 42.', limit: 'A made-up limit, so the card shows where one goes.', where: 'Nowhere in particular.',
+};
 
 export interface Specimen { id: string; label: string; build(c: ChartCtx): Frame }
 export interface ChartKind {
@@ -123,7 +129,9 @@ export const CHARTS: ChartKind[] = [
   menuEntry,
   scoresEntry,
   lobuleEntry,
-  studyEntry,
+  // (the specimen is a made-up paper, so the gallery shows a look and never a claim)
+  { kind: 'study', what: 'A paper: year, journal, who was studied, what was counted, what was found, the limit and where', slides: 0, status: 'done',
+    specimens: [{ id: 'paper', label: 'A made-up paper (specimen words)', build: (c) => studyFrame(STUDY_SPECIMEN, c) }] },
 ];
 
 export const chartScore = () => ({ done: CHARTS.filter((c) => c.status === 'done').length, of: CHARTS.length });
