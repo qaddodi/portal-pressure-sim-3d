@@ -19,14 +19,14 @@ export function pairOf(ids: unknown): [Trial, Trial] | null {
 /** The short name of each, for the card's heading ("ANSWER and ATTIRE"). */
 export const pairTitle = (ids: unknown): string => { const p = pairOf(ids); return p ? `${p[0].short} and ${p[1].short}` : 'Two trials'; };
 
-/** What a cell holds: plain lines, and the arms' shares (a share in the weight of a result, then the arm's name). */
-type Cell = ({ t: string; look: string } | { share: string; arm: string } | { gap: true })[];
+/** What a cell holds: plain lines, and the arms' shares (drawn "77% vs 66%" on one line, in the weight of a result; the Treatment row above names the arms in the same order). */
+type Cell = ({ t: string; look: string } | { shares: { share: string; arm: string }[] } | { gap: true })[];
 interface Row { label: string; a: Cell; b: Cell }
 
 const text = (s: string): Cell => [{ t: s, look: 'trial.v' }];
 /** Found: each arm's share and name, then the result in the card's own words. A trial with no result per arm (MACHT) says its big words first. */
 function foundOf(t: Trial): Cell {
-  const out: Cell = t.arms.map((a) => ({ share: `${a.rate}%`, arm: a.label }));
+  const out: Cell = t.arms.length ? [{ shares: t.arms.map((a) => ({ share: `${a.rate}%`, arm: a.short ?? a.label })) }] : [];
   if (t.card.big) out.push({ t: t.card.big, look: 'trial.eff' });
   if (t.arms.length) out.push({ gap: true });
   out.push({ t: t.card.result, look: 'trial.v' });
@@ -47,6 +47,22 @@ export function pairRows(a: Trial, b: Trial, extra: readonly PairRow[] = []): Ro
   ];
 }
 
+/** Words cut into lines, a parenthesis kept whole ("(hazard ratio for death 0.62)") where it fits the column by itself, else its last two words. */
+function wrapKeep(text: string, w: number, f: number, wt: number, meas: Measure): string[] {
+  // (a parenthesis too wide for the column keeps at least its number with the word before it: "death 0.62)")
+  const tie = (g: string) => g.replace(/ /g, '\u00A0');
+  const glued = text.replace(/\([^)]*\)/g, (g) => (meas(g, f, wt) <= w ? tie(g) : g.replace(/(\S+) (\S+)$/, (_m, x: string, y: string) => tie(`${x} ${y}`))));
+  const lines: string[] = [];
+  let cur = '';
+  for (const word of glued.split(' ').filter(Boolean)) {
+    const next = cur ? `${cur} ${word}` : word;
+    if (!cur || meas(next, f, wt) <= w + 1e-6) cur = next;
+    else { lines.push(cur); cur = word; }
+  }
+  if (cur) lines.push(cur);
+  return lines.map((l) => l.replace(/\u00A0/g, ' '));
+}
+
 /** The card at width W and base type size f. The label column stands beside the two columns where each keeps 12 em; on a narrower card each label is over its row's words. */
 export function pairLayout(a: Trial, b: Trial, W: number, f: number, meas: Measure, { ask, rows: extra = [] }: PairOpts = {}): TrialLayout {
   const texts: TText[] = [], rects: TRect[] = [];
@@ -62,14 +78,20 @@ export function pairLayout(a: Trial, b: Trial, W: number, f: number, meas: Measu
     let y = y0;
     for (const it of c) {
       if ('gap' in it) y += f * 0.35;
-      else if ('share' in it) {
-        const sw = mt(it.share, 'trial.eff') + f * 0.7;
-        say(x, y + px('trial.eff'), it.share, 'trial.eff');
-        const L = wrapWords(it.arm, Math.max(f * 4, cw - sw), px('trial.v'), wt('trial.v'), meas, Infinity);
-        L.forEach((l, i) => say(x + sw, y + px('trial.eff') + i * lh('trial.v'), l, 'trial.v'));
-        y += Math.max(lh('trial.eff'), L.length * lh('trial.v'));
+      else if ('shares' in it) {
+        // (the shares are one line, never broken: "29.7% vs 30.2%"; where the line is wider than its column, one share to a line, each with its arm's short name where that fits)
+        const one = it.shares.map((x) => x.share).join(' vs ');
+        if (mt(one, 'trial.eff') <= cw) { say(x, y + px('trial.eff'), one, 'trial.eff'); y += lh('trial.eff'); }
+        else {
+          for (const a of it.shares) {
+            const sw = mt(a.share, 'trial.eff') + f * 0.7;
+            say(x, y + px('trial.eff'), a.share, 'trial.eff');
+            if (sw + mt(a.arm, 'trial.v') <= cw) say(x + sw, y + px('trial.eff'), a.arm, 'trial.v');
+            y += lh('trial.eff');
+          }
+        }
       } else {
-        const L = wrapWords(it.t, cw, px(it.look), wt(it.look), meas, Infinity);
+        const L = wrapKeep(it.t, cw, px(it.look), wt(it.look), meas);
         L.forEach((l, i) => say(x, y + px(it.look) + i * lh(it.look), l, it.look));
         y += L.length * lh(it.look);
       }
@@ -106,7 +128,7 @@ export function pairLayout(a: Trial, b: Trial, W: number, f: number, meas: Measu
 }
 /** The card's spoken form: both trials, row by row. */
 export function pairWords(a: Trial, b: Trial, { ask, rows: extra = [] }: PairOpts = {}): string {
-  const say = (c: Cell) => c.flatMap((x) => ('gap' in x ? [] : ['share' in x ? `${x.arm} ${x.share}` : x.t])).join('; ');
+  const say = (c: Cell) => c.flatMap((x) => ('gap' in x ? [] : ['shares' in x ? x.shares.map((a) => `${a.arm} ${a.share}`).join(', ') : x.t])).join('; ');
   const body = pairRows(a, b, extra).map((r) => `${r.label}: ${a.short}, ${say(r.a)}. ${b.short}, ${say(r.b)}.`).join(' ');
   return `${a.short} and ${b.short}, side by side. ${trialSource(a)}; ${trialSource(b)}. ${body}${ask ? ` ${ask}` : ''}`;
 }

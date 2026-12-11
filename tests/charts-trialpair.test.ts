@@ -46,6 +46,7 @@ test('the two columns hold the same rows: each row label once, and each trial\'s
       for (const t of [A, B]) {
         for (const x of t.card.patients.split(' ')) assert.ok(words.includes(x), `${t.id} at ${w}: "${x}" of Patients is missing`);
         for (const arm of t.arms) assert.ok(words.includes(`${arm.rate}%`), `${t.id} at ${w}: ${arm.rate}% missing`);
+        if (t.arms.length === 2) assert.ok(words.includes(t.arms.map((x) => `${x.rate}%`).join(' vs ')) || t.arms.every((x) => words.includes(`${x.rate}%`)), t.id);
         assert.ok(words.includes(`${t.journal} ${t.year}`), `${t.id}: the source`);
       }
       assert.ok(!/\bmodel/i.test(words), 'the card never says "the model"');
@@ -97,4 +98,21 @@ test('the card mounts for real (Vite SSR + react-dom/server, as tests/ascites-pa
     const { hasToolChart } = await server.ssrLoadModule('/src/decks/charts.ts');
     assert.equal(hasToolChart({ tool: { kind: 'trialpair', ids: ['answer', 'attire'] } }), true);
   } finally { await server.close(); }
+});
+
+test('Mohammad, 11 Dec: the shares and the ratio never go to a new line: "77% vs 66%" is one text, a parenthesis stays whole where it fits, and its number never stands alone', () => {
+  const { measure: m } = { measure };
+  for (const [a, b] of [...pairs, ['answer', 'cavarly'], ['tripathi', 'shah']] as [string, string][]) for (const w of [300, 330, 372, 440, 520]) {
+    const A = TRIALS[a]!, B = TRIALS[b]!, L = pairLayout(A, B, w, 13, m);
+    for (const t of [A, B]) {
+      if (t.arms.length !== 2) continue;
+      const line = t.arms.map((x) => `${x.rate}%`).join(' vs ');
+      assert.equal(L.texts.filter((x) => x.t === line).length >= 1, true, `${t.id} at ${w}: "${line}" is not on one line`);
+    }
+    // (a parenthesis in a result is on one line wherever it fits its column on its own)
+    for (const t of [A, B]) {
+      const paren = /\([^)]*\)/.exec(t.card.result)?.[0];
+      if (paren) assert.ok(L.texts.some((x) => x.t.includes(paren)) || L.texts.some((x) => x.t.includes(paren.split(' ').slice(-2).join(' '))), `${t.id} at ${w}: "${paren}" has its number on a line of its own`);
+    }
+  }
 });
