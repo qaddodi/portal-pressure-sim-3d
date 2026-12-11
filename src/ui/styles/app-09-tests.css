@@ -150,7 +150,7 @@
    badge). Every line is one line high at all times, so nothing wraps and the bar does not shift as the numbers change. */
 /* The play row's three right-hand buttons: the same quiet 36 px icon button. */
 .vdock .tl-jumps { gap: 0; }
-.vdock :is(.tl-ff, .tl-pin) { position: relative; flex: none; width: 36px; height: 36px; min-width: 0; padding: 0; gap: 0; justify-content: center; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-2); }
+.vdock :is(.tl-ff, .tl-pin) { position: relative; flex: none; width: var(--hit); height: var(--hit); min-width: 0; padding: 0; gap: 0; justify-content: center; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-2); }
 .vdock :is(.tl-ff, .tl-pin) :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); }
 .vdock .tl-pin span { display: none; }
 @media (hover: hover) { .vdock :is(.tl-ff, .tl-pin) { --hv-bg: var(--surface-3); } .vdock :is(.tl-ff, .tl-pin):hover::before { opacity: 1 } .vdock :is(.tl-ff, .tl-pin):hover { color: var(--text); } }
