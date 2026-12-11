@@ -10,6 +10,7 @@ import { PROCEDURE_PLAYS } from '../src/scene/procedures/plays.ts';
 import { LENS_IDS } from '../src/scene/lenses/model.ts';
 import { CHARTS } from '../src/ui/charts/registry.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';
+import { isNwDeck } from '../src/decks/nw/raw.ts';
 
 const BATCHES = new Set(['S1', 'S2', 'S3', 'B3', 'B5', 'B6', 'B7', 'B8', 'B10', 'B11', 'B12', 'B13b']);
 const decks = new Map<string, Awaited<ReturnType<typeof loadSource>>>();
@@ -18,7 +19,7 @@ for (const id of SOURCE_IDS) decks.set(id, await loadSource(id));
 test('every slide of every deck needs only features somebody owns, and each one has landed', () => {
   let n = 0;
   for (const [id, d] of decks) for (const s of d.slides) {
-    n++;
+    if (!isNwDeck(id)) n++;   // (the count below is the copied talks'; a talk written in 3D, src/decks/nw/, pins its own slides in its own test)
     const r = readiness(s);
     assert.deepEqual(r.unowned, [], `${id}/${s.id} needs a feature nobody owns`);
     assert.deepEqual(r.open.map((f) => f.id), [], `${id}/${s.id} waits on a feature`);

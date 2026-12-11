@@ -1,6 +1,6 @@
 # Writing a deck for the 3D app
 
-One way to author a slide, whoever you are and whichever deck it is in. The built-in decks (40 of them), a script you build in the app, and a deck file you import all play through the
+One way to author a slide, whoever you are and whichever deck it is in. The built-in decks (40 of them, and the talks written in 3D), a script you build in the app, and a deck file you import all play through the
 same path and can use the same fields. If a field works on one slide it works on every slide.
 
 This page is checked against the code: `tests/deck-author-guide.test.ts` reads its tables and fails when a field, registry value, API or file it names is not the real one, so edit the page and the code together.
@@ -143,6 +143,21 @@ One record of seven plain facts, written once on the slide's `tool` (`src/decks/
 `pmid` is the PubMed number the facts were read against; it is kept for the next reader and not drawn. Never write a paper's number from memory: read the abstract, and put its PubMed number on the record.
 
 **A new way of asking is a new `commit` kind in `interact.ts` and one branch in `src/ui/cards/InteractControls.tsx`. It is never a new slide field.**
+
+## Adding a talk written in 3D
+
+A talk with no 2D deck behind it (the first, 11 Dec 2026: The first paracentesis) is one file in `src/decks/nw/`, a deck in the same shape as the copied ones, played by the same path. Six places agree:
+
+| Touch | Where |
+|---|---|
+| the deck | `src/decks/nw/<id>.ts`, exported through `expandFactsIn` |
+| its loader | `NW_LOADERS` in `src/decks/nw/raw.ts` |
+| its menu row and topic | `UI.decks` and a topic of `UI.topics` in `src/ui/strings.generated.ts`; its heading in `SECTIONS` (`src/ui/menu/library.ts`) |
+| its say lines | `src/decks/nw/say.ts` |
+| its slide count | `node scripts/gen-slide-counts.mjs` |
+| its own test | `tests/<id>.test.ts`: its slide count, its asks, and that every card mounts |
+
+The deck counts in the tests read `40 + NW_IDS.length`, so a new talk changes no other test's number.
 
 ## Adding a slide to a built-in deck
 

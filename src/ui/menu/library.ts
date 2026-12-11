@@ -29,7 +29,7 @@ export const SECTIONS: readonly { topic: string; label: string; ids: readonly st
   { topic: 'vascular', label: 'Vascular liver disease', ids: ['prehepatic', 'meso-rex', 'ncph', 'budd-chiari', 'outflow'] },
   { topic: 'treatment', label: 'Treatment', ids: ['treatment', 'gastric-varices', 'albumin', 'kidney', 'tips-doppler'] },
   { topic: 'special', label: 'Special patients', ids: ['cause-treated', 'tipping', 'masld', 'pregnancy'] },
-  { topic: 'cases', label: 'Cases and trials', ids: ['where-resistance', 'choose-treatment', 'tips-candidacy', 'same-gradient', 'two-lesions', 'ten-years', 'landmark-trials'] },
+  { topic: 'cases', label: 'Cases and trials', ids: ['where-resistance', 'choose-treatment', 'tips-candidacy', 'same-gradient', 'two-lesions', 'ten-years', 'landmark-trials', 'first-tap'] },
 ];
 
 /** The menu's Present list: the core path first, then each heading's talks, each talk that plays here once. */

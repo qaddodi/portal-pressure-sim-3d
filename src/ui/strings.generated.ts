@@ -1837,6 +1837,11 @@ export const UI = {
      "head": "Ascites"
     },
     {
+     "id": "first-tap",
+     "short": "The first paracentesis",
+     "head": "First paracentesis"
+    },
+    {
      "id": "encephalopathy",
      "short": "Encephalopathy and shunting",
      "head": "Encephalopathy"
@@ -2062,6 +2067,15 @@ export const UI = {
    "topic": "complications",
    "level": "core",
    "minutes": 18
+  },
+  {
+   "id": "first-tap",
+   "title": "The first paracentesis",
+   "short": "The first paracentesis",
+   "summary": "Six ascitic fluids, one at a time: work out the SAAG, place the fluid on the SAAG and protein map, then meet the patient behind it and the test that settled it.",
+   "topic": "complications",
+   "level": "advanced",
+   "minutes": 12
   },
   {
    "id": "budd-chiari",
