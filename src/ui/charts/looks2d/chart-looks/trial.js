@@ -41,8 +41,8 @@ export const TRIAL = {
   'trialfit.x': { base: { fill: 'none', stroke: tok('text-3'), width: 2, cap: 'round', join: 'round' } },
   'trialfit.t': word('trialfit.t', tok('text')),
   // The paper card (11 Dec, Mohammad's pick A: the numbers lead). The top line and the row labels are quiet small capitals; the first result is the accent, the next ones the card's second text colour
-  'study.top': { base: { weight: TYPE['study.top'][0], size: em(TYPE['study.top'][1]), fill: tok('text-3'), letterSpacing: own(0.1) } },
-  'study.lab': { base: { weight: TYPE['study.lab'][0], size: em(TYPE['study.lab'][1]), fill: tok('text-3'), letterSpacing: own(0.1) } },
+  'study.top': { base: { weight: TYPE['study.top'][0], size: em(TYPE['study.top'][1]), fill: tok('text-3'), letterSpacing: own(0.06) } },
+  'study.lab': { base: { weight: TYPE['study.lab'][0], size: em(TYPE['study.lab'][1]), fill: tok('text-3'), letterSpacing: own(0.06) } },
   'study.hero': { base: { weight: TYPE['study.hero'][0], size: em(TYPE['study.hero'][1]), fill: tok('accent'), letterSpacing: own(-0.015) } },
   'study.hero2': { base: { weight: TYPE['study.hero2'][0], size: em(TYPE['study.hero2'][1]), fill: tok('text-2'), letterSpacing: own(-0.015) } },
 };

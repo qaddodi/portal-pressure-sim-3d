@@ -1,6 +1,6 @@
 {
  "note": "Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.",
- "engine": "237965f7a7865a9ba6ba1e7891e681f0047122df",
+ "engine": "8a06daa7460f23d7f9112bccd3c01ef31c8a09f8",
  "author": "Mohammad Almeqdadi, MD",
  "credit": "© 2026 Mohammad Almeqdadi, MD",
  "numbers": {
@@ -384,7 +384,7 @@
   }
  ],
  "decks": {
-  "count": 40,
+  "count": 43,
   "core": 12
  },
  "talks": [
@@ -414,7 +414,9 @@
    "talks": [
     "Collaterals and varices",
     "Acute variceal bleeding",
+    "The first 72 hours of a variceal bleed",
     "Ascites and its treatment",
+    "The first paracentesis",
     "Encephalopathy and shunting"
    ]
   },
@@ -434,12 +436,12 @@
     "Postsinusoidal and posthepatic",
     "Inside the lobule",
     "Where is the resistance?",
-    "Reading varices",
+    "What the scope sees",
     "Gastric varices",
     "Decompensation and recovery",
     "Cirrhosis in pregnancy",
     "One patient, ten years",
-    "The kidney in cirrhosis",
+    "Same pressure, different kidney",
     "Carvedilol, start to stopping",
     "Albumin: when to give it",
     "Budd–Chiari syndrome",
@@ -452,6 +454,7 @@
     "Precipitants of decompensation",
     "A day in the portal vein",
     "Landmark trials replayed",
+    "How we learned PH",
     "Same gradient, different patient",
     "When the HVPG misleads",
     "Who should get a TIPS",

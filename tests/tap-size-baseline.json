@@ -536,10 +536,6 @@
   "ipad": 6,
   "mouse": 4
  },
- ".vdock :is(.tl-ff, .tl-hist, .tl-pin": {
-  "phone": 8,
-  "ipad": 8
- },
  ".vdock:not(.mini) .readouts .metric": {
   "phone": 22.5,
   "ipad": 22.5,

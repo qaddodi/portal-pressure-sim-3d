@@ -19,7 +19,7 @@ const NUMBERS: [string, RegExp, RegExp][] = [
   // (type ladder R5, 3 Dec 2026: speed's 12 px is the --t-cap role, tokens.css, checked below)
   ['speed is 44 px wide', /width: 44px; min-width: 44px/, /width: 44px; min-width: 44px; padding: 0 1px 0 0; font-size: var\(--t-cap\)/],
   ['play is 46 px wide', /\.ib\.play \{ width: 46px;/, /\.timeline \.tl-split \.ib\.play, \.vdock \.tl-split \.ib\.play \{ width: 46px;/],
-  ['jump, History and Compare are 36 px quiet icon buttons', /width: 36px; height: 36px; min-width: 0; padding: 0; gap: 0;/, /\.vdock :is\(\.tl-ff, \.tl-hist, \.tl-pin\) \{ position: relative; flex: none; width: 36px; height: 36px; min-width: 0; padding: 0; gap: 0;/],
+  ['jump, History and Compare are 36 px quiet icon buttons', /width: 36px; height: 36px; min-width: 0; padding: 0; gap: 0;/, /\.vdock :is\(\.tl-ff, \.tl-pin\) \{ position: relative; flex: none; width: var\(--hit\); height: var\(--hit\); min-width: 0; padding: 0; gap: 0;/],
   // (type ladder R5 second pass, 0e9131b6, 3 Dec 2026: the clock is the --t-lab role, 14 px on a Mac and iPad landscape; docs/approved/type.md)
   ['the clock is --t-lab, 600, at least 3.4em, right aligned', /\.tl-time \{ flex: none; min-width: 3\.4em; font: 600 14px/, /\.vdock \.tl-time \{ flex: none; min-width: 3\.4em; font-size: var\(--t-lab\); font-weight: 600; color: var\(--text-2\); text-align: right; \}/],
   // (the History count badge, .tl-hc, left with the History button and its dead rule with the dead-code sweep, 3 Dec 2026)

@@ -17,7 +17,7 @@ export function studyLayout(s: Study, W: number, f: number, meas: Measure): Stud
   const px = (look: string) => Math.max(MIN_WORD, TYPE[look]![1] * f), wt = (look: string) => TYPE[look]![0], lh = (look: string) => px(look) * 1.32;
   const mt = (t: string, look: string) => meas(t, px(look), wt(look));
   // (the small capitals are tracked out a tenth of their size a letter: measured so, or a long journal runs past the edge)
-  const TRACK = 0.1, tracked = (look: string): Measure => (t, size, weight) => meas(t, size, weight) + (look.startsWith('study.top') || look.startsWith('study.lab') ? TRACK * size * t.length : 0);
+  const TRACK = 0.06, tracked = (look: string): Measure => (t, size, weight) => meas(t, size, weight) + (look.startsWith('study.top') || look.startsWith('study.lab') ? TRACK * size * t.length : 0);
   const say = (x: number, y: number, t: string, look: string, anchor: TText['anchor'] = 'start') => texts.push({ x, y, t, look, anchor });
   let y = 0;
   /** Words wrapped to `w` from (x, y), each line at the look's line height; y moves below them. Returns the lines' count. */
