@@ -72,7 +72,7 @@
   "long-line": 9
  },
  "src/decks/hp/data/prehepatic.copied.ts": {
-  "long-line": 27
+  "long-line": 24
  },
  "src/decks/hp/regions.copied.ts": {
   "long-line": 2
@@ -85,7 +85,7 @@
   "long-line": 5
  },
  "src/decks/rw/copied/recompensation.ts": {
-  "long-line": 18
+  "long-line": 15
  },
  "src/decks/rw/copied/same-gradient.ts": {
   "long-line": 8
@@ -94,13 +94,13 @@
   "long-line": 18
  },
  "src/decks/rw/copied/stiffness.ts": {
-  "long-line": 19
+  "long-line": 18
  },
  "src/decks/rw/copied/ten-years.ts": {
   "long-line": 23
  },
  "src/decks/rw/copied/tipping.ts": {
-  "long-line": 13
+  "long-line": 10
  },
  "src/decks/rw/copied/tips-candidacy.ts": {
   "long-line": 11
@@ -495,7 +495,7 @@
   "long-line": 2
  },
  "src/ui/strings.generated.ts": {
-  "long-line": 14
+  "long-line": 13
  },
  "src/ui/talk/slide-instrument.generated.js": {
   "long-line": 1

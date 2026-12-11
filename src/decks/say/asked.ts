@@ -16,10 +16,10 @@ export const ASKED: Record<string, readonly string[]> = {
   'tips-complete': ['indications', 'gradient', 'he'],
   ascites: ['balance', 'hf', 'refractory'],
   encephalopathy: ['firstpass', 'trigger', 'relation'],
-  recompensation: ['cure', 'traps', 'relation'],
+  recompensation: ['cure', 'recomp', 'relation'],
   // more talks
   albumin: ['tap', 'trials', 'terli-alb'],
-  'budd-chiari': ['stent', 'shunt', 'alf'],
+  'budd-chiari': ['cause', 'stent', 'shunt'],
   'cause-treated': ['before', 'year2-lobule', 'relation'],
   'choose-treatment': ['a2-fluid', 'a4-grid', 'relation'],
   circuit: ['meal', 'parallel', 'relation'],

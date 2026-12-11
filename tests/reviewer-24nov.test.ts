@@ -237,7 +237,7 @@ test('no gauge, tile or chart axis prints a clinical ascites grade from a volume
   for (const f of ['../src/ui/tests/copied/dock-tiles.copied.js', '../src/ui/tests/copied/abdomen-slice.copied.js', '../src/ui/bigtime/frame.ts']) for (const w of words) assert.ok(!src(f).includes(`'${w}'`) && !src(f).includes('`' + w), `${f} ${w}`);
 });
 test('the suggestions Mohammad picked: PVT velocities by case, the embolization site, the Doppler velocities and the HVPG before and after in the words', () => {
-  assert.match(at(DECK_PREHEPATIC, 'anticoag-lumen').line, /who has a normal liver, the portal flow velocity is \{pvVel\}/); assert.match(at(DECK_PREHEPATIC, 'pvt-anticoag-lumen').line, /who has cirrhosis.*\{pvVel\}/);
+  assert.match(at(DECK_PREHEPATIC, 'anticoag').line, /normal liver the portal flow velocity is \{pvVel\}/); assert.match(at(DECK_PREHEPATIC, 'pvt-anticoag').line, /\{pvVel\}.*cirrhotic liver resists inflow/);
   assert.deepEqual(at(ENCEPHALOPATHY, 'embolize').mark, { edges: ['C6'], label: 'Embolized splenorenal shunt', kind: 'treat' }); assert.equal(TILE.he!.n, 'HE risk (model)');
   assert.match(at(TIPS_DOPPLER, 'backup').line, /\{pvVel\}.*\{pvVel@mpv\}.*\{pvVel@before\}/);
   assert.match(at(TREATMENT, 'carv-sin').line, /\{hvpg@target\} to \{hvpg\}/);

@@ -8,9 +8,9 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
  "level": "advanced",
  "title": "Budd–Chiari syndrome, step by step",
  "minutes": 11,
- "summary": "Budd–Chiari syndrome from diagnosis through the four steps of management (anticoagulation, angioplasty and stenting, TIPS or DIPS, and transplant), the choice of anticoagulant, assessment of response, acute liver failure and HCC surveillance.",
+ "summary": "Budd–Chiari syndrome from diagnosis and its causes through the four steps of management, the choice of anticoagulant, assessment of response, acute liver failure and HCC surveillance.",
  "objectives": [
-  "Describe how Budd–Chiari syndrome is diagnosed, and why biopsy is rarely needed",
+  "Describe how Budd–Chiari syndrome is diagnosed, why biopsy is rarely needed, and which causes to look for",
   "Name the four steps of management in order, and choose the anticoagulant",
   "Assess response, and manage acute liver failure"
  ],
@@ -97,13 +97,14 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "vignette": "A 34-year-old man with polycythemia vera has had 3 weeks of right upper quadrant pain and increasing abdominal girth. He has tender hepatomegaly.",
    "kicker": "What it is",
    "site": "post",
-   "title": "In Budd–Chiari syndrome, hepatic venous outflow is obstructed",
+   "title": "A man with polycythemia vera and a swollen abdomen",
    "line": "The [hepatic veins](hv) are occluded, so the liver is congested. Portal pressure rises to {pv}, and {asc} of ascites accumulates.",
    "notes": "Source: Baveno VIII 8.21 to 8.23. Budd–Chiari syndrome (BCS) is hepatic venous outflow obstruction at any level from the small hepatic veins to the cavoatrial junction (8.21), and it is the preferred name for any obstruction of the hepatic venous outflow tract (8.22). It is secondary when caused by extrinsic compression or by a tumor or parasite within the lumen, and primary otherwise (8.23). Vascular liver diseases in adults without cirrhosis often have more than one cause, which may be occult, so the workup is thorough (8.3). Here all three hepatic veins are occluded.",
    "ask": [
     "Where can the obstruction lie in Budd–Chiari syndrome?",
     "At any level from the small hepatic veins to the cavoatrial junction, where the IVC enters the right atrium (Baveno VIII 8.21)."
-   ]
+   ],
+   "caseQ": "What is the likely diagnosis, and where can the obstruction lie?"
   },
   {
    "id": "dx",
@@ -133,13 +134,39 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    ],
    "kicker": "What it is",
    "site": "post",
-   "title": "Imaging shows the obstruction, and biopsy is rarely needed",
+   "title": "How is it diagnosed?",
    "line": "Consider BCS in any acute, acute-on-chronic or chronic liver disease. Imaging that shows the obstructed vein or collaterals makes the diagnosis without biopsy. An enlarged [caudate lobe](caudate) supports it.",
    "notes": "Source: Baveno VIII 8.24 to 8.27. The presentation is highly variable (8.24). Collaterals count only when no hepatic vein is patent (8.25). A biopsy is reserved for suspected small hepatic vein disease when imaging finds no large vein obstruction (8.27). On Doppler the hepatic vein flow is absent or reversed. The caudate lobe drains straight into the IVC through its own short veins, so it is spared and hypertrophies, but its enlargement is not itself diagnostic. This is a clinical imaging sign, not a Baveno VIII statement.",
    "ask": [
     "When is a liver biopsy needed in suspected Budd–Chiari syndrome?",
     "Only when imaging does not show a large hepatic vein obstruction and small hepatic vein disease is suspected (Baveno VIII 8.27)."
-   ]
+   ],
+   "question": "How is Budd–Chiari syndrome diagnosed, and when is a liver biopsy needed?"
+  },
+  {
+   "id": "cause",
+   "cam": "liver",
+   "terms": [
+    "hv"
+   ],
+   "data": "tiles",
+   "tiles": [
+    "pv",
+    "asc"
+   ],
+   "key": [
+    "asc"
+   ],
+   "kicker": "What it is",
+   "site": "post",
+   "title": "What made his veins clot?",
+   "question": "He has polycythemia vera. Is the search for a cause finished?",
+   "line": "Causes are often several, some occult. Test for thrombophilia, antiphospholipid antibodies, JAK2 V617F (then CALR, marrow) and paroxysmal nocturnal hemoglobinuria; ask about hormones.",
+   "ask": [
+    "A man with polycythemia vera has Budd–Chiari syndrome. Is the search for a cause finished?",
+    "No. Adults without cirrhosis often have more than one cause, which may be occult, so the work-up is systematic and thorough (Baveno VIII 8.3)."
+   ],
+   "notes": "Source: Baveno VIII 8.3 (strong): in adults without cirrhosis, vascular liver diseases are often associated with more than one aetiological factor, which may be occult at presentation, and a comprehensive work-up is advised. The detail is the EASL 2016 guideline on vascular diseases of the liver: inherited and acquired thrombophilia (protein S, protein C, antithrombin, factor V Leiden, the prothrombin gene variant, and antiphospholipid antibodies, repeated later if positive); a myeloproliferative neoplasm (JAK2 V617F first, then CALR if it is negative, then bone marrow histology and a hematologist); paroxysmal nocturnal hemoglobinuria (PNH); autoimmune disorders. Oral contraceptives and pregnancy are risk factors, which is why Baveno VIII counsels women with vascular liver disease on non-oestrogen contraception (8.15). Finding one cause does not end the search, and the cause treated changes the plan: with a myeloproliferative neoplasm anticoagulation is indefinite and the neoplasm is treated. Here the case already carries polycythemia vera; the model does not simulate the cause."
   },
   {
    "id": "ladder",
@@ -168,17 +195,19 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
      "**Recanalization**, with or without a stent",
      "**TIPS**",
      "**Liver transplant**"
-    ]
+    ],
+    "verdict": "In acute liver failure, transplant is considered at once and a salvage TIPS is placed if possible (8.37)."
    },
    "kicker": "Stepwise management",
    "site": "post",
-   "title": "Management escalates through four steps, only as far as needed",
+   "title": "In what order is it treated?",
    "line": "Baveno VIII sets four steps in order: anticoagulation, recanalization, TIPS and liver transplant. Each is added only when the previous step is insufficient.",
-   "notes": "Source: Baveno VIII 8.31, 8.33, 8.34. Recanalization is by interventional radiology, with or without a stent (8.31). Short venous stenoses amenable to percutaneous recanalization are sought and treated (8.33). When medical management alone is insufficient and recanalization is not an option or has failed, TIPS is the next step (8.34). The next slides take the steps one at a time in the same patient.",
+   "notes": "Source: Baveno VIII 8.31, 8.33, 8.34. Recanalization is by interventional radiology, with or without a stent (8.31). Short venous stenoses amenable to percutaneous recanalization are sought and treated (8.33). When medical management alone is insufficient and recanalization is not an option or has failed, TIPS is the next step (8.34). Baveno VIII 8.37 (strong): a patient who presents with acute liver failure is considered for urgent liver transplant, and a salvage TIPS is placed if possible, regardless of listing; this is the last step, reached at once. The model does not simulate liver failure. The next slides take the steps one at a time in the same patient.",
    "ask": [
-    "In what order are the treatments for Budd–Chiari syndrome added?",
-    "Anticoagulation, recanalization with or without a stent, TIPS, then liver transplant (Baveno VIII 8.31)."
-   ]
+    "In what order are the treatments for Budd–Chiari syndrome added, and what is done in acute liver failure?",
+    "Anticoagulation, recanalization with or without a stent, TIPS, then liver transplant (Baveno VIII 8.31). In acute liver failure, transplant and a salvage TIPS (8.37)."
+   ],
+   "question": "In what order are the treatments for Budd–Chiari syndrome added?"
   },
   {
    "id": "anticoag",
@@ -216,13 +245,14 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "delta": "bcs",
    "kicker": "Stepwise management",
    "site": "post",
-   "title": "Start anticoagulation first and continue it long term",
+   "title": "Anticoagulation first",
    "line": "Start anticoagulation as soon as the diagnosis is made. In the model it lowers portal pressure to {pv}, but {asc} of ascites remains.",
    "notes": "Source: Baveno VIII 8.32, 8.10. Therapeutic anticoagulation is continued long term, including after a liver transplant (8.32). It should not be postponed to wait for endoscopic prophylaxis of variceal bleeding (8.10). In the model anticoagulation prevents thrombus extension but does not recanalize the three occluded veins, which is why the next step is angioplasty and stenting.",
    "ask": [
     "How long is anticoagulation continued in Budd–Chiari syndrome?",
     "Long term, and after a liver transplant too (Baveno VIII 8.32)."
-   ]
+   ],
+   "question": "How long is anticoagulation continued in Budd–Chiari syndrome?"
   },
   {
    "id": "agent",
@@ -254,13 +284,14 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    ],
    "kicker": "Stepwise management",
    "site": "post",
-   "title": "A DOAC may be used, with four exceptions",
+   "title": "Which anticoagulant?",
    "line": "Start with low-molecular-weight heparin (LMWH), then an oral agent. A DOAC may be used except in triple-positive antiphospholipid syndrome, pregnancy, Child–Pugh C or GFR <30 mL/min.",
    "notes": "Source: Baveno VIII 8.4 to 8.7, 8.10, 8.11. The type of vascular liver disease does not determine the anticoagulant (8.4). Unfractionated heparin is generally not recommended because of heparin-induced thrombocytopenia and is reserved for special situations, such as a GFR <30 mL/min or an upcoming invasive procedure. Both the LMWH start (8.5) and the DOAC exceptions (8.6) are weak recommendations. The plan is reviewed regularly (8.7). Band ligation can be performed without interrupting heparin or a vitamin K antagonist (8.11).",
    "ask": [
     "A pregnant woman with Budd–Chiari syndrome needs an oral anticoagulant. Is a DOAC the choice?",
     "No. Pregnancy is one of the four exceptions (Baveno VIII 8.6); LMWH is used instead (8.16)."
-   ]
+   ],
+   "question": "A pregnant woman with Budd–Chiari syndrome needs an oral anticoagulant. Is a DOAC the choice?"
   },
   {
    "id": "stent",
@@ -310,45 +341,14 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "delta": "bcs",
    "kicker": "Stepwise management",
    "site": "post",
-   "title": "Stenting one short stenosis can decompress the whole liver",
+   "title": "Is there a short stenosis to open?",
    "line": "A short stenosis amenable to angioplasty is sought. A right hepatic vein stent lowers portal pressure to {pv} and ascites to {asc}.",
-   "notes": "Source: Baveno VIII 8.33, 8.31. A short stenosis of a hepatic vein or the IVC is treated by angioplasty, usually with stenting, and anticoagulation is continued. In the model one patent hepatic vein can drain the whole liver, as here, and faster than in most patients.",
+   "notes": "Source: Baveno VIII 8.33, 8.31. A short stenosis of a hepatic vein or the IVC is treated by angioplasty, usually with stenting, and anticoagulation is continued. In the model one patent hepatic vein can drain the whole liver, as here, and faster than in most patients. In cross-section, two months on, the right hepatic vein is open through the stent.",
    "ask": [
     "After the diagnosis, what do you look for before a TIPS?",
     "Short venous stenoses amenable to percutaneous recanalization, with or without stenting (Baveno VIII 8.33)."
-   ]
-  },
-  {
-   "id": "stent-lumen",
-   "cam": "hepatic",
-   "terms": [
-    "hv"
    ],
-   "stented": [
-    "RHV_IVC"
-   ],
-   "tool": {
-    "kind": "lumen",
-    "vessel": "RHV_IVC"
-   },
-   "data": "tiles",
-   "tiles": [
-    "pv",
-    "asc"
-   ],
-   "key": [
-    "asc"
-   ],
-   "delta": "bcs",
-   "kicker": "Stepwise management",
-   "site": "post",
-   "title": "The stent keeps the stenosis patent",
-   "line": "In cross-section the right hepatic vein is patent through the stent, restoring hepatic venous outflow.",
-   "notes": "Source: Baveno VIII 8.33, 8.31. The same patient as the slide before, two months after the stent.",
-   "ask": [
-    "What does the stent change inside the right hepatic vein?",
-    "It keeps the short stenosis patent and restores hepatic venous outflow, so portal pressure and ascites fall."
-   ]
+   "question": "After the diagnosis, what do you look for before a TIPS?"
   },
   {
    "id": "shunt",
@@ -408,7 +408,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "delta": "bcs",
    "kicker": "Stepwise management",
    "site": "post",
-   "title": "With no usable hepatic vein, the TIPS runs from the IVC (DIPS)",
+   "title": "No hepatic vein can be opened: what now?",
    "line": "Baveno VIII's third step is a TIPS (8.34). With no usable hepatic vein, the shunt runs from the IVC through the [caudate lobe](caudateLobe), a DIPS, and the portal pressure falls to {pv}.",
    "notes": "Source: Baveno VIII 8.34. When medical management is not enough and recanalization is not an option or has failed, TIPS is the recommended next step. A standard TIPS runs from a hepatic vein to the portal vein; DIPS stands for direct intrahepatic portosystemic shunt, and Baveno VIII names TIPS and not this variant. The portal vein becomes the hepatic outflow tract and the ascites resolves. In the model a TIPS changes nothing here. Like any portosystemic shunt it diverts portal flow from the liver, so patients are monitored for hepatic encephalopathy.",
    "ask": [
@@ -448,50 +448,14 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "delta": "shunt",
    "kicker": "Response and risks",
    "site": "post",
-   "title": "Response is assessed on four markers, not on pressure",
+   "title": "How do you know he is improving?",
    "line": "Improvement means slower ascites reaccumulation and falling bilirubin, creatinine and INR. After the DIPS, ascites is {asc}; the model has no laboratory values.",
    "notes": "Source: Baveno VIII 8.35, 8.36. The INR counts when it is elevated, a rising factor V replaces it in patients on vitamin K antagonists, and the markers are evaluated periodically, for example every {fact:interval.every-2-weeks} (8.35, strong). The available prognostic scores should not decide an individual patient's management on their own and are for research (8.36).",
    "ask": [
     "Name the signs that show a patient with Budd–Chiari syndrome is improving.",
     "Slower ascites reaccumulation, and falling bilirubin, creatinine and INR (Baveno VIII 8.35)."
-   ]
-  },
-  {
-   "id": "alf",
-   "cam": "liver",
-   "terms": [
-    "hv"
    ],
-   "tool": {
-    "kind": "criteria",
-    "title": "Acute liver failure",
-    "short": "Liver failure",
-    "ticks": false,
-    "lead": "Both, regardless of listing status.",
-    "rule": "Baveno VIII 8.37",
-    "rows": [
-     "**Urgent liver transplant** should be considered",
-     "**Salvage TIPS**, if possible, independent of the listing"
-    ]
-   },
-   "data": "tiles",
-   "tiles": [
-    "pv",
-    "asc"
-   ],
-   "key": [
-    "pv"
-   ],
-   "delta": "shunt",
-   "kicker": "Response and risks",
-   "site": "post",
-   "title": "In acute liver failure: consider transplant, salvage TIPS",
-   "line": "A patient presenting with acute liver failure is considered for urgent liver transplant, and salvage TIPS is performed if possible, regardless of listing.",
-   "notes": "Source: Baveno VIII 8.37 (strong). This is the last of the four steps, reached at once. The model does not simulate liver failure, so the tiles show the previous state.",
-   "ask": [
-    "A patient with Budd–Chiari syndrome presents with acute liver failure. What are the two actions?",
-    "Consider urgent liver transplant, and place a salvage TIPS if possible, regardless of listing (Baveno VIII 8.37)."
-   ]
+   "question": "What shows that a patient with Budd–Chiari syndrome is improving?"
   },
   {
    "id": "hcc",
@@ -524,13 +488,14 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "delta": "shunt",
    "kicker": "Response and risks",
    "site": "post",
-   "title": "Chronic Budd–Chiari syndrome needs HCC surveillance",
+   "title": "Surveillance in chronic disease",
    "line": "Nodules are frequent in chronic BCS and mostly benign, but hepatocellular carcinoma (HCC) occurs. Surveillance is imaging and AFP about every {fact:afp.every-6-months}.",
    "notes": "Source: Baveno VIII 8.28 to 8.30. The 6-month interval is proposed by analogy with cirrhosis (8.28), and an AFP over 15 ng/mL raises suspicion of HCC (8.29). The LI-RADS classification cannot be applied. MRI with hepatobiliary contrast agents helps to tell benign from malignant lesions, and a lesion suspected to be HCC needs histological confirmation (8.30).",
    "ask": [
     "Why is the LI-RADS classification not used in Budd–Chiari syndrome?",
     "It cannot be applied to these nodules. MRI with a hepatobiliary agent is used instead, and suspected HCC needs histology (Baveno VIII 8.30)."
-   ]
+   ],
+   "question": "A patient has chronic Budd–Chiari syndrome. How is HCC surveilled, and does LI-RADS apply?"
   },
   {
    "id": "summary",

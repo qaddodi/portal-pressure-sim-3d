@@ -39,11 +39,11 @@ const PULSE_ROUTE: [number, number, number, number] = [430, 127, 850, 462];
 export const FRAME_FIXES: Record<string, FrameFix> = {
   // Budd-Chiari: the hepatic veins and the caudate lobe (the liver frame was the whole liver; 0.86 x 0.60 half against 0.45 floor, 1.3 times closer on a Mac)
   'budd-chiari/dx': { was: 'liver', cam: HV_CAUDATE, floor: CONTEXT_FLOOR },
+  'budd-chiari/cause': { was: 'liver', cam: HV_CAUDATE, floor: CONTEXT_FLOOR },
   'budd-chiari/ladder': { was: 'liver', cam: HV_CAUDATE, floor: CONTEXT_FLOOR },
   'budd-chiari/anticoag': { was: 'liver', cam: HV_CAUDATE, floor: CONTEXT_FLOOR },
   'budd-chiari/agent': { was: 'liver', cam: HV_CAUDATE, floor: CONTEXT_FLOOR },
   'budd-chiari/response': { was: 'liver', cam: HV_CAUDATE, floor: CONTEXT_FLOOR },
-  'budd-chiari/alf': { was: 'liver', cam: HV_CAUDATE, floor: CONTEXT_FLOOR },
   'budd-chiari/hcc': { was: 'liver', cam: HV_CAUDATE, floor: CONTEXT_FLOOR },
   // the left portal vein and the stent: the slides read flow in the intrahepatic portal branches and at the stent
   'doppler/a5': { was: 'liver', cam: LPV_STENT, floor: 0.55 },
@@ -61,7 +61,6 @@ Object.assign(FRAME_FIXES, {
   'ncph/relation': { was: 'fit', cam: VARICES_SPLEEN, floor: 0 },
   'gastric-varices/tips': { was: 'fit', cam: FUNDUS_LIVER, floor: 0 },
   'tipping/injury': { was: 'fit', cam: 'liver', floor: 0 },
-  'tipping/injury-card': { was: 'fit', cam: 'liver', floor: 0 },
   // Sites 2 names four stations (the confluence, the sinusoids, the hepatic vein, the atrium) and now carries the ladder: framed whole they stand in a 243 px band on a phone and their names cross
   'sites/overview': { was: 'fit', cam: ROUTE_TO_STATIONS, floor: CONTEXT_FLOOR },
   // Outflow 6 (pulse): the slide teaches the right atrium's pressure carried back through the cava, the hepatic veins and the sinusoids to the portal vein (its glow runs heart to portal vein),
@@ -98,7 +97,6 @@ Object.assign(FRAME_FIXES, {
   // 1: Budd-Chiari 1, 6 and 7 on the same hepatic-veins-and-caudate frame as 2 to 5 and 9 to 11 (F10: same subject, same frame; the drift of 0.17 down and back is gone)
   'budd-chiari/bcs': { was: 'hepatic', cam: HV_CAUDATE, floor: CONTEXT_FLOOR },
   'budd-chiari/stent': { was: 'hepatic', cam: HV_CAUDATE, floor: CONTEXT_FLOOR },
-  'budd-chiari/stent-lumen': { was: 'hepatic', cam: HV_CAUDATE, floor: CONTEXT_FLOOR },
   // 2 and 8: the words name the spleen; the portal frame held 29 % of it (Encephalopathy 5's frame, the splenic and portal regions together)
   'circulation/inflow': { was: 'portal', cam: ['splenic', 'portal'], floor: 0 },
   'meso-rex/months': { was: 'portal', cam: ['splenic', 'portal'], floor: 0 },

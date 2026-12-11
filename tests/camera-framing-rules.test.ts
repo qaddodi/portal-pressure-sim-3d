@@ -134,7 +134,7 @@ test('F1: the Budd-Chiari frame holds the hepatic veins and the caudate lobe who
   const caudate = PLACED_ORGAN_BOX.caudate!, hv = boxOfNames(['RHV_IVC', 'RHV_IVC_1', 'MHV_IVC', 'LHV_IVC']).box!, stent = boxOfNames(['TIPS']).box!, lpv = boxOfNames(['PVH_L', 'PVH_L_1']).box!;
   const corners = (b: readonly number[]): [number, number][] => [[b[0]!, b[1]!], [b[3]!, b[1]!], [b[0]!, b[4]!], [b[3]!, b[4]!]];
   const need = (what: string, shot: Shot, b: readonly number[]) => { for (const dv of DEVICES) for (const p of corners(b)) assert.ok(marginPx(shot, p, dv) >= 12, `${what} ${dv.name} ${marginPx(shot, p, dv).toFixed(0)} px`); };
-  for (const s of ['dx', 'ladder', 'anticoag', 'agent', 'response', 'alf', 'hcc']) { const shot = shotOfSlide('budd-chiari', s); need(`budd-chiari/${s} caudate`, shot, caudate); need(`budd-chiari/${s} hepatic veins`, shot, hv); }
+  for (const s of ['dx', 'cause', 'ladder', 'anticoag', 'agent', 'response', 'hcc']) { const shot = shotOfSlide('budd-chiari', s); need(`budd-chiari/${s} caudate`, shot, caudate); need(`budd-chiari/${s} hepatic veins`, shot, hv); }
   for (const [d, s] of [['doppler', 'a5'], ['tips-doppler', 'left'], ['tips-doppler', 'warn']] as const) { const shot = shotOfSlide(d, s); need(`${d}/${s} stent`, shot, stent); need(`${d}/${s} left portal vein`, shot, lpv); }
 });
 
