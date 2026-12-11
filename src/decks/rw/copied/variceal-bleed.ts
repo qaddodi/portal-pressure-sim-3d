@@ -296,7 +296,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
     "authors": "Villanueva",
     "year": 2013,
     "journal": "N Engl J Med",
-    "who": "921 patients with severe upper gastrointestinal bleeding: 461 transfused below 7 g/dL (restrictive), 460 below 9 g/dL (liberal).",
+    "who": "921 patients with severe upper gastrointestinal bleeding: 461 transfused below {fact:hemoglobin.below-7-gdl} (restrictive), 460 below {fact:hemoglobin.below-9-gdl} (liberal).",
     "counted": "Survival at 6 weeks, further bleeding, and the portal pressure gradient over the first 5 days in the patients with cirrhosis.",
     "found": "Alive at 6 weeks 95% restrictive against 91% liberal (hazard ratio 0.55); further bleeding 10% against 16%. The gradient rose only in the liberal arm.",
     "limit": "No survival benefit in Child–Pugh C (hazard ratio 1.04); the benefit was in Child–Pugh A and B and in ulcer bleeding.",
@@ -306,11 +306,11 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
      "numbers": [
       {
        "value": "95%",
-       "label": "restrictive (7 g/dL)"
+       "label": "restrictive ({fact:hemoglobin.below-7-gdl})"
       },
       {
        "value": "91%",
-       "label": "liberal (9 g/dL)"
+       "label": "liberal ({fact:hemoglobin.below-9-gdl})"
       }
      ]
     },
@@ -328,7 +328,9 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Does a lower hemoglobin target save lives after a bleed?",
    "line": "A restrictive strategy lowered mortality at 6 weeks and the rebleeding, and the portal pressure rose only when more blood was given.",
-   "notes": "Villanueva 2013 (N Engl J Med, PMID 23281973) randomized patients with severe upper gastrointestinal bleeding, with cirrhosis stratified. Baveno VIII 5.4 transfuses restrictively, to a hemoglobin of {fact:hb.transfuse.target}. In Child–Pugh C the trial found no difference, so the portal-pressure mechanism, not the survival gain, is the point for the sickest patients. The Landmark trials talk replays this trial."
+   "notes": "Villanueva 2013 (N Engl J Med, PMID 23281973) is a randomized trial; randomization was stratified by cirrhosis. Baveno VIII 5.4 transfuses " +
+     "restrictively, to a hemoglobin of {fact:hb.transfuse.target}. In Child–Pugh C the trial found no difference, so the portal-pressure mechanism, not the " +
+     "survival gain, is the point for the sickest patients. The Landmark trials talk replays this trial."
   },
   {
    "id": "donts",
@@ -447,7 +449,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "notes": "This is the acute variceal bleeding algorithm of Baveno VIII (Fig. 3), lit for the patient on the slide. Every patient gets a vasoactive drug, antibiotics and restrictive transfusion, and an endoscopy within {fact:endoscopy.within-12-hours} (5.18). A bleed from an esophageal varix or a GOV1 is banded. If banding controls it, a preemptive TIPS, ideally within {fact:tips.within-24-hours}, is for a Child–Pugh C score of 10 to 13, a Child–Pugh B score of 8 or 9 with active bleeding at endoscopy, or an HVPG of {fact:hvpg.ormore-20-mmhg} or more, in a patient aged {fact:tips.preemptive.trial-age} with a creatinine {fact:creatinine.lt-3-mgdl} and no heart failure (5.31 to 5.33; age above 75 is research question RA5.10). Everyone else receives carvedilol plus EVL {fact:bleed.evl.interval} until eradication. If banding does not control the bleed, a dedicated covered stent, preferred over a balloon, bridges to a salvage TIPS (5.35 to 5.37). A GOV2 or an IGV1 bleed is high risk and runs two phases at once (5.39): the acute one, an EUS-guided coil with cyanoacrylate in experienced centers or else cyanoacrylate injection (5.40), and the definitive one, TIPS with or without embolization as soon as possible for Child–Pugh C below 14, or other options after a team discussion (5.41). The Child–Pugh score, active bleeding, control of the bleed and fitness for TIPS are facts of the case, so the chart takes them from the slide.",
    "ask": [
     "After band ligation controls the bleeding, what decides between a preemptive TIPS and carvedilol with EVL?",
-    "The pTIPS criteria: Child–Pugh C 10–13, or B 8–9 with active bleeding at endoscopy, or an HVPG {fact:tips.preemptive.hvpg}, with age {fact:tips.preemptive.trial-age}, a creatinine {fact:creatinine.lt-3-mgdl} and no heart failure. Otherwise carvedilol plus EVL every {fact:evl.every-1-dash-4-weeks} until eradication."
+    "The pTIPS criteria: Child–Pugh C 10–13, or B 8–9 with active bleeding at endoscopy, or an HVPG {fact:tips.preemptive.hvpg}, with age {fact:tips.preemptive.trial-age}, a creatinine {fact:creatinine.lt-3-mgdl} and no heart failure. Otherwise carvedilol plus EVL every {fact:evl.every-2-dash-4-weeks} until eradication."
    ],
    "mark": {
     "edges": [

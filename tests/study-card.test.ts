@@ -7,12 +7,12 @@ import assert from 'node:assert/strict';
 import React, { createElement } from 'react';
 import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import { createServer, type Plugin } from 'vite';
-import { studyProblems, studyOf, studyTitle, studyKicker, studyWords, STUDY_ROWS, STUDY_WORDS, type Study } from '../src/decks/study.ts';
+import { studyProblems, studyOf, studyTitle, studyKicker, studyWords, placeStated, STUDY_ROWS, STUDY_WORDS, type Study } from '../src/decks/study.ts';
 import { interactProblems, wasRight, type Interact } from '../src/decks/interact.ts';
 import { authorDeck } from '../src/decks/author.ts';
 import { toDeck } from '../src/decks/hp/deck.ts';
 import { CHART_TOOLS, hasToolChart } from '../src/decks/charts.ts';
-import { studyLayout, ROW_LOOK } from '../src/ui/charts/study/model.ts';
+import { studyLayout } from '../src/ui/charts/study/model.ts';
 import { studyFrame } from '../src/ui/charts/study/frame.ts';
 import { measure } from '../src/ui/charts/measure.ts';
 import { toolTitle, cardTitle } from '../src/ui/talk/tool-title.ts';
@@ -28,6 +28,16 @@ const PAPER: Study = {
   found: 'None of the 49 who had bled had a gradient under 12 mmHg; the mean was 20.4 in those who had bled and 16.0 in those who had not.',
   limit: 'It sets pressure against bleeding that had already happened; it does not follow patients forward.',
   where: 'Not stated in the abstract.',
+};
+// (Lebrec 1981, N Engl J Med: the numbers are the history talk's, read from the PubMed abstract; a test fixture here, not a slide)
+const PAPER_R: Study = {
+  authors: 'Lebrec', year: 1981, journal: 'N Engl J Med',
+  who: '74 patients with cirrhosis admitted with GI bleeding: propranolol (38) or placebo (36).',
+  counted: 'Patients free of recurrent GI bleeding one year after inclusion.',
+  found: 'Free of rebleeding at one year: 96% on propranolol, 50% on placebo.',
+  limit: 'A small trial that counted any GI rebleeding. Propranolol was dosed to cut the heart rate by 25%.',
+  where: 'Not given in the PubMed record.',
+  result: { what: 'Free of rebleeding at one year', numbers: [{ value: '96%', label: 'on propranolol (38)' }, { value: '50%', label: 'on placebo (36)' }] },
 };
 const ASK: Interact = { prompt: 'What was the lowest gradient among those who had bled?', commit: { kind: 'predict', answer: 12, min: 4, max: 24, unit: 'mmHg' } };
 const WIDTHS = [300, 330, 360, 402, 445, 640];
@@ -45,6 +55,15 @@ test('a paper is seven plain facts, and the rule says in plain words what is wro
   has({ ...PAPER, found: 'x'.repeat(STUDY_WORDS.max + 1) }, /holds 260/);
   has({ ...PAPER, pmid: 'abc' }, /pmid/);
   assert.deepEqual(studyProblems({ ...PAPER, pmid: 3873388 }), [], 'a PubMed number may be written as a number');
+  // (the place is optional: a paper that does not say leaves it out)
+  const { where: _w, ...noPlace } = PAPER;
+  assert.deepEqual(studyProblems(noPlace), [], 'a paper may say no place');
+  assert.deepEqual(studyProblems(PAPER_R), []);
+  has({ ...PAPER_R, result: { what: 'x', numbers: [{ value: '96%', label: 'a' }] } }, /two or three/);
+  has({ ...PAPER_R, result: { what: 'x', numbers: [{ value: '96% of them', label: 'a' }, { value: '50%', label: 'b' }] } }, /short number/);
+  has({ ...PAPER_R, result: { what: '', numbers: PAPER_R.result!.numbers } }, /result\.what/);
+  has({ ...PAPER_R, result: 'yes' }, /result/);
+  assert.ok(!placeStated('Not given in the PubMed record.') && !placeStated('not stated in the abstract') && !placeStated(undefined) && placeStated('Hospital Clinic, Barcelona.'), 'a line that only says "not given" is not a place');
 });
 
 test('one record gives the title, the kicker and the spoken card; a tool that is not a study gives none', () => {
@@ -52,7 +71,9 @@ test('one record gives the title, the kicker and the spoken card; a tool that is
   assert.equal(studyTitle(s), 'Garcia-Tsao 1985');
   assert.equal(studyKicker(s), '1985 · Hepatology');
   const said = studyWords(s);
-  for (const [k] of STUDY_ROWS) assert.ok(said.includes(PAPER[k].replace(/[.!?]+$/, '')), `${k} is said`);
+  for (const [k] of STUDY_ROWS) if (k !== 'where') assert.ok(said.includes(String(PAPER[k]).replace(/[.!?]+$/, '')), `${k} is said`);
+  assert.ok(!said.includes('Not stated'), 'a place the paper does not give is not said');
+  assert.ok(studyWords(studyOf({ kind: 'study', ...PAPER, where: 'Barcelona, Spain.' })!).includes('Where: Barcelona, Spain'), 'a place the paper gives is said');
   assert.equal(studyOf({ kind: 'trial', ...PAPER }), null);
   assert.equal(studyOf({ kind: 'study', ...PAPER, who: '' }), null, 'a card that cannot be drawn is not drawn');
   assert.equal(studyOf(undefined), null);
@@ -69,40 +90,57 @@ test('the card is a chart kind of the data card, in every registry that lists on
 });
 
 test('every fact is drawn whole on every look at every width: never cut, never under 12 px, never outside the box, one height for one width', () => {
-  for (const w of WIDTHS) {
-    const L = studyLayout(PAPER, w, 13, measure), again = studyLayout(PAPER, w, 13, measure);
+  for (const paper of [PAPER, PAPER_R]) for (const w of WIDTHS) {
+    const L = studyLayout(paper, w, 13, measure), again = studyLayout(paper, w, 13, measure);
     assert.equal(L.H, again.H, `${w}: one height for one width`);
     assert.deepEqual(L.texts, again.texts, `${w}: the same drawing`);
-    for (const [k, name] of STUDY_ROWS) {
-      const lk = ROW_LOOK[k];
-      // (the lines of a fact are the texts of its look that are not the label, the year or the journal)
-      const words = L.texts.filter((t) => t.look === lk && !(k !== 'found' && t.t === name)).map((t) => t.t).join(' ');
-      // the fact's own words, in order, none lost to a cut ("…"), none repeated
-      if (k === 'found') assert.equal(words, PAPER.found, `${w}: the finding is whole`);
-      else assert.ok(words.includes(PAPER[k]), `${w}: ${k} is whole (${words.slice(0, 40)})`);
-      assert.ok(L.texts.some((t) => t.t === name && t.look === 'trial.src'), `${w}: the label ${name} stands`);
+    const said = (look: string) => L.texts.filter((t) => t.look === look).map((t) => t.t).join(' ');
+    // (the words of a fact are its lines in order, none lost to a cut, none repeated)
+    const lab = (look: string, name: string) => L.texts.some((t) => t.look === 'study.lab' && t.t === name.toUpperCase()) && look;
+    assert.ok(said('trial.lab').includes(paper.who) || said('trial.name').includes(paper.who) || L.texts.map((t) => t.t).join(' ').includes(paper.who), `${w}: who is whole`);
+    const all = L.texts.map((t) => t.t).join(' ');
+    for (const k of ['who', 'limit'] as const) assert.ok(all.includes(paper[k]), `${w}: ${k} is whole`);
+    assert.ok(lab('', 'Who') !== false && lab('', 'Limit') !== false, `${w}: the labels Who and Limit stand`);
+    if (paper.result) {
+      assert.ok(all.includes(paper.result.what), `${w}: what the numbers count is whole`);
+      for (const m of paper.result.numbers) assert.ok(L.texts.some((t) => t.t === m.value && t.look.startsWith('study.hero')) && all.includes(m.label), `${w}: ${m.value} is large with its words`);
+      assert.equal(L.texts.filter((t) => t.look === 'study.hero').length, 1, `${w}: one number leads`);
+      assert.ok(!all.includes(paper.found), `${w}: the sentence that repeats the numbers is not drawn`);
+    } else {
+      assert.ok(said('trial.name').includes(paper.found), `${w}: with no numbers the finding is drawn in words, large`);
+      assert.ok(all.includes(paper.counted), `${w}: counted is whole`);
     }
+    assert.ok(!all.includes('Not stated') && !all.toUpperCase().includes('WHERE'), `${w}: a place that is not given is not drawn`);
     assert.ok(L.texts.every((t) => !t.t.endsWith('…')), `${w}: nothing is cut with an ellipsis`);
-    assert.ok(L.texts.some((t) => t.t === '1985') && L.texts.some((t) => t.t === 'Hepatology'), `${w}: the year and the journal`);
-    // a label stands beside its words when the card is wide enough for both, over them when it is not; either way its words start under or right of it
-    const first = (name: string) => L.texts.find((t) => t.t === name && t.look === 'trial.src')!;
-    const ys = STUDY_ROWS.map(([, name]) => first(name).y);
-    assert.deepEqual([...ys].sort((a, b) => a - b), ys, `${w}: the labels run down in order`);
+    // the year is said once: in the one top line with the name and the journal
+    assert.equal(L.texts.filter((t) => t.t.includes(String(paper.year))).length, 1, `${w}: the year is said once`);
+    assert.ok(L.texts[0]!.t.includes(paper.authors.toUpperCase()) && L.texts[0]!.t.includes(paper.journal.toUpperCase()), `${w}: the top line names the paper`);
+    // the heroes stand side by side when they fit a column each, one a row when they do not; never overlapping
+    if (paper.result) {
+      const hs = L.texts.filter((t) => t.look.startsWith('study.hero'));
+      const sameRow = hs.every((t) => t.y === hs[0]!.y);
+      assert.ok(sameRow || hs.every((t, i) => i === 0 || t.y > hs[i - 1]!.y), `${w}: numbers side by side or one under another`);
+    }
   }
+  // a place the paper gives is drawn, under a label
+  const placed = studyLayout({ ...PAPER_R, where: 'Hospital Clinic, Barcelona.' }, 360, 13, measure);
+  assert.ok(placed.texts.some((t) => t.t === 'WHERE') && placed.texts.some((t) => t.t === 'Hospital Clinic, Barcelona.'), 'a stated place is drawn');
   eachLook((look) => {
-    for (const w of WIDTHS) {
-      const f = studyFrame(PAPER, ctxOf(look, w));
+    for (const paper of [PAPER, PAPER_R]) for (const w of WIDTHS) {
+      const f = studyFrame(paper, ctxOf(look, w));
       const { words } = judge(f, look);
-      assert.ok(words.length > 12, `${look} ${w}: the words are in the frame`);
-      assert.equal(f.label, studyWords(PAPER), 'the picture is said in words for a screen reader');
+      assert.ok(words.length > 8, `${look} ${w}: the words are in the frame`);
+      assert.equal(f.label, studyWords(paper), 'the picture is said in words for a screen reader');
       const edge = Math.max(...words.map((t: TextShape) => t.x + (t.anchor === 'end' ? 0 : measure(t.s, t.size, t.weight ?? 500))));
       assert.ok(edge <= f.w + 1, `${look} ${w}: a word runs past the right edge (${edge.toFixed(1)} of ${f.w})`);
     }
   });
 });
 
-test('the card is words alone: no bar and no number of its own', () => {
-  assert.ok(studyFrame(PAPER, ctxOf('light', 330)).shapes.every((x) => x.k === 'text'), 'the card is words alone: no bar, no number of its own to move')
+test('the card draws words, and one hairline under the numbers: no bar, no number of its own to move', () => {
+  assert.ok(studyFrame(PAPER, ctxOf('light', 330)).shapes.every((x) => x.k === 'text'), 'a paper with no numbers is words alone');
+  const r = studyFrame(PAPER_R, ctxOf('light', 330)).shapes;
+  assert.ok(r.every((x) => x.k === 'text' || (x.k === 'rect' && x.h === 1)), 'with numbers: words and one hairline');
 });
 
 test('a guess can be set against a paper\'s number: one rule, and right means near the paper', () => {
@@ -172,6 +210,15 @@ test('the question card carries the paper over the question and the reveal says 
     assert.match(after, /You said 8 mmHg\. The paper found 12 mmHg\./);
     assert.ok(after.includes('None of the 49 who had bled'));
     assert.doesNotMatch(after, /Press Next to see what the model gives/, 'a paper\'s number is not the model\'s');
+    // a paper that gives its numbers: the reveal shows them large, in the same cell before and after, and does not say the sentence that repeats them
+    const ASK_R: Interact = { prompt: 'What share on propranolol were free of rebleeding at one year?', commit: { kind: 'choose', options: [{ text: '65%', why: 'Too low.' }, { text: '96%', right: true, why: 'Right.' }] } };
+    const dR = play(author('my-paper-r', 'Mine', { slides: [{ id: 'a', title: 'A', line: 'a' }, { id: 'b', title: 'Propranolol', line: 'The line.', tool: { kind: 'study', ...PAPER_R }, interact: ASK_R }] }).deck);
+    const controlsR = (st: { answer: number | null; committed: boolean }) => { useInteract.setState({ key: `${dR.id}/b`, ...st }); return renderToStaticMarkup(createElement(InteractControls, { slide: dR.slides[1], deck: dR })); };
+    for (const html of [controlsR({ answer: null, committed: false }), controlsR({ answer: 1, committed: true })]) {
+      assert.match(html, /pz-study-result/); assert.ok(html.includes('<b>96%</b>') && html.includes('<b>50%</b>') && html.includes('on propranolol (38)'), 'the numbers and their words');
+      assert.ok(!html.includes(PAPER_R.found), 'the sentence that repeats the numbers is not said');
+    }
+    assert.match(controlsR({ answer: null, committed: false }), /pz-int-said"[^>]*aria-hidden="true"/, 'before the answer the numbers are in their place and not seen');
     // the cards as the presenter draws them: the question (beat 0), then the slide's own cards (beat 1)
     const stops = stopsIn(d);
     useUi.getState().setViewport({ w: 1440, h: 900, safe: { top: 0, right: 0, bottom: 0, left: 0 } });
@@ -184,7 +231,7 @@ test('the question card carries the paper over the question and the reveal says 
       assert.match(ask, /data-card="case"/);
       assert.match(ask, /1985 · Hepatology/, 'the kicker is the paper\'s year and journal');
       assert.match(ask, /pz-study-ask/);
-      assert.ok(ask.includes(PAPER.who) && ask.includes(PAPER.counted), 'who and what was counted stand over the question');
+      assert.ok(ask.replace(/<!-- -->/g, '').includes(PAPER.who) && ask.replace(/<!-- -->/g, '').includes('Counted: the hepatic venous pressure gradient'), 'who and what was counted stand over the question, as one paragraph');
       assert.ok(ask.includes(ASK.prompt));
       const aloft = ask.replace(/<div class="pz-int-said"[\s\S]*?<\/div>/, '');
       assert.ok(!aloft.includes(PAPER.limit) && !aloft.includes('mean was 20.4'), 'the finding and the limit are not on the question card outside the hidden reveal');

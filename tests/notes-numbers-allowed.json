@@ -2,6 +2,7 @@
  "carvedilol/restart | 1.3 L": "setting",
  "circuit/where | 90 mmHg": "normal",
  "day/fasting | 16.8 mmHg": "trial",
+ "hvpg/hvpg-paper | 18.3 mmHg": "trial",
  "doppler/relation | 10 mmHg": "curve",
  "doppler/relation | 15 cm/s": "curve",
  "doppler/relation | 26 cm/s": "curve",

@@ -2,7 +2,7 @@
 // Each built-in talk's own slides, before any cut for the screen (decks/overlay.ts splitExtra adds those). The menu reads this, so it can count a talk without loading it.
 export const SLIDE_COUNTS: Readonly<Record<string, number>> = {
   "albumin": 10,
-  "ascites": 26,
+  "ascites": 25,
   "budd-chiari": 12,
   "carvedilol": 14,
   "cause-treated": 14,
@@ -14,7 +14,7 @@ export const SLIDE_COUNTS: Readonly<Record<string, number>> = {
   "encephalopathy": 13,
   "endoscopy": 7,
   "gastric-varices": 12,
-  "hvpg": 15,
+  "hvpg": 16,
   "hyperdynamic": 10,
   "kidney": 8,
   "landmark-trials": 15,

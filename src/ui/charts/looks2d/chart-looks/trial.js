@@ -10,6 +10,8 @@ import { tok, mix, param, em, own } from './dsl.js';
 export const TYPE = {
   'trial.name': [600, 1.25], 'trial.src': [500, 1], 'trial.v': [500, 1], 'trial.lab': [500, 1], 'trial.pct': [600, 2.5], 'trial.big': [600, 4.75], 'trial.n': [500, 1],
   'trial.eff': [600, 1.08], 'trial.note': [500, 1], 'trial.warn': [600, 1], 'trialfit.t': [500, 1.08],
+  // the paper card (study): its top line and row labels in small capitals, and the finding's numbers, the first one leading
+  'study.top': [600, 0.85], 'study.lab': [600, 0.8], 'study.hero': [600, 3.4], 'study.hero2': [600, 3.4],
 };
 const word = (look, fill) => ({ base: { weight: TYPE[look][0], size: em(TYPE[look][1]), fill } });
 
@@ -38,4 +40,9 @@ export const TRIAL = {
   'trialfit.ring': { base: { fill: 'none', stroke: tok('text-3'), width: 1.5 } },
   'trialfit.x': { base: { fill: 'none', stroke: tok('text-3'), width: 2, cap: 'round', join: 'round' } },
   'trialfit.t': word('trialfit.t', tok('text')),
+  // The paper card (11 Dec, Mohammad's pick A: the numbers lead). The top line and the row labels are quiet small capitals; the first result is the accent, the next ones the card's second text colour
+  'study.top': { base: { weight: TYPE['study.top'][0], size: em(TYPE['study.top'][1]), fill: tok('text-3'), letterSpacing: own(0.1) } },
+  'study.lab': { base: { weight: TYPE['study.lab'][0], size: em(TYPE['study.lab'][1]), fill: tok('text-3'), letterSpacing: own(0.1) } },
+  'study.hero': { base: { weight: TYPE['study.hero'][0], size: em(TYPE['study.hero'][1]), fill: tok('accent'), letterSpacing: own(-0.015) } },
+  'study.hero2': { base: { weight: TYPE['study.hero2'][0], size: em(TYPE['study.hero2'][1]), fill: tok('text-2'), letterSpacing: own(-0.015) } },
 };

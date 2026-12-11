@@ -61,7 +61,7 @@ export const WHERE_SLIDES: Slide[] = [
     key: ["sin"],
     kicker: "Where the pressure is",
     site: "presin",
-    title: "In schistosomiasis the sinusoids stay near normal",
+    title: "Why does schistosomiasis stay dry?",
     line:
       "In schistosomiasis the portal vein is at {pv}, but the resistance sits in the portal tracts, before the " +
       "sinusoids. The sinusoids stay at {sin}, so the liver makes little extra lymph and no ascites forms.",
@@ -113,7 +113,7 @@ export const WHERE_SLIDES: Slide[] = [
     key: ["sin"],
     kicker: "Where the pressure is",
     site: "presin",
-    title: "Behind a presinusoidal block, the lymphatics keep up",
+    title: "What do the lymphatics do behind a presinusoidal block?",
     line:
       "Downstream of the portal tract the sinusoid is at {sin}. Filtration into the space of Disse rises only a " +
       "little, and the lymphatics carry all of it.",
@@ -142,7 +142,7 @@ export const WHERE_SLIDES: Slide[] = [
     key: ["asc"],
     kicker: "Where the pressure is",
     site: "sin",
-    title: "Schistosomiasis stays dry, and cirrhosis fills",
+    title: "Which of the two patients fills with ascites?",
     line:
       "Both patients have a high portal vein pressure. Only the cirrhotic liver, its sinusoids at {sin}, makes more " +
       "lymph than the lymphatics carry, and the ascites is {asc}.",
@@ -197,7 +197,7 @@ export const WHERE_SLIDES: Slide[] = [
       },
     ],
     kicker: "Where the pressure is",
-    title: "Ascites follows the sinusoids along the path of the blood",
+    title: "Where along the path of the blood does ascites form?",
     line:
       "The portal vein pressure is high in every patient below the first row. Only a block in or beyond the sinusoids" +
       " raises the sinusoidal pressure, and in the model only those patients fill with ascites.",

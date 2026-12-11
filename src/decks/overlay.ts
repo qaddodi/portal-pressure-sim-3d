@@ -80,7 +80,7 @@ const INTERACT: Readonly<Record<string, Interact>> = expandFactsIn({
     ] },
   },
   'variceal-bleed/blood-paper': {
-    prompt: 'In 921 patients with severe upper gastrointestinal bleeding, transfusing below 7 g/dL was set against below 9. What share of the restrictive group was alive at 6 weeks?',
+    prompt: 'In 921 patients with severe upper gastrointestinal bleeding, transfusing below {fact:hemoglobin.below-7-gdl} was set against below {fact:hemoglobin.below-9-gdl}. What share of the restrictive group was alive at 6 weeks?',
     commit: { kind: 'choose', options: [
       { text: 'About 80%', why: 'Higher: 95% of the restrictive group were alive at 6 weeks, against 91% of the liberal group (Villanueva 2013).' },
       { text: 'About 88%', why: 'Higher: 95% of the restrictive group were alive at 6 weeks, against 91% of the liberal group (Villanueva 2013).' },
@@ -141,6 +141,19 @@ const INTERACT: Readonly<Record<string, Interact>> = expandFactsIn({
       { text: 'At year 9, after the encephalopathy', why: 'By then he had had four decompensating events.' },
     ] },
     back: 'ascites',
+  },
+  // (Mohammad picked the paper card for this slide, 11 Dec: the room guesses the lowest HVPG among the 49 who had bled, Garcia-Tsao, Hepatology 1985, PMID 3873388)
+  'hvpg/hvpg-paper': {
+    prompt: 'What was the lowest HVPG among those who bled?',
+    commit: {
+      kind: 'choose',
+      options: [
+        { text: '8 mmHg', why: 'None of the 49 who bled had an HVPG less than 12 mmHg, so 8 is too low.' },
+        { text: '10 mmHg', why: 'None of the 49 who bled had an HVPG less than 12 mmHg. Ten is the CSPH threshold, not the lowest value in this study.' },
+        { text: '12 mmHg', right: true, why: 'None of the 49 who bled had an HVPG less than 12 mmHg.' },
+        { text: '16 mmHg', why: 'Sixteen is the mean of the 44 who had not bled. Those who bled reached down to 12.' },
+      ],
+    },
   },
 });
 
@@ -263,7 +276,7 @@ export const splitPages = (): Readonly<Record<string, number>> => {
 export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'albumin/path': 'For refractory ascites, the algorithm recommends a TIPS',
   'albumin/path-2': 'When a TIPS is not possible',
-  'ascites/path-asc-2': 'Without a TIPS, the algorithm takes other branches',
+  'ascites/path-asc-2': 'What if a TIPS is not possible?',
   'carvedilol/ascites-2': 'When to reduce or stop carvedilol',
   'day/breath-2': 'Breathing moves the portal pressure, not the HVPG',
   'gastric-varices/brto-2': 'What do we watch for after BRTO?',

@@ -104,7 +104,7 @@ export const FIGURES = {
   },
   "banding.every-50-days": {
     text: "50 days", value: 50, unit: "days",
-    means: "Read in the talks as: “ed 1 to 4 weeks apart. The model loses one banding session's effect about every 50 days, a simplification of how varices return. (AASLD 2”.",
+    means: "Read in the talks as: “ed 2 to 4 weeks apart. The model loses one banding session's effect about every 50 days, a simplification of how varices return. (AASLD 2”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.48", quote: null },
     check: 'unchecked',
     scope: 'words',
@@ -127,13 +127,14 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<1 mg/dL(?![\\w/])"],
   },
-  "bleed.range-1-to-4-weeks": {
-    text: "1 to 4 weeks", value: [1, 4], unit: "weeks",
-    means: "Read in the talks as: “Banding is repeated 1 to 4 weeks apart until the varices are eradicated”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
+  "bleed.range-2-to-4-weeks": {
+    text: "2 to 4 weeks", value: [2, 4], unit: "weeks",
+    means: "Read in the talks as: “Banding is repeated 2 to 4 weeks apart until the varices are eradicated”.",
+    source: { doc: "Baveno VIII", ref: "Fig. 3, the acute variceal bleeding algorithm (band ligation until eradication)", quote: null },
+    note: '11 Dec 2026, owner\'s ruling "Go with Baveno": was 1 to 4 weeks (AASLD).',
     check: 'unchecked',
     scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])1 to 4 weeks(?![\\w/])"],
+    guard: ["(?<![\\w.,<>≥≤])2 to 4 weeks(?![\\w/])"],
   },
   "carvedilol.dose-12p5-mg": {
     text: "12.5 mg", value: 12.5, unit: "mg",
@@ -360,13 +361,14 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])250 mg(?![\\w/])"],
   },
-  "evl.every-1-dash-4-weeks": {
-    text: "1–4 weeks", value: [1, 4], unit: "weeks",
-    means: "Read in the talks as: “ts <75; age alone does not exclude a TIPS). Otherwise carvedilol plus EVL every 1–4 weeks until eradication. ], mark: { edges”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
+  "evl.every-2-dash-4-weeks": {
+    text: "2–4 weeks", value: [2, 4], unit: "weeks",
+    means: "Read in the talks as: “ts <75; age alone does not exclude a TIPS). Otherwise carvedilol plus EVL every 2–4 weeks until eradication. ], mark: { edges”.",
+    source: { doc: "Baveno VIII", ref: "Fig. 3, the acute variceal bleeding algorithm (band ligation until eradication)", quote: null },
+    note: '11 Dec 2026, owner\'s ruling "Go with Baveno": was 1 to 4 weeks (AASLD).',
     check: 'unchecked',
     scope: 'words',
-    guard: ["\\bevery\\s+(?:about\\s+)?1–4 weeks(?![\\w/])"],
+    guard: ["\\bevery\\s+(?:about\\s+)?2–4 weeks(?![\\w/])"],
   },
   "fhvp.above-6-mmhg": {
     text: "6 mmHg", value: 6, unit: "mmHg",
@@ -883,13 +885,14 @@ export const FIGURES = {
     scope: 'words',
     guard: ["\\bin\\s+(?:about\\s+)?12 months(?![\\w/])"],
   },
-  "interval.range-1-to-4-weeks": {
-    text: "1 to 4 weeks", value: [1, 4], unit: "weeks",
-    means: "Read in the talks as: “Banding is repeated 1 to 4 weeks apart until the varices are eradicated”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
+  "interval.range-2-to-4-weeks": {
+    text: "2 to 4 weeks", value: [2, 4], unit: "weeks",
+    means: "Read in the talks as: “Banding is repeated 2 to 4 weeks apart until the varices are eradicated”.",
+    source: { doc: "Baveno VIII", ref: "Fig. 3, the acute variceal bleeding algorithm (band ligation until eradication)", quote: null },
+    note: '11 Dec 2026, owner\'s ruling "Go with Baveno": was 1 to 4 weeks (AASLD).',
     check: 'unchecked',
     scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])1 to 4 weeks(?![\\w/])"],
+    guard: ["(?<![\\w.,<>≥≤])2 to 4 weeks(?![\\w/])"],
   },
   "interval.range-2-to-3-hours": {
     text: "2 to 3 hours", value: [2, 3], unit: "hours",

@@ -106,7 +106,7 @@ const ASCITES_DATA: CopiedDeck = {
    ],
    "kicker": "Ascites",
    "site": "sin",
-   "title": "Ascites starts in the sinusoids",
+   "title": "Where does ascites start?",
    "vignette": "A 55-year-old woman with MASH cirrhosis comes for a routine visit. She feels well and has no ascites. Her platelets are 88K, and EGD shows small esophageal varices.",
    "line": "Sinusoidal pressure drives plasma into the space of Disse. Hepatic lymphatics drain it until filtration exceeds their capacity.",
    "notes": "Ascites in portal hypertension is mostly lymph, from the liver and, to a lesser degree, the intestine. The plasma crosses the fenestrated sinusoidal endothelium, and the hepatic lymphatics return it to the blood through the thoracic duct. Hepatic lymph flow can rise many-fold; beyond lymphatic capacity, lymph weeps from the liver surface into the peritoneal cavity. In this case there is clinically significant portal hypertension (CSPH). Ascites can develop once the HVPG is {fact:hvpg.ge-10-mmhg}, the CSPH threshold, and the risk rises with the gradient.",
@@ -147,53 +147,12 @@ const ASCITES_DATA: CopiedDeck = {
    "delta": "start",
    "kicker": "Ascites",
    "site": "sin",
-   "title": "Lymph leaves the liver along the portal tracts",
+   "title": "How does the liver clear its lymph?",
    "line": "At {sin} sinusoidal pressure, the liver makes several times its usual lymph. The lymphatics along the portal tracts drain it all, so no ascites forms, but they are near capacity.",
    "notes": "Plasma filtered into the space of Disse flows toward the portal tracts, countercurrent to sinusoidal blood flow, and enters lymphatics that run with the portal vein branches to the hilum, then to the cisterna chyli and the thoracic duct. A smaller share leaves along the hepatic veins and beneath the capsule. The liver produces a quarter to a half of total body lymph, and hepatic lymph flow rises with sinusoidal pressure. The lymphatics dilate and carry many times their usual flow before they are overwhelmed; only then does lymph weep from the liver surface into the peritoneal cavity. In the model the liver makes more than five times the lymph of a healthy liver; any further rise in sinusoidal pressure will exceed the lymphatics' capacity.",
    "ask": [
     "Where does the sinusoidal filtrate go before ascites forms?",
     "Through the space of Disse to lymphatics in the portal tracts, then to the thoracic duct."
-   ]
-  },
-  {
-   "id": "overrun",
-   "preset": "csph",
-   "days": 60,
-   "ramp": {
-    "cirrhosis": [
-     0.6,
-     0.85
-    ],
-    "albumin": [
-     4,
-     2.8
-    ]
-   },
-   "terms": {
-    "lymphatics": "lobule:lymph",
-    "portal tracts": "lobule:triad"
-   },
-   "cam": "lobule",
-   "layers": [
-    "lymph"
-   ],
-   "data": "tiles",
-   "tiles": [
-    "sin",
-    "asc"
-   ],
-   "key": [
-    "asc"
-   ],
-   "delta": "start",
-   "kicker": "Ascites",
-   "site": "sin",
-   "title": "When the lymphatics are overrun, lymph weeps from the liver",
-   "line": "At a sinusoidal pressure of {sin}, the lymphatics along the portal tracts carry many times their usual flow and still fall behind. The rest weeps from the liver surface.",
-   "notes": "In the model the liver makes about eight times the lymph of a healthy liver, more than on the first lymph slide, and the lymphatics carry about ten times the healthy flow at their full capacity; the thoracic duct in cirrhosis can carry 8 to 20 L/day, against about 1 L/day normally. The ascites has raised the intra-abdominal pressure, which opposes filtration only slightly. Past that point the ascites in the data card builds; the next slide plays the same two months on the whole figure. Compare the first lymph slide, where the same lymphatics drained almost all the filtrate.",
-   "ask": [
-    "What happens to the lymph that the portal-tract lymphatics cannot carry?",
-    "It weeps from the liver surface into the peritoneal cavity."
    ]
   },
   {
@@ -247,9 +206,9 @@ const ASCITES_DATA: CopiedDeck = {
    "delta": "start",
    "kicker": "Ascites",
    "site": "sin",
-   "title": "Ascites builds over two months",
+   "title": "How fast does the ascites build?",
    "line": "As fibrosis advances, sinusoidal pressure rises and lymph production exceeds lymphatic capacity. Ascites accumulates in the peritoneal cavity, and renal sodium and water retention keeps replacing it.",
-   "notes": "The model generates ascites from sinusoidal pressure and serum albumin; it does not model renal function. The time-lapse runs the model's disease clock over the same two months as the lobule slide before: cirrhosis advances and serum albumin falls from 4.0 to 2.8 g/dL over 60 days, without diuretics. Sinusoidal pressure rises from about {fact:pressure.range-17-to-24-mmhg}. The lymphatics dilate and carry more, yet the ascites reaches several liters. The chart in the card follows sinusoidal pressure and ascites volume day by day; the next slide shows the fluid balance. In patients, splanchnic vasodilation lowers the effective arterial blood volume, and the kidneys retain sodium and water through the renin–angiotensin–aldosterone system, the sympathetic nervous system and vasopressin. Treatment: dietary sodium restriction, spironolactone with furosemide, large-volume paracentesis with albumin, TIPS.",
+   "notes": "The model generates ascites from sinusoidal pressure and serum albumin; its kidney balances sodium and has no filtration rate or creatinine. The time-lapse runs the model's disease clock over two months: cirrhosis advances and serum albumin falls from 4.0 to 2.8 g/dL over 60 days, without diuretics. Sinusoidal pressure rises from about {fact:pressure.range-17-to-24-mmhg}. The lymphatics dilate and carry more, yet the ascites reaches several liters. The chart in the card follows sinusoidal pressure and ascites volume day by day; the next slide shows the fluid balance. In patients, splanchnic vasodilation lowers the effective arterial blood volume, and the kidneys retain sodium and water through the renin–angiotensin–aldosterone system, the sympathetic nervous system and vasopressin. Treatment: dietary sodium restriction, spironolactone with furosemide, large-volume paracentesis with albumin, TIPS.",
    "ask": [
     "Which hormone system drives sodium retention in cirrhotic ascites, and which drug blocks it?",
     "Renin–angiotensin–aldosterone; spironolactone."
@@ -257,10 +216,26 @@ const ASCITES_DATA: CopiedDeck = {
   },
   {
    "id": "balance",
-   "glow": [
-    "liver"
+   "preset": "csph",
+   "days": 60,
+   "ramp": {
+    "cirrhosis": [
+     0.6,
+     0.85
+    ],
+    "albumin": [
+     4,
+     2.8
+    ]
+   },
+   "terms": {
+    "lymphatics": "lobule:lymph",
+    "portal tracts": "lobule:triad"
+   },
+   "cam": "lobule",
+   "layers": [
+    "lymph"
    ],
-   "cam": "fit",
    "tool": {
     "kind": "fluid",
     "window": true,
@@ -277,9 +252,9 @@ const ASCITES_DATA: CopiedDeck = {
    "delta": "start",
    "kicker": "Ascites",
    "site": "sin",
-   "title": "Lymph that exceeds lymphatic capacity accumulates as ascites",
-   "line": "At two months, lymph production (hepatic and intestinal together) exceeds lymphatic capacity. The leak beyond it enters the peritoneum, and peritoneal reabsorption returns almost all of it, so the ascites grows only slowly at this point.",
-   "notes": "The same patient as the slide before. In the card's lymph gauge the leak is the amber part. What reabsorption does not return is the daily accumulation of ascites, the value under the gauge. The forces strip below it shows the net filtration pressure across the sinusoidal wall: the hydrostatic pressure driving fluid out minus the oncotic pressure of plasma protein. These are the model's own terms. At this time point the two nearly match; a wider gap between them, as after a paracentesis, is what makes it grow or shrink fast.",
+   "title": "Where does the leak beyond lymphatic capacity go?",
+   "line": "At two months, lymph production (hepatic and intestinal together) exceeds lymphatic capacity. The lymphatics along the portal tracts carry many times their usual flow and still fall behind, so the leak weeps from the liver surface into the peritoneum. Peritoneal reabsorption returns almost all of it, so the ascites grows only slowly at this point.",
+   "notes": "In the model the liver makes about eight times the lymph of a healthy liver, more than on the first lymph slide, and the lymphatics carry about ten times the healthy flow at their full capacity; the thoracic duct in cirrhosis can carry 8 to 20 L/day, against about 1 L/day normally. Compare the first lymph slide, where the same lymphatics drained almost all the filtrate. The ascites has raised the intra-abdominal pressure, which opposes filtration only slightly. In the card's lymph gauge the leak is the amber part. What reabsorption does not return is the daily accumulation of ascites, the value under the gauge. The forces strip below it shows the net filtration pressure across the sinusoidal wall: the hydrostatic pressure driving fluid out minus the oncotic pressure of plasma protein. These are the model's own terms. At this time point the two nearly match; a wider gap between them, as after a paracentesis, is what makes it grow or shrink fast.",
    "ask": [
     "Why does ascites keep accumulating despite peritoneal reabsorption?",
     "The leak beyond lymphatic capacity exceeds peritoneal reabsorption, so the difference accumulates each day."
@@ -314,12 +289,12 @@ const ASCITES_DATA: CopiedDeck = {
     "saag"
    ],
    "kicker": "Diagnostic paracentesis",
-   "title": "A SAAG {fact:saag.ge-1p1-gdl} supports portal hypertension as the cause",
+   "title": "What does the SAAG tell us?",
    "eq": [
     "<mi>SAAG</mi><mo>=</mo><msub><mi>Albumin</mi><mtext>serum</mtext></msub><mo>−</mo><msub><mi>Albumin</mi><mtext>ascites</mtext></msub>"
    ],
    "line": "On one diagnostic paracentesis the serum albumin is {salb} and the ascitic albumin {aalb}, so the serum–ascites albumin gradient (SAAG) is {saag}. A SAAG {fact:saag.ge-1p1-gdl} supports portal hypertension as the cause, and the ascitic total protein ({tp}) helps tell cirrhotic from cardiac ascites.",
-   "notes": "Source: AASLD 2021. Diagnostic paracentesis is done for new-onset ascites and for every patient with ascites admitted to the hospital (30 to 60 mL from the left lower quadrant; routine correction of the INR or platelet count is not needed). The SAAG uses serum and ascitic fluid albumin measured on the same day. The SAAG cut-off identifies portal hypertension with about 97% accuracy, whatever the cause of the portal hypertension. A SAAG {fact:saag.lt-1p1-gdl} points to peritoneal disease or a very low serum albumin: malignancy, tuberculosis, pancreatitis, nephrotic syndrome. Send a cell count with differential (an ascitic PMN count ≥250/mm³ is spontaneous bacterial peritonitis), total protein, and cultures inoculated into blood culture bottles at the bedside. Cirrhotic ascites has a total protein {fact:protein.lt-2p5-gdl}, because sinusoidal capillarization closes the fenestrae and lays down a basement membrane. An ascitic total protein {fact:protein.lt-1p5-gdl} reflects low opsonic activity and a higher risk of spontaneous bacterial peritonitis (SBP). Baveno VIII 4.12 does not recommend long-term primary antibiotic prophylaxis to prevent further decompensation after the first decompensating event. Whether a low-protein ascites puts a patient at high risk of a first SBP is a different question: AASLD 2021 says prophylaxis may be considered in selected patients with low-protein ascites and advanced liver failure or impaired renal function.",
+   "notes": "Source: AASLD 2021. Diagnostic paracentesis is done for new-onset ascites and for every patient with ascites admitted to the hospital (30 to 60 mL from the left lower quadrant; routine correction of the INR or platelet count is not needed). The SAAG uses serum and ascitic fluid albumin measured on the same day. The SAAG cut-off identifies portal hypertension with about 97% accuracy, whatever the cause of the portal hypertension. A SAAG {fact:saag.lt-1p1-gdl} points to peritoneal disease or a very low serum albumin: malignancy, tuberculosis, pancreatitis, nephrotic syndrome. Send a cell count with differential (an ascitic PMN count {fact:pmn.gt-250-mm3} is spontaneous bacterial peritonitis), total protein, and cultures inoculated into blood culture bottles at the bedside. Cirrhotic ascites has a total protein {fact:protein.lt-2p5-gdl}, because sinusoidal capillarization closes the fenestrae and lays down a basement membrane. An ascitic total protein {fact:protein.lt-1p5-gdl} reflects low opsonic activity and a higher risk of spontaneous bacterial peritonitis (SBP). Baveno VIII 4.12 does not recommend long-term primary antibiotic prophylaxis to prevent further decompensation after the first decompensating event. Whether a low-protein ascites puts a patient at high risk of a first SBP is a different question: AASLD 2021 says prophylaxis may be considered in selected patients with low-protein ascites and advanced liver failure or impaired renal function.",
    "ask": [
     "The SAAG is 0.8 g/dL. Is portal hypertension the cause?",
     "No: a SAAG {fact:saag.lt-1p1-gdl} means portal hypertension is not the cause. Look for peritoneal disease or a very low serum albumin."
@@ -329,7 +304,7 @@ const ASCITES_DATA: CopiedDeck = {
    "id": "walls",
    "visual": "walls",
    "kicker": "Protein-rich ascites",
-   "title": "Open sinusoidal fenestrae let protein into the ascites",
+   "title": "Why is the protein high in some ascites?",
    "line": "A continuous splanchnic capillary retains protein. A congested sinusoid keeps its fenestrae open, so ascites in heart failure and Budd–Chiari syndrome is protein-rich. In cirrhosis, capillarization closes the fenestrae.",
    "notes": "The intestinal capillary's continuous endothelium sits on a basement membrane, so its filtrate is protein-poor. The normal hepatic sinusoid has fenestrae and no basement membrane, so protein crosses freely into the space of Disse and hepatic lymph has nearly the protein content of plasma. In cirrhosis a basement membrane also forms, so the lymph and the ascites become protein-poor. Budd–Chiari syndrome gives this pattern only early, before fibrosis.",
    "ask": [
@@ -382,7 +357,7 @@ const ASCITES_DATA: CopiedDeck = {
    ],
    "kicker": "Protein-rich ascites",
    "site": "cardiac",
-   "title": "Right heart failure gives high-SAAG, high-protein ascites",
+   "title": "What explains his ascites?",
    "vignette": "A 74-year-old man with ischemic cardiomyopathy and severe TR has a swollen abdomen and leg edema. His JVP is elevated to the earlobes, and his liver tests are only mildly abnormal.",
    "line": "The sinusoid wall is still fenestrated, so congestion in right heart failure (Rt HF) drives protein-rich lymph into the peritoneal cavity: SAAG {saag}, {fact:saag.ge-1p1-gdl}, and total protein {tp}, {fact:protein.ge-2p5-gdl}.",
    "notes": "In heart failure and constrictive pericarditis the sinusoids are congested but not fibrotic, and hepatic lymph has nearly the protein content of plasma. The high SAAG reflects portal hypertension of cardiac origin. An elevated JVP and a high BNP point to the heart.",
@@ -426,7 +401,7 @@ const ASCITES_DATA: CopiedDeck = {
    ],
    "kicker": "Protein-rich ascites",
    "site": "post",
-   "title": "Budd–Chiari syndrome gives high-SAAG, high-protein ascites",
+   "title": "What explains her tense ascites?",
    "vignette": "A 26-year-old woman, 3 months postpartum, has had RUQ pain for 2 months and now has tense ascites. Her liver is large and tender.",
    "line": "Resistance in the hepatic veins congests a liver that is not yet fibrotic. Its sinusoids are still fenestrated, so the SAAG is high and the total protein {fact:protein.ge-2p5-gdl}.",
    "notes": "The ascites matches that of heart failure, but the JVP is normal. Over months the congested liver can become fibrotic and capillarized, and the total protein falls toward the cirrhotic range. Ascites with abdominal pain and hepatomegaly, in a patient with a myeloproliferative neoplasm or in pregnancy, calls for Doppler ultrasound of the hepatic veins.",
@@ -465,7 +440,7 @@ const ASCITES_DATA: CopiedDeck = {
     ]
    },
    "kicker": "Telling them apart",
-   "title": "SAAG and total protein locate the cause of ascites",
+   "title": "Where does this fluid belong on the plane?",
    "line": "The SAAG shows whether portal hypertension is the cause. The ascitic total protein shows whether the sinusoids are capillarized or still permeable.",
    "notes": "Read the SAAG first: {fact:saag.ge-1p1-gdl} indicates portal hypertension. Then the total protein: {fact:protein.lt-2p5-gdl} fits cirrhosis (capillarized sinusoids); a protein at or above that cut-off with a high SAAG fits heart failure or early Budd–Chiari syndrome (open, congested sinusoids). A low SAAG with a high protein means peritoneal disease: peritoneal carcinomatosis, tuberculous peritonitis, pancreatic ascites. A low SAAG with a low protein is rare: nephrotic syndrome. Portal vein thrombosis and presinusoidal disease have no point here. They cause ascites less often, and the sinusoids, downstream of the resistance at near-normal pressure, do not explain it when they do (see Portal vein clots and Presinusoidal PH). In one series of portal vein thrombosis without cirrhosis, the SAAG was high in every tapped patient (14 of 14; Spaander 2010). The points are the model's patients.",
    "ask": [
@@ -503,10 +478,10 @@ const ASCITES_DATA: CopiedDeck = {
     "asc"
    ],
    "kicker": "Tense ascites",
-   "title": "Grade 3 ascites raises the intra-abdominal pressure",
-   "vignette": "A 61-year-old man with alcohol-associated cirrhosis stopped his diuretics 4 months ago. He now has tense ascites and orthopnea. His serum albumin is 2.4 g/dL.",
+   "title": "What does tense ascites do outside the abdomen?",
+   "vignette": "A year after her routine visit, the woman with MASH cirrhosis is back. Her ascites was controlled on diuretics, which she stopped 4 months ago. She now has tense ascites and orthopnea. Her serum albumin is 2.4 g/dL.",
    "line": "Tense ascites raises the intra-abdominal pressure (IAP) to {iap}, which compresses the renal veins and lowers the abdominal perfusion pressure (APP) to {rpp}.",
-   "notes": "The cirrhosis is decompensated, and the serum albumin is falling. The abdominal perfusion pressure is MAP − IAP (the model does not estimate kidney function). Tense ascites also splints the diaphragm and raises the variceal pressure. Dyspnea, early satiety and an umbilical hernia are common. Grade 3 ascites is treated first with large-volume paracentesis (LVP).",
+   "notes": "The cirrhosis is decompensated, and the serum albumin is falling. The abdominal perfusion pressure is MAP − IAP (the model's kidney balances sodium and has no filtration rate or creatinine). Tense ascites also splints the diaphragm and raises the variceal pressure. Dyspnea, early satiety and an umbilical hernia are common. Grade 3 ascites is treated first with large-volume paracentesis (LVP).",
    "ask": [
     "Name two effects of tense ascites outside the abdomen.",
     "Dyspnea from a splinted diaphragm, and a lower abdominal perfusion pressure (MAP − IAP)."
@@ -536,9 +511,9 @@ const ASCITES_DATA: CopiedDeck = {
    ],
    "delta": "tense",
    "kicker": "Large-volume paracentesis",
-   "title": "Give albumin with a paracentesis of {fact:albumin.gt-5-l}",
+   "title": "What goes with a large-volume paracentesis?",
    "line": "LVP drains the whole 6 L, and the portal pressure falls slightly. When {fact:volume.gt-5-l} is removed, give {fact:albumin.lvp.dose|pill} of albumin per liter of ascites removed.",
-   "notes": "In the model, albumin raises the serum albumin and the plasma oncotic pressure, and the ascites reaccumulates more slowly on \"Ascites returns in two weeks\". The model shows only the albumin: the serum albumin tile rises from 2.4 g/dL. It has no renin, serum sodium or renal function, which is where post-paracentesis circulatory dysfunction shows, and in patients the heart rate and blood pressure barely change, so there is no button to compare with and without albumin. The 20% albumin is given during or after the procedure; it prevents post-paracentesis circulatory dysfunction better than saline or synthetic colloids. For {fact:volume.lt-5-l}, albumin is optional. LVP is safe in a single session of a few hours. The slight fall in portal pressure comes from the lower IAP, and the variceal pressure falls with it. After removal of {fact:volume.gt-5-l}, splanchnic vasodilation worsens and the effective arterial blood volume falls over the following days: post-paracentesis circulatory dysfunction, with a rise in plasma renin, hyponatremia, AKI and faster reaccumulation of ascites.",
+   "notes": "In the model, albumin raises the serum albumin and the plasma oncotic pressure, and the ascites reaccumulates more slowly on \"Ascites returns in two weeks\". The model shows only the albumin: the serum albumin tile rises from 2.4 g/dL. Its kidney balances sodium but has no serum sodium, filtration rate or creatinine, and the circulatory dysfunction after a tap is not modeled, and in patients the heart rate and blood pressure barely change, so there is no button to compare with and without albumin. The 20% albumin is given during or after the procedure; it prevents post-paracentesis circulatory dysfunction better than saline or synthetic colloids. For {fact:volume.lt-5-l}, albumin is optional. LVP is safe in a single session of a few hours. The slight fall in portal pressure comes from the lower IAP, and the variceal pressure falls with it. After removal of {fact:volume.gt-5-l}, splanchnic vasodilation worsens and the effective arterial blood volume falls over the following days: post-paracentesis circulatory dysfunction, with a rise in plasma renin, hyponatremia, AKI and faster reaccumulation of ascites.",
    "ask": [
     "Why give albumin rather than saline after this paracentesis, and how much?",
     "It prevents post-paracentesis circulatory dysfunction better: less AKI, less hyponatremia, slower reaccumulation. {fact:albumin.lvp.dose} per liter of ascites removed, worked from the litres the tap takes off."
@@ -572,12 +547,12 @@ const ASCITES_DATA: CopiedDeck = {
    ],
    "delta": "tense",
    "kicker": "Two weeks later",
-   "title": "Ascites returns in two weeks",
+   "title": "What does the abdomen look like two weeks later?",
    "line": "Sinusoidal pressure and renal sodium retention are unchanged, so without diuretics the ascites reaccumulates to {asc}.",
    "notes": "The liver and intestine still produce more lymph than the lymphatics can drain, and it keeps weeping from the liver surface.",
    "ask": [
     "The ascites has reaccumulated two weeks after LVP. Is this refractory ascites?",
-    "No: he has had no diuretics. Ascites is refractory when it recurs within {fact:recurs.within-4-weeks} despite maximum diuretic doses and sodium restriction, or when diuretics cannot be given."
+    "No: she has had no diuretics. Ascites is refractory when it recurs within {fact:recurs.within-4-weeks} despite maximum diuretic doses and sodium restriction, or when diuretics cannot be given."
    ]
   },
   {
@@ -613,9 +588,9 @@ const ASCITES_DATA: CopiedDeck = {
     "asc"
    ],
    "kicker": "Treatment",
-   "title": "Diuretics counter renal sodium retention",
+   "title": "What do diuretics do to the ascites?",
    "line": "Spironolactone with furosemide and a {fact:furosemide.dose-2-gday} sodium restriction produce a natriuresis, so less sodium and water are retained and the ascites stabilizes at {asc}.",
-   "notes": "The model has no renal function, so here diuretics simply raise peritoneal reabsorption. Spironolactone {fact:spironolactone.dose-100-mgday}, with furosemide {fact:furosemide.dose-40-mgday} for recurrent ascites. EASL advises spironolactone alone for a first episode, adding furosemide if weight loss is slow or hyperkalemia develops. Both are increased in a 100:40 ratio to 400 and {fact:drug.dose-160-mgday}. That sodium restriction is about {fact:sodium.dose-5-g} of salt; there is no fluid restriction unless the serum sodium is <125 mEq/L. Aim for a weight loss of up to 0.5 kg/day without peripheral edema, 1 kg/day with it. Reduce or stop for AKI, a serum sodium <125 mEq/L, hepatic encephalopathy or muscle cramps. Diuresis also concentrates the ascites, so its total protein rises.",
+   "notes": "In the model, diuretics act on the kidney's sodium balance, not on the peritoneum. Spironolactone {fact:spironolactone.dose-100-mgday}, with furosemide {fact:furosemide.dose-40-mgday} for recurrent ascites. EASL advises spironolactone alone for a first episode, adding furosemide if weight loss is slow or hyperkalemia develops. Both are increased in a 100:40 ratio to 400 and {fact:drug.dose-160-mgday}. That sodium restriction is about {fact:sodium.dose-5-g} of salt; there is no fluid restriction unless the serum sodium is <125 mEq/L. Aim for a weight loss of up to 0.5 kg/day without peripheral edema, 1 kg/day with it. Reduce or stop for AKI, a serum sodium <125 mEq/L, hepatic encephalopathy or muscle cramps. Diuresis also concentrates the ascites, so its total protein rises.",
    "ask": [
     "Starting doses of spironolactone and furosemide?",
     "Spironolactone {fact:spironolactone.dose-100-mgday}, with furosemide {fact:furosemide.dose-40-mgday} for recurrent ascites; both are increased in a 100:40 ratio to 400 and {fact:drug.dose-160-mgday}."
@@ -644,7 +619,7 @@ const ASCITES_DATA: CopiedDeck = {
     ]
    },
    "kicker": "Refractory ascites",
-   "title": "Refractory ascites recurs despite maximum diuretic therapy",
+   "title": "Is her ascites refractory?",
    "line": "Ascites is refractory when it recurs within {fact:recurs.within-4-weeks} of LVP despite maximum diuretic doses, or when diuretics cannot be given. Here it stabilizes at {asc}: not refractory.",
    "notes": "Sources: the International Ascites Club definition of refractory ascites, which EASL and AASLD use; Baveno VIII 6.3 and 6.4 for TIPS. Patients with recurrent or refractory ascites should be considered for a TIPS, with the TIPS and liver transplantation discussed together. Maximum diuretic doses are spironolactone {fact:spironolactone.dose-400-mgday} and furosemide {fact:furosemide.dose-160-mgday}, with about {fact:furosemide.dose-2-gday} of sodium; diuretics cannot be given when they must be stopped for AKI, a serum sodium <125 mEq/L, hyperkalemia or hepatic encephalopathy. Baveno VIII names refractory ascites without defining it, so the definition here is the International Ascites Club's.",
    "ask": [
@@ -665,9 +640,9 @@ const ASCITES_DATA: CopiedDeck = {
     }
    },
    "kicker": "Refractory ascites",
-   "title": "If his ascites were refractory, the algorithm would lead to a TIPS",
+   "title": "Where does the algorithm lead if her ascites is refractory?",
    "line": "For recurrent or refractory ascites the algorithm recommends a TIPS, with liver transplantation discussed alongside. Other branches of the algorithm serve a patient who cannot have a TIPS.",
-   "notes": "This is the Baveno VIII algorithm for recurrent or refractory ascites (statements 6.3 to 6.11), applied to this patient. Considering a TIPS is statement 6.3, and discussing a liver transplant alongside it is 6.4. Renal function is assessed and chronic kidney disease staged by eGFR first (6.9). To limit overshunting, with hepatic encephalopathy and heart failure, the stent may be dilated only to the smallest diameter that gives an adequate response (6.5), and dilated stepwise if the ascites does not improve (6.6). If a TIPS is not possible, or is not sufficient, long-term albumin may be considered (6.10). A transplant candidate proceeds to transplant evaluation; a patient who is not, and who cannot have a TIPS, may have a home drainage device, a tunneled peritoneal catheter or a low-flow pump, in place of repeated large-volume paracentesis (6.11). Here a TIPS is possible and he is a transplant candidate, so the highlighted path ends at the TIPS. The model has no transplant list and no drainage device, so only the TIPS is shown on the figure, on a later slide.",
+   "notes": "This is the Baveno VIII algorithm for recurrent or refractory ascites (statements 6.3 to 6.11), applied to this patient. Considering a TIPS is statement 6.3, and discussing a liver transplant alongside it is 6.4. Renal function is assessed and chronic kidney disease staged by eGFR first (6.9). To limit overshunting, with hepatic encephalopathy and heart failure, the stent may be dilated only to the smallest diameter that gives an adequate response (6.5), and dilated stepwise if the ascites does not improve (6.6). If a TIPS is not possible, or is not sufficient, long-term albumin may be considered (6.10). A transplant candidate proceeds to transplant evaluation; a patient who is not, and who cannot have a TIPS, may have a home drainage device, a tunneled peritoneal catheter or a low-flow pump, in place of repeated large-volume paracentesis (6.11). Here a TIPS is possible and she is a transplant candidate, so the highlighted path ends at the TIPS. The model has no transplant list and no drainage device, so only the TIPS is shown on the figure, on a later slide.",
    "ask": [
     "A patient with refractory ascites cannot have a TIPS and is not a transplant candidate. What does the algorithm offer?",
     "Long-term albumin, and a home drainage device (a tunneled peritoneal catheter or a low-flow pump) instead of repeated large-volume paracentesis."
@@ -714,7 +689,7 @@ const ASCITES_DATA: CopiedDeck = {
    "delta": "tense",
    "cite": "Baveno VIII 6.3, 6.5, 6.16",
    "kicker": "Refractory ascites",
-   "title": "If his ascites becomes refractory, a TIPS can control it",
+   "title": "What if her ascites becomes refractory?",
    "line": "A TIPS lowers the portosystemic gradient (PSG) to {ppg}, and here the ascites falls over weeks to {asc}. The main risk is hepatic encephalopathy, so consider rifaximin before the TIPS.",
    "notes": "Sinusoidal pressure falls, so less lymph forms; in exchange, portal perfusion of the liver falls. In recurrent or refractory ascites, a covered TIPS improves survival over repeated paracentesis in selected patients (Baveno VIII 6.3). In the trial by Bureau et al (Gastroenterology 2017, 62 patients with recurrent ascites), 1-year transplant-free survival was 93% with a covered TIPS and 52% with LVP plus albumin; the stent is dilated only as far as needed (6.5). The usual contraindications are recurrent hepatic encephalopathy, heart failure, pulmonary hypertension and advanced liver failure. Before the procedure, the history of overt hepatic encephalopathy and its treatment are reviewed (6.14), a prior episode is not an absolute contraindication (6.15), and rifaximin is a strong recommendation (6.16). Resolution can take months, with diuretics continued at first. The model resolves it faster. No PSG target is set for ascites: Baveno VIII asks for the smallest diameter that works, dilated stepwise (6.5, 6.6). For variceal bleeding {fact:pressure.lt-12-mmhg} is the reference (AASLD 2024: no beta-blocker is needed after a TIPS once the gradient is under {fact:gradient.under-12-mmhg}, stated for gastric varices).",
    "ask": [
@@ -748,11 +723,11 @@ const ASCITES_DATA: CopiedDeck = {
     ]
    },
    "kicker": "Complications",
-   "title": "Monitor every patient with ascites for four complications",
-   "line": "Perform a diagnostic paracentesis on every admission to exclude SBP. HRS-AKI calls for terlipressin with albumin. The model has no renal function, infection or serum sodium, so this card lists them.",
+   "title": "What do we watch for in every patient with ascites?",
+   "line": "Perform a diagnostic paracentesis on every admission to exclude SBP. HRS-AKI calls for terlipressin with albumin. The model's kidney has no filtration rate or creatinine, and it has no infection or serum sodium, so this card lists them.",
    "notes": "Spontaneous bacterial peritonitis: the admission paracentesis applies to every patient admitted with decompensation (AASLD 2021, EASL 2018); antibiotics are started promptly and short-term albumin is given in SBP, in AKI above stage 1A and after large-volume paracentesis (the same sources). The ascitic PMN cut-off and the albumin dose for LVP are on the earlier slides. Hepatorenal syndrome with acute kidney injury (HRS-AKI): terlipressin (Baveno VIII 6.18) is preferably given as a continuous infusion starting at {fact:terlipressin.dose-2-to-3-mg} in 24 hours, which causes fewer adverse events than boluses (6.19), and norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated (6.20); transplant evaluation follows. Serum sodium is monitored on terlipressin because of the risk of hyponatremia (5.9). After an episode of SBP, antibiotic prophylaxis should be considered to prevent a recurrence (6.21), and it is stopped if the patient recompensates (6.22). In further decompensation a PPI is withdrawn unless there is a clear indication (6.24). Hepatic hydrothorax, usually right-sided, is treated as ascites, with a TIPS when it is refractory; a chest tube is avoided. Nonselective beta-blockers are dose-reduced or stopped when the systolic pressure stays {fact:carvedilol.hold.sbp} or the mean arterial pressure {fact:carvedilol.hold.map}, or HRS-AKI develops (Baveno VIII 4.6). Any of these is a reason to consider liver transplantation.",
    "ask": [
-    "A man with ascites is admitted with confusion. What is the first test?",
+    "A patient with ascites is admitted with confusion. What is the first test?",
     "A diagnostic paracentesis, to exclude spontaneous bacterial peritonitis and other infection."
    ]
   },
@@ -761,12 +736,12 @@ const ASCITES_DATA: CopiedDeck = {
    "cam": "fit",
    "cite": "Baveno VIII 4.16, 4.17, 4.18",
    "kicker": "Complications",
-   "title": "Frailty, sarcopenia and malnutrition shorten survival",
+   "title": "What else shortens survival in decompensated cirrhosis?",
    "line": "Frailty, malnutrition and sarcopenia shorten survival in decompensated cirrhosis. Every patient gets a nutritional assessment, an individual plan and counseling on regular exercise.",
    "notes": "Baveno VIII 4.16 adds myosteatosis and asks that all four be assessed with a standardized tool. 4.17 makes the nutritional assessment structured. 4.18: when a patient is frail or sarcopenic, add targeted interventions to that counseling, because muscle mass and function can improve, and outcomes with them; whether they change the course of further decompensation is not yet known. The model has no muscle or diet, so the figure shows only the abdomen.",
    "ask": [
-    "A man with ascites has lost muscle mass and weight. What does Baveno VIII advise?",
-    "A standardized frailty and nutrition assessment, an individual nutrition plan and exercise counseling, with targeted interventions if he is frail or sarcopenic (4.16 to 4.18)."
+    "A patient with ascites has lost muscle mass and weight. What does Baveno VIII advise?",
+    "A standardized frailty and nutrition assessment, an individual nutrition plan and exercise counseling, with targeted interventions if the patient is frail or sarcopenic (4.16 to 4.18)."
    ]
   },
   {
@@ -783,11 +758,11 @@ const ASCITES_DATA: CopiedDeck = {
     }
    },
    "kicker": "Complications",
-   "title": "Hypotension or HRS-AKI: reduce or stop carvedilol",
-   "line": "Suppose he is on carvedilol and develops HRS-AKI, with a systolic pressure of {84 mmHg}. The algorithm says dose-reduce or stop, and restart once both have resolved.",
-   "notes": "Baveno VIII 4.6: in decompensated cirrhosis carvedilol, or another nonselective beta-blocker, should be dose-reduced or discontinued when the blood pressure stays low (systolic below {fact:pressure.below-90-mmhg} or mean arterial pressure below {fact:pressure.below-65-mmhg}) and/or there is HRS-AKI. 4.7: it should be restarted and re-titrated once the HRS-AKI has resolved and/or the blood pressure has recovered. Either problem is enough. A patient whose carvedilol is already held and who still has either problem stays off it. The model has no renal function and no systolic pressure, so these values are set for the case, not read from the model; the {talk:kidney} talk shows the MAP and the abdominal perfusion pressure (MAP − IAP) that carvedilol and hemorrhage change.",
+   "title": "What happens to carvedilol if she develops HRS-AKI?",
+   "line": "Suppose she is on carvedilol and develops HRS-AKI, with a systolic pressure of {84 mmHg}. The algorithm says dose-reduce or stop, and restart once both have resolved.",
+   "notes": "Baveno VIII 4.6: in decompensated cirrhosis carvedilol, or another nonselective beta-blocker, should be dose-reduced or discontinued when the blood pressure stays low (systolic below {fact:pressure.below-90-mmhg} or mean arterial pressure below {fact:pressure.below-65-mmhg}) and/or there is HRS-AKI. 4.7: it should be restarted and re-titrated once the HRS-AKI has resolved and/or the blood pressure has recovered. Either problem is enough. A patient whose carvedilol is already held and who still has either problem stays off it. The model's kidney has no filtration rate or creatinine, and no systolic pressure is set, so these values are set for the case, not read from the model; the {talk:kidney} talk shows the MAP and the abdominal perfusion pressure (MAP − IAP) that carvedilol and hemorrhage change.",
    "ask": [
-    "A man with ascites on carvedilol develops HRS-AKI. What do you do with the carvedilol, and when is it restarted?",
+    "A patient with ascites on carvedilol develops HRS-AKI. What do you do with the carvedilol, and when is it restarted?",
     "Reduce the dose or stop it. Restart and re-titrate once the HRS-AKI has resolved and the pressure has recovered."
    ]
   },
@@ -857,9 +832,9 @@ const ASCITES_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "Ascites reaccumulates after LVP unless it is treated",
    "line": "LVP empties the abdomen, but the ascites is back to {asc@back} by week 2. Diuretics reduce it to {asc@diuretics} by week 6, and adding a TIPS reduces it further, to {asc} at the end of the chart.",
-   "notes": "The chart follows the model's patient day by day. Day 0 is the LVP: {asc@tense} removed with albumin, from the tense ascites after four months off diuretics. The gray line is the two weeks with no treatment: the ascites reaccumulates because sinusoidal pressure and renal sodium and water retention are unchanged. From week 2 each treatment starts from that same day: diuretics alone, and diuretics with a TIPS. The scale is plain liters because the grades of ascites are not volumes: grade 1 is ascites seen only on ultrasound, grade 2 is moderate symmetric abdominal distension, and grade 3 is marked abdominal distension (AASLD 2021), so the chart draws no grade lines. The timing is the model's, not a patient's; the model has no renal function, and the chart shows the order of events and the size of each effect. One model patient; real patients vary far more.",
+   "notes": "The chart follows the model's patient day by day. Day 0 is the LVP: {asc@tense} removed with albumin, from the tense ascites after four months off diuretics. The gray line is the two weeks with no treatment: the ascites reaccumulates because sinusoidal pressure and renal sodium and water retention are unchanged. From week 2 each treatment starts from that same day: diuretics alone, and diuretics with a TIPS. The scale is plain liters because the grades of ascites are not volumes: grade 1 is ascites seen only on ultrasound, grade 2 is moderate symmetric abdominal distension, and grade 3 is marked abdominal distension (AASLD 2021), so the chart draws no grade lines. The timing is the model's, not a patient's; its kidney has no filtration rate or creatinine, and the chart shows the order of events and the size of each effect. One model patient; real patients vary far more.",
    "ask": [
-    "LVP emptied his abdomen, yet the ascites is back in two weeks. What did LVP leave unchanged?",
+    "LVP emptied her abdomen, yet the ascites is back in two weeks. What did LVP leave unchanged?",
     "The sinusoidal pressure that produces it. Diuretics remove what has formed; a TIPS lowers the pressure itself, and the ascites stays away."
    ]
   },

@@ -149,7 +149,7 @@ const DECK_DATA: CopiedDeck = {
    "notes": "Each band ligates a variceal column, which necroses and sloughs over the next days. AASLD favors the 4-week interval, to let post-banding ulcers heal. Obliterating the collateral removes a decompressing route for portal flow, so the portal pressure, if anything, rises slightly; the model shows such a rise, though the evidence for it in patients is weak. (AASLD 2024 statement 20.)",
    "ask": [
     "How often is EVL repeated after a variceal bleed, and until when?",
-    "Every {fact:bleed.range-1-to-4-weeks} until the varices are eradicated."
+    "Every {fact:bleed.range-2-to-4-weeks} until the varices are eradicated."
    ],
    "procedure": "evl",
    "lineAhead": "Repeated EVL will shrink the varices. The portal pressure behind them will not fall."
@@ -207,7 +207,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Ten months without surveillance",
    "line": "Without surveillance for ten months, the varices regrow to {varix} while the HVPG stays high, at {hvpg}. Hence endoscopy {fact:endoscopy.range-3-to-6-months} after eradication, then every {fact:eradication.every-6-to-12-months}.",
-   "notes": "EVL is a local treatment. As long as the portal pressure stays high, portal flow keeps reopening the left gastric (coronary) vein and the esophageal collaterals, and new varices form where the old ones were. Surveillance endoscopy finds them and bands them again. This is why EVL alone is not enough after a bleed. Post-banding ulcers form where the bands slough, and they can bleed. Baveno VIII calls this rare but serious (5.47). Management is individualized: a vasoactive drug, endoscopic hemostasis, a temporary stent or balloon tamponade, and a rescue TIPS when needed. The risk is highest with a MELD score >18 or after emergency banding. There is not enough evidence to give a PPI routinely to prevent these ulcers (5.48). Ulcers are one reason the sessions are spaced {fact:interval.range-1-to-4-weeks} apart. The model loses one banding session's effect about every {fact:banding.every-50-days}, a simplification of how varices return. (AASLD 2024 statement 20.)",
+   "notes": "EVL is a local treatment. As long as the portal pressure stays high, portal flow keeps reopening the left gastric (coronary) vein and the esophageal collaterals, and new varices form where the old ones were. Surveillance endoscopy finds them and bands them again. This is why EVL alone is not enough after a bleed. Post-banding ulcers form where the bands slough, and they can bleed. Baveno VIII calls this rare but serious (5.47). Management is individualized: a vasoactive drug, endoscopic hemostasis, a temporary stent or balloon tamponade, and a rescue TIPS when needed. The risk is highest with a MELD score >18 or after emergency banding. There is not enough evidence to give a PPI routinely to prevent these ulcers (5.48). Ulcers are one reason the sessions are spaced {fact:interval.range-2-to-4-weeks} apart. The model loses one banding session's effect about every {fact:banding.every-50-days}, a simplification of how varices return. (AASLD 2024 statement 20.)",
    "ask": [
     "Why do varices recur after eradication by EVL?",
     "The portal pressure that caused them has not changed, so portal flow reopens the same collaterals."
@@ -297,7 +297,13 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "What share rebled when the HVPG fell 20% or more?",
    "line": "The HVPG after three months of a beta-blocker sorted the patients: those who responded rebled far less than those who did not.",
-   "notes": "Feu 1995 (Lancet, PMID 7564785) is the source of the response rule after a bleed. In 69 patients on propranolol after a bleed, the cumulative rebleeding at 1, 2 and 3 years was 4%, 9% and 9% when the HVPG had fallen 20% or more, and 28%, 39% and 66% when it had not (relative risk 0.09). The study was of propranolol, and the HVPG was measured at 3 months. Before any bleed, Baveno VIII keeps a lower cut-off, a fall of {fact:nsbb.response.primary} or an HVPG {fact:nsbb.response.hvpg}."
+   "notes": "Feu 1995 (Lancet, PMID 7564785) is the source of the response rule after a bleed. Cumulative rebleeding at 1, 2 and 3 years was 4%, 9% and 9% when the " +
+     "HVPG had fallen that far, and 28%, 39% and 66% when it had not (relative risk 0.09). The drug was propranolol; carvedilol is not in this paper. Before " +
+     "any bleed, Baveno VIII keeps a lower cut-off, a fall of {fact:nsbb.response.primary} or an HVPG {fact:nsbb.response.hvpg}.",
+   "ask": [
+    "Why is the HVPG measured again after three months of a beta-blocker?",
+    "The change separates the patients who will rebleed from those who will not, on the same drug."
+   ]
   },
   {
    "id": "secprop",

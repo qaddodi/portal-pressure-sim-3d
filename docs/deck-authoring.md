@@ -131,14 +131,14 @@ The room commits (chooses or guesses a number), then the model reveals: the slid
 ## A paper on a slide (the study card)
 
 ```
-tool: { kind: 'study', authors, year, journal, who, counted, found, limit, where, pmid? }
+tool: { kind: 'study', authors, year, journal, who, counted, found, limit, where?, result?, pmid? }
 ```
 
-One record of seven plain facts, written once on the slide's `tool` (`src/decks/study.ts`, `studyProblems` is the rule; a deck of your own that breaks it plays without the card and with a notice). Every place that shows the paper reads it from there:
+One record of plain facts (`where` and `result` are optional), written once on the slide's `tool` (`src/decks/study.ts`, `studyProblems` is the rule; a deck of your own that breaks it plays without the card and with a notice). Every place that shows the paper reads it from there:
 
-- **The data card** (`src/ui/charts/study`): the year large with the journal beside it, then Who, Counted, Found, Limit, Where as labelled lines. The header is the first author and the year.
-- **The question's card**, when the slide also has an `interact`: its kicker is the year and journal, and Who and Counted stand over the question (`src/ui/cards/StudyAsk.tsx`), so the room has the paper when it guesses. The finding, the limit and the place are held for the data card of the same slide, one Next later.
-- **The reveal**: once the room has committed, the card says the paper's finding (the study's `found`) unless the slide wrote its own `reveal`. A `predict` with `answer` says "You said 8 mmHg. The paper found 12 mmHg."
+- **The data card** (`src/ui/charts/study`; 11 Dec, his pick A, "the numbers lead"): one quiet top line (AUTHOR · JOURNAL · YEAR, the year said once), then, when the record has a `result`, what was counted and the numbers large side by side, the first one in the accent (`result: { what: 'Free of rebleeding at one year', numbers: [{ value: '96%', label: 'on propranolol (38)' }, { value: '50%', label: 'on placebo (36)' }] }`, two or three numbers, each value up to 8 characters), a hairline, then Who and Limit under small labels. A paper with no `result` shows Who, Counted, Found (large, in words) and Limit. `where` is drawn only when the paper gives a place (a line that only says "not given" is not drawn). The header is the first author and the year.
+- **The question's card**, when the slide also has an `interact`: its kicker is the year and journal, and Who and Counted stand over the question as one quiet paragraph (`src/ui/cards/StudyAsk.tsx`), so the room has the paper when it guesses. The finding, the limit and the place are held for the data card of the same slide, one Next later.
+- **The reveal**: once the room has committed, the card shows the paper's `result` large (`StudyResult`, the same look as the data card), or, with no `result`, says the finding (the study's `found`); a slide's own `reveal` wins. Both are drawn in the reveal's own cell from the start, so the card does not change size when the room answers. The ask itself is the deck's: write it as `choose` (four rows) for a learner, a `predict` slider only where a number on a scale is the point. A `predict` with `answer` says "You said 8 mmHg. The paper found 12 mmHg."
 
 `pmid` is the PubMed number the facts were read against; it is kept for the next reader and not drawn. Never write a paper's number from memory: read the abstract, and put its PubMed number on the record.
 

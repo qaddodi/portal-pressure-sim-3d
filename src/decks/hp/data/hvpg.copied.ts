@@ -83,7 +83,8 @@ const DECK_DATA: CopiedDeck = {
     "hepatic vein": "hv"
    },
    "line": "A balloon catheter is advanced from the right internal jugular vein through the superior vena cava, the right atrium and the IVC into a hepatic vein.",
-   "caveat": "His LSM is just under {fact:lsm.rulein}, the rule-in cut-off; in practice ANTICIPATE or spleen stiffness could settle CSPH. He is measured here to show the method.",
+   "caveat": "His LSM is just under the rule-in cut-off ({fact:lsm.rulein} in viral or alcohol-related cACLD); " +
+    "in practice ANTICIPATE or spleen stiffness could settle CSPH. He is measured here to show the method.",
    "notes": "The vein is punctured under local anesthetic and ultrasound guidance, and the catheter is passed under fluoroscopy, usually into the right hepatic vein. The transducer is zeroed at the mid-axillary line and each measurement is taken in triplicate; deep sedation is avoided because it alters the measurements. A transjugular liver biopsy can be obtained in the same session.",
    "ask": [
     "Why the right internal jugular vein?",
@@ -181,10 +182,51 @@ const DECK_DATA: CopiedDeck = {
     "<mi>HVPG</mi><mo>=</mo><mi class=\"eq-wedge\">WHVP</mi><mo>−</mo><mi class=\"eq-hv\">FHVP</mi>"
    ],
    "line": "In this case the HVPG is {hvpg} ({fact:csph.hvpg|pill}): clinically significant portal hypertension.",
-   "notes": "The hepatic venous pressure gradient is the pressure drop across the sinusoids. An HVPG of {fact:hvpg.range-1-to-5-mmhg} is normal, and an HVPG >5 to {fact:hvpg.lt-10-mmhg} is subclinical portal hypertension. From 10 mmHg varices and decompensation become possible, and the risk rises with the gradient; Baveno VIII advises a nonselective beta-blocker (NSBB), preferably carvedilol, at this stage to prevent decompensation. From about 12 mmHg the risk of variceal bleeding rises steeply, although varix size, red wale marks and liver function determine the bleeding risk: 12 mmHg is not a cut-off, and varices can bleed below it. Before nonhepatic abdominal surgery, an HVPG {fact:hvpg.ge-16-mmhg} is associated with higher short-term postoperative mortality (an earlier Baveno statement that Baveno VIII leaves standing; Baveno VIII 3.13). In acute variceal bleeding, an HVPG {fact:tips.preemptive.hvpg} is one of the criteria for preemptive TIPS (Baveno VIII 5.31). In MASLD cirrhosis the HVPG can underestimate the directly measured portal pressure, because part of the resistance is presinusoidal, so an HVPG just under the threshold does not exclude CSPH. On an NSBB, before any bleed, {fact:nsbb.response} counts as a response, a rule Baveno VIII keeps; after a bleed the rule is {fact:nsbb.response.after-bleed} (Feu 1995). Noninvasively, by VCTE an LSM {fact:lsm.ge-25-kpa} rules in CSPH only in viral or alcohol-related cACLD and in MASLD-related cACLD with a BMI <30; for other etiologies or a BMI ≥30 follow the stiffness pathway (Baveno VIII 1.14 to 1.16); an LSM {fact:lsm.le-15-kpa} with platelets {fact:lsm.ruleout.platelets} rules it out. Sources: AASLD 2024 3 and 4; Baveno VIII 1.14 to 1.16, 2.5.",
+   "notes": "The hepatic venous pressure gradient is the pressure drop across the sinusoids. An HVPG of {fact:hvpg.range-1-to-5-mmhg} is normal, and an HVPG >5 to {fact:hvpg.lt-10-mmhg} is subclinical portal hypertension. From 10 mmHg varices and decompensation become possible, and the risk rises with the gradient; Baveno VIII advises a nonselective beta-blocker (NSBB), preferably carvedilol, at this stage to prevent decompensation. From about 12 mmHg the risk of variceal bleeding rises steeply, although varix size, red wale marks and liver function determine the bleeding risk: 12 mmHg is not a cut-off, and varices can bleed below it. Before nonhepatic abdominal surgery, an HVPG {fact:hvpg.ge-16-mmhg} is associated with higher short-term postoperative mortality (an earlier Baveno statement that Baveno VIII leaves standing; Baveno VIII 3.13). In acute variceal bleeding, an HVPG {fact:tips.preemptive.hvpg} is one of the criteria for preemptive TIPS (Baveno VIII 5.31). In MASLD cirrhosis the HVPG can underestimate the directly measured portal pressure, because part of the resistance is presinusoidal, so an HVPG just under the threshold does not exclude CSPH. On an NSBB, {fact:nsbb.response} counts as a response before any bleed, a rule Baveno VIII keeps. Once a patient has bled, Feu 1995 asked for a larger fall, {fact:nsbb.response.secondary}, with the same HVPG floor. Noninvasively, by VCTE an LSM {fact:lsm.ge-25-kpa} rules in CSPH only in viral or alcohol-related cACLD and in MASLD-related cACLD with a BMI <30; for other etiologies or a BMI ≥30 follow the stiffness pathway (Baveno VIII 1.14 to 1.16); an LSM {fact:lsm.le-15-kpa} with platelets {fact:lsm.ruleout.platelets} rules it out. Sources: AASLD 2024 3 and 4; Baveno VIII 1.14 to 1.16, 2.5.",
    "ask": [
     "On carvedilol, the HVPG falls from 18 to 13 mmHg. Is that a response?",
     "Yes, by either rule. It fell by 28%: before any bleed a response is {fact:nsbb.response}, and after a bleed {fact:nsbb.response.after-bleed}."
+   ]
+  },
+  {
+   "id": "hvpg-paper",
+   "cath": "result",
+   "tool": {
+    "kind": "study",
+    "authors": "Garcia-Tsao",
+    "year": 1985,
+    "journal": "Hepatology",
+    "pmid": "3873388",
+    "who": "93 patients with alcohol-associated cirrhosis: 49 had bled from varices, 44 had not.",
+    "counted": "HVPG by hepatic vein catheterization, against varices, their size and variceal bleeding.",
+    "found": "Mean HVPG 20.4 mmHg in those who bled, 16.0 in those who had not. None who bled had an HVPG less than 12 mmHg.",
+    "result": {
+     "what": "Mean HVPG, mmHg",
+     "numbers": [
+      {
+       "value": "20.4",
+       "label": "in the 49 who bled"
+      },
+      {
+       "value": "16.0",
+       "label": "in the 44 who had not"
+      }
+     ]
+    },
+    "limit": "One look at each patient: it shows who had bled, not who would bleed, and only in alcohol-associated cirrhosis."
+   },
+   "kicker": "Measuring portal pressure",
+   "site": "sin",
+   "title": "HVPG and bleeding in 93 patients",
+   "line": "In 1985, none of the 49 patients who had bled from varices had an HVPG less than 12 mmHg, and all 72 with varices were over 12.",
+   "notes": "Ask the room before the answer. " +
+    "This is the first look at HVPG against bleeding, from one measurement in each patient, before any trial aimed at a target. " +
+    "Six of the 15 patients without varices had a gradient that low. " +
+    "The mean HVPG did not differ between small and large varices (19.8 against 18.3 mmHg). " +
+    "Source: Garcia-Tsao, Hepatology 1985 (abstract read).",
+   "ask": [
+    "Why can one measurement in each of 93 patients not show that lowering the HVPG protects?",
+    "It shows who had bled, not what lowering the HVPG does. That took trials."
    ]
   },
   {
