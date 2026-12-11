@@ -12,7 +12,7 @@ import { createCore } from '../src/engine/hales/host/worker-core.js';
 import { chainOf, sequencer, stepOf, type StepResult } from '../src/decks/hp/numbers.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { controlsOf, type CompareOpt } from '../src/decks/controls.ts';
-import { variantStateOf, sliderOpt, replayOf, type Seq, type Replay } from '../src/ui/talk/variant-state.ts';
+import { variantStateOf, sliderOpt, replayOf, changesAction, type Seq, type Replay } from '../src/ui/talk/variant-state.ts';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
 import { valueText, tokensOf } from '../src/ui/text/tokens.ts';
 import { tilesAt } from '../src/ui/cards/tiles-2d.ts';
@@ -115,7 +115,7 @@ export async function checkDecks(ids: readonly string[]): Promise<Seen[]> {
           seen.push({ where, what: `unit: ${units.map((o) => o.unit).join(' / ')}` });
         }
         const stepI = stepOf(s) as Replay['step'];
-        const replay = i > 0 ? replayOf(stepI, res[i - 1]) : undefined;
+        const replay = i > 0 ? replayOf(stepI, res[i - 1], changesAction(opts)) : undefined;
         for (const o of opts.filter((x: CompareOpt) => x.how !== 'lens' && x.how !== 'unit' && !x.gate && !x.tool && !x.own)) {
           const j = o.slide ? slides.findIndex((x) => x.id === o.slide) : i;
           const got = await variantStateOf(nodeSeq, new Map(), { slideKey: where, ...(replay && o.how === 'params' ? { replay } : {}) }, o, own, res[j]);

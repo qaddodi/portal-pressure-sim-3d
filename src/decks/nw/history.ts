@@ -449,6 +449,7 @@ const HISTORY_DATA: CopiedDeck = {
           ],
         },
       },
+      lineAhead: 'The tap will drain 6 L.',
       line: 'The tap drains 6 L and leaves {asc}.',
       notes: 'The same man, tapped. Renal impairment or hyponatremia after the first tap, with other complications in that admission, predicted death in their '
         + 'multivariate analysis, though survival by arm was similar. Today\'s dose is per liter removed; see {talk:albumin}. With hepatologists, skip the '

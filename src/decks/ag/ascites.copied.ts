@@ -500,11 +500,37 @@ const ASCITES_DATA: CopiedDeck = {
    "tool": {
     "kind": "abdomen"
    },
+   "compare": [
+    {
+     "label": "At the tap",
+     "own": true
+    },
+    {
+     "label": "Next day, no albumin",
+     "action": {
+      "kind": "paracentesis",
+      "albumin": false
+     },
+     "days": 1,
+     "line": "A day after the tap with no albumin, the urine sodium is {una} and renin is {renin}."
+    },
+    {
+     "label": "Next day, albumin",
+     "action": {
+      "kind": "paracentesis",
+      "albumin": true
+     },
+     "days": 1,
+     "line": "With albumin given at the tap, a day later the urine sodium is {una} and renin is {renin}, a smaller answer to the tap."
+    }
+   ],
    "data": "tiles",
    "tiles": [
     "asc",
     "pv",
-    "salb"
+    "salb",
+    "una",
+    "renin"
    ],
    "key": [
     "salb"
@@ -513,7 +539,7 @@ const ASCITES_DATA: CopiedDeck = {
    "kicker": "Large-volume paracentesis",
    "title": "What goes with a large-volume paracentesis?",
    "line": "LVP drains the whole 6 L, and the portal pressure falls slightly. When {fact:volume.gt-5-l} is removed, give {fact:albumin.lvp.dose|pill} of albumin per liter of ascites removed.",
-   "notes": "In the model, albumin raises the serum albumin and the plasma oncotic pressure, and the ascites reaccumulates more slowly on \"Ascites returns in two weeks\". The model shows only the albumin: the serum albumin tile rises from 2.4 g/dL. Its kidney balances sodium but has no serum sodium, filtration rate or creatinine, and the circulatory dysfunction after a tap is not modeled, and in patients the heart rate and blood pressure barely change, so there is no button to compare with and without albumin. The 20% albumin is given during or after the procedure; it prevents post-paracentesis circulatory dysfunction better than saline or synthetic colloids. For {fact:volume.lt-5-l}, albumin is optional. LVP is safe in a single session of a few hours. The slight fall in portal pressure comes from the lower IAP, and the variceal pressure falls with it. After removal of {fact:volume.gt-5-l}, splanchnic vasodilation worsens and the effective arterial blood volume falls over the following days: post-paracentesis circulatory dysfunction, with a rise in plasma renin, hyponatremia, AKI and faster reaccumulation of ascites.",
+   "notes": "In the model, albumin raises the serum albumin and the plasma oncotic pressure, and the ascites reaccumulates more slowly on \"Ascites returns in two weeks\". The serum albumin tile rises from 2.4 g/dL. The buttons let a day pass after the tap: without albumin the kidney's renin drive answers the fall in arterial filling, so urine sodium falls and renin rises, and with albumin both move less. The model's kidney balances sodium but has no serum sodium, filtration rate or creatinine, so no AKI or hyponatremia shows, and in patients the heart rate and blood pressure barely change. The 20% albumin is given during or after the procedure; it prevents post-paracentesis circulatory dysfunction better than saline or synthetic colloids. For {fact:volume.lt-5-l}, albumin is optional. LVP is safe in a single session of a few hours. The slight fall in portal pressure comes from the lower IAP, and the variceal pressure falls with it. After removal of {fact:volume.gt-5-l}, splanchnic vasodilation worsens and the effective arterial blood volume falls over the following days: post-paracentesis circulatory dysfunction, with a rise in plasma renin, hyponatremia, AKI and faster reaccumulation of ascites.",
    "ask": [
     "Why give albumin rather than saline after this paracentesis, and how much?",
     "It prevents post-paracentesis circulatory dysfunction better: less AKI, less hyponatremia, slower reaccumulation. {fact:albumin.lvp.dose} per liter of ascites removed, worked from the litres the tap takes off."

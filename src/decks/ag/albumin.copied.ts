@@ -111,10 +111,36 @@ const ALBUMIN_DATA: CopiedDeck = {
    "tool": {
     "kind": "abdomen"
    },
+   "compare": [
+    {
+     "label": "At the tap",
+     "own": true
+    },
+    {
+     "label": "Next day, no albumin",
+     "line": "Without albumin, a day after this tap, his urine sodium is {una} and renin is {renin}.",
+     "days": 1,
+     "action": {
+      "kind": "paracentesis",
+      "albumin": false
+     }
+    },
+    {
+     "label": "Next day, albumin",
+     "line": "With albumin at the tap, his urine sodium a day later is {una} and renin is {renin}, a smaller answer.",
+     "days": 1,
+     "action": {
+      "kind": "paracentesis",
+      "albumin": true
+     }
+    }
+   ],
    "data": "tiles",
    "tiles": [
     "asc",
-    "salb"
+    "salb",
+    "una",
+    "renin"
    ],
    "key": [
     "salb"
@@ -124,7 +150,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Albumin and a 6 L paracentesis",
    "line": "LVP drains the ascites to {asc}. After a paracentesis of more than {fact:paracentesis.morethan-5-l}, albumin is recommended at {fact:albumin.lvp.dose|pill} per liter removed. His serum albumin ({salb}) is a separate reading and does not set the dose.",
-   "notes": "Sources: AASLD 2021 and EASL 2018. Albumin maintains the effective arterial blood volume after LVP. Without it, splanchnic vasodilation worsens over the following days, which can cause AKI, hyponatremia and faster reaccumulation of ascites (post-paracentesis circulatory dysfunction). The model's kidney has no filtration rate or creatinine, and its circulatory dysfunction needs removal of {fact:volume.gt-5-l} without albumin, so it shows the drainage and the serum albumin but no AKI. This dose is AASLD 2021's, as expert opinion; the risk of post-paracentesis circulatory dysfunction may rise above {fact:paracentesis.above-8-l} in one session. Baveno VIII and AASLD 2024 give no dose.",
+   "notes": "Sources: AASLD 2021 and EASL 2018. Albumin maintains the effective arterial blood volume after LVP. Without it, splanchnic vasodilation worsens over the following days, which can cause AKI, hyponatremia and faster reaccumulation of ascites (post-paracentesis circulatory dysfunction). The model's kidney has no filtration rate or creatinine, so it shows no AKI; its answer to the tap is the sodium balance and renin a day later, which the buttons compare. This dose is AASLD 2021's, as expert opinion; the risk of post-paracentesis circulatory dysfunction may rise above {fact:paracentesis.above-8-l} in one session. Baveno VIII and AASLD 2024 give no dose.",
    "ask": [
     "Why is albumin given with large-volume paracentesis, and how much?",
     "It protects the effective arterial blood volume and renal function after LVP. The dose is {fact:albumin.lvp.dose} for every liter removed when {fact:volume.gt-5-l} is drained."
