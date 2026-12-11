@@ -133,6 +133,161 @@ const ALBUMIN_DATA: CopiedDeck = {
    "lineAhead": "LVP will drain 6 L. Above 5 L, albumin is recommended at {fact:albumin.lvp.dose|pill} per liter removed: {fact:albumin.dose-36-to-48-g} here. His serum albumin is a separate reading and does not set the dose."
   },
   {
+   "id": "gines",
+   "cam": "fit",
+   "tool": {
+    "kind": "study",
+    "authors": "Gines",
+    "year": 1988,
+    "journal": "Gastroenterology",
+    "pmid": "3360270",
+    "who": "105 patients with cirrhosis and tense ascites: 52 given albumin, 53 not.",
+    "counted": "Renal impairment or severe hyponatremia after paracentesis of 4 to 6 L a day, with {fact:albumin.dose-40-g} of albumin after each tap or none.",
+    "found": "Renal impairment or severe hyponatremia: 1 of 52 with albumin, 11 of 53 without.",
+    "limit": "Survival was the same in both groups, and the complication could not be predicted from the data before the tap.",
+    "where": "Liver Unit, Hospital Clinic, Barcelona, Spain.",
+    "result": {
+     "what": "Renal impairment or severe hyponatremia",
+     "numbers": [
+      {
+       "value": "11 of 53",
+       "label": "paracentesis alone"
+      },
+      {
+       "value": "1 of 52",
+       "label": "with albumin"
+      }
+     ]
+    }
+   },
+   "interact": {
+    "prompt": "Without albumin after each tap, what happened?",
+    "commit": {
+     "kind": "choose",
+     "options": [
+      {
+       "text": "Nothing different",
+       "why": "11 of 53 without albumin developed renal impairment or severe hyponatremia, against 1 of 52 with it."
+      },
+      {
+       "text": "More renal impairment or low sodium",
+       "right": true,
+       "why": "11 of 53 without albumin, against 1 of 52 with it."
+      },
+      {
+       "text": "More deaths",
+       "why": "Survival was the same in both groups. Renal impairment or severe hyponatremia: 11 of 53 without albumin, 1 of 52 with it."
+      },
+      {
+       "text": "A longer hospital stay",
+       "why": "The stay was about 11 days in both groups. Renal impairment or severe hyponatremia: 11 of 53 without albumin, 1 of 52 with it."
+      }
+     ]
+    }
+   },
+   "data": "tiles",
+   "tiles": [
+    "asc",
+    "salb"
+   ],
+   "key": [
+    "salb"
+   ],
+   "delta": "tap",
+   "kicker": "Large-volume paracentesis",
+   "site": "sin",
+   "title": "What did albumin change after a large-volume tap?",
+   "line": "Gines randomized patients with tense ascites to repeated paracentesis with or without albumin after each tap.",
+   "notes": "Source: Gines, Gastroenterology 1988 (abstract read, PMID 3360270). "
+    + "Paracentesis cleared the ascites in 50 of 52 patients with albumin and 48 of 53 without, and the hospital stay was about 11 days in both. "
+    + "Without albumin, plasma renin activity and aldosterone rose markedly, blood urea nitrogen rose and the serum sodium fell; with albumin none of these changed significantly. "
+    + "The paper reads these as activation of the vasoactive systems that albumin prevents. "
+    + "Survival after entry was similar in the two groups. "
+    + "In a multivariate analysis, hyponatremia or renal impairment after the first tap, and the complications of the first admission, were the only independent predictors of death. "
+    + "The model gives the tap and the serum albumin, and its kidney balances sodium and has no filtration rate or creatinine, so it cannot repeat the trial.",
+   "ask": [
+    "Without albumin after each tap, how many of 53 patients developed renal impairment or severe hyponatremia?",
+    "11 of 53, against 1 of 52 with albumin."
+   ]
+  },
+  {
+   "id": "sort",
+   "cam": "fit",
+   "tool": {
+    "kind": "study",
+    "authors": "Sort",
+    "year": 1999,
+    "journal": "N Engl J Med",
+    "pmid": "10432325",
+    "who": "126 patients with cirrhosis and spontaneous bacterial peritonitis: 63 on cefotaxime with albumin, 63 on cefotaxime alone.",
+    "counted": "Renal impairment during the stay, and death in hospital and at 3 months.",
+    "found": "With albumin against without: renal impairment 10% against 33%; death in hospital 10% against 29%; death at 3 months 22% against 41%.",
+    "limit": "Albumin was {fact:drug.dose-1p5-gkg} on day 1 and {fact:drug.dose-1-gkg} on day 3, against none: no smaller dose was tested. The infection resolved in both arms (98% and 94%).",
+    "where": "Liver Unit, Hospital Clinic, Barcelona, Spain.",
+    "result": {
+     "what": "Died in hospital",
+     "numbers": [
+      {
+       "value": "29%",
+       "label": "antibiotic alone (63)"
+      },
+      {
+       "value": "10%",
+       "label": "antibiotic and albumin (63)"
+      }
+     ]
+    }
+   },
+   "interact": {
+    "prompt": "How many of the 63 patients on the antibiotic alone died in hospital?",
+    "commit": {
+     "kind": "choose",
+     "options": [
+      {
+       "text": "About 1 in 10",
+       "why": "That was the albumin arm: 6 of 63 (10%). On the antibiotic alone it was 18 of 63 (29%)."
+      },
+      {
+       "text": "About 3 in 10",
+       "right": true,
+       "why": "18 of 63 (29%) on the antibiotic alone, against 6 of 63 (10%) with albumin."
+      },
+      {
+       "text": "About half",
+       "why": "18 of 63 (29%) died in hospital on the antibiotic alone; at 3 months it was 41%."
+      },
+      {
+       "text": "Almost none",
+       "why": "18 of 63 (29%) died in hospital on the antibiotic alone."
+      }
+     ]
+    }
+   },
+   "data": "tiles",
+   "tiles": [
+    "asc",
+    "salb"
+   ],
+   "key": [
+    "salb"
+   ],
+   "delta": "tap",
+   "kicker": "Four indications",
+   "site": "sin",
+   "title": "What does albumin add to the antibiotic in SBP?",
+   "line": "Sort randomized patients with spontaneous bacterial peritonitis to cefotaxime with or without albumin.",
+   "notes": "Source: Sort, N Engl J Med 1999 (abstract read, PMID 10432325). "
+    + "Cefotaxime was dosed by the serum creatinine. "
+    + "Renal impairment was a deterioration that did not reverse during the stay. "
+    + "The infection resolved about equally in the two arms (59 of 63 on cefotaxime, 62 of 63 with albumin; P = 0.36), so the benefit was in the kidney and in survival, not in the infection. "
+    + "Plasma renin activity was higher on cefotaxime alone, highest in patients whose kidneys failed. "
+    + "The model has no infection, so this is a slide about the evidence, and the kidney it does have has no filtration rate or creatinine.",
+   "ask": [
+    "How many of 63 patients died in hospital on cefotaxime alone?",
+    "18 of 63 (29%), against 6 of 63 (10%) with albumin."
+   ]
+  },
+  {
    "id": "long",
    "params": {
     "diuretics": true,
