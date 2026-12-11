@@ -1,6 +1,6 @@
 {
  "note": "Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.",
- "engine": "c8616d5c38ac0ebc70d2e60588d65319dac9da2a",
+ "engine": "78387af574411a4318104eee7fa94cd1b35c930e",
  "author": "Mohammad Almeqdadi, MD",
  "credit": "© 2026 Mohammad Almeqdadi, MD",
  "numbers": {
@@ -17,16 +17,16 @@
    "pvVel": 27.4
   },
   "postprandial": {
-   "pv": 10.6,
-   "whvp": 9,
-   "fhvp": 6,
-   "hvpg": 3,
-   "ppg": 5.4,
+   "pv": 10.3,
+   "whvp": 8.7,
+   "fhvp": 5.9,
+   "hvpg": 2.8,
+   "ppg": 5.1,
    "ra": 3.1,
    "ivc": 5.2,
-   "map": 88.7,
+   "map": 89.1,
    "lsm": 5,
-   "pvVel": 39.6
+   "pvVel": 40.7
   },
   "pvt-acute": {
    "pv": 32.4,

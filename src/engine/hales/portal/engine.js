@@ -607,7 +607,7 @@ export class Engine {
     this.rng = makeRng(seed);
     this.baro = 1; this.baroMap = 1; this.MAPf = 93; this.habr = 1;
     // Display filters start over from the new state (a non-finite run must not leak into the next patient).
-    this.Pf = this.Qf = this.extf = null; this.iapf = undefined; this._held = null; this.COf = this.pvQm = this.pvVm = undefined; this.vitM = null; this.qpm = null; this.gapQ = null;
+    this.Pf = this.Qf = this.extf = null; this.iapf = undefined; this._held = null; this.COf = this.pvQm = this.pvVm = undefined; this.vitM = null; this.qpm = null; this.qFast = null; this.gapQ = null;
     this._hiddenOn = false; this._carry = null; this._ease = null; this._open = null;
     this.hr = HR_REST;
     this.slow = {
@@ -1710,7 +1710,7 @@ export class Engine {
     this.baroMap += (btMap - this.baroMap) * aBaro;
     // The buffer response answers the portal inflow averaged over several breaths (two 5 s stages, qpm), not each instant's: the liver's
     // inlet flow swings by about half its mean with every beat and breath, and a deficit read beat by beat (and floored at zero, as a
-    // surplus does not constrict) dilated the artery on the ripple alone, with the mean portal flow normal (healthy with the heartbeat
+    // surplus did not constrict then) dilated the artery on the ripple alone, with the mean portal flow normal (healthy with the heartbeat
     // on: HA flow 402 to about 495 mL/min, habr 1.29; Mohammad, 13 Nov 2026, the hepatic artery's Doppler).
     const Qp = this.portalInflowMean(dt);
     const kh = 2.0 * (1 - 0.5 * p.cirrhosis) * p.habrStrength;
@@ -1722,7 +1722,19 @@ export class Engine {
     // (Preibsch: unchanged). Its eighth power leaves a partial loss as it was (a decompensated liver's half: 0.01 more; at the fourth, terlipressin's fall in the
     // gradient dropped under its published 10%, test/plausibility.test.js).)
     const loss = clamp((this.Qpref - Qp) / this.Qpref, 0, 1);
-    const ht = 1 + kh * loss + HABR_FULL * p.habrStrength * loss ** 8;
+    // A portal surplus narrows the artery as a loss widens it (Lautt 1990, Gastroenterology 98:1024: the artery constricts as portal flow rises and is nearly
+    // fully constricted at high portal flow). The surplus is read over the patient's own fasting inflow (qFast, or the healthy reference where that is
+    // higher), so it is a meal's: while the patient fasts qFast follows the inflow and nothing here moves (every fasting state as it was), and it holds
+    // still from the moment a meal starts. The same gain as the loss (kh, blunted by cirrhosis as that is), tapering so the artery never closes:
+    // 1 / (1 + kh * surplus) falls with slope kh, as the loss term rises. 10 Dec 2026, his pick 1: a meal moved a healthy RI 0.02 (0.68 to 0.70) and the
+    // PSV 1%; now RI 0.68 to 0.85 (+24%) and the PSV 30% down, against an RI 14 to 42% up (Fisher 1998, Radiology 207:711, +0.089; Numata 1998, J Clin
+    // Ultrasound 26:137, +14% with the PSV 33% down; Numata 1999, J Clin Ultrasound 27:239, +31%; Joynt 1995, Radiology 196:489, +42%) and a buffer index of
+    // 1.57 min/L against 1.54 (Iwao 1996, Radiology 200:793). Compensated cirrhosis +16% (Joynt's Child A +13%), CSPH +10%, decompensated +3% (Child B and C +3%).
+    // (The loss and the surplus never both act: Qp under the healthy reference is a loss, over max(Qpref, qFast) a surplus, and between them neither,
+    // for a patient whose fasting inflow is over the healthy one.) test/ha-meal.mjs.
+    if (!(p.meal > 0)) this.qFast = Qp;
+    const surplus = Math.max(0, (Qp - Math.max(this.Qpref, this.qFast ?? this.Qpref)) / this.Qpref);
+    const ht = (1 + kh * loss + HABR_FULL * p.habrStrength * loss ** 8) / (1 + kh * surplus);
     this.habr += (ht - this.habr) * Math.min(0.3, dt / (10 + dt));
     // Venous reservoir (see RESERVOIR): eases toward its share of the deficit, a soft limit at max, and gives the
     // blood back as the volume is replaced.
@@ -1904,7 +1916,7 @@ export class Engine {
       h.restore(this.snapshot());
       // (Restoring starts the copy's averages over from this instant of the beat: it takes this model's own instead.)
       h.Pf = Float64Array.from(this.Pf || this.P); h.Qf = Float64Array.from(this.Qf || this.Q);
-      Object.assign(h, { COf: this.COf, pvQm: this.pvQm, pvVm: this.pvVm, qpm: this.qpm && [...this.qpm], vitM: this.vitM && [...this.vitM], vitM1: this.vitM1 && [...this.vitM1] });
+      Object.assign(h, { COf: this.COf, pvQm: this.pvQm, pvVm: this.pvVm, qpm: this.qpm && [...this.qpm], qFast: this.qFast, vitM: this.vitM && [...this.vitM], vitM1: this.vitM1 && [...this.vitM1] });
       h._paramsOf = null;
       this._hiddenOn = true;
     }
@@ -1928,7 +1940,7 @@ export class Engine {
     // (The venous reservoir and a pregnancy moved blood in the copy: those volumes come across with the rest, their accounts here.)
     for (const k of ['shift', 'preg', 'ref', 'rbc', 'own']) if (h.blood[k] !== undefined) this.blood[k] = h.blood[k];
     for (const k of ['baro', 'baroMap', 'habr', 'MAPf', 'COf', 'pvQm', 'pvVm']) this[k] = h[k];
-    this.qpm = h.qpm && [...h.qpm];
+    this.qpm = h.qpm && [...h.qpm]; this.qFast = h.qFast ?? null;
     if (this.Pf) this.Pf.set(h.Pf);
     if (this.Qf) this.Qf.set(h.Qf);
     if (h.gapQ) this.gapQ = Float64Array.from(h.gapQ);   // (the mean flow the IVC-to-atrium gap rides, GAP_TAU: the relaxed state's, as the shown flows are)
@@ -2734,7 +2746,7 @@ export class Engine {
     return structuredClone({
       graph: GRAPH_ID, params: this.paramsTarget(), V: Array.from(this.V), P: Array.from(this.P), Q: Array.from(this.Q), t: this.t, day: this.day, clockS: this.clockS, daysS: this.daysS,
       baro: this.baro, baroMap: this.baroMap, MAPf: this.MAPf, habr: this.habr, hr: this.hr, slow: this.slow, blood: this.blood,
-      cyc: this.cyc || 0, COf: this.COf, qpm: this.qpm,   // (qpm: the buffer response's averaged portal inflow, portalInflowMean) (EXT-ENG-1: the beat's phase and the cardiac-output filter belong to the moment too)
+      cyc: this.cyc || 0, COf: this.COf, qpm: this.qpm, qFast: this.qFast ?? null,   // (qpm: the buffer response's averaged portal inflow, portalInflowMean; qFast: its fasting one, the meal's reference) (EXT-ENG-1: the beat's phase and the cardiac-output filter belong to the moment too)
       lv: this.lv,   // (the lungs' and ventricle's share of the beat, lvStep)
       bleed: this.bleed, infusions: this.infusions, bands: this.bands, rng: this.rng.state(), iap: this.iap,
       valsalva: this.valsalva, evState: this.evState,
@@ -2792,6 +2804,7 @@ export class Engine {
     this.vitM = Array.isArray(c.vitM) && Array.isArray(c.vitM1) ? [...c.vitM] : null; this.vitM1 = this.vitM ? [...c.vitM1] : undefined;
     this._arrive = !!c.rest;
     this.qpm = Array.isArray(c.qpm) ? [...c.qpm] : null;   // (one from before it was kept starts it at this moment's inflow)
+    this.qFast = Number.isFinite(c.qFast) ? c.qFast : null;   // (one from before it was kept, with a meal on: the healthy reference)
     this.dayFrac = Number.isFinite(c.dayFrac) ? c.dayFrac : 0; this.paramsSelfRev = Number.isFinite(c.paramsSelfRev) ? c.paramsSelfRev : 0;
     if (c.pi && typeof c.pi === 'object') this.pi = { ...this.pi, ...c.pi };
     this._hiddenOn = false; this._carry = null; this._ease = null; this._open = null;   // (a hidden copy being relaxed, and what it moved, belonged to the state before)
