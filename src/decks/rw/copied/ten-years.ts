@@ -123,6 +123,39 @@ const TEN_YEARS_DATA: CopiedDeck = {
    ]
   },
   {
+   "id": "d0-liver",
+   "sameAs": "d0",
+   "cam": "liver",
+   "tool": {
+    "kind": "scores",
+    "facts": {
+     "bili": 0.8,
+     "inr": 1.1,
+     "creatinine": 0.9,
+     "ascites": "none",
+     "he": "none"
+    }
+   },
+   "data": "tiles",
+   "tiles": [
+    "salb",
+    "hvpg"
+   ],
+   "key": [
+    "salb"
+   ],
+   "kicker": "Year 0",
+   "site": "sin",
+   "title": "How well does his liver work at year 0?",
+   "line": "Child–Pugh A5: nothing is lost yet. His albumin is {salb}, from the model; the bilirubin, INR and creatinine are set for this man.",
+   "notes": "Child–Pugh adds points for bilirubin, albumin, INR, ascites and encephalopathy (Pugh 1973); the MELD uses bilirubin, INR and creatinine (Kamath 2001). " +
+     "Baveno VIII uses the Child–Pugh class twice in this story: a preemptive TIPS after a bleed depends on it (5.31), and recompensation needs Child–Pugh " +
+     "A5 or A6 (7.4). Bilirubin, INR and creatinine are not model outputs: they are set for this man so the score follows his story, and the card names " +
+     "them. The albumin is the model's. Years 6, 8, 9 and 10 read the same card, so the room can watch one man's liver function slip while his portal " +
+     "pressure is treated. Year 2 has no card of its own: the model's albumin there sits on the line between one and two points, so the class would read as " +
+     "a rounding choice."
+  },
+  {
    "id": "y2-lsm",
    "tick": "Year 2",
    "days": 730,
@@ -325,6 +358,37 @@ const TEN_YEARS_DATA: CopiedDeck = {
    ]
   },
   {
+   "id": "diuretics-liver",
+   "sameAs": "diuretics",
+   "cam": "liver",
+   "tool": {
+    "kind": "scores",
+    "facts": {
+     "bili": 1.3,
+     "inr": 1.3,
+     "creatinine": 1.0,
+     "ascites": "mild",
+     "he": "none",
+     "ascitesNote": "controlled on diuretics"
+    }
+   },
+   "data": "tiles",
+   "tiles": [
+    "salb",
+    "asc"
+   ],
+   "key": [
+    "salb"
+   ],
+   "kicker": "Year 6",
+   "site": "sin",
+   "title": "What is his Child–Pugh class now that ascites has come?",
+   "line": "Ascites on diuretics and an albumin of {salb} put him at Child–Pugh B 8, up from A5 at year 0. The MELD on the card has moved too.",
+   "notes": "Controlled ascites still scores: it counts as mild, two points, because it needs diuretics. The low albumin adds the most points. Carvedilol lowers " +
+     "the portal pressure but does not repair the liver, so the score follows the disease, not the drug. Bilirubin, INR and creatinine are not model " +
+     "outputs: they are set for this man so the score follows his story, and the card names them. The albumin is the model's."
+  },
+  {
    "id": "bleed",
    "tick": "Year 8",
    "milestone": "Bleed",
@@ -409,6 +473,38 @@ const TEN_YEARS_DATA: CopiedDeck = {
    ],
    "procedure": "evl",
    "lineAhead": "Carvedilol continues, and three banding sessions will reduce the varix."
+  },
+  {
+   "id": "bands-liver",
+   "sameAs": "bands",
+   "cam": "varices",
+   "tool": {
+    "kind": "scores",
+    "facts": {
+     "bili": 1.8,
+     "inr": 1.5,
+     "creatinine": 1.1,
+     "ascites": "mild",
+     "he": "none",
+     "ascitesNote": "controlled on diuretics"
+    }
+   },
+   "data": "tiles",
+   "tiles": [
+    "salb",
+    "varix"
+   ],
+   "key": [
+    "salb"
+   ],
+   "kicker": "Year 8",
+   "site": "sin",
+   "title": "Has the bleed changed his Child–Pugh class?",
+   "line": "No: Child–Pugh B 8, as at year 6. The MELD on the card is higher. The class is coarse, and the MELD shows the drift.",
+   "notes": "He was not actively bleeding at endoscopy and is Child–Pugh B 8, so he does not meet the Child–Pugh criterion for a preemptive TIPS (Baveno VIII " +
+     "5.31). The class has not moved since year 6, but the INR and bilirubin have, and the MELD picks that up. This is one reason to follow both scores. " +
+     "Bilirubin, INR and creatinine are not model outputs: they are set for this man so the score follows his story, and the card names them. The albumin is " +
+     "the model's."
   },
   {
    "id": "path-secprop",

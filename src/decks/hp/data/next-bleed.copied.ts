@@ -68,38 +68,10 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Five days after the bleed",
    "line": "One band stopped the bleeding, but the varices are still {varix} and the HVPG {hvpg}. Without secondary prophylaxis, up to 60% rebleed within a year, and the risk is highest in the first 6 weeks.",
-   "notes": "Secondary prophylaxis starts before discharge, within {fact:interval.within-7-days} of admission. The acute treatment did not lower the portal pressure: octreotide runs for {fact:bleed.vasoactive.days} and then stops, and the band treats one varix, not the pressure behind it. He is Child–Pugh B 8 and was not actively bleeding at endoscopy; the criteria are Child–Pugh C 10 to 13, or B 8 to 9 with active bleeding. Patients who had a preemptive TIPS need no further prophylaxis; everyone else needs a plan before discharge. (AASLD 2024, prevention of rebleeding.)",
+   "notes": "Secondary prophylaxis starts before discharge, within {fact:interval.within-7-days} of admission. The acute treatment did not lower the portal pressure: octreotide runs for {fact:bleed.vasoactive.days} and then stops, and the band treats one varix, not the pressure behind it. He is Child–Pugh B 8 and was not actively bleeding at endoscopy; the criteria are Child–Pugh C 10 to 13, or B 8 to 9 with active bleeding. Patients who had a preemptive TIPS need no further prophylaxis; everyone else needs a plan before discharge. (AASLD 2024, prevention of rebleeding.) His varices are esophageal. A fundal bleed (GOV2 or IGV1) is high risk and follows another path: the {talk:gastric-varices} talk takes it.",
    "ask": [
     "How soon after a variceal bleed should secondary prophylaxis be started, and why?",
     "Within 7 days of admission, because the rebleeding risk is highest in the first 6 weeks."
-   ]
-  },
-  {
-   "id": "gastric",
-   "terms": [
-    "varix"
-   ],
-   "cam": "varices",
-   "labels": [
-    "VAR"
-   ],
-   "tool": {
-    "kind": "path",
-    "of": "gastric",
-    "short": "Gastric bleed path",
-    "patient": {
-     "cp": 8,
-     "fit": true
-    }
-   },
-   "kicker": "After the bleed",
-   "site": "sin",
-   "title": "What if the bleed had been fundal?",
-   "line": "A fundal (GOV2 or IGV1) bleed would have two phases: cyanoacrylate for hemostasis, then TIPS for secondary prophylaxis, or balloon-occluded retrograde transvenous obliteration (BRTO) when a TIPS is contraindicated.",
-   "notes": "His varices are esophageal, so he undergoes EVL and then takes carvedilol. Such a bleed is high risk, and its phases start in parallel (Baveno VIII Fig. 3, 5.39 to 5.41). In experienced centers the acute phase can be EUS-guided coils with cyanoacrylate. The preemptive TIPS criteria belong to esophageal and GOV1 bleeding, which he did not meet at Child–Pugh B 8 without active bleeding. When neither TIPS nor BRTO is suitable, other endoscopic or surgical options follow after a team discussion. The {talk:gastric-varices} talk follows this path.",
-   "ask": [
-    "Why does a fundal bleed lead to TIPS or BRTO, when a controlled esophageal bleed in a Child–Pugh B 8 patient without active bleeding does not lead to a preemptive TIPS?",
-    "A fundal (GOV2 or IGV1) bleed is high risk, so secondary prophylaxis is a TIPS, or BRTO when a TIPS is contraindicated (Baveno VIII 5.41). For an esophageal bleed the preemptive TIPS needs Child–Pugh C 10 to 13, or B 8 to 9 with active bleeding, or an HVPG {fact:tips.preemptive.hvpg}."
    ]
   },
   {
