@@ -12,6 +12,7 @@ import { usePaneHost } from '../Cv.tsx';
 import { fadeAttrs } from '../../fade.tsx';
 import { clock, DOM } from '../../../clock/frame.ts';
 import { latest, useEngine } from '../../../engine/index.ts';
+import { onPatientStart } from '../../../engine/store.ts';
 import { Chart, type ChartCtx, useLookId } from '../../charts/Chart.tsx';
 import type { ChartPainter } from '../../charts/painter.ts';
 import { fmt } from '../../charts/fmt.ts';
@@ -36,8 +37,10 @@ function drainedOnSlide(key: string, results: ReturnType<typeof useStates.getSta
   return i > 0 ? tapDrainL(results[id]?.[i - 1]?.fp?.asc, results[id]?.[i]?.fp?.asc) : 0;
 }
 
-const hold = balanceHold();
+let hold = balanceHold();
 let held: number | null = null;
+// (a new patient starts the held balance again: the same memory the Compare table's "now" column had, one root, 11 Dec review)
+onPatientStart(() => { hold = balanceHold(); held = null; });
 /** The view of the newest frame, with the daily balance held steady (it swings with every breath: balance-hold.js). */
 function viewNow(): AbView | null {
   const b = hold.step(metricsOf(latest.frame)?.ascites?.ratePerDay, clock.now());

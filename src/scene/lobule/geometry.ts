@@ -561,10 +561,13 @@ float lobInside(vec2 c[6], float n, vec2 p) {
   }
   return (lo >= 0.0 || hi <= 0.0) ? 1.0 : 0.0;
 }
+// (uClipN.x above 7.5 is the live band's draw of a neighbouring lobule, field.ts LiveBand: 8 added to the corner count, and only what lies inside the unit is kept, never the whole lobule)
 bool lobClipped() {
-  if (uClipN.z + uClipN.w < 0.001) return false;
-  float keep = 1.0 - uClipN.z - uClipN.w;
-  if (uClipN.z > 0.0) keep += uClipN.z * lobInside(uClipA, uClipN.x, vLobP);
+  bool only = uClipN.x > 7.5;
+  float na = only ? uClipN.x - 8.0 : uClipN.x;
+  if (uClipN.z + uClipN.w < 0.001) return only;
+  float keep = only ? 0.0 : 1.0 - uClipN.z - uClipN.w;
+  if (uClipN.z > 0.0) keep += uClipN.z * lobInside(uClipA, na, vLobP);
   if (uClipN.w > 0.0) keep += uClipN.w * lobInside(uClipB, uClipN.y, vLobP);
   return keep < 0.999 && ${SCREEN_DITHER_GLSL} >= keep;
 }

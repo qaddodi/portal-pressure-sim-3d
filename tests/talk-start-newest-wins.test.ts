@@ -1,0 +1,60 @@
+// Two talks asked in a row while the first one's chunks are still being read: the one asked LAST opens, whichever answer comes back last (11 Dec outside review).
+// The start's number used to be taken in `begin`, after the chunks came back, so the older request, resuming after the newer, took the start over.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+// The talk's charts are a chunk of their own, held here from the first line: the first talk waits on it, and the second is asked while it does, as two quick taps do on a cold load
+// (asked before anything else is imported, so no other caller's read of the chunk can stand in for this one)
+const { loadToolCard } = await import('../src/ui/talk/tool-card-load.ts');
+let releaseCharts!: () => void;
+void loadToolCard(() => new Promise<void>((r) => { releaseCharts = r; }).then(() => ({ ToolCard: () => null })));
+const { loadDeckUi, resetDeckUi } = await import('../src/ui/shell/deck-ui-load.ts');
+const { loadDeck } = await import('../src/ui/deck/deck-of.ts');
+const { startTalk, leaveTalk } = await import('../src/ui/shell/talk.ts');
+const { useUi } = await import('../src/ui/ui-store.ts');
+const { CORE_TALKS } = await import('../src/ui/menu/library.ts');
+
+// (node has no page: a stand-in with only what the start's cover, focus and wake lock touch, taken away again at the end of each test)
+const el = (): Record<string, unknown> => ({ classList: { add() {}, remove() {}, contains: () => false }, setAttribute() {}, append() {}, remove() {}, isConnected: false, style: {}, set className(_v: string) {}, set textContent(_v: string) {} });
+const withPage = async (run: () => Promise<void>) => {
+  (globalThis as Record<string, unknown>).document = { documentElement: el(), body: el(), hidden: true, activeElement: null, addEventListener() {}, removeEventListener() {}, createElement: el, querySelector: () => null, querySelectorAll: () => [] };
+  try { await run(); } finally { delete (globalThis as Record<string, unknown>).document; }
+};
+// (what the start opens is recorded at `openDeck`, the store's one door: the first real open of a talk costs most of a minute in node, and which start reached it is the point)
+const opened: (string | null)[] = [];
+const realOpen = useUi.getState().openDeck;
+const record = () => { opened.length = 0; useUi.setState({ openDeck: ((d: { id: string } | null) => { opened.push(d?.id ?? null); }) as typeof realOpen }); };
+const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 25)); };
+
+test('the second talk asked opens, though the first one\'s chunk is the last to answer', () => withPage(async () => {
+  const [a, b] = [CORE_TALKS[0]!, CORE_TALKS[1]!];
+  resetDeckUi();
+  await loadDeckUi(() => Promise.resolve({ DeckUi: () => null }));
+  // (both talks already read: a talk still being read is overtaken inside `openById` itself, so the race is the shell's wait for the chunks after the talk is in hand)
+  await loadDeck(a); await loadDeck(b);
+  record();
+  assert.ok(startTalk(a, 0));
+  assert.ok(startTalk(b, 0));
+  releaseCharts();
+  await settle();
+  assert.deepEqual(opened, [b], 'only the talk asked last opens');
+  resetDeckUi();
+}));
+
+test('leaving while a start waits for its chunk opens nothing', () => withPage(async () => {
+  const a = CORE_TALKS[0]!;
+  resetDeckUi();
+  let release!: () => void;
+  const held = new Promise<void>((r) => { release = r; });
+  void loadDeckUi(() => held.then(() => ({ DeckUi: () => null })));
+  record();
+  assert.ok(startTalk(a, 0));
+  leaveTalk();
+  opened.length = 0;   // (leaving closes the talk through the same door: only a later open counts)
+  release();
+  await settle();
+  assert.deepEqual(opened, [], 'a start that was left behind does not open');
+  resetDeckUi();
+}));
+
+test('the store\'s own door is put back', () => { useUi.setState({ openDeck: realOpen }); assert.equal(useUi.getState().openDeck, realOpen); });

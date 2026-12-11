@@ -32,6 +32,10 @@ export function lapseStart(s: CopiedSlide, i: number, results: readonly ({ snap?
   return results?.[i - 1]?.snap ?? null;
 }
 
+/** Where a slide's days begin, as a fingerprint: the state the engine made them from (its `start`), else the slide before's. The tiles and the figure's callout both read this at day 0. */
+export const startFpOf = (results: readonly (object | undefined)[] | undefined, i: number): Record<string, unknown> | null =>
+  ((results?.[i] as { start?: { fp?: Record<string, unknown> } } | undefined)?.start?.fp ?? (results?.[i - 1] as { fp?: Record<string, unknown> } | undefined)?.fp) ?? null;
+
 const SETTLE_MS = 650, TICK_MS = 150, FAST_TICK_MS = 50, LAND_MS = 600, TAIL_MS = 150;
 /** The camera's slow push for a lapse (lapse-push.ts `pushFor`; handed in, so this file never reaches the scene): begin it to end at `endAt`, bring it to its end in `ms`, drop one not begun. */
 export interface Push { start(endAt: number): void; end(ms?: number): void; cancel(): void }

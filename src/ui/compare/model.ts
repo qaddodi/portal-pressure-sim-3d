@@ -2,7 +2,7 @@
 import { fmt, fmtG } from '../charts/fmt.ts';
 import { liveBalance } from './balance-hold.ts';
 import { CMP } from './words.ts';
-import { stentedMetrics } from '../../engine/hv-flag.ts';
+import { stentedMetrics, hvpgNotMeasurable, NOT_MEASURABLE } from '../../engine/hv-flag.ts';
 // @ts-ignore the pinned engine copy is plain JS
 import { wallShare } from '../../engine/hales/portal/wall-read.js';
 
@@ -29,9 +29,13 @@ export interface DiffRow { label: string; unit: string; a: string; b: string; cl
 /** Every row: then (A), now (B) and the change. `live`: the "now" column takes the steady hundred for the ascites rate. */
 export function diffRows(A: M, B: M, live = true): DiffRow[] {
   return ROWS.map(([label, get, d, unit]) => {
-    // (a column with a stent in has no HVPG, F-17: its cell is a dash and the change a dash; the PPG row below it is the gradient across the stent, the PSG, in that column)
-    const gone = label === 'HVPG' && (stentedMetrics(A) || stentedMetrics(B));
-    if (gone) return { label, unit, a: stentedMetrics(A) ? '—' : fmt(get(A), d), b: stentedMetrics(B) ? '—' : fmt(get(B, live), d), cls: 'd same' as const, tri: '' as const, text: '—' };
+    // (a column with a stent in has no HVPG, F-17: its cell is a dash and the change a dash; the PPG row below it is the gradient across the stent, the PSG, in that column.
+    // A column the engine cannot take the HVPG in (every hepatic vein shut, Budd-Chiari) says "Not measurable": the model keeps a number for its own sums, and it is not a reading,
+    // so no arrow and no change is printed against it, in either column; review of 11 Dec: Healthy to Budd-Chiari printed 2.4, 0.4, ▼ −2.0.)
+    const cell = (M: M, live?: boolean): string | null => (label !== 'HVPG' ? null : stentedMetrics(M) ? '—' : hvpgNotMeasurable(M) ? NOT_MEASURABLE : fmt(get(M, live), d));
+    const ca = cell(A), cb = cell(B, live);
+    const gone = label === 'HVPG' && (stentedMetrics(A) || stentedMetrics(B) || hvpgNotMeasurable(A) || hvpgNotMeasurable(B));
+    if (gone) return { label, unit, a: ca ?? '', b: cb ?? '', cls: 'd same' as const, tri: '' as const, text: '—' };
     const a = get(A), b = get(B, live), dd = b - a;
     const same = Math.abs(dd) < Math.pow(10, -d) * 0.5, f = unit === 'mL/day' ? fmtG : fmt;   // (a daily volume takes its thousands comma, as the lymph tile does)
     return { label, unit, a: f(a, d), b: f(b, d), cls: `d ${same ? 'same' : dd > 0 ? 'up' : 'down'}` as DiffRow['cls'], tri: same ? '' : dd > 0 ? '▲' : '▼', text: same ? '—' : `${dd > 0 ? '+' : '−'}${f(Math.abs(dd), d)}` };

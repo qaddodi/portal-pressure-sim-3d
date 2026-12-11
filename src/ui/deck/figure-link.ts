@@ -14,6 +14,7 @@ import { viewAt } from './presenter-machine.ts';
 import { useFigure } from '../../scene/labels/store.ts';
 import { copiedSlideOf } from '../../scene/labels/deck-link.ts';
 import { useStates } from '../../decks/hp/calc.ts';
+import { useLapse, startFpOf } from '../../decks/hp/lapse.ts';
 import { useVariant } from '../talk/variant-words.ts';
 import { shownResult } from '../talk/shown-state.ts';
 import { copiedOf } from '../../decks/hp/copied-of.ts';
@@ -77,10 +78,10 @@ export function linkFigure(): () => void {
   };
 
   // What the slide asked of the figure and the numbers it read, kept so the callout and the figure's cards can be worked out again from the live model while the slide's cards follow it.
-  let lastPlan: ReturnType<typeof figurePlan> | null = null, lastReads: Reads | null = null, lastSlide = '', liveSig = '';
+  let lastPlan: ReturnType<typeof figurePlan> | null = null, lastReads: Reads | null = null, lastSlide = '', liveSig = '', lastDeck = '', lastIndex = -1;
   const sync = () => {
     const { stops, pos, deck } = useUi.getState();
-    lastPlan = null; lastReads = null; lastSlide = '';
+    lastPlan = null; lastReads = null; lastSlide = ''; lastDeck = ''; lastIndex = -1;
     let calls: FigureCalls = EMPTY_CALLS, since: ArrayLike<number> | null = null, next = '', slideP: ArrayLike<number> | null = null, slideLymph: number | null = null;
     const stop = stops[pos.stop];
     if (deck && stop?.kind === 'slide') {
@@ -93,7 +94,7 @@ export function linkFigure(): () => void {
         const own = useStates.getState().results[deck.id]?.[index]?.params as Record<string, unknown> | undefined;
         const plan = figurePlan(marksFollow(copied, own, reads.params as Record<string, unknown> | null));
         calls = figureCalls(plan, reads);
-        lastPlan = plan; lastReads = reads; lastSlide = `${deck.id}/${copied.id}`;
+        lastPlan = plan; lastReads = reads; lastSlide = `${deck.id}/${copied.id}`; lastDeck = deck.id; lastIndex = index;
         slideP = reads.fp?.at?.P ?? null;
         slideLymph = (reads.fp as { hepLymph?: number } | null | undefined)?.hepLymph ?? null;
         since = sinceP(deck.id, index, plan);
@@ -110,6 +111,8 @@ export function linkFigure(): () => void {
       // (a compare button that opens or closes a shunt moves the slide's marks, variant-marks.ts: what they light goes with them)
       if (applied) {
         useFigure.getState().set({ cards: calls.cards, calipers: calls.calipers, spans: calls.spans });
+        // (a live or lapse reading that stood on the cards is read again by the next frame)
+        liveSig = '';
         if (calls.marked.join() !== lastMarked) { lastMarked = calls.marked.join(); setLayer('talk', { marked: calls.marked }); }
       } else pending = calls;
     } else {
@@ -123,26 +126,45 @@ export function linkFigure(): () => void {
   sync();
   // While the slide's cards follow the live model (slide-live.ts) the callout, the figure's cards and the lobule's names do too, so the words, the tiles and the figure print one number
   // (7 Dec: WHVP 17.8 on the tile, 18.2 on the callout). Set again only when a number they can print moves; when it ends the slide's own numbers come back.
-  const offLive = engineFrames.on(() => {
+  // A time-lapse's days play on the live figure, so the callout reads what the tiles read (TilesCard useSlideTiles): the start state at day 0, the live model once a day has run, the slide's
+  // own end when the days are done (Ascites "How fast does it build": the callout said 5.6 L at day 22 over a chart at 1.5 L, 11 Dec outside review).
+  const lapseFp = (): Fp | null | undefined => {
+    const l = useLapse.getState();
+    if (!lastSlide || l.key !== lastSlide || l.done) return undefined;
+    if (l.d >= 1) return liveFp() as Fp | null;
+    return startFpOf(useStates.getState().results[lastDeck], lastIndex) as Fp | null;
+  };
+  const follow = () => {
     const live = useSlidePin.getState().live;
-    if (!live || live !== lastSlide || !lastPlan || !lastReads) {
+    const own = lastSlide ? lapseFp() : undefined;
+    if (!lastPlan || !lastReads || (own === undefined && (!live || live !== lastSlide))) {
       setLiveReads(false);
-      if (liveSig) { liveSig = ''; key = ''; sync(); }
+      if (!liveSig) return;
+      liveSig = '';
+      // the slide's own numbers come back into the cards alone: what is lit stays as it is
+      if (lastPlan && lastReads && lastSlide) {
+        const c = figureCalls(lastPlan, lastReads);
+        if (applied) useFigure.getState().set({ cards: c.cards, calipers: c.calipers, spans: c.spans });
+      } else { key = ''; sync(); }
       return;
     }
-    const fp = liveFp(), sig = tenthsKey(fp);
+    const fp = own !== undefined ? own : liveFp();
+    const sig = tenthsKey(fp);
     if (!fp || sig === liveSig) return;
     liveSig = sig;
     setLiveReads(true);
     const c = figureCalls(lastPlan, { ...lastReads, fp: fp as Fp });
     if (applied) useFigure.getState().set({ cards: c.cards, calipers: c.calipers, spans: c.spans });
-  });
+  };
+  const offLive = engineFrames.on(follow);
+  // (the days end between frames: the callout goes back to the slide's own numbers at once)
+  const offLapse = useLapse.subscribe((s, p) => { if (s.done !== p.done || s.key !== p.key) follow(); });
   const off = useUi.subscribe((s, p) => { if (s.pos !== p.pos || s.stops !== p.stops || s.deck !== p.deck) sync(); });
   const offStates = useStates.subscribe(() => sync());
   const offVariant = useVariant.subscribe((s, p) => { if (s.state !== p.state || s.key !== p.key) sync(); });
   const offLanded = onLanded(flush);
   return () => {
-    off(); offLive(); setLiveReads(false); offStates(); offVariant(); offLanded(); stopSeq(); pending = null;
+    off(); offLive(); offLapse(); setLiveReads(false); offStates(); offVariant(); offLanded(); stopSeq(); pending = null;
     apply(EMPTY_CALLS); clearLayer('talk'); setSlidePressures(null);
   };
 }
