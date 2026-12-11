@@ -4,9 +4,7 @@
 // refused (a private window, site data blocked, a full quota): reads then give nothing and a save keeps the list in memory for the page's life.
 
 import { prefs } from '../dom2d.ts';
-import { YOURS_MAX } from '../../../engine/hales/portal/yours.js';
-// (11 Dec 2026: a record keeps the steps after its family's patient, a TIPS put in after a paired fit; through the adapter until the engine sync)
-import { cleanYours, yoursRecord } from '../engine-facts.ts';
+import { cleanYours, yoursRecord, YOURS_MAX } from '../../../engine/hales/portal/yours.js';
 import { caught } from '../dom2d.ts';
 
 export const YOURS_KEY = 'pps.yours';
@@ -21,10 +19,10 @@ function write(list) {
   try { prefs.setItem(YOURS_KEY, JSON.stringify(list)); mem = null; } catch (e) { caught('yours-store:write', e); mem = list; }
   return list;
 }
-/** Save the patient for family f at settings p, made from `readings`, then `steps` (patientFor); the newest first, the oldest dropped past YOURS_MAX. Returns { list, rec }.
- *  @param {string} f @param {any} p @param {any} readings @param {unknown[] | null} [steps] */
+/** Save the patient for family f at settings p (and its steps, in order), made from `readings`; the newest first, the oldest dropped past YOURS_MAX. Returns { list, rec }.
+ *  @param {string} f @param {any} p @param {any} readings @param {unknown} [steps] */
 export function saveYours(f, p, readings, steps = null) {
-  const rec = yoursRecord(f, p, readings, undefined, steps);
+  const rec = yoursRecord(f, p, readings, undefined, steps);   // (steps: what happened after the family made the patient, engine yours.js; null for none; undefined: now)
   if (!rec) return { list: readYours(), rec: null };
   const list = [rec, ...readYours().filter((r) => r.id !== rec.id)].slice(0, YOURS_MAX);
   return { list: write(list), rec };

@@ -10,6 +10,7 @@ import { PATIENT_FAILED } from '../shell/words.ts';
 import { timeline, patientLabel } from '../timeline/index.ts';
 import { useCompare } from '../compare/store.ts';
 import { isYours, syncYours } from '../readings/yours.ts';
+import { replayYoursSteps } from './steps.ts';
 import { switchBegins, switchLands, switchEnds, keepPart } from './switching.ts';
 import { isHistory } from '../histories/meta.ts';
 import { openHistory, historyLetGo } from '../histories/open.ts';
@@ -46,6 +47,7 @@ export async function loadPatient(id: string, opt: LoadOpts = {}): Promise<boole
   if (gen !== loadGen) { keep?.switchKeep.replaced(); return false; }
   params = sanitizeParams(params);   // (the figure reads this copy: it holds the clamped set the worker holds, audit W4)
   setParams(params); presetStarted(id, params as Parameters<typeof presetStarted>[1]);   // (the patient's own settings: the engine store keeps them, and Treat's change history starts from them)
+  if (yours) replayYoursSteps(id);   // (what happened after its family made it: volume kept, a TIPS put on; once, on the patient just loaded, so opening it again never adds the volume twice)
   useEngine.setState({ presetId: id });
   useShell.setState({ patientId: id });
   timeline.reset(patientLabel(id));

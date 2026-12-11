@@ -2,15 +2,13 @@
 // TEMPORARY ADAPTER (11 Dec 2026). DELETE AFTER THE ENGINE SYNC that brings the From readings facts (hales-engine branch claude/project-thread-o6e5r4;
 // the contract is /mnt/project-files/fit-redesign-10dec/engine-contract.md). Every name below is the engine's own when the engine copy exports it, and a
 // small stand-in otherwise, so the app builds on today's pin. After the sync: import FACTS, FACT_NOTE, factsSummary, patientFor and READINGS (with its
-// *After rows) straight from portal/inverse.js and yoursRecord / cleanYours from portal/yours.js, then delete this file and its stand-ins.
+// *After rows) straight from portal/inverse.js, drop searchRaw (the engine reads tips 'yes'), then delete this file and its stand-ins.
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 import * as inverse from '../../engine/hales/portal/inverse.js';
-import * as yours from '../../engine/hales/portal/yours.js';
 import { TIPS_D } from '../../engine/hales/portal/inverse-families.js';
 import { ALB } from '../../engine/hales/portal/albumin.js';
 
 const E: Record<string, unknown> = { ...inverse };
-const Y: Record<string, unknown> = { ...yours };
 
 /** One row of the facts step, in screen order (contract: FACTS from portal/inverse.js). A row with options is a choice ("Unknown" is the screen's own first part and means the key is absent). */
 export interface FactRow {
@@ -96,27 +94,4 @@ export function patientFor(f: string, p: Record<string, number>, facts: Facts): 
   // (stand-in: a paired fit is the patient before the TIPS, then the stent put in; today's engine never says pair, so this gives no steps until the sync)
   const steps: Step[] = facts?.pair && facts.tips ? [{ k: 'set', d: { 'tips.on': true, ...(facts.d != null ? { 'tips.d': facts.d } : {}) } }] : [];
   return { f, p, steps };
-}
-
-// ── Yours with steps (contract: yoursRecord(f, p, readings, at, steps) in portal/yours.js) ──
-type Rec = { id: string; at: number; steps?: unknown[] } & Record<string, unknown>;
-const engineRecord = Y.yoursRecord as (f: unknown, p: unknown, readings?: unknown, at?: number, steps?: unknown) => Rec | null;
-/** Whether the engine copy keeps steps on a record (its cleanSteps is the sign). */
-export const ENGINE_KEEPS_STEPS = typeof Y.cleanSteps === 'function';
-/** A record for family f at p with its steps. Before the sync the steps ride on the record as given (the patient opens without them: today's worker has no replay). */
-export function yoursRecord(f: unknown, p: unknown, readings: unknown = {}, at?: number, steps: unknown = null): Rec | null {
-  const rec = engineRecord(f, p, readings, at, steps);
-  if (ENGINE_KEEPS_STEPS || !rec || !Array.isArray(steps) || !steps.length) return rec;
-  return { ...rec, steps: steps.slice() };
-}
-/** What storage held, made safe (the engine's cleanYours, or the same with the steps kept before the sync). */
-export function cleanYours(raw: unknown): Rec[] {
-  if (ENGINE_KEEPS_STEPS || !Array.isArray(raw)) return (Y.cleanYours as (r: unknown) => Rec[])(raw);
-  const out = new Map<string, Rec>();
-  for (const r of raw as Rec[]) {
-    if (!r || typeof r !== 'object') continue;
-    const rec = yoursRecord(r.f, r.p, r.readings && typeof r.readings === 'object' ? r.readings : {}, r.at, r.steps);
-    if (rec && !((out.get(rec.id)?.at ?? -Infinity) >= rec.at)) out.set(rec.id, rec);
-  }
-  return [...out.values()].sort((a, b) => b.at - a.at).slice(0, Y.YOURS_MAX as number);
 }

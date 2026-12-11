@@ -70,8 +70,9 @@ test('a surface that draws the X says Done nowhere in it, and a card drawn once 
   assert.ok(xs.includes('src/ui/action/ActionCard.tsx'), 'the action card draws the one close');
   for (const x of xs) for (const f of imports(x)) assert.ok(!/>Done<|'Done'|\.done\}/.test(read(f)), `${f}: a Done under ${x}'s X`);
   // (a card drawn once per item never carries the primary: From readings drew one on every open scenario card, so several stood at once; its steps' own Next stays the one primary)
-  const fr = read('src/ui/readings/copied/from-readings.copied.js'), card = fr.indexOf("'Open as patient'");
-  assert.ok(card > 0 && fr.includes("class: 'fr-card'"), 'the scenario card is where it was');
+  // (the scenario cards are results-view.js's since the results were rebuilt, option A of 11 Dec 2026; tests/from-readings-results.test.ts checks the mounted buttons)
+  const fr = read('src/ui/readings/results-view.js'), card = fr.indexOf("'Open as patient'");
+  assert.ok(card > 0 && fr.includes("class: 'frr-card'"), 'the scenario card is where it was');
   assert.match(fr.slice(fr.lastIndexOf("h('button'", card), card), /ui-b-secondary/, 'Open as patient is secondary on every scenario card');
 });
 

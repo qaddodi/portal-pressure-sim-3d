@@ -113,7 +113,7 @@ export function computeMetrics(eng, out = null, opts = null) {
   ax.highProtein = st.highProtein; ax.totalProtein = st.ascTP; ax.albumin = st.ascAlb; ax.saag = st.saag; ax.lymphProt = st.prot.lymphProt; ax.lymphSigma = st.prot.sigma;
   ax.hepLymph = st.hep; ax.splLymph = st.spl; ax.lymphCap = eng.slow.lymphCap; ax.lymphOver = st.excess;   // (formed, liver and gut; what the lymphatics can carry; what is made beyond it)
   const sp = part(r, 'spleen');
-  if (eng.params.splenicRx === 2) { sp.length = 0; sp.platelets = 380; } else { sp.length = eng.slow.spleen * Math.cbrt(1 - (eng.slow.spInf || 0)); sp.platelets = clamp(250 * Math.pow(11 / sp.length, 3), 25, 400); }   // (an embolized spleen is the smaller one it has left: SPLEEN_INFARCT)
+  if (eng.params.splenicRx === 2) { sp.length = 0; sp.platelets = 380; } else { sp.length = eng.slow.spleen * Math.cbrt(1 - (eng.slow.spInf || 0)); sp.platelets = clamp(clamp(250 * Math.pow(11 / sp.length, 3), 25, 400) * (eng.params.plateletOutput ?? 1), 10, 800); }   // (plateletOutput: the marrow's side, 1 the spleen's pooling alone)   // (an embolized spleen is the smaller one it has left: SPLEEN_INFARCT)
   const he = part(r, 'heRisk'); he.index = heIdx; he.label = heIdx < 0.2 ? 'Low' : heIdx < 0.45 ? 'Moderate' : 'High';
   const bl = part(r, 'blood');
   bl.volume = bv + eng.pregnancyPlasma(); bl.lossPct = lossPct; bl.lost = eng.blood.lost; bl.hct = hct; bl.hb = (hct * 100) / 3; bl.shock = shock;
