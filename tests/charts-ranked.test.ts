@@ -56,18 +56,12 @@ test('the treatments deck has the ranked slide: its rows are every treatment, ea
   assert.equal(CHARTS.find((c) => c.kind === 'ranked')?.status, 'done');
 });
 
-test('every "Compared" step slide shows one treatment from the baseline on the same axes, and a drug that fades or is fitted carries its caution', () => {
-  const steps = TREATMENT.slides.filter((x) => x.id.startsWith('step-')) as { id: string; visual?: string; caveat?: string; of?: { id: string; from?: string }[]; plane?: { x?: unknown; y?: unknown } }[];
-  assert.deepEqual(steps.map((x) => x.id), ['step-prop', 'step-carv', 'step-terli', 'step-oct', 'step-vs']);
-  for (const x of steps) {
-    assert.equal(x.visual, 'plane');
-    // (the slide's own treatment is the first row, in full ink; Treatment 16, 9 Dec, his "do all 5": carvedilol's step carries propranolol beside it as a faint dot, so "furthest left" can be seen)
-    const own = x.of!.filter((r) => !(r as { faint?: boolean }).faint);
-    assert.equal(own.length, 1);
-    assert.equal(own[0], x.of![0]);
-    assert.equal(x.of![0]!.from, 'target');
-    assert.deepEqual(x.of!.filter((r) => (r as { faint?: boolean }).faint).map((r) => r.id), x.id === 'step-carv' ? ['prop'] : [], `${x.id}: a faint comparison only where the slide compares`);
-    assert.deepEqual(x.plane?.x, (steps[0]!.plane as { x: unknown }).x);
-  }
-  for (const id of ['step-terli', 'step-oct']) assert.ok(steps.find((x) => x.id === id)?.caveat, `${id} has a caution`);
+test('the one-treatment replays of the plane were folded into the plane slide (11 Dec, deck review): no step slide is left, and the plane carries the caution for a fitted or fading drug', () => {
+  assert.deepEqual(TREATMENT.slides.filter((x) => x.id.startsWith('step-')).map((x) => x.id), []);
+  const plane = TREATMENT.slides.find((x) => x.id === 'flowres') as { visual?: string; caveat?: string; of?: { id: string; from?: string }[]; notes?: string };
+  assert.equal(plane.visual, 'plane');
+  assert.deepEqual(plane.of?.map((r) => r.id), ['target', 'prop', 'carv', 'oct', 'terli', 'vs']);
+  assert.ok(plane.caveat, 'the plane has a caution for terlipressin and octreotide');
+  assert.match(plane.notes ?? '', /Terlipressin[^.]*fitted peak/);
+  assert.match(plane.notes ?? '', /Octreotide[^.]*tolerance/);
 });

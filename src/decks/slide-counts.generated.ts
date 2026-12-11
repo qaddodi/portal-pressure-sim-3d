@@ -29,7 +29,7 @@ export const SLIDE_COUNTS: Readonly<Record<string, number>> = {
   "sites": 12,
   "stiffness": 16,
   "varices": 13,
-  "treatment": 18,
+  "treatment": 13,
   "tips-doppler": 11,
   "variceal-bleed": 17,
   "two-inflows": 10,
