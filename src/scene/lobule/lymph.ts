@@ -133,11 +133,22 @@ export function resampleRun(pts: readonly P2[], step = TUBE_STEP, fineHead = 0, 
 
 /** A vessel the lymph may have to pass under: its axis, its radius at each point, and how far (in tube radii) beyond its wall the channel starts to dive. */
 export interface Cover { pts: readonly P2[]; rad: readonly number[]; band: number }
+const extents = new WeakMap<Cover, readonly [number, number, number, number, number]>();
+/** A cover's axis box and widest radius, worked out once for every channel tested against it (11 Dec: each channel worked out every cover's box again, a third of the lymph's cover test). */
+function extentOf(c: Cover): readonly [number, number, number, number, number] {
+  let e = extents.get(c);
+  if (!e) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of c.pts) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+    e = [x0, y0, x1, y1, Math.max(...c.rad)] as const; extents.set(c, e);
+  }
+  return e;
+}
 /** How far UNDER the blood each sample of a channel must lie, 0 (beside it, at its own level) to 1 (inside the vessel's footprint: wholly beneath it), easing in between (Mohammad, 20 Nov 2026: "make sure they pass UNDER the
  *  sinusoid's blood vessel, not through it, to connect to their interportal vessels"). A channel that hugs a sinusoid stands 1.05 radii off its wall, so a sinusoid's band is under that (it never dips); the inlet venule and
  *  the terminal lymphatic, which nothing hugs, have a wide one, so the dive is gentle. Pure. */
 export function lymphCover(pts: readonly P2[], radius: (i: number) => number, covers: readonly Cover[]): number[] {
-  const boxes = covers.map((c) => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const p of c.pts) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); } const m = Math.max(...c.rad) + c.band * radius(0); return [x0 - m, y0 - m, x1 + m, y1 + m] as const; });
+  const boxes = covers.map((c) => { const [x0, y0, x1, y1, r] = extentOf(c), m = r + c.band * radius(0); return [x0 - m, y0 - m, x1 + m, y1 + m] as const; });
   return pts.map((q, k) => {
     let best = 0;
     covers.forEach((c, ci) => {

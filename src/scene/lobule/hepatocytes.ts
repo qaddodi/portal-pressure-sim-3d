@@ -871,7 +871,8 @@ export class CellPlate {
     }
     if (this.finishAt === 1) { this.putMap(0, d.healthy.ids); this.putMap(8, d.cirrhosis.ids); this.finishAt = 2; return false; }
     // (the worker's data comes with the morph's maps: laid in the grid now, a step of their own, so the grid goes to the GPU once with them all)
-    if (this.finishAt === 2 && d.morph?.done) { this.stepMorphMaps(); this.finishAt = 3; return false; }
+    // (a map a step: the morph's keyframes together were one 4 to 5 ms step in node, 11 Dec)
+    if (this.finishAt === 2 && d.morph?.done) { if (this.framesPut < d.morph.frames.length) { this.stepMorphMaps(1); return false; } this.finishAt = 3; }
     u.uIds!.value = dataTex(this.idGrid!, ID_N * 3, ID_N * 4, false);
     this.seedBytes = seedTable(d);
     this.laidT = -1;
@@ -944,11 +945,11 @@ export class CellPlate {
     if (this.stepMorphMaps()) (this.mat.uniforms.uIds!.value as DataTexture).needsUpdate = true;
     return !this.box.lazy && this.framesPut >= MORPH_FRAMES + 1;
   }
-  /** Lays the morph's keyframes built so far in the map grid; true when any was laid. */
-  private stepMorphMaps(): boolean {
+  /** Lays the morph's keyframes built so far in the map grid, `most` of them at most; true when any was laid. */
+  private stepMorphMaps(most = Infinity): boolean {
     const fr = this.box.data?.morph?.frames ?? [];
-    let put = false;
-    while (this.framesPut < fr.length) { const k = this.framesPut++; if (k < MORPH_FRAMES) { this.putMap(k === 0 ? 9 : k, fr[k]!); put = true; } }
+    let put = false, n = 0;
+    while (this.framesPut < fr.length && n++ < most) { const k = this.framesPut++; if (k < MORPH_FRAMES) { this.putMap(k === 0 ? 9 : k, fr[k]!); put = true; } }
     return put;
   }
   /** The plate's pictures (the distance field, the map grid, the seed table): sent to the GPU ahead of the first frame that draws them (lobule3d.ts). Empty before `ready`. */

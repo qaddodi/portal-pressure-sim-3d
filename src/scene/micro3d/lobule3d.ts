@@ -14,7 +14,7 @@
 // names, the taps and the clock. Flow marks: 2D's chevrons ride on the flat view's own tubes, which are hidden here, so this scene shows none (the blood's colour along each sinusoid
 // still runs from the portal's to the central vein's).
 import { ORDER } from '../compositor.ts';
-import { LinearSRGBColorSpace, Sphere, ShapeUtils, Vector2, CanvasTexture, CustomBlending, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Float32BufferAttribute, Texture, Vector3, Vector4, type BufferAttribute, type BufferGeometry } from 'three';
+import { LinearSRGBColorSpace, Sphere, ShapeUtils, Vector2, CanvasTexture, CustomBlending, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Float32BufferAttribute, Texture, Vector3, Vector4, type BufferAttribute, BufferGeometry } from 'three';
 import type { CelShared } from '../materials/cel.ts';
 import type { CelObject } from '../materials/cel.ts';
 import type { LobuleView } from '../lobule/view.ts';
@@ -242,6 +242,17 @@ export const groundStays = (body: number): number => {
 const INK_YIELD = 4095;
 /** Under the lane lenses (Blood origin, First pass) a vertex is a melted stream pick (lobule/ink-pick.ts), about 0.8 us in node: a step is 1024 vertices (about 1 ms), or 256 skin vertices. */
 const INK_YIELD_LANES = 1024;
+/** What a tube vertex costs on the build meter besides its write: its colour place, ink radius, flow and place across (flowAux, acrossFor), about three times a plain vertex
+ *  (11 Dec: a step of 4 000 of the meter in the tubes was 4.5 to 9 ms in node, where the sinusoid's are about 1). */
+const TUBE_EXTRA = 2;
+/** The time box of a priming step of the plate's own build, where it is built on the page (no worker: node, or a worker that failed). It was 6 ms, past the node step walk's 4 ms cap, 11 Dec. */
+const PLATE_STEP_MS = 3;
+/** Lays a whole geometry's attributes, index and bounds on another's in one step (the arrays are taken, not copied). */
+function adoptGeometry(into: BufferGeometry, from: BufferGeometry): void {
+  for (const [k, a] of Object.entries(from.attributes)) into.setAttribute(k, a);
+  into.setIndex(from.getIndex());
+  into.boundingSphere = from.boundingSphere;
+}
 /** The clock's tag for the frame that lays the ink worker's colours in. */
 const INK_TAG = 'lobule-ink';
 function sameFloats(a: Float32Array, b: Float32Array): boolean {
@@ -891,8 +902,11 @@ export class Lobule3D {
   /** The first cell build in steps (`primeCells`), so the idle priming of the lobule never lays every tile inside one slice: false while there is more, true once the tiles for the model's state stand (update() then finds
    *  them built and builds nothing). */
   private primeAt = 0;
+  /** The cells' geometry the priming is building a step at a time (primeCells), laid on the cells' when it is whole. */
+  private cellBuild: Generator<void, BufferGeometry> | null = null;
   primeCells(): boolean {
-    if (this.hep && !this.hep.step(6, () => clock.now())) return false;
+    // (the plate's last piece is a step of its own: the layout's first step, the look's colours, ran on in the same call, 4.6 ms in node, 11 Dec)
+    if (this.hep && !this.hep.ready) { this.hep.step(PLATE_STEP_MS, () => clock.now()); return false; }
     this.sendHep();
     const look = this.flat.look, goal = this.flat.goalState;
     if (look === this.cellLook) return true;
@@ -900,8 +914,14 @@ export class Lobule3D {
     // (the last of the layout, the cells' geometry and the nuclei's are a step each: together with the first frame they were one 30 to 35 ms step on an iPhone, ?perf 3 Dec, "lobule first frame")
     if (this.primeAt === 0) { if (!this.cellPrime.next().done) return false; this.primeAt = 1; return false; }
     // (a frame that built the cells meanwhile took the layout: the priming starts again, or is over if the cells stand for this look)
-    if (!this.cellNext) { this.cellPrime = null; this.primeAt = 0; return look === this.cellLook; }
-    if (this.primeAt === 1) { this.cellNext!.cb.build(this.cells.geometry); this.primeAt = 2; return false; }
+    if (!this.cellNext) { this.cellPrime = null; this.primeAt = 0; this.cellBuild = null; return look === this.cellLook; }
+    // (the cells' geometry in steps, into a geometry of its own, laid on the cells' at once when it is whole, so no frame draws half of it: one step of it was 6 to 7 ms in node, 11 Dec)
+    if (this.primeAt === 1) {
+      this.cellBuild ??= this.cellNext.cb.buildSteps(new BufferGeometry(), new Pacer());
+      const r = this.cellBuild.next();
+      if (!r.done) return false;
+      this.cellBuild = null; adoptGeometry(this.cells.geometry, r.value); this.primeAt = 2; return false;
+    }
     this.cellPrime = null; this.primeAt = 0;
     const { nb } = this.cellNext!; this.cellNext = null;
     nb.build(this.nuclei.geometry);
@@ -999,7 +1019,8 @@ export class Lobule3D {
     yield;
     let n = 0;
     for (const k of net.cells) {
-      if (++n % 24 === 0) yield;
+      // (twelve cells a step: twenty-four were 1.5 to 2 ms in node, and 5 to 13 with the garbage they make)
+      if (++n % 12 === 0) yield;
       // (how dead, 0 to 1, a smooth function of the place, deadAmount: a ghost's fill, alpha, size, height and nucleus all ease by it, so zone 3 fades out from the vein and no tile is a coin toss beside its neighbour)
       const dk = cu > 0.08 && k.q < 0.45 ? deadAmount(cu, k.q, Math.atan2(k.y, k.x)) : 0;
       const t = 0.88 + 0.12 * k.tone;
@@ -1608,15 +1629,19 @@ export class Lobule3D {
         // (tube() writes the rings in order, then the two caps: the first cap's rings are the first sample's, the last's the last's)
         const ringVerts = c.pts.length * SEG, capVerts = (b.count - before - ringVerts) / 2;
         caps.set(c, capVerts);
-        for (let i = 0; i < c.pts.length; i++) for (let s = 0; s < SEG; s++) { W.push(w(c, i)); K.push(1); }
-        for (let v = 0; v < capVerts; v++) { W.push(w(c, 0)); K.push(1); }
-        for (let v = 0; v < capVerts; v++) { W.push(w(c, c.pts.length - 1)); K.push(1); }
+        // (each sample's colour place and radius worked out once for its ring, not once a vertex: the same numbers)
+        const n = c.pts.length, w0 = w(c, 0), wn = w(c, n - 1);
+        for (let i = 0; i < n; i++) { const wi = w(c, i); for (let s = 0; s < SEG; s++) { W.push(wi); K.push(1); } }
+        for (let v = 0; v < capVerts; v++) { W.push(w0); K.push(1); }
+        for (let v = 0; v < capVerts; v++) { W.push(wn); K.push(1); }
         // (each vertex's own tube radius, the one the ring was written with: the ink's width never outgrows it)
-        for (let i = 0; i < c.pts.length; i++) for (let s = 0; s < SEG; s++) IR.push(Math.max(1e-4, radius(c, i) * R));
-        for (let v = 0; v < capVerts; v++) IR.push(Math.max(1e-4, radius(c, 0) * R));
-        for (let v = 0; v < capVerts; v++) IR.push(Math.max(1e-4, radius(c, c.pts.length - 1) * R));
+        for (let i = 0; i < n; i++) { const ri = Math.max(1e-4, radius(c, i) * R); for (let s = 0; s < SEG; s++) IR.push(ri); }
+        const r0 = Math.max(1e-4, radius(c, 0) * R), rn = Math.max(1e-4, radius(c, n - 1) * R);
+        for (let v = 0; v < capVerts; v++) IR.push(r0);
+        for (let v = 0; v < capVerts; v++) IR.push(rn);
         flowAux(b, before, pts, ringVerts, capVerts, c.id * 0.137, (i) => (c.kind[0] === 's' || c.kind === 'an') && c.rho[i]! < DISC_R.cv * 1.6, SEG, END_HUSH_R * radius(c, 0) * R);
         acrossFor(AC, b, before, ringVerts, capVerts, SEG, pts);
+        meshWork.n += TUBE_EXTRA * (b.count - before);
       }
       return { b, W, K, caps, IR, ac: AC };
     };
@@ -1690,12 +1715,16 @@ export class Lobule3D {
           // (a stretch that does not stand against its sinusoid, the reach across the inlet to the terminal lymphatic, does not move with it)
           return [(q[0] - fx) / l, -(q[1] - fy) / l, bd < sinRadius(sib.kind as 's0', rho) + 3 * DUCT_R ? sinRadius(sib.kind as 's0', rho) * R : 0, congShare(rho)] as const;
         });
-        meshWork.n += c.pts.length * 3;
-        const n = c.pts.length, at = (i: number) => { const v = Math.max(1e-4, r(c, i) * R); sw.push(v, 0); hg.push(...hug[i]!); };
+        // (each sample against each of its sinusoid's segments, then its ring's vertices: metered as such, so a step ends between channels in time. 11 Dec: a step here was 8 to 9 ms in node)
+        meshWork.n += c.pts.length * (3 + sib.pts.length / 4);
+        // (a sample's radius worked out once for its ring, its hug written in place: the same numbers)
+        const n = c.pts.length, rad = c.pts.map((_, i) => Math.max(1e-4, r(c, i) * R));
+        const at = (i: number) => { const h = hug[i]!; sw.push(rad[i]!, 0); hg.push(h[0], h[1], h[2], h[3]); };
         for (let i = 0; i < n; i++) for (let k = 0; k < THIN_SEG; k++) at(i);
         const cap = t.caps.get(c)!;
         for (let v = 0; v < cap; v++) at(0);
         for (let v = 0; v < cap; v++) at(n - 1);
+        meshWork.n += TUBE_EXTRA * (n * THIN_SEG + 2 * cap);
       }
       yield* coloured(this.duct, t.b, null, t.W, t.K); this.duct.geometry.setAttribute('swell', new Float32BufferAttribute(sw, 2)); this.duct.geometry.setAttribute('inkR', new Float32BufferAttribute(t.IR, 1)); this.duct.geometry.setAttribute('hug', new Float32BufferAttribute(hg, 4));
     }
@@ -1714,7 +1743,11 @@ export class Lobule3D {
         this.bile.geometry.setAttribute('inkR', new Float32BufferAttribute(d.ir!, 1));
       } else {
       const b = new MeshBuilder(), W: number[] = [], K: number[] = [], IR: number[] = [];
-      buildBile(net).forEach((c, n) => {
+      // (a channel a step's worth at a time: the bile's channels were one step of 19 000 of the meter, 8 to 15 ms in node)
+      let n = -1;
+      for (const c of buildBile(net)) {
+        n++;
+        if (pace.due()) yield;
         const pts = c.pts.map((p) => at3(p, LZ.cellTop + 0.001)), before = b.count;
         tube(b, pts, (i) => Math.max(2e-4, c.radius[i]! * R), [1, 1, 1], 6, true);
         for (let v = before; v < b.count; v++) { W.push(0); K.push(1); }
@@ -1723,7 +1756,8 @@ export class Lobule3D {
         for (let v = 0; v < capV; v++) IR.push(Math.max(2e-4, c.radius[0]! * R));
         for (let v = 0; v < capV; v++) IR.push(Math.max(2e-4, c.radius[pts.length - 1]! * R));
         flowAux(b, before, pts, ringVerts, capV, n * 0.29, null, 6);
-      });
+        meshWork.n += TUBE_EXTRA * (b.count - before);
+      }
       yield* coloured(this.bile, b, null, W, K);
       this.bile.geometry.setAttribute('inkR', new Float32BufferAttribute(IR, 1));
       }
