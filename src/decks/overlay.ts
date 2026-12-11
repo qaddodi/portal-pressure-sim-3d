@@ -170,7 +170,7 @@ export const splitPages = (): Readonly<Record<string, number>> => {
  *  Kidney's terlipressin slide is not split any more: its second sentence is the first slide's caveat. */
 export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'albumin/path': 'For refractory ascites, the algorithm recommends a TIPS',
-  'albumin/path-2': 'Without a TIPS, the algorithm adds long-term albumin',
+  'albumin/path-2': 'When a TIPS is not possible',
   'ascites/path-asc-2': 'Without a TIPS, the algorithm takes other branches',
   'carvedilol/ascites-2': 'When to reduce or stop carvedilol',
   'day/breath-2': 'Breathing moves the portal pressure, not the HVPG',
