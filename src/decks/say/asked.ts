@@ -46,4 +46,6 @@ export const ASKED: Record<string, readonly string[]> = {
   'two-inflows': ['clot', 'artery', 'summary'],
   'two-lesions': ['clot', 'varices', 'unsqueeze'],
   'where-resistance': ['a2', 'a5', 'ladders'],
+  // talks written in 3D (src/decks/nw)
+  'first-tap': ['cirrhosis', 'veins', 'infection'],
 };
