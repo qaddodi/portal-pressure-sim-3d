@@ -9,6 +9,7 @@ import type { CopiedDeck } from '../hp/types.ts';
 export const NW_LOADERS: Readonly<Record<string, () => Promise<CopiedDeck>>> = {
   'first-tap': () => import('./first-tap.ts').then((m) => m.FIRST_TAP),
   'history': () => import('./history.ts').then((m) => m.HISTORY),
+  'bleed-72h': () => import('./bleed-72h.ts').then((m) => m.BLEED_72H),
 };
 
 export const NW_IDS: readonly string[] = Object.keys(NW_LOADERS);

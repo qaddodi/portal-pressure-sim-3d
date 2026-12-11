@@ -1832,6 +1832,11 @@ export const UI = {
      "head": "Variceal bleed"
     },
     {
+     "id": "bleed-72h",
+     "short": "The first 72 hours of a variceal bleed",
+     "head": "The 72 hours"
+    },
+    {
      "id": "ascites",
      "short": "Ascites and its treatment",
      "head": "Ascites"
@@ -2072,6 +2077,15 @@ export const UI = {
    "topic": "complications",
    "level": "core",
    "minutes": 18
+  },
+  {
+   "id": "bleed-72h",
+   "title": "The first 72 hours",
+   "short": "The first 72 hours of a variceal bleed",
+   "summary": "One variceal bleed hour by hour, from the door to the first week: what starts before the endoscope, how much blood, who needs a TIPS and by when, and what to do when it bleeds again.",
+   "topic": "complications",
+   "level": "advanced",
+   "minutes": 12
   },
   {
    "id": "first-tap",

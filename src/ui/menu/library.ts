@@ -31,7 +31,7 @@ export const SECTIONS: readonly { topic: string; label: string; ids: readonly st
   { topic: 'special', label: 'Special patients', ids: ['cause-treated', 'tipping', 'masld', 'pregnancy'] },
   {
     topic: 'cases', label: 'Cases and trials',
-    ids: ['where-resistance', 'choose-treatment', 'tips-candidacy', 'same-gradient', 'two-lesions', 'ten-years', 'landmark-trials', 'history', 'first-tap'],
+    ids: ['where-resistance', 'choose-treatment', 'tips-candidacy', 'same-gradient', 'two-lesions', 'ten-years', 'landmark-trials', 'history', 'first-tap', 'bleed-72h'],
   },
 ];
 
