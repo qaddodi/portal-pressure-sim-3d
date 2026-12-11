@@ -13,7 +13,7 @@ import { tableModel, shownRows, type Cell, type ResolvedRow, type Fp as TableFp 
 import { tilesAt, liveResults, respFp, type TileView, type Fp as TileFp } from '../../cards/tiles-2d.ts';
 import { variantWords, type CompareOpt } from '../../../decks/controls.ts';
 import { chainOf, stepOf, type StepResult } from '../../../decks/hp/numbers.ts';
-import { variantStateOf, replayOf, type Seq, type Picked, type Replay } from '../../talk/variant-state.ts';
+import { variantStateOf, replayOf, changesAction, type Seq, type Picked, type Replay } from '../../talk/variant-state.ts';
 import { bakedById, decodeResults } from '../../charts/baked/store.ts';
 import { TILE } from '../../charts/tiles.generated.ts';
 import { fmt } from '../../charts/fmt.ts';
@@ -75,7 +75,7 @@ export async function buttonStates(
     const own = results[i];
     const cs = copied.slides[i];
     // (a parameter button on a slide that lives days lives them again with its change: controls-run.ts replayAt; every other press is worked out from the slide's own state)
-    const replay: Replay | undefined = i > 0 && cs ? replayOf(stepOf(cs) as Replay['step'], results[i - 1]) : undefined;
+    const replay: Replay | undefined = i > 0 && cs ? replayOf(stepOf(cs) as Replay['step'], results[i - 1], changesAction(opts)) : undefined;
     const rows: ButtonState[] = [];
     for (const o of opts) {
       const at = o.slide ? deck.slides.find((s) => s.id === o.slide) ?? null : null;
