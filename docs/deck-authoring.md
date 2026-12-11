@@ -206,6 +206,19 @@ After a deck's words or numbers change, rebake its charts: `node scripts/bake-ch
 | `showRows` | `src/ui/shell/show-rows.ts` |
 | `occlusionOf` | `src/scene/procedures/copied/procedure-names.js` |
 
+## The kidney tiles (built 11 Dec 2026, used by no slide yet)
+
+A slide's `tiles` may list four kidney readings, from the engine's kidney record (`metrics.kidney`, carried in each state's fingerprint; the same numbers Tests > Kidney prints):
+
+| key | name (short) | unit | word and bar |
+|---|---|---|---|
+| `una` | Urine sodium (Urine Na) | mmol/day | "Retaining" under 75, "Meets target" from 75 (the balance target is 78, the Kidney card allows 3 either side); bar ticks at 75 |
+| `renin` | Renin | × normal | "Normal" within 0.9 to 1.1, "Raised" above, "Low" (gray) below; ticks at 0.9 and 1.1 |
+| `renalPerf` | Renal perfusion pressure (Renal perfusion) | mmHg | number only, plain track: renal artery less renal vein, not the APP tile (`rpp`) |
+| `rbf` | Renal blood flow (Renal flow) | L/min | number only, plain track |
+
+They read like every other tile: `tiles: ['una', 'renin']`, `key`, `delta` all work. The decompensated preset reads 78 on its diuretic; turn the diuretic off and the numbers move at once and over the days (urine sodium 22 on the instant, 26 at day 1, 70 at day 30; renin 6.0, 5.3, 2.6), and a TIPS lifts urine sodium to 103 on day 1 and lets renin fall to 1.7 by day 30. Tests: `tests/kidney-tile.test.ts`.
+
 ## Checks to run
 
 `npx tsc --noEmit`, `node scripts/lint.mjs`, and `node --test tests/deck-*.test.ts tests/decks-all-play.test.ts tests/say-lines.test.ts`.

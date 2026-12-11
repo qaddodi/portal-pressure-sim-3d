@@ -64,6 +64,9 @@ const T_hi_Complete = tup('hi', 'Complete');
 const T_hi_Partial = tup('hi', 'Partial');
 const T_mid_Minimal = tup('mid', 'Minimal');
 const T_ok_Low = tup('ok', 'Low');
+// The kidney's readings (the Tests > Kidney card's own rules, src/ui/tests/kidney/model.ts): urine sodium against the target that keeps balance
+// (the diet less what leaves by sweat and stool), renin against the healthy patient's.
+const T_mid_Retaining = tup('mid', 'Retaining'), T_ok_Meets_target = tup('ok', 'Meets target'), T_mid_Raised = tup('mid', 'Raised');
 const T_ok_10 = tup('ok', factText('nsbb.response.primary'));
 const T_ok_12_mmHg = tup('ok', factText('nsbb.response.hvpg'));
 const T_hi_10 = tup('hi', '<10%');
@@ -72,6 +75,10 @@ const bandTups = (words) => Object.fromEntries(Object.entries(words).map(([sev, 
 const HVPG_T = bandTups(HVPG_WORDS), PPG_T = bandTups(PPG_WORDS);
 const PV_T = { ok: T_ok_Normal, caution: T_mid_High, danger: T_hi_Severe };
 const NO_RATE = tup(null, '');
+/** The urine sodium (mmol/day) that keeps balance, as the engine's kidney defines it (diet less non-urinary loss), and the 3 mmol the Kidney card allows either side (its NAME_MIN). */
+export const UNA_TARGET = KIDNEY_CUTS.unaNeed, UNA_TOL = 3;
+/** Renin, × the healthy patient's: 1.0 within a tenth either side reads as the healthy reading (the Kidney card prints one decimal). */
+export const RENIN_LO = 0.9, RENIN_HI = 1.1;
 export const vSize = (v) => (v < 2.5 ? T_ok_None : v < 5 ? T_mid_Small : T_hi_Large);
 
 export const RATE = {
@@ -118,6 +125,15 @@ export const RATE = {
   // without a beta-blocker), the indeterminate zone between. (A healthy spleen reads about 17; the bar's tick at 25 is the resolution cut-off.)
   ssm: (v, f) => (lsmContext(f) === 'congested' ? T_info_Congestion : v > SSM_CUTS.ruleIn ? T_hi_CSPH : v >= SSM_CUTS.spareScope ? T_mid_Indeterminate : T_ok_Low),
   ra: (v) => (v > 8 ? T_hi_High : T_ok_Normal),
+  // The urine sodium that keeps the patient's sodium in balance is the diet less the non-urinary losses (kidney-cuts.js unaNeed, 78 mmol/day);
+  // a day within UNA_TOL of it meets it, as the Kidney card's balance line reads it ("Sodium balance is even"), and under it the kidney is retaining.
+  // No guideline gives either a cut-off: the model's own balance, so no red.
+  // ("Sodium balance is even"), and under it the kidney is retaining. No guideline gives either a cut-off: the model's own balance, so no red.
+  una: (v) => (v < UNA_TARGET - UNA_TOL ? T_mid_Retaining : T_ok_Meets_target),
+  // Renin as a multiple of the healthy patient's (kidney.js boundRenin): within a tenth of 1 is the healthy reading; below it the model's drive is slack
+  // (a beta-blocker's renin block), above it the retaining drive is on. Gray below: information, not a fault.
+  renin: (v) => (v < RENIN_LO ? T_info_Low : v < RENIN_HI ? T_ok_Normal : T_mid_Raised),
+  // (the renal perfusion pressure and the renal blood flow carry their numbers only: the Kidney card gives them no cut-off, docs/approved/kidney-card.md "Drop the perfusion cut")
   salb: (v) => (v < 3.5 ? T_mid_Low : T_ok_Normal),
   // (A slow rate is no warning on its own: beta-blocked patients aim for 55 to 60, so its band is plain gray.)
   hr: (v) => (v < 60 ? T_info_Slow : v > 100 ? T_hi_Fast : T_ok_Normal),
@@ -182,6 +198,27 @@ export const TILE = {
   hbTo: { t: 'Hemoglobin to come', n: 'Hb after equilibration', s: 'After plasma re-equilibration', u: 'g/dL', better: 1 },
   co: { t: 'Cardiac output', n: 'Cardiac output', s: 'Heart', u: 'L/min' },
   bv: { t: 'Blood volume', n: 'Volume', s: 'Whole blood', u: 'L', x: 0.001 },
+  // The kidney's day (fingerprint una, renin, renalPerf, rbf: metrics.kidney, kidney.js kidneyRead), the numbers Tests > Kidney prints.
+  una: {
+    t: 'Urine sodium', n: 'Urine Na', s: 'Per day', u: 'mmol/day', d: 0, better: 1,
+    long: `Sodium the kidney passes in a day, its own plus the diuretic's. The patient is in balance at ${UNA_TARGET} mmol/day (the diet less what leaves as sweat and stool); `
+      + 'under it the kidney is retaining sodium, and what is retained goes to the ascites as isotonic fluid (140 mmol a litre).',
+  },
+  renin: {
+    t: 'Renin', n: 'Renin', s: 'Times the healthy patient\u2019s', u: '× normal', d: 1, better: -1,
+    long: 'Plasma renin activity as a multiple of the healthy patient\u2019s. The model raises it with the retaining drive (the kidney\u2019s compressed veins and low perfusion, '
+      + 'the hepatorenal term), and a beta-blocker lowers it. A model quantity read against the healthy patient, not a laboratory value.',
+  },
+  renalPerf: {
+    t: 'Renal perfusion pressure', n: 'Renal perfusion', s: 'Renal artery − renal vein', u: 'mmHg', d: 0, better: 1,
+    long: 'The pressure that drives blood through the kidney: the mean pressure in the renal artery less the pressure in the renal vein. It is not the abdominal perfusion pressure '
+      + '(MAP − IAP, the APP tile). No guideline gives it a normal range, so the tile has none.',
+  },
+  rbf: {
+    t: 'Renal blood flow', n: 'Renal flow', s: 'Both kidneys', u: 'L/min', d: 2, better: 1,
+    long: 'Blood through both renal arteries. The model narrows the renal arterioles as its retaining drive rises, so the flow falls while the pressure holds. '
+      + 'No guideline gives it a normal range, so the tile has none.',
+  },
   he: { t: 'HE risk (model)', n: 'HE risk (model)', s: 'Model index, 0 to 1, from shunt fraction and hepatic blood flow; high ≥0.45', u: '', d: 2, better: -1 },
 };
 // The stents' own readings (the stent cards, src/ui/tool-stent.js; the fingerprint's tips… and dips… keys, engine stentState). Numbers, with one exception:
@@ -260,6 +297,9 @@ export const SCALE = {
   // drop them within 8 px). A pregnancy's 7.1 L rests against the end, as a platelet count of 380 does.)
   bv: [4.1, 7, [4.5, 5.5]], co: [2, 11, [4, 8]],
   he: [0, 1, [0.2, 0.45]],
+  // The kidney's day. Urine sodium: the balance line less the Kidney card's 3 mmol, so the bar's one tick is where the word turns. Renin: the healthy reading's tenth
+  // either side; the model's untreated tense ascites reads about 6 and a Budd–Chiari liver 23, past the bar's end. The perfusion pressure and blood flow are plain tracks (no cut-off).
+  una: [0, 120, [UNA_TARGET - UNA_TOL]], renin: [0, 12, [RENIN_LO, RENIN_HI]], renalPerf: [30, 110, []], rbf: [0, 2, []],
   // (the abdominal pressure of tense ascites and the ascitic albumin: plain tracks, as the abdominal perfusion pressure; no cut-off is given to either here, the SAAG and the APP are the rated readings. 30 Nov 2026: cited numbers on tiles)
   iap: [0, 30, []], aalb: [0, 4, []],
   hvpgFall: [0, 40, [10]],
@@ -291,7 +331,7 @@ export const cutText = (c) => String(c).replace(/^>=\s*/, '≥').replace(/^<=\s*
 // Raw pressures, in whole mmHg: ↑ over the first, ↑↑ over the second. PV and WHVP follow the portal pressure readout (normal 10 or less, high from 15).
 export const RAW = { pv: [PV_CUTS.amber, PV_CUTS.red - 1], whvp: [PV_CUTS.amber, PV_CUTS.red - 1], fhvp: [8, 16], ivc: [8, 16], ra: [8, 16] };
 const NEUTRAL_CHANGE = new Set(['pvFlow', 'rpp', ...['tips', 'dips'].flatMap((k) => ['Flow', 'Dp', 'Vel', 'Lumen', 'LocalPct'].map((x) => k + x))]);   // (a stent's readings change with the stent: neither better nor worse)
-export const UP_GOOD = new Set(['liver', 'plt', 'map', 'sbp', 'salb', 'hb', 'hbTo', 'pvVel']);   // (higher is better: a low one rates amber or red, an arrow down)
+export const UP_GOOD = new Set(['liver', 'plt', 'map', 'sbp', 'salb', 'hb', 'hbTo', 'pvVel', 'una', 'renalPerf', 'rbf']);   // (higher is better: a low one rates amber or red, an arrow down)
 export const PRESS = new Set(['pv', 'whvp', 'fhvp', 'ivc', 'ra', 'hvpg', 'eus', 'ppg', 'sin', 'map', 'sbp', 'rpp', 'iap']);
 // The pressures print in whole mmHg in a table, but the three gradients print, and are rated, at one decimal, as their tiles print and rate
 // them: a whole number put an HVPG of 9.6 in the table as a red '10' beside an amber 9.6 tile (full app review PC-7, 15 Nov 2026).
