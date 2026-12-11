@@ -37,15 +37,22 @@ export function ladderCut(excess: number, sk: number, ccH: number): number {
   return Math.min(excess / sk, (LADDER_CUT_MAX * ccH) / sk);
 }
 
-/** The charts' room, from the page: every holder is drawn `--lad-cut` shorter (set on the grid, read by `--lad-h`) by how far the lowest chart runs past its cell or the card that holds the grid.
+/** The charts' room, from the page: every holder is drawn `--lad-cut` shorter (set on the grid, read by `--lad-h`) by how far the lowest chart runs past its cell or past the room the card may take.
+ *  `room`: the tallest the card may stand on this screen (px, the plan's centredBox maxH). It is the room the card MAY have, never the height it stands at now. The card is sized to the content it was
+ *  measured with, so a cut made while the card stood at a height from before (the card it replaced, a first measure) was measured into the card;
+ *  the card then stood at that height, held the cut for good and judged the next pass against itself
+ *  (Sites 11, 1851 x 1153: the card 668 px of 1008 and every chart 2.6 wide to 1 high, drawn 1.7 to 1).
  *  Reads at no cut, then writes: one pass, no net change in the layout it leaves. Returns the cut (px) written, null where no chart is drawn (a phone's strip). */
-export function fitLadderRoom(grid: HTMLElement): number | null {
+export function fitLadderRoom(grid: HTMLElement, room: number): number | null {
   const ccs = [...grid.querySelectorAll<HTMLElement>(':scope > .pz-cell > .pz-cc')].filter((c) => readMetric(c, 'offsetHeight') > 0);
   if (!ccs.length) return fitStripGap(grid);
   if (grid.style.getPropertyValue('--lad-cut')) grid.style.removeProperty('--lad-cut');
   const g = readRect(grid), z = readMetric(grid, 'offsetHeight') > 0 && g.height > 0 ? g.height / readMetric(grid, 'offsetHeight') : 1;
   const panel = grid.closest<HTMLElement>('.pz-panel');
-  const pr = panel ? readRect(panel) : undefined, pbot = panel && pr ? pr.bottom - (parseFloat(readStyle(panel).paddingBottom) || 0) * z : Infinity;
+  const pr = panel ? readRect(panel) : undefined, padB = panel ? parseFloat(readStyle(panel).paddingBottom) || 0 : 0;
+  // (the card's room: its top plus the tallest it may be, in the screen's px (its scale from its own box), less its foot padding)
+  const ph = panel ? readMetric(panel, 'offsetHeight') : 0, ps = pr && ph > 0 ? pr.height / ph : 1;
+  const pbot = panel && pr ? pr.top + (room - padB) * ps : Infinity;
   let excess = 0, sk = 1, ccH = 0;
   for (const cc of ccs) {
     const cell = cc.parentElement as HTMLElement, cr = readRect(cell), br = readRect(cc);
