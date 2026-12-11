@@ -40,7 +40,8 @@ test('every question of every talk holds its answer back, but for the ones whose
       if (holdOf(s as never, s as never, 'case', i)) held++; else open.push(`${id}#${i + 1}`);
     });
   }
-  assert.ok(asking >= 60, `${asking} slides ask`);
+  // (59 since 11 Dec: TIPS complete's five candidacy questions are asked once, in TIPS candidacy, which gained the late-TIPS one)
+  assert.ok(asking >= 59, `${asking} slides ask`);
   // (what is left opens on the state before by its own rule, a time-lapse or a procedure, or is a talk's first slide: say each one, so a new one is a decision)
   for (const k of open) {
     const [id, n] = k.split('#') as [string, string];

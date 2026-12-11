@@ -709,7 +709,8 @@ const ASCITES_DATA: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "asc",
-    "pv",
+    "una",
+    "renin",
     "he"
    ],
    "key": [
@@ -720,7 +721,7 @@ const ASCITES_DATA: CopiedDeck = {
    "kicker": "Refractory ascites",
    "title": "What if her ascites becomes refractory?",
    "line": "A TIPS lowers the portosystemic gradient (PSG) to {ppg}, and here the ascites falls over weeks to {asc}. The main risk is hepatic encephalopathy, so consider rifaximin before the TIPS.",
-   "notes": "Sinusoidal pressure falls, so less lymph forms; in exchange, portal perfusion of the liver falls. In recurrent or refractory ascites, a covered TIPS improves survival over repeated paracentesis in selected patients (Baveno VIII 6.3). In the trial by Bureau et al (Gastroenterology 2017, 62 patients with recurrent ascites), 1-year transplant-free survival was 93% with a covered TIPS and 52% with LVP plus albumin; the stent is dilated only as far as needed (6.5). The usual contraindications are recurrent hepatic encephalopathy, heart failure, pulmonary hypertension and advanced liver failure. Before the procedure, the history of overt hepatic encephalopathy and its treatment are reviewed (6.14), a prior episode is not an absolute contraindication (6.15), and rifaximin is a strong recommendation (6.16). Resolution can take months, with diuretics continued at first. The model resolves it faster. No PSG target is set for ascites: Baveno VIII asks for the smallest diameter that works, dilated stepwise (6.5, 6.6). For variceal bleeding {fact:pressure.lt-12-mmhg} is the reference (AASLD 2024: no beta-blocker is needed after a TIPS once the gradient is under {fact:gradient.under-12-mmhg}, stated for gastric varices).",
+   "notes": "Sinusoidal pressure falls, so less lymph forms; in exchange, portal perfusion of the liver falls. In recurrent or refractory ascites, a covered TIPS improves survival over repeated paracentesis in selected patients (Baveno VIII 6.3). In the trial by Bureau et al (Gastroenterology 2017, 62 patients with recurrent ascites), 1-year transplant-free survival was 93% with a covered TIPS and 52% with LVP plus albumin; the stent is dilated only as far as needed (6.5). The usual contraindications are recurrent hepatic encephalopathy, heart failure, pulmonary hypertension and advanced liver failure. Before the procedure, the history of overt hepatic encephalopathy and its treatment are reviewed (6.14), a prior episode is not an absolute contraindication (6.15), and rifaximin is a strong recommendation (6.16). Resolution can take months, with diuretics continued at first. The model resolves it faster. No PSG target is set for ascites: Baveno VIII asks for the smallest diameter that works, dilated stepwise (6.5, 6.6). For variceal bleeding {fact:pressure.lt-12-mmhg} is the reference (AASLD 2024: no beta-blocker is needed after a TIPS once the gradient is under {fact:gradient.under-12-mmhg}, stated for gastric varices). The kidney tiles show the other half: with the stent the kidney stops retaining sodium, the urine sodium rises and the renin falls over the weeks, as Quiroga and colleagues found a month after a TIPS for refractory ascites (Hepatology 1995, PMID 7705810).",
    "ask": [
     "Name a contraindication to a TIPS for ascites.",
     "Recurrent hepatic encephalopathy, heart failure, pulmonary hypertension or advanced liver failure."

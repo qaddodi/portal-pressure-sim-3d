@@ -1,5 +1,5 @@
 // One patient reads the same in the two TIPS talks (4 Dec UI review, W-50 and W-09; rule 13: a number that disagrees with itself is a bug).
-// Tips candidacy and Tips complete show the same patients: the stented liver at two months, and the congested heart before and on the stent's first day.
+// Tips candidacy and Tips complete showed the same patients until 11 Dec 2026; since then Tips complete links to Tips candidacy for them (below).
 // (Both talks show the stent's first day as "days": 1 from the heart slide's settled state: Tips candidacy heart-stent and Tips complete "With the stent", variant-state.ts.)
 // Each pair below is worked out in node with the function the page presses with (debug/export/lecture.ts buttonStates, the chain the slides read), and its
 // readings must print the same in both talks, as the tiles print them.
@@ -52,15 +52,22 @@ const same = (what: string, keys: readonly string[], a: Fp, b: Fp) => {
   for (const k of keys) assert.equal(reading(k, b), reading(k, a), `${what}: ${k}`);
 };
 
-test('the stented liver at two months reads the same in both talks (Tips candidacy reserve, Tips complete liver)', async () => {
-  same('stented liver', ['liver', 'he', 'ppg'], await readingsOf('tips-candidacy', 'reserve'), await readingsOf('tips-complete', 'liver'));
+// 11 Dec 2026 (Mohammad, deck review: "rebuild ... tips candidacy, tips complete ... I agree"): the candidacy section the two talks shared slide for slide
+// (pre, rescue, ascites, price, liver, heart, brain) is taught in Tips candidacy only, and Tips complete links to it. So one patient can no longer read two ways.
+test('Tips complete no longer repeats the candidacy patients, and its indications and work-up slides send the reader to Tips candidacy', async () => {
+  const comp = await loadSource('tips-complete'), cand = await loadSource('tips-candidacy');
+  const words = (s: { title?: string | null; line?: string | null; vignette?: string | null }) => [s.title, s.line, s.vignette].filter(Boolean).join(' ');
+  const candWords = new Set(cand.slides.map((s) => words(s as never)));
+  const repeated = comp.slides.filter((s) => candWords.has(words(s as never))).map((s) => s.id);
+  assert.deepEqual(repeated, [], 'a Tips complete slide says word for word what a Tips candidacy slide says');
+  for (const id of ['indications', 'workup']) {
+    const s = comp.slides.find((x) => x.id === id);
+    assert.match(String(s?.line ?? ''), /Who should get a TIPS|tips-candidacy/, `tips-complete/${id} links to Tips candidacy`);
+  }
 });
 
-test('the congested heart reads the same before the stent and on its first day, in both talks (Tips candidacy heart and heart-stent, Tips complete heart and "With the stent")', async () => {
-  same('heart before the stent', ['ra', 'co'], await readingsOf('tips-candidacy', 'heart'), await readingsOf('tips-complete', 'heart'));
-  const cand = await readingsOf('tips-candidacy', 'heart-stent'), comp = await readingsOf('tips-complete', 'heart', 'With the stent');
-  same('heart with the stent', ['ra', 'co'], cand, comp);
-  // (the stent sends more blood to a full right atrium: both talks' words say it rises)
-  const before = await readingsOf('tips-complete', 'heart');
-  assert.ok((comp.ra as number) > (before.ra as number), 'the right atrium rises with the stent');
+test('the congested heart (right heart failure with TR since 11 Dec, not constriction) fills the atrium further on the stent\'s first day', async () => {
+  const before = await readingsOf('tips-candidacy', 'heart'), on = await readingsOf('tips-candidacy', 'heart-stent');
+  assert.ok((on.ra as number) > (before.ra as number), 'the right atrium rises with the stent');
+  assert.ok((before.ra as number) > 12, 'the heart patient\'s right atrium is raised');
 });

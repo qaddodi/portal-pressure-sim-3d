@@ -1905,8 +1905,8 @@ export const UI = {
     },
     {
      "id": "endoscopy",
-     "short": "Reading varices",
-     "head": "Insufflation"
+     "short": "What the scope sees",
+     "head": "Endoscopy"
     },
     {
      "id": "gastric-varices",
@@ -1930,7 +1930,7 @@ export const UI = {
     },
     {
      "id": "kidney",
-     "short": "The kidney in cirrhosis",
+     "short": "Same pressure, different kidney",
      "head": "Kidney"
     },
     {
@@ -2179,12 +2179,13 @@ export const UI = {
   },
   {
    "id": "endoscopy",
-   "title": "Reading varices at endoscopy",
-   "short": "Reading varices",
-   "summary": "Small and large varices, red wale marks as a separate finding, and what insufflation does to the varix seen at endoscopy and to its transmural pressure.",
+   "title": "What the scope sees",
+   "short": "What the scope sees",
+   "summary": "What the endoscopist sees and decides: varix size and red wale marks, the Sarin classes of gastric varices, gastropathy against GAVE, the banding " +
+    "ulcer, ectopic varices, and why a varix that looks flatter under air is no better.",
    "topic": "more",
    "level": "advanced",
-   "minutes": 8
+   "minutes": 9
   },
   {
    "id": "gastric-varices",
@@ -2215,12 +2216,12 @@ export const UI = {
   },
   {
    "id": "kidney",
-   "title": "The kidney in cirrhosis",
-   "short": "The kidney in cirrhosis",
-   "summary": "How the blood pressure guides kidney care in cirrhosis: when carvedilol is held, how HRS-AKI is treated, and the Baveno VIII steps before a TIPS.",
+   "title": "Same pressure, different kidney",
+   "short": "Same pressure, different kidney",
+   "summary": "Why the kidney holds sodium behind the sinusoids and not the portal vein, what months off diuretics do, when carvedilol is held, HRS-AKI, and the steps before a TIPS.",
    "topic": "more",
    "level": "advanced",
-   "minutes": 10
+   "minutes": 13
   },
   {
    "id": "landmark-trials",
@@ -2370,10 +2371,10 @@ export const UI = {
    "id": "tips-candidacy",
    "title": "Who should get a TIPS",
    "short": "Who should get a TIPS",
-   "summary": "Seven patients, one decision each, ending on a table of what the stent did and what was decided.",
+   "summary": "Nine patients, one decision each, ending on a table of what the stent did and what was decided.",
    "topic": "more",
    "level": "advanced",
-   "minutes": 14
+   "minutes": 15
   },
   {
    "id": "tips-complete",
@@ -2382,7 +2383,7 @@ export const UI = {
    "summary": "TIPS from the indication to the follow-up: who should get one, how it is placed and sized, and how to follow it when the stent narrows or HE appears.",
    "topic": "more",
    "level": "core",
-   "minutes": 24
+   "minutes": 17
   },
   {
    "id": "tips-doppler",
@@ -2433,10 +2434,11 @@ export const UI = {
    "id": "varices",
    "title": "Collaterals and varices",
    "short": "Collaterals and varices",
-   "summary": "Six months of progression, then the esophageal varices, carvedilol at CSPH, and the other collateral routes. Ends with why heart failure rarely causes varices.",
+   "summary": "Six months of progression, then the esophageal varices, what makes one bleed, the prophylaxis in outline, carvedilol at CSPH, and the other collateral " +
+    "routes. Ends with why heart failure rarely causes varices.",
    "topic": "complications",
    "level": "core",
-   "minutes": 17
+   "minutes": 13
   },
   {
    "id": "where-resistance",

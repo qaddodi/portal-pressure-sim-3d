@@ -219,10 +219,7 @@
    "teaching | of about | 9 mmHg",
    "teaching | pressure is | 18 mmHg",
    "teaching | pressure is | 10 mmHg",
-   "teaching | transmural pressure | 8 mmHg",
-   "teaching | it falls | 1 mmHg",
-   "teaching | for every | 1 mmHg",
-   "teaching | of about | 16 mmHg"
+   "teaching | transmural pressure | 8 mmHg"
   ],
   "src/decks/ag/gastric-varices.copied.ts": [
    "case | LSM is | 5 kPa",
@@ -263,7 +260,12 @@
    "teaching | does a | 1 L"
   ],
   "src/decks/hp/data/kidney.copied.ts": [
-   "teaching | albumin of | 2.3 g/dL",
+   "teaching | up to | 12 weeks",
+   "model | ascites at | 5 to 6 weeks",
+   "teaching | progressively by | 43.5%",
+   "teaching | numbers value | 43.5%",
+   "teaching | low value | 10.9%",
+   "case | albumin of | 2.3 g/dL",
    "teaching | is about | 5 mmHg",
    "teaching | MAP is | 80 mmHg",
    "teaching | IAP is | 15 mmHg",
@@ -722,7 +724,12 @@
    "teaching | less than | 12 mmHg",
    "teaching | text ' | 12 mmHg",
    "teaching | less than | 12 mmHg",
-   "teaching | text ' | 16 mmHg"
+   "teaching | text ' | 16 mmHg",
+   "teaching | fell by | 43.5%",
+   "teaching | median of | 300 days",
+   "teaching | stents at | 13%",
+   "trial | why ' | 44%",
+   "trial | dysfunctional against | 13%"
   ],
   "src/decks/overlay/controls.ts": [
    "case | less than | 10%",
@@ -817,12 +824,14 @@
   ],
   "src/decks/rw/copied/tips-candidacy.ts": [
    "teaching | bilirubin of | 6 mg/dL",
-   "case | PPG is | 11 mmHg",
-   "teaching | atrial pressure | 22 mmHg",
+   "teaching | PPG is | 13 mmHg",
+   "teaching | atrial pressure | 18 mmHg",
    "case | 12 bilirubin | 5.2 mg/dL",
    "teaching | 23 creatinine | 1.1 mg/dL",
    "case | 12 creatinine | 1.3 mg/dL",
+   "teaching | 10 creatinine | 1.0 mg/dL",
    "case | the first | 72 hours",
+   "teaching | the first | 6 weeks",
    "case | needs a | 5 L",
    "model | … about | 80%",
    "case | ascites. Bilirubin | 4.1 mg/dL",
@@ -831,15 +840,17 @@
    "teaching | adults of | 70 years"
   ],
   "src/decks/rw/copied/tips-complete.ts": [
-   "teaching | bilirubin of | 6 mg/dL",
    "teaching | bleed within | 72 hours",
-   "case | 12 bilirubin | 5.2 mg/dL",
-   "teaching | 23 creatinine | 1.1 mg/dL",
-   "case | 9 creatinine | 1.1 mg/dL",
-   "teaching | the first | 6 weeks",
-   "case | needs a | 5 L",
-   "model | … about | 80%",
-   "case | ascites at | 12 months",
+   "trial | median of | 300 days",
+   "trial | Dysfunction in | 13%",
+   "trial | stent against | 44%",
+   "trial | relapse in | 8%",
+   "trial | 8% against | 29%",
+   "trial | survival difference | 65%",
+   "trial | 65% against | 41%",
+   "trial | 41% at | 2 years",
+   "teaching | numbers value | 13%",
+   "teaching | 39 value | 44%",
    "teaching | more than | 40%"
   ],
   "src/decks/rw/copied/tips-doppler.ts": [
@@ -936,8 +947,6 @@
    "teaching | of about | 12 mmHg",
    "teaching | bleeding about | 5%",
    "teaching | varices and | 15%",
-   "teaching | notes About | 5%",
-   "teaching | varices and | 15%",
    "model | from about | 70%",
    "teaching | quotes about | 15%"
   ],
@@ -988,8 +997,6 @@
    "trial | terlipressin against | 17%",
    "case | masld 'A | 12%",
    "teaching | a2 'A | 5 L",
-   "teaching | pressure falls | 1 mmHg",
-   "teaching | for every | 1 mmHg",
    "teaching | HVPG about | 2 mmHg",
    "teaching | 'At about | 40%",
    "teaching | at about | 50%"

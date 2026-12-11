@@ -55,7 +55,7 @@ test('?stress&req=feature:junctions takes the feature\'s slides and the transiti
   assert.ok(r && r.ok, JSON.stringify(r));
   const { plan, layouts } = r as { plan: typeof DEFAULT_PLAN; layouts: typeof STRESS_LAYOUTS };
   assert.equal(plan.request, 'feature:junctions');
-  assert.ok(plan.slides.includes('tips-complete:17') && plan.slides.length <= MAX_REQUEST_SLIDES);
+  assert.ok(plan.slides.includes('tips-complete:10') && plan.slides.length <= MAX_REQUEST_SLIDES);
   assert.ok(plan.menus === false);
   assert.ok(plan.moves.every((m) => ['shunts', 'tips-complete', 'tips-doppler', 'same-gradient', 'variceal-bleed', 'circuit'].includes(m.deck)));
   assert.equal(layouts.length, 3);
@@ -67,7 +67,7 @@ test('a request that names slides narrows the plan; the progress units and the p
   const { plan, layouts } = r as { plan: typeof DEFAULT_PLAN; layouts: typeof STRESS_LAYOUTS };
   assert.deepEqual(layouts.map((l) => l.id), ['iphone']);
   assert.equal(plan.slides.length, world.decks.find((d) => d.id === 'tips-complete')!.slides);
-  assert.deepEqual(plan.moves.map((m) => m.id), ['tips-complete-11-12']);
+  assert.deepEqual(plan.moves.map((m) => m.id), ['tips-complete-4-5']);
   const l = layouts[0]!;
   assert.equal(layoutSteps(l, plan), plan.slides.length + 1 * 3, 'the slides and one transition of three pictures');
   assert.equal(layoutPictures(l, plan), plan.slides.length * 2 + 3, 'an upright iPhone takes each slide twice');

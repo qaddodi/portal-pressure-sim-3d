@@ -73,7 +73,8 @@ test('PSVD: the score slide teaches the Baveno VIII score its card draws, and th
 
 test('the kidney talk stands on the blood pressure: every slide after the APP slide keys the MAP or the IAP, and its objectives name the hold lines (his Q9)', () => {
   const k = decks.find((d) => d.id === 'kidney')!;
-  for (const s of k.slides) for (const key of s.key ?? []) if (s.id !== 'pressure') assert.ok(['map', 'iap', 'asc'].includes(key), `kidney/${s.id} keys ${key}`);
+  // (the kidney readings joined on 11 Dec: Mohammad took all seven kidney-tile slides, "Take all 7", and the talk's rebuild opens on two kidneys, so a slide may key the urine sodium or the renin)
+  for (const s of k.slides) for (const key of s.key ?? []) if (s.id !== 'pressure') assert.ok(['map', 'iap', 'asc', 'una', 'renin'].includes(key), `kidney/${s.id} keys ${key}`);
   const obj = k.objectives!.join(' ');
   assert.match(obj, /systolic BP/); assert.match(obj, /HRS-AKI/); assert.doesNotMatch(obj, /\bSBP\b/);
 });

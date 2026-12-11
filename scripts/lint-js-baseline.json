@@ -33,7 +33,7 @@
   "long-line": 20
  },
  "src/decks/ag/endoscopy.copied.ts": {
-  "long-line": 8
+  "long-line": 5
  },
  "src/decks/ag/gastric-varices.copied.ts": {
   "long-line": 26
@@ -45,9 +45,6 @@
   "long-line": 17
  },
  "src/decks/hp/data/hyperdynamic.copied.ts": {
-  "long-line": 11
- },
- "src/decks/hp/data/kidney.copied.ts": {
   "long-line": 11
  },
  "src/decks/hp/data/landmark-trials.copied.ts": {
@@ -106,10 +103,10 @@
   "long-line": 13
  },
  "src/decks/rw/copied/tips-candidacy.ts": {
-  "long-line": 15
+  "long-line": 11
  },
  "src/decks/rw/copied/tips-complete.ts": {
-  "long-line": 30
+  "long-line": 19
  },
  "src/decks/rw/copied/tips-doppler.ts": {
   "long-line": 13
@@ -127,7 +124,7 @@
   "long-line": 23
  },
  "src/decks/rw/copied/varices.ts": {
-  "long-line": 15
+  "long-line": 14
  },
  "src/decks/rw/copied/where-resistance.ts": {
   "long-line": 15

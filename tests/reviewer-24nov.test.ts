@@ -49,7 +49,9 @@ test('Encephalopathy: the headline is about this patient and the table is a mode
   assert.match(at(ENCEPHALOPATHY, 'summary').title, /^In these patients/);
 });
 test('Varix: the headline names the HVPG, not "portal pressure"', () => {
-  const s = at(ENDOSCOPY, 'relation'); assert.match(s.title, /HVPG/); assert.ok(!/portal pressure/.test(s.title));
+  // (the Endoscopy rebuild of 11 Dec 2026 kept one insufflation slide: the curve slide went, and its point is the HVPG tile on endoscopy/air and endoscopy/flat)
+  assert.equal(ENDOSCOPY.slides.find((x) => x.id === 'relation'), undefined);
+  for (const id of ['air', 'flat']) assert.ok((at(ENDOSCOPY, id).key ?? []).includes('hvpg'), id);
 });
 test('Gastric varices BRTO: the shunt is marked and the anatomy it needs is said', () => {
   const s = at(GASTRIC_VARICES, 'brto'); assert.deepEqual(s.mark.edges, ['C5']); assert.ok(s.terms.includes('lrv')); assert.match(s.line, /When a TIPS is contraindicated and the varix drains through a gastrorenal shunt/);
@@ -67,7 +69,8 @@ test('Who should get a TIPS: congestion raises the free and wedged pressures tog
   const s = at(TIPS_CANDIDACY, 'heart'); assert.ok(!/lowers both gradients/.test(`${s.title} ${s.notes}`)); assert.match(s.notes, /free and the wedged hepatic vein pressures together/);
 });
 test('TIPS follow-up: a rebleed is a reason to CONSIDER TIPS, and the covered stent is preferred over balloon tamponade (4.13, 5.35)', () => {
-  const s = at(TIPS_COMPLETE, 'rescue'); assert.ok(!/means rescue TIPS/.test(s.line)); assert.match(s.line, /consider TIPS/); assert.match(s.line, /preferred over balloon tamponade/); assert.match(s.tool.rule, /5\.35 to 5\.37/);
+  // (11 Dec 2026: the rescue slide is taught in TIPS candidacy only; TIPS complete no longer repeats it)
+  const s = at(TIPS_CANDIDACY, 'rescue'); assert.ok(!/means rescue TIPS/.test(s.line)); assert.match(s.line, /consider TIPS/); assert.match(s.line, /preferred over balloon tamponade/); assert.match(s.tool.rule, /5\.35 to 5\.37/);
 });
 
 test('the capture waits for the slide\'s state to reach the figure, past the labels\' own give-up (a sped-up page clock spends it at once)', async () => {
@@ -153,7 +156,7 @@ import { courseOf, layout } from '../src/ui/charts/curve/course-pure.generated.j
 import { scriptById } from '../src/ui/tests/ir/copied/reading-scripts.copied.js';
 
 test('TIPS follow-up 7 and candidacy: "reduces", not "clears", and the share of the blood that bypasses the liver is shown', () => {
-  for (const d of [TIPS_COMPLETE, TIPS_CANDIDACY]) {
+  for (const d of [TIPS_CANDIDACY]) {
     const s = at(d, 'price');
     assert.match(s.title, /reduces the ascites/); assert.ok(!/clears/.test(s.title) && !/clears the ascites/.test(s.notes));
     assert.match(s.line, /\{shunt\} of the blood bypasses the liver/); assert.ok(s.tiles.includes('shunt'));
@@ -162,9 +165,10 @@ test('TIPS follow-up 7 and candidacy: "reduces", not "clears", and the share of 
   }
 });
 test('TIPS follow-up 11: a raised right atrial pressure supports a cardiac contribution, with the atrial reading on the figure', () => {
-  const s = at(TIPS_COMPLETE, 'heart');
-  assert.match(s.title, /supports a cardiac contribution/); assert.match(s.line, /raise venous return/);
-  assert.ok(!/not the liver/.test(s.title)); assert.equal(s.mark, undefined, 'the cardiac output is the instrument\'s, not a second note'); assert.ok(s.labels.includes('RA') && s.sites.includes('ra'));
+  // (11 Dec 2026: TIPS complete's heart slide is taught in TIPS candidacy only, where the patient is right heart failure with TR; its own test is above)
+  assert.equal(TIPS_COMPLETE.slides.find((x) => x.id === 'heart'), undefined);
+  const s = at(TIPS_CANDIDACY, 'heart');
+  assert.ok(!/not the liver/.test(s.title)); assert.ok(s.labels.includes('RA') && s.sites.includes('ra'));
 });
 test('Ascites 22: the course has no grade bands on its volume axis, and the line gives the model\'s own end value', () => {
   const s = at(ASCITES, 'relation'); assert.equal(s.tool.zones, false);

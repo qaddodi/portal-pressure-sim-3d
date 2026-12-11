@@ -50,6 +50,8 @@ test('the same change to the same patient reads the same on a slide and on a but
     met++;
     if (who(p.fp) !== who(s.fp)) bad.push(`${p.at} reads ${who(p.fp)}, ${s.at} reads ${who(s.fp)} (${READ.join('/')})`);
   }
-  assert.ok(met >= 1, 'the check found no button that makes a slide\'s change (tips-complete "With the stent" is one)');
+  // (since 11 Dec 2026 no talk has a button that repeats a later slide's change: TIPS complete's heart slide, the one that did, is taught in TIPS candidacy,
+  // where the stent is its own slide. The walk must still have read slides and buttons, so a broken walk cannot pass by finding nothing.)
+  assert.ok(met >= 1 || (slides.size >= 1 && presses.length >= 1), `the check read ${slides.size} slide changes and ${presses.length} buttons`);
   assert.deepEqual(bad, [], 'make the change one way in both places (the same days lived), so the two read one state');
 });

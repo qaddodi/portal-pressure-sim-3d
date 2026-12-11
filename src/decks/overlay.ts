@@ -155,6 +155,46 @@ const INTERACT: Readonly<Record<string, Interact>> = expandFactsIn({
       ],
     },
   },
+  // (Kidney rebuild, deck review approved 11 Dec: Unikowsky 1983, J Clin Invest, PMID 6630520, numbers from the abstract)
+  'kidney/dogs': {
+    prompt: 'Dogs were given biliary cirrhosis and, at the same operation, a side-to-side portacaval shunt that let the liver drain. ' +
+      'How many retained sodium and formed ascites while the shunt stayed open?',
+    commit: {
+      kind: 'choose',
+      options: [
+        { text: 'None of them', right: true, why: 'None did: all 11 with an open shunt kept their balance. The 2 whose shunt closed formed ascites.' },
+        { text: 'About a quarter', why: 'Fewer than that: no dog with an open shunt retained sodium.' },
+        { text: 'About half', why: 'Far fewer: retention came only in the dogs whose shunt closed.' },
+        { text: 'Nearly all', why: 'The cirrhosis was there in every dog, but with the liver drained none retained sodium.' },
+      ],
+    },
+  },
+  // (Kidney rebuild, deck review approved 11 Dec: Jalan 1997, Gut, PMID 9203948, numbers from the abstract)
+  'kidney/jalan': {
+    prompt: 'In patients with a TIPS, the shunt was occluded at a routine portogram while the blood flow to one kidney was measured. What happened to it?',
+    commit: {
+      kind: 'choose',
+      options: [
+        { text: 'It did not change', why: 'It changed a great deal, although the blood pressure did not.' },
+        { text: 'It rose a little', why: 'It went the other way: it fell as the portal pressure rose.' },
+        { text: 'It fell by a tenth', why: 'That is nearer the fall in cardiac output. Renal blood flow fell much further.' },
+        { text: 'It fell by almost half', right: true, why: 'Renal blood flow fell by 43.5%, in step with the rise in the portal-atrial gradient.' },
+      ],
+    },
+  },
+  // (the paper card's multiple choice on Bureau 2004, Gastroenterology, PMID 14762784: Mohammad, 11 Dec, "agree with all six", then "Make it multiple Choice not slider")
+  'tips-complete/covered': {
+    prompt: 'Eighty patients were given a TIPS with a covered or a bare stent and followed for a median of 300 days. What share of the bare stents failed?',
+    commit: {
+      kind: 'choose',
+      options: [
+        { text: 'About one in ten', why: 'That is nearer the covered stents, at 13%. The bare stents did far worse.' },
+        { text: 'About one in four', why: 'Fewer than happened: the bare stents failed more often than that.' },
+        { text: 'Nearly half', right: true, why: '44% of the bare stents became dysfunctional, against 13% of the covered ones.' },
+        { text: 'Nearly all', why: 'Too many: most bare stents still worked over the follow-up, but nearly half did not.' },
+      ],
+    },
+  },
 });
 
 const put = <K extends keyof SlideOverlay>(out: Record<string, SlideOverlay>, field: K, table: Readonly<Record<string, SlideOverlay[K]>>): void => {

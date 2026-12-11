@@ -10,7 +10,7 @@ Then six headings:
 - **How it works**: Dual blood supply, Portal pressure as a circuit, The circulation in cirrhosis, Inside the lobule, A day in the portal vein
 - **Measuring**: Doppler of the portal system, Reading varices at endoscopy
 - **Vascular liver disease**: Portal vein thrombosis, Children with PVT, Presinusoidal portal hypertension, Budd–Chiari, Congestion: SOS, the heart and the IVC
-- **Treatment**: Lowering portal pressure, Gastric varices, Albumin, The kidney in cirrhosis, Doppler of TIPS
+- **Treatment**: Lowering portal pressure, Gastric varices, Albumin, Same pressure, different kidney, Doppler of TIPS
 - **Special patients**: Treating the cause, What tips compensated cirrhosis over, MASLD, Pregnancy
 - **Cases and trials**: Where is the resistance?, Choose the treatment, Who should get a TIPS, Same gradient different patient, When the HVPG misleads (was Two lesions, one circulation), One patient ten years, Landmark trials, The first paracentesis (new talk C of the deck review, approved 11 Dec 2026, "create the new ones"; written in 3D, src/decks/nw/)
 

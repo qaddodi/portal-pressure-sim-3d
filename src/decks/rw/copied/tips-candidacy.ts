@@ -8,9 +8,9 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
  "id": "tips-candidacy",
  "level": "advanced",
  "title": "Who should get a TIPS",
- "minutes": 14,
+ "minutes": 15,
  "objectives": [
-  "Name who qualifies for a preemptive, a rescue and an elective TIPS",
+  "Name who qualifies for a preemptive, a late, a rescue and an elective TIPS",
   "Know what weighs against an elective TIPS, and what does not rule one out alone",
   "Read the gradients with the right atrial pressure before deciding"
  ],
@@ -24,15 +24,15 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "A poor one: a high MELD argues against an elective TIPS. Evaluate her for liver transplant, with LVP and albumin meanwhile."
   ],
   [
-   "In constrictive pericarditis with ascites, the PPG is 11 mmHg and the right atrial pressure 22 mmHg. Why is a TIPS not the right first treatment?",
-   "Congestion, not sinusoidal resistance, drives the ascites, and a stent adds preload to a right atrium that is already overloaded. Treat the pericardial disease first."
+   "In right heart failure with severe tricuspid regurgitation and ascites, the PPG is 13 mmHg and the right atrial pressure 18 mmHg. Why is a TIPS not the right first treatment?",
+   "Congestion, not only sinusoidal resistance, drives the ascites, and a stent adds preload to a right atrium that is already overloaded. Treat the heart first."
   ],
   [
    "Which findings alone neither indicate nor exclude a TIPS?",
    "Frailty or sarcopenia (4.19), an age ≥70 in refractory ascites (judged case by case, 6.8), a liver tumor off the stent tract (4.15) and an old episode of encephalopathy (6.15)."
   ]
  ],
- "summary": "Eight patients, one decision each, ending on a table of what the stent did and what was decided.",
+ "summary": "Nine patients, one decision each, ending on a table of what the stent did and what was decided.",
  "slides": [
   {
    "id": "pre",
@@ -92,6 +92,44 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    ]
   },
   {
+   "id": "trials",
+   "preset": "cirr-decomp",
+   "cam": "varices",
+   "labels": [
+    "VAR"
+   ],
+   "data": "tiles",
+   "tiles": [
+    "ppg",
+    "varix"
+   ],
+   "key": [
+    "ppg"
+   ],
+   "tool": {
+    "kind": "trialpair",
+    "ids": [
+     "earlytips",
+     "gavaprosec"
+    ]
+  },
+   "question": "The first preemptive TIPS trial enrolled esophageal bleeds. Does a preemptive TIPS help after a fundal bleed?",
+   "kicker": "Bleeding",
+   "site": "sin",
+   "title": "A preemptive TIPS helped after fundal bleeds too",
+   "line": "Two trials, read across: the first tested a TIPS within the window after a high-risk esophageal bleed, the second after a fundal bleed controlled with glue. Both favored the TIPS.",
+   "notes": "The first preemptive TIPS trial (García-Pagán, N Engl J Med 2010) enrolled patients at high risk of treatment failure, Child–Pugh C or Child–Pugh B still " +
+    "bleeding at endoscopy, and gave a covered TIPS within the window or drugs with band ligation; more were alive at a year with the TIPS. It is the basis " +
+    "of Baveno VIII 5.31, which covers esophageal and GOV1 bleeds. GAVAPROSEC (Cervoni, Lancet Gastroenterol Hepatol 2025) took patients whose fundal " +
+    "(GOV2 or IGV1) bleed was controlled with glue and gave a preemptive TIPS or glue with a beta-blocker; more were alive without significant rebleeding " +
+    "at a year with the TIPS. Baveno VIII makes a TIPS, with or without embolization, as soon as possible the preferred definitive treatment after a " +
+    "GOV2 or IGV1 bleed (5.41). Both were small, open-label trials from expert centers; read the shares on the card, not a number from memory.",
+   "ask": [
+    "After a fundal variceal bleed controlled with glue, what is the preferred definitive treatment?",
+    "A TIPS, with or without embolization, as soon as possible (Baveno VIII 5.41), supported by GAVAPROSEC."
+   ]
+  },
+  {
    "id": "pre-age",
    "preset": "cirr-decomp",
    "action": {
@@ -146,6 +184,64 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    ]
   },
   {
+   "id": "late",
+   "preset": "cirr-decomp",
+   "action": {
+    "kind": "band"
+   },
+   "cam": "varices",
+   "labels": [
+    "VAR"
+   ],
+   "data": "tiles",
+   "tiles": [
+    "ppg",
+    "varix"
+   ],
+   "key": [
+    "ppg"
+   ],
+   "vignette": "A 52-year-old man with alcohol-associated cirrhosis bled from varices on a Friday night, and banding controlled it. Child–Pugh C 10, " +
+    "creatinine 1.0 mg/dL, no heart failure. The first slot for a TIPS is on day 5.",
+   "caseQ": "The 72-hour window has passed. Is a TIPS still worth placing?",
+   "tool": {
+    "kind": "criteria",
+    "title": "Past the 72-hour window",
+    "short": "Late TIPS",
+    "lead": "He met the preemptive criteria and missed the window.",
+    "rule": "Baveno VIII 5.32",
+    "rows": [
+     {
+      "text": "Child–Pugh C 10–13",
+      "cut": "{fact:tips.within-2-weeks}",
+      "note": "C 10, day 5",
+      "met": true,
+      "lit": true
+     },
+     {
+      "text": "Child–Pugh B, active bleeding",
+      "cut": "{fact:tips.within-1-week}",
+      "note": "not B"
+     }
+    ],
+    "verdict": "On day 5 a TIPS may still help."
+   },
+   "kicker": "Bleeding",
+   "site": "sin",
+   "title": "Past the window, a TIPS may still help",
+   "line": "He met the preemptive criteria, but the stent comes on day 5. He is Child–Pugh C, and day 5 is inside the {fact:tips.within-2-weeks} that Baveno VIII " +
+    "allows, so the TIPS is placed. His PPG is {ppg}.",
+   "notes": "Baveno VIII 5.32 is new in this edition (level of evidence 4, a weak recommendation): in a patient who meets the preemptive TIPS criteria but missed " +
+    "the preferred window, a later TIPS, inside the windows the card lists for Child–Pugh C and for Child–Pugh B with active bleeding, may still provide " +
+    "benefit. The window stays the target: 5.31 asks for the " +
+    "stent within {fact:tips.window.max}, ideally within {fact:tips.within-24-hours}. Statement 5.32 answers the bleed that comes in before a weekend or to " +
+    "a center without TIPS on site; AASLD 2024 adds that transfer to a center that can place one should be considered.",
+   "ask": [
+    "He met the preemptive criteria, but no TIPS could be placed within the window. What does Baveno VIII say?",
+    "A TIPS within {fact:tips.within-2-weeks} in Child–Pugh C 10 to 13, or within {fact:tips.within-1-week} in Child–Pugh B above 7 with active bleeding, may still provide benefit (5.32, weak)."
+   ]
+  },
+  {
    "id": "rescue",
    "question": "A man bled at Child–Pugh B 8 with no active bleeding at endoscopy, short of the preemptive criteria. He rebleeds on carvedilol and banding. What now?",
    "params": {
@@ -182,7 +278,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
     "title": "TIPS after a bleed",
     "short": "After a bleed",
     "lead": "Either one is an indication.",
-    "rule": "Baveno VIII 4.13, 5.36, 5.37",
+    "rule": "Baveno VIII 4.13, 5.35 to 5.37",
     "rows": [
      {
       "text": "**Rebleeding** despite carvedilol and **banding**",
@@ -200,8 +296,17 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "kicker": "Bleeding",
    "site": "sin",
    "title": "Rebleeding despite carvedilol and banding calls for a rescue TIPS",
-   "line": "On carvedilol with three bands his PPG is {ppg}. The bleed has returned despite both (Baveno VIII 4.13).",
-   "notes": "Baveno VIII 4.13 says a TIPS should be considered for bleeding despite secondary prophylaxis, and the prophylaxis it names is carvedilol or a nonselective beta-blocker plus banding. AASLD 2024 calls this a rescue TIPS and calls a TIPS for bleeding that drugs and banding do not control a salvage TIPS (statement 35); Baveno VIII 5.36 and 5.37 would place a salvage TIPS regardless of age, Child–Pugh class or MELD score, case by case. A preemptive TIPS is decided in the first 72 hours, on the criteria of 5.31; a rescue TIPS comes after prophylaxis has failed, in a patient who did not meet them.",
+   "line": "On carvedilol with three bands his PPG is {ppg}. The bleed has returned despite both, an indication to consider TIPS. Bleeding that will not stop is " +
+    "bridged by a covered esophageal stent, preferred over balloon tamponade, to a salvage TIPS.",
+   "notes": "Baveno VIII 4.13 says a TIPS should be considered for bleeding despite secondary prophylaxis, and the prophylaxis it names is carvedilol or a " +
+    "nonselective beta-blocker plus banding. AASLD 2024 calls this a rescue TIPS and calls a TIPS for bleeding that drugs and banding do not control a " +
+    "salvage TIPS (statement 35); Baveno VIII 5.36 and 5.37 would place a salvage TIPS regardless of age, Child–Pugh class or MELD score, case by case. A " +
+    "preemptive TIPS is decided in the first 72 hours, on the criteria of 5.31; a rescue TIPS comes after prophylaxis has failed, in a patient who did not " +
+    "meet them. The esophageal stent of Baveno VIII 5.35 is a dedicated covered self-expanding metal stent, and it bridges to TIPS or transplant. AASLD " +
+    "2024 notes that these stents are not FDA approved in the United States and recommends a covered esophageal stent where available or balloon tamponade " +
+    "as the bridge (statement 34), so in most US centers the bridge is balloon tamponade. The bridge itself is in the {talk:variceal-bleed} talk. AASLD " +
+    "2024 recommends TIPS especially when the rebleed comes within the first 6 weeks, and as the first treatment to prevent rebleeding only in patients who " +
+    "have another indication.",
    "ask": [
     "What is the difference between a rescue and a salvage TIPS?",
     "Rescue: a rebleed despite vasoactive drugs and banding. Salvage: bleeding that drugs and banding do not control."
@@ -212,13 +317,24 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "id": "ascites",
    "vignette": "A 61-year-old woman with alcohol-associated cirrhosis needs a 5 L paracentesis every two weeks on full diuretics. MELD 11, no encephalopathy, normal echocardiogram.",
    "kicker": "Ascites",
-   "notes": "Baveno VIII 6.3 grades the TIPS recommendation level 1, strong, and the joint discussion with liver transplant is 6.4. Renal function is staged first (6.9). The covered TIPS trial enrolled patients who needed repeated large-volume paracentesis; the card gives its numbers. AASLD 2021 says careful selection is the key to success: the benefit is largest in younger patients with a low MELD score, with a smaller covered stent and a complete response."
+   "notes": "Baveno VIII 6.3 grades the TIPS recommendation level 1, strong, and the joint discussion with liver transplant is 6.4. Renal function is staged first " +
+    "(6.9). Recurrent ascites returns on three or more occasions within {fact:interval.within-12-months} despite sodium restriction and diuretics; " +
+    "refractory ascites cannot be mobilized, recurs early, or cannot be treated with diuretics because of their complications (AASLD 2021). The covered " +
+    "TIPS trial enrolled patients who needed repeated large-volume paracentesis; the card gives its numbers. AASLD 2021 says careful selection is the key " +
+    "to success: the benefit is largest in younger patients with a low MELD score, with a smaller covered stent and a complete response."
   },
   {
    ...TIPS_PRICE,
    "id": "price",
    "kicker": "Ascites",
-   "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of the blood that bypasses the liver is called the shunt fraction; the model counts the arterial blood that leaves through the stent as well as the portal blood."
+   "tiles": [
+    "asc",
+    "shunt",
+    "una",
+    "renin"
+   ],
+   "delta": "ascites",
+   "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of the blood that bypasses the liver is called the shunt fraction; the model counts the arterial blood that leaves through the stent as well as the portal blood. The kidney tiles show why the fluid stops forming: with the stent the kidney stops retaining sodium, so the urine sodium rises and the renin falls over the weeks. Quiroga and colleagues found the same in 17 patients with refractory ascites a month after a TIPS: more sodium in the urine and less plasma renin, with the arterial pressure unchanged (Hepatology 1995, PMID 7705810)."
   },
   {
    ...TIPS_RESERVE,
@@ -286,7 +402,8 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "preset": "cirr-decomp",
    "params": {
     "diuretics": false,
-    "pericardial": 0.9
+    "contractility": 0.5,
+    "tr": 0.8
    },
    "action": {
     "kind": "retain",
@@ -311,13 +428,20 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "key": [
     "ra"
    ],
-   "vignette": "A 66-year-old man with MASLD cirrhosis has ascites that returns after every paracentesis. His jugular veins are distended and the echocardiogram shows a thickened pericardium.",
+   "vignette": "A 66-year-old man with MASLD cirrhosis has ascites that returns after every paracentesis. His jugular veins are distended with large v waves, and the " +
+    "echocardiogram shows severe tricuspid regurgitation with a dilated, poorly contracting right ventricle.",
    "caseQ": "Will a TIPS clear it?",
    "kicker": "The heart",
    "site": "cardiac",
    "title": "A raised right atrial pressure points to the heart",
    "line": "His right atrial pressure is {ra}, and the portal vein pressure is {pv}. The HVPG of {hvpg} and the PPG of {ppg} are measured against the same raised pressure, so they understate it: congestion, not only sinusoidal resistance, drives the ascites.",
-   "notes": "Right-sided congestion lifts the free and the wedged hepatic vein pressures together, so in pure congestion the HVPG stays normal or low; here the HVPG is still raised, so the liver is diseased as well as the heart. For the PPG the reason is that the IVC rises with the right atrium. The same constriction is the Constrictive pericarditis patient of the model. Baveno VIII 6.5 names cardiac failure with encephalopathy as the risk of overshunting, and AASLD 2021 lists cardiopulmonary insufficiency among the risks of complications after TIPS. None of the guidelines here gives a right atrial pressure above which a TIPS is refused; the app's rating of it (high above {fact:pressure.above-8-mmhg}) is its own.",
+   "notes": "Right-sided congestion lifts the free and the wedged hepatic vein pressures together, so in pure congestion the HVPG stays normal or low; here the " +
+    "HVPG is still raised, so the liver is diseased as well as the heart. For the PPG the reason is that the IVC rises with the right atrium. A high " +
+    "ascitic fluid protein ({fact:protein.gt-2p5-gdl}) also points to a cardiac source (AASLD 2021). His heart is the model's Right heart failure with " +
+    "tricuspid regurgitation patient, here on top of his cirrhosis; the regurgitant jet carries the atrial pressure back into the hepatic veins, so the " +
+    "hepatic and portal Doppler become pulsatile (the {talk:outflow} talk). Baveno VIII 6.5 names cardiac failure with encephalopathy as the risk of " +
+    "overshunting, and AASLD 2021 lists cardiopulmonary insufficiency among the risks of complications after TIPS. None of the guidelines here gives a " +
+    "right atrial pressure above which a TIPS is refused; the app's rating of it (high above {fact:pressure.above-8-mmhg}) is its own.",
    "ask": [
     "In ascites, which reading beside the gradients tells you the heart is the cause?",
     "The right atrial pressure: it lifts the free and wedged pressures together, so the gradients stay low while the portal pressure is high."
@@ -362,7 +486,9 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "site": "cardiac",
    "title": "A stent sends more blood to a right atrium that is already full",
    "line": "With the stent, the right atrium rises from {ra@heart} to {ra} and cardiac output from {co@heart} to {co}. The portosystemic gradient falls to {ppg}, and the heart is no better.",
-   "notes": "The model shows the first day after the stent. Portal blood now reaches the right atrium without passing the liver. In the weeks after, the ascites drains and the right atrium falls, but it stays high. A congested heart is treated first, and for constrictive pericarditis that is pericardiectomy (EASL 2025 asks for a hemodynamic study when constriction is suspected). Baveno VIII lists no heart failure among the conditions for a preemptive TIPS (Figure 3).",
+   "notes": "The model shows the first day after the stent. Portal blood now reaches the right atrium without passing the liver. In the weeks after, the ascites " +
+    "drains and the right atrium falls, but it stays high. A congested heart is assessed and treated first, with the cardiologist, before any shunt is " +
+    "placed. Baveno VIII lists no heart failure among the conditions for a preemptive TIPS (Figure 3).",
    "ask": [
     "Why does a TIPS add load to a failing heart?",
     "It returns portal blood straight to the right atrium, so venous return and preload rise."
@@ -514,8 +640,8 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
     {
      "id": "heart",
      "kicker": "Ascites",
-     "title": "Constrictive pericarditis",
-     "note": "Cardiac evaluation first: constrictive pericarditis"
+     "title": "Right heart failure, severe TR",
+     "note": "Cardiac evaluation first: right heart failure"
     }
    ],
    "kicker": "Summary",
