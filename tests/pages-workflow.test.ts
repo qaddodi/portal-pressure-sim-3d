@@ -58,7 +58,7 @@ test('the deploy caches node_modules and the baked files, never waits on a fixed
   assert.ok(!paths.some((p) => p === 'preview/public/anatomy/organs.bin' || p.includes('*') || p === 'preview/public/anatomy'));
   assert.ok(!runs('deploy').some((r) => /\bsleep 20\b/.test(r)), 'no fixed wait');
   assert.ok(str(stepNamed('deploy', 'Wait until the artifact is listed').run).includes('actions/runs/${{ github.run_id }}/artifacts'), 'the artifact is polled for');
-  assert.equal(obj(wf.permissions).actions, 'read');
+  assert.equal(obj(wf.permissions).actions, 'write', 'write: the run deletes its own artifact and prunes caches (11 Dec storage fix)');
   assert.equal(withOf(stepsOf('deploy')[0])['sparse-checkout'], 'package.json', 'main is a package.json until it has the app');
   assert.ok(str(stepNamed('deploy', 'Does main have the app?').run).startsWith(`if grep -q '"build"' live/package.json`));
   assert.ok(str(stepNamed('deploy', 'Build the live site (main) into site/').run).includes(`steps.live.outputs.app`));
@@ -98,7 +98,7 @@ test('a push that cancels a running deploy cannot starve the caches: each is sav
   assert.equal(saveModules.if, "steps.modules.outputs.cache-hit != 'true'");
   assert.ok(str(saveModules.uses).startsWith('actions/cache/save@'));
   const saveBakes = stepNamed('deploy', 'Save the baked files');
-  assert.equal(saveBakes.if, 'always()');
+  assert.equal(saveBakes.if, "always() && steps.bakes_after.outputs.fp != steps.bakes_before.outputs.fp", 'saved on a cancel too, but only when a bake changed something (11 Dec storage fix)');
   assert.ok(str(saveBakes.uses).startsWith('actions/cache/save@'));
   const upload = stepsOf('deploy').findIndex((s) => str(s.uses).startsWith('actions/upload-pages-artifact@'));
   assert.ok(indexOfStep('deploy', 'Save the baked files') < upload, 'saved before the upload, which a cancel may skip');
@@ -131,4 +131,26 @@ test('no apt install on Actions: glslang is the glslang-wasm dev dependency (10 
   for (const r of runs('deploy')) assert.ok(!r.includes('apt-get'), `no apt step: ${r}`);
   const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { devDependencies?: Record<string, string> };
   assert.ok(pkg.devDependencies?.['glslang-wasm'], 'glslang-wasm is a dev dependency');
+});
+
+// 11 Dec: the account's 0.5 GB of Actions storage reached 90% (a ~25 MB Pages artifact per push, ~10 threads pushing, billed as GB-hours; caches saved under a new key every run).
+test('storage stays bounded: the Pages artifact lives one day at most and is deleted by the run, caches are saved only on change and pruned, notes-only pushes do not deploy', () => {
+  assert.equal(withOf(usesStep('deploy', 'actions/upload-pages-artifact'))['retention-days'], '1');
+  const del = stepNamed('deploy', "Delete this run's Pages artifact");
+  assert.equal(del.if, 'always()');
+  assert.equal(del['continue-on-error'], 'true', 'cleanup can never fail the deploy');
+  assert.ok(str(del.run).includes('-X DELETE'));
+  const names = stepsOf('deploy').map((s) => str(s.name));
+  const lastDeploy = stepsOf('deploy').findIndex((s) => s.id === 'deployment3');
+  assert.ok(names.indexOf("Delete this run's Pages artifact") > lastDeploy, 'deleted only after the last deploy attempt');
+  const prune = stepNamed('deploy', 'Prune old caches');
+  assert.equal(prune['continue-on-error'], 'true');
+  for (const prefix of ['bakes-', 'live-bakes-', 'modules-']) assert.ok(str(prune.run).includes(prefix), `${prefix} caches are pruned`);
+  assert.equal(stepNamed('deploy', "Save main's baked files").if, "always() && steps.live.outputs.app == 'true' && steps.live_bakes_after.outputs.fp != steps.live_bakes_before.outputs.fp");
+  const raw = obj(obj(wf.on).push)['paths-ignore'];
+  assert.ok(Array.isArray(raw));
+  const ignore = raw.map(str);
+  for (const f of ['docs/**', 'HANDOFF.md', 'AGENTS.md', 'CLAUDE.md', 'README.md']) assert.ok(ignore.includes(f), `${f} alone does not deploy`);
+  assert.ok(!ignore.some((f) => f.includes('THIRD-PARTY')), 'THIRD-PARTY-NOTICES.md is copied into the site, so it must deploy');
+  for (const j of ['deploy']) for (const r of runs(j)) assert.ok(!/gh cache delete[^\n]*--all/.test(r), 'never delete every cache');
 });
