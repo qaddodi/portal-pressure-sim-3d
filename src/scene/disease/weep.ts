@@ -1,8 +1,10 @@
 // The liver weeping lymph (Mohammad 8 Dec 2026, mock v5: "I like v5", then "build it on the real thing and make it integrate well"; docs/approved/lymph-dew.md; the bead, its cycle
 // and its colours are dew.ts). Three parts, laid as the mock laid them on the app's own frame of the Ascites talk's fill slide, in its pixels of that frame (LIVER_DEW_PX):
-//   the glow: a pale green 12 px line along the liver's lower outline, blurred (6 px), at 0.32, faded upwards (full under the lowest point, 0.6 a little above it, nothing a
-//     third of the way up the liver). His words: "I like the edges of the liver glow slightly", then "the glow not as prominent and more faded upwards". Drawn after the
-//     liver's fill and before its line, so the edge stays one crisp line over it;
+//   the glow: a faint pale green light just INSIDE the liver's lower edge, faded upwards (full under the lowest point, 0.6 a little above it, nothing a third of the way up
+//     the liver). His words: "I like the edges of the liver glow slightly", then "the glow not as prominent and more faded upwards", then (11 Dec, after a strip drawn along
+//     the edge streaked three times) "the whole point was to glow the edge of the bottom edge of the liver a little bit", and his pick of option 1, "Light inside the edge".
+//     It is painted on the liver's own triangles of its rim strip (GLOW_VS), by each one's distance in from the outline, so it lies on the liver from every side and cannot
+//     streak: there is no strip of its own to fold. Drawn after the liver's fill and before its line, so the edge stays one crisp line over it;
 //   the dew: up to a hundred tries of fine beads in a band just inside that edge (22 px deep, denser and larger toward the edge), none on a vessel;
 //   every fine drop, once whole, seeps straight down six of its radii with the same trail and fades to nothing as it goes (his words 8 Dec 2026: "Maybe all droplets on the
 //     liver surface edge should seep down even smaller ones then disappear that way"), instead of fading in place;
@@ -17,14 +19,16 @@
 // and the glow was ONE flat sheet at the edge's mean depth. Face on the plane and the surface look the same; turned, the plane showed through. Now each drop is laid where its
 // place in the outline meets the liver's FRONT surface (frontSurface: the triangle it lands on and where in it, so the scarring's reshape carries it), sits on that surface
 // (its centre one radius out along the surface normal), is drawn facing the camera (a bead is round from every side) and, as a runner does, goes straight down from there
-// (downOn: down the surface drew streaks, 10 Dec). The glow is the edge's own line in 3D (the rim's vertices where they are, not
-// their outline flattened), drawn as a strip that faces the camera: face on the picture the flat sheet drew, turned a glow along the liver's real lower edge. Who is over
+// (downOn: down the surface drew streaks, 10 Dec). The glow is painted on the liver's own rim triangles (see above). Who is over
 // whom between organs stays the figure's layer stack (scene/compositor.ts ORDER: the drops run down over the bowel, as approved); what hides a part behind the liver itself is
-// which way its surface faces: each drop, and each stretch of the glow, fades out as its place turns past the liver's horizon (FACE_FADE), over a few degrees, never at once.
+// which way its surface faces: each drop fades out as its place turns past the liver's horizon (FACE_FADE), over a few degrees, never at once; the glow, on the liver's
+// own front triangles, goes with the liver's front as it turns away (GLOW_TURN).
 // (Checked 10 Dec from 14 angles against rays through the mesh: no drop the liver hides is drawn over 0.05, the liver being convex enough where the drops are.)
 import { BufferGeometry, Color, CustomBlending, DoubleSide, Float32BufferAttribute, Group, Matrix4, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Vector2, Vector4 } from 'three';
 import type { BufferAttribute } from 'three';
 import { ORDER } from '../compositor.ts';
+import { RIM_ZONE } from '../organs/rim-profile.ts';
+import { rimDistance } from '../organs/contour.ts';
 import { gate } from '../gate.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import { D_SMALL } from '../../ui/motion.ts';
@@ -43,7 +47,15 @@ export const LIVER_DEW_PX = 0.0036;
 /** The mock's band of fine dew inside the edge (px), its glow line's width and blur (px) and opacity, and its fade upward: full 18 px under the lowest point, 0.6 at 43 px over it,
  *  nothing at 157 px over it (the mask's stops at 425, 364 and 250 against the lowest point at 407). */
 export const DEW_BAND_PX = 22;
-export const GLOW = { width: 12, blur: 6, alpha: 0.32, full: -18, mid: 43, midA: 0.6, none: 157 } as const;
+export const GLOW = { alpha: 0.32, full: -18, mid: 43, midA: 0.6, none: 157 } as const;
+/** The glow's band inside the edge (px in from the outline): it rises from nothing at the outline's ink over its first `rise` px, peaks `peak` px in, falls as a normal curve of
+ *  `sigma` px and is gone by `end` px, inside the rim strip the organs carry (organs/rim-profile.ts RIM_ZONE, 8.3 px): the liver's own light along its lower edge. */
+export const GLOW_IN = { rise: 1.5, peak: 2.5, sigma: 2.2, end: 8 } as const;
+/** The cosines of the liver's front to the eye between which the glow goes as the liver turns away (gone at the first, whole at the second): whole until the liver is turned
+ *  about 65 degrees, gone at about 80. */
+export const GLOW_TURN = [0.17, 0.42] as const;
+/** How far the glow runs in from each end of the weeping edge before it is whole (px). */
+const GLOW_END_PX = 20;
 /** The five runners: where along the edge they hang (the share of its length from the lobe's tip, at the mock's points 25, 21, 8, 4 and 33 of its 669 px), how far they run (px) and
  *  their delay in the mock's loop (s). */
 export const RUNNERS: readonly { at: number; L: number; d: number }[] = [
@@ -53,8 +65,6 @@ export const RUNNERS: readonly { at: number; L: number; d: number }[] = [
 export const EDGE_PAST_LEFT_PX = 38;
 /** The runner's size before DEW_K (px). */
 const RUN_R = 4.4;
-/** Points along the edge the glow's strip is laid on. */
-export const GLOW_PTS = 128;
 
 /** The mesh's outline seen down -z, as vertex indices in order: the organ's own rim ring (`ringD` 0, the steps from the silhouette that organs/prepare.ts works out from the
  *  file's exact positions, contour.ts ringDistance) walked along the mesh's edges; the longest loop. Not the facing of the triangles worked out again here: the page's organs are the
@@ -133,25 +143,6 @@ function along(e: EdgeNow, f: number, out: number): { p: P2; z: number; n: P2 } 
   const s = f * L, h = 4 * LIVER_DEW_PX, p = at(s), a = at(s - h), b = at(s + h), tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1;
   return { p: [p[0], p[1]], z: p[2], n: [out * ty / l, -out * tx / l] };
 }
-/** The edge at `f` of its length in 3D: its point, its unit way along and the edge vertex at or before it (its index in the edge). The way is the edge's course over `span`:
- *  from the mean of the edge over the span before the point to its mean over the span after it, so a scallop or a nodule's bump shorter than the span does not turn it. */
-function edge3(e: EdgeNow, f: number, span: number): { p: P3; t: P3; i: number } {
-  const L = e.s[e.s.length - 1]!, at = (s: number): { p: P3; i: number } => {
-    const t = Math.min(L, Math.max(0, s));
-    let lo = 0, hi = e.s.length - 1;
-    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (e.s[m]! <= t) lo = m; else hi = m; }
-    const k = e.s[hi]! > e.s[lo]! ? (t - e.s[lo]!) / (e.s[hi]! - e.s[lo]!) : 0;
-    return { p: [e.x[lo]! + (e.x[hi]! - e.x[lo]!) * k, e.y[lo]! + (e.y[hi]! - e.y[lo]!) * k, e.z[lo]! + (e.z[hi]! - e.z[lo]!) * k], i: k < 0.5 ? lo : hi };
-  };
-  // (the mean of the edge over the span from s0, in 8 steps)
-  const mean = (s0: number): P3 => {
-    const m: P3 = [0, 0, 0];
-    for (let j = 0; j <= 8; j++) { const q = at(s0 + (j / 8) * span).p; m[0] += q[0] / 9; m[1] += q[1] / 9; m[2] += q[2] / 9; }
-    return m;
-  };
-  const s = f * L, c = at(s), a = mean(s - span), b = mean(s), d: P3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1;
-  return { p: c.p, t: [d[0] / l, d[1] / l, d[2] / l], i: c.i };
-}
 /** Which way the line's normal (ty, -tx) points out of the liver: down at the edge's lowest point. */
 function outward(e: EdgeNow): number {
   let lo = 0;
@@ -221,18 +212,6 @@ export function facing(n: P3, toEye: P3): number {
   return t * t * (3 - 2 * t);
 }
 
-/** The glow shows while its stretch of the edge is the liver's outline and fades as it turns behind: whole at the cosine GLOW_FACE[1], gone at GLOW_FACE[0]. Not FACE_FADE:
- *  the edge IS the horizon, its normal square to the eye face on, so FACE_FADE's band (centred on the horizon) drew the glow at 0.1 to 0.56 of itself, a different share at
- *  each point, and the band went in vertical strands (his "strandy", 10 Dec). */
-export const GLOW_FACE = [-0.5, -0.2] as const;
-/** The glow's facing in TypeScript (GLOW_VS glowFacing): `n` the edge's normal there (unit), `toEye` unit, both in the liver's frame. */
-export function glowFacing(n: P3, toEye: P3): number {
-  const t = Math.min(1, Math.max(0, (n[0] * toEye[0] + n[1] * toEye[1] + n[2] * toEye[2] - GLOW_FACE[0]) / (GLOW_FACE[1] - GLOW_FACE[0])));
-  return t * t * (3 - 2 * t);
-}
-
-/** How far the glow reaches past the edge (px): half its line and three of its blurs, where it has faded to nothing (glowAt): the strip's half-width and its round ends. */
-export const GLOW_REACH_PX = GLOW.width / 2 + 3 * GLOW.blur;
 /** A bead's place at rest in the outline's plane, as the mock laid it: a runner's centre 1 px left and 2.5 px in from the edge (its top there), a bead its depth inside it. */
 function restXY(e: EdgeNow, out: number, b: LiverBead): P2 {
   const { p, n } = along(e, b.at, out), px = LIVER_DEW_PX;
@@ -297,17 +276,16 @@ export function liverDew(pos: ArrayLike<number>, edge: readonly number[]): Liver
   return beads;
 }
 
-/** The glow's program in TypeScript (for the node pictures and the tests): its opacity `dPx` mock pixels from the edge and `hPx` over the edge's lowest point, at full weeping. */
-export function glowAt(dPx: number, hPx: number): number {
-  const phi = (x: number) => {
-    const z = Math.abs(x) * 0.70710678, t = 1 / (1 + 0.3275911 * z);
-    const e = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z);
-    return 0.5 + 0.5 * Math.sign(x) * e;
-  };
-  const up = hPx < GLOW.full ? 1 : hPx < GLOW.mid ? 1 + (GLOW.midA - 1) * (hPx - GLOW.full) / (GLOW.mid - GLOW.full)
+/** The glow's fade upward (GLOW_FS's twin): its share `hPx` mock pixels over the weeping edge's lowest point. */
+export function glowUp(hPx: number): number {
+  return hPx < GLOW.full ? 1 : hPx < GLOW.mid ? 1 + (GLOW.midA - 1) * (hPx - GLOW.full) / (GLOW.mid - GLOW.full)
     : GLOW.midA * (1 - Math.min(1, Math.max(0, (hPx - GLOW.mid) / (GLOW.none - GLOW.mid))));
-  if (up <= 0) return 0;
-  return GLOW.alpha * (phi((dPx + GLOW.width / 2) / GLOW.blur) - phi((dPx - GLOW.width / 2) / GLOW.blur)) * up;
+}
+/** The glow across its band (GLOW_FS's twin): its opacity `xPx` mock pixels in from the outline, at full weeping and full share. */
+export function glowBand(xPx: number): number {
+  const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const { rise, peak, sigma, end } = GLOW_IN;
+  return GLOW.alpha * ss(0, rise, xPx) * Math.exp(-0.5 * ((xPx - peak) / sigma) ** 2) * (1 - ss(end - 2, end, xPx));
 }
 /** A drop's wet trail at the cycle's `turn` (the JS twin of TRAIL_VS's life): how much of its path is drawn (0..1), the path's length (the liver's units) and its opacity. A
  *  runner's path is its run; a fine drop's is its seep, DRIP_R of its radii straight down, drawn to the drop and fading with it. Under Reduce Motion there is none. */
@@ -471,54 +449,36 @@ void main() {
   if (a < 0.002) discard;
   gl_FragColor = vec4(uTrail * a, a);
 }`;
-// The glow: a strip along the edge in 3D (aC its points, aT the edge's way there, aN the surface's normal there), as wide as the glow's reach each side, across the edge as
-// the camera sees it, and round at its two ends (aE.y: how far past an end, in reaches). Its pixel is the distance to the edge's line (vD) and its height in the liver
-// (vY): a 12 px line blurred by 6 px (the difference of two normal curves), times the fade upward, times how much its stretch faces the camera.
+// The glow: the liver's own rim triangles (its front ones within the rim strip of the weeping edge) drawn again, lit by each corner's distance in from the outline (rimD:
+// contour.ts rimDistance, a smooth field, 0 on the outline and 1 at RIM_ZONE in) and its share (aW: the fade upward of the stretch of edge it lies on, and the
+// edge's two ends eased in). Every value is a corner's, laid across the liver's own triangle, so nothing can fold or fan; it goes as the liver's front turns from the eye.
 const GLOW_VS = /* glsl */ `
-uniform float uReach;
-attribute vec3 aC;
-attribute vec3 aT;
-attribute vec3 aN;
-attribute vec2 aE;
-varying vec2 vD;
-varying float vY;
+attribute float rimD;
+attribute float aW;
+varying float vX;
+varying float vW;
 varying float vF;
 void main() {
-  vec3 c = aC + aT * (aE.y * uReach);
-  vec4 mv = modelViewMatrix * vec4(c, 1.0);
-  float s = length(modelViewMatrix[0].xyz);
-  vec2 ts = (modelViewMatrix * vec4(aT, 0.0)).xy, side = dot(ts, ts) > 1e-12 ? normalize(vec2(-ts.y, ts.x)) : vec2(1.0, 0.0);
-  vec2 o = side * (aE.x * uReach * s);
-  mv.xy += o;
-  vD = vec2(aE.x, aE.y) * uReach;
-  // (the corner's height in the liver's own frame: the point's, and the offset taken back into it)
-  vY = c.y + dot(modelViewMatrix[1].xyz, vec3(o, 0.0)) / (s * s);
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vX = rimD * ${glslNum(RIM_ZONE / LIVER_DEW_PX)};
+  vW = aW;
   vec3 toEye = projectionMatrix[2][3] < -0.5 ? normalize(-mv.xyz) : vec3(0.0, 0.0, 1.0);
-  vF = smoothstep(${glslNum(GLOW_FACE[0])}, ${glslNum(GLOW_FACE[1])}, dot(normalize(normalMatrix * aN), toEye));
+  vF = smoothstep(${glslNum(GLOW_TURN[0])}, ${glslNum(GLOW_TURN[1])}, dot(normalize(normalMatrix * vec3(0.0, 0.0, 1.0)), toEye));
   gl_Position = projectionMatrix * mv;
 }`;
 const GLOW_FS = /* glsl */ `
-uniform float uLow;
-uniform float uPx;
 uniform float uGlow;
 uniform vec3 uGlowC;
-varying vec2 vD;
-varying float vY;
+varying float vX;
+varying float vW;
 varying float vF;
 ${FADE_GLSL}
-float dewPhi(float x) {
-  float z = abs(x) * 0.70710678, t = 1.0 / (1.0 + 0.3275911 * z);
-  float e = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * exp(-z * z);
-  return 0.5 + 0.5 * sign(x) * e;
-}
 void main() {
-  if (uGlow < 0.002 || vF < 0.002 || fadedOut()) discard;
-  float h = (vY - uLow) / uPx;
-  float up = h < ${GLOW.full.toFixed(1)} ? 1.0 : h < ${GLOW.mid.toFixed(1)} ? mix(1.0, ${GLOW.midA.toFixed(2)}, (h - ${GLOW.full.toFixed(1)}) / ${(GLOW.mid - GLOW.full).toFixed(1)})
-    : mix(${GLOW.midA.toFixed(2)}, 0.0, clamp((h - ${GLOW.mid.toFixed(1)}) / ${(GLOW.none - GLOW.mid).toFixed(1)}, 0.0, 1.0));
-  if (up <= 0.0) discard;
-  float x = length(vD) / uPx, hw = ${(GLOW.width / 2).toFixed(1)}, b = ${GLOW.blur.toFixed(1)};
-  float a = ${GLOW.alpha.toFixed(2)} * (dewPhi((x + hw) / b) - dewPhi((x - hw) / b)) * up * uGlow * vF;
+  // (the liver's back faces are never drawn, nor its glow's)
+  if (!gl_FrontFacing || uGlow < 0.002 || vF < 0.002 || vW < 0.002 || fadedOut()) discard;
+  float x = vX;
+  float a = ${glslNum(GLOW.alpha)} * smoothstep(0.0, ${glslNum(GLOW_IN.rise)}, x) * exp(-0.5 * pow((x - ${glslNum(GLOW_IN.peak)}) / ${glslNum(GLOW_IN.sigma)}, 2.0))
+    * (1.0 - smoothstep(${glslNum(GLOW_IN.end - 2)}, ${glslNum(GLOW_IN.end)}, x)) * vW * vF * uGlow;
   if (a < 0.002) discard;
   gl_FragColor = vec4(uGlowC * a, a);
 }`;
@@ -540,7 +500,6 @@ export class LiverWeep {
   private glow: Mesh | null = null;
   private pos: BufferAttribute | null = null;
   private nrm: BufferAttribute | null = null;
-  private hull: BufferAttribute | null = null;
   private index: ArrayLike<number> = [];
   /** each drop's place on the liver's front surface (frontSurface), found on the rest shape */
   private places: SurfacePlace[] = [];
@@ -563,8 +522,7 @@ export class LiverWeep {
     const life = () => ({ uT: { value: 0 }, uStill: { value: 0 }, uAmt: { value: 0 }, uOn: { value: 0 } });
     this.uDew = { ...life(), uPeak: { value: DEW_PEAK }, ...dewDropUniforms() };
     this.uTrail = { ...life(), uPx: { value: LIVER_DEW_PX }, uTrail: { value: new Color() } };
-    this.uGlow = {
-      uLow: { value: 0 }, uPx: { value: LIVER_DEW_PX }, uGlow: { value: 0 }, uGlowC: { value: new Color() }, uReach: { value: GLOW_REACH_PX * LIVER_DEW_PX } };
+    this.uGlow = { uGlow: { value: 0 }, uGlowC: { value: new Color() } };
   }
   get bound(): boolean { return this.pos !== null; }
   /** Where the cycle stands (0..1 of a turn) and how far Reduce Motion holds it still (0..1). */
@@ -582,22 +540,11 @@ export class LiverWeep {
     if (!pos) return [];
     return this.places.map((pl, i) => ({ p: surfaceAt(pos.array as ArrayLike<number>, null, this.index, pl).p, n: this.ways[i]!.n, d: this.ways[i]!.d, side: this.ways[i]!.side }));
   }
-  /** The glow's points along the edge (the liver's units, in 3D) and the edge's lowest height now. */
-  glowEdge(): { pts: P3[]; low: number } {
-    const C = this.glow?.geometry.getAttribute('aC');
-    return { pts: C ? Array.from({ length: GLOW_PTS }, (_, k) => [C.getX((k + 1) * 2), C.getY((k + 1) * 2), C.getZ((k + 1) * 2)] as P3) : [], low: this.uGlow.uLow!.value as number };
-  }
-
-  /** The glow's way along the edge at each of its points (unit, the liver's units, in 3D): what its program lays each cross-section across. */
-  glowWays(): P3[] {
-    const T = this.glow?.geometry.getAttribute('aT');
-    return T ? Array.from({ length: GLOW_PTS }, (_, k) => [T.getX((k + 1) * 2), T.getY((k + 1) * 2), T.getZ((k + 1) * 2)] as P3) : [];
-  }
-
-  /** The glow's normal at each of its points (unit, the liver's units): what its program fades it by. */
-  glowNormals(): P3[] {
-    const N = this.glow?.geometry.getAttribute('aN');
-    return N ? Array.from({ length: GLOW_PTS }, (_, k) => [N.getX((k + 1) * 2), N.getY((k + 1) * 2), N.getZ((k + 1) * 2)] as P3) : [];
+  /** The glow's triangles (corner indices into the liver's geometry, three a triangle) and each liver vertex's share of it (0 where it is not drawn). */
+  glowParts(): { index: ArrayLike<number>; share: ArrayLike<number>; rimD: ArrayLike<number>; position: BufferAttribute | null } {
+    const g = this.glow?.geometry;
+    return g ? { index: g.index!.array, share: g.getAttribute('aW').array, rimD: g.getAttribute('rimD').array, position: g.getAttribute('position') as BufferAttribute }
+      : { index: [], share: [], rimD: [], position: null };
   }
 
   /** Lays the weeping on the liver's geometry (its rest shape: the liver is built at rest); `fade` is the liver's own dissolve uniform, so the weeping goes with the liver on the dive. */
@@ -657,19 +604,49 @@ export class LiverWeep {
     tg.setIndex(ti);
     this.trail = new Mesh(tg, new ShaderMaterial({ name: 'liver dew trail', vertexShader: TRAIL_VS, fragmentShader: TRAIL_FS, uniforms: this.uTrail, ...WEEP_FLAGS }));
     this.trail.name = 'liver-weep/trail'; this.trail.frustumCulled = false; this.trail.renderOrder = ORDER.liverWeepTrail;
-    // the glow: a strip along the edge, two corners at each of its points and a round end past each end (sync lays them)
-    this.hull = (geometry.getAttribute('hullN') ?? geometry.getAttribute('normal')) as BufferAttribute;
-    const gv = (GLOW_PTS + 2) * 2, gg = new BufferGeometry(), gi: number[] = [], ge = new Float32Array(gv * 2);
-    for (let k = 0; k < GLOW_PTS + 2; k++) for (const [j, side] of [-1, 1].entries()) ge.set([side, k === 0 ? -1 : k === GLOW_PTS + 1 ? 1 : 0], (k * 2 + j) * 2);
-    for (let k = 0; k < GLOW_PTS + 1; k++) { const a = k * 2; gi.push(a, a + 1, a + 3, a, a + 3, a + 2); }
-    gg.setAttribute('position', new Float32BufferAttribute(new Float32Array(gv * 3), 3));
-    for (const k of ['aC', 'aT', 'aN']) gg.setAttribute(k, new Float32BufferAttribute(new Float32Array(gv * 3), 3));
-    gg.setAttribute('aE', new Float32BufferAttribute(ge, 2)); gg.setIndex(gi);
+    // the glow: the liver's own front triangles along the weeping edge, sharing its position buffer (so the scarring's reshape carries it), each corner with its distance in
+    // from the outline (contour.ts rimDistance: the true distance in the outline's plane to the rim ring, a smooth field; the liver, an inflated organ, carries no rimD)
+    const rimD = rimDistance(geometry, RIM_ZONE).map((d) => d / RIM_ZONE), share = this.glowShare(P, IX, rimD);
+    const gg = new BufferGeometry();
+    gg.setAttribute('position', pos);
+    gg.setAttribute('rimD', new Float32BufferAttribute(rimD, 1));
+    gg.setAttribute('aW', new Float32BufferAttribute(share.w, 1)); gg.setIndex(share.tris);
     this.glow = new Mesh(gg, new ShaderMaterial({ name: 'liver dew glow', vertexShader: GLOW_VS, fragmentShader: GLOW_FS, uniforms: this.uGlow, ...WEEP_FLAGS }));
     this.glow.name = 'liver-weep/glow'; this.glow.frustumCulled = false; this.glow.renderOrder = ORDER.liverWeepGlow;
     for (const m of [this.glow, this.trail, this.dew]) { gate(m, 0); this.group.add(m); }
     this.applyLook(this.look);
     this.sync();
+  }
+
+  /** Each liver vertex's share of the glow, on the rest shape: a vertex of the rim strip (rimD under 1) whose nearest outline is the weeping edge takes the fade upward of
+   *  the point of the edge nearest it and the ease in at the edge's two ends; every other vertex 0. The triangles: the front ones with a corner in the strip and a share. */
+  private glowShare(P: ArrayLike<number>, IX: ArrayLike<number>, rimD: ArrayLike<number>): { w: Float32Array; tris: number[] } {
+    const n = P.length / 3, w = new Float32Array(n), tris: number[] = [];
+    if (!this.now) return { w, tris };
+    const e = this.now, m = e.x.length, L = e.s[m - 1]!, px = LIVER_DEW_PX;
+    let low = Infinity;
+    for (let i = 0; i < m; i++) low = Math.min(low, e.y[i]!);
+    const ease = (t: number) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
+    for (let v = 0; v < n; v++) {
+      if (rimD[v]! >= 1) continue;
+      const x = P[v * 3]!, y = P[v * 3 + 1]!;
+      let best = Infinity, at = 0, ay = 0;
+      for (let i = 0; i + 1 < m; i++) {
+        const ax = e.x[i]!, ay0 = e.y[i]!, dx = e.x[i + 1]! - ax, dy = e.y[i + 1]! - ay0, l2 = dx * dx + dy * dy;
+        const t = l2 > 0 ? Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay0) * dy) / l2)) : 0, d = Math.hypot(x - ax - t * dx, y - ay0 - t * dy);
+        if (d < best) { best = d; at = e.s[i]! + t * (e.s[i + 1]! - e.s[i]!); ay = ay0 + t * dy; }
+      }
+      // (its nearest outline is the weeping edge: no farther from it than from the outline, give or take a pixel)
+      if (best > rimD[v]! * RIM_ZONE + 1.5 * px) continue;
+      w[v] = glowUp((ay - low) / px) * ease(at / (GLOW_END_PX * px)) * ease((L - at) / (GLOW_END_PX * px));
+    }
+    for (let t = 0; t + 2 < IX.length; t += 3) {
+      const a = IX[t]!, b = IX[t + 1]!, c = IX[t + 2]!;
+      if (Math.max(w[a]!, w[b]!, w[c]!) <= 0 || Math.min(rimD[a]!, rimD[b]!, rimD[c]!) >= 1) continue;
+      if ((P[b * 3]! - P[a * 3]!) * (P[c * 3 + 1]! - P[a * 3 + 1]!) - (P[c * 3]! - P[a * 3]!) * (P[b * 3 + 1]! - P[a * 3 + 1]!) <= 0) continue;   // (its back faces)
+      tris.push(a, b, c);
+    }
+    return { w, tris };
   }
 
   applyLook(look: LookId): void {
@@ -679,11 +656,12 @@ export class LiverWeep {
     (this.uTrail.uTrail!.value as Color).setRGB(...c.trail); (this.uGlow.uGlowC!.value as Color).setRGB(...c.glow);
   }
 
-  /** Puts every part where the liver's edge is now (after the scarring reshaped it): its anchors, the glow's points and its quad. */
+  /** Puts the drops and their trails where the liver's surface is now (after the scarring reshaped it); the glow rides on the liver's own position buffer. */
   private sync(): void {
-    const pos = this.pos, dew = this.dew, trail = this.trail, glow = this.glow;
-    if (!pos || !dew || !trail || !glow) return;
-    const P = pos.array as ArrayLike<number>, e = this.now = edgeNow(P, this.edge, this.now ?? undefined), nrm = this.nrm ? this.nrm.array as ArrayLike<number> : null;
+    const pos = this.pos, dew = this.dew, trail = this.trail;
+    if (!pos || !dew || !trail) return;
+    const P = pos.array as ArrayLike<number>, nrm = this.nrm ? this.nrm.array as ArrayLike<number> : null;
+    this.now = edgeNow(P, this.edge, this.now ?? undefined);
     const dg = dew.geometry, tg = trail.geometry, at = (g: BufferGeometry, k: string) => g.getAttribute(k) as BufferAttribute;
     const C = at(dg, 'aC'), DN = at(dg, 'aN'), DW = at(dg, 'aW'), T = at(tg, 'aC'), TN = at(tg, 'aN'), TW = at(tg, 'aW'), TS = at(tg, 'aS');
     this.ways = [];
@@ -696,32 +674,6 @@ export class LiverWeep {
       for (let k = 0; k < m; k++) { T.setXYZ(a0 + k, ...c); TN.setXYZ(a0 + k, ...n); TW.setXYZ(a0 + k, ...w.d); TS.setXYZ(a0 + k, ...w.side); }
     });
     for (const a of [C, DN, DW, T, TN, TW, TS]) a.needsUpdate = true;
-    // the glow's points: the edge at equal steps of its length
-    let low = Infinity;
-    for (let i = 0; i < e.x.length; i++) low = Math.min(low, e.y[i]!);
-    // (the strip: the edge at equal steps of its length, where it is in 3D, its way there and the surface's normal; an end's round cap sits on the end, pushed past it. The way is
-    //  the edge's course over the strip's own width, 2 reaches: over 8 px the scarred rim's scallops and bumps turned it 10 to 36 degrees from one point to the next, the cross-
-    //  sections crossed and each fold drew a streak across the edge, his "radiating lines", 10 Dec)
-    const gg = glow.geometry, GC = at(gg, 'aC'), GT = at(gg, 'aT'), GN = at(gg, 'aN'), hull = this.hull ? this.hull.array as ArrayLike<number> : null;
-    const span = 2 * GLOW_REACH_PX * LIVER_DEW_PX;
-    // (its normal: the rim's, the mean over the same span each side, weighed down to nothing at its ends, so one vertex's tilt does not light or dim its point alone)
-    const L = e.s[e.s.length - 1]!, normalAt = (f: number): P3 => {
-      if (!hull) return [0, 0, 1];
-      const m: P3 = [0, 0, 0];
-      for (let i = 0; i < this.edge.length; i++) {
-        const g = 1 - Math.abs(e.s[i]! - f * L) / span;
-        if (g <= 0) continue;
-        const v = this.edge[i]! * 3; m[0] += g * hull[v]!; m[1] += g * hull[v + 1]!; m[2] += g * hull[v + 2]!;
-      }
-      const l = Math.hypot(...m) || 1;
-      return [m[0] / l, m[1] / l, m[2] / l];
-    };
-    for (let k = 0; k < GLOW_PTS + 2; k++) {
-      const f = Math.min(GLOW_PTS - 1, Math.max(0, k - 1)) / (GLOW_PTS - 1), q = edge3(e, f, span), n = normalAt(f);
-      for (let j = 0; j < 2; j++) { GC.setXYZ(k * 2 + j, ...q.p); GT.setXYZ(k * 2 + j, ...q.t); GN.setXYZ(k * 2 + j, ...n); }
-    }
-    for (const a of [GC, GT, GN]) a.needsUpdate = true;
-    this.uGlow.uLow!.value = low;
     this.version = pos.version;
   }
 

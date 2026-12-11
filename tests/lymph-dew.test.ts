@@ -38,13 +38,14 @@ import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { DISC_R, inletRadius } from '../src/scene/lobule/widths.ts';
 import { lobClipUniforms } from '../src/scene/lobule/plate.ts';
 import { block, shaderText } from './shader-text.ts';
-import { CROSSING, CROSSING_HALF_PX, GL_PROGRAMS, GLOW, GLOW_REACH_PX, LIVER_DEW_PX, LiverWeep, RUNNERS, beadNow, facing, glowAt, glowFacing, liverDew, meshOutline, trailNow, weepingEdge } from '../src/scene/disease/weep.ts';
+import { CROSSING, CROSSING_HALF_PX, GL_PROGRAMS, GLOW, GLOW_IN, GLOW_TURN, LIVER_DEW_PX, LiverWeep, RUNNERS, beadNow, facing, glowBand, glowUp, liverDew, meshOutline, trailNow, weepingEdge } from '../src/scene/disease/weep.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 import { D_SMALL } from '../src/ui/motion.ts';
 import { LiverShape, ownLiverGeometry } from '../src/scene/organs/liver-shape.ts';
 import { computeVertexNormals } from '../src/scene/organs/vertex-normals.ts';
 import { planeMap } from '../src/scene/organs/placed-map.ts';
+import { RIM_ZONE } from '../src/scene/organs/rim-profile.ts';
 
 const decks: CopiedDeck[] = [];
 for (const id of AG_IDS) decks.push((await loadAgDeck(id)) as CopiedDeck);
@@ -364,22 +365,21 @@ test('the weeping lies on the liver\'s surface, not on a plane through it: each 
       assert.ok(dy < 0 && Math.abs(dx) < 0.35 * -dy, `yaw ${yaw} pitch ${pitch}: drop ${i} runs ${dx.toFixed(1)}, ${dy.toFixed(1)} on screen, not down`);
     });
   }
-  // (the glow runs along the edge where it is in 3D: the rim's own depths, not one flat sheet)
-  const zs = w.glowEdge().pts.map((p) => p[2]);
-  assert.ok(Math.max(...zs) - Math.min(...zs) > 10 * LIVER_DEW_PX, 'the glow follows the edge\'s depth');
   const vs = shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew')!.vs), gvs = shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew glow')!.vs);
   assert.ok(vs.includes('vec4 mv = modelViewMatrix * vec4(c, 1.0);') && vs.includes('vA *= dewFacing(aN, mv);'), 'the drop is placed in 3D and fades as it turns away');
-  assert.ok(!gvs.includes('vec4(position') && gvs.includes('vec3 c = aC + aT * (aE.y * uReach);'), 'the glow is a strip along the edge in 3D, no flat quad');
+  assert.ok(gvs.includes('vec4 mv = modelViewMatrix * vec4(position, 1.0);') && !gvs.includes('mv.xy +='), 'the glow is the liver\'s own surface, nothing pushed across the screen');
 });
 
-test('the glow is the mock\'s: a 12 px line blurred 6 px at 0.32, the same on both sides of the edge, faded upward to nothing 157 px over the lowest point', () => {
-  assert.ok(Math.abs(glowAt(0, -30) - 0.32 * 0.6827) < 0.003, `on the edge ${glowAt(0, -30)}`);
-  assert.ok(Math.abs(glowAt(6, -30) - 0.32 * 0.4772) < 0.003, 'at the line\'s side');
-  assert.ok(glowAt(24, -30) < 0.002, 'nothing 24 px out');
+test('the glow is a faint light just inside the lower edge (his pick 1, 11 Dec): nothing on the outline\'s ink, its peak 2.5 px in, gone 8 px in, inside the rim strip; faded upward to nothing 157 px over the lowest point', () => {
+  assert.equal(glowBand(0), 0, 'nothing on the outline');
+  assert.ok(Math.abs(glowBand(GLOW_IN.peak) - GLOW.alpha) < 0.01, `its peak ${glowBand(GLOW_IN.peak)}`);
+  assert.equal(glowBand(GLOW_IN.end), 0);
+  assert.ok(GLOW_IN.end * LIVER_DEW_PX < RIM_ZONE, 'inside the rim strip the organs carry');
+  for (let x = 0; x < GLOW_IN.end; x += 0.25) assert.ok(Math.abs(glowBand(x + 0.25) - glowBand(x)) < 0.1, `smooth across at ${x} px`);
   let last = Infinity;
-  for (let h = GLOW.full; h <= GLOW.none + 10; h += 5) { const a = glowAt(0, h); assert.ok(a <= last + 1e-12, 'fades upward'); last = a; }
-  assert.equal(glowAt(0, GLOW.none), 0);
-  assert.ok(Math.abs(glowAt(0, GLOW.mid) / glowAt(0, GLOW.full) - 0.6) < 1e-9, '0.6 at the mask\'s middle stop');
+  for (let h = GLOW.full; h <= GLOW.none + 10; h += 5) { const a = glowUp(h); assert.ok(a <= last + 1e-12, 'fades upward'); last = a; }
+  assert.equal(glowUp(GLOW.none), 0);
+  assert.ok(Math.abs(glowUp(GLOW.mid) - 0.6) < 1e-9, '0.6 at the mask\'s middle stop');
 });
 
 test('every runner\'s wet trail is a soft streak: it fades in where the drop hung, fades out into the drop and fades across its width to nothing, as heavy and as wide as the old line', () => {
@@ -709,60 +709,47 @@ test('free play weeps as the patient does: a decompensated liver shows its dew a
   assert.equal(well.lobule, 0);
 });
 
-// His "radiating lines" off the liver's lower edge, 10 Dec 2026 (still there after the drops went straight down): the glow drew them, and only on the scarred liver. The glow is a
-// strip whose cross-section at each of its points was laid across the edge's way over 8 px of it; the nodular rim swings that way by tens of degrees from one scallop to the next
-// (and its bumps tip it in depth, so seen face on it shortens and turns at random), while the strip is 2 x 24 px across. Neighbouring cross-sections crossed, the strip folded,
-// and each fold drew the glow's bright middle as a thin streak across the edge. The strip's way is now the edge's course over the strip's own width (2 reaches), so no two cross-sections cross.
-test('the glow never folds: on the scarred liver too, from near and far, front, turned and from below, each cross-section of the strip lies past the last, the same way round', () => {
-  for (const c of [0, 0.85, 1]) {
+// His "radiating lines" off the liver's lower edge (10 Dec 2026, twice), "still the glow is strandy", and on 11 Dec a fan of rays as ascites starts to form: each time the glow,
+// a strip of its own laid along the edge, whose slices crossed wherever the edge bent tightly on the screen (turned, from below, on the scarred rim). His "think of a better way to
+// do it without streaking all over the place" and his pick, "Light inside the edge": the glow is now the liver's own rim triangles drawn again, lit by their distance in from
+// the outline. Every value is a corner's, laid across one of the liver's triangles: there is no strip to fold, from any side, on any shape of the liver.
+test('the glow cannot streak: it is the liver\'s own front triangles along the weeping edge, sharing its positions, lit by the organ\'s own distance in from the outline', () => {
+  for (const c of [0, 1]) {
     const own = ownLiverGeometry(geo), w = new LiverWeep();
     w.bind(own);
-    const pa = own.getAttribute('position') as BufferAttribute;
+    const pa = own.getAttribute('position') as BufferAttribute, In = own.index!.array;
     const shape = new LiverShape({ array: pa.array as Float32Array, get needsUpdate() { return false; }, set needsUpdate(v: boolean) { pa.needsUpdate = v; } }, own.getAttribute('hullN').array, planeMap('liver'));
     if (shape.apply(c)) computeVertexNormals(own);
     w.step(0, 1, 1, 1, 1, new Matrix4());
-    const reach = GLOW_REACH_PX * LIVER_DEW_PX, pts = w.glowEdge().pts, ts = w.glowWays();
-    own.computeBoundingBox();
-    const mid = own.boundingBox!.getCenter(new Vector3());
-    for (const [yaw, pitch, far] of [[0, 0, 6], [0, 0, 1.1], [0, 0, 0.7], [30, 0, 1.1], [-30, 0, 6], [0, -25, 1.1], [0, 20, 0.7]] as const) {
-      const cam = new PerspectiveCamera(30, 390 / 844, 0.05, 50), y = yaw * Math.PI / 180, q = pitch * Math.PI / 180;
-      cam.position.set(mid.x + far * Math.sin(y) * Math.cos(q), mid.y + far * Math.sin(q), mid.z + far * Math.cos(y) * Math.cos(q)); cam.lookAt(mid); cam.updateMatrixWorld();
-      const V = cam.matrixWorldInverse;
-      // (the program's own corners: the point in the camera's frame, pushed across its way as the camera sees it by the reach each side)
-      const sec = pts.map((p, k) => {
-        const m = new Vector3(...p).applyMatrix4(V), t = new Vector3(...ts[k]!).transformDirection(V), l = Math.hypot(t.x, t.y) || 1, sx = -t.y / l, sy = t.x / l;
-        const at = (s: number) => { const v = new Vector3(m.x + sx * s * reach, m.y + sy * s * reach, m.z).applyMatrix4(cam.projectionMatrix); return [v.x * 195, v.y * 422] as const; };
-        return { a: at(-1), b: at(1), s: [sx, sy] as const };
-      });
-      const cross = (p: readonly number[], q: readonly number[], r: readonly number[]) => (q[0]! - p[0]!) * (r[1]! - p[1]!) - (q[1]! - p[1]!) * (r[0]! - p[0]!);
-      const meet = (p1: readonly number[], p2: readonly number[], p3: readonly number[], p4: readonly number[]) =>
-        cross(p1, p2, p3) * cross(p1, p2, p4) < 0 && cross(p3, p4, p1) * cross(p3, p4, p2) < 0;
-      for (let k = 0; k + 1 < sec.length; k++) {
-        const s0 = sec[k]!, s1 = sec[k + 1]!, at = `cirrhosis ${c}, yaw ${yaw} pitch ${pitch} at ${far}: glow points ${k}-${k + 1}`;
-        assert.ok(s0.s[0] * s1.s[0] + s0.s[1] * s1.s[1] > Math.cos(Math.PI / 6), `${at} turn ${(Math.acos(Math.min(1, s0.s[0] * s1.s[0] + s0.s[1] * s1.s[1])) * 180 / Math.PI).toFixed(0)} degrees`);
-        assert.ok(!meet(s0.a, s0.b, s1.a, s1.b) && !meet(s0.a, s1.a, s0.b, s1.b), `${at} fold`);
-      }
+    const { index, share, position, rimD: rd } = w.glowParts();
+    assert.equal(position, pa, `cirrhosis ${c}: the liver's own position buffer, so the scarring carries it`);
+    const tris = new Set<string>();
+    for (let t = 0; t + 2 < In.length; t += 3) tris.add(`${In[t]},${In[t + 1]},${In[t + 2]}`);
+    assert.ok(index.length > 300, `${index.length / 3} triangles`);
+    for (let t = 0; t + 2 < index.length; t += 3) {
+      const [a, b, d] = [index[t]!, index[t + 1]!, index[t + 2]!];
+      assert.ok(tris.has(`${a},${b},${d}`), 'a triangle of the liver, as it is');
+      assert.ok(Math.min(rd[a]!, rd[b]!, rd[d]!) < 1, 'in the rim strip');
+    }
+    // (the share: the mock's at the edge's lowest stretch, nothing high on the liver, and never a jump between two neighbours on the rim)
+    const E = weepingEdge(P, meshOutline(I, RD)), lowY = Math.min(...E.map((v) => P[v * 3 + 1]!));
+    const lowest = E.reduce((m, v) => (P[v * 3 + 1]! < P[m * 3 + 1]! ? v : m));
+    assert.ok(Math.abs(share[lowest]! - glowUp(0)) < 0.02, `the mock's share at the lowest point (${share[lowest]})`);
+    for (let v = 0; v < share.length; v++) if ((P[v * 3 + 1]! - lowY - RIM_ZONE) / LIVER_DEW_PX > GLOW.none + 1) assert.equal(share[v], 0, `vertex ${v} high on the liver`);
+    const ring = meshOutline(I, RD);
+    for (let k = 0; k < ring.length; k++) {
+      const a = share[ring[k]!]!, b = share[ring[(k + 1) % ring.length]!]!;
+      assert.ok(Math.abs(a - b) < 0.12, `cirrhosis ${c}: rim vertices ${ring[k]}-${ring[(k + 1) % ring.length]} share ${a.toFixed(2)} and ${b.toFixed(2)}`);
     }
   }
+  const gvs = shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew glow')!.vs), gfs = shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew glow')!.fs);
+  assert.ok(!/attribute vec[23]/.test(gvs) && gvs.includes('vX = rimD *'), 'no corner of its own to push: its distance is the organ\'s rimD');
+  assert.ok(gfs.includes('* vW * vF * uGlow;'), 'its share, its turn and the weeping');
 });
 
-// His "still the glow is strandy / streaky", 10 Dec 2026 (after the folds were gone): faint vertical strands in the band under the edge. The glow faded by the drops' facing
-// (FACE_FADE, centred on the horizon) of the nearest rim vertex's normal; the rim IS the horizon, so face on every point sat inside that band, drawn at 0.1 to 0.56 of itself, a
-// different share from one point to the next: a strand at each. Its normal is now the rim's over the strip's width, and it fades only once its stretch has turned behind.
-test('the glow is one even band: face on every point of it is drawn whole, and its share never jumps from one point to the next, from any side', () => {
-  const w = new LiverWeep(); w.bind(geo); w.step(0, 1, 1, 1, 1, new Matrix4());
-  const ns = w.glowNormals();
-  assert.equal(ns.length, w.glowEdge().pts.length);
-  for (const [k, n] of ns.entries()) assert.equal(glowFacing(n, [0, 0, 1]), 1, `face on, glow point ${k} drawn at ${glowFacing(n, [0, 0, 1]).toFixed(2)}`);
-  for (const [yaw, pitch] of [[0, 0], [40, 0], [-60, 0], [0, -45], [0, 30], [180, 0]] as const) {
-    const y = yaw * Math.PI / 180, q = pitch * Math.PI / 180, eye: [number, number, number] = [Math.sin(y) * Math.cos(q), Math.sin(q), Math.cos(y) * Math.cos(q)];
-    // (a share that changes along the edge is a soft fade, read straight across each stretch; a point lit or dimmed against both its neighbours is a strand)
-    const a = ns.map((n) => glowFacing(n, eye));
-    for (let k = 1; k + 1 < a.length; k++) {
-      const d = Math.min(Math.abs(a[k]! - a[k - 1]!), Math.abs(a[k]! - a[k + 1]!)), spike = (a[k]! - a[k - 1]!) * (a[k]! - a[k + 1]!) > 0;
-      assert.ok(!spike || d < 0.02, `yaw ${yaw} pitch ${pitch}: glow point ${k} drawn ${d.toFixed(3)} off both its neighbours`);
-    }
-  }
-  const gvs = shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew glow')!.vs);
-  assert.ok(!gvs.includes('dewFacing') && gvs.includes('vF = smoothstep(-0.5000, -0.2000, dot(normalize(normalMatrix * aN), toEye));'), 'the glow fades by its own facing');
+test('the glow goes with the liver\'s front: whole face on and turned up to about 65 degrees, gone by 80, never at once', () => {
+  const at = (deg: number) => { const c = Math.cos(deg * Math.PI / 180), t = Math.min(1, Math.max(0, (c - GLOW_TURN[0]) / (GLOW_TURN[1] - GLOW_TURN[0]))); return t * t * (3 - 2 * t); };
+  assert.equal(at(0), 1); assert.equal(at(60), 1); assert.equal(at(81), 0);
+  for (let d = 0; d < 90; d += 1) assert.ok(Math.abs(at(d + 1) - at(d)) < 0.15, `smooth at ${d} degrees`);
+  assert.ok(shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew glow')!.fs).includes('if (!gl_FrontFacing ||'), 'its back faces are never drawn, as the liver\'s are not');
 });
