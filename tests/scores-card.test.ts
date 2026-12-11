@@ -31,6 +31,8 @@ function albuminAt(deck: { slides: Slide[] }, i: number): number {
 test('every slide that shows the card gets the total, class and MELD its own words give', () => {
   for (const [key, facts] of Object.entries(SCORES_ON)) {
     const [d, id] = key.split('/') as [string, string];
+    // (Ten years reads the model's albumin of each slide as recorded: tests/ten-years-scores.test.ts)
+    if (!DECKS[d]) continue;
     const deck = deckOf(d), i = deck.slides.findIndex((s) => s.id === id);
     assert.ok(i >= 0, `${key} is a slide`);
     const s = deck.slides[i]!, sc = scoresOf(facts, albuminAt(deck, i));
