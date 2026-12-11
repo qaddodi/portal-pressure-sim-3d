@@ -5,6 +5,8 @@ export const OWN_3D_SLIDES: readonly string[] = [
   // (the trichrome teaching slides: Mohammad, 30 Nov 2026, "integrate the trichrome in some slides ... with some teaching points")
   // (PARTO and CARTO, the gastrorenal shunt's other two closures: Mohammad, 2 Dec 2026, "Yes should get everything"; folded with BATO into one slide, variants, 11 Dec 2026 deck review)
   'gastric-varices/variants',
+  // (Sharma 2009 and Bass 2010 on the two-trial card: Mohammad, 11 Dec 2026, "sure let's do it")
+  'encephalopathy/prevent',
   // (the gradients talk's opening slide and its stepped PPG measurement, moved into the HVPG talk when that talk was folded in: Mohammad, 2 Dec 2026, merge 10; tests/retired-2d.ts)
   'hvpg/where', 'hvpg/how-ppg',
   // (the ways the lobule is drawn, and the Voronoi slide that follows: Mohammad, 8 Dec 2026, the lobule-definitions mocks, "i like ... do it")
