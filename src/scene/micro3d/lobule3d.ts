@@ -668,9 +668,11 @@ export class Lobule3D {
   paintCopy(gl: WebGLRenderer, target: WebGLRenderTarget, cam: OrthographicCamera, part: 'body' | 'tracts', dpr: number, res: number): void {
     const tracts = new Set<Object3D>([this.mouthPv, this.mouthHa, this.mouthBd, this.mouthLv].map((p) => p.group));
     const left = new Set<Object3D>([this.unitInk.mesh, this.dew.wash, this.dew.trails, this.dew.beads]);
-    // (what is left out of this picture is taken off the camera's layers for the draw, never switched with a boolean: the lobule's own frame is drawn untouched before and after)
-    const kids = this.group.children, was = kids.map((k) => k.layers.mask);
-    for (const k of kids) if (!(part === 'tracts' ? tracts.has(k) : !tracts.has(k) && !left.has(k))) k.layers.mask = 0;
+    // (what is left out of this picture is taken off the camera's layers for the draw, never switched with a boolean: the lobule's own frame is drawn untouched before and after.
+    //  A layer is not inherited: every object under a part that is left out has its own mask taken off, or its meshes would still draw, and each picture would hold the whole lobule.
+    //  Root cause of the grey discs and the doubled "levels" Mohammad saw, 11 Dec.)
+    const out: Object3D[] = [], was: number[] = [];
+    for (const k of this.group.children) if (!(part === 'tracts' ? tracts.has(k) : !tracts.has(k) && !left.has(k))) k.traverse((o) => { out.push(o); was.push(o.layers.mask); o.layers.mask = 0; });
     const flows = [this.sin.s0, this.sin.s1, this.sin.s2, this.sin.an, this.inlets, this.twigs, this.lt, this.duct, this.bile].map((p) => p.mats.toon.uniforms);
     const fk = flows.map((u) => u.uFlowK!.value as number);
     for (const u of flows) u.uFlowK!.value = 0;
@@ -687,7 +689,7 @@ export class Lobule3D {
       resV.set(rx, ry); MICRO_DPR.value = md;
       clip.z = cz; clip.w = cw;
       flows.forEach((u, i) => { u.uFlowK!.value = fk[i]!; });
-      kids.forEach((k, i) => { k.layers.mask = was[i]!; });
+      out.forEach((o, i) => { o.layers.mask = was[i]!; });
     }
   }
 

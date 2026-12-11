@@ -10,7 +10,7 @@ const DECK_DATA: CopiedDeck = {
  "minutes": 13,
  "objectives": [
   "Explain why the kidney retains sodium behind a raised sinusoidal pressure and not a raised portal vein pressure, and name the two studies that showed it",
-  "When carvedilol is held and restarted: SBP {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map} or HRS-AKI",
+  "Hold carvedilol for systolic BP {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map} or HRS-AKI",
   "Name the drugs for HRS-AKI, and the renal assessment before a TIPS",
   "Explain why the abdominal perfusion pressure is a pressure, not kidney function"
  ],
@@ -278,8 +278,8 @@ const DECK_DATA: CopiedDeck = {
    "delta": "pressure",
    "kicker": "Tense ascites",
    "site": "sin",
-   "title": "Off diuretics, sodium balance returns only once the ascites has formed",
-   "line": "Later he stops his diuretics. Four months on, {asc} of ascites has accumulated and the IAP has risen from {iap@pressure} to {iap}. His urine sodium, " +
+   "title": "Off diuretics, sodium balances only once ascites has formed",
+   "line": "Later he stops his diuretics. Four months on, {asc} of ascites has accumulated and the IAP has risen from {iap@pressure} to {iap}, with his MAP at {map}. His urine sodium, " +
     "{una@two} the day after he stopped, is back to {una}.",
    "notes": "The IAP rises with the volume of ascites, and more steeply once the ascites is tense. The MAP falls only slightly, so the APP falls mostly by the rise " +
     "in IAP. A steady state is a balance: whatever the kidney is told, it excretes what is eaten once the retained sodium has gone somewhere. Here it has " +

@@ -4,7 +4,7 @@
 // The chart is one frame (frame.ts) drawn by the chart GPU; this file is the card around it and the pointer: hover or drag moves the crosshair, the wheel or a pinch zooms, two fingers or a sideways
 // scroll pan, a double-tap or double-click zooms in 4x, a tap on a bedside visit opens it, the keys pan and zoom, the strip under the chart moves the window, and the header's presets and Now
 // jump (Header.tsx); the window follows the live edge only while it ends there (follow.ts).
-import { Fade } from '../fade.tsx';
+import { Fade, fadeAttrs } from '../fade.tsx';
 import { latest, useEngine } from '../../engine/index.ts';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { clock, type TimerId } from '../../clock/frame.ts';
@@ -13,11 +13,14 @@ import { readBox } from '../layout-snap.ts';
 import { useShell } from '../shell/store.ts';
 import { useSurfaceMode } from '../surface/mode.ts';
 import { CloseX } from '../surface/parts.tsx';
+import { Button } from '../surface/Button.tsx';
+import { useTimeline } from '../timeline/store.ts';
 import { Seg, type SegOption } from '../surface/Seg.tsx';
 import { useUi } from '../ui-store.ts';
 import { Chooser } from './Chooser.tsx';
-import { PlayCase, Story, UndoRedo } from './Story.tsx';
+import { PlayCase, Story, UndoRedo, storyEmpty } from './Story.tsx';
 import { chartCompact } from './compact.ts';
+import { sideFolded, sideOpensItself } from './side.ts';
 import { baseName } from './data.ts';
 import { bigFrame, leadOf, stripFrame, type BigIn, type Geo } from './frame.ts';
 import { FIGURE_BEHIND_PHONE_MS, LIVE_FAST_MS, LIVE_PHONE_MS, laneKey, liveEvery, liveWin } from './view.ts';
@@ -43,9 +46,14 @@ export function TimelineCard() {
   const data = useBigData(true);
   const on = useBig((s) => s.on), hidden = useBig((s) => s.hidden), cleared = useBig((s) => s.cleared), shownMarks = useBig((s) => s.shown);
   const win = useBig((s) => s.win), cursor = useBig((s) => s.cursor), pin = useBig((s) => s.pin);
-  const panel = useBig((s) => s.panel), mean = useBig((s) => s.mean), set = useBig.getState().set;
+  const panel = useBig((s) => s.panel), side = useBig((s) => s.side), mean = useBig((s) => s.mean), set = useBig.getState().set;
   const vp = useUi((s) => s.vp), thumb = useSurfaceMode() === 'sheet', compact = chartCompact(vp, thumb);
   const full = data.full;
+  // The side column on a desktop (B2, owner's pick A, 11 Dec): folded away while nothing has happened and no one asked for it, so the chart takes the whole card; it opens by itself with
+  // the first thing recorded, or on a tap of Story or What to graph, and then stays open (`side`). A phone has pages, never a column.
+  useTimeline((s) => s.rev);
+  const quiet = storyEmpty(), folded = sideFolded(compact, side, quiet);
+  useEffect(() => { if (sideOpensItself(compact, side, quiet)) set({ side: true }); }, [compact, quiet, side, set]);
   const [drag, setDrag] = useState(false), [fresh, setFresh] = useState(false), [open, setOpen] = useState<string | null>(null);
   // (a phone's page: the chart first, as the mock; the Story and What to graph are the pane the side column shows beside the chart on a wider card)
   const [page, setPage] = useState<Page>('chart');
@@ -333,10 +341,18 @@ export function TimelineCard() {
   );
   const at = shown ?? full[1];
   // The tools of the chart's head (docs/approved/buttons.md, the Chart): Undo and Redo as icons on every layout, and the X with them on a phone, where the head is the card's only head
-  const tools = <>{<UndoRedo />}{compact && x}</>;
+  // Folded, the head also holds the two ways in, Story and What to graph (text buttons), and the X the column's own head would hold; they ease out as the column opens
+  const ways = (
+    <Fade as="span" axis="x" className="bt-ways" on={folded}>
+      <Button kind="text" onClick={() => set({ panel: 'story', side: true })}>{BT.story}</Button>
+      <Button kind="text" onClick={() => set({ panel: 'graph', side: true })}>{BT.graph}</Button>
+      <CloseX onClose={close} />
+    </Fade>
+  );
+  const tools = <>{<UndoRedo />}{compact ? x : ways}</>;
   const head = (
     <ChartHead full={full} win={[w0, w1]} preset={preset ?? (win ? null : 'all')} atNow={atNow} compact={compact} onPreset={applyPreset} onNow={goNow} tools={tools}
-      bare={compact && page !== 'chart'} />
+      bare={compact && page !== 'chart'} quiet={compact ? undefined : folded} />
   );
   const plotEls = (
       <>
@@ -377,13 +393,13 @@ export function TimelineCard() {
     );
   }
   return (
-    <div className="bt">
+    <div className="bt" data-side={folded ? 'folded' : 'open'}>
       <div className="bt-main">
         {head}
         {plotEls}
       </div>
       {(
-        <aside className="bt-side" aria-label={panel === 'graph' ? BT.graph : BT.story}>
+        <aside className="bt-side" aria-label={panel === 'graph' ? BT.graph : BT.story} {...fadeAttrs(!folded)}>
           <header className="bt-tabs">{seg}{x}</header>
           {panes}
           <PlayCase />

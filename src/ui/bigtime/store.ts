@@ -21,6 +21,8 @@ interface BigState {
   cursor: number | null;
   pin: number | null;
   panel: Panel;
+  /** the side column was asked for by hand or by openChart (it also opens by itself once something is recorded: TimelineCard.tsx, B2, 11 Dec); until then a desktop's chart takes the whole card */
+  side: boolean;
   /** Beats or Mean for windows of two minutes or less: false (the default) draws the beats, true their trailing mean (WS3a, frame.ts, lod.ts MEAN_CHOICE_S) */
   mean: boolean;
   set(p: Partial<Omit<BigState, 'set' | 'toggle' | 'setMarks' | 'setMany' | 'clearAll' | 'usual'>>): void;
@@ -38,7 +40,7 @@ export const DEFAULT_ON: Record<string, boolean> = Object.fromEntries(MEASURES.m
 /** whether a mark (a medicine by key, a change by base name) is hidden now: named in `hidden`, or Clear all was the last word and it has not been shown since */
 export const markHidden = (s: Pick<BigState, 'hidden' | 'cleared' | 'shown'>, key: string): boolean => s.hidden.has(key) || (s.cleared && !s.shown.has(key));
 export const useBig = create<BigState>((set, get) => ({
-  on: { ...DEFAULT_ON }, hidden: new Set(), cleared: false, shown: new Set(), win: null, preset: null, cursor: null, pin: null, panel: 'story', mean: false,
+  on: { ...DEFAULT_ON }, hidden: new Set(), cleared: false, shown: new Set(), win: null, preset: null, cursor: null, pin: null, panel: 'story', side: false, mean: false,
   set: (p) => set(p),
   toggle: (id) => set({ on: { ...get().on, [id]: !get().on[id] } }),
   setMany: (ids, on) => set({ on: { ...get().on, ...Object.fromEntries(ids.map((id) => [id, on])) } }),

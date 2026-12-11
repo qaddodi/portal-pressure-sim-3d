@@ -128,7 +128,8 @@ test('Cause treated 10 names the zone the trail ends in, and the HVPG that stays
   assert.equal(zone('high'), 'CSPH', 'the trail starts in the CSPH zone');
   assert.equal(zone('high2-plane'), 'Indeterminate', 'and ends outside it');
   // (the title was shortened to two lines, docs/approved/slide-titles.md: "ends indeterminate too, but her HVPG stays ≥10 mmHg"; the line keeps the zone's full name)
-  assert.match((s.title ?? ''), /ends (?:in the )?indeterminate/);
+  // (11 Dec: the title asks, "Where does her trail end, and what is her HVPG?"; the answer is the line's)
+  assert.match((s.title ?? ''), /where does her trail end/i);
   assert.match((s.line ?? ''), /ends in the indeterminate zone/);
   assert.match((s.line ?? ''), /\{hvpg\}/, 'the HVPG that stays is the slide\'s own reading');
   assert.ok((fps[slides.findIndex((x) => x.id === 'high2-plane')]!.hvpg as number) >= 10, 'and it is 10 mmHg or more, as the words say');

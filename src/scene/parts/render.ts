@@ -40,7 +40,8 @@ export const renderPart = scenePart<CelScene>()({
     this.shared.bounds.update(cam, this.shared.res.value.y, this.circuit.t);
     // the neighbours in soft focus, copies of the lobule (lobule/field.ts LobuleCopies): its picture drawn again, flat, only when it changed or the zoom moved, never while it dissolves
     // or is warped into a Voronoi cell, the body in one frame and the tracts in the next
-    if (this.microLive) {
+    // (the Lobule's own parts, not the sinusoid's: the page draws the Lobule long before the sinusoid's shapes are built, and the copies must not wait for them)
+    if (this.lobuleLive && this.micro) {
       const cp = this.lobule.copies, world = this.lobule.group.matrixWorld, pxR = LobuleCopies.pxPerR(cam, world, this.shared.res.value);
       const lob = this.micro!.lobule, whole = this.lobule.isVisible && lob.group.visible && this.lobule.fade.detail.value >= 1 && this.lobule.warpNow === 0;
       if (cp.due(clock.now(), whole, pxR)) {

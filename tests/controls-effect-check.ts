@@ -150,5 +150,5 @@ export const SHARES: readonly (readonly string[])[] = [
   ['prehepatic', 'landmark-trials', 'sites', 'two-lesions'],
   ['where-resistance', 'treatment', 'circuit', 'gastric-varices'],
   ['meso-rex', 'tips-doppler', 'day', 'pregnancy', 'two-inflows'],
-  ['encephalopathy', 'kidney', 'outflow'],
+  ['encephalopathy', 'kidney', 'outflow', 'recompensation'],
 ];

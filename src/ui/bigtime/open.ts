@@ -5,7 +5,7 @@ import { useBig, type Panel } from './store.ts';
 import type { Preset, Win } from './presets.ts';
 
 export interface OpenChartOpts {
-  /** the side column to show: the patient's story (History's list) or What to graph; left out, whatever it was */
+  /** the side column to show (and open, if it is folded away): the patient's story (History's list) or What to graph; left out, whatever it was */
   side?: Panel;
   /** the stay days to show */
   win?: Win;
@@ -16,7 +16,7 @@ export interface OpenChartOpts {
 /** What opening the Chart sets in the store, apart from the sheet itself (pure, so a test can read it). */
 export function openPatch(o: OpenChartOpts = {}): Partial<ReturnType<typeof useBig.getState>> {
   const p: Partial<ReturnType<typeof useBig.getState>> = {};
-  if (o.side) p.panel = o.side;
+  if (o.side) { p.panel = o.side; p.side = true; }
   if (o.win) { p.win = [o.win[0], o.win[1]]; p.preset = null; } else if (o.preset) { p.preset = o.preset; p.win = null; }
   return p;
 }

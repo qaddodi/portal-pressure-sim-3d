@@ -103,9 +103,14 @@ test('a hepatic vein slide replays its patient with its waves: the same pattern 
     if (!near(m.tpl.t0) || !near(m.tpl.t0 + m.tpl.L)) bad.push(`${tag}: the template is cut part-way through a beat`);
     if (h.preset === 'healthy') {
       const tNow = m.buf[m.buf.length - 1][0] as number, sgn = m.rd.pol() as number;
-      const w = hvWaves(m.buf, tNow - 6, tNow, sgn);
+      const starts = m.beatStarts() as number[];
+      const w = hvWaves(m.buf, tNow - 6, tNow, sgn, starts);
       assert.ok(w, `${tag}: a, S, v and D are named on a beat of the replay`);
       const [a, S, v, D] = w!;
+      // (S sits in the beat after its start, D after the v turn: the forward flow just before a start, the a wave's recovery, is neither)
+      const start = Math.max(...starts.filter((b) => b <= S[0] + 1e-6));
+      assert.ok(S[0] - start > 0.08 && S[0] - start < 0.35, `${tag}: S is ${(S[0] - start).toFixed(2)} s after its beat's start`);
+      assert.ok(D[0] - start > 0.3 && D[0] - start < 0.8, `${tag}: D is ${(D[0] - start).toFixed(2)} s after its beat's start`);
       assert.deepEqual([a[2], S[2], v[2], D[2]], ['a', 'S', 'v', 'D']);
       const ys = (m.buf as number[][]).filter((q) => q[0]! >= tNow - 6).map((q) => sgn * q[1]!), top = Math.max(...ys), bot = Math.min(...ys);
       assert.ok(top > 0.5, `${tag}: the atrial reversal rises above the baseline (${top.toFixed(1)})`);
@@ -126,4 +131,25 @@ test('a hepatic vein slide replays its patient with its waves: the same pattern 
   }
   setSlidePin(null);
   assert.deepEqual(bad, []);
+});
+
+test('the healthy hepatic vein\'s live record: on every beat S is the wave after the beat start and D the one after v, 0.2 s or more apart, whatever part of the breath', async () => {
+  const rec = await liveRecord('healthy', 'RHV_IVC');
+  const t = rec.t!, ph = rec.ph!, starts: number[] = [];
+  for (let i = 1; i < ph.length; i++) if (ph[i]! < ph[i - 1]! - 0.5) starts.push(t[i]!);
+  assert.ok(starts.length >= 6, `${starts.length} beat starts in the record`);
+  const buf = t.map((x, i) => [x, rec.vel![i]!]);
+  const seen = new Set<number>(); let named = 0;
+  // (every window end from 3 s on, so each beat is the newest whole one in turn)
+  for (let e = 3; e <= t[t.length - 1]! - t[0]!; e += 0.1) {
+    const tEnd = t[0]! + e, win = buf.filter((q) => q[0]! <= tEnd);
+    const w = hvWaves(win, tEnd - 6, tEnd, -1, starts.filter((b) => b <= tEnd));
+    if (!w) continue;
+    const [a, S, , D] = w, start = Math.max(...starts.filter((b) => b <= S[0] + 1e-6));
+    assert.ok(S[0] - start > 0.08 && S[0] - start < 0.35, `S is ${(S[0] - start).toFixed(2)} s after its beat's start (window to ${e.toFixed(1)} s)`);
+    assert.ok(D[0] - S[0] > 0.2, `S and D are ${(D[0] - S[0]).toFixed(2)} s apart`);
+    assert.ok(a[0] < S[0], 'a comes before S');
+    if (!seen.has(start)) { seen.add(start); named++; }
+  }
+  assert.ok(named >= 3, `${named} different beats were named`);
 });

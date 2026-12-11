@@ -47,6 +47,9 @@
 /* Beats | Mean: the one raised control (surface/Seg.tsx, .ui-seg: HUMANIZED s3, I-10 4 Dec), at the reading's right */
 .ch-beats { flex: none; margin-left: auto; }
 .ch-hero .ch-state + .ch-beats { margin-left: 12px; }
+/* a folded side column (B2, 11 Dec): the Story's empty sentence is said here, left of Beats | Mean, in the room the reading leaves; it never wraps the row, and eases out as the column opens */
+.ch-nothing { flex: 1 1 0; min-width: 0; margin-right: 4px; text-align: right; font: 400 var(--t-cap) / 1.3 var(--ui); color: var(--text-3); }
+.ch-nothing b { font-weight: 600; color: var(--text-2); }
 /* (each word a whole tap, --hit tall; the track's own 3 px stand outside the row, so the row is as tall with or without it and choosing 2 min or All never moves the plot: 3 Dec audit #23) */
 .ch-hero > .ch-beats { margin-block: -3px; }
 }

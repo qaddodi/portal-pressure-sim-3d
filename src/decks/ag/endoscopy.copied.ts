@@ -158,7 +158,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    },
    "question": "A varix runs on from the esophagus down the lesser curve. Is it treated like an esophageal varix?",
    "kicker": "Where they lie",
-   "title": "GOV1 are treated like esophageal varices; cardiofundal varices are not",
+   "title": "GOV1 follow esophageal rules; cardiofundal varices do not",
    "line": "Gastric varices are named by where they lie: GOV1 continue down the lesser curve, GOV2 run toward the fundus, IGV1 sit alone in the fundus and IGV2 lie elsewhere in the stomach.",
    "notes": "Baveno VIII recommends the Sarin classification for every gastric varix, to report them the same way, judge the bleeding risk and choose the treatment " +
     "(5.38). GOV1 are managed like esophageal varices. GOV2 and IGV1 are the cardiofundal varices: a bleed from one is a high-risk event (5.39), stopped " +
@@ -333,7 +333,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
     "unit": "mmHg"
    },
    "kicker": "Insufflation",
-   "title": "Insufflation flattens the varix seen at endoscopy, and lowers its transmural pressure",
+   "title": "Insufflation flattens the varix and lowers its transmural pressure",
    "line": "Insufflation raises the intraluminal pressure around the varix, so it looks narrower, and at a high enough pressure it looks flat.",
    "notes": "The slider sets the intraluminal (esophageal) pressure from insufflation, from {fact:pressure.range-0-to-20-mmhg}. That is a teaching range, not a " +
     "clinical one, and not a setting on an endoscope. The varix keeps its size grade, because its resting diameter does not change; only its apparent size " +

@@ -29,6 +29,12 @@ function groundInPicture(sc: Object3D, cam: OrthographicCamera): { x: [number, n
   const span = (k: 'x' | 'y' | 'z'): [number, number] => [Math.min(...c.map((v) => v[k])), Math.max(...c.map((v) => v[k]))];
   return { x: span('x'), y: span('y'), z: span('z') };
 }
+/** Whether `o` or anything under it would be drawn through `cam`: visible all the way down, and on the camera's layers (a layer is not inherited, each object has its own). */
+function drawsAny(o: Object3D, cam: OrthographicCamera): boolean {
+  if (!o.visible) return false;
+  if ((o as { isMesh?: boolean }).isMesh && (o.layers.mask & cam.layers.mask) !== 0) return true;
+  return o.children.some((c) => drawsAny(c, cam));
+}
 interface Pic { ground: ReturnType<typeof groundInPicture>; shown: Object3D[]; clip: [number, number] }
 /** A renderer that only records: each draw of the lobule through a flat camera is a picture, with what was shown in it and the unit clip's two weights at that moment. */
 const fakeGl = (s: Record<string, any>) => {
@@ -38,7 +44,7 @@ const fakeGl = (s: Record<string, any>) => {
     render: (sc: Object3D, cam: OrthographicCamera) => {
       const n = s.lobule.clip.uClipN.value;
       if (cam.type === 'OrthographicCamera' && sc.name === 'lobule3d') {
-        const shown = sc.children.filter((k) => k.visible && (k.layers.mask & cam.layers.mask) !== 0);
+        const shown = sc.children.filter((k) => drawsAny(k, cam));
         pics.push({ ground: groundInPicture(sc, cam), shown, clip: [n.z, n.w] });
       }
       else mains.push([n.z, n.w]);
@@ -61,6 +67,9 @@ test('the soft focus is drawn in the real scene: both pictures of the lobule, wh
     for (let t = 0; t < 3000; t += 16) { now += 16; s.update(now); s.diveReady.step(now); }
     const cp = s.lobule.copies, lob = s.lobule3d;
     s.lobule.setUnit('portal');
+    // the page draws the Lobule before the sinusoid's shapes are built (microLive false, lobuleReadyNow true): the picture must not wait for them (found on a real render, 11 Dec)
+    Object.defineProperty(s, 'microLive', { get: () => false });
+    assert.equal(s.lobuleLive, true, 'the Lobule is live on its own');
     const { gl, pics, mains } = fakeGl(s);
     const frames = (ms: number) => { for (let t = 0; t < ms; t += 16) { now += 16; s.update(now); s.render(gl); } };
     frames(2500);

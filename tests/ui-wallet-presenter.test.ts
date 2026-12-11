@@ -25,13 +25,13 @@ test('the wallet swaps and a new slide brings the words back without counting as
 
 const stops = stopsOf(HVPG_DECK);
 
-test('the talk plays title, the 15 slides (the 2D deck\'s 13 and two from the gradients talk, 2 Dec 2026; a case first where a slide has one), quick check', () => {
-  assert.deepEqual(stops.map((s) => (s.kind === 'slide' ? s.slide.id : s.kind)), ['title', 'route', 'free', 'wedge', 'wedge-sinusoid', 'hvpg', 'where', 'presin', 'eus', 'eus-ladder', 'how-ppg', 'ppg', 'heart', 'bc', 'plane', 'summary', 'check']);
+test('the talk plays title, the 16 slides (the 2D deck\'s 13, two from the gradients talk, 2 Dec 2026, and the Garcia-Tsao paper, 11 Dec; a case first where a slide has one), quick check', () => {
+  assert.deepEqual(stops.map((s) => (s.kind === 'slide' ? s.slide.id : s.kind)), ['title', 'route', 'free', 'wedge', 'wedge-sinusoid', 'hvpg', 'hvpg-paper', 'where', 'presin', 'eus', 'eus-ladder', 'how-ppg', 'ppg', 'heart', 'bc', 'plane', 'summary', 'check']);
   const walk = [first()]; for (let p = first(), n = next(stops, p); n.stop !== p.stop || n.beat !== p.beat; p = n, n = next(stops, p)) walk.push(n);
   const beats = stops.flatMap((s, i) => Array.from({ length: s.kind === 'slide' ? s.beats : 1 }, (_, b) => `${i}.${b}`));
   assert.deepEqual(walk.map((p) => `${p.stop}.${p.beat}`), beats);
   assert.ok(beats.includes('1.1') && !beats.includes('2.1'), 'the route slide has a case beat, the free slide has none');
-  assert.deepEqual(last(stops), { stop: 16, beat: 0 });
+  assert.deepEqual(last(stops), { stop: 17, beat: 0 });
   assert.ok(isLast(stops, last(stops)));
   assert.deepEqual(next(stops, last(stops)), last(stops), 'Next at the end stays');
   assert.deepEqual(back(stops, first()), first(), 'Back at the start stays');
@@ -39,7 +39,7 @@ test('the talk plays title, the 15 slides (the 2D deck\'s 13 and two from the gr
 
 test('Back from the first beat of a slide lands on the last beat of the slide before', () => {
   assert.deepEqual(back(stops, { stop: 2, beat: 0 }), { stop: 1, beat: 1 });
-  assert.deepEqual(goto(stops, 99), { stop: 16, beat: 0 });
+  assert.deepEqual(goto(stops, 99), { stop: 17, beat: 0 });
 });
 
 test('the case card is met only going forward (2D `to > lastAt`, `noCase` on a start)', () => {
@@ -60,8 +60,8 @@ test('what is on screen: the case alone first, then words with the ladder where 
   assert.deepEqual([v(1, 1).words, v(1, 1).data], ['teach', null], 'the route slide has no data card');
   assert.deepEqual([v(2).words, v(2).data, v(2).cath, v(2).shot], ['teach', 'ladder', 'free', 'free']);
   assert.deepEqual([v(5).words, v(5).data, v(5).cath], ['teach', 'ladder', 'result']);
-  assert.deepEqual([v(16).words, v(16).data, v(16).shot], ['check', null, lastSlideScene(stops)?.shot ?? lastSlideShot(stops)], 'the figure stays where the result left it');
-  assert.equal(v(3).number, 4); assert.equal(v(3).of, 17);
+  assert.deepEqual([v(17).words, v(17).data, v(17).shot], ['check', null, lastSlideScene(stops)?.shot ?? lastSlideShot(stops)], 'the figure stays where the result left it');
+  assert.equal(v(3).number, 4); assert.equal(v(3).of, 18);
 });
 
 test('keys and swipes: forward, back, first, last; a sideways swipe moves the talk, a vertical one does not', () => {

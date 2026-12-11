@@ -86,6 +86,9 @@ export class DopplerModel {
   }
   buf: number[][] = [];
   beatN = 0;
+  /** The beat starts (cardiac phase 0) in the card's own time, newest last: the record's, then the replay's as it passes
+   *  its template's beat starts. hvWaves names S and D inside each beat from these. */
+  private bMarks: number[] = [];
   private lastPh = NaN;
   private lastT = -Infinity;
   probe: string | null = null;
@@ -195,7 +198,7 @@ export class DopplerModel {
   private sync() { this.rd.sync({ buf: this.buf, beatN: this.beatN, probe: this.probe, frame: this.frame, gi: this.gi, heldTo: this.heldTo, invert: this.invert }); }
   private clearBuf() {
     this.shadow = null;
-    this.buf.length = 0; this.beatN = 0; this.lastPh = NaN; this.rd.facs.clear(); this.heldTo = null; this.wl = null; this.pairSc = null; this.calMk.hi.on = this.calMk.lo.on = false; this.scaleSt.scale = null; this.scaleSt.baseF = null; this.scaleSt.refit = false; this.tDisp = null; this.tOff = 0; this.synth = null; this.tpl = null; this.carry = null; this.join = null; this.joinWant = false;
+    this.buf.length = 0; this.beatN = 0; this.bMarks.length = 0; this.lastPh = NaN; this.rd.facs.clear(); this.heldTo = null; this.wl = null; this.pairSc = null; this.calMk.hi.on = this.calMk.lo.on = false; this.scaleSt.scale = null; this.scaleSt.baseF = null; this.scaleSt.refit = false; this.tDisp = null; this.tOff = 0; this.synth = null; this.tpl = null; this.carry = null; this.join = null; this.joinWant = false;
   }
 
   /** Forget the record (the page's own began again, or its past was filled in in front): the next ingest reads it afresh. */
@@ -265,7 +268,7 @@ export class DopplerModel {
           this.buf.push([t, v, v2]);
         }
         const p = ph[i];
-        if (p != null && Number.isFinite(p)) { if (p < this.lastPh - 0.5) this.rd.beatT[this.beatN++ % 16] = t; this.lastPh = p; }
+        if (p != null && Number.isFinite(p)) { if (p < this.lastPh - 0.5) { this.rd.beatT[this.beatN++ % 16] = t; this.beat(t); } this.lastPh = p; }
         this.lastT = T[i]!;
       }
     }
@@ -279,6 +282,11 @@ export class DopplerModel {
     if (cut && (cut >= 256 || cut * 4 >= this.buf.length)) { this.buf.splice(0, cut); this.rd.facs.prune(this.buf[0]![0]!); }
     this.sync();
   }
+
+  /** A beat starts at time t: kept for naming the hepatic vein's waves (the newest 24). */
+  private beat(t: number): void { this.bMarks.push(t); if (this.bMarks.length > 24) this.bMarks.shift(); }
+  /** The beat starts the waves are named from (cardiac phase 0, the card's own time), oldest first. */
+  beatStarts(): readonly number[] { return this.bMarks; }
 
   /** The last whole beats of the record (up to about 6 s of them, a breath's worth: the atrial reversal comes and goes with the breath), kept as the beats a time lapse or a slide's own patient replays (2D startSynth); null when too little is recorded.
    *  The template starts and ends where the cardiac phase wraps (the record's own beat marks), so its loop joins the end of a beat to the start of the next and every wave (a, S, v, D) is kept whole:
@@ -502,10 +510,14 @@ export class DopplerModel {
         // (the first entry carries on from the live record's end; a later one from the template's own end, which is the start of a beat)
         const b = this.buf, e = b[b.length - 1]!;
         let j = b.length - 1; while (j > 0 && e[0]! - b[j]![0]! < 0.1) j--;
-        const over = sy.x == null ? 0 : sy.x - tp.L;
+        const over = sy.x == null ? 0 : sy.x - tp.L, looped = sy.x != null;
         sy.x = this.enter(sy.x == null ? tp.live : 0, e[1]!, b[j]![1]!, sy.x != null) + over;
+        // (a template run to its end starts the next beat: its looped start is a beat start)
+        if (looped) this.beat(sy.t);
       }
+      const xPrev = sy.x;
       sy.x += h; sy.age += h;
+      for (let q = 1; q < tp.mk.length - 1; q++) if (xPrev < tp.mk[q]! && tp.mk[q]! <= sy.x) this.beat(sy.t);
       this.buf.push([sy.t, this.replayAt(sy.x, 1), tp.hasPair ? this.replayAt(sy.x, 2) : NaN]);
     }
   }
@@ -869,7 +881,7 @@ export class DopplerModel {
     if (wl && (wl.sgn !== sgn || wl.pts[0][0] < edge)) wl.out = true;
     if (!wl || (wl.out && wl.alpha <= 0)) {
       wl = this.wl = null;
-      const pts = hvWaves(this.buf, tNow - sweep, tNow, sgn);
+      const pts = hvWaves(this.buf, tNow - sweep, tNow, sgn, this.bMarks);
       if (pts && pts[0][0] >= edge) wl = this.wl = { pts, sgn, alpha: 0, out: false };
     }
     if (!wl) return;

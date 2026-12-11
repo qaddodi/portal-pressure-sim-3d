@@ -534,7 +534,7 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'two-inflows/path-pvtgrid': 'Does the arterial buffer treat the clot?',
   'two-inflows/path-pvtgrid-2': 'His permanent risk factor calls for long-term anticoagulation',
   'variceal-bleed/path-2': 'Child–Pugh C 10 and the preemptive TIPS criteria',
-  'variceal-bleed/path2-2': 'Where does the algorithm send bleeding that banding does not control?',
+  'variceal-bleed/path2-2': 'Where next when banding does not control the bleeding?',
 };
 
 /** What a later part shows on the figure that the part before it does not, by "deck/part id"

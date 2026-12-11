@@ -53,7 +53,7 @@ export interface SlideFigure {
 /** The slide at `stop` of a deck, on a screen, with a pressure unit on every reading (as a slide's labels carry it). Null for a view that is not the body figure. */
 export function slideFigure(deckId: string, stops: DeckStops, stop: number, screen: AnyScreen, opts: { unit?: string; organNames?: boolean; stents?: StentView; drawn?: (v: { kind: string; id?: string }) => boolean } = {}): SlideFigure | null {
   const vp = ALL_SCREENS[screen], s = stops[stop]!;
-  const pos = { stop, beat: s.kind === 'slide' && (s.slide.vignette || s.slide.question) ? 1 : 0 };
+  const pos = { stop, beat: s.kind === 'slide' && (s.slide.vignette || s.slide.question || (s.slide as { interact?: unknown }).interact) ? 1 : 0 };
   const v = viewAt(stops, pos, lastSlideShot(stops));
   if (s.kind === 'slide' && s.slide.scene && s.slide.scene.view !== 'body') return null;
   const needs = [{ id: v.words, slot: 'words' as const, h: v.words === 'title' ? 420 : 300 }, ...(v.data ? [{ id: v.data, slot: 'data' as const, h: 230 }] : [])];
