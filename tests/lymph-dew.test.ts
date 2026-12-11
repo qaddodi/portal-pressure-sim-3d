@@ -38,7 +38,7 @@ import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { DISC_R, inletRadius } from '../src/scene/lobule/widths.ts';
 import { lobClipUniforms } from '../src/scene/lobule/plate.ts';
 import { block, shaderText } from './shader-text.ts';
-import { CROSSING, CROSSING_HALF_PX, GL_PROGRAMS, GLOW, GLOW_AP, GLOW_IN, LIVER_DEW_PX, LiverWeep, RUNNERS, beadNow, facing, glowAP, glowBand, glowUp, liverDew, meshOutline, trailNow, weepingEdge } from '../src/scene/disease/weep.ts';
+import { CROSSING, CROSSING_HALF_PX, GL_PROGRAMS, LIVER_DEW_PX, LiverWeep, RUNNERS, beadNow, facing, liverDew, meshOutline, trailNow, weepingEdge } from '../src/scene/disease/weep.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 import { D_SMALL } from '../src/ui/motion.ts';
@@ -364,21 +364,10 @@ test('the weeping lies on the liver\'s surface, not on a plane through it: each 
       assert.ok(dy < 0 && Math.abs(dx) < 0.35 * -dy, `yaw ${yaw} pitch ${pitch}: drop ${i} runs ${dx.toFixed(1)}, ${dy.toFixed(1)} on screen, not down`);
     });
   }
-  const vs = shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew')!.vs), gvs = shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew glow')!.vs);
+  const vs = shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew')!.vs);
   assert.ok(vs.includes('vec4 mv = modelViewMatrix * vec4(c, 1.0);') && vs.includes('vA *= dewFacing(aN, mv);'), 'the drop is placed in 3D and fades as it turns away');
-  assert.ok(gvs.includes('modelViewMatrix * vec4(position, 1.0)') && !gvs.includes('mv.xy +='), 'the glow is the liver\'s own surface, nothing pushed across the screen');
 });
 
-test('the glow is a light round the lower edge (his pick 1, then "needs to spread in the Z axis of the liver depth and also fade anterioposteriorly", 11 Dec): whole 4 px in, gone 16 px in, whole at the front, an eighth at the back, faded upward to nothing 157 px over the lowest point', () => {
-  assert.equal(glowBand(0), GLOW.alpha); assert.equal(glowBand(GLOW_IN.full), GLOW.alpha); assert.equal(glowBand(GLOW_IN.end), 0);
-  for (let x = 0; x < GLOW_IN.end; x += 0.25) assert.ok(Math.abs(glowBand(x + 0.25) - glowBand(x)) < 0.02, `smooth across at ${x} px`);
-  assert.equal(glowAP(GLOW_AP.half), 1); assert.equal(glowAP(-GLOW_AP.half), GLOW_AP.back);
-  for (let z = -GLOW_AP.half - 2; z < GLOW_AP.half + 2; z += 0.5) assert.ok(glowAP(z + 0.5) >= glowAP(z) && glowAP(z + 0.5) - glowAP(z) < 0.1, `front to back at ${z} px`);
-  let last = Infinity;
-  for (let h = GLOW.full; h <= GLOW.none + 10; h += 5) { const a = glowUp(h); assert.ok(a <= last + 1e-12, 'fades upward'); last = a; }
-  assert.equal(glowUp(GLOW.none), 0);
-  assert.ok(Math.abs(glowUp(GLOW.mid) - 0.6) < 1e-9, '0.6 at the mask\'s middle stop');
-});
 
 test('every runner\'s wet trail is a soft streak: it fades in where the drop hung, fades out into the drop and fades across its width to nothing, as heavy and as wide as the old line', () => {
   const runs = liverDew(P, weepingEdge(P, meshOutline(I, RD))).filter((b) => b.run > 0), px = LIVER_DEW_PX / 2.3;
@@ -490,12 +479,12 @@ test('the drop is the picked mock\'s, laid over what lies under it: the straw ti
   assert.ok(g.indexOf('* 0.3200') < g.indexOf('* 0.4500') && g.indexOf('* 0.4500') < g.indexOf('vec3(1.0), hm') && g.indexOf('vec3(1.0), hm') < g.indexOf('c = mix(c, ink, im)'));
 });
 
-test('the trail, the glow and the wash: the trail is the drops\' own straw ("the trails should be similar color as the drops"), the glow and the wash keep the approved mock\'s tokens', () => {
+test('the trail and the wash: the trail is the drops\' own straw ("the trails should be similar color as the drops"), the wash keeps the approved mock\'s token', () => {
   const hex = (c: readonly number[]) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
   for (const look of LOOK_IDS) {
     const c = dewColours(look);
     assert.deepEqual(c.trail, c.straw, `${look}: the trail is the drops' straw`);
-    assert.deepEqual([hex(c.glow), hex(c.wash)], ['#DDEFC8', '#96BA8C'], look);
+    assert.equal(hex(c.wash), '#96BA8C', look);
   }
   // (whole, at its middle, the trail tints what is under it about as much as the drop's plain middle does)
   assert.ok(Math.abs(TRAIL.a - DROP.tint) <= 0.02);
@@ -650,12 +639,10 @@ test('the lobule\'s drops are never under 2 pt on screen, laid on softly: close 
   assert.ok(over >= 40, `${over} overflowing slides`);
 });
 
-test('the draw orders: the lobule\'s wash over the cells and under the marks, its dew over the unit\'s outline; the liver\'s glow between its fill and its line, its dew after the gut and before the pool', () => {
+test('the draw orders: the lobule\'s wash over the cells and under the marks, its dew over the unit\'s outline; the liver\'s dew after the gut and before the pool', () => {
   assert.ok(ORDER.lobuleWash > ORDER.lobuleCellPlate && ORDER.lobuleWash < ORDER.lobuleMarks);
   assert.ok(ORDER.lobuleDew > ORDER.lobuleUnit && ORDER.lobuleDew < ORDER.lobuleMark);
   assert.ok(ORDER.lobuleDewTrail > ORDER.lobuleUnit && ORDER.lobuleDewTrail < ORDER.lobuleDew, 'the lobule\'s trails over the unit\'s outline, under its drops');
-  const liver = organOrder(ORGAN_ORDER.indexOf('liver'));
-  assert.ok(ORDER.liverWeepGlow > liver + 0.5 && ORDER.liverWeepGlow < liver + 1, 'after the fill and the seat, before the line');
   const gut = Math.max(...Object.values(GUT_RENDER).map((r) => r.ink));
   assert.ok(ORDER.liverWeepTrail > gut && ORDER.liverWeep > ORDER.liverWeepTrail && ORDER.liverWeep < ORDER.pool);
 });
@@ -665,7 +652,7 @@ test('the liver\'s weeping runs with the flow, holds still when paused, eases wh
   weep.bind(geo);
   dewMotion.still = false;
   weep.step(0, 1, 1, 1, 1, I4);
-  assert.equal(weep.drawn.dew && weep.drawn.glow, true);
+  assert.equal(weep.drawn.dew && weep.drawn.trail, true);
   for (let t = 16; t <= 1600; t += 16) weep.step(t, 1, 1, 1, 1, I4);
   const ran = weep.cycle.turn;
   assert.ok(Math.abs(ran - 1.6 / 14) < 0.01, `a turn every 14 s (${ran})`);
@@ -682,9 +669,9 @@ test('the liver\'s weeping runs with the flow, holds still when paused, eases wh
   assert.equal(weep.cycle.turn, held, 'Reduce Motion: still');
   dewMotion.still = false;
   weep.step(t, 1, 1, 0, 1, I4);
-  assert.deepEqual(weep.drawn, { dew: false, trail: false, glow: false }, 'the figure dimmed away: nothing drawn');
+  assert.deepEqual(weep.drawn, { dew: false, trail: false }, 'the figure dimmed away: nothing drawn');
   weep.step(t + 16, 0, 1, 1, 1, I4);
-  assert.deepEqual(weep.drawn, { dew: false, trail: false, glow: false }, 'no overflow: nothing drawn');
+  assert.deepEqual(weep.drawn, { dew: false, trail: false }, 'no overflow: nothing drawn');
 });
 
 test('free play weeps as the patient does: a decompensated liver shows its dew and glow with no talk and no slide, on the page\'s organs; a healthy one none; the lobule the same', async () => {
@@ -700,62 +687,20 @@ test('free play weeps as the patient does: a decompensated liver shows its dew a
   const sick = await run('cirr-decomp');
   assert.ok(sick.over > 0.1, `the preset's liver overflows (${sick.over.toFixed(3)} mL/min)`);
   assert.ok(sick.bound, 'laid on the page\'s liver');
-  assert.ok(sick.drawn.dew && sick.drawn.glow, `free play draws the dew and the glow (${JSON.stringify(sick.drawn)})`);
+  assert.ok(sick.drawn.dew && sick.drawn.trail, `free play draws the dew and its trails (${JSON.stringify(sick.drawn)})`);
   assert.ok(Math.abs(sick.lobule - weepAmount(sick.over)) < 1e-9 && sick.lobule > 0.5, `and the lobule weeps as much (${sick.lobule.toFixed(2)})`);
   const well = await run('healthy');
-  assert.deepEqual(well.drawn, { dew: false, trail: false, glow: false }, 'a healthy liver does not weep');
+  assert.deepEqual(well.drawn, { dew: false, trail: false }, 'a healthy liver does not weep');
   assert.equal(well.lobule, 0);
 });
 
-// His "radiating lines" off the liver's lower edge (10 Dec 2026, twice), "still the glow is strandy", and on 11 Dec a fan of rays as ascites starts to form: each time the glow,
-// a strip of its own laid along the edge, whose slices crossed wherever the edge bent tightly on the screen (turned, from below, on the scarred rim). His "think of a better way to
-// do it without streaking all over the place" and his pick, "Light inside the edge": the glow is now the liver's own rim triangles drawn again, lit by their distance in from
-// the outline. Every value is a corner's, laid across one of the liver's triangles: there is no strip to fold, from any side, on any shape of the liver.
-test('the glow cannot streak: it is the liver\'s own triangles round the weeping edge, sharing its positions, lit by the organ\'s own distance in from the outline', () => {
-  for (const c of [0, 1]) {
-    const own = ownLiverGeometry(geo), w = new LiverWeep();
-    w.bind(own);
-    const pa = own.getAttribute('position') as BufferAttribute, In = own.index!.array;
-    const shape = new LiverShape({ array: pa.array as Float32Array, get needsUpdate() { return false; }, set needsUpdate(v: boolean) { pa.needsUpdate = v; } }, own.getAttribute('hullN').array, planeMap('liver'));
-    if (shape.apply(c)) computeVertexNormals(own);
-    w.step(0, 1, 1, 1, 1, new Matrix4());
-    const { index, share, position, rimD: rd } = w.glowParts();
-    assert.equal(position, pa, `cirrhosis ${c}: the liver's own position buffer, so the scarring carries it`);
-    const tris = new Set<string>();
-    for (let t = 0; t + 2 < In.length; t += 3) tris.add(`${In[t]},${In[t + 1]},${In[t + 2]}`);
-    assert.ok(index.length > 300, `${index.length / 3} triangles`);
-    for (let t = 0; t + 2 < index.length; t += 3) {
-      const [a, b, d] = [index[t]!, index[t + 1]!, index[t + 2]!];
-      assert.ok(tris.has(`${a},${b},${d}`), 'a triangle of the liver, as it is');
-      assert.ok(Math.min(rd[a]!, rd[b]!, rd[d]!) < 1, 'in the rim strip');
-    }
-    // (the share: the mock's at the edge's lowest stretch, nothing high on the liver, and never a jump between two neighbours on the rim)
-    const E = weepingEdge(P, meshOutline(I, RD)), lowY = Math.min(...E.map((v) => P[v * 3 + 1]!));
-    const lowest = E.reduce((m, v) => (P[v * 3 + 1]! < P[m * 3 + 1]! ? v : m));
-    assert.ok(Math.abs(share[lowest]! - glowUp(0) * glowAP(0)) < 0.02, `the mock's share at the lowest point, at the rim's own depth (${share[lowest]})`);
-    for (let v = 0; v < share.length; v++) if ((P[v * 3 + 1]! - lowY) / LIVER_DEW_PX - GLOW_IN.end > GLOW.none + 1) assert.equal(share[v], 0, `vertex ${v} high on the liver`);
-    const ring = meshOutline(I, RD);
-    for (let k = 0; k < ring.length; k++) {
-      const a = share[ring[k]!]!, b = share[ring[(k + 1) % ring.length]!]!;
-      assert.ok(Math.abs(a - b) < 0.12, `cirrhosis ${c}: rim vertices ${ring[k]}-${ring[(k + 1) % ring.length]} share ${a.toFixed(2)} and ${b.toFixed(2)}`);
-    }
-  }
-  const gvs = shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew glow')!.vs), gfs = shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew glow')!.fs);
-  assert.ok(!/attribute vec[23]/.test(gvs) && gvs.includes('vX = rimD *'), 'no corner of its own to push: its distance is the organ\'s rimD');
-  assert.ok(gfs.includes(') * vW * uGlow;'), 'its share and the weeping');
+// The liver's edge glow is gone (his "let's just get rid of the glow for weaping drops ascites from liver", 11 Dec 2026, after it streaked as a strip of its own and was
+// then painted on the liver): no glow program, no glow mesh, no glow colour.
+test('no glow on the liver\'s edge: the weeping is the dew and its trails only', () => {
+  assert.deepEqual(GL_PROGRAMS.map((p) => p.name), ['liver dew', 'liver dew trail']);
+  const w = new LiverWeep(); w.bind(geo); w.step(0, 1, 1, 1, 1, new Matrix4());
+  assert.deepEqual(Object.keys(w.drawn).sort(), ['dew', 'trail']);
+  assert.deepEqual(w.group.children.map((c) => c.name).sort(), ['liver-weep/dew', 'liver-weep/trail']);
+  assert.ok(!('liverWeepGlow' in ORDER) && !('glow' in dewColours('light')));
 });
 
-test('the glow covers the edge\'s depth: it lies on the liver\'s triangles front AND back round the lower edge, whole at the front and fading to the back; only faces toward the eye are drawn', () => {
-  const w = new LiverWeep(); w.bind(geo);
-  const { index, share } = w.glowParts();
-  let front = 0, back = 0, maxF = 0, maxB = 0;
-  for (let t = 0; t + 2 < index.length; t += 3) {
-    const [a, b, c] = [index[t]!, index[t + 1]!, index[t + 2]!];
-    const s3 = (share[a]! + share[b]! + share[c]!) / 3;
-    const cz = (P[b * 3]! - P[a * 3]!) * (P[c * 3 + 1]! - P[a * 3 + 1]!) - (P[c * 3]! - P[a * 3]!) * (P[b * 3 + 1]! - P[a * 3 + 1]!);
-    if (cz > 0) { front++; maxF = Math.max(maxF, s3); } else { back++; maxB = Math.max(maxB, s3); }
-  }
-  assert.ok(front > 200 && back > 200, `front ${front}, back ${back} triangles`);
-  assert.ok(maxF > 0.8 && maxB < 0.65 * maxF, `whole at the front (${maxF.toFixed(2)}), faded at the back (${maxB.toFixed(2)})`);
-  assert.ok(shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew glow')!.fs).includes('if (!gl_FrontFacing ||'), 'only faces toward the eye');
-});

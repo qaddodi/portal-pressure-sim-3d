@@ -1,11 +1,8 @@
 // The liver weeping lymph (Mohammad 8 Dec 2026, mock v5: "I like v5", then "build it on the real thing and make it integrate well"; docs/approved/lymph-dew.md; the bead, its cycle
-// and its colours are dew.ts). Three parts, laid as the mock laid them on the app's own frame of the Ascites talk's fill slide, in its pixels of that frame (LIVER_DEW_PX):
-//   the glow: a faint pale green light just INSIDE the liver's lower edge, faded upwards (full under the lowest point, 0.6 a little above it, nothing a third of the way up
-//     the liver). His words: "I like the edges of the liver glow slightly", then "the glow not as prominent and more faded upwards", then (11 Dec, after a strip drawn along
-//     the edge streaked three times) "the whole point was to glow the edge of the bottom edge of the liver a little bit", and his pick of option 1, "Light inside the edge".
-//     It is painted on the liver's own triangles of its rim strip (GLOW_VS), by each one's distance in from the outline, so it lies on the liver from every side and cannot
-//     streak: there is no strip of its own to fold. Drawn after the liver's fill and before its line, so the edge stays one crisp line over it;
-//   the dew: up to a hundred tries of fine beads in a band just inside that edge (22 px deep, denser and larger toward the edge), none on a vessel;
+// and its colours are dew.ts). Two parts, laid as the mock laid them on the app's own frame of the Ascites talk's fill slide, in its pixels of that frame (LIVER_DEW_PX):
+// (There was a third, a faint glow along the liver's lower edge. It streaked as a strip of its own, was then painted on the liver's own triangles, and on 11 Dec he
+// asked for it to go: "let's just get rid of the glow for weaping drops ascites from liver". It is gone, its program with it.)
+//   the dew: up to a hundred tries of fine beads in a band just inside the liver's lower edge (22 px deep, denser and larger toward the edge), none on a vessel;
 //   every fine drop, once whole, seeps straight down six of its radii with the same trail and fades to nothing as it goes (his words 8 Dec 2026: "Maybe all droplets on the
 //     liver surface edge should seep down even smaller ones then disappear that way"), instead of fading in place;
 //   the runners: five heavy drops at the lowest stretches that sag, let go and run down 40 to 64 px with a faint wet trail, a soft streak with no hard edge anywhere: it
@@ -16,18 +13,16 @@
 // It shows wherever the engine's lymph overflows at the liver: free play and every talk, every device (his "No dew" on free play, 9 Dec 2026).
 // ON THE SURFACE (his "right now when i rotate the view they seem inside on a flat plane", 10 Dec 2026). Root cause: every part was laid in the outline's own plane, x and y
 // only: each drop sat at its rim vertex's depth (z about 0, the liver's middle) while the front surface there is 0.03 to 0.16 in front of it, its quad lay flat in that plane,
-// and the glow was ONE flat sheet at the edge's mean depth. Face on the plane and the surface look the same; turned, the plane showed through. Now each drop is laid where its
+// and the glow (since removed) was ONE flat sheet at the edge's mean depth. Face on the plane and the surface look the same; turned, the plane showed through. Now each drop is laid where its
 // place in the outline meets the liver's FRONT surface (frontSurface: the triangle it lands on and where in it, so the scarring's reshape carries it), sits on that surface
 // (its centre one radius out along the surface normal), is drawn facing the camera (a bead is round from every side) and, as a runner does, goes straight down from there
-// (downOn: down the surface drew streaks, 10 Dec). The glow is painted on the liver's own rim triangles (see above). Who is over
+// (downOn: down the surface drew streaks, 10 Dec). Who is over
 // whom between organs stays the figure's layer stack (scene/compositor.ts ORDER: the drops run down over the bowel, as approved); what hides a part behind the liver itself is
-// which way its surface faces: each drop fades out as its place turns past the liver's horizon (FACE_FADE), over a few degrees, never at once; the glow lies on the liver's
-// own triangles round its lower edge, front and back, and draws only those facing the eye.
+// which way its surface faces: each drop fades out as its place turns past the liver's horizon (FACE_FADE), over a few degrees, never at once.
 // (Checked 10 Dec from 14 angles against rays through the mesh: no drop the liver hides is drawn over 0.05, the liver being convex enough where the drops are.)
 import { BufferGeometry, Color, CustomBlending, DoubleSide, Float32BufferAttribute, Group, Matrix4, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Vector2, Vector4 } from 'three';
 import type { BufferAttribute } from 'three';
 import { ORDER } from '../compositor.ts';
-import { rimDistance } from '../organs/contour.ts';
 import { gate } from '../gate.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import { D_SMALL } from '../../ui/motion.ts';
@@ -43,19 +38,8 @@ type P3 = [number, number, number];
 /** One pixel of the mock's liver frame, in the liver mesh's own units: the frame's liver ran 396 px from its leftmost point to its lobe's tip and 308 px from its top to its lowest
  *  point; the scarred, shrunk liver of the fill slide's end is that size in these units (tests/lymph-dew.test.ts measures it). */
 export const LIVER_DEW_PX = 0.0036;
-/** The mock's band of fine dew inside the edge (px), its glow line's width and blur (px) and opacity, and its fade upward: full 18 px under the lowest point, 0.6 at 43 px over it,
- *  nothing at 157 px over it (the mask's stops at 425, 364 and 250 against the lowest point at 407). */
+/** The mock's band of fine dew inside the edge (px). */
 export const DEW_BAND_PX = 22;
-export const GLOW = { alpha: 0.32, full: -18, mid: 43, midA: 0.6, none: 157 } as const;
-/** The glow's band in from the edge (px, in the outline's plane): whole for `full` px and gone by `end`. The rounded rim of the liver lies within a few px of its outline in
- *  that plane, front and back, so the band covers the edge's whole thickness as the liver turns (his "needs to spread in the Z axis of the liver depth", 11 Dec) and runs
- *  on in over the front and the back surfaces. */
-export const GLOW_IN = { full: 4, end: 16 } as const;
-/** Front to back (his "and also fade anterioposteriorly"): whole at the front of the edge, `back` of itself at the back; the depth over which it goes, each side of the
- *  rim's own depth, in px. */
-export const GLOW_AP = { back: 0.12, half: 10 } as const;
-/** How far the glow runs in from each end of the weeping edge before it is whole (px). */
-const GLOW_END_PX = 20;
 /** The five runners: where along the edge they hang (the share of its length from the lobe's tip, at the mock's points 25, 21, 8, 4 and 33 of its 669 px), how far they run (px) and
  *  their delay in the mock's loop (s). */
 export const RUNNERS: readonly { at: number; L: number; d: number }[] = [
@@ -276,21 +260,6 @@ export function liverDew(pos: ArrayLike<number>, edge: readonly number[]): Liver
   return beads;
 }
 
-/** The glow's fade upward (GLOW_FS's twin): its share `hPx` mock pixels over the weeping edge's lowest point. */
-export function glowUp(hPx: number): number {
-  return hPx < GLOW.full ? 1 : hPx < GLOW.mid ? 1 + (GLOW.midA - 1) * (hPx - GLOW.full) / (GLOW.mid - GLOW.full)
-    : GLOW.midA * (1 - Math.min(1, Math.max(0, (hPx - GLOW.mid) / (GLOW.none - GLOW.mid))));
-}
-/** The glow across its band (GLOW_FS's twin): its opacity `xPx` mock pixels in from the outline, at full weeping and full share. */
-export function glowBand(xPx: number): number {
-  const t = Math.min(1, Math.max(0, (xPx - GLOW_IN.full) / (GLOW_IN.end - GLOW_IN.full)));
-  return GLOW.alpha * (1 - t * t * (3 - 2 * t));
-}
-/** The glow's share front to back: `dzPx` px in front of (+) or behind (-) the rim's depth at the edge nearest it. */
-export function glowAP(dzPx: number): number {
-  const t = Math.min(1, Math.max(0, (dzPx + GLOW_AP.half) / (2 * GLOW_AP.half)));
-  return GLOW_AP.back + (1 - GLOW_AP.back) * t * t * (3 - 2 * t);
-}
 /** A drop's wet trail at the cycle's `turn` (the JS twin of TRAIL_VS's life): how much of its path is drawn (0..1), the path's length (the liver's units) and its opacity. A
  *  runner's path is its run; a fine drop's is its seep, DRIP_R of its radii straight down, drawn to the drop and fading with it. Under Reduce Motion there is none. */
 export function trailNow(b: LiverBead, turn: number, amount: number, still: number): { len: number; L: number; a: number } {
@@ -453,37 +422,10 @@ void main() {
   if (a < 0.002) discard;
   gl_FragColor = vec4(uTrail * a, a);
 }`;
-// The glow: the liver's own triangles round the weeping edge (front, rounded rim and back, within GLOW_IN.end of the outline in its plane) drawn again, lit by each corner's
-// distance in from the outline (rimD: contour.ts rimDistance, a smooth field, 0 on the outline and 1 at GLOW_IN.end in) and its share (aW: the fade upward of the stretch of
-// edge it lies on, the edge's two ends eased in, and front to back, GLOW_AP). Every value is a corner's, laid across the liver's own triangle, so nothing can fold or fan.
-const GLOW_VS = /* glsl */ `
-attribute float rimD;
-attribute float aW;
-varying float vX;
-varying float vW;
-void main() {
-  vX = rimD * ${glslNum(GLOW_IN.end)};
-  vW = aW;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-}`;
-const GLOW_FS = /* glsl */ `
-uniform float uGlow;
-uniform vec3 uGlowC;
-varying float vX;
-varying float vW;
-${FADE_GLSL}
-void main() {
-  // (the liver's back faces are never drawn, nor its glow's)
-  if (!gl_FrontFacing || uGlow < 0.002 || vW < 0.002 || fadedOut()) discard;
-  float a = ${glslNum(GLOW.alpha)} * (1.0 - smoothstep(${glslNum(GLOW_IN.full)}, ${glslNum(GLOW_IN.end)}, vX)) * vW * uGlow;
-  if (a < 0.002) discard;
-  gl_FragColor = vec4(uGlowC * a, a);
-}`;
 /** The programs, for the GLSL compile test (src/debug/gl-auto.ts reads GL_PROGRAMS). */
 export const GL_PROGRAMS = [
   { name: 'liver dew', vs: DEW_VS, fs: DEW_FS },
   { name: 'liver dew trail', vs: TRAIL_VS, fs: TRAIL_FS },
-  { name: 'liver dew glow', vs: GLOW_VS, fs: GLOW_FS },
 ] as const;
 
 /** The liver's weeping: three meshes in its group. `bind` once the liver is built; `step` each frame; true while anything moves. */
@@ -494,7 +436,6 @@ export class LiverWeep {
   private trail: Mesh | null = null;
   /** each drop's trail strip in the trail mesh: its first vertex and how many */
   private trailFrom: [number, number][] = [];
-  private glow: Mesh | null = null;
   private pos: BufferAttribute | null = null;
   private nrm: BufferAttribute | null = null;
   private index: ArrayLike<number> = [];
@@ -513,19 +454,17 @@ export class LiverWeep {
   private fade: { value: number } = { value: 1 };
   private readonly uDew: Record<string, { value: unknown }>;
   private readonly uTrail: Record<string, { value: unknown }>;
-  private readonly uGlow: Record<string, { value: unknown }>;
   constructor() {
     this.group.name = 'liver-weep'; this.group.matrixAutoUpdate = false;
     const life = () => ({ uT: { value: 0 }, uStill: { value: 0 }, uAmt: { value: 0 }, uOn: { value: 0 } });
     this.uDew = { ...life(), uPeak: { value: DEW_PEAK }, ...dewDropUniforms() };
     this.uTrail = { ...life(), uPx: { value: LIVER_DEW_PX }, uTrail: { value: new Color() } };
-    this.uGlow = { uGlow: { value: 0 }, uGlowC: { value: new Color() } };
   }
   get bound(): boolean { return this.pos !== null; }
   /** Where the cycle stands (0..1 of a turn) and how far Reduce Motion holds it still (0..1). */
   get cycle(): { turn: number; still: number } { return { turn: this.turn, still: Number.isNaN(this.stillK) ? 0 : this.stillK }; }
-  /** Whether the dew, its trails and its glow are drawn now. */
-  get drawn(): { dew: boolean; trail: boolean; glow: boolean } { return { dew: !!this.dew?.visible, trail: !!this.trail?.visible, glow: !!this.glow?.visible }; }
+  /** Whether the dew and its trails are drawn now. */
+  get drawn(): { dew: boolean; trail: boolean } { return { dew: !!this.dew?.visible, trail: !!this.trail?.visible }; }
   /** Each bead's centre at rest now (the liver's units, on its surface): what the dew's program reads (for the tests and the node pictures). */
   anchors(): P3[] {
     const C = this.dew?.geometry.getAttribute('aC');
@@ -537,18 +476,11 @@ export class LiverWeep {
     if (!pos) return [];
     return this.places.map((pl, i) => ({ p: surfaceAt(pos.array as ArrayLike<number>, null, this.index, pl).p, n: this.ways[i]!.n, d: this.ways[i]!.d, side: this.ways[i]!.side }));
   }
-  /** The glow's triangles (corner indices into the liver's geometry, three a triangle) and each liver vertex's share of it (0 where it is not drawn). */
-  glowParts(): { index: ArrayLike<number>; share: ArrayLike<number>; rimD: ArrayLike<number>; position: BufferAttribute | null } {
-    const g = this.glow?.geometry;
-    return g ? { index: g.index!.array, share: g.getAttribute('aW').array, rimD: g.getAttribute('rimD').array, position: g.getAttribute('position') as BufferAttribute }
-      : { index: [], share: [], rimD: [], position: null };
-  }
-
   /** Lays the weeping on the liver's geometry (its rest shape: the liver is built at rest); `fade` is the liver's own dissolve uniform, so the weeping goes with the liver on the dive. */
   bind(geometry: BufferGeometry, fade: { value: number } = { value: 1 }): void {
     if (this.pos) return;
     this.fade = fade;
-    this.uDew.fade = fade; this.uTrail.fade = fade; this.uGlow.fade = fade;
+    this.uDew.fade = fade; this.uTrail.fade = fade;
     const pos = geometry.getAttribute('position') as BufferAttribute, idx = geometry.index, ring = geometry.getAttribute('ringD');
     if (!idx || !ring) return;
     const P = pos.array as ArrayLike<number>;
@@ -601,59 +533,19 @@ export class LiverWeep {
     tg.setIndex(ti);
     this.trail = new Mesh(tg, new ShaderMaterial({ name: 'liver dew trail', vertexShader: TRAIL_VS, fragmentShader: TRAIL_FS, uniforms: this.uTrail, ...WEEP_FLAGS }));
     this.trail.name = 'liver-weep/trail'; this.trail.frustumCulled = false; this.trail.renderOrder = ORDER.liverWeepTrail;
-    // the glow: the liver's own triangles round the weeping edge, sharing its position buffer (so the scarring's reshape carries it), each corner with its distance in
-    // from the outline (contour.ts rimDistance: the true distance in the outline's plane to the rim ring, a smooth field; the liver, an inflated organ, carries no rimD)
-    const reach = GLOW_IN.end * LIVER_DEW_PX, rimD = rimDistance(geometry, reach).map((d) => d / reach), share = this.glowShare(P, IX, rimD);
-    const gg = new BufferGeometry();
-    gg.setAttribute('position', pos);
-    gg.setAttribute('rimD', new Float32BufferAttribute(rimD, 1));
-    gg.setAttribute('aW', new Float32BufferAttribute(share.w, 1)); gg.setIndex(share.tris);
-    this.glow = new Mesh(gg, new ShaderMaterial({ name: 'liver dew glow', vertexShader: GLOW_VS, fragmentShader: GLOW_FS, uniforms: this.uGlow, ...WEEP_FLAGS }));
-    this.glow.name = 'liver-weep/glow'; this.glow.frustumCulled = false; this.glow.renderOrder = ORDER.liverWeepGlow;
-    for (const m of [this.glow, this.trail, this.dew]) { gate(m, 0); this.group.add(m); }
+    for (const m of [this.trail, this.dew]) { gate(m, 0); this.group.add(m); }
     this.applyLook(this.look);
     this.sync();
-  }
-
-  /** Each liver vertex's share of the glow, on the rest shape: a vertex within the band (rimD under 1) whose nearest outline is the weeping edge takes the fade upward of
-   *  the point of the edge nearest it, the ease in at the edge's two ends and its share front to back (GLOW_AP, by its depth against the rim's there); every other vertex 0.
-   *  The triangles: every one, front or back, with a corner in the band and a share (the program draws those facing the eye). */
-  private glowShare(P: ArrayLike<number>, IX: ArrayLike<number>, rimD: ArrayLike<number>): { w: Float32Array; tris: number[] } {
-    const n = P.length / 3, w = new Float32Array(n), tris: number[] = [];
-    if (!this.now) return { w, tris };
-    const e = this.now, m = e.x.length, L = e.s[m - 1]!, px = LIVER_DEW_PX;
-    let low = Infinity;
-    for (let i = 0; i < m; i++) low = Math.min(low, e.y[i]!);
-    const ease = (t: number) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
-    for (let v = 0; v < n; v++) {
-      if (rimD[v]! >= 1) continue;
-      const x = P[v * 3]!, y = P[v * 3 + 1]!;
-      let best = Infinity, at = 0, ay = 0, az = 0;
-      for (let i = 0; i + 1 < m; i++) {
-        const ax = e.x[i]!, ay0 = e.y[i]!, dx = e.x[i + 1]! - ax, dy = e.y[i + 1]! - ay0, l2 = dx * dx + dy * dy;
-        const t = l2 > 0 ? Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay0) * dy) / l2)) : 0, d = Math.hypot(x - ax - t * dx, y - ay0 - t * dy);
-        if (d < best) { best = d; at = e.s[i]! + t * (e.s[i + 1]! - e.s[i]!); ay = ay0 + t * dy; az = e.z[i]! + t * (e.z[i + 1]! - e.z[i]!); }
-      }
-      // (its nearest outline is the weeping edge: no farther from it than from the outline, give or take a pixel)
-      if (best > rimD[v]! * GLOW_IN.end * px + 1.5 * px) continue;
-      w[v] = glowUp((ay - low) / px) * ease(at / (GLOW_END_PX * px)) * ease((L - at) / (GLOW_END_PX * px)) * glowAP((P[v * 3 + 2]! - az) / px);
-    }
-    for (let t = 0; t + 2 < IX.length; t += 3) {
-      const a = IX[t]!, b = IX[t + 1]!, c = IX[t + 2]!;
-      if (Math.max(w[a]!, w[b]!, w[c]!) <= 0 || Math.min(rimD[a]!, rimD[b]!, rimD[c]!) >= 1) continue;
-      tris.push(a, b, c);
-    }
-    return { w, tris };
   }
 
   applyLook(look: LookId): void {
     this.look = look;
     const c = dewColours(look);
     setDewDrop(this.uDew, c);
-    (this.uTrail.uTrail!.value as Color).setRGB(...c.trail); (this.uGlow.uGlowC!.value as Color).setRGB(...c.glow);
+    (this.uTrail.uTrail!.value as Color).setRGB(...c.trail);
   }
 
-  /** Puts the drops and their trails where the liver's surface is now (after the scarring reshaped it); the glow rides on the liver's own position buffer. */
+  /** Puts the drops and their trails where the liver's surface is now (after the scarring reshaped it). */
   private sync(): void {
     const pos = this.pos, dew = this.dew, trail = this.trail;
     if (!pos || !dew || !trail) return;
@@ -679,16 +571,15 @@ export class LiverWeep {
   step(now: number, amount: number, on: number, dim: number, rate: number, liver: Matrix4): boolean {
     const dt = this.at < 0 ? 0 : Math.min(100, Math.max(0, now - this.at));
     this.at = now;
-    const dew = this.dew, trail = this.trail, glow = this.glow;
-    if (!dew || !trail || !glow || !this.pos) return false;
+    const dew = this.dew, trail = this.trail;
+    if (!dew || !trail || !this.pos) return false;
     // (nothing is drawn while the liver is dissolved away: the dive, the Circuit)
     const k = this.fade.value > 0.001 ? amount * on * dim : 0, shows = gate(dew, k, 0.002);
-    gate(trail, k, 0.002); gate(glow, k, 0.002);
+    gate(trail, k, 0.002);
     if (!shows) return false;
     if (this.pos.version !== this.version) this.sync();
     if (!this.group.matrix.equals(liver)) { this.group.matrix.copy(liver); this.group.matrixWorldNeedsUpdate = true; }
     for (const u of [this.uDew, this.uTrail]) { u.uAmt!.value = amount; u.uOn!.value = on * dim; }
-    this.uGlow.uGlow!.value = amount * on * dim;
     // (Reduce Motion: every bead eases whole and holds still over D_SMALL, the runners go; never in one frame)
     const goal = dewMotion.still ? 1 : 0;
     let moving = false;
@@ -701,6 +592,6 @@ export class LiverWeep {
   }
 
   dispose(): void {
-    for (const m of [this.dew, this.trail, this.glow]) if (m) { m.geometry.dispose(); (m.material as ShaderMaterial).dispose(); }
+    for (const m of [this.dew, this.trail]) if (m) { m.geometry.dispose(); (m.material as ShaderMaterial).dispose(); }
   }
 }

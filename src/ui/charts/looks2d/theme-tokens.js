@@ -216,7 +216,7 @@ export const TOKENS = {
     // the lymph weeping as cartoon dew (scene/disease/dew.ts; Mohammad 8 Dec 2026, mock v5, docs/approved/lymph-dew.md): the liver's edge glow and the lobule's wash, one
     // set for every look; the drops and their trails are clear with a hint of each look's --ascites (his pick 8 Dec 2026, "1 Medium (1.8x, 36% straw)", and his "the trails
     // should be similar color as the drops")
-    'dew-glow': '#DDEFC8', 'dew-wash': '#96BA8C',
+    'dew-wash': '#96BA8C',
     'lz-collagen': '#966828', 'lz-rbc': 'rgba(150, 18, 40, .8)',
     // sinusoid art (WebGL): cells, lymph by protein (low, mid, high), albumin
     'sv-gl-nucleus': '#844664', 'sv-gl-basement': '#967646', 'sv-gl-endothelium': '#B8B0CC', 'sv-gl-endo-sheet': '#D2CBE6', 'sv-gl-endo-edge': '#5A5082',

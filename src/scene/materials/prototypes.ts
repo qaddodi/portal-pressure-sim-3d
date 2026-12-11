@@ -61,7 +61,7 @@ export function programPrototypes(shared: CelShared): Group {
   // their shaders live in strands.ts, which the boot loads anyway, so that module stays lazy)
   add('lobule strand lines', triangle([['aN', 2], ['aS', 3], ['aC', 3]], { normal: false }),
     new ShaderMaterial({ name: 'lobule strand lines', vertexShader: STRAND_LINES_VS, fragmentShader: STRAND_LINES_FS, ...STRAND_LINES_FLAGS, uniforms: {} }));
-  // the liver's lymph weeping (disease/weep.ts: made when the liver is first bound, the first frame after the splash): the dew, the runners' trails and the glow; their geometries
+  // the liver's lymph weeping (disease/weep.ts: made when the liver is first bound, the first frame after the splash): the dew and the runners' trails; their geometries
   // carry no normal
   for (const p of WEEP_PROGRAMS) add(p.name, triangle([], { normal: false }), new ShaderMaterial({ name: p.name, vertexShader: p.vs, fragmentShader: p.fs, ...WEEP_FLAGS, uniforms: {} }));
   return root;
