@@ -9,12 +9,15 @@ import { ORDER } from '../compositor.ts';
 import { geometryFilled } from '../geometry-filled.ts';
 import { CEL_TISSUE_GLSL, FIELD_EDGE_PER_MIP } from './cel.ts';
 import { BufferGeometry, Float32BufferAttribute } from 'three';
+import {
+  CustomBlending, Matrix4, OneFactor, OneMinusSrcAlphaFactor, OrthographicCamera, Quaternion, Vector3, WebGLRenderTarget, type Camera, type WebGLRenderer,
+} from 'three';
 import { CanvasTexture, Color, LinearSRGBColorSpace, Mesh, PlaneGeometry, RepeatWrapping, LinearFilter, Texture, DataTexture, LinearMipmapLinearFilter, ShaderMaterial, Vector2 } from 'three';
 import { makeDrawTile } from './from2d/field-tile.generated.js';
 import { useTokens } from './from2d/lobule-paint.generated.js';
 import { EDGE_FADE, FADE_MID, FADE_SPAN, NEIGHBOUR_FLAT, blurWrapped, neighbourBlur, surroundGrade } from './from2d/lobule-look.generated.js';
 import { LOBULE_R } from './shots.ts';
-import { LOB_WARP_GLSL, VORONOI_RING, voronoiCells, type VoronoiCell } from './geometry.ts';
+import { LOB_WARP_GLSL, VORONOI_RING, voronoiCells, type UnitShape, type VoronoiCell } from './geometry.ts';
 import { PLATE_BOX, PLATE_Z, blankTexture } from './plate.ts';
 import { GROW_H, TAU_LO } from './growth.ts';
 import { PX_PER_R, TRACT_REACH_PX, tractRadiusPx, tractSoftPx } from './collagen-edge.ts';
@@ -507,3 +510,264 @@ export class NeighbourField {
 
   dispose(): void { this.prev?.dispose(); this.tex?.dispose(); this.mat.dispose(); this.mesh.geometry.dispose(); this.vorMat.dispose(); this.voronoi.geometry.dispose(); }
 }
+
+// ---- the neighbours in soft focus (docs/approved/lobule-units.md, "Soft focus", Mohammad 11 Dec 2026: "let's do it C for all") -----------------------------------------
+// The lobule in focus is drawn once more, flat from straight above, into a picture of its own (twice: its body, and its portal tracts alone), and that picture is laid in every
+// lobule of the lattice round it over the blurred field. What the unit in focus (Classic, Portal, Acinus) holds is laid whole and sharp, so the whole triangle or diamond is detailed,
+// central veins included; outside it the copies fade and blur with their distance from the unit's edge (nothing is drawn past SOFT_REACH) into the field. Every portal tract is
+// laid whole from ONE of the three lobules that share its corner (the one that sees it as its corner 0 or 3), so a tract is never three different wedges. One draw for all of it;
+// the pictures are drawn again only when the lobule's picture changes (never for the flow's marks, which the copies leave out) or the zoom moves a sixth, at most every
+// COPY_EVERY_MS, the body one frame and the tracts the next.
+/** The lattice reach of the copies (rings of neighbours round the lobule in focus). */
+export const COPY_RING = 3;
+/** The copies' ease in and out (ms): they crossfade from the blurred field and between units, never pop. */
+export const COPY_EASE_MS = 350;
+/** The pictures are drawn again at most this often while the lobule changes (ms), and once more when it settles. */
+export const COPY_EVERY_MS = 250;
+/** The pictures' side in device px is the lobule's own on the screen (2 PLATE_BOX radii), within these. */
+export const COPY_MIN_PX = 512, COPY_MAX_PX = 2048;
+/** A zoom that changes the lobule's size on the screen by more than this share draws the pictures again (at their new size). */
+export const COPY_RESCALE = 0.15;
+/** Soft focus (his pick C, mocked at 370 px to a lobule radius: whole to 70 px outside the unit's edge, gone at 500, a blur of 3 px growing to 24): the distances are lobule radii
+ *  outside the unit's edge, the blur is the Gaussian's sigma in lobule radii. */
+export const SOFT_FULL = 0.19, SOFT_REACH = 1.35;
+export const SOFT_BLUR_EDGE = 0.0081, SOFT_BLUR_FAR = 0.0568, SOFT_BLUR_EDGE_SPAN = 0.1, SOFT_BLUR_SPAN = 1.16;
+/** How far a portal tract's whole picture reaches from its corner (lobule radii): the triad's vessels lie within TRIAD_D and their own radius of it. */
+export const COPY_TRIAD_R = 0.2;
+/** The copies' plane reaches this far from the lobule's centre (lobule radii): the farthest corner of any unit (the portal lobule's, at sqrt 3) and the soft focus's reach past it. */
+export const COPY_HALF = Math.sqrt(3) + SOFT_REACH + 0.35;
+const SQ3 = Math.sqrt(3);
+/** The lattice (q, r) of a centre (plate units). */
+export const latticeOf = (x: number, y: number): [number, number] => { const q = Math.round(x / 1.5) || 0; return [q, Math.round(y / SQ3 - q / 2) || 0]; };
+/** Who lays the portal tract at corner k (0..5) of the lobule centred at c whole: the lobule that sees that corner as its corner 0 (even corners) or 3 (odd ones). */
+export function tractOwner(c: readonly [number, number], k: number): [number, number] {
+  const a = (k * Math.PI) / 3, v: [number, number] = [c[0] + Math.cos(a), c[1] + Math.sin(a)];
+  return (((k % 2) + 2) % 2) === 0 ? [v[0] - 1, v[1]] : [v[0] + 1, v[1]];
+}
+/**
+ * The soft focus at distance d (lobule radii) outside a unit's edge: how much of the copy shows, and its blur (sigma, lobule radii).
+ * The same curves the shader holds (tests/lobule-copies.test.ts).
+ */
+export function softFocus(d: number): { alpha: number; sigma: number } {
+  const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  return { alpha: 1 - sm(SOFT_FULL, SOFT_REACH, d), sigma: SOFT_BLUR_EDGE * sm(0, SOFT_BLUR_EDGE_SPAN, d) + SOFT_BLUR_FAR * sm(0, SOFT_BLUR_SPAN, d) };
+}
+
+export const LOBULE_COPIES_VS = /* glsl */ `
+varying vec2 vLob;
+void main() {
+  vLob = vec2(position.x, -position.y) / ${LOBULE_R.toFixed(4)};
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+export const LOBULE_COPIES_FS = /* glsl */ `
+uniform sampler2D uBody;    // the lobule drawn flat without its portal tracts (premultiplied)
+uniform sampler2D uTract;   // its portal tracts alone
+uniform vec2 uPoly[12];     // the unit's corners: the one going out (0 to 5), the one coming in (6 to 11), lobule radii, y down
+uniform vec2 uN;            // how many corners each has
+uniform vec2 uK;            // how much of each shows (eased): the copies are drawn when either does
+uniform float fade;         // the lobule's ground fade (one-fade.ts)
+varying vec2 vLob;
+const float SQ3 = 1.7320508;
+const float PB2 = ${(2 * PLATE_BOX).toFixed(4)};
+vec2 axRound(vec2 p) {
+  float q = p.x / 1.5, r = p.y / SQ3 - q * 0.5;
+  vec3 c = vec3(q, r, -q - r), rc = floor(c + 0.5), d = abs(rc - c);
+  if (d.x > d.y && d.x > d.z) rc.x = -rc.y - rc.z; else if (d.y > d.z) rc.y = -rc.x - rc.z;
+  return rc.xy;
+}
+vec2 centreOf(vec2 qr) { return vec2(1.5 * qr.x, SQ3 * (qr.y + 0.5 * qr.x)); }
+// a plate offset from a lobule's centre (y down) to the picture's uv (drawn from above over the plate box, y up)
+vec2 picUv(vec2 o) { return vec2(o.x, -o.y) / PB2 + 0.5; }
+// the soft focus about one unit (softFocus in field.ts): x how much of the copy shows, y its blur (sigma, lobule radii), z 1 where the point lies inside the unit
+vec3 unitFocus(int base, float n, vec2 p) {
+  float lo = 1.0, hi = -1.0, dmin = 1e9;
+  for (int i = 0; i < 6; i++) {
+    if (float(i) >= n) break;
+    vec2 a = uPoly[base + i], b = uPoly[base + (i + 1 < 6 && float(i + 1) < n ? i + 1 : 0)], e = b - a;
+    float s = e.x * (p.y - a.y) - e.y * (p.x - a.x);
+    lo = min(lo, s); hi = max(hi, s);
+    dmin = min(dmin, length(p - a - e * clamp(dot(p - a, e) / dot(e, e), 0.0, 1.0)));
+  }
+  float inside = (lo >= 0.0 || hi <= 0.0) ? 1.0 : 0.0;
+  float d = dmin * (1.0 - inside);
+  float al = 1.0 - smoothstep(${SOFT_FULL.toFixed(3)}, ${SOFT_REACH.toFixed(3)}, d);
+  float sg = ${SOFT_BLUR_EDGE.toFixed(4)} * smoothstep(0.0, ${SOFT_BLUR_EDGE_SPAN.toFixed(3)}, d) + ${SOFT_BLUR_FAR.toFixed(4)} * smoothstep(0.0, ${SOFT_BLUR_SPAN.toFixed(3)}, d);
+  return vec3(al, sg, inside);
+}
+// the picture at a plate offset: one read where sharp, four spread over the blur's width where blurred (a mip level alone shows its texels' squares)
+vec4 pic(sampler2D t, vec2 o, vec2 gx, vec2 gy, float sc, float f) {
+  if (sc <= 1.0) return textureGrad(t, picUv(o), gx, gy);
+  vec2 h = vec2(0.3 * f, 0.3 * f), g1 = gx * sc, g2 = gy * sc;
+  vec2 u = picUv(o);
+  return 0.25 * (textureGrad(t, u + h, g1, g2) + textureGrad(t, u - h, g1, g2) + textureGrad(t, u + vec2(h.x, -h.y), g1, g2) + textureGrad(t, u + vec2(-h.x, h.y), g1, g2));
+}
+void main() {
+  // the picture's derivatives, taken here before any discard (after one they are undefined on Apple GPUs) and from the plate point, which runs on across the cells' seams
+  // (the picture's uv jumps there, and an implicit level would read the smallest mip in a line along every seam); a sample's blur scales them
+  vec2 gx = dFdx(vLob) / PB2, gy = dFdy(vLob) / PB2;
+  float ks = uK.x + uK.y;
+  if (ks < 0.002) discard;
+  vec3 fa = uK.x > 0.0 ? unitFocus(0, uN.x, vLob) : vec3(0.0), fb = uK.y > 0.0 ? unitFocus(6, uN.y, vLob) : vec3(0.0);
+  vec3 u = (uK.x * fa + uK.y * fb) / ks;
+  float a = u.x * fade;
+  if (a <= 0.002) discard;
+  vec2 qr = axRound(vLob);
+  float ring = (abs(qr.x) + abs(qr.y) + abs(qr.x + qr.y)) * 0.5;
+  if (ring > ${COPY_RING}.5) discard;
+  // (what the lobule in focus draws itself, inside its unit, is not drawn twice)
+  if (ring < 0.5 && u.z > 0.999) discard;
+  float f = 3.46 * u.y / PB2, sc = max(1.0, f / max(max(length(gx), length(gy)), 1e-6));
+  vec2 c = centreOf(qr), o = vLob - c;
+  vec4 col = pic(uBody, o, gx, gy, sc, f);
+  // the portal tract at the nearest corner, whole, from the lobule that owns it
+  float k = floor(atan(o.y, o.x) / 1.0471976 + 0.5);
+  vec2 v = c + vec2(cos(k * 1.0471976), sin(k * 1.0471976));
+  vec2 own = v + vec2(mod(k, 2.0) < 0.5 ? -1.0 : 1.0, 0.0);
+  if (length(vLob - v) < ${COPY_TRIAD_R.toFixed(3)}) {
+    vec4 t = pic(uTract, vLob - own, gx, gy, sc, f);
+    col = t + col * (1.0 - t.a);
+  }
+  gl_FragColor = col * a;
+}`;
+
+/** What the lobule draws its copy with (Lobule3D.paintCopy): into `target`, its body or its tracts alone, through `cam`, lines `dpr` target px to a CSS px over a `res` CSS px square. */
+export type PaintCopy = (target: WebGLRenderTarget, cam: OrthographicCamera, part: 'body' | 'tracts', dpr: number, res: number) => void;
+
+export class LobuleCopies {
+  readonly mesh: Mesh;
+  readonly mat: ShaderMaterial;
+  /** The camera the pictures are drawn through: straight down on the plate box, in the lobule's own frame. */
+  readonly camera = new OrthographicCamera(-PLATE_BOX * LOBULE_R, PLATE_BOX * LOBULE_R, PLATE_BOX * LOBULE_R, -PLATE_BOX * LOBULE_R, 1, 200);
+  private body: WebGLRenderTarget | null = null;
+  private tract: WebGLRenderTarget | null = null;
+  /** The unit the soft focus is about: the one going out (a), the one coming in (b), and how much of each shows (ka, kb). */
+  private a: UnitShape | null = null;
+  private b: UnitShape | null = null;
+  private ka = 0;
+  private kb = 0;
+  /** Whether a picture is drawn (the copies wait for it), whether the lobule's picture changed since, when it was drawn and at what screen size. */
+  private has = false;
+  private stale = true;
+  private capAt = -1e9;
+  private capPxPerR = 0;
+  /** The body is drawn and the tracts are owed (the next frame draws them: a picture is two draws of the lobule, never both in one frame). */
+  private owed = false;
+  /** How many times the pictures were drawn (?perf, the tests). */
+  captures = 0;
+  constructor() {
+    const poly = Array.from({ length: 12 }, () => new Vector2());
+    this.mat = new ShaderMaterial({ name: 'lobule copies', vertexShader: LOBULE_COPIES_VS, fragmentShader: LOBULE_COPIES_FS,
+      uniforms: { uBody: { value: blankTexture() }, uTract: { value: blankTexture() }, uPoly: { value: poly }, uN: { value: new Vector2() }, uK: { value: new Vector2() }, fade: { value: 1 } },
+      transparent: true, depthWrite: false, depthTest: true, premultipliedAlpha: true,   // (depth-tested: the lobule in focus, over it, hides it)
+      blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
+      userData: { fadeKind: 'ground' },   // (an alpha draw over the field: it takes the lobule's ground fade, one-fade.ts)
+    });
+    const side = 2 * COPY_HALF * LOBULE_R;
+    this.mesh = new Mesh(new PlaneGeometry(side, side), this.mat);
+    this.mesh.position.z = FIELD_Z + 0.01; this.mesh.renderOrder = ORDER.lobuleCopies; this.mesh.name = 'lobule/copies';
+    this.mesh.geometry.setDrawRange(0, 0);
+    this.camera.position.set(0, 0, 100); this.camera.matrixAutoUpdate = false;
+  }
+  /** The unit to be in soft focus (null: none, the Voronoi lobule's own cells and every view that draws no neighbours): a different one crosses over from what shows now. */
+  want(s: UnitShape | null): void {
+    const same = (x: UnitShape | null, y: UnitShape | null) => x === y || (!!x && !!y && x.id === y.id);
+    if (same(this.b, s)) return;
+    if (same(this.a, s) && s) { [this.a, this.b, this.ka, this.kb] = [this.b, this.a, this.kb, this.ka]; this.sync(); return; }
+    // (what shows most now goes to the outgoing slot; the other is dropped, already nearly gone)
+    if (this.kb >= this.ka) { this.a = this.b; this.ka = this.kb; }
+    this.b = s; this.kb = 0;
+    this.sync();
+  }
+  /** Whether any unit is wanted or still shown. */
+  get wanted(): boolean { return !!this.b; }
+  get shown(): boolean { return this.ka > 0 || this.kb > 0; }
+  /** How much of each unit shows, for the tests: the one coming in and the one going out. */
+  state(): { in: string | null; inK: number; out: string | null; outK: number } { return { in: this.b?.id ?? null, inK: this.kb, out: this.a?.id ?? null, outK: this.ka }; }
+  /** The lobule's own picture changed (its tissue, colours, lens, layers, the strands' detail): the copies' pictures are drawn again. */
+  touch(): void { this.stale = true; }
+  /** Eases the copies toward what is wanted (only once a picture is drawn: until then they wait, hidden). True while anything moves or a picture is still owed. */
+  step(dt: number): boolean {
+    const k = Math.min(1, dt / COPY_EASE_MS);
+    const goalB = this.b && this.has ? 1 : 0;
+    const to = (v: number, g: number) => (Math.abs(g - v) <= k ? g : v + Math.sign(g - v) * k);
+    const na = to(this.ka, 0), nb = to(this.kb, goalB);
+    const moved = na !== this.ka || nb !== this.kb;
+    this.ka = na; this.kb = nb;
+    if (this.ka === 0) this.a = null;
+    this.sync();
+    // (a picture owed keeps the frames coming until it is drawn)
+    return moved || (this.wanted && (!this.has || this.stale || this.owed));
+  }
+  private sync(): void {
+    const u = this.mat.uniforms, poly = u.uPoly!.value as Vector2[];
+    const put = (s: UnitShape | null, at: number): number => {
+      if (!s) return 0;
+      const n = Math.min(6, s.poly.length);
+      for (let i = 0; i < n; i++) poly[at + i]!.set(s.poly[i]![0], s.poly[i]![1]);
+      return n;
+    };
+    (u.uN!.value as Vector2).set(put(this.a, 0), put(this.b, 6));
+    (u.uK!.value as Vector2).set(this.ka, this.kb);
+    // (nothing to draw is a draw of no vertices, not a switched mesh: the copies' own alpha already eases in and out)
+    this.mesh.geometry.setDrawRange(0, this.shown ? Infinity : 0);
+  }
+  /** Screen CSS px to a lobule radius at the lobule's centre, through `cam`, with the lobule's frame `world`, on a viewport `res` CSS px. */
+  static pxPerR(cam: Camera, world: Matrix4, res: Vector2): number {
+    const a = _cA.set(0, 0, 0).applyMatrix4(world).project(cam), b = _cB.set(LOBULE_R, 0, 0).applyMatrix4(world).project(cam);
+    return Math.hypot((b.x - a.x) * res.x * 0.5, (b.y - a.y) * res.y * 0.5);
+  }
+  /**
+   * Whether a picture should be drawn now: wanted, the lobule whole (`whole`: no dissolve, no warp), and none yet,
+   * or the lobule changed or the zoom moved, no sooner than COPY_EVERY_MS after the last;
+   *  once the body is drawn the tracts follow in the next frame. */
+  due(now: number, whole: boolean, pxPerR: number): boolean {
+    if (!this.wanted || !whole || !(pxPerR > 0)) return false;
+    if (this.owed) return true;
+    if (!this.has) return true;
+    if (now - this.capAt < COPY_EVERY_MS) return false;
+    return this.stale || Math.abs(pxPerR / this.capPxPerR - 1) > COPY_RESCALE;
+  }
+  /** Draws a picture (the lobule's frame `world`; the screen shows `pxPerR` CSS px to its radius at pixel ratio `dpr`): the body in one frame and the tracts in the next. */
+  capture(gl: WebGLRenderer, world: Matrix4, pxPerR: number, dpr: number, now: number, paint: PaintCopy): void {
+    const want = 2 * PLATE_BOX * pxPerR * dpr, n = Math.round(Math.min(COPY_MAX_PX, Math.max(COPY_MIN_PX, want)) / 64) * 64;
+    if (!this.body || this.body.width !== n) {
+      this.body?.dispose(); this.tract?.dispose();
+      const mk = (name: string) => {
+        const t = new WebGLRenderTarget(n, n, { depthBuffer: true, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter });
+        t.texture.name = name; return t;
+      };
+      this.body = mk('lobule copy body'); this.tract = mk('lobule copy tracts');
+      this.mat.uniforms.uBody!.value = this.body.texture; this.mat.uniforms.uTract!.value = this.tract.texture;
+      this.owed = false;
+    }
+    LobuleCopies.aim(this.camera, world);
+    // (the lines are as many CSS px wide on a copy as on the lobule in focus at the same size: the picture's px to a CSS px is its px per radius over the screen's CSS px per radius)
+    const cdpr = n / (2 * PLATE_BOX * pxPerR), res = n / cdpr;
+    if (!this.owed) {
+      paint(this.body, this.camera, 'body', cdpr, res);
+      this.owed = true; this.stale = false; this.capAt = now; this.capPxPerR = pxPerR;
+      return;
+    }
+    paint(this.tract!, this.camera, 'tracts', cdpr, res);
+    this.owed = false; this.has = true; this.captures++;
+  }
+  /** Puts the flat camera over the lobule's frame `world`: 100 radii above its plate, looking down, the plate's box filling its picture.
+   *  ROOT CAUSE (8 Dec, "nothing happens when i hit detailed neighbors"): the camera was given `world` as its matrix, scale and all (the lobule is a thousandth of the
+   *  figure's size), but three's camera (r187, Camera.updateMatrixWorld) leaves the scale out of its view, so the plate was seen a thousand times too small and 100 units too
+   *  close: every vertex fell on one point in front of the near plane, both pictures came out empty and every copy was clear. The camera now carries the frame's place and turn
+   *  only, and the scale goes into its box and its near and far (tests/lobule-copies.test.ts holds the plate filling the picture). */
+  static aim(camera: OrthographicCamera, world: Matrix4): void {
+    world.decompose(_cP, _cQ, _cS);
+    const k = Math.abs(_cS.x), b = PLATE_BOX * LOBULE_R * k, up = COPY_CAM_UP * Math.abs(_cS.z);
+    camera.matrix.compose(_cA.set(0, 0, COPY_CAM_UP).applyMatrix4(world), _cQ, _cB.set(1, 1, 1));
+    camera.left = -b; camera.right = b; camera.top = b; camera.bottom = -b;
+    camera.near = up / 100; camera.far = 2 * up; camera.updateProjectionMatrix();
+    camera.matrixWorldNeedsUpdate = true; camera.updateMatrixWorld(true);
+  }
+  /** The pictures' memory on the GPU (bytes, mips included): ?perf and the cost note. */
+  get bytes(): number { const n = this.body?.width ?? 0; return Math.round(2 * n * n * 4 * (4 / 3)); }
+  dispose(): void { this.body?.dispose(); this.tract?.dispose(); this.mat.dispose(); this.mesh.geometry.dispose(); }
+}
+const _cA = new Vector3(), _cB = new Vector3(), _cP = new Vector3(), _cS = new Vector3(), _cQ = new Quaternion();
+/** How far above its plate the flat camera sits (lobule radii, the lobule's own frame). */
+const COPY_CAM_UP = 100;
