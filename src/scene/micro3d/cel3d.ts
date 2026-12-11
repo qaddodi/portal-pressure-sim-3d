@@ -129,6 +129,12 @@ uniform vec2 uHug;
 uniform float uHugGap;
 uniform vec2 uRes;
 #endif
+#ifdef LUMEN
+// (the blood's colour melted into a wall's own by a weight per vertex, here and not in its vertex colours: a pressure that moves the blood's colour writes one uniform,
+//  never the wall's 58 000 colours and their upload, sinusoid3d.ts paintWall)
+attribute float lum;
+uniform vec3 uLumen;
+#endif
 ${SHAPE_VS_DECL}
 varying vec3 vN;
 varying vec3 vVD;
@@ -161,6 +167,9 @@ ${SHAPE_VS_APPLY}
   vC = vec3(1.0);
 #ifdef USE_COLOR
   vC *= color.rgb;
+#endif
+#ifdef LUMEN
+  vC += (uLumen - vC) * lum;
 #endif
 #ifdef USE_INSTANCING_COLOR
   vC *= instanceColor;
@@ -612,6 +621,8 @@ export interface MicroOptions {
   tint?: RGB; ink?: RGB | null; px?: number;
   /** The geometry carries a `color` attribute (vertex colours). */
   vertexColors?: boolean;
+  /** The vertex colours melt into this colour by the geometry's `lum` (one weight per vertex): the colour moves with no vertex written (the sinusoid's wall and its blood). */
+  lumen?: { value: Color };
   /** The haze's uniforms, shared by every part of a scene (hazeUniforms()); none by default. */
   haze?: HazeUniforms;
   /** Flow marks along a tube (the geometry has `aux`, the place along it, and `aux2`, across it): set them with MicroPart.setFlow. */
@@ -679,8 +690,11 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
   const haze = o.haze ?? hazeUniforms();
   const toon = new ShaderMaterial({ name: 'micro toon',
     vertexShader: MICRO_VS, fragmentShader: MICRO_FS, vertexColors: !!o.vertexColors,
-    defines: { ...(o.warp ? { WARP: '' } : {}), ...(o.flow ? { FLOW: '' } : {}), ...(o.gaps && !o.holes ? { GAPS: '' } : {}), ...(o.gaps && o.holes ? { HOLES: '' } : {}), ...(o.rimUV ? { RIM_UV: '' } : {}), ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), ...(o.swell ? { SWELL: '' } : {}), ...(o.hug ? { HUG: '' } : {}) },
+    defines: { ...(o.warp ? { WARP: '' } : {}), ...(o.flow ? { FLOW: '' } : {}), ...(o.gaps && !o.holes ? { GAPS: '' } : {}), ...(o.gaps && o.holes ? { HOLES: '' } : {}), ...(o.rimUV ? { RIM_UV: '' } : {}), ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), ...(o.swell ? { SWELL: '' } : {}), ...(o.hug ? { HUG: '' } : {}),
+      ...(o.lumen ? { LUMEN: '' } : {}) },
     uniforms: {
+      // (every toon carries the blood's colour too, black where it melts into none: a program read without LUMEN still finds it)
+      uLumen: o.lumen ?? { value: new Color() },
       tint: { value: rawRGB(new Color(), o.tint ?? [1, 1, 1]) }, opacity: { value: 1 }, inflate: { value: 0 }, uSwell: { value: new Vector2(0, 0) }, uHug: { value: new Vector2(0, 0) }, uHugGap: { value: o.hugGap ?? 0 }, uRes: res, uShape: o.shape?.u ?? shapeUniform(), fade,
       uHole: { value: 0 }, uGran: { value: new Vector2(0, 0.39) }, uRim: { value: o.rim ?? 0 }, uRimUp: { value: o.rimUp ? 1 : 0 }, uRimK: o.rimK ?? { value: 1 }, uMicroDpr: MICRO_DPR, uRimCol: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, uWash: { value: new Vector4(0, 0, 0, 0) }, uWashCol: { value: new Color(1, 0.7, 0.2) }, uWashR: { value: 0 },
       uHaze: haze.uHaze, uHazeCol: haze.uHazeCol,

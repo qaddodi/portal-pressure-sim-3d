@@ -56,8 +56,9 @@ test('the page uploads the hidden geometries once the micro views are primed, at
   assert.match(stage, /cel\.onMicroPrimed = /); assert.match(stage, /new GeometryUploader\(/);
   assert.match(scene, /this\.onMicroPrimed\?\.\(\)/);
   // (the lobule is snapped to the patient's state once, before its cells are primed, and its first frame is then built hidden)
-  // (the first frame is a step of its own after the tiles: with the last tiles it was one 30 to 35 ms step on an iPhone, ?perf 3 Dec; its lens colours are laid in steps before it, ?perf at 2bf4d9eb)
-  assert.match(scene, /this\.primeSnapped = true;[^\n]*this\.snapMicroToModel\(\);[\s\S]{0,300}if \(this\.micro\.lobule\.primeCells\(\)\) \{ this\.microPrimed = true; return false; \}\s*\}\s*else if \(!this\.lobuleInked\) \{[\s\S]{0,400}?primeInk\(\)[\s\S]{0,80}?\}\s*else if \(!this\.lobuleFramed\) \{\s*this\.lobuleFramed = true;[^\n]*this\.micro\.lobule\.update\(true, 0, 0, 1, true\);/);
+  // (the first frame is a step of its own after the tiles: with the last tiles it was one 30 to 35 ms step on an iPhone, ?perf 3 Dec; its lens colours are laid in steps before it, ?perf at 2bf4d9eb,
+  //  standing down while the ink worker works them out, lobule/ink-fill.ts)
+  assert.match(scene, /this\.primeSnapped = true;[^\n]*this\.snapMicroToModel\(\);[\s\S]{0,300}if \(this\.micro\.lobule\.primeCells\(\)\) \{ this\.microPrimed = true; return false; \}\s*\}\s*else if \(!this\.lobuleInked\) \{[\s\S]{0,400}?primeInk\(\)[\s\S]{0,400}?\}\s*else if \(!this\.lobuleFramed\) \{\s*this\.lobuleFramed = true;[^\n]*this\.micro\.lobule\.update\(true, 0, 0, 1, true\);/);
 });
 
 test('the sinusoid: a stellate activation different from the primed one repaints no wall colours', () => {

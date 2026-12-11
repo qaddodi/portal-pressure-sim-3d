@@ -177,7 +177,8 @@ export function buildBore(b: MeshBuilder, g: WallGeo, side: Side, x: number, r: 
     const H = g.halfW(x), y0 = H, y1 = g.wallIn(x), rows: number[] = [];
     for (const [yd, k] of [[y0, 1], [y1, 0.5]] as [number, number][]) {
       rows.push(b.count);
-      for (let i = 0; i <= SEG; i++) { const a = Math.PI + (i / SEG) * Math.PI, c = Math.cos(a), sn = Math.sin(a); b.v(x + r * c, Yp(side * yd), r * sn, -c, 0, -sn, [k, k, k]); }
+      const col = [k, k, k];   // (one colour a row: the builder copies it)
+      for (let i = 0; i <= SEG; i++) { const a = Math.PI + (i / SEG) * Math.PI, c = Math.cos(a), sn = Math.sin(a); b.v(x + r * c, Yp(side * yd), r * sn, -c, 0, -sn, col); }
     }
     b.strip(rows[0]!, rows[1]!, SEG + 1);
   }
@@ -186,12 +187,13 @@ export function buildBore(b: MeshBuilder, g: WallGeo, side: Side, x: number, r: 
     const x2 = x + WALL.dx2, H = g.halfW(x2), phi = phiAt(WALL.s2 / H), n = nHat(phi, H), P = innerPoint(g, x2, phi, null), t = g.wallIn(x2) - H, rows: number[] = [];
     for (const k of [0, 1]) {
       rows.push(b.count);
+      const col = [1 - 0.5 * k, 1 - 0.5 * k, 1 - 0.5 * k];
       for (let i = 0; i <= SEG2; i++) {
         const a = (i / SEG2) * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a);
         // (e1 = x; e2 = across the normal in the (y, z) plane)
         const yd = P[0] + n[0] * t * k + r * sn * -n[1], z = P[1] + n[1] * t * k + r * sn * n[0];
         const ny = sn * n[1], nz = -sn * n[0];   // (toward the axis: minus the offset)
-        b.v(x2 + r * c, Yp(side * yd), z, -c, Yp(side * ny), nz, [1 - 0.5 * k, 1 - 0.5 * k, 1 - 0.5 * k]);
+        b.v(x2 + r * c, Yp(side * yd), z, -c, Yp(side * ny), nz, col);
       }
     }
     b.strip(rows[0]!, rows[1]!, SEG2 + 1);

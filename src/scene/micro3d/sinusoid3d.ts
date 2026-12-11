@@ -13,7 +13,8 @@
 // the clock. Every place is 2D's (layout.ts and the copied widths); every colour is 2D's palette for the look. Nothing here is per-pixel painting: the shapes are meshes, cel shaded
 // (cel3d.ts), and only the albumin, the red cells and the fenestrae's gap table are rewritten while the view is up.
 import { ORDER } from '../compositor.ts';
-import { DataTexture, Float32BufferAttribute, Group, Matrix4, NearestFilter, RGBAFormat, UnsignedByteType, Vector3, Vector4, type ShaderMaterial } from 'three';
+import { whenQuiet, type QuietJob } from '../../clock/idle.ts';
+import { Color, DataTexture, Float32BufferAttribute, Group, Matrix4, NearestFilter, RGBAFormat, UnsignedByteType, Vector3, Vector4, type ShaderMaterial } from 'three';
 import type { CelShared } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
 import type { SinusoidView } from '../sinusoid/view.ts';
@@ -40,6 +41,10 @@ const q64 = (x: number): number => Math.round(x * 64);
 export const shapeKey = (S: { lum: number; pinch: number; col: number }, xk: unknown): string => `${q64(S.lum)}|${q64(S.pinch)}|${q64(S.col)}|${xk}`;
 /** What only the tail (stellate cell, basement membrane, collagen) is built from beyond the shapes: the activation. */
 export const tailKey = (S: { act: number }): string => `${q64(S.act)}`;
+/** The pores' key: their open share in 1/1024 steps (stepPores). */
+const poreKey = (por: number): number => Math.round(Math.max(0, Math.min(1, por)) * 1024);
+/** A slice of the background slot for the sinusoid's catch-up (several pieces a slice while they are small). */
+const CATCH_UP_MS = 6;
 export const REACH = 200;
 /** The traffic runs this far each way (µm): past the ends' blur, short of the scene's ends, so its density stays 2D's. */
 export const TRAFFIC_REACH = 150;
@@ -218,6 +223,10 @@ export class Sinusoid3D {
   private shellW: Weights = newWeights();
   private cutW: Weights = newWeights();
   private lastPal: Pal | null = null;
+  /** The blood's colour the wall melts into (the bead's LUMEN uniform). */
+  private readonly lumenU = { value: new Color() };
+  /** The lining's two colours the wall was last painted with: only these repaint it. */
+  private wallKey = '';
   private readonly m4 = new Matrix4();
   // the parts
   private readonly ground: MicroPart;
@@ -271,7 +280,8 @@ export class Sinusoid3D {
     // (the wall is a shell round the lumen cut open at z = 0, sinusoid-wall.ts: its inner surface down the curve ('endothelium', the bores' second holes round gaps in it), the cut itself
     //  ('endothelium-cut', the first bore of each slot a full-width gap through it, so it shows the half-pipe below), and the bores' insides. Their colours are per-vertex weights, painted in colour(): the cell's
     //  lighter sheet melts into the wall's and the wall into the blood's, never a step or a line)
-    this.bead = mk('endothelium', { ink: null, gaps, holes: { s: WALL.s2, dx: WALL.dx2 }, rim: S.LINE_SMALL, vertexColors: true, shape: { u: this.shapeU, second: true } });
+    // (the blood's colour in the wall's lower curve is the shader's (cel3d.ts LUMEN): a pressure step writes a uniform, never the wall's colours)
+    this.bead = mk('endothelium', { ink: null, gaps, holes: { s: WALL.s2, dx: WALL.dx2 }, rim: S.LINE_SMALL, vertexColors: true, lumen: this.lumenU, shape: { u: this.shapeU, second: true } });
     this.beadLine = mk('endothelium-cut', { ink: null, gaps, rim: S.LINE_SMALL, rimUp: true, rimUV: true, vertexColors: true, shape: { u: this.shapeU } });
     this.bores = mk('endothelium-bores', { ink: null, vertexColors: true });
     this.disse = mk('disse', { ink: null, shape: { u: this.shapeU } });
@@ -370,20 +380,24 @@ export class Sinusoid3D {
     { const k = f.pxPerUm; this.rimK.value = k > 0 ? smooth(RIM_FULL_PX / 3, RIM_FULL_PX, k) : d != null ? 0 : 1; this.rimKAlb.value = k > 0 ? smooth(ALB_RIM_FULL_PX / 3, ALB_RIM_FULL_PX, k) : d != null ? 0 : 1; }   // (a smooth ramp in the scene's size, never a switch; unmeasured in a dive (its first frame), none, so a line never shows whole for a frame and then thins)   // (a red cell 7 µm across keeps its whole line from about 17 px wide; smaller, the line goes before the cell is a dot)
     this.group.position.z = d == null ? 0 : this.liftUm() * U * (1 - smooth(0.9, 1, d));   // (down only once the lobule has stood aside, scene.ts LOBULE_UNDER_FROM + 0.04)
     const dark = LOOKS[f.look].scheme === 'dark';
-    const P = f.pal.palette(dark) as unknown as Pal;
+    const P = this.palOf(dark);
     const S = f.cur;
     const q = (x: number) => Math.round(x * 64);
     // (only what the SHAPES read keys the rebuild: the lumen, its pinch, the collagen's Disse (disseW) and the pores' slots. The basement membrane's share (`bm`, its opacity, set below) and the microvilli's (`mv`, read in
     //  colour()) are no geometry, so an ease of either no longer remeshes the whole scene 64 times; the stellate cell's activation redoes only the stellate cell, the basement and the collagen: buildTail. Review 21 Nov, the dive's stalls.)
     while (!this.shapeReady) this.prepareShapeStep();   // (the idle slices have normally done this long before; a view shown first does the rest here)
     this.shapeU.value.set(S.lum, S.pinch, S.col, f.geo.xs);   // (the shapes follow the state on the GPU: nothing is rebuilt for the lumen, the pinch or the collagen)
+    // (the dive's first part: the sinusoid is wholly faded (FOCUS[1]), so what went stale while it was away (the shapes' key, the tail, the colours, the pores, the Kupffer cell) is
+    //  caught up in the background slot, a piece a step, never all in one frame: the first shown frame was 11.5 ms in node, iPhone ?perf at 6425ffe6 "sinusoid 3d update 20".
+    //  A dive that sees it before the slot is done builds the rest here, as before)
+    if (!force && this.fade.value <= 0 && this.keyedDue(P)) { this.askCatchUp(); return changed; }
     const key = shapeKey(S, f.geo.xk);
     if (key !== this.builtKey) { this.builtKey = key; this.tailKey = tailKey(S); this.buildTail(); this.kupT = Number.NaN; this.stepLife(true); this.gapKey = -1; }
     else if (tailKey(S) !== this.tailKey) { this.tailKey = tailKey(S); this.buildTail(); }
     if (upTo < 2) return changed;   // (the idle priming does one piece a step, `upTo` 1..4: each piece is keyed, so the next call skips what is done and nothing is built twice)
     // (the colours are the palette's: the stellate cell's activation tints only the stellate cell, `colourHsc`; before, an activation different from the one the idle priming saw repainted the whole wall's
     //  per-vertex colours inside the first shown frame, 8 ms on a laptop, 100 ms and more on an iPhone)
-    const lk = `${f.look}|${P.cLumen.join(',')}|${P.cLymph.join(',')}`;
+    const lk = this.lookOf(P);
     if (lk !== this.lookKey) { this.lookKey = lk; this.look = f.look; this.hscKey = -1; this.colour(P); }
     if (upTo < 3) return changed;
     const ak = q(S.act);
@@ -396,6 +410,38 @@ export class Sinusoid3D {
     this.stepWashAndHaze(P);
     this.stepArrows(P);
     this.bm.setOpacity(clamp(S.bm, 0, 1) * (dark ? 0.6 : 0.8));
+    return true;
+  }
+
+  private palOf(dark: boolean): Pal { return this.flat.pal.palette(dark) as unknown as Pal; }
+  private lookOf(P: Pal): string { return `${this.flat.look}|${P.cLumen.join(',')}|${P.cLymph.join(',')}`; }
+  /** A keyed piece update() would build now (its keys against the state and the palette). */
+  private keyedDue(P: Pal): boolean {
+    const f = this.flat, S = f.cur;
+    return shapeKey(S, f.geo.xk) !== this.builtKey || tailKey(S) !== this.tailKey || this.lookOf(P) !== this.lookKey || q64(S.act) !== this.hscKey
+      || poreKey(S.por) !== this.gapKey || Number.isNaN(this.kupT);
+  }
+  private catchUpJob: QuietJob | null = null;
+  private disposed = false;
+  private askCatchUp(): void {
+    if (this.catchUpJob && !this.catchUpJob.done) return;
+    // (rushed: a person is diving, and the slot runs nothing unrushed under the flight's hold)
+    this.catchUpJob = whenQuiet(() => this.catchUpStep(), { tag: 'micro', budgetMs: CATCH_UP_MS, label: () => 'sinusoid catch-up' });
+    this.catchUpJob.rush();
+  }
+  /** One keyed piece of what the first shown frame would build, built while the sinusoid cannot be seen (the same calls update() makes, one a step); true when none is left. */
+  catchUpStep(): boolean {
+    if (this.disposed || !this.shapeReady) return true;
+    const f = this.flat, S = f.cur, P = this.palOf(LOOKS[f.look].scheme === 'dark');
+    const key = shapeKey(S, f.geo.xk);
+    if (key !== this.builtKey) { this.builtKey = key; this.tailKey = tailKey(S); this.buildTail(); this.kupT = Number.NaN; this.gapKey = -1; return false; }
+    if (tailKey(S) !== this.tailKey) { this.tailKey = tailKey(S); this.buildTail(); return false; }
+    const lk = this.lookOf(P);
+    if (lk !== this.lookKey) { this.lookKey = lk; this.look = f.look; this.hscKey = -1; this.colour(P); return false; }
+    const ak = q64(S.act);
+    if (ak !== this.hscKey) { this.hscKey = ak; this.colourHsc(P, S.act); return false; }
+    if (poreKey(S.por) !== this.gapKey) { this.stepPores(S.por); return false; }
+    if (Number.isNaN(this.kupT)) this.stepLife(true);
     return true;
   }
 
@@ -479,7 +525,12 @@ export class Sinusoid3D {
     this.troughFar.setTint(mix3(P.cLumen, P.cBg, 0.2)); this.troughFar.setInk(deep(P.cEndoE, 0.9));
     this.bead.setTint([1, 1, 1]); this.bead.setInk(P.cEndoE); this.beadLine.setTint([1, 1, 1]); this.beadLine.setInk(P.cEndoE);   // (the wall's colours are per vertex: paintWall)
     this.bores.setTint(mix3(P.cEndo, P.cEndoE, 0.4));
-    this.lastPal = P; this.paintWall();
+    rawRGB(this.lumenU.value, P.cLumen);
+    // (only the lining's own colours repaint the wall: the blood's, which moves with every pressure step, is the uniform above. Before, each step rewrote and sent
+    //  the wall's 58 000 colours, 0.4 ms a step in node and 4.6 ms in the first shown frame)
+    this.lastPal = P;
+    const wk = `${P.cEndo.join(',')}|${P.cEndoS.join(',')}`;
+    if (wk !== this.wallKey) { this.wallKey = wk; this.paintWall(); }
     this.disse.setTint(P.cLymph);
     // (the hepatocytes take the Lobule's granular cytoplasm and N5's mauve nucleus: sinusoid/lens.ts; the villi keep the old cell colour and line)
     const H = hepatocyteLook(this.look);
@@ -508,7 +559,8 @@ export class Sinusoid3D {
     this.hsc.setTint(hc); this.hsc.setInk(inkOf(hc)); this.hscN.setTint(P.cHscN);
   }
 
-  /** The wall's colours: per vertex, the lining's colour, the cell's lighter sheet by its share, and the blood's by the fade down the curve (cf. sinusoid-wall.ts Weights). */
+  /** The wall's colours: per vertex, the lining's colour and the cell's lighter sheet by its share; the blood's, by the fade down the curve, is the shader's
+   *  (`lum`, cel3d.ts LUMEN; cf. sinusoid-wall.ts Weights). */
   private paintWall(): void {
     const P = this.lastPal;
     if (!P) return;
@@ -516,11 +568,11 @@ export class Sinusoid3D {
       const col = part.geometry.getAttribute('color');
       if (!col || col.count !== w.cell.length) continue;
       const a = col.array as Float32Array;
-      // (no array per vertex: a lerp of a lerp, written straight in; the same numbers as mix3(mix3(endo, endoS, cell), lumen, lum))
-      const e = P.cEndo, es = P.cEndoS, lu = P.cLumen;
+      // (no array per vertex: a lerp written straight in, mix3(endo, endoS, cell); the shader melts it into the blood's, m + (lumen - m) * lum)
+      const e = P.cEndo, es = P.cEndoS;
       for (let i = 0; i < w.cell.length; i++) {
-        const c = w.cell[i]!, l = w.lum[i]!;
-        for (let k = 0; k < 3; k++) { const m = e[k]! + (es[k]! - e[k]!) * c; a[i * 3 + k] = m + (lu[k]! - m) * l; }
+        const c = w.cell[i]!;
+        for (let k = 0; k < 3; k++) a[i * 3 + k] = e[k]! + (es[k]! - e[k]!) * c;
       }
       col.needsUpdate = true;
     }
@@ -573,8 +625,9 @@ export class Sinusoid3D {
       }
       yield* sh.buildSteps(this.bead.geometry, pace); yield* cu.buildSteps(this.beadLine.geometry, pace); yield* nu.buildSteps(this.endoNi.geometry, pace);
       this.shellW = shW; this.cutW = cuW;
+      this.bead.geometry.setAttribute('lum', new Float32BufferAttribute(shW.lum, 1));
       if (pace.due()) yield;
-      this.paintWall();
+      this.wallKey = ''; this.paintWall();
       this.gapKey = -1;   // (the bores follow the lumen's width: written again)
     }
     if (pace.due()) yield;
@@ -806,11 +859,13 @@ export class Sinusoid3D {
 
   /** The fenestrae: real gaps through the lining (the bead and its edges, from the lumen to Disse), each as wide as it is open (they close as the lining capillarizes); none under an endothelial
    *  cell's swell. The same slots as the host's (poreAt, its seeds), out past the scene's reach so no stretch of lining is without them. Rewritten only when the open share moves. */
+  private readonly boreB = new MeshBuilder();
   private stepPores(por: number): void {
-    const key = Math.round(Math.max(0, Math.min(1, por)) * 1024);
+    const key = poreKey(por);
     if (key === this.gapKey) return;
     this.gapKey = key;
-    const d = this.gapData, g = this.flat.g, bb = new MeshBuilder();
+    // (one builder over the same arrays every time: a pore step during a patient's change wrote 15 000 vertices into fresh arrays, 2.2 ms in node, most of it growing them)
+    const d = this.gapData, g = this.flat.g, bb = this.boreB.reset();
     d.fill(0);
     for (let side = 0; side < 2; side++) {
       const sd = side === 0 ? SEED.poreUp : SEED.poreDn, nsd = side === 0 ? SEED.nucUp : SEED.nucDn;
@@ -931,6 +986,7 @@ export class Sinusoid3D {
   }
 
   dispose(): void {
+    this.disposed = true; this.catchUpJob?.cancel();
     for (const p of [this.ground, this.trough, this.troughFar, this.bead, this.beadLine, this.bores, this.disse, this.cells, this.nuclei, this.nucleoli, this.bile, this.endoNi, this.kup, this.kupN, this.hsc, this.hscN, this.bm, this.arrows]) p.dispose();
     for (const p of [this.villi, this.fibres, this.albumin, this.rbc]) p.dispose();
     this.gapTex.dispose();
