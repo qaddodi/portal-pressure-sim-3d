@@ -31,7 +31,7 @@ export function studyLayout(s: Study, W: number, f: number, meas: Measure): Stud
   para(`${s.authors} · ${s.journal} · ${s.year}`.toUpperCase(), 'study.top', 0, W);
   y += f * 0.55;
   const rule = () => { y += f * 0.5; rects.push({ x: 0, y, w: W, h: 1, r: 0, look: 'trial.track' }); y += f * 0.9; };
-  const fact = (label: string, t: string, look = 'trial.lab') => {
+  const labelled = (label: string, t: string, look = 'trial.lab') => {
     say(0, y + px('study.lab'), label.toUpperCase(), 'study.lab'); y += lh('study.lab') + f * 0.15;
     para(t, look, 0, W); y += f * 0.9;
   };
@@ -63,14 +63,14 @@ export function studyLayout(s: Study, W: number, f: number, meas: Measure): Stud
       });
     }
     rule();
-    fact('Who', s.who);
-    fact('Limit', s.limit);
+    labelled('Who', s.who);
+    labelled('Limit', s.limit);
   } else {
-    fact('Who', s.who);
-    fact('Counted', s.counted);
-    fact('Found', s.found, 'trial.name');
-    fact('Limit', s.limit);
+    labelled('Who', s.who);
+    labelled('Counted', s.counted);
+    labelled('Found', s.found, 'trial.name');
+    labelled('Limit', s.limit);
   }
-  if (placeStated(s.where)) fact('Where', s.where);
+  if (placeStated(s.where)) labelled('Where', s.where);
   return { texts, rects, H: Math.ceil(y - f * 0.9 + f * 0.2) };
 }
