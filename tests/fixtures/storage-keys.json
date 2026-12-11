@@ -2,6 +2,6 @@
   "about": "Every key under the app's storage prefix (src/state/settings.ts STORAGE_PREFIX, 'pps3d.') that the app has ever written on a device, from the git history (4 Dec 2026). tests/storage-keys.test.ts: a key here that src no longer writes must be in RETIRED_KEYS, so a deleted feature's data is taken off devices; a key src writes must be here. Add a new key here in the commit that adds it; never remove one.",
   "keys": [
     "blood", "chartOpen3", "circuitRot", "edit-shapes.v1", "editor.draft.v1", "editor.exported.v1", "editor.history.v1", "editor.view.v1", "errors",
-    "figure.v1", "hint", "resume", "scripts", "session", "settings.v1", "tests.v1", "widgets.readings.v1", "widgets.v1"
+    "figure.v1", "hint", "persist-asked", "resume", "scripts", "session", "settings.v1", "tests.v1", "widgets.readings.v1", "widgets.v1"
   ]
 }

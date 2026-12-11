@@ -1,7 +1,6 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "tips-candidacy" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
-import { TIPS_ASCITES, TIPS_PRICE, TIPS_RESERVE } from '../../shared-slides.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
 
 const TIPS_CANDIDACY_DATA: CopiedDeck = {
@@ -313,7 +312,34 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    ]
   },
   {
-   ...TIPS_ASCITES,
+   "title": "Ascites back after every paracentesis calls for TIPS",
+   "line": "Her ascites is {asc} with a PPG of {ppg}. Her liver, heart and kidneys pass the checks, so TIPS is considered, and discussed together with liver transplant.",
+   "cite": "Baveno VIII 6.3, 6.4",
+   "ask": [
+    "What does Baveno VIII advise for recurrent ascites, and what is discussed with it?",
+    "Consider TIPS, and discuss TIPS and liver transplant together (6.3, 6.4)."
+   ],
+   "caseQ": "Is she a candidate for TIPS?",
+   "site": "sin",
+   "cam": "fit",
+   "data": "tiles",
+   "key": [
+    "asc"
+   ],
+   "params": {
+    "diuretics": false,
+    "albumin": 2.5
+   },
+   "preset": "cirr-decomp",
+   "relax": 200,
+   "tiles": [
+    "asc",
+    "ppg"
+   ],
+   "tool": {
+    "kind": "trial",
+    "id": "covered"
+   },
    "id": "ascites",
    "vignette": "A 61-year-old woman with alcohol-associated cirrhosis needs a 5 L paracentesis every two weeks on full diuretics. MELD 11, no encephalopathy, normal echocardiogram.",
    "kicker": "Ascites",
@@ -324,7 +350,48 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
     "to success: the benefit is largest in younger patients with a low MELD score, with a smaller covered stent and a complete response."
   },
   {
-   ...TIPS_PRICE,
+   "title": "The stent reduces the ascites but bypasses the sinusoids",
+   "line": "Two months on, the ascites is {asc} and the PSG {ppg}; {shunt} of the blood bypasses the liver, yet liver blood flow holds at {liver} of normal as the artery makes up the difference.",
+   "ask": [
+    "What does the liver lose when a TIPS clears ascites?",
+    "Portal perfusion: much of the portal blood bypasses the liver, and the artery makes up the liver's blood flow."
+   ],
+   "site": "sin",
+   "cam": "liver",
+   "data": "tiles",
+   "days": 60,
+   "key": [
+    "asc"
+   ],
+   "lapse": {
+    "seconds": 8,
+    "from": "Before the stent",
+    "to": "Two months later"
+   },
+   "lens": "flow",
+   "mark": {
+    "edges": [
+     "TIPS"
+    ],
+    "label": "Covered stent",
+    "kind": "treat"
+   },
+   "params": {
+    "tips": {
+     "on": true,
+     "d": 8
+    }
+   },
+   "tool": {
+    "kind": "flowtime",
+    "clock": "days",
+    "lines": [
+     "asc",
+     "liver"
+    ],
+    "keepTiles": true,
+    "title": "Ascites and liver blood flow over two months"
+   },
    "id": "price",
    "kicker": "Ascites",
    "tiles": [
@@ -337,7 +404,83 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of the blood that bypasses the liver is called the shunt fraction; the model counts the arterial blood that leaves through the stent as well as the portal blood. The kidney tiles show why the fluid stops forming: with the stent the kidney stops retaining sodium, so the urine sodium rises and the renin falls over the weeks. Quiroga and colleagues found the same in 17 patients with refractory ascites a month after a TIPS: more sodium in the urine and less plasma renin, with the arterial pressure unchanged (Hepatology 1995, PMID 7705810)."
   },
   {
-   ...TIPS_RESERVE,
+   "title": "Fibrosis decides how much liver blood flow a stent leaves",
+   "line": "In this liver the stent leaves {liver} of normal liver blood flow and an HE risk of {he}. A less fibrotic liver keeps more flow, a more fibrotic one keeps less.",
+   "ask": [
+    "Why does the same stent leave less flow in a more fibrotic liver?",
+    "The fibrotic liver offers more resistance, so more of the portal blood takes the stent and less is left for the sinusoids."
+   ],
+   "site": "sin",
+   "cam": "liver",
+   "compare": [
+    {
+     "label": "Less fibrosis",
+     "short": "Less",
+     "preset": "cirr-decomp",
+     "params": {
+      "diuretics": false,
+      "albumin": 2.5,
+      "cirrhosis": 0.7,
+      "tips": {
+       "on": true,
+       "d": 8
+      }
+     },
+     "days": 60,
+     "title": "The same stent leaves more liver blood flow in a less fibrotic liver",
+     "line": "In a less fibrotic liver the stent leaves {liver} of normal liver blood flow and an HE risk of {he}. A more fibrotic liver keeps less flow."
+    },
+    {
+     "label": "This liver",
+     "short": "This",
+     "own": true
+    },
+    {
+     "label": "More fibrosis",
+     "short": "More",
+     "preset": "cirr-decomp",
+     "params": {
+      "diuretics": false,
+      "albumin": 2.5,
+      "cirrhosis": 0.95,
+      "tips": {
+       "on": true,
+       "d": 8
+      }
+     },
+     "days": 60,
+     "title": "The same stent leaves less liver blood flow in a more fibrotic liver",
+     "line": "In a more fibrotic liver the stent leaves {liver} of normal liver blood flow and an HE risk of {he}. A less fibrotic liver keeps more flow."
+    }
+   ],
+   "data": "tiles",
+   "key": [
+    "liver"
+   ],
+   "lens": "flow",
+   "mark": {
+    "edges": [
+     "TIPS"
+    ],
+    "label": "Covered stent",
+    "kind": "treat"
+   },
+   "tiles": [
+    "liver",
+    "he"
+   ],
+   "tool": {
+    "kind": "curve",
+    "param": "cirrhosis",
+    "from": 0.6,
+    "to": 1,
+    "step": 0.05,
+    "days": 60,
+    "lines": [
+     "liver",
+     "he"
+    ]
+   },
    "id": "reserve",
    "kicker": "The liver",
    "notes": "The model has no MELD score or bilirubin, only the fibrosis. The HE risk is the model's own, built from the share of the blood that bypasses the liver and the flow that still reaches it; it is not a clinical score. AASLD 2021: the survival benefit of TIPS in refractory ascites is largest in patients with a low MELD score, and a high MELD makes a poor candidate (next slide)."
