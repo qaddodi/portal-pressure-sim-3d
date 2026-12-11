@@ -7,18 +7,18 @@ import { ladderCut, fitLadderRoom, LADDER_CUT_MAX } from '../src/ui/charts/ladde
 
 type R = { top: number; bottom: number; height: number };
 const rect = (top: number, bottom: number): R => ({ top, bottom, height: bottom - top });
-function page(opts: { panelBottom: number; panelPad: number; rows: { cellBottom: number; ccBottom: number; ccH: number; pad: number }[]; gridH?: number }) {
+function page(opts: { room?: number; panelBottom: number; panelPad: number; rows: { cellBottom: number; ccBottom: number; ccH: number; pad: number }[]; gridH?: number }) {
   const props = new Map<string, string>();
   const grid = {
     style: { getPropertyValue: (k: string) => props.get(k) ?? '', setProperty: (k: string, v: string) => { props.set(k, v); }, removeProperty: (k: string) => { props.delete(k); } },
     offsetHeight: opts.gridH ?? 700, getBoundingClientRect: () => rect(100, 100 + (opts.gridH ?? 700)),
     closest: () => panel, querySelectorAll: () => ccs,
   };
-  const panel = { getBoundingClientRect: () => rect(40, opts.panelBottom), pad: opts.panelPad };
+  const panel = { getBoundingClientRect: () => rect(40, opts.panelBottom), offsetHeight: opts.panelBottom - 40, pad: opts.panelPad };
   const cells = opts.rows.map((r) => ({ getBoundingClientRect: () => rect(0, r.cellBottom), pad: r.pad }));
   const ccs = opts.rows.map((r, i) => ({ offsetHeight: r.ccH, getBoundingClientRect: () => rect(r.ccBottom - r.ccH, r.ccBottom), parentElement: cells[i], style: { getPropertyValue: (k: string) => (k === '--lad-s' ? '1' : k === '--lad-k' ? '0.8' : '') } }));
   (globalThis as unknown as { getComputedStyle: (e: { pad: number }) => { paddingBottom: string } }).getComputedStyle = (e) => ({ paddingBottom: `${e.pad}px` });
-  return { grid: grid as unknown as HTMLElement, props };
+  return { grid: grid as unknown as HTMLElement, props, room: opts.room ?? opts.panelBottom - 40 };
 }
 
 test('a chart past the card by 38 px is drawn shorter by 38 px over the height factor; none past it is left alone', () => {
@@ -30,23 +30,43 @@ test('a chart past the card by 38 px is drawn shorter by 38 px over the height f
 });
 
 test('the Mac case: the lowest cell stands 38 px past the card\'s foot padding, so the charts are cut by that', () => {
-  const { grid, props } = page({ panelBottom: 800, panelPad: 20, rows: [{ cellBottom: 440, ccBottom: 430, ccH: 280, pad: 8 }, { cellBottom: 818, ccBottom: 808, ccH: 280, pad: 8 }] });
-  const cut = fitLadderRoom(grid)!;
+  const { grid, props, room } = page({ panelBottom: 800, panelPad: 20, rows: [{ cellBottom: 440, ccBottom: 430, ccH: 280, pad: 8 }, { cellBottom: 818, ccBottom: 808, ccH: 280, pad: 8 }] });
+  const cut = fitLadderRoom(grid, room)!;
   assert.ok(Math.abs(cut - 38 / 0.8) < 1e-6, `cut ${cut}`);
   assert.equal(props.get('--lad-cut'), `${cut.toFixed(2)}px`);
 });
 
 test('a card with room is not touched, and a chart past only its own cell is cut by that', () => {
   const fits = page({ panelBottom: 900, panelPad: 20, rows: [{ cellBottom: 440, ccBottom: 432, ccH: 280, pad: 8 }, { cellBottom: 800, ccBottom: 792, ccH: 280, pad: 8 }] });
-  assert.equal(fitLadderRoom(fits.grid), 0);
+  assert.equal(fitLadderRoom(fits.grid, fits.room), 0);
   assert.equal(fits.props.has('--lad-cut'), false);
   const own = page({ panelBottom: 900, panelPad: 20, rows: [{ cellBottom: 800, ccBottom: 815, ccH: 280, pad: 8 }] });
-  assert.ok(Math.abs(fitLadderRoom(own.grid)! - 23 / 0.8) < 1e-6);
+  assert.ok(Math.abs(fitLadderRoom(own.grid, own.room)! - 23 / 0.8) < 1e-6);
 });
 
 test('a stale cut is dropped before reading (a bigger window gets its height back)', () => {
-  const { grid, props } = page({ panelBottom: 900, panelPad: 20, rows: [{ cellBottom: 800, ccBottom: 792, ccH: 280, pad: 8 }] });
+  const { grid, props, room } = page({ panelBottom: 900, panelPad: 20, rows: [{ cellBottom: 800, ccBottom: 792, ccH: 280, pad: 8 }] });
   props.set('--lad-cut', '40px');
-  assert.equal(fitLadderRoom(grid), 0);
+  assert.equal(fitLadderRoom(grid, room), 0);
   assert.equal(props.has('--lad-cut'), false);
+});
+
+// Mohammad, 11 Dec (Sites 11, a 1851 x 1153 window): the six charts were squashed, drawn 2.6 wide to 1 high where the instrument's own shape is 1.7 to 1. Root: the cut was judged against the card's height as it
+// stood, and the card stood at a height from before its charts were drawn (the card it replaced, a first measure); the cut that height forced was measured into the card, the card hugged it (668 px of the 1008 it may take),
+// and every later pass judged the cut against that hugged card, so it never let go. The room is what the card MAY take (the plan's maxH), never what it stands at.
+test('a card standing short of its room (a height from before) does not cut the charts: the room it may take is judged', () => {
+  // the card stands 339 px tall (the stand-in height), its lowest cell stands 517 px past that, and the screen lets it be 1008 px tall
+  const rows = [{ cellBottom: 700, ccBottom: 692, ccH: 250, pad: 8 }, { cellBottom: 1000, ccBottom: 992, ccH: 250, pad: 8 }];
+  const old = page({ panelBottom: 379, panelPad: 20, rows });
+  assert.ok(fitLadderRoom(old.grid, old.room)! > 0, 'judged against the card as it stands, the charts are cut: the bug');
+  const now = page({ panelBottom: 379, panelPad: 20, rows });
+  assert.equal(fitLadderRoom(now.grid, 1008), 0, 'judged against the room it may take, nothing is cut');
+  assert.equal(now.props.has('--lad-cut'), false);
+});
+
+test('the room is where a chart is cut: content past the card\'s tallest is cut by that, whatever height the card stands at now', () => {
+  // top at 40, room 700, foot padding 20: the card's room ends at 720; the lowest cell stands 38 px past 720 - 8 (its own padding is inside the cell)
+  const { grid } = page({ panelBottom: 900, panelPad: 20, rows: [{ cellBottom: 440, ccBottom: 432, ccH: 280, pad: 8 }, { cellBottom: 758, ccBottom: 750, ccH: 280, pad: 8 }] });
+  const cut = fitLadderRoom(grid, 700)!;
+  assert.ok(Math.abs(cut - 38 / 0.8) < 1e-6, `cut ${cut}`);
 });

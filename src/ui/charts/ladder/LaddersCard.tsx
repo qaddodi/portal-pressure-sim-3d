@@ -11,6 +11,7 @@ import { bakedLadders, ladderData, onLaddersBaked, type LadderData } from './dat
 import { namesFrame, stripFrame, stripHoldFrame } from './frame.ts';
 import { causeFit, headOf, holdRows, causeSizeOf, headsStack, HEADS_EVENT, ladderForms, pillReadings, STRIP_ROOTS, stripLabel, type Fp, type LadderRow, type OfRow } from './model.ts';
 import { useUi } from '../../ui-store.ts';
+import { centredBox } from '../../layout/plan.ts';
 import { observeThenFit } from '../../layout/fit-later.ts';
 import { NOT_MEASURABLE } from '../../../engine/hv-flag.ts';
 import { readMetric } from '../../layout-snap.ts';
@@ -192,9 +193,11 @@ export function LaddersCard({ slide, deck, data: given, run = engineRun, chart =
   useLayoutEffect(() => {
     const el = grid.current;
     if (!el || (!forms.cell && !forms.strip)) return;
-    fitLadderRoom(el);
-    return observeThenFit([el, el.closest('.pz-panel'), ...el.querySelectorAll('.pz-cc')], () => { fitLadderRoom(el); });
-  }, [forms.cell, forms.strip, !!data, rows.length]);
+    // (the tallest the card may stand on this screen: what the card layer fits the panel to, never the height it stands at now: cell-fit.ts fitLadderRoom)
+    const room = centredBox(vp, 'panel', 'ladders').maxH;
+    fitLadderRoom(el, room);
+    return observeThenFit([el, el.closest('.pz-panel'), ...el.querySelectorAll('.pz-cc')], () => { fitLadderRoom(el, room); });
+  }, [forms.cell, forms.strip, !!data, rows.length, vp.w, vp.h]);
   useLayoutEffect(() => { if (!pending) grid.current?.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true })); }, [pending]);
   return (
     <div ref={grid} className="pz-grid" data-pending-tool={pending ? '' : undefined}>
