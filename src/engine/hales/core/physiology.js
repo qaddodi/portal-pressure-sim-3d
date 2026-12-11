@@ -272,6 +272,8 @@ function meanOf(fn) { let s = 0; const n = 2000; for (let i = 0; i < n; i++) s +
 const G_MEAN = meanOf(RAW_G), H_MEAN = meanOf(RAW_H);
 export const fillShape = (ph) => RAW_G(ph) / G_MEAN;
 export const systoleShape = (ph) => RAW_H(ph) / H_MEAN;
+/** The share of the stroke volume ejected by phase ph (0 to 1): systoleShape's integral from the beat's start (its half sine, closed form). */
+export const systoleDone = (ph) => (ph <= 0.04 ? 0 : ph >= 0.36 ? 1 : 0.32 / Math.PI * (1 - Math.cos(Math.PI * (ph - 0.04) / 0.32)) / H_MEAN);
 /** The arterial side of the beat (systolic-diastolic-pressure recs 1 to 5). The heart's one pump takes blood from the right atrium as
  *  the ventricles fill (fillShape); it reaches the aorta only in systole. Between the two it passes the lungs, a store that empties
  *  with time constant `lungTau` (pulmonary blood volume over its venous outflow: a breath's swing in right-heart output reaches the left

@@ -5,7 +5,7 @@ import { deepFreeze } from '../core/physiology.js';
 import { FRAME, NODES, EDGES, CAVAL_GAP, CAVAL_LIFT, dopplerK, dMinOf, edgePresent, isOccluded, partOf, PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, stentReadsOf, hvpgBesideShunt, PSG_SHUNTS, psgShuntOn, isCoveredStent, CAUDATE_ON_IVC, JUNCTION_PIECES, ARTERIAL_PLEXUS } from './topology.js';
 import {
   clamp, tubeResistanceFactor, veinFlow, ChokeTable, tetheredResistanceFactor, tubeArea, volumeOf, ptmOf, complianceAt, lumenFactor,
-  heartFlow, fillShape, systoleShape, raWave, iapFromAscites, makeRng, ARTERY, pulseOf,
+  heartFlow, fillShape, systoleShape, systoleDone, raWave, iapFromAscites, makeRng, ARTERY, pulseOf,
 } from '../core/physiology.js';
 import { defaultParams, DRUGS, PRESETS, deepMerge, MEAL_TONE, MEAL_BLUNT, gastricUp, followAlbumin, albuminOfDisease, oneBetaBlocker } from './scenario.js';
 import { detectEvents } from './events.js';
@@ -1293,7 +1293,7 @@ export class Engine {
     const [Qh0, dQh0] = heartFlow(P[RA] - this.ext[RA], hs.cap, P[RA] - this.ext[this.ni.SVC]);
     const Qh = Qh0 * m, dQh = dQh0 * m;
     // With the beat on, the aorta takes the ventricle's ejection (a flow source, lvEject) rather than the pump's flow at the same instant.
-    const ej = this.pulsing() ? this.lvEject(Qh0, hs.hr) : -1;
+    const ej = this.pulsing() ? this.lvEject(hs) : -1;
     const a0 = Qh - dQh * P[RA];
     // The patient's own sources and sinks (a bleed, the infusions) run on the patient's time only. The quiet steps of a settle, a relax or the
     // disease clock's settleQuick are a numerical device that puts the clock back afterwards, so they neither bleed nor infuse: a settle with a
@@ -1551,14 +1551,24 @@ export class Engine {
 
   /** The flow (mL/s) the ventricle ejects into the aorta at this moment of the beat: the stroke volume it filled over the last beat, by
    *  systoleShape. The first beat (or the first after quiet steps, a slider's relax or the disease clock) starts the lungs at the pump's
-   *  flow and the ventricle at the stroke volume that flow gives, and keeps what the two hold, so the blood is conserved. */
-  lvEject(Qmean, hr) {
+   *  flow and the ventricle at the stroke volume that flow gives, and keeps what the two hold, so the blood is conserved.
+   *  The start is the same at every moment of the beat and the breath: the lungs from the pump's calm flow (no atrial wave, no breath), and the
+   *  ventricle's store counted as a beat begun at phase 0 counts it (full, one stroke volume, nothing yet ejected), so a beat begun at phase ph
+   *  holds sv · (ph − systoleDone(ph)) more: this beat's filling so far less the part of the last stroke already ejected, taken from the aorta.
+   *  Both stores keep, for as long as the beat runs, exactly what they start with relative to what they hold (lvStep's laws conserve
+   *  vp − lungTau · y and vv − fill − sv · (1 − systoleDone)), so before 10 Dec 2026 a start from the flow of that instant (the x descent lifts
+   *  it by half) and an empty ventricle put 0 to 150 mL into or out of the veins by the phase alone: Variceal bleed slide 14 read RA 3.7 to
+   *  4.4 by where its bedside run began (test/beat-start.mjs). */
+  lvEject(hs) {
     let lv = this.lv;
-    const ph = this.phase();
+    const ph = this.phase(), hr = hs.hr;
     if (!lv || lv.gap > BEAT_GAP_S) {
       if (lv) this.lvRelease();
-      const sv = Qmean * 60 / hr;
-      lv = this.lv = { vp: 0, vv: 0, y: Qmean, sv, fill: ph * sv, lastPh: ph, hi: -Infinity, lo: Infinity, sbp: NaN, dbp: NaN, beats: 0, gap: 0 };
+      const RA = this.ni.RA, w = this._swing, pRA = this.P[RA];
+      const q = heartFlow(pRA - (this.ext[RA] - (w ? w.ppl + w.ra : 0)), hs.cap, pRA - (this.ext[this.ni.SVC] - (w ? w.ppl : 0)))[0];
+      const sv = q * 60 / hr;
+      lv = this.lv = { vp: 0, vv: sv * (ph - systoleDone(ph)), y: q, sv, fill: ph * sv, lastPh: ph, hi: -Infinity, lo: Infinity, sbp: NaN, dbp: NaN, beats: 0, gap: 0 };
+      this.shiftVolume('AO', -lv.vv);   // (so the blood is conserved)
     }
     lv.gap = 0;
     lv.ej = lv.sv * hr / 60 * systoleShape(ph);
