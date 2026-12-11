@@ -772,13 +772,17 @@ export function cellDataBuffers(d: CellData): ArrayBuffer[] {
   return [...out];
 }
 
+/** A stand-in for the cell worker where there is none (node): a walk that measures the phone's frames hands one in here, so the plate's data comes as the worker brings it
+ *  (whole, morph and all, a task later), never built on the page as node's own fallback does (tests/first-open-walk.ts). Null: the real worker. */
+export const cellWorkers: { make: (() => CellWorkerLike) | null } = { make: null };
+
 export class CellClient {
   private readonly make: () => CellWorkerLike;
   private dead: boolean;
   private w: CellWorkerLike | null = null;
   private done: ((d: CellData | null) => void) | null = null;
   /** `make` makes the worker (a test's stand-in); left out, it is the real cell worker, where the browser has one. */
-  constructor(make?: () => CellWorkerLike) {
+  constructor(make: (() => CellWorkerLike) | undefined = cellWorkers.make ?? undefined) {
     this.make = make ?? (() => new Worker(new URL('./cell-worker.ts', import.meta.url), { type: 'module' }));
     this.dead = make ? false : typeof Worker === 'undefined';
   }

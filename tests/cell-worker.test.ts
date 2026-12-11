@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Texture } from 'three';
-import { CellClient, CellPlate, MORPH_FRAMES, cellDataBuffers, cellDataSteps, type CellData, type CellReply, type CellWorkerLike } from '../src/scene/lobule/hepatocytes.ts';
+import { CellClient, CellPlate, cellWorkers, MORPH_FRAMES, cellDataBuffers, cellDataSteps, type CellData, type CellReply, type CellWorkerLike } from '../src/scene/lobule/hepatocytes.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 
 const net = buildLobule();
@@ -57,6 +57,18 @@ test('without a worker (node) the plate builds as before', () => {
   assert.equal(new CellClient().available, typeof Worker !== 'undefined');
   const plate = new CellPlate(net, 1, { value: 1 }, 0, new CellClient());
   assert.equal(plate.waiting, false);
+});
+
+test('a walk in node hands in a stand-in for every client (cellWorkers.make), so it measures the phone\'s path, never node\'s page fallback', () => {
+  let made = 0;
+  cellWorkers.make = () => { made++; return { onmessage: null, onerror: null, postMessage() {}, terminate() {} }; };
+  try {
+    const c = new CellClient();
+    assert.equal(c.available, true, 'a stand-in is a worker');
+    c.ask(() => undefined);
+    assert.equal(made, 1);
+  } finally { cellWorkers.make = null; }
+  assert.equal(new CellClient().available, typeof Worker !== 'undefined', 'none: as before');
 });
 
 test('the Lobule sends the cell plate\'s pictures ahead, wherever the camera is, and fades the cells in only once they are on the GPU', async () => {
