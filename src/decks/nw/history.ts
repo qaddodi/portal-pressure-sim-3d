@@ -282,7 +282,7 @@ const HISTORY_DATA: CopiedDeck = {
           ],
         },
       },
-      line: 'An 8 mm stent takes his portal pressure gradient to {ppg}, with {shunt} of portal blood going around the liver.',
+      line: 'An 8 mm stent takes his portal pressure gradient to {ppg}, with {shunt} of the blood going around the liver.',
       notes: 'The stents were Palmaz stents of metallic mesh, expanded to 8 to 12 mm. The weak point was '
         + 'the stent itself: 21 stenoses and 10 occlusions, and 10 of those 31 patients rebled; all were reopened by dilation, thrombolysis or another stent. '
         + 'With hepatologists, skip the question. Source: Rössle, N Engl J Med 1994 (abstract read).',

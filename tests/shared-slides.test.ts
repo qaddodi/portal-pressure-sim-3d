@@ -31,7 +31,8 @@ test('a slide two talks say alike, title, line and question, is one shared slide
     groups.set(k, [...(groups.get(k) ?? []), `${d.id}/${s.id}`]);
   }
   const copies = [...groups].filter(([, at]) => new Set(at.map((x) => x.split('/')[0])).size > 1);
-  assert.ok(copies.length >= 4, 'the four folded pairs are found');
+  // (one folded pair since 286eba807, 11 Dec: the TIPS talks no longer share slides, tips-complete cut the three it held with tips-candidacy)
+  assert.ok(copies.length >= 1, 'the folded pair is found');
   for (const [k, at] of copies) {
     const [title, line] = JSON.parse(k) as [string, string];
     assert.ok(shared.some(({ s }) => s.title === title && s.line === line), `${at.join(' and ')} say the same slide twice: write it once in src/decks/shared-slides.ts`);

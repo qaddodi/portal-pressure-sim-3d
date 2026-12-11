@@ -26,8 +26,8 @@ test('every ported slide carries its own scene, and the labels link can name its
   }
 });
 
-test('the HVPG deck has its 15 slides (the 2D deck\'s 13 and two of the gradients talk\'s, 2 Dec 2026); the slice\'s four keep their plates and the other eleven are planned from the 2D deck', () => {
-  assert.equal(HVPG_DECK.slides.length, 15);
+test('the HVPG deck has its 16 slides (the 2D deck\'s 13, two of the gradients talk\'s, 2 Dec 2026, and the Garcia-Tsao paper slide, 11 Dec); the slice\'s four keep their plates and the other twelve are planned from the 2D deck', () => {
+  assert.equal(HVPG_DECK.slides.length, 16);
   assert.deepEqual(HVPG_DECK.slides.filter((s) => s.shot).map((s) => s.id), ['route', 'free', 'wedge', 'hvpg']);
   assert.ok(HVPG_DECK.slides.filter((s) => !s.shot).every((s) => s.scene));
   assert.equal(HVPG_DECK.slides.find((s) => s.id === 'wedge-sinusoid')!.cath, 'wedge', 'the sinusoid dive keeps the catheter where the wedge left it');

@@ -473,7 +473,6 @@ body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
 /* (A case held before its numbers come: the names stand, the pills and the strip's place are there and not seen, so the card lands at its final size; they ease in when the numbers come.) */
 .pz-gpills, .pz-pstrip { transition: opacity var(--d-surface) var(--ease); }
 .pz-cell[data-hold] .pz-gpills, .pz-pstrip.hold { opacity: 0; }
-}
 /* The paper on a question's card (ui/cards/StudyAsk.tsx, docs/approved/study-card.md): who was studied and what was counted, one quiet paragraph in the card's own face, over the question. Nothing is a chip;
    the numbers are tabular so a count reads straight. The finding is not here: the room answers it, and the reveal says it large (.pz-study-result). */
 .pz-study-ask { align-self: stretch; margin: 0; font: 500 max(var(--t-cap), var(--t-body))/1.4 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-2); text-wrap: pretty; }
@@ -486,3 +485,4 @@ body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
 .pz-study-nums b { font-weight: 600; font-size: 2.7em; line-height: 1.05; letter-spacing: var(--ls-tight); color: var(--text-2); }
 .pz-study-nums li[data-lead] b { color: var(--accent-ink, var(--accent)); }
 .pz-study-nums li[data-lead] span { color: var(--text); }
+}
