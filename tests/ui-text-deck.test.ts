@@ -15,7 +15,7 @@ const readings = { whvp: fixture.whvp, fhvp: fixture.fhvp, hvpg: fixture.hvpg, i
 
 test('the deck is valid and every field the cards need is there', () => {
   assert.deepEqual(validateDeck(HVPG_DECK), []);
-  assert.deepEqual(HVPG_DECK.slides.map((x) => x.id), ['route', 'free', 'wedge', 'wedge-sinusoid', 'hvpg', 'where', 'presin', 'eus', 'eus-ladder', 'how-ppg', 'ppg', 'heart', 'bc', 'plane', 'summary'], 'all 13 slides of the 2D deck and two of the gradients talk (2 Dec 2026), in its order but for the PPG slide, which plays after the two EUS slides (27 Nov)');
+  assert.deepEqual(HVPG_DECK.slides.map((x) => x.id), ['route', 'free', 'wedge', 'wedge-sinusoid', 'hvpg', 'hvpg-paper', 'where', 'presin', 'eus', 'eus-ladder', 'how-ppg', 'ppg', 'heart', 'bc', 'plane', 'summary'], 'all 13 slides of the 2D deck, two of the gradients talk (2 Dec 2026) and the Garcia-Tsao paper slide (11 Dec), in its order but for the PPG slide, which plays after the two EUS slides (27 Nov)');
 });
 
 test('the deck file names the 2D commit it was copied from', async () => {

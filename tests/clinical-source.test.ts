@@ -70,7 +70,8 @@ test('F-14: no deck, chart, screen, history or tutorial page writes the criterio
 
 test('F-14: the criterion is said in the source\'s words where the talks state it (a cut-off cell, a phrase), at least in the places that carried it', () => {
   const cuts = lines(/"cut": "([^"]*20 mmHg)"/g);
-  assert.ok(cuts.length >= 3, `${cuts.length} criteria tables carry the HVPG cut-off`);
+  // (two since 286eba807, 11 Dec: the third table's cell reads the fact table with {fact:tips.preemptive.hvpg}, so it is not typed text)
+  assert.ok(cuts.length >= 2, `${cuts.length} criteria tables carry the HVPG cut-off`);
   for (const c of cuts) assert.equal(c.m[1], PTIPS.cut, c.at);
   const said = lines(/an HVPG (?:≥20 mmHg|of 20 mmHg or more)/g);
   assert.ok(said.length >= 8, `${said.length} sentences say the criterion in the source's words`);
