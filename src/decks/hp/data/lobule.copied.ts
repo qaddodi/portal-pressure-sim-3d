@@ -422,7 +422,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Measuring",
    "site": "presin",
-   "title": "Why is the wedged pressure normal?",
+   "title": "Why is the sinusoidal pressure well below the portal pressure?",
    "line": "Resistance upstream of the sinusoids holds the sinusoidal pressure to {sin} while the portal pressure is {pv}. The wedged column ends in the sinusoids, so the WHVP, {whvp}, is normal.",
    "notes": "In schistosomiasis the eggs obstruct the portal venules in the portal tracts. The HVPG stays normal as well. Only a direct portal pressure measurement or the PPG shows the presinusoidal resistance.",
    "ask": [

@@ -74,7 +74,8 @@ for (const [name, vp] of Object.entries(SCREENS) as [keyof typeof SCREENS, (type
     test(`${name} / ${what}: labels clear of cards, in the view, none overlapping, none dropped, named parts shown`, () => {
       // a slide in the lobule or sinusoid view has no body labels to judge (those views carry their own, B8)
       if (s.kind === 'slide' && s.slide.scene && s.slide.scene.view !== 'body') return;
-      const h = harness(name, i, s.kind === 'slide' && s.slide.vignette ? 1 : 0);
+      // (an ask-first slide opens on its question, a centred case card with no figure labels; its figure and names come with the reveal, the next beat)
+      const h = harness(name, i, s.kind === 'slide' && (s.slide.vignette || (s.slide as { interact?: unknown }).interact) ? 1 : 0);
       // the outline, the quick check and a summary or chart slide are one centred panel with the page veiled behind it (2D `.pz-panel`, `.pz-veil`): the figure's names lie under the veil, so there is nothing to judge
       if (h.plan.cards.length === 1 && !h.plan.strip && centredKind(h.plan.cards[0]!.id) === 'panel') return;
       h.settle();
@@ -145,7 +146,7 @@ test('on the first frame nothing pops in: every label starts invisible and fades
 });
 
 test('a slide that names parts of the figure dims the others to 65 %; with nothing named nothing is dim', () => {
-  const free = harness('mac', 12);      // heart (stop 12 since the gradients talk's two slides joined, 2 Dec): names RA, IVC, hepatic vein (no catheter: the catheter hides the names)
+  const free = harness('mac', 13);      // heart (stop 13 since the Garcia-Tsao slide, 11 Dec; 12 before): names RA, IVC, hepatic vein (no catheter: the catheter hides the names)
   free.settle();
   const dimmed = free.ctl.out.filter((d) => d.kind === 'station' && Math.abs(d.alpha - 0.65) < 1e-9).map((d) => d.id);
   const bright = free.ctl.out.filter((d) => d.kind === 'station' && d.alpha === 1).map((d) => d.id);

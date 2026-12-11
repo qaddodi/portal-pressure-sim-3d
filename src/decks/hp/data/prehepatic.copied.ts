@@ -100,7 +100,7 @@ const DECK_DATA: CopiedDeck = {
    "line": "Portal pressure rises steeply upstream of the thrombus; contrast CT confirms the thrombus and shows any extension into the superior mesenteric vein, which risks mesenteric ischemia.",
    "notes": "Source: Baveno VIII 9.2, 9.6 to 9.8. Acute portal vein thrombosis presents with abdominal pain, sometimes fever, or is found incidentally on imaging. Doppler ultrasound is the first-line test, and multiphase CT also assesses local factors (9.2). Look for a cause: a myeloproliferative neoplasm (test for JAK2), an inherited thrombophilia, local inflammation (pancreatitis, appendicitis, diverticulitis), abdominal surgery or cirrhosis (9.4, 9.5). With superior mesenteric extension, look for clinical and radiological signs of intestinal ischemia (9.7). Without cirrhosis, recent PVT rarely resolves spontaneously, and recanalization is more likely the earlier anticoagulation is started, so therapeutic anticoagulation is started at once (9.6) and continued for at least {fact:anticoagulation.atleast-6-months} (9.8).",
    "ask": [
-    "What does Doppler show in acute occlusive PVT?",
+    "What does Doppler show in acute occlusive portal vein thrombosis (PVT)?",
     "No flow in the main portal vein; an acute thrombus can be nearly anechoic, so the absent color Doppler signal matters more than the grayscale image. Doppler is the first-line test and multiphase CT confirms it (Baveno VIII 9.2)."
    ]
   },
@@ -559,7 +559,7 @@ const DECK_DATA: CopiedDeck = {
     "kind": "trace",
     "range": "talk",
     "since": "base",
-    "title": "The course on one chart",
+    "title": "Pressures across the course",
     "bands": [
      "carvedilol",
      "anticoag"

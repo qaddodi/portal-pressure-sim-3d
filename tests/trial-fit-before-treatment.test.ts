@@ -59,7 +59,8 @@ test('every trial card judges its patient before the trial\'s own treatment, in 
     });
   }
   // (the walk finds every trial card of every talk; the floor says it is still walking them. 19 -> 13 on 11 Dec: the deck review merged the Albumin trials' three slides into one forest, turned the Treatment replays into notes and cut more trial slides)
-  assert.ok(cards >= 13, `only ${cards} trial cards found`);
+  // (11 since the ask-first and the six-deck cuts, 11 Dec)
+  assert.ok(cards >= 11, `only ${cards} trial cards found`);
   assert.deepEqual(bad, []);
 });
 

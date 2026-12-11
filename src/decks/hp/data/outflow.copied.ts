@@ -72,7 +72,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Sinusoidal obstruction syndrome (SOS)",
    "site": "postsin",
-   "title": "What does conditioning chemotherapy do to the sinusoid lining?",
+   "title": "What does conditioning chemotherapy do to sinusoids?",
    "vignette": "A 52-year-old man with AML, three weeks after busulfan and cyclophosphamide conditioning for HSCT, has RUQ pain, a 6% weight gain and new ascites. His bilirubin is 2.6 mg/dL.",
    "line": "Sloughed endothelial cells and debris raise resistance at the central veins, and within weeks hepatomegaly and ascites develop.",
    "causesHead": "Causes",
@@ -435,7 +435,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "site": "post",
-   "title": "Why does congestion raise liver stiffness while the HVPG stays normal?",
+   "title": "Why does congestion raise stiffness but not the HVPG?",
    "line": "In cirrhosis the HVPG rises with liver stiffness. Congestion raises stiffness without raising the HVPG: with the IVC web, LSM is {lsm} and the HVPG {hvpg}.",
    "notes": "The line is the model's cirrhosis from none to severe, each point settled for a year: liver stiffness (LSM) on the x axis, the HVPG against it. The CSPH point lies on the line: the HVPG passes {fact:hvpg.passes-10-mmhg} at about 20 kPa, and an LSM {fact:lsm.rulein} rules in CSPH in viral or alcohol-related cACLD and in MASLD-related cACLD with a BMI <30 (Baveno VIII 1.16; other cases follow the stiffness pathway). Heart failure, constrictive pericarditis and the IVC web lie far below the line. Congestion raises the FHVP and WHVP together, which holds the HVPG {fact:hvpg.lt-2-mmhg}, and it can take LSM beyond 15 and even 25 kPa without fibrosis. In the model LSM rises about 2 kPa for each mmHg of FHVP above about {fact:fhvp.above-6-mmhg}, whatever the cause; that slope is the model's own estimate, not a published figure. In a congested liver, LSM overestimates portal hypertension: check the JVP and an echocardiogram before diagnosing cirrhosis. Baveno VIII gives no figure for how much congestion raises LSM. (AASLD 2024 Table 1 lists congestive hepatopathy and Budd–Chiari syndrome as posthepatic.) One model patient per point; real patients vary far more.",
    "ask": [

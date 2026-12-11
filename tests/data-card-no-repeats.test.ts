@@ -138,7 +138,8 @@ test('every varix / wall-stress chart calls out the case\'s HVPG, varix and wall
       }
     });
   }
-  assert.ok(charts >= 5 && said >= 100, `${charts} charts, ${said} callouts`);
+  // (4 charts since the ten-deck and six-deck cuts, 11 Dec)
+  assert.ok(charts >= 4 && said >= 100, `${charts} charts, ${said} callouts`);
 });
 
 test('a slide with the HVPG scale (or a trial card in its place, which shows no HVPG fall at all, D1 3 Dec 2026) puts no "HVPG fall" in its header', async () => {

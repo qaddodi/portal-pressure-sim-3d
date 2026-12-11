@@ -51,7 +51,7 @@ export function cardsFigure(deckId: string, stops: ReturnType<typeof stopsOf>, s
   if (s.kind !== 'slide' || (s.slide.scene && s.slide.scene.view !== 'body')) return null;
   const copied = copiedSlideOf(deckId, s.slide);
   if (!copied) return null;
-  const pos = { stop, beat: s.slide.vignette || s.slide.question ? 1 : 0 };
+  const pos = { stop, beat: s.slide.vignette || s.slide.question || (s.slide as { interact?: unknown }).interact ? 1 : 0 };
   const v = viewAt(stops, pos, lastSlideShot(stops));
   const plan = planLayout(vp as never, [{ id: v.words, slot: 'words' as const, h: v.words === 'title' ? 420 : 300 }, ...(v.data ? [{ id: v.data, slot: 'data' as const, h: 230 }] : [])], 'words');
   if (plan.cards.length === 1 && !plan.strip && centredKind(plan.cards[0]!.id) === 'panel') return null;

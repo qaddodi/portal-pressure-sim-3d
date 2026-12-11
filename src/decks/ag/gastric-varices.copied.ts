@@ -326,7 +326,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
     "Why might an interventional radiologist choose PARTO over BRTO, and when is BATO the choice?",
     "PARTO needs no balloon held up for hours, so the case can be shorter; the catch is a larger sheath, a shunt too wide for the plug, and in one series less complete obliteration. BATO is for a shunt that cannot be catheterized retrograde: the catheter reaches the feeding vein through the portal vein."
    ],
-   "lineAhead": "BRTO is not the only way. Plug-assisted retrograde transvenous obliteration (PARTO) will close the gastrorenal shunt with a vascular plug and gelatin sponge; coil-assisted retrograde transvenous obliteration (CARTO) uses coils and sclerosant; balloon-occluded antegrade transvenous obliteration (BATO) works from the portal side. Each will obliterate the varix, and the PPG will rise as after BRTO."
+   "lineAhead": "BRTO is not the only way. Plug-assisted retrograde transvenous obliteration (PARTO) will close the gastrorenal shunt with a vascular plug and gelatin sponge; coil-assisted (CARTO) uses coils and sclerosant; balloon-occluded antegrade (BATO) works from the portal side. Each will obliterate the varix, and the PPG will rise as after BRTO."
   },
   {
    "id": "svt",
