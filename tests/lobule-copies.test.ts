@@ -140,20 +140,21 @@ test('the copies draw over the blurred field and under everything of the lobule 
   c.dispose();
 });
 
-test('the Lobule asks for the unit it shows, the Classic one too; the Voronoi cells are the field\'s and ask for none', () => {
+test('the Lobule asks for the unit it shows (Portal, Acinus); Classic and the Voronoi cells keep the blurred field and ask for none', () => {
   const v = new LobuleView({} as never, { canvas: () => null });
   v.setVisible(true);
   const want = () => { v.update(0); return (v.copies as unknown as { b: { id: string } | null }).b?.id ?? null; };
-  assert.equal(want(), 'classic', 'free play\'s plain lobule: its neighbours are copies in soft focus');
-  for (const u of ['portal', 'acinus', 'classic'] as const) { v.setUnit(u); assert.equal(want(), u, `${u}: its own`); }
+  assert.equal(want(), null, 'free play\'s plain lobule: its neighbours are the blurred field, as before');
+  for (const u of ['portal', 'acinus'] as const) { v.setUnit(u); assert.equal(want(), u, `${u}: its own`); }
+  v.setUnit('classic'); assert.equal(want(), null, 'Classic: none');
   v.setUnit('voronoi'); assert.equal(want(), null, 'the Voronoi lobule keeps the blurred cells');
   // (leaving the Voronoi cell, the copies wait for the warp to be back to the hexagon: the lattice they lie on is not the cells')
   let t = 16; for (; t < 1000; t += 16) v.update(t);
   assert.equal(v.warpNow, 1, 'the cell is warped in');
-  v.setUnit('classic'); v.update(t += 16);
+  v.setUnit('portal'); v.update(t += 16);
   assert.equal((v.copies as unknown as { b: unknown }).b, null, 'still warped: none yet');
   for (; t < 3000; t += 16) v.update(t);
-  assert.equal(v.copies.state().in, 'classic', 'the hexagon is back: the copies come in');
+  assert.equal(v.copies.state().in, 'portal', 'the lattice is back: the copies come in');
   const pos = new Vector3(); v.copies.mesh.getWorldPosition(pos);
   assert.ok(v.group.children.includes(v.copies.mesh), 'on the Lobule\'s own root, so on its one fade');
   v.dispose();

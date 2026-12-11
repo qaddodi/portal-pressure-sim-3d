@@ -227,7 +227,8 @@ export class LobuleView {
     }
     if (this.field.step(dt)) moving = true;
     // (the neighbours in soft focus follow the unit chosen, Classic, Portal or Acinus; the Voronoi lobule has its own cells, which are the field's)
-    this.copies.want(this.unit === 'voronoi' || this.warpK > 0 ? null : unitShape(this.unit));
+    // (Classic keeps its blurred neighbours as they were, Mohammad 11 Dec: "DON'T fuck with the classic view yet"; the Voronoi cells are the field's)
+    this.copies.want(this.unit === 'voronoi' || this.unit === 'classic' || this.warpK > 0 ? null : unitShape(this.unit));
     if (this.copies.step(dt)) moving = true;
     const gGoal = this.greyGoal();
     if (this.greyK !== gGoal) { const gk = dt / GREY_MS; this.greyK = Math.abs(gGoal - this.greyK) <= gk ? gGoal : this.greyK + Math.sign(gGoal - this.greyK) * gk; this.field.setGrey(this.greyK); moving = true; }

@@ -60,11 +60,12 @@ test('the soft focus is drawn in the real scene: both pictures of the lobule, wh
     s.setView('lobule', now); s.goTo(lobuleShot('lobule'), room, now, 2000);
     for (let t = 0; t < 3000; t += 16) { now += 16; s.update(now); s.diveReady.step(now); }
     const cp = s.lobule.copies, lob = s.lobule3d;
+    s.lobule.setUnit('portal');
     const { gl, pics, mains } = fakeGl(s);
     const frames = (ms: number) => { for (let t = 0; t < ms; t += 16) { now += 16; s.update(now); s.render(gl); } };
     frames(2500);
-    // Classic (free play's plain lobule): its neighbours are in soft focus
-    assert.equal(cp.state().in, 'classic'); assert.equal(cp.state().inK, 1); assert.ok(cp.mesh.geometry.drawRange.count > 0);
+    // Portal: its neighbours are in soft focus
+    assert.equal(cp.state().in, 'portal'); assert.equal(cp.state().inK, 1); assert.ok(cp.mesh.geometry.drawRange.count > 0);
     assert.ok(cp.captures >= 1, 'a picture was drawn'); assert.ok(pics.length >= 2, `body and tracts: ${pics.length} draws of the lobule`);
     // the 8 Dec root cause: a flat camera carrying the lobule's scale left both pictures empty. The ground must fill most of the picture and lie inside its depth.
     for (const p of pics) {
@@ -96,16 +97,18 @@ test('the soft focus is drawn in the real scene: both pictures of the lobule, wh
       const hits = rc.intersectObjects(s.scene.children, true).filter((h) => shown(h.object as never));
       assert.equal(hits[0]?.object.name, 'lobule/copies', `nearest along the ray: ${hits.slice(0, 3).map((h) => h.object.name).join(', ')}`);
     }
-    // Portal: the unit's clip comes on for the lobule in the frame, and is off for every picture of it (a clipped picture would have the outside of the triangle missing in every copy)
+    // Acinus: the copies follow the unit; its clip comes on for the lobule in the frame, and is off for every picture of it (a clipped picture would have the outside of the unit missing in every copy)
     pics.length = 0; mains.length = 0;
-    s.lobule.setUnit('portal');
-    s.lobule3d.unitInk.show(null);   // (the scene's own step shows it from the view)
+    s.lobule.setUnit('acinus');
     frames(1500);
-    assert.equal(cp.state().in, 'portal', 'the copies follow the unit chosen'); assert.equal(cp.state().out, null);
-    assert.ok(mains.some(([a, b]) => a + b > 0.99), 'the lobule itself is clipped to the triangle in the frame');
+    assert.equal(cp.state().in, 'acinus', 'the copies follow the unit chosen'); assert.equal(cp.state().out, null);
+    assert.ok(mains.some(([a, b]) => a + b > 0.99), 'the lobule itself is clipped to the unit in the frame');
     for (const p of pics) assert.equal(p.clip[0] + p.clip[1], 0, 'and whole in every picture');
     assert.equal(s.lobule.clip.uClipN.value.w, 1, 'the clip is put back after the picture');
-    // Voronoi: the cells are the field's, no copies
+    // Classic and Voronoi: the blurred field as before, no copies
+    s.lobule.setUnit('classic'); frames(1500);
+    assert.equal(cp.state().in, null);
+    s.lobule.setUnit('portal'); frames(1500);
     s.lobule.setUnit('voronoi'); frames(1500);
     assert.equal(cp.state().in, null); assert.equal(cp.mesh.geometry.drawRange.count, 0);
   } finally { s.dispose(); }

@@ -69,7 +69,8 @@ His earlier words on the same feature: "Add this to inside the lobule slide deck
 
 ## Soft focus (his pick, 11 Dec 2026: "i like C tbh" then "let's do it C for all (but then we can revert if i don't like it)")
 His ask: draw everything inside the triangle (Portal) or the diamond (Acinus), central veins included, then fade and slowly blur the detail outside it into the unfocused
-neighbours. Then the same for the normal lobule (Classic). Voronoi is left as it was.
+neighbours. Then the same for the normal lobule (Classic), built 11 Dec and taken back the same day on his word, 11 Dec 2:52 PM ET: "DON'T fuck with the classic view yet (revert classic view to normal, and let's fix those)". Classic and Voronoi keep the blurred field as before; only Portal and Acinus have the soft focus.
+His findings on the first build (11 Dec 2:51 PM ET): the extra lobules appear late, are lower quality, have no flow arrows where in focus, no labels or pressures, and "some levels happening" (a dark slab along one edge, hard-edged discs at tracts and central veins). Open: see HANDOFF.
 - Inside the unit: the whole lobule, sharp and detailed, in every lobule of the lattice that the unit touches (not just the one in focus).
 - Outside the unit's edge, by distance d in lobule radii: whole to d = 0.19, gone by d = 1.35 (smoothstep), blur sigma 0.0081 near the edge growing to 0.0568 (about 24 px at 370 px
   per lobule), then the blurred field takes over. Variant C of the mocks (/mnt/project-files/lobule-full-detail-11dec/sheet-portal.png, sheet-acinus.png, sheet-classic.png).
