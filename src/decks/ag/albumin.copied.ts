@@ -113,12 +113,12 @@ const ALBUMIN_DATA: CopiedDeck = {
    },
    "compare": [
     {
-     "label": "At the tap",
+     "label": "At paracentesis",
      "own": true
     },
     {
      "label": "Next day, no albumin",
-     "line": "Without albumin, a day after this tap, his urine sodium is {una} and renin is {renin}.",
+     "line": "Without albumin, a day after this paracentesis, his urine sodium is {una} and renin is {renin}.",
      "days": 1,
      "action": {
       "kind": "paracentesis",
@@ -127,7 +127,7 @@ const ALBUMIN_DATA: CopiedDeck = {
     },
     {
      "label": "Next day, albumin",
-     "line": "With albumin at the tap, his urine sodium a day later is {una} and renin is {renin}, a smaller answer.",
+     "line": "With albumin at the paracentesis, his urine sodium a day later is {una} and renin is {renin}, a smaller answer.",
      "days": 1,
      "action": {
       "kind": "paracentesis",
@@ -150,7 +150,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Albumin and a 6 L paracentesis",
    "line": "LVP drains the ascites to {asc}. After a paracentesis of more than {fact:paracentesis.morethan-5-l}, albumin is recommended at {fact:albumin.lvp.dose|pill} per liter removed. His serum albumin ({salb}) is a separate reading and does not set the dose.",
-   "notes": "Sources: AASLD 2021 and EASL 2018. Albumin maintains the effective arterial blood volume after LVP. Without it, splanchnic vasodilation worsens over the following days, which can cause AKI, hyponatremia and faster reaccumulation of ascites (post-paracentesis circulatory dysfunction). The model's kidney has no filtration rate or creatinine, so it shows no AKI; its answer to the tap is the sodium balance and renin a day later, which the buttons compare. This dose is AASLD 2021's, as expert opinion; the risk of post-paracentesis circulatory dysfunction may rise above {fact:paracentesis.above-8-l} in one session. Baveno VIII and AASLD 2024 give no dose.",
+   "notes": "Sources: AASLD 2021 and EASL 2018. Albumin maintains the effective arterial blood volume after LVP. Without it, splanchnic vasodilation worsens over the following days, which can cause AKI, hyponatremia and faster reaccumulation of ascites (post-paracentesis circulatory dysfunction). The model's kidney has no filtration rate or creatinine, so it shows no AKI; its answer to the paracentesis is the sodium balance and renin a day later, which the buttons compare. This dose is AASLD 2021's, as expert opinion; the risk of post-paracentesis circulatory dysfunction may rise above {fact:paracentesis.above-8-l} in one session. Baveno VIII and AASLD 2024 give no dose.",
    "ask": [
     "Why is albumin given with large-volume paracentesis, and how much?",
     "It protects the effective arterial blood volume and renal function after LVP. The dose is {fact:albumin.lvp.dose} for every liter removed when {fact:volume.gt-5-l} is drained."
@@ -168,9 +168,9 @@ const ALBUMIN_DATA: CopiedDeck = {
     "journal": "Gastroenterology",
     "pmid": "3360270",
     "who": "105 patients with cirrhosis and tense ascites: 52 given albumin, 53 not.",
-    "counted": "Renal impairment or severe hyponatremia after paracentesis of 4 to 6 L a day, with {fact:albumin.dose-40-g} of albumin after each tap or none.",
+    "counted": "Renal impairment or severe hyponatremia after paracentesis of 4 to 6 L a day, with {fact:albumin.dose-40-g} of albumin after each paracentesis or none.",
     "found": "Renal impairment or severe hyponatremia: 1 of 52 with albumin, 11 of 53 without.",
-    "limit": "Survival was the same in both groups, and the complication could not be predicted from the data before the tap.",
+    "limit": "Survival was the same in both groups, and the complication could not be predicted from the data before the paracentesis.",
     "where": "Liver Unit, Hospital Clinic, Barcelona, Spain.",
     "result": {
      "what": "Renal impairment or severe hyponatremia",
@@ -187,7 +187,7 @@ const ALBUMIN_DATA: CopiedDeck = {
     }
    },
    "interact": {
-    "prompt": "Without albumin after each tap, what happened?",
+    "prompt": "Without albumin after each paracentesis, what happened?",
     "commit": {
      "kind": "choose",
      "options": [
@@ -222,17 +222,17 @@ const ALBUMIN_DATA: CopiedDeck = {
    "delta": "tap",
    "kicker": "Large-volume paracentesis",
    "site": "sin",
-   "title": "What did albumin change after a large-volume tap?",
-   "line": "Gines randomized patients with tense ascites to repeated paracentesis with or without albumin after each tap.",
+   "title": "What did albumin change after a large-volume paracentesis?",
+   "line": "Gines randomized patients with tense ascites to repeated paracentesis with or without albumin after each paracentesis.",
    "notes": "Source: Gines, Gastroenterology 1988 (abstract read, PMID 3360270). "
     + "Paracentesis cleared the ascites in 50 of 52 patients with albumin and 48 of 53 without, and the hospital stay was about 11 days in both. "
     + "Without albumin, plasma renin activity and aldosterone rose markedly, blood urea nitrogen rose and the serum sodium fell; with albumin none of these changed significantly. "
     + "The paper reads these as activation of the vasoactive systems that albumin prevents. "
     + "Survival after entry was similar in the two groups. "
-    + "In a multivariate analysis, hyponatremia or renal impairment after the first tap, and the complications of the first admission, were the only independent predictors of death. "
-    + "The model gives the tap and the serum albumin, and its kidney balances sodium and has no filtration rate or creatinine, so it cannot repeat the trial.",
+    + "In a multivariate analysis, hyponatremia or renal impairment after the first paracentesis, and the complications of the first admission, were the only independent predictors of death. "
+    + "The model gives the paracentesis and the serum albumin, and its kidney balances sodium and has no filtration rate or creatinine, so it cannot repeat the trial.",
    "ask": [
-    "Without albumin after each tap, how many of 53 patients developed renal impairment or severe hyponatremia?",
+    "Without albumin after each paracentesis, how many of 53 patients developed renal impairment or severe hyponatremia?",
     "11 of 53, against 1 of 52 with albumin."
    ]
   },

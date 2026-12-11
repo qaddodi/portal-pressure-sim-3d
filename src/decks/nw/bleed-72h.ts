@@ -226,6 +226,7 @@ const BLEED_72H_DATA: CopiedDeck = {
       site: "sin",
       title: "The endoscopy",
       line: "At hour 10 a large esophageal varix is spurting. Band ligation stops it. The portal pressure is {pv}: the bands do not lower it.",
+      lineAhead: "At hour 10 a large esophageal varix is spurting. Band ligation will stop it. Watch whether the portal pressure falls.",
       interact: {
         prompt: "When should he have the endoscopy?",
         commit: {
@@ -418,6 +419,7 @@ const BLEED_72H_DATA: CopiedDeck = {
       title: "What now?",
       line: "A salvage TIPS. A covered esophageal stent holds the bleeding until it is in. The portosystemic gradient (PSG) falls to {ppg} and "
         + "the bleeding stops. A rescue TIPS is another thing: rebleeding months later, on carvedilol and banding.",
+      lineAhead: "A salvage TIPS. A covered esophageal stent will hold the bleeding until it is in, and the portosystemic gradient (PSG) will fall.",
       interact: {
         prompt: "Treatment failure at hour 60. What now?",
         commit: {

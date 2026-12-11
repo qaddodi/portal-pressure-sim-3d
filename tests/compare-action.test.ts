@@ -50,7 +50,7 @@ async function press(deckId: string, slideId: string) {
 for (const [deck, slide] of [['ascites', 'lvp'], ['albumin', 'tap']] as const) {
   test(`${deck}/${slide}: a day after the tap, the kidney answers the tap more without albumin than with it`, async () => {
     const { out, own } = await press(deck, slide);
-    const at = out['At the tap']!, no = out['Next day, no albumin']!, yes = out['Next day, albumin']!;
+    const at = out['At paracentesis']!, no = out['Next day, no albumin']!, yes = out['Next day, albumin']!;
     assert.ok(no && yes && at, 'the three buttons answered');
     assert.equal(at.una, own.una, 'the slide\'s own button is the slide\'s own state');
     assert.ok(no.una < 75, `no albumin: urine sodium ${no.una} is retaining`);

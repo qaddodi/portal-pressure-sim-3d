@@ -376,7 +376,7 @@ const HISTORY_DATA: CopiedDeck = {
     {
       id: 'gines-1987',
       kicker: 'Albumin',
-      title: 'Tense ascites: tap it, or diuretics?',
+      title: 'Tense ascites: paracentesis, or diuretics?',
       preset: 'cirr-decomp',
       params: { diuretics: false },
       days: 120,
@@ -393,7 +393,7 @@ const HISTORY_DATA: CopiedDeck = {
           what: 'Complications in the first hospital stay',
           numbers: [{ value: '10', label: 'with paracentesis and albumin (58)' }, { value: '36', label: 'on diuretics (59)' }],
         },
-        limit: 'Survival and readmission did not differ. Every tap came with albumin, so this trial could not say whether albumin mattered.',
+        limit: 'Survival and readmission did not differ. Every paracentesis came with albumin, so this trial could not say whether albumin mattered.',
         where: 'Not given in the PubMed record.',
       },
       interact: {
@@ -409,15 +409,15 @@ const HISTORY_DATA: CopiedDeck = {
         },
       },
       line: 'Off diuretics for 4 months, he has {asc} of ascites.',
-      notes: 'The trial asked whether paracentesis could replace diuretics for tense ascites. The trap is to read it as paracentesis alone: every tap in the '
+      notes: 'The trial asked whether paracentesis could replace diuretics for tense ascites. The trap is to read it as paracentesis alone: every paracentesis in the '
         + 'paracentesis arm came with albumin, which is why the next paper asked whether the albumin was needed. With hepatologists, skip the question. Source: '
         + 'Ginès, Gastroenterology 1987 (abstract read).',
-      ask: ['What did the 1987 trial leave open?', 'Whether the albumin given with each tap was needed.'],
+      ask: ['What did the 1987 trial leave open?', 'Whether the albumin given with each paracentesis was needed.'],
     },
     {
       id: 'gines-1988',
       kicker: 'Albumin',
-      title: 'Does a large-volume tap need albumin?',
+      title: 'Does a large-volume paracentesis need albumin?',
       params: { albumin: 2.74 },
       action: { kind: 'paracentesis', mL: 6000 },
       procedure: 'paracentesis',
@@ -427,7 +427,7 @@ const HISTORY_DATA: CopiedDeck = {
       key: ['asc'],
       tool: {
         kind: 'study', authors: 'Ginès', year: 1988, journal: 'Gastroenterology', pmid: '3360270',
-        who: '105 patients with cirrhosis and tense ascites, paracentesis with albumin after each tap (52) or without (53).',
+        who: '105 patients with cirrhosis and tense ascites, paracentesis with albumin after each one (52) or without (53).',
         counted: 'Renal function, plasma renin and aldosterone, serum sodium, and survival.',
         found: 'Renal impairment or severe hyponatremia in 1 with albumin and 11 without; renin and aldosterone rose only without it.',
         result: {
@@ -449,9 +449,9 @@ const HISTORY_DATA: CopiedDeck = {
           ],
         },
       },
-      lineAhead: 'The tap will drain 6 L.',
-      line: 'The tap drains 6 L and leaves {asc}.',
-      notes: 'The same man, tapped. Renal impairment or hyponatremia after the first tap, with other complications in that admission, predicted death in their '
+      lineAhead: 'Paracentesis will drain 6 L.',
+      line: 'Paracentesis drains 6 L and leaves {asc}.',
+      notes: 'The same man, after paracentesis. Renal impairment or hyponatremia after the first paracentesis, with other complications in that admission, predicted death in their '
         + 'multivariate analysis, though survival by arm was similar. Today\'s dose is per liter removed; see {talk:albumin}. With hepatologists, skip the '
         + 'question. Source: Ginès, Gastroenterology 1988 (abstract read).',
       ask: ['What does albumin prevent after a large-volume paracentesis?', 'Renal impairment, hyponatremia and the rise in renin and aldosterone.'],
@@ -511,8 +511,8 @@ const HISTORY_DATA: CopiedDeck = {
         { id: 'feu', kicker: 'Feu 1995', title: 'After a bleed, on propranolol', note: 'Rebled: 2 of 25 with a 20% fall, 23 of 44 without' },
         { id: 'rossle', kicker: 'Rössle 1994', title: 'Bare 8 mm stent', ref: true, note: 'Gradient down 57%; 31 of 100 narrowed or closed' },
         { id: 'bureau', kicker: 'Bureau 2004', title: 'Bare stent, narrowed', vs: 'rossle', note: 'Dysfunction: 44% bare, 13% covered' },
-        { id: 'gines-1987', kicker: 'Ginès 1987', title: 'Tense ascites', ref: true, note: 'Complications: 10 with the tap, 36 on diuretics' },
-        { id: 'gines-1988', kicker: 'Ginès 1988', title: 'After the tap', vs: 'gines-1987', note: 'Kidney or sodium trouble: 1 with albumin, 11 without' },
+        { id: 'gines-1987', kicker: 'Ginès 1987', title: 'Tense ascites', ref: true, note: 'Complications: 10 with paracentesis, 36 on diuretics' },
+        { id: 'gines-1988', kicker: 'Ginès 1988', title: 'After paracentesis', vs: 'gines-1987', note: 'Kidney or sodium trouble: 1 with albumin, 11 without' },
       ],
       line: 'The model shows the pressures each paper turned on. The papers counted the bleeds, the narrowed stents, the kidneys and the deaths.',
       notes: 'Each row is a slide of this talk. Read across: the line from 1985, the drug that takes a man under it, the stent that takes the gradient lower still, '
@@ -520,7 +520,7 @@ const HISTORY_DATA: CopiedDeck = {
         + 'which of these numbers the room uses every week.',
       ask: [
         'Which of these papers set a number you use at the bedside?',
-        'Garcia-Tsao and Groszmann (12 mmHg), Feu (a 20% fall after a bleed), Bureau (covered stents), Ginès (albumin with a large tap) and Sort (albumin in SBP).',
+        'Garcia-Tsao and Groszmann (12 mmHg), Feu (a 20% fall after a bleed), Bureau (covered stents), Ginès (albumin with large-volume paracentesis) and Sort (albumin in SBP).',
       ],
     },
   ],
