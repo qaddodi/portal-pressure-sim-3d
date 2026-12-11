@@ -1,6 +1,6 @@
 {
  "note": "Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.",
- "engine": "df4c9e2bd19f29b58f6bcaac751a16fc48214fc8",
+ "engine": "237965f7a7865a9ba6ba1e7891e681f0047122df",
  "author": "Mohammad Almeqdadi, MD",
  "credit": "© 2026 Mohammad Almeqdadi, MD",
  "numbers": {
@@ -197,16 +197,16 @@
    "pvVel": 23.8
   },
   "budd-chiari": {
-   "pv": 24.1,
-   "whvp": 23.7,
-   "fhvp": 23.1,
+   "pv": 24,
+   "whvp": 23.6,
+   "fhvp": 23,
    "hvpg": 0.6,
-   "ppg": 17.5,
-   "ra": 3.6,
+   "ppg": 17.4,
+   "ra": 3.5,
    "ivc": 6.6,
-   "map": 76.9,
-   "lsm": 36.2,
-   "pvVel": 11.3
+   "map": 76.8,
+   "lsm": 36,
+   "pvVel": 11.2
   },
   "ivc-web": {
    "pv": 18.1,

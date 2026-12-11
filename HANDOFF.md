@@ -36,7 +36,7 @@ One report per push, as it lands, under 80 words. It gives: the hash; what was w
 
 Integration branch head when this file was written: 624ab7889 (before this file's own push). Nothing below has been seen on a device by him unless it says "seen".
 
-**Engine pin:** hales-engine 238d1a6 (engine main: PR 88, 11 Dec, From readings scores only what could be measured, imaging facts, lighter fit clock, three step lengths a round; with PRs 85 to 87). Before it b046cd0 (PR 84).
+**Engine pin:** hales-engine 237965f (engine main: PR 89, 11 Dec, the renal arterioles' tone is bounded, so a severe IVC web no longer drains the blood and reads negative pressures; on top of PR 90 at df4c9e2 and PRs 85 to 88).
 
 **Recently built (all pushed, not yet seen):**
 - From readings has a Doppler step after Fluid: splenic vein, hepatic artery, a TIPS as a known fact with stent diameter and three stent velocities (594e69a57, engine 7e5808b). Sheet docs/approved/from-readings-doppler.md. Not browser-tested; the step was read-checked only.
@@ -72,6 +72,7 @@ Integration branch head when this file was written: 624ab7889 (before this file'
 
 Each push adds one line: date and time (Eastern), hash, who (thread or agent), what was wrong, how it was fixed, how to test, and "pushed, not yet seen". Commit your work first, then add the line with that commit's hash and push both commits together. Keep each line under about 60 words.
 
+- 10 Dec 11:58 PM, HASH, IVC web thread. Wrong: an IVC web of 85% or more read RA -193 and portal -187 mmHg, blood volume -29 L (six fit-library patients). Cause: the kidney's drive read 44 on a collapsed first day, the renal tone e^(0.45 x drive) was 4e8, and it multiplied a tiny renal vein drop into -280,000 mmHg, so the kidney excreted the blood. Fixed: engine PR 89 bounds that tone (exact to 5, ceiling 10). Re-recorded: 54 of 360 goldens, 12 library rows, 5 baked histories, tutorial data and PDFs; case numbers unchanged. Test: From readings, IVC web severity 1: RA about 6, cava 34. Pushed, not yet seen.
 - 10 Dec 10:52 PM, 8698ab7f2, From readings thread. Engine synced to df4c9e2 (only pin stamps moved); both stand-ins deleted, names read from inverse.js; pool starts from startPoints. His merge pick: TIPS Yes makes Pressures the before/after grid, no switch, mmHg on each row, FHVP before WHVP everywhere; before typed = paired, after only = stent in place. Test: From readings, TIPS Yes, Pressures. Pushed, not yet seen.
 - 10 Dec 10:41 PM, b2ca221e9, liver weep thread (his ruling). Wrong: he wants no glow on the liver's weeping edge. Fixed: the glow is removed in code (program, mesh, order, colour token); drops and trails unchanged; bounds and program-warm counts 3 to 2. Test: ascites, zoom and turn the liver: drops only, no glow. Pushed, not yet seen.
 - 10 Dec 10:23 PM, 6c642b8d3 + c866340a1, From readings entry thread. Wrong: nothing; his picks screen 1 A and screen 2 A ("Ok just do it"). Built: a first step, What do you already know for sure? (FACTS rows, Unknown first, Unknown leaves the key out; TIPS and serum albumin moved here), the before/after TIPS grid (*After keys, gray HVPG/PPG), Your readings by step, patientFor steps on Open as patient. Facts via src/ui/readings/engine-facts.ts until the engine sync. Test: From readings, TIPS Yes, Before and after. Pushed, not yet seen.

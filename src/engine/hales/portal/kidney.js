@@ -6,7 +6,7 @@ import { albuminStart, albuminSync, albuminTap, albuminGive, albuminBleed, album
 
 // Provenance and calibration targets are recorded by symbol in validation/parameters.json.
 // Plasma and interstitium equilibrate over REFILL_TAU_S (10 hours).
-export const KID = Object.freeze({ kRen: 0.45, uMax: 1000, kE: 14, kS0: 0.0025, kS: 0.4, sThr: 9.5, nS: 2.3, kH: 0.0083, kB: 0.0151, sA: 4, capP: 3.83, betaRenin: 0.65, Dmax: 308, sR: 30, vD: 5000, dFloor: 0, tauH: 35, naIn: 88, naLoss: 10, na: 140, u0: 78,
+export const KID = Object.freeze({ kRen: 0.45, uMax: 1000, kE: 14, kS0: 0.0025, kS: 0.4, sThr: 9.5, nS: 2.3, kH: 0.0083, kB: 0.0151, sA: 4, capP: 3.83, betaRenin: 0.65, Dmax: 308, sR: 30, vD: 5000, dFloor: 0, tauH: 35, naIn: 88, naLoss: 10, na: 140, u0: 78, toneKnee: 5, toneMax: 10,
   vpShare: 0.25, gProx: 0, cPool: 0, vDil: 0, kPoolSym: 0, gTap: 8, gInfusion: 20, viDry: 3000, tauEx: 10 / 24 });
 const kidOf = (e) => (e.K && e.K.KID) || KID;
 // (viDry, mL: an interstitium this far below its start is dry, its tissue pressure low and stiff (Guyton's interstitial compliance), so what the
@@ -131,8 +131,18 @@ export function kidneyTerms(e, k = e.slow.kid) {
 
 /** The renal arterioles' resistance over the healthy patient's: the kidney's retaining drive (the day's, slow.kid.drive) narrows them, kRen per unit, so the renal flow
  *  falls as cirrhosis decompensates instead of rising with the hyperdynamic output (Mohammad's card "Constrict with the kidney's drive", 8 Dec 2026; Baldus 1964:
- *  1,102 mL/min with no or responsive ascites, 439 with refractory ascites; Maroto 1994: resistive index 0.64, 0.67 with ascites, 0.74 in kidney failure). */
-export const renalToneOf = (e) => { const d = e.slow?.kid?.drive; return Number.isFinite(d) ? Math.exp(kidOf(e).kRen * Math.max(0, d)) : 1; };
+ *  1,102 mL/min with no or responsive ascites, 439 with refractory ascites; Maroto 1994: resistive index 0.64, 0.67 with ascites, 0.74 in kidney failure).
+ *  Bounded (11 Dec 2026, a severe IVC web: 85 % stenosis held 800 mL). The drive is not: with the output at 0.14 L/min and the arterial mean at 15 mmHg on the patient's first day it read
+ *  44 (the log of the retaining signal, -N), and exp(0.45 x 44) is 4e8 times the healthy resistance, which kidney.js prvOf multiplies by the renal veins' own pressure drop (a few thousandths
+ *  of a mmHg, the sign of the last solve) to give the renal vein pressure: -280,000 mmHg on the next sub-step, a renal perfusion pressure of +280,000, a natriuresis at its ceiling for a day,
+ *  1.2 L of the 5 L of blood excreted, and the loop kept on until the blood volume was -29 L and the right atrium -190 mmHg. A renal arteriole narrows by a bounded amount (Baldus's refractory
+ *  patients, the model's own ceiling so far, are 2.5 times; Budd-Chiari reaches 4.0): exact up to toneKnee (5, above every state the engine's checks reach), then eased (C1) toward
+ *  toneMax (10), never past it. A bound, not a fit: no source gives the ceiling of a renal arteriole in cirrhosis, and the hemorrhagic-shock measurements (Jakschik 1974, intrarenal vessels
+ *  narrowed 70 % in diameter) say it is high, so it is set high. */
+export const renalToneOf = (e) => {
+  const d = e.slow?.kid?.drive, KID = kidOf(e);
+  return typeof d === 'number' && !Number.isNaN(d) ? softCap(Math.exp(KID.kRen * Math.max(0, d)), KID.toneKnee, KID.toneMax) : 1;
+};
 
 /** x left as it is up to `knee`, then eased (C1) toward `max`, which it never passes (boundRenin's shape). A value that is not a finite number below `max` reads `max`. */
 const softCap = (x, knee, max) => (x <= knee ? x : knee + (max - knee) * (1 - Math.exp(-(Number.isFinite(x) ? x - knee : Infinity) / (max - knee))));

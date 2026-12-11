@@ -384,8 +384,8 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "All three hepatic veins blocked, with massive ascites on diuretics. Anticoagulation from Day 2, then an angioplasty of the right hepatic vein on Day 30.",
   "path": "Anticoagulation, angioplasty",
   "pv": [
-   23.5, 23.5, 23.5, 23.4, 23.5, 23.5, 23.5, 23.5, 16.2, 15.3, 13.4, 12.6, 12.1, 11.9, 11.7, 11.6,
-   11.5, 11.5, 11.4, 11.3, 11.3, 11.2, 11.2, 11.2, 11.2, 11.2, 11.1, 11.1, 11.1, 11.1, 11.1, 11.1,
+   23.4, 23.4, 23.4, 23.4, 23.4, 23.4, 23.4, 23.4, 16.1, 15.3, 13.4, 12.6, 12.1, 11.9, 11.7, 11.6,
+   11.5, 11.4, 11.4, 11.3, 11.3, 11.2, 11.2, 11.2, 11.2, 11.2, 11.1, 11.1, 11.1, 11.1, 11.1, 11.1,
    11.1, 11.1, 11.1, 11.1, 11.1, 11.1, 11.1
   ],
   "days": 150,
@@ -1158,7 +1158,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "months": 8,
   "state": [
    {
-    "text": "PPG 15.4"
+    "text": "PPG 15.3"
    },
    {
     "text": "on carvedilol and diuretics"
