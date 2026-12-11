@@ -30,3 +30,22 @@ export async function shuntInputs() {
   h.update(JSON.stringify(vessels.map((v) => [v.id, r5(v.radius), v.pts.map((p) => p.map(r5))])));
   return { jobs, vessels, sig: h.digest('hex').slice(0, 16) };
 }
+
+/** What the Meso-Rex and DSRS courses are laid from (scripts/gen-sewn-courses.mjs): every drawn vessel but those two, their placed mouths and radii, and the signature of all
+ *  that and the router's source. */
+export async function sewnInputs() {
+  const { routeVessels } = await import(new URL('scripts/shunt-route/shunt-jobs.ts', root).href);
+  const { SEWN_RELAID } = await import(new URL('scripts/shunt-route/sewn-route.ts', root).href);
+  const { PLACED_SEWN_MOUTHS } = await import(new URL('src/scene/anatomy/placed-network.ts', root).href);
+  const { NETWORK_BY_ID } = await import(new URL('src/scene/vessels/network.ts', root).href);
+  const own = new Set(SEWN_RELAID), vessels = routeVessels().filter((v) => !own.has(v.id));
+  const mouths = {};
+  for (const id of SEWN_RELAID) { const m = PLACED_SEWN_MOUTHS[id]; if (m) mouths[id] = { a: m[0], b: m[1], r: NETWORK_BY_ID.get(id).radius }; }
+  const h = createHash('sha256');
+  h.update(readFileSync(new URL('public/anatomy/organs.bin', root)));
+  for (const f of ['scripts/shunt-route/shunt-router.ts', 'scripts/shunt-route/organ-field.ts', 'scripts/shunt-route/sewn-route.ts', 'scripts/gen-sewn-courses.mjs']) h.update(readFileSync(new URL(f, root)));
+  const r5 = (x) => Math.round(x * 1e5);
+  h.update(JSON.stringify(Object.entries(mouths).map(([id, m]) => [id, m.a.map(r5), m.b.map(r5), r5(m.r)])));
+  h.update(JSON.stringify(vessels.map((v) => [v.id, r5(v.radius), v.pts.map((p) => p.map(r5))])));
+  return { vessels, mouths, sig: h.digest('hex').slice(0, 16) };
+}

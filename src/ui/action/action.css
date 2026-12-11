@@ -7,8 +7,11 @@
   visibility: hidden; transform: translateX(-12px); transition: transform var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small); }
 /* The card's paper is its own plate (a child, like 2D's .sheet-plate; frosted by glass.css), so that its height glides when its content changes height (ActionCard.tsx glide): the plate is scaled from the old
    height to the new about the edge that stays, by a transform, and the words ride. The card itself is clear; the fade in and out is the plate's and the words' own opacity (a blur inside a fading parent is not drawn). */
-.ac-card > .ac-plate { position: absolute; inset: -1px; z-index: -1; box-sizing: border-box; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--edge); pointer-events: none; transform-origin: 50% 0;
-  box-shadow: 0 1px 2px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 0.8)), 0 12px 32px -10px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 1.6)); }
+/* Its edge is the glass pills' and menus' (.pz-bar, .fcm): a 1 px line in the text ink at 10 % round the glass's hairline rim (--glass-edge). The plate stood at inset -1px, over the card's own
+   1 px border, and the card clips to its padding box (overflow: hidden), so the plate's whole border and drop shadow were cut away and the card showed no edge at all (Mohammad, 11 Dec: "no hairline").
+   It stands inside the clip now (inset 0), so its line is drawn; tests/context-menu-edge.test.ts holds both. */
+.ac-card > .ac-plate { position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border-radius: var(--r-card); background: var(--surface); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); pointer-events: none; transform-origin: 50% 0;
+  box-shadow: inset 0 0 0 1px var(--glass-edge), 0 1px 2px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 0.8)), 0 12px 32px -10px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 1.6)); }
 .ac-card[data-bottom] > .ac-plate { transform-origin: 50% 100%; }
 .ac-card > * { opacity: 0; transition: opacity var(--d-small) var(--ease-arrive); }
 .ac-card > .ac-x.ac-x { transition: opacity var(--d-small) var(--ease-arrive), background-color var(--d-flip) var(--ease), color var(--d-flip) var(--ease); }

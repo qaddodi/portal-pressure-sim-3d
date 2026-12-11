@@ -180,7 +180,8 @@ export const STENCIL_USERS: ReadonlyArray<{ owner: StencilOwner; passes: readonl
  *  the devices (1000 and on). */
 export const ORDER = {
   // the lobule's own space (micro3d/lobule3d.ts), in the organs' pass before every organ
-  lobuleGround: -6, lobuleCells: -5, lobuleField: -3, lobuleCellPlate: -2.5, lobuleMarks: -2, lobuleLines: -1.9, bile: -1.8, lymph: -1.7, lobuleVessels: -1, lobuleScar: 0, lobuleUnit: 0.5,
+  lobuleGround: -6, lobuleCells: -5, lobuleField: -3,
+  lobuleCopies: -2.9, lobuleCellPlate: -2.5, lobuleMarks: -2, lobuleLines: -1.9, bile: -1.8, lymph: -1.7, lobuleVessels: -1, lobuleScar: 0, lobuleUnit: 0.5,
   /** The lymph weeping (lobule/dew.ts): its faint wash over the cells and under every vessel and the marks; its dew over every tube and the unit's outline, as the
    *  approved mock laid it over the whole frame (lymph-dew.md); its big drops' trails just under the dew. */
   lobuleWash: -2.45, lobuleDewTrail: 0.55, lobuleDew: 0.6,
