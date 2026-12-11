@@ -19,7 +19,7 @@ import { mixedUnits, bareItems, unitItems, unitCounts, keyUnit } from './unit-ru
 import { vesselBands, vesselLinesSteps } from './vessel-lines.ts';
 import { STATIONS, ROUTE_STATIONS, figureCourses, type Station } from './stations.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
-import { silhouettes, onOtherOrgan, shareOnOther, spotOffsets, organBox, type Silhouettes, type To2Screen } from './organ-screen.ts';
+import { silhouettesSteps, onOtherOrgan, shareOnOther, spotOffsetsSteps, organBox, type Silhouettes, type To2Screen } from './organ-screen.ts';
 import { x3, y3 } from '../frame2d.ts';
 import { fmtPressure } from '../../ui/text/line.ts';
 import { LS, TWO_LINES, boxSize, nameAbove, nameRun, organRun, stationRuns, type Say } from './type.ts';
@@ -41,6 +41,7 @@ export interface LabelDeps {
    * How long one frame may spend on placing the names (ms): a placement larger than that is carried over the next frames,
    * the names already standing keep their places meanwhile. Absent: placed in the frame that asked, whole (a node test).
    * The page gives ride.ts SOLVE_BUDGET_MS: on an iPhone one placement held a frame for 98 to 115 ms in the Lobule dive (3 Dec ?perf, "most in tags").
+   * Read each frame: the page gives what is left of its frame's share (ride.ts LABELS_SHARE_MS, shared with the split orbit's twin).
    */
   solveBudgetMs?: number;
   /** A scene point on the canvas now, CSS px. */
@@ -773,13 +774,15 @@ export class LabelController {
       const picked = this.state.picked && m.station.vessel === this.state.picked;
       const isNamed = named.has(m.station.id);
       const organ = m.station.kind === 'organ' && !!m.station.at2d;
-      if (organ && !sil) { yield; sil = silhouettes(to); yield; }
+      if (organ && !sil) { yield; sil = yield* silhouettesSteps(to); yield; }
       const s0 = sil;
+      // (an organ's other spots: worked out once per name, a column of the search a step, then projected)
+      const spots = organ && s0 ? yield* spotOffsetsSteps(m.station.name, m.station.at2d!, to) : null;
       // (a name nobody asked for never stands on a vessel, `offVessels`; a stent's labels stand with the stent a procedure put in, as the reader's own choice, and keep the old rule)
       items.push({
         id: m.id, ax: a.x, ay: a.y, au: m.station.u0, path: path.length ? path : undefined, ...(m.station.rests ? { rests: m.station.rests } : {}), ...(m.station.kind !== 'organ' ? { pad: LS.PAD } : {}), forms: m.optional ? m.forms.slice(0, 1) : m.forms,
         pri: picked ? 300 : isNamed ? 100 + (m.pri ?? m.station.pri) : m.optional ? 1 : m.pri ?? m.station.pri, must: !!picked || isNamed || !!m.must || this.state.shown.has(m.station.id), ...(m.optional ? { optional: true } : {}), ...(!m.stent && !picked && !isNamed && !this.state.shown.has(m.station.id) ? { offVessels: true } : {}), dirs: m.station.dirs, region: m.station.kind === 'organ', vw,
-        ...(organ && s0 ? { spots: spotOffsets(m.station.name, m.station.at2d!, to), onOther: (b: Box) => onOtherOrgan(m.station.name, s0, b), otherShare: (b: Box) => shareOnOther(m.station.name, s0, b) } : {}),
+        ...(organ && s0 && spots ? { spots, onOther: (b: Box) => onOtherOrgan(m.station.name, s0, b), otherShare: (b: Box) => shareOnOther(m.station.name, s0, b) } : {}),
       });
       // (an organ's name steps beside its organ when its vessels cross every spot on it, before it gives way: organ-screen.ts organBox)
       const bx = organ && s0 ? organBox(m.station.name, s0) : null;

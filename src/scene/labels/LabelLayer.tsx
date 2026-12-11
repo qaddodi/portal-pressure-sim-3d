@@ -1,7 +1,7 @@
 // The label layer: the figure's station pills, their leaders, the catheter's reading cards and the colour key, drawn as DOM over the canvas
 // and moved by the clock. React builds the skeleton once; the clock's `tags` phase writes transform and opacity straight on the elements
 // (never through React state). The decisions (what is shown, where, when) are in controller.ts, the solver, the fader.
-import { SOLVE_BUDGET_MS } from './ride.ts';
+import { LABELS_SHARE_MS } from './ride.ts';
 import { makeMeasure } from './measure.ts';
 import { figurePending } from '../../ui/deck/figure-pending.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -147,10 +147,13 @@ export function LabelLayer() {
     const readings = new StationExtras();
     const stentView = stentReads(() => lookRef.current);
     const measure = makeMeasure();
+    // (one share of the frame for both figures' placements: each frame's tags phase opens it, and each controller is given what is left of it when it runs: ride.ts LABELS_SHARE_MS)
+    let shareEnd = 0;
+    const shareLeft = (): number => Math.max(0, shareEnd - clock.now());
     const deps: LabelDeps = {
       now: () => clock.now(),
       // (a placement runs a few ms a frame, as the Lobule's and the Circuit's captions do: whole, it held an iPhone frame for 98 to 115 ms in the Lobule dive, 3 Dec)
-      solveBudgetMs: SOLVE_BUDGET_MS,
+      get solveBudgetMs() { return shareLeft(); },
       project: (p, out) => sceneApi.project(p, out),
       cameraMoving: () => sceneApi.cameraMoving,
       // (the split orbit stands two figures in the free room: the page's names keep to the right half, the twin's to the left, so neither figure's names stand over the other: inHalf)
@@ -238,6 +241,8 @@ export function LabelLayer() {
     const twinRig = () => splitTwinScene()?.rig ?? null;
     const twinDeps: LabelDeps = {
       ...deps,
+      // (a spread copies a getter's value once: the twin reads the share left as the page's does)
+      get solveBudgetMs() { return shareLeft(); },
       project: (p, out) => twinRig()?.project(p, out) ?? out,
       cameraMoving: () => !!twinRig()?.isMoving,
       free: () => inHalf(rectToBox(ui.getState().boxes.free), 'twin'),
@@ -352,6 +357,7 @@ export function LabelLayer() {
     const laps: [string, number][] = [['cards', 0], ['place', 0], ['paint', 0], ['probes', 0], ['solve', 0], ['solve step', 0]];
     const offTags = clock.on('tags', (fr) => {
       let at = clock.now();
+      shareEnd = at + LABELS_SHARE_MS;
       const lap = (i: number): void => { const t = clock.now(); laps[i]![1] = t - at; at = t; };
       const cardFrames = figCards.tick();
       lap(0);
@@ -385,7 +391,8 @@ export function LabelLayer() {
       lap(2);
       probeLabels.paint(!cel.diving, fr.dt);
       lap(3);
-      laps[4]![1] = ctl.solveMs; laps[5]![1] = ctl.solveStepMs;
+      // (both figures' placements: the split orbit twin's ran inside 'place' and was never in 'solve')
+      laps[4]![1] = ctl.solveMs + (twinUp ? twinCtl.solveMs : 0); laps[5]![1] = Math.max(ctl.solveStepMs, twinUp ? twinCtl.solveStepMs : 0);
       clock.noteParts('tags', 'LabelLayer', laps);
       if (wantFrames && !hold) hold = clock.hold('labels', DOM);
       else if (!wantFrames && hold) { hold.release(); hold = null; }

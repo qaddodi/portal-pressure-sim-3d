@@ -468,6 +468,10 @@ export function paintFrame(draws: readonly CaptionDraw[], els: ReadonlyMap<strin
 
 /** What one frame spends on a label solve before it leaves the rest to the next (the shape tracks' too, vessels/shape-track.ts: the render needs most of a frame on a phone). */
 export const SOLVE_BUDGET_MS = 3;
+/** What the figure's names' placements take of one frame, the page's figure and the split orbit's twin TOGETHER (LabelLayer gives each what the other left): the labels' share of a
+ *  phone frame is 2 ms at most (the spike plan's budget, 10 Dec), and the layer's own drawing needs the rest. Each controller with its own 3 ms ran 6 ms and more in one frame, and the
+ *  twin's was never in the "solve" lap at all. */
+export const LABELS_SHARE_MS = 1.5;
 
 export class SolveJob<T> {
   private readonly steps: Generator<void, T, void>;

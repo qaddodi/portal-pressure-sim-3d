@@ -2,7 +2,7 @@
 // ("names clear the tube edge", docs/HUMANIZED-DESIGN.md section 6). One reading of the scene's courses,
 // for the label solver and for the figure's cards. Pure but for the projection it is given.
 import { Vector3 } from 'three';
-import { figureCourses } from './stations.ts';
+import { figureCourses, figureCoursesSteps } from './stations.ts';
 import type { NetVessel } from '../vessels/network.ts';
 
 export type ScreenLine = [number, number, number, number];
@@ -17,7 +17,8 @@ export function vesselLines(project: (p: Vector3, out: { x: number; y: number })
  *  (?perf at 058a1e1d): every course was projected before its first yield. */
 export function* vesselLinesSteps(project: (p: Vector3, out: { x: number; y: number }) => { x: number; y: number }, drawn?: (v: NetVessel) => boolean): Generator<void, ScreenLine[], void> {
   const lines: ScreenLine[] = [];
-  for (const c of figureCourses()) {
+  // (the courses themselves are made a vessel a step the first time they are asked for)
+  for (const c of yield* figureCoursesSteps()) {
     if (drawn ? !drawn(c.v) : c.v.kind === 'collateral' || c.v.kind === 'shunt') continue;
     yield;
     let prev: { x: number; y: number } | null = null;

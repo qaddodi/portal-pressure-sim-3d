@@ -309,11 +309,21 @@ export function stationsOfTerms(terms: readonly string[]): Set<string> {
  *  vessels, so a name stood across a vessel with no station (the hepatic artery, a collateral, the gut's branches; phone play-test: strokes through "Portal vein", "SMV", "Right hepatic vein"). */
 export const FIGURE_SAMPLES = 24;
 let drawnCourses: { v: NetVessel; pts: Vector3[] }[] | null = null;
+/** The courses made so far, one vessel at a time (figureCoursesSteps), until the last is made. */
+const madeCourses: { v: NetVessel; pts: Vector3[] }[] = [];
+const courseOf = (v: NetVessel): { v: NetVessel; pts: Vector3[] } => {
+  const all = coursesOf(v, REST)[0]!.pts, n = Math.min(FIGURE_SAMPLES, all.length);
+  const pts: Vector3[] = [];
+  for (let i = 0; i < n; i++) { const p = all[Math.round((i * (all.length - 1)) / Math.max(1, n - 1))]!; pts.push(new Vector3(p[0], p[1], p[2])); }
+  return { v, pts };
+};
 export function figureCourses(): readonly { v: NetVessel; pts: readonly Vector3[] }[] {
-  return (drawnCourses ??= MAPPED.map((v) => {
-    const all = coursesOf(v, REST)[0]!.pts, n = Math.min(FIGURE_SAMPLES, all.length);
-    const pts: Vector3[] = [];
-    for (let i = 0; i < n; i++) { const p = all[Math.round((i * (all.length - 1)) / Math.max(1, n - 1))]!; pts.push(new Vector3(p[0], p[1], p[2])); }
-    return { v, pts };
-  }));
+  if (!drawnCourses) { while (madeCourses.length < MAPPED.length) madeCourses.push(courseOf(MAPPED[madeCourses.length]!)); drawnCourses = madeCourses; }
+  return drawnCourses;
+}
+/** `figureCourses` made in steps, one vessel's course a step, for a caller that runs in a frame's share (the names' placement) or in the background slot: making them all at once
+ *  was one step of 6 ms in node, the placement's first, and more on a phone (10 Dec ?perf, the reveal's "LabelLayer solve step" of 82 ms). The same courses, kept once made. */
+export function* figureCoursesSteps(): Generator<void, readonly { v: NetVessel; pts: readonly Vector3[] }[], void> {
+  while (!drawnCourses && madeCourses.length < MAPPED.length) { madeCourses.push(courseOf(MAPPED[madeCourses.length]!)); yield; }
+  return figureCourses();
 }

@@ -365,6 +365,9 @@ function withStanding(it: Anchored, fi: number, cands: Cand[], stay: number): Ca
   return near && d > 0 ? [{ dx: w.dx, dy: w.dy, cost: near.cost }, ...cands] : cands;
 }
 
+/** Spots of one name judged between two places a frame may end (solveSteps). */
+const TRY_SLICE = 32;
+
 /** The solve in steps: each `yield` is a place a frame's share of work may end (after the line grid, and after each label's try in every pass).
  *  It makes the answer `solve` makes, so a caller with a busy frame (the Lobule's names on a phone: 17 to 24 ms in one frame, 3 Dec) can spread one solve over a few frames. */
 export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
@@ -403,10 +406,13 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
   /** the names whose leader crosses a vessel (a `must` name's last resort): placed first in a later pass, where a clear spot may still be theirs */
   let crossed: string[] = [];
 
-  const tryItem = (
+  // (a name's try is steps too: before each form's spots are made, and after every TRY_SLICE spots judged. One name's whole try was one step, 15 to 23 ms on a laptop
+  //  for the Circuit's first caption after the view changed, ?perf "tags: CircuitCaptions" and "LabelLayer place"; the answer is the same, only where a frame may end moves)
+  const tryItem = function* (
     it: Anchored, relax: 0 | 1 | 2, offOrgans = false, strictLines = false, nearOnly = false, standOnly = false, maxLead = it.offVessels ? NAME_LEAD_MAX : Infinity,
     beside = false,
-  ) => {
+  ): Generator<void, boolean, void> {
+    let judged = 0;
     const blockers = relax >= 2 ? blockersRaw : blockersAir;
     // (a ring's room: a wall for the box; for the leader a wall only where the dot is not inside that ring, with its air: a dot at its edge leaves it)
     const rings = relax >= 2 ? encircled : ringsAir;
@@ -423,7 +429,9 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
       // (an organ's anchor is no dot: its name is drawn on the organ with no ring or leader, so nothing marks the point; counting it kept "Left sinusoids" off the one clear spot near the spleen's middle)
       const dots = relax < 2 ? items.filter((o) => o !== it && !o.region && !gone.has(o.id) && Math.abs(o.ax - it.ax) < reach && Math.abs(o.ay - it.ay) < reach) : [];
       {
+        yield;
         for (const c of withStanding(it, fi, candidates(it, f, !!it.must || relax > 0, beside), stay)) {
+          if (++judged % TRY_SLICE === 0) yield;
           if (nearOnly && c.cost >= 20) continue;   // (an optional name: the ring beside its vessel only)
           // (a spot whose own cost already reaches the best found cannot beat it: every penalty after this only adds. Skipped at once, not judged; `?capwhy` still judges them all, to count what threw each out)
           const bonus = it.was && stay > 0 && it.was.form === fi && Math.abs(c.dx - it.was.dx) <= STAY_PX && Math.abs(c.dy - it.was.dy) <= STAY_PX ? stay : 0;
@@ -525,26 +533,26 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
   let held = new Set<string>();
   /** A name given way for a higher one (see the yield passes below): its dot marks nothing, so it holds no room. */
   let gone: ReadonlySet<string> = new Set<string>();
-  const keeps = (it: Anchored): boolean => {
+  const keeps = function* (it: Anchored): Generator<void, boolean, void> {
     if (stay !== Infinity || !it.was) return false;
-    if (it.optional) return tryItem(it, 0, false, true, true, true);
-    if (tryItem(it, 0, false, false, false, true)) return true;
-    if (it.beside && tryItem(it, 0, true, false, false, true, Infinity, true)) return true;
-    return !!it.must && (tryItem(it, 1, false, false, false, true) || tryItem(it, 2, false, false, false, true));
+    if (it.optional) return yield* tryItem(it, 0, false, true, true, true);
+    if (yield* tryItem(it, 0, false, false, false, true)) return true;
+    if (it.beside && (yield* tryItem(it, 0, true, false, false, true, Infinity, true))) return true;
+    return !!it.must && ((yield* tryItem(it, 1, false, false, false, true)) || (yield* tryItem(it, 2, false, false, false, true)));
   };
   const pass = function* (order: readonly Anchored[]): Generator<void, void, void> {
     placedBoxes = []; leaders = []; placed = []; dropped = []; skipped = []; crossed = []; held = new Set();
     for (const it of order) {
       yield;
-      if (keeps(it)) { held.add(it.id); continue; }
-      if (it.optional) { if (!tryItem(it, 0, false, true, true)) skipped.push(it.id); continue; }
+      if (yield* keeps(it)) { held.add(it.id); continue; }
+      if (it.optional) { if (!(yield* tryItem(it, 0, false, true, true))) skipped.push(it.id); continue; }
       // (an organ that may step beside itself: first a spot on it clear of every line, then one beside it clear of every line, and only then the old order, on the organ at a line's cost)
-      if (it.region && it.onOther && it.beside && (tryItem(it, 0, true, true) || tryItem(it, 0, true, false, false, false, Infinity, true))) continue;
-      if (it.region && it.onOther) { if (tryItem(it, 0, true) || tryItem(it, 0, false)) continue; dropped.push(it.id); continue; }
-      if (it.clearLines && tryItem(it, 0, false, true, false, false, it.clearReach)) continue;
-      if (it.must && !it.region && tryItem(it, 0, false, true, false, false, it.clearReach)) continue;
-      if (tryItem(it, 0)) continue;
-      if (it.must && (tryItem(it, 1) || tryItem(it, 2))) continue;
+      if (it.region && it.onOther && it.beside && ((yield* tryItem(it, 0, true, true)) || (yield* tryItem(it, 0, true, false, false, false, Infinity, true)))) continue;
+      if (it.region && it.onOther) { if ((yield* tryItem(it, 0, true)) || (yield* tryItem(it, 0, false))) continue; dropped.push(it.id); continue; }
+      if (it.clearLines && (yield* tryItem(it, 0, false, true, false, false, it.clearReach))) continue;
+      if (it.must && !it.region && (yield* tryItem(it, 0, false, true, false, false, it.clearReach))) continue;
+      if (yield* tryItem(it, 0)) continue;
+      if (it.must && ((yield* tryItem(it, 1)) || (yield* tryItem(it, 2)))) continue;
       dropped.push(it.id);
     }
   };

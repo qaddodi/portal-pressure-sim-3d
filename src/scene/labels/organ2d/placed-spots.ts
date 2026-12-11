@@ -27,6 +27,12 @@ export const placedAnchor = (name: string): readonly [number, number] | null => 
 const kept = new Map<string, [number, number][]>();
 /** nameSpots on the placed organs: the other places a caption may stand ([x, y], 2D world units, its box's centre), nearest its anchor first; [] for a name with no placed organ. */
 export function placedNameSpots(name: string): [number, number][] {
+  const job = placedNameSpotsSteps(name);
+  for (;;) { const r = job.next(); if (r.done) return r.value; }
+}
+/** `placedNameSpots` in steps, one column of the search a step (the organs' searches, each whole in one step, were 3 ms of the names' first placement in node;
+ *  10 Dec ?perf "LabelLayer place"). The same answer, kept once made. */
+export function* placedNameSpotsSteps(name: string): Generator<void, [number, number][], void> {
   const had = kept.get(name);
   if (had) return had;
   const at = placedAnchor(name), rings = PLACED_ORGAN_RINGS[(NAME_ORGAN as Record<string, string>)[name] ?? ''] ?? [];
@@ -34,6 +40,7 @@ export function placedNameSpots(name: string): [number, number][] {
   if (at && rings.length) {
     const [ax, ay] = at, own = inside(rings, ax, ay), cands: [number, number, number][] = [];
     for (let dx = -REACH; dx <= REACH; dx += STEP) for (let dy = -REACH; dy <= REACH; dy += STEP) {
+      if (dy === -REACH) yield;
       if (!dx && !dy) continue;
       const d = Math.hypot(dx, dy), x = ax + dx, y = ay + dy;
       if (d > REACH) continue;

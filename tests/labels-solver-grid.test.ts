@@ -88,10 +88,10 @@ test('an organ name\'s box is judged on another organ exactly as the plain loops
 });
 
 import { solverWarmer } from '../src/scene/labels/solver-warm.ts';
-test('the solver warm-up (a background slot job) runs its rounds, one small solve a step, and finishes', () => {
+test('the solver warm-up (a background slot job) runs its rounds in small steps, a step of a solve at a time, and finishes', () => {
   const step = solverWarmer(5);
   let steps = 0, done = false;
-  while (!done && steps < 20) { done = step(); steps++; }
-  assert.equal(steps, 5);
+  while (!done && steps < 100000) { done = step(); steps++; }
   assert.equal(done, true);
+  assert.ok(steps > 5 * 4, `each small solve is many steps, never one (${steps} steps for 5 solves and what is made ahead)`);
 });

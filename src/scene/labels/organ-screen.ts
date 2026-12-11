@@ -9,7 +9,7 @@
 import { NAME_ORGAN, OFF_NEAR } from './organ2d/organ-names.copied.js';
 import type { Box } from './geometry.ts';
 import { PLACED_ORGAN_RINGS } from '../anatomy/source.ts';
-import { placedNameSpots } from './organ2d/placed-spots.ts';
+import { placedNameSpots, placedNameSpotsSteps } from './organ2d/placed-spots.ts';
 import { hasOrganFront, organMidZ } from '../organs/organ-front.ts';
 import { PLACED_ORGAN_NAMES } from '../anatomy/source.ts';
 
@@ -37,8 +37,15 @@ const BAND = 8;
 /** A ring's edges filed under every horizontal band of BAND px they span (the crossing test of `inRing` only needs the edges that straddle the point's line). */
 interface Edges { y0: number; bands: number[][] }
 export function silhouettes(to: To2Screen): Silhouettes {
+  const job = silhouettesSteps(to);
+  for (;;) { const r = job.next(); if (r.done) return r.value; }
+}
+/** `silhouettes` in steps, one organ a step: all eight organs at once was one step of the names' placement (about 1 ms in node, more on a phone cold;
+ *  10 Dec ?perf "LabelLayer place"). The same answer. */
+export function* silhouettesSteps(to: To2Screen): Generator<void, Silhouettes, void> {
   const rings = new Map<string, Ring[]>(), bounds = new Map<string, Box[]>(), edges = new Map<string, Edges[]>();
   for (const id of OTHER) {
+    yield;
     // (the organ's rim lies at the organ's own middle depth, not on one plane for every organ: organs/organ-front.ts)
     const z = organMidZ(id), rs = ringsOf(id).map((r) => r.map(([x, y]) => to(x, y, z)));
     rings.set(id, rs);
@@ -114,6 +121,12 @@ export function shareOnOther(name: string, sil: Silhouettes, b: Box): number {
 
 /** The other places a name may stand (centres of its box, canvas px offsets from its anchor's screen point), nearest the anchor first. */
 export function spotOffsets(name: string, anchor2d: readonly [number, number], to: To2Screen): [number, number][] {
+  const job = spotOffsetsSteps(name, anchor2d, to);
+  for (;;) { const r = job.next(); if (r.done) return r.value; }
+}
+/** `spotOffsets` in steps (the name's spots on its organ are worked out once, a row of the search a step: placed-spots.ts placedNameSpotsSteps). The same answer. */
+export function* spotOffsetsSteps(name: string, anchor2d: readonly [number, number], to: To2Screen): Generator<void, [number, number][], void> {
+  yield* placedNameSpotsSteps(name);
   // (the name stands on its organ's front face at the depth the placement measured: stations.ts organStation)
   const z = PLACED_ORGAN_NAMES[name]?.[2] ?? (hasOrganFront(organOfName(name)) ? organMidZ(organOfName(name)) : 0), a = to(anchor2d[0], anchor2d[1], z);
   return (placedNameSpots(name) as [number, number][]).map(([x, y]) => { const p = to(x, y, z); return [p[0] - a[0], p[1] - a[1]] as [number, number]; });

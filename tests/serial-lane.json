@@ -6,6 +6,7 @@
   "tests/boot-scene-sliced.test.ts",
   "tests/boot-work-budget.test.ts",
   "tests/labels-solve-sliced.test.ts",
+  "tests/labels-frame-share.test.ts",
   "tests/liver-nod-texture-sliced.test.ts",
   "tests/lobule-ease-no-rebuild.test.ts",
   "tests/lobule-first-plate-off-page.test.ts",
