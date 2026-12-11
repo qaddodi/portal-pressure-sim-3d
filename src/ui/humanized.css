@@ -35,7 +35,6 @@
 .fr-pill::before { display: none; }
 .fr-pill[data-s="best"], .fr-pill[data-s="tie"] { font-weight: 600; }
 .fr-pill::after { left: 0; right: 0; }
-.fr-pillnote { padding-inline: 0; border-radius: 0; background: none; color: var(--accent); }
 
 /* ── criteria rows: no hollow or filled circle before a rule (2D app-11 .pzc-c::before); the row that fits the case is bold, and an ordered list keeps its numerals ── */
 .pz-crit:not(.has-cut):not(.ordered) .pzc-row:not(.pzc-hrow) .pzc-c::before { content: none; }
@@ -83,7 +82,6 @@
 .cmp-table-btn { background: none; border: 0; border-radius: 0; box-shadow: none; padding-inline: 6px; position: relative; color: var(--accent-ink, var(--accent)); }
 
 /* ── the findings tool's marks and choices (.fr-mark, .fr-rc): words ── */
-.fr-mark { border: 0; border-radius: 0; background: none; padding-inline: 0; }
 .fr-rc { border: 0; border-radius: 0; background: none; padding-inline: 0; }
 
 /* ── notes (the toasts' spec, f99c7155): a rounded glass box, the card radius, centred text; no 999px pill ── */

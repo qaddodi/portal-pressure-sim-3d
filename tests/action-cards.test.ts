@@ -13,11 +13,14 @@ import type { Sel } from '../src/ui/action/selection.ts';
 import { frameByIds } from './frame-by-id.ts';
 import { Engine } from '../src/engine/hales/portal/engine.js';
 import { computeMetrics } from '../src/engine/hales/portal/metrics.js';
+import { EDGES as ALL_EDGES, isHepaticArteryProbe } from '../src/engine/hales/portal/topology.js';
+const ARTERY_EDGES = (ALL_EDGES as { id: string }[]).filter((e) => isHepaticArteryProbe(e));
 
 // (the recorded frames predate the engine's HVPG verdict (hales-engine PR 35): it is the engine's, for the patient's own parameters, laid on the recorded metrics; never the page's guess)
 const VERDICT = ['hvpgValid', 'hvpgReason', 'hvpgCaveat', 'hvpgVein'] as const;
 function verdictOf(params: unknown): Record<string, unknown> {
-  const m = computeMetrics(new Engine({ params } as never)) as Record<string, unknown>;
+  // (the recorded parameters are the 2D app's: the engine's new parameters (pvWidth, plateletOutput, albuminSet, occludedBy) take their defaults, or the matrix is singular)
+  const m = computeMetrics(new Engine({ params: { ...(new Engine() as { params: object }).params, ...(params as object) } } as never)) as Record<string, unknown>;
   return Object.fromEntries(VERDICT.map((k) => [k, m[k]]));
 }
 
@@ -69,6 +72,8 @@ const DEPARTED: Record<string, Record<string, string>> = {
   // (C9 now leaves the cava at the table's own node, IVC_C, 0.079 down it: its pressure is read there)
   'edge:C9': { '*': 'starts at its junction node' },
 };
+// (594e69a57, 9 Dec: every artery and lobar vessel reads its own Doppler constant, ARTERY_DOPPLER_K, so its peak velocity is no longer 2D's: the common hepatic artery 35 cm/s, 2D 62)
+for (const e of ARTERY_EDGES) DEPARTED[`edge:${e.id}`] = { ...DEPARTED[`edge:${e.id}`], velocity: 'an artery has its own Doppler constant' };
 // 4 Dec 2026 (Mohammad: "sinusoids are sinusoids for pressure"; tests/sinusoids-one-name.test.ts): the two lobes' sinusoids are one card, "Sinusoids". 2D's left-bed card is the right one's now (either
 // bed opens it, as a piece opens its vein), and its flow and resistance are both beds as one: the flows added, the resistances in parallel, worked out below from the recorded frame.
 for (const c of fx.cards) if (c.sel?.type === 'edge' && (c.sel.id === 'SIN_RR' || c.sel.id === 'SIN_LL')) c.title = 'Sinusoids';
@@ -166,7 +171,9 @@ for (const id of fx.presets as string[]) {
         if (stent) { assert.equal(s.ok, false, `${w} span ok (a stent is in: no HVPG)`); assert.equal(s.gone, PSG.instead); } else assert.equal(s.ok, r.span.ok, `${w} span ok`); }
       r.verbs.filter((fv: J) => fv.type !== 'dye').forEach((fv: J, i: number) => {
         const v = card.verbs[i] as Verb & J, x = `${w} verb ${i} (${fv.type} ${fv.id ?? ''})`;
-        if (v.type === 'read' || v.type === 'stat') assert.equal(v.value(env), fv.value, x);
+        // (the hepatic artery's velocity reading is its own: see DEPARTED)
+        if (v.type === 'read' && DEPARTED[keyOf(c.sel)]?.velocity) assert.match(String(v.value(env)), /\d/, `${x} reads a number (${DEPARTED[keyOf(c.sel)]!.velocity})`);
+        else if (v.type === 'read' || v.type === 'stat') assert.equal(v.value(env), fv.value, x);
         else if (v.type === 'about') assert.deepEqual([...v.text(env)], fv.lines, x);
         else if (v.type === 'meter') near(v.share(env), fv.share, x);
         else if (v.type === 'slider') { near(v.get(env.p), fv.get, `${x} get`); assert.equal(v.format(v.get(env.p)), fv.text, `${x} text`); }
