@@ -23,4 +23,14 @@ export const OWN_3D_SLIDES: readonly string[] = [
   'next-bleed/nsbb-paper', 'variceal-bleed/blood-paper', 'variceal-bleed/late',
   // (the liver-function card at years 0, 6 and 8 of Ten years: Mohammad, 11 Dec 2026, the deck review's last three)
   'ten-years/d0-liver', 'ten-years/diuretics-liver', 'ten-years/bands-liver',
+  // (late TIPS, Baveno VIII 5.32: Mohammad, 11 Dec 2026, deck review, "rebuild ... tips candidacy ... I agree")
+  'tips-candidacy/late',
+  // (early TIPS and GAVAPROSEC read across: Mohammad, 11 Dec 2026, "sure let's do it" on the two-trial card)
+  'tips-candidacy/trials',
+  // (Bureau 2004, covered against bare stents, on the study card: Mohammad, 11 Dec 2026, "agree with all six")
+  'tips-complete/covered',
+  // (what the scope sees: Mohammad, 11 Dec 2026, deck review, "rebuild ... endoscopy ... I agree")
+  // (Same pressure, different kidney: two kidneys and the two papers, deck review rebuild approved 11 Dec 2026)
+  'kidney/two', 'kidney/dogs', 'kidney/jalan',
+  'endoscopy/classes', 'endoscopy/phg', 'endoscopy/ulcer', 'endoscopy/ectopic',
 ];

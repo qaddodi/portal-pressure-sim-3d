@@ -6,36 +6,175 @@ import { expandFactsIn } from '../../../clinical/expand.ts';
 const DECK_DATA: CopiedDeck = {
  "id": "kidney",
  "level": "advanced",
- "title": "The kidney in cirrhosis",
- "minutes": 10,
+ "title": "Same pressure, different kidney",
+ "minutes": 13,
  "objectives": [
+  "Explain why the kidney retains sodium behind a raised sinusoidal pressure and not a raised portal vein pressure, and name the two studies that showed it",
   "State when carvedilol is reduced, stopped and restarted: systolic BP {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map} or HRS-AKI",
   "Name the drugs for HRS-AKI, and the renal assessment before a TIPS",
   "Explain why the abdominal perfusion pressure is a pressure, not kidney function"
  ],
  "checks": [
   [
+   "A man with schistosomiasis has a portal pressure as high as a man with cirrhosis. Why does his kidney not retain sodium?",
+   "His block is presinusoidal, so the pressure inside the liver stays near normal. Dogs with cirrhosis whose liver was drained by a side-to-side shunt " +
+    "did not retain sodium until the shunt closed (Unikowsky 1983), and occluding a TIPS cut renal blood flow by almost half (Jalan 1997)."
+  ],
+  [
    "Why is the blood pressure low in decompensated cirrhosis although the cardiac output is high?",
    "Vasodilation lowers vascular resistance more than the output rises; the kidneys sense underfilled arteries and retain sodium. Late renal vasoconstriction is the hepatorenal syndrome."
   ],
   [
    "When is carvedilol dose-reduced or stopped, and when is it restarted?",
-   "With persistently low blood pressure (systolic {fact:carvedilol.hold.sbp} or MAP {fact:carvedilol.hold.map}) or HRS-AKI. It is restarted once the HRS-AKI has resolved or the blood pressure has recovered (Baveno VIII 4.6, 4.7)."
+   "With persistently low blood pressure (systolic {fact:carvedilol.hold.sbp} or MAP {fact:carvedilol.hold.map}) or HRS-AKI. It is restarted once the " +
+    "HRS-AKI has resolved or the blood pressure has recovered (Baveno VIII 4.6, 4.7)."
   ],
   [
    "Which drug treats HRS-AKI, how is it given, and what is the alternative?",
-   "Terlipressin with albumin, preferably as a continuous IV infusion starting at 2 to 3 mg/24 h. Norepinephrine if terlipressin is unavailable, contraindicated or not tolerated (Baveno VIII 6.18 to 6.20)."
+   "Terlipressin with albumin, preferably as a continuous IV infusion starting at 2 to 3 mg/24 h. Norepinephrine if terlipressin is unavailable, " +
+    "contraindicated or not tolerated (Baveno VIII 6.18 to 6.20)."
   ],
   [
    "Why can no pressure on the card stand in for a renal assessment before a TIPS for ascites?",
    "The MAP and the APP are pressures, with no filtration behind them. Baveno VIII 6.9 asks for renal function to be assessed and chronic kidney disease staged by eGFR for risk stratification."
   ]
  ],
- "summary": "How the blood pressure guides kidney care in cirrhosis: when carvedilol is held, how HRS-AKI is treated, and the Baveno VIII steps before a TIPS.",
+ "summary": "Why the kidney holds sodium behind the sinusoids and not the portal vein, what months off diuretics do, when carvedilol is held, HRS-AKI, and the steps before a TIPS.",
  "topic": "more",
- "short": "The kidney in cirrhosis",
+ "short": "Same pressure, different kidney",
  "head": "Kidney",
  "slides": [
+  {
+   "id": "two",
+   "preset": "cirr-decomp",
+   "params": {
+    "diuretics": false
+   },
+   "days": 1,
+   "cam": "fit",
+   "data": "tiles",
+   "tiles": [
+    "pv",
+    "asc",
+    "una",
+    "renin"
+   ],
+   "key": [
+    "una"
+   ],
+   "compare": [
+    {
+     "label": "Cirrhosis",
+     "own": true
+    },
+    {
+     "label": "Schistosomiasis",
+     "short": "Schisto",
+     "preset": "schisto",
+     "line": "With schistosomiasis his portal vein pressure is {pv}, yet his urine sodium is {una} and his renin {renin}. His sinusoids are near normal, and he has no ascites."
+    }
+   ],
+   "vignette": "Two men have a portal vein pressure in the twenties. One, 58, has alcohol-associated cirrhosis with ascites, and his spironolactone and furosemide " +
+    "were held yesterday. The other, 28, grew up by the Nile, has schistosomiasis and has bled from varices.",
+   "caseQ": "They eat the same diet. Which kidney is holding on to sodium?",
+   "kicker": "Two kidneys",
+   "site": "sin",
+   "title": "Sodium retention follows the sinusoids, not the portal vein",
+   "line": "With his diuretics held, the man with cirrhosis has a portal vein pressure of {pv}, a urine sodium of only {una} and a renin of {renin}. The other " +
+    "button shows the man with schistosomiasis.",
+   "notes": "Schistosomiasis blocks the flow in the portal venules, upstream of the sinusoids, so his portal vein pressure is high while the pressure inside his " +
+    "liver stays near normal. His kidney excretes the sodium he eats, less what leaves by other routes, and he forms no ascites. The man with cirrhosis has " +
+    "the same order of portal pressure behind a sinusoidal block, and his kidney retains sodium the day his diuretics stop. The next two slides are the " +
+    "studies that separated the two pressures. The model's kidney reads the sinusoidal gradient, the pressure an HVPG measures, together with the filling " +
+    "of the arteries; the {talk:lobule} talk shows where each lesion lies.",
+   "ask": [
+    "Why does the man with schistosomiasis not retain sodium, although his portal pressure is high?",
+    "His block is presinusoidal: the pressure inside the liver, which signals the kidney to retain sodium, stays near normal."
+   ]
+  },
+  {
+   "id": "dogs",
+   "cam": "fit",
+   "tool": {
+    "kind": "study",
+    "authors": "Unikowsky",
+    "year": 1983,
+    "journal": "J Clin Invest",
+    "who": "13 dogs given biliary cirrhosis by bile duct ligation, with a side-to-side portacaval shunt made at the same operation so the cirrhotic liver could drain",
+    "counted": "Sodium retention and ascites for up to 12 weeks on a fixed sodium intake, with the GFR and the plasma volume",
+    "found": "The 11 dogs whose shunt stayed open kept their sodium balance, a normal GFR and no ascites; the 2 whose shunt closed retained sodium and formed ascites at 5 to 6 weeks",
+    "limit": "Dogs, and few of them. An earlier model with an end-to-side shunt, which lowers the portal vein pressure but leaves the liver's outflow blocked, did retain sodium",
+    "result": {
+     "what": "Sodium retention and ascites",
+     "numbers": [
+      {
+       "value": "0 of 11",
+       "label": "shunt open"
+      },
+      {
+       "value": "2 of 2",
+       "label": "shunt closed"
+      }
+     ]
+    },
+    "pmid": "6630520"
+   },
+   "kicker": "The dogs",
+   "site": "sin",
+   "title": "Dogs whose cirrhotic liver could drain did not retain sodium",
+   "line": "Dogs with the same cirrhosis kept their sodium balance while a side-to-side shunt kept the pressure inside the liver normal. The two whose shunt " +
+    "closed retained sodium and formed ascites.",
+   "notes": "Earlier work had shown that dogs with the same cirrhosis and an end-to-side shunt, which lowers the portal vein pressure but leaves the liver's " +
+    "outflow blocked, still retained sodium before ascites formed. A side-to-side shunt also lets the liver drain backward through the portal vein, so the " +
+    "sinusoids are decompressed. Most of the dogs then held their balance on a higher sodium intake. Given a mineralocorticoid, the dogs that formed " +
+    "ascites had a narrowed shunt or a gradient left across it, and those that escaped had a wide-open one, though both were equally cirrhotic. The authors " +
+    "concluded that normalizing the pressure inside the liver removes the early renal sodium retention that is not due to portal venous hypertension or to " +
+    "the ascites itself.",
+   "ask": [
+    "What separated the dogs that retained sodium from those that did not?",
+    "Whether the liver could drain: with the shunt open the pressure inside the liver was normal and none retained sodium; when it closed, they did."
+   ]
+  },
+  {
+   "id": "jalan",
+   "cam": "fit",
+   "tool": {
+    "kind": "study",
+    "authors": "Jalan",
+    "year": 1997,
+    "journal": "Gut",
+    "who": "20 patients with cirrhosis and a TIPS, in two matched groups, studied at a routine portogram",
+    "counted": "The blood flow to one kidney in one group and the cardiac output in the other, before and after the shunt was occluded, with the renal and systemic hormones",
+    "found": "Renal blood flow fell progressively, by 43.5%, in step with the rise in the portal-atrial gradient; heart rate, MAP, right atrial pressure and the hormones measured did not change",
+    "limit": "Small and acute, in one kidney; renal blood flow was measured, not sodium, and the reflex is inferred rather than shown",
+    "where": "Royal Infirmary of Edinburgh, UK",
+    "result": {
+     "what": "Fall when the shunt was occluded",
+     "numbers": [
+      {
+       "value": "−43.5%",
+       "label": "renal blood flow"
+      },
+      {
+       "value": "−10.9%",
+       "label": "cardiac output"
+      }
+     ]
+    },
+    "pmid": "9203948"
+   },
+   "kicker": "The patients",
+   "site": "sin",
+   "title": "Occluding a TIPS cut the blood flow to the kidney by almost half",
+   "line": "As the shunt was occluded the portal pressure rose and renal blood flow fell by almost half, while the blood pressure, the right atrial pressure and the hormones measured did not change.",
+   "notes": "Jalan and colleagues read this as a hepatorenal reflex: a signal from the liver to the renal circulation, since nothing they measured in the systemic " +
+    "circulation explained the fall. The cardiac output fell too, by much less. The model's kidney carries such a " +
+    "reflex: it retains sodium as the sinusoidal gradient rises, which is why the two men on the first slide differ.",
+   "ask": [
+    "What happened to renal blood flow when a TIPS was occluded, and what did not change?",
+    "It fell by almost half as the portal pressure rose, while the blood pressure, the right atrial pressure and the hormones measured stayed the same."
+   ]
+  },
   {
    "id": "arteries",
    "preset": "cirr-decomp",
@@ -48,12 +187,15 @@ const DECK_DATA: CopiedDeck = {
      "co"
     ]
    },
-   "vignette": "A 58-year-old man with alcohol-associated cirrhosis has ascites controlled on spironolactone and furosemide, large esophageal varices and a serum albumin of 2.3 g/dL.",
+   "vignette": "Back on spironolactone and furosemide, the man with cirrhosis has his ascites controlled. He has large esophageal varices and a serum albumin of 2.3 g/dL.",
    "kicker": "Blood pressure",
    "site": "sin",
    "title": "Arterial vasodilation keeps the MAP low in decompensation",
    "line": "His splanchnic and systemic arteries are dilated and underfilled. His heart rate is {hr} and cardiac output {co}, yet his blood pressure is only {map}, with the MAP in parentheses.",
-   "notes": "The kidneys retain sodium and water, and at a late stage compensatory renal vasoconstriction produces hepatorenal syndrome (AASLD 2024, introduction and Figure 2). Every decision in this talk reads this blood pressure: Baveno VIII 4.6 reduces or stops a nonselective beta-blocker at a systolic {fact:carvedilol.hold.sbp} or a MAP {fact:carvedilol.hold.map}, or with HRS-AKI. The model has the arterial vasodilation and the low MAP, and no kidneys.",
+   "notes": "The kidneys retain sodium and water, and at a late stage compensatory renal vasoconstriction produces hepatorenal syndrome (AASLD 2024, introduction " +
+    "and Figure 2). Every decision in this talk reads this blood pressure: Baveno VIII 4.6 reduces or stops a nonselective beta-blocker at a systolic " +
+    "{fact:carvedilol.hold.sbp} or a MAP {fact:carvedilol.hold.map}, or with HRS-AKI. In the model the kidney reads this underfilling: its renin is raised, " +
+    "and its urine sodium falls as soon as the diuretics stop.",
    "ask": [
     "Why is the MAP low in decompensated cirrhosis although the cardiac output is high?",
     "Arterial vasodilation lowers the systemic vascular resistance by more than the cardiac output rises."
@@ -79,12 +221,17 @@ const DECK_DATA: CopiedDeck = {
     "<mi>APP</mi><mo>=</mo><mi>MAP</mi><mo>−</mo><mi>IAP</mi>",
     "Abdominal perfusion pressure: mean arterial pressure minus intra-abdominal pressure"
    ],
-   "caveat": "The APP is a pressure, not kidney function: the model has no GFR, creatinine or urine output, and no guideline gives the APP a normal range.",
+   "caveat": "The APP is a pressure, not kidney function: the model has no GFR or creatinine, and no guideline gives the APP a normal range.",
    "kicker": "A pressure, not a function",
    "site": "sin",
    "title": "The abdominal perfusion pressure is MAP minus IAP",
    "line": "The intra-abdominal pressure (IAP) is subtracted from the MAP. At a blood pressure of {map} and an IAP of {iap}, the abdominal perfusion pressure (APP) is {rpp}.",
-   "notes": "The definition is that of the World Society of the Abdominal Compartment Syndrome (WSACS). In health the IAP is about 5 mmHg and lowers the APP little. The WSACS consensus did not support an APP-directed resuscitation target (PMID 23673399). The blood pressure itself keeps Baveno VIII 4.6's lines (systolic {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}). The tile is not renal perfusion either, and the model cannot say whether a kidney is injured or recovering. Tense ascites lowers the APP by raising the IAP, and paracentesis raises it again; this is the one slide that shows it, because the decisions that follow read the blood pressure and the creatinine, not the APP.",
+   "notes": "The definition is that of the World Society of the Abdominal Compartment Syndrome (WSACS). In health the IAP is about 5 mmHg and lowers the APP " +
+    "little. The WSACS consensus did not support an APP-directed resuscitation target (PMID 23673399). The blood pressure itself keeps Baveno VIII " +
+    "4.6's lines (systolic {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}). The tile is not the renal perfusion pressure either, which is the " +
+    "renal artery less the renal vein. The model has no creatinine, so it cannot say whether a kidney is injured or recovering. Tense ascites lowers the " +
+    "APP by raising the IAP, and paracentesis raises it again; this is the one slide that shows it, because the decisions that follow read the blood " +
+    "pressure and the creatinine, not the APP.",
    "ask": [
     "The MAP is 80 mmHg and the IAP is 15 mmHg. What is the APP?",
     "65 mmHg: the MAP minus the IAP."
@@ -121,21 +268,27 @@ const DECK_DATA: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "asc",
-    "map",
-    "iap"
+    "iap",
+    "una",
+    "renin"
    ],
    "key": [
-    "iap"
+    "una"
    ],
    "delta": "pressure",
    "kicker": "Tense ascites",
    "site": "sin",
-   "title": "Tense ascites raises the IAP; the blood pressure barely moves",
-   "line": "He stops his diuretics. Four months later, {asc} of ascites has accumulated. The IAP rises from {iap@pressure} to {iap}, while his blood pressure is {map}.",
-   "notes": "The IAP rises with the volume of ascites, and more steeply once the ascites is tense. The MAP falls only slightly, so the APP falls mostly by the rise in IAP. In patients, tense ascites also compresses the renal veins and reduces urine output; the model has the pressure only: it does not estimate GFR, show urine output or diagnose HRS-AKI. The serum albumin falls over the four months, as in the {talk:ascites} talk.",
+   "title": "Off diuretics, sodium balance returns only once the ascites has formed",
+   "line": "Later he stops his diuretics. Four months on, {asc} of ascites has accumulated and the IAP has risen from {iap@pressure} to {iap}. His urine sodium, " +
+    "{una@two} the day after he stopped, is back to {una}.",
+   "notes": "The IAP rises with the volume of ascites, and more steeply once the ascites is tense. The MAP falls only slightly, so the APP falls mostly by the rise " +
+    "in IAP. A steady state is a balance: whatever the kidney is told, it excretes what is eaten once the retained sodium has gone somewhere. Here it has " +
+    "gone into the ascites, so the urine sodium recovers while the ascites stays. In the model, renin falls as the retained fluid refills the circulation, " +
+    "and stays raised. In patients, tense ascites also compresses the renal veins and reduces urine output; the model has no GFR or creatinine and does not " +
+    "diagnose HRS-AKI. The serum albumin falls over the four months, as in the {talk:ascites} talk.",
    "ask": [
-    "His ascites is tense and his creatinine has risen. What comes first?",
-    "Stop the diuretics and nephrotoxic drugs, expand the volume with albumin, and look for infection; if the creatinine does not respond, it is HRS-AKI. A large-volume paracentesis with albumin relieves the tense abdomen."
+    "His urine sodium is back to what he eats, but his abdomen is full of ascites. Is his kidney still retaining sodium?",
+    "It is in balance again, but only because the sodium it kept is now in the ascites; stop the retention, or remove the fluid, and the balance moves."
    ]
   },
   {
@@ -163,7 +316,9 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Large-volume paracentesis with albumin lowers the IAP",
    "line": "Large-volume paracentesis (LVP) drains the ascites to {asc}, so the IAP falls to {iap}. Albumin is given with it, and his blood pressure holds at {map}.",
-   "notes": "The IAP is back at its resting level. The albumin indication is AASLD 2021 and EASL 2018; without albumin, LVP can lower the effective arterial blood volume further and cause AKI, which the model does not show. In the model the albumin raises the serum albumin, and the APP rises as the IAP falls. The MAP changes little with the paracentesis.",
+   "notes": "The IAP is back at its resting level. The albumin indication is AASLD 2021 and EASL 2018; without albumin, LVP can lower the effective arterial blood " +
+    "volume further and cause AKI, which the model, with no creatinine, does not show. In the model the albumin raises the serum albumin, and the APP rises " +
+    "as the IAP falls. The MAP changes little with the paracentesis.",
    "ask": [
     "Why is albumin given with large-volume paracentesis?",
     "It maintains the effective arterial blood volume, so arterial underfilling does not worsen and AKI is prevented."
@@ -212,7 +367,11 @@ const DECK_DATA: CopiedDeck = {
    "title": "The blood pressure sets when carvedilol is held",
    "cite": "Baveno VIII 4.4, 4.6",
    "line": "Carvedilol's α1 blockade lowers his MAP to {map:mean}. Reduce or stop it if the systolic stays {fact:carvedilol.hold.sbp} or the MAP {fact:carvedilol.hold.map}, or with HRS-AKI.",
-   "notes": "In this case the fall is small; the MAP threshold it stays above is from Baveno VIII 4.6. In a patient with a lower baseline MAP, or with hemorrhage or infection, the same fall can take the MAP below that line. AASLD 2024 adds that a low systolic pressure may attenuate the survival benefit of a nonselective beta-blocker (NSBB), possibly by lowering renal perfusion and raising the risk of HRS-AKI, and suggests a switch to propranolol or nadolol for a patient whose blood pressure is low on low-dose carvedilol. Carvedilol is the preferred NSBB (Baveno VIII 4.4), so the question is how to use it safely; the {talk:carvedilol} talk walks through when to dose-reduce, stop and restart it (Baveno VIII 4.6, 4.7).",
+   "notes": "In this case the fall is small; the MAP threshold it stays above is from Baveno VIII 4.6. In a patient with a lower baseline MAP, or with hemorrhage " +
+    "or infection, the same fall can take the MAP below that line. AASLD 2024 adds that a low systolic pressure may attenuate the survival benefit of a " +
+    "nonselective beta-blocker (NSBB), possibly by lowering renal perfusion and raising the risk of HRS-AKI, and suggests a switch to propranolol or " +
+    "nadolol for a patient whose blood pressure is low on low-dose carvedilol. Carvedilol is the preferred NSBB (Baveno VIII 4.4), so the question is how " +
+    "to use it safely; the {talk:carvedilol} talk walks through when to dose-reduce, stop and restart it (Baveno VIII 4.6, 4.7).",
    "ask": [
     "What does carvedilol do to the blood pressure, and why does that matter for the beta-blocker rule?",
     "It lowers the MAP through α1 blockade. A systolic {fact:carvedilol.hold.sbp} or a MAP {fact:carvedilol.hold.map} is a reason to dose-reduce or stop it (Baveno VIII 4.6), as is HRS-AKI."
@@ -271,8 +430,14 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Terlipressin with albumin raises the MAP in HRS-AKI",
    "cite": "Baveno VIII 6.18, 6.19, 6.20",
-   "line": "Terlipressin with albumin is considered for HRS-AKI, preferably as a continuous infusion from {2 to 3 mg/24 h}; his blood pressure rises to {map}. Norepinephrine, the alternative, is not modeled.",
-   "notes": "The terlipressin and albumin statement is Baveno VIII 6.18 (LoE 1, strong), and the infusion is preferred to reduce adverse events (6.19). Terlipressin constricts the splanchnic and systemic arteries, so the MAP rises; the albumin expands the circulating volume. The tiles compare with the state on carvedilol. Carvedilol is held here, which is why the heart rate is slightly higher than on carvedilol. Norepinephrine is for when terlipressin is unavailable, contraindicated or not tolerated (Baveno VIII 6.20, LoE 1, strong). The other button shows the same infusion without terlipressin. AASLD 2021 gives norepinephrine as a continuous infusion starting at 0.5 mg/h, up to 3 mg/h, usually in an intensive care unit. The model cannot show renal recovery.",
+   "line": "Terlipressin with albumin is considered for HRS-AKI, preferably as a continuous infusion from {2 to 3 mg/24 h}; his blood pressure rises to " +
+    "{map}. Norepinephrine, the alternative, is not modeled.",
+   "notes": "The terlipressin and albumin statement is Baveno VIII 6.18 (LoE 1, strong), and the infusion is preferred to reduce adverse events " +
+    "(6.19). Terlipressin constricts the splanchnic and systemic arteries, so the MAP rises; the albumin expands the circulating volume. The tiles compare " +
+    "with the state on carvedilol. Carvedilol is held here, which is why the heart rate is slightly higher than on carvedilol. Norepinephrine is for when " +
+    "terlipressin is unavailable, contraindicated or not tolerated (Baveno VIII 6.20, LoE 1, strong). The other button shows the same infusion without " +
+    "terlipressin. AASLD 2021 gives norepinephrine as a continuous infusion starting at 0.5 mg/h, up to 3 mg/h, usually in an intensive care unit. The " +
+    "model has no creatinine, so it cannot show renal recovery.",
    "ask": [
     "How is terlipressin given in HRS-AKI, and what is given with it?",
     "Preferably as a continuous IV infusion, starting at 2 to 3 mg/24 h, with albumin."
@@ -305,7 +470,10 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Assess renal function before a TIPS for ascites",
    "line": "Before a TIPS for recurrent or refractory ascites, assess renal function in every patient and stage chronic kidney disease by eGFR. No pressure on the card can do this.",
-   "notes": "Baveno VIII 6.9 asks for this for risk stratification (LoE 2, strong). Renal function is assessed first because baseline renal dysfunction predicts a worse course after a TIPS. The shunt itself raises venous return and cardiac output, and natriuresis usually improves over weeks, but how a given patient's kidneys and heart respond cannot be predicted from the pressures.",
+   "notes": "Baveno VIII 6.9 asks for this for risk stratification (LoE 2, strong). Renal function is assessed first because baseline renal dysfunction predicts a " +
+    "worse course after a TIPS. The shunt itself raises venous return and cardiac output. In patients with refractory ascites, a month after a TIPS the " +
+    "urinary sodium excretion had risen and renin, aldosterone and norepinephrine had fallen, with the arterial pressure unchanged (Quiroga 1995). How a " +
+    "given patient's kidneys and heart respond cannot be predicted from the pressures.",
    "ask": [
     "What renal assessment is needed before a TIPS for refractory ascites?",
     "Renal function in every patient, with chronic kidney disease staged by eGFR for risk stratification."
@@ -325,7 +493,7 @@ const DECK_DATA: CopiedDeck = {
     {
      "id": "arteries",
      "kicker": "Start",
-     "title": "Ascites on diuretics"
+     "title": "Back on diuretics"
     },
     {
      "id": "tense",
@@ -354,8 +522,12 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "What moves the MAP and the IAP, and when carvedilol is held",
-   "line": "Tense ascites raises the IAP and paracentesis lowers it. Carvedilol lowers the MAP and terlipressin with albumin raises it. Each row's arrows compare it with the earlier row it names.",
-   "notes": "Arterial vasodilation in the splanchnic bed keeps the MAP low, which is why a vasoconstrictor helps. Carvedilol is dose-reduced or stopped with a systolic {fact:carvedilol.hold.sbp}, a MAP {fact:carvedilol.hold.map} or HRS-AKI, and restarted once these have resolved. Norepinephrine is the alternative to terlipressin, and chronic kidney disease is staged by eGFR before a TIPS. No pressure in the table measures renal function.",
+   "line": "Stopping the diuretics lets ascites build until the urine sodium matches the diet again; paracentesis lowers the IAP. Carvedilol lowers the MAP and " +
+    "terlipressin with albumin raises it. Each row's arrows compare it with the earlier row it names.",
+   "notes": "A raised sinusoidal pressure tells the kidney to retain sodium, and arterial vasodilation in the splanchnic bed keeps the MAP low, which is why a " +
+    "vasoconstrictor helps. Carvedilol is dose-reduced or stopped with a systolic {fact:carvedilol.hold.sbp}, a MAP {fact:carvedilol.hold.map} or HRS-AKI, " +
+    "and restarted once these have resolved. Norepinephrine is the alternative to terlipressin, and chronic kidney disease is staged by eGFR before a TIPS. " +
+    "No pressure in the table measures renal function.",
    "ask": [
     "Which treatment in this talk acts on the MAP, and which on the IAP?",
     "Carvedilol lowers the MAP and terlipressin with albumin raises it; large-volume paracentesis lowers the IAP."

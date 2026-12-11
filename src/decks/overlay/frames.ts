@@ -68,7 +68,7 @@ Object.assign(FRAME_FIXES, {
   // six names never drawn). Framed as the route to its stations, portal vein to atrium, as the other route slides are (S6): every name it asks stands, phone and Mac.
   'outflow/pulse': { was: 'portal', cam: PULSE_ROUTE, floor: CONTEXT_FLOOR },
 } satisfies Record<string, FrameFix>);
-const ROUTE_SLIDES = ['circulation/ladder', 'circulation/define', 'circulation/path-ladder', 'circulation/relation', 'doppler/a4', 'hvpg/where', 'masld/under', 'masld/parts', 'prehepatic/gradients', 'same-gradient/ref', 'same-gradient/up', 'same-gradient/cost', 'sites/healthy', 'tips-candidacy/heart-stent', 'tips-complete/heart', 'two-lesions/together', 'two-lesions/measure'];
+const ROUTE_SLIDES = ['circulation/ladder', 'circulation/define', 'circulation/path-ladder', 'circulation/relation', 'doppler/a4', 'hvpg/where', 'masld/under', 'masld/parts', 'prehepatic/gradients', 'same-gradient/ref', 'same-gradient/up', 'same-gradient/cost', 'sites/healthy', 'tips-candidacy/heart-stent', 'two-lesions/together', 'two-lesions/measure'];
 for (const k of ROUTE_SLIDES) FRAME_FIXES[k] = { was: 'route', cam: ROUTE_TO_STATIONS, floor: CONTEXT_FLOOR };
 FRAME_FIXES['doppler/meal'] = { was: 'gut', cam: [360, 360, 1070, 900], floor: CONTEXT_FLOOR };
 /** FRAMING RULE S6 (a whole route): the views that name a route from the gut to the heart and cannot draw its veins 8 px wide in the room a phone's cards leave, because the named route is longer than that room (circulation/series: gut veins to the right atrium, 2.9 units, 5.8 px).
@@ -117,7 +117,6 @@ Object.assign(FRAME_FIXES, {
   'tips-complete/diameter': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
   'tips-doppler/alias': { was: 'liver', cam: TIPS_ONLY, floor: 0.55 },
   // 13: TIPS complete 6 and 8, card-subject slides, hold the whole figure of 5 and 7
-  'tips-complete/price': { was: 'liver', cam: HOLD, floor: 0 },
   'tips-complete/workup': { was: 'liver', cam: HOLD, floor: 0 },
 } satisfies Record<string, FrameFix>);
 // Depth turn (Mohammad, 3 Dec: camera audit Q2, mocks /mnt/project-files/camera-depth-mocks-3dec/, his pick "Gastric varices 2 and 6 only"): the gastrorenal shunt runs behind the stomach to the left

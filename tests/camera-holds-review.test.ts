@@ -19,7 +19,8 @@ const landed = (shot: Shot, reduce = false): CameraRig => {
 };
 
 test('C-02, C-20: Next onto a held slide does not move the camera: the hold copies the slide before\'s frame, turn and view, and the rig flies nothing to the same picture', () => {
-  assert.ok(held.length >= 8, `the held slides (${held.length})`);
+  // (7 since 11 Dec 2026: TIPS complete's price slide, one of the holds, is taught in TIPS candidacy only)
+  assert.ok(held.length >= 7, `the held slides (${held.length})`);
   for (const k of held) {
     const [id, slide] = k.split('/') as [string, string];
     const deck = decks.find((d) => d.id === id)!, i = deck.slides.findIndex((s) => s.id === slide);

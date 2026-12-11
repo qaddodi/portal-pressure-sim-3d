@@ -38,7 +38,6 @@ export const INSTRUMENT_CARDS: Readonly<Record<string, Tool>> = {
   // Who should get a TIPS 10, "a stent sends more blood to a full atrium": the ladder with the state before the stent drawn faint (shunts/heart, the same claim).
   'tips-candidacy/heart-stent': { kind: 'profile', from: 'heart', fromLabel: 'Before' },
   // TIPS complete 11, the same heart: the ladder; its Before and Stent buttons lift the whole floor (shunts/heart).
-  'tips-complete/heart': LADDER,
   // Pregnancy 2 and 8: the varix-and-HVPG curve over the weeks that slide 3 drives with its slider (pregnancy/weeks), standing still before it and back at week 0 after.
   'pregnancy/before': PREGNANCY_CURVE,
   'pregnancy/after': PREGNANCY_CURVE,
@@ -70,8 +69,9 @@ export const INSTRUMENT_CARDS: Readonly<Record<string, Tool>> = {
   // Collaterals and varices 7, "Size, red wale marks and liver function predict a first bleed": the scope (endoscopy/red), size and red wale marks as this patient has them; the
   // No red wale marks / Red wale marks buttons are left off, because whether this patient's model varix shows red wale marks is the model's, not a claim the slide makes.
   'varices/redwale': { kind: 'scope', open: true },
-  // Collaterals and varices 8 and 9, first and second prophylaxis: the deck's own varix-and-wall-stress curve (varices/relation) with the CSPH dot.
-  'varices/primary': VARIX_CURVE,
+  // Collaterals and varices 8, the first bleed: carvedilol against banding in two trials read across (Mohammad, 11 Dec 2026, "sure let's do it" on the two-trial card).
+  'varices/primary': { kind: 'trialpair', ids: ['tripathi', 'shah'] },
+  // Collaterals and varices 9, second prophylaxis: the deck's own varix-and-wall-stress curve (varices/relation) with the CSPH dot.
   'varices/secondary': VARIX_CURVE,
 };
 

@@ -48,7 +48,8 @@ test('D5: no slide or beat change moves the camera less than a tenth of a screen
 
 test('item 17: a held slide shows the picture of the slide before it, so the camera holds still', async () => {
   const held = Object.entries(FRAME_FIXES).filter(([, f]) => f.cam === HOLD).map(([k]) => k);
-  assert.ok(held.length >= 8, `the held slides (${held.length})`);
+  // (7 since 11 Dec: tips-complete/price, a held slide, left with the candidacy section)
+  assert.ok(held.length >= 7, `the held slides (${held.length})`);
   for (const k of held) {
     const [id, slide] = k.split('/') as [string, string];
     const deck = decks.find((d) => d.id === id)!, i = deck.slides.findIndex((s) => s.id === slide);
@@ -70,8 +71,8 @@ test('items 1 to 14: the picked slides are framed on their subjects', () => {
   for (const k of ['circulation/inflow', 'meso-rex/months']) assert.ok(same(shot(k), shot('encephalopathy/srs')), `${k} on the splenic and portal frame`);
   assert.ok(same(shot('ncph/path-psvdscope'), shot('ncph/patient')), 'NCPH 9 on slide 1\'s frame');
   assert.ok(same(shot('ten-years/rebleed'), shot('ten-years/path-secprop')), 'Ten years 11 stays on the varices');
-  assert.ok(same(shot('tips-complete/he'), shot('tips-complete/waist-2')), 'TIPS complete 19 holds the stent close-up');
-  for (const k of ['tips-complete/price', 'tips-complete/workup', 'landmark-trials/earlytips', 'landmark-trials/lvtips', 'landmark-trials/monescillo', 'landmark-trials/rifaximin']) assert.ok(same(shot(k), whole), `${k} on the whole figure`);
+  assert.ok(same(shot('tips-complete/he'), shot('tips-complete/waist-2')), 'TIPS complete 12 holds the stent close-up');
+  for (const k of ['tips-complete/workup', 'landmark-trials/earlytips', 'landmark-trials/lvtips', 'landmark-trials/monescillo', 'landmark-trials/rifaximin']) assert.ok(same(shot(k), whole), `${k} on the whole figure`);
 });
 
 // ---- Q2 depth turn (Mohammad, 3 Dec: "Gastric varices 2 and 6 only") ----

@@ -19,6 +19,7 @@ test('every scope slide that says its varix has red wale marks asks the scope to
       if (/\bno red wale marks\b|\bwithout red wale marks\b/i.test(says) && s.tool.red !== false) bad.push(`${id}/${s.id}: says there are none, the scope is left to the model`);
     }
   }
-  assert.ok(scopes >= 8, `scope slides read (${scopes})`);
+  // (7 since 11 Dec 2026: the Endoscopy rebuild keeps one insufflation slide, so two scope slides went)
+  assert.ok(scopes >= 7, `scope slides read (${scopes})`);
   assert.deepEqual(bad, []);
 });
