@@ -100,7 +100,7 @@ test('the tiles of a running time-lapse read the live figure, not the slide\'s e
 
 test('the tiles stand at the days\' start until a day has run, then follow the live figure, then ease to the end', () => {
   const t = src('src/ui/cards/TilesCard.tsx');
-  assert.match(t, /lap > 0 \? liveFp\(\) : lap === 0 \? startOf\(results, i\) : null/);
+  assert.match(t, /lap > 0 \? liveFp\(\) : lap === 0 \? \(startFpOf\(results, i\) as Fp \| null\) : null/);
   assert.match(t, /\(s\.d >= 1 \? s\.d : 0\) : -1/);
   assert.match(src('src/ui/cards/Roll.tsx'), /if \(still\)/, 'a number that follows a clock changes in place, no roll on every poll');
 });
