@@ -45,9 +45,9 @@ const ALSO: Readonly<Record<string, string>> = { 'prehepatic/carv': 'pre' };
 // slides' titles): Meso-Rex 1 "Chronic PVT explains the child's variceal bleed", 8 "Months later spleen size decreases ..."; Cause treated 1 "... before treatment", 3 "Two years after cure, ...".
 const SPLIT: Readonly<Record<string, SplitSlide>> = {
   'meso-rex/months': { against: 'Chronic PVT', againstNote: 'Before the bypass', label: 'Months later', labelNote: 'After the Rex bypass', with: 'child' },
-  'cause-treated/year2': { against: 'Before treatment', againstNote: 'Where the patient started', label: 'Two years after cure', labelNote: 'After the cause was cured', with: 'before' },
+  'cause-treated/year2': { against: 'Start carvedilol', againstNote: 'Before the virus is cured', label: 'Two years after cure', labelNote: 'After the cause was cured', with: 'before' },
   // (owner, 8 Dec, "do it" on the ascites recs: a high portal pressure on both sides, ascites on one; the left figure is the lobule slide's schistosomiasis patient)
-  'ascites/where-fig': { against: 'Schistosomiasis', againstNote: 'Block before the sinusoids', label: 'Cirrhosis', labelNote: 'Block in the sinusoids', with: 'where' },
+  'ascites/where-fig': { against: 'Schistosomiasis', againstNote: 'Block before the sinusoids', label: 'Fills with ascites', labelNote: 'Cirrhosis, a sinusoidal block', with: 'where' },
 };
 
 /** Questions inside the talk, by slide (decks/interact.ts). His 11 Dec 2026 picks (ask first, a decision a year in Ten years); the words come from the slides' own notes and statements. */
@@ -176,7 +176,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
     back: 'rebleed',
   },
   'ten-years/he-answer': {
-    prompt: 'Two months after the TIPS he has grade 2 overt encephalopathy. What is the first move?',
+    prompt: 'Two months after the TIPS he has grade 2 overt encephalopathy. What do you do first?',
     commit: { kind: 'choose', options: [
       { text: 'Reduce the stent', why: 'Reduction comes last: a narrower stent raises the portal pressure again and brings back the risk of bleeding.' },
       { text: 'Look for a precipitant and start lactulose', right: true,

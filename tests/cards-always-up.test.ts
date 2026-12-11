@@ -34,7 +34,7 @@ test('the tours carry a pair at hundreds of stops (what the sweep stands for)', 
     const stops = stopsOf(deck!);
     stops.forEach((_, i) => { const v = viewAt(stops, { stop: i, beat: 0 }); if (v.data && v.words !== 'case') pairs++; });
   }
-  assert.equal(decks, 40);
+  assert.equal(decks, 43);   // (43 since the history, first paracentesis and first 72 hours talks, 11 Dec)
   assert.ok(pairs >= 300, `${pairs} pair stops`);
 });
 

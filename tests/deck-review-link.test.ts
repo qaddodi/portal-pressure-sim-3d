@@ -20,8 +20,8 @@ const open = (id: string, at: number) => new Promise<{ ok: boolean; deck?: Deck;
   if (!ok) done({ ok: false });
 });
 
-test('the registry has the 40 talks of the menu (42 before merges 9 and 10, 2 Dec 2026), and all but the first are read when opened', () => {
-  assert.equal(IDS.length, 40);
+test('the registry has the 43 talks of the menu (42 before merges 9 and 10, 2 Dec 2026; three new talks 11 Dec), and all but the first are read when opened', () => {
+  assert.equal(IDS.length, 43);
   assert.deepEqual([...IDS].sort(), UI.decks.map((d) => d.id).sort());
   assert.ok(lazyDecks().length >= 39);
 });

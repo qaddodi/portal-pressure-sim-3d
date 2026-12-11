@@ -13,6 +13,8 @@ export const OWN_3D_SLIDES: readonly string[] = [
   'prehepatic/tumor',
   // (the gradients talk's opening slide and its stepped PPG measurement, moved into the HVPG talk when that talk was folded in: Mohammad, 2 Dec 2026, merge 10; tests/retired-2d.ts)
   'hvpg/where', 'hvpg/how-ppg',
+  // (Garcia-Tsao 1985 on the paper card: Mohammad, 11 Dec 2026, "agree with all six")
+  'hvpg/hvpg-paper',
   // (the ways the lobule is drawn, and the Voronoi slide that follows: Mohammad, 8 Dec 2026, the lobule-definitions mocks, "i like ... do it")
   'lobule/units', 'lobule/voronoi', 'lobule/stain', 'lobule/schisto-stain', 'lobule/cirr-stain', 'lobule/sos-stain', 'ncph/psvd-stain',
   // (where the pressure is: Mohammad, 8 Dec 2026, "do it" on the ascites talk recommendations)

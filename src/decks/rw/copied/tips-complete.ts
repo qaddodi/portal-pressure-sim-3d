@@ -218,8 +218,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "ask": [
     "What did the covered stent change in the Bureau trial?",
     "Fewer shunt dysfunctions and clinical relapses, with no more encephalopathy; survival was not significantly different."
-   ],
-   "ghostStent": true
+   ]
   },
   {
    "id": "beyond",

@@ -77,6 +77,7 @@ export const INSTRUMENT_CARDS: Readonly<Record<string, Tool>> = {
 
 /** Slides that keep tiles alone because the facts are the point (rule R5): each with its reason. */
 export const KEEP_TILES: Readonly<Record<string, string>> = {
+  'kidney/two': 'the schistosomiasis patient: his portal pressure, no ascites, and the urine sodium and renin side by side are the point; the kidney tiles are the instrument',
   'ncph/patient': 'the case opens: varix, spleen and platelets are unrelated findings, and the next slides bring the instruments',
   'meso-rex/child': 'the case opens: the spleen and the platelets are the findings that bring the child in',
   'ncph/psvd': 'another patient opens: the diagnosis is a biopsy, not a pressure; the two numbers set the scene',
