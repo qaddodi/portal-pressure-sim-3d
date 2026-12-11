@@ -39,7 +39,8 @@ test('every Doppler and beat-by-beat slide prints from its recording, and leaves
     assert.deepEqual(miss, [], 'a recorded card with no picture');
     assert.deepEqual(bad, []);
     // (beats 11 since aeafcdfa7, 3 Dec: the variceal-bleed covered stent title went to two lines, so that slide no longer cuts into a second part)
-    assert.ok(dop >= 36 && beats >= 11 && ev >= 9, `the walk is not vacuous (${dop} Doppler, ${beats} beat, ${ev} procedure graph slides)`);
+    // (procedure graphs 8 since 8f5457ed1, 11 Dec: the gastric-varices PARTO, CARTO and BATO slides became one)
+    assert.ok(dop >= 36 && beats >= 11 && ev >= 8, `the walk is not vacuous (${dop} Doppler, ${beats} beat, ${ev} procedure graph slides)`);
     assert.equal(JSON.stringify([probe.useDopplerProbe.getState().probe, probe.useDopplerProbe.getState().gate, fd.feed.t.length]), before, 'printing changed the live probe, gate or record');
   } finally { await server.close(); }
 });

@@ -69,6 +69,57 @@ const INTERACT: Readonly<Record<string, Interact>> = expandFactsIn({
         why: 'There is no CSPH to treat. He starts weight loss, glycemic control and ultrasound every {fact:interval.every-6-months} (Baveno VIII 3.16).' },
     ] },
   },
+  // the two albumin papers' questions (11 Dec 2026, moved here from the copied deck: a copy carries no 3D field)
+  'albumin/gines': {
+    prompt: "Without albumin after each paracentesis, what happened?",
+    commit: {
+      kind: "choose",
+      options: [
+        {
+          text: "Nothing different",
+          why: "11 of 53 without albumin developed renal impairment or severe hyponatremia, against 1 of 52 with it."
+        },
+        {
+          text: "More renal impairment or low sodium",
+          right: true,
+          why: "11 of 53 without albumin, against 1 of 52 with it."
+        },
+        {
+          text: "More deaths",
+          why: "Survival was the same in both groups. Renal impairment or severe hyponatremia: 11 of 53 without albumin, 1 of 52 with it."
+        },
+        {
+          text: "A longer hospital stay",
+          why: "The stay was about 11 days in both groups. Renal impairment or severe hyponatremia: 11 of 53 without albumin, 1 of 52 with it."
+        }
+      ]
+    }
+  },
+  'albumin/sort': {
+    prompt: "How many of the 63 patients on the antibiotic alone died in hospital?",
+    commit: {
+      kind: "choose",
+      options: [
+        {
+          text: "About 1 in 10",
+          why: "That was the albumin arm: 6 of 63 (10%). On the antibiotic alone it was 18 of 63 (29%)."
+        },
+        {
+          text: "About 3 in 10",
+          right: true,
+          why: "18 of 63 (29%) on the antibiotic alone, against 6 of 63 (10%) with albumin."
+        },
+        {
+          text: "About half",
+          why: "18 of 63 (29%) died in hospital on the antibiotic alone; at 3 months it was 41%."
+        },
+        {
+          text: "Almost none",
+          why: "18 of 63 (29%) died in hospital on the antibiotic alone."
+        }
+      ]
+    }
+  },
   // the two papers Mohammad picked for the study card (11 Dec 2026): the room guesses the paper's share, then the card says what the paper found
   'next-bleed/nsbb-paper': {
     prompt: 'In 69 patients on propranolol after a bleed, the HVPG had fallen 20% or more at 3 months in 25. What share of those 25 rebled over the next two years?',

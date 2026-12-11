@@ -186,31 +186,6 @@ const ALBUMIN_DATA: CopiedDeck = {
      ]
     }
    },
-   "interact": {
-    "prompt": "Without albumin after each paracentesis, what happened?",
-    "commit": {
-     "kind": "choose",
-     "options": [
-      {
-       "text": "Nothing different",
-       "why": "11 of 53 without albumin developed renal impairment or severe hyponatremia, against 1 of 52 with it."
-      },
-      {
-       "text": "More renal impairment or low sodium",
-       "right": true,
-       "why": "11 of 53 without albumin, against 1 of 52 with it."
-      },
-      {
-       "text": "More deaths",
-       "why": "Survival was the same in both groups. Renal impairment or severe hyponatremia: 11 of 53 without albumin, 1 of 52 with it."
-      },
-      {
-       "text": "A longer hospital stay",
-       "why": "The stay was about 11 days in both groups. Renal impairment or severe hyponatremia: 11 of 53 without albumin, 1 of 52 with it."
-      }
-     ]
-    }
-   },
    "data": "tiles",
    "tiles": [
     "asc",
@@ -260,31 +235,6 @@ const ALBUMIN_DATA: CopiedDeck = {
       {
        "value": "10%",
        "label": "antibiotic and albumin (63)"
-      }
-     ]
-    }
-   },
-   "interact": {
-    "prompt": "How many of the 63 patients on the antibiotic alone died in hospital?",
-    "commit": {
-     "kind": "choose",
-     "options": [
-      {
-       "text": "About 1 in 10",
-       "why": "That was the albumin arm: 6 of 63 (10%). On the antibiotic alone it was 18 of 63 (29%)."
-      },
-      {
-       "text": "About 3 in 10",
-       "right": true,
-       "why": "18 of 63 (29%) on the antibiotic alone, against 6 of 63 (10%) with albumin."
-      },
-      {
-       "text": "About half",
-       "why": "18 of 63 (29%) died in hospital on the antibiotic alone; at 3 months it was 41%."
-      },
-      {
-       "text": "Almost none",
-       "why": "18 of 63 (29%) died in hospital on the antibiotic alone."
       }
      ]
     }
