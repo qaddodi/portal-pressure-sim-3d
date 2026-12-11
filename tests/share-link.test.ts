@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { FIGURE_BASE, sharePayload, shareUrl, readShare, loadShared, hasShare, SHARE_WORDS, type ShareDeps, type ShareNow, type Shared } from '../src/ui/shell/share.ts';
 import { encodeShare } from '../src/ui/deck/from2d/share-link.js';
 import { defaultParams } from '../src/engine/hales/portal/scenario.js';
+import { yoursId } from '../src/engine/hales/portal/yours.js';
 import { UI } from '../src/ui/strings.generated.ts';
 import { isWiredCommand, goToSel } from '../src/ui/search/wired.ts';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
@@ -170,4 +171,38 @@ test('N4: the tool that is open (compare, show, lens) rides in the link and open
   assert.equal(log.at(-1) === 'sheet show' || log.indexOf('sheet show') > log.findIndex((l) => l.startsWith('view')), true, `sheet after the view: ${log}`);
   const bad = readShare(`#s=${encodeShare({ v: 1, preset: 'csph', params: params(), view: 'anatomic', x: { sheet: 'readings' } })}`, IDS)!;
   assert.equal(bad.fig, undefined, 'a sheet that takes typing is not opened by a link');
+});
+
+// A patient made from readings ("Yours", 11 Dec 2026): its link carries the lesion family and settings (never the readings), so another device builds the same patient.
+const YF = 'post', YP = { post: 0.564 };
+test('a patient made from readings: the link carries its recipe, and the reader rebuilds that patient instead of opening its settings on a healthy one', async () => {
+  const id = yoursId(YF, YP);
+  const payload = sharePayload(now({ preset: id, yours: { f: YF, p: YP } }));
+  assert.deepEqual(payload.y, { f: YF, p: YP });
+  assert.ok(!JSON.stringify(payload).includes('readings'));
+  const url = shareUrl(now({ preset: id, yours: { f: YF, p: YP } }), BASE);
+  const s = readShare(new URL(url).hash, IDS)!;
+  assert.equal(s.preset, id); assert.equal(s.fromYours, undefined); assert.deepEqual(s.yours, { f: YF, p: YP });
+  const adopted: unknown[] = [];
+  const { d, log, said } = fake({ adoptYours: async (y) => { adopted.push(y); return id; } });
+  assert.equal(await loadShared(s, d), true);
+  assert.deepEqual(adopted, [{ f: YF, p: YP }]);
+  assert.deepEqual(log.slice(0, 2), [`load ${id}`, 'params']);
+  assert.ok(!said.some(([t]) => t === SHARE_WORDS.fromYours), 'no "healthy patient" line: it is the same patient');
+});
+
+test('a recipe the model cannot make, or no recipe, opens as before: the settings on the healthy patient, with the line that says so', async () => {
+  const id = yoursId(YF, YP);
+  const bad = readShare(`#s=${encodeShare({ v: 1, preset: id, params: { cirrhosis: 0.3 }, y: { f: 'nope', p: {} } })}`, IDS)!;
+  assert.equal(bad.fromYours, true); assert.equal(bad.preset, 'healthy'); assert.equal(bad.yours, undefined);
+  const none = readShare(`#s=${encodeShare({ v: 1, preset: id, params: { cirrhosis: 0.3 } })}`, IDS)!;
+  assert.equal(none.fromYours, true);
+  // a recipe on a link that names a preset this build has is ignored (the preset is the patient)
+  const known = readShare(`#s=${encodeShare({ v: 1, preset: 'csph', params: {}, y: { f: YF, p: YP } })}`, IDS)!;
+  assert.equal(known.preset, 'csph'); assert.equal(known.yours, undefined);
+  // the model refusing the recipe at load: healthy patient, the settings, the line
+  const ok = readShare(`#s=${encodeShare({ v: 1, preset: id, params: { cirrhosis: 0.3 }, y: { f: YF, p: YP } })}`, IDS)!;
+  const { d, log, said } = fake({ adoptYours: async () => null });
+  assert.equal(await loadShared(ok, d), true);
+  assert.equal(log[0], 'load healthy'); assert.ok(said.some(([t]) => t === SHARE_WORDS.fromYours));
 });

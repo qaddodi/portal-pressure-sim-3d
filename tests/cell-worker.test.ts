@@ -38,7 +38,8 @@ test('with a worker the page builds nothing: the plate waits (nothing moves), an
   w.answer({ data: whole.data });
   assert.equal(landed, 1); assert.equal(plate.waiting, false);
   let steps = 0; while (!plate.step(4, () => 0)) steps++;
-  assert.ok(steps <= 4, `laid in ${steps} steps`);
+  // (the plate's pieces, then the morph's keyframes a map a step (11 Dec: together they were one 4 to 5 ms step in node))
+  assert.ok(steps <= 4 + whole.data!.morph!.frames.length, `laid in ${steps} steps`);
   assert.equal(plate.stepMorph(1.5, () => 0), true, 'the morph is whole: no slice of it is left for the frames');
   assert.equal(plate.pictures.length, 3);
 });

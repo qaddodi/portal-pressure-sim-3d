@@ -450,6 +450,7 @@ export class Engine {
     this.E = EDGES.length;
     this.ni = Object.fromEntries(NODES.map((n, i) => [n.id, i]));
     this.ei = Object.fromEntries(EDGES.map((e, i) => [e.id, i]));
+    this.kPVT = this.ei.PV_TRUNK;   // (the portal trunk, whose width is the patient's own: params.pvWidth)
     this.A = new Float64Array(this.N * this.N);
     this.b = new Float64Array(this.N);
     this.G = new Float64Array(this.E);
@@ -1053,6 +1054,7 @@ export class Engine {
       const e = EDGES[k];
       const f = this.edgeF[k], t = this.edgeT[k];
       let R = this.Rbase[k];
+      if (k === this.kPVT && p.pvWidth !== e.d) R *= Math.pow(e.d / p.pvWidth, 4);   // (the portal trunk's own width: Poiseuille, as the Rex graft's; at its typical 12 mm nothing changes)
       switch (e.kind) {
         case 'arteriole':
           if (e.id === 'A_SPL') R *= SPLENIC_RX_R[p.splenicRx | 0] ?? 1;
@@ -1979,7 +1981,9 @@ export class Engine {
     this.V[i] += mL;
     this.P[i] = this.ext[i] + ptmOf(this.V[i], this.nodeC[i], Pk, Ps);
   }
-  /** The disease clock's relaxation between two days: quiet 5 s steps, up to SETTLE_QUICK_STEPS, that stop once a step moves no node's pressure by
+  /** (`clockTol`: the move that still counts as moving, SETTLE_QUICK_TOL unless set; the fit from readings loosens it for the patients it searches, inverse-run.js
+   *  FIT_CLOCK_TOL, 11 Dec 2026. Every preset and slide keeps SETTLE_QUICK_TOL.)
+   *  The disease clock's relaxation between two days: quiet 5 s steps, up to SETTLE_QUICK_STEPS, that stop once a step moves no node's pressure by
    *  SETTLE_QUICK_TOL or more (re-audit A5, 10 Dec 2026: after a disease day the first step moved the pressures by 2.5e-6 mmHg and the other nine by less
    *  than 1e-6, yet all ten ran, 1.5 ms a call and about 95% of a From readings patient's run). The clock is put back, as before. */
   settleQuick() {
@@ -1990,7 +1994,7 @@ export class Engine {
       this.step(5);
       let d = 0;
       for (let k = 0; k < P.length; k++) { const x = Math.abs(P[k] - was[k]); if (!(x <= d)) d = x; }   // (a NaN counts as a move: it never ends the loop early)
-      if (d < SETTLE_QUICK_TOL) break;
+      if (d < (this.clockTol ?? SETTLE_QUICK_TOL)) break;
     }
     this.quiet = q; this.t = t; this.cyc = cyc;
   }
@@ -2462,7 +2466,7 @@ export class Engine {
       if (e.shunt === 'custom') return this.params.customShunts?.[e.id] || 0;
       return this.G[k] > 0 ? (e.d || 3) : 0;
     }
-    const base = e.d || 3;
+    const base = id === 'PV_TRUNK' && this.params.pvWidth > 0 ? this.params.pvWidth : e.d || 3;   // (the portal trunk's width is the patient's own: pvWidth)
     if (e.kind !== 'vein' && e.kind !== 'diode') return base;
     const f = this.edgeF[k], t = this.edgeT[k];
     const lift = this.liftE[k], x = this.extFor(this.edgeExt[k], ext, iap) + lift;   // (the collapse point as computeG has it: liftE)

@@ -8,6 +8,7 @@
 import { parseShare, cleanShare, encodeShare as encodeCode } from '../deck/from2d/share-link.js';
 import { PRESETS, deepMerge, defaultParams, sanitizeParamsReport } from '../../engine/hales/portal/scenario.js';
 import { EDGES, NODES } from '../../engine/hales/portal/topology.js';
+import { yoursRecord } from '../../engine/hales/portal/yours.js';
 import { cleanExtras, type Cam } from '../debug/packet/state.ts';
 import { talkOfCode } from './deep-link.ts';
 import { DEFAULT_LENS } from '../../scene/lenses/model.ts';
@@ -23,7 +24,11 @@ export interface ShareNow {
   fig?: FigureExtras;
   /** the screen's size now: the hand's pan is in canvas px, so the link says what screen it was made on and the reader scales it */
   vp?: { w: number; h: number };
+  /** a patient made from readings ("Yours"): its recipe, the lesion family and settings, so the link can name the patient without the readings (11 Dec 2026) */
+  yours?: YoursRecipe | null;
 }
+/** A patient made from readings, as a link carries it: the lesion family and its settings. The patient is rebuilt from these, days and volume included, as Open as patient builds it. */
+export interface YoursRecipe { f: string; p: Record<string, number>; steps?: unknown[] }
 /** The part of a link that puts the figure's own choices back (N4). Cleaned by `cleanExtras`, applied by `ShareDeps.setFigure`. */
 export interface FigureExtras {
   lens?: string;
@@ -39,13 +44,15 @@ export interface Shared {
   preset: string;
   /** the screen the camera was made on (see ShareNow.vp) */
   camFrom?: { w: number; h: number };
-  missing?: string; fromYours?: boolean; params?: Record<string, unknown>; view?: ViewId; sel?: Sel; cam?: Cam; fig?: FigureExtras;
+  missing?: string; fromYours?: boolean; yours?: YoursRecipe; params?: Record<string, unknown>; view?: ViewId; sel?: Sel; cam?: Cam; fig?: FigureExtras;
   /** the talk and slide the link was made in (slide from 0, as a deep link's): a link made in a talk opens the talk at that slide, with the settings the learner had */
   talk?: { id: string; slide: number; slideId?: string } }
 export interface ShareDeps {
   /** Load a patient; false when the load failed or another patient was asked for meanwhile (then nothing of the link is applied). */
   loadPatient(id: string): Promise<boolean>;
   currentParams(): unknown;
+  /** Save a link's patient made from readings on this device (its recipe only) and tell the engine; the patient's id, or null when the model cannot make it. */
+  adoptYours?(y: YoursRecipe): Promise<string | null>;
   /** Put the link's settings on the loaded patient (settled, and not a change to undo). */
   setParams(params: unknown): void;
   view(): ViewId;
@@ -110,6 +117,8 @@ export function sharePayload(now: ShareNow): Record<string, unknown> {
     return p;
   }
   if (now.sel) p.sel = now.sel;
+  // (a patient made from readings: the recipe rides, so another device builds the same patient, not its settings on a healthy one)
+  if (now.yours) p.y = { f: now.yours.f, p: now.yours.p, ...(now.yours.steps?.length ? { v: 1, steps: now.yours.steps } : {}) };
   const f = now.fig, vp = now.cam ? now.vp : undefined;
   const x = cleanExtras({
     view: now.view === 'lobule' || now.view === 'sinusoid' ? now.view : undefined, cam: now.cam ?? undefined, vw: vp?.w, vh: vp?.h,
@@ -233,7 +242,13 @@ export function readShare(hash: string, presetIds: readonly string[]): Shared | 
   if (!s || !raw) return null;
   const out: Shared = { preset: s.preset };
   if (s.missing) out.missing = s.missing;
-  if (s.fromYours) out.fromYours = true;
+  if (s.fromYours) {
+    // (a patient made from readings, on another device: the link's recipe, when it has one the model can rebuild, names the same patient there; without one its settings open on the healthy patient)
+    // (steps ride in the recipe, version 1; a list the model cannot replay exactly is refused whole, and so is the recipe: yoursRecord gives null)
+    const r = raw.y, v1 = isObj(r) && (r.v === 1 || r.steps == null);
+    const y = isObj(r) ? yoursRecord(String(r.f), r.p, {}, 0, v1 ? r.steps : [{}]) as { id: string; f: string; p: Record<string, number>; steps?: unknown[] } | null : null;
+    if (y) { out.preset = y.id; out.yours = { f: y.f, p: y.p, ...(y.steps ? { steps: y.steps } : {}) }; } else out.fromYours = true;
+  }
   if (s.params) out.params = s.params;
   const x = cleanExtras(raw.x);
   if (s.view === 'circuit') out.view = 'circuit';
@@ -267,7 +282,13 @@ export function sharedParams(linked: unknown, current: unknown): { params: unkno
 /** Open a shared scenario (2D loadShared): the patient, then its settings (merged onto the patient's own and checked by the model's own sanitizer), the view, the selection and
  *  the camera. False when the patient did not load or was replaced meanwhile: then nothing of the link is applied. */
 export async function loadShared(s: Shared, d: ShareDeps): Promise<boolean> {
-  if (!(await d.loadPatient(s.preset))) return false;
+  let adopted = s.preset;
+  if (s.yours && d.adoptYours) {
+    const id = await d.adoptYours(s.yours);
+    if (id) adopted = id;
+    else { d.say(SHARE_WORDS.fromYours); s = { ...s, preset: 'healthy' }; adopted = 'healthy'; }   // (the model could not make it: its settings on the healthy patient, as before)
+  }
+  if (!(await d.loadPatient(adopted))) return false;
   let clamped = false, repaired = 0;
   const missing = s.missing ? SHARE_WORDS.missing(s.missing) : '';
   if (s.fromYours) d.say(SHARE_WORDS.fromYours);

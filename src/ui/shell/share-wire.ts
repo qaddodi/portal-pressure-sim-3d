@@ -10,6 +10,8 @@ import { cel, sceneApi } from '../../scene/api.ts';
 import { currentParams, updateParams } from '../action/params.ts';
 import { selectStructure, useSelection } from '../action/selection.ts';
 import { loadPatient } from '../patients/index.ts';
+import { isYours, keepYours, yoursRecipe } from '../readings/yours.ts';
+import { yoursRecord } from '../../engine/hales/portal/yours.js';
 import { goToView } from './view-actions.ts';
 import { hasShare, loadShared, readShare, shareUrl, sharedParams, SHARE_WORDS, type ShareDeps, type ShareNow, type FigureExtras } from './share.ts';
 import { SHARE_SHEETS, sheetName, type Cam } from '../debug/packet/state.ts';
@@ -41,6 +43,7 @@ export function shareNow(): ShareNow {
     cam: moved ? { orbit, k: hand.k, x: hand.x, y: hand.y } : null,
     deck: deckId ? { id: deckId, slide: useUi.getState().pos.stop + 1, slideId: slideIdAt(useUi.getState().stops, useUi.getState().pos.stop) } : null,
     fig: figureNow(), vp: { w: useUi.getState().vp.w, h: useUi.getState().vp.h },
+    yours: yoursRecipe(useEngine.getState().presetId ?? sh.patientId),
   };
 }
 /** The address that reopens what is on the screen (2D share(): the page's own path and `#s=`; in a talk, the talk and its slide). */
@@ -63,6 +66,12 @@ function cameraWhenLanded(cam: Cam, from?: { w: number; h: number }): void {
 
 const deps: ShareDeps = {
   loadPatient,
+  // (a patient this device already holds keeps its own record, readings and all: only a new one is saved, with no readings)
+  adoptYours: async (y) => {
+    const r = yoursRecord(y.f, y.p, {}, 0, y.steps ?? null) as { id: string } | null;
+    if (!r) return null;
+    return isYours(r.id) ? r.id : (await keepYours(y.f, y.p, {}, y.steps ?? null))?.id ?? null;
+  },
   currentParams,
   setParams: (params) => { updateParams(() => params, { settle: true, history: false, base: true, label: 'From the link' }); },
   view: () => useShell.getState().view,

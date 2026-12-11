@@ -486,9 +486,6 @@
   "raw-time": 1,
   "long-line": 16
  },
- "src/ui/readings/copied/inverse-worker.copied.js": {
-  "raw-time": 1
- },
  "src/ui/settings/advanced.generated.ts": {
   "long-line": 13
  },
