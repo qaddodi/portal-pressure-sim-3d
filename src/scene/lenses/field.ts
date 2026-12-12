@@ -11,6 +11,7 @@ import { ChevronInk } from './chevron-ink.ts';
 import { isRawLens } from './pressure-ramp.ts';
 import { writeStentProfiles } from './stent-lens.ts';
 import { toOklab } from './oklab.ts';
+import { clock } from '../../clock/frame.ts';
 
 export { LENS_MS } from './fade.ts';
 export const LENS_RECOMPUTE_MS = 90;
@@ -130,7 +131,7 @@ export class LensField {
     const inkWas = this.ink.moving;   // (a head's ink that only starts to change in this frame's recompute begins its ease now: the idle time before it is not part of it)
     if (this.dirty && NEEDS_FRAME.has(this._lens) && now - this.lastCompute >= LENS_RECOMPUTE_MS) this.compute(now);
     else if (this.dirty && !NEEDS_FRAME.has(this._lens)) this.compute(now);
-    const dt = !inkWas || this.lastStep < 0 ? 0 : Math.min(250, Math.max(0, now - this.lastStep));
+    const dt = !inkWas || this.lastStep < 0 ? 0 : Math.min(clock.hitchCap(250), Math.max(0, now - this.lastStep));
     this.lastStep = now;
     let inkMoving = false;
     if (this.ink.moving) { inkMoving = this.ink.step(dt); this.ink.write(this.to.grad); this.texTo.grad.needsUpdate = true; }

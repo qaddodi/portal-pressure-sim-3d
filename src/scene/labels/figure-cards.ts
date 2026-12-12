@@ -27,6 +27,7 @@ import { RING, BADGE_R } from '../disease/copied/scope-lens-rule.js';
 import { RING_REST } from '../disease/scope-ring.ts';
 import { spanOf, spanStrokes } from './span-math.ts';
 import { TIP_FADE_2D } from '../vessels/fades.copied.ts';
+import { clock } from '../../clock/frame.ts';
 
 /** Where a card points: a vessel's middle, a station, a point of the 2D plate (organs, the spleen's ends), or a node of the 2D figure. */
 export type Anchor =
@@ -619,7 +620,7 @@ export class FigureCards {
 
   /** One frame (the clock's tags phase). Returns true while cards still need frames (fading, or waiting to return). */
   tick(): boolean {
-    const d = this.deps, now = d.now(), dt = this.last < 0 ? 16 : Math.min(100, now - this.last);
+    const d = this.deps, now = d.now(), dt = this.last < 0 ? 16 : Math.min(clock.hitchCap(100), now - this.last);
     this.last = now; this.dt = dt; this.easing = false;
     const vp = d.vp(), t = tagType(vp), view = d.view();
     // the cards of this slide: made once each, gone with the slide

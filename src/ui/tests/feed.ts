@@ -176,10 +176,10 @@ export class SampleFeed {
       const n = s.t.length, last = this.last, t0 = s.t[0]! + this.off;
       if (!this.t.length && this.head[1]) {
         // (A record that begins after the paper has been drawn (a slide's eased change of patient, a new patient) goes on from the head: the paper only ever moves on, whatever the model's clock now says.)
-        this.off = this.head[0]! + Math.min(0.25, Math.max(0, nowMs - this.head[1]!) / 1000) + FW_LAG_S - s.t[n - 1]!;
+        this.off = this.head[0]! + Math.min(clock.hitchCap(250) / 1000, Math.max(0, nowMs - this.head[1]!) / 1000) + FW_LAG_S - s.t[n - 1]!;
       } else if (this.t.length && (t0 < last - 1e-9 || t0 > last + JUMP_S)) {
         // (After a freewheel the newest sample is put the lag ahead of the head as it has moved on, so the trace keeps its pace through the landing.)
-        this.off = was ? Math.max(last, this.head[0]! + Math.min(0.25, (nowMs - this.head[1]!) / 1000) + FW_LAG_S) - s.t[n - 1]!
+        this.off = was ? Math.max(last, this.head[0]! + Math.min(clock.hitchCap(250) / 1000, (nowMs - this.head[1]!) / 1000) + FW_LAG_S) - s.t[n - 1]!
           : last + (n > 1 ? s.t[1]! - s.t[0]! : 0.004) - s.t[0]!;
         this.offAll = false;
       }
@@ -201,7 +201,7 @@ export class SampleFeed {
     const drawn = this.head[1] !== 0;
     let h: number;
     if (this.t.length && !f?.morphing) h = headOf(this.last, wallMs, nowMs, running && f?.clock !== 'disease', rate);
-    else if (drawn) h = this.head[0]! + (running ? Math.min(0.25, Math.max(0, nowMs - this.head[1]!) / 1000) * rate : 0);   // (a page that was hidden does not run the paper on by the minutes it was away)
+    else if (drawn) h = this.head[0]! + (running ? Math.min(clock.hitchCap(250) / 1000, Math.max(0, nowMs - this.head[1]!) / 1000) * rate : 0);   // (a page that was hidden does not run the paper on by the minutes it was away)
     else if (Number.isFinite(this.last)) h = this.last;
     else return 0;   // (nothing drawn, nothing recorded: no paper has been laid, so no head is kept for a record to go on from)
     if (drawn && h < this.head[0]!) h = this.head[0]!;

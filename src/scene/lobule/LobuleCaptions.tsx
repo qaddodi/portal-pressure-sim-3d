@@ -219,7 +219,7 @@ export function LobuleCaptions() {
     };
     const hand = new HandWatch();
     const tick = () => {
-      const now = clock.now(), dt = last < 0 ? 16 : Math.min(100, now - last);
+      const now = clock.now(), dt = last < 0 ? 16 : Math.min(clock.hitchCap(100), now - last);
       last = now;
       // (a dive still waiting for the lobule's parts has set the view and shown the lobule while the camera has not left the body: the plate then projects somewhere tiny and the words were placed against that, none standing,
       //  and the empty answer was kept. Names are placed only once the camera is on its way or there: `diveHeld` is the signal that the shot they belong to has not been flown to yet)

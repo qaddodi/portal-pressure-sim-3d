@@ -29,6 +29,7 @@ import { TRACT_EDGE, TRACT_RELEASE_MS, TRACT_STENT_MM, tractDiameter, tractEdgeO
 import './instrument-specs.ts';   // (registers EVL, tamponade, DIPS, DSRS and paracentesis in the procedure table)
 import { CATH_END } from './copied/cath-arrival.js';
 import { type StepClock, makeStepClock, aim as aimClock, stepClock, landed } from './step-clock.ts';
+import { clock } from '../../clock/frame.ts';
 /** Every procedure in the table, for the catheters made ahead (prepareJobs). */
 const PREPARED_KINDS: readonly string[] = [PROCS, MEASURES, GRAFTS, ENDO, PLUGS].flatMap((t) => Object.keys(t as object));
 
@@ -431,7 +432,7 @@ export class ProcedureLayer {
 
   /** Steps the move on the clock. True while it plays, or draws once more. */
   update(now: number): boolean {
-    const dt = this.lastTick < 0 ? 16 : Math.min(100, now - this.lastTick); this.lastTick = now;
+    const dt = this.lastTick < 0 ? 16 : Math.min(clock.hitchCap(100), now - this.lastTick); this.lastTick = now;
     // (a vessel the device lies in was drawn at another shape: the device is laid again on it, so a shunt that curves as it fills carries its catheter and column with it)
     { const sv = liveShapeVersion(); if (sv !== this.shapeSeen) { this.shapeSeen = sv; if (this.shown?.refollow()) this.dirty = true; this.glue.sync(null); } }
     let stentMoving = this.releaseTract(dt);

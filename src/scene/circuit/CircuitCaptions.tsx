@@ -295,7 +295,7 @@ export function CircuitCaptions() {
     };
     const hand = new HandWatch();
     const tick = () => {
-      const now = clock.now(), dt = last < 0 ? 16 : Math.min(100, now - last);
+      const now = clock.now(), dt = last < 0 ? 16 : Math.min(clock.hitchCap(100), now - last);
       last = now;
       const onMap = cel.view === 'circuit' && cel.circuit.t >= 1 && !cel.circuit.moving;
       // two points of the map: where the picture stands (the words ride it while the camera moves it, and are placed again once it is still)

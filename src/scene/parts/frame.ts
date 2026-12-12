@@ -139,10 +139,10 @@ export const framePart = scenePart<CelScene>()({
         return procMoving;   // (split from the disease and the probes: the iPhone audit's 100 ms frames sat in one lap that named three systems)
       } },
       { id: 'disease', step: (c) => {
-        const { now } = c;
+        const { now, dt } = c;
         this.procs.paracentesis.setBelly(this.disease.fluidMl);
         this.disease.bleed.seat = this.procs.tamponade.seat;   // (a seated tamponade balloon covers the tear: the jet never runs through it)
-        const diseaseMoving = this.disease.update(now, this.flowRate.value);
+        const diseaseMoving = this.disease.update(now, this.flowRate.value, dt);
         if (diseaseMoving) this.tagOverOrgans();
         if (diseaseMoving && this.disease.ambientOnly) c.ambient.add('disease');   // (the pool's ripple going round: ambient)
         return diseaseMoving;

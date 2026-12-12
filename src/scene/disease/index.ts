@@ -23,6 +23,7 @@ import { StrandLayer } from './strands.ts';
 import { LiverWeep } from './weep.ts';
 import { liverOverflow, weepAmount } from './dew.ts';
 import { type BodyTargets, type DiseaseFrame, type DiseaseParams, bodyTargets } from './targets.ts';
+import { clock } from '../../clock/frame.ts';
 
 export type { BodyTargets, DiseaseFrame, DiseaseParams };
 export { bodyTargets } from './targets.ts';
@@ -106,17 +107,19 @@ export class DiseaseLayer {
   get fluidGoalMl(): number { return this.targets?.ascites ?? 0; }
 
   /** Steps everything on the clock; true while anything moves (draw another frame). */
-  update(now: number, flowRate = 1): boolean {
-    const dt = this.lastNow < 0 ? 0.016 : Math.min(0.1, (now - this.lastNow) / 1000);
+  update(now: number, flowRate = 1, motionDt?: number): boolean {
+    // (`motionDt`: the frame's motion in ms, the clock's ONE stall rule, which scales with the page's speed; its own 0.1 s cap held every ease to 0.1 s of page time a frame,
+    //  so at the snapshot's 100x the disease moved for 290 ms of real frames after the slide stood still, 12 Dec. A hand-turned call without it keeps the cap.)
+    const dt = motionDt !== undefined ? Math.max(0, motionDt) / 1000 : this.lastNow < 0 ? 0.016 : Math.min(clock.hitchCap(100) / 1000, (now - this.lastNow) / 1000);
     this.lastNow = now;
     const t = this.targets, f = this.frame, ctx = this.ctx;
     let moving = this.moving;
     this.moving = false;
     this.ambientOnly = false;
     moving = this.scopeRing.step(dt) || moving;
-    if (!t || !f || !ctx) return this.organs.update(now) || moving;
+    if (!t || !f || !ctx) return this.organs.update(now, motionDt) || moving;
     const inst = this.instant; this.instant = false;
-    moving = this.organs.update(now) || moving;
+    moving = this.organs.update(now, motionDt) || moving;
     this.embolMarks.setSpleen(this.organs.spleenMark(), this.organs.spleenGone);   // (the removed spleen's ring and X follow the ghost's own ease)
     this.ascites.setDim(this.organs.figureDim);   // (the pool dims with the organs, on their own eased value)
     { const ls = this.organs.liverShown; this.ascites.setLiver(ls.cirrhosis, ls.congestion); }   // (2D's liver cut: the straw stays off a congested liver)

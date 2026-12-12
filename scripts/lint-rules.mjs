@@ -116,6 +116,29 @@ export const RULES = {
     applies: (p) => !vendored(p),
     visit: (n) => n.type === 'LogicalExpression' && n.operator === '||' && /^(step|sync|update)([A-Z0-9]|$)/.test(callName(n.right)),
   },
+  /** A stalled frame's motion is capped by the clock's ONE stall rule (`f.motionDt`, or `clock.hitchCap(ms)` for a step that reads the time itself), never by a number typed beside a
+   *  time difference: `Math.min(100, now - this.last)` holds a step to 100 ms of page time a frame, so at the page's fast speed (the snapshot's 100x, the audit's 20x) every ease took
+   *  speed-times the frames (12 Dec: the disease ease kept the snapshot waiting 293 ms after the slide stood still). Hits: `Math.min` with a typed number and a `now... - x` difference. */
+  'fixed-stall-cap': {
+    applies: (p) => !vendored(p) && !under(p, 'src/clock') && !/\.copied\.|\/copied\//.test(p),
+    visit: (n) => {
+      if (n.type !== 'CallExpression' || dotted(unwrap(n.callee)) !== 'Math.min' || !n.arguments.some(numeric)) return false;
+      const nowDiff = (x) => {
+        x = unwrap(x);
+        if (!x || typeof x !== 'object') return false;
+        if (x.type === 'BinaryExpression' && x.operator === '-' && /(^|\.)(now|nowMs|wallNow)$/i.test(dotted(unwrap(x.left)))) return true;
+        if (x.type === 'BinaryExpression' || x.type === 'LogicalExpression') return nowDiff(x.left) || nowDiff(x.right);
+        if (x.type === 'CallExpression' && dotted(unwrap(x.callee)) === 'Math.max') return x.arguments.some(nowDiff);
+        return false;
+      };
+      // (a fraction of a timed move, `Math.min(1, (now - t0) / ms)`, is not a stall cap: a cap of 0 or 1 counts only on a time in seconds, divided by 1000)
+      const lit = n.arguments.find(numeric), v = unwrap(lit)?.value;
+      const perSecond = (x) => { x = unwrap(x); return x?.type === 'BinaryExpression' && x.operator === '/' && unwrap(x.right)?.value === 1000
+        || x?.type === 'CallExpression' && x.arguments.some(perSecond); };
+      if ((v === 1 || v === 0) && !n.arguments.some(perSecond)) return false;
+      return n.arguments.some((x) => !numeric(x) && nowDiff(x));
+    },
+  },
   /** Time comes from the clock: no performance.now, Date.now, setTimeout or setInterval outside src/clock (the allowance falls with the one-source-of-time work). */
   'raw-time': {
     applies: (p) => !vendored(p) && !under(p, 'src/clock'),

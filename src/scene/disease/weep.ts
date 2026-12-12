@@ -31,6 +31,7 @@ import { DRAWN_COURSES } from '../anatomy/drawn-courses.ts';
 import { PLACED_VESSELS } from '../anatomy/placement.generated.ts';
 import { DEW_DROP_GLSL, DEW_DROP_UNIFORMS_GLSL, DROP_BLUR, DROP_BLUR_OUT, DROP_HUE_AT, DROP_QUAD, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TRAIL_GLSL, DRIP_R, TRAIL, dewColours, dewFits,
   dewInk, dewMotion, dewRandom, dripLife, dewSize, dewDropUniforms, dropHue, dropQuad, glslNum, runLife, setDewDrop, trailLife } from './dew.ts';
+import { clock } from '../../clock/frame.ts';
 
 type P2 = [number, number];
 type P3 = [number, number, number];
@@ -569,7 +570,7 @@ export class LiverWeep {
   /** One frame. `amount`: how much the liver's overflow makes (0..1, eased); `on`: the slide's ask (0..1, eased); `dim`: the organs' dim; `rate`: the flow's eased rate (the cycle
    *  runs with it; 0 paused); `liver`: the liver's matrix in the organs' group. True while anything moves. */
   step(now: number, amount: number, on: number, dim: number, rate: number, liver: Matrix4): boolean {
-    const dt = this.at < 0 ? 0 : Math.min(100, Math.max(0, now - this.at));
+    const dt = this.at < 0 ? 0 : Math.min(clock.hitchCap(100), Math.max(0, now - this.at));
     this.at = now;
     const dew = this.dew, trail = this.trail;
     if (!dew || !trail || !this.pos) return false;

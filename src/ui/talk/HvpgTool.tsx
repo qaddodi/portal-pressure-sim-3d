@@ -86,7 +86,7 @@ export function HvpgTool({ fp, cath, catheter, forward }: { fp: Rec | null; cath
     let last = clock.now();
     const hold = clock.hold('hvpg-tool', DOM);
     const off = clock.on('tween', () => {
-      const now = clock.now(), dt = Math.min(100, now - last); last = now;
+      const now = clock.now(), dt = Math.min(clock.hitchCap(100), now - last); last = now;
       // (with the catheter on the figure the card reads the figure's own time (scene-link.ts, the one hvpg-clock script), so the trace steps in the frame the balloon fills; with none, its own)
       c.t = Math.min(c.to, c.follow && cathScript.on ? Math.max(c.t, cathScript.t) : c.t + dt);
       if (c.t >= c.to) { c.running = false; setN((x) => x + 1); c.off?.(); c.off = null; }

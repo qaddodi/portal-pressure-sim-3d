@@ -6,6 +6,7 @@ import { DataTexture, FloatType, NearestFilter, RGBAFormat } from 'three';
 import { EDGES } from '../../engine/hales/portal/topology.js';
 import { STASIS_MIN_D, MEAN_TAU, advanceStreamAt, createReversalHold } from './blood.copied.js';
 import { flowReversed, meanVel } from '../lenses/vel-normal.copied.js';
+import { clock } from '../../clock/frame.ts';
 
 interface Stream { vSlow?: number; vFast?: number; D: number; vd: number; hold?: number; settle?: number; sgn?: number; seed?: number; rev?: number }
 interface Frame { Q: ArrayLike<number>; Qf?: ArrayLike<number>; D: ArrayLike<number>; morphing?: boolean }
@@ -59,7 +60,7 @@ export class Streams {
   step(nowMs: number, rate = 1): boolean {
     const f = this.frame;
     if (!f) return false;
-    const dt = this.last < 0 ? 0 : Math.min(0.1, Math.max(0, (nowMs - this.last) / 1000));
+    const dt = this.last < 0 ? 0 : Math.min(clock.hitchCap(100) / 1000, Math.max(0, (nowMs - this.last) / 1000));
     this.last = nowMs;
     if (this.fresh) {
       this.fresh = false;

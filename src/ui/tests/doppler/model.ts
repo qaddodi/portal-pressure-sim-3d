@@ -495,7 +495,7 @@ export class DopplerModel {
   private runSynth(): void {
     const sy = this.synth!, tp = this.tpl!;
     const now = clock.now();
-    const dt = Math.min(0.25, (now - sy.wall) / 1000);
+    const dt = Math.min(clock.hitchCap(250) / 1000, (now - sy.wall) / 1000);
     sy.wall = now;
     const xt = this.sliderX();
     for (let k = 0, n = Math.ceil(dt / 0.02); k < n; k++) {
@@ -637,7 +637,7 @@ export class DopplerModel {
   /** Model time at the right edge: ~0.16 s of wall time behind the newest sample so there is always data to draw, eased back to that lag, not jumped (2D clockNow). */
   private clockNow(nowMs: number): number {
     const last = this.buf[this.buf.length - 1]![0]!, f = this.frame;
-    const dt = this.wallLast ? Math.min(0.1, (nowMs - this.wallLast) / 1000) : 0;
+    const dt = this.wallLast ? Math.min(clock.hitchCap(100) / 1000, (nowMs - this.wallLast) / 1000) : 0;
     this.wallLast = nowMs;
     const speed = f?.clock === 'disease' ? 1 : (f?.speed || 1);
     const target = last - SETTLE_LAG * speed, live = !!f?.running;
@@ -875,7 +875,7 @@ export class DopplerModel {
    *  the screen they fade out and the next whole beat gets them, fading in. */
   private waveLetters(shapes: Shape[], pm: Any, tNow: number, sweep: number, sgn: number, k: number, pxPerV: number, padT: number, baseY: number, H: number, W: number, padL: number, xAt: (t: number) => number, nowMs: number): void {
     if (!(this.opts.waves && pm?.kind === 'hepatic')) { this.wl = null; return; }
-    const dtL = this.labAt ? Math.min(0.1, (nowMs - this.labAt) / 1000) : 0; this.labAt = nowMs;
+    const dtL = this.labAt ? Math.min(clock.hitchCap(100) / 1000, (nowMs - this.labAt) / 1000) : 0; this.labAt = nowMs;
     const edge = tNow - sweep + 0.7;   // a beat starting before this is about to leave
     let wl = this.wl;
     if (wl && (wl.sgn !== sgn || wl.pts[0][0] < edge)) wl.out = true;

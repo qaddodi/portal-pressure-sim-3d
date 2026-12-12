@@ -12,6 +12,7 @@ import { NETWORK_BY_ID, isArteryEdge } from '../vessels/network.ts';
 import type { Streams } from './streams.ts';
 import { flowLenAt } from '../circuit/mates.ts';
 import { piecesOf } from '../anatomy/whole-pieces.ts';
+import { clock } from '../../clock/frame.ts';
 
 interface Item { key: number; k: number; up: string; down: string; upPt: readonly [number, number]; downPt: readonly [number, number]; s0: number; sj: number; q: number; m: number }
 interface Chained { par: number[]; root: number[]; A: number[]; B: number[]; w: number[]; ef: number[]; et: number[]; easing: boolean; step(items: Item[], kW: number, kB: number): Chained }
@@ -77,7 +78,7 @@ export class StreamChain {
   finishOnce(): void { this.finishNext = true; }
 
   step(nowMs: number, streams: Streams, drawn: (id: string) => boolean, view = 0): boolean {
-    const dt = this.lastNow < 0 ? 0 : Math.min(0.1, Math.max(0, (nowMs - this.lastNow) / 1000));
+    const dt = this.lastNow < 0 ? 0 : Math.min(clock.hitchCap(100) / 1000, Math.max(0, (nowMs - this.lastNow) / 1000));
     this.lastNow = nowMs;
     const items = this.items;
     let n = 0, changed = !this.last || this.last.easing, moving = false;

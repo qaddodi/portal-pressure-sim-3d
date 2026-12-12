@@ -28,6 +28,7 @@ import { shownLens } from '../lenses/in-view.ts';
 import { LensFade } from '../lenses/fade.ts';
 import type { LensId } from '../lenses/model.ts';
 import type { Rgb } from '../lenses/oklab.ts';
+import { clock } from '../../clock/frame.ts';
 
 /** Micrometres across the stretch the shot frames (four hepatocytes of the 2D plate), and the plane's local units per micrometre. */
 export const SPAN_UM = 97.4;
@@ -259,7 +260,7 @@ export class SinusoidView {
    *  (the blood always does while the view is up; how flow marks run under Reduce Motion waits on his ruling, review 4 Dec M-14). */
   update(now: number): boolean {
     if (!this.visible) { this.lastNow = -1; return false; }
-    const dt = this.lastNow < 0 ? 16 : Math.min(100, now - this.lastNow);
+    const dt = this.lastNow < 0 ? 16 : Math.min(clock.hitchCap(100), now - this.lastNow);
     this.lastNow = now;
     let moving = this.dirty;
     this.dirty = false;

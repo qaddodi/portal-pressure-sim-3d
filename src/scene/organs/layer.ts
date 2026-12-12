@@ -40,6 +40,7 @@ import { poleEnds, scaleAbout, placedPoint } from './organ-axis.ts';
 import { whenQuiet } from '../../clock/idle.ts';
 import { gate } from '../gate.ts';
 import { ORGAN_STYLE, GUT_GROUP } from './organ-style.ts';
+import { clock } from '../../clock/frame.ts';
 export { ORGAN_STYLE, GUT_GROUP };
 
 /** The layer opacity an organ sits at in a look. */
@@ -451,8 +452,9 @@ export class OrganLayer {
   private prebaking = false;
 
   /** Steps everything; true while something moves (draw another frame). */
-  update(now: number): boolean {
-    const dt = this.lastClock < 0 ? 0.016 : Math.min(0.1, (now - this.lastClock) / 1000);
+  update(now: number, motionDt?: number): boolean {
+    // (`motionDt`: the frame's motion in ms by the clock's one stall rule; without it, a hand-turned call keeps its own 0.1 s cap)
+    const dt = motionDt !== undefined ? Math.max(0, motionDt) / 1000 : this.lastClock < 0 ? 0.016 : Math.min(clock.hitchCap(100) / 1000, (now - this.lastClock) / 1000);
     this.lastClock = now;
     const sw = this.fillInstant; this.fillInstant = false;
     let eased = this.depthE.to(this.depthGoal, dt, sw);

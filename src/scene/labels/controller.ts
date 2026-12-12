@@ -34,6 +34,7 @@ import type { ProcCards } from './store.ts';
 import { HandWatch, isCut, type HandView } from './hand-watch.ts';
 import { coveredLook } from '../../boot/ready.ts';
 import { CathShow, calloutsFor, calloutNeeds, shapeOf, BLOCKED_SAYS, type CathFrame, type CathText, type CalloutKind } from './cath-show.ts';
+import { clock } from '../../clock/frame.ts';
 
 export interface LabelDeps {
   now(): number;
@@ -489,7 +490,7 @@ export class LabelController {
   /** Advance one frame (the clock's `tags` phase). Returns true while labels still need frames (fading, crossing, or waiting to come back). */
   tick(): boolean {
     const d = this.deps, now = d.now();
-    const dt = this.last < 0 ? 16 : Math.min(100, now - this.last);
+    const dt = this.last < 0 ? 16 : Math.min(clock.hitchCap(100), now - this.last);
     this.last = now;
     const all = d.hidden?.() ? [] : this.active();
 

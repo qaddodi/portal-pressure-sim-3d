@@ -2,6 +2,7 @@
 // (the same curve at 60 or 120 Hz), the red blocks, the brackets (held back on a question slide), the pills and the lines' names fade or glide over FADE_MS.
 // Pure: the card gives it times (ms on the page's clock) and reads the view it should draw at that time.
 import { blocksOf, FADE_MS, NS, whole0, type Box, type Goal, type LineName, type ProfilePlan, type Prof } from './model.ts';
+import { clock } from '../../../clock/frame.ts';
 
 /** The shown value's filter time (display-state.js SHOWN_TAU, s). */
 export const SHOWN_TAU = 0.2;
@@ -106,7 +107,7 @@ export class ProfileMotion {
   tick(now: number): boolean {
     const goal = this.goal, shown = this.shown;
     if (!goal || !shown) return false;
-    const dt = this.tickAt ? Math.min(0.1, Math.max(0, (now - this.tickAt) / 1000)) : 0;
+    const dt = this.tickAt ? Math.min(clock.hitchCap(100) / 1000, Math.max(0, (now - this.tickAt) / 1000)) : 0;
     this.tickAt = now;
     let done = true;
     if (this.reduce) { copyGoal(shown, goal); copyGoal(this.w, goal); }

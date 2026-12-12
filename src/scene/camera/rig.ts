@@ -15,6 +15,7 @@ import { LongPath } from './arc.ts';
 import { ROOM_MS, frameReach, moveMsOf, stepOf, wholeViewOf, zoomShare, type MoveKind } from './slide-time.ts';
 import type { ChasePose } from './chase.ts';
 import { BODY_TILT_LIMIT, FOV, ORBIT_HOME_OMEGA, ORBIT_LIMIT, TILT_LIMIT, TURN_LIMIT_DEG, SHOTS, VEIL_WHOLE, type Shot, type ShotName } from './shots.ts';
+import { clock } from '../../clock/frame.ts';
 
 /** The lens swell in a plunge (dive.ts: 14 -> 35 degrees and back). OFF (20 Nov 2026, owner: the camera moves as 2D's do, 1:1; 2D has no lens): the dive is the distance and the framing alone. */
 export const LENS_SWELL = false;
@@ -420,7 +421,7 @@ export class CameraRig {
     const g = this.chaseGoal, c = this.chaseCur;
     if (!c) { this.chaseT = 0; this.chaseMoving = false; return false; }
     if (this.holdChase) { this.chaseT = 0; this.chaseMoving = false; return false; }
-    const dt = this.chaseT > 0 ? Math.min(100, Math.max(0, now - this.chaseT)) : 16;
+    const dt = this.chaseT > 0 ? Math.min(clock.hitchCap(100), Math.max(0, now - this.chaseT)) : 16;
     this.chaseT = now;
     // (Reduce Motion: the chase keeps a short glide, fadeMs of CHASE_MS (240 to 420 ms), never a landing in one frame: his "yes, all four", 4 Dec F-03)
     const calm = this.reduceMotion || reduced();
@@ -484,7 +485,7 @@ export class CameraRig {
     const g = this.inspectGoal;
     if (!g) { this.inspectT = 0; return false; }
     // (Reduce Motion: the turn keeps its short form, a quicker approach that lands within REDUCED_MOVE_MS, never a one-frame jump: 4 Dec M-02)
-    const dt = this.inspectT > 0 ? Math.min(100, Math.max(0, now - this.inspectT)) : 16, k = 1 - Math.exp(-dt / (this.reduceMotion || reduced() ? REDUCED_TAU_MS : 120));
+    const dt = this.inspectT > 0 ? Math.min(clock.hitchCap(100), Math.max(0, now - this.inspectT)) : 16, k = 1 - Math.exp(-dt / (this.reduceMotion || reduced() ? REDUCED_TAU_MS : 120));
     this.inspectT = now;
     this.inspectYaw += (g.yaw - this.inspectYaw) * k; this.inspectPitch += (g.pitch - this.inspectPitch) * k;
     this.dirty = true;
@@ -996,7 +997,7 @@ export class CameraRig {
       if (this.active) { this.to.shot.target[0] = f[0]; this.to.shot.target[1] = f[1]; this.to.shot.target[2] = f[2]; moving = true; }
       else {
         // (Reduce Motion: the camera's short form, a quicker approach, never a jump to the point each frame: 4 Dec M-02)
-        const dt = this.followT > 0 ? Math.min(100, Math.max(0, now - this.followT)) : 16, t = this.cur.shot.target;
+        const dt = this.followT > 0 ? Math.min(clock.hitchCap(100), Math.max(0, now - this.followT)) : 16, t = this.cur.shot.target;
         const k = 1 - Math.exp(-dt / (this.reduceMotion || reduced() ? REDUCED_TAU_MS : FOLLOW_TAU_MS));
         const dx = f[0] - t[0], dy = f[1] - t[1], dz = f[2] - t[2];
         if (Math.hypot(dx, dy, dz) > 1e-5) { t[0] += dx * k; t[1] += dy * k; t[2] += dz * k; this.dirty = true; moving = true; }
