@@ -1,3 +1,4 @@
+import { clock } from '../../clock/frame.ts';
 import type { Shot } from './shots.ts';
 import { FOV } from './shots.ts';
 import { CARD_IN_MS } from '../../ui/motion.ts';
@@ -50,8 +51,10 @@ export function slideMsOf(d: number): number {
 /** 2D's `planSlide` span: the slide's glide time clamped to 800 to 1400 ms. */
 export const slideSpanOf = (d: number): number => Math.min(SLIDE_MAX_MS, Math.max(SLIDE_MIN_MS, slideMsOf(d)));
 
-/** How much further a clock goes after a frame that took `dt` ms: never more than STEP_MAX, never backwards (2D createSlideClock). */
-export const stepOf = (dt: number): number => Math.min(Math.max(0, dt), STEP_MAX);
+/** How much further a clock goes after a frame that took `dt` ms: never more than STEP_MAX, never backwards (2D createSlideClock). STEP_MAX is a stall cap in REAL ms, so it is
+ *  taken through the clock's own hitchCap: at the audit's or the snapshot's speed a frame's page time is that many times longer, and a fixed 50 ms cap made every glide take that many
+ *  times the frames (the snapshot's 100x: a slide's glide 20 frames, 0.34 s, 12 Dec). At 1x it is STEP_MAX itself. */
+export const stepOf = (dt: number): number => Math.min(Math.max(0, dt), clock.hitchCap(STEP_MAX));
 
 /** The hand view that frames `whole` (the whole body, the whole Circuit map) in the room, seen from the framing of `shot`; null when `shot` already is that (or is wider).
  *  Zoom: the camera sits at the shot's distance and would sit at the whole's, so the zoom that looks like the whole is the ratio of the two. Pan: the whole's aim stands off the shot's aim by a
