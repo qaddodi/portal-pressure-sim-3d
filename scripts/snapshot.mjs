@@ -13,7 +13,7 @@ import { spawnSync, execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { parseArgs, deviceOf, summary, sha, ms1, writeAtomic, sameStateReasons, contactSheet } from './snapshot-lib.mjs';
+import { parseArgs, deviceOf, summary, sha, ms1, writeAtomic, sameStateReasons, contactSheet, runCounts, countsLine } from './snapshot-lib.mjs';
 import { setOf } from './snapshot-manifest.ts';
 import { checkAll } from '../src/debug/snapshot/targets.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
@@ -109,6 +109,8 @@ export async function takeShot(P, target, o, dir, method) {
   const prep = await guarded(P.page, cap, `prepare ${id}`, () => call(P.page, (x) => window.__snapshot.prepare(x), target))
     .catch((e) => ({ ok: false, code: 'runner-timeout', phase: 'runner', message: String(e.message ?? e) })).finally(() => clearInterval(ticker));
   rec.timings.prepareMs = ms1(t() - tp);
+  // (the figure draws the prepare cost: each is half a second to a second and a half on the software renderer)
+  rec.sceneDraws = ((await call(P.page, () => window.__snapshot.stats()).catch(() => null))?.v?.draws ?? s0.draws) - s0.draws;
   rec.trace = await P.page.evaluate(() => window.__snapshot.trace()).catch(() => []);
   if (!prep.ok) { rec.reason = `${prep.code} in ${prep.phase || 'page'}: ${prep.message}`; rec.code = prep.code; return rec; }
   const ticket = rec.ticket = prep.v;
@@ -144,7 +146,15 @@ function repeatCheck(dir, a, b) {
   if (a.ok && b.ok) {
     const pa = decode(`${dir}/${a.id}.png`), pb = decode(`${dir}/${b.id}.png`);
     if (pa.w !== pb.w || pa.h !== pb.h) out.reasons.push('the two pictures differ in size');
-    else { out.changed0 = diffPixels(pa.data, pb.data, pa.w, pa.h, 0).changed; out.changed12 = diffPixels(pa.data, pb.data, pa.w, pa.h).changed; out.total = pa.w * pa.h; if (out.changed12 > 0) out.reasons.push(`${out.changed12} pixels differ by more than 12 levels`); }
+    else {
+      out.changed0 = diffPixels(pa.data, pb.data, pa.w, pa.h, 0).changed;
+      const d = diffPixels(pa.data, pb.data, pa.w, pa.h);
+      out.changed12 = d.changed; out.total = pa.w * pa.h;
+      // (the two pictures and where they differ, on the contact sheet: red is more than 12 levels, the board's own tolerance, never relaxed)
+      out.pathA = `${dir}/${a.id}.png`; out.pathB = `${dir}/${b.id}.png`; out.diffPath = `${dir}/repeat-${b.id}.png`;
+      writeFileSync(out.diffPath, encodePng(pa.w, pa.h, d.image));
+      if (out.changed12 > 0) out.reasons.push(`${out.changed12} pixels differ by more than 12 levels (${((out.changed12 / out.total) * 100).toFixed(2)}%)`);
+    }
   } else out.reasons.push('one of the two was not taken');
   out.ok = out.reasons.length === 0;
   return out;
@@ -159,7 +169,7 @@ async function runSet(P, entries, o, dir, method, suffix = '') {
     const r = recs.at(-1);
     // a target asked to end in a named refusal (a moving slide) has given the answer it should: it is reported as unsupported, with no picture
     if (!r.ok && (r.code === 'unsupported-moving' || r.code === 'perpetual-motion')) { r.unsupported = true; r.expected = e.expect === r.code; }
-    say(`${r.id}: ${r.ok ? 'ok' : r.unsupported ? `${r.expected ? 'unsupported, as expected' : 'UNSUPPORTED, not expected'} (${r.code})` : `FAILED (${r.reason})`} prepare ${r.timings.prepareMs} ms${r.timings.screenshotMs !== undefined ? `, screenshot ${r.timings.screenshotMs} ms` : ''}${r.draws.duringScreenshot ? `, ${r.draws.duringScreenshot} draw(s) during the screenshot` : ''}`);
+    say(`${r.id}: ${r.ok ? 'ok' : r.unsupported ? `${r.expected ? 'unsupported, as expected' : 'UNSUPPORTED, not expected'} (${r.code})` : `FAILED (${r.reason})`} prepare ${r.timings.prepareMs} ms, ${r.sceneDraws} figure draw(s)${r.timings.screenshotMs !== undefined ? `, screenshot ${r.timings.screenshotMs} ms` : ''}${r.draws.duringScreenshot ? `, ${r.draws.duringScreenshot} draw(s) during the screenshot` : ''}`);
   }
   return recs;
 }
@@ -201,10 +211,10 @@ async function compareMethods(P, o, n = 5) {
 }
 
 function writeReports(dir, run, recs, repeats, rows) {
-  writeFileSync(`${dir}/run.json`, JSON.stringify({ ...run, shots: recs.map(({ target, ...r }) => ({ ...r, target })), repeats }, null, 1));
+  writeFileSync(`${dir}/run.json`, JSON.stringify({ ...run, counts: runCounts(rows, repeats), shots: recs.map(({ target, ...r }) => ({ ...r, target })), repeats }, null, 1));
   for (const r of recs) writeFileSync(`${dir}/${r.id}${r.ok ? '' : '.failed'}.json`, JSON.stringify(r, null, 1));
   const { thumb } = THUMB;
-  writeFileSync(`${dir}/index.html`, contactSheet(run, rows, thumb));
+  writeFileSync(`${dir}/index.html`, contactSheet(run, rows, thumb, repeats));
 }
 const THUMB = { thumb: () => '' };
 
@@ -264,7 +274,8 @@ async function main() {
     const repeats = [];
     for (const e of entries) if (e.sameAs) repeats.push(repeatCheck(dir, recs.find((r) => r.id === e.sameAs), recs.find((r) => r.id === e.target.id)));
     for (const rp of repeats) say(`${rp.repeat} against ${rp.of}: ${rp.ok ? `same state, ${rp.changed0} pixels differ (${rp.changed12} by more than 12 levels)` : `DISAGREES (${rp.reasons.join('; ')})`}`);
-    const rows = recs.map((r) => ({ id: r.id, ok: r.ok || !!(r.unsupported && r.expected), reason: r.unsupported ? `unsupported: ${r.reason}` : r.reason, note: r.ok ? `prepare ${r.timings.prepareMs} ms, screenshot ${r.timings.screenshotMs} ms, ${r.bytes} bytes` : 'not taken',
+    const rows = recs.map((r) => ({ id: r.id, state: r.ok ? 'taken' : r.unsupported && r.expected ? 'unsupported' : 'failed', reason: r.unsupported ? `unsupported: ${r.reason}` : r.reason,
+      note: r.ok ? `prepare ${r.timings.prepareMs} ms (${r.sceneDraws} figure draw(s)), screenshot ${r.timings.screenshotMs} ms, ${r.bytes} bytes` : 'not taken',
       baseline: o.baseline && existsSync(`${o.baseline}/${r.id}.png`) ? `${o.baseline}/${r.id}.png` : '', candidate: r.ok ? `${dir}/${r.id}.png` : '', diff: '' }));
     for (const r of rows) {
       if (!r.baseline || !r.candidate) continue;
@@ -302,9 +313,9 @@ async function main() {
       say(`warm: ${warm.length} shots, prepare median ${bench.warmAll.prepare?.median} ms p95 ${bench.warmAll.prepare?.p95}, screenshot median ${bench.warmAll.screenshot?.median} ms p95 ${bench.warmAll.screenshot?.p95}; ${bench.sceneDrawsWarm} scene draws, ${bench.warmAll.failures} failed; holds ${bench.clockBefore.holds.length} -> ${bench.clockAfter.holds.length}, timers ${bench.clockBefore.timers} -> ${bench.clockAfter.timers}`);
     }
     writeReports(dir, run, recs, repeats, rows);
-    const failed = recs.filter((r) => !r.ok && !(r.unsupported && r.expected)).length, unsupported = recs.filter((r) => r.unsupported && r.expected).length, bad = repeats.filter((r) => !r.ok).length;
-    say(`${recs.length - failed - unsupported} of ${recs.length} taken, ${unsupported} unsupported by name, ${bad} repeat check(s) disagreed; total ${Math.round(run.totalMs)} ms (server ${Math.round(serverMs)}, page ${Math.round(run.bootMs)}); files in ${dir}`);
-    code = failed || bad ? 1 : 0;
+    const counts = runCounts(rows, repeats);
+    say(`${countsLine(counts)}; total ${Math.round(run.totalMs)} ms (server ${Math.round(serverMs)}, page ${Math.round(run.bootMs)}); files in ${dir}`);
+    code = counts.ok ? 0 : 1;
     await P.ctx.close().catch(() => undefined);
   } catch (e) { console.error(`snapshot: ${e.stack ?? e}`); code = 2; }
   finally { await browser.close().catch(() => undefined); await server?.close().catch(() => undefined); }

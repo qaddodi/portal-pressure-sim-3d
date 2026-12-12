@@ -10,6 +10,7 @@ import { stopsOf } from '../../ui/deck/presenter-machine.ts';
 import { stillPage, sleep, until, deckKit } from '../../ui/debug/audit/capture-settle.ts';
 import { needsBackJump } from '../../ui/debug/audit/capture-jump.ts';
 import { pausedForSure } from './host-lib.ts';
+import { pinModel } from './host-pin.ts';
 import { MOVING_TOOLS } from './targets.ts';
 import { SnapshotError, type SlideTarget, type Ticket } from './types.ts';
 import type { Req } from './coordinator.ts';
@@ -83,6 +84,9 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   if (wantBeat !== null && p.beat !== wantBeat) throw new SnapshotError('wrong-beat', 'model', `asked for beat ${wantBeat} of ${beats}, the slide stands at beat ${p.beat}`);
   // (a procedure's change or a morph ends in the engine's own time; the model is then paused so no figure moves on)
   await pausedForSure(r, 60000);
+  if (!r.live()) return;
+  // (the model's moment: the slide's saved state put back exactly, paused, so a slide taken twice is of the same moment, host-pin.ts)
+  await pinModel(r);
 }
 
 /** The slide's record once the page is still: the talk, the id the page resolved, where it stands, what the cards print. Throws when the page is not there, or a held-back word shows. */

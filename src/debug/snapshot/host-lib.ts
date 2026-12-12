@@ -5,7 +5,7 @@ import { play } from '../../ui/shell/transport.ts';
 import { cel } from '../../scene/api.ts';
 import { chromeClaims } from '../../scene/labels/chrome-claims.ts';
 import { readUiWalls } from '../../scene/circuit/ui-walls.ts';
-import { readStyle } from '../../ui/layout-snap.ts';
+import { readStyle, readRect } from '../../ui/layout-snap.ts';
 import { SnapshotError } from './types.ts';
 import type { Req } from './coordinator.ts';
 
@@ -18,16 +18,24 @@ export const q = (n: number, k = 4): string => (Number.isFinite(n) ? n.toFixed(k
 export const boxKey = (b: { x0: number; y0: number; x1: number; y1: number }): string => `${Math.round(b.x0)},${Math.round(b.y0)},${Math.round(b.x1)},${Math.round(b.y1)}`;
 /** The chips painted now that the figure's words are not keeping off (the claims are read 260 ms after a change and can be of a chip still gliding), and the names still fading in or out. */
 export const staleWalls = (): string[] => { const have = new Set(chromeClaims.boxes.map(boxKey)); return readUiWalls().map(boxKey).filter((k) => !have.has(k)); };
-/** The names' and callouts' opacity now, by element (a name stands at a level of its own: a dimmed secondary name is 0.65 for good, so only a level that CHANGES is a fade). */
-export const labelLevels = (): Map<Element, number> =>
-  new Map([...document.querySelectorAll<HTMLElement>('.lb-layer [data-on]')].map((e) => [e, Math.round(Number(readStyle(e).opacity) * 100) / 100]));
-/** How many of the levels differ from an earlier reading (an element that came or went counts). */
-export const labelsMoved = (before: Map<Element, number>, now: Map<Element, number>): number => {
+/** The names, callouts and figure cards as they stand now, by element: opacity, place and size (half a pixel), and the words. A name that is still sliding to its spot, still
+ *  growing to its wider form or still fading is a picture that is not still: opacity alone missed a name that had moved (the owner's run of 3ebae30d3, 12 Dec: the first and the
+ *  repeated slide differed by 9,588 pixels, all of them round the names). A level of its own is fine (a dimmed secondary name stands at 0.65 for good): only a CHANGE counts. */
+const half = (v: number): number => Math.round(v * 2) / 2;
+export const labelLevels = (): Map<Element, string> =>
+  new Map([...document.querySelectorAll<HTMLElement>('.lb-layer [data-on]')].map((e) => {
+    const r = readRect(e);
+    return [e, `${Math.round(Number(readStyle(e).opacity) * 100) / 100}@${half(r.x)},${half(r.y)},${half(r.width)}x${half(r.height)}:${(e.textContent ?? '').trim()}`];
+  }));
+/** How many of the names differ from an earlier reading, in opacity, place, size or words (an element that came or went counts). */
+export const labelsMoved = (before: Map<Element, string>, now: Map<Element, string>): number => {
   let n = 0;
-  for (const [e, v] of now) if (!before.has(e) || Math.abs((before.get(e) ?? 0) - v) > 0.01) n++;
+  for (const [e, v] of now) if (before.get(e) !== v) n++;
   for (const e of before.keys()) if (!now.has(e)) n++;
   return n;
 };
+/** The same reading as one string, in a fixed order: the ticket's layout key carries it, so a name that moves between the picture and its check fails the check. */
+export const labelsKey = (): string => [...labelLevels().values()].sort().join(';');
 export const canvasOf = (): HTMLCanvasElement | null => document.querySelector<HTMLCanvasElement>('.stage-root canvas');
 
 /** Resolves once `test()` holds, checked in the clock's tags phase (after each frame) and once at the start; never resolves for a request that has ended. */

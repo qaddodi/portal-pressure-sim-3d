@@ -4,6 +4,7 @@
 import type { ViewId } from '../views.ts';
 import { showWords, ROW_LABEL, UNIT_ID, type ShowRowId } from '../show-rows.ts';
 import { UI } from '../../strings.generated.ts';
+import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 import type { UnitId } from '../../../scene/lobule/geometry.ts';
 
 /** What the pointer was on: a vessel, an organ, a part of the lobule, or nothing. */
@@ -26,7 +27,7 @@ export const CM_WORDS = {
   lobule: 'Open the lobule', sinusoid: 'Open the sinusoid', upToLobule: 'Back to the lobule', upToAnatomy: 'Back to the anatomy', reset: 'Reset the view', on: 'on',
   // (the row opens the one Show menu, owner 1 Dec "5a", renamed Show on 2 Dec ("Show everywhere"): its head is Show; the words say what the Show menu holds in this view, show-rows.ts)
   measure: 'Measure', disease: 'Disease', treat: 'Treat', go: 'Go', showHead: 'Show', figureView: 'Figure view',
-  goTo: (place: string) => `Go to ${place.charAt(0).toLowerCase()}${place.slice(1)}`,
+  goTo: (place: string) => `Go to ${lcFirst(place)}`,
   views: { anatomic: 'Anatomy', circuit: 'Circuit', lobule: 'Lobule', sinusoid: 'Sinusoid' } as Record<string, string>,
 } as const;
 

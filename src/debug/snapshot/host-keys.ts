@@ -7,7 +7,7 @@ import { useSettings } from '../../state/settings.ts';
 import { cel } from '../../scene/api.ts';
 import { chromeClaims } from '../../scene/labels/chrome-claims.ts';
 import { readRect, readMetric } from '../../ui/layout-snap.ts';
-import { q, boxKey, canvasOf } from './host-lib.ts';
+import { q, boxKey, canvasOf, labelsKey } from './host-lib.ts';
 import type { Facts } from './types.ts';
 import type { Keys } from './coordinator.ts';
 
@@ -16,8 +16,6 @@ const rectKey = (r: { x: number; y: number; width: number; height: number }): st
 /** The cards of a talk as they stand: which, in what phase, and where. */
 const cardsKey = (): string => [...document.querySelectorAll<HTMLElement>('.dk-card[data-card]')]
   .map((e) => `${e.getAttribute('data-card')}/${e.getAttribute('data-phase')}/${rectKey(readRect(e))}`).join(';');
-/** The names on the figure now, as words (a name that came or went changes the picture). */
-const namesKey = (): string => [...document.querySelectorAll('.lb-layer [data-on]')].map((e) => (e.textContent ?? '').trim()).filter(Boolean).sort().join('|');
 
 function renderKey(): string {
   const cam = cel.rig.camera, c = canvasOf(), st = useSettings.getState(), html = document.documentElement.dataset;
@@ -40,7 +38,7 @@ function layoutKey(): string {
   return [
     `${innerWidth}x${innerHeight}`, tests.open ? `tests:${tests.pane}:${tests.sheetSize}` : 'tests:off', tests.open ? (dock?.dataset.state ?? '') : '',
     tests.open && dock ? rectKey(readRect(dock)) : 'nodock',
-    `cards:${cardsKey()}`, `claims:${chromeClaims.boxes.map(boxKey).join(';')}`, `names:${namesKey()}`, `room:${room.x},${room.y},${room.w},${room.h}`,
+    `cards:${cardsKey()}`, `claims:${chromeClaims.boxes.map(boxKey).join(';')}`, `names:${labelsKey()}`, `room:${room.x},${room.y},${room.w},${room.h}`,
   ].join('|');
 }
 

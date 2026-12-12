@@ -89,6 +89,22 @@ export const RULES = {
     applies: (p) => !vendored(p) && p !== 'src/clock/frame.ts',
     visit: (n) => n.type === 'Identifier' && (n.name === 'requestAnimationFrame' || n.name === 'cancelAnimationFrame'),
   },
+  /** A name dropped into a sentence goes through the one helper, lcFirst (engine/hales/portal/lc-first.js): a bare `charAt(0).toLowerCase()` made "hVPG at the start" of the study question's
+   *  "HVPG at the start" (owner's snapshot review, 12 Dec) and would make "iVC" of a place or "tIPS" of a lens. The helper keeps an acronym or a word with a capital inside as it is. */
+  'lower-first-letter': {
+    applies: (p) => !vendored(p) && under(p, 'src'),
+    visit: (n) => {
+      if (n.type !== 'CallExpression' || n.arguments.length) return false;
+      const c = unwrap(n.callee);
+      if (c?.type !== 'MemberExpression' || c.computed || c.property?.name !== 'toLowerCase') return false;
+      const o = unwrap(c.object);
+      if (o?.type !== 'CallExpression') return false;
+      const f = unwrap(o.callee), a = o.arguments;
+      if (f?.type !== 'MemberExpression' || f.computed) return false;
+      const zero = (x) => numeric(x) && valueOf(x) === 0, one = (x) => numeric(x) && valueOf(x) === 1;
+      return (f.property?.name === 'charAt' && a.length === 1 && zero(a[0])) || (['slice', 'substring', 'substr'].includes(f.property?.name) && a.length === 2 && zero(a[0]) && one(a[1]));
+    },
+  },
   /** Every frame system says who it is: `clock.on(phase, fn, order, { name })`, so a slow frame in ?perf names the system its time went to (iPhone ?perf, 3 Dec: "most in tween (45 ms)" named none of thirty). */
   'unnamed-system': {
     applies: (p) => !vendored(p) && under(p, 'src'),

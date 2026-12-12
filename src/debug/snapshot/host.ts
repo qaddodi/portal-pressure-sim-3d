@@ -29,11 +29,27 @@ import { traceStart, note, awakeWhy, needContext, afterReal, QUIET_MS, QUIET_HOL
 import { acceptSlide, modelSlide, finishSlide } from './host-slide.ts';
 import { pageKeys, pageFacts } from './host-keys.ts';
 import { showMicro, finishMicro, microDeadline, MICRO_QUIET_MS } from './host-micro.ts';
+import { tapEngine, pinModel, modelMoves } from './host-pin.ts';
 import type { Host, Keys, Req } from './coordinator.ts';
+
+/** How long the figure's drawing stays held back after a request ends, ms of real time: the runner's next request comes within it (a batch draws nothing between two shots); a page left
+ *  alone gets its drawing back. */
+const DRAW_BACK_MS = 3000;
 
 export function createAppHost(): Host {
   // (the target the request holds: the quiet wait's limit is the target's, a microscopy view finishes its strands and pictures in bands for far longer than a body does)
   let current: AnyTarget | null = null;
+  // (the patient this host loaded itself with the model paused, and the count of the model's moves then: while neither changed, the model is still at that load's own moment)
+  let loaded: { preset: string; moves: number } | null = null;
+  // THE DRAWING GATE (the audit's own, clock.setDrawing: the figure's GL draw is held back while a state is reached; everything else runs, the camera, the cards, the labels, the charts).
+  // A request reaches its state with the figure not drawn, then the commit draws it once, at the state (the owner's run of 3ebae30d3: 23 to 66 figure draws per slide, each 0.5 to 1.5 s
+  // on the software renderer, were most of the 51 s median). Held from the reset to the commit, held again for each settle pass, and given back a moment after the request ends.
+  let drawBack = (): void => {};
+  const holdDrawing = (r: Req): void => {
+    drawBack();
+    clock.setDrawing(false);
+    r.onEnd(() => { drawBack(); drawBack = afterReal(DRAW_BACK_MS, () => { clock.setDrawing(true); }); });
+  };
   return {
     now: () => clock.nowReal(),
     after: afterReal,
@@ -58,6 +74,9 @@ export function createAppHost(): Host {
       // a talk's slide opens its own parts through that slot, so for a slide it is shut once the slide is up (the ui phase)
       traceStart();
       current = t;
+      tapEngine();
+      // (the micro views make their parts and plates over many frames that the view needs drawn: their drawing is not held back)
+      if (!isMicro(t)) holdDrawing(r); else { drawBack(); clock.setDrawing(true); }
       if (!isSlide(t)) r.onEnd(parkBackground());
       const run = await import('../../ui/case/run.ts');
       if (talkOn() && !isSlide(t)) { leaveTalk(); await sleep(300); }
@@ -77,15 +96,21 @@ export function createAppHost(): Host {
     async model(t, r) {
       if (isSlide(t)) { await modelSlide(t, r); return; }
       if (useEngine.getState().status !== 'ready') throw new SnapshotError('engine-not-ready', 'model', `the engine is ${useEngine.getState().status}`);
-      if (useEngine.getState().presetId !== t.preset) {
+      // the model's moment: the patient is loaded with the model paused, so it stands at the load's own first moment (a patient that was running since the page opened stood wherever the
+      // pause found it); loaded again whenever anything moved the model since this host's own load
+      const fresh = loaded && loaded.preset === t.preset && loaded.moves === modelMoves() && useEngine.getState().presetId === t.preset;
+      if (!fresh) {
+        play(false);
         const { loadPatient } = await import('../../ui/patients/index.ts');
         // (quiet: a snapshot is not the learner's session; nothing is kept, no note is said)
         const ok = await loadPatient(t.preset, { as: 'quiet' });
         if (!r.live()) return;
         if (!ok) throw new SnapshotError('load-refused', 'model', `the patient ${t.preset} did not load`);
         if (useEngine.getState().presetId !== t.preset) throw new SnapshotError('wrong-patient', 'model', `${t.preset} was loaded but the page holds ${useEngine.getState().presetId}`);
+        loaded = { preset: t.preset, moves: modelMoves() };
       }
       await pausedForSure(r);
+      if (loaded && loaded.moves !== modelMoves()) { loaded = null; note('model moment: something moved the model after the paused load (the moment is where the pause found it)'); }
     },
 
     async ui(t, r) {
@@ -144,6 +169,8 @@ export function createAppHost(): Host {
           stop: () => !r.live(),
           extra: () => (pressure && !document.querySelector('#dock[data-state]') ? 'the Tests card is not up yet' : ''),
         };
+      // (a second pass: the figure is not drawn again until this pass's own commit; a micro view keeps drawing, its plates come in by frames)
+      if (!isMicro(t)) clock.setDrawing(false);
       await until(() => !document.querySelector('.sh-waitcue'), 30000);
       clock.setSkip(true);   // (the moves that finish in frames, not in clock time, are finished by the quiet wait below, which puts it back)
       const s = await stillPage((ms) => ms, false, false, kit);
@@ -167,9 +194,14 @@ export function createAppHost(): Host {
     async commit(_t, r) {
       needContext('commit');
       const d0 = lookCapture.draws;
-      // one ordinary figure invalidation; the draw that answers it, then the tags phase after that draw (the labels place themselves there)
+      // the drawing back on, one ordinary figure invalidation; the draw that answers it, then the tags phase after that draw (the labels place themselves there), and one more frame of the
+      // page only (no figure draw: the picture is the one just drawn), so a name the labels' pass moved is laid out before the quiet wait looks
+      clock.setDrawing(true);
       await whenTags(r, () => lookCapture.draws > d0, () => { clock.invalidate('snapshot-commit'); });
-      await new Promise<void>((ok) => { const off = clock.on('tags', () => { off(); ok(); }, 99, { name: 'snapshot-after-draw' }); r.onEnd(off); clock.invalidate('snapshot-commit-2'); });
+      await new Promise<void>((ok) => {
+        const off = clock.on('tags', () => { off(); ok(); }, 99, { name: 'snapshot-after-draw' });
+        r.onEnd(off); clock.invalidate('snapshot-commit-2', { draws: 'dom' });
+      });
     },
 
     quiet(r) {

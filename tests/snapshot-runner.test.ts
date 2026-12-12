@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parseArgs, summary, sameStateReasons, writeAtomic, deviceOf, contactSheet } from '../scripts/snapshot-lib.mjs';
+import { parseArgs, summary, sameStateReasons, writeAtomic, deviceOf, contactSheet, runCounts, countsLine } from '../scripts/snapshot-lib.mjs';
 import { DEVICES } from '../src/ui/debug/devices.ts';
 
 test('parseArgs: the defaults', () => {
@@ -75,17 +75,35 @@ test('deviceOf: the timing screen, the repository\'s devices, and nothing else',
   assert.equal(deviceOf('toaster'), null);
 });
 
-test('contactSheet: each id, escaped reasons, failures marked', () => {
+test('contactSheet: each id, escaped reasons, failures marked, the true counts', () => {
   const run = { id: 'r1', set: 'smoke', device: 'desktop', renderer: 'swiftshader', commit: 'abc' };
   const rows = [
-    { id: 'anatomy', note: 'same', ok: true, baseline: 'b.png', candidate: 'c.png', diff: 'd.png', reason: '' },
-    { id: 'pressure', note: 'failed', ok: false, baseline: '', candidate: '', diff: '', reason: 'wrong <view> & "more"' },
+    { id: 'anatomy', note: 'same', state: 'taken', baseline: 'b.png', candidate: 'c.png', diff: 'd.png', reason: '' },
+    { id: 'pressure', note: 'failed', state: 'failed', baseline: '', candidate: '', diff: '', reason: 'wrong <view> & "more"' },
   ];
   const html = contactSheet(run, rows, (p: string) => `data:${p}`);
-  for (const r of rows) assert.ok(html.includes(`<h3>${r.id} `), r.id);
+  for (const r of rows) assert.ok(html.includes(`<h3>${r.id}`), r.id);
   assert.ok(html.includes('wrong &lt;view&gt; &amp; &quot;more&quot;'));
   assert.ok(!html.includes('<view>'));
   assert.equal(html.split('<section class="bad">').length - 1, 1);
   assert.ok(html.includes('1 of 2 taken'));
+  assert.ok(html.includes('FAIL'));
   assert.ok(html.includes('src="data:c.png"'));
+});
+
+// (the owner's run of 3ebae30d3, 12 Dec: "10 of 10 taken" over 8 pictures, two slides refused by name, and a repeat check that had failed)
+test('runCounts: a refusal by name is not a picture, a failed repeat check fails the run, and the sheet says both', () => {
+  const rows = [...Array.from({ length: 8 }, (_, i) => ({ id: `s${i}`, state: 'taken' })), { id: 'lapse', state: 'unsupported' }, { id: 'free', state: 'unsupported' }];
+  const repeats = [{ of: 's0', repeat: 's7', ok: false, reasons: ['9588 pixels differ by more than 12 levels'], changed0: 12000, changed12: 9588 }];
+  const c = runCounts(rows, repeats);
+  assert.deepEqual([c.taken, c.unsupported, c.failed, c.repeatsFailed, c.ok], [8, 2, 0, 1, false]);
+  const line = countsLine(c);
+  assert.match(line, /^8 of 10 taken, 2 not taken by name/);
+  assert.match(line, /0 of 1 repeat check\(s\) agreed: FAIL$/);
+  const html = contactSheet({ id: 'r', set: 'slides', device: 'desktop', renderer: 'x', commit: 'c' }, rows.map((r) => ({ ...r, note: '', baseline: '', candidate: '', diff: '', reason: '' })), (p: string) => p, repeats);
+  assert.ok(!html.includes('10 of 10'));
+  assert.ok(html.includes('8 of 10 taken'));
+  assert.ok(html.includes('Repeat: s7 against s0 DISAGREES'));
+  assert.ok(html.includes('class="verdict bad"'));
+  assert.ok(countsLine(runCounts(rows, [{ ...repeats[0], ok: true }])).endsWith('PASS'));
 });

@@ -1,6 +1,8 @@
 // The paper on the question's card (docs/approved/study-card.md): who was studied and what was counted, as one quiet paragraph over the question, so the room has the paper in front of it
 // when it answers. The finding, the limit and the place are not here: the finding is what the reveal says (StudyResult below), the rest is on the data card of the slide that follows.
 import type { Study } from '../../decks/study.ts';
+// (the one helper for a name dropped into a sentence: an acronym or a word with a capital inside keeps its case, "HVPG at the start" never "hVPG")
+import { lcFirst } from '../../engine/hales/portal/lc-first.js';
 
 export function StudyAsk({ study }: { study: Study }) {
   return (
@@ -9,8 +11,6 @@ export function StudyAsk({ study }: { study: Study }) {
     </p>
   );
 }
-
-const lcFirst = (t: string): string => t.charAt(0).toLowerCase() + t.slice(1);
 
 /** What the reveal says of a paper that gives its finding as numbers: what was counted, then the numbers large, the first in the accent (the same look as the data card's, ui/charts/study). */
 export function StudyResult({ study }: { study: Study }) {

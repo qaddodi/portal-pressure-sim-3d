@@ -13,6 +13,8 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['page-ask-without-dom', 'src/ui/x/Pane.tsx', "clock.hold('scope'); clock.invalidate('scope', { steady: true }); const v = new Ease(0, 'head');",
     "clock.hold('scope', DOM); clock.invalidate('scope', { ...DOM, steady: true }); clock.frameFor('t', 90, DOM); const v = new Ease(0, 'head', undefined, clock, DOM);\n"
       + "clock.hold('ride', { draws: 'figure' });"],
+  ['lower-first-letter', 'src/ui/x.tsx', 'const a = `Counted: ${t.charAt(0).toLowerCase()}${t.slice(1)}`; const b = t.slice(0, 1).toLowerCase() + t.slice(1);',
+    'const a = `Counted: ${lcFirst(t)}`; const b = t.toLowerCase(); const c = t.charAt(1).toLowerCase(); const d = /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;'],
   ['raf-outside-clock', 'src/scene/x.ts', 'requestAnimationFrame(tick);', '// requestAnimationFrame is the clock\'s\nconst s = "requestAnimationFrame"; frameFor("x");'],
   ['chained-step', 'src/scene/x.ts', 'const m = a.moving() || this.stepCava(dt);', 'const m = anyMoving(a.moving(), this.stepCava(dt)); const g = ready && this.update(dt);'],
   ['raw-time', 'src/ui/x.ts', 'const t = performance.now(); setTimeout(f, 1);', 'const t = clock.now(); // performance.now()\nconst o = { setTimeout: 1 };'],

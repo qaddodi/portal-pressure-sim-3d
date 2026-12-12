@@ -1,6 +1,7 @@
 // Words the 3D shell says that are not in the 2D inventory's tables, each with its source. Two kinds: the 2D app's own toasts and notes (copied from the file and
 // function named beside them; tests/shell-words.test.ts keeps them against the 2D source when PPS_2D_REPO points at a checkout), and the 3D app's own few
 // lines (the view or feature that is not in the 3D app yet). No clinical wording here.
+import { lcFirst } from '../../engine/hales/portal/lc-first.js';
 
 /** 2D: src/ui/main.js openDeepLink (rewritten in the app's voice, 22 Nov: see tests/voice.test.ts) */
 export const noPatientCalled = (id: string) => `There’s no patient called “${id.slice(0, 60)}”. Choose one from Patients.`;
@@ -10,7 +11,7 @@ export const SETTLED = 'Settled to equilibrium.';
 export const speedToast = (lapse: boolean, long: string, v: number) => (lapse ? `Time-lapse ${long}` : `Speed ${v}×`);
 /** 2D: src/ui/keyboard.js (L) */
 /** The lens button where the view draws one lens only: the button is dimmed and a press says why (3 Dec review 06 B-21). */
-export const lensToast = (name: string, note: string) => `Colored by ${name.charAt(0).toLowerCase()}${name.slice(1)}. ${note}.`;
+export const lensToast = (name: string, note: string) => `Colored by ${lcFirst(name)}. ${note}.`;
 /** 2D: src/ui/palette.js */
 export const noMatch = (q: string) => (q ? `Nothing matches “${q}”.` : 'No commands yet.');
 export const NO_MATCH_HELP = 'Try a vessel (“portal vein”), a patient, a presentation or a treatment (“tips 8”).';

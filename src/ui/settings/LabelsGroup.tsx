@@ -3,6 +3,7 @@
 // Set once, so they left the figure's Show menu for Settings. Same owners as before: the label level in the shell's figure, the two switches in the scene's blood store,
 // both written through figure-switch.ts, so a link, a talk and a bug packet read them exactly as before.
 import { UI } from '../strings.generated.ts';
+import { lcFirst } from '../../engine/hales/portal/lc-first.js';
 import { useShell } from '../shell/store.ts';
 import { useBlood } from '../../scene/blood/options.ts';
 import { setFigureSwitch, flowOf, setFlow, type FlowArrows } from '../shell/figure-switch.ts';
@@ -47,7 +48,7 @@ export function LabelsGroup() {
           return <button key={r.label} type="button" aria-pressed={level === v} onClick={() => useShell.getState().setFigure({ labelLevel: v })}>{r.label}</button>;
         })}
       </div>
-      {keyNote ? <small className="fs-hint">Key: {keyNote.charAt(0).toLowerCase()}{keyNote.slice(1)}</small> : null}
+      {keyNote ? <small className="fs-hint">Key: {lcFirst(keyNote)}</small> : null}
       {sw.map((r) => <LabelSwitch key={r.label} label={r.label} hint={'hint' in r ? r.hint : undefined} />)}
     </MenuGroup>
   );

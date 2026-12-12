@@ -68,11 +68,29 @@ export function sameStateReasons(a, b) {
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-/** The contact sheet: for each target the baseline, this run's picture, the difference and, for a target that failed, why. `thumb(path)` makes a small data: URL (the sheet opens on its own). */
-export function contactSheet(run, rows, thumb) {
+/** The counts a run reports, from its rows (`state`: taken, unsupported (a target asked to end in a named refusal, which it did), failed) and its repeat checks. One place, so the sheet's
+ *  head, the run's last line and the exit code say the same (the owner's run of 3ebae30d3, 12 Dec: the sheet said "10 of 10 taken" over 8 pictures and a failed repeat check). */
+export function runCounts(rows, repeats = []) {
+  const n = (st) => rows.filter((r) => r.state === st).length;
+  const failed = n('failed'), repeatsFailed = repeats.filter((x) => !x.ok).length;
+  return { total: rows.length, taken: n('taken'), unsupported: n('unsupported'), failed, repeats: repeats.length, repeatsFailed, ok: failed === 0 && repeatsFailed === 0 };
+}
+/** The counts in words, the sheet's head and the run's last line. */
+export function countsLine(c) {
+  return `${c.taken} of ${c.total} taken, ${c.unsupported} not taken by name (a moving slide, asked to be refused), ${c.failed} failed; `
+    + `${c.repeats - c.repeatsFailed} of ${c.repeats} repeat check(s) agreed: ${c.ok ? 'PASS' : 'FAIL'}`;
+}
+
+/** The contact sheet: the verdict and the true counts first, then each repeat check (the two pictures and their difference), then for each target the baseline, this run's picture, the
+ *  difference and, for a target that failed, why. `thumb(path)` makes a small data: URL (the sheet opens on its own). */
+export function contactSheet(run, rows, thumb, repeats = []) {
+  const c = runCounts(rows, repeats);
   const cell = (path, label) => (path ? `<figure><img src="${thumb(path)}" alt=""><figcaption>${esc(label)}</figcaption></figure>` : '');
-  const body = rows.map((r) => `<section${r.ok ? '' : ' class="bad"'}><h3>${esc(r.id)} <span>${esc(r.note)}</span></h3><div>${cell(r.baseline, 'baseline')}${cell(r.candidate, 'this run')}${cell(r.diff, 'difference')}${r.ok ? '' : `<p>${esc(r.reason)}</p>`}</div></section>`).join('\n');
+  const tag = (r) => (r.state === 'taken' ? '' : r.state === 'unsupported' ? ' (not taken, by name)' : ' FAILED');
+  const body = rows.map((r) => `<section${r.state === 'failed' ? ' class="bad"' : r.state === 'unsupported' ? ' class="off"' : ''}><h3>${esc(r.id)}${tag(r)} <span>${esc(r.note)}</span></h3><div>${cell(r.baseline, 'baseline')}${cell(r.candidate, 'this run')}${cell(r.diff, 'difference')}${r.state === 'taken' ? '' : `<p>${esc(r.reason)}</p>`}</div></section>`).join('\n');
+  const rep = repeats.map((x) => `<section${x.ok ? '' : ' class="bad"'}><h3>Repeat: ${esc(x.repeat)} against ${esc(x.of)} ${x.ok ? 'agrees' : 'DISAGREES'} <span>${esc(x.ok ? `${x.changed0} pixels differ at all, ${x.changed12} by more than 12 levels` : x.reasons.join('; '))}</span></h3>`
+    + `<div>${cell(x.pathA, x.of)}${cell(x.pathB, x.repeat)}${cell(x.diffPath, 'difference (red: more than 12 levels)')}</div></section>`).join('\n');
   return `<!doctype html><meta charset="utf-8"><title>Snapshots ${esc(run.id)}</title><style>body{font:14px system-ui;margin:16px;background:#f2f1ee;color:#1b1b1d}section>div{display:flex;gap:8px;align-items:flex-start}`
-    + 'figure{margin:0;flex:1;min-width:0;max-width:720px}img{width:100%;display:block;background:#ddd}h3 span{font-weight:400;opacity:.7}.bad h3{color:#c8282e}figcaption{font-size:11px;opacity:.7}p{max-width:40em}</style>'
-    + `<h1>Snapshots ${esc(run.id)}</h1><p>${esc(run.set)} on ${esc(run.device)}, ${esc(run.renderer)}; build ${esc(run.commit)}. ${rows.filter((r) => r.ok).length} of ${rows.length} taken.</p>\n${body}`;
+    + 'figure{margin:0;flex:1;min-width:0;max-width:720px}img{width:100%;display:block;background:#ddd}h3 span{font-weight:400;opacity:.7}.bad h3,.verdict.bad{color:#c8282e}.off h3{opacity:.6}figcaption{font-size:11px;opacity:.7}p{max-width:40em}</style>'
+    + `<h1>Snapshots ${esc(run.id)}</h1><p>${esc(run.set)} on ${esc(run.device)}, ${esc(run.renderer)}; build ${esc(run.commit)}.</p><p class="verdict${c.ok ? '' : ' bad'}"><b>${esc(countsLine(c))}</b></p>\n${rep}\n${body}`;
 }
