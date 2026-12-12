@@ -26,7 +26,7 @@ test('standing them flat again takes every other way off the page at once', () =
 
 test('the table\'s fit pass writes its judgement through turnHeads, not only through state, and the card measures after it', () => {
   const t = readFileSync('src/ui/cards/TableCard.tsx', 'utf8');
-  const fit = /const fit = \(\) => \{([\s\S]*?)\n    \};/.exec(t)![1];
+  const fit = /const fit = \([^)]*\)(?:: void)? => \{([\s\S]*?)\n    \};/.exec(t)![1];
   assert.match(fit, /setHeads\(tr, box, next\)/);
   assert.doesNotMatch(fit, /if \(was\) \{ tr\.classList\.add/, 'the old form restored only the heads that were already up; a new turn waited for the render');
   // every table slide goes through this one card (the table is a `visual` panel; the card frame measures in a layout effect of its own, after its child's)

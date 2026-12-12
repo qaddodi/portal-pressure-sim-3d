@@ -181,18 +181,21 @@ export function TableCard({ deck, slide }: { deck: Deck; slide: Slide }) {
       room(base);
       box.classList.add('dk-gt');
     };
-    const fit = () => {
+    // (a unit wider than its column, however the columns were given room: it would stand over its neighbour's, 12 Dec: "% of normal" ran into "mmHg" at 440 x 736, Who should get a TIPS 17)
+    const unitsOver = () => bandCells().some((th) => { if (!th.classList.contains('u')) return false; const b = bandOf(th); return b !== null && !bandFits(b.px, b.avail); });
+    // `skipFlat`: the heads' words break in two lines, which asks less room of the columns, so the units can have theirs; `retry` false: this is already the second pass
+    const fit = (skipFlat = false, retry = true): void => {
       box.classList.remove('dk-fitw');
       box.style.removeProperty('--dk-hl'); box.style.removeProperty('--dk-hh'); room(null);
       const was = headModeOf(tr);
       setHeads(tr, box, 'flat');
       const plainNames = nameLines();
       let next: HeadMode = 'flat';
-      if (cells().some((t) => headOver(t))) {
+      if (skipFlat || cells().some((t) => headOver(t))) {
         const want = asks(), before = nameLines();
         // 1. flat with room: the columns as wide as their heads, if no name takes another line and nothing runs past the card
         room(want.map((a) => a.line));
-        if (!cells().some((t) => headOver(t)) && roomFits(nameLines(), before, past())) next = 'flat';
+        if (!skipFlat && !cells().some((t) => headOver(t)) && roomFits(nameLines(), before, past())) next = 'flat';
         else {
           // 2. two lines: the heads' words break (plain columns, then with room for the widest word)
           room(null); setHeads(tr, box, 'wrap');
@@ -209,6 +212,12 @@ export function TableCard({ deck, slide }: { deck: Deck; slide: Slide }) {
       }
       setHeads(tr, box, next);   // (written on the page now: the card that holds this table measures in the effect that follows this one, and must see the heads as they will stand)
       bandsFit(plainNames);
+      // (flat heads left a unit over its column: the heads break in two lines instead, and if the units still do not fit, flat stands as before)
+      if (retry && !skipFlat && next === 'flat' && unitsOver()) {
+        fit(true, false);
+        if (unitsOver()) fit(false, false);
+        return;
+      }
       if (next === 'slant') slant();
       const over = past();
       box.classList.toggle('dk-fitw', over);
