@@ -1,5 +1,9 @@
 // The room's part of a slide that asks (decks/interact.ts), under the words of the slide's first card: pick one of the options, or slide to a guess and lock it in.
 // Before and after the commit are drawn in the SAME place (stacked in one grid cell, the idle one hidden), so the card never changes size when the room commits (the rule for every card).
+// A choice (his pick "Fix as mocked", 12 Dec 2026, /mnt/project-files/mcq-fix-12dec/): a ruled list of answers, A to D, each row the card's width, that STAYS after the tap:
+// the pick in 600 (its letter kept: the X only closes, docs/approved/buttons.md), the right answer with the family's check, the rest quiet;
+// under it "Right." or "Not quite. The answer is B." and that option's own reason, and the way back. The room for the longest reason is kept from the start
+// (every option's reason is laid in one grid cell, only the chosen one seen), so the card does not grow when the room commits.
 import { useEffect, useState } from 'react';
 import { SliderRow } from '../controls/SliderRow.tsx';
 import { Button } from '../surface/Button.tsx';
@@ -9,7 +13,9 @@ import { useInteract } from '../deck/interact-state.ts';
 import { useUi } from '../ui-store.ts';
 import { studyOfSlide } from './study-of.ts';
 import { StudyResult } from './StudyAsk.tsx';
+import { Icon } from '../shell/icons.tsx';
 
+const LETTERS = 'ABCD';
 const num = (v: number, unit?: string): string => `${Math.round(v * 10) / 10}${unit ? ` ${unit}` : ''}`;
 
 export function InteractControls({ slide, deck }: { slide: Slide; deck: Deck }) {
@@ -27,17 +33,30 @@ export function InteractControls({ slide, deck }: { slide: Slide; deck: Deck }) 
   const study = studyOfSlide(deck, slide), shows = !it.reveal && study, found = shows && !study.result ? study.found : null;
   const chosen = c.kind === 'choose' && answer != null ? c.options[answer] : null;
   const after = c.kind === 'predict' && c.answer != null ? `The paper found ${num(c.answer, c.unit)}.` : 'Press Next to see what the model gives.';
-  const say = c.kind === 'choose' ? (chosen ? `${right ? 'Right. ' : 'Not quite. '}${chosen.why}` : '')
-    : c.kind === 'predict' && answer != null ? `You said ${num(answer, c.unit)}. ${after}` : '';
+  const say = c.kind === 'predict' && answer != null ? `You said ${num(answer, c.unit)}. ${after}` : '';
+  const rightAt = c.kind === 'choose' ? c.options.findIndex((o) => o.right) : -1;
+  // (what the card says for option k: its verdict, then its own authored reason. One <p>, so the first line of the reveal is that option's whole feedback: capture-choices.ts feedbackProblem)
+  const verdict = (k: number): string => (k === rightAt ? 'Right.' : `Not quite. The answer is ${LETTERS[rightAt]}.`);
+  const backTo = backAt >= 0 ? `Back to “${deck.slides[backAt]!.title}”` : '';
+  // (the chosen option's feedback first, then the others as quiet sizers in the same cell: the room is the longest one's from the start)
+  const order = c.kind === 'choose' ? (chosen && answer != null ? [answer, ...c.options.map((_, k) => k).filter((k) => k !== answer)] : c.options.map((_, k) => k)) : [];
   return (
     <div className="pz-int" role="group" aria-label="Your turn" data-kind={c.kind} data-done={done ? '' : undefined}>
+      {/* (the answers stand before and after the tap; once the room has committed they are inert, so neither a person nor the capture presses one over the first answer) */}
+      {c.kind === 'choose' ? (
+        <div className="pz-ab pz-int-opts" role="group" aria-label="Choose one" inert={done || undefined}>
+          {c.options.map((o, k) => (
+            <button key={k} type="button" className="pz-abb" data-audit-select="" data-on={answer === k ? '' : undefined}
+              data-mark={!done ? undefined : k === rightAt ? 'right' : k === answer ? 'pick' : undefined} onClick={() => commit(k)}>
+              {/* (the letter is the stylesheet's, from data-l, so the option's words stay its whole text: the capture names a choice by its text, capture-model.ts choiceName) */}
+              <span className="pz-int-l" aria-hidden="true"><span className="pz-int-ch" data-l={LETTERS[k]} /><Icon n="check" className="pz-int-ok" /></span>
+              <span className="pz-int-t">{o.text}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="pz-int-stack">
         <div className="pz-int-ask" aria-hidden={done ? true : undefined} inert={done || undefined}>
-          {c.kind === 'choose' ? (
-            <div className="pz-ab pz-int-opts" role="group" aria-label="Choose one">
-              {c.options.map((o, k) => <button key={k} type="button" className="pz-abb" data-audit-select="" data-on={answer === k ? '' : undefined} onClick={() => commit(k)}>{o.text}</button>)}
-            </div>
-          ) : null}
           {c.kind === 'predict' ? (
             <div className="pz-int-guess">
               <SliderRow name="Your guess" label={`Your guess for ${c.reading ?? 'the paper\'s number'}`} min={c.min} max={c.max} step={c.step ?? 1} value={guess}
@@ -48,13 +67,25 @@ export function InteractControls({ slide, deck }: { slide: Slide; deck: Deck }) 
           {c.kind === 'predict' ? <Button kind="primary" className="pz-int-go" onClick={() => commit(guess)}>Lock in</Button> : null}
         </div>
         <div className="pz-int-said" aria-hidden={done ? undefined : true} aria-live="polite" data-right={done && c.kind === 'choose' ? String(right) : undefined}>
-          {c.kind === 'choose' && chosen ? <p className="pz-int-p">{say}</p> : null}
+          {c.kind === 'choose' ? (
+            <div className="pz-int-fbs">
+              {order.map((k) => (
+                <div key={k} className="pz-int-fb" data-on={done && k === answer ? '' : undefined} aria-hidden={done && k === answer ? undefined : true}>
+                  <p className="pz-int-p"><b className="pz-int-v">{verdict(k)}</b>{' '}{c.options[k]!.why}</p>
+                  {k !== rightAt && backAt >= 0 ? (
+                    done && k === answer
+                      ? <Button kind="text" icon="chev-left" className="pz-int-back" aria-label={backTo} onClick={() => go(backAt + 1)}>{backTo}</Button>
+                      : <span className="pz-int-back pz-int-back-room">{backTo}</span>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          ) : null}
           {/* (a guess against a paper keeps its line from the start, so the finding under it does not move down when the room commits) */}
           {c.kind === 'predict' && (answer != null || c.answer != null) ? <p className="pz-int-p">{say || '\u00A0'}</p> : null}
           {it.reveal ? <p className="pz-int-p">{it.reveal}</p> : null}
           {shows && study.result ? <StudyResult study={study} /> : null}
           {found ? <p className="pz-int-p">{found}</p> : null}
-          {done && !right && backAt >= 0 ? <Button kind="text" className="pz-int-back" onClick={() => go(backAt + 1)}>{`Back to “${deck.slides[backAt]!.title}”`}</Button> : null}
         </div>
       </div>
     </div>
