@@ -73,12 +73,13 @@ export const HOLD_OUT_MS = 700;
 
 export function markLong(root: HTMLElement | null, on: boolean): void {
   // (every title the card holds: a compare button's other titles stand in the same cell, hidden, and must be judged the same way so the card's reserve is the tallest one's)
-  root?.querySelectorAll<HTMLElement>('.pz-h').forEach((ttl) => {
-    ttl.classList.remove('long');
-    if (!on) return;
-    const lh = parseFloat(getComputedStyle(ttl).lineHeight) || ttl.offsetHeight;
-    if (ttl.offsetHeight > lh * 2.4) ttl.classList.add('long');
-  });
+  // (all taken off, then all measured, then marked: one layout for every title, not one each. Taken off and put back title by title, each measure laid the page out again, 67 ms of the
+  //  12 Dec circ-ladder profile; a title's height is its own words at the card's width, whatever the other titles' classes)
+  const titles = [...(root?.querySelectorAll<HTMLElement>('.pz-h') ?? [])];
+  for (const ttl of titles) ttl.classList.remove('long');
+  if (!on) return;
+  const long = titles.filter((ttl) => { const lh = parseFloat(getComputedStyle(ttl).lineHeight) || ttl.offsetHeight; return ttl.offsetHeight > lh * 2.4; });
+  for (const ttl of long) ttl.classList.add('long');
 }
 
 /** A title sets in at most two lines (owner, 3 Dec 2026), at one of two sizes (owner, 3 Dec 2026, card "One second size, reword the rest"): the size its card gives
