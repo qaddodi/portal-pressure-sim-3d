@@ -21,7 +21,7 @@ import { LOOK_IDS } from '../../../looks/looks.ts';
 import { feedbackBuild, commitOf } from '../../../boot/release.ts';
 import { zipBlob, type ZipFile } from '../../capture/zip.ts';
 import { countWords, slug, stampTime } from '../../capture/capture-model.ts';
-import { drawShot, type Shot } from './capture-shot.ts';
+import { drawShot, pictureEncoder, type Shot } from './capture-shot.ts';
 import { cardBoxes } from './card-boxes.ts';
 import { sheet, bytesOf, pad2, RELEASED } from './capture-settle.ts';
 import { deckFolder, pickWords } from './capture-pick.ts';
@@ -73,6 +73,9 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   const coldIds = new Set<string>();
   // (Static, the default: one fixed-size page canvas for the whole batch, the cards' and names' layout solved in a bounded number of passes,
   //  the stop and beat set in one step (`&apply=walk` presses to them as a person does) and each slide's patient put back from the bank)
+  // (the encoder worker is started with the run, so it is ready by the first pictures: until it says so a picture is encoded on the page as before)
+  pictureEncoder.warm();
+  const encAt = { ...pictureEncoder.used };
   const ratio = Math.min(devicePixelRatio, 2), pools = useStatic ? createShotPools(fixedShotSize(innerWidth, innerHeight, ratio)) : undefined;
   const direct = flagValue('apply', searchNow()) !== 'walk', bank = flagValue('bank', searchNow()) !== '0';
   if (useStatic) { setStaticLayout(true); setStaticApply(direct); setCaptureStill(true); resetBankCounts(); setModelBank(bank); }
@@ -245,6 +248,8 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
       + `${modelBank.failed.length} failed${modelBank.failed.length ? ` (${modelBank.failed.join('; ')})` : ''}, ${modelBank.bypassed} bypassed.`,
       `Slides whose patient the talk's chain sets: ${modelBank.instant} landed by an instant restore (a morph of no length), not an ease.`,
     ] : []),
+    `Picture encoder: ${pictureEncoder.used.worker - encAt.worker} encoded in a worker, ${pictureEncoder.used.page - encAt.page} on the page `
+    + '(the first pictures, before the worker says it is ready, and any the browser would not hand over).',
     ...warm, ...eventLines(watch.events, rows.length),
     `Took ${secs} s (real time, the page's own clock run ${SPEED} times faster): ${sum.taken} taken, ${sum.skipped} not taken (a moving figure), ${sum.failed} failed.`,
     `Per picture, real ms: median ${sum.medianMs}, 90th percentile ${sum.p90Ms}; on average ${sum.meanPrepareMs} reaching the slide`,
