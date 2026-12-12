@@ -37,6 +37,7 @@ import { createShotPools, fixedShotSize } from '../../../debug/snapshot/static/f
 import { planFast, runFast, targetId, dockItemOf, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
   type FastDeck, type FastDeps, type FastItem, type FastRow, type RunSteps } from './capture-fast-plan.ts';
 import { liveFiles, logText, eventLines, watchPage } from './capture-live.ts';
+import { choicesNow } from './capture-choices.ts';
 import type { Ledger } from '../../../clock/ledger.ts';
 import type { AllUi, AllResult } from './capture-all.ts';
 
@@ -91,7 +92,9 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   if (!items.length) notes.push('no slide to take: the request named none that these talks have');
 
   // the snapshot host of this page (a page that cannot draw the figure has none: the caller falls back to the walk)
-  const [{ createSnapshotApi }, { SPEED }] = await Promise.all([import('../../../debug/snapshot/mount.ts'), import('../../../debug/snapshot/host-lib.ts')]);
+  const [{ createSnapshotApi }, { SPEED }, { pressStep, restoreStep }] = await Promise.all([
+    import('../../../debug/snapshot/mount.ts'), import('../../../debug/snapshot/host-lib.ts'), import('../../../debug/snapshot/host-press.ts'),
+  ]);
   // (the live view is never drawn: the commit only lets the page's frames place the cards and names; the picture's one draw is the capture's own)
   const api = createSnapshotApi({ liveDraw: false, direct: true });
   const up = await Promise.race([api.ready.then(() => true), new Promise<boolean>((ok) => { clock.afterReal(() => ok(false), READY_MS, 'capture-fast-ready'); })]);
@@ -179,6 +182,9 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
             kind: 'slide', i, of, deck: it.deckTitle, n: it.n, title: it.title, status: row.status, code: row.code, tries: row.tries, ms: row.totalMs, setupMs: row.prepareMs, pictureMs: row.drawMs,
           });
         },
+        // (every button of the slide's cards pressed after its own picture, in the same held request: choices are a picture each, named for the button; the stress capture takes none)
+        ...(ui.noChoices ? {} : { choices: { list: choicesNow, press: pressStep, restore: restoreStep } }),
+        note: (text) => { if (!notes.includes(text)) notes.push(text); },
         shoot: () => drawShot({ ratio, thumb: true, fast: true, finish: flagValue('finish', searchNow()) === '1', ...(pools ? { pools } : {}) }),
         shotMs: (shot) => ({ ...(shot.ms ?? {}) }),
         taken: (it, shot, ticket, row) => {
@@ -193,7 +199,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
           }
           const meta = enc.encode(JSON.stringify({
             deck: it.deck, deckTitle: it.deckTitle, stop: it.stop + 1, step: pick ? 1 : it.beat + 1, of: plan.find((p) => p.id === it.deck)!.stops.length, beat: it.beat + 1, beats: it.beats,
-            page: useUi.getState().page, title: it.title, ...(view ? { card: view } : {}), ...(it.edge ? { edge: it.edge } : {}), cards: cardBoxes(document), ...shot.record,
+            page: useUi.getState().page, title: it.title, ...(view ? { card: view } : {}), ...(it.edge ? { edge: it.edge } : {}), ...(it.choice ? { choice: it.choice } : {}), cards: cardBoxes(document), ...shot.record,
             snapshot: {
               ticket: { id: ticket.id, revision: ticket.revision, draw: ticket.draw, slide: ticket.slide },
               ms: { total: row.totalMs, setup: row.prepareMs, picture: row.drawMs, verify: row.verifyMs, phases: row.phases, frames: row.frames, shot: row.shot }, figureDraws: row.draws,
@@ -284,8 +290,11 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     'A picture that failed the check was taken again; one that still failed is named below, with no picture.',
     'A slide with two views on a phone has two pictures: -untucked and -tucked (upright phone or tablet with an instrument card), or -teaching and -instrument (a phone on its side with both cards).',
     'A run of whole talks also takes each talk\'s title stop (\'title\') and check stop (\'check\').',
-    'Not taken in this method (use ?audit with &fast=0 for the walk that takes them): the pictures of a slide\'s choices (tabs, toggles, options),',
-    'and slides whose instrument or figure moves (a trace, a time-lapse, a ring that pulses): no still of one is a true picture.',
+    'A slide\'s buttons (tabs, toggles, options) each have a picture after the slide\'s own, named -choiceNN-<the button> and taken in the same held page:',
+    'the control is pressed, the page waits until the press has reached the slide and the model is paused again, the same checks as the slide\'s own picture are made,',
+    'and every control is put back as it stood.',
+    'Not taken in this method (use ?audit with &fast=0 for the walk that takes them):',
+    'slides whose instrument or figure moves (a trace, a time-lapse, a ring that pulses): no still of one is a true picture.',
     'The contact sheets (one PNG per talk) sit at the top.', ...notes,
   ].join('\n')) });
   const left = ui.release ? files.filter((f) => !flushed.has(f.name)) : files;

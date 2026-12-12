@@ -216,3 +216,46 @@ test('the quiet wait is timed on its own and the settle and commit times add up 
   assert.ok(ph.quiet! > 0 && ph.settle! > ph.reset!, JSON.stringify(ph));
   co.release(t);
 });
+
+test('again goes on from the held ticket: the step runs, the passes follow, and a NEW ticket is made (the old one is no longer true)', async () => {
+  const f = fakeHost(), co = createCoordinator(f.host), t = await take(f, co);
+  f.log.length = 0;
+  let pressed = 0;
+  const p = co.again(t, async () => { pressed++; f.h.keys.layoutKey = 'l-after'; });
+  await f.done('settle', ''); await f.done('commit'); await f.done('quiet', false);
+  const t2 = await p;
+  assert.equal(pressed, 1);
+  assert.deepEqual(f.log, ['settle', 'commit', 'quiet'], 'the slide is not opened again: no reset, model or ui of the host');
+  assert.equal(t2.revision, t.revision); assert.equal(t2.layoutKey, 'l-after');
+  assert.equal(co.verify(t2).valid, true);
+  assert.equal(co.verify(t).valid, false, 'the first ticket stands for a state the page has left');
+  co.release(t2);
+  assert.equal(co.busy, false);
+});
+
+test('again with no ticket held, or another request\'s ticket, is refused and holds nothing', async () => {
+  const f = fakeHost(), co = createCoordinator(f.host), t = await take(f, co);
+  co.release(t);
+  await assert.rejects(co.again(t, async () => {}), { code: 'not-held' });
+  await assert.rejects(co.act(t, async () => {}), { code: 'not-held' });
+  assert.equal(co.busy, false);
+});
+
+test('a step that throws lets go of the page, like a prepare that failed', async () => {
+  const f = fakeHost(), co = createCoordinator(f.host), t = await take(f, co);
+  await assert.rejects(co.again(t, async () => { throw new SnapshotError('model-not-paused', 'model', 'running'); }), { code: 'model-not-paused' });
+  assert.equal(co.busy, false);
+  await assert.rejects(co.again(t, async () => {}), { code: 'not-held' });
+});
+
+test('act runs a step on the held page and makes no ticket: the page stays held until release', async () => {
+  const f = fakeHost(), co = createCoordinator(f.host), t = await take(f, co);
+  f.log.length = 0;
+  let ran = false;
+  await co.act(t, async (r) => { ran = r.live(); });
+  assert.equal(ran, true); assert.deepEqual(f.log, []);
+  assert.equal(co.busy, true);
+  assert.equal(co.verify(t).valid, false, 'a state that was put back is not the one the ticket stood for');
+  co.release(t);
+  assert.equal(co.busy, false);
+});

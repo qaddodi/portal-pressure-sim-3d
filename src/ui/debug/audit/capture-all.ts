@@ -4,7 +4,6 @@
 // captured so far is kept); nothing is sent anywhere: the person saves the file with the share sheet (iPhone, iPad) or the download (Mac).
 import { builtinDecks } from '../../../decks/registry.ts';
 import { loadAllDecks, liveCatalog, openEntry } from '../page/live.ts';
-import { readBox, readStyle } from '../../layout-snap.ts';
 import { cel } from '../../../scene/api.ts';
 import { BLOCKED_SAYS } from '../../../scene/labels/cath-show.ts';
 import { useUi } from '../../ui-store.ts';
@@ -15,7 +14,7 @@ import { latest } from '../../../engine/index.ts';
 import { drawShot } from './capture-shot.ts';
 import { cardBoxes } from './card-boxes.ts';
 import { sleep, until, pad2, blobOf, bytesOf, STATE_WAIT, tagWords, stillPage, sheet, startCaptureClock, deckKit, RELEASED } from './capture-settle.ts';
-import { captureViews, CHOICE_SEL, CHOICE_ON_SEL, CHOICE_MAX, CHOICE_ROOTS, pressable, choiceName, collageLayout, countWords, slug, stampTime } from '../../capture/capture-model.ts';
+import { captureViews, CHOICE_SEL, CHOICE_ON_SEL, CHOICE_MAX, choiceName, collageLayout, countWords, slug, stampTime } from '../../capture/capture-model.ts';
 import { isSideways, layoutOf } from '../../layout/rules2d.ts';
 import { lastPicked, stopKey, pickWords, deckFolder } from './capture-pick.ts';
 import { wantedStops, needsBackJump, stepToEnd } from './capture-jump.ts';
@@ -23,6 +22,7 @@ import { growCaptureTotal } from './progress.ts';
 import type { CaptureDetail } from './capture-progress.ts';
 import { zipBlob, type ZipFile } from '../../capture/zip.ts';
 import { feedbackBuild, commitOf } from '../../../boot/release.ts';
+import { standing, cardIds } from './capture-choices.ts';
 
 export interface AllUi {
   /** the snapshot method's per-slide events (what each slide waits on, how it ended): the progress panel's words and counts (capture-progress-ui.ts); the walk sends none */
@@ -50,8 +50,6 @@ export interface AllResult { /** every file of the zip (name and bytes), for a p
 
 /** The talk NAMED is open and showing a card. (Not just "a talk": the one before is still open while the next loads, and its stops and cards passed the old check: capture 2c00c0ce took Circuit 2 with the gastric varices title and the circuit outline's picture.) */
 const talkUp = (id: string) => talkId() === id && useUi.getState().stops.length > 0 && !!document.querySelector('.dk-card[data-phase="in"]');
-/** The cards standing now (not leaving), by id: a Next has reached the screen when this changes or a card starts to leave. */
-const cardIds = (): string => [...document.querySelectorAll('.dk-card[data-card]:not([data-phase="out"])')].map((e) => e.getAttribute('data-card')).sort().join(',');
 /** A slide whose catheter stands against a blocked vein (its words "Occluded" and "No reading" must be on the figure). */
 const blockedSlide = (k: number): boolean => { const st = useUi.getState().stops[k]; return !!st && st.kind === 'slide' && st.slide.cath === 'blocked'; };
 const stopName = (k: number): string => { const st = useUi.getState().stops[k]; return st ? (st.kind === 'slide' ? st.slide.title : st.kind) : `stop ${k + 1}`; };
@@ -110,7 +108,6 @@ export async function captureAllDecks(ui: AllUi): Promise<AllResult> {
       const choicesDone = new Set<string>();   // (each group of choices is pressed once per stop and view, whichever step of the stop it first stands on)
       let prevIds = '', sub = 0, lastStop = -1, presses = 0, shownNow = '', inStop = 0, inStopAt = -1, lastThumbs = 0;
       const showLanded = async (): Promise<void> => { if (!ui.skip) return; let drawn = 0; const offR = clock.on('render', () => { drawn++; }, 0, { name: 'capture-all' }); clock.setDrawing(true); await until(() => drawn >= 1, real(2000)); offR(); };   // (the landed slide is drawn, a frame or two, before the picture)
-      const standing = (sel: string): HTMLElement[] => Array.from(document.querySelectorAll<HTMLElement>(CHOICE_ROOTS)).flatMap((c) => Array.from(c.querySelectorAll<HTMLElement>(sel))).filter((t) => { if (!pressable(t)) return false; const r = readBox(t); return r.width > 1 && r.height > 1 && Number(readStyle(t).opacity) > 0.1 && !(t as HTMLButtonElement).disabled; });
       // (a picture whose figure, strip, menu or pressed control has not reached the state it shows would show the case wrong, whatever the cards say: it waits up to a minute more, and if
       // it still has not, the README says the picture FAILED, so it is retaken, never read: One patient, ten years 9, reviewer 24 Nov 2026. Every picture waits this way, a slide's and a
       // choice's alike)
