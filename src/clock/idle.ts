@@ -80,7 +80,7 @@ interface Job {
 export function createQuiet<H = number>(env: QuietEnv<H>) {
   const jobs: Job[] = [];
   const stats: SlotStat[] = [];
-  let timer: H | null = null, armed = false, offCalm: (() => void) | null = null;
+  let timer: H | null = null, armed = false, armedIdle = false, offCalm: (() => void) | null = null;
   /** Holds that keep every job that is not rushed from running (the snapshot tool, debug/snapshot: a page being photographed must not start background work that draws). */
   let parked = 0;
   /** Holds on named jobs only (the snapshot's slide: the hidden microscopy's build, 43 ms of a slide's prepare on 12 Dec, while the slide's own liver prebake still runs). */
@@ -107,16 +107,19 @@ export function createQuiet<H = number>(env: QuietEnv<H>) {
     for (let i = jobs.length - 1; i >= 0; i--) if (jobs[i]!.cancelled || jobs[i]!.done) jobs.splice(i, 1);
     if (!jobs.length) return;
     const t = env.now();
-    const pick = jobs.find((j) => j.readyAt <= t && open(j, t));
+    // (a rushed job first: someone is waiting for it. Taken in list order, an open job that was not rushed went first and armed the slot on the browser's idle time)
+    const pick = jobs.find((j) => j.rush && j.readyAt <= t && open(j, t)) ?? jobs.find((j) => j.readyAt <= t && open(j, t));
     if (pick) {
       if (!exec) {
-        if (armed) return;
-        armed = true;
-        const go = () => { armed = false; pump(true); };
+        // (armed on idle time for a job nobody waits for, and now a rushed one is open: it takes a task of its own now. Before, it waited behind that idle call, which a page drawing
+        //  every tick answers only at its timeout and later: the lobule's build, rushed, ran 8 slices in 120 s of the snapshot's page start, 12 Dec)
+        if (armed && !(armedIdle && pick.rush)) return;
+        armed = true; armedIdle = !!env.idle && !pick.rush;
+        const go = () => { armed = false; armedIdle = false; pump(true); };
         // A job the user is waiting for (rushed) never waits for the browser's idle time: a page drawing a heavy frame every tick is never idle,
         // and requestIdleCallback then answers only at its timeout (a second a slice), which is how the Lobule never opened on a slow machine
         // (review F10). It takes a task of its own between two frames, as the Safari path always did.
-        if (env.idle && !pick.rush) env.idle(go); else env.post(go);
+        if (armedIdle) env.idle!(go); else env.post(go);
         return;
       }
       slice(pick);
@@ -202,6 +205,12 @@ export function createQuiet<H = number>(env: QuietEnv<H>) {
     stats: (): SlotStat[] => stats.map((s) => ({ ...s, overBy: { ...s.overBy } })),
     /** Test helper. */
     pending: (): number => jobs.filter((j) => !j.cancelled && !j.done).length,
+    /** What the slot is doing now, in words: armed (a task asked and not yet run), the parks, and each unfinished job (rushed, due in ms). For a stall to name itself. */
+    state: (): string => {
+      const t = env.now(), tags = [...parkedTags].filter(([, n]) => n > 0).map(([k]) => k).join(',');
+      const live = jobs.filter((j) => !j.cancelled && !j.done).map((j) => `${j.tag}${j.rush ? ' rushed' : ''}${j.readyAt > t ? ` in ${Math.round(j.readyAt - t)} ms` : ''}`);
+      return `armed ${armed}, parked ${parked}${tags ? `, parked by tag ${tags}` : ''}, held ${env.held()}, jobs: ${live.join('; ') || 'none'}`;
+    },
   };
 }
 export type Quiet = ReturnType<typeof createQuiet>;
@@ -290,3 +299,5 @@ export const parkBackground = (tags?: readonly JobTag[]): (() => void) => browse
 export const slotStats = (): SlotStat[] => (shared ? shared.stats() : []);
 /** Jobs of the page's slot not finished yet (the node walk waits for 0). */
 export const slotPending = (): number => (shared ? shared.pending() : 0);
+/** The slot's state in words (debug/snapshot's page start names a stall with it). */
+export const slotState = (): string => (shared ? shared.state() : 'no slot');

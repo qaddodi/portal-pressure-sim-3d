@@ -2,7 +2,7 @@
 // when it answers. The finding, the limit and the place are not here: the finding is what the reveal says (StudyResult below), the rest is on the data card of the slide that follows.
 import type { Study } from '../../decks/study.ts';
 // (the one helper for a name dropped into a sentence: an acronym or a word with a capital inside keeps its case, "HVPG at the start" never "hVPG")
-import { lcFirst } from '../../engine/hales/portal/lc-first.js';
+import { lcFirst } from '../shell/words.ts';
 
 export function StudyAsk({ study }: { study: Study }) {
   return (

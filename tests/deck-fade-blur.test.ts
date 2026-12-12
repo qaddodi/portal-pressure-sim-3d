@@ -18,7 +18,9 @@ test('no rule fades the top bar or the dock as a whole', () => {
   assert.match(css, /\.sh-root > \.app \.zoom-pill\[data-hidden="true"\], \.sh-root\[data-mode="deck"\] > \.app :is\(\.zoom-pill, \.stage-credit\) \{ opacity: 0; \}/, 'the zoom pill is glass itself and may fade whole');
 });
 test('the parts that fade are the ones the CSS names, and the frosted faces are the glass list\'s', () => {
-  assert.ok(css.includes(`:has(${FROSTED}) > :not(:has(${FROSTED}))`));
+  // (the sheet fades the parts deck-fade.ts marks; it never asks FADERS itself: that :has() had a subject naming nothing and restyled the whole page on any change, 12 Dec trace)
+  assert.ok(css.includes('.sh-root[data-mode="deck"] > .app :is(.topbar, .vdock) :is(#viewSeg-weight, [data-fades]):is(#viewSeg-weight, [data-fades]),'), 'a talk fades the marked parts');
+  assert.ok(!css.includes(`:not(:has(${FROSTED}))`), 'no rule asks the faders\' :has() of the whole page');
   for (const f of ['.tb-face', '.vd-face', '.vp-face', '.topbar .float-pill:not(.has-face):not(.tb-id)', '.topbar #viewSeg']) assert.ok(FROSTED.includes(f), f);
   // (each frosted face says data-glass itself, glass.css: the top bar's actions pill is `.top-right`; `.topbar #viewSeg` has never matched, the switch stands in the dock)
   for (const [file, cls] of [['TopBar', 'tb-face'], ['Dock', 'vd-face'], ['Dock', 'vp-face'], ['TopBar', 'top-right float-pill']] as const) assert.match(readFileSync(`src/ui/shell/${file}.tsx`, 'utf8'), new RegExp(`className="${cls}[^"]*" data-glass`), `${cls} is not frosted`);
@@ -37,7 +39,7 @@ test('the phone view pill and the focus row keep their wholes opaque; their part
   assert.match(css, /\.app\.thumb \.vdock:not\(\.mini\) > \.nb-views > \* \{ transition: opacity var\(--d-small\) var\(--ease-arrive\) \.3s/);
   assert.match(css, /\.nb-views > \*, [^{]*\.nb-views > \* \{ opacity: 0; transition: none; \}/);
   assert.match(css, /:root \.app\.figure-focus \.topbar\.two-rows \.stage-bar\.top \{ opacity: 1; \}/);
-  assert.match(css, /\.stage-bar\.top :has\([^{]*\{ opacity: 0; transition: opacity var\(--d-flip\) var\(--ease-in\)/);
+  assert.match(css, /\.stage-bar\.top :is\(#viewSeg-weight, \[data-fades\]\)[^{]*\{ opacity: 0; transition: opacity var\(--d-flip\) var\(--ease-in\)/);
 });
 
 // The app-wide scan (from code): every wrapper that holds a frosted face and was found fading, transitioning opacity or promoted with `will-change: opacity` (a backdrop root) is listed here with

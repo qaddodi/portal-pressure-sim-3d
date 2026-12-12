@@ -5,7 +5,6 @@ import { labelsShareMs, placementPass } from './ride.ts';
 import { makeMeasure } from './measure.ts';
 import { figurePending } from '../../ui/deck/figure-pending.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { keyGlassLayer } from './key-glass.ts';
 import { reduced } from '../../ui/a11y/motion.ts';
 import { D_SMALL } from '../../ui/motion.ts';
 import { nextItems, settleItems, startItems, type KeyItem, type KeyItems } from './key-items.ts';
@@ -33,7 +32,7 @@ import { labelsProgress, labelsShown } from '../../boot/ready.ts';
 import { LabelController, type Draw, type LabelDeps, GHOST } from './controller.ts';
 import { lobuleLines } from './lobule-lines.ts';
 import { baselineAt, linesOf, lookVars, nameAbove, typeVars } from './type.ts';
-import { keyVars, keyFormOf, keyWidthLimit, scaleRows, swatchGrid, unitOwnLine, keyTransform } from './key-dock.ts';
+import { keyGlassLayer, keyVars, keyFormOf, keyWidthLimit, scaleRows, swatchGrid, unitOwnLine, keyTransform } from './key-dock.ts';
 import { useRecording } from '../../ui/capture/record-model.ts';
 import { pillExtra } from '../../ui/layout/plan.ts';
 import { STATIONS } from './stations.ts';
@@ -124,7 +123,7 @@ export function LabelLayer() {
   const probeLayer = useRef<HTMLDivElement>(null);
   const keyHost = useRef<HTMLDivElement>(null);
   const keyLayer = useRef<HTMLDivElement | null>(null);
-  // (the key glass's clip and glide are written on this layer, key-glass.ts)
+  // (the key glass's clip and glide are written on this layer, key-dock.ts keyGlassLayer)
   const keyLayerAt = useCallback((el: HTMLDivElement | null) => { keyLayer.current = el; keyGlassLayer(el); }, []);
   const key = useLabels((s) => s.key);
   const lookId = useLookId();

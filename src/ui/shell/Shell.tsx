@@ -2,7 +2,7 @@
 // the play bar and the bottom bar (a phone or an upright iPad), with the 2D app's words and behaviour. A talk: its own cards, wallet and presenter pill (src/ui/DeckUi.tsx, its own chunk: ui/shell/deck-ui-load.ts).
 // The sheets, the toast and the diagnostics are the same in both.
 import { memo, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { fadeChrome } from './deck-fade.ts';
+import { fadeChrome, watchFaders } from './deck-fade.ts';
 import './shell.css';
 import './chrome-3d.css';
 import './menu-motion.css';
@@ -193,6 +193,8 @@ export function Shell() {
   const appRef = useRef<HTMLDivElement>(null);
   useViewport(probe);
   const wasMode = useRef(mode);
+  // (the parts that fade for a talk are marked, and kept marked as the bar and the dock change, before the fade below reads them, deck-fade.ts)
+  useLayoutEffect(() => (appRef.current ? watchFaders(appRef.current) : undefined), []);
   useLayoutEffect(() => { if (wasMode.current === mode) return; const away = mode === 'deck'; wasMode.current = mode; if (appRef.current) fadeChrome(appRef.current, away); if (!away) restoreFocus(appRef.current?.querySelector<HTMLElement>('.topbar button') ?? null); }, [mode]);   // (the bar and dock fade by their parts, deck-fade.ts)
   useKeys();
   useEffect(() => syncTransport(), []);

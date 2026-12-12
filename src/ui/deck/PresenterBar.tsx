@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { clock } from '../../clock/frame.ts';
-import { setKeyGlass } from '../../scene/labels/key-glass.ts';
 import { useUi, atEnd } from '../ui-store.ts';
 import { isFirst, isLast } from './presenter-machine.ts';
 import { SettingsMenu } from '../settings/SettingsMenu.tsx';
@@ -15,7 +14,7 @@ import { stopTalk } from '../shell/talk.ts';
 import { finishTalk } from '../cards/finish.ts';
 import { RecordStop, useRecordingNow } from '../capture/RecordIndicator.tsx';
 import { useLabels } from '../../scene/labels/store.ts';
-import { pillReach, pillWidth, glassBehindKey, glassCloses, phoneCell, phoneIcon, ARM_MS, CLOSE_MS, GLASS_MS, type Reach } from '../../scene/labels/key-dock.ts';
+import { setKeyGlass, pillReach, pillWidth, glassBehindKey, glassCloses, phoneCell, phoneIcon, ARM_MS, CLOSE_MS, GLASS_MS, type Reach } from '../../scene/labels/key-dock.ts';
 
 // the family's chev-left / chev-right (its `.ib` rules size and stroke them); the control's icon in the bar table says which
 const Chevron = ({ icon }: { icon: string }) => (
@@ -58,7 +57,7 @@ export function PresenterBar() {
     return () => clock.cancel(id);
   }, [want.l, want.t]);
   const behind = glassBehindKey(vp, reach, more);
-  // (written on the key layer before it is painted, so the clip starts gliding in the frame the glass does; deck-ui.css `@property --kg-w`, scene/labels/key-glass.ts)
+  // (written on the key layer before it is painted, so the clip starts gliding in the frame the glass does; deck-ui.css `@property --kg-w`, scene/labels/key-dock.ts setKeyGlass)
   const ease = glide.closing ? 'var(--ease-arrive)' : 'var(--ease-move)', ms = `${glide.closing ? CLOSE_MS : GLASS_MS}ms`;
   useLayoutEffect(() => {
     setKeyGlass({ '--glide-ease': ease, '--glide-ms': ms, '--kg-w': `${behind.w}px`, '--kg-h': `${behind.h}px` });

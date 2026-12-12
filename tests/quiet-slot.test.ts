@@ -262,3 +262,21 @@ test('park by tag holds only the named jobs (the snapshot\'s slide parks the hid
   assert.equal(micro.ran.length, 2, 'released (once, however often the release is called)');
   assert.equal(early.ran.length, 1);
 });
+
+test('a rushed job never waits behind an idle call armed for a job nobody waits for (a page drawing every tick answers idle calls late: the lobule ran 8 slices in 120 s, 12 Dec)', () => {
+  const f = fake({ idle: true });
+  const never: (() => void)[] = [];
+  const env: QuietEnv = { ...f.env, idle: (fn) => { never.push(fn); } };   // (the browser never finds idle time)
+  const q = createQuiet(env);
+  const bg = job(f, 3);
+  q.whenQuiet(bg.step, { tag: 'bg' });
+  f.advance(QUIET_INPUT_MS + 1);
+  f.run(f.t);
+  assert.equal(bg.ran.length, 0, 'the background job waits for idle time that never comes');
+  const urgent = job(f, 2);
+  const h = q.whenQuiet(urgent.step, { tag: 'micro' });
+  h.rush();
+  f.run(f.t + 100);
+  assert.equal(urgent.ran.length, 2, 'the rushed job ran in tasks of its own');
+  assert.ok(h.done);
+});

@@ -25,6 +25,7 @@ import { chromeClaims } from '../../scene/labels/chrome-claims.ts';
 import { setLabelsShare } from '../../scene/labels/ride.ts';
 import { setCoveredLook } from '../../boot/ready.ts';
 import { setShapeBudget, SHAPE_BUDGET_MS } from '../../scene/vessels/shape-track.ts';
+import { setLobuleAtOnce } from '../../scene/micro3d/lobule3d.ts';
 import { readUiWalls } from '../../scene/circuit/ui-walls.ts';
 import { lookCapture } from '../look-hook.ts';
 import { renderStats } from '../../clock/render-stats.ts';
@@ -53,6 +54,8 @@ const DRAW_BACK_MS = 3000;
 // What a request that draws what is there waits for at each step, ms of real time: the loop's sleep, the still check. With the state landed at once (direct) a part that is still moving
 // after this is one that never rests (a probe's waves, the flow marks, the dew), and the picture is of its moment.
 const DIRECT_SLEEP_MS = 400, DIRECT_STILL_MS = 1500;
+/** The longest a slide waits for the Lobule's tissue plate, painted in its worker for the slide's patient, ms of real time (the first plate brings the strands and their times: seconds). */
+const PLATE_WAIT_MS = 20000;
 /** The names' placement share of a frame for a request that lands its state directly: a placement is solved whole in one frame, ms of real time (no frame budget). */
 const NO_LABEL_BUDGET_MS = 600000;
 
@@ -114,8 +117,8 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
       // (a slide landed directly: nobody sees the glides and fades, the camera and the names take their final state in the next frames, and a placement is made whole in one)
       if (direct && isSlide(t)) {
         // (and the vessels' tubes are rebuilt whole in the frame their shape changes, not a vessel at a time within 4 ms a frame)
-        setCoveredLook(true); setLabelsShare(NO_LABEL_BUDGET_MS); setShapeBudget(Infinity); setStillCap(DIRECT_STILL_MS);
-        r.onEnd(() => { setCoveredLook(false); setShapeBudget(SHAPE_BUDGET_MS); setStillCap(0); });
+        setCoveredLook(true); setLabelsShare(NO_LABEL_BUDGET_MS); setShapeBudget(Infinity); setStillCap(DIRECT_STILL_MS); setLobuleAtOnce(true);
+        r.onEnd(() => { setCoveredLook(false); setShapeBudget(SHAPE_BUDGET_MS); setStillCap(0); setLobuleAtOnce(false); });
       }
       clock.resetStats();   // (the request's own slow frames are named at its end: noteSlowFrames)
       // (a slide parks the hidden microscopy's build from the start, not at its ui phase: it ran 43 ms of the 12 Dec circ-ladder prepare while the slide landed. The slide's own work, a liver
@@ -224,6 +227,18 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
       // (only MOTION is drawn as it stands: a patient that has not arrived, a number not in or a card not up is not, readiness.ts)
       if (!r.live() || (moving && (!direct || blocksCapture(moving)))) return r.live() ? moving : 'cancelled';
       if (isSlide(t)) r.onEnd(freshPlacement());
+      // (the Lobule's tissue plate for this slide's patient is painted in a worker: a picture taken before it is in shows the slide before's tissue. It is the slide's data, never
+      //  motion drawn as it stands: waited for, and the capture refused if it does not come. 12 Dec NCPH run 52: slide 7 was drawn after 2 x 400 ms with "plate painted" still up)
+      // (and the fine fibres' window, painted in its own worker for where the camera rests: a picture taken before it shows the plate's softer strands. 12 Dec NCPH run 54: slides
+      //  5 and 7 waited 2 x 400 ms on 'detail' and were drawn without it)
+      const painting = (): string => (cel.microWhy.includes('plate painted') ? 'tissue plate' : /(^|\+)detail(\+|$)/.test(cel.microWhy) ? 'fine fibres window' : '');
+      if (isSlide(t) && painting()) {
+        const tp = clock.nowReal(), was = painting();
+        await untilReal(r, () => !painting(), PLATE_WAIT_MS);
+        const still = painting();
+        note(`settle: the lobule's ${still || was} ${still ? 'still not in after' : 'came in after'} ${Math.round(clock.nowReal() - tp)} ms`);
+        if (still && r.live()) return `the lobule ${still} is still being painted`;
+      }
       cel.finishFlow();   // (the flow marks' own easing: finished in the next frame, not over dozens of slow ones)
       // The names keep off what is painted: the keep-out boxes were read once, a quarter second after the last change, and a chip still gliding then stays claimed where it was
       // (the zoom pill after the Tests card shuts took "Small bowel" with it). Read again until the claims are the painted chips and no name is half faded.

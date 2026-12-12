@@ -96,9 +96,10 @@ function nearOneLine(ttl: HTMLElement, second: number, lines: () => number): boo
   const widthAt = (px: number): number => {
     ttl.style.cssText = held;
     ttl.style.setProperty('--pz-tfit', `${px}px`); ttl.dataset.fit = '1';
-    ttl.style.display = 'inline-block'; ttl.style.whiteSpace = 'nowrap';
+    // (set unbroken by a measuring mark the sheet reads, app-05-presenter-cards.css [data-measure]: never style.display, which is how a node pops, tests/no-pop.test.ts)
+    ttl.dataset.measure = '1';
     const w = readRect(ttl).width;
-    ttl.style.display = ''; ttl.style.whiteSpace = '';
+    delete ttl.dataset.measure;
     return w;
   };
   const px = oneLineSize(widthAt, avail, full, second);

@@ -81,7 +81,10 @@ test('no font size under 12 px in the cards\' CSS, and none that shrinks text to
   const AB_ZOOM = /\.pz\.pz \.pz-ab\[data-tight\] > \.pz-abb \{[^}]*?zoom:\s*var\(--ab-z, 1\);/;
   assert.match(css, AB_ZOOM, 'the choice row\'s one named zoom is still there');
   assert.ok(MIN_AB_ZOOM * 14 >= 11, 'and it never takes a choice under the 11 px floor');
-  assert.ok(!/zoom\s*:/.test(css.replace(AB_ZOOM, '')), 'zoom shrinks text');
+  // (and the one counter-zoom: a card's corner name tab stands inside the fitted card and is scaled back by 1 / fit, so it is 12 px at any fit; it can only grow, never shrink, 0ce681018)
+  const TAB_UNZOOM = /\.dk-card \.pz-tabname \{ zoom: calc\(1 \/ var\(--pz-fit, 1\)\); \}/;
+  assert.match(css, TAB_UNZOOM, 'the name tab\'s counter-zoom is the reciprocal of the fit');
+  assert.ok(!/zoom\s*:/.test(css.replace(AB_ZOOM, '').replace(TAB_UNZOOM, '')), 'zoom shrinks text');
   for (const m of css.matchAll(/text-size-adjust\s*:\s*([^;]+)/g)) assert.equal(m[1].trim(), '100%');
 });
 

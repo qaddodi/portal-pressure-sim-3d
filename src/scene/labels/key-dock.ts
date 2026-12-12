@@ -329,3 +329,24 @@ export function pillReach(vp: Viewport, box: { w: number; h: number } | null, mo
   const pill = pillBox(vp, more), pw = pill.x1 - pill.x0, ph = pill.y1 - pill.y0;
   return isSideways(vp.w, vp.h) ? { l: Math.max(0, box.w - pw), t: box.h } : { l: box.w, t: Math.max(0, box.h - ph) };
 }
+
+// ---- the key glass's values on the key layer (the one stateful part here; it was a file of its own, key-glass.ts, and one more module in the boot entry, tests/boot-entry.test.ts) ----
+// The lens key's clip (--kg-w, --kg-h: the glass behind the key, PresenterBar) and its glide's curve and time (--glide-ease, --glide-ms), written on the key layer and nowhere above it.
+// They were written on the page's root and eased on <body>: a registered length that inherits, so each frame of the glide, and each write, worked out the styles of the whole page
+// again (about 1,500 elements, 25 to 140 ms each on the snapshot's software renderer, 12 Dec trace). On the layer only its keys are worked out again. The last values are kept, so a
+// layer that mounts after they were written takes them up.
+const last = new Map<string, string>();
+/** The clip's size is written as the value the layer's rule takes up (deck-ui.css `--kg-w: var(--kg-w-to)`), never as the clip itself: written inline, it beat the jump list's rule that
+ *  draws the clip back, which then needed !important (tests/css-layers.test.ts). */
+const AS: Record<string, string> = { '--kg-w': '--kg-w-to', '--kg-h': '--kg-h-to' };
+let layer: HTMLElement | null = null;
+
+/** Writes the key glass's values (custom property name to value) on the key layer, and keeps them for a layer that mounts later. */
+export function setKeyGlass(v: Record<string, string>): void {
+  for (const [k0, x] of Object.entries(v)) { const k = AS[k0] ?? k0; last.set(k, x); layer?.style.setProperty(k, x); }
+}
+/** The key layer's ref (LabelLayer): the kept values are written on it as it mounts. */
+export function keyGlassLayer(el: HTMLElement | null): void {
+  layer = el;
+  if (el) for (const [k, x] of last) el.style.setProperty(k, x);
+}

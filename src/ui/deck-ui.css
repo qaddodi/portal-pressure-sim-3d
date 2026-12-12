@@ -118,11 +118,12 @@
    leaves. One surface, one border, one shadow: the key draws none of its own (labels.css). docs/approved/lens-key.md. */
 .deck-ui .dk-bar { --dk-face: calc(-1px - var(--key-t, 0px)) -1px -1px calc(-1px - var(--key-l, 0px)); }
 /* The clip the key layer draws its keys through is the glass behind them, glided with the glass itself: the same duration and curve as the face's inset (glass.css), started in the same frame
-   (PresenterBar writes --kg-w and --kg-h on the key layer before it paints, scene/labels/key-glass.ts: on the page's root every frame of the glide restyled the whole page). A registered length (tokens.css), so the browser animates it and an interrupted glide turns round from where it is. */
-.lb-key-layer { transition: --kg-w var(--glide-ms, var(--d-small)) var(--glide-ease, var(--ease-move)), --kg-h var(--glide-ms, var(--d-small)) var(--glide-ease, var(--ease-move)); }
+   (PresenterBar writes --kg-w and --kg-h on the key layer before it paints, scene/labels/key-dock.ts setKeyGlass: on the page's root every frame of the glide restyled the whole page). A registered length (tokens.css), so the browser animates it and an interrupted glide turns round from where it is. */
+/* (the values written are --kg-w-to and --kg-h-to, key-dock.ts setKeyGlass: an inline --kg-w beat every sheet rule, so the jump list's rule below needed !important) */
+.lb-key-layer { --kg-w: var(--kg-w-to, 0px); --kg-h: var(--kg-h-to, 0px); transition: --kg-w var(--glide-ms, var(--d-small)) var(--glide-ease, var(--ease-move)), --kg-h var(--glide-ms, var(--d-small)) var(--glide-ease, var(--ease-move)); }
 /* (the jump list hides the key and draws the glass back with it, so the clip closes with them) */
 /* (body[data-jump]: the jump list is open, JumpList.tsx; a `body:has(.pz-jump[data-open])` here made every change anywhere in the page a question for <body>, and the whole page restyled) */
-body[data-jump] .lb-key-layer { --kg-w: 0px !important; --kg-h: 0px !important; }
+body[data-jump] .lb-key-layer { --kg-w: 0px; --kg-h: 0px; }
 /* (a card zooming fades the pill's face and parts over the zoom's own time: the key goes with them, in and out, so none is left standing on a faded glass) */
 body[data-card-zoom] { --lb-fade: var(--d-zoom-in); }
 /* (the jump list hides the key: the glass draws back with it) */

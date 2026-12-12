@@ -4,6 +4,7 @@ import { engine, latest, live } from '../../engine/index.ts';
 import { play } from '../../ui/shell/transport.ts';
 import { cel } from '../../scene/api.ts';
 import { chromeClaims } from '../../scene/labels/chrome-claims.ts';
+import { warmRenderer } from '../../scene/materials/warm.ts';
 import { readUiWalls } from '../../scene/circuit/ui-walls.ts';
 import { readStyle, readRect } from '../../ui/layout-snap.ts';
 import { arriving, readingsNow, type SettleKit } from '../../ui/debug/audit/capture-settle.ts';
@@ -100,7 +101,9 @@ export function asleep(r: Req, ms: number, ambientOk = false): Promise<void> {
   // (and the sinusoid's own traffic, the one part of the micro scene that never stops: nothing in it is a change the picture waits for. Named by part, not by the loop)
   const trafficOnly = (): boolean => {
     const ids = cel.movingSystems;
-    if (!ids.length || !ids.every((id) => id === 'micro' || id === 'disease' || id === 'flow' || id === 'probes')) return false;
+    if (!ids.length || !ids.every((id) => id === 'micro' || id === 'disease' || id === 'flow' || id === 'probes' || id === 'procedures')) return false;
+    // (the HVPG catheter's reading ring pulses for as long as it stands, the same: his 12 Dec 9d9eba9a run, HVPG 3 waited 2 x 400 ms on it)
+    if (ids.includes('procedures') && !cel.procs.loopOnly) return false;
     // (the FibroScan probe's tap and shear waves go round for as long as it stands: NCPH 6 waited 2 x 400 ms on them, 12 Dec)
     if (ids.includes('probes') && !cel.probes.loopOnly) return false;
     return (!ids.includes('micro') || offView() || cel.microWhy.split('+').every((w) => TRAFFIC.has(w))) && (!ids.includes('disease') || cel.ambientOnly);
@@ -284,5 +287,6 @@ let lost = false;
 export const watchContext = (): void => {
   document.addEventListener('webglcontextlost', () => { lost = true; note('the WebGL context was lost'); }, true);
 };
-export const contextLost = (): boolean => lost || !!document.querySelector<HTMLCanvasElement>('.stage-root canvas')?.getContext('webgl2')?.isContextLost();
+// (read through the page's renderer, never by asking the canvas for a context: the app has two contexts, ever, and only their owners ask, tests/webgl-budget.test.ts)
+export const contextLost = (): boolean => lost || !!(warmRenderer()?.getContext?.() as { isContextLost?(): boolean } | undefined)?.isContextLost?.();
 export const needContext = (phase: 'ui' | 'commit'): void => { if (contextLost()) throw new SnapshotError('context-lost', phase, 'the figure\'s WebGL context was lost: nothing more is drawn'); };

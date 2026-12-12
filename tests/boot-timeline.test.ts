@@ -99,8 +99,10 @@ test('the wiring: the lift stamps and arms the watch, Stage checks every drawn f
   const ready = readFileSync('src/boot/ready.ts', 'utf8'), stage = readFileSync('src/scene/Stage.tsx', 'utf8');
   assert.match(ready, /stamp\('lift'\); armLateWatch\(\); startLongTasks\(\)/);
   assert.match(stage, /lateProgramCheck\(gl\.info\.programs, cel\.view,/);
-  assert.match(readFileSync('scripts/pwa.mjs', 'utf8'), /postMessage\('filled'\)/);
-  assert.match(readFileSync('src/pwa/register.ts', 'utf8'), /stamp\('fill'\)/);
+  // (the worker answers 'filled' only when every file is held, else 'partial': ee0ad7723, outside review M4)
+  assert.match(readFileSync('scripts/pwa.mjs', 'utf8'), /\? 'filled' : 'partial'[\s\S]*postMessage\(r\)/);
+  // (askFill stamps through `mark`, the boot timeline's stamp by default, so a test can hand its own)
+  assert.match(readFileSync('src/pwa/register.ts', 'utf8'), /= stamp\)[\s\S]*mark\('fill'\)/);
 });
 
 test('no slow background step reads zero rows, and a browser with no long-task observer still gets the row', () => {

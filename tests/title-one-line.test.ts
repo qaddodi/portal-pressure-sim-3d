@@ -67,9 +67,11 @@ function stand(lines: number) {
   const style = new Style(), dataset: Record<string, string> = {};
   const size = (): number => (Number.isFinite(style.fit) ? style.fit : FULL);
   const nat = (): number => (lines * AVAIL / FULL) * size() * (1 + 0.1 * (1 - size() / FULL));
-  const rows = (): number => (style.whiteSpace === 'nowrap' ? 1 : Math.max(1, Math.ceil(nat() / AVAIL - 1e-9)));
+  // (unbroken while the card's measuring mark is on it: the sheet's [data-measure] rule, app-05-presenter-cards.css)
+  const unbroken = (): boolean => dataset.measure === '1';
+  const rows = (): number => (unbroken() ? 1 : Math.max(1, Math.ceil(nat() / AVAIL - 1e-9)));
   return { style, dataset, classList: { contains: () => false, add: () => undefined, remove: () => undefined }, rows,
-    getBoundingClientRect: () => ({ width: style.whiteSpace === 'nowrap' ? nat() : AVAIL, height: rows() * size() * 1.06 + size() * 0.3 + 2 }) };
+    getBoundingClientRect: () => ({ width: unbroken() ? nat() : AVAIL, height: rows() * size() * 1.06 + size() * 0.3 + 2 }) };
 }
 test('the card\'s pass: a title a little over one line takes one line and the style is put back; a longer one keeps two lines; a phone is left alone', { timeout: 120_000 }, async () => {
   const g = globalThis as unknown as { getComputedStyle: (e: unknown) => unknown };
@@ -83,7 +85,7 @@ test('the card\'s pass: a title a little over one line takes one line and the st
   assert.equal(near.dataset.fit, '1');
   assert.ok(near.style.fit < FULL * 0.85 && near.style.fit >= FULL * MIN_SHRINK, `a 1.2 line title is set at ${near.style.fit} px`);
   assert.equal(near.rows(), 1, 'and stands in one line');
-  assert.equal(near.style.display, ''); assert.equal(near.style.whiteSpace, '', 'the measuring style is put back');
+  assert.equal(near.dataset.measure, undefined, 'the measuring mark is taken off'); assert.equal(near.style.display, ''); assert.equal(near.style.whiteSpace, '');
   const two = run(1.6, true);
   assert.equal(two.dataset.fit, undefined, 'a 1.6 line title keeps its full size');
   assert.equal(two.rows(), 2);

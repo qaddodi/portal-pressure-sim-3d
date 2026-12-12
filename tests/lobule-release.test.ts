@@ -96,3 +96,21 @@ test('the thin lines (strand-lines.ts): geometry made once from the worker\'s ce
   for (let i = 0; i < 60 && !(lob.strNow && lob.marksKey); i++) lob.update(true, 0, 0, 1, true);
   assert.equal(lines(), mesh, 'not made twice'); assert.ok(lines()!.parent, 'back with the strands');
 });
+
+test('the release waits real time: a sped clock (the snapshot\'s 100x, the audit\'s speed) does not let the rasters go early', async () => {
+  const lob = new Lobule3D(scene.lobule, scene.shared, true) as unknown as Lob;
+  const asks: { a: Ask; done: Done }[] = [];
+  lob.plates = { available: true, ask: (a: Ask, done: Done) => { asks.push({ a, done }); }, dispose() {} };
+  lob.update(true, 0, 0, 1, true);
+  asks[0]!.done(bitmap(), { strands: bitmap(), strandTimes: bitmap() });
+  for (let i = 0; i < 60 && !(lob.strNow && lob.strTimes && lob.marksKey); i++) lob.update(true, 0, 0, 1, true);
+  const scale = clock.scale;
+  // (at 1000x, a page-time timer of LOBULE_RELEASE_MS would fire in 45 ms; 12 Dec NCPH run 53: at the snapshot's 100x every lobule slide found its rasters gone)
+  clock.setScale(1000);
+  try {
+    lob.update(false, 0, 0, 1, false);
+    for (let i = 0; i < 5; i++) await later();
+    assert.equal(lob.releases, 0, 'still held: the release is the wall clock\'s');
+  } finally { clock.setScale(scale); lob.update(true, 0, 0, 1, true); }
+  assert.equal(lob.awayTimer, null, 'seen again: the timer is cancelled');
+});
