@@ -297,7 +297,7 @@
 .sheet-plate { display: none; }
 /* A plate gliding to a new size by transform (plate-glide.js): the box's own glass steps aside for the nine pieces, which carry it. */   /* (kept between glides, plate-glide.js platePieces) */
 /* A pill lent a face for its glide (topbar-motion growPill): its own glass steps aside while the face is its child, and returns when the face goes. */
-:has(> .tb-face-lent) { background: transparent !important; box-shadow: none !important; }
+.tb-face-borrows { background: transparent !important; box-shadow: none !important; }   /* (set with the lent face, topbar-motion.copied.js; not `:has(> .tb-face-lent)`: a subject that names nothing restyled the whole page) */
 /* (the words' cut: two opposite translates reveal or hide them as the card's height changes, menu.js pvResize; no clip-path) */
 .um-pv-cut, .um-pv-cutin { position: relative; }
 .um-pv.pv-resizing .um-pv-cut { overflow: hidden; }

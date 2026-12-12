@@ -117,7 +117,9 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
         r.onEnd(() => { setCoveredLook(false); setShapeBudget(SHAPE_BUDGET_MS); setStillCap(0); });
       }
       clock.resetStats();   // (the request's own slow frames are named at its end: noteSlowFrames)
-      if (!isSlide(t)) r.onEnd(parkBackground());
+      // (a slide parks the hidden microscopy's build from the start, not at its ui phase: it ran 43 ms of the 12 Dec circ-ladder prepare while the slide landed. The slide's own work, a liver
+      //  prebake, still runs until the ui phase parks everything; a dive to the Lobule rushes its build, and a rushed job is never parked)
+      r.onEnd(isSlide(t) ? parkBackground(['micro']) : parkBackground());
       note('reset: drawing held, clock fast');
       if (talkOn() && !isSlide(t)) { leaveTalk(); await sleep(300); }
       // (the case runner is read only when a case is on: an awaited import on every reset cost 648 ms in the 12 Dec run)

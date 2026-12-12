@@ -4,7 +4,7 @@
 // the count again, a pull down, or Esc and G (the presenter's keys, deck/clicker.ts). Its open state stays the deck's (useUi.jump). It keeps the 2D app's markup and classes
 // (presenter.js toggleJump: .pz-jump > .pzj-h, .pzj-list), so its lifted stylesheet (styles/app-05-presenter-cards.css) draws it, and it stays in the deck layer (`inline`).
 // Its rows are the one Row (surface/Row.tsx, UI audit 2 Dec): the slide on show by weight and a check, as in every menu, not a tint.
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useUi } from '../ui-store.ts';
 import { W } from './words.ts';
@@ -17,6 +17,9 @@ export function JumpList() {
   const state: MenuState = { open, close: () => useUi.getState().setJump(false) };
   const ctl = useMenu('slides', { state, side: 'above', align: 'end' });
   const ref = ctl.ref;
+  // (body[data-jump] while the list is open: the key and its glass draw back, deck-ui.css and labels.css. It stood in a `body:has(.pz-jump[data-open])`, which made <body> a question
+  //  at every change anywhere in the page, and the whole page was restyled each time, 12 Dec trace)
+  useLayoutEffect(() => { document.body.toggleAttribute('data-jump', open); return () => { document.body.removeAttribute('data-jump'); }; }, [open]);
   useEffect(() => {
     if (!open) return;
     const cur = ref.current?.querySelector<HTMLElement>('[aria-checked="true"]');

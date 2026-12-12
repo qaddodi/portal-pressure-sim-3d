@@ -10,7 +10,7 @@
 .lb-key-layer { z-index: calc(var(--z-cards, 10) + 1); }   /* (over the cards: the key stands in the words card's foot; under the chrome: menus and sheets cover it) */
 /* The key's frost is the browser's backdrop blur, which sees nothing past an ancestor that fades or is promoted for opacity (a backdrop root). So the key's layer and wrap never fade or carry will-change: opacity;
    the key itself fades (tests/deck-fade-blur.test.ts). */
-body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0; }
+body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 .lb, .lb-lead, .lb-anchor, .cm, .wb { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; will-change: transform, opacity; }
 .lb-key-wrap { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; will-change: transform; }   /* (it holds the key's glass: no opacity promotion, see above) */
 .lb[data-on], .lb-key-wrap[data-on], .lb-lead[data-on], .lb-anchor[data-on], .cm[data-on], .wb[data-on] { visibility: visible; }

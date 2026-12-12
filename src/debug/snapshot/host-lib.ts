@@ -34,20 +34,38 @@ export const LABELS_SNAP_MS = 250;
 /** Runs the page's time at SPEED, and every CSS animation and transition at the same speed (the audit's speedAnimations), until the request ends.
  *  (Not 1 ms transitions finished as they start, the first try on 12 Dec: a card title's markLong takes its class off, measures and puts it back, each a font-size
  *  transition; ended at once they re-measured the card, moved the names and began again, a loop that never settled.) */
+/** Puts every animation of `doc` at `n` times its speed as it is made, until the returned undo: a CSS transition or animation from its `transitionrun` or `animationstart`
+ *  event (its element's own list is read then, with the styles just worked out), one made by script through `Element.prototype.animate` as it returns. */
+export function speedAsMade(doc: Document, n: number): () => void {
+  const proto = Element.prototype, own = proto.animate;
+  const set = (a: Animation): void => { if (a.playbackRate !== n) a.playbackRate = n; };
+  proto.animate = function (this: Element, ...args: Parameters<Element['animate']>): Animation { const a = own.apply(this, args); set(a); return a; };
+  const made = (e: Event): void => {
+    const el = e.target as Element | null, pseudo = (e as TransitionEvent).pseudoElement;
+    try { for (const a of el?.getAnimations?.({ subtree: !!pseudo }) ?? []) if (a.playState !== 'finished') set(a); } catch { /* one that will not change rate */ }
+  };
+  doc.addEventListener('transitionrun', made, true);
+  doc.addEventListener('animationstart', made, true);
+  return () => { proto.animate = own; doc.removeEventListener('transitionrun', made, true); doc.removeEventListener('animationstart', made, true); };
+}
 export function fastClock(r: Req): void {
   clock.setScale(SPEED);
   // (no skip mode at this speed: it replays every motion system in 33 ms steps over each frame's page time, about 60 steps after a 100 ms frame, which held the main thread
   //  (12 Dec, 0600dea78: frames of 90 to 270 ms with 23 ms of named work in them). The camera and the tweens read the clock's time, so they land by it; what integrates
   //  by a frame's motionDt gets up to the stall cap's SPEED x 50 ms a frame.)
   clock.setSkip(false);
-  const tick = clock.every(() => { speedAnimations(document, SPEED); }, 16, 'snapshot-css-speed');
+  // (each animation is put at SPEED the moment it is made: a transition or CSS animation by its own event, one started by script through `animate`. The page-wide look,
+  //  getAnimations, made the browser work its styles out afresh: every 16 ms it was 52 ms of the 12 Dec circ-ladder profile. It is kept as a rare sweep for what neither path sees)
+  speedAnimations(document, SPEED);
+  const unspeed = speedAsMade(document, SPEED);
+  const tick = clock.every(() => { speedAnimations(document, SPEED); }, 200, 'snapshot-css-speed');
   // (the names' placement takes what it needs in one frame: at a phone frame's 1.5 ms share it took 0.69 s of frames, 12 Dec)
   setLabelsShare(LABELS_SNAP_MS);
   // (the main thread held outside the clock's frames, 50 ms or more, into the log with the app's marks: a worker's answer that came 180 ms after it was sent, 12 Dec, was
   //  the page's own time, not the worker's)
   const stopBlocks = watchBlocks((b) => { note(`the main thread was held ${Math.round(b.ms)} ms from ${Math.round(b.at - traceT0)} ms${b.marks.length ? ` (${b.marks.join(' ')})` : ''}`); });
   r.onEnd(() => {
-    stopBlocks();
+    stopBlocks(); unspeed();
     setLabelsShare(0);
     clock.cancel(tick); clock.setSkip(false); clock.setScale(1);
     try { for (const a of document.getAnimations()) if (a.playbackRate !== 1) a.updatePlaybackRate(1); } catch { /* one that will not change rate */ }
@@ -134,11 +152,6 @@ export const setStillCap = (ms: number): void => { stillCapMs = ms > 0 ? ms : 12
 let patient = false;
 /** The page is still: nothing is arriving (the audit's own list: camera, motion holds, cards leaving, fonts, readings not in, charts, menus, the figure behind the slide) and the cards'
  *  readings are the same at two beats running. Looked at every frame or every few real ms, never on a fixed wait; at most `ms` of real time. Returns '' when still, else what moved. */
-/** The page's running CSS animations and transitions put at the request's speed in this task (`updatePlaybackRate`, speed.ts, takes effect a frame later; a jump in a
- *  fade nobody watches is fine). */
-const speedNow = (): void => {
-  try { for (const a of document.getAnimations()) if (a.playState === 'running' && a.playbackRate !== SPEED) a.playbackRate = SPEED; } catch { /* a page that will not say */ }
-};
 /** Until one of the page's running animations ends, or `ms` of real time. */
 function anyAnimationEnds(r: Req, ms: number): Promise<void> {
   return new Promise((ok) => {
@@ -157,9 +170,6 @@ export async function stillNow(r: Req, kit: SettleKit, ms = stillCapMs): Promise
   while (r.live() && !kit.stop?.()) {
     // (a CSS fade it waited on: looked at again the moment one of the running ones ends, not at the next beat; 12 Dec run: 90 to 200 ms a fade)
     if (/ is running on /.test(why)) await anyAnimationEnds(r, 60); else await beat(r);
-    // (a transition begun since the last 16 ms tick is put at the page's speed before it is judged, at once: updatePlaybackRate waits a frame to apply; only after a wait on a
-    //  fade, as every beat's getAnimations cost 43 ms of the 12 Dec profile)
-    if (/ is running on /.test(why)) speedNow();
     // (a camera, a tween or a card that is "moving" only advances in a frame: a clock that went to sleep with the flag still up is never asked, and the wait ran to its cap, 40 s on NCPH 3,
     //  12 Dec. A frame of the page's own work is asked for while anything is moving; the figure's picture is left as it stands, draws: 'dom')
     if (why) clock.invalidate('snapshot-still', { draws: 'dom' });

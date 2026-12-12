@@ -4,7 +4,8 @@
 import { labelsShareMs, placementPass } from './ride.ts';
 import { makeMeasure } from './measure.ts';
 import { figurePending } from '../../ui/deck/figure-pending.ts';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { keyGlassLayer } from './key-glass.ts';
 import { reduced } from '../../ui/a11y/motion.ts';
 import { D_SMALL } from '../../ui/motion.ts';
 import { nextItems, settleItems, startItems, type KeyItem, type KeyItems } from './key-items.ts';
@@ -122,7 +123,9 @@ export function LabelLayer() {
   const layer = useRef<HTMLDivElement>(null);
   const probeLayer = useRef<HTMLDivElement>(null);
   const keyHost = useRef<HTMLDivElement>(null);
-  const keyLayer = useRef<HTMLDivElement>(null);
+  const keyLayer = useRef<HTMLDivElement | null>(null);
+  // (the key glass's clip and glide are written on this layer, key-glass.ts)
+  const keyLayerAt = useCallback((el: HTMLDivElement | null) => { keyLayer.current = el; keyGlassLayer(el); }, []);
   const key = useLabels((s) => s.key);
   const lookId = useLookId();
   const lookRef = useRef(lookId); lookRef.current = lookId;
@@ -410,7 +413,7 @@ export function LabelLayer() {
       </div>
       <div ref={probeLayer} className="lb-layer lb-probe-layer" aria-hidden="true" />
       {/* the key has a layer of its own, over the cards: it stands beside the slide pill, joined to it (key-dock.ts), and the labels' layer is under the cards */}
-      <div ref={keyLayer} className="lb-layer lb-key-layer" aria-hidden="true">
+      <div ref={keyLayerAt} className="lb-layer lb-key-layer" aria-hidden="true">
         <div ref={keyHost} className="lb-key-wrap">
           {keyItems.map((it) => <KeyBody key={it.id} model={it.model} vp={vpNow} leaving={it.leaving} />)}
         </div>

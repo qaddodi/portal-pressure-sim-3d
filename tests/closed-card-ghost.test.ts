@@ -168,5 +168,5 @@ test('Reduce Motion: a sheet\'s own Reduce Motion rule is the word for its selec
   const list = (sel: string): string | undefined => lists.get(sel);
   assert.equal(list('html:not([data-noglass]) .deck-ui .dk-bar::before'), 'opacity, inset');
   assert.equal(list('html[data-noglass] .deck-ui .dk-bar::before'), 'inset');
-  assert.equal(list('body'), '--kg-w, --kg-h', 'the key\'s clip goes with the glass');
+  assert.equal(list('.lb-key-layer'), '--kg-w, --kg-h', 'the key\'s clip goes with the glass');
 });

@@ -123,7 +123,8 @@ async function stopProfile(cdp, path, id) {
   const top = (m, k) => [...m].sort((a, b) => b[1] - a[1]).slice(0, k).map(([name, ms]) => `  ${ms.toFixed(1).padStart(7)} ms  ${name}`).join('\n');
   say(`${id}: profile (self time) by function:\n${top(fns, 15)}\n${id}: by file:\n${top(files, 8)}\n${id}: written ${path}`);
 }
-const TRACE_CATS = ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'blink', 'cc', 'gpu', 'viz', 'toplevel', 'v8.execute', 'renderer.scheduler'];
+const TRACE_CATS = ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'blink', 'cc', 'gpu', 'viz', 'toplevel', 'v8.execute', 'renderer.scheduler',
+  'disabled-by-default-devtools.timeline.invalidationTracking'];
 async function startTrace(page) {
   const cdp = await page.context().newCDPSession(page);
   const events = [];
@@ -145,6 +146,15 @@ async function stopTrace({ cdp, events }, path, id) {
     const t0 = events.reduce((m, e) => (e.ts > 0 && e.ts < m ? e.ts : m), Infinity);
     for (const e of mine) lines.push(`  ${name.padEnd(15)} ${((e.ts - t0) / 1000).toFixed(0).padStart(6)} ms  ${(e.dur / 1000).toFixed(1).padStart(7)} ms  ${e.name}`);
   }
+  // (what made the page's styles be worked out again: the invalidation reasons by element, most first; a whole page's styles at every change is ~1,500 elements, 25 to 140 ms each)
+  const why = new Map();
+  for (const e of events) {
+    if (!/InvalidationTracking$/.test(e.name)) continue;
+    const d = e.args?.data ?? {}, key = `${e.name.replace('InvalidationTracking', '')}: ${d.reason ?? d.changedAttribute ?? d.changedClass ?? d.changedId ?? d.changedPseudo ?? d.invalidationSet?.[0] ?? ''} on ${d.nodeName ?? '?'}`;
+    why.set(key, (why.get(key) ?? 0) + 1);
+  }
+  const whyTop = [...why].sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, n]) => `  ${String(n).padStart(5)}  ${k}`).join('\n');
+  say(`${id}: style invalidations, most first:\n${whyTop}`);
   say(`${id}: trace, events over 20 ms by thread:\n${lines.slice(0, 120).join('\n')}\n${id}: written ${path}`);
 }
 export async function takeShot(P, target, o, dir, method) {

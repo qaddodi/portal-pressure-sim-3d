@@ -81,11 +81,13 @@ export function createQuiet<H = number>(env: QuietEnv<H>) {
   let timer: H | null = null, armed = false, offCalm: (() => void) | null = null;
   /** Holds that keep every job that is not rushed from running (the snapshot tool, debug/snapshot: a page being photographed must not start background work that draws). */
   let parked = 0;
+  /** Holds on named jobs only (the snapshot's slide: the hidden microscopy's build, 43 ms of a slide's prepare on 12 Dec, while the slide's own liver prebake still runs). */
+  const parkedTags = new Map<string, number>();
 
   const open = (j: Job, t: number): boolean => {
     if (j.rush) return true;
     if (j.maxWait > 0 && t - j.since >= j.maxWait) return true;
-    return parked === 0 && env.held() === 0 && !env.input.down() && t - env.input.last() >= QUIET_INPUT_MS;
+    return parked === 0 && !parkedTags.get(j.tag) && env.held() === 0 && !env.input.down() && t - env.input.last() >= QUIET_INPUT_MS;
   };
 
   function wake(ms: number): void {
@@ -178,10 +180,16 @@ export function createQuiet<H = number>(env: QuietEnv<H>) {
       };
     },
     /** Keeps every job that is not rushed from running until the returned release is called (once; a second call does nothing). */
-    park(): () => void {
-      parked++;
+    /** Keeps every unrushed job from running, or only the jobs of `tags`, until the returned release is called. */
+    park(tags?: readonly string[]): () => void {
+      if (tags) for (const t of tags) parkedTags.set(t, (parkedTags.get(t) ?? 0) + 1); else parked++;
       let gone = false;
-      return () => { if (gone) return; gone = true; parked--; pump(false); };
+      return () => {
+        if (gone) return;
+        gone = true;
+        if (tags) for (const t of tags) parkedTags.set(t, (parkedTags.get(t) ?? 1) - 1); else parked--;
+        pump(false);
+      };
     },
     stats: (): SlotStat[] => stats.map((s) => ({ ...s, overBy: { ...s.overBy } })),
     /** Test helper. */
@@ -269,7 +277,7 @@ export const whenQuiet = (step: () => boolean, o: QuietOpts<JobTag>): QuietJob =
 /** A job of one step: run `fn` once, in a quiet slot. */
 export const whenQuietOnce = (fn: () => void, o: QuietOpts<JobTag>): QuietJob => whenQuiet(() => { fn(); return true; }, o);
 /** Holds the background slot shut (jobs that are not rushed wait) until the release is called. For the snapshot tool: a page being photographed starts no background work. */
-export const parkBackground = (): (() => void) => browserQuiet().park();
+export const parkBackground = (tags?: readonly JobTag[]): (() => void) => browserQuiet().park(tags);
 /** Slot counters per tag, for ?perf and the audit. */
 export const slotStats = (): SlotStat[] => (shared ? shared.stats() : []);
 /** Jobs of the page's slot not finished yet (the node walk waits for 0). */
