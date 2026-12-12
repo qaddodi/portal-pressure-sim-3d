@@ -28,6 +28,7 @@ import { setShapeBudget, SHAPE_BUDGET_MS } from '../../scene/vessels/shape-track
 import { readUiWalls } from '../../scene/circuit/ui-walls.ts';
 import { lookCapture } from '../look-hook.ts';
 import { renderStats } from '../../clock/render-stats.ts';
+import { tallyDraws } from './draw-tally.ts';
 import { readRect, readMetric } from '../../ui/layout-snap.ts';
 import type { LookChoice } from '../../looks/looks.ts';
 import { SnapshotError, isSlide, isMicro, isBody, type AnyTarget, type Facts, type Target } from './types.ts';
@@ -275,8 +276,10 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
       // (the log times the draw: its own frame's script, then the next frame, which waits for the GPU to finish it; and what the draw built: programs and pictures sent for the
       //  first time are work the GPU does in that draw that could have been done while the page settled)
       const p0 = renderStats()?.programs ?? 0, c0 = clock.nowReal();
+      // (what the draw sent, by object: the draw is most of a slide's time on the software renderer)
+      const tally = tallyDraws(cel.scene);
       clock.setDrawing(true);
-      await whenTags(r, () => lookCapture.draws > d0, () => { clock.invalidate('snapshot-commit'); });
+      await whenTags(r, () => lookCapture.draws > d0, () => { clock.invalidate('snapshot-commit'); }).finally(() => { note(`commit: ${tally()}`); });
       const rs = renderStats(), c1 = clock.nowReal();
       note(`commit: the draw's frame took ${Math.round(c1 - c0)} ms to its tags; programs ${p0} -> ${rs?.programs ?? 0}, `
         + `${rs?.newTextures ?? 0} new picture(s) ${(rs?.uploads ?? []).slice(0, 3).join('; ')}, ${rs?.calls ?? 0} draw calls, ${rs?.triangles ?? 0} triangles`);
