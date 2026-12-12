@@ -26,7 +26,7 @@ import { readRect, readMetric } from '../../ui/layout-snap.ts';
 import type { LookChoice } from '../../looks/looks.ts';
 import { SnapshotError, isSlide, isMicro, isBody, type AnyTarget, type Facts, type Target } from './types.ts';
 import { traceStart, note, awakeWhy, needContext, afterReal, QUIET_MS, QUIET_HOLD_MS, q, boxKey, staleWalls, labelLevels, labelsMoved, canvasOf, whenTags, pausedForSure,
-  fastClock, untilReal, asleep, stillNow, sleepReal } from './host-lib.ts';
+  fastClock, untilReal, asleep, stillNow, sleepReal, noteSlowFrames } from './host-lib.ts';
 import { acceptSlide, modelSlide, finishSlide } from './host-slide.ts';
 import { pageKeys, pageFacts } from './host-keys.ts';
 import { showMicro, finishMicro, microDeadline, MICRO_QUIET_MS } from './host-micro.ts';
@@ -65,7 +65,7 @@ export function createAppHost(): Host {
 
     async accept(t) { if (isSlide(t)) { await acceptSlide(t); note('slide accepted (its talk loaded)'); } },
 
-    async finish(t, r) { needContext('commit'); if (isMicro(t)) finishMicro(t); return isSlide(t) ? finishSlide(t, r) : undefined; },
+    async finish(t, r) { noteSlowFrames(); needContext('commit'); if (isMicro(t)) finishMicro(t); return isSlide(t) ? finishSlide(t, r) : undefined; },
 
     // (a first talk is a set of chunks to fetch and read, and a first Lobule is minutes of building on a software renderer: each has its own longer deadline, the rest keep the default)
     deadline: (t, phase) => {
@@ -86,6 +86,7 @@ export function createAppHost(): Host {
       if (!isMicro(t)) holdDrawing(r); else { drawBack(); clock.setDrawing(true); }
       // (the page's time runs fast for the request: every ease lands in a frame instead of taking its own length in real time; the microscopy builds keep their own pace)
       if (!isMicro(t)) fastClock(r);
+      clock.resetStats();   // (the request's own slow frames are named at its end: noteSlowFrames)
       if (!isSlide(t)) r.onEnd(parkBackground());
       note('reset: drawing held, clock fast');
       if (talkOn() && !isSlide(t)) { leaveTalk(); await sleep(300); }

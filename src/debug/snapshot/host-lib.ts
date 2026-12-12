@@ -176,6 +176,14 @@ export const awakeWhy = (): string => {
   return `the clock is awake (holds: ${list(st.holds)}; asked: ${list(st.asked)}; scene systems moving: ${list(cel.movingSystems)}; timers: ${list(st.timers)})`;
 };
 
+/** The request's slowest frames into its log, in REAL ms (a frame's own numbers are page time, which runs at the clock's scale): what the main thread spent, by system, while the state was
+ *  reached. Read from the clock's own slow-frame list, reset when the request began. */
+export const noteSlowFrames = (n = 6): void => {
+  const k = clock.scale || 1, r1 = (v: number): number => Math.round((v / k) * 10) / 10;
+  const slow = [...clock.stats().slow].sort((a, b) => b.ms - a.ms).slice(0, n);
+  for (const f of slow) note(`slow frame: ${r1(f.ms)} ms work (${(f.top ?? []).slice(0, 4).map(([name, v]) => `${name} ${r1(v)}`).join(', ')})`);
+};
+
 /** The figure's drawing context: lost for good (a GPU reset, the tab's budget, a driver) means nothing more will be drawn, and a picture of the page would be of a figure that is not there. */
 let lost = false;
 export const watchContext = (): void => {
