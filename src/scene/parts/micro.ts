@@ -82,7 +82,13 @@ export const microPart = scenePart<CelScene>()({
   /** The quiet ladder's call (boot/warm.ts rung `welds`) comes here while this scene is the page's. */
   takeWeldCalls(): void { setWeldWanter(() => this.wantWelds()); },
   /** The weld plan came (or is known to be missing): the micro views' preparation goes on, rushed when a dive waits for it. */
-  resumeMicro(): void { if (!this.disposed && !this.microPrimedNow) this.buildMicroIdle(this.heldDive !== null); },
+  resumeMicro(): void {
+    if (this.disposed || this.microPrimedNow) return;
+    // (rushed while a person waits for it: a held dive, or the Lobule or Sinusoid already the view and not primed for it. A slide that lands there directly holds no dive, and its build,
+    //  resumed unrushed when a worker answered, waited behind the snapshot's park of background work: NCPH 3 ran to its settle deadline on dive-ready, its names and the lobule's captions)
+    const shown = this.figureView === 'lobule' || this.figureView === 'sinusoid';
+    this.buildMicroIdle(this.heldDive !== null || (shown && !this.primedFor(this.figureView)));
+  },
   /** One small step of the micro views' preparation; true when everything is built and primed. */
   microStep(): boolean {
     {
