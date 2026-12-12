@@ -231,7 +231,7 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
       const sleepMs = direct ? DIRECT_SLEEP_MS : SLEEP_WAIT_MS;
       for (let i = 0; i < maxLooks && r.live(); i++) {
         if (staleWalls().length) chromeClaims.reread();
-        await asleep(r, sleepMs);
+        await asleep(r, sleepMs, statik);
         if (!statik) await sleepReal(LOOK_MS);
         const now = labelLevels();
         moved = labelsMoved(before, now); before = now;
@@ -239,7 +239,7 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
         if (!staleWalls().length && moved === 0) {
           // THE QUIET BEFORE THE DRAW: everything the scene still eases (the flow's pause, a patient's colours, the reveal) is let run out HERE, with the figure not drawn, so the one draw of
           // the commit is of the landed picture. Before, these ran after the commit with the drawing on: 5 to 12 draws of 0.5 to 1.5 s each in the quiet wait (12 Dec run, varices-burst 7.3 s).
-          await asleep(r, sleepMs);
+          await asleep(r, sleepMs, statik);
           if (!direct && clock.awake && cel.movingSystems.length && !clock.stats().holds.length) {
             throw new SnapshotError('perpetual-motion', 'settle', `${awakeWhy()}: the figure has a part that never comes to rest, so a still of it is one moment of a loop`);
           }

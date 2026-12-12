@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { blocksCapture, pendingWord } from '../src/debug/snapshot/readiness.ts';
 
 test('decorative motion is drawn as it stands', () => {
-  for (const w of ['moving: endo-scope', 'moving: chart:trial, card-rail', 'opacity is running on div.dk-card', 'the camera is moving', 'a live strip is still filling', '']) assert.equal(blocksCapture(w), false, w);
+  for (const w of ['moving: endo-scope', 'moving: chart:trial, card-rail', 'opacity is running on div.dk-card', 'a live strip is still filling', '']) assert.equal(blocksCapture(w), false, w);
 });
 
 test('a patient or a number that has not come blocks it, the 12 Dec TIPS candidacy slide among them', () => {
   for (const w of [
-    "the figure has not reached the slide's state yet (its labels would print the slide before's patient)", 'the model is morphing', 'no card is up yet',
+    "the figure has not reached the slide's state yet (its labels would print the slide before's patient)", 'the model is morphing', 'no card is up yet', 'the camera is moving',
     'a reading on a card is still "…" (its number has not arrived)', 'fonts are loading', 'a card is leaving', 'the Doppler is acquiring',
     'moving: endo-scope; the model is morphing',
   ]) assert.equal(blocksCapture(w), true, w);

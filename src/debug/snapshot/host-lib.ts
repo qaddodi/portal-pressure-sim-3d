@@ -66,9 +66,11 @@ export async function untilReal(r: Req, cond: () => boolean, ms: number): Promis
   while (r.live() && !cond() && clock.nowReal() - t0 < ms) await beat(r);
 }
 /** Until the clock's loop sleeps (no hold, no ask left), on the clock's own word (onAwake), at most `ms` of real time. */
-export function asleep(r: Req, ms: number): Promise<void> {
+export function asleep(r: Req, ms: number, ambientOk = false): Promise<void> {
+  // (only ambient motion left, nothing held: a pool's ripple going round never ends and is no state the picture waits for; the static capture draws it as it stands. 400 ms a wait on a phone, 12 Dec)
+  const rests = (): boolean => ambientOk && cel.ambientOnly && clock.stats().holds.length === 0;
   return new Promise((ok) => {
-    if (!clock.awake) { ok(); return; }
+    if (!clock.awake || rests()) { ok(); return; }
     // (a wait over 30 ms says what kept the loop up when it began: the next fix is named by the log)
     let done = false;
     const t0 = clock.nowReal(), why0 = awakeWhy();
@@ -78,7 +80,9 @@ export function asleep(r: Req, ms: number): Promise<void> {
       if (took > 30) note(`the loop slept after ${Math.round(took)} ms; at the start ${why0}`);
       ok();
     };
-    const off = clock.onAwake((on) => { if (!on) go(); });
+    const off0 = clock.onAwake((on) => { if (!on) go(); });
+    const ambient = ambientOk ? clock.on('tags', () => { if (rests()) { note('only ambient motion is left: drawn as it stands'); go(); } }, 99, { name: 'snapshot-ambient' }) : () => {};
+    const off = (): void => { off0(); ambient(); };
     // (what is still keeping it up a quarter second in: the list at the start is of the frame before)
     const mid = afterReal(250, () => { note(`the loop is still awake after 250 ms: ${awakeWhy()}`); });
     const cancel0 = afterReal(ms, () => { note(`the loop did not sleep in ${ms} ms: ${awakeWhy()}`); go(); });

@@ -2,8 +2,9 @@
 // in 11.5 s with "Working this out for the patient on screen" on its card and counted it taken: a request that lands its state directly drew whatever was still moving, the missing patient
 // with it. Decorative motion (a glide, a fade, a trace that never rests) may be drawn at the moment it stands; DATA that has not come may not. Pure: a Node test drives it.
 
-/** The reasons `arriving` (capture-settle.ts) gives for motion only: the clock's own list of what moves, a CSS animation, the camera's last glide, a strip that is still filling. */
-const DECORATIVE = [/^moving: /, / is running on /, /^the camera is moving/, /^a live strip is still filling/];
+/** The reasons `arriving` (capture-settle.ts) gives for motion only: the clock's own list of what moves, a CSS animation, a strip that is still filling. The CAMERA still gliding is not one of them:
+ *  a picture taken half way along a move is framed wrong, so it is not drawn (the host's direct landing puts the camera at its end; one that did not get there fails and is taken again). */
+const DECORATIVE = [/^moving: /, / is running on /, /^a live strip is still filling/];
 
 /** True when the reason is about data (a patient not reached, a number not in, a card not up, a calculation running): the request must not be drawn, and the picture is failed. */
 export const blocksCapture = (why: string): boolean => {
