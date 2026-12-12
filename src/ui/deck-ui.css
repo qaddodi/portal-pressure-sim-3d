@@ -209,6 +209,8 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, 
 .pz-tight .pz-table.dk-pztable tbody :is(th, td) { padding-block: .14em; }
 .pz-tight .pz-table.dk-pztable thead th { padding-block: .32em; }
 .pz-tight .pz-table.dk-pztable .pz-foot { padding: .32em 1em .4em; }
+/* (and the centred panel's own air goes to the spacing scale's 8 px between its parts and 12 px under them (the clamps give 17.7 and 25 px at 440 x 736), never the lettering: Treatment 18 stood 3.6 px and Encephalopathy 14 19.2 px past their room with the rows already close and the table at its 12 px floor, audit F-4adb5f; about 32 px given back) */
+.pz-panel.pz-tight { gap: var(--sp-2); padding-bottom: var(--sp-3); }
 /* (2D pinned a table's legend to the foot of a table that scrolls; nothing scrolls in a card here, so a pinned legend only ever stood over the rows a clipped card cut off: it follows the last row, A-D1 of capture 3531bdfa) */
 .deck-ui .pz-table .pz-foot { position: static; }
 .pz-table.dk-pztable .tn { margin: 0; line-height: 1.15; overflow-wrap: normal; -webkit-hyphens: manual; hyphens: manual; }

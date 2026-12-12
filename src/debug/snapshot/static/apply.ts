@@ -13,8 +13,9 @@ import type { SlideState } from './compile.ts';
 
 export { setStaticApply, staticApplyOn } from './apply-pos.ts';
 
-/** Sets the pointer to a stop and beat (a null beat is the slide as a link meets it, the presenter's `goto`). True when the pointer then stands there; false leaves the page untouched. */
-export async function applyPos(stop: number, beat: number | null, r: Req): Promise<boolean> {
+/** Sets the pointer to a stop and beat (a null beat is the slide as a link meets it, the presenter's `goto`). True when the pointer then stands there; false leaves the page untouched.
+ *  `written` is called in the same step as the write, before the page has rendered the slide: the page's own sends for the new slide (its saved state for the model) are made by then. */
+export async function applyPos(stop: number, beat: number | null, r: Req, written?: () => void): Promise<boolean> {
   const ui = useUi.getState();
   if (!ui.stops.length) return false;
   const to = beat === null ? goto(ui.stops, stop) : { stop, beat };
@@ -24,6 +25,7 @@ export async function applyPos(stop: number, beat: number | null, r: Req): Promi
     // (the press has reached the page once the cards change, as in host-slide.ts)
     const turned = cardsTurn(r);
     tagged('direct apply', () => useUi.setState({ pos: want, dir: dirTo(ui.pos, want), wallet: resetForSlide(ui.wallet), page: 0, pageCount: 1 }));
+    written?.();
     await turned;
   }
   const p = useUi.getState().pos;

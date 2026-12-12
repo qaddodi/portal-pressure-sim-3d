@@ -23,6 +23,8 @@ let saved: Snap | null = null;
 let pinned: Snap | null = null;
 /** The page has eased to a saved state since the last pin (a beat's own state), or never pinned one: put back again. */
 export const pinStale = (): boolean => saved !== pinned;
+/** The saved state the page last eased to (a new one is a new slide's own moment): a change of it across a write says the page has sent its state for the model. */
+export const savedState = (): unknown => saved;
 let after: ToWorker[] = [];
 /** What the page sent that set or dropped the saved state, newest last (the log says it at each pin: which message the moment came from). */
 const sent: string[] = [];

@@ -64,3 +64,11 @@ test('a tight table card wears pz-tight, and only the visual card', () => {
   assert.equal(wordsClasses('visual', 'table', false), undefined);
   assert.equal(wordsClasses('teach', 'table', false, true), undefined);
 });
+
+// Treatment 18 at 440 x 736 (audit F-4adb5f): the rows were already close, the table at its 12 px floor, and the panel still stood 3.6 px past its room. A tight panel's own air goes to 8 px between its
+// parts and 12 px under them (the clamps give 17.7 and 25 px at 440 x 736; Encephalopathy 14 stood 19.2 px past, 100-slide run 12 Dec), never the lettering.
+test('a tight centred panel takes its own air down to the clamps\' floors, on the panel itself', () => {
+  const css = rd('src/ui/deck-ui.css');
+  assert.match(css, /\.pz-panel\.pz-tight \{ gap: var\(--sp-2\); padding-bottom: var\(--sp-3\); \}/);
+  assert.match(rd('src/ui/styles/app-04-presenter.css'), /\.pz-panel \{[^}]*gap: clamp\(12px,[^}]*padding: clamp\(18px,/, 'the base rule\'s clamps stand above these');
+});

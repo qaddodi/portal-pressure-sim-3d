@@ -1,5 +1,6 @@
 // The snapshot tool's shared shapes (docs/snapshot.md). Pure types: the coordinator, the page's host and the node runner all read them.
 import type { LookView } from '../look-states.ts';
+import type { Req } from './coordinator.ts';
 
 /** One picture asked for: everything that makes the page look the way it should. Every field is checked against the registered lists (targets.ts) before anything moves. */
 export interface Target {
@@ -70,6 +71,11 @@ export interface SnapshotApi {
   /** the page is up and the first figure is drawn */
   ready: Promise<void>;
   prepare(target: AnyTarget): Promise<Ticket>;
+  /** The held request goes on from the state its ticket stands for: `step` changes the page (a press on a control of the slide), the same passes follow, and a NEW ticket of the state is handed back
+   *  (the slide is not opened again). The old ticket is no longer true. Optional for older pages. */
+  again?(ticket: Ticket, step: (r: Req) => Promise<void>): Promise<Ticket>;
+  /** A step on the held page with no new picture (a control put back as it stood). The ticket in hand is no longer true after it. Optional for older pages. */
+  act?(ticket: Ticket, step: (r: Req) => Promise<void>): Promise<void>;
   verify(ticket: Ticket): Verdict;
   release(ticket: Ticket): void;
   /** what the page can say about itself for the run's log (renderer, canvas size, quality switches); never anything a person typed */

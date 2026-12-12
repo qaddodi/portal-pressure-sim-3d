@@ -13,7 +13,7 @@ import { stopsOf } from '../../ui/deck/presenter-machine.ts';
 import { sleep, deckKit } from '../../ui/debug/audit/capture-settle.ts';
 import { needsBackJump } from '../../ui/debug/audit/capture-jump.ts';
 import { pausedForSure, stillNow, untilReal, cardsTurn, note, sleepReal } from './host-lib.ts';
-import { pinModel, pinStale } from './host-pin.ts';
+import { pinModel, pinStale, savedState } from './host-pin.ts';
 import { applyPos } from './static/apply.ts';
 import { tagged, tracePos, guardPos, staleWrites } from './pos-trace.ts';
 import { staticApplyOn } from './static/apply-pos.ts';
@@ -87,8 +87,12 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   }
   const ui = useUi.getState;
   // (the static method's direct apply, off unless asked for: the pointer is set to the stop and beat in one step; when it cannot be, or the page is not there yet, the walk below goes on as ever)
+  // (the model's moment is put back while the page renders the slide, not after: the page's own state for the slide is sent in the step of the write, and the worker's answer and the frame
+  //  that shows it come meanwhile; 22 to 46 ms a slide on the phone, 12 Dec, ran after the render. A state sent later than the write is put back again below, as ever)
+  let early: Promise<string> | null = null;
   if (staticApplyOn()) {
-    const ok = await applyPos(stop, wantBeat, r);
+    const was = savedState();
+    const ok = await applyPos(stop, wantBeat, r, () => { if (savedState() !== was) { early = pinModel(r); early.catch(() => undefined); } });
     if (r.live()) note(ok ? 'direct apply: the stop and beat set in one step' : 'static apply could not reach the slide: walking to it');
   }
   // a slide that opens on its case or question card is met there by a jump forward, on the slide itself by a jump back
@@ -107,7 +111,7 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   }
   if (!r.live()) return;
   note('at the slide');
-  await land(r);
+  await land(r, early);
   // (the pointer put back when something moved it off the slide while the page settled: a stale write is named in the log by pos-trace.ts; the slide is set again and landed, twice at most)
   for (let fix = 0; fix < 2 && r.live() && ui().pos.stop !== stop; fix++) {
     note(`the talk stands at stop ${ui().pos.stop}, not ${stop}: set again (${fix + 1})`);
@@ -138,10 +142,10 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
 
 /** The slide (or beat) comes to rest: the model put on the slide's saved state and paused FIRST, then the page waited for until nothing arrives. The cards print the live model's
  *  readings, so with the model still running they never stop changing: the 12 Dec run of circ-ladder waited the still check's whole 12 s cap for that, pin after. */
-async function land(r: Req): Promise<void> {
+async function land(r: Req, early: Promise<string> | null = null): Promise<void> {
   // (a pin is itself the pause, confirmed: the worker's answer after the restore and run:false, then a frame of that moment with running false. Only with nothing to pin is the pause
-  //  asked and waited for again: a second round trip and frame, 0.25 s, 12 Dec)
-  const pinned = await pinModel(r);
+  //  asked and waited for again: a second round trip and frame, 0.25 s, 12 Dec. The pin the direct apply started while the page rendered is the one waited for here)
+  const pinned = await (early ?? pinModel(r));
   if (!r.live()) return;
   if (!pinned) await pausedForSure(r, 60000);
   note('pinned and paused');

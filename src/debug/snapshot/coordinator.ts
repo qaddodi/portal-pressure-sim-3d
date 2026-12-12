@@ -53,13 +53,14 @@ export const DEFAULT_LIMITS: Limits = { phaseMs: { reset: 8000, model: 60000, ui
 
 export function createCoordinator(host: Host, limits: Limits = DEFAULT_LIMITS) {
   let revision = 0;
-  let owner: { ticket: Ticket | null; ends: (() => void)[]; revision: number } | null = null;
+  interface Owner { ticket: Ticket | null; ends: (() => void)[]; revision: number; req: Req; target: Target }
+  let owner: Owner | null = null;
   const stat: Stats = { draws: 0, phases: {}, revision: 0, busyRejects: 0 };
 
-  const end = (o: NonNullable<typeof owner>) => { for (const f of o.ends.splice(0)) { try { f(); } catch { /* a cleanup that throws never keeps the page held */ } } };
+  const end = (o: Owner) => { for (const f of o.ends.splice(0)) { try { f(); } catch { /* a cleanup that throws never keeps the page held */ } } };
 
   /** Runs one phase with its own deadline. A step that finishes after the deadline finds its request gone (`live()` false) and changes nothing. */
-  async function phase<T>(name: SnapPhase | 'quiet', o: NonNullable<typeof owner>, run: () => Promise<T>, limitOf: SnapPhase = name as SnapPhase, target?: Target): Promise<T> {
+  async function phase<T>(name: SnapPhase | 'quiet', o: Owner, run: () => Promise<T>, limitOf: SnapPhase = name as SnapPhase, target?: Target): Promise<T> {
     const t0 = host.now(), limit = (target && host.deadline?.(target, limitOf)) || limits.phaseMs[limitOf];
     let cancel = (): void => {};
     const timeout = new Promise<never>((_, no) => { cancel = host.after(limit, () => { no(new SnapshotError('timeout', limitOf, `${name} took longer than ${limit} ms`)); }); });
@@ -72,37 +73,68 @@ export function createCoordinator(host: Host, limits: Limits = DEFAULT_LIMITS) {
 
   async function prepare(target: Target): Promise<Ticket> {
     if (owner) { stat.busyRejects++; throw new SnapshotError('busy', 'busy', `the page is held by request ${owner.revision}; release its ticket first`); }
-    const me = { ticket: null as Ticket | null, ends: [] as (() => void)[], revision: ++revision };
+    const rev = ++revision, req: Req = { revision: rev, live: () => owner === me, onEnd: (f) => { me.ends.push(f); } };
+    const me: Owner = { ticket: null, ends: [], revision: rev, req, target };
     owner = me; stat.revision = me.revision; stat.phases = {};
-    const req: Req = { revision: me.revision, live: () => owner === me, onEnd: (f) => { me.ends.push(f); } };
     try {
       await phase('reset', me, async () => { await host.accept?.(target); await host.reset(target, req); }, 'reset', target);
       await phase('model', me, () => host.model(target, req), 'model', target);
       await phase('ui', me, () => host.ui(target, req), 'ui', target);
-      let why = '', converged = false;
-      for (let pass = 0; pass < limits.passes && !converged; pass++) {
-        why = await phase('settle', me, () => host.settle(target, req), 'settle', target);
-        if (why) throw new SnapshotError('not-still', 'settle', `the page was still moving: ${why}`);
-        await phase('commit', me, () => host.commit(target, req), 'commit', target);
-        // (a late label, a font or a panel that moved the room draws again: the ticket would be of a picture that is already gone)
-        converged = !(await phase('quiet', me, () => host.quiet(req), 'commit', target));
-      }
-      if (!converged) throw new SnapshotError('not-converged', 'commit', `the figure kept drawing after ${limits.passes} passes`);
-      if (!req.live()) throw new SnapshotError('cancelled', 'commit', 'the request was replaced');
-      const slide = host.finish ? await host.finish(target, req) : undefined;
-      if (!req.live()) throw new SnapshotError('cancelled', 'commit', 'the request was replaced');
-      const k = host.keys();
-      const ticket: Ticket = { id: target.id, revision: me.revision, draw: host.draws(), ...k, ...(slide ? { slide } : {}) };
-      if (isBody(target)) {
-        if (k.actualView !== target.view) throw new SnapshotError('wrong-view', 'commit', `asked for ${target.view}, the page shows ${k.actualView}`);
-        if (k.actualPreset !== target.preset) throw new SnapshotError('wrong-patient', 'commit', `asked for ${target.preset}, the page shows ${k.actualPreset}`);
-      }
-      me.ticket = ticket; stat.draws = host.draws();
-      return ticket;
+      return await arrive(me, req, target);
     } catch (e) {
       // a failed or timed-out request lets go of the page and of everything it listened to; whatever it was waiting for is cancelled by `live()` going false
       owner = null; end(me); stat.draws = host.draws();
       throw e instanceof SnapshotError ? e : new SnapshotError('failed', 'commit', String((e as Error)?.message ?? e));
+    }
+  }
+
+  /** The passes that end a request: settle, commit and the quiet wait until the figure draws no more, then the page's own word for where it stands and the ticket. Shared by `prepare` and `again`. */
+  async function arrive(me: Owner, req: Req, target: Target): Promise<Ticket> {
+    let why = '', converged = false;
+    for (let pass = 0; pass < limits.passes && !converged; pass++) {
+      why = await phase('settle', me, () => host.settle(target, req), 'settle', target);
+      if (why) throw new SnapshotError('not-still', 'settle', `the page was still moving: ${why}`);
+      await phase('commit', me, () => host.commit(target, req), 'commit', target);
+      // (a late label, a font or a panel that moved the room draws again: the ticket would be of a picture that is already gone)
+      converged = !(await phase('quiet', me, () => host.quiet(req), 'commit', target));
+    }
+    if (!converged) throw new SnapshotError('not-converged', 'commit', `the figure kept drawing after ${limits.passes} passes`);
+    if (!req.live()) throw new SnapshotError('cancelled', 'commit', 'the request was replaced');
+    const slide = host.finish ? await host.finish(target, req) : undefined;
+    if (!req.live()) throw new SnapshotError('cancelled', 'commit', 'the request was replaced');
+    const k = host.keys();
+    const ticket: Ticket = { id: target.id, revision: me.revision, draw: host.draws(), ...k, ...(slide ? { slide } : {}) };
+    if (isBody(target)) {
+      if (k.actualView !== target.view) throw new SnapshotError('wrong-view', 'commit', `asked for ${target.view}, the page shows ${k.actualView}`);
+      if (k.actualPreset !== target.preset) throw new SnapshotError('wrong-patient', 'commit', `asked for ${target.preset}, the page shows ${k.actualPreset}`);
+    }
+    me.ticket = ticket; stat.draws = host.draws();
+    return ticket;
+  }
+
+  /** The held request goes on: `step` changes the page (a press on a control of the slide, as a person's finger does), then the same passes make a NEW ticket of the state it ended on.
+   *  The slide is not opened again, so a state after a press costs the passes only. The old ticket is no longer true (verify refuses it); a failure lets go of the page like a failed prepare. */
+  async function again(ticket: Ticket, step: (r: Req) => Promise<void>): Promise<Ticket> {
+    const me = owner;
+    if (!me || me.revision !== ticket.revision || me.ticket === null) throw new SnapshotError('not-held', 'busy', 'the ticket is not the held one: nothing to go on from');
+    me.ticket = null; stat.phases = {};
+    try {
+      await phase('ui', me, () => step(me.req), 'ui', me.target);
+      return await arrive(me, me.req, me.target);
+    } catch (e) {
+      owner = null; end(me); stat.draws = host.draws();
+      throw e instanceof SnapshotError ? e : new SnapshotError('failed', 'commit', String((e as Error)?.message ?? e));
+    }
+  }
+
+  /** A step on the held page with no new picture: a control put back as it stood, so the next slide starts from the slide as it arrived. The ticket in hand is no longer true after it. */
+  async function act(ticket: Ticket, step: (r: Req) => Promise<void>): Promise<void> {
+    const me = owner;
+    if (!me || me.revision !== ticket.revision) throw new SnapshotError('not-held', 'busy', 'the ticket is not the held one: nothing to act on');
+    me.ticket = null;
+    try { await phase('ui', me, () => step(me.req), 'ui', me.target); } catch (e) {
+      owner = null; end(me);
+      throw e instanceof SnapshotError ? e : new SnapshotError('failed', 'ui', String((e as Error)?.message ?? e));
     }
   }
 
@@ -126,6 +158,6 @@ export function createCoordinator(host: Host, limits: Limits = DEFAULT_LIMITS) {
   }
 
   const stats = (): Stats => ({ ...stat, phases: { ...stat.phases }, draws: host.draws() });
-  return { prepare, verify, release, stats, facts: () => host.facts(), get busy(): boolean { return owner !== null; }, PHASES };
+  return { prepare, again, act, verify, release, stats, facts: () => host.facts(), get busy(): boolean { return owner !== null; }, PHASES };
 }
 export type Coordinator = ReturnType<typeof createCoordinator>;

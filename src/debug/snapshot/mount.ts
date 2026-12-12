@@ -58,6 +58,8 @@ export function createSnapshotApi(o: { liveDraw?: boolean; direct?: boolean } = 
       // (output ids are unique per run, which the runner checks over the whole list before a browser starts; a warm page takes the same id again for a retake)
       return co.prepare(checkAny(target));
     },
+    again: (ticket, step) => co.again(ticket, step),
+    act: (ticket, step) => co.act(ticket, step),
     verify: (ticket) => co.verify(ticket),
     release: (ticket) => { co.release(ticket); },
     facts: () => co.facts(),
