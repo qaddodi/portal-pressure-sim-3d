@@ -232,3 +232,17 @@ test('a swipe that commits a slide change does not ease the leaving cards back f
   const layer = readFileSync(new URL('../src/ui/cards/CardLayer.tsx', import.meta.url), 'utf8');
   assert.match(layer, /leaves: \(m\) =>/);
 });
+
+test('a frame that holds the whole way out sends the new cards in with what is left of it, not a frame later (the snapshot\'s fast clock, 12 Dec)', () => {
+  let t = 1000, cb: ((t: number) => void) | null = null;
+  const clock = createClock({ raf: (f) => { cb = f; return 1; }, cancel: () => { cb = null; }, now: () => t });
+  const rail = createRail(clock);
+  const tick = (ms: number) => { t += ms; const f = cb; cb = null; f?.(t); };
+  clock.setScale(100);   // (the snapshot's page time: a 16 ms frame counts 1.6 s of motion, more than the way out and the way in together)
+  const out = [el()], inn = [el()];
+  rail.leave(out, { dir: 1, dist: 400 });
+  rail.enter(inn, { dir: 1 });
+  tick(16); tick(16);
+  assert.equal(out[0]!.v.opacity, '0', 'the old card is out');
+  assert.equal(inn[0]!.v.transform, undefined, 'and the new one is in, in the same frame');
+});
