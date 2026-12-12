@@ -152,10 +152,10 @@ const DECK_DATA: CopiedDeck = {
    "line": "The thrombus is prehepatic, so the wedged and free hepatic venous pressures (WHVP, FHVP) stay normal and the HVPG is {hvpg}; the PPG of {ppg} shows the resistance.",
    "notes": "The WHVP reflects sinusoidal pressure, downstream of the thrombus, however high the portal venous pressure. The PPG needs direct portal vein pressure measurement (transhepatic, at TIPS, or by EUS). In practice the diagnosis is made on imaging, and a hemodynamic study is rarely needed. A normal HVPG with varices indicates that the resistance is not sinusoidal.",
    "ask": [
-    "Varices, splenomegaly and an HVPG of 3 mmHg. What does the HVPG tell you?",
+    "Varices, splenomegaly and a normal HVPG. What does the HVPG tell you?",
     "The resistance is not sinusoidal: look upstream, in the portal vein (prehepatic) or the portal tracts (presinusoidal)."
    ],
-   "question": "Varices, splenomegaly and an HVPG of 3 mmHg. What does the HVPG tell you?"
+   "question": "Varices, splenomegaly and a normal HVPG. What does the HVPG tell you?"
   },
   {
    "id": "anticoag",
@@ -242,7 +242,7 @@ const DECK_DATA: CopiedDeck = {
     "PVT with no reversible and no permanent risk factor found. What does Baveno VIII Fig. 5 offer?",
     "A lower-dose DOAC can be considered for the long term (weak recommendation). Stopping is considered only after a reversible factor has resolved. The same lower-dose option applies to a permanent factor that is not major, such as an isolated heterozygous factor V Leiden."
    ],
-   "question": "At 3 months the vein is fully recanalized and the OCP has been stopped, but she is homozygous for factor V Leiden. Can anticoagulation be stopped?"
+   "question": "At 6 months the vein is fully recanalized and the OCP has been stopped, but she is homozygous for factor V Leiden. Can anticoagulation be stopped?"
   },
   {
    "id": "cavernoma",
