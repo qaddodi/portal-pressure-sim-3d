@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { dirname, resolve } from 'node:path';
+import { dirname, resolve, join } from 'node:path';
 import { parseArgs, deviceOf, summary, sha, ms1, writeAtomic, sameStateReasons, contactSheet, runCounts, countsLine } from './snapshot-lib.mjs';
 import { setOf } from './snapshot-manifest.ts';
 import { checkAll } from '../src/debug/snapshot/targets.ts';
@@ -99,6 +99,30 @@ async function grab(P, method) {
 }
 
 /** One target, start to end: prepare, screenshot, verify, write, release. Returns the shot's record; a picture is written only when the page vouched for it. */
+async function startProfile(page) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 }); await cdp.send('Profiler.start');
+  return cdp;
+}
+/** The profile written whole, and the 15 functions and 8 files with the most self time printed (ms, from the samples' own time stamps). */
+async function stopProfile(cdp, path, id) {
+  const { profile } = await cdp.send('Profiler.stop');
+  await cdp.detach().catch(() => undefined);
+  writeFileSync(path, JSON.stringify(profile));
+  const self = new Map(), byId = new Map(profile.nodes.map((n) => [n.id, n]));
+  for (let i = 0; i < profile.samples.length; i++) {
+    const n = byId.get(profile.samples[i]), dt = (profile.timeDeltas[i + 1] ?? 0) / 1000;
+    if (n) self.set(n.id, (self.get(n.id) ?? 0) + dt);
+  }
+  const fns = new Map(), files = new Map();
+  for (const [nid, ms] of self) {
+    const f = byId.get(nid).callFrame, file = (f.url || '(' + f.functionName + ')').replace(/^.*\/(src|node_modules|@fs)\//, '$1/').replace(/\?.*$/, '');
+    const key = `${f.functionName || '(anonymous)'} ${file}:${f.lineNumber + 1}`;
+    fns.set(key, (fns.get(key) ?? 0) + ms); files.set(file, (files.get(file) ?? 0) + ms);
+  }
+  const top = (m, k) => [...m].sort((a, b) => b[1] - a[1]).slice(0, k).map(([name, ms]) => `  ${ms.toFixed(1).padStart(7)} ms  ${name}`).join('\n');
+  say(`${id}: profile (self time) by function:\n${top(fns, 15)}\n${id}: by file:\n${top(files, 8)}\n${id}: written ${path}`);
+}
 export async function takeShot(P, target, o, dir, method) {
   const id = target?.id ?? 'invalid';
   const rec = { id, target, ok: false, reason: '', timings: {}, ticket: null, bytes: 0, sha: '', draws: {} };
@@ -111,9 +135,12 @@ export async function takeShot(P, target, o, dir, method) {
   // (a page that does not answer is closed by the watchdog and the shot is a named failure, never a hang)
   let lastTrace = null;
   const readLast = async () => { lastTrace = await P.page.evaluate(() => ({ trace: window.__snapshot.trace(), stats: window.__snapshot.stats() })); };
+  // (--profile: the main thread's CPU profile over the prepare, with the functions and files that took the most of it printed; the .cpuprofile opens in Chrome's DevTools)
+  const prof = o.profile ? await startProfile(P.page) : null;
   const prep = await guarded(P.page, cap, `prepare ${id}`, () => call(P.page, (x) => window.__snapshot.prepare(x), target), readLast)
     .catch((e) => ({ ok: false, code: 'runner-timeout', phase: 'runner', message: String(e.message ?? e) })).finally(() => clearInterval(ticker));
   rec.timings.prepareMs = ms1(t() - tp);
+  if (prof) await stopProfile(prof, join(dir, `${id}.cpuprofile`), id);
   // (the figure draws the prepare cost: each is half a second to a second and a half on the software renderer)
   rec.sceneDraws = ((await call(P.page, () => window.__snapshot.stats()).catch(() => null))?.v?.draws ?? s0.draws) - s0.draws;
   rec.trace = await P.page.evaluate(() => window.__snapshot.trace()).catch(() => lastTrace?.trace ?? []);
