@@ -16,11 +16,20 @@ export async function dropThisCopy(): Promise<void> {
   await Promise.all(jobs);
 }
 
+/** What loading the newest build is made of; a test hands in its own. */
+export interface NewestDeps { drop(): Promise<void>; reload(): Promise<void>; after(fn: () => void, ms: number): unknown; cancel(h: unknown): void }
+const realDeps: NewestDeps = { drop: dropThisCopy, reload: reloadKeepingState, after: (fn, ms) => clock.after(fn, ms), cancel: (h) => { clock.cancel(h as Parameters<typeof clock.cancel>[0]); } };
+
 /**
  * Load the newest build, which an installed home-screen app has no other way to do: drop this copy, then reload onto the address of what is on the screen. The one path the build pill and
- * Settings › Diagnostics › Update now both take. A copy that is slow to drop is not waited on for more than 3 s.
+ * Settings › Diagnostics › Update now both take. A copy that is slow to drop is not waited on for more than 3 s. The page is reloaded ONCE: whichever comes first, the cleanup or the 3 s, goes
+ * (the cleanup finishing after the deadline used to reload a second time, 12 Dec 2026 outside review M5), and the returned promise settles then, never left waiting on a cleanup that does not end.
  */
-export function loadNewestBuild(): Promise<void> {
-  const t = clock.after(() => { void reloadKeepingState(); }, 3000);
-  return dropThisCopy().catch(() => undefined).then(() => { clock.cancel(t); return reloadKeepingState(); });
+export function loadNewestBuild(d: NewestDeps = realDeps): Promise<void> {
+  return new Promise<void>((done) => {
+    let went = false;
+    const go = (): void => { if (went) return; went = true; d.cancel(t); void d.reload().then(done, done); };
+    const t = d.after(go, 3000);
+    d.drop().catch(() => undefined).then(go);
+  });
 }

@@ -20,11 +20,15 @@ function write(list) {
   return list;
 }
 /** Save the patient for family f at settings p (and its steps, in order), made from `readings`; the newest first, the oldest dropped past YOURS_MAX. Returns { list, rec }.
- *  @param {string} f @param {any} p @param {any} readings @param {unknown} [steps] */
-export function saveYours(f, p, readings, steps = null) {
+ *  `refuseFull` (a shared link's patient, 12 Dec 2026 outside review H1): a patient this device does not hold is NOT saved when the list is full, so no saved patient and its readings are pushed out
+ *  by a link; the list is read again here, so another tab's save a moment ago counts. Then { list, rec: null, full: true }.
+ *  @param {string} f @param {any} p @param {any} readings @param {unknown} [steps] @param {boolean} [refuseFull] */
+export function saveYours(f, p, readings, steps = null, refuseFull = false) {
   const rec = yoursRecord(f, p, readings, undefined, steps);   // (steps: what happened after the family made the patient, engine yours.js; null for none; undefined: now)
-  if (!rec) return { list: readYours(), rec: null };
-  const list = [rec, ...readYours().filter((r) => r.id !== rec.id)].slice(0, YOURS_MAX);
+  const held = readYours();
+  if (!rec) return { list: held, rec: null };
+  if (refuseFull && held.length >= YOURS_MAX && !held.some((r) => r.id === rec.id)) return { list: held, rec: null, full: true };
+  const list = [rec, ...held.filter((r) => r.id !== rec.id)].slice(0, YOURS_MAX);
   return { list: write(list), rec };
 }
 /** Forget one saved patient. Returns the list that is left. */

@@ -81,7 +81,8 @@ const door = (): Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null => {
 function askFill(sw: ServiceWorker | null): void {
   if (!sw) return;
   const ch = new MessageChannel();
-  ch.port1.onmessage = () => stamp('fill');
+  // (only a complete fill is stamped: the worker answers 'filled' when every file is held and 'partial' when some could not be, 12 Dec 2026 outside review M4)
+  ch.port1.onmessage = ({ data }) => { if (data === 'filled') stamp('fill'); ch.port1.close(); };
   try { sw.postMessage('pps:fill', [ch.port2]); } catch { /* (no answer: the timeline reads "–") */ }
 }
 export function offerReload(say = useShell.getState().say, retry = (fn: () => void) => { clock.after(fn, RETRY_MS); }): void {

@@ -26,6 +26,9 @@ const landing = makeLanding({
 const keyOf = (): string => { const s = useUi.getState(); return s.stops.length ? `${s.nonce}:${s.pos.stop}:${s.pos.beat}` : ''; };
 const restart = (): void => { const k = keyOf(); if (k) landing.begin(k); else landing.stop(); };
 
+/** The slide on show, without its beat (a talk's settings for a slide stay with it through its beats); empty while the talk has no stops yet. */
+export const slideKey = (): string => { const s = useUi.getState(); return s.stops.length ? `${s.nonce}:${s.pos.stop}` : ''; };
+
 /** Whether the position on show has landed: its camera is still and its cards are in. */
 export function slideLanded(): boolean { const k = keyOf(); if (!k) return false; landing.ensure(k); return landing.landed; }
 /** `fn` runs each time a position lands (not for one already landed: ask `slideLanded()` first). The remover. */

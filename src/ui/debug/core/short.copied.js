@@ -10,11 +10,15 @@ export const SHORT_MAX = 1800;
 /** The longest percent-encoded body a mailto link carries (the subject and address come on top; a few mail apps refuse links near 2,000 characters, most take far more). */
 export const MAILTO_MAX = 6000;
 
+/** `text` with every unpaired UTF-16 surrogate made U+FFFD: a half of an emoji cannot be percent-encoded (encodeURIComponent throws on it), so a draft is never built from one (12 Dec 2026 outside review L2). */
+export const wellFormed = (text) => String(text ?? '').replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g, (c) => (c.length === 2 ? c : '\uFFFD'));
+
 /** `text` cut to at most `max` characters, at the last line break or space before the cut, with an ellipsis when something went. */
 export function cutAt(text, max) {
   const s = String(text ?? '');
   if (s.length <= max) return s;
-  const head = s.slice(0, Math.max(0, max - 1));
+  // (a cut between the two halves of a character drops the first half: cutting must never leave one alone)
+  const head = s.slice(0, Math.max(0, max - 1)).replace(/[\uD800-\uDBFF]$/, '');
   const at = Math.max(head.lastIndexOf('\n'), head.lastIndexOf(' '));
   return `${(at > max * 0.5 ? head.slice(0, at) : head).trimEnd()}…`;
 }
@@ -44,6 +48,7 @@ const enc = (s) => encodeURIComponent(s).length;
 /** The mailto body: `base` (what the draft always had) then `extra` (the short report), within `maxEncoded` percent-encoded characters. `extra` goes first when over; `base` only when it alone is too long. */
 export function fitMailto(base, extra = '', { maxEncoded = MAILTO_MAX } = {}) {
   const join = (b, x) => (x ? `${b}\n\n${x}` : b);
+  base = wellFormed(base); extra = wellFormed(extra);
   let body = join(base, extra);
   if (enc(body) <= maxEncoded) return body;
   // (percent-encoding makes a character up to 9 bytes; cut by halving the overshoot until it fits)

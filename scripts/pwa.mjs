@@ -106,15 +106,18 @@ const lowData = () => { const c = self.navigator && self.navigator.connection; r
 // (A file whose name carries no hash (the page, the manifest, the data) is asked past the HTTP cache: the host lets a browser keep it ten minutes, and the page held at install was an old one.)
 const hashed = (url) => url.includes("/assets/");
 const pull = async (url) => { let res; for (let i = 0; i < 4; i++) { try { res = await fetch(url, i ? { cache: 'reload' } : hashed(url) ? undefined : { cache: 'no-cache' }); if (res.status < 400) return res; } catch (err) { if (i === 3) throw err; } await new Promise((r) => setTimeout(r, 400 * 2 ** i)); } return res; };
-// Put one file in this build's cache unless it is there. \`must\`: a failure stops the install; otherwise it is left for the next fill.
+// Put one file in this build's cache unless it is there. \`must\`: a failure stops the install; otherwise it is left for the next fill. True when the file is held now.
 const hold = async (c, f, must) => {
   const url = href(f);
-  if (await c.match(url)) return;
-  try { const res = await pull(url); if (res.status !== 200) throw new Error('sw: ' + f + ' ' + res.status); await c.put(url, res); }
-  catch (err) { if (must) throw err; }
+  if (await c.match(url)) return true;
+  try { const res = await pull(url); if (res.status !== 200) throw new Error('sw: ' + f + ' ' + res.status); await c.put(url, res); return true; }
+  catch (err) { if (must) throw err; return false; }
 };
-// In list order, a few at a time: what the app needs first is held first.
-const holdAll = async (list, must) => { const c = await caches.open(NAME); let i = 0; const lane = async () => { while (i < list.length) await hold(c, list[i++], must); }; await Promise.all([lane(), lane(), lane(), lane()]); };
+// In list order, a few at a time: what the app needs first is held first. Answers how many files could not be held (a file that fails does not stop the ones after it).
+const holdAll = async (list, must) => { const c = await caches.open(NAME); let i = 0, failed = 0; const lane = async () => { while (i < list.length) { if (!(await hold(c, list[i++], must))) failed++; } }; await Promise.all([lane(), lane(), lane(), lane()]); return failed; };
+// One fill of the parts opened later at a time, whoever asks (two tabs asking together used to fetch every missing file twice). It answers 'filled' only when every file is held, else 'partial'.
+let filling;
+const fillOnce = () => (filling ??= holdAll(LATER, false).then((n) => (n === 0 ? 'filled' : 'partial'), () => 'partial').finally(() => { filling = undefined; }));
 
 self.addEventListener('install', (e) => { e.waitUntil(holdAll(BOOT, true).then(() => self.skipWaiting())); });
 
@@ -149,7 +152,7 @@ self.addEventListener('activate', (e) => {
 // 'pps:fill': the page is quiet, hold the parts opened later. 'pps:files': which files this build holds (the page tells an update that changed its files from one it already runs).
 self.addEventListener('message', (e) => {
   if (e.data === 'pps:files' && e.ports[0]) e.ports[0].postMessage(BOOT.concat(LATER));
-  else if (e.data === 'pps:fill' && !lowData()) e.waitUntil(holdAll(LATER, false).catch(() => {}).then(() => e.ports[0]?.postMessage('filled')));
+  else if (e.data === 'pps:fill' && !lowData()) e.waitUntil(fillOnce().then((r) => e.ports[0]?.postMessage(r)));
 });
 
 // This build's copy, else (when older is true) the copy of the build before it (an older tab asks for its own hashed files, which the server no longer has). Only this scope's caches.

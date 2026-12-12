@@ -34,6 +34,20 @@ export function commandOf(m, sid) {
 /** Whether a message from the talk is one this notes window follows. */
 export const fromTalk = (m, sid) => !!m && typeof m === 'object' && m.v === PROTOCOL && m.sid === sid && ['state', 'end', 'beat'].includes(m.t);
 
+/** Whether a talk's `state` message has every field the notes window reads, of the right kind (12 Dec 2026 outside review M8): a message from a talk tab of another build, or a damaged one, is not shown
+ *  and changes nothing (the window keeps its last notes and its heartbeat). Only the fields the window uses are checked; extra ones ride along unread. */
+export const stateOk = (m) => {
+  const str = (x) => typeof x === 'string';
+  const isInt = Number.isInteger;
+  return !!m && m.t === 'state' && !!m.deck && typeof m.deck === 'object' && str(m.deck.title) && isInt(m.deck.n) && m.deck.n > 0
+    && (m.deck.minutes == null || Number.isFinite(m.deck.minutes))
+    && isInt(m.i) && m.i >= 0 && m.i < m.deck.n && isInt(m.beat) && isInt(m.beats) && m.beat >= 0 && m.beat < m.beats
+    && !!m.cur && typeof m.cur === 'object' && str(m.cur.title) && (m.cur.say == null || str(m.cur.say))
+    && (m.cur.ask == null || (Array.isArray(m.cur.ask) && str(m.cur.ask[0])))
+    && (m.next == null || (typeof m.next === 'object' && str(m.next.title)))
+    && Number.isFinite(m.talk0);
+};
+
 // (A slide's words as plain text: the markup of its terms and values ([label](term), {term}, **bold**) comes off.)
 export const plain = (t) => String(t ?? '').replace(/\[([^\]]+)\]\([\w:]+\)/g, '$1').replace(/\{([^}]+)\}/g, '$1').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
 

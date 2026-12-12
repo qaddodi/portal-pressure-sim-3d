@@ -3,7 +3,7 @@
 // before 9 Dec, and every `?script=` one, still opens as it did.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { shareUrl, readShare, sharedParams, sharePayload, shortPayload, paramsDiff, applyDiff, FIGURE_BASE, type ShareNow } from '../src/ui/shell/share.ts';
+import { shareUrl, readShare, sharedParams, sharePayload, shortPayload, paramsDiff, applyDiff, FIGURE_BASE, MAX_SHARE_CHARS, type ShareNow } from '../src/ui/shell/share.ts';
 import { encodeShare, parseShare } from '../src/ui/deck/from2d/share-link.js';
 import { PRESETS, defaultParams, sanitizeParamsReport } from '../src/engine/hales/portal/scenario.js';
 import { FIGURE_FLAGS } from '../src/ui/debug/packet/state.ts';
@@ -107,11 +107,26 @@ test('a link made before 9 Dec (the long form, whole settings) still opens exact
 
 test('a link anyone can edit: no prototype keys, no deep or endless paths, an unknown preset says so', () => {
   const code = (o: unknown) => `#s=${encodeShare(o)}`;
-  const hostile = readShare(code({ v: 2, p: 'healthy', d: { '__proto__.polluted': 1, 'constructor.prototype.x': 1, 'a.b.c.d.e.f.g.h.i': 1, '': 1, 'tips.on': true } }), IDS)!;
+  // (12 Dec 2026 outside review M7: a diff with a path the reader cannot place is not read at all, it is no longer trimmed and opened as a patient the link did not name)
+  for (const bad of ['__proto__.polluted', 'constructor.prototype.x', 'a.b.c.d.e.f.g.h.i', '']) assert.equal(readShare(code({ v: 2, p: 'healthy', d: { [bad]: 1, 'tips.on': true } }), IDS), null, `path "${bad}"`);
   assert.equal(({} as Record<string, unknown>).polluted, undefined);
-  assert.equal((hostile.params as Record<string, any>).tips.on, true);
+  assert.equal((readShare(code({ v: 2, p: 'healthy', d: { 'tips.on': true } }), IDS)!.params as Record<string, any>).tips.on, true);
+  assert.equal(readShare(code({ v: 2, p: 'healthy', d: Object.fromEntries(Array.from({ length: 401 }, (_, i) => [`k${i}`, 1])) }), IDS), null, 'more settings than a link ever names');
   assert.equal(readShare(code({ v: 2, p: 'not-a-patient', d: { 'tips.on': true } }), IDS)!.missing, 'not-a-patient');
-  assert.equal(readShare(code({ v: 2, d: {} }), IDS)!.preset, 'healthy');
+  assert.equal(readShare(code({ v: 2, d: {} }), IDS), null, 'a short code with no patient is no link');
+  assert.equal(readShare(code({ v: 2, p: '' }), IDS), null);
+  assert.equal(readShare(code({ v: 2, p: 'healthy', d: 'x' }), IDS), null, 'a diff that is not an object');
   assert.deepEqual(paramsDiff({ a: { b: 1, c: 2 }, z: 1 }, { a: { b: 1 }, z: 1 }), { a: { b: 1 } }, 'a setting taken away names the whole group');
   assert.deepEqual(applyDiff({ a: { b: 1 } }, { 'a.b': 2, 'a.c.d': 3 }), { a: { b: 2, c: { d: 3 } } });
+});
+
+test('a link that says nothing is not a link: empty, meaningless and oversized codes are not read (12 Dec outside review, M7)', () => {
+  const code = (o: unknown) => `#s=${encodeShare(o)}`;
+  for (const o of [{}, { v: 1 }, { zzz: 1 }, { v: 2 }]) assert.equal(readShare(code(o), IDS), null, JSON.stringify(o));
+  assert.ok(readShare(code({ v: 1, preset: 'healthy' }), IDS), 'a link that names a patient still opens');
+  assert.equal(readShare(code({ v: 2, p: 'healthy', d: {}, junk: 'x'.repeat(100000) }), IDS), null, 'a 100,000-character extra is not read in full');
+  // the longest link the app itself can make fits under the limit, with room (the measured worst case is 29,456 characters)
+  const big = { v: 1, preset: 'healthy', params: { junk: Object.fromEntries(Array.from({ length: 1500 }, (_, i) => [`edge${i}`, 0.5])) } };
+  assert.ok(encodeShare(big).length < MAX_SHARE_CHARS, `${encodeShare(big).length} chars is under the limit`);
+  assert.ok(readShare(code(big), IDS), 'a large but real link reads');
 });

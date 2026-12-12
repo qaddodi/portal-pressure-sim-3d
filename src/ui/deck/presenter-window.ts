@@ -1,7 +1,7 @@
 // The Presenter view's window: ?presenter-view=<session> on the app's own page. Text only (no figure, no GL context). Prompter C1 (owner, 1 Dec 2026; docs/approved/presenter-view.md): on a dark page,
 // the slide number and the pace against the talk's planned length, the talk clock, the line to say very large, the question when it is asked aloud, and the next slide's title. It follows the talk
 // over a BroadcastChannel (from2d/presenter-view.js); its keys go back to the talk (no buttons on screen). Closing either window leaves the other working.
-import { VIEW_QUERY, PROTOCOL, STALE_MS, channelOf, validSession, fromTalk } from './from2d/presenter-view.js';
+import { VIEW_QUERY, PROTOCOL, STALE_MS, channelOf, validSession, fromTalk, stateOk } from './from2d/presenter-view.js';
 import { keepAwake } from './from2d/wake-lock.js';
 import { applyLook, resolveLook, LOOKS } from '../../looks/looks.ts';
 import { useSettings } from '../../state/settings.ts';
@@ -73,7 +73,8 @@ export function run(): void {
   const root = el('div', 'pv'), ch = ok && typeof BroadcastChannel === 'function' ? new BroadcastChannel(channelOf(sid)) : null;
   document.head.append(el('style', '', CSS)); document.getElementById('root')?.replaceChildren(root);
   const talk = el('output'), where = el('span'), mid = el('div', 'pv-mid'), bot = el('div', 'pv-bot'), top = el('div', 'pv-top');
-  top.append(where, talk); top.setAttribute('role', 'status');
+  // (what a screen reader announces is the slide change, "3 of 20 · behind"; the clock is a timer it does not announce, and is written only when its text changes: 12 Dec 2026 outside review L4)
+  top.append(where, talk); where.setAttribute('role', 'status'); talk.setAttribute('role', 'timer'); talk.setAttribute('aria-live', 'off');
   root.append(top, mid, bot);
   let st: State | null = null, seen = 0, live = false, shown = '', drawn = '';
   const sendKey = (e: KeyboardEvent) => {
@@ -90,7 +91,8 @@ export function run(): void {
   // (the top line: where the talk is and, for a talk with a length, how it stands against the plan; the pace word is the only thing in the window that changes by itself)
   const tick = () => {
     const now = Date.now();
-    talk.textContent = st ? mmss(now - st.talk0) : '0:00';
+    const clockText = st ? mmss(now - st.talk0) : '0:00';
+    if (talk.textContent !== clockText) talk.textContent = clockText;
     const p = st ? paceOf(now - st.talk0, st.i, st.deck.n, st.deck.minutes ?? 0) : null, text = st ? `${st.i + 1} of ${st.deck.n}|${p ?? ''}` : '';
     if (where.dataset.text === text) return;
     where.dataset.text = text;
@@ -128,6 +130,7 @@ export function run(): void {
   if (ch) ch.onmessage = (e) => {
     const m = e.data;
     if (!fromTalk(m, sid)) return;
+    if (m.t === 'state' && !stateOk(m)) return;   // (a state the window cannot show is no sign of life either: the last notes and the heartbeat stay as they were)
     seen = Date.now(); if (!live) status();
     if (m.t === 'state') { st = m; paint(); } else if (m.t === 'end') { st = null; paint(); }
   };

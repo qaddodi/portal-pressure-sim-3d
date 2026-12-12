@@ -48,18 +48,20 @@ export interface Shared {
   /** the talk and slide the link was made in (slide from 0, as a deep link's): a link made in a talk opens the talk at that slide, with the settings the learner had */
   talk?: { id: string; slide: number; slideId?: string } }
 export interface ShareDeps {
-  /** Load a patient; false when the load failed or another patient was asked for meanwhile (then nothing of the link is applied). */
-  loadPatient(id: string): Promise<boolean>;
+  /** Load a patient; false when the load failed or another patient was asked for meanwhile (then nothing of the link is applied). `isCurrent` is the link's own navigation ticket
+   *  (patients/navigation.ts): a load whose ticket has been overtaken does nothing. */
+  loadPatient(id: string, o?: { isCurrent?: () => boolean }): Promise<boolean>;
   currentParams(): unknown;
-  /** Save a link's patient made from readings on this device (its recipe only) and tell the engine; the patient's id, or null when the model cannot make it. */
-  adoptYours?(y: YoursRecipe): Promise<string | null>;
+  /** Save a link's patient made from readings on this device (its recipe only) and tell the engine; the patient's id, null when the model cannot make it, or false when the device's
+   *  list of saved patients is full (nothing is saved, nothing of the link opens: 12 Dec 2026 outside review H1). */
+  adoptYours?(y: YoursRecipe): Promise<string | null | false>;
   /** Put the link's settings on the loaded patient (settled, and not a change to undo). */
   setParams(params: unknown): void;
   view(): ViewId;
   goToView(v: ViewId): void;
   select(sel: Sel): void;
-  /** Put the hand's view back once the figure has landed. */
-  setCamera(cam: Cam, from?: { w: number; h: number }): void;
+  /** Put the hand's view back once the figure has landed (and the link's ticket is still the newest: an overtaken one never moves the camera). */
+  setCamera(cam: Cam, from?: { w: number; h: number }, isCurrent?: () => boolean): void;
   say(text: string, tone?: 'info' | 'bad'): void;
   /** Put the lens, the label level and the figure's switches back (N4); absent in an app that has none. */
   setFigure?(fig: FigureExtras): void;
@@ -73,6 +75,8 @@ export const SHARE_WORDS = {
   unread: 'This link didn’t open, so you’re on the healthy patient.',
   unreadOpen: 'This link didn’t open.',
   missing: (id: string) => `This link asks for a patient this version doesn’t have (“${id}”). Its settings are shown on the healthy patient.`,
+  /** the device holds as many saved patients as it can (12): the link's patient is not saved over one of them */
+  listFull: 'Saved patients are full, so this link didn’t open. Remove one in Patients, then open the link again.',
   fromYours: 'This link was made from someone’s own readings, which stay on their device. You’re seeing its settings on the healthy patient.',
   /** n settings the model held to their range; never their internal names ("tips.d"), which mean nothing on screen (4 Dec review E-14) */
   clamped: (n: number) => (n === 1 ? 'One setting in this link was out of range, so it’s been set to the nearest allowed value.'
@@ -136,6 +140,16 @@ export function sharePayload(now: ShareNow): Record<string, unknown> {
 // `{ v: 2, p: preset, d: { 'tips.on': true }, w: 'circuit', s: pick, t: [talk, slide, slide id], f: figure, x: view, camera, tool }`; a link of the long form (v 1) opens as before.
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const UNSAFE = new Set(['__proto__', 'constructor', 'prototype']);
+/** The longest code a link may carry (12 Dec 2026 outside review, M7). Measured: the long form of a settings tree with every one of the model's 218 vessels occluded, narrowed and clotted, 20 custom shunts,
+ *  every figure switch and a saved patient with eight steps is 29,456 characters, and the plain default tree is 1,315; the short form is a few hundred. Past this a code is not a link the app made. */
+export const MAX_SHARE_CHARS = 40000;
+/** The most settings a short code's diff names, the deepest a path may go, and what a path may not hold: the one rule the reader and the writer share. */
+const DIFF_MAX = 400, DIFF_DEPTH = 8;
+const diffPath = (path: string): string[] | null => { const keys = path.split('.'); return keys.length > DIFF_DEPTH || keys.some((k) => !k || UNSAFE.has(k)) ? null : keys; };
+/** Whether a short code's diff is one the reader can lay on a preset as a whole: an object of at most DIFF_MAX settings, each at a path the rule accepts. Never trimmed: a diff with something it cannot place is not read. */
+const diffOk = (d: unknown): boolean => d === undefined || (isObj(d) && Object.keys(d).length <= DIFF_MAX && Object.keys(d).every((k) => diffPath(k) !== null));
+/** The keys a link's payload may carry (the long form's, the short code's, and the talk's); a payload with none of them is not a link. */
+const LINK_KEYS = ['preset', 'params', 'view', 'sel', 'x', 'y', 'talk', 'p', 'd', 'w', 's', 't', 'f'];
 /** The settings a preset opens with (null for a preset only this device has: a patient made from readings). */
 function presetBase(id: string): Record<string, unknown> | null {
   const pr = (PRESETS as { id: string; group?: string; apply: (p: unknown) => unknown }[]).find((p) => p.id === id && p.group !== 'Yours');
@@ -168,8 +182,8 @@ export function applyDiff(base: unknown, diff: unknown): Record<string, unknown>
   if (!isObj(diff)) return out;
   let n = 0;
   for (const [path, value] of Object.entries(diff)) {
-    const keys = path.split('.');
-    if (++n > 400 || keys.length > 8 || keys.some((k) => !k || UNSAFE.has(k))) continue;
+    const keys = diffPath(path);
+    if (++n > DIFF_MAX || !keys) continue;
     let o = out;
     for (const k of keys.slice(0, -1)) { if (!isObj(o[k]) || !Object.hasOwn(o, k)) o[k] = {}; o = o[k] as Record<string, unknown>; }
     o[keys[keys.length - 1]!] = structuredClone(value);
@@ -235,9 +249,11 @@ export const hasShare = (hash: string): boolean => /#s=/.test(hash);
 /** The link in an address, cleaned (2D readShare, through share-link.js: prototype keys dropped, a known patient, view and selection only), or null when there is none or it cannot be read. */
 export function readShare(hash: string, presetIds: readonly string[]): Shared | null {
   const m = String(hash || '').match(/#s=([\w-]+)/);
-  if (!m) return null;
+  if (!m || m[1].length > MAX_SHARE_CHARS) return null;
   let raw = parseShare(m[1]) as Record<string, unknown> | null;
-  if (raw && raw.v === 2) raw = expandShort(raw);
+  // (an empty or meaningless payload is not a link: it used to open the healthy patient without a word, 12 Dec 2026 outside review M7)
+  if (raw && !LINK_KEYS.some((k) => Object.hasOwn(raw as object, k))) return null;
+  if (raw && raw.v === 2) raw = typeof raw.p === 'string' && raw.p && diffOk(raw.d) ? expandShort(raw) : null;
   const s = (cleanShare as (s: unknown, ids: string[] | null) => unknown)(raw, [...presetIds]) as (Omit<Shared, 'view' | 'sel' | 'cam'> & { view?: string; sel?: unknown }) | null;
   if (!s || !raw) return null;
   const out: Shared = { preset: s.preset };
@@ -281,14 +297,17 @@ export function sharedParams(linked: unknown, current: unknown): { params: unkno
 
 /** Open a shared scenario (2D loadShared): the patient, then its settings (merged onto the patient's own and checked by the model's own sanitizer), the view, the selection and
  *  the camera. False when the patient did not load or was replaced meanwhile: then nothing of the link is applied. */
-export async function loadShared(s: Shared, d: ShareDeps): Promise<boolean> {
+export async function loadShared(s: Shared, d: ShareDeps, isCurrent: () => boolean = () => true): Promise<boolean> {
+  // (`isCurrent` is the ticket this link took when it was asked for, patients/navigation.ts: a patient chosen or a link opened after it makes every later step of this one a no-op, 12 Dec 2026 outside review H2)
   let adopted = s.preset;
   if (s.yours && d.adoptYours) {
     const id = await d.adoptYours(s.yours);
+    if (!isCurrent()) return false;
+    if (id === false) { d.say(SHARE_WORDS.listFull, 'bad'); return false; }   // (a full list: nothing saved, nothing opened)
     if (id) adopted = id;
     else { d.say(SHARE_WORDS.fromYours); s = { ...s, preset: 'healthy' }; adopted = 'healthy'; }   // (the model could not make it: its settings on the healthy patient, as before)
   }
-  if (!(await d.loadPatient(adopted))) return false;
+  if (!(await d.loadPatient(adopted, { isCurrent })) || !isCurrent()) return false;
   let clamped = false, repaired = 0;
   const missing = s.missing ? SHARE_WORDS.missing(s.missing) : '';
   if (s.fromYours) d.say(SHARE_WORDS.fromYours);
@@ -301,7 +320,7 @@ export async function loadShared(s: Shared, d: ShareDeps): Promise<boolean> {
   if (s.fig) d.setFigure?.(s.fig);
   if (s.view && s.view !== d.view()) d.goToView(s.view);
   if (s.sel) d.select(s.sel);
-  if (s.cam) d.setCamera(s.cam, s.camFrom);
+  if (s.cam) d.setCamera(s.cam, s.camFrom, isCurrent);
   if (s.fig?.sheet) d.openSheet?.(s.fig.sheet);
   if (clamped) d.say(missing || SHARE_WORDS.clamped(repaired));   // (a note that explains what the app chose to do is not a failure: the normal dot, never red)
   else if (missing) d.say(missing);

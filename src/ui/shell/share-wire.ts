@@ -10,17 +10,19 @@ import { cel, sceneApi } from '../../scene/api.ts';
 import { currentParams, updateParams } from '../action/params.ts';
 import { selectStructure, useSelection } from '../action/selection.ts';
 import { loadPatient } from '../patients/index.ts';
-import { isYours, keepYours, yoursRecipe } from '../readings/yours.ts';
-import { yoursRecord } from '../../engine/hales/portal/yours.js';
+import { adoptShared, yoursRecipe } from '../readings/yours.ts';
+import { beginNavigation } from '../patients/navigation.ts';
 import { goToView } from './view-actions.ts';
-import { hasShare, loadShared, readShare, shareUrl, sharedParams, SHARE_WORDS, type ShareDeps, type ShareNow, type FigureExtras } from './share.ts';
+import { hasShare, loadShared, readShare, shareUrl, sharedParams, SHARE_WORDS, type ShareDeps, type ShareNow, type FigureExtras, type Shared } from './share.ts';
 import { SHARE_SHEETS, sheetName, type Cam } from '../debug/packet/state.ts';
 import { applyExtras } from './share-apply.ts';
 import { figureSwitches } from './figure-switch.ts';
 import { useLens } from '../../scene/lenses/store.ts';
 
 import { clock } from '../../clock/frame.ts';
-import { slideLanded, onLanded } from '../deck/landing.ts';
+import { slideLanded, onLanded, slideKey } from '../deck/landing.ts';
+import { bindTalkEdits } from './talk-edits.ts';
+import { addressWatcher } from './address-watch.ts';
 /** The sheet or panel a share link names (Compare, Show, the lens): the menu in the slot, else Compare's panel. */
 function sharedSheet(): { sheet?: string } {
   const sh = useShell.getState(), up = sh.sheet ?? (sh.panels.compare ? 'compare' : null);
@@ -50,8 +52,8 @@ export function shareNow(): ShareNow {
 export const shareLinkNow = (): string => shareUrl(shareNow(), `${location.origin}${location.pathname}`);
 
 let camGen = 0;
-/** The hand's view goes back on once the figure has landed (a view's flight would take it home again). A newer link, or 20 s, ends the wait. */
-function cameraWhenLanded(cam: Cam, from?: { w: number; h: number }): void {
+/** The hand's view goes back on once the figure has landed (a view's flight would take it home again). A newer link, a patient chosen meanwhile (`isCurrent`, patients/navigation.ts), or 20 s, ends the wait. */
+function cameraWhenLanded(cam: Cam, from?: { w: number; h: number }, isCurrent: () => boolean = () => true): void {
   // (the pan is in canvas px: scaled from the screen the link was made on to this one, so the same part of the figure is framed)
   const vp = useUi.getState().vp, sx = from && from.w > 0 ? vp.w / from.w : 1, sy = from && from.h > 0 ? vp.h / from.h : 1;
   cam = { ...cam, x: cam.x * sx, y: cam.y * sy };
@@ -59,19 +61,15 @@ function cameraWhenLanded(cam: Cam, from?: { w: number; h: number }): void {
   const put = () => sceneApi.setCameraView({ orbit: (cam.orbit * Math.PI) / 180, k: cam.k, x: cam.x, y: cam.y });
   const ready = () => sceneApi.placed && !sceneApi.cameraMoving;
   const t = clock.every(() => {
-    if (gen !== camGen) { clock.cancel(t); return; }
+    if (gen !== camGen || !isCurrent()) { clock.cancel(t); return; }
     if (ready() || Date.now() - t0 > 20000) { clock.cancel(t); put(); }
   }, 150);
 }
 
 const deps: ShareDeps = {
   loadPatient,
-  // (a patient this device already holds keeps its own record, readings and all: only a new one is saved, with no readings)
-  adoptYours: async (y) => {
-    const r = yoursRecord(y.f, y.p, {}, 0, y.steps ?? null) as { id: string } | null;
-    if (!r) return null;
-    return isYours(r.id) ? r.id : (await keepYours(y.f, y.p, {}, y.steps ?? null))?.id ?? null;
-  },
+  // (a patient this device already holds keeps its own record, readings and all: only a new one is saved, with no readings, and never over a full list: readings/yours.ts adoptShared)
+  adoptYours: adoptShared,
   currentParams,
   setParams: (params) => { updateParams(() => params, { settle: true, history: false, base: true, label: 'From the link' }); },
   view: () => useShell.getState().view,
@@ -92,43 +90,58 @@ const deps: ShareDeps = {
 export function applyTalkEdits(hash: string = location.hash): void {
   const s = hasShare(hash) ? readShare(hash, presetIds()) : null;
   if (!s?.params) return;
+  const params = s.params;
   const put = () => {
-    const r = sharedParams(s.params, currentParams());
+    const r = sharedParams(params, currentParams());
     if (JSON.stringify(r.params) !== JSON.stringify(currentParams())) deps.setParams(r.params);
   };
-  if (slideLanded()) put(); else {
-    // (a talk that never opens must not leave this waiting for some later one: 30 s, then it is dropped)
-    const off = onLanded(() => { off(); put(); }), t = clock.after(() => { off(); }, 30000);
-    void t;
-  }
+  // (the settings are the slide's they were made on: bound to it when the talk opens it, dropped when the learner leaves it, ends the talk or starts another, talk-edits.ts)
+  bindTalkEdits({
+    talkOn, talkId: () => (talkOn() ? talkId() : null), stops: () => useUi.getState().stops, slideKey, landed: slideLanded, onLanded,
+    onChange: (fn) => useUi.subscribe((s, p) => { if (s.pos !== p.pos || s.stops !== p.stops || s.deck !== p.deck) fn(); }),
+    after: (fn, ms) => clock.after(fn, ms), cancel: (h) => { clock.cancel(h as Parameters<typeof clock.cancel>[0]); },
+  }, s.talk?.id ?? null, put);
 }
 const presetIds = () => UI.presets.map((p) => p.id);
+
+// A link takes a navigation ticket when it is asked for (patients/navigation.ts): a patient chosen, or another link opened, afterwards ends everything this one has still to do. Leaving the link's
+// address (clearing it, going back) ends what a link has pending too, and only a link: a patient tapped in the menu is not cancelled by the address changing (12 Dec 2026 outside review, H2 and L1).
+let linkGen = 0;
+function linkTicket(): () => boolean {
+  const nav = beginNavigation(), mine = ++linkGen;
+  return () => nav() && mine === linkGen;
+}
+/** Open a link, and say so when it cannot be opened at all (a rejected adoption or import used to be an unhandled error): only for the link that is still the newest. */
+async function openLink(s: Shared): Promise<boolean> {
+  const current = linkTicket();
+  try { return await loadShared(s, deps, current); }
+  catch (e) { console.error(e); if (current()) useShell.getState().say(SHARE_WORDS.unreadOpen, 'bad'); return false; }
+}
 
 /** On load: open the address's shared scenario. True when the address carried one (read or not), so the plain deep link is not applied over it. */
 export async function openSharedFromAddress(hash: string = location.hash): Promise<boolean> {
   if (!hasShare(hash)) return false;
   const s = readShare(hash, presetIds());
   if (!s) { useShell.getState().say(SHARE_WORDS.unread, 'bad'); return false; }
-  await loadShared(s, deps);
+  await openLink(s);
   return true;
 }
 
 /** A share link pasted into the open tab (the address changes, the page does not reload) is applied as at start (2D main.js, B6). Returns the remover. */
 export function watchSharedAddress(): () => void {
-  let last = location.hash;
-  const on = () => {
-    if (!hasShare(location.hash) || location.hash === last) return;
-    last = location.hash;
-    const s = readShare(location.hash, presetIds());
-    if (!s) { useShell.getState().say(SHARE_WORDS.unreadOpen, 'bad'); return; }
-    if (talkOn()) return;   // (a talk is running: the link waits for the next load, the talk is not thrown away)
-    if (s.talk) {   // (a link made in a talk opens the talk at its slide, then the learner's settings go back on, as at start)
-      const t = s.talk;
-      void import('./talk.ts').then((m) => { if (m.startTalk(t.id, t.slide, t.slideId ?? null)) applyTalkEdits(); });
-      return;
-    }
-    void loadShared(s, deps);
-  };
+  const on = addressWatcher<Shared>({
+    hash: () => location.hash, hasShare, talkOn, isTalk: (s) => !!s.talk, unread: () => { useShell.getState().say(SHARE_WORDS.unreadOpen, 'bad'); },
+    read: (hash) => readShare(hash, presetIds()),
+    left: () => { linkGen++; },   // (the address left the link: what it still had pending is dropped)
+    open: (s) => { void openLink(s); },
+    // (a link made in a talk opens the talk at its slide, then the learner's settings go back on, as at start)
+    openTalk: (s, hash) => {
+      const t = s.talk!, current = linkTicket();
+      // (the settings are read from this address, not from whatever the address is when the talk's chunk has come in)
+      void import('./talk.ts').then((m) => { if (current() && m.startTalk(t.id, t.slide, t.slideId ?? null)) applyTalkEdits(hash); })
+        .catch((e) => { console.error(e); if (current()) useShell.getState().say(SHARE_WORDS.unreadOpen, 'bad'); });
+    },
+  });
   window.addEventListener('hashchange', on);
   return () => window.removeEventListener('hashchange', on);
 }
