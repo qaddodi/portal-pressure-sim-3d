@@ -21,6 +21,11 @@ export interface FastItem {
   base: string;
   /** the target's output id (a plain lower-case name, targets.ts SAFE_ID) */
   id: string;
+  /** a stop that is no slide: the talk's title or its check (`slideId` is then the same word) */
+  edge?: 'title' | 'check';
+  /** the phone's second view of this slide (the card column slid, or the instrument tucked): taken after the slide's first view, named for it (`view`, capture-model.ts captureViews) */
+  dock?: boolean;
+  view?: string;
 }
 
 const pad2 = (n: number): string => String(n).padStart(2, '0');
@@ -30,12 +35,16 @@ const fileSlug = (s: string): string => s.toLowerCase().normalize('NFKD').replac
 export const targetId = (deck: string, stop: number, beat: number): string => `s${stop}b${beat}-${deck.toLowerCase().replace(/[^a-z0-9_-]+/g, '-')}`.slice(0, 63);
 
 /** The pictures a request takes. With a `pick` (Random 5, ticked slides, a request) each picked slide is taken once, on its LAST beat (the end state a person is left on, as the walk's
- *  jump does: capture-jump.ts); with none, every slide of the talks is taken on every beat. `folder(deck)` is the talk's folder name (capture-pick.ts deckFolder). */
+ *  jump does: capture-jump.ts); with none, every slide of the talks is taken on every beat, and so are the talk's title and check stops (the walk took those too: a picked
+ *  one only when the pick names it). `folder(deck)` is the talk's folder name (capture-pick.ts deckFolder). */
 export function planFast(decks: readonly FastDeck[], pick: ReadonlySet<string> | null, folder: (deck: string) => string): FastItem[] {
   const out: FastItem[] = [];
   for (const d of decks) {
-    d.stops.forEach((s, stop) => {
-      if (s.kind !== 'slide' || !s.slideId) return;
+    d.stops.forEach((s0, stop) => {
+      // (a title or a check stop has no slide: its id is its kind, and it is asked for as an `edge` of the talk)
+      const edge = s0.kind === 'slide' ? undefined : s0.kind;
+      const s: FastStop = edge ? { ...s0, slideId: edge, beats: 1 } : s0;
+      if (!s.slideId) return;
       if (pick && !pick.has(`${d.id}:${stop}`)) return;
       const first = pick ? s.beats - 1 : 0;
       for (let beat = first; beat < s.beats; beat++) {
@@ -43,6 +52,7 @@ export function planFast(decks: readonly FastDeck[], pick: ReadonlySet<string> |
         out.push({
           deck: d.id, deckTitle: d.title, stop, beat, beats: s.beats, slideId: s.slideId, title: s.title,
           n: sub ? `${stop + 1}.${sub + 1}` : `${stop + 1}`, base: `${folder(d.id)}/${pad2(stop + 1)}-${pad2(sub + 1)}-${fileSlug(s.title)}`, id: targetId(d.id, stop, beat),
+          ...(edge ? { edge } : {}),
         });
       }
     });
@@ -51,7 +61,12 @@ export function planFast(decks: readonly FastDeck[], pick: ReadonlySet<string> |
 }
 
 export const slideTargetOf = (it: FastItem, look: string): SlideTarget =>
-  ({ kind: 'slide', id: it.id, deck: it.deck, slide: it.slideId, beat: it.beat, hides: [], look, chevrons: false });
+  ({ kind: 'slide', id: it.id, deck: it.deck, slide: it.slideId, beat: it.beat, hides: [], look, chevrons: false, ...(it.dock ? { dock: true } : {}), ...(it.edge ? { edge: it.edge } : {}) });
+
+/** The phone's second view of a picture: the same slide and beat with the cards docked, its own output id and its file named for the view (`04-02-the-first-tap-tucked`). */
+export const dockItemOf = (it: FastItem, view: string): FastItem => ({
+  ...it, dock: true, view, id: `${it.id.slice(0, 63 - 5)}-dock`, base: `${it.base}-${view}`,
+});
 
 /** The snapshot host cannot run on this page (no figure drawn in time, the host would not start): the caller takes the old walk instead and says so. */
 export class FastUnavailable extends Error { constructor(why: string) { super(why); this.name = 'FastUnavailable'; } }
@@ -103,6 +118,9 @@ export interface FastDeps<S> {
   phase?(phase: Phase, item: FastItem, i: number, of: number): void;
   /** the item ended, taken or not, with its row (the progress panel's counts and per-slide time) */
   row?(row: FastRow, item: FastItem, i: number, of: number): void;
+  /** called for a picture taken and checked, while its ticket is still held: more pictures of the same slide to take right after it (the phone's second view). Each is run as an item of its own
+   *  (its own request, check and retake) and may itself be asked about; the progress total grows by them. */
+  extra?(item: FastItem, shot: S): readonly FastItem[];
 }
 
 const codeOf = (e: unknown): string => (e && typeof e === 'object' && typeof (e as { code?: unknown }).code === 'string' ? (e as { code: string }).code : 'failed');
@@ -113,11 +131,14 @@ const r1 = (v: number): number => Math.round(v * 10) / 10;
  *  that did not pass is taken again, at most `retakes` times; a slide that is no still is listed as skipped. A stop ends the run between items. */
 export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Promise<{ rows: FastRow[]; stopped: boolean }> {
   const rows: FastRow[] = [], retakes = d.retakes ?? 1;
+  // (the items to take; a picture's follow-ups, `extra`, are put in right after it, so the slide is still the one the page holds)
+  const queue: FastItem[] = [...items];
   let stopped = false;
-  for (let i = 0; i < items.length; i++) {
+  for (let i = 0; i < queue.length; i++) {
     if (d.stop()) { stopped = true; break; }
-    const it = items[i]!;
-    d.status(`${i + 1} of ${items.length}: ${it.deckTitle} ${it.n} “${it.title}”`);
+    const it = queue[i]!;
+    let later: readonly FastItem[] = [];
+    d.status(`${i + 1} of ${queue.length}: ${it.deckTitle} ${it.n}${it.view ? ` ${it.view}` : ''} “${it.title}”`);
     const t0 = d.now(), draws0 = d.api.stats().draws;
     const row: FastRow = {
       file: it.base, deck: it.deck, stop: it.stop, beat: it.beat, id: it.id, status: 'failed', code: '', note: '',
@@ -134,7 +155,7 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
       const p0 = d.now();
       if (tries > 1) { failed.push(`try ${tries - 1} failed after ${r1(p0 - lastStart)} ms (${row.code}): ${row.note.split(' | ')[0]}`, ...row.log.map((l) => `    ${l}`)); }
       lastStart = p0;
-      d.phase?.('model', it, i, items.length);
+      d.phase?.('model', it, i, queue.length);
       try { ticket = await d.api.prepare(slideTargetOf(it, d.look)); } catch (e) {
         row.log = d.api.trace();
         row.prepareMs = r1(d.now() - p0); row.code = codeOf(e); row.note = messageOf(e);
@@ -146,12 +167,12 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
       row.prepareMs = r1(d.now() - p0); row.phases = { ...d.api.stats().phases };
       try {
         const w0 = d.now();
-        d.phase?.('picture', it, i, items.length);
+        d.phase?.('picture', it, i, queue.length);
         const shot = await d.shoot(it);
         row.drawMs = r1(d.now() - w0);
         if (shot) row.shot = d.shotMs?.(shot) ?? {};
         if (!shot) { row.code = 'not-drawn'; row.note = 'the page could not be drawn'; continue; }
-        d.phase?.('check', it, i, items.length);
+        d.phase?.('check', it, i, queue.length);
         const v0 = d.now(), v = d.api.verify(ticket);
         row.verifyMs = r1(d.now() - v0);
         if (!v.valid) { row.code = 'changed-while-drawn'; row.note = v.reasons.join('; '); continue; }
@@ -159,6 +180,8 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
         if (failed.length) row.log = [...failed, '--- the try that was taken ---', ...row.log];
         row.totalMs = r1(d.now() - t0); row.draws = d.api.stats().draws - draws0;
         d.taken(it, shot, ticket, row);
+        // (read while the page still stands on the slide: what else this slide shows, such as the phone's other view)
+        try { later = d.extra?.(it, shot) ?? []; } catch { later = []; }
       } finally { d.api.release(ticket); }
     }
     // (both tries failed: the first try's log is kept whole in front of the last one's, the full history of the slide)
@@ -166,8 +189,9 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
     row.totalMs = r1(d.now() - t0); row.draws = d.api.stats().draws - draws0;
     row.frames = d.meter?.end() ?? {};
     rows.push(row);
-    d.row?.(row, it, i, items.length);
-    d.progress(i + 1, items.length);
+    if (later.length && row.status === 'taken') queue.splice(i + 1, 0, ...later);
+    d.row?.(row, it, i, queue.length);
+    d.progress(i + 1, queue.length);
   }
   return { rows, stopped };
 }

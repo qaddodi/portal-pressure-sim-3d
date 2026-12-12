@@ -63,3 +63,21 @@ test('?perf names the moving systems and the ambient rate', () => {
   assert.match(perfReport(base, { ...ctx, scene: { moving: ['flow'], ambientOnly: true } }), /flow \(ambient only/);
   assert.match(perfReport(base, { ...ctx, scene: { moving: [], ambientOnly: false } }), /scene still moving: nothing/);
 });
+
+// His 12 Dec b057eeac run: Variceal bleed 8 and 18 waited 2 x 400 ms for a figure that never rested, "disease: organs ripple". The stomach pool's ripple going round is ambient, as the ascites
+// surface's is; only an eased change in the organs is not.
+test('a bleed\'s stomach pool ripple alone is ambient motion; an ease in the organs is not', async () => {
+  const s = await sceneOf(false);
+  run(s, 15);
+  const org = s.disease.organs as unknown as { update(now: number, dt?: number): boolean; whyMoving: string };
+  const real = org.update.bind(org);
+  const as = (why: string) => { org.update = (now, dt) => { real(now, dt); org.whyMoving = why; return true; }; };
+  as('ripple');
+  assert.equal(s.update(20000), true, 'the ripple asks for frames');
+  assert.deepEqual([...s.movingSystems], ['disease']);
+  assert.equal(s.ambientOnly, true, 'the pool ripple alone is ambient');
+  as('eases+ripple');
+  s.update(20017);
+  assert.equal(s.ambientOnly, false, 'an ease beside it is a change');
+  s.dispose();
+});

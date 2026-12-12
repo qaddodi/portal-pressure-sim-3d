@@ -515,6 +515,8 @@ export class OrganLayer {
   }
   /** What kept the last update moving (diagnosis only). */
   whyMoving = '';
+  /** The last update moved only because the stomach pool's ripple goes round (nothing eased): ambient, like the ascites surface's ripple. */
+  get rippleOnly(): boolean { return this.whyMoving === 'ripple'; }
 
   /** How far the spleen has gone (0 whole, 1 removed): its ghost's own ease, the one number the dither and the ring and X both read. */
   get spleenGone(): number { return Math.min(1, Math.max(0, (1 - this.ghost.value) / (1 - SPLENIC_GHOST))); }

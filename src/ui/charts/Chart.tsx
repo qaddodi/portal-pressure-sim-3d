@@ -5,7 +5,7 @@ import { useLookId as useAppLook } from '../../looks/use-look.ts';
 import { useUi } from '../ui-store.ts';
 import type { DeviceClass } from '../layout/device.ts';
 import { chartType, panelType, slideType, toolType, type ChartType } from './type.ts';
-import { fitOf, ownWidth, readThenWrite, rememberBox, sizeStyleMoved } from './fit.ts';
+import { fitOf, ownWidth, readThenWrite, rememberBox, sizeStyleMoved, WAITING_ATTR } from './fit.ts';
 import { paletteOf, type Palette } from './palette.ts';
 import { paperPalette } from './paper-ink.ts';
 import { ChartPainter } from './painter.ts';
@@ -149,8 +149,8 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
     if (host.current && !host.current.hasAttribute('data-built')) { host.current.setAttribute('data-built', ''); host.current.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true })); }   // (a card that holds this chart comes in only once it is drawn at its final box: cards/card-want.ts openCharts)
     // (numbers still being worked out: the host says so, and says again when they come, so a card waiting for them looks again: card-want.ts WAITING_CHARTS, review #7)
     const hostEl = host.current;
-    if (hostEl && hostEl.hasAttribute('data-chart-waiting') !== !!frame.pending) {
-      hostEl.toggleAttribute('data-chart-waiting', !!frame.pending);
+    if (hostEl && hostEl.hasAttribute(WAITING_ATTR) !== !!frame.pending) {
+      hostEl.toggleAttribute(WAITING_ATTR, !!frame.pending);
       if (!frame.pending) hostEl.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true }));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps

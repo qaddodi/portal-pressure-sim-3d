@@ -25,6 +25,10 @@ export interface SlideTarget {
   hides: string[];
   look: string;
   chevrons: boolean;
+  /** the card column slid / the instrument tucked (the phone's second view: `useUi.setDocked(true)`, the audit's `-tucked` and `-instrument` pictures); absent or false is the slide as it opens */
+  dock?: boolean;
+  /** a stop that is no slide: `'title'` is the talk's first stop, `'check'` its last. Then `slide` is the same word and `beat` is 0 */
+  edge?: 'title' | 'check';
 }
 /** The Lobule or the Sinusoid (microscopy): made once per page, which on a software renderer takes minutes, so it is its own batch with its own deadline. */
 export interface MicroTarget {

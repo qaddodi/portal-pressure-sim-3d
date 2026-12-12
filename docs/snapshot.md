@@ -76,7 +76,7 @@ page flag is not needed, and no second coordinator exists in a capture frame). P
 by the capture's own `drawShot` while the ticket is held, `verify` (no figure draw and no move since), `release`; a picture that fails the check is taken once more. The zip is the walk's: a folder
 a talk, a JPEG and a JSON a picture, contact sheets, `README.txt`, and `timing.csv` (one line a picture: real ms of the whole item, the request, the screen draw, the check, each phase, the
 figure draws). Default on; `&fast=0` (or the "Fast (snapshot method)" box off) is the older walk, which is also what a page that cannot start the host (no figure drawn in 60 s) falls back to,
-said in the README. Not taken on this method: a slide's choice pictures, a phone's second view, the title and check stops, and the slides the tool refuses as no still (`unsupported-moving`,
+said in the README. A phone's slide with two views (upright: `-untucked` and `-tucked`; on its side: `-teaching` and `-instrument`) is taken twice, the second as its own request with `dock: true` on the target (`useUi.setDocked`), and a whole-talk run also takes each talk's title and check stop (a slide target with `edge: 'title'|'check'`, `slide` the same word). Not taken on this method: a slide's choice pictures (until its own change lands), and the slides the tool refuses as no still (`unsupported-moving`,
 `perpetual-motion`, listed as skipped in `timing.csv` and the README). A slide is taken on every beat (a picked slide: its last beat).
 
 **No playback, no live drawing (12 Dec, his rule: "when I'm auditing I don't want anything to render on screen but the audit menu and loading bars").** While the fast capture runs, a
