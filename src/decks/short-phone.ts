@@ -1,0 +1,30 @@
+// Which tables an upright short phone cuts once more, and the screen height it is decided from (moved out of overlay.ts 12 Dec so the baked charts' file name can ask it without the whole overlay:
+// a short phone's deck has other slides, so its charts, ladders and states are a file of their own, baked at build time: baked/store.ts chartsFile, scripts/bake-charts.mjs).
+
+/** Summary tables cut one more time on a SHORT upright phone (capture 3c89c597, an iPhone at 440 x 736: the cut above was measured at 844 high, and these three stood 58 to 81 px past their card,
+ *  their legend under the pill; his pick 9 Dec: "cut by screen height"). Gastric varices 4 and Same gradient 2 cannot be cut further (a part shows the rows it reads against). */
+export const SHORT_PHONE_PAGES: Readonly<Record<string, number>> = { 'albumin/summary': 2, 'treatment/summary': 2, 'tips-candidacy/summary': 2 };
+/** An upright phone shorter than this (css px) gets the extra cuts above, unless the table has its own height below. */
+export const SHORT_PHONE_H = 800;
+/** The screen height (css px) under which an upright phone gets a table's extra cut, where a table needs more than SHORT_PHONE_H. Tips candidacy: its legend stood 24 px and its last line 35 px past
+ *  the card at 402 x 874 (layout-check 9 Dec), so it is cut under 874 + 35 + a margin; at 440 x 956 it fitted and keeps today's slide. A table with no entry here is cut under SHORT_PHONE_H. */
+export const SHORT_PHONE_NEEDS: Readonly<Record<string, number>> = { 'tips-candidacy/summary': 920 };
+let phoneHigh: number | undefined;
+/** The height of an upright phone (null on any other screen), decided once, when the first talk is read in,
+ *  so the menu, the slides and the notes agree for the session (a toolbar sliding in changes the height, never the cut). */
+export function uprightPhoneHeight(): number | null {
+  if (phoneHigh === undefined) phoneHigh = typeof window !== 'undefined' && window.innerWidth > 0 && window.innerWidth <= 500 ? window.innerHeight : -1;
+  return phoneHigh < 0 ? null : phoneHigh;
+}
+export function isShortPhone(): boolean {
+  const h = uprightPhoneHeight();
+  return h != null && h < SHORT_PHONE_H;
+}
+/** The extra cuts a phone `h` high gets (null: not an upright phone): each table in SHORT_PHONE_PAGES whose need (SHORT_PHONE_NEEDS, else SHORT_PHONE_H) is above `h`. Pure. */
+export function shortPhonePagesAt(h: number | null): Readonly<Record<string, number>> {
+  if (h == null) return {};
+  return Object.fromEntries(Object.entries(SHORT_PHONE_PAGES).filter(([k]) => h < (SHORT_PHONE_NEEDS[k] ?? SHORT_PHONE_H)));
+}
+
+/** The deck's own cut on this screen: the extra cut of its summary table when this phone gets it. Its charts are a file of their own (`-short`), baked with that cut. */
+export const shortCutOf = (deckId: string, h: number | null = uprightPhoneHeight()): boolean => Object.keys(shortPhonePagesAt(h)).some((k) => k.startsWith(`${deckId}/`));

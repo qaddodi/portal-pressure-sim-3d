@@ -86,13 +86,26 @@ export async function applyModel(m: SlideModel, blend = false): Promise<boolean>
   return true;
 }
 
+/**
+ * The patient to put in at this position: the slide's own, else (only when nothing has been put in yet) the first slide's, and only for a talk that opens on its title or its first slide,
+ * where the outline stands on it. A talk that opens deeper (a link, the capture) on a slide with no patient of its own is on the patient the chain of states gives it (decks/hp/link.ts
+ * eases the figure to it): putting the first slide's in, which lands later than that ease, left the live model on the opening patient while the slide's own state was another's
+ * (HVPG talk slide 11, 12 Dec: words at the live 11.2, the ladder at the slide's 3.2).
+ */
+export function modelFor(stops: Stop[], pos: Pos, seen: SlideModel | null): SlideModel | null {
+  const own = modelAt(stops, pos);
+  if (own || seen !== null) return own;
+  const first = stops.findIndex((s) => s.kind === 'slide');
+  return pos.stop <= first ? firstModel(stops) : null;
+}
+
 export function linkModel(): () => void {
   let seen: SlideModel | null = null;
   const sync = () => {
     const { stops, pos } = useUi.getState();
     if (!stops.length) return;
     // (the outline stands on the first slide's patient, as 2D's does: it is in under the start's cover, never dipped in)
-    const m = modelAt(stops, pos) ?? (seen === null ? firstModel(stops) : null);
+    const m = modelFor(stops, pos, seen);
     if (m && m !== seen) {
       const blend = seen !== null;   // (the first slide's patient is in before the talk is seen)
       seen = m; void applyModel(m, blend);

@@ -69,6 +69,8 @@ export class FibroProbe {
   readonly parts: ProbePart[] = [];
   private readonly bufs: TubeBuf[] = [];
   shown = 0;
+  /** The last update moved only the tap and the shear waves, the probe's own loop (the snapshot's still check reads it: debug/snapshot/host-lib.ts). */
+  loopOnly = false;
   organ: FibroOrgan = 'liver';
   private placedOrgan: FibroOrgan | null = null;
   private readonly place = { tip: new Vector3(), dir: new Vector3() };
@@ -238,7 +240,7 @@ export class FibroProbe {
       this.beam.visible = vis; this.beamMat.opacity = this.shown;
     }
     this.screenAt.placed = vis;
-    if (!vis) { this.fronts = []; this.reading = null; this.nextTap = 0; this.tapT0 = -1; this.tipX = 0; return moving; }
+    if (!vis) { this.fronts = []; this.reading = null; this.nextTap = 0; this.tapT0 = -1; this.tipX = 0; this.loopOnly = false; return moving; }
     // The tip stays on the organ's edge as the organ changes (a spleen that grows, a liver that shrinks): found again from the organ now, the tip following its edge.
     if (edge && this.placedOrgan) {
       const b = box(this.organ);
@@ -298,6 +300,8 @@ export class FibroProbe {
       if (r == null) return;
       this.layArc(w, Math.max(1, r + (j - 1) * gap), this.shown * fadeOf(r / span) * WAVE_STROKE_A[j]!, env, WAVE_HALF_PX[j]!);
     });
+    // (the tap and the shear waves go round for as long as the probe stands: a loop, never a rest; only what eased before them is a change a still picture waits for)
+    this.loopOnly = !moving;
     return true;
   }
 

@@ -134,7 +134,7 @@ test('a new patient blends in over the slide\'s own time, nothing darkens, nothi
   assert.doesNotMatch(dm, /dipIn|dipOut/);
   assert.match(dm, /type: 'morph', snap: end\.snap, ms: MORPH_ONE_MS/, 'the model deck\'s new patient blends in too, never a cut');
   assert.match(dm, /const blend = seen !== null/, 'only the first slide\'s patient is put in whole, under the cover');
-  assert.match(dm, /seen === null \? firstModel\(stops\)/, 'the first slide\'s patient is in under the cover');
+  assert.match(dm, /pos\.stop <= first \? firstModel\(stops\)/, 'the first slide\'s patient is in under the cover, for a talk that opens on its title or first slide (tests/talk-opening-patient.test.ts)');
 });
 
 test('the lens is the slide\'s own, pressure on the title and after a talk', () => {

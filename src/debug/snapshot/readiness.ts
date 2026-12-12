@@ -20,6 +20,10 @@ export const pendingWord = (text: string): string => PENDING_WORDS.find((w) => t
 /** The pressure gradients a slide may print in more than one place (the teaching words and the ladder's own numbers): the same patient has one value of each. Longest name first. */
 export const GRADIENTS: readonly string[] = ['EUS-PPG', 'HVPG', 'PPG'];
 
+/** A decimal followed by another unit than mmHg is not a pressure: a varix of 7.3 mm, a stiffness of 22.6 kPa, a percent, a rate. Only a bare number (the ladder's) or one in mmHg reads a gradient.
+ *  Next-bleed 10 of the 12 Dec run took "the HVPG, and ten months later it is back at 7.3 mm" for an HVPG of 7.3 beside the ladder's 13.5; Outflow and Prehepatic carry the same words in kPa. */
+const NOT_ANOTHER_UNIT = '(?!\\s*(?:mm(?!Hg)|cm|kPa|%|mL|L\\b|mg|g/dL|/min|days?\\b|ms\\b|s\\b|kg|K\\b|bpm))';
+
 /**
  * The numbers each card prints for each gradient (`[teach] The HVPG is 11.2 ... | [ladder] HVPG 3.2`): a reading is printed with one decimal (11.2), a threshold with none (10),
  * so only a figure with a decimal counts, within the same sentence.
@@ -32,7 +36,7 @@ export function gradientReads(cards: string): Map<string, Map<string, Set<number
     const m = /^\[([^\]]*)\]\s*([\s\S]*)$/.exec(part);
     const name = m?.[1] ?? '', body = m?.[2] ?? part;
     for (const g of GRADIENTS) {
-      const re = new RegExp(`(?<![\\w-])${g.replace('-', '\\-')}[^.?!|]{0,90}?\\s(\\d+\\.\\d)(?!\\d)`, 'g');
+      const re = new RegExp(`(?<![\\w-])${g.replace('-', '\\-')}[^.?!|]{0,90}?\\s(\\d+\\.\\d)(?!\\d)${NOT_ANOTHER_UNIT}`, 'g');
       for (const x of body.matchAll(re)) {
         const bySection = out.get(g) ?? new Map<string, Set<number>>();
         const set = bySection.get(name) ?? new Set<number>();

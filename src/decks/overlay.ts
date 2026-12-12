@@ -15,6 +15,8 @@ import type { Interact } from './interact.ts';
 import { expandFactsIn } from '../clinical/expand.ts';
 import { amendAscites } from './ag/ascites-amend.ts';
 import { amendAlbumin } from './ag/albumin-amend.ts';
+import { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, shortPhonePagesAt, uprightPhoneHeight, isShortPhone } from './short-phone.ts';
+export { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, shortPhonePagesAt, isShortPhone };
 import { amendControls } from './overlay/controls.ts';
 import { amendLadder } from './overlay/ladder.ts';
 import { amendInstruments, amendStentCurves } from './overlay/instruments.ts';
@@ -453,36 +455,12 @@ export const SPLIT_PAGES: Readonly<Record<string, number>> = {
   'prehepatic/summary': 2, 'carvedilol/summary': 2, 'cause-treated/summary': 2, 'variceal-bleed/summary': 2, 'same-gradient/summary': 2,
 };
 
-/** Summary tables cut one more time on a SHORT upright phone (capture 3c89c597, an iPhone at 440 x 736: the cut above was measured at 844 high, and these three stood 58 to 81 px past their card,
- *  their legend under the pill; his pick 9 Dec: "cut by screen height"). Gastric varices 4 and Same gradient 2 cannot be cut further (a part shows the rows it reads against). */
-export const SHORT_PHONE_PAGES: Readonly<Record<string, number>> = { 'albumin/summary': 2, 'treatment/summary': 2, 'tips-candidacy/summary': 2 };
 /** The titles of those later parts (the table's own title, then the rows the part holds). */
 export const SHORT_PHONE_TITLES: Readonly<Record<string, string>> = {
   'albumin/summary-2': 'What albumin changes: terlipressin and three infusions',
   'treatment/summary-2': 'Effect of each treatment on the gradient: octreotide, terlipressin and TIPS',
   'tips-candidacy/summary-2': 'The indication, liver, heart and brain decide: ascites and the heart',
 };
-/** An upright phone shorter than this (css px) gets the extra cuts above, unless the table has its own height below. */
-export const SHORT_PHONE_H = 800;
-/** The screen height (css px) under which an upright phone gets a table's extra cut, where a table needs more than SHORT_PHONE_H. Tips candidacy: its legend stood 24 px and its last line 35 px past
- *  the card at 402 x 874 (layout-check 9 Dec), so it is cut under 874 + 35 + a margin; at 440 x 956 it fitted and keeps today's slide. A table with no entry here is cut under SHORT_PHONE_H. */
-export const SHORT_PHONE_NEEDS: Readonly<Record<string, number>> = { 'tips-candidacy/summary': 920 };
-let phoneHigh: number | undefined;
-/** The height of an upright phone (null on any other screen), decided once, when the first talk is read in,
- *  so the menu, the slides and the notes agree for the session (a toolbar sliding in changes the height, never the cut). */
-function uprightPhoneHeight(): number | null {
-  if (phoneHigh === undefined) phoneHigh = typeof window !== 'undefined' && window.innerWidth > 0 && window.innerWidth <= 500 ? window.innerHeight : -1;
-  return phoneHigh < 0 ? null : phoneHigh;
-}
-export function isShortPhone(): boolean {
-  const h = uprightPhoneHeight();
-  return h != null && h < SHORT_PHONE_H;
-}
-/** The extra cuts a phone `h` high gets (null: not an upright phone): each table in SHORT_PHONE_PAGES whose need (SHORT_PHONE_NEEDS, else SHORT_PHONE_H) is above `h`. Pure. */
-export function shortPhonePagesAt(h: number | null): Readonly<Record<string, number>> {
-  if (h == null) return {};
-  return Object.fromEntries(Object.entries(SHORT_PHONE_PAGES).filter(([k]) => h < (SHORT_PHONE_NEEDS[k] ?? SHORT_PHONE_H)));
-}
 /** The table of cuts for this screen: the table above, and on an upright phone the extra ones its height asks for. */
 export const splitPages = (): Readonly<Record<string, number>> => {
   const extra = shortPhonePagesAt(uprightPhoneHeight());

@@ -5,7 +5,8 @@ import { create } from 'zustand';
 import { chainOf, sequencer, type Fp, type Step, type StepResult } from './numbers.ts';
 import { enginePool } from '../../engine/pool.ts';
 import type { CopiedDeck } from './types.ts';
-import { bakedById, decodeResults, onBakedLate } from '../../ui/charts/baked/store.ts';
+import { bakedResultsById, onBakedResultsLate } from '../../ui/charts/baked/store.ts';
+import { decodeBakedStates } from './baked-states.ts';
 
 import { clock } from '../../clock/frame.ts';
 // (the second engine, its start, its crash and its stall rule: engine/pool.ts)
@@ -20,10 +21,10 @@ const started = new Set<string>();
 // (a deck whose file came after its talk opened: its states are the file's from then on, and the live chain still running for it is no longer read)
 const adopted = new Set<string>();
 const decks = new Map<string, CopiedDeck>();
-onBakedLate((id) => {
+onBakedResultsLate((id) => {
   const deck = decks.get(id);
   if (!deck || !started.has(id)) return;
-  const baked = decodeResults(bakedById(id)?.results, chainOf(deck.slides), deck.slides.length);
+  const baked = decodeBakedStates(deck, bakedResultsById(id));
   if (!baked) return;
   adopted.add(id);
   useStates.setState((s) => ({ results: { ...s.results, [id]: baked } }));
@@ -38,7 +39,7 @@ export function ensureStates(deck: CopiedDeck): Promise<void> {
   decks.set(deck.id, deck);
   const steps = chainOf(deck.slides);
   // the talk's file from the build holds every slide's result the chain would make (baked/results.ts): the states are in at once, with no wait on the second engine
-  const baked = decodeResults(bakedById(deck.id)?.results, steps, deck.slides.length);
+  const baked = decodeBakedStates(deck, bakedResultsById(deck.id));
   if (baked) {
     useStates.setState((s) => ({ results: { ...s.results, [deck.id]: baked } }));
     return queue;

@@ -74,7 +74,7 @@ test('the units row is not set in capitals, one unit stands across its run, and 
 });
 
 test('the fit pass judges the bands before the table is measured for its edge, in every way the heads stand', () => {
-  const fit = /const fit = \(\) => \{([\s\S]*?)\n    \};/.exec(tsx)?.[1] ?? '';
+  const fit = /const fit = \([^)]*\)(?:: void)? => \{([\s\S]*?)\n    \};/.exec(tsx)?.[1] ?? '';
   const at = (t: string): number => fit.indexOf(t);
   assert.ok(at('bandsFit(plainNames)') > at('setHeads(tr, box, next)'), 'one judgement for every mode, after the heads are written');
   assert.ok(at('bandsFit(plainNames)') < at("if (next === 'slant') slant()"), 'the slant reads the columns as the bands left them');

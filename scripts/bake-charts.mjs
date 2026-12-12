@@ -15,7 +15,10 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 
 process.env.PPS_NO_BAKED = '1';   // (the bake works live: it must never read the files it is about to replace)
 const dir = fileURLToPath(new URL('../public/baked/', import.meta.url));
-const { allCopiedDecks, encodeDeck } = await import('../src/ui/charts/baked/make.ts');
+const { allCopiedDecks, shortPhoneDecks, encodeDeck } = await import('../src/ui/charts/baked/make.ts');
+// (a deck a short phone cuts once more is baked twice: its file, and `<id>-short` with that cut, `__short` marks it)
+const allDecks = async () => [...(await allCopiedDecks()), ...(await shortPhoneDecks()).map((d) => ({ ...d, __short: true }))];
+const keyOf = (d) => `${d.id}${d.__short ? '-short' : ''}`;
 const { deckSig, engineKey } = await import('../src/ui/charts/baked/key.ts');
 const { notesKey } = await import('../src/ui/charts/baked/notes.ts');
 const file = (id) => `${dir}charts-${engineKey()}-${id}.json`;
@@ -28,15 +31,15 @@ if (!isMainThread) {
   // (one engine and one history engine for the thread's whole life; the decks come one at a time from the main thread's queue)
   const { bakeDeck, nodeEngine } = await import('../src/ui/charts/baked/make.ts');
   const { historyEngine } = await import('../src/ui/charts/baked/notes-make.ts');
-  const byId = new Map((await allCopiedDecks()).map((d) => [d.id, d]));
+  const byId = new Map((await allDecks()).map((d) => [keyOf(d), d]));
   const eng = nodeEngine(), hist = historyEngine();
   const healthy = (await eng.sequence([{ preset: 'healthy' }]))[0]?.fp ?? null;
   parentPort.on('message', async (id) => {
     if (id === null) { eng.dispose(); hist.dispose(); process.exit(0); }
     const t = Date.now(), d = byId.get(id);
-    const b = await bakeDeck(d, eng, healthy, { hist, on: (n) => writeFileSync(nfile(d.id), JSON.stringify(n)) });
+    const b = await bakeDeck(d, eng, healthy, d.__short ? undefined : { hist, on: (n) => writeFileSync(nfile(d.id), JSON.stringify(n)) });
     const text = encodeDeck(b);
-    writeFileSync(file(d.id), text);
+    writeFileSync(file(keyOf(d)), text);
     parentPort.postMessage({ id, ms: Date.now() - t, bytes: text.length, gz: gzipSync(text, { level: 9 }).length });
   });
   parentPort.postMessage(null);   // (ready)
@@ -44,18 +47,18 @@ if (!isMainThread) {
 
 if (isMainThread) {
   const t0 = Date.now();
-  const decks = await allCopiedDecks();
+  const decks = await allDecks();
   const fresh = (f, d, key) => { try { const j = JSON.parse(readFileSync(f, 'utf8')); return j.key === key && j.sig === deckSig(d); } catch { return false; } };
-  const current = (d) => fresh(file(d.id), d, engineKey()) && fresh(nfile(d.id), d, notesKey());
+  const current = (d) => fresh(file(keyOf(d)), d, engineKey()) && (d.__short || fresh(nfile(d.id), d, notesKey()));
   const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
-  const todo = decks.filter((d) => (!only || only.includes(d.id)) && !current(d)).map((d) => d.id);
+  const todo = decks.filter((d) => (!only || only.includes(d.id)) && !current(d)).map(keyOf);
   if (process.argv.includes('--check')) { console.log(todo.length ? `baked charts: ${todo.length} deck(s) missing or for other numbers` : 'baked charts: current'); process.exit(todo.length ? 1 : 0); }
   mkdirSync(dir, { recursive: true });
   // (files of another engine key are of no use any more)
   for (const f of existsSync(dir) ? readdirSync(dir) : []) if ((/^charts-/.test(f) && !f.startsWith(`charts-${engineKey()}-`)) || (/^notes-/.test(f) && !f.startsWith(`notes-${notesKey()}-`))) rmSync(`${dir}${f}`);
   const n = Math.max(1, Math.min(todo.length, cpus().length, 4));
   // (one queue, the longest first: a thread takes the next deck when it is free, so the threads end together; a deck's time follows its slide count)
-  const weight = new Map(decks.map((d) => [d.id, d.slides.length]));
+  const weight = new Map(decks.map((d) => [keyOf(d), d.slides.length]));
   const queue = todo.sort((a, b) => weight.get(b) - weight.get(a));
   const budgetAt = process.argv.includes('--budget') ? Number(process.argv[process.argv.indexOf('--budget') + 1]) : NaN;
   const deadline = Number.isFinite(budgetAt) && budgetAt > 0 ? t0 + budgetAt * 1000 : Infinity;

@@ -1,6 +1,7 @@
 // The chart data worked out at build time (scripts/bake-charts.mjs, make.ts), as the page reads it. Every chart asks here first and gets its numbers on the spot (no worker, no sweep, no empty first frame);
 // what is not here (a what-if slider's value, a learner's own patient, a deck edited since the bake) is worked out live as before, drawn over the baked state when there is one.
 // A deck's file is fetched when its talk opens (`loadBakedDeck`, bounded: a missing or late file only means the live path); under node (a test) it is read from disk.
+import { shortCutOf } from '../../../decks/short-phone.ts';
 import { clock } from '../../../clock/frame.ts';
 import { BAKE_VERSION, engineKey, deckSig, fnv } from './key.ts';
 import type { Trace } from '../../talk/table-wave.ts';
@@ -40,7 +41,7 @@ const browser = typeof window !== 'undefined' && typeof fetch !== 'undefined';
 export const CHARTS_FETCH_MS = 6000;
 
 /** Where a deck's file is (its name carries the engine key, so a new engine is a new file and an old copy is never read for it). */
-export const chartsFile = (deckId: string): string => `baked/charts-${engineKey()}-${deckId}.json`;
+export const chartsFile = (deckId: string): string => `baked/charts-${engineKey()}-${deckId}${shortCutOf(deckId) ? '-short' : ''}.json`;
 
 /** Lays a parsed file in when it is the one for this engine (it is read only after `trustBaked` has matched it with the deck). */
 export function setBaked(id: string, b: BakedDeck | null): boolean {
@@ -75,6 +76,12 @@ async function fetchDeck(id: string): Promise<void> {
 const waiting = new Map<string, { id: string; slides: readonly unknown[] }>();
 const late = new Set<(id: string) => void>();
 /** Hears a deck's file that came after its talk opened and now matches the deck (calc.ts adopts its states). Returns the remover. */
+const lateResults = new Set<(id: string) => void>();
+/** Hears a deck's file whose chain results may be read (decodeResults checks the chain itself), whether or not its words matched the deck
+ *  (a short phone's extra cut changes the words, not the chain). */
+export function onBakedResultsLate(fn: (id: string) => void): () => void { lateResults.add(fn); return () => lateResults.delete(fn); }
+/** A deck's baked chain results, from the file even where its words did not match: the results are checked by their own chain signature (decodeResults), not by the words. */
+export const bakedResultsById = (id: string): BakedResults | undefined => (held.get(id) ?? fetched.get(id))?.results;
 export function onBakedLate(fn: (id: string) => void): () => void { late.add(fn); return () => late.delete(fn); }
 /** A deck's file as it arrives: laid in, and when its talk opened before it came, matched with the deck again and announced (onBakedLate). */
 export function layIn(id: string, b: BakedDeck): void {
@@ -83,6 +90,8 @@ export function layIn(id: string, b: BakedDeck): void {
   if (!deck) return;
   waiting.delete(id);
   if (trustBaked(deck)) for (const fn of late) fn(id);
+  // (the states have their own check, the chain's signature, so they are heard even where the words did not match)
+  for (const fn of lateResults) fn(id);
 }
 
 /** Under node (a test, a script) a deck's file is read from disk when it is there. `PPS_NO_BAKED=1` skips it (the maker, a test of the live path). */

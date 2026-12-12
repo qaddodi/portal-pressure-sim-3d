@@ -39,3 +39,27 @@ test('one patient, or a threshold, or a comparison, is left alone', () => {
   assert.deepEqual(inconsistentReads('[teach] An HVPG of 10 mmHg is the cut. | [ladder] HVPG 3.2'), []);
   assert.deepEqual(inconsistentReads('[teach] HVPG 3.2 before, HVPG 11.2 after | [ladder] HVPG 3.2'), []);
 });
+
+test('a short phone reads the talk\'s baked states: the extra table cut takes the result of the part before it', async () => {
+  const { decodeBakedStates } = await import('../src/decks/hp/baked-states.ts');
+  const { encodeResults } = await import('../src/ui/charts/baked/store.ts');
+  const { chainOf } = await import('../src/decks/hp/numbers.ts');
+  const slide = (id: string) => ({ id, kicker: id, title: id, preset: 'healthy' }) as never;
+  const base = [slide('a'), slide('summary')], phone = [slide('a'), slide('summary'), slide('summary-2')];
+  const res = base.map((_, i) => ({ fp: { hvpg: i }, snap: { i } }) as never);
+  const baked = encodeResults(chainOf(base), res);
+  const out = decodeBakedStates({ id: 'albumin', slides: phone } as never, baked);
+  assert.equal(out?.length, 3);
+  assert.deepEqual(out?.[2], out?.[1]);
+  assert.equal(decodeBakedStates({ id: 'sites', slides: phone } as never, baked), null, 'a talk with no short-phone cut is not guessed at');
+});
+
+// (12 Dec, next-bleed 10: "the HVPG, and ten months later it is back at 7.3 mm" was read as an HVPG of 7.3 beside the ladder's 13.5; kPa and percent words the same)
+test('a decimal in another unit is not a reading of a gradient', () => {
+  const line = 'EVL shrinks the varix from 5.5 mm to 3.1 mm without lowering the HVPG, and ten months later it is back at 7.3 mm. Carvedilol moves him left, to 13.0 mmHg.';
+  assert.deepEqual(inconsistentReads(`[teach] ${line} | [ladder] HVPG 13.5 mmHg`), []);
+  assert.deepEqual(inconsistentReads('[teach] With the IVC web, LSM is 22.6 kPa and the HVPG 1.0 mmHg. | [ladder] HVPG 1.0'), []);
+  assert.deepEqual(inconsistentReads('[teach] Spleen stiffness is 55.5 kPa with the HVPG normal, 2.0 mmHg. | [ladder] HVPG 2.0'), []);
+  // (and a real disagreement in mmHg is still named)
+  assert.equal(inconsistentReads('[teach] The HVPG is 7.3 mmHg. | [ladder] HVPG 13.5').length, 1);
+});

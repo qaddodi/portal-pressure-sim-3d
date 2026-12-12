@@ -14,6 +14,7 @@ import { talkId } from '../../state/deck.ts';
 import { loadDeckUi } from '../../ui/shell/deck-ui-load.ts';
 import { loadToolCard } from '../../ui/talk/tool-card-load.ts';
 import { cel, sceneApi } from '../../scene/api.ts';
+import { slotStats } from '../../clock/idle.ts';
 
 /** How long page start waits for the lobule and the sinusoid to be made, ms of real time (about 60 s cold on a software renderer). */
 const MICRO_WARM_MS = 120000;
@@ -64,10 +65,8 @@ export function createSnapshotApi(o: { liveDraw?: boolean; direct?: boolean } = 
     // (every chunk a first talk waits on, fetched once here: the talk's words, the talk's own UI, its charts' card and the case runner the reset reads; each was a slide's cold fetch before)
     async warm(decks, open) {
       const [read] = await Promise.all([Promise.all(decks.map((d) => loadBuiltin(d))), loadDeckUi(), loadToolCard(), import('../../ui/patients/index.ts')]);
-      // (each talk's patient states set going on the second engine now, in the run's order: the first picture of a talk with no baked states waited 13 s for them on the 12 Dec iPhone run (Albumin 8,
-      //  Who should get a TIPS 16), the worker working the chain out only when that talk opened. It works while the pictures of the talks before it are taken.)
-      const [{ ensureStates }, { copiedOf }] = await Promise.all([import('../../decks/hp/calc.ts'), import('../../decks/hp/copied-of.ts')]);
-      for (const d of decks) { const c = copiedOf(d); if (c) void ensureStates(c); }
+      // (no talk's patient states are started here: the second engine runs one request at a time, so a prestart of every picked talk queued a slide's own patient (patientStart,
+      //  answer-hold.ts) behind them, HVPG 14 waited 6 s for it on the 12 Dec iPhone run. Every talk's states are baked at build time, also a short phone's cut.)
       // (every face the page declares, read in now: a face first used by a slide's words began loading after the draw, 12 Dec, and the shot was refused)
       if (document.fonts) { await Promise.all([...document.fonts].map((f) => f.load().catch(() => undefined))); await document.fonts.ready; }
       // (the run's first talk opened here, at its start: its first open, the cover, the talk's own UI mounting and its patient, was 1.2 s of the first slide's own time)
@@ -82,9 +81,16 @@ export function createSnapshotApi(o: { liveDraw?: boolean; direct?: boolean } = 
       let said = '';
       if (views.has('lobule') || views.has('sinusoid')) {
         const t0 = clock.nowReal(), ready = (): boolean => (views.has('sinusoid') ? cel.microPrimedNow : cel.primedFor('lobule'));
-        sceneApi.prepareMicro();
-        while (!ready() && clock.nowReal() - t0 < MICRO_WARM_MS) await new Promise<void>((ok) => { clock.afterReal(ok, 50, 'snapshot-warm'); });
-        said = `${ready() ? 'lobule made' : `lobule still being made (${cel.microWhat || 'not started'})`} in ${Math.round(clock.nowReal() - t0)} ms`;
+        // (asked again and again: the making stands down while a worker answers (the weld plan, the cells, the ink) and comes back unrushed, and an unrushed job waits behind any
+        //  clock hold; at page start it stood at "lobule vessels" for the whole 120 s, 12 Dec run 47)
+        while (!ready() && clock.nowReal() - t0 < MICRO_WARM_MS) { sceneApi.prepareMicro(); await new Promise<void>((ok) => { clock.afterReal(ok, 100, 'snapshot-warm'); }); }
+        // (the micro job's own count when it is not done: slices run, steps, work, and the holds it last waited behind, so a stall names itself)
+        const st = slotStats().find((x) => x.tag === 'micro');
+        const by = st?.parkedBy?.length ? `, last held by ${st.parkedBy.join(', ')}` : '';
+        const job = st ? `; its job: ${st.slices} slices, ${st.steps} steps, ${Math.round(st.totalMs)} ms of work, ${st.done ? 'done' : 'not done'}${by}` : '; no job';
+        // (and every other unfinished job of the slot: the slot runs the first open job of its list, so a long one ahead of the lobule's is named here)
+        const others = slotStats().filter((x) => !x.done && x.tag !== 'micro').map((x) => `${x.tag} ${x.slices}/${Math.round(x.totalMs)} ms`).join(', ');
+        said = `${ready() ? 'lobule made' : `lobule still being made (${cel.microWhat || 'not started'}${job}; others not done: ${others || 'none'})`} in ${Math.round(clock.nowReal() - t0)} ms`;
       }
       // (the figure is drawn only by a request's commit from here: an idle page drew once just as the first request began, 0.45 s of it on a software renderer, 12 Dec)
       clock.setDrawing(false);

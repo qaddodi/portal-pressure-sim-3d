@@ -140,8 +140,10 @@ test('a new vessel eases the probe out and in at its new place; a new organ does
   f.update(16, 2016, true, 'spleen', box, 5);   // (2D's ease starts at the clock of the change: one frame on, it has begun)
   assert.ok(d.shown < 1 && d.shown > 0, 'it starts to leave, it does not jump');
   assert.ok(f.shown < 1 && f.shown > 0);
+  assert.equal(f.loopOnly, false, 'leaving is a change a still picture waits for, not the probe\'s loop');
   for (let i = 0; i < 120; i++) { d.update(16, true, 'RHV_IVC', null); f.update(16, 3000 + i * 16, true, 'spleen', box, 5); }
   assert.equal(d.shown, 1); assert.equal(f.shown, 1);
+  assert.equal(f.loopOnly, true, 'standing, only its tap and shear waves go round (the snapshot draws them as they stand)');
   assert.ok(d.placed!.gate.distanceTo(first) > 0.05, 'the probe is on the other vein');
   assert.ok(f.placement.tip.distanceTo(tip) > 0.5, 'the FibroScan probe is on the other side of the box');
   d.dispose(); f.dispose();
