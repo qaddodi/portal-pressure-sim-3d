@@ -72,5 +72,8 @@ export async function walkToStep(want: number, stop: number, beat: number, slide
 /** The commit's own check: the procedure stands at the end of step `want` now, nothing moving. Throws `step-not-reached` naming what it stands at. */
 export function checkStepReached(want: number): void {
   const v = procView(), m = nextMove(v, want);
-  if (m.act !== 'arrived') throw new SnapshotError('step-not-reached', 'commit', `the procedure is not at the end of step ${want + 1}: ${m.act === 'wait' || m.act === 'restart' || m.act === 'refuse' ? m.why : m.act} (phase ${v.phase}, step ${v.at + 1}, ring ${v.ring + 1}, ${v.moving ? 'moving' : 'still'})`);
+  if (m.act === 'arrived') return;
+  const why = m.act === 'wait' || m.act === 'restart' || m.act === 'refuse' ? m.why : m.act;
+  const at = `phase ${v.phase}, step ${v.at + 1}, ring ${v.ring + 1}, ${v.moving ? 'moving' : 'still'}`;
+  throw new SnapshotError('step-not-reached', 'commit', `the procedure is not at the end of step ${want + 1}: ${why} (${at})`);
 }

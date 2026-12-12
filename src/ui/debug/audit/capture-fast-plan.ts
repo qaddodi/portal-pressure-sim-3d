@@ -9,7 +9,13 @@ import { CHOICE_MAX } from '../../capture/capture-model.ts';
 import { picturesOf, type StopProc } from '../../../debug/snapshot/static/pictures.ts';
 
 /** A stop of a talk as the plan reads it (presenter-machine `stopsOf`): the title and the check are stops too, but no slide. */
-export interface FastStop { kind: 'title' | 'slide' | 'check'; slideId?: string; title: string; /** the beats the slide has (its case card, its slide, its added beats) */ beats: number; /** its procedure: the steps and the beat they play on (a picture at the end of each step) */ proc?: StopProc | null }
+export interface FastStop {
+  kind: 'title' | 'slide' | 'check'; slideId?: string; title: string;
+  /** the beats the slide has (its case card, its slide, its added beats) */
+  beats: number;
+  /** its procedure: the steps and the beat they play on (a picture at the end of each step) */
+  proc?: StopProc | null;
+}
 export interface FastDeck { id: string; title: string; stops: readonly FastStop[] }
 
 /** One picture the run takes. */
@@ -70,7 +76,10 @@ export function planFast(decks: readonly FastDeck[], pick: ReadonlySet<string> |
 }
 
 export const slideTargetOf = (it: FastItem, look: string): SlideTarget =>
-  ({ kind: 'slide', id: it.id, deck: it.deck, slide: it.slideId, beat: it.beat, ...(it.step === null ? {} : { step: it.step }), hides: [], look, chevrons: false, ...(it.dock ? { dock: true } : {}), ...(it.edge ? { edge: it.edge } : {}) });
+  ({
+    kind: 'slide', id: it.id, deck: it.deck, slide: it.slideId, beat: it.beat, ...(it.step === null ? {} : { step: it.step }), hides: [], look, chevrons: false,
+    ...(it.dock ? { dock: true } : {}), ...(it.edge ? { edge: it.edge } : {}),
+  });
 
 /** The phone's second view of a picture: the same slide and beat with the cards docked, its own output id and its file named for the view (`04-02-the-first-tap-tucked`). */
 export const dockItemOf = (it: FastItem, view: string): FastItem => ({

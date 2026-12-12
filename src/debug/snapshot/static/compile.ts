@@ -8,7 +8,11 @@ import type { SlideTarget } from '../types.ts';
 import { picturesOf, pictureKey, type StopProc } from './pictures.ts';
 
 /** What the compiler reads of a stop of a talk (presenter-machine stopsOf, plus the slide's tool and time-lapse). */
-export interface StaticStop { kind: 'title' | 'slide' | 'check'; slideId?: string; title: string; beats: number; tool?: string; lapsePlays?: boolean; /** the slide's procedure: its steps and the beat they play on */ proc?: StopProc | null }
+export interface StaticStop {
+  kind: 'title' | 'slide' | 'check'; slideId?: string; title: string; beats: number; tool?: string; lapsePlays?: boolean;
+  /** the slide's procedure: its steps and the beat they play on */
+  proc?: StopProc | null;
+}
 export interface StaticDeck { id: string; title: string; stops: readonly StaticStop[] }
 
 /** The one picture a compiled state stands for. Frozen: nothing downstream edits it. */
@@ -59,7 +63,9 @@ export function compileSlideStates(decks: readonly StaticDeck[], o: CompileOptio
         const id = o.idOf(d.id, stop, beat, step);
         out.push(Object.freeze({
           key: pictureKey(d.id, stop, beat, step), deck: d.id, deckTitle: d.title, slideId: s.slideId!, title: s.title, stop, beat, beats: s.beats, step,
-          target: Object.freeze({ kind: 'slide' as const, id, deck: d.id, slide: s.slideId!, beat, ...(step === null ? {} : { step }), hides: [] as string[], look: o.look, chevrons: false, ...(edge ? { edge } : {}) }),
+          target: Object.freeze({
+            kind: 'slide' as const, id, deck: d.id, slide: s.slideId!, beat, ...(step === null ? {} : { step }), hides: [] as string[], look: o.look, chevrons: false, ...(edge ? { edge } : {}),
+          }),
           refusal: refusal ? Object.freeze({ ...refusal }) : null,
           first: first && !refusal,
         }));

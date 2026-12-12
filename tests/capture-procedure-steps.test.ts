@@ -35,14 +35,15 @@ test('a picked slide is its last beat and every step: after it when they play on
 });
 
 test('the plan numbers and names every picture, and every target it makes passes the tool\'s own check with a plain unique id', () => {
-  const items = planFast([deck], null, (id) => id);
+  // (the talk's title and check stops are pictures too: the plan's first and last)
+  const all = planFast([deck], null, (id) => id), items = all.filter((i) => i.slideId === 'tips' || i.slideId === 'plain');
   assert.deepEqual(items.map((i) => i.n), ['2', '2.2', '2.3', '2.4', '2.5', '3']);
   assert.deepEqual(items.map((i) => i.step), [null, null, 0, 1, 2, null]);
   assert.equal(items[3]!.title, 'The TIPS, step 2 of 3: Needle across');
   assert.deepEqual(items.map((i) => i.base), ['tipsd/02-01-the-tips', 'tipsd/02-02-the-tips', 'tipsd/02-03-the-tips-step-1', 'tipsd/02-04-the-tips-step-2', 'tipsd/02-05-the-tips-step-3', 'tipsd/03-01-plain']);
-  for (const it of items) { assert.match(it.id, SAFE_ID); assert.deepEqual(checkAny(slideTargetOf(it, 'light')), slideTargetOf(it, 'light')); }
-  assert.equal(new Set(items.map((i) => i.id)).size, items.length);
-  assert.equal(new Set(items.map((i) => i.base)).size, items.length);
+  for (const it of all) { assert.match(it.id, SAFE_ID); assert.deepEqual(checkAny(slideTargetOf(it, 'light')), slideTargetOf(it, 'light')); }
+  assert.equal(new Set(all.map((i) => i.id)).size, all.length);
+  assert.equal(new Set(all.map((i) => i.base)).size, all.length);
   assert.equal(slideTargetOf(items[3]!, 'light').step, 1);
   assert.equal('step' in slideTargetOf(items[1]!, 'light'), false);
   assert.match(targetId('x'.repeat(90), 3, 1, 4), /^s3b1p5-/);
@@ -51,7 +52,8 @@ test('the plan numbers and names every picture, and every target it makes passes
 
 test('a long slide title keeps every step\'s file name apart', () => {
   const long = { ...stops[1]!, title: 'A very long slide title that the file name cuts off at forty characters' };
-  const items = planFast([{ id: 'd', title: 'D', stops: [stops[0]!, long] }], null, (id) => id);
+  const items = planFast([{ id: 'd', title: 'D', stops: [stops[0]!, long] }], null, (id) => id).filter((i) => i.step !== null);
+  assert.equal(items.length, 3);
   assert.equal(new Set(items.map((i) => i.base)).size, items.length);
 });
 
@@ -61,8 +63,9 @@ test('the compiler and the plan agree on which pictures there are, and a refused
   assert.deepEqual(st.map((s) => s.key), plan.map((i) => pictureKey(i.deck, i.stop, i.beat, i.step)));
   assert.deepEqual(st.map((s) => s.step), plan.map((i) => i.step));
   const moving = compileSlideStates([{ id: 'd', title: 'D', stops: [stops[0]!, { ...stops[1]!, tool: 'doppler' }] }], { pick: null, look: 'light', idOf: targetId });
-  assert.equal(moving.length, 5);
-  assert.ok(moving.every((s) => s.refusal?.code === 'unsupported-moving'));
+  const slides = moving.filter((s) => s.slideId === 'tips');
+  assert.equal(slides.length, 5);
+  assert.ok(slides.every((s) => s.refusal?.code === 'unsupported-moving'));
   const picked = compileSlideStates([deck], { pick: new Set(['tipsd:1']), look: 'light', idOf: targetId });
   assert.deepEqual(picked.map((s) => s.step), [null, 0, 1, 2]);
 });
