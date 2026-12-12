@@ -68,11 +68,12 @@ export class Tamponade {
   /** The tube's line, a step budget of `ms` (tamponade-path.ts stepTubeLine, the one build the quiet background shares): null while it is still being worked out. */
   private lineIn(ms: number): TubeLine | null {
     if (this.line) return (this.drawLine = this.line);
-    const end = clock.now() + ms;
+    // (real time: `ms` is the work's cost a frame, which page time shrinks at the audit's or the snapshot's speed)
+    const end = clock.nowReal() + ms;
     for (;;) {
       const l = stepTubeLine();
       if (l) { if (l.junction) this.line = l; return (this.drawLine = l); }
-      if (clock.now() >= end) return null;
+      if (clock.nowReal() >= end) return null;
     }
   }
   /** The balloon is wanted on the figure but its line is still being worked out (tests run it to the end). */

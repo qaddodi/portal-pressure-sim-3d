@@ -46,6 +46,9 @@ export interface SlotStat { tag: string; slices: number; steps: number; totalMs:
 
 export interface QuietEnv<H = number> {
   now(): number;
+  /** The clock a step's COST is measured on (its budget, its worst step, the step cap): real ms, never scaled. Absent: `now`. A budget read off page time shrinks with the clock's
+   *  speed (the snapshot's 200x and the audit's 20x left a 4 ms slice a few microseconds, one step a slice), so the work's own cost is held to real time. */
+  work?(): number;
   /** Live MOTION holds (0: nothing the eye follows moves; steady holds are not counted). */
   held(): number;
   /** The tags of the live motion holds (what a waiting job is parked behind), for the stats. */
@@ -136,15 +139,16 @@ export function createQuiet<H = number>(env: QuietEnv<H>) {
   }
 
   function slice(j: Job): void {
-    const t0 = env.now();
+    const t0 = env.now(), work = env.work ?? env.now, w0 = work();
     let first = true;
     try {
       while (!j.cancelled) {
-        if (!first && (env.now() - t0 >= (j.rush ? Math.max(j.budget, RUSH_BUDGET_MS) : j.budget) || env.input.pending?.())) break;   // (budget spent, or input is waiting: the next step waits)
+        // (budget spent, or input is waiting: the next step waits)
+        if (!first && (work() - w0 >= (j.rush ? Math.max(j.budget, RUSH_BUDGET_MS) : j.budget) || env.input.pending?.())) break;
         first = false;
-        const s0 = env.now();
+        const s0 = work();
         const fin = j.step();
-        const d = env.now() - s0;
+        const d = work() - s0;
         j.stat.steps++; if (d > j.stat.worstStepMs) { j.stat.worstStepMs = d; if (j.label) j.stat.worstLabel = j.label(); }
         if (d > cap) overStep(j, d);
         if (fin) { j.done = true; break; }
@@ -153,7 +157,7 @@ export function createQuiet<H = number>(env: QuietEnv<H>) {
       console.error(`[slot] ${j.tag} threw`, e);
       j.done = true;   // (a job that throws is finished: it is not asked again)
     }
-    j.stat.slices++; j.stat.totalMs += env.now() - t0; j.stat.firstAt ??= t0; j.stat.lastAt = env.now();
+    j.stat.slices++; j.stat.totalMs += work() - w0; j.stat.firstAt ??= t0; j.stat.lastAt = env.now();
     env.sliced?.(j.tag, t0, env.now());
     j.since = env.now();
     if (j.done) { j.stat.done = true; try { env.finished?.(j.stat); } catch { /* (the log must never stop the slot) */ } }
@@ -244,6 +248,7 @@ function browserQuiet(): Quiet {
   const ric = (globalThis as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
   shared = createQuiet({
     now: () => clock.now(),
+    work: () => clock.nowReal(),
     held: () => clock.moving,   // (motion only: a steady hold, an instrument that runs for minutes, never parks the slot)
     heldTags: () => clock.movingTags(),
     onCalm: (fn) => clock.onCalm(fn),

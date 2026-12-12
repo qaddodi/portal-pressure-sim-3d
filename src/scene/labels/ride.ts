@@ -483,8 +483,8 @@ export class SolveJob<T> {
   worstStep = 0;
   constructor(steps: Generator<void, T, void>) { this.steps = steps; }
 
-  /** This frame's share: the answer when the job is done, null while it is not. `now` is the clock's (a test gives its own). */
-  run(budgetMs: number = SOLVE_BUDGET_MS, now: () => number = () => clock.now()): T | null {
+  /** This frame's share: the answer when the job is done, null while it is not. `now` is the clock's REAL time, the share being a cost (a test gives its own). */
+  run(budgetMs: number = SOLVE_BUDGET_MS, now: () => number = () => clock.nowReal()): T | null {
     const end = now() + budgetMs;
     this.frames++;
     let t0 = now();

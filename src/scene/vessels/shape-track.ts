@@ -172,7 +172,8 @@ export class ShapeTracks {
   /** True once a step of tube work has run in the frame being stepped (reset by `step`): the frame's first step always runs, every later one only inside the budget. */
   private sliced = false;
   /**
-   * Runs a job's steps (a strand, the merge, a plan pass) until `deadline` (page time). The frame's first step always runs, so the work always moves on;
+   * Runs a job's steps (a strand, the merge, a plan pass) until `deadline` (REAL time: a cost, which page time shrinks
+   * at the audit's or the snapshot's speed). The frame's first step always runs, so the work always moves on;
    * after that a step runs only while the budget lasts. Its result when the job
    * finished, else undefined (the next frame carries on). This is what keeps a frame short: the unit of work is a strand (3 to 8 ms), not a vessel's whole
    * build (20 to 40 ms). A deadline of Infinity runs it to the end.
@@ -181,10 +182,10 @@ export class ShapeTracks {
     for (;;) {
       // (a unit is begun only when the frame's budget still holds one of the size the last ones took: a unit begun 0.1 ms before the deadline ran its
       //  3 to 8 ms past it, and a patient's glide had `shapes` frames of 8 to 10 ms in node against the 4 ms budget, tests/first-open-walk.ts)
-      const at = clock.now();
+      const at = clock.nowReal();
       if (this.sliced && (at >= deadline || (deadline !== Infinity && at + this.unitMs > deadline))) return undefined;
       const r = job.steps.next();
-      const took = clock.now() - at;
+      const took = clock.nowReal() - at;
       this.unitMs = this.unitMs * 0.7 + took * 0.3;
       this.stats.slices++; this.sliced = true;
       if (r.done) return r.value;
@@ -227,7 +228,7 @@ export class ShapeTracks {
     // (each unit of work is one step of the frame's budget: once the frame has spent it, the plan and the lerp wait for the next frame,
     //  so a frame is never a key frame's strand AND the plan AND the lerp: 25 to 33 ms in node for a collateral of four strands,
     //  the 81 to 187 ms "camera" frames in an iPhone's ?perf as the collaterals grew by the day. `sliced` is set by the first unit, which always runs)
-    const spent = (): boolean => this.sliced && clock.now() >= deadline;
+    const spent = (): boolean => this.sliced && clock.nowReal() >= deadline;
     if (!it.obj.hasLerpPlan(a, b)) {
       if (spent()) return false;
       kf.plan ??= { steps: it.obj.lerpPlanSteps(a, b) };
@@ -293,7 +294,7 @@ export class ShapeTracks {
     this.bandsShown = bandsStep(this.bandsShown, this.bandsGoal, dtMs / 1000) as number;
     if (this.bandsShown !== this.bandsGoal || was !== this.bandsShown) moving = true;
     for (const it of this.items) if (this.settle(it, dtMs, false)) moving = true;
-    const due = this.items.filter((it) => this.stale(it)), deadline = clock.now() + SHAPE_BUDGET_MS;
+    const due = this.items.filter((it) => this.stale(it)), deadline = clock.nowReal() + SHAPE_BUDGET_MS;
     due.sort((a, b) => a.at - b.at);
     this.sliced = false;
     for (const it of due) {

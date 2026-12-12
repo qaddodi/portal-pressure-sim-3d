@@ -87,7 +87,9 @@ export function createAppHost(): Host {
       // (the page's time runs fast for the request: every ease lands in a frame instead of taking its own length in real time; the microscopy builds keep their own pace)
       if (!isMicro(t)) fastClock(r);
       if (!isSlide(t)) r.onEnd(parkBackground());
+      note('reset: drawing held, clock fast');
       const run = await import('../../ui/case/run.ts');
+      note('reset: case runner in');
       if (talkOn() && !isSlide(t)) { leaveTalk(); await sleep(300); }
       if (useCase.getState().phase !== 'off') { run.endCase(); await sleep(150); }
       if (!r.live()) return;
@@ -100,6 +102,7 @@ export function createAppHost(): Host {
       selectStructure(null);
       setStainPick('gross');
       if (useShell.getState().toast) useShell.getState().dismissToast();
+      note('reset: closed what the target does not want');
     },
 
     async model(t, r) {
@@ -219,6 +222,9 @@ export function createAppHost(): Host {
       // page only (no figure draw: the picture is the one just drawn), so a name the labels' pass moved is laid out before the quiet wait looks
       clock.setDrawing(true);
       await whenTags(r, () => lookCapture.draws > d0, () => { clock.invalidate('snapshot-commit'); });
+      // ONE draw: the drawing is held back again the moment it is made (this is the tags phase of that frame), so a scene system's own "I moved" after it asks a frame of the page
+      // only and the canvas keeps the picture just drawn (12 Dec run: 2 draws, 639 ms of SwiftShader). A real change after it still fails the ticket's keys.
+      if (!isMicro(_t)) clock.setDrawing(false);
       await new Promise<void>((ok) => {
         const off = clock.on('tags', () => { off(); ok(); }, 99, { name: 'snapshot-after-draw' });
         r.onEnd(off); clock.invalidate('snapshot-commit-2', { draws: 'dom' });

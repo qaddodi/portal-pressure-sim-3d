@@ -153,8 +153,9 @@ export class StentDevice {
   private runJob(ms: number): boolean {
     const job = this.job;
     if (!job) return false;
-    const end = clock.now() + ms;
-    do { if (job.next().done) { if (this.job === job) this.job = null; return false; } } while (clock.now() < end);
+    // (real time: `ms` is the build's cost a frame, which page time shrinks at the audit's or the snapshot's speed)
+    const end = clock.nowReal() + ms;
+    do { if (job.next().done) { if (this.job === job) this.job = null; return false; } } while (clock.nowReal() < end);
     return true;
   }
   /** The same pieces the stent was built from in one go, each a step; the five tubes go on together at the end, so a frame never shows half a stent. */

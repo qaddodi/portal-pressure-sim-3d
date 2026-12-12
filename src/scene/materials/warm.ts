@@ -616,7 +616,7 @@ const UPLOAD_STEPS_A_FRAME = 64;
  * Takes the upload's steps for this frame: until it is done (false), or the frame's share of bytes (`pace`, from the gaps after the frames that sent) or of page time is spent (true:
  * more to send next frame). One step at least: a picture must go.
  */
-export function stepUpload(up: { step(maxBytes?: number): boolean; sentBytes?: number }, now: () => number = () => clock.now(), budgetMs = uploadFrameMs,
+export function stepUpload(up: { step(maxBytes?: number): boolean; sentBytes?: number }, now: () => number = () => clock.nowReal(), budgetMs = uploadFrameMs,
   pace: Pick<UploadPace, 'left' | 'spend' | 'rest'> = uploadPace): boolean {
   const t0 = now();
   for (let k = 0; k < UPLOAD_STEPS_A_FRAME; k++) {

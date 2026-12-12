@@ -906,7 +906,7 @@ export class Lobule3D {
   private cellBuild: Generator<void, BufferGeometry> | null = null;
   primeCells(): boolean {
     // (the plate's last piece is a step of its own: the layout's first step, the look's colours, ran on in the same call, 4.6 ms in node, 11 Dec)
-    if (this.hep && !this.hep.ready) { this.hep.step(PLATE_STEP_MS, () => clock.now()); return false; }
+    if (this.hep && !this.hep.ready) { this.hep.step(PLATE_STEP_MS, () => clock.nowReal()); return false; }
     this.sendHep();
     const look = this.flat.look, goal = this.flat.goalState;
     if (look === this.cellLook) return true;
@@ -937,7 +937,7 @@ export class Lobule3D {
     const h = this.hep;
     if (!h) return false;
     // (while its worker builds the data nothing here moves: the frame it lands in is asked for, `onLanded`)
-    if (!h.ready && !h.step(unseen || force ? 10 : 4, () => clock.now())) return !h.waiting;
+    if (!h.ready && !h.step(unseen || force ? 10 : 4, () => clock.nowReal())) return !h.waiting;
     this.sendHep();
     if (this.hepSending && !unseen && h.opacity < 1) return true;
     const f = this.flat, c = f.cur;

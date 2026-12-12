@@ -149,7 +149,8 @@ export function LabelLayer() {
     const measure = makeMeasure();
     // (one share of the frame for both figures' placements: each frame's tags phase opens it, and each controller is given what is left of it when it runs: ride.ts LABELS_SHARE_MS)
     let shareEnd = 0;
-    const shareLeft = (): number => Math.max(0, shareEnd - clock.now());
+    // (real time: the share is the labels' COST in a frame; on page time it shrank with the clock's speed, a snapshot's 200x left the solver microseconds a frame and its names moving 20 s)
+    const shareLeft = (): number => Math.max(0, shareEnd - clock.nowReal());
     const deps: LabelDeps = {
       now: () => clock.now(),
       // (a placement runs a few ms a frame, as the Lobule's and the Circuit's captions do: whole, it held an iPhone frame for 98 to 115 ms in the Lobule dive, 3 Dec)
@@ -356,9 +357,9 @@ export function LabelLayer() {
     // (the last two laps are inside 'place': what its placement steps took, and the longest single step, which a frame's share cannot end inside)
     const laps: [string, number][] = [['cards', 0], ['place', 0], ['paint', 0], ['probes', 0], ['solve', 0], ['solve step', 0]];
     const offTags = clock.on('tags', (fr) => {
-      let at = clock.now();
+      let at = clock.nowReal();
       shareEnd = at + LABELS_SHARE_MS;
-      const lap = (i: number): void => { const t = clock.now(); laps[i]![1] = t - at; at = t; };
+      const lap = (i: number): void => { const t = clock.nowReal(); laps[i]![1] = t - at; at = t; };
       const cardFrames = figCards.tick();
       lap(0);
       // the twin's names first (the page's controller writes the shared key keep-out last), then the page's
