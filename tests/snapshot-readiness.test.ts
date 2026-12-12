@@ -82,3 +82,17 @@ test('a question card that names another gradient or another time than its slide
   assert.equal(questionDisagrees('At 6 months the vein is recanalized. Can it stop?', null, 'Can she stop at six months?').length, 0);
   assert.equal(questionDisagrees('The HVPG is 3 mmHg. Does that exclude it?', { hvpg: 3.2 }, 'x').length, 0, 'a whole number within a half');
 });
+
+// (12 Dec, his reviewer's fd652199: Recompensation 8 "the drug has held his HVPG under 10" over a state of 9.0 was read as an HVPG of 10: a bound is not a reading)
+test('a bound in a question is met by the slide\'s state, not read as a measurement', () => {
+  const q = 'He is recompensating on carvedilol, and the drug has held his HVPG under 10. May it be stopped on that reading?';
+  assert.deepEqual(questionDisagrees(q, { hvpg: 9 }, 'x'), []);
+  assert.equal(questionDisagrees(q, { hvpg: 11.4 }, 'x').length, 1, 'a state above the bound is still named');
+  assert.deepEqual(questionDisagrees('An HVPG of at least 10 mmHg is CSPH. Is it?', { hvpg: 12.1 }, 'x'), []);
+  assert.deepEqual(questionDisagrees('With an HVPG < 12 and a PPG above 5, is it safe?', { hvpg: 9, ppg: 7 }, 'x'), []);
+  assert.equal(questionDisagrees('With an HVPG below 5, is it safe?', { hvpg: 9 }, 'x').length, 1);
+});
+test('a bound on a card is not a reading either', () => {
+  assert.deepEqual(inconsistentReads('[teach] Carvedilol has held the HVPG under 9.5 mmHg. | [ladder] HVPG 9.1'), []);
+  assert.equal(inconsistentReads('[teach] The HVPG is 7.3 mmHg. | [ladder] HVPG 9.1').length, 1);
+});

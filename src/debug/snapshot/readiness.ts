@@ -21,6 +21,9 @@ export const pendingWord = (text: string): string => PENDING_WORDS.find((w) => t
 /** The pressure gradients a slide may print in more than one place (the teaching words and the ladder's own numbers): the same patient has one value of each. Longest name first. */
 export const GRADIENTS: readonly string[] = ['EUS-PPG', 'HVPG', 'PPG'];
 
+/** What marks a number as a bound and not a reading: under, below, less than, at most, up to, < (and their opposites). Read at the end of the words before the number. */
+const BELOW = /(?:\bunder|\bbelow|\bless than|\bfewer than|\bat most|\bup to|\bno more than|[<\u2264])(?:\s+(?:of|about|roughly))?$/i;
+const ABOVE = /(?:\bover|\babove|\bmore than|\bgreater than|\bexceeds?|\bat least|\bno less than|[>\u2265])(?:\s+(?:of|about|roughly))?$/i;
 /** A decimal followed by another unit than mmHg is not a pressure: a varix of 7.3 mm, a stiffness of 22.6 kPa, a percent, a rate. Only a bare number (the ladder's) or one in mmHg reads a gradient.
  *  Next-bleed 10 of the 12 Dec run took "the HVPG, and ten months later it is back at 7.3 mm" for an HVPG of 7.3 beside the ladder's 13.5; Outflow and Prehepatic carry the same words in kPa. */
 const NOT_ANOTHER_UNIT = '(?!\\s*(?:mm(?!Hg)|cm|kPa|%|mL|L\\b|mg|g/dL|/min|days?\\b|ms\\b|s\\b|kg|K\\b|bpm))';
@@ -37,11 +40,13 @@ export function gradientReads(cards: string): Map<string, Map<string, Set<number
     const m = /^\[([^\]]*)\]\s*([\s\S]*)$/.exec(part);
     const name = m?.[1] ?? '', body = m?.[2] ?? part;
     for (const g of GRADIENTS) {
-      const re = new RegExp(`(?<![\\w-])${g.replace('-', '\\-')}[^.?!|]{0,90}?\\s(\\d+\\.\\d)(?!\\d)${NOT_ANOTHER_UNIT}`, 'g');
+      const re = new RegExp(`(?<![\\w-])${g.replace('-', '\\-')}([^.?!|]{0,90}?)\\s(\\d+\\.\\d)(?!\\d)${NOT_ANOTHER_UNIT}`, 'g');
       for (const x of body.matchAll(re)) {
+        // (a bound, "held under 9.5", is not a reading)
+        if (BELOW.test(x[1]!.trimEnd()) || ABOVE.test(x[1]!.trimEnd())) continue;
         const bySection = out.get(g) ?? new Map<string, Set<number>>();
         const set = bySection.get(name) ?? new Set<number>();
-        set.add(Number(x[1]));
+        set.add(Number(x[2]));
         bySection.set(name, set); out.set(g, bySection);
       }
     }
@@ -71,7 +76,8 @@ const NUMBER_WORDS: Readonly<Record<string, number>> = { one: 1, two: 2, three: 
 export const timesIn = (t: string): string[] => [...t.matchAll(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[ -](day|week|month|year)s?\b/gi)]
   .map((m) => `${NUMBER_WORDS[m[1]!.toLowerCase()] ?? m[1]} ${m[2]!.toLowerCase()}`);
 /** A gradient the question prints with its number: a whole number or a reading, in mmHg or bare (the same rule as the cards'). */
-const QUESTION_READ = new RegExp(`(?<![\\w-])(EUS-PPG|HVPG|PPG)[^.?!|]{0,60}?\\s(\\d+(?:\\.\\d)?)(?!\\d)${NOT_ANOTHER_UNIT.replace('days?', 'days?\\b|months?|years?|weeks?|hours?')}`, 'g');
+const QUESTION_UNITS = NOT_ANOTHER_UNIT.replace('days?', 'days?\\b|months?|years?|weeks?|hours?');
+const QUESTION_READ = new RegExp(`(?<![\\w-])(EUS-PPG|HVPG|PPG)([^.?!|]{0,60}?)[\\s<>\u2264\u2265](\\d+(?:\\.\\d)?)(?!\\d)${QUESTION_UNITS}`, 'g');
 
 /**
  * The question beat and the answer beat are one patient (his reviewer's PVT 4 and PVT 6, 12 Dec): a slide's question card (`question`, `caseQ`) may not name a gradient the slide's own state
@@ -83,8 +89,13 @@ export function questionDisagrees(question: string, own: Readonly<Record<string,
   const qt = timesIn(question), at = timesIn(titleAndLine);
   if (qt.length && at.length && !qt.some((x) => at.includes(x))) bad.push(`the question says ${qt.join(', ')}, the slide says ${at.join(', ')}`);
   for (const m of question.replace(/[\u2060\u00a0\u200b]/g, '').matchAll(QUESTION_READ)) {
-    const v = Number(m[2]), mine = m[1] === 'HVPG' ? own?.hvpg : m[1] === 'PPG' ? own?.ppg : own?.eus;
-    if (typeof mine === 'number' && Math.abs(mine - v) > (m[2]!.includes('.') ? 0.15 : 0.5)) bad.push(`the question says ${m[1]} ${v}, the slide's own state is ${mine}`);
+    const v = Number(m[3]), mine = m[1] === 'HVPG' ? own?.hvpg : m[1] === 'PPG' ? own?.ppg : own?.eus;
+    if (typeof mine !== 'number') continue;
+    // (a bound is not a reading: "held his HVPG under 10" is met by 9, "an HVPG above 12" by 13; only a bare number or "of 3" is a reading)
+    const lead = `${m[2]}${question.slice((m.index ?? 0) + m[0].length - m[3]!.length - 1, (m.index ?? 0) + m[0].length - m[3]!.length)}`.trimEnd();
+    const bound = BELOW.test(lead) ? 'below' : ABOVE.test(lead) ? 'above' : null;
+    const ok = bound === 'below' ? mine <= v : bound === 'above' ? mine >= v : Math.abs(mine - v) <= (m[3]!.includes('.') ? 0.15 : 0.5);
+    if (!ok) bad.push(`the question says ${m[1]} ${bound === 'below' ? 'under' : bound === 'above' ? 'over' : ''} ${v}`.replace('  ', ' ') + `, the slide's own state is ${mine}`);
   }
   return bad;
 }
