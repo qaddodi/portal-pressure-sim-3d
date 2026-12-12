@@ -47,6 +47,23 @@ export function InteractControls({ slide, deck }: { slide: Slide; deck: Deck }) 
           {/* (the question's one primary: Lock in under the guess) */}
           {c.kind === 'predict' ? <Button kind="primary" className="pz-int-go" onClick={() => commit(guess)}>Lock in</Button> : null}
         </div>
+        {/* What each answer would say, drawn in the same cell and never seen: the cell stands as tall as the longest,
+            so the card is measured at its final size and the answer never grows it, shrinks its words under 12 px
+            or runs a long Back label off the screen (Ten years 2 and 18, Recompensation 7, 12 Dec). */}
+        {c.kind === 'choose' ? c.options.map((o, k) => {
+          const rt = wasRight(c, k);
+          return (
+            <div key={`size-${k}`} className="pz-int-said pz-int-sizer" aria-hidden="true" inert>
+              <p className="pz-int-p">{`${rt ? 'Right. ' : 'Not quite. '}${o.why}`}</p>
+              {it.reveal ? <p className="pz-int-p">{it.reveal}</p> : null}
+              {shows && study.result ? <StudyResult study={study} /> : null}
+              {found ? <p className="pz-int-p">{found}</p> : null}
+              {!rt && backAt >= 0
+                ? <Button kind="text" className="pz-int-back" tabIndex={-1}>{`Back to “${deck.slides[backAt]!.title}”`}</Button>
+                : null}
+            </div>
+          );
+        }) : null}
         <div className="pz-int-said" aria-hidden={done ? undefined : true} aria-live="polite" data-right={done && c.kind === 'choose' ? String(right) : undefined}>
           {c.kind === 'choose' && chosen ? <p className="pz-int-p">{say}</p> : null}
           {/* (a guess against a paper keeps its line from the start, so the finding under it does not move down when the room commits) */}

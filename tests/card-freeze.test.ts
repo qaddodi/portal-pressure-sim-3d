@@ -16,10 +16,10 @@ test('a card leaving draws with the values it was current with, whatever the vie
 });
 
 test('the six ladders\' fill and the name tab come from the visual the card was let in with', () => {
-  assert.equal(wordsClasses('visual', 'ladders', false), 'fill');
-  assert.equal(wordsClasses('visual', 'table', true), 'tabbed');
-  assert.equal(wordsClasses('check', 'ladders', true), 'tabbed', 'a quick check has the tab and never the fill');
-  assert.equal(wordsClasses('teach', 'ladders', true), undefined);
+  assert.equal(wordsClasses('visual', { visual: 'ladders' }, false), 'fill');
+  assert.equal(wordsClasses('visual', { visual: 'table' }, true), 'tabbed');
+  assert.equal(wordsClasses('check', { visual: 'ladders' }, true), 'tabbed', 'a quick check has the tab and never the fill');
+  assert.equal(wordsClasses('teach', { visual: 'ladders' }, true), undefined);
 });
 
 test('CardLayer hands every entry its own snapshot and no raw live values', () => {
@@ -60,9 +60,9 @@ test('the six ladders have one gap between boxes', () => {
 
 // A phone on its side whose table card stood past its room after every step sits its rows closer (hyperdynamic 11, recompensation 14, 23 Nov review).
 test('a tight table card wears pz-tight, and only the visual card', () => {
-  assert.equal(wordsClasses('visual', 'table', false, true), 'pz-tight');
-  assert.equal(wordsClasses('visual', 'table', false), undefined);
-  assert.equal(wordsClasses('teach', 'table', false, true), undefined);
+  assert.equal(wordsClasses('visual', { visual: 'table', tight: true }, false), 'pz-tight');
+  assert.equal(wordsClasses('visual', { visual: 'table' }, false), undefined);
+  assert.equal(wordsClasses('teach', { visual: 'table', tight: true }, false), undefined);
 });
 
 // Treatment 18 at 440 x 736 (audit F-4adb5f): the rows were already close, the table at its 12 px floor, and the panel still stood 3.6 px past its room. A tight panel's own air goes to 8 px between its
