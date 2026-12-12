@@ -133,8 +133,9 @@ export const framePart = scenePart<CelScene>()({
         if (live) this.micro!.sinus.holdScale(this.rig.camera.position);
         lap('sinusoid 3d update');
         clock.noteParts('camera', 'scene micro', laps);
-        // (which parts moved, for the snapshot: only the sinusoid's own traffic is no change the picture waits for)
-        this.microWhy = [lob3 && 'lobule3d', det3 && 'detail', sin3 && 'sinus3d', lobMoving && 'lobule', sinMoving && 'sinus', away && 'away'].filter(Boolean).join('+');
+        // (which parts moved, for the snapshot: only the sinusoid's and the lobule's own traffic is no change the picture waits for)
+        const lobWhy = lob3 && (this.lobule3d.trafficOnly ? 'lobule3d-traffic' : `lobule3d:${this.lobule3d.busyWhy || 'traffic'}`);
+        this.microWhy = [lobWhy, det3 && 'detail', sin3 && 'sinus3d', lobMoving && 'lobule', sinMoving && 'sinus', away && 'away'].filter(Boolean).join('+');
         return anyMoving(lob3, det3, sin3, lobMoving, sinMoving, away);
       } },
       { id: 'procedures', step: ({ now }) => {
