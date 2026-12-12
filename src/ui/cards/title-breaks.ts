@@ -3,10 +3,14 @@
 // This file used to hold the title planner: it tried every width the browser could wrap a title at and held the title (`max-width`) to the narrowest one whose breaks scored best. That
 // bought tidier breaks with an empty strip beside the title (a 4-line title held to 66 % of the card), the very thing the owner kept reporting (27 Nov, 2 Dec). The root cause was a rule
 // that judged breaks and traded the card's width for them. The rule is gone: nothing gives a title a width of its own (tests/title-measure.test.ts), the browser wraps it at the card's text
-// width. What stays are the two break rules that cost no width: a two-word abbreviation never splits, and a short last word is glued to the one before it (`text-wrap: pretty`
-// alone does not promise that in every browser; 4 Dec review T-05).
+// width. What stays are two break rules: a two-word abbreviation never splits, and, where the card's line is long enough for it to cost little (titleEms, GLUE_MIN_EMS),
+// a short last word is glued to the one before it (`text-wrap: pretty` alone does not promise that in every browser; 4 Dec review T-05).
+// On a Mac's narrow card the glue cost the first line 40 % of its width and it is not used (12 Dec).
 
 import { ABBREVIATIONS } from '../../decks/names.ts';
+import { typeFor, type Viewport } from '../layout/device.ts';
+import { widthOf } from '../layout/plan.ts';
+import { cardPad } from '../layout/rules2d.ts';
 
 /** Every abbreviation the app prints that is two or more words ("Rt HF"). */
 const ABBR_WITH_SPACE: readonly string[] = Object.keys(ABBREVIATIONS).filter((a) => a.includes(' '));
@@ -38,5 +42,24 @@ export function glueLastWord(text: string): string {
   return `${words.slice(0, -1).join(' ')} ${last}`;
 }
 
-/** A title as the card prints it: its two-word abbreviations and its short last word each kept whole. */
-export const titleText = (text: string): string => glueLastWord(tieAbbreviations(text));
+/** How many em the title's line holds on this screen: the card's text width over the title's size. It is about 8.6 on every Mac and on an iPad on its side (the card is a narrow column under a large
+ *  title) and 15 or more everywhere else (an iPhone upright or sideways, an upright iPad). */
+export function titleEms(vp: Viewport): number {
+  const size = typeFor(vp.w, vp.h).slideTitle;
+  return size > 0 ? (widthOf(vp, false, 0) - 2 * cardPad(vp.w, vp.h).x - 2) / size : 0;
+}
+
+/** The fewest em a line must hold before a short last word is glued to the one before it (27 Nov, 2 Dec and 12 Dec 2026: "wasted space in the teaching card title", Where does ascites start?).
+ *  The glue moves a pair to the next line whole, so it costs the first line whatever room the pair took. On a line of 8.6 em (a Mac's card) that cost "Where does / ascites start?" 57 % and 63 %
+ *  of the line, a card with its right half empty, where a lone "start?" on the second line costs less. On a line of 15 em or more the pair is a small part of the line and the glue stays.
+ *  Measured on all 555 titles: tests/title-glue-room.test.ts. */
+export const GLUE_MIN_EMS = 12;
+/** Whether a title's short last word is glued, on a screen whose title line holds `ems` em. */
+export const glueFits = (ems: number): boolean => ems >= GLUE_MIN_EMS;
+
+/** A title as the card prints it: its two-word abbreviations kept whole, and, where the line is long enough for it to cost little,
+ *  its short last word kept whole too. With no `ems` the last word is glued. */
+export const titleText = (text: string, ems?: number): string => {
+  const tied = tieAbbreviations(text);
+  return ems === undefined || glueFits(ems) ? glueLastWord(tied) : tied;
+};

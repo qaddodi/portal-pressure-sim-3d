@@ -163,7 +163,7 @@ const SITES: Record<string, { n: number; how: 'graph' | 'micro' | 'stand-in' | '
   // (the strands' thin lines: made when the worker's first plate brings the centre lines, after the splash; their stand-in wears their shaders from strands.ts (on the boot graph already), so the lines' module stays lazy.
   // 3 Dec: the iPhone's ?perf listed them as the one program linked after the lift)
   'scene/lobule/strand-lines.ts': { n: 1, how: 'stand-in', why: 'STRAND_LINES_FLAGS: the strands\' thin lines' },
-  'scene/lobule/field.ts': { n: 3, how: 'graph', why: 'the neighbouring lobules, their Voronoi cells (hidden until picked; the warm compiles hidden meshes too) and the soft-focus copies of the lobule (hidden until a picture is drawn)' },
+  'scene/lobule/field.ts': { n: 2, how: 'graph', why: 'the neighbouring lobules, and their Voronoi cells (hidden until picked; the warm compiles hidden meshes too)' },
   'scene/focus-reveal/glsl.ts': { n: 1, how: 'graph', why: 'the focus reveal\'s see-through fill and line of the stomach (meshes in its group from boot, hidden until a focus is looked at; compile builds hidden ones)' },
 };
 

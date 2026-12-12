@@ -4,7 +4,8 @@ import type { EqPart, Slide } from '../../decks/schema.ts';
 import { eqClassOf } from '../../decks/eq-tone.ts';
 import { Line } from './Line.tsx';
 import { sentences } from './pages.ts';
-import { titleText } from './title-breaks.ts';
+import { titleText, titleEms } from './title-breaks.ts';
+import { useUi } from '../ui-store.ts';
 import { NameTab, nameTabOf } from './NameTab.tsx';
 import { SlideControls, LapseRow } from './SlideControls.tsx';
 import { ProcRow } from './ProcRow.tsx';
@@ -106,9 +107,11 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
     const from = deltaFpAt(copied.slides as CopiedSlide[], mergeStates(deck!.id, liveStates) as readonly ({ fp: Record<string, number | null> } | undefined)[] | undefined, idx)?.map;
     return typeof from === 'number' ? { ...fp, mapFrom: tileShown('map', from) } : fp;
   }, [deck, slide.id, fp, liveStates]);
+  // (a title's short last word is glued to the one before it only where the card's line is long enough for that to cost little: title-breaks.ts GLUE_MIN_EMS)
+  const ems = useUi((s) => titleEms(s.vp));
   const titles = (Tag: 'h1' | 'h2', style?: CSSProperties) => many
-    ? <div className="pz-vars">{list.map((w) => { const on = idOf(w) === here; return <Tag key={idOf(w)} className="pz-h" style={style} data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}>{titleText(w.title)}</Tag>; })}</div>
-    : <Tag className="pz-h" style={style}>{titleText(shown.title)}</Tag>;
+    ? <div className="pz-vars">{list.map((w) => { const on = idOf(w) === here; return <Tag key={idOf(w)} className="pz-h" style={style} data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}>{titleText(w.title, ems)}</Tag>; })}</div>
+    : <Tag className="pz-h" style={style}>{titleText(shown.title, ems)}</Tag>;
   const lines = () => many
     ? <div className="pz-vars">{list.map((w) => { const on = idOf(w) === here, t = on ? text : sentences(w.line).join(' '), g = on ? f : cardFields(deck, slide, { ...slide, ...w }); return t ? <p key={idOf(w)} className="pz-line" data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}><Line text={t} read={read} slide={rich} fp={rated} pill={g.pill} still={still || apart} seen={apart ? undefined : seen} minus={live} raises={raises} eases={eases} /></p> : null; })}</div>
     : text ? <p className="pz-line"><Line text={text} read={read} slide={rich} fp={rated} pill={f.pill} still={still} seen={seen} minus={live} raises={raises} /></p> : null;
