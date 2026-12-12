@@ -22,14 +22,14 @@ import { captureUnified } from './capture-unified.ts';
 
 /** The address of the app in a capture frame: the same path with the capture flags (and none of the self-test's). */
 export function captureSrc(pathname: string, search: string, o: {
-  speed: number; pick: string[] | null; decks: string[] | null; what?: CaptureWhat; cases?: string | null; fast?: boolean; method?: 'static';
+  speed: number; pick: string[] | null; decks: string[] | null; what?: CaptureWhat; cases?: string | null; fast?: boolean; method?: 'snapshot';
 }): string {
   const rest = queryWithout(search, ['audit', 'sizes', 'depth', 'parallel', 'speed', 'noglass', 'sequence', 'pick', 'only', 'decks', 'fast', 'method', 'cases', 'slides', 'req']);
   const what = o.what ?? 'slides', cases = what === 'slides' ? '' : `&cases=${o.cases && /^[\w,-]+$/.test(o.cases) ? o.cases : 'all'}${what === 'both' ? '&slides=1' : ''}`;
   // (cases alone take no slide pick: a pick or a talk list in the address would add the slides)
   const slides = what === 'cases' ? '' : `${o.pick ? `&pick=${packPick(o.pick)}` : ''}${o.decks ? `&decks=${o.decks.join(',')}` : ''}`;
   // (the slides are taken on the snapshot method unless `fast=0`: capture-fast.ts)
-  return `${pathname}?audit=capture&speed=${o.speed}${o.fast === false ? '&fast=0' : o.method === 'static' ? '&method=static' : ''}${slides}${cases}${rest ? `&${rest}` : ''}`;
+  return `${pathname}?audit=capture&speed=${o.speed}${o.fast === false ? '&fast=0' : o.method === 'snapshot' ? '&method=snapshot' : ''}${slides}${cases}${rest ? `&${rest}` : ''}`;
 }
 /** The zip's file name: what, where and when. */
 export const captureZipName = (commit: string, sizes: readonly string[], at: Date): string => {
@@ -59,20 +59,8 @@ export function addCaptureControls(k: OuterKit): void {
   // (a capture the page was ended in the middle of, or before its zip was saved, is offered back: capture-store.ts)
   const recover = recoverUi(doc, (t) => { status.textContent = t; });
   void recover.refresh();
-  // (the snapshot method is the default way to take the slides: each is reached with the figure not drawn, drawn once and checked;
-  //  off is the older walk, which also takes choices and a phone's second view)
-  const fastBox = doc.createElement('input'); fastBox.type = 'checkbox'; fastBox.checked = flagValue('fast') !== '0';
-  const fastLabel = doc.createElement('label');
-  fastLabel.style.cssText = 'display:flex;gap:6px;align-items:center;font-size:13px';
-  fastLabel.title = 'Reach each slide with the figure not drawn, draw it once and check the picture after it. Off: the older walk, which also takes a slide\'s choices and a phone\'s second view.';
-  fastLabel.append(fastBox, 'Fast (snapshot method)');
-  // (Static: the same host, the slides compiled first: src/debug/snapshot/static; only with Fast)
-  const staticBox = doc.createElement('input'); staticBox.type = 'checkbox'; staticBox.checked = flagValue('method') === 'static';
-  const staticLabel = doc.createElement('label');
-  staticLabel.style.cssText = fastLabel.style.cssText;
-  staticLabel.title = 'Static: each slide is compiled to a final state before the page is touched; a slide that is no still never reaches the page. Warm and cold timed apart in the zip. Needs Fast.';
-  staticLabel.append(staticBox, 'Static (compiled)');
-  wrap.append(recover.el, what.el, picker.el, fastLabel, staticLabel, go, stopBtn, deliver.el); bar.append(wrap);
+  // (the slides are taken by the static renderer; `&fast=0` is the older walk and `&method=snapshot` the presenter's way in the snapshot host, by address only)
+  wrap.append(recover.el, what.el, picker.el, go, stopBtn, deliver.el); bar.append(wrap);
 
   /** What each size says now: the status shows them side by side. */
   const lines = new Map<string, string>();
@@ -82,7 +70,8 @@ export function addCaptureControls(k: OuterKit): void {
   const one = (id: string, sel: Sel, speed: number, again = 0, of = 1): Promise<{ count: number; notes: string[]; why?: string }> => new Promise((done) => {
     const d = FRAME_DEVICES[id]!;
     const box = doc.createElement('div'), frame = doc.createElement('iframe'); box.className = 'ao-wrap'; frame.title = `${d.label} ${d.w}x${d.h}`;
-    const q = { speed, pick: sel.pick, decks: sel.decks, what: sel.what, cases: casesFlag, fast: fastBox.checked, method: staticBox.checked ? 'static' as const : undefined };
+    const method = flagValue('method') === 'snapshot' ? 'snapshot' as const : undefined;
+    const q = { speed, pick: sel.pick, decks: sel.decks, what: sel.what, cases: casesFlag, fast: flagValue('fast') !== '0', method };
     frame.src = captureSrc(win.location.pathname, searchNow(), q) + (again ? `&retry=${again}-${new Date().getTime()}` : '');
     box.append(frame); room.append(box); box.style.margin = '0 6px';
     const r = readBox(room), s = fitScale(d.w, d.h, Math.max(1, (r.width - 24 - 12 * (of - 1)) / of), Math.max(1, r.height - 24));

@@ -110,19 +110,10 @@ export function mountAudit(mode: 'here' | 'run'): void {
   for (const [v, t] of [['skip', 'Skipped'], ['play', 'Played']] as const) { const o = document.createElement('option'); o.value = v; o.textContent = t; animSel.append(o); }
   animSel.style.cssText = sel.style.cssText; animSel.onchange = () => { skip = animSel.value === 'skip'; };
   const animRow = document.createElement('label'); animRow.style.cssText = speedRow.style.cssText; animRow.append('Animations', animSel);
-  // Method: the slides are taken on the snapshot method (capture-fast.ts) unless `&fast=0` or this is set to Walk; Speed and Animations belong to the walk, and say so.
-  let fast = flagValue('fast') !== '0', staticMethod = flagValue('method') === 'static';
-  const methodSel = document.createElement('select'); methodSel.setAttribute('aria-label', 'How the slides are taken');
-  methodSel.title = 'Fast: each slide is reached with the figure not drawn, drawn once and checked, with a per-slide ms log (timing.csv). '
-    + 'Static: each slide compiled to a final state before the page is touched (a slide that is no still never reaches it), the same host and the same check, warm and cold timed apart. '
-    + 'Walk: the older capture, which also takes a slide\'s choices and a phone\'s second view, and uses Speed and Animations.';
-  for (const [v, t] of [['static', 'Static (compiled)'], ['fast', 'Fast (snapshot)'], ['walk', 'Walk']] as const) {
-    const o = document.createElement('option'); o.value = v; o.textContent = t; methodSel.append(o);
-  }
-  methodSel.value = !fast ? 'walk' : staticMethod ? 'static' : 'fast'; methodSel.style.cssText = sel.style.cssText;
-  const paintMethod = () => { fast = methodSel.value !== 'walk'; staticMethod = methodSel.value === 'static'; speedRow.style.opacity = animRow.style.opacity = fast ? '.45' : '1'; };
-  methodSel.onchange = paintMethod;
-  const methodRow = document.createElement('label'); methodRow.style.cssText = speedRow.style.cssText; methodRow.append('Method', methodSel); paintMethod();
+  // The slides are taken by the static renderer (capture-fast.ts): no Method to pick. `&fast=0` is the older walk, which uses Speed and Animations, shown only then;
+  // `&method=snapshot` is the presenter's way in the snapshot host.
+  const fast = flagValue('fast') !== '0', snapshotMethod = flagValue('method') === 'snapshot';
+  if (fast) speedRow.style.display = animRow.style.display = 'none';
   const btn = (label: string, on: () => void) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = on; row.append(b); return b; };
   const copy = (t: string, what: string) => { navigator.clipboard?.writeText(t).then(() => { status.textContent = `${what} copied (${t.length.toLocaleString('en-US')} characters).`; }, () => { out.hidden = false; out.textContent = t; status.textContent = 'The browser would not copy: select the text below.'; }); };
   // While a run is going the sheet steps aside: the form and the title fade out (eased), leaving the status, the bar, the percent and Stop.
@@ -175,7 +166,11 @@ export function mountAudit(mode: 'here' | 'run'): void {
       const at = new Date(), build = buildInfo().badge || buildInfo().commit || 'dev';
       const zipName = `portal-pressure-${take === 'cases' ? 'cases' : 'all-decks'}-${build.replace(/[^\w.-]+/g, '-')}-${at.toISOString().slice(0, 19).replace(/[-:T]/g, '')}.zip`;
       const opened = await st.openSession(await st.idbBackend().catch(() => null), { startedAt: at.toISOString(), build, words: take, sizes: [`${innerWidth}x${innerHeight}`], zipName });
-      const res = await m.runCapture({ release: true, partial: (fs) => opened.add(fs), what: take, cases: parseCases(flagValue('cases') ?? 'all', cm.everyCaseId()), looks: flagValue('looks') !== '0', fast, method: fast && staticMethod ? 'static' : undefined, decks: sel.decks ? new Set(sel.decks) : null, pick: sel.pick ? new Set(sel.pick) : null, about: sel.seed !== null || asked ? `Taken: ${sel.words}` : undefined, speed: skip ? SKIP_SPEED : speed > 1 ? speed : undefined, skip, status: (s) => { status.textContent = s; }, stop: () => stop, progress: (n, total) => { const pc = pace(n, total, startedAt, clock.now()); bar.value = pc.pct; pctLine.textContent = pc.text; } });
+      const res = await m.runCapture({ release: true, partial: (fs) => opened.add(fs), what: take, cases: parseCases(flagValue('cases') ?? 'all', cm.everyCaseId()), looks: flagValue('looks') !== '0', fast,
+        method: fast && snapshotMethod ? 'snapshot' : undefined, decks: sel.decks ? new Set(sel.decks) : null,
+        pick: sel.pick ? new Set(sel.pick) : null, about: sel.seed !== null || asked ? `Taken: ${sel.words}` : undefined,
+        speed: skip ? SKIP_SPEED : speed > 1 ? speed : undefined, skip, status: (s) => { status.textContent = s; }, stop: () => stop, progress: (n,
+        total) => { const pc = pace(n, total, startedAt, clock.now()); bar.value = pc.pct; pctLine.textContent = pc.text; } });
       // (what the talks did not hand up as they ended: the README and the manifest; then the zip, made from storage one file at a time)
       await opened.add(res.files);
       // (the audit's one format at the top of the zip: README-FIRST, REPORT, sections, findings.json, manifest.json; the folders of pictures stay as they are)
@@ -208,7 +203,7 @@ export function mountAudit(mode: 'here' | 'run'): void {
     cmds.append(lab); link('Run full', () => { void go('full'); }, cmds); link('Run quick', () => { void go('quick'); }, cmds);
     const more = link('Copy report  ›', () => { copies.hidden = !copies.hidden; }, cmds); more.style.cssText = 'margin:0 0 0 auto';
     copyRow();
-    body.append(recover.el, what.el, picker.el, methodRow, speedRow, animRow, capBtn, cmds, copies);
+    body.append(recover.el, what.el, picker.el, speedRow, animRow, capBtn, cmds, copies);
     root.append(head, status, bar, pctLine, capStop, body, saveRow, out);
   } else {
     btn('Copy report', () => { if (last) copy(renderText(last), 'The report'); }); btn('Copy short', () => { if (last) copy(renderText(last, { short: true }), 'The short report'); }); btn('Copy JSON', () => { if (last) copy(renderJson(last), 'The JSON'); });

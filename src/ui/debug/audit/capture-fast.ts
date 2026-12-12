@@ -58,7 +58,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   }));
   const items = planFast(plan, pick, (id) => deckFolder(everyId, id));
   // (Static method: every slide compiled once, from the talks' own data and before the page is touched, into an immutable state; one that is no still never reaches the page)
-  const useStatic = ui.method === 'static';
+  const useStatic = ui.method !== 'snapshot';
   const staticDecks: StaticDeck[] = decks.map((d) => ({
     id: d.id, title: d.title,
     stops: stopsOf(d).map((s) => (s.kind === 'slide'
@@ -67,10 +67,10 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   }));
   const names = new Map(items.map((i) => [`${i.deck}/${i.stop}/${i.beat}`, i]));
   const coldIds = new Set<string>();
-  // (Static: one fixed-size page canvas for the whole batch, the cards' and names' layout solved in a bounded number of passes; the direct pointer apply is opt-in, `&apply=direct`: it skips
-  //  the presses that step a procedure or a tool, so it is not on until its pictures are compared with the snapshot method's)
+  // (Static, the default: one fixed-size page canvas for the whole batch, the cards' and names' layout solved in a bounded number of passes,
+  //  the stop and beat set in one step (`&apply=walk` presses to them as a person does) and each slide's patient put back from the bank)
   const ratio = Math.min(devicePixelRatio, 2), pools = useStatic ? createShotPools(fixedShotSize(innerWidth, innerHeight, ratio)) : undefined;
-  const direct = flagValue('apply', searchNow()) === 'direct', bank = flagValue('bank', searchNow()) !== '0';
+  const direct = flagValue('apply', searchNow()) !== 'walk', bank = flagValue('bank', searchNow()) !== '0';
   if (useStatic) { setStaticLayout(true); setStaticApply(direct); setCaptureStill(true); setModelBank(bank); }
   if (!items.length) notes.push('no slide to take: the request named none that these talks have');
 
@@ -184,7 +184,8 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     countWords(files.filter((f) => f.name.endsWith('.jpg')).length, slidesSeen.size, decksSeen.size) + `${stopped ? ' (stopped early)' : ''}${pick ? ` (picked slides: ${pickWords([...pick])})` : ''}`,
     ...(useStatic ? [
       'Static method settings: one-solve layout on, decorative motion held still, fixed framebuffer, '
-      + `slide patients ${bank ? 'restored from the bank (made once, kept for the next run)' : 'loaded as a person would (&bank=0)'}, pointer apply ${direct ? 'DIRECT' : 'by the presenter (off)'}.`,
+      + `slide patients ${bank ? 'restored from the bank (made once, kept for the next run)' : 'loaded as a person would (&bank=0)'}, `
+      + `pointer apply ${direct ? 'direct' : 'by the presenter (&apply=walk)'}.`,
     ] : []),
     ...(useStatic && bank ? [`Patient bank: ${patients.stat.memory} from memory, ${patients.stat.disk} from the browser's storage (made on an earlier run), ${patients.stat.made} made now.`] : []),
     ...warm,
