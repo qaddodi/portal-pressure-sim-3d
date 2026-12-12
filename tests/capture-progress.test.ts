@@ -109,10 +109,13 @@ test('the capture loop reports each slide\'s phases in order and its row when it
     async prepare(t) { ms += 5; return { id: t.id, revision: ++rev, draw: 1, renderKey: 'r', modelKey: 'm', layoutKey: 'l', actualView: 'anatomic', actualPreset: 'healthy' } as Ticket; },
     verify: () => ({ valid: true, reasons: [] }), release: () => {}, stats: () => ({ draws: 1, phases: {}, revision: rev, busyRejects: 0 }), trace: () => [],
   };
+  const ops: string[] = [];
   await runFast(its, {
     api, look: 'light', now: () => ms, stop: () => false, status: () => {}, progress: () => {}, shoot: async () => ({}), taken: () => {},
-    phase: (p, it, i, of) => seen.push(`${p}:${it.n}:${i}/${of}`), row: (r, it, i) => seen.push(`row:${it.n}:${r.status}:${i}`),
+    phase: (p, it, i, of) => seen.push(`${p}:${it.n}:${i}/${of}`), row: (r, it, i) => { seen.push(`row:${it.n}:${r.status}:${i}`); ops.push(r.op ?? ''); },
   });
+  // (the loop says what each picture cost to reach: the first of the talk is its opening)
+  assert.equal(ops[0], 'talk'); assert.ok(ops.slice(1).every((o) => o === 'slide' || o === 'panel'));
   // (the talk's title stop is a picture too: it is the first of the three)
   assert.deepEqual(seen, [
     'model:1:0/3', 'picture:1:0/3', 'check:1:0/3', 'row:1:taken:0', 'model:2:1/3', 'picture:2:1/3', 'check:2:1/3', 'row:2:taken:1', 'model:3:2/3', 'picture:3:2/3', 'check:3:2/3', 'row:3:taken:2',
@@ -137,6 +140,7 @@ test('the panel builds its rows once, shows each size, and a tick writes only te
   assert.match(text, /Capturing/); assert.match(text, /10 of 40/); assert.match(text, /iPhone 402/); assert.match(text, /Mac 1440/); assert.match(text, /5 of 20/);
   assert.match(text, /Drawing the picture: Ascites 5 “The first tap”/); assert.match(text, /about 30 s left/);
   assert.match(text, /A slide2\.0 s/);
+  assert.match(text, /Opening another talk/); assert.match(text, /Moving to another slide/); assert.match(text, /Changing the panel on the same slide/);
   const fills = el.querySelectorAll('div').filter((d) => d.className.includes('cap-fill'));
   assert.equal(fills.length, 3);
   ui.ended('a'); ui.ended('b'); ui.finish(false);

@@ -10,11 +10,22 @@
 export type Phase = 'model' | 'settle' | 'picture' | 'check' | 'files';
 export const PHASE_WORDS: Readonly<Record<Phase, string>> = { model: 'Setting the model', settle: 'Settling', picture: 'Drawing the picture', check: 'Checking it', files: 'Writing the files' };
 
+/** What a picture cost to reach (12 Dec, his reviewer: one "warm median" mixed two things that differ by 2x): opening another talk, moving to another slide of the same talk, and changing the
+ *  panel on the same slide (a later beat, a choice, the phone's second view). Each is timed and told apart. */
+export type Op = 'talk' | 'slide' | 'panel';
+export const OPS: readonly Op[] = ['talk', 'slide', 'panel'];
+export const OP_WORDS: Readonly<Record<Op, string>> = { talk: 'Opening another talk', slide: 'Moving to another slide', panel: 'Changing the panel on the same slide' };
+/** Which of the three a row is, from the row before it in the run's order (null for the first). */
+export const opOf = (prev: { deck: string; stop: number } | null, row: { deck: string; stop: number; choice?: string }): Op =>
+  !prev || prev.deck !== row.deck ? 'talk' : row.choice || prev.stop === row.stop ? 'panel' : 'slide';
+
 /** One slide's event from the capture loop (the snapshot method's shared loop, capture-fast-plan.ts). `i` and `of` count in the talk. */
 export type CaptureDetail =
   | { kind: 'phase'; phase: Phase; i: number; of: number; deck: string; n: string; title: string }
   | {
     kind: 'slide'; i: number; of: number; deck: string; n: string; title: string; status: 'taken' | 'skipped' | 'failed'; code: string; tries: number; ms: number; setupMs: number; pictureMs: number;
+    /** what the picture cost to reach: another talk, another slide, another panel */
+    op?: Op;
   };
 
 export type Stage = 'waiting' | 'loading' | 'running' | 'done' | 'failed';
@@ -33,6 +44,8 @@ export interface Track {
   slide: { deck: string; n: string; title: string } | null; phase: Phase | null; text: string;
   taken: number; retaken: number; skipped: number; failed: number;
   slowest: { name: string; ms: number } | null;
+  /** real ms of each picture taken, by what it cost to reach (all of them: they are few) */
+  ops: Record<Op, number[]>;
   problems: string[];
   /** real ms the run's frame ended, and why when it did not finish */
   endedAt: number | null; why: string;
@@ -40,7 +53,7 @@ export interface Track {
 
 export const newTrack = (id: string, label: string, beganAt = 0): Track => ({
   id, label, beganAt, stage: 'waiting', note: '', n: 0, total: 0, lastAt: null, gaps: [], slide: null, phase: null, text: '',
-  taken: 0, retaken: 0, skipped: 0, failed: 0, slowest: null, problems: [], endedAt: null, why: '',
+  taken: 0, retaken: 0, skipped: 0, failed: 0, slowest: null, ops: { talk: [], slide: [], panel: [] }, problems: [], endedAt: null, why: '',
 });
 
 const GAPS = 40;
@@ -72,6 +85,12 @@ export function onDetail(t: Track, d: CaptureDetail): void {
   else if (d.status === 'skipped') { t.skipped++; t.problems.push(`${name}: not taken (${d.code})`); }
   else { t.failed++; t.problems.push(`${name}: failed (${d.code})`); }
   if (d.status === 'taken' && (!t.slowest || d.ms > t.slowest.ms)) t.slowest = { name, ms: d.ms };
+  if (d.status === 'taken' && d.op) t.ops[d.op].push(d.ms);
+}
+
+/** The three kinds over every size: how many pictures and their median ms (null median when there were none). */
+export function opsView(tracks: readonly Track[]): { op: Op; n: number; medianMs: number | null }[] {
+  return OPS.map((op) => { const v = tracks.flatMap((t) => t.ops[op]); return { op, n: v.length, medianMs: v.length ? median(v) : null }; });
 }
 
 /** The frame ended: `why` set means it did not finish its slides (a stop is not a failure: its pictures are kept). */
@@ -150,7 +169,7 @@ export const countsText = (t: Track): string => (t.failed || t.retaken || t.skip
   : t.taken || t.n ? 'no problems' : '');
 
 /** The finished summary, line by line: the headline and one line a size, then every slide that failed, was skipped or was taken again (the first `max`). */
-export function summaryOf(tracks: readonly Track[], runMs: number, o: { stopped?: boolean; max?: number } = {}): { headline: string; sizes: string[]; problems: string[] } {
+export function summaryOf(tracks: readonly Track[], runMs: number, o: { stopped?: boolean; max?: number } = {}): { headline: string; sizes: string[]; ops: string[]; problems: string[] } {
   const pictures = tracks.reduce((s, t) => s + (t.taken || (t.stage === 'done' ? t.n : 0)), 0);
   const failedSizes = tracks.filter((t) => t.stage === 'failed').length;
   const plural = (n: number, w: string): string => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -165,5 +184,6 @@ export function summaryOf(tracks: readonly Track[], runMs: number, o: { stopped?
     return `${t.label}: ${bits.join(' · ')}`;
   });
   const all = tracks.flatMap((t) => t.problems.map((p) => `${t.label}: ${p}`)), max = o.max ?? 6;
-  return { headline, sizes, problems: all.length > max ? [...all.slice(0, max), `and ${all.length - max} more (every one is in the zip's report)`] : all };
+  const ops = opsView(tracks).filter((v) => v.n).map((v) => `${OP_WORDS[v.op]}: median ${slideTimeText(v.medianMs!)} (${plural(v.n, 'picture')})`);
+  return { headline, sizes, ops, problems: all.length > max ? [...all.slice(0, max), `and ${all.length - max} more (every one is in the zip's report)`] : all };
 }

@@ -38,7 +38,7 @@ import { setModelBank, modelBank, resetBankCounts } from '../../talk/model-bank.
 import { patients } from '../../talk/deck-model.ts';
 import { setStaticApply } from '../../../debug/snapshot/static/apply-pos.ts';
 import { createShotPools, fixedShotSize } from '../../../debug/snapshot/static/framebuffer.ts';
-import { bytesHash, markIdentical, planFast, runFast, targetId, dockItemOf, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
+import { bytesHash, markIdentical, opLines, planFast, runFast, targetId, dockItemOf, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
   type FastDeck, type FastDeps, type FastItem, type FastRow, type RunSteps } from './capture-fast-plan.ts';
 import { liveFiles, logText, eventLines, watchPage } from './capture-live.ts';
 import { choicesNow } from './capture-choices.ts';
@@ -187,7 +187,8 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
           liveRows.push(row); at1 = { deck: it.deckTitle, n: it.n, title: it.title };
           if (++sinceSave >= SAVE_EVERY) { sinceSave = 0; queueSave(); }
           ui.detail?.({
-            kind: 'slide', i, of, deck: it.deckTitle, n: it.n, title: it.title, status: row.status, code: row.code, tries: row.tries, ms: row.totalMs, setupMs: row.prepareMs, pictureMs: row.drawMs,
+            kind: 'slide', i, of, deck: it.deckTitle, n: it.n, title: it.title, status: row.status, code: row.code, tries: row.tries,
+            ms: row.totalMs, setupMs: row.prepareMs, pictureMs: row.drawMs, ...(row.op ? { op: row.op } : {}),
           });
         },
         // (every button of the slide's cards pressed after its own picture, in the same held request: choices are a picture each, named for the button; the stress capture takes none)
@@ -294,7 +295,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     ] : []),
     `Picture encoder: ${pictureEncoder.used.worker - encAt.worker} encoded in a worker, ${pictureEncoder.used.page - encAt.page} on the page `
     + '(the first pictures, before the worker says it is ready, and any the browser would not hand over).',
-    ...warm, ...eventLines(watch.events, rows.length),
+    ...warm, ...opLines(rows), ...eventLines(watch.events, rows.length),
     `Took ${secs} s (real time, the page's own clock run ${SPEED} times faster): ${sum.taken} taken, ${sum.skipped} not taken (a moving figure), ${sum.failed} failed.`,
     `Per picture, real ms: median ${sum.medianMs}, 90th percentile ${sum.p90Ms}; on average ${sum.meanPrepareMs} reaching the slide`,
     `and drawing the figure once, ${sum.meanDrawMs} drawing the screen into the picture.`,
