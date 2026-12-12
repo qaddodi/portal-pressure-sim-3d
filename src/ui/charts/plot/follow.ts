@@ -2,4 +2,4 @@
 export const HEAD_TAU = 0.1;
 /** The first step of a run after rest has no frame before it to measure from: it is taken as one frame of a 60 Hz screen. */
 export const HEAD_DT0 = 1 / 60;
-export const headStep = (shown: number, goal: number, dt: number, tau = HEAD_TAU) => shown + (goal - shown) * (1 - Math.exp(-Math.min(0.1, Math.max(0, dt)) / tau));
+export const headStep = (shown: number, goal: number, dt: number, tau = HEAD_TAU) => shown + (goal - shown) * (1 - Math.exp(-Math.max(0, dt) / tau));

@@ -26,6 +26,8 @@ import { countWords, slug, stampTime, captureViews } from '../../capture/capture
 import { isSideways, layoutOf } from '../../layout/rules2d.ts';
 import { drawShot, pictureEncoder, type Shot } from './capture-shot.ts';
 import { cardBoxes } from './card-boxes.ts';
+import { readHits } from './collide.ts';
+import { aiExtras } from './review-page.ts';
 import { sheet, bytesOf, pad2, RELEASED } from './capture-settle.ts';
 import { deckFolder, pickWords } from './capture-pick.ts';
 import { compileSlideStates, type StaticDeck } from '../../../debug/snapshot/static/compile.ts';
@@ -36,7 +38,7 @@ import { setModelBank, modelBank, resetBankCounts } from '../../talk/model-bank.
 import { patients } from '../../talk/deck-model.ts';
 import { setStaticApply } from '../../../debug/snapshot/static/apply-pos.ts';
 import { createShotPools, fixedShotSize } from '../../../debug/snapshot/static/framebuffer.ts';
-import { opLines, planFast, runFast, targetId, dockItemOf, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
+import { bytesHash, markIdentical, opLines, planFast, runFast, targetId, dockItemOf, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
   type FastDeck, type FastDeps, type FastItem, type FastRow, type RunSteps } from './capture-fast-plan.ts';
 import { liveFiles, logText, eventLines, watchPage } from './capture-live.ts';
 import { choicesNow } from './capture-choices.ts';
@@ -122,6 +124,8 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   };
   const rows: FastRow[] = [], decksSeen = new Set<string>(), slidesSeen = new Set<string>();
   // (a talk's contact sheet and its files written to storage run behind the next talk's pictures, one after another: they are never waited for in the loop, only at the end)
+  // (the hash of each picture's bytes, made when its encoder ends: a press that changed nothing gives a picture byte-identical to its slide's own)
+  const hashes = new Map<string, string>();
   let stopped = false, shape = { w: 0, h: 0 }, done = 0, extraSeen = 0, behind: Promise<void> = Promise.resolve();
   const say = (text: string): void => { ui.status(text); curtain.say(text); };
   // (the timing, the log and a README written to storage as the run goes, beside the pictures: a page that ends mid-run still leaves them. `liveRows` are the rows of the talk
@@ -196,7 +200,8 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
           shape = shot.shape;
           // (a slide with two views names both: `-untucked` and `-tucked` on an upright phone or tablet, `-teaching` and `-instrument` on a phone on its side; one view keeps the plain name)
           const views = it.dock ? [] : viewsNow(), two = views.length === 2, view = it.dock ? (it.view ?? '') : two ? views[0]! : '';
-          const base = it.dock || !two ? it.base : `${it.base}-${view}`;
+          // (a choice picture carries its slide's view before the button, as the walk names it: `-untucked-choice01-<button>`)
+          const base = it.dock || !two ? it.base : it.choice ? it.base.replace(/-choice(\d\d-.*)$/, `-${view}-choice$1`) : `${it.base}-${view}`;
           row.file = base;
           for (const m of shot.missing) {
             const note = `${it.deckTitle} ${it.n}: a picture of the page did not load and is missing from the pictures: ${m}`;
@@ -206,14 +211,17 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
             deck: it.deck, deckTitle: it.deckTitle, stop: it.stop + 1, step: pick ? 1 : it.beat + 1, of: plan.find((p) => p.id === it.deck)!.stops.length, beat: it.beat + 1, beats: it.beats,
             ...(it.step === null ? {} : { procedureStep: it.step + 1, procedureSteps: it.stepsOf }),
             page: useUi.getState().page, title: it.title, ...(view ? { card: view } : {}), ...(it.edge ? { edge: it.edge } : {}),
-            ...(it.choice ? { choice: it.choice } : {}), cards: cardBoxes(document), ...shot.record,
+            ...(it.choice ? { choice: it.choice } : {}), cards: cardBoxes(document), hits: readHits(document), ai: aiExtras(document), ...shot.record,
             snapshot: {
               ticket: { id: ticket.id, revision: ticket.revision, draw: ticket.draw, slide: ticket.slide },
               ms: { total: row.totalMs, setup: row.prepareMs, picture: row.drawMs, verify: row.verifyMs, phases: row.phases, frames: row.frames, shot: row.shot }, figureDraws: row.draws,
             },
           }, null, 1));
           // (the encoder works off this thread while the next slide is reached; its own ms are put in the row when it ends)
-          encoding.push(Promise.all([shot.encoded, shot.encodeMs]).then(([data, ms]) => { row.shot.encode = ms; if (data) files.push({ name: `${base}.jpg`, data }); }));
+          encoding.push(Promise.all([shot.encoded, shot.encodeMs]).then(([data, ms]) => {
+            row.shot.encode = ms;
+            if (data) { files.push({ name: `${base}.jpg`, data }); hashes.set(base, bytesHash(data)); }
+          }));
           files.push({ name: `${base}.json`, data: meta });
           thumbs.push({ n: view ? `${it.n} ${view}` : it.n, title: it.title, img: shot.thumb });
           slidesSeen.add(`${it.deck}/${it.stop}`);
@@ -224,10 +232,15 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
           .then((r) => { for (const k of r.coldKeys) coldIds.add(k); return r; })
         : await runFast<Shot>(mine, deps);
       // (the pictures this talk took beyond its plan, the second views: the progress total and the count done both carry them from here)
-      rows.push(...res.rows); liveRows.length = 0; extraSeen += Math.max(0, res.rows.length - mine.length); done += Math.max(mine.length, res.rows.length); talksDone++;
+      // (the progress counts the slide's pictures; a choice picture is a part of the slide's own step)
+      const slideRows = res.rows.filter((r) => !r.choice).length;
+      // (the talk's pictures are all encoded now: a choice picture that is the same bytes as another picture of its slide is a press that did nothing, and is a failure of the audit)
+      await Promise.all(encoding);
+      notes.push(...markIdentical(res.rows, (f) => hashes.get(f)));
+      rows.push(...res.rows); liveRows.length = 0; extraSeen += Math.max(0, slideRows - mine.length); done += Math.max(mine.length, slideRows); talksDone++;
       for (const r of res.rows) {
         if (r.status === 'skipped') notes.push(`${d.title} ${r.stop + 1}.${r.beat + 1}: not taken (${r.code}): ${r.note}`);
-        else if (r.status === 'failed') notes.push(`${d.title} ${r.stop + 1}.${r.beat + 1}: CAPTURE FAILED (${r.code}): ${r.note}; retake it`);
+        else if (r.status === 'failed' && !r.choice) notes.push(`${d.title} ${r.stop + 1}.${r.beat + 1}: CAPTURE FAILED (${r.code}): ${r.note}; retake it`);
       }
       const dir = deckFolder(everyId, d.id), shape1 = shape;
       if (thumbs.length) decksSeen.add(d.id);
@@ -299,7 +312,9 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     'A run of whole talks also takes each talk\'s title stop (\'title\') and check stop (\'check\').',
     'A slide\'s buttons (tabs, toggles, options) each have a picture after the slide\'s own, named -choiceNN-<the button> and taken in the same held page:',
     'the control is pressed, the page waits until the press has reached the slide and the model is paused again, the same checks as the slide\'s own picture are made,',
-    'and every control is put back as it stood.',
+    'and every control is put back as it stood. A question the room answers keeps its first answer, so each option is pressed from the question asked again, and the card\'s feedback is read',
+    'against the answer the slide authored (a mismatch is a failure, `wrong-feedback`).',
+    'A choice picture that is byte-identical to another picture of its slide is a failure too (`identical-picture`).',
     'Not taken in this method (use ?audit with &fast=0 for the walk that takes them):',
     'slides whose instrument or figure moves (a trace, a time-lapse, a ring that pulses): no still of one is a true picture.',
     'The contact sheets (one PNG per talk) sit at the top.', ...notes,

@@ -5,9 +5,15 @@ import { cardChecks, isProblem } from '../stress/report.ts';
 import { NOT_JUDGED, pictureScope, unifiedFiles } from '../request/gpu.ts';
 import type { LayoutEnd, Shot } from '../request/shots.ts';
 import { appWorld } from '../request/world.ts';
+import type { Hit } from './collide.ts';
 
 /** A slide's capture state file, the part read here. */
-interface SlideState { deck?: unknown; deckTitle?: string; stop?: unknown; title?: string; card?: string; cards?: { card: string; box: number; content: number; past: number }[]; link?: string }
+interface SlideState {
+  deck?: unknown; deckTitle?: string; stop?: unknown; title?: string; card?: string; link?: string;
+  cards?: { card: string; box: number; content: number; past: number }[];
+  /** the collisions read from real rectangles (collide.ts); absent in a file written by an older build */
+  hits?: Hit[];
+}
 
 const dec = new TextDecoder();
 /** The shots of every slide's state file among `names`: `<folder>/<slide>.json` with its picture beside it. `labelOf` names the layout a file belongs to. */
@@ -25,7 +31,7 @@ export async function slideShots(names: readonly string[], read: (name: string) 
     shots.push({
       picture, layout: labelOf(name), kind: 'slides', deck: j.deck, title: `${j.deckTitle ?? j.deck} ${j.stop}: ${j.title ?? ''}${j.card ? ` (${j.card})` : ''}${up ? ` [${up}]` : ''}`,
       state: `${j.deck} slide ${j.stop}${up ? `, ${up}` : ''}${j.card ? `, the card ${j.card}` : ''}`, ...(j.link ? { link: j.link } : {}),
-      checks: cardChecks(j.cards).map((c) => ({ check: 'layout' as const, name: c.name, ok: c.ok, ...(c.detail ? { detail: c.detail } : {}) })), issues: [],
+      checks: cardChecks(j.cards, j.hits).map((c) => ({ check: 'layout' as const, name: c.name, ok: c.ok, ...(c.detail ? { detail: c.detail } : {}) })), issues: [],
     });
   }
   return { shots, unread };
@@ -64,7 +70,9 @@ export async function captureUnified(o: CaptureBundle): Promise<ZipFile[] | null
   const validity = [
     'A real GPU run on the device named above.', speed,
     ...(o.sideBySide ? ['Each size ran in its own frame, side by side in one page, so the sizes slowed one another a little.'] : []),
-    'The only check is of the card record in each slide\'s state file: a card\'s content past its foot. A pass means no card overflowed in these pictures, not that the slide is right.',
+    'Two checks, both from each slide\'s state file: a card\'s content past its foot, and collisions read from the real rectangles of every control, line of words and citation '
+      + '(under the navigation, the footer or a card\'s credit line, another card, the safe edges, the screen edge, or a clipping container; a control that is hidden, cut or covered is a BLOCKER). '
+      + 'A pass means none of that in these pictures, not that the slide is right. A state file with no `hits` was written by an older build and is judged on the foot alone.',
     ...(o.stopped ? ['The run was stopped early: only what was finished is here.'] : []),
   ];
   const notJudged = [...NOT_JUDGED(scope.line), 'Transitions are not photographed by the capture; `?stress` takes frames inside them.',

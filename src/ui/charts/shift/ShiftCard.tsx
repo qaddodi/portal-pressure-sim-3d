@@ -48,7 +48,7 @@ export function ShiftCard({ stages, vals, trails, at, lit, whatIf, live, waitDay
     const hold = clock.hold('chart:shift', DOM);
     let first = true;
     const off = clock.on('tween', (fi) => {
-      shown.current = headStep(shown.current, goal, first ? HEAD_DT0 : fi.dt / 1000); first = false;
+      shown.current = headStep(shown.current, goal, first ? HEAD_DT0 : fi.motionDt / 1000); first = false;
       if (Math.abs(goal - shown.current) < 0.002) shown.current = goal;
       draw();
       if (shown.current === goal) { off(); hold.release(); }

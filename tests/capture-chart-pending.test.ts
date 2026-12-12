@@ -21,6 +21,6 @@ test('a chart still working out the patient is seen by its own mark, and that re
 
 test('the chart sets the mark, and the still check (audit capture and snapshot alike) waits on it', () => {
   assert.ok(src('src/ui/charts/Chart.tsx').includes('hostEl.toggleAttribute(WAITING_ATTR, !!frame.pending)'));
-  assert.ok(src('src/ui/debug/audit/capture-settle.ts').includes("if (chartsWaiting(document)) return 'a chart on a card is still working out the patient on screen'"));
+  assert.ok(src('src/ui/debug/audit/capture-settle.ts').includes('if (chartsWaiting(document)) return WHY.chart;'));
   assert.ok(src('src/debug/snapshot/host-lib.ts').includes('arriving(true, true, 99, kit)'), 'the snapshot reads the same list');
 });

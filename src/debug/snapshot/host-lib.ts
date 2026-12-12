@@ -12,7 +12,7 @@ import { speedAnimations } from '../../ui/debug/audit/speed.ts';
 import { watchBlocks } from '../../clock/blocks.ts';
 import { setLabelsShare } from '../../scene/labels/ride.ts';
 import { SnapshotError } from './types.ts';
-import { blocksCapture } from './readiness.ts';
+import { blocksCapture, waitKind, WAIT_CAPS } from './readiness.ts';
 import type { Req } from './coordinator.ts';
 
 export const afterReal = (ms: number, fn: () => void): (() => void) => { const id = clock.afterReal(fn, ms, 'snapshot-deadline'); return () => { clock.cancel(id); }; };
@@ -93,7 +93,7 @@ export async function untilReal(r: Req, cond: () => boolean, ms: number): Promis
 /** Until the clock's loop sleeps (no hold, no ask left), on the clock's own word (onAwake), at most `ms` of real time. */
 /** The lobule and the sinusoid are not in the picture: the figure shows the body or the circuit. Their making in the background (the plate painted, the pictures sent ahead) changes
  *  nothing drawn, and a body slide waited 2 x 400 ms on it (12 Dec run 47, Ascites 4: "micro: lobule3d:plate"). */
-const offView = (): boolean => cel.figureView === 'body' || cel.figureView === 'circuit';
+export const offView = (): boolean => cel.figureView === 'body' || cel.figureView === 'circuit';
 /** The micro parts whose motion is their own traffic (scene/parts/frame.ts microWhy): the sinusoid's, and the lobule's when nothing else of it moves. */
 const TRAFFIC: ReadonlySet<string> = new Set(['sinus3d', 'lobule3d-traffic']);
 export function asleep(r: Req, ms: number, ambientOk = false): Promise<void> {
@@ -150,13 +150,6 @@ export function cardsTurn(r: Req, ms = 250): Promise<void> {
 /** How long a still check waits for the page to stop, ms of real time (the runner's 12 s; a request that draws what is there sets it short, `setStillCap`). */
 let stillCapMs = 12000;
 /** What a still check is waiting on: data that is still being made (a patient not reached, a number not in, a "Preparing…" cue), the camera, or anything else that blocks a picture. */
-export const waitKind = (why: string): 'data' | 'camera' | 'other' => {
-  if (/^the camera/.test(why)) return 'camera';
-  return /Preparing|not reached|has not reached|not in yet|waiting|working this out|not up yet/i.test(why) ? 'data' : 'other';
-};
-/** The longest each kind may be waited for past the direct landing's short cap, ms of real time, before the picture is refused with the reason (12 Dec, the reviewer's budgets: genuine
- *  asynchronous data 10 s, a patient's restoration 2 s, a camera that is asked for frames a few seconds; a cold phone's lobule is the one slow data, 4 s on an iPhone). */
-export const WAIT_CAPS: Record<'data' | 'camera' | 'other' | 'none', number> = { data: 15000, camera: 4000, other: 3000, none: 0 };
 // (a short cap is the direct landing's: it is the one that waits for data past the cap, below)
 export const setStillCap = (ms: number): void => { stillCapMs = ms > 0 ? ms : 12000; patient = ms > 0; };
 let patient = false;

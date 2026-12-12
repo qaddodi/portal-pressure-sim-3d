@@ -200,7 +200,9 @@ export const pzhOf = (vp: Viewport) => (vp.h > vp.w && vp.w >= 700 ? Math.min(vp
 export const panelVisual = (n: { id: CardId; visual?: string }): string => (n.id === 'title' ? 'outline' : n.id === 'check' ? 'check' : n.visual || 'table');
 /** A centred card's box: its width, its tallest, the top of its room, the room's height and `foot`, the lowest its foot may stand (above the pill where the card's column meets it). */
 export interface CentredBox { w: number; maxH: number; top: number; room: number; foot: number }
-/** The most a words card at its fit floor may take from the figure's floor on a stacked screen (px): a few percent of that floor (162 px on a 736 px phone). */
+/** The least a words card at its fit floor may take from the figure's floor on a stacked screen (px): 24, about a seventh of that floor (162 px on a 736 px phone).
+ *  A card that lacks more takes up to what is left of FIG_GIVE (Mohammad, 12 Dec, "Figure gives up room", "any card already at 12 px"):
+ *  the figure never gives more than FIG_GIVE of its floor to the two cards together. */
 export const WORDS_SPARE = 24;
 /** The most of the figure's floor a data card that keeps its size may take on a stacked screen (a share): the Fluid balance card on a 440 x 736 phone needs 65 px of a 157 px floor. */
 export const FIG_GIVE = 0.45;
@@ -361,7 +363,9 @@ export function planLayout(
     // Carvedilol 5: the card stood 9 to 10 px short and the pill covered the last line): the words keep their height and the figure gives up that much of its floor, never more than WORDS_SPARE.
     // (`hold` on the words need is set by the card layer once the fit has been made and the card was measured at it; a card that fits is never touched.)
     if (words && data && words.hold && wh > wh2 && wh + dh > col) {
-      const spare = Math.min(wh - wh2, WORDS_SPARE);
+      // (what is left of the figure's give once the instrument has taken its share: NCPH 11 and Pregnancy 5 at 440 x 736,
+      //  the words 6.5 and 4 px short of their room, the 24 px not enough)
+      const spare = Math.min(wh - wh2, Math.max(WORDS_SPARE, Math.round(FIG_GIVE * figFloorOf(vp.h)) - figGive));
       wh2 += spare; maxH.words += spare;
     }
     // A card standing alone is held to its room as well (review 3 Dec P-02: a lone table 1200 px tall ran to y 1270 on a 956 px phone and left the figure a 4 px strip; a lone words card's

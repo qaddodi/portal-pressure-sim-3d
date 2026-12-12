@@ -43,7 +43,7 @@ function rig(half: 'look' | 'stain', stain: StainKind, look: LookId) {
   let x = 0, t = 1000, plateKey = 'p';
   const frame = (moving: boolean, calm = true): void => {
     t += 16; cam.position.set(x, 0, 0.35); cam.lookAt(x, 0, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
-    d.step({ camera: cam, plate, side: 1, devW: 2510, moving, calm, now: t, look, half, stain, plateKey, tissue: { s: {} as never, zones: false, stain: half === 'stain' ? stain : null }, ahead: null });
+    d.step({ camera: cam, plate, side: 1, devW: 2510, moving, calm, shown: true, now: t, look, half, stain, plateKey, tissue: { s: {} as never, zones: false, stain: half === 'stain' ? stain : null }, ahead: null });
   };
   const land = (): boolean => { const a = sent.pop(); if (!a) return false; a.w.onmessage({ data: { id: a.m.id, pic: px(false), tpic: px(true) } }); return true; };
   /** What the shader lays at the point: the share of either window (the one on top over the one under), the plate's own picture the rest. */
@@ -131,7 +131,7 @@ test('landed at once (the snapshot): the frames go on while the window is painte
   let t = 1000, more = false;
   const frame = (): void => {
     t += 16;
-    more = d.step({ camera: cam, plate, side: 1, devW: 2510, moving: false, calm: true, now: t, look: 'light', half: 'look', stain: 'hne', plateKey: 'p', tissue: null, ahead: null, atOnce: true });
+    more = d.step({ camera: cam, plate, side: 1, devW: 2510, moving: false, calm: true, shown: true, now: t, look: 'light', half: 'look', stain: 'hne', plateKey: 'p', tissue: null, ahead: null, atOnce: true });
   };
   // (rested: a window is asked of the worker; while it is painted the frames go on, so the settle sees it as the picture's data, not a loop asleep)
   for (let i = 0; i < 40 && !sent.length; i++) frame();
@@ -143,4 +143,33 @@ test('landed at once (the snapshot): the frames go on while the window is painte
   assert.equal(u.uDet.value.w, 1, 'whole within two frames of landing, not faded in over its own time');
   frame();
   assert.equal(more, false, 'and then nothing more is wanted');
+});
+
+// His 12 Dec fd652199 run: Ascites 7 (the body, after Ascites 6's sinusoid and its patient change) waited 2 x 20 s on "the lobule fine fibres window is still being painted".
+// ROOT CAUSE: the coming plate's window (`ahead`) was asked with no look at whether the lobule is drawn; painted for the body's camera, it was dropped as not the plate on screen and
+// asked again, for ever, a 26 MB picture a time in the background. Off the lobule nothing is asked.
+test('off the lobule, the coming plate\'s window is never asked, and no frame is wanted for it', () => {
+  const blank = new Texture();
+  const mk = () => ({
+    uStrD: { value: blank }, uDet: { value: new Vector4() }, uDetHalf: { value: 0 }, mapD: { value: blank }, uDetT: { value: 0 },
+    uStrD0: { value: blank }, uDet0: { value: new Vector4() }, mapD0: { value: blank }, uDetT0: { value: 0 },
+  });
+  const cam = new PerspectiveCamera(40, 1.4, 0.01, 100), plate = new Object3D();
+  cam.position.set(0, 0, 0.35); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+  const ahead = { plateKey: 'q', half: 'look' as const, stain: 'hne' as const, tissue: null };
+  const run = (shown: boolean): { asked: number; more: boolean } => {
+    sent.length = 0;
+    const d = new StrandDetail(mk(), blank, () => undefined);
+    let t = 1000, more = false;
+    for (let i = 0; i < 60; i++) {
+      t += 16;
+      more = d.step({ camera: cam, plate, side: 1, devW: 2510, moving: false, calm: false, shown, now: t, look: 'light', half: 'look', stain: 'hne', plateKey: 'p', tissue: null, ahead, atOnce: true });
+    }
+    return { asked: sent.length, more };
+  };
+  const on = run(true);
+  assert.equal(on.asked, 1, 'on the lobule, a crossing plate\'s window is painted ahead (the case this does not change)');
+  const off = run(false);
+  assert.equal(off.asked, 0, 'off the lobule, nothing is asked of the worker');
+  assert.equal(off.more, false, 'and the settle sees nothing being painted');
 });

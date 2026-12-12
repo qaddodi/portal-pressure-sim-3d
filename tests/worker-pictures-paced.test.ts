@@ -58,7 +58,7 @@ test('the zoom window comes as bytes and is sent to the GPU a frame\'s share at 
   const cam = new PerspectiveCamera(40, 1.4, 0.01, 100), plate = new Object3D();
   cam.position.set(0, 0, 0.35); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
   let t = 1000;
-  const frame = (): boolean => { t += 16; return d.step({ camera: cam, plate, side: 1, devW: 2510, moving: false, calm: true, now: t, look: 'dark', half: 'stain', stain: 'trichrome',
+  const frame = (): boolean => { t += 16; return d.step({ camera: cam, plate, side: 1, devW: 2510, moving: false, calm: true, shown: true, now: t, look: 'dark', half: 'stain', stain: 'trichrome',
     plateKey: 'p', tissue: { s: {} as never, zones: false, stain: 'trichrome' }, ahead: null }); };
   const sent: Texture[] = [];
   // (a renderer that sends a picture whole a step: each step is a whole picture, so the frame's share is spent by one; the bands themselves are tests/texture-upload.test.ts)

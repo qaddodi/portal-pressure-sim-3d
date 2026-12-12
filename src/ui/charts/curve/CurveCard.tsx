@@ -93,7 +93,7 @@ function ParamCurveCard({ tool, slide = null, live = null, fpOf, run, id, height
     const hold = clock.hold('chart:curve', DOM);
     let first = true;
     const off = clock.on('tween', (fi) => {
-      shown.current = headStep(shown.current!, goalX, first ? HEAD_DT0 : fi.dt / 1000); first = false;
+      shown.current = headStep(shown.current!, goalX, first ? HEAD_DT0 : fi.motionDt / 1000); first = false;
       if (Math.abs(goalX - shown.current) < 0.001 * span) shown.current = goalX;
       draw();
       if (shown.current === goalX) { off(); hold.release(); }

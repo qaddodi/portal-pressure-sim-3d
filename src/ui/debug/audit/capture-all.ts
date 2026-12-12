@@ -13,6 +13,8 @@ import { clock } from '../../../clock/frame.ts';
 import { latest } from '../../../engine/index.ts';
 import { drawShot } from './capture-shot.ts';
 import { cardBoxes } from './card-boxes.ts';
+import { readHits } from './collide.ts';
+import { aiExtras } from './review-page.ts';
 import { sleep, until, pad2, blobOf, bytesOf, STATE_WAIT, tagWords, stillPage, sheet, startCaptureClock, deckKit, RELEASED } from './capture-settle.ts';
 import { captureViews, CHOICE_SEL, CHOICE_ON_SEL, CHOICE_MAX, choiceName, collageLayout, countWords, slug, stampTime } from '../../capture/capture-model.ts';
 import { isSideways, layoutOf } from '../../layout/rules2d.ts';
@@ -22,7 +24,7 @@ import { growCaptureTotal } from './progress.ts';
 import type { CaptureDetail } from './capture-progress.ts';
 import { zipBlob, type ZipFile } from '../../capture/zip.ts';
 import { feedbackBuild, commitOf } from '../../../boot/release.ts';
-import { standing, cardIds } from './capture-choices.ts';
+import { standing, cardIds, reopenQuestion } from './capture-choices.ts';
 
 export interface AllUi {
   /** the snapshot method's per-slide events (what each slide waits on, how it ended): the progress panel's words and counts (capture-progress-ui.ts); the walk sends none */
@@ -158,7 +160,7 @@ export async function captureAllDecks(ui: AllUi): Promise<AllResult> {
           shape = drawn.shape; shape0 = shape;
           drawMs += new Date().getTime() - t1;
           const base = view ? `${base0}-${view}` : base0;
-          const meta = enc.encode(JSON.stringify({ deck: d.id, deckTitle: d.title, stop: k + 1, step: sub + 1, of: stops, beat: p.beat + 1, page: useUi.getState().page, title, ...(view ? { card: view } : {}), ...(choice ? { choice } : {}), cards: cardBoxes(document), ...drawn.record }, null, 1));
+          const meta = enc.encode(JSON.stringify({ deck: d.id, deckTitle: d.title, stop: k + 1, step: sub + 1, of: stops, beat: p.beat + 1, page: useUi.getState().page, title, ...(view ? { card: view } : {}), ...(choice ? { choice } : {}), cards: cardBoxes(document), hits: readHits(document), ai: aiExtras(document, true), ...drawn.record }, null, 1));
           const wrote = (writes.get(base) ?? 0) + 1; writes.set(base, wrote);   // (the encoder's answers can arrive out of order: only the latest picture of a name is kept)
           encoding.push(jpegP.then((data) => { if (data && writes.get(base) === wrote) put({ name: `${base}.${ui.promo ? 'png' : 'jpg'}`, data }); }));
           put({ name: `${base}.json`, data: meta });
@@ -185,6 +187,8 @@ export async function captureAllDecks(ui: AllUi): Promise<AllResult> {
           for (let i = 0; i < Math.min(names.length, CHOICE_MAX); i++) {
             if (ui.stop()) break;
             const nm = names[i]!;
+            // (a question keeps its first answer: each option is pressed from the question asked again, and the button looked for in the card as it stands then)
+            if (reopenQuestion()) await stillAndState(false);
             const t = every().find((e, j) => !e.matches(CHOICE_ON_SEL) && nameOf(e, j) === nm);
             if (!t) continue;
             pressed.add(nm);
@@ -197,6 +201,7 @@ export async function captureAllDecks(ui: AllUi): Promise<AllResult> {
             if (t.isConnected && t.hasAttribute('aria-expanded')) t.click();   // (an opener is closed again: the next choice and the next state start from the slide as it arrived)
           }
           if (pressed.size) {   // (put back what stood: the first of the cards' choices)
+            if (reopenQuestion()) await stillAndState(false);
             for (const nm of was) { const back = every().find((e, j) => !e.matches(CHOICE_ON_SEL) && nameOf(e, j) === nm); if (back) { if (ui.skip) clock.setDrawing(false); back.click(); await stillAndState(false); await showLanded(); } }
           }
         };

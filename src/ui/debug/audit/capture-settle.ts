@@ -13,6 +13,7 @@ import { READING_ROOTS, READING_SKIP, readingsOf, readingWatch } from './capture
 import { evRunPending } from '../../charts/evgraph/live.ts';
 import { chartsWaiting } from '../../charts/fit.ts';
 import { circuitChangeWaiting } from './settle-circuit.ts';
+import { WHY, STATE_WHY } from './settle-why.ts';
 import { speedAnimations, sampleRealMs, skipAnimations, finishAnimations } from './speed.ts';
 import { settleLimitMs, collageLayout, slidesWord, sheetHeaderLines } from '../../capture/capture-model.ts';
 
@@ -33,7 +34,7 @@ function dopplerAcquiring(): boolean {
  *  half seconds (a toast's timer rule, a loop of many turns) or one on anything but the cards, the labels and the bars is a perpetual motion, not a slide settling, and is left out. The audit's own check (page/live.ts busyWhy)
  *  counts every running animation, which kept this waiting five seconds on a slide that had been still for a moment. */
 /** What a wait that is about the slide's own state says (figure, pressure strip, treatment menu): the capture keeps waiting for these, and flags a picture taken without them. */
-export const STATE_WAIT = /has not reached the slide|has not caught up with the slide|has not worked out its dots|press has not reached the slide/;
+export const STATE_WAIT = STATE_WHY;
 // (the instrument cards are in it: the Abdomen's belly slides up inside its ring on a CSS transition, which the list once left out)
 export const CONTENT = `${READING_ROOTS}, .dk-bar, .topbar, .stage-credit, .zoom-pill`;
 /** What the cards, tiles and callouts print now, as one string (outermost roots only: a card inside a card is read once). */
@@ -55,26 +56,26 @@ export function arriving(clockToo = true, stripsToo = true, frames = 99, kit: Se
   try {
     // (a chip, a toggle or a slider answers after its click: the engine works the patient out, the charts then read it, the figure then eases to it. Until it has, the page is showing the
     // slide before the press: capture 36b7deac, Sites and causes 10, five chips and one chart)
-    if (pressWaiting()) return `a control's press has not reached the slide yet (${pressWhat()})`;
-    if (cel.rig.isMoving) return 'the camera is moving';
+    if (pressWaiting()) return `${WHY.press} (${pressWhat()})`;
+    if (cel.rig.isMoving) return WHY.camera;
     const turning = circuitChangeWaiting(cel.circuit);
     if (turning) return turning;
     if (clockToo && clock.moving > 0) return `moving: ${clock.movingTags().join(', ')}`;   // (a glide, a tween, a card sliding, the labels placing: the clock's own list of what is in motion; the steady instruments, a live trace, are not in it)
     if (clockToo && latest.frame?.morphing) return 'the model is morphing';   // (a procedure's change runs in the engine for seconds of its own time: a paracentesis slide's litres read 5.9 on every step until it ended, Ascites 13, build 572259fd)
     if (document.querySelector('.dk-card[data-phase="out"], .dk-plate[data-phase="out"]')) return 'a card is leaving';
     if (document.fonts && document.fonts.status === 'loading') return 'fonts are loading';
-    if ([...document.querySelectorAll('.dk-card .dk-roll-in, .dk-card .dk-roll-now')].some((e) => (e.textContent ?? '').trim() === '…')) return 'a reading on a card is still "…" (its number has not arrived)';   // (the line's blank gap, TIPS follow-up 5 "her PPG is …", build e4810ea9)
+    if ([...document.querySelectorAll('.dk-card .dk-roll-in, .dk-card .dk-roll-now')].some((e) => (e.textContent ?? '').trim() === '…')) return WHY.reading;   // (the line's blank gap, TIPS follow-up 5 "her PPG is …", build e4810ea9)
     // (a chart still printing "Working this out for the patient on screen": its numbers are data that has not come, so the slide is not ready. The still check passed it and the final
     //  word check failed the picture, his 12 Dec b057eeac run: Carvedilol 7, data-pending at 539 ms, twice)
-    if (chartsWaiting(document)) return 'a chart on a card is still working out the patient on screen';
+    if (chartsWaiting(document)) return WHY.chart;
     if (clock.stats().holds.includes('chart:evgraph') || evRunPending()) return 'the procedure graph is still drawing to its end';   // (the card says the slide's end value while the plot's head is still on its way: Gastric varices 7, 19.4 against 18.1)
-    if (menuWaiting()) return 'the treatment menu has not worked out its dots yet';
-    if (beatCardWaiting()) return 'the pressure strip has not caught up with the slide\'s numbers (its history is still coming, or the model is still easing to the slide)';
-    if (figureWaiting()) return 'the figure has not reached the slide\'s state yet (its labels would print the slide before\'s patient)';
-    if (document.querySelector('.sh-waitcue')) return 'a "Preparing…" cue is up (the lobule, a pane or a dive is still being made)';
+    if (menuWaiting()) return WHY.menu;
+    if (beatCardWaiting()) return WHY.beat;
+    if (figureWaiting()) return WHY.figure;
+    if (document.querySelector('.sh-waitcue')) return WHY.cue;
     if (stripsToo) {
       if (dopplerAcquiring()) return 'the Doppler is acquiring';
-      if (!kit.cardUp()) return 'no card is up yet';
+      if (!kit.cardUp()) return WHY.noCard;
       if (frames < STRIP_FRAMES && clock.stats().holds.some((t) => LIVE.has(t))) return 'a live strip is still filling';
     }
     for (const a of document.getAnimations()) {

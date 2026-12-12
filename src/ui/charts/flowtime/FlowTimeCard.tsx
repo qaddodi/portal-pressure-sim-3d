@@ -40,7 +40,7 @@ export function FlowTimeCard({ trail, k = 1, lines = MEAL_LINES, clock: ck = 'me
     const hold = clock.hold('chart:flowtime', DOM);
     let first = true;
     const off = clock.on('tween', (fi) => {
-      shown.current = headStep(shown.current, goal, first ? HEAD_DT0 : fi.dt / 1000); first = false;
+      shown.current = headStep(shown.current, goal, first ? HEAD_DT0 : fi.motionDt / 1000); first = false;
       if (Math.abs(goal - shown.current) < 0.001 * span) shown.current = goal;
       draw();
       if (shown.current === goal) { off(); hold.release(); }

@@ -31,7 +31,7 @@ import { chromeClaims } from '../labels/chrome-claims.ts';
 import { calloutClaims } from '../labels/callout-claims.ts';
 import { lobuleLines } from '../labels/lobule-lines.ts';
 import { PAIR_AT, pinAbove } from '../labels/pair.ts';
-import { CaptionGhosts, CaptionRide, SolveJob, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
+import { CaptionGhosts, CaptionRide, SolveJob, captionsShareMs, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
 import { HandWatch } from '../labels/hand-watch.ts';
 
 interface El {
@@ -191,7 +191,7 @@ export function LobuleCaptions() {
       return { spots, write };
     };
     let job: SolveJob<Placed> | null = null;
-    const resume = (): Placed | null => { const r = job ? job.run() : null; if (r) job = null; return r; };
+    const resume = (): Placed | null => { const r = job ? job.run(captionsShareMs()) : null; if (r) job = null; return r; };
     const solveNow = (was: ReadonlyMap<string, Placement> = NO_WAS): Placed | null => { job = new SolveJob(placeSteps(was)); return resume(); };
     let itemsNow = new Map<string, import('../labels/solver.ts').Item>();
 

@@ -477,6 +477,9 @@ let shareOverride = 0;
 export const labelsShareMs = (): number => shareOverride || LABELS_SHARE_MS;
 /** A snapshot request lets the names' placement take what it needs in one frame (no person sees that frame: the figure is not drawn while a state is reached); 0 puts the share back. */
 export const setLabelsShare = (ms: number): void => { shareOverride = Number.isFinite(ms) && ms > 0 ? ms : 0; };
+/** A caption layer's share of a frame for its own solve (the lobule's and the circuit's names, which LabelLayer does not meter): SOLVE_BUDGET_MS, unless a snapshot asked for more.
+ *  Their jobs ran at 3 ms a frame whatever the snapshot said, so a lobule slide's names took 380 ms of software-GPU frames to place (12 Dec 100-slide run, Lobule 2). */
+export const captionsShareMs = (): number => shareOverride || SOLVE_BUDGET_MS;
 
 export class SolveJob<T> {
   private readonly steps: Generator<void, T, void>;
