@@ -11,6 +11,7 @@ import { beatCardWaiting } from '../../tests/slide/beat-agree.ts';
 import { menuWaiting } from '../../charts/menu/MenuCard.tsx';
 import { READING_ROOTS, READING_SKIP, readingsOf, readingWatch } from './capture-still.ts';
 import { evRunPending } from '../../charts/evgraph/live.ts';
+import { chartsWaiting } from '../../charts/fit.ts';
 import { circuitChangeWaiting } from './settle-circuit.ts';
 import { speedAnimations, sampleRealMs, skipAnimations, finishAnimations } from './speed.ts';
 import { settleLimitMs, collageLayout, slidesWord, sheetHeaderLines } from '../../capture/capture-model.ts';
@@ -63,6 +64,9 @@ export function arriving(clockToo = true, stripsToo = true, frames = 99, kit: Se
     if (document.querySelector('.dk-card[data-phase="out"], .dk-plate[data-phase="out"]')) return 'a card is leaving';
     if (document.fonts && document.fonts.status === 'loading') return 'fonts are loading';
     if ([...document.querySelectorAll('.dk-card .dk-roll-in, .dk-card .dk-roll-now')].some((e) => (e.textContent ?? '').trim() === '…')) return 'a reading on a card is still "…" (its number has not arrived)';   // (the line's blank gap, TIPS follow-up 5 "her PPG is …", build e4810ea9)
+    // (a chart still printing "Working this out for the patient on screen": its numbers are data that has not come, so the slide is not ready. The still check passed it and the final
+    //  word check failed the picture, his 12 Dec b057eeac run: Carvedilol 7, data-pending at 539 ms, twice)
+    if (chartsWaiting(document)) return 'a chart on a card is still working out the patient on screen';
     if (clock.stats().holds.includes('chart:evgraph') || evRunPending()) return 'the procedure graph is still drawing to its end';   // (the card says the slide's end value while the plot's head is still on its way: Gastric varices 7, 19.4 against 18.1)
     if (menuWaiting()) return 'the treatment menu has not worked out its dots yet';
     if (beatCardWaiting()) return 'the pressure strip has not caught up with the slide\'s numbers (its history is still coming, or the model is still easing to the slide)';

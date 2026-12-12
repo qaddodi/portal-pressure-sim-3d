@@ -128,7 +128,10 @@ export class DiseaseLayer {
     this.firstMover = '';
     const lap = (n: string): void => { lap0(n); if (moving && !this.firstMover) this.firstMover = n; };
     this.organs.parts = this.parts;
-    moving = this.organs.update(now, motionDt) || moving;
+    // (the stomach pool's ripple going round is ambient, as the ascites surface's is: nothing in it is a change. It counted as an ease, so a bleeding slide's figure never rested and
+    //  the snapshot waited 2 x 400 ms on it, his 12 Dec b057eeac run: Variceal bleed 8 and 18, "disease: organs ripple")
+    const organsMoving = this.organs.update(now, motionDt), poolRipple = organsMoving && this.organs.rippleOnly;
+    moving = (organsMoving && !poolRipple) || moving;
     lap(`disease: organs ${this.organs.whyMoving}`);
     this.embolMarks.setSpleen(this.organs.spleenMark(), this.organs.spleenGone);   // (the removed spleen's ring and X follow the ghost's own ease)
     this.ascites.setDim(this.organs.figureDim);   // (the pool dims with the organs, on their own eased value)
@@ -163,8 +166,8 @@ export class DiseaseLayer {
     // the scope ring stands on the tear while a varix bleeds, so the ring and the words that name it are one place
     this.scopeRing.setCentre(t.bleed.active && t.bleed.site === 'VAR' ? tearPoint('VAR') : null);
     // (the ripple going round and the dew's own cycle are ambient: nothing eased)
-    this.ambientOnly = !moving && (rippling || weeping.cycling) && (!rippling || this.ascites.rippleOnly);
-    return moving || rippling || weeping.cycling;
+    this.ambientOnly = !moving && (rippling || weeping.cycling || poolRipple) && (!rippling || this.ascites.rippleOnly);
+    return moving || rippling || weeping.cycling || poolRipple;
   }
   /** The liver's weeping, one frame: laid on the liver once it is built, its amount following the liver's lymph overflow (metrics.ascites) and nothing else: free play and every slide of
    *  every talk weep as the patient does (his "No dew" on free play, 9 Dec 2026). */
