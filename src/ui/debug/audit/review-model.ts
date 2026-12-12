@@ -25,7 +25,9 @@ export interface AnswerRec {
   guess?: number | null;
 }
 export interface TableRec { card: string; caption: string; head: string[]; rows: string[][]; truncated?: boolean }
-export interface AiExtras { text?: string; answer?: AnswerRec; tables?: TableRec[] }
+/** What the page adds to a picture's state file: `words` the cards' words as a person sees them (a screen-reader-only span left out: the card's innerText counts one, so "10" with its
+ *  "10 mmHg" reads "1010 mmHg"), `reader` the screen-reader-only words alone, `readings` the app's own numbers for the slide (the model's, not read off the words). */
+export interface AiExtras { words?: string; reader?: string; readings?: Record<string, number | null>; answer?: AnswerRec; tables?: TableRec[] }
 
 /** The state file a capture writes beside each picture (capture-fast.ts, capture-all.ts); every field is optional because older runs lack some. */
 export interface StateFile {
@@ -49,7 +51,14 @@ export interface Rec {
   set: string;
   size: string; screen: string; look: string; build: string;
   deck: string; deckTitle: string; slideId: string; stop: number; beat: number; beats: number; step?: number; view?: string; choice?: string; choiceIndex?: number;
-  title: string; text: string; link: string;
+  title: string; text: string;
+  /** the words as the snapshot's ticket read them (innerText, with the screen-reader-only spans): kept beside `text` only when they differ, to compare */
+  rendered?: string;
+  /** the screen-reader-only words alone, when the cards have any */
+  reader?: string;
+  /** the app's readings for this slide (hvpg, ppg, ...): the numbers from the model, not from the words */
+  readings?: Record<string, number | null>;
+  link: string;
   preset: string | null;
   values: Value[];
   answer?: AnswerRec; tables?: TableRec[];
@@ -75,6 +84,44 @@ export function bytesSig(b: Uint8Array): string {
 
 /** The words as a reader sees them: runs of space and the page's own line breaks are one space. */
 export const normalizeText = (s: string): string => s.replace(/\s+/g, ' ').trim();
+
+// ---- the words of a tree, without what is for a screen reader alone ----
+
+/** The parts of a DOM node the word walk reads (a real Node has them all; a test builds them by hand). */
+export interface TNode { nodeType: number; nodeValue: string | null; childNodes: ArrayLike<TNode>; classList?: { contains(c: string): boolean }; hasAttribute?(n: string): boolean }
+const isEl = (n: TNode): boolean => n.nodeType === 1;
+const readerOnly = (n: TNode): boolean => isEl(n) && !!n.classList?.contains('sr-only');
+const notSeen = (n: TNode): boolean => readerOnly(n) || (isEl(n) && !!n.hasAttribute?.('hidden'));
+
+/** The words of `root` as a person sees them: every text node, a space at each element's edge ("10" in one cell and "mmHg" in the next are two words), and nothing from a screen-reader-only
+ *  element (`.sr-only`) or a `hidden` one. Not a layout read: a style that hides by other means is not seen here. */
+export function visibleWords(root: TNode): string {
+  const out: string[] = [];
+  const go = (n: TNode): void => {
+    if (n.nodeType === 3) { out.push(n.nodeValue ?? ''); return; }
+    if (!isEl(n)) return;
+    out.push(' ');
+    if (notSeen(n)) return;
+    for (let i = 0; i < n.childNodes.length; i++) go(n.childNodes[i]!);
+    out.push(' ');
+  };
+  go(root);
+  return normalizeText(out.join(''));
+}
+/** The words of the screen-reader-only elements inside `root` (and of `root` itself when it is one), in order: what a person using a screen reader hears beside the visible words. */
+export function readerWords(root: TNode): string {
+  const out: string[] = [];
+  const go = (n: TNode, inside: boolean): void => {
+    if (n.nodeType === 3) { if (inside) out.push(n.nodeValue ?? ''); return; }
+    if (!isEl(n)) return;
+    const sr = inside || readerOnly(n);
+    if (sr) out.push(' ');
+    for (let i = 0; i < n.childNodes.length; i++) go(n.childNodes[i]!, sr);
+    if (sr) out.push(' ');
+  };
+  go(root, false);
+  return normalizeText(out.join(''));
+}
 
 // ---- values with units ----
 
@@ -117,7 +164,9 @@ export function keyOf(size: string, deck: string, slideId: string, beat: number,
 export function recOf(name: string, f: StateFile): Rec | null {
   const n = jsonName(name);
   if (!n || typeof f !== 'object' || f === null || typeof f.deck !== 'string' || typeof f.beat !== 'number') return null;
-  const slide = f.snapshot?.ticket?.slide, slideId = slide?.slide ?? f.edge ?? `s${f.stop ?? 0}`, text = normalizeText(slide?.cards ?? f.ai?.text ?? '');
+  const slide = f.snapshot?.ticket?.slide, slideId = slide?.slide ?? f.edge ?? `s${f.stop ?? 0}`;
+  // (the page's own reading of the words, a screen-reader span left out, where the run has it; the ticket's innerText counts them twice)
+  const rendered = normalizeText(slide?.cards ?? ''), text = f.ai?.words !== undefined ? normalizeText(f.ai.words) : rendered;
   const choiceIndex = /-choice(\d\d)-/.exec(n.file)?.[1], step = f.procedureStep, look = f.state?.x?.look ?? '', screen = f.screen ?? '';
   const ci = choiceIndex ? Number(choiceIndex) : undefined, view = f.card;
   const boxes = (f.cards ?? []).map((c) => ({ card: c.card, box: c.box, content: c.content, past: c.past }));
@@ -129,12 +178,13 @@ export function recOf(name: string, f: StateFile): Rec | null {
     id, key, set: `${n.size}|${screen}|${look}`, size: n.size, screen, look, build: f.build ?? '',
     deck: f.deck, deckTitle: f.deckTitle ?? f.deck, slideId, stop: f.stop ?? 0, beat: f.beat, beats: f.beats ?? 1,
     ...(step ? { step } : {}), ...(view ? { view } : {}), ...(f.choice ? { choice: f.choice } : {}), ...(ci ? { choiceIndex: ci } : {}),
-    title: f.title ?? '', text, link: f.link ?? '', preset: f.state?.preset ?? null, values,
+    title: f.title ?? '', text, ...(rendered && rendered !== text ? { rendered } : {}), ...(f.ai?.reader ? { reader: normalizeText(f.ai.reader) } : {}),
+    ...(f.ai?.readings && Object.keys(f.ai.readings).length ? { readings: f.ai.readings } : {}), link: f.link ?? '', preset: f.state?.preset ?? null, values,
     ...(f.ai?.answer ? { answer: f.ai.answer } : {}), ...(f.ai?.tables?.length ? { tables: f.ai.tables } : {}),
     boxes, hits,
     textHash: strHash(text),
     // (the readings, the answers and the chart tables: what a number on the slide says, apart from its words)
-    dataHash: strHash(JSON.stringify([values, f.ai?.answer ?? null, f.ai?.tables ?? null, f.state?.preset ?? null, f.state?.x?.params ?? null])),
+    dataHash: strHash(JSON.stringify([values, f.ai?.readings ?? null, f.ai?.answer ?? null, f.ai?.tables ?? null, f.state?.preset ?? null, f.state?.x?.params ?? null])),
     layoutHash: strHash(JSON.stringify([boxes.map((b) => [b.card, Math.round(b.box), Math.round(b.content), Math.round(b.past)]), hits.map((h) => [h.kind, h.role, h.what, h.by])])),
   };
 }
