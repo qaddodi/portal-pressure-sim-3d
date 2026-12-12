@@ -242,3 +242,19 @@ test('a rushed job rests half as long between slices as an unrushed one', () => 
   };
   assert.ok(rest(true) < rest(false), `rush ${rest(true)} ms, calm ${rest(false)} ms`);
 });
+
+test('park by tag holds only the named jobs (the snapshot\'s slide parks the hidden microscopy\'s build, not the slide\'s own liver prebake); a rushed one still runs; the release lets them go', () => {
+  const f = fake(), q = createQuiet(f.env), micro = job(f, 2), liver = job(f, 1), dive = job(f, 1);
+  const release = q.park(['micro']);
+  q.whenQuiet(micro.step, { tag: 'micro' });
+  q.whenQuiet(liver.step, { tag: 'liver-prebake' });
+  const d = q.whenQuiet(dive.step, { tag: 'micro' });
+  d.rush();
+  f.run(f.t + 1000);
+  assert.equal(liver.ran.length, 1, 'a job of another tag runs');
+  assert.equal(dive.ran.length, 1, 'a rushed job of the parked tag runs');
+  assert.equal(micro.ran.length, 0, 'the parked tag waits');
+  release(); release();
+  f.run(f.t + 1000);
+  assert.equal(micro.ran.length, 2, 'released (once, however often the release is called)');
+});
