@@ -71,6 +71,13 @@ export function watchStall(onStall: () => void | boolean, quietMs = BOOT_STALL_M
 /** True from holdSplash() until the cover is released or failed: the figure has not been drawn yet, so a lost context is a boot failure, not something to recover from. */
 export const splashHeld = (): boolean => waiting && !done;
 
+// Nobody sees the page ease: the loading cover is up, or the audit's capture holds its own curtain over the app (setCoveredLook).
+// The camera lands a move in its next frame and the names are solved and fully in at once, the app's own way of reaching a state with no glide and no fade to wait out.
+// Only the rig's `goTo` and the label controller read it; every other cover reader keeps to `splashHeld`.
+let coveredByCapture = false;
+export const coveredLook = (): boolean => splashHeld() || coveredByCapture;
+export const setCoveredLook = (on: boolean): void => { coveredByCapture = on; };
+
 /** Every program the figure can ask for is compiled (Stage's warm-up under the splash: materials/prototypes.ts), or the warm-up's cap ran out. The cover never lifts before this, except by the failsafe: the
  *  splash is the one place allowed to be slow, and a program that compiles after the lift is a stall in front of the viewer (L3, 21 Nov). */
 export function compileDone(): void {

@@ -69,6 +69,8 @@ export interface FastRow {
   frames: Record<string, number>;
   /** the picture's own parts, real ms: state record, GPU draw, read back, the cards' layout read, pictures loaded, 2D paint, thumbnail, encode (filled in when the encoder ends) */
   shot: Record<string, number>;
+  /** the host's own log of the last try, a line each with the ms since the request began: what it waited on and for how long (log.txt in the zip) */
+  log: string[];
 }
 
 export interface FastApi {
@@ -114,7 +116,7 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
     const t0 = d.now(), draws0 = d.api.stats().draws;
     const row: FastRow = {
       file: it.base, deck: it.deck, stop: it.stop, beat: it.beat, id: it.id, status: 'failed', code: '', note: '',
-      prepareMs: 0, drawMs: 0, verifyMs: 0, totalMs: 0, draws: 0, phases: {}, tries: 0, frames: {}, shot: {},
+      prepareMs: 0, drawMs: 0, verifyMs: 0, totalMs: 0, draws: 0, phases: {}, tries: 0, frames: {}, shot: {}, log: [],
     };
     d.meter?.begin();
     for (let tries = 1; tries <= 1 + retakes && row.status !== 'taken' && row.status !== 'skipped'; tries++) {
@@ -122,11 +124,13 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
       let ticket: Ticket;
       const p0 = d.now();
       try { ticket = await d.api.prepare(slideTargetOf(it, d.look)); } catch (e) {
+        row.log = d.api.trace();
         row.prepareMs = r1(d.now() - p0); row.code = codeOf(e); row.note = messageOf(e);
         if (NOT_A_STILL.includes(row.code)) row.status = 'skipped';
         else row.note += ` | ${d.api.trace().slice(-4).join(' | ')}`;
         continue;
       }
+      row.log = d.api.trace();
       row.prepareMs = r1(d.now() - p0); row.phases = { ...d.api.stats().phases };
       try {
         const w0 = d.now();

@@ -32,7 +32,7 @@ import type { Rect, Viewport } from '../../ui/layout/device.ts';
 import type { CathState, ReadingKey } from '../../decks/schema.ts';
 import type { ProcCards } from './store.ts';
 import { HandWatch, isCut, type HandView } from './hand-watch.ts';
-import { splashHeld } from '../../boot/ready.ts';
+import { coveredLook } from '../../boot/ready.ts';
 import { CathShow, calloutsFor, calloutNeeds, shapeOf, BLOCKED_SAYS, type CathFrame, type CathText, type CalloutKind } from './cath-show.ts';
 
 export interface LabelDeps {
@@ -567,7 +567,7 @@ export class LabelController {
     if (following || drifting) this.lastDrift = now;
     // (behind the loading cover nobody sees a fade or a settle: the labels are solved and fully in at once, so the cover lifts on the first frames instead of waiting out easings
     // meant for a visible picture; Mac warm start, 26 Nov: 1.1 s between the first draw and the lift)
-    const covered = splashHeld();
+    const covered = coveredLook();
     const hold = !covered && now - this.lastMove < FADE.settleMs;
     const resting = covered || now - this.lastFollow >= FOLLOW_MS;
     // a catheter against a blocked vein says "Occluded" at its tip, then, once its pushes have failed, "No reading" (cath-show.ts BLOCKED_SAYS): counted from when the words are first up

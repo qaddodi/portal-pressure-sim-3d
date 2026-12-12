@@ -1,5 +1,5 @@
 import { fadeMs, reduced, reducedMs, REDUCED_MOVE_MS } from '../../ui/a11y/motion.ts';
-import { splashHeld } from '../../boot/ready.ts';
+import { coveredLook } from '../../boot/ready.ts';
 import { PerspectiveCamera, Vector3 } from 'three';
 // (scratch vectors for the fit's corners and every projection: no allocation per frame, 4 Dec F-16)
 const CORNER = new Vector3(), PROJECTED = new Vector3();
@@ -670,7 +670,7 @@ export class CameraRig {
     this.lastT = -1; this.eNow = 0; this.roomP = 0; this.lateRoom = null; this.lateScale = null;
     // (behind the loading cover nobody sees a glide: the start's own moves (the Shell's first view and its rooms, 480 and 950 ms) land at once, so the figure is at rest and its labels in on the
     //  first frames. Flying them kept the body 'leaving' a view and every label hidden until the camera landed: 750 ms between the first draw and the lift on Mac Safari, 26 Nov)
-    this.dur = splashHeld() ? 0 : reducedMs(ms * (this.long ? this.long.stretch : 1), this.reduceMotion || reduced());   // Reduce Motion: the glide keeps a short form, never a jump (a11y/motion.ts)
+    this.dur = coveredLook() ? 0 : reducedMs(ms * (this.long ? this.long.stretch : 1), this.reduceMotion || reduced());   // Reduce Motion: the glide keeps a short form, never a jump (a11y/motion.ts)
     this.orbitTo = keepHand ? (this.active ? this.orbitTo : this.orbit) : 0;
     this.orbitFrom = this.orbit;
     this.pitchTo = keepHand ? (this.active ? this.pitchTo : this.pitchOrbit) : 0;

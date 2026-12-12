@@ -20,6 +20,8 @@ import { cel, sceneApi } from '../../scene/api.ts';
 import { sleep, type SettleKit } from '../../ui/debug/audit/capture-settle.ts';
 import { parkBackground } from '../../clock/idle.ts';
 import { chromeClaims } from '../../scene/labels/chrome-claims.ts';
+import { setLabelsShare } from '../../scene/labels/ride.ts';
+import { setCoveredLook } from '../../boot/ready.ts';
 import { readUiWalls } from '../../scene/circuit/ui-walls.ts';
 import { lookCapture } from '../look-hook.ts';
 import { renderStats } from '../../clock/render-stats.ts';
@@ -43,11 +45,18 @@ const LOOK_MS = 20;
  *  alone gets its drawing back. */
 const DRAW_BACK_MS = 3000;
 
-/** `liveDraw: false` (the audit's capture in a person's own browser): the live view is never drawn, not at the commit and not after a request ends. The picture's one draw is the capture's own, made
+/** The names' placement share of a frame for a request that lands its state directly: a placement is solved whole in one frame, ms of real time (no frame budget). */
+const NO_LABEL_BUDGET_MS = 600000;
+
+/** `direct: true` (with `liveDraw: false`, the audit's capture behind its curtain) puts a slide's final state in at once instead of waiting for it to arrive: the camera lands each move in its next
+ *  frame and the names are solved whole and fully in (the app's own covered look, boot/ready.ts coveredLook, the way the loading cover reaches a start), and the names' placement has no frame budget.
+ *  What `settle` then does is confirm, with the same checks, not wait out the easing. Default false (the runner keeps the app's own pace).
+ *
+ *  `liveDraw: false` (the audit's capture in a person's own browser): the live view is never drawn, not at the commit and not after a request ends. The picture's one draw is the capture's own, made
  *  off the live view's cycle in the same task it is read (figure-shot.ts), so the commit only lets the page's frames place the cards and names
  *  (frames of the page only, no figure draw). Default true (the runner). */
-export function createAppHost(o: { liveDraw?: boolean } = {}): Host {
-  const liveDraw = o.liveDraw !== false;
+export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}): Host {
+  const liveDraw = o.liveDraw !== false, direct = o.direct === true;
   // (the target the request holds: the quiet wait's limit is the target's, a microscopy view finishes its strands and pictures in bands for far longer than a body does)
   let current: AnyTarget | null = null;
   // (the patient this host loaded itself with the model paused, and the count of the model's moves then: while neither changed, the model is still at that load's own moment)
@@ -91,6 +100,8 @@ export function createAppHost(o: { liveDraw?: boolean } = {}): Host {
       if (!isMicro(t)) holdDrawing(r); else { drawBack(); clock.setDrawing(true); }
       // (the page's time runs fast for the request: every ease lands in a frame instead of taking its own length in real time; the microscopy builds keep their own pace)
       if (!isMicro(t)) fastClock(r);
+      // (a slide landed directly: nobody sees the glides and fades, the camera and the names take their final state in the next frames, and a placement is made whole in one)
+      if (direct && isSlide(t)) { setCoveredLook(true); setLabelsShare(NO_LABEL_BUDGET_MS); r.onEnd(() => { setCoveredLook(false); }); }
       clock.resetStats();   // (the request's own slow frames are named at its end: noteSlowFrames)
       if (!isSlide(t)) r.onEnd(parkBackground());
       note('reset: drawing held, clock fast');

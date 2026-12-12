@@ -63,7 +63,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   // the snapshot host of this page (a page that cannot draw the figure has none: the caller falls back to the walk)
   const [{ createSnapshotApi }, { SPEED }] = await Promise.all([import('../../../debug/snapshot/mount.ts'), import('../../../debug/snapshot/host-lib.ts')]);
   // (the live view is never drawn: the commit only lets the page's frames place the cards and names; the picture's one draw is the capture's own)
-  const api = createSnapshotApi({ liveDraw: false });
+  const api = createSnapshotApi({ liveDraw: false, direct: true });
   const up = await Promise.race([api.ready.then(() => true), new Promise<boolean>((ok) => { clock.afterReal(() => ok(false), READY_MS, 'capture-fast-ready'); })]);
   if (!up) throw new FastUnavailable(`the figure had not drawn after ${READY_MS / 1000} s, so the snapshot host could not start`);
   t = lap('start_host', t);
@@ -154,6 +154,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   const wallMs = clock.nowReal() - t0, secs = Math.round(wallMs / 100) / 10, sum = timingSummary(rows);
   files.push({ name: 'timing.csv', data: enc.encode(timingCsv(rows)) });
   files.push({ name: 'timing-summary.txt', data: enc.encode(timingSummaryText(rows, steps, wallMs)) });
+  files.push({ name: 'log.txt', data: enc.encode(rows.map((r) => `${r.file} (${r.status}${r.code ? ` ${r.code}` : ''}, ${r.totalMs} ms)\n${r.log.map((l) => `  ${l}`).join('\n')}`).join('\n\n')) });
   files.push({ name: 'README.txt', data: enc.encode([
     'Portal pressure simulator: slides taken on the snapshot method',
     ...(ui.about ? [ui.about] : []), `Build: ${build}`, `Made: ${stampTime(at)} on ${innerWidth}x${innerHeight} at ${devicePixelRatio}x; the pictures are ${shape.w}x${shape.h} px`,
@@ -162,6 +163,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     `Per picture, real ms: median ${sum.medianMs}, 90th percentile ${sum.p90Ms}; on average ${sum.meanPrepareMs} reaching the slide`,
     `and drawing the figure once, ${sum.meanDrawMs} drawing the screen into the picture.`,
     'timing.csv has one line a picture with the ms of every step (the state set up by phase, the labels\' solve, the page\'s frames, the card layout read, the GPU draw, the read back, the encoder);',
+    'log.txt has, for every picture, what the page waited on and for how long (ms since its request began).',
     'timing-summary.txt has the run\'s own steps and, for every step, the sum, mean, median, 90th percentile and worst, and the five slowest pictures.',
     '',
     'The screen showed only the audit panel while this ran (a curtain over the app), and the live view was never drawn: each picture\'s one figure draw is the capture\'s own.',

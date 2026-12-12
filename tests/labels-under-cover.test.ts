@@ -7,7 +7,7 @@ import { FADE } from '../src/scene/labels/alpha.ts';
 
 test('while the cover is up the labels take no settle hold and step their fades to the end', () => {
   const c = readFileSync('src/scene/labels/controller.ts', 'utf8');
-  assert.match(c, /const covered = splashHeld\(\);/);
+  assert.match(c, /const covered = coveredLook\(\);/);
   assert.match(c, /const hold = !covered && /, 'no settle hold under the cover');
   assert.match(c, /const fadeDt = covered \? COVERED_DT : dt;/);
   assert.match(c, /this\.fader\.step\(fadeDt,/);
