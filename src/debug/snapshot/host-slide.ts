@@ -163,7 +163,13 @@ export async function finishSlide(t: SlideTarget, r: Req): Promise<NonNullable<T
   const pending = pendingWord(cards);
   if (pending) throw new SnapshotError('data-pending', 'commit', `a card still says "${pending}": the slide's numbers have not come`);
   // (one patient, one value: the words and the ladder printing different numbers for the same gradient is a slide that is not in step, whatever the page thinks it is waiting for)
-  const apart = inconsistentReads(cards);
+  // (a reading the words take from ANOTHER slide's state, `{ppg@parallel}`, is the comparison they draw, not this slide's patient)
+  const elsewhere: Record<string, number[]> = {};
+  for (const [k, v] of Object.entries(useUi.getState().readings)) {
+    const m = /^(hvpg|ppg|eus)@/.exec(k);
+    if (m && typeof v === 'number') (elsewhere[m[1] === 'eus' ? 'EUS-PPG' : m[1]!.toUpperCase()] ??= []).push(v);
+  }
+  const apart = inconsistentReads(cards, elsewhere);
   if (apart.length) {
     // (where each number the words print could have come from: the card's readings, the live model's, the slide's own state in the talk's list)
     const u = useUi.getState(), res = useStates.getState().results[t.deck], got = { cards: u.readings.hvpg, live: useEngine.getState().hvpg, own: res?.[stop - 1]?.fp?.hvpg, states: res?.length ?? 0 };
