@@ -8,6 +8,7 @@ import { readUiWalls } from '../../scene/circuit/ui-walls.ts';
 import { readStyle, readRect } from '../../ui/layout-snap.ts';
 import { arriving, readingsNow, type SettleKit } from '../../ui/debug/audit/capture-settle.ts';
 import { speedAnimations } from '../../ui/debug/audit/speed.ts';
+import { watchBlocks } from '../../clock/blocks.ts';
 import { setLabelsShare } from '../../scene/labels/ride.ts';
 import { SnapshotError } from './types.ts';
 import { blocksCapture } from './readiness.ts';
@@ -42,7 +43,11 @@ export function fastClock(r: Req): void {
   const tick = clock.every(() => { speedAnimations(document, SPEED); }, 16, 'snapshot-css-speed');
   // (the names' placement takes what it needs in one frame: at a phone frame's 1.5 ms share it took 0.69 s of frames, 12 Dec)
   setLabelsShare(LABELS_SNAP_MS);
+  // (the main thread held outside the clock's frames, 50 ms or more, into the log with the app's marks: a worker's answer that came 180 ms after it was sent, 12 Dec, was
+  //  the page's own time, not the worker's)
+  const stopBlocks = watchBlocks((b) => { note(`the main thread was held ${Math.round(b.ms)} ms from ${Math.round(b.at - traceT0)} ms${b.marks.length ? ` (${b.marks.join(' ')})` : ''}`); });
   r.onEnd(() => {
+    stopBlocks();
     setLabelsShare(0);
     clock.cancel(tick); clock.setSkip(false); clock.setScale(1);
     try { for (const a of document.getAnimations()) if (a.playbackRate !== 1) a.updatePlaybackRate(1); } catch { /* one that will not change rate */ }
@@ -144,8 +149,9 @@ export async function stillNow(r: Req, kit: SettleKit, ms = stillCapMs): Promise
   while (r.live() && !kit.stop?.()) {
     // (a CSS fade it waited on: looked at again the moment one of the running ones ends, not at the next beat; 12 Dec run: 90 to 200 ms a fade)
     if (/ is running on /.test(why)) await anyAnimationEnds(r, 60); else await beat(r);
-    // (a transition begun since the last 16 ms tick is put at the page's speed before it is judged, at once: updatePlaybackRate waits a frame to apply)
-    speedNow();
+    // (a transition begun since the last 16 ms tick is put at the page's speed before it is judged, at once: updatePlaybackRate waits a frame to apply; only after a wait on a
+    //  fade, as every beat's getAnimations cost 43 ms of the 12 Dec profile)
+    if (/ is running on /.test(why)) speedNow();
     const was = why;
     why = arriving(true, true, 99, kit) || kit.extra?.() || '';
     const now = readingsNow();

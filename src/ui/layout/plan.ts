@@ -26,7 +26,7 @@ export type CardId = 'title' | 'case' | 'teach' | 'ladder' | 'table' | 'check' |
 /** `words` is the left or top card (title, case, teaching line, quick check); `data` is the card of numbers. */
 export type Slot = 'words' | 'data';
 
-export interface Need { id: CardId; slot: Slot; /** a `visual` card's 2D visual (table, plane, walls…): its width is that kind's */ visual?: string; /** natural height at this plan's width for it (px); 0 until measured */ h: number; /** a data card whose instrument was held to its room: the height it would stand at with every picture at the height it wants (Plan 43); absent: its own h */ want?: number; /** a data card whose content cannot go smaller (its fit is spent and it still stands taller than its room): it keeps its measured height and the words page instead (Mohammad's rule: nothing clipped; Variceal bleed 14, stress capture c0d955e1) */ hold?: boolean }
+export interface Need { id: CardId; slot: Slot; /** a `visual` card's 2D visual (table, plane, walls…): its width is that kind's */ visual?: string; /** natural height at this plan's width for it (px); 0 until measured */ h: number; /** a data card whose instrument was held to its room: the height it would stand at with every picture at the height it wants (Plan 43); absent: its own h */ want?: number; /** a data card whose content cannot go smaller (its fit is spent and it still stands taller than its room): it keeps its measured height and the words page instead (Mohammad's rule: nothing clipped; Variceal bleed 14, stress capture c0d955e1) */ hold?: boolean; /** a data card that keeps its own size on every slide (cards/keeps-size.ts): it is never boxed under its content; the figure gives up the room it lacks, down to FIG_GIVE of its floor, then the card is held as a `hold` card is */ keeps?: boolean }
 export interface Placed { id: CardId; slot: Slot; rect: Rect }
 export interface Strip { id: CardId; slot: Slot; rect: Rect }
 export interface Plan {
@@ -202,6 +202,8 @@ export const panelVisual = (n: { id: CardId; visual?: string }): string => (n.id
 export interface CentredBox { w: number; maxH: number; top: number; room: number; foot: number }
 /** The most a words card at its fit floor may take from the figure's floor on a stacked screen (px): a few percent of that floor (162 px on a 736 px phone). */
 export const WORDS_SPARE = 24;
+/** The most of the figure's floor a data card that keeps its size may take on a stacked screen (a share): the Fluid balance card on a 440 x 736 phone needs 65 px of a 157 px floor. */
+export const FIG_GIVE = 0.45;
 /** The lowest a centred card `w` wide may reach on a wide screen: the pill's top less the pair's 8 px where the card's column meets the pill's (review 3 Dec P-01: a tall table, outline,
  *  quick check, chart or the six ladders ran 26 to 267 px under the Back / Next pill on a Mac), else the screen's foot margin. */
 function wideFoot(vp: Viewport, w: number, low: number): number {
@@ -320,6 +322,7 @@ export function planLayout(
     const room = vp.h - foot - 16;
     const wh = words?.h ?? 0, dh = data?.h ?? 0;
     const dmax = Math.round(0.42 * vp.h);
+    let figGive = 0;
     const plan = phonePlan({ room, dtop, data: dh, dmax, lip: 0, regular: wh, mine: Math.round(0.62 * vp.h), grip: GRIP, figMin: FIG_MIN(vp.h), figFloor: figFloorOf(vp.h), gone: !data, hasData: !!data });
     // A phone never closes a card on its own (Plan 42, Mohammad 23 Nov: "a card is supposed to be up"). With both cards the column between the data card's top and the words card's foot
     // (the figure keeps its 2D floor) is shared: the data card keeps what the words leave, never under 40% of the column; the words take the rest and page when they are taller.
@@ -331,7 +334,10 @@ export function planLayout(
       maxH.data = Math.round(Math.min(dmax, Math.max(col - wh, dataFloor)));
       // (a card that cannot go smaller keeps its content's height, whatever the 42% cap says, as long as the words keep their 40% of the column and page)
       if (data.hold) maxH.data = Math.max(maxH.data, Math.round(Math.min(dh, col - dataFloor)));
-      maxH.words = Math.round(col - Math.min(dh, maxH.data));
+      // (a card that keeps its size is whole: the words keep their 40% of the column, and what the card still lacks comes off the figure's floor,
+      //  never past FIG_GIVE of it: Mohammad, 12 Dec, "Figure gives up room")
+      if (data.keeps) { figGive = Math.round(Math.min(Math.max(0, dh - maxH.data), FIG_GIVE * figFloorOf(vp.h))); maxH.data += figGive; }
+      maxH.words = Math.round(col - Math.min(dh, maxH.data) + figGive);
     } else {
       // (a card standing alone: the words never take the figure's floor, whatever their own height asks; phonePlan's cap follows the words' height when there is no data card)
       maxH.words = Math.round(Math.min(plan.cap, bottom - dtop - figFloorOf(vp.h) - CARD_GAP));
@@ -347,7 +353,7 @@ export function planLayout(
     let dh2 = dh, wh2 = wh;
     if (words && data && !docked && wh + dh > col) {
       dh2 = Math.round(Math.min(dh, maxH.data));
-      wh2 = Math.round(Math.min(wh, col - dh2));
+      wh2 = Math.round(Math.min(wh, col + figGive - dh2));
       maxH.data = Math.min(maxH.data, dh2); maxH.words = Math.min(maxH.words, wh2);
     }
     // The words' own last step (their fit is at its 12 px floor and they still stand taller than what the instrument leaves them: capture 3c89c597, an iPhone at 440 x 736, Ascites 21 and

@@ -53,8 +53,14 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
   // The card's title is dropped (`.pz-dh.off`, TilesCard): the chart is as much taller as the title and its gap stood, so the card keeps its height (24 Nov).
   const root = useRef<HTMLDivElement>(null);
   const [freed, setFreed] = useState(0);
+  // (measured only when what it reads can have changed: the dropped title itself, the cell, the window. It ran after EVERY render, and the card renders on every engine frame:
+  //  each read after the frame's DOM writes was a whole layout of the page, ten of about 25 ms while a slide arrived (snapshot profile, 12 Dec))
+  const measured = useRef<{ head: Element | null | undefined; vp: unknown; cell: string } | null>(null);
   useLayoutEffect(() => {
     const head = cell ? null : root.current?.closest('.pz-data')?.querySelector<HTMLElement>('.pz-dh.off');
+    const was = measured.current;
+    if (was && was.head === head && was.vp === vpNow && was.cell === cellKey) return;
+    measured.current = { head, vp: vpNow, cell: cellKey };
     const n = head?.parentElement ? Math.round(readMetric(head, 'offsetHeight') + (parseFloat(readStyle(head.parentElement).rowGap) || 0)) : 0;
     setFreed((was) => (was === n ? was : n));
   });
