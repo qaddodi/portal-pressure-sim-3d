@@ -56,6 +56,8 @@ export interface Ticket {
   layoutKey: string;
   actualView: LookView;
   actualPreset: string;
+  /** true when the page's time was stopped at one moment for this picture (a part that never comes to rest, a moving trace): it is one frame of a thing that moves (clock.freeze, docs/snapshot.md) */
+  frozen?: boolean;
   /** a slide target: the talk, the slide id the page resolved, the stop and beat it stands on, and what its cards print (the runner keeps it in the shot's record) */
   slide?: { deck: string; slide: string; stop: number; beat: number; cards: string };
 }

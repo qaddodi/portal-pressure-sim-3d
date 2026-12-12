@@ -9,7 +9,7 @@ export interface Req {
   live(): boolean;
   onEnd(fn: () => void): void;
 }
-export interface Keys { renderKey: string; modelKey: string; layoutKey: string; actualView: Ticket['actualView']; actualPreset: string }
+export interface Keys { renderKey: string; modelKey: string; layoutKey: string; actualView: Ticket['actualView']; actualPreset: string; frozen?: boolean }
 
 type Target = AnyTarget;
 export interface Host {

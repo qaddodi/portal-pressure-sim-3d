@@ -26,20 +26,25 @@ import { readRect, readMetric } from '../../ui/layout-snap.ts';
 import type { LookChoice } from '../../looks/looks.ts';
 import { SnapshotError, isSlide, isMicro, isBody, type AnyTarget, type Facts, type Target } from './types.ts';
 import { traceStart, note, awakeWhy, needContext, afterReal, QUIET_MS, QUIET_HOLD_MS, q, boxKey, staleWalls, labelLevels, labelsMoved, canvasOf, whenTags, pausedForSure } from './host-lib.ts';
-import { acceptSlide, modelSlide, finishSlide } from './host-slide.ts';
+import { acceptSlide, modelSlide, finishSlide, movingOf } from './host-slide.ts';
 import { pageKeys, pageFacts } from './host-keys.ts';
 import { showMicro, finishMicro, microDeadline, MICRO_QUIET_MS } from './host-micro.ts';
 import type { Host, Keys, Req } from './coordinator.ts';
 
+/** How long a page that keeps the loop awake is waited for before its time is stopped, ms of real time (a moving part is known at once; the figure's own late label or font pass is over well within it). */
+const FREEZE_AFTER_MS = 2500;
+
 export function createAppHost(): Host {
   // (the target the request holds: the quiet wait's limit is the target's, a microscopy view finishes its strands and pictures in bands for far longer than a body does)
   let current: AnyTarget | null = null;
+  // (what moves on the slide taken now: a moving trace or a time-lapse, said once by the accept step; '' for a still one)
+  let movingOnSlide = '';
   return {
     now: () => clock.nowReal(),
     after: afterReal,
     draws: () => lookCapture.draws,
 
-    async accept(t) { if (isSlide(t)) await acceptSlide(t); },
+    async accept(t) { movingOnSlide = ''; if (isSlide(t)) { await acceptSlide(t); movingOnSlide = await movingOf(t); } },
 
     async finish(t, r) { needContext('commit'); if (isMicro(t)) finishMicro(t); return isSlide(t) ? finishSlide(t, r) : undefined; },
 
@@ -58,6 +63,8 @@ export function createAppHost(): Host {
       // a talk's slide opens its own parts through that slot, so for a slide it is shut once the slide is up (the ui phase)
       traceStart();
       current = t;
+      // (a request that froze the page's time puts it back whenever it ends, however it ends)
+      r.onEnd(() => { if (clock.frozen) { clock.freeze(false); } clock.setDrawing(true); });
       if (!isSlide(t)) r.onEnd(parkBackground());
       const run = await import('../../ui/case/run.ts');
       if (talkOn() && !isSlide(t)) { leaveTalk(); await sleep(300); }
@@ -167,32 +174,47 @@ export function createAppHost(): Host {
     async commit(_t, r) {
       needContext('commit');
       const d0 = lookCapture.draws;
+      // (a frozen page's figure was held back after the last pass: draw it once more, at the stopped moment)
+      if (clock.frozen) clock.setDrawing(true);
       // one ordinary figure invalidation; the draw that answers it, then the tags phase after that draw (the labels place themselves there)
       await whenTags(r, () => lookCapture.draws > d0, () => { clock.invalidate('snapshot-commit'); });
       await new Promise<void>((ok) => { const off = clock.on('tags', () => { off(); ok(); }, 99, { name: 'snapshot-after-draw' }); r.onEnd(off); clock.invalidate('snapshot-commit-2'); });
     },
 
     quiet(r) {
-      // Nothing may be asking for a frame: the clock's loop is asleep (it sleeps when no hold and no ask is left). Checked every 40 ms for at most QUIET_MS; a draw in that time, or a loop that never
-      // sleeps (flow marks going round: chevrons on), is a state that is not still, and says which holds kept it up.
+      // Nothing may be asking for a frame: the clock's loop is asleep (it sleeps when no hold and no ask is left). Checked every 40 ms for at most QUIET_MS; a draw in that time is a state that
+      // is not still, and says which holds kept it up. A page whose loop never sleeps (a moving trace, a time-lapse, a part that never comes to rest: flow marks going round, a ring pulsing on a
+      // held catheter, the Sinusoid's strands) is not refused: its time is STOPPED at one moment (clock.freeze), the figure is drawn once at that moment and held (no more draws), and the
+      // picture is of that moment (docs/snapshot.md). The ticket says `frozen`.
       const d0 = lookCapture.draws;
       return new Promise<boolean>((ok0, no0) => {
-        const ok = (again: boolean): void => { if (!again) clock.setSkip(false); ok0(again); };
+        const ok = (again: boolean): void => { if (!again && !clock.frozen) clock.setSkip(false); ok0(again); };
         const no = (e: SnapshotError): void => { clock.setSkip(false); no0(e); };
         const t0 = clock.nowReal();
         const limit = current && isMicro(current) ? MICRO_QUIET_MS : QUIET_MS;
         let cancel = (): void => {}, noted = false;
+        if (clock.frozen) {
+          // (the second and later passes of a frozen page: the loop keeps running at the stopped moment, only the figure's draw is held back; the figure must not draw in the hold)
+          clock.setDrawing(false);
+          const d1 = lookCapture.draws;
+          cancel = afterReal(QUIET_HOLD_MS, () => ok(lookCapture.draws !== d1)); r.onEnd(cancel);
+          return;
+        }
+        const freezeNow = (why: string): void => {
+          note(`frozen: ${why}`);
+          clock.freeze(true);
+          // (the figure draws once more at the stopped moment: this pass answers "again")
+          ok(true);
+        };
         const look = (): void => {
           if (!r.live()) { ok(false); return; }
           if (!clock.awake) { cancel = afterReal(QUIET_HOLD_MS, () => ok(lookCapture.draws !== d0 || clock.awake)); r.onEnd(cancel); return; }
-          if (clock.nowReal() - t0 > limit) {
-            const why = `kept asking for frames for ${limit} ms: ${awakeWhy()}`;
-            // a scene system that never rests (a ring pulsing on a held catheter) is a picture with no still of it: named as such, not as a wait that ran out
-            no(cel.movingSystems.length && !clock.stats().holds.length
-              ? new SnapshotError('perpetual-motion', 'commit', `${why}: the figure has a part that never comes to rest, so a still of it is one moment of a loop`)
-              : new SnapshotError('not-converged', 'commit', why));
-            return;
-          }
+          const elapsed = clock.nowReal() - t0;
+          // a part that never rests (scene systems moving with no hold asking: a ring, the strands) or a running instrument is known soon; a view that is still laying its pictures up in bands is not
+          // (that one ends by itself): it is waited for to its own limit
+          const never = cel.movingSystems.length > 0 && !clock.stats().holds.length;
+          const moving = !!current && isSlide(current) && !!movingOnSlide;
+          if (elapsed > (never || moving ? FREEZE_AFTER_MS : limit)) { freezeNow(`${awakeWhy()}`); return; }
           if (!noted) { noted = true; note(`quiet: ${awakeWhy()}`); }
           cancel = afterReal(40, look); r.onEnd(cancel);
         };

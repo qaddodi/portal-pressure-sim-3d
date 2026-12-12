@@ -151,7 +151,9 @@ export function createClock(env: Env) {
   // ONE source of time (R3). `now()` is page time: the real clock times `scale` from the moment the scale was set, so the audit's speed mode
   // (?audit&speed=N) changes one number and every tween, delay and sampler that reads the clock follows. Nothing else reads performance.now().
   let scale = 1, page0 = 0, real0 = 0;
-  const now = () => (scale === 1 && page0 === real0 ? env.now() : page0 + (env.now() - real0) * scale);
+  // (a frozen page: page time stands still at one moment, `freeze`; null otherwise)
+  let frozenAt: number | null = null;
+  const now = () => (frozenAt !== null ? frozenAt : scale === 1 && page0 === real0 ? env.now() : page0 + (env.now() - real0) * scale);
   const sched = env.timer ?? ((cb, ms) => setTimeout(cb, ms));
   const unsched = env.untimer ?? ((id) => clearTimeout(id as number));
   const repeat = env.every ?? ((cb, ms) => setInterval(cb, ms));
@@ -225,7 +227,7 @@ export function createClock(env: Env) {
     const start = now();
     // An ambient-only frame (asked, and only by ambient invalidations) waits for its interval: nothing is consumed or drawn, the next display tick asks again.
     // A hold, an ordinary invalidation or skip mode keep the display's rate.
-    if (last && !skipOn && holds.size === 0 && !askedFull && !nextFull && (asked.size > 0 || nextAsked.size > 0) && start < ambientDue - 1) { deferred++; rafId = env.raf(run); return; }
+    if (last && !skipOn && frozenAt === null && holds.size === 0 && !askedFull && !nextFull && (asked.size > 0 || nextAsked.size > 0) && start < ambientDue - 1) { deferred++; rafId = env.raf(run); return; }
     // The frame floor (lite figure): a vsync that falls inside the floor is let go by, the frame asked for waits for the next one. Real time, so the audit's
     // speed mode does not change it; half a vsync of slack, so 50 ms is every third frame at 60 Hz.
     if (floorMs > 0 && floorAt > 0) { const t = env.now(); if (t - floorAt < floorMs - FLOOR_SLACK_MS) { rafId = env.raf(run); return; } }
@@ -240,7 +242,7 @@ export function createClock(env: Env) {
     askedFigFull = false; nextFigFull = false; askedFigAmb = false; nextFigAmb = false; inFrame = true;
     // (an ambient-only figure ask is answered when its interval is due, so a card glide or a running instrument at the display's rate
     // does not redraw the figure at the display's rate; skip mode draws every ask)
-    frameFig = figFull || (figAmb && (skipOn || start >= figDue - 1));
+    frameFig = figFull || (figAmb && (skipOn || frozenAt !== null || start >= figDue - 1));
     // (a sheet that covers the figure (setFigureBehind): the 3D is drawn at most once a `behindMs`, the ask carried to the next frame so the last picture is never stale; the page around it
     // keeps the display's rate. Root cause of a hot iPhone with the Chart open, 2 Dec: the figure under the sheet drew 60 times a second, and the sheet's blur re-blurred it every time.)
     behindNow = false;
@@ -252,7 +254,7 @@ export function createClock(env: Env) {
     const dtRaw = last ? start - last : 0;
     const info: FrameInfo = {
       time: start, dt: dtRaw, frame: frame++, prevMs: last ? lastMs : 0, prevFig: last ? lastFig : false,
-      motionDt: dtRaw > 0 ? Math.min(dtRaw, hitchCap(MOTION_HITCH_MS)) : 16,
+      motionDt: frozenAt !== null ? 0 : dtRaw > 0 ? Math.min(dtRaw, hitchCap(MOTION_HITCH_MS)) : 16,
       // (the gap before this frame was waited for on purpose when this frame or the one before it was ambient-only, and by the floor in the lite figure)
       pace: Math.max(floorMs, hold0 && !lastAmbient ? 0 : ambientMs),
     };
@@ -362,6 +364,18 @@ export function createClock(env: Env) {
     /** Skip mode: one drawn frame runs the motion systems in steps of SKIP_CHUNK ms, so every glide lands in a frame (the audit's Animations: Skipped, with a big scale). */
     setSkip(on: boolean) { skipOn = on; },
     get skipping() { return skipOn; },
+    /**
+     * Freeze (the snapshot tool, docs/snapshot.md): page time stands still at the moment of the call. `now()` and every frame's `time` read that moment, `dt` and `motionDt` are 0, so a trace, a pulse,
+     * a flow mark or a shader that moves with time draws the same picture in every frame: a picture of ONE set moment of a thing that never comes to rest. Frames still run (the holds ask as before);
+     * only time is stopped. `freeze(false)` lets time go on from the moment it stopped (the stopped stretch is not counted). Debug use: nothing in the app calls it.
+     */
+    freeze(on: boolean) {
+      if (on === (frozenAt !== null)) return;
+      if (on) frozenAt = now();
+      else { const at = frozenAt!; frozenAt = null; page0 = at; real0 = env.now(); last = 0; }
+      this.invalidate('freeze');
+    },
+    get frozen() { return frozenAt !== null; },
     /** false holds back the systems added with `gated` (the figure's GL draw, clock/r3f.tsx) until true again: the screen keeps what it shows. Skip mode only; always set back to true. */
     setDrawing(on: boolean) { drawing = on; if (on) this.invalidate('drawing'); },
     setScale(n: number) {

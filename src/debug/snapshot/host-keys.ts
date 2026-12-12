@@ -1,5 +1,6 @@
 // What the snapshot host says about the page: the three keys a ticket carries (what the picture is made of, which model moment, where things stand) and the facts the runner logs.
 // A key is a string, so a second reading is compared with a plain `===` and a difference can be named.
+import { clock } from '../../clock/frame.ts';
 import { useEngine, latest, live } from '../../engine/index.ts';
 import { useShell } from '../../ui/shell/store.ts';
 import { useTests } from '../../ui/tests/store.ts';
@@ -45,7 +46,7 @@ function layoutKey(): string {
 }
 
 export function pageKeys(): Keys {
-  return { renderKey: renderKey(), modelKey: modelKey(), layoutKey: layoutKey(), actualView: useShell.getState().view as Keys['actualView'], actualPreset: useEngine.getState().presetId ?? '' };
+  return { renderKey: renderKey(), modelKey: modelKey(), layoutKey: layoutKey(), actualView: useShell.getState().view as Keys['actualView'], actualPreset: useEngine.getState().presetId ?? '', ...(clock.frozen ? { frozen: true } : {}) };
 }
 
 export function pageFacts(): Facts {

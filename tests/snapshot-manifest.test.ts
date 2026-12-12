@@ -34,7 +34,7 @@ test('every entry passes the target check against the real presets and talks, id
   }
 });
 
-test('the slides set: a held-back answer is really on the slide, and the moving slide is the one asked to be refused', async () => {
+test('the slides set: a held-back answer is really on the slide, and a moving slide is taken frozen, not refused', async () => {
   const slides = SLIDES.entries.filter((e) => isSlide(e.target));
   assert.equal(slides.length, SLIDES.entries.length);
   for (const e of slides) {
@@ -44,9 +44,9 @@ test('the slides set: a held-back answer is really on the slide, and the moving 
     // every held-back phrase is a phrase the slide itself prints (a typo would make the check pass for nothing)
     for (const h of t.hides) assert.ok(words.includes(h.toLowerCase()), `${t.id}: "${h}" is on ${t.deck}/${t.slide}`);
     const moving = !!(s.tool?.kind && MOVING_TOOLS.includes(s.tool.kind)) || !!s.lapse?.plays;
-    // (a moving instrument or a played time-lapse is refused as such; a figure part that never rests, a pulsing ring, is only found on the page and says `perpetual-motion`)
-    if (moving) assert.equal(e.expect, 'unsupported-moving', `${t.id}: a moving slide expects its refusal`);
-    else if (e.expect) assert.equal(e.expect, 'perpetual-motion', `${t.id}`);
+    // (a moving instrument, a played time-lapse or a part that never rests is taken with the page's time frozen at one moment: nothing is refused)
+    void moving;
+    assert.equal(e.expect, undefined, `${t.id}: no slide is asked to be refused`);
   }
   assert.ok(SLIDES.entries.some((e) => (e.target as SlideTarget).hides.length > 0), 'a hidden answer is in the set');
 });

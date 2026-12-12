@@ -30,16 +30,18 @@ export async function findSlide(t: SlideTarget): Promise<{ deck: Deck; slide: Sl
   return { deck, slide: s.slide, stop, beats: s.beats };
 }
 
-/** Refuses what cannot be a still: a moving instrument or a time-lapse the figure plays. */
-export async function acceptSlide(t: SlideTarget): Promise<void> {
+/** What a slide has that never comes to rest: a moving trace (a Doppler, the vital signs, a scope) or a time-lapse the figure plays. It is not refused: the page's time is stopped at one moment for the picture
+ *  (clock.freeze), and the shot's record says so. Returns what moves, or '' for a still slide. */
+export async function movingOf(t: SlideTarget): Promise<string> {
   const { slide } = await findSlide(t);
   const kind = slide.tool?.kind;
-  if (kind && MOVING_TOOLS.includes(kind)) {
-    throw new SnapshotError('unsupported-moving', 'target', `the slide ${t.slide} carries a moving ${kind} trace; no still of it is a true picture (no fixed fixture is defined)`);
-  }
-  if (slide.lapse?.plays) throw new SnapshotError('unsupported-moving', 'target', `the slide ${t.slide} plays a time-lapse on the figure; its still would be of one moment of a running course`);
+  if (kind && MOVING_TOOLS.includes(kind)) return `${kind} trace`;
+  if (slide.lapse?.plays) return 'time-lapse';
+  return '';
 }
 
+/** Every slide may be taken (the moving ones frozen); only a target the talk does not have is refused, by findSlide. */
+export async function acceptSlide(t: SlideTarget): Promise<void> { await findSlide(t); }
 /** The slide's own words and numbers as the cards print them now, one string (the shot's record keeps it, the hidden-answer check reads it). */
 const cardsText = (): string => [...document.querySelectorAll<HTMLElement>('.dk-card[data-card]:not([data-phase="out"])')]
   .map((e) => `[${e.getAttribute('data-card')}] ${(e.innerText || '').replace(/\s+/g, ' ').trim()}`).join(' | ');

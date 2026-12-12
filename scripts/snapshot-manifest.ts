@@ -30,7 +30,7 @@ const S = (id: string, deck: string, slide: string, beat: SlideTarget['beat'], e
   ({ kind: 'slide', id, deck, slide, beat, hides: [], look: 'light', chevrons: false, ...extra });
 
 /** Slides of the talks: a slide with a chart, a pressure profile, a case, a question and the interact whose answer is held back until its beat, then the first slide again (it must come back the same).
- *  `varices/lapse` plays days on the figure: it is asked to be REFUSED by name (`unsupported-moving`), and `hvpg/free` holds a ring that pulses on the clock for as long as it is on (`perpetual-motion`): neither is photographed as if it were still. */
+ *  `varices/lapse` plays days on the figure and `hvpg/free` holds a ring that pulses for as long as it is on: neither comes to rest, so each is taken with the page's time FROZEN at one moment (clock.freeze; the shot's ticket says `frozen`). */
 export const SLIDES: SnapSet = {
   id: 'slides',
   title: 'Talks: a chart, a profile, a case, a held-back answer, then back to the first',
@@ -43,8 +43,8 @@ export const SLIDES: SnapSet = {
     { target: S('ppg-case', 'hvpg', 'ppg', 0) },
     { target: S('hvpg-where', 'hvpg', 'where', 'rest') },
     { target: S('circ-ladder-again', 'circulation', 'ladder', 'rest'), sameAs: 'circ-ladder' },
-    { target: S('varices-lapse', 'varices', 'lapse', 'rest'), expect: 'unsupported-moving' },
-    { target: S('hvpg-free', 'hvpg', 'free', 'rest'), expect: 'perpetual-motion' },
+    { target: S('varices-lapse', 'varices', 'lapse', 'rest') },
+    { target: S('hvpg-free', 'hvpg', 'free', 'rest') },
   ],
 };
 
@@ -58,8 +58,8 @@ export const MICRO: SnapSet = {
   entries: [
     { target: M('lobule', 'lobule') },
     { target: M('lobule-trichrome', 'lobule', 'trichrome') },
-    // (the Sinusoid's 3D parts report motion on every frame, with the model paused and the flow at 0: found 12 Dec, open; it is named, not photographed)
-    { target: M('sinusoid', 'sinusoid'), expect: 'perpetual-motion' },
+    // (the Sinusoid's 3D parts report motion on every frame, with the model paused and the flow at 0: its time is frozen at one moment for the picture)
+    { target: M('sinusoid', 'sinusoid') },
     { target: M('lobule-again', 'lobule'), sameAs: 'lobule' },
   ],
 };
