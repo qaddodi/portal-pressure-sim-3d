@@ -7,7 +7,7 @@ import { chromeClaims } from '../../scene/labels/chrome-claims.ts';
 import { readUiWalls } from '../../scene/circuit/ui-walls.ts';
 import { readStyle, readRect } from '../../ui/layout-snap.ts';
 import { arriving, readingsNow, type SettleKit } from '../../ui/debug/audit/capture-settle.ts';
-import { skipAnimations, finishAnimations } from '../../ui/debug/audit/speed.ts';
+import { speedAnimations } from '../../ui/debug/audit/speed.ts';
 import { SnapshotError } from './types.ts';
 import type { Req } from './coordinator.ts';
 
@@ -25,13 +25,17 @@ export const QUIET_HOLD_MS = 24;
 //  real-time work (a worker, a fetch); opening the talk took 10.8 s against 2.7. At 20 a 16 ms frame is 10 steps, and a 2 s glide still lands in a handful of frames.)
 export const SPEED = 20;
 
-/** Runs the page's time at SPEED with skip mode, CSS transitions at 1 ms and every finite Web Animation finished as it starts, until the request ends. */
+/** Runs the page's time at SPEED with skip mode, and every CSS animation and transition at the same speed (the audit's speedAnimations), until the request ends.
+ *  (Not 1 ms transitions finished as they start, the first try on 12 Dec: a card title's markLong takes its class off, measures and puts it back, each a font-size
+ *  transition; ended at once they re-measured the card, moved the names and began again, a loop that never settled.) */
 export function fastClock(r: Req): void {
   clock.setScale(SPEED);
   clock.setSkip(true);
-  const css = skipAnimations(document);
-  const tick = clock.every(() => { finishAnimations(document); }, 16, 'snapshot-finish-css');
-  r.onEnd(() => { clock.cancel(tick); css(); clock.setSkip(false); clock.setScale(1); });
+  const tick = clock.every(() => { speedAnimations(document, SPEED); }, 16, 'snapshot-css-speed');
+  r.onEnd(() => {
+    clock.cancel(tick); clock.setSkip(false); clock.setScale(1);
+    try { for (const a of document.getAnimations()) if (a.playbackRate !== 1) a.updatePlaybackRate(1); } catch { /* one that will not change rate */ }
+  });
 }
 
 /** The next moment worth looking: the next frame's tags phase while the loop runs, else a few real ms (a worker's answer, a fetch, a React commit arrive with no frame). */

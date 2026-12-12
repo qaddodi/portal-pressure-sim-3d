@@ -61,7 +61,7 @@ export function createAppHost(): Host {
     after: afterReal,
     draws: () => lookCapture.draws,
     // (the request's log begins as its first phase does: the talk's own load in `accept` is in it)
-    mark: (line) => { if (line === 'reset start') traceStart(); note(line); },
+    mark: (line) => { if (line === 'reset start') traceStart(); note(`${line} · figure draws ${lookCapture.draws}`); },
 
     async accept(t) { if (isSlide(t)) { await acceptSlide(t); note('slide accepted (its talk loaded)'); } },
 
