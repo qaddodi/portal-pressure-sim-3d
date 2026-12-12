@@ -72,6 +72,10 @@ export class StreamChain {
   parentOf(k: number): number { return this.data[NE * 4 + k * 4 + 2]! - 1; }
 
   /** Works the links out for this frame. `view` is the Circuit change's share (0 the body, 1 the map): the arcs are the lengths the vessels are drawn at in it (circuit/mates.ts flowLenAt). `drawn(id)`: the vessel is drawn and carries blood. Returns true while a link is still easing (the figure is kept awake). */
+  /** The snapshot tool's finish (debug/snapshot): the next step puts every link's weight and B where it is going at once. Once. */
+  private finishNext = false;
+  finishOnce(): void { this.finishNext = true; }
+
   step(nowMs: number, streams: Streams, drawn: (id: string) => boolean, view = 0): boolean {
     const dt = this.lastNow < 0 ? 0 : Math.min(0.1, Math.max(0, (nowMs - this.lastNow) / 1000));
     this.lastNow = nowMs;
@@ -93,7 +97,8 @@ export class StreamChain {
     }
     if (items.length !== n) { items.length = n; changed = true; }
     const moves = streams.moving;
-    const c = changed ? (this.last = this.chain.step(items, 1 - Math.exp(-dt / (moves ? 0.25 : 0.08)), 1 - Math.exp(-dt / (moves ? 1 : 0.12)))) : this.last!;
+    const fin = this.finishNext; this.finishNext = false;
+    const c = changed || fin ? (this.last = this.chain.step(items, fin ? 1 : 1 - Math.exp(-dt / (moves ? 0.25 : 0.08)), fin ? 1 : 1 - Math.exp(-dt / (moves ? 1 : 0.12)))) : this.last!;
     if (changed || c.easing) {
       const d = this.data;
       d.fill(0);

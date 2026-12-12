@@ -30,7 +30,8 @@
     "layout-check": "node scripts/layout-check.mjs",
     "look:serve": "node scripts/look-serve.mjs",
     "look:diff": "node scripts/look-diff.mjs",
-    "spoiler-check": "node scripts/spoiler-check.mjs"
+    "spoiler-check": "node scripts/spoiler-check.mjs",
+    "snapshot": "node scripts/snapshot.mjs"
   },
   "author": "Mohammad Almeqdadi, MD",
   "license": "UNLICENSED",

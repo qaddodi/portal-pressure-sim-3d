@@ -107,7 +107,8 @@ async function start() {
   stamp('engine');
   holdSplash();   // the splash stays until the figure has drawn and its labels are placed (boot/ready.ts), then eases away over the app
   createRoot(document.getElementById('root')!).render(<StrictMode><AppBoundary layer="root"><App /></AppBoundary></StrictMode>);
-  if (DEBUG && isPreview() && flagOn('capture')) void import('./debug/look-app.ts').then((m) => m.mountLookCapture(location.search));
+  if (DEBUG && isPreview() && flagOn('capture') && !flagOn('snapshot')) void import('./debug/look-app.ts').then((m) => m.mountLookCapture(location.search));
+  if (DEBUG && isPreview() && flagOn('capture') && flagOn('snapshot')) void import('./debug/snapshot/mount.ts').then((m) => m.mountSnapshot(location.search));   // ?capture&snapshot: the snapshot tool owns the state instead (debug/snapshot)
   mountA11y();   // the live region, the figure's description, slide announcements, Reduce Motion fades (batch B14)
   // ?perf: the readout and the meter are a chunk of their own, read in only when the address asks (ui/perf/mount.ts and the files that only it feeds are not in the boot entry)
   if (new URLSearchParams(location.search).has('perf')) void import('./ui/perf/mount.ts').then((m) => m.mountPerf());

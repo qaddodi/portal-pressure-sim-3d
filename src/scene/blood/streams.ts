@@ -39,6 +39,10 @@ export class Streams {
     this.texture = t;
   }
 
+  /** The snapshot tool's finish (debug/snapshot): the next step takes every stream, its reversal and its mean to where they are going, as Reduce Motion's `still` does, then goes on as usual. Once. */
+  private finishNext = false;
+  finishOnce(): void { this.finishNext = true; }
+
   setHealthy(h: { Q: ArrayLike<number> } | null): void { this.healthy = h; this.fresh = true; }
   onFrame(f: (Frame & { t?: number; jump?: boolean }) | null): void { this.frame = f; this.fresh = true; }
 
@@ -66,7 +70,9 @@ export class Streams {
       for (let k = 0; k < NE; k++) sc.D[k] = f.D[k]!;
       for (let k = 0; k < NE; k++) { sc.Q[k] = (f.Qf ?? f.Q)[k]!; this.velQf[k] = meanVel(sc, k); sc.Q[k] = f.Q[k]!; this.velQ[k] = meanVel(sc, k); }
     }
-    const o = this.opts, ease = -Math.expm1(-dt / EASE_S);
+    const fin = this.finishNext; this.finishNext = false;
+    const o = this.opts, ease = fin ? 1 : -Math.expm1(-dt / EASE_S);
+    o.still = fin;
     o.dt = dt; o.bt = nowMs / 1000; o.speed = rate;   // (the one eased flow rate, scene/flow-rate.ts: a pause eases the distance's advance to a stop, a play eases it back up)
     // A slide's change of patient (the engine's morph, whose frames already carry the new patient's flows) is one eased change: the stream's mean follows it at MORPH_TAU,
     // and for SETTLE_AFTER_S after the landing, instead of the 3 s breath average that left the chevrons' speeds moving 6 to 14 s after the slide had landed

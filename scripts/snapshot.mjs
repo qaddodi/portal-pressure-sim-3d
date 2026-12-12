@@ -1,0 +1,288 @@
+#!/usr/bin/env node
+// `npm run snapshot`: a batch of complete browser screenshots (the 3D figure, its labels, the cards, the charts and the glass over them) taken on ONE warm page per screen size, each tied
+// to a state the page vouched for (src/debug/snapshot, docs/snapshot.md). Trusted local or preview builds only: the browser runs on the software renderer with its sandbox on where
+// it can be (it cannot as root: --no-sandbox then, and said so).
+//
+//   npm run snapshot -- [--base http://localhost:5173/] [--set smoke] [--device desktop] [--out dir] [--baseline dir]
+//   npm run snapshot -- --set smoke --device desktop --benchmark [--shots 20] [--boots 1] [--no-probes]
+//
+// With no --base a dev server of this checkout is started for the run. Exit 0: every target taken and every check agreed. Exit 1: a target failed or A, B, A disagreed. Exit 2: the run itself failed.
+import { createRequire } from 'node:module';
+import { spawnSync, execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { dirname, resolve } from 'node:path';
+import { parseArgs, deviceOf, summary, sha, ms1, writeAtomic, sameStateReasons, contactSheet } from './snapshot-lib.mjs';
+import { setOf } from '../src/debug/snapshot/manifest.ts';
+import { checkTargets } from '../src/debug/snapshot/targets.ts';
+import { diffPixels } from '../src/debug/look-diff.ts';
+import { decodePng, encodePng } from './png-lite.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const GPU_ARGS = ['--use-gl=angle', '--use-angle=swiftshader-webgl', '--enable-unsafe-swiftshader'];   // (no GPU-disabling flags: the figure is drawn, in software)
+const t = () => performance.now();
+const say = (m) => console.log(`[snapshot ${new Date().toISOString().slice(11, 19)}] ${m}`);
+const PHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+const PAD_UA = 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+
+/** The runner's own watchdog: a page that does not answer in `ms` is closed (a Promise.race alone would leave the late work running) and the step fails by name. */
+async function guarded(page, ms, label, fn) {
+  let timer;
+  const dead = new Promise((_, no) => { timer = setTimeout(() => { page.close({ runBeforeUnload: false }).catch(() => undefined); no(new Error(`${label}: no answer in ${Math.round(ms / 1000)} s, the page was discarded`)); }, ms); });
+  try { return await Promise.race([fn(), dead]); } finally { clearTimeout(timer); }
+}
+
+/** A call into the page that never throws across the bridge: a refused request comes back as a named failure ({ ok: false, code, phase, message }). */
+const call = (page, fn, arg) => page.evaluate(async ({ src, arg }) => {
+  try { return { ok: true, v: await (0, eval)(src)(arg) }; } catch (e) { return { ok: false, code: e?.code ?? 'page-error', phase: e?.phase ?? '', message: String(e?.message ?? e) }; }
+}, { src: fn.toString(), arg });
+
+async function launch(o) {
+  const { chromium } = createRequire(import.meta.url)('playwright');
+  const root = process.getuid?.() === 0;
+  const sandbox = !(o.noSandbox || root);
+  if (!sandbox) say('the browser sandbox is off (running as root or asked): trusted local or preview content only');
+  const browser = await chromium.launch({ args: GPU_ARGS, chromiumSandbox: sandbox });
+  return { browser, sandbox };
+}
+
+/** One page on one screen size: a fresh non-persistent context with service workers blocked, the snapshot address, the app up. Returns its timings and what the page says about itself. */
+async function openPage(browser, base, dev, first, o) {
+  const t0 = t(), errors = [], marks = {};
+  const ctx = await browser.newContext({
+    viewport: { width: dev.w, height: dev.h }, deviceScaleFactor: dev.dpr, serviceWorkers: 'block', hasTouch: dev.touch, isMobile: dev.touch,
+    ...(dev.touch ? { userAgent: dev.phone ? PHONE_UA : PAD_UA } : {}),
+  });
+  const page = await ctx.newPage();
+  let phase = 'boot';
+  page.on('pageerror', (e) => errors.push({ phase, kind: 'pageerror', text: String(e.message ?? e).slice(0, 400) }));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push({ phase, kind: 'console', text: m.text().slice(0, 300) }); });
+  page.on('crash', () => errors.push({ phase, kind: 'crash', text: 'the page crashed' }));
+  page.on('requestfailed', (r) => { if (/\.(js|mjs|css|woff2?|bin|json)(\?|$)/.test(r.url())) errors.push({ phase, kind: 'resource', text: `${r.url().slice(-80)}: ${r.failure()?.errorText}` }); });
+  const q = new URLSearchParams({ capture: '', snapshot: '', look: first.look, preset: first.preset, chevrons: first.chevrons ? '1' : '0' });
+  const url = `${base}?${q.toString().replace('capture=', 'capture').replace('snapshot=', 'snapshot')}`;
+  const refused = new Promise((_, no) => { page.on('console', (m) => { if (/\[snapshot\] not mounted|one coordinator per page/.test(m.text())) no(new Error(m.text())); }); });
+  refused.catch(() => undefined);
+  await guarded(page, o.startCapMs, 'start', () => Promise.race([refused, (async () => {
+    await page.goto(url, { waitUntil: 'load', timeout: o.startCapMs }); marks.loadMs = t() - t0;
+    await page.waitForFunction(() => !!window.__snapshot, null, { timeout: o.startCapMs, polling: 250 }).catch(() => { throw new Error('window.__snapshot never appeared: the page is not a snapshot page (a conflicting ?flag, a live build, or a start that failed)'); });
+    marks.apiMs = t() - t0;
+    await page.evaluate(() => window.__snapshot.ready); marks.readyMs = t() - t0;
+  })()]));
+  const env = await page.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+    return { webgl2: !!gl, renderer: gl && ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : null, facts: window.__snapshot.facts() };
+  });
+  if (!env.webgl2) throw new Error('no WebGL2 in this browser: a snapshot of a layout-only page is refused');
+  if (!env.facts.canvasW || !env.facts.canvasH) throw new Error('the figure has no drawing buffer: a layout-only page is refused');
+  if (env.facts.lite) throw new Error('the page is on the lite figure; a snapshot is the full figure');
+  phase = 'run';
+  return { ctx, page, errors, marks, env, setPhase: (p) => { phase = p; }, bootMs: t() - t0 };
+}
+
+/** Plain browser screenshot of the composited viewport, or the same through CDP (fromSurface, optimizeForSpeed). */
+async function grab(P, method) {
+  if (method === 'cdp') {
+    P.cdp ??= await P.ctx.newCDPSession(P.page);
+    const r = await P.cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: false, optimizeForSpeed: true });
+    return Buffer.from(r.data, 'base64');
+  }
+  return P.page.screenshot({ type: 'png', fullPage: false, animations: 'allow', scale: 'device' });
+}
+
+/** One target, start to end: prepare, screenshot, verify, write, release. Returns the shot's record; a picture is written only when the page vouched for it. */
+async function takeShot(P, target, o, dir, method) {
+  const rec = { id: target.id, target, ok: false, reason: '', timings: {}, ticket: null, bytes: 0, sha: '', draws: {} };
+  const s0 = (await call(P.page, () => window.__snapshot.stats())).v;
+  const tp = t();
+  const prep = await guarded(P.page, o.shotCapMs, `prepare ${target.id}`, () => call(P.page, (x) => window.__snapshot.prepare(x), target));
+  rec.timings.prepareMs = ms1(t() - tp);
+  if (!prep.ok) { rec.reason = `${prep.code} in ${prep.phase || 'page'}: ${prep.message}`; rec.code = prep.code; return rec; }
+  const ticket = rec.ticket = prep.v;
+  rec.phases = (await call(P.page, () => window.__snapshot.stats())).v.phases;
+  try {
+    const ts = t();
+    const png = await guarded(P.page, o.shotCapMs, `screenshot ${target.id}`, () => grab(P, method));
+    rec.timings.screenshotMs = ms1(t() - ts);
+    const v = await call(P.page, (x) => window.__snapshot.verify(x), ticket);
+    const s1 = (await call(P.page, () => window.__snapshot.stats())).v;
+    rec.draws = { before: s0.draws, atTicket: ticket.draw, after: s1.draws, duringScreenshot: s1.draws - ticket.draw };
+    if (!v.ok || !v.v.valid) { rec.reason = `verify: ${v.ok ? v.v.reasons.join('; ') : v.message}`; rec.code = 'verify'; return rec; }
+    if (!dir) { rec.ok = true; rec.bytes = png.length; return rec; }
+    const tw = t();
+    writeAtomic(`${dir}/${target.id}.png`, png);
+    rec.timings.writeMs = ms1(t() - tw);
+    rec.bytes = png.length; rec.sha = sha(png); rec.ok = true;
+    return rec;
+  } finally {
+    if (!P.page.isClosed()) await P.page.evaluate((x) => window.__snapshot.release(x), ticket).catch(() => undefined);
+  }
+}
+
+const decode = (path) => decodePng(readFileSync(path));
+
+/** A, B, A: the pictures and the page's own keys for a repeat must agree. Records the pixel count that differs at no tolerance and at the board's. */
+function repeatCheck(dir, a, b) {
+  const out = { of: a.id, repeat: b.id, reasons: sameStateReasons(a, b), changed0: null, changed12: null };
+  if (a.ok && b.ok) {
+    const pa = decode(`${dir}/${a.id}.png`), pb = decode(`${dir}/${b.id}.png`);
+    if (pa.w !== pb.w || pa.h !== pb.h) out.reasons.push('the two pictures differ in size');
+    else { out.changed0 = diffPixels(pa.data, pb.data, pa.w, pa.h, 0).changed; out.changed12 = diffPixels(pa.data, pb.data, pa.w, pa.h).changed; out.total = pa.w * pa.h; if (out.changed12 > 0) out.reasons.push(`${out.changed12} pixels differ by more than 12 levels`); }
+  } else out.reasons.push('one of the two was not taken');
+  out.ok = out.reasons.length === 0;
+  return out;
+}
+
+async function runSet(P, entries, o, dir, method, suffix = '') {
+  const recs = [];
+  for (const e of entries) {
+    P.setPhase(e.target.id);
+    const target = suffix ? { ...e.target, id: `${e.target.id}${suffix}` } : e.target;
+    recs.push(await takeShot(P, target, o, dir, method));
+    const r = recs.at(-1);
+    say(`${r.id}: ${r.ok ? 'ok' : `FAILED (${r.reason})`} prepare ${r.timings.prepareMs} ms${r.timings.screenshotMs !== undefined ? `, screenshot ${r.timings.screenshotMs} ms` : ''}${r.draws.duringScreenshot ? `, ${r.draws.duringScreenshot} draw(s) during the screenshot` : ''}`);
+  }
+  return recs;
+}
+
+/** The three probes of the baseline, on an already paused page: the same state twice, only a DOM overlay changed, then the camera changed. Reads the real draw counter around each screenshot. */
+async function probes(P, o, method) {
+  const out = [], draws = async () => (await call(P.page, () => window.__snapshot.stats())).v.draws;
+  const shot = async (name) => { const d0 = await draws(), ts = t(); const png = await grab(P, method); const ms = ms1(t() - ts); out.push({ name, screenshotMs: ms, draws: (await draws()) - d0, bytes: png.length }); };
+  P.setPhase('probe');
+  const base = { id: 'probe-a', preset: 'healthy', view: 'anatomic', look: 'light', orbitDeg: 0, panel: 'none', chevrons: false };
+  const a = await call(P.page, (x) => window.__snapshot.prepare(x), base);
+  if (!a.ok) return [{ name: 'probe setup', error: a.message }];
+  await shot('same state, first'); await shot('same state, second');
+  await P.page.evaluate(() => { const e = document.querySelector('.stage-credit'); if (e) e.style.visibility = 'hidden'; });
+  await shot('DOM overlay changed (no camera move)');
+  await P.page.evaluate(() => { const e = document.querySelector('.stage-credit'); if (e) e.style.visibility = ''; });
+  await call(P.page, (x) => window.__snapshot.release(x), a.v);
+  const b = await call(P.page, (x) => window.__snapshot.prepare(x), { ...base, id: 'probe-turn', orbitDeg: 15 });
+  if (b.ok) { await shot('camera changed (figure turned 15 degrees)'); await call(P.page, (x) => window.__snapshot.release(x), b.v); }
+  else out.push({ name: 'camera changed', error: b.message });
+  return out;
+}
+
+/** Playwright's PNG against a CDP screenshot of the same paused page, alternating, with the decode and the write in the time. Faster is kept only if the decoded pixels match. */
+async function compareMethods(P, o, n = 5) {
+  P.setPhase('methods');
+  const a = await call(P.page, (x) => window.__snapshot.prepare(x), { id: 'method-a', preset: 'healthy', view: 'anatomic', look: 'light', orbitDeg: 0, panel: 'none', chevrons: false });
+  if (!a.ok) return { error: a.message };
+  const res = { playwright: [], cdp: [] }; let equal = true, last = {};
+  for (let i = 0; i < n; i++) for (const m of (i % 2 ? ['cdp', 'playwright'] : ['playwright', 'cdp'])) {
+    const ts = t(); const png = await grab(P, m); const dec = decodePng(png); res[m].push(ms1(t() - ts)); last[m] = dec;
+  }
+  const A = last.playwright, B = last.cdp;
+  const sameSize = A.w === B.w && A.h === B.h;
+  const changed = sameSize ? diffPixels(A.data, B.data, A.w, A.h, 0).changed : -1;
+  equal = sameSize && changed === 0;
+  await call(P.page, (x) => window.__snapshot.release(x), a.v);
+  return { playwright: summary(res.playwright), cdp: summary(res.cdp), pixelsDiffer: changed, identical: equal };
+}
+
+function writeReports(dir, run, recs, repeats, rows) {
+  writeFileSync(`${dir}/run.json`, JSON.stringify({ ...run, shots: recs.map(({ target, ...r }) => ({ ...r, target })), repeats }, null, 1));
+  for (const r of recs) writeFileSync(`${dir}/${r.id}${r.ok ? '' : '.failed'}.json`, JSON.stringify(r, null, 1));
+  const { thumb } = THUMB;
+  writeFileSync(`${dir}/index.html`, contactSheet(run, rows, thumb));
+}
+const THUMB = { thumb: () => '' };
+
+async function main() {
+  const o = parseArgs(process.argv.slice(2));
+  const set = setOf(o.set), dev = deviceOf(o.device);
+  checkTargets(set.entries.map((e) => e.target));   // (a bad manifest stops here, before any browser)
+  const entries = set.entries;
+  const runId = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const outRoot = o.out ? resolve(o.out) : (existsSync('/mnt/project-files') ? '/mnt/project-files/snapshots' : resolve(ROOT, 'look/snapshots'));
+  const dir = `${outRoot}/${runId}-${o.set}-${o.device}`;
+  mkdirSync(dir, { recursive: true });
+  const commit = (() => { try { return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim(); } catch { return 'unknown'; } })();
+  let server = null, base = o.base;
+  const T0 = t();
+  if (!base) {
+    spawnSync(process.execPath, [resolve(ROOT, 'scripts/ensure-baked.mjs')], { stdio: 'inherit' });
+    const { createServer } = await import(pathToFileURL(resolve(ROOT, 'node_modules/vite/dist/node/index.js')).href);
+    server = await createServer({ root: ROOT, logLevel: 'error', server: { port: 0, host: '127.0.0.1' } });
+    await server.listen();
+    base = `http://127.0.0.1:${server.httpServer.address().port}/`;
+    say(`dev server up at ${base}`);
+  }
+  if (!base.endsWith('/')) base += '/';
+  const serverMs = t() - T0;
+  const { thumb } = await import('./daily-check.mjs');
+  THUMB.thumb = thumb;
+  const { browser, sandbox } = await launch(o);
+  let code = 0;
+  try {
+    say(`browser ${browser.version()} · ${dev.w} x ${dev.h} at ${dev.dpr}x · set ${o.set} · build ${commit} · sandbox ${sandbox ? 'on' : 'off'}`);
+    let P = await openPage(browser, base, dev, entries[0].target, o);
+    say(`page up in ${Math.round(P.bootMs)} ms (load ${Math.round(P.marks.loadMs)}, api ${Math.round(P.marks.apiMs)}, ready ${Math.round(P.marks.readyMs)}) · ${P.env.renderer} · drawing buffer ${P.env.facts.canvasW} x ${P.env.facts.canvasH} (css ${P.env.facts.cssW} x ${P.env.facts.cssH}, dpr ${P.env.facts.dpr})`);
+    const run = { id: runId, set: o.set, device: o.device, viewport: { w: dev.w, h: dev.h, dpr: dev.dpr }, commit, browser: browser.version(), sandbox, renderer: P.env.renderer, facts: P.env.facts, base, serverMs: ms1(serverMs), bootMs: ms1(P.bootMs), marks: P.marks, startedAt: new Date().toISOString() };
+    const method = 'playwright';
+    // the set, once; a target that failed is taken once more on a fresh page, and both attempts stay in the report (the first is quarantined, never replaced)
+    let recs = await runSet(P, entries, o, dir, method);
+    for (const [i, r] of recs.entries()) {
+      if (r.ok) continue;
+      say(`${r.id} failed once (${r.code}); a fresh page, one more try`);
+      r.quarantined = true;
+      await P.ctx.close().catch(() => undefined);
+      P = await openPage(browser, base, dev, entries[i].target, o);
+      const again = await takeShot(P, { ...entries[i].target }, o, dir, method);
+      again.attempt = 2; again.firstAttempt = { reason: r.reason, code: r.code, timings: r.timings };
+      recs[i] = again;
+      say(`${again.id}: ${again.ok ? 'ok on the second page' : `FAILED again (${again.reason})`}`);
+    }
+    const repeats = [];
+    for (const e of entries) if (e.sameAs) repeats.push(repeatCheck(dir, recs.find((r) => r.id === e.sameAs), recs.find((r) => r.id === e.target.id)));
+    for (const rp of repeats) say(`${rp.repeat} against ${rp.of}: ${rp.ok ? `same state, ${rp.changed0} pixels differ (${rp.changed12} by more than 12 levels)` : `DISAGREES (${rp.reasons.join('; ')})`}`);
+    const rows = recs.map((r) => ({ id: r.id, ok: r.ok, reason: r.reason, note: r.ok ? `prepare ${r.timings.prepareMs} ms, screenshot ${r.timings.screenshotMs} ms, ${r.bytes} bytes` : 'not taken',
+      baseline: o.baseline && existsSync(`${o.baseline}/${r.id}.png`) ? `${o.baseline}/${r.id}.png` : '', candidate: r.ok ? `${dir}/${r.id}.png` : '', diff: '' }));
+    for (const r of rows) {
+      if (!r.baseline || !r.candidate) continue;
+      const a = decode(r.candidate), b = decode(r.baseline);
+      if (a.w === b.w && a.h === b.h) { const d = diffPixels(a.data, b.data, a.w, a.h); const p = `${dir}/diff-${r.id}.png`; writeFileSync(p, encodePng(a.w, a.h, d.image)); r.diff = p; r.note += `; ${d.percent.toFixed(2)}% of pixels differ from the baseline`; }
+      else r.note += '; size differs from the baseline';
+    }
+    run.pageErrors = P.errors;
+    run.totalMs = ms1(t() - T0);
+    if (o.benchmark) {
+      const bench = { shots: o.shots, boots: [] };
+      bench.probes = o.probes ? await probes(P, o, method) : [];
+      bench.methods = await compareMethods(P, o);
+      for (const x of bench.probes) say(`probe ${x.name}: screenshot ${x.screenshotMs} ms, ${x.draws} draw(s)`);
+      say(`screenshot methods: playwright ${bench.methods.playwright?.median} ms median, cdp ${bench.methods.cdp?.median} ms; decoded pixels ${bench.methods.identical ? 'identical' : `differ (${bench.methods.pixelsDiffer})`}`);
+      // warm: the set again and again on the same page; each shot has its own output id, nothing is written but the first set's pictures
+      const warm = [], start = await call(P.page, () => window.__snapshot.stats());
+      let rep = 0;
+      while (warm.length < o.shots) {
+        rep++;
+        const rs = await runSet(P, entries, o, null, method, `-w${String(rep).padStart(2, '0')}`);
+        warm.push(...rs);
+      }
+      const end = await call(P.page, () => window.__snapshot.stats());
+      bench.warm = Object.fromEntries([...new Set(entries.map((e) => e.target.id))].map((id) => [id, {
+        prepare: summary(warm.filter((r) => r.id.startsWith(`${id}-w`) && r.ok).map((r) => r.timings.prepareMs)), screenshot: summary(warm.filter((r) => r.id.startsWith(`${id}-w`) && r.ok).map((r) => r.timings.screenshotMs)), failures: warm.filter((r) => r.id.startsWith(`${id}-w`) && !r.ok).length,
+      }]));
+      bench.warmAll = { prepare: summary(warm.filter((r) => r.ok).map((r) => r.timings.prepareMs)), screenshot: summary(warm.filter((r) => r.ok).map((r) => r.timings.screenshotMs)), failures: warm.filter((r) => !r.ok).length, shots: warm.length };
+      bench.phases = Object.fromEntries(['reset', 'model', 'ui', 'settle', 'commit'].map((p) => [p, summary(warm.filter((r) => r.ok && r.phases).map((r) => r.phases[p]))]));
+      bench.drawsDuringScreenshot = summary(warm.filter((r) => r.ok).map((r) => r.draws.duringScreenshot));
+      bench.clockBefore = start.v.clock; bench.clockAfter = end.v.clock;
+      bench.sceneDrawsWarm = end.v.draws - start.v.draws;
+      run.benchmark = bench;
+      run.totalMs = ms1(t() - T0);
+      say(`warm: ${warm.length} shots, prepare median ${bench.warmAll.prepare?.median} ms p95 ${bench.warmAll.prepare?.p95}, screenshot median ${bench.warmAll.screenshot?.median} ms p95 ${bench.warmAll.screenshot?.p95}; ${bench.sceneDrawsWarm} scene draws, ${bench.warmAll.failures} failed; holds ${bench.clockBefore.holds.length} -> ${bench.clockAfter.holds.length}, timers ${bench.clockBefore.timers} -> ${bench.clockAfter.timers}`);
+    }
+    writeReports(dir, run, recs, repeats, rows);
+    const failed = recs.filter((r) => !r.ok).length, bad = repeats.filter((r) => !r.ok).length;
+    say(`${recs.length - failed} of ${recs.length} taken, ${bad} repeat check(s) disagreed; total ${Math.round(run.totalMs)} ms (server ${Math.round(serverMs)}, page ${Math.round(run.bootMs)}); files in ${dir}`);
+    code = failed || bad ? 1 : 0;
+    await P.ctx.close().catch(() => undefined);
+  } catch (e) { console.error(`snapshot: ${e.stack ?? e}`); code = 2; }
+  finally { await browser.close().catch(() => undefined); await server?.close().catch(() => undefined); }
+  return code;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) main().then((c) => process.exit(c), (e) => { console.error(e); process.exit(2); });

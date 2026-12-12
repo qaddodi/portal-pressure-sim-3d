@@ -39,6 +39,7 @@ export function useChromeClaims(thumb: boolean): void {
     const later = () => { clock.cancel(timer); timer = clock.after(() => { walls = readUiWalls(); put(); }, 260); };
     const both = () => { put(); later(); };
     both();
+    chromeClaims.reread = later;
     addEventListener('resize', later);
     const offs = [
       // (the figure key stands where it docks: read again when it comes, goes or changes its size. From the labels' store, not from the key's element: an observer bound to the element
@@ -52,6 +53,6 @@ export function useChromeClaims(thumb: boolean): void {
       useTestsRoom.subscribe(both),
       usePanelRoom.subscribe(both),
     ];
-    return () => { clock.cancel(timer); removeEventListener('resize', later); for (const o of offs) o(); chromeClaims.set([]); };
+    return () => { clock.cancel(timer); removeEventListener('resize', later); for (const o of offs) o(); chromeClaims.reread = () => undefined; chromeClaims.set([]); };
   }, [thumb]);
 }

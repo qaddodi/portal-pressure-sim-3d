@@ -1,0 +1,50 @@
+// Mounts `window.__snapshot` (docs/snapshot.md). Called once from main.tsx behind `DEBUG && isPreview() && ?capture&snapshot`; never in the live build. Exactly one coordinator per page.
+import { flagOn, flagValue } from '../../ui/debug/flags.ts';
+import { clock } from '../../clock/frame.ts';
+import { useEngine } from '../../engine/index.ts';
+import { createCoordinator } from './coordinator.ts';
+import { createAppHost } from './host.ts';
+import { checkTarget } from './targets.ts';
+import { SnapshotError, type SnapshotApi } from './types.ts';
+import { lookCapture } from '../look-hook.ts';
+
+/** Modes that own the page's state or its frame: a snapshot beside any of them would be two coordinators. */
+export const CONFLICTS = ['layout', 'audit', 'stress', 'look', 'sweep', 'promotion', 'debug', 'gallery', 'check', 'req'] as const;
+
+/** (`?look=dark` is the capture address's own look; only a bare `?look` is the look board, entry.ts) */
+export function conflictsOf(search: string): string[] { return CONFLICTS.filter((id) => (id === 'look' ? flagValue(id, search) === '' : flagOn(id, search))); }
+
+/** The page is ready for a first request: the engine is up, the splash is gone and the figure has drawn. */
+function ready(): Promise<void> {
+  return new Promise((ok) => {
+    const off = clock.on('tags', () => {
+      if (useEngine.getState().status === 'ready' && useEngine.getState().frames > 0 && lookCapture.draws > 0 && document.documentElement.dataset.boot !== 'wait') { off(); ok(); }
+    }, 99, { name: 'snapshot-ready' });
+    clock.invalidate('snapshot-ready');
+  });
+}
+
+let mounted = false;
+export function mountSnapshot(search: string): void {
+  const w = window as unknown as { __snapshot?: SnapshotApi };
+  const bad = conflictsOf(search);
+  if (bad.length) { console.error(`[snapshot] not mounted: ?${bad.join(', ?')} owns this page too`); return; }
+  if (mounted || w.__snapshot) { console.error('[snapshot] one coordinator per page'); return; }
+  mounted = true;
+  const co = createCoordinator(createAppHost());
+  const seen = new Set<string>();
+  w.__snapshot = {
+    ready: ready(),
+    async prepare(target) {
+      const t = checkTarget(target, seen);
+      const ticket = await co.prepare(t);
+      seen.add(t.id);
+      return ticket;
+    },
+    verify: (ticket) => co.verify(ticket),
+    release: (ticket) => { co.release(ticket); },
+    facts: () => co.facts(),
+    stats: () => { const c = clock.stats(); return { ...co.stats(), clock: { framesDrawn: c.framesDrawn, figureDraws: c.figureDraws, domFrames: c.domFrames, holds: c.holds.map(String), timers: c.timers.length } }; },
+  };
+  void SnapshotError;
+}
