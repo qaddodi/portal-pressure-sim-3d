@@ -11,7 +11,7 @@ export function whatUi(doc: Document, initial: CaptureWhat): { el: HTMLElement; 
   ensureCaptureStyle(doc);
   const el = doc.createElement('div'); el.style.cssText = 'flex:1 1 100%;margin:0 0 4px';
   const cap = doc.createElement('div'); cap.textContent = 'WHAT TO TAKE'; cap.style.cssText = 'font-size:12px;font-weight:600;letter-spacing:.04em;opacity:.6;margin:6px 0';
-  const seg = doc.createElement('div'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'What to take'); seg.className = 'pz-segs';
+  const seg = doc.createElement('div'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'What to take'); seg.className = 'cap-segs';
   const hint = doc.createElement('div'); hint.style.cssText = 'font-size:12px;opacity:.6;margin:0 0 8px';
   const HINTS: Record<CaptureWhat, string> = {
     slides: 'The slides of the talks, as below.',
@@ -21,7 +21,7 @@ export function whatUi(doc: Document, initial: CaptureWhat): { el: HTMLElement; 
   let which: CaptureWhat = initial;
   const btns = MODES.map(([v, t]) => {
     const b = doc.createElement('button'); b.type = 'button'; b.textContent = t;
-    b.className = 'pz-seg';
+    b.className = 'cap-seg';
     b.onclick = () => { which = v; paint(); };
     seg.append(b); return [v, b] as const;
   });

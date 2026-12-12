@@ -62,13 +62,13 @@ export function pickerUi(doc: Document, decks: () => readonly PickDeck[], initia
   const LINE = 'color-mix(in srgb,currentColor 18%,transparent)';
   const el = doc.createElement('div'); el.style.cssText = 'flex:1 1 100%;margin:0 0 4px';
   const cap = doc.createElement('div'); cap.textContent = 'WHICH SLIDES'; cap.style.cssText = 'font-size:12px;font-weight:600;letter-spacing:.04em;opacity:.6;margin:6px 0';
-  const seg = doc.createElement('div'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Which slides'); seg.className = 'pz-segs'; seg.style.marginBottom = '10px';
+  const seg = doc.createElement('div'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Which slides'); seg.className = 'cap-segs'; seg.style.marginBottom = '10px';
   const MODES = [['pairs', '2 a talk'], ['all', 'All'], ['ticked', 'Ticked'], ['5', 'Random 5'], ['10', '10'], ['25', '25'], ['address', 'From the address']] as const;
   // (the first choice: four talks, two slides each, so the second slide of every talk is a warm one and a run always has warm numbers)
   let which: string = 'pairs';
   const segBtns = MODES.map(([v, t]) => {
     const b = doc.createElement('button'); b.type = 'button'; b.textContent = t;
-    b.className = 'pz-seg';
+    b.className = 'cap-seg';
     b.onclick = () => { which = v; paint(); };
     seg.append(b); return [v, b] as const;
   });

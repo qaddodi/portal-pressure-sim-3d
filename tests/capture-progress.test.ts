@@ -6,13 +6,14 @@ import { installFakeDom, type FakeEl } from './fr-fake-dom.ts';
 import {
   newTrack, onProgress, onDetail, onEnd, onLoading, viewOf, overallOf, summaryOf, etaText, leftText, durationText, slideTimeText, nowText, countsText, MIN_TIMED, type CaptureDetail,
 } from '../src/ui/debug/audit/capture-progress.ts';
+import { readdirSync, readFileSync } from 'node:fs';
 import { planFast, runFast, type FastApi, type FastDeck } from '../src/ui/debug/audit/capture-fast-plan.ts';
 import type { Ticket } from '../src/debug/snapshot/types.ts';
 
 // (the stand-in DOM and the form pieces are read before any test registers)
 const root = installFakeDom();
 Object.assign(document, { getElementById: () => null, head: root, body: root });
-const { progressUi } = await import('../src/ui/debug/audit/capture-progress-ui.ts');
+const { progressUi, runStage } = await import('../src/ui/debug/audit/capture-progress-ui.ts');
 const { whatUi } = await import('../src/ui/debug/audit/capture-what.ts');
 const { pickerUi } = await import('../src/ui/debug/audit/capture-pick.ts');
 
@@ -133,7 +134,7 @@ test('the panel builds its rows once, shows each size, and a tick writes only te
   assert.match(text, /Capturing/); assert.match(text, /10 of 40/); assert.match(text, /iPhone 402/); assert.match(text, /Mac 1440/); assert.match(text, /5 of 20/);
   assert.match(text, /Drawing the picture: Ascites 5 “The first tap”/); assert.match(text, /about 30 s left/);
   assert.match(text, /A slide2\.0 s/);
-  const fills = el.querySelectorAll('div').filter((d) => d.className.includes('pz-fill'));
+  const fills = el.querySelectorAll('div').filter((d) => d.className.includes('cap-fill'));
   assert.equal(fills.length, 3);
   ui.ended('a'); ui.ended('b'); ui.finish(false);
   assert.match(el.text, /Finished/); assert.match(el.text, /Finished in 9 s\. 10 pictures in 2 sizes\./);
@@ -144,17 +145,33 @@ test('the Capture screens\' choice rows are real framed buttons with a chosen st
   const w = whatUi(document as unknown as Document, 'slides'), el = w.el as unknown as FakeEl;
   const btns = el.querySelectorAll('button');
   assert.equal(btns.length, 3);
-  for (const b of btns) assert.ok(b.classList.contains('pz-seg'), 'each choice carries the button frame');
+  for (const b of btns) assert.ok(b.classList.contains('cap-seg'), 'each choice carries the button frame');
   assert.deepEqual(btns.map((b) => b.getAttribute('aria-pressed')), ['true', 'false', 'false']);
   (btns[1] as unknown as { onclick(): void }).onclick();
   assert.deepEqual(btns.map((b) => b.getAttribute('aria-pressed')), ['false', 'true', 'false']);
   assert.equal(w.read(), 'cases');
   const p = pickerUi(document as unknown as Document, () => [], '').el as unknown as FakeEl;
-  const pb = p.querySelectorAll('button.pz-seg');
+  const pb = p.querySelectorAll('button.cap-seg');
   assert.equal(pb.length, 7);
   assert.equal(pb.filter((b) => b.getAttribute('aria-pressed') === 'true').length, 1);
   const css = root.querySelector('style');
   assert.ok(css, 'the stylesheet is in the page');
-  assert.match(css!.textContent, /button\.pz-seg\[aria-pressed=true\]\{background:#408cff/);
+  assert.match(css!.textContent, /button\.cap-seg\[aria-pressed=true\]\{background:#408cff/);
   assert.match(css!.textContent, /border:1px solid color-mix\(in srgb,currentColor 40%/, 'the frame follows the text colour, so it shows on a light page and a dark one');
+});
+
+test('Stop sits below the progress, in one block with the status, and nothing in it is positioned', () => {
+  const d = document as unknown as Document, mkEl = (tag: string, cls = ''): HTMLElement => { const e = document.createElement(tag) as unknown as HTMLElement; if (cls) e.className = cls; return e; };
+  const prog = progressUi(d, { now: () => 0, every: () => 1 as never, cancel: () => {} });
+  const status = mkEl('div', 'status'), bar = mkEl('progress', 'bar'), words = mkEl('div', 'words'), stop = mkEl('button', 'stop');
+  const stage = runStage(d, { status, bar, words, prog, stop }) as unknown as FakeEl;
+  assert.deepEqual(stage.children.map((c) => c.className), ['status', 'bar', 'words', 'cap-prog', 'stop']);
+});
+
+test('no class the capture screens\' stylesheet defines is also a class of the app\'s own styles (the panel once took .pz-rail\'s container and padding)', () => {
+  const css = root.querySelector('style')!.textContent, mine = new Set([...css.matchAll(/\.([a-z][\w-]*)/g)].map((m) => m[1]!));
+  const dir = 'src/ui/styles', app = readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => readFileSync(`${dir}/${f}`, 'utf8')).join('\n');
+  const taken = [...mine].filter((c) => new RegExp(`\\.${c}(?![\\w-])`).test(app));
+  assert.deepEqual(taken, [], `these classes are the app's too: ${taken.join(', ')}`);
+  assert.ok([...mine].every((c) => /^(cap-|au-)/.test(c)), 'every class carries the capture prefix');
 });

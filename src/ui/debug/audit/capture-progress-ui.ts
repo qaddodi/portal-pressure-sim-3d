@@ -44,34 +44,34 @@ const PAGE_TIME: Timing = { now: () => clock.nowReal(), every: (fn, ms) => clock
 export function progressUi(doc: Document, time: Timing = PAGE_TIME): ProgressUi {
   const now = (): number => time.now();
   ensureCaptureStyle(doc);
-  const el = mk(doc, 'div', 'pz-prog'); el.hidden = true; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'off');
+  const el = mk(doc, 'div', 'cap-prog'); el.hidden = true; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'off');
   let rows: Row[] = [], startedAt = 0, timer: TimerId | null = null, finished: { stopped: boolean; at: number; clock: string } | null = null;
   let title: HTMLElement, big: HTMLElement, fill: HTMLElement, stats: HTMLElement[] = [], caps: HTMLElement[] = [], sum: HTMLElement;
 
   const build = (sizes: readonly { id: string; label: string }[]): void => {
     el.textContent = ''; rows = [];
-    const head = mk(doc, 'div', 'pz-row');
-    title = mk(doc, 'span', 'pz-grow pz-title', 'Capturing'); big = mk(doc, 'span', 'pz-num pz-big', ''); head.append(title, big);
-    const rail = mk(doc, 'div', 'pz-rail'); fill = mk(doc, 'div', 'pz-fill'); rail.append(fill);
-    const grid = mk(doc, 'div', 'pz-stats'); stats = []; caps = [];
+    const head = mk(doc, 'div', 'cap-row');
+    title = mk(doc, 'span', 'cap-grow cap-title', 'Capturing'); big = mk(doc, 'span', 'cap-num cap-big', ''); head.append(title, big);
+    const rail = mk(doc, 'div', 'cap-rail'); fill = mk(doc, 'div', 'cap-fill'); rail.append(fill);
+    const grid = mk(doc, 'div', 'cap-stats'); stats = []; caps = [];
     for (const c of ['Elapsed', 'Left', 'Ends about', 'A slide']) {
-      const cell = mk(doc, 'div'), cap = mk(doc, 'span', 'pz-dim', c), v = mk(doc, 'b', '', ' ');
+      const cell = mk(doc, 'div'), cap = mk(doc, 'span', 'cap-dim', c), v = mk(doc, 'b', '', ' ');
       cell.append(cap, v); grid.append(cell); caps.push(cap); stats.push(v);
     }
     el.append(head, rail, grid);
     for (const s of sizes) {
-      const box = mk(doc, 'div', 'pz-size'), top = mk(doc, 'div', 'pz-row'), name = mk(doc, 'span', 'pz-grow pz-name', s.label);
-      const of = mk(doc, 'span', 'pz-num pz-w-of', ''), eta = mk(doc, 'span', 'pz-num pz-dim pz-w-eta', '');
+      const box = mk(doc, 'div', 'cap-size'), top = mk(doc, 'div', 'cap-row'), name = mk(doc, 'span', 'cap-grow cap-name', s.label);
+      const of = mk(doc, 'span', 'cap-num cap-w-of', ''), eta = mk(doc, 'span', 'cap-num cap-dim cap-w-eta', '');
       top.append(name, of, eta);
-      const r = mk(doc, 'div', 'pz-rail pz-thin'), f = mk(doc, 'div', 'pz-fill'); r.append(f);
-      const line = mk(doc, 'div', 'pz-row pz-dim'), nowEl = mk(doc, 'span', 'pz-grow', ''), counts = mk(doc, 'span', 'pz-num pz-w-count', '');
+      const r = mk(doc, 'div', 'cap-rail cap-thin'), f = mk(doc, 'div', 'cap-fill'); r.append(f);
+      const line = mk(doc, 'div', 'cap-row cap-dim'), nowEl = mk(doc, 'span', 'cap-grow', ''), counts = mk(doc, 'span', 'cap-num cap-w-count', '');
       line.append(nowEl, counts);
       box.append(top, r, line); el.append(box);
       // (one size alone has no row of its own: the figures above are its figures; only the line of what it is doing stays)
       if (sizes.length === 1) { top.hidden = true; r.hidden = true; }
       rows.push({ t: newTrack(s.id, s.label, startedAt), box, name, of, eta, fill: f, now: nowEl, counts, rail: r, head: top });
     }
-    sum = mk(doc, 'div', 'pz-sum'); sum.hidden = true; el.append(sum);
+    sum = mk(doc, 'div', 'cap-sum'); sum.hidden = true; el.append(sum);
   };
 
   const render = (): void => {
@@ -94,14 +94,14 @@ export function progressUi(doc: Document, time: Timing = PAGE_TIME): ProgressUi 
       put(r.now, nowText(r.t));
       const counts = countsText(r.t);
       put(r.counts, counts);
-      r.counts.className = `pz-num pz-w-count${r.t.failed || r.t.stage === 'failed' ? ' pz-bad' : ''}`;
+      r.counts.className = `cap-num cap-w-count${r.t.failed || r.t.stage === 'failed' ? ' cap-bad' : ''}`;
     }
     if (finished) {
       const s = summaryOf(tracks, finished.at - startedAt, { stopped: finished.stopped });
       sum.textContent = '';
-      sum.append(mk(doc, 'div', 'pz-head', s.headline));
+      sum.append(mk(doc, 'div', 'cap-head', s.headline));
       for (const l of s.sizes) sum.append(mk(doc, 'div', '', l));
-      for (const p of s.problems) sum.append(mk(doc, 'div', 'pz-bad', p));
+      for (const p of s.problems) sum.append(mk(doc, 'div', 'cap-bad', p));
       sum.hidden = false;
     }
   };
@@ -123,4 +123,12 @@ export function progressUi(doc: Document, time: Timing = PAGE_TIME): ProgressUi 
     tracks: () => rows.map((r) => r.t),
     render, stop: stopTimer,
   };
+}
+
+/** What a run shows, in the order it reads: the status line, the older bar and its words (the self-test's, hidden in a capture), the progress panel, and Stop BELOW the progress. The self-test panel
+ *  (page.ts) puts this one block alone in the middle of the screen while a run goes (`.au-run`); nothing in it is positioned, so the order here is the order on screen. */
+export function runStage(doc: Document, p: { status: HTMLElement; bar: HTMLElement; words: HTMLElement; prog: ProgressUi; stop: HTMLElement }): HTMLElement {
+  const stage = mk(doc, 'div', 'au-stage');
+  stage.append(p.status, p.bar, p.words, p.prog.el, p.stop);
+  return stage;
 }

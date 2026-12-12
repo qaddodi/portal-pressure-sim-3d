@@ -23,7 +23,7 @@ import { pickerUi } from './capture-pick.ts';
 import { whatUi } from './capture-what.ts';
 import { recoverUi } from './capture-recover.ts';
 import { deliverUi } from './capture-deliver.ts';
-import { progressUi } from './capture-progress-ui.ts';
+import { progressUi, runStage } from './capture-progress-ui.ts';
 import { parseCases, whatOf } from './capture-cases-plan.ts';
 import { saveFiles } from '../../capture/save-files.ts';
 
@@ -37,8 +37,9 @@ const CSS = `.au{position:fixed;left:0;right:0;bottom:0;margin:0 auto;box-sizing
 .au button.au-link{min-height:32px;padding:0;margin:0 16px 0 0;border:0;border-radius:0;font-size:13px;font-weight:500;color:#408cff}
 .au progress{accent-color:#408cff}
 @media (pointer:coarse){.au{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
-.au.au-run{top:0;max-height:none;border-radius:0;display:flex;flex-direction:column;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 20px calc(96px + env(safe-area-inset-bottom))}
-.au.au-run>*{order:0}.au.au-run>.pz-prog{order:1;flex:none}.au.au-run>.au-stop{order:2}
+.au.au-run{top:0;bottom:auto;height:100vh;height:100svh;max-height:none;box-sizing:border-box;border-radius:0;display:flex;flex-direction:column;justify-content:center;
+padding:calc(16px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+.au.au-run>.au-stage{flex:none;max-height:100%;overflow:auto}
 .au pre{margin:6px 0 0;max-height:38vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.4 ui-monospace,Menlo,monospace}`;
 
 const depthOf = (): 'quick' | 'full' => (flagValue('depth') === 'quick' ? 'quick' : 'full');
@@ -217,7 +218,8 @@ export function mountAudit(mode: 'here' | 'run'): void {
     const more = link('Copy report  ›', () => { copies.hidden = !copies.hidden; }, cmds); more.style.cssText = 'margin:0 0 0 auto';
     copyRow();
     body.append(recover.el, what.el, picker.el, speedRow, animRow, capBtn, cmds, copies);
-    root.append(head, status, bar, pctLine, prog.el, capStop, body, saveRow, out);
+    // (the stage holds everything a run shows, in the order it reads: the status, the progress, then Stop below it; a run puts the stage alone in the middle of the screen)
+    root.append(head, runStage(document, { status, bar, words: pctLine, prog, stop: capStop }), body, saveRow, out);
   } else {
     btn('Copy report', () => { if (last) copy(renderText(last), 'The report'); }); btn('Copy short', () => { if (last) copy(renderText(last, { short: true }), 'The short report'); }); btn('Copy JSON', () => { if (last) copy(renderJson(last), 'The JSON'); });
     root.append(head, status, bar, pctLine, row, saveRow, out);
