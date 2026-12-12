@@ -496,4 +496,6 @@
 
 /* A long title's one second size (CardFrame fitTitles; owner, 3 Dec 2026, "One second size, reword the rest"): the floor the card measured, over the plan's step and `.long`. */
 .deck-ui .pz-h.pz-h.pz-h.pz-h.pz-h.pz-h.pz-h.pz-h[data-fit] { font-size: var(--pz-tfit); }
+/* (a title measured unbroken for one frame's read, CardFrame.tsx nearOneLine: set back before anything paints) */
+.deck-ui .pz-h.pz-h.pz-h.pz-h.pz-h.pz-h.pz-h.pz-h[data-measure] { display: inline-block; white-space: nowrap; }
 }

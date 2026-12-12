@@ -18,7 +18,7 @@ div.cap-segs>button.cap-seg[hidden]{display:none}
 .cap-prog .cap-num{flex:none;text-align:right;white-space:nowrap}
 .cap-prog .cap-title{font-size:17px;font-weight:600}
 .cap-prog .cap-big{font-size:17px;font-weight:600;width:11ch}
-.cap-prog .cap-dim{font-size:12px;opacity:.65}
+.cap-prog .cap-dim{font-size:12px;color:color-mix(in srgb,currentColor 65%,transparent)}
 .cap-prog .cap-rail{height:5px;border-radius:3px;overflow:hidden;margin:6px 0;background:color-mix(in srgb,currentColor 16%,transparent)}
 .cap-prog .cap-rail.cap-thin{height:3px;margin:4px 0}
 .cap-prog .cap-fill{height:100%;width:100%;background:#408cff;transform-origin:0 50%;transform:scaleX(0);transition:transform .3s ease}

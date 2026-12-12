@@ -2,6 +2,8 @@
 // function named beside them; tests/shell-words.test.ts keeps them against the 2D source when PPS_2D_REPO points at a checkout), and the 3D app's own few
 // lines (the view or feature that is not in the 3D app yet). No clinical wording here.
 import { lcFirst } from '../../engine/hales/portal/lc-first.js';
+/** The one helper for a name dropped into a sentence (the engine's, shared with the 2D words), handed to the cards here: a card reads nothing from the engine itself (tests/ui-text-deck.test.ts). */
+export { lcFirst };
 
 /** 2D: src/ui/main.js openDeepLink (rewritten in the app's voice, 22 Nov: see tests/voice.test.ts) */
 export const noPatientCalled = (id: string) => `There’s no patient called “${id.slice(0, 60)}”. Choose one from Patients.`;

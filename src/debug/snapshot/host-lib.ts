@@ -4,6 +4,7 @@ import { engine, latest, live } from '../../engine/index.ts';
 import { play } from '../../ui/shell/transport.ts';
 import { cel } from '../../scene/api.ts';
 import { chromeClaims } from '../../scene/labels/chrome-claims.ts';
+import { warmRenderer } from '../../scene/materials/warm.ts';
 import { readUiWalls } from '../../scene/circuit/ui-walls.ts';
 import { readStyle, readRect } from '../../ui/layout-snap.ts';
 import { arriving, readingsNow, type SettleKit } from '../../ui/debug/audit/capture-settle.ts';
@@ -286,5 +287,6 @@ let lost = false;
 export const watchContext = (): void => {
   document.addEventListener('webglcontextlost', () => { lost = true; note('the WebGL context was lost'); }, true);
 };
-export const contextLost = (): boolean => lost || !!document.querySelector<HTMLCanvasElement>('.stage-root canvas')?.getContext('webgl2')?.isContextLost();
+// (read through the page's renderer, never by asking the canvas for a context: the app has two contexts, ever, and only their owners ask, tests/webgl-budget.test.ts)
+export const contextLost = (): boolean => lost || !!(warmRenderer()?.getContext?.() as { isContextLost?(): boolean } | undefined)?.isContextLost?.();
 export const needContext = (phase: 'ui' | 'commit'): void => { if (contextLost()) throw new SnapshotError('context-lost', phase, 'the figure\'s WebGL context was lost: nothing more is drawn'); };
