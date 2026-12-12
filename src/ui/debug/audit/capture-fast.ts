@@ -35,11 +35,14 @@ import { setStaticApply } from '../../../debug/snapshot/static/apply-pos.ts';
 import { createShotPools, fixedShotSize } from '../../../debug/snapshot/static/framebuffer.ts';
 import { planFast, runFast, targetId, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
   type FastDeck, type FastDeps, type FastItem, type FastRow, type RunSteps } from './capture-fast-plan.ts';
+import { liveFiles, logText, eventLines, watchPage } from './capture-live.ts';
 import type { Ledger } from '../../../clock/ledger.ts';
 import type { AllUi, AllResult } from './capture-all.ts';
 
 /** The page's own first figure draw is waited for this long (real ms) before the snapshot host is called unavailable (no GPU: the layout-only page never draws). */
 const READY_MS = 60000;
+/** The timing, the log and the README are written to storage after this many slides of a talk, and at the end of every talk. */
+const SAVE_EVERY = 10;
 
 /** Every slide of every talk (or the picked ones), on the snapshot method. Throws FastUnavailable before taking anything when the page cannot run the host. */
 export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
@@ -102,6 +105,29 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   // (a talk's contact sheet and its files written to storage run behind the next talk's pictures, one after another: they are never waited for in the loop, only at the end)
   let stopped = false, shape = { w: 0, h: 0 }, done = 0, behind: Promise<void> = Promise.resolve();
   const say = (text: string): void => { ui.status(text); curtain.say(text); };
+  // (the timing, the log and a README written to storage as the run goes, beside the pictures: a page that ends mid-run still leaves them. `liveRows` are the rows of the talk
+  //  in hand, which `rows` takes when the talk ends; the write is queued behind the talk's files, never waited for in the loop, and one is queued at most)
+  const liveRows: FastRow[] = [], talkCount = new Set(items.map((i) => i.deck)).size;
+  let talksDone = 0, at1: { deck: string; n: string; title: string } | null = null, sinceSave = 0, saveQueued = false;
+  const watch = watchPage(document, window, () => clock.nowReal() - t0, () => rows.length + liveRows.length);
+  const saveLive = async (): Promise<void> => {
+    await flush();
+    if (!ui.partial) return;
+    const now = clock.nowReal();
+    await ui.partial(liveFiles({
+      rows: [...rows, ...liveRows], steps, wallMs: now - t0, total: items.length, build, startedWords: `${stampTime(at)} on ${innerWidth}x${innerHeight} at ${devicePixelRatio}x`,
+      writtenWords: stampTime(new Date()), ...(ui.about ? { about: ui.about } : {}), now: at1, decksDone: talksDone, decks: talkCount, events: watch.events,
+    }));
+  };
+  const queueSave = (): void => {
+    if (saveQueued) return;
+    saveQueued = true;
+    // (a write that fails here is a note, not the run's end: the talk's own write at its end tells the same failure)
+    behind = behind.then(async () => {
+      saveQueued = false;
+      try { await saveLive(); } catch (e) { notes.push(`the timing and log could not be written to storage as the run went: ${String((e as Error)?.message ?? e)}`); }
+    });
+  };
   // (what the slide waits on, told to the progress panel as each step begins; while the page sets the slide up, the host's own phases say when the model is in and the page is settling: read four
   //  times a second from the real-time clock, never in the capture's own steps)
   let phaseTimer: TimerId | null = null;
@@ -131,6 +157,8 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
         phase: (phase, it, i, of) => announce(phase, it, i, of),
         row: (row, it, i, of) => {
           stopPhasePoll();
+          liveRows.push(row); at1 = { deck: it.deckTitle, n: it.n, title: it.title };
+          if (++sinceSave >= SAVE_EVERY) { sinceSave = 0; queueSave(); }
           ui.detail?.({
             kind: 'slide', i, of, deck: it.deckTitle, n: it.n, title: it.title, status: row.status, code: row.code, tries: row.tries, ms: row.totalMs, setupMs: row.prepareMs, pictureMs: row.drawMs,
           });
@@ -162,7 +190,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
         ? await renderStatic<Shot>(compileSlideStates(staticDecks.filter((x) => x.id === d.id), { pick, look, idOf: targetId }), names, deps)
           .then((r) => { for (const k of r.coldKeys) coldIds.add(k); return r; })
         : await runFast<Shot>(mine, deps);
-      rows.push(...res.rows); done += mine.length;
+      rows.push(...res.rows); liveRows.length = 0; done += mine.length; talksDone++;
       for (const r of res.rows) {
         if (r.status === 'skipped') notes.push(`${d.title} ${r.stop + 1}.${r.beat + 1}: not taken (${r.code}): ${r.note}`);
         else if (r.status === 'failed') notes.push(`${d.title} ${r.stop + 1}.${r.beat + 1}: CAPTURE FAILED (${r.code}): ${r.note}; retake it`);
@@ -174,7 +202,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
           const png = await sheet(d.title, thumbs, shape1);
           if (png) { const name = `${dir}-contact-sheet.png`; collages.push({ name, blob: png }); files.push({ name, data: await bytesOf(png) }); }
         }
-        await flush();
+        await saveLive();
       });
       if (res.stopped) { stopped = true; break; }
     }
@@ -186,7 +214,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     await Promise.all(encoding);
     t = lap('contact_sheets_and_files', t);
   } finally {
-    stopPhasePoll();
+    stopPhasePoll(); watch.stop();
     // (the screen is the app again: the talk left or put back, the drawing allowed, one frame asked for, the clock's ledger as it was)
     clock.setLedger(prevLedger);
     if (useStatic) { setStaticLayout(false); setStaticApply(false); setCaptureStill(false); setModelBank(false); pools?.page.release(); }
@@ -201,7 +229,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   files.push({ name: 'timing.csv', data: enc.encode(timingCsv(rows)) });
   const warm = useStatic ? warmColdText(warmCold(rows, coldIds)) : [];
   files.push({ name: 'timing-summary.txt', data: enc.encode(timingSummaryText(rows, steps, wallMs) + (warm.length ? `\n${warm.join('\n')}\n` : '')) });
-  files.push({ name: 'log.txt', data: enc.encode(rows.map((r) => `${r.file} (${r.status}${r.code ? ` ${r.code}` : ''}, ${r.totalMs} ms)\n${r.log.map((l) => `  ${l}`).join('\n')}`).join('\n\n')) });
+  files.push({ name: 'log.txt', data: enc.encode(logText(rows)) });
   files.push({ name: 'README.txt', data: enc.encode([
     'Portal pressure simulator: slides taken on the snapshot method',
     ...(ui.about ? [ui.about] : []), `Build: ${build}`, `Made: ${stampTime(at)} on ${innerWidth}x${innerHeight} at ${devicePixelRatio}x; the pictures are ${shape.w}x${shape.h} px`,
@@ -217,7 +245,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
       + `${modelBank.failed.length} failed${modelBank.failed.length ? ` (${modelBank.failed.join('; ')})` : ''}, ${modelBank.bypassed} bypassed.`,
       `Slides whose patient the talk's chain sets: ${modelBank.instant} landed by an instant restore (a morph of no length), not an ease.`,
     ] : []),
-    ...warm,
+    ...warm, ...eventLines(watch.events, rows.length),
     `Took ${secs} s (real time, the page's own clock run ${SPEED} times faster): ${sum.taken} taken, ${sum.skipped} not taken (a moving figure), ${sum.failed} failed.`,
     `Per picture, real ms: median ${sum.medianMs}, 90th percentile ${sum.p90Ms}; on average ${sum.meanPrepareMs} reaching the slide`,
     `and drawing the figure once, ${sum.meanDrawMs} drawing the screen into the picture.`,

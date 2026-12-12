@@ -11,6 +11,7 @@ import { splitKeys } from '../promo/slides.ts';
 import { promoRatio, preparePromo } from './promo-prep.ts';
 import { clock } from '../../../clock/frame.ts';
 import type { CaptureDetail } from './capture-progress.ts';
+import { isLiveFile } from './capture-live.ts';
 
 export type CaptureMsg =
   | { capture: 'hello' }
@@ -83,7 +84,8 @@ export function mountCaptureChild(): void {
           progress: (n, total) => post({ capture: 'progress', text, n, total }),
           detail: (d) => post({ capture: 'detail', d }),
           release: true, fast: flagValue('fast') !== '0', method: flagValue('method') === 'snapshot' ? 'snapshot' : undefined,
-          partial: (fs) => { for (const f of fs) sent.add(f.name); post({ capture: 'part', files: fs.map((f) => ({ name: f.name, data: f.data })) }); },
+          // (the timing, log and README are handed up as the run goes and again whole at its end: only the whole ones are final)
+          partial: (fs) => { for (const f of fs) if (!isLiveFile(f.name)) sent.add(f.name); post({ capture: 'part', files: fs.map((f) => ({ name: f.name, data: f.data })) }); },
         });
         // (what was handed up as the talks ended is not sent twice)
         post({ capture: 'done', files: r.files.filter((f) => !sent.has(f.name)).map((f) => ({ name: f.name, data: f.data })), notes: r.notes, shots: r.shots, secs: r.secs, stopped: r.stopped, speed: r.speed });
