@@ -29,6 +29,7 @@ import { renderStatic, warmCold, warmColdText } from '../../../debug/snapshot/st
 import { setStaticLayout } from '../../../debug/snapshot/static/layout-once.ts';
 import { setCaptureStill } from '../../a11y/motion.ts';
 import { setModelBank } from '../../talk/model-bank.ts';
+import { patients } from '../../talk/deck-model.ts';
 import { setStaticApply } from '../../../debug/snapshot/static/apply-pos.ts';
 import { createShotPools, fixedShotSize } from '../../../debug/snapshot/static/framebuffer.ts';
 import { planFast, runFast, targetId, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
@@ -185,6 +186,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
       'Static method settings: one-solve layout on, decorative motion held still, fixed framebuffer, '
       + `slide patients ${bank ? 'restored from the bank (made once, kept for the next run)' : 'loaded as a person would (&bank=0)'}, pointer apply ${direct ? 'DIRECT' : 'by the presenter (off)'}.`,
     ] : []),
+    ...(useStatic && bank ? [`Patient bank: ${patients.stat.memory} from memory, ${patients.stat.disk} from the browser's storage (made on an earlier run), ${patients.stat.made} made now.`] : []),
     ...warm,
     `Took ${secs} s (real time, the page's own clock run ${SPEED} times faster): ${sum.taken} taken, ${sum.skipped} not taken (a moving figure), ${sum.failed} failed.`,
     `Per picture, real ms: median ${sum.medianMs}, 90th percentile ${sum.p90Ms}; on average ${sum.meanPrepareMs} reaching the slide`,
