@@ -22,8 +22,8 @@ export function tagged<T>(tag: string, fn: () => T): T {
 
 // (the first frames outside this file and the store: who asked)
 const callerOf = (): string => {
-  const lines = (new Error().stack ?? '').split('\n').slice(1).map((l) => l.trim()).filter((l) => l && !/pos-trace|zustand|ui-store/.test(l));
-  return lines.slice(0, 3).map((l) => l.replace(/^at\s+/, '').replace(/\(?https?:\/\/[^/]+\//, '(').slice(0, 90)).join(' < ') || 'unknown';
+  const lines = (new Error().stack ?? '').split('\n').slice(1).map((l) => l.trim()).filter((l) => l && !/pos-trace|zustand|vanilla|Set\.forEach|setState|ui-store/.test(l));
+  return lines.slice(0, 3).map((l) => l.replace(/^at\s+/, '').replace(/\(?https?:\/\/[^/]+\//, '(').replace(/\?v=\w+/, '').slice(0, 90)).join(' < ') || 'unknown';
 };
 
 /** Starts the tracer (once per page); its lines go to `say`, the request's log. */
