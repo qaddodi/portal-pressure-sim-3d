@@ -109,5 +109,5 @@ test('a wait left standing when the camera leaves the Lobule is cleared at once,
   await run(20, false);
   assert.equal(useStainWait.getState().waiting, null, 'and it stays clear while the Lobule is away');
   const lob3 = src('src/scene/micro3d/lobule3d.ts');
-  has(lob3, '    if (hide || !shown) setStainWaiting(null);\n    if (hide || !shown) { this.inkLens = null; this.awayFromView(); return changed; }');
+  has(lob3, '    if (hide || !shown) setStainWaiting(null);\n    if (hide || !shown) { this.inkLens = null; this.traffic = false; this.awayFromView(); return changed; }');
 });
