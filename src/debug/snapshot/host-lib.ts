@@ -108,13 +108,29 @@ let stillCapMs = 12000;
 export const setStillCap = (ms: number): void => { stillCapMs = ms > 0 ? ms : 12000; };
 /** The page is still: nothing is arriving (the audit's own list: camera, motion holds, cards leaving, fonts, readings not in, charts, menus, the figure behind the slide) and the cards'
  *  readings are the same at two beats running. Looked at every frame or every few real ms, never on a fixed wait; at most `ms` of real time. Returns '' when still, else what moved. */
+/** The page's running CSS animations and transitions put at the request's speed in this task (`updatePlaybackRate`, speed.ts, takes effect a frame later; a jump in a
+ *  fade nobody watches is fine). */
+const speedNow = (): void => {
+  try { for (const a of document.getAnimations()) if (a.playState === 'running' && a.playbackRate !== SPEED) a.playbackRate = SPEED; } catch { /* a page that will not say */ }
+};
+/** Until one of the page's running animations ends, or `ms` of real time. */
+function anyAnimationEnds(r: Req, ms: number): Promise<void> {
+  return new Promise((ok) => {
+    let done = false;
+    const go = (): void => { if (done) return; done = true; cancel(); ok(); };
+    const cancel = afterReal(ms, go);
+    r.onEnd(go);
+    try { for (const a of document.getAnimations()) if (a.playState === 'running') a.finished.then(go, go); } catch { go(); }
+  });
+}
 export async function stillNow(r: Req, kit: SettleKit, ms = stillCapMs): Promise<string> {
   const t0 = clock.nowReal();
   let prev = readingsNow(), calm = 0, why = '';
   while (r.live() && !kit.stop?.()) {
-    await beat(r);
-    // (a transition begun since the last 16 ms tick is put at the page's speed before it is judged)
-    speedAnimations(document, SPEED);
+    // (a CSS fade it waited on: looked at again the moment one of the running ones ends, not at the next beat; 12 Dec run: 90 to 200 ms a fade)
+    if (/ is running on /.test(why)) await anyAnimationEnds(r, 60); else await beat(r);
+    // (a transition begun since the last 16 ms tick is put at the page's speed before it is judged, at once: updatePlaybackRate waits a frame to apply)
+    speedNow();
     const was = why;
     why = arriving(true, true, 99, kit) || kit.extra?.() || '';
     const now = readingsNow();
