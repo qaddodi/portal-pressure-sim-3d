@@ -60,6 +60,10 @@ export function createSnapshotApi(o: { liveDraw?: boolean; direct?: boolean } = 
     // (every chunk a first talk waits on, fetched once here: the talk's words, the talk's own UI, its charts' card and the case runner the reset reads; each was a slide's cold fetch before)
     async warm(decks, open) {
       await Promise.all([...decks.map((d) => loadBuiltin(d)), loadDeckUi(), loadToolCard(), import('../../ui/patients/index.ts')]);
+      // (each talk's patient states set going on the second engine now, in the run's order: the first picture of a talk with no baked states waited 13 s for them on the 12 Dec iPhone run (Albumin 8,
+      //  Who should get a TIPS 16), the worker working the chain out only when that talk opened. It works while the pictures of the talks before it are taken.)
+      const [{ ensureStates }, { copiedOf }] = await Promise.all([import('../../decks/hp/calc.ts'), import('../../decks/hp/copied-of.ts')]);
+      for (const d of decks) { const c = copiedOf(d); if (c) void ensureStates(c); }
       // (every face the page declares, read in now: a face first used by a slide's words began loading after the draw, 12 Dec, and the shot was refused)
       if (document.fonts) { await Promise.all([...document.fonts].map((f) => f.load().catch(() => undefined))); await document.fonts.ready; }
       // (the run's first talk opened here, at its start: its first open, the cover, the talk's own UI mounting and its patient, was 1.2 s of the first slide's own time)
