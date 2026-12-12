@@ -1,7 +1,7 @@
 // The label layer: the figure's station pills, their leaders, the catheter's reading cards and the colour key, drawn as DOM over the canvas
 // and moved by the clock. React builds the skeleton once; the clock's `tags` phase writes transform and opacity straight on the elements
 // (never through React state). The decisions (what is shown, where, when) are in controller.ts, the solver, the fader.
-import { labelsShareMs } from './ride.ts';
+import { labelsShareMs, placementPass } from './ride.ts';
 import { makeMeasure } from './measure.ts';
 import { figurePending } from '../../ui/deck/figure-pending.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -424,7 +424,11 @@ function paint(r: Rec, d: Draw, ctl: LabelController): void {
   const el = r.root;
   if (!r.shown) { r.shown = true; el.setAttribute('data-on', ''); }
   // (the key is drawn from its corner on the pill, growing left and up, so it is never placed by a size or by an earlier lens's box: key-dock.ts keyCorner)
-  const tx = d.kind === 'key' && d.dock ? keyTransform(d.dock.box) : `translate3d(${px(d.x)}px,${px(d.y)}px,0)`;
+  // In still captures avoid reusing separately composited glyphs from a previous slide.
+  const flat = placementPass && d.kind !== 'key';
+  const tx = d.kind === 'key' && d.dock ? keyTransform(d.dock.box)
+    : flat ? `translate(${px(d.x)}px,${px(d.y)}px)` : `translate3d(${px(d.x)}px,${px(d.y)}px,0)`;
+  if (tx !== r.tx && d.kind !== 'key') el.style.willChange = flat ? 'auto' : '';
   if (tx !== r.tx) { el.style.transform = tx; r.tx = tx; }
   // (a label crossing to a new spot or new words: this picture's share of the label's opacity; the ring is the label's own)
   // (the key's wrap never fades: each key fades itself with the glass, labels.css; the wrap stays up for as long as the controller draws it)

@@ -65,6 +65,9 @@ export function writeAtomic(path, data) {
 export function sameStateReasons(a, b) {
   const out = [];
   for (const k of ['modelKey', 'renderKey', 'layoutKey', 'actualView', 'actualPreset']) if (sameKey(k, a.ticket?.[k]) !== sameKey(k, b.ticket?.[k])) out.push(`${k} differs`);
+  for (const k of ['deck', 'slide', 'stop', 'beat', 'cards']) {
+    if (a.ticket?.slide?.[k] !== b.ticket?.slide?.[k]) out.push(`slide.${k} differs`);
+  }
   return out;
 }
 /** A key as a repeat compares it: the model key's frame count (`gen`, how many frames the page has adopted since it opened) is the page's history, not the model's state, so two visits to the

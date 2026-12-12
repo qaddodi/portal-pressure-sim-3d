@@ -38,7 +38,7 @@ const reducedMotion = reduced;
 // the simulation's clock for the picture (2D clock.js simTime): it stops while the model is paused and carries on from the same value on resume
 let acc = 0, lastReal: number | null = null;
 function simTime(now: number, running: boolean): number {
-  if (lastReal !== null && running) acc += Math.min(Math.max(now - lastReal, 0), 200);
+  if (lastReal !== null && running) acc += Math.min(Math.max(now - lastReal, 0), clock.hitchCap(200));
   lastReal = now;
   return acc / 1000;
 }

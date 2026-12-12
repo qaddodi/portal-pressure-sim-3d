@@ -156,7 +156,7 @@ export class BleedLayer {
     const mounded = fill !== undefined && ripple !== undefined;
     p.mound = mounded ? moundHeight(this.rows[0]![3]!, ripple) : 0;
     p.sink = mounded ? SINK * Math.min(1, ripple) : 0; p.brk = st[5]!; p.spurt = spurtOf(s.rate);
-    if (!this.still) this.time += Math.min(dt, 0.05);
+    if (!this.still) this.time += Math.max(0, dt);   // (dt is already held by the clock's one stall rule)
     this.ensure();
     const thick = fillJet(this.bufs, p, { grow: this.grow.value, drain: this.drain.value }, this.time, STREAM_Z, this.zAt);
     const g = this.geo!;

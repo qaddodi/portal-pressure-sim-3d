@@ -21,6 +21,7 @@ import { DEW_DROP_GLSL, DEW_DROP_UNIFORMS_GLSL, DROP_BLUR, DROP_BLUR_OUT, DROP_H
 import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL, type LobuleNet, type P2 } from './geometry.ts';
 import type { LobClipUniforms } from './plate.ts';
 import { DISC_R, LT_R, inletRadius } from './widths.ts';
+import { clock } from '../../clock/frame.ts';
 
 /** One pixel of the mock's lobule frames, in lobule radii (its hexagon was 302 px from centre to corner). */
 export const LOBULE_DEW_PX = 1 / 302;
@@ -466,7 +467,7 @@ export class LobuleDew {
   /** One frame. `amount`: how much dew the overflow makes (0..1, the model's, eased); `on`: the slide's ask times the lymph layer's fade (0..1, eased); `washOn` the slide's
    *  ask alone; `rate`: the flow's eased rate (1 running, slower under Reduce Motion, 0 paused), which the cycle runs with. True while anything moves. */
   step(now: number, amount: number, on: number, washOn: number, rate: number): boolean {
-    const dt = this.at < 0 ? 0 : Math.min(100, Math.max(0, now - this.at));
+    const dt = this.at < 0 ? 0 : Math.min(clock.hitchCap(100), Math.max(0, now - this.at));
     this.at = now;
     const shows = gate(this.beads, amount * on, 0.002), washes = gate(this.wash, amount * washOn, 0.002);
     gate(this.trails, this.placed.some((b) => b.trail) ? amount * on : 0, 0.002);

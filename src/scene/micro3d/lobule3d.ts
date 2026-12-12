@@ -970,7 +970,7 @@ export class Lobule3D {
   /** The tiles are under a whole hepatocyte plate (stepHep hid them for good): never drawn, never read. */
   private get tilesBuried(): boolean { return !this.cells.group.visible && this.hep !== null && this.hep.ready && this.hep.opacity >= 1; }
   private stepCells(unseen: boolean): boolean {
-    const nowMs = clock.now(), dt = this.cellAt < 0 ? 0 : Math.min(100, nowMs - this.cellAt);
+    const nowMs = clock.now(), dt = this.cellAt < 0 ? 0 : Math.min(clock.hitchCap(100), nowMs - this.cellAt);
     this.cellAt = nowMs;
     // (the tiles are hidden once the hepatocytes stand over them (stepHep): kept for picking and the tests, never seen, so a new build lands at once, with no ease on the CPU and one upload,
     //  not 900 ms of whole arrays eased and sent every frame. Review P10-08, 3 Dec)
@@ -1084,7 +1084,7 @@ export class Lobule3D {
 
   /** 2D's painter with no cells: the nutmeg, the Zones, Disse's collagen, the stellate cells, the septa, the tracts' and the vein's collagen, the limiting plate. Painted once per state step. */
   private stepMarks(unseen: boolean): boolean {
-    const nowMs = clock.now(), dt = this.marksAt < 0 ? 0 : Math.min(100, nowMs - this.marksAt);
+    const nowMs = clock.now(), dt = this.marksAt < 0 ? 0 : Math.min(clock.hitchCap(100), nowMs - this.marksAt);
     this.marksAt = nowMs;
     // (the stain first: the normal stroma reads its eased amount (trichrome.ts STROMA_GLSL), so both land on the same frame)
     const staining = this.stepStain(dt, unseen);

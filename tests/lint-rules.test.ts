@@ -17,6 +17,8 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
     'const a = `Counted: ${lcFirst(t)}`; const b = t.toLowerCase(); const c = t.charAt(1).toLowerCase(); const d = /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;'],
   ['raf-outside-clock', 'src/scene/x.ts', 'requestAnimationFrame(tick);', '// requestAnimationFrame is the clock\'s\nconst s = "requestAnimationFrame"; frameFor("x");'],
   ['chained-step', 'src/scene/x.ts', 'const m = a.moving() || this.stepCava(dt);', 'const m = anyMoving(a.moving(), this.stepCava(dt)); const g = ready && this.update(dt);'],
+  ['fixed-stall-cap', 'src/scene/x.ts', 'const dt = Math.min(100, now - this.last); const s = Math.min(0.1, Math.max(0, (nowMs - this.at) / 1000));',
+    'const dt = Math.min(clock.hitchCap(100), now - this.last); const w = Math.min(120, width - pad); const k = Math.min(f.motionDt, 50);'],
   ['raw-time', 'src/ui/x.ts', 'const t = performance.now(); setTimeout(f, 1);', 'const t = clock.now(); // performance.now()\nconst o = { setTimeout: 1 };'],
   ['layout-read', 'src/ui/x.ts', 'const r = el.getBoundingClientRect(); const w = el.offsetWidth; const c = el.clientHeight; const t = list.scrollTop;',
     'const r = readBox(el); const w = readMetric(el, "offsetWidth");'],

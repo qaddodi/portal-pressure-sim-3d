@@ -250,7 +250,7 @@ export function SinusoidCaptions() {
     const walls = () => wallsOf(useUi.getState().boxes).map((r) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }));
 
     const tick = () => {
-      const now = clock.now(), dt = last < 0 ? 16 : Math.min(100, now - last);
+      const now = clock.now(), dt = last < 0 ? 16 : Math.min(clock.hitchCap(100), now - last);
       last = now;
       const on = namesOn(cel.view, cel.sinus.group.visible, cel.diveHeld);
       // (the corners keep their last real read while the names are off: a name still fading out is never carried by a collapsed quad, the Lobule's rule)

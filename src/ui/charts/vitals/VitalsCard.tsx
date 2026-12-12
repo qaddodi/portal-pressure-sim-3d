@@ -47,7 +47,7 @@ export function VitalsCard({ tool, fp = null }: { tool: Rec; fp?: Rec | null }) 
           synth.current = { w: beatWalk(live, Math.min(0.99, Math.max(0, (live - last) / period)), hr), times: feed.beat.times.slice(-40), at: now };
         }
       }
-      const s = synth.current, dt = Math.min(0.25, Math.max(0, (now - s.at) / 1000));
+      const s = synth.current, dt = Math.min(clock.hitchCap(250) / 1000, Math.max(0, (now - s.at) / 1000));
       s.at = now;
       walkBeats(s.w, dt, hr, s.times, null);
       x1 = s.w.x - LAG_S; times = s.times;
@@ -67,7 +67,7 @@ export function VitalsCard({ tool, fp = null }: { tool: Rec; fp?: Rec | null }) 
     const now = clock.now(), f = latest.frame, pin = fpRef.current;
     const m = pin ? metricsOfFp(pin) : metricsOf(f);
     const raw = vitalCells(m, ids, xs.current as never, !!f?.running, now);
-    const dt = Math.min(0.1, Math.max(0, (now - at.current) / 1000));
+    const dt = Math.min(clock.hitchCap(100) / 1000, Math.max(0, (now - at.current) / 1000));
     at.current = now;
     let mv = false;
     const ease = (key: string, v: number, d: number) => {

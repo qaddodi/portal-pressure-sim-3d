@@ -1,6 +1,5 @@
 // The Tests devices on the figure (B11): the Doppler probe, the FibroScan probe and the endoscope with its EUS needle. They follow `useProbes` (state.ts; bind-tests.ts keeps it in step with the
 // Tests card), ease in and out, and leave when the figure goes to the Circuit (like the other devices). `update` is called from the scene's frame and answers whether it needs another.
-import { clock } from '../../../clock/frame.ts';
 import { Box3, Group, Vector3 } from 'three';
 import type { CelShared } from '../../materials/cel.ts';
 import type { Palette } from '../../palette.ts';
@@ -17,6 +16,7 @@ import { ringsClaims, type RingRun } from './cover.ts';
 import { basisAt, newBasis, type Box } from './screen.ts';
 import { probeClaims } from '../../labels/probe-claims.ts';
 import { opensOf } from '../../compositor.ts';
+import { clock } from '../../../clock/frame.ts';
 
 /** What the layer asks of the scene: an organ's box in the figure (null while it is not built), and the stiffness the FibroScan reads (kPa). */
 export interface ProbeEnv { organBox(organ: FibroOrgan): Box3 | null; /** where an organ's silhouette is on a line (organ-edge.ts): the FibroScan tip rests there; tests leave it out */ organEdge?: OrganEdge; /** the organ's mask baked a step at a time (organ-edge.ts maskSteps), for the quiet background */ organMask?(organ: FibroOrgan): Generator<void, unknown, void> | null; kpa(organ: FibroOrgan): number | null; /** the screen the devices keep clear of the cards on (the scene's; tests leave it out) */ screen?: ScreenEnv; /** the EUS-PPG's procedure frame while it plays (null otherwise): the echoendoscope follows it */ eus?(): EusDrive | null; /** the procedure catheter's shaft while it stands out: labels keep clear of it as of the scope's */ catheter?(): { runs: readonly RingRun[]; alpha: number; at: Vector3 } | null }
@@ -47,7 +47,7 @@ export class ProbeLayer {
 
   /** Steps the devices. `away`: the figure is off the body (the Circuit, a dive): they ease out. True while any moves. */
   update(now: number, away = false, drive: ScopeDrive | null = null): boolean {
-    const dt = clock.motionSince(now, this.last);
+    const dt = this.last < 0 ? 16 : Math.min(clock.hitchCap(100), now - this.last);
     this.last = now;
     const s = useProbes.getState();
     const on = (b: boolean) => b && !away;

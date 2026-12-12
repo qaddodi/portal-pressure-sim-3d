@@ -36,6 +36,7 @@ import { defaultCanvas, lobClipUniforms, type MakeCanvas } from './plate.ts';
 import { LobuleFade, LobuleRoot } from './one-fade.ts';
 import { type CalloutSpot, calloutSpot, isCalloutName, CV_RING_AIR, TRACT_RING_R } from './callout-spot.ts';
 import type { StainKind } from './trichrome.ts';
+import { clock } from '../../clock/frame.ts';
 
 /** Tags hang just over the plate (it is flat: a point any higher would slide against the tissue as the view turns). */
 const ANCHOR_Z = 0.05;
@@ -201,7 +202,7 @@ export class LobuleView {
   /** Steps the state on the clock. Returns true while anything moves (a state easing, the wash, a fade): the scene draws another frame. */
   update(now: number): boolean {
     if (!this.visible) { this.lastNow = -1; return false; }
-    const dt = this.lastNow < 0 ? 16 : Math.min(100, now - this.lastNow);
+    const dt = this.lastNow < 0 ? 16 : Math.min(clock.hitchCap(100), now - this.lastNow);
     this.lastNow = now;
     let moving = this.dirty;
     this.dirty = false;

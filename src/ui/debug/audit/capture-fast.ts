@@ -24,7 +24,10 @@ import { drawShot, type Shot } from './capture-shot.ts';
 import { cardBoxes } from './card-boxes.ts';
 import { sheet, bytesOf, pad2, RELEASED } from './capture-settle.ts';
 import { deckFolder, pickWords } from './capture-pick.ts';
-import { planFast, runFast, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable, type FastDeck, type FastRow, type RunSteps } from './capture-fast-plan.ts';
+import { compileSlideStates, type StaticDeck } from '../../../debug/snapshot/static/compile.ts';
+import { renderStatic, warmCold, warmColdText } from '../../../debug/snapshot/static/renderer.ts';
+import { planFast, runFast, targetId, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
+  type FastDeck, type FastDeps, type FastRow, type RunSteps } from './capture-fast-plan.ts';
 import type { Ledger } from '../../../clock/ledger.ts';
 import type { AllUi, AllResult } from './capture-all.ts';
 
@@ -48,6 +51,16 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     stops: stopsOf(d).map((s) => (s.kind === 'slide' ? { kind: 'slide' as const, slideId: s.slide.id, title: s.slide.title, beats: s.beats } : { kind: s.kind, title: s.kind, beats: 1 })),
   }));
   const items = planFast(plan, pick, (id) => deckFolder(everyId, id));
+  // (Static method: every slide compiled once, from the talks' own data and before the page is touched, into an immutable state; one that is no still never reaches the page)
+  const useStatic = ui.method === 'static';
+  const staticDecks: StaticDeck[] = decks.map((d) => ({
+    id: d.id, title: d.title,
+    stops: stopsOf(d).map((s) => (s.kind === 'slide'
+      ? { kind: 'slide' as const, slideId: s.slide.id, title: s.slide.title, beats: s.beats, tool: s.slide.tool?.kind, lapsePlays: !!s.slide.lapse?.plays }
+      : { kind: s.kind, title: s.kind, beats: 1 })),
+  }));
+  const names = new Map(items.map((i) => [`${i.deck}/${i.stop}/${i.beat}`, i]));
+  const coldIds = new Set<string>();
   if (!items.length) notes.push('no slide to take: the request named none that these talks have');
 
   // the snapshot host of this page (a page that cannot draw the figure has none: the caller falls back to the walk)
@@ -88,7 +101,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
       if (!mine.length) continue;
       if (ui.stop()) { stopped = true; break; }
       const thumbs: { n: string; title: string; img: HTMLCanvasElement }[] = [];
-      const res = await runFast<Shot>(mine, {
+      const deps: FastDeps<Shot> = {
         api, look, now: () => clock.nowReal(), stop: ui.stop, status: say, progress: (n) => { ui.progress(done + n, items.length); }, meter,
         shoot: () => drawShot({ ratio: Math.min(devicePixelRatio, 2), thumb: true, fast: true, finish: flagValue('finish', searchNow()) === '1' }),
         shotMs: (shot) => ({ ...(shot.ms ?? {}) }),
@@ -112,7 +125,11 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
           thumbs.push({ n: it.n, title: it.title, img: shot.thumb });
           slidesSeen.add(`${it.deck}/${it.stop}`);
         },
-      });
+      };
+      const res = useStatic
+        ? await renderStatic<Shot>(compileSlideStates(staticDecks.filter((x) => x.id === d.id), { pick, look, idOf: targetId }), names, deps)
+          .then((r) => { for (const k of r.coldKeys) coldIds.add(k); return r; })
+        : await runFast<Shot>(mine, deps);
       rows.push(...res.rows); done += mine.length;
       for (const r of res.rows) {
         if (r.status === 'skipped') notes.push(`${d.title} ${r.stop + 1}.${r.beat + 1}: not taken (${r.code}): ${r.note}`);
@@ -146,12 +163,14 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   }
   const wallMs = clock.nowReal() - t0, secs = Math.round(wallMs / 100) / 10, sum = timingSummary(rows);
   files.push({ name: 'timing.csv', data: enc.encode(timingCsv(rows)) });
-  files.push({ name: 'timing-summary.txt', data: enc.encode(timingSummaryText(rows, steps, wallMs)) });
+  const warm = useStatic ? warmColdText(warmCold(rows, coldIds)) : [];
+  files.push({ name: 'timing-summary.txt', data: enc.encode(timingSummaryText(rows, steps, wallMs) + (warm.length ? `\n${warm.join('\n')}\n` : '')) });
   files.push({ name: 'log.txt', data: enc.encode(rows.map((r) => `${r.file} (${r.status}${r.code ? ` ${r.code}` : ''}, ${r.totalMs} ms)\n${r.log.map((l) => `  ${l}`).join('\n')}`).join('\n\n')) });
   files.push({ name: 'README.txt', data: enc.encode([
     'Portal pressure simulator: slides taken on the snapshot method',
     ...(ui.about ? [ui.about] : []), `Build: ${build}`, `Made: ${stampTime(at)} on ${innerWidth}x${innerHeight} at ${devicePixelRatio}x; the pictures are ${shape.w}x${shape.h} px`,
     countWords(files.filter((f) => f.name.endsWith('.jpg')).length, slidesSeen.size, decksSeen.size) + `${stopped ? ' (stopped early)' : ''}${pick ? ` (picked slides: ${pickWords([...pick])})` : ''}`,
+    ...warm,
     `Took ${secs} s (real time, the page's own clock run ${SPEED} times faster): ${sum.taken} taken, ${sum.skipped} not taken (a moving figure), ${sum.failed} failed.`,
     `Per picture, real ms: median ${sum.medianMs}, 90th percentile ${sum.p90Ms}; on average ${sum.meanPrepareMs} reaching the slide`,
     `and drawing the figure once, ${sum.meanDrawMs} drawing the screen into the picture.`,

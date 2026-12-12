@@ -10,6 +10,7 @@ import {
 } from './view.ts';
 import { createWheelGlide, isPadWheel } from './wheel-glide.ts';
 import { TAP_SLOP_TOUCH, TAP_SLOP_MOUSE, DOUBLE_TAP_MS, DOUBLE_TAP_PX, HOLD_MS, claimPointer, releasePointer, isFinger, TURN_HOME_MS as HOME_AFTER_MS } from '../../ui/surface/gesture.ts';
+import { clock } from '../../clock/frame.ts';
 /** The figure's name in the gesture table's claims: a finger it zooms with (the double tap's hold-and-slide, a pinch) is no other recogniser's (07 interactions I-09). */
 export const FIGURE_CLAIM = 'figure';
 
@@ -248,7 +249,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     let last = env.now();
     const step = (now: number) => {
       orbitId = 0;
-      const dt = Math.min(34, now - last); last = now;
+      const dt = Math.min(clock.hitchCap(34), now - last); last = now;
       v *= Math.pow(FLICK.decay, dt);
       const o = host.orbit() + v * dt;
       host.setOrbit(o);

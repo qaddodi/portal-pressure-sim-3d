@@ -7,6 +7,7 @@ import type { PicturePixels } from './mip-chain.ts';
 import { bytesTexture, layIn, sendAhead, stepUpload, type TextureUploader } from '../materials/warm.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { triEase, type StainKind } from './trichrome.ts';
+import { clock } from '../../clock/frame.ts';
 
 /** The plate shader's window uniforms (plate.ts): the window on top (uStrD, mapD, uDet, uDetT) and the one under it (uStrD0, mapD0, uDet0, uDetT0) that a new window of the same strands
  *  crosses over, so a pan never takes the fine fibres away and back (Mohammad, 4 Dec 2026: "it happens when i pan to a new location while zoomed in in the lobule; only the perisinusoidal
@@ -55,7 +56,7 @@ export class StrandDetail {
 
   /** One frame. True while a window fades or a new one is being painted (another frame is wanted). */
   step(f: DetailFrame): boolean {
-    const dt = this.lastNow < 0 ? 0 : Math.min(100, f.now - this.lastNow); this.lastNow = f.now;
+    const dt = this.lastNow < 0 ? 0 : Math.min(clock.hitchCap(100), f.now - this.lastNow); this.lastNow = f.now;
     // (a window being sent: this frame's share of it, and it waits on top only once the GPU has all of it)
     // (the frame it is all there asks for the next too, as the worker's answer did: the window goes on top and fades in from there)
     const sendingMore = !!this.sending?.up && stepUpload(this.sending.up), sentNow = !!this.sending && !sendingMore;

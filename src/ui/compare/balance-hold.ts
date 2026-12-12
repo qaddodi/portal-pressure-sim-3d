@@ -7,7 +7,7 @@ export function balanceHold({ tau = 6000, band = 100, hold = 1500 } = {}) {
   return {
     step(raw: number, now: number): number | null {
       if (!Number.isFinite(raw)) raw = 0;
-      avg = avg == null ? raw : avg + (raw - avg) * (1 - Math.exp(-Math.min(Math.max(now - t, 0), 2000) / tau));
+      avg = avg == null ? raw : avg + (raw - avg) * (1 - Math.exp(-Math.min(Math.max(now - t, 0), clock.hitchCap(2000)) / tau));
       t = now;
       if (shown != null && (Math.abs(avg - shown) <= band || now < next)) return null;
       const b = Math.round(avg / 100) * 100 || 0;

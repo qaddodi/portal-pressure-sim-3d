@@ -1,5 +1,6 @@
 // What the fluid balance card reads from the 3D engine (2D: tool-fluid.js pin(fp) / update(fr) / paintForces). Pure: the card hands in the slide's fingerprint, the live frame and the patient's params.
 import { fluidDay, fluidOf, pinnedForces, sinusoidForces, type Fluid, type Forces } from './model.ts';
+import { clock } from '../../../clock/frame.ts';
 
 export interface FluidParams { albumin?: number; cirrhosis?: number; fenestrae?: number; diuretics?: unknown }
 /** `gen` counts the engine's replacements of the model (a patient, a restore), `jump` marks the frame the model jumped on (engine protocol): nothing eased may blend across either. */
@@ -29,7 +30,7 @@ export class ForcesAverage {
   next(raw: Forces, now: number, epoch?: number): Forces {
     if (epoch !== undefined && this.epoch !== undefined && epoch !== this.epoch) this.avg = null;
     if (epoch !== undefined) this.epoch = epoch;
-    const k = this.avg ? 1 - Math.exp(-Math.min(1, (now - this.at) / 1000) / 3) : 1, a = this.avg;
+    const k = this.avg ? 1 - Math.exp(-Math.min(clock.hitchCap(1000) / 1000, (now - this.at) / 1000) / 3) : 1, a = this.avg;
     this.at = now;
     if (!a) { this.avg = raw; return raw; }
     const e = (x: number, y: number) => x + k * (y - x), en = (x: number | null, y: number | null) => (x == null || y == null ? y : e(x, y));

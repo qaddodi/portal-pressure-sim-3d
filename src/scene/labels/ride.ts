@@ -504,3 +504,12 @@ export class SolveJob<T> {
     return null;
   }
 }
+
+// Snapshot slides must solve from the final scene, independently of where the last slide left its labels.
+export let placementPass = 0;
+let nextPass = 0;
+export function freshPlacement(): () => void {
+  const pass = ++nextPass;
+  placementPass = pass;
+  return () => { if (placementPass === pass) placementPass = 0; };
+}

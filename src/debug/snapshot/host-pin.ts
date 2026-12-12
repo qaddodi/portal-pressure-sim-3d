@@ -9,6 +9,7 @@ import { engine, latest, live } from '../../engine/index.ts';
 import { clock } from '../../clock/frame.ts';
 import type { ToWorker } from '../../engine/hales/host/protocol.d.ts';
 import { afterReal, note, whenTags } from './host-lib.ts';
+import { SnapshotError } from './types.ts';
 import type { Req } from './coordinator.ts';
 
 /** What the page sent that leaves the live model somewhere other than one saved state: a new patient, new settings, an action, days, a step or a settle. */
@@ -54,6 +55,7 @@ export async function pinModel(r: Req): Promise<string> {
   const c = engine();
   // (sent past the tap: putting the same state back is not a move of the model)
   const raw = Object.getPrototypeOf(c).send.bind(c) as (m: ToWorker) => void;
+  const before = live.frame?.gen;
   raw({ type: 'restore', snap });
   for (const m of after) raw(m);
   raw({ type: 'run', running: false });
@@ -63,14 +65,20 @@ export async function pinModel(r: Req): Promise<string> {
   note('model moment: the worker answered');
   if (!r.live()) return '';
   const t = snap.t!;
+  // A different slide can have the same time. restore increments the worker's generation.
+  const ready = () => {
+    const f = live.frame;
+    return !!f && latest.frame === f && f.gen !== before && f.running === false && Math.abs(f.t - t) < 1e-9;
+  };
   let cancel = (): void => {};
-  await Promise.race([
-    whenTags(r, () => !!live.frame && latest.frame === live.frame && live.frame.running === false && Math.abs(live.frame.t - t) < 1e-9, () => { clock.invalidate('snapshot-pin', { draws: 'dom' }); }),
-    new Promise<void>((ok) => { cancel = afterReal(5000, ok); r.onEnd(cancel); }),
-  ]);
-  cancel();
-  const f = live.frame;
-  if (!f || Math.abs(f.t - t) >= 1e-9) { note(`model moment: the restore of t=${t} s was sent, the page holds t=${f?.t ?? 'none'}`); return ''; }
+  try {
+    await Promise.race([
+      whenTags(r, ready, () => { clock.invalidate('snapshot-pin', { draws: 'dom' }); }),
+      new Promise<void>((ok) => { cancel = afterReal(5000, ok); r.onEnd(cancel); }),
+    ]);
+  } finally { cancel(); }
+  if (!r.live()) return '';
+  if (!ready()) throw new SnapshotError('pin-unconfirmed', 'model', `No new paused live frame confirmed the restore at t=${t}`);
   pinned = snap;
   note(`model moment: the slide's saved state put back, paused at t=${t.toFixed(3)} s`);
   return `pinned at ${t.toFixed(3)} s`;

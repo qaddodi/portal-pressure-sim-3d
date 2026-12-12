@@ -355,10 +355,6 @@ export function createClock(env: Env) {
     get scale() { return scale; },
     /** A stalled-frame cap in page ms: `realMs` (what a stall may count for at 1x) times the speed, so the audit's 20x does not make every glide take twenty times the frames (a frame of 100 ms real is 2000 ms of page time, which the 50 ms and 64 ms caps cut to 1/40 of it). */
     hitchCap,
-    /** The ms of motion a system takes for the time since it last ran at page time `last` (16 for its first frame), at most `capMs` of REAL time (100 for the scene's own steps): the one stall rule
-     *  as an animator that keeps its own last time reads it. A literal `Math.min(100, now - last)` is page time, which at the snapshot's 100x capped every frame at 1/100 of the motion the
-     *  frame really had: the disease, the organs, the procedures and the probes took hundreds of frames to finish an ease of a second. */
-    motionSince(now: number, last: number, capMs = 100): number { return last < 0 ? 16 : Math.min(hitchCap(capMs), Math.max(0, now - last)); },
     /** Motion time at page time `t` (default now): page time with every stall cut to the one stall rule's MOTION_HITCH_MS, so a timed move that reads its progress as
      *  `motionAt(now) - motionAt(start)` pauses where it stood across a stall, as `f.motionDt` does, instead of jumping (review A8-02). Off the clock's frames (a node test
      *  turning time by hand) it is page time itself. */
