@@ -29,7 +29,11 @@ difference, and the failure reason of a target that was not taken). Never upload
 `prepare` is refused as `busy`). A request walks the phases in order, each with its own deadline: **reset** (close what the target does not want), **model** (the patient through the app's own load;
 the worker confirms the pause), **ui** (look, view, the Tests card, the orbit; for a slide the talk is opened or walked to), **settle** (nothing is arriving: camera, cards, fonts, labels, the
 painted chips against the names' keep-out list), **commit** (one figure draw that belongs to the request, then the labels' pass after it), then a **quiet** wait (the clock sleeps and no draw
-comes for 700 ms). A late answer from an old phase finds its request gone and changes nothing.
+comes for 24 ms).
+
+**Time (12 Dec).** A body or slide request runs the page's own time 200 times faster (`fastClock`, host-lib.ts: clock scale, skip mode, CSS transitions at 1 ms, finite Web Animations finished),
+so every glide, fade and page timer lands within a frame. Every wait is on an event (the clock's frame, the loop going to sleep, a card's DOM change, the worker's answer) or a real
+deadline, never a fixed pause. The microscopy views keep their own pace. A late answer from an old phase finds its request gone and changes nothing.
 
 The ticket carries the draw count and four keys (render, model, layout, view and patient). `verify` after the screenshot compares all of them; any change, including one more figure draw,
 means the picture is not written.

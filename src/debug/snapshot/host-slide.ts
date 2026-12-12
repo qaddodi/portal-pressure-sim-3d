@@ -7,9 +7,9 @@ import { talkId, talkOn } from '../../state/deck.ts';
 import { startTalk, leaveTalk } from '../../ui/shell/talk.ts';
 import { loadBuiltin } from '../../decks/registry.ts';
 import { stopsOf } from '../../ui/deck/presenter-machine.ts';
-import { stillPage, sleep, until, deckKit } from '../../ui/debug/audit/capture-settle.ts';
+import { sleep, deckKit } from '../../ui/debug/audit/capture-settle.ts';
 import { needsBackJump } from '../../ui/debug/audit/capture-jump.ts';
-import { pausedForSure } from './host-lib.ts';
+import { pausedForSure, stillNow, untilReal, cardsTurn } from './host-lib.ts';
 import { pinModel } from './host-pin.ts';
 import { MOVING_TOOLS } from './targets.ts';
 import { SnapshotError, type SlideTarget, type Ticket } from './types.ts';
@@ -17,7 +17,6 @@ import type { Req } from './coordinator.ts';
 import type { Deck, Slide } from '../../decks/schema.ts';
 
 
-const real = (ms: number): number => ms;
 const talkUp = (deck: string): boolean => talkId() === deck && useUi.getState().stops.length > 0 && !!document.querySelector('.dk-card[data-phase="in"]');
 
 /** The talk and the slide the target names, or a SnapshotError naming what is missing. */
@@ -45,7 +44,8 @@ export async function acceptSlide(t: SlideTarget): Promise<void> {
 const cardsText = (): string => [...document.querySelectorAll<HTMLElement>('.dk-card[data-card]:not([data-phase="out"])')]
   .map((e) => `[${e.getAttribute('data-card')}] ${(e.innerText || '').replace(/\s+/g, ' ').trim()}`).join(' | ');
 
-const still = (r: Req) => async (): Promise<string> => (await stillPage(real, false, false, { ...deckKit, stop: () => !r.live() })).moving;
+// (looked at every frame or every few real ms until nothing arrives, at the request's fast page time: stillPage's fixed 60 ms, 15 ms and 30 ms pauses before 12 Dec)
+const still = (r: Req) => (): Promise<string> => stillNow(r, { ...deckKit, stop: () => !r.live() });
 
 /** Opens the talk at the slide (or goes to it when the talk is open), then presses to the beat. */
 export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
@@ -55,7 +55,7 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
     if (talkOn()) { leaveTalk(); await sleep(300); }
     // (a link's way in: the talk opens at the slide itself, with its first beat as a person meets it)
     if (!startTalk(deck.id, 0, t.slide)) throw new SnapshotError('load-refused', 'model', `the talk ${t.slide} would not open`);
-    await until(() => talkUp(deck.id) && !document.documentElement.classList.contains('pz-covered'), 90000);
+    await untilReal(r, () => talkUp(deck.id) && !document.documentElement.classList.contains('pz-covered'), 90000);
     if (!r.live()) return;
     if (!talkUp(deck.id)) throw new SnapshotError('talk-not-up', 'model', `the talk ${deck.id} showed no card in 90 s`);
   }
@@ -65,17 +65,23 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
     const stops = ui().stops.length;
     if (wantBeat === 0 && stop > 0) ui().go(stop - 1);
     else if (needsBackJump(ui().pos.stop, stop, stops)) ui().go(stops - 1);
+    // (the press has reached the page once the cards change: 100 ms of page time before 12 Dec)
+    const turned = cardsTurn(r);
     ui().go(stop);
-    await sleep(100);
+    await turned;
   } else if (wantBeat === 0 && ui().pos.beat !== 0 && stop > 0) {
-    ui().go(stop - 1); await sleep(100); ui().go(stop);
+    const turned = cardsTurn(r);
+    ui().go(stop - 1); await sleep(16); ui().go(stop);
+    await turned;
   }
   if (!r.live()) return;
   await still(r)();
   // the beats: Next and Back as a person presses them, each waited for
   for (let n = 0; n < 40 && r.live() && wantBeat !== null && ui().pos.stop === stop && ui().pos.beat !== wantBeat; n++) {
+    const turned = cardsTurn(r);
     const moved = ui().move(ui().pos.beat < wantBeat ? 'next' : 'back');
     if (!moved) break;
+    await turned;
     await still(r)();
   }
   if (!r.live()) return;

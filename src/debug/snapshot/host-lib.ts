@@ -6,6 +6,8 @@ import { cel } from '../../scene/api.ts';
 import { chromeClaims } from '../../scene/labels/chrome-claims.ts';
 import { readUiWalls } from '../../scene/circuit/ui-walls.ts';
 import { readStyle, readRect } from '../../ui/layout-snap.ts';
+import { arriving, readingsNow, type SettleKit } from '../../ui/debug/audit/capture-settle.ts';
+import { skipAnimations, finishAnimations } from '../../ui/debug/audit/speed.ts';
 import { SnapshotError } from './types.ts';
 import type { Req } from './coordinator.ts';
 
@@ -13,8 +15,85 @@ export const afterReal = (ms: number, fn: () => void): (() => void) => { const i
 /** The longest the clock may keep asking for frames after the draw before the state is called not still, ms of real time. */
 export const QUIET_MS = 40000;
 /** How long the loop must stay asleep, with no draw, before the state is taken as still (a late font or label pass starts within this). */
-// (700 before 12 Dec: the settle pass now waits for the loop to sleep with the figure not drawn, so a late start shows there; the ticket's check after the picture catches any draw or move)
-export const QUIET_HOLD_MS = 250;
+// (700, then 250 before 12 Dec: with the page's time run fast (fastClock) any page timer of up to SPEED x 16 ms fires within one 16 ms real tick, so a late label pass or a chip's claim
+//  starts within this; the ticket's check after the picture still catches any draw or move)
+export const QUIET_HOLD_MS = 24;
+/** How fast the page's own time runs while a snapshot request holds the page (body and slide targets, not the microscopy builds). Every glide, fade, tween and page timer reads the
+ *  clock, so at this speed a 16 ms real frame is 3.2 s of page time: with skip mode (SKIP_CHUNK steps) every ease of the app lands inside one frame, where at 1x each ran its own
+ *  length in real time (a camera glide, a card glide: the 1.8 to 4.4 s model phase of the 12 Dec run). */
+export const SPEED = 200;
+
+/** Runs the page's time at SPEED with skip mode, CSS transitions at 1 ms and every finite Web Animation finished as it starts, until the request ends. */
+export function fastClock(r: Req): void {
+  clock.setScale(SPEED);
+  clock.setSkip(true);
+  const css = skipAnimations(document);
+  const tick = clock.every(() => { finishAnimations(document); }, 16, 'snapshot-finish-css');
+  r.onEnd(() => { clock.cancel(tick); css(); clock.setSkip(false); clock.setScale(1); });
+}
+
+/** The next moment worth looking: the next frame's tags phase while the loop runs, else a few real ms (a worker's answer, a fetch, a React commit arrive with no frame). */
+export function beat(r: Req, idleMs = 4): Promise<void> {
+  return new Promise((ok) => {
+    let done = false;
+    const go = (): void => { if (done) return; done = true; off(); cancel(); ok(); };
+    const off = clock.on('tags', go, 100, { name: 'snapshot-beat' });
+    const cancel = afterReal(clock.awake ? 50 : idleMs, go);
+    r.onEnd(go);
+  });
+}
+/** Real milliseconds, never scaled by the request's fast page time. */
+export const sleepReal = (ms: number): Promise<void> => new Promise((ok) => { afterReal(ms, ok); });
+/** Until `cond()` holds, looked at every beat, at most `ms` of REAL time (a talk's chunks are fetched in real time, whatever the page's clock says). */
+export async function untilReal(r: Req, cond: () => boolean, ms: number): Promise<void> {
+  const t0 = clock.nowReal();
+  while (r.live() && !cond() && clock.nowReal() - t0 < ms) await beat(r);
+}
+/** Until the clock's loop sleeps (no hold, no ask left), on the clock's own word (onAwake), at most `ms` of real time. */
+export function asleep(r: Req, ms: number): Promise<void> {
+  return new Promise((ok) => {
+    if (!clock.awake) { ok(); return; }
+    let done = false;
+    const go = (): void => { if (done) return; done = true; off(); cancel(); ok(); };
+    const off = clock.onAwake((on) => { if (!on) go(); });
+    const cancel = afterReal(ms, go);
+    r.onEnd(go);
+  });
+}
+/** Resolves at the first change the cards make (a card mounted or gone, a card's phase, a line added), or after `ms` of real time: a press has reached the page only once React has
+ *  committed it, and the still check before that would judge the slide before as still. */
+export function cardsTurn(r: Req, ms = 250): Promise<void> {
+  return new Promise((ok) => {
+    let done = false;
+    const go = (): void => { if (done) return; done = true; mo.disconnect(); cancel(); ok(); };
+    const mo = new MutationObserver((list) => {
+      for (const m of list) {
+        const el = m.target instanceof Element ? m.target : m.target.parentElement;
+        if (el?.closest('.dk-card, .dk-plate, .dk-layer, [data-card]') || m.attributeName === 'data-phase') { go(); return; }
+      }
+    });
+    mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-phase', 'data-card'] });
+    const cancel = afterReal(ms, go);
+    r.onEnd(go);
+  });
+}
+/** The page is still: nothing is arriving (the audit's own list: camera, motion holds, cards leaving, fonts, readings not in, charts, menus, the figure behind the slide) and the cards'
+ *  readings are the same at two beats running. Looked at every frame or every few real ms, never on a fixed wait; at most `ms` of real time. Returns '' when still, else what moved. */
+export async function stillNow(r: Req, kit: SettleKit, ms = 12000): Promise<string> {
+  const t0 = clock.nowReal();
+  let prev = readingsNow(), calm = 0, why = '';
+  while (r.live() && !kit.stop?.()) {
+    await beat(r);
+    why = arriving(true, true, 99, kit) || kit.extra?.() || '';
+    const now = readingsNow();
+    if (!why && now !== prev) why = 'a reading on a card changed';
+    prev = now;
+    calm = why ? 0 : calm + 1;
+    if (calm >= 2) return '';
+    if (clock.nowReal() - t0 > ms) return why;
+  }
+  return r.live() ? why : 'cancelled';
+}
 export const q = (n: number, k = 4): string => (Number.isFinite(n) ? n.toFixed(k) : 'nan');
 export const boxKey = (b: { x0: number; y0: number; x1: number; y1: number }): string => `${Math.round(b.x0)},${Math.round(b.y0)},${Math.round(b.x1)},${Math.round(b.y1)}`;
 /** The chips painted now that the figure's words are not keeping off (the claims are read 260 ms after a change and can be of a chip still gliding), and the names still fading in or out. */
@@ -57,7 +136,8 @@ export async function pausedForSure(r: Req, waitMs = 0): Promise<void> {
   let a = await engine().request<{ type: 'perfStats'; reqId: number; running: boolean; morph: boolean; lapse: string }>({ type: 'perfStats' });
   // (a slide's procedure or morph ends in the worker's own time: asked again until it has, within `waitMs`)
   while (r.live() && (a.running || a.morph || a.lapse) && clock.nowReal() - t0 < waitMs) {
-    await new Promise<void>((ok) => { r.onEnd(afterReal(400, ok)); });
+    // (asked again at once: the answer itself is the wait, a round trip to the worker; 400 ms of real time between asks before 12 Dec)
+    await sleepReal(4);
     play(false);
     a = await engine().request<{ type: 'perfStats'; reqId: number; running: boolean; morph: boolean; lapse: string }>({ type: 'perfStats' });
   }

@@ -17,7 +17,7 @@ import { play } from '../../ui/shell/transport.ts';
 import { useSettings } from '../../state/settings.ts';
 import { useBlood } from '../../scene/blood/options.ts';
 import { cel, sceneApi } from '../../scene/api.ts';
-import { stillPage, sleep, until, type SettleKit } from '../../ui/debug/audit/capture-settle.ts';
+import { sleep, type SettleKit } from '../../ui/debug/audit/capture-settle.ts';
 import { parkBackground } from '../../clock/idle.ts';
 import { chromeClaims } from '../../scene/labels/chrome-claims.ts';
 import { readUiWalls } from '../../scene/circuit/ui-walls.ts';
@@ -25,17 +25,19 @@ import { lookCapture } from '../look-hook.ts';
 import { readRect, readMetric } from '../../ui/layout-snap.ts';
 import type { LookChoice } from '../../looks/looks.ts';
 import { SnapshotError, isSlide, isMicro, isBody, type AnyTarget, type Facts, type Target } from './types.ts';
-import { traceStart, note, awakeWhy, needContext, afterReal, QUIET_MS, QUIET_HOLD_MS, q, boxKey, staleWalls, labelLevels, labelsMoved, canvasOf, whenTags, pausedForSure } from './host-lib.ts';
+import { traceStart, note, awakeWhy, needContext, afterReal, QUIET_MS, QUIET_HOLD_MS, q, boxKey, staleWalls, labelLevels, labelsMoved, canvasOf, whenTags, pausedForSure,
+  fastClock, untilReal, asleep, stillNow, sleepReal } from './host-lib.ts';
 import { acceptSlide, modelSlide, finishSlide } from './host-slide.ts';
 import { pageKeys, pageFacts } from './host-keys.ts';
 import { showMicro, finishMicro, microDeadline, MICRO_QUIET_MS } from './host-micro.ts';
 import { tapEngine, pinModel, modelMoves } from './host-pin.ts';
 import type { Host, Keys, Req } from './coordinator.ts';
 
-/** The longest a settle pass waits for the clock's loop to sleep with the figure not drawn (frames then cost the page's own work only), ms of page time. */
+/** The longest a settle pass waits for the clock's loop to sleep with the figure not drawn (frames then cost the page's own work only), ms of REAL time. */
 const SLEEP_WAIT_MS = 8000;
-/** The real pause after the loop sleeps before the names are read again (a late label pass, a chip's claim, starts within it). */
-const LOOK_MS = 80;
+/** The real pause after the loop sleeps before the names are read again (a late label pass, a chip's claim, starts within it: at the request's fast page time any page timer
+ *  fires within one 16 ms tick). 300 ms a look, then 80, before 12 Dec. */
+const LOOK_MS = 20;
 /** How long the figure's drawing stays held back after a request ends, ms of real time: the runner's next request comes within it (a batch draws nothing between two shots); a page left
  *  alone gets its drawing back. */
 const DRAW_BACK_MS = 3000;
@@ -81,6 +83,8 @@ export function createAppHost(): Host {
       tapEngine();
       // (the micro views make their parts and plates over many frames that the view needs drawn: their drawing is not held back)
       if (!isMicro(t)) holdDrawing(r); else { drawBack(); clock.setDrawing(true); }
+      // (the page's time runs fast for the request: every ease lands in a frame instead of taking its own length in real time; the microscopy builds keep their own pace)
+      if (!isMicro(t)) fastClock(r);
       if (!isSlide(t)) r.onEnd(parkBackground());
       const run = await import('../../ui/case/run.ts');
       if (talkOn() && !isSlide(t)) { leaveTalk(); await sleep(300); }
@@ -158,7 +162,7 @@ export function createAppHost(): Host {
       // (finite transitions: the clock's own skip mode counts a slow frame's real time as motion, so a glide lands in the frame that is drawn instead of in dozens of them. Held from here to the end
       //  of the settle wait only; every request's end puts it back. The stall rule stays as it is for every person's page.)
       clock.setSkip(true); r.onEnd(() => { clock.setSkip(false); });
-      await until(() => useShell.getState().view === t.view, 8000);
+      await untilReal(r, () => useShell.getState().view === t.view, 8000);
       if (!r.live()) return;
       if (useShell.getState().view !== t.view) throw new SnapshotError('view-refused', 'ui', `the page stayed on ${useShell.getState().view}`);
       clock.invalidate('snapshot-ui');
@@ -175,10 +179,10 @@ export function createAppHost(): Host {
         };
       // (a second pass: the figure is not drawn again until this pass's own commit; a micro view keeps drawing, its plates come in by frames)
       if (!isMicro(t)) clock.setDrawing(false);
-      await until(() => !document.querySelector('.sh-waitcue'), 30000);
+      await untilReal(r, () => !document.querySelector('.sh-waitcue'), 30000);
       clock.setSkip(true);   // (the moves that finish in frames, not in clock time, are finished by the quiet wait below, which puts it back)
-      const s = await stillPage((ms) => ms, false, false, kit);
-      if (!r.live() || s.moving) return r.live() ? s.moving : 'cancelled';
+      const moving = await stillNow(r, kit);
+      if (!r.live() || moving) return r.live() ? moving : 'cancelled';
       cel.finishFlow();   // (the flow marks' own easing: finished in the next frame, not over dozens of slow ones)
       // The names keep off what is painted: the keep-out boxes were read once, a quarter second after the last change, and a chip still gliding then stays claimed where it was
       // (the zoom pill after the Tests card shuts took "Small bowel" with it). Read again until the claims are the painted chips and no name is half faded.
@@ -186,14 +190,14 @@ export function createAppHost(): Host {
       let before = labelLevels(), moved = 0;
       for (let i = 0; i < 14 && r.live(); i++) {
         if (staleWalls().length) chromeClaims.reread();
-        await until(() => !clock.awake, SLEEP_WAIT_MS);
-        await sleep(LOOK_MS);
+        await asleep(r, SLEEP_WAIT_MS);
+        await sleepReal(LOOK_MS);
         const now = labelLevels();
         moved = labelsMoved(before, now); before = now;
         if (!staleWalls().length && moved === 0) {
           // THE QUIET BEFORE THE DRAW: everything the scene still eases (the flow's pause, a patient's colours, the reveal) is let run out HERE, with the figure not drawn, so the one draw of
           // the commit is of the landed picture. Before, these ran after the commit with the drawing on: 5 to 12 draws of 0.5 to 1.5 s each in the quiet wait (12 Dec run, varices-burst 7.3 s).
-          await until(() => !clock.awake, SLEEP_WAIT_MS);
+          await asleep(r, SLEEP_WAIT_MS);
           if (clock.awake && cel.movingSystems.length && !clock.stats().holds.length) {
             throw new SnapshotError('perpetual-motion', 'settle', `${awakeWhy()}: the figure has a part that never comes to rest, so a still of it is one moment of a loop`);
           }
@@ -219,7 +223,8 @@ export function createAppHost(): Host {
     },
 
     quiet(r) {
-      // Nothing may be asking for a frame: the clock's loop is asleep (it sleeps when no hold and no ask is left). Checked every 40 ms for at most QUIET_MS; a draw in that time, or a loop that never
+      // Nothing may be asking for a frame: the clock's loop is asleep (it sleeps when no hold and no ask is left). Looked at when the loop sleeps, for at most QUIET_MS;
+      // a draw in that time, or a loop that never
       // sleeps (flow marks going round: chevrons on), is a state that is not still, and says which holds kept it up.
       const d0 = lookCapture.draws;
       return new Promise<boolean>((ok0, no0) => {
@@ -240,7 +245,10 @@ export function createAppHost(): Host {
             return;
           }
           if (!noted) { noted = true; note(`quiet: ${awakeWhy()}`); }
-          cancel = afterReal(40, look); r.onEnd(cancel);
+          // (looked at again the moment the loop goes to sleep, on the clock's own word, or at the limit: a 40 ms poll before 12 Dec)
+          const off = clock.onAwake((on) => { if (!on) { off(); stop(); look(); } });
+          const stop = afterReal(Math.max(1, limit - (clock.nowReal() - t0) + 1), () => { off(); look(); });
+          cancel = () => { off(); stop(); }; r.onEnd(cancel);
         };
         look();
       });
