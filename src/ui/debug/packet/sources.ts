@@ -14,7 +14,7 @@ import { useShell } from '../../shell/store.ts';
 import { figureSwitches } from '../../shell/figure-switch.ts';
 import { useSettings } from '../../../state/settings.ts';
 import { readerList } from '../core/registry.copied.js';
-import { buildLabel } from '../../shell/build-pill.ts';
+import { buildInfo } from '../build-info.ts';
 import { intentLog } from '../../../scene/intent-log.ts';
 import { shaderFailures } from '../../../debug/shader-fail.ts';
 
@@ -38,12 +38,7 @@ export function screenNow(detail: 'summary' | 'full' = 'summary'): Record<string
 }
 export { screenText, readerList };
 
-export function buildInfo(): { release: string; badge: string; commit: string } {
-  const build = String(import.meta.env.VITE_BUILD ?? 'dev');
-  const label = buildLabel(import.meta.env.VITE_BUILD as string | undefined);
-  const badge = document.getElementById('preview-badge')?.textContent?.replace(/\s+/g, ' ').trim() || (label ? `PREVIEW · ${label}` : 'Live site');
-  return { release: build, badge, commit: /^[0-9a-f]{7,40}$/.test(build) ? build : (label.match(/[0-9a-f]{7,40}/)?.[0] ?? '') };
-}
+export { buildInfo };   // (its own light file: the self-test's outer page reads it and must not pull the whole app in with this one)
 
 export function deviceInfo(): Record<string, unknown> {
   const app = appSnapshot();

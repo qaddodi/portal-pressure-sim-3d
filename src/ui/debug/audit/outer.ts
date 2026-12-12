@@ -6,7 +6,7 @@ import { flagValue, queryWithout, searchNow } from '../flags.ts';
 import { speedOf } from './speed.ts';
 import { renderText, renderJson, type Bundle, type AuditData } from './report.ts';
 import type { Msg } from './page.ts';
-import { buildInfo } from '../packet/sources.ts';
+import { buildInfo } from '../build-info.ts';
 import { pace, combine, sequenceOn } from './progress.ts';
 
 import { clock, type TimerId } from '../../../clock/frame.ts';

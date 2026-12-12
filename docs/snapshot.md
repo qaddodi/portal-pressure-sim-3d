@@ -90,3 +90,31 @@ page-side ones (late font, missing asset, context loss) are driven by `scripts/s
 ## Benchmarks and limits
 
 Filled in by the last run of `--benchmark` (README section below).
+
+## Static method: audit without the app (12 Dec, part 4)
+
+His rule: `?audit` shows only the menu and the progress bars. What each page loads before Capture is pressed (read from the static import graph, `tests/audit-outer-light.test.ts`):
+
+- **`?audit` / `?audit=frames` (a Mac, or `pointer: fine`): the outer page.** `entry.ts` opens it before `main.tsx` is fetched, so no app boots and no engine worker starts (the app
+  runs only inside the frames, on Start or Capture).
+  It was still parsing 604 modules (440 of the 3D scene, 30 of the engine) because `outer.ts` read `buildInfo` from `packet/sources.ts`, which imports the scene, the engine, the
+  stores and the watch tools. `buildInfo` is now
+  its own file (`src/ui/debug/build-info.ts`, which `sources.ts` re-exports): the outer page's static graph is 27 modules, none of them the app. Proven by reading and the node
+  test; the page itself was not opened.
+- **The Capture controls** (`capture-outer.ts`, the deck and case lists) are a chunk read in right after the menu is on the page. Its graph is still 374 modules (deck registry ->
+  `decks/hvpg.ts` -> `hp/lapse.ts` -> `engine/boot.ts`,
+  and `request/world.ts` -> `looks/looks.ts` -> `scene/lenses/pressure-ramp.ts`): it loads after the first paint, not before it. A deck list that needs no engine would need a light
+  index of the talks (id, title, slide count)
+  written at build time, and the pressure-ramp / look table split from the scene; not done, because it cannot be verified without opening the page.
+- **`?audit=here` (a touch screen, or `=here`): the whole app boots.** `entry.ts` starts the engine worker and fetches `main.tsx`; `start()` builds the scene, waits for fonts,
+  engine and baked skins, renders `<App/>` under the
+  splash, and only then `mountDebug()` imports `audit/page.ts`, whose menu is built on the live app (`loadAllDecks`, `builtinDecks`, `runHere`, the clock's drawing gate and a
+  curtain over the app). Nothing in that menu is
+  shown until all of this is done. Deferring it needs: (1) a menu shell for `here` in `entry.ts`'s `plain()` (same `plainPage()` and styles wait), built from the pieces that need
+  no app (status, bar, the Method and Speed
+  rows, the `what`/`picker` lists from a light talk index); (2) Capture and Run import `./main.tsx` on demand and then hand the same elements to `mountAudit` (so the curtain and
+  `hush()` run from the first draw);
+  (3) the `?audit=capture` and `=run` children keep today's path (they are the app in a frame). The risk is the stylesheet order `main.tsx` fixes by its first imports (`tests/css-
+  same-selector.test.ts`), which any
+  early import of `page.ts` (818 modules, the app inside) would break; hence the shell must not import it. A browser run is needed to see that the snapshot host still finds the
+  figure drawn after a late boot.
