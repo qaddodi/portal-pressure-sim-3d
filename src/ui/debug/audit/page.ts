@@ -1,5 +1,7 @@
 // ?audit, the page: the panel (Run, Stop, Copy, Copy JSON) on the app itself, for `?audit=here` (this screen) and for `?audit=run` (the app inside a frame, which starts at once and posts
 // its progress and its result to the outer page, outer.ts). Loaded only when the address asks (debug/mount.ts); nothing runs until a button, or the frame's start.
+import { raiseCurtain, type Curtain } from './curtain.ts';
+import { lookCapture } from '../../../debug/look-hook.ts';
 import { bootDigest } from '../../../boot/digest.ts';
 import { runAudit } from './run.ts';
 import { startBlockWatch } from '../../../boot/longtasks.ts';
@@ -79,6 +81,19 @@ export function mountAudit(mode: 'here' | 'run'): void {
   const out = document.createElement('pre'); out.hidden = true;
   const row = document.createElement('div');
   let stop = false, running = false, last: Bundle | null = null;
+  // THE MENU AND NOTHING ELSE (this screen only): an opaque cover over the app that takes every touch, and the live figure is never drawn (the clock's drawing gate), from the first figure draw the
+  // boot makes. The self-test below walks the live app and needs it seen and drawn, so it takes the cover down for its own run; a capture does not (its pictures are drawn off screen).
+  let cover: Curtain | null = null, hushed: (() => void) | null = null;
+  const hush = (): void => {
+    if (mode !== 'here') return;
+    cover ??= raiseCurtain();
+    hushed?.();
+    // (the gate goes on after the boot's first draw: the snapshot host waits for one draw before it calls the page ready)
+    if (lookCapture.draws > 0) { clock.setDrawing(false); return; }
+    const off = clock.on('tags', () => { if (lookCapture.draws > 0) { off(); hushed = null; clock.setDrawing(false); } }, 99, { name: 'audit-hush' });
+    hushed = off;
+  };
+  const unhush = (): void => { if (mode !== 'here') return; hushed?.(); hushed = null; cover?.down(); cover = null; clock.setDrawing(true); };
   // the speed of the walk, chosen here (an address's &speed=N is the starting choice): what each speed is good for is written under the list
   const nearest = (n: number) => SPEEDS.reduce((best, c) => (Math.abs(c.n - n) < Math.abs(best - n) ? c.n : best), SPEEDS[0]!.n);
   const hintOf = (n: number) => `Speed ${n}x: ${SPEEDS.find((x) => x.n === n)!.hint}`;
@@ -120,7 +135,7 @@ export function mountAudit(mode: 'here' | 'run'): void {
   };
   const go = async (depth: 'quick' | 'full') => {
     const saveSoFar = (d: AuditData) => { last = bundle([d], depth); if (mode === 'run') post({ audit: 'partial', data: d }); };
-    if (running) return; running = true; sel.disabled = true; setRunning(true); stop = false; capStop.hidden = false; capStop.disabled = false; out.hidden = true; status.textContent = 'Starting…'; startedAt = clock.now(); bar.value = 0; bar.hidden = false; pctLine.hidden = false; pctLine.textContent = 'counting the steps…';
+    if (running) return; running = true; unhush(); sel.disabled = true; setRunning(true); stop = false; capStop.hidden = false; capStop.disabled = false; out.hidden = true; status.textContent = 'Starting…'; startedAt = clock.now(); bar.value = 0; bar.hidden = false; pctLine.hidden = false; pctLine.textContent = 'counting the steps…';
     try {
       const data = await runHere(depth, { partial: saveSoFar, status: (s) => { status.textContent = s; }, stop: () => stop, step: (n, label, total) => { const pc = pace(n, total, startedAt, clock.now()); bar.value = pc.pct; pctLine.textContent = pc.text; if (mode === 'run') post({ audit: 'progress', n, label, total: pc.total }); } }, mode === 'here' ? speed : undefined);
       bar.value = 100; pctLine.textContent = pace(data.rows.length, data.rows.length, startedAt, clock.now(), true).text;
@@ -128,7 +143,7 @@ export function mountAudit(mode: 'here' | 'run'): void {
       out.textContent = renderText(last, { short: true }); out.hidden = false;
       status.textContent = `Done: ${data.rows.length} steps in ${Math.round(data.ms / 1000)} s${data.stopped ? ' (stopped early)' : ''}. Copy the report.`;
       if (mode === 'run') post({ audit: 'done', data });
-    } catch (e) { const why = String((e as Error)?.message ?? e); status.textContent = `The audit failed: ${why}`; if (mode === 'run') post({ audit: 'failed', why }); } finally { running = false; sel.disabled = false; capStop.hidden = true; setRunning(false); }
+    } catch (e) { const why = String((e as Error)?.message ?? e); status.textContent = `The audit failed: ${why}`; if (mode === 'run') post({ audit: 'failed', why }); } finally { running = false; hush(); sel.disabled = false; capStop.hidden = true; setRunning(false); }
   };
   // Capture all decks: every slide of every talk through the Capture pipeline, then one zip and a contact sheet per talk. The save buttons come when it ends (the share sheet needs a fresh tap).
   let cap: import('./capture-run.ts').RunResult | null = null;
@@ -176,7 +191,7 @@ export function mountAudit(mode: 'here' | 'run'): void {
       status.textContent = `${cap.stopped ? 'Stopped. ' : 'Done in ' + cap.secs + ' s. '}${take === 'cases' ? `${cap.shots} pictures from ${cap.cases} cases (${cap.caseStops} stops), one folder and one contact sheet a case, and a manifest.` : `${cap.shots} pictures from ${cap.decks} talks${take === 'both' ? ` and ${cap.cases} cases` : ''} (${cap.perSlide.waitMs + cap.perSlide.drawMs} ms a picture at ${cap.speed}x), one contact sheet per talk${take === 'both' ? ' and per case' : ''}.`} Choose Save.${cap.notes.length ? ` Notes: ${cap.notes.join('; ')}` : ''}`;
       saveRow.hidden = false;
       deliver.offer(opened, zipName, at, () => { void opened.saved(); });
-    } catch (e) { status.textContent = `Capture failed: ${String((e as Error)?.message ?? e)}`; } finally { running = false; capStop.hidden = true; setRunning(false); }
+    } catch (e) { status.textContent = `Capture failed: ${String((e as Error)?.message ?? e)}`; } finally { running = false; hush(); capStop.hidden = true; setRunning(false); }
   };
   saveRow.append(deliver.el);
   const sheets = document.createElement('button'); sheets.type = 'button'; sheets.textContent = 'Share contact sheets';
@@ -199,6 +214,7 @@ export function mountAudit(mode: 'here' | 'run'): void {
     root.append(head, status, bar, pctLine, row, saveRow, out);
   }
   document.body.append(root);
+  hush();
   attach('audit', { run: (d: 'quick' | 'full' = 'full') => go(d), text: () => (last ? renderText(last) : ''), json: () => (last ? renderJson(last) : ''), stop: () => { stop = true; } });
   if (mode === 'run') {
     post({ audit: 'hello' });

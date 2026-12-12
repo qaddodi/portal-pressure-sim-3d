@@ -5,6 +5,7 @@
 // (use `&fast=0` for the walk that takes them), the title and check stops, and a slide whose figure or instrument is a moving trace (the tool refuses them: no still of one is true).
 // While it runs the screen shows only the audit's own panel: a curtain covers the app, the live view is never drawn (the host's `liveDraw: false`, the drawing gate held to the end), and the
 // only figure draw a picture costs is the capture's own, in the task it is read (figure-shot.ts). Every step of every picture is timed (timing.csv, timing-summary.txt).
+import { raiseCurtain } from './curtain.ts';
 import { builtinDecks } from '../../../decks/registry.ts';
 import { loadAllDecks } from '../page/live.ts';
 import { stopsOf } from '../../deck/presenter-machine.ts';
@@ -27,19 +28,6 @@ import type { AllUi, AllResult } from './capture-all.ts';
 
 /** The page's own first figure draw is waited for this long (real ms) before the snapshot host is called unavailable (no GPU: the layout-only page never draws). */
 const READY_MS = 60000;
-
-/** The curtain: nothing of the app is on the screen while the capture runs, only the audit's own panel (above it) and, in a frame with no panel, one line of status. Returns its two hands. */
-function raiseCurtain(): { say(t: string): void; down(): void } {
-  const top = '2147483000', au = document.getElementById('au-root'), el = document.createElement('div'), text = document.createElement('div');
-  el.id = 'capture-curtain'; el.setAttribute('data-capture-skip', ''); el.setAttribute('data-debug', '');
-  el.style.cssText = `position:fixed;inset:0;z-index:${top};background:#0f0f12;color:#efefef;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;`
-    + 'font:500 15px/1.4 system-ui,-apple-system,sans-serif;text-align:center';
-  if (!au) el.append(text);
-  document.body.append(el);
-  const z0 = au?.style.zIndex ?? '';
-  if (au) au.style.zIndex = String(Number(top) + 1);
-  return { say: (t) => { text.textContent = t; }, down: () => { el.remove(); if (au) au.style.zIndex = z0; } };
-}
 
 /** Every slide of every talk (or the picked ones), on the snapshot method. Throws FastUnavailable before taking anything when the page cannot run the host. */
 export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
@@ -149,7 +137,8 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     clock.setLedger(prevLedger);
     if (ui.restore !== undefined && talkOn()) useUi.getState().go(ui.restore); else if (talkOn()) leaveTalk();
     curtain.down();
-    clock.setDrawing(true);   // (it asks the figure's frame itself: the live view is drawn again)
+    // (a page that keeps its own cover, the audit's menu, keeps the figure undrawn too)
+    if (!document.getElementById('capture-curtain')) clock.setDrawing(true);   // (it asks the figure's frame itself: the live view is drawn again)
   }
   const wallMs = clock.nowReal() - t0, secs = Math.round(wallMs / 100) / 10, sum = timingSummary(rows);
   files.push({ name: 'timing.csv', data: enc.encode(timingCsv(rows)) });
