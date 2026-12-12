@@ -14,7 +14,7 @@ test('the Tests button reports open and closed; focus is asked for only by a key
   try {
     const { TopBar } = await server.ssrLoadModule('/src/ui/shell/TopBar.tsx');
     const { useTests } = await server.ssrLoadModule('/src/ui/tests/store.ts');
-    const focus = await server.ssrLoadModule('/src/ui/tests/focus-request.ts');
+    const focus = await server.ssrLoadModule('/src/ui/tests/store.ts');
     const btn = (html: string): string => html.match(/<button[^>]*id="tabInstruments"[^>]*>/)?.[0] ?? '';
     useTests.setState({ open: false });
     const closed = btn(renderToString(createElement(TopBar)));

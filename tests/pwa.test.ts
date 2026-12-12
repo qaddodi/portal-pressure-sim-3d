@@ -80,8 +80,8 @@ test('the files are held in the order the app needs them: the page, what it load
   const sw = buildSw({ build: 'b1', files, boot, later });
   assert.ok(sw.indexOf('"index.html"') < sw.indexOf('"assets/Gallery-Bb.js"'));
   assert.match(sw, /addEventListener\('install'[^\n]*holdAll\(BOOT, true\)/, 'install is the boot list, and a failure there fails it');
-  assert.match(sw, /'pps:fill' && !lowData\(\)\) e\.waitUntil\(holdAll\(LATER, false\)/, 'the rest is filled when the page asks, a failure left for the next time');
-  assert.match(sw, /if \(await c\.match\(url\)\) return;/, 'a file already held is not fetched again: an install cut short goes on');
+  assert.match(sw, /'pps:fill' && !lowData\(\)\) e\.waitUntil\(fillOnce\(\)/, 'the rest is filled when the page asks, one fill at a time, a failure left for the next time');
+  assert.match(sw, /if \(await c\.match\(url\)\) return true;/, 'a file already held is not fetched again: an install cut short goes on');
   assert.doesNotMatch(sw, /addAll/, 'never all or nothing');
   assert.doesNotThrow(() => new Function(sw));
 });

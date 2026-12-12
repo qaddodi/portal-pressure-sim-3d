@@ -7,8 +7,7 @@ import { useLens } from '../../scene/lenses/store.ts';
 import { lensPickable, shownLens } from '../../scene/lenses/in-view.ts';
 import { Menu } from '../surface/Menu.tsx';
 import { opener, OPENER_POPUP } from '../surface/kinds.ts';
-import { useTests } from '../tests/store.ts';
-import { askTestsFocus } from '../tests/focus-request.ts';
+import { useTests, askTestsFocus } from '../tests/store.ts';
 import { I, Icon } from './icons.tsx';
 import { useUpdate } from '../../pwa/update-state.ts';
 import { VIEWS, pillViews, tapView, type ViewId } from './views.ts';
@@ -115,7 +114,7 @@ function ShowButton({ c }: { c: BarControl }) {
 
 /** Treat and Tests: a word and its icon, the panel behind them opened by its feature. */
 function Act({ c, id, className = '' }: { c: BarControl; id: string; className?: string }) {
-  // (Tests says whether its card is open, and a press from the keyboard or a screen reader moves focus into the card, tests/focus-request.ts: 12 Dec 2026 outside review M2)
+  // (Tests says whether its card is open, and a press from the keyboard or a screen reader moves focus into the card, tests/store.ts: 12 Dec 2026 outside review M2)
   const testsOpen = useTests((s) => s.open), isTests = c.id === 'tests';
   const press = (e: MouseEvent<HTMLButtonElement>) => { if (isTests && !testsOpen && e.detail === 0) askTestsFocus(); runFeature(c.feature!, c.word); };
   return (

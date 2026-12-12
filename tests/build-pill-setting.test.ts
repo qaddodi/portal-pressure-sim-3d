@@ -49,7 +49,7 @@ test('the pill draws nothing while hidden, and Settings offers the switch on a p
 test('the pill and Settings reload through the one path (boot/reload.ts loadNewestBuild): drop this copy, then reload onto what is on the screen', () => {
   const reload = src('../src/boot/reload.ts');
   assert.match(reload, /export function loadNewestBuild/);
-  assert.match(reload, /dropThisCopy\(\)[\s\S]*reloadKeepingState\(\)/);
+  assert.match(reload, /drop: dropThisCopy[\s\S]*reload: reloadKeepingState/);   // (once, whichever of the cleanup and the 3 s comes first: tests/eng-review-12dec.test.ts)
   const pill = src('../src/ui/shell/BuildPill.tsx'), sheet = src('../src/ui/settings/SettingsSheet.tsx');
   assert.match(pill, /loadNewestBuild\(\)/); assert.match(sheet, /loadNewestBuild\(\)/);
   for (const [name, text] of [['pill', pill], ['settings', sheet]]) {

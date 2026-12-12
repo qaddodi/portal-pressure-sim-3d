@@ -15,9 +15,8 @@ const { saveYours, readYours } = await import('../src/ui/readings/copied/yours-s
 const { adoptShared } = await import('../src/ui/readings/yours.ts');
 const { YOURS_MAX, yoursRecord } = await import('../src/engine/hales/portal/yours.js');
 const { loadShared, SHARE_WORDS } = await import('../src/ui/shell/share.ts');
-const { beginNavigation } = await import('../src/ui/patients/navigation.ts');
-const { bindTalkEdits, EDITS_WAIT_MS } = await import('../src/ui/shell/talk-edits.ts');
-const { addressWatcher } = await import('../src/ui/shell/address-watch.ts');
+const { beginNavigation } = await import('../src/ui/patients/switching.ts');
+const { bindTalkEdits, EDITS_WAIT_MS, addressWatcher } = await import('../src/ui/shell/share.ts');
 type Deps = import('../src/ui/shell/share.ts').ShareDeps;
 
 const storage = (): string => [...mem.entries()].filter(([k]) => k.includes('yours')).map(([k, v]) => `${k}=${v}`).join('\n');

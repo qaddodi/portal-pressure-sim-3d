@@ -11,11 +11,10 @@ import { timeline, patientLabel } from '../timeline/index.ts';
 import { useCompare } from '../compare/store.ts';
 import { isYours, syncYours } from '../readings/yours.ts';
 import { replayYoursSteps } from './steps.ts';
-import { switchBegins, switchLands, switchEnds, keepPart } from './switching.ts';
+import { switchBegins, switchLands, switchEnds, keepPart, beginNavigation } from './switching.ts';
 import { isHistory } from '../histories/meta.ts';
 import { openHistory, historyLetGo } from '../histories/open.ts';
 import { caseAsk } from '../case/guard.ts';
-import { beginNavigation } from './navigation.ts';
 
 let loadGen = 0;
 /** How a patient is being opened: `switch` (the learner's own: the session it replaces is kept, with an Undo), `restart` (the same, in Restart's words),

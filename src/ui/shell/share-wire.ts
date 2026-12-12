@@ -11,9 +11,9 @@ import { currentParams, updateParams } from '../action/params.ts';
 import { selectStructure, useSelection } from '../action/selection.ts';
 import { loadPatient } from '../patients/index.ts';
 import { adoptShared, yoursRecipe } from '../readings/yours.ts';
-import { beginNavigation } from '../patients/navigation.ts';
+import { beginNavigation } from '../patients/switching.ts';
 import { goToView } from './view-actions.ts';
-import { hasShare, loadShared, readShare, shareUrl, sharedParams, SHARE_WORDS, type ShareDeps, type ShareNow, type FigureExtras, type Shared } from './share.ts';
+import { hasShare, loadShared, readShare, shareUrl, sharedParams, SHARE_WORDS, type ShareDeps, type ShareNow, type FigureExtras, type Shared, bindTalkEdits, addressWatcher } from './share.ts';
 import { SHARE_SHEETS, sheetName, type Cam } from '../debug/packet/state.ts';
 import { applyExtras } from './share-apply.ts';
 import { figureSwitches } from './figure-switch.ts';
@@ -21,8 +21,6 @@ import { useLens } from '../../scene/lenses/store.ts';
 
 import { clock } from '../../clock/frame.ts';
 import { slideLanded, onLanded, slideKey } from '../deck/landing.ts';
-import { bindTalkEdits } from './talk-edits.ts';
-import { addressWatcher } from './address-watch.ts';
 /** The sheet or panel a share link names (Compare, Show, the lens): the menu in the slot, else Compare's panel. */
 function sharedSheet(): { sheet?: string } {
   const sh = useShell.getState(), up = sh.sheet ?? (sh.panels.compare ? 'compare' : null);
@@ -53,7 +51,7 @@ export const shareLinkNow = (): string => shareUrl(shareNow(), `${location.origi
 
 let camGen = 0;
 /** The hand's view goes back on once the figure has landed (a view's flight would take it home again).
- *  A newer link, a patient chosen meanwhile (`isCurrent`, patients/navigation.ts), or 20 s, ends the wait. */
+ *  A newer link, a patient chosen meanwhile (`isCurrent`, patients/switching.ts), or 20 s, ends the wait. */
 function cameraWhenLanded(cam: Cam, from?: { w: number; h: number }, isCurrent: () => boolean = () => true): void {
   // (the pan is in canvas px: scaled from the screen the link was made on to this one, so the same part of the figure is framed)
   const vp = useUi.getState().vp, sx = from && from.w > 0 ? vp.w / from.w : 1, sy = from && from.h > 0 ? vp.h / from.h : 1;
@@ -96,7 +94,7 @@ export function applyTalkEdits(hash: string = location.hash): void {
     const r = sharedParams(params, currentParams());
     if (JSON.stringify(r.params) !== JSON.stringify(currentParams())) deps.setParams(r.params);
   };
-  // (the settings are the slide's they were made on: bound to it when the talk opens it, dropped when the learner leaves it, ends the talk or starts another, talk-edits.ts)
+  // (the settings are the slide's they were made on: bound to it when the talk opens it, dropped when the learner leaves it, ends the talk or starts another, share.ts bindTalkEdits)
   bindTalkEdits({
     talkOn, talkId: () => (talkOn() ? talkId() : null), stops: () => useUi.getState().stops, slideKey, landed: slideLanded, onLanded,
     onChange: (fn) => useUi.subscribe((s, p) => { if (s.pos !== p.pos || s.stops !== p.stops || s.deck !== p.deck) fn(); }),
@@ -105,7 +103,7 @@ export function applyTalkEdits(hash: string = location.hash): void {
 }
 const presetIds = () => UI.presets.map((p) => p.id);
 
-// A link takes a navigation ticket when it is asked for (patients/navigation.ts): a patient chosen, or another link opened, afterwards ends everything this one has still to do. Leaving the link's
+// A link takes a navigation ticket when it is asked for (patients/switching.ts): a patient chosen, or another link opened, afterwards ends everything this one has still to do. Leaving the link's
 // address (clearing it, going back) ends what a link has pending too, and only a link: a patient tapped in the menu is not cancelled by the address changing (12 Dec 2026 outside review, H2 and L1).
 let linkGen = 0;
 function linkTicket(): () => boolean {

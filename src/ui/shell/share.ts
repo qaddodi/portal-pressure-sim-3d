@@ -49,7 +49,7 @@ export interface Shared {
   talk?: { id: string; slide: number; slideId?: string } }
 export interface ShareDeps {
   /** Load a patient; false when the load failed or another patient was asked for meanwhile (then nothing of the link is applied). `isCurrent` is the link's own navigation ticket
-   *  (patients/navigation.ts): a load whose ticket has been overtaken does nothing. */
+   *  (patients/switching.ts): a load whose ticket has been overtaken does nothing. */
   loadPatient(id: string, o?: { isCurrent?: () => boolean }): Promise<boolean>;
   currentParams(): unknown;
   /** Save a link's patient made from readings on this device (its recipe only) and tell the engine; the patient's id, null when the model cannot make it, or false when the device's
@@ -300,7 +300,7 @@ export function sharedParams(linked: unknown, current: unknown): { params: unkno
 /** Open a shared scenario (2D loadShared): the patient, then its settings (merged onto the patient's own and checked by the model's own sanitizer), the view, the selection and
  *  the camera. False when the patient did not load or was replaced meanwhile: then nothing of the link is applied. */
 export async function loadShared(s: Shared, d: ShareDeps, isCurrent: () => boolean = () => true): Promise<boolean> {
-  // (`isCurrent` is the ticket this link took when it was asked for, patients/navigation.ts: a patient chosen or a link opened after it
+  // (`isCurrent` is the ticket this link took when it was asked for, patients/switching.ts: a patient chosen or a link opened after it
   // makes every later step of this one a no-op, 12 Dec 2026 outside review H2)
   let adopted = s.preset;
   if (s.yours && d.adoptYours) {
@@ -328,4 +328,83 @@ export async function loadShared(s: Shared, d: ShareDeps, isCurrent: () => boole
   if (clamped) d.say(missing || SHARE_WORDS.clamped(repaired));   // (a note that explains what the app chose to do is not a failure: the normal dot, never red)
   else if (missing) d.say(missing);
   return true;
+}
+
+// A talk link's saved settings go back on the slide the link was made on, and on no other (12 Dec 2026 outside review, H3). The settings wait for that slide to land (its camera still, its cards in);
+// the learner may move on first. So the slide is named when the talk has opened it (the talk's own first position: the link's slide), the settings go on only if that slide is still the one on show
+// when it lands, and they are dropped as soon as the learner leaves it, ends the talk or starts another. Pure (the page's probes are handed in), so a test walks it.
+export interface EditsEnv {
+  /** A talk is on show. */
+  talkOn(): boolean;
+  talkId(): string | null;
+  /** The talk's stop list as it stands (a new array each time a talk sets its stops: how a start is told from the stops a talk left behind). */
+  stops(): unknown;
+  /** The slide on show, without its beat; empty while the talk has no stops yet. */
+  slideKey(): string;
+  /** The position on show has landed. */
+  landed(): boolean;
+  /** `fn` runs each time a position lands; the remover. */
+  onLanded(fn: () => void): () => void;
+  /** `fn` runs whenever the talk's position or stops change; the remover. */
+  onChange(fn: () => void): () => void;
+  after(fn: () => void, ms: number): unknown;
+  cancel(h: unknown): void;
+}
+/** How long the settings wait for their slide before they are given up (a talk that never opens must not leave them waiting for some later one). */
+export const EDITS_WAIT_MS = 30000;
+
+/** Put `put` on the slide the talk opens on (the link's `wantTalk`, when it names one). Returns the canceller. `put` runs at most once. */
+export function bindTalkEdits(env: EditsEnv, wantTalk: string | null, put: () => void): () => void {
+  const stops0 = env.stops(), undo: (() => void)[] = [];
+  let done = false, target = '';
+  const finish = (): void => { if (done) return; done = true; for (const f of undo.splice(0)) f(); };
+  const check = (): void => {
+    if (done) return;
+    if (!target) {
+      // (the talk has not opened its slide yet: its first stops, from this start and not a talk before it, name the slide)
+      if (!env.talkOn() || (wantTalk && env.talkId() !== wantTalk) || env.stops() === stops0) return;
+      const k = env.slideKey();
+      if (!k) return;
+      target = k;
+      if (env.landed()) { finish(); put(); return; }
+      undo.push(env.onLanded(() => { if (done) return; const same = env.slideKey() === target && env.talkOn(); finish(); if (same) put(); }));
+      return;
+    }
+    if (!env.talkOn() || env.slideKey() !== target) finish();   // (the learner moved on, or left, before the slide landed: these settings were for that slide)
+  };
+  undo.push(env.onChange(check));
+  const t = env.after(finish, EDITS_WAIT_MS);
+  undo.push(() => env.cancel(t));
+  check();
+  return finish;
+}
+
+// What a changed address means (the pasted-link watcher, share-wire.ts watchSharedAddress). Pure: the page's pieces are handed in, so a test walks it.
+// Every change of the address is recorded as it happens, not only a link's: clear the address and paste the same link again, and it is a new link that opens again
+// (12 Dec 2026 outside review, L1: the last address stayed on the first link and the second paste counted as nothing new).
+export interface WatchHooks<S> {
+  hash(): string;
+  /** The link in an address, or null when it cannot be read. */
+  read(hash: string): S | null;
+  hasShare(hash: string): boolean;
+  talkOn(): boolean;
+  isTalk(s: S): boolean;
+  /** The address left a link: what it still had pending is dropped. */
+  left(): void;
+  unread(): void;
+  open(s: S): void;
+  openTalk(s: S, hash: string): void;
+}
+export function addressWatcher<S>(h: WatchHooks<S>): () => void {
+  let last = h.hash();
+  return () => {
+    const hash = h.hash();
+    if (hash === last) return;
+    last = hash;
+    if (!h.hasShare(hash)) { h.left(); return; }
+    const s = h.read(hash);
+    if (!s) { h.unread(); return; }
+    if (h.talkOn()) return;   // (a talk is running: the link waits for the next load, the talk is not thrown away)
+    if (h.isTalk(s)) h.openTalk(s, hash); else h.open(s);
+  };
 }

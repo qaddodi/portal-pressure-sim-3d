@@ -10,8 +10,7 @@ import './tests.css';
 import './dock/dock-side.generated.css';
 import { useUi } from '../ui-store.ts';
 import { layoutOf, cardScale } from '../layout/rules2d.ts';
-import { useTests } from './store.ts';
-import { clearTestsFocus, takeTestsFocus } from './focus-request.ts';
+import { useTests, clearTestsFocus, takeTestsFocus } from './store.ts';
 import { PaneHost } from './Cv.tsx';
 import { TABS, PANE_ORDER, shortName, tinyName, PANES, type PaneId } from './panes.ts';
 import { testsPlace, sideVars, sidewaysWidth, HEAD_H, PEEK_H } from './place.ts';
@@ -186,7 +185,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
   tabRef.current = tab;
 
   // Tests opened from the keyboard or a screen reader: focus goes to the active instrument's tab, so Left and Right switch instruments at once
-  // (tests/focus-request.ts; a slide that opens the card, a tap and the mouse never ask). The card stays non-modal. Where the tab is not in yet the ask waits for the next change.
+  // (tests/store.ts; a slide that opens the card, a tap and the mouse never ask). The card stays non-modal. Where the tab is not in yet the ask waits for the next change.
   useLayoutEffect(() => {
     if (!open) { clearTestsFocus(); return; }
     if (away) return;
