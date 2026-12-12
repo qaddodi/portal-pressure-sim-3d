@@ -22,6 +22,7 @@ import { parkBackground } from '../../clock/idle.ts';
 import { chromeClaims } from '../../scene/labels/chrome-claims.ts';
 import { readUiWalls } from '../../scene/circuit/ui-walls.ts';
 import { lookCapture } from '../look-hook.ts';
+import { renderStats } from '../../clock/render-stats.ts';
 import { readRect, readMetric } from '../../ui/layout-snap.ts';
 import type { LookChoice } from '../../looks/looks.ts';
 import { SnapshotError, isSlide, isMicro, isBody, type AnyTarget, type Facts, type Target } from './types.ts';
@@ -220,8 +221,14 @@ export function createAppHost(): Host {
       const d0 = lookCapture.draws;
       // the drawing back on, one ordinary figure invalidation; the draw that answers it, then the tags phase after that draw (the labels place themselves there), and one more frame of the
       // page only (no figure draw: the picture is the one just drawn), so a name the labels' pass moved is laid out before the quiet wait looks
+      // (the log times the draw: its own frame's script, then the next frame, which waits for the GPU to finish it; and what the draw built: programs and pictures sent for the
+      //  first time are work the GPU does in that draw that could have been done while the page settled)
+      const p0 = renderStats()?.programs ?? 0, c0 = clock.nowReal();
       clock.setDrawing(true);
       await whenTags(r, () => lookCapture.draws > d0, () => { clock.invalidate('snapshot-commit'); });
+      const rs = renderStats(), c1 = clock.nowReal();
+      note(`commit: the draw's frame took ${Math.round(c1 - c0)} ms to its tags; programs ${p0} -> ${rs?.programs ?? 0}, `
+        + `${rs?.newTextures ?? 0} new picture(s) ${(rs?.uploads ?? []).slice(0, 3).join('; ')}, ${rs?.calls ?? 0} draw calls, ${rs?.triangles ?? 0} triangles`);
       // ONE draw: the drawing is held back again the moment it is made (this is the tags phase of that frame), so a scene system's own "I moved" after it asks a frame of the page
       // only and the canvas keeps the picture just drawn (12 Dec run: 2 draws, 639 ms of SwiftShader). A real change after it still fails the ticket's keys.
       if (!isMicro(_t)) clock.setDrawing(false);
@@ -229,6 +236,7 @@ export function createAppHost(): Host {
         const off = clock.on('tags', () => { off(); ok(); }, 99, { name: 'snapshot-after-draw' });
         r.onEnd(off); clock.invalidate('snapshot-commit-2', { draws: 'dom' });
       });
+      note(`commit: the next frame came ${Math.round(clock.nowReal() - c1)} ms after (the GPU finishing the draw)`);
     },
 
     quiet(r) {

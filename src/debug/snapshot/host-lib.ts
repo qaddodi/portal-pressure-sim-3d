@@ -69,8 +69,15 @@ export async function untilReal(r: Req, cond: () => boolean, ms: number): Promis
 export function asleep(r: Req, ms: number): Promise<void> {
   return new Promise((ok) => {
     if (!clock.awake) { ok(); return; }
+    // (a wait over 30 ms says what kept the loop up when it began: the next fix is named by the log)
     let done = false;
-    const go = (): void => { if (done) return; done = true; off(); cancel(); ok(); };
+    const t0 = clock.nowReal(), why0 = awakeWhy();
+    const go = (): void => {
+      if (done) return; done = true; off(); cancel();
+      const took = clock.nowReal() - t0;
+      if (took > 30) note(`the loop slept after ${Math.round(took)} ms; at the start ${why0}`);
+      ok();
+    };
     const off = clock.onAwake((on) => { if (!on) go(); });
     const cancel = afterReal(ms, () => { note(`the loop did not sleep in ${ms} ms: ${awakeWhy()}`); go(); });
     r.onEnd(go);
