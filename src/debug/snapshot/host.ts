@@ -36,6 +36,7 @@ import { acceptSlide, modelSlide, finishSlide } from './host-slide.ts';
 import { pageKeys, pageFacts } from './host-keys.ts';
 import { showMicro, finishMicro, microDeadline, MICRO_QUIET_MS } from './host-micro.ts';
 import { tapEngine, pinModel, modelMoves } from './host-pin.ts';
+import { staticLayoutOn, solveLayoutOnce } from './static/layout-once.ts';
 import type { Host, Keys, Req } from './coordinator.ts';
 
 /** The longest a settle pass waits for the clock's loop to sleep with the figure not drawn (frames then cost the page's own work only), ms of REAL time. */
@@ -215,11 +216,15 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
       // The names keep off what is painted: the keep-out boxes were read once, a quarter second after the last change, and a chip still gliding then stays claimed where it was
       // (the zoom pill after the Tests card shuts took "Small bowel" with it). Read again until the claims are the painted chips and no name is half faded.
       // (each look waits for the frames to stop, with the figure not drawn, so those frames cost the page's own work only, then a short real pause: a fixed 300 ms a look before)
+      // (the static method: the cards' claims and the names are put to a fixed point in a few passes with no timer in them, layout-once.ts; the loop below is then the same check, once)
+      const statik = isSlide(t) && staticLayoutOn();
+      if (statik) await solveLayoutOnce(r);
+      const maxLooks = statik ? 2 : 14;
       let before = labelLevels(), moved = 0;
-      for (let i = 0; i < 14 && r.live(); i++) {
+      for (let i = 0; i < maxLooks && r.live(); i++) {
         if (staleWalls().length) chromeClaims.reread();
         await asleep(r, SLEEP_WAIT_MS);
-        await sleepReal(LOOK_MS);
+        if (!statik) await sleepReal(LOOK_MS);
         const now = labelLevels();
         moved = labelsMoved(before, now); before = now;
         note(`settle: names look ${i + 1}: ${moved} moved, ${staleWalls().length} stale chip(s)`);
@@ -284,6 +289,8 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
         let cancel = (): void => {}, noted = false;
         const look = (): void => {
           if (!r.live()) { ok(false); return; }
+          // (the static method: the loop is asleep and no draw came since the commit; the late label pass the hold waits for was solved by the layout solve, so no real wait)
+          if (!clock.awake && current && isSlide(current) && staticLayoutOn()) { ok(lookCapture.draws !== d0); return; }
           if (!clock.awake) { cancel = afterReal(QUIET_HOLD_MS, () => ok(lookCapture.draws !== d0 || clock.awake)); r.onEnd(cancel); return; }
           if (clock.nowReal() - t0 > limit) {
             const why = `kept asking for frames for ${limit} ms: ${awakeWhy()}`;

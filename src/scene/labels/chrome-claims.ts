@@ -82,4 +82,6 @@ export const chromeClaims = {
   /** Reads the painted chips again and writes the list (the shell's writer sets this while it is mounted; a no-op before).
    *  The snapshot tool calls it when what is painted and what is claimed disagree. */
   reread: (() => undefined) as () => void,
+  /** The same read at once, not 260 ms after (the static layout solve, snapshot/static/layout-once.ts, cannot wait on a page timer). A no-op while no writer is mounted. */
+  rereadNow: (() => undefined) as () => void,
 };

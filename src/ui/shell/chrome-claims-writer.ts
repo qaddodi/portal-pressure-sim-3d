@@ -40,6 +40,8 @@ export function useChromeClaims(thumb: boolean): void {
     const both = () => { put(); later(); };
     both();
     chromeClaims.reread = later;
+    // (the read with no 260 ms wait: the pending one is dropped and its result is written now)
+    chromeClaims.rereadNow = () => { clock.cancel(timer); timer = null; walls = readUiWalls(); put(); };
     addEventListener('resize', later);
     const offs = [
       // (the figure key stands where it docks: read again when it comes, goes or changes its size. From the labels' store, not from the key's element: an observer bound to the element
@@ -53,6 +55,8 @@ export function useChromeClaims(thumb: boolean): void {
       useTestsRoom.subscribe(both),
       usePanelRoom.subscribe(both),
     ];
-    return () => { clock.cancel(timer); removeEventListener('resize', later); for (const o of offs) o(); chromeClaims.reread = () => undefined; chromeClaims.set([]); };
+    return () => { clock.cancel(timer); removeEventListener('resize', later); for (const o of offs) o();
+      chromeClaims.reread = () => undefined; chromeClaims.rereadNow = () => undefined; chromeClaims.set([]);
+    };
   }, [thumb]);
 }
