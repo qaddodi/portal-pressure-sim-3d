@@ -45,15 +45,18 @@ export function compileSlideStates(decks: readonly StaticDeck[], o: CompileOptio
   const out: SlideState[] = [];
   for (const d of decks) {
     let first = true;
-    d.stops.forEach((s, stop) => {
-      if (s.kind !== 'slide' || !s.slideId) return;
+    d.stops.forEach((s0, stop) => {
+      // (a title or a check stop is a state too: asked for as the talk's `edge`, its slide id its kind, one beat)
+      const edge = s0.kind === 'slide' ? undefined : s0.kind;
+      const s: StaticStop = edge ? { ...s0, slideId: edge, beats: 1 } : s0;
+      if (!s.slideId) return;
       if (o.pick && !o.pick.has(`${d.id}:${stop}`)) return;
       const refusal = refusalOf(s);
       for (let beat = o.pick ? s.beats - 1 : 0; beat < s.beats; beat++) {
         const id = o.idOf(d.id, stop, beat);
         out.push(Object.freeze({
           key: `${d.id}/${stop}/${beat}`, deck: d.id, deckTitle: d.title, slideId: s.slideId!, title: s.title, stop, beat, beats: s.beats,
-          target: Object.freeze({ kind: 'slide' as const, id, deck: d.id, slide: s.slideId!, beat, hides: [] as string[], look: o.look, chevrons: false }),
+          target: Object.freeze({ kind: 'slide' as const, id, deck: d.id, slide: s.slideId!, beat, hides: [] as string[], look: o.look, chevrons: false, ...(edge ? { edge } : {}) }),
           refusal: refusal ? Object.freeze({ ...refusal }) : null,
           first: first && !refusal,
         }));

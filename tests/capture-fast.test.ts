@@ -2,7 +2,7 @@
 // prepare, the picture and the check after it, and the per-slide ms log in the zip. The page's side (capture-fast.ts) pulls the whole app and is not loaded here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planFast, runFast, timingCsv, timingSummary, timingSummaryText, createCostMeter, COLUMNS, slideTargetOf, targetId, type FastApi, type FastDeck, type FastItem } from '../src/ui/debug/audit/capture-fast-plan.ts';
+import { planFast, runFast, dockItemOf, timingCsv, timingSummary, timingSummaryText, createCostMeter, COLUMNS, slideTargetOf, targetId, type FastApi, type FastDeck, type FastItem } from '../src/ui/debug/audit/capture-fast-plan.ts';
 import { checkAny, SAFE_ID } from '../src/debug/snapshot/targets.ts';
 import { SnapshotError, type Ticket } from '../src/debug/snapshot/types.ts';
 
@@ -16,12 +16,37 @@ const decks: FastDeck[] = [{
   ],
 }];
 
-test('with no pick every beat of every slide is taken, and the title and check stops are not', () => {
+test('with no pick every beat of every slide is taken, and so are the title and check stops (the walk took them)', () => {
   const items = planFast(decks, null, folder);
-  assert.deepEqual(items.map((i) => [i.stop, i.beat, i.n]), [[1, 0, '2'], [1, 1, '2.2'], [1, 2, '2.3'], [2, 0, '3']]);
-  assert.equal(items[0]!.base, '07-ascites/02-01-the-first-tap');
-  assert.equal(items[2]!.base, '07-ascites/02-03-the-first-tap');
-  assert.equal(items[3]!.base, '07-ascites/03-01-balance-what-drains');
+  assert.deepEqual(items.map((i) => [i.stop, i.beat, i.n]), [[0, 0, '1'], [1, 0, '2'], [1, 1, '2.2'], [1, 2, '2.3'], [2, 0, '3'], [3, 0, '4']]);
+  assert.equal(items[1]!.base, '07-ascites/02-01-the-first-tap');
+  assert.equal(items[3]!.base, '07-ascites/02-03-the-first-tap');
+  assert.equal(items[4]!.base, '07-ascites/03-01-balance-what-drains');
+  assert.deepEqual([items[0]!.edge, items[0]!.slideId, items[0]!.base, items[5]!.edge, items[5]!.base], ['title', 'title', '07-ascites/01-01-title', 'check', '07-ascites/04-01-check']);
+  assert.equal(items[1]!.edge, undefined);
+});
+
+test('a title or check stop is asked for as an edge of the talk, passes the tool\'s own check, and is taken only when a pick names it', () => {
+  const t = slideTargetOf(planFast(decks, null, folder)[0]!, 'light');
+  assert.deepEqual([t.slide, t.beat, t.edge], ['title', 0, 'title']);
+  assert.deepEqual(checkAny(t), t);
+  assert.throws(() => checkAny({ ...t, slide: 'tap' }), /bad-edge|asked with slide/);
+  assert.throws(() => checkAny({ ...t, edge: 'end' }), /edge is/);
+  assert.deepEqual(planFast(decks, new Set(['ascites:1']), folder).map((i) => i.stop), [1]);
+  assert.deepEqual(planFast(decks, new Set(['ascites:3']), folder).map((i) => [i.stop, i.edge]), [[3, 'check']]);
+});
+
+test('the phone\'s second view is the same slide and beat docked, with its own id and file name, and passes the tool\'s check', () => {
+  const first = planFast(decks, null, folder)[1]!, second = dockItemOf(first, 'tucked');
+  assert.deepEqual([second.dock, second.view, second.base, second.stop, second.beat], [true, 'tucked', '07-ascites/02-01-the-first-tap-tucked', first.stop, first.beat]);
+  assert.match(second.id, SAFE_ID);
+  assert.notEqual(second.id, first.id);
+  const t = slideTargetOf(second, 'light');
+  assert.equal(t.dock, true);
+  assert.deepEqual(checkAny(t), t);
+  assert.equal(slideTargetOf(first, 'light').dock, undefined, 'a first view is never docked');
+  assert.throws(() => checkAny({ ...t, dock: 'yes' }), /dock is/);
+  assert.ok(dockItemOf({ ...first, id: 'x'.repeat(63) }, 'instrument').id.length <= 63);
 });
 
 test('a picked slide is taken once, on its last beat (the end state a person is left on)', () => {
@@ -56,7 +81,8 @@ function fake(script: Record<string, Array<'ok' | SnapshotError | 'changed'>>) {
   };
   return { api, calls, held, now: () => clockMs, tick: (n: number) => { clockMs += n; }, current: () => current };
 }
-const items = (): FastItem[] => planFast(decks, null, folder);
+/** The slides alone (the four tests below count them); the edges are the plan's own test. */
+const items = (): FastItem[] => planFast(decks, null, folder).filter((i) => !i.edge);
 
 test('each picture is prepared, drawn, checked, and the page is let go in that order', async () => {
   const f = fake({}), kept: string[] = [], said: string[] = [];
@@ -153,4 +179,29 @@ test('the cost meter sums the clock\'s frames between begin and end in real ms: 
   assert.deepEqual(m.end(), { engine: 1, tween: 2, camera: 1, render: 0, tags: 13, label_layer: 3, label_solve: 4.3, frames: 3 });
   m.frame(5, 0, 0, { tags: 99 }, new Map(), []);
   assert.deepEqual(m.end(), {}, 'nothing is counted after end');
+});
+
+test('a picture\'s follow-ups (the second view) are taken right after it, each as an item of its own, and the progress total grows by them', async () => {
+  const f = fake({}), order: string[] = [], totals: number[] = [];
+  const out = await runFast(items().slice(0, 2), {
+    api: f.api, look: 'light', now: f.now, stop: () => false, status: () => {}, progress: (_n, of) => { totals.push(of); },
+    shoot: async () => ({}), taken: (it) => { order.push(it.id); },
+    extra: (it) => (it.dock ? [] : [dockItemOf(it, 'tucked')]),
+  });
+  assert.deepEqual(order, ['s1b0-ascites', 's1b0-ascites-dock', 's1b1-ascites', 's1b1-ascites-dock']);
+  assert.deepEqual(out.rows.map((r) => r.file), ['07-ascites/02-01-the-first-tap', '07-ascites/02-01-the-first-tap-tucked', '07-ascites/02-02-the-first-tap', '07-ascites/02-02-the-first-tap-tucked']);
+  assert.deepEqual(totals, [3, 3, 4, 4]);
+  assert.equal(f.held.size, 0);
+  assert.deepEqual(f.calls.filter((c) => c.startsWith('prepare')), ['prepare s1b0-ascites', 'prepare s1b0-ascites-dock', 'prepare s1b1-ascites', 'prepare s1b1-ascites-dock']);
+});
+
+test('a picture that was not taken has no follow-ups, and a follow-up that fails is its own failed row', async () => {
+  const f = fake({ 's1b0-ascites': [new SnapshotError('unsupported-moving', 'target', 'a moving trace')], 's1b1-ascites-dock': [new SnapshotError('timeout', 'settle', 'x'), new SnapshotError('timeout', 'settle', 'x')] });
+  const asked: string[] = [];
+  const out = await runFast(items().slice(0, 2), {
+    api: f.api, look: 'light', now: f.now, stop: () => false, status: () => {}, progress: () => {}, shoot: async () => ({}), taken: () => {},
+    extra: (it) => { asked.push(it.id); return it.dock ? [] : [dockItemOf(it, 'tucked')]; },
+  });
+  assert.deepEqual(asked, ['s1b1-ascites']);
+  assert.deepEqual(out.rows.map((r) => [r.id, r.status]), [['s1b0-ascites', 'skipped'], ['s1b1-ascites', 'taken'], ['s1b1-ascites-dock', 'failed']]);
 });

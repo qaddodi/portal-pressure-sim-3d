@@ -17,7 +17,7 @@ import { pinModel, pinStale } from './host-pin.ts';
 import { applyPos } from './static/apply.ts';
 import { tagged, tracePos, guardPos, staleWrites } from './pos-trace.ts';
 import { staticApplyOn } from './static/apply-pos.ts';
-import { MOVING_TOOLS } from './targets.ts';
+import { MOVING_TOOLS, edgeStopOf } from './targets.ts';
 import { SnapshotError, type SlideTarget, type Ticket } from './types.ts';
 import type { Req } from './coordinator.ts';
 import type { Deck, Slide } from '../../decks/schema.ts';
@@ -26,10 +26,17 @@ import type { Deck, Slide } from '../../decks/schema.ts';
 const talkUp = (deck: string): boolean => talkId() === deck && useUi.getState().stops.length > 0 && !!document.querySelector('.dk-card[data-phase="in"]');
 
 /** The talk and the slide the target names, or a SnapshotError naming what is missing. */
-export async function findSlide(t: SlideTarget): Promise<{ deck: Deck; slide: Slide; stop: number; beats: number }> {
+export async function findSlide(t: SlideTarget): Promise<{ deck: Deck; slide: Slide | null; stop: number; beats: number }> {
   const deck = await loadBuiltin(t.deck);
   if (!deck) throw new SnapshotError('unknown-deck', 'target', `no talk called ${t.deck}`);
-  const stops = stopsOf(deck), stop = stops.findIndex((s) => s.kind === 'slide' && s.slide.id === t.slide);
+  const stops = stopsOf(deck);
+  // (the talk's first and last stops are no slide: a title and a check, one beat each, the same stops the audit's walk takes)
+  if (t.edge) {
+    const at = edgeStopOf(stops, t.edge);
+    if (at < 0) throw new SnapshotError('unknown-slide', 'target', `the talk ${t.deck} has no ${t.edge} stop`);
+    return { deck, slide: null, stop: at, beats: 1 };
+  }
+  const stop = stops.findIndex((s) => s.kind === 'slide' && s.slide.id === t.slide);
   const s = stops[stop];
   if (!s || s.kind !== 'slide') throw new SnapshotError('unknown-slide', 'target', `the talk ${t.deck} has no slide called ${t.slide}`);
   if (typeof t.beat === 'number' && t.beat >= s.beats) throw new SnapshotError('bad-beat', 'target', `the slide ${t.slide} has ${s.beats} beat(s); beat ${t.beat} is past its last`);
@@ -39,6 +46,7 @@ export async function findSlide(t: SlideTarget): Promise<{ deck: Deck; slide: Sl
 /** Refuses what cannot be a still: a moving instrument or a time-lapse the figure plays. */
 export async function acceptSlide(t: SlideTarget): Promise<void> {
   const { slide } = await findSlide(t);
+  if (!slide) return;
   const kind = slide.tool?.kind;
   if (kind && MOVING_TOOLS.includes(kind)) {
     throw new SnapshotError('unsupported-moving', 'target', `the slide ${t.slide} carries a moving ${kind} trace; no still of it is a true picture (no fixed fixture is defined)`);
@@ -62,7 +70,7 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   if (!talkOn() || talkId() !== deck.id) {
     if (talkOn()) { leaveTalk(); await sleep(300); }
     // (a link's way in: the talk opens at the slide itself, with its first beat as a person meets it)
-    if (!startTalk(deck.id, 0, t.slide)) throw new SnapshotError('load-refused', 'model', `the talk ${t.slide} would not open`);
+    if (!startTalk(deck.id, 0, t.edge ? null : t.slide)) throw new SnapshotError('load-refused', 'model', `the talk ${t.slide} would not open`);
     // (the log says when the talk's first card is in and when the start's cover is gone: what the open waited on)
     let cardAt = false, coverAt = false, waitAt = false;
     await untilReal(r, () => {
@@ -86,13 +94,13 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   // a slide that opens on its case or question card is met there by a jump forward, on the slide itself by a jump back
   if (ui().pos.stop !== stop) {
     const stops = ui().stops.length;
-    if (wantBeat === 0 && stop > 0) tagged('walk go', () => ui().go(stop - 1));
+    if (wantBeat === 0 && stop > 0 && !t.edge) tagged('walk go', () => ui().go(stop - 1));
     else if (needsBackJump(ui().pos.stop, stop, stops)) tagged('walk go', () => ui().go(stops - 1));
     // (the press has reached the page once the cards change: 100 ms of page time before 12 Dec)
     const turned = cardsTurn(r);
     tagged('walk go', () => ui().go(stop));
     await turned;
-  } else if (wantBeat === 0 && ui().pos.beat !== 0 && stop > 0) {
+  } else if (wantBeat === 0 && ui().pos.beat !== 0 && stop > 0 && !t.edge) {
     const turned = cardsTurn(r);
     tagged('walk go', () => ui().go(stop - 1)); await sleep(16); tagged('walk go', () => ui().go(stop));
     await turned;
@@ -178,5 +186,5 @@ export async function finishSlide(t: SlideTarget, r: Req): Promise<NonNullable<T
   }
   for (const h of t.hides) if (text.includes(h.toLowerCase())) throw new SnapshotError('answer-visible', 'commit', `the held-back words "${h}" are on the screen`);
   void r; void clock; void slide;
-  return { deck: t.deck, slide: slide.id, stop, beat: p.beat, cards };
+  return { deck: t.deck, slide: slide ? slide.id : t.slide, stop, beat: p.beat, cards };
 }
