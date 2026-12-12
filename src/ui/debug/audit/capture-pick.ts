@@ -2,6 +2,7 @@
 // the last the check), the same name in the address (`&pick=hvpg:3,outflow:5`) that the outer page hands each size's frame. The choice is made once (a sample is drawn once, not once per size), so every size
 // captures the same slides. Pure but for `pickerUi`, which builds the small form the audit panel and the outer page both show.
 
+import { ensureCaptureStyle } from './capture-style.ts';
 export interface PickDeck { id: string; title: string; slides: readonly { title: string }[] }
 
 export const stopKey = (deck: string, k: number): string => `${deck}:${k}`;
@@ -57,20 +58,21 @@ export function pickWords(keys: readonly string[]): string {
 
 /** The form: how many slides (All, Ticked, Random 5, 10, 25 as one segmented row) and which talks (a "Talks 42 of 42 ›" row that opens the ticked list). `read()` gives `{ decks, pick, words, none }`: `decks` the talks' ids (null for every talk), `pick` the random sample's keys (null for every slide of those talks). All ignores the ticks; Ticked takes every slide of the ticked talks; Random draws from the ticked talks. */
 export function pickerUi(doc: Document, decks: () => readonly PickDeck[], initialSeed = ''): { el: HTMLElement; read(): { decks: string[] | null; pick: string[] | null; words: string; none: boolean; seed: number | null }; refresh(): void; setAddress(words: string | null): void } {
-  const LINE = 'rgba(255,255,255,.18)';
+  ensureCaptureStyle(doc);
+  const LINE = 'color-mix(in srgb,currentColor 18%,transparent)';
   const el = doc.createElement('div'); el.style.cssText = 'flex:1 1 100%;margin:0 0 4px';
   const cap = doc.createElement('div'); cap.textContent = 'WHICH SLIDES'; cap.style.cssText = 'font-size:12px;font-weight:600;letter-spacing:.04em;opacity:.6;margin:6px 0';
-  const seg = doc.createElement('div'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Which slides'); seg.style.cssText = 'display:flex;gap:4px;margin:0 0 10px';
+  const seg = doc.createElement('div'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Which slides'); seg.className = 'pz-segs'; seg.style.marginBottom = '10px';
   const MODES = [['pairs', '2 a talk'], ['all', 'All'], ['ticked', 'Ticked'], ['5', 'Random 5'], ['10', '10'], ['25', '25'], ['address', 'From the address']] as const;
   // (the first choice: four talks, two slides each, so the second slide of every talk is a warm one and a run always has warm numbers)
   let which: string = 'pairs';
   const segBtns = MODES.map(([v, t]) => {
     const b = doc.createElement('button'); b.type = 'button'; b.textContent = t;
-    b.style.cssText = 'flex:1 1 0;min-width:0;min-height:38px;margin:0;padding:0 2px;font-size:13px;border-radius:9px';
+    b.className = 'pz-seg';
     b.onclick = () => { which = v; paint(); };
     seg.append(b); return [v, b] as const;
   });
-  const paint = () => { for (const [v, b] of segBtns) { const on = v === which; b.setAttribute('aria-pressed', String(on)); b.style.background = on ? 'rgba(255,255,255,.2)' : 'transparent'; b.style.borderColor = on ? 'transparent' : LINE; b.style.opacity = on ? '1' : '.7'; b.style.fontWeight = on ? '600' : '400'; } };
+  const paint = () => { for (const [v, b] of segBtns) b.setAttribute('aria-pressed', String(v === which)); };
   // (an address that carries a request is a choice of its own, chosen as soon as the page knows it: the run takes the address's slides whatever the row says, so the row says so)
   const addrBtn = segBtns.find(([v]) => v === 'address')![1];
   addrBtn.hidden = true;

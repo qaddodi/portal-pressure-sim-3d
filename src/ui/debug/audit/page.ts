@@ -23,6 +23,7 @@ import { pickerUi } from './capture-pick.ts';
 import { whatUi } from './capture-what.ts';
 import { recoverUi } from './capture-recover.ts';
 import { deliverUi } from './capture-deliver.ts';
+import { progressUi } from './capture-progress-ui.ts';
 import { parseCases, whatOf } from './capture-cases-plan.ts';
 import { saveFiles } from '../../capture/save-files.ts';
 
@@ -76,6 +77,7 @@ export function mountAudit(mode: 'here' | 'run'): void {
   const hash = buildInfo().badge || buildInfo().commit || 'dev';
   const head = document.createElement('div'); head.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;margin:8px 0 10px'; { const t = document.createElement('span'), v = document.createElement('span'); t.textContent = mode === 'here' ? 'Capture' : 'Self-test'; t.style.cssText = 'font-size:20px;font-weight:600'; v.textContent = `build ${hash}`; v.style.cssText = 'font-size:12px;opacity:.6'; head.append(t, v); }
   const bar = document.createElement('progress'); bar.max = 100; bar.value = 0; bar.hidden = true; bar.style.cssText = 'width:100%;height:6px;margin:8px 0 4px';
+  const prog = progressUi(document);
   const pctLine = document.createElement('div'); pctLine.hidden = true; pctLine.style.cssText = 'font-size:12px;opacity:.6';
   let startedAt = 0;
   const out = document.createElement('pre'); out.hidden = true;
@@ -153,6 +155,8 @@ export function mountAudit(mode: 'here' | 'run'): void {
   // Stop: big and red, there from the first slide to the last (what is captured so far is kept and saved)
   const capStop = document.createElement('button'); capStop.type = 'button'; capStop.hidden = true; capStop.textContent = 'Stop and keep what’s done'; capStop.style.cssText = 'display:block;width:100%;min-height:50px;font-size:15px;background:#c62828;border-color:#c62828;color:#fff;margin:10px 0 0';
   capStop.onclick = () => { stop = true; capStop.disabled = true; status.textContent = 'Stopping after this slide…'; };
+  // (the capture's own status line is what the progress panel shows under its bar; the older walk's pace text is the panel's too)
+  let said = '';
   const goCapture = async () => {
     if (running) return;
     // (an address that carries a request, `&req=random:10@4471`, picks the slides; the seed is printed in the README either way)
@@ -160,7 +164,7 @@ export function mountAudit(mode: 'here' | 'run'): void {
     if (asked && !asked.ok) { status.textContent = `Request not understood: ${asked.error}`; return; }
     const sel = asked ? asked.sel : picker.read(), take = what.read();
     if (sel.none && take !== 'cases') { status.textContent = 'Tick at least one talk first.'; return; }
-    running = true; setRunning(true); stop = false; cap = null; saveRow.hidden = true; deliver.clear(); capStop.hidden = false; capStop.disabled = false; out.hidden = true; bar.value = 0; bar.hidden = false; pctLine.hidden = false; startedAt = clock.now(); status.textContent = take === 'cases' ? 'Playing every case… keep this tab in front.' : 'Capturing every slide… keep this tab in front.'; pctLine.textContent = 'counting the slides…';
+    running = true; setRunning(true); stop = false; cap = null; saveRow.hidden = true; deliver.clear(); capStop.hidden = false; capStop.disabled = false; out.hidden = true; bar.hidden = true; pctLine.hidden = true; startedAt = clock.now(); said = ''; status.textContent = take === 'cases' ? 'Playing every case… keep this tab in front.' : 'Keep this tab in front while it runs.'; prog.start([{ id: 'here', label: 'This screen' }]);
     try {
       const m = await import('./capture-run.ts'), cm = await import('./capture-cases.ts'), st = await import('./capture-store.ts');
       const at = new Date(), build = buildInfo().badge || buildInfo().commit || 'dev';
@@ -169,8 +173,9 @@ export function mountAudit(mode: 'here' | 'run'): void {
       const res = await m.runCapture({ release: true, partial: (fs) => opened.add(fs), what: take, cases: parseCases(flagValue('cases') ?? 'all', cm.everyCaseId()), looks: flagValue('looks') !== '0', fast,
         method: fast && snapshotMethod ? 'snapshot' : undefined, decks: sel.decks ? new Set(sel.decks) : null,
         pick: sel.pick ? new Set(sel.pick) : null, about: sel.seed !== null || asked ? `Taken: ${sel.words}` : undefined,
-        speed: skip ? SKIP_SPEED : speed > 1 ? speed : undefined, skip, status: (s) => { status.textContent = s; }, stop: () => stop, progress: (n,
-        total) => { const pc = pace(n, total, startedAt, clock.now()); bar.value = pc.pct; pctLine.textContent = pc.text; } });
+        speed: skip ? SKIP_SPEED : speed > 1 ? speed : undefined, skip, status: (s) => { said = s; }, stop: () => stop, progress: (n,
+        total) => { prog.progress('here', n, total, said); }, detail: (d) => { prog.detail('here', d); } });
+      prog.ended('here', '', res.stopped); prog.finish(res.stopped);
       // (what the talks did not hand up as they ended: the README and the manifest; then the zip, made from storage one file at a time)
       await opened.add(res.files);
       // (the audit's one format at the top of the zip: README-FIRST, REPORT, sections, findings.json, manifest.json; the folders of pictures stay as they are)
@@ -187,7 +192,10 @@ export function mountAudit(mode: 'here' | 'run'): void {
       status.textContent = `${cap.stopped ? 'Stopped. ' : 'Done in ' + cap.secs + ' s. '}${take === 'cases' ? `${cap.shots} pictures from ${cap.cases} cases (${cap.caseStops} stops), one folder and one contact sheet a case, and a manifest.` : `${cap.shots} pictures from ${cap.decks} talks${take === 'both' ? ` and ${cap.cases} cases` : ''} (${cap.perSlide.waitMs + cap.perSlide.drawMs} ms a picture at ${cap.speed}x), one contact sheet per talk${take === 'both' ? ' and per case' : ''}.`} Choose Save.${cap.notes.length ? ` Notes: ${cap.notes.join('; ')}` : ''}`;
       saveRow.hidden = false;
       deliver.offer(opened, zipName, at, () => { void opened.saved(); });
-    } catch (e) { status.textContent = `Capture failed: ${String((e as Error)?.message ?? e)}`; } finally { running = false; hush(); capStop.hidden = true; setRunning(false); }
+    } catch (e) {
+      const why = String((e as Error)?.message ?? e);
+      status.textContent = `Capture failed: ${why}`; prog.ended('here', why, false); prog.finish(false);
+    } finally { running = false; prog.stop(); hush(); capStop.hidden = true; setRunning(false); }
   };
   saveRow.append(deliver.el);
   const sheets = document.createElement('button'); sheets.type = 'button'; sheets.textContent = 'Share contact sheets';
@@ -204,7 +212,7 @@ export function mountAudit(mode: 'here' | 'run'): void {
     const more = link('Copy report  ›', () => { copies.hidden = !copies.hidden; }, cmds); more.style.cssText = 'margin:0 0 0 auto';
     copyRow();
     body.append(recover.el, what.el, picker.el, speedRow, animRow, capBtn, cmds, copies);
-    root.append(head, status, bar, pctLine, capStop, body, saveRow, out);
+    root.append(head, status, bar, pctLine, prog.el, capStop, body, saveRow, out);
   } else {
     btn('Copy report', () => { if (last) copy(renderText(last), 'The report'); }); btn('Copy short', () => { if (last) copy(renderText(last, { short: true }), 'The short report'); }); btn('Copy JSON', () => { if (last) copy(renderJson(last), 'The JSON'); });
     root.append(head, status, bar, pctLine, row, saveRow, out);

@@ -3,6 +3,7 @@
 // drives all of it (tests/capture-fast.test.ts).
 import type { AnyTarget, SlideTarget, Stats, Ticket, Verdict } from '../../../debug/snapshot/types.ts';
 import type { Ledger } from '../../../clock/ledger.ts';
+import type { Phase } from './capture-progress.ts';
 
 /** A stop of a talk as the plan reads it (presenter-machine `stopsOf`): the title and the check are stops too, but no slide. */
 export interface FastStop { kind: 'title' | 'slide' | 'check'; slideId?: string; title: string; /** the beats the slide has (its case card, its slide, its added beats) */ beats: number }
@@ -98,6 +99,10 @@ export interface FastDeps<S> {
   meter?: { begin(): void; end(): Record<string, number> };
   /** the picture's parts in real ms (the draw's own timing) */
   shotMs?(shot: S): Record<string, number>;
+  /** what the picture is waiting on now (the progress panel, capture-progress-ui.ts): told as each step begins, never waited for; `i` counts in this list */
+  phase?(phase: Phase, item: FastItem, i: number, of: number): void;
+  /** the item ended, taken or not, with its row (the progress panel's counts and per-slide time) */
+  row?(row: FastRow, item: FastItem, i: number, of: number): void;
 }
 
 const codeOf = (e: unknown): string => (e && typeof e === 'object' && typeof (e as { code?: unknown }).code === 'string' ? (e as { code: string }).code : 'failed');
@@ -129,6 +134,7 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
       const p0 = d.now();
       if (tries > 1) { failed.push(`try ${tries - 1} failed after ${r1(p0 - lastStart)} ms (${row.code}): ${row.note.split(' | ')[0]}`, ...row.log.map((l) => `    ${l}`)); }
       lastStart = p0;
+      d.phase?.('model', it, i, items.length);
       try { ticket = await d.api.prepare(slideTargetOf(it, d.look)); } catch (e) {
         row.log = d.api.trace();
         row.prepareMs = r1(d.now() - p0); row.code = codeOf(e); row.note = messageOf(e);
@@ -140,10 +146,12 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
       row.prepareMs = r1(d.now() - p0); row.phases = { ...d.api.stats().phases };
       try {
         const w0 = d.now();
+        d.phase?.('picture', it, i, items.length);
         const shot = await d.shoot(it);
         row.drawMs = r1(d.now() - w0);
         if (shot) row.shot = d.shotMs?.(shot) ?? {};
         if (!shot) { row.code = 'not-drawn'; row.note = 'the page could not be drawn'; continue; }
+        d.phase?.('check', it, i, items.length);
         const v0 = d.now(), v = d.api.verify(ticket);
         row.verifyMs = r1(d.now() - v0);
         if (!v.valid) { row.code = 'changed-while-drawn'; row.note = v.reasons.join('; '); continue; }
@@ -158,6 +166,7 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
     row.totalMs = r1(d.now() - t0); row.draws = d.api.stats().draws - draws0;
     row.frames = d.meter?.end() ?? {};
     rows.push(row);
+    d.row?.(row, it, i, items.length);
     d.progress(i + 1, items.length);
   }
   return { rows, stopped };

@@ -20,10 +20,13 @@ import { isSideways, layoutOf } from '../../layout/rules2d.ts';
 import { lastPicked, stopKey, pickWords, deckFolder } from './capture-pick.ts';
 import { wantedStops, needsBackJump, stepToEnd } from './capture-jump.ts';
 import { growCaptureTotal } from './progress.ts';
+import type { CaptureDetail } from './capture-progress.ts';
 import { zipBlob, type ZipFile } from '../../capture/zip.ts';
 import { feedbackBuild, commitOf } from '../../../boot/release.ts';
 
 export interface AllUi {
+  /** the snapshot method's per-slide events (what each slide waits on, how it ended): the progress panel's words and counts (capture-progress-ui.ts); the walk sends none */
+  detail?(d: CaptureDetail): void;
   /** a line for the README about what was asked for: the audit request and its seed, or the random draw's seed, so the same slides can be asked for again (capture-request.ts) */
   about?: string;
   /** only these talks (ids); absent: every talk */ decks?: ReadonlySet<string> | null; /** only these slides (`deck:k`, k the stop: 1 the first slide); null or absent: every slide */ pick?: ReadonlySet<string> | null; status(s: string): void; progress(done: number, total: number): void; stop(): boolean; /** the page clock's speed for the run (default 8) */ speed?: number; /** land every slide on its settled state at once: no CSS or script animation plays (see skipAnimations) */ skip?: boolean;
