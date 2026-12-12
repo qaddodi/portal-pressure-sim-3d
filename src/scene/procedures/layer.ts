@@ -431,7 +431,12 @@ export class ProcedureLayer {
   aheadPosition(out: Vector3, share = 0.04): Vector3 | null { return this.shown && this.frame.u > 0.001 ? this.shown.aheadAt(this.frame.u, out, share) : null; }
 
   /** Steps the move on the clock. True while it plays, or draws once more. */
+  /** Only the held catheter's reading ring is pulsing (it goes round for as long as the catheter stands): a loop, no change a still picture waits for. The snapshot's still check
+   *  lets it run (debug/snapshot/host-lib.ts asleep); HVPG 3 "FHVP recorded with the tip free" waited 2 x 400 ms on it, his 12 Dec 9d9eba9a run. */
+  get loopOnly(): boolean { return this.ringOnly; }
+  private ringOnly = false;
   update(now: number): boolean {
+    this.ringOnly = false;
     const dt = this.lastTick < 0 ? 16 : Math.min(clock.hitchCap(100), now - this.lastTick); this.lastTick = now;
     // (a vessel the device lies in was drawn at another shape: the device is laid again on it, so a shunt that curves as it fills carries its catheter and column with it)
     { const sv = liveShapeVersion(); if (sv !== this.shapeSeen) { this.shapeSeen = sv; if (this.shown?.refollow()) this.dirty = true; this.glue.sync(null); } }
@@ -496,7 +501,12 @@ export class ProcedureLayer {
       return true;
     }
     const h = this.held;
-    if (h && (h.ring ?? this.keptRing)) { this.showHvpgState(h.advance, h.balloon, h.ring, now, h.column); this.dirty = false; return true; }   // (a ring pulses on the clock for as long as it is on)
+    // (a ring pulses on the clock for as long as it is on)
+    if (h && (h.ring ?? this.keptRing)) {
+      const still = !stentMoving && !this.dirty;
+      this.showHvpgState(h.advance, h.balloon, h.ring, now, h.column); this.dirty = false; this.ringOnly = still;
+      return true;
+    }
     const d = this.dirty; this.dirty = false;
     return d || stentMoving;
   }

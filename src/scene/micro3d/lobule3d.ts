@@ -181,6 +181,14 @@ export { stepUpload, setUploadFrameMs } from '../materials/warm.ts';
  * nothing of it lands on the page's frames, so it starts as soon as the switch has landed.
  */
 let aheadAfterMs = 300;
+/**
+ * The snapshot's direct landing (debug/snapshot/host.ts): nobody sees the Lobule ease, so what it makes over frames lands in the next one. The plate crosses over at once and its
+ * pictures go up whole with the one draw, the hepatocytes' maps are made whole, the tiles take their new build at once. Paced a frame at a time, these held each lobule slide's
+ * settle 2 x 400 ms (12 Dec NCPH run 52: "plate fade,hepatocytes" on NCPH 2, 5, 8, 10), and the picture was drawn before they were in.
+ */
+let atOnce = false;
+/** Lands the Lobule's paced steps at once (true) or a frame's share at a time (false, the page's own way). */
+export const setLobuleAtOnce = (on: boolean): void => { atOnce = on; };
 /** The wait between one stain painted ahead and the next. */
 const AHEAD_GAP_MS = 50;
 /** Sets the rest before painting ahead (the tests ask for a short one). */
@@ -651,11 +659,12 @@ export class Lobule3D {
     //  still check reads trafficOnly so a lobule slide is not held 800 ms for a loop that never ends, 12 Dec run 45: NCPH 5 to 10 settled in 855 to 905 ms on this alone)
     const busy = washing || changed || cellsBusy || marksBusy || inkBusy || hepBusy || unitBusy;
     this.traffic = !busy && (flowing || dewing);
-    const parts = [washing && 'wash', changed && 'changed', cellsBusy && 'tiles', marksBusy && 'plate', inkBusy && 'ink', hepBusy && 'hepatocytes', unitBusy && 'unit'];
+    const parts = [washing && 'wash', changed && 'changed', cellsBusy && 'tiles', marksBusy && (this.marksWhy || 'plate'), inkBusy && 'ink', hepBusy && 'hepatocytes', unitBusy && 'unit'];
     this.why = busy ? parts.filter(Boolean).join(',') : '';
     return busy || flowing || dewing;
   }
   private traffic = false;
+  private marksWhy = '';
   private why = '';
   /** What of the lobule moved in the last update besides its traffic (the snapshot's log names it). */
   get busyWhy(): string { return this.why; }
@@ -949,17 +958,17 @@ export class Lobule3D {
     const h = this.hep;
     if (!h) return false;
     // (while its worker builds the data nothing here moves: the frame it lands in is asked for, `onLanded`)
-    if (!h.ready && !h.step(unseen || force ? 10 : 4, () => clock.nowReal())) return !h.waiting;
+    if (!h.ready && !h.step(atOnce ? 1e9 : unseen || force ? 10 : 4, () => clock.nowReal())) return !h.waiting;
     this.sendHep();
-    if (this.hepSending && !unseen && h.opacity < 1) return true;
+    if (this.hepSending && !unseen && !atOnce && h.opacity < 1) return true;
     const f = this.flat, c = f.cur;
     const dt = this.hepAt < 0 ? 0 : Math.max(0, now - this.hepAt);
     this.hepAt = now;
     const glide = h.setLook(look); h.setState(c.congU, c.septU, f.sinSwell); h.setCv(f.cvRadiusNow);
     // (the morph's maps for cirrhosis come a little a frame once the lobule is shown, so the page's first seconds stay free of them)
-    const morphing = !unseen && !h.stepMorph(1.5, () => clock.now());
+    const morphing = !unseen && !h.stepMorph(atOnce ? 1e9 : 1.5, () => clock.now());
     if (h.opacity >= 1) return glide || morphing;
-    h.opacity = unseen || force ? 1 : Math.min(1, h.opacity + dt / 450);
+    h.opacity = unseen || force || atOnce ? 1 : Math.min(1, h.opacity + dt / 450);
     if (h.opacity >= 1) { this.cells.group.visible = false; this.nuclei.group.visible = false; }
     return glide || morphing || h.opacity < 1;
   }
@@ -988,7 +997,7 @@ export class Lobule3D {
     //  not 900 ms of whole arrays eased and sent every frame. Review P10-08, 3 Dec)
     const seen = !unseen && this.cells.group.visible;
     if (this.cellGen) {
-      while (clock.now() - nowMs < 3) {
+      while (atOnce || clock.now() - nowMs < 3) {
         if (!this.cellGen.next().done) continue;
         this.cellGen = null;
         const nx = this.cellNext!; this.cellNext = null;
@@ -1004,7 +1013,7 @@ export class Lobule3D {
     }
     const tw = this.cellTween;
     if (tw) {
-      tw.t = seen ? Math.min(1, tw.t + dt / CELL_EASE_MS) : 1;
+      tw.t = seen && !atOnce ? Math.min(1, tw.t + dt / CELL_EASE_MS) : 1;
       const e = tw.t * tw.t * (3 - 2 * tw.t), at = this.cellAttrs();
       // (an array the two builds share byte for byte, the tiles' colours when only the septa moved, the nuclei's normals and colours: nothing to ease and nothing to send to the GPU.
       //  670 000 floats a frame for 900 ms were the lobule's whole per-frame cost, MASLD 7, audit 1161e159. Hidden part way: the new build at once, exactly)
@@ -1101,7 +1110,10 @@ export class Lobule3D {
     // (the stain first: the normal stroma reads its eased amount (trichrome.ts STROMA_GLSL), so both land on the same frame)
     const staining = this.stepStain(dt, unseen);
     const growing = this.stepGrow(dt / 1000, unseen);
-    return this.stepPlates(unseen, dt) || growing || staining;
+    const plates = this.stepPlates(unseen, dt);
+    // (which of the three moved, for the snapshot's log: the plate painted for a new state, its crossfade, the collagen growing, the stain easing)
+    this.marksWhy = [plates && (this.plateReady ? 'plate fade' : 'plate painted'), growing && 'growth', staining && 'stain'].filter(Boolean).join('/');
+    return plates || growing || staining;
   }
   /** The stain (trichrome.ts: H&E, the Trichrome or the Reticulin, one at a time), eased in and out on the clock (never a pop) and handed to the plate shader, the cells, the vessels
    *  and the neighbouring lobules. A stain waits until the strands wear its colours (their right half, `strandStain`). From one stain straight to another the amount stays and every
@@ -1302,7 +1314,8 @@ export class Lobule3D {
           rd.times = null;
           const ahead = [plate, ...(strands ? [strands] : []), ...(times ? [times] : [])];
           const away = unseen || !this.group.visible;
-          rd.tex = { plate, strands, times, up: away ? null : sendAhead(ahead) };
+          // (landed at once, the one draw sends them whole)
+          rd.tex = { plate, strands, times, up: away || atOnce ? null : sendAhead(ahead) };
           // (laid unseen, the pictures still go up in bands, a few ms of every frame from the next one on, wherever the camera is (stepAway): left to the idle slot, which motion
           //  parks, they were not sent by the first visit, and that first Lobule frame sent all of them whole: 59 ms on a Mac, Mac ?perf at a6b0d498, frame #551)
           if (away) this.sendAway(ahead);
@@ -1324,7 +1337,7 @@ export class Lobule3D {
       const bare = (k: string): string => k.replace(/\|s[thr]$/, '').replace(/[thr]$/, '');
       const stainOnly = rd.key !== this.marksKey && bare(rd.key) === bare(this.marksKey), ms = stainOnly ? TRI_EASE_MS : PLATE_CROSS_MS;
       // (the first plate laid in the priming, the Lobule not drawn: at once, as the page's own first painting always was)
-      this.crossT = unseen || (this.marksKey === '' && !this.group.visible) ? 1 : Math.min(1, this.crossT + dt / ms);
+      this.crossT = unseen || atOnce || (this.marksKey === '' && !this.group.visible) ? 1 : Math.min(1, this.crossT + dt / ms);
       // (a plate that only changes the stain crosses on the stain's own curve, the pill's; any other plate on its smoothstep)
       const e = stainOnly ? triEase(this.crossT) : this.crossT * this.crossT * (3 - 2 * this.crossT);
       this.marksMat.uniforms.mixB!.value = e;
@@ -1346,7 +1359,10 @@ export class Lobule3D {
       return true;
     }
     if (key !== this.marksKey && this.askedKey === key) return true;   // (the worker is painting)
-    if (this.marksFade < 1) { this.marksFade = unseen ? 1 : Math.min(1, this.marksFade + dt / (MARKS_DIP_MS * 2)); this.marksMat.uniforms.opacity!.value = this.marksFade; return this.marksFade < 1; }
+    if (this.marksFade < 1) {
+      this.marksFade = unseen || atOnce ? 1 : Math.min(1, this.marksFade + dt / (MARKS_DIP_MS * 2));
+      this.marksMat.uniforms.opacity!.value = this.marksFade; return this.marksFade < 1;
+    }
     // (at rest: the other stains are painted ahead, stain-ahead.ts)
     this.scheduleAhead();
     return false;
@@ -1378,7 +1394,9 @@ export class Lobule3D {
   /** The lobule is out of sight: once it has been for LOBULE_RELEASE_MS its rasters are let go (GFX-04). Idle timers hold no frames, so a view left standing still releases too. */
   private awayFromView(): void {
     if (this.awayTimer || !this.plates.available) return;
-    this.awayTimer = clock.after(() => { this.awayTimer = null; this.releaseRasters(); }, LOBULE_RELEASE_MS, 'lobule-release');
+    // (in REAL time: the release is the GPU's memory held while nobody looks, which a sped clock does not shorten. In page time the snapshot's 100x clock let the rasters go 450 ms
+    //  after a lobule slide, and every next lobule slide waited 4 to 8 s for the worker to paint the first plate again, 12 Dec NCPH run 53)
+    this.awayTimer = clock.afterReal(() => { this.awayTimer = null; this.releaseRasters(); }, LOBULE_RELEASE_MS, 'lobule-release');
   }
   /** Let the lobule's rasters go: the plate, the strands, their times, the zoom window and the cells' textures (about 101 MB at the fit).
    *  Shown again, the worker paints them as for the first plate (a plate still on its way is dropped when it lands). */
@@ -1567,7 +1585,7 @@ export class Lobule3D {
     }
     return this.detail.step({
       camera, plate: this.marks, side: 2 * PLATE_BOX * LOBULE_R, devW: camW * MICRO_DPR.value, moving: camMoving, calm, now: clock.now(),
-      look: f.look, half, stain, plateKey: this.marksKey, tissue: this.plateParams, ahead,
+      look: f.look, half, stain, plateKey: this.marksKey, tissue: this.plateParams, ahead, atOnce,
     });
   }
   /** The graphics context came back (Stage.tsx rebuild): the textures went with it; the pictures they were made from are kept, so they are sent again. */

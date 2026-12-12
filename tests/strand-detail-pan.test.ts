@@ -117,3 +117,30 @@ test('the shaders lay the window under before the window on top: the plate\'s ti
   for (const u of ['uniform sampler2D uStrD0;', 'uniform vec4 uDet0;']) { assert.ok(LOBULE_PLATE_FS.includes(u), u); assert.ok(RET_BEHIND_GLSL.includes(u), u); }
   assert.ok(LOBULE_PLATE_FS.includes('uniform sampler2D mapD0;') && LOBULE_PLATE_FS.includes('uniform float uDetT0;'));
 });
+
+test('landed at once (the snapshot): the frames go on while the window is painted, and it is whole the frame after it lands', () => {
+  sent.length = 0;
+  const blank = new Texture();
+  const u = {
+    uStrD: { value: blank }, uDet: { value: new Vector4() }, uDetHalf: { value: 0 }, mapD: { value: blank }, uDetT: { value: 0 },
+    uStrD0: { value: blank }, uDet0: { value: new Vector4() }, mapD0: { value: blank }, uDetT0: { value: 0 },
+  };
+  const d = new StrandDetail(u, blank, () => undefined);
+  const cam = new PerspectiveCamera(40, 1.4, 0.01, 100), plate = new Object3D();
+  cam.position.set(0, 0, 0.35); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+  let t = 1000, more = false;
+  const frame = (): void => {
+    t += 16;
+    more = d.step({ camera: cam, plate, side: 1, devW: 2510, moving: false, calm: true, now: t, look: 'light', half: 'look', stain: 'hne', plateKey: 'p', tissue: null, ahead: null, atOnce: true });
+  };
+  // (rested: a window is asked of the worker; while it is painted the frames go on, so the settle sees it as the picture's data, not a loop asleep)
+  for (let i = 0; i < 40 && !sent.length; i++) frame();
+  assert.equal(sent.length, 1, 'a window was asked');
+  frame();
+  assert.ok(more, 'frames are wanted while the window is painted');
+  const a = sent.pop()!; a.w.onmessage({ data: { id: a.m.id, pic: px(false), tpic: px(true) } });
+  frame(); frame();
+  assert.equal(u.uDet.value.w, 1, 'whole within two frames of landing, not faded in over its own time');
+  frame();
+  assert.equal(more, false, 'and then nothing more is wanted');
+});

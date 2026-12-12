@@ -100,7 +100,9 @@ export function asleep(r: Req, ms: number, ambientOk = false): Promise<void> {
   // (and the sinusoid's own traffic, the one part of the micro scene that never stops: nothing in it is a change the picture waits for. Named by part, not by the loop)
   const trafficOnly = (): boolean => {
     const ids = cel.movingSystems;
-    if (!ids.length || !ids.every((id) => id === 'micro' || id === 'disease' || id === 'flow' || id === 'probes')) return false;
+    if (!ids.length || !ids.every((id) => id === 'micro' || id === 'disease' || id === 'flow' || id === 'probes' || id === 'procedures')) return false;
+    // (the HVPG catheter's reading ring pulses for as long as it stands, the same: his 12 Dec 9d9eba9a run, HVPG 3 waited 2 x 400 ms on it)
+    if (ids.includes('procedures') && !cel.procs.loopOnly) return false;
     // (the FibroScan probe's tap and shear waves go round for as long as it stands: NCPH 6 waited 2 x 400 ms on them, 12 Dec)
     if (ids.includes('probes') && !cel.probes.loopOnly) return false;
     return (!ids.includes('micro') || offView() || cel.microWhy.split('+').every((w) => TRAFFIC.has(w))) && (!ids.includes('disease') || cel.ambientOnly);

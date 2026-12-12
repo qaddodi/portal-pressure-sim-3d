@@ -24,6 +24,8 @@ export interface DetailFrame {
   /** What the screen is about to wear while a plate crosses in (its key, half, stain and the state it was painted for): its window is painted DURING the crossing,
    *  so the fine fibres return with the new stain instead of a paint after it. Null when nothing is crossing. */
   ahead?: { plateKey: string; half: 'look' | 'stain'; stain: StainKind; tissue: DetailTissue | null } | null;
+  /** The snapshot's direct landing (micro3d/lobule3d.ts setLobuleAtOnce): a window lands whole in the next frame, sent with the one draw, and the frames go on while it is painted. */
+  atOnce?: boolean;
 }
 
 /** A window's pictures: the strands', and the tissue plate's when it was painted too; `up` sends them to the GPU a frame's share at a time, null once sent (or where nothing sends ahead). */
@@ -46,6 +48,8 @@ export class StrandDetail {
   private k0 = 0;
   private movedAt = 0;
   private lastNow = -1;
+  /** Landed at once (DetailFrame atOnce), as the last frame asked. */
+  private once = false;
   private readonly u: DetailUniforms;
   private readonly blank: Texture;
   private readonly wake: () => void;
@@ -57,6 +61,7 @@ export class StrandDetail {
   /** One frame. True while a window fades or a new one is being painted (another frame is wanted). */
   step(f: DetailFrame): boolean {
     const dt = this.lastNow < 0 ? 0 : Math.min(clock.hitchCap(100), f.now - this.lastNow); this.lastNow = f.now;
+    this.once = !!f.atOnce;
     // (a window being sent: this frame's share of it, and it waits on top only once the GPU has all of it)
     // (the frame it is all there asks for the next too, as the worker's answer did: the window goes on top and fades in from there)
     const sendingMore = !!this.sending?.up && stepUpload(this.sending.up), sentNow = !!this.sending && !sendingMore;
@@ -78,7 +83,7 @@ export class StrandDetail {
       this.cur = null; this.k = 0;
     }
     const shows = !!this.cur && this.cur.key === key && fits && (this.next === null || (this.next.key === key && this.k > 0));
-    this.k = stepDetailFade(this.k, shows ? 1 : 0, dt);
+    this.k = this.once ? (shows ? 1 : 0) : stepDetailFade(this.k, shows ? 1 : 0, dt);
     // a faded-out window is let go (a stale one, or the view zoomed out), a waiting one takes its place
     if (this.k === 0) {
       if (this.next && this.next.key === key) {
@@ -91,7 +96,7 @@ export class StrandDetail {
     // the window under leaves once the one on top is whole (it is held whole until then), or with it when the strands change or the view zooms out
     const underStays = !!this.under && this.under.key === key && fits && !!this.cur && this.k < 1;
     if (this.under) {
-      this.k0 = underStays ? this.k0 : stepDetailFade(this.k0, 0, dt);
+      this.k0 = underStays ? this.k0 : this.once ? 0 : stepDetailFade(this.k0, 0, dt);
       if (this.k0 === 0) { this.drop(this.under); this.under = null; this.u.uStrD0.value = this.blank; this.u.mapD0.value = this.blank; this.u.uDetT0.value = 0; }
     }
     if (this.cur) {
@@ -117,7 +122,8 @@ export class StrandDetail {
       this.ask(aWant, aKey, { ...f, half: ah.half, stain: ah.stain, tissue: ah.tissue });
     }
     // (frames are wanted while a window fades and while the camera has not yet rested for the first ask; the worker's answer wakes the clock itself)
-    return this.k !== (shows ? 1 : 0) || !!this.under || (f.calm && !!want && !rested) || sendingMore || sentNow;
+    // (landed at once, a window being painted is the picture's data: the frames go on until it is in, and the snapshot's settle waits on the micro's 'detail', debug/snapshot/host.ts)
+    return this.k !== (shows ? 1 : 0) || !!this.under || (f.calm && !!want && !rested) || sendingMore || sentNow || (this.once && !!this.asked);
   }
 
   private ask(win: DetailWindow, key: string, f: DetailFrame): void {
@@ -139,7 +145,8 @@ export class StrandDetail {
     if (!d.pic) { this.dead = true; return; }
     const tex = picture(d.pic, 'lobule strand window'), tissue = d.tpic ? picture(d.tpic, 'lobule tissue window') : null;
     // (sent ahead, a band at a time under the frame's share, before any frame draws it; where nothing sends ahead (node), it waits on top at once, as before)
-    this.drop(this.sending); this.sending = { tex, tissue, win: a.win, key: a.key, up: sendAhead(tissue ? [tex, tissue] : [tex]) };
+    // (landed at once: the one draw sends it whole)
+    this.drop(this.sending); this.sending = { tex, tissue, win: a.win, key: a.key, up: this.once ? null : sendAhead(tissue ? [tex, tissue] : [tex]) };
     this.wake();
   }
   private drop(w: Held | null): void { if (!w) return; w.up?.dispose(); w.tex.dispose(); w.tissue?.dispose(); }
