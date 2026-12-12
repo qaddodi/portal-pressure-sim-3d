@@ -1,6 +1,7 @@
 // The procedure layer: every device the Treat verbs and the decks put on the figure that is not a vessel (catheters, wires, balloons, the stent, the tamponade tube, bands). It owns their
 // objects, plays the 2D app's own choreography on the clock (`procFrame(kind, t)`, proc-anim.js: the same times, the same steps), and draws what that says. Nothing here is a loop of its own:
 // `update(now)` is called from the scene's frame and answers whether it needs another.
+import { clock } from '../../clock/frame.ts';
 import { liveShapeVersion } from '../vessels/live-shape.ts';
 import { Group, type Vector3 } from 'three';
 import type { VesselObject } from '../vessels/vessel-object.ts';
@@ -431,7 +432,7 @@ export class ProcedureLayer {
 
   /** Steps the move on the clock. True while it plays, or draws once more. */
   update(now: number): boolean {
-    const dt = this.lastTick < 0 ? 16 : Math.min(100, now - this.lastTick); this.lastTick = now;
+    const dt = clock.motionSince(now, this.lastTick); this.lastTick = now;
     // (a vessel the device lies in was drawn at another shape: the device is laid again on it, so a shunt that curves as it fills carries its catheter and column with it)
     { const sv = liveShapeVersion(); if (sv !== this.shapeSeen) { this.shapeSeen = sv; if (this.shown?.refollow()) this.dirty = true; this.glue.sync(null); } }
     let stentMoving = this.releaseTract(dt);

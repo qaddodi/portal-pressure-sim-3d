@@ -30,7 +30,7 @@ import { readRect, readMetric } from '../../ui/layout-snap.ts';
 import type { LookChoice } from '../../looks/looks.ts';
 import { SnapshotError, isSlide, isMicro, isBody, type AnyTarget, type Facts, type Target } from './types.ts';
 import { traceStart, note, awakeWhy, needContext, afterReal, QUIET_MS, QUIET_HOLD_MS, q, boxKey, staleWalls, labelLevels, labelsMoved, canvasOf, whenTags, pausedForSure,
-  fastClock, untilReal, asleep, stillNow, sleepReal, noteSlowFrames } from './host-lib.ts';
+  fastClock, untilReal, asleep, stillNow, sleepReal, noteSlowFrames, setStillCap } from './host-lib.ts';
 import { acceptSlide, modelSlide, finishSlide } from './host-slide.ts';
 import { pageKeys, pageFacts } from './host-keys.ts';
 import { showMicro, finishMicro, microDeadline, MICRO_QUIET_MS } from './host-micro.ts';
@@ -46,6 +46,9 @@ const LOOK_MS = 20;
  *  alone gets its drawing back. */
 const DRAW_BACK_MS = 3000;
 
+// What a request that draws what is there waits for at each step, ms of real time: the loop's sleep, the still check. With the state landed at once (direct) a part that is still moving
+// after this is one that never rests (a probe's waves, the flow marks, the dew), and the picture is of its moment.
+const DIRECT_SLEEP_MS = 400, DIRECT_STILL_MS = 1500;
 /** The names' placement share of a frame for a request that lands its state directly: a placement is solved whole in one frame, ms of real time (no frame budget). */
 const NO_LABEL_BUDGET_MS = 600000;
 
@@ -104,8 +107,8 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
       // (a slide landed directly: nobody sees the glides and fades, the camera and the names take their final state in the next frames, and a placement is made whole in one)
       if (direct && isSlide(t)) {
         // (and the vessels' tubes are rebuilt whole in the frame their shape changes, not a vessel at a time within 4 ms a frame)
-        setCoveredLook(true); setLabelsShare(NO_LABEL_BUDGET_MS); setShapeBudget(Infinity);
-        r.onEnd(() => { setCoveredLook(false); setShapeBudget(SHAPE_BUDGET_MS); });
+        setCoveredLook(true); setLabelsShare(NO_LABEL_BUDGET_MS); setShapeBudget(Infinity); setStillCap(DIRECT_STILL_MS);
+        r.onEnd(() => { setCoveredLook(false); setShapeBudget(SHAPE_BUDGET_MS); setStillCap(0); });
       }
       clock.resetStats();   // (the request's own slow frames are named at its end: noteSlowFrames)
       if (!isSlide(t)) r.onEnd(parkBackground());
@@ -208,15 +211,17 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
       clock.setSkip(clock.scale === 1);   // (the moves that finish in frames, not in clock time, are finished by the quiet wait below, which puts it back)
       const moving = await stillNow(r, kit);
       note(moving ? `settle: not still: ${moving}` : 'settle: still');
-      if (!r.live() || moving) return r.live() ? moving : 'cancelled';
+      // (landed directly, what still moves after the short wait is drawn as it stands: the picture is of that moment)
+      if (!r.live() || (moving && !direct)) return r.live() ? moving : 'cancelled';
       cel.finishFlow();   // (the flow marks' own easing: finished in the next frame, not over dozens of slow ones)
       // The names keep off what is painted: the keep-out boxes were read once, a quarter second after the last change, and a chip still gliding then stays claimed where it was
       // (the zoom pill after the Tests card shuts took "Small bowel" with it). Read again until the claims are the painted chips and no name is half faded.
       // (each look waits for the frames to stop, with the figure not drawn, so those frames cost the page's own work only, then a short real pause: a fixed 300 ms a look before)
       let before = labelLevels(), moved = 0;
-      for (let i = 0; i < 14 && r.live(); i++) {
+      const sleepMs = direct ? DIRECT_SLEEP_MS : SLEEP_WAIT_MS;
+      for (let i = 0; i < (direct ? 4 : 14) && r.live(); i++) {
         if (staleWalls().length) chromeClaims.reread();
-        await asleep(r, SLEEP_WAIT_MS);
+        await asleep(r, sleepMs);
         await sleepReal(LOOK_MS);
         const now = labelLevels();
         moved = labelsMoved(before, now); before = now;
@@ -224,8 +229,8 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
         if (!staleWalls().length && moved === 0) {
           // THE QUIET BEFORE THE DRAW: everything the scene still eases (the flow's pause, a patient's colours, the reveal) is let run out HERE, with the figure not drawn, so the one draw of
           // the commit is of the landed picture. Before, these ran after the commit with the drawing on: 5 to 12 draws of 0.5 to 1.5 s each in the quiet wait (12 Dec run, varices-burst 7.3 s).
-          await asleep(r, SLEEP_WAIT_MS);
-          if (clock.awake && cel.movingSystems.length && !clock.stats().holds.length) {
+          await asleep(r, sleepMs);
+          if (!direct && clock.awake && cel.movingSystems.length && !clock.stats().holds.length) {
             throw new SnapshotError('perpetual-motion', 'settle', `${awakeWhy()}: the figure has a part that never comes to rest, so a still of it is one moment of a loop`);
           }
           return '';
@@ -233,6 +238,8 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
       }
       const stale = staleWalls().length;
       const said = [stale ? `${stale} painted chip(s) are not in the names' keep-out list` : '', moved ? `${moved} name(s) still changing their opacity` : ''];
+      // (landed directly: what could not be confirmed in its few looks is drawn as it stands, and said in the log)
+      if (direct) { note(`settle: drawn as it stands: ${said.filter(Boolean).join('; ')}`); return ''; }
       return said.filter(Boolean).join('; ');
     },
 
@@ -270,6 +277,10 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
     },
 
     quiet(r) {
+      // (landed directly: the picture is checked by the keys after it, not by waiting for a loop that may never sleep)
+      if (direct && !(current && isMicro(current))) {
+        return new Promise<boolean>((ok) => { const c = afterReal(QUIET_HOLD_MS, () => ok(false)); r.onEnd(c); });
+      }
       // Nothing may be asking for a frame: the clock's loop is asleep (it sleeps when no hold and no ask is left). Looked at when the loop sleeps, for at most QUIET_MS;
       // a draw in that time, or a loop that never
       // sleeps (flow marks going round: chevrons on), is a state that is not still, and says which holds kept it up.

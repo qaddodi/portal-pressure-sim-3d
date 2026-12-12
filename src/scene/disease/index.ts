@@ -3,6 +3,7 @@
 // the bleed. `feed` takes the newest model state (cheap, call it whenever a frame arrives); `update(now)` eases and returns true while something moves.
 //   const d = new DiseaseLayer(shared, vesselObjects); scene.add(d.group); d.applyLook(look, palette);
 //   d.feed(frame, params, healthyP, { instant, presence, recruit });  …  in the clock's render phase: if (d.update(now)) clock.invalidate('disease');
+import { clock } from '../../clock/frame.ts';
 import { Group, Matrix4 } from 'three';
 import type { CelObject, CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
@@ -107,7 +108,7 @@ export class DiseaseLayer {
 
   /** Steps everything on the clock; true while anything moves (draw another frame). */
   update(now: number, flowRate = 1): boolean {
-    const dt = this.lastNow < 0 ? 0.016 : Math.min(0.1, (now - this.lastNow) / 1000);
+    const dt = clock.motionSince(now, this.lastNow) / 1000;
     this.lastNow = now;
     const t = this.targets, f = this.frame, ctx = this.ctx;
     let moving = this.moving;

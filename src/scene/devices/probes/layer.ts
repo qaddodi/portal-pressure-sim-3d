@@ -1,5 +1,6 @@
 // The Tests devices on the figure (B11): the Doppler probe, the FibroScan probe and the endoscope with its EUS needle. They follow `useProbes` (state.ts; bind-tests.ts keeps it in step with the
 // Tests card), ease in and out, and leave when the figure goes to the Circuit (like the other devices). `update` is called from the scene's frame and answers whether it needs another.
+import { clock } from '../../../clock/frame.ts';
 import { Box3, Group, Vector3 } from 'three';
 import type { CelShared } from '../../materials/cel.ts';
 import type { Palette } from '../../palette.ts';
@@ -46,7 +47,7 @@ export class ProbeLayer {
 
   /** Steps the devices. `away`: the figure is off the body (the Circuit, a dive): they ease out. True while any moves. */
   update(now: number, away = false, drive: ScopeDrive | null = null): boolean {
-    const dt = this.last < 0 ? 16 : Math.min(100, now - this.last);
+    const dt = clock.motionSince(now, this.last);
     this.last = now;
     const s = useProbes.getState();
     const on = (b: boolean) => b && !away;

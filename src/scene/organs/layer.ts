@@ -2,6 +2,7 @@
 // as the 2D figure does it (stage-diaphragm.js updateOrgans): the liver's shape (cirrhosis) and dusk (congestion), a scale of the spleen with the model's size, a ghost of
 // a removed spleen, the grey of a lens other than Pressure, blood in the stomach. Meshes come from meshes.ts (the organs thread) in the shared frame; this file never
 // builds one. Everything moves on the clock: `update(now)` returns true while something eases, and nothing is touched when nothing moves.
+import { clock } from '../../clock/frame.ts';
 import { GUT_RENDER, ORGAN_BACK_LAYER, ORGAN_MAP_LAYER, ORGAN_ORDER, STENCIL, organOrder } from '../compositor.ts';
 import { DoubleSide, EqualStencilFunc, MeshBasicMaterial, ZeroStencilOp } from 'three';
 import { AlwaysStencilFunc, BackSide, KeepStencilOp, NotEqualStencilFunc, ReplaceStencilOp, type BufferGeometry, BufferAttribute, Color, DataTexture, Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, RedFormat, type Camera, type Object3D, type Raycaster, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
@@ -452,7 +453,7 @@ export class OrganLayer {
 
   /** Steps everything; true while something moves (draw another frame). */
   update(now: number): boolean {
-    const dt = this.lastClock < 0 ? 0.016 : Math.min(0.1, (now - this.lastClock) / 1000);
+    const dt = clock.motionSince(now, this.lastClock) / 1000;
     this.lastClock = now;
     const sw = this.fillInstant; this.fillInstant = false;
     let eased = this.depthE.to(this.depthGoal, dt, sw);

@@ -30,9 +30,11 @@ export interface ShotAsk {
   thumb?: boolean;
   /** each part timed, and the live figure not drawn again at its resting size (the fast capture) */
   fast?: boolean;
+  /** with `fast`: wait for the GPU's finish after the figure's draw (`&finish=1`) */
+  finish?: boolean;
 }
 export async function drawShot(o: ShotAsk): Promise<Shot | null> {
-  const drawn = await drawScreen(new Date(), { ratio: o.ratio, timed: !!o.fast, keepFigure: !!o.fast });
+  const drawn = await drawScreen(new Date(), { ratio: o.ratio, timed: !!o.fast, keepFigure: !!o.fast, finish: !!o.finish });
   if (!drawn) return null;
   const e0 = clock.nowReal();
   const encoded = (o.png ? blobOf(drawn.canvas, 'image/png') : blobOf(drawn.canvas, 'image/jpeg', 0.85)).then(async (b) => (b ? bytesOf(b) : null));

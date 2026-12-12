@@ -14,6 +14,8 @@ import { useSettings } from '../../../state/settings.ts';
 import { talkOn } from '../../../state/deck.ts';
 import { leaveTalk } from '../../shell/talk.ts';
 import { clock } from '../../../clock/frame.ts';
+import { figureShot } from '../../../scene/figure-shot.ts';
+import { flagValue, searchNow } from '../flags.ts';
 import { LOOK_IDS } from '../../../looks/looks.ts';
 import { feedbackBuild, commitOf } from '../../../boot/release.ts';
 import { zipBlob, type ZipFile } from '../../capture/zip.ts';
@@ -88,7 +90,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
       const thumbs: { n: string; title: string; img: HTMLCanvasElement }[] = [];
       const res = await runFast<Shot>(mine, {
         api, look, now: () => clock.nowReal(), stop: ui.stop, status: say, progress: (n) => { ui.progress(done + n, items.length); }, meter,
-        shoot: () => drawShot({ ratio: Math.min(devicePixelRatio, 2), thumb: true, fast: true }),
+        shoot: () => drawShot({ ratio: Math.min(devicePixelRatio, 2), thumb: true, fast: true, finish: flagValue('finish', searchNow()) === '1' }),
         shotMs: (shot) => ({ ...(shot.ms ?? {}) }),
         taken: (it, shot, ticket, row) => {
           shape = shot.shape;
@@ -135,6 +137,8 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   } finally {
     // (the screen is the app again: the talk left or put back, the drawing allowed, one frame asked for, the clock's ledger as it was)
     clock.setLedger(prevLedger);
+    // (the renderer kept the pictures' pixel ratio for the whole batch: back at the one it rests at, once)
+    figureShot.release();
     if (ui.restore !== undefined && talkOn()) useUi.getState().go(ui.restore); else if (talkOn()) leaveTalk();
     curtain.down();
     // (a page that keeps its own cover, the audit's menu, keeps the figure undrawn too)

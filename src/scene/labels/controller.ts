@@ -7,6 +7,7 @@
 // (Mohammad, 20 Nov: "the labels should know we're tilting and still call out the correct thing"; audit 4.4: every slide's camera move hid every label until 180 ms after it landed). A dot
 // that jumps (a cut, a dive's far end) is not carried: everything fades and returns FADE.settleMs after the picture stops. A label that is wanted at another spot or with other words crosses
 // over from the old picture to the new (fade.ts); a label that comes to stand under a card or past the edge fades out whole and back once clear (roomFade, 2D ROOM_MS).
+import { clock } from '../../clock/frame.ts';
 import { anyMoving } from '../any-moving.ts';
 import { Vector3 } from 'three';
 import { FADE, labelOpacity } from './alpha.ts';
@@ -489,7 +490,7 @@ export class LabelController {
   /** Advance one frame (the clock's `tags` phase). Returns true while labels still need frames (fading, crossing, or waiting to come back). */
   tick(): boolean {
     const d = this.deps, now = d.now();
-    const dt = this.last < 0 ? 16 : Math.min(100, now - this.last);
+    const dt = clock.motionSince(now, this.last);
     this.last = now;
     const all = d.hidden?.() ? [] : this.active();
 

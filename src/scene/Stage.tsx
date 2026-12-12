@@ -164,23 +164,31 @@ function SceneBridge() {
   // Copy / Save figure (ui/shell/figure-image-dom.ts): the stage drawn once at `want` times its CSS size, in this task (the canvas is read before anything else can clear it), then put back at the pixel
   // ratio it rests at and drawn again in the same task, so the screen never shows the other size. The size is kept inside what the device can draw (figure-image.ts pictureScale).
   useEffect(() => {
+    let heldRest: number | null = null;
     figureShot.bind((want, o) => {
       const el = gl.domElement, r = el.getBoundingClientRect();
       if (r.width <= 0 || !cel.rig.placed) return null;
-      const rest = gl.getPixelRatio(), s = pictureScale({ w: r.width, h: r.height }, want, gl.capabilities.maxTextureSize);
+      // (a batch that keeps its size: the resting ratio is read once, at its first shot, and the ratio is set only when the picture's differs)
+      const rest = heldRest ?? gl.getPixelRatio(), s = pictureScale({ w: r.width, h: r.height }, want, gl.capabilities.maxTextureSize);
       let out: HTMLCanvasElement, ms: { draw: number; readback: number } | undefined;
       try {
-        gl.setPixelRatio(s);
+        if (o?.keepSize) heldRest = rest;
+        if (gl.getPixelRatio() !== s) gl.setPixelRatio(s);
         const t0 = clock.nowReal();
         cel.render(gl);
-        if (o?.timed) gl.getContext().finish();
+        if (o?.timed && o.finish) gl.getContext().finish();
         const t1 = clock.nowReal();
         out = copyOfCanvas(el);
         if (o?.timed) ms = { draw: t1 - t0, readback: clock.nowReal() - t1 };
-      } finally { gl.setPixelRatio(rest); if (o?.restore !== false) cel.render(gl); clock.invalidate('figure-shot'); }
+      } finally {
+        if (!o?.keepSize) { gl.setPixelRatio(rest); heldRest = null; if (o?.restore !== false) cel.render(gl); }
+        clock.invalidate('figure-shot');
+      }
       return { canvas: out, css: { x: r.left, y: r.top, w: r.width, h: r.height }, ...(ms ? { ms } : {}) };
     });
-    return () => figureShot.bind(null);
+    // (the end of a batch that kept its size: the renderer back at the ratio it rests at)
+    figureShot.bindRelease(() => { if (heldRest !== null) { gl.setPixelRatio(heldRest); heldRest = null; } clock.invalidate('figure-shot'); });
+    return () => { figureShot.bind(null); figureShot.bindRelease(null); };
   }, [gl]);
 
   // the one draw of the frame: the cel scene on the R3F renderer (a positive priority stops R3F drawing its own)

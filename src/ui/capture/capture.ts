@@ -49,6 +49,8 @@ export interface DrawOpts {
   ratio?: number;
   /** each part's real ms in `ms` */
   timed?: boolean;
+  /** with `timed`: the GPU's finish is waited for after the draw (a profile) */
+  finish?: boolean;
   /** the figure is not drawn again at its resting size (the audit's fast capture: the live view is not drawn) */
   keepFigure?: boolean;
 }
@@ -65,7 +67,7 @@ export async function drawScreen(at: Date, opts: DrawOpts = {}): Promise<Drawn |
   const m1 = clock.nowReal();
   // the figure at the device's pixel ratio, drawn now (before anything can clear its canvas), then the page over it
   let taken: ReturnType<typeof figureShot.take> = null;
-  try { taken = figureShot.take(captureScale(vp, want), { restore: !opts.keepFigure, timed: !!opts.timed }); } catch { taken = null; }
+  try { taken = figureShot.take(captureScale(vp, want), { restore: !opts.keepFigure, timed: !!opts.timed, keepSize: !!opts.keepFigure, finish: !!opts.finish }); } catch { taken = null; }
   const m2 = clock.nowReal();
   const s = taken ? taken.canvas.width / taken.css.w : captureScale(vp, want);
   const out = document.createElement('canvas'); out.width = Math.round(vp.w * s); out.height = Math.round(vp.h * s);

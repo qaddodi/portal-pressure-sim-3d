@@ -5,6 +5,7 @@
 // Like every label here the tags ride the picture (C-01, Mohammad 30 Nov: "the labels should be unified across the app and act similar way"): a glide, a tilt, a follow or the hand carries each tag
 // with the point it names (its solved place plus that point's drift); only a cut (a point that jumps more than FOLLOW_JUMP px in a frame, not by the hand) fades them out and back FADE.settleMs after.
 // Once the picture has been still for FOLLOW_MS they are placed again: a tag whose carried place is still clear stays where it stands; one that must move fades out and comes back at its new place.
+import { clock } from '../../clock/frame.ts';
 import { Vector3 } from 'three';
 import { FADE } from './alpha.ts';
 import { HandWatch, isCut, type HandView } from './hand-watch.ts';
@@ -619,7 +620,7 @@ export class FigureCards {
 
   /** One frame (the clock's tags phase). Returns true while cards still need frames (fading, or waiting to return). */
   tick(): boolean {
-    const d = this.deps, now = d.now(), dt = this.last < 0 ? 16 : Math.min(100, now - this.last);
+    const d = this.deps, now = d.now(), dt = clock.motionSince(now, this.last);
     this.last = now; this.dt = dt; this.easing = false;
     const vp = d.vp(), t = tagType(vp), view = d.view();
     // the cards of this slide: made once each, gone with the slide

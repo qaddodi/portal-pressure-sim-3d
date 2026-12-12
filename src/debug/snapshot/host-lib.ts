@@ -103,9 +103,12 @@ export function cardsTurn(r: Req, ms = 250): Promise<void> {
     r.onEnd(go);
   });
 }
+/** How long a still check waits for the page to stop, ms of real time (the runner's 12 s; a request that draws what is there sets it short, `setStillCap`). */
+let stillCapMs = 12000;
+export const setStillCap = (ms: number): void => { stillCapMs = ms > 0 ? ms : 12000; };
 /** The page is still: nothing is arriving (the audit's own list: camera, motion holds, cards leaving, fonts, readings not in, charts, menus, the figure behind the slide) and the cards'
  *  readings are the same at two beats running. Looked at every frame or every few real ms, never on a fixed wait; at most `ms` of real time. Returns '' when still, else what moved. */
-export async function stillNow(r: Req, kit: SettleKit, ms = 12000): Promise<string> {
+export async function stillNow(r: Req, kit: SettleKit, ms = stillCapMs): Promise<string> {
   const t0 = clock.nowReal();
   let prev = readingsNow(), calm = 0, why = '';
   while (r.live() && !kit.stop?.()) {
