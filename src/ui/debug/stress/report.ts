@@ -2,6 +2,7 @@
 // format turns into its report, sections and findings (request/bundle.ts). Pure: tests/stress-report.test.ts runs it in node.
 import type { SectionId } from './plan.ts';
 import { checkOf, type LayoutEnd, type Shot } from '../request/shots.ts';
+import { hitText, isBlocker, type Hit } from '../audit/collide.ts';
 
 export interface Check { name: string; ok: boolean; detail?: string }
 /** One picture. `file` is its path inside its layout's folder. */
@@ -32,13 +33,27 @@ export const isProblem = (n: string): boolean => /CAPTURE FAILED|still not still
 export const failed = (e: Entry): Check[] => e.checks.filter((c) => !c.ok);
 const bad = (e: Entry): boolean => failed(e).length > 0 || e.issues.length > 0;
 
-/** The checks a card record gives: nothing past a card's foot. */
-export function cardChecks(cards: readonly { card: string; box: number; content: number; past: number }[] | undefined): Check[] {
-  if (!cards || !cards.length) return [{ name: 'cards fit their boxes', ok: true, detail: 'no card on screen' }];
-  const over = cards.filter((c) => c.past > PAST_LIMIT);
-  const words = (c: (typeof cards)[number]): string => `${c.card}: content ${Math.round(c.content)} px in a box of ${Math.round(c.box)}, ${Math.round(c.past)} px past the foot`;
-  const detail = over.length ? over.map(words).join('; ') : `${cards.length} card${cards.length > 1 ? 's' : ''}, none past its foot`;
-  return [{ name: 'cards fit their boxes', ok: over.length === 0, detail }];
+/** The checks a card record gives: nothing past a card's foot, and, when the record carries the collisions read from real rectangles (audit/collide.ts),
+ *  no control hidden and no words covered or cut. */
+export function cardChecks(cards: readonly { card: string; box: number; content: number; past: number }[] | undefined, hits?: readonly Hit[]): Check[] {
+  const foot = ((): Check => {
+    if (!cards || !cards.length) return { name: 'cards fit their boxes', ok: true, detail: 'no card on screen' };
+    const over = cards.filter((c) => c.past > PAST_LIMIT);
+    const words = (c: (typeof cards)[number]): string => `${c.card}: content ${Math.round(c.content)} px in a box of ${Math.round(c.box)}, ${Math.round(c.past)} px past the foot`;
+    const detail = over.length ? over.map(words).join('; ') : `${cards.length} card${cards.length > 1 ? 's' : ''}, none past its foot`;
+    return { name: 'cards fit their boxes', ok: over.length === 0, detail };
+  })();
+  return hits ? [foot, ...collisionChecks(hits)] : [foot];
+}
+/** The two checks a picture's collisions give. A control that is hidden, cut or covered (a button, a slider, a tab) is a blocker: it fails its own check,
+ *  named so, and says what stands over it. Words and citations fail the other. */
+export function collisionChecks(hits: readonly Hit[]): Check[] {
+  const controls = hits.filter(isBlocker), words = hits.filter((h) => !isBlocker(h));
+  const say = (hs: readonly Hit[]): string => hs.map(hitText).join('; ');
+  return [
+    { name: 'no control is hidden (blocker)', ok: controls.length === 0, detail: controls.length ? say(controls) : 'every button, slider and tab is whole and clear' },
+    { name: 'no words or citation are covered or cut', ok: words.length === 0, detail: words.length ? say(words) : 'no words under a bar, the footer, another card, an edge or a clip' },
+  ];
 }
 /** The check a move gives: each card's size from the moment it stands to the end. `sizes` maps a card to every {w,h} seen once it stood. */
 export function driftCheck(sizes: ReadonlyMap<string, readonly { w: number; h: number }[]>): Check {
