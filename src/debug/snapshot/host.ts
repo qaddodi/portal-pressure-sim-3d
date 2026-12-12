@@ -146,7 +146,7 @@ export function createAppHost(): Host {
         if (useSettings.getState().autoDetail) useSettings.setState({ autoDetail: false });
         const b = useBlood.getState();
         if (b.chevrons !== t.chevrons || b.keyChevrons) { useBlood.setState({ chevrons: t.chevrons, keyChevrons: false }); sceneApi.setBlood({}); }
-        clock.setSkip(true); r.onEnd(() => { clock.setSkip(false); });
+        clock.setSkip(clock.scale === 1); r.onEnd(() => { clock.setSkip(false); });
         clock.invalidate('snapshot-ui');
         return;
       }
@@ -165,7 +165,7 @@ export function createAppHost(): Host {
       if (h.k !== 1 || h.x !== 0 || h.y !== 0 || Math.abs(cel.rig.orbitAngle - want) > 1e-6) sceneApi.setCameraView({ orbit: want, k: 1, x: 0, y: 0 });
       // (finite transitions: the clock's own skip mode counts a slow frame's real time as motion, so a glide lands in the frame that is drawn instead of in dozens of them. Held from here to the end
       //  of the settle wait only; every request's end puts it back. The stall rule stays as it is for every person's page.)
-      clock.setSkip(true); r.onEnd(() => { clock.setSkip(false); });
+      clock.setSkip(clock.scale === 1); r.onEnd(() => { clock.setSkip(false); });
       await untilReal(r, () => useShell.getState().view === t.view, 8000);
       if (!r.live()) return;
       if (useShell.getState().view !== t.view) throw new SnapshotError('view-refused', 'ui', `the page stayed on ${useShell.getState().view}`);
@@ -184,7 +184,7 @@ export function createAppHost(): Host {
       // (a second pass: the figure is not drawn again until this pass's own commit; a micro view keeps drawing, its plates come in by frames)
       if (!isMicro(t)) clock.setDrawing(false);
       await untilReal(r, () => !document.querySelector('.sh-waitcue'), 30000);
-      clock.setSkip(true);   // (the moves that finish in frames, not in clock time, are finished by the quiet wait below, which puts it back)
+      clock.setSkip(clock.scale === 1);   // (the moves that finish in frames, not in clock time, are finished by the quiet wait below, which puts it back)
       const moving = await stillNow(r, kit);
       note(moving ? `settle: not still: ${moving}` : 'settle: still');
       if (!r.live() || moving) return r.live() ? moving : 'cancelled';

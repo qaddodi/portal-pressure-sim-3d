@@ -28,12 +28,15 @@ export const SPEED = 20;
 /** The names' placement share of a frame while a snapshot request holds the page, ms of real time. */
 export const LABELS_SNAP_MS = 250;
 
-/** Runs the page's time at SPEED with skip mode, and every CSS animation and transition at the same speed (the audit's speedAnimations), until the request ends.
+/** Runs the page's time at SPEED, and every CSS animation and transition at the same speed (the audit's speedAnimations), until the request ends.
  *  (Not 1 ms transitions finished as they start, the first try on 12 Dec: a card title's markLong takes its class off, measures and puts it back, each a font-size
  *  transition; ended at once they re-measured the card, moved the names and began again, a loop that never settled.) */
 export function fastClock(r: Req): void {
   clock.setScale(SPEED);
-  clock.setSkip(true);
+  // (no skip mode at this speed: it replays every motion system in 33 ms steps over each frame's page time, about 60 steps after a 100 ms frame, which held the main thread
+  //  (12 Dec, 0600dea78: frames of 90 to 270 ms with 23 ms of named work in them). The camera and the tweens read the clock's time, so they land by it; what integrates
+  //  by a frame's motionDt gets up to the stall cap's SPEED x 50 ms a frame.)
+  clock.setSkip(false);
   const tick = clock.every(() => { speedAnimations(document, SPEED); }, 16, 'snapshot-css-speed');
   // (the names' placement takes what it needs in one frame: at a phone frame's 1.5 ms share it took 0.69 s of frames, 12 Dec)
   setLabelsShare(LABELS_SNAP_MS);
