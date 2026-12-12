@@ -68,6 +68,9 @@ export const FLAG_MEANINGS: Readonly<Record<string, string>> = Object.freeze({
   apply:
     "With method=static: apply=direct sets each slide's stop and beat in one step instead of pressing to them (src/debug/snapshot/static/apply.ts). "
     + "Off by default: it skips the presses that step a procedure or a tool, so compare its pictures with the snapshot method's first.",
+  bank:
+    "With method=static: bank=0 loads each slide's patient as a person's tap does. By default a slide's patient is made once on the second engine, kept (in memory and in the browser's storage) "
+    + "and put back with one restore, so a second audit of the same slides makes no patient (src/ui/talk/model-bank.ts).",
   finish:
     "The fast capture waits for the GPU to finish each picture's draw, so gpu_draw_ms in timing.csv is the draw itself "
     + "(a profile's question: the read back waits for it otherwise, and the total is the same).",

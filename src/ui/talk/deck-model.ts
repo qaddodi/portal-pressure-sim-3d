@@ -11,6 +11,9 @@ import { MORPH_ONE_MS } from '../../decks/hp/slide-motion.ts';
 import { sendParams } from '../../engine/params-send.ts';
 import { deepMerge } from '../../engine/hales/portal/scenario.js';
 import { presetBase, presetStarted, rebase } from '../action/params.ts';
+import { createBank, idbBankStore, modelBank } from './model-bank.ts';
+import { engineKey } from '../charts/baked/key.ts';
+import type { ToWorker } from '../../engine/hales/host/protocol.d.ts';
 import type { SlideModel } from '../../decks/schema.ts';
 import type { Stop, Pos } from '../deck/presenter-machine.ts';
 
@@ -25,10 +28,37 @@ export function slideParams(slide: object, base: unknown = presetBase()): unknow
   return base && typeof base === 'object' ? deepMerge(structuredClone(base) as Record<string, unknown>, slide as Record<string, unknown>) : slide;
 }
 let token = 0;
+/** The patients made so far (model-bank.ts): the static capture puts a slide's patient back with one restore, made once on the second engine and kept for the next run. */
+export const patients = createBank(
+  engineKey,
+  async (preset, params) => {
+    const r = await snapsOf(params ? [{ preset }, { params: params as Record<string, unknown> }] : [{ preset }]);
+    const own = r[0]!, end = r[r.length - 1]!;
+    return { own: { snap: own.snap, params: own.params }, end: { snap: end.snap, params: end.params } };
+  },
+  idbBankStore(),
+);
+/** A slide's patient as a direct state set: the patient's end state restored whole (no morph, no load under a cover, no settle), the page's records told as a new patient's are. */
+async function applyBanked(m: SlideModel, mine: number): Promise<boolean> {
+  const { e } = await patients.get(m.preset, m.params ?? null);
+  if (mine !== token) return false;
+  const fresh = useEngine.getState().presetId !== m.preset;
+  engine().send({ type: 'restore', snap: e.end.snap as Extract<ToWorker, { type: 'restore' }>['snap'] });
+  setParams(e.end.params as Parameters<typeof setParams>[0]);
+  if (fresh) {
+    presetStarted(m.preset, e.own.params as Parameters<typeof presetStarted>[1]);
+    useEngine.setState({ presetId: m.preset }); useShell.setState({ patientId: m.preset }); timeline.reset(patientLabel(m.preset));
+  }
+  if (m.params) rebase();
+  return true;
+}
 /** Loads a slide's patient; the newest ask wins (a second tap meanwhile drops the first). A first patient is put in under the start's cover; a later one blends in:
  *  its state is computed on the second engine and the live figure eases from the old patient's colours and values to the new one's (the slide deck's way, decks/hp/link.ts), never a cut and never a dim. */
 export async function applyModel(m: SlideModel, blend = false): Promise<boolean> {
   const mine = ++token;
+  if (modelBank.on) {
+    try { return await applyBanked(m, mine); } catch { if (mine !== token) return false; /* the bank could not make it: the patient is put in the way a person's tap does, below */ }
+  }
   if (useEngine.getState().presetId !== m.preset) {
     if (blend) {
       try {

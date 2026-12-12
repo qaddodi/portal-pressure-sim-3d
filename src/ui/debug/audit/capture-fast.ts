@@ -28,6 +28,7 @@ import { compileSlideStates, type StaticDeck } from '../../../debug/snapshot/sta
 import { renderStatic, warmCold, warmColdText } from '../../../debug/snapshot/static/renderer.ts';
 import { setStaticLayout } from '../../../debug/snapshot/static/layout-once.ts';
 import { setCaptureStill } from '../../a11y/motion.ts';
+import { setModelBank } from '../../talk/model-bank.ts';
 import { setStaticApply } from '../../../debug/snapshot/static/apply-pos.ts';
 import { createShotPools, fixedShotSize } from '../../../debug/snapshot/static/framebuffer.ts';
 import { planFast, runFast, targetId, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
@@ -68,8 +69,8 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   // (Static: one fixed-size page canvas for the whole batch, the cards' and names' layout solved in a bounded number of passes; the direct pointer apply is opt-in, `&apply=direct`: it skips
   //  the presses that step a procedure or a tool, so it is not on until its pictures are compared with the snapshot method's)
   const ratio = Math.min(devicePixelRatio, 2), pools = useStatic ? createShotPools(fixedShotSize(innerWidth, innerHeight, ratio)) : undefined;
-  const direct = flagValue('apply', searchNow()) === 'direct';
-  if (useStatic) { setStaticLayout(true); setStaticApply(direct); setCaptureStill(true); }
+  const direct = flagValue('apply', searchNow()) === 'direct', bank = flagValue('bank', searchNow()) !== '0';
+  if (useStatic) { setStaticLayout(true); setStaticApply(direct); setCaptureStill(true); setModelBank(bank); }
   if (!items.length) notes.push('no slide to take: the request named none that these talks have');
 
   // the snapshot host of this page (a page that cannot draw the figure has none: the caller falls back to the walk)
@@ -163,7 +164,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   } finally {
     // (the screen is the app again: the talk left or put back, the drawing allowed, one frame asked for, the clock's ledger as it was)
     clock.setLedger(prevLedger);
-    if (useStatic) { setStaticLayout(false); setStaticApply(false); setCaptureStill(false); pools?.page.release(); }
+    if (useStatic) { setStaticLayout(false); setStaticApply(false); setCaptureStill(false); setModelBank(false); pools?.page.release(); }
     // (the renderer kept the pictures' pixel ratio for the whole batch: back at the one it rests at, once)
     figureShot.release();
     if (ui.restore !== undefined && talkOn()) useUi.getState().go(ui.restore); else if (talkOn()) leaveTalk();
@@ -180,7 +181,10 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     'Portal pressure simulator: slides taken on the snapshot method',
     ...(ui.about ? [ui.about] : []), `Build: ${build}`, `Made: ${stampTime(at)} on ${innerWidth}x${innerHeight} at ${devicePixelRatio}x; the pictures are ${shape.w}x${shape.h} px`,
     countWords(files.filter((f) => f.name.endsWith('.jpg')).length, slidesSeen.size, decksSeen.size) + `${stopped ? ' (stopped early)' : ''}${pick ? ` (picked slides: ${pickWords([...pick])})` : ''}`,
-    ...(useStatic ? [`Static method settings: one-solve layout on, decorative motion held still, fixed framebuffer, pointer apply ${direct ? 'DIRECT' : 'by the presenter (off)'}.`] : []),
+    ...(useStatic ? [
+      'Static method settings: one-solve layout on, decorative motion held still, fixed framebuffer, '
+      + `slide patients ${bank ? 'restored from the bank (made once, kept for the next run)' : 'loaded as a person would (&bank=0)'}, pointer apply ${direct ? 'DIRECT' : 'by the presenter (off)'}.`,
+    ] : []),
     ...warm,
     `Took ${secs} s (real time, the page's own clock run ${SPEED} times faster): ${sum.taken} taken, ${sum.skipped} not taken (a moving figure), ${sum.failed} failed.`,
     `Per picture, real ms: median ${sum.medianMs}, 90th percentile ${sum.p90Ms}; on average ${sum.meanPrepareMs} reaching the slide`,

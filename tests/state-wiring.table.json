@@ -146,6 +146,16 @@
   ],
   "restore": [
    {
+    "file": "src/debug/snapshot/host-pin.ts",
+    "follows": "the snapshot tool's pin: the saved state the page itself last sent is put back, paused, so a picture is of the slide's own moment; the page's params are what that state set",
+    "tick": "none"
+   },
+   {
+    "file": "src/ui/talk/deck-model.ts",
+    "follows": "local setParams(end.params) beside the send (the static capture's patient bank: a slide's patient restored whole)",
+    "tick": "setParams"
+   },
+   {
     "file": "src/ui/charts/baked/notes-make.ts",
     "follows": "the page's params are not touched: the build's own engine core in node (historyEngine) is given the snapshot to record a history for the printed notes, and its frames never reach a page",
     "tick": "none"

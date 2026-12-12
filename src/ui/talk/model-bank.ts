@@ -1,0 +1,65 @@
+// The patient bank (Static capture, 12 Dec): a slide's patient is a state, so it is made once and put back with one `restore`, never made again. A slide's `model` (a preset and its changes) is
+// worked out on the second engine (decks/hp/calc.ts snapsOf, seconds on a phone for a cirrhotic patient, a whole load under the start's cover for a talk's first) every time a talk opens at it.
+// The bank keeps each result by the engine's key, the preset and the slide's changes: in memory for the run and in the browser's own storage for the next, so a second audit of the same slides makes
+// no patient at all. Pure of the page but for the storage: the maker and the store are handed in, a Node test drives it (tests/model-bank.test.ts).
+
+/** What a patient costs to make: the state the preset starts in and the state the slide's changes end in, each with its parameters. */
+export interface BankState { snap: unknown; params: unknown }
+export interface BankEntry { own: BankState; end: BankState }
+export interface BankStore { get(key: string): Promise<BankEntry | undefined>; put(key: string, e: BankEntry): Promise<void> }
+export type BankFrom = 'memory' | 'disk' | 'made';
+
+/** The same key for the same patient whatever order the changes were typed in. */
+export function stable(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(stable).join(',')}]`;
+  if (v && typeof v === 'object') return `{${Object.keys(v as object).sort().map((k) => `${JSON.stringify(k)}:${stable((v as Record<string, unknown>)[k])}`).join(',')}}`;
+  return JSON.stringify(v ?? null);
+}
+export const bankKey = (engine: string, preset: string, params: unknown): string => `${engine}|${preset}|${stable(params ?? null)}`;
+
+export function createBank(engine: () => string, make: (preset: string, params: unknown) => Promise<BankEntry>, store?: BankStore) {
+  const mem = new Map<string, BankEntry>(), running = new Map<string, Promise<{ e: BankEntry; from: BankFrom }>>();
+  const stat = { memory: 0, disk: 0, made: 0 };
+  return {
+    stat,
+    /** The patient's two states: from memory, from storage, or made (and kept). One make at a time for one key. */
+    async get(preset: string, params: unknown): Promise<{ e: BankEntry; from: BankFrom }> {
+      const key = bankKey(engine(), preset, params);
+      const m = mem.get(key);
+      if (m) { stat.memory++; return { e: m, from: 'memory' }; }
+      let p = running.get(key);
+      if (!p) {
+        p = (async () => {
+          const d = await store?.get(key).catch(() => undefined);
+          if (d) { stat.disk++; mem.set(key, d); return { e: d, from: 'disk' as const }; }
+          const e = await make(preset, params);
+          stat.made++; mem.set(key, e);
+          void store?.put(key, e).catch(() => undefined);
+          return { e, from: 'made' as const };
+        })().finally(() => { running.delete(key); });
+        running.set(key, p);
+      }
+      return p;
+    },
+  };
+}
+
+/** The browser's own storage as a bank store (one object store, keyed by the bank key); a page with none has no store and the bank is the run's alone. */
+export function idbBankStore(name = 'pps-patient-bank'): BankStore | undefined {
+  if (typeof indexedDB === 'undefined') return undefined;
+  const open = (): Promise<IDBDatabase> => new Promise((ok, no) => {
+    const r = indexedDB.open(name, 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('s'); };
+    r.onsuccess = () => { ok(r.result); };
+    r.onerror = () => { no(r.error ?? new Error('storage')); };
+  });
+  const run = async <T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> => {
+    const db = await open();
+    return new Promise<T>((ok, no) => { const q = f(db.transaction('s', mode).objectStore('s')); q.onsuccess = () => { ok(q.result); }; q.onerror = () => { no(q.error ?? new Error('storage')); }; });
+  };
+  return { get: (k) => run<BankEntry | undefined>('readonly', (s) => s.get(k) as IDBRequest<BankEntry | undefined>), put: async (k, e) => { await run('readwrite', (s) => s.put(e, k)); } };
+}
+
+/** The bank is on only for the static capture's run. */
+export const modelBank = { on: false };
+export const setModelBank = (on: boolean): void => { modelBank.on = on; };
