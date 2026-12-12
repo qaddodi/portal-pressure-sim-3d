@@ -64,7 +64,7 @@ import { maxPages, clampPage, nextToMeasure, tallestPage } from './pages.ts';
 import { outgrownOf } from './box-lock.ts';
 import { cardKey, wordsCardKey } from './card-key.ts';
 import { wordsFitOf } from './card-fit.ts';
-import { frameProps, wordsClasses, type FrameLive } from './frame-props.ts';
+import { frameProps, wordsClasses, tightensTable, type FrameLive } from './frame-props.ts';
 
 import { clock } from '../../clock/frame.ts';
 /** Whether every font the page asked for is in right now (a measure taken before this is a measure of a fallback font's words). */
@@ -253,7 +253,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const tooTall = !!view && plan.overflow.includes(view.words) && wordsHit?.sig === sig && !ladBusy && !fitBusy;
   // (a phone on its side, a table card past its room at its one width: its rows sit closer, one last step; the type never shrinks)
   // (and an upright phone as short as the capture's 440 x 736, whose tables are cut for 844: Gastric varices 19, Treatment 22 and six more stood 13 to 81 px past their card, capture 3c89c597)
-  const tightens = (plan.sideways || plan.layout === 'stack') && tooTall && !tight && !!view && pages >= capOf(view) && view.slide?.visual === 'table';
+  const tightens = !!view && tightensTable({ tooTall, tight, pages, cap: capOf(view), visual: view.slide?.visual });
   const wfitBusy = tooTall && !alone && !tightens && !!view && pages >= capOf(view) && wfitK === undefined;
   useLayoutEffect(() => {
     if (!view) return;

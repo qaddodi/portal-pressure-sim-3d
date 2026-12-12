@@ -25,3 +25,8 @@ export function frameProps(current: boolean, live: FrameLive, snap: FrameLive | 
 export function wordsClasses(id: string, visual: string | undefined, tabbed: boolean, tight = false): string | undefined {
   return [(id === 'check' || id === 'visual') && tabbed ? 'tabbed' : '', id === 'visual' && visual === 'ladders' ? 'fill' : '', id === 'visual' && tight ? 'pz-tight' : ''].filter(Boolean).join(' ') || undefined;
 }
+
+/** Whether a table panel that still stands past its room after every step sheds its own air (`pz-tight`): on any screen, a table with no more pages to give.
+ *  (It was a stacked screen's and a sideways phone's alone; TIPS candidacy 16 on a Mac stood 13.8 px past its panel with the rows already close, 12 Dec, reviewer on fd652199.) */
+export const tightensTable = (a: { tooTall: boolean; tight: boolean; pages: number; cap: number; visual: string | undefined }): boolean =>
+  a.tooTall && !a.tight && a.pages >= a.cap && a.visual === 'table';

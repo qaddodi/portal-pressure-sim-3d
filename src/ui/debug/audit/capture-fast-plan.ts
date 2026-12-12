@@ -125,7 +125,11 @@ export interface FastApi {
 export interface ChoiceRef { name: string; on: boolean; opener: boolean }
 /** A press the page makes on one control, as a step of the held request. `outcome` is read after it ran: pressed, gone (the control left before it was pressed), or opened-card (the press opened
  *  another card: the step undid it itself, and no more is pressed on this slide). */
-export interface ChoiceStep { run(r: Req): Promise<void>; outcome(): 'pressed' | 'gone' | 'opened-card' }
+export interface ChoiceStep {
+  run(r: Req): Promise<void>; outcome(): 'pressed' | 'gone' | 'opened-card';
+  /** what is wrong with the page's answer to the press (a question's feedback against the authored answer): '' when it agrees, or the control is no answer */
+  problem?(): string;
+}
 export interface ChoiceHooks {
   /** the controls standing on the slide now */
   list(): ChoiceRef[];
@@ -139,6 +143,45 @@ export interface ChoiceHooks {
  *  per stop and view, whichever beat of the stop it first stands on: the capture's rule since Sites and causes 9). */
 export function choicePlan(list: readonly ChoiceRef[], max = CHOICE_MAX): { names: string[]; sig: string } {
   return { names: list.filter((c) => !c.on).map((c) => c.name).slice(0, max), sig: list.map((c) => c.name).join('/') };
+}
+/** A hash of a picture's bytes, to tell two pictures that are the same bytes (two FNV-1a runs with their own seeds, and the length). */
+export function bytesHash(b: Uint8Array): string {
+  let h1 = 0x811c9dc5, h2 = 0x01000193 ^ 0xdeadbeef;
+  for (let i = 0; i < b.length; i++) { const c = b[i]!; h1 = Math.imul(h1 ^ c, 0x01000193); h2 = Math.imul(h2 ^ c ^ (i & 255), 0x85ebca6b); }
+  return `${b.length}-${(h1 >>> 0).toString(16)}-${(h2 >>> 0).toString(16)}`;
+}
+/** The slide's own picture and its choice pictures in one group: the file name without its `-choiceNN-<button>` tail. */
+export const slideFileOf = (file: string): string => file.replace(/-choice\d\d-.*$/, '');
+/** A press that changed nothing the picture shows is a failure of the audit, not a picture: every choice picture is compared with its slide's own picture and with the other choices of the slide, by
+ *  the hash of the bytes the page encoded. A choice that is byte-identical to another picture of its slide is marked failed (`identical-picture`), naming the picture it equals. Mutates the rows;
+ *  returns the notes to print. `hashOf(file)` is the hash of a picture's bytes, or undefined when it has none (not taken, not encoded). */
+export function markIdentical(rows: FastRow[], hashOf: (file: string) => string | undefined): string[] {
+  const notes: string[] = [], groups = new Map<string, FastRow[]>();
+  for (const r of rows) {
+    // (only rows that have a picture: taken, or kept as the evidence of a wrong answer)
+    if (r.status !== 'taken' && r.code !== 'wrong-feedback' && r.code !== 'identical-picture') continue;
+    const k = slideFileOf(r.file);
+    groups.set(k, [...(groups.get(k) ?? []), r]);
+  }
+  for (const g of groups.values()) {
+    if (g.length < 2) continue;
+    const seen = new Map<string, FastRow>();
+    // (the slide's own picture first, then the choices in the order they were pressed)
+    for (const r of [...g].sort((a, b) => Number(!!a.choice) - Number(!!b.choice))) {
+      const h = hashOf(r.file);
+      if (!h) continue;
+      const same = seen.get(h);
+      if (same && r.choice) {
+        const first = r.status;
+        r.status = 'failed'; if (r.code !== 'wrong-feedback') r.code = 'identical-picture';
+        const eq = same.choice ? `the picture after pressing "${same.choice}"` : 'the slide\'s own picture';
+        const why = first === 'taken' ? 'the press changed nothing that is drawn, or did not reach the slide' : first;
+        r.note = `${r.note ? `${r.note}; ` : ''}the picture after pressing "${r.choice}" is byte-identical to ${eq} (${why})`;
+        notes.push(`${r.file}: AUDIT FAILURE, ${r.note}`);
+      } else if (!same) seen.set(h, r);
+    }
+  }
+  return notes;
 }
 /** The picture after pressing the i-th choice of a slide: the slide's own file name and number, then `-choiceNN-<the button>` (the walk's name for it, capture-all.ts). */
 export const choiceItem = (it: FastItem, i: number, name: string): FastItem =>
@@ -235,8 +278,12 @@ async function takeChoices<S>(it: FastItem, ticket: Ticket, d: FastDeps<S>, seen
       } catch (e) { row.code = codeOf(e); row.note = messageOf(e); }
     }
     row.totalMs = r1(d.now() - t0); row.draws = d.api.stats().draws - draws0; row.frames = d.meter?.end() ?? {};
+    // (the page's answer to the press against what the slide authored: the picture is kept as the evidence, and the audit fails)
+    const wrong = row.status === 'taken' ? press.problem?.() ?? '' : '';
+    if (wrong) { row.status = 'failed'; row.code = 'wrong-feedback'; row.note = wrong; }
     out.push(row);
-    if (row.status === 'failed') d.note?.(`${it.deckTitle} ${it.n}: the picture after pressing "${nm}" FAILED (${row.code}): ${row.note.split(' | ')[0]}; retake it`);
+    if (row.code === 'wrong-feedback') d.note?.(`${it.deckTitle} ${it.n}: AUDIT FAILURE after pressing "${nm}": ${row.note}`);
+    else if (row.status === 'failed') d.note?.(`${it.deckTitle} ${it.n}: the picture after pressing "${nm}" FAILED (${row.code}): ${row.note.split(' | ')[0]}; retake it`);
     else if (row.status === 'skipped' && row.code === 'choice-opens-card') d.note?.(`${it.deckTitle} ${it.n}: ${row.note}`);
   }
   // (put back, with no picture: a toggle pressed on stays on for the next beat otherwise)
