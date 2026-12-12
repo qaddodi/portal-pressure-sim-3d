@@ -71,6 +71,17 @@ figure draws). Default on; `&fast=0` (or the "Fast (snapshot method)" box off) i
 said in the README. Not taken on this method: a slide's choice pictures, a phone's second view, the title and check stops, and the slides the tool refuses as no still (`unsupported-moving`,
 `perpetual-motion`, listed as skipped in `timing.csv` and the README). A slide is taken on every beat (a picked slide: its last beat).
 
+**No playback, no live drawing (12 Dec, his rule: "when I'm auditing I don't want anything to render on screen but the audit menu and loading bars").** While the fast capture runs, a
+curtain (`capture-curtain`, `data-capture-skip`) covers the app and only the audit panel shows (in a frame with no panel, one line of status). `createSnapshotApi({ liveDraw: false })` makes the
+host never draw the live view: the commit lets two frames of the page run (cards and names place themselves) and draws nothing, and the drawing gate stays shut until the run ends. A picture's one
+figure draw is `figureShot.take(..., { restore: false, timed: true })`, made in the task it is read and not drawn again at the resting size. The DOM must still be laid out by the browser to be
+measured (the cards are the app's own DOM), and one GPU draw per picture plus its read back cannot be avoided; both are timed.
+
+**What the zip says about time.** `timing.csv`: per picture, real ms of the request (reset, model, ui, settle, commit, quiet), the page's own frames in it (engine, tween, camera, tags, the labels'
+layer and solve: the clock's ledger hook, `createCostMeter`), and the picture (state record, GPU draw to the finish, read back, the cards' boxes and styles read, pictures loaded, 2D paint, thumbnail,
+encoder). `timing-summary.txt`: the run's own steps (talks read in, host started, first talk opened, slides, files written) and, per step, sum, mean, median, 90th percentile and worst, with
+the five slowest pictures. The encoder and each talk's contact sheet and storage write run behind the next picture (async), not in the loop.
+
 ## Failure tests
 
 `tests/snapshot-*.test.ts` (Node, controlled promises): unknown preset, false load, stale response, concurrent request, timeout, missing target, failed cleanup, not converged. The

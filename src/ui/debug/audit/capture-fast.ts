@@ -3,6 +3,8 @@
 // and the screen is drawn into the picture (the capture's drawShot) while the page still vouches for that state; the check after it refuses a picture the page moved under. The pure parts
 // (the plan, the loop, the log) are capture-fast-plan.ts; this file is the page's side. Not taken here, by name in the README: a slide's choice pictures and its second view on a phone
 // (use `&fast=0` for the walk that takes them), the title and check stops, and a slide whose figure or instrument is a moving trace (the tool refuses them: no still of one is true).
+// While it runs the screen shows only the audit's own panel: a curtain covers the app, the live view is never drawn (the host's `liveDraw: false`, the drawing gate held to the end), and the
+// only figure draw a picture costs is the capture's own, in the task it is read (figure-shot.ts). Every step of every picture is timed (timing.csv, timing-summary.txt).
 import { builtinDecks } from '../../../decks/registry.ts';
 import { loadAllDecks } from '../page/live.ts';
 import { stopsOf } from '../../deck/presenter-machine.ts';
@@ -19,17 +21,33 @@ import { drawShot, type Shot } from './capture-shot.ts';
 import { cardBoxes } from './card-boxes.ts';
 import { sheet, bytesOf, pad2, RELEASED } from './capture-settle.ts';
 import { deckFolder, pickWords } from './capture-pick.ts';
-import { planFast, runFast, timingCsv, timingSummary, FastUnavailable, type FastDeck, type FastRow } from './capture-fast-plan.ts';
+import { planFast, runFast, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable, type FastDeck, type FastRow, type RunSteps } from './capture-fast-plan.ts';
+import type { Ledger } from '../../../clock/ledger.ts';
 import type { AllUi, AllResult } from './capture-all.ts';
 
 /** The page's own first figure draw is waited for this long (real ms) before the snapshot host is called unavailable (no GPU: the layout-only page never draws). */
 const READY_MS = 60000;
 
+/** The curtain: nothing of the app is on the screen while the capture runs, only the audit's own panel (above it) and, in a frame with no panel, one line of status. Returns its two hands. */
+function raiseCurtain(): { say(t: string): void; down(): void } {
+  const top = '2147483000', au = document.getElementById('au-root'), el = document.createElement('div'), text = document.createElement('div');
+  el.id = 'capture-curtain'; el.setAttribute('data-capture-skip', ''); el.setAttribute('data-debug', '');
+  el.style.cssText = `position:fixed;inset:0;z-index:${top};background:#0f0f12;color:#efefef;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;`
+    + 'font:500 15px/1.4 system-ui,-apple-system,sans-serif;text-align:center';
+  if (!au) el.append(text);
+  document.body.append(el);
+  const z0 = au?.style.zIndex ?? '';
+  if (au) au.style.zIndex = String(Number(top) + 1);
+  return { say: (t) => { text.textContent = t; }, down: () => { el.remove(); if (au) au.style.zIndex = z0; } };
+}
+
 /** Every slide of every talk (or the picked ones), on the snapshot method. Throws FastUnavailable before taking anything when the page cannot run the host. */
 export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   const at = new Date(), enc = new TextEncoder(), notes: string[] = [], files: ZipFile[] = [], collages: { name: string; blob: Blob }[] = [], encoding: Promise<void>[] = [];
-  const t0 = clock.nowReal();
+  const t0 = clock.nowReal(), steps: RunSteps = {};
+  const lap = (name: string, from: number): number => { const t = clock.nowReal(); steps[name] = t - from; return t; };
   const { failed } = ui.only && builtinDecks().some((d) => d.id === ui.only) ? { failed: [] as string[] } : await loadAllDecks();
+  let t = lap('read_talks_in', t0);
   if (failed.length) notes.push(`these talks would not load, so they are not captured: ${failed.join(', ')}`);
   const everyId = builtinDecks().map((d) => d.id);
   const decks = builtinDecks().filter((d) => (!ui.only || d.id === ui.only) && (!ui.decks || ui.decks.has(d.id)));
@@ -44,11 +62,18 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
 
   // the snapshot host of this page (a page that cannot draw the figure has none: the caller falls back to the walk)
   const [{ createSnapshotApi }, { SPEED }] = await Promise.all([import('../../../debug/snapshot/mount.ts'), import('../../../debug/snapshot/host-lib.ts')]);
-  const api = createSnapshotApi();
+  // (the live view is never drawn: the commit only lets the page's frames place the cards and names; the picture's one draw is the capture's own)
+  const api = createSnapshotApi({ liveDraw: false });
   const up = await Promise.race([api.ready.then(() => true), new Promise<boolean>((ok) => { clock.afterReal(() => ok(false), READY_MS, 'capture-fast-ready'); })]);
   if (!up) throw new FastUnavailable(`the figure had not drawn after ${READY_MS / 1000} s, so the snapshot host could not start`);
-  if (items.length) await api.warm?.([...new Set(items.map((i) => i.deck))], items[0]!.deck);
-
+  t = lap('start_host', t);
+  // (from here the screen is the audit's panel and nothing else, and the clock's frames are metered: where the page's own work went)
+  const curtain = raiseCurtain();
+  const meter = createCostMeter(() => clock.scale || 1), prevLedger: Ledger | null = clock.ledger;
+  clock.setLedger({
+    frame: (...a) => { prevLedger?.frame(...a); meter.frame(...a); }, rows: () => prevLedger?.rows() ?? [], get counted() { return prevLedger?.counted ?? 0; },
+    get overOwn() { return prevLedger?.overOwn ?? 0; }, reset: () => { prevLedger?.reset(); meter.reset(); },
+  });
   const look = (LOOK_IDS as readonly string[]).includes(useSettings.getState().look) ? useSettings.getState().look : 'light';
   const flushed = new Set<string>();
   const flush = async (): Promise<void> => {
@@ -59,16 +84,24 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     if (ui.release) for (const f of fresh) f.data = RELEASED;
   };
   const rows: FastRow[] = [], decksSeen = new Set<string>(), slidesSeen = new Set<string>();
-  let stopped = false, shape = { w: 0, h: 0 }, done = 0;
+  // (a talk's contact sheet and its files written to storage run behind the next talk's pictures, one after another: they are never waited for in the loop, only at the end)
+  let stopped = false, shape = { w: 0, h: 0 }, done = 0, behind: Promise<void> = Promise.resolve();
+  const say = (text: string): void => { ui.status(text); curtain.say(text); };
   try {
+    // (the live view is not drawn from here on, not even while the first talk opens: only each picture's own draw)
+    clock.setDrawing(false);
+    if (items.length) await api.warm?.([...new Set(items.map((i) => i.deck))], items[0]!.deck);
+    t = lap('open_first_talk', t);
+    const slides0 = t;
     for (const d of plan) {
       const mine = items.filter((i) => i.deck === d.id);
       if (!mine.length) continue;
       if (ui.stop()) { stopped = true; break; }
       const thumbs: { n: string; title: string; img: HTMLCanvasElement }[] = [];
       const res = await runFast<Shot>(mine, {
-        api, look, now: () => clock.nowReal(), stop: ui.stop, status: ui.status, progress: (n) => { ui.progress(done + n, items.length); },
-        shoot: () => drawShot({ ratio: Math.min(devicePixelRatio, 2), thumb: true }),
+        api, look, now: () => clock.nowReal(), stop: ui.stop, status: say, progress: (n) => { ui.progress(done + n, items.length); }, meter,
+        shoot: () => drawShot({ ratio: Math.min(devicePixelRatio, 2), thumb: true, fast: true }),
+        shotMs: (shot) => ({ ...(shot.ms ?? {}) }),
         taken: (it, shot, ticket, row) => {
           shape = shot.shape;
           for (const m of shot.missing) {
@@ -80,10 +113,11 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
             page: useUi.getState().page, title: it.title, cards: cardBoxes(document), ...shot.record,
             snapshot: {
               ticket: { id: ticket.id, revision: ticket.revision, draw: ticket.draw, slide: ticket.slide },
-              ms: { total: row.totalMs, prepare: row.prepareMs, draw: row.drawMs, verify: row.verifyMs, phases: row.phases }, figureDraws: row.draws,
+              ms: { total: row.totalMs, setup: row.prepareMs, picture: row.drawMs, verify: row.verifyMs, phases: row.phases, frames: row.frames, shot: row.shot }, figureDraws: row.draws,
             },
           }, null, 1));
-          encoding.push(shot.encoded.then((data) => { if (data) files.push({ name: `${it.base}.jpg`, data }); }));
+          // (the encoder works off this thread while the next slide is reached; its own ms are put in the row when it ends)
+          encoding.push(Promise.all([shot.encoded, shot.encodeMs]).then(([data, ms]) => { row.shot.encode = ms; if (data) files.push({ name: `${it.base}.jpg`, data }); }));
           files.push({ name: `${it.base}.json`, data: meta });
           thumbs.push({ n: it.n, title: it.title, img: shot.thumb });
           slidesSeen.add(`${it.deck}/${it.stop}`);
@@ -94,21 +128,32 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
         if (r.status === 'skipped') notes.push(`${d.title} ${r.stop + 1}.${r.beat + 1}: not taken (${r.code}): ${r.note}`);
         else if (r.status === 'failed') notes.push(`${d.title} ${r.stop + 1}.${r.beat + 1}: CAPTURE FAILED (${r.code}): ${r.note}; retake it`);
       }
-      if (thumbs.length) {
-        const png = await sheet(d.title, thumbs, shape), dir = deckFolder(everyId, d.id);
-        if (png) { const name = `${dir}-contact-sheet.png`; collages.push({ name, blob: png }); files.push({ name, data: await bytesOf(png) }); }
-        decksSeen.add(d.id);
-      }
-      await flush();
+      const dir = deckFolder(everyId, d.id), shape1 = shape;
+      if (thumbs.length) decksSeen.add(d.id);
+      behind = behind.then(async () => {
+        if (thumbs.length) {
+          const png = await sheet(d.title, thumbs, shape1);
+          if (png) { const name = `${dir}-contact-sheet.png`; collages.push({ name, blob: png }); files.push({ name, data: await bytesOf(png) }); }
+        }
+        await flush();
+      });
       if (res.stopped) { stopped = true; break; }
     }
+    t = lap('slides', slides0);
+    say('Writing the files…');
+    await behind;
+    await Promise.all(encoding);
+    t = lap('contact_sheets_and_files', t);
   } finally {
-    clock.setDrawing(true);
+    // (the screen is the app again: the talk left or put back, the drawing allowed, one frame asked for, the clock's ledger as it was)
+    clock.setLedger(prevLedger);
     if (ui.restore !== undefined && talkOn()) useUi.getState().go(ui.restore); else if (talkOn()) leaveTalk();
+    curtain.down();
+    clock.setDrawing(true);   // (it asks the figure's frame itself: the live view is drawn again)
   }
-  await Promise.all(encoding);
-  const secs = Math.round((clock.nowReal() - t0) / 100) / 10, sum = timingSummary(rows);
+  const wallMs = clock.nowReal() - t0, secs = Math.round(wallMs / 100) / 10, sum = timingSummary(rows);
   files.push({ name: 'timing.csv', data: enc.encode(timingCsv(rows)) });
+  files.push({ name: 'timing-summary.txt', data: enc.encode(timingSummaryText(rows, steps, wallMs)) });
   files.push({ name: 'README.txt', data: enc.encode([
     'Portal pressure simulator: slides taken on the snapshot method',
     ...(ui.about ? [ui.about] : []), `Build: ${build}`, `Made: ${stampTime(at)} on ${innerWidth}x${innerHeight} at ${devicePixelRatio}x; the pictures are ${shape.w}x${shape.h} px`,
@@ -116,10 +161,12 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     `Took ${secs} s (real time, the page's own clock run ${SPEED} times faster): ${sum.taken} taken, ${sum.skipped} not taken (a moving figure), ${sum.failed} failed.`,
     `Per picture, real ms: median ${sum.medianMs}, 90th percentile ${sum.p90Ms}; on average ${sum.meanPrepareMs} reaching the slide`,
     `and drawing the figure once, ${sum.meanDrawMs} drawing the screen into the picture.`,
-    'timing.csv has one line a picture: how it ended, the total, and the ms of each phase (reset, model, ui, settle, commit, quiet) and the figure draws it cost.',
+    'timing.csv has one line a picture with the ms of every step (the state set up by phase, the labels\' solve, the page\'s frames, the card layout read, the GPU draw, the read back, the encoder);',
+    'timing-summary.txt has the run\'s own steps and, for every step, the sum, mean, median, 90th percentile and worst, and the five slowest pictures.',
     '',
+    'The screen showed only the audit panel while this ran (a curtain over the app), and the live view was never drawn: each picture\'s one figure draw is the capture\'s own.',
     'Each talk has a folder: one JPEG per beat of each slide (a picked slide: its last beat, the state a person is left on) and a JSON beside it',
-    '(what the page vouched for, the link that reopens it, the patient, the look, the lens and the view).',
+    '(what the page vouched for, the link that reopens it, the patient, the look, the lens, the view and the ms of each step).',
     'Each picture was checked after it was drawn: the figure had not drawn again and nothing had moved since the page said it was still.',
     'A picture that failed the check was taken again; one that still failed is named below, with no picture.',
     'Not taken in this method (use ?audit with &fast=0 for the walk that takes them): the pictures of a slide\'s choices (tabs, toggles, options),',

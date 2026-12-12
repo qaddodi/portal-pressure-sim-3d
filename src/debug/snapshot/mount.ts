@@ -42,9 +42,9 @@ export function mountSnapshot(search: string): void {
 
 /** The snapshot API of this page: the coordinator over the app's own host. `mountSnapshot` puts it on `window`; the audit's capture (ui/debug/audit/capture-fast.ts) holds one itself
  *  and takes its pictures from the page it runs in, so a person's own browser uses the same prepare, commit and check as the runner. One per page that owns its state. */
-export function createSnapshotApi(): SnapshotApi {
+export function createSnapshotApi(o: { liveDraw?: boolean } = {}): SnapshotApi {
   watchContext();
-  const co = createCoordinator(createAppHost());
+  const co = createCoordinator(createAppHost(o));
   return {
     ready: ready(),
     async prepare(target) {

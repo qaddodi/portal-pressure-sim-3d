@@ -2,7 +2,7 @@
 // prepare, the picture and the check after it, and the per-slide ms log in the zip. The page's side (capture-fast.ts) pulls the whole app and is not loaded here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planFast, runFast, timingCsv, timingSummary, slideTargetOf, targetId, type FastApi, type FastDeck, type FastItem } from '../src/ui/debug/audit/capture-fast-plan.ts';
+import { planFast, runFast, timingCsv, timingSummary, timingSummaryText, createCostMeter, COLUMNS, slideTargetOf, targetId, type FastApi, type FastDeck, type FastItem } from '../src/ui/debug/audit/capture-fast-plan.ts';
 import { checkAny, SAFE_ID } from '../src/debug/snapshot/targets.ts';
 import { SnapshotError, type Ticket } from '../src/debug/snapshot/types.ts';
 
@@ -111,14 +111,46 @@ test('Stop ends the run between pictures and keeps the ones taken', async () => 
   assert.equal(out.rows.length, 2);
 });
 
-test('the log is one line a picture with the ms of each part, and the summary counts and times what was taken', async () => {
+test('the log is one line a picture with the ms of each step, and the summary counts and times what was taken', async () => {
   const f = fake({ 's1b1-ascites': [new SnapshotError('perpetual-motion', 'settle', 'a ring that never rests, "pulsing"')] });
-  const out = await runFast(items(), { api: f.api, look: 'light', now: f.now, stop: () => false, status: () => {}, progress: () => {}, shoot: async () => { f.tick(7); return {}; }, taken: () => {} });
+  const shot = { ms: { state: 4, draw: 30, readback: 9, read: 12, masks: 2, paint: 25, thumb: 1 } };
+  const out = await runFast(items(), {
+    api: f.api, look: 'light', now: f.now, stop: () => false, status: () => {}, progress: () => {},
+    shoot: async () => { f.tick(7); return shot; }, taken: (_it, _s, _t, row) => { row.shot.encode = 15; },
+    shotMs: (s) => ({ ...s.ms }), meter: { begin: () => {}, end: () => ({ label_solve: 6, label_layer: 8, engine: 3, tween: 2, camera: 1, tags: 11, frames: 5 }) },
+  });
   const csv = timingCsv(out.rows).trimEnd().split('\n');
   assert.equal(csv.length, 5);
-  assert.equal(csv[0], 'file,deck,stop,beat,status,code,total_ms,prepare_ms,draw_ms,verify_ms,reset_ms,model_ms,ui_ms,settle_ms,commit_ms,quiet_ms,figure_draws,tries,note');
-  assert.match(csv[1]!, /^07-ascites\/02-01-the-first-tap,ascites,1,0,taken,,107,100,7,0,1,20,3,30,40,5,1,1,$/);
+  assert.equal(csv[0], COLUMNS.map((c) => c.name).join(','));
+  for (const name of ['setup_ms', 'label_solve_ms', 'card_read_ms', 'gpu_draw_ms', 'readback_ms', 'encode_ms']) assert.ok(csv[0]!.split(',').includes(name), name);
+  const at = (line: string, name: string): string => line.split(',')[COLUMNS.findIndex((c) => c.name === name)]!;
+  assert.deepEqual(['total_ms', 'setup_ms', 'model_ms', 'label_solve_ms', 'card_read_ms', 'gpu_draw_ms', 'readback_ms', 'encode_ms', 'frames'].map((n) => at(csv[1]!, n)), ['107', '100', '20', '6', '12', '30', '9', '15', '5']);
   assert.match(csv[2]!, /skipped,perpetual-motion,.*"a ring that never rests, ""pulsing"""$/);
   const sum = timingSummary(out.rows);
   assert.deepEqual([sum.taken, sum.skipped, sum.failed, sum.medianMs, sum.meanPrepareMs, sum.meanDrawMs], [3, 1, 0, 107, 100, 7]);
+});
+
+test('the run summary lists the run\'s steps, every timed step\'s sum, mean, median, p90 and worst, and the slowest pictures with what each spent most on', async () => {
+  const f = fake({});
+  const out = await runFast(items(), { api: f.api, look: 'light', now: f.now, stop: () => false, status: () => {}, progress: () => {}, shoot: async () => ({}), taken: () => {} });
+  const text = timingSummaryText(out.rows, { read_talks_in: 120, start_host: 800.5 }, 5000);
+  assert.match(text, /Pictures: 4 taken, 0 not taken .*, 0 failed\. Wall time 5000\.0 ms\./);
+  assert.match(text, /read_talks_in +120\.0/);
+  assert.match(text, /start_host +800\.5/);
+  assert.match(text, /total_ms +400\.0 +100\.0 +100\.0 +100\.0 +100\.0/);
+  assert.match(text, /Slowest pictures:\n( +100\.0 ms {2}07-ascites\/.*\n){4}/);
+});
+
+test('the cost meter sums the clock\'s frames between begin and end in real ms: page-time phases divided by the clock\'s speed, the labels\' own laps as they are', () => {
+  let scale = 20;
+  const m = createCostMeter(() => scale);
+  m.frame(1, 0, 0, { tags: 40 }, new Map([['tags: LabelLayer', 20]]), []);   // (before begin: not counted)
+  m.begin();
+  m.frame(2, 0, 0, { engine: 20, tween: 40, camera: 0, render: 0, tags: 100 }, new Map([['tags: LabelLayer', 60], ['tags: LabelLayer solve', 3.2]]), []);
+  m.frame(3, 0, 0, { engine: 0, tween: 0, camera: 20, render: 0, tags: 20 }, new Map([['tags: LabelLayer solve', 1.1]]), []);
+  scale = 1;
+  m.frame(4, 0, 0, { tags: 7 }, new Map(), []);
+  assert.deepEqual(m.end(), { engine: 1, tween: 2, camera: 1, render: 0, tags: 13, label_layer: 3, label_solve: 4.3, frames: 3 });
+  m.frame(5, 0, 0, { tags: 99 }, new Map(), []);
+  assert.deepEqual(m.end(), {}, 'nothing is counted after end');
 });

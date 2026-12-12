@@ -164,16 +164,21 @@ function SceneBridge() {
   // Copy / Save figure (ui/shell/figure-image-dom.ts): the stage drawn once at `want` times its CSS size, in this task (the canvas is read before anything else can clear it), then put back at the pixel
   // ratio it rests at and drawn again in the same task, so the screen never shows the other size. The size is kept inside what the device can draw (figure-image.ts pictureScale).
   useEffect(() => {
-    figureShot.bind((want) => {
+    figureShot.bind((want, o) => {
       const el = gl.domElement, r = el.getBoundingClientRect();
       if (r.width <= 0 || !cel.rig.placed) return null;
       const rest = gl.getPixelRatio(), s = pictureScale({ w: r.width, h: r.height }, want, gl.capabilities.maxTextureSize);
-      let out: HTMLCanvasElement;
+      let out: HTMLCanvasElement, ms: { draw: number; readback: number } | undefined;
       try {
-        gl.setPixelRatio(s); cel.render(gl);
+        gl.setPixelRatio(s);
+        const t0 = clock.nowReal();
+        cel.render(gl);
+        if (o?.timed) gl.getContext().finish();
+        const t1 = clock.nowReal();
         out = copyOfCanvas(el);
-      } finally { gl.setPixelRatio(rest); cel.render(gl); clock.invalidate('figure-shot'); }
-      return { canvas: out, css: { x: r.left, y: r.top, w: r.width, h: r.height } };
+        if (o?.timed) ms = { draw: t1 - t0, readback: clock.nowReal() - t1 };
+      } finally { gl.setPixelRatio(rest); if (o?.restore !== false) cel.render(gl); clock.invalidate('figure-shot'); }
+      return { canvas: out, css: { x: r.left, y: r.top, w: r.width, h: r.height }, ...(ms ? { ms } : {}) };
     });
     return () => figureShot.bind(null);
   }, [gl]);

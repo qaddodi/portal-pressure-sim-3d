@@ -38,11 +38,21 @@ export interface Drawn {
   canvas: HTMLCanvasElement; record: CaptureRecord; build: string; link: string; scale: number;
   /** pictures of the page (icons, the mark) that would not load: left out of this one */
   missing: string[];
+  /** real ms of each part, when asked `timed`: the state record, the figure's draw (to the GPU's finish) and its read back,
+   *  the page's boxes and styles read (the cards' layout), the pictures loaded, the 2D paint */
+  ms?: { state: number; draw: number; readback: number; read: number; masks: number; paint: number };
 }
 
 /** The whole screen on one canvas at the device's pixel ratio (or `opts.ratio`), as the person sees it: no build or time on the picture
  *  (the build is in the file's name, its state record and the note). `at` is when it was pressed (the record). */
-export async function drawScreen(at: Date, opts: { ratio?: number } = {}): Promise<Drawn | null> {
+export interface DrawOpts {
+  ratio?: number;
+  /** each part's real ms in `ms` */
+  timed?: boolean;
+  /** the figure is not drawn again at its resting size (the audit's fast capture: the live view is not drawn) */
+  keepFigure?: boolean;
+}
+export async function drawScreen(at: Date, opts: DrawOpts = {}): Promise<Drawn | null> {
   const want = opts.ratio ?? devicePixelRatio;
   const root = document.getElementById('root') ?? document.body, rb = readBox(root);
   const vp = { w: rb.width, h: rb.height };
@@ -50,10 +60,13 @@ export async function drawScreen(at: Date, opts: { ratio?: number } = {}): Promi
   let link = '';
   try { link = shareLinkNow(); } catch { link = location.href; }
   const build = feedbackBuild(import.meta.env.VITE_RELEASE, import.meta.env.VITE_BUILD, import.meta.env.VITE_CHANNEL);
+  const m0 = clock.nowReal();
   const record = captureRecord({ at, build, screen: `${innerWidth}x${innerHeight} at ${devicePixelRatio}x`, link, state: await stateRecord() });
+  const m1 = clock.nowReal();
   // the figure at the device's pixel ratio, drawn now (before anything can clear its canvas), then the page over it
   let taken: ReturnType<typeof figureShot.take> = null;
-  try { taken = figureShot.take(captureScale(vp, want)); } catch { taken = null; }
+  try { taken = figureShot.take(captureScale(vp, want), { restore: !opts.keepFigure, timed: !!opts.timed }); } catch { taken = null; }
+  const m2 = clock.nowReal();
   const s = taken ? taken.canvas.width / taken.css.w : captureScale(vp, want);
   const out = document.createElement('canvas'); out.width = Math.round(vp.w * s); out.height = Math.round(vp.h * s);
   const g = out.getContext('2d');
@@ -62,12 +75,18 @@ export async function drawScreen(at: Date, opts: { ratio?: number } = {}): Promi
   const bs = readStyle(document.body);
   g.fillStyle = !bs.backgroundColor || bs.backgroundColor === 'transparent' || /,\s*0\)$/.test(bs.backgroundColor) ? (readStyle(document.documentElement).getPropertyValue('--bg').trim() || '#fff') : bs.backgroundColor;
   g.fillRect(0, 0, out.width, out.height);
+  const m3 = clock.nowReal();
   const items = readScreen(taken ? { x: taken.css.x, y: taken.css.y, w: taken.css.w, h: taken.css.h } : null, taken?.canvas ?? null);
+  const m4 = clock.nowReal();
   const missing = await loadMasks(items);
+  const m5 = clock.nowReal();
   g.setTransform(s, 0, 0, s, -rb.left * s, -rb.top * s);
   paintScreen(g, items, s);
+  const m6 = clock.nowReal();
   if (missing.length) console.warn('[capture] pictures that did not load, left out:', missing.join(', '));
-  return { canvas: out, record, build, link, scale: s, missing };
+  const r1 = (v: number): number => Math.round(v * 10) / 10;
+  const ms = opts.timed ? { state: r1(m1 - m0), draw: r1(taken?.ms?.draw ?? m2 - m1), readback: r1(taken?.ms?.readback ?? 0), read: r1(m4 - m3), masks: r1(m5 - m4), paint: r1(m6 - m5) } : undefined;
+  return { canvas: out, record, build, link, scale: s, missing, ...(ms ? { ms } : {}) };
 }
 
 /** The file's name for a capture of the screen as it is now. */

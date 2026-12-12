@@ -2,6 +2,7 @@
 // prepare, verify and release (src/debug/snapshot, docs/snapshot.md), and the per-slide millisecond log that goes in the zip. Pure of the page (the page hands in `deps`), so a Node test
 // drives all of it (tests/capture-fast.test.ts).
 import type { AnyTarget, SlideTarget, Stats, Ticket, Verdict } from '../../../debug/snapshot/types.ts';
+import type { Ledger } from '../../../clock/ledger.ts';
 
 /** A stop of a talk as the plan reads it (presenter-machine `stopsOf`): the title and the check are stops too, but no slide. */
 export interface FastStop { kind: 'title' | 'slide' | 'check'; slideId?: string; title: string; /** the beats the slide has (its case card, its slide, its added beats) */ beats: number }
@@ -64,6 +65,10 @@ export interface FastRow {
   prepareMs: number; drawMs: number; verifyMs: number; totalMs: number;
   /** figure draws this item cost, and the request's phases (real ms) */
   draws: number; phases: Record<string, number>; tries: number;
+  /** the page's own work while the request ran, real ms by part (the clock's frames: engine, tween, camera, tags, and the labels' layer and solve; `frames` counts them) */
+  frames: Record<string, number>;
+  /** the picture's own parts, real ms: state record, GPU draw, read back, the cards' layout read, pictures loaded, 2D paint, thumbnail, encode (filled in when the encoder ends) */
+  shot: Record<string, number>;
 }
 
 export interface FastApi {
@@ -87,6 +92,10 @@ export interface FastDeps<S> {
   look: string;
   /** retakes of a picture that failed (default 1) */
   retakes?: number;
+  /** the page's own work by clock part, summed over the item (createCostMeter): begin at its start, end at its finish */
+  meter?: { begin(): void; end(): Record<string, number> };
+  /** the picture's parts in real ms (the draw's own timing) */
+  shotMs?(shot: S): Record<string, number>;
 }
 
 const codeOf = (e: unknown): string => (e && typeof e === 'object' && typeof (e as { code?: unknown }).code === 'string' ? (e as { code: string }).code : 'failed');
@@ -105,8 +114,9 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
     const t0 = d.now(), draws0 = d.api.stats().draws;
     const row: FastRow = {
       file: it.base, deck: it.deck, stop: it.stop, beat: it.beat, id: it.id, status: 'failed', code: '', note: '',
-      prepareMs: 0, drawMs: 0, verifyMs: 0, totalMs: 0, draws: 0, phases: {}, tries: 0,
+      prepareMs: 0, drawMs: 0, verifyMs: 0, totalMs: 0, draws: 0, phases: {}, tries: 0, frames: {}, shot: {},
     };
+    d.meter?.begin();
     for (let tries = 1; tries <= 1 + retakes && row.status !== 'taken' && row.status !== 'skipped'; tries++) {
       row.tries = tries;
       let ticket: Ticket;
@@ -122,6 +132,7 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
         const w0 = d.now();
         const shot = await d.shoot(it);
         row.drawMs = r1(d.now() - w0);
+        if (shot) row.shot = d.shotMs?.(shot) ?? {};
         if (!shot) { row.code = 'not-drawn'; row.note = 'the page could not be drawn'; continue; }
         const v0 = d.now(), v = d.api.verify(ticket);
         row.verifyMs = r1(d.now() - v0);
@@ -132,14 +143,71 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
       } finally { d.api.release(ticket); }
     }
     row.totalMs = r1(d.now() - t0); row.draws = d.api.stats().draws - draws0;
+    row.frames = d.meter?.end() ?? {};
     rows.push(row);
     d.progress(i + 1, items.length);
   }
   return { rows, stopped };
 }
 
-const median = (v: number[]): number => { if (!v.length) return 0; const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2; };
-const pct = (v: number[], p: number): number => { if (!v.length) return 0; const s = [...v].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.ceil(p * s.length) - 1)]!; };
+const median = (v: number[]): number => { if (!v.length) return 0; const s2 = [...v].sort((a, b) => a - b), m = s2.length >> 1; return s2.length % 2 ? s2[m]! : (s2[m - 1]! + s2[m]!) / 2; };
+const pct = (v: number[], p: number): number => { if (!v.length) return 0; const s2 = [...v].sort((a, b) => a - b); return s2[Math.min(s2.length - 1, Math.ceil(p * s2.length) - 1)]!; };
+
+/** The cost meter the page plugs into the clock as its ledger (clock.setLedger): every frame's own work by part, summed between `begin` and `end`, in REAL ms (a frame's system times are page
+ *  time, which runs at the clock's scale during a request; the labels' own laps are real already). Pure: the clock's numbers in, totals out. */
+export function createCostMeter(scale: () => number): Ledger & { begin(): void; end(): Record<string, number> } {
+  let on = false, acc: Record<string, number> = {};
+  const add = (k: string, v: number): void => { acc[k] = (acc[k] ?? 0) + v; };
+  return {
+    frame(_n, _at, _ms, phases, cost) {
+      if (!on) return;
+      const k = Math.max(1, scale());
+      for (const p of ['engine', 'tween', 'camera', 'render', 'tags']) add(p, (phases[p] ?? 0) / k);
+      add('label_layer', (cost.get('tags: LabelLayer') ?? 0) / k);
+      add('label_solve', cost.get('tags: LabelLayer solve') ?? 0);
+      add('frames', 1);
+    },
+    rows: () => [],
+    get counted() { return 0; },
+    get overOwn() { return 0; },
+    reset() { acc = {}; },
+    begin() { acc = {}; on = true; },
+    end() { on = false; const out: Record<string, number> = {}; for (const [k, v] of Object.entries(acc)) out[k] = Math.round(v * 10) / 10; acc = {}; return out; },
+  };
+}
+
+/** The log's columns, in order: one place for the CSV's header and the summary's rows. `ms` ones are summarised; the rest are labels. */
+const PH = (p: string) => (r: FastRow): number | string => r.phases[p] ?? '';
+const FR = (p: string) => (r: FastRow): number | string => r.frames[p] ?? '';
+const SH = (p: string) => (r: FastRow): number | string => r.shot[p] ?? '';
+export const COLUMNS: readonly { name: string; get: (r: FastRow) => number | string; ms: boolean }[] = [
+  { name: 'file', get: (r) => r.file, ms: false }, { name: 'deck', get: (r) => r.deck, ms: false }, { name: 'stop', get: (r) => r.stop, ms: false }, { name: 'beat', get: (r) => r.beat, ms: false },
+  { name: 'status', get: (r) => r.status, ms: false }, { name: 'code', get: (r) => r.code, ms: false },
+  { name: 'total_ms', get: (r) => r.totalMs, ms: true },
+  // the state set up: the request (reset, model, ui, settle, commit, quiet), and the page's own frames in it
+  { name: 'setup_ms', get: (r) => r.prepareMs, ms: true },
+  { name: 'reset_ms', get: PH('reset'), ms: true }, { name: 'model_ms', get: PH('model'), ms: true }, { name: 'ui_ms', get: PH('ui'), ms: true },
+  { name: 'settle_ms', get: PH('settle'), ms: true }, { name: 'commit_ms', get: PH('commit'), ms: true }, { name: 'quiet_ms', get: PH('quiet'), ms: true },
+  { name: 'label_solve_ms', get: FR('label_solve'), ms: true }, { name: 'label_layer_ms', get: FR('label_layer'), ms: true },
+  { name: 'engine_ms', get: FR('engine'), ms: true }, { name: 'tween_ms', get: FR('tween'), ms: true },
+  { name: 'camera_ms', get: FR('camera'), ms: true }, { name: 'tags_ms', get: FR('tags'), ms: true },
+  { name: 'frames', get: FR('frames'), ms: false },
+  // the picture: the card layout read, pictures loaded, the 2D paint, the figure's GPU draw and its read back, the thumbnail, the encoder
+  { name: 'picture_ms', get: (r) => r.drawMs, ms: true },
+  { name: 'state_ms', get: SH('state'), ms: true }, { name: 'card_read_ms', get: SH('read'), ms: true },
+  { name: 'masks_ms', get: SH('masks'), ms: true }, { name: 'paint_ms', get: SH('paint'), ms: true },
+  { name: 'gpu_draw_ms', get: SH('draw'), ms: true }, { name: 'readback_ms', get: SH('readback'), ms: true },
+  { name: 'thumb_ms', get: SH('thumb'), ms: true }, { name: 'encode_ms', get: SH('encode'), ms: true },
+  { name: 'verify_ms', get: (r) => r.verifyMs, ms: true },
+  { name: 'figure_draws', get: (r) => r.draws, ms: false }, { name: 'tries', get: (r) => r.tries, ms: false }, { name: 'note', get: (r) => r.note, ms: false },
+];
+
+const cell = (s2: string): string => (/[",\n]/.test(s2) ? `"${s2.replace(/"/g, '""')}"` : s2);
+/** The per-slide log, one line a picture: what was asked, how it ended, and the real milliseconds of each step. */
+export function timingCsv(rows: readonly FastRow[]): string {
+  const lines = rows.map((r) => COLUMNS.map((c) => cell(String(c.get(r)))).join(','));
+  return [COLUMNS.map((c) => c.name).join(','), ...lines].join('\n') + '\n';
+}
 
 /** The numbers the README and the report state: counts, and the timed milliseconds per picture taken. */
 export interface TimingSummary { taken: number; skipped: number; failed: number; totalMs: number; medianMs: number; p90Ms: number; meanPrepareMs: number; meanDrawMs: number }
@@ -153,14 +221,32 @@ export function timingSummary(rows: readonly FastRow[]): TimingSummary {
   };
 }
 
-const PHASE_COLS = ['reset', 'model', 'ui', 'settle', 'commit', 'quiet'] as const;
-const cell = (s: string): string => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
-/** The per-slide log, one line a picture: what was asked, how it ended, and the real milliseconds of each part. */
-export function timingCsv(rows: readonly FastRow[]): string {
-  const head = ['file', 'deck', 'stop', 'beat', 'status', 'code', 'total_ms', 'prepare_ms', 'draw_ms', 'verify_ms', ...PHASE_COLS.map((p) => `${p}_ms`), 'figure_draws', 'tries', 'note'];
-  const lines = rows.map((r) => {
-    const cols = [r.file, r.deck, r.stop, r.beat, r.status, r.code, r.totalMs, r.prepareMs, r.drawMs, r.verifyMs, ...PHASE_COLS.map((p) => r.phases[p] ?? ''), r.draws, r.tries, r.note];
-    return cols.map((v) => cell(String(v))).join(',');
-  });
-  return [head.join(','), ...lines].join('\n') + '\n';
+/** The run's own steps, real ms (the page, not a slide): the talks read in, the snapshot host started, the first talk opened and fetched (`warm`), the slides, the contact sheets and files written. */
+export type RunSteps = Record<string, number>;
+/** The per-run summary: the run's steps, then for every timed column the sum, mean, median, 90th percentile and worst over the pictures taken, then the five slowest and what each spent most on. */
+export function timingSummaryText(rows: readonly FastRow[], run: RunSteps, wallMs: number): string {
+  const ok = rows.filter((r) => r.status === 'taken'), sum = timingSummary(rows), f1 = (v: number): string => (Math.round(v * 10) / 10).toFixed(1);
+  const out = [
+    `Timing summary (real ms; every number was measured on this page in this run)`,
+    `Pictures: ${sum.taken} taken, ${sum.skipped} not taken (no still of them), ${sum.failed} failed. Wall time ${f1(wallMs)} ms.`, '',
+    'Run steps:', ...Object.entries(run).map(([k, v]) => `  ${k.padEnd(22)} ${f1(v).padStart(10)}`), '',
+    `Per picture taken (${ok.length}):`, `  ${'step'.padEnd(18)} ${'sum'.padStart(10)} ${'mean'.padStart(9)} ${'median'.padStart(9)} ${'p90'.padStart(9)} ${'worst'.padStart(9)}`,
+  ];
+  for (const c of COLUMNS.filter((x) => x.ms)) {
+    const v = ok.map((r) => c.get(r)).filter((x): x is number => typeof x === 'number');
+    if (!v.length) continue;
+    const total = v.reduce((a, b) => a + b, 0);
+    out.push(`  ${c.name.padEnd(18)} ${f1(total).padStart(10)} ${f1(total / v.length).padStart(9)} ${f1(median(v)).padStart(9)} ${f1(pct(v, 0.9)).padStart(9)} ${f1(Math.max(...v)).padStart(9)}`);
+  }
+  out.push('', 'Reading it: total = setup (reset, model, ui, settle, commit, quiet) + picture (state, GPU draw, read back, card read, masks, paint, thumbnail) + verify.',
+    'The page\'s frames (engine, tween, camera, tags, label layer and solve) happen inside setup.',
+    'encode_ms runs off the main thread while the next slide is reached, so it is not part of total.', '');
+  const parts = ['reset_ms', 'model_ms', 'ui_ms', 'settle_ms', 'commit_ms', 'quiet_ms', 'card_read_ms', 'masks_ms', 'paint_ms', 'gpu_draw_ms', 'readback_ms'];
+  out.push('Slowest pictures:');
+  for (const r of [...ok].sort((a, b) => b.totalMs - a.totalMs).slice(0, 5)) {
+    const nums = parts.map((p) => [p, COLUMNS.find((c) => c.name === p)!.get(r)] as const);
+    const top = nums.filter((x): x is readonly [string, number] => typeof x[1] === 'number').sort((a, b) => b[1] - a[1]).slice(0, 3);
+    out.push(`  ${f1(r.totalMs).padStart(9)} ms  ${r.file}  (most in ${top.map(([n, v]) => `${n.replace(/_ms$/, '')} ${f1(v)}`).join(', ')})`);
+  }
+  return out.join('\n') + '\n';
 }
