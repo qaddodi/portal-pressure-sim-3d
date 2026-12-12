@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { zipNames, zipStream, zipWrite, type ZipFile } from '../src/ui/capture/zip.ts';
+import { reportNames, reportZipName, isPicture } from '../src/ui/debug/audit/capture-deliver.ts';
 import { planParts, partName, sizeWords, PART_BYTES_BLOB, PART_BYTES_FILE } from '../src/ui/debug/audit/capture-parts.ts';
 import { memoryBackend, openSession, reopenSession, type Backend } from '../src/ui/debug/audit/capture-store.ts';
 
@@ -130,4 +131,15 @@ test('the delivery opens the save dialog first in the tap, saves a Blob part onl
   assert.match(s, /void make\(i \+ 1\)/, 'the next part is made once this one is saved, so only one is ever held');
   assert.match(s, /const limit = pick \? PART_BYTES_FILE : PART_BYTES_BLOB/);
   assert.match(s, /if \(i >= plan\.length\) \{ done\(\); return; \}/); assert.match(s, /onSaved\?\.\(\)/);
+});
+
+test('the report-only zip has every file that is not a picture, under the run\'s name with -report', async () => {
+  const names = ['README.txt', 'timing.csv', 'iphone/01-a/02-01-x.jpg', 'iphone/01-a/02-01-x.json', 'iphone/01-a-contact-sheet.png', 'mac/log.txt', 'findings.json', 'REPORT.md', 'manifest.json', 'a.PNG'];
+  assert.deepEqual(reportNames(names), ['README.txt', 'timing.csv', 'iphone/01-a/02-01-x.json', 'mac/log.txt', 'findings.json', 'REPORT.md', 'manifest.json']);
+  assert.ok(isPicture('x/1.JPG') && !isPicture('timing-summary.txt'));
+  assert.equal(reportZipName('portal-pressure-all-decks-PREVIEW-4975-2026.zip'), 'portal-pressure-all-decks-PREVIEW-4975-2026-report.zip');
+  const s = await openSession(memoryBackend(), meta());
+  await s.add([file('README.txt', 100), file('timing.csv', 200), file('iphone/a.jpg', 5 * MB), file('iphone/a.json', 300)]);
+  const z = await s.zip(new Date(), () => {}, reportNames(s.names()));
+  assert.ok(z.size < 2000, `a report zip of three small files is ${z.size} bytes, not the pictures'`);
 });

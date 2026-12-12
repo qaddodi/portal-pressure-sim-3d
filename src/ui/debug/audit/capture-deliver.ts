@@ -9,6 +9,13 @@ import { planParts, partName, sizeWords, PART_BYTES_BLOB, PART_BYTES_FILE, type 
 import type { Session } from './capture-store.ts';
 import { saveFiles } from '../../capture/save-files.ts';
 
+/** The files of a run that are not pictures: the README, REPORT, timing.csv, timing-summary, log, findings, manifest and each slide's state file.
+ *  A zip of only these is a few hundred KB beside a picture zip of tens of MB. */
+export const isPicture = (name: string): boolean => /\.(jpe?g|png|webp)$/i.test(name);
+export const reportNames = (names: readonly string[]): string[] => names.filter((n) => !isPicture(n));
+/** The report-only zip's name: the run's, with `-report`. */
+export const reportZipName = (zipName: string): string => zipName.replace(/(\.zip)?$/, '-report.zip');
+
 interface WritableFile { write(chunk: Uint8Array): Promise<void>; close(): Promise<void>; abort?(): Promise<void> }
 interface FileHandle { createWritable(): Promise<WritableFile> }
 type Picker = (o: { suggestedName: string; types: { description: string; accept: Record<string, string[]> }[] }) => Promise<FileHandle>;
@@ -32,7 +39,9 @@ export function deliverUi(doc: Document): Delivery {
   const el = doc.createElement('div'); el.hidden = true; el.style.cssText = 'flex:1 1 100%;display:flex;flex-direction:column;gap:8px;margin:6px 0';
   const note = doc.createElement('div'); note.style.cssText = 'font-size:13px;white-space:pre-line';
   const btn = doc.createElement('button'); btn.type = 'button'; btn.className = 'au-primary'; btn.style.cssText = 'min-height:44px;padding:0 16px;border-radius:9px;align-self:flex-start';
-  el.append(note, btn);
+  // (the report alone, no pictures: small enough to attach anywhere; made when the run is offered, so its Save is one tap)
+  const small = doc.createElement('button'); small.type = 'button'; small.hidden = true; small.style.cssText = 'min-height:44px;padding:0 16px;border-radius:6px;align-self:flex-start';
+  el.append(note, btn, small);
   let gen = 0;
   const limit = pick ? PART_BYTES_FILE : PART_BYTES_BLOB;
   const wordsOf = (p: PartPlan): string => (p.of > 1 ? `part ${p.index} of ${p.of}` : 'zip');
@@ -110,7 +119,18 @@ export function deliverUi(doc: Document): Delivery {
 
     el.hidden = false; paint();
     if (pick) arm(); else void make(0);
+    // (the report only)
+    const names = reportNames(session.names());
+    small.hidden = true; small.onclick = null;
+    if (names.length) {
+      small.disabled = true; small.hidden = false; small.textContent = 'Making the report only…';
+      void session.zip(at, () => {}, names).then((z) => {
+        if (!live()) return;
+        small.disabled = false; small.textContent = `Save report only (${sizeWords(z.size)}, no pictures)`;
+        small.onclick = () => { void saveFiles([new File([z], reportZipName(zipName), { type: 'application/zip' })]); };
+      }, (e) => { if (live()) { small.disabled = true; small.textContent = `The report could not be made: ${String((e as Error)?.message ?? e)}`; } });
+    }
   }
 
-  return { el, offer, clear() { gen++; el.hidden = true; note.textContent = ''; btn.hidden = false; } };
+  return { el, offer, clear() { gen++; el.hidden = true; note.textContent = ''; btn.hidden = false; small.hidden = true; small.onclick = null; } };
 }
