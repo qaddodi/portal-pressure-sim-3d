@@ -65,7 +65,7 @@ test('mounted: the delivery opens on Issues only with its small zip, and the ful
   const shown = (b: FakeEl): boolean => !(b as unknown as { hidden: boolean }).hidden;
   assert.equal(by(/^Issues only$/).getAttribute('aria-pressed'), 'true');
   assert.equal(by(/^Brief report$/).getAttribute('aria-pressed'), 'false');
-  assert.match(by(/^Save issues only/).textContent, /Save issues only \(.*, 1 picture\)/);
+  assert.match(by(/^Save issues only/).textContent, /Save issues only \(.*, brief report and 1 picture\)/);
   assert.ok(shown(by(/^Save issues only/)), 'the issues zip is on offer');
   assert.ok(!shown(by(/^Save brief report/)), 'the report zip waits for its choice');
   // (Report only shows the report zip, Full starts the full zip)

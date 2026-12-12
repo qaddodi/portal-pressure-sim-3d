@@ -5,8 +5,9 @@
 //  - Safari (no such dialog) gets the run as zips of at most PART_BYTES_BLOB each (capture-parts.ts): one part is made at a time, from storage, and offered with its own Save tap
 //    (the share sheet or the download has to happen inside the tap, so the part is made before the button says Save); once saved it is let go and the next is made.
 // Saving every part marks the run saved (it is not offered again as a recovery).
-// Three ways to save (12 Dec, from his reviewer): Brief report (README, problems, timing, log, each slide's state file and each talk's contact sheet), Issues only (the brief report and the pictures its findings name: the
-// default, small enough to hand to a reviewer) and Full (everything, the parts above, made only when asked for: a 60 MB zip is not built for a person who wants the report).
+// Three ways to save (12 Dec, from his reviewer): Brief report (README, problems, timing, log, each slide's state file and each talk's contact sheet),
+// Issues only (the brief report and the pictures its findings name: the default, small enough to hand to a reviewer) and Full (everything, the parts above,
+// made only when asked for: a 60 MB zip is not built for a person who wants the report).
 import { planParts, partName, sizeWords, PART_BYTES_BLOB, PART_BYTES_FILE, type PartPlan } from './capture-parts.ts';
 import type { Session } from './capture-store.ts';
 import { saveFiles } from '../../capture/save-files.ts';
@@ -168,7 +169,8 @@ export function deliverUi(doc: Document): Delivery {
       for (const n of names.filter((x) => /(^|\/)findings\.json$/.test(x))) { const d = await session.read(n); if (d) places.push(...findingPlaces(new TextDecoder().decode(d))); }
       if (!live()) return;
       const flagged = flaggedPictures(names, places);
-      small(issues, [...only, ...flagged], 'Making issues only…', (sz) => `Save issues only (${sz}, brief report and ${flagged.length} picture${flagged.length === 1 ? '' : 's'})`, issuesZipName(zipName));
+      const count = `${flagged.length} picture${flagged.length === 1 ? '' : 's'}`;
+      small(issues, [...only, ...flagged], 'Making issues only…', (sz) => `Save issues only (${sz}, brief report and ${count})`, issuesZipName(zipName));
       show(mode);
     })();
     small(report, only, 'Making the brief report…', (sz) => `Save brief report (${sz}, with contact sheets)`, reportZipName(zipName));
