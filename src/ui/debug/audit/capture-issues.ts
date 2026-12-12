@@ -1,4 +1,4 @@
-// "Brief export": the report, the contact sheets and the pictures the run's findings name (a card past its box, a failed check). Pure: tests/capture-issues.test.ts.
+// "Brief export": the report and the pictures the run's findings name (a card past its box, a failed check). Pure: tests/capture-issues.test.ts.
 // A picture that failed its check twice was never kept (the README names it), so what can be shown is each flagged slide's own picture.
 /** A picture file (the zip's non-picture files are the report). */
 export const isPicture = (name: string): boolean => /\.(jpe?g|png|webp)$/i.test(name);
@@ -25,5 +25,9 @@ export const briefZipName = (zipName: string): string => zipName.replace(/(\.zip
 
 /** A talk's contact sheet: one PNG of all its slides, the share sheet. */
 export const isContactSheet = (name: string): boolean => /-contact-sheet\.png$/i.test(name);
-/** The brief report: every file that is not a picture (README, REPORT, findings, timing, log, state files) and each talk's contact sheet, which shows every slide in one good picture. */
-export const briefNames = (names: readonly string[]): string[] => names.filter((n) => !isPicture(n) || isContactSheet(n));
+/** The brief export's files before its flagged pictures: every file that is not a picture (README, REPORT, findings, timing, log, state files). */
+export const briefNames = (names: readonly string[]): string[] => names.filter((n) => !isPicture(n));
+/** The contact sheets export: each talk's contact sheet and nothing else. */
+export const sheetNames = (names: readonly string[]): string[] => names.filter(isContactSheet);
+/** The contact sheets zip's name: the run's, with `-contact-sheets`. */
+export const sheetsZipName = (zipName: string): string => zipName.replace(/(\.zip)?$/, '-contact-sheets.zip');

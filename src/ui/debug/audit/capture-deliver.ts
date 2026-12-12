@@ -11,7 +11,7 @@ import { planParts, partName, sizeWords, PART_BYTES_BLOB, PART_BYTES_FILE, type 
 import type { Session } from './capture-store.ts';
 import { saveFiles } from '../../capture/save-files.ts';
 import { ensureCaptureStyle } from './capture-style.ts';
-import { findingPlaces, flaggedPictures, briefZipName, isPicture, briefNames } from './capture-issues.ts';
+import { findingPlaces, flaggedPictures, briefZipName, isPicture, briefNames, sheetNames, sheetsZipName } from './capture-issues.ts';
 
 /** The files of a run that are not pictures: the README, REPORT, timing.csv, timing-summary, log, findings, manifest and each slide's state file.
  *  A zip of only these is a few hundred KB beside a picture zip of tens of MB. */
@@ -49,11 +49,14 @@ export function deliverUi(doc: Document): Delivery {
     const b = doc.createElement('button'); b.type = 'button'; b.hidden = true; b.className = 'au-primary'; b.style.cssText = 'min-height:44px;padding:0 16px;border-radius:9px;align-self:flex-start';
     return b;
   };
-  const brief = smallBtn(), briefHint = doc.createElement('div'); briefHint.style.cssText = 'font-size:12px;opacity:.6;margin:-4px 0 4px';
-  briefHint.textContent = 'Brief export: the README, problems, timings, log, state files, each talk\'s contact sheet and the pictures of the slides a finding names. Small enough to send for review.';
+  const brief = smallBtn(), sheets = smallBtn(), briefHint = doc.createElement('div'); briefHint.style.cssText = 'font-size:12px;opacity:.6;margin:-4px 0 4px';
+  briefHint.textContent = 'Brief export: the README, problems, timings, log, state files and the pictures of the slides a finding names. Small enough to send for review.';
   const fullHint = doc.createElement('div'); fullHint.style.cssText = 'font-size:12px;opacity:.6;margin:-4px 0 4px'; fullHint.textContent = 'Full export: everything, every picture.';
   // (each button saves its own zip when pressed: no choice to make first)
-  el.append(brief, briefHint, btn, fullHint, note);
+  const sheetsHint = doc.createElement('div');
+  sheetsHint.style.cssText = 'font-size:12px;opacity:.6;margin:-4px 0 4px';
+  sheetsHint.textContent = 'Contact sheets: one picture of every slide for each talk.';
+  el.append(brief, briefHint, sheets, sheetsHint, btn, fullHint, note);
   let gen = 0;
   const limit = pick ? PART_BYTES_FILE : PART_BYTES_BLOB;
   const wordsOf = (p: PartPlan): string => (p.of > 1 ? `part ${p.index} of ${p.of}` : 'zip');
@@ -145,6 +148,7 @@ export function deliverUi(doc: Document): Delivery {
         b.onclick = () => { void saveFiles([new File([z], fileName, { type: 'application/zip' })]); };
       }, (e) => { if (live()) { b.disabled = true; b.textContent = `The zip could not be made: ${String((e as Error)?.message ?? e)}`; } });
     };
+    small(sheets, sheetNames(names), 'Making the contact sheets…', (sz) => `Contact sheets (${sz})`, sheetsZipName(zipName));
     // (the pictures a finding names, read from the run's findings.json)
     void (async () => {
       const places: string[] = [];
@@ -156,5 +160,9 @@ export function deliverUi(doc: Document): Delivery {
     })();
   }
 
-  return { el, offer, clear() { gen++; el.hidden = true; note.textContent = ''; btn.hidden = false; btn.onclick = null; brief.hidden = true; brief.onclick = null; } };
+  const clear = (): void => {
+    gen++; el.hidden = true; note.textContent = ''; btn.hidden = false; btn.onclick = null;
+    for (const b of [brief, sheets]) { b.hidden = true; b.onclick = null; }
+  };
+  return { el, offer, clear };
 }

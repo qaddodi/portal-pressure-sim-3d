@@ -1,7 +1,7 @@
 // Brief export: the report, the contact sheets and the pictures a finding names (capture-issues.ts), one of the two ways to save a capture beside Full export (capture-deliver.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findingPlaces, flaggedPictures, briefZipName, briefNames } from '../src/ui/debug/audit/capture-issues.ts';
+import { findingPlaces, flaggedPictures, briefZipName, briefNames, sheetNames, sheetsZipName } from '../src/ui/debug/audit/capture-issues.ts';
 import { memoryBackend, openSession } from '../src/ui/debug/audit/capture-store.ts';
 import { installFakeDom, type FakeEl } from './fr-fake-dom.ts';
 
@@ -53,7 +53,7 @@ test('mounted: Brief export and Full export are buttons that save, not a choice;
   const s = await openSession(be, { startedAt: new Date().toISOString(), build: 'b', words: 'w', sizes: [], zipName: 'x.zip' });
   await s.add([
     { name: 'findings.json', data: enc.encode(findings) }, { name: 'README.txt', data: enc.encode('r') },
-    { name: '31-variceal-bleed/18-01-where-next.jpg', data: new Uint8Array(1000) }, { name: '31-variceal-bleed/17-01-other.jpg', data: new Uint8Array(1000) },
+    { name: '31-variceal-bleed/18-01-where-next.jpg', data: new Uint8Array(1000) }, { name: '31-variceal-bleed/17-01-other.jpg', data: new Uint8Array(1000) }, { name: '31-variceal-bleed-contact-sheet.png', data: new Uint8Array(1000) },
   ]);
   const d = deliverUi(document);
   d.offer(s, 'portal-pressure-x.zip', new Date());
@@ -62,11 +62,12 @@ test('mounted: Brief export and Full export are buttons that save, not a choice;
   const btns = all(d.el as unknown as FakeEl).filter((e) => e.tagName === 'button');
   const act = (b: FakeEl) => (b as unknown as { onclick: (() => void) | null }).onclick;
   const hidden = (b: FakeEl): boolean => !!(b as unknown as { hidden: boolean }).hidden;
-  assert.equal(btns.length, 2, 'two buttons, no mode toggle');
+  assert.equal(btns.length, 3, 'three buttons, no mode toggle');
   assert.ok(btns.every((b) => b.className === 'au-primary' && !(b.className.includes('cap-seg'))), 'both are the page\'s own buttons');
-  const brief = btns.find((b) => /^Brief export/.test(b.textContent))!, full = btns.find((b) => /^Full export/.test(b.textContent))!;
+  const sheets = btns.find((b) => /^Contact sheets/.test(b.textContent)), brief = btns.find((b) => /^Brief export/.test(b.textContent))!, full = btns.find((b) => /^Full export/.test(b.textContent))!;
   assert.match(brief.textContent, /^Brief export \(.*, with 1 picture of problem slides\)/);
   assert.ok(!hidden(brief) && typeof act(brief) === 'function', 'pressing Brief export saves its zip');
+  assert.ok(sheets && !hidden(sheets) && typeof act(sheets) === 'function', 'pressing Contact sheets saves them');
   assert.ok(!hidden(full) && typeof act(full) === 'function', 'pressing Full export does something');
   assert.ok(!btns.some((b) => /^(Making|Save full)/.test(b.textContent)), 'the full zip is not made until its button is pressed');
   act(full)!();
@@ -74,7 +75,9 @@ test('mounted: Brief export and Full export are buttons that save, not a choice;
   assert.match(full.textContent, /^Save full export/, 'made: the next tap saves it');
 });
 
-test('the brief export starts from every file that is not a picture plus each talk\'s contact sheet, and no other picture', () => {
+test('the brief export is every file that is not a picture; the contact sheets are their own export, and no picture is in both', () => {
   const names = ['README.txt', 'findings.json', 'iphone/01-hvpg/02-01-x.json', 'iphone/01-hvpg/02-01-x.jpg', 'iphone/01-hvpg-contact-sheet.png', 'mac/02-lobule-contact-sheet.png', 'mac/log.txt'];
-  assert.deepEqual(briefNames(names), ['README.txt', 'findings.json', 'iphone/01-hvpg/02-01-x.json', 'iphone/01-hvpg-contact-sheet.png', 'mac/02-lobule-contact-sheet.png', 'mac/log.txt']);
+  assert.deepEqual(briefNames(names), ['README.txt', 'findings.json', 'iphone/01-hvpg/02-01-x.json', 'mac/log.txt']);
+  assert.deepEqual(sheetNames(names), ['iphone/01-hvpg-contact-sheet.png', 'mac/02-lobule-contact-sheet.png']);
+  assert.equal(sheetsZipName('portal-pressure-all-decks-b-2026.zip'), 'portal-pressure-all-decks-b-2026-contact-sheets.zip');
 });
