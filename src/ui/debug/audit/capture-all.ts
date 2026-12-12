@@ -23,7 +23,7 @@ import { growCaptureTotal } from './progress.ts';
 import type { CaptureDetail } from './capture-progress.ts';
 import { zipBlob, type ZipFile } from '../../capture/zip.ts';
 import { feedbackBuild, commitOf } from '../../../boot/release.ts';
-import { standing, cardIds } from './capture-choices.ts';
+import { standing, cardIds, reopenQuestion } from './capture-choices.ts';
 
 export interface AllUi {
   /** the snapshot method's per-slide events (what each slide waits on, how it ended): the progress panel's words and counts (capture-progress-ui.ts); the walk sends none */
@@ -186,6 +186,8 @@ export async function captureAllDecks(ui: AllUi): Promise<AllResult> {
           for (let i = 0; i < Math.min(names.length, CHOICE_MAX); i++) {
             if (ui.stop()) break;
             const nm = names[i]!;
+            // (a question keeps its first answer: each option is pressed from the question asked again, and the button looked for in the card as it stands then)
+            if (reopenQuestion()) await stillAndState(false);
             const t = every().find((e, j) => !e.matches(CHOICE_ON_SEL) && nameOf(e, j) === nm);
             if (!t) continue;
             pressed.add(nm);
@@ -198,6 +200,7 @@ export async function captureAllDecks(ui: AllUi): Promise<AllResult> {
             if (t.isConnected && t.hasAttribute('aria-expanded')) t.click();   // (an opener is closed again: the next choice and the next state start from the slide as it arrived)
           }
           if (pressed.size) {   // (put back what stood: the first of the cards' choices)
+            if (reopenQuestion()) await stillAndState(false);
             for (const nm of was) { const back = every().find((e, j) => !e.matches(CHOICE_ON_SEL) && nameOf(e, j) === nm); if (back) { if (ui.skip) clock.setDrawing(false); back.click(); await stillAndState(false); await showLanded(); } }
           }
         };
