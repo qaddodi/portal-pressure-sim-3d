@@ -26,3 +26,13 @@ test('at 402 x 874 the TIPS table shows three rows a slide, its words on both, s
   const rowPx = (590 - 150) / 6, part = 150 + 3 * rowPx;
   assert.ok(part < 566 - 100, `a part ${part} px in 566`);
 });
+
+test('a deck cut once more on a short phone has its own baked file (-short), the others do not', async () => {
+  const { shortCutOf } = await import('../src/decks/short-phone.ts');
+  assert.equal(shortCutOf('albumin', 736), true);
+  assert.equal(shortCutOf('albumin', 874), false);
+  assert.equal(shortCutOf('tips-candidacy', 874), true, 'its own height: cut under 920');
+  assert.equal(shortCutOf('tips-candidacy', 956), false);
+  assert.equal(shortCutOf('sites', 736), false);
+  assert.equal(shortCutOf('albumin', null), false, 'not an upright phone');
+});

@@ -3,6 +3,8 @@
 import { createCore } from '../../../engine/hales/host/worker-core.js';
 import { chainOf, sequencer, type StepResult } from '../../../decks/hp/numbers.ts';
 import { SOURCE_IDS, loadSource } from '../../../decks/source.ts';
+import { amendSplitPages, SPLIT_PAGES } from '../../../decks/overlay.ts';
+import { SHORT_PHONE_PAGES } from '../../../decks/short-phone.ts';
 import type { CopiedDeck, CopiedSlide } from '../../../decks/hp/types.ts';
 import { curveWork, courseWork, curveKey, type RunFn, type SlideState } from '../curve/data.ts';
 import { stepsOf as cohortStepsOf, hasCohort } from '../small/data.ts';
@@ -40,6 +42,14 @@ export function nodeEngine() {
 /** Every built-in deck as the app plays it (the copy with the 3D overlay on: source.ts), so a baked chart is made from the very slides the page loads (the file is matched by a signature of them). */
 export async function allCopiedDecks(): Promise<CopiedDeck[]> {
   return Promise.all(SOURCE_IDS.map((id) => loadSource(id)));
+}
+
+/** The decks a short phone plays, each with its own extra cut (the others are the same as allCopiedDecks'): baked as `<id>-short`, the file the page asks for where its screen gets that cut. */
+export async function shortPhoneDecks(): Promise<CopiedDeck[]> {
+  return Promise.all(Object.entries(SHORT_PHONE_PAGES).map(async ([key, n]) => {
+    const id = key.slice(0, key.indexOf('/'));
+    return amendSplitPages(await loadSource(id, false), { ...SPLIT_PAGES, [key]: n });
+  }));
 }
 
 const light = (st: StepResult | undefined): BakedState | null => (st ? { fp: st.fp as BakedState['fp'], params: st.params, trail: st.trail, start: st.start, before: st.before } : null);

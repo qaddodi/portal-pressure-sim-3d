@@ -1,6 +1,7 @@
 // The chart data worked out at build time (scripts/bake-charts.mjs, make.ts), as the page reads it. Every chart asks here first and gets its numbers on the spot (no worker, no sweep, no empty first frame);
 // what is not here (a what-if slider's value, a learner's own patient, a deck edited since the bake) is worked out live as before, drawn over the baked state when there is one.
 // A deck's file is fetched when its talk opens (`loadBakedDeck`, bounded: a missing or late file only means the live path); under node (a test) it is read from disk.
+import { shortCutOf } from '../../../decks/short-phone.ts';
 import { clock } from '../../../clock/frame.ts';
 import { BAKE_VERSION, engineKey, deckSig, fnv } from './key.ts';
 import type { Trace } from '../../talk/table-wave.ts';
@@ -40,7 +41,7 @@ const browser = typeof window !== 'undefined' && typeof fetch !== 'undefined';
 export const CHARTS_FETCH_MS = 6000;
 
 /** Where a deck's file is (its name carries the engine key, so a new engine is a new file and an old copy is never read for it). */
-export const chartsFile = (deckId: string): string => `baked/charts-${engineKey()}-${deckId}.json`;
+export const chartsFile = (deckId: string): string => `baked/charts-${engineKey()}-${deckId}${shortCutOf(deckId) ? '-short' : ''}.json`;
 
 /** Lays a parsed file in when it is the one for this engine (it is read only after `trustBaked` has matched it with the deck). */
 export function setBaked(id: string, b: BakedDeck | null): boolean {
