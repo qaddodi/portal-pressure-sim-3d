@@ -75,6 +75,12 @@ async function fetchDeck(id: string): Promise<void> {
 const waiting = new Map<string, { id: string; slides: readonly unknown[] }>();
 const late = new Set<(id: string) => void>();
 /** Hears a deck's file that came after its talk opened and now matches the deck (calc.ts adopts its states). Returns the remover. */
+const lateResults = new Set<(id: string) => void>();
+/** Hears a deck's file whose chain results may be read (decodeResults checks the chain itself), whether or not its words matched the deck
+ *  (a short phone's extra cut changes the words, not the chain). */
+export function onBakedResultsLate(fn: (id: string) => void): () => void { lateResults.add(fn); return () => lateResults.delete(fn); }
+/** A deck's baked chain results, from the file even where its words did not match: the results are checked by their own chain signature (decodeResults), not by the words. */
+export const bakedResultsById = (id: string): BakedResults | undefined => (held.get(id) ?? fetched.get(id))?.results;
 export function onBakedLate(fn: (id: string) => void): () => void { late.add(fn); return () => late.delete(fn); }
 /** A deck's file as it arrives: laid in, and when its talk opened before it came, matched with the deck again and announced (onBakedLate). */
 export function layIn(id: string, b: BakedDeck): void {
@@ -83,6 +89,8 @@ export function layIn(id: string, b: BakedDeck): void {
   if (!deck) return;
   waiting.delete(id);
   if (trustBaked(deck)) for (const fn of late) fn(id);
+  // (the states have their own check, the chain's signature, so they are heard even where the words did not match)
+  for (const fn of lateResults) fn(id);
 }
 
 /** Under node (a test, a script) a deck's file is read from disk when it is there. `PPS_NO_BAKED=1` skips it (the maker, a test of the live path). */

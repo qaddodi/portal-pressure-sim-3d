@@ -39,3 +39,17 @@ test('one patient, or a threshold, or a comparison, is left alone', () => {
   assert.deepEqual(inconsistentReads('[teach] An HVPG of 10 mmHg is the cut. | [ladder] HVPG 3.2'), []);
   assert.deepEqual(inconsistentReads('[teach] HVPG 3.2 before, HVPG 11.2 after | [ladder] HVPG 3.2'), []);
 });
+
+test('a short phone reads the talk\'s baked states: the extra table cut takes the result of the part before it', async () => {
+  const { decodeBakedStates } = await import('../src/decks/hp/baked-states.ts');
+  const { encodeResults } = await import('../src/ui/charts/baked/store.ts');
+  const { chainOf } = await import('../src/decks/hp/numbers.ts');
+  const slide = (id: string) => ({ id, kicker: id, title: id, preset: 'healthy' }) as never;
+  const base = [slide('a'), slide('summary')], phone = [slide('a'), slide('summary'), slide('summary-2')];
+  const res = base.map((_, i) => ({ fp: { hvpg: i }, snap: { i } }) as never);
+  const baked = encodeResults(chainOf(base), res);
+  const out = decodeBakedStates({ id: 'albumin', slides: phone } as never, baked);
+  assert.equal(out?.length, 3);
+  assert.deepEqual(out?.[2], out?.[1]);
+  assert.equal(decodeBakedStates({ id: 'sites', slides: phone } as never, baked), null, 'a talk with no short-phone cut is not guessed at');
+});
