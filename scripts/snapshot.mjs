@@ -123,6 +123,30 @@ async function stopProfile(cdp, path, id) {
   const top = (m, k) => [...m].sort((a, b) => b[1] - a[1]).slice(0, k).map(([name, ms]) => `  ${ms.toFixed(1).padStart(7)} ms  ${name}`).join('\n');
   say(`${id}: profile (self time) by function:\n${top(fns, 15)}\n${id}: by file:\n${top(files, 8)}\n${id}: written ${path}`);
 }
+const TRACE_CATS = ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'blink', 'cc', 'gpu', 'viz', 'toplevel', 'v8.execute', 'renderer.scheduler'];
+async function startTrace(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const events = [];
+  cdp.on('Tracing.dataCollected', (e) => { for (const v of e.value) events.push(v); });
+  await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: TRACE_CATS } });
+  return { cdp, events };
+}
+/** The trace written whole (opens in Chrome's Performance panel), and the renderer main thread's longest events printed with their children over 20 ms. */
+async function stopTrace({ cdp, events }, path, id) {
+  const done = new Promise((ok) => cdp.once('Tracing.tracingComplete', ok));
+  await cdp.send('Tracing.end'); await done; await cdp.detach().catch(() => undefined);
+  writeFileSync(path, JSON.stringify({ traceEvents: events }));
+  const names = new Map();
+  for (const e of events) if (e.ph === 'M' && e.name === 'thread_name') names.set(`${e.pid}:${e.tid}`, e.args?.name ?? '');
+  const lines = [];
+  for (const [key, name] of names) {
+    if (!/CrRendererMain|CrGpuMain|VizCompositor|Compositor$/.test(name)) continue;
+    const mine = events.filter((e) => `${e.pid}:${e.tid}` === key && e.ph === 'X' && e.dur >= 20000).sort((a, b) => a.ts - b.ts);
+    const t0 = events.reduce((m, e) => (e.ts > 0 && e.ts < m ? e.ts : m), Infinity);
+    for (const e of mine) lines.push(`  ${name.padEnd(15)} ${((e.ts - t0) / 1000).toFixed(0).padStart(6)} ms  ${(e.dur / 1000).toFixed(1).padStart(7)} ms  ${e.name}`);
+  }
+  say(`${id}: trace, events over 20 ms by thread:\n${lines.slice(0, 120).join('\n')}\n${id}: written ${path}`);
+}
 export async function takeShot(P, target, o, dir, method) {
   const id = target?.id ?? 'invalid';
   const rec = { id, target, ok: false, reason: '', timings: {}, ticket: null, bytes: 0, sha: '', draws: {} };
@@ -137,10 +161,13 @@ export async function takeShot(P, target, o, dir, method) {
   const readLast = async () => { lastTrace = await P.page.evaluate(() => ({ trace: window.__snapshot.trace(), stats: window.__snapshot.stats() })); };
   // (--profile: the main thread's CPU profile over the prepare, with the functions and files that took the most of it printed; the .cpuprofile opens in Chrome's DevTools)
   const prof = o.profile ? await startProfile(P.page) : null;
+  // (--trace: Chrome's own timeline over the prepare, the main thread's long tasks by what Chrome named them: a held thread with no script in it, 12 Dec, a second after the draw)
+  const tracing = o.trace ? await startTrace(P.page) : null;
   const prep = await guarded(P.page, cap, `prepare ${id}`, () => call(P.page, (x) => window.__snapshot.prepare(x), target), readLast)
     .catch((e) => ({ ok: false, code: 'runner-timeout', phase: 'runner', message: String(e.message ?? e) })).finally(() => clearInterval(ticker));
   rec.timings.prepareMs = ms1(t() - tp);
   if (prof) await stopProfile(prof, join(dir, `${id}.cpuprofile`), id);
+  if (tracing) await stopTrace(tracing, join(dir, `${id}.trace.json`), id);
   // (the figure draws the prepare cost: each is half a second to a second and a half on the software renderer)
   rec.sceneDraws = ((await call(P.page, () => window.__snapshot.stats()).catch(() => null))?.v?.draws ?? s0.draws) - s0.draws;
   rec.trace = await P.page.evaluate(() => window.__snapshot.trace()).catch(() => lastTrace?.trace ?? []);

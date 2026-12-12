@@ -35,6 +35,7 @@ export function parseArgs(argv) {
     else if (a === '--only') o.only = next();
     else if (a === '--cap-ms') o.shotCapMs = Math.max(1, Number(next()) || 1000);
     else if (a === '--profile') o.profile = true;
+    else if (a === '--trace') o.trace = true;
     else if (a === '--') continue;
     else throw new Error(`unknown option ${a}`);
   }
