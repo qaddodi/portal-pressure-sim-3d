@@ -9,8 +9,6 @@ import { ORGAN_VEIL, vesselZoomK, seeZoomK, veilShare } from '../organ-veil/conf
 import { ORGAN_VEIL_U, resetOrganVeil } from '../organ-veil/uniforms.ts';
 import { FOCUS_REVEAL_U, resetFocusReveal } from '../focus-reveal/uniforms.ts';
 import { gate } from '../gate.ts';
-import { LobuleCopies } from '../lobule/field.ts';
-import { clock } from '../../clock/frame.ts';
 import { drawUnresolved } from '../post-aa.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
@@ -38,17 +36,6 @@ export const renderPart = scenePart<CelScene>()({
     this.scene.updateMatrixWorld();
     // every displaced mesh's bounding sphere for this frame, and culling off where the Circuit has the vertices on the map (bounds.ts)
     this.shared.bounds.update(cam, this.shared.res.value.y, this.circuit.t);
-    // the neighbours in soft focus, copies of the lobule (lobule/field.ts LobuleCopies): its picture drawn again, flat, only when it changed or the zoom moved, never while it dissolves
-    // or is warped into a Voronoi cell, the body in one frame and the tracts in the next
-    // (the Lobule's own parts, not the sinusoid's: the page draws the Lobule long before the sinusoid's shapes are built, and the copies must not wait for them)
-    if (this.lobuleLive && this.micro) {
-      const cp = this.lobule.copies, world = this.lobule.group.matrixWorld, pxR = LobuleCopies.pxPerR(cam, world, this.shared.res.value);
-      const lob = this.micro!.lobule, whole = this.lobule.isVisible && lob.group.visible && this.lobule.fade.detail.value >= 1 && this.lobule.warpNow === 0;
-      if (cp.due(clock.now(), whole, pxR)) {
-        cp.capture(gl, world, pxR, dpr, clock.now(), (t, c, part, d, res) => lob.paintCopy(gl, t, c, part, d, res));
-        lap('render: lobule copies');
-      }
-    }
     const inspectEnd = this.inspectBegin();   // (the inspector's hidden layers and wireframes: null, and nothing done, on every page without the panel)
     // the figure is drawn into a texture of the canvas's size and filtered onto the canvas once (post-aa.ts), unless the pass is off or the device refused it
     // depth of field in the dive (desktop only, post-dof.ts): zero cost unless its strength is above 0; the vessels' pass then keeps the depth the first pass drew (it draws nothing once the body is gone)

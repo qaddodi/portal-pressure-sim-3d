@@ -48,8 +48,7 @@ His earlier words on the same feature: "Add this to inside the lobule slide deck
 - The Voronoi of the mocks, scaled copies of the regular lobule cut to each cell: "the voronoi isnt perfect".
 - Sharp copies of the real lobule for the neighbours a unit touches, and Show > Detailed neighbours (every lobule within three rings a copy, blurred with distance): built in
   ffb25fa8e (fixed in 6a5af758d and 5b1336fef), removed on his word, 8 Dec 2026: "The detailed lobules is just too much, I think. Let's revert back to using these vague
-  lobules. It's fine." Every unit keeps the blurred neighbours. tests/detailed-neighbours-gone.test.ts fails if the Show row, its stored switch or its link flag come back
-  (the soft focus below is not that switch: it has no row and no switch, it is the unit's own edge).
+  lobules. It's fine." Every unit keeps the blurred neighbours. tests/detailed-neighbours-gone.test.ts fails if they come back.
 
 ## His words, 8 Dec 2026 4:21 PM ET (Mac screenshot of Voronoi: neighbours gone, the lobule soft)
 - "with voronoy keep showing the unfocused hepatocytes and keep the focused one in focus don't blur it".
@@ -67,15 +66,6 @@ His earlier words on the same feature: "Add this to inside the lobule slide deck
 ## 11 Dec 2026, deck review (his approval of the lighter edits to ten decks, relayed by the coordinator)
 - Inside the lobule: "The lobule can be drawn three ways" and the Voronoi slide moved to the end of the talk, after the summary, as optional slides (kicker "Optional"). Buttons, units, cameras and the study rows are unchanged. The Voronoi slide's title is now the question "Is the lobule really a hexagon?". The positions in the traits above (slides 4 and 5, after the zones slide) are superseded.
 
-## Soft focus (his pick, 11 Dec 2026: "i like C tbh" then "let's do it C for all (but then we can revert if i don't like it)")
-His ask: draw everything inside the triangle (Portal) or the diamond (Acinus), central veins included, then fade and slowly blur the detail outside it into the unfocused
-neighbours. Then the same for the normal lobule (Classic), built 11 Dec and taken back the same day on his word, 11 Dec 2:52 PM ET: "DON'T fuck with the classic view yet (revert classic view to normal, and let's fix those)". Classic and Voronoi keep the blurred field as before; only Portal and Acinus have the soft focus.
-His findings on the first build (11 Dec 2:51 PM ET): the extra lobules appear late, are lower quality, have no flow arrows where in focus, no labels or pressures, and "some levels happening" (a dark slab along one edge, hard-edged discs at tracts and central veins). Open: see HANDOFF.
-- Inside the unit: the whole lobule, sharp and detailed, in every lobule of the lattice that the unit touches (not just the one in focus).
-- Outside the unit's edge, by distance d in lobule radii: whole to d = 0.19, gone by d = 1.35 (smoothstep), blur sigma 0.0081 near the edge growing to 0.0568 (about 24 px at 370 px
-  per lobule), then the blurred field takes over. Variant C of the mocks (/mnt/project-files/lobule-full-detail-11dec/sheet-portal.png, sheet-acinus.png, sheet-classic.png).
-- How: the lobule is drawn flat once more into two pictures (its body, and its portal tracts alone) and that picture is laid in every lattice lobule (field.ts LobuleCopies).
-  Redrawn only when the lobule changes (never for the flow's marks or the dew), at most every 250 ms. A change of unit crosses over in 350 ms, never a snap.
-- To revert: revert the one commit that adds this (the `lobuleCopies` order in compositor.ts, `copies` in lobule/view.ts, `paintCopy` in micro3d/lobule3d.ts, the hook in parts/render.ts).
-- 11 Dec, after his findings: the part of the unit that lies in a neighbouring lobule (Portal's other two kites, Acinus's other half) is drawn LIVE, not from the picture: the lobule's own meshes laid again at the neighbour (field.ts LiveBand), keeping only what lies inside the unit, so arrows, cells and colours there are real. The picture covers only outside the unit's edge. Tracts, outline and dew are the lobule in focus's alone. Cost: Portal draws the lobule 3 times, Acinus twice (vertex work; the rest is discarded early). Labels and pressure readings on the neighbours: open, asked of him.
-- Not measured on a phone. Expected cost: one more full-screen draw each frame and two lobule draws after each change, about 45 MB of pictures at the largest size.
+## Soft focus on the neighbours: built and taken back (11 to 12 Dec 2026)
+His ask, 11 Dec: draw everything inside the Portal triangle or Acinus diamond detailed, and fade and blur the detail outside it into the unfocused field (variant C of the mocks, /mnt/project-files/lobule-full-detail-11dec/). Built in commits 328515648 (a still picture of the lobule laid in every neighbour) and 2da043954 (the unit's part in the neighbours drawn live); Classic was taken out at his word. On a real screen he saw, 12 Dec: the unit looks raised in 3D with a dark offset band on its right edges, the blurred surround too bright (it should darken as it blurs), very low quality and jumping, and two interportal venules along each shared edge (each lobule draws its own). Taken back to the blurred field as before (Portal and Acinus clip to their own part of the one lobule in focus). To try again: the surround must be graded like the field, a shared edge must be one venule, the picture must not be redrawn visibly, and it must be proven on a tilted camera (the dark band showed only there).
+

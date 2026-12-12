@@ -14,14 +14,13 @@
 // names, the taps and the clock. Flow marks: 2D's chevrons ride on the flat view's own tubes, which are hidden here, so this scene shows none (the blood's colour along each sinusoid
 // still runs from the portal's to the central vein's).
 import { ORDER } from '../compositor.ts';
-import { LinearSRGBColorSpace, Sphere, ShapeUtils, Vector2, CanvasTexture, CustomBlending, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Float32BufferAttribute, Texture, Vector3, Vector4, Color, type Object3D, type OrthographicCamera, type WebGLRenderer, type WebGLRenderTarget, type BufferAttribute, BufferGeometry } from 'three';
+import { LinearSRGBColorSpace, Sphere, ShapeUtils, Vector2, CanvasTexture, CustomBlending, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Float32BufferAttribute, Texture, Vector3, Vector4, type BufferAttribute, BufferGeometry } from 'three';
 import type { CelShared } from '../materials/cel.ts';
 import type { CelObject } from '../materials/cel.ts';
 import type { LobuleView } from '../lobule/view.ts';
 import type { LookId } from '../../looks/looks.ts';
 import type { Course, LobuleNet, P2 as LP2 } from '../lobule/geometry.ts';
 import { LOBULE_R } from '../lobule/shots.ts';
-import { LiveBand } from '../lobule/field.ts';
 import { UnitInk } from '../lobule/mark.ts';
 import { LobuleDew } from '../lobule/dew.ts';
 import type { UnitShape } from '../lobule/geometry.ts';
@@ -75,7 +74,6 @@ import { type EmitOpts, type PartData, type SkinInk, emitCourse, emitSkin } from
 
 import { clock } from '../../clock/frame.ts';
 const R = LOBULE_R;
-const _copyCol = new Color();
 /** Heights (local units, toward the viewer; R = 3): the hexagon's ground, the tiles' tops and bottoms, the tubes' centre line, Disse's sleeve, the mouths' lips and depth, the marks' plate.
  *  The plate stands over the tallest nucleus crown (0.0436 at septU 1) and 0.017 (3.8 µm) under the sinusoid scene's lowest surface (0.0634): it is depth-TESTED, so the sinusoid, standing over the lobule at the dive's landing, hides it (23 Nov, the dive's flash). */
 export const LZ = { ground: -0.03, cellTop: 0.026, cellBot: -0.026, tube: 0.008, disse: -0.012, lip: 0.03, mouthDepth: 0.22, marks: 0.046 } as const;   // (cellBot a hair over the ground: a tile's wall ended under it, and its line, drawn down the wall, dipped in and out of the ground in dashes, eyes 20 Nov)
@@ -130,8 +128,6 @@ interface Flat {
   /** The lobule root's one fade (lobule/one-fade.ts): this scene reads its `detail` uniform and writes both values through `group.setFade`. */
   fade: { readonly detail: { value: number } };
   group: Group & { setFade(detail: number, ground: number): void };
-  /** The neighbours' copies of this lobule (field.ts LobuleCopies): told when the lobule's picture changes. */
-  copies: { touch(): void; slots(): [UnitShape | null, UnitShape | null] };
   goalState: { congU: number; septU: number; fibSin: number; act: number; fibPre: number; fibPost: number };
   cur: {
     fibSin: number; fibPre: number; fibPost: number; congU: number; septU: number; act: number; lum: number; flow: number; portal: number; art: number; lymphRate: number; seal: number;
@@ -381,12 +377,8 @@ export class Lobule3D {
   private readonly marksMat: ShaderMaterial;
   /** the lobule unit's outline, rings and zones (lobule/mark.ts UnitInk), made with the marks plate so its program compiles under the splash */
   private readonly unitInk: UnitInk;
-  /** The viewport's CSS px the micro lines are sized against (CelShared.res): paintCopy sets it to its picture's for the draw. */
-  private readonly res: { value: Vector2 };
   /** The lymph weeping on the lobule (lobule/dew.ts; docs/approved/lymph-dew.md). */
   readonly dew: LobuleDew;
-  /** The neighbours of the unit in focus, drawn live (lobule/field.ts LiveBand): what the unit holds in the lobules round this one. */
-  readonly band: LiveBand;
   private readonly canvas: HTMLCanvasElement | null;
   private readonly tex: CanvasTexture | null;
   private readonly shape: ReturnType<typeof plateShape>;
@@ -411,7 +403,6 @@ export class Lobule3D {
     this.fade = this.flat.fade.detail;   // (the lobule root's one dissolve: lobule/one-fade.ts)
     this.group.name = 'lobule3d';
     const res = shared.res, S = CEL_STYLE.MICRO;
-    this.res = res;
     const mk = (name: string, o: Parameters<typeof microMaterials>[2] = {}) => new MicroPart(new MeshBuilder().build(), microMaterials(res, this.fade, { vertexColors: true, warp: this.flat.warp, clip: this.flat.clip, ...o }), `lobule3d/${name}`);
     // (the Reticulin stain's place for each vessel, reticulin.ts: the blood and lymph channels pale lumens lined by the black line, the mouths in a black hull, the canaliculi part of the cords)
     const ch = { u: this.retU, mode: 'channel' as const }, wall = { u: this.retU, mode: 'wall' as const }, cord = { u: this.retU, mode: 'cord' as const };
@@ -499,9 +490,6 @@ export class Lobule3D {
     // the lymph weeping (lobule/dew.ts): the dew over every tube and mouth, the faint wash over the cells and under the vessels; both on the lobule's warp, clip and one fade
     this.dew = new LobuleDew(this.flat.net, R, LZ.marks + 0.006, LZ.cellTop + 0.007, this.fade, this.flat.warp, this.flat.clip, res, true);
     this.group.add(this.dew.wash, this.dew.trails, this.dew.beads);
-    // (the band mirrors every mesh of this lobule but the portal tracts, the unit's outline and the dew: the unit's tracts lie at the lobule in focus's own corners and are drawn whole there)
-    this.band = new LiveBand(this.group, this.flat.clip, () => this.bandLeaves());
-    this.group.add(this.band.group);
     // (the vessels' meshes are the constructor's heavy part: Scene's idle slices build them in a slice of their own, prepareVessels, hidden; update() builds them at once if nobody has)
     if (!lazy) this.buildVessels();
     this.group.visible = false;
@@ -659,52 +647,12 @@ export class Lobule3D {
     const dewing = this.dew.step(now, c.weep, lyF, 1, rate);
     this.lap('wash and flow');
     const unitBusy = this.stepUnit(now);
-    // (the neighbours' copies are this lobule's picture: drawn again when it changes, never for the flow's marks, the dew or the unit's outline, which they leave out)
-    if (cellsBusy || marksBusy || inkBusy || hepBusy || washing || changed) f.copies.touch();
-    const [slotA, slotB] = f.copies.slots();
-    this.band.step(slotA, slotB);
     return flowing || washing || dewing || changed || cellsBusy || marksBusy || inkBusy || hepBusy || unitBusy;
   }
 
   // ---- the flow marks (quiet chevrons inside each vessel; they stop at the central vein's mouth and with the simulation) ------------------------
 
   // ---- the wedge's wash (HVPG and PPG decks, slide 5): amber over the blood's own vessels, the sinusoids and the central vein, in a front from the centre out ----------------
-
-  /** What the live band does not mirror: the four portal tracts' vessels, the unit's outline and the lymph dew. */
-  private bandLeaves(): Set<Object3D> {
-    const tracts: Object3D[] = [this.mouthPv, this.mouthHa, this.mouthBd, this.mouthLv].map((p) => p.group);
-    return new Set<Object3D>([...tracts, this.unitInk.mesh, this.dew.wash, this.dew.trails, this.dew.beads]);
-  }
-  /** Draws this lobule flat into `target` for the neighbours' copies (field.ts LobuleCopies): its body (no portal tract's vessels, no unit outline, no dew) or its tracts' vessels
-   *  alone, through `cam`, the whole lobule whatever unit is in focus (the unit's clip is off for the draw), with no flow marks, lines `dpr` target px to a CSS px over a `res` CSS px
-   *  square. Everything it changes is put back. */
-  paintCopy(gl: WebGLRenderer, target: WebGLRenderTarget, cam: OrthographicCamera, part: 'body' | 'tracts', dpr: number, res: number): void {
-    const tracts = new Set<Object3D>([this.mouthPv, this.mouthHa, this.mouthBd, this.mouthLv].map((p) => p.group));
-    const left = new Set<Object3D>([this.unitInk.mesh, this.dew.wash, this.dew.trails, this.dew.beads, this.band.group]);
-    // (what is left out of this picture is taken off the camera's layers for the draw, never switched with a boolean: the lobule's own frame is drawn untouched before and after.
-    //  A layer is not inherited: every object under a part that is left out has its own mask taken off, or its meshes would still draw, and each picture would hold the whole lobule.
-    //  Root cause of the grey discs and the doubled "levels" Mohammad saw, 11 Dec.)
-    const out: Object3D[] = [], was: number[] = [];
-    for (const k of this.group.children) if (!(part === 'tracts' ? tracts.has(k) : !tracts.has(k) && !left.has(k))) k.traverse((o) => { out.push(o); was.push(o.layers.mask); o.layers.mask = 0; });
-    const flows = [this.sin.s0, this.sin.s1, this.sin.s2, this.sin.an, this.inlets, this.twigs, this.lt, this.duct, this.bile].map((p) => p.mats.toon.uniforms);
-    const fk = flows.map((u) => u.uFlowK!.value as number);
-    for (const u of flows) u.uFlowK!.value = 0;
-    const clip = this.flat.clip.uClipN.value, cz = clip.z, cw = clip.w;
-    clip.z = 0; clip.w = 0;
-    const resV = this.res.value, rx = resV.x, ry = resV.y, md = MICRO_DPR.value, back = gl.getRenderTarget(), ac = gl.autoClear;
-    const cc = gl.getClearColor(_copyCol), ca = gl.getClearAlpha();
-    try {
-      resV.set(res, res); MICRO_DPR.value = dpr;
-      gl.setRenderTarget(target); gl.setClearColor(0x000000, 0); gl.autoClear = true;
-      gl.render(this.group, cam);
-    } finally {
-      gl.setRenderTarget(back); gl.setClearColor(cc, ca); gl.autoClear = ac;
-      resV.set(rx, ry); MICRO_DPR.value = md;
-      clip.z = cz; clip.w = cw;
-      flows.forEach((u, i) => { u.uFlowK!.value = fk[i]!; });
-      out.forEach((o, i) => { o.layers.mask = was[i]!; });
-    }
-  }
 
   private unitAt = -1;
   /** The unit's ink eased toward what the view asks (geometry.ts units): a change crosses over, never a snap. */
