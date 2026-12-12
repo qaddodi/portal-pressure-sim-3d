@@ -49,11 +49,15 @@ export function gradientReads(cards: string): Map<string, Map<string, Set<number
 }
 
 /** What disagrees: a gradient that two sections of the slide print, each with one value, and the values differ (by more than a rounding). A section that prints two values of a name (a
- *  comparison of two patients) is left alone. Empty when the slide is of one patient. HVPG 11 of the 12 Dec run: the words said 11.2, 12.2 and 13.1, the ladder 3.2, 15.0 and 15.7. */
-export function inconsistentReads(cards: string): string[] {
+ *  comparison of two patients) is left alone. Empty when the slide is of one patient. HVPG 11 of the 12 Dec run: the words said 11.2, 12.2 and 13.1, the ladder 3.2, 15.0 and 15.7.
+ *  `elsewhere`: the values the words read at OTHER slides' states (`{ppg@parallel}`, by gradient name): they are the comparison, not this slide's patient. Circuit 8 of the 70e26d70 run:
+ *  "the gradient falls from a PPG of 17.5 without a stent to a PSG of 7.6" was refused for printing 17.5 beside the ladder's 7.6. */
+export function inconsistentReads(cards: string, elsewhere: Readonly<Record<string, readonly number[]>> = {}): string[] {
   const bad: string[] = [];
   for (const [g, bySection] of gradientReads(cards)) {
-    const ones = [...bySection].filter(([, s]) => s.size === 1).map(([n, s]) => [n, [...s][0]!] as const);
+    const away = (elsewhere[g] ?? []).map((v) => Math.round(v * 10) / 10);
+    const ones = [...bySection].map(([n, s]) => [n, [...s].filter((v) => !away.includes(Math.round(v * 10) / 10))] as const)
+      .filter(([, vs]) => vs.length === 1).map(([n, vs]) => [n, vs[0]!] as const);
     if (ones.length < 2) continue;
     const lo = Math.min(...ones.map(([, v]) => v)), hi = Math.max(...ones.map(([, v]) => v));
     if (hi - lo > 0.15) bad.push(`${g} is ${ones.map(([n, v]) => `${v} on the ${n || 'card'}`).join(' but ')}`);

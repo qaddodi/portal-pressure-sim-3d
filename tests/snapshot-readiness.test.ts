@@ -63,3 +63,12 @@ test('a decimal in another unit is not a reading of a gradient', () => {
   // (and a real disagreement in mmHg is still named)
   assert.equal(inconsistentReads('[teach] The HVPG is 7.3 mmHg. | [ladder] HVPG 13.5').length, 1);
 });
+
+// (12 Dec, his 70e26d70 run, circuit 8: "falls from a PPG of 17.5 without a stent to a PSG of 7.6", the 17.5 read at the slide before's state, beside the ladder's 7.6)
+test('a reading taken from another slide\'s state is the comparison, not the slide\'s patient', () => {
+  const cards = '[teach] A covered stent in parallel: the gradient falls from a PPG of 17.5 mmHg without a stent to a portosystemic gradient (PSG) of 7.6 mmHg. | [ladder] HVPG 7.2 PPG 7.6';
+  assert.equal(inconsistentReads(cards).length, 1, 'without the other slide\'s values it is still named');
+  assert.deepEqual(inconsistentReads(cards, { PPG: [17.5] }), []);
+  // (and the slide's own value that disagrees is still caught beside one from elsewhere)
+  assert.equal(inconsistentReads('[teach] from a PPG of 17.5 to a PPG of 9.0 | [ladder] PPG 7.6', { PPG: [17.5] }).length, 1);
+});
