@@ -59,9 +59,10 @@ test('mounted: Brief export and Full export are buttons that save, not a choice;
   d.offer(s, 'portal-pressure-x.zip', new Date());
   await new Promise<void>((ok) => setTimeout(ok, 50));
   const all = (e: FakeEl): FakeEl[] => [e, ...e.children.flatMap(all)];
-  const btns = all(d.el as unknown as FakeEl).filter((e) => e.tagName === 'button');
   const act = (b: FakeEl) => (b as unknown as { onclick: (() => void) | null }).onclick;
   const hidden = (b: FakeEl): boolean => !!(b as unknown as { hidden: boolean }).hidden;
+  // (the AI Review and AI Changes buttons are in the tree but hidden: this run has no slide state files)
+  const btns = all(d.el as unknown as FakeEl).filter((e) => e.tagName === 'button' && !hidden(e));
   assert.equal(btns.length, 3, 'three buttons, no mode toggle');
   assert.ok(btns.every((b) => b.className === 'au-primary' && !(b.className.includes('cap-seg'))), 'both are the page\'s own buttons');
   const sheets = btns.find((b) => /^Contact sheets/.test(b.textContent)), brief = btns.find((b) => /^Brief export/.test(b.textContent))!, full = btns.find((b) => /^Full export/.test(b.textContent))!;

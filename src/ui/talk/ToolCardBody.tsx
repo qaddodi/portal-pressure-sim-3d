@@ -64,6 +64,7 @@ import { evRunFor, restoreEvRun } from '../charts/evgraph/live.ts';
 import type { LumenParams } from '../charts/lumen/model.ts';
 import type { FluidParams } from '../charts/fluid/data.ts';
 import { partBaseOf } from '../../decks/overlay.ts';
+import { partState } from './part-state.ts';
 import { eventGraphOf, EvRun } from '../charts/evgraph/model.ts';
 import { evBounds } from '../charts/evgraph/data.ts';
 import { fitTrial, metricsOfFp, trialOf } from '../charts/trial/model.ts';
@@ -121,7 +122,9 @@ function useEnv(deck: Deck, i: number) {
   useEffect(() => { let on = true; void healthyFp().then((h) => { if (on) setHealthy(h as Fp | null); }); return () => { on = false; }; }, []);
   const cs = copied.slides[i] as CopiedSlide;
   // the patient a compare button has put the model in, if one is pressed: every chart of the slide reads it, as the words, the tiles and the figure do (shown-state.ts)
-  const st = useShown(deck.id, results)?.[i];
+  // (a later part of a split slide reads the lapse of the part it stands on: part-state.ts)
+  const shown = useShown(deck.id, results), ids = useMemo(() => copied.slides.map((x) => String(x.id)), [copied]);
+  const st = partState(deck.id, ids, i, shown);
   const fpOf = (id: string): Fp | null => { const j = copied.slides.findIndex((x) => x.id === id); return (results?.[j]?.fp as Fp | undefined) ?? null; };
   return { copied, cs, st, fp: (st?.fp ?? null) as Fp | null, params: st?.params, healthy, results, fpOf };
 }
