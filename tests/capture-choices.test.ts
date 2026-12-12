@@ -2,7 +2,7 @@
 // picture taken of the result and checked, and the controls put back. The page's side (capture-choices.ts, host-press.ts) pulls the app and is not loaded here: a fake page of controls stands in.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planFast, runFast, choicePlan, choiceItem, timingCsv, COLUMNS, type ChoiceHooks, type ChoiceRef, type FastApi, type FastDeck, type FastDeps } from '../src/ui/debug/audit/capture-fast-plan.ts';
+import { planFast, runFast, choicePlan, choiceItem, timingCsv, COLUMNS, markIdentical, bytesHash, slideFileOf, type FastRow, type ChoiceHooks, type ChoiceRef, type FastApi, type FastDeck, type FastDeps } from '../src/ui/debug/audit/capture-fast-plan.ts';
 import { warmCold } from '../src/debug/snapshot/static/renderer.ts';
 import { SnapshotError, type Ticket } from '../src/debug/snapshot/types.ts';
 import type { Req } from '../src/debug/snapshot/coordinator.ts';
@@ -163,4 +163,54 @@ test('the log has a column for the button, and the warm and cold slide numbers l
   assert.deepEqual(csv.slice(1).map((l) => l.split(',')[col]), ['', 'b', 'c', 'wide']);
   const wc = warmCold(out.rows, new Set());
   assert.equal(wc.warm.n, 1);
+});
+
+const rowOf = (file: string, choice?: string, status: FastRow['status'] = 'taken'): FastRow => ({
+  file, deck: 'ten-years', stop: 17, beat: 0, id: file.slice(0, 20), status, code: '', note: '', prepareMs: 0, drawMs: 0, verifyMs: 0, totalMs: 0, draws: 0,
+  phases: {}, tries: 1, frames: {}, shot: {}, log: [], ...(choice ? { choice } : {}),
+});
+
+test('a press that gave a picture byte-identical to its slide\'s own is a failure of the audit, naming the picture it equals (One patient, ten years 18)', () => {
+  const base = '07-ten-years/18-01-he', rows = [rowOf(base), rowOf(`${base}-choice01-reduce-the-stent`, 'reduce-the-stent'), rowOf(`${base}-choice02-look-for-a-precipitant`, 'look-for-a-precipitant')];
+  const hash: Record<string, string> = { [base]: 'a', [`${base}-choice01-reduce-the-stent`]: 'b', [`${base}-choice02-look-for-a-precipitant`]: 'b' };
+  const notes = markIdentical(rows, (f) => hash[f]);
+  assert.deepEqual(rows.map((r) => [r.status, r.code]), [['taken', ''], ['taken', ''], ['failed', 'identical-picture']]);
+  assert.match(rows[2]!.note, /pressing "look-for-a-precipitant" is byte-identical to the picture after pressing "reduce-the-stent"/);
+  assert.equal(notes.length, 1);
+  assert.match(notes[0]!, /AUDIT FAILURE/);
+});
+
+test('a choice picture equal to the slide\'s own picture fails too (the press did not reach the slide); different pictures, and other slides, are left alone', () => {
+  const a = '01-x/02-01-a', b = '01-x/03-01-b';
+  const rows = [rowOf(a), rowOf(`${a}-choice01-wide`, 'wide'), rowOf(b), rowOf(`${b}-choice01-wide`, 'wide'), rowOf(`${b}-choice02-gone`, 'gone', 'skipped')];
+  const hash: Record<string, string> = { [a]: 'same', [`${a}-choice01-wide`]: 'same', [b]: 'one', [`${b}-choice01-wide`]: 'two', [`${b}-choice02-gone`]: 'one' };
+  markIdentical(rows, (f) => hash[f]);
+  assert.deepEqual(rows.map((r) => r.status), ['taken', 'failed', 'taken', 'taken', 'skipped']);
+  assert.match(rows[1]!.note, /identical to the slide's own picture/);
+});
+
+test('the slide\'s own pictures are never failed for being alike, only a choice is; two slides with the same bytes are two groups', () => {
+  const rows = [rowOf('t/02-01-a'), rowOf('t/03-01-b')];
+  markIdentical(rows, () => 'same');
+  assert.deepEqual(rows.map((r) => r.status), ['taken', 'taken']);
+  assert.equal(slideFileOf('t/02-01-a-tucked-choice03-wide-view'), 't/02-01-a-tucked');
+});
+
+test('the bytes\' hash tells two pictures apart by one byte and by length', () => {
+  const x = new Uint8Array([1, 2, 3, 4]), y = new Uint8Array([1, 2, 3, 5]), z = new Uint8Array([1, 2, 3, 4, 0]);
+  assert.equal(bytesHash(x), bytesHash(new Uint8Array(x)));
+  assert.notEqual(bytesHash(x), bytesHash(y)); assert.notEqual(bytesHash(x), bytesHash(z));
+});
+
+test('a press whose answer does not match the authored one keeps its picture as evidence and fails the row, WRONG-FEEDBACK, with a note', async () => {
+  const p = page(), taken: string[] = [], notes: string[] = [];
+  const press = p.hooks.press;
+  p.hooks.press = (name) => { const s = press(name); return { ...s, problem: () => (name === 'c' ? 'option 3 "c" is right as authored, the card says wrong' : '') }; };
+  const out = await runFast([plan()[0]!], deps(p, taken, { note: (t) => notes.push(t) }));
+  const c = out.rows.find((r) => r.choice === 'c')!;
+  assert.deepEqual([c.status, c.code], ['failed', 'wrong-feedback']);
+  assert.match(c.note, /right as authored/);
+  assert.ok(taken.some((b) => b.endsWith('choice02-c')), 'the picture is kept');
+  assert.match(notes.join('\n'), /AUDIT FAILURE after pressing "c"/);
+  assert.equal(out.rows.filter((r) => r.status === 'taken').length, 3);
 });
