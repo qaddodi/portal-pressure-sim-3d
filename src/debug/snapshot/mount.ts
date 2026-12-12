@@ -9,6 +9,8 @@ import { checkAny } from './targets.ts';
 import { SnapshotError, type SnapshotApi } from './types.ts';
 import { lookCapture } from '../look-hook.ts';
 import { loadBuiltin } from '../../decks/registry.ts';
+import { loadDeckUi } from '../../ui/shell/deck-ui-load.ts';
+import { loadToolCard } from '../../ui/talk/tool-card-load.ts';
 
 /** Modes that own the page's state or its frame: a snapshot beside any of them would be two coordinators. */
 export const CONFLICTS = ['layout', 'audit', 'stress', 'look', 'sweep', 'promotion', 'debug', 'gallery', 'check', 'req'] as const;
@@ -45,7 +47,10 @@ export function mountSnapshot(search: string): void {
     release: (ticket) => { co.release(ticket); },
     facts: () => co.facts(),
     trace: traceLines,
-    async warm(decks) { await Promise.all(decks.map((d) => loadBuiltin(d))); },
+    // (every chunk a first talk waits on, fetched once here: the talk's words, the talk's own UI, its charts' card and the case runner the reset reads; each was a slide's cold fetch before)
+    async warm(decks) {
+      await Promise.all([...decks.map((d) => loadBuiltin(d)), loadDeckUi(), loadToolCard(), import('../../ui/case/run.ts'), import('../../ui/patients/index.ts')]);
+    },
     stats: () => {
       const c = clock.stats();
       return { ...co.stats(), clock: { framesDrawn: c.framesDrawn, figureDraws: c.figureDraws, domFrames: c.domFrames, holds: c.holds.map(String), timers: c.timers.length } };
