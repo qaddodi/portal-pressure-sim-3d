@@ -149,7 +149,7 @@ export function mountAudit(mode: 'here' | 'run'): void {
   const picker = pickerUi(document, () => builtinDecks(), flagValue('seed') ?? '');
   // (an address that names cases starts on them: `?audit=here&cases=all`, and `&slides=1` for both)
   const what = whatUi(document, whatOf({ cases: !!flagValue('cases'), slides: flagValue('slides'), pick: !!flagValue('pick'), decks: !!flagValue('decks') }));
-  void loadAllDecks().then(() => picker.refresh());
+  void loadAllDecks().then(() => { picker.refresh(); const a = pickFromSearch(searchNow(), appWorld()); picker.setAddress(a?.ok ? a.sel.words : null); });
   // Stop: big and red, there from the first slide to the last (what is captured so far is kept and saved)
   const capStop = document.createElement('button'); capStop.type = 'button'; capStop.hidden = true; capStop.textContent = 'Stop and keep what’s done'; capStop.style.cssText = 'display:block;width:100%;min-height:50px;font-size:15px;background:#c62828;border-color:#c62828;color:#fff;margin:10px 0 0';
   capStop.onclick = () => { stop = true; capStop.disabled = true; status.textContent = 'Stopping after this slide…'; };

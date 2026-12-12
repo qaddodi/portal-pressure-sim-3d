@@ -46,7 +46,11 @@ export function addCaptureControls(k: OuterKit): void {
   // (an address that names cases starts on them: `?audit=frames&capture=1&cases=all`, and `&slides=1` for both)
   const casesFlag = flagValue('cases'), what = whatUi(doc, whatOf({ cases: !!casesFlag, slides: flagValue('slides'), pick: !!flagValue('pick'), decks: !!flagValue('decks') }));
   // (an address that carries a request says so on the panel, so a Random 5 left ticked below is not taken for what the run will take)
-  const addressSays = (): void => { const a = pickFromSearch(searchNow(), appWorld()); if (a) status.textContent = a.ok ? `From the address: ${a.sel.words}` : `Request not understood: ${a.error}`; };
+  const addressSays = (): void => {
+    const a = pickFromSearch(searchNow(), appWorld());
+    if (a) status.textContent = a.ok ? `From the address: ${a.sel.words}` : `Request not understood: ${a.error}`;
+    picker.setAddress(a?.ok ? a.sel.words : null);
+  };
   void Promise.all(lazyDecks().map((l) => loadBuiltin(l.id).catch(() => null))).then(() => { picker.refresh(); addressSays(); });   // (the talks' data only: the app itself is started in the frames)
   const wrap = doc.createElement('div'); wrap.className = 'ao-cap'; wrap.style.cssText = 'flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center';
   const b = (label: string, on: () => void) => { const e = doc.createElement('button'); e.type = 'button'; e.textContent = label; e.onclick = on; return e; };
