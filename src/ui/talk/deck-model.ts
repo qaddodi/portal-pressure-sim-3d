@@ -56,8 +56,14 @@ async function applyBanked(m: SlideModel, mine: number): Promise<boolean> {
  *  its state is computed on the second engine and the live figure eases from the old patient's colours and values to the new one's (the slide deck's way, decks/hp/link.ts), never a cut and never a dim. */
 export async function applyModel(m: SlideModel, blend = false): Promise<boolean> {
   const mine = ++token;
-  if (modelBank.on) {
-    try { return await applyBanked(m, mine); } catch { if (mine !== token) return false; /* the bank could not make it: the patient is put in the way a person's tap does, below */ }
+  if (!modelBank.on) modelBank.bypassed++;
+  else {
+    modelBank.requests++;
+    try { return await applyBanked(m, mine); } catch (e) {
+      if (mine !== token) return false;
+      // (the bank could not make it: the patient is put in the way a person's tap does, below; the reason is kept for the README)
+      modelBank.failed.push(`${m.preset}: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
+    }
   }
   if (useEngine.getState().presetId !== m.preset) {
     if (blend) {

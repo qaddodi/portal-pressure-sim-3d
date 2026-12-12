@@ -28,7 +28,7 @@ import { compileSlideStates, type StaticDeck } from '../../../debug/snapshot/sta
 import { renderStatic, warmCold, warmColdText } from '../../../debug/snapshot/static/renderer.ts';
 import { setStaticLayout } from '../../../debug/snapshot/static/layout-once.ts';
 import { setCaptureStill } from '../../a11y/motion.ts';
-import { setModelBank } from '../../talk/model-bank.ts';
+import { setModelBank, modelBank, resetBankCounts } from '../../talk/model-bank.ts';
 import { patients } from '../../talk/deck-model.ts';
 import { setStaticApply } from '../../../debug/snapshot/static/apply-pos.ts';
 import { createShotPools, fixedShotSize } from '../../../debug/snapshot/static/framebuffer.ts';
@@ -71,7 +71,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   //  the stop and beat set in one step (`&apply=walk` presses to them as a person does) and each slide's patient put back from the bank)
   const ratio = Math.min(devicePixelRatio, 2), pools = useStatic ? createShotPools(fixedShotSize(innerWidth, innerHeight, ratio)) : undefined;
   const direct = flagValue('apply', searchNow()) !== 'walk', bank = flagValue('bank', searchNow()) !== '0';
-  if (useStatic) { setStaticLayout(true); setStaticApply(direct); setCaptureStill(true); setModelBank(bank); }
+  if (useStatic) { setStaticLayout(true); setStaticApply(direct); setCaptureStill(true); resetBankCounts(); setModelBank(bank); }
   if (!items.length) notes.push('no slide to take: the request named none that these talks have');
 
   // the snapshot host of this page (a page that cannot draw the figure has none: the caller falls back to the walk)
@@ -187,7 +187,12 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
       + `slide patients ${bank ? 'restored from the bank (made once, kept for the next run)' : 'loaded as a person would (&bank=0)'}, `
       + `pointer apply ${direct ? 'direct' : 'by the presenter (&apply=walk)'}.`,
     ] : []),
-    ...(useStatic && bank ? [`Patient bank: ${patients.stat.memory} from memory, ${patients.stat.disk} from the browser's storage (made on an earlier run), ${patients.stat.made} made now.`] : []),
+    ...(useStatic && bank ? [
+      `Patient bank: ${modelBank.requests} asked (slides with a patient of their own), ${patients.stat.memory} from memory, `
+      + `${patients.stat.disk} from the browser's storage, ${patients.stat.made} made now, `
+      + `${modelBank.failed.length} failed${modelBank.failed.length ? ` (${modelBank.failed.join('; ')})` : ''}, ${modelBank.bypassed} bypassed.`,
+      `Slides whose patient the talk's chain sets: ${modelBank.instant} landed by an instant restore (a morph of no length), not an ease.`,
+    ] : []),
     ...warm,
     `Took ${secs} s (real time, the page's own clock run ${SPEED} times faster): ${sum.taken} taken, ${sum.skipped} not taken (a moving figure), ${sum.failed} failed.`,
     `Per picture, real ms: median ${sum.medianMs}, 90th percentile ${sum.p90Ms}; on average ${sum.meanPrepareMs} reaching the slide`,

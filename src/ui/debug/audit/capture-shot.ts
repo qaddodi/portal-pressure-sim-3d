@@ -19,7 +19,7 @@ export interface Shot {
   /** pictures of the page that would not load and are left out of this one */
   missing: string[];
   /** real ms of each part (a `timed` draw): the state record, the figure's GPU draw and its read back, the cards' boxes and styles read, the pictures loaded, the 2D paint, the thumbnail */
-  ms?: { state: number; draw: number; readback: number; read: number; masks: number; paint: number; thumb: number };
+  ms?: { state: number; draw: number; readback: number; read: number; masks: number; paint: number; thumb: number; pre: number; alloc: number; take_other: number; enc_start: number; screen: number };
   /** real ms the encoder took, once the bytes are in (it works off this thread: the next picture is reached meanwhile) */
   encodeMs: Promise<number>;
 }
@@ -39,9 +39,10 @@ export interface ShotAsk {
 export async function drawShot(o: ShotAsk): Promise<Shot | null> {
   const pools = o.pools;
   const into = pools ? (w: number, h: number) => pools.page.get(pageSizeOf(w, h, pools.size)) : undefined;
+  const s0 = clock.nowReal();
   const drawn = await drawScreen(new Date(), { ratio: o.ratio, timed: !!o.fast, keepFigure: !!o.fast, finish: !!o.finish, ...(into ? { into } : {}) });
   if (!drawn) return null;
-  const e0 = clock.nowReal();
+  const e0 = clock.nowReal(), shotMs = drawn.ms ? e0 - s0 : 0;
   const encoded = (o.png ? blobOf(drawn.canvas, 'image/png') : blobOf(drawn.canvas, 'image/jpeg', 0.85)).then(async (b) => (b ? bytesOf(b) : null));
   const encodeMs = encoded.then(() => Math.round((clock.nowReal() - e0) * 10) / 10);
   const shape = { w: drawn.canvas.width, h: drawn.canvas.height };
@@ -51,6 +52,7 @@ export async function drawShot(o: ShotAsk): Promise<Shot | null> {
   if (small) thumb.getContext('2d')?.drawImage(drawn.canvas, 0, 0, thumb.width, thumb.height);
   // (let the big picture go before the next)
   if (!pools) { drawn.canvas.width = 0; drawn.canvas.height = 0; }  // (a pooled canvas stays: the encoder has its copy already, the next shot draws over it)
-  const thumbMs = Math.round((clock.nowReal() - th0) * 10) / 10;
-  return { encoded, encodeMs, thumb, shape, record: drawn.record, missing: drawn.missing, ...(drawn.ms ? { ms: { ...drawn.ms, thumb: thumbMs } } : {}) };
+  const end = clock.nowReal(), thumbMs = Math.round((end - th0) * 10) / 10, encStart = Math.round((th0 - e0) * 10) / 10;
+  const ms = drawn.ms ? { ...drawn.ms, thumb: thumbMs, enc_start: encStart, screen: Math.round(shotMs * 10) / 10 } : undefined;
+  return { encoded, encodeMs, thumb, shape, record: drawn.record, missing: drawn.missing, ...(ms ? { ms } : {}) };
 }

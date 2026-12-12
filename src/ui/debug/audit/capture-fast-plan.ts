@@ -119,10 +119,16 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
       prepareMs: 0, drawMs: 0, verifyMs: 0, totalMs: 0, draws: 0, phases: {}, tries: 0, frames: {}, shot: {}, log: [],
     };
     d.meter?.begin();
+    // (a try that failed and was taken again: what it was, how long it took and its own log, kept in the row;
+    //  Albumin 9.1 read 13.3 s on the 12 Dec iPhone run with 1.9 s in its phases, and the log held only the last try)
+    const failed: string[] = [];
+    let lastStart = d.now();
     for (let tries = 1; tries <= 1 + retakes && row.status !== 'taken' && row.status !== 'skipped'; tries++) {
       row.tries = tries;
       let ticket: Ticket;
       const p0 = d.now();
+      if (tries > 1) { failed.push(`try ${tries - 1} failed after ${r1(p0 - lastStart)} ms (${row.code}): ${row.note.split(' | ')[0]}`, ...row.log.map((l) => `    ${l}`)); }
+      lastStart = p0;
       try { ticket = await d.api.prepare(slideTargetOf(it, d.look)); } catch (e) {
         row.log = d.api.trace();
         row.prepareMs = r1(d.now() - p0); row.code = codeOf(e); row.note = messageOf(e);
@@ -141,7 +147,8 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
         const v0 = d.now(), v = d.api.verify(ticket);
         row.verifyMs = r1(d.now() - v0);
         if (!v.valid) { row.code = 'changed-while-drawn'; row.note = v.reasons.join('; '); continue; }
-        row.status = 'taken'; row.code = ''; row.note = '';
+        row.status = 'taken'; row.code = ''; row.note = failed.length ? `taken again after: ${failed[0]}` : '';
+        if (failed.length) row.log = [...failed, '--- the try that was taken ---', ...row.log];
         row.totalMs = r1(d.now() - t0); row.draws = d.api.stats().draws - draws0;
         d.taken(it, shot, ticket, row);
       } finally { d.api.release(ticket); }
@@ -184,6 +191,7 @@ export function createCostMeter(scale: () => number): Ledger & { begin(): void; 
 const PH = (p: string) => (r: FastRow): number | string => r.phases[p] ?? '';
 const FR = (p: string) => (r: FastRow): number | string => r.frames[p] ?? '';
 const SH = (p: string) => (r: FastRow): number | string => r.shot[p] ?? '';
+const NAMED = ['state', 'read', 'masks', 'paint', 'draw', 'readback', 'thumb', 'pre', 'alloc', 'take_other', 'enc_start'];
 export const COLUMNS: readonly { name: string; get: (r: FastRow) => number | string; ms: boolean }[] = [
   { name: 'file', get: (r) => r.file, ms: false }, { name: 'deck', get: (r) => r.deck, ms: false }, { name: 'stop', get: (r) => r.stop, ms: false }, { name: 'beat', get: (r) => r.beat, ms: false },
   { name: 'status', get: (r) => r.status, ms: false }, { name: 'code', get: (r) => r.code, ms: false },
@@ -201,7 +209,14 @@ export const COLUMNS: readonly { name: string; get: (r: FastRow) => number | str
   { name: 'state_ms', get: SH('state'), ms: true }, { name: 'card_read_ms', get: SH('read'), ms: true },
   { name: 'masks_ms', get: SH('masks'), ms: true }, { name: 'paint_ms', get: SH('paint'), ms: true },
   { name: 'gpu_draw_ms', get: SH('draw'), ms: true }, { name: 'readback_ms', get: SH('readback'), ms: true },
+  { name: 'pre_ms', get: SH('pre'), ms: true }, { name: 'alloc_ms', get: SH('alloc'), ms: true }, { name: 'take_other_ms', get: SH('take_other'), ms: true },
+  { name: 'enc_start_ms', get: SH('enc_start'), ms: true },
   { name: 'thumb_ms', get: SH('thumb'), ms: true }, { name: 'encode_ms', get: SH('encode'), ms: true },
+  // (picture_ms less every part above: what no lap names, the shot's own call overhead, the awaits between laps)
+  {
+    name: 'unnamed_ms', ms: true,
+    get: (r) => Math.round((r.drawMs - NAMED.reduce((a, k) => a + (r.shot[k] ?? 0), 0)) * 10) / 10,
+  },
   { name: 'verify_ms', get: (r) => r.verifyMs, ms: true },
   { name: 'figure_draws', get: (r) => r.draws, ms: false }, { name: 'tries', get: (r) => r.tries, ms: false }, { name: 'note', get: (r) => r.note, ms: false },
 ];

@@ -40,7 +40,7 @@ export interface Drawn {
   missing: string[];
   /** real ms of each part, when asked `timed`: the state record, the figure's draw (to the GPU's finish) and its read back,
    *  the page's boxes and styles read (the cards' layout), the pictures loaded, the 2D paint */
-  ms?: { state: number; draw: number; readback: number; read: number; masks: number; paint: number };
+  ms?: { state: number; draw: number; readback: number; read: number; masks: number; paint: number; pre: number; alloc: number; take_other: number };
 }
 
 /** The whole screen on one canvas at the device's pixel ratio (or `opts.ratio`), as the person sees it: no build or time on the picture
@@ -57,6 +57,7 @@ export interface DrawOpts {
   into?: (w: number, h: number) => HTMLCanvasElement;
 }
 export async function drawScreen(at: Date, opts: DrawOpts = {}): Promise<Drawn | null> {
+  const q0 = clock.nowReal();
   const want = opts.ratio ?? devicePixelRatio;
   const root = document.getElementById('root') ?? document.body, rb = readBox(root);
   const vp = { w: rb.width, h: rb.height };
@@ -90,7 +91,11 @@ export async function drawScreen(at: Date, opts: DrawOpts = {}): Promise<Drawn |
   const m6 = clock.nowReal();
   if (missing.length) console.warn('[capture] pictures that did not load, left out:', missing.join(', '));
   const r1 = (v: number): number => Math.round(v * 10) / 10;
-  const ms = opts.timed ? { state: r1(m1 - m0), draw: r1(taken?.ms?.draw ?? m2 - m1), readback: r1(taken?.ms?.readback ?? 0), read: r1(m4 - m3), masks: r1(m5 - m4), paint: r1(m6 - m5) } : undefined;
+  const takeOther = r1(m2 - m1 - (taken?.ms ? taken.ms.draw + taken.ms.readback : 0));
+  const ms = opts.timed ? {
+    pre: r1(m0 - q0), state: r1(m1 - m0), alloc: r1(m3 - m2), take_other: takeOther, draw: r1(taken?.ms?.draw ?? m2 - m1),
+    readback: r1(taken?.ms?.readback ?? 0), read: r1(m4 - m3), masks: r1(m5 - m4), paint: r1(m6 - m5),
+  } : undefined;
   return { canvas: out, record, build, link, scale: s, missing, ...(ms ? { ms } : {}) };
 }
 

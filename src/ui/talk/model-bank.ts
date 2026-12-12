@@ -60,6 +60,9 @@ export function idbBankStore(name = 'pps-patient-bank'): BankStore | undefined {
   return { get: (k) => run<BankEntry | undefined>('readonly', (s) => s.get(k) as IDBRequest<BankEntry | undefined>), put: async (k, e) => { await run('readwrite', (s) => s.put(e, k)); } };
 }
 
-/** The bank is on only for the static capture's run. */
-export const modelBank = { on: false };
+/** The bank is on only for the static capture's run. `instant`: slides whose patient the deck's chain sets (decks/hp/link.ts) landed with a zero-length morph,
+ *  the worker's instant restore of the slide's final state, in place of the seconds-long ease a person watches; `requests`, `bypassed` (asked while off)
+ *  and `failed` (with the reasons) count what the bank was asked for, so a bank that does nothing says why. */
+export const modelBank = { on: false, instant: 0, requests: 0, bypassed: 0, failed: [] as string[] };
+export const resetBankCounts = (): void => { modelBank.instant = 0; modelBank.requests = 0; modelBank.bypassed = 0; modelBank.failed = []; };
 export const setModelBank = (on: boolean): void => { modelBank.on = on; };
