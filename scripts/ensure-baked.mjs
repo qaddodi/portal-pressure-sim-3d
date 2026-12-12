@@ -8,7 +8,12 @@ import { fileURLToPath } from 'node:url';
 // (the finished organs: about 3 s; the digest names their inputs, so a file for other code or data is baked again)
 if (spawnSync(process.execPath, [fileURLToPath(new URL('./bake-organs.mjs', import.meta.url)), '--check'], { stdio: 'ignore' }).status !== 0) spawnSync(process.execPath, [fileURLToPath(new URL('./bake-organs.mjs', import.meta.url))], { stdio: 'inherit' });
 // (every deck's chart data, Plan 33: only the decks whose file is missing or for other numbers are worked out again; a first run is minutes on a few threads)
-if (spawnSync(process.execPath, [fileURLToPath(new URL('./bake-charts.mjs', import.meta.url)), '--check'], { stdio: 'ignore' }).status !== 0) spawnSync(process.execPath, [fileURLToPath(new URL('./bake-charts.mjs', import.meta.url))], { stdio: 'inherit' });
+// PPS_BAKE_DECKS (the snapshot runner, scripts/snapshot.mjs): only the talks a run opens, comma-separated; empty bakes no talk's charts. A talk with no file works its charts out live, as the page
+// always could. All 40 talks were baked to take 8 slides of 3 (12 Dec: about 8 minutes on a fresh 4-core container before the browser opened).
+const decksOnly = process.env.PPS_BAKE_DECKS;
+const chartArgs = decksOnly === undefined ? [] : ['--only', decksOnly];
+const charts = fileURLToPath(new URL('./bake-charts.mjs', import.meta.url));
+if (decksOnly !== '' && spawnSync(process.execPath, [charts, '--check', ...chartArgs], { stdio: 'ignore' }).status !== 0) spawnSync(process.execPath, [charts, ...chartArgs], { stdio: 'inherit' });
 // (the Lobule's weld plan and its collagen arrival times, about 10 s each the first time and 0 s after: each skips itself when its signature is unchanged.
 // Without them six tests skip and the nightly turns red on skips (4 Dec, nightly a54e433b); the build bakes them for the deploy, and npm test / the nightly need them too.)
 for (const b of ['bake-welds.mjs', 'bake-patients.mjs']) spawnSync(process.execPath, [fileURLToPath(new URL(`./${b}`, import.meta.url))], { stdio: 'inherit' });

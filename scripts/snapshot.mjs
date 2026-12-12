@@ -239,7 +239,9 @@ async function main() {
   let server = null, base = o.base;
   const T0 = t();
   if (!base) {
-    spawnSync(process.execPath, [resolve(ROOT, 'scripts/ensure-baked.mjs')], { stdio: 'inherit' });
+    // (the baked files the page reads; the talks' chart files only for the talks this set opens, never all forty)
+    const decksNeeded = [...new Set(entries.map((e) => e.target).filter((x) => x.kind === 'slide').map((x) => x.deck))].join(',');
+    spawnSync(process.execPath, [resolve(ROOT, 'scripts/ensure-baked.mjs')], { stdio: 'inherit', env: { ...process.env, PPS_BAKE_DECKS: decksNeeded } });
     const { createServer } = await import(pathToFileURL(resolve(ROOT, 'node_modules/vite/dist/node/index.js')).href);
     server = await createServer({ root: ROOT, logLevel: 'error', server: { port: 0, host: '127.0.0.1' } });
     await server.listen();
