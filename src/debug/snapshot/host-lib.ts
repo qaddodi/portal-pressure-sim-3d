@@ -138,8 +138,9 @@ export async function stillNow(r: Req, kit: SettleKit, ms = stillCapMs): Promise
   while (r.live() && !kit.stop?.()) {
     // (a CSS fade it waited on: looked at again the moment one of the running ones ends, not at the next beat; 12 Dec run: 90 to 200 ms a fade)
     if (/ is running on /.test(why)) await anyAnimationEnds(r, 60); else await beat(r);
-    // (a transition begun since the last 16 ms tick is put at the page's speed before it is judged, at once: updatePlaybackRate waits a frame to apply)
-    speedNow();
+    // (a transition begun since the last 16 ms tick is put at the page's speed before it is judged, at once: updatePlaybackRate waits a frame to apply; only after a wait on a
+    //  fade, as every beat's getAnimations cost 43 ms of the 12 Dec profile)
+    if (/ is running on /.test(why)) speedNow();
     const was = why;
     why = arriving(true, true, 99, kit) || kit.extra?.() || '';
     const now = readingsNow();
