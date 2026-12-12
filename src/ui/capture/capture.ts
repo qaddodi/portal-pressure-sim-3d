@@ -51,6 +51,8 @@ export interface DrawOpts {
   timed?: boolean;
   /** the figure is not drawn again at its resting size (the audit's fast capture: the live view is not drawn) */
   keepFigure?: boolean;
+  /** the static renderer's pooled framebuffer: the page canvas for a picture of this pixel size, reused across a batch (default: a new canvas each time) */
+  into?: (w: number, h: number) => HTMLCanvasElement;
 }
 export async function drawScreen(at: Date, opts: DrawOpts = {}): Promise<Drawn | null> {
   const want = opts.ratio ?? devicePixelRatio;
@@ -68,7 +70,8 @@ export async function drawScreen(at: Date, opts: DrawOpts = {}): Promise<Drawn |
   try { taken = figureShot.take(captureScale(vp, want), { restore: !opts.keepFigure, timed: !!opts.timed }); } catch { taken = null; }
   const m2 = clock.nowReal();
   const s = taken ? taken.canvas.width / taken.css.w : captureScale(vp, want);
-  const out = document.createElement('canvas'); out.width = Math.round(vp.w * s); out.height = Math.round(vp.h * s);
+  const ow = Math.round(vp.w * s), oh = Math.round(vp.h * s);
+  const out = opts.into ? opts.into(ow, oh) : Object.assign(document.createElement('canvas'), { width: ow, height: oh });
   const g = out.getContext('2d');
   if (!g) return null;
   g.setTransform(1, 0, 0, 1, 0, 0);

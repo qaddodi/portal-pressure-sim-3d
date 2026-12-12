@@ -6,6 +6,7 @@ import { drawScreen, type Drawn } from '../../capture/capture.ts';
 import { collageLayout } from '../../capture/capture-model.ts';
 import { blobOf, bytesOf } from './capture-settle.ts';
 import { clock } from '../../../clock/frame.ts';
+import { pageSizeOf, type ShotPools } from '../../../debug/snapshot/static/framebuffer.ts';
 
 export interface Shot {
   /** the picture's bytes when its encoding ends (null if the encoder gave none) */
@@ -30,9 +31,13 @@ export interface ShotAsk {
   thumb?: boolean;
   /** each part timed, and the live figure not drawn again at its resting size (the fast capture) */
   fast?: boolean;
+  /** the static renderer's fixed-size page canvas, made once and reused for the whole batch (default off: a new canvas per shot, as before) */
+  pools?: ShotPools;
 }
 export async function drawShot(o: ShotAsk): Promise<Shot | null> {
-  const drawn = await drawScreen(new Date(), { ratio: o.ratio, timed: !!o.fast, keepFigure: !!o.fast });
+  const pools = o.pools;
+  const into = pools ? (w: number, h: number) => pools.page.get(pageSizeOf(w, h, pools.size)) : undefined;
+  const drawn = await drawScreen(new Date(), { ratio: o.ratio, timed: !!o.fast, keepFigure: !!o.fast, ...(into ? { into } : {}) });
   if (!drawn) return null;
   const e0 = clock.nowReal();
   const encoded = (o.png ? blobOf(drawn.canvas, 'image/png') : blobOf(drawn.canvas, 'image/jpeg', 0.85)).then(async (b) => (b ? bytesOf(b) : null));
@@ -43,7 +48,7 @@ export async function drawShot(o: ShotAsk): Promise<Shot | null> {
   thumb.width = small ? L.cellW * 2 : 1; thumb.height = small ? L.cellH * 2 : 1;
   if (small) thumb.getContext('2d')?.drawImage(drawn.canvas, 0, 0, thumb.width, thumb.height);
   // (let the big picture go before the next)
-  drawn.canvas.width = 0; drawn.canvas.height = 0;
+  if (!pools) { drawn.canvas.width = 0; drawn.canvas.height = 0; }  // (a pooled canvas stays: the encoder has its copy already, the next shot draws over it)
   const thumbMs = Math.round((clock.nowReal() - th0) * 10) / 10;
   return { encoded, encodeMs, thumb, shape, record: drawn.record, missing: drawn.missing, ...(drawn.ms ? { ms: { ...drawn.ms, thumb: thumbMs } } : {}) };
 }
