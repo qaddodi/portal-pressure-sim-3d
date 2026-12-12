@@ -22,6 +22,7 @@ import { parkBackground } from '../../clock/idle.ts';
 import { chromeClaims } from '../../scene/labels/chrome-claims.ts';
 import { setLabelsShare } from '../../scene/labels/ride.ts';
 import { setCoveredLook } from '../../boot/ready.ts';
+import { setShapeBudget, SHAPE_BUDGET_MS } from '../../scene/vessels/shape-track.ts';
 import { readUiWalls } from '../../scene/circuit/ui-walls.ts';
 import { lookCapture } from '../look-hook.ts';
 import { renderStats } from '../../clock/render-stats.ts';
@@ -101,7 +102,11 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
       // (the page's time runs fast for the request: every ease lands in a frame instead of taking its own length in real time; the microscopy builds keep their own pace)
       if (!isMicro(t)) fastClock(r);
       // (a slide landed directly: nobody sees the glides and fades, the camera and the names take their final state in the next frames, and a placement is made whole in one)
-      if (direct && isSlide(t)) { setCoveredLook(true); setLabelsShare(NO_LABEL_BUDGET_MS); r.onEnd(() => { setCoveredLook(false); }); }
+      if (direct && isSlide(t)) {
+        // (and the vessels' tubes are rebuilt whole in the frame their shape changes, not a vessel at a time within 4 ms a frame)
+        setCoveredLook(true); setLabelsShare(NO_LABEL_BUDGET_MS); setShapeBudget(Infinity);
+        r.onEnd(() => { setCoveredLook(false); setShapeBudget(SHAPE_BUDGET_MS); });
+      }
       clock.resetStats();   // (the request's own slow frames are named at its end: noteSlowFrames)
       if (!isSlide(t)) r.onEnd(parkBackground());
       note('reset: drawing held, clock fast');

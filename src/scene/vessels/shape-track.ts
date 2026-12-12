@@ -45,6 +45,10 @@ export const BEAD_STEPS = 20;
  * strand past the budget. At least one strand is always built.
  */
 export const SHAPE_BUDGET_MS = 4;
+// (the budget a frame really has: SHAPE_BUDGET_MS, or what a request that wants the state at once sets, none = Infinity: the audit's capture behind its curtain, host.ts `direct`)
+let shapeBudgetMs = SHAPE_BUDGET_MS;
+/** The tube rebuilds' share of a frame, ms of REAL time; Infinity builds every waiting vessel in the frame. `setShapeBudget(SHAPE_BUDGET_MS)` puts it back. */
+export const setShapeBudget = (ms: number): void => { shapeBudgetMs = ms > 0 ? ms : SHAPE_BUDGET_MS; };
 
 export class ShapeTracks {
   private items: Item[] = [];
@@ -294,11 +298,12 @@ export class ShapeTracks {
     this.bandsShown = bandsStep(this.bandsShown, this.bandsGoal, dtMs / 1000) as number;
     if (this.bandsShown !== this.bandsGoal || was !== this.bandsShown) moving = true;
     for (const it of this.items) if (this.settle(it, dtMs, false)) moving = true;
-    const due = this.items.filter((it) => this.stale(it)), deadline = clock.nowReal() + SHAPE_BUDGET_MS;
+    const due = this.items.filter((it) => this.stale(it)), deadline = clock.nowReal() + shapeBudgetMs;
     due.sort((a, b) => a.at - b.at);
     this.sliced = false;
     for (const it of due) {
-      if (this.sliced && clock.now() >= deadline) { moving = true; continue; }
+      // (the deadline is REAL time, as pump's is: read from page time it passed at once whenever the page's clock ran ahead of the real one, so at the snapshot's 100x one vessel was rebuilt a frame)
+      if (this.sliced && clock.nowReal() >= deadline) { moving = true; continue; }
       it.at = ++this.tick; this.rebuild(it, false, deadline);
     }
     if (due.some((it) => this.stale(it))) moving = true;

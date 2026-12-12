@@ -55,7 +55,14 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
     if (talkOn()) { leaveTalk(); await sleep(300); }
     // (a link's way in: the talk opens at the slide itself, with its first beat as a person meets it)
     if (!startTalk(deck.id, 0, t.slide)) throw new SnapshotError('load-refused', 'model', `the talk ${t.slide} would not open`);
-    await untilReal(r, () => talkUp(deck.id) && !document.documentElement.classList.contains('pz-covered'), 90000);
+    // (the log says when the talk's first card is in and when the start's cover is gone: what the open waited on)
+    let cardAt = false, coverAt = false;
+    await untilReal(r, () => {
+      const card = talkId() === deck.id && !!document.querySelector('.dk-card[data-phase="in"]'), cover = document.documentElement.classList.contains('pz-covered');
+      if (card && !cardAt) { cardAt = true; note('talk: a card is in'); }
+      if (!cover && !coverAt) { coverAt = true; note('talk: the start cover is gone'); }
+      return talkUp(deck.id) && !cover;
+    }, 90000);
     if (!r.live()) return;
     if (!talkUp(deck.id)) throw new SnapshotError('talk-not-up', 'model', `the talk ${deck.id} showed no card in 90 s`);
     note('talk up');

@@ -79,7 +79,10 @@ export function asleep(r: Req, ms: number): Promise<void> {
       ok();
     };
     const off = clock.onAwake((on) => { if (!on) go(); });
-    const cancel = afterReal(ms, () => { note(`the loop did not sleep in ${ms} ms: ${awakeWhy()}`); go(); });
+    // (what is still keeping it up a quarter second in: the list at the start is of the frame before)
+    const mid = afterReal(250, () => { note(`the loop is still awake after 250 ms: ${awakeWhy()}`); });
+    const cancel0 = afterReal(ms, () => { note(`the loop did not sleep in ${ms} ms: ${awakeWhy()}`); go(); });
+    const cancel = (): void => { mid(); cancel0(); };
     r.onEnd(go);
   });
 }
