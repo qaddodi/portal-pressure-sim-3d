@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { clock } from '../../clock/frame.ts';
+import { setKeyGlass } from '../../scene/labels/key-glass.ts';
 import { useUi, atEnd } from '../ui-store.ts';
 import { isFirst, isLast } from './presenter-machine.ts';
 import { SettingsMenu } from '../settings/SettingsMenu.tsx';
@@ -57,15 +58,13 @@ export function PresenterBar() {
     return () => clock.cancel(id);
   }, [want.l, want.t]);
   const behind = glassBehindKey(vp, reach, more);
-  // (written on the page before it is painted, so the clip starts gliding in the frame the glass does; deck-ui.css `@property --kg-w`)
+  // (written on the key layer before it is painted, so the clip starts gliding in the frame the glass does; deck-ui.css `@property --kg-w`, scene/labels/key-glass.ts)
   const ease = glide.closing ? 'var(--ease-arrive)' : 'var(--ease-move)', ms = `${glide.closing ? CLOSE_MS : GLASS_MS}ms`;
   useLayoutEffect(() => {
-    const st = document.documentElement.style;
-    st.setProperty('--glide-ease', ease); st.setProperty('--glide-ms', ms);
-    st.setProperty('--kg-w', `${behind.w}px`); st.setProperty('--kg-h', `${behind.h}px`);
+    setKeyGlass({ '--glide-ease': ease, '--glide-ms': ms, '--kg-w': `${behind.w}px`, '--kg-h': `${behind.h}px` });
   }, [behind.w, behind.h, ease, ms]);
   // (the bar leaves with the talk: the key's clip closes with it)
-  useLayoutEffect(() => () => { const st = document.documentElement.style; st.setProperty('--kg-w', '0px'); st.setProperty('--kg-h', '0px'); }, []);
+  useLayoutEffect(() => () => { setKeyGlass({ '--kg-w': '0px', '--kg-h': '0px' }); }, []);
   const face = { '--key-l': `${reach.l}px`, '--key-t': `${reach.t}px`, '--cell': `${phoneCell(vp)}px`, '--icon': `${phoneIcon(vp)}px`, '--glide-ease': ease, '--glide-ms': ms } as CSSProperties;
   // the 2D app's own pill markup: `.pz-bar` with `.pzb-pill` on a wide screen, `.phone` stacked; `.ib` buttons, the count `.pzb-n` > `.pzb-nt`
   return (

@@ -48,7 +48,7 @@ test('the figure key\'s wrap and layer are not backdrop roots: the key fades its
   assert.doesNotMatch(labels, /\.lb-key-wrap[^{]*\{[^}]*will-change:[^;]*opacity/);
   assert.match(labels, /\.lb-key-layer \{ z-index: calc\(var\(--z-cards, 10\) \+ 1\); \}/);
   assert.doesNotMatch(labels, /\.lb-key-layer \{[^}]*(transition|opacity)/);
-  assert.match(labels, /body:has\(\.deck-ui \.pz-jump\[data-open="true"\]\) \.lb-key-layer \.lb-key \{ opacity: 0; \}/);
+  assert.match(labels, /body\[data-jump\] \.lb-key-layer \.lb-key \{ opacity: 0; \}/);
   assert.match(deck, /body\[data-card-zoom\] \.lb-layer:not\(\.lb-key-layer\) \{ opacity: 0;/);
   assert.match(deck, /body\[data-card-zoom\] \.lb-key-layer \.lb-key \{ opacity: 0; \}/);
 });

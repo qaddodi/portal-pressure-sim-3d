@@ -201,11 +201,12 @@ export function initTopbarMotion() {
         for (const k of LOOK) look[k] = cs[k];
         Object.assign(lent.style, look, { position: 'absolute', zIndex: '-1', left: '0', top: '0', bottom: '0', width: '100%', pointerEvents: 'none', margin: '0', padding: '0' });
         const keep = { position: el.style.position, isolation: el.style.isolation };
-        // (the pill's own glass steps aside while the lent face is its child: `:has(> .tb-face-lent)` in app.css)
+        // (the pill's own glass steps aside while the lent face is its child: `.tb-face-borrows` in app-07-floating.css. It was `:has(> .tb-face-lent)`, a rule whose subject named
+        //  nothing, so every element of the page was a question for it and each change restyled the whole page, 12 Dec trace)
         if (cs.position === 'static') el.style.position = 'relative';
         el.style.isolation = 'isolate';
-        el.prepend(lent);
-        lent._restore = () => { lent.remove(); el.style.position = keep.position; el.style.isolation = keep.isolation; };
+        el.prepend(lent); el.classList.add('tb-face-borrows');
+        lent._restore = () => { lent.remove(); el.classList.remove('tb-face-borrows'); el.style.position = keep.position; el.style.isolation = keep.isolation; };
         face = lent;
       }
     }
