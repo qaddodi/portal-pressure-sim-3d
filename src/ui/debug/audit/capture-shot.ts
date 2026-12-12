@@ -31,13 +31,15 @@ export interface ShotAsk {
   thumb?: boolean;
   /** each part timed, and the live figure not drawn again at its resting size (the fast capture) */
   fast?: boolean;
+  /** with `fast`: wait for the GPU's finish after the figure's draw (`&finish=1`) */
+  finish?: boolean;
   /** the static renderer's fixed-size page canvas, made once and reused for the whole batch (default off: a new canvas per shot, as before) */
   pools?: ShotPools;
 }
 export async function drawShot(o: ShotAsk): Promise<Shot | null> {
   const pools = o.pools;
   const into = pools ? (w: number, h: number) => pools.page.get(pageSizeOf(w, h, pools.size)) : undefined;
-  const drawn = await drawScreen(new Date(), { ratio: o.ratio, timed: !!o.fast, keepFigure: !!o.fast, ...(into ? { into } : {}) });
+  const drawn = await drawScreen(new Date(), { ratio: o.ratio, timed: !!o.fast, keepFigure: !!o.fast, finish: !!o.finish, ...(into ? { into } : {}) });
   if (!drawn) return null;
   const e0 = clock.nowReal();
   const encoded = (o.png ? blobOf(drawn.canvas, 'image/png') : blobOf(drawn.canvas, 'image/jpeg', 0.85)).then(async (b) => (b ? bytesOf(b) : null));

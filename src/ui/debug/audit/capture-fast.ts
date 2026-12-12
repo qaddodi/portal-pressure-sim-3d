@@ -14,6 +14,8 @@ import { useSettings } from '../../../state/settings.ts';
 import { talkOn } from '../../../state/deck.ts';
 import { leaveTalk } from '../../shell/talk.ts';
 import { clock } from '../../../clock/frame.ts';
+import { figureShot } from '../../../scene/figure-shot.ts';
+import { flagValue, searchNow } from '../flags.ts';
 import { LOOK_IDS } from '../../../looks/looks.ts';
 import { feedbackBuild, commitOf } from '../../../boot/release.ts';
 import { zipBlob, type ZipFile } from '../../capture/zip.ts';
@@ -27,7 +29,6 @@ import { renderStatic, warmCold, warmColdText } from '../../../debug/snapshot/st
 import { setStaticLayout } from '../../../debug/snapshot/static/layout-once.ts';
 import { setStaticApply } from '../../../debug/snapshot/static/apply-pos.ts';
 import { createShotPools, fixedShotSize } from '../../../debug/snapshot/static/framebuffer.ts';
-import { flagValue } from '../flags.ts';
 import { planFast, runFast, targetId, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
   type FastDeck, type FastDeps, type FastRow, type RunSteps } from './capture-fast-plan.ts';
 import type { Ledger } from '../../../clock/ledger.ts';
@@ -66,7 +67,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   // (Static: one fixed-size page canvas for the whole batch, the cards' and names' layout solved in a bounded number of passes; the direct pointer apply is opt-in, `&apply=direct`: it skips
   //  the presses that step a procedure or a tool, so it is not on until its pictures are compared with the snapshot method's)
   const ratio = Math.min(devicePixelRatio, 2), pools = useStatic ? createShotPools(fixedShotSize(innerWidth, innerHeight, ratio)) : undefined;
-  if (useStatic) { setStaticLayout(true); setStaticApply(flagValue('apply') === 'direct'); }
+  if (useStatic) { setStaticLayout(true); setStaticApply(flagValue('apply', searchNow()) === 'direct'); }
   if (!items.length) notes.push('no slide to take: the request named none that these talks have');
 
   // the snapshot host of this page (a page that cannot draw the figure has none: the caller falls back to the walk)
@@ -109,7 +110,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
       const thumbs: { n: string; title: string; img: HTMLCanvasElement }[] = [];
       const deps: FastDeps<Shot> = {
         api, look, now: () => clock.nowReal(), stop: ui.stop, status: say, progress: (n) => { ui.progress(done + n, items.length); }, meter,
-        shoot: () => drawShot({ ratio, thumb: true, fast: true, ...(pools ? { pools } : {}) }),
+        shoot: () => drawShot({ ratio, thumb: true, fast: true, finish: flagValue('finish', searchNow()) === '1', ...(pools ? { pools } : {}) }),
         shotMs: (shot) => ({ ...(shot.ms ?? {}) }),
         taken: (it, shot, ticket, row) => {
           shape = shot.shape;
@@ -161,6 +162,8 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     // (the screen is the app again: the talk left or put back, the drawing allowed, one frame asked for, the clock's ledger as it was)
     clock.setLedger(prevLedger);
     if (useStatic) { setStaticLayout(false); setStaticApply(false); pools?.page.release(); }
+    // (the renderer kept the pictures' pixel ratio for the whole batch: back at the one it rests at, once)
+    figureShot.release();
     if (ui.restore !== undefined && talkOn()) useUi.getState().go(ui.restore); else if (talkOn()) leaveTalk();
     curtain.down();
     // (a page that keeps its own cover, the audit's menu, keeps the figure undrawn too)

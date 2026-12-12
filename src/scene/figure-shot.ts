@@ -8,13 +8,24 @@ export interface Shot {
 }
 /** `restore: false`: the figure is not drawn again at the pixel ratio it rests at (the audit's capture, which holds the live view's drawing back: the page's own picture is not shown, and
  *  the next request draws its own). `timed`: wait for the GPU's finish after the draw so `ms.draw` is the draw, and `ms.readback` the copy. */
-export interface ShotOpts { restore?: boolean; timed?: boolean }
+export interface ShotOpts {
+  restore?: boolean; timed?: boolean;
+  /** the renderer stays at the picture's pixel ratio after the shot (a batch of shots of one size takes none of the two resizes a shot: the buffers and the passes' targets are made once);
+   *  `figureShot.release()` puts the resting ratio back once the batch ends */
+  keepSize?: boolean;
+  /** with `timed`: wait for the GPU's finish after the draw (a profile's own question; the read back otherwise waits for it) */
+  finish?: boolean;
+}
 export type FigureShot = (want: number, o?: ShotOpts) => Shot | null;
 let shot: FigureShot | null = null;
+let off: (() => void) | null = null;
 export const figureShot = {
   bind(f: FigureShot | null): void { shot = f; },
   /** The figure drawn at up to `want` times its CSS size (less where the device cannot) and copied onto a canvas of its own; null when the stage is not there. */
   take(want: number, o?: ShotOpts): Shot | null { return shot ? shot(want, o) : null; },
+  /** The end of a batch of `keepSize` shots: the renderer goes back to the pixel ratio it rested at, once. */
+  release(): void { off?.(); },
+  bindRelease(f: (() => void) | null): void { off = f; },
 };
 
 /** A copy of what a canvas shows now (read in the task that drew it), on a 2D canvas that is not in the page. */

@@ -62,6 +62,15 @@ export const FLAG_MEANINGS: Readonly<Record<string, string>> = Object.freeze({
   fast:
     "The capture's slides on the snapshot method (the default): each slide is reached with the figure not drawn, the figure drawn once and the picture checked after it, "
     + "with a per-slide ms log (timing.csv) in the zip. fast=0 is the older walk, which also takes a slide's choices and a phone's second view.",
+  method:
+    "The capture's method: method=static takes the slides from states compiled once before the page is touched (src/debug/snapshot/static); "
+    + "without it the snapshot method (fast) reaches each slide in the app.",
+  apply:
+    "With method=static: apply=direct sets each slide's stop and beat in one step instead of pressing to them (src/debug/snapshot/static/apply.ts). "
+    + "Off by default: it skips the presses that step a procedure or a tool, so compare its pictures with the snapshot method's first.",
+  finish:
+    "The fast capture waits for the GPU to finish each picture's draw, so gpu_draw_ms in timing.csv is the draw itself "
+    + "(a profile's question: the read back waits for it otherwise, and the total is the same).",
   looks: "The capture of cases: looks=0 leaves out the Look closer here pictures of each stop.",
   layout:
     "Layout only, no GPU (src/boot/layout-only.ts, scripts/layout-check.mjs): the page boots without WebGL, builds the scene's camera and labels "

@@ -52,6 +52,6 @@ test('wired: the stage is drawn at a larger size in the one task and put back; n
   const dom = readFileSync('src/ui/shell/figure-image-dom.ts', 'utf8');
   assert.ok(!/preserveDrawingBuffer|requestAnimationFrame/.test(dom));
   const stage = readFileSync('src/scene/Stage.tsx', 'utf8');
-  assert.match(stage, /gl\.setPixelRatio\(s\); cel\.render\(gl\);/);
-  assert.match(stage, /finally \{ gl\.setPixelRatio\(rest\); cel\.render\(gl\);/, 'put back and drawn again in the same task: the screen never shows the other size');
+  assert.match(stage, /if \(gl\.getPixelRatio\(\) !== s\) gl\.setPixelRatio\(s\);[\s\S]{0,80}cel\.render\(gl\);/);
+  assert.match(stage, /if \(!o\?\.keepSize\) \{ gl\.setPixelRatio\(rest\); heldRest = null; if \(o\?\.restore !== false\) cel\.render\(gl\);/, 'put back and drawn again in the same task: the screen never shows the other size');
 });
