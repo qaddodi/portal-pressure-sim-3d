@@ -85,9 +85,9 @@ const RUN_OUT_SPEED = 40;
 /** The longest the graph's run is let run out, ms of real time (its 20 model seconds take half a second at that speed). */
 const RUN_OUT_MS = 20000;
 
-/** A step after the procedure's change has the change's graph under way: it counts 20 seconds of the MODEL's own clock after the change (ui/charts/evgraph/live.ts), which the snapshot's pause stops, so the
- *  graph would stand at its first second for ever (the 12 Dec run: TIPS step 4, "the procedure graph is still drawing to its end"). The model is let run those seconds at a higher speed, then the caller pauses
- *  it as for any slide: the graph's line stands whole, as a person who waited sees it. Returns whether a run was going. */
+/** A step after the procedure's change has the change's graph under way: it counts 20 seconds of the MODEL's own clock after the change (ui/charts/evgraph/live.ts), which the snapshot's pause stops,
+ *  so the graph would stand at its first second for ever (the 12 Dec run: TIPS step 4, "the procedure graph is still drawing to its end"). The model is let run those seconds at a higher speed, then
+ *  the caller pauses it as for any slide: the graph's line stands whole, as a person who waited sees it. Returns whether a run was going. */
 export async function runOutGraph(r: Req): Promise<boolean> {
   if (!evRunPending()) return false;
   const t0 = clock.nowReal();
