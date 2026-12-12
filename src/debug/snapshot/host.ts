@@ -1,6 +1,7 @@
 // The app's side of the snapshot coordinator: each phase is done through the owner that already does it for a person (the patient flow, the Tests card's own action, the view
 // switch, the look store, the camera's hand), with a wait that ends on what the app reports, never on a guess (docs/snapshot.md). Loaded only on a preview or local page with
 // ?capture&snapshot (main.tsx); the live build does not contain it.
+import { blocksCapture } from './readiness.ts';
 import { freshPlacement } from '../../scene/labels/ride.ts';
 import { clock } from '../../clock/frame.ts';
 import { useEngine, engine, latest, live } from '../../engine/index.ts';
@@ -215,7 +216,8 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
       const moving = await stillNow(r, kit);
       note(moving ? `settle: not still: ${moving}` : 'settle: still');
       // (landed directly, what still moves after the short wait is drawn as it stands: the picture is of that moment)
-      if (!r.live() || (moving && !direct)) return r.live() ? moving : 'cancelled';
+      // (only MOTION is drawn as it stands: a patient that has not arrived, a number not in or a card not up is not, readiness.ts)
+      if (!r.live() || (moving && (!direct || blocksCapture(moving)))) return r.live() ? moving : 'cancelled';
       if (isSlide(t)) r.onEnd(freshPlacement());
       cel.finishFlow();   // (the flow marks' own easing: finished in the next frame, not over dozens of slow ones)
       // The names keep off what is painted: the keep-out boxes were read once, a quarter second after the last change, and a chip still gliding then stays claimed where it was

@@ -1,6 +1,7 @@
 // The snapshot host's steps for a slide of a talk (docs/snapshot.md): the talk is opened the way a link opens it, or walked to by the presenter's own Next and Back, and the picture is
 // taken only once the slide's cards are up, the cover is gone and the figure has reached the slide. Every wait ends on what the app reports. A slide whose instrument is a moving trace
 // (a Doppler, the vital signs, a scope) or whose figure plays days is refused by name: no still of it is true.
+import { pendingWord } from './readiness.ts';
 import { clock } from '../../clock/frame.ts';
 import { useUi } from '../../ui/ui-store.ts';
 import { talkId, talkOn } from '../../state/deck.ts';
@@ -143,6 +144,9 @@ export async function finishSlide(t: SlideTarget, r: Req): Promise<NonNullable<T
   if (document.fonts && document.fonts.status === 'loading') await Promise.race([document.fonts.ready, sleepReal(3000)]);
   if (document.fonts && document.fonts.status === 'loading') throw new SnapshotError('fonts-loading', 'commit', 'fonts are still loading');
   const cards = cardsText(), text = `${cards} ${[...document.querySelectorAll<HTMLElement>('.lb-layer')].map((e) => e.innerText).join(' ')}`.toLowerCase();
+  // (a card still saying it is working its numbers out is a slide that is not ready, whatever the page thinks it is waiting for)
+  const pending = pendingWord(cards);
+  if (pending) throw new SnapshotError('data-pending', 'commit', `a card still says "${pending}": the slide's numbers have not come`);
   for (const h of t.hides) if (text.includes(h.toLowerCase())) throw new SnapshotError('answer-visible', 'commit', `the held-back words "${h}" are on the screen`);
   void r; void clock; void slide;
   return { deck: t.deck, slide: slide.id, stop, beat: p.beat, cards };
