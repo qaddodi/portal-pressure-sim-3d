@@ -58,9 +58,11 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
     // (a link's way in: the talk opens at the slide itself, with its first beat as a person meets it)
     if (!startTalk(deck.id, 0, t.slide)) throw new SnapshotError('load-refused', 'model', `the talk ${t.slide} would not open`);
     // (the log says when the talk's first card is in and when the start's cover is gone: what the open waited on)
-    let cardAt = false, coverAt = false;
+    let cardAt = false, coverAt = false, waitAt = false;
     await untilReal(r, () => {
       const card = talkId() === deck.id && !!document.querySelector('.dk-card[data-phase="in"]'), cover = document.documentElement.classList.contains('pz-covered');
+      // (what a card that is not in yet is waiting on, once each: its own gate (a height, fonts, its content) was 8 s on a phone for one talk's first card, 12 Dec)
+      if (!card && !waitAt && document.querySelector('.dk-card[data-phase="wait"]')) { waitAt = true; note(`talk: a card is waiting (fonts ${document.fonts?.status ?? 'n/a'})`); }
       if (card && !cardAt) { cardAt = true; note('talk: a card is in'); }
       if (!cover && !coverAt) { coverAt = true; note('talk: the start cover is gone'); }
       return talkUp(deck.id) && !cover;
@@ -71,7 +73,10 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   }
   const ui = useUi.getState;
   // (the static method's direct apply, off unless asked for: the pointer is set to the stop and beat in one step; when it cannot be, or the page is not there yet, the walk below goes on as ever)
-  if (staticApplyOn() && !(await applyPos(stop, wantBeat, r)) && r.live()) note('static apply could not reach the slide: walking to it');
+  if (staticApplyOn()) {
+    const ok = await applyPos(stop, wantBeat, r);
+    if (r.live()) note(ok ? 'direct apply: the stop and beat set in one step' : 'static apply could not reach the slide: walking to it');
+  }
   // a slide that opens on its case or question card is met there by a jump forward, on the slide itself by a jump back
   if (ui().pos.stop !== stop) {
     const stops = ui().stops.length;

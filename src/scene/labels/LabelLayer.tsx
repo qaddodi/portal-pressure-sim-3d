@@ -393,7 +393,9 @@ export function LabelLayer() {
       probeLabels.paint(!cel.diving, fr.dt);
       lap(3);
       // (both figures' placements: the split orbit twin's ran inside 'place' and was never in 'solve')
-      laps[4]![1] = ctl.solveMs + (twinUp ? twinCtl.solveMs : 0); laps[5]![1] = Math.max(ctl.solveStepMs, twinUp ? twinCtl.solveStepMs : 0);
+      // (the controller times its solve with the page's clock, which a run at 100x counts 100 times: the laps are real ms, like the others above, so a metered capture read 2800 ms for a 28 ms solve)
+      const real = 1 / Math.max(1, clock.scale || 1);
+      laps[4]![1] = (ctl.solveMs + (twinUp ? twinCtl.solveMs : 0)) * real; laps[5]![1] = Math.max(ctl.solveStepMs, twinUp ? twinCtl.solveStepMs : 0) * real;
       clock.noteParts('tags', 'LabelLayer', laps);
       if (wantFrames && !hold) hold = clock.hold('labels', DOM);
       else if (!wantFrames && hold) { hold.release(); hold = null; }

@@ -17,7 +17,11 @@ export const reducedMql = (w: HasMatchMedia = globalThis): MediaQueryList | null
 export const reducedOn = (w: HasMatchMedia): boolean => !!reducedMql(w)?.matches;
 let cached: { fn: unknown; mql: MediaQueryList | null } | null = null;
 /** Whether Reduce Motion is on right now: the code's one read of the media query (lint rule reduced-motion-read, tests/a11y-motion.test.ts). Live. */
+/** The static capture holds decorative motion still for its run (a scope's bleeding jet, a pulse that never rests): every reader of `reduced()` then takes its settled form. Off outside it. */
+let captureStill = false;
+export const setCaptureStill = (on: boolean): void => { captureStill = on; };
 export const reduced = (): boolean => {
+  if (captureStill) return true;
   const fn = typeof globalThis.matchMedia === 'function' ? globalThis.matchMedia : null;
   if (!fn) return false;
   if (!cached || cached.fn !== fn) cached = { fn, mql: reducedMql() };
