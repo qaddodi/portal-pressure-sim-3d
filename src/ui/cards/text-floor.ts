@@ -15,14 +15,18 @@ export function smallestOf(sizes: readonly number[]): number {
   return m;
 }
 
-/** The smallest font size (px, at a zoom of 1) of the text a card shows, its visually hidden labels and empty text left out. Infinity when it holds none. */
+/** Lettering the card's fit zoom does not scale, so it does not set the floor: the corner name tab (deck-ui.css counter-zooms it, so it stands at its own 12 px on the screen at any fit).
+ *  Root of "Sites 11 on a 440 x 736 phone, 80 px past its card" (audit 12 Dec): the tab's 12 px was the card's smallest lettering, so every tabbed panel's floor was 1 and its fit never ran. */
+export const NOT_ZOOMED = '.sr-only, .pz-tabname';
+
+/** The smallest font size (px, at a zoom of 1) of the text a card shows, its visually hidden labels, its name tab and empty text left out. Infinity when it holds none. */
 export function smallestPx(root: Element, cap = 600): number {
   const sizes: number[] = [];
   const walk = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let n = 0;
   for (let t = walk.nextNode(); t && n < cap; t = walk.nextNode(), n++) {
     const el = t.parentElement;
-    if (!t.textContent?.trim() || !el || el.closest('.sr-only')) continue;
+    if (!t.textContent?.trim() || !el || el.closest(NOT_ZOOMED)) continue;
     sizes.push(parseFloat(readStyle(el).fontSize));
   }
   return smallestOf(sizes);

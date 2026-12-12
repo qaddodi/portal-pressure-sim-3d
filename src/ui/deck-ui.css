@@ -170,6 +170,9 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, 
 /* ── the name tab is 2D's `.pz-tabname` (src/ui/styles/app-04-presenter.css), unchanged; only the half tab of air under it is here ── */
 /* half a tab's height of air between the tab strip and the title (2D `.pz-tabgap`) */
 .dk-tabgap { display: block; height: calc(var(--pz-tabh) * 0.5); }
+/* The tab stands at its own size whatever the card's fit: 2D's `.pz-panel > .pz-tabname { zoom: 1 }` names a child of the panel, but here the tab is inside `.dk-in`, which the fit zooms (`.pz-panel > *`,
+   `.pz-text > *`), so a fitted card drew its tab under 12 px, and its 12 px set every tabbed panel's zoom floor to 1 (text-floor.ts NOT_ZOOMED). Counter-zoomed, the tab is 12 px at any fit. */
+.dk-card .pz-tabname { zoom: calc(1 / var(--pz-fit, 1)); }
 
 /* ── the opening card: the 2D "Outline and objectives" (a numbered run of sections, the objectives ticked on a tinted card) ── */
 
