@@ -35,7 +35,7 @@ export function EvGraphCard({ spec, before, end = null, run = null, height }: { 
       hold = clock.hold('chart:evgraph', DOM);
       let first = true;
       off = clock.on('tween', (fi) => {
-        shown.current = headStep(shown.current, run.goal, first ? HEAD_DT0 : fi.dt / 1000); first = false;
+        shown.current = headStep(shown.current, run.goal, first ? HEAD_DT0 : fi.motionDt / 1000); first = false;
         if (Math.abs(run.goal - shown.current) < 0.002) shown.current = run.goal;
         draw();
         if (shown.current === run.goal) stop();

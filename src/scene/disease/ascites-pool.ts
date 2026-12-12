@@ -118,7 +118,9 @@ export function poolLift(v: { wx: number; aW: number; aD: number; phase: number;
 /** The slosh's swing: a damped spring on the tilt, driven by the level's speed. `s.x` is the tilt at the walls (2D units), `s.v` its rate; `rate` is the level's speed (2D units/s, up positive). Semi-implicit steps of at most 20 ms keep it stable. */
 export interface Slosh { x: number; v: number }
 export function sloshStep(s: Slosh, rate: number, dt: number, scale = 1): Slosh {
-  let left = Math.min(0.1, Math.max(0, dt));
+  // (no cap of its own: `dt` is the frame's motion, already held by the clock's one stall rule. A 0.1 s cap here moved the slosh 0.1 s a frame at the snapshot's 100x, so a
+  //  pool settled over many real frames: his 12 Dec 100-slide run, TIPS candidacy 7 and 12 and Budd-Chiari 10 waited 400 to 800 ms on "disease: unnamed")
+  let left = Math.max(0, dt);
   while (left > 1e-9) {
     const h = Math.min(0.02, left); left -= h;
     s.v += (-SLOSH_W * SLOSH_W * (s.x - SLOSH_GAIN * rate * scale) - 2 * SLOSH_ZETA * SLOSH_W * s.v) * h;

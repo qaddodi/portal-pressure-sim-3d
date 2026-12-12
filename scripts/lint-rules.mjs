@@ -127,6 +127,8 @@ export const RULES = {
         x = unwrap(x);
         if (!x || typeof x !== 'object') return false;
         if (x.type === 'BinaryExpression' && x.operator === '-' && /(^|\.)(now|nowMs|wallNow)$/i.test(dotted(unwrap(x.left)))) return true;
+        // (a frame's delta by its usual name, `dt` or `dtMs`: the ascites slosh's `Math.min(0.1, Math.max(0, dt))` held the pool to 0.1 s a frame at 100x, 12 Dec)
+        if (x.type === 'Identifier' && /^dt(Ms)?$/.test(x.name)) return true;
         if (x.type === 'BinaryExpression' || x.type === 'LogicalExpression') return nowDiff(x.left) || nowDiff(x.right);
         if (x.type === 'CallExpression' && dotted(unwrap(x.callee)) === 'Math.max') return x.arguments.some(nowDiff);
         return false;

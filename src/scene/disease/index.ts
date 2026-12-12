@@ -166,6 +166,11 @@ export class DiseaseLayer {
     // the scope ring stands on the tear while a varix bleeds, so the ring and the words that name it are one place
     this.scopeRing.setCentre(t.bleed.active && t.bleed.site === 'VAR' ? tearPoint('VAR') : null);
     // (the ripple going round and the dew's own cycle are ambient: nothing eased)
+    // (what kept it moving when no lap saw an ease: the ascites surface's slosh or a paused ripple, the dew's cycle, the pool's ripple.
+    //  The snapshot log said "unnamed", 12 Dec)
+    const still = poolRipple ? 'disease: pool ripple' : '';
+    const quiet = weeping.cycling ? 'disease: weep' : still;
+    if (!this.firstMover) this.firstMover = rippling ? `disease: ascites ${this.ascites.rippleOnly ? 'ripple' : 'slosh'}` : quiet;
     this.ambientOnly = !moving && (rippling || weeping.cycling || poolRipple) && (!rippling || this.ascites.rippleOnly);
     return moving || rippling || weeping.cycling || poolRipple;
   }

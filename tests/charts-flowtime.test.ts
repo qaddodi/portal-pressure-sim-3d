@@ -54,7 +54,9 @@ test('the number a head prints is the number the sentence and the tiles take (tr
   assert.equal(minuteOf(s, 1), MINUTES.end);
   assert.equal(minuteOf(s, 3), MINUTES.end);
   assert.ok(headStep(0, 10, 1 / 60) > 0 && headStep(0, 10, 1 / 60) < 10);
-  assert.ok(Math.abs(headStep(0, 10, 10) - headStep(0, 10, 0.1)) < 1e-12, 'a long gap is capped');
+  // (a long gap is held by the clock's one stall rule, which the cards pass in as f.motionDt; the head keeps no cap of its own, which held it to 0.1 s a frame at a capture's 100x, 12 Dec)
+  assert.ok(headStep(0, 10, 10) > headStep(0, 10, 0.1), 'no cap of its own');
+
 });
 
 test('every look, width and head position: the chart is sound, its words are at least 12 px, the first values stand clear of the rings and of each other', async () => {

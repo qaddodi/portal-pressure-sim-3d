@@ -467,7 +467,7 @@ export class DopplerProbe {
   private leave(): void { if (this.on) { this.on = false; this.keyOn = false; this.mind.hide(); } }
 
   private stepScreen(dtMs: number, now: number, want: boolean, edge: string, seg: DopplerSeg, env: ScreenEnv): boolean {
-    const reduce = env.reduceMotion?.() ?? false, dt = Math.min(0.1, Math.max(0, dtMs) / 1000);
+    const reduce = env.reduceMotion?.() ?? false, dt = Math.max(0, dtMs) / 1000;   // (dtMs is held by the probes layer's stall rule, clock.hitchCap)
     const g = want ? gateOf(edge, gateFraction(edge, seg), { p: this.gate3, t: this.tan3, r: 0 }) : null;
     const key = `${edge}|${seg ?? ''}`;
     let moving = false;
