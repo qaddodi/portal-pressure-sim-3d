@@ -1,0 +1,362 @@
+{
+ "note": "The 38 groups of answer choices in the reviewer's answer-audit.csv (build fd652199, 12 Dec): talk title, the picture number (stop + 1 in the talk) and the options' file ids. Every one must be a question of the talks that gives each option its own authored feedback (tests/answer-isolation.test.ts).",
+ "groups": [
+  {
+   "deck": "Albumin: when to give it",
+   "stop": 4,
+   "options": [
+    "nothing-different",
+    "more-renal-impairment-or-low-sodium",
+    "more-deaths",
+    "a-longer-hospital-stay"
+   ]
+  },
+  {
+   "deck": "Albumin: when to give it",
+   "stop": 5,
+   "options": [
+    "about-1-in-10",
+    "about-3-in-10",
+    "about-half",
+    "almost-none"
+   ]
+  },
+  {
+   "deck": "Budd–Chiari syndrome, step by step",
+   "stop": 9,
+   "options": [
+    "a-tips-from-a-hepatic-vein",
+    "a-shunt-from-the-ivc-through-the-caudate",
+    "a-stent-in-a-hepatic-vein"
+   ]
+  },
+  {
+   "deck": "Decompensation and recompensation",
+   "stop": 7,
+   "options": [
+    "yes-he-is-abstinent-and-off-diuretics",
+    "not-yet",
+    "no-ascites-that-clears-on-diuretics-does"
+   ]
+  },
+  {
+   "deck": "How we learned portal hypertension",
+   "stop": 2,
+   "options": [
+    "about-one-in-four",
+    "about-half",
+    "about-three-in-four",
+    "nearly-all"
+   ]
+  },
+  {
+   "deck": "How we learned portal hypertension",
+   "stop": 3,
+   "options": [
+    "8-mmhg",
+    "12-mmhg",
+    "16-mmhg",
+    "20-mmhg"
+   ]
+  },
+  {
+   "deck": "How we learned portal hypertension",
+   "stop": 4,
+   "options": [
+    "none",
+    "one",
+    "two-or-three",
+    "about-half"
+   ]
+  },
+  {
+   "deck": "How we learned portal hypertension",
+   "stop": 5,
+   "options": [
+    "a-10-fall",
+    "a-20-fall",
+    "a-30-fall",
+    "a-40-fall"
+   ]
+  },
+  {
+   "deck": "How we learned portal hypertension",
+   "stop": 6,
+   "options": [
+    "none",
+    "one",
+    "two",
+    "all-three"
+   ]
+  },
+  {
+   "deck": "How we learned portal hypertension",
+   "stop": 7,
+   "options": [
+    "by-a-tenth",
+    "by-a-quarter",
+    "by-more-than-half",
+    "nearly-all-of-it"
+   ]
+  },
+  {
+   "deck": "How we learned portal hypertension",
+   "stop": 8,
+   "options": [
+    "almost-none",
+    "about-one-in-eight",
+    "about-two-in-five",
+    "about-two-in-three"
+   ]
+  },
+  {
+   "deck": "How we learned portal hypertension",
+   "stop": 9,
+   "options": [
+    "fewer",
+    "no-more",
+    "about-70",
+    "over-80"
+   ]
+  },
+  {
+   "deck": "How we learned portal hypertension",
+   "stop": 10,
+   "options": [
+    "paracentesis",
+    "diuretics",
+    "no-difference",
+    "too-few-to-tell"
+   ]
+  },
+  {
+   "deck": "How we learned portal hypertension",
+   "stop": 11,
+   "options": [
+    "nothing-different",
+    "more-renal-impairment-or-low-sodium",
+    "fewer-complications",
+    "more-deaths"
+   ]
+  },
+  {
+   "deck": "How we learned portal hypertension",
+   "stop": 12,
+   "options": [
+    "almost-none",
+    "one-in-ten",
+    "one-in-three",
+    "two-in-three"
+   ]
+  },
+  {
+   "deck": "Measuring HVPG and PPG",
+   "stop": 7,
+   "options": [
+    "8-mmhg",
+    "10-mmhg",
+    "12-mmhg",
+    "16-mmhg"
+   ]
+  },
+  {
+   "deck": "One patient, ten years",
+   "stop": 2,
+   "options": [
+    "start-carvedilol-now",
+    "no-beta-blocker-yet-treat-the-cause-and"
+   ]
+  },
+  {
+   "deck": "One patient, ten years",
+   "stop": 5,
+   "options": [
+    "measure-the-hvpg-first",
+    "start-carvedilol"
+   ]
+  },
+  {
+   "deck": "One patient, ten years",
+   "stop": 16,
+   "options": [
+    "consider-a-covered-tips",
+    "continue-both-and-band-again"
+   ]
+  },
+  {
+   "deck": "One patient, ten years",
+   "stop": 18,
+   "options": [
+    "reduce-the-stent",
+    "look-for-a-precipitant-and-start-lactulo"
+   ]
+  },
+  {
+   "deck": "One patient, ten years",
+   "stop": 21,
+   "options": [
+    "at-year-2-when-csph-was-ruled-in",
+    "at-year-6-with-the-first-ascites",
+    "at-year-9-after-the-encephalopathy"
+   ]
+  },
+  {
+   "deck": "Preventing the next variceal bleed",
+   "stop": 6,
+   "options": [
+    "almost-none-about-1-in-12",
+    "about-1-in-4",
+    "about-1-in-2",
+    "most-of-them"
+   ]
+  },
+  {
+   "deck": "Resuscitating an acute variceal bleed",
+   "stop": 7,
+   "options": [
+    "about-80",
+    "about-88",
+    "about-95",
+    "about-99"
+   ]
+  },
+  {
+   "deck": "Resuscitating an acute variceal bleed",
+   "stop": 10,
+   "options": [
+    "yes-within-72-hours",
+    "no-the-bleed-is-controlled-so-carvedilol",
+    "only-if-his-hvpg-is-20-mmhg"
+   ]
+  },
+  {
+   "deck": "Same pressure, different kidney",
+   "stop": 3,
+   "options": [
+    "none-of-them",
+    "about-a-quarter",
+    "about-half",
+    "nearly-all"
+   ]
+  },
+  {
+   "deck": "Same pressure, different kidney",
+   "stop": 4,
+   "options": [
+    "it-did-not-change",
+    "it-rose-a-little",
+    "it-fell-by-a-tenth",
+    "it-fell-by-almost-half"
+   ]
+  },
+  {
+   "deck": "TIPS: indication to follow-up",
+   "stop": 4,
+   "options": [
+    "about-one-in-ten",
+    "about-one-in-four",
+    "nearly-half",
+    "nearly-all"
+   ]
+  },
+  {
+   "deck": "The first 72 hours",
+   "stop": 4,
+   "options": [
+    "7-to-8-g-dl",
+    "above-9-g-dl",
+    "back-to-his-usual"
+   ]
+  },
+  {
+   "deck": "The first 72 hours",
+   "stop": 5,
+   "options": [
+    "within-12-hours",
+    "within-24-hours",
+    "once-the-hemoglobin-settles"
+   ]
+  },
+  {
+   "deck": "The first 72 hours",
+   "stop": 6,
+   "options": [
+    "yes-within-72-hours",
+    "no-the-bands-stopped-it",
+    "only-if-he-bleeds-again"
+   ]
+  },
+  {
+   "deck": "The first 72 hours",
+   "stop": 9,
+   "options": [
+    "a-tips-now",
+    "band-again-keep-hour-84",
+    "balloon-then-wait"
+   ]
+  },
+  {
+   "deck": "The first paracentesis",
+   "stop": 2,
+   "options": [
+    "cell-count-albumin-protein-culture",
+    "protein-ldh-and-glucose-exudate-or-not",
+    "everything-cytology-included"
+   ]
+  },
+  {
+   "deck": "The first paracentesis",
+   "stop": 3,
+   "options": [
+    "high-saag-low-protein",
+    "high-saag-high-protein",
+    "low-saag"
+   ]
+  },
+  {
+   "deck": "The first paracentesis",
+   "stop": 4,
+   "options": [
+    "high-saag-low-protein",
+    "high-saag-high-protein",
+    "low-saag"
+   ]
+  },
+  {
+   "deck": "The first paracentesis",
+   "stop": 5,
+   "options": [
+    "the-hepatic-veins-by-doppler",
+    "the-peritoneum-by-biopsy",
+    "the-liver-by-biopsy"
+   ]
+  },
+  {
+   "deck": "The first paracentesis",
+   "stop": 6,
+   "options": [
+    "high-saag-low-protein",
+    "high-saag-high-protein",
+    "low-saag"
+   ]
+  },
+  {
+   "deck": "The first paracentesis",
+   "stop": 7,
+   "options": [
+    "adenosine-deaminase",
+    "acid-fast-smear",
+    "triglycerides"
+   ]
+  },
+  {
+   "deck": "The first paracentesis",
+   "stop": 8,
+   "options": [
+    "nothing-new-the-neutrophils-do",
+    "a-protein-of-1-0-excludes-infection",
+    "infection-would-have-lowered-the-saag"
+   ]
+  }
+ ]
+}
