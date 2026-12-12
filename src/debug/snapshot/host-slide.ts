@@ -9,7 +9,7 @@ import { loadBuiltin } from '../../decks/registry.ts';
 import { stopsOf } from '../../ui/deck/presenter-machine.ts';
 import { sleep, deckKit } from '../../ui/debug/audit/capture-settle.ts';
 import { needsBackJump } from '../../ui/debug/audit/capture-jump.ts';
-import { pausedForSure, stillNow, untilReal, cardsTurn, note } from './host-lib.ts';
+import { pausedForSure, stillNow, untilReal, cardsTurn, note, sleepReal } from './host-lib.ts';
 import { pinModel, pinStale } from './host-pin.ts';
 import { MOVING_TOOLS } from './targets.ts';
 import { SnapshotError, type SlideTarget, type Ticket } from './types.ts';
@@ -121,7 +121,8 @@ export async function finishSlide(t: SlideTarget, r: Req): Promise<NonNullable<T
     throw new SnapshotError('cover-up', 'commit', 'the "Preparing the slides" cover is still up');
   }
   if (document.querySelector('.sh-waitcue')) throw new SnapshotError('not-still', 'commit', 'a "Preparing…" cue is still up');
-  // fonts: nothing may be drawn in a stand-in
+  // fonts: nothing may be drawn in a stand-in (a late face is waited for, at most 3 s; the ticket's layout key then holds the words as they are set)
+  if (document.fonts && document.fonts.status === 'loading') await Promise.race([document.fonts.ready, sleepReal(3000)]);
   if (document.fonts && document.fonts.status === 'loading') throw new SnapshotError('fonts-loading', 'commit', 'fonts are still loading');
   const cards = cardsText(), text = `${cards} ${[...document.querySelectorAll<HTMLElement>('.lb-layer')].map((e) => e.innerText).join(' ')}`.toLowerCase();
   for (const h of t.hides) if (text.includes(h.toLowerCase())) throw new SnapshotError('answer-visible', 'commit', `the held-back words "${h}" are on the screen`);

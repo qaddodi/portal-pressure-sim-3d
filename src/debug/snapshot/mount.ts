@@ -49,7 +49,9 @@ export function mountSnapshot(search: string): void {
     trace: traceLines,
     // (every chunk a first talk waits on, fetched once here: the talk's words, the talk's own UI, its charts' card and the case runner the reset reads; each was a slide's cold fetch before)
     async warm(decks) {
-      await Promise.all([...decks.map((d) => loadBuiltin(d)), loadDeckUi(), loadToolCard(), import('../../ui/case/run.ts'), import('../../ui/patients/index.ts')]);
+      await Promise.all([...decks.map((d) => loadBuiltin(d)), loadDeckUi(), loadToolCard(), import('../../ui/patients/index.ts')]);
+      // (every face the page declares, read in now: a face first used by a slide's words began loading after the draw, 12 Dec, and the shot was refused)
+      if (document.fonts) { await Promise.all([...document.fonts].map((f) => f.load().catch(() => undefined))); await document.fonts.ready; }
     },
     stats: () => {
       const c = clock.stats();
