@@ -60,14 +60,14 @@ export class LiverShape {
   warm(ms = 0): boolean {
     const r = this.rest, n = this.normals, cnt = r.length / 3;
     if (!this.nb) { this.nb = new Float32Array(cnt); this.nbk = new Float32Array(cnt); this.rk = new Float32Array(cnt); }
-    const t0 = clock.now();
+    const t0 = clock.nowReal();
     while (this.baked < cnt) {
       for (let e = Math.min(cnt, this.baked + 256); this.baked < e; this.baked++) {
         const v = this.baked, i = v * 3, x2 = x2d(unmapX(this.map, r[i]!)), y2 = y2d(unmapY(this.map, r[i + 1]!)), h = noduleBumpAt(x2, y2), k = edgeFree(Math.abs(n[i + 2]!)), m = Math.hypot(n[i]!, n[i + 1]!);
         this.nb[v] = h; this.nbk[v] = h * k;
         this.rk[v] = m > 1e-3 ? ((1 - k) * rimDomeAt(x2, y2)) / m : 0;
       }
-      if (ms > 0 && clock.now() - t0 >= ms) break;
+      if (ms > 0 && clock.nowReal() - t0 >= ms) break;
     }
     return this.baked >= cnt;
   }

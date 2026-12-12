@@ -25,7 +25,7 @@ import { fmtPressure } from '../../ui/text/line.ts';
 import { LS, TWO_LINES, boxSize, nameAbove, nameRun, organRun, stationRuns, type Say } from './type.ts';
 import { dockKey, type Dock } from './key-dock.ts';
 import { setKeyRoom } from './probe-boxes.ts';
-import { RoomFade, SolveJob } from './ride.ts';
+import { RoomFade, SolveJob, placementPass } from './ride.ts';
 import { STENT_IDS, STENT_STATIONS, COMPACT_W as STENT_COMPACT, geoFrac, geoLines, geoSets, geoSize, encodeGeo, pointName, type StentView, type StentId } from './stent-labels.ts';
 import { STENT_SITES } from '../../engine/hales/portal/topology.js';
 import type { Rect, Viewport } from '../../ui/layout/device.ts';
@@ -248,6 +248,7 @@ export class LabelController {
   private lastMove = -1e9;
   private lastFollow = -1e9;
   private dirty = true;
+  private solvedPass = 0;
   private sig = '';
   /** What the reading cards were last solved for while the picture was still sliding (see tick): the cards ride their points, so they never wait for a rest the slide would not give. */
   private cardSig = '';
@@ -489,6 +490,10 @@ export class LabelController {
 
   /** Advance one frame (the clock's `tags` phase). Returns true while labels still need frames (fading, crossing, or waiting to come back). */
   tick(): boolean {
+    if (placementPass && this.solvedPass !== placementPass) {
+      this.solvedPass = placementPass;
+      this.dirty = true;
+    }
     const d = this.deps, now = d.now();
     const dt = this.last < 0 ? 16 : Math.min(clock.hitchCap(100), now - this.last);
     this.last = now;
@@ -797,7 +802,10 @@ export class LabelController {
     }
     // (?capwhy: for each label that stands on a leader, how many of its near spots each rule threw out and who stood in the way, to find what pushed it away)
     const why = typeof location !== 'undefined' && /[?&]capwhy\b/.test(location.search) ? new Map<string, Record<string, number>>() : undefined;
-    for (const it of items) { const st = this.fader.frame.get(it.id); if (st && st.alpha > 0 && st.ref.form >= 0) it.was = { form: st.ref.form, dx: st.ref.dx, dy: st.ref.dy, au: st.ref.au }; }
+    if (!placementPass) for (const it of items) {
+      const st = this.fader.frame.get(it.id);
+      if (st && st.alpha > 0 && st.ref.form >= 0) it.was = { form: st.ref.form, dx: st.ref.dx, dy: st.ref.dy, au: st.ref.au };
+    }
     const leads = (this.deps.leads?.() ?? []).map((l) => [l[0], l[1], l[2], l[3]] as [number, number, number, number]);
     const input: SolveInput = { items, view, blockers, lines, stay, leaderLineCost: LEADER_LINE_COST, leads, ...(encircled.length ? { encircled } : {}), ...(why ? { why } : {}) };
     yield;

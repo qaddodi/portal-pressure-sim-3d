@@ -30,6 +30,8 @@ function modelKey(): string {
   return [
     useEngine.getState().presetId, f ? `${f.gen}:${q(f.t, 6)}:${q(f.clockS, 6)}:${f.running ? 'run' : 'paused'}` : 'noframe',
     latest.frame === live.frame ? 'shown=live' : 'shown!=live',
+    // A matching timestamp does not guarantee that the vessels have the same displayed widths.
+    f ? 'D=' + f.D.join(',') : '',
   ].join('|');
 }
 

@@ -120,7 +120,7 @@ export class LiverBake {
   private phase = 0; private row = -1;
   /** Works for at most `ms` (0: to the end). True when the texture is whole. */
   step(ms = 0): boolean {
-    const t0 = clock.now(), out = this.out, W = this.W, H = this.H;
+    const t0 = clock.nowReal(), out = this.out, W = this.W, H = this.H;
     for (;;) {
       if (this.phase === 0) {
         // the height field once over the texture (and a texel's border), then each texel's slope from its neighbours: a fifth of the work of asking for the slope at every texel
@@ -134,7 +134,7 @@ export class LiverBake {
           out[j * TEX_PW + i] = Math.round((0.5 + 0.5 * slopeLight(hx, hy, h)) * 255);
         }
       } else return true;
-      if (ms > 0 && clock.now() - t0 >= ms) return false;
+      if (ms > 0 && clock.nowReal() - t0 >= ms) return false;
     }
   }
 }

@@ -114,3 +114,13 @@ test('sameStateReasons: the frame count is the page\'s history, the model moment
   assert.deepEqual(sameStateReasons(t('healthy|5:40.000000:40.000000:paused|shown=live'), t('healthy|28:40.000000:40.000000:paused|shown=live')), []);
   assert.deepEqual(sameStateReasons(t('healthy|5:40.000000:40.000000:paused|shown=live'), t('healthy|5:43.500000:43.500000:paused|shown=live')), ['modelKey differs']);
 });
+
+test('equal times cannot hide changed vessel widths, beats or card text', () => {
+  const shot = (gen: number, width: number, beat: number, cards: string) => ({
+    ticket: { modelKey: `healthy|${gen}:40:40:paused|shown=live|D=${width}`, slide: { beat, cards } },
+  });
+  const a = shot(3, 1, 0, 'question');
+  assert.deepEqual(sameStateReasons(a, shot(8, 1, 0, 'question')), []);
+  assert.deepEqual(sameStateReasons(a, shot(8, 2, 0, 'question')), ['modelKey differs']);
+  assert.deepEqual(sameStateReasons(a, shot(8, 1, 1, 'answer')), ['slide.beat differs', 'slide.cards differs']);
+});
