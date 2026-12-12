@@ -8,7 +8,7 @@ import { SnapshotError, type Ticket } from '../src/debug/snapshot/types.ts';
 import type { Req } from '../src/debug/snapshot/coordinator.ts';
 
 const decks: FastDeck[] = [{ id: 'sites', title: 'Sites', stops: [{ kind: 'title', title: 'title', beats: 1 }, { kind: 'slide', slideId: 'causes', title: 'Sites and causes', beats: 2 }, { kind: 'slide', slideId: 'plain', title: 'Plain', beats: 1 }] }];
-const plan = () => planFast(decks, null, (id) => `01-${id}`);
+const plan = () => planFast(decks, null, (id) => `01-${id}`).filter((i) => !i.edge);
 const req = { revision: 1, live: () => true, onEnd: () => {} } as Req;
 
 /** A page of controls: a tab group (A on), a switch (off), and what the fake api does when asked to go on from a ticket. */
