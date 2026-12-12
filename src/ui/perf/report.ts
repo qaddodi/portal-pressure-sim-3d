@@ -163,10 +163,18 @@ export function chipLines(c: GpuMeterStats): string[] {
   const made = [`made on the chip inside drawn frames since the lift or Reset: ${inside || 'nothing'}`];
   if (outside) made.push(`made on the chip outside drawn frames (the background's warmers): ${outside}`);
   if (!c.fenced) return ['the chip: no fence on this context (not WebGL2), so the chip and the compositor are not told apart', ...made];
-  return [
-    `the chip, timed by a fence after each drawn frame (read every ${POLL_MS} ms): ${c.fences} frames, median ${f1(c.median)} ms, p95 ${f1(c.p95)}, worst ${f1(c.worst)}; ${c.never} never signalled`,
-    ...made,
+  const out = [
+    `the chip, timed by a fence after each drawn frame (read every ${POLL_MS} ms): ${c.fences} frames, ` +
+      `median ${f1(c.median)} ms, p95 ${f1(c.p95)}, worst ${f1(c.worst)}; ${c.never} never signalled`,
   ];
+  const { plain, marked } = c.whole;
+  if (plain.n > 0 || marked.n > 0) {
+    out.push(
+      `the chip's whole frame from its first command to its last, median / p95 ms: ${plain.n} plain frames ${f1(plain.median)} / ${f1(plain.p95)}, ` +
+        `${marked.n} marked frames ${f1(marked.median)} / ${f1(marked.p95)}`);
+    if (c.split.length) out.push(`  by part of the marked frames, median / p95 ms: ${c.split.map((p) => `${p.name} ${f1(p.median)} / ${f1(p.p95)}`).join(' · ')}`);
+  }
+  return [...out, ...made];
 }
 
 /** The one line the compact strip shows while timings are collected: the frame times (the slow-frame list stays in the Detail view). */

@@ -1,6 +1,7 @@
 // Drawing: the figure's passes, the shared draw for the split orbit, and tearing down.
 // Part of CelScene (scene.ts): these methods are mixed into the class, so `this` is the scene. Moved from scene.ts as they were.
 import { lapTimer } from '../any-moving.ts';
+import { gpuMark } from '../../clock/gpu-meter.ts';
 import { WebGLRenderer, type WebGLRenderTarget } from 'three';
 import { MICRO_DPR } from '../micro3d/cel3d.ts';
 import { splitRegions, confine, type Region } from '../twin/region.ts';
@@ -78,6 +79,7 @@ export const renderPart = scenePart<CelScene>()({
       }
     }
     lap('render: organ veil map');
+    gpuMark('organ veil map');   // (?perf only: a fence after each pass says which one the chip spends its time in, clock/gpu-meter.ts)
     if (into) gl.setRenderTarget(into);
     const sp = into ? this.split : null;   // (the split orbit: the twin is drawn into its region of this target first, then this scene's passes are confined to theirs)
     if (sp && into) {
@@ -90,6 +92,7 @@ export const renderPart = scenePart<CelScene>()({
     // (pass 1 is never read before pass 2 draws over it: no resolve after it, post-aa.ts drawUnresolved)
     drawUnresolved(into, () => gl.render(this.scene, cam));
     lap('render: pass 1, layer 0 (organs; the lobule and the sinusoid are drawn here too)');
+    gpuMark('organs pass');
     gl.autoClear = false;
     if (!dof) { gl.clearDepth(); gl.clearStencil(); }   // (the stencil goes with the depth; every bit has one owner whichever way, scene/compositor.ts)
     cam.layers.set(PASSES.vessels.layer);
@@ -103,6 +106,7 @@ export const renderPart = scenePart<CelScene>()({
     if (glowInto) drawUnresolved(into, () => gl.render(this.scene, cam));
     else gl.render(this.scene, cam);
     lap('render: pass 2, vessel layer');
+    gpuMark('vessels pass');
     if (sp && into) { confine(into, null); gl.setRenderTarget(into); }
     // (the picked vessel's glow: its mask, blurred, over the figure outside it)
     if (glowInto) this.glowFx.run(gl, into, cam, this.scene, dpr);

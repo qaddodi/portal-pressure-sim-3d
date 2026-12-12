@@ -111,8 +111,9 @@ test('the chip meter: a fence after each drawn frame, read without waiting; a sl
   let now = 0;
   const timers: (() => void)[] = [];
   let lastFence: object | null = null;
+  const made: object[] = [];
   const fenceSync = gl.fenceSync;
-  gl.fenceSync = () => { lastFence = fenceSync(); return lastFence; };
+  gl.fenceSync = () => { lastFence = fenceSync(); made.push(lastFence); return lastFence; };
   const m = createGpuMeter(gl, { now: () => now, timer: (fn) => timers.push(fn), pageNow: () => now, from: () => 0 });
   let before: ReturnType<typeof m.begin>;
   setFrameHook({ begin: () => { before = m.begin(); }, end: () => ({ chipBefore: before, created: m.end() }) });
@@ -127,7 +128,8 @@ test('the chip meter: a fence after each drawn frame, read without waiting; a sl
     // the chip takes 9 ms: the polls before then see it unsignalled, the one after sees it signalled
     now += 4; timers.shift()?.();
     now += 4; timers.shift()?.();
-    signals.add(f1);
+    for (const f of made) signals.add(f);   // (the frame's start fence and its end fence)
+    void f1;
     now += 2; timers.shift()?.();
     assert.equal(timers.length, 0, 'polling stops once every fence is read');
     // frame 2: the same draw again (no first draw); the chip is slow with it, and frame 3 begins before it is done
@@ -170,4 +172,38 @@ test('the calibration kernel is fixed work and its line names the device\'s fact
   assert.equal(kernel(), kernel(), 'the same answer every run');
   assert.match(calibrationLine(null), /has not run yet/);
   assert.match(calibrationLine(1.76), /takes 1\.76 ms here, 0\.88 in node: node's ms times 2\.0 is this device's/);
+});
+
+test('the chip meter splits a frame by pass: the wait before its first command, each pass, and the end; plain frames carry two fences and give the whole', () => {
+  const { gl, signals } = fakeGl();
+  let now = 0;
+  const timers: (() => void)[] = [];
+  const made: object[] = [];
+  gl.fenceSync = () => { const f = {}; made.push(f); return f; };
+  const m = createGpuMeter(gl, { now: () => now, timer: (fn) => timers.push(fn), pageNow: () => now, from: () => 0 });
+  // reads the chip's progress: at each step the fences made so far up to `upTo` are signalled, then one poll runs
+  const tick = (upTo: number, dt: number): void => { now += dt; for (let i = 0; i < upTo; i++) signals.add(made[i]!); timers.shift()?.(); };
+  // frame A (marked): the chip reaches it after 10 ms, then veil map 2, organs 5, vessels 4, the rest 3
+  m.begin(); now += 1; m.mark('organ veil map'); now += 1; m.mark('organs pass'); now += 1; m.mark('vessels pass'); now += 1; m.end();
+  assert.equal(made.length, 5, 'start, three marks, end');
+  tick(1, 10); tick(2, 2); tick(3, 5); tick(4, 4); tick(5, 3);
+  while (timers.length) timers.shift()!();
+  // frame B (plain): two fences only, a whole frame of 20 ms
+  made.length = 0;
+  now += 100; m.begin(); now += 3; m.mark('organ veil map'); m.end();
+  assert.equal(made.length, 2, 'a plain frame carries its start and its end and nothing between: marks are ignored');
+  tick(2, 17);
+  while (timers.length) timers.shift()!();
+  const s = m.stats();
+  assert.deepEqual(s.split.map((p) => p.name), ["before this frame's draws", 'organ veil map', 'organs pass', 'vessels pass', 'glow, blur and resolve']);
+  // (the first part runs from the frame's start, 4 ms of the page's own time and 10 ms more before the chip reached it)
+  assert.deepEqual(s.split.map((p) => p.median), [14, 2, 5, 4, 3]);
+  assert.equal(s.whole.plain.n, 1); assert.equal(s.whole.marked.n, 1); assert.equal(s.whole.marked.median, 28);
+  assert.equal(s.whole.plain.median, 20, 'a plain frame: from its start to the end fence seen signalled');
+  assert.equal(s.fences, 2, 'the old whole-frame fence count is one per frame, as before');
+  const txt = chipLines(s).join('\n');
+  assert.match(txt, /the chip's whole frame from its first command to its last, median \/ p95 ms: 1 plain frames 20\.0 \/ 20\.0, 1 marked frames/);
+  assert.match(txt, /by part of the marked frames, median \/ p95 ms: before this frame's draws .* · organ veil map 2\.0 \/ 2\.0 · organs pass 5\.0 \/ 5\.0 · vessels pass 4\.0 \/ 4\.0 · glow, blur and resolve 3\.0 \/ 3\.0/);
+  m.reset();
+  assert.equal(m.stats().split.length, 0);
 });

@@ -3,8 +3,16 @@
 //
 // 1. A fence after each drawn frame (WebGL2 `fenceSync`). Its state is read without waiting (`getSyncParameter`, never a blocking `clientWaitSync`): every POLL_MS until it is signalled,
 //    and once more as the next frame begins. The time from the fence to the first poll that sees it signalled is how long the chip took for that frame (to POLL_MS or so). A long gap
-//    after a quick fence is Safari or the compositor; a slow fence is the chip. iOS Safari has no GPU timer queries (caniuse: EXT_disjoint_timer_query_webgl2), so this is the one way.
+//    after a quick fence is Safari or the compositor; a slow fence is the chip, or whatever else the chip is doing then: the compositor's blur under the glass runs on the same chip and the
+//    fence waits behind it
+//    (the split below tells which: a long wait before the frame's first command is the chip busy with something else; a long pass is that pass). iOS Safari has no GPU timer queries (caniuse:
+//    EXT_disjoint_timer_query_webgl2), so this is the one way.
 //    Whether a fence signals at all on iOS is shown too: "never signalled" counts the fences dropped after NEVER_MS.
+//    THE SPLIT (11 Dec, ?perf of d4cac9db: fence median 42 ms with 4 ms of the page's own work, and no way to say which pass or whether the chip was busy elsewhere): a fence goes in at the
+//    frame's start, after each
+//    pass (scene/parts/render.ts gpuMark) and at its end. Each part is the time from the fence before it to the poll that saw its own signalled. The first part (the start fence, from the
+//    frame's start) is how long the
+//    chip took to reach this frame's first command. A mark may end the chip's pass early, so only every other frame is marked; the plain frames carry two fences and say what a frame costs.
 // 2. What a frame made on the chip: framebuffers, render-buffer room (with its size), textures, linked programs, vertex layouts, and FIRST DRAWS: a program drawn into a framebuffer it was
 //    never drawn into before (Metal builds a pipeline state for a new program and target pairing, the one-off stall a first draw can wait on). Counted apart inside and outside drawn frames
 //    (the quiet background's warmers draw outside them, as they should); "inside drawn frames after the lift" is the number that must reach 0.
@@ -42,11 +50,23 @@ export interface ChipBefore {
 }
 
 type GL2 = WebGL2RenderingContext;
-interface Fence { sync: WebGLSync; at: number; lo: number; ms: number | null }
+/** One frame's fences, in the order they went in: the frame's start, a mark after each pass (marked frames only), and the end. `left` counts the fences not yet read. */
+interface Part { names: string[]; fences: Fence[]; left: number; bad: boolean; marked: boolean }
+/** `end`: the fence after a frame's last draw, the one the whole-frame chip time is read from (the others only split the frame) */
+interface Fence { sync: WebGLSync; at: number; lo: number; ms: number | null; seen?: number; part?: Part; end?: boolean }
+
+/** The name the last fence of a frame carries: what the chip did after the last mark (the glow, the blur and the copy onto the canvas). */
+export const END_PART = 'glow, blur and resolve';
+/** The name of the first: how long the chip took to reach this frame's first command (what was still on it from before, and whatever else the chip was busy with). */
+export const START_PART = 'before this frame\'s draws';
 
 export interface GpuMeterStats {
   /** fences read; their chip ms (median, p95, worst); fences that never signalled */
   fences: number; median: number; p95: number; worst: number; never: number;
+  // the frame split by pass (spike plan, 11 Dec): each part's chip ms (median, p95) over the marked frames, in drawing order, and the whole frame from its start to its last
+  // fence, over the plain ones (start and end fences only) and the marked ones
+  split: { name: string; median: number; p95: number }[];
+  whole: { plain: { n: number; median: number; p95: number }; marked: { n: number; median: number; p95: number } };
   /** made on the chip inside drawn frames since `from` (the lift) and Reset, and outside them */
   inFrames: Created; outside: Created;
   /** whether a WebGL2 context is measured (false: no fences, WebGL1 or no context yet) */
@@ -60,15 +80,40 @@ export function createGpuMeter(cx: object, env: { now(): number; timer(fn: () =>
   const pending: Fence[] = [];
   const chip: number[] = [];
   let worst = 0, never = 0, fences = 0, polling = false;
+  // the frame split by pass: per-part chip ms of the marked frames, and the whole frame of the plain and the marked ones (a mark may end the chip's pass early, so the plain frames say what
+  // a frame costs and the marked ones where)
+  const parts = new Map<string, number[]>();
+  const wholes = { plain: [] as number[], marked: [] as number[] };
+  let part: Part | null = null, frameNo = 0;
   let inFrame = false, cur = zero(), inFrames = zero(), outside = zero();
   let last: Fence | null = null;   // (the newest fence: the frame before the next one)
 
   const signalled = (f: Fence): boolean => gl.getSyncParameter(f.sync, gl.SYNC_STATUS) === gl.SIGNALED;
   const settle = (f: Fence, t: number): void => {
-    f.ms = t - f.at; fences++;
-    chip.push(f.ms); if (chip.length > KEEP) chip.shift();
-    if (f.ms > worst) worst = f.ms;
+    f.seen = t;
+    if (f.end) {
+      // (the frame's end fence is the one that was always there: the frame's chip time from the end of its draws)
+      f.ms = t - f.at; fences++;
+      chip.push(f.ms); if (chip.length > KEEP) chip.shift();
+      if (f.ms > worst) worst = f.ms;
+    }
     gl.deleteSync(f.sync);
+    if (f.part && --f.part.left === 0) record(f.part);
+  };
+  /** A frame's fences are all read: each part is the time between one fence seen signalled and the one before it (the first from the frame's start). */
+  const record = (p: Part): void => {
+    if (p.bad) return;
+    const fs = p.fences, first = fs[0]!, lastF = fs[fs.length - 1]!;
+    const whole = Math.max(0, (lastF.seen ?? 0) - first.at);
+    const w = p.marked ? wholes.marked : wholes.plain;
+    w.push(whole); if (w.length > KEEP) w.shift();
+    if (!p.marked) return;
+    for (let i = 0; i < fs.length; i++) {
+      const from = i === 0 ? fs[0]!.at : fs[i - 1]!.seen ?? 0;
+      const ms = Math.max(0, (fs[i]!.seen ?? 0) - from), name = p.names[i]!;
+      let a = parts.get(name); if (!a) { a = []; parts.set(name, a); }
+      a.push(ms); if (a.length > KEEP) a.shift();
+    }
   };
   /** Reads every unsignalled fence once; true while some are left. */
   const poll = (): boolean => {
@@ -77,7 +122,11 @@ export function createGpuMeter(cx: object, env: { now(): number; timer(fn: () =>
       const f = pending[i]!;
       if (signalled(f)) { settle(f, t); pending.splice(i--, 1); continue; }
       f.lo = t - f.at;
-      if (f.lo > NEVER_MS) { never++; gl.deleteSync(f.sync); pending.splice(i--, 1); }
+      if (f.lo > NEVER_MS) {
+        if (f.end) never++;
+        gl.deleteSync(f.sync); pending.splice(i--, 1);
+        if (f.part) { f.part.bad = true; f.part.left--; }
+      }
     }
     return pending.length > 0;
   };
@@ -130,10 +179,28 @@ export function createGpuMeter(cx: object, env: { now(): number; timer(fn: () =>
     /** A drawn frame begins: the fence of the frame before is read once more (did the chip finish it before this frame?). */
     begin(): ChipBefore | undefined {
       inFrame = true; cur = zero();
+      // (the frame's first fence: how long the chip takes to reach this frame's commands. Every other frame is marked after each pass; the rest carry only this and the end fence, so they cost
+      // what a frame costs)
+      part = null;
+      if (fenced) {
+        const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        if (sync) {
+          part = { names: [START_PART], fences: [], left: 0, bad: false, marked: (frameNo++ & 1) === 0 };
+          const s0: Fence = { sync, at: env.now(), lo: 0, ms: null, part }; part.fences.push(s0); part.left++; pending.push(s0); chain();
+        }
+      }
       if (!fenced || !last) return undefined;
       const f = last;
       if (f.ms === null) poll();
       return f.ms !== null ? { done: true, ms: f.ms } : { done: false, ms: env.now() - f.at };
+    },
+    /** A pass of the frame is over: a fence goes in after it (marked frames only), named for it. */
+    mark(name: string): void {
+      if (!inFrame || !fenced || !part || !part.marked) return;
+      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      if (!sync) return;
+      const f: Fence = { sync, at: env.now(), lo: 0, ms: null, part };
+      part.names.push(name); part.fences.push(f); part.left++; pending.push(f); chain();
     },
     /** A drawn frame ends: a fence goes in after its draws; what it made is kept. Returns what the frame made. */
     end(): Created {
@@ -143,15 +210,24 @@ export function createGpuMeter(cx: object, env: { now(): number; timer(fn: () =>
       if (from !== undefined && (env.pageNow ? env.pageNow() : 0) >= from) add(inFrames, made);
       if (fenced) {
         const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-        if (sync) { last = { sync, at: env.now(), lo: 0, ms: null }; pending.push(last); chain(); }
+        if (sync) {
+          last = { sync, at: env.now(), lo: 0, ms: null, end: true }; pending.push(last);
+          if (part) { last.part = part; part.names.push(END_PART); part.fences.push(last); part.left++; }
+          chain();
+        }
       }
+      part = null;
       return made;
     },
     stats(): GpuMeterStats {
       const s = [...chip].sort((a, b) => a - b), q = (p: number) => (s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))]! : 0);
-      return { fences, median: q(0.5), p95: q(0.95), worst, never, inFrames: { ...inFrames, rooms: [...inFrames.rooms] }, outside: { ...outside, rooms: [...outside.rooms] }, fenced };
+      const sp = (a: number[]) => { const b = [...a].sort((x, y) => x - y), z = (p: number) => (b.length ? b[Math.min(b.length - 1, Math.floor(p * b.length))]! : 0); return { n:
+b.length, median: z(0.5), p95: z(0.95) }; };
+      const split = [...parts].map(([name, a]) => { const r = sp(a); return { name, median: r.median, p95: r.p95 }; });
+      return { fences, median: q(0.5), p95: q(0.95), worst, never, split, whole: { plain: sp(wholes.plain), marked: sp(wholes.marked) }, inFrames: { ...inFrames, rooms:
+[...inFrames.rooms] }, outside: { ...outside, rooms: [...outside.rooms] }, fenced };
     },
-    reset(): void { chip.length = 0; worst = 0; never = 0; fences = 0; inFrames = zero(); outside = zero(); },
+    reset(): void { parts.clear(); wholes.plain.length = 0; wholes.marked.length = 0; chip.length = 0; worst = 0; never = 0; fences = 0; inFrames = zero(); outside = zero(); },
   };
 }
 export type GpuMeter = ReturnType<typeof createGpuMeter>;
@@ -184,6 +260,8 @@ export function startGpuMeter(o: { from?: () => number | undefined; pageNow?: ()
   waiting = true;
   setFrameHook({ begin: () => undefined, end: () => { if (tryStart()) waiting = false; return {}; } });
 }
+/** A pass of the figure's frame is over (scene/parts/render.ts): the meter, when it runs, puts a fence after it. Nothing happens without ?perf. */
+export const gpuMark = (name: string): void => { meter?.mark(name); };
 /** The meter's numbers, or null when it is not running. */
 export const gpuMeterStats = (): GpuMeterStats | null => (meter ? meter.stats() : null);
 export const resetGpuMeter = (): void => { meter?.reset(); };
