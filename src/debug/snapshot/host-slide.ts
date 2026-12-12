@@ -11,6 +11,8 @@ import { sleep, deckKit } from '../../ui/debug/audit/capture-settle.ts';
 import { needsBackJump } from '../../ui/debug/audit/capture-jump.ts';
 import { pausedForSure, stillNow, untilReal, cardsTurn, note, sleepReal } from './host-lib.ts';
 import { pinModel, pinStale } from './host-pin.ts';
+import { applyPos } from './static/apply.ts';
+import { staticApplyOn } from './static/apply-pos.ts';
 import { MOVING_TOOLS } from './targets.ts';
 import { SnapshotError, type SlideTarget, type Ticket } from './types.ts';
 import type { Req } from './coordinator.ts';
@@ -68,6 +70,8 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
     note('talk up');
   }
   const ui = useUi.getState;
+  // (the static method's direct apply, off unless asked for: the pointer is set to the stop and beat in one step; when it cannot be, or the page is not there yet, the walk below goes on as ever)
+  if (staticApplyOn() && !(await applyPos(stop, wantBeat, r)) && r.live()) note('static apply could not reach the slide: walking to it');
   // a slide that opens on its case or question card is met there by a jump forward, on the slide itself by a jump back
   if (ui().pos.stop !== stop) {
     const stops = ui().stops.length;
