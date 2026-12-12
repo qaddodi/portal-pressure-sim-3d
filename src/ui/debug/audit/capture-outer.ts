@@ -19,6 +19,7 @@ import type { CaptureMsg } from './capture-child.ts';
 import { readBox } from '../../layout-snap.ts';
 import { clock } from '../../../clock/frame.ts';
 import { captureUnified } from './capture-unified.ts';
+import { progressUi } from './capture-progress-ui.ts';
 
 /** The address of the app in a capture frame: the same path with the capture flags (and none of the self-test's). */
 export function captureSrc(pathname: string, search: string, o: {
@@ -55,7 +56,7 @@ export function addCaptureControls(k: OuterKit): void {
   const wrap = doc.createElement('div'); wrap.className = 'ao-cap'; wrap.style.cssText = 'flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center';
   const b = (label: string, on: () => void) => { const e = doc.createElement('button'); e.type = 'button'; e.textContent = label; e.onclick = on; return e; };
   let stop = false, stopAt = -1, session: Session | null = null;
-  const go = b('Capture', () => { void run(); });
+  const go = b('Capture', () => { void run(); }); go.className = 'ao-primary';
   const stopBtn = b('Stop', () => {
     stop = true; stopAt = clock.now();
     status.textContent = `Stopping: each frame finishes its slide, then what is done in every size is kept and Save zip comes (a frame that has not ended in ${STOP_GRACE_MS / 1000} s is cut off, keeping its finished talks).`;
@@ -66,11 +67,12 @@ export function addCaptureControls(k: OuterKit): void {
   const recover = recoverUi(doc, (t) => { status.textContent = t; });
   void recover.refresh();
   // (the slides are taken by the static renderer; `&fast=0` is the older walk and `&method=snapshot` the presenter's way in the snapshot host, by address only)
-  wrap.append(recover.el, what.el, picker.el, go, stopBtn, deliver.el); bar.append(wrap);
+  // (what each size is doing, how far along it is and when the run will end: capture-progress-ui.ts; the form steps aside while a run is going, so the frames have the room)
+  const prog = progressUi(doc), form = [recover.el, what.el, picker.el];
+  wrap.append(prog.el, recover.el, what.el, picker.el, go, stopBtn, deliver.el); bar.append(wrap);
 
-  /** What each size says now: the status shows them side by side. */
-  const lines = new Map<string, string>();
-  const say = (id: string, t: string) => { lines.set(id, t); status.textContent = [...lines.values()].join(' | '); };
+  /** What a size says while its app loads or starts again: a line under its bar. */
+  const say = (id: string, t: string) => { prog.loading(id, t); };
   /** One size: a fresh frame; its files go to the session as they arrive, and it says how many it gave when it ends. */
   type Sel = { decks: string[] | null; pick: string[] | null; what: CaptureWhat };
   const one = (id: string, sel: Sel, speed: number, again = 0, of = 1): Promise<{ count: number; notes: string[]; why?: string }> => new Promise((done) => {
@@ -95,8 +97,9 @@ export function addCaptureControls(k: OuterKit): void {
       if (e.origin !== win.location.origin || e.source !== frame.contentWindow) return;
       const m = e.data as CaptureMsg | null; if (!m || typeof m !== 'object' || !('capture' in m)) return;
       clock.cancel(silent); silent = clock.after(() => end({ files: [], notes: [], why: 'silent for 5 minutes (the frame crashed or never booted)' }), 300000);
-      if (m.capture === 'hello') say(id, `${d.label}: the app has started; capturing…`);
-      else if (m.capture === 'progress') say(id, `${d.label}: ${m.text}`);
+      if (m.capture === 'hello') say(id, 'The app has started; getting the talks ready');
+      else if (m.capture === 'progress') prog.progress(id, m.n, m.total, m.text);
+      else if (m.capture === 'detail') prog.detail(id, m.d);
       else if (m.capture === 'part') kept.add(m.files);
       else if (m.capture === 'done') end({ files: m.files, notes: m.notes });
       else if (m.capture === 'failed') end({ files: [], notes: [], why: m.why });
@@ -116,6 +119,8 @@ export function addCaptureControls(k: OuterKit): void {
     if (!ids.length) { status.textContent = 'Tick at least one size in the bar.'; return; }
     if (sel.none && sel.what !== 'cases') { status.textContent = 'Tick at least one talk first.'; return; }
     k.setBusy(true); stop = false; stopAt = -1; deliver.clear(); go.disabled = true;
+    for (const f of form) f.hidden = true;
+    prog.start(ids.map((id) => ({ id, label: `${FRAME_DEVICES[id]!.label} ${FRAME_DEVICES[id]!.w}` })));
     const at = new Date(), enc = new TextEncoder(), notes: string[] = [], speed = k.speed() > 1 ? k.speed() : 20;
     const zipName = captureZipName(commitOf(import.meta.env.VITE_BUILD) || 'local', ids, at);
     const takenWords = sel.what === 'cases' ? 'every history case, played' : sel.what === 'both' ? `${sel.words}, and every history case played` : sel.words;
@@ -124,14 +129,16 @@ export function addCaptureControls(k: OuterKit): void {
     try {
       // every size at once, side by side in the room (a frame is its own page: its own clock, its own GPU canvas; a Mac holds well over six). Each size's pictures wait for its
       // own frames, so the sizes slow one another a little and the whole run is about as long as the slowest.
-      lines.clear(); room.textContent = '';
+      room.textContent = '';
       const done = await Promise.all(ids.map(async (id) => {
-        say(id, `${FRAME_DEVICES[id]!.label}: loading the app…`);
+        say(id, 'Loading the app');
         let r = await one(id, sel, speed, 0, ids.length);
         // a frame that could not fetch a part of the app (a deploy landed while it started) is started again, up to twice, on a fresh address
-        for (let again = 1; r.why && /module script|dynamically imported|Load failed|Failed to fetch/i.test(r.why) && again <= 2 && !stop; again++) { say(id, `${FRAME_DEVICES[id]!.label}: a part of the app would not load; trying again (${again} of 2)…`); r = await one(id, sel, speed, again, ids.length); }
+        for (let again = 1; r.why && /module script|dynamically imported|Load failed|Failed to fetch/i.test(r.why) && again <= 2 && !stop; again++) { prog.restart(id, `A part of the app would not load; trying again (${again} of 2)`); r = await one(id, sel, speed, again, ids.length); }
+        prog.ended(id, r.why, stop);
         return { id, r };
       }));
+      prog.finish(stop);
       const manifests: Record<string, Manifest> = {};
       for (const { id, r } of done) {
         if (r.why) notes.push(`${FRAME_DEVICES[id]!.label}: ${r.why}`);
@@ -165,7 +172,7 @@ export function addCaptureControls(k: OuterKit): void {
       // (no zip is made here: the delivery makes each from storage when it is saved, so the page never holds the whole of it)
       deliver.offer(sess, zipName, at, () => { void sess.saved(); });
     } catch (e) { status.textContent = `Capture failed: ${String((e as Error)?.message ?? e)}`; }
-    finally { k.setBusy(false); go.disabled = false; }
+    finally { k.setBusy(false); go.disabled = false; prog.stop(); for (const f of form) f.hidden = false; }
   }
   const buildOf = () => commitOf(import.meta.env.VITE_BUILD) || 'local';
   if (flagValue('audit') === 'frames' && flagValue('capture') === '1') clock.after(() => { void run(); }, 600);   // (an address that asks for it starts it)

@@ -43,7 +43,10 @@ export function sizesOf(v: string | null): string[] {
 const CSS = `html,body{margin:0;height:100%}body{font:500 14px/1.4 system-ui,-apple-system,sans-serif;background:#f2f1ee;color:#1b1b1d;display:flex;flex-direction:column}
 @media(prefers-color-scheme:dark){body{background:#141416;color:#efefef}.ao-bar{background:#1c1c20!important}}
 .ao-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 14px;background:#faf9f7;border-bottom:1px solid rgba(0,0,0,.18)}
-.ao-bar button{font:inherit;font-weight:600;color:inherit;min-height:34px;padding:0 12px;border-radius:9px;border:1px solid rgba(0,0,0,.3);background:transparent}
+.ao-bar button{font:inherit;font-weight:600;color:inherit;min-height:34px;padding:0 14px;border-radius:6px;border:1px solid color-mix(in srgb,currentColor 40%,transparent);
+background:color-mix(in srgb,currentColor 7%,transparent);box-shadow:0 1px 0 color-mix(in srgb,currentColor 26%,transparent);transition:background-color .15s ease,transform .1s ease}
+.ao-bar button:hover:not(:disabled){background:color-mix(in srgb,currentColor 13%,transparent)}.ao-bar button:active:not(:disabled){transform:translateY(1px);box-shadow:none}
+.ao-bar button.ao-primary{background:#408cff;border-color:#408cff;color:#fff}.ao-bar button.ao-primary:hover:not(:disabled){background:#2f7bf0}
 .ao-bar label{display:inline-flex;gap:4px;align-items:center}.ao-bar button:disabled{opacity:.45}
 .ao-note{flex:1 1 100%;color:#5b5a57}.ao-bar[data-mode=capture] .ao-test,.ao-bar[data-mode=test] .ao-cap{display:none!important}
 .ao-main{flex:1;min-height:0;display:flex}.ao-room{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden}

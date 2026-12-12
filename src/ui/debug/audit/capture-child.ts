@@ -10,10 +10,13 @@ import { parseCases, whatOf } from './capture-cases-plan.ts';
 import { splitKeys } from '../promo/slides.ts';
 import { promoRatio, preparePromo } from './promo-prep.ts';
 import { clock } from '../../../clock/frame.ts';
+import type { CaptureDetail } from './capture-progress.ts';
 
 export type CaptureMsg =
   | { capture: 'hello' }
   | { capture: 'progress'; text: string; n: number; total: number }
+  /** one slide's phase or end (the snapshot method only): the progress panel's slide, phase and counts */
+  | { capture: 'detail'; d: CaptureDetail }
   /** a talk's (or a case's) finished files, sent as it ends: the outer page keeps them if the frame never says `done` */
   | { capture: 'part'; files: { name: string; data: Uint8Array }[] }
   | { capture: 'done'; files: { name: string; data: Uint8Array }[]; notes: string[]; shots: number; secs: number; stopped: boolean; speed: number }
@@ -78,6 +81,7 @@ export function mountCaptureChild(): void {
           decks: decks.length ? new Set(decks) : null, pick, speed: speed > 1 ? speed : undefined, promo: ratio ? { ratio } : undefined,
           status: (s) => { text = s; }, stop: () => stop,
           progress: (n, total) => post({ capture: 'progress', text, n, total }),
+          detail: (d) => post({ capture: 'detail', d }),
           release: true, fast: flagValue('fast') !== '0', method: flagValue('method') === 'snapshot' ? 'snapshot' : undefined,
           partial: (fs) => { for (const f of fs) sent.add(f.name); post({ capture: 'part', files: fs.map((f) => ({ name: f.name, data: f.data })) }); },
         });

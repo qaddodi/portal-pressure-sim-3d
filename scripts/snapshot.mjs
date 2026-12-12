@@ -288,9 +288,26 @@ function writeReports(dir, run, recs, repeats, rows) {
 }
 const THUMB = { thumb: () => '' };
 
+async function talkSet(o) {
+  const d = await loadBuiltin(o.talk);
+  if (!d) throw new Error(`no talk ${o.talk}`);
+  const slides = stopsOf(d).flatMap((st) => (st.kind === 'slide' ? [st.slide.id] : [])), from = (o.from ?? 1) - 1, n = o.count ?? 25;
+  const pick = slides.slice(from, from + n);
+  const entries = [];
+  for (let p = 1; p <= (o.passes ?? 1); p++) {
+    for (const [i, s] of pick.entries()) {
+      entries.push({ target: { kind: 'slide', id: `${o.talk}-${from + i + 1}-${s}${p > 1 ? `-pass${p}` : ''}`, deck: o.talk, slide: s, beat: 'rest', hides: [], look: 'light', chevrons: false } });
+    }
+  }
+  return { id: `talk-${o.talk}`, title: `${o.talk}: slides ${from + 1} to ${from + pick.length}, ${o.passes ?? 1} pass(es)`, entries };
+}
+
 async function main() {
   const o = parseArgs(process.argv.slice(2));
-  const set0 = setOf(o.set), dev = deviceOf(o.device);
+  // (--talk <deck> [--from k] [--count n] [--passes p]: that talk's slides k..k+n-1 in order, each at rest, the whole run p times on the one page: the warm throughput of a talk,
+  //  the first pass's first slide being the cold one)
+  const set0 = o.talk ? await talkSet(o) : setOf(o.set), dev = deviceOf(o.device);
+  if (o.talk) o.set = `talk-${o.talk}`;
   // (--only <id>: one target of the set, taken once, no second try on a fresh page)
   const set = o.only ? { ...set0, entries: set0.entries.filter((e) => e.target.id === o.only).map((e) => ({ ...e, sameAs: undefined })) } : set0;
   if (o.only && !set.entries.length) throw new Error(`no target ${o.only} in the set ${o.set}`);
@@ -335,8 +352,8 @@ async function main() {
     if (decksOpened.length) {
       const tw = t();
       const open = entries.find((e) => e.target.kind === 'slide')?.target.deck;
-      await P.page.evaluate(([d, o]) => window.__snapshot.warm?.(d, o), [decksOpened, open]);
-      say(`talks read in as part of page start: ${decksOpened.join(', ')}; ${open} opened; ${Math.round(t() - tw)} ms`);
+      const made = await P.page.evaluate(([d, o]) => window.__snapshot.warm?.(d, o), [decksOpened, open]);
+      say(`talks read in as part of page start: ${decksOpened.join(', ')}; ${open} opened${made ? `; ${made}` : ''}; ${Math.round(t() - tw)} ms`);
     }
     say(`page up in ${Math.round(P.bootMs)} ms (load ${Math.round(P.marks.loadMs)}, api ${Math.round(P.marks.apiMs)}, ready ${Math.round(P.marks.readyMs)}) · ${P.env.renderer} · drawing buffer ${P.env.facts.canvasW} x ${P.env.facts.canvasH} (css ${P.env.facts.cssW} x ${P.env.facts.cssH}, dpr ${P.env.facts.dpr})`);
     const run = { id: runId, set: o.set, device: o.device, viewport: { w: dev.w, h: dev.h, dpr: dev.dpr }, commit, browser: browser.version(), sandbox, renderer: P.env.renderer, facts: P.env.facts, base, serverMs: ms1(serverMs), bootMs: ms1(P.bootMs), marks: P.marks, startedAt: new Date().toISOString() };
@@ -344,7 +361,7 @@ async function main() {
     // the set, once; a target that failed is taken once more on a fresh page, and both attempts stay in the report (the first is quarantined, never replaced)
     let recs = await runSet(P, entries, o, dir, method);
     for (const [i, r] of recs.entries()) {
-      if (r.ok || (r.unsupported && r.expected) || o.only) continue;
+      if (r.ok || (r.unsupported && r.expected) || o.only || o.talk) continue;
       say(`${r.id} failed once (${r.code}); a fresh page, one more try`);
       r.quarantined = true;
       await P.ctx.close().catch(() => undefined);
@@ -353,6 +370,15 @@ async function main() {
       again.attempt = 2; again.firstAttempt = { reason: r.reason, code: r.code, timings: r.timings };
       recs[i] = again;
       say(`${again.id}: ${again.ok ? 'ok on the second page' : `FAILED again (${again.reason})`}`);
+    }
+    // (a talk run: each pass's prepare times, taken slides only, and what was not taken)
+    if (o.talk) {
+      for (let p = 1; p <= (o.passes ?? 1); p++) {
+        const mine = recs.filter((r) => (p === 1 ? !/-pass\d+$/.test(r.id) : r.id.endsWith(`-pass${p}`)));
+        const ms = mine.filter((r) => r.ok).map((r) => r.timings.prepareMs).sort((a, b) => a - b), q = (k) => ms[Math.min(ms.length - 1, Math.floor(k * ms.length))];
+        say(`pass ${p}: ${ms.length} of ${mine.length} taken; prepare median ${q(0.5)} ms, p90 ${q(0.9)} ms, fastest ${ms[0]} ms, slowest ${ms.at(-1)} ms`
+          + `${mine.some((r) => !r.ok) ? `; not taken: ${mine.filter((r) => !r.ok).map((r) => `${r.id} (${r.code ?? r.reason})`).join(', ')}` : ''}`);
+      }
     }
     const repeats = [];
     for (const e of entries) if (e.sameAs) repeats.push(repeatCheck(dir, recs.find((r) => r.id === e.sameAs), recs.find((r) => r.id === e.target.id)));

@@ -36,6 +36,10 @@ export function parseArgs(argv) {
     else if (a === '--cap-ms') o.shotCapMs = Math.max(1, Number(next()) || 1000);
     else if (a === '--profile') o.profile = true;
     else if (a === '--trace') o.trace = true;
+    else if (a === '--talk') o.talk = next();
+    else if (a === '--count') o.count = Math.max(1, Math.floor(Number(next())) || 25);
+    else if (a === '--from') o.from = Math.max(1, Math.floor(Number(next())) || 1);
+    else if (a === '--passes') o.passes = Math.max(1, Math.min(5, Math.floor(Number(next())) || 1));
     else if (a === '--') continue;
     else throw new Error(`unknown option ${a}`);
   }

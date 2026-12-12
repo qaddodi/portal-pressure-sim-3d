@@ -76,7 +76,8 @@ export interface SnapshotApi {
   trace(): string[];
   /** part of page start: the talks a run will open are read in (their code and words fetched once) and `open`, the first, is opened, so no slide's own time holds a talk's first
    *  load; the figure's drawing is then held for the requests' commits. Optional for older pages. */
-  warm?(decks: string[], open?: string): Promise<void>;
+  /** Page start: the talks read in, the first opened, the dive's parts made when a talk has one; says what it made. */
+  warm?(decks: string[], open?: string): Promise<string | void>;
 }
 
 export interface Facts { build: string; canvasW: number; canvasH: number; cssW: number; cssH: number; dpr: number; lite: boolean; blur: boolean; look: string; view: string; preset: string }

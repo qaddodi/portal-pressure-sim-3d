@@ -13,7 +13,8 @@ import { useUi } from '../../ui-store.ts';
 import { useSettings } from '../../../state/settings.ts';
 import { talkOn } from '../../../state/deck.ts';
 import { leaveTalk } from '../../shell/talk.ts';
-import { clock } from '../../../clock/frame.ts';
+import { clock, type TimerId } from '../../../clock/frame.ts';
+import type { Phase } from './capture-progress.ts';
 import { figureShot } from '../../../scene/figure-shot.ts';
 import { flagValue, searchNow } from '../flags.ts';
 import { LOOK_IDS } from '../../../looks/looks.ts';
@@ -33,7 +34,7 @@ import { patients } from '../../talk/deck-model.ts';
 import { setStaticApply } from '../../../debug/snapshot/static/apply-pos.ts';
 import { createShotPools, fixedShotSize } from '../../../debug/snapshot/static/framebuffer.ts';
 import { planFast, runFast, targetId, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
-  type FastDeck, type FastDeps, type FastRow, type RunSteps } from './capture-fast-plan.ts';
+  type FastDeck, type FastDeps, type FastItem, type FastRow, type RunSteps } from './capture-fast-plan.ts';
 import type { Ledger } from '../../../clock/ledger.ts';
 import type { AllUi, AllResult } from './capture-all.ts';
 
@@ -101,6 +102,19 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   // (a talk's contact sheet and its files written to storage run behind the next talk's pictures, one after another: they are never waited for in the loop, only at the end)
   let stopped = false, shape = { w: 0, h: 0 }, done = 0, behind: Promise<void> = Promise.resolve();
   const say = (text: string): void => { ui.status(text); curtain.say(text); };
+  // (what the slide waits on, told to the progress panel as each step begins; while the page sets the slide up, the host's own phases say when the model is in and the page is settling: read four
+  //  times a second from the real-time clock, never in the capture's own steps)
+  let phaseTimer: TimerId | null = null;
+  const stopPhasePoll = (): void => { if (phaseTimer !== null) { clock.cancel(phaseTimer); phaseTimer = null; } };
+  const announce = (phase: Phase, it: FastItem, i: number, of: number): void => {
+    stopPhasePoll();
+    if (!ui.detail) return;
+    const send = (p: Phase): void => { ui.detail!({ kind: 'phase', phase: p, i, of, deck: it.deckTitle, n: it.n, title: it.title }); };
+    send(phase);
+    if (phase !== 'model') return;
+    let shown: Phase = 'model';
+    phaseTimer = clock.every(() => { const now: Phase = api.stats().phases.ui !== undefined ? 'settle' : 'model'; if (now !== shown) { shown = now; send(now); } }, 250, 'capture-phase');
+  };
   try {
     // (the live view is not drawn from here on, not even while the first talk opens: only each picture's own draw)
     clock.setDrawing(false);
@@ -114,6 +128,13 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
       const thumbs: { n: string; title: string; img: HTMLCanvasElement }[] = [];
       const deps: FastDeps<Shot> = {
         api, look, now: () => clock.nowReal(), stop: ui.stop, status: say, progress: (n) => { ui.progress(done + n, items.length); }, meter,
+        phase: (phase, it, i, of) => announce(phase, it, i, of),
+        row: (row, it, i, of) => {
+          stopPhasePoll();
+          ui.detail?.({
+            kind: 'slide', i, of, deck: it.deckTitle, n: it.n, title: it.title, status: row.status, code: row.code, tries: row.tries, ms: row.totalMs, setupMs: row.prepareMs, pictureMs: row.drawMs,
+          });
+        },
         shoot: () => drawShot({ ratio, thumb: true, fast: true, finish: flagValue('finish', searchNow()) === '1', ...(pools ? { pools } : {}) }),
         shotMs: (shot) => ({ ...(shot.ms ?? {}) }),
         taken: (it, shot, ticket, row) => {
@@ -158,11 +179,14 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
       if (res.stopped) { stopped = true; break; }
     }
     t = lap('slides', slides0);
+    stopPhasePoll();
+    ui.detail?.({ kind: 'phase', phase: 'files', i: 0, of: 0, deck: '', n: '', title: '' });
     say('Writing the files…');
     await behind;
     await Promise.all(encoding);
     t = lap('contact_sheets_and_files', t);
   } finally {
+    stopPhasePoll();
     // (the screen is the app again: the talk left or put back, the drawing allowed, one frame asked for, the clock's ledger as it was)
     clock.setLedger(prevLedger);
     if (useStatic) { setStaticLayout(false); setStaticApply(false); setCaptureStill(false); setModelBank(false); pools?.page.release(); }
