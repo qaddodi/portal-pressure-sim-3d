@@ -57,9 +57,14 @@ export function talkHistory(env: TalkHistoryEnv, api: TalkHistoryApi): { sync():
   return { sync, off };
 }
 
+/** A page inside another page (the audit's frames, an embed). Its history entries are the parent's too: one joint history, so a frame's `history.back()` takes off the newest entry of ANY frame and
+ *  that frame's popstate went Back one slide (12 Dec, audit with 5 sizes at once: six capture slides were moved one back by a neighbour frame's talk ending).
+ *  A frame has no browser edge swipe to serve. */
+export const inFrame = (w: { self: unknown; top: unknown }): boolean => { try { return w.self !== w.top; } catch { return true; } };
+
 /** The talk's one entry, wired to the page (Shell.tsx, once): kept light, so the boot does not load the talk's own code (talk.ts) for it. Returns the remover. */
 export function wireTalkHistory(): () => void {
-  if (typeof window === 'undefined' || typeof history === 'undefined') return () => {};
+  if (typeof window === 'undefined' || typeof history === 'undefined' || inFrame(window)) return () => {};
   const h = talkHistory(
     { history, listen: (f) => { window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f); }, href: () => location.href },
     { on: talkOn, back: () => { useUi.getState().move('back'); }, clean: cleanAddress },

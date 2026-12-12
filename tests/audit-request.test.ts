@@ -136,7 +136,7 @@ test('which test files run: a feature runs its own, a talk request runs the numb
 });
 
 // (12 Dec: one link repeats a run, `?audit=here&pick=random:25@1796237565`; a list of slides in `pick` is the same as a request of slides)
-import { lineFromPick, lineFromSearch } from '../src/ui/debug/request/address.ts';
+import { lineFromPick, lineFromSearch, REGRESSION_PICK } from '../src/ui/debug/request/address.ts';
 test('pick in the address is a request line', () => {
   assert.equal(lineFromPick('random:5@1798303506'), 'random:5@1798303506');
   assert.equal(lineFromPick('hvpg:10,outflow:3'), 'slide:hvpg:10+slide:outflow:3');
@@ -144,4 +144,22 @@ test('pick in the address is a request line', () => {
   assert.equal(lineFromPick(null), null);
   assert.equal(lineFromSearch('?audit=here&pick=random:5@1798303506'), 'random:5@1798303506');
   assert.equal(lineFromSearch('?audit=here&req=random:10@4471&pick=hvpg:3'), 'random:10@4471');
+});
+
+test('the regression pick names the slides that failed a capture, and each exists', async () => {
+  const { SLIDE_COUNTS: counts } = await import('../src/decks/slide-counts.generated.ts');
+  const line = lineFromPick('regression');
+  assert.equal(line, REGRESSION_PICK.split(',').map((k) => `slide:${k}`).join('+'));
+  for (const k of REGRESSION_PICK.split(',')) {
+    const [deck, n] = k.split(':');
+    assert.ok(Number(n) >= 1 && Number(n) <= (counts as Record<string, number>)[deck!]!, `${k} is a slide of ${deck}`);
+  }
+});
+
+test('a frame keeps no history entry of its own: the joint history is the parent page\'s (stale Back in the audit\'s frames)', async () => {
+  const { inFrame } = await import('../src/ui/shell/talk-history.ts');
+  const top = {};
+  assert.equal(inFrame({ self: top, top }), false);
+  assert.equal(inFrame({ self: {}, top }), true);
+  assert.equal(inFrame({ get self(): unknown { throw new Error('cross-origin'); }, top }), true);
 });
