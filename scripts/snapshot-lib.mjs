@@ -32,6 +32,8 @@ export function parseArgs(argv) {
     else if (a === '--dpr') o.dpr = Math.max(1, Math.min(3, Number(next()) || 1));
     else if (a === '--micro-cap') o.microCapMs = Math.max(60, Number(next()) || 1020) * 1000;
     else if (a === '--shot-cap') o.shotCapMs = Math.max(10, Number(next()) || 120) * 1000;
+    else if (a === '--only') o.only = next();
+    else if (a === '--cap-ms') o.shotCapMs = Math.max(1, Number(next()) || 1000);
     else if (a === '--') continue;
     else throw new Error(`unknown option ${a}`);
   }

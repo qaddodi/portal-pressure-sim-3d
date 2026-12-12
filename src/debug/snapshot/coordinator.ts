@@ -37,6 +37,8 @@ export interface Host {
   /** wait a short real moment and say whether the figure drew in it (a late label or a panel that moved the camera draws again) */
   quiet(r: Req): Promise<boolean>;
   draws(): number;
+  /** a line in the page's own log as each phase starts and ends (a run stopped by the runner's cap reads where the time went). Optional. */
+  mark?(line: string): void;
   keys(): Keys;
   facts(): Facts;
 }
@@ -61,8 +63,11 @@ export function createCoordinator(host: Host, limits: Limits = DEFAULT_LIMITS) {
     const t0 = host.now(), limit = (target && host.deadline?.(target, limitOf)) || limits.phaseMs[limitOf];
     let cancel = (): void => {};
     const timeout = new Promise<never>((_, no) => { cancel = host.after(limit, () => { no(new SnapshotError('timeout', limitOf, `${name} took longer than ${limit} ms`)); }); });
+    host.mark?.(`${name} start`);
     try { return await Promise.race([run(), timeout]); }
-    finally { cancel(); stat.phases[name] = Math.round(((stat.phases[name] ?? 0) * (name === 'settle' || name === 'commit' || name === 'quiet' ? 1 : 0) + (host.now() - t0)) * 10) / 10; }
+    finally {
+      cancel(); host.mark?.(`${name} end, ${Math.round(host.now() - t0)} ms`);
+      stat.phases[name] = Math.round(((stat.phases[name] ?? 0) * (name === 'settle' || name === 'commit' || name === 'quiet' ? 1 : 0) + (host.now() - t0)) * 10) / 10; }
   }
 
   async function prepare(target: Target): Promise<Ticket> {

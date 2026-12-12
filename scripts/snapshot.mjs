@@ -29,9 +29,12 @@ const PHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWe
 const PAD_UA = 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 
 /** The runner's own watchdog: a page that does not answer in `ms` is closed (a Promise.race alone would leave the late work running) and the step fails by name. */
-export async function guarded(page, ms, label, fn) {
+export async function guarded(page, ms, label, fn, last) {
   let timer;
-  const dead = new Promise((_, no) => { timer = setTimeout(() => { page.close({ runBeforeUnload: false }).catch(() => undefined); no(new Error(`${label}: no answer in ${Math.round(ms / 1000)} s, the page was discarded`)); }, ms); });
+  // (`last`: what to read from the page before it is discarded, at most 2 s: the page's own log of where the time went)
+  const end = async () => { if (last) await Promise.race([last().catch(() => undefined), new Promise((ok) => setTimeout(ok, 2000))]); };
+  const said = ms < 10000 ? `${ms} ms` : `${Math.round(ms / 1000)} s`;
+  const dead = new Promise((_, no) => { timer = setTimeout(() => { end().finally(() => { page.close({ runBeforeUnload: false }).catch(() => undefined); no(new Error(`${label}: no answer in ${said}, the page was discarded`)); }); }, ms); });
   try { return await Promise.race([fn(), dead]); } finally { clearTimeout(timer); }
 }
 
@@ -106,12 +109,15 @@ export async function takeShot(P, target, o, dir, method) {
   const cap = target?.kind === 'micro' ? Math.max(o.shotCapMs, o.microCapMs) : o.shotCapMs;
   const ticker = target?.kind === 'micro' ? setInterval(() => { P.page.evaluate(() => window.__snapshot.trace().at(-1)).then((l) => say(`${id}: ${l ?? 'waiting'}`)).catch(() => undefined); }, 30000) : null;
   // (a page that does not answer is closed by the watchdog and the shot is a named failure, never a hang)
-  const prep = await guarded(P.page, cap, `prepare ${id}`, () => call(P.page, (x) => window.__snapshot.prepare(x), target))
+  let lastTrace = null;
+  const readLast = async () => { lastTrace = await P.page.evaluate(() => ({ trace: window.__snapshot.trace(), stats: window.__snapshot.stats() })); };
+  const prep = await guarded(P.page, cap, `prepare ${id}`, () => call(P.page, (x) => window.__snapshot.prepare(x), target), readLast)
     .catch((e) => ({ ok: false, code: 'runner-timeout', phase: 'runner', message: String(e.message ?? e) })).finally(() => clearInterval(ticker));
   rec.timings.prepareMs = ms1(t() - tp);
   // (the figure draws the prepare cost: each is half a second to a second and a half on the software renderer)
   rec.sceneDraws = ((await call(P.page, () => window.__snapshot.stats()).catch(() => null))?.v?.draws ?? s0.draws) - s0.draws;
-  rec.trace = await P.page.evaluate(() => window.__snapshot.trace()).catch(() => []);
+  rec.trace = await P.page.evaluate(() => window.__snapshot.trace()).catch(() => lastTrace?.trace ?? []);
+  if (lastTrace) rec.phasesAtStop = lastTrace.stats?.phases;
   if (!prep.ok) { rec.reason = `${prep.code} in ${prep.phase || 'page'}: ${prep.message}`; rec.code = prep.code; return rec; }
   const ticket = rec.ticket = prep.v;
   rec.phases = (await call(P.page, () => window.__snapshot.stats())).v.phases;
@@ -220,7 +226,10 @@ const THUMB = { thumb: () => '' };
 
 async function main() {
   const o = parseArgs(process.argv.slice(2));
-  const set = setOf(o.set), dev = deviceOf(o.device);
+  const set0 = setOf(o.set), dev = deviceOf(o.device);
+  // (--only <id>: one target of the set, taken once, no second try on a fresh page)
+  const set = o.only ? { ...set0, entries: set0.entries.filter((e) => e.target.id === o.only).map((e) => ({ ...e, sameAs: undefined })) } : set0;
+  if (o.only && !set.entries.length) throw new Error(`no target ${o.only} in the set ${o.set}`);
   // (a high pixel ratio pass: the same screen at 2x or 3x, which the figure draws at in full: a drawing buffer of that many pixels each way)
   if (o.dpr) { dev.dpr = o.dpr; dev.id = `${dev.id}-dpr${o.dpr}`; }
   // (a bad manifest stops here, before any browser: the talks the slide targets name are loaded here, in Node, so a wrong talk, slide or beat is refused by name)
@@ -257,13 +266,20 @@ async function main() {
   try {
     say(`browser ${browser.version()} · ${dev.w} x ${dev.h} at ${dev.dpr}x · set ${o.set} · build ${commit} · sandbox ${sandbox ? 'on' : 'off'}`);
     let P = await openPage(browser, base, dev, entries[0].target, o);
+    // (page start: the set's talks read in once, so a slide's time is the slide's, not its talk's first fetch: the 12 Dec run spent 2.9 s of circ-ladder there)
+    const decksOpened = [...new Set(entries.map((e) => e.target).filter((x) => x.kind === 'slide').map((x) => x.deck))];
+    if (decksOpened.length) {
+      const tw = t();
+      await P.page.evaluate((d) => window.__snapshot.warm?.(d), decksOpened);
+      say(`talks read in as part of page start: ${decksOpened.join(', ')} in ${Math.round(t() - tw)} ms`);
+    }
     say(`page up in ${Math.round(P.bootMs)} ms (load ${Math.round(P.marks.loadMs)}, api ${Math.round(P.marks.apiMs)}, ready ${Math.round(P.marks.readyMs)}) · ${P.env.renderer} · drawing buffer ${P.env.facts.canvasW} x ${P.env.facts.canvasH} (css ${P.env.facts.cssW} x ${P.env.facts.cssH}, dpr ${P.env.facts.dpr})`);
     const run = { id: runId, set: o.set, device: o.device, viewport: { w: dev.w, h: dev.h, dpr: dev.dpr }, commit, browser: browser.version(), sandbox, renderer: P.env.renderer, facts: P.env.facts, base, serverMs: ms1(serverMs), bootMs: ms1(P.bootMs), marks: P.marks, startedAt: new Date().toISOString() };
     const method = 'playwright';
     // the set, once; a target that failed is taken once more on a fresh page, and both attempts stay in the report (the first is quarantined, never replaced)
     let recs = await runSet(P, entries, o, dir, method);
     for (const [i, r] of recs.entries()) {
-      if (r.ok || (r.unsupported && r.expected)) continue;
+      if (r.ok || (r.unsupported && r.expected) || o.only) continue;
       say(`${r.id} failed once (${r.code}); a fresh page, one more try`);
       r.quarantined = true;
       await P.ctx.close().catch(() => undefined);

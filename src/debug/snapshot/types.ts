@@ -74,6 +74,8 @@ export interface SnapshotApi {
   stats(): Stats;
   /** what the last request did and saw, one line each with the page's time: the runner keeps it with a failure */
   trace(): string[];
+  /** part of page start: the talks a run will open are read in (their code and words fetched once), so no slide's own time holds a talk's first load. Optional for older pages. */
+  warm?(decks: string[]): Promise<void>;
 }
 
 export interface Facts { build: string; canvasW: number; canvasH: number; cssW: number; cssH: number; dpr: number; lite: boolean; blur: boolean; look: string; view: string; preset: string }

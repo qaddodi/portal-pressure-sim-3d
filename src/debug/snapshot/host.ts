@@ -60,8 +60,10 @@ export function createAppHost(): Host {
     now: () => clock.nowReal(),
     after: afterReal,
     draws: () => lookCapture.draws,
+    // (the request's log begins as its first phase does: the talk's own load in `accept` is in it)
+    mark: (line) => { if (line === 'reset start') traceStart(); note(line); },
 
-    async accept(t) { if (isSlide(t)) await acceptSlide(t); },
+    async accept(t) { if (isSlide(t)) { await acceptSlide(t); note('slide accepted (its talk loaded)'); } },
 
     async finish(t, r) { needContext('commit'); if (isMicro(t)) finishMicro(t); return isSlide(t) ? finishSlide(t, r) : undefined; },
 
@@ -78,7 +80,6 @@ export function createAppHost(): Host {
       // Everything the target does not ask for is closed through the app's own actions. The view is NOT sent home here: the ui phase goes straight to the target's.
       // the background slot stays shut while this request owns the page (a job that builds the lobule draws frames of an unchanged picture, for minutes on a software renderer);
       // a talk's slide opens its own parts through that slot, so for a slide it is shut once the slide is up (the ui phase)
-      traceStart();
       current = t;
       tapEngine();
       // (the micro views make their parts and plates over many frames that the view needs drawn: their drawing is not held back)

@@ -9,7 +9,7 @@ import { loadBuiltin } from '../../decks/registry.ts';
 import { stopsOf } from '../../ui/deck/presenter-machine.ts';
 import { sleep, deckKit } from '../../ui/debug/audit/capture-settle.ts';
 import { needsBackJump } from '../../ui/debug/audit/capture-jump.ts';
-import { pausedForSure, stillNow, untilReal, cardsTurn } from './host-lib.ts';
+import { pausedForSure, stillNow, untilReal, cardsTurn, note } from './host-lib.ts';
 import { pinModel } from './host-pin.ts';
 import { MOVING_TOOLS } from './targets.ts';
 import { SnapshotError, type SlideTarget, type Ticket } from './types.ts';
@@ -58,6 +58,7 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
     await untilReal(r, () => talkUp(deck.id) && !document.documentElement.classList.contains('pz-covered'), 90000);
     if (!r.live()) return;
     if (!talkUp(deck.id)) throw new SnapshotError('talk-not-up', 'model', `the talk ${deck.id} showed no card in 90 s`);
+    note('talk up');
   }
   const ui = useUi.getState;
   // a slide that opens on its case or question card is met there by a jump forward, on the slide itself by a jump back
@@ -75,7 +76,9 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
     await turned;
   }
   if (!r.live()) return;
+  note('at the slide');
   await still(r)();
+  note('still');
   // the beats: Next and Back as a person presses them, each waited for
   for (let n = 0; n < 40 && r.live() && wantBeat !== null && ui().pos.stop === stop && ui().pos.beat !== wantBeat; n++) {
     const turned = cardsTurn(r);
@@ -91,6 +94,7 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   // (the model's moment: the slide's saved state put back exactly, paused, so a slide taken twice is of the same moment, host-pin.ts. Put back at once: the eased change to it (a
   //  morph, 1 to 2.5 s of the engine's own time) is not waited for, the state it ends on is restored. With nothing saved, a procedure's change or a morph is waited for to its end.)
   await pinModel(r);
+  note('pinned');
   if (!r.live()) return;
   await pausedForSure(r, 60000);
 }
