@@ -6,9 +6,18 @@ import { flagValue } from '../flags.ts';
 import { parseRequest, type Request } from './grammar.ts';
 import { resolveRequest, type Scope, type World } from './resolve.ts';
 
+/** `&pick=` as a request line: `random:25@1796237565` is itself one; a list of slides `hvpg:3,outflow:5` is `slide:hvpg:3+slide:outflow:5`. Anything else is no request (null). */
+export function lineFromPick(pick: string | null): string | null {
+  if (!pick) return null;
+  const v = pick.trim();
+  if (/^random:\d+@\d+(\/deck)?$/.test(v)) return v;
+  const keys = v.split(',').map((x) => x.trim()).filter((x) => /^[\w-]+:\d+$/.test(x));
+  return keys.length ? keys.map((k) => `slide:${k}`).join('+') : null;
+}
+
 /** The request line an address carries, normalised, or null when it carries none. */
 export function lineFromSearch(search: string): string | null {
-  const v = flagValue('req', search);
+  const v = flagValue('req', search) ?? lineFromPick(flagValue('pick', search));
   if (v === null) return null;
   const words = v.trim().split(/\s+/).filter(Boolean);
   const isOption = (w: string) => /^[a-z]+=/.test(w) && !w.slice(0, w.indexOf('=')).includes(':');

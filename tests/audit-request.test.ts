@@ -134,3 +134,14 @@ test('which test files run: a feature runs its own, a talk request runs the numb
   assert.deepEqual(nodeTestPlan(scope('app checks=types,lint'), all, FAMILIES).files, []);
   assert.equal(new Set(app.files.map((f) => f.file)).size, app.files.length, 'a file runs once');
 });
+
+// (12 Dec: one link repeats a run, `?audit=here&pick=random:25@1796237565`; a list of slides in `pick` is the same as a request of slides)
+import { lineFromPick, lineFromSearch } from '../src/ui/debug/request/address.ts';
+test('pick in the address is a request line', () => {
+  assert.equal(lineFromPick('random:5@1798303506'), 'random:5@1798303506');
+  assert.equal(lineFromPick('hvpg:10,outflow:3'), 'slide:hvpg:10+slide:outflow:3');
+  assert.equal(lineFromPick('nonsense'), null);
+  assert.equal(lineFromPick(null), null);
+  assert.equal(lineFromSearch('?audit=here&pick=random:5@1798303506'), 'random:5@1798303506');
+  assert.equal(lineFromSearch('?audit=here&req=random:10@4471&pick=hvpg:3'), 'random:10@4471');
+});

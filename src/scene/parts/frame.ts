@@ -35,6 +35,8 @@ export const framePart = scenePart<CelScene>()({
   },
   /** The systems that still moved at the last update (ids from `systemIds`, and "change" for a setter's own flag): ?perf names them, so a figure that never rests is found by name. */
   get movingSystems(): readonly string[] { return this.moverIds; },
+  /** What moved in the micro system at the last update, by part (diagnosis, and the snapshot's rest test: `sinus3d` alone is traffic). */
+  microWhy: '' as string,
   makeSystems(): FrameSystem<FrameCtx>[] {
     return [
       { id: 'camera', step: ({ now, dt }) => {
@@ -131,6 +133,8 @@ export const framePart = scenePart<CelScene>()({
         if (live) this.micro!.sinus.holdScale(this.rig.camera.position);
         lap('sinusoid 3d update');
         clock.noteParts('camera', 'scene micro', laps);
+        // (which parts moved, for the snapshot: only the sinusoid's own traffic is no change the picture waits for)
+        this.microWhy = [lob3 && 'lobule3d', det3 && 'detail', sin3 && 'sinus3d', lobMoving && 'lobule', sinMoving && 'sinus', away && 'away'].filter(Boolean).join('+');
         return anyMoving(lob3, det3, sin3, lobMoving, sinMoving, away);
       } },
       { id: 'procedures', step: ({ now }) => {

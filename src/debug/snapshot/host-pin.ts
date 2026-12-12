@@ -24,6 +24,8 @@ let pinned: Snap | null = null;
 /** The page has eased to a saved state since the last pin (a beat's own state), or never pinned one: put back again. */
 export const pinStale = (): boolean => saved !== pinned;
 let after: ToWorker[] = [];
+/** What the page sent that set or dropped the saved state, newest last (the log says it at each pin: which message the moment came from). */
+const sent: string[] = [];
 let tapped: object | null = null;
 /** Counts every message that moves the live model (a saved state, a patient, settings, an action, days, a step, a play):
  *  a body target's own paused load is still the model's moment while it is unchanged. */
@@ -38,8 +40,11 @@ export function tapEngine(): void {
   tapped = c;
   const send = c.send.bind(c);
   c.send = (m: ToWorker): void => {
-    if (m.type === 'morph' || m.type === 'restore') { saved = (m as { snap: Snap }).snap; after = []; moves++; }
-    else if (UNPINS.has(m.type)) { saved = null; after = []; moves++; }
+    if (m.type === 'morph' || m.type === 'restore') {
+      saved = (m as { snap: Snap }).snap; after = []; moves++;
+      sent.push(`${m.type} ${String((m as { ms?: number }).ms ?? '')} at ${Math.round(clock.nowReal())}`);
+    }
+    else if (UNPINS.has(m.type)) { saved = null; after = []; moves++; sent.push(`${m.type} at ${Math.round(clock.nowReal())}`); }
     else if (AFTER.has(m.type)) { after.push(m); moves++; }
     else if (m.type === 'run' && (m as { running?: boolean }).running) moves++;
     send(m);
@@ -60,7 +65,7 @@ export async function pinModel(r: Req): Promise<string> {
   for (const m of after) raw(m);
   raw({ type: 'run', running: false });
   // (the worker answers in the order it works: once this answer is in, the restore has been made; then a frame of it is waited for)
-  note('model moment: restore sent');
+  note(`model moment: restore sent (the page's last sends: ${sent.slice(-4).join(', ') || 'none'})`);
   await c.request({ type: 'perfStats' });
   note('model moment: the worker answered');
   if (!r.live()) return '';

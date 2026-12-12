@@ -1,9 +1,11 @@
 // The snapshot host's steps for a slide of a talk (docs/snapshot.md): the talk is opened the way a link opens it, or walked to by the presenter's own Next and Back, and the picture is
 // taken only once the slide's cards are up, the cover is gone and the figure has reached the slide. Every wait ends on what the app reports. A slide whose instrument is a moving trace
 // (a Doppler, the vital signs, a scope) or whose figure plays days is refused by name: no still of it is true.
-import { pendingWord } from './readiness.ts';
+import { pendingWord, inconsistentReads } from './readiness.ts';
 import { clock } from '../../clock/frame.ts';
 import { useUi } from '../../ui/ui-store.ts';
+import { useEngine } from '../../engine/store.ts';
+import { useStates } from '../../decks/hp/calc.ts';
 import { talkId, talkOn } from '../../state/deck.ts';
 import { startTalk, leaveTalk } from '../../ui/shell/talk.ts';
 import { loadBuiltin } from '../../decks/registry.ts';
@@ -147,6 +149,14 @@ export async function finishSlide(t: SlideTarget, r: Req): Promise<NonNullable<T
   // (a card still saying it is working its numbers out is a slide that is not ready, whatever the page thinks it is waiting for)
   const pending = pendingWord(cards);
   if (pending) throw new SnapshotError('data-pending', 'commit', `a card still says "${pending}": the slide's numbers have not come`);
+  // (one patient, one value: the words and the ladder printing different numbers for the same gradient is a slide that is not in step, whatever the page thinks it is waiting for)
+  const apart = inconsistentReads(cards);
+  if (apart.length) {
+    // (where each number the words print could have come from: the card's readings, the live model's, the slide's own state in the talk's list)
+    const u = useUi.getState(), res = useStates.getState().results[t.deck], got = { cards: u.readings.hvpg, live: useEngine.getState().hvpg, own: res?.[stop - 1]?.fp?.hvpg, states: res?.length ?? 0 };
+    const where = `HVPG at the card ${got.cards}, in the live model ${got.live}, in the slide's own state ${got.own} of ${got.states} states`;
+    throw new SnapshotError('inconsistent', 'commit', `the slide prints two values for one patient: ${apart.join('; ')} (${where})`);
+  }
   for (const h of t.hides) if (text.includes(h.toLowerCase())) throw new SnapshotError('answer-visible', 'commit', `the held-back words "${h}" are on the screen`);
   void r; void clock; void slide;
   return { deck: t.deck, slide: slide.id, stop, beat: p.beat, cards };

@@ -20,6 +20,14 @@ export function randomPick(decks: readonly PickDeck[], n: number, seed: number):
   const take = new Set(all.slice(0, Math.max(0, Math.min(n, all.length))));
   return slideKeys(decks).filter((k) => take.has(k));
 }
+/** `talks` talks drawn at random, and in each two slides that follow one another: the second is a warm slide of its talk, so a run always has warm numbers. In talk order. */
+export function randomPairs(decks: readonly PickDeck[], talks: number, seed: number): string[] {
+  const rnd = seeded(seed), able = decks.filter((d) => d.slides.length >= 2), ids = able.map((_, i) => i);
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [ids[i], ids[j]] = [ids[j]!, ids[i]!]; }
+  const take = new Map<string, number>();
+  for (const i of ids.slice(0, Math.max(0, Math.min(talks, ids.length)))) { const d = able[i]!; take.set(d.id, 1 + Math.floor(rnd() * (d.slides.length - 1))); }
+  return decks.flatMap((d) => (take.has(d.id) ? [stopKey(d.id, take.get(d.id)!), stopKey(d.id, take.get(d.id)! + 1)] : []));
+}
 /** A talk's capture folder: its number among every talk in the registered (deck) order, then its id: `35-shunts`. The number never depends on which talks a run takes or the
  *  order they finished loading in, so the same talk has
  *  the same folder on every device and every run (capture 2274649a: Mac 35-shunts, iPhone 35-two-lesions). An id that is not in the list goes last. Pure; tests/capture-folders.test.ts. */
@@ -53,8 +61,9 @@ export function pickerUi(doc: Document, decks: () => readonly PickDeck[]): { el:
   const el = doc.createElement('div'); el.style.cssText = 'flex:1 1 100%;margin:0 0 4px';
   const cap = doc.createElement('div'); cap.textContent = 'WHICH SLIDES'; cap.style.cssText = 'font-size:12px;font-weight:600;letter-spacing:.04em;opacity:.6;margin:6px 0';
   const seg = doc.createElement('div'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Which slides'); seg.style.cssText = 'display:flex;gap:4px;margin:0 0 10px';
-  const MODES = [['all', 'All'], ['ticked', 'Ticked'], ['5', 'Random 5'], ['10', '10'], ['25', '25']] as const;
-  let which: string = '5';
+  const MODES = [['pairs', '2 a talk'], ['all', 'All'], ['ticked', 'Ticked'], ['5', 'Random 5'], ['10', '10'], ['25', '25']] as const;
+  // (the first choice: four talks, two slides each, so the second slide of every talk is a warm one and a run always has warm numbers)
+  let which: string = 'pairs';
   const segBtns = MODES.map(([v, t]) => {
     const b = doc.createElement('button'); b.type = 'button'; b.textContent = t;
     b.style.cssText = 'flex:1 1 0;min-width:0;min-height:38px;margin:0;padding:0 2px;font-size:13px;border-radius:9px';
@@ -94,6 +103,11 @@ export function pickerUi(doc: Document, decks: () => readonly PickDeck[]): { el:
       const names = allTicked ? 'every talk' : ticked.map((d) => d.title).join(', ');
       if (!ticked.length) return { decks: [], pick: null, words: '', none: true, seed: null };
       if (which === 'all' || which === 'ticked') return { decks: allTicked ? null : ticked.map((d) => d.id), pick: null, words: `every slide of ${names}`, none: false, seed: null };
+      if (which === 'pairs') {
+        const seed = new Date().getTime() % 4294967295, keys = randomPairs(ticked, 4, seed);
+        const words = `two slides a talk, four talks (seed ${seed}; the same slides again: pick=${packPick(keys)}) from ${names}: ${pickWords(keys)}`;
+        return { decks: allTicked ? null : ticked.map((d) => d.id), pick: keys, words, none: false, seed };
+      }
       // (the seed is a printed input: the README says it and how to ask for the same slides again, `random:n@seed` in an audit request; a seed is a whole number under 2^32)
       const seed = new Date().getTime() % 4294967295, keys = randomPick(ticked, Number(which), seed);
       const again = allTicked ? `; the same slides again: random:${which}@${seed}` : '';

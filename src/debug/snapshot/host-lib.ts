@@ -10,6 +10,7 @@ import { arriving, readingsNow, type SettleKit } from '../../ui/debug/audit/capt
 import { speedAnimations } from '../../ui/debug/audit/speed.ts';
 import { setLabelsShare } from '../../scene/labels/ride.ts';
 import { SnapshotError } from './types.ts';
+import { blocksCapture } from './readiness.ts';
 import type { Req } from './coordinator.ts';
 
 export const afterReal = (ms: number, fn: () => void): (() => void) => { const id = clock.afterReal(fn, ms, 'snapshot-deadline'); return () => { clock.cancel(id); }; };
@@ -68,7 +69,13 @@ export async function untilReal(r: Req, cond: () => boolean, ms: number): Promis
 /** Until the clock's loop sleeps (no hold, no ask left), on the clock's own word (onAwake), at most `ms` of real time. */
 export function asleep(r: Req, ms: number, ambientOk = false): Promise<void> {
   // (only ambient motion left, nothing held: a pool's ripple going round never ends and is no state the picture waits for; the static capture draws it as it stands. 400 ms a wait on a phone, 12 Dec)
-  const rests = (): boolean => ambientOk && cel.ambientOnly && clock.stats().holds.length === 0;
+  // (and the sinusoid's own traffic, the one part of the micro scene that never stops: nothing in it is a change the picture waits for. Named by part, not by the loop)
+  const trafficOnly = (): boolean => {
+    const ids = cel.movingSystems;
+    if (!ids.length || !ids.every((id) => id === 'micro' || id === 'disease' || id === 'flow')) return false;
+    return (!ids.includes('micro') || cel.microWhy === 'sinus3d') && (!ids.includes('disease') || cel.ambientOnly);
+  };
+  const rests = (): boolean => ambientOk && (cel.ambientOnly || trafficOnly()) && clock.stats().holds.length === 0;
   return new Promise((ok) => {
     if (!clock.awake || rests()) { ok(); return; }
     // (a wait over 30 ms says what kept the loop up when it began: the next fix is named by the log)
@@ -109,7 +116,11 @@ export function cardsTurn(r: Req, ms = 250): Promise<void> {
 }
 /** How long a still check waits for the page to stop, ms of real time (the runner's 12 s; a request that draws what is there sets it short, `setStillCap`). */
 let stillCapMs = 12000;
-export const setStillCap = (ms: number): void => { stillCapMs = ms > 0 ? ms : 12000; };
+/** How long data that has not come is waited for before the page is called not still, ms of real time. */
+export const DATA_WAIT_MS = 40000;
+// (a short cap is the direct landing's: it is the one that waits for data past the cap, below)
+export const setStillCap = (ms: number): void => { stillCapMs = ms > 0 ? ms : 12000; patient = ms > 0; };
+let patient = false;
 /** The page is still: nothing is arriving (the audit's own list: camera, motion holds, cards leaving, fonts, readings not in, charts, menus, the figure behind the slide) and the cards'
  *  readings are the same at two beats running. Looked at every frame or every few real ms, never on a fixed wait; at most `ms` of real time. Returns '' when still, else what moved. */
 /** The page's running CSS animations and transitions put at the request's speed in this task (`updatePlaybackRate`, speed.ts, takes effect a frame later; a jump in a
@@ -144,7 +155,10 @@ export async function stillNow(r: Req, kit: SettleKit, ms = stillCapMs): Promise
     if (why && why !== was) note(`still check waits: ${why}`);
     calm = why ? 0 : calm + 1;
     if (calm >= 2) return '';
-    if (clock.nowReal() - t0 > ms) return why;
+    // (a cap is for motion. Data that has not come, a camera on its way, a cue saying it is preparing: real work in the page that a retry would only wait for again, so it is waited for to
+    //  DATA_WAIT_MS, not failed at the cap: 12 Dec, a phone's ascites 7 lost 4.5 s to a try that stopped at 1.5 s and was taken again)
+    const took = clock.nowReal() - t0;
+    if (took > ms && !(patient && why && blocksCapture(why) && took < Math.max(ms, DATA_WAIT_MS))) return why;
   }
   return r.live() ? why : 'cancelled';
 }
@@ -211,7 +225,10 @@ export const traceLines = (): string[] => [...trace];
 
 /** What keeps the clock's loop going, named: the holds, the one-frame asks, the scene systems that moved at the last frame and the timers. */
 // (which part of the disease layer reported motion: the next fix is named by the log)
-const diseaseWhy = (): string => (cel.movingSystems.includes('disease') ? ` (disease: ${cel.disease.firstMover || 'unnamed'})` : '');
+const diseaseWhy = (): string => {
+  const ids = cel.movingSystems;
+  return `${ids.includes('disease') ? ` (disease: ${cel.disease.firstMover || 'unnamed'})` : ''}${ids.includes('micro') ? ` (micro: ${cel.microWhy || 'unnamed'})` : ''}`;
+};
 export const awakeWhy = (): string => {
   const st = clock.stats(), list = (a: readonly unknown[]): string => a.map(String).join(', ') || 'none';
   return `the clock is awake (holds: ${list(st.holds)}; asked: ${list(st.asked)}; scene systems moving: ${list(cel.movingSystems)}${diseaseWhy()}; timers: ${list(st.timers)})`;

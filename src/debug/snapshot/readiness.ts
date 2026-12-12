@@ -16,3 +16,43 @@ export const blocksCapture = (why: string): boolean => {
 /** The words a card prints while its numbers are being worked out: a picture carrying one is of a slide that is not ready. */
 export const PENDING_WORDS: readonly string[] = ['Working this out for the patient on screen'];
 export const pendingWord = (text: string): string => PENDING_WORDS.find((w) => text.includes(w)) ?? '';
+
+/** The pressure gradients a slide may print in more than one place (the teaching words and the ladder's own numbers): the same patient has one value of each. Longest name first. */
+export const GRADIENTS: readonly string[] = ['EUS-PPG', 'HVPG', 'PPG'];
+
+/**
+ * The numbers each card prints for each gradient (`[teach] The HVPG is 11.2 ... | [ladder] HVPG 3.2`): a reading is printed with one decimal (11.2), a threshold with none (10),
+ * so only a figure with a decimal counts, within the same sentence.
+ */
+export function gradientReads(cards: string): Map<string, Map<string, Set<number>>> {
+  const out = new Map<string, Map<string, Set<number>>>();
+  // (a word joiner or a no-break space inside a name, "EUS-⁠PPG", is not a break in it)
+  const clean = cards.replace(/[⁠ ​]/g, '');
+  for (const part of clean.split(' | ')) {
+    const m = /^\[([^\]]*)\]\s*([\s\S]*)$/.exec(part);
+    const name = m?.[1] ?? '', body = m?.[2] ?? part;
+    for (const g of GRADIENTS) {
+      const re = new RegExp(`(?<![\\w-])${g.replace('-', '\\-')}[^.?!|]{0,90}?\\s(\\d+\\.\\d)(?!\\d)`, 'g');
+      for (const x of body.matchAll(re)) {
+        const bySection = out.get(g) ?? new Map<string, Set<number>>();
+        const set = bySection.get(name) ?? new Set<number>();
+        set.add(Number(x[1]));
+        bySection.set(name, set); out.set(g, bySection);
+      }
+    }
+  }
+  return out;
+}
+
+/** What disagrees: a gradient that two sections of the slide print, each with one value, and the values differ (by more than a rounding). A section that prints two values of a name (a
+ *  comparison of two patients) is left alone. Empty when the slide is of one patient. HVPG 11 of the 12 Dec run: the words said 11.2, 12.2 and 13.1, the ladder 3.2, 15.0 and 15.7. */
+export function inconsistentReads(cards: string): string[] {
+  const bad: string[] = [];
+  for (const [g, bySection] of gradientReads(cards)) {
+    const ones = [...bySection].filter(([, s]) => s.size === 1).map(([n, s]) => [n, [...s][0]!] as const);
+    if (ones.length < 2) continue;
+    const lo = Math.min(...ones.map(([, v]) => v)), hi = Math.max(...ones.map(([, v]) => v));
+    if (hi - lo > 0.15) bad.push(`${g} is ${ones.map(([n, v]) => `${v} on the ${n || 'card'}`).join(' but ')}`);
+  }
+  return bad;
+}

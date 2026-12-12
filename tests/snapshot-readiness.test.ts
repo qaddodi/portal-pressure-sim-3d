@@ -25,3 +25,17 @@ test('the pending words are the charts\' own wait words', async () => {
   const { PENDING_WORDS } = await import('../src/debug/snapshot/readiness.ts');
   assert.ok(PENDING_WORDS.includes(WAIT_WORDS));
 });
+
+// (12 Dec, his run of c4ccb2f5: HVPG 11 was taken with the words at 11.2, 12.2 and 13.1 and the ladder at 3.2, 15.0 and 15.7)
+import { inconsistentReads } from '../src/debug/snapshot/readiness.ts';
+test('a slide whose words and ladder print different gradients is named', () => {
+  const cards = '[teach] PRESINUSOIDAL What does the EUS-PPG span that the HVPG misses? The HVPG is 11.2 mmHg. The EUS-⁠PPG starts in the portal vein, and reads 12.2 mmHg, close to the PPG of 13.1 mmHg. | [ladder] PRE INTRA POST HVPG HVPG 3.2 3.2 EUS-PPG EUS-PPG 15.0 15.0 PPG PPG 15.7 15.7 Pressure from gut to heart: HVPG 3.2, EUS-PPG 15.0, PPG 15.7.';
+  const bad = inconsistentReads(cards);
+  assert.equal(bad.length, 3);
+  assert.match(bad.join(' '), /HVPG is 11\.2 on the teach but 3\.2 on the ladder/);
+});
+test('one patient, or a threshold, or a comparison, is left alone', () => {
+  assert.deepEqual(inconsistentReads('[teach] The HVPG is 3.2 mmHg, EUS-PPG reads 15.0, PPG of 15.7. | [ladder] HVPG 3.2 EUS-PPG 15.0 PPG 15.7'), []);
+  assert.deepEqual(inconsistentReads('[teach] An HVPG of 10 mmHg is the cut. | [ladder] HVPG 3.2'), []);
+  assert.deepEqual(inconsistentReads('[teach] HVPG 3.2 before, HVPG 11.2 after | [ladder] HVPG 3.2'), []);
+});
