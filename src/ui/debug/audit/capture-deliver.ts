@@ -20,9 +20,6 @@ export const reportNames = (names: readonly string[]): string[] => names.filter(
 /** The report-only zip's name: the run's, with `-report`. */
 export const reportZipName = (zipName: string): string => zipName.replace(/(\.zip)?$/, '-report.zip');
 
-type Mode = 'brief' | 'full';
-const MODES: readonly (readonly [Mode, string])[] = [['brief', 'Brief export'], ['full', 'Full export']];
-
 interface WritableFile { write(chunk: Uint8Array): Promise<void>; close(): Promise<void>; abort?(): Promise<void> }
 interface FileHandle { createWritable(): Promise<WritableFile> }
 type Picker = (o: { suggestedName: string; types: { description: string; accept: Record<string, string[]> }[] }) => Promise<FileHandle>;
@@ -52,25 +49,11 @@ export function deliverUi(doc: Document): Delivery {
     const b = doc.createElement('button'); b.type = 'button'; b.hidden = true; b.className = 'au-primary'; b.style.cssText = 'min-height:44px;padding:0 16px;border-radius:9px;align-self:flex-start';
     return b;
   };
-  const brief = smallBtn();
-  const full = doc.createElement('div'); full.style.cssText = 'display:flex;flex-direction:column;gap:8px'; full.hidden = true; full.append(note, btn);
-  const seg = doc.createElement('div'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'What to save'); seg.className = 'cap-segs';
-  const hint = doc.createElement('div'); hint.style.cssText = 'font-size:12px;opacity:.6';
-  const HINTS: Record<Mode, string> = {
-    brief: 'The README, problems (findings), timings, log, each slide\'s state file, each talk\'s contact sheet and the pictures of the slides a finding names. Small enough to send for review.',
-    full: 'Everything, every picture: tens of MB, in parts where the browser cannot hold one zip.',
-  };
-  const modeBtns = MODES.map(([m, t]) => { const b = doc.createElement('button'); b.type = 'button'; b.textContent = t; b.className = 'cap-seg'; seg.append(b); return [m, b] as const; });
-  el.append(seg, hint, full, brief);
-  let mode: Mode = 'brief', fullStarted = false, startFull: () => void = () => {};
-  const show = (m: Mode): void => {
-    mode = m;
-    for (const [k, b] of modeBtns) b.setAttribute('aria-pressed', String(k === m));
-    hint.textContent = HINTS[m];
-    full.hidden = m !== 'full'; brief.hidden = m !== 'brief' || !brief.textContent;
-    if (m === 'full' && !fullStarted) { fullStarted = true; startFull(); }
-  };
-  for (const [m, b] of modeBtns) b.onclick = () => { show(m); };
+  const brief = smallBtn(), briefHint = doc.createElement('div'); briefHint.style.cssText = 'font-size:12px;opacity:.6;margin:-4px 0 4px';
+  briefHint.textContent = 'Brief export: the README, problems, timings, log, state files, each talk\'s contact sheet and the pictures of the slides a finding names. Small enough to send for review.';
+  const fullHint = doc.createElement('div'); fullHint.style.cssText = 'font-size:12px;opacity:.6;margin:-4px 0 4px'; fullHint.textContent = 'Full export: everything, every picture.';
+  // (each button saves its own zip when pressed: no choice to make first)
+  el.append(brief, briefHint, btn, fullHint, note);
   let gen = 0;
   const limit = pick ? PART_BYTES_FILE : PART_BYTES_BLOB;
   const wordsOf = (p: PartPlan): string => (p.of > 1 ? `part ${p.index} of ${p.of}` : 'zip');
@@ -101,7 +84,7 @@ export function deliverUi(doc: Document): Delivery {
       try {
         const z = await session.zip(at, progress, plan[i]!.names);
         if (!live()) return;
-        state[i] = 'ready'; btn.disabled = false; btn.textContent = plan.length > 1 ? `Save ${wordsOf(plan[i]!)} (${sizeWords(z.size)})` : 'Save full export';
+        state[i] = 'ready'; btn.disabled = false; btn.textContent = plan.length > 1 ? `Save full export, ${wordsOf(plan[i]!)} (${sizeWords(z.size)})` : `Save full export (${sizeWords(z.size)})`;
         btn.onclick = () => {
           const f = new File([z], partName(zipName, plan[i]!), { type: 'application/zip' });
           void saveFiles([f]).then((ok) => {
@@ -121,7 +104,7 @@ export function deliverUi(doc: Document): Delivery {
     const arm = (): void => {
       const i = next();
       if (i < 0) { done(); return; }
-      btn.hidden = false; btn.disabled = false; btn.textContent = plan.length > 1 ? `Save ${wordsOf(plan[i]!)} (${sizeWords(plan[i]!.bytes)})` : `Save full export (${sizeWords(plan[i]!.bytes)})`;
+      btn.hidden = false; btn.disabled = false; btn.textContent = plan.length > 1 ? `Full export, ${wordsOf(plan[i]!)} (${sizeWords(plan[i]!.bytes)})` : `Full export (${sizeWords(plan[i]!.bytes)})`;
       btn.onclick = () => {
         if (working || !pick) return;
         const handle = pick({ suggestedName: partName(zipName, plan[i]!), types: [{ description: 'Zip', accept: { 'application/zip': ['.zip'] } }] });
@@ -147,14 +130,15 @@ export function deliverUi(doc: Document): Delivery {
     };
 
     el.hidden = false; paint();
-    // (the full zip is made only when Full is chosen: the default is a small zip)
-    fullStarted = false; startFull = () => { if (live()) { if (pick) arm(); else void make(0); } };
+    // (the full export: a browser with a save dialog saves it in the tap; Safari makes it in the first tap and saves it in the second, as a share sheet has to be opened by a tap)
+    if (pick) arm();
+    else { btn.hidden = false; btn.disabled = false; btn.textContent = `Full export (${sizeWords(plan.reduce((n, p) => n + p.bytes, 0))})`; btn.onclick = () => { void make(0); }; }
     const names = session.names(), only = briefNames(names);
     // (a small zip, made now: its Save is one tap)
     const small = (b: HTMLButtonElement, files: string[], making: string, label: (size: string) => string, fileName: string): void => {
       b.onclick = null; b.textContent = '';
       if (!files.length) return;
-      b.disabled = true; b.textContent = making; b.hidden = mode !== 'brief';
+      b.disabled = true; b.textContent = making; b.hidden = false;
       void session.zip(at, () => {}, files).then((z) => {
         if (!live()) return;
         b.disabled = false; b.textContent = label(sizeWords(z.size));
@@ -168,11 +152,9 @@ export function deliverUi(doc: Document): Delivery {
       if (!live()) return;
       const flagged = flaggedPictures(names, places);
       const count = `${flagged.length} picture${flagged.length === 1 ? '' : 's'}`;
-      small(brief, [...only, ...flagged], 'Making the brief export…', (sz) => `Save brief export (${sz}, ${count} of problem slides)`, briefZipName(zipName));
-      show(mode);
+      small(brief, [...only, ...flagged], 'Making the brief export…', (sz) => `Brief export (${sz}, with ${count} of problem slides)`, briefZipName(zipName));
     })();
-    show('brief');
   }
 
-  return { el, offer, clear() { gen++; el.hidden = true; note.textContent = ''; btn.hidden = false; brief.hidden = true; brief.onclick = null; } };
+  return { el, offer, clear() { gen++; el.hidden = true; note.textContent = ''; btn.hidden = false; btn.onclick = null; brief.hidden = true; brief.onclick = null; } };
 }

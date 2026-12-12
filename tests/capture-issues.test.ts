@@ -48,7 +48,7 @@ test('the brief export is the report plus the flagged pictures, a small zip, nam
   assert.equal(briefZipName('portal-pressure-all-decks-b-2026.zip'), 'portal-pressure-all-decks-b-2026-brief.zip');
 });
 
-test('mounted: the delivery opens on Brief export with its small zip, and the full zip is not made until Full export is chosen', async () => {
+test('mounted: Brief export and Full export are buttons that save, not a choice; the full zip is made only when its button is pressed', async () => {
   const be = memoryBackend(), enc = new TextEncoder();
   const s = await openSession(be, { startedAt: new Date().toISOString(), build: 'b', words: 'w', sizes: [], zipName: 'x.zip' });
   await s.add([
@@ -60,20 +60,18 @@ test('mounted: the delivery opens on Brief export with its small zip, and the fu
   await new Promise<void>((ok) => setTimeout(ok, 50));
   const all = (e: FakeEl): FakeEl[] => [e, ...e.children.flatMap(all)];
   const btns = all(d.el as unknown as FakeEl).filter((e) => e.tagName === 'button');
-  const by = (t: RegExp): FakeEl => btns.find((b) => t.test(b.textContent))!;
-  const press = (b: FakeEl): void => { (b as unknown as { onclick: () => void }).onclick(); };
-  const shown = (b: FakeEl): boolean => !(b as unknown as { hidden: boolean }).hidden;
-  assert.equal(by(/^Brief export$/).getAttribute('aria-pressed'), 'true');
-  assert.equal(by(/^Full export$/).getAttribute('aria-pressed'), 'false');
-  assert.equal(btns.filter((b) => b.className === 'cap-seg').length, 2, 'two ways, no more');
-  assert.match(by(/^Save brief export/).textContent, /Save brief export \(.*, 1 picture of problem slides\)/);
-  assert.ok(shown(by(/^Save brief export/)), 'the brief zip is on offer');
-  const fullBtn = btns.find((b) => b.className === 'au-primary' && /^(Save full|Making full|Making)/.test(b.textContent) && !/brief/.test(b.textContent));
-  assert.equal(fullBtn, undefined, 'the full zip is not made yet');
-  press(by(/^Full export$/));
-  assert.ok(!shown(by(/^Save brief export/)), 'the brief zip steps aside');
+  const act = (b: FakeEl) => (b as unknown as { onclick: (() => void) | null }).onclick;
+  const hidden = (b: FakeEl): boolean => !!(b as unknown as { hidden: boolean }).hidden;
+  assert.equal(btns.length, 2, 'two buttons, no mode toggle');
+  assert.ok(btns.every((b) => b.className === 'au-primary' && !(b.className.includes('cap-seg'))), 'both are the page\'s own buttons');
+  const brief = btns.find((b) => /^Brief export/.test(b.textContent))!, full = btns.find((b) => /^Full export/.test(b.textContent))!;
+  assert.match(brief.textContent, /^Brief export \(.*, with 1 picture of problem slides\)/);
+  assert.ok(!hidden(brief) && typeof act(brief) === 'function', 'pressing Brief export saves its zip');
+  assert.ok(!hidden(full) && typeof act(full) === 'function', 'pressing Full export does something');
+  assert.ok(!btns.some((b) => /^(Making|Save full)/.test(b.textContent)), 'the full zip is not made until its button is pressed');
+  act(full)!();
   await new Promise<void>((ok) => setTimeout(ok, 50));
-  assert.ok(btns.some((b) => /^Save full export/.test(b.textContent)), 'the full zip is made once Full is chosen');
+  assert.match(full.textContent, /^Save full export/, 'made: the next tap saves it');
 });
 
 test('the brief export starts from every file that is not a picture plus each talk\'s contact sheet, and no other picture', () => {
