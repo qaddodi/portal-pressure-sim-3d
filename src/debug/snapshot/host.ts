@@ -104,6 +104,8 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
       // a talk's slide opens its own parts through that slot, so for a slide it is shut once the slide is up (the ui phase)
       current = t;
       tapEngine();
+      // (the worker's job counters start over with the request: the pin's log then names what this slide had the worker do; the answer is not waited for)
+      void engine().request({ type: 'perfStats' }).catch(() => undefined);
       // (the micro views make their parts and plates over many frames that the view needs drawn: their drawing is not held back)
       if (!isMicro(t)) holdDrawing(r); else { drawBack(); clock.setDrawing(true); }
       // (the page's time runs fast for the request: every ease lands in a frame instead of taking its own length in real time; the microscopy builds keep their own pace)
