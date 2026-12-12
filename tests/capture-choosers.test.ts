@@ -44,10 +44,7 @@ test('a capture press never leaves the slide: choices are looked for only in the
   assert.ok(!/t-card/.test(CHOICE_ROOTS), 'the Tests card is not a place to press');
   assert.match(CHOICE_OUT, /\.instr-tab/);
   const all = pipeline();
-  // (the standing controls are one definition, capture-choices.ts, for the walk and the snapshot method; the walk imports it)
-  const shared = readFileSync('src/ui/debug/audit/capture-choices.ts', 'utf8');
-  assert.match(shared, /querySelectorAll<HTMLElement>\(CHOICE_ROOTS\)/); assert.match(shared, /if \(!pressable\(t\)\) return false/);
-  assert.match(all, /import \{ standing, cardIds \} from '\.\/capture-choices\.ts'/);
+  assert.match(all, /querySelectorAll<HTMLElement>\(CHOICE_ROOTS\)/); assert.match(all, /if \(!pressable\(t\)\) return false/);
   assert.match(all, /it opened another card/, 'a press that changes the standing cards is undone and reported');
 });
 
