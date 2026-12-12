@@ -38,8 +38,8 @@ test('landed at once, a new patient\'s tissue plate crosses over in one frame; a
       const { flat, l3, asked } = await lobule();
       let t = 1000;
       const frame = () => { t += 16; fake += 16; flat.update(t); return l3.update(true, 0, t, 1, false); };
-      for (let i = 0; i < 240; i++) frame();
       setLobuleAtOnce(once);
+      for (let i = 0; i < 240; i++) frame();
       try {
         const n0 = asked.length;
         flat.setModel(model({ cong: 1, congU: 1 }));
@@ -50,6 +50,12 @@ test('landed at once, a new patient\'s tissue plate crosses over in one frame; a
         if (once) assert.ok(frames <= 4, `landed at once: the plate is in within a few frames (took ${frames}, busy: ${l3.busyWhy})`);
         else assert.ok(frames > 20, `at the page's pace the plate crosses over its own time (took ${frames})`);
         if (once) assert.ok(!/hepatocytes/.test(l3.busyWhy), `the hepatocytes' morph is made whole (busy: ${l3.busyWhy})`);
+        // (at rest the page paints the other stains ahead, for a click; landed at once nothing clicks, and a stain painted ahead would hold the one worker from the next slide's plate,
+        //  his 12 Dec 70e26d70 run: Ascites 6 and Stiffness 4 waited 750 ms behind one)
+        for (let i = 0; i < 5; i++) frame();
+        const timer = (l3 as unknown as { aheadTimer: unknown }).aheadTimer;
+        if (once) assert.equal(timer, null, 'landed at once: no stain is painted ahead');
+        else assert.notEqual(timer, null, 'at the page\'s pace, the stains are painted ahead after a rest');
       } finally { setLobuleAtOnce(false); }
     }
   } finally { performance.now = realNow; }

@@ -1240,12 +1240,16 @@ export class Lobule3D {
   }
   /** Asks for the next stain to be painted ahead a moment after the Lobule is at rest (a timer holds no frames); each answer asks for the one after. */
   private scheduleAhead(delayMs?: number): void {
-    if (this.aheadTimer !== null || this.disposed || !this.plates.available) return;
-    this.aheadTimer = clock.after(() => { this.aheadTimer = null; this.paintAhead(); }, delayMs ?? aheadAfterMs, 'stain-ahead');
+    if (this.aheadTimer !== null || this.disposed || !this.plates.available || atOnce) return;
+    // (the rest is a person's: REAL time. In page time the snapshot's 100x clock started a stain with its 4096 px strands 3 ms after each lobule slide landed, and the next slide's own
+    //  plate waited behind it in the one worker, 750 ms on his Mac, his 12 Dec 70e26d70 run: Ascites 6, Stiffness 4)
+    this.aheadTimer = clock.afterReal(() => { this.aheadTimer = null; this.paintAhead(); }, delayMs ?? aheadAfterMs, 'stain-ahead');
   }
   /** Paints one more stain ahead, in the worker, when nothing else wants it: the Lobule is on screen and still, its plate and times and lines are in, nothing is on its way, and the
    *  model has not moved (a stale picture is never kept). A phone keeps two, anything else all three (aheadCap). */
   private paintAhead(): void {
+    // (landed at once, the snapshot: nobody clicks a stain, and a stain painted ahead would hold the worker from the next slide's own plate)
+    if (atOnce) return;
     if (this.disposed || !this.group.visible || !this.plateWas || this.marksKey === '' || this.plateReady || this.crossing || !this.strTimes || !this.lines || this.plates.aheadBusy) return;
     if (this.askedKey !== '' && this.askedKey !== this.marksKey) return;
     if (clock.moving > 0) { this.scheduleAhead(); return; }
