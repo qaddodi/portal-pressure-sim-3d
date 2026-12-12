@@ -270,8 +270,9 @@ async function main() {
     const decksOpened = [...new Set(entries.map((e) => e.target).filter((x) => x.kind === 'slide').map((x) => x.deck))];
     if (decksOpened.length) {
       const tw = t();
-      await P.page.evaluate((d) => window.__snapshot.warm?.(d), decksOpened);
-      say(`talks read in as part of page start: ${decksOpened.join(', ')} in ${Math.round(t() - tw)} ms`);
+      const open = entries.find((e) => e.target.kind === 'slide')?.target.deck;
+      await P.page.evaluate(([d, o]) => window.__snapshot.warm?.(d, o), [decksOpened, open]);
+      say(`talks read in as part of page start: ${decksOpened.join(', ')}; ${open} opened; ${Math.round(t() - tw)} ms`);
     }
     say(`page up in ${Math.round(P.bootMs)} ms (load ${Math.round(P.marks.loadMs)}, api ${Math.round(P.marks.apiMs)}, ready ${Math.round(P.marks.readyMs)}) · ${P.env.renderer} · drawing buffer ${P.env.facts.canvasW} x ${P.env.facts.canvasH} (css ${P.env.facts.cssW} x ${P.env.facts.cssH}, dpr ${P.env.facts.dpr})`);
     const run = { id: runId, set: o.set, device: o.device, viewport: { w: dev.w, h: dev.h, dpr: dev.dpr }, commit, browser: browser.version(), sandbox, renderer: P.env.renderer, facts: P.env.facts, base, serverMs: ms1(serverMs), bootMs: ms1(P.bootMs), marks: P.marks, startedAt: new Date().toISOString() };

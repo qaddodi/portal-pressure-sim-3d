@@ -9,6 +9,8 @@ import { checkAny } from './targets.ts';
 import { SnapshotError, type SnapshotApi } from './types.ts';
 import { lookCapture } from '../look-hook.ts';
 import { loadBuiltin } from '../../decks/registry.ts';
+import { startTalk } from '../../ui/shell/talk.ts';
+import { talkId } from '../../state/deck.ts';
 import { loadDeckUi } from '../../ui/shell/deck-ui-load.ts';
 import { loadToolCard } from '../../ui/talk/tool-card-load.ts';
 
@@ -48,10 +50,18 @@ export function mountSnapshot(search: string): void {
     facts: () => co.facts(),
     trace: traceLines,
     // (every chunk a first talk waits on, fetched once here: the talk's words, the talk's own UI, its charts' card and the case runner the reset reads; each was a slide's cold fetch before)
-    async warm(decks) {
+    async warm(decks, open) {
       await Promise.all([...decks.map((d) => loadBuiltin(d)), loadDeckUi(), loadToolCard(), import('../../ui/patients/index.ts')]);
       // (every face the page declares, read in now: a face first used by a slide's words began loading after the draw, 12 Dec, and the shot was refused)
       if (document.fonts) { await Promise.all([...document.fonts].map((f) => f.load().catch(() => undefined))); await document.fonts.ready; }
+      // (the run's first talk opened here, at its start: its first open, the cover, the talk's own UI mounting and its patient, was 1.2 s of the first slide's own time)
+      if (open && startTalk(open, 0)) {
+        const t0 = clock.nowReal();
+        const up = (): boolean => talkId() === open && !!document.querySelector('.dk-card[data-phase="in"]') && !document.documentElement.classList.contains('pz-covered');
+        while (!up() && clock.nowReal() - t0 < 90000) await new Promise<void>((ok) => { clock.afterReal(ok, 16, 'snapshot-warm'); });
+      }
+      // (the figure is drawn only by a request's commit from here: an idle page drew once just as the first request began, 0.45 s of it on a software renderer, 12 Dec)
+      clock.setDrawing(false);
     },
     stats: () => {
       const c = clock.stats();
