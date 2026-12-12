@@ -472,6 +472,11 @@ export const SOLVE_BUDGET_MS = 3;
  *  phone frame is 2 ms at most (the spike plan's budget, 10 Dec), and the layer's own drawing needs the rest. Each controller with its own 3 ms ran 6 ms and more in one frame, and the
  *  twin's was never in the "solve" lap at all. */
 export const LABELS_SHARE_MS = 1.5;
+let shareOverride = 0;
+/** The labels' share of a frame now: LABELS_SHARE_MS, unless a debug run that no person watches (the snapshot) has asked for more (0 puts it back). */
+export const labelsShareMs = (): number => shareOverride || LABELS_SHARE_MS;
+/** A snapshot request lets the names' placement take what it needs in one frame (no person sees that frame: the figure is not drawn while a state is reached); 0 puts the share back. */
+export const setLabelsShare = (ms: number): void => { shareOverride = Number.isFinite(ms) && ms > 0 ? ms : 0; };
 
 export class SolveJob<T> {
   private readonly steps: Generator<void, T, void>;

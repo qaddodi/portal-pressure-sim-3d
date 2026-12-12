@@ -8,6 +8,7 @@ import { readUiWalls } from '../../scene/circuit/ui-walls.ts';
 import { readStyle, readRect } from '../../ui/layout-snap.ts';
 import { arriving, readingsNow, type SettleKit } from '../../ui/debug/audit/capture-settle.ts';
 import { speedAnimations } from '../../ui/debug/audit/speed.ts';
+import { setLabelsShare } from '../../scene/labels/ride.ts';
 import { SnapshotError } from './types.ts';
 import type { Req } from './coordinator.ts';
 
@@ -24,6 +25,8 @@ export const QUIET_HOLD_MS = 24;
 // (200 at first, 12 Dec: each frame then replayed about 97 SKIP_CHUNK steps of every motion system, moving or not, so a frame cost 97 times its motion work while the page waited on
 //  real-time work (a worker, a fetch); opening the talk took 10.8 s against 2.7. At 20 a 16 ms frame is 10 steps, and a 2 s glide still lands in a handful of frames.)
 export const SPEED = 20;
+/** The names' placement share of a frame while a snapshot request holds the page, ms of real time. */
+export const LABELS_SNAP_MS = 250;
 
 /** Runs the page's time at SPEED with skip mode, and every CSS animation and transition at the same speed (the audit's speedAnimations), until the request ends.
  *  (Not 1 ms transitions finished as they start, the first try on 12 Dec: a card title's markLong takes its class off, measures and puts it back, each a font-size
@@ -32,7 +35,10 @@ export function fastClock(r: Req): void {
   clock.setScale(SPEED);
   clock.setSkip(true);
   const tick = clock.every(() => { speedAnimations(document, SPEED); }, 16, 'snapshot-css-speed');
+  // (the names' placement takes what it needs in one frame: at a phone frame's 1.5 ms share it took 0.69 s of frames, 12 Dec)
+  setLabelsShare(LABELS_SNAP_MS);
   r.onEnd(() => {
+    setLabelsShare(0);
     clock.cancel(tick); clock.setSkip(false); clock.setScale(1);
     try { for (const a of document.getAnimations()) if (a.playbackRate !== 1) a.updatePlaybackRate(1); } catch { /* one that will not change rate */ }
   });

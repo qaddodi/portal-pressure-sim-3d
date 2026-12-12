@@ -1,7 +1,7 @@
 // The label layer: the figure's station pills, their leaders, the catheter's reading cards and the colour key, drawn as DOM over the canvas
 // and moved by the clock. React builds the skeleton once; the clock's `tags` phase writes transform and opacity straight on the elements
 // (never through React state). The decisions (what is shown, where, when) are in controller.ts, the solver, the fader.
-import { LABELS_SHARE_MS } from './ride.ts';
+import { labelsShareMs } from './ride.ts';
 import { makeMeasure } from './measure.ts';
 import { figurePending } from '../../ui/deck/figure-pending.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -358,7 +358,7 @@ export function LabelLayer() {
     const laps: [string, number][] = [['cards', 0], ['place', 0], ['paint', 0], ['probes', 0], ['solve', 0], ['solve step', 0]];
     const offTags = clock.on('tags', (fr) => {
       let at = clock.nowReal();
-      shareEnd = at + LABELS_SHARE_MS;
+      shareEnd = at + labelsShareMs();
       const lap = (i: number): void => { const t = clock.nowReal(); laps[i]![1] = t - at; at = t; };
       const cardFrames = figCards.tick();
       lap(0);

@@ -58,7 +58,9 @@ export async function pinModel(r: Req): Promise<string> {
   for (const m of after) raw(m);
   raw({ type: 'run', running: false });
   // (the worker answers in the order it works: once this answer is in, the restore has been made; then a frame of it is waited for)
+  note('model moment: restore sent');
   await c.request({ type: 'perfStats' });
+  note('model moment: the worker answered');
   if (!r.live()) return '';
   const t = snap.t!;
   let cancel = (): void => {};
