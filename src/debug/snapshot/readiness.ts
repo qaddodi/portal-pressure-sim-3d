@@ -1,6 +1,7 @@
 // What may be drawn as it stands and what may not (12 Dec): a picture of a slide whose patient has not arrived is not a picture of the slide. His iPhone run of 5c54086b took TIPS candidacy 11
 // in 11.5 s with "Working this out for the patient on screen" on its card and counted it taken: a request that lands its state directly drew whatever was still moving, the missing patient
 // with it. Decorative motion (a glide, a fade, a trace that never rests) may be drawn at the moment it stands; DATA that has not come may not. Pure: a Node test drives it.
+import { whyKind } from '../../ui/debug/audit/settle-why.ts';
 
 /** The reasons `arriving` (capture-settle.ts) gives for motion only: the clock's own list of what moves, a CSS animation, a strip that is still filling. The CAMERA still gliding is not one of them:
  *  a picture taken half way along a move is framed wrong, so it is not drawn (the host's direct landing puts the camera at its end; one that did not get there fails and is taken again). */
@@ -87,3 +88,14 @@ export function questionDisagrees(question: string, own: Readonly<Record<string,
   }
   return bad;
 }
+
+/** The kind of a still check's wait, for its own patience below (12 Dec). */
+export const waitKind = (why: string): 'data' | 'camera' | 'other' => {
+  // (the page's own reasons carry their kind, settle-why.ts WHY; the words below are only for a kit's own reason, such as host.ts "the Tests card is not up yet")
+  const own = whyKind(why);
+  if (own) return own;
+  return /not up yet|not in yet|has not opened/i.test(why) ? 'data' : 'other';
+};
+/** The longest each kind may be waited for past the direct landing's short cap, ms of real time, before the picture is refused with the reason (12 Dec, the reviewer's budgets: genuine
+ *  asynchronous data 10 s, a patient's restoration 2 s, a camera that is asked for frames a few seconds; a cold phone's lobule is the one slow data, 4 s on an iPhone). */
+export const WAIT_CAPS: Record<'data' | 'camera' | 'other' | 'none', number> = { data: 15000, camera: 4000, other: 3000, none: 0 };
