@@ -2765,6 +2765,7 @@ export class Engine {
       bleed: this.bleed, infusions: this.infusions, bands: this.bands, rng: this.rng.state(), iap: this.iap,
       valsalva: this.valsalva, evState: this.evState,
       // (The shown readings, the means over the last breath and beat: a restored moment reads as it did, not as this instant's swing.)
+      extf: this.extf ? Array.from(this.extf) : null,
       Pf: this.Pf ? Array.from(this.Pf) : null, Qf: this.Qf ? Array.from(this.Qf) : null, iapf: this.iapf,
       // (and the slow means the vitals and the portal flow read, with the shown ones: a restore that started them over from this instant's beat put 1 to 4 s of swing on the MAP, the pressures and the portal flow)
       vitM: this.vitM ? [...this.vitM] : null, vitM1: this.vitM1 ? [...this.vitM1] : null, pvQm: this.pvQm, pvVm: this.pvVm,
@@ -2812,6 +2813,8 @@ export class Engine {
     this.Pf = Float64Array.from(c.Pf?.length === this.N ? c.Pf : this.P);
     this.Qf = Float64Array.from(c.Qf?.length === this.E ? c.Qf : this.Q);
     this.gapQ = fin(c.gapQ, this.E) ? Float64Array.from(c.gapQ) : null;   // (one from before it was kept: from the shown flows on the next live step, GAP_TAU)
+    // diameterShown reads the filtered external pressures. Legacy saves fall back to this state's recomputed ext.
+    this.extf = fin(c.extf, this.N) ? Float64Array.from(c.extf) : null;
     this.iapf = Number.isFinite(c.iapf) && c.Pf?.length === this.N ? c.iapf : undefined;
     this._held = null;   // (the readings' dead band, holdShown, starts over with the shown means)
     this.pvQm = Number.isFinite(c.pvQm) ? c.pvQm : undefined; this.pvVm = Number.isFinite(c.pvVm) ? c.pvVm : undefined;
