@@ -19,6 +19,9 @@ export interface DetailUniforms {
 /** What one frame tells the window about the scene. `calm`: nothing of the plate is changing (no crossfade, the stain at rest, the lobule shown). */
 export interface DetailFrame {
   camera: Camera; plate: Object3D; side: number; devW: number; moving: boolean; calm: boolean; now: number; look: LookId; half: 'look' | 'stain'; stain: StainKind;
+  /** The lobule is drawn (its view up, its group visible). Off it nothing is asked of the worker, the coming plate's window neither: on the body after a sinusoid slide's patient
+   *  change, that window was painted for the body's camera, dropped as not the plate on screen and asked again, for ever (his 12 Dec fd652199 run, Ascites 7: 40 s on "fine fibres"). */
+  shown: boolean;
   /** The tissue plate on screen (its key and the state it was painted for), repeated in the window when given. */
   plateKey: string; tissue: DetailTissue | null;
   /** What the screen is about to wear while a plate crosses in (its key, half, stain and the state it was painted for): its window is painted DURING the crossing,
@@ -114,7 +117,7 @@ export class StrandDetail {
     if (need && want && !(this.asked && this.asked.key === key && serving(this.asked.win, key))) this.ask(want, key, f);
     // while a plate crosses in, the window for what it brings is painted now (the camera has rested), so it is waiting when the crossing ends
     const ah = f.ahead ?? null, aKey = ah ? StrandDetail.keyOf(ah.plateKey, ah.half, ah.stain) : '';
-    const aRect = ah && !f.moving ? visibleUvRect(f.camera, f.plate, f.side) : null, aWant = aRect ? wantWindow(aRect, f.devW) : null;
+    const aRect = ah && f.shown && !f.moving ? visibleUvRect(f.camera, f.plate, f.side) : null, aWant = aRect ? wantWindow(aRect, f.devW) : null;
     const aServed = (w: DetailWindow | null, k: string): boolean => !!w && k === aKey && !!aRect && windowServes(w, aRect, f.devW);
     const aNeed = !!ah && !!aWant && rested && !this.dead && !aServed(this.cur?.win ?? null, this.cur?.key ?? '') && !aServed(this.next?.win ?? null, this.next?.key ?? '')
       && !aServed(this.sending?.win ?? null, this.sending?.key ?? '');
