@@ -19,6 +19,7 @@ import { srOnlyMemo } from '../sr-only.ts';
 import { startLedger } from './ledger.ts';
 import { grewFindings, clearGrew } from '../../cards/box-lock.ts';
 import { inkBox } from './ink-box.ts';
+import { BARS, CARD_CREDIT } from './collide.ts';
 import { readBox } from '../../layout-snap.ts';
 import { newLife, stepLife, clearLife, lifeFindings, type CardRead } from '../../cards/card-life.ts';
 import type { Step, Reads } from './run.ts';
@@ -148,7 +149,6 @@ export interface Tap {
   stop(): void;
 }
 const r1 = (v: number) => Math.round(v * 10) / 10;
-const BARS: [string, string][] = [['presenter bar', '.dk-bar'], ['dock', '.vd-face'], ['footer credit', '.stage-credit'], ['thumb bar', '.thumb-bar'], ['view pills', '#viewSeg']];
 /** How much of an element a person can see: its own opacity times every ancestor's (a faded parent hides a child that reads 1). The dock's own box never fades, its face and bars do, so a bar is the painted part, read by this. */
 export function seen(win: Window, el: Element): number {
   let a = 1;
@@ -161,8 +161,7 @@ export function seenMemo(win: Window): (el: Element) => number {
   const f = (el: Element): number => { const hit = m.get(el); if (hit !== undefined) return hit; const up = el.parentElement && el.parentElement !== el.ownerDocument.documentElement ? f(el.parentElement) : 1; const v = up * (parseFloat(win.getComputedStyle(el).opacity) || 0); m.set(el, v); return v; };
   return f;
 }
-/** The credit line a words card carries in its own foot (phone, upright iPad, phone on its side). The floating one is `.stage-credit`, above. */
-export const CARD_CREDIT = '.dk-card .pz-cred';
+export { CARD_CREDIT };
 /** The smallest box around some boxes (the lines of one text), or null when there are none. */
 export function unionBox(boxes: readonly Box[]): Box | null {
   if (!boxes.length) return null;

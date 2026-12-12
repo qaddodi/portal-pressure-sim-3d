@@ -16,6 +16,7 @@ import { leaveTalk } from '../../shell/talk.ts';
 import { sleep, until, stillPage, showLanded, startCaptureClock, RELEASED, MENU_ROWS, type SettleKit } from './capture-settle.ts';
 import { drawShot } from './capture-shot.ts';
 import { cardBoxes } from './card-boxes.ts';
+import { readHits } from './collide.ts';
 import { caseUp, modelDay, stopKit } from './capture-cases.ts';
 import type { ZipFile } from '../../capture/zip.ts';
 
@@ -74,7 +75,7 @@ export async function capturePromoExtras(ui: ExtraUi): Promise<ExtraResult> {
     for (const m of shot.missing) notes.push(`${key}: a picture of the page did not load and is missing from the picture: ${m}`);
     const base = baseOf(key);
     encoding.push(shot.encoded.then((data) => { if (data) files.push({ name: `${base}.png`, data }); }));
-    files.push({ name: `${base}.json`, data: enc.encode(JSON.stringify({ key, title, ...what, cards: cardBoxes(document), ...shot.record }, null, 1)) });
+    files.push({ name: `${base}.json`, data: enc.encode(JSON.stringify({ key, title, ...what, cards: cardBoxes(document), hits: readHits(document), ...shot.record }, null, 1)) });
     shots++; done++; ui.progress(done, ui.keys.length);
     return true;
   };

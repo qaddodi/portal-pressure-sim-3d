@@ -124,8 +124,10 @@ test('a faded dock is not a bar (the audit called every iPhone talk card covered
   const { readFileSync } = await import('node:fs');
   const app = readFileSync(new URL('../src/ui/debug/audit/app.ts', import.meta.url), 'utf8');
   // the dock's own box never fades (its face and bars do): the bar is its painted face, read through every ancestor's opacity
-  assert.doesNotMatch(app, /\['dock', '\.vdock'\]/);
-  assert.match(app, /\['dock', '\.vd-face'\]/);
+  // (the list of bars is collide.ts's, shared by the layout read and the collision check)
+  const bars = readFileSync(new URL('../src/ui/debug/audit/collide.ts', import.meta.url), 'utf8');
+  assert.doesNotMatch(bars, /\['dock', '\.vdock'\]/);
+  assert.match(bars, /\['dock', '\.vd-face'\]/);
   assert.match(app, /seen\(win, el\) > 0\.5\) bars\.push/);
 });
 
