@@ -73,6 +73,8 @@ export interface QuietEnv<H = number> {
 interface Job {
   step: () => boolean; label?: () => string; tag: string; budget: number; readyAt: number; since: number; maxWait: number;
   rush: boolean; cancelled: boolean; done: boolean; stat: SlotStat;
+  /** When it was rushed, on the slot's own count (a park by tag holds a job rushed before it: one asked for long ago, nobody waits on it now) */
+  rushedAt: number;
 }
 
 export function createQuiet<H = number>(env: QuietEnv<H>) {
@@ -83,8 +85,13 @@ export function createQuiet<H = number>(env: QuietEnv<H>) {
   let parked = 0;
   /** Holds on named jobs only (the snapshot's slide: the hidden microscopy's build, 43 ms of a slide's prepare on 12 Dec, while the slide's own liver prebake still runs). */
   const parkedTags = new Map<string, number>();
+  /** The count a park by tag was made at, per tag (the latest), against each job's rushedAt; and the count itself, one up for each rush and each park. */
+  const parkedSince = new Map<string, number>();
+  let count = 0;
 
   const open = (j: Job, t: number): boolean => {
+    // (a job of a tag parked by name runs only if it was rushed after the park: the hidden microscopy's build, rushed at boot, ran through the snapshot slide's park, 12 Dec profile)
+    if (parkedTags.get(j.tag)) return j.rush && j.rushedAt > (parkedSince.get(j.tag) ?? 0);
     if (j.rush) return true;
     if (j.maxWait > 0 && t - j.since >= j.maxWait) return true;
     return parked === 0 && !parkedTags.get(j.tag) && env.held() === 0 && !env.input.down() && t - env.input.last() >= QUIET_INPUT_MS;
@@ -170,19 +177,20 @@ export function createQuiet<H = number>(env: QuietEnv<H>) {
     whenQuiet(step: () => boolean, o: QuietOpts): QuietJob {
       const t = env.now();
       const stat: SlotStat = { tag: o.tag, slices: 0, steps: 0, totalMs: 0, worstStepMs: 0, done: false, overSteps: 0, overBy: {} };
-      const j: Job = { step, label: o.label, tag: o.tag, budget: o.budgetMs ?? DEFAULT_BUDGET_MS, readyAt: t + (o.delayMs ?? 0), since: t, maxWait: o.maxWaitMs ?? 0, rush: false, cancelled: false, done: false, stat };
+      const j: Job = { step, label: o.label, tag: o.tag, budget: o.budgetMs ?? DEFAULT_BUDGET_MS, readyAt: t + (o.delayMs ?? 0), since: t, maxWait: o.maxWaitMs ?? 0, rush: false, cancelled: false, done: false, stat, rushedAt: 0 };
       jobs.push(j); stats.push(stat);
       pump(false);
       return {
         cancel() { j.cancelled = true; },
-        rush() { if (!j.done && !j.cancelled) { j.rush = true; j.readyAt = 0; pump(false); } },
+        rush() { if (!j.done && !j.cancelled) { j.rush = true; j.rushedAt = ++count; j.readyAt = 0; pump(false); } },
         get done() { return j.done; },
       };
     },
     /** Keeps every job that is not rushed from running until the returned release is called (once; a second call does nothing). */
-    /** Keeps every unrushed job from running, or only the jobs of `tags`, until the returned release is called. */
+    /** Keeps every unrushed job from running, or only the jobs of `tags` (those rushed before the park too: a job rushed after it, a dive the user waits for, still runs), until the returned
+     *  release is called. */
     park(tags?: readonly string[]): () => void {
-      if (tags) for (const t of tags) parkedTags.set(t, (parkedTags.get(t) ?? 0) + 1); else parked++;
+      if (tags) { count++; for (const t of tags) { parkedTags.set(t, (parkedTags.get(t) ?? 0) + 1); parkedSince.set(t, count); } } else parked++;
       let gone = false;
       return () => {
         if (gone) return;

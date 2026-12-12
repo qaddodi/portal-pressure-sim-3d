@@ -243,8 +243,10 @@ test('a rushed job rests half as long between slices as an unrushed one', () => 
   assert.ok(rest(true) < rest(false), `rush ${rest(true)} ms, calm ${rest(false)} ms`);
 });
 
-test('park by tag holds only the named jobs (the snapshot\'s slide parks the hidden microscopy\'s build, not the slide\'s own liver prebake); a rushed one still runs; the release lets them go', () => {
-  const f = fake(), q = createQuiet(f.env), micro = job(f, 2), liver = job(f, 1), dive = job(f, 1);
+test('park by tag holds only the named jobs (the snapshot\'s slide parks the hidden microscopy\'s build, not the slide\'s own liver prebake), those rushed before it too; one rushed after it runs; the release lets them go', () => {
+  const f = fake(), q = createQuiet(f.env), micro = job(f, 2), liver = job(f, 1), dive = job(f, 1), early = job(f, 1);
+  const boot = q.whenQuiet(early.step, { tag: 'micro' });
+  boot.rush();
   const release = q.park(['micro']);
   q.whenQuiet(micro.step, { tag: 'micro' });
   q.whenQuiet(liver.step, { tag: 'liver-prebake' });
@@ -252,9 +254,11 @@ test('park by tag holds only the named jobs (the snapshot\'s slide parks the hid
   d.rush();
   f.run(f.t + 1000);
   assert.equal(liver.ran.length, 1, 'a job of another tag runs');
-  assert.equal(dive.ran.length, 1, 'a rushed job of the parked tag runs');
+  assert.equal(dive.ran.length, 1, 'a job of the parked tag rushed after the park runs (a dive the user waits for)');
+  assert.equal(early.ran.length, 0, 'one rushed before the park waits (rushed at boot, nobody waits on it now)');
   assert.equal(micro.ran.length, 0, 'the parked tag waits');
   release(); release();
   f.run(f.t + 1000);
   assert.equal(micro.ran.length, 2, 'released (once, however often the release is called)');
+  assert.equal(early.ran.length, 1);
 });
