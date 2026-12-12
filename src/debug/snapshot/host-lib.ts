@@ -56,7 +56,7 @@ export function asleep(r: Req, ms: number): Promise<void> {
     let done = false;
     const go = (): void => { if (done) return; done = true; off(); cancel(); ok(); };
     const off = clock.onAwake((on) => { if (!on) go(); });
-    const cancel = afterReal(ms, go);
+    const cancel = afterReal(ms, () => { note(`the loop did not sleep in ${ms} ms: ${awakeWhy()}`); go(); });
     r.onEnd(go);
   });
 }

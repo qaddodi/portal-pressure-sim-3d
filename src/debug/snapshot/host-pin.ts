@@ -18,6 +18,10 @@ const AFTER = new Set<ToWorker['type']>(['breath']);
 
 type Snap = { t?: number } & Record<string, unknown>;
 let saved: Snap | null = null;
+/** The saved state last put back (pinModel): while the page has sent no other, the model is still pinned at it. */
+let pinned: Snap | null = null;
+/** The page has eased to a saved state since the last pin (a beat's own state), or never pinned one: put back again. */
+export const pinStale = (): boolean => saved !== pinned;
 let after: ToWorker[] = [];
 let tapped: object | null = null;
 /** Counts every message that moves the live model (a saved state, a patient, settings, an action, days, a step, a play):
@@ -65,6 +69,7 @@ export async function pinModel(r: Req): Promise<string> {
   cancel();
   const f = live.frame;
   if (!f || Math.abs(f.t - t) >= 1e-9) { note(`model moment: the restore of t=${t} s was sent, the page holds t=${f?.t ?? 'none'}`); return ''; }
+  pinned = snap;
   note(`model moment: the slide's saved state put back, paused at t=${t.toFixed(3)} s`);
   return `pinned at ${t.toFixed(3)} s`;
 }

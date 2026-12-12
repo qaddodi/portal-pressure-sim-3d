@@ -183,6 +183,7 @@ export function createAppHost(): Host {
       await untilReal(r, () => !document.querySelector('.sh-waitcue'), 30000);
       clock.setSkip(true);   // (the moves that finish in frames, not in clock time, are finished by the quiet wait below, which puts it back)
       const moving = await stillNow(r, kit);
+      note(moving ? `settle: not still: ${moving}` : 'settle: still');
       if (!r.live() || moving) return r.live() ? moving : 'cancelled';
       cel.finishFlow();   // (the flow marks' own easing: finished in the next frame, not over dozens of slow ones)
       // The names keep off what is painted: the keep-out boxes were read once, a quarter second after the last change, and a chip still gliding then stays claimed where it was
@@ -195,6 +196,7 @@ export function createAppHost(): Host {
         await sleepReal(LOOK_MS);
         const now = labelLevels();
         moved = labelsMoved(before, now); before = now;
+        note(`settle: names look ${i + 1}: ${moved} moved, ${staleWalls().length} stale chip(s)`);
         if (!staleWalls().length && moved === 0) {
           // THE QUIET BEFORE THE DRAW: everything the scene still eases (the flow's pause, a patient's colours, the reveal) is let run out HERE, with the figure not drawn, so the one draw of
           // the commit is of the landed picture. Before, these ran after the commit with the drawing on: 5 to 12 draws of 0.5 to 1.5 s each in the quiet wait (12 Dec run, varices-burst 7.3 s).

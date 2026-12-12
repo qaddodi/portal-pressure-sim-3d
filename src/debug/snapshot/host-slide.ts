@@ -10,7 +10,7 @@ import { stopsOf } from '../../ui/deck/presenter-machine.ts';
 import { sleep, deckKit } from '../../ui/debug/audit/capture-settle.ts';
 import { needsBackJump } from '../../ui/debug/audit/capture-jump.ts';
 import { pausedForSure, stillNow, untilReal, cardsTurn, note } from './host-lib.ts';
-import { pinModel } from './host-pin.ts';
+import { pinModel, pinStale } from './host-pin.ts';
 import { MOVING_TOOLS } from './targets.ts';
 import { SnapshotError, type SlideTarget, type Ticket } from './types.ts';
 import type { Req } from './coordinator.ts';
@@ -77,26 +77,35 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   }
   if (!r.live()) return;
   note('at the slide');
-  await still(r)();
-  note('still');
+  await land(r);
   // the beats: Next and Back as a person presses them, each waited for
   for (let n = 0; n < 40 && r.live() && wantBeat !== null && ui().pos.stop === stop && ui().pos.beat !== wantBeat; n++) {
     const turned = cardsTurn(r);
     const moved = ui().move(ui().pos.beat < wantBeat ? 'next' : 'back');
     if (!moved) break;
     await turned;
-    await still(r)();
+    await land(r);
   }
   if (!r.live()) return;
   const p = ui().pos;
   if (p.stop !== stop) throw new SnapshotError('wrong-slide', 'model', `asked for ${t.deck}/${t.slide} (stop ${stop}), the talk stands at stop ${p.stop}`);
   if (wantBeat !== null && p.beat !== wantBeat) throw new SnapshotError('wrong-beat', 'model', `asked for beat ${wantBeat} of ${beats}, the slide stands at beat ${p.beat}`);
-  // (the model's moment: the slide's saved state put back exactly, paused, so a slide taken twice is of the same moment, host-pin.ts. Put back at once: the eased change to it (a
+  // (the model's moment: the slide's saved state put back exactly, paused, so a slide taken twice is of the same moment, host-pin.ts. Put back at once (land): the eased change to it (a
   //  morph, 1 to 2.5 s of the engine's own time) is not waited for, the state it ends on is restored. With nothing saved, a procedure's change or a morph is waited for to its end.)
+  // (a beat that eased to a state of its own after the last pin: put back again)
+  if (pinStale()) { await pinModel(r); if (!r.live()) return; await pausedForSure(r, 60000); note('pinned again'); }
+}
+
+/** The slide (or beat) comes to rest: the model put on the slide's saved state and paused FIRST, then the page waited for until nothing arrives. The cards print the live model's
+ *  readings, so with the model still running they never stop changing: the 12 Dec run of circ-ladder waited the still check's whole 12 s cap for that, pin after. */
+async function land(r: Req): Promise<void> {
   await pinModel(r);
-  note('pinned');
   if (!r.live()) return;
   await pausedForSure(r, 60000);
+  note('pinned and paused');
+  if (!r.live()) return;
+  const why = await still(r)();
+  note(why ? `not still after the cap: ${why}` : 'still');
 }
 
 /** The slide's record once the page is still: the talk, the id the page resolved, where it stands, what the cards print. Throws when the page is not there, or a held-back word shows. */
