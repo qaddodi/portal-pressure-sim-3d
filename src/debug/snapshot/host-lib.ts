@@ -93,7 +93,7 @@ export async function untilReal(r: Req, cond: () => boolean, ms: number): Promis
 /** Until the clock's loop sleeps (no hold, no ask left), on the clock's own word (onAwake), at most `ms` of real time. */
 /** The lobule and the sinusoid are not in the picture: the figure shows the body or the circuit. Their making in the background (the plate painted, the pictures sent ahead) changes
  *  nothing drawn, and a body slide waited 2 x 400 ms on it (12 Dec run 47, Ascites 4: "micro: lobule3d:plate"). */
-const offView = (): boolean => cel.figureView === 'body' || cel.figureView === 'circuit';
+export const offView = (): boolean => cel.figureView === 'body' || cel.figureView === 'circuit';
 /** The micro parts whose motion is their own traffic (scene/parts/frame.ts microWhy): the sinusoid's, and the lobule's when nothing else of it moves. */
 const TRAFFIC: ReadonlySet<string> = new Set(['sinus3d', 'lobule3d-traffic']);
 export function asleep(r: Req, ms: number, ambientOk = false): Promise<void> {

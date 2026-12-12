@@ -35,7 +35,7 @@ import { readRect, readMetric } from '../../ui/layout-snap.ts';
 import type { LookChoice } from '../../looks/looks.ts';
 import { SnapshotError, isSlide, isMicro, isBody, type AnyTarget, type Facts, type Target } from './types.ts';
 import { traceStart, note, awakeWhy, needContext, afterReal, QUIET_MS, QUIET_HOLD_MS, q, boxKey, staleWalls, labelLevels, labelsMoved, canvasOf, whenTags, pausedForSure,
-  fastClock, untilReal, asleep, stillNow, sleepReal, noteSlowFrames, setStillCap } from './host-lib.ts';
+  fastClock, untilReal, asleep, stillNow, sleepReal, noteSlowFrames, setStillCap, offView } from './host-lib.ts';
 import { acceptSlide, modelSlide, finishSlide } from './host-slide.ts';
 import { pageKeys, pageFacts } from './host-keys.ts';
 import { showMicro, finishMicro, microDeadline, MICRO_QUIET_MS } from './host-micro.ts';
@@ -234,7 +234,9 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
       //  motion drawn as it stands: waited for, and the capture refused if it does not come. 12 Dec NCPH run 52: slide 7 was drawn after 2 x 400 ms with "plate painted" still up)
       // (and the fine fibres' window, painted in its own worker for where the camera rests: a picture taken before it shows the plate's softer strands. 12 Dec NCPH run 54: slides
       //  5 and 7 waited 2 x 400 ms on 'detail' and were drawn without it)
-      const painting = (): string => (cel.microWhy.includes('plate painted') ? 'tissue plate' : /(^|\+)detail(\+|$)/.test(cel.microWhy) ? 'fine fibres window' : '');
+      // (only while the lobule is in the picture: on the body or the circuit what it paints in the background changes nothing drawn, and Ascites 7, a body slide after a sinusoid one,
+      //  waited 2 x 20 s on it, his 12 Dec fd652199 run)
+      const painting = (): string => (offView() ? '' : cel.microWhy.includes('plate painted') ? 'tissue plate' : /(^|\+)detail(\+|$)/.test(cel.microWhy) ? 'fine fibres window' : '');
       if (isSlide(t) && painting()) {
         const tp = clock.nowReal(), was = painting();
         await untilReal(r, () => !painting(), PLATE_WAIT_MS);

@@ -199,7 +199,7 @@ test('the fine-fibre window fades on the stain\'s time and curve, starts only wh
   const key = StrandDetail.keyOf('plate', 'stain', 'hne');
   d.dead = true; d.cur = { tex: new Texture(), tissue: null, win: { u: 0, v: 0, s: 0.3 }, key };
   const cam = new PerspectiveCamera(), plate = new Object3D();
-  const frame = (now: number, calm: boolean) => d.step({ camera: cam, plate, side: 1, devW: 1000, moving: false, calm, now, look: 'dark', half: 'stain', stain: 'hne', plateKey: 'plate', tissue: null, ahead: null });
+  const frame = (now: number, calm: boolean) => d.step({ camera: cam, plate, side: 1, devW: 1000, moving: false, calm, shown: true, now, look: 'dark', half: 'stain', stain: 'hne', plateKey: 'plate', tissue: null, ahead: null });
   let t = 1000; frame(t, true);
   for (let i = 0; i < 40; i++) { t += 16; frame(t, true); }
   assert.equal(u.uDet.value.w, 1, 'a settled window shows whole');
