@@ -5,13 +5,13 @@
 //  - Safari (no such dialog) gets the run as zips of at most PART_BYTES_BLOB each (capture-parts.ts): one part is made at a time, from storage, and offered with its own Save tap
 //    (the share sheet or the download has to happen inside the tap, so the part is made before the button says Save); once saved it is let go and the next is made.
 // Saving every part marks the run saved (it is not offered again as a recovery).
-// Three ways to save (12 Dec, from his reviewer): Report only (README, timing, log, findings, each slide's state file), Issues only (the report and the pictures its findings name: the
+// Three ways to save (12 Dec, from his reviewer): Brief report (README, problems, timing, log, each slide's state file and each talk's contact sheet), Issues only (the brief report and the pictures its findings name: the
 // default, small enough to hand to a reviewer) and Full (everything, the parts above, made only when asked for: a 60 MB zip is not built for a person who wants the report).
 import { planParts, partName, sizeWords, PART_BYTES_BLOB, PART_BYTES_FILE, type PartPlan } from './capture-parts.ts';
 import type { Session } from './capture-store.ts';
 import { saveFiles } from '../../capture/save-files.ts';
 import { ensureCaptureStyle } from './capture-style.ts';
-import { findingPlaces, flaggedPictures, issuesZipName, isPicture } from './capture-issues.ts';
+import { findingPlaces, flaggedPictures, issuesZipName, isPicture, briefNames } from './capture-issues.ts';
 
 /** The files of a run that are not pictures: the README, REPORT, timing.csv, timing-summary, log, findings, manifest and each slide's state file.
  *  A zip of only these is a few hundred KB beside a picture zip of tens of MB. */
@@ -21,7 +21,7 @@ export const reportNames = (names: readonly string[]): string[] => names.filter(
 export const reportZipName = (zipName: string): string => zipName.replace(/(\.zip)?$/, '-report.zip');
 
 type Mode = 'report' | 'issues' | 'full';
-const MODES: readonly (readonly [Mode, string])[] = [['report', 'Report only'], ['issues', 'Issues only'], ['full', 'Full']];
+const MODES: readonly (readonly [Mode, string])[] = [['report', 'Brief report'], ['issues', 'Issues only'], ['full', 'Full']];
 
 interface WritableFile { write(chunk: Uint8Array): Promise<void>; close(): Promise<void>; abort?(): Promise<void> }
 interface FileHandle { createWritable(): Promise<WritableFile> }
@@ -57,8 +57,8 @@ export function deliverUi(doc: Document): Delivery {
   const seg = doc.createElement('div'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'What to save'); seg.className = 'cap-segs';
   const hint = doc.createElement('div'); hint.style.cssText = 'font-size:12px;opacity:.6';
   const HINTS: Record<Mode, string> = {
-    report: 'The README, timings, log, findings and each slide\'s state file. No pictures: a few hundred KB.',
-    issues: 'The report and the pictures of the slides a finding names (a card past its box, a failed check). Small enough to send for review.',
+    report: 'The README, problems (findings), timings, log, each slide\'s state file and each talk\'s contact sheet, in one zip. No separate pictures.',
+    issues: 'The brief report and the pictures of the slides a finding names (a card past its box, a failed check).',
     full: 'Everything, every picture: tens of MB, in parts where the browser cannot hold one zip.',
   };
   const modeBtns = MODES.map(([m, t]) => { const b = doc.createElement('button'); b.type = 'button'; b.textContent = t; b.className = 'cap-seg'; seg.append(b); return [m, b] as const; });
@@ -150,7 +150,7 @@ export function deliverUi(doc: Document): Delivery {
     el.hidden = false; paint();
     // (the full zip is made only when Full is chosen: the default is a small zip)
     fullStarted = false; startFull = () => { if (live()) { if (pick) arm(); else void make(0); } };
-    const names = session.names(), only = reportNames(names);
+    const names = session.names(), only = briefNames(names);
     // (a small zip, made now: its Save is one tap)
     const small = (b: HTMLButtonElement, files: string[], making: string, label: (size: string) => string, fileName: string): void => {
       b.onclick = null; b.textContent = '';
@@ -168,10 +168,10 @@ export function deliverUi(doc: Document): Delivery {
       for (const n of names.filter((x) => /(^|\/)findings\.json$/.test(x))) { const d = await session.read(n); if (d) places.push(...findingPlaces(new TextDecoder().decode(d))); }
       if (!live()) return;
       const flagged = flaggedPictures(names, places);
-      small(issues, [...only, ...flagged], 'Making issues only…', (sz) => `Save issues only (${sz}, ${flagged.length} picture${flagged.length === 1 ? '' : 's'})`, issuesZipName(zipName));
+      small(issues, [...only, ...flagged], 'Making issues only…', (sz) => `Save issues only (${sz}, brief report and ${flagged.length} picture${flagged.length === 1 ? '' : 's'})`, issuesZipName(zipName));
       show(mode);
     })();
-    small(report, only, 'Making the report only…', (sz) => `Save report only (${sz}, no pictures)`, reportZipName(zipName));
+    small(report, only, 'Making the brief report…', (sz) => `Save brief report (${sz}, with contact sheets)`, reportZipName(zipName));
     show('issues');
   }
 
