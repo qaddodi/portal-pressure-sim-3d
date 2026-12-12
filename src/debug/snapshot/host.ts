@@ -88,10 +88,9 @@ export function createAppHost(): Host {
       if (!isMicro(t)) fastClock(r);
       if (!isSlide(t)) r.onEnd(parkBackground());
       note('reset: drawing held, clock fast');
-      const run = await import('../../ui/case/run.ts');
-      note('reset: case runner in');
       if (talkOn() && !isSlide(t)) { leaveTalk(); await sleep(300); }
-      if (useCase.getState().phase !== 'off') { run.endCase(); await sleep(150); }
+      // (the case runner is read only when a case is on: an awaited import on every reset cost 648 ms in the 12 Dec run)
+      if (useCase.getState().phase !== 'off') { (await import('../../ui/case/run.ts')).endCase(); await sleep(150); }
       if (!r.live()) return;
       useShell.setState({ sheet: null, dialog: null });
       useShell.getState().closeAll();

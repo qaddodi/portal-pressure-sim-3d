@@ -19,9 +19,11 @@ export const QUIET_MS = 40000;
 //  starts within this; the ticket's check after the picture still catches any draw or move)
 export const QUIET_HOLD_MS = 24;
 /** How fast the page's own time runs while a snapshot request holds the page (body and slide targets, not the microscopy builds). Every glide, fade, tween and page timer reads the
- *  clock, so at this speed a 16 ms real frame is 3.2 s of page time: with skip mode (SKIP_CHUNK steps) every ease of the app lands inside one frame, where at 1x each ran its own
+ *  clock, so at this speed a 16 ms real frame is 320 ms of page time: with skip mode (SKIP_CHUNK steps) the app's eases land in a few frames, where at 1x each ran its own
  *  length in real time (a camera glide, a card glide: the 1.8 to 4.4 s model phase of the 12 Dec run). */
-export const SPEED = 200;
+// (200 at first, 12 Dec: each frame then replayed about 97 SKIP_CHUNK steps of every motion system, moving or not, so a frame cost 97 times its motion work while the page waited on
+//  real-time work (a worker, a fetch); opening the talk took 10.8 s against 2.7. At 20 a 16 ms frame is 10 steps, and a 2 s glide still lands in a handful of frames.)
+export const SPEED = 20;
 
 /** Runs the page's time at SPEED with skip mode, CSS transitions at 1 ms and every finite Web Animation finished as it starts, until the request ends. */
 export function fastClock(r: Req): void {
@@ -84,10 +86,13 @@ export async function stillNow(r: Req, kit: SettleKit, ms = 12000): Promise<stri
   let prev = readingsNow(), calm = 0, why = '';
   while (r.live() && !kit.stop?.()) {
     await beat(r);
+    const was = why;
     why = arriving(true, true, 99, kit) || kit.extra?.() || '';
     const now = readingsNow();
     if (!why && now !== prev) why = 'a reading on a card changed';
     prev = now;
+    // (the log says each thing it waited on, once as it starts)
+    if (why && why !== was) note(`still check waits: ${why}`);
     calm = why ? 0 : calm + 1;
     if (calm >= 2) return '';
     if (clock.nowReal() - t0 > ms) return why;
