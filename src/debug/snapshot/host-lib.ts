@@ -24,7 +24,8 @@ export const QUIET_HOLD_MS = 24;
  *  length in real time (a camera glide, a card glide: the 1.8 to 4.4 s model phase of the 12 Dec run). */
 // (200 at first, 12 Dec: each frame then replayed about 97 SKIP_CHUNK steps of every motion system, moving or not, so a frame cost 97 times its motion work while the page waited on
 //  real-time work (a worker, a fetch); opening the talk took 10.8 s against 2.7. At 20 a 16 ms frame is 10 steps, and a 2 s glide still lands in a handful of frames.)
-export const SPEED = 20;
+// (20 with skip mode off, 80ef4741d: frames cost 6 to 13 ms of work, the eases still took 0.4 s of real frames (the camera 367 ms). With no skip steps a higher speed costs nothing per frame.)
+export const SPEED = 100;
 /** The names' placement share of a frame while a snapshot request holds the page, ms of real time. */
 export const LABELS_SNAP_MS = 250;
 
