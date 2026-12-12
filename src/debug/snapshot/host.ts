@@ -32,6 +32,10 @@ import { showMicro, finishMicro, microDeadline, MICRO_QUIET_MS } from './host-mi
 import { tapEngine, pinModel, modelMoves } from './host-pin.ts';
 import type { Host, Keys, Req } from './coordinator.ts';
 
+/** The longest a settle pass waits for the clock's loop to sleep with the figure not drawn (frames then cost the page's own work only), ms of page time. */
+const SLEEP_WAIT_MS = 8000;
+/** The real pause after the loop sleeps before the names are read again (a late label pass, a chip's claim, starts within it). */
+const LOOK_MS = 80;
 /** How long the figure's drawing stays held back after a request ends, ms of real time: the runner's next request comes within it (a batch draws nothing between two shots); a page left
  *  alone gets its drawing back. */
 const DRAW_BACK_MS = 3000;
@@ -178,13 +182,23 @@ export function createAppHost(): Host {
       cel.finishFlow();   // (the flow marks' own easing: finished in the next frame, not over dozens of slow ones)
       // The names keep off what is painted: the keep-out boxes were read once, a quarter second after the last change, and a chip still gliding then stays claimed where it was
       // (the zoom pill after the Tests card shuts took "Small bowel" with it). Read again until the claims are the painted chips and no name is half faded.
+      // (each look waits for the frames to stop, with the figure not drawn, so those frames cost the page's own work only, then a short real pause: a fixed 300 ms a look before)
       let before = labelLevels(), moved = 0;
       for (let i = 0; i < 14 && r.live(); i++) {
         if (staleWalls().length) chromeClaims.reread();
-        await sleep(300);
+        await until(() => !clock.awake, SLEEP_WAIT_MS);
+        await sleep(LOOK_MS);
         const now = labelLevels();
         moved = labelsMoved(before, now); before = now;
-        if (!staleWalls().length && moved === 0) return '';
+        if (!staleWalls().length && moved === 0) {
+          // THE QUIET BEFORE THE DRAW: everything the scene still eases (the flow's pause, a patient's colours, the reveal) is let run out HERE, with the figure not drawn, so the one draw of
+          // the commit is of the landed picture. Before, these ran after the commit with the drawing on: 5 to 12 draws of 0.5 to 1.5 s each in the quiet wait (12 Dec run, varices-burst 7.3 s).
+          await until(() => !clock.awake, SLEEP_WAIT_MS);
+          if (clock.awake && cel.movingSystems.length && !clock.stats().holds.length) {
+            throw new SnapshotError('perpetual-motion', 'settle', `${awakeWhy()}: the figure has a part that never comes to rest, so a still of it is one moment of a loop`);
+          }
+          return '';
+        }
       }
       const stale = staleWalls().length;
       const said = [stale ? `${stale} painted chip(s) are not in the names' keep-out list` : '', moved ? `${moved} name(s) still changing their opacity` : ''];

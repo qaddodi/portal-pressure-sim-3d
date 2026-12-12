@@ -82,11 +82,11 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   const p = ui().pos;
   if (p.stop !== stop) throw new SnapshotError('wrong-slide', 'model', `asked for ${t.deck}/${t.slide} (stop ${stop}), the talk stands at stop ${p.stop}`);
   if (wantBeat !== null && p.beat !== wantBeat) throw new SnapshotError('wrong-beat', 'model', `asked for beat ${wantBeat} of ${beats}, the slide stands at beat ${p.beat}`);
-  // (a procedure's change or a morph ends in the engine's own time; the model is then paused so no figure moves on)
-  await pausedForSure(r, 60000);
-  if (!r.live()) return;
-  // (the model's moment: the slide's saved state put back exactly, paused, so a slide taken twice is of the same moment, host-pin.ts)
+  // (the model's moment: the slide's saved state put back exactly, paused, so a slide taken twice is of the same moment, host-pin.ts. Put back at once: the eased change to it (a
+  //  morph, 1 to 2.5 s of the engine's own time) is not waited for, the state it ends on is restored. With nothing saved, a procedure's change or a morph is waited for to its end.)
   await pinModel(r);
+  if (!r.live()) return;
+  await pausedForSure(r, 60000);
 }
 
 /** The slide's record once the page is still: the talk, the id the page resolved, where it stands, what the cards print. Throws when the page is not there, or a held-back word shows. */

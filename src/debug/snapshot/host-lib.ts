@@ -13,7 +13,8 @@ export const afterReal = (ms: number, fn: () => void): (() => void) => { const i
 /** The longest the clock may keep asking for frames after the draw before the state is called not still, ms of real time. */
 export const QUIET_MS = 40000;
 /** How long the loop must stay asleep, with no draw, before the state is taken as still (a late font or label pass starts within this). */
-export const QUIET_HOLD_MS = 700;
+// (700 before 12 Dec: the settle pass now waits for the loop to sleep with the figure not drawn, so a late start shows there; the ticket's check after the picture catches any draw or move)
+export const QUIET_HOLD_MS = 250;
 export const q = (n: number, k = 4): string => (Number.isFinite(n) ? n.toFixed(k) : 'nan');
 export const boxKey = (b: { x0: number; y0: number; x1: number; y1: number }): string => `${Math.round(b.x0)},${Math.round(b.y0)},${Math.round(b.x1)},${Math.round(b.y1)}`;
 /** The chips painted now that the figure's words are not keeping off (the claims are read 260 ms after a change and can be of a chip still gliding), and the names still fading in or out. */
