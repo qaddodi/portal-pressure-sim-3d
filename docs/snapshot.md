@@ -62,6 +62,20 @@ Unknown fields, unknown presets, views, looks, decks, slides, beats, bad ids (no
 `unsupported-moving`. No still of a moving trace is a true picture of it, and no fixed fixture exists to make one honest. Procedures that run timed on the engine are waited for to their
 end (`morph`) and then taken paused.
 
+## Procedure steps (12 Dec)
+
+A slide that plays a procedure (a catheter, a needle, a scope, a balloon: `procedure` in the talk's data, 25 slides and 81 steps in the talks) has a picture at the end of every step, as well as the slide as it opens. A person
+reaches step k by pressing Next: the procedure link (`src/ui/deck/procs-link.ts`) takes the key before the talk moves on, the first Next puts the catheter in to step 1's stop and each Next after it plays exactly one step.
+The tool does the same: a slide target with `step: k` (0 the first, on the beat the link plays on: the first beat that shows the slide's own words) presses the talk's own Next from the slide as it opens
+(`host-proc.ts`, the rule in `proc-walk.ts`), waits for the figure's sequence to stand on step k's stop with the card's ring and fill on it, then lands the model's state (the pin) and waits for the page to be still as for any
+slide. A reading played after the run (TIPS, then its gradient) is steps on the same card. The audit's plan (`capture-fast-plan.ts`, `static/pictures.ts`) puts the step pictures after the beat they play on, numbered
+on from it (`4.3`) and named `...-step-2.jpg`, with `procedureStep` and `procedureSteps` in the picture's JSON; a picked slide takes its last beat and every step.
+
+Checks: a Next the link would not take leaves the slide, so it is never pressed (a procedure that cannot play on this patient, a figure not on the body, a Next the link would pass: `procedure-cannot-play`,
+`procedure-off-body`, `procedure-will-not-step`); a press that moved the talk is `procedure-left-slide`; a figure that stops changing before it lands is `step-stuck`; the commit checks again that the card says step k and
+nothing moves (`step-not-reached`), and the ticket's layout key holds the procedure's phase, step and ring, so a step that plays after the picture fails the check after it. A retake of a slide that stands past the step
+leaves the slide and lands it again, before its procedure. Slides whose instrument is a moving trace are still refused as a whole, steps included. `npm run snapshot -- --set steps` takes one TIPS slide's four steps.
+
 ## Why it is not just "screenshot after a wait"
 
 See `HANDOFF.md` and the memory note `snapshot-tool-12dec` for the findings. In short: the clock's stall rule makes glides take dozens of slow frames on a software renderer, so the

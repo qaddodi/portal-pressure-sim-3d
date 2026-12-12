@@ -14,7 +14,7 @@ import { sleep, deckKit } from '../../ui/debug/audit/capture-settle.ts';
 import { needsBackJump } from '../../ui/debug/audit/capture-jump.ts';
 import { pausedForSure, stillNow, untilReal, cardsTurn, note, sleepReal } from './host-lib.ts';
 import { pinModel, pinStale, savedState } from './host-pin.ts';
-import { walkToStep, checkStepReached } from './host-proc.ts';
+import { walkToStep, checkStepReached, runOutGraph } from './host-proc.ts';
 import { applyPos } from './static/apply.ts';
 import { tagged, tracePos, guardPos, staleWrites } from './pos-trace.ts';
 import { staticApplyOn } from './static/apply-pos.ts';
@@ -136,7 +136,7 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   if (typeof t.step === 'number' && wantBeat !== null && r.live()) {
     const slideKey = `${t.deck}/${t.slide}`;
     for (let again = 0; again < 3 && r.live(); again++) {
-      if ((await walkToStep(t.step, stop, wantBeat, slideKey, r)) === 'arrived') break;
+      if ((await walkToStep(t.step, stop, wantBeat, slideKey, r)) === 'arrived') { await runOutGraph(r); break; }
       const turned = cardsTurn(r);
       tagged('walk go', () => ui().go(stop - 1));
       await turned;

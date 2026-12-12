@@ -6,6 +6,8 @@ import { useProc } from '../../ui/deck/procs-state.ts';
 import { procCanStep } from '../../ui/deck/proc-step.ts';
 import { viewAt } from '../../ui/deck/presenter-machine.ts';
 import { sceneApi } from '../../scene/api.ts';
+import { engine } from '../../engine/index.ts';
+import { evRunPending } from '../../ui/charts/evgraph/live.ts';
 import { clock } from '../../clock/frame.ts';
 import { untilReal, note } from './host-lib.ts';
 import { tagged } from './pos-trace.ts';
@@ -76,4 +78,25 @@ export function checkStepReached(want: number): void {
   const why = m.act === 'wait' || m.act === 'restart' || m.act === 'refuse' ? m.why : m.act;
   const at = `phase ${v.phase}, step ${v.at + 1}, ring ${v.ring + 1}, ${v.moving ? 'moving' : 'still'}`;
   throw new SnapshotError('step-not-reached', 'commit', `the procedure is not at the end of step ${want + 1}: ${why} (${at})`);
+}
+
+/** The model's speed while a procedure graph's run is let run out, model seconds per real second (the engine's own `run` speed: its steps are the same, only more of them a second). */
+const RUN_OUT_SPEED = 40;
+/** The longest the graph's run is let run out, ms of real time (its 20 model seconds take half a second at that speed). */
+const RUN_OUT_MS = 20000;
+
+/** A step after the procedure's change has the change's graph under way: it counts 20 seconds of the MODEL's own clock after the change (ui/charts/evgraph/live.ts), which the snapshot's pause stops, so the
+ *  graph would stand at its first second for ever (the 12 Dec run: TIPS step 4, "the procedure graph is still drawing to its end"). The model is let run those seconds at a higher speed, then the caller pauses
+ *  it as for any slide: the graph's line stands whole, as a person who waited sees it. Returns whether a run was going. */
+export async function runOutGraph(r: Req): Promise<boolean> {
+  if (!evRunPending()) return false;
+  const t0 = clock.nowReal();
+  note('procedure: the graph\'s run is under way; the model is let run its seconds at a higher speed');
+  engine().send({ type: 'run', running: true, clock: 'hemo', speed: RUN_OUT_SPEED });
+  await untilReal(r, () => !evRunPending(), RUN_OUT_MS);
+  engine().send({ type: 'run', running: false, speed: 1 });
+  const done = !evRunPending();
+  note(`procedure: the graph's run ${done ? 'ran out' : 'did not run out'} in ${Math.round(clock.nowReal() - t0)} ms`);
+  if (!done && r.live()) throw new SnapshotError('graph-not-drawn', 'model', `the procedure graph's run did not finish in ${RUN_OUT_MS / 1000} s`);
+  return true;
 }
