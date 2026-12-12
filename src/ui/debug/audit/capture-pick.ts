@@ -56,7 +56,7 @@ export function pickWords(keys: readonly string[]): string {
 }
 
 /** The form: how many slides (All, Ticked, Random 5, 10, 25 as one segmented row) and which talks (a "Talks 42 of 42 ›" row that opens the ticked list). `read()` gives `{ decks, pick, words, none }`: `decks` the talks' ids (null for every talk), `pick` the random sample's keys (null for every slide of those talks). All ignores the ticks; Ticked takes every slide of the ticked talks; Random draws from the ticked talks. */
-export function pickerUi(doc: Document, decks: () => readonly PickDeck[]): { el: HTMLElement; read(): { decks: string[] | null; pick: string[] | null; words: string; none: boolean; seed: number | null }; refresh(): void } {
+export function pickerUi(doc: Document, decks: () => readonly PickDeck[], initialSeed = ''): { el: HTMLElement; read(): { decks: string[] | null; pick: string[] | null; words: string; none: boolean; seed: number | null }; refresh(): void } {
   const LINE = 'rgba(255,255,255,.18)';
   const el = doc.createElement('div'); el.style.cssText = 'flex:1 1 100%;margin:0 0 4px';
   const cap = doc.createElement('div'); cap.textContent = 'WHICH SLIDES'; cap.style.cssText = 'font-size:12px;font-weight:600;letter-spacing:.04em;opacity:.6;margin:6px 0';
@@ -95,7 +95,12 @@ export function pickerUi(doc: Document, decks: () => readonly PickDeck[]): { el:
     upd();
   };
   const refresh = draw;
-  el.append(cap, seg, talks, list); draw();
+  // (a seed typed here, or `&seed=` in the address, makes the random modes draw the same slides again: the README's "random:5@seed". Blank: a new draw every run)
+  const seedIn = doc.createElement('input'); seedIn.type = 'text'; seedIn.inputMode = 'numeric'; seedIn.placeholder = 'Seed (blank: a new draw every run)'; seedIn.setAttribute('aria-label', 'Seed');
+  seedIn.value = /^\d{1,10}$/.test(initialSeed.trim()) ? initialSeed.trim() : '';
+  seedIn.style.cssText = 'display:block;width:100%;box-sizing:border-box;min-height:38px;margin:8px 0 0;padding:0 8px;font-size:13px;border-radius:9px';
+  const seedOf = (): number => (/^\d{1,10}$/.test(seedIn.value.trim()) ? Number(seedIn.value.trim()) % 4294967295 : new Date().getTime() % 4294967295);
+  el.append(cap, seg, talks, list, seedIn); draw();
   return {
     el, refresh,
     read() {
@@ -104,12 +109,12 @@ export function pickerUi(doc: Document, decks: () => readonly PickDeck[]): { el:
       if (!ticked.length) return { decks: [], pick: null, words: '', none: true, seed: null };
       if (which === 'all' || which === 'ticked') return { decks: allTicked ? null : ticked.map((d) => d.id), pick: null, words: `every slide of ${names}`, none: false, seed: null };
       if (which === 'pairs') {
-        const seed = new Date().getTime() % 4294967295, keys = randomPairs(ticked, 4, seed);
+        const seed = seedOf(), keys = randomPairs(ticked, 4, seed);
         const words = `two slides a talk, four talks (seed ${seed}; the same slides again: pick=${packPick(keys)}) from ${names}: ${pickWords(keys)}`;
         return { decks: allTicked ? null : ticked.map((d) => d.id), pick: keys, words, none: false, seed };
       }
       // (the seed is a printed input: the README says it and how to ask for the same slides again, `random:n@seed` in an audit request; a seed is a whole number under 2^32)
-      const seed = new Date().getTime() % 4294967295, keys = randomPick(ticked, Number(which), seed);
+      const seed = seedOf(), keys = randomPick(ticked, Number(which), seed);
       const again = allTicked ? `; the same slides again: random:${which}@${seed}` : '';
       return { decks: allTicked ? null : ticked.map((d) => d.id), pick: keys, words: `random ${keys.length} (seed ${seed}${again}) from ${names}: ${pickWords(keys)}`, none: false, seed };
     },

@@ -67,6 +67,9 @@ export const FLAG_MEANINGS: Readonly<Record<string, string>> = Object.freeze({
   apply:
     "The static capture sets each slide's stop and beat in one step instead of pressing to them (src/debug/snapshot/static/apply.ts); apply=walk presses to them as a person does "
     + "(it steps a procedure or a tool on the way).",
+  seed:
+    "The audit's Capture seed (a whole number): the random choices draw the same slides again, so `?audit=here&seed=1801860419` with Random 5 is the README's random:5@1801860419. "
+    + "Blank: a new draw every run.",
   bank:
     "The static capture's bank=0 loads each slide's patient as a person's tap does. By default a slide's patient is made once on the second engine, kept (in memory and in the browser's storage) "
     + "and put back with one restore, so a second audit of the same slides makes no patient (src/ui/talk/model-bank.ts).",

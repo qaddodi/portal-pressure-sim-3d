@@ -42,10 +42,12 @@ export interface OuterKit { doc: Document; win: Window; bar: HTMLElement; room: 
 export function addCaptureControls(k: OuterKit): void {
   const { doc, win, bar, room, status } = k;
   const decks = () => builtinDecks().map((d) => ({ id: d.id, title: d.title, slides: d.slides }));
-  const picker = pickerUi(doc, decks);
+  const picker = pickerUi(doc, decks, flagValue('seed') ?? '');
   // (an address that names cases starts on them: `?audit=frames&capture=1&cases=all`, and `&slides=1` for both)
   const casesFlag = flagValue('cases'), what = whatUi(doc, whatOf({ cases: !!casesFlag, slides: flagValue('slides'), pick: !!flagValue('pick'), decks: !!flagValue('decks') }));
-  void Promise.all(lazyDecks().map((l) => loadBuiltin(l.id).catch(() => null))).then(() => picker.refresh());   // (the talks' data only: the app itself is started in the frames)
+  // (an address that carries a request says so on the panel, so a Random 5 left ticked below is not taken for what the run will take)
+  const addressSays = (): void => { const a = pickFromSearch(searchNow(), appWorld()); if (a) status.textContent = a.ok ? `From the address: ${a.sel.words}` : `Request not understood: ${a.error}`; };
+  void Promise.all(lazyDecks().map((l) => loadBuiltin(l.id).catch(() => null))).then(() => { picker.refresh(); addressSays(); });   // (the talks' data only: the app itself is started in the frames)
   const wrap = doc.createElement('div'); wrap.className = 'ao-cap'; wrap.style.cssText = 'flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center';
   const b = (label: string, on: () => void) => { const e = doc.createElement('button'); e.type = 'button'; e.textContent = label; e.onclick = on; return e; };
   let stop = false, stopAt = -1, session: Session | null = null;

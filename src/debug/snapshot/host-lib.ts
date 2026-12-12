@@ -121,8 +121,14 @@ export function cardsTurn(r: Req, ms = 250): Promise<void> {
 }
 /** How long a still check waits for the page to stop, ms of real time (the runner's 12 s; a request that draws what is there sets it short, `setStillCap`). */
 let stillCapMs = 12000;
-/** How long data that has not come is waited for before the page is called not still, ms of real time. */
-export const DATA_WAIT_MS = 40000;
+/** What a still check is waiting on: data that is still being made (a patient not reached, a number not in, a "Preparing…" cue), the camera, or anything else that blocks a picture. */
+export const waitKind = (why: string): 'data' | 'camera' | 'other' => {
+  if (/^the camera/.test(why)) return 'camera';
+  return /Preparing|not reached|has not reached|not in yet|waiting|working this out|not up yet/i.test(why) ? 'data' : 'other';
+};
+/** The longest each kind may be waited for past the direct landing's short cap, ms of real time, before the picture is refused with the reason (12 Dec, the reviewer's budgets: genuine
+ *  asynchronous data 10 s, a patient's restoration 2 s, a camera that is asked for frames a few seconds; a cold phone's lobule is the one slow data, 4 s on an iPhone). */
+export const WAIT_CAPS: Record<'data' | 'camera' | 'other' | 'none', number> = { data: 15000, camera: 4000, other: 3000, none: 0 };
 // (a short cap is the direct landing's: it is the one that waits for data past the cap, below)
 export const setStillCap = (ms: number): void => { stillCapMs = ms > 0 ? ms : 12000; patient = ms > 0; };
 let patient = false;
@@ -146,12 +152,17 @@ function anyAnimationEnds(r: Req, ms: number): Promise<void> {
 export async function stillNow(r: Req, kit: SettleKit, ms = stillCapMs): Promise<string> {
   const t0 = clock.nowReal();
   let prev = readingsNow(), calm = 0, why = '';
+  // (when each kind of wait was first seen: a deadline per kind, not one for the whole check)
+  const seenAt = new Map<string, number>();
   while (r.live() && !kit.stop?.()) {
     // (a CSS fade it waited on: looked at again the moment one of the running ones ends, not at the next beat; 12 Dec run: 90 to 200 ms a fade)
     if (/ is running on /.test(why)) await anyAnimationEnds(r, 60); else await beat(r);
     // (a transition begun since the last 16 ms tick is put at the page's speed before it is judged, at once: updatePlaybackRate waits a frame to apply; only after a wait on a
     //  fade, as every beat's getAnimations cost 43 ms of the 12 Dec profile)
     if (/ is running on /.test(why)) speedNow();
+    // (a camera, a tween or a card that is "moving" only advances in a frame: a clock that went to sleep with the flag still up is never asked, and the wait ran to its cap, 40 s on NCPH 3,
+    //  12 Dec. A frame of the page's own work is asked for while anything is moving; the figure's picture is left as it stands, draws: 'dom')
+    if (why) clock.invalidate('snapshot-still', { draws: 'dom' });
     const was = why;
     why = arriving(true, true, 99, kit) || kit.extra?.() || '';
     const now = readingsNow();
@@ -162,9 +173,12 @@ export async function stillNow(r: Req, kit: SettleKit, ms = stillCapMs): Promise
     calm = why ? 0 : calm + 1;
     if (calm >= 2) return '';
     // (a cap is for motion. Data that has not come, a camera on its way, a cue saying it is preparing: real work in the page that a retry would only wait for again, so it is waited for to
-    //  DATA_WAIT_MS, not failed at the cap: 12 Dec, a phone's ascites 7 lost 4.5 s to a try that stopped at 1.5 s and was taken again)
+    //  WAIT_CAPS, not failed at the cap: 12 Dec, a phone's ascites 7 lost 4.5 s to a try that stopped at 1.5 s and was taken again)
     const took = clock.nowReal() - t0;
-    if (took > ms && !(patient && why && blocksCapture(why) && took < Math.max(ms, DATA_WAIT_MS))) return why;
+    const kind = why ? waitKind(why) : 'none';
+    if (kind !== 'none' && !seenAt.has(kind)) seenAt.set(kind, clock.nowReal());
+    const spent = kind === 'none' ? 0 : clock.nowReal() - (seenAt.get(kind) ?? clock.nowReal());
+    if (took > ms && !(patient && why && blocksCapture(why) && spent < WAIT_CAPS[kind])) return why;
   }
   return r.live() ? why : 'cancelled';
 }

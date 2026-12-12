@@ -146,7 +146,7 @@ export function mountAudit(mode: 'here' | 'run'): void {
   void recover.refresh();
   const saveRow = document.createElement('div'); saveRow.hidden = true;
   // which talk and which slides: all, ticked, or a random 5, 10 or 25 (the list is read in once the talks are loaded)
-  const picker = pickerUi(document, () => builtinDecks());
+  const picker = pickerUi(document, () => builtinDecks(), flagValue('seed') ?? '');
   // (an address that names cases starts on them: `?audit=here&cases=all`, and `&slides=1` for both)
   const what = whatUi(document, whatOf({ cases: !!flagValue('cases'), slides: flagValue('slides'), pick: !!flagValue('pick'), decks: !!flagValue('decks') }));
   void loadAllDecks().then(() => picker.refresh());
