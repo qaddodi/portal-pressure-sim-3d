@@ -48,6 +48,20 @@ export const SLIDES: SnapSet = {
   ],
 };
 
+/** A slide that plays a procedure, at the end of each of its steps (the figure frozen where a person's Next leaves it): the TIPS slide of the gastric varices talk, its slide as it opens, then its four steps. The talk's own
+ *  Next is pressed to each (host-proc.ts), so this set is the proof the procedure walk runs on a page. */
+export const STEPS: SnapSet = {
+  id: 'steps',
+  title: 'Gastric varices, TIPS: the slide as it opens, then the end of each of its four steps',
+  entries: [
+    { target: S('tips-open', 'gastric-varices', 'tips', 0) },
+    { target: S('tips-step-1', 'gastric-varices', 'tips', 0, { step: 0 }) },
+    { target: S('tips-step-2', 'gastric-varices', 'tips', 0, { step: 1 }) },
+    { target: S('tips-step-3', 'gastric-varices', 'tips', 0, { step: 2 }) },
+    { target: S('tips-step-4', 'gastric-varices', 'tips', 0, { step: 3 }) },
+  ],
+};
+
 const M = (id: string, view: MicroTarget['view'], stain: MicroTarget['stain'] = 'gross'): MicroTarget =>
   ({ kind: 'micro', id, preset: 'healthy', view, look: 'light', stain, chevrons: false });
 
@@ -64,7 +78,7 @@ export const MICRO: SnapSet = {
   ],
 };
 
-export const SETS: readonly SnapSet[] = Object.freeze([SMOKE, SLIDES, MICRO]);
+export const SETS: readonly SnapSet[] = Object.freeze([SMOKE, SLIDES, MICRO, STEPS]);
 export const setOf = (id: string): SnapSet | undefined => SETS.find((s) => s.id === id);
 
 /** The screens a set can be taken on. `desktop` is the timing size (1200 x 820, pixel ratio 1); the others are the repository's own device list (src/ui/debug/devices.ts), read by the runner. */

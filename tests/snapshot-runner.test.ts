@@ -21,7 +21,7 @@ test('parseArgs: each option', () => {
 });
 
 test('parseArgs: a wrong choice throws a plain sentence', () => {
-  assert.throws(() => parseArgs(['--set', 'big']), /^Error: unknown set big \(known: smoke, slides, micro\)$/);
+  assert.throws(() => parseArgs(['--set', 'big']), /^Error: unknown set big \(known: smoke, slides, micro, steps\)$/);
   assert.throws(() => parseArgs(['--device', 'toaster']), /unknown device toaster \(known: desktop, /);
   assert.throws(() => parseArgs(['--wat']), /unknown option --wat/);
   assert.throws(() => parseArgs(['--out']), /--out needs a value/);
