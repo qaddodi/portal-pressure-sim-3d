@@ -5,16 +5,23 @@
 //  - Safari (no such dialog) gets the run as zips of at most PART_BYTES_BLOB each (capture-parts.ts): one part is made at a time, from storage, and offered with its own Save tap
 //    (the share sheet or the download has to happen inside the tap, so the part is made before the button says Save); once saved it is let go and the next is made.
 // Saving every part marks the run saved (it is not offered again as a recovery).
+// Three ways to save (12 Dec, from his reviewer): Report only (README, timing, log, findings, each slide's state file), Issues only (the report and the pictures its findings name: the
+// default, small enough to hand to a reviewer) and Full (everything, the parts above, made only when asked for: a 60 MB zip is not built for a person who wants the report).
 import { planParts, partName, sizeWords, PART_BYTES_BLOB, PART_BYTES_FILE, type PartPlan } from './capture-parts.ts';
 import type { Session } from './capture-store.ts';
 import { saveFiles } from '../../capture/save-files.ts';
+import { ensureCaptureStyle } from './capture-style.ts';
+import { findingPlaces, flaggedPictures, issuesZipName, isPicture } from './capture-issues.ts';
 
 /** The files of a run that are not pictures: the README, REPORT, timing.csv, timing-summary, log, findings, manifest and each slide's state file.
  *  A zip of only these is a few hundred KB beside a picture zip of tens of MB. */
-export const isPicture = (name: string): boolean => /\.(jpe?g|png|webp)$/i.test(name);
+export { isPicture };
 export const reportNames = (names: readonly string[]): string[] => names.filter((n) => !isPicture(n));
 /** The report-only zip's name: the run's, with `-report`. */
 export const reportZipName = (zipName: string): string => zipName.replace(/(\.zip)?$/, '-report.zip');
+
+type Mode = 'report' | 'issues' | 'full';
+const MODES: readonly (readonly [Mode, string])[] = [['report', 'Report only'], ['issues', 'Issues only'], ['full', 'Full']];
 
 interface WritableFile { write(chunk: Uint8Array): Promise<void>; close(): Promise<void>; abort?(): Promise<void> }
 interface FileHandle { createWritable(): Promise<WritableFile> }
@@ -37,11 +44,34 @@ export interface Delivery {
 export function deliverUi(doc: Document): Delivery {
   const win = doc.defaultView ?? window, pick = filePicker(win);
   const el = doc.createElement('div'); el.hidden = true; el.style.cssText = 'flex:1 1 100%;display:flex;flex-direction:column;gap:8px;margin:6px 0';
+  ensureCaptureStyle(doc);
   const note = doc.createElement('div'); note.style.cssText = 'font-size:13px;white-space:pre-line';
   const btn = doc.createElement('button'); btn.type = 'button'; btn.className = 'au-primary'; btn.style.cssText = 'min-height:44px;padding:0 16px;border-radius:9px;align-self:flex-start';
-  // (the report alone, no pictures: small enough to attach anywhere; made when the run is offered, so its Save is one tap)
-  const small = doc.createElement('button'); small.type = 'button'; small.hidden = true; small.style.cssText = 'min-height:44px;padding:0 16px;border-radius:6px;align-self:flex-start';
-  el.append(note, btn, small);
+  // (the report alone and the issues zip: small enough to attach anywhere; made when the run is offered, so a Save is one tap)
+  const smallBtn = (): HTMLButtonElement => {
+    const b = doc.createElement('button'); b.type = 'button'; b.hidden = true; b.className = 'au-primary'; b.style.cssText = 'min-height:44px;padding:0 16px;border-radius:9px;align-self:flex-start';
+    return b;
+  };
+  const report = smallBtn(), issues = smallBtn();
+  const full = doc.createElement('div'); full.style.cssText = 'display:flex;flex-direction:column;gap:8px'; full.hidden = true; full.append(note, btn);
+  const seg = doc.createElement('div'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'What to save'); seg.className = 'cap-segs';
+  const hint = doc.createElement('div'); hint.style.cssText = 'font-size:12px;opacity:.6';
+  const HINTS: Record<Mode, string> = {
+    report: 'The README, timings, log, findings and each slide\'s state file. No pictures: a few hundred KB.',
+    issues: 'The report and the pictures of the slides a finding names (a card past its box, a failed check). Small enough to send for review.',
+    full: 'Everything, every picture: tens of MB, in parts where the browser cannot hold one zip.',
+  };
+  const modeBtns = MODES.map(([m, t]) => { const b = doc.createElement('button'); b.type = 'button'; b.textContent = t; b.className = 'cap-seg'; seg.append(b); return [m, b] as const; });
+  el.append(seg, hint, full, issues, report);
+  let mode: Mode = 'issues', fullStarted = false, startFull: () => void = () => {};
+  const show = (m: Mode): void => {
+    mode = m;
+    for (const [k, b] of modeBtns) b.setAttribute('aria-pressed', String(k === m));
+    hint.textContent = HINTS[m];
+    full.hidden = m !== 'full'; issues.hidden = m !== 'issues' || !issues.textContent; report.hidden = m !== 'report' || !report.textContent;
+    if (m === 'full' && !fullStarted) { fullStarted = true; startFull(); }
+  };
+  for (const [m, b] of modeBtns) b.onclick = () => { show(m); };
   let gen = 0;
   const limit = pick ? PART_BYTES_FILE : PART_BYTES_BLOB;
   const wordsOf = (p: PartPlan): string => (p.of > 1 ? `part ${p.index} of ${p.of}` : 'zip');
@@ -118,19 +148,32 @@ export function deliverUi(doc: Document): Delivery {
     };
 
     el.hidden = false; paint();
-    if (pick) arm(); else void make(0);
-    // (the report only)
-    const names = reportNames(session.names());
-    small.hidden = true; small.onclick = null;
-    if (names.length) {
-      small.disabled = true; small.hidden = false; small.textContent = 'Making the report only…';
-      void session.zip(at, () => {}, names).then((z) => {
+    // (the full zip is made only when Full is chosen: the default is a small zip)
+    fullStarted = false; startFull = () => { if (live()) { if (pick) arm(); else void make(0); } };
+    const names = session.names(), only = reportNames(names);
+    // (a small zip, made now: its Save is one tap)
+    const small = (b: HTMLButtonElement, files: string[], making: string, label: (size: string) => string, fileName: string): void => {
+      b.onclick = null; b.textContent = '';
+      if (!files.length) return;
+      b.disabled = true; b.textContent = making; b.hidden = b !== (mode === 'issues' ? issues : mode === 'report' ? report : null);
+      void session.zip(at, () => {}, files).then((z) => {
         if (!live()) return;
-        small.disabled = false; small.textContent = `Save report only (${sizeWords(z.size)}, no pictures)`;
-        small.onclick = () => { void saveFiles([new File([z], reportZipName(zipName), { type: 'application/zip' })]); };
-      }, (e) => { if (live()) { small.disabled = true; small.textContent = `The report could not be made: ${String((e as Error)?.message ?? e)}`; } });
-    }
+        b.disabled = false; b.textContent = label(sizeWords(z.size));
+        b.onclick = () => { void saveFiles([new File([z], fileName, { type: 'application/zip' })]); };
+      }, (e) => { if (live()) { b.disabled = true; b.textContent = `The zip could not be made: ${String((e as Error)?.message ?? e)}`; } });
+    };
+    // (the pictures a finding names, read from the run's findings.json)
+    void (async () => {
+      const places: string[] = [];
+      for (const n of names.filter((x) => /(^|\/)findings\.json$/.test(x))) { const d = await session.read(n); if (d) places.push(...findingPlaces(new TextDecoder().decode(d))); }
+      if (!live()) return;
+      const flagged = flaggedPictures(names, places);
+      small(issues, [...only, ...flagged], 'Making issues only…', (sz) => `Save issues only (${sz}, ${flagged.length} picture${flagged.length === 1 ? '' : 's'})`, issuesZipName(zipName));
+      show(mode);
+    })();
+    small(report, only, 'Making the report only…', (sz) => `Save report only (${sz}, no pictures)`, reportZipName(zipName));
+    show('issues');
   }
 
-  return { el, offer, clear() { gen++; el.hidden = true; note.textContent = ''; btn.hidden = false; small.hidden = true; small.onclick = null; } };
+  return { el, offer, clear() { gen++; el.hidden = true; note.textContent = ''; btn.hidden = false; issues.hidden = true; issues.onclick = null; report.hidden = true; report.onclick = null; } };
 }
