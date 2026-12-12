@@ -96,7 +96,9 @@ export async function makePacks(i: MakeIn): Promise<MadePacks> {
   };
   const outs = new Map(made.map((m) => [m.pic.rec.id, outOf(m)]));
   const byId = new Map(made.map((m) => [m.pic.rec.id, m]));
-  const topFiles = i.names.filter((n) => /^(REPORT\.md|README-FIRST\.md|README\.txt|findings\.json)$/.test(n) || /^[^/]+\/(timing\.csv|timing-summary\.txt|README\.txt)$/.test(n));
+  // (the run's own reports, and the section files REPORT.md links to)
+  const reportFile = /^(REPORT\.md|README-FIRST\.md|README\.txt|findings\.json|manifest\.json)$/, sizeFile = /^[^/]+\/(timing\.csv|timing-summary\.txt|README\.txt)$/;
+  const topFiles = i.names.filter((n) => reportFile.test(n) || sizeFile.test(n) || /^sections\/[^/]+\.md$/.test(n));
   const dupJson = JSON.stringify(groups.map((g, gi) => ({ group: gi + 1, ids: g, text: byId.get(g[0]!)?.pic.rec.text ?? '' })), null, 1);
 
   /** A pack of `ids`: their records and previews, the run's reports, the problems, the duplicates; evidence for those of them that have it. */
