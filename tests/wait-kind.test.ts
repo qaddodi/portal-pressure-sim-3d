@@ -32,3 +32,9 @@ test("a kit's own reason still reads by its words", () => {
   assert.equal(waitKind('the Tests card is not up yet'), 'data');
   assert.equal(waitKind('the chart has not opened yet'), 'data');
 });
+
+test("the reasons that fail a picture as not the slide's own state are made from the same words", async () => {
+  const { STATE_WHY } = await import('../src/ui/debug/audit/settle-why.ts');
+  for (const k of ['press', 'figure', 'beat', 'menu'] as const) assert.ok(STATE_WHY.test(WHY[k]), k);
+  for (const k of ['chart', 'cue', 'camera', 'noCard'] as const) assert.ok(!STATE_WHY.test(WHY[k]), k);
+});

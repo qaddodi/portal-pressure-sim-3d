@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pressBegin, pressWaiting, pressWhat, pressHeld } from '../src/ui/talk/press-pending.ts';
 import { pipeline } from './capture-source.ts';
+import { WHY, STATE_WHY as STATE_WAIT } from '../src/ui/debug/audit/settle-why.ts';
 
 test('a press is waiting from its click until its result is on the way to the screen, however it ends', async () => {
   assert.equal(pressWaiting(), false);
@@ -31,8 +32,8 @@ test('every control that finishes after its click holds a press token: the chips
 
 test('the capture waits on every pending press before any picture (a slide\'s or a choice\'s), and calls a picture taken without it FAILED', () => {
   const all = pipeline();
-  assert.match(all, /if \(pressWaiting\(\)\) return `a control's press has not reached the slide yet/);
-  assert.match(all, /const STATE_WAIT = \/[^\n]*press has not reached the slide/);
+  assert.match(all, /if \(pressWaiting\(\)\) return `\$\{WHY\.press\} /);
+  assert.ok(STATE_WAIT.test(`${WHY.press} (a chip)`), 'a press that has not reached the slide fails the picture');
   // a pressed choice waits the same way as a slide does
   assert.match(all, /const after = await stillAndState\(false\)/);
   assert.match(all, /CAPTURE FAILED, the picture after pressing/);

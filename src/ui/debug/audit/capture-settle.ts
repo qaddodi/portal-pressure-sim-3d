@@ -13,7 +13,7 @@ import { READING_ROOTS, READING_SKIP, readingsOf, readingWatch } from './capture
 import { evRunPending } from '../../charts/evgraph/live.ts';
 import { chartsWaiting } from '../../charts/fit.ts';
 import { circuitChangeWaiting } from './settle-circuit.ts';
-import { WHY } from './settle-why.ts';
+import { WHY, STATE_WHY } from './settle-why.ts';
 import { speedAnimations, sampleRealMs, skipAnimations, finishAnimations } from './speed.ts';
 import { settleLimitMs, collageLayout, slidesWord, sheetHeaderLines } from '../../capture/capture-model.ts';
 
@@ -34,7 +34,7 @@ function dopplerAcquiring(): boolean {
  *  half seconds (a toast's timer rule, a loop of many turns) or one on anything but the cards, the labels and the bars is a perpetual motion, not a slide settling, and is left out. The audit's own check (page/live.ts busyWhy)
  *  counts every running animation, which kept this waiting five seconds on a slide that had been still for a moment. */
 /** What a wait that is about the slide's own state says (figure, pressure strip, treatment menu): the capture keeps waiting for these, and flags a picture taken without them. */
-export const STATE_WAIT = /has not reached the slide|has not caught up with the slide|has not worked out its dots|press has not reached the slide/;
+export const STATE_WAIT = STATE_WHY;
 // (the instrument cards are in it: the Abdomen's belly slides up inside its ring on a CSS transition, which the list once left out)
 export const CONTENT = `${READING_ROOTS}, .dk-bar, .topbar, .stage-credit, .zoom-pill`;
 /** What the cards, tiles and callouts print now, as one string (outermost roots only: a card inside a card is read once). */

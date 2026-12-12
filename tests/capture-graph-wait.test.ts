@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { settleLimitMs, GRAPH_WAIT_MS, PREPARE_WAIT_MS } from '../src/ui/capture/capture-model.ts';
 import { pipeline } from './capture-source.ts';
+import { WHY } from '../src/ui/debug/audit/settle-why.ts';
 
 // Capture 2b947e48, Gastric varices 7: a live procedure was shot with its run still going ("Left renal vein 1.0" untucked, "LRV 0.9" tucked a moment later).
 test('the capture waits long for a procedure graph and normally for everything else', () => {
@@ -20,8 +21,8 @@ test('every shot, the tucked one too, waits through the same still wait', () => 
 
 // Capture af1c51a0: Circulation 5 on an iPhone and an iPad was shot under "Preparing the lobule..." (the wait gave up at 12 s), so the figure was the body and the card named parts of a lobule not yet there.
 test('the capture waits long while a "Preparing" cue is up, and the cue text is the one the wait names', () => {
-  const src = pipeline();
-  const why = [...src.matchAll(/return '(a "Preparing[^']*)'/g)][0]?.[1] ?? '';
+  assert.match(pipeline(), /return WHY\.cue;/, 'the cue wait gives its own words');
+  const why: string = WHY.cue;
   assert.ok(why.startsWith('a "Preparing'), 'the cue wait still reads as the limit expects');
   assert.equal(settleLimitMs(why, 12000), PREPARE_WAIT_MS);
   assert.equal(settleLimitMs(why, 14000), PREPARE_WAIT_MS);

@@ -27,3 +27,7 @@ export const whyKind = (why: string): 'data' | 'camera' | '' => {
   for (const k of Object.keys(WHY) as (keyof typeof WHY)[]) if (first.startsWith(WHY[k])) return WHY_KIND[k];
   return '';
 };
+const esc = (w: string): string => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** The reasons that say the page is not yet showing the slide's own state (a press, the figure, the pressure strip, the menu's dots): a picture taken with one of them up is FAILED and
+ *  retaken (capture-all.ts). Made from the words above, so a reworded reason cannot fall out of it. */
+export const STATE_WHY = new RegExp([WHY.press, WHY.figure, WHY.beat, WHY.menu].map(esc).join('|'));
