@@ -119,7 +119,10 @@ function Act({ c, id, className = '' }: { c: BarControl; id: string; className?:
   const testsOpen = useTests((s) => s.open), isTests = c.id === 'tests';
   const press = (e: MouseEvent<HTMLButtonElement>) => { if (isTests && !testsOpen && e.detail === 0) askTestsFocus(); runFeature(c.feature!, c.word); };
   return (
-    <button type="button" className={`${className} tb-act`.trim()} id={id} aria-label={c.word} title={c.tip ?? undefined} {...(isTests ? opener('tests', testsOpen) : { 'aria-haspopup': OPENER_POPUP })} onClick={press}>
+    <button
+      type="button" className={`${className} tb-act`.trim()} id={id} aria-label={c.word} title={c.tip ?? undefined}
+      {...(isTests ? opener('tests', testsOpen) : { 'aria-haspopup': OPENER_POPUP })} onClick={press}
+    >
       <I n={c.icon!} /><span>{c.word}</span>
     </button>
   );

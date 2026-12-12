@@ -78,11 +78,11 @@ export async function persistOnce(storage: { persist?: () => Promise<boolean> } 
 const door = (): Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } };
 
 /** Asks the worker to hold the parts opened later; it answers on the port when it has (the boot timeline's "fill done"). */
-function askFill(sw: ServiceWorker | null): void {
+export function askFill(sw: Pick<ServiceWorker, 'postMessage'> | null, mark: (k: 'fill') => void = stamp): void {
   if (!sw) return;
   const ch = new MessageChannel();
   // (only a complete fill is stamped: the worker answers 'filled' when every file is held and 'partial' when some could not be, 12 Dec 2026 outside review M4)
-  ch.port1.onmessage = ({ data }) => { if (data === 'filled') stamp('fill'); ch.port1.close(); };
+  ch.port1.onmessage = ({ data }) => { if (data === 'filled') mark('fill'); ch.port1.close(); };
   try { sw.postMessage('pps:fill', [ch.port2]); } catch { /* (no answer: the timeline reads "–") */ }
 }
 export function offerReload(say = useShell.getState().say, retry = (fn: () => void) => { clock.after(fn, RETRY_MS); }): void {

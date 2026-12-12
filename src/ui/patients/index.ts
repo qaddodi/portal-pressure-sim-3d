@@ -48,7 +48,8 @@ export async function loadPatient(id: string, opt: LoadOpts = {}): Promise<boole
   let params: unknown;
   try {
     if (yours) await syncYours();
-    if (!isCurrent()) { if (gen === loadGen) switchEnds(); keep?.switchKeep.replaced(); return false; }   // (overtaken while the saved list was told: no newer load has begun, so the numbers stop rolling)
+    // (overtaken while the saved list was told: no newer load has begun, so the numbers stop rolling)
+    if (!isCurrent()) { if (gen === loadGen) switchEnds(); keep?.switchKeep.replaced(); return false; }
     params = (await engine().request<{ type: 'presetLoaded'; id: string; params: unknown }>({ type: 'preset', id })).params;
   } catch (e) {
     if (gen === loadGen) { switchEnds(); useShell.getState().say(PATIENT_FAILED, 'bad'); keep?.switchKeep.ended(); } else keep?.switchKeep.replaced();

@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "8a06daa7460f23d7f9112bccd3c01ef31c8a09f8"
+    "commit": "e8541d42d7381b83b708c4560923ed2b488ae713"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -53,6 +53,6 @@
     "hales/portal/trail-calm.js": "2c6799c883feda1a58edfe545f2b89306e2de712da7ce23af1bfefa9334855b1",
     "hales/portal/transfusion-cuts.js": "843c54edfe9660f62e80df092fb05e5286bb9d225856f50612ab8df062473f3d",
     "hales/portal/wall-read.js": "e559b017380809c0cd0dca7a22578eb7c195f1970585bbcdc78909a29ca9f251",
-    "hales/portal/yours.js": "9a42ec7b4a6f1e62f171f3b025a7e2b965d846461613806e81c0929b7c1ce69a"
+    "hales/portal/yours.js": "3f15820124c2d4203c33c6585ae73e45074a37f3080fd228a3466af35fdd84d7"
   }
 }

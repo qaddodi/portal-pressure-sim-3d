@@ -52,7 +52,8 @@ export function shareNow(): ShareNow {
 export const shareLinkNow = (): string => shareUrl(shareNow(), `${location.origin}${location.pathname}`);
 
 let camGen = 0;
-/** The hand's view goes back on once the figure has landed (a view's flight would take it home again). A newer link, a patient chosen meanwhile (`isCurrent`, patients/navigation.ts), or 20 s, ends the wait. */
+/** The hand's view goes back on once the figure has landed (a view's flight would take it home again).
+ *  A newer link, a patient chosen meanwhile (`isCurrent`, patients/navigation.ts), or 20 s, ends the wait. */
 function cameraWhenLanded(cam: Cam, from?: { w: number; h: number }, isCurrent: () => boolean = () => true): void {
   // (the pan is in canvas px: scaled from the screen the link was made on to this one, so the same part of the figure is framed)
   const vp = useUi.getState().vp, sx = from && from.w > 0 ? vp.w / from.w : 1, sy = from && from.h > 0 ? vp.h / from.h : 1;

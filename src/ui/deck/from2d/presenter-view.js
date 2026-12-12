@@ -34,8 +34,8 @@ export function commandOf(m, sid) {
 /** Whether a message from the talk is one this notes window follows. */
 export const fromTalk = (m, sid) => !!m && typeof m === 'object' && m.v === PROTOCOL && m.sid === sid && ['state', 'end', 'beat'].includes(m.t);
 
-/** Whether a talk's `state` message has every field the notes window reads, of the right kind (12 Dec 2026 outside review M8): a message from a talk tab of another build, or a damaged one, is not shown
- *  and changes nothing (the window keeps its last notes and its heartbeat). Only the fields the window uses are checked; extra ones ride along unread. */
+/** Whether a talk's `state` message has every field the notes window reads, of the right kind (12 Dec 2026 outside review M8): a message from a talk tab of another build,
+ *  or a damaged one, is not shown and changes nothing (the window keeps its last notes and its heartbeat). Only the fields the window uses are checked; extra ones ride along unread. */
 export const stateOk = (m) => {
   const str = (x) => typeof x === 'string';
   const isInt = Number.isInteger;

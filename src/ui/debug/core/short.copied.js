@@ -10,7 +10,8 @@ export const SHORT_MAX = 1800;
 /** The longest percent-encoded body a mailto link carries (the subject and address come on top; a few mail apps refuse links near 2,000 characters, most take far more). */
 export const MAILTO_MAX = 6000;
 
-/** `text` with every unpaired UTF-16 surrogate made U+FFFD: a half of an emoji cannot be percent-encoded (encodeURIComponent throws on it), so a draft is never built from one (12 Dec 2026 outside review L2). */
+/** `text` with every unpaired UTF-16 surrogate made U+FFFD: a half of an emoji cannot be percent-encoded (encodeURIComponent throws on it),
+ *  so a draft is never built from one (12 Dec 2026 outside review L2). */
 export const wellFormed = (text) => String(text ?? '').replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g, (c) => (c.length === 2 ? c : '\uFFFD'));
 
 /** `text` cut to at most `max` characters, at the last line break or space before the cut, with an ellipsis when something went. */

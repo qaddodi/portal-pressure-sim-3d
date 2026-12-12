@@ -140,13 +140,15 @@ export function sharePayload(now: ShareNow): Record<string, unknown> {
 // `{ v: 2, p: preset, d: { 'tips.on': true }, w: 'circuit', s: pick, t: [talk, slide, slide id], f: figure, x: view, camera, tool }`; a link of the long form (v 1) opens as before.
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const UNSAFE = new Set(['__proto__', 'constructor', 'prototype']);
-/** The longest code a link may carry (12 Dec 2026 outside review, M7). Measured: the long form of a settings tree with every one of the model's 218 vessels occluded, narrowed and clotted, 20 custom shunts,
- *  every figure switch and a saved patient with eight steps is 29,456 characters, and the plain default tree is 1,315; the short form is a few hundred. Past this a code is not a link the app made. */
+/** The longest code a link may carry (12 Dec 2026 outside review, M7). Measured: the long form of a settings tree with every one of the model's 218 vessels
+ *  occluded, narrowed and clotted, 20 custom shunts, every figure switch and a saved patient with eight steps is 29,456 characters, and the plain default tree
+ *  is 1,315; the short form is a few hundred. Past this a code is not a link the app made. */
 export const MAX_SHARE_CHARS = 40000;
 /** The most settings a short code's diff names, the deepest a path may go, and what a path may not hold: the one rule the reader and the writer share. */
 const DIFF_MAX = 400, DIFF_DEPTH = 8;
 const diffPath = (path: string): string[] | null => { const keys = path.split('.'); return keys.length > DIFF_DEPTH || keys.some((k) => !k || UNSAFE.has(k)) ? null : keys; };
-/** Whether a short code's diff is one the reader can lay on a preset as a whole: an object of at most DIFF_MAX settings, each at a path the rule accepts. Never trimmed: a diff with something it cannot place is not read. */
+/** Whether a short code's diff is one the reader can lay on a preset as a whole: an object of at most DIFF_MAX settings, each at a path the rule accepts.
+ *  Never trimmed: a diff with something it cannot place is not read. */
 const diffOk = (d: unknown): boolean => d === undefined || (isObj(d) && Object.keys(d).length <= DIFF_MAX && Object.keys(d).every((k) => diffPath(k) !== null));
 /** The keys a link's payload may carry (the long form's, the short code's, and the talk's); a payload with none of them is not a link. */
 const LINK_KEYS = ['preset', 'params', 'view', 'sel', 'x', 'y', 'talk', 'p', 'd', 'w', 's', 't', 'f'];
@@ -298,7 +300,8 @@ export function sharedParams(linked: unknown, current: unknown): { params: unkno
 /** Open a shared scenario (2D loadShared): the patient, then its settings (merged onto the patient's own and checked by the model's own sanitizer), the view, the selection and
  *  the camera. False when the patient did not load or was replaced meanwhile: then nothing of the link is applied. */
 export async function loadShared(s: Shared, d: ShareDeps, isCurrent: () => boolean = () => true): Promise<boolean> {
-  // (`isCurrent` is the ticket this link took when it was asked for, patients/navigation.ts: a patient chosen or a link opened after it makes every later step of this one a no-op, 12 Dec 2026 outside review H2)
+  // (`isCurrent` is the ticket this link took when it was asked for, patients/navigation.ts: a patient chosen or a link opened after it
+  // makes every later step of this one a no-op, 12 Dec 2026 outside review H2)
   let adopted = s.preset;
   if (s.yours && d.adoptYours) {
     const id = await d.adoptYours(s.yours);

@@ -3,7 +3,7 @@
 // time, never read back from storage, so a record that was edited or is old can only ever give a patient the app can make. Pure: no storage here
 // (src/ui/yours-store.js keeps them on this device), no engine; the worker and the page both read it.
 
-import { FAMILY, LESION, SIDE, keyOf, patientOf, settingText } from './inverse-families.js';
+import { FAMILY, LESION, SIDE, keyOf, patientOf, settingText, spanOf } from './inverse-families.js';
 import { READINGS, READING_KEYS, chipText } from './inverse.js';
 import { registerPreset, forgetPreset, PRESETS, acceptParams } from './scenario.js';
 
@@ -13,6 +13,8 @@ export const YOURS_MAX = 12;
 export const YOURS_NOTE = 'A model scenario made from your readings, not a diagnosis.';
 
 const finite = (v) => typeof v === 'number' && Number.isFinite(v);
+/** How far past its span's edge a stored severity may sit (floating-point noise from a fit that ended on the bound). */
+const SPAN_EPS = 1e-9;
 
 /** A stable id for a family at settings p (and its steps, when it has any): the same scenario opened twice is the same patient.
  *  @param {string} f @param {any} p @param {any[] | null} [steps] */
@@ -64,7 +66,10 @@ export function cleanSteps(raw) {
       for (const key of keys.sort()) {
         const v = d[key];
         if (!PATH.test(key) || key.split('.').some((x) => UNSAFE.has(x)) || !(finite(v) || typeof v === 'boolean')) return null;
-        o[key] = finite(v) ? Math.round(v * 1e4) / 1e4 : v;
+        // (a value so large that rounding overflows it is no number the model can replay, and would be saved as null: refused whole, 12 Dec 2026 outside review M6)
+        const rounded = finite(v) ? Math.round(v * 1e4) / 1e4 : v;
+        if (typeof rounded === 'number' && !finite(rounded)) return null;
+        o[key] = rounded;
       }
       out.push({ k: 'set', d: o });
     } else return null;
@@ -93,7 +98,8 @@ export function replaySteps(e, steps) {
  *  @param {string} f @param {any} p @param {any} [readings] @param {number} [at] @param {unknown} [steps] */
 export function yoursRecord(f, p, readings = {}, at = Date.now(), steps = null) {
   const fam = FAMILY[f];
-  if (!fam || !p || !fam.axes.every((k) => finite(p[k]))) return null;
+  // (each lesion's severity must lie in the span the model declares for it, inverse-families.js spanOf: a value outside is not a patient the fit could have made, 12 Dec 2026 outside review M6)
+  if (!fam || !p || !fam.axes.every((k) => { const [lo, hi] = spanOf(f, k); return finite(p[k]) && p[k] >= lo - SPAN_EPS && p[k] <= hi + SPAN_EPS; })) return null;
   const st = cleanSteps(steps);
   if (st === null) return null;
   // (side settings the fit chose ride along when they are real numbers inside their slider's range; anything else is left to the lesion's own line)

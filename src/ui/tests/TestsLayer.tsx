@@ -185,8 +185,8 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
   const tabRef = useRef(tab);
   tabRef.current = tab;
 
-  // Tests opened from the keyboard or a screen reader: focus goes to the active instrument's tab, so Left and Right switch instruments at once (tests/focus-request.ts; a slide that opens the card, a tap
-  // and the mouse never ask). The card stays non-modal. Where the tab is not in yet the ask waits for the next change.
+  // Tests opened from the keyboard or a screen reader: focus goes to the active instrument's tab, so Left and Right switch instruments at once
+  // (tests/focus-request.ts; a slide that opens the card, a tap and the mouse never ask). The card stays non-modal. Where the tab is not in yet the ask waits for the next change.
   useLayoutEffect(() => {
     if (!open) { clearTestsFocus(); return; }
     if (away) return;

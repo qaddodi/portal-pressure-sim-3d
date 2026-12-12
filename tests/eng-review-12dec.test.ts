@@ -295,8 +295,11 @@ test('M4: a storage quota failure is partial, and the install of the first files
   await assert.rejects(waiting, /offline/, 'a boot file that cannot be fetched stops the install, as before');
 });
 test('M4: the page stamps "fill done" only for a complete fill', async () => {
-  const src = readFileSync(new URL('../src/pwa/register.ts', import.meta.url), 'utf8');
-  assert.match(src, /if \(data === 'filled'\) stamp\('fill'\)/);
-  assert.doesNotMatch(src, /onmessage = \(\) => stamp\('fill'\)/);
+  const { askFill } = await import('../src/pwa/register.ts');
+  for (const [answer, stamped] of [['filled', true], ['partial', false], ['anything else', false]] as const) {
+    const marks: string[] = [];
+    askFill({ postMessage: (_m: unknown, ports?: unknown) => { (ports as MessagePort[])[0]!.postMessage(answer); } } as never, (k) => { marks.push(k); });
+    await new Promise((r) => setTimeout(r, 30));
+    assert.deepEqual(marks, stamped ? ['fill'] : [], `the worker said ${answer}`);
+  }
 });
-import { readFileSync } from 'node:fs';
