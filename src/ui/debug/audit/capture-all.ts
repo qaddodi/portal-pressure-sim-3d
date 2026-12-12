@@ -34,6 +34,8 @@ export interface AllUi {
   /** capture this one talk only (its id); default every talk */ only?: string;
   /** the slides on the snapshot method (capture-fast.ts), default yes; `false` (`&fast=0`) is this file's walk, which also takes the choice pictures and a phone's second view. Read by runCapture. */
   fast?: boolean;
+  /** `static`: the slides compiled to immutable states before the page is touched (src/debug/snapshot/static); only with `fast`. Read by captureFastDecks. */
+  method?: 'static';
   /** called with each talk's finished files (its pictures, states and contact sheet) as soon as the talk ends, so a page that holds the run can keep them if the run never ends */
   partial?(files: ZipFile[]): void | Promise<void>;
   /** let each talk's bytes go from memory once `partial` has them (the frame, whose parent keeps them; a page that writes them to storage):
