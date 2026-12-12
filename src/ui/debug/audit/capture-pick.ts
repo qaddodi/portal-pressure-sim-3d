@@ -63,7 +63,7 @@ export function pickerUi(doc: Document, decks: () => readonly PickDeck[], initia
   const el = doc.createElement('div'); el.style.cssText = 'flex:1 1 100%;margin:0 0 4px';
   const cap = doc.createElement('div'); cap.textContent = 'WHICH SLIDES'; cap.style.cssText = 'font-size:12px;font-weight:600;letter-spacing:.04em;opacity:.6;margin:6px 0';
   const seg = doc.createElement('div'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Which slides'); seg.className = 'cap-segs'; seg.style.marginBottom = '10px';
-  const MODES = [['pairs', '2 a talk'], ['all', 'All'], ['ticked', 'Ticked'], ['5', 'Random 5'], ['10', '10'], ['25', '25'], ['address', 'From the address']] as const;
+  const MODES = [['pairs', '2 a talk'], ['all', 'All'], ['ticked', 'Ticked'], ['5', 'Random 5'], ['10', '10'], ['25', '25'], ['n', 'Random'], ['address', 'From the address']] as const;
   // (the first choice: four talks, two slides each, so the second slide of every talk is a warm one and a run always has warm numbers)
   let which: string = 'pairs';
   const segBtns = MODES.map(([v, t]) => {
@@ -76,6 +76,12 @@ export function pickerUi(doc: Document, decks: () => readonly PickDeck[], initia
   // (an address that carries a request is a choice of its own, chosen as soon as the page knows it: the run takes the address's slides whatever the row says, so the row says so)
   const addrBtn = segBtns.find(([v]) => v === 'address')![1];
   addrBtn.hidden = true;
+  // (the number of slides a Random draw takes, typed: any whole number from 1 to 500; typing one chooses it, Random 5, 10 and 25 stay as quick picks)
+  const countIn = doc.createElement('input'); countIn.type = 'text'; countIn.inputMode = 'numeric';
+  countIn.placeholder = 'Random: how many slides (1 to 500)'; countIn.setAttribute('aria-label', 'Number of slides for a Random draw');
+  countIn.style.cssText = 'display:block;width:100%;box-sizing:border-box;min-height:38px;margin:0 0 10px;padding:0 8px;font-size:13px;border-radius:9px';
+  countIn.oninput = () => { if (/^\d{1,3}$/.test(countIn.value.trim())) { which = 'n'; paint(); } };
+  const countOf = (): number => (/^\d{1,3}$/.test(countIn.value.trim()) ? Math.max(1, Math.min(500, Number(countIn.value.trim()))) : 10);
   paint();
   const talks = doc.createElement('button'); talks.type = 'button'; talks.setAttribute('aria-expanded', 'false');
   talks.style.cssText = `display:flex;justify-content:space-between;align-items:center;width:100%;min-height:40px;margin:0;padding:0;border:0;border-bottom:1px solid ${LINE};border-radius:0;font-size:15px;font-weight:400;background:transparent`;
@@ -105,7 +111,7 @@ export function pickerUi(doc: Document, decks: () => readonly PickDeck[], initia
   seedIn.value = /^\d{1,10}$/.test(initialSeed.trim()) ? initialSeed.trim() : '';
   seedIn.style.cssText = 'display:block;width:100%;box-sizing:border-box;min-height:38px;margin:8px 0 0;padding:0 8px;font-size:13px;border-radius:9px';
   const seedOf = (): number => (/^\d{1,10}$/.test(seedIn.value.trim()) ? Number(seedIn.value.trim()) % 4294967295 : new Date().getTime() % 4294967295);
-  el.append(cap, seg, talks, list, seedIn); draw();
+  el.append(cap, seg, countIn, talks, list, seedIn); draw();
   return {
     el, refresh,
     setAddress(words: string | null) { addrBtn.hidden = !words; if (words) { which = 'address'; addrBtn.title = words; } else if (which === 'address') which = 'pairs'; paint(); },
@@ -121,8 +127,8 @@ export function pickerUi(doc: Document, decks: () => readonly PickDeck[], initia
         return { decks: allTicked ? null : ticked.map((d) => d.id), pick: keys, words, none: false, seed };
       }
       // (the seed is a printed input: the README says it and how to ask for the same slides again, `random:n@seed` in an audit request; a seed is a whole number under 2^32)
-      const seed = seedOf(), keys = randomPick(ticked, Number(which), seed);
-      const again = allTicked ? `; the same slides again: random:${which}@${seed}` : '';
+      const n = which === 'n' ? countOf() : Number(which), seed = seedOf(), keys = randomPick(ticked, n, seed);
+      const again = allTicked ? `; the same slides again: random:${n}@${seed}` : '';
       return { decks: allTicked ? null : ticked.map((d) => d.id), pick: keys, words: `random ${keys.length} (seed ${seed}${again}) from ${names}: ${pickWords(keys)}`, none: false, seed };
     },
   };

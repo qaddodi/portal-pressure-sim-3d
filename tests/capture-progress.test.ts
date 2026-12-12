@@ -155,7 +155,7 @@ test('the Capture screens\' choice rows are real framed buttons with a chosen st
   assert.equal(w.read(), 'cases');
   const p = pickerUi(document as unknown as Document, () => [], '').el as unknown as FakeEl;
   const pb = p.querySelectorAll('button.cap-seg');
-  assert.equal(pb.length, 7);
+  assert.equal(pb.length, 8);
   assert.equal(pb.filter((b) => b.getAttribute('aria-pressed') === 'true').length, 1);
   const css = root.querySelector('style');
   assert.ok(css, 'the stylesheet is in the page');
@@ -177,4 +177,21 @@ test('no class the capture screens\' stylesheet defines is also a class of the a
   const taken = [...mine].filter((c) => new RegExp(`\\.${c}(?![\\w-])`).test(app));
   assert.deepEqual(taken, [], `these classes are the app's too: ${taken.join(', ')}`);
   assert.ok([...mine].every((c) => /^(cap-|au-)/.test(c)), 'every class carries the capture prefix');
+});
+
+test('a typed number of slides makes a Random draw of that size, a fresh draw each run', () => {
+  const decks = [{ id: 'a', title: 'A', slides: Array.from({ length: 30 }, (_, i) => ({ title: `a${i}` })) }, { id: 'b', title: 'B', slides: Array.from({ length: 30 }, (_, i) => ({ title: `b${i}` })) }];
+  const p = pickerUi(document as unknown as Document, () => decks, '');
+  const el = p.el as unknown as FakeEl;
+  const inputs = el.querySelectorAll('input');
+  const count = inputs.find((i) => i.getAttribute('aria-label') === 'Number of slides for a Random draw') as unknown as { value: string; oninput(): void };
+  assert.ok(count, 'the number box is there');
+  count.value = '17'; count.oninput();
+  const r = p.read();
+  assert.equal(r.pick?.length, 17, 'seventeen slides');
+  assert.match(r.words, /^random 17 /);
+  count.value = '500'; count.oninput();
+  assert.equal(p.read().pick?.length, 60, 'never more than the talks have');
+  const btns = el.querySelectorAll('button.cap-seg');
+  assert.equal(btns.filter((b) => b.getAttribute('aria-pressed') === 'true').length, 1);
 });
