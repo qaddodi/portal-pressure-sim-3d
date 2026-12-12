@@ -1,5 +1,6 @@
 import { snapPx } from '../snap-px.ts';
 import { readRect, readStyle } from '../layout-snap.ts';
+import { oneLineSize, glueFits, titleEms } from './title-breaks.ts';
 import { titleSecondPx, titleRatioFor } from '../layout/device.ts';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type PointerEventHandler, type MouseEvent } from 'react';
 import type { Rect } from '../layout/device.ts';
@@ -87,7 +88,27 @@ export function markLong(root: HTMLElement | null, on: boolean): void {
 export function unfitTitles(root: HTMLElement | null): void {
   root?.querySelectorAll<HTMLElement>('.pz-h').forEach((t) => { t.style.removeProperty('--pz-tfit'); delete t.dataset.fit; });
 }
-export function fitTitles(root: HTMLElement | null, ratio: number): void {
+/** A title that sets in two lines with the second nearly empty, on a narrow line, is set smaller to fit one (title-breaks.ts oneLineSize; pick B, 12 Dec 2026). Its unbroken width is measured
+ *  in place (inline-block, no wrap) and the style put back; true when the title now stands in one line at its new size. */
+function nearOneLine(ttl: HTMLElement, second: number, lines: () => number): boolean {
+  const avail = readRect(ttl).width, held = ttl.style.cssText, full = parseFloat(readStyle(ttl).fontSize);
+  const widthAt = (px: number): number => {
+    ttl.style.cssText = held;
+    ttl.style.setProperty('--pz-tfit', `${px}px`); ttl.dataset.fit = '1';
+    ttl.style.display = 'inline-block'; ttl.style.whiteSpace = 'nowrap';
+    const w = readRect(ttl).width;
+    ttl.style.display = ''; ttl.style.whiteSpace = '';
+    return w;
+  };
+  const px = oneLineSize(widthAt, avail, full, second);
+  ttl.style.cssText = held; ttl.style.removeProperty('--pz-tfit'); delete ttl.dataset.fit;
+  if (px === null) return false;
+  ttl.style.setProperty('--pz-tfit', `${px}px`); ttl.dataset.fit = '1';
+  if (lines() === 1) return true;
+  ttl.style.removeProperty('--pz-tfit'); delete ttl.dataset.fit;
+  return false;
+}
+export function fitTitles(root: HTMLElement | null, ratio: number, narrow = false): void {
   if (!root) return;
   const body = root.querySelector<HTMLElement>('.pz-line');
   const bodyPx = body ? parseFloat(readStyle(body).fontSize) : 0;
@@ -97,6 +118,7 @@ export function fitTitles(root: HTMLElement | null, ratio: number): void {
     // (the title's own bottom padding is not a line)
     const lines = (): number => { const cs = readStyle(ttl); return Math.round((readRect(ttl).height - (parseFloat(cs.paddingBottom) || 0)) / (parseFloat(cs.lineHeight) || 1)); };
     const long = ttl.classList.contains('long');
+    if (narrow && !long && lines() === 2 && nearOneLine(ttl, second, lines)) return;
     if (!long && lines() <= 2) return;
     // (its full size, before 2D's long step: the second size is never larger than the size the card gave it)
     if (long) ttl.classList.remove('long');
@@ -215,7 +237,12 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
       if (now.current.out) return;
       // (a title takes the card's whole text width and is never held narrower: title-breaks.ts; a full pass only marks the long ones)
       const ratio = titleRatioFor(vp.w, vp.h);
-      if (full) { unfitTitles(innerRef.current); markLong(innerRef.current, layoutOf(vp.w, vp.h) !== 'stack' && layoutOf(vp.w, vp.h) !== 'tab'); fitTitles(innerRef.current, ratio); }
+      if (full) {
+        unfitTitles(innerRef.current);
+        markLong(innerRef.current, layoutOf(vp.w, vp.h) !== 'stack' && layoutOf(vp.w, vp.h) !== 'tab');
+        // (a narrow line, a Mac's card: a title a little over one line is set smaller to fit it, title-breaks.ts oneLineSize)
+        fitTitles(innerRef.current, ratio, !glueFits(titleEms(vp)));
+      }
       const card = cardRef.current, cs = card && centredKind(entry.id) ? getComputedStyle(card) : null;
       const pad = cs ? (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) : 0;
       // 2D's fit (presenter-zoom.js): a panel taller than its room zooms its contents down (--pz-fit, `.pz-panel > *`) until they fit, the words never under 12 px; only past that does the card split.
