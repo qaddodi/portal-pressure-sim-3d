@@ -6,6 +6,7 @@ import { useUi } from '../../../ui/ui-store.ts';
 import { goto } from '../../../ui/deck/presenter-machine.ts';
 import { resetForSlide } from '../../../ui/wallet/wallet-machine.ts';
 import { cardsTurn } from '../host-lib.ts';
+import { tagged } from '../pos-trace.ts';
 import { directPos, atPos, dirTo } from './apply-pos.ts';
 import type { Req } from '../coordinator.ts';
 import type { SlideState } from './compile.ts';
@@ -22,7 +23,7 @@ export async function applyPos(stop: number, beat: number | null, r: Req): Promi
   if (!atPos(ui.pos, want)) {
     // (the press has reached the page once the cards change, as in host-slide.ts)
     const turned = cardsTurn(r);
-    useUi.setState({ pos: want, dir: dirTo(ui.pos, want), wallet: resetForSlide(ui.wallet), page: 0, pageCount: 1 });
+    tagged('direct apply', () => useUi.setState({ pos: want, dir: dirTo(ui.pos, want), wallet: resetForSlide(ui.wallet), page: 0, pageCount: 1 }));
     await turned;
   }
   const p = useUi.getState().pos;

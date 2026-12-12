@@ -153,6 +153,8 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
         d.taken(it, shot, ticket, row);
       } finally { d.api.release(ticket); }
     }
+    // (both tries failed: the first try's log is kept whole in front of the last one's, the full history of the slide)
+    if (row.status === 'failed' && failed.length) row.log = [...failed, '--- the last try ---', ...row.log];
     row.totalMs = r1(d.now() - t0); row.draws = d.api.stats().draws - draws0;
     row.frames = d.meter?.end() ?? {};
     rows.push(row);

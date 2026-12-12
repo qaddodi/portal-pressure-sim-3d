@@ -15,6 +15,7 @@ import { needsBackJump } from '../../ui/debug/audit/capture-jump.ts';
 import { pausedForSure, stillNow, untilReal, cardsTurn, note, sleepReal } from './host-lib.ts';
 import { pinModel, pinStale } from './host-pin.ts';
 import { applyPos } from './static/apply.ts';
+import { tagged, tracePos, guardPos, staleWrites } from './pos-trace.ts';
 import { staticApplyOn } from './static/apply-pos.ts';
 import { MOVING_TOOLS } from './targets.ts';
 import { SnapshotError, type SlideTarget, type Ticket } from './types.ts';
@@ -56,6 +57,8 @@ const still = (r: Req) => (): Promise<string> => stillNow(r, { ...deckKit, stop:
 export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   const { deck, stop, beats } = await findSlide(t);
   const wantBeat = t.beat === 'rest' ? null : t.beat;
+  tracePos(note);
+  note(`request ${r.revision}: ${t.deck}/${t.slide} = stop ${stop}, beat ${wantBeat ?? 'rest'}`);
   if (!talkOn() || talkId() !== deck.id) {
     if (talkOn()) { leaveTalk(); await sleep(300); }
     // (a link's way in: the talk opens at the slide itself, with its first beat as a person meets it)
@@ -83,24 +86,31 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   // a slide that opens on its case or question card is met there by a jump forward, on the slide itself by a jump back
   if (ui().pos.stop !== stop) {
     const stops = ui().stops.length;
-    if (wantBeat === 0 && stop > 0) ui().go(stop - 1);
-    else if (needsBackJump(ui().pos.stop, stop, stops)) ui().go(stops - 1);
+    if (wantBeat === 0 && stop > 0) tagged('walk go', () => ui().go(stop - 1));
+    else if (needsBackJump(ui().pos.stop, stop, stops)) tagged('walk go', () => ui().go(stops - 1));
     // (the press has reached the page once the cards change: 100 ms of page time before 12 Dec)
     const turned = cardsTurn(r);
-    ui().go(stop);
+    tagged('walk go', () => ui().go(stop));
     await turned;
   } else if (wantBeat === 0 && ui().pos.beat !== 0 && stop > 0) {
     const turned = cardsTurn(r);
-    ui().go(stop - 1); await sleep(16); ui().go(stop);
+    tagged('walk go', () => ui().go(stop - 1)); await sleep(16); tagged('walk go', () => ui().go(stop));
     await turned;
   }
   if (!r.live()) return;
   note('at the slide');
   await land(r);
+  // (the pointer put back when something moved it off the slide while the page settled: a stale write is named in the log by pos-trace.ts; the slide is set again and landed, twice at most)
+  for (let fix = 0; fix < 2 && r.live() && ui().pos.stop !== stop; fix++) {
+    note(`the talk stands at stop ${ui().pos.stop}, not ${stop}: set again (${fix + 1})`);
+    await applyPos(stop, wantBeat, r);
+    if (ui().pos.stop !== stop) tagged('walk go', () => ui().go(stop));
+    await land(r);
+  }
   // the beats: Next and Back as a person presses them, each waited for
   for (let n = 0; n < 40 && r.live() && wantBeat !== null && ui().pos.stop === stop && ui().pos.beat !== wantBeat; n++) {
     const turned = cardsTurn(r);
-    const moved = ui().move(ui().pos.beat < wantBeat ? 'next' : 'back');
+    const moved = tagged('walk move', () => ui().move(ui().pos.beat < wantBeat ? 'next' : 'back'));
     if (!moved) break;
     await turned;
     await land(r);
@@ -113,6 +123,9 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   //  morph, 1 to 2.5 s of the engine's own time) is not waited for, the state it ends on is restored. With nothing saved, a procedure's change or a morph is waited for to its end.)
   // (a beat that eased to a state of its own after the last pin: put back again)
   if (pinStale()) { const again = await pinModel(r); if (!r.live()) return; if (!again) await pausedForSure(r, 60000); note('pinned again'); }
+  // (from here to the end of the request the pointer is held: a write that is not the host's own is undone and logged)
+  guardPos(r);
+  note(`ack: request ${r.revision} holds ${t.deck} stop ${ui().pos.stop} beat ${ui().pos.beat} (asked ${stop}/${wantBeat ?? 'rest'}), ${staleWrites()} stale writes undone so far`);
 }
 
 /** The slide (or beat) comes to rest: the model put on the slide's saved state and paused FIRST, then the page waited for until nothing arrives. The cards print the live model's
