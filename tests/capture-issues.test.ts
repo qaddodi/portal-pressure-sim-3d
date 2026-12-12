@@ -1,7 +1,7 @@
-// Issues only: the report and the pictures a finding names (capture-issues.ts), the third way to save a capture beside Report only and Full (capture-deliver.ts).
+// Brief export: the report, the contact sheets and the pictures a finding names (capture-issues.ts), one of the two ways to save a capture beside Full export (capture-deliver.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findingPlaces, flaggedPictures, issuesZipName, briefNames } from '../src/ui/debug/audit/capture-issues.ts';
+import { findingPlaces, flaggedPictures, briefZipName, briefNames } from '../src/ui/debug/audit/capture-issues.ts';
 import { memoryBackend, openSession } from '../src/ui/debug/audit/capture-store.ts';
 import { installFakeDom, type FakeEl } from './fr-fake-dom.ts';
 
@@ -33,7 +33,7 @@ test('the flagged pictures are found in every size folder, and no other picture 
   assert.deepEqual(flaggedPictures(names, []), []);
 });
 
-test('issues-only is the report plus the flagged pictures, a small zip, named -issues', async () => {
+test('the brief export is the report plus the flagged pictures, a small zip, named -brief', async () => {
   const be = memoryBackend(), enc = new TextEncoder();
   const s = await openSession(be, { startedAt: new Date().toISOString(), build: 'b', words: 'w', sizes: [], zipName: 'x.zip' });
   const big = new Uint8Array(200_000);
@@ -45,10 +45,10 @@ test('issues-only is the report plus the flagged pictures, a small zip, named -i
   const issues = await s.zip(new Date(), () => {}, [...reportNames(s.names()), ...flagged]), full = await s.zip(new Date(), () => {});
   assert.ok(issues.size < full.size, 'smaller than the full zip');
   assert.ok(issues.size > 150_000, 'holds the flagged picture');
-  assert.equal(issuesZipName('portal-pressure-all-decks-b-2026.zip'), 'portal-pressure-all-decks-b-2026-issues.zip');
+  assert.equal(briefZipName('portal-pressure-all-decks-b-2026.zip'), 'portal-pressure-all-decks-b-2026-brief.zip');
 });
 
-test('mounted: the delivery opens on Issues only with its small zip, and the full zip is not made until Full is chosen', async () => {
+test('mounted: the delivery opens on Brief export with its small zip, and the full zip is not made until Full export is chosen', async () => {
   const be = memoryBackend(), enc = new TextEncoder();
   const s = await openSession(be, { startedAt: new Date().toISOString(), build: 'b', words: 'w', sizes: [], zipName: 'x.zip' });
   await s.add([
@@ -63,22 +63,20 @@ test('mounted: the delivery opens on Issues only with its small zip, and the ful
   const by = (t: RegExp): FakeEl => btns.find((b) => t.test(b.textContent))!;
   const press = (b: FakeEl): void => { (b as unknown as { onclick: () => void }).onclick(); };
   const shown = (b: FakeEl): boolean => !(b as unknown as { hidden: boolean }).hidden;
-  assert.equal(by(/^Issues only$/).getAttribute('aria-pressed'), 'true');
-  assert.equal(by(/^Brief report$/).getAttribute('aria-pressed'), 'false');
-  assert.match(by(/^Save issues only/).textContent, /Save issues only \(.*, brief report and 1 picture\)/);
-  assert.ok(shown(by(/^Save issues only/)), 'the issues zip is on offer');
-  assert.ok(!shown(by(/^Save brief report/)), 'the report zip waits for its choice');
-  // (Report only shows the report zip, Full starts the full zip)
-  press(by(/^Brief report$/)); assert.ok(shown(by(/^Save brief report/))); assert.ok(!shown(by(/^Save issues only/)));
-  assert.equal(by(/^Brief report$/).getAttribute('aria-pressed'), 'true');
-  const fullBtn = btns.find((b) => b.className === 'au-primary' && /Save zip|Making zip|Making/.test(b.textContent) && !/only/.test(b.textContent));
+  assert.equal(by(/^Brief export$/).getAttribute('aria-pressed'), 'true');
+  assert.equal(by(/^Full export$/).getAttribute('aria-pressed'), 'false');
+  assert.equal(btns.filter((b) => b.className === 'cap-seg').length, 2, 'two ways, no more');
+  assert.match(by(/^Save brief export/).textContent, /Save brief export \(.*, 1 picture of problem slides\)/);
+  assert.ok(shown(by(/^Save brief export/)), 'the brief zip is on offer');
+  const fullBtn = btns.find((b) => b.className === 'au-primary' && /^(Save full|Making full|Making)/.test(b.textContent) && !/brief/.test(b.textContent));
   assert.equal(fullBtn, undefined, 'the full zip is not made yet');
-  press(by(/^Full$/));
+  press(by(/^Full export$/));
+  assert.ok(!shown(by(/^Save brief export/)), 'the brief zip steps aside');
   await new Promise<void>((ok) => setTimeout(ok, 50));
-  assert.ok(btns.some((b) => /^Save zip/.test(b.textContent)), 'the full zip is made once Full is chosen');
+  assert.ok(btns.some((b) => /^Save full export/.test(b.textContent)), 'the full zip is made once Full is chosen');
 });
 
-test('the brief report is every file that is not a picture plus each talk\'s contact sheet, and no other picture', () => {
+test('the brief export starts from every file that is not a picture plus each talk\'s contact sheet, and no other picture', () => {
   const names = ['README.txt', 'findings.json', 'iphone/01-hvpg/02-01-x.json', 'iphone/01-hvpg/02-01-x.jpg', 'iphone/01-hvpg-contact-sheet.png', 'mac/02-lobule-contact-sheet.png', 'mac/log.txt'];
   assert.deepEqual(briefNames(names), ['README.txt', 'findings.json', 'iphone/01-hvpg/02-01-x.json', 'iphone/01-hvpg-contact-sheet.png', 'mac/02-lobule-contact-sheet.png', 'mac/log.txt']);
 });

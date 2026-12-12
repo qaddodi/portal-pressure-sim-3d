@@ -170,13 +170,23 @@ export function deliverWay(env: { touchPoints: number; canShareFiles: boolean })
 export const isCaptureKey = (e: { code?: string; key?: string; altKey?: boolean; shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean; repeat?: boolean }): boolean =>
   !!e.altKey && !!e.shiftKey && !e.ctrlKey && !e.metaKey && !e.repeat && (e.code === 'KeyS' || (e.key ?? '').toLowerCase() === 's');
 
-/** A contact sheet of one deck's slides: a header with the deck's name, then a grid of the slides, each with its number and title under it. Landscape screens go three across, portrait ones five. */
+/** The most pixels a contact sheet may have: Safari's canvas gives up well above this, and a sheet this size is about 50 MB in memory. */
+export const SHEET_MAX_PIXELS = 12_000_000;
+/** Columns and cell width tried in order, the biggest first: a phone's slides three across at 440 px (the picture's own width at 2x), a laptop's or iPad's three across at 640 px. A long talk
+ *  steps down to smaller cells (and more across) until the sheet fits the pixel limit. */
+const SHEET_STEPS = { portrait: [[3, 440], [3, 380], [4, 340], [5, 300]], landscape: [[3, 640], [3, 560], [3, 480]] } as const;
+
+/** A contact sheet of one deck's slides: a header with the deck's name, then a grid of the slides, each with its number and title under it. Cells are as big as the sheet's pixel limit allows
+ *  (12 Dec: 300 px across on a phone made a sheet of 1600 px that showed each slide about 75 px wide on a phone's screen). */
 export function collageLayout(count: number, shot: { w: number; h: number }): { cols: number; cellW: number; cellH: number; labelH: number; gap: number; pad: number; headH: number; width: number; height: number; cells: { x: number; y: number }[] } {
-  const landscape = shot.w >= shot.h, cols = Math.max(1, Math.min(count || 1, landscape ? 3 : 5)), cellW = landscape ? 480 : 300;
-  const cellH = Math.round((cellW * shot.h) / Math.max(1, shot.w)), labelH = 34, gap = 14, pad = 20, headH = 48;
-  const rows = Math.max(1, Math.ceil(count / cols));
-  const cells = Array.from({ length: count }, (_, i) => ({ x: pad + (i % cols) * (cellW + gap), y: pad + headH + Math.floor(i / cols) * (cellH + labelH + gap) }));
-  return { cols, cellW, cellH, labelH, gap, pad, headH, width: pad * 2 + cols * cellW + (cols - 1) * gap, height: pad * 2 + headH + rows * (cellH + labelH) + (rows - 1) * gap, cells };
+  const landscape = shot.w >= shot.h, steps = landscape ? SHEET_STEPS.landscape : SHEET_STEPS.portrait, labelH = 38, gap = 14, pad = 20, headH = 48;
+  const make = (want: number, cellW: number) => {
+    const cols = Math.max(1, Math.min(count || 1, want)), cellH = Math.round((cellW * shot.h) / Math.max(1, shot.w)), rows = Math.max(1, Math.ceil(count / cols));
+    const cells = Array.from({ length: count }, (_, i) => ({ x: pad + (i % cols) * (cellW + gap), y: pad + headH + Math.floor(i / cols) * (cellH + labelH + gap) }));
+    return { cols, cellW, cellH, labelH, gap, pad, headH, width: pad * 2 + cols * cellW + (cols - 1) * gap, height: pad * 2 + headH + rows * (cellH + labelH) + (rows - 1) * gap, cells };
+  };
+  const tries = steps.map(([c, w]) => make(c, w));
+  return tries.find((l) => l.width * l.height <= SHEET_MAX_PIXELS) ?? tries[tries.length - 1]!;
 }
 
 /** "1 slide", "3 slides": a count with its noun in the right number. */

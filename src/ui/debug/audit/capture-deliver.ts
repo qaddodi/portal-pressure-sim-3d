@@ -5,14 +5,13 @@
 //  - Safari (no such dialog) gets the run as zips of at most PART_BYTES_BLOB each (capture-parts.ts): one part is made at a time, from storage, and offered with its own Save tap
 //    (the share sheet or the download has to happen inside the tap, so the part is made before the button says Save); once saved it is let go and the next is made.
 // Saving every part marks the run saved (it is not offered again as a recovery).
-// Three ways to save (12 Dec, from his reviewer): Brief report (README, problems, timing, log, each slide's state file and each talk's contact sheet),
-// Issues only (the brief report and the pictures its findings name: the default, small enough to hand to a reviewer) and Full (everything, the parts above,
-// made only when asked for: a 60 MB zip is not built for a person who wants the report).
+// Two ways to save (12 Dec, his ask): Brief export (the default: README, problems, timing, log, each slide's state file, each talk's contact sheet and the pictures of the slides the
+// findings name; small enough to hand to a reviewer) and Full export (everything, the parts above, made only when asked for: a 60 MB zip is not built for a person who wants the report).
 import { planParts, partName, sizeWords, PART_BYTES_BLOB, PART_BYTES_FILE, type PartPlan } from './capture-parts.ts';
 import type { Session } from './capture-store.ts';
 import { saveFiles } from '../../capture/save-files.ts';
 import { ensureCaptureStyle } from './capture-style.ts';
-import { findingPlaces, flaggedPictures, issuesZipName, isPicture, briefNames } from './capture-issues.ts';
+import { findingPlaces, flaggedPictures, briefZipName, isPicture, briefNames } from './capture-issues.ts';
 
 /** The files of a run that are not pictures: the README, REPORT, timing.csv, timing-summary, log, findings, manifest and each slide's state file.
  *  A zip of only these is a few hundred KB beside a picture zip of tens of MB. */
@@ -21,8 +20,8 @@ export const reportNames = (names: readonly string[]): string[] => names.filter(
 /** The report-only zip's name: the run's, with `-report`. */
 export const reportZipName = (zipName: string): string => zipName.replace(/(\.zip)?$/, '-report.zip');
 
-type Mode = 'report' | 'issues' | 'full';
-const MODES: readonly (readonly [Mode, string])[] = [['report', 'Brief report'], ['issues', 'Issues only'], ['full', 'Full']];
+type Mode = 'brief' | 'full';
+const MODES: readonly (readonly [Mode, string])[] = [['brief', 'Brief export'], ['full', 'Full export']];
 
 interface WritableFile { write(chunk: Uint8Array): Promise<void>; close(): Promise<void>; abort?(): Promise<void> }
 interface FileHandle { createWritable(): Promise<WritableFile> }
@@ -48,28 +47,27 @@ export function deliverUi(doc: Document): Delivery {
   ensureCaptureStyle(doc);
   const note = doc.createElement('div'); note.style.cssText = 'font-size:13px;white-space:pre-line';
   const btn = doc.createElement('button'); btn.type = 'button'; btn.className = 'au-primary'; btn.style.cssText = 'min-height:44px;padding:0 16px;border-radius:9px;align-self:flex-start';
-  // (the report alone and the issues zip: small enough to attach anywhere; made when the run is offered, so a Save is one tap)
+  // (the brief zip: small enough to attach anywhere; made when the run is offered, so its Save is one tap)
   const smallBtn = (): HTMLButtonElement => {
     const b = doc.createElement('button'); b.type = 'button'; b.hidden = true; b.className = 'au-primary'; b.style.cssText = 'min-height:44px;padding:0 16px;border-radius:9px;align-self:flex-start';
     return b;
   };
-  const report = smallBtn(), issues = smallBtn();
+  const brief = smallBtn();
   const full = doc.createElement('div'); full.style.cssText = 'display:flex;flex-direction:column;gap:8px'; full.hidden = true; full.append(note, btn);
   const seg = doc.createElement('div'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'What to save'); seg.className = 'cap-segs';
   const hint = doc.createElement('div'); hint.style.cssText = 'font-size:12px;opacity:.6';
   const HINTS: Record<Mode, string> = {
-    report: 'The README, problems (findings), timings, log, each slide\'s state file and each talk\'s contact sheet, in one zip. No separate pictures.',
-    issues: 'The brief report and the pictures of the slides a finding names (a card past its box, a failed check).',
+    brief: 'The README, problems (findings), timings, log, each slide\'s state file, each talk\'s contact sheet and the pictures of the slides a finding names. Small enough to send for review.',
     full: 'Everything, every picture: tens of MB, in parts where the browser cannot hold one zip.',
   };
   const modeBtns = MODES.map(([m, t]) => { const b = doc.createElement('button'); b.type = 'button'; b.textContent = t; b.className = 'cap-seg'; seg.append(b); return [m, b] as const; });
-  el.append(seg, hint, full, issues, report);
-  let mode: Mode = 'issues', fullStarted = false, startFull: () => void = () => {};
+  el.append(seg, hint, full, brief);
+  let mode: Mode = 'brief', fullStarted = false, startFull: () => void = () => {};
   const show = (m: Mode): void => {
     mode = m;
     for (const [k, b] of modeBtns) b.setAttribute('aria-pressed', String(k === m));
     hint.textContent = HINTS[m];
-    full.hidden = m !== 'full'; issues.hidden = m !== 'issues' || !issues.textContent; report.hidden = m !== 'report' || !report.textContent;
+    full.hidden = m !== 'full'; brief.hidden = m !== 'brief' || !brief.textContent;
     if (m === 'full' && !fullStarted) { fullStarted = true; startFull(); }
   };
   for (const [m, b] of modeBtns) b.onclick = () => { show(m); };
@@ -103,7 +101,7 @@ export function deliverUi(doc: Document): Delivery {
       try {
         const z = await session.zip(at, progress, plan[i]!.names);
         if (!live()) return;
-        state[i] = 'ready'; btn.disabled = false; btn.textContent = plan.length > 1 ? `Save ${wordsOf(plan[i]!)} (${sizeWords(z.size)})` : 'Save zip';
+        state[i] = 'ready'; btn.disabled = false; btn.textContent = plan.length > 1 ? `Save ${wordsOf(plan[i]!)} (${sizeWords(z.size)})` : 'Save full export';
         btn.onclick = () => {
           const f = new File([z], partName(zipName, plan[i]!), { type: 'application/zip' });
           void saveFiles([f]).then((ok) => {
@@ -123,7 +121,7 @@ export function deliverUi(doc: Document): Delivery {
     const arm = (): void => {
       const i = next();
       if (i < 0) { done(); return; }
-      btn.hidden = false; btn.disabled = false; btn.textContent = plan.length > 1 ? `Save ${wordsOf(plan[i]!)} (${sizeWords(plan[i]!.bytes)})` : `Save zip (${sizeWords(plan[i]!.bytes)})`;
+      btn.hidden = false; btn.disabled = false; btn.textContent = plan.length > 1 ? `Save ${wordsOf(plan[i]!)} (${sizeWords(plan[i]!.bytes)})` : `Save full export (${sizeWords(plan[i]!.bytes)})`;
       btn.onclick = () => {
         if (working || !pick) return;
         const handle = pick({ suggestedName: partName(zipName, plan[i]!), types: [{ description: 'Zip', accept: { 'application/zip': ['.zip'] } }] });
@@ -156,7 +154,7 @@ export function deliverUi(doc: Document): Delivery {
     const small = (b: HTMLButtonElement, files: string[], making: string, label: (size: string) => string, fileName: string): void => {
       b.onclick = null; b.textContent = '';
       if (!files.length) return;
-      b.disabled = true; b.textContent = making; b.hidden = b !== (mode === 'issues' ? issues : mode === 'report' ? report : null);
+      b.disabled = true; b.textContent = making; b.hidden = mode !== 'brief';
       void session.zip(at, () => {}, files).then((z) => {
         if (!live()) return;
         b.disabled = false; b.textContent = label(sizeWords(z.size));
@@ -170,12 +168,11 @@ export function deliverUi(doc: Document): Delivery {
       if (!live()) return;
       const flagged = flaggedPictures(names, places);
       const count = `${flagged.length} picture${flagged.length === 1 ? '' : 's'}`;
-      small(issues, [...only, ...flagged], 'Making issues only…', (sz) => `Save issues only (${sz}, brief report and ${count})`, issuesZipName(zipName));
+      small(brief, [...only, ...flagged], 'Making the brief export…', (sz) => `Save brief export (${sz}, ${count} of problem slides)`, briefZipName(zipName));
       show(mode);
     })();
-    small(report, only, 'Making the brief report…', (sz) => `Save brief report (${sz}, with contact sheets)`, reportZipName(zipName));
-    show('issues');
+    show('brief');
   }
 
-  return { el, offer, clear() { gen++; el.hidden = true; note.textContent = ''; btn.hidden = false; issues.hidden = true; issues.onclick = null; report.hidden = true; report.onclick = null; } };
+  return { el, offer, clear() { gen++; el.hidden = true; note.textContent = ''; btn.hidden = false; brief.hidden = true; brief.onclick = null; } };
 }

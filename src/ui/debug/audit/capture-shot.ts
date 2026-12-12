@@ -11,7 +11,7 @@ import { pageSizeOf, type ShotPools } from '../../../debug/snapshot/static/frame
 export interface Shot {
   /** the picture's bytes when its encoding ends (null if the encoder gave none) */
   encoded: Promise<Uint8Array | null>;
-  /** a copy of twice the contact sheet's cell (a sharp one when the sheet is zoomed); 1 px when `thumb` is off */
+  /** a copy the size of the contact sheet's biggest cell (the sheet draws it 1 to 1); 1 px when `thumb` is off */
   thumb: HTMLCanvasElement;
   /** the picture's size in px */
   shape: { w: number; h: number };
@@ -48,7 +48,7 @@ export async function drawShot(o: ShotAsk): Promise<Shot | null> {
   const shape = { w: drawn.canvas.width, h: drawn.canvas.height };
   const L = collageLayout(1, shape), thumb = document.createElement('canvas');
   const small = o.thumb !== false, th0 = clock.nowReal();
-  thumb.width = small ? L.cellW * 2 : 1; thumb.height = small ? L.cellH * 2 : 1;
+  thumb.width = small ? L.cellW : 1; thumb.height = small ? L.cellH : 1;
   if (small) thumb.getContext('2d')?.drawImage(drawn.canvas, 0, 0, thumb.width, thumb.height);
   // (let the big picture go before the next)
   if (!pools) { drawn.canvas.width = 0; drawn.canvas.height = 0; }  // (a pooled canvas stays: the encoder has its copy already, the next shot draws over it)

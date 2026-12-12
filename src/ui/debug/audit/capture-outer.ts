@@ -59,7 +59,7 @@ export function addCaptureControls(k: OuterKit): void {
   const go = b('Capture', () => { void run(); }); go.className = 'ao-primary';
   const stopBtn = b('Stop', () => {
     stop = true; stopAt = clock.now();
-    status.textContent = `Stopping: each frame finishes its slide, then what is done in every size is kept and Save zip comes (a frame that has not ended in ${STOP_GRACE_MS / 1000} s is cut off, keeping its finished talks).`;
+    status.textContent = `Stopping: each frame finishes its slide, then what is done in every size is kept and the Save buttons come (a frame that has not ended in ${STOP_GRACE_MS / 1000} s is cut off, keeping its finished talks).`;
   });
   // (the finished run is offered here: written straight to a file where the browser can, else as zips of a size Safari holds, one Save a part; capture-deliver.ts)
   const deliver = deliverUi(doc);

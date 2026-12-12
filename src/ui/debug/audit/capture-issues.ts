@@ -1,5 +1,5 @@
-// "Issues only": the report plus the pictures the run's findings name (a card past its box, a failed check). Pure: tests/capture-issues.test.ts. A picture that failed its check twice
-// was never kept (the README names it), so what can be shown is each flagged slide's own picture.
+// "Brief export": the report, the contact sheets and the pictures the run's findings name (a card past its box, a failed check). Pure: tests/capture-issues.test.ts.
+// A picture that failed its check twice was never kept (the README names it), so what can be shown is each flagged slide's own picture.
 /** A picture file (the zip's non-picture files are the report). */
 export const isPicture = (name: string): boolean => /\.(jpe?g|png|webp)$/i.test(name);
 
@@ -20,8 +20,8 @@ export function flaggedPictures(names: readonly string[], places: readonly strin
   return names.filter((n) => isPicture(n) && flagged.has(tail(n)));
 }
 
-/** The issues-only zip's name: the run's, with `-issues`. */
-export const issuesZipName = (zipName: string): string => zipName.replace(/(\.zip)?$/, '-issues.zip');
+/** The brief export's zip name: the run's, with `-brief`. */
+export const briefZipName = (zipName: string): string => zipName.replace(/(\.zip)?$/, '-brief.zip');
 
 /** A talk's contact sheet: one PNG of all its slides, the share sheet. */
 export const isContactSheet = (name: string): boolean => /-contact-sheet\.png$/i.test(name);
