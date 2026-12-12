@@ -38,9 +38,19 @@ test('it is the same box on every slide of a screen, and the figure keeps at lea
   }
 });
 
-test('a held card that does not keep its size is planned as before, and the layer hands the planner the flag', () => {
+// His 12 Dec pick, "any card already at 12 px": a held card (its fit spent, its words at the floor) takes what it lacks from the figure the same way. Variceal bleed 18's Baveno VIII path
+// stood 351 px in a 325 px box at 440 x 736 (audit b057eeac, F-0090a6).
+test('a held card is boxed whole the same way, up to FIG_GIVE of the figure; past that it still says it is held, and the layer hands the planner the flag', () => {
   const vp = SCREENS[1]!;
-  const held = planLayout(vp as never, [{ id: 'teach', slot: 'words', h: 245 }, { id: 'ladder', slot: 'data', h: FLUID_H, hold: true }] as never, 'words', 0, false);
-  assert.ok(held.overflow.includes('ladder'), 'a spent-fit card still reports its overflow so the words page');
+  for (const dh of [351, FLUID_H]) {
+    const held = planLayout(vp as never, [{ id: 'teach', slot: 'words', h: 245 }, { id: 'ladder', slot: 'data', h: dh, hold: true }] as never, 'words', 0, false);
+    assert.ok(held.cards.find((c) => c.slot === 'data')!.rect.h + 0.5 >= dh, `a held card of ${dh} px is whole`);
+    assert.ok(!held.overflow.includes('ladder'), `a held card of ${dh} px is not called held`);
+  }
+  const tall = planLayout(vp as never, [{ id: 'teach', slot: 'words', h: 245 }, { id: 'ladder', slot: 'data', h: 600, hold: true }] as never, 'words', 0, false);
+  assert.ok(tall.overflow.includes('ladder'), 'a spent-fit card past what the figure may give still reports its overflow so the words page');
+  assert.ok(tall.free.h >= (1 - FIG_GIVE) * figFloorOf(vp.h) - 1, `the figure keeps its share: ${tall.free.h} px`);
+  const plain = planLayout(vp as never, [{ id: 'teach', slot: 'words', h: 245 }, { id: 'ladder', slot: 'data', h: 351 }] as never, 'words', 0, false);
+  assert.ok(plain.free.h >= figFloorOf(vp.h) - 1, 'a card that can still zoom never takes the figure\'s floor');
   assert.match(src('src/ui/cards/CardLayer.tsx'), /hold: !!holdMap\[pagesKey\] \|\| keeps, keeps \}/);
 });
