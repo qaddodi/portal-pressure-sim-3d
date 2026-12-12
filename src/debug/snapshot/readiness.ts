@@ -64,3 +64,26 @@ export function inconsistentReads(cards: string, elsewhere: Readonly<Record<stri
   }
   return bad;
 }
+
+const NUMBER_WORDS: Readonly<Record<string, number>> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+/** The spans of time a text names ("3 months", "six-month"), as "3 month": the unit is singular so "6 months" and "six months" are one. */
+export const timesIn = (t: string): string[] => [...t.matchAll(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[ -](day|week|month|year)s?\b/gi)]
+  .map((m) => `${NUMBER_WORDS[m[1]!.toLowerCase()] ?? m[1]} ${m[2]!.toLowerCase()}`);
+/** A gradient the question prints with its number: a whole number or a reading, in mmHg or bare (the same rule as the cards'). */
+const QUESTION_READ = new RegExp(`(?<![\\w-])(EUS-PPG|HVPG|PPG)[^.?!|]{0,60}?\\s(\\d+(?:\\.\\d)?)(?!\\d)${NOT_ANOTHER_UNIT.replace('days?', 'days?\\b|months?|years?|weeks?|hours?')}`, 'g');
+
+/**
+ * The question beat and the answer beat are one patient (his reviewer's PVT 4 and PVT 6, 12 Dec): a slide's question card (`question`, `caseQ`) may not name a gradient the slide's own state
+ * contradicts (to the figure it prints: a whole number within a half, a reading within a rounding), nor a span of time that the slide's title and words do not name.
+ * `own`: the slide's fingerprint (hvpg, ppg, eus). Empty when they agree. Read from the authored words, so it holds at every beat, whichever one the picture is of.
+ */
+export function questionDisagrees(question: string, own: Readonly<Record<string, number | null | undefined>> | null | undefined, titleAndLine: string): string[] {
+  const bad: string[] = [];
+  const qt = timesIn(question), at = timesIn(titleAndLine);
+  if (qt.length && at.length && !qt.some((x) => at.includes(x))) bad.push(`the question says ${qt.join(', ')}, the slide says ${at.join(', ')}`);
+  for (const m of question.replace(/[\u2060\u00a0\u200b]/g, '').matchAll(QUESTION_READ)) {
+    const v = Number(m[2]), mine = m[1] === 'HVPG' ? own?.hvpg : m[1] === 'PPG' ? own?.ppg : own?.eus;
+    if (typeof mine === 'number' && Math.abs(mine - v) > (m[2]!.includes('.') ? 0.15 : 0.5)) bad.push(`the question says ${m[1]} ${v}, the slide's own state is ${mine}`);
+  }
+  return bad;
+}

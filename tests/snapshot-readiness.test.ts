@@ -72,3 +72,13 @@ test('a reading taken from another slide\'s state is the comparison, not the sli
   // (and the slide's own value that disagrees is still caught beside one from elsewhere)
   assert.equal(inconsistentReads('[teach] from a PPG of 17.5 to a PPG of 9.0 | [ladder] PPG 7.6', { PPG: [17.5] }).length, 1);
 });
+
+// (12 Dec, his reviewer: PVT 4 "an HVPG of 3 mmHg" over a patient at 2.0; PVT 6 "At 3 months" under "six months": the question beat and the answer beat are one patient)
+import { questionDisagrees } from '../src/debug/snapshot/readiness.ts';
+test('a question card that names another gradient or another time than its slide is named', () => {
+  assert.equal(questionDisagrees('Varices, splenomegaly and an HVPG of 3 mmHg. What does the HVPG tell you?', { hvpg: 2 }, 'What does the HVPG say?').length, 1);
+  assert.equal(questionDisagrees('Varices, splenomegaly and a normal HVPG. What does the HVPG tell you?', { hvpg: 2 }, 'What does the HVPG say?').length, 0);
+  assert.equal(questionDisagrees('At 3 months the vein is recanalized. Can it stop?', null, 'Can she stop at six months?').length, 1);
+  assert.equal(questionDisagrees('At 6 months the vein is recanalized. Can it stop?', null, 'Can she stop at six months?').length, 0);
+  assert.equal(questionDisagrees('The HVPG is 3 mmHg. Does that exclude it?', { hvpg: 3.2 }, 'x').length, 0, 'a whole number within a half');
+});

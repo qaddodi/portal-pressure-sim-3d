@@ -9,7 +9,7 @@ import { SnapshotError, type AnyTarget, type MicroTarget, type SlideTarget, type
 const KEYS = ['id', 'preset', 'view', 'look', 'orbitDeg', 'panel', 'chevrons'] as const;
 const SLIDE_KEYS = ['kind', 'id', 'deck', 'slide', 'beat', 'hides', 'look', 'chevrons'] as const;
 /** Keys a slide target may carry and need not: the phone's docked view and a title or check stop. */
-const SLIDE_OPTIONAL = ['dock', 'edge'] as const;
+const SLIDE_OPTIONAL = ['dock', 'edge', 'step'] as const;
 const MICRO_KEYS = ['kind', 'id', 'preset', 'view', 'stain', 'look', 'chevrons'] as const;
 /** The talks and their slides' ids, as the page (or the runner, in Node) has them loaded: what a slide target is checked against. Left out, a slide's deck and id are checked for their shape only. */
 export type DeckIndex = Record<string, readonly { id: string; beats: number }[]>;
@@ -70,6 +70,11 @@ function checkSlide(o: Record<string, unknown>, seen: ReadonlySet<string>, bad: 
   if (typeof o.slide !== 'string' || !SAFE_ID.test(o.slide)) bad('unknown-slide', `slide must be a slide's id: ${JSON.stringify(o.slide)}`);
   const wholeBeat = typeof o.beat === 'number' && Number.isInteger(o.beat) && o.beat >= 0 && o.beat < 16;
   if (o.beat !== 'rest' && !wholeBeat) bad('bad-beat', `beat is a whole number from 0 or 'rest': ${JSON.stringify(o.beat)}`);
+  // (a procedure step is a whole number from 0, on a numbered beat: 'rest' is where a link lands, which no step is counted from)
+  if ('step' in o && o.step !== undefined) {
+    if (typeof o.step !== 'number' || !Number.isInteger(o.step) || o.step < 0 || o.step > 63) bad('bad-step', `step is a whole number from 0 to 63: ${JSON.stringify(o.step)}`);
+    if (!wholeBeat) bad('bad-step', 'a procedure step needs a numbered beat, the one the procedure plays on');
+  }
   const wordsOk = Array.isArray(o.hides) && o.hides.every((h) => typeof h === 'string' && h.length >= 3 && h.length <= 200);
   if (!wordsOk) bad('bad-hides', 'hides is a list of words (3 to 200 letters each) the picture must not carry');
   if (decks) {
@@ -81,6 +86,7 @@ function checkSlide(o: Record<string, unknown>, seen: ReadonlySet<string>, bad: 
   }
   return {
     kind: 'slide', id: o.id as string, deck: o.deck as string, slide: o.slide as string, beat: o.beat as SlideTarget['beat'],
+    ...(typeof o.step === 'number' ? { step: o.step } : {}),
     hides: [...(o.hides as string[])], look: o.look as string, chevrons: o.chevrons as boolean,
     ...(o.dock !== undefined ? { dock: o.dock as boolean } : {}), ...(o.edge !== undefined ? { edge: o.edge as 'title' | 'check' } : {}),
   };

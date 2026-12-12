@@ -1,7 +1,7 @@
 // The snapshot host's steps for a slide of a talk (docs/snapshot.md): the talk is opened the way a link opens it, or walked to by the presenter's own Next and Back, and the picture is
 // taken only once the slide's cards are up, the cover is gone and the figure has reached the slide. Every wait ends on what the app reports. A slide whose instrument is a moving trace
 // (a Doppler, the vital signs, a scope) or whose figure plays days is refused by name: no still of it is true.
-import { pendingWord, inconsistentReads } from './readiness.ts';
+import { pendingWord, inconsistentReads, questionDisagrees } from './readiness.ts';
 import { clock } from '../../clock/frame.ts';
 import { useUi } from '../../ui/ui-store.ts';
 import { useEngine } from '../../engine/store.ts';
@@ -14,6 +14,7 @@ import { sleep, deckKit } from '../../ui/debug/audit/capture-settle.ts';
 import { needsBackJump } from '../../ui/debug/audit/capture-jump.ts';
 import { pausedForSure, stillNow, untilReal, cardsTurn, note, sleepReal } from './host-lib.ts';
 import { pinModel, pinStale, savedState } from './host-pin.ts';
+import { walkToStep, checkStepReached, runOutGraph } from './host-proc.ts';
 import { applyPos } from './static/apply.ts';
 import { tagged, tracePos, guardPos, staleWrites } from './pos-trace.ts';
 import { staticApplyOn } from './static/apply-pos.ts';
@@ -120,12 +121,34 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
     await land(r);
   }
   // the beats: Next and Back as a person presses them, each waited for
-  for (let n = 0; n < 40 && r.live() && wantBeat !== null && ui().pos.stop === stop && ui().pos.beat !== wantBeat; n++) {
-    const turned = cardsTurn(r);
-    const moved = tagged('walk move', () => ui().move(ui().pos.beat < wantBeat ? 'next' : 'back'));
-    if (!moved) break;
-    await turned;
-    await land(r);
+  const toBeat = async (): Promise<void> => {
+    for (let n = 0; n < 40 && r.live() && wantBeat !== null && ui().pos.stop === stop && ui().pos.beat !== wantBeat; n++) {
+      const turned = cardsTurn(r);
+      const moved = tagged('walk move', () => ui().move(ui().pos.beat < wantBeat ? 'next' : 'back'));
+      if (!moved) break;
+      await turned;
+      await land(r);
+    }
+  };
+  await toBeat();
+  // the procedure's step (a picture at the end of step k): the talk's own Next, pressed from the slide as it opens until the figure stands on step k's stop and nothing moves. A slide that stands past
+  // the step (a retake after one that went on) is left and landed again, before its procedure.
+  if (typeof t.step === 'number' && wantBeat !== null && r.live()) {
+    const slideKey = `${t.deck}/${t.slide}`;
+    for (let again = 0; again < 3 && r.live(); again++) {
+      if ((await walkToStep(t.step, stop, wantBeat, slideKey, r)) === 'arrived') { await runOutGraph(r); break; }
+      const turned = cardsTurn(r);
+      tagged('walk go', () => ui().go(stop - 1));
+      await turned;
+      const back = cardsTurn(r);
+      tagged('walk go', () => ui().go(stop));
+      await back;
+      await land(r);
+      await toBeat();
+      if (again === 2) throw new SnapshotError('step-restart', 'model', `the slide would not stand before step ${t.step + 1} after three tries`);
+    }
+    // (the model's state the procedure left, put back and the page waited for until nothing arrives: the figure stands at the stop, so only the cards, charts and names remain)
+    if (r.live()) await land(r);
   }
   if (!r.live()) return;
   const p = ui().pos;
@@ -188,7 +211,12 @@ export async function finishSlide(t: SlideTarget, r: Req): Promise<NonNullable<T
     const where = `HVPG at the card ${got.cards}, in the live model ${got.live}, in the slide's own state ${got.own} of ${got.states} states`;
     throw new SnapshotError('inconsistent', 'commit', `the slide prints two values for one patient: ${apart.join('; ')} (${where})`);
   }
+  // (the question card and the answer card are one patient: the question's gradient and time against the slide's own state and words, at whichever beat the picture is of)
+  const asked = (slide?.question ?? slide?.caseQ) as string | undefined, ownFp = useStates.getState().results[t.deck]?.[stop - 1]?.fp as Record<string, number | null> | undefined;
+  const askedApart = slide && asked ? questionDisagrees(asked, ownFp, `${slide.title} ${slide.line ?? ''}`) : [];
+  if (askedApart.length) throw new SnapshotError('inconsistent', 'commit', `the question and the slide are not one patient: ${askedApart.join('; ')}`);
   for (const h of t.hides) if (text.includes(h.toLowerCase())) throw new SnapshotError('answer-visible', 'commit', `the held-back words "${h}" are on the screen`);
   void r; void clock; void slide;
-  return { deck: t.deck, slide: slide ? slide.id : t.slide, stop, beat: p.beat, cards };
+  if (typeof t.step === 'number') checkStepReached(t.step);
+  return { deck: t.deck, slide: slide ? slide.id : t.slide, stop, beat: p.beat, cards, ...(typeof t.step === 'number' ? { step: t.step } : {}) };
 }
