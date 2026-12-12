@@ -108,16 +108,32 @@ export function createRail(clock: Clock = theClock) {
   function step(f: FrameInfo) {
     // the new cards go in only when the old are wholly out (2D waits for throwsOut()): no card ever lies over another
     if (!anyOut()) for (const r of runs.values()) if (r.after != null) { r.delay = r.after; r.elapsed = 0; r.after = undefined; }
-    const dt = f.motionDt;
-    for (const r of [...runs.values()]) {
-      if (r.after != null) continue;
+    let left = advance([...runs.values()], f.motionDt);
+    // (the old cards went out inside this frame's time: the new set off in the same frame with what is left of it, not a frame later. A frame of
+    //  the snapshot's fast clock holds the whole move, and the wait for one more frame was a frame of the page's own work each slide, 12 Dec)
+    while (left > 0 && !anyOut()) {
+      const freed = [...runs.values()].filter((r) => r.after != null);
+      if (!freed.length) break;
+      for (const r of freed) { r.delay = r.after!; r.elapsed = 0; r.after = undefined; }
+      left = advance(freed, left);
+    }
+  }
+  /** Moves the runs `dt` ms; returns the time left of `dt` after the last way out that ended in it (0 when none ended). */
+  function advance(list: Run[], dt: number): number {
+    let left = 0;
+    for (const r of list) {
+      if (r.after != null || !runs.has(r.els[0]!)) continue;
       r.elapsed += dt;
       const k = r.ms > 0 ? (r.elapsed - r.delay) / r.ms : 1;
       if (k < 0) continue;   // (a staggered card waits where it starts)
       throwInto(pos, r.kind, k, r.from, r.to);
       r.x = pos.x; r.o = pos.o;
-      if (k >= 1 || (r.kind === 'out' && pos.o <= 0.001)) land(r); else put(r.els, pos.x, pos.o, r.par, r.rise);
+      if (k >= 1 || (r.kind === 'out' && pos.o <= 0.001)) {
+        if (r.kind === 'out') left = Math.max(left, Math.min(dt, r.elapsed - r.delay - r.ms));
+        land(r);
+      } else put(r.els, pos.x, pos.o, r.par, r.rise);
     }
+    return left;
   }
   function wake() {
     if (!off) off = clock.on('tween', step, 20, { name: 'rail' });
