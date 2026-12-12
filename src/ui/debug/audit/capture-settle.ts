@@ -129,16 +129,16 @@ export async function sheet(title: string, thumbs: { n: string; title: string; i
   const g = c.getContext('2d');
   if (!g) return null;
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = '#111111'; g.textBaseline = 'middle'; g.font = '700 22px system-ui, -apple-system, sans-serif';
+  g.fillStyle = '#111111'; g.textBaseline = 'middle'; g.font = '700 26px system-ui, -apple-system, sans-serif';
   const head = `${title} · ${slidesWord(thumbs.length)}`, one = sheetHeaderLines(head, L.width - 2 * L.pad, (t) => g.measureText(t).width);
-  if (one.length > 1) { g.font = '700 18px system-ui, -apple-system, sans-serif'; }
+  if (one.length > 1) { g.font = '700 20px system-ui, -apple-system, sans-serif'; }
   const lines = one.length > 1 ? sheetHeaderLines(head, L.width - 2 * L.pad, (t) => g.measureText(t).width) : one;
   lines.forEach((ln, i) => g.fillText(ln, L.pad, L.pad + (L.headH * (i + 0.5)) / lines.length));
   thumbs.forEach((t, i) => {
     const { x, y } = L.cells[i]!;
     g.drawImage(t.img, x, y, L.cellW, L.cellH);
     g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, L.cellW - 1, L.cellH - 1);
-    g.font = '600 14px system-ui, -apple-system, sans-serif'; g.fillStyle = '#111111';
+    g.font = '600 18px system-ui, -apple-system, sans-serif'; g.fillStyle = '#111111';
     let words = `${t.n} · ${t.title}`;
     while (words.length > 4 && g.measureText(words).width > L.cellW) words = `${words.slice(0, -2).trimEnd()}…`;
     g.fillText(words, x, y + L.cellH + L.labelH / 2);

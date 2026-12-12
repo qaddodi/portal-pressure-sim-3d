@@ -335,8 +335,9 @@ export function planLayout(
       // (a card that cannot go smaller keeps its content's height, whatever the 42% cap says, as long as the words keep their 40% of the column and page)
       if (data.hold) maxH.data = Math.max(maxH.data, Math.round(Math.min(dh, col - dataFloor)));
       // (a card that keeps its size is whole: the words keep their 40% of the column, and what the card still lacks comes off the figure's floor,
-      //  never past FIG_GIVE of it: Mohammad, 12 Dec, "Figure gives up room")
-      if (data.keeps) { figGive = Math.round(Math.min(Math.max(0, dh - maxH.data), FIG_GIVE * figFloorOf(vp.h))); maxH.data += figGive; }
+      //  never past FIG_GIVE of it: Mohammad, 12 Dec, "Figure gives up room". A held card, its fit spent with its words at the 12 px floor, is the same: his 12 Dec
+      //  pick "any card already at 12 px", Variceal bleed 18's Baveno VIII path stood 351 px in a 325 px box at 440 x 736)
+      if (data.keeps || data.hold) { figGive = Math.round(Math.min(Math.max(0, dh - maxH.data), FIG_GIVE * figFloorOf(vp.h))); maxH.data += figGive; }
       maxH.words = Math.round(col - Math.min(dh, maxH.data) + figGive);
     } else {
       // (a card standing alone: the words never take the figure's floor, whatever their own height asks; phonePlan's cap follows the words' height when there is no data card)

@@ -59,7 +59,7 @@ export function addCaptureControls(k: OuterKit): void {
   const go = b('Capture', () => { void run(); }); go.className = 'ao-primary';
   const stopBtn = b('Stop', () => {
     stop = true; stopAt = clock.now();
-    status.textContent = `Stopping: each frame finishes its slide, then what is done in every size is kept and Save zip comes (a frame that has not ended in ${STOP_GRACE_MS / 1000} s is cut off, keeping its finished talks).`;
+    status.textContent = `Stopping: each frame finishes its slide, then what is done in every size is kept and the Save buttons come (a frame that has not ended in ${STOP_GRACE_MS / 1000} s is cut off, keeping its finished talks).`;
   });
   // (the finished run is offered here: written straight to a file where the browser can, else as zips of a size Safari holds, one Save a part; capture-deliver.ts)
   const deliver = deliverUi(doc);
@@ -125,6 +125,7 @@ export function addCaptureControls(k: OuterKit): void {
     const zipName = captureZipName(commitOf(import.meta.env.VITE_BUILD) || 'local', ids, at);
     const takenWords = sel.what === 'cases' ? 'every history case, played' : sel.what === 'both' ? `${sel.words}, and every history case played` : sel.words;
     // (every picture is written to the device's storage as its talk ends and the page keeps only the names: a page the browser ends keeps the capture, and "Recover last capture" offers it back)
+    let offered = false;
     const sess = session = await openSession(await idbBackend().catch(() => null), { startedAt: at.toISOString(), build: buildOf(), words: takenWords, sizes: ids, zipName });
     try {
       // every size at once, side by side in the room (a frame is its own page: its own clock, its own GPU canvas; a Mac holds well over six). Each size's pictures wait for its
@@ -168,11 +169,16 @@ export function addCaptureControls(k: OuterKit): void {
       await sess.add(extra);
       await sess.finish(stop ? 'stopped' : 'finished');
       const pictures = sess.names().filter((n) => /\.(jpg|png)$/.test(n) && !n.endsWith('contact-sheet.png')).length;
-      status.textContent = `${stop ? 'Stopped. ' : 'Done. '}${pictures} pictures in ${ids.length} size${ids.length > 1 ? 's' : ''}. Choose Save.${notes.length ? ` ${notes.join('; ')}` : ''}`;
+      status.textContent = `${stop ? 'Stopped. ' : 'Done. '}${pictures} pictures in ${ids.length} size${ids.length > 1 ? 's' : ''}. ${notes.length ? ` ${notes.join('; ')}` : ''}`;
       // (no zip is made here: the delivery makes each from storage when it is saved, so the page never holds the whole of it)
-      deliver.offer(sess, zipName, at, () => { void sess.saved(); });
+      deliver.offer(sess, zipName, at, () => { void sess.saved(); }); offered = true;
     } catch (e) { status.textContent = `Capture failed: ${String((e as Error)?.message ?? e)}`; }
-    finally { k.setBusy(false); go.disabled = false; prog.stop(); for (const f of form) f.hidden = false; }
+    finally {
+      k.setBusy(false); go.disabled = false; prog.stop();
+      // (the run just made is offered below: a recovery box is for a run nobody has been offered, so it comes back only when there was no offer, and only if storage holds one)
+      what.el.hidden = false; picker.el.hidden = false; recover.el.hidden = true;
+      if (!offered) void recover.refresh();
+    }
   }
   const buildOf = () => commitOf(import.meta.env.VITE_BUILD) || 'local';
   if (flagValue('audit') === 'frames' && flagValue('capture') === '1') clock.after(() => { void run(); }, 600);   // (an address that asks for it starts it)

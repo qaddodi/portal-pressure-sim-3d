@@ -504,7 +504,7 @@
  "src/ui/charts/walls/frame.ts": 5,
  "src/ui/compare/model.ts": 1,
  "src/ui/debug/audit/app.ts": 22,
- "src/ui/debug/audit/capture-all.ts": 23,
+ "src/ui/debug/audit/capture-all.ts": 22,
  "src/ui/debug/audit/capture-child.ts": 2,
  "src/ui/debug/audit/capture-outer.ts": 3,
  "src/ui/debug/audit/capture-pick.ts": 8,

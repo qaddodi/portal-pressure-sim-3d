@@ -36,9 +36,10 @@ export interface WarmCold { n: number; medianMs: number; p95Ms: number; meanMs: 
 const q = (v: number[], p: number): number => { if (!v.length) return 0; const s = [...v].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.ceil(p * s.length) - 1)]!; };
 const med = (v: number[]): number => { if (!v.length) return 0; const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2; };
 
-/** The timed numbers of the run, warm and cold apart: warm = every taken picture that is not the first of its talk. Real ms. */
+/** The timed numbers of the run, warm and cold apart: warm = every taken slide picture (a choice's picture is not one) that is not the first of its talk. Real ms. */
 export function warmCold(rows: readonly FastRow[], coldIds: ReadonlySet<string>): { warm: WarmCold; cold: WarmCold } {
-  const taken = rows.filter((r) => r.status === 'taken');
+  // (a choice picture is taken inside the held request of its slide, with no talk or slide to reach: its time is not the slide's, and the 150 ms target is a slide's)
+  const taken = rows.filter((r) => r.status === 'taken' && !r.choice);
   const of = (v: FastRow[]): WarmCold => {
     const t = v.map((r) => r.totalMs);
     return { n: v.length, medianMs: Math.round(med(t) * 10) / 10, p95Ms: Math.round(q(t, 0.95) * 10) / 10, meanMs: v.length ? Math.round((t.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : 0 };

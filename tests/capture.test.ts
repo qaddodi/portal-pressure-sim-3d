@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseShadows, splitTop, maskUrl, maskPlacement, backdropBlur, blurHalvings, collageLayout, slug, transformed, captureScale, stampTime, cssLen, moveBox, svgViewBox, captureFileName, captureRecord, RECORD_MAX, deliverWay, isCaptureKey } from '../src/ui/capture/capture-model.ts';
+import { parseShadows, splitTop, maskUrl, maskPlacement, backdropBlur, blurHalvings, collageLayout, SHEET_MAX_PIXELS, slug, transformed, captureScale, stampTime, cssLen, moveBox, svgViewBox, captureFileName, captureRecord, RECORD_MAX, deliverWay, isCaptureKey } from '../src/ui/capture/capture-model.ts';
 import { zipParts, zipNames } from '../src/ui/capture/zip.ts';
 import { pngWithText, readPngText, crc32, asciiJson } from '../src/ui/capture/png-text.ts';
 import { pipeline } from './capture-source.ts';
@@ -155,16 +155,20 @@ test('a zip of stored files lists, checks and unpacks: names (accents too), size
   assert.equal(new DataView(zip.buffer).getUint32(0, true), 0x04034b50);
 });
 
-test('a deck\'s contact sheet: three across for a laptop or iPad, five for a phone, every slide in its own place under the header', () => {
+test('a deck\'s contact sheet: three across for a laptop or iPad (640 px a slide) and for a phone (440 px a slide), smaller cells only when a long talk would pass the pixel limit, every slide in its own place under the header', () => {
   const l = collageLayout(11, { w: 2360, h: 1640 });
-  assert.equal(l.cols, 3); assert.equal(l.cells.length, 11); assert.equal(l.cellW, 480);
-  assert.equal(l.cellH, Math.round((480 * 1640) / 2360));
+  assert.equal(l.cols, 3); assert.equal(l.cells.length, 11); assert.equal(l.cellW, 640);
+  assert.equal(l.cellH, Math.round((640 * 1640) / 2360));
   assert.deepEqual(l.cells[0], { x: l.pad, y: l.pad + l.headH });
   assert.equal(l.cells[3]!.x, l.pad); assert.ok(l.cells[3]!.y > l.cells[0]!.y, 'the fourth starts a new row');
   const last = l.cells[10]!;
   assert.ok(last.x + l.cellW <= l.width && last.y + l.cellH + l.labelH <= l.height, 'the last slide and its words are inside the sheet');
   const p = collageLayout(12, { w: 1290, h: 2796 });
-  assert.equal(p.cols, 5); assert.equal(p.cellW, 300);
+  assert.equal(p.cols, 3); assert.equal(p.cellW, 440);
+  // (a long talk steps down so the sheet stays inside the canvas limit; the biggest cell is used whenever it fits)
+  const long = collageLayout(60, { w: 880, h: 1472 });
+  assert.ok(long.width * long.height <= SHEET_MAX_PIXELS && long.cellW < 440, `60 slides: ${long.cellW} px cells`);
+  for (const n of [1, 12, 25, 40]) { const q = collageLayout(n, { w: 880, h: 1472 }); assert.ok(q.width * q.height <= SHEET_MAX_PIXELS, `${n} slides fit`); }
   assert.equal(collageLayout(2, { w: 100, h: 100 }).cols, 2, 'two slides: two across, not three');
   assert.equal(slug('Portal blood drains the intestine and spleen, then some more words'), 'portal-blood-drains-the-intestine-and-sp');
   assert.equal(slug('???'), 'slide');

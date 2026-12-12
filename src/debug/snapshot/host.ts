@@ -6,6 +6,7 @@ import { freshPlacement } from '../../scene/labels/ride.ts';
 import { clock } from '../../clock/frame.ts';
 import { useEngine, engine, latest, live } from '../../engine/index.ts';
 import { useShell } from '../../ui/shell/store.ts';
+import { useUi } from '../../ui/ui-store.ts';
 import { useTests } from '../../ui/tests/store.ts';
 import { useTreat } from '../../ui/treat/store.ts';
 import { useCase } from '../../ui/case/store.ts';
@@ -182,6 +183,8 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
         if (useSettings.getState().autoDetail) useSettings.setState({ autoDetail: false });
         const b = useBlood.getState();
         if (b.chevrons !== t.chevrons || b.keyChevrons) { useBlood.setState({ chevrons: t.chevrons, keyChevrons: false }); sceneApi.setBlood({}); }
+        // the phone's second view: the card column slid or the instrument tucked, as the audit's walk presses it (useUi.setDocked); every other request puts the cards back
+        if (useUi.getState().docked !== (t.dock === true)) useUi.getState().setDocked(t.dock === true);
         clock.setSkip(clock.scale === 1); r.onEnd(() => { clock.setSkip(false); });
         clock.invalidate('snapshot-ui');
         return;

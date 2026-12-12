@@ -8,6 +8,8 @@ import { SnapshotError, type AnyTarget, type MicroTarget, type SlideTarget, type
 
 const KEYS = ['id', 'preset', 'view', 'look', 'orbitDeg', 'panel', 'chevrons'] as const;
 const SLIDE_KEYS = ['kind', 'id', 'deck', 'slide', 'beat', 'hides', 'look', 'chevrons'] as const;
+/** Keys a slide target may carry and need not: the phone's docked view and a title or check stop. */
+const SLIDE_OPTIONAL = ['dock', 'edge', 'step'] as const;
 const MICRO_KEYS = ['kind', 'id', 'preset', 'view', 'stain', 'look', 'chevrons'] as const;
 /** The talks and their slides' ids, as the page (or the runner, in Node) has them loaded: what a slide target is checked against. Left out, a slide's deck and id are checked for their shape only. */
 export type DeckIndex = Record<string, readonly { id: string; beats: number }[]>;
@@ -20,6 +22,12 @@ export const BODY_VIEWS: readonly LookView[] = ['anatomic', 'circuit'];
 /** The instruments that draw a strip across time: no still of one is a true picture of it (the audit's capture-settle.ts LIVE list is the same six). */
 export const MOVING_TOOLS: readonly string[] = ['vitals', 'trace', 'doppler', 'endo-scope', 'eus-ppg', 'ir'];
 
+/** The index of a talk's title or check stop among its stops (the first and the last, presenter-machine `stopsOf`), or -1 when the talk has no such stop. */
+export const edgeStopOf = (stops: readonly { kind: string }[], edge: 'title' | 'check'): number => {
+  const at = edge === 'title' ? 0 : stops.length - 1;
+  return stops[at]?.kind === edge ? at : -1;
+};
+
 export const registeredPresets = (): string[] => UI.presets.map((p) => p.id);
 
 /** The id, look and chevrons every kind of target carries, checked once. */
@@ -29,8 +37,8 @@ function common(o: Record<string, unknown>, seen: ReadonlySet<string>, bad: (c: 
   if (typeof o.look !== 'string' || !(LOOK_IDS as readonly string[]).includes(o.look)) bad('unknown-look', `no look called ${JSON.stringify(o.look)}`);
   if (typeof o.chevrons !== 'boolean') bad('bad-chevrons', 'chevrons is true or false');
 }
-function exact(o: Record<string, unknown>, keys: readonly string[], bad: (c: string, m: string) => never): void {
-  for (const k of Object.keys(o)) if (!keys.includes(k)) bad('unknown-field', `unknown field ${JSON.stringify(k)}`);
+function exact(o: Record<string, unknown>, keys: readonly string[], bad: (c: string, m: string) => never, optional: readonly string[] = []): void {
+  for (const k of Object.keys(o)) if (!keys.includes(k) && !optional.includes(k)) bad('unknown-field', `unknown field ${JSON.stringify(k)}`);
   for (const k of keys) if (!(k in o)) bad('missing-field', `missing field ${k}`);
 }
 
@@ -53,24 +61,34 @@ export function checkAny(t: unknown, seen: ReadonlySet<string> = new Set(), pres
 }
 
 function checkSlide(o: Record<string, unknown>, seen: ReadonlySet<string>, bad: (c: string, m: string) => never, decks?: DeckIndex): SlideTarget {
-  exact(o, SLIDE_KEYS, bad);
+  exact(o, SLIDE_KEYS, bad, SLIDE_OPTIONAL);
   common(o, seen, bad);
+  if ('dock' in o && typeof o.dock !== 'boolean') bad('bad-dock', `dock is true or false: ${JSON.stringify(o.dock)}`);
+  if ('edge' in o && o.edge !== 'title' && o.edge !== 'check') bad('bad-edge', `edge is 'title' or 'check': ${JSON.stringify(o.edge)}`);
+  if (o.edge !== undefined && (o.slide !== o.edge || o.beat !== 0)) bad('bad-edge', `a ${String(o.edge)} stop is asked with slide '${String(o.edge)}' and beat 0`);
   if (typeof o.deck !== 'string' || !SAFE_ID.test(o.deck)) bad('unknown-deck', `deck must be a talk's id: ${JSON.stringify(o.deck)}`);
   if (typeof o.slide !== 'string' || !SAFE_ID.test(o.slide)) bad('unknown-slide', `slide must be a slide's id: ${JSON.stringify(o.slide)}`);
   const wholeBeat = typeof o.beat === 'number' && Number.isInteger(o.beat) && o.beat >= 0 && o.beat < 16;
   if (o.beat !== 'rest' && !wholeBeat) bad('bad-beat', `beat is a whole number from 0 or 'rest': ${JSON.stringify(o.beat)}`);
+  // (a procedure step is a whole number from 0, on a numbered beat: 'rest' is where a link lands, which no step is counted from)
+  if ('step' in o && o.step !== undefined) {
+    if (typeof o.step !== 'number' || !Number.isInteger(o.step) || o.step < 0 || o.step > 63) bad('bad-step', `step is a whole number from 0 to 63: ${JSON.stringify(o.step)}`);
+    if (!wholeBeat) bad('bad-step', 'a procedure step needs a numbered beat, the one the procedure plays on');
+  }
   const wordsOk = Array.isArray(o.hides) && o.hides.every((h) => typeof h === 'string' && h.length >= 3 && h.length <= 200);
   if (!wordsOk) bad('bad-hides', 'hides is a list of words (3 to 200 letters each) the picture must not carry');
   if (decks) {
     const slides = decks[o.deck as string];
     if (!slides) bad('unknown-deck', `no talk called ${o.deck}`);
-    const s = slides!.find((x) => x.id === o.slide);
+    const s = o.edge ? { beats: 1 } : slides!.find((x) => x.id === o.slide);
     if (!s) bad('unknown-slide', `the talk ${o.deck} has no slide called ${o.slide}`);
     if (typeof o.beat === 'number' && o.beat >= s!.beats) bad('bad-beat', `the slide ${o.slide} has ${s!.beats} beat(s); beat ${o.beat} is past its last`);
   }
   return {
     kind: 'slide', id: o.id as string, deck: o.deck as string, slide: o.slide as string, beat: o.beat as SlideTarget['beat'],
+    ...(typeof o.step === 'number' ? { step: o.step } : {}),
     hides: [...(o.hides as string[])], look: o.look as string, chevrons: o.chevrons as boolean,
+    ...(o.dock !== undefined ? { dock: o.dock as boolean } : {}), ...(o.edge !== undefined ? { edge: o.edge as 'title' | 'check' } : {}),
   };
 }
 

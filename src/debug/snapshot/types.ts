@@ -1,5 +1,6 @@
 // The snapshot tool's shared shapes (docs/snapshot.md). Pure types: the coordinator, the page's host and the node runner all read them.
 import type { LookView } from '../look-states.ts';
+import type { Req } from './coordinator.ts';
 
 /** One picture asked for: everything that makes the page look the way it should. Every field is checked against the registered lists (targets.ts) before anything moves. */
 export interface Target {
@@ -21,10 +22,16 @@ export interface SlideTarget {
   deck: string;
   slide: string;
   beat: number | 'rest';
+  /** the slide's procedure at the end of this step (0 the first; the figure frozen at the step's stop, as a person's Next leaves it): absent for the slide as it opens. Needs a numbered `beat`. */
+  step?: number;
   /** words the picture must NOT carry (an answer that is held back on a question's beat): a page that prints one is refused, `answer-visible` */
   hides: string[];
   look: string;
   chevrons: boolean;
+  /** the card column slid / the instrument tucked (the phone's second view: `useUi.setDocked(true)`, the audit's `-tucked` and `-instrument` pictures); absent or false is the slide as it opens */
+  dock?: boolean;
+  /** a stop that is no slide: `'title'` is the talk's first stop, `'check'` its last. Then `slide` is the same word and `beat` is 0 */
+  edge?: 'title' | 'check';
 }
 /** The Lobule or the Sinusoid (microscopy): made once per page, which on a software renderer takes minutes, so it is its own batch with its own deadline. */
 export interface MicroTarget {
@@ -57,7 +64,7 @@ export interface Ticket {
   actualView: LookView;
   actualPreset: string;
   /** a slide target: the talk, the slide id the page resolved, the stop and beat it stands on, and what its cards print (the runner keeps it in the shot's record) */
-  slide?: { deck: string; slide: string; stop: number; beat: number; cards: string };
+  slide?: { deck: string; slide: string; stop: number; beat: number; cards: string; step?: number };
 }
 
 export interface Verdict { valid: boolean; reasons: string[] }
@@ -66,6 +73,11 @@ export interface SnapshotApi {
   /** the page is up and the first figure is drawn */
   ready: Promise<void>;
   prepare(target: AnyTarget): Promise<Ticket>;
+  /** The held request goes on from the state its ticket stands for: `step` changes the page (a press on a control of the slide), the same passes follow, and a NEW ticket of the state is handed back
+   *  (the slide is not opened again). The old ticket is no longer true. Optional for older pages. */
+  again?(ticket: Ticket, step: (r: Req) => Promise<void>): Promise<Ticket>;
+  /** A step on the held page with no new picture (a control put back as it stood). The ticket in hand is no longer true after it. Optional for older pages. */
+  act?(ticket: Ticket, step: (r: Req) => Promise<void>): Promise<void>;
   verify(ticket: Ticket): Verdict;
   release(ticket: Ticket): void;
   /** what the page can say about itself for the run's log (renderer, canvas size, quality switches); never anything a person typed */
