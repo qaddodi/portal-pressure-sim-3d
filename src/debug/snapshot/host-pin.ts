@@ -61,10 +61,10 @@ export async function pinModel(r: Req): Promise<string> {
   raw({ type: 'run', running: false });
   // (the worker answers in the order it works: once this answer is in, the restore has been made; then a frame of it is waited for)
   note('model moment: restore sent');
-  const ws = await c.request({ type: 'perfStats' }) as { jobs?: Record<string, number>; jobMs?: number; busy?: number; steps?: number } | undefined;
+  const ws = await c.request({ type: 'perfStats' }) as { jobs?: Record<string, number>; jobMs?: number; busy?: number; steps?: number; secs?: number; maxGap?: number } | undefined;
   // (what the worker spent since it was last asked, by job: the restore waits behind whatever the slide sent before it, in order)
   const jobs = Object.entries(ws?.jobs ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} ${Math.round(v)}`).join(', ');
-  note(`model moment: the worker answered (its jobs since last asked: ${jobs || 'none'}; ${Math.round(ws?.jobMs ?? 0)} ms of jobs, ${Math.round(ws?.busy ?? 0)} ms stepping, ${ws?.steps ?? 0} steps)`);
+  note(`model moment: the worker answered (its jobs since last asked: ${jobs || 'none'}; ${Math.round(ws?.jobMs ?? 0)} ms of jobs, ${Math.round(ws?.busy ?? 0)} ms stepping, ${ws?.steps ?? 0} steps; the worker answered ${Math.round((ws?.secs ?? 0) * 1000)} ms after the reset's count began, its longest gap ${Math.round(ws?.maxGap ?? 0)} ms)`);
   if (!r.live()) return '';
   const t = snap.t!;
   // A different slide can have the same time. restore increments the worker's generation.
