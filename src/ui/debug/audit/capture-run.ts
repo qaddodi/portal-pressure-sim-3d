@@ -1,6 +1,8 @@
 // ?audit's capture, whatever it takes: the slides of the talks (capture-all.ts), every history case played (capture-cases.ts), or both, in ONE zip. The self-test panel (`?audit=here`) and the frame
 // the Mac's outer page holds (`?audit=capture`) both start here, so a case run goes through the same door, the same speed and skip choices, the same stop and the same progress as a slide run.
 import { captureAllDecks, type AllUi, type AllResult } from './capture-all.ts';
+import { captureFastDecks } from './capture-fast.ts';
+import { FastUnavailable } from './capture-fast-plan.ts';
 import { captureCases, everyCaseId } from './capture-cases.ts';
 import { capturePromoExtras } from './capture-promo-extra.ts';
 import { casesReadme, type CaptureWhat } from './capture-cases-plan.ts';
@@ -23,7 +25,16 @@ export async function runCapture(ui: RunUi): Promise<RunResult> {
   const slides = ui.what !== 'cases', cases = ui.what !== 'slides';
   let first: AllResult | null = null, n0 = 0, total0 = 0;
   if (slides) {
-    first = await captureAllDecks({ ...ui, progress: (n, total) => { n0 = n; total0 = total; ui.progress(n, total); } });
+    const one = { ...ui, progress: (n: number, total: number) => { n0 = n; total0 = total; ui.progress(n, total); } };
+    // (the snapshot method is the default: a page that cannot start its host, no figure drawn, takes the walk and the README says so)
+    if (ui.fast === false || ui.promo) first = await captureAllDecks(one);
+    else {
+      try { first = await captureFastDecks(one); } catch (e) {
+        if (!(e instanceof FastUnavailable)) throw e;
+        first = await captureAllDecks(one);
+        first.notes.unshift(`the snapshot method could not start (${e.message}); this is the walk`);
+      }
+    }
     if (!cases || first.stopped) return { ...first, caseStops: 0, cases: 0 };
   }
   const c = await captureCases({

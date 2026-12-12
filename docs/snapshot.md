@@ -60,6 +60,17 @@ See `HANDOFF.md` and the memory note `snapshot-tool-12dec` for the findings. In 
 page runs the clock's own skip mode from the `ui` phase to the end of the quiet wait; the flow marks' easing is finished by one `finishFlow()` step; the background slot is parked for the
 request (a lobule build draws frames of an unchanged picture for minutes); the figure's keep-out boxes for the chips are read again until they are the painted chips.
 
+## ?audit's capture on this method (12 Dec)
+
+`?audit=frames&capture=1` (the Mac's outer page, Capture) and `?audit=here` (Capture all decks) take their slides through the same host, in the person's own browser on the real GPU
+(`src/ui/debug/audit/capture-fast.ts`, pure parts in `capture-fast-plan.ts`, `tests/capture-fast.test.ts`). The page builds the API with `createSnapshotApi()` (mount.ts; the `?capture&snapshot`
+page flag is not needed, and no second coordinator exists in a capture frame). Per slide: `prepare` (page time 20x, the figure not drawn, one draw at the commit), the screen drawn into the picture
+by the capture's own `drawShot` while the ticket is held, `verify` (no figure draw and no move since), `release`; a picture that fails the check is taken once more. The zip is the walk's: a folder
+a talk, a JPEG and a JSON a picture, contact sheets, `README.txt`, and `timing.csv` (one line a picture: real ms of the whole item, the request, the screen draw, the check, each phase, the
+figure draws). Default on; `&fast=0` (or the "Fast (snapshot method)" box off) is the older walk, which is also what a page that cannot start the host (no figure drawn in 60 s) falls back to,
+said in the README. Not taken on this method: a slide's choice pictures, a phone's second view, the title and check stops, and the slides the tool refuses as no still (`unsupported-moving`,
+`perpetual-motion`, listed as skipped in `timing.csv` and the README). A slide is taken on every beat (a picked slide: its last beat).
+
 ## Failure tests
 
 `tests/snapshot-*.test.ts` (Node, controlled promises): unknown preset, false load, stale response, concurrent request, timeout, missing target, failed cleanup, not converged. The

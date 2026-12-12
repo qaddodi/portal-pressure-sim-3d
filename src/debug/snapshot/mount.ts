@@ -37,9 +37,15 @@ export function mountSnapshot(search: string): void {
   if (bad.length) { console.error(`[snapshot] not mounted: ?${bad.join(', ?')} owns this page too`); return; }
   if (mounted || w.__snapshot) { console.error('[snapshot] one coordinator per page'); return; }
   mounted = true;
+  w.__snapshot = createSnapshotApi();
+}
+
+/** The snapshot API of this page: the coordinator over the app's own host. `mountSnapshot` puts it on `window`; the audit's capture (ui/debug/audit/capture-fast.ts) holds one itself
+ *  and takes its pictures from the page it runs in, so a person's own browser uses the same prepare, commit and check as the runner. One per page that owns its state. */
+export function createSnapshotApi(): SnapshotApi {
   watchContext();
   const co = createCoordinator(createAppHost());
-  w.__snapshot = {
+  return {
     ready: ready(),
     async prepare(target) {
       // (output ids are unique per run, which the runner checks over the whole list before a browser starts; a warm page takes the same id again for a retake)
@@ -68,5 +74,5 @@ export function mountSnapshot(search: string): void {
       return { ...co.stats(), clock: { framesDrawn: c.framesDrawn, figureDraws: c.figureDraws, domFrames: c.domFrames, holds: c.holds.map(String), timers: c.timers.length } };
     },
   };
-  void SnapshotError;
 }
+void SnapshotError;

@@ -21,12 +21,13 @@ import { clock } from '../../../clock/frame.ts';
 import { captureUnified } from './capture-unified.ts';
 
 /** The address of the app in a capture frame: the same path with the capture flags (and none of the self-test's). */
-export function captureSrc(pathname: string, search: string, o: { speed: number; pick: string[] | null; decks: string[] | null; what?: CaptureWhat; cases?: string | null }): string {
-  const rest = queryWithout(search, ['audit', 'sizes', 'depth', 'parallel', 'speed', 'noglass', 'sequence', 'pick', 'only', 'decks', 'cases', 'slides', 'req']);
+export function captureSrc(pathname: string, search: string, o: { speed: number; pick: string[] | null; decks: string[] | null; what?: CaptureWhat; cases?: string | null; fast?: boolean }): string {
+  const rest = queryWithout(search, ['audit', 'sizes', 'depth', 'parallel', 'speed', 'noglass', 'sequence', 'pick', 'only', 'decks', 'cases', 'slides', 'req', 'fast']);
   const what = o.what ?? 'slides', cases = what === 'slides' ? '' : `&cases=${o.cases && /^[\w,-]+$/.test(o.cases) ? o.cases : 'all'}${what === 'both' ? '&slides=1' : ''}`;
   // (cases alone take no slide pick: a pick or a talk list in the address would add the slides)
   const slides = what === 'cases' ? '' : `${o.pick ? `&pick=${packPick(o.pick)}` : ''}${o.decks ? `&decks=${o.decks.join(',')}` : ''}`;
-  return `${pathname}?audit=capture&speed=${o.speed}${slides}${cases}${rest ? `&${rest}` : ''}`;
+  // (the slides are taken on the snapshot method unless `fast=0`: capture-fast.ts)
+  return `${pathname}?audit=capture&speed=${o.speed}${o.fast === false ? '&fast=0' : ''}${slides}${cases}${rest ? `&${rest}` : ''}`;
 }
 /** The zip's file name: what, where and when. */
 export const captureZipName = (commit: string, sizes: readonly string[], at: Date): string => {
@@ -56,7 +57,14 @@ export function addCaptureControls(k: OuterKit): void {
   // (a capture the page was ended in the middle of, or before its zip was saved, is offered back: capture-store.ts)
   const recover = recoverUi(doc, (t) => { status.textContent = t; });
   void recover.refresh();
-  wrap.append(recover.el, what.el, picker.el, go, stopBtn, deliver.el); bar.append(wrap);
+  // (the snapshot method is the default way to take the slides: each is reached with the figure not drawn, drawn once and checked;
+  //  off is the older walk, which also takes choices and a phone's second view)
+  const fastBox = doc.createElement('input'); fastBox.type = 'checkbox'; fastBox.checked = flagValue('fast') !== '0';
+  const fastLabel = doc.createElement('label');
+  fastLabel.style.cssText = 'display:flex;gap:6px;align-items:center;font-size:13px';
+  fastLabel.title = 'Reach each slide with the figure not drawn, draw it once and check the picture after it. Off: the older walk, which also takes a slide\'s choices and a phone\'s second view.';
+  fastLabel.append(fastBox, 'Fast (snapshot method)');
+  wrap.append(recover.el, what.el, picker.el, fastLabel, go, stopBtn, deliver.el); bar.append(wrap);
 
   /** What each size says now: the status shows them side by side. */
   const lines = new Map<string, string>();
@@ -66,7 +74,7 @@ export function addCaptureControls(k: OuterKit): void {
   const one = (id: string, sel: Sel, speed: number, again = 0, of = 1): Promise<{ count: number; notes: string[]; why?: string }> => new Promise((done) => {
     const d = FRAME_DEVICES[id]!;
     const box = doc.createElement('div'), frame = doc.createElement('iframe'); box.className = 'ao-wrap'; frame.title = `${d.label} ${d.w}x${d.h}`;
-    const q = { speed, pick: sel.pick, decks: sel.decks, what: sel.what, cases: casesFlag };
+    const q = { speed, pick: sel.pick, decks: sel.decks, what: sel.what, cases: casesFlag, fast: fastBox.checked };
     frame.src = captureSrc(win.location.pathname, searchNow(), q) + (again ? `&retry=${again}-${new Date().getTime()}` : '');
     box.append(frame); room.append(box); box.style.margin = '0 6px';
     const r = readBox(room), s = fitScale(d.w, d.h, Math.max(1, (r.width - 24 - 12 * (of - 1)) / of), Math.max(1, r.height - 24));

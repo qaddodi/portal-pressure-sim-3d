@@ -32,6 +32,8 @@ export interface AllUi {
   /** no choice pictures (the stress capture takes one picture a view, never presses a teaching slide's choices) */ noChoices?: boolean;
   /** the promotion set (?promotion): one picture a slide at this pixel ratio, as a PNG, no choice pictures, no contact sheets */ promo?: { ratio: number };
   /** capture this one talk only (its id); default every talk */ only?: string;
+  /** the slides on the snapshot method (capture-fast.ts), default yes; `false` (`&fast=0`) is this file's walk, which also takes the choice pictures and a phone's second view. Read by runCapture. */
+  fast?: boolean;
   /** called with each talk's finished files (its pictures, states and contact sheet) as soon as the talk ends, so a page that holds the run can keep them if the run never ends */
   partial?(files: ZipFile[]): void | Promise<void>;
   /** let each talk's bytes go from memory once `partial` has them (the frame, whose parent keeps them; a page that writes them to storage):

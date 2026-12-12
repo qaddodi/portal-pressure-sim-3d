@@ -35,6 +35,7 @@ export const FLAGS: readonly Flag[] = Object.freeze([
   { id: 'cases', group: 'Pages', gate: 'local' },
   { id: 'slides', group: 'Pages', gate: 'local' },
   { id: 'looks', group: 'Pages', gate: 'local' },
+  { id: 'fast', group: 'Pages', gate: 'local' },
   { id: 'noglass', group: 'Pages', gate: 'local' },
   { id: 'zoom2d', group: 'Pages', gate: 'local' },
   { id: 'laidzoom', group: 'Pages', gate: 'local' },

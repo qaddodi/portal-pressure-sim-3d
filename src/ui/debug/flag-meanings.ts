@@ -59,6 +59,9 @@ export const FLAG_MEANINGS: Readonly<Record<string, string>> = Object.freeze({
     + "?audit=frames&capture=1&sizes=iphone,mac&cases=all (or ?audit=here&cases=all on a device; cases=hist-bleed,hist-tips names some). Cases alone unless "
     + "slides=1 adds the slides.",
   slides: "The capture with cases: slides=1 takes the slides of the talks as well (before the cases), in the same zip.",
+  fast:
+    "The capture's slides on the snapshot method (the default): each slide is reached with the figure not drawn, the figure drawn once and the picture checked after it, "
+    + "with a per-slide ms log (timing.csv) in the zip. fast=0 is the older walk, which also takes a slide's choices and a phone's second view.",
   looks: "The capture of cases: looks=0 leaves out the Look closer here pictures of each stop.",
   layout:
     "Layout only, no GPU (src/boot/layout-only.ts, scripts/layout-check.mjs): the page boots without WebGL, builds the scene's camera and labels "
