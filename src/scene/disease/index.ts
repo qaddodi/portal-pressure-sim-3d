@@ -24,6 +24,7 @@ import { LiverWeep } from './weep.ts';
 import { liverOverflow, weepAmount } from './dew.ts';
 import { type BodyTargets, type DiseaseFrame, type DiseaseParams, bodyTargets } from './targets.ts';
 import { clock } from '../../clock/frame.ts';
+import { lapTimer } from '../any-moving.ts';
 
 export type { BodyTargets, DiseaseFrame, DiseaseParams };
 export { bodyTargets } from './targets.ts';
@@ -106,6 +107,8 @@ export class DiseaseLayer {
   /** The ascites volume the patient is going to (mL, not eased): what the whole-figure Fit frames (camera/whole.ts), so the camera moves once as the water comes. */
   get fluidGoalMl(): number { return this.targets?.ascites ?? 0; }
 
+  /** The frame's time record (the scene's systemMs) the parts' laps go into; none in a test that builds the layer alone. */
+  parts: Record<string, number> | null = null;
   /** Steps everything on the clock; true while anything moves (draw another frame). */
   update(now: number, flowRate = 1, motionDt?: number): boolean {
     // (`motionDt`: the frame's motion in ms, the clock's ONE stall rule, which scales with the page's speed; its own 0.1 s cap held every ease to 0.1 s of page time a frame,
@@ -119,21 +122,29 @@ export class DiseaseLayer {
     moving = this.scopeRing.step(dt) || moving;
     if (!t || !f || !ctx) return this.organs.update(now, motionDt) || moving;
     const inst = this.instant; this.instant = false;
+    // (each part's time into the frame's record, named 'disease: ...': a slow disease frame says which part it was, ?perf and the snapshot log; 12 Dec: one frame of 248 ms unnamed)
+    const lap = this.parts ? lapTimer(this.parts) : (_: string): void => {};
     moving = this.organs.update(now, motionDt) || moving;
+    lap('disease: organs');
     this.embolMarks.setSpleen(this.organs.spleenMark(), this.organs.spleenGone);   // (the removed spleen's ring and X follow the ghost's own ease)
     this.ascites.setDim(this.organs.figureDim);   // (the pool dims with the organs, on their own eased value)
     { const ls = this.organs.liverShown; this.ascites.setLiver(ls.cirrhosis, ls.congestion); }   // (2D's liver cut: the straw stays off a congested liver)
     moving = this.fluid.follow(t.ascites, dt, inst) || moving;
     this.ascites.set(this.fluid.shown);
+    lap('disease: fluid');
     const rippling = this.ascites.step(dt, flowRate);   // (the ripple runs with the eased flow rate, the slosh with the level's speed, the Living fluid switch glides)
     this.organs.setBowelLift(this.ascites.bulge / 34 * 26);
     this.landmarks.setAscites(this.fluid.shown);
     moving = this.landmarks.setCaput(ctx.recruit('C3', f), dt, inst) || moving;
+    lap('disease: ascites');
     moving = this.clots.set(t.thrombus, dt, inst, f.D) || moving;
+    lap('disease: clots');
     moving = this.clamps.set(this.stenosis, ctx.presence, dt, inst) || moving;
     moving = this.bandsShown.to(t.bands, dt, inst) || moving;
     const m = f.metrics ?? {};
+    lap('disease: clamps');
     const weeping = this.stepWeep(now, dt, inst, m, flowRate);
+    lap('disease: weep');
     moving = weeping.eased || moving;
     moving = this.strands.set({
       presence: ctx.presence, recruit: (id) => ctx.recruit(id, f), bands: this.bandsShown.value,
@@ -141,7 +152,9 @@ export class DiseaseLayer {
       // the red wale: on the pressure lens only (the other lenses' colours are data), by the wall-stress ratio and the varix's size (stage-tubes.js)
       wale: this.lensGrey ? 0 : varixWale(!!(m.varix as { redWale?: boolean } | undefined)?.redWale, ((m.varix as { ratioMean?: number; ratio?: number } | undefined)?.ratioMean ?? (m.varix as { ratio?: number } | undefined)?.ratio) as number, t.varix.VAR),
     }, dt * 1000, inst) || moving;
+    lap('disease: strands');
     moving = this.bleed.set(t.bleed, dt, inst, this.organs.poolShown, this.organs.rippleShown) || moving;
+    lap('disease: bleed');
     this.organs.setStreamRun(this.bleed.run, this.bleed.openness);
     // the scope ring stands on the tear while a varix bleeds, so the ring and the words that name it are one place
     this.scopeRing.setCentre(t.bleed.active && t.bleed.site === 'VAR' ? tearPoint('VAR') : null);

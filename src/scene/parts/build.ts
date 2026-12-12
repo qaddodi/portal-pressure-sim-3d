@@ -130,6 +130,7 @@ export const buildPart = scenePart<CelScene>()({
     yield;
     this.buildWhat = 'disease';
     this.disease = new DiseaseLayer(this.shared, this.vessels);
+    this.disease.parts = this.systemMs;   // (its parts timed by name in the frame's record: disease/index.ts update)
     this.body.add(this.disease.group);
     // Organ depth (Settings > Figure depth), for every scene that is built, not the page's alone: the baked crease and contact shade
     // is what gives the bowel and the stomach their loops and their depth.
