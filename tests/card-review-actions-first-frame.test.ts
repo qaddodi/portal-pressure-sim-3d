@@ -54,7 +54,7 @@ test('#7: every chart that waits for numbers draws the waiting frame, and Chart 
   ];
   for (const [f, re] of uses) assert.match(read(f), re, `${f} draws the waiting frame`);
   const chart = read('src/ui/charts/Chart.tsx');
-  assert.match(chart, /toggleAttribute\('data-chart-waiting', !!frame\.pending\)/);
+  assert.match(chart, /toggleAttribute\(WAITING_ATTR, !!frame\.pending\)/);
   assert.match(chart, /if \(!frame\.pending\) hostEl\.dispatchEvent\(new CustomEvent\('pz-chart-built'/, 'the card looks again when the numbers come');
 });
 

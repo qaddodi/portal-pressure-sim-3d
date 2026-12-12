@@ -20,16 +20,18 @@ const opts = { pick: null, look: 'light', idOf: targetId };
 
 test('every beat is compiled once, in talk order, forward only, and each state is frozen', () => {
   const st = compileSlideStates(decks, opts);
-  assert.deepEqual(st.map((s) => `${s.stop}.${s.beat}`), ['1.0', '1.1', '2.0', '3.0', '4.0']);
+  assert.deepEqual(st.map((s) => `${s.stop}.${s.beat}`), ['0.0', '1.0', '1.1', '2.0', '3.0', '4.0']);
+  assert.deepEqual([st[0]!.target.edge, st[0]!.target.slide, st[1]!.target.edge], ['title', 'title', undefined]);
   assert.ok(Object.isFrozen(st) && st.every((s) => Object.isFrozen(s) && Object.isFrozen(s.target)));
   for (const s of st) assert.deepEqual(checkAny(s.target), s.target);
 });
 
 test('a moving instrument and a played time-lapse are refused from the data, with the host\'s own code', () => {
   const st = compileSlideStates(decks, opts);
-  assert.equal(st[2]!.refusal?.code, 'unsupported-moving');
   assert.equal(st[3]!.refusal?.code, 'unsupported-moving');
-  assert.equal(st[1]!.refusal, null);
+  assert.equal(st[4]!.refusal?.code, 'unsupported-moving');
+  assert.equal(st[2]!.refusal, null);
+  assert.equal(st[0]!.refusal, null, 'a title stop is a still');
   assert.equal(refusalOf({ kind: 'slide', title: 'x', beats: 1, tool: 'doppler' })?.code, 'unsupported-moving');
 });
 
@@ -37,7 +39,7 @@ test('a pick takes each picked slide once on its last beat; the first state of a
   const st = compileSlideStates(decks, { ...opts, pick: new Set(['ascites:1', 'ascites:4']) });
   assert.deepEqual(st.map((s) => `${s.stop}.${s.beat}`), ['1.1', '4.0']);
   assert.deepEqual(st.map((s) => s.first), [true, false]);
-  assert.deepEqual(compileSlideStates(decks, opts).map((s) => s.first), [true, false, false, false, false]);
+  assert.deepEqual(compileSlideStates(decks, opts).map((s) => s.first), [true, false, false, false, false, false]);
 });
 
 test('the compiler and the plan agree on which pictures there are', () => {
@@ -58,12 +60,12 @@ test('refused states become skipped rows with no request; the rest go through th
   const r = await renderStatic<number>(st, names, {
     api, look: 'light', now: () => t, stop: () => false, status() {}, progress() {}, shoot: async () => 1, taken() {},
   });
-  assert.equal(asked.length, 3, 'the two refused slides never reached the page');
+  assert.equal(asked.length, 4, 'the two refused slides never reached the page');
   assert.equal(r.refused, 2);
   assert.deepEqual(r.rows.filter((x) => x.status === 'skipped').map((x) => x.stop), [2, 3]);
-  assert.equal(r.rows.filter((x) => x.status === 'taken').length, 3);
+  assert.equal(r.rows.filter((x) => x.status === 'taken').length, 4);
   const w = warmCold(r.rows as FastRow[], r.coldKeys);
-  assert.equal(w.cold.n, 1); assert.equal(w.warm.n, 2);
+  assert.equal(w.cold.n, 1); assert.equal(w.warm.n, 3);
   assert.ok(w.cold.medianMs >= 900 && w.warm.medianMs < 100, 'the cold start does not count against the warm numbers');
   assert.match(warmColdText(w).join('\n'), /warm median under 150 ms and p95 under 300 ms/);
 });

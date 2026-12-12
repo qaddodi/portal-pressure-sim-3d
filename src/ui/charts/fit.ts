@@ -88,6 +88,10 @@ export const pendingFrame = (memo: string, w: number, fallback: number, label = 
 // `data-chart-waiting`. The line goes when the
 // numbers come: the chart's next frame has no such line. One wording for every chart.
 export const WAIT_WORDS = 'Working this out for the patient on screen';
+/** The mark Chart.tsx sets on a chart's host while its frame is `pending`: the one signal that a card's numbers have not come (a capture waits on it, never on the words). */
+export const WAITING_ATTR = 'data-chart-waiting';
+/** True while a chart on a card under `root` is still working out the patient on screen. */
+export const chartsWaiting = (root: Pick<ParentNode, 'querySelector'>): boolean => !!root.querySelector(`.dk-card [${WAITING_ATTR}]`);
 export interface WaitCtx { pal: Palette; type: { sm: number } }
 export function waitingFrame(f: Frame, c: WaitCtx, words = WAIT_WORDS): Frame {
   const note = {

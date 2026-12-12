@@ -1,5 +1,5 @@
 // What a capture writes to storage WHILE it runs besides its pictures: the timing and the log of every slide so far, and a short README that says where the run is. A page that ends mid-run
-// (the browser dropped it, the phone reloaded it) leaves these in the session beside the pictures, so "Recover last capture" and "Save report only" give the same report a finished run does, up to
+// (the browser dropped it, the phone reloaded it) leaves these in the session beside the pictures, so "Recover last capture" and "Save brief report" give the same report a finished run does, up to
 // the last slide. At the end of a run the whole versions are written under the same names and replace these (capture-fast.ts; the frame hands both up, capture-child.ts).
 // Pure: tests/capture-live.test.ts.
 import type { ZipFile } from '../../capture/zip.ts';

@@ -22,3 +22,8 @@ export function flaggedPictures(names: readonly string[], places: readonly strin
 
 /** The issues-only zip's name: the run's, with `-issues`. */
 export const issuesZipName = (zipName: string): string => zipName.replace(/(\.zip)?$/, '-issues.zip');
+
+/** A talk's contact sheet: one PNG of all its slides, the share sheet. */
+export const isContactSheet = (name: string): boolean => /-contact-sheet\.png$/i.test(name);
+/** The brief report: every file that is not a picture (README, REPORT, findings, timing, log, state files) and each talk's contact sheet, which shows every slide in one good picture. */
+export const briefNames = (names: readonly string[]): string[] => names.filter((n) => !isPicture(n) || isContactSheet(n));

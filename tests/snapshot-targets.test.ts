@@ -107,3 +107,14 @@ test('a list of mixed targets shares one set of ids', () => {
   assert.equal(checkAll([ok, slide, micro], undefined, decks).length, 3);
   assert.throws(() => checkAll([ok, { ...slide, id: 'a' }]), { code: 'duplicate-id' });
 });
+
+test('a talk\'s title and check stops are its first and last stops, found by their kind', async () => {
+  const { edgeStopOf } = await import('../src/debug/snapshot/targets.ts');
+  const { stopsOf } = await import('../src/ui/deck/presenter-machine.ts');
+  const { loadBuiltin, builtinDecks } = await import('../src/decks/registry.ts');
+  const id = builtinDecks()[0]!.id, deck = (await loadBuiltin(id))!, stops = stopsOf(deck);
+  assert.equal(edgeStopOf(stops, 'title'), 0);
+  assert.equal(edgeStopOf(stops, 'check'), stops.length - 1);
+  assert.equal(edgeStopOf([{ kind: 'slide' }], 'title'), -1);
+  assert.equal(edgeStopOf([], 'check'), -1);
+});
