@@ -203,6 +203,10 @@ export function createAppHost(): Host {
         const freezeNow = (why: string): void => {
           note(`frozen: ${why}`);
           clock.freeze(true);
+          // (a CSS or Web animation runs on the browser's own clock, not the app's: stopped where it stands, and let go again when the request ends)
+          const paused = document.getAnimations().filter((a) => a.playState === 'running');
+          for (const a of paused) a.pause();
+          r.onEnd(() => { for (const a of paused) { try { a.play(); } catch { /* (an animation that ended or was removed) */ } } });
           // (the figure draws once more at the stopped moment: this pass answers "again")
           ok(true);
         };
