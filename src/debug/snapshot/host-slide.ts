@@ -1,7 +1,7 @@
 // The snapshot host's steps for a slide of a talk (docs/snapshot.md): the talk is opened the way a link opens it, or walked to by the presenter's own Next and Back, and the picture is
 // taken only once the slide's cards are up, the cover is gone and the figure has reached the slide. Every wait ends on what the app reports. A slide whose instrument is a moving trace
 // (a Doppler, the vital signs, a scope) or whose figure plays days is refused by name: no still of it is true.
-import { pendingWord, inconsistentReads } from './readiness.ts';
+import { pendingWord, inconsistentReads, questionDisagrees } from './readiness.ts';
 import { clock } from '../../clock/frame.ts';
 import { useUi } from '../../ui/ui-store.ts';
 import { useEngine } from '../../engine/store.ts';
@@ -188,6 +188,10 @@ export async function finishSlide(t: SlideTarget, r: Req): Promise<NonNullable<T
     const where = `HVPG at the card ${got.cards}, in the live model ${got.live}, in the slide's own state ${got.own} of ${got.states} states`;
     throw new SnapshotError('inconsistent', 'commit', `the slide prints two values for one patient: ${apart.join('; ')} (${where})`);
   }
+  // (the question card and the answer card are one patient: the question's gradient and time against the slide's own state and words, at whichever beat the picture is of)
+  const asked = (slide?.question ?? slide?.caseQ) as string | undefined, ownFp = useStates.getState().results[t.deck]?.[stop - 1]?.fp as Record<string, number | null> | undefined;
+  const askedApart = slide && asked ? questionDisagrees(asked, ownFp, `${slide.title} ${slide.line ?? ''}`) : [];
+  if (askedApart.length) throw new SnapshotError('inconsistent', 'commit', `the question and the slide are not one patient: ${askedApart.join('; ')}`);
   for (const h of t.hides) if (text.includes(h.toLowerCase())) throw new SnapshotError('answer-visible', 'commit', `the held-back words "${h}" are on the screen`);
   void r; void clock; void slide;
   return { deck: t.deck, slide: slide ? slide.id : t.slide, stop, beat: p.beat, cards };
