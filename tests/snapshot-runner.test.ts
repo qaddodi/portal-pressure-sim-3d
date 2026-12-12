@@ -107,3 +107,10 @@ test('runCounts: a refusal by name is not a picture, a failed repeat check fails
   assert.ok(html.includes('class="verdict bad"'));
   assert.ok(countsLine(runCounts(rows, [{ ...repeats[0], ok: true }])).endsWith('PASS'));
 });
+
+// (12 Dec, the first run of d73ff0cfb: the repeated slide was at the same model moment, 40.000 s paused, with no pixel off by more than 12 levels, and failed on the frame count alone)
+test('sameStateReasons: the frame count is the page\'s history, the model moment is compared', () => {
+  const t = (modelKey: string) => ({ ticket: { modelKey, renderKey: 'r', layoutKey: 'l', actualView: 'anatomic', actualPreset: 'healthy' } });
+  assert.deepEqual(sameStateReasons(t('healthy|5:40.000000:40.000000:paused|shown=live'), t('healthy|28:40.000000:40.000000:paused|shown=live')), []);
+  assert.deepEqual(sameStateReasons(t('healthy|5:40.000000:40.000000:paused|shown=live'), t('healthy|5:43.500000:43.500000:paused|shown=live')), ['modelKey differs']);
+});

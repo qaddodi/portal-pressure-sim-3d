@@ -62,9 +62,13 @@ export function writeAtomic(path, data) {
 /** What an A, B, A pair must agree on, from two shots' own JSON: the model, the camera and size, the cards. Returns the reasons it does not (empty when it does). */
 export function sameStateReasons(a, b) {
   const out = [];
-  for (const k of ['modelKey', 'renderKey', 'layoutKey', 'actualView', 'actualPreset']) if (a.ticket?.[k] !== b.ticket?.[k]) out.push(`${k} differs`);
+  for (const k of ['modelKey', 'renderKey', 'layoutKey', 'actualView', 'actualPreset']) if (sameKey(k, a.ticket?.[k]) !== sameKey(k, b.ticket?.[k])) out.push(`${k} differs`);
   return out;
 }
+/** A key as a repeat compares it: the model key's frame count (`gen`, how many frames the page has adopted since it opened) is the page's history, not the model's state, so two visits to the
+ *  same slide at the same model moment carry different counts (12 Dec: 5 and 28, both paused at 40.000 s, no pixel off by more than 12 levels). The preset, the model time, the stay clock and
+ *  paused or running are compared. Within one ticket (verify) the count is still compared: a frame adopted during the screenshot is a change. */
+function sameKey(k, v) { return k === 'modelKey' && typeof v === 'string' ? v.replace(/^([^|]*)\|\d+:/, '$1|') : v; }
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
