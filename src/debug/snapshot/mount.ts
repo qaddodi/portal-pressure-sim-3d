@@ -37,7 +37,9 @@ export function mountSnapshot(search: string): void {
   if (bad.length) { console.error(`[snapshot] not mounted: ?${bad.join(', ?')} owns this page too`); return; }
   if (mounted || w.__snapshot) { console.error('[snapshot] one coordinator per page'); return; }
   mounted = true;
-  w.__snapshot = createSnapshotApi();
+  // (the runner's page is seen by nobody: a slide lands directly, camera and names in their final state at once, the same as the audit's capture behind its curtain;
+  //  `&paced` keeps the app's own glides and fades, to see a slide arrive as a person does)
+  w.__snapshot = createSnapshotApi({ direct: !/[?&]paced\b/.test(search) });
 }
 
 /** The snapshot API of this page: the coordinator over the app's own host. `mountSnapshot` puts it on `window`; the audit's capture (ui/debug/audit/capture-fast.ts) holds one itself

@@ -23,6 +23,11 @@ is drawn in full, only slowly (about 1 to 3 frames a second), which is why waits
 when that folder exists, else `look/snapshots/<run>/` (git-ignored). A run writes one PNG and one JSON per shot, `run.json` and `index.html` (a contact sheet: baseline, candidate,
 difference, and the failure reason of a target that was not taken). Never upload them as Actions artifacts.
 
+Slides land directly (12 Dec): the runner's page is seen by nobody, so the camera lands each move in its next frame, the names are solved whole and fully in, and the
+vessels' tubes are rebuilt whole (the host's `direct`, the same as the audit's capture behind its curtain). Add `&paced` to the page address to keep the app's own glides and fades.
+The page runs at 100x page time with no skip substeps; every step that reads the time caps a stalled frame with `clock.hitchCap` (lint rule `fixed-stall-cap`), and every
+per-frame CPU budget reads real time (`clock.nowReal`).
+
 ## What a request is
 
 `window.__snapshot` (`src/debug/snapshot/mount.ts`) has `prepare(target)`, `verify(ticket)`, `release(ticket)`, `facts()`, `stats()`, `trace()`. One request owns the page at a time (a second

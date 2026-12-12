@@ -56,7 +56,8 @@ const NO_LABEL_BUDGET_MS = 600000;
 
 /** `direct: true` (with `liveDraw: false`, the audit's capture behind its curtain) puts a slide's final state in at once instead of waiting for it to arrive: the camera lands each move in its next
  *  frame and the names are solved whole and fully in (the app's own covered look, boot/ready.ts coveredLook, the way the loading cover reaches a start), and the names' placement has no frame budget.
- *  What `settle` then does is confirm, with the same checks, not wait out the easing. Default false (the runner keeps the app's own pace).
+ *  What `settle` then does is confirm, with the same checks, not wait out the easing. Default false; the runner's page passes true
+ *  (mount.ts, `&paced` to keep the app's own pace).
  *
  *  `liveDraw: false` (the audit's capture in a person's own browser): the live view is never drawn, not at the commit and not after a request ends. The picture's one draw is the capture's own, made
  *  off the live view's cycle in the same task it is read (figure-shot.ts), so the commit only lets the page's frames place the cards and names
