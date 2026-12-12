@@ -6,9 +6,10 @@ import type { Ledger } from '../../../clock/ledger.ts';
 import type { Phase } from './capture-progress.ts';
 import type { Req } from '../../../debug/snapshot/coordinator.ts';
 import { CHOICE_MAX } from '../../capture/capture-model.ts';
+import { picturesOf, type StopProc } from '../../../debug/snapshot/static/pictures.ts';
 
 /** A stop of a talk as the plan reads it (presenter-machine `stopsOf`): the title and the check are stops too, but no slide. */
-export interface FastStop { kind: 'title' | 'slide' | 'check'; slideId?: string; title: string; /** the beats the slide has (its case card, its slide, its added beats) */ beats: number }
+export interface FastStop { kind: 'title' | 'slide' | 'check'; slideId?: string; title: string; /** the beats the slide has (its case card, its slide, its added beats) */ beats: number; /** its procedure: the steps and the beat they play on (a picture at the end of each step) */ proc?: StopProc | null }
 export interface FastDeck { id: string; title: string; stops: readonly FastStop[] }
 
 /** One picture the run takes. */
@@ -17,6 +18,8 @@ export interface FastItem {
   /** the stop in the talk (0 the title: the first slide is 1), the name a pick uses (`deck:stop`) */
   stop: number;
   beat: number; beats: number; slideId: string; title: string;
+  /** the procedure step the picture stands at the end of (0 the first), null for the beat as it opens; `of` counts the procedure's steps (0 for a beat's picture) */
+  step: number | null; stepsOf: number;
   /** the picture's number in the talk's folder and contact sheet: `3`, or `3.2` for the second beat of slide 3 */
   n: string;
   /** the folder, number and name the files carry, without an extension: `07-ascites/04-02-the-first-tap` */
@@ -35,8 +38,9 @@ export interface FastItem {
 const pad2 = (n: number): string => String(n).padStart(2, '0');
 /** A file-name piece: lower-case words joined by dashes (the capture's own `slug`, capture-model.ts, without its import). */
 const fileSlug = (s: string): string => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '') || 'slide';
-/** The target id of a picture: a letter, then the stop and the beat, then the talk, within targets.ts' 64 plain characters. */
-export const targetId = (deck: string, stop: number, beat: number): string => `s${stop}b${beat}-${deck.toLowerCase().replace(/[^a-z0-9_-]+/g, '-')}`.slice(0, 63);
+/** The target id of a picture: a letter, then the stop, the beat and (at the end of a procedure's step) the step, then the talk, within targets.ts' 64 plain characters. */
+export const targetId = (deck: string, stop: number, beat: number, step: number | null = null): string =>
+  `s${stop}b${beat}${step === null ? '' : `p${step + 1}`}-${deck.toLowerCase().replace(/[^a-z0-9_-]+/g, '-')}`.slice(0, 63);
 
 /** The pictures a request takes. With a `pick` (Random 5, ticked slides, a request) each picked slide is taken once, on its LAST beat (the end state a person is left on, as the walk's
  *  jump does: capture-jump.ts); with none, every slide of the talks is taken on every beat, and so are the talk's title and check stops (the walk took those too: a picked
@@ -50,22 +54,23 @@ export function planFast(decks: readonly FastDeck[], pick: ReadonlySet<string> |
       const s: FastStop = edge ? { ...s0, slideId: edge, beats: 1 } : s0;
       if (!s.slideId) return;
       if (pick && !pick.has(`${d.id}:${stop}`)) return;
-      const first = pick ? s.beats - 1 : 0;
-      for (let beat = first; beat < s.beats; beat++) {
-        const sub = pick ? 0 : beat;
+      // (a picture a stop: its beats, and the end of each of its procedure's steps after the beat they play on; the first of them is `3`, the next `3.2`, `3.3`)
+      picturesOf(s.beats, s.proc ?? null, !!pick).forEach(({ beat, step }, sub) => {
+        const stepWords = step === null ? '' : `, step ${step + 1} of ${s.proc!.steps}: ${s.proc!.titles[step] ?? ''}`.replace(/: $/, '');
         out.push({
-          deck: d.id, deckTitle: d.title, stop, beat, beats: s.beats, slideId: s.slideId, title: s.title,
-          n: sub ? `${stop + 1}.${sub + 1}` : `${stop + 1}`, base: `${folder(d.id)}/${pad2(stop + 1)}-${pad2(sub + 1)}-${fileSlug(s.title)}`, id: targetId(d.id, stop, beat),
+          deck: d.id, deckTitle: d.title, stop, beat, beats: s.beats, slideId: s.slideId!, title: `${s.title}${stepWords}`, step, stepsOf: step === null ? 0 : s.proc!.steps,
+          n: sub ? `${stop + 1}.${sub + 1}` : `${stop + 1}`,
+          base: `${folder(d.id)}/${pad2(stop + 1)}-${pad2(sub + 1)}-${fileSlug(s.title)}${step === null ? '' : `-step-${step + 1}`}`, id: targetId(d.id, stop, beat, step),
           ...(edge ? { edge } : {}),
         });
-      }
+      });
     });
   }
   return out;
 }
 
 export const slideTargetOf = (it: FastItem, look: string): SlideTarget =>
-  ({ kind: 'slide', id: it.id, deck: it.deck, slide: it.slideId, beat: it.beat, hides: [], look, chevrons: false, ...(it.dock ? { dock: true } : {}), ...(it.edge ? { edge: it.edge } : {}) });
+  ({ kind: 'slide', id: it.id, deck: it.deck, slide: it.slideId, beat: it.beat, ...(it.step === null ? {} : { step: it.step }), hides: [], look, chevrons: false, ...(it.dock ? { dock: true } : {}), ...(it.edge ? { edge: it.edge } : {}) });
 
 /** The phone's second view of a picture: the same slide and beat with the cards docked, its own output id and its file named for the view (`04-02-the-first-tap-tucked`). */
 export const dockItemOf = (it: FastItem, view: string): FastItem => ({

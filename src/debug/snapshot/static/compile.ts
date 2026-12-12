@@ -5,9 +5,10 @@
 // Pure of the page: the page hands in the talks' own data (capture-fast.ts), a Node test drives all of it (tests/static-compile.test.ts).
 import { MOVING_TOOLS } from '../targets.ts';
 import type { SlideTarget } from '../types.ts';
+import { picturesOf, pictureKey, type StopProc } from './pictures.ts';
 
 /** What the compiler reads of a stop of a talk (presenter-machine stopsOf, plus the slide's tool and time-lapse). */
-export interface StaticStop { kind: 'title' | 'slide' | 'check'; slideId?: string; title: string; beats: number; tool?: string; lapsePlays?: boolean }
+export interface StaticStop { kind: 'title' | 'slide' | 'check'; slideId?: string; title: string; beats: number; tool?: string; lapsePlays?: boolean; /** the slide's procedure: its steps and the beat they play on */ proc?: StopProc | null }
 export interface StaticDeck { id: string; title: string; stops: readonly StaticStop[] }
 
 /** The one picture a compiled state stands for. Frozen: nothing downstream edits it. */
@@ -15,6 +16,8 @@ export interface SlideState {
   readonly key: string;
   readonly deck: string; readonly deckTitle: string; readonly slideId: string; readonly title: string;
   readonly stop: number; readonly beat: number; readonly beats: number;
+  /** the procedure step the picture stands at the end of (0 the first), or null for the beat as it opens */
+  readonly step: number | null;
   /** the snapshot host's own target for it: the same checks (targets.ts) apply to it as to the walk's */
   readonly target: SlideTarget;
   /** '' when a still of it is true; else the host's own refusal code and words, decided without the page */
@@ -28,7 +31,7 @@ export interface CompileOptions {
   pick: ReadonlySet<string> | null;
   look: string;
   /** the target id of a picture (capture-fast-plan.ts targetId) */
-  idOf(deck: string, stop: number, beat: number): string;
+  idOf(deck: string, stop: number, beat: number, step: number | null): string;
 }
 
 /** The refusal a slide's data makes, or null: the same two the host's `acceptSlide` makes after it has opened the talk. */
@@ -52,11 +55,11 @@ export function compileSlideStates(decks: readonly StaticDeck[], o: CompileOptio
       if (!s.slideId) return;
       if (o.pick && !o.pick.has(`${d.id}:${stop}`)) return;
       const refusal = refusalOf(s);
-      for (let beat = o.pick ? s.beats - 1 : 0; beat < s.beats; beat++) {
-        const id = o.idOf(d.id, stop, beat);
+      for (const { beat, step } of picturesOf(s.beats, s.proc ?? null, !!o.pick)) {
+        const id = o.idOf(d.id, stop, beat, step);
         out.push(Object.freeze({
-          key: `${d.id}/${stop}/${beat}`, deck: d.id, deckTitle: d.title, slideId: s.slideId!, title: s.title, stop, beat, beats: s.beats,
-          target: Object.freeze({ kind: 'slide' as const, id, deck: d.id, slide: s.slideId!, beat, hides: [] as string[], look: o.look, chevrons: false, ...(edge ? { edge } : {}) }),
+          key: pictureKey(d.id, stop, beat, step), deck: d.id, deckTitle: d.title, slideId: s.slideId!, title: s.title, stop, beat, beats: s.beats, step,
+          target: Object.freeze({ kind: 'slide' as const, id, deck: d.id, slide: s.slideId!, beat, ...(step === null ? {} : { step }), hides: [] as string[], look: o.look, chevrons: false, ...(edge ? { edge } : {}) }),
           refusal: refusal ? Object.freeze({ ...refusal }) : null,
           first: first && !refusal,
         }));

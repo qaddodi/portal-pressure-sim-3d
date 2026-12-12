@@ -9,6 +9,8 @@ import { raiseCurtain } from './curtain.ts';
 import { builtinDecks } from '../../../decks/registry.ts';
 import { loadAllDecks } from '../page/live.ts';
 import { stopsOf } from '../../deck/presenter-machine.ts';
+import { procOfStop } from './capture-proc.ts';
+import { pictureKey } from '../../../debug/snapshot/static/pictures.ts';
 import { useUi } from '../../ui-store.ts';
 import { useSettings } from '../../../state/settings.ts';
 import { talkOn } from '../../../state/deck.ts';
@@ -68,18 +70,20 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   const pick = ui.pick && ui.pick.size ? ui.pick : null;
   const plan: FastDeck[] = decks.map((d) => ({
     id: d.id, title: d.title,
-    stops: stopsOf(d).map((s) => (s.kind === 'slide' ? { kind: 'slide' as const, slideId: s.slide.id, title: s.slide.title, beats: s.beats } : { kind: s.kind, title: s.kind, beats: 1 })),
+    stops: stopsOf(d).map((s, stop, all) => (s.kind === 'slide'
+      ? { kind: 'slide' as const, slideId: s.slide.id, title: s.slide.title, beats: s.beats, proc: procOfStop(d, all, stop) }
+      : { kind: s.kind, title: s.kind, beats: 1 })),
   }));
   const items = planFast(plan, pick, (id) => deckFolder(everyId, id));
   // (Static method: every slide compiled once, from the talks' own data and before the page is touched, into an immutable state; one that is no still never reaches the page)
   const useStatic = ui.method !== 'snapshot';
   const staticDecks: StaticDeck[] = decks.map((d) => ({
     id: d.id, title: d.title,
-    stops: stopsOf(d).map((s) => (s.kind === 'slide'
-      ? { kind: 'slide' as const, slideId: s.slide.id, title: s.slide.title, beats: s.beats, tool: s.slide.tool?.kind, lapsePlays: !!s.slide.lapse?.plays }
+    stops: stopsOf(d).map((s, stop, all) => (s.kind === 'slide'
+      ? { kind: 'slide' as const, slideId: s.slide.id, title: s.slide.title, beats: s.beats, tool: s.slide.tool?.kind, lapsePlays: !!s.slide.lapse?.plays, proc: procOfStop(d, all, stop) }
       : { kind: s.kind, title: s.kind, beats: 1 })),
   }));
-  const names = new Map(items.map((i) => [`${i.deck}/${i.stop}/${i.beat}`, i]));
+  const names = new Map(items.map((i) => [pictureKey(i.deck, i.stop, i.beat, i.step), i]));
   const coldIds = new Set<string>();
   // (Static, the default: one fixed-size page canvas for the whole batch, the cards' and names' layout solved in a bounded number of passes,
   //  the stop and beat set in one step (`&apply=walk` presses to them as a person does) and each slide's patient put back from the bank)
@@ -199,6 +203,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
           }
           const meta = enc.encode(JSON.stringify({
             deck: it.deck, deckTitle: it.deckTitle, stop: it.stop + 1, step: pick ? 1 : it.beat + 1, of: plan.find((p) => p.id === it.deck)!.stops.length, beat: it.beat + 1, beats: it.beats,
+            ...(it.step === null ? {} : { procedureStep: it.step + 1, procedureSteps: it.stepsOf }),
             page: useUi.getState().page, title: it.title, ...(view ? { card: view } : {}), ...(it.edge ? { edge: it.edge } : {}),
             ...(it.choice ? { choice: it.choice } : {}), cards: cardBoxes(document), ...shot.record,
             snapshot: {

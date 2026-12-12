@@ -5,6 +5,7 @@ import { useShell } from '../../ui/shell/store.ts';
 import { useTests } from '../../ui/tests/store.ts';
 import { useSettings } from '../../state/settings.ts';
 import { cel } from '../../scene/api.ts';
+import { useProc } from '../../ui/deck/procs-state.ts';
 import { chromeClaims } from '../../scene/labels/chrome-claims.ts';
 import { readRect, readMetric } from '../../ui/layout-snap.ts';
 import { q, boxKey, canvasOf, labelsKey } from './host-lib.ts';
@@ -40,6 +41,8 @@ function layoutKey(): string {
   return [
     `${innerWidth}x${innerHeight}`, tests.open ? `tests:${tests.pane}:${tests.sheetSize}` : 'tests:off', tests.open ? (dock?.dataset.state ?? '') : '',
     tests.open && dock ? rectKey(readRect(dock)) : 'nodock',
+    // (a slide's procedure: the step the figure is on and the one Next went to; a step that plays after the picture is a change the check names)
+    `proc:${useProc.getState().phase}/${useProc.getState().at}/${useProc.getState().ring}`,
     `cards:${cardsKey()}`, `claims:${chromeClaims.boxes.map(boxKey).join(';')}`, `names:${labelsKey()}`, `room:${room.x},${room.y},${room.w},${room.h}`,
   ].join('|');
 }

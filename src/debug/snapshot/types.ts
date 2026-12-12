@@ -22,6 +22,8 @@ export interface SlideTarget {
   deck: string;
   slide: string;
   beat: number | 'rest';
+  /** the slide's procedure at the end of this step (0 the first; the figure frozen where the step's stop is, as a person's Next leaves it): absent for the slide as it opens. Needs a numbered `beat`. */
+  step?: number;
   /** words the picture must NOT carry (an answer that is held back on a question's beat): a page that prints one is refused, `answer-visible` */
   hides: string[];
   look: string;
@@ -62,7 +64,7 @@ export interface Ticket {
   actualView: LookView;
   actualPreset: string;
   /** a slide target: the talk, the slide id the page resolved, the stop and beat it stands on, and what its cards print (the runner keeps it in the shot's record) */
-  slide?: { deck: string; slide: string; stop: number; beat: number; cards: string };
+  slide?: { deck: string; slide: string; stop: number; beat: number; cards: string; step?: number };
 }
 
 export interface Verdict { valid: boolean; reasons: string[] }
