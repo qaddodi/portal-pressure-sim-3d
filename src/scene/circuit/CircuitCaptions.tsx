@@ -47,7 +47,7 @@ import { halfWidthOfVessel, halfWidthPx } from './cap-width.ts';
 import { chromeClaims } from '../labels/chrome-claims.ts';
 import { resSig, resText } from './res-model.ts';
 import { selectStructure } from '../../ui/action/selection.ts';
-import { CaptionGhosts, CaptionRide, SolveJob, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
+import { CaptionGhosts, CaptionRide, SolveJob, captionsShareMs, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
 import { HandWatch } from '../labels/hand-watch.ts';
 
 const NODE_AT = new Map<string, number>((NODES as unknown as { id: string }[]).map((n, i) => [n.id, i]));
@@ -242,7 +242,7 @@ export function CircuitCaptions() {
       return { spots, write };
     };
     let job: SolveJob<Placed> | null = null;
-    const resume = (): Placed | null => { const r = job ? job.run() : null; if (r) job = null; return r; };
+    const resume = (): Placed | null => { const r = job ? job.run(captionsShareMs()) : null; if (r) job = null; return r; };
     const solveNow = (was: ReadonlyMap<string, Placement> = NO_WAS): Placed | null => { job = new SolveJob(placeSteps(was)); return resume(); };
     let itemsNow = new Map<string, import('../labels/solver.ts').Item>();
 
