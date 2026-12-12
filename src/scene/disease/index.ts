@@ -124,6 +124,7 @@ export class DiseaseLayer {
     const inst = this.instant; this.instant = false;
     // (each part's time into the frame's record, named 'disease: ...': a slow disease frame says which part it was, ?perf and the snapshot log; 12 Dec: one frame of 248 ms unnamed)
     const lap = this.parts ? lapTimer(this.parts) : (_: string): void => {};
+    this.organs.parts = this.parts;
     moving = this.organs.update(now, motionDt) || moving;
     lap('disease: organs');
     this.embolMarks.setSpleen(this.organs.spleenMark(), this.organs.spleenGone);   // (the removed spleen's ring and X follow the ghost's own ease)

@@ -41,6 +41,7 @@ import { whenQuiet } from '../../clock/idle.ts';
 import { gate } from '../gate.ts';
 import { ORGAN_STYLE, GUT_GROUP } from './organ-style.ts';
 import { clock } from '../../clock/frame.ts';
+import { lapTimer } from '../any-moving.ts';
 export { ORGAN_STYLE, GUT_GROUP };
 
 /** The layer opacity an organ sits at in a look. */
@@ -451,8 +452,11 @@ export class OrganLayer {
   }
   private prebaking = false;
 
+  /** The frame's time record its parts' laps go into, 'organs: ...' (the disease layer hands the scene's systemMs on); none when the layer stands alone. */
+  parts: Record<string, number> | null = null;
   /** Steps everything; true while something moves (draw another frame). */
   update(now: number, motionDt?: number): boolean {
+    const lap = this.parts ? lapTimer(this.parts) : (_: string): void => {};
     // (`motionDt`: the frame's motion in ms by the clock's one stall rule; without it, a hand-turned call keeps its own 0.1 s cap)
     const dt = motionDt !== undefined ? Math.max(0, motionDt) / 1000 : this.lastClock < 0 ? 0.016 : Math.min(clock.hitchCap(100) / 1000, (now - this.lastClock) / 1000);
     this.lastClock = now;
@@ -470,6 +474,7 @@ export class OrganLayer {
     //  inside the frame the ease started, a switch to a scarred patient soon after the page opened: tests/first-open-walk.ts); a few ms a frame, the texture after them)
     const shape = this.liverShape, scarred = !!lv && liverSurface(t.cirrhosis).nod > 0.004;
     const holdLiver = scarred && (shape && !shape.warmed ? (shape.warm(NOD_STEP_MS), true) : lv!.toon.uniforms.nodTex!.value === NO_TEX && !this.layNodTexture(lv!, NOD_STEP_MS));
+    lap('organs: liver hold');
     if (inst) this.liverSnap = true;
     if (holdLiver) { moving = true; this.dirtyColours = true; } else { moving = this.liverFollow.follow(t, dt, this.liverSnap) || moving; this.liverSnap = false; }
     const ls = this.liverFollow.shown;
@@ -480,6 +485,7 @@ export class OrganLayer {
       const pv = pivot(LIVER_PIVOT, 'liver');
       if (s !== this.shrinkWas) { this.shrinkWas = s; scaleAbout(liver.group, pv, s); this.dirtyColours = true; }   // (repainted only when the liver's own size changed: every organ's colours and the liver's vertex paint were redone in every frame)
     }
+    lap('organs: liver shape');
     const sp = this.byId.get('spleen');
     if (sp) {
       moving = this.spleenScale.to(t.spleenScale, dt, inst) || moving;
@@ -495,7 +501,9 @@ export class OrganLayer {
     moving = this.blood.to(t.bleed.active ? 1 : 0, dt, inst) || moving;
     if (t.bleed.active) moving = this.pool.to(poolFill(t.bleed.total), dt, inst) || moving;
     moving = this.ripple.to(t.bleed.active ? 1 : 0, dt, inst) || moving;
+    lap('organs: eases');
     if (moving || this.dirtyColours) { this.paint(); this.dirtyColours = false; }
+    lap('organs: paint');
     return this.stepRipple(now) || moving || eased;
   }
 
