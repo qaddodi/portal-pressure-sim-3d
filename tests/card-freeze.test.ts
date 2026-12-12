@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { frameProps, wordsClasses, type FrameLive } from '../src/ui/cards/frame-props.ts';
+import { frameProps, wordsClasses, tightensTable, type FrameLive } from '../src/ui/cards/frame-props.ts';
 
 const rd = (p: string) => readFileSync(p, 'utf8');
 const a: FrameLive = { vars: { '--pz-tk': 0.8 } as never, visual: 'table', sig: 'old|1' };
@@ -71,4 +71,16 @@ test('a tight centred panel takes its own air down to the clamps\' floors, on th
   const css = rd('src/ui/deck-ui.css');
   assert.match(css, /\.pz-panel\.pz-tight \{ gap: var\(--sp-2\); padding-bottom: var\(--sp-3\); \}/);
   assert.match(rd('src/ui/styles/app-04-presenter.css'), /\.pz-panel \{[^}]*gap: clamp\(12px,[^}]*padding: clamp\(18px,/, 'the base rule\'s clamps stand above these');
+});
+
+// TIPS candidacy 16 on a Mac stood 13.8 px past its panel and HVPG 17 at 440 x 736 13.2 px (reviewer on fd652199, measured 12 Dec): the tight step was a stacked screen's and a sideways phone's alone, and the stacked
+// phone's own three-class gap and padding rule beat the one that was meant to shed them.
+test('a table panel past its room sheds its air on every screen, once, and only a table', () => {
+  const at = { tooTall: true, tight: false, pages: 1, cap: 1, visual: 'table' };
+  assert.equal(tightensTable(at), true);
+  assert.equal(tightensTable({ ...at, tight: true }), false);
+  assert.equal(tightensTable({ ...at, tooTall: false }), false);
+  assert.equal(tightensTable({ ...at, pages: 1, cap: 2 }), false);
+  assert.equal(tightensTable({ ...at, visual: 'plane' }), false);
+  assert.match(rd('src/ui/deck-ui.css'), /\.pz\.stack \.pz-panel\.pz-tight \{ gap: var\(--sp-2\); padding-bottom: var\(--sp-3\); \}/);
 });
