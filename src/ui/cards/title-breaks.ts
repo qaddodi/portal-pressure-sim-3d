@@ -63,3 +63,26 @@ export const titleText = (text: string, ems?: number): string => {
   const tied = tieAbbreviations(text);
   return ems === undefined || glueFits(ems) ? glueLastWord(tied) : tied;
 };
+
+/** A title this many lines wide or less at its full size, on a narrow line, is set smaller to fit ONE line (Mohammad's pick B, 12 Dec 2026, "text smaller to fit one line in those situations"):
+ *  a title of 1.05 to 1.3 lines took two lines with the second nearly empty. Over it the title stays at two lines at full size. */
+export const NEAR_ONE_LINE = 1.3;
+/** The least a title shrinks to, of its full size: 1.3 lines' width is 77 %, and the display face is drawn wider at a smaller size (its optical size), so the fit may need a little more. */
+export const MIN_SHRINK = 0.7;
+/** The size, px, a two-line title sets at to fit one line of `avail`, or null when it stays as it is.
+ *  `widthAt(px)` is the title's unbroken width at a size (the card measures it in place; the tests read the face's advance widths).
+ *  The title's width at its full size is over the line by at most NEAR_ONE_LINE, and the size found is neither under `floorPx`
+ *  (the title's own second size, his floor over the body) nor under MIN_SHRINK of the full size.
+ *  The width is measured again at the size found, because the face's letters are wider at a smaller size;
+ *  a hair under the exact fit keeps a rounded measure from wrapping it again. */
+export function oneLineSize(widthAt: (px: number) => number, avail: number, fullPx: number, floorPx: number): number | null {
+  const natural = widthAt(fullPx);
+  if (!(natural > avail && avail > 0 && fullPx > 0) || natural / avail > NEAR_ONE_LINE) return null;
+  let px = fullPx;
+  for (let n = 0; n < 4; n++) {
+    px = Math.floor(px * (avail / widthAt(px)) * 0.99 * 10) / 10;
+    if (px < floorPx || px < fullPx * MIN_SHRINK) return null;
+    if (widthAt(px) <= avail) return px;
+  }
+  return null;
+}
