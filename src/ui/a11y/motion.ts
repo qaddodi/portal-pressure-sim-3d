@@ -20,6 +20,8 @@ let cached: { fn: unknown; mql: MediaQueryList | null } | null = null;
 /** The static capture holds decorative motion still for its run (a scope's bleeding jet, a pulse that never rests): every reader of `reduced()` then takes its settled form. Off outside it. */
 let captureStill = false;
 export const setCaptureStill = (on: boolean): void => { captureStill = on; };
+/** Whether the static capture is running: the figure then lands each state at once (organs, disease), nothing eases for the capture to wait on. */
+export const captureStillOn = (): boolean => captureStill;
 export const reduced = (): boolean => {
   if (captureStill) return true;
   const fn = typeof globalThis.matchMedia === 'function' ? globalThis.matchMedia : null;

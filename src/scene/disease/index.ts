@@ -123,10 +123,13 @@ export class DiseaseLayer {
     if (!t || !f || !ctx) return this.organs.update(now, motionDt) || moving;
     const inst = this.instant; this.instant = false;
     // (each part's time into the frame's record, named 'disease: ...': a slow disease frame says which part it was, ?perf and the snapshot log; 12 Dec: one frame of 248 ms unnamed)
-    const lap = this.parts ? lapTimer(this.parts) : (_: string): void => {};
+    const lap0 = this.parts ? lapTimer(this.parts) : (_: string): void => {};
+    // (the first part that reported motion this frame, for the snapshot log: which part keeps the clock awake)
+    this.firstMover = '';
+    const lap = (n: string): void => { lap0(n); if (moving && !this.firstMover) this.firstMover = n; };
     this.organs.parts = this.parts;
     moving = this.organs.update(now, motionDt) || moving;
-    lap('disease: organs');
+    lap(`disease: organs ${this.organs.whyMoving}`);
     this.embolMarks.setSpleen(this.organs.spleenMark(), this.organs.spleenGone);   // (the removed spleen's ring and X follow the ghost's own ease)
     this.ascites.setDim(this.organs.figureDim);   // (the pool dims with the organs, on their own eased value)
     { const ls = this.organs.liverShown; this.ascites.setLiver(ls.cirrhosis, ls.congestion); }   // (2D's liver cut: the straw stays off a congested liver)
@@ -177,6 +180,8 @@ export class DiseaseLayer {
   }
   /** The last `update` moved only because the ascites surface's ripple goes round (nothing eased): ambient. */
   ambientOnly = false;
+  /** The first part of the last frame that reported motion (diagnosis only). */
+  firstMover = '';
 
   /** The body's dissolve (the dive into the liver, the Circuit): the organs and the lines drawn on the body go with it. */
   setFade(f: number): void {

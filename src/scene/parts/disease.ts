@@ -5,6 +5,7 @@ import type { latest } from '../../engine/store.ts';
 import { type DiseaseParams } from '../disease/index.ts';
 import type { ScopeRingScreen } from '../disease/scope-ring.ts';
 import { clock } from '../../clock/frame.ts';
+import { captureStillOn } from '../../ui/a11y/motion.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
 
@@ -12,7 +13,9 @@ export const diseasePart = scenePart<CelScene>()({
   /** The patient's disease into the organ and disease layers (src/scene/disease/): the newest frame, the patient's parameters, the healthy pressures. */
   feedDisease(f: NonNullable<typeof latest.frame>, first: boolean): void {
     this.disease.feed(f as never, (this.src.shown() ?? null) as DiseaseParams | null, (this.src.reference()?.P as ArrayLike<number> | undefined) ?? null, {
-      instant: first,   // (a new patient eases: the organs, the disease and the collaterals glide from the old patient to the new, never swap; only the very first frame is at once)
+      // (a new patient eases: the organs, the disease and the collaterals glide from the old patient to the new, never swap;
+      //  only the very first frame is at once, and every frame of the static capture)
+      instant: first || captureStillOn(),
       presence: (id) => (this.presence.isDrawn(id) ? 1 : 0),
       recruit: (id, fr) => recruitFrac(id, fr as never),
     }, false);

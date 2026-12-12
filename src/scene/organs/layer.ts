@@ -42,6 +42,7 @@ import { gate } from '../gate.ts';
 import { ORGAN_STYLE, GUT_GROUP } from './organ-style.ts';
 import { clock } from '../../clock/frame.ts';
 import { lapTimer } from '../any-moving.ts';
+import { captureStillOn } from '../../ui/a11y/motion.ts';
 export { ORGAN_STYLE, GUT_GROUP };
 
 /** The layer opacity an organ sits at in a look. */
@@ -473,7 +474,10 @@ export class OrganLayer {
     // (the shape's rest-place numbers likewise: `apply` found them all at once when the idle slots had not (13.7 k vertices of the height field, 10 to 20 ms in node
     //  inside the frame the ease started, a switch to a scarred patient soon after the page opened: tests/first-open-walk.ts); a few ms a frame, the texture after them)
     const shape = this.liverShape, scarred = !!lv && liverSurface(t.cirrhosis).nod > 0.004;
-    const holdLiver = scarred && (shape && !shape.warmed ? (shape.warm(NOD_STEP_MS), true) : lv!.toon.uniforms.nodTex!.value === NO_TEX && !this.layNodTexture(lv!, NOD_STEP_MS));
+    // (the static capture lays the whole of it in this one frame: it waits on no slice of idle time)
+    const slice = captureStillOn() ? 0 : NOD_STEP_MS;
+    if (scarred && slice === 0 && shape && !shape.warmed) shape.warm(0);
+    const holdLiver = scarred && (shape && !shape.warmed ? (shape.warm(slice), true) : lv!.toon.uniforms.nodTex!.value === NO_TEX && !this.layNodTexture(lv!, slice || Infinity));
     lap('organs: liver hold');
     if (inst) this.liverSnap = true;
     if (holdLiver) { moving = true; this.dirtyColours = true; } else { moving = this.liverFollow.follow(t, dt, this.liverSnap) || moving; this.liverSnap = false; }
@@ -504,8 +508,13 @@ export class OrganLayer {
     lap('organs: eases');
     if (moving || this.dirtyColours) { this.paint(); this.dirtyColours = false; }
     lap('organs: paint');
-    return this.stepRipple(now) || moving || eased;
+    const rip = this.stepRipple(now);
+    // (which part kept the layer moving, for the snapshot log)
+    this.whyMoving = [holdLiver && 'liver-texture', moving && 'eases', eased && 'depth', rip && 'ripple'].filter(Boolean).join('+');
+    return rip || moving || eased;
   }
+  /** What kept the last update moving (diagnosis only). */
+  whyMoving = '';
 
   /** How far the spleen has gone (0 whole, 1 removed): its ghost's own ease, the one number the dither and the ring and X both read. */
   get spleenGone(): number { return Math.min(1, Math.max(0, (1 - this.ghost.value) / (1 - SPLENIC_GHOST))); }

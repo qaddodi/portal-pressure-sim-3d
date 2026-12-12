@@ -210,9 +210,11 @@ export const note = (msg: string): void => { if (trace.length < 400) trace.push(
 export const traceLines = (): string[] => [...trace];
 
 /** What keeps the clock's loop going, named: the holds, the one-frame asks, the scene systems that moved at the last frame and the timers. */
+// (which part of the disease layer reported motion: the next fix is named by the log)
+const diseaseWhy = (): string => (cel.movingSystems.includes('disease') ? ` (disease: ${cel.disease.firstMover || 'unnamed'})` : '');
 export const awakeWhy = (): string => {
   const st = clock.stats(), list = (a: readonly unknown[]): string => a.map(String).join(', ') || 'none';
-  return `the clock is awake (holds: ${list(st.holds)}; asked: ${list(st.asked)}; scene systems moving: ${list(cel.movingSystems)}; timers: ${list(st.timers)})`;
+  return `the clock is awake (holds: ${list(st.holds)}; asked: ${list(st.asked)}; scene systems moving: ${list(cel.movingSystems)}${diseaseWhy()}; timers: ${list(st.timers)})`;
 };
 
 /** The request's slowest frames into its log, in REAL ms (a frame's own numbers are page time, which runs at the clock's scale): what the main thread spent, by system, while the state was
