@@ -93,15 +93,17 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   // (the model's moment: the slide's saved state put back exactly, paused, so a slide taken twice is of the same moment, host-pin.ts. Put back at once (land): the eased change to it (a
   //  morph, 1 to 2.5 s of the engine's own time) is not waited for, the state it ends on is restored. With nothing saved, a procedure's change or a morph is waited for to its end.)
   // (a beat that eased to a state of its own after the last pin: put back again)
-  if (pinStale()) { await pinModel(r); if (!r.live()) return; await pausedForSure(r, 60000); note('pinned again'); }
+  if (pinStale()) { const again = await pinModel(r); if (!r.live()) return; if (!again) await pausedForSure(r, 60000); note('pinned again'); }
 }
 
 /** The slide (or beat) comes to rest: the model put on the slide's saved state and paused FIRST, then the page waited for until nothing arrives. The cards print the live model's
  *  readings, so with the model still running they never stop changing: the 12 Dec run of circ-ladder waited the still check's whole 12 s cap for that, pin after. */
 async function land(r: Req): Promise<void> {
-  await pinModel(r);
+  // (a pin is itself the pause, confirmed: the worker's answer after the restore and run:false, then a frame of that moment with running false. Only with nothing to pin is the pause
+  //  asked and waited for again: a second round trip and frame, 0.25 s, 12 Dec)
+  const pinned = await pinModel(r);
   if (!r.live()) return;
-  await pausedForSure(r, 60000);
+  if (!pinned) await pausedForSure(r, 60000);
   note('pinned and paused');
   if (!r.live()) return;
   const why = await still(r)();

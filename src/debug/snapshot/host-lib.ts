@@ -100,6 +100,8 @@ export async function stillNow(r: Req, kit: SettleKit, ms = 12000): Promise<stri
   let prev = readingsNow(), calm = 0, why = '';
   while (r.live() && !kit.stop?.()) {
     await beat(r);
+    // (a transition begun since the last 16 ms tick is put at the page's speed before it is judged)
+    speedAnimations(document, SPEED);
     const was = why;
     why = arriving(true, true, 99, kit) || kit.extra?.() || '';
     const now = readingsNow();
