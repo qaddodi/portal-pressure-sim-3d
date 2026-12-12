@@ -27,6 +27,8 @@ async function main() {
   }
   const { browser } = await launch(o);
   const results = [];
+  // (ONLY=3 runs one page of the scenarios: ONLY=1,3)
+  const only = (process.env.ONLY ?? '1,2,3,4').split(',');
   const pngs = () => readdirSync(dir).filter((f) => f.endsWith('.png')).length;
   /** One scenario: what it was asked to do, the failure it must end in (or 'ok'), what it did end in, and that no picture was written for a failure. */
   const check = (name, want, got, extra = '') => {
@@ -39,8 +41,10 @@ async function main() {
     return rec;
   };
   try {
+    let P;
+    if (only.includes('1')) {
     say('page 1: requests the page must refuse or end');
-    let P = await openPage(browser, base, dev, BODY, o);
+    P = await openPage(browser, base, dev, BODY, o);
     await failing(P, 'unknown preset', { ...BODY, preset: 'nobody' }, 'unknown-preset');
     await failing(P, 'not a target', null, 'target-shape');
     await failing(P, 'path in the id', { ...BODY, id: '../x' }, 'bad-id');
@@ -59,6 +63,8 @@ async function main() {
     await failing(P, 'runner watchdog', { ...BODY, id: 'w', orbitDeg: 30 }, 'runner-timeout', { ...o, shotCapMs: 1500 });
     await P.ctx.close().catch(() => undefined);
 
+    }
+    if (only.includes('2')) {
     say('page 2: a font that arrives late must be waited for, then the picture is whole');
     const woff = readFileSync(resolve(ROOT, 'public/fonts/inter-latin.woff2'));
     P = await openPage(browser, base, dev, BODY, { ...o, routes: (ctx) => ctx.route('**/late-font.woff2', async (r) => { await new Promise((ok) => setTimeout(ok, 8000)); await r.fulfill({ body: woff, contentType: 'font/woff2' }); }) });
@@ -70,16 +76,21 @@ async function main() {
     check('late font: the request waited for it', true, rec.timings.prepareMs > 3000, `${rec.timings.prepareMs} ms`);
     await P.ctx.close().catch(() => undefined);
 
+    }
+    if (only.includes('3')) {
     say('page 3: a file of the app that is missing');
-    P = await openPage(browser, base, dev, BODY, { ...o, routes: (ctx) => ctx.route('**/fonts/inter-greek-ext.woff2', (r) => r.abort()) }).catch((e) => ({ failedBoot: e }));
+    P = await openPage(browser, base, dev, BODY, { ...o, routes: (ctx) => ctx.route('**/fonts/inter-latin.woff2', (r) => r.abort()) }).catch((e) => ({ failedBoot: e }));
     if (P.failedBoot) check('missing asset', 'page-error', 'boot-failed', String(P.failedBoot.message).slice(0, 120));
     else { await failing(P, 'missing asset', BODY, 'page-error'); await P.ctx.close().catch(() => undefined); }
 
+    }
+    if (only.includes('4')) {
     say('page 4: the WebGL context is lost');
     P = await openPage(browser, base, dev, BODY, o);
     await P.page.evaluate(() => { document.querySelector('.stage-root canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(); });
     await failing(P, 'context loss', BODY, 'context-lost');
     await P.ctx.close().catch(() => undefined);
+    }
   } catch (e) { console.error(`failures: ${e.stack ?? e}`); results.push({ name: 'the run itself', ok: false, got: String(e.message ?? e) }); }
   finally { await browser.close().catch(() => undefined); await server?.close().catch(() => undefined); if (existsSync(dir)) rmSync(dir, { recursive: true, force: true }); }
   const bad = results.filter((r) => !r.ok);
