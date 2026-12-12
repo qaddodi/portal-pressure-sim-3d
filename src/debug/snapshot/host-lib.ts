@@ -90,13 +90,15 @@ export async function untilReal(r: Req, cond: () => boolean, ms: number): Promis
   while (r.live() && !cond() && clock.nowReal() - t0 < ms) await beat(r);
 }
 /** Until the clock's loop sleeps (no hold, no ask left), on the clock's own word (onAwake), at most `ms` of real time. */
+/** The micro parts whose motion is their own traffic (scene/parts/frame.ts microWhy): the sinusoid's, and the lobule's when nothing else of it moves. */
+const TRAFFIC: ReadonlySet<string> = new Set(['sinus3d', 'lobule3d-traffic']);
 export function asleep(r: Req, ms: number, ambientOk = false): Promise<void> {
   // (only ambient motion left, nothing held: a pool's ripple going round never ends and is no state the picture waits for; the static capture draws it as it stands. 400 ms a wait on a phone, 12 Dec)
   // (and the sinusoid's own traffic, the one part of the micro scene that never stops: nothing in it is a change the picture waits for. Named by part, not by the loop)
   const trafficOnly = (): boolean => {
     const ids = cel.movingSystems;
     if (!ids.length || !ids.every((id) => id === 'micro' || id === 'disease' || id === 'flow')) return false;
-    return (!ids.includes('micro') || cel.microWhy === 'sinus3d') && (!ids.includes('disease') || cel.ambientOnly);
+    return (!ids.includes('micro') || cel.microWhy.split('+').every((w) => TRAFFIC.has(w))) && (!ids.includes('disease') || cel.ambientOnly);
   };
   const rests = (): boolean => ambientOk && (cel.ambientOnly || trafficOnly()) && clock.stats().holds.length === 0;
   return new Promise((ok) => {

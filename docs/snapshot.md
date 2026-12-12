@@ -18,6 +18,7 @@ npm run snapshot -- --benchmark --shots 20         # the baseline: probes, Playw
 npm run snapshot -- --base https://qaddodi.github.io/portal-pressure-sim-3d/preview/   # a deployed preview, no local server
 npm run snapshot -- --set slides --only circ-ladder --profile   # one slide, the main thread's CPU profile over its prepare (top functions and files printed, .cpuprofile beside the PNG)
 npm run snapshot -- --set slides --only circ-ladder --trace     # one slide, Chrome's timeline over its prepare (the main thread's, the GPU's and the compositor's long events printed, .trace.json beside the PNG)
+npm run snapshot -- --talk ncph --count 13 --passes 2           # warm throughput: slides 1..13 of one talk in a row at rest, twice on one page; each pass prints median, p90, fastest and slowest prepare (--from k starts later)
 ```
 
 With no `--base` a dev server of this checkout is started. The browser is Playwright's pre-installed Chromium on the software renderer (`--use-angle=swiftshader-webgl`): the figure

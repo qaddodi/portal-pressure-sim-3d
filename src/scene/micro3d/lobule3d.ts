@@ -599,7 +599,7 @@ export class Lobule3D {
     // (nothing is waited for while the Lobule is not drawn: stepStain, the one writer of the wait, does not run then, so a wait left standing
     //  when the camera left (a stain asked, the plate not yet in) was never cleared and showed again, 5 Dec: a "Preparing the H&E stain" note over the Anatomy)
     if (hide || !shown) setStainWaiting(null);
-    if (hide || !shown) { this.inkLens = null; this.awayFromView(); return changed; }
+    if (hide || !shown) { this.inkLens = null; this.traffic = false; this.awayFromView(); return changed; }
     if (this.awayTimer) { clock.cancel(this.awayTimer); this.awayTimer = null; }
     const look = f.look, c = f.cur;
     // The tiles are built for the state the model ASKS for, once, in small steps across frames, and eased between the two builds on the CPU (no rebuild per eased step: 388 cells a step, a stall each on a phone).
@@ -647,8 +647,20 @@ export class Lobule3D {
     const dewing = this.dew.step(now, c.weep, lyF, 1, rate);
     this.lap('wash and flow');
     const unitBusy = this.stepUnit(now);
-    return flowing || washing || dewing || changed || cellsBusy || marksBusy || inkBusy || hepBusy || unitBusy;
+    // (the blood, lymph and bile heads going round and the dew forming are the lobule's own traffic: they never stop and are no change a picture waits for, like the sinusoid's; the snapshot's
+    //  still check reads trafficOnly so a lobule slide is not held 800 ms for a loop that never ends, 12 Dec run 45: NCPH 5 to 10 settled in 855 to 905 ms on this alone)
+    const busy = washing || changed || cellsBusy || marksBusy || inkBusy || hepBusy || unitBusy;
+    this.traffic = !busy && (flowing || dewing);
+    const parts = [washing && 'wash', changed && 'changed', cellsBusy && 'tiles', marksBusy && 'plate', inkBusy && 'ink', hepBusy && 'hepatocytes', unitBusy && 'unit'];
+    this.why = busy ? parts.filter(Boolean).join(',') : '';
+    return busy || flowing || dewing;
   }
+  private traffic = false;
+  private why = '';
+  /** What of the lobule moved in the last update besides its traffic (the snapshot's log names it). */
+  get busyWhy(): string { return this.why; }
+  /** True when the last update moved only the lobule's traffic (the fluids' heads, the dew), nothing that comes to rest. */
+  get trafficOnly(): boolean { return this.traffic; }
 
   // ---- the flow marks (quiet chevrons inside each vessel; they stop at the central vein's mouth and with the simulation) ------------------------
 
