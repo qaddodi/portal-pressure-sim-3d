@@ -441,7 +441,7 @@ export function createClock(env: Env) {
       const q = (p: number) => (n ? times[Math.min(n - 1, Math.floor(p * n))]! : 0);
       return {
         timers: [...timers.values()].map((t) => t.tag), framesDrawn: drawn, windowFrames: n, p50: q(0.5), p95: q(0.95), max: n ? times[n - 1]! : 0,
-        figureDraws, domFrames, slow: slow.slice(), awake: running, holds: [...holds.values()], ambientFps: 1000 / ambientMs, deferred, wokeAt, boundCpu, boundGpu,
+        figureDraws, domFrames, slow: slow.slice(), awake: running, holds: [...holds.values()], asked: [...asked, ...nextAsked], ambientFps: 1000 / ambientMs, deferred, wokeAt, boundCpu, boundGpu,
         typical: typicalNow(typical, drawn),
       };
     },

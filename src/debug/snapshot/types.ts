@@ -14,6 +14,34 @@ export interface Target {
   chevrons: boolean;
 }
 
+/** A slide of a talk, as a viewer sees it after pressing to it: the talk, the slide's id and the beat on it ('rest': where opening the slide lands, as the app does for a viewer). */
+export interface SlideTarget {
+  kind: 'slide';
+  id: string;
+  deck: string;
+  slide: string;
+  beat: number | 'rest';
+  /** words the picture must NOT carry (an answer that is held back on a question's beat): a page that prints one is refused, `answer-visible` */
+  hides: string[];
+  look: string;
+  chevrons: boolean;
+}
+/** The Lobule or the Sinusoid (microscopy): made once per page, which on a software renderer takes minutes, so it is its own batch with its own deadline. */
+export interface MicroTarget {
+  kind: 'micro';
+  id: string;
+  preset: string;
+  view: 'lobule' | 'sinusoid';
+  look: string;
+  stain: 'gross' | 'trichrome';
+  chevrons: boolean;
+}
+/** Every kind of target the page takes. The body target (Anatomy or Circuit, the Tests card) has no `kind`; the others do. */
+export type AnyTarget = Target | SlideTarget | MicroTarget;
+export const isSlide = (t: AnyTarget): t is SlideTarget => (t as { kind?: string }).kind === 'slide';
+export const isMicro = (t: AnyTarget): t is MicroTarget => (t as { kind?: string }).kind === 'micro';
+export const isBody = (t: AnyTarget): t is Target => !isSlide(t) && !isMicro(t);
+
 /** What the page promises about the state it has just reached. The runner compares it with a second reading after the browser's screenshot (verify). */
 export interface Ticket {
   id: string;
@@ -28,6 +56,8 @@ export interface Ticket {
   layoutKey: string;
   actualView: LookView;
   actualPreset: string;
+  /** a slide target: the talk, the slide id the page resolved, the stop and beat it stands on, and what its cards print (the runner keeps it in the shot's record) */
+  slide?: { deck: string; slide: string; stop: number; beat: number; cards: string };
 }
 
 export interface Verdict { valid: boolean; reasons: string[] }
@@ -35,13 +65,15 @@ export interface Verdict { valid: boolean; reasons: string[] }
 export interface SnapshotApi {
   /** the page is up and the first figure is drawn */
   ready: Promise<void>;
-  prepare(target: Target): Promise<Ticket>;
+  prepare(target: AnyTarget): Promise<Ticket>;
   verify(ticket: Ticket): Verdict;
   release(ticket: Ticket): void;
   /** what the page can say about itself for the run's log (renderer, canvas size, quality switches); never anything a person typed */
   facts(): Facts;
   /** counters the runner reads: scene draws and what each phase of the last prepare cost (ms) */
   stats(): Stats;
+  /** what the last request did and saw, one line each with the page's time: the runner keeps it with a failure */
+  trace(): string[];
 }
 
 export interface Facts { build: string; canvasW: number; canvasH: number; cssW: number; cssH: number; dpr: number; lite: boolean; blur: boolean; look: string; view: string; preset: string }
@@ -50,6 +82,7 @@ export interface Stats { draws: number; phases: Record<string, number>; revision
 
 /** The page-side steps one prepare walks through, in order (coordinator.ts). Each takes a fresh `Hold` so a step that finishes late finds the request gone. */
 export const PHASES = ['reset', 'model', 'ui', 'settle', 'commit'] as const;
+/** (`quiet` is the wait that follows each commit; it is timed on its own, and its deadline is the commit's) */
 export type SnapPhase = (typeof PHASES)[number];
 
 /** A named failure: the runner prints `code`, saves no picture for the target, and keeps the reason in its report. */

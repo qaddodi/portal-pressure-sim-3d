@@ -1,7 +1,7 @@
 // The snapshot coordinator: one request owns the page until the runner lets its ticket go (docs/snapshot.md). A small state machine over a `Host` (host.ts is the app's;
 // a Node test hands in one made of controlled promises). It walks the phases in order (reset, model, ui, settle, commit), never skips a wait, and hands back a Ticket only
 // when the state it was asked for is on the screen and a completed draw belongs to it. Pure of the page, so a late answer from an old request finds the request gone.
-import { PHASES, SnapshotError, type Facts, type SnapPhase, type Stats, type Target, type Ticket, type Verdict } from './types.ts';
+import { PHASES, SnapshotError, isBody, type AnyTarget, type Facts, type SnapPhase, type Stats, type Ticket, type Verdict } from './types.ts';
 
 /** What the coordinator hands each phase: is this request still the live one, and a way to put a cleanup on its end (a listener, a timer). */
 export interface Req {
@@ -11,11 +11,19 @@ export interface Req {
 }
 export interface Keys { renderKey: string; modelKey: string; layoutKey: string; actualView: Ticket['actualView']; actualPreset: string }
 
+type Target = AnyTarget;
 export interface Host {
   /** monotonic milliseconds (the page's own clock: performance.now) */
   now(): number;
   /** an in-app deadline on the real clock (clock.afterReal): calls `fn` once after `ms`; returns the canceller */
   after(ms: number, fn: () => void): () => void;
+  /** a deadline of this target's own for a phase, ms of real time (the first Lobule of a page takes minutes on a software renderer); the default limit when it says nothing */
+  deadline?(t: Target, phase: SnapPhase): number | undefined;
+  /** may this target be photographed at all? Throws a SnapshotError (`unsupported-moving`: an instrument that is a moving trace, no still of it is true) before anything moves. Optional. */
+  accept?(t: Target): Promise<void>;
+  /** what the page can still say about the target once it is still (a slide: the talk, the id it resolved, the stop and beat, what its cards print);
+   *  throws when the page is not where the target says. Optional. */
+  finish?(t: Target, r: Req): Promise<Ticket['slide']>;
   /** close what the target does not want open and put hand pan, zoom and orbit back; never change view (the ui phase goes straight to the target's) */
   reset(t: Target, r: Req): Promise<void>;
   /** the patient loaded through the app's own flow, a frame of it adopted, the model paused and the worker's word for it in; throws a SnapshotError for a refused or false load */
@@ -49,12 +57,12 @@ export function createCoordinator(host: Host, limits: Limits = DEFAULT_LIMITS) {
   const end = (o: NonNullable<typeof owner>) => { for (const f of o.ends.splice(0)) { try { f(); } catch { /* a cleanup that throws never keeps the page held */ } } };
 
   /** Runs one phase with its own deadline. A step that finishes after the deadline finds its request gone (`live()` false) and changes nothing. */
-  async function phase<T>(name: SnapPhase, o: NonNullable<typeof owner>, run: () => Promise<T>): Promise<T> {
-    const t0 = host.now();
+  async function phase<T>(name: SnapPhase | 'quiet', o: NonNullable<typeof owner>, run: () => Promise<T>, limitOf: SnapPhase = name as SnapPhase, target?: Target): Promise<T> {
+    const t0 = host.now(), limit = (target && host.deadline?.(target, limitOf)) || limits.phaseMs[limitOf];
     let cancel = (): void => {};
-    const timeout = new Promise<never>((_, no) => { cancel = host.after(limits.phaseMs[name], () => { no(new SnapshotError('timeout', name, `${name} took longer than ${limits.phaseMs[name]} ms`)); }); });
+    const timeout = new Promise<never>((_, no) => { cancel = host.after(limit, () => { no(new SnapshotError('timeout', limitOf, `${name} took longer than ${limit} ms`)); }); });
     try { return await Promise.race([run(), timeout]); }
-    finally { cancel(); stat.phases[name] = Math.round((host.now() - t0) * 10) / 10; }
+    finally { cancel(); stat.phases[name] = Math.round(((stat.phases[name] ?? 0) * (name === 'settle' || name === 'commit' || name === 'quiet' ? 1 : 0) + (host.now() - t0)) * 10) / 10; }
   }
 
   async function prepare(target: Target): Promise<Ticket> {
@@ -63,23 +71,27 @@ export function createCoordinator(host: Host, limits: Limits = DEFAULT_LIMITS) {
     owner = me; stat.revision = me.revision; stat.phases = {};
     const req: Req = { revision: me.revision, live: () => owner === me, onEnd: (f) => { me.ends.push(f); } };
     try {
-      await phase('reset', me, () => host.reset(target, req));
-      await phase('model', me, () => host.model(target, req));
-      await phase('ui', me, () => host.ui(target, req));
+      await phase('reset', me, async () => { await host.accept?.(target); await host.reset(target, req); }, 'reset', target);
+      await phase('model', me, () => host.model(target, req), 'model', target);
+      await phase('ui', me, () => host.ui(target, req), 'ui', target);
       let why = '', converged = false;
       for (let pass = 0; pass < limits.passes && !converged; pass++) {
-        why = await phase('settle', me, () => host.settle(target, req));
+        why = await phase('settle', me, () => host.settle(target, req), 'settle', target);
         if (why) throw new SnapshotError('not-still', 'settle', `the page was still moving: ${why}`);
-        await phase('commit', me, () => host.commit(target, req));
+        await phase('commit', me, () => host.commit(target, req), 'commit', target);
         // (a late label, a font or a panel that moved the room draws again: the ticket would be of a picture that is already gone)
-        converged = !(await phase('commit', me, () => host.quiet(req)));
+        converged = !(await phase('quiet', me, () => host.quiet(req), 'commit', target));
       }
       if (!converged) throw new SnapshotError('not-converged', 'commit', `the figure kept drawing after ${limits.passes} passes`);
       if (!req.live()) throw new SnapshotError('cancelled', 'commit', 'the request was replaced');
+      const slide = host.finish ? await host.finish(target, req) : undefined;
+      if (!req.live()) throw new SnapshotError('cancelled', 'commit', 'the request was replaced');
       const k = host.keys();
-      const ticket: Ticket = { id: target.id, revision: me.revision, draw: host.draws(), ...k };
-      if (k.actualView !== target.view) throw new SnapshotError('wrong-view', 'commit', `asked for ${target.view}, the page shows ${k.actualView}`);
-      if (k.actualPreset !== target.preset) throw new SnapshotError('wrong-patient', 'commit', `asked for ${target.preset}, the page shows ${k.actualPreset}`);
+      const ticket: Ticket = { id: target.id, revision: me.revision, draw: host.draws(), ...k, ...(slide ? { slide } : {}) };
+      if (isBody(target)) {
+        if (k.actualView !== target.view) throw new SnapshotError('wrong-view', 'commit', `asked for ${target.view}, the page shows ${k.actualView}`);
+        if (k.actualPreset !== target.preset) throw new SnapshotError('wrong-patient', 'commit', `asked for ${target.preset}, the page shows ${k.actualPreset}`);
+      }
       me.ticket = ticket; stat.draws = host.draws();
       return ticket;
     } catch (e) {
@@ -108,6 +120,7 @@ export function createCoordinator(host: Host, limits: Limits = DEFAULT_LIMITS) {
     if (owner && owner.revision === ticket.revision) { const o = owner; owner = null; end(o); }
   }
 
-  return { prepare, verify, release, stats: (): Stats => ({ ...stat, phases: { ...stat.phases }, draws: host.draws() }), facts: () => host.facts(), get busy(): boolean { return owner !== null; }, PHASES };
+  const stats = (): Stats => ({ ...stat, phases: { ...stat.phases }, draws: host.draws() });
+  return { prepare, verify, release, stats, facts: () => host.facts(), get busy(): boolean { return owner !== null; }, PHASES };
 }
 export type Coordinator = ReturnType<typeof createCoordinator>;

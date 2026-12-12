@@ -4,7 +4,8 @@ import { clock } from '../../clock/frame.ts';
 import { useEngine } from '../../engine/index.ts';
 import { createCoordinator } from './coordinator.ts';
 import { createAppHost } from './host.ts';
-import { checkTarget } from './targets.ts';
+import { traceLines, watchContext } from './host-lib.ts';
+import { checkAny } from './targets.ts';
 import { SnapshotError, type SnapshotApi } from './types.ts';
 import { lookCapture } from '../look-hook.ts';
 
@@ -26,25 +27,27 @@ function ready(): Promise<void> {
 
 let mounted = false;
 export function mountSnapshot(search: string): void {
-  const w = window as unknown as { __snapshot?: SnapshotApi };
+  const w = window as Window & { __snapshot?: SnapshotApi };
   const bad = conflictsOf(search);
   if (bad.length) { console.error(`[snapshot] not mounted: ?${bad.join(', ?')} owns this page too`); return; }
   if (mounted || w.__snapshot) { console.error('[snapshot] one coordinator per page'); return; }
   mounted = true;
+  watchContext();
   const co = createCoordinator(createAppHost());
-  const seen = new Set<string>();
   w.__snapshot = {
     ready: ready(),
     async prepare(target) {
-      const t = checkTarget(target, seen);
-      const ticket = await co.prepare(t);
-      seen.add(t.id);
-      return ticket;
+      // (output ids are unique per run, which the runner checks over the whole list before a browser starts; a warm page takes the same id again for a retake)
+      return co.prepare(checkAny(target));
     },
     verify: (ticket) => co.verify(ticket),
     release: (ticket) => { co.release(ticket); },
     facts: () => co.facts(),
-    stats: () => { const c = clock.stats(); return { ...co.stats(), clock: { framesDrawn: c.framesDrawn, figureDraws: c.figureDraws, domFrames: c.domFrames, holds: c.holds.map(String), timers: c.timers.length } }; },
+    trace: traceLines,
+    stats: () => {
+      const c = clock.stats();
+      return { ...co.stats(), clock: { framesDrawn: c.framesDrawn, figureDraws: c.figureDraws, domFrames: c.domFrames, holds: c.holds.map(String), timers: c.timers.length } };
+    },
   };
   void SnapshotError;
 }

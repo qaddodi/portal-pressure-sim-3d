@@ -1,0 +1,107 @@
+// The snapshot host's steps for a slide of a talk (docs/snapshot.md): the talk is opened the way a link opens it, or walked to by the presenter's own Next and Back, and the picture is
+// taken only once the slide's cards are up, the cover is gone and the figure has reached the slide. Every wait ends on what the app reports. A slide whose instrument is a moving trace
+// (a Doppler, the vital signs, a scope) or whose figure plays days is refused by name: no still of it is true.
+import { clock } from '../../clock/frame.ts';
+import { useUi } from '../../ui/ui-store.ts';
+import { talkId, talkOn } from '../../state/deck.ts';
+import { startTalk, leaveTalk } from '../../ui/shell/talk.ts';
+import { loadBuiltin } from '../../decks/registry.ts';
+import { stopsOf } from '../../ui/deck/presenter-machine.ts';
+import { stillPage, sleep, until, deckKit } from '../../ui/debug/audit/capture-settle.ts';
+import { needsBackJump } from '../../ui/debug/audit/capture-jump.ts';
+import { pausedForSure } from './host-lib.ts';
+import { MOVING_TOOLS } from './targets.ts';
+import { SnapshotError, type SlideTarget, type Ticket } from './types.ts';
+import type { Req } from './coordinator.ts';
+import type { Deck, Slide } from '../../decks/schema.ts';
+
+
+const real = (ms: number): number => ms;
+const talkUp = (deck: string): boolean => talkId() === deck && useUi.getState().stops.length > 0 && !!document.querySelector('.dk-card[data-phase="in"]');
+
+/** The talk and the slide the target names, or a SnapshotError naming what is missing. */
+export async function findSlide(t: SlideTarget): Promise<{ deck: Deck; slide: Slide; stop: number; beats: number }> {
+  const deck = await loadBuiltin(t.deck);
+  if (!deck) throw new SnapshotError('unknown-deck', 'target', `no talk called ${t.deck}`);
+  const stops = stopsOf(deck), stop = stops.findIndex((s) => s.kind === 'slide' && s.slide.id === t.slide);
+  const s = stops[stop];
+  if (!s || s.kind !== 'slide') throw new SnapshotError('unknown-slide', 'target', `the talk ${t.deck} has no slide called ${t.slide}`);
+  if (typeof t.beat === 'number' && t.beat >= s.beats) throw new SnapshotError('bad-beat', 'target', `the slide ${t.slide} has ${s.beats} beat(s); beat ${t.beat} is past its last`);
+  return { deck, slide: s.slide, stop, beats: s.beats };
+}
+
+/** Refuses what cannot be a still: a moving instrument or a time-lapse the figure plays. */
+export async function acceptSlide(t: SlideTarget): Promise<void> {
+  const { slide } = await findSlide(t);
+  const kind = slide.tool?.kind;
+  if (kind && MOVING_TOOLS.includes(kind)) {
+    throw new SnapshotError('unsupported-moving', 'target', `the slide ${t.slide} carries a moving ${kind} trace; no still of it is a true picture (no fixed fixture is defined)`);
+  }
+  if (slide.lapse?.plays) throw new SnapshotError('unsupported-moving', 'target', `the slide ${t.slide} plays a time-lapse on the figure; its still would be of one moment of a running course`);
+}
+
+/** The slide's own words and numbers as the cards print them now, one string (the shot's record keeps it, the hidden-answer check reads it). */
+const cardsText = (): string => [...document.querySelectorAll<HTMLElement>('.dk-card[data-card]:not([data-phase="out"])')]
+  .map((e) => `[${e.getAttribute('data-card')}] ${(e.innerText || '').replace(/\s+/g, ' ').trim()}`).join(' | ');
+
+const still = (r: Req) => async (): Promise<string> => (await stillPage(real, false, false, { ...deckKit, stop: () => !r.live() })).moving;
+
+/** Opens the talk at the slide (or goes to it when the talk is open), then presses to the beat. */
+export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
+  const { deck, stop, beats } = await findSlide(t);
+  const wantBeat = t.beat === 'rest' ? null : t.beat;
+  if (!talkOn() || talkId() !== deck.id) {
+    if (talkOn()) { leaveTalk(); await sleep(300); }
+    // (a link's way in: the talk opens at the slide itself, with its first beat as a person meets it)
+    if (!startTalk(deck.id, 0, t.slide)) throw new SnapshotError('load-refused', 'model', `the talk ${t.slide} would not open`);
+    await until(() => talkUp(deck.id) && !document.documentElement.classList.contains('pz-covered'), 90000);
+    if (!r.live()) return;
+    if (!talkUp(deck.id)) throw new SnapshotError('talk-not-up', 'model', `the talk ${deck.id} showed no card in 90 s`);
+  }
+  const ui = useUi.getState;
+  // a slide that opens on its case or question card is met there by a jump forward, on the slide itself by a jump back
+  if (ui().pos.stop !== stop) {
+    const stops = ui().stops.length;
+    if (wantBeat === 0 && stop > 0) ui().go(stop - 1);
+    else if (needsBackJump(ui().pos.stop, stop, stops)) ui().go(stops - 1);
+    ui().go(stop);
+    await sleep(100);
+  } else if (wantBeat === 0 && ui().pos.beat !== 0 && stop > 0) {
+    ui().go(stop - 1); await sleep(100); ui().go(stop);
+  }
+  if (!r.live()) return;
+  await still(r)();
+  // the beats: Next and Back as a person presses them, each waited for
+  for (let n = 0; n < 40 && r.live() && wantBeat !== null && ui().pos.stop === stop && ui().pos.beat !== wantBeat; n++) {
+    const moved = ui().move(ui().pos.beat < wantBeat ? 'next' : 'back');
+    if (!moved) break;
+    await still(r)();
+  }
+  if (!r.live()) return;
+  const p = ui().pos;
+  if (p.stop !== stop) throw new SnapshotError('wrong-slide', 'model', `asked for ${t.deck}/${t.slide} (stop ${stop}), the talk stands at stop ${p.stop}`);
+  if (wantBeat !== null && p.beat !== wantBeat) throw new SnapshotError('wrong-beat', 'model', `asked for beat ${wantBeat} of ${beats}, the slide stands at beat ${p.beat}`);
+  // (a procedure's change or a morph ends in the engine's own time; the model is then paused so no figure moves on)
+  await pausedForSure(r, 60000);
+}
+
+/** The slide's record once the page is still: the talk, the id the page resolved, where it stands, what the cards print. Throws when the page is not there, or a held-back word shows. */
+export async function finishSlide(t: SlideTarget, r: Req): Promise<NonNullable<Ticket['slide']>> {
+  const { stop, slide } = await findSlide(t);
+  const p = useUi.getState().pos;
+  if (talkId() !== t.deck) throw new SnapshotError('wrong-slide', 'commit', `the page is on talk ${talkId() ?? 'none'}, not ${t.deck}`);
+  if (p.stop !== stop) throw new SnapshotError('wrong-slide', 'commit', `the page is on stop ${p.stop}, not ${stop} (${t.slide})`);
+  if (t.beat !== 'rest' && p.beat !== t.beat) throw new SnapshotError('wrong-beat', 'commit', `the page is on beat ${p.beat}, not ${t.beat}`);
+  if (!document.querySelector('.dk-card[data-card][data-phase="in"]')) throw new SnapshotError('no-cards', 'commit', 'no card of the slide is up');
+  if (document.querySelector('.dk-card[data-phase="out"], .dk-plate[data-phase="out"]')) throw new SnapshotError('card-leaving', 'commit', 'a card is still leaving');
+  if (document.documentElement.classList.contains('pz-covered') || document.querySelector('.pz-cover.on')) {
+    throw new SnapshotError('cover-up', 'commit', 'the "Preparing the slides" cover is still up');
+  }
+  if (document.querySelector('.sh-waitcue')) throw new SnapshotError('not-still', 'commit', 'a "Preparing…" cue is still up');
+  // fonts: nothing may be drawn in a stand-in
+  if (document.fonts && document.fonts.status === 'loading') throw new SnapshotError('fonts-loading', 'commit', 'fonts are still loading');
+  const cards = cardsText(), text = `${cards} ${[...document.querySelectorAll<HTMLElement>('.lb-layer')].map((e) => e.innerText).join(' ')}`.toLowerCase();
+  for (const h of t.hides) if (text.includes(h.toLowerCase())) throw new SnapshotError('answer-visible', 'commit', `the held-back words "${h}" are on the screen`);
+  void r; void clock; void slide;
+  return { deck: t.deck, slide: slide.id, stop, beat: p.beat, cards };
+}

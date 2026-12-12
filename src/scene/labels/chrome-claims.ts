@@ -79,6 +79,7 @@ export const chromeClaims = {
     for (const f of subs) f();
   },
   subscribe(fn: () => void): () => void { subs.add(fn); return () => { subs.delete(fn); }; },
-  /** Reads the painted chips again and writes the list (the shell's writer sets this while it is mounted; a no-op before). The snapshot tool calls it when what is painted and what is claimed disagree. */
+  /** Reads the painted chips again and writes the list (the shell's writer sets this while it is mounted; a no-op before).
+   *  The snapshot tool calls it when what is painted and what is claimed disagree. */
   reread: (() => undefined) as () => void,
 };

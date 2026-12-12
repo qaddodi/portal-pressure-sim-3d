@@ -4,7 +4,7 @@ import { writeFileSync, renameSync, rmSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname } from 'node:path';
 import { DEVICES } from '../src/ui/debug/devices.ts';
-import { DESKTOP, SETS } from '../src/debug/snapshot/manifest.ts';
+import { DESKTOP, SETS } from './snapshot-manifest.ts';
 
 /** The screen a set is taken on: `desktop` (1200 x 820 at pixel ratio 1, the timing size) or one of the repository's own device ids. */
 export function deviceOf(id) {
@@ -15,7 +15,7 @@ export function deviceOf(id) {
 
 /** The command line as plain choices; throws a plain sentence for a wrong one. */
 export function parseArgs(argv) {
-  const o = { base: '', set: 'smoke', device: 'desktop', benchmark: false, out: '', baseline: '', shots: 20, boots: 1, probes: true, noSandbox: false, startCapMs: 300000, shotCapMs: 120000, headed: false };
+  const o = { base: '', set: 'smoke', device: 'desktop', benchmark: false, out: '', baseline: '', shots: 20, boots: 1, probes: true, noSandbox: false, startCapMs: 300000, shotCapMs: 120000, microCapMs: 17 * 60 * 1000, dpr: 0, headed: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], next = () => { const v = argv[++i]; if (v === undefined) throw new Error(`${a} needs a value`); return v; };
     if (a === '--base') o.base = next();
@@ -29,6 +29,8 @@ export function parseArgs(argv) {
     else if (a === '--no-probes') o.probes = false;
     else if (a === '--no-sandbox') o.noSandbox = true;
     else if (a === '--start-cap') o.startCapMs = Math.max(10, Number(next()) || 300) * 1000;
+    else if (a === '--dpr') o.dpr = Math.max(1, Math.min(3, Number(next()) || 1));
+    else if (a === '--micro-cap') o.microCapMs = Math.max(60, Number(next()) || 1020) * 1000;
     else if (a === '--shot-cap') o.shotCapMs = Math.max(10, Number(next()) || 120) * 1000;
     else if (a === '--') continue;
     else throw new Error(`unknown option ${a}`);

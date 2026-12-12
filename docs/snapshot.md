@@ -1,0 +1,66 @@
+# Snapshot: fast, full-quality screenshots (`npm run snapshot`)
+
+A batch of complete browser screenshots of the 3D app (the figure with its shading, depth of field, blood-flow marks and labels, plus the cards, charts and the glass blur over them),
+taken on one warm page per screen size. Every picture is tied to a state the page vouched for: the picture is written only if the page says "this is the state you asked for, it
+is still, and the figure has not drawn since", and says it again after the browser's screenshot.
+
+Trusted local or preview builds only. It is a debug tool: `?capture&snapshot` is mounted in `src/main.tsx` behind `DEBUG && isPreview()`, and the live build does not contain it
+(`tests/live-no-debug.test.ts`).
+
+## Run it
+
+```
+npm run snapshot                                   # the smoke set, 1200 x 820, pixel ratio 1
+npm run snapshot -- --set slides                   # slides of the talks (a chart, a profile, a case, a held-back answer)
+npm run snapshot -- --set micro                    # the Lobule and the Sinusoid (its own batch: minutes on the first visit)
+npm run snapshot -- --device iphone-17-pro         # a repository device (see src/ui/debug/devices.ts)
+npm run snapshot -- --benchmark --shots 20         # the baseline: probes, Playwright against CDP, warm repeats
+npm run snapshot -- --base https://qaddodi.github.io/portal-pressure-sim-3d/preview/   # a deployed preview, no local server
+```
+
+With no `--base` a dev server of this checkout is started. The browser is Playwright's pre-installed Chromium on the software renderer (`--use-angle=swiftshader-webgl`): the figure
+is drawn in full, only slowly (about 1 to 3 frames a second), which is why waits end on what the app reports and never on a guess. Pictures go to `/mnt/project-files/snapshots/<run>/`
+when that folder exists, else `look/snapshots/<run>/` (git-ignored). A run writes one PNG and one JSON per shot, `run.json` and `index.html` (a contact sheet: baseline, candidate,
+difference, and the failure reason of a target that was not taken). Never upload them as Actions artifacts.
+
+## What a request is
+
+`window.__snapshot` (`src/debug/snapshot/mount.ts`) has `prepare(target)`, `verify(ticket)`, `release(ticket)`, `facts()`, `stats()`, `trace()`. One request owns the page at a time (a second
+`prepare` is refused as `busy`). A request walks the phases in order, each with its own deadline: **reset** (close what the target does not want), **model** (the patient through the app's own load;
+the worker confirms the pause), **ui** (look, view, the Tests card, the orbit; for a slide the talk is opened or walked to), **settle** (nothing is arriving: camera, cards, fonts, labels, the
+painted chips against the names' keep-out list), **commit** (one figure draw that belongs to the request, then the labels' pass after it), then a **quiet** wait (the clock sleeps and no draw
+comes for 700 ms). A late answer from an old phase finds its request gone and changes nothing.
+
+The ticket carries the draw count and four keys (render, model, layout, view and patient). `verify` after the screenshot compares all of them; any change, including one more figure draw,
+means the picture is not written.
+
+## Targets
+
+- **body** (`{id, preset, view: anatomic|circuit, look, orbitDeg, panel: none|pressure, chevrons}`)
+- **slide** (`{kind: 'slide', id, deck, slide, beat: n|'rest', hides: [...], look, chevrons}`): the talk is opened at the slide the way a link opens it, or walked to by the presenter's own
+  Next and Back; the page checks the deck, the slide id it resolved, the stop and beat, that the cards are up and the cover gone. `hides` are words that must not be on the screen (an
+  answer held back on a question's beat): the page refuses with `answer-visible` if one is.
+- **micro** (`{kind: 'micro', id, preset, view: lobule|sinusoid, stain, look, chevrons}`): the parts are made once per page; the first visit has its own long deadline and logs the
+  preparation's stage; an error thrown by the scene ends the wait at once with its stack.
+
+Unknown fields, unknown presets, views, looks, decks, slides, beats, bad ids (no path separators) and duplicate output ids are refused by name before a browser starts
+(`src/debug/snapshot/targets.ts`, `tests/snapshot-targets.test.ts`).
+
+**Not supported, by name.** A slide whose instrument is a moving trace (`vitals`, `trace`, `doppler`, `endo-scope`, `eus-ppg`, `ir`) or whose figure plays a time-lapse is refused with
+`unsupported-moving`. No still of a moving trace is a true picture of it, and no fixed fixture exists to make one honest. Procedures that run timed on the engine are waited for to their
+end (`morph`) and then taken paused.
+
+## Why it is not just "screenshot after a wait"
+
+See `HANDOFF.md` and the memory note `snapshot-tool-12dec` for the findings. In short: the clock's stall rule makes glides take dozens of slow frames on a software renderer, so the
+page runs the clock's own skip mode from the `ui` phase to the end of the quiet wait; the flow marks' easing is finished by one `finishFlow()` step; the background slot is parked for the
+request (a lobule build draws frames of an unchanged picture for minutes); the figure's keep-out boxes for the chips are read again until they are the painted chips.
+
+## Failure tests
+
+`tests/snapshot-*.test.ts` (Node, controlled promises): unknown preset, false load, stale response, concurrent request, timeout, missing target, failed cleanup, not converged. The
+page-side ones (late font, missing asset, context loss) are driven by `scripts/snapshot.mjs --failures`.
+
+## Benchmarks and limits
+
+Filled in by the last run of `--benchmark` (README section below).

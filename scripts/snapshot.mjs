@@ -4,6 +4,7 @@
 // it can be (it cannot as root: --no-sandbox then, and said so).
 //
 //   npm run snapshot -- [--base http://localhost:5173/] [--set smoke] [--device desktop] [--out dir] [--baseline dir]
+//   npm run snapshot -- --set smoke --device desktop --dpr 2           (a high pixel-ratio pass)
 //   npm run snapshot -- --set smoke --device desktop --benchmark [--shots 20] [--boots 1] [--no-probes]
 //
 // With no --base a dev server of this checkout is started for the run. Exit 0: every target taken and every check agreed. Exit 1: a target failed or A, B, A disagreed. Exit 2: the run itself failed.
@@ -13,8 +14,10 @@ import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { parseArgs, deviceOf, summary, sha, ms1, writeAtomic, sameStateReasons, contactSheet } from './snapshot-lib.mjs';
-import { setOf } from '../src/debug/snapshot/manifest.ts';
-import { checkTargets } from '../src/debug/snapshot/targets.ts';
+import { setOf } from './snapshot-manifest.ts';
+import { checkAll } from '../src/debug/snapshot/targets.ts';
+import { loadBuiltin } from '../src/decks/registry.ts';
+import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { diffPixels } from '../src/debug/look-diff.ts';
 import { decodePng, encodePng } from './png-lite.mjs';
 
@@ -26,18 +29,18 @@ const PHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWe
 const PAD_UA = 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 
 /** The runner's own watchdog: a page that does not answer in `ms` is closed (a Promise.race alone would leave the late work running) and the step fails by name. */
-async function guarded(page, ms, label, fn) {
+export async function guarded(page, ms, label, fn) {
   let timer;
   const dead = new Promise((_, no) => { timer = setTimeout(() => { page.close({ runBeforeUnload: false }).catch(() => undefined); no(new Error(`${label}: no answer in ${Math.round(ms / 1000)} s, the page was discarded`)); }, ms); });
   try { return await Promise.race([fn(), dead]); } finally { clearTimeout(timer); }
 }
 
 /** A call into the page that never throws across the bridge: a refused request comes back as a named failure ({ ok: false, code, phase, message }). */
-const call = (page, fn, arg) => page.evaluate(async ({ src, arg }) => {
+export const call = (page, fn, arg) => page.evaluate(async ({ src, arg }) => {
   try { return { ok: true, v: await (0, eval)(src)(arg) }; } catch (e) { return { ok: false, code: e?.code ?? 'page-error', phase: e?.phase ?? '', message: String(e?.message ?? e) }; }
 }, { src: fn.toString(), arg });
 
-async function launch(o) {
+export async function launch(o) {
   const { chromium } = createRequire(import.meta.url)('playwright');
   const root = process.getuid?.() === 0;
   const sandbox = !(o.noSandbox || root);
@@ -47,19 +50,20 @@ async function launch(o) {
 }
 
 /** One page on one screen size: a fresh non-persistent context with service workers blocked, the snapshot address, the app up. Returns its timings and what the page says about itself. */
-async function openPage(browser, base, dev, first, o) {
+export async function openPage(browser, base, dev, first, o) {
   const t0 = t(), errors = [], marks = {};
   const ctx = await browser.newContext({
     viewport: { width: dev.w, height: dev.h }, deviceScaleFactor: dev.dpr, serviceWorkers: 'block', hasTouch: dev.touch, isMobile: dev.touch,
     ...(dev.touch ? { userAgent: dev.phone ? PHONE_UA : PAD_UA } : {}),
   });
+  await o.routes?.(ctx);
   const page = await ctx.newPage();
   let phase = 'boot';
   page.on('pageerror', (e) => errors.push({ phase, kind: 'pageerror', text: String(e.message ?? e).slice(0, 400) }));
   page.on('console', (m) => { if (m.type() === 'error') errors.push({ phase, kind: 'console', text: m.text().slice(0, 300) }); });
   page.on('crash', () => errors.push({ phase, kind: 'crash', text: 'the page crashed' }));
   page.on('requestfailed', (r) => { if (/\.(js|mjs|css|woff2?|bin|json)(\?|$)/.test(r.url())) errors.push({ phase, kind: 'resource', text: `${r.url().slice(-80)}: ${r.failure()?.errorText}` }); });
-  const q = new URLSearchParams({ capture: '', snapshot: '', look: first.look, preset: first.preset, chevrons: first.chevrons ? '1' : '0' });
+  const q = new URLSearchParams({ capture: '', snapshot: '', look: first.look, preset: first.preset ?? 'healthy', chevrons: first.chevrons ? '1' : '0' });
   const url = `${base}?${q.toString().replace('capture=', 'capture').replace('snapshot=', 'snapshot')}`;
   const refused = new Promise((_, no) => { page.on('console', (m) => { if (/\[snapshot\] not mounted|one coordinator per page/.test(m.text())) no(new Error(m.text())); }); });
   refused.catch(() => undefined);
@@ -92,26 +96,38 @@ async function grab(P, method) {
 }
 
 /** One target, start to end: prepare, screenshot, verify, write, release. Returns the shot's record; a picture is written only when the page vouched for it. */
-async function takeShot(P, target, o, dir, method) {
-  const rec = { id: target.id, target, ok: false, reason: '', timings: {}, ticket: null, bytes: 0, sha: '', draws: {} };
+export async function takeShot(P, target, o, dir, method) {
+  const id = target?.id ?? 'invalid';
+  const rec = { id, target, ok: false, reason: '', timings: {}, ticket: null, bytes: 0, sha: '', draws: {} };
   const s0 = (await call(P.page, () => window.__snapshot.stats())).v;
+  const errors0 = P.errors.length;
   const tp = t();
-  const prep = await guarded(P.page, o.shotCapMs, `prepare ${target.id}`, () => call(P.page, (x) => window.__snapshot.prepare(x), target));
+  // microscopy is made once per page and takes minutes on a software renderer: its own cap, and a line of progress every 30 s from the page's log
+  const cap = target?.kind === 'micro' ? Math.max(o.shotCapMs, o.microCapMs) : o.shotCapMs;
+  const ticker = target?.kind === 'micro' ? setInterval(() => { P.page.evaluate(() => window.__snapshot.trace().at(-1)).then((l) => say(`${id}: ${l ?? 'waiting'}`)).catch(() => undefined); }, 30000) : null;
+  // (a page that does not answer is closed by the watchdog and the shot is a named failure, never a hang)
+  const prep = await guarded(P.page, cap, `prepare ${id}`, () => call(P.page, (x) => window.__snapshot.prepare(x), target))
+    .catch((e) => ({ ok: false, code: 'runner-timeout', phase: 'runner', message: String(e.message ?? e) })).finally(() => clearInterval(ticker));
   rec.timings.prepareMs = ms1(t() - tp);
+  rec.trace = await P.page.evaluate(() => window.__snapshot.trace()).catch(() => []);
   if (!prep.ok) { rec.reason = `${prep.code} in ${prep.phase || 'page'}: ${prep.message}`; rec.code = prep.code; return rec; }
   const ticket = rec.ticket = prep.v;
   rec.phases = (await call(P.page, () => window.__snapshot.stats())).v.phases;
   try {
     const ts = t();
-    const png = await guarded(P.page, o.shotCapMs, `screenshot ${target.id}`, () => grab(P, method));
+    const png = await guarded(P.page, o.shotCapMs, `screenshot ${id}`, () => grab(P, method));
+    await o.afterShot?.(P);   // (a test's hand: change the page between the picture and its check)
     rec.timings.screenshotMs = ms1(t() - ts);
     const v = await call(P.page, (x) => window.__snapshot.verify(x), ticket);
     const s1 = (await call(P.page, () => window.__snapshot.stats())).v;
     rec.draws = { before: s0.draws, atTicket: ticket.draw, after: s1.draws, duringScreenshot: s1.draws - ticket.draw };
     if (!v.ok || !v.v.valid) { rec.reason = `verify: ${v.ok ? v.v.reasons.join('; ') : v.message}`; rec.code = 'verify'; return rec; }
+    // a file the page asked for that did not load (a font, a baked part), a script error or a crash while this shot was made: the picture may be missing it, so it is not accepted
+    const bad = P.errors.filter((e, i) => e.kind === 'resource' || (i >= errors0 && (e.kind === 'pageerror' || e.kind === 'crash')));
+    if (bad.length) { rec.reason = `page-error: ${bad.map((e) => `${e.kind} ${e.text}`).join('; ').slice(0, 400)}`; rec.code = 'page-error'; return rec; }
     if (!dir) { rec.ok = true; rec.bytes = png.length; return rec; }
     const tw = t();
-    writeAtomic(`${dir}/${target.id}.png`, png);
+    writeAtomic(`${dir}/${id}.png`, png);
     rec.timings.writeMs = ms1(t() - tw);
     rec.bytes = png.length; rec.sha = sha(png); rec.ok = true;
     return rec;
@@ -141,7 +157,9 @@ async function runSet(P, entries, o, dir, method, suffix = '') {
     const target = suffix ? { ...e.target, id: `${e.target.id}${suffix}` } : e.target;
     recs.push(await takeShot(P, target, o, dir, method));
     const r = recs.at(-1);
-    say(`${r.id}: ${r.ok ? 'ok' : `FAILED (${r.reason})`} prepare ${r.timings.prepareMs} ms${r.timings.screenshotMs !== undefined ? `, screenshot ${r.timings.screenshotMs} ms` : ''}${r.draws.duringScreenshot ? `, ${r.draws.duringScreenshot} draw(s) during the screenshot` : ''}`);
+    // a target asked to end in a named refusal (a moving slide) has given the answer it should: it is reported as unsupported, with no picture
+    if (!r.ok && (r.code === 'unsupported-moving' || r.code === 'perpetual-motion')) { r.unsupported = true; r.expected = e.expect === r.code; }
+    say(`${r.id}: ${r.ok ? 'ok' : r.unsupported ? `${r.expected ? 'unsupported, as expected' : 'UNSUPPORTED, not expected'} (${r.code})` : `FAILED (${r.reason})`} prepare ${r.timings.prepareMs} ms${r.timings.screenshotMs !== undefined ? `, screenshot ${r.timings.screenshotMs} ms` : ''}${r.draws.duringScreenshot ? `, ${r.draws.duringScreenshot} draw(s) during the screenshot` : ''}`);
   }
   return recs;
 }
@@ -193,11 +211,19 @@ const THUMB = { thumb: () => '' };
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   const set = setOf(o.set), dev = deviceOf(o.device);
-  checkTargets(set.entries.map((e) => e.target));   // (a bad manifest stops here, before any browser)
+  // (a high pixel ratio pass: the same screen at 2x or 3x, which the figure draws at in full: a drawing buffer of that many pixels each way)
+  if (o.dpr) { dev.dpr = o.dpr; dev.id = `${dev.id}-dpr${o.dpr}`; }
+  // (a bad manifest stops here, before any browser: the talks the slide targets name are loaded here, in Node, so a wrong talk, slide or beat is refused by name)
+  const decks = {};
+  for (const id of new Set(set.entries.map((e) => e.target).filter((x) => x.kind === 'slide').map((x) => x.deck))) {
+    const d = await loadBuiltin(id);
+    if (d) decks[id] = stopsOf(d).flatMap((st) => (st.kind === 'slide' ? [{ id: st.slide.id, beats: st.beats }] : []));
+  }
+  checkAll(set.entries.map((e) => e.target), undefined, decks);
   const entries = set.entries;
   const runId = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   const outRoot = o.out ? resolve(o.out) : (existsSync('/mnt/project-files') ? '/mnt/project-files/snapshots' : resolve(ROOT, 'look/snapshots'));
-  const dir = `${outRoot}/${runId}-${o.set}-${o.device}`;
+  const dir = `${outRoot}/${runId}-${o.set}-${dev.id}`;
   mkdirSync(dir, { recursive: true });
   const commit = (() => { try { return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim(); } catch { return 'unknown'; } })();
   let server = null, base = o.base;
@@ -225,7 +251,7 @@ async function main() {
     // the set, once; a target that failed is taken once more on a fresh page, and both attempts stay in the report (the first is quarantined, never replaced)
     let recs = await runSet(P, entries, o, dir, method);
     for (const [i, r] of recs.entries()) {
-      if (r.ok) continue;
+      if (r.ok || (r.unsupported && r.expected)) continue;
       say(`${r.id} failed once (${r.code}); a fresh page, one more try`);
       r.quarantined = true;
       await P.ctx.close().catch(() => undefined);
@@ -238,7 +264,7 @@ async function main() {
     const repeats = [];
     for (const e of entries) if (e.sameAs) repeats.push(repeatCheck(dir, recs.find((r) => r.id === e.sameAs), recs.find((r) => r.id === e.target.id)));
     for (const rp of repeats) say(`${rp.repeat} against ${rp.of}: ${rp.ok ? `same state, ${rp.changed0} pixels differ (${rp.changed12} by more than 12 levels)` : `DISAGREES (${rp.reasons.join('; ')})`}`);
-    const rows = recs.map((r) => ({ id: r.id, ok: r.ok, reason: r.reason, note: r.ok ? `prepare ${r.timings.prepareMs} ms, screenshot ${r.timings.screenshotMs} ms, ${r.bytes} bytes` : 'not taken',
+    const rows = recs.map((r) => ({ id: r.id, ok: r.ok || !!(r.unsupported && r.expected), reason: r.unsupported ? `unsupported: ${r.reason}` : r.reason, note: r.ok ? `prepare ${r.timings.prepareMs} ms, screenshot ${r.timings.screenshotMs} ms, ${r.bytes} bytes` : 'not taken',
       baseline: o.baseline && existsSync(`${o.baseline}/${r.id}.png`) ? `${o.baseline}/${r.id}.png` : '', candidate: r.ok ? `${dir}/${r.id}.png` : '', diff: '' }));
     for (const r of rows) {
       if (!r.baseline || !r.candidate) continue;
@@ -276,8 +302,8 @@ async function main() {
       say(`warm: ${warm.length} shots, prepare median ${bench.warmAll.prepare?.median} ms p95 ${bench.warmAll.prepare?.p95}, screenshot median ${bench.warmAll.screenshot?.median} ms p95 ${bench.warmAll.screenshot?.p95}; ${bench.sceneDrawsWarm} scene draws, ${bench.warmAll.failures} failed; holds ${bench.clockBefore.holds.length} -> ${bench.clockAfter.holds.length}, timers ${bench.clockBefore.timers} -> ${bench.clockAfter.timers}`);
     }
     writeReports(dir, run, recs, repeats, rows);
-    const failed = recs.filter((r) => !r.ok).length, bad = repeats.filter((r) => !r.ok).length;
-    say(`${recs.length - failed} of ${recs.length} taken, ${bad} repeat check(s) disagreed; total ${Math.round(run.totalMs)} ms (server ${Math.round(serverMs)}, page ${Math.round(run.bootMs)}); files in ${dir}`);
+    const failed = recs.filter((r) => !r.ok && !(r.unsupported && r.expected)).length, unsupported = recs.filter((r) => r.unsupported && r.expected).length, bad = repeats.filter((r) => !r.ok).length;
+    say(`${recs.length - failed - unsupported} of ${recs.length} taken, ${unsupported} unsupported by name, ${bad} repeat check(s) disagreed; total ${Math.round(run.totalMs)} ms (server ${Math.round(serverMs)}, page ${Math.round(run.bootMs)}); files in ${dir}`);
     code = failed || bad ? 1 : 0;
     await P.ctx.close().catch(() => undefined);
   } catch (e) { console.error(`snapshot: ${e.stack ?? e}`); code = 2; }
