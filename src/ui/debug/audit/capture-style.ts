@@ -24,6 +24,7 @@ div.pz-segs>button.pz-seg[hidden]{display:none}
 .pz-prog .pz-fill{height:100%;width:100%;background:#408cff;transform-origin:0 50%;transform:scaleX(0);transition:transform .3s ease}
 .pz-prog .pz-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 12px;margin:6px 0 4px}
 .pz-prog .pz-stats b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:480px){.pz-prog .pz-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pz-prog .pz-size{padding:7px 0 6px;border-top:1px solid color-mix(in srgb,currentColor 16%,transparent)}
 .pz-prog .pz-name{font-weight:600}
 .pz-prog .pz-w-of{width:10ch}.pz-prog .pz-w-eta{width:15ch}.pz-prog .pz-w-count{width:19ch}

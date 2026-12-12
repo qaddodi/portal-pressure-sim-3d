@@ -36,6 +36,9 @@ const CSS = `.au{position:fixed;left:0;right:0;bottom:0;margin:0 auto;box-sizing
 .au button.au-primary{width:100%;min-height:50px;margin:10px 0 0;background:#408cff;border-color:#408cff;color:#fff}
 .au button.au-link{min-height:32px;padding:0;margin:0 16px 0 0;border:0;border-radius:0;font-size:13px;font-weight:500;color:#408cff}
 .au progress{accent-color:#408cff}
+@media (pointer:coarse){.au{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
+.au.au-run{top:0;max-height:none;border-radius:0;display:flex;flex-direction:column;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 20px calc(96px + env(safe-area-inset-bottom))}
+.au.au-run>*{order:0}.au.au-run>.pz-prog{order:1;flex:none}.au.au-run>.au-stop{order:2}
 .au pre{margin:6px 0 0;max-height:38vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.4 ui-monospace,Menlo,monospace}`;
 
 const depthOf = (): 'quick' | 'full' => (flagValue('depth') === 'quick' ? 'quick' : 'full');
@@ -123,6 +126,8 @@ export function mountAudit(mode: 'here' | 'run'): void {
   for (const e of fadeBits) e.style.transition = 'opacity var(--d-small) var(--ease)';
   const setRunning = (on: boolean) => {
     if (mode !== 'here') return;
+    // (a run takes the whole screen and puts its figures in the middle of it, clear of the safe areas and Safari's bars; the finished summary goes back to the sheet)
+    root.classList.toggle('au-run', on);
     if (fadeT !== null) { clock.cancel(fadeT); fadeT = null; }
     if (on) { for (const e of fadeBits) { e.style.opacity = '0'; e.style.pointerEvents = 'none'; } fadeT = clock.after(() => { for (const e of fadeBits) e.hidden = true; fadeT = null; }, 220); }
     else { for (const e of fadeBits) { e.hidden = false; e.style.pointerEvents = ''; } fadeT = clock.after(() => { for (const e of fadeBits) e.style.opacity = '1'; fadeT = null; }, 30); }
@@ -153,7 +158,7 @@ export function mountAudit(mode: 'here' | 'run'): void {
   const what = whatUi(document, whatOf({ cases: !!flagValue('cases'), slides: flagValue('slides'), pick: !!flagValue('pick'), decks: !!flagValue('decks') }));
   void loadAllDecks().then(() => { picker.refresh(); const a = pickFromSearch(searchNow(), appWorld()); picker.setAddress(a?.ok ? a.sel.words : null); });
   // Stop: big and red, there from the first slide to the last (what is captured so far is kept and saved)
-  const capStop = document.createElement('button'); capStop.type = 'button'; capStop.hidden = true; capStop.textContent = 'Stop and keep what’s done'; capStop.style.cssText = 'display:block;width:100%;min-height:50px;font-size:15px;background:#c62828;border-color:#c62828;color:#fff;margin:10px 0 0';
+  const capStop = document.createElement('button'); capStop.type = 'button'; capStop.className = 'au-stop'; capStop.hidden = true; capStop.textContent = 'Stop and keep what’s done'; capStop.style.cssText = 'display:block;width:100%;min-height:50px;font-size:15px;background:#c62828;border-color:#c62828;color:#fff;margin:10px 0 0';
   capStop.onclick = () => { stop = true; capStop.disabled = true; status.textContent = 'Stopping after this slide…'; };
   // (the capture's own status line is what the progress panel shows under its bar; the older walk's pace text is the panel's too)
   let said = '';
