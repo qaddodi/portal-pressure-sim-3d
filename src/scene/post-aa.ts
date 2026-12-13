@@ -18,7 +18,7 @@
 // The same target carries a depth texture, on a laptop or desktop with Settings > Figure depth > depth of field on, for the dive's depth of field (post-dof.ts, after the scene and before this pass).
 import { PostDof, DOF_MIX_FROM, DOF_MIX_TO } from './post-dof.ts';
 import { GLOW_LAY_GLSL } from './glow-fx.ts';
-import { type Texture, LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderTarget, type WebGLRenderer } from 'three';
+import { type Camera, type Texture, LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderTarget, type WebGLRenderer } from 'three';
 
 export type AaMode = 'msaa' | 'fxaa' | 'off';
 
@@ -34,6 +34,15 @@ export function drawUnresolved(rt: WebGLRenderTarget | null, draw: () => void): 
   if (!rt || n <= 0) { draw(); return; }
   rt.samples = 0;
   try { draw(); } finally { rt.samples = n; }
+}
+const NOTHING = new Scene();
+/**
+ * The resolve of `rt` on its own, over the whole target: an empty scene drawn into it with its samples back, so three makes the one blit at the end and nothing else. The split orbit's passes
+ * (the twin's two, the page's two) draw into regions of the target under a scissor, and a blit takes the scissor with it, so the last of them would resolve only its own half; with the
+ * scissor lifted this takes both. The renderer must be on `rt` with auto clear off (parts/render.ts). Nothing when the target has no samples (there is nothing to resolve).
+ */
+export function resolveNow(gl: Pick<WebGLRenderer, 'render'>, rt: WebGLRenderTarget | null, cam: Camera): void {
+  if (rt && rt.samples > 0) gl.render(NOTHING, cam);
 }
 /** The samples the figure's target asks for. A device that offers fewer than 2 gets none (and FXAA); one that offers fewer than this gets what it offers. */
 export const MSAA_SAMPLES = 4;
@@ -231,13 +240,14 @@ export class PostAA {
     if (!this.rt || this.rt.width !== w || this.rt.height !== h || this.rtDepth !== depth || this.rtSamples !== samples) {
       this.free();
       this.rtDepth = depth; this.rtSamples = samples;
-      // (a stencil with the depth: the vessels' outlines mark it so each pass inks a pixel once, vessels/vessel-object.ts hullMat. The two passes of the figure clear and refill
-      // the depth in this target as they did
-      // on the canvas, so the multisampled depth is kept between them (storeMultisampledDepthBuffer, three's default). Without the depth of field nobody reads the depth or the
-      // stencil after the passes, so the
-      // resolve leaves them out: each resolve is one blit per draw call into the target, and the depth and stencil are the dearer half of it.)
+      // (a stencil with the depth: the vessels' outlines mark it so each pass inks a pixel once, vessels/vessel-object.ts hullMat.
+      // The passes of the figure draw into this target without a resolve between
+      // them (drawUnresolved) and each clears and refills the depth, so the multisampled depth is never read after a resolve. Without the depth of field nobody reads the depth or the stencil
+      // after the passes either, so the resolve leaves them out (each resolve is one blit per draw call into the target, and the depth and stencil are the dearer half of it) and the
+      // multisampled depth is not stored after it (`storeMultisampledDepthBuffer`: three 0.187 acts on it only where the browser has `invalidateFramebuffer` to use it, today the Oculus one; it is
+      // a no-op on Safari. With the depth of field on, the depth texture is what the blur reads: kept as it was.)
       this.rt = new WebGLRenderTarget(w, h, { depthBuffer: true, stencilBuffer: true, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false, samples,
-        resolveDepthBuffer: depth, resolveStencilBuffer: depth, storeMultisampledDepthBuffer: true,
+        resolveDepthBuffer: depth, resolveStencilBuffer: depth, storeMultisampledDepthBuffer: depth,
         depthTexture: depth ? this.dof.makeDepth(w, h) : null });   // (a depth texture in place of the depth buffer only when the depth of field wants it)
       (this.material.uniforms.resolution!.value as Vector2).set(1 / w, 1 / h);
     }

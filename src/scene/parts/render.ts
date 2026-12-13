@@ -10,7 +10,7 @@ import { ORGAN_VEIL, vesselZoomK, seeZoomK, veilShare } from '../organ-veil/conf
 import { ORGAN_VEIL_U, resetOrganVeil } from '../organ-veil/uniforms.ts';
 import { FOCUS_REVEAL_U, resetFocusReveal } from '../focus-reveal/uniforms.ts';
 import { gate } from '../gate.ts';
-import { drawUnresolved } from '../post-aa.ts';
+import { drawUnresolved, resolveNow } from '../post-aa.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
 import { heldBy, sweepScene } from './sweep.ts';
@@ -103,11 +103,14 @@ export const renderPart = scenePart<CelScene>()({
     const glowNext = this.highlight.glowing, blurNext = !!into && (dof || band), fold = !!into && this.post.folds;
     const glowInto = glowNext && (!fold || blurNext);
     // (nor pass 2 when the glow lays into it next: the lay reads its own textures, never this target's)
-    if (glowInto) drawUnresolved(into, () => gl.render(this.scene, cam));
+    // (the split orbit: every pass of both figures is drawn without a resolve, and ONE resolve of the whole target follows once the scissor is lifted. A blit takes the scissor with it, so the
+    //  resolve each pass made covered only its own half; the twin's two and this scene's two are now one, over both halves. The glow's lay resolves the whole target itself, when it is on.)
+    const lateResolve = !!sp && !glowInto;
+    if (glowInto || lateResolve) drawUnresolved(into, () => gl.render(this.scene, cam));
     else gl.render(this.scene, cam);
     lap('render: pass 2, vessel layer');
     gpuMark('vessels pass');
-    if (sp && into) { confine(into, null); gl.setRenderTarget(into); }
+    if (sp && into) { confine(into, null); gl.setRenderTarget(into); if (lateResolve) resolveNow(gl, into, cam); }
     // (the picked vessel's glow: its mask, blurred, over the figure outside it)
     if (glowInto) this.glowFx.run(gl, into, cam, this.scene, dpr);
     else if (glowNext) this.glowFx.prepare(gl, cam, this.scene, dpr);
@@ -136,11 +139,12 @@ export const renderPart = scenePart<CelScene>()({
     this.shared.bounds.update(cam, this.shared.res.value.y, this.circuit.t);
     gl.setClearColor(this.clearColor());
     confine(into, region); gl.setRenderTarget(into);
+    // (neither pass resolves: the page's scene draws into this target next and resolves the whole of it once, render() above; a resolve here would cover only this region, under its scissor)
     gl.autoClear = true; cam.layers.set(PASSES.organs.layer);
-    gl.render(this.scene, cam);
+    drawUnresolved(into, () => gl.render(this.scene, cam));
     gl.autoClear = false; gl.clearDepth(); gl.clearStencil();
     cam.layers.set(PASSES.vessels.layer);
-    gl.render(this.scene, cam);
+    drawUnresolved(into, () => gl.render(this.scene, cam));
     gl.autoClear = ac; cam.layers.mask = mask;
     confine(into, null); gl.setRenderTarget(into);
   },

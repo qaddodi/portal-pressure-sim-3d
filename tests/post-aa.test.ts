@@ -38,7 +38,8 @@ test('the default target is 4x multisampled with a depth buffer and a stencil, t
   assert.equal(a.width, 786); assert.equal(a.height, 1704);
   assert.equal(a.samples, 4, 'four samples, the owner\'s choice (2 Dec 2026)');
   assert.ok(a.depthBuffer && a.stencilBuffer, 'the two passes of the figure need depth and stencil in the target');
-  assert.equal(a.storeMultisampledDepthBuffer, true, 'the second pass draws over the depth the first left');
+  assert.equal(a.storeMultisampledDepthBuffer, false, 'no depth of field: nothing reads the multisampled depth after a resolve (the passes draw unresolved and clear it)');
+  assert.equal(a.resolveDepthBuffer, false);
   assert.equal(p.target(gl(786, 1704)), a, 'the same size keeps the texture');
   const b = p.target(gl(1179, 2556))!;
   assert.notEqual(b, a); assert.equal(b.width, 1179); assert.equal(b.samples, 4);
@@ -136,4 +137,28 @@ test('a draw that is not the last into the figure\'s target makes no resolve, an
   assert.throws(() => drawUnresolved(rt, () => { throw new Error('x'); }));
   assert.equal(rt.samples, 4, 'even when the draw throws');
   let ran = false; drawUnresolved(null, () => { ran = true; }); assert.ok(ran, 'no target: the draw runs as it is');
+});
+
+test('with the depth of field on, the multisampled depth is stored as it was, and the depth is resolved for the blur to read', async () => {
+  const { PostDof } = await import('../src/scene/post-dof.ts');
+  const dof = new PostDof(() => true, { coarsePointer: false, hover: true, width: 1440, touchMac: false, reducedMotion: false });
+  const p = new PostAA('msaa', dof);
+  const t = p.target(gl(2160, 1350))!;
+  assert.ok(t.depthTexture, 'the blur reads a depth texture');
+  assert.equal(t.resolveDepthBuffer, true);
+  assert.equal(t.storeMultisampledDepthBuffer, true);
+  p.dispose();
+});
+
+test('resolveNow makes the one resolve of a target with samples (an empty scene, whole target) and nothing for one without', async () => {
+  const { resolveNow } = await import('../src/scene/post-aa.ts');
+  const { WebGLRenderTarget, PerspectiveCamera } = await import('three');
+  const cam = new PerspectiveCamera();
+  const seen: { objects: number; samples: number }[] = [];
+  const rt = new WebGLRenderTarget(4, 4, { samples: 4 });
+  const fake = { render: (scene: { children: unknown[] }) => { seen.push({ objects: scene.children.length, samples: rt.samples }); } };
+  resolveNow(fake, rt, cam);
+  assert.deepEqual(seen, [{ objects: 0, samples: 4 }], 'one render of nothing, with the samples on, so three blits at its end');
+  resolveNow(fake, new WebGLRenderTarget(4, 4, { samples: 0 }), cam); resolveNow(fake, null, cam);
+  assert.equal(seen.length, 1, 'no samples, no target: no draw');
 });
