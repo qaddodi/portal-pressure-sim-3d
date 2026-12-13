@@ -1,8 +1,7 @@
 // The lines this branch adds or changes (13 Dec 2026). The lint used to keep two counter files in the repo (lint-allow.json, lint-long-lines.json): every thread that lowered a count
 // edited the same file, so parallel pushes conflicted. The rule is now "a line you add or change must pass": the old hits are tolerated where they stand, and nothing is stored.
 // A line that has a good reason to break a rule carries `lint-ok <rule>: <why>` itself, on the line or on the line above.
-import { execFileSync } from 'node:child_process';
-import { baseRef, skipGit } from './frozen.mjs';
+import { forkPoint } from './fork-counts.mjs';
 
 /** Parse `git diff -U0` text into { path: Set of new line numbers }. Pure, so tests/touched-lines.test.ts pins it. */
 export function parseDiff(text) {
@@ -30,17 +29,14 @@ export function lintOk(lines, n, rule) {
  * unless `PPS_SKIP_GIT=1` (then { touched: null, skipped: true }).
  */
 export function touchedLines(root, paths = ['src'], env = process.env) {
-  const git = (...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }); } catch { return null; } };
-  const cannot = (why) => (skipGit(env) ? { touched: null, skipped: true } : { touched: null, problem: `the lines you changed could not be found (${why}); fetch it (git fetch origin claude/project-thread-ge1swr), or set PPS_SKIP_GIT=1 to skip the git checks on purpose` });
-  const base = baseRef(root);
-  if (!base) return cannot('no origin/claude/project-thread-ge1swr or origin/main to compare with');
-  const fork = (git('merge-base', base, 'HEAD') ?? '').trim();
-  if (!fork) return cannot(`no fork point with ${base} (a shallow clone?)`);
-  const diff = git('diff', '-U0', '--no-color', '--no-ext-diff', '-M', fork, '--', ...paths);
-  if (diff == null) return cannot('git diff failed');
+  const fp = forkPoint(root, env);
+  if (fp.skipped) return { touched: null, skipped: true };
+  if (fp.problem) return { touched: null, problem: fp.problem.replace('the file versions at the fork point could not be read', 'the lines you changed could not be found') };
+  const diff = fp.git('diff', '-U0', '--no-color', '--no-ext-diff', '-M', fp.fork, '--', ...paths);
+  if (diff == null) return { touched: null, problem: 'the lines you changed could not be found (git diff failed)' };
   const touched = parseDiff(diff);
-  for (const f of (git('ls-files', '-z', '--others', '--exclude-standard', '--', ...paths) ?? '').split('\0').filter(Boolean)) touched.set(f, null);   // (a new file: every line is yours)
-  return { touched, base, fork };
+  for (const f of (fp.git('ls-files', '-z', '--others', '--exclude-standard', '--', ...paths) ?? '').split('\0').filter(Boolean)) touched.set(f, null);   // (a new file: every line is yours)
+  return { touched, base: fp.base, fork: fp.fork };
 }
 
 /** Is line `n` of `path` one the branch adds or changes? A new file (null) is all added. */

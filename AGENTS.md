@@ -24,7 +24,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
   A stalled frame counts at most `MOTION_HITCH_MS` of motion, read as `f.motionDt`, never an animator's own clamp.
 - **One source of time (21 Nov).** Read time with `clock.now()`, wait with `clock.after(fn, ms, tag)` (page time, scaled, cancellable, counted in `clock.stats().timers`),
   poll with `clock.every`, cancel with `clock.cancel(id)`. `performance.now`, `setTimeout` and `setInterval` live only in `src/clock/` (`tests/one-time.test.ts`).
-  The byte-copied 2D `.js` files take injected timers; the lint's `raw-time` rule holds each to its 3 Dec count in `scripts/lint-js-baseline.json`. The audit's speed mode is `clock.setScale(n)`.
+  The byte-copied 2D `.js` files take injected timers; the lint's `raw-time` rule holds each to the hits it has at the fork point. The audit's speed mode is `clock.setScale(n)`.
 - **Per-frame DOM writes are `transform` and `opacity` only**, written by a clock system, never through React state.
 - **No card pages (owner, 28 Nov).** A slide's words, a case or a summary table's rows that do not fit their card are never paged ("1 of 2") and never scroll:
   the slide is cut into more slides, each with its own card (`SPLIT_PAGES` in `src/decks/overlay.ts`, laid on when the deck loads; the new slides are `<id>-2`, `<id>-3`; `tests/no-card-pages.test.ts`).
@@ -75,15 +75,17 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
   **A line you add or change must pass** (13 Dec): no counter files are kept. A rule in `TOUCHED_RULES` (the few that still have old hits) and `long-line` fail only on lines your branch adds or changes
   against its fork point (`scripts/touched-lines.mjs`); the old hits stand until someone touches that line. Every other rule fails on any hit. A line with a good reason says `lint-ok <rule>: <why>` itself,
   on the line or the line above. Put a long comment on its own line above the code and split a long expression. Every code file under src/ is linted, the `.js`/`.mjs`, `.copied.` and `.generated.` files too
-  (what they broke on 3 Dec is held in `scripts/lint-js-baseline.json`, only down). Each rule has a passing and a failing source in `tests/lint-rules.test.ts`.
+  (each file is held to the hits it had at the fork point). Each rule has a passing and a failing source in `tests/lint-rules.test.ts`.
   A check the lint cannot run (no git, no base branch) is a problem, never a quiet pass; `PPS_SKIP_GIT=1` skips the git checks on purpose. Prefer a lint rule to a test that greps source text.
 - **The boot entry is held to wire bytes, not to a file count** (`scripts/boot-budget.json`, `tests/boot-entry.test.ts`): `budgetKb` only comes down. `node scripts/boot-graph.mjs` lists what could leave the boot entry.
-- **Frozen allowances.** `tests/source-grep-allow.json`, `tests/pop-allow.json`, `tests/global-slow.json`, `tests/may-skip.json`, `tests/tap-size-baseline.json`,
-  `scripts/lint-css-shape.json` and `tests/budgets.json` (every ceiling a test tolerates: read with `budgets(import.meta.url)` from `tests/budgets.ts`, never declared inline;
-  `tests/budgets-not-inline.test.ts` fails on a `MAX`/`CEILING`/`CAP`/`BUDGET`/`LIMIT`/`PER_SLIDE`/`BASELINE` constant in a test file) may only go DOWN.
-  `scripts/frozen.mjs` (run by the lint) compares each with the branch this one forks from and fails any number that rose or entry that was added. Fix the cause instead
+- **Ratchets keep no number in a file** (13 Dec). A stylesheet may not gain a raw px corner or typed shadow, an off-scale space, a px size or off-ladder weight, an instrument class outside its folder or a Reduce Motion jump;
+  a `.js`, `.copied.` or `.generated.` file may not gain a rule hit; a test file may not gain a raw-source grep. Each is judged against the file's own version at the fork point with the integration branch
+  (`scripts/fork-counts.mjs`, run by the lint): nothing is stored, nothing to lower, nothing to conflict on. A new file starts clean.
+- **Frozen allowances** (what is left in a file): `tests/pop-allow.json`, `tests/global-slow.json`, `tests/may-skip.json`, `tests/tap-size-baseline.json` and `tests/budgets.json`
+  (every ceiling a test tolerates: read with `budgets(import.meta.url)` from `tests/budgets.ts`, never declared inline; `tests/budgets-not-inline.test.ts` fails on a `MAX`/`CEILING`/`CAP`/`BUDGET`/`LIMIT`/`PER_SLIDE`/`BASELINE`
+  constant in a test file) may only go DOWN. `scripts/frozen.mjs` (run by the lint) compares each with the branch this one forks from and fails any number that rose or entry that was added. Fix the cause instead
   (read assembled shader text through `tests/shader-text.ts`, check behaviour, add a lint rule, ease the node). A raise the owner has decided is one commit with the trailer
-  `Allowance-Raise: <file> <who decided, why>`. `node scripts/source-grep-ratchet.mjs --update` only lowers.
+  `Allowance-Raise: <file> <who decided, why>`.
 - **No test needs another repository.** A test reads this repo and nothing beside it (`tests/no-2d-checkout.test.ts`). A skip is a recorded event: `scripts/tests-daily.mjs` writes `skipped`
   and the names into `tests-status.json`; a skip that `tests/may-skip.json` does not allow turns the night red. `npm ci` is all a machine needs.
 - **The full suite never runs on Actions or in a push thread.** `scripts/tests-daily.mjs` (every test file, up to 3 hours) is run by the nightly, or by hand on a Mac

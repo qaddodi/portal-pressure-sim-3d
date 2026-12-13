@@ -55,17 +55,12 @@ test('tokens.css holds the one block that removes travel under Reduce Motion, an
 test('no reduced-motion block switches a fade or a colour change off: a transition is `none` or 0s only when it names travel (transform, translate, scale, rotate)', () => {
   const sheets = walk('src', /\.css$/);
   assert.ok(sheets.length > 60);
-  const allow = JSON.parse(readFileSync('scripts/lint-reduced-motion.json', 'utf8')) as Record<string, number>;
-  const { over } = judgeReducedMotion(reducedMotionCounts(sheets), allow) as { over: Array<{ path: string; count: number; allowed: number }> };
-  assert.deepEqual(over, [], over.map((o) => `${o.path}: ${o.count} > ${o.allowed}`).join('; '));
+  // (the lint holds each stylesheet to the count it had at the fork point: scripts/fork-counts.mjs)
   // the named offenders of the review are fixed, not allowed
   for (const f of ['src/ui/fade.css', 'src/ui/shell/ease.css', 'src/ui/action/action.css', 'src/ui/deck-ui.css', 'src/ui/styles/app-08-cards.css']) {
     const s = sheets.find((x) => x.path === f)!;
     assert.deepEqual(reducedMotionJumps(s.text), [], f);
-    assert.equal(allow[f], undefined, `${f} has no allowance`);
   }
-  // the allowances only name stylesheets that still hold a jump
-  for (const p of Object.keys(allow)) assert.ok(reducedMotionJumps(sheets.find((x) => x.path === p)!.text).length > 0, `${p} is clean now: lower the allowance`);
 });
 
 test('the one fade (fade.css) has no reduced-motion override, and the policy for a fade is never 0', () => {

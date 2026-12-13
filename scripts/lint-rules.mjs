@@ -95,7 +95,7 @@ export const RULES = {
    *  pieces wherever its junction table puts a take-off, so a
    *   literal `PVH_L_1` or `IVC_IS_1` says "the second piece" or "the last piece" of a vein that has one more piece the day a row is added. Name the HOST (`PVH_L`) and ask
     *  scene/anatomy/whole-pieces.ts for its pieces (piecesOf,
-   *  firstPieceOf, lastPieceOf, pieceEndingAt). The 2D app's copied tables (`.copied.`, `.generated.`) are data from before the cut: their hits today are held per file in scripts/lint-js-baseline.json (only down). */
+   *  firstPieceOf, lastPieceOf, pieceEndingAt). The 2D app's copied tables (`.copied.`, `.generated.`) are data from before the cut: their hits are held per file against the fork point (scripts/fork-counts.mjs); see legacyFile below. */
   'piece-id-literal': {
     applies: (p) => !vendored(p),
     visit: (n) => n.type === 'Literal' && typeof n.value === 'string' && NON_HOST_PIECES.has(n.value.split('~')[0]),
@@ -717,9 +717,7 @@ export function lintFiles(files) {
 }
 
 /** The files the lint once skipped (review 3 Dec, CH-01: 208 owned `.js` files and the `.copied.`/`.generated.` ones sat outside every rule, and two real rule breaks hid there). They are this app's
- *  code now and every rule applies; what they broke on the day they came in is held PER FILE in scripts/lint-js-baseline.json ({ path: { rule: count } }, frozen: scripts/frozen.mjs), so a file may not
- *  gain a hit and a new file starts clean. The rest of src is judged per rule: strict, or touched-lines (TOUCHED_RULES). */
-export const LEGACY_BASELINE = 'scripts/lint-js-baseline.json';
+ *  code now and every rule applies; what they broke on the day they came in is no longer kept in a file (13 Dec): a file may not gain a hit against its version at the fork point (scripts/fork-counts.mjs), and a new file starts clean. The rest of src is judged per rule: strict, or touched-lines (TOUCHED_RULES). */
 export const legacyFile = (p) => /\.m?jsx?$/.test(p) || /\.(copied|generated)\.|\/copied\//.test(p);
 /** Per-file counts of `hits` (and of long lines, as rule 'long-line'), for the legacy files: { path: { rule: n } }. */
 export function legacyCounts(hits, long = {}) {
@@ -734,12 +732,6 @@ export function judgeLegacy(counts, baseline) {
   for (const [p, rules] of Object.entries(counts)) for (const [r, n] of Object.entries(rules)) { const a = baseline[p]?.[r] ?? 0; if (n > a) over.push({ path: p, rule: r, count: n, allowed: a }); }
   for (const [p, rules] of Object.entries(baseline)) for (const [r, a] of Object.entries(rules)) { const n = counts[p]?.[r] ?? 0; if (n < a) under.push({ path: p, rule: r, count: n, allowed: a }); }
   return { over, under };
-}
-/** The baseline lowered to today's counts (never raised; files and rules at 0 drop out), sorted. */
-export function lowerLegacy(counts, baseline) {
-  const out = {};
-  for (const p of Object.keys(baseline).sort()) for (const [r, a] of Object.entries(baseline[p])) { const n = Math.min(a, counts[p]?.[r] ?? 0); if (n > 0) (out[p] ??= {})[r] = n; }
-  return out;
 }
 
 /** Rules whose old hits are still in the code (13 Dec 2026: counts on 5 Dec to 13 Dec were raw-time 18, layout-read 252, reduced-motion-skip 5, unsafe-cast 307, raw-button 98, raw-colour 28).
@@ -970,16 +962,6 @@ export function judgeCssShape(counts, allow) {
   for (const [p, c] of Object.entries(counts)) for (const k of CSS_SHAPE_KINDS) { const n = c[k] ?? 0, a = allow[p]?.[k] ?? 0; if (n > a) over.push({ path: p, kind: k, count: n, allowed: a }); }
   for (const [p, c] of Object.entries(allow)) for (const k of CSS_SHAPE_KINDS) { const a = c[k] ?? 0, n = counts[p]?.[k] ?? 0; if (n < a) under.push({ path: p, kind: k, count: n, allowed: a }); }
   return { over, under };
-}
-/** The allowances lowered to what stands now (a kind may only go down; a file or kind with no hit left is dropped). */
-export function lowerCssShape(counts, allow) {
-  const out = {};
-  for (const p of Object.keys(allow).sort()) {
-    const e = {};
-    for (const k of CSS_SHAPE_KINDS) { const n = Math.min(counts[p]?.[k] ?? 0, allow[p]?.[k] ?? 0); if (n) e[k] = n; }
-    if (Object.keys(e).length) out[p] = e;
-  }
-  return out;
 }
 
 /** Rule reduced-motion-jump (CSS, 3 Dec review MOT-02): under Reduce Motion a fade is not motion, so it keeps its time (a11y/motion.ts). Inside a `prefers-reduced-motion: reduce` block a transition may not be

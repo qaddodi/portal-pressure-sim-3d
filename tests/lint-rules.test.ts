@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits } from '../scripts/lint-rules.mjs';
+import { legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits } from '../scripts/lint-rules.mjs';
 
 type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
@@ -202,19 +202,10 @@ test('raw-radius and raw-shadow: a px corner and a typed shadow are caught, toke
   const files = [{ path: 'src/ui/a.css', text: '.a { border-radius: 7px; box-shadow: 0 1px 2px red; }' }, { path: 'src/ui/styles/tokens.css', text: ':root { --x: 1; } .t { border-radius: 9px; }' }, { path: 'src/ui/b.copied.css', text: '.b { border-radius: 9px; }' }, { path: 'src/ui/c.css', text: ok }];
   const counts = cssShape(files);
   assert.deepEqual(counts, { 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 1 } }, 'the token sheet, the 2D copies and clean sheets are not counted');
-  assert.deepEqual(judgeCssShape(counts, { 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 1 } }).over, [], 'the sheet as it stands is inside its allowance');
+  assert.deepEqual(judgeCssShape(counts, { 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 1 } }).over, [], 'the sheet as it stands is inside its fork-point count');
   assert.deepEqual(judgeCssShape({ 'src/ui/a.css': { 'border-radius': 2 } }, { 'src/ui/a.css': { 'border-radius': 1 } }).over.map((o: { kind: string }) => o.kind), ['border-radius'], 'a second px corner fails');
   assert.equal(judgeCssShape({ 'src/ui/new.css': { 'box-shadow': 1 } }, {}).over.length, 1, 'a sheet that is not listed has an allowance of 0');
   assert.equal(judgeCssShape({ 'src/ui/a.css': { 'border-radius': 1 } }, { 'src/ui/a.css': { 'border-radius': 3, 'box-shadow': 1 } }).under.length, 2, 'fewer is a prompt to lower the allowance');
-  assert.deepEqual(lowerCssShape({ 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 5 } }, { 'src/ui/a.css': { 'border-radius': 3, 'box-shadow': 2 }, 'src/ui/gone.css': { 'box-shadow': 1 } }), { 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 2 } }, 'lowered never raises and drops what is clean');
-});
-
-test('raw-radius and raw-shadow: no stylesheet has more than scripts/lint-css-shape.json allows', () => {
-  const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (e.name === 'engine' ? [] : walk(`${dir}/${e.name}`)) : e.name.endsWith('.css') ? [`${dir}/${e.name}`] : []);
-  const files = walk('src').map((path) => ({ path, text: readFileSync(path, 'utf8') }));
-  const allow = JSON.parse(readFileSync('scripts/lint-css-shape.json', 'utf8')) as Record<string, Record<string, number>>;
-  const { over } = judgeCssShape(cssShape(files), allow) as { over: Array<{ path: string; kind: string; count: number; allowed: number }> };
-  assert.deepEqual(over, [], `raw corners or shadows: ${over.map((o) => `${o.path} ${o.kind} ${o.count} > ${o.allowed}`).join(', ')}`);
 });
 
 test('css well-formedness: a stylesheet cut off mid-rule is caught, comments and strings with brackets are not', () => {
@@ -258,16 +249,10 @@ test('reduced-motion-jump: a fade keeps its time under Reduce Motion; only trave
   assert.equal(reducedMotionJumps(`.x{}\n\n${RM('.a { transition: none; }')}`)[0]!.line, 4, 'the line of the declaration');
 });
 
-test('reduced-motion-jump: the ratchet only goes down, and every stylesheet in src stays inside it', () => {
+test('reduced-motion-jump: a stylesheet may not have more than it had at the fork point (scripts/fork-counts.mjs)', () => {
   const j = judgeReducedMotion({ 'a.css': 2, 'b.css': 1 }, { 'a.css': 1, 'c.css': 1 });
   assert.deepEqual(j.over.map((o: { path: string }) => o.path).sort(), ['a.css', 'b.css']);
   assert.deepEqual(j.under.map((o: { path: string }) => o.path), ['c.css']);
-  const files: Array<{ path: string; text: string }> = [];
-  const walk = (dir: string): void => { for (const e of readdirSync(dir, { withFileTypes: true })) { const p = `${dir}/${e.name}`; if (e.isDirectory()) walk(p); else if (e.name.endsWith('.css')) files.push({ path: p, text: readFileSync(p, 'utf8') }); } };
-  walk('src');
-  const allow = JSON.parse(readFileSync('scripts/lint-reduced-motion.json', 'utf8'));
-  const { over } = judgeReducedMotion(reducedMotionCounts(files), allow) as { over: Array<{ path: string; count: number; allowed: number }> };
-  assert.deepEqual(over, [], `a reduced-motion block switches a fade off: ${over.map((o) => `${o.path} ${o.count} > ${o.allowed}`).join(', ')}`);
 });
 
 test('focus-ring: an outline that draws a ring is var(--focus), never --accent or a colour of its own', () => {

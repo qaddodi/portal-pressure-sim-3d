@@ -41,7 +41,7 @@ test('the trailer is read from a log: one path per line, and the reason after it
 });
 
 test('the frozen files are the grep allowance, the pop allowance and the two lists the pre-push and the nightly lean on, and every one exists and is valid JSON', () => {
-  assert.deepEqual([...FROZEN].sort(), ['scripts/boot-budget.json', 'scripts/lint-css-shape.json', 'scripts/lint-instrument-prefix.json', 'scripts/lint-js-baseline.json', 'scripts/lint-raw-space.json', 'scripts/lint-reduced-motion.json', 'tests/budgets.json', 'tests/chosen-paint-allow.json', 'tests/contrast-baseline.json', 'tests/dup-blocks-baseline.json', 'tests/global-slow.json', 'tests/important-baseline.json', 'tests/may-skip.json', 'tests/pop-allow.json', 'tests/raw-media-baseline.json', 'tests/snap-allow.json', 'tests/source-grep-allow.json', 'tests/tap-size-baseline.json', 'tests/type-in-code.json', 'tests/type-ratchet.json', 'tests/unreachable-allow.json']);
+  assert.deepEqual([...FROZEN].sort(), ['scripts/boot-budget.json', 'tests/budgets.json', 'tests/chosen-paint-allow.json', 'tests/contrast-baseline.json', 'tests/dup-blocks-baseline.json', 'tests/global-slow.json', 'tests/important-baseline.json', 'tests/may-skip.json', 'tests/pop-allow.json', 'tests/raw-media-baseline.json', 'tests/snap-allow.json', 'tests/tap-size-baseline.json', 'tests/type-in-code.json', 'tests/unreachable-allow.json']);
   for (const f of FROZEN) assert.doesNotThrow(() => JSON.parse(readFileSync(f, 'utf8')), f);
 });
 
@@ -75,5 +75,5 @@ test('on a real repository: a raise is caught against the fork point, a trailer 
 test('the lint runs the freeze and the grep ratchet, so the pre-push sees them', () => {
   const lint = readFileSync('scripts/lint.mjs', 'utf8');
   assert.ok(lint.includes("import { checkFrozen, skipGit } from './frozen.mjs'") && lint.includes('checkFrozen(root)'));
-  assert.ok(lint.includes('judgeGreps(countAll(root), readAllowance())'));
+  assert.ok(lint.includes('judgeGreps(grepsVs.now, grepsVs.then)') && lint.includes('forkContext(root)'));
 });

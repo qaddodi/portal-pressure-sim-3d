@@ -1,9 +1,9 @@
 // The three stylesheet ratchets (scripts/css-ratchets.mjs; review 3 Dec: R11 raw-space, R5 type-ladder, R4 instrument-prefix). Each has a passing and a failing source, a judge that only lets a count go down,
-// and a tree-wide check that no stylesheet is above its frozen allowance (scripts/lint-raw-space.json, tests/type-ratchet.json, scripts/lint-instrument-prefix.json).
+// and a walk that the counts see the app's stylesheets. The allowance is the sheet's own count at the fork point (scripts/fork-counts.mjs, run by the lint), not a file.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { rawSpaceOf, typeLadderOf, instrumentPrefixOf, ratchetCounts, judgeRatchet, lowerRatchet, RATCHET_FILES, INSTRUMENTS } from '../scripts/css-ratchets.mjs';
+import { rawSpaceOf, typeLadderOf, instrumentPrefixOf, ratchetCounts, judgeRatchet, RATCHET_KEYS, INSTRUMENTS } from '../scripts/css-ratchets.mjs';
 
 test('raw-space: a px padding, margin or gap off the 4px scale is counted; tokens, the scale, auto and percentages are not', () => {
   const ok = '.a { padding: var(--sp-2) var(--sp-4); margin: 0 auto; gap: 12px; padding-left: 48px; margin-top: -8px; } .b { gap: calc(var(--sp-2) + 0px); padding: 5%; margin: 0.5em; } /* padding: 7px; */ .c { top: 7px; width: 13px; }';
@@ -32,23 +32,17 @@ test('instrument-prefix: an instrument class in a sheet outside its folder is co
   assert.deepEqual(instrumentPrefixOf('.instrument-view.dop { top: 0; } .x.dop-y, .pz-tool .ab { top: 0; } .dopple, .abc, .ir2 { top: 0; }', 'src/ui/styles/app-06-plate.css'), { doppler: 2, abdomen: 1 });
 });
 
-test('the ratchets only go down: a sheet may not gain a hit, a new sheet may have none, fewer is a prompt to lower, lowering never raises', () => {
+test('the ratchets only go down: a sheet may not gain a hit against its fork-point count, a new sheet may have none', () => {
   assert.deepEqual(judgeRatchet({ 'src/a.css': 3 }, { 'src/a.css': 3 }).over, []);
   assert.equal(judgeRatchet({ 'src/a.css': 4 }, { 'src/a.css': 3 }).over.length, 1, 'a fourth fails');
   assert.equal(judgeRatchet({ 'src/new.css': 1 }, {}).over.length, 1, 'an unlisted sheet has an allowance of 0');
   assert.deepEqual(judgeRatchet({ 'src/a.css': { weight: 2, tracking: 1 } }, { 'src/a.css': { weight: 1, tracking: 1 } }).over.map((o: { kind: string }) => o.kind), ['weight'], 'per kind');
   assert.equal(judgeRatchet({ 'src/a.css': 1 }, { 'src/a.css': 3 }).under.length, 1);
-  assert.deepEqual(lowerRatchet({ 'src/a.css': 9, 'src/b.css': 1 }, { 'src/a.css': 3, 'src/b.css': 5, 'src/gone.css': 2 }), { 'src/a.css': 3, 'src/b.css': 1 });
-  assert.deepEqual(lowerRatchet({ 'src/a.css': { weight: 9 } }, { 'src/a.css': { weight: 2, tracking: 4 } }), { 'src/a.css': { weight: 2 } });
 });
 
-test('no stylesheet in src/ is above its frozen allowance for raw-space, type-ladder or instrument-prefix (the 2D sheets in styles/ and the *.copied.* sheets are judged too)', () => {
+test('the counts see the app\'s stylesheets (the 2D sheets in styles/ and the *.copied.* sheets are judged too), under the three keys the lint reads', () => {
   const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name.endsWith('.css') ? [`${dir}/${e.name}`] : []);
   const counts = ratchetCounts(walk('src').map((path) => ({ path, text: readFileSync(path, 'utf8') })));
   assert.ok(Object.keys(counts.type).length > 20, 'the walk found the stylesheets');
-  for (const k of Object.keys(RATCHET_FILES) as Array<keyof typeof RATCHET_FILES>) {
-    const allow = JSON.parse(readFileSync(RATCHET_FILES[k], 'utf8'));
-    const { over } = judgeRatchet(counts[k], allow) as { over: Array<{ path: string; kind: string; count: number; allowed: number }> };
-    assert.deepEqual(over, [], `${k}: ${over.map((o) => `${o.path} ${o.kind} ${o.count} > ${o.allowed}`).join(', ')}`);
-  }
+  assert.deepEqual([...RATCHET_KEYS].sort(), Object.keys(counts).sort());
 });

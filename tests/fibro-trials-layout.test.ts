@@ -1,5 +1,5 @@
 // FibroScan and Trials own their look (R4, docs/approved/instruments-own-look.md) and are built as the one instrument layout (R6, docs/approved/instrument-layout.md); Trials is on the type ladder
-// (R5, docs/approved/type.md). The rule is checked for every instrument that has reached it (an INSTRUMENTS entry with no allowance left in scripts/lint-instrument-prefix.json), not for one case:
+// (R5, docs/approved/type.md). The rule is checked for every instrument that has reached it (an INSTRUMENTS entry no sheet outside its folder still names: scripts/css-ratchets.mjs counts it), not for one case:
 // its folder holds one stylesheet, no other sheet in src/ names its prefix, the sheet sizes three steps from its own box (a container query on its root), states no px type and no raw space, and no
 // selector in it is deeper than two levels; a host names the box only, never its type. Node only.
 import { test } from 'node:test';
@@ -13,7 +13,7 @@ const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }
 const ALL = walk('src');
 const SHEETS = ALL.filter((p) => p.endsWith('.css'));
 const strip = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '');
-const ALLOW = JSON.parse(read('scripts/lint-instrument-prefix.json')) as Record<string, Record<string, number>>;
+const ALLOW: Record<string, Record<string, number>> = Object.fromEntries(SHEETS.map((p) => [p, instrumentPrefixOf(read(p), p) as Record<string, number>]));
 type Name = keyof typeof INSTRUMENTS;
 /** the instruments whose prefix is named by no sheet outside their folder's allowance: those that own their look */
 const DONE = (Object.keys(INSTRUMENTS) as Name[]).filter((n) => !Object.values(ALLOW).some((a) => (a[n] ?? 0) > 0));
