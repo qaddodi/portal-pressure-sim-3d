@@ -24,6 +24,7 @@ import { whatUi } from './capture-what.ts';
 import { paceUi } from './capture-pace.ts';
 import { recoverUi } from './capture-recover.ts';
 import { deliverUi } from './capture-deliver.ts';
+import { countsWords } from './capture-fast-plan.ts';
 import { progressUi, runStage } from './capture-progress-ui.ts';
 import { parseCases, whatOf } from './capture-cases-plan.ts';
 import { saveFiles } from '../../capture/save-files.ts';
@@ -198,7 +199,13 @@ export function mountAudit(mode: 'here' | 'run'): void {
       await opened.finish(res.stopped ? 'stopped' : 'finished');
       cap = res;
       bar.value = 100;
-      status.textContent = `${cap.stopped ? 'Stopped. ' : 'Done in ' + cap.secs + ' s. '}${take === 'cases' ? `${cap.shots} pictures from ${cap.cases} cases (${cap.caseStops} stops), one folder and one contact sheet a case, and a manifest.` : `${cap.shots} pictures from ${cap.decks} talks${take === 'both' ? ` and ${cap.cases} cases` : ''} (${cap.perSlide.waitMs + cap.perSlide.drawMs} ms a picture at ${cap.speed}x), one contact sheet per talk${take === 'both' ? ' and per case' : ''}.`}${cap.notes.length ? ` Notes: ${cap.notes.join('; ')}` : ''}`;
+      // (the snapshot method says where every slide went, so the figure here is the zip's own count and the report's; the walk has no such rows and says its pictures)
+      const per = `${cap.perSlide.waitMs + cap.perSlide.drawMs} ms a picture at ${cap.speed}x`, both = take === 'both';
+      const took = take === 'cases'
+        ? `${cap.shots} pictures from ${cap.cases} cases (${cap.caseStops} stops), one folder and one contact sheet a case, and a manifest.`
+        : `${cap.shots} pictures from ${cap.decks} talks${both ? ` and ${cap.cases} cases` : ''} (${per}), one contact sheet per talk${both ? ' and per case' : ''}.`;
+      const counted = cap.counts && take !== 'cases' ? ` ${countsWords(cap.counts)}` : '';
+      status.textContent = `${cap.stopped ? 'Stopped. ' : 'Done in ' + cap.secs + ' s. '}${took}${counted}${cap.notes.length ? ` Notes: ${cap.notes.join('; ')}` : ''}`;
       saveRow.hidden = false;
       deliver.offer(opened, zipName, at, () => { void opened.saved(); });
     } catch (e) {

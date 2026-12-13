@@ -25,6 +25,7 @@ import type { CaptureDetail } from './capture-progress.ts';
 import { zipBlob, type ZipFile } from '../../capture/zip.ts';
 import { feedbackBuild, commitOf } from '../../../boot/release.ts';
 import type { CapturePace } from './capture-pace.ts';
+import type { PictureCounts } from './capture-fast-plan.ts';
 import { standing, cardIds, reopenQuestion } from './capture-choices.ts';
 
 export interface AllUi {
@@ -51,7 +52,23 @@ export interface AllUi {
    *  the result then holds only the files not handed up, and no zip */
   release?: boolean;
   /** leave the talk open on this stop at the end (the talk the person was in); default the talk is left */ restore?: number }
-export interface AllResult { /** every file of the zip (name and bytes), for a page that joins several runs */ files: ZipFile[]; /** wall seconds for the whole run, and per slide: waiting for the slide to be still, drawing it */ secs: number; perSlide: { waitMs: number; drawMs: number }; speed: number; zip: Blob; zipName: string; collages: { name: string; blob: Blob }[]; shots: number; decks: number; stopped: boolean; notes: string[] }
+export interface AllResult {
+  /** every file of the zip (name and bytes), for a page that joins several runs */
+  files: ZipFile[];
+  /** wall seconds for the whole run, and per slide: waiting for the slide to be still, drawing it */
+  secs: number;
+  perSlide: { waitMs: number; drawMs: number };
+  speed: number;
+  zip: Blob;
+  zipName: string;
+  collages: { name: string; blob: Blob }[];
+  shots: number;
+  /** the snapshot method's own count of where every slide went (capture-fast-plan.ts pictureCounts); the walk has none */
+  counts?: PictureCounts;
+  decks: number;
+  stopped: boolean;
+  notes: string[];
+}
 
 /** The talk NAMED is open and showing a card. (Not just "a talk": the one before is still open while the next loads, and its stops and cards passed the old check: capture 2c00c0ce took Circuit 2 with the gastric varices title and the circuit outline's picture.) */
 const talkUp = (id: string) => talkId() === id && useUi.getState().stops.length > 0 && !!document.querySelector('.dk-card[data-phase="in"]');

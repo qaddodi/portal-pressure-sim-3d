@@ -49,7 +49,7 @@ export async function runCapture(ui: RunUi): Promise<RunResult> {
     perSlide: first?.perSlide ?? { waitMs: c.shots ? Math.round((c.secs * 1000) / c.shots) : 0, drawMs: 0 }, speed: c.speed,
     zip: ui.release ? new Blob([]) : zipBlob(files, at), zipName: first ? first.zipName.replace(/\.zip$/, '-and-cases.zip') : c.zipName,
     collages: [...(first?.collages ?? []), ...c.collages], shots: (first?.shots ?? 0) + c.shots, decks: first?.decks ?? 0,
-    stopped: c.stopped, notes: [...(first?.notes ?? []), ...c.notes], caseStops: c.stops, cases: c.cases,
+    ...(first?.counts ? { counts: first.counts } : {}), stopped: c.stopped, notes: [...(first?.notes ?? []), ...c.notes], caseStops: c.stops, cases: c.cases,
   };
 }
 
