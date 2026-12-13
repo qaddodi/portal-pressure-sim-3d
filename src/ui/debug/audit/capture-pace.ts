@@ -1,5 +1,6 @@
-// The two opt-in speed options of the static capture, as one setting: "Skip tucked views" (`&panels=expanded`) and "Fast quiet (experimental)" (`&quiet=stable`).
-// Both are off unless asked for. The panel's two tick boxes (?audit and ?audit=here) and the address carry the same setting; the page that takes the pictures reads it from
+// The opt-in speed option of the static capture, as one setting: "Skip tucked views" (`&panels=expanded`), off unless asked for.
+// (The "Fast quiet" box is gone, 13 Dec: the last wait is event-driven for every static capture, host.ts `quiet`; `&quiet=timer` brings the timed 24 ms hold back.)
+// The panel's tick box (?audit and ?audit=here) and the address carry the same setting; the page that takes the pictures reads it from
 // `AllUi.pace` (the panel's choice, ?audit=here) or from its own address (a capture frame, whose address the outer panel built with `paceQuery`).
 import { flagValue, searchNow } from '../flags.ts';
 import { ensureCaptureStyle } from './capture-style.ts';
@@ -7,25 +8,21 @@ import { ensureCaptureStyle } from './capture-style.ts';
 export interface CapturePace {
   /** only the expanded view of a slide with two on a phone or tablet; a phone's sideways teaching and instrument views are both kept (`&panels=expanded`) */
   skipTucked: boolean;
-  /** the final quiet timer is skipped when the layout converged and the page is idle (`&quiet=stable`) */
-  fastQuiet: boolean;
 }
 
-export const PACE_OFF: CapturePace = Object.freeze({ skipTucked: false, fastQuiet: false });
+export const PACE_OFF: CapturePace = Object.freeze({ skipTucked: false });
 
 /** The setting an address asks for. */
 export const paceOfAddress = (search = searchNow()): CapturePace => ({
-  skipTucked: flagValue('panels', search) === 'expanded', fastQuiet: flagValue('quiet', search) === 'stable',
+  skipTucked: flagValue('panels', search) === 'expanded',
 });
 
 /** The flags of a setting, for the address of a capture frame (empty when both are off). */
-export const paceQuery = (p: CapturePace): string => `${p.skipTucked ? '&panels=expanded' : ''}${p.fastQuiet ? '&quiet=stable' : ''}`;
+export const paceQuery = (p: CapturePace): string => p.skipTucked ? '&panels=expanded' : '';
 
 const ROWS: readonly { key: keyof CapturePace; label: string; hint: string }[] = [
   { key: 'skipTucked', label: 'Skip tucked views',
     hint: 'A phone or tablet slide with two views is taken once, expanded. Not a full baseline: the README says so.' },
-  { key: 'fastQuiet', label: 'Fast quiet (experimental)',
-    hint: 'Skips the last wait when the page is idle and its layout has not moved. Compare with a normal run before trusting the pictures.' },
 ];
 
 /** Two tick boxes, both off unless the address asked for them. `read()` is the setting when Capture is pressed.
