@@ -395,8 +395,15 @@ export const FIGURES = {
   },
   "flow.lt-15-cms": {
     text: "<15 cm/s", value: 15, unit: "cm/s",
-    means: "Read in the talks as: “He has CSPH, with a portal pressure of {pv}. Slow portal vein flow, especially <15 cm/s, raises the risk of PVT, and an elevated INR does”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
+    means: "A portal vein velocity under 15 cm/s in cirrhosis marks a high-risk group for later portal vein thrombosis (hazard ratio 6.00, 95% CI 2.20 to 16.40).",
+    source: {
+      doc: "Stine, Liver Int 2018", ref: "matched case-control study, 50 pairs, PMID 28632958",
+      quote: "PV velocity <15 cm/s had a highly significant association with future PVT (HR 6.00, 95% CI 2.20-16.40, P=<.001).",
+    },
+    note: 'Read from the PubMed abstract 13 Dec 2026 (the full text was not read). '
+      + 'Baseline velocity was 16.9 cm/s in the patients who went on to PVT and 25.0 in those who did not; '
+      + 'the <15 cut-off had the greatest predictive value (c-statistic 0.77). '
+      + 'Zocco 2009 (PMID 19464747) also found reduced velocity the only independent predictor but its abstract gives no cut-off.',
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<15 cm/s(?![\\w/])"],
