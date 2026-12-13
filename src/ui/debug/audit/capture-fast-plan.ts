@@ -307,9 +307,14 @@ async function takeChoices<S>(it: FastItem, ticket: Ticket, d: FastDeps<S>, seen
   }
   // (put back, with no picture: a toggle pressed on stays on for the next beat otherwise)
   if (pressedAny && !lost && d.api.act) {
+    const r0 = d.now();
     try { await d.api.act(cur, hooks.restore(list0)); } catch (e) {
-      d.note?.(`${it.deckTitle} ${it.n}: the controls could not be put back after the choices (${codeOf(e)}: ${messageOf(e).split(' | ')[0]})`);
+      // (what the page was doing when it gave up: the last lines of its log say which wait it was in)
+      d.note?.(`${it.deckTitle} ${it.n}: the controls could not be put back after the choices (${codeOf(e)}: ${messageOf(e).split(' | ')[0]}) | ${d.api.trace().slice(-5).join(' | ')}`);
     }
+    // (the time of putting back is no picture's own, and 4 x 30 s of it was 122 s of a 200 s run that no row showed, 13 Dec: it is put on the slide's last picture, in its total and in a column)
+    const last = out[out.length - 1];
+    if (last) { const ms = r1(d.now() - r0); last.phases = { ...last.phases, restore: ms }; last.totalMs = r1(last.totalMs + ms); }
   }
   return out;
 }
@@ -436,6 +441,8 @@ export const COLUMNS: readonly { name: string; get: (r: FastRow) => number | str
   { name: 'setup_ms', get: (r) => r.prepareMs, ms: true },
   { name: 'reset_ms', get: PH('reset'), ms: true }, { name: 'model_ms', get: PH('model'), ms: true }, { name: 'ui_ms', get: PH('ui'), ms: true },
   { name: 'settle_ms', get: PH('settle'), ms: true }, { name: 'commit_ms', get: PH('commit'), ms: true }, { name: 'quiet_ms', get: PH('quiet'), ms: true },
+  // (putting the slide's controls back after its choice pictures, on the slide's last picture: not a phase of any request)
+  { name: 'restore_ms', get: PH('restore'), ms: true },
   // (the parts of the model and settle phases, `model_pin_ms` and the rest: where the setup's time went, in the order the host runs them)
   ...LAP_COLUMNS.map((n) => ({ name: `${n.replace('.', '_')}_ms`, get: PH(n), ms: true })),
   { name: 'label_solve_ms', get: FR('label_solve'), ms: true }, { name: 'label_layer_ms', get: FR('label_layer'), ms: true },

@@ -10,21 +10,15 @@ import { clock } from '../../clock/frame.ts';
 import type { ToWorker } from '../../engine/hales/host/protocol.d.ts';
 import { afterReal, note, whenTags, lap } from './host-lib.ts';
 import { SnapshotError } from './types.ts';
+import { createPinState, UNPINS, AFTER } from './pin-state.ts';
 import type { Req } from './coordinator.ts';
 
-/** What the page sent that leaves the live model somewhere other than one saved state: a new patient, new settings, an action, days, a step or a settle. */
-const UNPINS = new Set<ToWorker['type']>(['init', 'preset', 'reset', 'setParams', 'action', 'advance', 'lapse', 'lapseFast', 'step', 'settle', 'preroll']);
-/** What changes the model after the saved state and must be sent again after it is put back (a slide that turns the breath off as it begins). */
-const AFTER = new Set<ToWorker['type']>(['breath']);
-
-type Snap = { t?: number } & Record<string, unknown>;
-let saved: Snap | null = null;
-/** The saved state last put back (pinModel): while the page has sent no other, the model is still pinned at it. */
-let pinned: Snap | null = null;
-/** The page has eased to a saved state since the last pin (a beat's own state), or never pinned one: put back again. */
-export const pinStale = (): boolean => saved !== pinned;
+// (what is saved, what is pinned and whether the page has moved the model since: pin-state.ts)
+const pin = createPinState();
+/** The page has eased to a saved state since the last pin (a beat's own state), moved the model with a morph, or never pinned one: put back again. */
+export const pinStale = (): boolean => pin.stale();
 /** The saved state the page last eased to (a new one is a new slide's own moment): a change of it across a write says the page has sent its state for the model. */
-export const savedState = (): unknown => saved;
+export const savedState = (): unknown => pin.saved;
 let after: ToWorker[] = [];
 /** What the page sent that set or dropped the saved state, newest last (the log says it at each pin: which message the moment came from). */
 const sent: string[] = [];
@@ -42,13 +36,12 @@ export function tapEngine(): void {
   tapped = c;
   const send = c.send.bind(c);
   c.send = (m: ToWorker): void => {
-    if (m.type === 'morph' || m.type === 'restore') {
-      saved = (m as { snap: Snap }).snap; after = []; moves++;
-      sent.push(`${m.type} ${String((m as { ms?: number }).ms ?? '')} at ${Math.round(clock.nowReal())}`);
+    if (pin.sent(m as { type: ToWorker['type']; snap?: unknown; running?: boolean })) {
+      moves++;
+      if (m.type === 'morph' || m.type === 'restore') { after = []; sent.push(`${m.type} ${String((m as { ms?: number }).ms ?? '')} at ${Math.round(clock.nowReal())}`); }
+      else if (AFTER.has(m.type)) after.push(m);
+      else if (UNPINS.has(m.type)) { after = []; sent.push(`${m.type} at ${Math.round(clock.nowReal())}`); }
     }
-    else if (UNPINS.has(m.type)) { saved = null; after = []; moves++; sent.push(`${m.type} at ${Math.round(clock.nowReal())}`); }
-    else if (AFTER.has(m.type)) { after.push(m); moves++; }
-    else if (m.type === 'run' && (m as { running?: boolean }).running) moves++;
     send(m);
   };
 }
@@ -57,7 +50,7 @@ export function tapEngine(): void {
  *  the moment is then the one the pause found, and the record says so). */
 export async function pinModel(r: Req): Promise<string> {
   tapEngine();
-  const snap = saved;
+  const snap = pin.saved;
   if (!snap || !Number.isFinite(snap.t)) { note('model moment: no saved state to put back (the moment is where the pause found it)'); return ''; }
   const c = engine();
   // (sent past the tap: putting the same state back is not a move of the model)
@@ -93,7 +86,7 @@ export async function pinModel(r: Req): Promise<string> {
   lap('model.pin_frame', tp);
   if (!r.live()) return '';
   if (!ready()) throw new SnapshotError('pin-unconfirmed', 'model', `No new paused live frame confirmed the restore at t=${t}`);
-  pinned = snap;
+  pin.pin(snap);
   note(`model moment: the slide's saved state put back, paused at t=${t.toFixed(3)} s`);
   return `pinned at ${t.toFixed(3)} s`;
 }

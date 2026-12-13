@@ -214,3 +214,17 @@ test('a press whose answer does not match the authored one keeps its picture as 
   assert.match(notes.join('\n'), /AUDIT FAILURE after pressing "c"/);
   assert.equal(out.rows.filter((r) => r.status === 'taken').length, 3);
 });
+
+test('the time of putting the controls back is on the slide\'s last picture: in its total and its restore column (a restore that took 30 s once showed in no row)', async () => {
+  const p = page(), taken: string[] = [];
+  let clock = 0;
+  const api = { ...p.api, async act(_tk: Ticket, step: (r: Req) => Promise<void>) { await step(req); clock += 30000; } };
+  const out = await runFast([plan()[0]!], deps(p, taken, { api, now: () => { clock += 10; return clock; } }));
+  const last = out.rows[out.rows.length - 1]!, first = out.rows[0]!;
+  assert.ok((last.phases.restore ?? 0) >= 30000, `the last picture carries the restore: ${last.phases.restore}`);
+  assert.ok(last.totalMs >= 30000);
+  assert.equal(first.phases.restore, undefined, 'the slide\'s own row does not');
+  const csv = timingCsv(out.rows).trimEnd().split('\n'), col = COLUMNS.findIndex((c) => c.name === 'restore_ms');
+  assert.ok(col > 0);
+  assert.ok(Number(csv.at(-1)!.split(',')[col]) >= 30000);
+});
