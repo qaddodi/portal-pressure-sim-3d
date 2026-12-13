@@ -8,6 +8,7 @@ import { CHOICE_SEL, CHOICE_ON_SEL, CHOICE_ROOTS, pressable, choiceName } from '
 import { useInteract } from '../../deck/interact-state.ts';
 import { useUi } from '../../ui-store.ts';
 import { wasRight } from '../../../decks/interact.ts';
+import { judgeFeedback, type FeedbackRead } from './answer-judge.ts';
 import type { ChoiceRef } from './capture-fast-plan.ts';
 export type { ChoiceRef };
 
@@ -57,18 +58,19 @@ export function optionOf(el: Element): { index: number } | null {
 /** The room has committed to this option and the card has taken it in: the store holds it, the card says it is done and prints the feedback line. */
 export const answerTaken = (index: number): boolean => {
   const s = useInteract.getState();
-  return s.committed && s.answer === index && !!document.querySelector('.pz-int[data-done] .pz-int-said p');
+  return s.committed && s.answer === index && !!document.querySelector('.pz-int[data-done] .pz-int-said .pz-int-fb[data-on] .pz-int-p');
 };
-/** What is wrong with the feedback the card shows for option `index`, against what the slide authored (`right: true`): '' when it agrees. The card says "Right." and "Not quite." in its first line
- *  and carries `data-right`; both must be the authored answer. */
+/** What the card shows for the answer taken: how many feedback blocks it holds, what that block says (`data-right`), and the first line of the chosen option's own cell. */
+export function readFeedback(): FeedbackRead | null {
+  const blocks = document.querySelectorAll('.pz-int[data-done] .pz-int-said'), card = blocks[0];
+  if (!card) return null;
+  // (the chosen option's own cell, not the first line of the block: the others stand in it as quiet sizers, and the first of them is option 1's)
+  const line = card.querySelector('.pz-int-fb[data-on] .pz-int-p')?.textContent ?? '';
+  return { blocks: blocks.length, said: card.getAttribute('data-right'), line };
+}
+/** What is wrong with the feedback the card shows for option `index`, against what the slide authored (answer-judge.ts judgeFeedback): '' when it agrees. */
 export function feedbackProblem(index: number): string {
   const u = useUi.getState(), stop = u.stops[u.pos.stop], c = stop && stop.kind === 'slide' ? stop.slide.interact?.commit : undefined;
   if (!c || c.kind !== 'choose') return '';
-  const opt = c.options[index], want = wasRight(c, index), card = document.querySelector('.pz-int[data-done] .pz-int-said');
-  if (!opt || !card) return `the card shows no feedback for option ${index + 1}`;
-  const said = card.getAttribute('data-right'), line = card.querySelector('.pz-int-p')?.textContent ?? '';
-  if (said !== String(want)) return `option ${index + 1} "${opt.text}" is ${want ? 'right' : 'wrong'} as authored, the card says ${said === 'true' ? 'right' : 'wrong'}`;
-  if (!line.startsWith(want ? 'Right.' : 'Not quite.')) return `option ${index + 1} "${opt.text}" is ${want ? 'right' : 'wrong'} as authored, its feedback line reads "${line.slice(0, 40)}"`;
-  if (!line.includes(opt.why)) return `option ${index + 1} "${opt.text}": the card's feedback is not the authored explanation of that option`;
-  return '';
+  return judgeFeedback({ options: c.options.map((o, k) => ({ text: o.text, why: o.why, right: wasRight(c, k) })) }, index, readFeedback());
 }

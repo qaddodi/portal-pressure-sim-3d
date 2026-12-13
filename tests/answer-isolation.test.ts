@@ -45,6 +45,7 @@ async function play(again: boolean): Promise<{ bad: string[]; questions: number;
     const { useInteract } = await server.ssrLoadModule('/src/ui/deck/interact-state.ts');
     const { reopenQuestion } = await server.ssrLoadModule('/src/ui/debug/audit/capture-choices.ts');
     const { wasRight } = await server.ssrLoadModule('/src/decks/interact.ts');
+    const { judgeFeedback } = await server.ssrLoadModule('/src/ui/debug/audit/answer-judge.ts');
     const { stopsOf } = await server.ssrLoadModule('/src/ui/deck/presenter-machine.ts');
     const bad: string[] = [], asked = new Set<string>();
     let questions = 0, pressed = 0;
@@ -80,6 +81,11 @@ async function play(again: boolean): Promise<{ bad: string[]; questions: number;
             const where = `${key} ${order}, option ${k + 1} "${o.text}"`;
             if (opts.filter(Boolean).length !== 1 || !opts[k]) bad.push(`${where}: the card does not show option ${k + 1} as the one chosen (${opts.map((x) => (x ? 1 : 0)).join('')})`);
             if (!said) { bad.push(`${where}: no feedback on the card`); continue; }
+            // (the audit's own judge, on what the page reads back: one `pz-int-said` block, its data-right, and the chosen option's own cell. 9ccf7294 read the first of many blocks and failed 150 right answers)
+            const cell = card.match(/class="pz-int-fb"[^>]*data-on=""[^>]*>\s*<p class="pz-int-p">(.*?)<\/p>/s);
+            const read = { blocks: (card.match(/class="pz-int-said"/g) ?? []).length, said: said[1], line: cell ? strip(cell[1]!) : '' };
+            const problem = judgeFeedback({ options: c.options.map((x: { text: string; why: string }, j: number) => ({ text: x.text, why: unescape(x.why), right: wasRight(c, j) })) }, k, read);
+            if (problem) bad.push(`${where}: the audit's judge says "${problem}"`);
             if (said[1] !== String(want)) bad.push(`${where}: authored ${want ? 'right' : 'wrong'}, the card says ${said[1] === 'true' ? 'right' : 'wrong'}`);
             if (!line.startsWith(want ? 'Right.' : 'Not quite.')) bad.push(`${where}: authored ${want ? 'right' : 'wrong'}, the feedback line reads "${line.slice(0, 30)}"`);
             if (!line.includes(unescape(o.why).slice(0, 40))) bad.push(`${where}: the feedback is not that option's own reason ("${line.slice(0, 60)}")`);
