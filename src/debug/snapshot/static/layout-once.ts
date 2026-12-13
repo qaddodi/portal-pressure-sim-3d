@@ -41,7 +41,7 @@ const oneFrame = (r: Req, tag: string): Promise<void> => new Promise((ok) => {
 /** The layout solve of a slide's cards and names: the names' placement made whole, the chrome's claims read at once, passes repeated to a fixed point (at most LAYOUT_MAX_PASSES).
  *  Resolves with the passes taken (frames of the page, not of the figure) and the real ms it took; says in the request's log what moved. Throws nothing: a layout that did not settle
  *  is reported by `converged`, and the host's own checks (stale chips, names still changing) still run after it. */
-export async function solveLayoutOnce(r: Req): Promise<{ frames: number; ms: number; converged: boolean; why: string }> {
+export async function solveLayoutOnce(r: Req): Promise<{ frames: number; ms: number; converged: boolean; why: string; reading: string }> {
   const t0 = clock.nowReal();
   // (no person sees this page: the names are solved whole and come in at once, as the covered look does behind the loading cover; put back when the request ends)
   setCoveredLook(true); setLabelsShare(600000);
@@ -64,5 +64,5 @@ export async function solveLayoutOnce(r: Req): Promise<{ frames: number; ms: num
   });
   const ms = Math.round(clock.nowReal() - t0);
   note(`layout once: ${res.converged ? 'fixed point' : `not a fixed point (${res.why})`} in ${res.steps} pass(es), ${ms} ms; walls ${readUiWalls().length}`);
-  return { frames: res.steps, ms, converged: res.converged, why: res.why };
+  return { frames: res.steps, ms, converged: res.converged, why: res.why, reading: res.reading };
 }
