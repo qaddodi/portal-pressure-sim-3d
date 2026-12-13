@@ -184,7 +184,9 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   try {
     // (the live view is not drawn from here on, not even while the first talk opens: only each picture's own draw)
     clock.setDrawing(false);
-    if (items.length) await api.warm?.([...new Set(items.map((i) => i.deck))], items[0]!.deck);
+    // (what the opening of the run took, by part: it was 5.5 s in the 13 Dec run of 0f1fdb44 with nothing said of where)
+    const warmSaid = items.length ? await api.warm?.([...new Set(items.map((i) => i.deck))], items[0]!.deck, new Set(items.map((i) => `${i.deck}/${i.slideId}`))) : undefined;
+    if (warmSaid) notes.push(`The run's opening (open_first_talk): ${warmSaid}.`);
     t = lap('open_first_talk', t);
     const slides0 = t;
     for (const d of plan) {
@@ -268,9 +270,8 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
       // (the pictures this talk took beyond its plan, the second views: the progress total and the count done both carry them from here)
       // (the progress counts the slide's pictures; a choice picture is a part of the slide's own step)
       const slideRows = res.rows.filter((r) => !r.choice).length;
-      // (the talk's pictures are all encoded now: a choice picture that is the same bytes as another picture of its slide is a press that did nothing, and is a failure of the audit)
-      await Promise.all(encoding);
-      notes.push(...markIdentical(res.rows, (f) => hashes.get(f)));
+      // (a choice picture that is the same bytes as another picture of its slide is a press that did nothing, and a failure of the audit: judged once at the run's end, when every picture
+      //  is encoded. The loop never waits for the encoders here: 140 to 300 ms at each of a run's talk boundaries, 1.8 s in the 13 Dec run of b7c816d2)
       rows.push(...res.rows); liveRows.length = 0; extraSeen += Math.max(0, slideRows - mine.length); done += Math.max(mine.length, slideRows); talksDone++;
       for (const r of res.rows) {
         if (r.status === 'skipped') notes.push(`${d.title} ${r.stop + 1}.${r.beat + 1}: not taken (${r.code}): ${r.note}`);
@@ -301,12 +302,13 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     say('Writing the files…');
     await behind;
     await Promise.all(encoding);
+    notes.push(...markIdentical(rows, (f) => hashes.get(f)));
     t = lap('contact_sheets_and_files', t);
   } finally {
     stopPhasePoll(); watch.stop();
     // (the screen is the app again: the talk left or put back, the drawing allowed, one frame asked for, the clock's ledger as it was)
     clock.setLedger(prevLedger);
-    if (useStatic) { setStaticLayout(false); setStaticApply(false); setCaptureStill(false); setModelBank(false); pools?.page.release(); }
+    if (useStatic) { setStaticLayout(false); setStaticApply(false); setCaptureStill(false); setModelBank(false); pools?.page.release(); pools?.alt.release(); }
     // (the renderer kept the pictures' pixel ratio for the whole batch: back at the one it rests at, once)
     figureShot.release();
     useUi.getState().setDocked(false);   // (the phone's second view is a request's own: the cards are put back)

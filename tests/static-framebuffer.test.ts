@@ -52,3 +52,15 @@ test('the page canvas pool: a batch of slides at the viewport size allocates one
   pools.page.release();
   assert.deepEqual([first.width, first.height], [0, 0]);
 });
+
+test('the shots take two page canvases in turn: a batch allocates two, never one per picture, and the second is dropped on release', () => {
+  let made = 0;
+  const pools = createShotPools(fixedShotSize(1440, 900, 2), () => { made++; return { width: 0, height: 0 } as unknown as HTMLCanvasElement; });
+  const size = pageSizeOf(2880, 1800, pools.size);
+  const a = pools.page.get(size) as unknown, b = pools.alt.get(size) as unknown;
+  assert.notEqual(a, b);
+  for (let i = 0; i < 50; i++) { assert.equal(pools.page.get(size) as unknown, a); assert.equal(pools.alt.get(size) as unknown, b); }
+  assert.equal(made, 2);
+  pools.alt.release();
+  assert.equal((b as { width: number }).width, 0);
+});
