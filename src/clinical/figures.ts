@@ -402,7 +402,8 @@ export const FIGURES = {
     },
     note: 'Read from the PubMed abstract 13 Dec 2026 (the full text was not read). '
       + 'Baseline velocity was 16.9 cm/s in the patients who went on to PVT and 25.0 in those who did not; '
-      + 'the <15 cut-off had the greatest predictive value (c-statistic 0.77). Zocco 2009 (PMID 19464747) also found reduced velocity the only independent predictor but its abstract gives no cut-off.',
+      + 'the <15 cut-off had the greatest predictive value (c-statistic 0.77). '
+      + 'Zocco 2009 (PMID 19464747) also found reduced velocity the only independent predictor but its abstract gives no cut-off.',
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<15 cm/s(?![\\w/])"],
