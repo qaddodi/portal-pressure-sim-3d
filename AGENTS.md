@@ -29,12 +29,14 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 - **No card pages (owner, 28 Nov).** A slide's words, a case or a summary table's rows that do not fit their card are never paged ("1 of 2") and never scroll:
   the slide is cut into more slides, each with its own card (`SPLIT_PAGES` in `src/decks/overlay.ts`, laid on when the deck loads; the new slides are `<id>-2`, `<id>-3`; `tests/no-card-pages.test.ts`).
   `node scripts/paging-probe.mjs <size>` (a no-GPU headless walk, needs the owner's OK) lists the slides that still page or scroll on a screen size; add each to the table.
-- **The engine copy is never edited.** `src/engine/hales/` (core, portal and the host with its typed protocol) comes from `npm run sync:engine` (pinned commits in `src/engine/PINNED.json`).
-  Fix the engine in `qaddodi/hales-engine`, then re-sync. `scripts/sync-engine.mjs` refuses a pin that is not on the engine's `origin/main`: fast-forward main to it first,
-  or pass `--allow-unmerged` while a fix is in flight and merge it before the work is called done.
+- **The engine copy is never edited.** `src/engine/hales/` (core, portal and the host with its typed protocol) comes from the engine repo (pinned commit in `src/engine/PINNED.json`).
+  Fix the engine in `qaddodi/hales-engine`, then move the pin with ONE command: `npm run repin -- --engine-ref <commit>` (`--allow-unmerged` while a fix is in flight, merged before the work is called done;
+  `scripts/sync-engine.mjs` refuses a pin that is not on the engine's `origin/main`). It syncs, makes again every file the pin feeds, and prints the engine commits and golden readings the move changed.
+- **Everything the pin feeds is listed and stamped (13 Dec).** `scripts/pin-derived.mjs` lists each family (departures `*-3d.json`, csph fingerprint, case numbers, histories, tutorial, action fresh frames);
+  each generator writes the engine commit it was made at (`tests/fixtures/pin-stamps.json`, or its own stamp), `npm run repin -- --check` lists the stale ones, and `tests/pin-stamps.test.ts` fails while one is stale.
+  A new `scripts/gen-*.mjs` must go in `DERIVED` (and stamp itself) or in `NOT_PIN_DERIVED` with the reason. Never edit a stamp.
 - **Numbers match the recorded baseline.** The 2D app is retired; the recorded numbers (`tests/fixtures/*-numbers*.json`, `tests/engine-numbers.test.ts`) are this app's own baseline.
-  When the engine deliberately moves on, record the new numbers from the engine with `npm run gen:departures` (every deck, every slide; `tests/engine-departures.ts`), never by hand.
-  **A pin move (`npm run sync:engine`) re-records them in the same commit**; `tests/engine-departures.test.ts` fails until it does.
+  When the engine deliberately moves on they are recorded from the engine by `repin` (every deck, every slide; `tests/engine-departures.ts`), never by hand; `tests/engine-departures.test.ts` fails until they are.
 - **A clinical number is typed once (`docs/clinical-facts.md`).** Every dose, duration, threshold and definition lives in `src/clinical/facts.ts` with its source statement
   and is read with `{fact:key}` in a deck's words, say lines and About, or `factText('key')` in code. `tests/clinical-facts.test.ts` fails when a fact's typed form appears outside the table,
   or when any other clinical quantity (a trial result, a case value, a model output) is typed on a surface that carries clinical words without being in the pinned
