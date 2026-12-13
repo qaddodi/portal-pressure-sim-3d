@@ -11,11 +11,5 @@
   "why": "The paper-card render test dies in InteractControls (a store read answers undefined under the test's own module graph); red at the integration branch tip on 13 Dec before this push's change (checked with the change stashed), not yet traced.",
   "since": "2026-12-13",
   "expires": "2026-12-20"
- },
- "tests/notes-no-repeats.test.ts": {
-  "owner": "Fix clinical and number mismatches on slides (thread)",
-  "why": "Prehepatic 8 says 25 cm/s in the key line and again in the background since de924e645 (the Stine 2018 source); red at the integration branch tip on 13 Dec before the notes-wrap push, which changes no deck words.",
-  "since": "2026-12-13",
-  "expires": "2026-12-20"
  }
 }
