@@ -8,6 +8,9 @@ export interface FixedPointOpts {
   calm?: number;
   /** A reason the reading cannot be called still even when it is equal to the last (a placement still running, a stale chip): '' when none. */
   why?: (reading: string) => string;
+  /** The layout as it read before the first step: the first reading that equals it is calm already (one frame confirms a layout the step left as it stood, not two).
+   *  Absent: the first step has nothing to equal. */
+  seed?: string;
 }
 export interface FixedPointResult {
   /** Steps taken. */
@@ -24,10 +27,11 @@ export interface FixedPointResult {
 /** Takes `step` (which returns a reading of the layout after it) until `calm` readings in a row are equal and `why` has nothing to say, at most `max` times. */
 export async function fixedPoint(step: (i: number) => Promise<string> | string, o: FixedPointOpts): Promise<FixedPointResult> {
   const calmNeed = Math.max(1, o.calm ?? 2), readings: string[] = [];
-  let run = 0, why = '';
+  let run = 0, why = '', last = o.seed;
   for (let i = 0; i < o.max; i++) {
     const reading = await step(i);
-    run = readings.length && readings[readings.length - 1] === reading ? run + 1 : 0;
+    run = last !== undefined && last === reading ? run + 1 : 0;
+    last = reading;
     readings.push(reading);
     why = o.why?.(reading) ?? '';
     // (a reading equal to the one before it is the first calm one; `calm` of them in all)
