@@ -9,7 +9,7 @@ import { EDGES, NODES, dopplerK, tiedOff } from '../../engine/hales/portal/topol
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
 import { STATION_VESSEL, judgeFlow, dopplerVel } from '../lenses/vel-normal.copied.js';
 import { oxygenSat, type OxygenResult } from '../lenses/blood-model.ts';
-import { labelUnit } from './unit-rule.ts';
+import { labelUnit, LENS_UNIT, changeUnit } from './unit-rule.ts';
 
 type Edge = { id: string; from: string; to: string; kind: string };
 // (a station reads the vessels the figure draws at it, the arterial plexus collapsed: the hepatic artery meets the Sinusoids station, engine/vessel-data.ts;
@@ -182,9 +182,9 @@ export class StationExtras {
       return { ...NO_EXTRAS, unit: sayOf('mmHg'), delta, up };
     }
     const Q = env.f.Qf ?? env.f.Q;
-    if (lens === 'drop') { const v = dropAt(id, env.f, env.veinShown); return { ...NO_EXTRAS, lens: 'drop', number: Number.isFinite(v) ? fmt1(v) : '—', unit: sayOf('mmHg') }; }
-    if (lens === 'delta') return { ...NO_EXTRAS, lens: 'delta', number: fmtChange(changeAt(id, P, env)), unit: sayOf('mmHg') };   // (the change is the number: no badge beside it)
-    if (lens === 'heat') { const v = heatAt(id, P, env); return { ...NO_EXTRAS, lens: 'heat', number: Number.isFinite(v) ? fmt1(v) : '—', unit: sayOf('mmHg') }; }
+    if (lens === 'drop') { const v = dropAt(id, env.f, env.veinShown); return { ...NO_EXTRAS, lens: 'drop', number: Number.isFinite(v) ? fmt1(v) : '—', unit: sayOf(LENS_UNIT.drop) }; }
+    if (lens === 'delta') return { ...NO_EXTRAS, lens: 'delta', number: fmtChange(changeAt(id, P, env)), unit: sayOf(changeUnit(env.cmp)) };   // (the change is the number: no badge beside it)
+    if (lens === 'heat') { const v = heatAt(id, P, env); return { ...NO_EXTRAS, lens: 'heat', number: Number.isFinite(v) ? fmt1(v) : '—', unit: sayOf(LENS_UNIT.heat) }; }
     if (lens === 'oxygen') {
       if (!this.oxy || this.oxy.Q !== Q) this.oxy = { Q, res: oxygenSat(Q, env.f.Pf ?? env.f.P) };
       const sat = this.oxy.res.node[NI.get(id) ?? -1] ?? NaN;

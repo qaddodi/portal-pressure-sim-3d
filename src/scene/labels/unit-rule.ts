@@ -64,6 +64,13 @@ export function unitItems(items: readonly Item[], full: ReadonlyMap<string, read
 // (tests/labels-unit-key.test.ts holds the two together), and readings.ts, the key's model and the label sweeps all read these two functions.
 // Velocity's key says "vs normal" (its colour is relative to each vessel's normal; Mohammad, 2 Dec, one set of key words), so it names no unit and a velocity reading says its cm/s.
 export const KEY_UNIT: Readonly<Record<string, string>> = { pressure: 'mmHg', drop: 'mmHg', delta: 'mmHg', since: 'mmHg', heat: 'mmHg', flow: 'L/min', oxygen: '%' };
+/** The unit a label says when it says one (the key does not): the number's own words. A pressure drop or a pressure above healthy is a number in mmHg that is NOT the vessel's pressure, and a card beside
+ *  it may quote the pressure itself (Two lesions 8.2: the card says 37.3 mmHg, the label 27.8 above healthy; the 13 Dec critique, H1), so a bare "mmHg" would read as two numbers for one vessel. The key's own
+ *  words name the same quantity ("mmHg above healthy"), so a key in force still stands for it and the label stays bare (keyStates reads the first word). */
+export const LENS_UNIT = { drop: 'mmHg drop', heat: 'mmHg above healthy', delta: 'mmHg change' } as const;
+/** The unit a change reading says: what it is a change from. */
+export const changeUnit = (cmp: boolean): string => `mmHg ${cmp ? 'vs before' : 'vs healthy'}`;
+
 /** The unit a lens's key names beside its name, or null where it names none (the stream lenses, velocity's "vs normal", Anatomy). */
 export const keyUnit = (key: string | null | undefined): string | null => (key ? KEY_UNIT[key] ?? null : null);
 /** True where the key says the unit a label would carry ("% O₂" is the key's "%"). */

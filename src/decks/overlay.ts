@@ -67,7 +67,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
   'ten-years/d0': {
     prompt: 'His HVPG excludes CSPH. Does he need carvedilol?',
     commit: { kind: 'choose', options: [
-      { text: 'Start carvedilol now', why: 'Not without CSPH. Baveno VIII 3.16 advises against a beta-blocker to prevent decompensation when it is absent.' },
+      { text: 'Start carvedilol now', why: 'Baveno VIII 3.16 advises against a beta-blocker to prevent decompensation when CSPH is absent.' },
       { text: 'No beta-blocker yet; treat the cause and screen for HCC', right: true,
         why: 'There is no CSPH to treat. He starts weight loss, glycemic control and ultrasound {fact:surveillance.every-6-months} (Baveno VIII 3.16).' },
     ] },
@@ -145,7 +145,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
   'ten-years/y2-lsm': {
     prompt: 'Year 2. His LSM is now past the rule-in line for non-obese MASLD. Measure the HVPG first, or start carvedilol?',
     commit: { kind: 'choose', options: [
-      { text: 'Measure the HVPG first', why: 'Not needed here: an LSM of {fact:lsm.rulein} rules CSPH in non-obese MASLD without it (Baveno VIII 1.16).' },
+      { text: 'Measure the HVPG first', why: 'An LSM of {fact:lsm.rulein} rules CSPH in non-obese MASLD without an HVPG (Baveno VIII 1.16).' },
       { text: 'Start carvedilol', right: true, why: 'An LSM of {fact:lsm.rulein} rules CSPH in non-obese MASLD without an HVPG (1.16), and Baveno VIII recommends carvedilol at CSPH (3.15).' },
     ] },
     back: 'path-ladder',
@@ -156,7 +156,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
       { text: 'Stop carvedilol and add diuretics',
         why: 'Carvedilol stays unless the systolic pressure stays {fact:carvedilol.hold.sbp}, the MAP {fact:carvedilol.hold.map}, or HRS-AKI develops (Baveno VIII 4.4, 4.6).' },
       { text: 'Diuretics and less sodium; continue carvedilol', right: true, why: 'Ascites with varices is a reason to keep carvedilol, not to stop it (Baveno VIII 4.4).' },
-      { text: 'Place a TIPS', why: 'Not yet. He has not bled, and a TIPS is considered when bleeding continues despite secondary prophylaxis (4.13).' },
+      { text: 'Place a TIPS', why: 'He has not bled, and a TIPS is considered when bleeding continues despite secondary prophylaxis (4.13).' },
     ] },
     back: 'ascites',
   },
@@ -222,7 +222,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
         {
           text: 'A shunt from the IVC through the caudate lobe (DIPS)',
           right: true,
-          why: 'Right. Baveno VIII names a TIPS as the third step (8.34); with no usable hepatic vein the stent runs from the IVC, and the portal pressure falls.',
+          why: 'Baveno VIII names a TIPS as the third step (8.34); with no usable hepatic vein the stent runs from the IVC, and the portal pressure falls.',
         },
         {
           text: 'A stent in a hepatic vein',
@@ -243,7 +243,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
         {
           text: 'The vein reopens and the PPG falls; the HVPG was normal and stays so',
           right: true,
-          why: 'Right, in the model. It shows the favorable case: real veins reopen less often. The HVPG never moved, because the clot sits upstream of the sinusoids.',
+          why: 'In the model it shows the favorable case: real veins reopen less often. The HVPG never moved, because the clot sits upstream of the sinusoids.',
         },
         {
           text: 'The vein reopens, but the HVPG rises as the portal flow returns',
@@ -259,12 +259,12 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
       options: [
         {
           text: 'Yes, he is abstinent and off diuretics',
-          why: 'Not yet. Every criterion holds but the time: the events must stay absent for {fact:interval.gt-6-months} in a row, and he is at 60 days (Baveno VIII 7.4).',
+          why: 'Every criterion holds but the time: the events must stay absent for {fact:interval.gt-6-months} in a row, and he is at 60 days (Baveno VIII 7.4).',
         },
         {
           text: 'Not yet',
           right: true,
-          why: 'Right. Only the time is open: {fact:interval.gt-6-months} with no ascites off diuretics, no HE and no bleeding, and then Child–Pugh A5 or A6.',
+          why: 'Only the time is open: {fact:interval.gt-6-months} with no ascites off diuretics, no HE and no bleeding, and then Child–Pugh A5 or A6.',
         },
         {
           text: 'No, ascites that clears on diuretics does not count',
@@ -285,11 +285,11 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
         {
           text: 'The HVPG rises, but little ascites forms',
           right: true,
-          why: 'Right, in the model. The drug lowers the pressure the injury raises, so far less fluid leaves the sinusoids. Press No carvedilol for the same two weeks without it.',
+          why: 'In the model the drug lowers the pressure the injury raises, so far less fluid leaves the sinusoids. Press No carvedilol for the same two weeks without it.',
         },
         {
           text: 'The same ascites forms as without the drug',
-          why: 'No. With carvedilol the pressure is lower at every step, so the same injury makes less ascites.',
+          why: 'With carvedilol the pressure is lower at every step, so the same injury makes less ascites.',
         },
       ],
     },
@@ -306,7 +306,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
         {
           text: 'It rises less, so the blood pressure falls further',
           right: true,
-          why: 'Right. A faster heart is how he would keep his pressure up, and carvedilol limits it. A real infection can take the pressure lower still, which the model does not show.',
+          why: 'A faster heart is how he would keep his pressure up, and carvedilol limits it. A real infection can take the pressure lower still, which the model does not show.',
         },
         {
           text: 'It falls',
@@ -322,12 +322,12 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
       options: [
         {
           text: 'Yes, a daily antibiotic',
-          why: 'No. Baveno VIII 4.12 advises against a long-term antibiotic to prevent further decompensation.',
+          why: 'Baveno VIII 4.12 advises against a long-term antibiotic to prevent further decompensation.',
         },
         {
           text: 'No',
           right: true,
-          why: 'Right (4.12). A low ascitic protein is a separate question, primary SBP prophylaxis in selected patients, and the next card answers it.',
+          why: 'Baveno VIII 4.12 advises against it. A low ascitic protein is a separate question, primary SBP prophylaxis in selected patients, and the next card answers it.',
         },
         {
           text: 'Yes, if his ascitic protein is low',

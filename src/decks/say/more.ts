@@ -164,7 +164,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     cause: 'He has polycythemia vera, and that is not the end of the search. Causes are often several and some are hidden: test for thrombophilia, JAK2, PNH and antiphospholipid antibodies.',
     ladder: 'Four steps in order: anticoagulation, recanalization, TIPS, transplant, each added when the one before is not enough. In acute liver failure, transplant and a salvage TIPS come at once.',
     anticoag: 'Start anticoagulation at diagnosis and continue it long term, even after a transplant. Here it lowers the pressure, but the ascites stays.',
-    agent: 'Start with LMWH, then an oral agent. A DOAC is fine except in triple-positive antiphospholipid syndrome, pregnancy, Child–Pugh C or a GFR <30 mL/min.',
+    agent: 'Start with LMWH, then an oral agent. A DOAC is fine except in double- or triple-positive antiphospholipid syndrome, pregnancy, Child–Pugh C or a GFR <30 mL/min. In pregnancy she takes LMWH throughout.',
     stent: 'Look for a short stenosis. A stent in one hepatic vein can decompress the whole liver, and the ascites falls.',
     shunt: 'In another patient no hepatic vein can be opened, and a TIPS needs one. A DIPS goes from the IVC through the caudate lobe.',
     response: 'Judge the response by slower ascites, and a falling bilirubin, creatinine and INR. Not by a pressure.',

@@ -67,7 +67,7 @@ const BLEED_72H_DATA: CopiedDeck = {
       kicker: "Hour 0",
       site: "sin",
       title: "A 57-year-old man vomiting blood",
-      line: "Heart rate {hr}, mean arterial pressure {map}. The hemoglobin, {hb}, is still near his usual; it will settle near {hbTo} as the "
+      line: "Heart rate {hr}, blood pressure {map}. The hemoglobin, {hb}, is still near his usual; it will settle near {hbTo} as the "
         + "plasma refills.",
       interact: {
         prompt: "A 57-year-old man with alcohol-associated cirrhosis and ascites on diuretics is vomiting blood. He stopped his carvedilol a month "
@@ -111,7 +111,7 @@ const BLEED_72H_DATA: CopiedDeck = {
       kicker: "Hour 1",
       site: "sin",
       title: "The first hour",
-      line: "Octreotide and ceftriaxone are running, with lactulose, and a first unit of red cells for shock. Mean arterial pressure {map}. The"
+      line: "Octreotide and ceftriaxone are running, with lactulose, and a first unit of red cells for shock. Blood pressure {map}. The"
         + " endoscopist is called.",
       interact: {
         prompt: "What does he get before the endoscope?",
@@ -174,7 +174,7 @@ const BLEED_72H_DATA: CopiedDeck = {
       kicker: "Hour 3",
       site: "sin",
       title: "How much blood?",
-      line: "{fact:hb.transfuse.target} once he is stable. A second unit brings the mean arterial pressure to {map}, and the portal pressure "
+      line: "{fact:hb.transfuse.target} once he is stable. A second unit brings the blood pressure to {map}, and the portal pressure "
         + "rises with it, to {pv}.",
       interact: {
         prompt: "Once he is stable, what hemoglobin do you aim for?",
@@ -372,7 +372,7 @@ const BLEED_72H_DATA: CopiedDeck = {
       kicker: "Hour 60",
       site: "sin",
       title: "Hematemesis again",
-      line: "Treatment failure. Within minutes of the hematemesis the heart rate is {hr} and the mean arterial pressure {map}, on octreotide, "
+      line: "Treatment failure. Within minutes of the hematemesis the heart rate is {hr} and the blood pressure {map}, on octreotide, "
         + "with the bands in place.",
       interact: {
         prompt: "At hour 60 he vomits blood again, on octreotide, with the bands on. What is this?",

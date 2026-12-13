@@ -7,6 +7,7 @@
 import { NODES } from '../../engine/hales/portal/topology.js';
 import { MPS_TO_LPM } from '../lenses/model.ts';
 import { fmtChange, fmtFlow } from '../labels/readings.ts';
+import { LENS_UNIT } from '../labels/unit-rule.ts';
 
 const NI: Record<string, number> = Object.fromEntries((NODES as { id: string }[]).map((n, i) => [n.id, i]));
 /** The three stations: the portal venule (P1), the sinusoids (P2) and the central vein (P3). */
@@ -27,7 +28,7 @@ export interface MicroModel {
 export type MicroLens = 'pressure' | 'drop' | 'heat' | 'delta' | 'oxygen' | 'flow' | 'velocity';
 export const microLensOf = (lens: string | null | undefined): MicroLens =>
   lens === 'since' ? 'delta' : lens === 'drop' || lens === 'heat' || lens === 'delta' || lens === 'oxygen' || lens === 'flow' || lens === 'velocity' ? lens : 'pressure';
-export const MICRO_UNIT: Record<MicroLens, string> = { pressure: 'mmHg', drop: 'mmHg', heat: 'mmHg', delta: 'mmHg', oxygen: '% O₂', flow: 'L/min', velocity: '% of normal' };
+export const MICRO_UNIT: Record<MicroLens, string> = { pressure: 'mmHg', drop: LENS_UNIT.drop, heat: LENS_UNIT.heat, delta: LENS_UNIT.delta, oxygen: '% O₂', flow: 'L/min', velocity: '% of normal' };
 /** The widest each prints, so a caption's box holds as the number moves. */
 export const MICRO_WIDEST: Record<MicroLens, string> = { pressure: '00.0', drop: '00.0', heat: '00.0', delta: '+00.0', oxygen: '100', flow: '0.0', velocity: '000' };
 

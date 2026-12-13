@@ -100,7 +100,10 @@ test('the Lobule and the Sinusoid: under every lens the three stations print the
     assert.deepEqual([s.inValue, s.sin, s.outValue], [...w], `${lens}: the Sinusoid's three readings`);
   }
   assert.equal(readingText('P2', M, false, true, true, 'oxygen', null), '74% O₂', 'a saturation says its unit as the zones write theirs');
-  assert.equal(readingText('P2', M, false, true, true, 'drop', null), '7.8 mmHg');
+  // (a drop or an excess says what it is where the label says a unit: the card beside it may quote the pressure itself, Two lesions 8.2: 37.3 mmHg in the words, 27.8 above healthy on the figure; 13 Dec critique H1)
+  assert.equal(readingText('P2', M, false, true, true, 'drop', null), '7.8 mmHg drop');
+  assert.equal(readingText('P1', M, false, true, true, 'heat', ref), '8.2 mmHg above healthy');
+  assert.equal(readingText('P1', M, false, true, true, 'pressure', null), '15.2 mmHg');
   assert.equal(readingText('P1', M, false, true, true, 'velocity', null), '70% of normal', 'a speed under the "vs normal" key says what it is against');
 });
 

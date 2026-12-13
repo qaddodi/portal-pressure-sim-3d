@@ -235,7 +235,7 @@ const HISTORY_DATA: CopiedDeck = {
             { text: 'None', why: 'More than that.' },
             { text: 'One', why: 'More than that.' },
             { text: 'Two', right: true, why: 'Balloon-expandable stents held the tract open.' },
-            { text: 'All three', why: 'Not all of them.' },
+            { text: 'All three', why: 'Fewer than that.' },
           ],
         },
       },

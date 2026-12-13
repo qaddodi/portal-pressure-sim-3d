@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup, renderToString } from 'react-dom/server';
-import { interactProblems, wasRight, COMMIT_KINDS, type Interact } from '../src/decks/interact.ts';
+import { interactProblems, wasRight, COMMIT_KINDS, SAYS_VERDICT, type Interact } from '../src/decks/interact.ts';
 import { authorDeck } from '../src/decks/author.ts';
 import { toDeck } from '../src/decks/hp/deck.ts';
 import { caseOf } from '../src/decks/schema.ts';
@@ -12,7 +12,7 @@ import { OVERLAY } from '../src/decks/overlay.ts';
 import { loadSource, SOURCE_IDS } from '../src/decks/source.ts';
 import { stopsOf, goto, next, back } from '../src/ui/deck/presenter-machine.ts';
 
-const choose: Interact = { prompt: 'Which of these raises the pressure?', commit: { kind: 'choose', options: [{ text: 'A', why: 'No: a falls.' }, { text: 'B', right: true, why: 'Yes: b raises it.' }] }, back: 'a' };
+const choose: Interact = { prompt: 'Which of these raises the pressure?', commit: { kind: 'choose', options: [{ text: 'A', why: 'A falls.' }, { text: 'B', right: true, why: 'B raises it.' }] }, back: 'a' };
 const predict: Interact = { prompt: 'Guess the HVPG.', commit: { kind: 'predict', reading: 'hvpg', min: 0, max: 30, unit: 'mmHg' }, reveal: 'Now see what the model gives.' };
 
 test('every kind of ask has one rule that says in plain words what is wrong', () => {
@@ -25,6 +25,10 @@ test('every kind of ask has one rule that says in plain words what is wrong', ()
   has({ prompt: 'q', commit: { kind: 'choose', options: [{ text: 'a', why: 'w', right: true }] } }, /two to four/);
   has({ prompt: 'q', commit: { kind: 'choose', options: [{ text: 'a', why: 'w' }, { text: 'b', why: 'w' }] } }, /exactly one option is right/);
   has({ prompt: 'q', commit: { kind: 'choose', options: [{ text: 'a', why: '', right: true }, { text: 'b', why: 'w' }] } }, /why/);
+  // (the card writes "Right." or "Not quite." itself, so a reason may not open with a verdict of its own: the "Right. Right." the 13 Dec critique found, H5)
+  for (const w of ['Right. b', 'Right, in the model. b', 'No. b', 'Yes: b', 'Not yet. b', 'Correct. b', 'Right (4.12). b']) {
+    has({ prompt: 'q', commit: { kind: 'choose', options: [{ text: 'a', why: w, right: true }, { text: 'b', why: 'w' }] } }, /starts with a verdict/);
+  }
   has({ ...choose, back: 'nowhere' }, /does not have/);
   has({ ...predict, back: 'a' }, /for a choice/);
   has({ prompt: 'q', commit: { kind: 'think' } }, /commit/);
@@ -61,6 +65,17 @@ test('every ask in a built-in deck can be played, and says which slide to go bac
     assert.deepEqual(interactProblems(o.interact, deck.slides.map((s) => s.id)), [], key);
   }
   assert.ok(SOURCE_IDS.length > 0);
+});
+
+test('no reason in any built-in deck starts with a verdict, so no card says "Right. Right." or "Not quite. The answer is B. No."', async () => {
+  const bad: string[] = [];
+  const scan = (where: string, it: Interact | undefined) => {
+    if (it?.commit.kind !== 'choose') return;
+    it.commit.options.forEach((o, k) => { if (SAYS_VERDICT.test(o.why.trim())) bad.push(`${where} option ${k + 1}: ${o.why.slice(0, 50)}`); });
+  };
+  for (const [key, o] of Object.entries(OVERLAY)) scan(`overlay ${key}`, o.interact);
+  for (const id of SOURCE_IDS) for (const s of (await loadSource(id)).slides) scan(`${id}/${s.id}`, s.interact);
+  assert.deepEqual(bad, []);
 });
 
 // ---- the card, rendered for real (no browser: Vite's own transform loads the components, react-dom/server renders them; a store read on the server returns its first state, so the live one is asked for) ----
@@ -104,9 +119,9 @@ test('the card draws the question and what it says after in the same place, so i
     assert.match(wrong, /<button[^>]*data-on=""[^>]*data-mark="pick"[^>]*>/, 'the wrong pick is marked as the pick');
     assert.doesNotMatch(before, /data-mark/, 'before: nothing is marked');
     const shown = (html: string) => html.match(/class="pz-int-fb" data-on=""[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
-    assert.match(shown(wrong).replace(/<[^>]+>/g, ''), /^Not quite\. The answer is B\. No: a falls\./, 'the verdict names the right answer, then the pick\'s own reason');
+    assert.match(shown(wrong).replace(/<[^>]+>/g, ''), /^Not quite\. The answer is B\. A falls\./, 'the verdict names the right answer, then the pick\'s own reason');
     assert.match(shown(wrong), /<button[^>]*pz-int-back[^>]*>[\s\S]*Back to “A”/, 'a wrong pick offers the way back');
-    assert.match(shown(ok).replace(/<[^>]+>/g, ''), /^Right\. Yes: b raises it\./);
+    assert.match(shown(ok).replace(/<[^>]+>/g, ''), /^Right\. B raises it\./);
     assert.doesNotMatch(ok, /<button[^>]*pz-int-back/, 'a right pick has no way back');
     // (every option's reason is in the card from the start, in one cell, so the card is the longest one's size before and after: only the chosen one is seen)
     for (const html of [before, wrong, ok]) assert.equal((html.match(/class="pz-int-fb"/g) ?? []).length, 2);

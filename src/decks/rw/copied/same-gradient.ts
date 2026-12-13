@@ -16,12 +16,12 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
  ],
  "checks": [
   [
-   "Two men have cirrhosis and an HVPG of 12 mmHg. The first has a PPG of 14 mmHg, the second 16 mmHg. Where does the second man's extra resistance lie?",
+   "Two men have cirrhosis and an HVPG of 12 mmHg. The first has a PPG of 14 mmHg, the second 15 mmHg. Where does the second man's extra resistance lie?",
    "Upstream of the wedge, in the portal tracts or the portal vein branches. The WHVP does not reflect it, so the HVPG leaves it out."
   ],
   [
-   "The portal flow rises from 1.1 to 1.4 L/min and the HVPG stays at 12 mmHg. What changed in the liver?",
-   "The sinusoidal resistance fell by about a fifth. The same gradient at a higher flow means less resistance."
+   "The portal flow rises from 1.2 to 1.6 L/min and the HVPG stays at 12 mmHg. What changed in the liver?",
+   "The sinusoidal resistance fell by about a quarter. The same gradient at a higher flow means less resistance."
   ],
   [
    "A man with cirrhosis and an HVPG of 12 mmHg has had two admissions for overt hepatic encephalopathy. His PPG is also 12 mmHg and the Doppler shows hepatofugal portal flow. What do you look for?",
@@ -142,7 +142,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
    "line": "In another patient with CSPH, the portal vein carries {pvFlow}, against {pvFlow@ref} in the first. The HVPG is {hvpg}: the same pressure drop across more flow means the model's sinusoidal resistance (gradient ÷ flow) is lower.",
    "notes": "The HVPG is a pressure drop, and a pressure drop is flow times resistance. The same HVPG can therefore come from a high flow through a liver that resists less, or a low flow through a liver that resists more. In this man splanchnic vasodilation, the hyperdynamic circulation of cirrhosis, sends more blood through the portal vein, and the model needs a lower cirrhosis setting than in the first man to give the same HVPG. With more flow the PPG is a little higher and the model gives him more ascites. The HVPG cannot separate flow from resistance: that takes the portal vein Doppler or a measured flow, and it is why a drug that lowers inflow can lower the pressure without touching the sinusoids.",
    "ask": [
-    "Two men have the same HVPG. One has 1.1 L/min of portal flow and the other 1.4 L/min. Which has the lower sinusoidal resistance?",
+    "Two men have the same HVPG. One has 1.2 L/min of portal flow and the other 1.6 L/min. Which has the lower sinusoidal resistance?",
     "The second: the same pressure drop at a higher flow means less resistance."
    ]
   },
@@ -188,7 +188,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
     "pvFlow"
    ],
    "delta": "ref",
-   "vignette": "A 63-year-old man with cirrhosis on diuretics has had two admissions for overt hepatic encephalopathy. Platelets are 143K and EGD shows no large varices.",
+   "vignette": "A 63-year-old man with cirrhosis on diuretics has had two admissions for overt hepatic encephalopathy. Platelets are {plt} and EGD shows no large varices.",
    "caseQ": "His HVPG is the same. What will his PPG be?",
    "kicker": "Collaterals",
    "site": "sin",
