@@ -41,3 +41,14 @@ test('only what moves the model counts as a move', () => {
   assert.equal(p.sent({ type: 'breath' }), true);
   assert.equal(p.stale(), false, 'a play or a breath changes nothing saved');
 });
+
+test('a morph lands at once under the capture still, and keeps its ease for a learner', async () => {
+  const { landedAtOnce } = await import('../src/debug/snapshot/pin-state.ts');
+  const m = { type: 'morph', snap: { t: 1 }, ms: 900 } as const;
+  assert.deepEqual(landedAtOnce(m, true), { type: 'morph', snap: { t: 1 }, ms: 0 });
+  assert.equal(landedAtOnce(m, false), m);
+  const other = { type: 'run', running: false } as const;
+  assert.equal(landedAtOnce(other, true), other);
+  const zero = { type: 'morph', snap: {}, ms: 0 } as const;
+  assert.equal(landedAtOnce(zero, true), zero);
+});

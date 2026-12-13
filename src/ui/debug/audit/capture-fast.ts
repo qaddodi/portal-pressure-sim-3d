@@ -38,6 +38,7 @@ import { renderStatic, warmCold, warmColdText } from '../../../debug/snapshot/st
 import { setStaticLayout } from '../../../debug/snapshot/static/layout-once.ts';
 import { setCaptureStill } from '../../a11y/motion.ts';
 import { setCaptureSettle } from '../../cards/arrival.ts';
+import { holdCssStill } from './capture-still-css.ts';
 import { setModelBank, modelBank, resetBankCounts } from '../../talk/model-bank.ts';
 import { patients } from '../../talk/deck-model.ts';
 import { setStaticApply } from '../../../debug/snapshot/static/apply-pos.ts';
@@ -112,7 +113,8 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   const stableQuiet = useStatic && direct && flagValue('quiet', searchNow()) !== 'timer';
   const about = [ui.about, expandedOnly && 'Partial review. Tucked views and their choices omitted. Do not use as a full baseline.'].filter(Boolean).join(' ');
   let omitted = 0;
-  if (useStatic) { setStaticLayout(true); setStaticApply(direct); setCaptureStill(true); setCaptureSettle(true); resetBankCounts(); setModelBank(bank); }
+  let unholdCss = (): void => {};
+  if (useStatic) { setStaticLayout(true); setStaticApply(direct); setCaptureStill(true); setCaptureSettle(true); unholdCss = holdCssStill(); resetBankCounts(); setModelBank(bank); }
   if (!items.length) notes.push('no slide to take: the request named none that these talks have');
 
   // the snapshot host of this page (a page that cannot draw the figure has none: the caller falls back to the walk)
@@ -313,7 +315,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     stopPhasePoll(); watch.stop();
     // (the screen is the app again: the talk left or put back, the drawing allowed, one frame asked for, the clock's ledger as it was)
     clock.setLedger(prevLedger);
-    if (useStatic) { setStaticLayout(false); setStaticApply(false); setCaptureStill(false); setCaptureSettle(false); setModelBank(false); pools?.page.release(); pools?.alt.release(); }
+    if (useStatic) { setStaticLayout(false); setStaticApply(false); setCaptureStill(false); setCaptureSettle(false); unholdCss(); setModelBank(false); pools?.page.release(); pools?.alt.release(); }
     // (the renderer kept the pictures' pixel ratio for the whole batch: back at the one it rests at, once)
     figureShot.release();
     useUi.getState().setDocked(false);   // (the phone's second view is a request's own: the cards are put back)
