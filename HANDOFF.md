@@ -27,7 +27,7 @@ One report per push, as it lands, under 80 words. It gives: the hash; what was w
 
 - `main` holds only a README. Check out `claude/project-thread-ge1swr`, then `npm ci --ignore-scripts` (no node_modules in a fresh container).
 - `npm run pre-push` hangs in the container. Run `npx tsc` (must print 0 errors), `node scripts/lint.mjs`, and the test files for what you touched (`node --test tests/<file>.test.ts`). Say in your report what you ran and what you did not. Never run the whole suite or `npm run build` in a thread.
-- Boot timing tests need `node scripts/ensure-baked.mjs` first. The boot entry has a file-count and size ceiling (tests/boot-entry.test.ts): put new code in existing files or load it lazily.
+- Boot timing tests need `node scripts/ensure-baked.mjs` first. The boot entry has a wire-byte budget (scripts/boot-budget.json, tests/boot-entry.test.ts; no file-count ceiling since 13 Dec): load code the first picture does not draw lazily.
 - Tests may not regex raw source (source-grep ratchet): read shader text through tests/shader-text.ts. Every ShaderMaterial needs a name; `half` is reserved in GLSL ES.
 - Pictures without a browser: build the frame with `courseFrame` / `curveFrame` (tests/charts-helpers.ts), turn it into SVG with `frameSvg` (src/ui/charts/svg.ts), rasterize with cairosvg.
 - Project files (mocks, reviews, earlier handoffs) live outside the repo in the project's shared folder (`/mnt/project-files/` in Claude threads). Codex and other agents without it: ask Mohammad.

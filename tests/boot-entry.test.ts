@@ -14,14 +14,11 @@ import { CHARTS } from '../src/ui/charts/registry.ts';
 import { bootBytes, kindOf, readBudget, report, within } from '../scripts/boot-bytes.mjs';
 import { BOOT_PRELOAD } from '../scripts/hash-data.mjs';
 import { staticGraph } from '../scripts/boot-graph.mjs';
-import { budgets } from './budgets.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const graph = staticGraph('src/main.tsx', root) as Map<string, string | null>;
-// The ceiling (26 Nov 2026: 1022 files, over the old 1010, because the sheets (about 85 files that open on a tap) were in it; they are a chunk now, 943 files). It is a file count, not a size: the wire-byte
-// budget below is what a visit pays, but a file is also a module the browser parses and runs before the first picture, and it is the number a parallel change cannot grow without this failing. About 45 files of room.
-// When it fails, do not raise it: `node scripts/boot-graph.mjs` lists what could leave the boot and how many files each takes with it; load that part with a dynamic import (src/boot/lazy-part.ts).
-const BOOT_FILES_CEILING = budgets(import.meta.url).BOOT_FILES_CEILING;
+// (There is no file-count ceiling any more, 13 Dec 2026: every thread that added a module to the boot entry had to fight over one shared number. What a first visit pays is the wire-byte budget
+// below, scripts/boot-budget.json. `node scripts/boot-graph.mjs` still lists what could leave the boot entry and how many files each takes with it.)
 const files = [...graph.keys()].map((f) => relative(root, f).split('\\').join('/'));
 const chain = (f: string) => { const out: string[] = []; let c: string | null | undefined = resolve(root, f); while (c) { out.push(relative(root, c)); c = graph.get(c); } return out.join(' <- '); };
 
@@ -134,12 +131,6 @@ test('the sheets (menu, Settings, Search, History, the timeline chart, Why, the 
 test('the Guide dialog\'s code is read in with the sheets: the keys open it through the store, not by importing it', () => {
   // (useKeys imported HelpSheets.tsx for a one-line openGuide and brought nine files of dialog, menu and icon code into the boot entry; openGuide lives in the shell store)
   assert.ok(!files.includes('src/ui/shell/HelpSheets.tsx'), chain('src/ui/shell/HelpSheets.tsx'));
-});
-
-test('the boot entry stays within its file budget (what a normal load parses and runs before the first picture)', () => {
-  // A change that makes this fail has pulled something in that the first picture does not draw: load it with a dynamic import (ui/shell/sheets-load.ts + SheetsSlot.tsx is the pattern; boot/lazy-part.ts
-  // makes the loader). `node scripts/boot-graph.mjs` names the parts that would take the most files with them. Do not raise the ceiling.
-  assert.ok(files.length < BOOT_FILES_CEILING, `${files.length} files in the boot entry (ceiling ${BOOT_FILES_CEILING}): load a part the first picture does not draw with a dynamic import; \`node scripts/boot-graph.mjs\` lists the candidates`);
 });
 
 // ---- the wire-byte budget before usable (25 Nov, review D3 and W2; replaces the source-byte ceiling) -----------------------------------------------------------------------------

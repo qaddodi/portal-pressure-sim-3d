@@ -71,12 +71,13 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 - **Lecture export** (`docs/lecture-export.md`). `npm run export:lectures -- all` (or `tips-complete,ascites`, or the audit's `deck:` / `slide:` / `random:`) writes one zip:
   a Markdown outline per talk and a flat SVG wireframe per slide, no browser, no GPU. The wireframe is a plan of intent, not a rendered frame.
 - **Lint** (`scripts/lint.mjs`, rules in `scripts/lint-rules.mjs`, one syntax-tree pass, about a second; it also runs the source-grep ratchet and the frozen-allowance check).
-  Rules: one clock, no `a() || step()`, no raw time calls, layout reads, `as unknown as` or `as never` beyond the allowances in `scripts/lint-allow.json` (they only go down:
-  when a count drops run `node scripts/lint.mjs --update` and commit the file). **No new line over 200 characters** (rule `long-line`, ratchet `scripts/lint-long-lines.json`):
-  a file may not gain one; put a comment on its own line above the code and split a long expression. `node scripts/lint.mjs --rebaseline-long` re-writes the counts for a move, only when the total does not grow.
-  Every code file under src/ is linted, the `.js`/`.mjs`, `.copied.` and `.generated.` files too (what they broke on 3 Dec is held in `scripts/lint-js-baseline.json`, only down).
-  Each rule has a passing and a failing source in `tests/lint-rules.test.ts`. A check the lint cannot run (no git, no base branch) is a problem, never a quiet pass; `PPS_SKIP_GIT=1` skips the git checks on purpose.
-  Prefer a lint rule to a test that greps source text.
+  Rules: one clock, no `a() || step()`, no raw time calls, layout reads, `as unknown as` or `as never`, and no line over 200 characters (rule `long-line`).
+  **A line you add or change must pass** (13 Dec): no counter files are kept. A rule in `TOUCHED_RULES` (the few that still have old hits) and `long-line` fail only on lines your branch adds or changes
+  against its fork point (`scripts/touched-lines.mjs`); the old hits stand until someone touches that line. Every other rule fails on any hit. A line with a good reason says `lint-ok <rule>: <why>` itself,
+  on the line or the line above. Put a long comment on its own line above the code and split a long expression. Every code file under src/ is linted, the `.js`/`.mjs`, `.copied.` and `.generated.` files too
+  (what they broke on 3 Dec is held in `scripts/lint-js-baseline.json`, only down). Each rule has a passing and a failing source in `tests/lint-rules.test.ts`.
+  A check the lint cannot run (no git, no base branch) is a problem, never a quiet pass; `PPS_SKIP_GIT=1` skips the git checks on purpose. Prefer a lint rule to a test that greps source text.
+- **The boot entry is held to wire bytes, not to a file count** (`scripts/boot-budget.json`, `tests/boot-entry.test.ts`): `budgetKb` only comes down. `node scripts/boot-graph.mjs` lists what could leave the boot entry.
 - **Frozen allowances.** `tests/source-grep-allow.json`, `tests/pop-allow.json`, `tests/global-slow.json`, `tests/may-skip.json`, `tests/tap-size-baseline.json`,
   `scripts/lint-css-shape.json` and `tests/budgets.json` (every ceiling a test tolerates: read with `budgets(import.meta.url)` from `tests/budgets.ts`, never declared inline;
   `tests/budgets-not-inline.test.ts` fails on a `MAX`/`CEILING`/`CAP`/`BUDGET`/`LIMIT`/`PER_SLIDE`/`BASELINE` constant in a test file) may only go DOWN.

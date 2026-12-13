@@ -8,7 +8,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { SURFACES, ESC_ORDER, closesOnOutsidePress, takesRoom, isPanel, kindOf, type SurfaceId, type SurfaceKind } from '../src/ui/surface/kinds.ts';
 import { escStep, type EscState, type EscStep } from '../src/ui/keys/escape.ts';
-import { RULES } from '../scripts/lint-rules.mjs';
+import { RULES, TOUCHED_RULES } from '../scripts/lint-rules.mjs';
 
 const read = (p: string) => readFileSync(p, 'utf8');
 const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -109,8 +109,7 @@ test('one Esc closes by the table\'s order: a dialog, then a menu, then a panel,
 
 test('the source rules that keep a surface in its shell are lint rules', () => {
   for (const r of ['surface-outside-shell', 'one-sheet-rule', 'surface-motion-tokens']) assert.ok(r in RULES, r);
-  const allow = JSON.parse(read('scripts/lint-allow.json')) as Record<string, number>;
-  for (const r of ['surface-outside-shell', 'one-sheet-rule', 'surface-motion-tokens']) assert.equal(allow[r], 0, `${r}: no allowance`);
+  for (const r of ['surface-outside-shell', 'one-sheet-rule', 'surface-motion-tokens']) assert.ok(!TOUCHED_RULES.has(r), `${r}: strict, no old hits tolerated`);
 });
 
 test('a menu drawn on the body counts as inside the surface of the control that opened it, for every surface (Fable cards review 2, rec 53)', async () => {
