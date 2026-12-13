@@ -435,7 +435,7 @@ const VARICES_DATA: CopiedDeck = {
    "line": "Now a patient with decompensated cirrhosis who has bled: the first-line treatment is an NSBB with band ligation, repeated until the varices are gone. A TIPS has two indications: a rebleed despite both (rescue), or a high-risk bleed at presentation, when a preemptive TIPS within {fact:tips.window.max}, ideally 24, is advised (Baveno VIII 4.8, 5.31).",
    "notes": "This is secondary prophylaxis. Carvedilol is preferred over other NSBBs, whether or not one was taken before the bleed (Baveno VIII 4.8; AASLD " +
     "2024). If only one of the two is tolerated, that one is kept alone (4.9). A rebleed despite both is an indication for a TIPS (4.13). When a high-risk " +
-    "patient misses the preemptive window, a TIPS within {fact:tips.within-2-weeks} for Child–Pugh C 10 to 13, or within {fact:tips.within-1-week} for " +
+    "patient misses the preemptive window, a TIPS {fact:tips.within-2-weeks} for Child–Pugh C 10 to 13, or {fact:tips.within-1-week} for " +
     "Child–Pugh B with active bleeding, may still help (5.32). The first days of the bleed are taught in the {talk:variceal-bleed} talk, and what follows " +
     "it in the {talk:next-bleed} talk.",
    "ask": [
@@ -632,7 +632,7 @@ const VARICES_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "site": "sin",
-   "title": "Varices grow once the HVPG exceeds {fact:hvpg.exceed-10-mmhg}",
+   "title": "Varices grow once the HVPG exceeds {fact:hvpg.below-10-mmhg}",
    "line": "At an HVPG {fact:hvpg.lt-10-mmhg} the esophageal veins keep a normal caliber. Above it, varix size and wall stress climb together. In decompensated cirrhosis, at {hvpg}, the varix is {varix}.",
    "notes": "Each point is the model's cirrhosis settled for a year, the varix diameter and its wall stress (as a fraction of the rupture stress) read against the HVPG. The wall stress rises faster than the size, because by Laplace's law it grows with the transmural pressure and the radius together (AASLD 2024 p. 1193). Red wale marks appear from about 70% of the rupture stress. On the left scale the amber 2.5 mm is where the model's varix rises above the vein's own caliber, and the red 5 mm is the cut-off between a small and a large varix. The ring is decompensated cirrhosis; the point is CSPH, the first slide's patient. (AASLD 2024 Fig. 2, p. 1193.) One model patient per point; real patients vary far more.",
    "ask": [

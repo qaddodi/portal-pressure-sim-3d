@@ -229,7 +229,7 @@ const DOPPLER_DATA: CopiedDeck = {
    "kicker": "The method",
    "title": "Read every waveform in the same order",
    "line": "Read direction first, then velocity, then shape. Normally the portal vein is hepatopetal, above the baseline, at {pvVel}, continuous with mild respiratory variation.",
-   "notes": "Above the baseline means toward the transducer. Normal portal vein velocity is {fact:velocity.ge-15-cms}, usually {fact:velocity.range-20-to-40-cms}. Every case that follows is read the same way.",
+   "notes": "Above the baseline means toward the transducer. Normal portal vein velocity is {fact:velocity.ge-15-cms}, usually {fact:flow.range-20-to-40-cms}. Every case that follows is read the same way.",
    "ask": [
     "Describe the normal main portal vein waveform.",
     "Above the baseline (hepatopetal), {fact:velocity.ge-15-cms}, continuous with mild respiratory variation."
@@ -430,7 +430,7 @@ const DOPPLER_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Ascites back six months after TIPS",
    "line": "Left portal vein flow is hepatopetal again: the stent no longer draws flow toward it. The TIPS has stenosed, and the portosystemic gradient (PSG) has risen to {ppg}.",
-   "notes": "With a patent TIPS, flow in the intrahepatic portal branches is hepatofugal. Signs of TIPS stenosis besides the hepatopetal branch: a stent velocity <90 or {fact:velocity.gt-190-cms} at the proximal, mid or distal stent, a change of {fact:stent.gt-50-cms} from the baseline study, and a main portal vein velocity {fact:velocity.lt-30-cms}. Stenoses form mostly at the hepatic vein end, where a jet exceeds {fact:velocity.exceed-190-cms} while velocity in the rest of the stent is low. TIPS venography with a portosystemic gradient confirms it, and angioplasty or a new stent treats it. The {talk:tips-doppler} talk covers the stent itself.",
+   "notes": "With a patent TIPS, flow in the intrahepatic portal branches is hepatofugal. Signs of TIPS stenosis besides the hepatopetal branch: a stent velocity <90 or {fact:velocity.gt-190-cms} at the proximal, mid or distal stent, a change of {fact:velocity.gt-50-cms} from the baseline study, and a main portal vein velocity {fact:velocity.lt-30-cms}. Stenoses form mostly at the hepatic vein end, where a jet exceeds {fact:velocity.exceed-190-cms} while velocity in the rest of the stent is low. TIPS venography with a portosystemic gradient confirms it, and angioplasty or a new stent treats it. The {talk:tips-doppler} talk covers the stent itself.",
    "ask": [
     "Name three Doppler signs of TIPS stenosis.",
     "A stent velocity <90 or {fact:velocity.gt-190-cms}, a main portal vein velocity {fact:velocity.lt-30-cms}, and an intrahepatic portal branch that is hepatopetal again."

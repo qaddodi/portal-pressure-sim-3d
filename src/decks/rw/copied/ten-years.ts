@@ -88,8 +88,8 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "cite": "Baveno VIII 3.16",
    "vignette": "A 56-year-old man with type 2 diabetes and a BMI of 28 has a nodular liver on an ultrasound done for gallstones. He feels well, and his platelets are 155K.",
    "caseQ": "His HVPG excludes CSPH. Does he need carvedilol?",
-   "line": "His HVPG is {hvpg}, not {fact:csph.hvpg|pill}: no beta-blocker yet. He starts weight loss, glycemic control and ultrasound surveillance for hepatocellular carcinoma every {fact:surveillance.every-6-months}.",
-   "notes": "In compensated cirrhosis without clinically significant portal hypertension, Baveno VIII advises against a beta-blocker to prevent decompensation (3.16). His liver stiffness (LSM) and platelets are in the indeterminate zone, shown as the ring on the plane in the data card, so HVPG measurement decides. HVPG = WHVP − FHVP (wedged minus free hepatic venous pressure). An HVPG {fact:hvpg.gt-5-mmhg} is portal hypertension; {fact:hvpg.ge-10-mmhg} is clinically significant (CSPH), where varices and decompensation become possible, and the risk rises with the gradient. HVPG measurement is the reference standard but invasive, so most centers reserve it for trials, uncertain cases and evaluation before liver resection. The weight-loss target is {fact:share.ge-7-to-10-pct}, with control of lipids and alcohol abstinence as well. HCC surveillance, with or without AFP, begins at the diagnosis of cirrhosis and continues indefinitely. In this case the injury is never removed, so every later step over the next ten years can be shown in the same man. Fibrosis advances steadily in the model; nothing else changes until carvedilol.",
+   "line": "His HVPG is {hvpg}, not {fact:csph.hvpg|pill}: no beta-blocker yet. He starts weight loss, glycemic control and ultrasound surveillance for hepatocellular carcinoma {fact:surveillance.every-6-months}.",
+   "notes": "In compensated cirrhosis without clinically significant portal hypertension, Baveno VIII advises against a beta-blocker to prevent decompensation (3.16). His liver stiffness (LSM) and platelets are in the indeterminate zone, shown as the ring on the plane in the data card, so HVPG measurement decides. HVPG = WHVP − FHVP (wedged minus free hepatic venous pressure). An HVPG {fact:gradient.gt-5-mmhg} is portal hypertension; {fact:hvpg.ge-10-mmhg} is clinically significant (CSPH), where varices and decompensation become possible, and the risk rises with the gradient. HVPG measurement is the reference standard but invasive, so most centers reserve it for trials, uncertain cases and evaluation before liver resection. The weight-loss target is {fact:share.ge-7-to-10-pct}, with control of lipids and alcohol abstinence as well. HCC surveillance, with or without AFP, begins at the diagnosis of cirrhosis and continues indefinitely. In this case the injury is never removed, so every later step over the next ten years can be shown in the same man. Fibrosis advances steadily in the model; nothing else changes until carvedilol.",
    "ask": [
     "Does a man with compensated cirrhosis and an HVPG {fact:hvpg.lt-10-mmhg} need carvedilol?",
     "No. Baveno VIII advises against a beta-blocker to prevent decompensation without CSPH."
@@ -116,7 +116,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Where does he start on the four stages?",
    "line": "An LSM of {lsm} indicates cACLD, and with no decompensation he is compensated. His HVPG of {hvpg} does not meet {fact:csph.hvpg|pill}, so the second stage is still ahead.",
-   "notes": "Source: Baveno VIII Fig. 2, 1.16, 3.1, 3.2, 4.1. The cACLD thresholds are an LSM {fact:lsm.ge-10-kpa} (suggested) and {fact:lsm.ge-15-kpa} (indicated). The second stage, cACLD with CSPH, is shown by LSM, a validated model, varices, collaterals or the HVPG. Ascites, bleeding or overt encephalopathy is the first decompensation (3.3), and a second decompensating event, rebleeding, recurrent OHE, or after ascites ≥3 large-volume paracenteses within {fact:rebleeding.within-1-year}, SBP or HRS-AKI, is further decompensation (4.1). This man passes through all four stages: CSPH at year 2, ascites at year 6, and the variceal bleeds of years 8 and 9. Each stage changes the guideline recommendations, and the later slides take them in turn.",
+   "notes": "Source: Baveno VIII Fig. 2, 1.16, 3.1, 3.2, 4.1. The cACLD thresholds are an LSM {fact:lsm.ge-10-kpa} (suggested) and {fact:lsm.ge-15-kpa} (indicated). The second stage, cACLD with CSPH, is shown by LSM, a validated model, varices, collaterals or the HVPG. Ascites, bleeding or overt encephalopathy is the first decompensation (3.3), and a second decompensating event, rebleeding, recurrent OHE, or after ascites ≥3 large-volume paracenteses {fact:rebleeding.within-1-year}, SBP or HRS-AKI, is further decompensation (4.1). This man passes through all four stages: CSPH at year 2, ascites at year 6, and the variceal bleeds of years 8 and 9. Each stage changes the guideline recommendations, and the later slides take them in turn.",
    "ask": [
     "What places a compensated patient at the second stage, with CSPH?",
     "Evidence of CSPH: an HVPG {fact:csph.hvpg}, an LSM {fact:lsm.rulein} (viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; otherwise the stiffness pathway), varices or collaterals, or a model such as ANTICIPATE {fact:anticipate.rulein}."
@@ -422,7 +422,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Year 8: a first variceal bleed despite carvedilol",
    "line": "He has hematemesis from a {varix} varix. Octreotide or terlipressin, ceftriaxone and band ligation control it. He was already taking carvedilol. What prevents rebleeding?",
-   "notes": "The acute bleed is managed as in the {talk:variceal-bleed} talk, with endoscopy within {fact:endoscopy.within-12-hours}. The decision here comes afterward, once he is stable. The question is whether carvedilol has failed. He is Child–Pugh B 8 with no active bleeding at endoscopy, and his HVPG is under the {fact:hvpg.under-20-mmhg} of the third criterion, so he is not a preemptive TIPS candidate (Baveno VIII 5.31).",
+   "notes": "The acute bleed is managed as in the {talk:variceal-bleed} talk, with endoscopy {fact:endoscopy.within-12-hours}. The decision here comes afterward, once he is stable. The question is whether carvedilol has failed. He is Child–Pugh B 8 with no active bleeding at endoscopy, and his HVPG is under the {fact:hvpg.ormore-20-mmhg} of the third criterion, so he is not a preemptive TIPS candidate (Baveno VIII 5.31).",
    "ask": [
     "A man bleeds from varices while taking carvedilol. Has carvedilol failed?",
     "Not on that fact alone. Baveno VIII 4.8 combines carvedilol with banding whether or not he was taking carvedilol before."
@@ -730,7 +730,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
       "met": true,
       "lit": true
      },
-     "Or **rebleeding**, recurrent **OHE**, **≥3** LVPs within {fact:rebleeding.within-1-year}, SBP or HRS-AKI"
+     "Or **rebleeding**, recurrent **OHE**, **≥3** LVPs {fact:rebleeding.within-1-year}, SBP or HRS-AKI"
     ],
     "verdict": "He meets the first: the listing decision is due now."
    },
@@ -760,7 +760,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Where does he end?",
    "line": "He began at stage 1 of the four, compensated. Ascites, two variceal bleeds and hepatic encephalopathy have taken him to stage 4, further decompensation, where Baveno VIII recommends transplant evaluation.",
-   "notes": "Source: Baveno VIII Fig. 2, 4.1, 6.1. The same chart as at year 0, with the last stage lit. Further decompensation (4.1) is a second decompensating event (ascites, bleeding, OHE or jaundice); after a first ascites, also ≥3 large-volume paracenteses within {fact:figure.within-1-year}, SBP or HRS-AKI; after a variceal bleed, rebleeding; after OHE, recurrent OHE. It carries a higher mortality than the first decompensation; the transplant evaluation is statement 6.1. Each treatment over the ten years lowered portal pressure for a time; none moved him back a stage, and the cause was never removed. A patient who recompensates can move back (7.4), which this man did not.",
+   "notes": "Source: Baveno VIII Fig. 2, 4.1, 6.1. The same chart as at year 0, with the last stage lit. Further decompensation (4.1) is a second decompensating event (ascites, bleeding, OHE or jaundice); after a first ascites, also ≥3 large-volume paracenteses {fact:figure.within-1-year}, SBP or HRS-AKI; after a variceal bleed, rebleeding; after OHE, recurrent OHE. It carries a higher mortality than the first decompensation; the transplant evaluation is statement 6.1. Each treatment over the ten years lowered portal pressure for a time; none moved him back a stage, and the cause was never removed. A patient who recompensates can move back (7.4), which this man did not.",
    "ask": [
     "Where does the chart place him at year 10, and what does it advise?",
     "At the fourth stage, further decompensation: liver transplant evaluation (Baveno VIII 6.1)."

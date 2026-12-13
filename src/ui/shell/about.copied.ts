@@ -141,7 +141,7 @@ const ABOUT_DATA: Page = {
      {
       "t": "li",
       "k": [
-       "TIPS 10 mm at HVPG ≈20 mmHg: PPG {fact:ppg.lt-12-mmhg}, shunt fraction and hepatic perfusion change as expected"
+       "TIPS 10 mm at HVPG ≈20 mmHg: PPG {fact:psg.target}, shunt fraction and hepatic perfusion change as expected"
       ]
      },
      {
@@ -323,7 +323,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "{fact:pressure.le-5-mmhg}"
+             "{fact:ppg.le-5-mmhg}"
             ]
            },
            {
@@ -598,7 +598,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "{fact:share.lt-10-pct}"
+             "{fact:csphmissed.lt-10-pct}"
             ]
            },
            {
@@ -922,7 +922,7 @@ const ABOUT_DATA: Page = {
      {
       "t": "li",
       "k": [
-       "Directly measured portal pressure gradient and variceal hemorrhage in patients undergoing TIPS: bleeding occurred at {fact:gradient.lt-12-mmhg}. ",
+       "Directly measured portal pressure gradient and variceal hemorrhage in patients undergoing TIPS: bleeding occurred at {fact:pressure.lt-12-mmhg}. ",
        {
         "t": "a",
         "p": {

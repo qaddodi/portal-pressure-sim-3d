@@ -228,16 +228,16 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "kicker": "Bleeding",
    "site": "sin",
    "title": "Past the window, a TIPS may still help",
-   "line": "He met the preemptive criteria, but the stent comes on day 5. He is Child–Pugh C, and day 5 is inside the {fact:tips.within-2-weeks} that Baveno VIII " +
-    "allows, so the TIPS is placed. His PPG is {ppg}.",
+   "line": "He met the preemptive criteria, but the stent comes on day 5. He is Child–Pugh C, and day 5 is {fact:tips.within-2-weeks}, " +
+    "the window Baveno VIII allows, so the TIPS is placed. His PPG is {ppg}.",
    "notes": "Baveno VIII 5.32 is new in this edition (level of evidence 4, a weak recommendation): in a patient who meets the preemptive TIPS criteria but missed " +
     "the preferred window, a later TIPS, inside the windows the card lists for Child–Pugh C and for Child–Pugh B with active bleeding, may still provide " +
     "benefit. The window stays the target: 5.31 asks for the " +
-    "stent within {fact:tips.window.max}, ideally within {fact:tips.within-24-hours}. Statement 5.32 answers the bleed that comes in before a weekend or to " +
+    "stent within {fact:tips.window.max}, ideally {fact:tips.within-24-hours}. Statement 5.32 answers the bleed that comes in before a weekend or to " +
     "a center without TIPS on site; AASLD 2024 adds that transfer to a center that can place one should be considered.",
    "ask": [
     "He met the preemptive criteria, but no TIPS could be placed within the window. What does Baveno VIII say?",
-    "A TIPS within {fact:tips.within-2-weeks} in Child–Pugh C 10 to 13, or within {fact:tips.within-1-week} in Child–Pugh B above 7 with active bleeding, may still provide benefit (5.32, weak)."
+    "A TIPS {fact:tips.within-2-weeks} in Child–Pugh C 10 to 13, or {fact:tips.within-1-week} in Child–Pugh B above 7 with active bleeding, may still provide benefit (5.32, weak)."
    ]
   },
   {
@@ -344,7 +344,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "vignette": "A 61-year-old woman with alcohol-associated cirrhosis needs a 5 L paracentesis every two weeks on full diuretics. MELD 11, no encephalopathy, normal echocardiogram.",
    "kicker": "Ascites",
    "notes": "Baveno VIII 6.3 grades the TIPS recommendation level 1, strong, and the joint discussion with liver transplant is 6.4. Renal function is staged first " +
-    "(6.9). Recurrent ascites returns on three or more occasions within {fact:interval.within-12-months} despite sodium restriction and diuretics; " +
+    "(6.9). Recurrent ascites returns on three or more occasions {fact:interval.within-12-months} despite sodium restriction and diuretics; " +
     "refractory ascites cannot be mobilized, recurs early, or cannot be treated with diuretics because of their complications (AASLD 2021). The covered " +
     "TIPS trial enrolled patients who needed repeated large-volume paracentesis; the card gives its numbers. AASLD 2021 says careful selection is the key " +
     "to success: the benefit is largest in younger patients with a low MELD score, with a smaller covered stent and a complete response."

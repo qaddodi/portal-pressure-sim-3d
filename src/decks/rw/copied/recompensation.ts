@@ -81,7 +81,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Where is he on the four stages?",
    "line": "An HVPG of {hvpg} is {fact:csph.hvpg|pill}: compensated cirrhosis with CSPH. Ascites would move him to the third stage, and recompensation is the way back.",
-   "notes": "Source: Baveno VIII Fig. 2, 3.1 to 3.3, 4.1, 7.4. Compensated cirrhosis means no decompensation now or before, and it has two stages, without and with CSPH (3.2). Other markers place a patient in the second stage too: a liver stiffness measurement (LSM) {fact:lsm.ge-25-kpa} (only in viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; the stiffness pathway covers other cases), varices or portosystemic collaterals. The first decompensation is clinically evident ascites, variceal bleeding or overt hepatic encephalopathy (3.3); further decompensation, the fourth stage, is a second decompensating event (ascites, bleeding, OHE or jaundice) or, after a first ascites, ≥3 large-volume paracenteses within {fact:figure.within-1-year}, SBP or HRS-AKI; after a variceal bleed, rebleeding; after OHE, recurrent OHE (4.1). Recompensation runs back from the decompensated stages: the cause removed, controlled or suppressed, no ascites off diuretics, no HE off treatment and no rebleeding if bleeding was a decompensating event, all for {fact:interval.gt-6-months} in a row, and Child–Pugh A5 or A6 (7.4). The next slides take him down to the third and back.",
+   "notes": "Source: Baveno VIII Fig. 2, 3.1 to 3.3, 4.1, 7.4. Compensated cirrhosis means no decompensation now or before, and it has two stages, without and with CSPH (3.2). Other markers place a patient in the second stage too: a liver stiffness measurement (LSM) {fact:lsm.ge-25-kpa} (only in viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; the stiffness pathway covers other cases), varices or portosystemic collaterals. The first decompensation is clinically evident ascites, variceal bleeding or overt hepatic encephalopathy (3.3); further decompensation, the fourth stage, is a second decompensating event (ascites, bleeding, OHE or jaundice) or, after a first ascites, ≥3 large-volume paracenteses {fact:figure.within-1-year}, SBP or HRS-AKI; after a variceal bleed, rebleeding; after OHE, recurrent OHE (4.1). Recompensation runs back from the decompensated stages: the cause removed, controlled or suppressed, no ascites off diuretics, no HE off treatment and no rebleeding if bleeding was a decompensating event, all for {fact:interval.gt-6-months} in a row, and Child–Pugh A5 or A6 (7.4). The next slides take him down to the third and back.",
    "ask": [
     "What separates the two stages of compensated cirrhosis?",
     "Whether clinically significant portal hypertension (CSPH) is present: an HVPG {fact:csph.hvpg}, or an LSM {fact:lsm.rulein} (viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; otherwise the stiffness pathway), varices or collaterals (Baveno VIII 3.2)."
@@ -360,18 +360,18 @@ const RECOMPENSATION_DATA: CopiedDeck = {
     "rows": [
      "**Milder** liver disease and portal hypertension at decompensation",
      "**Sooner** treatment of the cause after decompensation",
-     "**Hepatology** follow-up every {fact:followup.every-6-months}",
+     "**Hepatology** follow-up {fact:followup.every-6-months}",
      "HCC **surveillance** continues"
     ]
    },
    "kicker": "Recompensation",
    "site": "sin",
    "title": "Who recompensates, and what continues?",
-   "line": "Milder disease and earlier treatment of the cause make recompensation more likely. The risk persists: hepatology follow-up every {fact:followup.every-6-months} and HCC surveillance continue.",
+   "line": "Milder disease and earlier treatment of the cause make recompensation more likely. The risk persists: hepatology follow-up {fact:followup.every-6-months} and HCC surveillance continue.",
    "notes": "Baveno VIII 7.9: a higher Child–Pugh or MELD score at decompensation, or a further decompensation, makes recompensation less likely. 7.10: so do high-risk varices (portal hypertension that is more severe). 7.11: a shorter time from decompensation to treating the cause may raise the chance. 7.12: the type and number of events may matter. 7.13 covers the follow-up. 7.14: the risk of HCC is lower than in decompensated patients but not eliminated. None of these makes recompensation a cure.",
    "ask": [
-    "A recompensated patient asks whether he can stop his visits every {fact:interval.every-6-months} and his HCC surveillance imaging. What do you say?",
-    "No. He remains in hepatology follow-up every {fact:followup.every-6-months}, and HCC surveillance continues (Baveno VIII 7.13, 7.14)."
+    "A recompensated patient asks whether he can stop his visits {fact:surveillance.every-6-months} and his HCC surveillance imaging. What do you say?",
+    "No. He remains in hepatology follow-up {fact:followup.every-6-months}, and HCC surveillance continues (Baveno VIII 7.13, 7.14)."
    ],
    "question": "A recompensated patient asks whether he can stop his visits {fact:afp.every-6-months} and his HCC surveillance imaging. What do you say?"
   },
@@ -460,7 +460,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "line": "Ascites moved him up the curve and a year of abstinence brought him back: LSM {lsm}, platelets {plt}. On carvedilol his HVPG reads {hvpg}; the curve is the model off the drug.",
    "notes": "Liver stiffness on the x-axis, the HVPG and the platelets on the y-axis: the model's cirrhosis from mild to severe off any drug, each point settled for a year. The dots are his visits. He took carvedilol from the first ascites, so his later dots sit under the line by the drug's effect. At the first ascites he was at an HVPG of {hvpg@ascites}, an LSM of {lsm@ascites} and platelets of {plt@ascites}. Recompensation moves the patient back along the curve, not off it, and it does not mean CSPH has resolved. Baveno VIII defines recompensation by the clinical criteria (7.4), and says CSPH may resolve over time (7.15), confirmed by an HVPG {fact:gradient.lt-10-mmhg} measured off carvedilol (7.16); carvedilol is stopped only once that is confirmed (7.18). Off the drug the model's CSPH persists, so the NSBB continues. Varices may persist after CSPH has resolved, so their presence does not show that CSPH persists (7.17). One model patient per point; real patients vary far more.",
    "ask": [
-    "He has recompensated, and on carvedilol his HVPG reads {fact:hvpg.under-10-mmhg}. May the beta-blocker stop?",
+    "He has recompensated, and on carvedilol his HVPG reads {fact:hvpg.below-10-mmhg}. May the beta-blocker stop?",
     "Not on that reading. Only an HVPG {fact:gradient.lt-10-mmhg} measured off carvedilol confirms that CSPH has resolved (Baveno VIII 7.16, 7.18)."
    ]
   },

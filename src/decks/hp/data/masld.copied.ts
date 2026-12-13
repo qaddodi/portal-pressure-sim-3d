@@ -29,7 +29,7 @@ const DECK_DATA: CopiedDeck = {
   ]
  ],
  "objectives": [
-  "Explain why the HVPG can underestimate the PPG in MASLD with obesity, and why {fact:ppg.ge-10-mmhg} still counts",
+  "Explain why the HVPG can underestimate the PPG in MASLD with obesity, and why {fact:gradient.ge-10-mmhg} still counts",
   "Use ANTICIPATE-NASH instead of the {fact:stiffness.cutoff-25-kpa} rule at a BMI ≥30",
   "State which drugs are safe in MASLD cirrhosis, and what a falling LSM after weight loss means"
  ],
@@ -41,7 +41,7 @@ const DECK_DATA: CopiedDeck = {
   ],
   [
    "Why is an LSM of 27 kPa not enough to rule CSPH in at a BMI of 34?",
-   "The {fact:lsm.cutoff-25-kpa} rule is for viral, alcohol-associated and non-obese (BMI <30) MASLD cirrhosis. At a BMI ≥30, ANTICIPATE-NASH decides: a probability {fact:anticipate.ge-75-pct} means CSPH."
+   "The {fact:stiffness.cutoff-25-kpa} rule is for viral, alcohol-associated and non-obese (BMI <30) MASLD cirrhosis. At a BMI ≥30, ANTICIPATE-NASH decides: a probability {fact:anticipate.ge-75-pct} means CSPH."
   ],
   [
    "A man with MASLD cirrhosis and no CSPH loses 12% of his weight, and two measurements show his LSM falling from 15 to 10 kPa. What may that mean?",
@@ -191,7 +191,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "At a BMI of 30 or more, does the {fact:stiffness.cutoff-25-kpa} rule hold?",
    "cite": "Baveno VIII 1.14, 1.16",
-   "line": "Her liver stiffness (LSM) is {lsm} and her platelets {plt}. The {fact:stiffness.cutoff-25-kpa} rule needs a BMI <30; ANTICIPATE-NASH, which includes the BMI, estimates the probability: {fact:share.ge-75-pct} means CSPH.",
+   "line": "Her liver stiffness (LSM) is {lsm} and her platelets {plt}. The {fact:stiffness.cutoff-25-kpa} rule needs a BMI <30; ANTICIPATE-NASH, which includes the BMI, estimates the probability: {fact:nicer.ge-75-pct} means CSPH.",
    "notes": "The {fact:stiffness.cutoff-25-kpa} rule-in holds for viral, alcohol-associated and non-obese MASLD cirrhosis. The models Baveno VIII names for MASLD with obesity are ANTICIPATE-NASH, built on LSM, platelet count and BMI, and NICER. The model has no BMI, so it shows the LSM and platelets and leaves the probability to the calculator. An LSM of {fact:lsm.range-15-to-25-kpa} is the indeterminate zone, where a model or spleen stiffness measurement (SSM) decides: an SSM {fact:ssm.rulein} rules CSPH in (1.16). Hers is below that cut-off, so the SSM tile does not decide her case.",
    "ask": [
     "A man with MASH, a BMI of 36 and an LSM of 27 kPa. Is CSPH ruled in?",

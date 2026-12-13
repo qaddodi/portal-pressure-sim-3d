@@ -217,10 +217,10 @@ export const COURSES: readonly Course[] = [
       { day: 10, id: 'vasoactive', set: vasoOn, label: VASO.label,
         detail: `${vasoDetail('A vasoactive drug until the TIPS:')} A restrictive transfusion (hemoglobin ${factText('hb.transfuse.target')}) alongside.` },
       { day: 10, id: 'band', act: 'band',
-        detail: `Endoscopy within ${factText('endoscopy.within-12-hours')}: a spurting varix, banded. `
+        detail: `Endoscopy ${factText('endoscopy.within-12-hours')}: a spurting varix, banded. `
           + 'Active bleeding at endoscopy in a Child–Pugh B patient is a reason for a preemptive TIPS.' },
       { day: 11, id: 'tips', set: { drugs: vasoOff, tips: { on: true, d: factValue('tips.stent.default') } },
-        detail: `A covered ${factText('tips.stent.default')} TIPS within ${factText('tips.within-24-hours')} of the bleed `
+        detail: `A covered ${factText('tips.stent.default')} TIPS ${factText('tips.within-24-hours')} of the bleed `
           + `(Baveno VIII: within ${factText('tips.window.max')}, the sooner the better) for a Child–Pugh B patient who was bleeding at endoscopy. `
           + 'The vasoactive drug stops; no beta-blocker is needed with a TIPS.' },
       { day: 45, id: 'confusion', note: { title: 'Confusion after the TIPS', detail: `Hepatic encephalopathy, grade 2, in the first weeks: lactulose, titrated to two or three soft stools a day. The stent stays at ${factText('tips.stent.default')} because it cleared.`, sev: 'caution' } },
@@ -323,7 +323,7 @@ export const COURSES: readonly Course[] = [
       { day: 20, id: 'bleed', act: 'bleed', site: 'GV' },
       { day: 20, id: 'vasoactive', set: vasoOn, label: VASO.label, detail: `${vasoDetail('A vasoactive drug for the bleed from a gastric varix:')} For ${VASO.days}.` },
       { day: 20, id: 'glue', scope: true, set: { occluded: { C2: true } }, label: 'EUS coils and glue',
-        detail: `Endoscopy within ${factText('endoscopy.within-12-hours')}. A band cannot close a varix this large: EUS-guided coils hold cyanoacrylate glue in it, the varix is obliterated and the bleeding stops (Baveno VIII). The gastrorenal shunt stays open, so it is closed next.` },
+        detail: `Endoscopy ${factText('endoscopy.within-12-hours')}. A band cannot close a varix this large: EUS-guided coils hold cyanoacrylate glue in it, the varix is obliterated and the bleeding stops (Baveno VIII). The gastrorenal shunt stays open, so it is closed next.` },
       { day: 23, id: 'brto', set: { drugs: vasoOff, occluded: { C5: true } }, label: 'BRTO', detail: 'Balloon-occluded retrograde transvenous obliteration of the gastrorenal shunt, three days after the bleed. The varix thromboses; the portal pressure and the ascites can rise afterwards.' },
       { day: 40, id: 'carvedilol', scope: true, set: { drugs: { carvedilol: true } }, detail: `Endoscopy after the BRTO finds new large esophageal varices: carvedilol, ${factText('carvedilol.dose-12p5-mg')} a day.` },
       { day: 47, id: 'band', act: 'band', detail: 'The first band session on the new esophageal varices.' },

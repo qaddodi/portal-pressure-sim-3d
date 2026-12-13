@@ -125,7 +125,7 @@ const BLEED_72H_DATA: CopiedDeck = {
             },
             {
               text: "Endoscopy first, drugs after",
-              why: "The drugs do not wait for the endoscope. It follows resuscitation, within {fact:endoscopy.within-12-hours} (5.18).",
+              why: "The drugs do not wait for the endoscope. It follows resuscitation, {fact:endoscopy.within-12-hours} (5.18).",
             },
             {
               text: "Plasma to correct the INR",
@@ -233,12 +233,15 @@ const BLEED_72H_DATA: CopiedDeck = {
           kind: "choose",
           options: [
             {
-              text: "Within {fact:endoscopy.within-12-hours}",
-              why: "After resuscitation, within {fact:endoscopy.within-12-hours} of arrival, and as soon as possible if he stays unstable (Baveno "
+              text: "Endoscopy {fact:endoscopy.within-12-hours}",
+              why: "After resuscitation, {fact:endoscopy.within-12-hours} of arrival, and as soon as possible if he stays unstable (Baveno "
                 + "VIII 5.18).",
               right: true,
             },
-            { text: "Within 24 hours", why: "Baveno VIII sets {fact:endoscopy.within-12-hours} for a suspected variceal bleed (5.18)." },
+            {
+              text: "Endoscopy {fact:interval.within-24-hours}",
+              why: "Baveno VIII sets endoscopy {fact:endoscopy.within-12-hours} for a suspected variceal bleed (5.18).",
+            },
             {
               text: "Once the hemoglobin settles",
               why: "The hemoglobin settles over {fact:interval.range-24-to-72-hours}. The endoscopy does not wait for it (5.18).",
@@ -252,7 +255,7 @@ const BLEED_72H_DATA: CopiedDeck = {
         + " coming from a varix, spurting or oozing (5.2), and observers agree on it only moderately. Have the room add up his Child–Pugh "
         + "score from the card: bilirubin 2.6, albumin 2.9, INR 1.8, ascites on diuretics, no encephalopathy. Hold on to the total and to "
         + "\"spurting\": the next question turns on both.",
-      ask: ["When should he have the endoscopy?", "After resuscitation, within {fact:endoscopy.within-12-hours} of arrival (Baveno VIII 5.18)."],
+      ask: ["When should he have the endoscopy?", "After resuscitation, {fact:endoscopy.within-12-hours} of arrival (Baveno VIII 5.18)."],
     },
     {
       id: "ptips",
@@ -268,7 +271,7 @@ const BLEED_72H_DATA: CopiedDeck = {
       kicker: "Hour 10",
       site: "sin",
       title: "After the bands",
-      line: "He meets the preemptive criterion: a covered TIPS within {fact:tips.window.max}, ideally within {fact:tips.within-24-hours}. The "
+      line: "He meets the preemptive criterion: a covered TIPS within {fact:tips.window.max}, ideally {fact:tips.within-24-hours}. The "
         + "bands stopped this bleed; they did not change his risk.",
       interact: {
         prompt: "Child–Pugh B 9 and a spurting varix, now banded. Does he need a transjugular intrahepatic portosystemic shunt (TIPS)?",
@@ -278,7 +281,7 @@ const BLEED_72H_DATA: CopiedDeck = {
             {
               text: "Yes, within {fact:tips.window.max}",
               why: "Child–Pugh B above 7 with active bleeding at endoscopy meets Baveno VIII 5.31: a covered TIPS within {fact:tips.window.max}, "
-                + "ideally within {fact:tips.within-24-hours}.",
+                + "ideally {fact:tips.within-24-hours}.",
               right: true,
             },
             { text: "No, the bands stopped it", why: "The criterion is what the endoscopist saw, not whether banding worked (5.31)." },
@@ -300,7 +303,7 @@ const BLEED_72H_DATA: CopiedDeck = {
         + "China, 132 Child B or C patients: transplant-free survival at 6 weeks 99% against 84%, and at 1 year 86% against 73%.",
       ask: [
         "Child–Pugh B 9 with a spurting varix, now banded. Does he need a TIPS?",
-        "Yes, a covered TIPS within {fact:tips.window.max}, ideally within {fact:tips.within-24-hours} (Baveno VIII 5.31).",
+        "Yes, a covered TIPS within {fact:tips.window.max}, ideally {fact:tips.within-24-hours} (Baveno VIII 5.31).",
       ],
     },
     {
@@ -318,7 +321,7 @@ const BLEED_72H_DATA: CopiedDeck = {
       kicker: "Hour 58",
       site: "sin",
       title: "Two days on the ward",
-      line: "Yes, within {fact:tips.within-1-week} for Child–Pugh B above 7 with active bleeding (Baveno VIII 5.32, a weak recommendation). "
+      line: "Yes, {fact:tips.within-1-week} for Child–Pugh B above 7 with active bleeding (Baveno VIII 5.32, a weak recommendation). "
         + "Meanwhile the bands hold and his hemoglobin has settled to {hb}.",
       interact: {
         prompt: "The earliest TIPS slot is at hour 84, past 72 hours. Is it still worth placing?",
@@ -327,7 +330,7 @@ const BLEED_72H_DATA: CopiedDeck = {
           options: [
             {
               text: "Yes, within a week",
-              why: "Baveno VIII 5.32: within {fact:tips.within-1-week} for Child–Pugh B above 7 with active bleeding, within "
+              why: "Baveno VIII 5.32: {fact:tips.within-1-week} for Child–Pugh B above 7 with active bleeding, within "
                 + "{fact:tips.within-2-weeks} for C 10 to 13. It rests on low-grade evidence.",
               right: true,
             },
@@ -337,7 +340,7 @@ const BLEED_72H_DATA: CopiedDeck = {
             },
             {
               text: "Only if he is Child–Pugh C",
-              why: "C 10 to 13 has {fact:tips.within-2-weeks}; B above 7 with active bleeding has {fact:tips.within-1-week} (5.32).",
+              why: "C 10 to 13 allows a TIPS {fact:tips.within-2-weeks}; B above 7 with active bleeding allows one {fact:tips.within-1-week} (5.32).",
             },
           ],
         },
@@ -351,7 +354,7 @@ const BLEED_72H_DATA: CopiedDeck = {
         + "now caught up with the blood he lost.",
       ask: [
         "The earliest TIPS slot is at hour 84. Is it still worth placing?",
-        "Yes: within {fact:tips.within-1-week} for Child–Pugh B above 7 with active bleeding (Baveno VIII 5.32, weak).",
+        "Yes: {fact:tips.within-1-week} for Child–Pugh B above 7 with active bleeding (Baveno VIII 5.32, weak).",
       ],
     },
     {
@@ -378,22 +381,22 @@ const BLEED_72H_DATA: CopiedDeck = {
           options: [
             {
               text: "Treatment failure",
-              why: "Rebleeding within {fact:interval.within-5-days} counts as treatment failure (Baveno VIII 5.16).",
+              why: "Rebleeding {fact:interval.within-5-days} counts as treatment failure (Baveno VIII 5.16).",
               right: true,
             },
             {
               text: "A new bleed",
-              why: "Within {fact:interval.within-5-days} of the first bleed it counts as treatment failure, not a new episode (5.16).",
+              why: "A rebleed {fact:interval.within-5-days} of the first bleed counts as treatment failure, not a new episode (5.16).",
             },
             {
               text: "A banding ulcer to watch",
-              why: "A banding ulcer can bleed (5.47), but within {fact:interval.within-5-days} any rebleed counts as treatment failure (5.16), and "
+              why: "A banding ulcer can bleed (5.47), but {fact:interval.within-5-days} any rebleed counts as treatment failure (5.16), and "
                 + "nobody watches it.",
             },
           ],
         },
       },
-      notes: "Ask what this is before what to do. Treatment failure is uncontrolled bleeding or rebleeding within {fact:interval.within-5-days} "
+      notes: "Ask what this is before what to do. Treatment failure is uncontrolled bleeding or rebleeding {fact:interval.within-5-days} "
         + "(Baveno VIII 5.16), and with Child–Pugh C and MELD it is one of the strongest predictors of death at 6 weeks (5.17). This is what "
         + "the early TIPS prevents: in García-Pagán's trial, rebleeding or failure to control happened in 14 of 31 patients on drugs and "
         + "banding against 1 of 32 with an early TIPS. Monescillo and colleagues, Hepatology 2004 (PMID 15382120), Gran Canaria, Spain, "
@@ -439,7 +442,7 @@ const BLEED_72H_DATA: CopiedDeck = {
         },
       },
       notes: "The words matter at the bedside. A salvage TIPS is for bleeding that drugs and endoscopy do not control, and that includes "
-        + "rebleeding within {fact:interval.within-5-days} (Baveno VIII 5.16, 5.36); it is discussed whatever the age, Child–Pugh class or "
+        + "rebleeding {fact:interval.within-5-days} (Baveno VIII 5.16, 5.36); it is discussed whatever the age, Child–Pugh class or "
         + "MELD, case by case (5.37). The word rescue is AASLD 2024's; the Baveno VIII statement behind it is 4.13. A preemptive TIPS is the "
         + "one he qualified for at hour 10. The bridge: a dedicated covered self-expanding esophageal stent is preferred over balloon "
         + "tamponade (5.35). The Baveno VIII algorithm pairs the salvage TIPS with an evaluation for transplant, so call transplant "
@@ -508,13 +511,13 @@ const BLEED_72H_DATA: CopiedDeck = {
       line: "The heart rate and blood pressure track the blood lost; the hemoglobin lags. Banding stops the bleeding but leaves the portal "
         + "pressure. The TIPS lowers it.",
       notes: "Run down the table with the room. The order of care: the vasoactive drug and the antibiotic at the door, restrictive transfusion "
-        + "to {fact:hb.transfuse.target}, the endoscopy within {fact:endoscopy.within-12-hours}, and the TIPS decided at the endoscopy, not "
+        + "to {fact:hb.transfuse.target}, the endoscopy {fact:endoscopy.within-12-hours}, and the TIPS decided at the endoscopy, not "
         + "after a rebleed. His came at hour 62 as a salvage TIPS because the earliest slot was hour 84. Baveno VIII 5.31 asks for 72 hours, "
         + "ideally 24; 5.32 allows a week for him, as a weak recommendation. Treatment failure, Child–Pugh C and MELD predict death "
         + "at 6 weeks (5.17).",
       ask: [
         "Put these in order: band ligation, octreotide, a transfusion target, ceftriaxone, the TIPS decision.",
-        "Octreotide and ceftriaxone at once, transfusion as needed, band ligation within {fact:endoscopy.within-12-hours}, and the TIPS "
+        "Octreotide and ceftriaxone at once, transfusion as needed, band ligation {fact:endoscopy.within-12-hours}, and the TIPS "
           + "decided at the endoscopy.",
       ],
     },

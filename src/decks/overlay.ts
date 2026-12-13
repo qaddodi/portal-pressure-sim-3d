@@ -57,7 +57,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
   'variceal-bleed/path': {
     prompt: 'Band ligation controlled the bleed. He is 54, Child–Pugh C 10, and otherwise fit for a TIPS. Does he qualify for a preemptive TIPS?',
     commit: { kind: 'choose', options: [
-      { text: 'Yes, within {fact:tips.window.max}', right: true, why: 'Child–Pugh C 10 to 13 meets a preemptive TIPS criterion, ideally within {fact:tips.within-24-hours} (Baveno VIII 5.31).' },
+      { text: 'Yes, within {fact:tips.window.max}', right: true, why: 'Child–Pugh C 10 to 13 meets a preemptive TIPS criterion, ideally {fact:tips.within-24-hours} (Baveno VIII 5.31).' },
       { text: 'No: the bleed is controlled, so carvedilol and banding', why: 'Control of the bleed does not decide it. If he meets the criteria, a preemptive TIPS is indicated (5.31).' },
       { text: 'Only if his HVPG is {fact:tips.preemptive.hvpg}', why: 'The HVPG is one of three routes in. Child–Pugh C 10 to 13 alone qualifies (5.31).' },
     ] },
@@ -68,7 +68,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
     commit: { kind: 'choose', options: [
       { text: 'Start carvedilol now', why: 'Not without CSPH. Baveno VIII 3.16 advises against a beta-blocker to prevent decompensation when it is absent.' },
       { text: 'No beta-blocker yet; treat the cause and screen for HCC', right: true,
-        why: 'There is no CSPH to treat. He starts weight loss, glycemic control and ultrasound every {fact:interval.every-6-months} (Baveno VIII 3.16).' },
+        why: 'There is no CSPH to treat. He starts weight loss, glycemic control and ultrasound {fact:surveillance.every-6-months} (Baveno VIII 3.16).' },
     ] },
   },
   // the two albumin papers' questions (11 Dec 2026, moved here from the copied deck: a copy carries no 3D field)

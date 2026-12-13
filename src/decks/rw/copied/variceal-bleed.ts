@@ -28,7 +28,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
   ],
   [
    "A man undergoes band ligation on Monday and has hematemesis again on Thursday. What is that, and what comes next?",
-   "Treatment failure: he rebled within {fact:interval.within-5-days}. Consider a salvage TIPS (Baveno VIII 5.16, 5.36); if the bleeding is not controlled, bridge him with a covered esophageal stent or balloon tamponade."
+   "Treatment failure: he rebled {fact:interval.within-5-days}. Consider a salvage TIPS (Baveno VIII 5.16, 5.36); if the bleeding is not controlled, bridge him with a covered esophageal stent or balloon tamponade."
   ]
  ],
  "sections": [
@@ -243,7 +243,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "What goes in before the endoscopy?",
    "line": "Octreotide, ceftriaxone and the first unit of red cells go in before endoscopy. Shock, not the hemoglobin ({hb}), is why he is transfused. The blood pressure is {map}.",
-   "notes": "Give the drugs and the first unit together as soon as variceal bleeding is suspected, in an ICU or step-down unit (Baveno VIII 5.21); the hemoglobin has not yet equilibrated and reads high, so the restrictive threshold of {fact:hemoglobin.thresholdof-7-gdl} applies once he is stable, not to the first reading. Baveno VIII 5.7 says to continue the vasoactive drug for {fact:bleed.vasoactive.days} or until a TIPS. Octreotide, a somatostatin analogue: a {fact:octreotide.dose-50-ug} IV bolus, then 25 to 50 µg/h (AASLD 2024 Table 5). Terlipressin is an alternative: {fact:terlipressin.dose-2-mg} IV every {fact:terlipressin.every-4-to-6-hours} for the first {fact:interval.range-24-to-48-hours}, then {fact:drug.dose-1-mg} every {fact:interval.every-4-to-6-hours} (AASLD 2024 Table 5). Monitor sodium on terlipressin, because hyponatremia can develop (5.9). Somatostatin is the other choice; all three lower portal pressure by reducing splanchnic inflow. Give a third-generation cephalosporin such as ceftriaxone {fact:ceftriaxone.dose-1-gday} IV (5.10, 5.11), for up to {fact:ceftriaxone.upto-5-days} (AASLD 2024), stopping at discharge if that comes sooner: antibiotic prophylaxis lowers infection, rebleeding and mortality. Baveno VIII allows a shorter course, or none, in Child–Pugh A (5.10). Lactulose, oral or by enema, is recommended for every variceal bleed to prevent or treat overt hepatic encephalopathy, because it speeds clearance of blood from the bowel (5.22, strong). Erythromycin {fact:erythromycin.dose-250-mg} IV, {fact:erythromycin.before-endoscopy} before endoscopy, clears blood from the stomach in the absence of QT prolongation (5.20). Intubate before endoscopy for altered consciousness or active hematemesis (5.5). Baveno VIII allows stopping the vasoactive drug as early as 24 hours after successful band ligation once a beta-blocker is started (5.8). The portal pressure here falls with the blood loss too; in the model octreotide adds about 0.5 mmHg of that fall, less than at rest (about 1.5 mmHg) because the bleed has already cut the flow. With the unit, 1 L of crystalloid is infused. The order of the card is a usual bedside sequence, not a ranking by the guideline.",
+   "notes": "Give the drugs and the first unit together as soon as variceal bleeding is suspected, in an ICU or step-down unit (Baveno VIII 5.21); the hemoglobin has not yet equilibrated and reads high, so the restrictive threshold of {fact:hemoglobin.thresholdof-7-gdl} applies once he is stable, not to the first reading. Baveno VIII 5.7 says to continue the vasoactive drug for {fact:bleed.vasoactive.days} or until a TIPS. Octreotide, a somatostatin analogue: a {fact:octreotide.dose-50-ug} IV bolus, then 25 to 50 µg/h (AASLD 2024 Table 5). Terlipressin is an alternative: {fact:terlipressin.dose-2-mg} IV {fact:terlipressin.every-4-to-6-hours} for the first {fact:interval.range-24-to-48-hours}, then {fact:drug.dose-1-mg} {fact:interval.every-4-to-6-hours} (AASLD 2024 Table 5). Monitor sodium on terlipressin, because hyponatremia can develop (5.9). Somatostatin is the other choice; all three lower portal pressure by reducing splanchnic inflow. Give a third-generation cephalosporin such as ceftriaxone {fact:ceftriaxone.dose-1-gday} IV (5.10, 5.11), for {fact:ceftriaxone.upto-5-days} (AASLD 2024), stopping at discharge if that comes sooner: antibiotic prophylaxis lowers infection, rebleeding and mortality. Baveno VIII allows a shorter course, or none, in Child–Pugh A (5.10). Lactulose, oral or by enema, is recommended for every variceal bleed to prevent or treat overt hepatic encephalopathy, because it speeds clearance of blood from the bowel (5.22, strong). Erythromycin {fact:erythromycin.dose-250-mg} IV, {fact:erythromycin.before-endoscopy} before endoscopy, clears blood from the stomach in the absence of QT prolongation (5.20). Intubate before endoscopy for altered consciousness or active hematemesis (5.5). Baveno VIII allows stopping the vasoactive drug as early as 24 hours after successful band ligation once a beta-blocker is started (5.8). The portal pressure here falls with the blood loss too; in the model octreotide adds about 0.5 mmHg of that fall, less than at rest (about 1.5 mmHg) because the bleed has already cut the flow. With the unit, 1 L of crystalloid is infused. The order of the card is a usual bedside sequence, not a ranking by the guideline.",
    "ask": [
     "Which drugs are given before endoscopy, and what does each do?",
     "Octreotide lowers the portal pressure; ceftriaxone lowers infection, rebleeding and mortality; lactulose prevents hepatic encephalopathy; erythromycin clears the stomach for endoscopy."
@@ -415,7 +415,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "kicker": "Endoscopy",
    "site": "sin",
    "title": "How soon does he need endoscopy?",
-   "line": "Endoscopy within {fact:endoscopy.within-12-hours} of presentation, after initial resuscitation, and as soon as feasible if instability persists. Band ligation obliterates the varix and the bleeding stops, but the portal pressure does not fall.",
+   "line": "Endoscopy {fact:endoscopy.within-12-hours} of presentation, after initial resuscitation, and as soon as feasible if instability persists. Band ligation obliterates the varix and the bleeding stops, but the portal pressure does not fall.",
    "notes": "Band ligation controls most variceal bleeds; over the following days it raises the HVPG slightly as the varix is obliterated. The ring on the varices opens the endoscopic view: it shows the bleeding as the slide arrives, and the jet fades as the bands are placed. If bleeding cannot be controlled, a covered self-expanding esophageal stent (preferred over balloon tamponade where available) serves as a bridge to a salvage TIPS, which the last section of this talk follows. Once the bleed is controlled, oral nutrition starts as soon as possible (Baveno VIII 5.12), and a PPI started before endoscopy is stopped once the bleed is shown to come from portal hypertension, unless there is a strong reason to continue it (5.14). Every patient has abdominal imaging, preferably contrast-enhanced CT or MRI, to exclude portal or splanchnic vein thrombosis and HCC and to map the collaterals (5.30). (Baveno VIII 5.18, 5.29.)",
    "ask": [
     "What bridges bleeding that band ligation cannot control?",
@@ -446,10 +446,10 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "After the banding: where does the algorithm go?",
    "line": "In this first patient, band ligation controlled the bleeding. Child–Pugh C 10 meets a preemptive TIPS criterion, so the algorithm leads to a TIPS within {fact:tips.window.max}.",
-   "notes": "This is the acute variceal bleeding algorithm of Baveno VIII (Fig. 3), lit for the patient on the slide. Every patient gets a vasoactive drug, antibiotics and restrictive transfusion, and an endoscopy within {fact:endoscopy.within-12-hours} (5.18). A bleed from an esophageal varix or a GOV1 is banded. If banding controls it, a preemptive TIPS, ideally within {fact:tips.within-24-hours}, is for a Child–Pugh C score of 10 to 13, a Child–Pugh B score of 8 or 9 with active bleeding at endoscopy, or an HVPG of {fact:hvpg.ormore-20-mmhg} or more, in a patient aged {fact:tips.preemptive.trial-age} with a creatinine {fact:creatinine.lt-3-mgdl} and no heart failure (5.31 to 5.33; age above 75 is research question RA5.10). Everyone else receives carvedilol plus EVL {fact:bleed.evl.interval} until eradication. If banding does not control the bleed, a dedicated covered stent, preferred over a balloon, bridges to a salvage TIPS (5.35 to 5.37). A GOV2 or an IGV1 bleed is high risk and runs two phases at once (5.39): the acute one, an EUS-guided coil with cyanoacrylate in experienced centers or else cyanoacrylate injection (5.40), and the definitive one, TIPS with or without embolization as soon as possible for Child–Pugh C below 14, or other options after a team discussion (5.41). The Child–Pugh score, active bleeding, control of the bleed and fitness for TIPS are facts of the case, so the chart takes them from the slide.",
+   "notes": "This is the acute variceal bleeding algorithm of Baveno VIII (Fig. 3), lit for the patient on the slide. Every patient gets a vasoactive drug, antibiotics and restrictive transfusion, and an endoscopy {fact:endoscopy.within-12-hours} (5.18). A bleed from an esophageal varix or a GOV1 is banded. If banding controls it, a preemptive TIPS, ideally {fact:tips.within-24-hours}, is for a Child–Pugh C score of 10 to 13, a Child–Pugh B score of 8 or 9 with active bleeding at endoscopy, or an HVPG of {fact:hvpg.ormore-20-mmhg} or more, in a patient aged {fact:tips.preemptive.trial-age} with a creatinine {fact:creatinine.lt-3-mgdl} and no heart failure (5.31 to 5.33; age above 75 is research question RA5.10). Everyone else receives carvedilol plus EVL {fact:bleed.evl.interval} until eradication. If banding does not control the bleed, a dedicated covered stent, preferred over a balloon, bridges to a salvage TIPS (5.35 to 5.37). A GOV2 or an IGV1 bleed is high risk and runs two phases at once (5.39): the acute one, an EUS-guided coil with cyanoacrylate in experienced centers or else cyanoacrylate injection (5.40), and the definitive one, TIPS with or without embolization as soon as possible for Child–Pugh C below 14, or other options after a team discussion (5.41). The Child–Pugh score, active bleeding, control of the bleed and fitness for TIPS are facts of the case, so the chart takes them from the slide.",
    "ask": [
     "After band ligation controls the bleeding, what decides between a preemptive TIPS and carvedilol with EVL?",
-    "The pTIPS criteria: Child–Pugh C 10–13, or B 8–9 with active bleeding at endoscopy, or an HVPG {fact:tips.preemptive.hvpg}, with age {fact:tips.preemptive.trial-age}, a creatinine {fact:creatinine.lt-3-mgdl} and no heart failure. Otherwise carvedilol plus EVL every {fact:evl.every-2-dash-4-weeks} until eradication."
+    "The pTIPS criteria: Child–Pugh C 10–13, or B 8–9 with active bleeding at endoscopy, or an HVPG {fact:tips.preemptive.hvpg}, with age {fact:tips.preemptive.trial-age}, a creatinine {fact:creatinine.lt-3-mgdl} and no heart failure. Otherwise carvedilol plus EVL {fact:evl.every-2-dash-4-weeks} until eradication."
    ],
    "mark": {
     "edges": [
@@ -489,7 +489,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "title": "The preemptive TIPS",
    "line": "Child–Pugh C 10 qualifies him for a covered TIPS, which lowers the gradient, now the portosystemic gradient (PSG), to {ppg}. In eligible patients in " +
      "the trial, it reduced rebleeding and mortality.",
-   "notes": "Child–Pugh points in this case: bilirubin 3.2 mg/dL 3, INR 1.9 2, albumin 2.8 g/dL 2, ascites 2 and no encephalopathy 1, for a total of 10. Baveno VIII times a preemptive TIPS ideally within {fact:tips.within-24-hours} and no later than 72. In the trial behind it (García-Pagán, NEJM 2010, 63 patients, Child–Pugh B with active bleeding or C), one-year survival was 86% with a preemptive TIPS and 61% with drugs and EVL. An HVPG {fact:tips.preemptive.hvpg}, where measured, also marks high risk. For everyone else, after the acute bleed: an NSBB with EVL {fact:bleed.evl.interval} until the varices are eradicated. Salvage TIPS is for bleeding that drugs and banding do not control. A raised bilirubin, a high MELD, ACLF, overt encephalopathy or severe alcohol-associated hepatitis are not absolute contraindications to a preemptive TIPS (5.33). A TIPS that misses the window is the next slide (5.32). (Baveno VIII 5.31, 5.33.)",
+   "notes": "Child–Pugh points in this case: bilirubin 3.2 mg/dL 3, INR 1.9 2, albumin 2.8 g/dL 2, ascites 2 and no encephalopathy 1, for a total of 10. Baveno VIII times a preemptive TIPS ideally {fact:tips.within-24-hours} and no later than 72. In the trial behind it (García-Pagán, NEJM 2010, 63 patients, Child–Pugh B with active bleeding or C), one-year survival was 86% with a preemptive TIPS and 61% with drugs and EVL. An HVPG {fact:tips.preemptive.hvpg}, where measured, also marks high risk. For everyone else, after the acute bleed: an NSBB with EVL {fact:bleed.evl.interval} until the varices are eradicated. Salvage TIPS is for bleeding that drugs and banding do not control. A raised bilirubin, a high MELD, ACLF, overt encephalopathy or severe alcohol-associated hepatitis are not absolute contraindications to a preemptive TIPS (5.33). A TIPS that misses the window is the next slide (5.32). (Baveno VIII 5.31, 5.33.)",
    "ask": [
     "Which patients get a preemptive TIPS after a variceal bleed?",
     "Child–Pugh C 10 to 13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG {fact:tips.preemptive.hvpg}, with age {fact:tips.preemptive.trial-age}, a creatinine {fact:creatinine.lt-3-mgdl} and no heart failure (Baveno VIII Fig. 3)."
@@ -527,7 +527,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
      "for Child–Pugh C 10 to 13, or within {fact:tips.late.cps-b} for Child–Pugh B above 7 with active bleeding, may still provide benefit. It is a weak " +
      "recommendation on limited evidence.",
    "notes": "Baveno VIII 5.32 is new in Baveno VIII (level of evidence 4, weak recommendation, 88% agreement). It does not move the preferred window: 5.31 still " +
-     "asks for the TIPS as early as possible, ideally within {fact:tips.within-24-hours}. It covers the bedside case where the patient met the criteria and the stent could not be placed in " +
+     "asks for the TIPS as early as possible, ideally {fact:tips.within-24-hours}. It covers the bedside case where the patient met the criteria and the stent could not be placed in " +
      "time, as when an admission falls on a weekend. The figure shows the same man as on the algorithm slide, after band ligation and with no stent yet, " +
      "because the model has no late stent of its own. The weeks are a ceiling, not a target: the earlier the better. The other statements still apply: a " +
      "raised bilirubin, a high MELD score, ACLF, overt encephalopathy or severe alcohol-associated hepatitis are not absolute contraindications (5.33). " +
@@ -579,11 +579,11 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "kicker": "Failure",
    "site": "sin",
    "title": "In a second patient, band ligation controls the bleed",
-   "line": "Band ligation stopped the bleeding. Her heart rate is {hr}; after hemodilution, her hemoglobin is {hb}. Rebleeding within {fact:rebleeding.within-5-days} counts as treatment failure.",
-   "notes": "The first days after a variceal bleed carry the highest risk of rebleeding. Octreotide is continued for {fact:bleed.vasoactive.days} and ceftriaxone for up to {fact:ceftriaxone.upto-5-days} (AASLD 2024), and an NSBB is started when octreotide is stopped. Iron replacement is considered before discharge for anemia from blood loss (Baveno VIII 5.27). EVL is repeated {fact:bleed.evl.interval} until the varices are eradicated. The strip over the pressures is a schematic rhythm timed to the model's heartbeat, not a modeled ECG.",
+   "line": "Band ligation stopped the bleeding. Her heart rate is {hr}; after hemodilution, her hemoglobin is {hb}. Rebleeding {fact:rebleeding.within-5-days} counts as treatment failure.",
+   "notes": "The first days after a variceal bleed carry the highest risk of rebleeding. Octreotide is continued for {fact:bleed.vasoactive.days} and ceftriaxone for {fact:ceftriaxone.upto-5-days} (AASLD 2024), and an NSBB is started when octreotide is stopped. Iron replacement is considered before discharge for anemia from blood loss (Baveno VIII 5.27). EVL is repeated {fact:bleed.evl.interval} until the varices are eradicated. The strip over the pressures is a schematic rhythm timed to the model's heartbeat, not a modeled ECG.",
    "ask": [
     "Why is rebleeding on day 3 not counted as a new bleed?",
-    "Baveno VIII defines treatment failure as uncontrolled bleeding or rebleeding within {fact:rebleeding.within-5-days} of the index bleed."
+    "Baveno VIII defines treatment failure as uncontrolled bleeding or rebleeding {fact:rebleeding.within-5-days} of the index bleed."
    ]
   },
   {
@@ -623,10 +623,10 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Day 3: hematemesis again",
    "line": "On day 3 she has hematemesis again, on octreotide and with the bands in place. Within minutes the heart rate climbs to {hr} and the blood pressure falls to {map}.",
-   "notes": "Rebleeding within {fact:rebleeding.within-5-days} of the index bleed means the initial treatment has failed. She now has less physiologic reserve than at the first bleed. Resuscitation restarts at once, and the endoscopist and the ICU team are called. (Baveno VIII 5.16.)",
+   "notes": "Rebleeding {fact:rebleeding.within-5-days} of the index bleed means the initial treatment has failed. She now has less physiologic reserve than at the first bleed. Resuscitation restarts at once, and the endoscopist and the ICU team are called. (Baveno VIII 5.16.)",
    "ask": [
     "A patient undergoes band ligation on Monday and has hematemesis on Thursday. Is that treatment failure?",
-    "Yes: rebleeding within {fact:rebleeding.within-5-days} of the index bleed is treatment failure."
+    "Yes: rebleeding {fact:rebleeding.within-5-days} of the index bleed is treatment failure."
    ]
   },
   {
@@ -664,11 +664,11 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "kicker": "Failure",
    "site": "sin",
    "title": "What counts as treatment failure?",
-   "line": "Failure means bleeding that drugs and endoscopy do not control, or rebleeding within {fact:rebleeding.within-5-days}. Packed red cells and crystalloid are given: heart rate {hr}, blood pressure {map}.",
-   "notes": "Failure, Child–Pugh class C and a high MELD score are the main risk factors for death within {fact:interval.within-6-weeks}. Give enough volume to maintain organ perfusion and transfuse to a hemoglobin of {fact:hb.transfuse.target}, because extra volume raises the portal pressure. The model's bands always control an esophageal bleed, so this slide omits the repeat banding to show ongoing bleeding. (Baveno VIII 5.16, 5.17.)",
+   "line": "Failure means bleeding that drugs and endoscopy do not control, or rebleeding {fact:rebleeding.within-5-days}. Packed red cells and crystalloid are given: heart rate {hr}, blood pressure {map}.",
+   "notes": "Failure, Child–Pugh class C and a high MELD score are the main risk factors for death {fact:interval.within-6-weeks}. Give enough volume to maintain organ perfusion and transfuse to a hemoglobin of {fact:hb.transfuse.target}, because extra volume raises the portal pressure. The model's bands always control an esophageal bleed, so this slide omits the repeat banding to show ongoing bleeding. (Baveno VIII 5.16, 5.17.)",
    "ask": [
     "Name two ways acute variceal bleeding counts as treatment failure.",
-    "Bleeding that stays uncontrolled despite drugs and endoscopy, or rebleeding within {fact:rebleeding.within-5-days}."
+    "Bleeding that stays uncontrolled despite drugs and endoscopy, or rebleeding {fact:rebleeding.within-5-days}."
    ]
   },
   {
@@ -788,7 +788,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "kicker": "Salvage TIPS",
    "site": "sin",
    "title": "What does a salvage TIPS change?",
-   "line": "A covered TIPS lowers the PSG to {ppg}, {fact:ppg.lt-12-mmhg|pill}, and the bleeding stops. Liver blood flow holds at {liver} of normal, now mostly hepatic arterial.",
+   "line": "A covered TIPS lowers the PSG to {ppg}, {fact:psg.target|pill}, and the bleeding stops. Liver blood flow holds at {liver} of normal, now mostly hepatic arterial.",
    "notes": "Baveno VIII recommends a salvage TIPS when bleeding cannot be controlled despite drugs and endoscopy, and AASLD 2024 calls it a rescue TIPS when the bleed returns despite vasoactive therapy and banding. The covered stent creates a channel from the portal vein to a hepatic vein, so most portal flow bypasses the liver, and the balloon can be removed. Baveno VIII 5.37 says a salvage TIPS should be considered in every patient with refractory variceal bleeding, whatever the age, Child–Pugh class or MELD score, decided case by case; transplant candidacy is assessed at once. Hepatic encephalopathy is the main risk afterward, and many centers give lactulose or rifaximin from the start. (Baveno VIII 5.36, 5.37; AASLD 2024 35.)",
    "ask": [
     "What does a salvage TIPS change that a stent or balloon tamponade does not?",
@@ -943,7 +943,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "Vital signs and portal pressure through the bleed",
    "line": "Heart rate and blood pressure track volume; hemoglobin lags. Portal pressure falls with the bleed and again with a TIPS. In the second patient the day-3 rebleed is treatment failure.",
-   "notes": "The order of care: airway, volume with octreotide and an antibiotic, restrictive transfusion, endoscopy with band ligation within {fact:endoscopy.within-12-hours}, and a preemptive TIPS for the highest risk. Because the portal pressure rises as volume is restored, the aim is hemodynamic stability, not volume expansion. After treatment failure, bridge with a covered stent or balloon tamponade and consider a salvage TIPS in every patient, whatever the age, Child–Pugh class or MELD score, case by case (Baveno VIII 5.37). Assess transplant candidacy at once.",
+   "notes": "The order of care: airway, volume with octreotide and an antibiotic, restrictive transfusion, endoscopy with band ligation {fact:endoscopy.within-12-hours}, and a preemptive TIPS for the highest risk. Because the portal pressure rises as volume is restored, the aim is hemodynamic stability, not volume expansion. After treatment failure, bridge with a covered stent or balloon tamponade and consider a salvage TIPS in every patient, whatever the age, Child–Pugh class or MELD score, case by case (Baveno VIII 5.37). Assess transplant candidacy at once.",
    "ask": [
     "Put these in order: band ligation, octreotide, transfusion at {fact:protein.transfusionat-7-gdl}, ceftriaxone.",
     "Octreotide and ceftriaxone at once, transfusion as needed, band ligation within {fact:ceftriaxone.within-12-hours}."

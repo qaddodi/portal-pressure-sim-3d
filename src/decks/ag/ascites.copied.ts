@@ -30,7 +30,7 @@ const ASCITES_DATA: CopiedDeck = {
   ],
   [
    "When is ascites called refractory?",
-   "It recurs within {fact:recurs.within-4-weeks} of LVP despite maximum diuretic doses and sodium restriction, or diuretics cannot be given because of AKI, hyponatremia or hyperkalemia."
+   "It recurs {fact:recurs.within-4-weeks} of LVP despite maximum diuretic doses and sodium restriction, or diuretics cannot be given because of AKI, hyponatremia or hyperkalemia."
   ],
   [
    "Ten days after a 6 L paracentesis with albumin, tense ascites has reaccumulated on full-dose diuretics. What has not changed?",
@@ -579,7 +579,7 @@ const ASCITES_DATA: CopiedDeck = {
    "notes": "The liver and intestine still produce more lymph than the lymphatics can drain, and it keeps weeping from the liver surface.",
    "ask": [
     "The ascites has reaccumulated two weeks after LVP. Is this refractory ascites?",
-    "No: she has had no diuretics. Ascites is refractory when it recurs within {fact:recurs.within-4-weeks} despite maximum diuretic doses and sodium restriction, or when diuretics cannot be given."
+    "No: she has had no diuretics. Ascites is refractory when it recurs {fact:recurs.within-4-weeks} despite maximum diuretic doses and sodium restriction, or when diuretics cannot be given."
    ]
   },
   {
@@ -643,16 +643,16 @@ const ASCITES_DATA: CopiedDeck = {
     "ticks": false,
     "lead": "Either one makes it refractory.",
     "rows": [
-     "Recurs **within {fact:recurs.within-4-weeks}** on **maximum diuretic doses** and **sodium restriction**",
+     "Recurs **{fact:recurs.within-4-weeks}** on **maximum diuretic doses** and **sodium restriction**",
      "Or **diuretics cannot be given** (AKI, hyponatremia, hyperkalemia)"
     ]
    },
    "kicker": "Refractory ascites",
    "title": "Is her ascites refractory?",
-   "line": "Ascites is refractory when it recurs within {fact:recurs.within-4-weeks} of LVP despite maximum diuretic doses, or when diuretics cannot be given. Here it stabilizes at {asc}: not refractory.",
-   "notes": "Sources: the International Ascites Club definition of refractory ascites, which EASL and AASLD use; Baveno VIII 6.3 and 6.4 for TIPS. Patients with recurrent or refractory ascites should be considered for a TIPS, with the TIPS and liver transplantation discussed together. Maximum diuretic doses are spironolactone {fact:spironolactone.dose-400-mgday} and furosemide {fact:furosemide.dose-160-mgday}, with about {fact:furosemide.dose-2-gday} of sodium; diuretics cannot be given when they must be stopped for AKI, a serum sodium <125 mEq/L, hyperkalemia or hepatic encephalopathy. Baveno VIII names refractory ascites without defining it, so the definition here is the International Ascites Club's.",
+   "line": "Ascites is refractory when it recurs {fact:recurs.within-4-weeks} of LVP despite maximum diuretic doses, or when diuretics cannot be given. Here it stabilizes at {asc}: not refractory.",
+   "notes": "Sources: the International Ascites Club definition of refractory ascites, which EASL and AASLD use; Baveno VIII 6.3 and 6.4 for TIPS. Patients with recurrent or refractory ascites should be considered for a TIPS, with the TIPS and liver transplantation discussed together. Maximum diuretic doses are spironolactone {fact:spironolactone.dose-400-mgday} and furosemide {fact:drug.dose-160-mgday}, with about {fact:furosemide.dose-2-gday} of sodium; diuretics cannot be given when they must be stopped for AKI, a serum sodium <125 mEq/L, hyperkalemia or hepatic encephalopathy. Baveno VIII names refractory ascites without defining it, so the definition here is the International Ascites Club's.",
    "ask": [
-    "Ascites recurs three weeks after LVP, on spironolactone {fact:spironolactone.dose-400-mgday} and furosemide {fact:furosemide.dose-160-mgday}. What is the label, and what do you consider?",
+    "Ascites recurs three weeks after LVP, on spironolactone {fact:spironolactone.dose-400-mgday} and furosemide {fact:drug.dose-160-mgday}. What is the label, and what do you consider?",
     "Refractory ascites. Consider a TIPS and discuss transplantation, if there is no recurrent hepatic encephalopathy, heart failure or severe pulmonary hypertension."
    ]
   },

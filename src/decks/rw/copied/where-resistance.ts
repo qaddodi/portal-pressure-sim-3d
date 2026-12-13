@@ -543,7 +543,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "Portal pressure against HVPG in all six cases",
-   "line": "Every case plots to the right of the healthy liver. Only cirrhosis and sinusoidal obstruction syndrome reach an HVPG {fact:hvpg.gt-5-mmhg}: their resistance lies inside the HVPG bracket.",
+   "line": "Every case plots to the right of the healthy liver. Only cirrhosis and sinusoidal obstruction syndrome reach an HVPG {fact:gradient.gt-5-mmhg}: their resistance lies inside the HVPG bracket.",
    "notes": "Each case is a point, placed by its portal vein pressure (across) and its HVPG (up). All six have a raised portal vein pressure, but the HVPG measures only the pressure drop between the WHVP and the FHVP. Portal vein thrombosis and schistosomiasis lie upstream of the wedged position, and the IVC web and constrictive pericarditis downstream of the hepatic veins, so their HVPG stays normal. A normal HVPG with varices or a high portal pressure calls for the PPG, the IVC pressure and the right atrial pressure. (AASLD 2024 Table 1 and p. 1181; an earlier Baveno statement that Baveno VIII leaves standing. That portal vein thrombosis or schistosomiasis leaves the HVPG normal is the model's own result, from the site of the resistance.)",
    "ask": [
     "A patient has varices and an HVPG of 3 mmHg. Does that rule out portal hypertension?",

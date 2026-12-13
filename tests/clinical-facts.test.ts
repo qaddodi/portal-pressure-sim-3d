@@ -48,6 +48,31 @@ test('the table is well formed: every fact has a key, its text, its meaning, a s
   }
 });
 
+// One key per meaning (owner's review 13 Dec 2026, recs 4.2): two keys that print the same text from the same source are one fact typed twice, and the second is a trap. Five keys named
+// "every 6 months" printed "6 months", so a sentence that read the wrong one said "stop his visits 6 months". The word that makes a duration read ("every", "within", "at least",
+// "up to", "in") is part of the fact, so a sentence can never lose it.
+test('no two facts print the same text from the same source: one key per meaning', () => {
+  const seen = new Map<string, string>(), twins: string[] = [];
+  for (const key of FACT_KEYS) {
+    const f = fact(key), id = `${f.text} | ${f.source.doc} | ${f.source.ref}`;
+    const first = seen.get(id);
+    if (first) twins.push(`${first} and ${key} both print "${f.text}" from ${f.source.doc} ${f.source.ref}`);
+    else seen.set(id, key);
+  }
+  assert.deepEqual(twins, [], 'merge these into one key (src/clinical/figures.ts) and point every {fact:key} at it');
+});
+
+test('a duration fact carries its own "every", "within", "at least", "up to" or "in": the sentence around it never supplies the word', () => {
+  const WORDS: Record<string, string> = { every: 'every', within: 'within', atleast: 'at least', upto: 'up to', in: 'in' };
+  const wrong: string[] = [];
+  for (const key of FACT_KEYS) {
+    const lead = key.split('.')[1]?.split('-')[0] ?? '';
+    const word = WORDS[lead];
+    if (word && !fact(key).text.startsWith(`${word} `)) wrong.push(`${key} prints "${fact(key).text}", not "${word} ..."`);
+  }
+  assert.deepEqual(wrong, [], 'a key named every-/within-/atleast-/upto-/in- prints that word as part of its text');
+});
+
 test('a fact the engine also holds is the engine\'s own number', () => {
   assert.equal(factValue('csph.hvpg'), HVPG_CUTS.red);
   assert.equal(factValue('lsm.rulein'), LSM_CUTS.ruleIn);

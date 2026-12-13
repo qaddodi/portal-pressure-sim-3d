@@ -33,7 +33,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
     "He never decompensated. Has CSPH resolved, and what continues?",
    "Stiffness cannot say: Baveno VIII gives no non-invasive rule after cure in a patient who never decompensated " +
     "(its 7.19 cut-offs are for recompensated patients), so the HVPG off carvedilol decides. " +
-    "HCC surveillance every {fact:surveillance.every-6-months} continues in anyone who had cirrhosis."
+    "HCC surveillance {fact:surveillance.every-6-months} continues in anyone who had cirrhosis."
   ]
  ],
  "sections": [
@@ -179,10 +179,10 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Two years after cure: has CSPH resolved?",
    "line": "His HVPG, measured off carvedilol, is {hvpg} ({fact:hvpg.lt-10-mmhg|pill}): CSPH has resolved, though the HVPG is not normal. He never decompensated, so Baveno VIII gives no stiffness rule after cure: his LSM of {lsm} and platelets of {plt} do not decide it.",
-   "notes": "After treating the cause, Baveno VIII advises reassessing CSPH (3.14b). Its rules for showing that CSPH has resolved, an HVPG {fact:hvpg.lt-10-mmhg} off the drug (7.16) or an LSM {fact:lsm.lt-10-kpa}, or {fact:lsm.lt-15-kpa} with a spleen stiffness (SSM) {fact:ssm.lt-25-kpa} (7.19), are written for recompensated patients. Outside recompensation those statements have no counterpart, so the pressure itself, measured off carvedilol, is the test. It stays above the normal 5 because the pressure falls slowly and seldom reaches normal within two years. HCC surveillance every {fact:surveillance.every-6-months} continues, because cirrhosis was present before the cure. If a new cause of liver injury appears, repeat the LSM and platelet count. He is the minority: in the studies on the previous slide most patients with CSPH before cure still had it afterward, so the next patient, who starts higher, is the more usual course.",
+   "notes": "After treating the cause, Baveno VIII advises reassessing CSPH (3.14b). Its rules for showing that CSPH has resolved, an HVPG {fact:hvpg.lt-10-mmhg} off the drug (7.16) or an LSM {fact:lsm.lt-10-kpa}, or {fact:lsm.lt-15-kpa} with a spleen stiffness (SSM) {fact:ssm.lt-25-kpa} (7.19), are written for recompensated patients. Outside recompensation those statements have no counterpart, so the pressure itself, measured off carvedilol, is the test. It stays above the normal 5 because the pressure falls slowly and seldom reaches normal within two years. HCC surveillance {fact:surveillance.every-6-months} continues, because cirrhosis was present before the cure. If a new cause of liver injury appears, repeat the LSM and platelet count. He is the minority: in the studies on the previous slide most patients with CSPH before cure still had it afterward, so the next patient, who starts higher, is the more usual course.",
    "ask": [
     "Does he still need HCC surveillance?",
-    "Yes, every {fact:surveillance.every-6-months}: cirrhosis was present before the cure, and the HCC risk remains."
+    "Yes, {fact:surveillance.every-6-months}: cirrhosis was present before the cure, and the HCC risk remains."
    ]
   },
   {
@@ -204,7 +204,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "notes": "After cure of hepatitis C, inflammation resolves first and fibrosis regresses slowly and incompletely, so a liver that was cirrhotic before treatment is not read as normal. The HVPG falls more slowly and less completely than the LSM, and in some patients with CSPH before treatment it stays {fact:pressure.ge-10-mmhg}. The surveillance interval is {fact:surveillance.intervalis-6-months}.",
    "ask": [
     "Fibrosis has thinned two years after cure. Is HCC surveillance still needed?",
-    "Yes, every {fact:surveillance.every-6-months}: cirrhosis was present before the cure, and the HCC risk remains."
+    "Yes, {fact:surveillance.every-6-months}: cirrhosis was present before the cure, and the HCC risk remains."
    ],
    "compare": [
     {
@@ -353,7 +353,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Two years after cure: does her CSPH persist?",
    "line": "Her LSM of {lsm} is in the indeterminate zone and cannot decide alone. The HVPG is {hvpg} ({fact:csph.hvpg|pill}): CSPH persists and she continues carvedilol.",
-   "notes": "When the HVPG starts well above {fact:hvpg.above-10-mmhg}, CSPH often persists after cure, and so does the risk of decompensation. HCC surveillance every {fact:surveillance.every-6-months} continues.",
+   "notes": "When the HVPG starts well above {fact:hvpg.below-10-mmhg}, CSPH often persists after cure, and so does the risk of decompensation. HCC surveillance {fact:surveillance.every-6-months} continues.",
    "ask": [
     "Should she stop carvedilol now that the virus is gone?",
     "No: CSPH persists, so carvedilol is continued."
@@ -485,7 +485,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "title": "What does a year of abstinence do to the HVPG?",
    "vignette": "A 49-year-old man with alcohol-associated cirrhosis and CSPH, Child–Pugh A 6, stops drinking after his first clinic visit. He has large esophageal varices and no ascites.",
    "line": "After a year of abstinence, his HVPG has fallen to {hvpg} and his LSM to {lsm}. A relapse to drinking would raise the HVPG again.",
-   "notes": "Abstinence is the etiologic treatment in alcohol-associated cirrhosis, and the HVPG falls within months of the last drink, more in those who stop completely than in those who cut down. Much of the early fall in LSM reflects resolving inflammation, so the LSM is best interpreted after some months of abstinence. Support to maintain abstinence is part of the treatment; the choice of counseling and pharmacotherapy rests with an addiction specialist, because neither guideline cited here names a drug. Carvedilol is continued while CSPH persists, and HCC surveillance every {fact:surveillance.every-6-months} continues for life. In the model fibrosis regresses evenly over the year, with no relapses.",
+   "notes": "Abstinence is the etiologic treatment in alcohol-associated cirrhosis, and the HVPG falls within months of the last drink, more in those who stop completely than in those who cut down. Much of the early fall in LSM reflects resolving inflammation, so the LSM is best interpreted after some months of abstinence. Support to maintain abstinence is part of the treatment; the choice of counseling and pharmacotherapy rests with an addiction specialist, because neither guideline cited here names a drug. Carvedilol is continued while CSPH persists, and HCC surveillance {fact:surveillance.every-6-months} continues for life. In the model fibrosis regresses evenly over the year, with no relapses.",
    "ask": [
     "How soon after stopping alcohol does the portal pressure fall?",
     "Within months, more with complete abstinence; a relapse raises it."

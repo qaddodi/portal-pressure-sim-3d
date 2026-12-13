@@ -435,11 +435,11 @@ export const FACT_KEYS = Object.keys(F) as FactKey[];
 export const RENAMED = {
   'spironolactone.dose-160-mgday': 'furosemide.max-160-mgday',   // it is the furosemide dose
   'furosemide.dose-400-mg': 'spironolactone.max-400-mg',          // it is the spironolactone dose
-  'furosemide.dose-2-gday': 'sodium.restrict-2-gday',             // it is the sodium restriction
+  'furosemide.dose-2-gday': 'sodium.dose-2-gday',             // it is the sodium restriction
   'protein.range-7-to-9-gdl': 'hemoglobin.range-7-to-9-gdl',      // hemoglobin, not protein
   'protein.transfusionat-7-gdl': 'hemoglobin.transfusionat-7-gdl',
   'protein.below-9-gdl': 'hemoglobin.below-9-gdl',                // the same fact twice: the hemoglobin key stays
-  'protein.cutoff-7-gdl': 'hemoglobin.cutoff-7-gdl',
+  'protein.cutoff-7-gdl': 'hemoglobin.below-7-gdl',
   'protein.thresholdof-7-gdl': 'hemoglobin.thresholdof-7-gdl',
   'ceftriaxone.within-12-hours': 'endoscopy.within-12-hours',     // it is the endoscopy within 12 hours
 } as const satisfies Record<string, FactKey>;

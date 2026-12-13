@@ -55,7 +55,7 @@ const DECK_DATA: CopiedDeck = {
   ],
   [
    "At which HVPG levels does the risk rise?",
-   "An HVPG {fact:hvpg.gt-5-mmhg} is portal hypertension, {fact:hvpg.ge-10-mmhg} is CSPH, and from about {fact:hvpg.fromabout-12-mmhg} the risk of variceal bleeding rises steeply."
+   "An HVPG {fact:gradient.gt-5-mmhg} is portal hypertension, {fact:hvpg.ge-10-mmhg} is CSPH, and from about {fact:ppg.under-12-mmhg} the risk of variceal bleeding rises steeply."
   ],
   [
    "When does the HVPG miss a high portal pressure, and what do you measure instead?",
