@@ -72,7 +72,7 @@ export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false
     const off = onFrame(() => { wall.current = clock.now(); sync(); dirty.current = true; clock.invalidate('beat-card', DOM); });
     const tick = clock.on('tween', () => { if (dirty.current || hold.current) { dirty.current = false; draw(); } }, 0, { name: 'BeatCard' });
     wall.current = clock.now(); sync();
-    const me = { pin: () => (inp.current.fp ? beatReadings(inp.current.fp) : null), noPv: () => !!hiddenNow()?.has('pv'), rec: record, span: BEAT_CARD_S };
+    const me = { pin: () => (inp.current.fp ? beatReadings(inp.current.fp) : null), noPv: () => !!hiddenNow()?.has('pv'), rec: record, span: BEAT_CARD_S, facts: () => feed.pastFacts() };
     setBeatCard(me);   // (a capture waits until the strip agrees with the numbers: beat-agree.ts)
     return () => { off(); tick(); want(); hold.current?.release(); hold.current = null; setBeatCard(me, true); };
   }, [h]);  // eslint-disable-line react-hooks/exhaustive-deps

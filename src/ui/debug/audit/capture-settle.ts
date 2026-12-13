@@ -7,7 +7,7 @@ import { clock } from '../../../clock/frame.ts';
 import { latest } from '../../../engine/index.ts';
 import { figureWaiting } from '../../deck/figure-pending.ts';
 import { pressWaiting, pressWhat } from '../../talk/press-pending.ts';
-import { beatCardWaiting } from '../../tests/slide/beat-agree.ts';
+import { beatCardFacts, beatCardWaiting } from '../../tests/slide/beat-agree.ts';
 import { menuWaiting } from '../../charts/menu/MenuCard.tsx';
 import { READING_ROOTS, READING_SKIP, readingsOf, readingWatch } from './capture-still.ts';
 import { evRunPending } from '../../charts/evgraph/live.ts';
@@ -70,7 +70,7 @@ export function arriving(clockToo = true, stripsToo = true, frames = 99, kit: Se
     if (chartsWaiting(document)) return WHY.chart;
     if (clock.stats().holds.includes('chart:evgraph') || evRunPending()) return 'the procedure graph is still drawing to its end';   // (the card says the slide's end value while the plot's head is still on its way: Gastric varices 7, 19.4 against 18.1)
     if (menuWaiting()) return WHY.menu;
-    if (beatCardWaiting()) return WHY.beat;
+    if (beatCardWaiting()) return `${WHY.beat} [${beatCardFacts()}]`;
     if (figureWaiting()) return WHY.figure;
     if (document.querySelector('.sh-waitcue')) return WHY.cue;
     if (stripsToo) {

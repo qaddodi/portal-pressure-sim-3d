@@ -92,6 +92,8 @@ export class SampleFeed {
   private keepAt: number | null = null;
   private calmKept = new Map<string, { ver: number; x: number[]; mid: number[] }>();
   private waiting = false;
+  /** what the engine last answered to a past asked for (the capture's log names it when a strip never fills): none asked yet, refused by the feed itself, an empty answer, too short, landed */
+  private pastAnswer: 'none' | 'refused' | 'empty' | 'short' | 'landed' | 'stale' = 'none';
   /** this record's generation (a new one each time the record is emptied), and the one that has asked the engine for its past */
   private gen = 0;
   private askedGen = -1;
@@ -317,18 +319,26 @@ export class SampleFeed {
     }
     return false;
   }
+  /** Why the record holds the past it holds, in a line: its length, whether its time is one offset, whether a past was asked for and what the engine said (the capture's log, settle-why.ts). */
+  pastFacts(): string {
+    const span = this.t.length ? Math.round((this.last - this.t[0]!) * 10) / 10 : 0;
+    const asked = this.waiting ? 'in flight' : this.askedGen === this.gen ? 'asked' : 'not asked';
+    return `${this.t.length} samples over ${span} s, time ${this.offAll ? 'one offset' : 'set part way'}${this.wheel.laid ? ', freewheel laid' : ''}, past ${asked}, last answer ${this.pastAnswer}`;
+  }
   async backfill(secs: number): Promise<boolean> {
-    if (this.waiting || !this.offAll || this.wheel.laid) return false;   // (a strip that went on by itself keeps its beats; so does a record whose time was set part way)
+    // (a strip that went on by itself keeps its beats; so does a record whose time was set part way)
+    if (this.waiting || !this.offAll || this.wheel.laid) { if (!this.waiting) this.pastAnswer = 'refused'; return false; }
     this.waiting = true;
     const gen = this.gen;
     try {
       const m = await engine().request({ type: 'history', secs }) as unknown as { samples: Packed | null; t?: number };
       const s = m.samples;
-      if (!s || !s.t || !s.t.length || gen !== this.gen || !this.offAll || this.wheel.laid) return false;
+      if (!s || !s.t || !s.t.length || gen !== this.gen || !this.offAll || this.wheel.laid) { this.pastAnswer = !s || !s.t || !s.t.length ? 'empty' : 'stale'; return false; }
       const o = this.off, firstLive = this.t.length ? this.t[0]! : Infinity;
       const keep: number[] = [];
       for (let i = 0; i < s.t.length; i++) if (s.t[i]! + o < firstLive - 1e-9) keep.push(i);
-      if (!keep.length) return false;
+      if (!keep.length) { this.pastAnswer = 'short'; return false; }
+      this.pastAnswer = 'landed';
       const t = keep.map((i) => s.t![i]! + o);
       const chs = Object.fromEntries(CHANNELS.map((k) => [k, keep.map((i) => (s[k] ? s[k]![i]! : NaN))])) as Record<Channel, number[]>;
       this.t = t.concat(this.t);

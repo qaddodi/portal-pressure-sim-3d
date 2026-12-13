@@ -2,12 +2,13 @@
 // The last one is the GATE (C2, 27 Nov review): the full audit must show no pop candidate, no stuck ease, no skin-rebuild storm and no frame over the 50 ms budget. Before it, the audit printed five failures and nobody read them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { sceneSource } from './helpers/scene-source.ts';
+import { ensureSkinsBaked } from './baked-skins.ts';
 
-test('the scene audit runs in node, reports its steps in one shape, and notices a skin rebuild storm and a stuck ease', { timeout: 240000 }, (t) => {
-  if (!existsSync(new URL('../public/anatomy/skins.bin', import.meta.url))) { t.skip('no baked skins: run node scripts/bake-skins.mjs'); return; }
+test('the scene audit runs in node, reports its steps in one shape, and notices a skin rebuild storm and a stuck ease', { timeout: 240000 }, () => {
+  ensureSkinsBaked();   // (a file run on its own bakes them, as `npm test` does first; it used to skip, and a skipped gate judges nothing)
   const r = spawnSync(process.execPath, ['scripts/scene-audit.mjs', '--presets', 'healthy', '--steps', 'bands,pick', '--seconds', '1.5', '--json'], { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8', maxBuffer: 1 << 26 });
   assert.equal(r.status, 0, r.stderr);
   const rep = JSON.parse(r.stdout) as { construct: { ms: number; baked: boolean }; missing: string[]; budget: Record<string, number>; rows: { step: string; updateMaxMs: number; rebuilds: number; fail: string[]; stuck: string[] }[] };
@@ -41,8 +42,8 @@ function audit(args: string[]): { budget: { updateMs: number }; rows: AuditRow[]
   return JSON.parse(r.stdout);
 }
 
-test('GATE: the full node scene audit has no pop candidate, no stuck ease, no rebuild storm and no frame over the budget', { timeout: 420000 }, (t) => {
-  if (!existsSync(new URL('../public/anatomy/skins.bin', import.meta.url))) { t.skip('no baked skins: run node scripts/bake-skins.mjs'); return; }
+test('GATE: the full node scene audit has no pop candidate, no stuck ease, no rebuild storm and no frame over the budget', { timeout: 420000 }, () => {
+  ensureSkinsBaked();
   const first = audit([]);
   assert.deepEqual(first.missing, [], 'every probe still reads a number');
   assert.ok(first.rows.length >= 16, `${first.rows.length} steps: the audit still walks presets, collaterals, bands, picks, views and play`);
