@@ -66,12 +66,12 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
     return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, 1];
   };
 
-  // The route's three zones on soft tints (rounded with the plot's band), each named over the plot. (Each part carries its name, `key`, so paper draws it as a journal figure: svg.ts journalFrame.)
+  // The route's three zones on soft tints (rounded with the plot's band), each named over the plot.
   const y0 = G.T - G.hdr, ph = G.B - y0, zf = zoneSize(f), zs = zoneSpans() as [number, number][];
   shapes.push({ k: 'clip', x: 0, y: y0, w, h: ph, r: plotR(w, ph) });
   zs.forEach(([a, b], k) => {
     const tx0 = k ? G.x(a) - G.slot / 2 : 0, tx1 = k < zs.length - 1 ? G.x(b) + G.slot / 2 : w;
-    shapes.push({ k: 'rect', x: tx0, y: y0, w: tx1 - tx0, h: G.B - y0, fill: lk(ZONE_LOOK[k]).fill, key: 'zone' });
+    shapes.push({ k: 'rect', x: tx0, y: y0, w: tx1 - tx0, h: G.B - y0, fill: lk(ZONE_LOOK[k]).fill });
   });
   shapes.push({ k: 'unclip' });
   const holes = holesOf(G, f, tw, py, sh.v);
@@ -80,14 +80,14 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
     const names = zs.map(([a, b], k) => { const ls: string[] = zoneLines(k, G.zone.lines).slice(0, G.zone.word ? 1 : 2); return { ls, m: (G.x(a) + G.x(b)) / 2, tw: Math.max(...ls.map((t) => measure(t, size0, tk.weight ?? 500) + lsp * size0 * t.length)) }; });
     // (a name stands whole inside the card: centred on its zone, but never past either edge, so none starts mid-word; Circulation 4, reviewer 24 Nov 2026)
     names.forEach((n) => { n.m = Math.min(Math.max(n.m, n.tw / 2 + 2), w - n.tw / 2 - 2); });
-    names.forEach((n) => n.ls.forEach((t, j) => shapes.push(text(n.m, G.T - G.zb - (n.ls.length - 1 - j) * 1.05 * zf, t, tk, { size: size0, ls: lsp, key: 'zone-name' }))));
+    names.forEach((n) => n.ls.forEach((t, j) => shapes.push(text(n.m, G.T - G.zb - (n.ls.length - 1 - j) * 1.05 * zf, t, tk, { size: size0, ls: lsp }))));
   }
 
   // The gridlines, bare: every reading carries its own number, and the unit is the card's words (Gut to Heart, 23 Nov: the numbers and "mmHg" crowded the plot's left edge).
   const gl = lk('plot.grid.line');
   gridOf(G, f, top).forEach((g, k) => {
     if (k % 2) return;   // (bare lines: every other one, the 10s, so the plot is not a ruled page)
-    shapes.push({ k: 'line', x1: G.L, x2: G.R, y1: g.y, y2: g.y, pen: { color: gl.stroke!, w: gl.width ?? 1 }, key: 'grid' });
+    shapes.push({ k: 'line', x1: G.L, x2: G.R, y1: g.y, y2: g.y, pen: { color: gl.stroke!, w: gl.width ?? 1 } });
   });
 
   // The unit, once, turned up the left edge in the gutter between the card's edge and the plot's lines, centred on the plot (24 Nov, Mohammad: "G1 ... needs some margin"). A turned word's baseline is its
@@ -99,7 +99,7 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
   const line = smooth(xs, py), np = line.length / 2, fillK = lk('prof.fill').opacity ?? 0.16;
   for (let q = 0; q < np - 1; q++) {
     const x0 = line[2 * q]!, x1 = line[2 * q + 2]!, col = colAt((x0 + x1) / 2);
-    shapes.push({ k: 'band', top: [x0, line[2 * q + 1]!, x1, line[2 * q + 3]!], bottom: [x0, G.Z, x1, G.Z], fill: [col[0], col[1], col[2], fillK], key: 'data-fill' });
+    shapes.push({ k: 'band', top: [x0, line[2 * q + 1]!, x1, line[2 * q + 3]!], bottom: [x0, G.Z, x1, G.Z], fill: [col[0], col[1], col[2], fillK] });
   }
 
   // The blocks, over the fill and under the line: a tint, bold diagonal stripes clipped to the block, and the block's own outline, all in neutral ink (C-08).
@@ -120,21 +120,21 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
   const dashed = (p: Prof | null, key: string, a = 1) => {
     if (!p) return;
     const k = lk(key), hy = p.v.map((v) => yOf(G, top, v));
-    for (const run of cutRuns(smooth(xs, hy), holes)) shapes.push({ k: 'path', pts: run, pen: { color: fade(k.stroke, a)!, w: k.width ?? 1, dash: k.dash, cap: k.cap ?? 'round' }, key: 'ref' });
+    for (const run of cutRuns(smooth(xs, hy), holes)) shapes.push({ k: 'path', pts: run, pen: { color: fade(k.stroke, a)!, w: k.width ?? 1, dash: k.dash, cap: k.cap ?? 'round' } });
   };
   dashed(plan.hl, 'prof.hl');
   dashed(plan.bf, 'prof.bf');
   const ax = lk('prof.axis');
-  shapes.push({ k: 'line', x1: G.L, x2: G.R, y1: G.B, y2: G.B, pen: { color: ax.stroke!, w: ax.width ?? 1 }, key: 'axis' });
+  shapes.push({ k: 'line', x1: G.L, x2: G.R, y1: G.B, y2: G.B, pen: { color: ax.stroke!, w: ax.width ?? 1 } });
   const ln = lk('prof.line');
   for (const run of cutRuns(line, holes)) for (let q = 0; q + 3 < run.length; q += 2) {
-    const pen = { color: colAt((run[q]! + run[q + 2]!) / 2), w: ln.width ?? 3, cap: ln.cap ?? 'round', join: ln.join ?? 'round' } as const;
-    shapes.push({ k: 'path', pts: [run[q]!, run[q + 1]!, run[q + 2]!, run[q + 3]!], pen, key: 'data' });
+    const pen = { color: colAt((run[q]! + run[q + 2]!) / 2), w: ln.width ?? 3, cap: ln.cap ?? 'round', join: ln.join ?? 'round' };
+    shapes.push({ k: 'path', pts: [run[q]!, run[q + 1]!, run[q + 2]!, run[q + 3]!], pen });
   }
 
   // The readings on their dots, a whole number, with a halo of the card's colour.
   const vk = lk('prof.v');
-  for (let i = 0; i < NS; i++) shapes.push(text(xs[i]!, py[i]! + (plan.sides[i]?.by ?? 0.36 * f), words0(sh.v[i]!), vk, { key: 'reading' }));
+  for (let i = 0; i < NS; i++) shapes.push(text(xs[i]!, py[i]! + (plan.sides[i]?.by ?? 0.36 * f), words0(sh.v[i]!), vk));
 
   // The healthy and earlier lines' names, each with a halo of the card's colour (no box behind the word).
   const nk = lk('prof.name');

@@ -28,7 +28,7 @@ plate: geometry, markup, the fill beside the figure), `notes-pages.ts` (regions 
   columns there, its figure melted at a column's width with its caption (the plate stays the rule wherever it fits; this is the one change to "every block wraps"). A chart too tall for what is left of a column
   waits for the head of the next column while the words after it fill this one, charts keeping their order. A block's top that runs over a column breaks after its title and key line, its picture heading the next column.
   In the node stand-in (20 made-up talks a paper) nine sheets in ten leave at most 12% of the page empty and none but the last a quarter.
-- **The figure's box ends at column 2's edge** plus 2 mm of fade (about 98 mm on Letter, 95 on A4, 89 on the iPhone sheet; his OK, 13 Dec "Do it"), as tall as 44% of the sheet's room at most, its drawing 5 mm short of the words; smaller, down to 60%, when that keeps the whole block (case, chart, questions) on its sheet. A question never breaks from its answer between columns, nor a chart or a figure from its caption.
+- **The figure's box ends at column 2's edge** plus 2 mm of fade (about 98 mm on Letter, 95 on A4, 96 on the iPhone sheet; his OK, 13 Dec "Do it"), as tall as 44% of the sheet's room at most, its drawing 5 mm short of the words; smaller, down to 60%, when that keeps the whole block (case, chart, questions) on its sheet. A question never breaks from its answer between columns, nor a chart or a figure from its caption.
 - **Charts stay as they are.** A chart prints at a column's width, never shrunk and never melted; beside the figure only when a column's width is free there.
 - **Type, as a journal sets it.** Kicker in small spaced capitals, the plate's title 17 pt drawn in the display face, the key line 10.4 pt, the words beside the figure in the reading face (below); hyphenated; a paragraph told by its indent, not a gap.
 - **A block with no figure is unchanged**: the two columns, the key line under the title, the chart in its column.
@@ -52,11 +52,10 @@ plate: geometry, markup, the fill beside the figure), `notes-pages.ts` (regions 
 - **Running head and folio**: one line at the left, "Lecture notes · the talk's title", in spaced capitals over a hairline (rec 9); the page number in the display face over a hairline at the foot, beside the copyright line.
 - **A hairline between two columns** that both hold words, down the middle of the gap; the second column's measure is unchanged.
 - **Charts are figures too** (12:10 PM ET, "Need to look professional and beautiful"): numbered in one sequence with the figures, the number under the chart (a slide of many pictures keeps it with its last).
-- **A chart is drawn as a journal figure on paper** (12:25 PM ET, "Getting better but still not quite"; then critique rec 5, his "Do it"): square corners (no rounded bar, panel or box), and every word
-  6.1 pt (the chart's smaller words) or 6.5 pt (the rest) in A4's 87 mm column, under the 7 pt caption (`journalFrame` in `src/ui/charts/svg.ts`). A chart that names its parts (a shape's `key`; the pressure
-  profile and the ladder strips so far) is drawn the journal's way too: no zone tints but thin dashed dividers and the zones named in spaced capitals, gridlines 0.3 pt light grey, the axis 0.4 pt ink,
-  the data line 1.2 pt in one blue with no fill under it, the healthy line 0.85 pt dashed grey, the readings 6.5 pt semibold; the red of a high HVPG or PPG stays. Each caption reads "Fig. N." in bold,
-  then the chart's name from its own sentence when that carries no number; a chart with no name of its own takes no number and no caption (never "Fig. 8." alone).
+- **A chart is drawn as a journal figure on paper** (12:25 PM ET, "Getting better but still not quite"; critique rec 5): square corners (no rounded bar, panel or box), and every word 6.1 pt (the
+  chart's smaller words) or 6.5 pt (the rest) in A4's 87 mm column, under the 7 pt caption (`journalFrame` in `src/ui/charts/svg.ts`). Everything else is the card's own drawing: its zones' tints,
+  its line and colours (owner, 2:17 PM: "the ladder has no backgrounds like the real deal"; the critique's tint-free journal style was built in 45c28fc44 and taken back). Each caption reads "Fig. N."
+  in bold, then the chart's name from its own sentence when that carries no number; a chart with no name of its own takes no number and no caption (never "Fig. 8." alone).
 - **What is on the slide** (the case, its other lines, the readings) is set between a rule and a hairline on the paper, no tinted rounded card; the background prints in full ink at 8.5 pt.
 - **No pull quotes**: a pull quote prints the slide's words twice, and the notes say each thing once (1 Dec, "NO repetitions. At all.").
 - Proven by node tests (`tests/notes-wrap.test.ts`); not yet laid out in a browser.

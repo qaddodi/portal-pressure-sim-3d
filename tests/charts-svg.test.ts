@@ -71,27 +71,12 @@ test('on paper a chart is set as a journal figure: square corners, its words 6.1
   assert.ok(Math.abs(PAPER_COL_MM - (PAPERS.a4.w - 2 * MARGINS[1] - GAP) / 2) <= 2, `${PAPER_COL_MM} mm against A4's column`);
 });
 
-test('a chart that names its parts prints as a journal figure: no zone tints but dashed dividers and spaced-capital names, thin grey grid, thin axis, one blue 1.2 pt line, no fill', () => {
+test('on paper a chart keeps its own drawing: its zones\' tints, its line and its colours (owner 13 Dec: "the ladder has no backgrounds like the real deal")', () => {
   const ink = [0, 0, 0, 1];
-  const pt = (330 / ((PAPER_COL_MM * 96) / 25.4)) * (96 / 72);
   const f = { w: 330, h: 100, label: 'x', shapes: [
-    { k: 'rect', x: 0, y: 0, w: 100, h: 90, fill: [0.9, 0.9, 1, 1], key: 'zone' }, { k: 'rect', x: 100, y: 0, w: 130, h: 90, fill: [1, 0.9, 0.9, 1], key: 'zone' },
-    { k: 'rect', x: 230, y: 0, w: 100, h: 90, fill: [0.9, 1, 0.9, 1], key: 'zone' },
-    { k: 'text', x: 50, y: 8, s: 'Pre', size: 10, color: ink, key: 'zone-name' },
-    { k: 'line', x1: 0, y1: 40, x2: 330, y2: 40, pen: { color: ink, w: 1 }, key: 'grid' }, { k: 'line', x1: 0, y1: 80, x2: 330, y2: 80, pen: { color: ink, w: 1 }, key: 'axis' },
-    { k: 'band', top: [0, 50, 330, 30], bottom: [0, 80, 330, 80], fill: [1, 0, 0, 0.2], key: 'data-fill' },
-    { k: 'path', pts: [0, 50, 330, 30], pen: { color: [1, 0, 0, 1], w: 4 }, key: 'data' },
-    { k: 'text', x: 30, y: 45, s: '14', size: 13, color: ink, key: 'reading' },
+    { k: 'rect', x: 0, y: 0, w: 100, h: 90, fill: [0.9, 0.9, 1, 1] }, { k: 'band', top: [0, 50, 330, 30], bottom: [0, 80, 330, 80], fill: [1, 0, 0, 0.2] },
+    { k: 'path', pts: [0, 50, 330, 30], pen: { color: [1, 0, 0, 1], w: 4 } }, { k: 'text', x: 30, y: 45, s: '14', size: 13, color: ink },
   ] } as unknown as Frame;
-  const j = journalFrame(f).shapes as unknown as Record<string, any>[];
-  assert.equal(j.filter((s) => s.key === 'zone').length, 0, 'no zone tint');
-  assert.equal(j.filter((s) => s.k === 'band').length, 0, 'no fill under the line');
-  const dividers = j.filter((s) => s.k === 'line' && s.pen.dash && !s.key);
-  assert.deepEqual(dividers.map((d) => d.x1), [100, 230], 'a dashed divider at each inner edge of the zones');
-  const name = j.find((s) => s.key === 'zone-name')!;
-  assert.ok(name.upper && name.ls >= 0.06 && Math.abs(name.size - PAPER_TEXT_PT.small * pt) < 1e-9, 'the zone named in spaced capitals, 6.1 pt');
-  assert.ok(Math.abs(j.find((s) => s.key === 'grid')!.pen.w - 0.3 * pt) < 1e-9 && Math.abs(j.find((s) => s.key === 'axis')!.pen.w - 0.4 * pt) < 1e-9, 'grid 0.3 pt, axis 0.4 pt');
-  const line = j.find((s) => s.key === 'data')!;
-  assert.ok(Math.abs(line.pen.w - 1.2 * pt) < 1e-9 && line.pen.color[2] > line.pen.color[0], 'the data line 1.2 pt in one blue');
-  assert.equal(j.find((s) => s.key === 'reading')!.weight, 600);
+  const j = journalFrame(f).shapes as unknown as Record<string, unknown>[];
+  assert.deepEqual(j.slice(0, 3), f.shapes.slice(0, 3), 'the tint, the fill and the line as the card draws them');
 });

@@ -12,8 +12,8 @@
 // The words are filled by measuring in the tab (notes-pages.ts); the geometry and the markup are here, pure, and judged in node (tests/notes-wrap.test.ts).
 import { parseWrapAttr } from './figures/wrap.ts';
 
-/** The gap between the two columns, mm (notes-pages.ts GAP reads it). */
-export const COL_GAP_MM = 7;
+/** The gap between the two columns, mm (notes-pages.ts GAP reads it; rec 15: 6 mm, with the hairline down its middle). */
+export const COL_GAP_MM = 6;
 /** The air between what the figure draws and a line of words, mm. */
 export const AIR_MM = 5;
 /** The height of one band of the outline, mm: one line of the background (12.5 pt), so each line meets one band. */

@@ -22,8 +22,8 @@ import {
 export type Paper = 'letter' | 'a4';
 /** The two papers, mm. */
 export const PAPERS: Record<Paper, { readonly w: number; readonly h: number }> = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210, h: 297 } };
-/** The margins inside a page, mm: top, sides, foot. */
-export const MARGINS = [13, 13, 14] as const;
+/** The margins inside a page, mm: top, sides, foot (notes critique 13 Dec, rec 15: a journal's 15 mm sides and top, 17 mm foot; columns of 90 mm on Letter, 87 on A4). */
+export const MARGINS = [15, 15, 17] as const;
 /** A sheet is this much shorter than its paper, mm, so a rounding in the browser never spills a sheet onto a page of its own. */
 export const SPARE = 0.6;
 /** The full notes' two columns: the space between them, mm. */

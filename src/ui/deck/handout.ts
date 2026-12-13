@@ -27,7 +27,7 @@ import { sayOf } from '../../decks/say/index.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
-import { GAP, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
+import { GAP, MARGINS, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
 import { PLATE_GAP_MM } from './notes-wrap.ts';
 import { AUTHOR } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
@@ -134,7 +134,8 @@ const paper = (S: string): string => `
   ${S} .by { grid-area: 4 / 1 / 5 / -1; margin-top: 4mm; font-size: 7.2pt; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
   ${S} .plan { grid-area: 5 / 1 / 6 / -1; grid-template-columns: 1.6fr 1fr; gap: 2mm 6mm; margin-top: 6mm; padding: 3mm 0 3.4mm;
     border-top: .5pt solid var(--ink); border-bottom: .5pt solid var(--rule); }
-  ${S} .plan :is(ul, ol) { padding-left: 4.2mm; font-family: ${BODY.stack}; font-size: ${BODY.small}; line-height: 12pt; font-variation-settings: ${BODY.axes}; }
+  /* (the markers inside the text edge: hung in the margin they stood left of every other line, in the iPhone sheet's pad, rec 15) */
+  ${S} .plan :is(ul, ol) { padding-left: 5.4mm; font-family: ${BODY.stack}; font-size: ${BODY.small}; line-height: 12pt; font-variation-settings: ${BODY.axes}; }
   ${S} .plan li { margin-top: .4mm; }
   ${S} .plan > section + section { margin-left: -3mm; padding-left: calc(3mm - .4pt); border-left: .4pt solid var(--rule); }
   ${S} .plan .lbl { margin-bottom: 1.2mm; }
@@ -313,14 +314,14 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
   .when { margin: 0; }
 }
 @media print {
-  @page { margin: 13mm 13mm 14mm; }
+  @page { margin: ${MARGINS[0]}mm ${MARGINS[1]}mm ${MARGINS[2]}mm; }
   body { padding: 0; font-size: 10pt; line-height: 1.5; }
   main { max-width: none; }
   button { display: none; }
   h1 { font-size: 24pt; }
   /* the full notes on paper (paper('.full')); a saved file, which lays out no sheets, asks the browser for the columns (Chrome keeps them; Safari prints one column) */
   ${paper('.full')}
-  .full:not(.paged) { columns: 2; column-gap: 7mm; column-fill: auto; } .full:not(.paged) .cover, .full:not(.paged) .foot { column-span: all; }
+  .full:not(.paged) { columns: 2; column-gap: ${GAP}mm; column-fill: auto; } .full:not(.paged) .cover, .full:not(.paged) .foot { column-span: all; }
   /* one sheet a page, from the top of the page box: nothing above the first sheet (the bar, the screen's spacing between the two layouts), no padding, no scaling */
   main, .layout { margin: 0; padding: 0; }
   .paged .sheet { break-inside: avoid; page-break-inside: avoid; break-after: page; page-break-after: always; overflow: hidden; }

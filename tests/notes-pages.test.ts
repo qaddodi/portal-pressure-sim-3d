@@ -133,7 +133,7 @@ test('every sheet is one page box: on Letter and on A4 the sheet is the paper wi
   assert.ok(printsInDialog({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', platform: 'MacIntel', maxTouchPoints: 5 }), 'an iPad says it is a Mac');
   assert.ok(!printsInDialog({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', platform: 'MacIntel', maxTouchPoints: 0 }));
   // (a saved file runs no script, adds no page rules, and keeps the margins of the flowing page)
-  assert.match(CSS, /@page \{ margin: 13mm 13mm 14mm; \}/);
+  assert.match(CSS, /@page \{ margin: 15mm 15mm 17mm; \}/);
   assert.doesNotMatch(CSS, /@page \{[^}]*size:/, 'the static page names no paper; the notes tab adds the reader\'s');
 });
 
