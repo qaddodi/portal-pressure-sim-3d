@@ -17,3 +17,5 @@ export const variantStateOf = (key: string): VariantState | null => { const v = 
 /** Where a slide's what-if slider stands (the value being dragged to), for the instruments that reshape with it: the Doppler's trace
  *  blends beat shapes by this value (ui/tests/doppler/shape-bank.ts). Reset when the card comes up. */
 export const useSliderAt = create<{ key: string | null; x: number }>(() => ({ key: null, x: 0 }));
+/** The store's only writer: the slider's value while it is dragged, or `null` when the card comes up (the value stays as it was). */
+export const setSliderAt = (key: string | null, x?: number): void => useSliderAt.setState(x === undefined ? { key } : { key, x });

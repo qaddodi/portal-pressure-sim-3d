@@ -15,7 +15,7 @@ import { historyOf } from '../histories/meta.ts';
 import { LOAD } from '../histories/index.generated.ts';
 import { caseOf } from './story.ts';
 import { CAMERA_LEAD_MS, LAND_MS, RUSH_MS, daysAt, legMs, legRamp, skipPace, skipSpeed, type Pace } from './walk.ts';
-import { CASE_OFF, useCase } from './store.ts';
+import { caseMoves, useCase } from './store.ts';
 import { showShot } from './shot.ts';
 import { asCase, setLeaving } from './guard.ts';
 import type { Stop } from './types.ts';
@@ -67,7 +67,7 @@ function arrive(i: number, eased: boolean): void {
   if (!stop) return;
   if (eased) { timeline.goTo(stop.entry, { quiet: true, ease: LAND_MS }); endReplaySoon(); }
   else { replayOff?.(); follow(false); timeline.goTo(stop.entry, { quiet: true }); showShot(stop.shot); }
-  useCase.setState({ phase: 'stop', at: i, to: null, day: stop.day, paused: false });
+  caseMoves.standAt(i, stop.day);
 }
 
 /** The days from `fromDay` to stop `i`, in `ms` (the leg's own length, or what Next stop leaves it). */
@@ -83,9 +83,9 @@ function walk(i: number, fromDay: number, ms?: number): void {
   send({ type: 'lapse', days, speed: Math.max(1, days / (len / 1000)), ramp: legRamp(historyOf(s.id)?.play?.ramps, fromDay, stop.day) });
   const l: Leg = { to: i, from: fromDay, days, pace: { t0: now, d0: 0, rate: days / len, days }, endAt: now + len, camera: false, timers: [], ticker: null };
   leg = l;
-  l.ticker = clock.every(() => { if (leg === l) useCase.setState({ day: Math.floor(l.from + daysAt(l.pace, clock.now())) }); }, TICK_MS, 'case-day');
+  l.ticker = clock.every(() => { if (leg === l) caseMoves.setDay(Math.floor(l.from + daysAt(l.pace, clock.now()))); }, TICK_MS, 'case-day');
   schedule(l, len);
-  useCase.setState({ phase: 'travel', to: i, paused: false });
+  caseMoves.travelTo(i);
 }
 /** the camera's lead and the landing, for what is left of the leg (`left` ms) */
 function schedule(l: Leg, left: number): void {
@@ -107,7 +107,7 @@ export async function startCase(id: string): Promise<boolean> {
   const made = await caseFor(id);
   if (!made || made.stops.length < 2) return false;
   const { story, stops, asc } = made;
-  useCase.setState({ ...CASE_OFF, phase: 'stop', id, stops, story, asc, at: 0, day: stops[0]!.day });
+  caseMoves.begin(id, stops, story, asc);
   arrive(0, false);
   return true;
 }
@@ -151,7 +151,7 @@ export function pauseCase(): boolean {
   const s = useCase.getState();
   if (s.phase !== 'travel' || s.paused) return false;
   clearLeg();
-  useCase.setState({ paused: true, day: dayNow() });
+  caseMoves.pause(dayNow());
   return true;
 }
 /** Play after a pause: the days that are left run on to the stop. */
@@ -167,7 +167,7 @@ export function endCase(): void {
   clearLeg();
   replayOff?.();
   follow(false);
-  if (useCase.getState().phase !== 'off') useCase.setState({ ...CASE_OFF });
+  if (useCase.getState().phase !== 'off') caseMoves.end();
 }
 
 /** Leave the case (a course-changing step at a stop or on the way, guard.ts): the walk stops where it is, and the patient is the learner's own from that day. The stop last reached
@@ -179,7 +179,7 @@ export function leaveCase(): boolean {
   clearLeg();
   replayOff?.();
   follow(false);
-  useCase.setState({ phase: 'left', to: null, paused: false, day, leftDay: day });
+  caseMoves.leftAt(day);
   return true;
 }
 
@@ -196,7 +196,7 @@ export async function backToCase(): Promise<boolean> {
   if (!made || !made.stops.length) { endCase(); return false; }
   const { story, stops, asc } = made;
   const i = Math.min(at, stops.length - 1);
-  useCase.setState({ phase: 'stop', stops, story, asc, at: i, to: null, day: stops[i]!.day, paused: false, leftDay: null });
+  caseMoves.takenBack(stops, story, asc, i);
   arrive(i, false);
   return true;
 }

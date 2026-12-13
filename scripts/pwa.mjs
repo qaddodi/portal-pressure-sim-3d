@@ -18,13 +18,13 @@ import { join, relative, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-/** Every file under `dir` as a path relative to it, '/'-separated, without the worker itself, the build note, guides/ (the two tester guides, about 1 MB each, and the two tutorial PDFs, about 0.35 MB each,
+/** Every file under `dir` as a path relative to it, '/'-separated, without the worker itself, the build note, the hidden source maps (`*.map`: a tester's trace is read against them, no page fetches them), guides/ (the two tester guides, about 1 MB each, and the two tutorial PDFs, about 0.35 MB each,
  *  opened from a link; offline, Help › Tutorial says so instead of opening a page that cannot load: shell/tutorial-link.ts) and the About flyers (about/, 2 MB and 0.6 MB PDFs opened from a link). */
 export function listFiles(dir) {
   const out = [];
   const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else out.push(relative(dir, p).split('\\').join('/')); } };
   walk(dir);
-  return out.filter((f) => f !== 'sw.js' && f !== 'build-info.txt' && !f.startsWith('guides/') && !f.startsWith('about/') && f !== 'brand/og.png').sort();
+  return out.filter((f) => f !== 'sw.js' && f !== 'build-info.txt' && !f.startsWith('guides/') && !f.startsWith('about/') && f !== 'brand/og.png' && !f.endsWith('.map')).sort();
 }
 
 /** The figure's data files, which the build names by content under assets/ (scripts/hash-data.mjs): a script that names one needs it, as it needed the fixed name before. */

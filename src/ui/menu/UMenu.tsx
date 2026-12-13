@@ -247,13 +247,13 @@ export function UMenu() {
   const hoverT = useRef<TimerId | null>(null), hideT = useRef<TimerId | null>(null);
 
   // a menu opened by a link carries its search (menuQuery); every other open starts empty
-  useEffect(() => { if (open) { setQuery(seed); setOpenRow(null); setHover(null); useShell.setState({ menuQuery: '' }); } }, [open]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) { setQuery(seed); setOpenRow(null); setHover(null); useShell.getState().setMenu({ menuQuery: '' }); } }, [open]);   // eslint-disable-line react-hooks/exhaustive-deps
   // a sideways drag pages between Present, Patients and Histories (the one tab swipe, surface/tab-swipe.ts: the open list follows the finger, the next peeks in); the tab change plays
   // the list's entrance unless the swipe has already carried it in (menu.js setTab)
   useEffect(() => {
     const el = ref.current;
     if (!shown || !el) return;
-    return menuTabSwipe(el, (t) => { still.current = true; useShell.setState({ menuTab: t }); setHover(null); });
+    return menuTabSwipe(el, (t) => { still.current = true; useShell.getState().setMenu({ menuTab: t }); setHover(null); });
   }, [shown]);
   const firstTab = useRef(true), prevTab = useRef(tab);
   useLayoutEffect(() => {
@@ -316,7 +316,10 @@ export function UMenu() {
   const empty = emptyNoteOf(tab, counts, query);
   const rowOf = (key: string) => (key[0] === 'p' ? patientRows : key[0] === 'h' ? histRows : presentRows).find((r) => r.key === key)!;
 
-  const setTab = (t: MenuTab, focus = false) => { useShell.setState({ menuTab: t }); setHover(null); if (focus) afterCommit(() => ref.current?.querySelector<HTMLElement>(`#umtab-${t}`)?.focus({ preventScroll: true })); };
+  const setTab = (t: MenuTab, focus = false) => {
+    useShell.getState().setMenu({ menuTab: t }); setHover(null);
+    if (focus) afterCommit(() => ref.current?.querySelector<HTMLElement>(`#umtab-${t}`)?.focus({ preventScroll: true }));
+  };
   const visible = (col: Element | null) => [...(col?.querySelectorAll<HTMLElement>('li:not([data-fade="off"]) .um-row') ?? [])].filter((r) => !r.closest('.um-g[data-fade="off"]'));
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.nativeEvent.isComposing || e.keyCode === 229) return;
@@ -475,7 +478,8 @@ export function UMenu() {
           <span>{empty.other}</span><I n="chev-right" /></Fade></Fade>
       <footer className="um-foot">
         <button type="button" className="um-link" onClick={() => { close(); shareView(patientId); }}><I n="share" /><span>{ACTION_NAMES.copyLink.short}</span></button>
-        <button type="button" className="um-link" onClick={() => useShell.setState({ sheet: 'help' })}><I n="help" /><span>Help</span></button>
+        {/* lint-ok raw-button: the Help link as it was; only its handler moved to the shell's own action */}
+        <button type="button" className="um-link" onClick={() => useShell.getState().open('help')}><I n="help" /><span>Help</span></button>
         <span className="um-esc">Esc closes</span>
       </footer>
     </Menu>

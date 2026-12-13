@@ -27,7 +27,7 @@ import { ActionRow, Button } from '../surface/Button.tsx';
 
 function ResetDialog() {
   const open = useShell((s) => s.dialog === 'reset');
-  const close = () => useShell.setState({ dialog: null });
+  const close = () => useShell.getState().closeDialog();
   return (
     <Dialog id="reset" size="s" open={open} role="alertdialog" label={RESET.title} onCancel={close} className="sh-dialog">
       <h2>{RESET.title}</h2>

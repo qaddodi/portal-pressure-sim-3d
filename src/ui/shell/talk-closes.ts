@@ -8,7 +8,7 @@ import type { SurfaceId } from '../surface/kinds.ts';
 import { PANEL_STATE } from '../surface/panel-state.ts';
 import { useShell, type Sheet } from './store.ts';
 import { useUi } from '../ui-store.ts';
-import { useDialogs } from '../deck/dialogs.ts';
+import { useDialogs, closeDialog as closeDeckDialog } from '../deck/dialogs.ts';
 import { useGuard, leaving } from '../case/guard.ts';
 import { useCase } from '../case/store.ts';
 import { caseBarUp } from '../case/room.ts';
@@ -24,7 +24,7 @@ const inSlot = (id: Exclude<Sheet, null>): Closer => ({
 /** A small dialog of the shell (Reset everything?, About, Privacy). */
 const shellDialog = (id: 'reset' | 'about' | 'privacy'): Closer => ({
   open: () => useShell.getState().dialog === id,
-  close: () => { if (useShell.getState().dialog === id) useShell.setState({ dialog: null, aboutSection: null }); },
+  close: () => { if (useShell.getState().dialog === id) useShell.getState().closeDialog(true); },
 });
 /** A question of the library (a name, a confirm, a link, the import box): answered as its Cancel answers it, so the code waiting on it goes on. */
 const deckDialog: Closer = {
@@ -33,7 +33,7 @@ const deckDialog: Closer = {
     const d = useDialogs.getState().dialog;
     if (!d) return;
     if (d.kind === 'ask') d.done(null); else if (d.kind === 'confirm') d.done(false); else d.done();
-    if (useDialogs.getState().dialog === d) useDialogs.setState({ dialog: null });
+    if (useDialogs.getState().dialog === d) closeDeckDialog();
   },
 };
 /** The case's question: answered "Stay", as its Esc answers it. */

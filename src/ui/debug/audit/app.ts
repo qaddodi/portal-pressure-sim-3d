@@ -93,7 +93,7 @@ export async function* plan(depth: 'quick' | 'full', note: (s: string) => void, 
   yield { group: 'Figure views', id: 'view:circuit', label: 'Circuit', run: () => { leaveTalk(); if (!goToView('circuit')) throw new Error('the Circuit view is not drawn yet'); } };
   const home = open('view:anatomic'); if (home) yield home;
   for (const id of (depth === 'quick' ? SHEETS_QUICK : cat.filter((e) => e.section === 'sheet').map((e) => e.id))) { const s = open(id); if (s) yield s; }
-  yield { group: 'Views', id: 'sheet:close', label: 'close the sheet', run: () => { useShell.setState({ sheet: null, dialog: null }); } };
+  yield { group: 'Views', id: 'sheet:close', label: 'close the sheet', run: () => { useShell.getState().clearOverlays(); } };
   // the patients: the collaterals grow (healthy to decompensated), collapse (switched off) and grow back, then come away again
   const pt = (id: string, label: string): Step => ({ group: 'Patients', id: `patient:${id}`, label, run: async () => { await loadPatient(id); } });
   yield pt('healthy', 'Healthy');

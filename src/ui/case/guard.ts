@@ -5,7 +5,7 @@
 // Steps that only look (a view, a lens, the labels, zoom, a Tests card's reading, History, Compare) never come here. The case's own calls pass with `asCase`.
 // Plain logic on the case store: the dialog (CaseGuard.tsx) reads `useGuard`, the runner (run.ts) hands over how the case is left.
 import { create } from 'zustand';
-import { CASE_OFF, useCase } from './store.ts';
+import { caseMoves, useCase } from './store.ts';
 import type { CasePhase } from './types.ts';
 
 /** What a guarded step is, for its words. */
@@ -80,19 +80,19 @@ export const STORE_LEAVING = {
   hold(): boolean {
     const s = useCase.getState();
     if (s.phase !== 'travel' || s.paused) return false;
-    useCase.setState({ paused: true });
+    caseMoves.pause();
     return true;
   },
   /** Stay after a hold: the days run on */
-  resume(): void { if (useCase.getState().phase === 'travel') useCase.setState({ paused: false }); },
+  resume(): void { if (useCase.getState().phase === 'travel') caseMoves.resume(); },
   /** the case stops here: phase 'left', the stop and the day kept */
   leave(): void {
     const s = useCase.getState();
     const day = s.phase === 'stop' ? (s.stops[s.at]?.day ?? s.day) : s.day;
-    useCase.setState({ phase: 'left', to: null, paused: false, day, leftDay: day });
+    caseMoves.leftAt(day);
   },
   /** the case ends: phase 'off' */
-  end(): void { useCase.setState({ ...CASE_OFF }); },
+  end(): void { caseMoves.end(); },
 };
 export const leaving = { ...STORE_LEAVING };
 export function setLeaving(l: typeof STORE_LEAVING): void { Object.assign(leaving, l); }

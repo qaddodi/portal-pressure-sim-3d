@@ -23,7 +23,7 @@ function ClearRow() {
     try { for (const k of Object.keys(localStorage)) if (k.startsWith(STORAGE_PREFIX)) localStorage.removeItem(k); } catch { /* storage unavailable: nothing was stored */ }
     // (this tab's kept session too: patients/session-store.ts)
     try { for (const k of Object.keys(sessionStorage)) if (k.startsWith(STORAGE_PREFIX)) sessionStorage.removeItem(k); } catch { /* storage unavailable: nothing was stored */ }
-    useShell.setState({ dialog: null }); useShell.getState().say('Done. Everything saved on this device is cleared.');
+    useShell.getState().closeDialog(); useShell.getState().say('Done. Everything saved on this device is cleared.');
     location.replace(resetUrl(location.href));
   };
   return asking ? (
@@ -41,10 +41,10 @@ function StoredLine() {
 }
 
 const pageOf = (d: 'about' | 'privacy'): Page => (d === 'about' ? ABOUT : PRIVACY);
-export const openAbout = (section: 'refs' | null = null) => useShell.setState({ sheet: null, dialog: 'about', aboutSection: section });
+export const openAbout = (section: 'refs' | null = null) => useShell.getState().showDialog('about', section);
 registerFeature('guide-about', () => openAbout());
 registerFeature('guide-references', () => openAbout('refs'));
-registerFeature('guide-privacy', () => useShell.setState({ sheet: null, dialog: 'privacy', aboutSection: null }));
+registerFeature('guide-privacy', () => useShell.getState().showDialog('privacy', null));
 
 /** One page dialog, About (and References, its list) or Privacy: the 2D page body in the dialog shell's page (surface/Dialog.tsx DialogPage), drawn while it is up and for its leave. */
 function PageOf({ which, open, section }: { which: 'about' | 'privacy'; open: boolean; section: 'refs' | null }) {
@@ -56,7 +56,7 @@ function PageOf({ which, open, section }: { which: 'about' | 'privacy'; open: bo
   ) : null;
 }
 
-const close = () => useShell.setState({ dialog: null });
+const close = () => useShell.getState().closeDialog();
 
 export function PageDialog() {
   const dialog = useShell((s) => s.dialog);

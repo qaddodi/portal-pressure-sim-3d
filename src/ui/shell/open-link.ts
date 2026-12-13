@@ -18,7 +18,7 @@ export async function applyDeepLink(search: string): Promise<void> {
 async function openFromAddress(search: string): Promise<void> {
   watchSharedAddress();   // (a share link pasted into the open tab later is applied as at start)
   // A shared script (#script=…) adds itself to this device's library; the menu opens at Present so it shows (the 2D app opens it at Your scripts).
-  if (readScriptLink()) { useShell.setState({ sheet: 'menu', menuTab: 'present' }); return; }
+  if (readScriptLink()) { useShell.getState().setMenu({ sheet: 'menu', menuTab: 'present' }); return; }
   const l = parseDeepLink(search), sh = useShell.getState();
   // (the one link a talk makes names its talk and slide inside the #s= code, shell/share.ts; it opens as the older `?script=&slide=` form does, which a link made before 9 Dec still is)
   if (!l.script) { const t = talkInHash(location.hash); if (t) l.script = t; }
@@ -46,9 +46,9 @@ async function openFromAddress(search: string): Promise<void> {
   if (l.preset && back?.free?.presetId === l.preset) return;   // (the session was in this patient: it is back, nothing to load over it)
   if (l.preset) {
     if (UI.presets.some((p) => p.id === l.preset)) { await loadPatient(l.preset); return; }
-    useShell.setState({ sheet: 'menu', menuTab: 'patients', menuQuery: queryFromId(l.preset) });
+    useShell.getState().setMenu({ sheet: 'menu', menuTab: 'patients', menuQuery: queryFromId(l.preset) });
     sh.say(noPatientCalled(l.preset));
     return;
   }
-  if (l.home) useShell.setState({ sheet: 'menu', menuTab: l.home });
+  if (l.home) useShell.getState().setMenu({ sheet: 'menu', menuTab: l.home });
 }

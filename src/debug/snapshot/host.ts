@@ -155,7 +155,7 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
       // (the case runner is read only when a case is on: an awaited import on every reset cost 648 ms in the 12 Dec run)
       if (useCase.getState().phase !== 'off') { (await import('../../ui/case/run.ts')).endCase(); await sleep(150); }
       if (!r.live()) return;
-      useShell.setState({ sheet: null, dialog: null });
+      useShell.getState().clearOverlays();
       useShell.getState().closeAll();
       const tests = useTests.getState();
       if ((!isBody(t) || t.panel === 'none') && tests.open) tests.close();
@@ -191,10 +191,10 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
       needContext('ui');
       if (isMicro(t)) {
         // the look and the chevrons as for a body shot; the view and its parts are made by the micro step below
-        if (useSettings.getState().look !== t.look || !useSettings.getState().lookChosen) useSettings.setState({ look: t.look as LookChoice, lookChosen: true });
-        if (useSettings.getState().autoDetail) useSettings.setState({ autoDetail: false });
+        if (useSettings.getState().look !== t.look || !useSettings.getState().lookChosen) useSettings.getState().setUnsaved({ look: t.look as LookChoice, lookChosen: true });
+        if (useSettings.getState().autoDetail) useSettings.getState().setUnsaved({ autoDetail: false });
         const bl = useBlood.getState();
-        if (bl.chevrons !== t.chevrons || bl.keyChevrons) { useBlood.setState({ chevrons: t.chevrons, keyChevrons: false }); sceneApi.setBlood({}); }
+        if (bl.chevrons !== t.chevrons || bl.keyChevrons) { useBlood.getState().setUnsaved({ chevrons: t.chevrons, keyChevrons: false }); sceneApi.setBlood({}); }
         await showMicro(t, r);
         if (!r.live()) return;
         clock.setSkip(true); r.onEnd(() => { clock.setSkip(false); });
@@ -204,10 +204,10 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
       if (isSlide(t)) {
         // the look and the figure's switches, as for a body shot; the view, the camera and the cards are the talk's own
         r.onEnd(parkBackground());
-        if (useSettings.getState().look !== t.look || !useSettings.getState().lookChosen) useSettings.setState({ look: t.look as LookChoice, lookChosen: true });
-        if (useSettings.getState().autoDetail) useSettings.setState({ autoDetail: false });
+        if (useSettings.getState().look !== t.look || !useSettings.getState().lookChosen) useSettings.getState().setUnsaved({ look: t.look as LookChoice, lookChosen: true });
+        if (useSettings.getState().autoDetail) useSettings.getState().setUnsaved({ autoDetail: false });
         const b = useBlood.getState();
-        if (b.chevrons !== t.chevrons || b.keyChevrons) { useBlood.setState({ chevrons: t.chevrons, keyChevrons: false }); sceneApi.setBlood({}); }
+        if (b.chevrons !== t.chevrons || b.keyChevrons) { useBlood.getState().setUnsaved({ chevrons: t.chevrons, keyChevrons: false }); sceneApi.setBlood({}); }
         // the phone's second view: the card column slid or the instrument tucked, as the audit's walk presses it (useUi.setDocked); every other request puts the cards back
         if (useUi.getState().docked !== (t.dock === true)) useUi.getState().setDocked(t.dock === true);
         clock.setSkip(clock.scale === 1); r.onEnd(() => { clock.setSkip(false); });
@@ -217,10 +217,10 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
       if (!isBody(t)) throw new SnapshotError('unsupported', 'ui', 'this kind of target is not part of this host yet');
       // the look, the figure's switches: set in memory only (setState, never the settings' own save); the figure's automatic detail is pinned off,
       // so a slow draw cannot lower the picture's quality
-      if (useSettings.getState().look !== t.look || !useSettings.getState().lookChosen) useSettings.setState({ look: t.look as LookChoice, lookChosen: true });
-      if (useSettings.getState().autoDetail) useSettings.setState({ autoDetail: false });
+      if (useSettings.getState().look !== t.look || !useSettings.getState().lookChosen) useSettings.getState().setUnsaved({ look: t.look as LookChoice, lookChosen: true });
+      if (useSettings.getState().autoDetail) useSettings.getState().setUnsaved({ autoDetail: false });
       const b = useBlood.getState();
-      if (b.chevrons !== t.chevrons || b.keyChevrons) { useBlood.setState({ chevrons: t.chevrons, keyChevrons: false }); sceneApi.setBlood({}); }
+      if (b.chevrons !== t.chevrons || b.keyChevrons) { useBlood.getState().setUnsaved({ chevrons: t.chevrons, keyChevrons: false }); sceneApi.setBlood({}); }
       // the Tests card's Pressure pane at Half through the same action daily-stage uses
       if (t.panel === 'pressure') { useTests.getState().show('profile'); useTests.getState().setSheetSize(0); }
       if (useShell.getState().view !== t.view) { if (!goToView(t.view)) throw new SnapshotError('view-refused', 'ui', `the ${t.view} view is not drawn yet`); }

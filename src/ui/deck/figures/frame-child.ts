@@ -92,8 +92,8 @@ export function runNotesFrame(): void {
   const open = async (deck: string): Promise<void> => {
     if (!(await untilReal(appUp, BOOT_WAIT_MS))) { post({ nf: 'failed', why: 'the app did not start in the frame' }); return; }
     // the look the notes print in (Light), the flow marks off and the figure's own detail pinned: set in memory only (the frame keeps nothing, boot/started.ts)
-    useSettings.setState({ look: 'light' as LookChoice, lookChosen: true, autoDetail: false });
-    if (useBlood.getState().chevrons) { useBlood.setState({ chevrons: false, keyChevrons: false }); sceneApi.setBlood({}); }
+    useSettings.getState().setUnsaved({ look: 'light' as LookChoice, lookChosen: true, autoDetail: false });
+    if (useBlood.getState().chevrons) { useBlood.getState().setUnsaved({ chevrons: false, keyChevrons: false }); sceneApi.setBlood({}); }
     const k = await kitP;
     speedBack = k.startCaptureClock(SPEED, false);
     if (!startTalk(deck, 0)) { post({ nf: 'failed', why: `the talk ${deck} would not open` }); return; }

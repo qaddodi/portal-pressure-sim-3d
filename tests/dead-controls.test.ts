@@ -36,7 +36,7 @@ test('the walk: Left and Right are the stations (announced), Shift keeps the old
 });
 
 test('Search > Guide and shortcuts opens the Guide (2D ctx.help), not the Help menu', () => {
-  assert.match(src('src/ui/search/commands.ts'), /title === 'Guide and shortcuts'\) return \(\) => sh\(\)\.set\(\{ sheet: 'guide', helpSection: null \}\)/);
+  assert.match(src('src/ui/search/commands.ts'), /title === 'Guide and shortcuts'\) return \(\) => openGuide\(null\)/);
 });
 
 test('Pressure values off: a label is its name only, in the anatomy and in the circuit', () => {

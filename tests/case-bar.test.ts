@@ -218,7 +218,7 @@ test('the case keeps the story it started with', () => {
   const src = readFileSync(new URL('../src/ui/case/view.ts', import.meta.url), 'utf8');
   assert.match(src, /useCase\(\(s\) => s\.story\)/);
   assert.match(src, /caseViewOf\(story, stops\)/);
-  assert.match(readFileSync(new URL('../src/ui/case/run.ts', import.meta.url), 'utf8'), /stops, story, asc, at: 0/);
+  assert.match(readFileSync(new URL('../src/ui/case/run.ts', import.meta.url), 'utf8'), /caseMoves\.begin\(id, stops, story, asc\)/);
 });
 
 // B2 (capture 0bc14020, every stop on every device): the played rail ran from the screen or dock edge through the buttons and the "Day N" text. Root cause: the rail was a full-width bar

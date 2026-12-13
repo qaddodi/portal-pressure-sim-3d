@@ -35,6 +35,14 @@ export interface LinkState {
   picked: string | null;
 }
 export const useLink = create<LinkState>(() => ({ card: null, figure: null, picked: null }));
+/** The store's only writers (link-wire.ts says what is pointed at and picked). */
+export const linkMoves = {
+  card: (card: string | null): void => useLink.setState({ card }),
+  figure: (figure: string | null): void => useLink.setState({ figure }),
+  picked: (picked: string | null): void => useLink.setState({ picked }),
+  /** nothing pointed at, on the card or on the figure (the pick stays) */
+  release: (): void => useLink.setState({ card: null, figure: null }),
+};
 
 /** The keys whose vessels include this host. */
 export function keysOfVessel(host: string | null): string[] {

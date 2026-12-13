@@ -30,7 +30,7 @@ test('the pass reuses the capture\'s own parts and opens things the way the app 
   const x = src('src/ui/debug/audit/capture-promo-extra.ts');
   assert.match(x, /from '\.\/capture-settle\.ts'/); assert.match(x, /from '\.\/capture-shot\.ts'/); assert.match(x, /from '\.\/capture-cases\.ts'/);
   assert.match(x, /run\.startCase\(id\)/); assert.match(x, /run\.goStop\(i\)/);
-  assert.match(x, /setState\(\{ menuTab: t\.tab/); assert.match(x, /open\('menu'\)/);
+  assert.match(x, /setMenu\(\{ menuTab: t\.tab/); assert.match(x, /open\('menu'\)/);
   assert.match(x, /png: true/); assert.match(x, /openHistory\(t\.id\)/); assert.match(x, /side: chart \? 'graph' : 'story'/);
   const base = src('src/ui/debug/audit/capture-run.ts');
   assert.match(base, /ui\.promo && ui\.extras\?\.length/);

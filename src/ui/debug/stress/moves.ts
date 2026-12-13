@@ -76,7 +76,7 @@ export async function playMove(press: () => void, kit: SettleKit, stop: () => bo
 /** The talk `deck` open and standing at the end of slide `from`, ready for the press (a Next) that leaves it. Null (with the reason) when it cannot be reached. */
 export async function standAt(deck: string, from: number, stop: () => boolean): Promise<string | null> {
   if (talkOn() && talkId() !== deck) { leaveTalk(); await sleep(real(300)); }
-  useShell.setState({ sheet: null, dialog: null });
+  useShell.getState().clearOverlays();
   if (talkId() !== deck) {
     await loadAllDecks();
     const entry = liveCatalog().find((e) => e.id === `slide:${deck}:0`);
@@ -113,7 +113,7 @@ export const sheetKit = (name: string): SettleKit => ({
 /** The free figure: no talk, no sheet. */
 export async function clearScreen(): Promise<void> {
   if (talkOn()) { leaveTalk(); await sleep(real(300)); }
-  useShell.setState({ sheet: null, dialog: null });
+  useShell.getState().clearOverlays();
   await sleep(real(200));
 }
 

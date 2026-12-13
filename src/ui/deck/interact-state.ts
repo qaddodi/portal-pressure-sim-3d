@@ -9,10 +9,13 @@ export const useInteract = create<InteractState & {
   /** the slide on show asks afresh; the same slide again keeps what was committed */
   open(key: string): void;
   commit(key: string, answer: number | null): void;
+  /** the slide on show asks again (the audit's capture of a question before it is answered) */
+  uncommit(): void;
 }>((set, get) => ({
   ...none,
   open: (key) => { if (get().key !== key) set({ key, answer: null, committed: false }); },
   commit: (key, answer) => { if (get().key === key && !get().committed) set({ answer, committed: true }); },
+  uncommit: () => set({ answer: null, committed: false }),
 }));
 
 // The slide on show asks and the room has not answered yet: a tap on the question's card does not move on

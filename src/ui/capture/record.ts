@@ -8,7 +8,7 @@ import { useEngine } from '../../engine/index.ts';
 import { saveBlob } from '../deck/download.ts';
 import { commitOf } from '../../boot/release.ts';
 import { RECORD } from '../shell/words.ts';
-import { useRecording, noteWords, pickRecordMime, recordFileName, recordSize, recordBitrate, RECORD_FPS, type RecordPhase } from './record-model.ts';
+import { setRecordPhase, useRecording, noteWords, pickRecordMime, recordFileName, recordSize, recordBitrate, RECORD_FPS, type RecordPhase } from './record-model.ts';
 import { createRecordRun, raiseToFullSize, type RecorderLike, type StreamLike } from './record-run.ts';
 
 /** The share options this page asks for. preferCurrentTab and the rest are Chrome's: a browser that does not know them ignores them. */
@@ -79,7 +79,7 @@ const run = createRecordRun({
     const w = noteWords(note, RECORD, note === 'saved' ? saved : '');
     if (w) useShell.getState().say(w.text, w.tone);
   },
-  onPhase: (phase) => useRecording.setState({ phase }),
+  onPhase: setRecordPhase,
 });
 
 /** The row or the shortcut: start recording (the Settings sheet lets go first, so it is not the first thing in the video), or stop and save. Call it from the tap or the key,

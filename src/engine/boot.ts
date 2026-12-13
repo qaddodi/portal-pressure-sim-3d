@@ -1,7 +1,7 @@
 // Starts the engine for the app: the worker, the first patient, the clock hand-over.
 import { EngineClient, linkPage, type WorkerLike } from './client.ts';
 import { sanitizeParams } from './hales/portal/scenario.js';
-import { adoptFrame, patient, resetParamsRev, setParams, useEngine } from './store.ts';
+import { adoptFrame, patient, resetParamsRev, setCrashed, setParams, setPresetId, setStalled } from './store.ts';
 import { clock } from '../clock/frame.ts';
 import { enginePool } from './pool.ts';
 import type { FromWorker, ToWorker } from './hales/host/protocol.d.ts';
@@ -30,7 +30,7 @@ export const earlyPeek = (): readonly ToWorker[] => early.slice();
 
 /** How long the first patient may take before the boot gives up on a worker that never answers (a blocked or stalled worker file). Long, so a slow first load still gets its worker. */
 export const BOOT_WAIT_MS = 30000;
-const crashed = (message: string) => useEngine.setState({ status: 'crashed', crash: message });
+const crashed = (message: string) => setCrashed(message);
 
 /** Start the engine. `worker` is injectable for tests; the app passes nothing and gets the real worker. A worker that cannot be made, fails, or never answers within `waitMs`
  *  rejects and leaves the status 'crashed' with the reason: the boot never waits for ever (main.tsx then shows the reason with Reload). */
@@ -46,7 +46,7 @@ export async function bootEngine(worker?: WorkerLike, preset = START_PRESET, wai
     onFrame: (f) => { if (!loaded) return; adoptFrame(f, mine.switching); clock.invalidate('engine-frame'); link?.framed(); },
     onCrash: crashed,
     after: (fn, ms) => { const id = clock.afterReal(fn, ms, 'engine-stall'); return () => clock.cancel(id); },
-    onStall: (stalled) => useEngine.setState({ stalled }),
+    onStall: (stalled) => setStalled(stalled),
   });
   const mine = client;
   // (the page tells the engine when it is hidden and when it has painted: page-link.ts)
@@ -65,7 +65,7 @@ export async function bootEngine(worker?: WorkerLike, preset = START_PRESET, wai
   for (const k of ['pv', 'whvp', 'fhvp', 'ivc', 'ra']) { const v = k === 'ra' ? healthy.metrics.vitals?.ra ?? healthy.metrics.ra : healthy.metrics[k]; if (typeof v === 'number' && Number.isFinite(v)) bar[k] = v; }
   patient.reference = { P: healthy.P, Q: healthy.Q, hepLymph: healthy.metrics.ascites?.hepLymph ?? healthy.metrics.hepLymph, bar };
   loaded = true;
-  useEngine.setState({ presetId: preset });
+  setPresetId(preset);
   up = true;
   for (const m of early.splice(0)) client.send(m);
   return client;

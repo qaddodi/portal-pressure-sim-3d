@@ -3,6 +3,7 @@
 // `window.__look.apply(state)` moves the page to another state without reloading (the board visits a device's states one after another that way); `capture()` reads the canvas in the
 // frame that draws it (look-hook.ts) and returns a PNG. The look, the figure's switches and the patient are set in memory only: nothing here writes the viewer's own settings.
 import { useSettings } from '../state/settings.ts';
+import type { LookChoice } from '../looks/looks.ts';
 import { useShell } from '../ui/shell/store.ts';
 import { useEngine } from '../engine/index.ts';
 import { clock } from '../clock/frame.ts';
@@ -27,8 +28,8 @@ async function until(test: () => boolean, ms: number): Promise<boolean> { const 
 export function applyBefore(search: string): void {
   const st = parseState(search);
   if (!st) return;
-  if (st.look) useSettings.setState({ look: st.look as never, lookChosen: true });
-  if (!st.chevrons) useBlood.setState({ chevrons: false, keyChevrons: false });   // (memory only: the viewer's saved Blood choices are not touched)
+  if (st.look) useSettings.getState().setUnsaved({ look: st.look as LookChoice, lookChosen: true });
+  if (!st.chevrons) useBlood.getState().setUnsaved({ chevrons: false, keyChevrons: false });   // (memory only: the viewer's saved Blood choices are not touched)
 }
 
 let cur: { preset?: string; view?: string; look?: string; orbit: number } = { orbit: 0 };
@@ -38,8 +39,8 @@ async function apply(s: Partial<LookState> & { chevrons?: boolean }) {
   const { loadPatient } = await import('../ui/patients/index.ts');
   const { goToView } = await import('../ui/shell/view-actions.ts');
   const { play } = await import('../ui/shell/transport.ts');
-  if (s.look && s.look !== cur.look) { useSettings.setState({ look: s.look as never, lookChosen: true }); cur.look = s.look; }
-  if (s.chevrons !== undefined) { useBlood.setState({ chevrons: s.chevrons, keyChevrons: false }); sceneApi.setBlood({}); }
+  if (s.look && s.look !== cur.look) { useSettings.getState().setUnsaved({ look: s.look as LookChoice, lookChosen: true }); cur.look = s.look; }
+  if (s.chevrons !== undefined) { useBlood.getState().setUnsaved({ chevrons: s.chevrons, keyChevrons: false }); sceneApi.setBlood({}); }
   await until(() => useEngine.getState().status === 'ready' && useEngine.getState().frames > 0, 60000);
   if (s.preset && s.preset !== useEngine.getState().presetId) {
     const f0 = useEngine.getState().frames;

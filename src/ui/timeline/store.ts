@@ -4,3 +4,5 @@ import { create } from 'zustand';
 
 export interface TimelineView { rev: number; count: number; canUndo: boolean; canRedo: boolean }
 export const useTimeline = create<TimelineView>(() => ({ rev: 0, count: 0, canUndo: false, canRedo: false }));
+/** The store's only writer: the timeline says it changed (the revision rises by one, the facts a control shows are read again). */
+export const publishTimeline = (facts: Omit<TimelineView, 'rev'>): void => useTimeline.setState((s) => ({ rev: s.rev + 1, ...facts }));

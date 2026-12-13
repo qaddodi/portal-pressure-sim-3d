@@ -72,7 +72,8 @@ export default defineConfig({
   css: { postcss: { plugins: [viewportUnits(), fadeHidden(), dkInTwins(), reduceMirror()] } },
   worker: { format: 'es' },
   build: {
-    target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 700,
+    // (hidden source maps, 13 Dec 2026: a map is written beside each chunk and the chunk does not name it, so no browser fetches it; a tester's stack trace is read against it. The offline worker does not hold it: scripts/pwa.mjs listFiles. hash-data.mjs moves its columns when it rewrites a data file's name)
+    target: 'es2022', sourcemap: 'hidden', chunkSizeWarningLimit: 700,
     // The libraries are chunks of their own: their file names (content hashes) stay the same from one deploy to the next, so a returning visitor's browser and
     // the offline worker fetch only the app's own code again, and the boot entry is the app, not three.js with the app inside it.
     rollupOptions: { output: { manualChunks: vendorChunk } },

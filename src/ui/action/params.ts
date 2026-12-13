@@ -4,7 +4,7 @@
 import { deepMerge } from '../../engine/hales/portal/scenario.js';
 import { migratePieceKeys } from './piece-keys.ts';
 import { sendParams } from '../../engine/params-send.ts';
-import { patient, useParamsTick, patientStarted } from '../../engine/store.ts';
+import { patient, useParamsTick, bumpParamsTick, patientStarted } from '../../engine/store.ts';
 import { caseAsk, paramsKind } from '../case/guard.ts';
 
 /** The model's parameter record (engine/hales/portal/scenario.js defaultParams), as a loose tree: the engine is JavaScript. */
@@ -17,7 +17,7 @@ export interface UpdateOpts { label?: string; history?: boolean; settle?: boolea
 
 /** The tick lives with the copy it follows (engine/store.ts setParams bumps it on every change); `bump` here is for the history list only (the numbers on a card come from frames, not from here). */
 export { useParamsTick };
-const bump = () => useParamsTick.setState((s) => ({ tick: s.tick + 1 }));
+const bump = bumpParamsTick;
 
 const MAX_HISTORY = 200;
 let past: Entry[] = [];

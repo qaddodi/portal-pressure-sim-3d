@@ -2,7 +2,7 @@
 // A kept session is the whole of what the learner has made: the model's state now (clock, blood, bands: the worker's own snapshot), the settings, the change list Treat and Undo read,
 // History (the timeline's entries, with their moments), and the days the chart draws. Putting it back is a switch of the figure as opening a patient is: one `restore`, a jump frame.
 import { engine, onFrame, patient, useEngine } from '../../engine/index.ts';
-import { setParams } from '../../engine/store.ts';
+import { setParams, setPresetId } from '../../engine/store.ts';
 import { sanitizeParams } from '../../engine/hales/portal/scenario.js';
 import { keepChanges, putChanges, type KeptChanges } from '../action/params.ts';
 import { useShell } from '../shell/store.ts';
@@ -51,8 +51,8 @@ export function putSession(k: KeptSession): void {
   engine().send({ type: 'restore', snap: k.snap });
   setParams(sanitizeParams(k.snap.params));
   putChanges(k.changes);
-  useEngine.setState({ presetId: k.presetId });
-  useShell.setState({ patientId: k.patientId });
+  setPresetId(k.presetId);
+  useShell.getState().setPatientId(k.patientId);
   timeline.load(k.timeline as Parameters<typeof timeline.load>[0]);
 }
 

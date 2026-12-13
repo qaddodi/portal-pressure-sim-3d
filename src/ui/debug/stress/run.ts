@@ -104,9 +104,9 @@ export async function runStress(ui: StressUi): Promise<StressResult> {
       await one(m.id, m.why, () => standAt(m.deck, m.from, ui.stop), () => { useUi.getState().move('next'); }, { cardUp: () => !!document.querySelector('.dk-card[data-phase="in"]') });
     }
     if (plan.menus && !stopped && !ui.stop()) {
-      await one(MENU_MOVE_ID, 'the menu rises over the free figure', async () => { await clearScreen(); useShell.setState({ menuTab: 'present',
+      await one(MENU_MOVE_ID, 'the menu rises over the free figure', async () => { await clearScreen(); useShell.getState().setMenu({ menuTab: 'present',
         menuQuery: '' }); return null; }, () => useShell.getState().open('menu'), menuKit);
-      useShell.setState({ sheet: null });
+      useShell.getState().close();
     }
     if (ui.stop()) stopped = true;
   }
@@ -150,7 +150,7 @@ export async function runStress(ui: StressUi): Promise<StressResult> {
       shots++;
       entries.push({ section: 'menus', layout: label, file, title: `${name[0]!.toUpperCase()}${name.slice(1)} sheet`, state: `the ${name} sheet open over the free figure`,
         link: s.record.link, checks: cardChecks(cardBoxes(document), readHits(document)), issues: r.moving ? [`not still when taken (${r.moving})`] : [] });
-      useShell.setState({ sheet: null });
+      useShell.getState().close();
       bump(1);
     }
   }

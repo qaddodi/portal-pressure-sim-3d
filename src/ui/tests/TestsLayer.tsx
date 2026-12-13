@@ -15,7 +15,7 @@ import { PaneHost } from './Cv.tsx';
 import { TABS, PANE_ORDER, shortName, tinyName, PANES, type PaneId } from './panes.ts';
 import { testsPlace, sideVars, sidewaysWidth, HEAD_H, PEEK_H } from './place.ts';
 import { fitPlace, fillsRoom, AROUND } from './pane-need.ts';
-import { useTestsRoom } from './room.ts';
+import { setTestsPlace } from './room.ts';
 import { publishPanel } from '../surface/room.ts';
 import { useColumnStep } from '../surface/wire.ts';
 import { steppedPlace } from '../surface/panel-place.ts';
@@ -160,10 +160,10 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
   // the figure keeps the room the card leaves
   useEffect(() => {
     const up = open && !away;
-    useTestsRoom.setState({ place: up ? place : null });
+    setTestsPlace(up ? place : null);
     // (its box in the one room channel: the figure's room, the names' walls and the zoom pill's reach read it, surface/room.ts)
     publishPanel('tests', up ? { rect: place.rect, side: place.kind === 'side' ? 'right' : 'foot', fills: place.focus } : null);
-    return () => { useTestsRoom.setState({ place: null }); publishPanel('tests', null); };
+    return () => { setTestsPlace(null); publishPanel('tests', null); };
   }, [open, away, place]);
   // a sideways phone's play bar ends at the card (2D putWidth: --side-ws-w on .app)
   useEffect(() => {

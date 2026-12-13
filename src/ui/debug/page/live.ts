@@ -36,7 +36,7 @@ export const liveCatalog = (): Entry[] => buildCatalog({
   patients: UI.presets.map((p) => ({ id: p.id, label: p.label, group: p.group })),
 });
 
-const leave = () => { if (talkOn()) leaveTalk(); useShell.getState().closeAll(); useShell.setState({ dialog: null }); };
+const leave = () => { if (talkOn()) leaveTalk(); useShell.getState().closeAll(); useShell.getState().closeDialog(); };
 export const sleep = (ms: number) => new Promise<void>((ok) => clock.after(ok, ms));
 
 /** Opens a specimen the way the app opens it: a view pill, a sheet, a talk at a stop, a patient. */

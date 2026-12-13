@@ -39,7 +39,7 @@ export function tracePos(say: (msg: string) => void): void {
     if (g && !tag && (s.pos.stop !== g.stop || s.pos.beat !== g.beat)) {
       stale++;
       note(`${line}: STALE, put back to ${g.stop}.${g.beat}`);
-      tagged('guard', () => useUi.setState({ pos: prev.pos, dir: prev.dir, wallet: prev.wallet, page: prev.page, pageCount: prev.pageCount }));
+      tagged('guard', () => useUi.getState().putPosition({ pos: prev.pos, dir: prev.dir, wallet: prev.wallet, page: prev.page, pageCount: prev.pageCount }));
       return;
     }
     note(line);

@@ -8,6 +8,8 @@ import { clearFigureRoom, liveFigureRoom, openBoxes } from '../surface/room.ts';
 import { useCaseRoom } from '../case/room.ts';
 
 export const useTestsRoom = create<{ place: TestsPlace | null }>(() => ({ place: null }));
+/** The store's only writer: TestsLayer says where the card stands, or null when it is closed. */
+export const setTestsPlace = (place: TestsPlace | null): void => useTestsRoom.setState({ place });
 /** The room the figure is framed in with the panels up (the room itself when none is): the same size as the room, centred in what every open panel and the case's cards leave
  *  (surface/room.ts figureRoom). Root cause of the zoom-out on opening a test (owner, 20 Nov): this was the squeezed room (roomWith), so every camera move an instrument makes (its
  *  shots, its way home, a view change with the card up) fitted the figure into the smaller room and zoomed it out. The size is never squeezed now; only the centre moves. */

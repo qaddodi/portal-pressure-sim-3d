@@ -8,7 +8,7 @@ import { useUi } from '../ui-store.ts';
 import { useTests } from '../tests/store.ts';
 import { layoutClass, sheetFoot } from '../shell/room.ts';
 import { useCase } from './store.ts';
-import { caseBarUp, useCaseRoom, CASE_CARD_W, CASE_CARD_GAP, type CaseCut } from './room.ts';
+import { caseBarUp, useCaseRoom, setCaseCut, setCaseCardH, clearCaseRoom, CASE_CARD_W, CASE_CARD_GAP, type CaseCut } from './room.ts';
 import { CASE_TRAVEL_H } from '../../scene/labels/chrome-claims.ts';
 import { useCaseView } from './view.ts';
 import { useSwap } from './swap.ts';
@@ -53,12 +53,12 @@ export function CaseUi({ thumb }: { thumb: boolean }) {
     else if (exploring) cut = null;
     else if (stopOn && sheetH > 0) cut = { kind: 'foot', y: vp.h - vp.safe.bottom - sheetFoot(layoutClass(true)) - sheetH };
     const was = useCaseRoom.getState().cut;
-    if (JSON.stringify(was) !== JSON.stringify(cut)) useCaseRoom.setState({ cut });
+    if (JSON.stringify(was) !== JSON.stringify(cut)) setCaseCut(cut);
   }, [up, thumb, exploring, stopOn, sheetH, vp]);
   // the card's own height at the left, for the labels' keep-out (the card on the way is taller than the column's top: chrome-claims.ts CASE_TRAVEL_H)
   const cardH = up && !thumb ? Math.round(phase === 'travel' ? Math.max(sheetH, CASE_TRAVEL_H) : sheetH) : 0;
-  useEffect(() => { if (useCaseRoom.getState().cardH !== cardH) useCaseRoom.setState({ cardH }); }, [cardH]);
-  useEffect(() => () => useCaseRoom.setState({ cut: null, cardH: 0 }), []);
+  useEffect(() => { if (useCaseRoom.getState().cardH !== cardH) setCaseCardH(cardH); }, [cardH]);
+  useEffect(() => () => clearCaseRoom(), []);
 
   return (
     <div className="case-layer" data-thumb={thumb || undefined} data-phone={phone || undefined}>

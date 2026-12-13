@@ -81,6 +81,8 @@ export const actualMime = (recorderMime: string, pieceMime: string, asked: strin
 // Everything that talks to the browser (record.ts, record-run.ts) is fetched after the first picture, not with it (tests/boot-entry.test.ts counts the files).
 /** What Record window is doing now (the Settings row and the stop button read it). */
 export const useRecording = create<{ phase: RecordPhase }>(() => ({ phase: 'idle' }));
+/** The store's only writer (record.ts says what the recorder is doing). */
+export const setRecordPhase = (phase: RecordPhase): void => useRecording.setState({ phase });
 
 /** Can this browser record the window: it can share a screen and write video. Looked for in the page, not read from the user agent, so an iPhone (neither) and an old browser
  *  do not see the row. */

@@ -47,7 +47,7 @@ const fontsIn = (): Promise<unknown> => (typeof document !== 'undefined' && docu
 /** A talk that is not there (a mistyped link, a session whose talk was deleted): the menu opens at Present, where the talks are, and says so,
  *  as a missing patient opens Patients (4 Dec review E-12). */
 export function talkMissing(): void {
-  useShell.setState({ sheet: 'menu', menuTab: 'present' });
+  useShell.getState().setMenu({ sheet: 'menu', menuTab: 'present' });
   useShell.getState().say(W.notFound);
 }
 /** Opens a talk at a slide (the 2D slide number minus one: 0 is the outline), or at the slide `slideId` names where the talk still has it (a link or a restored session: 4 Dec review E-13).
@@ -92,14 +92,14 @@ async function begin(deck: Deck, at: number, slideId: string | null, mine: numbe
   const off = onLanded(() => { off(); if (mine === startGen) void coverDown(); });
   mark('talk:open-deck');
   useUi.getState().openDeck(deck, at, slideId);
-  useShell.setState({ view: 'anatomic', sheet: null, dialog: null });
+  useShell.getState().setView('anatomic', true);
   mark('talk:opened');
 }
 
 export { cleanAddress } from './talk-history.ts';
 
 /** The ONE place a talk ends: the deck goes (a talk is on while `useUi.deck` is set, state/deck.ts), its cards' boxes with it, and the sheet over it closes. */
-function closeTalk(): void { useUi.getState().openDeck(null); useShell.setState({ sheet: null }); }
+function closeTalk(): void { useUi.getState().openDeck(null); useShell.getState().close(); }
 
 /** The talk is taken down at once (nothing eases here: `stopTalk` is the way a person leaves; this is what it ends with, and what a test or the debug page uses). */
 export function leaveTalk(): void {

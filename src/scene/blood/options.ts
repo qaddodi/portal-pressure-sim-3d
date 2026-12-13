@@ -31,7 +31,11 @@ function load(): BloodChoice {
   return { ...BLOOD_DEFAULT };
 }
 
-interface BloodState extends BloodChoice { set(patch: Partial<BloodChoice>): void }
+interface BloodState extends BloodChoice {
+  set(patch: Partial<BloodChoice>): void;
+  /** The same change for this visit only: nothing is saved (a capture page's flow arrows; the viewer's own saved Blood choices are not touched). */
+  setUnsaved(patch: Partial<BloodChoice>): void;
+}
 export const useBlood = create<BloodState>((set, get) => ({
   ...load(),
   set(patch) {
@@ -39,4 +43,5 @@ export const useBlood = create<BloodState>((set, get) => ({
     const { chevrons, keyChevrons, chips, collaterals, labels } = get();
     try { localStorage.setItem(KEY, JSON.stringify({ chevrons, keyChevrons, chips, collaterals, labels, flowMain: true })); } catch { /* storage unavailable */ }
   },
+  setUnsaved: (patch) => set(patch),
 }));

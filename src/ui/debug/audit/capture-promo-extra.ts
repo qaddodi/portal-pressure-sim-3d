@@ -85,7 +85,7 @@ export async function capturePromoExtras(ui: ExtraUi): Promise<ExtraResult> {
     const clear = async (): Promise<void> => {
       if (talkOn()) { leaveTalk(); await sleep(real(200)); }
       if (useCase.getState().phase !== 'off') { run.endCase(); await sleep(real(120)); }
-      useShell.setState({ sheet: null, dialog: null });
+      useShell.getState().clearOverlays();
     };
     const targets = ui.keys.map((k) => ({ key: k, t: targetOf(k) }));
     // the cases first, each played from its first stop once and every stop asked for of it taken in order; then the menu's screens
@@ -137,7 +137,7 @@ export async function capturePromoExtras(ui: ExtraUi): Promise<ExtraResult> {
       if (ui.stop()) { stopped = true; break; }
       await clear();
       ui.status(`the menu on its ${t.tab} tab`);
-      useShell.setState({ menuTab: t.tab, menuQuery: '' });
+      useShell.getState().setMenu({ menuTab: t.tab, menuQuery: '' });
       useShell.getState().open('menu');
       await until(() => !!document.querySelector(MENU_ROWS), real(8000));
       await take(key, `Menu, ${t.tab}`, menuKit(t.tab), { menuTab: t.tab });
@@ -146,7 +146,7 @@ export async function capturePromoExtras(ui: ExtraUi): Promise<ExtraResult> {
   } finally {
     putBack();
     try { (await import('../../case/run.ts')).endCase(); } catch { /* the case code never loaded */ }
-    useShell.setState({ sheet: null });
+    useShell.getState().close();
   }
   await flush();
   return { files: ui.release ? files.filter((f) => !flushed.has(f.name)) : files, notes, shots, secs: Math.round((new Date().getTime() - t0) / 100) / 10, stopped };

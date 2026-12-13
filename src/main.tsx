@@ -93,7 +93,7 @@ async function start() {
   const capturing = DEBUG && isPreview() && flagOn('capture');
   const liteNow = noGpu ? null : bootLite({ capture: capturing, software: !capturing && softwareRenderer(), liteBy: useSettings.getState().liteBy });
   if (liteNow === 'lite') useSettings.getState().setLite(true, 'device');
-  else if (liteNow === 'full') useSettings.setState({ liteBy: 'person' });
+  else if (liteNow === 'full') useSettings.getState().setUnsaved({ liteBy: 'person' });
   // The scene is built a step per task while the worker computes the first patient and the fonts and the baked files arrive: no one task is the whole scene, so the cover's bar and the browser's input run between the steps.
   const sceneBuilt = buildSceneSliced(nextTask).then(wireScene);
   // (each wait is a startup span, `wait:<name>` until it settled: ?perf then says which of them held "engine ready" back)

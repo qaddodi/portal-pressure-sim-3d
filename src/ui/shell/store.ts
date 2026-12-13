@@ -62,8 +62,6 @@ interface ShellState {
   patientId: string;
   /** a number that rises on every refit ask (second tap on the active view, Fit, the 0 key): the scene's camera follows it */
   refit: number;
-  /** a card or other sheet outside the shell is open (Esc closes that first) */
-  set(p: Partial<ShellState>): void;
   /** Opens a sheet (in place of the one in the menus' slot) or a panel (beside the panels up; the menu or chart it was chosen from goes). */
   open(sheet: Place): void;
   /** Closes the sheet in the menus' slot (never a panel: `closePanel`). */
@@ -82,6 +80,23 @@ interface ShellState {
   dismissToast(): void;
   setFigure(p: Partial<Figure>): void;
   markViewReady(v: ViewId): void;
+  /** Puts away the sheet and the dialog together (a capture of the bare figure, the audit's and the stress run's clean screen). Panels stay: `closeAll` is the one that closes them too. */
+  clearOverlays(): void;
+  /** A small dialog comes up over everything and the sheet goes. `aboutSection` is written only when given (Reset and Privacy leave the About page's section as it was). */
+  showDialog(dialog: NonNullable<ShellState['dialog']>, aboutSection?: ShellState['aboutSection']): void;
+  /** The dialog goes; `clearSection` also forgets the About section it was scrolled to. */
+  closeDialog(clearSection?: boolean): void;
+  /** The menu's own three fields, in one change (a link or a talk opening it at a tab, a typed query, a swipe between tabs). */
+  setMenu(p: Partial<Pick<ShellState, 'sheet' | 'menuTab' | 'menuQuery'>>): void;
+  /** The view asked for; `clearOverlays` puts the sheet and dialog away in the same change (a talk starting). */
+  setView(v: ViewId, clearOverlays?: boolean): void;
+  /** The view the camera has arrived at, or null while another is asked for (view-actions.ts watchLanding). */
+  setLanded(v: ViewId | null): void;
+  /** One more refit ask: the scene's camera follows the number. */
+  bumpRefit(): void;
+  setTransport(t: Transport): void;
+  /** The shown patient's id (the engine's `presetId` is its own store: engine/store.ts setPresetId). */
+  setPatientId(id: string): void;
 }
 
 const KEY = `${STORAGE_PREFIX}figure.v1`;
@@ -140,7 +155,6 @@ export const useShell = create<ShellState>((set, get) => ({
   transport: { running: false, speed: 1, lapse: 0, time: '0:00', day: 0 },
   patientId: 'healthy',
   refit: 0,
-  set: (p) => set(p),
   open: (sheet) => set(showing(get(), sheet)),
   close: () => { if (get().sheet) set({ sheet: null }); },
   closePanel: (id) => { const s = get(); if (s.panels[id]) set(hiding(s, id)); },
@@ -182,6 +196,15 @@ export const useShell = create<ShellState>((set, get) => ({
   },
   setFigure: (p) => { const f = { ...get().figure, ...p }; set({ figure: f }); saveFigure(f); },
   markViewReady: (v) => set({ ready: { ...get().ready, [v]: true } }),
+  clearOverlays: () => set({ sheet: null, dialog: null }),
+  showDialog: (dialog, aboutSection) => set({ sheet: null, dialog, ...(aboutSection !== undefined ? { aboutSection } : {}) }),
+  closeDialog: (clearSection = false) => set(clearSection ? { dialog: null, aboutSection: null } : { dialog: null }),
+  setMenu: (p) => set(p),
+  setView: (view, clearOverlays = false) => set(clearOverlays ? { view, sheet: null, dialog: null } : { view }),
+  setLanded: (landed) => set({ landed }),
+  bumpRefit: () => set({ refit: get().refit + 1 }),
+  setTransport: (transport) => set({ transport }),
+  setPatientId: (patientId) => set({ patientId }),
 }));
 
 /** Open the Guide dialog (at a section). Here, not with the dialog's own code (HelpSheets.tsx): the keys and the Help rows ask for it at boot, the dialog is read in behind the first picture. */

@@ -84,7 +84,7 @@ import { setDopplerProbe, useDopplerProbe, type Gate } from '../tests/doppler/pr
 import { planOf, type InstrumentKind } from './instruments.ts';
 import { paneModule } from './pane-load.ts';
 import { useToolPatch, withPatch } from './tool-options.ts';
-import { useSliderAt } from './variant-words.ts';
+import { setSliderAt } from './variant-words.ts';
 import { movesReadings, sliderStops, valueAt, type WhatIf } from '../../decks/controls.ts';
 import type { BankSpec } from '../tests/doppler/shape-bank.ts';
 import { HvpgTool } from './HvpgTool.tsx';
@@ -248,7 +248,7 @@ function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: Instr
   const plan = useMemo(() => planOf(kind, tool), [kind, tool]);
   useEffect(() => { startFeed(); }, []);
   // a what-if slider on a Doppler slide: the trace reshapes with it, from the engine's own beats at values of it (shape-bank.ts); it starts from the slide's own value each time the card comes up
-  useLayoutEffect(() => { useSliderAt.setState({ key: null }); }, [slideKey]);
+  useLayoutEffect(() => { setSliderAt(null); }, [slideKey]);
   const bank = useMemo<BankSpec | null>(() => {
     const vessel = plan.doppler?.vessel;
     if (kind !== 'doppler' || !whatIf || !movesReadings(whatIf) || !own?.base || !vessel) return null;

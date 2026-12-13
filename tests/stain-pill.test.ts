@@ -31,9 +31,9 @@ test('it comes once the camera has ARRIVED, not during the flight: it reads the 
   has(pill, 'useShell((s) => s.landed)'); has(pill, 'const fade = fadeAttrs(stainPillOn(landed, h))');
   lacks(pill, 'stainPillOn(view', 'never the view asked for: that is the start of the flight');
   const va = src('src/ui/shell/view-actions.ts');
-  const same = va.indexOf('if (s.view === p.view) return;'), clear = va.indexOf('if (s.landed != null) useShell.setState({ landed: null })');
+  const same = va.indexOf('if (s.view === p.view) return;'), clear = va.indexOf('if (s.landed != null) useShell.getState().setLanded(null)');
   assert.ok(same >= 0 && clear > same && clear - same < 120, 'cleared as soon as the view changes');
-  has(va, 'sceneApi.onCameraMoving(', 'the camera\'s own start and end, not a poll'); lacks(va, 'clock.every('); has(va, 'useShell.getState().view === v) useShell.setState({ landed: v })');
+  has(va, 'sceneApi.onCameraMoving(', 'the camera\'s own start and end, not a poll'); lacks(va, 'clock.every('); has(va, 'useShell.getState().view === v) useShell.getState().setLanded(v)');
   has(src('src/ui/shell/Shell.tsx'), 'watchLanding()');
   has(src('src/ui/shell/store.ts'), 'landed: \'anatomic\'');
 });

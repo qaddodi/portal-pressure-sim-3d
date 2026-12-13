@@ -24,7 +24,7 @@ export async function applyPos(stop: number, beat: number | null, r: Req, writte
   if (!atPos(ui.pos, want)) {
     // (the press has reached the page once the cards change, as in host-slide.ts)
     const turned = cardsTurn(r);
-    tagged('direct apply', () => useUi.setState({ pos: want, dir: dirTo(ui.pos, want), wallet: resetForSlide(ui.wallet), page: 0, pageCount: 1 }));
+    tagged('direct apply', () => useUi.getState().putPosition({ pos: want, dir: dirTo(ui.pos, want), wallet: resetForSlide(ui.wallet), page: 0, pageCount: 1 }));
     written?.();
     await turned;
   }

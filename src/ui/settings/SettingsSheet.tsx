@@ -174,7 +174,7 @@ function Item({ row, push }: { row: Row; push(p: PageId): void }) {
   }
   const go = () => {
     if (l === 'Help') push('help');
-    else if (l === 'Reset everything…') useShell.setState({ sheet: null, dialog: 'reset' });
+    else if (l === 'Reset everything…') useShell.getState().showDialog('reset');
     else if (l === 'Advanced physiology') push('advanced');
   };
   return <MenuItem icon={ICON[l] ?? 'info'} label={l} onClick={go} />;

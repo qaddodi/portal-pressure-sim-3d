@@ -27,7 +27,7 @@ import { circuitShot, circuitBoxShot } from './circuit/shots.ts';
 import type { ResKey } from './circuit/res-model.ts';
 import { TURN_MS } from './circuit/data.copied.ts';
 import { useCircuitTurn, entryUpright } from './circuit/pref.ts';
-import { useLens } from './lenses/store.ts';
+import { useLens, setLensId } from './lenses/store.ts';
 import { useBlood } from './blood/options.ts';
 import type { BloodChoice } from './blood/options.ts';
 import type { Gestures } from './gesture/controller.ts';
@@ -252,7 +252,7 @@ export const sceneApi = {
   /** Option D: marks run for a few seconds after a change (a preset, a slider, a treatment). */
   flowPulse(): void { /* the 2D app has no pulse option: nothing to trigger */ clock.invalidate('flow-pulse'); },
   /** Colour the veins by a lens (the Layers menu's ten, a slide's `system` or `since`, or 'neutral' for the plain anatomy). They crossfade in 420 ms. */
-  setLens(lens: LensId, instant = false): void { useLens.setState({ lens }); cel.setLens(lens, clock.now(), instant); clock.invalidate('lens'); },
+  setLens(lens: LensId, instant = false): void { setLensId(lens); cel.setLens(lens, clock.now(), instant); clock.invalidate('lens'); },
   /** Compare's Change view: Change and Congestion count from a pinned moment's pressures; null goes back to the healthy reference. */
   setLensRef(P: ArrayLike<number> | null): void { cel.setLensRef(P); clock.invalidate('lens'); },
   /** A "change since" slide's baseline: the node pressures (the state of the slide before, a named slide's, a lapse's start) the Since lens counts from; null goes back to the state the figure showed as the lens came in. */

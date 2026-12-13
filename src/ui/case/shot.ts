@@ -13,7 +13,7 @@ import { useCaseRoom } from './room.ts';
 export function showShot(s: StopShot): void {
   const ready = useShell.getState().ready[s.view];
   const view = ready ? s.view : 'anatomic';
-  useShell.setState({ view });
+  useShell.getState().setView(view);
   const { vp, device } = useUi.getState();
   const base = viewRoom(view, vp, device);
   const sc = stopScene(ready ? s : { view: 'anatomic', cam: 'fit' }, base, useCaseRoom.getState().cut, device, vp.safe.left);

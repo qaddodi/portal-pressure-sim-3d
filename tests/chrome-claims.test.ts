@@ -121,5 +121,5 @@ test('the shell writes the list, and the case publishes its card\'s height for i
   assert.match(readFileSync('src/ui/shell/Shell.tsx', 'utf8'), /useChromeClaims\(thumb\)/);
   const writer = readFileSync('src/ui/shell/chrome-claims-writer.ts', 'utf8');
   for (const need of [/useTestsRoom\.subscribe/, /useCaseRoom\.subscribe/, /useCase\.subscribe/, /readUiWalls/]) assert.match(writer, need);
-  assert.match(readFileSync('src/ui/case/CaseUi.tsx', 'utf8'), /useCaseRoom\.setState\(\{ cardH \}\)/);
+  assert.match(readFileSync('src/ui/case/CaseUi.tsx', 'utf8'), /setCaseCardH\(cardH\)/);
 });

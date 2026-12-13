@@ -55,6 +55,8 @@ interface Store extends Settings {
   set<K extends keyof Settings>(key: K, value: Settings[K]): void;
   /** Several settings in one change and one save (a Figure preset writes ten). */
   setMany(patch: Partial<Settings>): void;
+  /** Several settings for this visit only: nothing is saved, so the person's own saved choices are not touched (a capture page's look, the audit's presets, lite's `liteBy`). */
+  setUnsaved(patch: Partial<Settings>): void;
   reset(): void;
 }
 
@@ -125,6 +127,7 @@ export const useSettings = create<Store>((set, get) => ({
     for (const k of Object.keys(patch)) if (isLiteKey(k)) own[k] = patch[k as keyof typeof patch] as boolean;   // (a preset's switches are the person's own, as one switch is)
     set(patch); save({ ...get(), ...patch });
   },
+  setUnsaved: (patch) => set(patch),
   setLite: (on, by) => { const next = { lite: on, liteBy: by, ...withLite(own, on) }; set(next); save({ ...get(), ...next }); },
   reset: () => { const d = parseSettings(null); own = ownOf(d); set({ ...d, ...withLite(own, d.lite) }); save(d); },
 }));

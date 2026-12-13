@@ -42,7 +42,7 @@ export const testsCardUp = (): boolean => !!document.querySelector('.t-card');
 export function reopenQuestion(): boolean {
   const s = useInteract.getState();
   if (!s.committed) return false;
-  useInteract.setState({ answer: null, committed: false });
+  useInteract.getState().uncommit();
   return true;
 }
 /** The question's options are pressable again: the card's ask is not inert. */

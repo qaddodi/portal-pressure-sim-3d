@@ -47,7 +47,7 @@ export function carryOut(a: KeyAction): void {
       const tests = useTests.getState();
       const step = escStep({ dialog: dialogOpen() || !!sh.dialog, testsOpen: tests.open, testsFocus: tests.open && tests.state === 'focus', treatOpen: useTreat.getState().open,
         sinusoid: sh.view === 'sinusoid', selection: !!useSelection.getState().sel, talk: talkOn(), toast: !!sh.toast, ...escPanels(sh) });
-      if (step === 'dialog') { if (!cancelTopDialog('esc')) useShell.setState({ dialog: null }); }
+      if (step === 'dialog') { if (!cancelTopDialog('esc')) useShell.getState().closeDialog(); }
       // (a menu first; with none, the newest of the shell's panels)
       else if (step === 'sheet') { if (sh.sheet && !isPanel(sh.sheet)) sh.close(); else closeNewestShellPanel(); }
       else if (step === 'tests-focus' || step === 'tests') tests.back();   // (the Tests card; its Why? is the shared sheet above, closed first)

@@ -4,7 +4,7 @@ import { engine, useEngine } from '../../engine/index.ts';
 import { useUi } from '../ui-store.ts';
 import { useShell } from '../shell/store.ts';
 import { loadPatient } from '../patients/index.ts';
-import { patient, setParams } from '../../engine/store.ts';
+import { patient, setParams, setPresetId } from '../../engine/store.ts';
 import { timeline, patientLabel } from '../timeline/index.ts';
 import { snapsOf } from '../../decks/hp/calc.ts';
 import { MORPH_ONE_MS } from '../../decks/hp/slide-motion.ts';
@@ -47,7 +47,7 @@ async function applyBanked(m: SlideModel, mine: number): Promise<boolean> {
   setParams(e.end.params as Parameters<typeof setParams>[0]);
   if (fresh) {
     presetStarted(m.preset, e.own.params as Parameters<typeof presetStarted>[1]);
-    useEngine.setState({ presetId: m.preset }); useShell.setState({ patientId: m.preset }); timeline.reset(patientLabel(m.preset));
+    setPresetId(m.preset); useShell.getState().setPatientId(m.preset); timeline.reset(patientLabel(m.preset));
   }
   if (m.params) rebase();
   return true;
@@ -76,7 +76,7 @@ export async function applyModel(m: SlideModel, blend = false): Promise<boolean>
         setParams(structuredClone(e.end.params) as Parameters<typeof setParams>[0]);
         presetStarted(m.preset, structuredClone(e.own.params) as Parameters<typeof presetStarted>[1]);
         if (m.params) rebase();   // (the new patient's own settings are the base; the slide's changes are the talk's, not his)
-        useEngine.setState({ presetId: m.preset }); useShell.setState({ patientId: m.preset }); timeline.reset(patientLabel(m.preset));   // (what loadPatient does for a new patient, less the cut)
+        setPresetId(m.preset); useShell.getState().setPatientId(m.preset); timeline.reset(patientLabel(m.preset));   // (what loadPatient does for a new patient, less the cut)
         return true;
       } catch { if (mine !== token) return false; /* the second engine is down: the patient is put in whole, below */ }
     }
@@ -135,5 +135,5 @@ export async function restoreSaved(s: Saved): Promise<void> {
   if (!s.preset) return;
   if (!(await loadPatient(s.preset, { as: 'quiet' }))) return;
   if (s.params) sendParams(s.params, { settle: true, replace: true });   // (the base stays the loaded preset's own settings: what he had changed before the talk is still his, listed in Treat)
-  useShell.setState({ patientId: s.preset });
+  useShell.getState().setPatientId(s.preset);
 }

@@ -38,6 +38,10 @@ export const useCaseBarUp = (): boolean => useCase((s) => caseBarUp(s.phase));
 export type CaseCut = { kind: 'left'; x: number } | { kind: 'foot'; y: number };
 /** `cardH`: the height of the card standing at the left of a Mac (0 with none, or when a sheet takes its place); the labels keep off it (scene/labels/chrome-claims.ts). */
 export const useCaseRoom = create<{ cut: CaseCut | null; cardH: number }>(() => ({ cut: null, cardH: 0 }));
+/** The store's only writers: the case layer (CaseUi.tsx) says where its card stands and takes it back when it goes. */
+export const setCaseCut = (cut: CaseCut | null): void => useCaseRoom.setState({ cut });
+export const setCaseCardH = (cardH: number): void => useCaseRoom.setState({ cardH });
+export const clearCaseRoom = (): void => useCaseRoom.setState({ cut: null, cardH: 0 });
 /** The Mac's stop card column (its width and its gap from the screen's left): its right edge is the cut (CaseUi.tsx). */
 export const CASE_CARD_W = 400, CASE_CARD_GAP = 12;
 /** The share of the figure's room the stop's sheet takes at the thumb layouts, when it has not been measured yet (a phone: the sheet stands about 60 % of the room; an iPad, about 47 %). */

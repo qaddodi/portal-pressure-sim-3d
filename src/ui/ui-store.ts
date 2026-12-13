@@ -75,6 +75,10 @@ export interface UiState {
   dockShown: boolean;
   setDocked(on?: boolean): void;
   setReadings(r: Readings): void;
+  /** The readings emptied, as a new object even when they were empty (a talk's states are linked afresh: decks/hp/link.ts). */
+  clearReadings(): void;
+  /** The slide position written at once, with what goes with it (the snapshot tool's jump, and its guard that puts a stale move back). Never the talk's own move: that is `move`/`go`. */
+  putPosition(p: Pick<UiState, 'pos' | 'dir' | 'wallet' | 'page' | 'pageCount'>): void;
   /** Called by the card layer once per layout change with the plan it laid out. */
   publishPlan(plan: Plan, stop?: number): void;
   /** The room the figure is about to have, told when a dock glide sets off (not when it lands), with the glide's length: the camera reframes on the card's own clock (2D dockTo: layout() then reframe(ms)). */
@@ -165,6 +169,8 @@ export const useUi = create<UiState>((set, get) => ({
   roomHint: null,
   hintRoom: (free, ms) => set({ roomHint: { free, ms } }),
 
+  clearReadings: () => set({ readings: {} }),
+  putPosition: (p) => set({ pos: p.pos, dir: p.dir, wallet: p.wallet, page: p.page, pageCount: p.pageCount }),
   setReadings: (r) => {
     // (the readings are ONE state's numbers: a set replaces the last. A key the new state lacks, the blocked-vein flag or a stent's flows, must not stay from the slide before:
     //  Sites 9 "Normal heart" printed "the HVPG is Not measurable" beside a healthy PPG of 4.1)

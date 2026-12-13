@@ -29,7 +29,7 @@ export function showView(v: ViewId): void {
 export function goToView(v: ViewId): boolean {
   const s = useShell.getState();
   if (!s.ready[v]) { s.say(notYet(`The ${label(v)} view`)); return false; }
-  useShell.setState({ view: v });
+  useShell.getState().setView(v);
   dropSelectionForView(v);
   showView(v);
   return true;
@@ -54,7 +54,7 @@ useUi.subscribe((s) => { const v = s.vp; if (!v || (lastVp && lastVp.w === v.w &
 /** A second tap on the active view, Fit, and the 0 key: ask the camera to fit the figure into its room again. In the sinusoid, Fit and zoom out back out to the lobule (2D). */
 export function refitFigure(): void {
   if (useShell.getState().view === 'sinusoid') { goToView('lobule'); return; }
-  useShell.setState({ refit: useShell.getState().refit + 1 });
+  useShell.getState().bumpRefit();
 }
 export const ZOOM_IN = 1.4;
 export function zoomFigure(dir: 'in' | 'out'): void {
@@ -86,7 +86,7 @@ export function watchLanding(): () => void {
   const begin = (v: ViewId): void => {
     stop();
     let armed = false, off: (() => void) | null = null, wait: TimerId | null = null, done = false;
-    const finish = (): void => { stop(); if (useShell.getState().view === v) useShell.setState({ landed: v }); };
+    const finish = (): void => { stop(); if (useShell.getState().view === v) useShell.getState().setLanded(v); };
     const step = (ev: LandingEvent): void => {
       if (done) return;
       const r = landingStep(armed, ev, sceneApi.cameraMoving); armed = r.armed;
@@ -99,7 +99,7 @@ export function watchLanding(): () => void {
   };
   const off = useShell.subscribe((s, p) => {
     if (s.view === p.view) return;
-    if (s.landed != null) useShell.setState({ landed: null });
+    if (s.landed != null) useShell.getState().setLanded(null);
     begin(s.view);
   });
   return () => { off(); stop(); };

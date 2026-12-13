@@ -12,7 +12,7 @@ import { registerFeature } from '../shell/features.ts';
 import { Timeline, type EventIn, type Snap, type TimelineHost } from './model.ts';
 import { announce } from './announce.ts';
 import { record } from '../tests/feed.ts';
-import { useTimeline } from './store.ts';
+import { publishTimeline } from './store.ts';
 import { isCustomCase } from '../action/case-name.ts';
 import { switchBegins, switchLands } from '../patients/switching.ts';
 import { guarded } from '../case/guard.ts';
@@ -90,7 +90,7 @@ export const timeline = new Timeline(host);
 interface UndoBeyond { can(): boolean; run(): void }
 let beyond: UndoBeyond | null = null;
 export function setUndoBeyond(b: UndoBeyond | null): void { beyond = b; publish(); }
-const publish = () => useTimeline.setState((s) => ({ rev: s.rev + 1, count: timeline.count(), canUndo: timeline.canUndo() || !!beyond?.can(), canRedo: timeline.canRedo() }));
+const publish = () => publishTimeline({ count: timeline.count(), canUndo: timeline.canUndo() || !!beyond?.can(), canRedo: timeline.canRedo() });
 /** Tell the controls that read Undo that what lies beyond History changed. */
 export const republishUndo = publish;
 timeline.onChange(publish);

@@ -2,7 +2,7 @@
 // stays in the list (type "tips 8" and it is there) and says so when run; the empty field offers only what works.
 import { UI } from '../strings.generated.ts';
 import { norm, type Command } from './match.ts';
-import { useShell, LENS_IDS } from '../shell/store.ts';
+import { useShell, LENS_IDS, openGuide } from '../shell/store.ts';
 import { sceneApi } from '../../scene/api.ts';
 import type { LensId } from '../../scene/lenses/model.ts';
 import { isWiredCommand, TESTS_PANE } from './wired.ts';
@@ -51,9 +51,9 @@ export function work(group: string, title: string): ((n: number | null) => void)
     if (title === 'Tests') return () => { runFeature('tests', title); };   // (2D ctx.instruments: the Tests card, up or down)
   }
   if (group === 'App') {
-    if (title === 'Home') return () => sh().set({ sheet: null });
-    if (title === 'Reset everything') return () => sh().set({ dialog: 'reset' });
-    if (title === 'Guide and shortcuts') return () => sh().set({ sheet: 'guide', helpSection: null });
+    if (title === 'Home') return () => sh().close();
+    if (title === 'Reset everything') return () => sh().showDialog('reset');
+    if (title === 'Guide and shortcuts') return () => openGuide(null);
     if (title === 'Appearance: light or dark') return () => { const s = useSettings.getState(); s.setLook(document.documentElement.dataset.look === 'light' || document.documentElement.dataset.look === 'soft' ? 'dark' : 'light'); };
     const look = LOOK_IDS.find((id) => title === `Appearance: ${UI.looks.find((l) => l.id === id)!.name}`);
     if (look) return () => useSettings.getState().setLook(look as LookId);

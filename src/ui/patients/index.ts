@@ -1,7 +1,7 @@
 // Patients: loading one, restarting it, and the name the shell shows. The same message the 2D app sends (main.js loadPreset): one `preset` request; the model's first frames of
 // the new patient replace the old at once (a `jump` frame, nothing blends across it); the timeline starts over with the patient's name; Compare ends on a restart (restartPatient).
 import { engine, useEngine } from '../../engine/index.ts';
-import { setParams } from '../../engine/store.ts';
+import { setParams, setPresetId } from '../../engine/store.ts';
 import { sanitizeParams } from '../../engine/hales/portal/scenario.js';
 import { presetStarted } from '../action/params.ts';
 import { useShell } from '../shell/store.ts';
@@ -59,8 +59,8 @@ export async function loadPatient(id: string, opt: LoadOpts = {}): Promise<boole
   params = sanitizeParams(params);   // (the figure reads this copy: it holds the clamped set the worker holds, audit W4)
   setParams(params); presetStarted(id, params as Parameters<typeof presetStarted>[1]);   // (the patient's own settings: the engine store keeps them, and Treat's change history starts from them)
   if (yours) replayYoursSteps(id);   // (what happened after its family made it: volume kept, a TIPS put on; once, on the patient just loaded, so opening it again never adds the volume twice)
-  useEngine.setState({ presetId: id });
-  useShell.setState({ patientId: id });
+  setPresetId(id);
+  useShell.getState().setPatientId(id);
   timeline.reset(patientLabel(id));
   switchLands();
   keep?.switchKeep.landed(kept, keep.keepWords(as, patientLabel(id)));

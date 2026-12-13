@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits } from '../scripts/lint-rules.mjs';
+import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits } from '../scripts/lint-rules.mjs';
 
 type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
@@ -76,6 +76,12 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['over-time-pane', 'src/ui/x.tsx',
     "import { useTrace } from './trace/store.ts'; const look = { tool: 'scope', label: 'Pressure over time' }; useTests.getState().show('scope'); const A = () => <section data-pane=\"scope\" />;",
     "const look = { tool: 'doppler', label: 'Doppler' }; const slide = { kind: 'scope', open: true }; useTests.getState().show('profile'); const A = () => <section data-pane=\"profile\" />; const mode = 'scope';"],
+  ['store-set-state', 'src/ui/x.ts',
+    "import { useShell } from './shell/store.ts'; useShell.setState({ sheet: null, dialog: null }); useEngine.setState((s) => ({ tick: s.tick + 1 }));",
+    "import { create } from 'zustand'; export const useMine = create<{ n: number }>(() => ({ n: 0 })); useMine.setState({ n: 1 }); useShell.getState().clearOverlays(); this.setState({ a: 1 }); useTests.getState().setState('open'); form.setState({ a: 1 });"],
+  ['store-patch-set', 'src/ui/deck/x.ts',
+    "useFigure.getState().set({ cards: [] }); const put = useBig.getState().set; useLabels.getState().set({ quiet: true });",
+    "const useFigure = create(() => ({})); useBlood.getState().set({ chips: true }); useSettings.getState().set('keys', true); useLabels.getState().named; useBig.getState().toggle('x');"],
   ['root-custom-property', 'src/ui/shell/x.ts',
     "document.documentElement.style.setProperty('--card-occ', '4px'); const root = document.documentElement; root.style.setProperty(name, v); const st = document.documentElement.style; st.setProperty('--x', '1');",
     "document.documentElement.style.setProperty('cursor', 'none'); const own = el.style; own.setProperty('--card-occ', '4px'); const box = card.querySelector('.x') as HTMLElement; box.style.setProperty('--b', '2px'); const a = { root: 1 }; a.root.style.setProperty('--y', '1');"],
@@ -307,6 +313,16 @@ test('rating-ink: a rating below the high cut-off coloured in a status hue fails
 test('rating-ink: no stylesheet in src colours a rating below the high cut-off in a status hue (strict, no allowance)', () => {
   const walkCss = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (e.name === 'css2d' ? [] : walkCss(`${d}/${e.name}`)) : e.name.endsWith('.css') ? [`${d}/${e.name}`] : []);
   assert.deepEqual(walkCss('src').flatMap((f) => ratingInkHits(readFileSync(f, 'utf8')).map((h) => `${f}: ${h}`)), []);
+});
+
+test('store table: every store made has a row naming its file, and every row has its store (13 Dec 2026)', () => {
+  const made = [...storesMade('src/ui/a.ts', "import { create } from 'zustand'; export const useA = create<{ n: number }>(() => ({ n: 0 })); const useB = create(() => ({}));"), ...storesMade('src/ui/b.ts', 'const useA = create(() => ({})); const useless = 1; const x = useA.getState();')];
+  assert.deepEqual(made.map((s) => `${s.name} ${s.path}`), ['useA src/ui/a.ts', 'useB src/ui/a.ts', 'useA src/ui/b.ts']);
+  const doc = '| `useA` | `src/ui/a.ts` | a |\n| `useB` | `src/ui/a.ts` | b |\n| `useA` | `src/ui/b.ts` | c |\n';
+  assert.deepEqual(storeTableProblems(made, doc), []);
+  assert.equal(storeTableProblems(made, doc.split('\n').slice(1).join('\n')).length, 1, 'a store with no row');
+  assert.equal(storeTableProblems(made.slice(0, 2), doc).length, 1, 'a row with no store');
+  assert.equal(storeTableProblems(made, doc.replace('src/ui/b.ts', 'src/ui/c.ts')).length, 2, 'a row under another file');
 });
 
 test('root-custom-property: the looks, the boot, the screen\'s numbers and the ?safe= edges may write a custom property on <html>; no other file may (13 Dec 2026)', () => {

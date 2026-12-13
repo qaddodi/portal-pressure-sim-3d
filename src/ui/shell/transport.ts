@@ -28,7 +28,7 @@ let asked: { speed: number; clock: 'hemo' | 'disease'; until: number } | null = 
 const ASK_MS = 600;
 /** The pill takes the asked speed at once (a frame corrects it if the worker did not take it: `mirrorTransport`). */
 export function askSpeed(v: number, lapse: boolean): void {
-  useShell.setState({ transport: { ...useShell.getState().transport, speed: lapse ? useShell.getState().transport.speed : v, lapse: lapse ? v : 0 } });
+  useShell.getState().setTransport({ ...useShell.getState().transport, speed: lapse ? useShell.getState().transport.speed : v, lapse: lapse ? v : 0 });
   asked = { speed: v, clock: lapse ? 'disease' : 'hemo', until: clock.now() + ASK_MS };
 }
 export function setSpeed(v: number, lapse: boolean): void {
@@ -64,5 +64,6 @@ export function mirrorTransport(f: Pick<EngineFrame, 't' | 'day' | 'running' | '
   let { speed, lapse } = s;
   if (asked && (clock.now() > asked.until || (f.clock === asked.clock && f.speed === asked.speed))) asked = null;
   if (!asked) { if (f.clock === 'disease') lapse = f.speed; else { speed = f.speed; lapse = 0; } }
-  if (s.running !== f.running || s.time !== time || s.day !== f.day || s.speed !== speed || s.lapse !== lapse) useShell.setState({ transport: { ...s, running: f.running, time, day: f.day, speed, lapse } });
+  const same = s.running === f.running && s.time === time && s.day === f.day && s.speed === speed && s.lapse === lapse;
+  if (!same) useShell.getState().setTransport({ ...s, running: f.running, time, day: f.day, speed, lapse });
 }

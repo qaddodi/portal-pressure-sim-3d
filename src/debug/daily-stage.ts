@@ -27,7 +27,7 @@ async function clear(): Promise<void> {
   const run = await import('../ui/case/run.ts');
   if (talkOn()) { leaveTalk(); await sleep(300); }
   if (useCase.getState().phase !== 'off') { run.endCase(); await sleep(150); }
-  useShell.setState({ sheet: null, dialog: null });
+  useShell.getState().clearOverlays();
   useShell.getState().closeAll();
   if (useTests.getState().open) useTests.getState().close();
   if (useTreat.getState().open) useTreat.getState().setOpen(false);
@@ -40,7 +40,7 @@ async function clear(): Promise<void> {
 /** What changes from one day to the next without the app changing, kept out of the picture (memory and this page only): the build's own commit in Settings' first row, the row's
  *  "Update now" and the "A new version is ready" toast (both say a deploy landed, which the run's summary says instead). Otherwise every Settings picture would be "changed" every day. */
 function quietTheDay(): void {
-  if (useUpdate.getState().commit !== null) useUpdate.setState({ commit: null });
+  if (useUpdate.getState().commit !== null) useUpdate.getState().clear();
   if (useShell.getState().toast) useShell.getState().dismissToast();
   const commit = document.querySelector<HTMLElement>('#settings-build .bt-text');
   if (commit) commit.style.visibility = 'hidden';
@@ -121,7 +121,7 @@ export async function stage(id: string): Promise<StageResult> {
         break;
       }
       case 'menu':
-        useShell.setState({ menuTab: 'present', menuQuery: '' }); useShell.getState().open('menu');
+        useShell.getState().setMenu({ menuTab: 'present', menuQuery: '' }); useShell.getState().open('menu');
         k = kit(() => useShell.getState().sheet === 'menu' && !!document.querySelector(MENU_ROWS), 'the menu has not opened yet');
         break;
       case 'settings': useShell.getState().open('settings'); k = kit(() => useShell.getState().sheet === 'settings', 'Settings has not opened yet'); break;

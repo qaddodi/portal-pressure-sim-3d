@@ -6,7 +6,7 @@ import { clock, type TimerId } from '../../clock/frame.ts';
 import { setLayer } from '../../scene/intent.ts';
 import { sceneApi, usePick } from '../../scene/api.ts';
 import { NETWORK_BY_ID } from '../../scene/vessels/network.ts';
-import { LINK_ON, LINK_WORD, markedKeys, useLink, vesselsOfKey } from './link.ts';
+import { LINK_ON, LINK_WORD, linkMoves, markedKeys, useLink, vesselsOfKey } from './link.ts';
 import { setLinkMarked } from './text-layer.ts';
 import { HOLD_MS, TAP_SLOP_TOUCH, isFinger } from '../surface/gesture.ts';
 
@@ -30,7 +30,7 @@ export function syncMarks(root: { getElementsByClassName(c: string): ArrayLike<E
 /** The card's pointed key, and the figure's vessels for it (the base layer: under a slide's and a tool's, which never say `pointed`, so it shows through both). */
 export function pointCard(key: string | null): void {
   if (useLink.getState().card === key) return;
-  useLink.setState({ card: key });
+  linkMoves.card(key);
   setLayer('base', { pointed: vesselsOfKey(key) });
 }
 
@@ -46,8 +46,8 @@ export function startLinks(): () => void {
   };
   // the marks follow the store (a word that comes later is marked as it is written: text-layer.ts writeLink)
   off.push(useLink.subscribe(() => syncMarks(document)));
-  useLink.setState({ picked: hostOf(usePick.getState().picked) });
-  off.push(usePick.subscribe((s) => { const h = hostOf(s.picked); if (useLink.getState().picked !== h) useLink.setState({ picked: h }); }));
+  linkMoves.picked(hostOf(usePick.getState().picked));
+  off.push(usePick.subscribe((s) => { const h = hostOf(s.picked); if (useLink.getState().picked !== h) linkMoves.picked(h); }));
 
   // ── card to figure ──
   const wordOf = (t: EventTarget | null): HTMLElement | null => (t instanceof Element ? t.closest<HTMLElement>('[data-link]') : null);
@@ -101,9 +101,9 @@ export function startLinks(): () => void {
     if (key === done) return;   // (nothing moved: nothing is read, and the figure rests)
     done = key;
     const h = at ? hostOf(sceneApi.shunt.vesselAt(at.x, at.y)) : null;
-    if (useLink.getState().figure !== h) useLink.setState({ figure: h });
+    if (useLink.getState().figure !== h) linkMoves.figure(h);
   }, 6, { name: 'link-wire' }));
-  off.push(() => { let_go(); clock.cancel(watch); useLink.setState({ card: null, figure: null }); });
+  off.push(() => { let_go(); clock.cancel(watch); linkMoves.release(); });
   stop = () => { for (const f of off) f(); stop = null; };
   return stop;
 }

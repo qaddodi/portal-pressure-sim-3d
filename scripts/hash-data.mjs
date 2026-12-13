@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, renameSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, basename, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { shiftMappings, editsOf, shiftOf } from './map-shift.mjs';
 
 /** The data files the page fetches by name (relative to the site's root). A name missing from the build is skipped (a bake that failed); one present but named by no chunk is an error. */
 // (one anatomy since the cut-over (25 Nov): the approved placement's bakes under the plain names. The 77b24d5a deploy failed on a listed file no chunk named, 2D's organs-baked.bin beside the placed one;
@@ -29,6 +30,7 @@ export function hashData(dist, files = DATA_FILES) {
   const texts = new Map(chunks.map((f) => [join(assets, f), readFileSync(join(assets, f), 'utf8')]));
   const page = join(dist, 'index.html'); if (existsSync(page)) texts.set(page, readFileSync(page, 'utf8'));
   const out = {};
+  const before = new Map(texts);   // (the chunks as the bundler wrote them: their source maps are for this text)
   for (const name of files) {
     const from = join(dist, name);
     if (!existsSync(from)) continue;
@@ -44,6 +46,15 @@ export function hashData(dist, files = DATA_FILES) {
   const tags = BOOT_PRELOAD.filter((n) => out[n]).map((n) => `<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="./${out[n]}">`).join('\n    ');
   if (tags && texts.has(page) && texts.get(page).includes('</head>')) texts.set(page, texts.get(page).replace('</head>', `    ${tags}\n  </head>`));
   for (const [p, t] of texts) writeFileSync(p, t);
+  // (a hidden source map is made for the chunk before its data names were rewritten: move its columns the same way, or a trace would read the wrong place)
+  for (const [p, was] of before) {
+    if (!existsSync(`${p}.map`)) continue;
+    const edits = editsOf(was, out);
+    if (!edits.length) continue;
+    const map = JSON.parse(readFileSync(`${p}.map`, 'utf8'));
+    map.mappings = shiftMappings(map.mappings, shiftOf(edits));
+    writeFileSync(`${p}.map`, JSON.stringify(map));
+  }
   for (const name of Object.keys(out)) for (const [, t] of texts) if (t.includes(name)) throw new Error(`hash-data: ${name} is still named after the rewrite`);
   return out;
 }

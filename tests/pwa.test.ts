@@ -21,6 +21,13 @@ test('listFiles gives every built file, slash-separated, without the worker or t
   assert.deepEqual(listFiles(d), ['assets/a-123.js', 'brand/icon-192.png', 'index.html', 'manifest.webmanifest']);
 });
 
+test('the hidden source maps are built but never held offline (13 Dec 2026)', () => {
+  const d = mkdtempSync(join(tmpdir(), 'pwa-'));
+  mkdirSync(join(d, 'assets'));
+  for (const f of ['index.html', 'assets/a-123.js', 'assets/a-123.js.map', 'assets/b-9.css']) writeFileSync(join(d, f), 'x');
+  assert.deepEqual(listFiles(d), ['assets/a-123.js', 'assets/b-9.css', 'index.html']);
+});
+
 test('the tester guides are served but not held offline', () => {
   const d = mkdtempSync(join(tmpdir(), 'pwa-'));
   mkdirSync(join(d, 'guides'));

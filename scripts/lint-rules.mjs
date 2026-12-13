@@ -90,6 +90,9 @@ const rootBindings = (text) => {
   return v;
 };
 
+/** The stores that still have a generic `set(patch)` (rule `store-patch-set`). */
+const PATCH_DOORS = new Set(['useBig', 'useLabels', 'useFigure']);
+
 export const RULES = {
   /** No piece id written by hand (27 Nov: "the flow lens, pressure, flow direction and everything else must know where vessel junctions really are"). The engine cuts a vein into
    *  pieces wherever its junction table puts a take-off, so a
@@ -117,6 +120,34 @@ export const RULES = {
       const from = text.lastIndexOf('\n', n.start) + 1, to = text.indexOf('\n', n.start);
       if (text.slice(from, to < 0 ? text.length : to).includes("(the screen's own numbers")) return false;
       return /(^|\.)documentElement\.style$/.test(d) || (o?.type === 'Identifier' && styles.has(o.name)) || (o?.type === 'MemberExpression' && !o.computed && o.property?.name === 'style' && unwrap(o.object)?.type === 'Identifier' && roots.has(unwrap(o.object).name));
+    },
+  },
+  /** One owner per store (13 Dec 2026, review recs 8; docs/store-owners.md). `useX.setState(...)` is the store's own door: only the file that makes the store (`const useX = create(...)`) calls it.
+   *  Every other file asks the store for a named change (an action on the store, or a function the store's file exports: `useShell.getState().clearOverlays()`, `setPresetId(id)`), so what may
+   *  change a fact is read in one file and a new writer cannot appear at the other end of the tree. A test may still set the state it is checking (the rule reads src/ only). */
+  'store-set-state': {
+    applies: (p) => !vendored(p),
+    visit: (n, text) => {
+      if (n.type !== 'CallExpression') return false;
+      const c = unwrap(n.callee);
+      if (c?.type !== 'MemberExpression' || c.computed || c.property?.name !== 'setState') return false;
+      const o = unwrap(c.object);
+      return o?.type === 'Identifier' && /^use[A-Z]/.test(o.name) && !new RegExp(`\\b(?:const|let|var)\\s+${o.name}\\s*=\\s*create\\b`).test(text);
+    },
+  },
+  /** The patch door (13 Dec 2026, docs/store-owners.md): `useBig`, `useLabels` and `useFigure` (scene/labels) each keep a generic `set(patch)` that does what `setState` does under another name, so a file
+   *  that is not the store's own can still write any field. Old callers stand (TOUCHED_RULES: a line you add or change fails); a new write is a named action on the store, like the rest. The rule sees
+   *  `useBig.getState().set(...)` and the alias `const set = useBig.getState().set`; a file that makes the store itself is exempt. */
+  'store-patch-set': {
+    applies: (p) => !vendored(p),
+    visit: (n, text) => {
+      if (n.type !== 'MemberExpression' || n.computed || n.property?.name !== 'set') return false;
+      const g = unwrap(n.object);
+      if (g?.type !== 'CallExpression') return false;
+      const m = unwrap(g.callee);
+      if (m?.type !== 'MemberExpression' || m.computed || m.property?.name !== 'getState') return false;
+      const o = unwrap(m.object);
+      return o?.type === 'Identifier' && PATCH_DOORS.has(o.name) && !new RegExp(`\\b(?:const|let|var)\\s+${o.name}\\s*=\\s*create\\b`).test(text);
     },
   },
   /** One clock: requestAnimationFrame / cancelAnimationFrame only in src/clock/frame.ts (draw through clock.hold / clock.invalidate / Ease). */
@@ -737,7 +768,7 @@ export function judgeLegacy(counts, baseline) {
 /** Rules whose old hits are still in the code (13 Dec 2026: counts on 5 Dec to 13 Dec were raw-time 18, layout-read 252, reduced-motion-skip 5, unsafe-cast 307, raw-button 98, raw-colour 28).
  *  They are not counted in a file any more. A hit fails when it sits on a line the branch adds or changes (scripts/touched-lines.mjs), unless the line says `lint-ok <rule>: <why>`; the old hits
  *  stand until someone touches that line. Every other rule is strict: one hit fails. A new rule is strict unless it is added here, and a rule that reaches no hits is deleted from here. */
-export const TOUCHED_RULES = new Set(['raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-button', 'raw-colour']);
+export const TOUCHED_RULES = new Set(['raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-button', 'raw-colour', 'store-patch-set']);
 
 /** The hits of TOUCHED_RULES that fail: on a touched line, and not marked `lint-ok <rule>`. `touched` is touchedLines().touched (null: not known, nothing fails here: the caller reports that). `textOf(path)` is the file's text. */
 export function touchedHits(hits, touched, textOf, isTouched) {
@@ -770,6 +801,34 @@ export function judge(hits, allow) {
 }
 
 /** Unresolved merge conflict markers (a line that is only `<<<<<<< x`, `=======` or `>>>>>>> x`): the line numbers, or []. A merge left them in scripts/build.mjs once and the deploy failed. */
+/** The stores a source file makes (`const useX = create(...)`, with or without type arguments): [{ name, path }]. */
+export function storesMade(path, text) {
+  if (!/\bcreate\b/.test(text) || !/\buse[A-Z]/.test(text)) return [];
+  const out = [];
+  const seek = (n) => {
+    if (!n || typeof n !== 'object') return;
+    if (Array.isArray(n)) { for (const c of n) seek(c); return; }
+    if (n.type === 'VariableDeclarator' && n.id?.type === 'Identifier' && /^use[A-Z]/.test(n.id.name)) {
+      const i = unwrap(n.init);
+      if (i?.type === 'CallExpression' && unwrap(i.callee)?.type === 'Identifier' && unwrap(i.callee).name === 'create') out.push({ name: n.id.name, path });
+    }
+    for (const k in n) if (k !== 'parent' && n[k] && typeof n[k] === 'object') seek(n[k]);
+  };
+  try { seek(parseAst(text, { lang: path.endsWith('x') ? 'tsx' : 'ts' })); } catch { /* the parse-error rule says so */ }
+  return out;
+}
+
+/** docs/store-owners.md names every store and where it is made: a store made and not listed, or listed and gone, or listed under another file, is a problem (one owner per fact). */
+export function storeTableProblems(made, doc) {
+  const rows = [...doc.matchAll(/^\|\s*`(use[A-Z]\w*)`\s*\|\s*`([^`]+)`\s*\|/gm)].map((m) => `${m[1]} ${m[2]}`);
+  const have = new Set(made.map((s) => `${s.name} ${s.path}`)), listed = new Set(rows);
+  const problems = [];
+  for (const k of have) if (!listed.has(k)) problems.push(`docs/store-owners.md: the store ${k.split(' ')[0]} made in ${k.split(' ')[1]} has no row (one owner per fact: say what fact it owns)`);
+  for (const k of listed) if (!have.has(k)) problems.push(`docs/store-owners.md: the row ${k.split(' ')[0]} in ${k.split(' ')[1]} names a store that is not made there (moved or gone: fix the row)`);
+  if (rows.length !== listed.size) problems.push('docs/store-owners.md: a store is listed twice');
+  return problems;
+}
+
 export function conflictMarkers(text) {
   const out = [];
   text.split('\n').forEach((l, i) => { if (/^(<{7}|>{7})( .*)?$/.test(l) || /^={7}$/.test(l)) out.push(i + 1); });

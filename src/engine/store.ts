@@ -26,6 +26,11 @@ interface EngineState {
 
 export const useEngine = create<EngineState>(() => ({ status: 'booting', presetId: null, hvpg: null, whvp: null, fhvp: null, pv: null, ivc: null, ra: null, hvBlocked: false, stented: false, crash: null, stalled: false, frames: 0 }));
 
+/** The engine store's only writers (nobody calls `useEngine.setState` outside this file): the boot's three facts and the patient shown. */
+export const setPresetId = (presetId: string | null): void => useEngine.setState({ presetId });
+export const setCrashed = (crash: string): void => useEngine.setState({ status: 'crashed', crash });
+export const setStalled = (stalled: boolean): void => useEngine.setState({ stalled });
+
 export const latest: { frame: EngineFrame | null; version: number } = { frame: null, version: 0 };
 
 /** The healthy patient's reference (node pressures, edge flows, hepatic lymph in mL/min): what flows and congestion are measured against. */
@@ -45,7 +50,9 @@ export const patientStarted = (): void => { for (const fn of patientStartHooks) 
 /** Bumps on every change to the page's parameter copy (and, from the card layer, to the history list), so a card that lists the parameters re-reads. The tick is a
  *  function of the copy: `setParams` is the one place the copy changes, and it tells React, so no path (a slide, a link, a restore, a morph landing, a worker echo) can leave a card stale. */
 export const useParamsTick = create<{ tick: number }>(() => ({ tick: 0 }));
-export function setParams(params: unknown) { if (params == null) return; patient.params = params; patient.paramsVersion++; useParamsTick.setState((s) => ({ tick: s.tick + 1 })); }
+/** One more change to the parameter copy (or to the history list): the cards that list the parameters read again. */
+export const bumpParamsTick = (): void => useParamsTick.setState((s) => ({ tick: s.tick + 1 }));
+export function setParams(params: unknown) { if (params == null) return; patient.params = params; patient.paramsVersion++; bumpParamsTick(); }
 
 /** How many `setParams` messages the page has sent to this host. The host counts the ones it has taken and stamps every frame with it (`paramsRev`): a frame stamped with fewer was built
  *  before the host saw the page's latest change, so its `params` are older than the page's copy and are dropped (audit W5: a slider value must never be put back by a frame in flight). */

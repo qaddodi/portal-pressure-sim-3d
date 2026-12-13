@@ -53,7 +53,7 @@ export function linkStates(deck: Deck): () => void {
   if (!copied) return () => {};
   const ids = deck.slides.map((s) => s.id);
   const named = at(deck);
-  useUi.setState({ readings: {} });
+  useUi.getState().clearReadings();
   void ensureStates(copied);
   // (the patients this talk's questions open on come in the talk's own baked file: fetched with the talk, so the first visit of a question makes no patient, starts.ts)
   if (deck.slides.some((s, i) => startNeeded(s, copied.slides[i], i))) void loadStarts(deck.id);
