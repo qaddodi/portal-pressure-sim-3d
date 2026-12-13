@@ -199,6 +199,8 @@ export class StentDevice {
   setGhost(on: boolean, instant = false): void { this.ghostGoal = on ? GHOST_SHARE : 1; if (instant) this.ghost = this.ghostGoal; this.dirty = true; }
   private ghost = 1;
   private ghostGoal = 1;
+  /** Drawn as a ghost now or going to be (a slide asking whether to place one): the audit's figure claims leave it out (audit/figure-scene.ts). */
+  get isGhost(): boolean { return this.ghostGoal < 1; }
 
   private apply(): void {
     // the stent opens as a front from its portal (distal) end to the hepatic vein (proximal) end (stent-deploy.ts); its strength fades up only over the first of that

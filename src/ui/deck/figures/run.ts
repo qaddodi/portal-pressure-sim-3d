@@ -23,8 +23,10 @@ export const FIG_WORDS = {
   none: 'This talk has no figures to draw.',
   failed: 'The figures could not be drawn on this device. The notes print without them.',
   stopping: 'Putting the app back as it was…',
+  laying: 'Laying out the notes',
   open: 'Open the notes',
   cancel: 'Cancel',
+  skip: 'Notes without figures',
 } as const;
 
 /** What the walk is told and asked as it goes (in-app.ts). */
@@ -45,6 +47,8 @@ export interface RunEnv {
   walk: Walk;
   /** a built-in talk whose every figure was drawn: the menu keeps them for this visit (talk/library.ts), so the next Print notes opens in one tap */
   keep?: (id: string, figures: ReadonlyMap<string, string>) => void;
+  /** the notes page (notes-page.ts): the notes are laid out in this page as soon as the walk ends, with no tap; the way out is "Notes without figures" */
+  auto?: boolean;
 }
 export interface Run {
   /** the reader closed the sheet (Cancel, or after Open the notes) */
@@ -105,7 +109,7 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
   stage.append(room);
   const acts = el(doc, 'div', 'nf-acts'), cancel = el(doc, 'button', 'nf-btn nf-quiet'), go = el(doc, 'button', 'nf-btn');
   // (Open the notes comes in once the figures are drawn, its room easing open as Cancel's gives way; fade.tsx)
-  cancel.append(el(doc, 'span', 'fade-in', FIG_WORDS.cancel)); fade(cancel, true, 'x');
+  cancel.append(el(doc, 'span', 'fade-in', env.auto ? FIG_WORDS.skip : FIG_WORDS.cancel)); fade(cancel, true, 'x');
   go.append(el(doc, 'span', 'fade-in', FIG_WORDS.open)); fade(go, false, 'x');
   cancel.type = 'button'; go.type = 'button';
   acts.append(cancel, go);
@@ -124,6 +128,15 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
   };
   const finish = (words: string): void => {
     if (closed) return;
+    if (env.auto) {
+      // (the notes page: what was drawn goes straight into the notes, laid out in this page; the sheet stands until they replace it)
+      say.textContent = stopped ? FIG_WORDS.skip : words;
+      title.textContent = FIG_WORDS.laying;
+      fade(cancel, false, 'x');
+      closed = true;
+      open(stopped ? new Map() : figures);
+      return;
+    }
     if (stopped) { close(); return; }
     if (!last) fade(stage, false, 'y');
     say.textContent = words;
@@ -141,7 +154,7 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
     fadeAway(sheet, D_SMALL, EASE_ARRIVE, after);
   };
   // (Cancel stops the walk after the figure it is on; the sheet stays until the app is put back as it was, so nothing half-walked is ever seen)
-  cancel.addEventListener('click', () => { if (stopped) return; stopped = true; say.textContent = FIG_WORDS.stopping; cancel.setAttribute('inert', ''); });
+  cancel.addEventListener('click', () => { if (stopped) return; stopped = true; if (!env.auto) say.textContent = FIG_WORDS.stopping; cancel.setAttribute('inert', ''); });
   go.addEventListener('click', () => { open(figures); close(); });
 
   const hooks: WalkHooks = {
@@ -151,7 +164,7 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
   };
   void deck.then((got) => {
     if (closed) return;
-    if (!got) { close(); gone?.('no-talk'); return; }
+    if (!got) { if (!env.auto) close(); gone?.('no-talk'); return; }
     dk = got;
     asks = figureAsks(got);
     if (!asks.length) { finish(FIG_WORDS.none); return; }
@@ -159,6 +172,6 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
       console.warn('[notes] the figures could not be drawn:', e);
       finish(FIG_WORDS.failed);
     });
-  }, () => { if (!closed) { close(); gone?.('no-talk'); } });
+  }, () => { if (!closed) { if (!env.auto) close(); gone?.('no-talk'); } });
   return { close };
 }

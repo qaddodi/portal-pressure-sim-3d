@@ -9,7 +9,6 @@ import { NO_ROOM, dec, enc, exportName, newId, readMine, writeMine, type Script,
 import { askText, confirmDialog, showLink } from '../deck/dialogs.ts';
 import { parseDeckSource, checkDeck } from '../deck/from2d/deck-source.js';
 import { W } from '../deck/words.ts';
-import { notesWaitHTML } from '../deck/notes-wait.ts';
 import { knownTalk, loadDeck } from '../deck/deck-of.ts';
 import { startTalk, talkMissing } from '../shell/talk.ts';
 import { openPresenterView, canPresenterView } from '../deck/presenter-link.ts';
@@ -114,32 +113,11 @@ export function present(id: string, at = 0): boolean {
   useShell.getState().closeAll();
   return startTalk(id, at);
 }
-/** The notes' tab, opened inside a tap (so it is not blocked) and the talk read into it, with the figures drawn for it (deck/figures), when it is one read on opening. */
-function openNotes(id: string, figures?: ReadonlyMap<string, string>): void {
-  // (the tab opens now, inside the tap; the notes page is its own chunk, read once it is open: it is no part of the first load)
-  const w = window.open('', '_blank');
-  // (the tab waits on the notes' own paper and type: notes-wait.ts)
-  if (w) w.document.write(notesWaitHTML(new URL('./', location.href).href));
-  // (each failure says its own cause and what to do: a talk that is gone, numbers that did not finish, or the notes page that did not load; review 4 Dec E-09)
-  void import('../deck/handout.ts').then((h) => h.openHandout(loadDeck(id), w, figures)).catch((e: unknown) => {
-    try { w?.close(); } catch { /* closed */ }
-    const why = (e as { why?: string } | null)?.why;
-    say(why === 'no-talk' ? W.notFound : why === 'numbers' ? W.notesNumbers : W.notesFailed, 'bad');
-  });
-}
-/** Print notes (owner, 13 Dec 2026: the slides' figures with their labels, drawn on this device; recs.md option A): this app walks the talk and draws each figure behind a quiet sheet,
- *  then Open the notes opens the tab in that second tap (deck/figures/run.ts, in-app.ts). A talk whose figures were drawn this visit opens at once, in one tap. */
-// (the figures a built-in talk drew this visit, by talk id: block id to SVG. In memory only, so a reload, and a new build is always one, draws them again from the build it runs; a script of your
-// own can change, so it is never kept: deck/figures/run.ts keeps only a built-in talk drawn whole)
-const keptFigures = new Map<string, ReadonlyMap<string, string>>();
+/** Print notes (owner, 13 Dec 2026: the slides' figures with their labels, "render Mac size so the notes are always good anywhere I open them"): the app leaves for the notes page in this
+ *  same tab (./?notes=<id>, deck/figures/notes-page.ts), which draws each figure in a Mac-size frame and lays out the notes, with a way back. `replace`, so the app is gone, not kept behind it:
+ *  one app at a time (13 Dec: a second copy of the app beside the first made his iPhone load the page again). The app starts again where the reader was when they come back. */
 export const notes = (id: string): void => {
   if (!knownTalk(id)) { talkMissing(); return; }
-  const kept = keptFigures.get(id);
-  if (kept) { openNotes(id, kept); return; }
-  // (the sheet and the walk are their own chunks, read on this tap; the figures are drawn by this app itself, never a second copy of it: deck/figures/in-app.ts)
-  void Promise.all([import('../deck/figures/run.ts'), import('../deck/figures/in-app.ts')]).then(([r, a]) => {
-    const keep = (k: string, f: ReadonlyMap<string, string>): void => { keptFigures.set(k, new Map(f)); };
-    r.drawFigures(loadDeck(id), { doc: document, walk: a.walkInApp, keep }, (figures) => openNotes(id, figures), () => say(W.notFound, 'bad'));
-  }).catch(() => say(W.notesFailed, 'bad'));
+  location.replace(new URL(`./?notes=${encodeURIComponent(id)}`, location.href).href);
 };
 export const presenterView = (id: string, at = 0): void => { if (!canPresenterView()) return; const ok = openPresenterView(); if (!ok) say(W.noNotesWindow, 'bad'); present(id, at); };

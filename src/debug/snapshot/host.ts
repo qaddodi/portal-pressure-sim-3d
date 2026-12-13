@@ -32,6 +32,7 @@ import { lookCapture } from '../look-hook.ts';
 import { renderStats } from '../../clock/render-stats.ts';
 import { tallyDraws } from './draw-tally.ts';
 import { readRect, readMetric } from '../../ui/layout-snap.ts';
+import { lookInForce } from './look-lands.ts';
 import type { LookChoice } from '../../looks/looks.ts';
 import { SnapshotError, isSlide, isMicro, isBody, type AnyTarget, type Facts, type Target } from './types.ts';
 import { traceStart, lapsNow, lapsClear, lap, note, awakeWhy, needContext, afterReal, QUIET_MS, QUIET_HOLD_MS, q, boxKey, staleWalls, labelLevels, labelsMoved, canvasOf, whenTags, pausedForSure,
@@ -60,6 +61,17 @@ const DIRECT_SLEEP_MS = 400, DIRECT_STILL_MS = 1500;
 const PLATE_WAIT_MS = 20000;
 /** The names' placement share of a frame for a request that lands its state directly: a placement is solved whole in one frame, ms of real time (no frame budget). */
 const NO_LABEL_BUDGET_MS = 600000;
+
+/** The longest a picture waits for its look to be in force on the page, ms of real time (a look change runs inside a View Transition:
+ *  the browser takes the old picture first, then paints the new look). */
+const LOOK_LAND_MS = 3000;
+/** A look set for a picture is in force on the page (`html.dataset.look`, the figure's look with it) before the picture's passes begin.
+ *  The change is eased (looks/glide.ts) and lands a few frames later, so the first picture of a run, whose look differed from the page's own
+ *  (a phone on Dark asked for Light), was made before it and its check found "the camera, size or look changed"
+ *  (capture e97a66f2, 01-hvpg 13: try 1 lost 616 ms). */
+async function lookLands(r: Req, look: string): Promise<void> {
+  await untilReal(r, () => lookInForce(look, document.documentElement), LOOK_LAND_MS);
+}
 
 /** `direct: true` (with `liveDraw: false`, the audit's capture behind its curtain) puts a slide's final state in at once instead of waiting for it to arrive: the camera lands each move in its next
  *  frame and the names are solved whole and fully in (the app's own covered look, boot/ready.ts coveredLook, the way the loading cover reaches a start), and the names' placement has no frame budget.
@@ -197,6 +209,7 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
         if (useSettings.getState().autoDetail) useSettings.getState().setUnsaved({ autoDetail: false });
         const bl = useBlood.getState();
         if (bl.chevrons !== t.chevrons || bl.keyChevrons) { useBlood.getState().setUnsaved({ chevrons: t.chevrons, keyChevrons: false }); sceneApi.setBlood({}); }
+        await lookLands(r, t.look);
         await showMicro(t, r);
         if (!r.live()) return;
         clock.setSkip(true); r.onEnd(() => { clock.setSkip(false); });
@@ -212,6 +225,7 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
         if (b.chevrons !== t.chevrons || b.keyChevrons) { useBlood.getState().setUnsaved({ chevrons: t.chevrons, keyChevrons: false }); sceneApi.setBlood({}); }
         // the phone's second view: the card column slid or the instrument tucked, as the audit's walk presses it (useUi.setDocked); every other request puts the cards back
         if (useUi.getState().docked !== (t.dock === true)) useUi.getState().setDocked(t.dock === true);
+        await lookLands(r, t.look);
         clock.setSkip(clock.scale === 1); r.onEnd(() => { clock.setSkip(false); });
         clock.invalidate('snapshot-ui');
         return;
@@ -223,6 +237,7 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
       if (useSettings.getState().autoDetail) useSettings.getState().setUnsaved({ autoDetail: false });
       const b = useBlood.getState();
       if (b.chevrons !== t.chevrons || b.keyChevrons) { useBlood.getState().setUnsaved({ chevrons: t.chevrons, keyChevrons: false }); sceneApi.setBlood({}); }
+      await lookLands(r, t.look);
       // the Tests card's Pressure pane at Half through the same action daily-stage uses
       if (t.panel === 'pressure') { useTests.getState().show('profile'); useTests.getState().setSheetSize(0); }
       if (useShell.getState().view !== t.view) { if (!goToView(t.view)) throw new SnapshotError('view-refused', 'ui', `the ${t.view} view is not drawn yet`); }

@@ -52,6 +52,7 @@ import { mountA11y } from './ui/a11y/mount.ts';
 import { installCrashNet } from './boot/crash-net.ts';
 import { mountDebug } from './ui/debug/mount.ts';
 import { isPreview } from './ui/debug/gate.ts';
+import { isNotesFrame } from './boot/started.ts';
 import { flagOn, inspectRequested } from './ui/debug/flags.ts';
 
 /** False in the live site's build (VITE_CHANNEL=live, set by the Pages workflow for main): the bundler then drops every branch below that opens a debug tool, so the debug chunks are not built, not downloaded and not held offline.
@@ -105,11 +106,14 @@ async function start() {
   if (eng.status === 'crashed' || !eng.presetId) { createRoot(document.getElementById('root')!).render(<StrictMode><BootCrash reason={eng.crash} /></StrictMode>); return; }
   if (DEBUG && isPreview() && flagOn('capture')) { const m = await import('./debug/look-app.ts'); m.applyBefore(location.search); }   // ?capture: one look-board state (WP11)
   stamp('engine');
+  // (the notes page's Mac-size figure frame: the app walks the talk it is given and posts each figure back, ui/deck/figures/frame-walk.ts; boot/started.ts)
+  const notesFrame = isNotesFrame();
   holdSplash();   // the splash stays until the figure has drawn and its labels are placed (boot/ready.ts), then eases away over the app
   createRoot(document.getElementById('root')!).render(<StrictMode><AppBoundary layer="root"><App /></AppBoundary></StrictMode>);
   if (DEBUG && isPreview() && flagOn('capture') && !flagOn('snapshot')) void import('./debug/look-app.ts').then((m) => m.mountLookCapture(location.search));
   // ?capture&snapshot: the snapshot tool owns the state instead (debug/snapshot)
   if (DEBUG && isPreview() && flagOn('capture') && flagOn('snapshot')) void import('./debug/snapshot/mount.ts').then((m) => m.mountSnapshot(location.search));
+  if (notesFrame) void import('./ui/deck/figures/frame-walk.ts').then((m) => m.runNotesFrame());
   mountA11y();   // the live region, the figure's description, slide announcements, Reduce Motion fades (batch B14)
   // ?perf: the readout and the meter are a chunk of their own, read in only when the address asks (ui/perf/mount.ts and the files that only it feeds are not in the boot entry)
   if (new URLSearchParams(location.search).has('perf')) void import('./ui/perf/mount.ts').then((m) => m.mountPerf());
@@ -119,6 +123,7 @@ async function start() {
     void mountDebug();   // ?watch / ?debug / ?audit on the preview copy only (batch B14)
     if (isPreview()) { mountTrials(); }   // ?trials: the Trials pane on its own (batch B12; the Tests card mounts the same pane)
   }
+  if (notesFrame) return;   // (the frame keeps nothing and installs nothing: the notes page around it is the app's own page)
   registerPwa();   // offline: after the first picture, once the page is idle (src/pwa/register.ts)
   warmLater();     // a talk's charts are read in once the page is idle (src/boot/warm.ts)
 }

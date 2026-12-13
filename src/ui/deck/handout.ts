@@ -175,6 +175,7 @@ h1 { margin: 0; font-size: 34px; line-height: 1.12; letter-spacing: -.005em; }
 .plan :is(ol, ul) { margin: 0; padding-left: 1.2em; } .plan li { margin-top: 4px; } .plan li::marker { color: var(--ink-3); }
 button { font: 600 13px/1 Inter, system-ui, sans-serif; padding: 11px 18px; border-radius: 8px; border: 1px solid var(--ink);
   background: var(--ink); color: var(--paper); cursor: pointer; white-space: nowrap; }
+#back { background: none; color: var(--ink); }
 /* one slide */
 .slide { padding: 26px 0 24px; border-bottom: 1px solid var(--rule); }
 /* the top of a block stays whole on paper: the title, the Do line, the line to say, On screen and the chart (a slide of several charts lets them flow one by one, each whole) */
@@ -371,7 +372,7 @@ export function handoutHTML(d: Deck, fps: Fp[] = [], app = '', charts?: Readonly
   const later = blocks.filter((b) => laterOf(d, b) && b.asks.length);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(d.title)} · ${LEARNER.name.toLowerCase()}</title><style>${fontFaces(fonts)}${CSS}</style></head><body><main>
-<div class="bar" id="bar" hidden><button type="button" id="print" hidden>Print or save as PDF</button></div>
+<div class="bar" id="bar" hidden><button type="button" id="print" hidden>Print or save as PDF</button> <button type="button" id="back" hidden>Back to the app</button></div>
 <section class="layout full" id="full">
 <header class="cover"><div class="cover-top"><div><p class="eyebrow">${LEARNER.name}</p><h1>${esc(d.title)}</h1><p class="by">${esc(AUTHOR)}</p><p class="meta">${esc(meta)}</p></div></div>
 ${d.summary ? `<p class="sum">${esc(d.summary)}</p>` : ''}
@@ -389,12 +390,14 @@ Educational simulation; not for clinical decisions.</p>
 </main></body></html>`;
 }
 
-/** The page's CSP blocks inline handlers in the new tab, so its Print button is wired from here and shown only once it works. A saved file has no button. */
-function wirePage(w: Window): void {
-  const doc = w.document, bar = doc.getElementById('bar'), print = doc.getElementById('print');
+/** The page's CSP blocks inline handlers in the new tab, so its Print (and Back to the app) button is wired from here and shown only once it works. A saved file has no button. */
+function wirePage(w: Window, back?: string): void {
+  const doc = w.document, bar = doc.getElementById('bar'), print = doc.getElementById('print'), home = doc.getElementById('back');
   if (!bar || !print) return;
   print.addEventListener('click', () => w.print());
   print.removeAttribute('hidden');
+  // (the notes page, which Print notes left the app for: the way back to the app, which starts again where the reader was)
+  if (back && home) { home.addEventListener('click', () => w.location.replace(back)); home.removeAttribute('hidden'); }
   bar.removeAttribute('hidden');
   layOutSheets(w);
 }
@@ -423,20 +426,25 @@ function layOutSheets(w: Window): Promise<void> {
 
 /** Writes the notes into `w`, the tab opened inside the tap (library.ts notes: it is opened there, before this module is loaded, so it is not blocked), when the talk and its numbers
  *  are ready; where no tab could be opened, saves them as a file. `deck` may be a talk still being read (deck-of.ts loadDeck). Throws when there is no such talk, with the tab closed. */
-export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window | null = window.open('', '_blank'), figures?: ReadonlyMap<string, string>): Promise<void> {
+export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window | null = window.open('', '_blank'), figures?: ReadonlyMap<string, string>, back?: string): Promise<void> {
   let d: Deck | null = null;
   try { d = await deck; } catch { d = null; }
-  if (!d) { try { w?.close(); } catch { /* already closed */ } throw new NotesError('no-talk'); }
+  if (!d) { shut(w); throw new NotesError('no-talk'); }
   // (the numbers are the notes' own: a page whose readings could not be worked out printed "…" in their place under a foot that vouched for them, review 4 Dec E-10; it is not printed)
   const fps = await slideFps(d).catch((): null => null);
-  if (!fps || d.slides.some((_, i) => !fps[i])) { try { w?.close(); } catch { /* already closed */ } throw new NotesError('numbers'); }
+  if (!fps || d.slides.some((_, i) => !fps[i])) { shut(w); throw new NotesError('numbers'); }
   // (each slide's own chart, from its card's own build; a talk whose charts can't be drawn prints its words alone)
   const charts = await import('./notes-charts.ts').then((m) => m.deckCharts(d!)).catch(() => undefined);
   const html = handoutHTML(d, fps, new URL('./', location.href).href, charts, figures);
-  if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); wirePage(w); }
+  if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); wirePage(w, back); }
   else download(`${slug(d.title)}-lecture-notes.html`, await laidOut(html), 'text/html');
 }
 
+/** A tab the notes were going to fill is closed when they cannot be made; the notes page (figures/notes-page.ts writes them into itself) is not: it says why, and stays. */
+function shut(w: Window | null): void {
+  if (!w || (typeof window !== 'undefined' && w === window)) return;
+  try { w.close(); } catch { /* already closed */ }
+}
 /** Why the notes could not be made: the talk is gone, or its numbers did not come. The menu says which (library.ts), never "couldn't be found" for every failure (review 4 Dec E-09). */
 export class NotesError extends Error {
   readonly why: 'no-talk' | 'numbers';

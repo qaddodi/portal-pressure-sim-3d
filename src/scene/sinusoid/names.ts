@@ -218,6 +218,28 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
     return list;
   };
 
+  /** A room too small for every name (both cards up on a phone leave a band 100 to 200 px tall): the names that still stand on another after the step-apart give way, the least important first, so no
+   *  name is ever printed over another (Ascites 2 and First tap 3 at 440 x 736, 13 Dec: the Protein callout over the Lymph, the Lymph's reading over the ends' pressures). The ends stay
+   *  whatever stands on them, then the Sinusoid, then the terms the slide lights, then the lymph (a reading), the key callout (Protein), and the rest in the order 2D keeps them. A name
+   *  dropped is fully off the
+   *  layer (it fades out as any name does that has gone), its leader with it; every room with a place for all of them is unchanged. */
+  const ORDER: readonly NameKey[] = ['lymph', 'alb', 'fen', 'hep', 'hsc', 'disse', 'kup', 'bc'];
+  const rankOf = (n: NamePlacement): number => (n.end ? 0 : n.key === 'sin' ? 1 : inp.lit?.has(targetOf(n.key)) ? 2 : 3 + Math.max(0, ORDER.indexOf(n.key)));
+  const giveWay = (list: NamePlacement[]): NamePlacement[] => {
+    const over = (a: NamePlacement, b: NamePlacement): boolean => (
+      a.cx - a.w / 2 < b.cx + b.w / 2 && b.cx - b.w / 2 < a.cx + a.w / 2 && a.cy - a.hh / 2 < b.cy + b.hh / 2 && b.cy - b.hh / 2 < a.cy + a.hh / 2);
+    const kept = [...list];
+    for (;;) {
+      let drop: NamePlacement | null = null;
+      for (const a of kept) {
+        if (rankOf(a) < 1 || !kept.some((b) => b !== a && over(a, b))) continue;
+        if (!drop || rankOf(a) > rankOf(drop)) drop = a;
+      }
+      if (!drop) return kept;
+      kept.splice(kept.indexOf(drop), 1);
+    }
+  };
+
   // ── the ends: the portal venule above (left of) the vessel, the central vein below (right of) it, each with its arrow outside the name (2D layoutEnds) ──
   const band: [number, number] = [0, 0];
   const A = tight ? 36 : 22 + 26;
@@ -367,7 +389,7 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
       }
     }
     keyCallout('alb', calloutOf('alb')!.word, 1, u0, u1);
-    return settle(out);
+    return giveWay(settle(out));
   }
 
   // ── across the screen (2D layoutTags) ──
@@ -431,7 +453,7 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
     leader(region('bc', 'Bile canaliculus', '', xe, yd + sg * 3, { side: 1 }), xe, yd + sg * 1.4);
   }
   keyCallout('alb', calloutOf('alb')!.word, 1, pickTags(0.04), pickTags(0.96));
-  return settle(out);
+  return giveWay(settle(out));
 }
 
 /** A tap at (x, y) (px): the key of the explainable name drawn there, or null (2D explainHit: label-explain.js hitLabel with 8 px of slop, the names that have a note, the canaliculus only while it is named). */

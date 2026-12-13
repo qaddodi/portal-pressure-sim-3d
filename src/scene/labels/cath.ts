@@ -50,9 +50,12 @@ export function cathVars(vp: Vp): Record<string, string> {
   };
 }
 
-/** How far each reading's colour steps toward the text colour in its ink, per look (tokens.css: :root, [data-theme="soft"], and the dark looks, which keep the trace colour). A reading is words with a halo now,
- *  with no card behind it, so each ink is held to 4.5:1 (WCAG AA) against its halo over the worst the figure can put under it, black or white (tests/no-bubble-callouts.test.ts computes every one): the amber, green
- *  and red of the light looks stepped further toward the text than they did on a card (62, 88 and 70 were measured at 4.2 to 4.4 over black). `tr` is the blue and teal traces, `wedge` the amber one. */
+/** How far each reading's colour steps toward the text colour in its ink, per look (tokens.css: :root, [data-theme="soft"], and the dark looks, which keep the trace colour). A reading is
+ *  words with a halo now,
+ *  with no card behind it, so each ink is held to 4.5:1 (WCAG AA) against its halo over the worst the figure can put under it, black or white (tests/no-bubble-callouts.test.ts computes
+ *  every one): the amber, green
+ *  and red of the light looks stepped further toward the text than they did on a card (62, 88 and 70 were measured at 4.2 to 4.4 over black). `tr` is the blue and teal traces, `wedge` the
+ *  amber one. */
 const INK = {
   light: { tr: 60, wedge: 56, pv: 60, ok: 82, caution: 62, danger: 82 },
   soft: { tr: 54, wedge: 44, pv: 54, ok: 80, caution: 70, danger: 80 },
@@ -224,8 +227,10 @@ export function placeStack(tip: Pt, ahead: Pt, bw: number, bh: number, band: Ban
   return { x: p.x + band.x0, y: p.y };
 }
 
-/** The EUS-PPG's stack (2D `mid`): midway between its two points, which stand far apart (the hepatic vein's and the portal vein's), so its leaders are short. It stands beside them (right, else left, whichever
- *  covers less of a card), centred on the middle of the two, kept in the band. The 2D placing keeps clear of the whole stretch between the points and so sent it to the top of the screen (Mohammad, 23 Nov). */
+/** The EUS-PPG's stack (2D `mid`): midway between its two points, which stand far apart (the hepatic vein's and the portal vein's), so its leaders are short. It stands beside them (right,
+ *  else left, whichever
+ *  covers less of a card), centred on the middle of the two, kept in the band. The 2D placing keeps clear of the whole stretch between the points and so sent it to the top of the screen
+ *  (Mohammad, 23 Nov). */
 export function placeMid(tip: Pt, ahead: Pt, bw: number, bh: number, band: Band, blockers: readonly Box[]): { x: number; y: number } {
   const S = C.STACK, top = stackTop(band), lim = band.y1, yMax = Math.max(top, lim - bh - 12);
   const my = (tip[1] + ahead[1]) / 2, y = clamp(my - bh / 2, top, yMax);
@@ -345,6 +350,33 @@ export function placeClean(at: { x: number; y: number }, geom: SumGeom, points: 
     if (!best || c < best.c) best = { x, y, plan, c };
   }
   return best ? { x: best.x, y: best.y, plan: best.plan } : { ...at, plan: first };
+}
+
+/** Where the numbered stack stands (no leaders: the rows and the points carry the numbers 1 and 2). Its box is 150 px tall (STACK_MIN_H, the 2D svg default) round readings that fill about
+ *  half of that,
+ *  so a place is judged by what is drawn (the rows, the bracket, the HVPG), not by the empty box: the stack never stands on a point or on the vein between them, with the air a number
+ *  beside a point needs
+ *  (NUMBER_AIR), and not under a card. The place nearest the points that is clear wins; the usual place stays when it is clear. Null when the usual place is already clear. Canvas px in and out
+ *  (13 Dec audit capture, Ten years 7 at 440 x 736 with both cards up: the HVPG card stood on the balloon and on the numbers). */
+export const NUMBER_AIR = 16;
+export function placeNumbered(at: { x: number; y: number }, geom: SumGeom, points: readonly [Pt, Pt], band: Band, blockers: readonly Box[]): { x: number; y: number } | null {
+  const R = geom.rows, c = geom.calc;
+  const cy0 = Math.min(R[0].y, R[1].y, c.y), cy1 = Math.max(R[0].y + R[0].h, R[1].y + R[1].h, c.y + c.h);
+  const [xs, ys] = [points.map((p) => p[0]), points.map((p) => p[1])];
+  const keep = { x0: Math.min(...xs) - NUMBER_AIR, x1: Math.max(...xs) + NUMBER_AIR, y0: Math.min(...ys) - NUMBER_AIR, y1: Math.max(...ys) + NUMBER_AIR };
+  const drawn = (x: number, y: number): Box => ({ x0: x, y0: y + cy0, x1: x + geom.w, y1: y + cy1 });
+  const meet = (a: Box, b: Box): number => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+  // (what stands on the points counts far more than what stands under a card: a number on its point cannot be read, a card's edge over the stack's air is only a card)
+  const cost = (x: number, y: number): number => {
+    const r = drawn(x, y), under = blockers.reduce((n, b) => n + meet(r, b), 0);
+    return meet(r, keep) * 50 + under * 1e3 + Math.hypot((r.x0 + r.x1 - keep.x0 - keep.x1) / 2, (r.y0 + r.y1 - keep.y0 - keep.y1) / 2);
+  };
+  const here = drawn(at.x, at.y);
+  if (meet(here, keep) === 0 && blockers.every((b) => meet(here, b) === 0)) return null;
+  const xMin = band.x0 + 12, xMax = Math.max(xMin, band.x1 - geom.w - 12), yLo = stackTop(band) - cy0, yHi = Math.max(yLo, band.y1 - 8 - cy1);
+  let best = { x: at.x, y: at.y, c: cost(at.x, at.y) };
+  for (let y = yLo; y <= yHi + 0.01; y += 4) for (let x = xMin; x <= xMax + 0.01; x += 6) { const c2 = cost(x, y); if (c2 < best.c) best = { x, y, c: c2 }; }
+  return { x: best.x, y: best.y };
 }
 
 /** The stack when no place keeps its leaders off its text (a close-up room only about 170 px high, capture 3c89c597, Carvedilol 5; his pick 9 Dec, "numbers with a key"): no leaders are drawn;

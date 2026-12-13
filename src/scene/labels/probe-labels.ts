@@ -5,12 +5,13 @@ import { NOT_SHOWN } from '../../ui/charts/fmt.ts';
 
 /** The record the devices write each frame and the label layer reads (positions in CSS px on the stage). */
 export interface ProbeLabelRec {
-  scan: { on: boolean; alpha: number; x: number; y: number; turn: number; k: number | null };
+  /** `tx`, `ty`: the tip's own place on the screen (x, y is the display's, lifted off it); `shown`: how much of the probe is shown (the audit's figure faults read them) */
+  scan: { on: boolean; alpha: number; x: number; y: number; turn: number; k: number | null; tx: number; ty: number; shown: number };
   /** the Doppler's marks as thin strokes over the figure: 4 lines (sight, axis, gate bars) of x0, y0, x1, y1, the probe's alpha, and whether the sample volume is closed (its axis and bars are gone) */
   dop: { on: boolean; alpha: number; shut: boolean; lines: Float32Array };
 }
 export const probeLabel: ProbeLabelRec = {
-  scan: { on: false, alpha: 0, x: 0, y: 0, turn: 45, k: null },
+  scan: { on: false, alpha: 0, x: 0, y: 0, turn: 45, k: null, tx: 0, ty: 0, shown: 0 },
   dop: { on: false, alpha: 0, shut: false, lines: new Float32Array(16) },
 };
 

@@ -85,14 +85,14 @@ His words: "Can we now improve the note generation to include the actual figure 
 figures with labels would be perfect." The notes are unchanged; each block where the room sees the figure gains it, under the key line, inside the block's top, with the lens key
 under it in words and colours (`handout.ts figKeyHTML`, the app's own `keyModel` in the Light look).
 
-- **Drawn on the reader's device, by the app the reader has open** (`src/ui/deck/figures/run.ts`, `in-app.ts`). Print notes covers the app with a quiet sheet (the app under it is inert);
-  the app walks the talk the way Settings > Capture walks it on his iPhone, and each figure comes in on the sheet as it is drawn, with "Figure 4 of 9". When the last is in and the app is put
-  back as it was (its talk and stop, the look, the flow marks, the clock), "Open the notes" opens the tab in that second tap (a tab may only open from a tap, and a tab behind gets no frames).
-  The figures a built-in talk drew are kept for the visit (a map in `talk/library.ts`), so the next Print notes of that talk opens at once, in one tap.
-  Why not a frame (13 Dec 2026): the first build drew in a frame that held a second whole app (its GL, its engine); his iPhone loaded the page again, with the frame in the page and again
-  with it in a tab of its own ("It loaded pictures then loaded the app again", "No notes"). The walk and the shot here are the ones the capture runs, slide after slide, on his iPhone.
-- **Each figure is the room the cards leave** (`in-app.ts roomOf`: the plan's free rectangle), as the mock was: the figure drawn at the capture's pixel ratio (at most 2), cropped to the room,
-  the names as the reader's screen solves them. Every canvas is made 0 x 0 once its JPEG is made (iOS holds a canvas's pixels until it is collected otherwise).
+- **Mac-size figures, drawn on the reader's device** (owner, 13 Dec 2026: "When drawing the notes the figures render Mac size so the notes are always good anywhere I open them").
+  Print notes leaves the app for the notes page in the same tab (`talk/library.ts notes`, `location.replace(./?notes=<id>)`), so the app the reader had open is gone with its memory.
+  The notes page is not the app (`src/entry.ts`): it holds the app in a 1280 x 800 frame (`figures/notes-page.ts`, the app's own default screen), on the screen under a quiet sheet, so the
+  frame lays out, styles and frames each figure exactly as a Mac does on any device. The app in the frame (`figures/frame-walk.ts`) walks the talk with the reader's own walk (`in-app.ts`:
+  the capture's stepToEnd and stillPage, each figure cropped to the room the cards leave) and posts each figure back; the sheet shows each as it comes, then the frame is let go and the notes
+  are laid out in the page at once, with "Back to the app" beside Print (the app starts again where the reader was). "Notes without figures" is the way out while they are drawn.
+  The pixel ratio is no more pixels than the screen's own app draws (`frameRatio`, at most 2; about 1.3 on an iPhone, 2 on a Mac); the renderer is resized once for the walk and every canvas made 0 x 0.
+  Why (13 Dec): a second copy of the app beside the first made his iPhone load the page again, with the frame in the page and in a tab of its own; here only one app runs at a time.
 - **The moment** is the slide as the room last sees it: the block's last card stepped to its end (`capture-jump.ts stepToEnd`), then still (`capture-settle.ts stillPage`), the walk
   Settings > Capture this deck already ships, at the audit's clock speed. Light look, flow marks off.
 - **Labels are real text** (`figures/svg.ts`): the label layers are read as the capture reads the page (`capture-dom.ts readLayers`) and written as SVG text with their halo

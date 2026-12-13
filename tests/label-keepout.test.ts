@@ -75,6 +75,8 @@ test('no name stands on the Kupffer or the stellate cell\'s body, in a room tall
 test('the Protein callout stands in clean plate: off the cell borders too, wherever the room is not too small, and a name that leaves it a place keeps off the borders it can', () => {
   for (const [label, W, H] of SIZES) for (const card of [false, true]) {
     const L = lay(W, H, { card }), alb = L.names.find((n) => n.key === 'alb')!;
+    // (a room under 220 px, both cards up on a short phone, has no place for every name: names that cannot be separated give way, the Protein callout among them, sinusoid-names-give-way.test.ts)
+    if (!alb && L.free.b - L.free.t < 220) continue;
     assert.ok(alb, `${label}: placed`);
     if (L.free.b - L.free.t < 300 || card) continue;
     assert.deepEqual(bordersHit(box(alb), L.K, 0), [], `${label}: the Protein is on a cell border`);
