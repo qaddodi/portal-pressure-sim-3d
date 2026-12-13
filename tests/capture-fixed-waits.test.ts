@@ -47,3 +47,25 @@ test('the layout solved beside the still check is used only when everything it s
   assert.equal(earlySolveStands(e, '', false, 'a|c|0', 0), false, 'a name moved after the solve');
   assert.equal(earlySolveStands(e, '', false, 'a|b|0', 1), false, 'a painted chip is not in the claims');
 });
+
+import { SETTLE_MS, CAPTURE_SETTLE_MS, settleHoldMs, setCaptureSettle } from '../src/ui/cards/arrival.ts';
+import { lapseStartOf, dockItemOf, type FastItem } from '../src/ui/debug/audit/capture-fast-plan.ts';
+
+test('a learner\'s cards always hold SETTLE_MS; the static capture holds two frames and puts it back', () => {
+  assert.equal(settleHoldMs(), SETTLE_MS);
+  setCaptureSettle(true);
+  assert.equal(settleHoldMs(), CAPTURE_SETTLE_MS);
+  assert.ok(CAPTURE_SETTLE_MS >= 32 && CAPTURE_SETTLE_MS < SETTLE_MS, 'two 60 Hz frames, never more than the app\'s own hold');
+  setCaptureSettle(false);
+  assert.equal(settleHoldMs(), SETTLE_MS);
+});
+
+test('a time-lapse slide is met at its days done untucked, tucked, then at day 0 untucked, tucked: its two rests flip once', () => {
+  const end = { id: 'x', base: 'b', n: '3', title: 't', lapse: 'end', dock: false, step: null, edge: undefined, choice: undefined } as unknown as FastItem;
+  const start = lapseStartOf(end)!, tucked = dockItemOf(end, 'tucked');
+  assert.equal(start.lapse, 'start');
+  // (capture-fast.ts `extra`: the second view first, day 0 after it; day 0's own second view follows it in turn)
+  const later = [tucked, start];
+  assert.deepEqual(later.map((i) => `${i.lapse}${i.dock ? ' tucked' : ' untucked'}`), ['end tucked', 'start untucked']);
+  assert.equal(lapseStartOf(tucked), null, 'a second view has no day 0 of its own');
+});

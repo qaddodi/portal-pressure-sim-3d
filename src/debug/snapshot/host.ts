@@ -386,8 +386,8 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
         const before = settled.get(r);
         settled.delete(r);
         if (before !== undefined && r.live() && current && isSlide(current) && staticLayoutOn()
-          && canSkipHold(before, clock.awake, document.fonts?.status, () => staleWalls().length, layoutReading)) {
-          note('quiet: stable layout after both commit frames, timer skipped');
+          && canSkipHold(before, clock.awake && !movingOnSlide, document.fonts?.status, () => staleWalls().length, layoutReading)) {
+          note(`quiet: stable layout after the commit, timer skipped${movingOnSlide && clock.awake ? ' (the page stands frozen for its moving instrument: its held frames change nothing)' : ''}`);
           return Promise.resolve(false);
         }
         return new Promise<boolean>((ok) => { const c = afterReal(QUIET_HOLD_MS, () => ok(false)); r.onEnd(c); });

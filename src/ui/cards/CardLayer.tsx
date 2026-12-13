@@ -50,7 +50,7 @@ import { useStates, ensureStates } from '../../decks/hp/calc.ts';
 import { mergeStates } from '../charts/baked/view.ts';
 import { inputsIn, wordsStateIndex } from './inputs-in.ts';
 import { flagValue } from '../debug/flags.ts';
-import { NET_MS, HARD_MS, PANE_MS, SETTLE_MS, AHEAD_MS, giveUpAfter } from './arrival.ts';
+import { NET_MS, HARD_MS, PANE_MS, settleHoldMs, AHEAD_MS, giveUpAfter } from './arrival.ts';
 import { arrivalGate, measureWhy, heldText } from './arrival-gate.ts';
 import { tokensOf } from '../text/tokens.ts';
 import { Strip } from '../wallet/Strip.tsx';
@@ -313,7 +313,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const growWhy = ladBusy ? 'ladder' : fitBusy ? 'data fit' : wfitBusy ? 'words fit' : tooTall && pages < (view ? capOf(view) : 1) ? 'pages' : tightens ? 'rows' : surveying ? 'page walk' : '';
   // (and its height has stood still for SETTLE_MS: a row or a readout that mounts in the frame after the first measure, from an effect or a second render, has come by then, so the card is let in at the height it keeps)
   const [, setTick] = useState(0);
-  const settleLeft = needs.reduce((m, n) => { const e = hit(n.slot === 'words' ? wordsKey : dataKey); return e ? Math.max(m, SETTLE_MS - (clock.nowReal() - e.t)) : m; }, 0);
+  const settleLeft = needs.reduce((m, n) => { const e = hit(n.slot === 'words' ? wordsKey : dataKey); return e ? Math.max(m, settleHoldMs() - (clock.nowReal() - e.t)) : m; }, 0);
   useEffect(() => { if (settleLeft <= 0) return; const t = clock.afterReal(() => setTick((k) => k + 1), settleLeft + 1); return () => clock.cancel(t); }, [settleLeft, heights]);   // eslint-disable-line react-hooks/exhaustive-deps
   // (and every chart in a card is drawn once at its box: `open` is how many are not, so a chart never reaches its size while its card slides in; the 320 ms give-up is the net)
   const measured = needs.length > 0 && needs.every((n) => (n.h > 0 && (n.slot === 'data' || hit(wordsKey)?.sig === sig) && (hit(n.slot === 'words' ? wordsKey : dataKey)?.open ?? 0) === 0 && hit(n.slot === 'words' ? wordsKey : dataKey)?.f !== false && settleLeft <= 0) || (plan.docked && n.slot === 'data'));
