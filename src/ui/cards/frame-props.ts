@@ -21,9 +21,16 @@ export function frameProps(current: boolean, live: FrameLive, snap: FrameLive | 
   return current || !snap ? live : snap;
 }
 
-/** The classes of a words card (the panel's name tab, the six ladders' fill), from the visual it was let in with. */
-export function wordsClasses(id: string, visual: string | undefined, tabbed: boolean, tight = false): string | undefined {
-  return [(id === 'check' || id === 'visual') && tabbed ? 'tabbed' : '', id === 'visual' && visual === 'ladders' ? 'fill' : '', id === 'visual' && tight ? 'pz-tight' : ''].filter(Boolean).join(' ') || undefined;
+/** The classes of a words card (the panel's name tab, the six ladders' fill, a tight table's air), from the frame it was let in with.
+ *  It takes the whole frame, so a field of it is never left off the call: `pz-tight` was never written for a table panel
+ *  on any screen because the call stopped at `visual` (found 12 Dec, HVPG 17 at 440 x 736). */
+export function wordsClasses(id: string, frame: Pick<FrameLive, 'visual' | 'tight'>, tabbed: boolean): string | undefined {
+  const panel = id === 'visual';
+  return [
+    (id === 'check' || panel) && tabbed ? 'tabbed' : '',
+    panel && frame.visual === 'ladders' ? 'fill' : '',
+    panel && frame.tight ? 'pz-tight' : '',
+  ].filter(Boolean).join(' ') || undefined;
 }
 
 /** Whether a table panel that still stands past its room after every step sheds its own air (`pz-tight`): on any screen, a table with no more pages to give.

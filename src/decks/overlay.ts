@@ -460,6 +460,8 @@ export const SHORT_PHONE_TITLES: Readonly<Record<string, string>> = {
   'albumin/summary-2': 'What albumin changes: terlipressin and three infusions',
   'treatment/summary-2': 'Effect of each treatment on the gradient: octreotide, terlipressin and TIPS',
   'tips-candidacy/summary-2': 'The indication, liver, heart and brain decide: ascites and the heart',
+  'ncph/path-psvdscore-2': 'When is PSVD only possible, not definite?',
+  'pregnancy/scope-2': 'What does the varix look like on propranolol?',
 };
 /** The table of cuts for this screen: the table above, and on an upright phone the extra ones its height asks for. */
 export const splitPages = (): Readonly<Record<string, number>> => {
