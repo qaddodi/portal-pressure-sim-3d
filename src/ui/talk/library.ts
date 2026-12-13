@@ -9,7 +9,6 @@ import { NO_ROOM, dec, enc, exportName, newId, readMine, writeMine, type Script,
 import { askText, confirmDialog, showLink } from '../deck/dialogs.ts';
 import { parseDeckSource, checkDeck } from '../deck/from2d/deck-source.js';
 import { W } from '../deck/words.ts';
-import { notesWaitHTML } from '../deck/notes-wait.ts';
 import { knownTalk, loadDeck } from '../deck/deck-of.ts';
 import { startTalk, talkMissing } from '../shell/talk.ts';
 import { openPresenterView, canPresenterView } from '../deck/presenter-link.ts';
@@ -114,37 +113,12 @@ export function present(id: string, at = 0): boolean {
   useShell.getState().closeAll();
   return startTalk(id, at);
 }
-/** The notes' tab, opened inside a tap (so it is not blocked) and the talk read into it, with the figures drawn for it (deck/figures), when it is one read on opening. */
-function openNotes(id: string, figures?: ReadonlyMap<string, string>): void {
-  // (the tab opens now, inside the tap; the notes page is its own chunk, read once it is open: it is no part of the first load)
-  const w = window.open('', '_blank');
-  // (the tab waits on the notes' own paper and type: notes-wait.ts)
-  if (w) w.document.write(notesWaitHTML(new URL('./', location.href).href));
-  // (each failure says its own cause and what to do: a talk that is gone, numbers that did not finish, or the notes page that did not load; review 4 Dec E-09)
-  void import('../deck/handout.ts').then((h) => h.openHandout(loadDeck(id), w, figures)).catch((e: unknown) => {
-    try { w?.close(); } catch { /* closed */ }
-    const why = (e as { why?: string } | null)?.why;
-    say(why === 'no-talk' ? W.notFound : why === 'numbers' ? W.notesNumbers : W.notesFailed, 'bad');
-  });
-}
-/** Print notes (owner, 13 Dec 2026: the slides' figures with their labels, drawn on this device; recs.md option A): the app draws each figure first behind a quiet sheet, then Open the notes
- *  opens the tab in that second tap (deck/figures/run.ts). A talk whose figures were drawn this visit opens at once, as before, in one tap. */
-// (the figures a built-in talk drew this visit, by talk id: block id to SVG. In memory only, so a reload, and a new build is always one, draws them again from the build it runs; a script of your
-// own can change, so it is never kept: deck/figures/run.ts keeps only a built-in talk drawn whole)
-const keptFigures = new Map<string, ReadonlyMap<string, string>>();
+/** Print notes (owner, 13 Dec 2026: the slides' figures with their labels, drawn on this device; recs.md option A): one tap opens the notes' own tab (./?notes=<id>), which draws the
+ *  figures and lays out the notes by itself (deck/figures/notes-tab.ts). Nothing more is drawn in this page: two whole apps in one page were too much for an iPhone, which loaded it again
+ *  ("It loaded pictures then loaded the app again", "No notes"). The tab is opened apart from this one (noopener), so the app here is never held by it. */
 export const notes = (id: string): void => {
   if (!knownTalk(id)) { talkMissing(); return; }
-  const kept = keptFigures.get(id);
-  // (13 Dec 2026: the drawn figures are held back, Mohammad: "Print notes doesn't work". The notes open as they did, in this tap, while the cause is found)
-  if (kept || !DRAW_FIGURES) { openNotes(id, kept); return; }
-  // (the sheet's code is its own chunk, read on this tap; the frame inside it is the app at the paper box's size)
-  void import('../deck/figures/run.ts').then((r) => {
-    const keep = (k: string, f: ReadonlyMap<string, string>): void => { keptFigures.set(k, new Map(f)); };
-    const env = { doc: document, win: window, frameUrl: new URL('./', location.href).href, keep };
-    r.drawFigures(loadDeck(id), env, (figures) => openNotes(id, figures), () => say(W.notFound, 'bad'));
-  }).catch(() => say(W.notesFailed, 'bad'));
+  // (inside the tap, so the tab is not blocked. With noopener the browser answers nothing either way, so a blocked tab cannot be told from an opened one: nothing here waits on it)
+  window.open(new URL(`./?notes=${encodeURIComponent(id)}`, location.href).href, '_blank', 'noopener');
 };
-/** Whether Print notes draws the slides' figures first (deck/figures/run.ts). Off while the 13 Dec report is looked into. */
-let DRAW_FIGURES = false;
-export const drawFiguresInNotes = (on: boolean): void => { DRAW_FIGURES = on; };
 export const presenterView = (id: string, at = 0): void => { if (!canPresenterView()) return; const ok = openPresenterView(); if (!ok) say(W.noNotesWindow, 'bad'); present(id, at); };
