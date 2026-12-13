@@ -9,7 +9,7 @@ import { LABEL_NAMES } from './names.copied.ts';
 import { LS, type Vp } from './type.ts';
 import { hvpgSev } from '../../shared/cuts.ts';
 import {
-  tagType, tagSize, numberRows, placePills, type VesselBand, swapOf, tightFor, sumLayout, placeStack, planLeaders, placeClean, sumFlow, easeArrive, SUM_MS,
+  tagType, tagSize, numberRows, placePills, placeNumbered, type VesselBand, swapOf, tightFor, sumLayout, placeStack, planLeaders, placeClean, sumFlow, easeArrive, SUM_MS,
   type Band, type Measure, type Pt, type Reading, type Side, type SumGeom, type TagType, type Tone,
 } from './cath.ts';
 
@@ -202,6 +202,9 @@ export class CathShow {
         rows = numberRows(rows);
         geom = sumLayout(t, rows, rh, inp.measure, tight, plan.swap);
         at.x = Math.max(inp.band.x0 + 12, Math.min(at.x, inp.band.x1 - geom.w - 12));
+        // (with no leaders the stack must not stand on the points it numbers, nor under a card: the place nearest them where what is drawn is clear of both)
+        const clear = placeNumbered(at, geom, [inp.ahead, inp.tip], inp.band, inp.blockers);
+        if (clear) { at.x = clear.x; at.y = clear.y; }
       }
       // (the points in the box's own frame: the box may have moved in for its wider rows)
       const here = (q: Pt): Pt => [q[0] - at.x, q[1] - at.y];
