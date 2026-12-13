@@ -227,7 +227,8 @@ test('compare buttons: each says what it does; a button that switches the patien
   assert.ok(words >= 2, `buttons that bring words (${words})`);
   const shunt = loaded.find((l) => l.id === 'budd-chiari')!.deck.slides.find((s) => s.id === 'shunt')!;
   const [tips, dips] = shunt.controls!.compare!.opts;
-  assert.equal(tips!.how, 'state'); assert.equal(tips!.preset, 'budd-chiari'); assert.equal(tips!.days, 60); assert.deepEqual((tips!.params as { tips: { on: boolean } }).tips, { on: true });
+  assert.equal(tips!.how, 'state'); assert.equal(tips!.preset, 'budd-chiari'); assert.equal(tips!.days, 60);
+  assert.equal((tips!.params as { tips?: unknown }).tips, undefined, 'the failed-TIPS choice draws no stent (debfd1e06)');
   const w = variantWords(shunt, tips!);
   assert.equal(w.title, shunt.title, 'a button never brings a title (owner, 27 Nov, L7)'); assert.match(w.line, /\{pv\}/);
   assert.deepEqual(variantWords(shunt, dips!), { title: shunt.title, line: shunt.line, kicker: shunt.kicker, ...(shunt.site ? { site: shunt.site } : {}) }, 'the slide\'s own button puts the slide\'s words back');
