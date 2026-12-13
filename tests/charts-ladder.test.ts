@@ -106,8 +106,18 @@ test('the data: one run for the deck\'s states, one for the healthy and the rows
   assert.equal(d.rows[1]!.name, 'Second');
   assert.ok(d.healthy);
   assert.equal(asks.length, 2);
-  await ladderData(slide, deck, run as never);
-  assert.equal(asks.length, 3, 'the deck\'s states are kept');
+  assert.equal(await ladderData(slide, deck, run as never), d, 'the same slide asked again in the session is the same worked-out rows, the worker is not asked for the same patients twice');
+  assert.equal(asks.length, 2);
+  await ladderData({ ...slide, of: [deck.slides[0].id] }, deck, run as never);
+  assert.equal(asks.length, 3, 'other rows are another question; the deck\'s states are kept');
+  await ladderData(slide, deck, (async (steps: unknown[]) => { asks.push(steps.length); return steps.map(() => SIN); }) as never);
+  assert.equal(asks.length, 4, 'another run is asked again');
+  const failing = async () => { throw new Error('worker down'); };
+  const sl2 = { id: 'm', of: [{ preset: 'x', name: 'Own' }] };
+  await assert.rejects(ladderData(sl2, deck, failing as never));
+  await assert.rejects(ladderData(sl2, deck, failing as never), /worker down/, 'a failed run is let go: it is asked again, not served as failed');
+  const ok = await ladderData(sl2, deck, run as never);
+  assert.equal(ok.rows.length, 1);
 });
 
 test('every look and width: the strip, the names and the column are sound, words never under 12 px', () => {

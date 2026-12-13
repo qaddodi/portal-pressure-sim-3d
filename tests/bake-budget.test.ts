@@ -11,6 +11,7 @@ import { engineKeyOf } from '../src/ui/charts/baked/key.ts';
 // (the rest of the deploy job besides the bake, from the 6 Dec run of 0e86e581: checkout, caches and setup 15 s, vite, css, hashes and the boot check 15 s, the artifact and the deploy 30 s; doubled)
 const aroundBakeS = 2 * (15 + 15 + 30);
 
+// (13 Dec: the Pages deploy no longer bakes charts, PPS_BAKES_ELSEWHERE; this holds the budget a local branch build still uses, tests/bake-workflow.test.ts the Bake workflow's)
 test('a branch build\'s chart bake, its last deck and the rest of the job fit in the deploy job\'s time with a fifth to spare', () => {
   const yml = readFileSync('.github/workflows/pages.yml', 'utf8');
   const deploy = yml.slice(yml.indexOf('  deploy:'), yml.indexOf('  tests:'));

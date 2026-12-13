@@ -10,8 +10,10 @@
 #
 # Fast on purpose (Plan 50, owner: "from writing code to push to me testing online should be very, very extremely fast"; target about 80 s from push to live):
 #   - node_modules come back from the Actions cache (keyed on package-lock.json): no npm ci on a hit.
-#   - The baked files (charts, skins, welds, organs) come back from the cache too, and each bake skips itself when what it is made from is unchanged (scripts/bake-sig.mjs, the charts' own key).
-#     A push re-bakes only what it touched; the four bakes run at once (scripts/build.mjs).
+#   - The baked files (skins, welds, organs, the menu's patients) come back from the cache too, and each bake skips itself when what it is made from is unchanged (scripts/bake-sig.mjs).
+#     A push re-bakes only what it touched; the bakes run at once (scripts/build.mjs).
+#   - The chart numbers and the question patients are NOT baked here (13 Dec): they are the Bake workflow's (bake.yml). A push cancels the deploy behind it, so a deploy that baked them never finished a deck;
+#     the Bake workflow is never cancelled by a push, and starts a deploy of the branch tip when it has added files.
 #   - No sleep: the artifact is polled for, up to 20 seconds, and the deploy starts the moment it is listed.
 #   - Main is only checked out (and built) once it has an app.
 #
@@ -84,7 +86,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            preview/public/baked
+            preview/public/patients
             preview/public/lobule
             preview/public/anatomy/skins.bin
             preview/public/anatomy/skins.bin.sig
@@ -97,6 +99,16 @@ jobs:
           restore-keys: |
             bakes-${{ github.sha }}-
             bakes-
+      # The chart numbers (public/baked: every deck's file, the notes, the question patients) are made by the Bake workflow (.github/workflows/bake.yml), never here: a push cancels the deploy behind it,
+      # and a deploy that baked them was cancelled before its first deck was whole, five times in a row on 13 Dec, so the preview stood on a build with 40 of 49 decks' numbers worked out live in the page
+      # (15 to 25 s a slide). Bake runs are not cancelled by pushes, save their files whole and start a deploy when they land. This only restores the newest of them (the key is never saved from here).
+      - name: Restore the chart numbers and question patients (the Bake workflow's)
+        uses: actions/cache/restore@v4
+        with:
+          path: preview/public/baked
+          key: enginebakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            enginebakes-
       - name: Install packages (only without a cached node_modules)
         if: steps.modules.outputs.cache-hit != 'true'
         working-directory: preview
@@ -110,12 +122,14 @@ jobs:
       # (path + size + modified time of every bake output, before and after the build: the bake cache is saved only when they differ, not on every run)
       - name: Fingerprint the baked files before the build
         id: bakes_before
-        run: echo "fp=$(find preview/public/baked preview/public/lobule preview/public/anatomy/skins.bin preview/public/anatomy/skins.bin.sig preview/public/anatomy/circuit-skins.bin preview/public/anatomy/circuit-skins.bin.sig preview/public/anatomy/organs-baked.bin preview/public/anatomy/organs-baked.bin.sig -type f -printf '%p %s %T@\n' 2>/dev/null | sort | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+        run: echo "fp=$(find preview/public/patients preview/public/lobule preview/public/anatomy/skins.bin preview/public/anatomy/skins.bin.sig preview/public/anatomy/circuit-skins.bin preview/public/anatomy/circuit-skins.bin.sig preview/public/anatomy/organs-baked.bin preview/public/anatomy/organs-baked.bin.sig -type f -printf '%p %s %T@\n' 2>/dev/null | sort | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Build the preview (integration branch) into site/preview
         working-directory: preview
         env:
           VITE_CHANNEL: preview
           VITE_FEEDBACK_EMAIL: ${{ secrets.FEEDBACK_EMAIL }}
+          # (the chart numbers and the question patients are the Bake workflow's: scripts/bake-budget.mjs BAKES_ELSEWHERE)
+          PPS_BAKES_ELSEWHERE: '1'
         run: |
           VITE_BUILD="claude/project-thread-ge1swr@$(git rev-parse --short=8 HEAD)" npm run build
           mkdir -p ../site
@@ -124,13 +138,13 @@ jobs:
       - name: Fingerprint the baked files after the build
         id: bakes_after
         if: always()
-        run: echo "fp=$(find preview/public/baked preview/public/lobule preview/public/anatomy/skins.bin preview/public/anatomy/skins.bin.sig preview/public/anatomy/circuit-skins.bin preview/public/anatomy/circuit-skins.bin.sig preview/public/anatomy/organs-baked.bin preview/public/anatomy/organs-baked.bin.sig -type f -printf '%p %s %T@\n' 2>/dev/null | sort | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+        run: echo "fp=$(find preview/public/patients preview/public/lobule preview/public/anatomy/skins.bin preview/public/anatomy/skins.bin.sig preview/public/anatomy/circuit-skins.bin preview/public/anatomy/circuit-skins.bin.sig preview/public/anatomy/organs-baked.bin preview/public/anatomy/organs-baked.bin.sig -type f -printf '%p %s %T@\n' 2>/dev/null | sort | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Save the baked files
         if: always() && steps.bakes_after.outputs.fp != steps.bakes_before.outputs.fp
         uses: actions/cache/save@v4
         with:
           path: |
-            preview/public/baked
+            preview/public/patients
             preview/public/lobule
             preview/public/anatomy/skins.bin
             preview/public/anatomy/skins.bin.sig

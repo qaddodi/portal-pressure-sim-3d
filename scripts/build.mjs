@@ -6,7 +6,7 @@ import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkRoot } from './release-gate.mjs';
 import { bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
-import { BAKE_BUDGET_S } from './bake-budget.mjs';
+import { bakesElsewhere, chartArgsFor, startsArgsFor } from './bake-budget.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const sh = (...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim(); } catch { return ''; } };
@@ -23,11 +23,13 @@ const release = JSON.parse(readFileSync(`${root}package.json`, 'utf8')).version;
 // and the page then does that work live as before; on main (the shipped site) nothing is allowed to fail quietly.
 const onMain = branch === 'main';
 const failed = [];
-const bakeNow = (script) => new Promise((done) => { const c = spawn(process.execPath, [fileURLToPath(new URL(`./${script}`, import.meta.url)), ...(script === 'bake-charts.mjs' ? chartArgs : [])], { cwd: root, stdio: 'inherit' }); c.once('error', () => done(1)); c.once('close', (code) => done(code ?? 1)); });
+const bakeNow = (script) => new Promise((done) => { const c = spawn(process.execPath, [fileURLToPath(new URL(`./${script}`, import.meta.url)), ...(script === 'bake-charts.mjs' ? chartArgs : script === 'bake-starts.mjs' ? startsArgs : [])], { cwd: root, stdio: 'inherit' }); c.once('error', () => done(1)); c.once('close', (code) => done(code ?? 1)); });
 // (the typecheck and the lint, about 8 s together, run beside the bakes: they read the source, the bakes write files)
 const capture = (args) => new Promise((done) => { let out = '', err = ''; const c = spawn(process.execPath, args, { cwd: root }); c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { err += d; }); c.once('error', () => done({ status: 1, stdout: out, stderr: err })); c.once('close', (code) => done({ status: code ?? 1, stdout: out, stderr: err })); });
 // (a branch build bakes the charts for at most BAKE_BUDGET_S and leaves the rest to the next build: scripts/bake-budget.mjs; main bakes them all)
-const chartArgs = onMain ? [] : ['--budget', String(BAKE_BUDGET_S)];
+// (on the integration branch's deploy the Bake workflow makes the chart numbers and the question patients, and the deploy takes them from the cache: PPS_BAKES_ELSEWHERE, scripts/bake-budget.mjs)
+const elsewhere = bakesElsewhere({ onMain, env: process.env });
+const chartArgs = chartArgsFor({ onMain, elsewhere }), startsArgs = startsArgsFor({ elsewhere });
 // (no Lobule collagen-times bake since 10 Dec: the strands replaced that atlas and nothing on the page read the file, yet a failed bake could stop a main build; audit 5.1)
 const [weldCode, skinCode, organCode, chartCode, patientsCode, startsCode, tsc, lint] = await Promise.all([...['bake-welds.mjs', 'bake-skins.mjs', 'bake-organs.mjs', 'bake-charts.mjs', 'bake-patients.mjs', 'bake-starts.mjs'].map(bakeNow),
   capture([fileURLToPath(new URL('../node_modules/typescript/lib/tsc.js', import.meta.url)), '--noEmit']), capture([fileURLToPath(new URL('./lint.mjs', import.meta.url))])]);

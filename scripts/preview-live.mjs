@@ -50,13 +50,14 @@ function kick(want) {
   return ok ? `no deploy started for ${want} after ${KICK_AFTER_S} s: started one (workflow_dispatch on ${PREVIEW_BRANCH})` : `no deploy started for ${want}, and starting one failed`;
 }
 
-/** What a live build says it left: its chart numbers for `charts_left` decks ran past the bake's budget (scripts/bake-budget.mjs). Then the next build bakes them, and this starts it. */
+/** What a live build says it left: `charts_left` decks' chart numbers were not in the cache it built from (the Bake workflow, .github/workflows/bake.yml, makes them; scripts/bake-budget.mjs). The Bake
+ *  workflow runs on every push and starts a deploy when it has added files, so this only asks it to run again (a run in progress is never cancelled by it, one waits) and says so. */
 export const chartsLeft = (info) => { const n = Number(info?.['charts_left']); return Number.isFinite(n) && n > 0 ? n : 0; };
 function bakeRest(info) {
   const n = chartsLeft(info);
   if (!n) return null;
-  const ok = gh('api', '-X', 'POST', `repos/${REPO}/actions/workflows/pages.yml/dispatches`, '-f', `ref=${PREVIEW_BRANCH}`) != null;
-  return ok ? `the build left ${n} talk(s)' chart numbers to bake: started the next build (they are worked out live until it lands)` : `the build left ${n} talk(s)' chart numbers to bake, and starting the next build failed`;
+  const ok = gh('api', '-X', 'POST', `repos/${REPO}/actions/workflows/bake.yml/dispatches`, '-f', `ref=${PREVIEW_BRANCH}`) != null;
+  return ok ? `the build left ${n} talk(s)' chart numbers to bake: asked the Bake workflow for them (it starts a deploy when it has added files; until then they are worked out live)` : `the build left ${n} talk(s)' chart numbers to bake, and asking the Bake workflow failed`;
 }
 
 const fetchInfo = (url) => {

@@ -26,10 +26,24 @@ export async function deckStates(deck: CopiedDeck, run: RunSteps): Promise<Finge
 /** The steps for the rows that bring a patient of their own, preceded by the healthy patient. Each starts on a fresh model (a preset starts the patient over). */
 export const extraSteps = (of: readonly OfRow[]): Step[] => [{ preset: 'healthy' }, ...of.map(extraStep).filter((s): s is NonNullable<typeof s> => !!s).map((s) => ({ ...s, restart: true }) as Step)];
 
-/** The slide's rows and the healthy reference. */
-export async function ladderData(slide: { id?: string; of?: readonly OfRow[] }, deck: CopiedDeck, run: RunSteps): Promise<LadderData> {
+const worked = new WeakMap<object, Map<string, { run: RunSteps; of: string; p: Promise<LadderData> }>>();
+/** The slide's rows and the healthy reference. Worked out once for a slide in a session (live, with no baked file): the six rows of Stiffness 17 were seconds of the engine's worker, and the
+ *  card that remounts for the slide's other panel, for a return to the slide, or for the notes asked the worker for the same patients again. The key is the deck, the slide and its `of` rows, and
+ *  the run it was asked of (a test's fake run is its own); a run that failed is let go, so the next ask tries again. */
+export function ladderData(slide: { id?: string; of?: readonly OfRow[] }, deck: CopiedDeck, run: RunSteps): Promise<LadderData> {
   const baked = bakedLadders(slide, deck);
-  if (baked) return baked;
+  if (baked) return Promise.resolve(baked);
+  const of = JSON.stringify(slide.of ?? []), at = slide.id ?? '';
+  let byDeck = worked.get(deck);
+  if (!byDeck) worked.set(deck, (byDeck = new Map()));
+  const kept = byDeck.get(at);
+  if (kept && kept.run === run && kept.of === of) return kept.p;
+  const p = workOut(slide, deck, run);
+  byDeck.set(at, { run, of, p });
+  p.catch(() => { if (byDeck.get(at)?.p === p) byDeck.delete(at); });
+  return p;
+}
+async function workOut(slide: { id?: string; of?: readonly OfRow[] }, deck: CopiedDeck, run: RunSteps): Promise<LadderData> {
   const of = slide.of ?? [];
   const [fps, ex] = await Promise.all([deckStates(deck, run), run(extraSteps(of))]);
   return { rows: rowsOf(of, deck.slides as never, fps as Fp[], ex.slice(1) as Fp[]), healthy: (ex[0] as Fp) ?? null };
