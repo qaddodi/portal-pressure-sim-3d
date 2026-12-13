@@ -20,17 +20,20 @@ import { readBox } from '../../layout-snap.ts';
 import { clock } from '../../../clock/frame.ts';
 import { captureUnified } from './capture-unified.ts';
 import { progressUi } from './capture-progress-ui.ts';
+import { paceUi, paceQuery, type CapturePace } from './capture-pace.ts';
 
 /** The address of the app in a capture frame: the same path with the capture flags (and none of the self-test's). */
 export function captureSrc(pathname: string, search: string, o: {
-  speed: number; pick: string[] | null; decks: string[] | null; what?: CaptureWhat; cases?: string | null; fast?: boolean; method?: 'snapshot';
+  speed: number; pick: string[] | null; decks: string[] | null; what?: CaptureWhat; cases?: string | null; fast?: boolean; method?: 'snapshot'; pace?: CapturePace;
 }): string {
-  const rest = queryWithout(search, ['audit', 'sizes', 'depth', 'parallel', 'speed', 'noglass', 'sequence', 'pick', 'only', 'decks', 'fast', 'method', 'cases', 'slides', 'req']);
+  const rest = queryWithout(search, ['audit', 'sizes', 'depth', 'parallel', 'speed', 'noglass', 'sequence', 'pick', 'only', 'decks', 'fast', 'method', 'panels', 'quiet', 'cases', 'slides', 'req']);
   const what = o.what ?? 'slides', cases = what === 'slides' ? '' : `&cases=${o.cases && /^[\w,-]+$/.test(o.cases) ? o.cases : 'all'}${what === 'both' ? '&slides=1' : ''}`;
   // (cases alone take no slide pick: a pick or a talk list in the address would add the slides)
   const slides = what === 'cases' ? '' : `${o.pick ? `&pick=${packPick(o.pick)}` : ''}${o.decks ? `&decks=${o.decks.join(',')}` : ''}`;
   // (the slides are taken on the snapshot method unless `fast=0`: capture-fast.ts)
-  return `${pathname}?audit=capture&speed=${o.speed}${o.fast === false ? '&fast=0' : o.method === 'snapshot' ? '&method=snapshot' : ''}${slides}${cases}${rest ? `&${rest}` : ''}`;
+  // (the two speed options are the static capture's: the older walk takes neither)
+  const how = o.fast === false ? '&fast=0' : `${o.method === 'snapshot' ? '&method=snapshot' : ''}${o.pace ? paceQuery(o.pace) : ''}`;
+  return `${pathname}?audit=capture&speed=${o.speed}${how}${slides}${cases}${rest ? `&${rest}` : ''}`;
 }
 /** The zip's file name: what, where and when. */
 export const captureZipName = (commit: string, sizes: readonly string[], at: Date): string => {
@@ -68,8 +71,10 @@ export function addCaptureControls(k: OuterKit): void {
   void recover.refresh();
   // (the slides are taken by the static renderer; `&fast=0` is the older walk and `&method=snapshot` the presenter's way in the snapshot host, by address only)
   // (what each size is doing, how far along it is and when the run will end: capture-progress-ui.ts; the form steps aside while a run is going, so the frames have the room)
+  // (the two opt-in speed options: both off unless the address asks; they only speed the static capture, so the older walk and the snapshot method do not show them)
+  const pace = paceUi(doc); pace.show(flagValue('fast') !== '0' && flagValue('method') !== 'snapshot');
   const prog = progressUi(doc), form = [recover.el, what.el, picker.el];
-  wrap.append(prog.el, recover.el, what.el, picker.el, go, stopBtn, deliver.el); bar.append(wrap);
+  wrap.append(prog.el, recover.el, what.el, picker.el, pace.el, go, stopBtn, deliver.el); bar.append(wrap);
 
   /** What a size says while its app loads or starts again: a line under its bar. */
   const say = (id: string, t: string) => { prog.loading(id, t); };
@@ -79,7 +84,7 @@ export function addCaptureControls(k: OuterKit): void {
     const d = FRAME_DEVICES[id]!;
     const box = doc.createElement('div'), frame = doc.createElement('iframe'); box.className = 'ao-wrap'; frame.title = `${d.label} ${d.w}x${d.h}`;
     const method = flagValue('method') === 'snapshot' ? 'snapshot' as const : undefined;
-    const q = { speed, pick: sel.pick, decks: sel.decks, what: sel.what, cases: casesFlag, fast: flagValue('fast') !== '0', method };
+    const q = { speed, pick: sel.pick, decks: sel.decks, what: sel.what, cases: casesFlag, fast: flagValue('fast') !== '0', method, pace: pace.read() };
     frame.src = captureSrc(win.location.pathname, searchNow(), q) + (again ? `&retry=${again}-${new Date().getTime()}` : '');
     box.append(frame); room.append(box); box.style.margin = '0 6px';
     const r = readBox(room), s = fitScale(d.w, d.h, Math.max(1, (r.width - 24 - 12 * (of - 1)) / of), Math.max(1, r.height - 24));
@@ -120,6 +125,7 @@ export function addCaptureControls(k: OuterKit): void {
     if (sel.none && sel.what !== 'cases') { status.textContent = 'Tick at least one talk first.'; return; }
     k.setBusy(true); stop = false; stopAt = -1; deliver.clear(); go.disabled = true;
     for (const f of form) f.hidden = true;
+    pace.aside(true);
     prog.start(ids.map((id) => ({ id, label: `${FRAME_DEVICES[id]!.label} ${FRAME_DEVICES[id]!.w}` })));
     const at = new Date(), enc = new TextEncoder(), notes: string[] = [], speed = k.speed() > 1 ? k.speed() : 20;
     const zipName = captureZipName(commitOf(import.meta.env.VITE_BUILD) || 'local', ids, at);
@@ -176,7 +182,7 @@ export function addCaptureControls(k: OuterKit): void {
     finally {
       k.setBusy(false); go.disabled = false; prog.stop();
       // (the run just made is offered below: a recovery box is for a run nobody has been offered, so it comes back only when there was no offer, and only if storage holds one)
-      what.el.hidden = false; picker.el.hidden = false; recover.el.hidden = true;
+      what.el.hidden = false; picker.el.hidden = false; pace.aside(false); recover.el.hidden = true;
       if (!offered) void recover.refresh();
     }
   }

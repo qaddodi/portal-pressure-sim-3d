@@ -81,6 +81,11 @@ export const slideTargetOf = (it: FastItem, look: string): SlideTarget =>
     ...(it.dock ? { dock: true } : {}), ...(it.edge ? { edge: it.edge } : {}),
   });
 
+export function extraView(views: readonly string[], expandedOnly: boolean): string | undefined {
+  if (views.length !== 2 || (expandedOnly && views[1] === 'tucked')) return undefined;
+  return views[1];
+}
+
 /** The phone's second view of a picture: the same slide and beat with the cards docked, its own output id and its file named for the view (`04-02-the-first-tap-tucked`). */
 export const dockItemOf = (it: FastItem, view: string): FastItem => ({
   ...it, dock: true, view, id: `${it.id.slice(0, 63 - 5)}-dock`, base: `${it.base}-${view}`,
