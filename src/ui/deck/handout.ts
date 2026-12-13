@@ -367,21 +367,22 @@ const keyHTML = (parts: Slide[], fps: (Fp | null)[], fpAt: At): string => (parts
 
 /** The slide's own chart pictures (notes-charts.ts), under the On screen panel: a cut slide's parts carry the first part's card, so each picture prints once. A slide of several
  *  pictures (more than two: the six patients of a ladder) is `many`: its pictures flow on into the next column one by one, each kept whole, rather than holding the block's top together. */
-function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly string[]> | undefined, no = 0): { html: string; many: boolean } {
-  if (!charts) return { html: '', many: false };
+function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly string[]> | undefined, no = 0): { html: string; many: boolean; named: boolean } {
+  if (!charts) return { html: '', many: false, named: false };
   const seen = new Set<string>(), svgs: string[] = [];
   for (const svg of parts.flatMap((s) => charts.get(s.id) ?? [])) { const k = samePicture(svg); if (!seen.has(k)) { seen.add(k); svgs.push(svg); } }
   const many = svgs.length > 2;
-  if (!svgs.length) return { html: '', many };
+  if (!svgs.length) return { html: '', many, named: false };
   // (the chart is a figure of the article too, numbered in the one sequence with the slide's figures, its number under it; a slide of many pictures keeps the number with its last
   // picture, so it never stands alone at the head of a column)
-  const cap = no ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}.</b>${chartName(svgs[0]!)}</p>` : '';
+  // (a chart with no name of its own takes no number: a caption is never "Fig. 8." alone, notes critique 13 Dec, rec 5)
+  const name = chartName(svgs[0]!), cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}.</b>${name}</p>` : '';
   const body = many && cap ? `${svgs.slice(0, -1).join('')}<div class="pic-last">${svgs.at(-1)}${cap}</div>` : `${svgs.join('')}${cap}`;
-  return { html: `<figure class="pic${many ? ' many' : ''}">${body}</figure>`, many };
+  return { html: `<figure class="pic${many ? ' many' : ''}">${body}</figure>`, many, named: !!name };
 }
 
 /** A chart's name for its caption, as a journal's caption opens: the head of the picture's own sentence (its aria-label, from the card's build: "Pressure from gut to heart"), when that head
- *  carries no number (a number printed in a caption would be a second telling of the chart's own; the notes say each thing once) and is short; otherwise nothing, and the number stands alone. */
+ *  carries no number (a number printed in a caption would be a second telling of the chart's own; the notes say each thing once) and is short; otherwise nothing, and the chart takes no number. */
 function chartName(svg: string): string {
   const label = /^<svg [^>]*aria-label="([^"]*)"/.exec(svg)?.[1] ?? '', head = label.split(':')[0]!.trim();
   if (!head || /\d/.test(head) || head.length > 80) return '';
@@ -482,7 +483,7 @@ export function handoutHTML(d: Deck, fps: Fp[] = [], app = '', charts?: Readonly
   const leadAt = blocks.findIndex((b) => b.background.map(forLearner).some(Boolean));
   const marks: BlockMarks[] = blocks.map((b, i) => {
     const fig = figureSvgOf(b, figures) ? ++figN : 0;
-    return { fig, chart: picturesHTML(b.parts, charts).html ? ++figN : 0, lead: i === leadAt };
+    return { fig, chart: picturesHTML(b.parts, charts).named ? ++figN : 0, lead: i === leadAt };
   });
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(d.title)} · ${LEARNER.name.toLowerCase()}</title><style>${fontFaces(fonts)}${CSS}</style></head><body><main>

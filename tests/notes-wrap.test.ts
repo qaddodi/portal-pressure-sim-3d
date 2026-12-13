@@ -491,16 +491,19 @@ test('charts are figures of the article: numbered in one sequence with the figur
   const rows = Array.from({ length: ROWS }, () => 0.8);
   const figures = new Map(asks.map((a) => [a.block, figureSvg({ ...FIG, wrap: { id: `${d.id}-${a.block}`, mask: 'data:image/png;base64,BB', rows } })]));
   // (one chart a slide, and six pictures on the third slide)
-  const named = (i: number): string => (i === 4 ? ' aria-label="Pressure from gut to heart: Intestine 14, Portal vein 10"' : i === 5 ? ' aria-label="Across the lobule, pressure 9.5 mmHg"' : '');
-  const charts = new Map(d.slides.map((sl, i) => [sl.id, i === 2 ? Array.from({ length: 6 }, (_, k) => `<svg data-k="${i}-${k}"></svg>`) : [`<svg data-k="${i}"${named(i)}></svg>`]]));
+  const named = (i: number): string => (i === 4 ? ' aria-label="Pressure from gut to heart: Intestine 14, Portal vein 10"' : i === 5 ? ' aria-label="Across the lobule, pressure 9.5 mmHg"'
+    : i === 0 ? ' aria-label="Hepatic inflow, now"' : i === 2 ? ' aria-label="Six patients"' : '');
+  const charts = new Map(d.slides.map((sl, i) => [sl.id, i === 2 ? Array.from({ length: 6 }, (_, k) => `<svg data-k="${i}-${k}"${k ? '' : named(i)}></svg>`) : [`<svg data-k="${i}"${named(i)}></svg>`]]));
   const html = handoutHTML(d, [], '', charts, figures);
   const every = [...html.matchAll(/<b class="fk-no">Fig\. (\d+)\.<\/b>/g)].map((m) => Number(m[1]));
   assert.ok(every.length > asks.length, 'the charts carry numbers too');
   assert.deepEqual(every, every.map((_, k) => k + 1), 'one sequence, in the order they print');
-  assert.match(html, /<div class="pic-last"><svg data-k="2-5"><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+\.<\/b><\/p><\/div><\/figure>/, 'the number goes with the last of many pictures');
-  assert.match(html, /<svg data-k="0"><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+\.<\/b><\/p><\/figure>/, 'and under a single chart');
+  assert.match(html, /<div class="pic-last"><svg data-k="2-5"><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+\.<\/b> Six patients\.<\/p><\/div><\/figure>/, 'the number goes with the last of many pictures');
+  assert.match(html, /<svg data-k="0"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+\.<\/b> Hepatic inflow, now\.<\/p><\/figure>/, 'and under a single chart');
   assert.match(html, /<svg data-k="4"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+\.<\/b> Pressure from gut to heart\.<\/p>/, 'the caption names the chart, from its own sentence');
-  assert.match(html, /<svg data-k="5"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+\.<\/b><\/p>/, 'never with a number in it: the chart tells its numbers once');
+  // (a chart whose sentence has a number in its head, or no sentence, takes no number at all: a caption is never "Fig. 8." alone, critique rec 5)
+  assert.match(html, /<svg data-k="5"[^>]*><\/svg><\/figure>/, 'never a number alone: a chart with no name of its own takes no caption');
+  assert.doesNotMatch(html, /<b class="fk-no">Fig\. \d+\.<\/b><\/p>/, 'no caption is the number alone');
 });
 
 test('over every talk, a block whose figure was drawn prints it where the plate looks for it: the first thing in the figure, in the top, with its outline', async () => {

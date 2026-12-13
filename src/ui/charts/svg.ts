@@ -40,25 +40,57 @@ function textOf(s: TextShape): string {
   return `${halo}<text${base} fill="${svgColour(s.color)}">${words}</text>`;
 }
 
-/** How much a chart's words are set down on paper, and the least they are set down to, px of the frame (7.5 pt in the narrowest printed column: A4's, 88.5 mm, for a frame 330 px wide, the
- *  smallest word the algorithms print, path-paper.test.ts). */
-export const PAPER_TYPE = 0.78;
-export const PAPER_LEAST_PX = 9.9;
+/** The narrowest column a chart prints in, mm (A4's, its margins and gutter taken off: notes-pages.ts; tests/charts-svg.test.ts holds the two together). A chart's words are sized for it. */
+export const PAPER_COL_MM = 87;
+/** A chart's words on paper, pt at the printed column (notes critique 13 Dec, rec 5; Nature asks 5 to 7 pt at final size): the smaller words of a chart 6.1, the rest 6.5, never above the
+ *  7 pt caption under it. */
+export const PAPER_TEXT_PT = { small: 6.1, large: 6.5 } as const;
+
+/** The journal inks of a chart's named parts on paper (linear 0..1): the dividers that replace a zone's tint, the gridlines, the reference line, the one blue of the data line. */
+const J_RULE: Rgba = [0.851, 0.831, 0.792, 1], J_GRID: Rgba = [0.922, 0.906, 0.875, 1], J_INK3: Rgba = [0.459, 0.443, 0.416, 1], J_DATA: Rgba = [0.15, 0.33, 0.58, 1];
+const J_INK: Rgba = [0.106, 0.102, 0.094, 1];
 
 /**
  * A chart's frame as a journal sets a figure (owner, 13 Dec 2026, on the notes: "Make notes better magazine like ... Need to look professional and beautiful ... Getting better but still not
- * quite"): the card's own frame, with square corners (no rounded bar, panel or box: a card's look, not a figure's) and its words set at a figure's size, never above it and never under
- * PAPER_LEAST_PX (a word already that small keeps its size). Every word keeps its place and its anchor, so a smaller word never meets what its larger one did not. Nothing else moves:
- * the marks, their colours and the numbers are the card's.
+ * quite"; then the notes critique, rec 5, his "Do it"): square corners (no rounded bar, panel or box), and every word at a figure's size, 6.1 pt for the chart's smaller words and 6.5 pt for
+ * the rest in the narrowest printed column (a word already smaller keeps its size). Every word keeps its place and its anchor, so a smaller word never meets what its larger one did not.
+ * A chart that names its parts (a shape's `key`) is drawn in the journal's way too: a zone ('zone') loses its tint and is told by thin dashed dividers and its name in spaced capitals
+ * ('zone-name'); gridlines ('grid') 0.3 pt in a light grey, the axis ('axis') 0.4 pt ink, the data line ('data') 1.2 pt in one blue with no fill under it ('data-fill'), a reference line
+ * ('ref') 0.85 pt dashed grey, a reading on the line ('reading') 6.5 pt 600. Everything else (the marks, their colours and the numbers) is the card's.
  */
 export function journalFrame(f: Frame): Frame {
-  const shapes = (f.shapes as readonly Shape[]).map((s): Shape => {
-    if ((s.k === 'rect' || s.k === 'clip') && s.r) return { ...s, r: 0 };
-    if (s.k !== 'text') return s;
-    const size = Math.min(s.size, Math.max(s.size * PAPER_TYPE, PAPER_LEAST_PX)), k = size / s.size;
-    return k === 1 ? s : { ...s, size, ...(s.halo ? { halo: { ...s.halo, w: s.halo.w * k } } : {}) };
-  });
-  return { ...f, shapes };
+  // (px of the frame to a printed pt: the frame is drawn PAPER_COL_MM wide)
+  const pt = (f.w / ((PAPER_COL_MM * 96) / 25.4)) * (96 / 72);
+  const all = f.shapes as readonly Shape[];
+  const sizes = all.flatMap((s) => (s.k === 'text' ? [s.size] : [])).sort((a, b) => a - b);
+  const mid = sizes.length ? sizes[Math.floor(sizes.length / 2)]! : 0;
+  const pen = (p: Pen, w: number, color: Rgba, dash?: readonly number[]): Pen => ({ ...p, w: w * pt, color, ...(dash ? { dash } : { dash: undefined }) });
+  // (the dividers between the zones: the inner edges of the zone panels, each once)
+  const zones = all.filter((s): s is Extract<Shape, { k: 'rect' }> => s.k === 'rect' && s.key === 'zone');
+  const edges = [...new Set(zones.flatMap((z) => [z.x, z.x + z.w]).map((x) => Math.round(x * 2) / 2))].sort((a, b) => a - b).slice(1, -1);
+  const out: Shape[] = [];
+  for (const s of all) {
+    if (s.k === 'rect' && s.key === 'zone') continue;
+    if (s.k === 'band' && s.key === 'data-fill') continue;
+    if ((s.k === 'rect' || s.k === 'clip') && s.r) { out.push({ ...s, r: 0 }); continue; }
+    if ((s.k === 'line' || s.k === 'path') && s.pen) {
+      if (s.key === 'grid') { out.push({ ...s, pen: pen(s.pen, 0.3, J_GRID) }); continue; }
+      if (s.key === 'axis') { out.push({ ...s, pen: pen(s.pen, 0.4, J_INK) }); continue; }
+      if (s.key === 'data') { out.push({ ...s, pen: pen(s.pen, 1.2, J_DATA) }); continue; }
+      if (s.key === 'ref') { out.push({ ...s, pen: pen(s.pen, 0.85, J_INK3, [2.4 * pt, 1.6 * pt]) }); continue; }
+    }
+    if (s.k !== 'text') { out.push(s); continue; }
+    const want = (s.key === 'reading' ? PAPER_TEXT_PT.large : s.key === 'zone-name' || s.size < mid ? PAPER_TEXT_PT.small : PAPER_TEXT_PT.large) * pt;
+    const size = Math.min(s.size, want), k = size / s.size;
+    const t: TextShape = { ...s, size, ...(s.halo ? { halo: { ...s.halo, w: s.halo.w * k } } : {}) };
+    if (s.key === 'zone-name') Object.assign(t, { upper: true, ls: 0.06, weight: 600, color: J_INK3 });
+    if (s.key === 'reading') t.weight = 600;
+    out.push(t);
+  }
+  // (a zone told by thin dashed dividers across the plot, laid first so everything else is over them)
+  const top = Math.min(...zones.map((z) => z.y)), bottom = Math.max(...zones.map((z) => z.y + z.h));
+  const dividers: Shape[] = edges.map((x) => ({ k: 'line', x1: x, y1: top, x2: x, y2: bottom, pen: { color: J_RULE, w: 0.4 * pt, dash: [1.6 * pt, 1.6 * pt] } }));
+  return { ...f, shapes: [...dividers, ...out] };
 }
 
 /** One frame as an SVG element, its box the frame's own (w by h px); `id` keeps two pictures' clips and gradients apart on one page. */
