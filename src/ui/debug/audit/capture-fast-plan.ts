@@ -3,7 +3,7 @@
 // drives all of it (tests/capture-fast.test.ts).
 import type { AnyTarget, SlideTarget, Stats, Ticket, Verdict } from '../../../debug/snapshot/types.ts';
 import type { Ledger } from '../../../clock/ledger.ts';
-import type { Phase } from './capture-progress.ts';
+import { opOf, OPS, OP_WORDS, type Phase, type Op } from './capture-progress.ts';
 import type { Req } from '../../../debug/snapshot/coordinator.ts';
 import { CHOICE_MAX } from '../../capture/capture-model.ts';
 import { picturesOf, type StopProc } from '../../../debug/snapshot/static/pictures.ts';
@@ -107,6 +107,8 @@ export interface FastRow {
   log: string[];
   /** the control this picture was taken after pressing (a choice picture); absent on a slide's own picture */
   choice?: string;
+  /** what this picture cost to reach: another talk, another slide of the talk, another panel of the slide; absent on a row that never reached the page */
+  op?: Op;
 }
 
 export interface FastApi {
@@ -238,7 +240,7 @@ async function takeChoices<S>(it: FastItem, ticket: Ticket, d: FastDeps<S>, seen
     const nm = plan.names[i]!, ci = choiceItem(it, i, nm), t0 = d.now();
     const row: FastRow = {
       file: ci.base, deck: it.deck, stop: it.stop, beat: it.beat, id: ci.id, status: 'failed', code: '', note: '',
-      prepareMs: 0, drawMs: 0, verifyMs: 0, totalMs: 0, draws: 0, phases: {}, tries: 0, frames: {}, shot: {}, log: [], choice: nm,
+      prepareMs: 0, drawMs: 0, verifyMs: 0, totalMs: 0, draws: 0, phases: {}, tries: 0, frames: {}, shot: {}, log: [], choice: nm, op: 'panel',
     };
     const draws0 = d.api.stats().draws;
     d.meter?.begin();
@@ -361,6 +363,7 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
     row.totalMs = r1(d.now() - t0); row.draws = d.api.stats().draws - draws0;
     row.frames = d.meter?.end() ?? {};
     rows.push(row);
+    row.op = opOf(rows.length > 1 ? rows[rows.length - 2]! : null, row);
     if (later.length && row.status === 'taken') queue.splice(i + 1, 0, ...later);
     d.row?.(row, it, i, queue.length);
     if (held) {
@@ -404,7 +407,7 @@ const SH = (p: string) => (r: FastRow): number | string => r.shot[p] ?? '';
 const NAMED = ['state', 'read', 'masks', 'paint', 'draw', 'readback', 'thumb', 'pre', 'alloc', 'take_other', 'enc_start'];
 export const COLUMNS: readonly { name: string; get: (r: FastRow) => number | string; ms: boolean }[] = [
   { name: 'file', get: (r) => r.file, ms: false }, { name: 'deck', get: (r) => r.deck, ms: false }, { name: 'stop', get: (r) => r.stop, ms: false },
-  { name: 'beat', get: (r) => r.beat, ms: false }, { name: 'choice', get: (r) => r.choice ?? '', ms: false },
+  { name: 'beat', get: (r) => r.beat, ms: false }, { name: 'choice', get: (r) => r.choice ?? '', ms: false }, { name: 'op', get: (r) => r.op ?? '', ms: false },
   { name: 'status', get: (r) => r.status, ms: false }, { name: 'code', get: (r) => r.code, ms: false },
   { name: 'total_ms', get: (r) => r.totalMs, ms: true },
   // the state set up: the request (reset, model, ui, settle, commit, quiet), and the page's own frames in it
@@ -439,6 +442,21 @@ export function timingCsv(rows: readonly FastRow[]): string {
   return [COLUMNS.map((c) => c.name).join(','), ...lines].join('\n') + '\n';
 }
 
+/** What the pictures cost, by what it took to reach them (real ms of each taken picture): one number for all of them mixed a 600 ms talk opening with a 200 ms panel change. */
+export interface OpStat { op: Op; n: number; medianMs: number; p95Ms: number; meanMs: number }
+export function opStats(rows: readonly FastRow[]): OpStat[] {
+  const r1x = (v: number): number => Math.round(v * 10) / 10;
+  return OPS.map((op) => {
+    const t = rows.filter((r) => r.status === 'taken' && r.op === op).map((r) => r.totalMs);
+    return { op, n: t.length, medianMs: r1x(median(t)), p95Ms: r1x(pct(t, 0.95)), meanMs: t.length ? r1x(t.reduce((a, b) => a + b, 0) / t.length) : 0 };
+  });
+}
+/** The lines the README and the timing summary print for them. */
+export function opLines(rows: readonly FastRow[]): string[] {
+  return ['By what the picture cost to reach (taken pictures, real ms):',
+    ...opStats(rows).map((s) => `  ${OP_WORDS[s.op].padEnd(38)} ${s.n ? `${s.n} pictures, median ${s.medianMs} ms, p95 ${s.p95Ms} ms, mean ${s.meanMs} ms` : 'none'}`)];
+}
+
 /** The numbers the README and the report state: counts, and the timed milliseconds per picture taken. */
 export interface TimingSummary { taken: number; skipped: number; failed: number; totalMs: number; medianMs: number; p90Ms: number; meanPrepareMs: number; meanDrawMs: number }
 export function timingSummary(rows: readonly FastRow[]): TimingSummary {
@@ -469,7 +487,8 @@ export function timingSummaryText(rows: readonly FastRow[], run: RunSteps, wallM
     const total = v.reduce((a, b) => a + b, 0);
     out.push(`  ${c.name.padEnd(18)} ${f1(total).padStart(10)} ${f1(total / v.length).padStart(9)} ${f1(median(v)).padStart(9)} ${f1(pct(v, 0.9)).padStart(9)} ${f1(Math.max(...v)).padStart(9)}`);
   }
-  out.push('', 'Reading it: total = setup (reset, model, ui, settle, commit, quiet) + picture (state, GPU draw, read back, card read, masks, paint, thumbnail) + verify.',
+  out.push('', ...opLines(rows), '');
+  out.push('Reading it: total = setup (reset, model, ui, settle, commit, quiet) + picture (state, GPU draw, read back, card read, masks, paint, thumbnail) + verify.',
     'The page\'s frames (engine, tween, camera, tags, label layer and solve) happen inside setup.',
     'encode_ms runs off the main thread while the next slide is reached, so it is not part of total.', '');
   const parts = ['reset_ms', 'model_ms', 'ui_ms', 'settle_ms', 'commit_ms', 'quiet_ms', 'card_read_ms', 'masks_ms', 'paint_ms', 'gpu_draw_ms', 'readback_ms'];

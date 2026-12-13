@@ -67,12 +67,13 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Before pregnancy",
    "site": "sin",
    "title": "What does she need before she conceives?",
-   "line": "Her HVPG is {hvpg} ({fact:csph.hvpg|pill}): clinically significant portal hypertension (CSPH). Baveno VIII (3.15, 8.18) starts propranolol now, so she " +
-     "begins it at this visit and the slides that follow show her on it.",
+   "line": "Her HVPG is {hvpg} ({fact:csph.hvpg|pill}): clinically significant portal hypertension (CSPH). Her last EGD, 3 years ago, is too old to count: arrange an updated EGD at this visit, " +
+     "before she conceives. Baveno VIII (3.15, 8.18) starts propranolol now, so she begins it at this visit and the slides that follow show her on it.",
    "notes": "Women with compensated cirrhosis can carry a pregnancy, but the risks rise with the severity of the liver disease. Preconception counseling includes EGD within the year before conception (AASLD 2024 statement 55), with large varices treated first; her last EGD is older than that, so she counts as unscreened. Of the nonselective beta-blockers, propranolol is the one named for pregnancy (8.18). Her medications are reviewed for safety in pregnancy. For her autoimmune hepatitis, the disease should be in remission for at least a year before conception; azathioprine and corticosteroids continue through pregnancy, because a flare is the greater risk, while mycophenolate is stopped and replaced at least {fact:interval.atleast-6-weeks} before conception because it is teratogenic. That advice comes from autoimmune hepatitis guidance, not from the portal hypertension guidelines this talk cites. For counseling: in 103 Swedish pregnancies in women with cirrhosis, compared with more than 1.3 million without, caesarean delivery was 36% against 16%, preterm delivery 19% against 5% and low birth weight 15% against 3%; severe maternal and fetal events were rare and most ended without complications (Hagström, Hepatol Commun 2018, PMID 30411076).",
    "ask": [
     "What should a woman with cirrhosis and CSPH have before she conceives?",
-    "Counseling on her risks, EGD within the year before conception with large varices treated first, and a nonselective beta-blocker such as propranolol for the CSPH (Baveno VIII 3.15, 8.18)."
+    "An updated EGD at this visit, within the year before conception, with large varices treated first; counseling on her risks; " +
+     "and a nonselective beta-blocker such as propranolol for the CSPH (Baveno VIII 3.15, 8.18)."
    ]
   },
   {
@@ -189,7 +190,8 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Does the second-trimester EGD show an enlarging varix?",
    "cite": "Baveno VIII 8.17",
-   "line": "Without EGD in the year before conception, screen in the second trimester. On propranolol the varix measures {varix}, with red wale marks; press Untreated to see it enlarge.",
+   "line": "If screening was not done in the year before conception, screen early in the second trimester (Baveno VIII 8.17). On propranolol the varix measures " +
+     "{varix}, with red wale marks; press Untreated to see it enlarge.",
    "notes": "AASLD 2024 gives that timing in statements 55 and 56, with the EGD early in the second trimester, and Baveno VIII 8.17, written for vascular liver disease, gives the same. The second trimester follows organogenesis and precedes both the peak in blood volume and labor. Varices can enlarge quickly, so a normal EGD before pregnancy does not settle the question. For medium and large varices AASLD 2024 recommends a nonselective beta-blocker or band ligation in pregnancy, and prefers band ligation when cherry-red spots or red wale marks are present, as here. It notes that few data exist to guide the management of varices in pregnancy.",
    "ask": [
     "Why is the second trimester chosen for screening EGD?",

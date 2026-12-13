@@ -99,7 +99,13 @@ test('the card draws the question and what it says after in the same place, so i
     assert.match(wrong, /Not quite\. No: a falls\./);
     assert.match(wrong, /Back to “A”/);
     assert.match(ok, /Right\. Yes: b raises it\./);
-    assert.doesNotMatch(ok, /Back to/);
+    const seen = (html: string) => html.replace(/<div class="pz-int-said pz-int-sizer"[\s\S]*?<\/div>(?=<div class="pz-int-said pz-int-sizer"|<div class="pz-int-said")/g, '');
+    assert.doesNotMatch(seen(ok), /Back to/, 'a right answer shows no way back');
+    // every answer's words are drawn in the cell, hidden and inert, so the card is measured at the tallest and the answer never grows it (Ten years 2 and 18, Recompensation 7, 12 Dec)
+    const sizers = before.match(/<div class="pz-int-said pz-int-sizer"[^>]*>/g) ?? [];
+    assert.equal(sizers.length, 2, 'one for each of the two answers');
+    for (const t of sizers) assert.match(t, /aria-hidden="true"/);
+    assert.match(before, /pz-int-sizer[\s\S]*Not quite\. No: a falls\.[\s\S]*Right\. Yes: b raises it\./, 'both answers\' words stand in the cell before any is chosen');
     // and it is on the slide's first card in the layer the presenter draws
     const stops = stopsOf(d);
     useUi.getState().setViewport({ w: 1440, h: 900, safe: { top: 0, right: 0, bottom: 0, left: 0 } });

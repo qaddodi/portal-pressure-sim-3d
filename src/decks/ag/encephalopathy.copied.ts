@@ -459,7 +459,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "kicker": "After TIPS",
    "site": "sin",
    "title": "HE persists after the TIPS: what next?",
-   "line": "Six weeks later he has grade 2 HE despite lactulose and rifaximin. A narrower stent lets the PSG rise toward the level the TIPS was placed to treat, and the model’s HE risk falls a little. The bar shows less blood bypassing the liver than on the 8 mm stent, but still most of it.",
+   "line": "Six weeks later he has grade 2 HE despite lactulose and rifaximin. A narrower stent lets the PSG rise toward the level the TIPS was placed to treat, and the model’s HE risk index (0 to 1, not a chance of HE) falls a little. The bar shows less blood bypassing the liver than on the 8 mm stent, but still most of it.",
    "notes": "HE that persists after a TIPS despite lactulose and rifaximin can be treated by reducing the stent diameter, with a smaller stent placed coaxially inside it, or by occluding the stent. If a large spontaneous shunt is also found, embolizing it is another option. Baveno VIII 6.17 allows this as a weak recommendation (spontaneous shunt embolization, or reduction or occlusion of the TIPS).",
    "ask": [
     "What is the downside of reducing the stent diameter?",

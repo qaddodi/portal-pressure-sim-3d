@@ -4,12 +4,14 @@
 import { useUi } from '../../ui-store.ts';
 import { useInteract } from '../../deck/interact-state.ts';
 import { wasRight } from '../../../decks/interact.ts';
-import { normalizeText, type AiExtras, type AnswerRec, type TableRec } from './review-model.ts';
+import { normalizeText, visibleWords, readerWords, type AiExtras, type AnswerRec, type TableRec } from './review-model.ts';
 
 /** Tables read a picture, rows each, cells each: more is cut and says so. */
 const TABLES_MAX = 6, ROWS_MAX = 40, CELL_MAX = 60;
 
-const cellText = (c: Element): string => normalizeText(c.textContent ?? '').slice(0, CELL_MAX);
+// (a cell prints a number and carries a screen-reader span beside it, "10" and "10 mmHg": textContent glues them, "1010 mmHg".
+//  What is seen is the cell's text; a cell that shows none, an arrow, has its reader words)
+const cellText = (c: Element): string => (visibleWords(c) || readerWords(c)).slice(0, CELL_MAX);
 
 /** The question on the slide on show and what was answered, or null when the slide asks nothing. */
 export function answerNow(doc: Document): AnswerRec | null {
@@ -43,14 +45,27 @@ export function tablesNow(doc: Document): TableRec[] {
   return out;
 }
 
-/** The words of the cards on show, each led by its card's name (what the walk's state file has no ticket for). */
+const cardsOnShow = (doc: Document): Element[] => Array.from(doc.querySelectorAll('.dk-card[data-card]:not([data-phase="out"])'));
+
+/** The words of the cards on show as a person sees them, each led by its card's name, in the ticket's own form (`[case] words | [teach] words`). */
 export function cardWordsNow(doc: Document): string {
-  const cards = Array.from(doc.querySelectorAll('.dk-card[data-card]:not([data-phase="out"])'));
-  return cards.map((c) => `[${c.getAttribute('data-card')}] ${normalizeText(c.querySelector('.dk-in')?.textContent ?? '')}`).join(' ');
+  return cardsOnShow(doc).map((c) => `[${c.getAttribute('data-card')}] ${visibleWords(c)}`).join(' | ');
+}
+/** What the cards say only to a screen reader, led by the card's name. */
+export function readerWordsNow(doc: Document): string {
+  return cardsOnShow(doc).map((c) => ({ name: c.getAttribute('data-card'), w: readerWords(c) })).filter((x) => x.w).map((x) => `[${x.name}] ${x.w}`).join(' | ');
+}
+/** The app's own readings for the slide (the model's numbers, as the cards were given them), to two decimals. */
+export function readingsNow(): Record<string, number | null> {
+  const out: Record<string, number | null> = {};
+  for (const [k, v] of Object.entries(useUi.getState().readings)) if (v === null || (typeof v === 'number' && Number.isFinite(v))) out[k] = v === null ? null : Math.round(v * 100) / 100;
+  return out;
 }
 
-/** Everything the AI exports want of the page for one picture. `words`: also the cards' words (the walk). */
-export function aiExtras(doc: Document, words = false): AiExtras {
-  const answer = answerNow(doc), tables = tablesNow(doc);
-  return { ...(words ? { text: cardWordsNow(doc) } : {}), ...(answer ? { answer } : {}), ...(tables.length ? { tables } : {}) };
+/** Everything the AI exports want of the page for one picture. */
+export function aiExtras(doc: Document): AiExtras {
+  const answer = answerNow(doc), tables = tablesNow(doc), reader = readerWordsNow(doc), readings = readingsNow();
+  return {
+    words: cardWordsNow(doc), ...(reader ? { reader } : {}), ...(Object.keys(readings).length ? { readings } : {}), ...(answer ? { answer } : {}), ...(tables.length ? { tables } : {}),
+  };
 }

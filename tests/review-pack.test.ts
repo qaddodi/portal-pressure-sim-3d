@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  recOf, valuesOf, keyOf, jpegSize, lumaGrid, sigDistance, duplicateGroups, compareRuns, sampleSize, pickSample, parseCsv, problemsOf, flagsOf, bytesSig, baseRowOf, normalizeText,
+  visibleWords, readerWords, type TNode, recOf, valuesOf, keyOf, jpegSize, lumaGrid, sigDistance, duplicateGroups, compareRuns, sampleSize, pickSample, parseCsv, problemsOf, flagsOf, bytesSig, baseRowOf, normalizeText,
   CHANGED_MEAN, type StateFile, type Pic, type BaseRow,
 } from '../src/ui/debug/audit/review-model.ts';
 import { memoryBaseline, readBaseline, saveBaseline, MAX_SETS } from '../src/ui/debug/audit/review-baseline.ts';
@@ -42,10 +42,10 @@ test('a record has an id from the file, a key with no words of the title, the ca
   assert.equal(recOf('README.txt', state()), null, 'a top-level file is not a picture\'s state');
 });
 
-test('a slide with two views and a procedure step keeps them in its key; the walk\'s state file reads its words from ai.text', () => {
+test('a slide with two views and a procedure step keeps them in its key; the walk\'s state file reads its words from ai.words', () => {
   const f = { ...state(), card: 'tucked', procedureStep: 3 };
   assert.equal(recOf('mac/01-a/02-01-x-tucked.json', f)!.key, keyOf('mac', 'ten-years', 'encephalopathy', 1, { step: 3, view: 'tucked' }));
-  const walk = state({ ai: { text: '[case]  Hello   world 12 mmHg' } });
+  const walk = state({ ai: { words: '[case]  Hello   world 12 mmHg' } });
   delete walk.snapshot;
   const r = recOf('mac/01-a/02-01-x.json', walk)!;
   assert.equal(r.text, '[case] Hello world 12 mmHg'); assert.equal(r.slideId, 's18', 'no ticket: the slide id falls back to the stop');
@@ -256,8 +256,65 @@ test('a run with no slide state (a promotion set) has no AI exports; the zips ar
 
 test('the capture writes the page\'s extras into its state file, and the delivery offers the buttons', () => {
   assert.match(src('src/ui/debug/audit/capture-fast.ts'), /ai: aiExtras\(document\)/);
-  assert.match(src('src/ui/debug/audit/capture-all.ts'), /ai: aiExtras\(document, true\)/);
+  assert.match(src('src/ui/debug/audit/capture-all.ts'), /ai: aiExtras\(document\)/);
   assert.match(src('src/ui/debug/audit/capture-deliver.ts'), /ai\.offer\(session, zipName, at,/);
   assert.match(src('src/ui/debug/audit/capture-outer.ts'), /partial: stop \|\| !!sel\.pick/);
   assert.equal(bytesSig(Uint8Array.of(1, 2, 3)).startsWith('3-'), true);
+});
+
+// ---- the words as a person sees them (his reviewer, f49e1913: NCPH 14 exported "1010 mmHg", "2.32.3 mmHg") ----
+
+const txt = (v: string): TNode => ({ nodeType: 3, nodeValue: v, childNodes: [] });
+const el = (cls: string, ...kids: TNode[]): TNode => ({ nodeType: 1, nodeValue: null, childNodes: kids, classList: { contains: (c: string) => cls.split(' ').includes(c) }, hasAttribute: (n: string) => n === 'hidden' && cls.includes('is-hidden') });
+/** A table cell as the card draws it: the number, then a screen-reader span that says it with its unit. */
+const cell = (shown: string, said: string): TNode => el('', txt(shown), el('sr-only', txt(said)));
+
+test('a card\'s words leave out the screen-reader spans, so a number is not printed twice; the reader\'s words are kept apart', () => {
+  const card = el('dk-card', el('', txt('Portal pressure')), cell('10', '10 mmHg'), el('', txt('HVPG')), cell('2.3', '2.3 mmHg'), el('', txt('Liver stiffness')), cell('5.0', '5.0 kPa'));
+  assert.equal(visibleWords(card), 'Portal pressure 10 HVPG 2.3 Liver stiffness 5.0');
+  assert.equal(readerWords(card), '10 mmHg 2.3 mmHg 5.0 kPa');
+  // (what the ticket's innerText made of the same card, and what the pattern read from it)
+  assert.equal(valuesOf('Portal pressure 1010 mmHg HVPG 2.32.3 mmHg')[0]!.value, 1010, 'the bug: the words as the ticket read them');
+  assert.deepEqual(valuesOf('Portal pressure 10 mmHg HVPG 2.3 mmHg Liver stiffness 5.0 kPa').map((v) => [v.value, v.unit]), [[10, 'mmHg'], [2.3, 'mmHg'], [5, 'kPa']]);
+  assert.equal(visibleWords(el('', txt('a'), el('is-hidden', txt('closed panel')), txt('b'))), 'a b', 'a hidden element is not seen');
+  assert.equal(visibleWords(el('', el('', txt('10')), el('', txt('mmHg')))), '10 mmHg', 'two cells are two words');
+  assert.equal(readerWords(el('', txt('no reader words here'))), '');
+});
+
+test('a record reads the page\'s own words, keeps the ticket\'s apart when they differ, and carries the app\'s readings', () => {
+  const f = state({ text: 'Portal pressure 1010 mmHg', ai: { words: 'Portal pressure 10 mmHg', reader: '10 mmHg', readings: { ppg: 10, hvpg: 2.3 } } });
+  const r = recOf('mac/01-a/14-01-x.json', f)!;
+  assert.equal(r.text, 'Portal pressure 10 mmHg'); assert.equal(r.rendered, 'Portal pressure 1010 mmHg'); assert.equal(r.reader, '10 mmHg');
+  assert.deepEqual(r.values.map((v) => v.value), [10]); assert.deepEqual(r.readings, { ppg: 10, hvpg: 2.3 });
+  const same = recOf('mac/01-a/14-01-x.json', state({ text: 'Plain 5 mmHg', ai: { words: 'Plain 5 mmHg' } }))!;
+  assert.equal(same.rendered, undefined, 'no copy when the two agree');
+  const older = recOf('mac/01-a/14-01-x.json', state({ text: 'From an older run 7 mmHg' }))!;
+  assert.equal(older.text, 'From an older run 7 mmHg', 'a run without the page\'s words falls back to the ticket\'s');
+  const other = recOf('mac/01-a/14-01-x.json', state({ text: 'x', ai: { words: 'x', readings: { ppg: 11, hvpg: 2.3 } } }))!;
+  assert.notEqual(other.dataHash, recOf('mac/01-a/14-01-x.json', state({ text: 'x', ai: { words: 'x', readings: { ppg: 10, hvpg: 2.3 } } }))!.dataHash, 'a reading that moved is a data change');
+});
+
+test('the packs carry the run\'s section files, so REPORT.md\'s links open', async () => {
+  const s = await run(SLIDES.slice(0, 3));
+  await s.add([{ name: 'sections/01-deck-hvpg.md', data: enc.encode('# hvpg') }, { name: 'manifest.json', data: enc.encode('{}') }]);
+  const out = await makePacks({ names: s.names(), read: (n) => s.read(n), tool, baseline: null, runId: s.id, partial: false });
+  assert.ok(out.review.names.includes('sections/01-deck-hvpg.md') && out.review.names.includes('manifest.json'));
+  assert.equal(await body(out.review, 'sections/01-deck-hvpg.md'), '# hvpg');
+});
+
+test('the page side, run on a stand-in card: the words, the reader words and a table cell come out without the doubled number', async () => {
+  const { cardWordsNow, readerWordsNow, tablesNow, aiExtras } = await import('../src/ui/debug/audit/review-page.ts');
+  type Fake = TNode & { getAttribute(n: string): string | null; querySelectorAll(q: string): Fake[]; querySelector(q: string): Fake | null; closest(q: string): Fake | null; textContent: string };
+  const withApi = (n: TNode, attrs: Record<string, string> = {}, extra: Partial<Fake> = {}): Fake => Object.assign(n, { getAttribute: (k: string) => attrs[k] ?? null, querySelectorAll: () => [], querySelector: () => null, closest: () => null, textContent: '' }, extra) as Fake;
+  const td = (shown: string, said: string): Fake => withApi(cell(shown, said), {}, { querySelectorAll: () => [], textContent: shown + said });
+  const row = (...cells: Fake[]): Fake => withApi(el('', ...cells), {}, { querySelectorAll: (q: string) => (q.includes('th') ? cells : []) });
+  const r1 = row(td('Portal pressure', ''), td('10', '10 mmHg')), r2 = row(td('HVPG', ''), td('2.3', '2.3 mmHg'));
+  const table = withApi(el('', r1, r2), {}, { querySelectorAll: (q: string) => (q === 'tr' ? [r1, r2] : []), closest: () => withApi(el('dk-card'), { 'data-card': 'data' }) });
+  const card = withApi(el('dk-card', txt('Where the pressure falls'), table), { 'data-card': 'data' });
+  const doc = Object.assign(Object.create(null), { querySelectorAll: (q: string) => (q.startsWith('.dk-card[data-card]') ? [card] : q === '.dk-card table' ? [table] : []), querySelector: () => null }) as Document;
+  assert.equal(cardWordsNow(doc), '[data] Where the pressure falls Portal pressure 10 HVPG 2.3');
+  assert.equal(readerWordsNow(doc), '[data] 10 mmHg 2.3 mmHg');
+  const t = tablesNow(doc);
+  assert.deepEqual(t[0]!.rows.map((r) => r.join(' ')), ['Portal pressure 10', 'HVPG 2.3'], 'a cell is what is seen: 10, not 1010');
+  assert.equal(aiExtras(doc).words, '[data] Where the pressure falls Portal pressure 10 HVPG 2.3');
 });

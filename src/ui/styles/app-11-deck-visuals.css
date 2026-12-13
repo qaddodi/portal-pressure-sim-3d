@@ -238,8 +238,13 @@ html .pzc-g .pzb-now { transition: opacity var(--d-small) var(--ease), visibilit
 .pz-case-q { margin-top: .55em; }
 /* the room's part of a slide that asks (decks/interact.ts): the question's controls, and what the card says once the room has committed, drawn in one grid cell so the card never changes size */
 .pz-int { margin-top: .7em; font-size: .62em; }
-.pz-int-stack { display: grid; }
-.pz-int-ask, .pz-int-said { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: .5em; }
+.pz-int-stack { display: grid; grid-template-columns: minmax(0, 1fr); }
+.pz-int-ask, .pz-int-said { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: .5em; min-inline-size: 0; }
+/* (the answer's words and its Back button wrap inside the card: a long Back label stood 88 px past a phone's edge and stretched the cell the words were set in, Ten years 18; the words
+   never under the 12 px floor, which .62em of a 14 px card was not: 8.8 px, Ten years 2) */
+.pz-int-p { font-size: max(var(--t-cap), 1em); max-inline-size: 100%; overflow-wrap: anywhere; }
+.pz-int-said .pz-int-back { height: auto; min-height: var(--hit); max-inline-size: 100%; padding-block: var(--sp-2); white-space: normal; text-align: center; line-height: 1.25; }
+.pz-int-said .pz-int-back .ui-b-w { overflow-wrap: anywhere; }
 .pz-int-ask[inert], .pz-int-said[aria-hidden="true"] { visibility: hidden; }
 .pz-int-opts { justify-content: center; }
 .pz-int-guess { display: flex; flex-direction: column; align-items: center; gap: .3em; width: 100%; }

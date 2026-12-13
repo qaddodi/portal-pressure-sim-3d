@@ -456,7 +456,8 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "TIPS stenosis raises the PSG and slows portal flow",
-   "line": "The PSG exceeds {fact:ppg.exceed-12-mmhg} at about 40% stenosis, and main portal vein velocity drops {fact:velocity.lt-30-cms|pill} at about 50%. At 65% stenosis the PSG is {ppg}.",
+   "line": "In this simulated shunt, the PSG exceeds {fact:ppg.exceed-12-mmhg} at about 40% stenosis, and main portal vein velocity drops " +
+     "{fact:velocity.lt-30-cms|pill} at about 50%. At 65% stenosis the PSG is {ppg}.",
    "notes": "Each point is the same patient with slightly more stenosis, the PSG and mean main portal vein velocity plotted against the degree of stenosis. The PSG line is the post-TIPS target, and the portal vein velocity cut-off is one of the Doppler signs of stenosis. The ring is the 65% stenosis of the preceding slides. The velocities are the model's means. (AASLD 2024; McNaughton and Abu-Yousef 2011.)",
    "ask": [
     "In a patient with a TIPS, ascites recurs and main portal vein velocity has fallen to 25 cm/s. What do you suspect?",
@@ -496,7 +497,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
      "id": "jet",
      "title": "Patent TIPS",
      "note": [
-      "{fact:velocity.range-90-to-190-cms} at each point",
+      "Peak {fact:velocity.range-90-to-190-cms} at each point",
       "Toward the stent"
      ]
     },
@@ -512,8 +513,16 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "Doppler after TIPS",
-   "line": "Stenosis shows as a stent velocity outside {fact:velocity.range-90-to-190-cms}, a main portal vein velocity {fact:velocity.lt-30-cms}, or hepatopetal left portal vein flow.",
-   "notes": "Interpret every TIPS Doppler against the baseline study. In a patent stent all three stent points read within the normal range, the main portal vein velocity is higher than before, and the intrahepatic branches flow toward the stent. A change of {fact:velocity.gt-50-cms} in stent velocity also suggests stenosis. The PV velocity column is the main portal vein.",
+   "line": "Findings that raise suspicion for stenosis: a stent velocity outside {fact:velocity.range-90-to-190-cms}, a main portal vein velocity " +
+     "{fact:velocity.lt-30-cms}, or hepatopetal left portal vein flow. No one sign is reliable alone.",
+   "notes": "Interpret every TIPS Doppler against the baseline study. In a patent stent all three stent points read within the normal range, the main portal vein " +
+     "velocity is higher than before, and the intrahepatic branches flow toward the stent. A change of {fact:velocity.gt-50-cms} in stent velocity also " +
+     "suggests stenosis. The PV velocity column is the main portal vein. The Doppler column draws the stent's velocity over eight seconds of breaths and " +
+     "beats, so its highest beat can pass 190 cm/s: the band judges one peak reading at one point, not the top of a trace. In the stenosed row the trace " +
+     "sits below the patent stent's, as the row's <90 away from the jet says; the jet itself is the reading on the stenosis slide. Doppler is a screen, not " +
+     "a verdict: in a prospective study of 218 paired examinations in 87 patients each Doppler sign had a sensitivity under 58% and a negative predictive " +
+     "value under 73%, so dysfunction cannot be ruled out by Doppler alone (Nicolas, World J Hepatol 2017, PMID 29026464), and abnormal velocities on a " +
+     "covered stent's baseline study predicted later dysfunction poorly (Habibollahi, Ultrasound Q 2020, PMID 31136539).",
    "ask": [
     "Name three Doppler signs of TIPS stenosis.",
     "A stent velocity <90 or {fact:velocity.gt-190-cms} (or a change of {fact:velocity.gt-50-cms}), a main portal vein {fact:velocity.lt-30-cms}, and hepatopetal flow in the intrahepatic branches."
