@@ -20,6 +20,7 @@ import { CONTENT_RESIZED } from './content-resized.ts';
 import { windowsOf, slideWindows, unclipWindows, sinkSpan, revealSpan } from './card-window.ts';
 import { beginSink, beginReveal, finishSink, finishReveal, settle, committed, shiftWords, type GlideHost } from './card-glide.ts';
 import { waitsForCharts, boxOf, noteGrew, freezeOf, tellsLayer, BOX_START, type Frozen } from './box-lock.ts';
+import { dataStepOf } from './frame-props.ts';
 import { floorOf } from './card-fit.ts';
 import { smallestPx } from './text-floor.ts';
 
@@ -315,7 +316,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   // A KEPT data card (keep.ts: the same instrument carried across slides) is not a new card when the slide changes: its signature starts with the words' key (`wordsKey|pages|…`), which changes with every slide.
   // The box is judged afresh only when a step of its own changes (page, ladder step, fit, viewport), never because the words beside it did, so it keeps the height it landed with (Mohammad, 24 Nov: cards never grow
   // as a slide lands). Before, the slide change re-measured it afresh, its room (a chart held to what the new words leave) changed its height, and the card glided to the new one.
-  const stepKey = data ? (remeasure ?? '').slice((remeasure ?? '').indexOf('|') + 1) : remeasure ?? '';
+  const stepKey = data ? dataStepOf(remeasure) : remeasure ?? '';
   const lockKey = `${entry.key}|${Math.round(rect.w)}|${stepKey}`;
   if (go && ready && !gate.current) { gate.current = true; box.current = boxOf(box.current, { t: 'show', key: lockKey }).state; }
   now.current.live = live || gate.current;   // (a card sliding in is on screen: a change of its height glides, it never snaps)

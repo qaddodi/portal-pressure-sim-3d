@@ -64,7 +64,7 @@ import { maxPages, clampPage, nextToMeasure, tallestPage } from './pages.ts';
 import { outgrownOf } from './box-lock.ts';
 import { cardKey, wordsCardKey } from './card-key.ts';
 import { wordsFitOf } from './card-fit.ts';
-import { frameProps, wordsClasses, tightensTable, type FrameLive } from './frame-props.ts';
+import { frameProps, wordsClasses, tightensTable, sigOf, type FrameLive } from './frame-props.ts';
 
 import { clock } from '../../clock/frame.ts';
 /** Whether every font the page asked for is in right now (a measure taken before this is a measure of a fallback font's words). */
@@ -208,7 +208,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const keyRiseNow = keyRiseAt(stops, pos.stop, vp, keyHome);
   const wordsVars = wfitK != null && wfitK < 1 ? { ...ladVars, '--pz-fit': wfitK } : ladVars;
   const wordsLive = keyRiseNow > 0 ? { ...wordsVars, '--key-rise': `${keyRiseNow}px` } : wordsVars;
-  const sig = `${wordsKey}|${pages}|${at}|${vp.w}x${vp.h}|${lad}|${fitK ?? ''}|${tight ? 't' : ''}|${wfitK ?? ''}`;
+  const sig = sigOf({ wordsKey, pages, at, w: vp.w, h: vp.h, lad, fitK, tight, wfitK });
   sigRef.current = sig;
 
   // A kept data card whose new slide needs a taller box than it landed with is replaced like the words' (above).
