@@ -101,11 +101,14 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   note(`request ${r.revision}: ${t.deck}/${t.slide} = stop ${stop}, beat ${wantBeat ?? 'rest'}`);
   // (a second picture of the slide the page stands on, in the static method: the model is where the last pin put it, so it is checked, not put back and waited for again; the settle step
   //  that follows does the still check once. held-slide.ts says why and when)
-  const key = `${t.deck}/${t.slide}/${t.beat}`;
+  const key = `${t.deck}/${t.slide}/${t.beat}/${t.lapse ?? ''}`;
   const frame = live.frame ? { running: live.frame.running, t: live.frame.t } : null;
+  const atSlide = talkOn() && talkId() === deck.id && useUi.getState().pos.stop === stop && (wantBeat === null || useUi.getState().pos.beat === wantBeat);
+  // (a time-lapse slide at its rest: asked to show it where the page stands, which does nothing when it already does;
+  //  when it does something it moves the model, and the pin check puts the model back)
+  const lapseHere = !!t.lapse && staticApplyOn() && atSlide && showLapseView(t.lapse) === t.lapse;
   const whyNot = staticApplyOn() ? keepsModel(held, {
-    key, atSlide: talkOn() && talkId() === deck.id && useUi.getState().pos.stop === stop && (wantBeat === null || useUi.getState().pos.beat === wantBeat),
-    moves: modelMoves(), stale: pinStale(), snap: savedState(), frame, walks: typeof t.step === 'number' || !!t.lapse,
+    key, atSlide, moves: modelMoves(), stale: pinStale(), snap: savedState(), frame, walks: typeof t.step === 'number' || (!!t.lapse && !lapseHere),
   }) : 'not the static method';
   held = null;
   if (!whyNot) {
