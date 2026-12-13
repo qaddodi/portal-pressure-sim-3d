@@ -149,7 +149,10 @@ export function mentionsOf(place: string, text: string): Mention[] {
   for (const m of text.matchAll(MENTION)) {
     const at = m.index ?? 0, sign = m[1] ?? '', whole = m[2]!, frac = m[3] ?? '', unit = m[4]!;
     if (sign) continue;
-    const before = text.slice(Math.max(0, at - 60), at), after = text.slice(at + m[0].length);
+    const after = text.slice(at + m[0].length);
+    // (a tile prints its value twice, "PPG 4.1 4.1 mmHg": the first copy is not a number that ends the name)
+    const twice = new RegExp(`\\b${`${whole}${frac}`.replace('.', '\\.')}\\s+$`);
+    const before = text.slice(Math.max(0, at - 60), at).replace(twice, '');
     if (LIMIT_BEFORE.test(before.trimEnd()) || POINT_BEFORE.test(before) || RANGE_AFTER.test(after) || LIMIT_AFTER.test(after)) continue;
     // the words directly before the number: back to the last mark that ends a thought, or a digit
     // (an earlier quantity in the same run ends the words: "formed 5,060 mL/day, lymph returned 3,760" names "lymph returned", not "day lymph returned")
@@ -175,7 +178,9 @@ export function sameNumber(a: Pick<Mention, 'value' | 'decimals'>, b: Pick<Menti
 export function judgeNumbers(ms: readonly Mention[]): Fault[] {
   const out: Fault[] = [], seen = new Set<string>();
   const add = (a: Mention, b: Mention): void => {
-    const key = [`${a.subject}|${a.shown}`, `${b.subject}|${b.shown}`].sort().join('~');
+    // (a chart's values are one side: a reading that none of them matches is one fault, not one per value)
+    const side = (m: Mention): string => (DATA_PLACE.test(m.place) ? `${m.subject}|${m.place}` : `${m.subject}|${m.shown}`);
+    const key = [side(a), side(b)].sort().join('~');
     if (seen.has(key)) return;
     seen.add(key);
     const named = a.subject === b.subject ? a.subject : `${a.subject} / ${b.subject}`;

@@ -122,6 +122,12 @@ test('Treatment 16 and Carvedilol 6 (13 Dec audit, false alarms): "12 mmHg or le
   assert.equal(judgeNumbers([...say('card teach', 'the HVPG 4.0 mmHg'), ...say('card ladder', 'HVPG 1.0 1.0 mmHg HVPG 10 mmHg')]).length, 1, 'but a value the chart does not print still disagrees');
 });
 
+test('a tile that prints its value twice names it once (Portal pressure as a circuit 2, 13 Dec audit)', () => {
+  const ladder = 'PPG by portal vein flow Portal flow 1.1 1.1 L/min PPG 4.1 4.1 mmHg 0 2 4 6 PPG mmHg 0.6 0.8 1 1.2 1.4 Portal vein flow, L/min PPG 5 mmHg PPG 5 mmHg';
+  assert.equal(judgeNumbers([...say('name on the figure', 'PPG 4.1 mmHg'), ...say('card ladder', ladder)]).length, 0);
+  assert.equal(judgeNumbers([...say('name on the figure', 'PPG 7.7 mmHg'), ...say('card ladder', ladder)]).length, 1, 'a value the chart does not print still disagrees');
+});
+
 test('what a mention is called: the words before the number, fillers and tenses left out, units normalised, thousands read', () => {
   const [m] = say('c', 'Without the stent the PPG is 16.6 mmHg and ...');
   assert.deepEqual([m!.subject, m!.unit, m!.value, m!.decimals], ['stent ppg', 'mmHg', 16.6, 1]);
