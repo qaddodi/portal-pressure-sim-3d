@@ -185,7 +185,8 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     // (the live view is not drawn from here on, not even while the first talk opens: only each picture's own draw)
     clock.setDrawing(false);
     // (what the opening of the run took, by part: it was 5.5 s in the 13 Dec run of 0f1fdb44 with nothing said of where)
-    const warmSaid = items.length ? await api.warm?.([...new Set(items.map((i) => i.deck))], items[0]!.deck, new Set(items.map((i) => `${i.deck}/${i.slideId}`))) : undefined;
+    const pickedSlides = new Set(items.map((i) => `${i.deck}/${i.slideId}`));
+    const warmSaid = items.length ? await api.warm?.([...new Set(items.map((i) => i.deck))], items[0]!.deck, pickedSlides) : undefined;
     if (warmSaid) notes.push(`The run's opening (open_first_talk): ${warmSaid}.`);
     t = lap('open_first_talk', t);
     const slides0 = t;
@@ -197,7 +198,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
       // waits on nothing the talk
       //  could have made ahead, and the time is a line of its own in the run's steps, not a slide's. 13 Dec: Landmark trials 14 took 54.8 s of a run's 98 s waiting for them)
       say(`Preparing ${d.title}: its states and charts…`);
-      const prep = await prepareDeck(d.id, pagePrepare(ui.stop));
+      const prep = await prepareDeck(d.id, pagePrepare(ui.stop, pickedSlides));
       steps.prepare_states = (steps.prepare_states ?? 0) + prep.statesMs; steps.prepare_charts = (steps.prepare_charts ?? 0) + prep.chartsMs;
       prepLines.push(prepareLine(prep));
       const doubt = prepareDoubt(prep);
