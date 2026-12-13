@@ -10,7 +10,7 @@ import { M } from './metrics.ts';
 import { useThumb } from './thumb.ts';
 import { CORNERS, freeSpots } from './credit-spots.copied.js';
 import { layoutOf, margin, isSideways, wideEdge } from '../layout/rules2d.ts';
-import { footCredit, footClear, clipTo, underDock, takesFootBand, topHome } from './credit-foot.ts';
+import { footCredit, footClear, clipTo, underDock, takesFootBand, topHome, drawnWidth } from './credit-foot.ts';
 import { useShell } from './store.ts';
 import { useCase } from '../case/store.ts';
 import { avoidVessel, vesselRect, widestWall } from './credit-avoid.ts';
@@ -121,7 +121,11 @@ export function Credit() {
     function again() { clock.cancel(timer); timer = clock.after(place, 260); }
     const place = () => {
       if (cel.rig.isMoving) { el.classList.add('moving'); again(); return; }   // (the camera is flying: the figure's labels are not where they will stand; look again once it has landed)
-      const vw = innerWidth, vh = innerHeight, h = M.creditFont * M.creditLine, w = el.offsetWidth || 220;
+      // lint-ok layout-read: the credit's own width, read once per layout change as it always was (the read moved here from the line below)
+      const drawn = drawnWidth(el.offsetWidth);
+      // (a credit that is not drawn claims no room on the figure: credit-foot.ts drawnWidth)
+      if (drawn == null) { clock.cancel(hop); shown = false; at0 = null; creditClaim.set(null); return; }
+      const vw = innerWidth, vh = innerHeight, h = M.creditFont * M.creditLine, w = drawn;
       // A talk on a laptop, desktop or a landscape tablet: the credit has the one place, in the screen's foot band under the cards' left edge, the same on every slide, never a hunt for bare figure among labels and table
       // rows that are still moving (Mac, 21 Nov: it sat on figure labels and table rows; the iPhone has its row in the words card's foot for the same reason)
       const lay = layoutOf(vw, vh);
