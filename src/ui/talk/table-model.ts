@@ -4,7 +4,7 @@
 // The cut-offs, the arrows and the colours are table-marks.js, copied verbatim from the 2D app (ui/deck/from2d/); nothing here is a second copy of them.
 import type { TableRowSpec, TableSpec } from '../../decks/schema.ts';
 import { partRowsOf, rowRefs } from '../../decks/overlay.ts';
-import { COLS, CUT, PRESS, TILE, NO_ASC, atShown, dirAbs, dirRel, rateAbs, effOf, fpv, pressDp, headOf, sameHead, tileOf } from '../deck/from2d/table-marks.js';
+import { COLS, CUT, PRESS, TILE, NO_ASC, atShown, dirAbs, dirRel, rateAbs, effOf, neutralChange, fpv, pressDp, headOf, sameHead, tileOf } from '../deck/from2d/table-marks.js';
 import { SAAG_PORTAL, TP_HIGH, saagPortal, tpHigh } from '../../engine/hales/portal/ascites-cuts.js';
 import { absentWord } from '../cuts.ts';
 import { NOT_MEASURABLE } from '../../engine/hales/portal/pressure-cuts.js';
@@ -200,8 +200,11 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
   //  is measured at its tallest and never grows when the numbers arrive.)
   const waiting = rowModels.some((r) => r.cells.some((c) => c.kind === 'pend'));
   const used = new Set<number>(waiting ? [-2, -1, 0, 1, 2] : []);
-  let withEff = waiting && cols.some((k) => k !== 'pvFlow');
-  for (const r of rowModels) for (const c of r.cells) if (c.kind === 'dir') { used.add(c.arrow); withEff ||= !!c.eff; }
+  // (the colours a comparison table's arrows wear are the colours its key names: "Green better" over a table with no green arrow, and a dark arrow nothing explained, were the Day 8 faults
+  //  of the 13 Dec review. While the numbers are not in, the key names every colour a column can wear, the most it can need, so the card never grows when they arrive.)
+  const eff = new Set<string>(waiting && cols.some((k) => k !== 'pvFlow') ? ['good', 'bad'] : []);
+  let neutral = waiting && cols.some((k) => neutralChange(k));
+  for (const r of rowModels) for (const c of r.cells) if (c.kind === 'dir') { used.add(c.arrow); if (c.eff) eff.add(c.eff); else if (rel && c.arrow !== 0) neutral = true; }
   const dir = (n: number) => used.has(n), big = [dir(2) ? '↑↑' : '', dir(-2) ? '↓↓' : ''].filter(Boolean).join(' ');
   const against = perRow ? 'the row named under each' : refTitle;
   const upDown = (up: string, down: string) => [dir(1) ? up : '', dir(-1) ? down : ''].filter(Boolean).join(', ');
@@ -216,7 +219,8 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
     named = true;
     return rel && text.startsWith('•') ? `${t}${steady}` : t;
   });   // (the level dash is a cell's reading too: a legend that did not name it left the "–" in a row undefined)
-  const key = parts.filter(Boolean).join('; ') + (rel && withEff ? '. Green better, red worse' : '');
+  const colours = [eff.has('good') ? 'green better' : '', eff.has('bad') ? 'red worse' : '', eff.size && neutral ? 'plain ink neither better nor worse' : ''].filter(Boolean).join(', ');
+  const key = parts.filter(Boolean).join('; ') + (rel && colours ? `. ${colours[0]!.toUpperCase()}${colours.slice(1)}` : '');
   const legend = [key, rows.some((r) => blank(r).length) ? `○ ${NOT_MEASURABLE.toLowerCase()}` : '', cols.includes('hvpg') && rows.some((r, n) => afterTips(r, 'hvpg', n)) ? `○ ${AFTER_TIPS_LEGEND}` : '', ...unitNotes, spec.foot || '']
     .filter(Boolean).map((x) => x.replace(/\.$/, '')).join('. ') + '.';
   return { cols: colModels, ascCols, rel, rows: rowModels, legend, rowHead: spec.rowHead || 'Level', noteHeads: notes };

@@ -373,6 +373,8 @@ export const atShown = (k, v) => { if (v == null) return v; if (k === 'asc') ret
 // (A portal flow above the fasting range is the gut being fed, not a disease: it keeps neutral ink.)
 export const rateAbs = (k, d) => (k === 'pvFlow' && d > 0 ? null : ({ 1: 'mid', 2: 'hi' })[Math.abs(d)] ?? null);
 // (Neither is a better or worse change: portal flow above the fasting range is the gut being fed, and the abdominal perfusion pressure has no direction a guideline calls good.)
+/** True for a column whose arrow is neither better nor worse (a flow, the pressure product, a stent's readings): it keeps neutral ink, effOf gives it no colour. */
+export const neutralChange = (k) => NEUTRAL_CHANGE.has(k);
 export const effOf = (k, d) => (d === 0 || NEUTRAL_CHANGE.has(k) ? null : (UP_GOOD.has(k) ? d > 0 : d < 0) ? 'good' : 'bad');
 
 // A what-if (a compare button or slider) follows the live model until the readings it shows have held still for

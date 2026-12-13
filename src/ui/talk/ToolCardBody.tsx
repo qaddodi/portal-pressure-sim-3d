@@ -101,6 +101,9 @@ const FRAMED = new Set(['fluid', 'stent']);
 
 type Rec = Record<string, unknown>;
 
+/** Whether the shown state has the patient on carvedilol (a compare button's own params included: params are the state the model is shown in). */
+const onCarvedilol = (params: unknown): boolean => (params as { drugs?: Record<string, unknown> } | null | undefined)?.drugs?.carvedilol === true;
+
 type Fp = Record<string, number | null | undefined>;
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
@@ -145,7 +148,7 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
   const vpw = useUi((x) => x.vp.w), vph = useUi((x) => x.vp.h);
   const room = useToolRoomValue() || undefined;   // (the room the data card leaves this picture, 2D --pz-room: the path card and the plane keep inside it)
   const { copied, cs, st, fp, params, healthy, results, fpOf } = env;
-  const tool = (cs.tool ?? {}) as Rec;
+  const tool = (cs.tool ?? {}) as Rec, onDrug = onCarvedilol(params);
   const kind = slide.visual && (CHART_VISUALS as readonly string[]).includes(slide.visual) ? `visual:${slide.visual}` : String(tool.kind ?? '');
   const forward = useRef(useUi.getState().dir > 0).current;   // (stepped onto from the slide before: a tracing that takes its readings one Next at a time starts at the first)
   // (only the charts of the live model follow its frames: any other kind re-rendered on every frame for nothing, and every fresh object it handed down redrew its chart)
@@ -176,7 +179,8 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
       return sc && scoresUnderCriteria(layoutOf(vpw, vph), isSideways(vpw, vph)) ? <><CriteriaCard tool={tool as never} fp={fp as never} /><ScoresCard facts={sc} albumin={(fp?.salb as number | null | undefined) ?? null} note={false} /></> : <CriteriaCard tool={tool as never} fp={fp as never} />;
     }
     case 'scores': return <ScoresCard facts={(tool.facts as never) ?? {}} albumin={(fp?.salb as number | null | undefined) ?? null} />;
-    case 'path': return <PathCard of={tool.of as string | undefined} patient={(tool.patient as Rec | undefined) ?? null} fp={fp as never} room={room} />;
+    // lint-ok unsafe-cast: the same fingerprint cast the chart cards around it make
+    case 'path': return <PathCard of={tool.of as string | undefined} patient={(tool.patient as Rec | undefined) ?? null} fp={fp as never} room={room} onDrug={onDrug} />;
     case 'profile': return <ProfileCard fp={fp as never} healthy={healthy as never} before={before as never} fromLabel={typeof tool.fromLabel === 'string' ? tool.fromLabel : 'Before'} spans={tool.spans as string[] | undefined} hold={!!cs.hold} blocked={catheterBlocked(cs)} room={room} />;
     case 'curve': case 'course': return <CurveCard tool={tool as never} slide={slideState} fpOf={fpOf as never} id={`${deck.id}/${slide.id}`} room={room} />;
     case 'menu': return <MenuCard rows={Array.isArray(tool.rows) ? (tool.rows as string[]) : null} slide={slideState} id={`${deck.id}/${slide.id}`} />;

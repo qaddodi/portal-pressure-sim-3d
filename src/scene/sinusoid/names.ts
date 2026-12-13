@@ -9,6 +9,9 @@ import { placeFenDisse } from './fen-place.copied.js';
 import { calloutOf } from './legend.ts';
 import { KUP_REACH, bordersHit, circlesHit, structuresOf, toPx } from './structures.ts';
 
+/** The sinusoid's lymph is the liver's own (the lobule's "Hepatic lymph"), not the whole body's lymph formed that the Fluid balance card totals.
+ *  The short form stands only where no clean place holds the full one. */
+export const LYMPH_NAME = 'Hepatic lymph', LYMPH_SHORT = 'Lymph';
 export type NameKey = 'in' | 'out' | 'sin' | 'fen' | 'hsc' | 'disse' | 'lymph' | 'hep' | 'kup' | 'bc' | 'alb';
 
 /** The one line a tap on a name adds (2D: SV_NOTE), and what each name is called in a slide's terms (SV_TARGET: `sinusoid:<target>`). */
@@ -176,8 +179,7 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
     const onBody = (a: NamePlacement, cx: number, cy: number) => circlesHit({ x0: cx - a.w / 2, x1: cx + a.w / 2, y0: cy - a.hh / 2, y1: cy + a.hh / 2 }, K, 2, BODIES).length > 0;
     const planeY = (cx: number, cy: number) => (V ? -(cx - C[0]) / k : (cy - C[1]) / k), planeX = (cx: number, cy: number) => (V ? (cy - C[1]) / k : (cx - C[0]) / k);
     const inPlate = (a: NamePlacement) => !a.end && Math.abs(planeY(a.cx, a.cy)) > g.halfW(planeX(a.cx, a.cy));
-    for (const a of list) {
-      if (!inPlate(a) || !onBody(a, a.cx, a.cy)) continue;
+    const clearSpot = (a: NamePlacement): [number, number] | null => {
       const side = Math.sign(planeY(a.cx, a.cy));
       let best: [number, number] | null = null, bd = Infinity;
       // (first with the whole box in its plate, its near edge off the lining; where the plate is narrower than the name, with the box allowed over the lining)
@@ -191,6 +193,17 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
           const d = Math.hypot(cx - a.cx, cy - a.cy);
           if (d < bd) { bd = d; best = [cx, cy]; }
         }
+      }
+      return best;
+    };
+    for (const a of list) {
+      if (!inPlate(a) || !onBody(a, a.cx, a.cy)) continue;
+      let best = clearSpot(a);
+      // (the liver's lymph says so in full, "Hepatic lymph", as the lobule names it, where a clean place holds that;
+      //  a plate too narrow for it keeps the short "Lymph", as the lobule's short form does)
+      if (!best && a.key === 'lymph' && a.name !== LYMPH_SHORT) {
+        const { w, hh } = meas('lymph', LYMPH_SHORT, a.value);
+        a.name = LYMPH_SHORT; a.w = w; a.hh = hh; best = clearSpot(a);
       }
       if (best) { a.cx = best[0]; a.cy = best[1]; moved.add(a); }
     }
@@ -363,7 +376,7 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
     x = pick(0.08);
     leader(region('disse', 'Space of\nDisse', '', x, midTall(x)), x, disX(x));
     x = pick(0.46);
-    leader(region('lymph', 'Lymph', m.lymphTall, x, midTall(x)), x + 2, disX(x + 2));
+    leader(region('lymph', LYMPH_NAME, m.lymphTall, x, midTall(x)), x + 2, disX(x + 2));
     // the Kupffer cell's name in the plate beside it (the lumen is narrower than its name), a short leader across the lining to its body
     { const kx = g.xk, ky = g.halfW(kx) - 2.5 * clamp(g.halfW(kx) / 5.2, 0.6, 1); leader(region('kup', 'Kupffer\ncell', '', kx, midTall(kx)), kx, ky); }
     // no free place for a seventh name: the canaliculus is named only while a slide points at it, where its name leaves the widest gap in its column, inside the band between the ends' names
@@ -409,7 +422,7 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
   const fp = 16 / k, hsHalf = hs.w / 2 / k, hsx = hs.x, hshalf = half(hs);
   const fenR = (xp: number, dx: number) => region('fen', 'Fenestrae', m.fen, xp + dx, -(g.hepIn(xp) + 1), { side: -1 });
   const disseR = (x: number) => region('disse', 'Space of Disse', '', x, -(g.wallIn(x) + g.disseW(x) * 0.5), { along: true });
-  const lymphR = (x: number) => region('lymph', 'Lymph', m.lymph, x, g.hepIn(x) + 1.2, { side: 1 });
+  const lymphR = (x: number) => region('lymph', LYMPH_NAME, m.lymph, x, g.hepIn(x) + 1.2, { side: 1 });
   const hepR = (x: number) => region('hep', 'Hepatocyte', '', x, g.hepIn(x) + UM.hep * (hepNv < 0.5 ? 0.78 : 0.22));
   let hepNv = 0.5;
   // (the probe regions below are measured only: they are taken back out of the list)

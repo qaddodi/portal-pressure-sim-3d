@@ -334,7 +334,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A man with cirrhosis at his surveillance ultrasound",
    "vignette": "A 61-year-old man with HCV cirrhosis, SVR 3 years ago, presents for his 6-month HCC surveillance ultrasound. His platelet count is 88K.",
-   "line": "He has CSPH, with a portal pressure of {pv}. Slow portal vein flow, especially {fact:flow.lt-15-cms}, raises the risk of PVT, and an elevated INR does not protect.",
+   "line": "He has CSPH, with a portal pressure of {pv} and a portal vein velocity of {pvVel}. Slower flow raises the risk of PVT, especially {fact:flow.lt-15-cms}, and an elevated INR does not protect.",
    "causesHead": "Risk factors for PVT",
    "causes": [
     "Low portal vein velocity",
