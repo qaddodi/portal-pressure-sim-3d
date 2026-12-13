@@ -18,12 +18,14 @@ export interface PathProps {
   tiled?: ReadonlySet<string>;
   /** the room the card has for its picture, px (the rows stand closer when the picture is taller) */
   room?: number;
+  /** the shown state has the patient taking carvedilol: the stopping chart then has no HVPG measured off it (data.ts pathPatient) */
+  onDrug?: boolean;
 }
 
 /** The guideline path card for a slide: a Baveno VIII (or AASLD) flowchart, or a score card, grid or ladder, with the patient's own path lit. A phone or an iPad held upright gets the small map with one reading. */
-export function PathCard({ of = 'first-visit', patient = null, fp = null, tiled, room }: PathProps) {
+export function PathCard({ of = 'first-visit', patient = null, fp = null, tiled, room, onDrug = false }: PathProps) {
   const env = useContext(ChartEnv), app = useUi((s) => s.device), phone = phoneLayout(env?.device ?? app);
-  const p = useMemo(() => pathPatient(of, patient, fp), [of, patient, fp]);
+  const p = useMemo(() => pathPatient(of, patient, fp, onDrug), [of, patient, fp, onDrug]);
   // (the room the card landed with picks its form once; the screen's size, or another algorithm, starts it again)
   const landed = useRef<{ k: string; room: number } | null>(null), vp = useUi((st) => st.vp), lk = `${of}|${phone}|${vp.w}x${vp.h}`;
   if (room && room > 0 && (!landed.current || landed.current.k !== lk)) landed.current = { k: lk, room };

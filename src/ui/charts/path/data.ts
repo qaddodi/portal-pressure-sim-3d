@@ -12,8 +12,11 @@ export function pathFingerprint(m: { lsm?: number | null; ssm?: number | null; s
   return { lsm: m.lsm ?? null, plt: m.spleen?.platelets ?? null, ssm: m.ssm ?? null, hvpg };
 }
 
-/** The patient a slide's tool names (tool.patient) with the model's readings over it. */
-export const pathPatient = (of: string, patient: Record<string, unknown> | null | undefined, fp?: Fingerprint | null) => patientOf(of, patient, fp);
+/** The patient a slide's tool names (tool.patient) with the model's readings over it.
+ *  `onDrug`: the shown state has the patient taking carvedilol. The stopping chart's HVPG is the one measured OFF carvedilol (Baveno VIII 7.16): an HVPG read on the drug is not that
+ *  reading, so on the drug the chart says "not measured" whatever the slide's own fact (Recompensation 8 lit "HVPG >=10 off carvedilol" over the on-drug 9.0, before Off was pressed). */
+export const pathPatient = (of: string, patient: Record<string, unknown> | null | undefined, fp?: Fingerprint | null, onDrug = false) =>
+  patientOf(of, onDrug && of === 'stopcarv' && patient ? { ...patient, hv: 'none' } : patient, fp);
 
 /** Whether this device draws the small map whatever the room (a phone held upright). An iPad held upright and a phone held sideways take the width rule like a Mac:
  *  the whole chart where the card is wide enough for its leaves (owner, 30 Nov 2026, V1 of the path-card variations: docs/approved/path-card.md). */
