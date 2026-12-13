@@ -16,6 +16,7 @@ import { copiedOf } from './copied-of.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { viewAt } from '../../ui/deck/presenter-machine.ts';
 import { lapseStart, playLapse, playsLapse, readyLapse, showLapseEnd, stopLapse } from './lapse.ts';
+import { lapseViewNow, registerLapseShow, type LapseShown, type LapseView } from './lapse-view.ts';
 import { slideLanded, onLanded } from '../../ui/deck/landing.ts';
 import { pushFor, showPushEnd } from './lapse-push.ts';
 import { pushShotOf } from './lapse-cam.ts';
@@ -58,6 +59,9 @@ export function linkStates(deck: Deck): () => void {
   let pushedAt = -1;
   // a time-lapse waits for its slide to land (2D playLapse runs after the move: the camera still, the cards in, a case card lifted) and plays only if that slide is still the one on show
   let waiting: { stop: number; run: () => void } | null = null;
+  // (the capture's rest of a time-lapse slide, lapse-view.ts: which of the two the page shows now)
+  let lapseShown: LapseShown = 'none';
+  const shownNow = (): LapseShown => lapseShown;
   const tryRun = () => {
     const w = waiting;
     if (!w) return;
@@ -69,7 +73,7 @@ export function linkStates(deck: Deck): () => void {
     const { stops, pos } = useUi.getState();
     const stop = stops[pos.stop];
     if (!stop) return;
-    if (pos.stop !== lastStop) { from = lastStop; lastStop = pos.stop; waiting = null; }
+    if (pos.stop !== lastStop) { from = lastStop; lastStop = pos.stop; waiting = null; lapseShown = 'none'; }
     if (pushedAt >= 0 && pos.stop !== pushedAt) { pushedAt = -1; reframe(); }
     const res = useStates.getState().results[deck.id];
     const i = stateIndex(stop.kind, pos.stop, ids.length);
@@ -114,19 +118,26 @@ export function linkStates(deck: Deck): () => void {
       const cs = cs0;
       const key = `${deck.id}/${ids[i]}`, cam = cs && stop.kind === 'slide' ? pushShotOf(cs) : null;
       const lapseFrom = cs && playsLapse(cs, i) ? lapseStart(cs, i, res) : null;
-      if (cs && lapseFrom && !(from > pos.stop)) {
+      // (asked for the days' start, with that state not in yet: not shown; nothing is sent, and it is asked again when the states arrive)
+      const asked = cs && playsLapse(cs, i) ? lapseViewNow() : null;
+      if (asked === 'start' && !lapseFrom) { morphed = null; return; }
+      if (cs && lapseFrom && (asked === 'start' || (asked === null && !(from > pos.stop)))) {
         // a time-lapse: the days play on the live figure from the slide before's state (the camera pushing slowly to where they end), then it eases to this slide's computed end;
         // Next runs what is left of the days out (ui/deck/lapse-next.ts)
         // (the figure eases to where the days start at the press, with the camera; the days themselves begin once the slide has landed)
         const reduce = reduced(), start = lapseFrom, push = cam ? pushFor(cam) : null;
         readyLapse(key, cs);
-        sendEngine({ type: 'morph', snap: start, ms: MORPH_MS });
-        waiting = { stop: pos.stop, run: () => playLapse(key, cs, start, snap, () => {}, reduce, push, true) };
-        if (cam) pushedAt = pos.stop;
-        tryRun();
+        // (the capture's day 0: the figure is put on the start state at once, and the days are never played)
+        sendEngine({ type: 'morph', snap: start, ms: asked ? 0 : MORPH_MS });
+        if (asked) { lapseShown = 'start'; } else {
+          waiting = { stop: pos.stop, run: () => playLapse(key, cs, start, snap, () => {}, reduce, push, true) };
+          if (cam) pushedAt = pos.stop;
+          tryRun();
+        }
       } else {
         stopLapse();
         if (cs?.lapse && typeof cs.days === 'number' && stop.kind === 'slide') showLapseEnd(key, cs);
+        if (asked === 'end') lapseShown = 'end';
         if (cam) { pushedAt = pos.stop; queueMicrotask(() => showPushEnd(cam)); }   // (after the scene's own move to the slide's framing, so the figure goes once, to where the days end)
         // A new patient blends in: the engine eases every colour and value from the old patient's to the new one's over the slide's own time (morphMsFor), nothing darkens
         // and nothing cuts (owner, 24 Nov 2026: no dim on a slide change, case card or not; the 2D app's dip under a wash is gone).
@@ -142,6 +153,16 @@ export function linkStates(deck: Deck): () => void {
     if (!v.scene || v.scene.view === 'body') sceneApi.goToSlide(v.shot, boxes.free);
   });
   sync();
+  // (the capture asks for one of a time-lapse slide's two rests while the slide is up: shown again from its state, the camera back at the slide's own framing for the start)
+  const showView = (want: LapseView): LapseShown => {
+    if (lapseShown === want) return want;
+    morphed = null; lapseShown = 'none';
+    sync();
+    const now = shownNow();
+    if (now === 'start') reframe();
+    return now;
+  };
+  const offShow = registerLapseShow(showView);
   const offUi = useUi.subscribe((s, p) => { if (s.pos !== p.pos || s.stops !== p.stops) sync(); });
   const offStates = useStates.subscribe((s, p) => { if (s.results[deck.id] !== p.results[deck.id]) sync(); });
   const offVariant = useVariant.subscribe((s, p) => { if (s.state !== p.state || s.key !== p.key) sync(); });
@@ -156,5 +177,5 @@ export function linkStates(deck: Deck): () => void {
     liveSig = sig;
     useUi.getState().setReadings({ ...useUi.getState().readings, ...readingsOf(fp, useEngine.getState()) });
   });
-  return () => { setFigurePending(false); setShownFp(null); setLiveSlide(null); offUi(); offStates(); offVariant(); offLanded(); offLive(); waiting = null; stopLapse(); };
+  return () => { offShow(); setFigurePending(false); setShownFp(null); setLiveSlide(null); offUi(); offStates(); offVariant(); offLanded(); offLive(); waiting = null; stopLapse(); };
 }

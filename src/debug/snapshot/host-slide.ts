@@ -19,6 +19,7 @@ import { applyPos } from './static/apply.ts';
 import { tagged, tracePos, guardPos, staleWrites } from './pos-trace.ts';
 import { staticApplyOn } from './static/apply-pos.ts';
 import { MOVING_TOOLS, edgeStopOf } from './targets.ts';
+import { setLapseView, showLapseView } from '../../decks/hp/lapse-view.ts';
 import { SnapshotError, type SlideTarget, type Ticket } from './types.ts';
 import type { Req } from './coordinator.ts';
 import type { Deck, Slide } from '../../decks/schema.ts';
@@ -44,15 +45,30 @@ export async function findSlide(t: SlideTarget): Promise<{ deck: Deck; slide: Sl
   return { deck, slide: s.slide, stop, beats: s.beats };
 }
 
-/** Refuses what cannot be a still: a moving instrument or a time-lapse the figure plays. */
-export async function acceptSlide(t: SlideTarget): Promise<void> {
+/** What a slide has that moves by itself: a moving instrument ('doppler trace'), or days its figure plays ('time-lapse'); '' for a still slide. */
+export async function movingOf(t: SlideTarget): Promise<string> {
+  const { slide } = await findSlide(t);
+  if (!slide) return '';
+  const kind = slide.tool?.kind;
+  if (kind && MOVING_TOOLS.includes(kind)) return `${kind} trace`;
+  if (slide.lapse?.plays) return 'time-lapse';
+  return '';
+}
+
+/** Refuses what cannot be a still. A time-lapse is taken at one of its two rests (`lapse: 'start' | 'end'`, decks/hp/lapse-view.ts: no day is played), so only one asked for without
+ *  it is refused. A moving instrument is refused unless `moving` allows it (the audit's capture, where the model is paused, the instruments draw from the engine's kept record and the page's
+ *  time is frozen for the picture: host.ts `freezeForPicture`). */
+export async function acceptSlide(t: SlideTarget, moving = false): Promise<void> {
   const { slide } = await findSlide(t);
   if (!slide) return;
   const kind = slide.tool?.kind;
-  if (kind && MOVING_TOOLS.includes(kind)) {
+  if (!moving && kind && MOVING_TOOLS.includes(kind)) {
     throw new SnapshotError('unsupported-moving', 'target', `the slide ${t.slide} carries a moving ${kind} trace; no still of it is a true picture (no fixed fixture is defined)`);
   }
-  if (slide.lapse?.plays) throw new SnapshotError('unsupported-moving', 'target', `the slide ${t.slide} plays a time-lapse on the figure; its still would be of one moment of a running course`);
+  if (slide.lapse?.plays && !t.lapse) {
+    throw new SnapshotError('unsupported-moving', 'target', `the slide ${t.slide} plays a time-lapse on the figure: ask for its start or its end (lapse), not one moment of its run`);
+  }
+  if (t.lapse && !slide.lapse?.plays) throw new SnapshotError('bad-lapse', 'target', `the slide ${t.slide} plays no time-lapse, so it has no start or end of one`);
 }
 
 /** The slide's own words and numbers as the cards print them now, one string (the shot's record keeps it, the hidden-answer check reads it). */
@@ -67,6 +83,9 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   const { deck, stop, beats } = await findSlide(t);
   const wantBeat = t.beat === 'rest' ? null : t.beat;
   tracePos(note);
+  // (a time-lapse slide is shown at its start or its end whenever the page moves to it, so its days never begin; put back to the app's own when the request ends)
+  setLapseView(t.lapse ?? null);
+  r.onEnd(() => setLapseView(null));
   note(`request ${r.revision}: ${t.deck}/${t.slide} = stop ${stop}, beat ${wantBeat ?? 'rest'}`);
   if (!talkOn() || talkId() !== deck.id) {
     if (talkOn()) { leaveTalk(); await sleep(300); }
@@ -149,6 +168,14 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
     }
     // (the model's state the procedure left, put back and the page waited for until nothing arrives: the figure stands at the stop, so only the cards, charts and names remain)
     if (r.live()) await land(r);
+  }
+  // (the slide's time-lapse at the rest asked for, when the page arrived at the other or has not shown it yet: the figure and the counter put on it, the page landed again)
+  if (t.lapse && r.live()) {
+    await untilReal(r, () => showLapseView(t.lapse!) === t.lapse, 30000);
+    if (!r.live()) return;
+    if (showLapseView(t.lapse) !== t.lapse) throw new SnapshotError('model-not-ready', 'model', `the slide ${t.slide} would not show its time-lapse ${t.lapse}: its states are not in`);
+    note(`time-lapse: ${t.lapse}`);
+    await land(r);
   }
   if (!r.live()) return;
   const p = ui().pos;

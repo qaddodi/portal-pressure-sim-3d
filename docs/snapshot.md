@@ -58,9 +58,20 @@ means the picture is not written.
 Unknown fields, unknown presets, views, looks, decks, slides, beats, bad ids (no path separators) and duplicate output ids are refused by name before a browser starts
 (`src/debug/snapshot/targets.ts`, `tests/snapshot-targets.test.ts`).
 
-**Not supported, by name.** A slide whose instrument is a moving trace (`vitals`, `trace`, `doppler`, `endo-scope`, `eus-ppg`, `ir`) or whose figure plays a time-lapse is refused with
-`unsupported-moving`. No still of a moving trace is a true picture of it, and no fixed fixture exists to make one honest. Procedures that run timed on the engine are waited for to their
-end (`morph`) and then taken paused.
+**Moving slides (13 Dec).** The runner's page (`npm run snapshot`) still refuses a slide whose instrument is a moving trace (`vitals`, `trace`, `doppler`, `endo-scope`, `eus-ppg`, `ir`) or whose figure plays a
+time-lapse, as `unsupported-moving`. The audit's capture (`?audit` Capture, the `direct` host) takes them both:
+
+- **A time-lapse slide has two rests, and the days are never played.** The target carries `lapse: 'start' | 'end'` (`SlideTarget.lapse`; a slide that plays days is refused without it). `src/decks/hp/lapse-view.ts` is the seam:
+  the host sets the view before the page moves to the slide, and the talk's link (`src/decks/hp/link.ts`, `sync`) then shows that rest instead of what a person's Next would do. `end` is where Back leaves a
+  slide (`showLapseEnd`: the counter at its last word, the figure at the slide's own state); `start` is day 0 (`readyLapse`: the counter and tiles at their first reading, the figure put on the state the days
+  begin from by a morph of no length, the camera at the slide's own framing, no `waiting` days). A slide already up is moved from one to the other by `showLapseView`. The plan (`capture-fast-plan.ts` `lapseStartOf`)
+  takes the plain picture of every beat at `end` and one extra `-start` picture after the slide's first (a picked slide: its last beat, both). Nothing runs on the engine's disease clock, so nothing moves.
+- **A slide with a moving instrument is taken with page time frozen.** The model is paused by the pin as for every slide, so the Doppler, the vital signs and the beat trace draw from the engine's kept record (`feed.backfill`),
+  not from a running trace. From the commit to the end of the picture the host calls `clock.freeze(true)` (`now()` and every frame's time stand still, `dt` and `motionDt` are 0, the clock's own timers are real-time so nothing
+  waits on it) and pauses the running CSS and Web animations; a press or a second pass thaws it, and the end of the request puts everything back. The ticket and the picture's json say `frozen: true`. Under the capture's
+  still mode the Doppler's noise floor keeps one view of its texture (`spectrum-gl.ts`), so two takes have the same grain.
+
+Procedures that run timed on the engine are waited for to their end (`morph`) and then taken paused.
 
 ## Procedure steps (12 Dec)
 
@@ -90,8 +101,8 @@ page flag is not needed, and no second coordinator exists in a capture frame). P
 by the capture's own `drawShot` while the ticket is held, `verify` (no figure draw and no move since), `release`; a picture that fails the check is taken once more. The zip is the walk's: a folder
 a talk, a JPEG and a JSON a picture, contact sheets, `README.txt`, and `timing.csv` (one line a picture: real ms of the whole item, the request, the screen draw, the check, each phase, the
 figure draws). Default on; `&fast=0` (or the "Fast (snapshot method)" box off) is the older walk, which is also what a page that cannot start the host (no figure drawn in 60 s) falls back to,
-said in the README. A phone's slide with two views (upright: `-untucked` and `-tucked`; on its side: `-teaching` and `-instrument`) is taken twice, the second as its own request with `dock: true` on the target (`useUi.setDocked`), and a whole-talk run also takes each talk's title and check stop (a slide target with `edge: 'title'|'check'`, `slide` the same word). Not taken on this method: a slide's choice pictures (until its own change lands), and the slides the tool refuses as no still (`unsupported-moving`,
-`perpetual-motion`, listed as skipped in `timing.csv` and the README). A slide is taken on every beat (a picked slide: its last beat).
+said in the README. A phone's slide with two views (upright: `-untucked` and `-tucked`; on its side: `-teaching` and `-instrument`) is taken twice, the second as its own request with `dock: true` on the target (`useUi.setDocked`), and a whole-talk run also takes each talk's title and check stop (a slide target with `edge: 'title'|'check'`, `slide` the same word). Not taken on this method: a slide's choice pictures (until its own change lands), and the slides the runner refuses as no still (`unsupported-moving`,
+`perpetual-motion`; the audit's capture takes the moving ones, see above). A slide is taken on every beat (a picked slide: its last beat).
 
 **No playback, no live drawing (12 Dec, his rule: "when I'm auditing I don't want anything to render on screen but the audit menu and loading bars").** While the fast capture runs, a
 curtain (`capture-curtain`, `data-capture-skip`) covers the app and only the audit panel shows (in a frame with no panel, one line of status). `createSnapshotApi({ liveDraw: false })` makes the

@@ -15,6 +15,8 @@ export interface FastStop {
   beats: number;
   /** its procedure: the steps and the beat they play on (a picture at the end of each step) */
   proc?: StopProc | null;
+  /** the slide plays days on its figure (a time-lapse): each picture is of the days done, and one more is of day 0 (`lapseStartOf`) */
+  lapse?: boolean;
 }
 export interface FastDeck { id: string; title: string; stops: readonly FastStop[] }
 
@@ -37,6 +39,8 @@ export interface FastItem {
   /** the phone's second view of this slide (the card column slid, or the instrument tucked): taken after the slide's first view, named for it (`view`, capture-model.ts captureViews) */
   dock?: boolean;
   view?: string;
+  /** a time-lapse slide's picture is at one of the days' two rests (decks/hp/lapse-view.ts): `end` the days done (every plain picture of the slide), `start` day 0 (its extra picture, `-start`) */
+  lapse?: 'start' | 'end';
   /** a picture of the slide after this control was pressed (its words): the item is then a child of a slide's picture, taken inside the same held request (takeChoices) */
   choice?: string;
 }
@@ -67,7 +71,7 @@ export function planFast(decks: readonly FastDeck[], pick: ReadonlySet<string> |
           deck: d.id, deckTitle: d.title, stop, beat, beats: s.beats, slideId: s.slideId!, title: `${s.title}${stepWords}`, step, stepsOf: step === null ? 0 : s.proc!.steps,
           n: sub ? `${stop + 1}.${sub + 1}` : `${stop + 1}`,
           base: `${folder(d.id)}/${pad2(stop + 1)}-${pad2(sub + 1)}-${fileSlug(s.title)}${step === null ? '' : `-step-${step + 1}`}`, id: targetId(d.id, stop, beat, step),
-          ...(edge ? { edge } : {}),
+          ...(edge ? { edge } : {}), ...(s.lapse ? { lapse: 'end' as const } : {}),
         });
       });
     });
@@ -78,9 +82,15 @@ export function planFast(decks: readonly FastDeck[], pick: ReadonlySet<string> |
 export const slideTargetOf = (it: FastItem, look: string): SlideTarget =>
   ({
     kind: 'slide', id: it.id, deck: it.deck, slide: it.slideId, beat: it.beat, ...(it.step === null ? {} : { step: it.step }), hides: [], look, chevrons: false,
-    ...(it.dock ? { dock: true } : {}), ...(it.edge ? { edge: it.edge } : {}),
+    ...(it.dock ? { dock: true } : {}), ...(it.edge ? { edge: it.edge } : {}), ...(it.lapse ? { lapse: it.lapse } : {}),
   });
 
+/** The picture of a time-lapse slide at day 0, taken after its picture of the days done: the slide's first picture (`3`, never `3.2`) is the one it follows, so every slide has one start and
+ *  one end whatever its beats, and a picked slide (its last beat only) has both. Null for any other item. */
+export const lapseStartOf = (it: FastItem): FastItem | null =>
+  it.lapse === 'end' && !it.dock && !it.choice && it.step === null && !it.edge && !it.n.includes('.')
+    ? { ...it, lapse: 'start', id: `${it.id.slice(0, 63 - 6)}-start`, base: `${it.base}-start`, n: `${it.n} start`, title: `${it.title}, day 0` }
+    : null;
 export function extraView(views: readonly string[], expandedOnly: boolean): string | undefined {
   if (views.length !== 2 || (expandedOnly && views[1] === 'tucked')) return undefined;
   return views[1];

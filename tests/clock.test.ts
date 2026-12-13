@@ -272,3 +272,23 @@ test('ambient frames keep nothing awake once the asker stops', () => {
   for (let i = 0; i < 4; i++) f.tick();
   assert.equal(f.pending(), 0); assert.equal(c.awake, false);
 });
+
+test('freeze stops page time at one moment: now() and every frame read it, dt and motionDt are 0, and time goes on from there after', () => {
+  const f = fake(), c = createClock(f.env); const seen: { time: number; dt: number; motionDt: number }[] = [];
+  c.on('tween', (i) => { seen.push({ time: i.time, dt: i.dt, motionDt: i.motionDt }); });
+  const h = c.hold('moving');
+  f.tick(); f.tick();
+  c.freeze(true);
+  const at = c.now();
+  assert.equal(c.frozen, true);
+  for (let i = 0; i < 4; i++) f.tick(16);
+  assert.equal(c.now(), at, 'page time stands still while real time goes on');
+  for (const s of seen.slice(-4)) assert.deepEqual(s, { time: at, dt: 0, motionDt: 0 });
+  c.freeze(false);
+  assert.equal(c.frozen, false);
+  assert.ok(Math.abs(c.now() - at) < 1, 'time goes on from the moment it stopped, not from where real time went');
+  f.tick(16);
+  assert.ok(c.now() > at && c.now() - at < 100);
+  assert.ok(seen.at(-1)!.motionDt > 0);
+  h.release();
+});
