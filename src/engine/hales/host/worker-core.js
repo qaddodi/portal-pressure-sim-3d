@@ -25,7 +25,9 @@ const fingerprint = (m, e) => fingerprintOf(m, {
 // The presenter's eased change of patient ('morph'): the live state blended from where it is to a slide's state. Numbers ease
 // (a number only one side has, such as a new thrombus or stenosis, grows from 0); a switch flips halfway; everything else
 // (events, bands, the random state) is the slide's from the start.
-const MORPH_KEYS = ['params', 'V', 'P', 'Q', 'MAPf', 'hr', 'baro', 'habr', 'slow', 'blood', 'iap', 'day', 't'];
+// (The SHOWN frame eases with the state: Pf, Qf, extf and iapf are what a frame's metrics read, and a blend that left them the slide's own showed its end state from the first frame, as the belly's
+// 13 mmHg falling to 6 while the litres were still 6.2: capture critique 13 Dec 2026, Kidney 9. A snapshot without them has no shown frame; the slide's own then stands.)
+const MORPH_KEYS = ['params', 'V', 'P', 'Q', 'Pf', 'Qf', 'extf', 'iapf', 'MAPf', 'hr', 'baro', 'habr', 'slow', 'blood', 'iap', 'day', 't'];
 function mix(a, b, k) {
   if (typeof a === 'number' || typeof b === 'number') {
     if ((typeof a === 'number' || a === undefined) && (typeof b === 'number' || b === undefined)) return (a ?? 0) + ((b ?? 0) - (a ?? 0)) * k;
@@ -40,6 +42,9 @@ function mix(a, b, k) {
 }
 function morphAt(from, to, k) {
   const o = { ...to, ...Object.fromEntries(MORPH_KEYS.map((key) => [key, mix(from[key], to[key], k)])) };   // alloc-rare: runs in the simulation worker (its own thread and heap), not on the page's render thread; only while an eased change of patient (a morph) is under way
+  // (A number only one side has would grow from 0, which a shown pressure must never do: with no shown frame on both sides the slide's own stands.)
+  if (!Number.isFinite(from.iapf) || !Number.isFinite(to.iapf)) o.iapf = to.iapf;
+  if (!(from.Pf?.length === to.Pf?.length && from.Pf?.length > 0)) { o.Pf = to.Pf; o.Qf = to.Qf; o.extf = to.extf; o.iapf = to.iapf; }
   // (A stent's switch is not flipped at the halfway step: its width eases, so the shunt opens and closes with the stent, engine.js stentMix.)
   if (o.params) for (const id of ['tips', 'dips']) { const m = stentMix(from.params?.[id], to.params?.[id], k); if (m) o.params[id] = m; }
   return o;
