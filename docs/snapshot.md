@@ -114,7 +114,7 @@ measured (the cards are the app's own DOM), and one GPU draw per picture plus it
 layer and solve: the clock's ledger hook, `createCostMeter`), and the picture (state record, GPU draw to the finish, read back, the cards' boxes and styles read, pictures loaded, 2D paint, thumbnail,
 encoder). `timing-summary.txt`: the run's own steps (talks read in, host started, first talk opened, slides, files written) and, per step, sum, mean, median, 90th percentile and worst, with
 the five slowest pictures. The encoder and each talk's contact sheet and storage write run behind the next picture (async), not in the loop.
-The encoder is a worker (`capture-encode.ts`, `capture-encode-worker.ts`, 12 Dec): the screen is copied as a bitmap inside the shot's own call and encoded there, because Safari's `toBlob` encodes on the page's
+The encoder is a worker (`src/ui/capture/picture-encode.ts`, `picture-encode-worker.ts`, `picture-encoder.ts`, 12 Dec; Settings > Capture screen uses the same one since 13 Dec): the screen is copied as a bitmap inside the shot's own call and encoded there, because Safari's `toBlob` encodes on the page's
 thread (`enc_start_ms` was a steady 76 to 159 ms a picture on his iPhone run). Until the worker says it is ready, and where a browser has no worker or no OffscreenCanvas encoder, a picture is encoded
 on the page as before; the README says how many went each way.
 In the model phase the direct apply starts the model's pin in the step of the pointer write (`applyPos`'s `written`), so the worker's answer and the frame that confirms it arrive while the page renders the slide;
