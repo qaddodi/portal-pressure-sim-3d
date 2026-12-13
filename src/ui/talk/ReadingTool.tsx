@@ -8,7 +8,7 @@ import { sceneApi } from '../../scene/api.ts';
 import { Monitor, type MonSource } from '../tests/ir/Monitor.tsx';
 import { ChartEnv } from '../charts/Chart.tsx';
 import { monitorFrame, type MonitorState } from '../tests/ir/monitor.ts';
-import { readingPlan, readingAt, type Script } from './reading-plan.ts';
+import { readingPlan, readingAt, readingMoving, type Script } from './reading-plan.ts';
 import { newWave, syncWave } from '../tests/copied/hvpg-clock.copied.js';
 
 type Rec = Record<string, unknown>;
@@ -44,19 +44,26 @@ export function ReadingTool({ procedure, fp, of }: { procedure: unknown; fp: Rec
     if (!script) return;
     for (const k of Object.keys(run.tk)) delete run.tk[k];
     let hold: { release(): void } | null = null, was = false, last = '';
-    const off = clock.on('tween', () => {
+    const read = () => {
       const p = sceneApi.procedure.playing;
       const mine = !!p && script.kinds.includes(p.kind);
       if (mine) {
         if (p.kind === script.kinds[0]) for (let i = 1; i < script.kinds.length; i++) delete run.tk[script.kinds[i]!];
         run.tk[p.kind] = p.t;
-        if (!hold) hold = clock.hold('reading-tool');
-      } else if (hold) { hold.release(); hold = null; }
-      run.set(mine);
-      if (was !== mine) { was = mine; setN((x) => x + 1); }   // (the drawn frame once more where the clock stops, and once at the start)
+      }
+      // The clock is asked for only while the procedure MOVES: a step that has landed on its stop (the player keeps it, `playing` stays set, until Next or Back) draws nothing more, and a
+      // hold kept there woke the whole page every frame at every stop of a measuring procedure (EUS-guided gradient, HVPG 9: four stops of 1.5 s waits in a capture, each "moving: reading-tool").
+      // A run (the Play button) is always moving; a step is moving until its clock lands.
+      const moving = readingMoving(mine, sceneApi.procedure.driven);
+      if (moving) { if (!hold) hold = clock.hold('reading-tool'); } else if (hold) { hold.release(); hold = null; }
+      run.set(moving);
+      if (was !== moving) { was = moving; setN((x) => x + 1); }   // (the drawn frame once more where the clock stops, and once at the start)
       const key = JSON.stringify(run.tk);
-      if (!mine && key !== last) { last = key; setN((x) => x + 1); }
-    }, 0, { name: 'ReadingTool' });
+      if (!moving && key !== last) { last = key; setN((x) => x + 1); }
+    };
+    // (a card that opens on a step already at its stop gets no frame to read it in, so it reads once now)
+    read();
+    const off = clock.on('tween', read, 0, { name: 'ReadingTool' });
     return () => { off(); hold?.release(); };
   }, [script, run]);
   if (!script) return null;
