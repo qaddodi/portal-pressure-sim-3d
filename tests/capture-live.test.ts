@@ -78,3 +78,33 @@ test('a run that ends writes its whole files under the same names, replacing the
   assert.equal(sent.size, 0);
   assert.ok(logText([row(1)]).length > 0);
 });
+
+test('opening a talk, moving to another slide and changing the panel on a slide are told apart, in the files and in the panel', async () => {
+  const { opOf, newTrack, onDetail, opsView, summaryOf } = await import('../src/ui/debug/audit/capture-progress.ts');
+  const { opStats, opLines, timingCsv, timingSummaryText, COLUMNS } = await import('../src/ui/debug/audit/capture-fast-plan.ts');
+  const mk = (deck: string, stop: number, beat: number, ms: number, over: Partial<FastRow> = {}): FastRow => ({ ...row(1), deck, stop, beat, totalMs: ms, file: `${deck}/${stop}-${beat}`, ...over } as FastRow);
+  // (the rule: a first picture, or another talk, is an opening; the same slide again is a panel; another slide of the talk is a move)
+  assert.equal(opOf(null, { deck: 'a', stop: 1 }), 'talk');
+  assert.equal(opOf({ deck: 'a', stop: 1 }, { deck: 'b', stop: 1 }), 'talk');
+  assert.equal(opOf({ deck: 'a', stop: 1 }, { deck: 'a', stop: 2 }), 'slide');
+  assert.equal(opOf({ deck: 'a', stop: 2 }, { deck: 'a', stop: 2 }), 'panel');
+  assert.equal(opOf({ deck: 'a', stop: 2 }, { deck: 'a', stop: 3, choice: 'Show' }), 'panel');
+  const rows = [mk('a', 1, 0, 600), mk('a', 1, 1, 200), mk('a', 2, 0, 400), mk('a', 2, 1, 180), mk('b', 1, 0, 620), mk('b', 2, 0, 390)];
+  const ops = ['talk', 'panel', 'slide', 'panel', 'talk', 'slide'] as const;
+  rows.forEach((r, i) => { r.op = ops[i]!; });
+  const by = Object.fromEntries(opStats(rows).map((s) => [s.op, s]));
+  assert.deepEqual([by.talk!.n, by.talk!.medianMs], [2, 610]);
+  assert.deepEqual([by.slide!.n, by.slide!.medianMs], [2, 395]);
+  assert.deepEqual([by.panel!.n, by.panel!.medianMs], [2, 190]);
+  assert.match(opLines(rows).join('\n'), /Opening another talk +2 pictures, median 610 ms[\s\S]*Moving to another slide +2 pictures, median 395 ms[\s\S]*Changing the panel on the same slide +2 pictures, median 190 ms/);
+  assert.match(timingSummaryText(rows, {}, 3000), /Changing the panel on the same slide/);
+  const csv = timingCsv(rows).trimEnd().split('\n'), col = COLUMNS.findIndex((c) => c.name === 'op');
+  assert.deepEqual(csv.slice(1).map((l) => l.split(',')[col]), [...ops]);
+  // (the progress panel's model gets the same from each slide's event)
+  const t = newTrack('mac', 'Mac', 0);
+  rows.forEach((r, i) => onDetail(t, { kind: 'slide', i, of: 6, deck: r.deck, n: String(r.stop), title: 't', status: 'taken', code: '', tries: 1, ms: r.totalMs, setupMs: 1, pictureMs: 1, op: ops[i]! }));
+  assert.deepEqual(opsView([t]).map((v) => [v.op, v.n, v.medianMs]), [['talk', 2, 610], ['slide', 2, 395], ['panel', 2, 190]]);
+  assert.deepEqual(summaryOf([t], 1000).ops, ['Opening another talk: median 610 ms (2 pictures)', 'Moving to another slide: median 395 ms (2 pictures)', 'Changing the panel on the same slide: median 190 ms (2 pictures)']);
+  // (the live README, which a recovered run keeps, has them too)
+  assert.match(new TextDecoder().decode(liveFiles(state(rows)).find((f) => f.name === 'README.txt')!.data), /Changing the panel on the same slide +2 pictures/);
+});

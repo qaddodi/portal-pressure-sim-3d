@@ -40,8 +40,9 @@ import { setModelBank, modelBank, resetBankCounts } from '../../talk/model-bank.
 import { patients } from '../../talk/deck-model.ts';
 import { setStaticApply } from '../../../debug/snapshot/static/apply-pos.ts';
 import { createShotPools, fixedShotSize } from '../../../debug/snapshot/static/framebuffer.ts';
-import { bytesHash, markIdentical, planFast, runFast, targetId, dockItemOf, lapseStartOf, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
+import { bytesHash, markIdentical, opLines, planFast, runFast, targetId, dockItemOf, extraView, lapseStartOf, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
   type FastDeck, type FastDeps, type FastItem, type FastRow, type RunSteps } from './capture-fast-plan.ts';
+import { paceOfAddress } from './capture-pace.ts';
 import { liveFiles, logText, eventLines, watchPage } from './capture-live.ts';
 import { choicesNow } from './capture-choices.ts';
 import type { Ledger } from '../../../clock/ledger.ts';
@@ -96,6 +97,13 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   const encAt = { ...pictureEncoder.used };
   const ratio = Math.min(devicePixelRatio, 2), pools = useStatic ? createShotPools(fixedShotSize(innerWidth, innerHeight, ratio)) : undefined;
   const direct = flagValue('apply', searchNow()) !== 'walk', bank = flagValue('bank', searchNow()) !== '0';
+  // (the two opt-in speed options: the panel's tick boxes, or the address of a capture frame; both off by default, capture-pace.ts)
+  const pace = ui.pace ?? paceOfAddress(searchNow());
+  const expandedOnly = useStatic && pace.skipTucked;
+  const stableQuiet = useStatic && direct && pace.fastQuiet;
+  const about = [ui.about, expandedOnly && 'Partial review. Tucked views and their choices omitted. Do not use as a full baseline.',
+    stableQuiet && 'Experimental quiet=stable enabled. Compare with a standard run before accepting images.'].filter(Boolean).join(' ');
+  let omitted = 0;
   if (useStatic) { setStaticLayout(true); setStaticApply(direct); setCaptureStill(true); resetBankCounts(); setModelBank(bank); }
   if (!items.length) notes.push('no slide to take: the request named none that these talks have');
 
@@ -104,7 +112,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     import('../../../debug/snapshot/mount.ts'), import('../../../debug/snapshot/host-lib.ts'), import('../../../debug/snapshot/host-press.ts'),
   ]);
   // (the live view is never drawn: the commit only lets the page's frames place the cards and names; the picture's one draw is the capture's own)
-  const api = createSnapshotApi({ liveDraw: false, direct: true });
+  const api = createSnapshotApi({ liveDraw: false, direct: true, stableQuiet });
   const up = await Promise.race([api.ready.then(() => true), new Promise<boolean>((ok) => { clock.afterReal(() => ok(false), READY_MS, 'capture-fast-ready'); })]);
   if (!up) throw new FastUnavailable(`the figure had not drawn after ${READY_MS / 1000} s, so the snapshot host could not start`);
   t = lap('start_host', t);
@@ -141,7 +149,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     const now = clock.nowReal();
     await ui.partial(liveFiles({
       rows: [...rows, ...liveRows], steps, wallMs: now - t0, total: items.length, build, startedWords: `${stampTime(at)} on ${innerWidth}x${innerHeight} at ${devicePixelRatio}x`,
-      writtenWords: stampTime(new Date()), ...(ui.about ? { about: ui.about } : {}), now: at1, decksDone: talksDone, decks: talkCount, events: watch.events,
+      writtenWords: stampTime(new Date()), ...(about ? { about } : {}), now: at1, decksDone: talksDone, decks: talkCount, events: watch.events,
     }));
   };
   const queueSave = (): void => {
@@ -183,14 +191,20 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
         progress: (n, of) => { ui.progress(done + n, items.length + extraSeen + Math.max(0, of - mine.length)); },
         // (the phone's second view of a slide: the same slide and beat with the cards docked, taken as an item of its own right after the first)
         // (a time-lapse slide's day 0 follows its days done, and the phone's second view follows each of them)
-        extra: (it) => { if (it.dock) return []; const v = viewsNow(), start = lapseStartOf(it); return [...(start ? [start] : []), ...(v.length === 2 ? [dockItemOf(it, v[1]!)] : [])]; },
+        extra: (it) => {
+          if (it.dock) return [];
+          const views = viewsNow(), next = extraView(views, expandedOnly), start = lapseStartOf(it);
+          if (!next && views.length === 2) omitted++;
+          return [...(start ? [start] : []), ...(next ? [dockItemOf(it, next)] : [])];
+        },
         phase: (phase, it, i, of) => announce(phase, it, i, of),
         row: (row, it, i, of) => {
           stopPhasePoll();
           liveRows.push(row); at1 = { deck: it.deckTitle, n: it.n, title: it.title };
           if (++sinceSave >= SAVE_EVERY) { sinceSave = 0; queueSave(); }
           ui.detail?.({
-            kind: 'slide', i, of, deck: it.deckTitle, n: it.n, title: it.title, status: row.status, code: row.code, tries: row.tries, ms: row.totalMs, setupMs: row.prepareMs, pictureMs: row.drawMs,
+            kind: 'slide', i, of, deck: it.deckTitle, n: it.n, title: it.title, status: row.status, code: row.code, tries: row.tries,
+            ms: row.totalMs, setupMs: row.prepareMs, pictureMs: row.drawMs, ...(row.op ? { op: row.op } : {}),
           });
         },
         // (every button of the slide's cards pressed after its own picture, in the same held request: choices are a picture each, named for the button; the stress capture takes none)
@@ -283,7 +297,9 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   files.push({ name: 'log.txt', data: enc.encode(logText(rows)) });
   files.push({ name: 'README.txt', data: enc.encode([
     'Portal pressure simulator: slides taken on the snapshot method',
-    ...(ui.about ? [ui.about] : []), `Build: ${build}`, `Made: ${stampTime(at)} on ${innerWidth}x${innerHeight} at ${devicePixelRatio}x; the pictures are ${shape.w}x${shape.h} px`,
+    ...(about ? [about] : []),
+    ...(expandedOnly ? [`Omitted ${omitted} tucked base views, plus any associated choices.`] : []),
+    `Build: ${build}`, `Made: ${stampTime(at)} on ${innerWidth}x${innerHeight} at ${devicePixelRatio}x; the pictures are ${shape.w}x${shape.h} px`,
     countWords(files.filter((f) => f.name.endsWith('.jpg')).length, slidesSeen.size, decksSeen.size) + `${stopped ? ' (stopped early)' : ''}${pick ? ` (picked slides: ${pickWords([...pick])})` : ''}`,
     ...(useStatic ? [
       'Static method settings: one-solve layout on, decorative motion held still, fixed framebuffer, '
@@ -298,7 +314,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     ] : []),
     `Picture encoder: ${pictureEncoder.used.worker - encAt.worker} encoded in a worker, ${pictureEncoder.used.page - encAt.page} on the page `
     + '(the first pictures, before the worker says it is ready, and any the browser would not hand over).',
-    ...warm, ...eventLines(watch.events, rows.length),
+    ...warm, ...opLines(rows), ...eventLines(watch.events, rows.length),
     `Took ${secs} s (real time, the page's own clock run ${SPEED} times faster): ${sum.taken} taken, ${sum.skipped} not taken, ${sum.failed} failed.`,
     `Per picture, real ms: median ${sum.medianMs}, 90th percentile ${sum.p90Ms}; on average ${sum.meanPrepareMs} reaching the slide`,
     `and drawing the figure once, ${sum.meanDrawMs} drawing the screen into the picture.`,
@@ -311,7 +327,9 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     '(what the page vouched for, the link that reopens it, the patient, the look, the lens, the view and the ms of each step).',
     'Each picture was checked after it was drawn: the figure had not drawn again and nothing had moved since the page said it was still.',
     'A picture that failed the check was taken again; one that still failed is named below, with no picture.',
-    'A slide with two views on a phone has two pictures: -untucked and -tucked (upright phone or tablet with an instrument card), or -teaching and -instrument (a phone on its side with both cards).',
+    expandedOnly ? 'Upright panels stay expanded. Sideways slides keep both teaching and instrument views when present.'
+      : 'A slide with two views on a phone has two pictures: -untucked and -tucked (upright phone or tablet with an instrument card), '
+        + 'or -teaching and -instrument (a phone on its side with both cards).',
     'A run of whole talks also takes each talk\'s title stop (\'title\') and check stop (\'check\').',
     'A slide\'s buttons (tabs, toggles, options) each have a picture after the slide\'s own, named -choiceNN-<the button> and taken in the same held page:',
     'the control is pressed, the page waits until the press has reached the slide and the model is paused again, the same checks as the slide\'s own picture are made,',

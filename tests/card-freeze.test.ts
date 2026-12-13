@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { frameProps, wordsClasses, tightensTable, type FrameLive } from '../src/ui/cards/frame-props.ts';
+import { frameProps, wordsClasses, tightensTable, dataStepOf, sigOf, type FrameLive } from '../src/ui/cards/frame-props.ts';
 
 const rd = (p: string) => readFileSync(p, 'utf8');
 const a: FrameLive = { vars: { '--pz-tk': 0.8 } as never, visual: 'table', sig: 'old|1' };
@@ -16,10 +16,10 @@ test('a card leaving draws with the values it was current with, whatever the vie
 });
 
 test('the six ladders\' fill and the name tab come from the visual the card was let in with', () => {
-  assert.equal(wordsClasses('visual', 'ladders', false), 'fill');
-  assert.equal(wordsClasses('visual', 'table', true), 'tabbed');
-  assert.equal(wordsClasses('check', 'ladders', true), 'tabbed', 'a quick check has the tab and never the fill');
-  assert.equal(wordsClasses('teach', 'ladders', true), undefined);
+  assert.equal(wordsClasses('visual', { visual: 'ladders' }, false), 'fill');
+  assert.equal(wordsClasses('visual', { visual: 'table' }, true), 'tabbed');
+  assert.equal(wordsClasses('check', { visual: 'ladders' }, true), 'tabbed', 'a quick check has the tab and never the fill');
+  assert.equal(wordsClasses('teach', { visual: 'ladders' }, true), undefined);
 });
 
 test('CardLayer hands every entry its own snapshot and no raw live values', () => {
@@ -60,9 +60,9 @@ test('the six ladders have one gap between boxes', () => {
 
 // A phone on its side whose table card stood past its room after every step sits its rows closer (hyperdynamic 11, recompensation 14, 23 Nov review).
 test('a tight table card wears pz-tight, and only the visual card', () => {
-  assert.equal(wordsClasses('visual', 'table', false, true), 'pz-tight');
-  assert.equal(wordsClasses('visual', 'table', false), undefined);
-  assert.equal(wordsClasses('teach', 'table', false, true), undefined);
+  assert.equal(wordsClasses('visual', { visual: 'table', tight: true }, false), 'pz-tight');
+  assert.equal(wordsClasses('visual', { visual: 'table' }, false), undefined);
+  assert.equal(wordsClasses('teach', { visual: 'table', tight: true }, false), undefined);
 });
 
 // Treatment 18 at 440 x 736 (audit F-4adb5f): the rows were already close, the table at its 12 px floor, and the panel still stood 3.6 px past its room. A tight panel's own air goes to 8 px between its
@@ -83,4 +83,15 @@ test('a table panel past its room sheds its air on every screen, once, and only 
   assert.equal(tightensTable({ ...at, pages: 1, cap: 2 }), false);
   assert.equal(tightensTable({ ...at, visual: 'plane' }), false);
   assert.match(rd('src/ui/deck-ui.css'), /\.pz\.stack \.pz-panel\.pz-tight \{ gap: var\(--sp-2\); padding-bottom: var\(--sp-3\); \}/);
+});
+
+// NCPH 11 and 12, Pregnancy 5 and 6 (13 Dec, no-GPU run): the kept data card stood 354, then 290, then 347 px as the next part's words fitted, because the words' own fit (`wfitK`) was part of the data card's lock key.
+test('the data card\'s lock key is its own steps: the words\' fit and tightness never change it, its pages, ladder step, fit and screen do', () => {
+  const base = { wordsKey: 'ncph/teach:path-psvdscore', pages: 1, at: 1, w: 440, h: 736, lad: 0, tight: false };
+  const key = (o: Partial<Parameters<typeof sigOf>[0]> = {}) => dataStepOf(sigOf({ ...base, ...o }));
+  assert.equal(key(), key({ wordsKey: 'ncph/teach:path-psvdscore-2' }), 'the next part of a cut slide is the same step');
+  assert.equal(key(), key({ wfitK: 0.93 }), 'the words zooming to their room is a step of the words');
+  assert.equal(key(), key({ tight: true }), 'so is a tight table');
+  for (const o of [{ pages: 2 }, { at: 2 }, { w: 402, h: 874 }, { lad: 1 }, { fitK: 0.9 }] as const) assert.notEqual(key(), key(o), JSON.stringify(o));
+  assert.equal(dataStepOf(undefined), '');
 });

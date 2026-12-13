@@ -91,7 +91,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     donts: 'No factor VIIa, no tranexamic acid, hold anticoagulants, and band before reaching for clips or powder.',
     band: 'Endoscopy within {fact:endoscopy.within-12-hours}, sooner if he will not stabilize. Banding stops the bleeding, but the portal pressure is unchanged.',
     path: 'Banding controlled it. Now the algorithm asks one question: is he high risk for a preemptive TIPS?',
-    tips: 'Child–Pugh C 10 qualifies. A covered TIPS within {fact:tips.window.max}, ideally 24, cuts rebleeding and mortality.',
+    tips: 'Child–Pugh C 10 qualifies. A covered TIPS within {fact:tips.window.max}, ideally 24, cut rebleeding and mortality in the trial\'s eligible patients.',
     late: 'The 72 hours have passed. Baveno VIII 5.32 says a TIPS within {fact:tips.late.cps-c} in Child–Pugh C, or {fact:tips.late.cps-b} in Child–Pugh B with active bleeding, may still help. The evidence is weak.',
     controlled: 'A second patient: Child–Pugh B 8, no active bleeding at endoscopy, so no preemptive TIPS. Any rebleed before day 5 is treatment failure.',
     rebleed: 'Day 3, hematemesis again on octreotide with the bands in place. Watch the heart rate and pressure turn.',

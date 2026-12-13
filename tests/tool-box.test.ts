@@ -9,6 +9,8 @@ test('the box carries the slide\'s tool kind; the procedure\'s graph is the flow
   assert.equal(toolBoxKind({ tool: { kind: 'scope' } }), 'scope');
   assert.equal(toolBoxKind({ tool: { kind: 'evgraph' } }), 'flowtime');
   assert.equal(toolBoxKind({}), null);
+  assert.equal(toolBoxKind({ visual: 'plane' }), 'plane-summary');   // (its room reaches it: Masld 10 at 440 x 736)
+  assert.equal(toolBoxKind({ visual: 'table' }), null);
 });
 
 test('the chart is mounted inside it, and the profile and flows boxes are containers one level below the card as in 2D', () => {

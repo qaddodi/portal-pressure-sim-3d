@@ -1,9 +1,13 @@
 // Which tables an upright short phone cuts once more, and the screen height it is decided from (moved out of overlay.ts 12 Dec so the baked charts' file name can ask it without the whole overlay:
 // a short phone's deck has other slides, so its charts, ladders and states are a file of their own, baked at build time: baked/store.ts chartsFile, scripts/bake-charts.mjs).
 
-/** Summary tables cut one more time on a SHORT upright phone (capture 3c89c597, an iPhone at 440 x 736: the cut above was measured at 844 high, and these three stood 58 to 81 px past their card,
- *  their legend under the pill; his pick 9 Dec: "cut by screen height"). Gastric varices 4 and Same gradient 2 cannot be cut further (a part shows the rows it reads against). */
-export const SHORT_PHONE_PAGES: Readonly<Record<string, number>> = { 'albumin/summary': 2, 'treatment/summary': 2, 'tips-candidacy/summary': 2 };
+/** Slides cut one more time on a SHORT upright phone.
+ *  Three summary tables (capture 3c89c597, an iPhone at 440 x 736: the cut above was measured at 844 high, and these three stood
+ *  58 to 81 px past their card, their legend under the pill; his pick 9 Dec: "cut by screen height").
+ *  Two words slides with a data card, Pregnancy 5 and NCPH 11: the words and the card need about 20 px more than the 440 x 736
+ *  screen holds at the 12 px floor, so the controls or the teaching text stood under the presenter bar (his pick 12 Dec:
+ *  "Split them on short phones"). Gastric varices 4 and Same gradient 2 cannot be cut further (a part shows the rows it reads against). */
+export const SHORT_PHONE_PAGES: Readonly<Record<string, number>> = { 'albumin/summary': 2, 'treatment/summary': 2, 'tips-candidacy/summary': 2, 'ncph/path-psvdscore': 2, 'pregnancy/scope': 2 };
 /** An upright phone shorter than this (css px) gets the extra cuts above, unless the table has its own height below. */
 export const SHORT_PHONE_H = 800;
 /** The screen height (css px) under which an upright phone gets a table's extra cut, where a table needs more than SHORT_PHONE_H. Tips candidacy: its legend stood 24 px and its last line 35 px past

@@ -24,6 +24,7 @@ import { growCaptureTotal } from './progress.ts';
 import type { CaptureDetail } from './capture-progress.ts';
 import { zipBlob, type ZipFile } from '../../capture/zip.ts';
 import { feedbackBuild, commitOf } from '../../../boot/release.ts';
+import type { CapturePace } from './capture-pace.ts';
 import { standing, cardIds, reopenQuestion } from './capture-choices.ts';
 
 export interface AllUi {
@@ -42,6 +43,8 @@ export interface AllUi {
   /** the default is the static renderer (src/debug/snapshot/static: compiled states, direct pointer apply, the patient bank);
    *  `snapshot` (`&method=snapshot`) is the presenter's way in the snapshot host. Read by captureFastDecks. */
   method?: 'snapshot';
+  /** the static capture's two opt-in speed options (capture-pace.ts); absent: the address's `&panels=expanded` and `&quiet=stable`, else both off. Read by captureFastDecks. */
+  pace?: CapturePace;
   /** called with each talk's finished files (its pictures, states and contact sheet) as soon as the talk ends, so a page that holds the run can keep them if the run never ends */
   partial?(files: ZipFile[]): void | Promise<void>;
   /** let each talk's bytes go from memory once `partial` has them (the frame, whose parent keeps them; a page that writes them to storage):
@@ -160,7 +163,7 @@ export async function captureAllDecks(ui: AllUi): Promise<AllResult> {
           shape = drawn.shape; shape0 = shape;
           drawMs += new Date().getTime() - t1;
           const base = view ? `${base0}-${view}` : base0;
-          const meta = enc.encode(JSON.stringify({ deck: d.id, deckTitle: d.title, stop: k + 1, step: sub + 1, of: stops, beat: p.beat + 1, page: useUi.getState().page, title, ...(view ? { card: view } : {}), ...(choice ? { choice } : {}), cards: cardBoxes(document), hits: readHits(document), ai: aiExtras(document, true), ...drawn.record }, null, 1));
+          const meta = enc.encode(JSON.stringify({ deck: d.id, deckTitle: d.title, stop: k + 1, step: sub + 1, of: stops, beat: p.beat + 1, page: useUi.getState().page, title, ...(view ? { card: view } : {}), ...(choice ? { choice } : {}), cards: cardBoxes(document), hits: readHits(document), ai: aiExtras(document), ...drawn.record }, null, 1));
           const wrote = (writes.get(base) ?? 0) + 1; writes.set(base, wrote);   // (the encoder's answers can arrive out of order: only the latest picture of a name is kept)
           encoding.push(jpegP.then((data) => { if (data && writes.get(base) === wrote) put({ name: `${base}.${ui.promo ? 'png' : 'jpg'}`, data }); }));
           put({ name: `${base}.json`, data: meta });

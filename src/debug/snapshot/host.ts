@@ -40,7 +40,8 @@ import { acceptSlide, modelSlide, finishSlide, movingOf } from './host-slide.ts'
 import { pageKeys, pageFacts } from './host-keys.ts';
 import { showMicro, finishMicro, microDeadline, MICRO_QUIET_MS } from './host-micro.ts';
 import { tapEngine, pinModel, modelMoves } from './host-pin.ts';
-import { staticLayoutOn, solveLayoutOnce } from './static/layout-once.ts';
+import { canSkipHold } from './static/stable-quiet.ts';
+import { staticLayoutOn, solveLayoutOnce, layoutReading } from './static/layout-once.ts';
 import type { Host, Keys, Req } from './coordinator.ts';
 
 /** The longest a settle pass waits for the clock's loop to sleep with the figure not drawn (frames then cost the page's own work only), ms of REAL time. */
@@ -68,9 +69,10 @@ const NO_LABEL_BUDGET_MS = 600000;
  *  `liveDraw: false` (the audit's capture in a person's own browser): the live view is never drawn, not at the commit and not after a request ends. The picture's one draw is the capture's own, made
  *  off the live view's cycle in the same task it is read (figure-shot.ts), so the commit only lets the page's frames place the cards and names
  *  (frames of the page only, no figure draw). Default true (the runner). */
-export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}): Host {
+export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQuiet?: boolean } = {}): Host {
   const liveDraw = o.liveDraw !== false, direct = o.direct === true;
   // (the target the request holds: the quiet wait's limit is the target's, a microscopy view finishes its strands and pictures in bands for far longer than a body does)
+  const settled = new WeakMap<Req, string>();
   let current: AnyTarget | null = null;
   // (the patient this host loaded itself with the model paused, and the count of the model's moves then: while neither changed, the model is still at that load's own moment)
   let loaded: { preset: string; moves: number } | null = null;
@@ -274,7 +276,11 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
       // (each look waits for the frames to stop, with the figure not drawn, so those frames cost the page's own work only, then a short real pause: a fixed 300 ms a look before)
       // (the static method: the cards' claims and the names are put to a fixed point in a few passes with no timer in them, layout-once.ts; the loop below is then the same check, once)
       const statik = isSlide(t) && staticLayoutOn();
-      if (statik) await solveLayoutOnce(r);
+      settled.delete(r); // again() can reuse the request after a choice.
+      if (statik) {
+        const solved = await solveLayoutOnce(r);
+        if (o.stableQuiet && direct && !liveDraw && solved.converged && r.live()) settled.set(r, layoutReading());
+      }
       const maxLooks = statik ? 2 : direct ? 4 : 14;
       let before = labelLevels(), moved = 0;
       const sleepMs = direct ? DIRECT_SLEEP_MS : SLEEP_WAIT_MS;
@@ -297,6 +303,7 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
           return '';
         }
       }
+      settled.delete(r);
       const stale = staleWalls().length;
       const said = [stale ? `${stale} painted chip(s) are not in the names' keep-out list` : '', moved ? `${moved} name(s) still changing their opacity` : ''];
       // (landed directly: what could not be confirmed in its few looks is drawn as it stands, and said in the log)
@@ -343,6 +350,13 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
     quiet(r) {
       // (landed directly: the picture is checked by the keys after it, not by waiting for a loop that may never sleep)
       if (direct && !(current && isMicro(current))) {
+        const before = settled.get(r);
+        settled.delete(r);
+        if (before !== undefined && r.live() && current && isSlide(current) && staticLayoutOn()
+          && canSkipHold(before, clock.awake, document.fonts?.status, () => staleWalls().length, layoutReading)) {
+          note('quiet: stable layout after both commit frames, timer skipped');
+          return Promise.resolve(false);
+        }
         return new Promise<boolean>((ok) => { const c = afterReal(QUIET_HOLD_MS, () => ok(false)); r.onEnd(c); });
       }
       // Nothing may be asking for a frame: the clock's loop is asleep (it sleeps when no hold and no ask is left). Looked at when the loop sleeps, for at most QUIET_MS;

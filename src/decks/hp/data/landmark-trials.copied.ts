@@ -702,7 +702,8 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Does rifaximin before a stent cut overt HE?",
    "cite": "Baveno VIII 6.16",
-   "line": "Now {shunt} of the blood bypasses the sinusoids, and her HE risk rises to {he}. In the trial, rifaximin started 14 days before the TIPS lowered overt HE.",
+   "line": "Now {shunt} of the blood bypasses the sinusoids, and her model HE risk index rises to {he} (0 to 1, a comparison, not a chance of HE). In the trial, " +
+     "rifaximin started 14 days before the TIPS lowered overt HE.",
    "notes": "Colored by flow, the stent carries most of the portal blood straight to the hepatic vein, so ammonia and other gut-derived toxins that the liver would clear reach the brain. The model has no rifaximin, so the result is the trial's (Bureau, Ann Intern Med 2021): rifaximin {fact:rifaximin.dose-600-mg} twice daily, continued to 168 days after the TIPS, against placebo; overt HE within {fact:tips.within-168-days} in 34% against 53%. Baveno VIII 6.16: rifaximin should be considered to prevent HE in candidates for an elective TIPS.",
    "ask": [
     "Why does a TIPS raise the risk of hepatic encephalopathy, and what is given first?",

@@ -95,11 +95,22 @@ test('the card draws the question and what it says after in the same place, so i
     const before = markup({ answer: null, committed: false }), wrong = markup({ answer: 0, committed: true }), ok = markup({ answer: 1, committed: true });
     for (const html of [before, wrong, ok]) { assert.match(html, /pz-int-ask/); assert.match(html, /pz-int-said/); assert.equal((html.match(/pz-int-stack/g) ?? []).length, 1); }
     assert.match(before, /pz-int-said"[^>]*aria-hidden="true"/, 'before: the answer is there but hidden');
-    assert.match(wrong, /pz-int-ask"[^>]*aria-hidden="true"/, 'after: the buttons are there but hidden');
-    assert.match(wrong, /Not quite\. No: a falls\./);
-    assert.match(wrong, /Back to “A”/);
-    assert.match(ok, /Right\. Yes: b raises it\./);
-    assert.doesNotMatch(ok, /Back to/);
+    assert.match(wrong, /pz-int-ask"[^>]*aria-hidden="true"/, 'after: the ask is there but hidden');
+    // (the answers stay on the card after the tap, inert: the pick and the right one marked; his pick "Fix as mocked", 12 Dec 2026)
+    assert.match(wrong, /class="pz-ab pz-int-opts"[^>]*inert=""/, 'after: the answers stand, and cannot be pressed again');
+    assert.doesNotMatch(before, /pz-int-opts"[^>]*inert/, 'before: the answers can be pressed');
+    assert.match(wrong, /<button[^>]*data-on=""[^>]*>/, 'the pick is marked');
+    assert.match(wrong, /<button[^>]*data-mark="right"[^>]*>/, 'and so is the right answer');
+    assert.match(wrong, /<button[^>]*data-on=""[^>]*data-mark="pick"[^>]*>/, 'the wrong pick is marked as the pick');
+    assert.doesNotMatch(before, /data-mark/, 'before: nothing is marked');
+    const shown = (html: string) => html.match(/class="pz-int-fb" data-on=""[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
+    assert.match(shown(wrong).replace(/<[^>]+>/g, ''), /^Not quite\. The answer is B\. No: a falls\./, 'the verdict names the right answer, then the pick\'s own reason');
+    assert.match(shown(wrong), /<button[^>]*pz-int-back[^>]*>[\s\S]*Back to “A”/, 'a wrong pick offers the way back');
+    assert.match(shown(ok).replace(/<[^>]+>/g, ''), /^Right\. Yes: b raises it\./);
+    assert.doesNotMatch(ok, /<button[^>]*pz-int-back/, 'a right pick has no way back');
+    // (every option's reason is in the card from the start, in one cell, so the card is the longest one's size before and after: only the chosen one is seen)
+    for (const html of [before, wrong, ok]) assert.equal((html.match(/class="pz-int-fb"/g) ?? []).length, 2);
+    assert.equal((before.match(/class="pz-int-fb" data-on/g) ?? []).length, 0, 'before: no reason is seen');
     // and it is on the slide's first card in the layer the presenter draws
     const stops = stopsOf(d);
     useUi.getState().setViewport({ w: 1440, h: 900, safe: { top: 0, right: 0, bottom: 0, left: 0 } });
@@ -110,4 +121,14 @@ test('the card draws the question and what it says after in the same place, so i
     assert.match(layer, /pz-int/);
     assert.match(layer, /Which of these raises the pressure\?/);
   } finally { await server.close(); }
+});
+
+test('a tap on the question\'s card does not move on until the room has answered (a near miss of an answer skipped the question; 12 Dec 2026)', async () => {
+  const { useInteract, unanswered } = await import('../src/ui/deck/interact-state.ts');
+  useInteract.setState({ key: 'd/b', answer: null, committed: false });
+  assert.equal(unanswered({ interact: choose }), true, 'asking: the card tap waits');
+  assert.equal(unanswered({}), false, 'a slide that asks nothing moves on');
+  assert.equal(unanswered(null), false);
+  useInteract.getState().commit('d/b', 1);
+  assert.equal(unanswered({ interact: choose }), false, 'answered: the card tap moves on again');
 });

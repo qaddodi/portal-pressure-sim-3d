@@ -21,6 +21,7 @@ import { speedOf } from './speed.ts';
 import { SPEEDS } from './outer.ts';
 import { pickerUi } from './capture-pick.ts';
 import { whatUi } from './capture-what.ts';
+import { paceUi } from './capture-pace.ts';
 import { recoverUi } from './capture-recover.ts';
 import { deliverUi } from './capture-deliver.ts';
 import { progressUi, runStage } from './capture-progress-ui.ts';
@@ -157,6 +158,8 @@ export function mountAudit(mode: 'here' | 'run'): void {
   const picker = pickerUi(document, () => builtinDecks(), flagValue('seed') ?? '');
   // (an address that names cases starts on them: `?audit=here&cases=all`, and `&slides=1` for both)
   const what = whatUi(document, whatOf({ cases: !!flagValue('cases'), slides: flagValue('slides'), pick: !!flagValue('pick'), decks: !!flagValue('decks') }));
+  // (the two opt-in speed options of the static capture: tick boxes, both off unless the address asks; the older walk and the snapshot method have no use for them)
+  const speedOpts = paceUi(document); speedOpts.show(fast && !snapshotMethod);
   void loadAllDecks().then(() => { picker.refresh(); const a = pickFromSearch(searchNow(), appWorld()); picker.setAddress(a?.ok ? a.sel.words : null); });
   // Stop: big and red, there from the first slide to the last (what is captured so far is kept and saved)
   const capStop = document.createElement('button'); capStop.type = 'button'; capStop.className = 'au-stop'; capStop.hidden = true; capStop.textContent = 'Stop and keep what’s done'; capStop.style.cssText = 'display:block;width:100%;min-height:50px;font-size:15px;background:#c62828;border-color:#c62828;color:#fff;margin:10px 0 0';
@@ -177,7 +180,7 @@ export function mountAudit(mode: 'here' | 'run'): void {
       const zipName = `portal-pressure-${take === 'cases' ? 'cases' : 'all-decks'}-${build.replace(/[^\w.-]+/g, '-')}-${at.toISOString().slice(0, 19).replace(/[-:T]/g, '')}.zip`;
       const opened = await st.openSession(await st.idbBackend().catch(() => null), { startedAt: at.toISOString(), build, words: take, sizes: [`${innerWidth}x${innerHeight}`], zipName });
       const res = await m.runCapture({ release: true, partial: (fs) => opened.add(fs), what: take, cases: parseCases(flagValue('cases') ?? 'all', cm.everyCaseId()), looks: flagValue('looks') !== '0', fast,
-        method: fast && snapshotMethod ? 'snapshot' : undefined, decks: sel.decks ? new Set(sel.decks) : null,
+        method: fast && snapshotMethod ? 'snapshot' : undefined, pace: speedOpts.read(), decks: sel.decks ? new Set(sel.decks) : null,
         pick: sel.pick ? new Set(sel.pick) : null, about: sel.seed !== null || asked ? `Taken: ${sel.words}` : undefined,
         speed: skip ? SKIP_SPEED : speed > 1 ? speed : undefined, skip, status: (s) => { said = s; }, stop: () => stop, progress: (n,
         total) => { prog.progress('here', n, total, said); }, detail: (d) => { prog.detail('here', d); } });
@@ -217,7 +220,7 @@ export function mountAudit(mode: 'here' | 'run'): void {
     cmds.append(lab); link('Run full', () => { void go('full'); }, cmds); link('Run quick', () => { void go('quick'); }, cmds);
     const more = link('Copy report  ›', () => { copies.hidden = !copies.hidden; }, cmds); more.style.cssText = 'margin:0 0 0 auto';
     copyRow();
-    body.append(recover.el, what.el, picker.el, speedRow, animRow, capBtn, cmds, copies);
+    body.append(recover.el, what.el, picker.el, speedOpts.el, speedRow, animRow, capBtn, cmds, copies);
     // (the stage holds everything a run shows, in the order it reads: the status, the progress, then Stop below it; a run puts the stage alone in the middle of the screen)
     root.append(head, runStage(document, { status, bar, words: pctLine, prog, stop: capStop }), body, saveRow, out);
   } else {

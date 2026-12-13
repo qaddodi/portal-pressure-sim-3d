@@ -14,3 +14,7 @@ export const useInteract = create<InteractState & {
   open: (key) => { if (get().key !== key) set({ key, answer: null, committed: false }); },
   commit: (key, answer) => { if (get().key === key && !get().committed) set({ answer, committed: true }); },
 }));
+
+// The slide on show asks and the room has not answered yet: a tap on the question's card does not move on
+// (a near miss of an answer skipped the question; his pick 12 Dec 2026). Next still goes on.
+export const unanswered = (slide: { interact?: unknown } | null | undefined): boolean => !!slide?.interact && !useInteract.getState().committed;
