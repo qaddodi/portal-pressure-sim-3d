@@ -10,7 +10,7 @@
 // Pure of the page: the page hands in the deck's own functions (`PrepareDeps`), so a Node test drives all of it.
 
 /** One piece of chart work a slide asks for: `run` starts it (or finds it kept or baked, and answers null: nothing to wait for). */
-export interface PrepJob { kind: 'curve' | 'course' | 'menu' | 'ladders' | 'cohort'; name: string; run(): Promise<unknown> | null }
+export interface PrepJob { kind: 'curve' | 'course' | 'menu' | 'ladders' | 'cohort' | 'buttons'; name: string; run(): Promise<unknown> | null }
 
 export interface PrepareDeps {
   /** real ms */

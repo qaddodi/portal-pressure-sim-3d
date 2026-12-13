@@ -3,6 +3,8 @@
 // These are the STEPS of `coordinator.again` and `act`: the passes that follow them (settle, commit, quiet) are the coordinator's own,
 // so a picture after a press is judged by exactly the rules the slide's own picture is.
 import { pressWaiting } from '../../ui/talk/press-pending.ts';
+import { warmPending } from '../../ui/talk/controls-run.ts';
+import { useUi } from '../../ui/ui-store.ts';
 import {
   choiceEl, cardIds, testsCardUp, reopenQuestion, questionAsking, optionOf, answerTaken, feedbackProblem, type ChoiceRef,
 } from '../../ui/debug/audit/capture-choices.ts';
@@ -72,6 +74,22 @@ function closeOpened(): boolean {
   return false;
 }
 
+/** The most a press waits for the slide's buttons to be worked out ahead, ms of real time (the second engine queues them behind the deck's states). */
+const WARM_WAIT_MS = 60000;
+/** The slide's buttons are worked out ahead (decks/hp/link.ts warmControls, started for every slide of the run at its prepare step): a press waits for them,
+ *  so it finds its patient made instead of working the same one out a second time on the live worker, which the model's restore then queues behind. */
+async function warmFirst(r: Req): Promise<void> {
+  const u = useUi.getState(), st = u.stops[u.pos.stop], id = u.deck?.id;
+  const key = st && st.kind === 'slide' && id ? `${id}/${st.slide.id}` : '';
+  const pending = key ? warmPending(key) : null;
+  if (!pending) return;
+  const t0 = clock.nowReal();
+  let done = false;
+  void pending.then(() => { done = true; }, () => { done = true; });
+  await untilReal(r, () => done, WARM_WAIT_MS);
+  note(`press: waited ${Math.round(clock.nowReal() - t0)} ms for the slide's buttons to be worked out ahead${done ? '' : ' (not finished: pressed anyway)'}`);
+}
+
 /** The step that presses the standing control called `name` (one that is not the one on).
  *  A press that opens another card is undone inside the step: the outcome says so and the capture stops pressing. */
 export function pressStep(name: string): ChoiceStep {
@@ -86,6 +104,7 @@ export function pressStep(name: string): ChoiceStep {
       // (every option of a question is pressed from the question as it was asked: it keeps the first answer otherwise, and a second press is a picture of the first.
       //  The button is looked for again in the card as it stands now, never held from before the question was opened again)
       if (reopenQuestion()) { note(`press: the question asked again`); await untilReal(r, () => questionAsking() && !!choiceEl(name, false), PRESS_MS); }
+      await warmFirst(r);
       const el = choiceEl(name, false);
       if (!el) { outcome = 'gone'; note(`press: "${name}" is not on the slide`); return; }
       const ids0 = cardIds(), tests0 = testsCardUp(), option = optionOf(el);

@@ -110,7 +110,7 @@ export function linkStates(deck: Deck): () => void {
     const ahead = stop.kind === 'slide' ? i + 1 : stop.kind === 'title' ? 0 : -1;
     if (ahead >= 0 && ahead < ids.length) prefetchStart(deck.slides[ahead]!, copied.slides[ahead], ahead);
     // (every button of this slide's and the next slide's controls is worked out ahead of a press: the press is at once, and the words hold room for its readings)
-    if (stop.kind === 'slide') { warmControls(deck, i); if (i + 1 < ids.length) warmControls(deck, i + 1); }
+    if (stop.kind === 'slide') { void warmControls(deck, i); if (i + 1 < ids.length) void warmControls(deck, i + 1); }
     // (the next slide's Lobule plate is painted ahead while this slide rests, when it has a patient of its own: scene/lobule/next-plate.ts)
     setNextPlate(stop.kind === 'slide' ? nextLobuleHint(stops, pos.stop, deck.slides, copied.slides, (j) => res?.[j], patient.reference) : null);
     const own = res?.[i]?.snap, cs0 = stop.kind === 'slide' ? copied.slides[i] : undefined;

@@ -13,6 +13,7 @@ import { speedAnimations } from '../../ui/debug/audit/speed.ts';
 import { watchBlocks } from '../../clock/blocks.ts';
 import { setLabelsShare } from '../../scene/labels/ride.ts';
 import { SnapshotError } from './types.ts';
+import { trafficOnly } from './traffic-rest.ts';
 import { blocksCapture, waitKind, WAIT_CAPS } from './readiness.ts';
 import { createDeadline, deadlineCaps, dependencyOf, progressOf, type PictureDeadline } from './deadline.ts';
 import { depFacts } from './host-deps.ts';
@@ -109,21 +110,14 @@ export async function untilReal(r: Req, cond: () => boolean, ms: number): Promis
 /** The lobule and the sinusoid are not in the picture: the figure shows the body or the circuit. Their making in the background (the plate painted, the pictures sent ahead) changes
  *  nothing drawn, and a body slide waited 2 x 400 ms on it (12 Dec run 47, Ascites 4: "micro: lobule3d:plate"). */
 export const offView = (): boolean => cel.figureView === 'body' || cel.figureView === 'circuit';
-/** The micro parts whose motion is their own traffic (scene/parts/frame.ts microWhy): the sinusoid's, and the lobule's when nothing else of it moves. */
-const TRAFFIC: ReadonlySet<string> = new Set(['sinus3d', 'lobule3d-traffic']);
 export function asleep(r: Req, ms: number, ambientOk = false): Promise<void> {
   // (only ambient motion left, nothing held: a pool's ripple going round never ends and is no state the picture waits for; the static capture draws it as it stands. 400 ms a wait on a phone, 12 Dec)
   // (and the sinusoid's own traffic, the one part of the micro scene that never stops: nothing in it is a change the picture waits for. Named by part, not by the loop)
-  const trafficOnly = (): boolean => {
-    const ids = cel.movingSystems;
-    if (!ids.length || !ids.every((id) => id === 'micro' || id === 'disease' || id === 'flow' || id === 'probes' || id === 'procedures')) return false;
-    // (the HVPG catheter's reading ring pulses for as long as it stands, the same: his 12 Dec 9d9eba9a run, HVPG 3 waited 2 x 400 ms on it)
-    if (ids.includes('procedures') && !cel.procs.loopOnly) return false;
-    // (the FibroScan probe's tap and shear waves go round for as long as it stands: NCPH 6 waited 2 x 400 ms on them, 12 Dec)
-    if (ids.includes('probes') && !cel.probes.loopOnly) return false;
-    return (!ids.includes('micro') || offView() || cel.microWhy.split('+').every((w) => TRAFFIC.has(w))) && (!ids.includes('disease') || cel.ambientOnly);
-  };
-  const rests = (): boolean => ambientOk && (cel.ambientOnly || trafficOnly()) && clock.stats().holds.length === 0;
+  const trafficOnlyNow = (): boolean => trafficOnly({
+    ids: cel.movingSystems, offView: offView(), microWhy: cel.microWhy, sceneAmbient: cel.ambientOnly, diseaseAmbient: cel.disease.ambientOnly,
+    procsLoopOnly: cel.procs.loopOnly, probesLoopOnly: cel.probes.loopOnly,
+  });
+  const rests = (): boolean => ambientOk && (cel.ambientOnly || trafficOnlyNow()) && clock.stats().holds.length === 0;
   return new Promise((ok) => {
     if (!clock.awake || rests()) { ok(); return; }
     // (a wait over 30 ms says what kept the loop up when it began: the next fix is named by the log)

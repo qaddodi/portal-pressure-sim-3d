@@ -114,20 +114,23 @@ function replayAt(deck: Deck, i: number): Replay | undefined {
 export const useWarm = create<{ fps: Record<string, readonly VariantState['fp'][]>; put(key: string, fps: readonly VariantState['fp'][]): void }>((set) => ({
   fps: {}, put: (key, fps) => set((s) => ({ fps: { ...s.fps, [key]: fps } })),
 }));
-const warming = new Set<string>();
+/** The slides whose buttons are being worked out ahead, by `deck/slide`, each with the promise that ends when they are (the capture waits on it before a press: `warmPending`). */
+const warming = new Map<string, Promise<void>>();
+/** The slide's buttons are being worked out ahead right now: resolves when they are (null when they are not). */
+export const warmPending = (key: string): Promise<void> | null => warming.get(key) ?? null;
 /** The buttons of a compare row that move the model (not a lens, a Doppler gate or an instrument option). */
 export const movesModel = (o: CompareOpt): boolean => o.how !== 'lens' && o.how !== 'unit' && !o.gate && !o.tool;
 /** Work out every model-moving button's state, and a what-if slider's ends and the points between, for slide i (once, when its own state is in). The
  *  slider's are the states a drag settles at (`dragWhatIf`: the same
  *  call, so the same cached answer), so a reading a slider cannot move keeps only its own width, and one it moves holds the widest it takes: no gap stands after either (roll-reserve.ts `seen`). */
-export function warmControls(deck: Deck, i: number): void {
+export function warmControls(deck: Deck, i: number): Promise<void> {
   const slide = deck.slides[i], opts = slide?.controls?.compare?.opts.filter(movesModel) ?? [];
   const w = slide?.controls?.whatIf, stops = movesReadings(w) ? sliderStops(w!) : [];
   const own = stateOf(deck, i);
-  if (!slide || (!opts.length && !stops.length) || !own?.base) return;
+  if (!slide || (!opts.length && !stops.length) || !own?.base) return Promise.resolve();
   const key = `${deck.id}/${slide.id}`;
-  if (warming.has(key) || useWarm.getState().fps[key]) return;
-  warming.add(key);
+  if (warming.has(key)) return warming.get(key)!;
+  if (useWarm.getState().fps[key]) return Promise.resolve();
   // (on the second engine, queued behind the deck's own states: the live figure's worker is never kept busy by a press nobody has made)
   const replay = replayAt(deck, i);
   const press = opts.map((o) => {
@@ -135,7 +138,9 @@ export function warmControls(deck: Deck, i: number): void {
     return variantStateOf(secondSeq, picked, { slideKey: key, ...(replay ? { replay } : {}) }, o, own, stateOf(deck, j)).then((g) => g?.state?.fp ?? null, () => null);
   });
   const drag = stops.map((x) => variantStateOf(secondSeq, picked, { slideKey: key }, sliderOpt(w!.paths, x), own, undefined).then((g) => g?.state?.fp ?? null, () => null));
-  void Promise.all([...press, ...drag]).then((fps) => { useWarm.getState().put(key, fps.filter((f): f is VariantState['fp'] => !!f)); }).finally(() => warming.delete(key));
+  const all = Promise.all([...press, ...drag]).then((fps) => { useWarm.getState().put(key, fps.filter((f): f is VariantState['fp'] => !!f)); }).finally(() => warming.delete(key));
+  warming.set(key, all);
+  return all;
 }
 
 /** The key a slide's instrument options are kept under. */

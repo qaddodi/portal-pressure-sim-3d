@@ -1,7 +1,8 @@
 // The page's side of the capture's prepare step (snapshot/prepare-deck.ts): a talk's states and the numbers its charts are worked out from, asked for and waited for before its first picture.
 // The jobs are the cards' own: each is started with the key the card asks with, so the card that mounts for the picture, and the retake of a picture, find the work done (item 5, 13 Dec).
 import { clock } from '../../../clock/frame.ts';
-import { loadBuiltin } from '../../../decks/registry.ts';
+import { loadBuiltin, builtinDeck } from '../../../decks/registry.ts';
+import { warmControls } from '../../talk/controls-run.ts';
 import { copiedOf } from '../../../decks/hp/copied-of.ts';
 import { ensureStates, useStates } from '../../../decks/hp/calc.ts';
 import { bakedById, bakedResultsById } from '../../charts/baked/store.ts';
@@ -39,6 +40,10 @@ export function jobsOf(id: string, only?: ReadonlySet<string>): PrepJob[] {
       const rows = Array.isArray(tool.rows) ? (tool.rows as string[]) : null;
       out.push({ kind: 'menu', name: cs.id, run: () => menuWork(JSON.stringify([key, rows ?? null]), rows, state) });
     }
+    // (the slide's compare buttons and slider stops, worked out on the second engine from now, WITHOUT waiting: it works through the talk's slides while the pictures are taken, and a press finds
+    //  its patient made, host-press.ts. Pressed first, a patient made from nothing was one 'sequence' on the live worker, 8.9 s for Budd-Chiari with the model's restore queued behind it)
+    const deck = builtinDeck(id);
+    if (deck && deck.slides[j]?.controls) out.push({ kind: 'buttons', name: cs.id, run: () => { void warmControls(deck, j); return null; } });
     if (cs.visual === 'ladders') out.push({ kind: 'ladders', name: cs.id, run: (): Promise<LadderData> => ladderData(cs, c, ladderRun) });
     if (cs.visual === 'allpatients') out.push({ kind: 'cohort', name: cs.id, run: () => cohortSeries(cs, c, cohortRun) });
   });
