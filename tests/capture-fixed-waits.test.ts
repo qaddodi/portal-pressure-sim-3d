@@ -69,3 +69,24 @@ test('a time-lapse slide is met at its days done untucked, tucked, then at day 0
   assert.deepEqual(later.map((i) => `${i.lapse}${i.dock ? ' tucked' : ' untucked'}`), ['end tucked', 'start untucked']);
   assert.equal(lapseStartOf(tucked), null, 'a second view has no day 0 of its own');
 });
+
+import { STILL_CSS, holdCssStill } from '../src/ui/debug/audit/capture-still-css.ts';
+
+test('the capture\'s transition rule is one millisecond, never zero (a zero one fires no transitionend, which the Treat card\'s reduced glide waits on), and touches no animation', () => {
+  assert.match(STILL_CSS, /transition-duration:1ms/);
+  assert.doesNotMatch(STILL_CSS, /transition-duration:0/);
+  assert.doesNotMatch(STILL_CSS, /animation/);
+});
+
+test('the rule is put in the page once and taken out by the one that put it', () => {
+  const els: { id: string; textContent: string; removed: boolean; remove(): void }[] = [];
+  const doc = {
+    getElementById: (id: string) => els.find((e) => e.id === id && !e.removed) ?? null,
+    createElement: () => { const e = { id: '', textContent: '', removed: false, remove() { e.removed = true; } }; return e; },
+    head: { append: (e: (typeof els)[number]) => { els.push(e); } },
+  } as unknown as Document;
+  const off = holdCssStill(doc), again = holdCssStill(doc);
+  assert.equal(els.length, 1);
+  again(); assert.equal(els[0]!.removed, false, 'the second caller leaves it');
+  off(); assert.equal(els[0]!.removed, true);
+});

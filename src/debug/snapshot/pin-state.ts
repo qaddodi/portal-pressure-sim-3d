@@ -14,6 +14,13 @@ export const UNPINS: ReadonlySet<ToWorker['type']> = new Set<ToWorker['type']>([
 /** What changes the model after the saved state and must be sent again after it is put back (a slide that turns the breath off as it begins). */
 export const AFTER: ReadonlySet<ToWorker['type']> = new Set<ToWorker['type']>(['breath']);
 
+/** A capture's own press lands at once: the engine eases a change of patient over `ms`, and a picture waits that long behind a button (the choice rows' ui, 430 to 990 ms).
+ *  Under the capture's still a morph is sent with no easing (the worker lands it whole, as a slide landing does); a learner's press keeps its ease. */
+export function landedAtOnce(m: ToWorker, stillOn: boolean): ToWorker {
+  if (!stillOn || m.type !== 'morph' || !(m.ms > 0)) return m;
+  return { ...m, ms: 0 };
+}
+
 export interface PinState {
   /** the page eased to this saved state (a morph or restore), or null after anything that leaves the model elsewhere */
   readonly saved: Snap | null;
