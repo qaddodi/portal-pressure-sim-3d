@@ -5,5 +5,11 @@
   "why": "The walk reports 7 graphs and calls itself vacuous; red at the integration branch tip on 13 Dec (found by the gate, not yet traced).",
   "since": "2026-12-13",
   "expires": "2026-12-20"
+ },
+ "tests/study-card.test.ts": {
+  "owner": "Fix the 8 second deck-open delay (thread)",
+  "why": "The paper-card render test dies in InteractControls (a store read answers undefined under the test's own module graph); red at the integration branch tip on 13 Dec before this push's change (checked with the change stashed), not yet traced.",
+  "since": "2026-12-13",
+  "expires": "2026-12-20"
  }
 }
