@@ -128,24 +128,23 @@ const paper = (S: string): string => `
   ${S} .cover-top, ${S} .cover-top > div { display: contents; }
   ${S} .cover .eyebrow { grid-area: 1 / 1; margin: 0; font-size: 6.6pt; letter-spacing: .14em; color: var(--ink-3); }
   ${S} .meta { grid-area: 1 / 2; justify-self: end; margin: 0; font-size: 7.4pt; line-height: 1.3; color: var(--ink-3); }
-  ${S} .cover h1 { grid-area: 2 / 1 / 3 / -1; margin-top: 7mm; font-size: 40.9pt; line-height: 1; letter-spacing: -.022em; font-variation-settings: 'opsz' 144; max-width: 170mm; }
-  ${S} .sum { grid-area: 3 / 1 / 4 / -1; margin-top: 4.4mm; max-width: 132mm; font-family: ${BODY.stack}; font-size: 14pt; line-height: 17pt; font-variation-settings: 'opsz' 24;
-    color: var(--ink-2); }
+  ${S} .cover h1 { grid-area: 2 / 1 / 3 / -1; margin-top: 6mm; font-size: 34pt; line-height: 1.02; letter-spacing: -.024em; max-width: 170mm; }
+  ${S} .sum { grid-area: 3 / 1 / 4 / -1; margin-top: 4mm; max-width: 132mm; font-size: 12.4pt; line-height: 16pt; letter-spacing: -.006em; color: var(--ink-2); }
   ${S} .by { grid-area: 4 / 1 / 5 / -1; margin-top: 4mm; font-size: 7.2pt; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
   ${S} .plan { grid-area: 5 / 1 / 6 / -1; grid-template-columns: 1.6fr 1fr; gap: 2mm 6mm; margin-top: 6mm; padding: 3mm 0 3.4mm;
     border-top: .5pt solid var(--ink); border-bottom: .5pt solid var(--rule); }
   /* (the markers inside the text edge: hung in the margin they stood left of every other line, in the iPhone sheet's pad, rec 15) */
-  ${S} .plan :is(ul, ol) { padding-left: 5.4mm; font-family: ${BODY.stack}; font-size: ${BODY.small}; line-height: 12pt; font-variation-settings: ${BODY.axes}; }
+  ${S} .plan :is(ul, ol) { padding-left: 5.4mm; font-size: 8.4pt; line-height: 11.6pt; }
   ${S} .plan li { margin-top: .4mm; }
   ${S} .plan > section + section { margin-left: -3mm; padding-left: calc(3mm - .4pt); border-left: .4pt solid var(--rule); }
   ${S} .plan .lbl { margin-bottom: 1.2mm; }
   /* the iPhone print dialog's sheet: a smaller opening, so the first block starts on page 1 */
-  ${S}.dialog .cover h1 { margin-top: 4mm; font-size: 28pt; } ${S}.dialog .sum { margin-top: 2.6mm; font-size: 11.3pt; line-height: 14pt; }
+  ${S}.dialog .cover h1 { margin-top: 4mm; font-size: 26pt; } ${S}.dialog .sum { margin-top: 2.6mm; font-size: 10.6pt; line-height: 14pt; }
   ${S}.dialog .plan { margin-top: 4mm; padding: 2.2mm 0; }
   ${S} .slide { padding: 4.4mm 0 3mm; border-bottom-width: .5pt; }
   /* one marker over a title, the kicker, in the notes' one accent ink, as are the labels of the opening and the questions (rec 11) */
   ${S} :is(.kick, .lbl) { margin: 0 0 1.4mm; font-size: 6.4pt; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
-  ${S} h2 { font-size: 14pt; line-height: 1.15; letter-spacing: -.01em; font-variation-settings: 'opsz' 48; }
+  ${S} h2 { font-size: 13pt; line-height: 1.18; letter-spacing: -.014em; }
   ${S} h2 .hn { margin-right: 2.4mm; color: var(--ink-4); } ${S} .do { margin-top: 1mm; font-size: 7.8pt; }
   /* what is on the slide (its case, its other lines, the readings) set as a journal sets a box: between a rule and a hairline, on the paper, no tint and no rounded card */
   ${S} .screen { margin-top: 2.6mm; padding: 1.6mm 0 1.8mm; background: none; border: 0; border-top: .5pt solid var(--ink); border-bottom: .4pt solid var(--rule); border-radius: 0;
@@ -197,7 +196,7 @@ const SHEETS = `
 .paged .sheet-foot { align-items: baseline; margin: auto 0 0; padding-top: 1.2mm; border-top: .5pt solid var(--rule); } .paged .sheet > :nth-last-child(2) { margin-bottom: 1.8mm; }
 .paged .sheet-head span, .paged .sheet-foot span { white-space: nowrap; }
 .paged .sheet-head span:first-child { overflow: hidden; text-overflow: ellipsis; }
-.paged .sheet-foot .n { font-family: ${DISPLAY_STACK}; font-size: 8.6pt; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.paged .sheet-foot .n { font-size: 8pt; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 /* a hairline down the middle of the gap between two columns that both hold words (the second column reaches into the gap by half of it and pads it back, so its measure is the first's) */
 .full.paged .col + .col:not(:empty) { margin-left: -${GAP / 2}mm; padding-left: calc(${GAP / 2}mm - .5pt); border-left: .5pt solid var(--rule); }
 .full.paged .slide.cont, .full.paged .check.cont { padding-top: 0; } .full.paged .slide.open { padding-bottom: 0; border-bottom: 0; }
@@ -207,6 +206,8 @@ ${paper('.full.paged')}
    the kicker and title across, the figure melted into the paper at the left (no box, figures/wrap.ts) and the key line and background down its right, one float a band of its height as wide
    as the figure is there, so each line stops where the figure does; the plate is the figure's height, and the block goes on in the two columns under it */
 .paged .plate-band { flex: none; } .paged .cols + .plate-band { margin-top: 1.6mm; }
+/* page 1's objectives and running order under the first figure (notes-pages.ts under; his pick, 13 Dec, "Figure first"), or at the head of a column when the sheet has no room for them there */
+.paged .plate-band > .plan { margin-top: 1mm; } .paged .col .plan { grid-template-columns: 1fr; margin-top: 0; } .paged .col .plan > section + section { margin: 2mm 0 0; padding: 0; border: 0; }
 .full.paged .plate { padding-top: 4.4mm; }
 /* (the kicker and the number are the only markers over a plate's title: the short bar over it is gone, rec 9) */
 .full.paged .plate h2 { font-size: 18.3pt; line-height: 19.5pt; letter-spacing: -.012em; }
@@ -253,7 +254,8 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; padding: 40px ${SIDE}px 64px; background: var(--paper);
   color: var(--ink); font: ${PAPER_FONT}; font-feature-settings: 'cv11', 'ss01'; }
 main { max-width: 720px; margin: 0 auto; }
-h1, h2 { font-family: ${DISPLAY_STACK}; font-weight: 600; }
+/* titles and heads in the notes' sans, the reading face kept for the reading text and the initial (owner 13 Dec, his pick on the outside reviews: "Inter titles and heads") */
+h1, h2 { font-weight: 600; }
 .n { font-variant-numeric: tabular-nums; } b.n, .rd .n { white-space: nowrap; }
 .eyebrow { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
 .lbl { margin: 0 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }

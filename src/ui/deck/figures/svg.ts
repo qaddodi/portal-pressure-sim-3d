@@ -2,6 +2,7 @@
 // rings as SVG lines and shapes (recs.md section 4, choice 5). Real text stays sharp at any zoom and is found by a search in the PDF. Pure: the items are the capture's reading of the
 // label layer (ui/capture/capture-dom.ts readLayers), in the page's CSS px; node tests every kind (tests/notes-figures.test.ts).
 import { figureItems, type Box, type Item, type Paint } from '../../shell/figure-image.ts';
+import type { NameBox } from './grow.ts';
 import { wrapAttr } from './wrap.ts';
 
 const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
@@ -66,10 +67,45 @@ export interface FigureIn {
   wrap?: { id: string; mask: string; rows: readonly number[] };
 }
 
+/** The names on a figure, each kept whole: texts that touch (a name, its value and its unit) and the chip grounds under them, as groups of item indices with the group's box and its smallest
+ *  letters, moved so the stage's corner is the origin. A turned text and a line, path or ground that touches no text stay out of every group. On paper each group is grown toward a print size
+ *  (grow.ts): the two outside reviews, 13 Dec, found the names printed at 2.5 to 3.9 pt. */
+export function nameGroups(items: readonly Item[], at: { x: number; y: number }): { of: number[]; box: NameBox }[] {
+  const boxes = items.map((i) => {
+    if (i.k === 'text' && !i.rot) {
+      const f = fontParts(i.font)?.size ?? 12, h = f * 1.25;
+      return { x: i.x - at.x, y: i.y - at.y - h / 2, w: Math.max(1, i.w), h, f };
+    }
+    return i.k === 'box' ? { x: i.x - at.x, y: i.y - at.y, w: i.w, h: i.h, f: 0 } : null;
+  });
+  const up = items.map((_, i) => i), root = (i: number): number => (up[i] === i ? i : (up[i] = root(up[i]!)));
+  const touch = (a: NonNullable<(typeof boxes)[number]>, b: typeof a): boolean => {
+    // (words within half an em are one name: the app sets a name and its value as two texts a few pixels apart)
+    const pad = a.f && b.f ? 0.5 * Math.min(a.f, b.f) : 0;
+    return a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
+  };
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      if (a && b && (a.f || b.f) && touch(a, b)) up[root(i)] = root(j);
+    }
+  }
+  const by = new Map<number, number[]>();
+  boxes.forEach((b, i) => { if (b) by.set(root(i), [...(by.get(root(i)) ?? []), i]); });
+  return [...by.values()].filter((of) => of.some((i) => boxes[i]!.f > 0)).map((of) => {
+    const bs = of.map((i) => boxes[i]!), x = Math.min(...bs.map((b) => b.x)), y = Math.min(...bs.map((b) => b.y));
+    const w = Math.max(...bs.map((b) => b.x + b.w)) - x, h = Math.max(...bs.map((b) => b.y + b.h)) - y;
+    return { of, box: { x, y, w, h, f: Math.min(...bs.filter((b) => b.f > 0).map((b) => b.f)) } };
+  });
+}
+
 /** The figure as one SVG of the stage's size: the picture under, the settled names on the stage over it (figure-image.ts figureItems: faded and off-stage ones are left out). */
 export function figureSvg(f: FigureIn): string {
   const defs: string[] = [];
-  const body = figureItems(f.items, f.stage).map((i) => itemSvg(i, f.stage, defs)).join('');
+  const items = figureItems(f.items, f.stage), groups = nameGroups(items, f.stage), named = new Set(groups.flatMap((g) => g.of));
+  // (lines, paths and lone grounds first, in order, so a leader runs under its name; then each name whole, as a group that the notes can grow on paper)
+  const body = items.map((i, k) => (named.has(k) ? '' : itemSvg(i, f.stage, defs))).join('') + groups.map((g) => `<g data-name="${[g.box.x, g.box.y, g.box.w, g.box.h, g.box.f].map(n).join(' ')}">`
+    + `${g.of.map((k) => itemSvg(items[k]!, f.stage, defs)).join('')}</g>`).join('');
   const w = n(f.stage.w), h = n(f.stage.h);
   // (the wrap design: only the picture is masked, so the names over it stay real text; a mask laid on the whole figure would make a PDF of its names a picture)
   const wid = f.wrap ? `fm-${f.wrap.id.replace(/[^\w-]/g, '')}` : '';

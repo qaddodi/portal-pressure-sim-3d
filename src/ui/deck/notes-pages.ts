@@ -15,6 +15,7 @@
 
 import { CREDIT } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
+import { growNames, growTransform, parseName } from './figures/grow.ts';
 import {
   COL_GAP_MM, COVER_FIG_SHARE, FIG_STEPS, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM, figWMax, figShare, fill, plateEls, plateOf, roomOf, sentencesOf, storyOf, type Story,
 } from './notes-wrap.ts';
@@ -136,6 +137,13 @@ export function pack<U>(units: readonly U[], cols: Columns<U>): void {
 /** How much taller than the least height balanced columns are laid, mm: level to the eye, never decided by a fraction of a pixel. */
 export const BALANCE_SLACK_MM = 1;
 
+/** An empty region under a plate this tall or more takes the next block's words when its plate does not fit, mm (about six lines); a shorter one is left as the sheet's foot. */
+export const WORDS_MM = 30;
+/** The sizes a figure in a column may be set at to stay there, as shares of the column. */
+export const COL_FIG_STEPS = [0.92, 0.84] as const;
+/** Columns that cannot be balanced still take a plate under them when one ends no more than this short of the other, mm (a figure that cannot be shared, beside the words after it). */
+export const LONE_MM = 40;
+
 /** A plate that cannot fit the room left on a sheet sets its block in the columns there while more than this share of the sheet's column area is free
  *  (rec 1c; a fifth since the outside reviews, 13 Dec: "max 15% unused inside"). */
 export const FREE_SHARE = 0.2;
@@ -241,7 +249,8 @@ function joined(us: readonly Unit[]): Unit[] {
 /** The columns of real sheets in the tab. A sheet holds one or more regions of columns, one under the other: a story's plate closes the region above it (its columns balanced, so they end
  *  level, as a journal's do above a figure) and opens a new one under it. A unit goes into its section's fragment when the column's last fragment is that section's (so a block stays one block in a
  *  column); a fragment that continues a section drops its top space, one the section goes on from drops its rule. A column runs over when its content is taller than the column. */
-function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null, n: number, o: SheetsOf, pages: HTMLElement[]): Columns<Unit> & { plate(u: Unit): HTMLElement[] | null } {
+type SheetCols = Columns<Unit> & { plate(u: Unit): HTMLElement[] | null; under(el: HTMLElement): boolean };
+function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null, n: number, o: SheetsOf, pages: HTMLElement[]): SheetCols {
   let col!: HTMLElement, sheet!: HTMLElement, region!: HTMLElement, foot!: HTMLElement, sheets = 0;
   // (the units laid in this region, in order: a balanced region is laid again from them)
   let placed: Unit[] = [];
@@ -307,7 +316,17 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
     return frag;
   };
 
-  const api: Columns<Unit> & { plate(u: Unit): HTMLElement[] | null } = {
+  const api: SheetCols = {
+    // (page 1's objectives and running order under the first plate, across the sheet, when the sheet keeps room for the columns under them: his pick on the outside reviews, 13 Dec,
+    // "Figure first"; false, the sheet as it was, when it does not)
+    under(el) {
+      const b = bandsOf(sheet).filter((x) => classed(x, 'plate-band')).at(-1);
+      if (sheets !== 1 || !b) return false;
+      b.append(el);
+      if (room() >= FIT_MM && colsIn(region).every((c) => !overCol(c))) return true;
+      drop(el);
+      return false;
+    },
     plate: (u) => {
       const laid = tryPlate(u.story!);
       if (laid) return laid;
@@ -317,9 +336,9 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
       // (with more than a quarter of the sheet still free, the block is set in the columns here, its figure at a column's width with its caption, as a journal sets a figure in a column,
       // rather than a new sheet opened under a third of a page left blank: notes critique 13 Dec, rec 1c; the plate stays the rule wherever it fits)
       if (freeShare() > FREE_SHARE) return null;
-      // (an empty region left under a plate is filled by the next plate at a smaller figure or, where even that does not fit, by its words in the columns,
-      // rather than left blank at the sheet's foot: a fifth of an A4 page stood empty, 13 Dec)
-      if (regionEmpty() && bandsOf(sheet).some((b) => classed(b, 'plate-band'))) return tryPlate(u.story!, COVER_FIG_SHARE);
+      // (an empty region left under a plate, too short for the next plate even at its least, is filled by its words when it holds a few lines, rather than left blank at the sheet's foot:
+      // a fifth of an A4 page stood empty, 13 Dec; a sliver under it goes blank, as the block would start in it with a line or two, run11)
+      if (regionEmpty() && bandsOf(sheet).some((b) => classed(b, 'plate-band')) && room() >= WORDS_MM) return null;
       // (the sheet it leaves ends as a journal page ends: its last columns balanced, level, never the case and the chart down one column beside an empty one, 13 Dec run)
       if (!regionEmpty()) balance();
       newSheet();
@@ -397,7 +416,8 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
       const f = own?.matches('figure.fig') ? own : u.last && u.from ? mine() : undefined;
       if (!f) return false;
       const w = colOf(roomOf(o.box).w), was = f.style.getPropertyValue('width'), now = was ? parseFloat(was) : w;
-      for (const k of [...FIG_STEPS, MIN_FIG_SHARE]) {
+      // (a figure in a column is set at most a sixth smaller: below that it read as a thumbnail, run10, "those still suck")
+      for (const k of COL_FIG_STEPS) {
         if (k * w >= now - 0.05) continue;
         f.style.setProperty('width', `${(k * w).toFixed(1)}mm`);
         if (!overCol(col)) return true;
@@ -427,8 +447,11 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
   };
   /** Whether the region's columns came out near level: no column empty or holding under an eighth of what the fullest holds (a lone chart beside an empty column is not balanced). */
   const level = (): boolean => {
-    const hs = colsIn(region).map((c) => (c.children.length ? readMetric(c, 'scrollHeight') : 0));
-    return Math.min(...hs) >= Math.max(...hs) / 8;
+    // (what each column holds, not its box: a column's scrollHeight is the region's height whenever it holds less, so a figure beside three lines read as level, run11)
+    const hs = colsIn(region).map((c) => [...c.children].reduce((a, k) => a + readMetric(k as HTMLElement, 'offsetHeight'), 0));
+    // (a unit that cannot be shared, a figure or a question left from the block before, may end its column up to LONE_MM past the other: a plate under them, not the next block's
+    // figure in a column, run11)
+    return Math.min(...hs) >= Math.max(...hs) / 3 || mm(Math.max(...hs) - Math.min(...hs)) <= LONE_MM;
   };
   /** The current region's columns balanced: the least height (to half a millimetre) at which what it holds still fits, so its columns end level. False (the region as it was) when it cannot be. */
   const balance = (): boolean => {
@@ -528,17 +551,59 @@ function lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units:
   const pages: HTMLElement[] = [];
   const cols = sheetColumns(doc, host, band, n, o, pages);
   // (units in order; a story breaks the run: the units before it are packed, its plate goes across the sheet under them, and the rest of it fills the columns under the plate)
-  let run: Unit[] = [];
+  // (the objectives and the running order leave the opening: page 1 opens with the title, the standfirst and the first block's figure, and they follow under it)
+  const plan = band ? elKids(band).find((k) => hasCls(k, 'plan')) : undefined;
+  plan?.remove();
+  let run: Unit[] = [], planned = !plan;
+  const planUnit = (): Unit => ({ el: plan!, from: null, first: true, last: true });
   for (const u of units) {
     if (!u.story) { run.push(u); continue; }
+    // (a talk whose first block has no figure keeps them at the head of the columns)
+    const first = !planned;
+    if (first && run.length) { planned = true; run.unshift(planUnit()); }
     pack(run, cols);
     const rest = cols.plate(u);
     run = rest ? restUnits(u.story, rest) : [...u.fallback!];
+    if (!planned) { planned = true; if (!(rest && cols.under(plan!))) run.unshift(planUnit()); }
   }
+  if (!planned) run.unshift({ el: plan!, from: null, first: true, last: true });
   pack(run, cols);
   pages.forEach((p, i) => { p.textContent = `${i + 1} of ${pages.length}`; });
+  growAll(host);
   probe.remove();
   return host;
+}
+
+const pxMm = (px: number): number => (px * 25.4) / 96;
+const elKids = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElement[];
+// (an svg element's className is not a string: its class attribute is read instead)
+const hasCls = (e: Element, cls: string): boolean => (typeof e.className === 'string' ? e.className : (e.getAttribute('class') ?? '')).split(' ').includes(cls);
+/** How far a plate's figure lets a name reach, mm from the figure's left, down its height: the floats its words start beside (notes-wrap.ts plateEls), less a millimetre of air. */
+function wordsEdge(body: HTMLElement): { top: number; h: number; w: number }[] {
+  const text = elKids(body).find((k) => hasCls(k, 'plate-text'));
+  let at = 0;
+  return (text ? elKids(text).filter((k) => hasCls(k, 'plate-sp')) : []).map((sp) => {
+    const h = parseFloat(sp.style.getPropertyValue('height')) || 0, top = at;
+    at += h;
+    return { top, h, w: Number(sp.getAttribute('data-w')) - 1 };
+  });
+}
+/** Every figure's names grown toward a print size now that its printed width is known (grow.ts; the outside reviews, 13 Dec: names printed at 2.5 to 3.9 pt). */
+function growAll(root: HTMLElement): void {
+  for (const k of elKids(root)) {
+    if (!hasCls(k, 'fig-pic')) { growAll(k); continue; }
+    const svg = elKids(k)[0], vb = /^0 0 ([\d.]+) ([\d.]+)$/.exec(svg?.getAttribute('viewBox') ?? '');
+    const groups = svg ? elKids(svg).filter((g) => g.tagName.toLowerCase() === 'g' && g.hasAttribute('data-name')) : [];
+    if (!vb || !groups.length) continue;
+    const stage = { w: Number(vb[1]), h: Number(vb[2]) }, unit = pxMm(readMetric(k, 'clientWidth')) / stage.w;
+    const body = k.parentElement?.parentElement, edge = body && hasCls(body, 'plate-body') ? wordsEdge(body) : [];
+    const right = (y0: number, y1: number): number => Math.min(stage.w, ...edge.filter((e) => e.top < y1 * unit && e.top + e.h > y0 * unit).map((e) => e.w / unit));
+    const boxes = groups.map((g) => parseName(g.getAttribute('data-name')));
+    const ok = boxes.flatMap((b, i) => (b ? [{ b, g: groups[i]! }] : []));
+    growNames(ok.map((o) => o.b), stage, unit, right).forEach((gr, i) => {
+      if (gr.k > 1 || gr.dx || gr.dy) ok[i]!.g.setAttribute('transform', growTransform(ok[i]!.b, gr));
+    });
+  }
 }
 
 /** Lays the full notes out as sheets of two columns, in place: `full` keeps its id and classes and gains `paged` and the sheets' box; its flowing contents move into the

@@ -400,17 +400,15 @@ test('a sheet the next plate leaves ends balanced: its last columns level, never
   assert.ok(last.children.every((c) => c.children.length > 0), 'and both hold something');
 });
 
-test('with more than a fifth of the sheet free and no room for its plate, a block is set in the columns there, its figure a column wide with its caption, not on a new sheet', () => {
+test('with no room for its plate, a block goes on in the columns there with its figure a whole column wide, never shrunk to a thumbnail, rather than open a new sheet under a blank third (run10, "those still suck")', () => {
   for (const say of [11, 12, 13]) {
     const d = new Doc(), full = notes(d, [block(d, { say }), block(d, { fig: {}, say: 3, picH: 190 })]);
-    const n = paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
-    assert.equal(n, 1, `${say} sentences before it: one sheet, not a second opened under a blank third`);
-    assert.equal(all(full).filter((e) => e.className === 'plate-body').length, 0, 'no plate');
-    const fig = all(full).find((e) => e.classList.contains('fig'))!;
-    assert.ok(fig.closest('.col'), 'the figure stands in a column');
-    assert.ok(fig.children.some((c) => c.className === 'fig-key'), 'with its caption');
+    paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
+    const fig = all(full).find((e) => e.classList.contains('fig'))!, plated = all(sheetsOf(full)[0]!).some((e) => e.className === 'plate-body');
+    // (the plate on the first sheet with a smaller figure; where even its least does not fit, the block goes on in the columns there with its figure a whole column wide, never shrunk)
+    assert.ok(plated || (fig.closest('.col') && !fig.style.getPropertyValue('width')), `${say} sentences before it: a plate on the first sheet or a column-wide figure, not a second sheet under a blank third`);
   }
-  // (with less than that free, the sheet ends balanced and the plate opens the next one, as before)
+  // (with the sheet nearly full, the sheet ends balanced and the plate opens the next one, as before)
   const d = new Doc(), full = notes(d, [block(d, { say: 18 }), block(d, { fig: {}, say: 3, picH: 190 })]);
   paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
   assert.equal(all(full).filter((e) => e.className === 'plate-body').length, 1);
@@ -488,14 +486,15 @@ test('the print rules of a plate: floats, not shape-outside (Safari ignores it i
 test('the magazine page (owner 13 Dec: "Make notes better magazine like"): a journal opening, a drop cap on the opening words only, numbered figures, ruled heads, folios and columns', async () => {
   const { CSS } = await import('../src/ui/deck/handout.ts');
   assert.match(CSS, /\.full\.paged \.cover \{[^}]*border-top: 2\.2pt solid var\(--ink\)/, 'the opening under a heavy rule');
-  assert.match(CSS, /\.full\.paged \.cover h1 \{[^}]*font-size: 40\.9pt;/, 'its title large: 38 pt drawn');
-  assert.match(CSS, /\.full\.paged\.dialog \.cover h1 \{[^}]*font-size: 28pt;/, 'smaller on the iPhone dialog\'s sheet, so block 1 starts on page 1');
+  assert.match(CSS, /\.full\.paged \.cover h1 \{[^}]*font-size: 34pt;/, 'its title large, in Inter (his pick on the outside reviews, 13 Dec)');
+  assert.match(CSS, /\nh1, h2 \{ font-weight: 600; \}/, 'titles and heads in the sans: no display face on them');
+  assert.match(CSS, /\.full\.paged\.dialog \.cover h1 \{[^}]*font-size: 26pt;/, 'smaller on the iPhone dialog\'s sheet, so block 1 starts on page 1');
   assert.match(CSS, /\.full\.paged \.cover-top, \.full\.paged \.cover-top > div \{ display: contents; \}/, 'the opening set in the journal\'s order by its grid');
   assert.match(CSS, /\.full\.paged \.say:not\(\.cont\) > p\.lead:first-child::first-letter \{ float: left;[^}]*font-size: 48\.4pt; line-height: \.76;/, 'the drop cap three lines deep, never on a paragraph that goes on');
   assert.match(CSS, /\.full\.paged \.plate-body\[data-dc\]::before \{ content: attr\(data-dc\); position: absolute; left: var\(--dc-x\);/, 'beside the figure, the plate draws the initial');
   assert.match(CSS, /\.fig-key \.fk-no \{/, 'the figure\'s number in its caption');
   assert.match(CSS, /\.paged \.sheet-head \{[^}]*border-bottom: \.5pt solid var\(--rule\)/, 'the running head over a hairline');
-  assert.match(CSS, /\.paged \.sheet-foot \.n \{ font-family: /, 'the folio in the display face');
+  assert.match(CSS, /\.paged \.sheet-foot \.n \{ font-size: 8pt; font-weight: 600;/, 'the folio in Inter, as the heads are');
   assert.match(CSS, /\.full\.paged \.col \+ \.col:not\(:empty\) \{ margin-left: -([\d.]+)mm; padding-left: calc\(\1mm - \.5pt\); border-left: \.5pt solid var\(--rule\); \}/,
     'a hairline between two columns that both hold words, the second column\'s measure kept');
   assert.match(CSS, /\.full\.paged \.plate-text \.say:not\(\.cont\) > p\.lead:first-child::first-letter \{ float: none;/,
@@ -508,7 +507,7 @@ test('two voices (critique 13 Dec, recs 3, 4, 9, 11 to 13; his pick: serif): the
   const { CSS, handoutHTML } = await import('../src/ui/deck/handout.ts');
   const { PAPER_VARS } = await import('../src/ui/deck/notes-wait.ts');
   assert.match(CSS, /\.full\.paged \.slide \.say \{[^}]*font-family: 'Fraunces'[^}]*font-size: 9\.9pt; line-height: 12\.5pt; font-variation-settings: 'opsz' 10;/, 'the background in the serif, 9.2 pt drawn, on a 12.5 pt line');
-  assert.match(CSS, /\.full\.paged \.sum \{[^}]*font-family: 'Fraunces'/, 'the standfirst in the serif');
+  assert.doesNotMatch(/\.full\.paged \.sum \{[^}]*\}/.exec(CSS)![0], /Fraunces/, 'the standfirst in Inter: the serif is the reading text\'s and the initial\'s alone');
   assert.match(CSS, /\.full\.paged \.screen \{[^}]*font-size: 8\.4pt; line-height: 11\.6pt;/, 'the case in Inter');
   assert.match(PAPER_VARS, /--accent: #a3412c;/);
   assert.match(CSS, /\.full\.paged :is\(\.kick, \.lbl\) \{[^}]*color: var\(--accent\)/, 'kickers and labels in the one accent');

@@ -24,7 +24,7 @@ export const POCKET_LINES = 3;
 /** two neighbouring lines start at most this far apart, mm (eased by moving the words away from the drawing, never into it), */
 export const EASE_MM = 4;
 /** a change under this is not made, mm (the edge is set in whole steps of it), */
-export const SNAP_MM = 1;
+export const SNAP_MM = 3;
 /** and a line beside the figure keeps at least this measure, mm (about 34 characters of the reading face). */
 export const MIN_MEASURE_MM = 52;
 /** A column's width on a page `w` mm wide inside its margins, mm. */

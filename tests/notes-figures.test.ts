@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import type { Deck } from '../src/decks/schema.ts';
 import { figureAsks, pictureSig, showsFigure, boxFor, BOX } from '../src/ui/deck/figures/blocks.ts';
-import { figureSvg, figureWords, fontParts } from '../src/ui/deck/figures/svg.ts';
+import { figureSvg, figureWords, fontParts, nameGroups } from '../src/ui/deck/figures/svg.ts';
+import { GROW_MAX, NAME_PT, growNames, growTransform, parseName } from '../src/ui/deck/figures/grow.ts';
 import { handoutHTML, figKeyHTML, blocksOf } from '../src/ui/deck/handout.ts';
 import { planLayout, setBareRoom, barePlan } from '../src/ui/layout/plan.ts';
 import { fluid } from '../src/scene/labels/type.ts';
@@ -88,6 +89,46 @@ test('the figure SVG: the picture once, the names as real text with their halo, 
   assert.equal(fontParts('12px Inter'), null);
   const turned = figureSvg({ stage, picture: 'data:,', items: [text({ rot: Math.PI / 2 })], label: 'x' });
   assert.match(turned, /transform="rotate\(90 55 40\)"/);
+});
+
+test('a name is kept whole on paper: its words, value and unit and the chip under them are one group with their box and smallest letters; a leader and a lone ground stay out', () => {
+  const at = { x: 100, y: 20 };
+  const items: Item[] = [
+    { k: 'line', x1: 120, y1: 70, x2: 160, y2: 120, w: 1, color: '#555', alpha: 1 },
+    text({ text: 'Portal vein', x: 110, y: 60, w: 70 }),
+    text({ text: '18.6', x: 182, y: 60, w: 26, font: 'normal 600 16px Inter' }),
+    { k: 'box', x: 300, y: 200, w: 30, h: 8, r: 0, fill: '#eee', bw: 0, bc: '', alpha: 1 },
+    text({ text: 'Spleen', x: 300, y: 150, w: 40 }),
+    text({ text: 'turned', rot: Math.PI / 2, x: 400, y: 150 }),
+  ];
+  const gs = nameGroups(items, at);
+  assert.deepEqual(gs.map((g) => g.of), [[1, 2], [4]], 'the name and its value together; the leader, the lone ground and a turned text in no group');
+  assert.deepEqual(gs[0]!.box, { x: 10, y: 30, w: 98, h: 20, f: 12 });
+  const svg = figureSvg({ stage: { ...at, w: 340, h: 280 }, picture: 'data:,', items, label: 'x' });
+  assert.ok(svg.indexOf('<line') < svg.indexOf('<g data-name="10 30 98 20 12">'), 'the leader runs under the name');
+  assert.deepEqual(parseName('10 30 98 20 12'), gs[0]!.box);
+  assert.equal(parseName('10 30 0 20 12'), null);
+});
+
+test('on paper a name grows toward 8 pt about its middle, never past the figure, the words beside it or another name it did not meet on the screen', () => {
+  const stage = { w: 800, h: 600 }, unit = 100 / 800;   // a Mac's room printed 100 mm wide: 12 px names would print at 4.3 pt
+  const lone = growNames([{ x: 380, y: 290, w: 40, h: 15, f: 12 }], stage, unit);
+  assert.ok(Math.abs(lone[0]!.k * 12 * unit - (NAME_PT * 25.4) / 72) < 0.01, 'a lone name reaches 8 pt');
+  assert.ok(growNames([{ x: 380, y: 290, w: 40, h: 15, f: 4 }], stage, unit)[0]!.k <= GROW_MAX);
+  assert.deepEqual(growNames([{ x: 100, y: 100, w: 40, h: 15, f: 20 }], stage, 1), [{ k: 1, dx: 0, dy: 0 }], 'a name already over 8 pt is left as it is');
+  // (at the figure's edge it is moved in, not cut)
+  const edge = growNames([{ x: 760, y: 0, w: 40, h: 15, f: 12 }], stage, unit)[0]!;
+  const box = { x: 760, y: 0, w: 40, h: 15, f: 12 }, w = box.w * edge.k, x = box.x + box.w / 2 - w / 2 + edge.dx;
+  assert.ok(x + w <= 800 + 0.1 && x >= -0.1, 'inside the figure');
+  // (beside a plate's words: never past their edge)
+  const r = growNames([box], stage, unit, () => 700)[0]!;
+  assert.ok(box.x + box.w / 2 + (box.w * r.k) / 2 + r.dx <= 700 + 0.1);
+  // (two names close on the screen do not meet when grown)
+  const two = [{ x: 100, y: 100, w: 60, h: 15, f: 12 }, { x: 100, y: 120, w: 60, h: 15, f: 12 }];
+  const g = growNames(two, stage, unit), bs = two.map((b, i) => ({ y: b.y + b.h / 2 - (b.h * g[i]!.k) / 2 + g[i]!.dy, h: b.h * g[i]!.k }));
+  assert.ok(bs[0]!.y + bs[0]!.h <= bs[1]!.y + 0.1, 'they clear');
+  assert.ok(g[0]!.k > 1, 'and still grow as far as they can');
+  assert.equal(growTransform(two[0]!, { k: 2, dx: 0, dy: 0 }), 'translate(130 107.5) scale(2) translate(-130 -107.5)');
 });
 
 test('the notes place each figure under its block\'s key line, inside the block\'s top, with its lens key in words; the notes without figures are as they were', async () => {
