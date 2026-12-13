@@ -15,7 +15,9 @@ import { needsBackJump } from '../../ui/debug/audit/capture-jump.ts';
 import { pausedForSure, stillNow, untilReal, cardsTurn, note, sleepReal, lap, deadlineNow, deadlineRanOut } from './host-lib.ts';
 import { progressOf } from './deadline.ts';
 import { depFacts } from './host-deps.ts';
-import { pinModel, pinStale, savedState } from './host-pin.ts';
+import { pinModel, pinStale, savedState, modelMoves } from './host-pin.ts';
+import { keepsModel, type HeldSlide } from './held-slide.ts';
+import { live } from '../../engine/index.ts';
 import { walkToStep, checkStepReached, runOutGraph } from './host-proc.ts';
 import { applyPos } from './static/apply.ts';
 import { tagged, tracePos, guardPos, staleWrites } from './pos-trace.ts';
@@ -83,6 +85,9 @@ const cardsText = (): string => [...document.querySelectorAll<HTMLElement>('.dk-
 // (looked at every frame or every few real ms until nothing arrives, at the request's fast page time: stillPage's fixed 60 ms, 15 ms and 30 ms pauses before 12 Dec)
 const still = (r: Req) => (): Promise<string> => stillNow(r, { ...deckKit, stop: () => !r.live() });
 
+/** What the last finished model step left (held-slide.ts): the next picture of the same slide leaves the model where the pin put it. Null after a step that did not finish. */
+let held: HeldSlide | null = null;
+
 /** Opens the talk at the slide (or goes to it when the talk is open), then presses to the beat. */
 export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   let tl = clock.nowReal();
@@ -94,6 +99,23 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   setLapseView(t.lapse ?? null);
   r.onEnd(() => setLapseView(null));
   note(`request ${r.revision}: ${t.deck}/${t.slide} = stop ${stop}, beat ${wantBeat ?? 'rest'}`);
+  // (a second picture of the slide the page stands on, in the static method: the model is where the last pin put it, so it is checked, not put back and waited for again; the settle step
+  //  that follows does the still check once. held-slide.ts says why and when)
+  const key = `${t.deck}/${t.slide}/${t.beat}`;
+  const frame = live.frame ? { running: live.frame.running, t: live.frame.t } : null;
+  const whyNot = staticApplyOn() ? keepsModel(held, {
+    key, atSlide: talkOn() && talkId() === deck.id && useUi.getState().pos.stop === stop && (wantBeat === null || useUi.getState().pos.beat === wantBeat),
+    moves: modelMoves(), stale: pinStale(), snap: savedState(), frame, walks: typeof t.step === 'number' || !!t.lapse,
+  }) : 'not the static method';
+  held = null;
+  if (!whyNot) {
+    note('model moment: the same slide as the last picture, nothing has moved the model since its pin: kept as it stands');
+    guardPos(r);
+    held = { key, moves: modelMoves(), snap: savedState() };
+    const at = useUi.getState().pos;
+    note(`ack: request ${r.revision} holds ${t.deck} stop ${at.stop} beat ${at.beat} (asked ${stop}/${wantBeat ?? 'rest'}), ${staleWrites()} stale writes undone so far`);
+    return;
+  }
   if (!talkOn() || talkId() !== deck.id) {
     if (talkOn()) { leaveTalk(); await sleep(300); }
     // (a link's way in: the talk opens at the slide itself, with its first beat as a person meets it)
@@ -222,6 +244,7 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   lap('model.repin', tl);
   // (from here to the end of the request the pointer is held: a write that is not the host's own is undone and logged)
   guardPos(r);
+  held = { key, moves: modelMoves(), snap: savedState() };
   note(`ack: request ${r.revision} holds ${t.deck} stop ${ui().pos.stop} beat ${ui().pos.beat} (asked ${stop}/${wantBeat ?? 'rest'}), ${staleWrites()} stale writes undone so far`);
 }
 
