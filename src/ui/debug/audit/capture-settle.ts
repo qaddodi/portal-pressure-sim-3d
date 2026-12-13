@@ -7,6 +7,7 @@ import { clock } from '../../../clock/frame.ts';
 import { latest } from '../../../engine/index.ts';
 import { figureWaiting } from '../../deck/figure-pending.ts';
 import { pressWaiting, pressWhat } from '../../talk/press-pending.ts';
+import { feed } from '../../tests/feed.ts';
 import { beatCardFacts, beatCardWaiting } from '../../tests/slide/beat-agree.ts';
 import { menuWaiting } from '../../charts/menu/MenuCard.tsx';
 import { READING_ROOTS, READING_SKIP, readingsOf, readingWatch } from './capture-still.ts';
@@ -74,7 +75,7 @@ export function arriving(clockToo = true, stripsToo = true, frames = 99, kit: Se
     if (figureWaiting()) return WHY.figure;
     if (document.querySelector('.sh-waitcue')) return WHY.cue;
     if (stripsToo) {
-      if (dopplerAcquiring()) return 'the Doppler is acquiring';
+      if (dopplerAcquiring()) return `the Doppler is acquiring [${feed.pastFacts()}]`;
       if (!kit.cardUp()) return WHY.noCard;
       if (frames < STRIP_FRAMES && clock.stats().holds.some((t) => LIVE.has(t))) return 'a live strip is still filling';
     }
