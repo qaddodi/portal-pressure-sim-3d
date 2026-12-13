@@ -68,10 +68,14 @@ export async function applyModel(m: SlideModel, blend = false): Promise<boolean>
   if (useEngine.getState().presetId !== m.preset) {
     if (blend) {
       try {
-        const [own, end] = await snapsOf(m.params ? [{ preset: m.preset }, { params: m.params }] : [{ preset: m.preset }]).then((r) => [r[0]!, r[r.length - 1]!] as const);
+        // (the patient is made once: from the bank when this page or a visit before made it, ready ahead when the slide before asked, prefetchModel)
+        const { e } = await patients.get(m.preset, m.params ?? null);
         if (mine !== token) return false;
-        engine().send({ type: 'morph', snap: end.snap, ms: MORPH_ONE_MS });
-        setParams(end.params); presetStarted(m.preset, own.params); if (m.params) rebase();   // (the new patient's own settings are the base; the slide's changes are the talk's, not his)
+        engine().send({ type: 'morph', snap: e.end.snap, ms: MORPH_ONE_MS });
+        // (the page keeps and changes these parameters: its copy is its own, the bank's stays as made)
+        setParams(structuredClone(e.end.params) as Parameters<typeof setParams>[0]);
+        presetStarted(m.preset, structuredClone(e.own.params) as Parameters<typeof presetStarted>[1]);
+        if (m.params) rebase();   // (the new patient's own settings are the base; the slide's changes are the talk's, not his)
         useEngine.setState({ presetId: m.preset }); useShell.setState({ patientId: m.preset }); timeline.reset(patientLabel(m.preset));   // (what loadPatient does for a new patient, less the cut)
         return true;
       } catch { if (mine !== token) return false; /* the second engine is down: the patient is put in whole, below */ }
@@ -99,11 +103,19 @@ export function modelFor(stops: Stop[], pos: Pos, seen: SlideModel | null): Slid
   return pos.stop <= first ? firstModel(stops) : null;
 }
 
+/** Asks the bank for the patient the next slide's model will blend to, ahead of the learner (a model whose preset is the one already on the figure loads no patient). Nothing is shown. */
+export function prefetchModel(stops: Stop[], pos: Pos): void {
+  const next = stops[pos.stop + 1], m = next?.kind === 'slide' ? next.slide.model : undefined;
+  if (!m || m.preset === (modelAt(stops, pos)?.preset ?? useEngine.getState().presetId)) return;
+  void patients.get(m.preset, m.params ?? null).catch(() => undefined);
+}
+
 export function linkModel(): () => void {
   let seen: SlideModel | null = null;
   const sync = () => {
     const { stops, pos } = useUi.getState();
     if (!stops.length) return;
+    prefetchModel(stops, pos);
     // (the outline stands on the first slide's patient, as 2D's does: it is in under the start's cover, never dipped in)
     const m = modelFor(stops, pos, seen);
     if (m && m !== seen) {

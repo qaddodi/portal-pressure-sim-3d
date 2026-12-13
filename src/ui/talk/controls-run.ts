@@ -5,7 +5,8 @@ import { engine, onFrame } from '../../engine/index.ts';
 import { pressBegin, pressHeld } from './press-pending.ts';
 import { sendParams } from '../../engine/params-send.ts';
 import { useStates, snapsOf } from '../../decks/hp/calc.ts';
-import { stepOf, type Step } from '../../decks/hp/numbers.ts';
+import { stepOf } from '../../decks/hp/numbers.ts';
+import { seqFresh } from './fresh-bank.ts';
 import { stopLapse } from '../../decks/hp/lapse.ts';
 import { patchOf, valueAt, speaks, variantWords, movesReadings, sliderStops, type CompareOpt, type Scale } from '../../decks/controls.ts';
 import { useVariant, variantOf, useSliderAt, type VariantState } from './variant-words.ts';
@@ -100,7 +101,8 @@ async function pickCompareRun(deck: Deck, i: number, o: CompareOpt): Promise<voi
 }
 
 /** The second engine's `sequence`: a state worked out off screen, queued behind the deck's own (decks/hp/calc.ts snapsOf). */
-const secondSeq: Seq = (steps, base) => snapsOf(steps as Step[], base);
+// (a button's patient from nothing is kept, fresh-bank.ts: in memory, in the browser's storage for the next visit; a state worked out from the slide's own is made as before)
+const secondSeq: Seq = (steps, base) => seqFresh(steps, base, snapsOf);
 /** What a parameter button on slide i replays: the slide's own step from the slide before's state, when the slide lives days (variant-state.ts replayOf). */
 function replayAt(deck: Deck, i: number): Replay | undefined {
   const cs = copiedOf(deck.id)?.slides[i];

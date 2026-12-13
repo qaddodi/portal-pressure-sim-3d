@@ -25,6 +25,8 @@ export function sendEngine(m: ToWorker): void {
 }
 /** (tests) how many messages wait for the boot */
 export const earlyCount = (): number => early.length;
+/** (tests) the messages that wait for the boot, oldest first */
+export const earlyPeek = (): readonly ToWorker[] => early.slice();
 
 /** How long the first patient may take before the boot gives up on a worker that never answers (a blocked or stalled worker file). Long, so a slow first load still gets its worker. */
 export const BOOT_WAIT_MS = 30000;

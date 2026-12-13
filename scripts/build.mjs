@@ -29,7 +29,7 @@ const capture = (args) => new Promise((done) => { let out = '', err = ''; const 
 // (a branch build bakes the charts for at most BAKE_BUDGET_S and leaves the rest to the next build: scripts/bake-budget.mjs; main bakes them all)
 const chartArgs = onMain ? [] : ['--budget', String(BAKE_BUDGET_S)];
 // (no Lobule collagen-times bake since 10 Dec: the strands replaced that atlas and nothing on the page read the file, yet a failed bake could stop a main build; audit 5.1)
-const [weldCode, skinCode, organCode, chartCode, patientsCode, tsc, lint] = await Promise.all([...['bake-welds.mjs', 'bake-skins.mjs', 'bake-organs.mjs', 'bake-charts.mjs', 'bake-patients.mjs'].map(bakeNow),
+const [weldCode, skinCode, organCode, chartCode, patientsCode, startsCode, tsc, lint] = await Promise.all([...['bake-welds.mjs', 'bake-skins.mjs', 'bake-organs.mjs', 'bake-charts.mjs', 'bake-patients.mjs', 'bake-starts.mjs'].map(bakeNow),
   capture([fileURLToPath(new URL('../node_modules/typescript/lib/tsc.js', import.meta.url)), '--noEmit']), capture([fileURLToPath(new URL('./lint.mjs', import.meta.url))])]);
 // (the Lobule's weld plan: a phone plans nothing, it fetches the file)
 if (weldCode !== 0) { console.warn('warning: the Lobule weld plan was not baked; the page will plan it in a worker'); failed.push('weld bake'); }
@@ -39,6 +39,8 @@ if (skinCode !== 0) { console.warn('warning: the Anatomy skins were not baked; t
 if (organCode !== 0) { console.warn('warning: the organs were not baked; the page will make them at load'); failed.push('organ bake'); }
 // (every deck's chart data, Plan 33: the page fetches a talk's file when it opens and draws its first frame from it)
 if (chartCode !== 0) { console.warn('warning: the charts were not baked; the page will work their data out live'); failed.push('chart bake'); }
+// (the patients a talk's questions open on, scripts/bake-starts.mjs: the page reads each from its talk's file, and works it out live where there is none)
+if (startsCode !== 0) { console.warn('warning: the question patients were not baked; a question that opens a patient will make it when the learner arrives'); failed.push('starts bake'); }
 // (and the file the bake leaves is asked the page's own question before the page is told its digest: a file for another digest would be fetched, thrown away, and the organs made live on every start)
 const organsCurrent = organCode === 0 && (await bakedOrgansCurrent());
 if (organCode === 0 && !organsCurrent) { console.warn('warning: the baked organs are not for this build; the page will make them at load'); failed.push('organ bake stale'); }
