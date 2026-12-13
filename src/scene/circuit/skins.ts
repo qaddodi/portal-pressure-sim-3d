@@ -19,7 +19,7 @@ import { NETWORK, NETWORK_BY_ID, cutEnd, type NetVessel } from '../vessels/netwo
 import { REST, coursesOf, bodyTubularOf } from '../vessels/shape.ts';
 import { TUBE_RADIAL, buildTubes } from '../vessels/tubes.ts';
 import { indexOf } from '../../engine/vessel-data.ts';
-import { GROW_REACH, MAX_ARMS, MIN_ARMS, PHASE_2_NODES, declaredRuns, SKIN_REACH, growerEndsByNode, permanentEndsByNode } from '../vessels/skin/inventory.ts';
+import { GROW_REACH, MAX_ARMS, MIN_ARMS, PHASE_2_NODES, declaredRuns, SKIN_REACH, growerEndsByNode, permanentEndsByNode, routeVeinGrows } from '../vessels/skin/inventory.ts';
 import { armPresenceAt, hiWeightAt, lensUAt, type HiState } from '../vessels/skin/arm-twins.ts';
 import { armWalk, planSkins, type ArmTube, type HullOk } from '../vessels/skin/cuts.ts';
 import { PACES, buildSkinSteady, hullCovers } from '../vessels/skin/mesh.ts';
@@ -81,7 +81,7 @@ function candidates(network: readonly NetVessel[], nodes: ReadonlySet<string>): 
     if (ends.some((e) => !COURSES.has(e.v.id))) { out.push({ node, junction: { node, J: [0, 0, 0], arms: [] }, far: [], why: 'an arm has no map course' }); continue; }
     const sorted = ends.map((e, i) => ({ ...e, i, r: circuitRadius(e.v) })).sort((a, b) => b.r - a.r || a.i - b.i);
     const J = endOf(sorted[0]!.v.id, sorted[0]!.end);
-    const j: SkinJunction = { node, J, arms: [...sorted.map((e) => mk(e, false)), ...grow.map((e) => mk(e, true))] };
+    const j: SkinJunction = { node, J, arms: [...sorted.map((e) => mk(e, routeVeinGrows(e.v.id, sorted))), ...grow.map((e) => mk(e, true))] };
     const reach = circuitReach(j), far = j.arms.filter((a, i) => a.grow && reach[i]! > GROW_REACH).map((a) => a.vesselId);
     const near: SkinJunction = far.length ? { ...j, arms: j.arms.filter((a) => !far.includes(a.vesselId)) } : j;
     const nr = circuitReach(near);

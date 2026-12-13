@@ -130,7 +130,7 @@ test('a custom shunt gets its rows when it is routed (pure numbers, no frame cos
 });
 
 // The network's own collaterals, shunts and stents on the map: the ends no skin welds are sunk and flared (circuit/map-sewn.ts).
-import { NETWORK } from '../src/scene/vessels/network.ts';
+import { NEEDS_C3_IDS, NETWORK } from '../src/scene/vessels/network.ts';
 import { COURSES } from '../src/scene/circuit/course.ts';
 import { MAP_DROPPED, sewnEnds, weldedEnds } from '../src/scene/circuit/map-sewn.ts';
 import { CIRCUIT_MATES } from '../src/scene/circuit/mates.ts';
@@ -158,7 +158,9 @@ test('every collateral, shunt and stent end on the map is sunk and flared, a gro
   }
   assert.ok(nSewn >= 19, `${nSewn} sewn ends`);
   // the growing arms of the skins that build are sewn at the end they weld: their seam rings are rings of the sewn tube
-  for (const j of findCircuitJunctions()) for (const a of j.arms) if (a.grow) { growers++; assert.ok(sewnEnds(NETWORK.find((v) => v.id === a.vesselId)!)?.ends[a.end], `${j.node}:${a.vesselId}:${a.end} is sewn at the node it welds at`); }
+  // (the epigastric vein at the SVC is a growing arm of its skin so that its absence leaves no mouth in the cava, inventory.ts routeVeinGrows; it is a trunk vein drawn whole to its seam, like the body's, never sunk: the skin takes it whole when it is there, and its weld is its draw-on)
+  for (const j of findCircuitJunctions()) for (const a of j.arms) if (a.grow && NEEDS_C3_IDS.has(a.vesselId)) { growers++; assert.equal(sewnEnds(NETWORK.find((v) => v.id === a.vesselId)!), null, `${j.node}:${a.vesselId} is a trunk vein: its end is not sunk`); }
+  for (const j of findCircuitJunctions()) for (const a of j.arms) if (a.grow && !NEEDS_C3_IDS.has(a.vesselId)) { growers++; assert.ok(sewnEnds(NETWORK.find((v) => v.id === a.vesselId)!)?.ends[a.end], `${j.node}:${a.vesselId}:${a.end} is sewn at the node it welds at`); }
   assert.ok(growers >= 14, `${growers} growing arms`);
   // the arms a skin refuses are named, and each is a node of the map
   const nodes = new Set(findCircuitJunctions().map((j) => j.node));
