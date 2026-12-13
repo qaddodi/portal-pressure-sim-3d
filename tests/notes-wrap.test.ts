@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { ROWS, figureAlpha, nameRects, parseColour, parseWrapAttr, wrapAttr, wrapRows } from '../src/ui/deck/figures/wrap.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
 import { AIR_MM, BAND_MM, COVER_FIG_SHARE, HOLD_LINES, KEY_MM, MAX_BORROW_MM, MIN_FIG_SHARE, NUM_W_MM, STEP_MM, colOf, figWMax, homeOf, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
-import { paginate, sheetBox } from '../src/ui/deck/notes-pages.ts';
+import { FREE_SHARE, paginate, sheetBox } from '../src/ui/deck/notes-pages.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 import { Doc, El, all, block, el } from './notes-wrap-dom.ts';
 
@@ -358,6 +358,69 @@ test('a sheet the next plate leaves ends balanced: its last columns level, never
   const last = sheets[0]!.children.filter((c) => c.className === 'cols').at(-1)!;
   assert.ok(last.vars.height, 'the last columns of the sheet it leaves are set to a height');
   assert.ok(last.children.every((c) => c.children.length > 0), 'and both hold something');
+});
+
+test('with more than a quarter of the sheet free and no room for its plate, a block is set in the columns there, its figure a column wide with its caption, not on a new sheet', () => {
+  for (const say of [11, 12, 13]) {
+    const d = new Doc(), full = notes(d, [block(d, { say }), block(d, { fig: {}, say: 3, picH: 190 })]);
+    const n = paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
+    assert.equal(n, 1, `${say} sentences before it: one sheet, not a second opened under a blank third`);
+    assert.equal(all(full).filter((e) => e.className === 'plate-body').length, 0, 'no plate');
+    const fig = all(full).find((e) => e.classList.contains('fig'))!;
+    assert.ok(fig.closest('.col'), 'the figure stands in a column');
+    assert.ok(fig.children.some((c) => c.className === 'fig-key'), 'with its caption');
+  }
+  // (with less than that free, the sheet ends balanced and the plate opens the next one, as before)
+  const d = new Doc(), full = notes(d, [block(d, { say: 18 }), block(d, { fig: {}, say: 3, picH: 190 })]);
+  paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
+  assert.equal(all(full).filter((e) => e.className === 'plate-body').length, 1);
+  assert.ok(FREE_SHARE === 0.25);
+});
+
+test('a chart too tall for what is left of a column waits for the head of the next one, and the words after it fill the column; charts keep their order', () => {
+  const d = new Doc(), b = block(d, { say: 2, picH: 0 }), b2 = block(d, { say: 2, picH: 0 });
+  const pic = all(b).find((e) => e.className === 'pic')!, pic2 = all(b2).find((e) => e.className === 'pic')!;
+  // (the chart stands apart from the top, as the rest of a plate leaves it in the columns)
+  pic.remove(); pic2.remove();
+  pic.append(el(d, 'svg', '', 300), el(d, 'p', 'pic-cap', 20)); pic2.append(el(d, 'svg', '', 60), el(d, 'p', 'pic-cap', 20));
+  const top = all(b).find((e) => e.className === 'top')!;
+  top.parentElement!.insertBefore(pic, top.nextElementSibling); b2.insertBefore(pic2, all(b2).find((e) => e.className === 'top')!.nextElementSibling);
+  const filler = block(d, { say: 16 });
+  const full = notes(d, [filler, b, b2, block(d, { say: 30 })]);
+  paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false) });
+  const caps = all(full).filter((e) => e.className === 'pic-cap');
+  const at = (e: El) => all(full).indexOf(e);
+  assert.ok(at(caps[0]!) < at(caps[1]!), 'the first chart still prints before the second');
+  const col = caps[0]!.closest('.col')!;
+  assert.equal(col.parentElement!.children.indexOf(col) > 0 || sheetsOf(full).indexOf(col.closest('.sheet')!) > 0, true, 'the tall chart moved on');
+  const first = sheetsOf(full)[0]!;
+  for (const r of regionsOf(first)) for (const c of r.children) {
+    if (c === col) continue;
+    assert.ok(c.clientHeight - c.scrollHeight < 100, `a column it left is filled by the words after it, not left with the chart's height empty: ${Math.round(c.clientHeight - c.scrollHeight)} px free`);
+  }
+});
+
+test('the white space: over many talks on Letter, A4 and the iPhone sheet, sheets end full; nine in ten leave at most 12% of the page empty, none but the last a quarter (critique 13 Dec, rec 1d)', () => {
+  let seed = 7;
+  const rnd = (): number => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const [name, box] of BOXES) {
+    const empty: number[] = [];
+    for (let t = 0; t < 20; t++) {
+      const d = new Doc();
+      const blocks = Array.from({ length: 12 }, () => block(d, { say: 2 + Math.floor(rnd() * 12), ...(rnd() < 0.7 ? { fig: {} } : {}), picH: rnd() < 0.3 ? 0 : 150 + rnd() * 120 }));
+      const full = notes(d, blocks);
+      paginate(d as unknown as Document, asEl(full), { box, head: 'Talk' });
+      for (const s of sheetsOf(full).slice(0, -1)) {
+        // (the room under the last line of each column, over the sheet's two columns of its full inner height)
+        const free = regionsOf(s).flatMap((r) => r.children).reduce((a, c) => a + Math.max(0, c.clientHeight - c.scrollHeight), 0);
+        empty.push(free / (2 * Number(s.attrs['data-inner'] ?? 900)));
+      }
+    }
+    empty.sort((a, b) => a - b);
+    const p90 = empty[Math.floor(empty.length * 0.9)]!;
+    assert.ok(p90 <= 0.125, `${name}: nine sheets in ten at most 12% empty (the tenth worst ${(100 * p90).toFixed(0)}%)`);
+    assert.ok(empty.at(-1)! <= FREE_SHARE, `${name}: no sheet but the last a quarter empty (worst ${(100 * empty.at(-1)!).toFixed(0)}%)`);
+  }
 });
 
 test('the cover still opens page 1, and a plate goes under it', () => {

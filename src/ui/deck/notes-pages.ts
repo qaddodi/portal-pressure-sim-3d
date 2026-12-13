@@ -82,13 +82,20 @@ export interface Columns<U> {
   /** True when the column is a whole sheet tall (false for the columns under the cover band). */
   whole(): boolean;
   split?(u: U, alone?: boolean): U | null;
+  /** True for a unit that may wait for the head of the next column while the words after it fill this one: a chart with its caption, as a journal places a figure. */
+  floats?(u: U): boolean;
 }
 
 /** Fills the columns in order. A unit that runs over a column that already holds something breaks there if it may (its head stays, the rest starts the next column) or else goes
  *  whole to the next column; one too tall for its empty column breaks between its parts (a block's top: its words in this column, its chart in the next), or, with no parts,
  *  waits for a whole column (under the cover band) or stands alone in its own column (it is never dropped and never loops). */
 export function pack<U>(units: readonly U[], cols: Columns<U>): void {
-  for (const unit of units) {
+  // (a chart that does not fit what is left of a column that holds something waits, and goes at the head of the next column; the words after it run on and fill this one, so a column
+  // is not left a third empty under a chart too tall for it (notes critique 13 Dec, rec 1c). Charts keep their order: one waiting holds back the charts after it.)
+  let held: U[] = [];
+  const flush = (): void => { const h = held; held = []; for (const x of h) place(x); };
+  const next = (): void => { cols.next(); if (held.length) flush(); };
+  function place(unit: U, wait = true): void {
     let u: U | null = unit;
     while (u) {
       const fresh = cols.empty();
@@ -100,18 +107,30 @@ export function pack<U>(units: readonly U[], cols: Columns<U>): void {
         // column, or, taller than a whole column, stands alone. Nothing is dropped and nothing loops.)
         cols.undo(u);
         const rest: U | null = cols.split?.(u, true) ?? null;
-        if (rest) { cols.next(); u = rest; continue; }
-        if (!cols.whole()) { cols.next(); continue; }
-        cols.put(u); cols.next(); break;
+        if (rest) { next(); u = rest; continue; }
+        if (!cols.whole()) { next(); continue; }
+        cols.put(u); next(); break;
       }
       cols.undo(u);
+      if (wait && cols.floats?.(u)) { held.push(u); break; }
       const rest: U | null = cols.split?.(u) ?? null;
-      cols.next();
+      next();
       // (the rest of a broken paragraph, or the whole unit, starts the next column, where the rules above hold again)
       if (rest) u = rest;
     }
   }
+  for (const unit of units) {
+    if (held.length && cols.floats?.(unit)) { held.push(unit); continue; }
+    place(unit);
+  }
+  // (a chart still waiting when the run ends takes the next room there is, before a plate or the end of the notes)
+  const last = held;
+  held = [];
+  for (const x of last) place(x, false);
 }
+
+/** A plate that cannot fit the room left on a sheet sets its block in the columns there while more than this share of the sheet's column area is free (rec 1c). */
+export const FREE_SHARE = 0.25;
 
 /** One piece of the notes: the element to place, and the section it came from (its fragment carries that section's classes, so it is styled as before). A block with a wrap figure (notes-wrap.ts)
  *  is a story: its plate goes across the sheet and the rest of it fills the columns under it; `fallback` is the pieces it is made of, for the one case no sheet can take its plate.
@@ -248,6 +267,12 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
   const mm = (px: number): number => (px * 25.4) / 96;
   /** The current region's room, mm (what the bands and regions above leave of the sheet, or the height it was set to). */
   const room = (): number => mm(readMetric(region, 'clientHeight'));
+  /** The share of the sheet's column area still free from where the columns have reached: what is left of the current column and every column after it. */
+  const freeShare = (): number => {
+    const r = room(), cs = colsIn(region), at = cs.indexOf(col);
+    const used = [...col.children].reduce((a, k) => a + mm(readMetric(k as HTMLElement, 'offsetHeight')), 0);
+    return (Math.max(0, r - used) + r * (cs.length - 1 - at)) / (cs.length * roomOf(o.box).h);
+  };
   const overCol = (c: HTMLElement): boolean => readMetric(c, 'scrollHeight') > readMetric(c, 'clientHeight') + 0.5;
   const holder = (u: Unit): HTMLElement => {
     if (!u.from) return col;
@@ -267,6 +292,9 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
       // (under the cover, page 1's only band, a figure may be smaller still rather than print in the columns: the journal opening is taller than the old cover, and on the iPhone dialog's
       // sheet it left the first figure no room at its least share, so it fell back to a column, 13 Dec run; page 1 is never the cover alone, so it is not moved to page 2)
       if (fresh()) return bandsOf(sheet).length ? tryPlate(u.story!, COVER_FIG_SHARE) : null;
+      // (with more than a quarter of the sheet still free, the block is set in the columns here, its figure at a column's width with its caption, as a journal sets a figure in a column,
+      // rather than a new sheet opened under a third of a page left blank: notes critique 13 Dec, rec 1c; the plate stays the rule wherever it fits)
+      if (freeShare() > FREE_SHARE) return null;
       // (the sheet it leaves ends as a journal page ends: its last columns balanced, level, never the case and the chart down one column beside an empty one, 13 Dec run)
       if (!regionEmpty()) balance();
       newSheet();
@@ -291,7 +319,10 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
     split(u, alone = false) {
       // (a unit taller than a whole column on its own breaks between its parts: the longest run of them that fits stays, the rest goes on in the next column)
       // (a question never breaks from its answer, nor a chart or a figure from its caption: each waits for a column that holds it whole)
-      if (alone && !u.breaks && u.el.children.length > 1 && !u.el.matches('div.ask') && !u.el.matches('figure.pic') && !u.el.matches('figure.fig') && !u.el.matches('div.pic-last')) {
+      // (a block's top that runs over a column which holds something breaks there too: its title and key line at the column's foot, its picture heading the next, as a journal runs
+      // a section on; whole, it left the rest of the column empty, notes critique 13 Dec, rec 1)
+      const top = !alone && u.el.matches('div.top');
+      if ((alone || top) && !u.breaks && u.el.children.length > 1 && !u.el.matches('div.ask') && !u.el.matches('figure.pic') && !u.el.matches('figure.fig') && !u.el.matches('div.pic-last')) {
         const kids = [...u.el.children] as HTMLElement[];
         const part = (from: number, to: number, cont: boolean): Unit => {
           const el = u.el.cloneNode(false) as HTMLElement;
@@ -300,7 +331,7 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
           return { ...u, el, first: u.first && !cont, last: cont ? u.last : false, goesOn: cont || u.goesOn };
         };
         // (the head keeps at least the title, so a title never stands alone at a column's foot)
-        const least = Math.max(1, kids.findIndex((k) => k.tagName === 'H2') + 1);
+        const least = Math.max(1, kids.findIndex((k) => k.tagName === 'H2') + (top ? 2 : 1));
         for (let k = kids.length - 1; k >= least; k--) {
           const head = part(0, k, u.el.classList.contains('cont'));
           this.put(head);
@@ -330,6 +361,7 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
       return part(lo, said.length, true);
     },
     empty: () => !col.children.length,
+    floats: (u) => !!u.from && !u.story && (u.el.matches('figure.pic') || u.el.matches('div.pic-last')),
     // (a column under a band, or under another region, is short)
     whole: () => !bandsOf(sheet).length && regionsOf(sheet).length === 1,
     next() {
@@ -370,8 +402,8 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
     if (wasEmpty) sheet.insertBefore(b, region); else { sheet.append(b, foot); newRegion(); }
     const fail = (): null => {
       drop(b);
-      if (!wasEmpty) { drop(region); region = above; relay(aboveUnits, null); }
-      col = region.firstElementChild as HTMLElement;
+      // (laid again as they were, the columns go on from where they had reached: a block set in them next follows in its order)
+      if (!wasEmpty) { drop(region); region = above; relay(aboveUnits, null); } else col = region.firstElementChild as HTMLElement;
       return null;
     };
     const page = roomOf(o.box), avail = room();
