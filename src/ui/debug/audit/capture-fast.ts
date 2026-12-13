@@ -28,6 +28,7 @@ import { isSideways, layoutOf } from '../../layout/rules2d.ts';
 import { drawShot, pictureEncoder, type Shot } from './capture-shot.ts';
 import { cardBoxes } from './card-boxes.ts';
 import { readHits } from './collide.ts';
+import { aiExtras } from './review-page.ts';
 import { sheet, bytesOf, pad2, RELEASED } from './capture-settle.ts';
 import { deckFolder, pickWords } from './capture-pick.ts';
 import { compileSlideStates, type StaticDeck } from '../../../debug/snapshot/static/compile.ts';
@@ -211,7 +212,8 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
             deck: it.deck, deckTitle: it.deckTitle, stop: it.stop + 1, step: pick ? 1 : it.beat + 1, of: plan.find((p) => p.id === it.deck)!.stops.length, beat: it.beat + 1, beats: it.beats,
             ...(it.step === null ? {} : { procedureStep: it.step + 1, procedureSteps: it.stepsOf }),
             page: useUi.getState().page, title: it.title, ...(view ? { card: view } : {}), ...(it.edge ? { edge: it.edge } : {}),
-            ...(it.choice ? { choice: it.choice } : {}), ...(it.lapse ? { timeLapse: it.lapse === 'start' ? 'day 0' : 'days done' } : {}), ...(ticket.frozen ? { frozen: true } : {}), cards: cardBoxes(document), hits: readHits(document), ...shot.record,
+            ...(it.choice ? { choice: it.choice } : {}), ...(it.lapse ? { timeLapse: it.lapse === 'start' ? 'day 0' : 'days done' } : {}), ...(ticket.frozen ? { frozen: true } : {}),
+            cards: cardBoxes(document), hits: readHits(document), ai: aiExtras(document), ...shot.record,
             snapshot: {
               ticket: { id: ticket.id, revision: ticket.revision, draw: ticket.draw, slide: ticket.slide },
               ms: { total: row.totalMs, setup: row.prepareMs, picture: row.drawMs, verify: row.verifyMs, phases: row.phases, frames: row.frames, shot: row.shot }, figureDraws: row.draws,
