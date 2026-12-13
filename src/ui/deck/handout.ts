@@ -45,6 +45,10 @@ export const slug = (t: string): string => fileSlug(t, 60, 'notes');
 
 /** The same line as HTML, with the readings and the bold words in bold, as the card sets them. */
 function lineHTML(line: string, fp: Fp | null, fpAt: (id: string) => Fp | null): string {
+  // (a figure's marker keeps the stop after it on its line: "capillaries 1," never ends a line with the disc and starts the next with the comma, 13 Dec run6)
+  return markersHTML(line, fp, fpAt).replace(/(<span class="mk">\d+<\/span>)([,.;:)])/g, '<span class="nb">$1$2</span>');
+}
+function markersHTML(line: string, fp: Fp | null, fpAt: (id: string) => Fp | null): string {
   return parseLine(line).map((p: Piece) => {
     switch (p.t) {
       case 'value': return `<b class="n">${esc(reading(p.key, p.at, p.decimals === 0, fp, fpAt))}</b>`;
@@ -172,6 +176,7 @@ const paper = (S: string): string => `
   ${S} .mk { display: inline-block; width: 3.6mm; height: 3.6mm; margin: 0 .3mm; border-radius: 1.8mm; background: var(--ink); color: var(--paper); font-family: Inter, system-ui, sans-serif;
     font-size: 6.4pt; font-weight: 600; line-height: 3.6mm; text-align: center; text-indent: 0; vertical-align: .3mm; font-variant-numeric: tabular-nums;
     -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  ${S} .nb { white-space: nowrap; }
   ${S} .foot { margin-top: 4mm; font-size: 7pt; }`;
 
 /** A printed sheet (notes-pages.ts): a whole page, its margins as padding (the box is set by the notes tab: --sheet-w, --sheet-h, --sheet-pad), a running head from page 2,
@@ -215,9 +220,10 @@ ${paper('.full.paged')}
 /* beside the figure the opening letter is a raised initial, not a drop: a float there cannot rise above the floats that trace the figure, so a drop cap sent the whole paragraph under the figure
    (13 Dec Chromium run: the words beside the first figure were gone) */
 .full.paged .plate-text .say:not(.cont) > p.lead:first-child::first-letter { float: none; margin: 0 .4mm 0 0; font-size: 21pt; line-height: 1; }
-/* what is on screen and the chart, when they fit beside the figure: boxes of their own beside the floats (a box over a float would run its tint under the figure),
+/* what is on screen, a question and the chart, when they fit beside the figure: boxes of their own beside the floats (a box over a float runs its rule under the figure: the question's
+   rule crossed the figure, 13 Dec run6), 
    the chart at a column's width (--col, set by notes-pages.ts) */
-.full.paged .plate-text > :is(.screen, .pic) { display: flow-root; } .full.paged .plate-text > .pic { width: var(--col); max-width: none; margin-left: auto; }
+.full.paged .plate-text > :is(.screen, .pic, .ask) { display: flow-root; } .full.paged .plate-text > .pic { width: var(--col); max-width: none; margin-left: auto; }
 /* the words set as a journal sets them: hyphenated, with a paragraph told by its indent, not a gap (a paragraph that goes on from the column or plate before is not indented) */
 .full.paged :is(.say, .ask) { -webkit-hyphens: auto; hyphens: auto; text-wrap: pretty; }
 /* (a break leaves at least three letters each side of it, in words of six or more, and no more than two lines in a row end in one: rec 12; ragged right, never justified) */

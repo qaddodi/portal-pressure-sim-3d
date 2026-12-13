@@ -149,6 +149,19 @@ function unitsOf(full: HTMLElement): { band: HTMLElement | null; units: Unit[] }
       const parts: HTMLElement[] = [];
       for (const c of [...sec.children] as HTMLElement[]) {
         // (a slide of several pictures: each picture is its own unit; the background: each paragraph is)
+        // (a block's top: its kicker, title and key line together, then the figure, what is on screen and the chart each a piece of their own, so a figure or a chart too tall for
+        // what is left of a column waits for the next column's head while the words after it fill this one, as a journal places figures: notes critique 13 Dec, rec 1c)
+        if (c.matches('div.top')) {
+          const kids = [...c.children] as HTMLElement[], head = kids.findIndex((k) => k.matches('figure.fig') || k.matches('div.screen') || k.matches('figure.pic'));
+          const groups = head <= 0 ? [kids] : [kids.slice(0, head), ...kids.slice(head).map((k) => [k])];
+          groups.forEach((g, i) => {
+            const shell = c.cloneNode(false) as HTMLElement;
+            if (i > 0) shell.classList.add('cont');
+            shell.append(...g);
+            parts.push(shell);
+          });
+          continue;
+        }
         if (c.matches('figure.pic.many') || c.matches('div.say')) {
           for (const p of [...c.children] as HTMLElement[]) {
             if (p.classList.contains('lbl')) continue;
@@ -362,7 +375,8 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
       return part(lo, said.length, true);
     },
     empty: () => !col.children.length,
-    floats: (u) => !!u.from && !u.story && (u.el.matches('figure.pic') || u.el.matches('div.pic-last')),
+    floats: (u) => !!u.from && !u.story && (u.el.matches('figure.pic') || u.el.matches('div.pic-last')
+      || (u.el.matches('div.top') && u.el.children.length === 1 && (u.el.firstElementChild!.matches('figure.fig') || u.el.firstElementChild!.matches('figure.pic')))),
     // (a column under a band, or under another region, is short)
     whole: () => !bandsOf(sheet).length && regionsOf(sheet).length === 1,
     next() {
