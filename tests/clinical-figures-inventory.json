@@ -751,7 +751,7 @@
   "src/decks/rw/copied/same-gradient.ts": [
    "case | HVPG of | 12 mmHg",
    "case | PPG of | 14 mmHg",
-   "teaching | the second | 16 mmHg",
+   "teaching | the second | 15 mmHg",
    "teaching | stays at | 12 mmHg",
    "case | HVPG of | 12 mmHg",
    "case | is also | 12 mmHg",
