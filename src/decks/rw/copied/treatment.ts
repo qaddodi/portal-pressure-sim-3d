@@ -524,7 +524,7 @@ const TREATMENT_DATA: CopiedDeck = {
    "vignette": "A 38-year-old woman from the Senegal River region has a large spleen and large esophageal varices on EGD. Her liver tests are normal, and she has never bled.",
    "kicker": "Schistosomiasis",
    "site": "presin",
-   "title": "A woman with schistosomiasis on carvedilol",
+   "title": "A woman with schistosomiasis on a beta-blocker",
    "line": "The resistance lies in fibrosed portal venules. The α1 effect of carvedilol acts on the sinusoids downstream, so the portal vein pressure falls only as far as on propranolol, to {pv}.",
    "notes": "Schistosome eggs lodge in the small portal venules, and the granulomas heal as periportal fibrosis. The sinusoids are spared, so the wedged hepatic venous pressure (WHVP) reflects near-normal sinusoidal pressure and the HVPG underestimates portal pressure. Porto-sinusoidal vascular disorder (PSVD) gives the same presinusoidal picture without the parasite. The HVPG does fall a little more on carvedilol, as sinusoidal tone falls, but in presinusoidal disease the HVPG never reflected portal pressure, so that fall does not protect the varices. Reducing inflow is then the only remaining way to lower portal pressure; most trials in non-cirrhotic portal hypertension used propranolol. For vascular liver disease Baveno VIII finds the evidence insufficient to prefer carvedilol over other beta-blockers (8.9), and no evidence to favor banding over a beta-blocker for primary prophylaxis (8.8). In practice: carvedilol is preferred in cirrhosis with clinically significant portal hypertension (CSPH); in PSVD, an NSBB or EVL, with no beta-blocker preferred; with hypotension or HRS-AKI, reduce the dose or stop (Baveno VIII 3.15, 4.6, 8.8, 8.9).",
    "ask": [
