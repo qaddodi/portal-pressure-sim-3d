@@ -71,7 +71,7 @@ export const FLAG_MEANINGS: Readonly<Record<string, string>> = Object.freeze({
     "The audit's Capture seed (a whole number): the random choices draw the same slides again, so `?audit=here&seed=1801860419` with Random 5 is the README's random:5@1801860419. "
     + "Blank: a new draw every run.",
   panels: 'Static audit only; the Capture panel\'s "Skip tucked views" box. panels=expanded omits tucked views and their button variants. Landscape instrument views stay in the queue.',
-  quiet: 'Experimental static audit; the Capture panel\'s "Fast quiet" box. quiet=stable bypasses the final timer only on an idle page with a converged, unchanged layout.',
+  quiet: 'Static audit capture. quiet=timer brings back the final 24 ms timed hold; by default it is skipped on an idle page with a converged, unchanged layout.',
   bank:
     "The static capture's bank=0 loads each slide's patient as a person's tap does. By default a slide's patient is made once on the second engine, kept (in memory and in the browser's storage) "
     + "and put back with one restore, so a second audit of the same slides makes no patient (src/ui/talk/model-bank.ts).",

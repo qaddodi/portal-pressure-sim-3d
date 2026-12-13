@@ -24,20 +24,20 @@ test('only a settled, idle page with loaded fonts, current claims and equal read
 import { paceOfAddress, paceQuery, PACE_OFF } from '../src/ui/debug/audit/capture-pace.ts';
 import { captureSrc } from '../src/ui/debug/audit/capture-outer.ts';
 
-test('both speed options are off unless the address or the tick boxes ask', () => {
+test('the speed option is off unless the address or the tick boxes ask', () => {
   assert.deepEqual(paceOfAddress('?audit=here'), PACE_OFF);
-  assert.deepEqual(paceOfAddress('?audit=here&panels=expanded'), { skipTucked: true, fastQuiet: false });
-  assert.deepEqual(paceOfAddress('?audit=here&quiet=stable'), { skipTucked: false, fastQuiet: true });
+  assert.deepEqual(paceOfAddress('?audit=here&panels=expanded'), { skipTucked: true });
+  assert.deepEqual(paceOfAddress('?audit=here&quiet=stable'), PACE_OFF, 'the quiet box is gone: the last wait is event-driven for every static capture');
   assert.deepEqual(paceOfAddress('?audit=here&panels=all&quiet=0'), PACE_OFF);
   assert.equal(paceQuery(PACE_OFF), '');
-  assert.equal(paceQuery({ skipTucked: true, fastQuiet: true }), '&panels=expanded&quiet=stable');
+  assert.equal(paceQuery({ skipTucked: true }), '&panels=expanded');
 });
 test('a capture frame gets the tick boxes, not the outer address\'s own flags, and the walk gets none', () => {
   const base = { speed: 20, pick: null, decks: null };
   const frame = (search: string, o: object) => captureSrc('/', search, { ...base, ...o });
   assert.equal(frame('?audit=1', { pace: PACE_OFF }), '/?audit=capture&speed=20');
-  assert.match(frame('?audit=1', { pace: { skipTucked: true, fastQuiet: true } }), /&panels=expanded&quiet=stable/);
+  assert.match(frame('?audit=1', { pace: { skipTucked: true } }), /&panels=expanded/);
   // the outer address's flags are replaced by the boxes (unticked: off, whatever the address said)
   assert.doesNotMatch(frame('?audit=1&panels=expanded&quiet=stable', { pace: PACE_OFF }), /panels|quiet/);
-  assert.doesNotMatch(frame('?audit=1', { fast: false, pace: { skipTucked: true, fastQuiet: true } }), /panels|quiet/);
+  assert.doesNotMatch(frame('?audit=1', { fast: false, pace: { skipTucked: true } }), /panels|quiet/);
 });

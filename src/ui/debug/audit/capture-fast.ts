@@ -104,12 +104,12 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   const encAt = { ...pictureEncoder.used };
   const ratio = Math.min(devicePixelRatio, 2), pools = useStatic ? createShotPools(fixedShotSize(innerWidth, innerHeight, ratio)) : undefined;
   const direct = flagValue('apply', searchNow()) !== 'walk', bank = flagValue('bank', searchNow()) !== '0';
-  // (the two opt-in speed options: the panel's tick boxes, or the address of a capture frame; both off by default, capture-pace.ts)
+  // (the opt-in speed option: the panel's tick box, or the address of a capture frame; off by default, capture-pace.ts)
   const pace = ui.pace ?? paceOfAddress(searchNow());
   const expandedOnly = useStatic && pace.skipTucked;
-  const stableQuiet = useStatic && direct && pace.fastQuiet;
-  const about = [ui.about, expandedOnly && 'Partial review. Tucked views and their choices omitted. Do not use as a full baseline.',
-    stableQuiet && 'Experimental quiet=stable enabled. Compare with a standard run before accepting images.'].filter(Boolean).join(' ');
+  // (the last wait is event-driven: skipped when the layout converged, nothing animates and the page is idle, host.ts `quiet`; `&quiet=timer` keeps the 24 ms hold)
+  const stableQuiet = useStatic && direct && flagValue('quiet', searchNow()) !== 'timer';
+  const about = [ui.about, expandedOnly && 'Partial review. Tucked views and their choices omitted. Do not use as a full baseline.'].filter(Boolean).join(' ');
   let omitted = 0;
   if (useStatic) { setStaticLayout(true); setStaticApply(direct); setCaptureStill(true); resetBankCounts(); setModelBank(bank); }
   if (!items.length) notes.push('no slide to take: the request named none that these talks have');
