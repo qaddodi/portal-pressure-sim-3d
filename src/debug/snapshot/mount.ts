@@ -67,17 +67,23 @@ export function createSnapshotApi(o: { liveDraw?: boolean; direct?: boolean; sta
     beginPicture, endPicture, waits: () => deadlineNow().waits(),
     // (every chunk a first talk waits on, fetched once here: the talk's words, the talk's own UI, its charts' card and the case runner the reset reads; each was a slide's cold fetch before)
     async warm(decks, open) {
-      const [read] = await Promise.all([Promise.all(decks.map((d) => loadBuiltin(d))), loadDeckUi(), loadToolCard(), import('../../ui/patients/index.ts')]);
+      const w0 = clock.nowReal();
+      // (every face the page declares, read in now: a face first used by a slide's words began loading after the draw, 12 Dec, and the shot was refused. Read beside the chunks, not after
+      //  them: the two share no work, and the run's start waited for the sum of both)
+      const faces = document.fonts
+        ? Promise.all([...document.fonts].map((f) => f.load().catch(() => undefined))).then(() => document.fonts.ready)
+        : Promise.resolve();
+      const [read] = await Promise.all([Promise.all(decks.map((d) => loadBuiltin(d))), loadDeckUi(), loadToolCard(), import('../../ui/patients/index.ts'), faces]);
+      const w1 = clock.nowReal();
       // (no talk's patient states are started here: the second engine runs one request at a time, so a prestart of every picked talk queued a slide's own patient (patientStart,
       //  answer-hold.ts) behind them, HVPG 14 waited 6 s for it on the 12 Dec iPhone run. Every talk's states are baked at build time, also a short phone's cut.)
-      // (every face the page declares, read in now: a face first used by a slide's words began loading after the draw, 12 Dec, and the shot was refused)
-      if (document.fonts) { await Promise.all([...document.fonts].map((f) => f.load().catch(() => undefined))); await document.fonts.ready; }
       // (the run's first talk opened here, at its start: its first open, the cover, the talk's own UI mounting and its patient, was 1.2 s of the first slide's own time)
       if (open && startTalk(open, 0)) {
         const t0 = clock.nowReal();
         const up = (): boolean => talkId() === open && !!document.querySelector('.dk-card[data-phase="in"]') && !document.documentElement.classList.contains('pz-covered');
         while (!up() && clock.nowReal() - t0 < 90000) await new Promise<void>((ok) => { clock.afterReal(ok, 16, 'snapshot-warm'); });
       }
+      const w2 = clock.nowReal();
       // (a talk with a dive makes the lobule and the sinusoid from its start, in the page's background slot (scene-link.ts microAhead). A slide parks that slot (host.ts), so the
       //  first lobule slide made all of it in its own time: NCPH 2 ran 6.8 s to its deadline on dive-ready, its names and the lobule's captions, 12 Dec run 45. Made here, at page start)
       const views = new Set(read.flatMap((d) => d?.slides.map((sl) => sl.scene?.view) ?? []));
@@ -104,7 +110,9 @@ export function createSnapshotApi(o: { liveDraw?: boolean; direct?: boolean; sta
       }
       // (the figure is drawn only by a request's commit from here: an idle page drew once just as the first request began, 0.45 s of it on a software renderer, 12 Dec)
       clock.setDrawing(false);
-      return said;
+      const w3 = clock.nowReal();
+      const laps = `chunks and fonts ${Math.round(w1 - w0)} ms, first talk ${Math.round(w2 - w1)} ms, lobule ${Math.round(w3 - w2)} ms`;
+      return said ? `${laps}; ${said}` : laps;
     },
     stats: () => {
       const c = clock.stats();

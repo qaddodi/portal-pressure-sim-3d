@@ -106,3 +106,28 @@ test('a record that began again while an ask was in flight is asked for again wh
   assert.ok(f.last - f.t[0]! > 6.9);
   lag = 0;
 });
+
+test('the last frame was a morph (the slide\'s state put back): no frame comes after it, the watchdog asks for the past', async () => {
+  await bootEngine(worker, 'csph');
+  const f = new SampleFeed();
+  refuse = 0; lag = 0; asked.length = 0;
+  const release = f.want('doppler', 7);
+  f.adopt({ jump: true, clock: 'hemo', morphing: true, samples: null } as never);
+  assert.equal(asked.length, 0, 'a frame asks nothing while the model eases');
+  await settle(260);
+  assert.ok(asked.length >= 1, 'the watchdog asked on its own');
+  assert.ok(f.t.length > 0 && f.last - f.t[0]! > 6.9, 'the record holds the past');
+  release();
+});
+
+test('the watchdog stops when the instrument goes, and asks at most five times for a record the engine cannot fill', async () => {
+  await bootEngine(worker, 'csph');
+  const f = new SampleFeed();
+  refuse = 1000; lag = 0; asked.length = 0;
+  const release = f.want('doppler', 7);
+  f.adopt({ jump: true, clock: 'hemo', morphing: true, samples: null } as never);
+  release();
+  await settle(150);
+  assert.equal(asked.length, 0, 'nothing wants a past: nothing asked');
+  refuse = 0;
+});

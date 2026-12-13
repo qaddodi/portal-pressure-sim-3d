@@ -184,7 +184,9 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   try {
     // (the live view is not drawn from here on, not even while the first talk opens: only each picture's own draw)
     clock.setDrawing(false);
-    if (items.length) await api.warm?.([...new Set(items.map((i) => i.deck))], items[0]!.deck);
+    // (what the opening of the run took, by part: it was 5.5 s in the 13 Dec run of 0f1fdb44 with nothing said of where)
+    const warmSaid = items.length ? await api.warm?.([...new Set(items.map((i) => i.deck))], items[0]!.deck) : undefined;
+    if (warmSaid) notes.push(`The run's opening (open_first_talk): ${warmSaid}.`);
     t = lap('open_first_talk', t);
     const slides0 = t;
     for (const d of plan) {

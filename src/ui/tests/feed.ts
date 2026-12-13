@@ -17,7 +17,7 @@ import { dayExtras } from '../bigtime/day-keys.ts';
 import { chartRecord } from '../record/record.ts';
 import { CHANNELS as REC_CHANNELS, RAW_KEEP_S } from '../record/record.ts';
 
-import { clock } from '../../clock/frame.ts';
+import { clock, type TimerId } from '../../clock/frame.ts';
 // (the record's own list: the channels the stay record keeps are the ones the feed does)
 export const CHANNELS = REC_CHANNELS;
 export type Channel = (typeof CHANNELS)[number];
@@ -94,6 +94,12 @@ export class SampleFeed {
   private waiting = false;
   /** the newest frame adopted: the past is asked on it when something other than a frame asks (an instrument opening, an ask that ended after the record began again) */
   private lastF: FeedFrame | null = null;
+  /** the watchdog of the past: a timer that asks again when no frame will (it stands only while an instrument wants a past the record does not hold),
+   *  the asks it made for this generation, and the asks under way */
+  private watch: TimerId | null = null;
+  private watchGen = -1;
+  private watchAsks = 0;
+  private asking = 0;
   /** what the engine last answered to a past asked for (the capture's log names it when a strip never fills): none asked yet, refused by the feed itself, an empty answer, too short, landed */
   private pastAnswer: 'none' | 'refused' | 'empty' | 'short' | 'landed' | 'stale' = 'none';
   /** this record's generation (a new one each time the record is emptied), and the one that has asked the engine for its past */
@@ -201,6 +207,7 @@ export class SampleFeed {
     // (asked on EVERY frame, not only one that brings samples: a model at rest, a slide's state put back by the capture, sends a frame that begins the record again and carries no sample, and the past
     //  was then never asked: "0 samples over 0 s, past not asked", the Doppler of Two inflows 9 stood at "Acquiring…" for 12.4 s of the 13 Dec capture of d34fa43a)
     this.wantPast(f);
+    if (this.wants.size) this.guard();
     // (the stay record takes every frame, in stay time: its own bedside visits, tiers and slow measures; the day's extras are made once and shared with the Days list)
     const ex = f.clock && f.day != null && f.metrics ? dayExtras(f) : null;
     chartRecord.adopt(f, s, ex);
@@ -228,6 +235,7 @@ export class SampleFeed {
     this.wants.set(tag, { secs, landed });
     // (an instrument that opens on a model at rest has no frame coming to ask on: asked now, on the frame the record last had)
     if (this.lastF) this.wantPast(this.lastF);
+    this.guard();
     return () => { this.wants.delete(tag); };
   }
   private wanted(): number { let m = 0; for (const w of this.wants.values()) if (w.secs > m) m = w.secs; return m; }
@@ -236,9 +244,33 @@ export class SampleFeed {
   private wantPast(f: FeedFrame) {
     const need = this.wanted();
     if (!need || f.clock !== 'hemo' || f.morphing || this.waiting || this.askedGen === this.gen) return;
-    if (this.t.length && this.last - this.t[0]! >= need - 1) return;
-    this.askedGen = this.gen;
-    void this.backfillRetry(need).then((ok) => { if (ok) for (const w of this.wants.values()) w.landed?.(); });
+    if (this.holdsPast(need)) return;
+    this.askPast(need);
+  }
+  private holdsPast(need: number): boolean { return this.t.length > 0 && this.last - this.t[0]! >= need - 1; }
+  private askPast(need: number) {
+    const generation = this.gen;
+    this.askedGen = generation;
+    this.asking++;
+    void this.backfillRetry(need).then((ok) => {
+      this.asking--;
+      if (ok && generation === this.gen) for (const w of this.wants.values()) w.landed?.();
+    });
+  }
+  /** A backstop for the frames: while an instrument wants a past the record does not hold, the past is asked again every 100 ms of real time when no ask is under way, whatever the last frame
+   *  said. The frame's own ask is refused while the model eases (the slide's state put back is such a frame) and a model at rest sends no frame after it, so the Doppler of Two inflows 8
+   *  stood at "Acquiring…" for the 3 s of its deadline in the 13 Dec run of 0f1fdb44, "past not asked". The engine answers empty while the model eases, so the asks are safe; five asks
+   *  at most for a record, then it is left to the next frame. */
+  private guard() {
+    if (this.watch !== null || !this.wanted()) return;
+    this.watch = clock.afterReal(() => { this.watch = null; this.guardTick(); }, 100, 'feed-past');
+  }
+  private guardTick() {
+    const need = this.wanted(), f = this.lastF;
+    if (!need || this.holdsPast(need) || (f && f.clock === 'disease')) return;
+    if (this.gen !== this.watchGen) { this.watchGen = this.gen; this.watchAsks = 0; }
+    if (!this.waiting && !this.asking && this.watchAsks < 5) { this.watchAsks++; this.askPast(need); }
+    if (this.watchAsks < 5 || this.asking) this.guard();
   }
 
   /** Samples (a frame's, the freewheel's) into the kept arrays, the bins and the beat clock; a sample not after the newest is skipped. */
