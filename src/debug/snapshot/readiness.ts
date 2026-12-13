@@ -20,6 +20,8 @@ export const pendingWord = (text: string): string => PENDING_WORDS.find((w) => t
 
 /** The pressure gradients a slide may print in more than one place (the teaching words and the ladder's own numbers): the same patient has one value of each. Longest name first. */
 export const GRADIENTS: readonly string[] = ['EUS-PPG', 'HVPG', 'PPG'];
+/** Any gradient's name, as a lookahead alternative: where a name's words end (gradientReads). */
+const OTHER_NAME = GRADIENTS.map((n) => `(?<![\\w-])${n.replace('-', '\\-')}`).join('|');
 
 /** What marks a number as a bound and not a reading: under, below, less than, at most, up to, < (and their opposites). Read at the end of the words before the number. */
 /** A gradient named as what a measure can follow, said of any patient and not of this one. */
@@ -44,7 +46,8 @@ export function gradientReads(cards: string): Map<string, Map<string, Set<number
     const m = /^\[([^\]]*)\]\s*([\s\S]*)$/.exec(part);
     const name = m?.[1] ?? '', body = m?.[2] ?? part;
     for (const g of GRADIENTS) {
-      const re = new RegExp(`(?<![\\w-])${g.replace('-', '\\-')}([^.?!|]{0,90}?)\\s(\\d+\\.\\d)(?!\\d)${NOT_ANOTHER_UNIT}`, 'g');
+      // (the words between the name and its number never hold another gradient's name: "HVPG CSPH 5 10 EUS-PPG 13.5" is the EUS-PPG's 13.5, not the HVPG's)
+      const re = new RegExp(`(?<![\\w-])${g.replace('-', '\\-')}((?:(?!${OTHER_NAME})[^.?!|]){0,90}?)\\s(\\d+\\.\\d)(?!\\d)${NOT_ANOTHER_UNIT}`, 'g');
       for (const x of body.matchAll(re)) {
         // (a bound, "held under 9.5", is not a reading)
         if (BELOW.test(x[1]!.trimEnd()) || ABOVE.test(x[1]!.trimEnd())) continue;

@@ -2,6 +2,7 @@
 // taken only once the slide's cards are up, the cover is gone and the figure has reached the slide. Every wait ends on what the app reports. A slide whose instrument is a moving trace
 // (a Doppler, the vital signs, a scope) or whose figure plays days is refused by name: no still of it is true.
 import { pendingWord, inconsistentReads, questionDisagrees } from './readiness.ts';
+import { renderedWords } from './rendered-words.ts';
 import { clock } from '../../clock/frame.ts';
 import { useUi } from '../../ui/ui-store.ts';
 import { useEngine } from '../../engine/store.ts';
@@ -80,7 +81,7 @@ export async function acceptSlide(t: SlideTarget, moving = false): Promise<void>
 
 /** The slide's own words and numbers as the cards print them now, one string (the shot's record keeps it, the hidden-answer check reads it). */
 const cardsText = (): string => [...document.querySelectorAll<HTMLElement>('.dk-card[data-card]:not([data-phase="out"])')]
-  .map((e) => `[${e.getAttribute('data-card')}] ${(e.innerText || '').replace(/\s+/g, ' ').trim()}`).join(' | ');
+  .map((e) => `[${e.getAttribute('data-card')}] ${renderedWords(e)}`).join(' | ');
 
 // (looked at every frame or every few real ms until nothing arrives, at the request's fast page time: stillPage's fixed 60 ms, 15 ms and 30 ms pauses before 12 Dec)
 const still = (r: Req) => (): Promise<string> => stillNow(r, { ...deckKit, stop: () => !r.live() });

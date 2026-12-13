@@ -142,6 +142,15 @@ const UNIT_WORDS = new Set(UNITS.map((u) => u.toLowerCase()).concat(['l', 'g', '
 /** A chart or a table card prints one name at several points (a curve's start and end, a row per stage):
  *  two of its own values are never one quantity said twice. Against another card or a label it still counts. */
 const DATA_PLACE = /^card (?:ladder|table)$/;
+/** Words that put a quantity at another moment ("Hb after equilibration", "baseline HVPG", "Hemoglobin to come", "PV once settled"). A name that continues a bare name with one of them is the same
+ *  quantity at a later or earlier time, not the same quantity said again: Hb 9.3 now and Hb 7.8 after equilibration are both right (13 Dec review, three false warnings). */
+const TIME_WORDS = new RegExp(`^(?:${[
+  'after', 'afterwards?', 'before', 'post\\w*', 'pre\\w*', 'later', 'earlier', 'then', 'once', 'settl\\w*', 'equilibrat\\w*', 'equilibrium', 'baseline', 'initial\\w*',
+  'immediate\\w*', 'final\\w*', 'eventual\\w*', 'ultimate\\w*', 'peak', 'nadir', 'follow-?up', 'next', 'previous', 'prior', 'last', 'first', 'come', 'coming', 'will',
+  'expected', 'predicted', 'projected', 'hours?', 'days?', 'weeks?', 'months?', 'years?', 'minutes?', 'overnight', 'today', 'tomorrow', 'yesterday',
+].join('|')})$`);
+/** True when the words that follow a bare name say when ("after equilibration", "to come"): the longer name is the quantity at another time. */
+export const namesAnotherTime = (rest: string): boolean => rest.split(' ').some((w) => TIME_WORDS.test(w));
 const LADDER_PLACE = /^card ladder$/;
 
 /** The quantities a text says: number, unit and the words before the number. A limit ("≥10 mmHg", "above 5 mmHg"), a change ("+11.5"), a range or a comparison
@@ -203,7 +212,8 @@ export function judgeNumbers(ms: readonly Mention[]): Fault[] {
       add(a, b);
     }
     for (const bare of list.filter((m) => !m.subject.includes(' '))) {
-      const longer = list.filter((m) => m.subject.startsWith(`${bare.subject} `));
+      // (a longer name that only says when is the same quantity at another time: "Hb" now and "Hb after equilibration")
+      const longer = list.filter((m) => m.subject.startsWith(`${bare.subject} `) && !namesAnotherTime(m.subject.slice(bare.subject.length + 1)));
       const same = list.filter((m) => m.subject === bare.subject);
       if (longer.length && !longer.some((m) => sameNumber(m, bare)) && !same.some((m) => m !== bare && longer.some((q) => sameNumber(q, m)))) add(bare, longer[0]!);
     }

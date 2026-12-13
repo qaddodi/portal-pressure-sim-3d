@@ -1,7 +1,7 @@
 // Data that has not come blocks a capture; motion alone does not (src/debug/snapshot/readiness.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { blocksCapture, pendingWord } from '../src/debug/snapshot/readiness.ts';
+import { blocksCapture, pendingWord, gradientReads } from '../src/debug/snapshot/readiness.ts';
 
 test('decorative motion is drawn as it stands', () => {
   for (const w of ['moving: endo-scope', 'moving: chart:trial, card-rail', 'opacity is running on div.dk-card', 'a live strip is still filling', '']) assert.equal(blocksCapture(w), false, w);
@@ -106,4 +106,14 @@ test('a chart\'s reader label says where its series began and ended: the slide\'
   assert.deepEqual(inconsistentReads(`[teach] Portal flow now 1.2 L/min, PPG 10.9 mmHg. | [ladder] ${label}`), []);
   // (a words card that really prints another gradient than the chart ends at is still named)
   assert.equal(inconsistentReads(`[teach] PPG 8.4 mmHg. | [ladder] ${label}`).length, 1);
+});
+
+test('a gradient\'s number is the one its own name stands before, never the next gradient\'s (13 Dec review: 13.5 against 13.2)', () => {
+  // the Carvedilol same-patient slide holds an HVPG of 13.2 and an EUS-PPG of 13.5: a card that names one, then the other, says each once
+  const ladder = '[ladder] HVPG CSPH 5 10 EUS-PPG 13.5 mmHg';
+  assert.deepEqual([...gradientReads(ladder).get('EUS-PPG')?.get('ladder') ?? []], [13.5]);
+  assert.equal(gradientReads(ladder).get('HVPG'), undefined, 'the EUS-PPG\'s 13.5 is not read as an HVPG');
+  assert.deepEqual(inconsistentReads(`[teach] The HVPG is 13.2 mmHg | ${ladder}`), []);
+  // a name with its own number is still read, whichever gradient comes before it
+  assert.deepEqual([...gradientReads('[ladder] EUS-PPG 13.5 mmHg HVPG 13.2 mmHg').get('HVPG')?.get('ladder') ?? []], [13.2]);
 });

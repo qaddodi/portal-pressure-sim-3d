@@ -238,3 +238,15 @@ test('the probe: placed and shown it has a body on the screen; hidden, or under 
   assert.equal(readDevices({ ...scan, on: false }).length, 0);
   assert.equal(readDevices({ ...scan, shown: 0.2 }).length, 0);
 });
+
+test('one quantity at two times is not said two ways (13 Dec review: Hb 9.3 now, Hb 7.8 after equilibration)', () => {
+  const tiles = 'Hb 9.3 g/dL Hb after equilibration 7.8 g/dL';
+  assert.equal(judgeNumbers(say('card tiles', tiles)).length, 0, 'the bare name against the name that only says when');
+  assert.equal(judgeNumbers([...say('card tiles', 'Hemoglobin 9.3 g/dL Hemoglobin to come 7.8 g/dL')]).length, 0, '"to come" says when');
+  assert.equal(judgeNumbers([...say('card a', 'HVPG 16.6 mmHg'), ...say('card b', 'Baseline HVPG 13.2 mmHg')]).length, 0, 'baseline is another time');
+  assert.equal(judgeNumbers([...say('card a', 'PV 21.0 mmHg'), ...say('card b', 'PV once settled 18.0 mmHg')]).length, 0);
+  // what stays held: a longer name that says WHAT, not when, and two values of one name at one time
+  assert.equal(judgeNumbers(say('card fluid', 'Lymph 3,760 mL/day Lymph formed 5,060 mL/day')).length, 1, 'Lymph and Lymph formed are one quantity');
+  assert.equal(judgeNumbers(say('card tiles', 'Hb after equilibration 7.8 g/dL Hb after equilibration 8.4 g/dL')).length, 1, 'one time, two values');
+  assert.equal(judgeNumbers([...say('card a', 'Hb 9.3 g/dL'), ...say('card b', 'Hb 7.8 g/dL')]).length, 1, 'the same name still disagrees');
+});
