@@ -65,7 +65,7 @@ import { maxPages, clampPage, nextToMeasure, tallestPage } from './pages.ts';
 import { outgrownOf } from './box-lock.ts';
 import { cardKey, wordsCardKey } from './card-key.ts';
 import { wordsFitOf } from './card-fit.ts';
-import { frameProps, wordsClasses, tightensTable, type FrameLive } from './frame-props.ts';
+import { frameProps, wordsClasses, tightensTable, sigOf, type FrameLive } from './frame-props.ts';
 
 import { clock } from '../../clock/frame.ts';
 /** Whether every font the page asked for is in right now (a measure taken before this is a measure of a fallback font's words). */
@@ -209,7 +209,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const keyRiseNow = keyRiseAt(stops, pos.stop, vp, keyHome);
   const wordsVars = wfitK != null && wfitK < 1 ? { ...ladVars, '--pz-fit': wfitK } : ladVars;
   const wordsLive = keyRiseNow > 0 ? { ...wordsVars, '--key-rise': `${keyRiseNow}px` } : wordsVars;
-  const sig = `${wordsKey}|${pages}|${at}|${vp.w}x${vp.h}|${lad}|${fitK ?? ''}|${tight ? 't' : ''}|${wfitK ?? ''}`;
+  const sig = sigOf({ wordsKey, pages, at, w: vp.w, h: vp.h, lad, fitK, tight, wfitK });
   sigRef.current = sig;
 
   // A kept data card whose new slide needs a taller box than it landed with is replaced like the words' (above).
@@ -525,7 +525,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     // a card showing for the first time on a phone measures first (it is at height 0 until then)
     return (
       <CardFrame key={e.key} entry={e} rect={{ ...rect, w: rect.w || wide }} onHeight={onHeight} onOutgrown={alone ? undefined : outgrown} onGone={stack.gone} label={labelOf(e.id)}
-        pointer={swipe} go={go} data={slot === 'data'} vars={fp.vars as never} remeasure={fp.sig} paged={pages > 1} fresh={fresh} swap={slot === 'data' && swapping} tuck={slot === 'data' && plan.docked} lift={plan.scrolled ? plan.scrollDy : undefined} zoomable={zoomsHere && e.phase === 'in'} onTap={plan.sideways && plan.scrollDy > 0 && e.phase === 'in' && (slot === 'data' ? !plan.scrolled : plan.scrolled) ? () => { if (!justDocked() && !justDragged()) goColumn(slot === 'data' ? 1 : 0, plan.scrollDy, setDocked); } : slot === 'data' && plan.docked && e.phase === 'in' ? () => { if (!justDocked()) openDock(setDocked); } : e.id === 'case' && e.phase === 'in' ? () => { if (!justDragged() && !unanswered(view?.slide)) move('next'); } : zoomsOn(plan.layout, plan.sideways) && e.phase === 'in' && (zoomsHere || view.slide?.visual === 'ladders') ? zoomTap : undefined} visual={fp.visual} overflow={plan.overflow.includes(e.id) && e.phase === 'in'} extra={slot === 'data' ? [dataClass(e), zoomableData && e.phase === 'in' ? 'pz-zoomable' : ''].filter(Boolean).join(' ') || undefined : wordsClasses(e.id, fp.visual, !!nameTabOf(deck))}>
+        pointer={swipe} go={go} data={slot === 'data'} vars={fp.vars as never} remeasure={fp.sig} paged={pages > 1} fresh={fresh} swap={slot === 'data' && swapping} tuck={slot === 'data' && plan.docked} lift={plan.scrolled ? plan.scrollDy : undefined} zoomable={zoomsHere && e.phase === 'in'} onTap={plan.sideways && plan.scrollDy > 0 && e.phase === 'in' && (slot === 'data' ? !plan.scrolled : plan.scrolled) ? () => { if (!justDocked() && !justDragged()) goColumn(slot === 'data' ? 1 : 0, plan.scrollDy, setDocked); } : slot === 'data' && plan.docked && e.phase === 'in' ? () => { if (!justDocked()) openDock(setDocked); } : e.id === 'case' && e.phase === 'in' ? () => { if (!justDragged() && !unanswered(view?.slide)) move('next'); } : zoomsOn(plan.layout, plan.sideways) && e.phase === 'in' && (zoomsHere || view.slide?.visual === 'ladders') ? zoomTap : undefined} visual={fp.visual} overflow={plan.overflow.includes(e.id) && e.phase === 'in'} extra={slot === 'data' ? [dataClass(e), zoomableData && e.phase === 'in' ? 'pz-zoomable' : ''].filter(Boolean).join(' ') || undefined : wordsClasses(e.id, fp, !!nameTabOf(deck))}>
         {slot === 'data' ? <DataCap.Provider value={fp.cap ?? 0}>{content(e)}</DataCap.Provider>
           // (a chart in a centred panel keeps inside what the panel leaves it, as one in a data card does: only past its floor does the panel's fit zoom take over)
           : alone === 'panel' && e.id === 'visual' ? <DataCap.Provider value={fp.cap ?? 0}>{content(e)}</DataCap.Provider> : content(e)}

@@ -487,13 +487,14 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "kicker": "After endoscopy",
    "site": "sin",
    "title": "The preemptive TIPS",
-   "line": "Child–Pugh C 10 qualifies him for a covered TIPS, which lowers the gradient, now the portosystemic gradient (PSG), to {ppg} and reduces rebleeding and mortality.",
+   "line": "Child–Pugh C 10 qualifies him for a covered TIPS, which lowers the gradient, now the portosystemic gradient (PSG), to {ppg}. In eligible patients in " +
+     "the trial, it reduced rebleeding and mortality.",
    "notes": "Child–Pugh points in this case: bilirubin 3.2 mg/dL 3, INR 1.9 2, albumin 2.8 g/dL 2, ascites 2 and no encephalopathy 1, for a total of 10. Baveno VIII times a preemptive TIPS ideally within {fact:tips.within-24-hours} and no later than 72. In the trial behind it (García-Pagán, NEJM 2010, 63 patients, Child–Pugh B with active bleeding or C), one-year survival was 86% with a preemptive TIPS and 61% with drugs and EVL. An HVPG {fact:tips.preemptive.hvpg}, where measured, also marks high risk. For everyone else, after the acute bleed: an NSBB with EVL {fact:bleed.evl.interval} until the varices are eradicated. Salvage TIPS is for bleeding that drugs and banding do not control. A raised bilirubin, a high MELD, ACLF, overt encephalopathy or severe alcohol-associated hepatitis are not absolute contraindications to a preemptive TIPS (5.33). A TIPS that misses the window is the next slide (5.32). (Baveno VIII 5.31, 5.33.)",
    "ask": [
     "Which patients get a preemptive TIPS after a variceal bleed?",
     "Child–Pugh C 10 to 13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG {fact:tips.preemptive.hvpg}, with age {fact:tips.preemptive.trial-age}, a creatinine {fact:creatinine.lt-3-mgdl} and no heart failure (Baveno VIII Fig. 3)."
    ],
-   "lineAhead": "Child–Pugh C 10 qualifies him for a covered TIPS, which will lower the gradient and reduce rebleeding and mortality."
+   "lineAhead": "Child–Pugh C 10 qualifies him for a covered TIPS, which will lower the gradient. In eligible patients in the trial, it reduced rebleeding and mortality."
   },
   {
    "id": "late",

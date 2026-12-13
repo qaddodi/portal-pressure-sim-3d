@@ -3,7 +3,7 @@
 // the last slide. At the end of a run the whole versions are written under the same names and replace these (capture-fast.ts; the frame hands both up, capture-child.ts).
 // Pure: tests/capture-live.test.ts.
 import type { ZipFile } from '../../capture/zip.ts';
-import { timingCsv, timingSummaryText, type FastRow, type RunSteps } from './capture-fast-plan.ts';
+import { opLines, timingCsv, timingSummaryText, type FastRow, type RunSteps } from './capture-fast-plan.ts';
 
 /** The files a run writes as it goes and writes whole at its end. The frame's final message sends these even though a part already carried them. */
 export const LIVE_FILES: readonly string[] = ['README.txt', 'timing.csv', 'timing-summary.txt', 'log.txt'];
@@ -57,7 +57,7 @@ export function liveFiles(s: LiveState): ZipFile[] {
       `Last written: ${s.writtenWords}, ${(Math.round(s.wallMs / 100) / 10).toFixed(1)} s into the run.`,
       `Slides finished: ${done} of ${s.total} (${taken} taken, ${skipped} not taken because no still of them is true, ${failed} failed), in ${s.decksDone} of ${s.decks} talks finished.`,
       s.now ? `At that time: ${s.now.deck} ${s.now.n} "${s.now.title}"${last ? `; the last slide with a row is ${last.file}` : ''}.` : 'It had not reached its first slide.',
-      ...eventLines(s.events, done),
+      ...opLines(s.rows), ...eventLines(s.events, done),
       'timing.csv, timing-summary.txt and log.txt hold every slide finished so far, written as the run went (the same files a finished run has).',
       'Pictures and the slides\' JSON are written a talk at a time and every ten slides, so at most the last few slides before the end are missing.',
     ].join('\n')) },

@@ -4,6 +4,7 @@
 //    picture at a time, from storage: no Blob at all, and one zip unless it nears a zip's 4 GB;
 //  - Safari (no such dialog) gets the run as zips of at most PART_BYTES_BLOB each (capture-parts.ts): one part is made at a time, from storage, and offered with its own Save tap
 //    (the share sheet or the download has to happen inside the tap, so the part is made before the button says Save); once saved it is let go and the next is made.
+// Two more (12 Dec, his pick): AI Review and AI Changes (review-ui.ts), the run made readable to a reviewer, each saved directly.
 // Saving every part marks the run saved (it is not offered again as a recovery).
 // Two ways to save (12 Dec, his ask): Brief export (the default: README, problems, timing, log, each slide's state file, each talk's contact sheet and the pictures of the slides the
 // findings name; small enough to hand to a reviewer) and Full export (everything, the parts above, made only when asked for: a 60 MB zip is not built for a person who wants the report).
@@ -12,6 +13,7 @@ import type { Session } from './capture-store.ts';
 import { saveFiles } from '../../capture/save-files.ts';
 import { ensureCaptureStyle } from './capture-style.ts';
 import { findingPlaces, flaggedPictures, briefZipName, isPicture, briefNames, sheetNames, sheetsZipName } from './capture-issues.ts';
+import { aiUi } from './review-ui.ts';
 
 /** The files of a run that are not pictures: the README, REPORT, timing.csv, timing-summary, log, findings, manifest and each slide's state file.
  *  A zip of only these is a few hundred KB beside a picture zip of tens of MB. */
@@ -33,7 +35,7 @@ export const filePicker = (win: Window): Picker | null => {
 export interface Delivery {
   el: HTMLElement;
   /** offer the run: `zipName` is the zip's name (parts add `-part2of4`), `onSaved` runs once every part is saved */
-  offer(session: Session, zipName: string, at: Date, onSaved?: () => void): void;
+  offer(session: Session, zipName: string, at: Date, onSaved?: () => void, o?: { partial?: boolean }): void;
   /** take the offer down (a new run starts) */
   clear(): void;
 }
@@ -56,12 +58,13 @@ export function deliverUi(doc: Document): Delivery {
   const sheetsHint = doc.createElement('div');
   sheetsHint.style.cssText = 'font-size:12px;opacity:.6;margin:-4px 0 4px';
   sheetsHint.textContent = 'Contact sheets: one picture of every slide for each talk.';
-  el.append(brief, briefHint, sheets, sheetsHint, btn, fullHint, note);
+  const ai = aiUi(doc);
+  el.append(ai.el, brief, briefHint, sheets, sheetsHint, btn, fullHint, note);
   let gen = 0;
   const limit = pick ? PART_BYTES_FILE : PART_BYTES_BLOB;
   const wordsOf = (p: PartPlan): string => (p.of > 1 ? `part ${p.index} of ${p.of}` : 'zip');
 
-  function offer(session: Session, zipName: string, at: Date, onSaved?: () => void): void {
+  function offer(session: Session, zipName: string, at: Date, onSaved?: () => void, opts: { partial?: boolean } = {}): void {
     const mine = ++gen, plan = planParts(session.files(), { bytes: limit }), state: ('todo' | 'making' | 'ready' | 'saved')[] = plan.map(() => 'todo');
     let at0 = 0, working = false;
     const live = (): boolean => mine === gen;
@@ -133,6 +136,8 @@ export function deliverUi(doc: Document): Delivery {
     };
 
     el.hidden = false; paint();
+    // (the AI exports are made behind the others, from the same run: a run with no slide states has none)
+    ai.offer(session, zipName, at, { live, ...(opts.partial === undefined ? {} : { partial: opts.partial }) });
     // (the full export: a browser with a save dialog saves it in the tap; Safari makes it in the first tap and saves it in the second, as a share sheet has to be opened by a tap)
     if (pick) arm();
     else { btn.hidden = false; btn.disabled = false; btn.textContent = `Full export (${sizeWords(plan.reduce((n, p) => n + p.bytes, 0))})`; btn.onclick = () => { void make(0); }; }
@@ -161,7 +166,7 @@ export function deliverUi(doc: Document): Delivery {
   }
 
   const clear = (): void => {
-    gen++; el.hidden = true; note.textContent = ''; btn.hidden = false; btn.onclick = null;
+    gen++; el.hidden = true; note.textContent = ''; btn.hidden = false; btn.onclick = null; ai.clear();
     for (const b of [brief, sheets]) { b.hidden = true; b.onclick = null; }
   };
   return { el, offer, clear };

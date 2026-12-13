@@ -7,7 +7,7 @@
 import { clock, type TimerId } from '../../../clock/frame.ts';
 import { ensureCaptureStyle } from './capture-style.ts';
 import {
-  newTrack, onLoading, onProgress, onDetail, onEnd, viewOf, overallOf, summaryOf, nowText, countsText, etaText, leftText, durationText, slideTimeText,
+  newTrack, onLoading, onProgress, onDetail, onEnd, viewOf, overallOf, summaryOf, opsView, OP_WORDS, nowText, countsText, etaText, leftText, durationText, slideTimeText,
   type Track, type CaptureDetail,
 } from './capture-progress.ts';
 
@@ -47,6 +47,7 @@ export function progressUi(doc: Document, time: Timing = PAGE_TIME): ProgressUi 
   const el = mk(doc, 'div', 'cap-prog'); el.hidden = true; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'off');
   let rows: Row[] = [], startedAt = 0, timer: TimerId | null = null, finished: { stopped: boolean; at: number; clock: string } | null = null;
   let title: HTMLElement, big: HTMLElement, fill: HTMLElement, stats: HTMLElement[] = [], caps: HTMLElement[] = [], sum: HTMLElement;
+  let opRows: { label: HTMLElement; ms: HTMLElement; n: HTMLElement }[] = [];
 
   const build = (sizes: readonly { id: string; label: string }[]): void => {
     el.textContent = ''; rows = [];
@@ -59,6 +60,14 @@ export function progressUi(doc: Document, time: Timing = PAGE_TIME): ProgressUi 
       cell.append(cap, v); grid.append(cell); caps.push(cap); stats.push(v);
     }
     el.append(head, rail, grid);
+    // (what a picture cost to reach, in three fixed rows: the median of each kind so far)
+    const ops = mk(doc, 'div', 'cap-ops'); opRows = [];
+    for (const v of opsView([])) {
+      const line = mk(doc, 'div', 'cap-row cap-dim'), label = mk(doc, 'span', 'cap-grow', OP_WORDS[v.op]);
+      const ms = mk(doc, 'span', 'cap-num cap-w-eta', ''), n = mk(doc, 'span', 'cap-num cap-w-count', '');
+      line.append(label, ms, n); ops.append(line); opRows.push({ label, ms, n });
+    }
+    el.append(ops);
     for (const s of sizes) {
       const box = mk(doc, 'div', 'cap-size'), top = mk(doc, 'div', 'cap-row'), name = mk(doc, 'span', 'cap-grow cap-name', s.label);
       const of = mk(doc, 'span', 'cap-num cap-w-of', ''), eta = mk(doc, 'span', 'cap-num cap-dim cap-w-eta', '');
@@ -86,6 +95,7 @@ export function progressUi(doc: Document, time: Timing = PAGE_TIME): ProgressUi 
     put(stats[1]!, live ? (all.etaMs === null ? 'estimating' : leftText(all.etaMs)) : 'none');
     put(stats[2]!, live ? (all.endsAt === null ? 'estimating' : wall(all.endsAt - t)) : finished!.clock);
     put(stats[3]!, all.medianMs === null ? 'estimating' : slideTimeText(all.medianMs));
+    opsView(tracks).forEach((v, i) => { put(opRows[i]!.ms, v.medianMs === null ? '' : `median ${slideTimeText(v.medianMs)}`); put(opRows[i]!.n, v.n ? `${v.n} pictures` : ''); });
     for (const r of rows) {
       const v = viewOf(r.t);
       put(r.name, r.t.label); put(r.of, v.ofText);
@@ -101,6 +111,7 @@ export function progressUi(doc: Document, time: Timing = PAGE_TIME): ProgressUi 
       sum.textContent = '';
       sum.append(mk(doc, 'div', 'cap-head', s.headline));
       for (const l of s.sizes) sum.append(mk(doc, 'div', '', l));
+      for (const l of s.ops) sum.append(mk(doc, 'div', '', l));
       for (const p of s.problems) sum.append(mk(doc, 'div', 'cap-bad', p));
       sum.hidden = false;
     }
