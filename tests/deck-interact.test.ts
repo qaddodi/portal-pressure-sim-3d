@@ -69,7 +69,7 @@ test('every ask in a built-in deck can be played, and says which slide to go bac
 
 test('no reason in any built-in deck starts with a verdict, so no card says "Right. Right." or "Not quite. The answer is B. No."', async () => {
   const bad: string[] = [];
-  const scan = (where: string, it: Interact | undefined) => {
+  const scan = (where: string, it: Interact | null | undefined) => {
     if (it?.commit.kind !== 'choose') return;
     it.commit.options.forEach((o, k) => { if (SAYS_VERDICT.test(o.why.trim())) bad.push(`${where} option ${k + 1}: ${o.why.slice(0, 50)}`); });
   };

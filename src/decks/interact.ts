@@ -46,7 +46,14 @@ export function interactProblems(x: unknown, slideIds: readonly string[] = []): 
   if (c.kind === 'choose') {
     const o = Array.isArray(c.options) ? c.options : [];
     if (o.length < 2 || o.length > 4) bad.push('a choice has two to four options');
-    o.forEach((p, i) => { if (!isObj(p) || !text(p.text)) bad.push(`option ${i + 1} has no text`); else if (!text(p.why)) bad.push(`option ${i + 1} says nothing about why`); else if (SAYS_VERDICT.test(p.why.trim())) bad.push(`option ${i + 1}'s reason starts with a verdict ("${p.why.trim().split(/[ .,:;(]/)[0]}"): the card already says Right or Not quite, so the reason starts with the reason`); });
+    o.forEach((p, i) => {
+      if (!isObj(p) || !text(p.text)) bad.push(`option ${i + 1} has no text`);
+      else if (!text(p.why)) bad.push(`option ${i + 1} says nothing about why`);
+      else if (SAYS_VERDICT.test(p.why.trim())) {
+        const word = p.why.trim().split(/[ .,:;(]/)[0];
+        bad.push(`option ${i + 1}'s reason starts with a verdict ("${word}"): the card says Right or Not quite itself, so the reason starts with the reason`);
+      }
+    });
     if (o.filter((p) => isObj(p) && p.right === true).length !== 1) bad.push('exactly one option is right');
   } else if (c.kind === 'predict') {
     // (a guess is against the model's reading, or against a number a paper gives: one of the two)
