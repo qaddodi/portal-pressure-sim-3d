@@ -1,6 +1,6 @@
 // The project's rules that do not bend, as one pass over the syntax tree (scripts/lint.mjs runs it, tests/lint-rules.test.ts proves each rule).
 // The parser is rolldown's (oxc: it ships with Vite, so nothing new to install, and parses TS/TSX in milliseconds); typescript 7 has no JS syntax-tree API.
-// A rule is { applies(path), visit(node) }; a hit is { rule, path, line, text }. scripts/lint-allow.json holds each rule's allowance (hits tolerated today); it may only go down.
+// A rule is { applies(path), visit(node) }; a hit is { rule, path, line, text }. A rule whose old hits are still tolerated is in TOUCHED_RULES (a hit on a line you add or change fails); every other rule allows none.
 import { parseAst } from 'rolldown/parseAst';
 import { JUNCTION_PIECES } from '../src/engine/hales/portal/topology.js';
 import { FACTS, factKeyOf } from '../src/clinical/facts.ts';
@@ -95,7 +95,7 @@ export const RULES = {
    *  pieces wherever its junction table puts a take-off, so a
    *   literal `PVH_L_1` or `IVC_IS_1` says "the second piece" or "the last piece" of a vein that has one more piece the day a row is added. Name the HOST (`PVH_L`) and ask
     *  scene/anatomy/whole-pieces.ts for its pieces (piecesOf,
-   *  firstPieceOf, lastPieceOf, pieceEndingAt). The 2D app's copied tables (`.copied.`, `.generated.`) are data from before the cut: their hits today are held per file in scripts/lint-js-baseline.json (only down). */
+   *  firstPieceOf, lastPieceOf, pieceEndingAt). The 2D app's copied tables (`.copied.`, `.generated.`) are data from before the cut: their hits are held per file against the fork point (scripts/fork-counts.mjs); see legacyFile below. */
   'piece-id-literal': {
     applies: (p) => !vendored(p),
     visit: (n) => n.type === 'Literal' && typeof n.value === 'string' && NON_HOST_PIECES.has(n.value.split('~')[0]),
@@ -717,9 +717,7 @@ export function lintFiles(files) {
 }
 
 /** The files the lint once skipped (review 3 Dec, CH-01: 208 owned `.js` files and the `.copied.`/`.generated.` ones sat outside every rule, and two real rule breaks hid there). They are this app's
- *  code now and every rule applies; what they broke on the day they came in is held PER FILE in scripts/lint-js-baseline.json ({ path: { rule: count } }, frozen: scripts/frozen.mjs), so a file may not
- *  gain a hit and a new file starts clean. The rest of src keeps its one allowance per rule (scripts/lint-allow.json). */
-export const LEGACY_BASELINE = 'scripts/lint-js-baseline.json';
+ *  code now and every rule applies; what they broke on the day they came in is no longer kept in a file (13 Dec): a file may not gain a hit against its version at the fork point (scripts/fork-counts.mjs), and a new file starts clean. The rest of src is judged per rule: strict, or touched-lines (TOUCHED_RULES). */
 export const legacyFile = (p) => /\.m?jsx?$/.test(p) || /\.(copied|generated)\.|\/copied\//.test(p);
 /** Per-file counts of `hits` (and of long lines, as rule 'long-line'), for the legacy files: { path: { rule: n } }. */
 export function legacyCounts(hits, long = {}) {
@@ -735,14 +733,34 @@ export function judgeLegacy(counts, baseline) {
   for (const [p, rules] of Object.entries(baseline)) for (const [r, a] of Object.entries(rules)) { const n = counts[p]?.[r] ?? 0; if (n < a) under.push({ path: p, rule: r, count: n, allowed: a }); }
   return { over, under };
 }
-/** The baseline lowered to today's counts (never raised; files and rules at 0 drop out), sorted. */
-export function lowerLegacy(counts, baseline) {
-  const out = {};
-  for (const p of Object.keys(baseline).sort()) for (const [r, a] of Object.entries(baseline[p])) { const n = Math.min(a, counts[p]?.[r] ?? 0); if (n > 0) (out[p] ??= {})[r] = n; }
+
+/** Rules whose old hits are still in the code (13 Dec 2026: counts on 5 Dec to 13 Dec were raw-time 18, layout-read 252, reduced-motion-skip 5, unsafe-cast 307, raw-button 98, raw-colour 28).
+ *  They are not counted in a file any more. A hit fails when it sits on a line the branch adds or changes (scripts/touched-lines.mjs), unless the line says `lint-ok <rule>: <why>`; the old hits
+ *  stand until someone touches that line. Every other rule is strict: one hit fails. A new rule is strict unless it is added here, and a rule that reaches no hits is deleted from here. */
+export const TOUCHED_RULES = new Set(['raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-button', 'raw-colour']);
+
+/** The hits of TOUCHED_RULES that fail: on a touched line, and not marked `lint-ok <rule>`. `touched` is touchedLines().touched (null: not known, nothing fails here: the caller reports that). `textOf(path)` is the file's text. */
+export function touchedHits(hits, touched, textOf, isTouched) {
+  if (!touched) return [];
+  const cache = new Map();
+  const lines = (p) => { if (!cache.has(p)) cache.set(p, textOf(p).split('\n')); return cache.get(p); };
+  return hits.filter((h) => TOUCHED_RULES.has(h.rule) && isTouched(touched, h.path, h.line) && !lintOkAt(lines(h.path), h.line, h.rule));
+}
+const lintOkAt = (lines, n, rule) => { const re = new RegExp(`lint-ok:?\\s+${rule}\\b`); return [lines[n - 1], lines[n - 2]].some((l) => l != null && re.test(l)); };
+
+/** Lines over LONG_LINE characters on touched lines (rule `long-line`): [{ path, line, len }]. Vendored files are exempt; so is a line (or the line above it) that says `lint-ok long-line: <why>`. */
+export function longLinesTouched(files, touched, isTouched) {
+  const out = [];
+  if (!touched) return out;
+  for (const { path, text } of files) {
+    if (longLineExempt(path) || !touched.has(path)) continue;
+    const lines = text.split('\n');
+    lines.forEach((l, i) => { const len = printedLine(l).length; if (len > LONG_LINE && isTouched(touched, path, i + 1) && !lintOkAt(lines, i + 1, 'long-line')) out.push({ path, line: i + 1, len }); });
+  }
   return out;
 }
 
-/** Compare the hits with the allowances: which rules are over, which are under (to lower), and every rule's count. A file that does not parse always fails. */
+/** Compare the hits with the allowances: which rules are over, which are under (to lower), and every rule's count. A file that does not parse always fails. `allow` is {} for the strict rules (none allowed). */
 export function judge(hits, allow) {
   const counts = Object.fromEntries(Object.keys(RULES).map((r) => [r, 0]));
   for (const h of hits) counts[h.rule] = (counts[h.rule] ?? 0) + 1;
@@ -814,8 +832,8 @@ export function textCloud(text) {
   return out;
 }
 
-/** Rule `long-line` (ratchet, scripts/lint-long-lines.json): no new source line over LONG_LINE characters. The review (F16) counted 1,169 lines over 300, mostly code with a long comment after it, which makes diffs and reviews hard to read.
- *  The existing long lines are not failed: each file's count today is its allowance, so a file may not gain a long line, and a file with none may not get one. A comment goes on its own line, above the code.
+/** Rule `long-line` (touched lines, scripts/touched-lines.mjs; the per-file count file is gone): no source line you add or change over LONG_LINE characters. The review (F16) counted 1,169 lines over 300, mostly code with a long comment after it, which makes diffs and reviews hard to read.
+ *  The existing long lines are not failed until the line is touched. A comment goes on its own line, above the code.
  *  The copied engine, the 2D copies (`.copied.`) and generated data (`.generated.`) are not hand-written here and are not counted. `files` is [{ path, text }]; returns { [path]: number of lines over the limit } for the files with any. */
 export const LONG_LINE = 200;
 /** A line as the reader will see it: a clinical fact's token ({fact:key}, src/clinical/facts.ts) counts as the words it prints, so moving a number into the table never lengthens a line. */
@@ -944,16 +962,6 @@ export function judgeCssShape(counts, allow) {
   for (const [p, c] of Object.entries(counts)) for (const k of CSS_SHAPE_KINDS) { const n = c[k] ?? 0, a = allow[p]?.[k] ?? 0; if (n > a) over.push({ path: p, kind: k, count: n, allowed: a }); }
   for (const [p, c] of Object.entries(allow)) for (const k of CSS_SHAPE_KINDS) { const a = c[k] ?? 0, n = counts[p]?.[k] ?? 0; if (n < a) under.push({ path: p, kind: k, count: n, allowed: a }); }
   return { over, under };
-}
-/** The allowances lowered to what stands now (a kind may only go down; a file or kind with no hit left is dropped). */
-export function lowerCssShape(counts, allow) {
-  const out = {};
-  for (const p of Object.keys(allow).sort()) {
-    const e = {};
-    for (const k of CSS_SHAPE_KINDS) { const n = Math.min(counts[p]?.[k] ?? 0, allow[p]?.[k] ?? 0); if (n) e[k] = n; }
-    if (Object.keys(e).length) out[p] = e;
-  }
-  return out;
 }
 
 /** Rule reduced-motion-jump (CSS, 3 Dec review MOT-02): under Reduce Motion a fade is not motion, so it keeps its time (a11y/motion.ts). Inside a `prefers-reduced-motion: reduce` block a transition may not be

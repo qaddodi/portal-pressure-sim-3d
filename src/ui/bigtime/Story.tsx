@@ -19,6 +19,7 @@ import { viewDayReadings, type Chapter, type Item, type Moment, type Numbers } f
 import { viewOf, momentKey, type View } from '../timeline/story-view.ts';
 import { STORY } from '../timeline/story-words.ts';
 import { chaptersOf, isHistory } from '../histories/meta.ts';
+import { chapterLimits, limitLines, type LimitId } from '../../clinical/model-limits.ts';
 import { fmt, unitAfter } from '../charts/fmt.ts';
 import { PANEL_TICK_MS } from '../surface/motion.ts';
 import { useCase } from '../case/store.ts';
@@ -155,12 +156,13 @@ function MomentCard({ m, v, n, here }: { m: Moment; v: View; n: number; here: bo
   );
 }
 
-function ChapterBlock({ c, v, first, n0, aheadAt }: { c: Chapter; v: View; first: boolean; n0: number; aheadAt: string | null }) {
+export function ChapterBlock({ c, v, first, n0, aheadAt, limits }: { c: Chapter; v: View; first: boolean; n0: number; aheadAt: string | null; limits: LimitId[] }) {
   const named = !!c.label;
   return (
     <section className="hs-ch" data-from={c.from}>
       {/* Play the case is the case's own: it sits on its first chapter's head, never as a button of its own over the chart (the Chart rethink, 2 Dec) */}
       {named && <header className="hs-ch-h"><h3>{c.label}</h3><p>{`${STORY.days(c.from, c.to)} · ${STORY.span(c.from, c.to)}`}</p></header>}
+      {limits.length > 0 && <p className="hs-ch-lim">{limitLines(limits)}</p>}
       {c.moments.map((m, k) => {
         const key = momentKey(m);
         return (
@@ -206,7 +208,7 @@ export const storyEmpty = (): boolean => timeline.entries().length <= 1;
 /** The story. `onPick(day)` puts the chart's playhead on a day (and brings the day into the window). */
 export function Story({ onPick }: { onPick(day: number): void }) {
   const v = useView(true), entries = timeline.entries();
-  const pin = useBig((s) => s.pin);
+  const pin = useBig((s) => s.pin), preset = useEngine((s) => s.presetId);
   const list = useRef<HTMLDivElement>(null);
   // `user`: the hand is on the story (a scroll is the learner's, and moves the playhead); `own`: the day the story itself last put the playhead on, so its own pin does not scroll it back
   const user = useRef(false), own = useRef<number | null>(null);
@@ -270,7 +272,7 @@ export function Story({ onPick }: { onPick(day: number): void }) {
     <div className="hs-story">
       <div ref={list} className="hs-list" onClick={tap}>
         {v.chapters.map((c, k) => {
-          const b = <ChapterBlock key={`${c.from}:${c.label}`} c={c} v={v} first={k === 0} n0={n} aheadAt={aheadAt} />;
+          const b = <ChapterBlock key={`${c.from}:${c.label}`} c={c} v={v} first={k === 0} n0={n} aheadAt={aheadAt} limits={chapterLimits(preset, c.label)} />;
           n += c.moments.length;
           return b;
         })}

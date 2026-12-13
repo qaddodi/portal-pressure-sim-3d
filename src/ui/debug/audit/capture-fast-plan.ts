@@ -500,14 +500,37 @@ export function timingSummary(rows: readonly FastRow[]): TimingSummary {
   };
 }
 
+/** A failed row whose picture is still in the zip, kept as the evidence of the failure (a wrong answer's card, a press that changed nothing drawn). */
+const keptAsEvidence = (r: FastRow): boolean => r.status === 'failed' && (r.code === 'wrong-feedback' || r.code === 'identical-picture');
+/** What the run's rows add up to, so a count on screen, in the README and in the report is one set of numbers: `taken` pictures that passed their checks, `kept` more that are in the zip
+ *  as the evidence of a failed check, `skipped` slides not taken at all (no still of them is true: a moving figure), `failedNone` slides that failed with no picture.
+ *  The zip holds `taken + kept` pictures. */
+export interface PictureCounts { taken: number; kept: number; skipped: number; failedNone: number }
+export function pictureCounts(rows: readonly FastRow[]): PictureCounts {
+  return {
+    taken: rows.filter((r) => r.status === 'taken').length, kept: rows.filter(keptAsEvidence).length, skipped: rows.filter((r) => r.status === 'skipped').length,
+    failedNone: rows.filter((r) => r.status === 'failed' && !keptAsEvidence(r)).length,
+  };
+}
+/** The counts as a sentence, saying only what is not zero: what the run took, and where every other slide went. */
+export function countsWords(c: PictureCounts): string {
+  const more = [
+    c.kept ? `${c.kept} more are in the zip as the evidence of a failed check` : '', c.failedNone ? `${c.failedNone} failed with no picture` : '',
+    c.skipped ? `${c.skipped} not taken (no still of them is a true picture)` : '',
+  ].filter(Boolean);
+  return `${c.taken} pictures taken${more.length ? `; ${more.join('; ')}` : ''}.`;
+}
+
 /** The run's own steps, real ms (the page, not a slide): the talks read in, the snapshot host started, the first talk opened and fetched (`warm`), the slides, the contact sheets and files written. */
 export type RunSteps = Record<string, number>;
 /** The per-run summary: the run's steps, then for every timed column the sum, mean, median, 90th percentile and worst over the pictures taken, then the five slowest and what each spent most on. */
 export function timingSummaryText(rows: readonly FastRow[], run: RunSteps, wallMs: number): string {
-  const ok = rows.filter((r) => r.status === 'taken'), sum = timingSummary(rows), f1 = (v: number): string => (Math.round(v * 10) / 10).toFixed(1);
+  const ok = rows.filter((r) => r.status === 'taken'), sum = timingSummary(rows), counts = pictureCounts(rows);
+  const f1 = (v: number): string => (Math.round(v * 10) / 10).toFixed(1);
   const out = [
     `Timing summary (real ms; every number was measured on this page in this run)`,
     `Pictures: ${sum.taken} taken, ${sum.skipped} not taken (no still of them), ${sum.failed} failed. Wall time ${f1(wallMs)} ms.`,
+    `In the zip: ${counts.taken + counts.kept} pictures. ${countsWords(counts)}`,
     ...(rows.some((r) => r.choice) ? [`${rows.filter((r) => r.status === 'taken' && r.choice).length} of the pictures taken are of a slide after pressing a button (-choiceNN- files).`] : []), '',
     'Run steps:', ...Object.entries(run).map(([k, v]) => `  ${k.padEnd(22)} ${f1(v).padStart(10)}`), '',
     `Per picture taken (${ok.length}):`, `  ${'step'.padEnd(18)} ${'sum'.padStart(10)} ${'mean'.padStart(9)} ${'median'.padStart(9)} ${'p90'.padStart(9)} ${'worst'.padStart(9)}`,

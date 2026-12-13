@@ -11,35 +11,17 @@ import { join } from 'node:path';
 
 /** The allowances that may only go down. Each is read as JSON; `_note` keys and a top-level `why` (prose) are ignored. */
 export const FROZEN = [
-  'tests/source-grep-allow.json',   // raw regexes over source text, per test file (scripts/source-grep-ratchet.mjs)
   'tests/pop-allow.json',           // nodes that vanish in one frame (tests/no-pop.test.ts)
   'tests/global-slow.json',         // tree-wide test files the pre-push leaves to the nightly because they are slow (scripts/global-checks.mjs)
   'tests/may-skip.json',            // test files that may skip, with the reason (scripts/tests-status.mjs, unexpectedSkips)
-  'tests/raw-media-baseline.json',  // raw width, height and orientation media queries per file: the screen's class is data-layout (scripts/raw-media.mjs, tests/layout-class.test.ts)
   'tests/tap-size-baseline.json',   // controls under 44 touch / 36 mouse, and by how much (tests/tap-size.test.ts)
-  'scripts/lint-css-shape.json',    // raw px corners and hand-typed shadows per stylesheet (rules raw-radius, raw-shadow: scripts/lint-rules.mjs)
-  'tests/important-baseline.json',  // `!important` declarations per stylesheet: a layer decides which rule wins (scripts/css-layers.mjs, tests/css-layers.test.ts; W3, UI audit 2 Dec)
   'tests/unreachable-allow.json',   // files under src/ that src/entry.ts cannot reach and that stay on purpose (scripts/reachability.mjs, the lint's reachability rule; dead-code audit 3 Dec)
-  'tests/chosen-paint-allow.json',  // rules that paint a chosen state outside src/ui/surface/ (tests/chosen-paint.test.ts; UI audit 2 Dec)
-  'scripts/lint-raw-space.json',    // off-scale px padding, margin and gap per stylesheet (rule raw-space: scripts/css-ratchets.mjs)
-  'tests/type-ratchet.json',        // px font sizes, --fs-*/--s-* uses, off-ladder weights and tracking per stylesheet (rule type-ladder; docs/approved/type.md)
-  'tests/dup-blocks-baseline.json',  // lines per file inside a code block that also appears elsewhere under src/ (scripts/dup-blocks.mjs; review 3 Dec, CH-10)
-  'scripts/lint-js-baseline.json',   // rule hits and long lines per once-skipped file (.js, .copied., .generated.): scripts/lint-rules.mjs legacyFile (review 3 Dec, CH-01)
-  'scripts/lint-instrument-prefix.json', // an instrument's class prefixes in stylesheets outside its folder (rule instrument-prefix; docs/approved/instruments-own-look.md)
   'tests/contrast-baseline.json',   // text colours under 4.5:1 on a ground, per look (scripts/contrast-pairs.mjs; review 4 Dec, C-17)
   'tests/budgets.json',            // every ceiling a test tolerates (counts, shares, ms, files, degrees), read by tests through tests/budgets.ts; tests/budgets-not-inline.test.ts fails on one declared inline (review 5 Dec, daab307cf raised three to get green)
-  'tests/type-in-code.json',       // off-ladder weights written in code and em font sizes per file (scripts/type-in-code.mjs; review 4 Dec, T-04)
-  // (audit 10 Dec, 5.2: five allowances the lint and tests read were not frozen, so a thread could raise them by hand)
-  'scripts/lint-allow.json',        // AST rule hits allowed per rule (unsafe-cast, layout-read, raw-time ...: scripts/lint-rules.mjs)
-  'scripts/lint-long-lines.json',   // lines over 200 characters per file; a move (lint --rebaseline-long) may shift them between files, so only its TOTAL is frozen (SUM_ONLY)
-  'scripts/lint-reduced-motion.json', // Reduce Motion reads allowed per stylesheet (rule reduced-motion)
+  // (audit 10 Dec, 5.2: allowances the lint and tests read were not frozen, so a thread could raise them by hand; lint-allow.json and lint-long-lines.json left on 13 Dec: the lint now judges the lines a branch changes, scripts/touched-lines.mjs)
   'scripts/boot-budget.json',       // wire bytes a first visit downloads (scripts/boot-bytes.mjs): budgetKb only comes down
   'tests/snap-allow.json',          // uniforms switched in one frame in src/scene (Plan 39 G6)
 ];
-
-/** Frozen files whose per-key counts may move between keys (a file split in parts) as long as their sum does not rise. */
-export const SUM_ONLY = new Set(['scripts/lint-long-lines.json']);
-const sumOf = (o) => Object.entries(o ?? {}).reduce((s, [k, v]) => s + (k.startsWith('_') || typeof v !== 'number' ? 0 : v), 0);
 
 /** The trailer that lets a frozen file rise. */
 export const TRAILER = 'Allowance-Raise';
@@ -92,7 +74,7 @@ export function frozenProblems(files, now, then, raised = new Set()) {
     if (a == null || b == null || raised.has(f)) continue;
     let after, before;
     try { after = JSON.parse(a); before = JSON.parse(b); } catch { problems.push(`${f}: not valid JSON`); continue; }
-    const rises = SUM_ONLY.has(f) ? (sumOf(after) > sumOf(before) ? [`the total rose from ${sumOf(before)} to ${sumOf(after)}`] : []) : risesOf(before, after);
+    const rises = risesOf(before, after);
     if (rises.length) problems.push(`${f} is frozen and went up (${rises.length}): ${rises.slice(0, 4).join('; ')}${rises.length > 4 ? '; ...' : ''}. Fix the cause instead; a raise the owner has decided goes in a commit with the trailer "${TRAILER}: ${f} <who decided, why>"`);
   }
   return problems;

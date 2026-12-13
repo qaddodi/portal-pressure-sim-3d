@@ -3,7 +3,8 @@
 //
 // Perfect every time means nothing on the page is kept anywhere but in the talk itself: the page is written from the deck the app plays at the moment Print is pressed, and the
 // numbers are the model's at each slide (slideFps), formatted as the slide's own tiles format them (tokens.ts valueText). So a slide whose words or numbers change prints the new
-// ones; there is no stored picture or copy to go stale. The hand-written part (the notes, the question for the room) is held to its slide by tests/notes-match-slides.test.ts.
+// ones; there is no stored picture or copy to go stale. The slides' figures (deck/figures, owner 13 Dec 2026) are drawn by the app on the reader's device when Print notes is pressed, so they
+// cannot go stale either. The hand-written part (the notes, the question for the room) is held to its slide by tests/notes-match-slides.test.ts.
 //
 // The page, per slide: its number and where it falls in the talk's time, the title as the room reads it, a quiet "On screen" panel (the case card, the line with its readings in bold,
 // the equation and the tiles' readings), then what to say (the notes), the question for the room with its answer, and the sources the note names, set apart in small type.
@@ -30,6 +31,8 @@ import { GAP, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } f
 import { AUTHOR } from '../shell/words.ts';
 import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
+import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
+import type { LensId } from '../../scene/lenses/model.ts';
 
 /** The page's side padding on screen, in px, and the room a scaled sheet keeps from the screen's edge besides it (sheetFit). */
 const SIDE = 20, FIT_ROOM = 8;
@@ -116,7 +119,9 @@ const paper = (S: string): string => `
   ${S} h2 .hn { margin-right: 2.2mm; } ${S} .do { margin-top: 1mm; font-size: 7.8pt; }
   ${S} .screen { margin-top: 2mm; padding: 1.8mm 2.6mm; font-size: 8.2pt; line-height: 1.4; border-radius: 2mm; } ${S} .screen .rd { font-size: 7.6pt; }
   ${S} .screen .eq { font-size: 10pt; } ${S} .screen p + p { margin-top: 1mm; }
-  ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg { margin-top: 1.6mm; }
+  ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg { margin-top: 1.6mm; }
+  ${S} .fig .fig-pic { border-radius: 2.6mm; } ${S} .fig-key { margin-top: 1mm; font-size: 7pt; gap: 1.6mm; }
+  ${S} .fig-key .fk-bar { width: 22mm; height: 1.6mm; }
   ${S} .line-say { margin-top: 1.6mm; } ${S} .line-say p:last-child { font-size: 10pt; line-height: 1.36; }
   ${S} .slide .say { margin-top: 2mm; font-size: 8.3pt; line-height: 1.42; color: var(--ink-2); }
   /* (the type tells the line to say from the background, so neither carries a label on paper; "Ask the room" keeps its own, on two or three slides a talk) */
@@ -182,8 +187,14 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
 .screen p { margin: 0; } .screen p + p { margin-top: 6px; } .screen b { color: var(--ink); font-weight: 600; }
 .screen .eq { font: 15px/1.4 'STIX Two Math', 'Cambria Math', ${DISPLAY_STACK}; color: var(--ink); } .screen .eq sub { font-size: .72em; line-height: 0; }
 .screen .rd { color: var(--ink-3); font-size: 12.5px; } .screen .rd b { color: var(--ink-2); }
+/* the slide's figure as the room saw it, drawn by the app on this device with its own names as text (deck/figures, owner 13 Dec 2026), under the key line; its lens key under it */
+.fig .fig-pic { overflow: hidden; border-radius: 10px; background: var(--paper); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.fig-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 11.5px; line-height: 1.3; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.fig-key .fk-name { color: var(--ink-2); font-weight: 600; }
+.fig-key .fk-bar { display: inline-block; width: 84px; height: 6px; border-radius: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.fig-key .fk-dot { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-right: 3px; vertical-align: -1px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 /* the slide's own chart, as its card draws it (owner, 1 Dec: "I love the charts and figures in notes"), under the On screen panel */
-.pic { margin: 14px 0 0; max-width: 340px; } .pic svg { display: block; width: 100%; height: auto; } .pic svg + svg { margin-top: 10px; }
+.fig, .pic { margin: 14px 0 0; max-width: 340px; } .fig svg, .pic svg { display: block; width: 100%; height: auto; } .pic svg + svg { margin-top: 10px; }
 .line-say { margin: 16px 0 0; } .line-say p:last-child { margin: 0; font-size: 17px; line-height: 1.45; font-weight: 500; color: var(--ink); }
 .say { margin: 16px 0 0; } .say p { margin: 0; } .say p + p { margin-top: 8px; }
 .slide:has(.line-say) .say { margin-top: 12px; color: var(--ink-2); font-size: 14px; } .say .lbl { margin-bottom: 3px; } .say .lbl + p { margin-top: 0; }
@@ -301,16 +312,40 @@ export const LEARNER = {
 const forSpeaker = (t: string): boolean => /\bNext\b/.test(t) || /^Press\b/.test(t);
 const forLearner = (t: string): string => t.split(/(?<=[.?!])\s+/).filter((x) => !forSpeaker(x)).join(' ');
 
+/** What the foot says when the notes carry figures. */
+const FIGS_FOOT = 'The figures were drawn by the app on this device at the same time.';
+
+/** A figure's lens key, under it, in words and the lens's own colours (scene/labels/key.ts keyModel, the Light look the figure is drawn in): colour always comes with words on paper. */
+export function figKeyHTML(lens: string | null | undefined): string {
+  if (!lens || !lensColours(lens as LensId) || !KEY_LENSES.includes(lens)) return '';
+  const k = keyModel(lens, 'light');
+  if (!k) return '';
+  const name = `<span class="fk-name">${esc(k.name)}${k.unit ? `, ${esc(k.unit)}` : ''}</span>`;
+  if (k.scale) {
+    return `<p class="fig-key">${name} <span class="n">${esc(k.scale.lo)}</span><span class="fk-bar" style="background: ${esc(k.scale.gradient)}"></span><span class="n">${esc(k.scale.hi)}</span></p>`;
+  }
+  const dots = (k.swatches ?? []).map((w) => `<span><span class="fk-dot" style="background: ${esc(w.colour)}"></span>${esc(w.label)}</span>`).join(' ');
+  return dots ? `<p class="fig-key">${name} ${dots}</p>` : '';
+}
+
+/** The block's figure (deck/figures: drawn on this device when Print notes was pressed), with its lens key; nothing for a block that has none. */
+function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefined): string {
+  const svg = figures?.get(b.parts[0]!.id);
+  if (!svg || !svg.startsWith('<svg')) return '';
+  return `<figure class="fig"><div class="fig-pic">${svg}</div>${figKeyHTML(b.parts.at(-1)!.scene?.lens)}</figure>`;
+}
+
 /** One slide of the notes (docs/approved/notes-pdf-layout.md): the small line (its part of the talk), the title with the slide's number in it, the slide's key line, what is on the
  *  slide and its chart, held together as the block's top; then the background, the question with its answer and the sources, which may flow on into the next column. Nothing that
  *  is the speaker's: no minute, no Do line, no label telling the speaker what to say. */
-function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: ReadonlyMap<string, readonly string[]>): string {
+function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>): string {
   const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null), kick = b.kicker ?? '';
   const pics = picturesHTML(b.parts, charts), key = keyHTML(b.parts, fpsOf, fpAt), bg = b.background.map(forLearner).filter(Boolean);
   return `<section class="slide">
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
 ${key ? `<div class="line-say"><p>${key}</p></div>` : ''}
+${figureHTML(b, figures)}
 ${screenHTML(b.parts, fpsOf, fpAt)}
 ${pics.many ? '' : pics.html}
 </div>
@@ -323,8 +358,8 @@ ${b.sources.length ? `<p class="src">${NW.sources}: ${esc(b.sources.join('; '))}
 
 /** The notes for a deck as one standalone HTML page: the full notes (the run sheet is gone; Print prints the page);
  *  fps: the numbers at each slide (what the model reads there); app: the app's own address, for its fonts (none without it); charts: each slide's own chart pictures, by slide id
- *  (notes-charts.ts deckCharts). */
-export function handoutHTML(d: Deck, fps: Fp[] = [], app = '', charts?: ReadonlyMap<string, readonly string[]>): string {
+ *  (notes-charts.ts deckCharts); figures: each figure block's picture as SVG, by its first slide id (deck/figures, drawn on this device when Print notes was pressed). */
+export function handoutHTML(d: Deck, fps: Fp[] = [], app = '', charts?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>): string {
   const kind = d.mine ? 'Your script' : d.level ? `${d.level[0]!.toUpperCase()}${d.level.slice(1)} talk` : '';
   const meta = [kind, `${d.slides.length} slides`, d.minutes ? `about ${d.minutes} min` : ''].filter(Boolean).join(' · ');
   const outline = outlineOf(d);
@@ -343,12 +378,13 @@ ${d.summary ? `<p class="sum">${esc(d.summary)}</p>` : ''}
 <div class="plan">${d.objectives.length ? `<section><p class="lbl">${esc(OBJECTIVES_HEAD)}</p><ul>${d.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></section>` : ''}${
   outline.length ? `<section><p class="lbl">${esc(OUTLINE_HEAD)}</p><ol>${outline.map((k) => `<li>${esc(k)}</li>`).join('')}</ol></section>` : ''}</div>
 </header>
-${blocks.map((b) => blockHTML(d, b, fps, fpAt, charts)).join('\n')}
+${blocks.map((b) => blockHTML(d, b, fps, fpAt, charts, figures)).join('\n')}
 ${later.length ? `<section class="check later"><p class="lbl">${LEARNER.laterKick}</p><h2>${LEARNER.later}</h2><ol>${
   later.flatMap((b) => b.asks.map((x) => `<li><p class="from">Slide ${b.n}</p>${askHTML(x)}</li>`)).join('')}</ol></section>` : ''}
 ${d.checks.length ? `<section class="check"><p class="lbl">${LEARNER.check}</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
   d.checks.map(([q, a]) => `<li><p class="q">${esc(q)}</p><p class="a">${esc(a)}</p></li>`).join('')}</ol></section>` : ''}
-<p class="foot">The numbers are the model's at each slide, as the app showed them when these notes were made. Educational simulation; not for clinical decisions.</p>
+<p class="foot">The numbers are the model's at each slide, as the app showed them when these notes were made.${figures?.size ? ` ${FIGS_FOOT}` : ''}
+Educational simulation; not for clinical decisions.</p>
 </section>
 </main></body></html>`;
 }
@@ -387,7 +423,7 @@ function layOutSheets(w: Window): Promise<void> {
 
 /** Writes the notes into `w`, the tab opened inside the tap (library.ts notes: it is opened there, before this module is loaded, so it is not blocked), when the talk and its numbers
  *  are ready; where no tab could be opened, saves them as a file. `deck` may be a talk still being read (deck-of.ts loadDeck). Throws when there is no such talk, with the tab closed. */
-export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window | null = window.open('', '_blank')): Promise<void> {
+export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window | null = window.open('', '_blank'), figures?: ReadonlyMap<string, string>): Promise<void> {
   let d: Deck | null = null;
   try { d = await deck; } catch { d = null; }
   if (!d) { try { w?.close(); } catch { /* already closed */ } throw new NotesError('no-talk'); }
@@ -396,7 +432,7 @@ export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window |
   if (!fps || d.slides.some((_, i) => !fps[i])) { try { w?.close(); } catch { /* already closed */ } throw new NotesError('numbers'); }
   // (each slide's own chart, from its card's own build; a talk whose charts can't be drawn prints its words alone)
   const charts = await import('./notes-charts.ts').then((m) => m.deckCharts(d!)).catch(() => undefined);
-  const html = handoutHTML(d, fps, new URL('./', location.href).href, charts);
+  const html = handoutHTML(d, fps, new URL('./', location.href).href, charts, figures);
   if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); wirePage(w); }
   else download(`${slug(d.title)}-lecture-notes.html`, await laidOut(html), 'text/html');
 }

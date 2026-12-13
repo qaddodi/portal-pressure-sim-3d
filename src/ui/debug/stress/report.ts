@@ -27,8 +27,10 @@ export const PAST_LIMIT = 2;
 /** A card that lands may not change size after it first stands (rule 12: "a card lands at its final size and never changes size on screen"), beyond this many px. */
 export const SIZE_DRIFT = 1;
 
-/** Notes the capture makes that mean a picture is not to be trusted. */
-export const isProblem = (n: string): boolean => /CAPTURE FAILED|still not still|did not load|could not be drawn|did not open|did not come|not captured|failed/i.test(n);
+/** Notes the capture makes that mean a picture is not to be trusted. An AUDIT FAILURE is the audit's own (a wrong answer shown, a press that changed nothing drawn):
+ *  9ccf7294's 129 of them were left out of the report. */
+const PROBLEM = /CAPTURE FAILED|AUDIT FAILURE|still not still|did not load|could not be drawn|did not open|did not come|not captured|failed/i;
+export const isProblem = (n: string): boolean => PROBLEM.test(n);
 
 export const failed = (e: Entry): Check[] => e.checks.filter((c) => !c.ok);
 const bad = (e: Entry): boolean => failed(e).length > 0 || e.issues.length > 0;

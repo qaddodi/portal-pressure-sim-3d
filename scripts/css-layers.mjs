@@ -2,13 +2,12 @@
 // `@layer tokens, base, shell, components, humanized, numbers, reduce, a11y;` is named once, on the first line of src/ui/styles/tokens.css, and every stylesheet puts ALL its rules in one of them,
 // as its first and last line. This file is what tests/css-layers.test.ts reads with:
 //   sheetLayout(css)      where a sheet's rules sit: the layers it names, and any rule outside them
-//   importantCounts()     `!important` declarations per stylesheet (the ratchet: tests/important-baseline.json, frozen, only down)
-//   node scripts/css-layers.mjs [--update]    print the `!important` counts (--update writes the baseline: it may only go down, scripts/frozen.mjs refuses a rise)
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+//   importantCounts()     `!important` declarations per stylesheet (13 Dec 2026: no baseline file; the lint holds each sheet to its count at the fork point, scripts/text-ratchets.mjs)
+//   node scripts/css-layers.mjs    print the `!important` counts
+import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 export const LAYERS = ['tokens', 'base', 'shell', 'components', 'humanized', 'numbers', 'reduce', 'a11y'];
-export const BASELINE = 'tests/important-baseline.json';
 
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
 const SKIP = new Set(['engine', 'node_modules']);
@@ -62,17 +61,8 @@ export function importantCounts(root = process.cwd()) {
   for (const [f, css] of stylesheets(root)) { const n = importantIn(css); if (n) counts[`src/${f}`] = n; }
   return counts;
 }
-/** The files over the baseline. */
-export function overBaseline(counts, baseline) {
-  return Object.entries(counts).filter(([f, n]) => n > (baseline[f] ?? 0)).map(([f, n]) => `${f}: ${n} !important, the baseline allows ${baseline[f] ?? 0}`);
-}
-
 if (import.meta.url === `file://${process.argv[1]}`) {
   const c = importantCounts();
-  if (process.argv.includes('--update')) {
-    writeFileSync(BASELINE, `${JSON.stringify({ _note: '`!important` declarations per stylesheet (scripts/css-layers.mjs). Frozen: only goes down. A layer decides which rule wins (styles/tokens.css), not `!important`.', ...c }, null, 1)}\n`);
-    console.log(`wrote ${BASELINE}`);
-  }
   console.log(`${Object.values(c).reduce((a, b) => a + b, 0)} !important in ${Object.keys(c).length} files`);
   for (const [f, n] of Object.entries(c)) console.log(`  ${n}  ${f}`);
 }

@@ -12,7 +12,7 @@ import { isThumb } from '../src/ui/shell/thumb.ts';
 import { layoutClass, usesBottomBar, zoomPillUp } from '../src/ui/shell/room.ts';
 import { mediaOk } from './tap-size-helpers.ts';
 import { parseCss, stylesheets } from './css-parse.ts';
-import { cssRawQueries, tsRawQueries, rawMediaCounts, overBaseline, BASELINE } from '../scripts/raw-media.mjs';
+import { cssRawQueries, tsRawQueries } from '../scripts/raw-media.mjs';
 
 // ── the table of real screens (CSS px, the window the page sees) ────────────
 const SCREENS: [string, number, number, LayoutClass][] = [
@@ -167,15 +167,6 @@ test('the raw-query reader finds a size query and leaves pointer, hover, colour 
   assert.deepEqual(cssRawQueries('@media (pointer: coarse) { a { b: c } }\n@media (prefers-reduced-motion: reduce) { a { b: c } }\n/* @media (max-width: 1px) { } */'), []);
   assert.deepEqual(cssRawQueries('@media (min-height: 601px) { a { b: c } }'), ['(min-height: 601px)']);
   assert.deepEqual(tsRawQueries("matchMedia('(max-width: 480px)').matches; matchMedia('(pointer: fine)')"), ['(max-width: 480px)']);
-});
-
-test('ratchet: no file gains a raw width, height or orientation media query, and no new file has one (tests/raw-media-baseline.json is frozen: only down)', () => {
-  const counts = rawMediaCounts(new URL('../', import.meta.url).pathname) as Record<string, number>;
-  const baseline = JSON.parse(readFileSync(new URL(`../${BASELINE}`, import.meta.url), 'utf8')) as Record<string, number>;
-  assert.deepEqual(overBaseline(counts, baseline), [], 'name the screen with :where(:root[data-layout="..."]) instead (src/ui/layout/layout-class.ts), or lower the baseline with node scripts/raw-media.mjs --update when a query is removed');
-  // a baseline that lists more than there is would let a query come back unseen
-  const slack = Object.entries(baseline).filter(([k, n]) => !k.startsWith('_') && n > (counts[k] ?? 0)).map(([k, n]) => `${k}: baseline ${n}, now ${counts[k] ?? 0}`);
-  assert.deepEqual(slack, [], 'run node scripts/raw-media.mjs --update to take the baseline down to what is left');
 });
 
 // ── the stylesheets: the old queries that named a kind of screen are selectors now ──────────────────────

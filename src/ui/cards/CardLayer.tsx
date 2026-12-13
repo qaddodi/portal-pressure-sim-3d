@@ -17,7 +17,7 @@ import { DataCap } from '../talk/tool-room.ts';
 import { keepsSize, stepsKeeping } from './keeps-size.ts';
 import { usePaneIn, paneOf } from '../talk/pane-load.ts';
 import { pairSteps, stepVars, dataFitOf, type PairBase } from './pair-ladder.ts';
-import { planLayout, figureAspect, widthOf, centredKind, centredBox, panelVisual, noteRoom, type CardId, type Need, type Plan } from '../layout/plan.ts';
+import { planLayout, bareRoomOn, figureAspect, widthOf, centredKind, centredBox, panelVisual, noteRoom, type CardId, type Need, type Plan } from '../layout/plan.ts';
 import { SHOTS } from '../../scene/camera/shots.ts';
 import { phoneView } from './phone-panel.ts';
 import { layoutOf, isSideways } from '../layout/rules2d.ts';
@@ -450,6 +450,9 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const measuredNow = needs.every((n) => (plan.docked && n.slot === 'data') || hit(n.slot === 'words' ? wordsKey : dataKey)?.sig === sig);
   const final = settled && fonts && !growing && (measuredNow || late === pagesKey);
   useLayoutEffect(() => { if (final) publishPlan(plan, pos.stop); }, [plan, final, pos.stop, publishPlan]);
+  // (the notes' figure frame stands no card: its room, the whole box, is final once the fonts are in; plan.ts barePlan)
+  const bareFinal = bareRoomOn() && fonts;
+  useLayoutEffect(() => { if (bareFinal) publishPlan(plan, pos.stop); }, [plan, bareFinal, pos.stop, publishPlan]);
   // (a note in a talk stands on the foot of the figure's free room, centred on it: shell.css shifts free play's note by these; L-04, 4 Dec)
   const note = noteRoom(plan, vp);
   // (written on the notes themselves, which read them (shell/foot-note.ts), never on <html>: a custom property on the root restyles every element on the page)

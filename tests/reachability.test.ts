@@ -29,12 +29,12 @@ test('judge: a new unreachable file fails; a listed file that is reachable now i
   assert.deepEqual(judge(['src/x.ts', 'src/y.ts'], ['src/y.ts', 'src/z.ts']), { fresh: ['src/x.ts'], stale: ['src/z.ts'] });
 });
 
-test('the tree: every unreachable src file is on the frozen list (tests/unreachable-allow.json), and no listed file is reachable or gone', () => {
+test('the tree: every unreachable src file is on the frozen list (tests/unreachable-allow.json), and a listed file that is reachable now only gets a note', () => {
   const files = trackedFiles('.') as string[];
   const r = reachability(files, (f: string) => readFileSync(f, 'utf8'));
   const v = judge(r.dead, readAllowed('.'));
   assert.deepEqual(v.fresh, [], 'wire these in or delete them (the list is frozen)');
-  assert.deepEqual(v.stale, [], 'drop these from the list: node scripts/reachability.mjs --write');
+  // (a listed file that is reachable now or gone is harmless and no longer fails, 13 Dec: the lint prints it; `node scripts/reachability.mjs --write` drops it when someone is in the file anyway)
 });
 
 test('the dead-CSS reader counts the app\'s code only: a class named in a comment does not keep a rule alive', () => {

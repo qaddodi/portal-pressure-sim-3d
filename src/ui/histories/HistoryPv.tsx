@@ -10,6 +10,7 @@ import { openHistory } from './open.ts';
 import { playCase } from '../case/doors.ts';
 import { ActionRow, Button } from '../surface/Button.tsx';
 import { STORY } from '../timeline/story-words.ts';
+import { historyLimits, limitLines } from '../../clinical/model-limits.ts';
 import type { HistoryMeta } from './types.ts';
 
 /** Open the patient, then the menu goes; the chart too when asked (the chart waits for the patient's days: openHistory comes back once they are in). */
@@ -32,6 +33,7 @@ export function HistoryPv({ h }: { h: HistoryMeta }) {
       <span className="hp-cap">{`Portal vein pressure over ${h.months} months (0 to ${h.max} mmHg)`}</span>
       <div className="hh-course" aria-hidden="true"><Chart tag="menu-history" glide={false} deps={[h.id]} label={`${h.name}: portal vein pressure over the course`} build={(c) => courseScene(h, c)} /></div>
       <p>{h.story}</p>
+      {historyLimits(h.id).length > 0 && <span className="hp-cap hh-lim">{limitLines(historyLimits(h.id))}</span>}
       <ActionRow className="hh-acts">
         <Button kind="secondary" onClick={() => void openFromMenu(h.id, false)}>Open patient</Button>
         <Button kind="primary" icon="play" onClick={() => void playFromMenu(h.id)}>{STORY.play}</Button>

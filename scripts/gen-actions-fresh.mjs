@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
+import { stampDerived } from './pin-derived.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const file = resolve(root, 'tests/fixtures/actions-2d.json');
@@ -21,4 +22,5 @@ for (const id of fx.presets) {
 }
 core.dispose();
 writeFileSync(file, JSON.stringify(fx) + '\n');
+stampDerived('actions-fresh');
 console.log(`fresh frames for ${fx.presets.length} patients`);

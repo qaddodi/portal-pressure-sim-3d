@@ -58,12 +58,14 @@ const TABLE: Record<string, readonly string[]> = {
   LRV_S: ['V_KID_L:1', 'V_KID_L_1:0'],
   LRV: ['LRV_IVC:0', 'V_KID_L_1:1'],
   EPI: ['EPI_ILI:0', 'EPI_SVC:0'],
-  SVC_E: ['SVC_RA_1:1', 'SVC_RA:0', 'EPI_SVC:1'],
+  SVC_E: ['SVC_RA_1:1', 'SVC_RA:0'],
   SVC: ['V_UP:1', 'SVC_RA_1:0', 'AZY_SVC:1'],
 };
 const GROWS: Record<string, readonly string[]> = {
   SMV: ['S_MC:0', 'REX:0'], SV_S: ['C6:0'], SVD: ['S_DSR:0'], CONF: ['S_PC:0'], PVH: ['DIPS:0'], RPV_T: ['TIPS:0'], RHV_T: ['TIPS:1'], LPV_U: ['C3:0'], LPV_X: ['REX:1'],
   IVC_M: ['S_MC:1'], IVC_C: ['C9:0'], IVC_P: ['S_PC:1'], IVC_D: ['DIPS:1'], LRV_S: ['C6:1', 'S_DSR:1'], LRV: ['C5:1'], EPI: ['C3:1'],
+  // (13 Dec: the epigastric vein is a growing arm here as in the body, inventory.ts routeVeinGrows: a permanent arm with no tube drawn leaves its mouth open in the SVC; tests/skin-every-opening.test.ts)
+  SVC_E: ['EPI_SVC:1'],
 };
 /** What the build leaves out of a skin: nothing now. The skins are STATIC full-size shapes (the growing arms whole, the tube's own sunk and flared end is what grows, the weld at growth 0.9 to 1), so REX (5 degrees from S_MC on SMV) and DIPS (at the merged cava node IVCS+IVC_D, six arms) are welded
  *  like the rest: the sheet started on the surface, one fold of the valley between two arms taken out by the loose collapse (mesh.ts). */
@@ -243,6 +245,21 @@ function recorded(scene: CelScene): { set: CircuitSkinSet; draws: Map<string, { 
   return { set, draws };
 }
 
+test('the epigastric vein is a growing arm on the map: with its tube not drawn the SVC\'s skin is not drawn (weld 0) and the cava\'s tubes run on whole, with it drawn the skin is whole (no mouth open in the cava, 13 Dec)', () => {
+  const was = smoothJoinsOn(); setSmoothJoins(true);
+  const scene = new CelScene({ joins: 'old' });
+  try {
+    const { set, draws } = recorded(scene);
+    const epi = scene.vesselObject('EPI_SVC')!, ra = scene.vesselObject('SVC_RA')!;
+    epi.group.visible = false; set.sync();
+    assert.deepEqual(draws.get('SVC_E')!.weld.at(-1), [1, 0], 'the welded skin keeps no pixel');
+    assert.equal(ra.skinWeldC(0), 0, 'the cava\'s own cut end is drawn whole where the skin is not there');
+    epi.group.visible = true; epi.setReveal(1); set.sync();
+    assert.deepEqual(draws.get('SVC_E')!.weld.at(-1), [1, 1], 'the vein there: the skin is whole');
+    assert.equal(ra.skinWeldC(0), 1);
+  } finally { scene.dispose(); setSmoothJoins(was); }
+});
+
 test('the weld follows the growing arm\'s own draw-on (the map tube\'s): 0 while it grows (the sunk and flared tube alone, the plain trunk), the welded skin comes in from growth 0.9 to 1 by smoothstep and never jumps; the tubes\' map cut ends take it per end', () => {
   const was = smoothJoinsOn(); setSmoothJoins(true);
   const scene = new CelScene({ joins: 'old' });
@@ -307,8 +324,8 @@ test('a growing arm\'s seam ring is a ring of the SEWN tube: its map end is sunk
       for (let q = 0; q < TUBE_RADIAL; q++) assert.ok(Math.abs(ring.rest[q]! - set.skinOf(node)!.restR[set.skinOf(node)!.seamVerts[i]![q]!]!) < 1e-9, `${node} ${cut.vesselId}: the skin's rest radius at the seam is the sewn tube's own`);
       n++;
     });
-    // (18 since 25 Nov: a skin takes three growing arms, SKIN_GROWERS, so the mesocaval shunt's cava end is IVCI's third, beside S_PC and C9; at two it was left out of the map's IVCI silently, a fork)
-    assert.equal(n, 18, 'the eighteen growing arms of the map (LPV\'s REX and C3 in the placed network, IVCI\'s S_MC)');
+    // (19 since 13 Dec: the epigastric vein at the SVC is a growing arm, as in the body. 18 since 25 Nov: a skin takes three growing arms, SKIN_GROWERS, so the mesocaval shunt's cava end is IVCI's third, beside S_PC and C9; at two it was left out of the map's IVCI silently, a fork)
+    assert.equal(n, 19, 'the nineteen growing arms of the map (LPV\'s REX and C3 in the placed network, IVCI\'s S_MC, the epigastric vein at the SVC)');
   } finally { scene.dispose(); setSmoothJoins(was); }
 });
 

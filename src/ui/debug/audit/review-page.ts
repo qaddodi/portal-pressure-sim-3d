@@ -18,7 +18,8 @@ export function answerNow(doc: Document): AnswerRec | null {
   const u = useUi.getState(), stop = u.stops[u.pos.stop], ask = stop && stop.kind === 'slide' ? stop.slide.interact : undefined;
   if (!ask) return null;
   const s = useInteract.getState(), took = s.committed ? s.answer : null, c = ask.commit;
-  const said = doc.querySelector('.pz-int[data-done] .pz-int-said .pz-int-p');
+  // (the chosen option's own cell when the question lists one per option, else the block's first line: a guess, a reveal)
+  const said = doc.querySelector('.pz-int[data-done] .pz-int-said .pz-int-fb[data-on] .pz-int-p') ?? doc.querySelector('.pz-int[data-done] .pz-int-said .pz-int-p');
   if (c.kind === 'choose') {
     const options = c.options.map((o, i) => ({ text: o.text, right: wasRight(c, i) }));
     const out: AnswerRec = { kind: 'choose', prompt: normalizeText(ask.prompt), options, expected: options.flatMap((o, i) => (o.right ? [i] : [])), selected: took };

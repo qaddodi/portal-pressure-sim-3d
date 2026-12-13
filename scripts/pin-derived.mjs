@@ -1,0 +1,85 @@
+// The one list of everything the engine pin feeds (13 Dec 2026, recs.md section 1 cause A: "derived files have no single owner and no regeneration step").
+//
+// Moving the pin (`npm run repin`) changes the numbers the engine gives, and some committed files hold those numbers: the departure records, the csph fingerprint,
+// the case cards' typed values, the histories, the tutorial. Each is made by a generator and carries the engine commit it was made from; this table names them all,
+// `scripts/repin.mjs` runs them in order, and tests/pin-stamps.test.ts fails when a stamp and the pin disagree or when a generator exists that is in neither list.
+//
+// A stamp is written by the generator itself, at its end, so a generator run alone (a history course edited, say) stamps what it made too:
+//   - most entries stamp into tests/fixtures/pin-stamps.json (id -> engine commit) with `stampDerived(id)`;
+//   - two keep the stamp they already had inside their own file (`stamp: { file, key }`): the departures (tests/fixtures/departures-pin.json) and the tutorial (tutorial/data.json).
+// Nothing but a generator writes a stamp; never edit the ledger to make the test green.
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const here = (f) => fileURLToPath(new URL(f, import.meta.url));
+export const ROOT = here('../');
+export const LEDGER = 'tests/fixtures/pin-stamps.json';
+const LEDGER_NOTE = 'Written by the generators in scripts/pin-derived.mjs (npm run repin): the engine commit each derived file was made from. Do not edit.';
+
+/**
+ * Every pin-derived file family, in the order `repin` makes them.
+ *   command  the node script (and its arguments) that makes the files; it stamps itself
+ *   writes   what it writes (a name or a folder), for the summary and for review
+ *   stamp    where the stamp lives when it is not the ledger
+ *   seconds  what it costs on a laptop, for the plan `repin` prints
+ */
+export const DERIVED = [
+  { id: 'actions-fresh', label: "the engine's own frame in today's node order (the 2D action fixtures' `fresh`)", command: ['scripts/gen-actions-fresh.mjs'], writes: ['tests/fixtures/actions-2d.json'], seconds: 10 },
+  { id: 'engine-fixture', label: 'the csph fingerprint (tests/engine-numbers.test.ts)', command: ['scripts/gen-engine-fixture.mjs'], writes: ['tests/fixtures/csph-fingerprint.json'], seconds: 5 },
+  { id: 'departures', label: 'where the engine departs from the 2D numbers: the four *-3d.json records', command: ['scripts/gen-engine-departures.mjs'],
+    writes: ['tests/fixtures/advanced-numbers-3d.json', 'tests/fixtures/deck-numbers-ag-3d.json', 'tests/fixtures/decks-hp-numbers-3d.json', 'tests/fixtures/rw-numbers-3d.json', 'tests/fixtures/departures-pin.json'],
+    stamp: { file: 'tests/fixtures/departures-pin.json', key: 'engine' }, seconds: 600 },
+  { id: 'case-numbers', label: "the model patient's numbers a case card types (in the deck source)", command: ['scripts/gen-case-numbers.mjs'], writes: ['src/decks/**'], seconds: 120 },
+  { id: 'histories', label: 'the five histories played on this engine', command: ['scripts/gen-histories.mjs'], writes: ['src/ui/histories/baked/*.generated.ts', 'src/ui/histories/index.generated.ts'], seconds: 150 },
+  { id: 'tutorial', label: "the tutorial's numbers and both PDFs (PDFs need python3 with weasyprint)", command: ['scripts/tutorial/build.mjs'], writes: ['tutorial/data.json', 'tutorial/build.json', 'public/guides/*.pdf'],
+    stamp: { file: 'tutorial/data.json', key: 'engine' }, seconds: 90 },
+];
+
+/**
+ * Generators that exist and are NOT fed by the pin, each with the reason. A new `scripts/gen-*.mjs` that is in neither this list nor DERIVED fails tests/pin-stamps.test.ts,
+ * so whoever writes it has to decide, and say, whether a pin move makes its output stale.
+ */
+export const NOT_PIN_DERIVED = {
+  'gen-actions.mjs': 'reads the retired 2D checkout (docs/retired-copy-scripts.md)',
+  'gen-advanced.mjs': 'reads the retired 2D checkout',
+  'gen-details.mjs': 'reads the retired 2D checkout',
+  'gen-treat.mjs': 'reads the retired 2D checkout',
+  'gen-parity-2d.mjs': 'reads the retired 2D checkout',
+  'gen-rw-numbers.mjs': 'the 2D app\'s own numbers (--from a 2D checkout)',
+  'gen-tiles-2d.mjs': 'the 2D app\'s own tiles (--from a 2D checkout)',
+  'gen-ag-numbers-3d.mjs': 'one of the four departure records: run by gen-engine-departures.mjs',
+  'gen-hp-numbers-3d.mjs': 'one of the four departure records: run by gen-engine-departures.mjs',
+  'gen-rw-numbers-3d.mjs': 'one of the four departure records: run by gen-engine-departures.mjs',
+  'gen-advanced-numbers-3d.mjs': 'one of the four departure records: run by gen-engine-departures.mjs',
+  'gen-lumen-mask.mjs': 'the stomach mesh, not the engine',
+  'gen-placed-organs.mjs': 'the approved organ placement, not the engine',
+  'gen-sewn-courses.mjs': 'organ and vessel geometry, not the engine',
+  'gen-shunt-courses.mjs': 'organ and vessel geometry, not the engine',
+  'gen-slide-counts.mjs': 'counts the decks, never runs the model',
+  'gen-theme.mjs': 'the look table, not the engine',
+};
+
+export const pinNow = () => JSON.parse(readFileSync(here('../src/engine/PINNED.json'), 'utf8')).engine.commit;
+
+const readLedger = () => (existsSync(here(`../${LEDGER}`)) ? JSON.parse(readFileSync(here(`../${LEDGER}`), 'utf8')) : {});
+
+/** Called by a generator when it has made its files at the pinned engine. */
+export function stampDerived(id) {
+  if (!DERIVED.some((d) => d.id === id)) throw new Error(`stampDerived: ${id} is not in scripts/pin-derived.mjs`);
+  const { note, ...stamps } = readLedger();
+  stamps[id] = pinNow();
+  const sorted = Object.fromEntries(Object.entries(stamps).sort(([a], [b]) => (a < b ? -1 : 1)));
+  writeFileSync(here(`../${LEDGER}`), `${JSON.stringify({ note: LEDGER_NOTE, ...sorted }, null, 1)}\n`);
+}
+
+/** The engine commit an entry's files say they were made from, or null when nothing says. */
+export function stampOf(d) {
+  if (d.stamp) {
+    const f = here(`../${d.stamp.file}`);
+    return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8'))[d.stamp.key] ?? null : null;
+  }
+  return readLedger()[d.id] ?? null;
+}
+
+/** The entries whose stamp is not the pin now. */
+export const staleEntries = (pin = pinNow()) => DERIVED.filter((d) => stampOf(d) !== pin);

@@ -14,6 +14,19 @@ import { SKIN_GROWERS, type SkinArm, type SkinJunction, type Vec3 } from './type
 export const PERMANENT_KINDS: ReadonlySet<string> = new Set(['vein', 'artery', 'arteriole', 'liver']);
 /** How far (in radii of the widest arm) an arm's end may lie from J (spec 4.2, amended): fitEnds puts the branches onto the trunk (within ATTACH_REACH of 1.6), and the one gap the 2D art leaves, CV_R's liver beds at 1.72, is spanned by the skin's hull. */
 export const SKIN_REACH = 6;
+/**
+ * Whether a vessel drawn only while a route is open (the epigastric veins, NEEDS_C3) is a GROWING arm of the skin at its node:
+ * where two or more of the node's other ends always stay to run on without it.
+ * The skin mesh is one static shape with every arm whole, so a permanent arm whose tube is not drawn leaves its mouth
+ * open in the host's wall and you look through it (the SVC hole, 9 Dec). A growing arm has the answer built in:
+ * the skin has its second shape (or none, the tubes run on) while it is out.
+ * ONE rule for the body's inventory and the Circuit's (circuit/skins.ts), so neither can carry such a vein as a permanent arm;
+ * tests/skin-every-opening.test.ts holds every arm of both against the presence rule.
+ */
+export function routeVeinGrows(id: string, ends: readonly { v: Pick<NetVessel, 'id'> }[]): boolean {
+  return NEEDS_C3_IDS.has(id) && ends.filter((e) => !NEEDS_C3_IDS.has(e.v.id)).length >= 2;
+}
+
 /** The nodes whose arms the art leaves further apart than `SKIN_REACH` (spec 10.5, 10.6): not a junction but the art's own spacing, so they keep the old join. Named, never hidden: tests/skin-inventory.test.ts pins this list. */
 export function nodesBeyondReach(js: readonly SkinJunction[], network: readonly NetVessel[] = NETWORK, state: ShapeState = REST): string[] {
   return js.filter((j) => Math.max(...armReach(j, network, state)) > SKIN_REACH).map((j) => j.node);
@@ -174,8 +187,7 @@ export function findSkinJunctions(network: readonly NetVessel[] = NETWORK, state
     // open in the host's wall when it is out (the mesh is one static shape with every arm whole): a hole onto the atrium. As a growing arm the skin has its second
     // shape with the arm out and eases to the whole one with it. Only where two arms that stay can run on without it (the SVC's epigastric landing);
     // at the epigastric node itself they stay permanent.
-    const staying = sorted.filter((e) => !NEEDS_C3_IDS.has(e.v.id)).length;
-    const arms: SkinArm[] = [...sorted.map((e) => armOf(e, staying >= 2 && NEEDS_C3_IDS.has(e.v.id))), ...grow.map((e) => armOf(e, true))].map((a) => {
+    const arms: SkinArm[] = [...sorted.map((e) => armOf(e, routeVeinGrows(e.v.id, sorted))), ...grow.map((e) => armOf(e, true))].map((a) => {
       // a divided vein's CUT END (its start where its shunt lands, or the coronary vein's far end at the portal trunk): that arm leaves the skin while the vein is divided (types.ts `leaves`)
       const d = a.grow ? undefined : DIVIDED.find(([, vein, end]) => vein === a.vesselId && end === a.end);
       return d ? { ...a, leaves: d[0] } : a;

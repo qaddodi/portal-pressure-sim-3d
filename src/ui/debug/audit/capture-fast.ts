@@ -42,7 +42,7 @@ import { patients } from '../../talk/deck-model.ts';
 import { setStaticApply } from '../../../debug/snapshot/static/apply-pos.ts';
 import { createShotPools, fixedShotSize } from '../../../debug/snapshot/static/framebuffer.ts';
 import { bytesHash, markIdentical, opLines, planFast, runFast, targetId, dockItemOf, extraView, lapseStartOf, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
-  type FastDeck, type FastDeps, type FastItem, type FastRow, type RunSteps } from './capture-fast-plan.ts';
+  type FastDeck, type FastDeps, type FastItem, type FastRow, type RunSteps, pictureCounts } from './capture-fast-plan.ts';
 import { paceOfAddress } from './capture-pace.ts';
 import { liveFiles, logText, eventLines, watchPage } from './capture-live.ts';
 import { choicesNow } from './capture-choices.ts';
@@ -348,6 +348,6 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   const commit = commitOf(import.meta.env.VITE_BUILD) || 'local';
   return {
     files: left, secs, perSlide: { waitMs: sum.meanPrepareMs, drawMs: sum.meanDrawMs }, speed: SPEED, zip: ui.release ? new Blob([]) : zipBlob(files, at),
-    zipName: `portal-pressure-${ui.only ? slug(ui.only) : 'all-decks'}-${commit}-${stamp}.zip`, collages, shots: sum.taken, decks: decksSeen.size, stopped, notes,
+    zipName: `portal-pressure-${ui.only ? slug(ui.only) : 'all-decks'}-${commit}-${stamp}.zip`, collages, shots: sum.taken, counts: pictureCounts(rows), decks: decksSeen.size, stopped, notes,
   };
 }

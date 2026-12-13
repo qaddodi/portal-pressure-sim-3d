@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // Duplicate blocks (review 3 Dec, CH-10): the same code twice, byte for byte, drifts. The cavernoma's geometry and the bleed's pool were each copied into two files (both read, or one never read),
 // and a fix to one never reached the other. This finds every run of WINDOW or more code lines (comments, blank lines and lines of bare punctuation left out, whitespace trimmed) that appears in
-// two places under src/ (the vendored engine left out), and counts per file how many of its lines sit in such a run. tests/dup-blocks-baseline.json holds those counts on 3 Dec (frozen:
-// scripts/frozen.mjs, only down), so a file may not gain a copied block and a new file starts with none: import the one copy instead. The lint runs it; `--update` lowers the baseline.
-import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+// two places under src/ (the vendored engine left out), and counts per file how many of its lines sit in such a run. A file may not have more of them than it had at the fork point with the integration
+// branch (13 Dec 2026: no baseline file, scripts/fork-counts.mjs), and a new file starts with none: import the one copy instead. The lint runs it; the old tree is only read when a changed file has a copy now.
+import { readFileSync, readdirSync } from 'node:fs';
+import { forkTree } from './fork-counts.mjs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const WINDOW = 12;
-export const BASELINE = 'tests/dup-blocks-baseline.json';
 const CODE = /\.(ts|tsx|js|mjs|jsx)$/;
 
 /** The lines that count: [{ text, line }] with comments, blanks and bare punctuation dropped. */
@@ -54,7 +54,7 @@ export function dupBlocks(files, window = WINDOW) {
   return { counts, pairs: [...pairs].map(([k, n]) => { const [a, b] = k.split('\u0000'); return { a, b, windows: n }; }) };
 }
 
-/** Over: files with more duplicated lines than their baseline (0 when unlisted). Under: fewer (a prompt to lower). */
+/** Over: files with more duplicated lines than `base` (their count at the fork point; 0 when unlisted). Under: fewer. */
 export function judgeDup(counts, base) {
   const over = [], under = [];
   for (const [p, n] of Object.entries(counts)) { const a = base[p] ?? 0; if (n > a) over.push({ path: p, count: n, allowed: a }); }
@@ -71,34 +71,29 @@ export function srcFiles(root) {
   return walk('src').map((path) => ({ path, text: readFileSync(join(root, path), 'utf8') }));
 }
 
-/** The lint's check: problems (strings) and the under list. */
-export function checkDup(root) {
+/** The lint's check, against the fork point: problems (strings). `fk` is forkContext() from scripts/fork-counts.mjs. Only changed files with a copy now are judged; the old tree is read only then. */
+export function checkDup(root, fk) {
+  if (!fk.changed) return { problems: [], counts: {} };
   const { counts, pairs } = dupBlocks(srcFiles(root));
-  const path = join(root, BASELINE);
-  if (!existsSync(path)) return { problems: [`${BASELINE} is missing: run node scripts/dup-blocks.mjs --update once to write it`], under: [], counts };
-  const base = JSON.parse(readFileSync(path, 'utf8'));
-  const { over, under } = judgeDup(counts, base);
+  const mine = Object.keys(counts).filter((p) => fk.changed.has(p));
+  if (!mine.length) return { problems: [], counts };
+  const old = dupBlocks(forkTree(fk, 'src', (p) => CODE.test(p) && !p.endsWith('.d.ts') && !p.startsWith('src/engine/'))).counts;
+  const then = Object.fromEntries(mine.map((p) => [p, old[fk.changed.get(p) ?? ''] ?? 0]));
+  const { over } = judgeDup(Object.fromEntries(mine.map((p) => [p, counts[p]])), then);
   const problems = over.map((o) => {
     const twin = pairs.filter((x) => x.a === o.path || x.b === o.path).sort((x, y) => y.windows - x.windows)[0];
     const other = twin ? (twin.a === o.path ? twin.b : twin.a) : '?';
-    return `dup-blocks: ${o.path} has ${o.count} line(s) in blocks of ${WINDOW}+ code lines that also appear elsewhere (most with ${other}), baseline ${o.allowed} (${BASELINE}, frozen): import the one copy instead of copying it`;
+    return `dup-blocks: ${o.path} has ${o.count} line(s) in blocks of ${WINDOW}+ code lines that also appear elsewhere (most with ${other}), ${o.allowed} at the fork point: import the one copy instead of copying it`;
   });
-  return { problems, under, counts };
+  return { problems, counts };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const root = fileURLToPath(new URL('..', import.meta.url));
-  const { problems, under, counts } = checkDup(root);
-  if (process.argv.includes('--update')) {
-    const path = join(root, BASELINE);
-    const base = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
-    const next = { _note: 'Lines per file inside a block of 12+ code lines that also appears elsewhere under src/ (scripts/dup-blocks.mjs). Frozen: only down.' };
-    for (const [p, n] of Object.entries(counts)) { const v = base ? Math.min(n, base[p] ?? 0) : n; if (v > 0) next[p] = v; }
-    writeFileSync(path, `${JSON.stringify(next, null, 1)}\n`);
-    console.log(`dup-blocks: ${Object.keys(next).length - 1} file(s), ${Object.values(next).filter((x) => typeof x === 'number').reduce((a, b) => a + b, 0)} duplicated lines written to ${BASELINE}`);
-  } else {
-    for (const p of problems) console.error(p);
-    if (under.length) console.log(`dup-blocks: down in ${under.length} file(s): run node scripts/dup-blocks.mjs --update`);
-    process.exit(problems.length ? 1 : 0);
-  }
+  const { forkContext } = await import('./fork-counts.mjs');
+  const fk = forkContext(root, ['src']);
+  if (!fk.changed) { console.log(fk.problem ?? 'PPS_SKIP_GIT=1: nothing to compare with'); process.exit(fk.problem ? 1 : 0); }
+  const { problems } = checkDup(root, fk);
+  for (const p of problems) console.error(p);
+  process.exit(problems.length ? 1 : 0);
 }

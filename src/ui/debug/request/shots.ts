@@ -73,6 +73,18 @@ const WORDS: Partial<Record<CheckId, string>> = {
   layout: 'a card\'s content reaches no more than 2 px past its foot', motion: 'no card changes size after it lands', pictures: 'every picture was taken, still, and says it shows its slide',
 };
 
+/** What a capture note says went wrong, in two or three words: the code the snapshot method gave (`not-still`, `inconsistent`), the audit's own failure, or `other`. */
+export function causeOfNote(note: string): string {
+  const code = /(?:CAPTURE FAILED|FAILED|not taken) \(([a-z0-9-]+)\)/.exec(note);
+  return code ? code[1]! : /AUDIT FAILURE/.test(note) ? 'wrong answer or unchanged press' : 'other';
+}
+/** The notes as counts by cause, most first ("59 not-still, 9 inconsistent"), so the report says what its note count is made of. */
+export function causesWords(notes: readonly string[]): string {
+  const by = new Map<string, number>();
+  for (const n of notes) by.set(causeOfNote(n), (by.get(causeOfNote(n)) ?? 0) + 1);
+  return [...by].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, v]) => `${v} ${k}`).join(', ');
+}
+
 /** A picture run as the audit's result: one item a picture, one finding a failed check, issue, problem note or frame that did not end. */
 export function resultOfShots(r: ShotsRun): RunResult {
   const inputs: FindingInput[] = [], items: Item[] = [];
@@ -91,14 +103,17 @@ export function resultOfShots(r: ShotsRun): RunResult {
     }
     own.push(mine);
   }
-  const unattached: number[] = [];
+  const unattached: number[] = [], problemNotes: string[] = [], skippedNotes: string[] = [];
   for (const e of r.ends) {
     if (e.ended && e.ended !== 'stopped') {
       const message = `the ${e.layout} frame did not finish: ${e.ended}`;
+      problemNotes.push(message);
       const base = { check: 'pictures' as const, owner: '', where: e.layout, repro: 'take the run again', section: FRAMES };
       unattached.push(note({ ...base, rule: 'picture:frame-ended', severity: 'high', target: e.layout, state: e.ended, message }));
     }
+    for (const n of e.notes) if (/: not taken \(/.test(n) && !r.isProblem(n)) skippedNotes.push(n);
     for (const n of e.notes.filter(r.isProblem)) {
+      problemNotes.push(n);
       const cut = n.indexOf(': '), about = cut > 0 ? n.slice(0, cut) : n, what = cut > 0 ? n.slice(cut + 2) : n;
       const target = `${e.layout} / ${about}`;
       const base = { check: 'pictures' as const, owner: '', where: e.layout, repro: 'take the run again', section: FRAMES };
@@ -126,6 +141,8 @@ export function resultOfShots(r: ShotsRun): RunResult {
     id, ran: true, seconds: 0,
     summary: id === 'pictures'
       ? `${r.shots.length} pictures, ${r.shots.filter((s) => s.issues.length).length} with an issue; ${unattached.length} frame or capture notes`
+        + `${problemNotes.length ? ` (${causesWords(problemNotes)})` : ''}`
+        + `${skippedNotes.length ? `; ${skippedNotes.length} slides not taken (no still of them is a true picture)` : ''}`
       : `${r.shots.length} pictures, ${bad(id)} failed (${WORDS[id] ?? id})`,
   }));
   return {

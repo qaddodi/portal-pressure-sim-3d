@@ -37,7 +37,7 @@ export function stripComments(text, isHtml = false) {
 
 /** The classes of the sheets that the app's own code (src, minus stylesheets and tests' copies) and index.html never say. Tests, scripts and comments do not count: a test that pins a selector cannot keep a rule alive that nothing sets. */
 export function deadClasses() {
-  const files = sh("git ls-files src index.html").filter((f) => !/\.(css|pdf|png|jpe?g|webp|woff2?|ico|glb|bin)$/.test(f) && !f.endsWith('lint-long-lines.json'));
+  const files = sh("git ls-files src index.html").filter((f) => !/\.(css|pdf|png|jpe?g|webp|woff2?|ico|glb|bin)$/.test(f));
   let text = '';
   for (const f of files) { try { text += stripComments(readFileSync(f, 'utf8'), f.endsWith('.html')) + '\n'; } catch { /* a file that is gone */ } }
   const names = sheetClasses();

@@ -1,5 +1,6 @@
-// Three stylesheet ratchets (lint rules `raw-space`, `type-ladder`, `instrument-prefix`; review 3 Dec: R11, R5, R4). Each counts per stylesheet and may only go DOWN; the allowances are frozen files
-// (scripts/frozen.mjs): scripts/lint-raw-space.json, tests/type-ratchet.json, scripts/lint-instrument-prefix.json. `node scripts/lint.mjs --update` lowers them, nothing raises them.
+// Three stylesheet ratchets (lint rules `raw-space`, `type-ladder`, `instrument-prefix`; review 3 Dec: R11, R5, R4). Each counts per stylesheet and may not go UP; formerly the allowances were frozen files
+// 13 Dec 2026: the counts are no longer kept in JSON files (scripts/lint-raw-space.json, tests/type-ratchet.json, scripts/lint-instrument-prefix.json: every thread that lowered one edited the same file). A stylesheet may not
+// have more hits than it had at the fork point with the integration branch (scripts/fork-counts.mjs, run by scripts/lint.mjs); a new stylesheet starts clean.
 // Pure functions here (tests/css-ratchets.test.ts pins them); scripts/lint.mjs runs them. Targets: docs/approved/type.md (the ladder) and docs/approved/instruments-own-look.md.
 
 const stripComments = (t) => t.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
@@ -86,26 +87,14 @@ export function ratchetCounts(files) {
   return { rawSpace, type, instrument };
 }
 const entries = (v) => (typeof v === 'number' ? { '': v } : v ?? {});
-/** over: each file (and kind) with more than its allowance (0 when unlisted); under: each with fewer (a prompt to lower it) */
+/** over: each file (and kind) with more hits than `allow` (the file's counts at the fork point; 0 when it had none); under: each with fewer */
 export function judgeRatchet(counts, allow) {
   const over = [], under = [];
   for (const [p, c] of Object.entries(counts)) { const a = entries(allow[p]); for (const [k, n] of Object.entries(entries(c))) if (n > (a[k] ?? 0)) over.push({ path: p, kind: k, count: n, allowed: a[k] ?? 0 }); }
   for (const [p, a] of Object.entries(allow)) { const c = entries(counts[p]); for (const [k, m] of Object.entries(entries(a))) if ((c[k] ?? 0) < m) under.push({ path: p, kind: k, count: c[k] ?? 0, allowed: m }); }
   return { over, under };
 }
-/** the allowances lowered to what stands now (never raised; a file or kind with none left is dropped) */
-export function lowerRatchet(counts, allow) {
-  const out = {};
-  for (const p of Object.keys(allow).sort()) {
-    if (typeof allow[p] === 'number') { const n = Math.min(counts[p] ?? 0, allow[p]); if (n) out[p] = n; continue; }
-    const e = {};
-    for (const [k, m] of Object.entries(allow[p])) { const n = Math.min(counts[p]?.[k] ?? 0, m); if (n) e[k] = n; }
-    if (Object.keys(e).length) out[p] = e;
-  }
-  return out;
-}
-export const sortedCounts = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)));
-export const RATCHET_FILES = { rawSpace: 'scripts/lint-raw-space.json', type: 'tests/type-ratchet.json', instrument: 'scripts/lint-instrument-prefix.json' };
+export const RATCHET_KEYS = ['rawSpace', 'type', 'instrument'];
 export const RATCHET_RULE = { rawSpace: 'raw-space', type: 'type-ladder', instrument: 'instrument-prefix' };
 export const RATCHET_HINT = {
   rawSpace: 'a gap, padding or margin is --sp-1 (4), --sp-2 (8), --sp-3 (12), --sp-4 (16), --sp-6 (24), --sp-8 (32) or --sp-12 (48)',

@@ -50,8 +50,11 @@ monitors and graphs, 60 slides with no data card and 47 criteria or table cards 
   The wide algorithm cards (score, grid, ladder: 420 px) are the exception, drawn whole and scaled to 330 (words about 7 pt).
 - Every picture fits its column on Letter, A4 and the iPhone/iPad sheet, and no word in it prints under 7 pt (`tests/notes-charts.test.ts`).
 
-## Rejected
-- Screenshots of the 3D figure per slide (eb1a327c, 30 Nov: "those captures suck").
+## Rejected, then reversed
+- Screenshots of the 3D figure per slide (eb1a327c, 30 Nov: "those captures suck"). Reversed on 13 Dec 2026: he asked for "the actual figure from the slides now that we have a
+  good capture ... if we could add figures with labels would be perfect", and picked option A of `/mnt/project-files/notes-figures-12dec/recs.md` on its card. The figures are now
+  drawn on the reader's own device when Print notes is pressed, framed for paper, with the app's own names as real text: see `docs/handouts.md`, Figures. The 30 Nov screenshots
+  (headless software path at half the pixels, a Mac window framed beside hidden cards, names baked into the pixels at 5 pt, one on every slide, committed files) stay rejected.
 
 ## Not built yet (his "figures": read as these chart pictures)
 - An atlas plate of the 3D figure from the scene's own geometry (RECS rec 9). It is a mock first, built only after he picks one.

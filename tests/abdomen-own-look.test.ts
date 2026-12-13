@@ -35,11 +35,9 @@ test('one sheet names the instrument: abdomen.css in its own folder, and no othe
   const naming = sheets.filter((f) => selectors(read(f)).some((s) => NAMES.test(s) && !CHIPS.test(s)));
   assert.deepEqual(naming, [SHEET]);
   assert.equal(selectors(read('src/ui/deck-ui.css')).filter((s) => CHIPS.test(s)).length, 3);
-  // the lint's own count (scripts/css-ratchets.mjs) agrees: nothing but the chips, and the frozen allowance holds no other abdomen entry
+  // the lint's own count (scripts/css-ratchets.mjs) agrees: nothing but the chips, and no other sheet names it
   assert.equal(INSTRUMENTS.abdomen.folder, 'src/ui/tests/abdomen/');
   for (const f of sheets) assert.equal((instrumentPrefixOf(read(f), f) as Record<string, number>).abdomen, f === 'src/ui/deck-ui.css' ? 3 : undefined, `${f} counts .ab- selectors`);
-  const allow = JSON.parse(read('scripts/lint-instrument-prefix.json')) as Record<string, Record<string, number>>;
-  for (const [f, kinds] of Object.entries(allow)) assert.equal(kinds.abdomen, f === 'src/ui/deck-ui.css' ? 3 : undefined, `${f} still has an abdomen allowance`);
   assert.match(read(PANE), /^import '\.\/abdomen\.css';$/m, 'the pane loads its own sheet');
 });
 

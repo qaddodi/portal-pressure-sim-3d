@@ -14,6 +14,7 @@ ensureChartsBaked();
 const { trustBaked } = await import('../src/ui/charts/baked/store.ts');
 const { mergeStates } = await import('../src/ui/charts/baked/view.ts');
 const { CASE_NUMBERS, CASE_BEFORE, typedValue } = await import('../tests/case-numbers.ts');
+const { stampDerived } = await import('./pin-derived.mjs');
 
 const check = process.argv.includes('--check');
 const files = [];
@@ -68,4 +69,6 @@ for (const l of changes) console.log(check ? 'would change' : 'changed', l);
 for (const l of lost) console.log('NOT FOUND in a deck source (change it by hand):', l);
 if (!check) for (const [f, t] of text) if (t !== readFileSync(f, 'utf8')) writeFileSync(f, t);
 console.log(`${changes.length} case number(s) ${check ? 'differ' : 're-recorded'}, ${lost.length} not found`);
+// (a run that wrote everything and lost nothing says the cards hold this pin's numbers: repin's stamp, scripts/pin-derived.mjs)
+if (!check && !lost.length) stampDerived('case-numbers');
 process.exit((check && changes.length) || lost.length ? 1 : 0);

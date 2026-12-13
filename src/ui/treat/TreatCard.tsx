@@ -28,6 +28,7 @@ import { TABS, drugChips, fluids, giveFluid, procedures, pressChip, ranOn, type 
 import { appEnv } from './env.ts';
 import { TREAT_WORDS } from './treat.generated.ts';
 import { activeInterventions, factTarget } from '../action/changes.ts';
+import { ORDER_LIMITS, limitLine } from '../../clinical/model-limits.ts';
 import { currentParams, presetBase, updateParams, useParamsTick, type Params } from '../action/params.ts';
 import { selectStructure } from '../action/selection.ts';
 import { glideHeight } from '../surface/height-glide.ts';
@@ -68,12 +69,16 @@ const clearAll = () => updateParams((q) => { const base = presetBase(); if (base
 function Row({ a, undo }: { a: Active; undo: boolean }) {
   const [name, value] = splitLabel(a.label);
   const go = !undo ? factTarget(a.key) : null;
+  // Where the model is known to differ from patients, one line under the order (clinical/model-limits.ts); the row's own words stay as they are
+  const lim = ORDER_LIMITS[a.key];
+  const note = lim ? <span className="chg-lim">{limitLine(lim)}</span> : null;
   if (go) {
     return (
       <div className="chg about" role="listitem">
         <button type="button" className="chg-go" title={L.showIt} aria-label={`${a.label}: ${L.showIt.toLowerCase()}`} onClick={() => selectStructure(go)}>
           <span className="chg-n">{name}</span>{value && <span className="chg-v">{value}</span>}<I n="chev-right" className="chg-ch" />
         </button>
+        {note}
       </div>
     );
   }
@@ -84,12 +89,13 @@ function Row({ a, undo }: { a: Active; undo: boolean }) {
         <Button kind="text" quiet className="chg-x" aria-label={`Undo ${a.label}`} title={L.undoThis}
           onClick={() => updateParams((q) => { a.remove(q); return q; }, { label: `Remove ${a.label}` })}>{UNDO}</Button>
       )}
+      {note}
     </div>
   );
 }
 
 /** The Changes list (2D chart.js changes()): "About this patient" and "Your changes", the hint while there are none, and Clear all. */
-function ChangesBody({ about, mine }: { about: Active[]; mine: Active[] }) {
+export function ChangesBody({ about, mine }: { about: Active[]; mine: Active[] }) {
   return (
     <>
       <div className="chg-list" role="list" data-n={mine.length}>

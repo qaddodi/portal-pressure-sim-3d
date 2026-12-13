@@ -36,7 +36,7 @@ export function InteractControls({ slide, deck }: { slide: Slide; deck: Deck }) 
   const say = c.kind === 'predict' && answer != null ? `You said ${num(answer, c.unit)}. ${after}` : '';
   const rightAt = c.kind === 'choose' ? c.options.findIndex((o) => o.right) : -1;
   // (what the card says for option k: its verdict, then its own authored reason. One <p>, so the first line of the reveal is that option's whole feedback: capture-choices.ts feedbackProblem)
-  const verdict = (k: number): string => (k === rightAt ? 'Right.' : `Not quite. The answer is ${LETTERS[rightAt]}.`);
+  const verdict = (k: number): string => (c.kind === 'choose' && c.options[k]?.right ? 'Right.' : `Not quite. The answer is ${LETTERS[rightAt]}.`);
   const backTo = backAt >= 0 ? `Back to “${deck.slides[backAt]!.title}”` : '';
   // (the chosen option's feedback first, then the others as quiet sizers in the same cell: the room is the longest one's from the start)
   const order = c.kind === 'choose' ? (chosen && answer != null ? [answer, ...c.options.map((_, k) => k).filter((k) => k !== answer)] : c.options.map((_, k) => k)) : [];

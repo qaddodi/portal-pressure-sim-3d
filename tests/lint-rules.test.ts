@@ -1,9 +1,9 @@
-// The project's rules (scripts/lint-rules.mjs): each has one source that passes and one that fails, and the repo itself stays inside its allowances (scripts/lint-allow.json).
+// The project's rules (scripts/lint-rules.mjs): each has one source that passes and one that fails, and the repo itself has no hit of a strict rule (the few rules in TOUCHED_RULES fail only on a line a branch changes: scripts/touched-lines.mjs).
 // These replace the grep tests tests/one-clock.test.ts and the `||` check in tests/any-moving.test.ts: a syntax tree does not trip over comments or strings.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits } from '../scripts/lint-rules.mjs';
+import { legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits } from '../scripts/lint-rules.mjs';
 
 type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
@@ -136,13 +136,27 @@ test('a file that does not parse fails the lint instead of being skipped', () =>
   assert.deepEqual(lint('src/scene/x.ts', 'const = ;;'), ['parse-error']);
 });
 
-test('the repo is inside every allowance (scripts/lint-allow.json only goes down)', () => {
+test('the repo has no hit of a strict rule (a rule in TOUCHED_RULES fails only on a line a branch adds or changes)', () => {
   const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) && !e.name.endsWith('.d.ts') ? [`${dir}/${e.name}`] : []);
   const files = walk('src').map((path) => ({ path, text: readFileSync(path, 'utf8') }));
-  const allow = JSON.parse(readFileSync('scripts/lint-allow.json', 'utf8')) as Record<string, number>;
   // (the once-skipped files are held per file instead: tests/lint-js-baseline.test.ts)
-  const { counts, over } = judge((lintFiles(files) as Hit[]).filter((h) => !legacyFile(h.path)), allow) as { counts: Record<string, number>; over: string[] };
-  assert.deepEqual(over, [], `over allowance: ${over.map((r) => `${r} ${counts[r]} > ${allow[r] ?? 0}`).join(', ')}`);
+  const { counts, over } = judge((lintFiles(files) as Hit[]).filter((h) => !legacyFile(h.path) && !TOUCHED_RULES.has(h.rule)), {}) as { counts: Record<string, number>; over: string[] };
+  assert.deepEqual(over, [], `strict rules with hits: ${over.map((r) => `${r} ${counts[r]}`).join(', ')}`);
+  for (const r of TOUCHED_RULES) assert.ok(r in RULES, `${r} is a rule`);
+});
+
+test('touched rules: an old hit stands, a hit on a line the branch adds or changes fails, and lint-ok on the line or above it excuses one', () => {
+  const text = ['const a = x as unknown as T;', 'const b = 1;', '// lint-ok unsafe-cast: the host hands back a bare object', 'const c = y as unknown as T;', 'const f = 2;', 'const d = z as unknown as T; // lint-ok unsafe-cast: same', 'const g = 3;', 'const e = w as unknown as T;'].join('\n');
+  const hits = lintFiles([{ path: 'src/scene/x.ts', text }]) as Hit[];
+  assert.deepEqual(hits.map((h) => h.line), [1, 4, 6, 8], 'the rule finds all four');
+  const isTouched = (t: Map<string, Set<number> | null>, p: string, n: number) => { const s = t.get(p); return s === null ? true : !!s?.has(n); };
+  const textOf = () => text;
+  const lines = (t: Map<string, Set<number> | null>) => (touchedHits(hits, t, textOf, isTouched) as Hit[]).map((h) => h.line);
+  assert.deepEqual(lines(new Map()), [], 'a file the branch does not touch keeps its old hits');
+  assert.deepEqual(lines(new Map([['src/scene/x.ts', new Set([2])]])), [], 'a changed line with no hit on it');
+  assert.deepEqual(lines(new Map([['src/scene/x.ts', new Set([1, 4, 6, 8])]])), [1, 8], 'lint-ok on the line above (4) or on the line (6) excuses it');
+  assert.deepEqual(lines(new Map([['src/scene/new.ts', null], ['src/scene/x.ts', null]])), [1, 8], 'a new file is all touched');
+  assert.deepEqual(touchedHits(hits, null, textOf, isTouched), [], 'when the touched lines are not known the caller reports that, nothing is guessed here');
 });
 
 test('unresolved merge conflict markers are found, ordinary lines and rulers are not', () => {
@@ -163,11 +177,13 @@ test('long-line: a new line over the limit is caught, existing ones are tolerate
   ]) as Record<string, number>;
   // (review 3 Dec, CH-01: 2D copies and generated data are counted; scripts/lint-js-baseline.json holds their 3 Dec counts)
   assert.deepEqual(counts, { 'src/scene/a.ts': 2, 'src/decks/hp/data/d.copied.ts': 1, 'src/ui/strings.generated.ts': 1 }, 'a line of exactly the limit passes; the copied engine is not counted');
-  assert.deepEqual(judgeLongLines({ 'src/scene/a.ts': counts['src/scene/a.ts']! }, { 'src/scene/a.ts': 2 }).over, [], 'the file as it stands is inside its allowance');
-  assert.equal(judgeLongLines({ 'src/scene/a.ts': 3 }, { 'src/scene/a.ts': 2 }).over.length, 1, 'a third long line fails');
-  assert.equal(judgeLongLines({ 'src/scene/new.ts': 1 }, {}).over.length, 1, 'a file that is not listed has an allowance of 0');
-  assert.deepEqual(judgeLongLines({ 'src/scene/a.ts': 1 }, { 'src/scene/a.ts': 2, 'src/scene/gone.ts': 4 }).under.map((u: { path: string }) => u.path), ['src/scene/a.ts']);
-  assert.deepEqual(judgeLongLines({}, { 'src/scene/gone.ts': 4 }).gone, ['src/scene/gone.ts'], 'an allowance whose file is clean (or gone) is a prompt to drop it');
+  const touched = new Map<string, Set<number> | null>([['src/scene/a.ts', new Set([2])]]);
+  const isTouched = (t: Map<string, Set<number> | null>, p: string, n: number) => { const s = t.get(p); return s === null ? true : !!s?.has(n); };
+  const files = [{ path: 'src/scene/a.ts', text: `ok\n${long}\n${exactly}\n${long}\n// lint-ok long-line: a URL\n${long}` }];
+  assert.deepEqual((longLinesTouched(files, touched, isTouched) as Array<{ line: number }>).map((h) => h.line), [2], 'only a long line on a changed line fails (line 4 is old)');
+  assert.deepEqual((longLinesTouched(files, new Map([['src/scene/a.ts', new Set([2, 4, 6])]]), isTouched) as Array<{ line: number }>).map((h) => h.line), [2, 4], 'lint-ok on the line above excuses line 6');
+  assert.deepEqual(longLinesTouched(files, new Map(), isTouched), [], 'a file the branch does not touch');
+  assert.deepEqual(longLinesTouched([{ path: 'src/engine/hales/core/c.ts', text: long }], new Map([['src/engine/hales/core/c.ts', null]]), isTouched), [], 'the copied engine is exempt');
 });
 
 test('long-line: a clinical fact token counts as the words it prints, so moving a number into the table never makes a line long', () => {
@@ -178,14 +194,6 @@ test('long-line: a clinical fact token counts as the words it prints, so moving 
   assert.deepEqual(longLines([{ path: 'src/decks/say/x.ts', text: body(fits + 1) }]), { 'src/decks/say/x.ts': 1 }, 'one more printed character is a long line');
 });
 
-test('long-line: the repo has no more long lines than scripts/lint-long-lines.json allows', () => {
-  const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) && !e.name.endsWith('.d.ts') ? [`${dir}/${e.name}`] : []);
-  const files = walk('src').map((path) => ({ path, text: readFileSync(path, 'utf8') }));
-  const allow = JSON.parse(readFileSync('scripts/lint-long-lines.json', 'utf8')) as Record<string, number>;
-  const { over } = judgeLongLines(Object.fromEntries(Object.entries(longLines(files) as Record<string, number>).filter(([p]) => !legacyFile(p))), allow) as { over: Array<{ path: string; count: number; allowed: number }> };
-  assert.deepEqual(over, [], `lines over ${LONG_LINE} characters: ${over.map((o) => `${o.path} ${o.count} > ${o.allowed}`).join(', ')}`);
-});
-
 test('raw-radius and raw-shadow: a px corner and a typed shadow are caught, tokens are not, and a stylesheet may not gain one', () => {
   const ok = '.a { border-radius: var(--r-inner); box-shadow: var(--shadow-2), var(--shadow-raised); } .b { box-shadow: none; border-radius: 50%; } .c { border-radius: calc(var(--r-card) - 8px); } .d { border-radius: 0; box-shadow: none !important; }';
   assert.deepEqual(cssShapeOf(ok), {}, 'tokens, none, a percentage, zero and a calc on a token are all fine');
@@ -194,19 +202,10 @@ test('raw-radius and raw-shadow: a px corner and a typed shadow are caught, toke
   const files = [{ path: 'src/ui/a.css', text: '.a { border-radius: 7px; box-shadow: 0 1px 2px red; }' }, { path: 'src/ui/styles/tokens.css', text: ':root { --x: 1; } .t { border-radius: 9px; }' }, { path: 'src/ui/b.copied.css', text: '.b { border-radius: 9px; }' }, { path: 'src/ui/c.css', text: ok }];
   const counts = cssShape(files);
   assert.deepEqual(counts, { 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 1 } }, 'the token sheet, the 2D copies and clean sheets are not counted');
-  assert.deepEqual(judgeCssShape(counts, { 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 1 } }).over, [], 'the sheet as it stands is inside its allowance');
+  assert.deepEqual(judgeCssShape(counts, { 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 1 } }).over, [], 'the sheet as it stands is inside its fork-point count');
   assert.deepEqual(judgeCssShape({ 'src/ui/a.css': { 'border-radius': 2 } }, { 'src/ui/a.css': { 'border-radius': 1 } }).over.map((o: { kind: string }) => o.kind), ['border-radius'], 'a second px corner fails');
   assert.equal(judgeCssShape({ 'src/ui/new.css': { 'box-shadow': 1 } }, {}).over.length, 1, 'a sheet that is not listed has an allowance of 0');
   assert.equal(judgeCssShape({ 'src/ui/a.css': { 'border-radius': 1 } }, { 'src/ui/a.css': { 'border-radius': 3, 'box-shadow': 1 } }).under.length, 2, 'fewer is a prompt to lower the allowance');
-  assert.deepEqual(lowerCssShape({ 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 5 } }, { 'src/ui/a.css': { 'border-radius': 3, 'box-shadow': 2 }, 'src/ui/gone.css': { 'box-shadow': 1 } }), { 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 2 } }, 'lowered never raises and drops what is clean');
-});
-
-test('raw-radius and raw-shadow: no stylesheet has more than scripts/lint-css-shape.json allows', () => {
-  const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (e.name === 'engine' ? [] : walk(`${dir}/${e.name}`)) : e.name.endsWith('.css') ? [`${dir}/${e.name}`] : []);
-  const files = walk('src').map((path) => ({ path, text: readFileSync(path, 'utf8') }));
-  const allow = JSON.parse(readFileSync('scripts/lint-css-shape.json', 'utf8')) as Record<string, Record<string, number>>;
-  const { over } = judgeCssShape(cssShape(files), allow) as { over: Array<{ path: string; kind: string; count: number; allowed: number }> };
-  assert.deepEqual(over, [], `raw corners or shadows: ${over.map((o) => `${o.path} ${o.kind} ${o.count} > ${o.allowed}`).join(', ')}`);
 });
 
 test('css well-formedness: a stylesheet cut off mid-rule is caught, comments and strings with brackets are not', () => {
@@ -250,16 +249,10 @@ test('reduced-motion-jump: a fade keeps its time under Reduce Motion; only trave
   assert.equal(reducedMotionJumps(`.x{}\n\n${RM('.a { transition: none; }')}`)[0]!.line, 4, 'the line of the declaration');
 });
 
-test('reduced-motion-jump: the ratchet only goes down, and every stylesheet in src stays inside it', () => {
+test('reduced-motion-jump: a stylesheet may not have more than it had at the fork point (scripts/fork-counts.mjs)', () => {
   const j = judgeReducedMotion({ 'a.css': 2, 'b.css': 1 }, { 'a.css': 1, 'c.css': 1 });
   assert.deepEqual(j.over.map((o: { path: string }) => o.path).sort(), ['a.css', 'b.css']);
   assert.deepEqual(j.under.map((o: { path: string }) => o.path), ['c.css']);
-  const files: Array<{ path: string; text: string }> = [];
-  const walk = (dir: string): void => { for (const e of readdirSync(dir, { withFileTypes: true })) { const p = `${dir}/${e.name}`; if (e.isDirectory()) walk(p); else if (e.name.endsWith('.css')) files.push({ path: p, text: readFileSync(p, 'utf8') }); } };
-  walk('src');
-  const allow = JSON.parse(readFileSync('scripts/lint-reduced-motion.json', 'utf8'));
-  const { over } = judgeReducedMotion(reducedMotionCounts(files), allow) as { over: Array<{ path: string; count: number; allowed: number }> };
-  assert.deepEqual(over, [], `a reduced-motion block switches a fade off: ${over.map((o) => `${o.path} ${o.count} > ${o.allowed}`).join(', ')}`);
 });
 
 test('focus-ring: an outline that draws a ring is var(--focus), never --accent or a colour of its own', () => {
