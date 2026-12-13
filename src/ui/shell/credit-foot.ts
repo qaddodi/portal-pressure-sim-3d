@@ -58,3 +58,8 @@ export function topHome(i: { left: number; top: number; inset: number; gap: numb
   const over = i.chips.filter((q) => q.l < x + i.w + i.gap && q.r > x - i.gap && q.b > i.top);
   return { x, y: Math.round(Math.max(i.top + i.inset, ...over.map((q) => q.b + i.gap))) };
 }
+
+/** The credit's width as drawn, or null when it is not drawn at all (display: none, as the Lecture notes' figure frame has it: global.css html.pps-notes-frame). A credit that is not drawn
+ *  places nothing and claims no room: it once took 220 px for granted, so the hidden line still claimed the frame's bottom-left corner and the Lobule's tract names there were left out
+ *  ("Portal venule 21.5", NCPH 8 in the printed notes, 13 Dec 2026). */
+export const drawnWidth = (offsetWidth: number): number | null => (offsetWidth > 0 ? offsetWidth : null);

@@ -49,7 +49,7 @@ export const unitAfter = (u: string | null | undefined): string => (!u ? '' : ti
 /** A number's text with its unit, the ONE way a printed reading joins them: "64%", "53K", "21.3 mmHg".
  *  (Capture 94f3447, S11, Two inflows: the header wrote "64 %" over the words' "64%", each place having its own rule for the space.) */
 export const withUnit = (text: string, unit: string | null | undefined, short = false): string => {
-  // (`short`: a mark on a chart that has no room for a unit's explaining words keeps only the percent: "43%", not "43% of rupture threshold")
+  // (`short`: a mark on a chart that has no room for a unit's explaining words keeps only the percent: "43%", not "43% of tear stress")
   const u = short && tightUnit(unit) ? unit!.split(' ')[0] : unit;
   return `${text}${unitAfter(u)}`;
 };

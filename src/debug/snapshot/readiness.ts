@@ -28,6 +28,8 @@ const ABOVE = /(?:\bover|\babove|\bmore than|\bgreater than|\bexceeds?|\bat leas
  *  Next-bleed 10 of the 12 Dec run took "the HVPG, and ten months later it is back at 7.3 mm" for an HVPG of 7.3 beside the ladder's 13.5; Outflow and Prehepatic carry the same words in kPa. */
 const NOT_ANOTHER_UNIT = '(?!\\s*(?:mm(?!Hg)|cm|kPa|%|mL|L\\b|mg|g/dL|/min|days?\\b|ms\\b|s\\b|kg|K\\b|bpm))';
 
+/** "... mmHg to 10.9 mmHg": what follows the first value of a chart's reader label (flowTimeLabel), the series' end. */
+const SERIES_END = /^\s*mmHg\s+to\s+(\d+\.\d)(?!\d)\s*mmHg/;
 /**
  * The numbers each card prints for each gradient (`[teach] The HVPG is 11.2 ... | [ladder] HVPG 3.2`): a reading is printed with one decimal (11.2), a threshold with none (10),
  * so only a figure with a decimal counts, within the same sentence.
@@ -46,7 +48,9 @@ export function gradientReads(cards: string): Map<string, Map<string, Set<number
         if (BELOW.test(x[1]!.trimEnd()) || ABOVE.test(x[1]!.trimEnd())) continue;
         const bySection = out.get(g) ?? new Map<string, Set<number>>();
         const set = bySection.get(name) ?? new Set<number>();
-        set.add(Number(x[2]));
+        // (a chart's reader label says its series "ppg 11.2 mmHg to 10.9 mmHg": the start is where the line began, the slide's state is where it ends)
+        const ends = SERIES_END.exec(body.slice(x.index + x[0].length));
+        set.add(Number(ends ? ends[1] : x[2]));
         bySection.set(name, set); out.set(g, bySection);
       }
     }

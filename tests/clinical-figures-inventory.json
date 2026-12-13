@@ -206,7 +206,7 @@
    "case | started about | 2 weeks"
   ],
   "src/decks/ag/endoscopy.copied.ts": [
-   "model | rupture threshold | 70%",
+   "model | tear stress | 70%",
    "teaching | of about | 9 mmHg",
    "teaching | pressure is | 18 mmHg",
    "teaching | pressure is | 10 mmHg",
@@ -826,7 +826,7 @@
    "teaching | 23 creatinine | 1.1 mg/dL",
    "case | 12 creatinine | 1.3 mg/dL",
    "teaching | 10 creatinine | 1.0 mg/dL",
-   "case | the first | 72 hours",
+   "teaching | the first | 72 hours",
    "teaching | the first | 6 weeks",
    "case | needs a | 5 L",
    "model | … about | 80%",

@@ -99,6 +99,9 @@ export class SampleFeed {
   private askedGen = -1;
   /** the whole record shares `off` (set where it began): its past, asked for later, can be shifted by it and joined with no seam */
   private offAll = true;
+  /** where the record's current time offset began (an index into `t`): what comes before it was kept under an older time (a state restored, the model's clock set), so a past laid in
+   *  front of the record takes that older part's place; the whole record is one offset again then */
+  private setAt = 0;
   /** the pasts the instruments on screen want (seconds), by tag, and what each does when the past has landed */
   private wants = new Map<string, { secs: number; landed?: () => void }>();
   /** the record as the freewheel reads it ({ t, ph, ...keys }, each column the kept one) */
@@ -108,7 +111,11 @@ export class SampleFeed {
     for (const k of CHANNELS) Object.defineProperty(this.fine, k, { get: () => this.ch[k], enumerable: true });
   }
 
-  clear() { this.beat.reset(); this.wheel.stop(); this.off = 0; this.offAll = true; this.gen++; this.t.length = 0; for (const k of CHANNELS) this.ch[k].length = 0; this.clearBins(); this.version++; }
+  clear() {
+    this.beat.reset(); this.wheel.stop(); this.off = 0; this.offAll = true; this.setAt = 0; this.gen++;
+    this.t.length = 0; for (const k of CHANNELS) this.ch[k].length = 0;
+    this.clearBins(); this.version++;
+  }
   private clearBins() { this.binT.length = 0; for (const k of CHANNELS) { const b = this.bin[k]; b.lo.length = b.hi.length = b.mean.length = b.sum.length = b.n.length = 0; } }
   /** Lay samples i0..i1 of the kept arrays into the bins. */
   private binFrom(i0: number) {
@@ -183,7 +190,7 @@ export class SampleFeed {
         // (After a freewheel the newest sample is put the lag ahead of the head as it has moved on, so the trace keeps its pace through the landing.)
         this.off = was ? Math.max(last, this.head[0]! + Math.min(clock.hitchCap(250) / 1000, (nowMs - this.head[1]!) / 1000) + FW_LAG_S) - s.t[n - 1]!
           : last + (n > 1 ? s.t[1]! - s.t[0]! : 0.004) - s.t[0]!;
-        this.offAll = false;
+        this.offAll = false; this.setAt = this.t.length;
       }
       this.wheel.land();
       this.push(s, this.off);
@@ -300,6 +307,7 @@ export class SampleFeed {
     let i = 0; while (i < n && this.t[i]! < cut) i++;
     if (i < 512 && n < 60000) return;   // (trimmed in chunks: splicing every frame would copy the whole record)
     this.t.splice(0, i); for (const k of CHANNELS) this.ch[k].splice(0, i);
+    this.setAt = Math.max(0, this.setAt - i);
     this.beat.dropBefore(this.t[0]!);
     let b = 0; while (b < this.binT.length && this.binT[b]! < cut - BIN_S) b++;
     if (b) { this.binT.splice(0, b); for (const k of CHANNELS) { const q = this.bin[k]; q.lo.splice(0, b); q.hi.splice(0, b); q.mean.splice(0, b); q.sum.splice(0, b); q.n.splice(0, b); } }
@@ -327,22 +335,25 @@ export class SampleFeed {
   }
   async backfill(secs: number): Promise<boolean> {
     // (a strip that went on by itself keeps its beats; so does a record whose time was set part way)
-    if (this.waiting || !this.offAll || this.wheel.laid) { if (!this.waiting) this.pastAnswer = 'refused'; return false; }
+    // (A record whose time was set part way (a restored state: the model's clock moved under a record the page kept) takes the engine's past too: what it held before the set belonged to
+    //  the older time, the new state's own past replaces it. Refusing it left the Doppler and the beat strip at "Acquiring…" for good on a model at rest, the 13 Dec capture.)
+    if (this.waiting || this.wheel.laid) { if (!this.waiting) this.pastAnswer = 'refused'; return false; }
     this.waiting = true;
     const gen = this.gen;
     try {
       const m = await engine().request({ type: 'history', secs }) as unknown as { samples: Packed | null; t?: number };
       const s = m.samples;
-      if (!s || !s.t || !s.t.length || gen !== this.gen || !this.offAll || this.wheel.laid) { this.pastAnswer = !s || !s.t || !s.t.length ? 'empty' : 'stale'; return false; }
-      const o = this.off, firstLive = this.t.length ? this.t[0]! : Infinity;
+      if (!s || !s.t || !s.t.length || gen !== this.gen || this.wheel.laid) { this.pastAnswer = !s || !s.t || !s.t.length ? 'empty' : 'stale'; return false; }
+      const o = this.off, from = Math.min(this.setAt, this.t.length), firstLive = from < this.t.length ? this.t[from]! : Infinity;
       const keep: number[] = [];
       for (let i = 0; i < s.t.length; i++) if (s.t[i]! + o < firstLive - 1e-9) keep.push(i);
       if (!keep.length) { this.pastAnswer = 'short'; return false; }
       this.pastAnswer = 'landed';
       const t = keep.map((i) => s.t![i]! + o);
       const chs = Object.fromEntries(CHANNELS.map((k) => [k, keep.map((i) => (s[k] ? s[k]![i]! : NaN))])) as Record<Channel, number[]>;
-      this.t = t.concat(this.t);
-      for (const k of CHANNELS) this.ch[k] = chs[k].concat(this.ch[k]);
+      this.t = t.concat(this.t.slice(from));
+      for (const k of CHANNELS) this.ch[k] = chs[k].concat(this.ch[k].slice(from));
+      this.offAll = true; this.setAt = 0;
       this.rebin();
       chartRecord.prepend(s);
       this.beat.reset(); for (let i = 0; i < this.t.length; i++) this.beat.push(this.t[i]!, this.ch.ph[i]!);

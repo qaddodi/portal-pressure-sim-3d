@@ -96,3 +96,13 @@ test('a bound on a card is not a reading either', () => {
   assert.deepEqual(inconsistentReads('[teach] Carvedilol has held the HVPG under 9.5 mmHg. | [ladder] HVPG 9.1'), []);
   assert.equal(inconsistentReads('[teach] The HVPG is 7.3 mmHg. | [ladder] HVPG 9.1').length, 1);
 });
+
+import { flowTimeLabel } from '../src/ui/charts/flowtime/frame.ts';
+test('a chart\'s reader label says where its series began and ended: the slide\'s state is the end (Choose the treatment 5.2, 13 Dec)', () => {
+  const ser = { pv: [11.2, 10.9], flow: [0.9, 1.2], ax: { from: 0, end: 180 } } as never;
+  const label = flowTimeLabel(ser, ['ppg', 'pvFlow'], 'days');
+  assert.match(label, /ppg 11\.2 mmHg to 10\.9 mmHg/);
+  assert.deepEqual(inconsistentReads(`[teach] Portal flow now 1.2 L/min, PPG 10.9 mmHg. | [ladder] ${label}`), []);
+  // (a words card that really prints another gradient than the chart ends at is still named)
+  assert.equal(inconsistentReads(`[teach] PPG 8.4 mmHg. | [ladder] ${label}`).length, 1);
+});
