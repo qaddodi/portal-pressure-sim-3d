@@ -110,7 +110,7 @@ test('the deploy is tried up to three times, and only the last attempt can fail 
   const attempts = stepsOf('deploy').filter((s) => str(s.uses).startsWith('actions/deploy-pages@'));
   assert.deepEqual(attempts.map((s) => s.id), ['deployment', 'deployment2', 'deployment3']);
   assert.deepEqual(attempts.map((s) => s['continue-on-error']), ['true', 'true', undefined]);
-  assert.deepEqual(attempts.map((s) => s.if), [undefined, "steps.deployment.outcome == 'failure'", "steps.deployment2.outcome == 'failure'"], 'each runs only after the one before failed');
+  assert.deepEqual(attempts.map((s) => s.if), ["steps.hold.outputs.held != 'true'", "steps.deployment.outcome == 'failure'", "steps.deployment2.outcome == 'failure'"], 'each runs only after the one before failed');
   assert.deepEqual(attempts.map((s) => withOf(s).artifact_name), Array(3).fill('github-pages-${{ github.run_attempt }}'));
   assert.equal(obj(job('deploy').environment).url, '${{ steps.deployment3.outputs.page_url || steps.deployment2.outputs.page_url || steps.deployment.outputs.page_url }}');
   assert.deepEqual(stepsOf('deploy').filter((s) => /^sleep \d+$/.test(str(s.run))).map((s) => str(s.run)), ['sleep 15', 'sleep 45'], 'a wait before each retry');

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseWorkflow, type Yaml } from './workflow-yaml.ts';
+import { decide, leftCount } from '../scripts/deploy-hold.mjs';
 import { BAKES_ELSEWHERE, BAKE_BUDGET_S, bakesElsewhere, BAKE_WORKFLOW_BUDGET_S, LONGEST_DECK_S, chartArgsFor, startsArgsFor } from '../scripts/bake-budget.mjs';
 
 type Obj = { [k: string]: Yaml };
@@ -86,4 +87,33 @@ test('the deploy builds the preview with the bakes elsewhere, and main with them
   assert.equal(bakesElsewhere({ onMain: false, env: { [BAKES_ELSEWHERE]: '1' } }), true);
   assert.equal(bakesElsewhere({ onMain: true, env: { [BAKES_ELSEWHERE]: '1' } }), false, 'main ignores the setting: nothing ships from main with a deck left');
   assert.equal(bakesElsewhere({ onMain: false, env: {} }), false, 'a local build bakes as before');
+});
+
+// 13 Dec, the owner: "no slide may compute charts live, ever, including after a repin". His run of f485b9bd (11:25 UTC) fell in the 13 minutes the Bake needed after an engine re-pin: Landmark trials 14
+// took 54.8 s, HVPG 17, Ascites 22 and Hyperdynamic 9 9 to 11 s each, "landmark-trials is NOT baked in this build, so its states are worked out live".
+test('the deploy publishes nothing while decks are unbaked and a Bake run will bring them; it never freezes the preview when none will', () => {
+  assert.deepEqual(decide({ left: 0, active: 0 }).held, false);
+  assert.deepEqual(decide({ left: 0, active: 2 }).held, false, 'every deck baked: publish, whatever else runs');
+  const repin = decide({ left: 49, active: 1 });
+  assert.equal(repin.held, true, 'an engine re-pin: the preview keeps the build before it for the minutes the Bake needs');
+  assert.equal(repin.startBake, false);
+  const none = decide({ left: 3, active: 0 });
+  assert.equal(none.held, false, 'no Bake run going or waiting: holding would freeze the preview for ever');
+  assert.equal(none.startBake, true, 'and one is started');
+  assert.equal(leftCount('a\nb\n'), 2);
+  assert.equal(leftCount(''), 0);
+  assert.equal(leftCount(undefined), 0);
+});
+
+test('every step that publishes waits on the hold, and the hold comes before the build', () => {
+  const hold = named(pages, 'deploy', 'Hold the deploy while the chart numbers are being baked');
+  assert.equal(hold.id, 'hold');
+  assert.ok(idx(pages, 'deploy', 'Hold the deploy while the chart numbers are being baked') > idx(pages, 'deploy', 'Restore the chart numbers and question patients (the Bake workflow\'s)'));
+  assert.ok(idx(pages, 'deploy', 'Hold the deploy while the chart numbers are being baked') < idx(pages, 'deploy', 'Build the preview (integration branch) into site/preview'));
+  const gate = "steps.hold.outputs.held != 'true'";
+  for (const label of ['Build the preview (integration branch) into site/preview', 'Build the live site (main) into site/', 'Wait until the artifact is listed']) assert.equal(named(pages, 'deploy', label).if, gate, label);
+  const all = steps(pages, 'deploy');
+  assert.equal(all.find((x) => str(x.uses).startsWith('actions/upload-pages-artifact@'))!.if, gate);
+  assert.equal(all.find((x) => x.id === 'deployment')!.if, gate, 'the first deploy attempt (the others follow its outcome)');
+  assert.equal(named(pages, 'deploy', "Delete this run's Pages artifact").if, 'always()', 'cleaned up whether or not it published');
 });

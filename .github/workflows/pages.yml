@@ -119,11 +119,20 @@ jobs:
         with:
           path: preview/node_modules
           key: modules-${{ runner.os }}-node22-${{ hashFiles('preview/package-lock.json') }}
+      # No slide may work its charts out live (owner, 13 Dec): when this commit's chart files are not all in the cache and a Bake run is going or waiting, nothing is published (the preview keeps the build before
+      # it, whose files match its own engine) and the Bake run starts a deploy of the branch tip when it has saved them. After an engine re-pin that is about 13 minutes. scripts/deploy-hold.mjs.
+      - name: Hold the deploy while the chart numbers are being baked
+        id: hold
+        working-directory: preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/deploy-hold.mjs
       # (path + size + modified time of every bake output, before and after the build: the bake cache is saved only when they differ, not on every run)
       - name: Fingerprint the baked files before the build
         id: bakes_before
         run: echo "fp=$(find preview/public/patients preview/public/lobule preview/public/anatomy/skins.bin preview/public/anatomy/skins.bin.sig preview/public/anatomy/circuit-skins.bin preview/public/anatomy/circuit-skins.bin.sig preview/public/anatomy/organs-baked.bin preview/public/anatomy/organs-baked.bin.sig -type f -printf '%p %s %T@\n' 2>/dev/null | sort | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Build the preview (integration branch) into site/preview
+        if: steps.hold.outputs.held != 'true'
         working-directory: preview
         env:
           VITE_CHANNEL: preview
@@ -203,6 +212,7 @@ jobs:
         run: echo "fp=$(find live/public/baked live/public/lobule live/public/anatomy/skins.bin live/public/anatomy/skins.bin.sig live/public/anatomy/circuit-skins.bin live/public/anatomy/circuit-skins.bin.sig live/public/anatomy/organs-baked.bin live/public/anatomy/organs-baked.bin.sig -type f -printf '%p %s %T@\n' 2>/dev/null | sort | sha1sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Build the live site (main) into site/
         id: live_build
+        if: steps.hold.outputs.held != 'true'
         env:
           VITE_FEEDBACK_EMAIL: ${{ secrets.FEEDBACK_EMAIL }}
         run: |
@@ -235,7 +245,8 @@ jobs:
           key: live-bakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
       # The artifact's name carries the attempt: a re-run of a run (Re-run failed jobs) uploads again into the SAME run, and two artifacts named "github-pages" made deploy-pages stop with
       # "Multiple artifacts named github-pages were unexpectedly found" (25 Nov, a16515d0). One name per attempt, handed to deploy-pages below, so a re-run always deploys its own.
-      - uses: actions/upload-pages-artifact@v3
+      - if: steps.hold.outputs.held != 'true'
+        uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.run_attempt }}
           path: site
@@ -243,6 +254,7 @@ jobs:
       # GitHub lists a freshly uploaded artifact a moment late: deploy-pages straight after the upload sometimes finds "No artifacts named github-pages" (runs 4, 42 and 1579).
       # Instead of a fixed sleep, wait until this run lists it (usually the first or second look), up to 20 seconds.
       - name: Wait until the artifact is listed
+        if: steps.hold.outputs.held != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -258,6 +270,7 @@ jobs:
       # then 45 s apart (deploy-pages does not hand over the status code, so any failure is retried; a real bad deploy fails all three and the job fails, red, as before).
       # scripts/preview-live.mjs is the other half: after a push it polls /preview/build-info.txt until it names the commit, and says so plainly when it does not.
       - id: deployment
+        if: steps.hold.outputs.held != 'true'
         continue-on-error: true
         uses: actions/deploy-pages@v4
         with:
