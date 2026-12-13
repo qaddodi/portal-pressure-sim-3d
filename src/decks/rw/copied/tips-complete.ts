@@ -808,9 +808,6 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
      "label": "TIPS",
      "preset": "budd-chiari",
      "params": {
-      "tips": {
-       "on": true
-      },
       "dips": {
        "on": false
       }

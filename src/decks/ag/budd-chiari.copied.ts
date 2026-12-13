@@ -379,9 +379,6 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
      "label": "TIPS",
      "preset": "budd-chiari",
      "params": {
-      "tips": {
-       "on": true
-      },
       "dips": {
        "on": false
       }
