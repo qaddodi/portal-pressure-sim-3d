@@ -19,7 +19,8 @@ import { applyPos } from './static/apply.ts';
 import { tagged, tracePos, guardPos, staleWrites } from './pos-trace.ts';
 import { staticApplyOn } from './static/apply-pos.ts';
 import { MOVING_TOOLS, edgeStopOf } from './targets.ts';
-import { setLapseView, showLapseView } from '../../decks/hp/lapse-view.ts';
+import { lapseViewNow, setLapseView, showLapseView } from '../../decks/hp/lapse-view.ts';
+import { useLapse } from '../../decks/hp/lapse.ts';
 import { SnapshotError, type SlideTarget, type Ticket } from './types.ts';
 import type { Req } from './coordinator.ts';
 import type { Deck, Slide } from '../../decks/schema.ts';
@@ -247,7 +248,9 @@ export async function finishSlide(t: SlideTarget, r: Req): Promise<NonNullable<T
   if (apart.length) {
     // (where each number the words print could have come from: the card's readings, the live model's, the slide's own state in the talk's list)
     const u = useUi.getState(), res = useStates.getState().results[t.deck], got = { cards: u.readings.hvpg, live: useEngine.getState().hvpg, own: res?.[stop - 1]?.fp?.hvpg, states: res?.length ?? 0 };
-    const where = `HVPG at the card ${got.cards}, in the live model ${got.live}, in the slide's own state ${got.own} of ${got.states} states`;
+    // (a time-lapse slide's tiles stand at day 0 until its days are done: the counter's own state and the rest asked for are named, so a days-done picture read at day 0 says so)
+    const lp = useLapse.getState(), days = `the days counter ${lp.key || 'none'} at ${lp.d} of ${lp.n}${lp.done ? ', done' : ', not done'}, rest asked ${lapseViewNow() ?? 'none'}`;
+    const where = `HVPG at the card ${got.cards}, in the live model ${got.live}, in the slide's own state ${got.own} of ${got.states} states, ${days}`;
     throw new SnapshotError('inconsistent', 'commit', `the slide prints two values for one patient: ${apart.join('; ')} (${where})`);
   }
   // (the question card and the answer card are one patient: the question's gradient and time against the slide's own state and words, at whichever beat the picture is of)

@@ -34,9 +34,13 @@ export function beatAgrees(rec: RecordLike, pin: BeatReadings | null, span: numb
   return true;
 }
 
-type Card = { pin: () => BeatReadings | null; noPv: () => boolean; rec: RecordLike; span: number };
+/** `facts`: the record's own account of its past, for the capture's log. */
+type Card = { pin: () => BeatReadings | null; noPv: () => boolean; rec: RecordLike; span: number; facts?: () => string };
 let mounted: Card | null = null;
 /** A beat card on show registers itself here, and takes itself off on leaving (a leaving card never clears the one that came in), so a capture can ask. */
 export function setBeatCard(c: Card, leaving = false): void { if (!leaving) mounted = c; else if (mounted === c) mounted = null; }
 /** True while a beat card is on show and its strip has not caught up with its numbers. */
 export const beatCardWaiting = (): boolean => !!mounted && !beatAgrees(mounted.rec, mounted.pin(), mounted.span, mounted.noPv());
+
+/** What the strip's record says about itself while it waits (its samples, whether a past was asked for, what the engine answered): the capture's log names it. */
+export const beatCardFacts = (): string => mounted?.facts?.() ?? '';

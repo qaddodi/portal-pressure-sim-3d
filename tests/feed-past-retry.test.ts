@@ -49,3 +49,16 @@ test('it gives up after its tries, and when the record began again (a new patien
   assert.ok(asked.length < 6, `stopped when the record began again (${asked.length} asks)`);
   refuse = 0;
 });
+
+test('the record says what the engine answered to its past, for the capture log (a strip that never fills names its cause)', async () => {
+  await bootEngine(worker, 'csph');
+  const f = new SampleFeed();
+  assert.match(f.pastFacts(), /0 samples over 0 s, time one offset, past not asked, last answer none/);
+  refuse = 1;
+  await f.backfill(7);
+  assert.match(f.pastFacts(), /last answer empty/);
+  await f.backfill(7);
+  assert.match(f.pastFacts(), /last answer landed/);
+  assert.match(f.pastFacts(), /\d+ samples over 6\.9|\d+ samples over 7 s/);
+  refuse = 0;
+});
