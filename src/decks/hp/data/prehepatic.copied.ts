@@ -341,7 +341,7 @@ const DECK_DATA: CopiedDeck = {
     "More advanced liver disease",
     "Abdominal surgery, especially splenectomy"
    ],
-   "notes": "PVT becomes more common as cirrhosis advances, and of the local risk factors, slow flow is the strongest. The INR reflects only the fall in procoagulant factors; synthesis of protein C and antithrombin falls too, so hemostasis is rebalanced. Abdominal surgery, especially splenectomy, adds to the risk. Many thrombi are partial and found incidentally on surveillance imaging. In the model he responds to a beta-blocker less than most patients do, which the Carvedilol slide shows.",
+   "notes": "PVT becomes more common as cirrhosis advances, and of the local risk factors, slow flow is the strongest: in a matched case-control study (Stine 2018, 50 pairs) a portal vein velocity {fact:flow.lt-15-cms} carried a hazard ratio of 6.0 for later PVT, and the patients who stayed free of it had averaged 25 cm/s, as he does here. The INR reflects only the fall in procoagulant factors; synthesis of protein C and antithrombin falls too, so hemostasis is rebalanced. Abdominal surgery, especially splenectomy, adds to the risk. Many thrombi are partial and found incidentally on surveillance imaging. In the model he responds to a beta-blocker less than most patients do, which the Carvedilol slide shows.",
    "ask": [
     "Does an elevated INR protect a patient with cirrhosis from PVT?",
     "No: the natural anticoagulants (protein C, antithrombin) fall too, so hemostasis is rebalanced."
