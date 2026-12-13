@@ -29,6 +29,8 @@ export const FIG_SHARE = 0.44;
  *  figure is made smaller than the room allows, down to this, only when that keeps its whole block on the sheet (13 Dec: at 0.72 the iPhone dialog's sheet still sent most blocks' case and
  *  chart to the head of the next sheet). */
 export const MIN_FIG_SHARE = 0.6;
+/** The smallest a figure is made under the cover on page 1, where the alternative is printing it in a column (page 1 is never the cover alone). */
+export const COVER_FIG_SHARE = 0.4;
 /** The sizes tried between the largest and MIN_FIG_SHARE, as shares of the largest. */
 export const FIG_STEPS = [0.92, 0.84, 0.76, 0.68] as const;
 /** The room under the figure for its lens key, mm. */

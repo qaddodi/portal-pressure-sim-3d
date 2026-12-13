@@ -15,7 +15,7 @@
 
 import { CREDIT } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
-import { AIR_MM, FIG_STEPS, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM, TEXT_MM, figShare, fill, plateEls, plateOf, roomOf, sentencesOf, storyOf, type Story } from './notes-wrap.ts';
+import { AIR_MM, COVER_FIG_SHARE, FIG_STEPS, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM, TEXT_MM, figShare, fill, plateEls, plateOf, roomOf, sentencesOf, storyOf, type Story } from './notes-wrap.ts';
 
 export type Paper = 'letter' | 'a4';
 /** The two papers, mm. */
@@ -261,7 +261,10 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
   const api: Columns<Unit> & { plate(u: Unit): HTMLElement[] | null } = {
     plate: (u) => {
       const laid = tryPlate(u.story!);
-      if (laid || fresh()) return laid;
+      if (laid) return laid;
+      // (under the cover, page 1's only band, a figure may be smaller still rather than print in the columns: the journal opening is taller than the old cover, and on the iPhone dialog's
+      // sheet it left the first figure no room at its least share, so it fell back to a column, 13 Dec run; page 1 is never the cover alone, so it is not moved to page 2)
+      if (fresh()) return bandsOf(sheet).length ? tryPlate(u.story!, COVER_FIG_SHARE) : null;
       newSheet();
       return tryPlate(u.story!);
     },
@@ -355,7 +358,7 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
 
   /** A story's plate on this sheet: under what the current region holds (balanced) or across its empty head, its figure as large as the room left allows and no smaller than MIN_FIG_SHARE of
    *  its size on a sheet of its own, its words filled beside the figure; the units that go on under it, or null (the sheet as it was) when it does not fit. */
-  const tryPlate = (s: Story): HTMLElement[] | null => {
+  const tryPlate = (s: Story, least = MIN_FIG_SHARE): HTMLElement[] | null => {
     const wasEmpty = regionEmpty(), above = region, aboveUnits = joined(placed);
     if (!wasEmpty && !balance()) return null;
     const b = doc.createElement('div');
@@ -375,7 +378,7 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
     drop(trial.body);
     const can = avail - mm(readMetric(b, 'offsetHeight')) - PLATE_GAP_MM - (s.key ? KEY_MM : 0) - FIT_MM;
     drop(trial.plate);
-    if (can < MIN_FIG_SHARE * want) return fail();
+    if (can < least * want) return fail();
     // (a figure of height h, its words filled beside it: null when the plate leaves the columns no room)
     const attempt = (h: number): { plate: HTMLElement; rest: HTMLElement[] } | null => {
       const g = plateOf(s.rows, s.aspect, page.w, h, s.key), els = plateEls(s, g);
@@ -399,7 +402,7 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
     // (the figure as large as the room allows; smaller, down to MIN_FIG_SHARE of its size, when that keeps the whole block on its sheet, so a chart or a case is not left alone at
     // the head of the next sheet beside an empty column; when no size keeps it, the large figure, and the block goes on on the next sheet)
     const top = Math.min(want, can);
-    const sizes = [top, ...[...FIG_STEPS, MIN_FIG_SHARE].map((k) => k * want).filter((h) => h < top - 1)];
+    const sizes = [top, ...[...FIG_STEPS, MIN_FIG_SHARE, least].map((k) => k * want).filter((h, i, a) => h < top - 1 && a.indexOf(h) === i)];
     let laid: { plate: HTMLElement; rest: HTMLElement[] } | null = null;
     for (const h of sizes) {
       const a = attempt(h);

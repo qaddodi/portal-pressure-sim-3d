@@ -183,6 +183,9 @@ ${paper('.full.paged')}
 .full.paged .plate-text .line-say p:last-child { font-size: 10.5pt; line-height: 1.34; letter-spacing: -.002em; }
 .full.paged .plate-text .say { margin-top: 0; font-size: 8.6pt; line-height: 1.46; }
 .full.paged .plate-text .ask { margin-top: 2.6mm; }
+/* beside the figure the opening letter is a raised initial, not a drop: a float there cannot rise above the floats that trace the figure, so a drop cap sent the whole paragraph under the figure
+   (13 Dec Chromium run: the words beside the first figure were gone) */
+.full.paged .plate-text .say:not(.cont) > p.lead:first-child::first-letter { float: none; margin: 0 .4mm 0 0; font-size: 21pt; line-height: 1; }
 /* what is on screen and the chart, when they fit beside the figure: boxes of their own beside the floats (a box over a float would run its tint under the figure),
    the chart at a column's width (--col, set by notes-pages.ts) */
 .full.paged .plate-text > :is(.screen, .pic) { display: flow-root; } .full.paged .plate-text > .pic { width: var(--col); max-width: none; margin-left: auto; }

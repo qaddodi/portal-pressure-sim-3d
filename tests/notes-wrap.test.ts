@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ROWS, figureAlpha, nameRects, parseColour, parseWrapAttr, wrapAttr, wrapRows } from '../src/ui/deck/figures/wrap.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
-import { AIR_MM, KEY_MM, MAX_TEXT_MM, MIN_FIG_SHARE, MIN_TEXT_MM, NUM_W_MM, TEXT_MM, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
+import { AIR_MM, COVER_FIG_SHARE, KEY_MM, MAX_TEXT_MM, MIN_FIG_SHARE, MIN_TEXT_MM, NUM_W_MM, TEXT_MM, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
 import { paginate, sheetBox } from '../src/ui/deck/notes-pages.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 import { Doc, El, all, block, el } from './notes-wrap-dom.ts';
@@ -304,6 +304,18 @@ test('a question never breaks from its answer between columns', () => {
   }
 });
 
+test('under a tall opening on page 1 the first figure is made smaller, down to its cover share, rather than print in a column; page 1 is never the cover alone', () => {
+  const box = sheetBox('letter', true), room = roomOf(box), fullW = Math.min(figShare(room.h), (room.w - TEXT_MM - AIR_MM) / 1.25) * 1.25;
+  const d = new Doc(), full = notes(d, [block(d, { fig: {}, say: 3 })]);
+  full.children[0]!.h = 660;   // (the journal opening on the iPhone dialog's sheet: no room for the figure at its least share)
+  paginate(d as unknown as Document, asEl(full), { box });
+  const body = all(full).find((e) => e.className === 'plate-body');
+  assert.ok(body, 'the block is a plate, not a figure in a column');
+  assert.ok(all(sheetsOf(full)[0]!).includes(body!), 'on page 1, under the cover');
+  const fw = Number.parseFloat(body!.vars['--fw']!);
+  assert.ok(fw < MIN_FIG_SHARE * fullW && fw >= COVER_FIG_SHARE * fullW - 0.01, `${fw.toFixed(1)} mm of ${fullW.toFixed(1)}`);
+});
+
 test('the cover still opens page 1, and a plate goes under it', () => {
   const d = new Doc(), full = notes(d, [block(d, { fig: {}, say: 3 })]);
   paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false) });
@@ -336,6 +348,9 @@ test('the magazine page (owner 13 Dec: "Make notes better magazine like"): a jou
   assert.match(CSS, /\.paged \.sheet-foot \.n \{ font-family: /, 'the folio in the display face');
   assert.match(CSS, /\.full\.paged \.col \+ \.col:not\(:empty\) \{ margin-left: -([\d.]+)mm; padding-left: calc\(\1mm - \.5pt\); border-left: \.5pt solid var\(--rule\); \}/,
     'a hairline between two columns that both hold words, the second column\'s measure kept');
+  assert.match(CSS, /\.full\.paged \.plate-text \.say:not\(\.cont\) > p\.lead:first-child::first-letter \{ float: none;/,
+    'beside the figure a raised initial: a floated cap cannot rise above the floats that trace the figure, and took the words under it');
+  assert.ok(CSS.lastIndexOf('.plate-text .say:not(.cont) > p.lead') > CSS.lastIndexOf('.full.paged .say:not(.cont) > p.lead:first-child::first-letter'), 'after the drop cap rule');
   assert.doesNotMatch(CSS, /font-weight: (700|bold)/, 'weights on the ladder');
 });
 
