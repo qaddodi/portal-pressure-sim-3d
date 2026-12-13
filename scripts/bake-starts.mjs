@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Bakes the patients a talk's questions open on (src/ui/charts/baked/starts.ts) into public/baked/starts-<engineKey>-<deck>.json at BUILD time. A question that opens a new patient shows that patient as
+// Bakes the patients a talk's questions open on and its compare buttons make from nothing (src/ui/charts/baked/starts.ts) into public/baked/starts-<engineKey>-<deck>.json at BUILD time. A question that opens a new patient shows that patient as
 // it starts (decks/hp/answer-hold.ts): a preset and its days, with none of the slide's changes. Worked out on the second engine that is 1 to 10 seconds a patient (ten times that on a phone), and the
 // figure stayed on the old patient meanwhile; the page now reads it from its talk's file. Fifteen patients cover the 68 such slides of the 40 talks, each made once here (engine core on this thread, what the
 // worker runs) and written into the files of the talks that ask for it, a few tens of kB each. A file is current when it names the engine and the same patients; a bake that fails only warns, and the page
@@ -11,13 +11,13 @@ process.env.PPS_NO_BAKED = '1';   // (the bake works live: it must never read th
 const dir = fileURLToPath(new URL('../public/baked/', import.meta.url));
 const { allCopiedDecks, nodeEngine } = await import('../src/ui/charts/baked/make.ts');
 const { engineKey } = await import('../src/ui/charts/baked/key.ts');
-const { startsOfDeck } = await import('../src/decks/hp/answer-hold.ts');
+const { patientsOfDeck } = await import('../src/decks/hp/answer-hold.ts');
 const { encodeStarts, startKey, startStep, startsFile } = await import('../src/ui/charts/baked/starts.ts');
 
 const t0 = Date.now();
 const wanted = [];
 for (const d of await allCopiedDecks()) {
-  const need = startsOfDeck(d.slides);
+  const need = patientsOfDeck(d.slides);
   if (need.length) wanted.push({ id: d.id, need, keys: need.map((n) => startKey(n.preset, n.days)) });
 }
 const path = (id) => `${dir}${startsFile(id).slice('baked/'.length)}`;

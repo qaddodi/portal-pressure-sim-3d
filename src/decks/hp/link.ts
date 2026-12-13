@@ -26,7 +26,7 @@ import { landsDone, morphMsFor, opensBefore } from './slide-motion.ts';
 import { useVariant } from '../../ui/talk/variant-words.ts';
 import { withVariant, releaseVariantOff } from '../../ui/talk/shown-state.ts';
 import { warmControls } from '../../ui/talk/controls-run.ts';
-import { holdOf, patientStart, prefetchStart, startNeeded } from './answer-hold.ts';
+import { buttonStartsOf, holdOf, patientStart, prefetchStart, startNeeded } from './answer-hold.ts';
 import { loadStarts } from '../../ui/charts/baked/starts.ts';
 import { nextLobuleHint } from './next-lobule.ts';
 import { setNextPlate } from '../../scene/lobule/next-plate.ts';
@@ -59,8 +59,8 @@ export function linkStates(deck: Deck): () => void {
   const named = at(deck);
   useUi.getState().clearReadings();
   void ensureStates(copied);
-  // (the patients this talk's questions open on come in the talk's own baked file: fetched with the talk, so the first visit of a question makes no patient, starts.ts)
-  if (deck.slides.some((s, i) => startNeeded(s, copied.slides[i], i))) void loadStarts(deck.id);
+  // (the patients this talk's questions open on and its compare buttons make from nothing come in the talk's own baked file: fetched with the talk, so the first visit makes no patient, starts.ts)
+  if (deck.slides.some((s, i) => startNeeded(s, copied.slides[i], i) || buttonStartsOf(copied.slides[i] ?? {}).length)) void loadStarts(deck.id);
   let morphed: unknown = null;
   // where the talk came from (2D lastAt): a slide reached by Back or a jump back does not play its days (2D `back`), it shows where they ended
   let lastStop = -1, from = -1;
