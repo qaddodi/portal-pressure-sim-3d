@@ -122,3 +122,18 @@ test('the scope\'s jet: a path from the tear that arcs down and widens, an outli
   const none = bleedShapes({ cx: 200, cy: 200, R: 190, jx: 150, jy: 100, t: 1.3, a: 1, rate: 10, fill: 0.5, hr: 80 });
   assert.ok(lit.length > none.length);
 });
+
+test('Bleed 72h 4: a scene mounted before capture holds a visible jet, then resumes', async () => {
+  const { setCaptureStill } = await import('../src/shared/a11y/motion.ts');
+  const scene = new CelScene(), jet = scene.disease.bleed;
+  const on = { active: true, site: 'VAR' as const, rate: 90, total: 400 };
+  try {
+    assert.equal(jet.set(on, 0.016, true), true);
+    setCaptureStill(true);
+    assert.equal(jet.set(on, 0.016, true), false);
+    assert.equal(jet.group.visible, true);
+    assert.equal(jet.meshed, true);
+    setCaptureStill(false);
+    assert.equal(jet.set(on, 0.016, true), true);
+  } finally { setCaptureStill(false); scene.dispose(); }
+});

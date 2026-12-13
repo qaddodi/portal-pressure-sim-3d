@@ -17,6 +17,7 @@ import { y3 } from '../frame2d.ts';
 import { FADE_GLSL, INK_RIM_GLSL } from '../materials/shaders.ts';
 import type { Palette } from '../palette.ts';
 import type { LookId } from '../../looks/looks.ts';
+import { captureStillOn } from '../../shared/a11y/motion.ts';
 import { Eased } from './follow.ts';
 import { bloodColour, recolour } from './paint.ts';
 import { type JetBuffers, type JetParams, RUN, fillJet, jetIndex, jetUv, makeJetBuffers, smooth, spurtOf, VERTS } from './jet.ts';
@@ -156,7 +157,9 @@ export class BleedLayer {
     const mounded = fill !== undefined && ripple !== undefined;
     p.mound = mounded ? moundHeight(this.rows[0]![3]!, ripple) : 0;
     p.sink = mounded ? SINK * Math.min(1, ripple) : 0; p.brk = st[5]!; p.spurt = spurtOf(s.rate);
-    if (!this.still) this.time += Math.max(0, dt);   // (dt is already held by the clock's one stall rule)
+    // The scene can predate the audit. Keep growth and draining, freeze only the repeating jet.
+    const still = this.still || captureStillOn();
+    if (!still) this.time += Math.max(0, dt);   // (dt is already held by the clock's one stall rule)
     this.ensure();
     const thick = fillJet(this.bufs, p, { grow: this.grow.value, drain: this.drain.value }, this.time, STREAM_Z, this.zAt);
     const g = this.geo!;
@@ -165,7 +168,7 @@ export class BleedLayer {
     if (this.ghost) { const u = (this.ghost.material as ShaderMaterial).uniforms; u.landY!.value = y3(p.yl); }
     this.ghostAlpha();
     if (this.inkMat) this.inkMat.uniforms.inkK!.value = smooth(0, 0.45, thick);
-    return moving || !this.still;
+    return moving || !still;
   }
   /** The mesh, made the first time it is wanted. */
   private ensure(): void {

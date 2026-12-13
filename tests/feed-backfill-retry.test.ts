@@ -91,3 +91,36 @@ test('a record whose time was set part way (a restored state, no jump) takes the
   assert.equal(f.t.filter((t) => t >= 3.0 + f.off - 1e-9).length, 3, 'the three live samples of the new state end the record; the old state\'s are gone');
   for (const k of CHANNELS) assert.equal(f.ch[k].length, f.t.length, `${k} keeps the record's length`);
 });
+
+test('Two inflows 9: a paused restore has no live samples and may send no later frame', async () => {
+  await bootEngine(worker, 'csph');
+  const f = new SampleFeed();
+  let paints = 0;
+  const release = f.want('doppler', 14, () => { paints++; });
+  asked.length = 0;
+  answer = 'empty';
+  const previous = f.backfill(14);
+  f.adopt({ jump: true, clock: 'hemo', morphing: false, samples: null });
+  answer = 'past';
+  assert.equal(await previous, false);
+  await wait(180);
+  assert.deepEqual(asked, [14, 14]);
+  assert.equal(paints, 1);
+  assert.ok(f.last - f.t[0]! > 13.9);
+  release();
+});
+
+test('no-sample stable frames request history once, never during a morph or on disease time', async () => {
+  await bootEngine(worker, 'csph');
+  const f = new SampleFeed();
+  const release = f.want('doppler', 14);
+  asked.length = 0;
+  answer = 'past';
+  f.adopt({ jump: true, clock: 'hemo', morphing: true, samples: null });
+  f.adopt({ jump: false, clock: 'disease', morphing: false, samples: null });
+  assert.equal(asked.length, 0);
+  for (let i = 0; i < 5; i++) f.adopt({ jump: false, clock: 'hemo', morphing: false, samples: { t: [] } });
+  await wait(100);
+  assert.deepEqual(asked, [14]);
+  release();
+});
