@@ -3,7 +3,6 @@
 // figure plays) is refused here, from the talk's own data, so it costs the page nothing (the host refused them in its reset phase, one request each). The compiled list is also put in
 // the order that costs least: a talk at a time, its stops forward and each stop's beats in turn, so the presenter never jumps back to reach a slide (host-slide.ts needsBackJump).
 // Pure of the page: the page hands in the talks' own data (capture-fast.ts), a Node test drives all of it (tests/static-compile.test.ts).
-import { MOVING_TOOLS } from '../targets.ts';
 import type { SlideTarget } from '../types.ts';
 import { picturesOf, pictureKey, type StopProc } from './pictures.ts';
 
@@ -38,14 +37,9 @@ export interface CompileOptions {
   idOf(deck: string, stop: number, beat: number, step: number | null): string;
 }
 
-/** The refusal a slide's data makes, or null: the same two the host's `acceptSlide` makes after it has opened the talk. */
-export function refusalOf(s: StaticStop): SlideState['refusal'] {
-  if (s.tool && MOVING_TOOLS.includes(s.tool)) {
-    return { code: 'unsupported-moving', note: `the slide carries a moving ${s.tool} trace; no still of it is a true picture (no fixed fixture is defined)` };
-  }
-  if (s.lapsePlays) return { code: 'unsupported-moving', note: 'the slide plays a time-lapse on the figure; its still would be of one moment of a running course' };
-  return null;
-}
+/** The refusal a slide's data makes, or null. None is refused now (13 Dec): a time-lapse slide is taken at its start and at its end (decks/hp/lapse-view.ts, the plan's two pictures of it), and a
+ *  slide with a moving instrument is taken with the page's time frozen (host.ts `freezeForPicture`). Kept so a slide the page cannot show can still be named here without a request. */
+export function refusalOf(_s: StaticStop): SlideState['refusal'] { return null; }
 
 /** Every state a request takes, immutable, in the order that costs least. */
 export function compileSlideStates(decks: readonly StaticDeck[], o: CompileOptions): readonly SlideState[] {

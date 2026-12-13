@@ -9,7 +9,7 @@ import { SnapshotError, type AnyTarget, type MicroTarget, type SlideTarget, type
 const KEYS = ['id', 'preset', 'view', 'look', 'orbitDeg', 'panel', 'chevrons'] as const;
 const SLIDE_KEYS = ['kind', 'id', 'deck', 'slide', 'beat', 'hides', 'look', 'chevrons'] as const;
 /** Keys a slide target may carry and need not: the phone's docked view and a title or check stop. */
-const SLIDE_OPTIONAL = ['dock', 'edge', 'step'] as const;
+const SLIDE_OPTIONAL = ['dock', 'edge', 'step', 'lapse'] as const;
 const MICRO_KEYS = ['kind', 'id', 'preset', 'view', 'stain', 'look', 'chevrons'] as const;
 /** The talks and their slides' ids, as the page (or the runner, in Node) has them loaded: what a slide target is checked against. Left out, a slide's deck and id are checked for their shape only. */
 export type DeckIndex = Record<string, readonly { id: string; beats: number }[]>;
@@ -64,6 +64,7 @@ function checkSlide(o: Record<string, unknown>, seen: ReadonlySet<string>, bad: 
   exact(o, SLIDE_KEYS, bad, SLIDE_OPTIONAL);
   common(o, seen, bad);
   if ('dock' in o && typeof o.dock !== 'boolean') bad('bad-dock', `dock is true or false: ${JSON.stringify(o.dock)}`);
+  if ('lapse' in o && o.lapse !== undefined && o.lapse !== 'start' && o.lapse !== 'end') bad('bad-lapse', `lapse is 'start' or 'end': ${JSON.stringify(o.lapse)}`);
   if ('edge' in o && o.edge !== 'title' && o.edge !== 'check') bad('bad-edge', `edge is 'title' or 'check': ${JSON.stringify(o.edge)}`);
   if (o.edge !== undefined && (o.slide !== o.edge || o.beat !== 0)) bad('bad-edge', `a ${String(o.edge)} stop is asked with slide '${String(o.edge)}' and beat 0`);
   if (typeof o.deck !== 'string' || !SAFE_ID.test(o.deck)) bad('unknown-deck', `deck must be a talk's id: ${JSON.stringify(o.deck)}`);
@@ -89,6 +90,7 @@ function checkSlide(o: Record<string, unknown>, seen: ReadonlySet<string>, bad: 
     ...(typeof o.step === 'number' ? { step: o.step } : {}),
     hides: [...(o.hides as string[])], look: o.look as string, chevrons: o.chevrons as boolean,
     ...(o.dock !== undefined ? { dock: o.dock as boolean } : {}), ...(o.edge !== undefined ? { edge: o.edge as 'title' | 'check' } : {}),
+    ...(o.lapse !== undefined ? { lapse: o.lapse as 'start' | 'end' } : {}),
   };
 }
 

@@ -2,7 +2,9 @@
 // (src/debug/snapshot) on THIS page, in a person's own browser on the real GPU. Per slide the page reaches the state with the figure not drawn and its time run fast, draws the figure once,
 // and the screen is drawn into the picture (the capture's drawShot) while the page still vouches for that state; the check after it refuses a picture the page moved under. The pure parts
 // (the plan, the loop, the log) are capture-fast-plan.ts; this file is the page's side. Not taken here, by name in the README: a slide's choice pictures and its second view on a phone
-// (use `&fast=0` for the walk that takes them), the title and check stops, and a slide whose figure or instrument is a moving trace (the tool refuses them: no still of one is true).
+// (use `&fast=0` for the walk that takes them) and the title and check stops. A slide that plays a time-lapse has two pictures, day 0 (`-start`) and the days done, the page set on each rest without
+// a day being played (decks/hp/lapse-view.ts); a slide with a moving instrument (a Doppler, the vital signs, a trace) is taken with the page's time frozen
+// at the commit (host.ts, `frozen` in its json).
 // While it runs the screen shows only the audit's own panel: a curtain covers the app, the live view is never drawn (the host's `liveDraw: false`, the drawing gate held to the end), and the
 // only figure draw a picture costs is the capture's own, in the task it is read (figure-shot.ts). Every step of every picture is timed (timing.csv, timing-summary.txt).
 import { raiseCurtain } from './curtain.ts';
@@ -38,7 +40,7 @@ import { setModelBank, modelBank, resetBankCounts } from '../../talk/model-bank.
 import { patients } from '../../talk/deck-model.ts';
 import { setStaticApply } from '../../../debug/snapshot/static/apply-pos.ts';
 import { createShotPools, fixedShotSize } from '../../../debug/snapshot/static/framebuffer.ts';
-import { bytesHash, markIdentical, opLines, planFast, runFast, targetId, dockItemOf, extraView, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
+import { bytesHash, markIdentical, opLines, planFast, runFast, targetId, dockItemOf, extraView, lapseStartOf, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
   type FastDeck, type FastDeps, type FastItem, type FastRow, type RunSteps } from './capture-fast-plan.ts';
 import { paceOfAddress } from './capture-pace.ts';
 import { liveFiles, logText, eventLines, watchPage } from './capture-live.ts';
@@ -74,7 +76,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   const plan: FastDeck[] = decks.map((d) => ({
     id: d.id, title: d.title,
     stops: stopsOf(d).map((s, stop, all) => (s.kind === 'slide'
-      ? { kind: 'slide' as const, slideId: s.slide.id, title: s.slide.title, beats: s.beats, proc: procOfStop(d, all, stop) }
+      ? { kind: 'slide' as const, slideId: s.slide.id, title: s.slide.title, beats: s.beats, proc: procOfStop(d, all, stop), ...(s.slide.lapse?.plays ? { lapse: true } : {}) }
       : { kind: s.kind, title: s.kind, beats: 1 })),
   }));
   const items = planFast(plan, pick, (id) => deckFolder(everyId, id));
@@ -188,11 +190,12 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
         // (the total grows by the second views found as the run goes: this talk's list is longer than its plan by the extra pictures met so far)
         progress: (n, of) => { ui.progress(done + n, items.length + extraSeen + Math.max(0, of - mine.length)); },
         // (the phone's second view of a slide: the same slide and beat with the cards docked, taken as an item of its own right after the first)
+        // (a time-lapse slide's day 0 follows its days done, and the phone's second view follows each of them)
         extra: (it) => {
           if (it.dock) return [];
-          const views = viewsNow(), next = extraView(views, expandedOnly);
+          const views = viewsNow(), next = extraView(views, expandedOnly), start = lapseStartOf(it);
           if (!next && views.length === 2) omitted++;
-          return next ? [dockItemOf(it, next)] : [];
+          return [...(start ? [start] : []), ...(next ? [dockItemOf(it, next)] : [])];
         },
         phase: (phase, it, i, of) => announce(phase, it, i, of),
         row: (row, it, i, of) => {
@@ -224,7 +227,8 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
             deck: it.deck, deckTitle: it.deckTitle, stop: it.stop + 1, step: pick ? 1 : it.beat + 1, of: plan.find((p) => p.id === it.deck)!.stops.length, beat: it.beat + 1, beats: it.beats,
             ...(it.step === null ? {} : { procedureStep: it.step + 1, procedureSteps: it.stepsOf }),
             page: useUi.getState().page, title: it.title, ...(view ? { card: view } : {}), ...(it.edge ? { edge: it.edge } : {}),
-            ...(it.choice ? { choice: it.choice } : {}), cards: cardBoxes(document), hits: readHits(document), ai: aiExtras(document), ...shot.record,
+            ...(it.choice ? { choice: it.choice } : {}), ...(it.lapse ? { timeLapse: it.lapse === 'start' ? 'day 0' : 'days done' } : {}), ...(ticket.frozen ? { frozen: true } : {}),
+            cards: cardBoxes(document), hits: readHits(document), ai: aiExtras(document), ...shot.record,
             snapshot: {
               ticket: { id: ticket.id, revision: ticket.revision, draw: ticket.draw, slide: ticket.slide },
               ms: { total: row.totalMs, setup: row.prepareMs, picture: row.drawMs, verify: row.verifyMs, phases: row.phases, frames: row.frames, shot: row.shot }, figureDraws: row.draws,
@@ -311,7 +315,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     `Picture encoder: ${pictureEncoder.used.worker - encAt.worker} encoded in a worker, ${pictureEncoder.used.page - encAt.page} on the page `
     + '(the first pictures, before the worker says it is ready, and any the browser would not hand over).',
     ...warm, ...opLines(rows), ...eventLines(watch.events, rows.length),
-    `Took ${secs} s (real time, the page's own clock run ${SPEED} times faster): ${sum.taken} taken, ${sum.skipped} not taken (a moving figure), ${sum.failed} failed.`,
+    `Took ${secs} s (real time, the page's own clock run ${SPEED} times faster): ${sum.taken} taken, ${sum.skipped} not taken, ${sum.failed} failed.`,
     `Per picture, real ms: median ${sum.medianMs}, 90th percentile ${sum.p90Ms}; on average ${sum.meanPrepareMs} reaching the slide`,
     `and drawing the figure once, ${sum.meanDrawMs} drawing the screen into the picture.`,
     'timing.csv has one line a picture with the ms of every step (the state set up by phase, the labels\' solve, the page\'s frames, the card layout read, the GPU draw, the read back, the encoder);',
@@ -332,8 +336,10 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     'and every control is put back as it stood. A question the room answers keeps its first answer, so each option is pressed from the question asked again, and the card\'s feedback is read',
     'against the answer the slide authored (a mismatch is a failure, `wrong-feedback`).',
     'A choice picture that is byte-identical to another picture of its slide is a failure too (`identical-picture`).',
-    'Not taken in this method (use ?audit with &fast=0 for the walk that takes them):',
-    'slides whose instrument or figure moves (a trace, a time-lapse, a ring that pulses): no still of one is a true picture.',
+    'A slide that plays a time-lapse has two pictures: the days done (the plain name) and day 0 (`-start`: the figure at the state the days begin from,',
+    'the counter at its first word). No day is played for either.',
+    'A slide with a moving instrument (a Doppler, the vital signs, a trace) is taken with the page\'s time frozen from the commit to its picture',
+    '(`"frozen": true` in its json), the model paused, the instrument drawn from the engine\'s kept record.',
     'The contact sheets (one PNG per talk) sit at the top.', ...notes,
   ].join('\n')) });
   const left = ui.release ? files.filter((f) => !flushed.has(f.name)) : files;

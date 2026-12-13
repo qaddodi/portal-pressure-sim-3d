@@ -36,7 +36,7 @@ import type { LookChoice } from '../../looks/looks.ts';
 import { SnapshotError, isSlide, isMicro, isBody, type AnyTarget, type Facts, type Target } from './types.ts';
 import { traceStart, lapsNow, lapsClear, lap, note, awakeWhy, needContext, afterReal, QUIET_MS, QUIET_HOLD_MS, q, boxKey, staleWalls, labelLevels, labelsMoved, canvasOf, whenTags, pausedForSure,
   fastClock, untilReal, asleep, stillNow, sleepReal, noteSlowFrames, setStillCap, offView } from './host-lib.ts';
-import { acceptSlide, modelSlide, finishSlide } from './host-slide.ts';
+import { acceptSlide, modelSlide, finishSlide, movingOf } from './host-slide.ts';
 import { pageKeys, pageFacts } from './host-keys.ts';
 import { showMicro, finishMicro, microDeadline, MICRO_QUIET_MS } from './host-micro.ts';
 import { tapEngine, pinModel, modelMoves } from './host-pin.ts';
@@ -76,6 +76,21 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
   let current: AnyTarget | null = null;
   // (the patient this host loaded itself with the model paused, and the count of the model's moves then: while neither changed, the model is still at that load's own moment)
   let loaded: { preset: string; moves: number } | null = null;
+  // (the slide taken now carries a moving instrument (a Doppler, the vital signs, a trace): the page's time is stopped from the commit to the end of its picture, freezeForPicture)
+  let movingOnSlide = false;
+  const thaws: (() => void)[] = [];
+  /** Page time stops at this moment (clock.freeze: `now()` and every frame's time stand still, dt 0) and the CSS and Web animations stop where they are: the picture is of ONE set moment
+   *  of what moves by the clock, the same on every take. Put back by `thaw` (the next settle, a press's, or the request's end). Said in the ticket (`frozen`). */
+  const freezeForPicture = (r: Req): void => {
+    if (clock.frozen) return;
+    clock.freeze(true);
+    const paused = document.getAnimations().filter((a) => a.playState === 'running');
+    for (const a of paused) a.pause();
+    thaws.push(() => { for (const a of paused) { try { a.play(); } catch { /* (an animation that ended or was removed) */ } } });
+    note(`frozen: page time stopped, ${paused.length} animation(s) paused`);
+    r.onEnd(thaw);
+  };
+  const thaw = (): void => { if (clock.frozen) clock.freeze(false); for (const f of thaws.splice(0)) f(); };
   // THE DRAWING GATE (the audit's own, clock.setDrawing: the figure's GL draw is held back while a state is reached; everything else runs, the camera, the cards, the labels, the charts).
   // A request reaches its state with the figure not drawn, then the commit draws it once, at the state (the owner's run of 3ebae30d3: 23 to 66 figure draws per slide, each 0.5 to 1.5 s
   // on the software renderer, were most of the 51 s median). Held from the reset to the commit, held again for each settle pass, and given back a moment after the request ends.
@@ -93,7 +108,14 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
     // (the request's log begins as its first phase does: the talk's own load in `accept` is in it)
     mark: (line) => { if (line === 'reset start') traceStart(); note(`${line} · figure draws ${lookCapture.draws}`); },
 
-    async accept(t) { if (isSlide(t)) { await acceptSlide(t); note('slide accepted (its talk loaded)'); } },
+    async accept(t) {
+      movingOnSlide = false;
+      if (!isSlide(t)) return;
+      // (a moving instrument is taken only where the page is the audit's own (`direct`): the model paused, the page's time frozen for the picture; the runner's page still refuses it)
+      await acceptSlide(t, direct);
+      movingOnSlide = direct && !!(await movingOf(t));
+      note(`slide accepted (its talk loaded)${movingOnSlide ? '; it carries a moving instrument: its picture is taken with the page\'s time frozen' : ''}`);
+    },
 
     async finish(t, r) { noteSlowFrames(); needContext('commit'); if (isMicro(t)) finishMicro(t); return isSlide(t) ? finishSlide(t, r) : undefined; },
 
@@ -215,6 +237,8 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
     },
 
     async settle(t, r) {
+      // (a press on the held slide, or a second pass: time goes on while the page moves to its next state; frozen again at the commit)
+      thaw();
       const pressure = isBody(t) && t.panel === 'pressure';
       const kit: SettleKit = isSlide(t)
         ? { cardUp: () => !!document.querySelector('.dk-card[data-phase="in"], .dk-plate[data-phase="in"]'), stop: () => !r.live() }
@@ -297,6 +321,7 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
 
     async commit(_t, r) {
       needContext('commit');
+      if (movingOnSlide) freezeForPicture(r);
       if (!liveDraw && !isMicro(_t)) {
         // (no live draw: two frames of the page only, the cards and names place themselves in them; the picture's own draw comes from the capture after the ticket)
         for (const tag of ['snapshot-commit', 'snapshot-commit-2']) {

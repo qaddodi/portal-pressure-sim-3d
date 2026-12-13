@@ -27,9 +27,9 @@ test('the procedure graph card waits for its procedure on every slide of every t
     const { gatedSlide } = await server.ssrLoadModule('/src/ui/cards/proc-gate.ts');
     const dl = await server.ssrLoadModule('/src/scene/labels/deck-link.ts');
     const reg = await server.ssrLoadModule('/src/decks/registry.ts');
-    const { stopsOf, first, next, isLast } = await server.ssrLoadModule('/src/ui/deck/presenter-machine.ts');
+    const { stopsOf, first, next, isLast, viewAt } = await server.ssrLoadModule('/src/ui/deck/presenter-machine.ts');
     const ids: string[] = [...reg.builtinDecks().map((d: { id: string }) => d.id), ...reg.lazyDecks().map((d: { id: string }) => d.id)];
-    const wrong: string[] = [], gatedSeen = new Set<string>();
+    const wrong: string[] = [], gatedSeen = new Set<string>(), seenStop = new Set<string>();
     const dataCard = (html: string) => /data-card="(ladder|table)"/.test(html);
     for (const id of ids) {
       const deck = await reg.loadBuiltin(id);
@@ -39,7 +39,10 @@ test('the procedure graph card waits for its procedure on every slide of every t
         useUi.getState().setStops(stops);
         for (let pos = first(), guard = 0; guard < 2000; pos = next(stops, pos), guard++) {
           const st = stops[pos.stop];
-          const slide = st.kind === 'slide' && pos.beat === 0 ? st.slide : null;
+          // (a slide that opens on a card of its own, a question or an `interact`, shows its words and its graph on the beat after it: the stop is judged there, once; Ten years 15, 11 Dec)
+          const view = st.kind === 'slide' ? viewAt(stops, pos) : null;
+          const slide = view && view.words !== 'case' && !seenStop.has(`${id}/${size.name}/${pos.stop}`) ? st.slide : null;
+          if (slide) seenStop.add(`${id}/${size.name}/${pos.stop}`);
           if (slide && gatedSlide(slide, dl.copiedSlideOf(deck.id, slide))) {
             gatedSeen.add(`${id}/${slide.id}`);
             const key = `${id}/${slide.id}`, where = `${key} (${size.name})`;
