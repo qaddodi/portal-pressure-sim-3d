@@ -15,7 +15,7 @@ const scene = new CelScene() as unknown as InstanceType<typeof CelScene> & Priv;
 type Done = (b: unknown, extra?: Record<string, unknown>) => void;
 interface Ask { times?: boolean; strands?: boolean }
 type Lob = { paints: number; plateIn: boolean; onPlateIn: (() => void) | null; plates: unknown; canvas: unknown; tex: unknown };
-type Priv = { microStep(): boolean; microPrimedNow: boolean; buildMicro(): { lobule: unknown }; buildMicroIdle(u?: boolean): void };
+type Priv = { micro: { sinus: { shapeReady: boolean } } | null; microPrimed2: boolean; microStep(): boolean; microPrimedNow: boolean; buildMicro(): { lobule: unknown }; buildMicroIdle(u?: boolean): void };
 
 /** A page canvas whose context does nothing, slowly enough to matter only through the arrival times the page would compute beside it. */
 const fakeCanvas = (): unknown => {
@@ -36,6 +36,8 @@ test('with a plate worker the priming never paints the Lobule on the page, stand
   while (!parked && guard++ < 200000) longest = Math.max(longest, timeOf(() => { parked = s.microStep(); }));
   assert.ok(parked, 'the priming stood down');
   assert.equal(s.microPrimedNow, false, 'not primed without the first plate');
+  // (the worker paints the plate for seconds on a slow machine: the sinusoid's shapes and pieces are made meanwhile, never after it, the page idle for the wait)
+  assert.ok(s.micro?.sinus.shapeReady && s.microPrimed2, 'the sinusoid was made while the plate was awaited');
   assert.equal(lob.paints, 0, 'nothing was painted on the page');
   assert.equal(asks.length, 1, 'the first plate was asked of the worker');
   assert.equal(asks[0]!.a.times, true, 'with the arrival times');

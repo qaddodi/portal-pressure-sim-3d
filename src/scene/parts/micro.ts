@@ -89,6 +89,19 @@ export const microPart = scenePart<CelScene>()({
     const shown = this.figureView === 'lobule' || this.figureView === 'sinusoid';
     this.buildMicroIdle(this.heldDive !== null || (shown && !this.primedFor(this.figureView)));
   },
+  /** One step of what the sinusoid still needs before the micro views are primed: its shapes, then its tail, Kupffer cell, pores and colours (a keyed piece a step),
+   *  then its first frame. False when it needs none. */
+  sinusStep(): boolean {
+    if (!this.micro) return false;
+    const sin = this.micro.sinus;
+    if (!sin.shapeReady) { this.microWhat = 'sinusoid shapes'; sin.prepareShapeStep(); return true; }
+    if (this.microPrimed2) return false;
+    // (each piece the sinusoid's catch-up builds is a step of its own (Sinusoid3D.catchUpStep), then its first frame:
+    //  "sinusoid piece 1" was the tail and the Kupffer cell together, 9 ms in node)
+    if (!sin.catchUpStep()) this.microWhat = `sinusoid ${sin.caughtUp}`;
+    else { this.microWhat = 'sinusoid first frame'; sin.update(true, 1, true); this.microPrimed2 = true; }
+    return true;
+  },
   /** One small step of the micro views' preparation; true when everything is built and primed. */
   microStep(): boolean {
     {
@@ -134,15 +147,11 @@ export const microPart = scenePart<CelScene>()({
         this.micro.lobule.timeParts = true; this.micro.lobule.update(true, 0, 0, 1, true);
         // (named by its costliest part: an 88 ms "lobule plate" step on the iPhone, ?perf at 5db72842, said only that)
         this.micro.lobule.timeParts = false; this.microWhat = `lobule plate, most in ${this.micro.lobule.costliest()}`;
-        if (!this.micro.lobule.plateIn) { this.microJob = null; return true; }
+        // (the sinusoid's shapes and pieces do not wait for the plate: made now, while the worker paints it. 1.2 s of the 8.8 s opening
+        //  in the 13 Dec headless run, with the page idle for the 5.2 s of the plate. The job stands down only when there is nothing else to make)
+        if (!this.micro.lobule.plateIn && !this.sinusStep()) { this.microJob = null; return true; }
       }
-      else if (!this.micro.sinus.shapeReady) { this.microWhat = 'sinusoid shapes'; this.micro.sinus.prepareShapeStep(); }
-      else if (!this.microPrimed2) {   // (the same for the sinusoid's tail, Kupffer cell, pores and colours: one keyed piece a step)
-        // (each piece the sinusoid's catch-up builds is a step of its own (Sinusoid3D.catchUpStep), then its first frame: "sinusoid piece 1" was the tail and the Kupffer cell together, 9 ms in node)
-        const sin = this.micro.sinus;
-        if (!sin.catchUpStep()) this.microWhat = `sinusoid ${sin.caughtUp}`;
-        else { this.microWhat = 'sinusoid first frame'; sin.update(true, 1, true); this.microPrimed2 = true; }
-      }
+      else if (this.sinusStep()) { /* (the sinusoid's shapes and pieces, a step each) */ }
       // (the Lobule is whole: a dive waiting for it goes now, and what is left, the sinusoid's shapes, is made at the idle slices' own pace, never rushed through the flight)
       if (this.lobuleReadyNow && !this.microPrimedNow && this.heldDive && this.figureView === 'lobule') { this.releaseDive(); return !this.microJob; }
       if (this.microPrimedNow) { this.microJob = null; this.moving = true; this.releaseDive(); this.onMicroPrimed?.(); return true; }

@@ -66,6 +66,12 @@ export function heldModel(): (r: Req) => Promise<string> {
   return async (r) => (snap && Number.isFinite(snap.t) ? restoreTo(r, snap, msgs) : '');
 }
 
+/** A message to the worker that is no move of the model's own and is never replayed with the pin's (the capture's pace for a held control, host-press.ts). */
+export function sendUntapped(m: ToWorker): void {
+  const c = engine();
+  (Object.getPrototypeOf(c).send as (m: ToWorker) => void).call(c, m);
+}
+
 async function restoreTo(r: Req, snap: NonNullable<typeof pin.saved>, afterMsgs: readonly ToWorker[]): Promise<string> {
   const c = engine();
   // (sent past the tap: putting the same state back is not a move of the model)

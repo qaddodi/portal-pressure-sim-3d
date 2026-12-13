@@ -6,8 +6,10 @@ import { pressWaiting } from '../../ui/talk/press-pending.ts';
 import {
   choiceEl, cardIds, testsCardUp, reopenQuestion, questionAsking, optionOf, answerTaken, feedbackProblem, type ChoiceRef,
 } from '../../ui/debug/audit/capture-choices.ts';
-import { pinModel, pinStale, heldModel } from './host-pin.ts';
+import { HOLD_MODEL_S, HOLD_PACE, PACE_NORMAL } from './hold-pace.ts';
+import { pinModel, pinStale, heldModel, sendUntapped } from './host-pin.ts';
 import { live } from '../../engine/index.ts';
+import { clock } from '../../clock/frame.ts';
 import { pausedForSure, untilReal, note } from './host-lib.ts';
 import type { ChoiceStep } from '../../ui/debug/audit/capture-fast-plan.ts';
 import type { Req } from './coordinator.ts';
@@ -17,9 +19,8 @@ const PRESS_MS = 20000;
 /** The control a press opened (aria-expanded): closed again before the next press and at the end, so the next state starts from the slide as it arrived. */
 let opened: HTMLElement | null = null;
 
-/** How long a hold control is kept down before its picture, ms of real time. The model runs at its own pace meanwhile:
- *  Hold to strain builds over 1.5 s of model time, the rest of the wait is the circulation answering. */
-const HOLD_MS = 4000;
+/** The most real time the held model is waited for, ms (a worker that is slow, or does not run, is named by the wait's own note). */
+const HOLD_MAX_MS = 12000;
 /** A control that works only while a finger holds it (`data-hold`): a click does nothing,
  *  so it is pressed with a pointer going down and kept down until the controls are put back. */
 const isHold = (el: HTMLElement): boolean => el.hasAttribute('data-hold');
@@ -32,14 +33,17 @@ const pointer = (el: HTMLElement, type: 'pointerdown' | 'pointerup'): void => {
  *  Returns what is wrong when the model did not run while it was held ('' otherwise). */
 async function holdDown(r: Req, el: HTMLElement, name: string): Promise<string> {
   held = { el, back: heldModel() };
-  const t0 = live.frame?.t;
+  const t0 = live.frame?.t, w0 = clock.nowReal();
   pointer(el, 'pointerdown');
   try {
-    await untilReal(r, () => false, HOLD_MS);
+    sendUntapped({ type: 'run', speed: HOLD_PACE });
+    await untilReal(r, () => t0 === undefined || (live.frame?.t ?? t0) - t0 >= HOLD_MODEL_S, HOLD_MAX_MS);
+    sendUntapped({ type: 'run', speed: PACE_NORMAL });
     const t1 = live.frame?.t;
-    note(`press: "${name}" held down ${HOLD_MS} ms; the model's time ${t0 === undefined ? '?' : t0.toFixed(2)} to ${t1 === undefined ? '?' : t1.toFixed(2)} s`);
+    const from = t0 === undefined ? '?' : t0.toFixed(2), to = t1 === undefined ? '?' : t1.toFixed(2);
+    note(`press: "${name}" held down ${Math.round(clock.nowReal() - w0)} ms at a pace of ${HOLD_PACE}; the model's time ${from} to ${to} s`);
     return t0 !== undefined && t1 === t0 ? `the model did not run while "${name}" was held (its time stood at ${t0.toFixed(2)} s)` : '';
-  } catch (e) { letGoOf(el); held = null; throw e; }
+  } catch (e) { sendUntapped({ type: 'run', speed: PACE_NORMAL }); letGoOf(el); held = null; throw e; }
 }
 function letGoOf(el: HTMLElement): void { if (el.isConnected) pointer(el, 'pointerup'); }
 /** Lets go of what is held and puts the model back on the slide's moment (the strain the hold began is the model's, so letting go alone leaves it away from the slide's state). */
