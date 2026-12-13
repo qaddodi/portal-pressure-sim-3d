@@ -55,8 +55,8 @@ test('the vessel card\'s code stands it on sheetFoot (never overlapping the bar)
 });
 
 test('the Treat and panel sheets read --nb-occ (published) and the clip under the sheet layer follows the same gap', () => {
-  assert.match(read('src/ui/shell/Shell.tsx'), /vp\.safe\.bottom \+ sheetFoot\(d\)/);
-  assert.match(read('src/ui/shell/Shell.tsx'), /setProperty\('--sheet-gap'/);
+  assert.match(read('src/ui/shell/viewport-watch.ts'), /vp\.safe\.bottom \+ sheetFoot\(d\)/);
+  assert.match(read('src/ui/shell/viewport-watch.ts'), /put\('--sheet-gap'/);
   // (the .sheet-layer clip rule left with the dead-code sweep, 3 Dec 2026: no element carries .sheet-layer)
   // (Search, the Guide and the pages are dialog sheets since 27 Nov: they rest on the same line, --thumb-occ, or one gap over the keyboard: surface/dialog.css)
   assert.match(read('src/ui/surface/dialog.css'), /max\(var\(--thumb-occ, 0px\), calc\(var\(--dlg-kb, 0px\) \+ var\(--sheet-gap, 8px\)\)\)/);

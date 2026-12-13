@@ -57,7 +57,7 @@ test('a long slide title keeps every step\'s file name apart', () => {
   assert.equal(new Set(items.map((i) => i.base)).size, items.length);
 });
 
-test('the compiler and the plan agree on which pictures there are, and a refused slide refuses its steps too', () => {
+test('the compiler and the plan agree on which pictures there are, and a slide with a moving instrument keeps its steps', () => {
   const plan = planFast([deck], null, (id) => id), st = compileSlideStates([deck], { pick: null, look: 'light', idOf: targetId });
   assert.deepEqual(st.map((s) => s.target.id), plan.map((i) => i.id));
   assert.deepEqual(st.map((s) => s.key), plan.map((i) => pictureKey(i.deck, i.stop, i.beat, i.step)));
@@ -65,7 +65,7 @@ test('the compiler and the plan agree on which pictures there are, and a refused
   const moving = compileSlideStates([{ id: 'd', title: 'D', stops: [stops[0]!, { ...stops[1]!, tool: 'doppler' }] }], { pick: null, look: 'light', idOf: targetId });
   const slides = moving.filter((s) => s.slideId === 'tips');
   assert.equal(slides.length, 5);
-  assert.ok(slides.every((s) => s.refusal?.code === 'unsupported-moving'));
+  assert.ok(slides.every((s) => s.refusal === null), 'a moving instrument is taken (its steps too)');
   const picked = compileSlideStates([deck], { pick: new Set(['tipsd:1']), look: 'light', idOf: targetId });
   assert.deepEqual(picked.map((s) => s.step), [null, 0, 1, 2]);
 });

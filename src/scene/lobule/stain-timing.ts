@@ -7,7 +7,7 @@ import type { StainKind } from './trichrome.ts';
 
 export type SwitchMark = 'asked' | 'painted' | 'fading' | 'done';
 export interface SwitchRow { stain: StainKind; ahead: boolean; at: number; marks: Partial<Record<SwitchMark, number>>; /** why the picture was not already painted, when it was not */ why?: string }
-export interface AheadRow { stain: StainKind; ms: number; strands: boolean }
+export interface AheadRow { stain: StainKind | null; ms: number; strands: boolean; next?: boolean }
 const KEEP = 8;
 let switches: SwitchRow[] = [];
 let aheads: AheadRow[] = [];
@@ -27,8 +27,10 @@ export function markSwitch(m: SwitchMark, ahead?: boolean): void {
   if (open.marks[m] === undefined) open.marks[m] = Math.round(clock.now() - open.at);
   if (m === 'done') open = null;
 }
-/** One stain painted ahead in the background: the worker's time from ask to answer. */
-export function noteAhead(stain: StainKind, ms: number, strands: boolean): void { aheads = [...aheads.slice(-(KEEP - 1)), { stain, ms: Math.round(ms), strands }]; }
+/** One stain painted ahead in the background (none: the Gross; `next`: for the next slide's patient): the worker's time from ask to answer. */
+export function noteAhead(stain: StainKind | null, ms: number, strands: boolean, next = false): void {
+  aheads = [...aheads.slice(-(KEEP - 1)), { stain, ms: Math.round(ms), strands, ...(next ? { next } : {}) }];
+}
 /** Says why the switch now open found no picture painted ahead. */
 export function whySwitch(why: string): void { if (open) open.why = why; }
 /** Pictures closed as stale. */
@@ -48,7 +50,7 @@ export function stainTimingLines(rows: readonly SwitchRow[] = switches, painted:
   }
   if (painted.length || dropped) {
     out.push(`stains painted ahead in idle time (worker ms, ask to answer; ${dropped} kept pictures closed as stale):`);
-    for (const p of painted) out.push(`  ${NAME[p.stain]}: ${p.ms}${p.strands ? ' with strands' : ' tissue only'}`);
+    for (const p of painted) out.push(`  ${p.stain ? NAME[p.stain] : 'Gross'}${p.next ? ' (next slide)' : ''}: ${p.ms}${p.strands ? ' with strands' : ' tissue only'}`);
   }
   return out;
 }

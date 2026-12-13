@@ -17,7 +17,7 @@ const CHARTS_GL = join('src', 'ui', 'charts', 'gl.ts');
 const PROBE = join('src', 'boot', 'webgl.ts');   // the no-WebGL2 check: one throwaway context, lost at once
 const PLATE_WORKER = join('src', 'scene', 'lobule', 'plate-worker.ts');   // the lobule's marks plate painted off the page: a 2D OffscreenCanvas in a worker, no GL context
 const DETAIL_WORKER = join('src', 'scene', 'lobule', 'strand-detail-worker.ts');   // the strand detail window painted off the page: a 2D OffscreenCanvas in a worker, no GL context
-const ENCODE_WORKER = join('src', 'ui', 'debug', 'audit', 'capture-encode-worker.ts');   // the audit capture's picture encoded off the page: a 2D OffscreenCanvas in a worker, no GL context
+const ENCODE_WORKER = join('src', 'ui', 'capture', 'picture-encode-worker.ts');   // a picture (Settings > Capture screen, the audit capture) encoded off the page: a 2D OffscreenCanvas in a worker, no GL context
 const FIELD_WORKER = join('src', 'scene', 'lobule', 'field-worker.ts');   // the neighbours' field tile painted off the page: a 2D OffscreenCanvas in a worker, no GL context
 
 test('only the charts\' drawer asks a canvas for a WebGL context, or makes an OffscreenCanvas', () => {

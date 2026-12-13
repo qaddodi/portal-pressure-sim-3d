@@ -253,6 +253,8 @@ export async function pausedForSure(r: Req, waitMs = 0): Promise<void> {
 const trace: string[] = [];
 let traceT0 = 0;
 export const traceStart = (): void => { trace.length = 0; traceT0 = clock.nowReal(); };
+// (the request's laps, laps.ts: re-exported so the host's files read them from here)
+export { lap, lapsNow, lapsClear } from './laps.ts';
 export const note = (msg: string): void => { if (trace.length < 400) trace.push(`${Math.round(clock.nowReal() - traceT0)} ms  ${msg}`); };
 export const traceLines = (): string[] => [...trace];
 

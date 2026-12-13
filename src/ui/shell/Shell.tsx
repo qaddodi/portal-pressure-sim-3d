@@ -26,8 +26,8 @@ import { Toast } from './Toast.tsx';
 import { Diagnostics } from './Diagnostics.tsx';
 import { useKeys } from '../keys/useKeys.ts';
 import { syncTransport } from './transport.ts';
-import { viewRoom, layoutVars, layoutClass, sheetFoot, topBarH, stainSlot } from './room.ts';
-import { M } from './metrics.ts';
+import { viewRoom, layoutVars, layoutClass, stainSlot } from './room.ts';
+import { publishReaderVar } from './foot-note.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { showView, watchLanding } from './view-actions.ts';
 import { watchFrost } from './frost-by-view.ts';
@@ -50,7 +50,7 @@ import { boxesOf, figureRoom, panelReach, usePanelRoom } from '../surface/room.t
 import { lazyRetry } from '../../boot/lazy-retry.ts';
 
 import { clock } from '../../clock/frame.ts';
-import { watchViewport } from './viewport-watch.ts';
+import { publishScreenVars, watchViewport } from './viewport-watch.ts';
 /** The screen's size and its safe areas, measured when either changes (never per frame). Free play needs it too: the talk's own UI measures only while it is mounted. */
 function useViewport(probe: React.RefObject<HTMLDivElement | null>) {
   const setViewport = useUi((s) => s.setViewport);
@@ -134,24 +134,18 @@ function usePublishedLayout(app: React.RefObject<HTMLDivElement | null>, thumb: 
   // (the farthest open right-hand panel's reach from the screen's right edge: the zoom pill steps aside by it, one rule for every panel, shell.css)
   const reach = usePanelRoom((s) => panelReach(vp.w, boxesOf(s.boxes)));
   useLayoutEffect(() => { app.current?.style.setProperty('--panel-reach', `${reach}px`); }, [app, reach]);
+  // what the sheets, dialogs and the note outside .app read follows the SCREEN, so it is written when the screen changes and not with the content's numbers below (viewport-watch.ts)
+  useLayoutEffect(() => { if (vp.w > 0) publishScreenVars(vp, thumb); }, [vp, thumb]);
   useLayoutEffect(() => {
     const el = app.current;
     if (!el || vp.w <= 0) return;
     for (const [k, v] of Object.entries(layoutVars(vp, layoutClass(thumb)))) el.style.setProperty(k, v);
-    // 2D main.js publishes on the root what the menu sheets and the palette read: on the thumb dock a sheet rests one gap (M.sheetGap) above the dock's top edge (--thumb-occ, --sheet-foot-screen) and stops under the top bar (--thumb-top)
-    const root = document.documentElement, d = layoutClass(thumb), px = (n: number) => `${Math.round(n)}px`;
-    root.classList.toggle('thumb-ui', thumb);
-    const occ = thumb ? vp.safe.bottom + sheetFoot(d) : 0;   // (from the screen's bottom, safe area included, as 2D measures it)
-    root.style.setProperty('--sheet-gap', px(M.sheetGap)); root.style.setProperty('--thumb-occ', px(occ)); root.style.setProperty('--sheet-foot-screen', px(occ));
-    root.style.setProperty('--thumb-top', thumb ? px(vp.safe.top + topBarH(vp, d)) : '0px');
-    // the foot's height (the dock and the view pill over it) for what stands outside .app, the toast (2D: --toast-foot / --bot-occ, main.js)
-    const lv = layoutVars(vp, d);
-    if (lv['--bot-occ']) root.style.setProperty('--bot-occ', lv['--bot-occ']);
     // the room a docked action card takes above the dock (23 Nov, Mohammad: the note covered the card's rows): the note, the zoom pill and the figure's names stand above it (shell.css .sh-toast, css3d-over-2d.css), by a transform that glides, never by `bottom`
-    root.style.setProperty('--card-occ', px(cardH));
-    root.style.setProperty('--stain-lift', px(stain));
     // the case bar's lift over the play bar's row (case/room.ts): the sums above include it; the zoom pill and the view pill ride up by it with a transform that glides (case.css)
-    root.style.setProperty('--case-lift', px(caseLift(d)));
+    // (these follow CONTENT: each is written on the zoom pill, the note, the view pill and the case's own line that read it, never on <html>, where it would restyle the whole page: foot-note.ts)
+    publishReaderVar('--card-occ', `${Math.round(cardH)}px`);
+    publishReaderVar('--stain-lift', `${Math.round(stain)}px`);
+    publishReaderVar('--case-lift', `${Math.round(caseLift(layoutClass(thumb)))}px`);
   }, [app, vp, thumb, cardH, caseUp, stain]);
 }
 

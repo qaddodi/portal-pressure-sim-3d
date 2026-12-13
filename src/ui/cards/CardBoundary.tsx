@@ -10,3 +10,22 @@ export class CardBoundary extends Component<{ children: ReactNode; resetKey?: st
   componentDidUpdate(prev: { resetKey?: string }) { if (this.state.failed && prev.resetKey !== this.props.resetKey) this.setState({ failed: null }); }
   render() { return this.state.failed ? null : this.props.children; }
 }
+
+/** A card of the next slide, built out of sight (next-cards.ts), is fenced on its own.
+ *  If it fails to render while it waits, only it is given up: `onFail` tells the layer, which stops building that card, and the slide's cards then come in as they always did, on their own render.
+ *  Once it is the card on screen (`catches` off) the fence lets the error through to the card layer's boundary, exactly as before the cards were built ahead. */
+export class PreFence extends Component<{ children: ReactNode; catches: boolean; onFail(): void }, { failed: boolean; error: unknown }> {
+  state = { failed: false, error: null as unknown };
+  static getDerivedStateFromError(error: unknown) { return { failed: true, error }; }
+  componentDidCatch(e: unknown) {
+    if (!this.props.catches) return;
+    noteFault('react:pre-card', e);
+    console.error('[cards] a card built ahead failed to render; it is built when its slide comes', e);
+    this.props.onFail();
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    if (this.props.catches) return null;
+    throw this.state.error;
+  }
+}

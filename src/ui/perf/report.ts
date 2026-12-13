@@ -9,7 +9,15 @@ import { OWN_WORK, STEP_CAP_MS, rowOf } from '../../clock/budget.ts';
 import { createdWords, POLL_MS, type GpuMeterStats } from '../../clock/gpu-meter.ts';
 import type { SlotStat } from '../../clock/idle.ts';
 
-export interface PerfStats { framesDrawn: number; windowFrames: number; p50: number; p95: number; max: number; slow: SlowFrame[]; awake: boolean; holds: string[]; boundCpu?: number; boundGpu?: number; typical?: [string, number][]; ambientFps?: number; figureDraws?: number; domFrames?: number; deferred?: number }
+export interface PerfStats { framesDrawn: number; windowFrames: number; p50: number; p95: number; max: number; slow: SlowFrame[]; awake: boolean; holds: string[]; boundCpu?: number; boundGpu?: number; typical?: [string, number][]; askedBy?: [string, number][]; ambientFps?: number; figureDraws?: number; domFrames?: number; deferred?: number }
+
+const joinCounts = (rows: readonly (readonly [string, number])[]): string => rows.map(([k, n]) => `${k} ${n}`).join(' · ');
+/** Who asked for the frames drawn since Reset, most first (a frame can have several askers): a figure drawn every frame is found by name, the hidden Lobule's workers included. */
+const askersLine = (askedBy?: [string, number][]): string[] =>
+  askedBy?.length ? [`who asked for the frames since Reset (frames each was one of the askers of): ${joinCounts(askedBy)}`] : [];
+/** The scene's systems that were still moving, in frames since Reset. */
+const moversLine = (frames: Readonly<Record<string, number>> | undefined, updates = 0): string[] =>
+  frames && Object.keys(frames).length ? [`scene systems that moved, frames since Reset (of ${updates} scene updates): ${joinCounts(Object.entries(frames).sort((x, y) => y[1] - x[1]))}`] : [];
 
 /** Which scene system still asks for frames (a figure that never rests is found by name: the review's D1 was the `disease` system, then the bleed jet inside it). */
 const sceneLine = (sc: { moving: readonly string[]; ambientOnly: boolean }, awake: boolean): string => {
@@ -65,10 +73,12 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const chartsLine = (c: { w: number; h: number; resizes: number; charts: number; passes: number }): string =>
   `charts: one surface ${c.w}×${c.h}, made a new size ${plural(c.resizes, 'time')} so far · the last frame drew ${plural(c.charts, 'chart')} in ${plural(c.passes, 'hand-over')}`;
 
-export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: string; look: string; hash: string; shaders?: string; gl?: RenderStats | null; skin?: { rebuilds: number; worstMs: number } | null; scene?: { moving: readonly string[]; ambientOnly: boolean };
+export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: string; look: string; hash: string; shaders?: string; gl?: RenderStats | null; skin?: { rebuilds: number; worstMs: number } | null; scene?: { moving: readonly string[]; ambientOnly: boolean; frames?: Readonly<Record<string, number>>; updates?: number };
   figure?: string; organMap?: { drawn: number; kept: number; unkeyed: number }; spans?: readonly Span[]; boot?: BootDigest;
   /** what a stain switch cost on this device (scene/lobule/stain-timing.ts) */
   stains?: readonly string[];
+  /** what a slide change cost the cards, and whether they were built ahead (ui/cards/arrival-timing.ts) */
+  cards?: readonly string[];
   /** the charts' shared surface (ui/charts/gl.ts chartSurfaceStats): its size, the times it was made again, the last frame's charts and hand-overs */
   charts?: { w: number; h: number; resizes: number; charts: number; passes: number } | null;
   /** the budget ledger (clock/ledger.ts): frames counted since the lift and Reset, how many broke the own-work cap, and every part that broke its cap */
@@ -85,7 +95,9 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
     ctx.ua,
     `frames drawn ${s.framesDrawn} · last ${s.windowFrames}: median ${f1(s.p50)} ms, p95 ${f1(s.p95)} ms, worst ${f1(s.max)} ms · ${s.awake ? 'drawing' : 'idle (nothing drawn)'}`,
     s.holds.length ? `asking for frames: ${s.holds.join(', ')}` : 'asking for frames: nobody',
+    ...askersLine(s.askedBy),
     ...(ctx.scene ? [sceneLine(ctx.scene, s.awake)] : []),
+    ...moversLine(ctx.scene?.frames, ctx.scene?.updates),
     ...(ctx.organMap ? [`organ map: drawn ${ctx.organMap.drawn} times, kept for ${ctx.organMap.kept} frames, not keyable ${ctx.organMap.unkeyed}`] : []),
     ...(s.figureDraws != null ? [`of those, ${s.figureDraws} drew the 3D figure and ${s.domFrames ?? 0} were asked only by cards, menus, charts or instruments (the figure was not redrawn)`] : []),
     ...(s.ambientFps ? [`ambient frames (flow marks, cells, ripple only) run at ${Math.round(s.ambientFps)} a second; ${s.deferred ?? 0} display ticks waited for it since Reset`] : []),
@@ -118,6 +130,7 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
   if (own.length) { lines.push(`frames with ${OWN_WORK_MS} ms or more of their own work that the longest gaps left off the list above:`); for (const f of own) line(f, true); }
   if (ctx.boot) lines.push(...bootLines(ctx.boot));
   if (ctx.stains?.length) lines.push(...ctx.stains);
+  if (ctx.cards?.length) lines.push(...ctx.cards);
   if (ctx.spans?.length) { lines.push('startup spans (ms, at ms since the page began):'); for (const p of ctx.spans.slice(0, 40)) lines.push(`  ${p.name} ${f1(p.ms)} @${p.at}`); }
   return lines.join('\n');
 }

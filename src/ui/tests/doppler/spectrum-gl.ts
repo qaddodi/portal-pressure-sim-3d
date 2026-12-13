@@ -17,6 +17,7 @@ import { highpSamplers } from '../highp-samplers.js';
 import { SPECTRUM_PROGRAM, takeWarm } from '../../../boot/warm-programs.ts';
 
 import { clock } from '../../../clock/frame.ts';
+import { captureStillOn } from '../../a11y/motion.ts';
 /** The vertex stage: one quad over the trace's rectangle. */
 export const SPECTRUM_VS = `#version 300 es
 in vec2 q;
@@ -90,7 +91,8 @@ export function spectrumUnder(read: () => SpectrumDraw | null, onFail: () => voi
       if (!st || st.gl !== gl || st.gen !== gen) st = build(gl, gen);
     } catch (e) { failed = true; st = null; console.warn('Doppler spectrum: the shader could not be built; the trace is drawn from shapes.', e); onFail(); return; }
     const b = st;
-    if (now() - noiseAt > 100) { noiseAt = now(); nx = (Math.random() * 8192) | 0; ny = (Math.random() * 8192) | 0; }
+    // (the capture holds decorative motion still: the noise floor keeps one view of its texture, so two takes of a slide have the same grain)
+    if (captureStillOn()) { nx = 0; ny = 0; } else if (now() - noiseAt > 100) { noiseAt = now(); nx = (Math.random() * 8192) | 0; ny = (Math.random() * 8192) | 0; }
     const oy = ph - d.dy - d.RH;
     gl.viewport(d.dx, oy, d.RW, d.RH);
     gl.disable(gl.BLEND); gl.disable(gl.STENCIL_TEST); gl.disable(gl.SCISSOR_TEST);

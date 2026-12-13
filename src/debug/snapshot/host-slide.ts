@@ -12,13 +12,14 @@ import { loadBuiltin } from '../../decks/registry.ts';
 import { stopsOf } from '../../ui/deck/presenter-machine.ts';
 import { sleep, deckKit } from '../../ui/debug/audit/capture-settle.ts';
 import { needsBackJump } from '../../ui/debug/audit/capture-jump.ts';
-import { pausedForSure, stillNow, untilReal, cardsTurn, note, sleepReal } from './host-lib.ts';
+import { pausedForSure, stillNow, untilReal, cardsTurn, note, sleepReal, lap } from './host-lib.ts';
 import { pinModel, pinStale, savedState } from './host-pin.ts';
 import { walkToStep, checkStepReached, runOutGraph } from './host-proc.ts';
 import { applyPos } from './static/apply.ts';
 import { tagged, tracePos, guardPos, staleWrites } from './pos-trace.ts';
 import { staticApplyOn } from './static/apply-pos.ts';
 import { MOVING_TOOLS, edgeStopOf } from './targets.ts';
+import { setLapseView, showLapseView } from '../../decks/hp/lapse-view.ts';
 import { SnapshotError, type SlideTarget, type Ticket } from './types.ts';
 import type { Req } from './coordinator.ts';
 import type { Deck, Slide } from '../../decks/schema.ts';
@@ -44,15 +45,30 @@ export async function findSlide(t: SlideTarget): Promise<{ deck: Deck; slide: Sl
   return { deck, slide: s.slide, stop, beats: s.beats };
 }
 
-/** Refuses what cannot be a still: a moving instrument or a time-lapse the figure plays. */
-export async function acceptSlide(t: SlideTarget): Promise<void> {
+/** What a slide has that moves by itself: a moving instrument ('doppler trace'), or days its figure plays ('time-lapse'); '' for a still slide. */
+export async function movingOf(t: SlideTarget): Promise<string> {
+  const { slide } = await findSlide(t);
+  if (!slide) return '';
+  const kind = slide.tool?.kind;
+  if (kind && MOVING_TOOLS.includes(kind)) return `${kind} trace`;
+  if (slide.lapse?.plays) return 'time-lapse';
+  return '';
+}
+
+/** Refuses what cannot be a still. A time-lapse is taken at one of its two rests (`lapse: 'start' | 'end'`, decks/hp/lapse-view.ts: no day is played), so only one asked for without
+ *  it is refused. A moving instrument is refused unless `moving` allows it (the audit's capture, where the model is paused, the instruments draw from the engine's kept record and the page's
+ *  time is frozen for the picture: host.ts `freezeForPicture`). */
+export async function acceptSlide(t: SlideTarget, moving = false): Promise<void> {
   const { slide } = await findSlide(t);
   if (!slide) return;
   const kind = slide.tool?.kind;
-  if (kind && MOVING_TOOLS.includes(kind)) {
+  if (!moving && kind && MOVING_TOOLS.includes(kind)) {
     throw new SnapshotError('unsupported-moving', 'target', `the slide ${t.slide} carries a moving ${kind} trace; no still of it is a true picture (no fixed fixture is defined)`);
   }
-  if (slide.lapse?.plays) throw new SnapshotError('unsupported-moving', 'target', `the slide ${t.slide} plays a time-lapse on the figure; its still would be of one moment of a running course`);
+  if (slide.lapse?.plays && !t.lapse) {
+    throw new SnapshotError('unsupported-moving', 'target', `the slide ${t.slide} plays a time-lapse on the figure: ask for its start or its end (lapse), not one moment of its run`);
+  }
+  if (t.lapse && !slide.lapse?.plays) throw new SnapshotError('bad-lapse', 'target', `the slide ${t.slide} plays no time-lapse, so it has no start or end of one`);
 }
 
 /** The slide's own words and numbers as the cards print them now, one string (the shot's record keeps it, the hidden-answer check reads it). */
@@ -64,9 +80,14 @@ const still = (r: Req) => (): Promise<string> => stillNow(r, { ...deckKit, stop:
 
 /** Opens the talk at the slide (or goes to it when the talk is open), then presses to the beat. */
 export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
+  let tl = clock.nowReal();
   const { deck, stop, beats } = await findSlide(t);
+  tl = lap('model.find', tl);
   const wantBeat = t.beat === 'rest' ? null : t.beat;
   tracePos(note);
+  // (a time-lapse slide is shown at its start or its end whenever the page moves to it, so its days never begin; put back to the app's own when the request ends)
+  setLapseView(t.lapse ?? null);
+  r.onEnd(() => setLapseView(null));
   note(`request ${r.revision}: ${t.deck}/${t.slide} = stop ${stop}, beat ${wantBeat ?? 'rest'}`);
   if (!talkOn() || talkId() !== deck.id) {
     if (talkOn()) { leaveTalk(); await sleep(300); }
@@ -85,6 +106,7 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
     if (!r.live()) return;
     if (!talkUp(deck.id)) throw new SnapshotError('talk-not-up', 'model', `the talk ${deck.id} showed no card in 90 s`);
     note('talk up');
+    tl = lap('model.open', tl);
   }
   const ui = useUi.getState;
   // (the static method's direct apply, off unless asked for: the pointer is set to the stop and beat in one step; when it cannot be, or the page is not there yet, the walk below goes on as ever)
@@ -95,6 +117,7 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
     const was = savedState();
     const ok = await applyPos(stop, wantBeat, r, () => { if (savedState() !== was) { early = pinModel(r); early.catch(() => undefined); } });
     if (r.live()) note(ok ? 'direct apply: the stop and beat set in one step' : 'static apply could not reach the slide: walking to it');
+    tl = lap('model.apply', tl);
   }
   // a slide that opens on its case or question card is met there by a jump forward, on the slide itself by a jump back
   if (ui().pos.stop !== stop) {
@@ -111,8 +134,10 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
     await turned;
   }
   if (!r.live()) return;
+  tl = lap('model.walk', tl);
   note('at the slide');
   await land(r, early);
+  tl = clock.nowReal();
   // (the pointer put back when something moved it off the slide while the page settled: a stale write is named in the log by pos-trace.ts; the slide is set again and landed, twice at most)
   for (let fix = 0; fix < 2 && r.live() && ui().pos.stop !== stop; fix++) {
     note(`the talk stands at stop ${ui().pos.stop}, not ${stop}: set again (${fix + 1})`);
@@ -131,6 +156,7 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
     }
   };
   await toBeat();
+  tl = lap('model.beats', tl);
   // the procedure's step (a picture at the end of step k): the talk's own Next, pressed from the slide as it opens until the figure stands on step k's stop and nothing moves. A slide that stands past
   // the step (a retake after one that went on) is left and landed again, before its procedure.
   if (typeof t.step === 'number' && wantBeat !== null && r.live()) {
@@ -149,6 +175,15 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
     }
     // (the model's state the procedure left, put back and the page waited for until nothing arrives: the figure stands at the stop, so only the cards, charts and names remain)
     if (r.live()) await land(r);
+    tl = lap('model.step', tl);
+  }
+  // (the slide's time-lapse at the rest asked for, when the page arrived at the other or has not shown it yet: the figure and the counter put on it, the page landed again)
+  if (t.lapse && r.live()) {
+    await untilReal(r, () => showLapseView(t.lapse!) === t.lapse, 30000);
+    if (!r.live()) return;
+    if (showLapseView(t.lapse) !== t.lapse) throw new SnapshotError('model-not-ready', 'model', `the slide ${t.slide} would not show its time-lapse ${t.lapse}: its states are not in`);
+    note(`time-lapse: ${t.lapse}`);
+    await land(r);
   }
   if (!r.live()) return;
   const p = ui().pos;
@@ -158,6 +193,7 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   //  morph, 1 to 2.5 s of the engine's own time) is not waited for, the state it ends on is restored. With nothing saved, a procedure's change or a morph is waited for to its end.)
   // (a beat that eased to a state of its own after the last pin: put back again)
   if (pinStale()) { const again = await pinModel(r); if (!r.live()) return; if (!again) await pausedForSure(r, 60000); note('pinned again'); }
+  lap('model.repin', tl);
   // (from here to the end of the request the pointer is held: a write that is not the host's own is undone and logged)
   guardPos(r);
   note(`ack: request ${r.revision} holds ${t.deck} stop ${ui().pos.stop} beat ${ui().pos.beat} (asked ${stop}/${wantBeat ?? 'rest'}), ${staleWrites()} stale writes undone so far`);
@@ -168,12 +204,15 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
 async function land(r: Req, early: Promise<string> | null = null): Promise<void> {
   // (a pin is itself the pause, confirmed: the worker's answer after the restore and run:false, then a frame of that moment with running false. Only with nothing to pin is the pause
   //  asked and waited for again: a second round trip and frame, 0.25 s, 12 Dec. The pin the direct apply started while the page rendered is the one waited for here)
+  let tl = clock.nowReal();
   const pinned = await (early ?? pinModel(r));
   if (!r.live()) return;
   if (!pinned) await pausedForSure(r, 60000);
   note('pinned and paused');
+  tl = lap('model.pin', tl);
   if (!r.live()) return;
   const why = await still(r)();
+  lap('model.still', tl);
   note(why ? `not still after the cap: ${why}` : 'still');
 }
 

@@ -326,6 +326,9 @@ export class CelScene {
   systems: readonly FrameSystem<FrameCtx>[] | null = null;
 
   readonly moverIds: string[] = [];
+  /** Frames each system (and "change") was among those still moving, and the scene updates counted, since ?perf's Reset: a figure that draws every frame is found by name. */
+  readonly moverFrames: Record<string, number> = {};
+  moverUpdates = 0;
   readonly ambientIds = new Set<string>();
   /** The last update asked for frames only because the flow marks (and the cells riding them) go round: the clock draws such frames at the ambient rate. */
   ambientOnly = false;
