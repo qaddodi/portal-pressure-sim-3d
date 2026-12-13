@@ -1,10 +1,8 @@
 // Review 3 Dec, CH-10: the cavernoma's geometry and the bleed's pool each lived twice, byte for byte, and a fix to one never reached the other. scripts/dup-blocks.mjs finds every block of
-// WINDOW+ code lines found in two places under src/; tests/dup-blocks-baseline.json (frozen) holds each file's count on 3 Dec, so no file gains a copy and a new file starts with none.
+// WINDOW+ code lines found in two places under src/; the lint holds each file to its count at the fork point (scripts/dup-blocks.mjs, no baseline file), so no file gains a copy and a new file starts with none.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dupBlocks, judgeDup, codeLines, srcFiles, WINDOW, BASELINE } from '../scripts/dup-blocks.mjs';
-import { FROZEN } from '../scripts/frozen.mjs';
+import { dupBlocks, judgeDup, codeLines, srcFiles, WINDOW } from '../scripts/dup-blocks.mjs';
 
 const body = (tag: string) => Array.from({ length: WINDOW + 3 }, (_, i) => `const ${tag}${i} = compute(${i}, 'x');`).join('\n');
 
@@ -17,10 +15,7 @@ test('a block copied into a second file is found in both; comments, blanks and s
   assert.deepEqual(codeLines('/* a\n b */\n}\nx = 1; // y\n  // z').map((l) => l.text), ['x = 1; // y']);
 });
 
-test('the repo: the baseline is frozen, every file is within it, and the cavernoma and bleed twins are gone', () => {
-  assert.ok(FROZEN.includes(BASELINE));
-  const base = JSON.parse(readFileSync(BASELINE, 'utf8')) as Record<string, number>;
+test('the repo: the cavernoma and bleed twins are gone', () => {
   const counts = dupBlocks(srcFiles('.')).counts as Record<string, number>;
-  assert.deepEqual(judgeDup(counts, base).over, []);
   for (const p of ['src/scene/disease/copied/cavernoma-strand.js', 'src/scene/disease/copied/bleed-shapes.js', 'src/scene/blood/blood.copied.js']) assert.equal(counts[p], undefined, `${p} has no twin`);
 });

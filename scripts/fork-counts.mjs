@@ -72,3 +72,10 @@ export function versus(fk, files, countFiles) {
   const before = mine.map((f) => ({ path: f.path, text: olds.get(fk.changed.get(f.path)) })).filter((f) => f.text != null);
   return { now: countFiles(mine), then: countFiles(before) };
 }
+
+/** Every file under `prefix` at the fork point, as { path, text } (for a check that needs the whole old tree, like duplicate blocks). */
+export function forkTree(fk, prefix, keep = () => true) {
+  const names = execFileSync('git', ['ls-tree', '-r', '--name-only', '-z', fk.fork, '--', prefix], { cwd: fk.root, encoding: 'utf8', maxBuffer: 1 << 28 }).split('\0').filter((p) => p && keep(p));
+  const texts = forkTexts(fk.root, fk.fork, names);
+  return names.map((path) => ({ path, text: texts.get(path) })).filter((f) => f.text != null);
+}

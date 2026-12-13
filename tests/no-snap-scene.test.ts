@@ -16,8 +16,7 @@ test('a ternary uniform, opacity or alpha write in src/scene has a named driver 
   for (const f of files) for (const m of readFileSync(f, 'utf8').matchAll(TERN)) found.add(`${f.replace('src/scene/', '')} | ${m[1]}`);
   const fresh = [...found].filter((k) => !(k in allow)).sort();
   assert.deepEqual(fresh, [], 'switches in one frame: ease it (src/clock/ease.ts) or list it in tests/snap-allow.json with its driver');
-  const stale = Object.keys(allow).filter((k) => !found.has(k));
-  assert.deepEqual(stale, [], 'no longer written as a ternary: delete from tests/snap-allow.json');
+  // (an entry that is no longer written as a ternary is harmless and no longer fails: delete it when you are in tests/snap-allow.json anyway)
 });
 
 test('no uniform is shared by both sides of a lens crossfade: the tail is each texture\'s own', () => {

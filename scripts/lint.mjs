@@ -9,7 +9,7 @@ import { checkFrozen, skipGit } from './frozen.mjs';
 import { touchedLines, isTouched } from './touched-lines.mjs';
 import { forkContext, versus } from './fork-counts.mjs';
 import { TEXT_RATCHETS, countText } from './text-ratchets.mjs';
-import { checkDup, BASELINE as DUP_BASELINE } from './dup-blocks.mjs';
+import { checkDup } from './dup-blocks.mjs';
 import { reachability, judge as judgeReach, readAllowed } from './reachability.mjs';
 import { countGreps, judgeGreps, grepExempt } from './source-grep-ratchet.mjs';
 import { ratchetCounts, judgeRatchet, RATCHET_KEYS, RATCHET_RULE, RATCHET_HINT } from './css-ratchets.mjs';
@@ -73,10 +73,9 @@ for (const f of tracked) if (f.endsWith('.css') && f.startsWith('src/')) for (co
   const frozen = checkFrozen(root);
   problems.push(...frozen.problems);
   if (frozen.skipped) skipped.push('frozen allowances');
-  // duplicate code blocks (review 3 Dec, CH-10): a file may not gain a copied block (scripts/dup-blocks.mjs; the baseline is frozen)
-  const dup = checkDup(root);
+  // duplicate code blocks (review 3 Dec, CH-10): a file may not gain a copied block against the fork point (scripts/dup-blocks.mjs)
+  const dup = checkDup(root, fk);
   problems.push(...dup.problems);
-  if (dup.under.length) console.log(`lint: duplicated code is down in ${dup.under.length} file(s): run node scripts/dup-blocks.mjs --update and commit ${DUP_BASELINE}`);
 }
 
 // One palette (4 Dec UI review C-01): the stylesheet's generated block is printed from the look table (scripts/gen-theme.mjs). A hand edit inside it, or a table change not printed, fails.

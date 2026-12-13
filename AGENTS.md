@@ -81,11 +81,12 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 - **Ratchets keep no number in a file** (13 Dec). A stylesheet may not gain a raw px corner or typed shadow, an off-scale space, a px size or off-ladder weight, an instrument class outside its folder or a Reduce Motion jump;
   a `.js`, `.copied.` or `.generated.` file may not gain a rule hit; a test file may not gain a raw-source grep; a file may not gain a raw width/height/orientation media query, an `!important`, an off-ladder weight or em size in code, or a chosen-state paint rule outside `src/ui/surface/`. Each is judged against the file's own version at the fork point with the integration branch
   (`scripts/fork-counts.mjs`, run by the lint): nothing is stored, nothing to lower, nothing to conflict on. A new file starts clean.
-- **Frozen allowances** (what is left in a file): `tests/pop-allow.json`, `tests/global-slow.json`, `tests/may-skip.json`, `tests/tap-size-baseline.json` and `tests/budgets.json`
+- **Duplicate code blocks** are judged the same way (`scripts/dup-blocks.mjs`: a file may not have more lines in copied blocks than at the fork point).
+- **Frozen allowances** (named exceptions and ceilings that are left in files): `tests/pop-allow.json`, `tests/snap-allow.json`, `tests/unreachable-allow.json`, `tests/contrast-baseline.json`, `tests/global-slow.json`, `tests/may-skip.json`, `tests/tap-size-baseline.json` and `tests/budgets.json`
   (every ceiling a test tolerates: read with `budgets(import.meta.url)` from `tests/budgets.ts`, never declared inline; `tests/budgets-not-inline.test.ts` fails on a `MAX`/`CEILING`/`CAP`/`BUDGET`/`LIMIT`/`PER_SLIDE`/`BASELINE`
   constant in a test file) may only go DOWN. `scripts/frozen.mjs` (run by the lint) compares each with the branch this one forks from and fails any number that rose or entry that was added. Fix the cause instead
   (read assembled shader text through `tests/shader-text.ts`, check behaviour, add a lint rule, ease the node). A raise the owner has decided is one commit with the trailer
-  `Allowance-Raise: <file> <who decided, why>`.
+  `Allowance-Raise: <file> <who decided, why>`. An entry that no longer applies is harmless and does not fail a test: delete it when you are in the file anyway.
 - **No test needs another repository.** A test reads this repo and nothing beside it (`tests/no-2d-checkout.test.ts`). A skip is a recorded event: `scripts/tests-daily.mjs` writes `skipped`
   and the names into `tests-status.json`; a skip that `tests/may-skip.json` does not allow turns the night red. `npm ci` is all a machine needs.
 - **The full suite never runs on Actions or in a push thread.** `scripts/tests-daily.mjs` (every test file, up to 3 hours) is run by the nightly, or by hand on a Mac
