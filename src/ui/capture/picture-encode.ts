@@ -1,4 +1,4 @@
-// The picture encoder (docs/snapshot.md; Settings > Capture screen, the audit capture): the finished screen is handed to a worker as a bitmap and encoded there, so the page's thread is free for the next slide.
+// The picture encoder (docs/snapshot.md): the finished screen is handed to a worker as a bitmap and encoded there, so the page's thread is free (Settings > Capture screen, the audit capture).
 // Safari's `canvas.toBlob` does its work on the page's own thread (about 100 ms a picture on an iPhone 18 Pro, the `enc_start_ms` of his 12 Dec run: constant, 76 to 159 ms), where the page
 // waited on it before it could begin the next slide. Where the browser has no worker, no OffscreenCanvas encoder or no `createImageBitmap`, the encoder is not used and the picture is
 // encoded as before (`fallback`). Pure of the page: the worker, the bitmap and the fallback are handed in, a Node test drives it (tests/picture-encode.test.ts).
