@@ -489,6 +489,8 @@ export class SolveJob<T> {
   frames = 0;
   /** The longest one step took, ms (a step is what a frame's share cannot end inside: ?perf names it, "tags: LabelLayer solve step"). */
   worstStep = 0;
+  /** A test that judges how long each step is sets this to an array: every step's length is pushed to it (null in the page, which keeps no list). */
+  static trace: number[] | null = null;
   constructor(steps: Generator<void, T, void>) { this.steps = steps; }
 
   /** This frame's share: the answer when the job is done, null while it is not. `now` is the clock's REAL time, the share being a cost (a test gives its own). */
@@ -501,6 +503,7 @@ export class SolveJob<T> {
       this.count++;
       const t1 = now();
       if (t1 - t0 > this.worstStep) this.worstStep = t1 - t0;
+      SolveJob.trace?.push(t1 - t0);
       t0 = t1;
       if (r.done) return r.value;
     } while (t0 < end);
