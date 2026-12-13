@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CHARTS } from '../src/ui/charts/registry.ts';
-import { frameSvg, samePicture, idPrefix, svgColour } from '../src/ui/charts/svg.ts';
+import { PAPER_LEAST_PX, PAPER_TYPE, frameSvg, journalFrame, samePicture, idPrefix, svgColour } from '../src/ui/charts/svg.ts';
 import type { Frame, TextShape } from '../src/ui/charts/scene.ts';
 import { ctxOf } from './charts-helpers.ts';
 
@@ -46,4 +46,21 @@ test('two slides\' pictures on one page never share a clip or a gradient name, a
   const a = frameSvg(f, `p${idPrefix(3)}R1`), b = frameSvg(f, `p${idPrefix(4)}R1`);
   assert.notEqual(a.match(/id="([^"]+)"/)![1], b.match(/id="([^"]+)"/)![1]);
   assert.equal(samePicture(a), samePicture(b));
+});
+
+test('on paper a chart is set as a journal figure: square corners, its words at a figure\'s size and never under the least, every word in its place', () => {
+  const ink = [0, 0, 0, 1];
+  const f = { w: 330, h: 100, label: 'x', shapes: [
+    { k: 'clip', x: 0, y: 0, w: 330, h: 90, r: 10 }, { k: 'rect', x: 10, y: 10, w: 100, h: 20, r: 6, fill: [1, 0, 0, 1] }, { k: 'unclip' },
+    { k: 'text', x: 50, y: 40, s: 'PRE', size: 13.6, color: ink, halo: { color: [1, 1, 1, 1], w: 4 } },
+    { k: 'text', x: 60, y: 50, s: 'tick', size: 10, color: ink }, { k: 'text', x: 70, y: 60, s: 'small', size: 8, color: ink },
+  ] } as unknown as Frame;
+  const j = journalFrame(f) as unknown as { shapes: Record<string, unknown>[] };
+  assert.equal(j.shapes[0]!.r, 0); assert.equal(j.shapes[1]!.r, 0);
+  const [big, mid, small] = j.shapes.filter((s) => s.k === 'text') as { size: number; x: number; y: number; halo?: { w: number } }[];
+  assert.ok(Math.abs(big!.size - 13.6 * PAPER_TYPE) < 1e-9 && Math.abs(big!.halo!.w - 4 * PAPER_TYPE) < 1e-9, 'a large word set down, its halo with it');
+  assert.equal(mid!.size, PAPER_LEAST_PX, 'never under the least');
+  assert.equal(small!.size, 8, 'a word already smaller keeps its size');
+  assert.deepEqual([big!.x, big!.y, mid!.x, small!.y], [50, 40, 60, 60], 'each in its place');
+  assert.doesNotMatch(frameSvg(journalFrame(f)), /rx=/, 'no rounded corner on paper');
 });

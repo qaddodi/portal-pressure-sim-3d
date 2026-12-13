@@ -39,6 +39,8 @@ plate: geometry, markup, the fill beside the figure), `notes-pages.ts` (regions 
 - **Running head and folio**: the talk's title and "Lecture notes" in spaced capitals over a hairline; the page number in the display face over a hairline at the foot, beside the copyright line.
 - **A hairline between two columns** that both hold words, down the middle of the gap; the second column's measure is unchanged.
 - **Charts are figures too** (12:10 PM ET, "Need to look professional and beautiful"): numbered in one sequence with the figures, the number under the chart (a slide of many pictures keeps it with its last).
+- **A chart is drawn as a journal figure on paper** (12:25 PM ET, "Getting better but still not quite"): the card's own frame with square corners (no rounded bar, panel or box) and its words set down
+  to a figure's size (78%, never under 7.5 pt in A4's column; `journalFrame` in `src/ui/charts/svg.ts`). Each caption reads "Fig. N." in bold, then the chart's name from its own sentence when that carries no number.
 - **What is on the slide** (the case, its other lines, the readings) is set between a rule and a hairline on the paper, no tinted rounded card; the background prints in full ink at 8.5 pt.
 - **No pull quotes**: a pull quote prints the slide's words twice, and the notes say each thing once (1 Dec, "NO repetitions. At all.").
 - Proven by node tests (`tests/notes-wrap.test.ts`); not yet laid out in a browser.

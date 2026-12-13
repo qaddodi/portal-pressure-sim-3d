@@ -40,6 +40,27 @@ function textOf(s: TextShape): string {
   return `${halo}<text${base} fill="${svgColour(s.color)}">${words}</text>`;
 }
 
+/** How much a chart's words are set down on paper, and the least they are set down to, px of the frame (7.5 pt in the narrowest printed column: A4's, 88.5 mm, for a frame 330 px wide, the
+ *  smallest word the algorithms print, path-paper.test.ts). */
+export const PAPER_TYPE = 0.78;
+export const PAPER_LEAST_PX = 9.9;
+
+/**
+ * A chart's frame as a journal sets a figure (owner, 13 Dec 2026, on the notes: "Make notes better magazine like ... Need to look professional and beautiful ... Getting better but still not
+ * quite"): the card's own frame, with square corners (no rounded bar, panel or box: a card's look, not a figure's) and its words set at a figure's size, never above it and never under
+ * PAPER_LEAST_PX (a word already that small keeps its size). Every word keeps its place and its anchor, so a smaller word never meets what its larger one did not. Nothing else moves:
+ * the marks, their colours and the numbers are the card's.
+ */
+export function journalFrame(f: Frame): Frame {
+  const shapes = (f.shapes as readonly Shape[]).map((s): Shape => {
+    if ((s.k === 'rect' || s.k === 'clip') && s.r) return { ...s, r: 0 };
+    if (s.k !== 'text') return s;
+    const size = Math.min(s.size, Math.max(s.size * PAPER_TYPE, PAPER_LEAST_PX)), k = size / s.size;
+    return k === 1 ? s : { ...s, size, ...(s.halo ? { halo: { ...s.halo, w: s.halo.w * k } } : {}) };
+  });
+  return { ...f, shapes };
+}
+
 /** One frame as an SVG element, its box the frame's own (w by h px); `id` keeps two pictures' clips and gradients apart on one page. */
 export function frameSvg(f: Frame, id = 'c'): string {
   const out: string[] = [];

@@ -134,7 +134,8 @@ const paper = (S: string): string => `
   ${S} .screen .rd { margin-top: 1.2mm; font-size: 7.6pt; letter-spacing: .01em; } ${S} .screen .rd b, ${S} .screen .rd .n { color: var(--ink); font-weight: 600; }
   ${S} .screen .eq { font-size: 10pt; } ${S} .screen p + p { margin-top: 1mm; }
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last { margin-top: 1.6mm; }
-  ${S} .pic-cap { margin: 1mm 0 0; font-size: 7pt; line-height: 1.3; color: var(--ink-3); } ${S} .pic-cap .fk-no { font-weight: 600; color: var(--ink); letter-spacing: .02em; }
+  ${S} .pic { margin-top: 3mm; }
+  ${S} .pic-cap { margin: 1.2mm 0 0; font-size: 7pt; line-height: 1.35; color: var(--ink-2); } ${S} .pic-cap .fk-no { margin-right: .3em; font-weight: 600; color: var(--ink); letter-spacing: .02em; }
   ${S} .fig-key { margin-top: 1mm; font-size: 7pt; gap: 1.6mm; }
   ${S} .fig-key .fk-bar { width: 22mm; height: 1.6mm; }
   ${S} .fig-key .fk-no { margin-right: .8mm; font-weight: 600; color: var(--ink); letter-spacing: .02em; }
@@ -346,9 +347,17 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
   if (!svgs.length) return { html: '', many };
   // (the chart is a figure of the article too, numbered in the one sequence with the slide's figures, its number under it; a slide of many pictures keeps the number with its last
   // picture, so it never stands alone at the head of a column)
-  const cap = no ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b></p>` : '';
+  const cap = no ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}.</b>${chartName(svgs[0]!)}</p>` : '';
   const body = many && cap ? `${svgs.slice(0, -1).join('')}<div class="pic-last">${svgs.at(-1)}${cap}</div>` : `${svgs.join('')}${cap}`;
   return { html: `<figure class="pic${many ? ' many' : ''}">${body}</figure>`, many };
+}
+
+/** A chart's name for its caption, as a journal's caption opens: the head of the picture's own sentence (its aria-label, from the card's build: "Pressure from gut to heart"), when that head
+ *  carries no number (a number printed in a caption would be a second telling of the chart's own; the notes say each thing once) and is short; otherwise nothing, and the number stands alone. */
+function chartName(svg: string): string {
+  const label = /^<svg [^>]*aria-label="([^"]*)"/.exec(svg)?.[1] ?? '', head = label.split(':')[0]!.trim();
+  if (!head || /\d/.test(head) || head.length > 80) return '';
+  return ` ${head.replace(/[.,;\s]+$/, '')}.`;
 }
 
 const askHTML = ([q, a]: [string, string]): string => `<p class="q">${esc(q)}</p>${a ? `<p class="a">${esc(a)}</p>` : ''}`;
@@ -394,7 +403,7 @@ const figureSvgOf = (b: NoteBlock, figures: ReadonlyMap<string, string> | undefi
 function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefined, no = 0): string {
   const svg = figureSvgOf(b, figures);
   if (!svg) return '';
-  const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '', key = figKeyHTML(b.parts.at(-1)!.scene?.lens);
+  const num = no ? `<b class="fk-no">Fig. ${no}.</b>` : '', key = figKeyHTML(b.parts.at(-1)!.scene?.lens);
   const cap = key ? key.replace('<p class="fig-key">', `<p class="fig-key">${num}`) : num ? `<p class="fig-key">${num}</p>` : '';
   return `<figure class="fig"><div class="fig-pic">${svg}</div>${cap}</figure>`;
 }

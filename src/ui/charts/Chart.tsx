@@ -11,7 +11,7 @@ import { paperPalette } from './paper-ink.ts';
 import { ChartPainter } from './painter.ts';
 import type { Frame } from './scene.ts';
 import { frameTable, tableKey, type DataTable } from './table.ts';
-import { frameSvg } from './svg.ts';
+import { frameSvg, journalFrame } from './svg.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { onResync } from '../layout/resync.ts';
 
@@ -168,7 +168,8 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   // On paper (rendered to markup, no effect runs): the frame the card would draw, at the print width, as one SVG picture, in the light look throughout (a monitor's bedside black too: paper-ink.ts).
   if (env?.print) {
     const pw = env.print.w, frame = build({ w: pw, pal: paperPalette(paletteOf(look)), type: chartType(device), look, fit: 1, still: true });
-    return frame.shapes.length ? <div data-print-chart="" dangerouslySetInnerHTML={{ __html: frameSvg(frame, `p${uid.replace(/\W+/g, '')}`) }} /> : null;
+    // (set as a journal's figure: square corners, words at a figure's size; svg.ts journalFrame)
+    return frame.shapes.length ? <div data-print-chart="" dangerouslySetInnerHTML={{ __html: frameSvg(journalFrame(frame), `p${uid.replace(/\W+/g, '')}`) }} /> : null;
   }
   // The picture is one image with a sentence; its numbers are in a hidden table beside it (table.ts): the image role would hide them from a screen reader, so the table is its sibling, out of the way, never in the Tab order.
   const rows = useMemo(() => [...(table?.rows ?? []), ...(readings ?? []).map((r) => [r[0], r[1]])], [table, readings]);
