@@ -146,3 +146,101 @@ test('a walk that cannot open its talk still puts the renderer\'s ratio back, on
     assert.equal(released, 1);
   } finally { figureShot.bindRelease(null); }
 });
+
+// ── the notes page (13 Dec 2026, "render Mac size"): the app in a 1280 x 800 frame draws the figures, and the notes are laid out in the page with no tap ──
+
+function framePage() {
+  const s = stage();
+  const sent: { nf: string; [k: string]: unknown }[] = [];
+  const frameWin = { postMessage: (m: { nf: string }, origin: string) => { assert.equal(origin, 'https://x.test'); sent.push(m); } };
+  const doc = s.doc as unknown as { createElement: (t: string) => FakeEl; querySelector: (q: string) => FakeEl | null };
+  const make = doc.createElement;
+  doc.createElement = (t: string) => { const e = make(t); if (t === 'iframe') Object.assign(e, { contentWindow: frameWin }); return e; };
+  doc.querySelector = (q: string) => s.body.querySelector(q);
+  const listeners: ((e: { origin: string; source: unknown; data: unknown }) => void)[] = [];
+  const win = {
+    location: { origin: 'https://x.test', href: 'https://x.test/app/?notes=ncph' }, innerWidth: 440, innerHeight: 956, devicePixelRatio: 3,
+    addEventListener: (_t: string, fn: never) => { listeners.push(fn); }, removeEventListener: (_t: string, fn: never) => { listeners.splice(listeners.indexOf(fn), 1); },
+  };
+  const say = (data: unknown, source: unknown = frameWin, origin = 'https://x.test') => { for (const fn of [...listeners]) fn({ origin, source, data }); };
+  return { ...s, sent, frameWin, win, say, listeners };
+}
+
+test('the figures\' pixel ratio never asks more of the device than its own app draws', async () => {
+  const { frameRatio, MAC } = await import('../src/ui/deck/figures/notes-page.ts');
+  assert.deepEqual(MAC, { w: 1280, h: 800 });
+  const r = frameRatio(440, 956, 3);
+  assert.ok(r >= 1 && 1280 * 800 * r * r <= 440 * 956 * 4 + 1, `iPhone: ${r}`);
+  assert.equal(frameRatio(1512, 982, 2), 2, 'a Mac: 2x');
+  assert.equal(frameRatio(320, 480, 1), 1, 'never under 1');
+});
+
+test('the frame and the page say only well-formed things to each other', async () => {
+  const { isFigureMsg } = await import('../src/ui/deck/figures/protocol.ts');
+  assert.ok(isFigureMsg({ nf: 'start', deck: 'ncph', ratio: 1.3 }));
+  assert.ok(!isFigureMsg({ nf: 'start', deck: 'ncph', ratio: 9 }), 'a ratio past 3 is refused');
+  assert.ok(isFigureMsg({ nf: 'shot', i: 2, svg: '<svg></svg>' }));
+  assert.ok(!isFigureMsg({ nf: 'shot', i: 2, svg: '<script>' }), 'a figure is an SVG');
+  assert.ok(!isFigureMsg({ nf: 'at', i: -1 }));
+  assert.ok(!isFigureMsg(null));
+});
+
+test('the notes page: the Mac-size frame under the sheet draws each figure, then the notes are laid out at once, the frame let go first', async () => {
+  const { runNotesPage, frameRatio } = await import('../src/ui/deck/figures/notes-page.ts');
+  const { figureAsks } = await import('../src/ui/deck/figures/blocks.ts');
+  const { NOTES_FRAME } = await import('../src/boot/started.ts');
+  const { FIG_WORDS } = await import('../src/ui/deck/figures/run.ts');
+  const d = (await loadBuiltin('ncph'))!, asks = figureAsks(d);
+  const p = framePage();
+  runNotesPage('ncph', { doc: p.doc, win: p.win as unknown as Window });
+  const frame = p.body.querySelector('iframe') as unknown as { name: string; src: string; className: string } | null;
+  assert.ok(frame, 'the frame is made at once');
+  assert.equal(frame.name, NOTES_FRAME, 'named, so the app in it knows what it is');
+  assert.equal(frame.src, 'https://x.test/app/', 'the app itself, not another notes page');
+  assert.equal(frame.className, 'nf-frame', 'sized as the Mac by its class (1280 x 800, under the sheet)');
+  const sheet = p.body.querySelector('.nf-sheet')!;
+  assert.ok(sheet);
+  for (let i = 0; i < 50 && !p.listeners.length; i++) await tick();
+  p.say({ nf: 'hello' }, {});
+  assert.equal(p.sent.length, 0, 'a message from anything but the frame is ignored');
+  p.say({ nf: 'hello' });
+  assert.deepEqual(p.sent.at(-1), { nf: 'start', deck: 'ncph', ratio: frameRatio(440, 956, 3) });
+  for (let i = 0; i < asks.length; i++) {
+    p.say({ nf: 'at', i });
+    assert.equal(sheet.querySelector('.nf-say')!.text, FIG_WORDS.progress(i + 1, asks.length));
+    p.say(i === 0 ? { nf: 'miss', i } : { nf: 'shot', i, svg: `<svg data-i="${i}"></svg>` });
+  }
+  p.say({ nf: 'done' });
+  await tick();
+  assert.equal(sheet.querySelector('.nf-title')!.text, FIG_WORDS.laying, 'the notes are laid out with no tap');
+  assert.equal(p.body.querySelector('iframe'), null, 'the frame\'s app is let go before the notes\' numbers are worked out');
+  assert.equal(p.listeners.length, 0, 'nothing more is listened for');
+});
+
+test('the notes page: Notes without figures stops the frame and lays the notes out at once', async () => {
+  const { runNotesPage } = await import('../src/ui/deck/figures/notes-page.ts');
+  const { FIG_WORDS } = await import('../src/ui/deck/figures/run.ts');
+  const p = framePage();
+  runNotesPage('ncph', { doc: p.doc, win: p.win as unknown as Window });
+  for (let i = 0; i < 50 && !p.listeners.length; i++) await tick();
+  p.say({ nf: 'hello' }); p.say({ nf: 'at', i: 0 });
+  const sheet = p.body.querySelector('.nf-sheet')!;
+  button(sheet, FIG_WORDS.skip).click();
+  await new Promise((r) => setTimeout(r, 450));
+  assert.deepEqual(p.sent.at(-1), { nf: 'stop' }, 'the frame is told to draw no more');
+  assert.equal(sheet.querySelector('.nf-title')!.text, FIG_WORDS.laying);
+  assert.equal(p.listeners.length, 0);
+});
+
+test('the notes page: a talk that is not there says so, with the way back to the app', async () => {
+  const { runNotesPage } = await import('../src/ui/deck/figures/notes-page.ts');
+  const { W } = await import('../src/ui/deck/words.ts');
+  const p = framePage();
+  p.win.location.href = 'https://x.test/app/?notes=nope';
+  const run = runNotesPage('nope', { doc: p.doc, win: p.win as unknown as Window });
+  for (let i = 0; i < 50 && !p.body.querySelector('.nf-back'); i++) await tick();
+  const sheet = p.body.querySelector('.nf-sheet')!;
+  assert.equal(sheet.querySelector('.nf-say')!.text, W.notFound);
+  assert.equal((p.body.querySelector('.nf-back') as unknown as { href: string }).href, 'https://x.test/app/');
+  run.close();
+});
