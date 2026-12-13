@@ -33,8 +33,10 @@ export const MIN_FIG_SHARE = 0.6;
 export const FIG_STEPS = [0.92, 0.84, 0.76, 0.68] as const;
 /** The room under the figure for its lens key, mm. */
 export const KEY_MM = 6.5;
-/** The widest a lens key is, mm (its name, the two ends and the bar at 7 pt): the words keep clear of it under the figure. */
-export const KEY_W_MM = 74;
+/** The widest a lens key is, mm (the figure's number, the lens's name, the two ends and the bar at 7 pt): the words keep clear of it under the figure. */
+export const KEY_W_MM = 80;
+/** The width of a caption that is the figure's number alone ("Fig. 12"), mm. */
+export const NUM_W_MM = 14;
 /** The air above a plate's body (under its title) and under it (over the columns that go on), mm: handout.ts sets them, the plate's room counts them. */
 export const PLATE_GAP_MM = 6.2;
 /** A plate goes on a sheet only when the columns under it keep at least this much room, mm. */
@@ -57,7 +59,7 @@ export const figShare = (room: number): number => FIG_SHARE * room;
  * The plate of a figure with this outline (`rows`, as a fraction of its width down its height) and this shape (`aspect`, width over height) on a page `w` mm wide, with at most `figH` mm of height
  * for the figure: the figure as large as it can be with a measure of words beside it; then, for each band down it, how far from the left a line of words may start.
  */
-export function plateOf(rows: readonly number[], aspect: number, w: number, maxH: number, key = false): Plate {
+export function plateOf(rows: readonly number[], aspect: number, w: number, maxH: number, key: boolean | number = false): Plate {
   const figW = Math.max(30, Math.min(w - TEXT_MM - AIR_MM, maxH * aspect));
   const figH = figW / aspect, n = Math.max(1, Math.ceil(figH / BAND_MM - 1e-9)), steps: Step[] = [];
   const floor = Math.min(Math.max(MIN_INDENT_MM, w - MAX_TEXT_MM), w - MIN_TEXT_MM), cap = w - MIN_TEXT_MM;
@@ -69,8 +71,9 @@ export function plateOf(rows: readonly number[], aspect: number, w: number, maxH
     const ext = Math.max(...rows.slice(Math.max(0, r0 - 1), r1 + 2));
     push(y1 - y0, Math.round(Math.min(cap, Math.max(floor, ext > 0 ? ext * figW + AIR_MM : 0)) * 2) / 2);
   }
-  // (the lens key under the figure: the words keep clear of it too, as wide as the key is or the figure's foot, whichever is wider)
-  if (key) push(KEY_MM, Math.round(Math.min(cap, Math.max(steps.at(-1)!.w, Math.min(figW, KEY_W_MM) + AIR_MM)) * 2) / 2);
+  // (the caption under the figure, its number and lens key (`key`: true, or the caption's width in mm): the words keep clear of it too, as wide as it is or the figure's foot, whichever is wider)
+  const keyW = key === true ? KEY_W_MM : key || 0;
+  if (keyW) push(KEY_MM, Math.round(Math.min(cap, Math.max(steps.at(-1)!.w, Math.min(figW, keyW) + AIR_MM)) * 2) / 2);
   return { figW, figH, steps };
 }
 
@@ -85,7 +88,7 @@ const make = (from: Element, tag: string, cls: string): HTMLElement => { const e
 const copy = <T extends HTMLElement>(e: T): T => e.cloneNode(true) as T;
 
 /** The figure of a block (the first `figure.fig` in its top), its svg and the outline it carries, or null: a block with none, or with a figure the wrap design did not draw, is not a plate. */
-export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; aspect: number; key: boolean } | null {
+export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; aspect: number; key: boolean | number } | null {
   const top = first(kids(sec), 'top');
   const fig = top ? first(kids(top), 'fig') : undefined;
   if (!fig) return null;
@@ -93,7 +96,9 @@ export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; 
   const rows = parseWrapAttr(svg?.getAttribute('data-wrap')), vb = /^0 0 ([\d.]+) ([\d.]+)$/.exec(svg?.getAttribute('viewBox') ?? '');
   const aspect = vb ? Number(vb[1]) / Number(vb[2]) : 0;
   if (!rows || !(aspect > 0.3 && aspect < 4)) return null;
-  return { fig, rows, aspect, key: kids(fig).some((k) => has(k, 'fig-key')) };
+  // (a caption with a lens key, as wide as a key; one that is the figure's number alone, narrow)
+  const cap = first(kids(fig), 'fig-key');
+  return { fig, rows, aspect, key: !cap ? false : kids(cap).some((k) => has(k, 'fk-name')) ? true : NUM_W_MM };
 }
 
 /** A block with a figure, taken apart for its plate: kept whole so a plate can be made again for another sheet. Every piece is the section's own (a copy of it): nothing is said twice and no number
@@ -101,11 +106,13 @@ export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; 
 export interface Story {
   /** the section the block was (its copy): the pieces that go on in the columns are styled as its fragments */
   sec: HTMLElement;
-  head: HTMLElement[]; fig: HTMLElement; rows: number[]; aspect: number; key: boolean;
+  head: HTMLElement[]; fig: HTMLElement; rows: number[]; aspect: number; key: boolean | number;
   /** the block's key line, set as the plate's standfirst */
   line: HTMLElement | null;
   /** the background, a paragraph each; the empty shell a paragraph is printed in */
   paras: string[]; say: HTMLElement | null;
+  /** its first paragraph opens the notes' words (handout.ts `lead`: set with a drop cap) */
+  lead: boolean;
   /** the questions, whole */
   asks: HTMLElement[];
   /** what is on screen, the chart (or each of a slide's many pictures), then the sources: they print in the columns under the plate */
@@ -119,11 +126,13 @@ export function storyOf(sec: HTMLElement): Story | null {
   if (!f || !top) return null;
   const t = kids(top), sayEl = first(parts, 'say');
   const many = parts.filter((p) => has(p, 'pic') && has(p, 'many'));
+  const ps = sayEl ? kids(sayEl).filter((p) => !has(p, 'lbl')) : [];
   return {
     sec, fig: f.fig, rows: f.rows, aspect: f.aspect, key: f.key,
     head: t.filter((e) => has(e, 'kick') || e.tagName.toLowerCase() === 'h2'),
     line: first(t, 'line-say') ?? null,
-    paras: sayEl ? kids(sayEl).filter((p) => !has(p, 'lbl')).map((p) => p.textContent ?? '').filter((x) => x.trim()) : [],
+    paras: ps.map((p) => p.textContent ?? '').filter((x) => x.trim()),
+    lead: !!ps[0] && has(ps[0], 'lead'),
     say: sayEl ? (sayEl.cloneNode(false) as HTMLElement) : null,
     asks: parts.filter((e) => has(e, 'ask')),
     after: [...t.filter((e) => has(e, 'screen') || (has(e, 'pic') && !has(e, 'many'))), ...many, ...parts.filter((e) => has(e, 'src'))],
@@ -131,9 +140,9 @@ export function storyOf(sec: HTMLElement): Story | null {
 }
 
 /** A paragraph of the background in its shell, as the columns print one (`cont` when it goes on from a sentence the plate printed). */
-export function paraEl(s: Story, text: string, cont = false): HTMLElement {
+export function paraEl(s: Story, text: string, cont = false, lead = false): HTMLElement {
   const shell = s.say ? (s.say.cloneNode(false) as HTMLElement) : make(s.sec, 'div', 'say');
-  const p = make(s.sec, 'p', '');
+  const p = make(s.sec, 'p', lead ? 'lead' : '');
   p.textContent = text;
   shell.append(p);
   if (cont) shell.classList.add('cont');
@@ -168,10 +177,11 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
   const rest: HTMLElement[] = [];
   const say = s.say ? (s.say.cloneNode(false) as HTMLElement) : make(s.sec, 'div', 'say');
   text.append(say);
-  const p = (t: string): HTMLElement => { const e = make(s.sec, 'p', ''); e.textContent = t; return e; };
+  // (the first paragraph keeps its drop cap when it opens the notes' words, a head of it too; the rest of it, going on, has none)
+  const p = (t: string, lead = false): HTMLElement => { const e = make(s.sec, 'p', lead ? 'lead' : ''); e.textContent = t; return e; };
   let i = 0, full = false;
   for (; i < s.paras.length && !full; i++) {
-    const whole = p(s.paras[i]!);
+    const lead = s.lead && i === 0, whole = p(s.paras[i]!, lead);
     say.append(whole);
     if (!over()) continue;
     drop(whole);
@@ -179,12 +189,12 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
     const said = sentencesOf(s.paras[i]!);
     let lo = 0, hi = said.length - 1;
     while (lo < hi) {
-      const k = Math.ceil((lo + hi) / 2), head = p(said.slice(0, k).join(' '));
+      const k = Math.ceil((lo + hi) / 2), head = p(said.slice(0, k).join(' '), lead);
       say.append(head);
       if (over()) hi = k - 1; else lo = k;
       drop(head);
     }
-    if (lo > 0) { say.append(p(said.slice(0, lo).join(' '))); rest.push(paraEl(s, said.slice(lo).join(' '), true)); } else rest.push(paraEl(s, s.paras[i]!));
+    if (lo > 0) { say.append(p(said.slice(0, lo).join(' '), lead)); rest.push(paraEl(s, said.slice(lo).join(' '), true)); } else rest.push(paraEl(s, s.paras[i]!, false, lead));
     full = true;
   }
   for (; i < s.paras.length; i++) rest.push(paraEl(s, s.paras[i]!));

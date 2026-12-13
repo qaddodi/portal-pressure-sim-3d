@@ -112,18 +112,31 @@ const fontFaces = (fonts: string): string => (fonts && /^https?:\/\/[^"'()\s]+$/
  *  them out as sheets (notes-pages.ts), so the tab measures and shows exactly what prints. */
 const paper = (S: string): string => `
   ${S} { font-size: 8.8pt; line-height: 1.42; }
-  ${S} .cover { padding-bottom: 4mm; margin-bottom: 1mm; }
-  ${S} .cover h1 { font-size: 20pt; } ${S} .by { margin-top: 1.2mm; font-size: 9.5pt; }
-  ${S} .sum { margin-top: 2mm; font-size: 9pt; max-width: none; } ${S} .plan { margin-top: 3mm; gap: 2mm 10mm; font-size: 8.5pt; }
+  /* the opening, as a journal opens a feature (owner 13 Dec 2026, "Make notes better magazine like"): a heavy rule, the section line in spaced capitals, the title large in the display face,
+     the author in spaced capitals, the summary as the standfirst, then what the room will be able to do and the running order in two columns with a hairline between them */
+  ${S} .cover { padding: 2.4mm 0 4.2mm; margin-bottom: 1mm; border-top: 2pt solid var(--ink); border-bottom: .5pt solid var(--ink); }
+  ${S} .cover .eyebrow { margin: 0 0 4.6mm; font-size: 7pt; letter-spacing: .14em; color: var(--ink-2); }
+  ${S} .cover h1 { font-size: 30pt; line-height: 1.04; letter-spacing: -.014em; max-width: 160mm; }
+  ${S} .by { margin-top: 3.6mm; font-size: 7.4pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
+  ${S} .meta { margin-top: .8mm; font-size: 7.4pt; }
+  ${S} .sum { margin-top: 3.6mm; font-size: 11pt; line-height: 1.38; max-width: 150mm; color: var(--ink-2); }
+  ${S} .plan { margin-top: 4mm; padding-top: 3mm; border-top: .5pt solid var(--rule); gap: 2mm ${GAP}mm; font-size: 8.5pt; }
   ${S} .plan { grid-template-columns: 1fr 1fr; } ${S} .plan li { margin-top: .6mm; }
+  ${S} .plan > section + section { margin-left: -${GAP / 2}mm; padding-left: calc(${GAP / 2}mm - .5pt); border-left: .5pt solid var(--rule); }
+  ${S} .plan .lbl { font-size: 6.6pt; letter-spacing: .12em; }
   ${S} .slide { padding: 3.2mm 0 3mm; border-bottom-width: .5pt; }
-  ${S} h2 { font-size: 11.5pt; line-height: 1.22; } ${S} .kick { margin: 0 0 .8mm; font-size: 7.5pt; letter-spacing: .02em; }
+  ${S} h2 { font-size: 12pt; line-height: 1.2; }
+  ${S} .kick { margin: 0 0 1mm; font-size: 6.6pt; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
   ${S} h2 .hn { margin-right: 2.2mm; } ${S} .do { margin-top: 1mm; font-size: 7.8pt; }
   ${S} .screen { margin-top: 2mm; padding: 1.8mm 2.6mm; font-size: 8.2pt; line-height: 1.4; border-radius: 2mm; } ${S} .screen .rd { font-size: 7.6pt; }
   ${S} .screen .eq { font-size: 10pt; } ${S} .screen p + p { margin-top: 1mm; }
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg { margin-top: 1.6mm; }
   ${S} .fig-key { margin-top: 1mm; font-size: 7pt; gap: 1.6mm; }
   ${S} .fig-key .fk-bar { width: 22mm; height: 1.6mm; }
+  ${S} .fig-key .fk-no { margin-right: .8mm; font-weight: 600; color: var(--ink); letter-spacing: .02em; }
+  /* the notes' words open with a drop cap, three lines deep, in the display face (the first paragraph of the first block's background: handout.ts lead) */
+  ${S} .say:not(.cont) > p.lead:first-child { text-indent: 0; }
+  ${S} .say:not(.cont) > p.lead:first-child::first-letter { float: left; margin: .9mm 1.2mm 0 0; font-family: ${DISPLAY_STACK}; font-size: 31pt; line-height: .8; font-weight: 600; color: var(--ink); }
   ${S} .line-say { margin-top: 1.6mm; } ${S} .line-say p:last-child { font-size: 10pt; line-height: 1.36; }
   ${S} .slide .say { margin-top: 2mm; font-size: 8.3pt; line-height: 1.42; color: var(--ink-2); }
   /* (the type tells the line to say from the background, so neither carries a label on paper; "Ask the room" keeps its own, on two or three slides a talk) */
@@ -143,8 +156,14 @@ const SHEETS = `
 .full.paged .cols { grid-template-columns: 1fr 1fr; column-gap: ${GAP}mm; }
 .paged .col { min-width: 0; min-height: 0; overflow: hidden; }
 .paged .sheet-head, .paged .sheet-foot { display: flex; justify-content: space-between; gap: 4mm; font-size: 6.8pt; line-height: 1.3; color: var(--ink-3); }
-.paged .sheet-head { margin: 0 0 3.2mm; } .paged .sheet-foot { margin: 2.4mm 0 0; } .paged .sheet-head span, .paged .sheet-foot span { white-space: nowrap; }
-.paged .sheet-head span:first-child { overflow: hidden; text-overflow: ellipsis; } .paged .sheet-foot .n { font-variant-numeric: tabular-nums; }
+/* the running head as a journal's: the talk's title and the notes' name in spaced capitals over a hairline; the folio at the foot in the display face, over a hairline, beside the copyright line */
+.paged .sheet-head { margin: 0 0 2.6mm; padding-bottom: 1.2mm; border-bottom: .5pt solid var(--rule); font-size: 6.2pt; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.paged .sheet-foot { align-items: baseline; margin: 1.8mm 0 0; padding-top: 1.2mm; border-top: .5pt solid var(--rule); }
+.paged .sheet-head span, .paged .sheet-foot span { white-space: nowrap; }
+.paged .sheet-head span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.paged .sheet-foot .n { font-family: ${DISPLAY_STACK}; font-size: 8.4pt; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+/* a hairline down the middle of the gap between two columns that both hold words (the second column reaches into the gap by half of it and pads it back, so its measure is the first's) */
+.full.paged .col + .col:not(:empty) { margin-left: -${GAP / 2}mm; padding-left: calc(${GAP / 2}mm - .5pt); border-left: .5pt solid var(--rule); }
 .full.paged .slide.cont, .full.paged .check.cont { padding-top: 0; } .full.paged .slide.open { padding-bottom: 0; border-bottom: 0; }
 .full.paged .pic + .pic { margin-top: 1.6mm; } .full.paged .check ol + ol { margin-top: 0; } .full.paged .say.cont { margin-top: 0; }
 ${paper('.full.paged')}
@@ -153,8 +172,9 @@ ${paper('.full.paged')}
    as the figure is there, so each line stops where the figure does; the plate is the figure's height, and the block goes on in the two columns under it */
 .paged .plate-band { flex: none; } .paged .cols + .plate-band { margin-top: 1.6mm; }
 .full.paged .plate { padding-top: 4.2mm; }
-.full.paged .plate .kick { margin: 0 0 1.5mm; font-size: 6.6pt; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); }
-.full.paged .plate h2 { font-size: 17pt; line-height: 1.1; letter-spacing: -.006em; } .full.paged .plate h2 .hn { margin-right: 3mm; }
+.full.paged .plate-head::before { content: ''; display: block; width: 14mm; margin: 0 0 2.2mm; border-top: 1.6pt solid var(--ink); }
+.full.paged .plate .kick { margin: 0 0 1.6mm; }
+.full.paged .plate h2 { font-size: 18pt; line-height: 1.08; letter-spacing: -.008em; } .full.paged .plate h2 .hn { margin-right: 3mm; }
 .full.paged .plate-body { position: relative; z-index: 0; display: flow-root; min-height: var(--fh); margin: ${PLATE_GAP_MM / 2}mm 0 ${PLATE_GAP_MM / 2}mm; }
 .full.paged .plate .fig { position: absolute; z-index: -1; left: 0; top: 0; width: var(--fw); max-width: none; margin: 0; }
 .full.paged .plate .fig-key { margin-top: 1.2mm; }
@@ -352,29 +372,41 @@ export function figKeyHTML(lens: string | null | undefined): string {
   return dots ? `<p class="fig-key">${name} ${dots}</p>` : '';
 }
 
-/** The block's figure (deck/figures: drawn on this device when Print notes was pressed), with its lens key; nothing for a block that has none. */
-function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefined): string {
+/** The block's picture for the notes (deck/figures: drawn on this device when Print notes was pressed), or null for a block that has none. */
+const figureSvgOf = (b: NoteBlock, figures: ReadonlyMap<string, string> | undefined): string | null => {
   const svg = figures?.get(b.parts[0]!.id);
-  if (!svg || !svg.startsWith('<svg')) return '';
-  return `<figure class="fig"><div class="fig-pic">${svg}</div>${figKeyHTML(b.parts.at(-1)!.scene?.lens)}</figure>`;
+  return svg && svg.startsWith('<svg') ? svg : null;
+};
+/** The block's figure with its caption under it: the figure's number, as a journal numbers its figures ("Fig. 3", owner 13 Dec 2026: "Make notes better magazine like"), then its lens key;
+ *  nothing for a block that has none. */
+function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefined, no = 0): string {
+  const svg = figureSvgOf(b, figures);
+  if (!svg) return '';
+  const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '', key = figKeyHTML(b.parts.at(-1)!.scene?.lens);
+  const cap = key ? key.replace('<p class="fig-key">', `<p class="fig-key">${num}`) : num ? `<p class="fig-key">${num}</p>` : '';
+  return `<figure class="fig"><div class="fig-pic">${svg}</div>${cap}</figure>`;
 }
+
+/** What a block carries for the page as a whole: its figure's number (from 1, in the order the figures print) and whether its background opens the notes' words (`lead`: the first paragraph
+ *  of the first block that has background, set with a drop cap as a journal opens a feature). */
+interface BlockMarks { fig?: number; lead?: boolean }
 
 /** One slide of the notes (docs/approved/notes-pdf-layout.md): the small line (its part of the talk), the title with the slide's number in it, the slide's key line, what is on the
  *  slide and its chart, held together as the block's top; then the background, the question with its answer and the sources, which may flow on into the next column. Nothing that
  *  is the speaker's: no minute, no Do line, no label telling the speaker what to say. */
-function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>): string {
+function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>, o: BlockMarks = {}): string {
   const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null), kick = b.kicker ?? '';
   const pics = picturesHTML(b.parts, charts), key = keyHTML(b.parts, fpsOf, fpAt), bg = b.background.map(forLearner).filter(Boolean);
   return `<section class="slide">
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
 ${key ? `<div class="line-say"><p>${key}</p></div>` : ''}
-${figureHTML(b, figures)}
+${figureHTML(b, figures, o.fig)}
 ${screenHTML(b.parts, fpsOf, fpAt)}
 ${pics.many ? '' : pics.html}
 </div>
 ${pics.many ? pics.html : ''}
-${bg.length ? `<div class="say">${bg.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
+${bg.length ? `<div class="say">${bg.map((t, i) => `<p${o.lead && !i ? ' class="lead"' : ''}>${esc(t)}</p>`).join('')}</div>` : ''}
 ${laterOf(d, b) ? '' : b.asks.map((x) => `<div class="ask"><p class="lbl">${LEARNER.ask}</p>${askHTML(x)}</div>`).join('')}
 ${b.sources.length ? `<p class="src">${NW.sources}: ${esc(b.sources.join('; '))}</p>` : ''}
 </section>`;
@@ -393,6 +425,10 @@ export function handoutHTML(d: Deck, fps: Fp[] = [], app = '', charts?: Readonly
   const fonts = app ? `${app.replace(/[^/]*$/, '')}fonts/` : '';
   const blocks = notesOf(d, sayOf, (t, at) => plainText(t, fps[at] ?? null, fpAt));
   const later = blocks.filter((b) => laterOf(d, b) && b.asks.length);
+  // (the figures numbered in the order they print; the drop cap on the first block whose background prints)
+  let figN = 0;
+  const leadAt = blocks.findIndex((b) => b.background.map(forLearner).some(Boolean));
+  const marks: BlockMarks[] = blocks.map((b, i) => ({ fig: figureSvgOf(b, figures) ? ++figN : 0, lead: i === leadAt }));
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(d.title)} · ${LEARNER.name.toLowerCase()}</title><style>${fontFaces(fonts)}${CSS}</style></head><body><main>
 <div class="bar" id="bar" hidden><button type="button" id="print" hidden>Print or save as PDF</button> <button type="button" id="back" hidden>Back to the app</button></div>
@@ -402,7 +438,7 @@ ${d.summary ? `<p class="sum">${esc(d.summary)}</p>` : ''}
 <div class="plan">${d.objectives.length ? `<section><p class="lbl">${esc(OBJECTIVES_HEAD)}</p><ul>${d.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></section>` : ''}${
   outline.length ? `<section><p class="lbl">${esc(OUTLINE_HEAD)}</p><ol>${outline.map((k) => `<li>${esc(k)}</li>`).join('')}</ol></section>` : ''}</div>
 </header>
-${blocks.map((b) => blockHTML(d, b, fps, fpAt, charts, figures)).join('\n')}
+${blocks.map((b, i) => blockHTML(d, b, fps, fpAt, charts, figures, marks[i])).join('\n')}
 ${later.length ? `<section class="check later"><p class="lbl">${LEARNER.laterKick}</p><h2>${LEARNER.later}</h2><ol>${
   later.flatMap((b) => b.asks.map((x) => `<li><p class="from">Slide ${b.n}</p>${askHTML(x)}</li>`)).join('')}</ol></section>` : ''}
 ${d.checks.length ? `<section class="check"><p class="lbl">${LEARNER.check}</p><h2>${esc(CHECK_TITLE)}</h2><ol>${

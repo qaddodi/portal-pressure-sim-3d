@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ROWS, figureAlpha, nameRects, parseColour, parseWrapAttr, wrapAttr, wrapRows } from '../src/ui/deck/figures/wrap.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
-import { AIR_MM, KEY_MM, MAX_TEXT_MM, MIN_FIG_SHARE, MIN_TEXT_MM, TEXT_MM, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
+import { AIR_MM, KEY_MM, MAX_TEXT_MM, MIN_FIG_SHARE, MIN_TEXT_MM, NUM_W_MM, TEXT_MM, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
 import { paginate, sheetBox } from '../src/ui/deck/notes-pages.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 import { Doc, El, all, block, el } from './notes-wrap-dom.ts';
@@ -192,6 +192,39 @@ test('no story for a block with no figure, or one whose figure has no outline', 
   assert.equal(storyOf(asEl(block(d, { fig: { rows: '' } }))), null);
 });
 
+test('the drop cap stays on the opening paragraph only: beside the figure, on the head of it a column breaks, never on the rest that goes on', () => {
+  const d = new Doc(), sec = block(d, { fig: {}, say: 9 });
+  all(sec).find((e) => e.className === 'say')!.children[0]!.className = 'lead';
+  const s = storyOf(asEl(sec))!;
+  assert.equal(s.lead, true, 'the story knows its first paragraph opens the words');
+  const text = asEl(el(d, 'div', 'plate-text'));
+  const sentencesIn = (e: El): number => all(e).filter((x) => x.tagName === 'p').reduce((a, p) => a + (p.text ? p.text.split(/(?<=[.?!])\s+/).length : 0), 0);
+  const rest = fill(s, text, () => sentencesIn(text as unknown as El) > 3, dropEl) as unknown as El[];
+  const beside = all(text as unknown as El).filter((e) => e.tagName === 'p');
+  assert.deepEqual(beside.map((e) => e.className), ['lead'], 'the head beside the figure keeps it');
+  assert.ok(rest[0]!.classList.contains('cont') && rest[0]!.children[0]!.className === '', 'the rest goes on without it');
+  // (no room at all beside the figure: the whole paragraph goes on under the plate, and keeps it there)
+  const none = fill(s, asEl(el(d, 'div', 'plate-text')), () => true, dropEl) as unknown as El[];
+  assert.ok(!none[0]!.classList.contains('cont') && none[0]!.children[0]!.className === 'lead');
+  const plain = storyOf(asEl(block(d, { fig: {}, say: 3 })))!;
+  assert.equal(plain.lead, false);
+});
+
+test('a caption that is the figure\'s number alone keeps a narrow band clear under the figure; one with a lens key, a key\'s width', () => {
+  const d = new Doc(), withKey = block(d, { fig: {} }), numOnly = block(d, { fig: {} });
+  const cap = (b: El) => all(b).find((e) => e.className === 'fig-key')!;
+  cap(withKey).append(el(d, 'span', 'fk-no', 0), el(d, 'span', 'fk-name', 0));
+  cap(numOnly).append(el(d, 'span', 'fk-no', 0));
+  assert.equal(storyOf(asEl(withKey))!.key, true);
+  assert.equal(storyOf(asEl(numOnly))!.key, NUM_W_MM);
+  const rows = Array.from({ length: ROWS }, () => 0.3), room = roomOf(sheetBox('letter', false));
+  const wide = plateOf(rows, 1.25, room.w, figShare(room.h), true), narrow = plateOf(rows, 1.25, room.w, figShare(room.h), NUM_W_MM);
+  const tall = (g: typeof wide): number => g.steps.reduce((a, x) => a + x.h, 0);
+  assert.ok(Math.abs(tall(narrow) - (narrow.figH + KEY_MM)) < 0.01 && Math.abs(tall(wide) - (wide.figH + KEY_MM)) < 0.01, 'both keep a line under the figure for the caption');
+  assert.equal(wide.steps.at(-1)!.h, KEY_MM, 'a key reaches out past the figure\'s narrow foot');
+  assert.ok(narrow.steps.at(-1)!.w < wide.steps.at(-1)!.w, `the number alone keeps ${narrow.steps.at(-1)!.w} mm clear, a key ${wide.steps.at(-1)!.w} mm`);
+});
+
 function notes(d: Doc, blocks: El[]): El {
   const cover = el(d, 'header', 'cover', 160);
   const full = el(d, 'section', 'layout full', 0, cover, ...blocks, el(d, 'p', 'foot', 20));
@@ -293,6 +326,19 @@ test('the print rules of a plate: floats, not shape-outside (Safari ignores it i
   assert.ok(CSS.lastIndexOf('.full.paged .plate-text .say {') > CSS.lastIndexOf('.full.paged .slide .say {'), 'the plate\'s rules follow the paper\'s');
 });
 
+test('the magazine page (owner 13 Dec: "Make notes better magazine like"): a journal opening, a drop cap on the opening words only, numbered figures, ruled heads, folios and columns', async () => {
+  const { CSS } = await import('../src/ui/deck/handout.ts');
+  assert.match(CSS, /\.full\.paged \.cover \{[^}]*border-top: 2pt solid var\(--ink\)/, 'the opening under a heavy rule');
+  assert.match(CSS, /\.full\.paged \.cover h1 \{ font-size: 30pt;/, 'its title large');
+  assert.match(CSS, /\.full\.paged \.say:not\(\.cont\) > p\.lead:first-child::first-letter \{ float: left;/, 'the drop cap, never on a paragraph that goes on');
+  assert.match(CSS, /\.fig-key \.fk-no \{/, 'the figure\'s number in its caption');
+  assert.match(CSS, /\.paged \.sheet-head \{[^}]*border-bottom: \.5pt solid var\(--rule\)/, 'the running head over a hairline');
+  assert.match(CSS, /\.paged \.sheet-foot \.n \{ font-family: /, 'the folio in the display face');
+  assert.match(CSS, /\.full\.paged \.col \+ \.col:not\(:empty\) \{ margin-left: -([\d.]+)mm; padding-left: calc\(\1mm - \.5pt\); border-left: \.5pt solid var\(--rule\); \}/,
+    'a hairline between two columns that both hold words, the second column\'s measure kept');
+  assert.doesNotMatch(CSS, /font-weight: (700|bold)/, 'weights on the ladder');
+});
+
 test('over every talk, a block whose figure was drawn prints it where the plate looks for it: the first thing in the figure, in the top, with its outline', async () => {
   const { handoutHTML } = await import('../src/ui/deck/handout.ts');
   const { figureAsks } = await import('../src/ui/deck/figures/blocks.ts');
@@ -308,6 +354,11 @@ test('over every talk, a block whose figure was drawn prints it where the plate 
     const found = html.match(/<div class="top">[^]*?<figure class="fig"><div class="fig-pic"><svg [^>]*data-wrap="[\d.,]+"/g) ?? [];
     assert.equal(found.length, asks.length, `${d.id}: every drawn figure sits in its block's top as a figure, a picture and its svg with the outline`);
     assert.equal(new Set(html.match(/<mask id="(fm-[^"]+)"/g)).size, asks.length, `${d.id}: each figure has an id of its own on the page`);
+    const nums = [...html.matchAll(/<p class="fig-key"><b class="fk-no">Fig\. (\d+)<\/b>/g)].map((m) => Number(m[1]));
+    assert.deepEqual(nums, asks.map((_, k) => k + 1), `${d.id}: each figure numbered in its caption, in the order they print`);
+    const leads = html.match(/<div class="say"><p class="lead">/g) ?? [];
+    assert.equal(leads.length, 1, `${d.id}: one drop cap, on the first paragraph of background`);
+    assert.ok(html.indexOf('<div class="say"><p class="lead">') === html.indexOf('<div class="say">'), `${d.id}: the first background the page prints`);
     blocks += asks.length;
   }
   assert.ok(blocks > 300, `${blocks} figures over the talks`);

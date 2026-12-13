@@ -30,6 +30,17 @@ plate: geometry, markup, the fill beside the figure), `notes-pages.ts` (regions 
 - **A block with no figure is unchanged**: the two columns, the key line under the title, the chart in its column.
 - It holds on **Letter, A4 and the iPhone print dialog's sheet** (186 x 212 mm), from the sheet's own size (`roomOf`).
 
+## The magazine page (13 Dec, 11:05 AM ET: "Make notes better magazine like")
+- **The opening** is a journal's: a 2 pt rule, "Lecture notes" in spaced capitals, the title at 30 pt in the display face, the author in spaced capitals, the summary as a 11 pt standfirst,
+  then the aims and the running order in two columns with a hairline between them.
+- **One drop cap**, three lines deep in the display face, on the first paragraph of background the notes print (`lead` in `handout.ts`); never on a paragraph that goes on from a column or a plate.
+- **Figures are numbered** in the order they print: "Fig. 3" opens each figure's caption, before its lens key. A caption that is the number alone keeps only a narrow band clear (`NUM_W_MM`).
+- **Every kicker** is in small spaced capitals; a plate's kicker sits under a short heavy bar; the plate's title is 18 pt and a block's title 12 pt.
+- **Running head and folio**: the talk's title and "Lecture notes" in spaced capitals over a hairline; the page number in the display face over a hairline at the foot, beside the copyright line.
+- **A hairline between two columns** that both hold words, down the middle of the gap; the second column's measure is unchanged.
+- **No pull quotes**: a pull quote prints the slide's words twice, and the notes say each thing once (1 Dec, "NO repetitions. At all.").
+- Proven by node tests (`tests/notes-wrap.test.ts`); not yet laid out in a browser.
+
 ## Differences from the mock
 - The mock's page held one block, with the figure at 122 mm. Here a plate shares its sheet with the blocks before and after it, so the figure is about 106 mm on Letter (44% of the sheet's room, a 64 mm measure beside it).
 - The mock set the chart beside or under the figure; here the case and the chart stand beside the figure when they fit and otherwise go on in the columns under the plate, at a column's width.
