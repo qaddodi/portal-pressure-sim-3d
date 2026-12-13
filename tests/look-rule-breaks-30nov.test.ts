@@ -16,7 +16,7 @@ test('no stylesheet swaps in one millisecond: Reduce Motion cross-fades (guide s
 
 test('a note at the foot fades the credit line by opacity, never by visibility', () => {
   const s = read('src/ui/shell/shell.css');
-  const rule = s.split('\n').find((l) => l.includes('.sh-toast[data-on="true"]') && l.includes('.stage-credit'))!;
+  const rule = s.split('\n').find((l) => l.startsWith('html.thumb-ui .app .stage-credit[data-note]'))!;
   assert.match(rule, /opacity:\s*0/); assert.doesNotMatch(rule, /visibility/);
 });
 

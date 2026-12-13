@@ -1,8 +1,10 @@
+import { useRef } from 'react';
 import { useGlLoss } from './gl-loss.ts';
 import { useFileLoss } from './file-loss.ts';
 import { reloadKeepingState } from '../boot/reload.ts';
 import { FILE_LOSS, GL_LOSS } from './../ui/shell/words.ts';
 import { Button } from '../ui/surface/Button.tsx';
+import { NOTE_VARS, useReaderVars } from '../ui/shell/foot-note.ts';
 import '../ui/shell/shell.css';
 
 /**
@@ -12,6 +14,8 @@ import '../ui/shell/shell.css';
  * Always mounted, so it fades in and out on opacity (never pops).
  */
 export function ContextNote() {
+  const box = useRef<HTMLDivElement>(null);
+  useReaderVars(box, NOTE_VARS);   // (a talk's note room is written on the note, never on <html>: ui/shell/foot-note.ts)
   const state = useGlLoss((s) => s.state);
   const lost = useFileLoss((s) => s.lost);
   const filesOn = state === 'ok' && lost.length > 0;
@@ -19,7 +23,7 @@ export function ContextNote() {
   const reload = state === 'stuck' || filesOn;
   const words = state === 'stuck' ? GL_LOSS.stuck : state === 'lost' ? GL_LOSS.redrawing : lost.includes('organs') || !lost.length ? FILE_LOSS.organs : FILE_LOSS.art;
   return (
-    <div className="sh-glnote" data-glass role="status" aria-live="polite" aria-hidden={!on} inert={!on} style={{ opacity: on ? 1 : 0, pointerEvents: on ? 'auto' : 'none' }}>
+    <div ref={box} className="sh-glnote" data-glass role="status" aria-live="polite" aria-hidden={!on} inert={!on} style={{ opacity: on ? 1 : 0, pointerEvents: on ? 'auto' : 'none' }}>
       <span>{words}</span>
       {reload && <Button kind="text" onClick={() => { void reloadKeepingState(); }}>{GL_LOSS.reload}</Button>}
     </div>

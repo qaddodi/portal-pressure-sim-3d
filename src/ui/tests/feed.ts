@@ -222,7 +222,7 @@ export class SampleFeed {
     if (!need || f.clock !== 'hemo' || f.morphing || this.waiting || this.askedGen === this.gen) return;
     if (this.t.length && this.last - this.t[0]! >= need - 1) return;
     this.askedGen = this.gen;
-    void this.backfill(need).then((ok) => { if (ok) for (const w of this.wants.values()) w.landed?.(); });
+    void this.backfillRetry(need).then((ok) => { if (ok) for (const w of this.wants.values()) w.landed?.(); });
   }
 
   /** Samples (a frame's, the freewheel's) into the kept arrays, the bins and the beat clock; a sample not after the newest is skipped. */
@@ -304,6 +304,19 @@ export class SampleFeed {
   }
 
   /** The record before what is kept: the model's own history of the last `secs` seconds (the engine runs a scratch copy; null when it is not a steady state). */
+  /** `backfill`, asked again while the engine refuses it. The engine answers empty while a restored state or a morph is still being laid in, and `backfill` itself says no while another
+   *  is in flight; the one ask a pane made at that moment was then lost, and a model at rest sends no frame to ask on, so a record that began again on a paused state (a slide's state put
+   *  back by the audit's capture, a Doppler that opens on a held patient) stayed empty: "Acquiring…" for good. Asked every `everyMs` of real time, at most `tries` times, and given up
+   *  when the record began again (a new patient asks for itself). True when the record holds the past (it already did, or the backfill landed). */
+  async backfillRetry(secs: number, tries = 60, everyMs = 50): Promise<boolean> {
+    const gen = this.gen;
+    for (let i = 0; i < tries && gen === this.gen; i++) {
+      if (this.t.length && this.last - this.t[0]! >= secs - 1) return true;
+      if (await this.backfill(secs)) return true;
+      await new Promise<void>((ok) => { clock.afterReal(ok, everyMs, 'feed-past'); });
+    }
+    return false;
+  }
   async backfill(secs: number): Promise<boolean> {
     if (this.waiting || !this.offAll || this.wheel.laid) return false;   // (a strip that went on by itself keeps its beats; so does a record whose time was set part way)
     this.waiting = true;

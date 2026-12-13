@@ -30,6 +30,9 @@ export interface SlideTarget {
   chevrons: boolean;
   /** the card column slid / the instrument tucked (the phone's second view: `useUi.setDocked(true)`, the audit's `-tucked` and `-instrument` pictures); absent or false is the slide as it opens */
   dock?: boolean;
+  /** a time-lapse slide at one of its two rests: `'start'` is day 0 (the figure at the state the days begin from, the counter at its first word), `'end'` the days done; the days are never played
+   *  (decks/hp/lapse-view.ts). Absent on a slide that plays no days; a slide that plays them is refused without it (`unsupported-moving`). */
+  lapse?: 'start' | 'end';
   /** a stop that is no slide: `'title'` is the talk's first stop, `'check'` its last. Then `slide` is the same word and `beat` is 0 */
   edge?: 'title' | 'check';
 }
@@ -63,6 +66,8 @@ export interface Ticket {
   layoutKey: string;
   actualView: LookView;
   actualPreset: string;
+  /** true when the page's time was stopped at one moment for this picture (a part that never comes to rest, a moving trace): it is one frame of a thing that moves (clock.freeze, docs/snapshot.md) */
+  frozen?: boolean;
   /** a slide target: the talk, the slide id the page resolved, the stop and beat it stands on, and what its cards print (the runner keeps it in the shot's record) */
   slide?: { deck: string; slide: string; stop: number; beat: number; cards: string; step?: number };
 }
@@ -94,7 +99,11 @@ export interface SnapshotApi {
 
 export interface Facts { build: string; canvasW: number; canvasH: number; cssW: number; cssH: number; dpr: number; lite: boolean; blur: boolean; look: string; view: string; preset: string }
 export interface ClockSnap { framesDrawn: number; figureDraws: number; domFrames: number; holds: string[]; timers: number }
-export interface Stats { draws: number; phases: Record<string, number>; revision: number; busyRejects: number; clock?: ClockSnap }
+export interface Stats {
+  draws: number; phases: Record<string, number>;
+  /** the parts of the phases (laps.ts), real ms by name; absent from a host that keeps none */
+  laps?: Record<string, number>;
+  revision: number; busyRejects: number; clock?: ClockSnap }
 
 /** The page-side steps one prepare walks through, in order (coordinator.ts). Each takes a fresh `Hold` so a step that finishes late finds the request gone. */
 export const PHASES = ['reset', 'model', 'ui', 'settle', 'commit'] as const;

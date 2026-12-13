@@ -161,7 +161,7 @@ test('the pill is never wider than the screen less 16 px, on every phone, an iPa
 });
 
 test('the zoom pill and the note stand over the pill\'s slot by the one published lift', () => {
-  has(src('src/ui/shell/Shell.tsx'), 'setProperty(\'--stain-lift\', px(stain))');
+  has(src('src/ui/shell/Shell.tsx'), 'publishReaderVar(\'--stain-lift\', `${Math.round(stain)}px`)');
   for (const [f, head] of [['src/ui/css3d-over-2d.css', '.zoom-pill {'], ['src/ui/shell/shell.css', '.sh-toast {'], ['src/ui/case/guard.css', '.zoom-pill {'], ['src/ui/case/guard.css', '.sh-toast {']] as const)
     has(rule(src(f), head), '--stain-lift', f);
 });

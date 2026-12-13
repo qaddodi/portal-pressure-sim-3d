@@ -22,9 +22,12 @@ import { useUi } from '../ui-store.ts';
 import { useSettings } from '../../state/settings.ts';
 import { UI } from '../strings.generated.ts';
 import { pngWithText, asciiJson } from './png-text.ts';
+import { pictureEncoder, pageEncode } from './picture-encoder.ts';
 
 const say = (text: string, tone?: 'info' | 'bad', action?: { label: string; run: () => void }) => useShell.getState().say(text, tone, action);
 let busy = false;
+/** How long a worker that is still loading is waited for before the picture is encoded on the page instead. */
+const ENCODER_WAIT_MS = 400;
 
 /** The picture and what rides with it. Null when the page could not be drawn. */
 export interface Made { blob: Blob; name: string; link: string; /** the text the toast's Copy puts on the clipboard: what was captured, with the link */ note: string }
@@ -107,11 +110,16 @@ export function nameNow(at: Date): string {
 
 /** The whole screen as one PNG with its state inside. */
 export async function composeScreen(at: Date): Promise<Made | null> {
+  pictureEncoder.warm();   // (the encoder's worker loads while the screen is drawn)
   const d = await drawScreen(at);
   if (!d) return null;
-  const png = await new Promise<Blob | null>((ok) => d.canvas.toBlob(ok, 'image/png'));
+  // Encoded in a worker (Safari's `toBlob` holds the page's thread for a few hundred ms on a whole screen); a worker still loading is waited for, but not for long, and a picture the worker
+  // could not make is encoded on the page as it always was.
+  await Promise.race([pictureEncoder.settled(), new Promise<void>((ok) => clock.afterReal(ok, ENCODER_WAIT_MS))]);
+  const enc = pictureEncoder.encode(d.canvas, 'image/png');
+  const png = (await enc.bytes) ?? (await pageEncode(d.canvas, 'image/png'));
   if (!png) return null;
-  const bytes = pngWithText(new Uint8Array(await png.arrayBuffer()), 'portal-state', asciiJson(d.record));
+  const bytes = pngWithText(png, 'portal-state', asciiJson(d.record));
   const name = nameNow(at);
   return { blob: new Blob([bytes as BlobPart], { type: 'image/png' }), link: d.link, name, note: noteFor(d.record, d.build, d.link, name, at) };
 }

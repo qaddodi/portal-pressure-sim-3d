@@ -26,13 +26,11 @@ test('every beat is compiled once, in talk order, forward only, and each state i
   for (const s of st) assert.deepEqual(checkAny(s.target), s.target);
 });
 
-test('a moving instrument and a played time-lapse are refused from the data, with the host\'s own code', () => {
+test('a moving instrument and a played time-lapse are no longer refused: the capture takes them (a time-lapse at its two rests, an instrument with the page\'s time frozen)', () => {
   const st = compileSlideStates(decks, opts);
-  assert.equal(st[3]!.refusal?.code, 'unsupported-moving');
-  assert.equal(st[4]!.refusal?.code, 'unsupported-moving');
-  assert.equal(st[2]!.refusal, null);
-  assert.equal(st[0]!.refusal, null, 'a title stop is a still');
-  assert.equal(refusalOf({ kind: 'slide', title: 'x', beats: 1, tool: 'doppler' })?.code, 'unsupported-moving');
+  assert.ok(st.every((s) => s.refusal === null));
+  assert.equal(refusalOf({ kind: 'slide', title: 'x', beats: 1, tool: 'doppler' }), null);
+  assert.equal(refusalOf({ kind: 'slide', title: 'x', beats: 1, lapsePlays: true }), null);
 });
 
 test('a pick takes each picked slide once on its last beat; the first state of a talk is the cold one', () => {
@@ -51,7 +49,8 @@ test('the compiler and the plan agree on which pictures there are', () => {
 test('refused states become skipped rows with no request; the rest go through the host; cold is timed apart', async () => {
   const plan = planFast(decks.map((d) => ({ id: d.id, title: d.title, stops: d.stops })), null, (id) => id);
   const names = new Map<string, FastItem>(plan.map((i) => [`${i.deck}/${i.stop}/${i.beat}`, i]));
-  const st = compileSlideStates(decks, opts), asked: string[] = [];
+  // (the compiler refuses none today; the renderer's own handling of a refusal is kept and tried with two made ones)
+  const st = compileSlideStates(decks, opts).map((x) => (x.stop === 3 || x.stop === 4 ? { ...x, refusal: { code: 'unsupported-moving', note: 'made for the test' } } : x)), asked: string[] = [];
   let t = 0, draws = 0, n = 0;
   const api: FastApi = {
     async prepare(target) { asked.push(target.id); t += asked.length === 1 ? 900 : 40; draws++; return { id: target.id, revision: ++n, draw: draws, renderKey: 'r', modelKey: 'm', layoutKey: 'l', actualView: 'anatomic', actualPreset: 'healthy' } as Ticket; },
@@ -62,7 +61,7 @@ test('refused states become skipped rows with no request; the rest go through th
   });
   assert.equal(asked.length, 4, 'the two refused slides never reached the page');
   assert.equal(r.refused, 2);
-  assert.deepEqual(r.rows.filter((x) => x.status === 'skipped').map((x) => x.stop), [2, 3]);
+  assert.deepEqual(r.rows.filter((x) => x.status === 'skipped').map((x) => x.stop), [3, 4]);
   assert.equal(r.rows.filter((x) => x.status === 'taken').length, 4);
   const w = warmCold(r.rows as FastRow[], r.coldKeys);
   assert.equal(w.cold.n, 1); assert.equal(w.warm.n, 3);

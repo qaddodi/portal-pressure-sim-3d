@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
 // A worker's answer for the Lobule (cells, ink, strand lines, strand detail, a neighbour tile) used to ask the clock for a frame whatever was on screen, and an ask is for the whole 3D figure by default
 // (clock/frame.ts): during the boot build, with the body shown, each one drew the figure again for an unchanged picture, about 42 ms of GPU on an iPhone. The Lobule's `update` steps none of those parts while
@@ -31,11 +30,16 @@ test('a landed answer asks for no frame while the Lobule is not on screen, and a
   lob.hidLobule = false;
 });
 
-test('every worker answer of the Lobule asks through it: no raw clock.invalidate is left in lobule3d.ts, and the neighbour tile asks only while the view is on', () => {
-  const lob3d = readFileSync('src/scene/micro3d/lobule3d.ts', 'utf8');
-  assert.equal((lob3d.match(/clock\.invalidate\(/g) ?? []).length, 1, 'only askFrame itself');
-  for (const tag of ["'lobule-cells'", 'INK_TAG', "'strand-lines'", "'strand-detail'"]) assert.ok(lob3d.includes(`this.askFrame(${tag})`), tag);
-  assert.ok(readFileSync('src/scene/parts/build.ts', 'utf8').includes("this.lobule.onTile = () => { if (this.lobule.isVisible) clock.invalidate('lobule-field'); };"));
+test('the cell plate\'s answer and a neighbour tile\'s ask for a frame only while the Lobule is on screen', () => {
+  const hep = (lob as unknown as { hep: { onLanded: (() => void) | null } | null }).hep;
+  assert.ok(hep?.onLanded, 'the cell plate asks through the Lobule');
+  asked.length = 0;
+  scene.lobule.setVisible(false);
+  hep.onLanded!(); scene.lobule.onTile?.();
+  assert.deepEqual(asked, [], 'hidden: neither draws the figure again');
+  scene.lobule.setVisible(true);
+  hep.onLanded!(); scene.lobule.onTile?.();
+  assert.deepEqual(asked, ['lobule-cells', 'lobule-field']);
 });
 
 test('?perf names who asked for the frames and which scene systems moved, since Reset', async () => {

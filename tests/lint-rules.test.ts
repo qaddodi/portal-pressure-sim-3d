@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud } from '../scripts/lint-rules.mjs';
+import { legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits } from '../scripts/lint-rules.mjs';
 
 type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
@@ -76,6 +76,9 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['over-time-pane', 'src/ui/x.tsx',
     "import { useTrace } from './trace/store.ts'; const look = { tool: 'scope', label: 'Pressure over time' }; useTests.getState().show('scope'); const A = () => <section data-pane=\"scope\" />;",
     "const look = { tool: 'doppler', label: 'Doppler' }; const slide = { kind: 'scope', open: true }; useTests.getState().show('profile'); const A = () => <section data-pane=\"profile\" />; const mode = 'scope';"],
+  ['root-custom-property', 'src/ui/shell/x.ts',
+    "document.documentElement.style.setProperty('--card-occ', '4px'); const root = document.documentElement; root.style.setProperty(name, v); const st = document.documentElement.style; st.setProperty('--x', '1');",
+    "document.documentElement.style.setProperty('cursor', 'none'); const own = el.style; own.setProperty('--card-occ', '4px'); const box = card.querySelector('.x') as HTMLElement; box.style.setProperty('--b', '2px'); const a = { root: 1 }; a.root.style.setProperty('--y', '1');"],
   ['raw-colour', 'src/ui/bigtime/x.ts',
     "const a = '#D9731F'; const b = 'rgba(0, 0, 0, .25)'; const c = `box-shadow:0 1px 6px rgba(0,0,0,.25);background:#fff`; const d = [0xd9 / 255, 0x73 / 255, 0x1f / 255, 1];",
     "const a = pal.tok('ot-shunt'); const b = 'var(--shadow-aim)'; const c = `background:var(--surface)`; const id = '#slide-3'; const d = [x / 255, 1]; const e = 'a#b';"],
@@ -311,6 +314,40 @@ test('rating-ink: a rating below the high cut-off coloured in a status hue fails
 test('rating-ink: no stylesheet in src colours a rating below the high cut-off in a status hue (strict, no allowance)', () => {
   const walkCss = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (e.name === 'css2d' ? [] : walkCss(`${d}/${e.name}`)) : e.name.endsWith('.css') ? [`${d}/${e.name}`] : []);
   assert.deepEqual(walkCss('src').flatMap((f) => ratingInkHits(readFileSync(f, 'utf8')).map((h) => `${f}: ${h}`)), []);
+});
+
+test('root-custom-property: the looks, the boot, the screen\'s numbers and the ?safe= edges may write a custom property on <html>; no other file may (13 Dec 2026)', () => {
+  const w = "const root = document.documentElement; root.style.setProperty('--x', '1'); document.documentElement.style.setProperty('--y', '2');";
+  for (const ok of ['src/looks/looks.ts', 'src/boot/x.ts', 'src/entry.ts', 'src/ui/debug/safe-edges.ts']) assert.deepEqual(lint(ok, w), [], ok);
+  assert.deepEqual(lint('src/ui/shell/viewport-watch.ts', "const put = (k, v) => { document.documentElement.style.setProperty(k, v); };   // (the screen's own numbers)"), [], 'the one marked line stands');
+  assert.equal(lint('src/ui/cards/CardLayer.tsx', w).filter((r) => r === 'root-custom-property').length, 2);
+  assert.equal(lint('src/ui/x.ts', "function put(root: HTMLElement = document.documentElement) { root.style.setProperty('--z', '1'); }").filter((r) => r === 'root-custom-property').length, 1);
+});
+
+test('root-has: a :has() on html, body or :root fails, as the subject or as an ancestor of it; the same question asked of an element passes (13 Dec 2026)', () => {
+  const bad = [
+    'html.thumb-ui:has(.sh-toast[data-on="true"]) .stage-credit { opacity: 0; }',
+    'body:has(.pz-jump[data-open]) { overflow: hidden; }',
+    ':root:has(dialog[open]) { color-scheme: dark; }',
+    '@media (min-width: 600px) { .a, html:not([data-x]):has(.b) { top: 0; } }',
+    'html:where(:has(.x)) .y { top: 0; }',
+  ];
+  for (const css of bad) assert.equal(rootHasHits(css).length, 1, css);
+  const good = [
+    'html.thumb-ui .app .stage-credit[data-note] { opacity: 0; }',
+    '.sh-root:has(.cs-own[data-open="true"]) .zoom-pill { translate: 0 1px; }',
+    'body[data-jump] .x:has(> .y) { top: 0; }',
+    '.dock-body:has(.swipe-peer) .dock-pane.active { animation: none; }',
+    '/* html:has(.x) is how it was: */ .a { top: 0; }',
+    ':where(.app):has(.x) .y { top: 0; }',
+  ];
+  for (const css of good) assert.deepEqual(rootHasHits(css), [], css);
+  assert.equal(rootHasHits('.a { top: 0; }\n\nhtml:has(.b) { top: 0; }')[0]!.line, 3);
+});
+
+test('root-has: no stylesheet in src asks the page\'s root a :has() question (strict, no allowance)', () => {
+  const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith('.css') ? [`${d}/${e.name}`] : []));
+  for (const f of walk('src')) assert.deepEqual(rootHasHits(readFileSync(f, 'utf8')), [], f);
 });
 
 test('text-cloud: a text-shadow on the teaching card\'s words fails; elsewhere, or none, passes (owner ruling Q13, 3 Dec)', () => {

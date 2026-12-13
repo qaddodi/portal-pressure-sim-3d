@@ -2,7 +2,7 @@
 // prepare, the picture and the check after it, and the per-slide ms log in the zip. The page's side (capture-fast.ts) pulls the whole app and is not loaded here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planFast, runFast, dockItemOf, timingCsv, timingSummary, timingSummaryText, createCostMeter, COLUMNS, slideTargetOf, targetId, type FastApi, type FastDeck, type FastItem } from '../src/ui/debug/audit/capture-fast-plan.ts';
+import { planFast, runFast, dockItemOf, timingCsv, timingSummary, timingSummaryText, createCostMeter, COLUMNS, slideTargetOf, targetId, lapseStartOf, type FastApi, type FastDeck, type FastItem } from '../src/ui/debug/audit/capture-fast-plan.ts';
 import { checkAny, SAFE_ID } from '../src/debug/snapshot/targets.ts';
 import { SnapshotError, type Ticket } from '../src/debug/snapshot/types.ts';
 
@@ -204,4 +204,25 @@ test('a picture that was not taken has no follow-ups, and a follow-up that fails
   });
   assert.deepEqual(asked, ['s1b1-ascites']);
   assert.deepEqual(out.rows.map((r) => [r.id, r.status]), [['s1b0-ascites', 'skipped'], ['s1b1-ascites', 'taken'], ['s1b1-ascites-dock', 'failed']]);
+});
+
+test('a time-lapse slide is taken at day 0 and with the days done: its plain pictures are the end, one extra `-start` follows its first, and both pass the tool\'s check', () => {
+  const lapse: FastDeck[] = [{ id: 'carvedilol', title: 'Carvedilol', stops: [{ kind: 'title', title: 'title', beats: 1 }, { kind: 'slide', slideId: 'rise', title: 'The rise', beats: 2, lapse: true }, { kind: 'slide', slideId: 'plain', title: 'Plain', beats: 1 }] }];
+  const items = planFast(lapse, null, folder);
+  assert.deepEqual(items.map((i) => i.lapse), [undefined, 'end', 'end', undefined]);
+  assert.deepEqual(items.map((i) => !!lapseStartOf(i)), [false, true, false, false], 'one start a slide: after its first picture, never its second beat');
+  const start = lapseStartOf(items[1]!)!;
+  assert.equal(start.lapse, 'start');
+  assert.equal(start.base, `${items[1]!.base}-start`);
+  assert.notEqual(start.id, items[1]!.id);
+  assert.ok(SAFE_ID.test(start.id));
+  assert.equal(lapseStartOf(start), null, 'a start is not asked for a start');
+  assert.equal(lapseStartOf(dockItemOf(items[1]!, 'tucked')), null);
+  for (const it of [items[1]!, start, dockItemOf(start, 'tucked')]) { const t = slideTargetOf(it, 'light'); assert.deepEqual(checkAny(t), t); }
+  assert.equal(slideTargetOf(items[1]!, 'light').lapse, 'end');
+  assert.equal(slideTargetOf(items[3]!, 'light').lapse, undefined, 'a slide with no days has no rest to ask for');
+  // (a picked slide: its last beat only, and both rests of it)
+  const picked = planFast(lapse, new Set(['carvedilol:1']), folder);
+  assert.deepEqual(picked.map((i) => [i.beat, i.lapse, !!lapseStartOf(i)]), [[1, 'end', true]]);
+  assert.throws(() => checkAny({ ...slideTargetOf(items[1]!, 'light'), lapse: 'middle' }), /lapse is/);
 });

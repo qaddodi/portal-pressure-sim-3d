@@ -6,6 +6,7 @@ import { useActionRoom } from '../action/action-room.ts';
 import { D_SMALL, EASE_ARRIVE } from '../motion.ts';
 import { TOAST_DOWN_PX, TOAST_SIDE_PX } from '../surface/gesture.ts';
 import { Button } from '../surface/Button.tsx';
+import { TOAST_VARS, useReaderVars } from './foot-note.ts';
 
 /** How long the old words take to fade before the new ones fade in; the box then eases to the new words' width (transform only: its width is read from the ResizeObserver, never from layout). */
 export const TOAST_SWAP_MS = 120;
@@ -33,6 +34,7 @@ export function Toast() {
   }, [t?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   const label = view.label;
   const el = useRef<HTMLDivElement>(null);
+  useReaderVars(el, TOAST_VARS);   // (the card's height, the stain pill's slot and the talk's note room are written here, on the note, never on <html>: foot-note.ts)
   // the width easing: the box's last width, and whether a swap of words has just been committed; when the new words make the box another width it scales from the old width to 1 over D_SMALL
   // (scaleX on the box, the inverse on its words, button and dot so they are never stretched), instead of snapping.
   const swapped = useRef(false);

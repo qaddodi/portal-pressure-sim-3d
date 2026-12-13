@@ -1,7 +1,7 @@
-// The audit capture's picture encoder (docs/snapshot.md): the finished screen is handed to a worker as a bitmap and encoded there, so the page's thread is free for the next slide.
+// The picture encoder (docs/snapshot.md): the finished screen is handed to a worker as a bitmap and encoded there, so the page's thread is free (Settings > Capture screen, the audit capture).
 // Safari's `canvas.toBlob` does its work on the page's own thread (about 100 ms a picture on an iPhone 18 Pro, the `enc_start_ms` of his 12 Dec run: constant, 76 to 159 ms), where the page
 // waited on it before it could begin the next slide. Where the browser has no worker, no OffscreenCanvas encoder or no `createImageBitmap`, the encoder is not used and the picture is
-// encoded as before (`fallback`). Pure of the page: the worker, the bitmap and the fallback are handed in, a Node test drives it (tests/capture-encode.test.ts).
+// encoded as before (`fallback`). Pure of the page: the worker, the bitmap and the fallback are handed in, a Node test drives it (tests/picture-encode.test.ts).
 
 export interface EncodeReply { id?: number; bytes?: Uint8Array; error?: string; ready?: boolean }
 export interface EncodeWorkerLike {
@@ -29,6 +29,7 @@ export class CanvasEncoder<C> {
   /** how many pictures went to the worker and how many were encoded on the page, for the run's README */
   readonly used = { worker: 0, page: 0 };
   private readonly deps: EncoderDeps<C>;
+  private readonly waiting: (() => void)[] = [];
   constructor(deps: EncoderDeps<C>) { this.deps = deps; }
 
   /** Starts the worker (once). The first pictures taken before it says it is ready are encoded on the page, so a run never waits for it to load. */
@@ -36,19 +37,29 @@ export class CanvasEncoder<C> {
     if (this.state !== 'new') return;
     let w: EncodeWorkerLike | null = null;
     try { w = this.deps.make(); } catch { w = null; }
-    if (!w) { this.state = 'dead'; return; }
+    if (!w) { this.state = 'dead'; this.note(); return; }
     this.w = w; this.state = 'starting';
     w.onmessage = (e) => {
       const d: EncodeReply = e.data;
-      if (d.ready !== undefined) { this.state = d.ready ? 'ready' : 'dead'; if (!d.ready) this.stop(); return; }
+      if (d.ready !== undefined) { this.state = d.ready ? 'ready' : 'dead'; if (!d.ready) this.stop(); this.note(); return; }
       const ok = d.id === undefined ? undefined : this.pending.get(d.id);
       if (!ok) return;
       this.pending.delete(d.id!);
       // (a picture the worker could not encode ends its use: the next ones are made on the page)
-      if (d.error !== undefined || !d.bytes) { this.state = 'dead'; this.stop(); ok(null); return; }
+      if (d.error !== undefined || !d.bytes) { this.state = 'dead'; this.stop(); this.note(); ok(null); return; }
       ok(d.bytes);
     };
-    w.onerror = () => { this.state = 'dead'; this.stop(); };
+    w.onerror = () => { this.state = 'dead'; this.stop(); this.note(); };
+  }
+
+  private note(): void { for (const f of this.waiting.splice(0)) f(); }
+
+  /** Starts the worker if it is not, and ends once it has said it is ready or cannot be used (at once where that is already so). For a single picture, where the worker has not had a first
+   *  picture to warm on: the caller races it with a short wait so a slow worker never holds the picture back. */
+  settled(): Promise<void> {
+    this.warm();
+    if (this.state === 'ready' || this.state === 'dead') return Promise.resolve();
+    return new Promise<void>((ok) => { this.waiting.push(ok); });
   }
 
   private stop(): void {

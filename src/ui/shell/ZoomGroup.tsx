@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { UI } from '../strings.generated.ts';
 import { useShell } from './store.ts';
 import { I } from './icons.tsx';
@@ -6,17 +7,20 @@ import { refitFigure, zoomFigure } from './view-actions.ts';
 import { zoomInDisabled } from './views.ts';
 import { useCircuitTurn } from '../../scene/circuit/pref.ts';
 import { ZOOM_SINUSOID } from './words.ts';
+import { ZOOM_PILL_VARS, useReaderVars } from './foot-note.ts';
 
 const z = (id: string) => UI.zoomGroup.find((x) => x.id === id)!;
 
 /** The zoom pill, as index.html has it (#zoomPill): zoom in, zoom out, Fit, and in the Circuit view Turn upright (the 2D stylesheet shows it under `.cmap`). Zoom in is off inside the sinusoid. */
 export function ZoomGroup() {
   const view = useShell((s) => s.view);
+  const pill = useRef<HTMLDivElement>(null);
+  useReaderVars(pill, ZOOM_PILL_VARS);   // (the lifts it rides above are written on the pill itself, never on <html>: foot-note.ts)
   const upright = useCircuitTurn((s) => s.upright);
   // (in the sinusoid, Zoom out and Fit go back to the lobule: their names say where they go)
   const back = view === 'sinusoid';
   return (
-    <div className="zoom-pill float-ui stage-blocker" data-glass id="zoomPill" role="group" aria-label="Zoom">
+    <div ref={pill} className="zoom-pill float-ui stage-blocker" data-glass id="zoomPill" role="group" aria-label="Zoom">
       <button type="button" className="ib" id="zoomIn" disabled={zoomInDisabled(view)} aria-label={z('zoomIn').label ?? undefined} title={z('zoomIn').title ?? undefined} onClick={() => zoomFigure('in')}><I n="plus" /></button>
       <button type="button" className="ib" id="zoomOut" aria-label={back ? ZOOM_SINUSOID.label : z('zoomOut').label ?? undefined}
         title={back ? ZOOM_SINUSOID.out : z('zoomOut').title ?? undefined} onClick={() => zoomFigure('out')}><I n="minus" /></button>
