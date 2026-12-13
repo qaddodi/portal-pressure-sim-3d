@@ -2,7 +2,8 @@
 // from his iPhone: "didn't wrap shit ... the fade should be more spread out ... Has to be like a magazine ... Science mag is a good example"; docs/approved/notes-wrap.md).
 //
 // A block with a figure opens like a feature page in a journal: its kicker and title across the page, then the figure at the left, melted into the paper (no box: figures/wrap.ts), with the block's
-// key line and its background set down the figure's right, each line stopping where the figure does. Safari ignores `shape-outside` when it prints, so the lines are laid against the outline the
+// background set down the figure's right on the column grid (the key line across above it, notes critique 13 Dec), each line starting on column 2's edge or borrowing
+// where the drawing narrows. Safari ignores `shape-outside` when it prints, so the lines are laid against the outline the
 // notes' own way: a stack of left floats, one per band of the figure's height, each as wide as the figure is there. Plain floats print the same in Safari, Chrome and a saved PDF.
 //
 // The plate is never more than the figure's height: it holds the words that fit beside the figure (the key line, then the background sentence by sentence, then whole questions), and the rest of the
@@ -11,18 +12,27 @@
 // The words are filled by measuring in the tab (notes-pages.ts); the geometry and the markup are here, pure, and judged in node (tests/notes-wrap.test.ts).
 import { parseWrapAttr } from './figures/wrap.ts';
 
-/** The air between the figure's outline and a line of words, mm. */
-export const AIR_MM = 4;
-/** The height of one band of the outline, mm: a line of words (3.6 to 5 mm) meets two or three bands and keeps clear of the widest. */
-export const BAND_MM = 1.5;
-/** The nearest a line of words comes to the page's left edge beside the figure, mm (where the figure is narrow, the words run in over it, as in the mock). */
-export const MIN_INDENT_MM = 46;
-/** The longest a line of words may get beside the figure, mm (about 80 characters at 8.6 pt): where the figure is narrow the words come in over it, but never past this measure. */
-export const MAX_TEXT_MM = 112;
-/** The narrowest a line of words may get beside the figure, mm (about 40 characters at 8.6 pt). */
-export const MIN_TEXT_MM = 56;
-/** The measure the figure leaves beside it where it is widest, mm: it is never made wider than the page less this. */
-export const TEXT_MM = 64;
+/** The gap between the two columns, mm (notes-pages.ts GAP reads it). */
+export const COL_GAP_MM = 7;
+/** The air between what the figure draws and a line of words, mm. */
+export const AIR_MM = 5;
+/** The height of one band of the outline, mm: one line of the background (12.5 pt), so each line meets one band. */
+export const BAND_MM = 4.41;
+/** A line beside the figure starts on column 2's left edge (its home edge), or borrows to the left of it where the drawing is narrow: in whole steps of this, mm, */
+export const STEP_MM = 6;
+/** never more than this, mm, */
+export const MAX_BORROW_MM = 18;
+/** each borrow held for at least this many lines, and two neighbouring lines a step apart at most: a straight edge that opens out where the figure narrows, never a staircase
+ *  (notes design critique, 13 Dec 2026, rec 2: "almost every line beside a figure starts at a different x ... the eye has to find a new start on every line"). */
+export const HOLD_LINES = 3;
+/** How far the figure's box may reach past the home edge, mm: its fade only, never what it draws. */
+export const FADE_MM = 2;
+/** A column's width on a page `w` mm wide inside its margins, mm. */
+export const colOf = (w: number): number => (w - COL_GAP_MM) / 2;
+/** The home edge: column 2's left edge, mm from the page's left margin. */
+export const homeOf = (w: number): number => colOf(w) + COL_GAP_MM;
+/** The widest the figure's box is made: column 1, the gutter and its fade (about 98 mm on Letter). */
+export const figWMax = (w: number): number => homeOf(w) + FADE_MM;
 /** The tallest the figure is made, as a share of the sheet's room. */
 export const FIG_SHARE = 0.44;
 /** The smallest a figure is made, as a share of the height it would have on a sheet of its own: a plate goes under what a sheet already holds only when its figure can be this large, and a
@@ -58,24 +68,35 @@ export interface Plate {
 export const figShare = (room: number): number => FIG_SHARE * room;
 
 /**
- * The plate of a figure with this outline (`rows`, as a fraction of its width down its height) and this shape (`aspect`, width over height) on a page `w` mm wide, with at most `figH` mm of height
- * for the figure: the figure as large as it can be with a measure of words beside it; then, for each band down it, how far from the left a line of words may start.
+ * The plate of a figure with this outline (`rows`, how far across its width the drawing reaches, down its height) and this shape (`aspect`, width over height) on a page `w` mm wide, with at
+ * most `maxH` mm of height for the figure: the figure as large as the column grid allows (its box ends at column 2's edge, its drawing `AIR_MM` short of it); then, a line of the background a band,
+ * where a line beside it starts: on the home edge, or a whole number of steps to the left of it where the drawing is narrow, held for at least HOLD_LINES lines, a step between neighbours at most.
  */
 export function plateOf(rows: readonly number[], aspect: number, w: number, maxH: number, key: boolean | number = false): Plate {
-  const figW = Math.max(30, Math.min(w - TEXT_MM - AIR_MM, maxH * aspect));
-  const figH = figW / aspect, n = Math.max(1, Math.ceil(figH / BAND_MM - 1e-9)), steps: Step[] = [];
-  const floor = Math.min(Math.max(MIN_INDENT_MM, w - MAX_TEXT_MM), w - MIN_TEXT_MM), cap = w - MIN_TEXT_MM;
-  const push = (h: number, w1: number): void => { const last = steps.at(-1); if (last && last.w === w1) last.h += h; else steps.push({ h, w: w1 }); };
+  const home = homeOf(w), ext = Math.max(0, ...rows), most = MAX_BORROW_MM / STEP_MM;
+  const figW = Math.max(30, Math.min(figWMax(w), maxH * aspect, ext > 0 ? (home - AIR_MM) / ext : Infinity));
+  const figH = figW / aspect, n = Math.max(1, Math.ceil(figH / BAND_MM - 1e-9));
+  // (the steps a line may borrow from the home edge where the drawing ends short of it)
+  const room = (reach: number): number => Math.max(0, Math.min(most, Math.floor((home - reach - AIR_MM) / STEP_MM + 1e-9)));
+  const ks: number[] = [];
   for (let b = 0; b < n; b++) {
     const y0 = b * BAND_MM, y1 = Math.min(figH, (b + 1) * BAND_MM);
     const r0 = Math.min(rows.length - 1, Math.floor((y0 / figH) * rows.length)), r1 = Math.min(rows.length - 1, Math.max(r0, Math.ceil((y1 / figH) * rows.length) - 1));
-    // (the widest of the band's rows and the row each side of them: a line is taller than a band, and an outline's thin spike, a name standing out, is never cut across)
-    const ext = Math.max(...rows.slice(Math.max(0, r0 - 1), r1 + 2));
-    push(y1 - y0, Math.round(Math.min(cap, Math.max(floor, ext > 0 ? ext * figW + AIR_MM : 0)) * 2) / 2);
+    // (the widest of the band's rows and the row each side of them: a name standing out of the outline is never cut across)
+    ks.push(room(Math.max(...rows.slice(Math.max(0, r0 - 1), r1 + 2)) * figW));
   }
-  // (the caption under the figure, its number and lens key (`key`: true, or the caption's width in mm): the words keep clear of it too, as wide as it is or the figure's foot, whichever is wider)
+  // (the caption under the figure, its number and lens key (`key`: true, or the caption's width in mm), is kept clear too)
   const keyW = key === true ? KEY_W_MM : key || 0;
-  if (keyW) push(KEY_MM, Math.round(Math.min(cap, Math.max(steps.at(-1)!.w, Math.min(figW, keyW) + AIR_MM)) * 2) / 2);
+  if (keyW) ks.push(room(Math.min(figW, keyW)));
+  // (held: the lines go in runs of HOLD_LINES, each run taking the least borrow in it; then a step at most between neighbouring runs, by taking less, never more)
+  const runs: number[] = [];
+  for (let g = 0; g < ks.length; g += HOLD_LINES) runs.push(Math.min(...ks.slice(g, g + HOLD_LINES)));
+  for (let i = 1; i < runs.length; i++) runs[i] = Math.min(runs[i]!, runs[i - 1]! + 1);
+  for (let i = runs.length - 2; i >= 0; i--) runs[i] = Math.min(runs[i]!, runs[i + 1]! + 1);
+  ks.forEach((_, i) => { ks[i] = runs[Math.floor(i / HOLD_LINES)]!; });
+  const steps: Step[] = [];
+  const push = (h: number, w1: number): void => { const last = steps.at(-1); if (last && last.w === w1) last.h += h; else steps.push({ h, w: w1 }); };
+  ks.forEach((k, i) => push(i < n ? Math.min(figH, (i + 1) * BAND_MM) - i * BAND_MM : KEY_MM, Math.round((home - k * STEP_MM) * 100) / 100));
   return { figW, figH, steps };
 }
 
@@ -152,15 +173,15 @@ export function paraEl(s: Story, text: string, cont = false, lead = false): HTML
 }
 
 /** The plate's elements for a story at a figure size: the section (`slide plate`), its head (the kicker and title across), its body (the figure at the left, out of the flow and behind the
- *  words, as tall as `--fh`), and the words' box beside it with the floats in it and the key line after them. The background and the questions are added by the one who measures (fill). */
+ *  words, as tall as `--fh`), and the words' box beside it with the floats in it (the key line goes in the head, across). The background and the questions are added by the one who measures (fill). */
 export function plateEls(s: Story, g: Plate): { plate: HTMLElement; head: HTMLElement; body: HTMLElement; text: HTMLElement } {
   const plate = make(s.sec, 'section', `${s.sec.className} plate`), head = make(s.sec, 'div', 'plate-head');
-  head.append(...s.head.map(copy));
+  // (the key line across, under the title, before the figure: it never wraps round it, rec 2)
+  head.append(...s.head.map(copy), ...(s.line ? [copy(s.line)] : []));
   const body = make(s.sec, 'div', 'plate-body'), text = make(s.sec, 'div', 'plate-text');
   body.style.setProperty('--fw', `${g.figW.toFixed(2)}mm`);
   body.style.setProperty('--fh', `${g.steps.reduce((a, x) => a + x.h, 0).toFixed(2)}mm`);
   for (const st of g.steps) { const sp = make(s.sec, 'div', 'plate-sp'); sp.style.setProperty('width', `${st.w}mm`); sp.style.setProperty('height', `${st.h.toFixed(2)}mm`); text.append(sp); }
-  if (s.line) text.append(copy(s.line));
   body.append(copy(s.fig), text);
   plate.append(head, body);
   return { plate, head, body, text };

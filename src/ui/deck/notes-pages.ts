@@ -15,7 +15,9 @@
 
 import { CREDIT } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
-import { AIR_MM, COVER_FIG_SHARE, FIG_STEPS, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM, TEXT_MM, figShare, fill, plateEls, plateOf, roomOf, sentencesOf, storyOf, type Story } from './notes-wrap.ts';
+import {
+  COL_GAP_MM, COVER_FIG_SHARE, FIG_STEPS, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM, figWMax, figShare, fill, plateEls, plateOf, roomOf, sentencesOf, storyOf, type Story,
+} from './notes-wrap.ts';
 
 export type Paper = 'letter' | 'a4';
 /** The two papers, mm. */
@@ -25,7 +27,7 @@ export const MARGINS = [13, 13, 14] as const;
 /** A sheet is this much shorter than its paper, mm, so a rounding in the browser never spills a sheet onto a page of its own. */
 export const SPARE = 0.6;
 /** The full notes' two columns: the space between them, mm. */
-export const GAP = 7;
+export const GAP = COL_GAP_MM;
 /** A sheet where the print dialog sets the page (iOS, iPadOS), mm: inside the smallest page area known, 216 mm high and 197 mm wide (A4 less a quarter inch a side). */
 export const DIALOG_SHEET = { w: 186, h: 212, pad: 2 } as const;
 
@@ -373,7 +375,7 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
       return null;
     };
     const page = roomOf(o.box), avail = room();
-    const want = Math.min(figShare(page.h), (page.w - TEXT_MM - AIR_MM) / s.aspect);
+    const want = Math.min(figShare(page.h), figWMax(page.w) / s.aspect);
     // (the head first, alone, to know what height is left for the figure)
     const trial = plateEls(s, plateOf(s.rows, s.aspect, page.w, want, s.key));
     b.append(trial.plate);

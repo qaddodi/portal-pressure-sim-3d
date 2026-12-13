@@ -18,8 +18,9 @@ const DRAWN = 17;
 /** The wash around what is drawn (fraction of the grid's width, kept past the drawn pixels, then the soft fall) and the feather at the picture's own edge (fraction of its shorter side).
  *  (owner, 13 Dec 2026, on the first build: "the fade should be more spread out"; at 0.04 and 0.09 an organ cut by the crop ended in a near-straight edge, so both falls are about twice as long) */
 const KEEP = 0.025, FALL = 0.075, FEATHER = 0.2;
-/** Where the outline is read: the alpha above this is the figure. Under it the figure is a faint wash that the words may run over (the mocks: words over alpha up to about 0.15 stay legible). */
-export const EDGE = 0.18;
+/** Where the outline is read: the alpha above this is what is drawn (and the little kept round it). The fade lives in the air between it and the words, never in the outline (notes critique,
+ *  13 Dec 2026, rec 2: read at 0.18, far out in the fade, every line beside a figure started at a different place). */
+export const EDGE = 0.6;
 
 export type Rgb = readonly [number, number, number];
 export interface Pixels { data: ArrayLike<number>; w: number; h: number }

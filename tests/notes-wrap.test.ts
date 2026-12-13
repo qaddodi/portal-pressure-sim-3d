@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ROWS, figureAlpha, nameRects, parseColour, parseWrapAttr, wrapAttr, wrapRows } from '../src/ui/deck/figures/wrap.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
-import { AIR_MM, COVER_FIG_SHARE, KEY_MM, MAX_TEXT_MM, MIN_FIG_SHARE, MIN_TEXT_MM, NUM_W_MM, TEXT_MM, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
+import { AIR_MM, BAND_MM, COVER_FIG_SHARE, HOLD_LINES, KEY_MM, MAX_BORROW_MM, MIN_FIG_SHARE, NUM_W_MM, STEP_MM, colOf, figWMax, homeOf, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
 import { paginate, sheetBox } from '../src/ui/deck/notes-pages.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 import { Doc, El, all, block, el } from './notes-wrap-dom.ts';
@@ -109,39 +109,46 @@ const hexagon = Array.from({ length: ROWS }, (_, r) => Math.round((0.55 + 0.38 *
 const PROFILES: [string, number[]][] = [['even', Array.from({ length: ROWS }, () => 0.9)], ['hexagon', hexagon], ['spike', Array.from({ length: ROWS }, (_, r) => (r === 20 ? 1 : 0.6))],
   ['full', Array.from({ length: ROWS }, () => 1)]];
 
-test('on every paper the figure leaves a measure of words beside it, never narrower than a line or longer than a journal\'s, and no line meets the figure, whatever the outline and the shape', () => {
+test('on every paper the figure sits on the column grid: its box ends at column 2\'s edge plus its fade, its drawing short of the words, and the words keep a column\'s measure', () => {
   for (const [name, box] of BOXES) {
-    const room = roomOf(box);
+    const room = roomOf(box), home = homeOf(room.w), col = colOf(room.w);
     for (const aspect of [0.85, 1.25, 1.9]) for (const [pn, rows] of PROFILES) for (const key of [false, true]) {
       const g = plateOf(rows, aspect, room.w, figShare(room.h), key), tag = `${name} ${aspect} ${pn}${key ? ' key' : ''}`;
-      assert.ok(g.figW + TEXT_MM + AIR_MM <= room.w + 1e-6, `${tag}: a measure beside the figure (${g.figW.toFixed(1)} of ${room.w})`);
+      assert.ok(g.figW <= figWMax(room.w) + 1e-6, `${tag}: the box ends at column 2's edge and its fade (${g.figW.toFixed(1)} mm)`);
+      assert.ok(Math.max(...rows) * g.figW + AIR_MM <= home + 1e-6, `${tag}: the drawing ends ${AIR_MM} mm short of the home edge`);
       assert.ok(g.figH <= figShare(room.h) + 1e-6, `${tag}: no taller than its share of the sheet`);
       assert.ok(Math.abs(g.figW / g.figH - aspect) < 1e-9, `${tag}: its own shape`);
-      assert.ok(Math.abs(g.steps.reduce((a, s) => a + s.h, 0) - g.figH - (key ? KEY_MM : 0)) < 1e-6, `${tag}: the floats cover the figure (and its key), no more`);
+      assert.ok(Math.abs(g.steps.reduce((a, s) => a + s.h, 0) - g.figH - (key ? KEY_MM : 0)) < 1e-6, `${tag}: the floats cover the figure (and its caption), no more`);
       for (const s of g.steps) {
-        assert.ok(room.w - s.w >= MIN_TEXT_MM - 1e-6, `${tag}: a line is ${room.w - s.w} mm`);
-        assert.ok(room.w - s.w <= MAX_TEXT_MM + 1e-6, `${tag}: a line is ${room.w - s.w} mm, past the measure`);
+        assert.ok(s.w <= home + 1e-6, `${tag}: a line never starts right of the home edge (${s.w} of ${home})`);
+        assert.ok(home - s.w <= MAX_BORROW_MM + 1e-6, `${tag}: it borrows at most ${MAX_BORROW_MM} mm`);
+        assert.ok(Math.abs(((home - s.w) / STEP_MM) - Math.round((home - s.w) / STEP_MM)) < 1e-6, `${tag}: in whole steps`);
+        assert.ok(room.w - s.w >= col - 1e-6, `${tag}: a line is never shorter than a column's`);
       }
+      // (no line meets the drawing: where a line borrows, the drawing ends AIR_MM short of it)
       let y = 0;
       for (const s of g.steps) {
-        if (y >= g.figH - 1e-9) break;
-        const r0 = Math.floor((y / g.figH) * ROWS), r1 = Math.min(ROWS - 1, Math.ceil((Math.min(g.figH, y + s.h) / g.figH) * ROWS) - 1);
-        const need = Math.min(room.w - MIN_TEXT_MM, Math.max(...rows.slice(r0, r1 + 1)) * g.figW + AIR_MM);
-        assert.ok(s.w + 0.5 + 1e-6 >= need, `${tag}: at ${y.toFixed(1)} mm the float is ${s.w}, the figure ends at ${need.toFixed(1)}`);
+        const top = Math.min(y, g.figH), bot = Math.min(g.figH, y + s.h);
+        if (bot > top) {
+          const r0 = Math.floor((top / g.figH) * ROWS), r1 = Math.min(ROWS - 1, Math.ceil((bot / g.figH) * ROWS) - 1);
+          assert.ok(Math.max(...rows.slice(r0, r1 + 1)) * g.figW + AIR_MM <= s.w + 1e-6, `${tag}: at ${y.toFixed(1)} mm a line starts at ${s.w}, past the drawing`);
+        }
         y += s.h;
       }
     }
   }
 });
 
-test('the hexagon is followed: its lines start at different places down the figure, widest at the middle; a flat outline is one step', () => {
-  const room = roomOf(sheetBox('letter', false));
+test('the home edge holds: a borrow lasts at least three lines, two neighbouring lines a step apart at most; the hexagon opens out at its narrow top and foot only', () => {
+  const room = roomOf(sheetBox('letter', false)), home = homeOf(room.w);
   const hex = plateOf(hexagon, 1.0, room.w, figShare(room.h)), flat = plateOf(PROFILES[0]![1], 1.0, room.w, figShare(room.h));
-  assert.ok(hex.steps.length >= 6, `${hex.steps.length} steps`);
-  const widest = Math.max(...hex.steps.map((s) => s.w)), mid = hex.steps[Math.floor(hex.steps.length / 2)]!;
-  assert.ok(mid.w >= widest - 3, 'widest at the middle');
-  assert.ok(hex.steps[0]!.w < widest - 8, 'and starting nearer the page edge at the top');
+  const lines = hex.steps.flatMap((s) => Array.from({ length: Math.max(1, Math.round(s.h / BAND_MM)) }, () => s.w));
+  for (let i = 1; i < lines.length; i++) assert.ok(Math.abs(lines[i]! - lines[i - 1]!) <= STEP_MM + 1e-6, `line ${i}: a step at most`);
+  for (const s of hex.steps.slice(0, -1)) assert.ok(s.h >= HOLD_LINES * BAND_MM - 1e-6, `a borrow held ${s.h.toFixed(1)} mm`);
+  assert.equal(Math.max(...hex.steps.map((s) => s.w)), home, 'on the home edge where the drawing is widest');
+  assert.ok(hex.steps[0]!.w < home, 'and opening out at its narrow top');
   assert.equal(flat.steps.length, 1);
+  assert.equal(flat.steps[0]!.w, home, 'a flat outline: one straight edge');
 });
 
 // ---- the plate of a block, and the sheets ----
@@ -149,7 +156,7 @@ const letter = roomOf(sheetBox('letter', false));
 const asEl = (e: El): HTMLElement => e as unknown as HTMLElement;
 const dropEl = (e: HTMLElement): void => (e as unknown as El).remove();
 
-test('a block with a wrap figure is a story: its plate has the title across, the figure at the left and the key line beside it after the floats; the rest waits for the columns', () => {
+test('a block with a wrap figure is a story: its plate has the title and key line across, the figure at the left and the floats beside it; the rest waits for the columns', () => {
   const d = new Doc(), sec = block(d, { fig: {}, say: 6 });
   const s = storyOf(asEl(sec.cloneNode(true)))!;
   assert.ok(s, 'a story');
@@ -158,13 +165,13 @@ test('a block with a wrap figure is a story: its plate has the title across, the
   assert.equal(s.asks.length, 1);
   const { plate, head, body, text } = plateEls(s, plateOf(s.rows, s.aspect, letter.w, figShare(letter.h), s.key)) as unknown as Record<string, El>;
   assert.ok(plate!.classList.contains('plate') && plate!.classList.contains('slide'));
-  assert.deepEqual(head!.children.map((c) => c.className || c.tagName), ['kick', 'h2']);
+  assert.deepEqual(head!.children.map((c) => c.className || c.tagName), ['kick', 'h2', 'line-say'], 'the key line across, under the title');
   assert.match(body!.vars['--fw']!, /mm$/); assert.match(body!.vars['--fh']!, /mm$/);
   assert.ok(body!.children[0]!.classList.contains('fig'));
   const kinds = text!.children.map((c) => c.className.split(' ')[0]);
   const sp = kinds.filter((k) => k === 'plate-sp').length;
   assert.ok(sp >= 1 && kinds.slice(0, sp).every((k) => k === 'plate-sp'), 'the floats come first, so every line meets them');
-  assert.deepEqual(kinds.slice(sp), ['line-say']);
+  assert.deepEqual(kinds.slice(sp), [], 'nothing beside the figure until the words are filled');
 });
 
 test('the words beside the figure are filled sentence by sentence while they fit, then whole questions, the case, the chart; the rest goes on in order, the broken paragraph first and marked as going on', () => {
@@ -221,7 +228,6 @@ test('a caption that is the figure\'s number alone keeps a narrow band clear und
   const wide = plateOf(rows, 1.25, room.w, figShare(room.h), true), narrow = plateOf(rows, 1.25, room.w, figShare(room.h), NUM_W_MM);
   const tall = (g: typeof wide): number => g.steps.reduce((a, x) => a + x.h, 0);
   assert.ok(Math.abs(tall(narrow) - (narrow.figH + KEY_MM)) < 0.01 && Math.abs(tall(wide) - (wide.figH + KEY_MM)) < 0.01, 'both keep a line under the figure for the caption');
-  assert.equal(wide.steps.at(-1)!.h, KEY_MM, 'a key reaches out past the figure\'s narrow foot');
   assert.ok(narrow.steps.at(-1)!.w < wide.steps.at(-1)!.w, `the number alone keeps ${narrow.steps.at(-1)!.w} mm clear, a key ${wide.steps.at(-1)!.w} mm`);
 });
 
@@ -275,7 +281,7 @@ test('a plate under a sheet\'s columns closes them balanced: the region above it
 
 test('a figure is made smaller, never under its least share, when that keeps its whole block on the sheet; one that cannot be kept keeps its full size', () => {
   const box = sheetBox('letter', true), room = roomOf(box);
-  const want = Math.min(figShare(room.h), (room.w - TEXT_MM - AIR_MM) / 1.25), fullW = want * 1.25;
+  const want = Math.min(figShare(room.h), figWMax(room.w) / 1.25), fullW = want * 1.25;
   const lay = (picH: number) => {
     const d = new Doc(), full = notes(d, [block(d, { fig: {}, say: 1, picH })]);
     full.children.shift();   // (no cover: the plate opens a sheet of its own)
@@ -319,9 +325,9 @@ test('a question never breaks from its answer between columns', () => {
 });
 
 test('under a tall opening on page 1 the first figure is made smaller, down to its cover share, rather than print in a column; page 1 is never the cover alone', () => {
-  const box = sheetBox('letter', true), room = roomOf(box), fullW = Math.min(figShare(room.h), (room.w - TEXT_MM - AIR_MM) / 1.25) * 1.25;
+  const box = sheetBox('letter', true), room = roomOf(box), fullW = Math.min(figShare(room.h), figWMax(room.w) / 1.25) * 1.25;
   const d = new Doc(), full = notes(d, [block(d, { fig: {}, say: 3 })]);
-  full.children[0]!.h = 660;   // (the journal opening on the iPhone dialog's sheet: no room for the figure at its least share)
+  full.children[0]!.h = 600;   // (the journal opening on the iPhone dialog's sheet: no room for the figure at its least share)
   paginate(d as unknown as Document, asEl(full), { box });
   const body = all(full).find((e) => e.className === 'plate-body');
   assert.ok(body, 'the block is a plate, not a figure in a column');

@@ -186,8 +186,9 @@ ${paper('.full.paged')}
 .full.paged .plate .fig { position: absolute; z-index: -1; left: 0; top: 0; width: var(--fw); max-width: none; margin: 0; }
 .full.paged .plate .fig-key { margin-top: 1.2mm; }
 .full.paged .plate-sp { float: left; clear: left; }
-.full.paged .plate-text .line-say { margin: 0 0 2.6mm; }
-.full.paged .plate-text .line-say p:last-child { font-size: 10.5pt; line-height: 1.34; letter-spacing: -.002em; }
+/* the key line across under the title, never round the figure (notes critique 13 Dec, rec 2) */
+.full.paged .plate-head .line-say { margin: 2.6mm 0 0; max-width: 150mm; }
+.full.paged .plate-head .line-say p:last-child { font-size: 10.4pt; line-height: 1.35; letter-spacing: -.004em; }
 .full.paged .plate-text .say { margin-top: 0; font-size: 8.6pt; line-height: 1.46; }
 .full.paged .plate-text .ask { margin-top: 2.6mm; }
 /* beside the figure the opening letter is a raised initial, not a drop: a float there cannot rise above the floats that trace the figure, so a drop cap sent the whole paragraph under the figure
@@ -197,7 +198,9 @@ ${paper('.full.paged')}
    the chart at a column's width (--col, set by notes-pages.ts) */
 .full.paged .plate-text > :is(.screen, .pic) { display: flow-root; } .full.paged .plate-text > .pic { width: var(--col); max-width: none; margin-left: auto; }
 /* the words set as a journal sets them: hyphenated, with a paragraph told by its indent, not a gap (a paragraph that goes on from the column or plate before is not indented) */
-.full.paged :is(.say, .ask, .line-say) { -webkit-hyphens: auto; hyphens: auto; text-wrap: pretty; }
+.full.paged :is(.say, .ask) { -webkit-hyphens: auto; hyphens: auto; text-wrap: pretty; }
+/* (a key line, set large, is never hyphenated, and its lines are balanced: rec 12) */
+.full.paged .line-say { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
 .full.paged .say p + p, .full.paged .say + .say:not(.cont) p:first-child { margin-top: 0; text-indent: 1.2em; } .full.paged .slide .say + .say { margin-top: 0; }
 @media screen {
   body.sheets main { max-width: none; }
