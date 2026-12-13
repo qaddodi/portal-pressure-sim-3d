@@ -30,7 +30,7 @@ export function evRunFor(k: string, spec: Pick<EvSpec, 'lines'>): EvRun {
 }
 
 /** The procedure has changed the patient: the run starts at this moment and takes each frame of the live model after it. Does nothing twice for a run already going. */
-export function startEvRun(k: string, spec: EvSpec, settled: Fp | null, params: unknown, src: FrameSource): void {
+export function startEvRun(k: string, spec: EvSpec, settled: Fp | null | (() => Fp | null), params: unknown, src: FrameSource): void {
   const r = evRunFor(k, spec);
   stopFeed();
   src.run();   // (before the change's moment is read: the seconds the graph counts are the model's own, so the model must be running)

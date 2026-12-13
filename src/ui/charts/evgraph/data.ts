@@ -31,8 +31,9 @@ export function feedRun(run: EvRun, spec: EvSpec, t: number, fp: Fp, settled: Fp
   return t >= EVENT_S;
 }
 
-/** A poll of the live engine for the graph: remember the model's clock at the change, give each frame to the run. `settled`: the slide's own state, read at the end. */
-export function evFeeder(run: EvRun, spec: EvSpec, settled: Fp | null, params: unknown = null) {
+/** A poll of the live engine for the graph: remember the model's clock at the change, give each frame to the run. `settled`: the state the line ends on, read at the end;
+ *  a function is asked at each frame, so a state worked out after the change (the second engine's, proc-after.ts) is taken as soon as it is in. */
+export function evFeeder(run: EvRun, spec: EvSpec, settled: Fp | null | (() => Fp | null), params: unknown = null) {
   let m0: number | null = null;
   return {
     /** The change has happened now (the engine's clock at that moment). */
@@ -40,7 +41,7 @@ export function evFeeder(run: EvRun, spec: EvSpec, settled: Fp | null, params: u
     /** One polled frame; true when the graph's seconds have run. */
     frame(fr: EngineFrame): boolean {
       if (m0 == null || !fr?.metrics || !Number.isFinite(fr.t)) return false;
-      return feedRun(run, spec, fr.t - m0, liveFp(fr, params), settled);
+      return feedRun(run, spec, fr.t - m0, liveFp(fr, params), typeof settled === 'function' ? settled() : settled);
     },
   };
 }
