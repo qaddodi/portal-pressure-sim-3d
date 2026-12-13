@@ -136,6 +136,12 @@ export function fitTitles(root: HTMLElement | null, ratio: number, narrow = fals
 type Anchor = 'foot' | 'mid' | 'top';
 const ORIGIN: Record<Anchor, string> = { foot: '50% 100%', mid: '50% 50%', top: '50% 0%' };
 
+/** What a card built out of sight (entry phase `pre`) wears in place of the names the page's queries and styles look for.
+ *  Spread over the card's own attributes, so the card on screen is written exactly as it always was. */
+const PRE_POS = { className: 'dk-pre' };
+const PRE_PLATE = { className: 'dk-pre-plate', 'data-phase': undefined };
+const PRE_CARD = (surface: string) => ({ className: `dk-pre-card ${surface}`, 'data-card': undefined, 'data-phase': undefined });
+
 /** One card: placed by transform, sized exactly to its content with a glide, invisible until its words are laid out, then it rises in. */
 export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children, label, pointer, overflow, extra, onTap, visual, go = true, data = false, fresh = false, zoomable = false, swap = false, tuck = false, lift, vars, remeasure, paged = false }: Props) {
   const vp = useUi((s) => s.vp);
@@ -157,6 +163,10 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   const box = useRef(BOX_START);                    // the card's lock (box-lock.ts): its height is decided before it shows and stands until a new key, width, step or viewport
   const now = useRef({ landed: false, live: false, out: false, overflow: false, r: 0, rr: '', anchor: 'top' as Anchor });   // (what the measuring callback, made once, needs to know of the latest render)
   const out = entry.phase === 'out';
+  // A card of the next slide built out of sight (CardLayer, next-cards.ts) is no card on screen.
+  // It has none of the names the page's queries and styles look for (`dk-pos`, `dk-plate`, `dk-card`, `data-card`, `data-phase`),
+  // so no measure, glide, zoom, swipe or check ever meets it. Its names come with the commit that makes it `in`, which also runs its effects for the first time.
+  const pre = entry.phase === 'pre';
   const ready = rect.h > 0;
   // A phone's (and an upright tablet's) words card stands on the screen's foot: its BOTTOM edge is the fixed one (the card hangs from the foot: deck-ui.css `[data-anchor]`), and a card the plan
   // centres (the quick check, a case, a panel) keeps its MIDDLE, so a card that grows
@@ -391,12 +401,14 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   const alone = centredKind(entry.id);
   const surface = alone === 'panel' ? `pz-panel${extra ? ` ${extra}` : ''}` : alone === 'case' ? 'pz-case on' : entry.id === 'ladder' ? `pz-data${extra ? ` ${extra}` : ''}` : `pz-shade pz-card${stackCls}`;
   return (
-    <div className="dk-pos" data-anchor={anchor !== 'top' ? anchor : undefined} data-live={live && !out} data-centred={alone || undefined} data-slot={data ? 'data' : 'words'} data-rect-h={Math.round(rect.h)} data-tucked={tuck || undefined} style={{ ...vars, width: rect.w, transform: `translate3d(${snapPx(rect.x)}px, ${snapPx(anchor === 'foot' ? rect.y + rect.h : anchor === 'mid' ? rect.y + rect.h / 2 : rect.y)}px, 0)`, ...(tuck ? { translate: `0 ${snapPx(-closedPx(rect.h))}px` } : lift ? { translate: `0 ${snapPx(-lift)}px` } : null), ...(swap && !reduced() ? { transition: `transform ${IN_MS}ms ${RAIL_CSS} ${OUT_DONE}ms` } : null) }}>
-      <div ref={plateRef} className="dk-plate" data-phase={phase} style={{ height: ready ? (animH ?? hOn) : undefined, ...(bottomR != null ? { borderRadius: round(r) } : null) }} aria-hidden="true" />
+    <div className="dk-pos" {...(pre ? PRE_POS : null)} data-anchor={anchor !== 'top' ? anchor : undefined} data-live={live && !out} data-centred={alone || undefined} data-slot={data ? 'data' : 'words'} data-rect-h={Math.round(rect.h)} data-tucked={tuck || undefined} style={{ ...vars, width: rect.w, transform: `translate3d(${snapPx(rect.x)}px, ${snapPx(anchor === 'foot' ? rect.y + rect.h : anchor === 'mid' ? rect.y + rect.h / 2 : rect.y)}px, 0)`, ...(tuck ? { translate: `0 ${snapPx(-closedPx(rect.h))}px` } : lift ? { translate: `0 ${snapPx(-lift)}px` } : null), ...(swap && !reduced() ? { transition: `transform ${IN_MS}ms ${RAIL_CSS} ${OUT_DONE}ms` } : null) }}>
+      <div ref={plateRef} className="dk-plate" data-phase={phase} {...(pre ? PRE_PLATE : null)}
+        style={{ height: ready ? (animH ?? hOn) : undefined, ...(bottomR != null ? { borderRadius: round(r) } : null) }} aria-hidden="true" />
       {/* the glide's windows (card-window.ts): plain boxes at rest (no clip, no transform), so the card inside lays out and paints as it did without them */}
       <div ref={winA} className="dk-win" style={anchor === 'mid' && ready ? { top: -(animH ?? hOn) / 2 } : undefined}><div ref={winB} className="dk-win-b"><div ref={winC} className="dk-win-c">
       <div ref={cardRef} data-glass className={`dk-card ${surface}`} data-card={entry.id} data-phase={phase} data-overflow={overflow || undefined}
-        role="group" aria-label={label} onClick={onTap && emptyOnly(onTap)} data-zoomable={zoomable || undefined} data-visual={entry.id === 'title' ? 'outline' : entry.id === 'check' ? 'check' : entry.id === 'visual' ? visual || 'table' : undefined} style={{ ...({ '--cred-row': `${CRED_ROW}px` } as CSSProperties), height: ready ? (animH ?? hOn) : undefined, ...(bottomR != null ? { borderRadius: round(r) } : null) }} {...pointer}>
+        role="group" aria-label={label} onClick={onTap && emptyOnly(onTap)} data-zoomable={zoomable || undefined} data-visual={entry.id === 'title' ? 'outline' : entry.id === 'check' ? 'check' : entry.id === 'visual' ? visual || 'table' : undefined} style={{ ...({ '--cred-row': `${CRED_ROW}px` } as CSSProperties), height: ready ? (animH ?? hOn) : undefined, ...(bottomR != null ? { borderRadius: round(r) } : null) }} {...pointer}
+        {...(pre ? PRE_CARD(surface) : null)}>
         <div ref={innerRef} className={entry.id === 'ladder' || alone ? 'dk-in' : 'dk-in pz-text'} style={tuck ? { opacity: 0 } : undefined}>{children}</div>
         {/* 2D's handle in the data card's foot (a touch screen, both cards up): a push up on the card puts it away. Every data card has it (the summary table's too: it docks the same way) */}
         {/* An iPhone's credit: one line in the foot of the words card, in the same place on every slide, never over its words (2D `.pz-cred`; the foot's padding and the pill's place leave its row, plan.ts CRED_ROW) */}

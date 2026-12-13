@@ -3,7 +3,8 @@
 
 import type { CardId } from '../layout/plan.ts';
 
-export interface Entry { key: string; id: CardId; phase: 'in' | 'out' }
+/** `pre`: a card of the NEXT slide, built out of sight while this one is read (CardLayer, next-cards.ts): it is no card on screen, answers no query for one, and becomes `in` when its slide comes. */
+export interface Entry { key: string; id: CardId; phase: 'in' | 'out' | 'pre' }
 export interface Wanted { key: string; id: CardId }
 
 export const EXIT_MS = 220;
@@ -20,6 +21,14 @@ export function reconcile(entries: Entry[], wanted: Wanted | null): Entry[] {
     else out.push({ key: wanted.key, id: wanted.id, phase: 'in' });
   }
   return out;
+}
+
+/** The card of the next slide that stands built and hidden (`pre`), or none: a card that is not the one named goes, the one named is added unless a card of its key is already in the stack.
+ *  `reconcile` takes a `pre` card in as it takes back a leaving one (same key, same place in the list), so the card that was built is the card that comes in. */
+export function prepare(entries: Entry[], pre: Wanted | null): Entry[] {
+  const kept = entries.filter((e) => e.phase !== 'pre' || (!!pre && e.key === pre.key));
+  const next = pre && !kept.some((e) => e.key === pre.key) ? [...kept, { key: pre.key, id: pre.id, phase: 'pre' as const }] : kept;
+  return next.length === entries.length && next.every((e, i) => e === entries[i]) ? entries : next;
 }
 
 export const drop = (entries: Entry[], key: string): Entry[] => {

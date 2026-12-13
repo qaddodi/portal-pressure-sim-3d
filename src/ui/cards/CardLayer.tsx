@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Activity, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { plateOf } from './card-window.ts';
 import { type Deck, type ReadingKey, type Slide } from '../../decks/schema.ts';
 import { useUi, atEnd, type Readings } from '../ui-store.ts';
 import { dock } from './dock.ts';
 import { finishTalk } from './finish.ts';
 import { dataKeys } from './keep.ts';
-import { gatedSlide, procOver } from './proc-gate.ts';
+import { procOver } from './proc-gate.ts';
 import { useProc } from '../deck/procs-state.ts';
 import { unanswered } from '../deck/interact-state.ts';
 import { keptByMove } from './swipe-keeps.ts';
@@ -24,13 +24,15 @@ import type { Rect } from '../layout/device.ts';
 import { useStack } from './useStack.ts';
 import type { Entry, Wanted } from './stack.ts';
 import { CardFrame } from './CardFrame.tsx';
+import { PreFence } from './CardBoundary.tsx';
+import { aheadOf, gatedAt, viewOf, type Ahead } from './next-cards.ts';
 import { TitleCard } from './TitleCard.tsx';
 import { CaseCard } from './CaseCard.tsx';
 import { TeachingCard } from './TeachingCard.tsx';
 import { LadderCard } from './LadderCard.tsx';
 import { TilesCard, TilesHead } from './TilesCard.tsx';
 import { CardKey } from './CardKey.tsx';
-import { cardKeyAt, keyCardStands, copiedSlideOf, keyRiseAt, keyReachAt, keyOnPillAt } from '../../scene/labels/deck-link.ts';
+import { cardKeyAt, keyCardStands, keyRiseAt, keyReachAt, keyOnPillAt } from '../../scene/labels/deck-link.ts';
 import { useLabels } from '../../scene/labels/store.ts';
 import { CheckCard } from './CheckCard.tsx';
 import { nameTabOf } from './NameTab.tsx';
@@ -46,7 +48,7 @@ import { useStates, ensureStates } from '../../decks/hp/calc.ts';
 import { mergeStates } from '../charts/baked/view.ts';
 import { inputsIn, wordsStateIndex } from './inputs-in.ts';
 import { flagValue } from '../debug/flags.ts';
-import { NET_MS, HARD_MS, PANE_MS, SETTLE_MS, giveUpAfter } from './arrival.ts';
+import { NET_MS, HARD_MS, PANE_MS, SETTLE_MS, AHEAD_MS, giveUpAfter } from './arrival.ts';
 import { tokensOf } from '../text/tokens.ts';
 import { Strip } from '../wallet/Strip.tsx';
 import { lapseCanSkip } from '../deck/lapse-next.ts';
@@ -114,15 +116,11 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const here = dataAt[pos.stop] ?? null;
   // a procedure slide's graph card waits for its procedure (proc-gate.ts): until it is done the slide has its words card alone and the figure has the rest of the screen
   const atSlide = stops[pos.stop]?.kind === 'slide' ? (stops[pos.stop] as { slide: Slide }).slide : null;
-  const gated = !!here && here.from === pos.stop && gatedSlide(atSlide, atSlide ? copiedSlideOf(deck.id, atSlide) : null);
+  const gated = gatedAt(deck.id, stops, pos, here);
   const keyHome = !gated && keyCardStands(stops, deck.id, here);   // (the data card stands as the key's home: deck-link.ts keyCardStands)
   const procOpen = useProc((p) => !gated || (!!atSlide && procOver(p, `${deck.id}/${atSlide.id}`)));
-  const view = useMemo(() => {
-    if (!stops.length) return null;
-    const v = phoneView(viewAt(stops, pos, lastSlideShot(stops)), sidewaysNow, here?.kind);
-    const w = !v.data && here && v.words === 'teach' ? { ...v, data: here.kind } : v;
-    return gated && !procOpen && w.data ? { ...w, data: null } : w;
-  }, [stops, pos, here, sidewaysNow, gated, procOpen]);
+  // (the view is written in next-cards.ts: the cards built ahead for the next slide are named by the same lines)
+  const view = useMemo(() => viewOf(stops, pos, here, sidewaysNow, gated && !procOpen), [stops, pos, here, sidewaysNow, gated, procOpen]);
   const carried = here && stops[here.from]?.kind === 'slide' ? (stops[here.from] as { slide: Slide }).slide : null;   // (the slide whose instrument the data card shows)
   // heights are tagged with the page they were measured on, so a card that has just been split is never judged by its whole height
   const [heights, setHeights] = useState<Record<string, { h: number; want: number; open: number; sig: string; f: boolean; t: number }>>({});
@@ -241,7 +239,9 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const wordsWanted: Wanted | null = view && wordsShown ? { key: wordsKey, id: view.words } : null;
   const dataWanted: Wanted | null = view?.data && dataShown ? { key: dataKey, id: view.data! } : null;
   const stripWanted: Wanted | null = plan.strip && !plan.docked ? { key: `strip:${plan.strip.slot}`, id: plan.strip.id } : null;
-  const wordsStack = useStack(wordsWanted), dataStack = useStack(dataWanted), stripStack = useStack(stripWanted);
+  // The next slide's cards, built out of sight while this one is read (`ahead`, set below once this slide has landed): a press of Next then only shows them.
+  const [ahead, setAhead] = useState<Ahead | null>(null);
+  const wordsStack = useStack(wordsWanted, ahead?.words ?? null), dataStack = useStack(dataWanted, ahead?.data ?? null), stripStack = useStack(stripWanted);
 
   // a words card taller than its room asks for one more page (only on a measurement of the page now showing); the count goes to the presenter
   const wordsHit = view ? hit(wordsKey) : undefined;
@@ -296,6 +296,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // a leaving card stays where it was while it goes
   const last = useRef<Record<string, Rect>>({});
   const snapRef = useRef<Record<string, Snap>>({});
+  const preEls = useRef<Record<string, ReactElement>>({});   // (the cards built ahead, as the elements they were made as)
   const frameSnap = useRef<Record<string, FrameLive>>({});   // (what each card's frame was drawn with while it was the current one: frame-props.ts)
   if (wordsShown && wordsWanted) last.current[wordsWanted.key] = wordsShown.rect;
   if (dataShown && dataWanted) last.current[dataWanted.key] = dataShown.rect;
@@ -356,6 +357,23 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const placed = [[wordsWanted, wordsShown], [dataWanted, dataShown]].every(([w, c]) => !w || ((c as { rect: Rect } | undefined)?.rect.h ?? 0) > 0);
   const go = fonts && !growing && (numbers || gaveUp === numbersKey) && (measured || (late === pagesKey && !paneWaits)) && (panesIn || paneLate === pagesKey) && (placed || late === pagesKey);
   useEffect(() => { if (go && view) liveWords.current = partsBase; });
+  // The next slide's cards are built out of sight once this slide has landed and stood a moment.
+  // Never while a card is leaving or zoomed, never on the audit's fast clock (a learner's page time is real time), and never a card whose build failed once (`failPre`).
+  // Next then finds them built (the stack takes the hidden card in, stack.ts `prepare`) and only shows them: it saves the render and the mounting of their words and instrument,
+  // not their measure, which needs the card on screen and runs as before.
+  const [badPre, setBadPre] = useState<readonly string[]>([]);
+  const failPre = useCallback((k: string) => setBadPre((b) => (b.includes(k) ? b : [...b, k])), []);
+  const standing = go && !!view && clock.scale === 1 && !wordsStack.entries.some((e) => e.phase === 'out') && !dataStack.entries.some((e) => e.phase === 'out');
+  useEffect(() => {
+    if (!standing) { setAhead(null); return; }
+    const t = clock.afterReal(() => {
+      if (cardZoom.on) { setAhead(null); return; }
+      const a = aheadOf({ deck, stops, pos, dataAt, sideways: sidewaysNow, pressed: pressedLens, rekeys });
+      const words = a?.words && !badPre.includes(a.words.key) ? a.words : null, data = a?.data && !badPre.includes(a.data.key) ? a.data : null;
+      setAhead(a && (words || data) ? { ...a, words, data } : null);
+    }, AHEAD_MS);
+    return () => clock.cancel(t);
+  }, [standing, pagesKey, deck, stops, pos, dataAt, sidewaysNow, pressedLens, rekeys, badPre]);
   // the first cards of a talk fade in where they stand; every later one slides in from the side the talk comes from (2D's first card has no way to come from)
   const seen = useRef(false);
   const fresh = !seen.current;
@@ -512,6 +530,15 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const dataClass = (e: Entry) => { const sl = snaps[e.key]?.dslide; return sl?.tiles || (sl && hasToolChart(sl)) ? ['tiles-only', stacked ? '' : 'col', sl.tool ? 'has-tool tool-only' : ''].filter(Boolean).join(' ') : undefined; };
   const swapping = wordsStack.entries.some((e) => e.phase === 'out');
   const frames = (stack: ReturnType<typeof useStack>, slot: 'words' | 'data') => stack.entries.map((e) => {
+    // A card of the next slide, built out of sight: made once from the slide it is for and kept as that same element,
+    // so nothing in this layer's renders (a reading ticking, a resize) builds it again while it waits.
+    // With no slide to draw from (the layer has dropped it and the stack has not yet) it is not drawn at all.
+    if (e.phase === 'pre') {
+      const kept = preEls.current[e.key];
+      if (kept) return kept;
+      if (!ahead) return null;
+      snaps[e.key] = { deck, dkey: ahead.dkey, slide: ahead.slide, dslide: ahead.dslide, pages: 1, at: 0, trim: false, readings };
+    } else if (preEls.current[e.key]) delete preEls.current[e.key];
     // (only the card the plan is for takes its place: for a render the card on its way out is still 'in', and it must not be given the new card's box)
     const wantedKey = slot === 'words' ? wordsWanted?.key : dataWanted?.key;
     const placed = e.phase === 'in' && e.key === wantedKey ? (slot === 'words' ? wordsShown : dataShown)?.rect : undefined;
@@ -523,7 +550,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     if (isCurrent) frameSnap.current[e.key] = live;
     const fp = frameProps(isCurrent, live, frameSnap.current[e.key]);
     // a card showing for the first time on a phone measures first (it is at height 0 until then)
-    return (
+    const frame = (
       <CardFrame key={e.key} entry={e} rect={{ ...rect, w: rect.w || wide }} onHeight={onHeight} onOutgrown={alone ? undefined : outgrown} onGone={stack.gone} label={labelOf(e.id)}
         pointer={swipe} go={go} data={slot === 'data'} vars={fp.vars as never} remeasure={fp.sig} paged={pages > 1} fresh={fresh} swap={slot === 'data' && swapping} tuck={slot === 'data' && plan.docked} lift={plan.scrolled ? plan.scrollDy : undefined} zoomable={zoomsHere && e.phase === 'in'} onTap={plan.sideways && plan.scrollDy > 0 && e.phase === 'in' && (slot === 'data' ? !plan.scrolled : plan.scrolled) ? () => { if (!justDocked() && !justDragged()) goColumn(slot === 'data' ? 1 : 0, plan.scrollDy, setDocked); } : slot === 'data' && plan.docked && e.phase === 'in' ? () => { if (!justDocked()) openDock(setDocked); } : e.id === 'case' && e.phase === 'in' ? () => { if (!justDragged() && !unanswered(view?.slide)) move('next'); } : zoomsOn(plan.layout, plan.sideways) && e.phase === 'in' && (zoomsHere || view.slide?.visual === 'ladders') ? zoomTap : undefined} visual={fp.visual} overflow={plan.overflow.includes(e.id) && e.phase === 'in'} extra={slot === 'data' ? [dataClass(e), zoomableData && e.phase === 'in' ? 'pz-zoomable' : ''].filter(Boolean).join(' ') || undefined : wordsClasses(e.id, fp, !!nameTabOf(deck))}>
         {slot === 'data' ? <DataCap.Provider value={fp.cap ?? 0}>{content(e)}</DataCap.Provider>
@@ -531,6 +558,11 @@ export function CardLayer({ deck }: { deck: Deck }) {
           : alone === 'panel' && e.id === 'visual' ? <DataCap.Provider value={fp.cap ?? 0}>{content(e)}</DataCap.Provider> : content(e)}
       </CardFrame>
     );
+    // (every card stands in an Activity, shown for the cards on screen and hidden for the one built ahead, so the card that was built is the card that comes in:
+    //  React keeps its state and its nodes, and runs its effects when it is shown)
+    const stood = <Activity key={e.key} mode={e.phase === 'pre' ? 'hidden' : 'visible'}><PreFence catches={e.phase === 'pre'} onFail={() => failPre(e.key)}>{frame}</PreFence></Activity>;
+    if (e.phase === 'pre') preEls.current[e.key] = stood;
+    return stood;
   });
 
   // 2D's veil: behind the outline and the quick check the page is washed to its own colour (92%), so the card stands on a clear field
