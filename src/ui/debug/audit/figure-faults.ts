@@ -184,7 +184,12 @@ export function judgeNumbers(ms: readonly Mention[]): Fault[] {
   for (const list of byUnit.values()) {
     for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
       const a = list[i]!, b = list[j]!;
-      if (a.subject === b.subject && !sameNumber(a, b) && !(a.place === b.place && DATA_PLACE.test(a.place))) add(a, b);
+      if (a.subject !== b.subject || sameNumber(a, b)) continue;
+      if (a.place === b.place && DATA_PLACE.test(a.place)) continue;
+      // (a chart that prints several values of one name, the patient's reading beside a cut-off line, says each of them: the other card agrees with any one of them)
+      const agrees = (chart: Mention, other: Mention): boolean => DATA_PLACE.test(chart.place) && list.some((x) => x.place === chart.place && x.subject === chart.subject && sameNumber(x, other));
+      if (agrees(a, b) || agrees(b, a)) continue;
+      add(a, b);
     }
     for (const bare of list.filter((m) => !m.subject.includes(' '))) {
       const longer = list.filter((m) => m.subject.startsWith(`${bare.subject} `));
