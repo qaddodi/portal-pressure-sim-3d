@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { layoutVars, layoutClass } from '../src/ui/shell/room.ts';
 
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const bar = read('src/ui/shell/PlayBar.tsx'), css = read('src/ui/styles/app-08-cards.css'), shell = read('src/ui/shell/shell.css'), sh = read('src/ui/shell/Shell.tsx');
+const bar = read('src/ui/shell/PlayBar.tsx'), css = read('src/ui/styles/app-08-cards.css'), shell = read('src/ui/shell/shell.css'), sh = read('src/ui/shell/viewport-watch.ts');
 
 test('the strip reads HVPG and PPG in every view, Lobule and Sinusoid included: no lobule-flow group in the bar or the sheets (Mohammad, 5 Dec 2026; the 20 Nov `lob` strip is retired)', () => {
   const ro = bar.slice(bar.indexOf('export function Readouts'));
@@ -23,7 +23,7 @@ test('the tile reads as 2D\'s: "%" with " of healthy" in .u-x', () => {
 
 test('the hint stands above the dock and the view pill: the toast reads --bot-occ, which the shell publishes on the root (the toast is outside .app)', () => {
   assert.match(shell, /\.sh-toast \{[^}]*bottom: calc\(var\(--safe-b, 0px\) \+ var\(--bot-occ, 0px\) \+ var\(--sheet-gap\)\)/);
-  assert.match(sh, /root\.style\.setProperty\('--bot-occ'/);
+  assert.match(sh, /put\('--bot-occ'/);
   for (const [w, h] of [[1024, 768], [800, 600], [1440, 900]]) {
     const v = layoutVars({ w, h, safe: { top: 0, right: 0, bottom: 0, left: 0 } } as never, layoutClass(false));
     assert.ok(parseFloat(v['--bot-occ']!) > 84, `the foot is taller than the old fixed 84 px at ${w}x${h} (${v['--bot-occ']})`);
