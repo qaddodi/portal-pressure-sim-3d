@@ -19,6 +19,7 @@ import { heldBy, openCharts } from './card-want.ts';
 import { CONTENT_RESIZED } from './content-resized.ts';
 import { windowsOf, slideWindows, unclipWindows, sinkSpan, revealSpan } from './card-window.ts';
 import { beginSink, beginReveal, finishSink, finishReveal, settle, committed, shiftWords, type GlideHost } from './card-glide.ts';
+import { onFontsLoaded } from './font-recheck.ts';
 import { waitsForCharts, boxOf, noteGrew, freezeOf, tellsLayer, BOX_START, type Frozen } from './box-lock.ts';
 import { dataStepOf } from './frame-props.ts';
 import { floorOf } from './card-fit.ts';
@@ -315,8 +316,15 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
     // the fonts arriving re-measure the words even when the new font leaves the height as it was (the observer is silent then, and the card would wait on a measure taken in the fallback font)
     let alive = true;
     if (typeof document !== 'undefined' && document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(() => { if (alive) report(!now.current.live); });
+    // (and a font that begins to load AFTER this effect ran, a chart's words, a numeral face, the figure's labels: every measure taken while it loads is marked not final,
+    //  and the box usually keeps its size when it arrives, so the observer stays silent; measured again on each batch that arrives, font-recheck.ts)
+    const offFonts = onFontsLoaded(typeof document !== 'undefined' ? document.fonts : undefined, () => { if (alive) report(!now.current.live); });
     const off = observeThenFit([el], () => report(!now.current.live));
-    return () => { alive = false; el.removeEventListener('pz-chart-built', built); el.removeEventListener(CONTENT_RESIZED, built); off(); };   // (the pass writes onto what it observes, its class and --pz-fit: never inside the observer's own delivery)
+    return () => {
+      alive = false;
+      el.removeEventListener('pz-chart-built', built); el.removeEventListener(CONTENT_RESIZED, built);
+      offFonts(); off();
+    };   // (the pass writes onto what it observes, its class and --pz-fit: never inside the observer's own delivery)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entry.key, Math.round(rect.w), remeasure]);
 

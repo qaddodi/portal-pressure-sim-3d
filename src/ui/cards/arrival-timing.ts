@@ -5,7 +5,11 @@
 // The card layer is the one writer; the report reads `arrivalLines`. Marks are written at events, never per frame, and only the last few rows are kept.
 import { clock } from '../../clock/frame.ts';
 
-export interface ArrivalRow { key: string; ahead: boolean; /** real time the change began */ at: number; mounted?: number; ready?: number }
+export interface ArrivalRow {
+  key: string; ahead: boolean; /** real time the change began */ at: number; mounted?: number; ready?: number;
+  /** the gates that last held the cards (arrival-gate.ts), and the ones a give-up let through ('' when none): which wait a slow arrival was */
+  held?: string; net?: string;
+}
 const KEEP = 12;
 let rows: ArrivalRow[] = [];
 let open: ArrivalRow | null = null;
@@ -20,11 +24,20 @@ const stamp = (m: 'mounted' | 'ready', key: string, now: number): void => {
   open[m] = Math.max(0, Math.round(now - open.at));
   if (m === 'ready') open = null;
 };
+/** What holds the cards of the slide under `key` right now (arrival-gate.ts: 'nothing' when open), and which gates a give-up let through. Written when the answer changes, never per frame. */
+export interface GateNow { key: string; held: string; net: string; at: number }
+let gate: GateNow | null = null;
+export function noteGate(key: string, held: string, net: string, now: number = clock.nowReal()): void {
+  gate = { key, held, net, at: now };
+  if (open && open.key === key) { if (held !== 'nothing') open.held = held; if (net) open.net = net; }
+}
+export const gateNow = (): GateNow | null => gate;
+
 /** The new card is on the page. */
 export const markMounted = (key: string, now: number = clock.nowReal()): void => stamp('mounted', key, now);
 /** The cards of the slide are let in. */
 export const markReady = (key: string, now: number = clock.nowReal()): void => stamp('ready', key, now);
-export function resetArrivalTiming(): void { rows = []; open = null; }
+export function resetArrivalTiming(): void { rows = []; open = null; gate = null; }
 export const arrivalRows = (): readonly ArrivalRow[] => rows;
 
 const med = (v: number[]): number | null => { if (!v.length) return null; const s = [...v].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]!; };
@@ -39,6 +52,9 @@ export function arrivalLines(list: readonly ArrivalRow[] = rows): string[] {
     return `${ahead ? 'built ahead' : 'not built ahead'}: ${said}`;
   };
   const out = ['slide changes (ms from the press): ' + part(true) + ' · ' + part(false)];
-  for (const r of list) out.push(`  ${r.key}${r.ahead ? ' (built ahead)' : ''}: on the page ${r.mounted ?? '-'} / let in ${r.ready ?? '-'}`);
+  for (const r of list) {
+    const why = `${r.held ? `, last held by ${r.held}` : ''}${r.net ? `, let in by a give-up past ${r.net}` : ''}`;
+    out.push(`  ${r.key}${r.ahead ? ' (built ahead)' : ''}: on the page ${r.mounted ?? '-'} / let in ${r.ready ?? '-'}${why}`);
+  }
   return out;
 }
