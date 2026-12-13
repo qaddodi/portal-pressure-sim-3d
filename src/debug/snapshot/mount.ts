@@ -86,18 +86,20 @@ export function createSnapshotApi(o: { liveDraw?: boolean; direct?: boolean; sta
       // (no talk's patient states are started here: the second engine runs one request at a time, so a prestart of every picked talk queued a slide's own patient (patientStart,
       //  answer-hold.ts) behind them, HVPG 14 waited 6 s for it on the 12 Dec iPhone run. Every talk's states are baked at build time, also a short phone's cut.)
       // (the run's first talk opened here, at its start: its first open, the cover, the talk's own UI mounting and its patient, was 1.2 s of the first slide's own time)
-      if (open && startTalk(open, 0)) {
+      const openFirst = async (): Promise<number> => {
+        const o0 = clock.nowReal();
+        if (!(open && startTalk(open, 0))) return 0;
         const t0 = clock.nowReal();
         const up = (): boolean => talkId() === open && !!document.querySelector('.dk-card[data-phase="in"]') && !document.documentElement.classList.contains('pz-covered');
         while (!up() && clock.nowReal() - t0 < 90000) await nextFrame(50);
-      }
-      const w2 = clock.nowReal();
+        return clock.nowReal() - o0;
+      };
       // (a talk with a dive makes the lobule and the sinusoid from its start, in the page's background slot (scene-link.ts microAhead). A slide parks that slot (host.ts), so the
       //  first lobule slide made all of it in its own time: NCPH 2 ran 6.8 s to its deadline on dive-ready, its names and the lobule's captions, 12 Dec run 45. Made here, at page start)
       // (only the views of the slides this run takes: a batch of ten slides warmed the lobule and the sinusoid for every slide of its talks, and waited for it)
       const views = new Set(read.flatMap((d) => d?.slides.filter((sl) => !slides || slides.has(`${d.id}/${sl.id}`)).map((sl) => sl.scene?.view) ?? []));
-      let said = '';
-      if (views.has('lobule') || views.has('sinusoid')) {
+      const makeLobule = async (): Promise<{ said: string; ms: number }> => {
+        if (!(views.has('lobule') || views.has('sinusoid'))) return { said: '', ms: 0 };
         const t0 = clock.nowReal(), ready = (): boolean => (views.has('sinusoid') ? cel.microPrimedNow : cel.primedFor('lobule'));
         // (asked again and again: the making stands down while a worker answers (the weld plan, the cells, the ink) and comes back unrushed, and an unrushed job waits behind any
         //  clock hold; at page start it stood at "lobule vessels" for the whole 120 s, 12 Dec run 47)
@@ -115,12 +117,14 @@ export function createSnapshotApi(o: { liveDraw?: boolean; direct?: boolean; sta
         const others = slotStats().filter((x) => !x.done && x.tag !== 'micro').map((x) => `${x.tag} ${x.slices}/${Math.round(x.totalMs)} ms`).join(', ');
         const slot = ready() ? '' : `; the slot: ${slotState()}`;
         const why = `${cel.microWhat || 'not started'}${job}; others not done: ${others || 'none'}${slot}${early}`;
-        said = `${ready() ? 'lobule made' : `lobule still being made (${why})`} in ${Math.round(clock.nowReal() - t0)} ms`;
-      }
+        return { said: `${ready() ? 'lobule made' : `lobule still being made (${why})`} in ${Math.round(clock.nowReal() - t0)} ms`, ms: clock.nowReal() - t0 };
+      };
+      // (the two share no work: the lobule is made while the first talk opens, not after it. 1.3 s of the 5.1 s opening of the 13 Dec run of e97a66f2 was the talk, 3.6 s the lobule, one after the other)
+      const [talkMs, made] = await Promise.all([openFirst(), makeLobule()]);
+      const said = made.said;
       // (the figure is drawn only by a request's commit from here: an idle page drew once just as the first request began, 0.45 s of it on a software renderer, 12 Dec)
       clock.setDrawing(false);
-      const w3 = clock.nowReal();
-      const laps = `chunks and fonts ${Math.round(w1 - w0)} ms, first talk ${Math.round(w2 - w1)} ms, lobule ${Math.round(w3 - w2)} ms`;
+      const laps = `chunks and fonts ${Math.round(w1 - w0)} ms, then the first talk ${Math.round(talkMs)} ms beside the lobule ${Math.round(made.ms)} ms, all ${Math.round(clock.nowReal() - w0)} ms`;
       return said ? `${laps}; ${said}` : laps;
     },
     stats: () => {
