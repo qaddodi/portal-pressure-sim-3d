@@ -398,6 +398,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "tiles": [
     "asc",
     "shunt",
+    "ppg",
     "una",
     "renin"
    ],

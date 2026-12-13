@@ -13,6 +13,15 @@ import * as lsm from '../engine/hales/portal/lsm-cuts.js';
 export const varixFloorWord = (key: string, v: number | null | undefined): string | null =>
   (key === 'varix' || key === 'gv') && typeof v === 'number' && Number.isFinite(v) && v < VARIX_NONE_MM ? 'None' : null;
 
+/** A spleen shorter than this (cm) is not there: the model's splenectomy leaves length 0 (engine.js splenic inflow "splenectomy"), and a header must not print "0.0 cm". */
+const SPLEEN_GONE_CM = 0.5;
+/**
+ * The word a tile or a table cell prints where its reading is not a size at all: "None" for a varix that is only the vein's caliber, "Removed" for a spleen taken out (recs L5,
+ * Gastric varices 12 read "SPLEEN 0.0 cm"). Null otherwise.
+ */
+export const absentWord = (key: string, v: number | null | undefined): string | null =>
+  key === 'spleen' && typeof v === 'number' && Number.isFinite(v) && v < SPLEEN_GONE_CM ? 'Removed' : varixFloorWord(key, v);
+
 /**
  * The same floor in running words (a slide's line, a figure label, the handout): "None" reads wrong after "now" or "to" ("which is obliterated, now None"),
  * so the sentence says what the floor means, a vein under the none cut-off. Tiles and table cells keep varixFloorWord.

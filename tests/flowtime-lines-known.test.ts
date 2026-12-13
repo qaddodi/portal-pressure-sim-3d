@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { LINE, linesOf } from '../src/ui/charts/flowtime/model.ts';
+import { LINE, linesOf, legendOf } from '../src/ui/charts/flowtime/model.ts';
 
 // Encephalopathy 8 (captures bbe955e5 and 572259fd on every device): "no card is up yet". Root cause: the line that added `iap` to LINE ended in a `//` comment that swallowed the `he:` entry written after it, so the
 // flow-time chart of "Closing the shunt raises the portal pressure again" (lines ppg and he) threw while it was built, and CardBoundary took both cards of the slide away with it.
@@ -27,4 +27,11 @@ test('no entry of LINE is written after a // on its line', () => {
   const src = readFileSync(new URL('../src/ui/charts/flowtime/model.ts', import.meta.url), 'utf8');
   const block = src.slice(src.indexOf('export const LINE'), src.indexOf('\n}\n', src.indexOf('export const LINE')));
   for (const l of block.split('\n')) assert.ok(!/\/\/.*\b\w+: \[/.test(l), `a line entry sits inside a comment: ${l.slice(0, 80)}`);
+});
+
+test('the gradient line is the PSG while a stent is in, the PPG otherwise: the legend and the axis row agree (recs M5)', () => {
+  assert.equal(linesOf(['ppg', 'he'], true)[0]![4], 'PSG');
+  assert.equal(legendOf(['ppg', 'he'], 12, true)[0]!.name, 'PSG');
+  assert.equal(legendOf(['ppg', 'he'], 12)[0]!.name, 'PPG');
+  assert.equal(linesOf(['hvpg', 'he'], true)[0]![4], 'HVPG');
 });

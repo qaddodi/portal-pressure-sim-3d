@@ -6,7 +6,7 @@ import type { TableRowSpec, TableSpec } from '../../decks/schema.ts';
 import { partRowsOf, rowRefs } from '../../decks/overlay.ts';
 import { COLS, CUT, PRESS, TILE, NO_ASC, atShown, dirAbs, dirRel, rateAbs, effOf, fpv, pressDp, headOf, sameHead, tileOf } from '../deck/from2d/table-marks.js';
 import { SAAG_PORTAL, TP_HIGH, saagPortal, tpHigh } from '../../engine/hales/portal/ascites-cuts.js';
-import { varixFloorWord } from '../cuts.ts';
+import { absentWord } from '../cuts.ts';
 import { NOT_MEASURABLE } from '../../engine/hales/portal/pressure-cuts.js';
 import { hvpgNotMeasurable, hvpgBesideStent, HV_READINGS } from '../../engine/hv-flag.ts';
 import { lcFirst } from '../../engine/hales/portal/lc-first.js';
@@ -88,7 +88,7 @@ export function valueText(k: string, f: Fp): string {
   const v = fpv(k, f);
   if (v == null) return '—';
   if (k === 'map') return bpText(f.sbp, f.dbp, v);
-  const floor = varixFloorWord(k, v);
+  const floor = absentWord(k, v);
   if (floor) return floor;
   // (a pressure is the one reading formatter's: a station whole, a gradient to a tenth: charts/readings.ts)
   if (PRESS.has(k)) return pressDp(k) ? gapText(v) : stationText(v);
@@ -149,7 +149,7 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
     // (a varix that is only the vein's own caliber is the word "None" in EVERY row that has it, the reference row's included:
     //  the reference row printed "None" while a row just like it printed the level dash, two marks for one fact, capture 94f3447,
     //  Varices 14. A row that is higher or lower than the reference keeps its arrow.)
-    if (d === 0 && varixFloorWord(k, fpv(k, r.f))) return { ...base, kind: 'floor', text, sr: `${text.toLowerCase()}, ${(rel ? WORDREL : WORD)[0]}` };
+    if (d === 0 && absentWord(k, fpv(k, r.f))) return { ...base, kind: 'floor', text, sr: `${text.toLowerCase()}, ${(rel ? WORDREL : WORD)[0]}` };
     const miss = (r.spec.miss ?? []).includes(k) ? 'Misses' : (r.spec.missPart ?? []).includes(k) ? 'Misses part' : '';
     return { ...base, text, arrow: d, rate: rel ? null : rateOf(rateAbs(k, d)), eff: rel && !calm ? effOf(k, d) : null, miss,
       sr: `${rel ? WORDREL[d] : WORD[d]}, ${v}${miss ? `, ${miss.toLowerCase()} the resistance` : ''}` };

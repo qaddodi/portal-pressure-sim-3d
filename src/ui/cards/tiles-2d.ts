@@ -9,7 +9,7 @@ import { bpText } from '../tests/copied/vital-read.copied.js';
 import { fmt, NOT_SHOWN, tightUnit } from '../charts/fmt.ts';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
 import { changes } from '../../decks/hp/numbers.ts';
-import { NOT_MEASURABLE, PSG, hvpgBesideStent, hvpgNotMeasurable, readingNotMeasurable, stentedBy, varixFloorWord } from '../cuts.ts';
+import { NOT_MEASURABLE, PSG, hvpgBesideStent, hvpgNotMeasurable, readingNotMeasurable, stentedBy, absentWord } from '../cuts.ts';
 
 export type Fp = Record<string, number | null | undefined>;
 
@@ -52,7 +52,7 @@ const at = (k: string, v: number, f?: Fp | null): number => {
 export function tileVal(k: string, v: number | null | undefined, f: Fp | null = null): string {
   if (v == null) return '—';
   const T = tileOf(k);
-  const floor = varixFloorWord(k, v);
+  const floor = absentWord(k, v);
   if (floor) return floor;
   return T?.bp ? bpText(f?.sbp, f?.dbp, v) : fmt(v * (T?.x ?? 1), T?.d ?? 1);
 }
@@ -95,7 +95,9 @@ export function tileView(k: string, f: Fp, o: { ref?: Fp | null; key?: boolean; 
   // (the HVPG of a blocked hepatic vein is a word, in no band: no number, no needle on the bar, no rating, no change; ui/cuts.ts)
   const nm = readingNotMeasurable(k, f);
   // (a stent is in: the HVPG is hidden and the gradient across the stent, this patient's PPG, is the PSG: hv-flag.ts PSG, F-17)
-  const st = k === 'hvpg' && hvpgBesideStent(f), psg = k === 'ppg' && hvpgBesideStent(f);
+  // (`tips` is the parameters' own answer (stentedBy: every shunt the HVPG is not read beside); a fingerprint that carries no stent flow must not name the same gradient the PPG
+  // beside a word that rates it against the PSG's line)
+  const beside = tips || hvpgBesideStent(f), st = k === 'hvpg' && beside, psg = k === 'ppg' && beside;
   const on = !none && !nm && !st && f[k] != null;
   const x = T.x ?? 1, dg = T.d ?? 1;
   const r0 = k === 'hvpgFall' ? null : ref?.[k];
@@ -118,10 +120,10 @@ export function tileView(k: string, f: Fp, o: { ref?: Fp | null; key?: boolean; 
     was: ok ? at(k, r0!, f) : null,
   } : null;
   return {
-    k, name: psg ? PSG.name : T.t, short: psg ? PSG.short : T.n ?? null, unit: none || nm || st || varixFloorWord(k, f[k]) ? '' : T.u, pct: tightUnit(T.u), text, none: none || nm || st,
+    k, name: psg ? PSG.name : T.t, short: psg ? PSG.short : T.n ?? null, unit: none || nm || st || absentWord(k, f[k]) ? '' : T.u, pct: tightUnit(T.u), text, none: none || nm || st,
     rate: nm || st ? 'none' : cls || (none ? 'none' : 'plain'),
     word: nm ? NOT_MEASURABLE : st ? PSG.instead : word, key: !!o.key, bar: st ? null : bar, delta: st ? '' : delta,
-    head: { name: psg ? PSG.short : T.n || T.t, text: nm ? NOT_MEASURABLE : text, unit: none || nm || st || varixFloorWord(k, f[k]) ? '' : headUnit(k, T.u) },
+    head: { name: psg ? PSG.short : T.n || T.t, text: nm ? NOT_MEASURABLE : text, unit: none || nm || st || absentWord(k, f[k]) ? '' : headUnit(k, T.u) },
   };
 }
 

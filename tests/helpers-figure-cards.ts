@@ -46,7 +46,7 @@ export interface CardsFigure { fc: FigureCards; ctl: LabelController; view: Box;
 export interface Drift { dx: number; dy: number; moving: boolean }
 
 /** The slide at `stop` with its figure cards placed and its names placed round them (null: no body figure, a panel, or nothing on the figure). */
-export function cardsFigure(deckId: string, stops: ReturnType<typeof stopsOf>, stop: number, vp: Screen, drift?: Drift, opts: { calipers?: boolean } = {}): CardsFigure | null {
+export function cardsFigure(deckId: string, stops: ReturnType<typeof stopsOf>, stop: number, vp: Screen, drift?: Drift, opts: { calipers?: boolean; organEnds?: CardDeps['organEnds'] } = {}): CardsFigure | null {
   const s = stops[stop]!;
   if (s.kind !== 'slide' || (s.slide.scene && s.slide.scene.view !== 'body')) return null;
   const copied = copiedSlideOf(deckId, s.slide);
@@ -65,7 +65,7 @@ export function cardsFigure(deckId: string, stops: ReturnType<typeof stopsOf>, s
   const lines = vesselLines(project, (x) => drawnEdge((x as { id: string }).id));
   const deps: CardDeps = {
     project, cameraMoving: () => drift?.moving ?? false, view: () => view, blockers: () => blockers, vp: () => vp as never, measure: measure as never, now: () => t,
-    organEnds: () => false, lobule: () => null, lobuleRing: () => null, circuit: () => null, vessels: () => lines, drawn: drawnEdge,
+    organEnds: opts.organEnds ?? (() => false), lobule: () => null, lobuleRing: () => null, circuit: () => null, vessels: () => lines, drawn: drawnEdge,
   };
   const fc = new FigureCards(new El() as unknown as HTMLElement, deps);
   fc.set(calls.cards, opts.calipers ? calls.calipers : [], 0, []);

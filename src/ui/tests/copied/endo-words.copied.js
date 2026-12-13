@@ -2,7 +2,7 @@
 export const ENDO_WORDS = {
   "position": "Distal esophagus · 36 cm",
   "gradeTip": "Small, <5 mm; Large, ≥5 mm.",
-  "redTip": "In the model, red wale marks and cherry-red spots appear once the wall stress exceeds 70% of the rupture threshold.",
+  "redTip": "In the model, red wale marks and cherry-red spots appear once the wall stress exceeds 70% of the tear stress.",
   "noBand": "No varices to band",
   "viewAria": "Endoscopic view",
   "switchAria": "Endoscopy view",
