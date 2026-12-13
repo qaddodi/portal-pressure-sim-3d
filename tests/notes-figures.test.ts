@@ -7,7 +7,6 @@ import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import type { Deck } from '../src/decks/schema.ts';
 import { figureAsks, pictureSig, showsFigure, boxFor, BOX } from '../src/ui/deck/figures/blocks.ts';
 import { figureSvg, figureWords, fontParts } from '../src/ui/deck/figures/svg.ts';
-import { isFigureMsg } from '../src/ui/deck/figures/protocol.ts';
 import { handoutHTML, figKeyHTML, blocksOf } from '../src/ui/deck/handout.ts';
 import { planLayout, setBareRoom, barePlan } from '../src/ui/layout/plan.ts';
 import { fluid } from '../src/scene/labels/type.ts';
@@ -89,15 +88,6 @@ test('the figure SVG: the picture once, the names as real text with their halo, 
   assert.equal(fontParts('12px Inter'), null);
   const turned = figureSvg({ stage, picture: 'data:,', items: [text({ rot: Math.PI / 2 })], label: 'x' });
   assert.match(turned, /transform="rotate\(90 55 40\)"/);
-});
-
-test('the frame and the page say only well-formed things to each other', () => {
-  assert.ok(isFigureMsg({ nf: 'take', i: 0, slide: 'a', title: 'A' }));
-  assert.ok(isFigureMsg({ nf: 'shot', i: 2, svg: '<svg></svg>' }));
-  assert.ok(!isFigureMsg({ nf: 'shot', i: 2, svg: '<script>' }), 'a figure is an SVG');
-  assert.ok(!isFigureMsg({ nf: 'take', i: -1, slide: 'a', title: 'A' }));
-  assert.ok(!isFigureMsg({ capture: 'hello' }));
-  assert.ok(!isFigureMsg(null));
 });
 
 test('the notes place each figure under its block\'s key line, inside the block\'s top, with its lens key in words; the notes without figures are as they were', async () => {

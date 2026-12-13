@@ -127,24 +127,19 @@ function openNotes(id: string, figures?: ReadonlyMap<string, string>): void {
     say(why === 'no-talk' ? W.notFound : why === 'numbers' ? W.notesNumbers : W.notesFailed, 'bad');
   });
 }
-/** Print notes (owner, 13 Dec 2026: the slides' figures with their labels, drawn on this device; recs.md option A): the app draws each figure first behind a quiet sheet, then Open the notes
- *  opens the tab in that second tap (deck/figures/run.ts). A talk whose figures were drawn this visit opens at once, as before, in one tap. */
+/** Print notes (owner, 13 Dec 2026: the slides' figures with their labels, drawn on this device; recs.md option A): this app walks the talk and draws each figure behind a quiet sheet,
+ *  then Open the notes opens the tab in that second tap (deck/figures/run.ts, in-app.ts). A talk whose figures were drawn this visit opens at once, in one tap. */
 // (the figures a built-in talk drew this visit, by talk id: block id to SVG. In memory only, so a reload, and a new build is always one, draws them again from the build it runs; a script of your
 // own can change, so it is never kept: deck/figures/run.ts keeps only a built-in talk drawn whole)
 const keptFigures = new Map<string, ReadonlyMap<string, string>>();
 export const notes = (id: string): void => {
   if (!knownTalk(id)) { talkMissing(); return; }
   const kept = keptFigures.get(id);
-  // (13 Dec 2026: the drawn figures are held back, Mohammad: "Print notes doesn't work". The notes open as they did, in this tap, while the cause is found)
-  if (kept || !DRAW_FIGURES) { openNotes(id, kept); return; }
-  // (the sheet's code is its own chunk, read on this tap; the frame inside it is the app at the paper box's size)
-  void import('../deck/figures/run.ts').then((r) => {
+  if (kept) { openNotes(id, kept); return; }
+  // (the sheet and the walk are their own chunks, read on this tap; the figures are drawn by this app itself, never a second copy of it: deck/figures/in-app.ts)
+  void Promise.all([import('../deck/figures/run.ts'), import('../deck/figures/in-app.ts')]).then(([r, a]) => {
     const keep = (k: string, f: ReadonlyMap<string, string>): void => { keptFigures.set(k, new Map(f)); };
-    const env = { doc: document, win: window, frameUrl: new URL('./', location.href).href, keep };
-    r.drawFigures(loadDeck(id), env, (figures) => openNotes(id, figures), () => say(W.notFound, 'bad'));
+    r.drawFigures(loadDeck(id), { doc: document, walk: a.walkInApp, keep }, (figures) => openNotes(id, figures), () => say(W.notFound, 'bad'));
   }).catch(() => say(W.notesFailed, 'bad'));
 };
-/** Whether Print notes draws the slides' figures first (deck/figures/run.ts). Off while the 13 Dec report is looked into. */
-let DRAW_FIGURES = false;
-export const drawFiguresInNotes = (on: boolean): void => { DRAW_FIGURES = on; };
 export const presenterView = (id: string, at = 0): void => { if (!canPresenterView()) return; const ok = openPresenterView(); if (!ok) say(W.noNotesWindow, 'bad'); present(id, at); };
