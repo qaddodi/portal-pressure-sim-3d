@@ -2,12 +2,13 @@
 // the card. Node only: the cut is made where the tall screens' cut is (decks/overlay.ts amendSplitPages), with the extra table.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SPLIT_PAGES, SPLIT_TITLES, SHORT_PHONE_PAGES, SHORT_PHONE_TITLES, SHORT_PHONE_H, amendSplitPages, splitExtra, splitPages, partId, partBaseOf } from '../src/decks/overlay.ts';
+import { SPLIT_PAGES, SPLIT_TITLES, SHORT_PHONE_PAGES, SHORT_PHONE_TITLES, SHORT_PHONE_TOOLS, SHORT_PHONE_H, amendSplitPages, splitExtra, splitPages, partId, partBaseOf } from '../src/decks/overlay.ts';
 import { HP_LOADERS } from '../src/decks/hp/raw.ts';
 import { AG_LOADERS } from '../src/decks/ag/raw.ts';
 import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
 import { expandTalksIn } from '../src/decks/talk-links.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
+import { trialOf } from '../src/ui/charts/trial/model.ts';
 
 const uncut = async (id: string) => expandTalksIn(await (({ ...AG_LOADERS, ...HP_LOADERS, ...RW_LOADERS } as Record<string, () => Promise<unknown>>)[id]!() as Promise<CopiedDeck>));
 const short = { ...SPLIT_PAGES, ...SHORT_PHONE_PAGES };
@@ -22,7 +23,8 @@ test('a tall screen keeps today\'s cuts; the short phone adds exactly the extra 
   assert.equal(splitExtra('ncph', short) - splitExtra('ncph', SPLIT_PAGES), 1);
   assert.equal(splitExtra('pregnancy', short) - splitExtra('pregnancy', SPLIT_PAGES), 1);
   assert.equal(splitExtra('same-gradient', short) - splitExtra('same-gradient', SPLIT_PAGES), 1, 'three parts where a tall screen has two');
-  assert.equal(Object.keys(SHORT_PHONE_PAGES).length, 6);
+  assert.equal(splitExtra('varices', short) - splitExtra('varices', SPLIT_PAGES), 1, 'Varices 8: one trial a slide');
+  assert.equal(Object.keys(SHORT_PHONE_PAGES).length, 7);
 });
 
 test('each extra cut shows every row once across its two slides, keeps the words on both, gives the later part its own title, and leaves the tall screens\' slides alone', async () => {
@@ -49,7 +51,9 @@ test('each extra cut shows every row once across its two slides, keeps the words
         assert.equal(parts[0]![k], undefined, `${key}: ${k} waits for the last part`);
         assert.deepEqual(parts[n - 1]![k], was[k], `${key}: ${k} on the last part`);
       }
-      for (const p of parts) assert.deepEqual(p.tool, was.tool, `${key}: the data card stands on both`);
+      const own = SHORT_PHONE_TOOLS[key];
+      if (own) parts.forEach((p, i) => assert.deepEqual(p.tool, own[i], `${key}: part ${i + 1} has its own card`));
+      else for (const p of parts) assert.deepEqual(p.tool, was.tool, `${key}: the data card stands on both`);
     }
     assert.equal(parts[0]!.title, SPLIT_TITLES[`${deckId}/${id}`] ?? was.title);
     for (let i = 1; i < n; i++) {
@@ -60,4 +64,14 @@ test('each extra cut shows every row once across its two slides, keeps the words
   }
   const wanted = Object.entries(SHORT_PHONE_PAGES).flatMap(([k, n]) => Array.from({ length: n - 1 }, (_, i) => `${k}-${i + 2}`));
   assert.deepEqual(Object.keys(SHORT_PHONE_TITLES).sort(), wanted.sort());
+});
+
+test('Varices 8 on a short phone is one trial a slide: each part names a trial the pair held, in the pair\'s order, and the tall screen keeps the pair', async () => {
+  const { withOverlay } = await import('../src/decks/overlay.ts');
+  const tall = withOverlay(await uncut('varices'), false) as CopiedDeck, cut = amendSplitPages(withOverlay(await uncut('varices'), false) as CopiedDeck, short);
+  const pair = (tall.slides.find((s) => s.id === 'primary')! as Record<string, any>).tool;   // eslint-disable-line @typescript-eslint/no-explicit-any
+  assert.equal(pair.kind, 'trialpair');
+  const parts = ['primary', 'primary-2'].map((id) => cut.slides.find((s) => s.id === id)! as Record<string, any>);   // eslint-disable-line @typescript-eslint/no-explicit-any
+  assert.deepEqual(parts.map((p) => p.tool.id), pair.ids, 'the pair\'s trials, in order');
+  for (const p of parts) { assert.equal(p.tool.kind, 'trial'); assert.ok(trialOf(p.tool.id), p.tool.id); }
 });

@@ -421,6 +421,11 @@ const DECK_DATA: CopiedDeck = {
     "hv",
     "ivc"
    ],
+   "labels": [
+    "RHV",
+    "LHV",
+    "IVCS"
+   ],
    "preset": "budd-chiari",
    "cath": "blocked",
    "kicker": "Where HVPG misleads",

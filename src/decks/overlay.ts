@@ -465,6 +465,12 @@ export const SHORT_PHONE_TITLES: Readonly<Record<string, string>> = {
   'same-gradient/summary-3': 'One HVPG: a splenorenal shunt',
   'ncph/path-psvdscore-2': 'When is PSVD only possible, not definite?',
   'pregnancy/scope-2': 'What does the varix look like on propranolol?',
+  'varices/primary-2': 'When is band ligation used instead of a beta-blocker?',
+};
+/** The data card of each part of a slide cut for a short phone, where the card cannot stand whole on both: Varices 8's two trials read across become one trial a slide (the same card the single
+ *  trial slides use). By "deck/slide", the tool of part 1, part 2 ...; a slide with no entry keeps the card on every part. */
+export const SHORT_PHONE_TOOLS: Readonly<Record<string, readonly { kind: string; id: string }[]>> = {
+  'varices/primary': [{ kind: 'trial', id: 'tripathi' }, { kind: 'trial', id: 'shah' }],
 };
 /** The table of cuts for this screen: the table above, and on an upright phone the extra ones its height asks for. */
 export const splitPages = (): Readonly<Record<string, number>> => {
@@ -586,6 +592,9 @@ export function amendSplitPages(c: CopiedDeck, table: Readonly<Record<string, nu
       const own = (SHORT_PHONE_PAGES[`${c.id}/${s.id}`] === n ? SHORT_PHONE_TITLES[`${c.id}/${p.id}`] : undefined) ?? SPLIT_TITLES[`${c.id}/${p.id}`];
       if (own) p.title = own;
       Object.assign(p, SPLIT_OWN[`${c.id}/${p.id}`] ?? {});
+      // (a slide cut for a short phone whose card is one thing per part: each part its own, as the table above says)
+      const ownTool = SHORT_PHONE_PAGES[`${c.id}/${s.id}`] === n ? SHORT_PHONE_TOOLS[`${c.id}/${s.id}`]?.[i] : undefined;
+      if (ownTool) p.tool = { ...ownTool };
       for (const k of FIRST) if (i > 0) delete p[k];
       // (the procedure's graph is drawn from the procedure it follows: a later part names it in `follows`, where it is read to draw, and not in `procedure`, where it would play again)
       if (i > 0 && typeof (s as Loose).procedure === 'string') p.follows = (s as Loose).procedure;
