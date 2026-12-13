@@ -25,6 +25,7 @@ import { useStack } from './useStack.ts';
 import type { Entry, Wanted } from './stack.ts';
 import { CardFrame } from './CardFrame.tsx';
 import { PreFence } from './CardBoundary.tsx';
+import { beginArrival, markMounted, markReady } from './arrival-timing.ts';
 import { aheadOf, gatedAt, viewOf, type Ahead } from './next-cards.ts';
 import { TitleCard } from './TitleCard.tsx';
 import { CaseCard } from './CaseCard.tsx';
@@ -361,6 +362,16 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // Never while a card is leaving or zoomed, never on the audit's fast clock (a learner's page time is real time), and never a card whose build failed once (`failPre`).
   // Next then finds them built (the stack takes the hidden card in, stack.ts `prepare`) and only shows them: it saves the render and the mounting of their words and instrument,
   // not their measure, which needs the card on screen and runs as before.
+  // ?perf: what each slide change cost the cards, and whether they had been built ahead (arrival-timing.ts). The change is timed from the render that first asked for the slide's cards.
+  const changeAt = useRef({ key: '', t: 0 });
+  if (changeAt.current.key !== wordsKey) changeAt.current = { key: wordsKey, t: clock.nowReal() };
+  const preSeen = useRef<ReadonlySet<string>>(new Set());   // (the hidden cards as the commit before this one left them)
+  useEffect(() => {
+    if (view) beginArrival(wordsKey, preSeen.current.has(wordsKey) || (!!view.data && preSeen.current.has(dataKey)), changeAt.current.t);
+  }, [wordsKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { preSeen.current = new Set([...wordsStack.entries, ...dataStack.entries].filter((e) => e.phase === 'pre').map((e) => e.key)); });
+  useEffect(() => { if (wordsStack.entries.some((e) => e.key === wordsKey && e.phase === 'in')) markMounted(wordsKey); });
+  useEffect(() => { if (go) markReady(wordsKey); }, [go, wordsKey]);
   const [badPre, setBadPre] = useState<readonly string[]>([]);
   const failPre = useCallback((k: string) => setBadPre((b) => (b.includes(k) ? b : [...b, k])), []);
   const standing = go && !!view && clock.scale === 1 && !wordsStack.entries.some((e) => e.phase === 'out') && !dataStack.entries.some((e) => e.phase === 'out');

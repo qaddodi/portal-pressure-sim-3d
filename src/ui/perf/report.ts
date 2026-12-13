@@ -69,6 +69,8 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
   figure?: string; organMap?: { drawn: number; kept: number; unkeyed: number }; spans?: readonly Span[]; boot?: BootDigest;
   /** what a stain switch cost on this device (scene/lobule/stain-timing.ts) */
   stains?: readonly string[];
+  /** what a slide change cost the cards, and whether they were built ahead (ui/cards/arrival-timing.ts) */
+  cards?: readonly string[];
   /** the charts' shared surface (ui/charts/gl.ts chartSurfaceStats): its size, the times it was made again, the last frame's charts and hand-overs */
   charts?: { w: number; h: number; resizes: number; charts: number; passes: number } | null;
   /** the budget ledger (clock/ledger.ts): frames counted since the lift and Reset, how many broke the own-work cap, and every part that broke its cap */
@@ -118,6 +120,7 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
   if (own.length) { lines.push(`frames with ${OWN_WORK_MS} ms or more of their own work that the longest gaps left off the list above:`); for (const f of own) line(f, true); }
   if (ctx.boot) lines.push(...bootLines(ctx.boot));
   if (ctx.stains?.length) lines.push(...ctx.stains);
+  if (ctx.cards?.length) lines.push(...ctx.cards);
   if (ctx.spans?.length) { lines.push('startup spans (ms, at ms since the page began):'); for (const p of ctx.spans.slice(0, 40)) lines.push(`  ${p.name} ${f1(p.ms)} @${p.at}`); }
   return lines.join('\n');
 }

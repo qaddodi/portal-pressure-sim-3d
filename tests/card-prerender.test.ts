@@ -11,6 +11,8 @@ import React, { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { createServer } from 'vite';
 import { prepare, reconcile, drop, type Entry } from '../src/ui/cards/stack.ts';
+import { perfReport } from '../src/ui/perf/report.ts';
+import { beginArrival, markMounted, markReady, arrivalLines, resetArrivalTiming } from '../src/ui/cards/arrival-timing.ts';
 
 const key = (e: Entry[]) => e.map((x) => `${x.key}:${x.phase}`).join(' ');
 
@@ -117,4 +119,23 @@ test('a card built out of sight has none of the names the page looks for; a card
     (React as { useSyncExternalStore: typeof live }).useSyncExternalStore = live;
     await server.close();
   }
+});
+
+test('?perf says what a slide change cost the cards and whether they were built ahead', () => {
+  resetArrivalTiming();
+  assert.deepEqual(arrivalLines(), [], 'nothing before the first change');
+  beginArrival('a/one', false, 1000); markMounted('a/one', 1090); markMounted('a/one', 5000); markReady('a/one', 1400); markReady('a/one', 9000);
+  beginArrival('a/two', true, 2000); markReady('a/other', 2100); markMounted('a/two', 2040); markReady('a/two', 2300);
+  beginArrival('a/three', true, 3000); markMounted('a/three', 3030);
+  const lines = arrivalLines();
+  assert.match(lines[0]!, /built ahead: 1 changes, median 40 ms to the card on the page, 300 ms to the cards let in · not built ahead: 1 changes, median 90 ms to the card on the page, 400 ms to the cards let in/, lines[0]);
+  assert.deepEqual(lines.slice(1), ['  a/one: on the page 90 / let in 400', '  a/two (built ahead): on the page 40 / let in 300', '  a/three (built ahead): on the page 30 / let in -'], 'the first mark of each kind counts; a mark for another slide is ignored; an open change shows a dash');
+  const keep = (n: number) => { for (let i = 0; i < n; i++) { beginArrival(`k${i}`, false, i); markReady(`k${i}`, i + 1); } return arrivalLines().length; };
+  assert.equal(keep(30), 1 + 12, 'only the last twelve changes are kept');
+  beginArrival('r/one', true, 0); markMounted('r/one', 20); markReady('r/one', 90);
+  const stats = { framesDrawn: 9, windowFrames: 9, p50: 4, p95: 8, max: 13, slow: [], awake: false, holds: [], boundCpu: 0, boundGpu: 0 };
+  const head = { ua: 'x', dpr: 2, size: '1x1', look: 'black', hash: 'h' };
+  assert.match(perfReport(stats as never, { ...head, cards: arrivalLines() }), /slide changes \(ms from the press\): built ahead: 1 changes, median 20 ms[^\n]*\n(  .*\n)*  r\/one \(built ahead\): on the page 20 \/ let in 90/, 'the report carries the lines');
+  assert.doesNotMatch(perfReport(stats as never, head), /slide changes/, 'and none when there is no change');
+  resetArrivalTiming();
 });
