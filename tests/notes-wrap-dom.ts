@@ -6,7 +6,7 @@ export const SENTENCE_PX = 40;
 export class El {
   className = ''; children: El[] = []; parentElement: El | null = null; text = ''; h = 0; attrs: Record<string, string> = {};
   vars: Record<string, string> = {};
-  style = { cssText: '', setProperty: (k: string, v: string) => { this.vars[k] = v; }, removeProperty: (k: string) => { delete this.vars[k]; } };
+  style = { cssText: '', setProperty: (k: string, v: string) => { this.vars[k] = v; }, removeProperty: (k: string) => { delete this.vars[k]; }, getPropertyValue: (k: string): string => this.vars[k] ?? '' };
   readonly tagName: string; readonly ownerDocument: Doc;
   constructor(tagName: string, ownerDocument: Doc) { this.tagName = tagName; this.ownerDocument = ownerDocument; }
   get classList() {

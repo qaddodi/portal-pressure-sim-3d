@@ -75,6 +75,8 @@ export interface Frame {
   shapes: readonly Shape[];
   /** the chart in a sentence, for a screen reader (the picture is aria-hidden) */
   label: string;
+  /** on paper, the source the chart no longer prints under itself ("Baveno VIII Fig. 2"): the printed notes put it in the block's source line, once */
+  cite?: string;
   /** a chart laid out on time (a trace, the EKG paper): it moves by itself from one frame to the next, so it is never blended with the frame before it (painter.ts `glides`):
    *  blend() pairs the shapes by their place in the list, and when a line of the paper leaves the left edge every line is paired with its neighbour and glides the wrong way */
   scrolls?: true;

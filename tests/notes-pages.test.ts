@@ -298,3 +298,27 @@ test('a figure a little too tall for an empty column is set smaller there too, r
   assert.deepEqual(t.cols[1]!.map(([id]) => id), ['fig'], 'it stays in the empty column, smaller');
   assert.ok(t.cols[1]![0]![1] <= 100);
 });
+
+test('an algorithm\'s source, left off the chart on paper, is said once in the block\'s source line', () => {
+  const d = builtinDecks().find((x) => x.slides.length >= 2)!;
+  const svg = '<svg viewBox="0 0 10 10" aria-label="The path" data-cite="Baveno VIII Fig. 2"><rect width="10" height="10"/></svg>';
+  const html = handoutHTML(d, [], '', new Map([[d.slides[0]!.id, [svg]]]));
+  const src = html.match(/<p class="src">[^<]*<\/p>/g) ?? [];
+  assert.equal(src.filter((p) => p.includes('Baveno VIII Fig. 2')).length, 1, 'in the source line, once');
+  assert.equal(html.split('Baveno VIII Fig. 2').length - 1, 2, 'the chart\'s own mark and the one line, nowhere else');
+});
+
+test('the last piece of a block that would head the next sheet alone asks the block\'s figure in its column to be set smaller still, and stays beside it', () => {
+  const t = columns(100);
+  t.c.shrink = (u) => {
+    const col = t.cols.at(-1)!, fig = col.find(([id]) => id === 'fig');
+    if (u.id !== 'tail' || !fig) return false;
+    const full = 60, now = fig[1];
+    for (const k of FIG_STEPS) { if (k * full >= now - 1e-9) continue; fig[1] = k * full; if (!t.c.over()) return true; }
+    fig[1] = now;
+    return false;
+  };
+  pack([{ id: 'fig', h: 60 }, { id: 'words', h: 30 }, { id: 'tail', h: 25 }], t.c);
+  assert.deepEqual(t.cols[0]!.map(([id]) => id), ['fig', 'words', 'tail'], 'the block ends in its column');
+  assert.ok(t.cols[0]!.reduce((a, [, h]) => a + h, 0) <= 100);
+});

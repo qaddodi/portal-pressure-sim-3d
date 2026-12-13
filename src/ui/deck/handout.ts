@@ -414,6 +414,13 @@ function onceEach(blocks: readonly NoteBlock[], charts: ReadonlyMap<string, read
   return out;
 }
 
+/** The block's sources with the sources its charts left off on paper (an algorithm's "Baveno VIII Fig. 2", data-cite): each said once, in the one source line. */
+function withCites(sources: readonly string[], pics: string): string[] {
+  const out = [...sources], said = (c: string): boolean => out.join('; ').toLowerCase().replace(/\s+/g, ' ').includes(c.toLowerCase());
+  for (const m of pics.matchAll(/data-cite="([^"]*)"/g)) { const c = m[1]!.replace(/&amp;/g, '&'); if (c && !said(c)) out.push(c); }
+  return out;
+}
+
 const askHTML = ([q, a]: [string, string]): string => `<p class="q">${esc(q)}</p>${a ? `<p class="a">${esc(a)}</p>` : ''}`;
 const numText = (b: NoteBlock): string => (b.n === b.m ? String(b.n) : `${b.n}–${b.m}`);
 /** The questions a talk keeps for the end of the notes: every question but the picked ones, which stand under their slide. A talk with no picks (your own script) keeps each under its
@@ -475,6 +482,7 @@ interface BlockMarks { fig?: number; chart?: number; lead?: boolean }
 function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>, o: BlockMarks = {}): string {
   const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null), kick = b.kicker ?? '';
   const pics = picturesHTML(b.parts, charts, o.chart), key = keyHTML(b.parts, fpsOf, fpAt), bg = b.background.map(forLearner).filter(Boolean);
+  const srcs = withCites(b.sources, pics.html);
   return `<section class="slide">
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
@@ -486,7 +494,7 @@ ${pics.many ? '' : pics.html}
 ${pics.many ? pics.html : ''}
 ${bg.length ? `<div class="say">${bg.map((t, i) => `<p${o.lead && !i ? ' class="lead"' : ''}>${esc(t)}</p>`).join('')}</div>` : ''}
 ${laterOf(d, b) ? '' : b.asks.map((x) => `<div class="ask"><p class="lbl">${LEARNER.ask}</p>${askHTML(x)}</div>`).join('')}
-${b.sources.length ? `<p class="src">${NW.sources}: ${esc(b.sources.join('; '))}</p>` : ''}
+${srcs.length ? `<p class="src">${NW.sources}: ${esc(srcs.join('; '))}</p>` : ''}
 </section>`;
 }
 

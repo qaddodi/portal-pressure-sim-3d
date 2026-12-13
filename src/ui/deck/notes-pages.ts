@@ -385,14 +385,20 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
     floats: (u) => !!u.from && !u.story && (u.el.matches('figure.pic') || u.el.matches('div.pic-last')
       || (u.el.matches('div.top') && u.el.children.length === 1 && (u.el.firstElementChild!.matches('figure.fig') || u.el.firstElementChild!.matches('figure.pic')))),
     shrink(u) {
-      const f = u.el.matches('div.top') && u.el.children.length === 1 ? u.el.firstElementChild as HTMLElement : null;
-      if (!f?.matches('figure.fig')) return false;
-      const w = colOf(roomOf(o.box).w);
-      for (const k of FIG_STEPS) {
+      const own = u.el.matches('div.top') && u.el.children.length === 1 ? u.el.firstElementChild as HTMLElement : null;
+      // (the figure itself; or, for the last piece of a block, the block's figure already in this column, set smaller still so the block ends beside it rather than leave its last
+      // lines alone at the head of the next sheet: run8 proof, 13 Dec, Circulation 3)
+      const mine = (): HTMLElement | undefined => [...col.children].filter((x) => fromOf.get(x as HTMLElement) === u.from).flatMap((x) => [...x.children])
+        .map((x) => (x.matches('div.top') ? x.firstElementChild : null)).filter((x): x is HTMLElement => !!x?.matches('figure.fig')).at(-1);
+      const f = own?.matches('figure.fig') ? own : u.last && u.from ? mine() : undefined;
+      if (!f) return false;
+      const w = colOf(roomOf(o.box).w), was = f.style.getPropertyValue('width'), now = was ? parseFloat(was) : w;
+      for (const k of [...FIG_STEPS, MIN_FIG_SHARE]) {
+        if (k * w >= now - 0.05) continue;
         f.style.setProperty('width', `${(k * w).toFixed(1)}mm`);
         if (!overCol(col)) return true;
       }
-      f.style.removeProperty('width');
+      if (was) f.style.setProperty('width', was); else f.style.removeProperty('width');
       return false;
     },
     // (a column under a band, or under another region, is short)

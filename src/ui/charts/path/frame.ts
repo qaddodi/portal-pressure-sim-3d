@@ -30,7 +30,7 @@ export interface PathSpec { of: string; patient: any; opts?: PathOpts }
 export function pathFrame(spec: PathSpec, c: ChartCtx): Frame {
   // (on paper the algorithm is whole, never the small map: laid out as wide as its whole chart needs, then drawn at the print width; the page has no room or phone to answer to)
   if (spec.opts?.paper) {
-    const need = paperWidthOf(spec.of), o = { tiled: spec.opts.tiled, whole: true };
+    const need = paperWidthOf(spec.of), o = { tiled: spec.opts.tiled, whole: true, bare: true };
     return need > c.w ? scaleFrame(pathFrame({ ...spec, opts: o }, { ...c, w: need }), c.w / need) : pathFrame({ ...spec, opts: o }, c);
   }
   // (the flowchart's words are 12 px at the least ON THE SCREEN: under the card's fit zoom they would shrink with it, so the chart is laid out at the screen's own width and scaled back up by 1 / fit)
@@ -103,6 +103,9 @@ export function pathFrame(spec: PathSpec, c: ChartCtx): Frame {
       }
     }
   }
+  // (on paper the source goes to the block's own source line, once, and the chart ends at its reading: its "Fig. 2" under it read as the notes' own figure number, and the source line
+  // under it said the same again, run8 proof, 13 Dec, Circulation 6)
+  if (spec.opts?.bare) return { w: W, h: L.y.rule2, shapes, label: pathWords(of, patient), cite: `${L.spec.kick} ${L.spec.foot}`.trim() };
   // the foot: the figure's number and, in plain words (no capsule: docs/HUMANIZED-DESIGN.md section 0), the source it comes from
   rule(L.y.rule2);
   const fy = L.y.foot, px = W - L.pillW, py = fy + (L.footH - PILL_H) / 2;

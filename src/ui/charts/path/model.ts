@@ -322,6 +322,8 @@ export interface PathOpts {
   phone?: boolean;
   /** on paper (the printed notes): always the whole chart, laid out at least `paperWidthOf` wide and drawn at the print width (frame.ts pathFrame) */
   paper?: boolean;
+  /** no foot under the chart (paper only): its source goes to the printed block's source line, carried as the frame's `cite` */
+  bare?: boolean;
   /** the whole chart whatever the width (paper only: a tree's columns may stand narrower than the screen's 104 px there, never its words smaller) */
   whole?: boolean;
   /** the readings the card's header row already shows as tiles (tile keys: 'lsm', 'plt', …), left out of the patient's numbers */
