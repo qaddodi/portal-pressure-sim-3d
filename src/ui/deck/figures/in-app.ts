@@ -52,7 +52,9 @@ export function roomOf(stage: { x: number; y: number; w: number; h: number }, ro
 
 /** The figure in its room now, with its names: one SVG, or the reason it could not be made. */
 async function drawFigure(label: string): Promise<{ svg: string } | { why: string }> {
-  const shot = figureShot.take(Math.min(devicePixelRatio || 1, RATIO_CAP), { restore: true });
+  // (the renderer is set to the picture's ratio once, at the first figure, and kept there for the walk: no resize down and back up, and no second full draw, per figure.
+  // walkInApp puts the resting ratio back once, when it ends; the sheet covers the page, so its picture is never seen at the other size)
+  const shot = figureShot.take(Math.min(devicePixelRatio || 1, RATIO_CAP), { keepSize: true, restore: false });
   if (!shot) return { why: 'the figure could not be drawn' };
   const room = roomOf(shot.css, useUi.getState().boxes.free), k = shot.canvas.width / shot.css.w;
   const out = Object.assign(document.createElement('canvas'), { width: Math.round(room.w * k), height: Math.round(room.h * k) });
@@ -100,12 +102,13 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
   const u = useUi.getState(), was = { talk: talkId(), stop: u.pos.stop };
   const s = useSettings.getState(), look = { look: s.look, lookChosen: s.lookChosen, autoDetail: s.autoDetail };
   const b = useBlood.getState(), marks = { chevrons: b.chevrons, keyChevrons: b.keyChevrons };
-  // the look the notes print in (Light), the flow marks off and the figure's own detail pinned: in memory only, and put back below
-  s.setUnsaved({ look: 'light' as LookChoice, lookChosen: true, autoDetail: false });
-  if (marks.chevrons) { b.setUnsaved({ chevrons: false, keyChevrons: false }); sceneApi.setBlood({}); }
-  const k = await import('../../debug/audit/capture-settle.ts');
-  const speedBack = k.startCaptureClock(SPEED, false);
+  let speedBack: (() => void) | null = null;
   try {
+    // the look the notes print in (Light), the flow marks off and the figure's own detail pinned: in memory only, and put back below
+    s.setUnsaved({ look: 'light' as LookChoice, lookChosen: true, autoDetail: false });
+    if (marks.chevrons) { b.setUnsaved({ chevrons: false, keyChevrons: false }); sceneApi.setBlood({}); }
+    const k = await import('../../debug/audit/capture-settle.ts');
+    speedBack = k.startCaptureClock(SPEED, false);
     // (the menu Print notes was tapped in is closed, as opening a talk closes it: Present)
     useShell.getState().closeAll();
     if (talkId() !== deck.id && !startTalk(deck.id, 0)) throw new Error(`the talk ${deck.id} would not open`);
@@ -121,7 +124,8 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
       on.took(i, svg);
     }
   } finally {
-    speedBack();
+    figureShot.release();
+    speedBack?.();
     useSettings.getState().setUnsaved(look);
     if (marks.chevrons) { useBlood.getState().setUnsaved(marks); sceneApi.setBlood({}); }
     // (the reader is put back where they were: their talk at its stop, or no talk)

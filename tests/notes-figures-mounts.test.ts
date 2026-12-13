@@ -134,3 +134,15 @@ test('a figure is the room the cards leave, where it meets the stage', async () 
   assert.deepEqual(roomOf(st, { x: 0, y: 0, w: 0, h: 0 }), st);
   assert.deepEqual(roomOf(st, { x: 0, y: 950, w: 440, h: 20 }), st, 'a sliver is no room: the whole stage');
 });
+
+test('a walk that cannot open its talk still puts the renderer\'s ratio back, once', async () => {
+  const { walkInApp } = await import('../src/ui/deck/figures/in-app.ts');
+  const { figureShot } = await import('../src/scene/figure-shot.ts');
+  const d = (await loadBuiltin('ncph'))!;
+  let released = 0;
+  figureShot.bindRelease(() => { released++; });
+  try {
+    await assert.rejects(walkInApp({ ...d, id: 'no-such-talk' } as Deck, [], { at() {}, took() {}, stopped: () => false }));
+    assert.equal(released, 1);
+  } finally { figureShot.bindRelease(null); }
+});
