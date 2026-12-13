@@ -65,7 +65,12 @@ export function arriving(clockToo = true, stripsToo = true, frames = 99, kit: Se
     if (clockToo && latest.frame?.morphing) return 'the model is morphing';   // (a procedure's change runs in the engine for seconds of its own time: a paracentesis slide's litres read 5.9 on every step until it ended, Ascites 13, build 572259fd)
     if (document.querySelector('.dk-card[data-phase="out"], .dk-plate[data-phase="out"]')) return 'a card is leaving';
     if (document.fonts && document.fonts.status === 'loading') return 'fonts are loading';
-    if ([...document.querySelectorAll('.dk-card .dk-roll-in, .dk-card .dk-roll-now')].some((e) => (e.textContent ?? '').trim() === '…')) return WHY.reading;   // (the line's blank gap, TIPS follow-up 5 "her PPG is …", build e4810ea9)
+    const blank = [...document.querySelectorAll('.dk-card .dk-roll-in, .dk-card .dk-roll-now')].find((e) => (e.textContent ?? '').trim() === '…');
+    // (named by its reading, so a reading that never comes says which: {ppg@narrow} in a button's words, round 5 of the 13 Dec headless loop)
+    if (blank) {
+      const k = blank.closest('[data-k]')?.getAttribute('data-k');
+      return k ? `${WHY.reading} [${k}]` : WHY.reading;
+    }   // (the line's blank gap, TIPS follow-up 5 "her PPG is …", build e4810ea9)
     // (a chart still printing "Working this out for the patient on screen": its numbers are data that has not come, so the slide is not ready. The still check passed it and the final
     //  word check failed the picture, his 12 Dec b057eeac run: Carvedilol 7, data-pending at 539 ms, twice)
     if (chartsWaiting(document)) return WHY.chart;

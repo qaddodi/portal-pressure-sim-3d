@@ -117,6 +117,13 @@ export function createSnapshotApi(o: { liveDraw?: boolean; direct?: boolean; sta
           if (now !== stage) { close(); stage = now; }
           if (!early && clock.nowReal() - t0 > 2000) early = `; at 2 s: ${cel.microWhat}, ${slotState()}`;
         }
+        // (the lobule's pictures go up to the GPU in bands, a few ms of every frame, once it stands (lobule3d.ts stepAway). A lobule slide's first picture then waited two 400 ms sleeps for them,
+        //  on the iPhone (Lobule 16, dfe28ea1) and on software GL (Lobule 8, 13 Dec headless). Seen going up now, they are let finish here, in the opening, at most 3 s)
+        const going = (): boolean => cel.movingSystems.includes('micro') && cel.microWhy.split('+').includes('away');
+        if (ready() && going()) {
+          stage = 'lobule pictures going up'; stageAt = clock.nowReal();
+          while (going() && clock.nowReal() - stageAt < 3000) { sceneApi.prepareMicro(); await nextFrame(50); }
+        }
         close();
         const work = slotStats().find((x) => x.tag === 'micro');
         const profile = ` [stages (ms): ${stages.join(', ')}; the job's own work ${work ? Math.round(work.totalMs) : '?'} ms in ${work ? work.slices : '?'} slices]`;
