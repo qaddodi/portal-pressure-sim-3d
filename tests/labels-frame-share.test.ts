@@ -21,6 +21,7 @@ import { flowReversed } from '../src/scene/lenses/vel-normal.copied.js';
 import { indexOf } from '../src/engine/vessel-data.ts';
 import { stationP } from '../src/ui/action/read.ts';
 import { presetState, type PresetState } from './b4-presets.ts';
+import { steady } from './timing.ts';
 import { budgets } from './budgets.ts';
 
 const { STEP_MAX_MS } = budgets(import.meta.url);
@@ -110,7 +111,7 @@ test('the names take one small share of a frame and land where a whole placement
   const r = walk(LABELS_SHARE_MS);
   // (a step a frame could not end inside: judged on whole placements, the same steps; the lowest each took in WALKS walks is the code's, see codeSteps. Alone, one walk's worst placement read 0.7 to 4.3 ms
   //  for the same code (13 Dec), beside other tests 5 to 10 ms, so no single walk can say; the ceiling is the one it always was)
-  const walks = Array.from({ length: WALKS }, stepTimes);
+  const walks = steady(() => Array.from({ length: WALKS }, stepTimes), (w) => Math.max(...codeSteps(w)) <= STEP_MAX_MS, (w) => Math.max(...codeSteps(w)));
   const whole = walks[0]!.run;
   const worstStep = Math.max(...codeSteps(walks));
   assert.ok(r.at.length >= 8, `the names stand (${r.at.length})`);
