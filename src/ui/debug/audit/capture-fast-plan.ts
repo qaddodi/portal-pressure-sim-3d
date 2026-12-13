@@ -15,6 +15,8 @@ export interface FastStop {
   beats: number;
   /** its procedure: the steps and the beat they play on (a picture at the end of each step) */
   proc?: StopProc | null;
+  /** the slide plays days on its figure (a time-lapse): each picture is of the days done, and one more is of day 0 (`lapseStartOf`) */
+  lapse?: boolean;
 }
 export interface FastDeck { id: string; title: string; stops: readonly FastStop[] }
 
@@ -37,6 +39,8 @@ export interface FastItem {
   /** the phone's second view of this slide (the card column slid, or the instrument tucked): taken after the slide's first view, named for it (`view`, capture-model.ts captureViews) */
   dock?: boolean;
   view?: string;
+  /** a time-lapse slide's picture is at one of the days' two rests (decks/hp/lapse-view.ts): `end` the days done (every plain picture of the slide), `start` day 0 (its extra picture, `-start`) */
+  lapse?: 'start' | 'end';
   /** a picture of the slide after this control was pressed (its words): the item is then a child of a slide's picture, taken inside the same held request (takeChoices) */
   choice?: string;
 }
@@ -67,7 +71,7 @@ export function planFast(decks: readonly FastDeck[], pick: ReadonlySet<string> |
           deck: d.id, deckTitle: d.title, stop, beat, beats: s.beats, slideId: s.slideId!, title: `${s.title}${stepWords}`, step, stepsOf: step === null ? 0 : s.proc!.steps,
           n: sub ? `${stop + 1}.${sub + 1}` : `${stop + 1}`,
           base: `${folder(d.id)}/${pad2(stop + 1)}-${pad2(sub + 1)}-${fileSlug(s.title)}${step === null ? '' : `-step-${step + 1}`}`, id: targetId(d.id, stop, beat, step),
-          ...(edge ? { edge } : {}),
+          ...(edge ? { edge } : {}), ...(s.lapse ? { lapse: 'end' as const } : {}),
         });
       });
     });
@@ -78,9 +82,15 @@ export function planFast(decks: readonly FastDeck[], pick: ReadonlySet<string> |
 export const slideTargetOf = (it: FastItem, look: string): SlideTarget =>
   ({
     kind: 'slide', id: it.id, deck: it.deck, slide: it.slideId, beat: it.beat, ...(it.step === null ? {} : { step: it.step }), hides: [], look, chevrons: false,
-    ...(it.dock ? { dock: true } : {}), ...(it.edge ? { edge: it.edge } : {}),
+    ...(it.dock ? { dock: true } : {}), ...(it.edge ? { edge: it.edge } : {}), ...(it.lapse ? { lapse: it.lapse } : {}),
   });
 
+/** The picture of a time-lapse slide at day 0, taken after its picture of the days done: the slide's first picture (`3`, never `3.2`) is the one it follows, so every slide has one start and
+ *  one end whatever its beats, and a picked slide (its last beat only) has both. Null for any other item. */
+export const lapseStartOf = (it: FastItem): FastItem | null =>
+  it.lapse === 'end' && !it.dock && !it.choice && it.step === null && !it.edge && !it.n.includes('.')
+    ? { ...it, lapse: 'start', id: `${it.id.slice(0, 63 - 6)}-start`, base: `${it.base}-start`, n: `${it.n} start`, title: `${it.title}, day 0` }
+    : null;
 export function extraView(views: readonly string[], expandedOnly: boolean): string | undefined {
   if (views.length !== 2 || (expandedOnly && views[1] === 'tucked')) return undefined;
   return views[1];
@@ -227,6 +237,8 @@ export interface FastDeps<S> {
 const codeOf = (e: unknown): string => (e && typeof e === 'object' && typeof (e as { code?: unknown }).code === 'string' ? (e as { code: string }).code : 'failed');
 const messageOf = (e: unknown): string => String((e as Error)?.message ?? e);
 const r1 = (v: number): number => Math.round(v * 10) / 10;
+/** A request's phases and the parts of them (`model.pin`, host-lib.ts lap), one record: the row and the timing log read both by name. */
+export const phasesOf = (s: Stats): Record<string, number> => ({ ...s.phases, ...(s.laps ?? {}) });
 
 /** The slide's choice pictures, taken inside the request that holds the slide (the slide is not opened again): each control that is not the one standing on is pressed,
  *  the page brought to rest on its result (the same settle, commit and quiet passes as the slide's own picture, `again`), the picture drawn and checked, and the controls
@@ -259,7 +271,7 @@ async function takeChoices<S>(it: FastItem, ticket: Ticket, d: FastDeps<S>, seen
         // (the request is let go of when a step or its passes fail: nothing more can be pressed on this slide)
         row.log = d.api.trace(); row.prepareMs = r1(d.now() - p0); row.code = codeOf(e); row.note = `${messageOf(e)} | ${d.api.trace().slice(-4).join(' | ')}`; lost = true; break;
       }
-      row.log = d.api.trace(); row.prepareMs = r1(d.now() - p0); row.phases = { ...d.api.stats().phases };
+      row.log = d.api.trace(); row.prepareMs = r1(d.now() - p0); row.phases = phasesOf(d.api.stats());
       step = async () => {};   // (a retake is the same state, drawn again: nothing more is pressed)
       const outcome = press.outcome();
       if (outcome === 'gone') { row.status = 'skipped'; row.code = 'choice-gone'; row.note = `the control "${nm}" was no longer on the slide when it was to be pressed`; break; }
@@ -295,9 +307,14 @@ async function takeChoices<S>(it: FastItem, ticket: Ticket, d: FastDeps<S>, seen
   }
   // (put back, with no picture: a toggle pressed on stays on for the next beat otherwise)
   if (pressedAny && !lost && d.api.act) {
+    const r0 = d.now();
     try { await d.api.act(cur, hooks.restore(list0)); } catch (e) {
-      d.note?.(`${it.deckTitle} ${it.n}: the controls could not be put back after the choices (${codeOf(e)}: ${messageOf(e).split(' | ')[0]})`);
+      // (what the page was doing when it gave up: the last lines of its log say which wait it was in)
+      d.note?.(`${it.deckTitle} ${it.n}: the controls could not be put back after the choices (${codeOf(e)}: ${messageOf(e).split(' | ')[0]}) | ${d.api.trace().slice(-5).join(' | ')}`);
     }
+    // (the time of putting back is no picture's own, and 4 x 30 s of it was 122 s of a 200 s run that no row showed, 13 Dec: it is put on the slide's last picture, in its total and in a column)
+    const last = out[out.length - 1];
+    if (last) { const ms = r1(d.now() - r0); last.phases = { ...last.phases, restore: ms }; last.totalMs = r1(last.totalMs + ms); }
   }
   return out;
 }
@@ -340,7 +357,7 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
         continue;
       }
       row.log = d.api.trace();
-      row.prepareMs = r1(d.now() - p0); row.phases = { ...d.api.stats().phases };
+      row.prepareMs = r1(d.now() - p0); row.phases = phasesOf(d.api.stats());
       let keep = false;
       try {
         const w0 = d.now();
@@ -409,6 +426,11 @@ export function createCostMeter(scale: () => number): Ledger & { begin(): void; 
 const PH = (p: string) => (r: FastRow): number | string => r.phases[p] ?? '';
 const FR = (p: string) => (r: FastRow): number | string => r.frames[p] ?? '';
 const SH = (p: string) => (r: FastRow): number | string => r.shot[p] ?? '';
+/** The parts of the model and settle phases, in the order they run (the laps the host keeps, host-slide.ts and host.ts): the timing log has a column for each, empty when a request never ran it. */
+export const LAP_COLUMNS: readonly string[] = [
+  'model.find', 'model.open', 'model.apply', 'model.walk', 'model.pin', 'model.pin_worker', 'model.pin_frame', 'model.still', 'model.beats', 'model.step', 'model.repin',
+  'settle.still', 'settle.layout', 'settle.labels',
+];
 const NAMED = ['state', 'read', 'masks', 'paint', 'draw', 'readback', 'thumb', 'pre', 'alloc', 'take_other', 'enc_start'];
 export const COLUMNS: readonly { name: string; get: (r: FastRow) => number | string; ms: boolean }[] = [
   { name: 'file', get: (r) => r.file, ms: false }, { name: 'deck', get: (r) => r.deck, ms: false }, { name: 'stop', get: (r) => r.stop, ms: false },
@@ -419,6 +441,10 @@ export const COLUMNS: readonly { name: string; get: (r: FastRow) => number | str
   { name: 'setup_ms', get: (r) => r.prepareMs, ms: true },
   { name: 'reset_ms', get: PH('reset'), ms: true }, { name: 'model_ms', get: PH('model'), ms: true }, { name: 'ui_ms', get: PH('ui'), ms: true },
   { name: 'settle_ms', get: PH('settle'), ms: true }, { name: 'commit_ms', get: PH('commit'), ms: true }, { name: 'quiet_ms', get: PH('quiet'), ms: true },
+  // (putting the slide's controls back after its choice pictures, on the slide's last picture: not a phase of any request)
+  { name: 'restore_ms', get: PH('restore'), ms: true },
+  // (the parts of the model and settle phases, `model_pin_ms` and the rest: where the setup's time went, in the order the host runs them)
+  ...LAP_COLUMNS.map((n) => ({ name: `${n.replace('.', '_')}_ms`, get: PH(n), ms: true })),
   { name: 'label_solve_ms', get: FR('label_solve'), ms: true }, { name: 'label_layer_ms', get: FR('label_layer'), ms: true },
   { name: 'engine_ms', get: FR('engine'), ms: true }, { name: 'tween_ms', get: FR('tween'), ms: true },
   { name: 'camera_ms', get: FR('camera'), ms: true }, { name: 'tags_ms', get: FR('tags'), ms: true },
@@ -495,7 +521,9 @@ export function timingSummaryText(rows: readonly FastRow[], run: RunSteps, wallM
   out.push('', ...opLines(rows), '');
   out.push('Reading it: total = setup (reset, model, ui, settle, commit, quiet) + picture (state, GPU draw, read back, card read, masks, paint, thumbnail) + verify.',
     'The page\'s frames (engine, tween, camera, tags, label layer and solve) happen inside setup.',
-    'encode_ms runs off the main thread while the next slide is reached, so it is not part of total.', '');
+    'encode_ms runs off the main thread while the next slide is reached, so it is not part of total.',
+    'model_find to model_repin and settle_still to settle_labels are parts of model_ms and settle_ms',
+    '(model_pin_worker and model_pin_frame are parts of model_pin): read them one by one, never add them to the phase.', '');
   const parts = ['reset_ms', 'model_ms', 'ui_ms', 'settle_ms', 'commit_ms', 'quiet_ms', 'card_read_ms', 'masks_ms', 'paint_ms', 'gpu_draw_ms', 'readback_ms'];
   out.push('Slowest pictures:');
   for (const r of [...ok].sort((a, b) => b.totalMs - a.totalMs).slice(0, 5)) {

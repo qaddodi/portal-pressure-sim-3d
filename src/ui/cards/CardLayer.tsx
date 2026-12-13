@@ -1,4 +1,5 @@
 import { Activity, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { publishReaderVar } from '../shell/foot-note.ts';
 import { plateOf } from './card-window.ts';
 import { type Deck, type ReadingKey, type Slide } from '../../decks/schema.ts';
 import { useUi, atEnd, type Readings } from '../ui-store.ts';
@@ -451,13 +452,13 @@ export function CardLayer({ deck }: { deck: Deck }) {
   useLayoutEffect(() => { if (final) publishPlan(plan, pos.stop); }, [plan, final, pos.stop, publishPlan]);
   // (a note in a talk stands on the foot of the figure's free room, centred on it: shell.css shifts free play's note by these; L-04, 4 Dec)
   const note = noteRoom(plan, vp);
+  // (written on the notes themselves, which read them (shell/foot-note.ts), never on <html>: a custom property on the root restyles every element on the page)
   useLayoutEffect(() => {
-    const st = document.documentElement.style;
-    st.setProperty('--note-dx', `${Math.round(note.cx - vp.w / 2)}px`);
-    st.setProperty('--note-lift', `calc(${note.foot}px - var(--bot-occ, 0px))`);
-    st.setProperty('--note-w', `${note.w}px`);
+    publishReaderVar('--note-dx', `${Math.round(note.cx - vp.w / 2)}px`);
+    publishReaderVar('--note-lift', `calc(${note.foot}px - var(--bot-occ, 0px))`);
+    publishReaderVar('--note-w', `${note.w}px`);
   }, [note.foot, note.cx, note.w, vp.w]);
-  useLayoutEffect(() => () => { for (const k of ['--note-dx', '--note-lift', '--note-w']) document.documentElement.style.removeProperty(k); }, []);
+  useLayoutEffect(() => () => { for (const k of ['--note-dx', '--note-lift', '--note-w'] as const) publishReaderVar(k, null); }, []);
 
   // a swipe on the last slide's card ends the talk (the figure comes back); anywhere else it moves the talk
   // (a swipe of any kind while a card is zoomed, on the card or on the dimmed page, or a trackpad's two-finger swipe, glides the zoom back and the slide stays: Plan 43. The buttons and arrow keys still change the slide)

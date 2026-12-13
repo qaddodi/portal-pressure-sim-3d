@@ -21,7 +21,8 @@ async function afterPress(r: Req): Promise<void> {
   await untilReal(r, () => !pressWaiting(), PRESS_MS);
   if (!r.live()) return;
   // (the same as a slide that eased to a state of its own: put back exactly when the page saved one, else the pause is confirmed and a morph or procedure waited for)
-  if (pinStale()) { const pinned = await pinModel(r); if (!r.live()) return; if (!pinned) await pausedForSure(r, 60000); } else await pausedForSure(r, 60000);
+  // (the pause is waited for less long than the step's own 30 s limit, so a press that never ends is named by the worker's words, not by a bare timeout)
+  if (pinStale()) { const pinned = await pinModel(r); if (!r.live()) return; if (!pinned) await pausedForSure(r, PRESS_MS); } else await pausedForSure(r, PRESS_MS);
 }
 
 function closeOpened(): boolean {
