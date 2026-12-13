@@ -3,6 +3,7 @@
 import { patchOf, type CompareOpt } from '../../decks/controls.ts';
 import type { VariantState } from './variant-words.ts';
 import { deepMerge } from '../../engine/hales/portal/scenario.js';
+import { inputSig } from './input-sig.ts';
 
 /** What the engine's `sequence` gives (src/engine/client.ts): a step per answer. */
 export type Seq = (steps: unknown[], base?: unknown) => Promise<{ fp?: unknown; snap?: unknown; params?: unknown }[]>;
@@ -49,11 +50,17 @@ export function variantStateOf(
     // (pending ahead of us: whichever arrives first answers, and is the one the cache keeps)
     mine(q);
     const first = Promise.race([p, q]);
-    first.then((r) => { cache.set(key, Promise.resolve(r)); }, () => {});
+    // (the answer kept is marked as arrived like any other: unmarked, every later press found it "pending" and worked the whole patient out again on the live worker, 13 s for Ten years 6's diuretics,
+    //  and queued the model behind it: the ?audit capture paid it for each view of the slide, 13 Dec)
+    first.then((r) => { const kept = Promise.resolve(r); arrived.add(kept); cache.set(key, kept); }, () => {});
     return first;
   };
+  // (a kept answer is the answer to its INPUTS: the steps and the state they start from are part of its key, so a button is never given the patient another start made)
+  const work = (key: string, steps: unknown[], base: unknown, then: (r: Awaited<ReturnType<Seq>>) => Picked): Promise<Picked> =>
+    keep(`${key}|${inputSig([steps, base ?? null])}`, () => seq(steps, base).then(then));
   if (o.preset) {
-    return keep(`patient|${patientKey(o as { preset: string })}`, () => seq([{ preset: o.preset!, ...(o.params ? { params: o.params } : {}), ...(o.days ? { days: o.days } : {}) }]).then((r) => ({ snap: r[0]?.snap, state: o.own ? null : asState(r[0]) })));
+    const step = { preset: o.preset, ...(o.params ? { params: o.params } : {}), ...(o.days ? { days: o.days } : {}) };
+    return work(`patient|${patientKey(o as { preset: string })}`, [step], undefined, (r) => ({ snap: r[0]?.snap, state: o.own ? null : asState(r[0]) }));
   }
   if (o.how === 'params') {
     // a slide that lives days (diuretics over 28 days, four years of disease): the button's choice is made where the slide's days begin, and the days are lived again with it. Laid on the
@@ -67,7 +74,7 @@ export function variantStateOf(
       const { step, base } = ctx.replay;
       const params = deepMerge((step.params ?? {}) as Record<string, unknown>, (o.params ?? {}) as Record<string, unknown>);
       const run = { ...step, params, action: patchAction(step.action, o.action), days: o.days ?? 0 };
-      return keep(`action|${ctx.slideKey}|${JSON.stringify([o.params ?? {}, o.action, o.days ?? 0])}`, () => seq([run], base).then((r) => ({ snap: r[0]?.snap, state: asState(r[0]) })));
+      return work(`action|${ctx.slideKey}|${JSON.stringify([o.params ?? {}, o.action, o.days ?? 0])}`, [run], base, (r) => ({ snap: r[0]?.snap, state: asState(r[0]) }));
     }
     if (ctx.replay && !o.days) {
       if (o.own) return Promise.resolve({ snap: own?.snap, state: null });
@@ -75,15 +82,15 @@ export function variantStateOf(
       //  long-term albumin's 3.6 g/dL and 0.5 L, capture 94f3447, Albumin 4)
       const { step, base } = ctx.replay;
       const params = deepMerge((step.params ?? {}) as Record<string, unknown>, (o.params ?? {}) as Record<string, unknown>);
-      return keep(`replay|${ctx.slideKey}|${JSON.stringify(o.params ?? {})}`, () => seq([{ ...step, params }], base).then((r) => ({ snap: r[0]?.snap, state: asState(r[0]) })));
+      return work(`replay|${ctx.slideKey}|${JSON.stringify(o.params ?? {})}`, [{ ...step, params }], base, (r) => ({ snap: r[0]?.snap, state: asState(r[0]) }));
     }
     if (o.own || !own?.base) return Promise.resolve(o.own ? { state: null } : null);
     // a button whose treatment takes weeks to show (partial splenic embolization) lives its days at the change, and the figure eases to where they end
     if (o.days) {
       const step = { params: o.params ?? {}, days: o.days };
-      return keep(`days|${ctx.slideKey}|${JSON.stringify(step)}`, () => seq([step], own.base).then((r) => ({ snap: r[0]?.snap, state: asState(r[0]) })));
+      return work(`days|${ctx.slideKey}|${JSON.stringify(step)}`, [step], own.base, (r) => ({ snap: r[0]?.snap, state: asState(r[0]) }));
     }
-    return keep(`params|${ctx.slideKey}|${JSON.stringify(o.params ?? {})}`, () => seq([{ params: o.params ?? {} }], own.base).then((r) => ({ state: asState(r[0]) })));
+    return work(`params|${ctx.slideKey}|${JSON.stringify(o.params ?? {})}`, [{ params: o.params ?? {} }], own.base, (r) => ({ state: asState(r[0]) }));
   }
   const at = other ?? own;
   return Promise.resolve({ snap: at?.snap, state: o.own ? null : asState(at) });
