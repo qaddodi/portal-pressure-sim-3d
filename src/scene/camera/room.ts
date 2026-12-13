@@ -1,4 +1,4 @@
-import { FOV, halfFor, viewOffsetOf, type Shot } from './shots.ts';
+import { FOV, framedHalf, halfFor, viewOffsetOf, type Shot } from './shots.ts';
 import { FRAMING_TILT_RAD } from './tilt.ts';
 
 // Room first (look-and-feel.md section 8): the cards take their room, then the camera frames the subject in the free room left over,
@@ -87,10 +87,10 @@ export function keepDistance(shot: Pick<Shot, 'target' | 'keep'> & Partial<Pick<
 
 /** The distance to use: the shot's own, or further out when the free room is too small for it or for the stations it keeps. */
 export function effectiveDistance(
-  shot: Pick<Shot, 'r' | 'half' | 'halfNarrow' | 'target' | 'keep' | 'fill'> & Partial<Pick<Shot, 'yaw' | 'pitch'>>,
+  shot: Pick<Shot, 'r' | 'half' | 'halfNarrow' | 'target' | 'keep' | 'fill'> & Partial<Pick<Shot, 'yaw' | 'pitch' | 'crop'>>,
   room: Pick<Room, 'w' | 'h'>, viewportH: number, _viewportW = Infinity,
 ): number {
-  const half = halfFor(shot, room.w);
+  const half = framedHalf(shot, room.w);
   return Math.max(shot.r, fitDistance(half, room, viewportH, shot.fill), keepDistance(shot, room, viewportH));
 }
 
@@ -126,7 +126,7 @@ const GLASS_PAN_MAX = 0.5;
  * that a station at the top comes within KEEP_PX of the room's top; only if that is not enough does the camera back off, in steps of 2 %, about the panned middle. The room is what moves: up by the
  * pan, and smaller about its middle for a back-off, so the rig glides to it as to any room. A room with no glass, or a shot with no stations under it, is returned as it is.
  */
-type GlassShot = Pick<Shot, 'r' | 'half' | 'halfNarrow' | 'target' | 'keep' | 'fill'> & Partial<Pick<Shot, 'yaw' | 'pitch'>>;
+type GlassShot = Pick<Shot, 'r' | 'half' | 'halfNarrow' | 'target' | 'keep' | 'fill'> & Partial<Pick<Shot, 'yaw' | 'pitch' | 'crop'>>;
 export function glassRoom(shot: GlassShot, room: Room, viewportH: number, viewportW = Infinity): Room {
   const g = room.glass;
   if (!g || !shot.keep?.length || !(room.w > 1) || !(room.h > 1)) return room;

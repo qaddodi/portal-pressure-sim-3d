@@ -24,6 +24,8 @@ const SCREENS = [
   { name: 'iPhone sideways', w: 874, h: 402, safe: { top: 0, right: 62, bottom: 21, left: 62 } },
 ] as const;
 const whole = (camPlan('fit') as { shot: Shot }).shot;
+// (the overview as the whole torso drawn whole: on a phone it is cropped to the room's width since 13 Dec, shots.ts `crop`, so it is drawn larger than a part's frame that must hold all of its subject)
+const uncropped: Shot = { ...whole, crop: undefined };
 const isWhole = (s: Shot) => Math.abs(s.half[0] - whole.half[0]) < 1e-9 && Math.abs(s.half[1] - whole.half[1]) < 1e-9;
 const pxPerUnit = (shot: Shot, room: { w: number; h: number }, vp: { w: number; h: number }) => vp.h / (2 * TAN) / effectiveDistance(shot, room, vp.h, vp.w);
 
@@ -53,7 +55,7 @@ test('a body slide\'s room is chosen for its own subject: never smaller than the
     // (a subject that stands inside the overview's frame is drawn at least as large as the overview: on a phone the overview frames the torso organs (S4, shots.ts torsoHalf), so a subject taller
     //  than that, the heart to the liver, is not held to the torso's scale; and a part keeps the ordinary share of its room, FILL 0.92, where the overview takes 0.96; and a slide that labels stations keeps each 40 px inside its room, F3, which pulls it back past the overview's frame)
     const mine = halfFor(v.shot, now.w), its = halfFor(whole, now.w), inside = mine[0] <= its[0] + 1e-9 && mine[1] <= its[1] + 1e-9, kept = !!v.shot.keep?.length;
-    if (inside && !kept && !isWhole(v.shot) && pxPerUnit(v.shot, now, vp) < pxPerUnit(whole, planLayout(vp, needs, 'words', 0, false, figureAspect('body', vp, whole)).free, vp) * (FILL / DECK_WHOLE_FILL) * 0.999) underWhole.push(`${v.at} ${vp.name}`);
+    if (inside && !kept && !isWhole(v.shot) && pxPerUnit(v.shot, now, vp) < pxPerUnit(uncropped, planLayout(vp, needs, 'words', 0, false, figureAspect('body', vp, whole)).free, vp) * (FILL / DECK_WHOLE_FILL) * 0.999) underWhole.push(`${v.at} ${vp.name}`);
   }
   assert.deepEqual(smaller, [], 'no subject is drawn smaller than the plate\'s room drew it');
   assert.deepEqual(underWhole, [], 'no slide draws its subject smaller than the overview');

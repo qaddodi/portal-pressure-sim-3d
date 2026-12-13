@@ -83,6 +83,12 @@ const circleRect = (x, y, r, q) => { const cx = Math.max(q.l, Math.min(x, q.r)),
 const overlap = (x, y, r, q) => { const w = Math.max(0, Math.min(x + r, q.r) - Math.max(x - r, q.l)), h = Math.max(0, Math.min(y + r, q.b) - Math.max(y - r, q.t)); return w * h; };
 // The directions the lens tries, in turn: up and right first (open black beside the esophagus), then right, up, left, below.
 const DIRS = [-40, 0, -75, -140, 180, 35, 140, 90].map((d) => (d * Math.PI) / 180);
+// (The nearer gaps and the tilts, in turn, that are tried before a spot that covers a card is taken; the gap never under 14 px so the cone to the ring stays.)
+const NEAR_GAPS = [34, 26, 18, 14];
+const TILTS = [0, 4, -4, 8, -8, 12, -12, 18, -18, 25, -25, 35, -35].map((d) => (d * Math.PI) / 180);
+// Whether a lens of radius R at (x, y) is on the stage and 6 px clear of every rectangle.
+const spotFree = (x, y, R, bounds, avoid, M) => x - R >= bounds.l + M && x + R <= bounds.r - M && y - R >= bounds.t + M && y + R <= bounds.b - M
+  && !avoid.some((q) => circleRect(x, y, R + 6, q));
 
 /**
  * Where the lens opens (screen px, the stage's own corner as 0, 0): { x, y, r } of the lens, the nearest free spot beside the ring.
@@ -93,6 +99,16 @@ const DIRS = [-40, 0, -75, -140, 180, 35, 140, 90].map((d) => (d * Math.PI) / 18
 export function placeLens(ring, bounds, avoid, size, fixed = false) {
   const M = 10, gap = GAP;
   let best = null, bestCost = Infinity;
+  // Review 13 Dec (Varices 8 at 440 x 736: the lens ended 2 px off the words card): in a strip the height of the lens only a narrow band of
+  // spots is clear, and the eight directions at one gap miss it. At each size, before it shrinks, it tries each direction tilted a few
+  // degrees either way and at a nearer gap, so it stands clear at the largest size any spot beside the ring allows. The set directions win.
+  for (const k of fixed ? FULL : SHRINK) {
+    const R = Math.round(size * k);
+    for (const g of NEAR_GAPS) for (const tilt of TILTS) for (const a of DIRS) {
+      const t = a + tilt, D = ring.r + R + g, x = ring.x + D * Math.cos(t), y = ring.y + D * Math.sin(t);
+      if (spotFree(x, y, R, bounds, avoid, M)) return { x: Math.round(x), y: Math.round(y), r: R };
+    }
+  }
   for (const k of fixed ? FULL : SHRINK) {
     const R = Math.round(size * k);
     for (const a of DIRS) {

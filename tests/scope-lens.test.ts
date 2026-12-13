@@ -139,6 +139,23 @@ test('the lens opens in free space beside the ring, clear of the cards and the b
   assert.equal(ringHit(600 + 40, 300, { x: 600, y: 300, r: 3, bx: 700, by: 290, br: 1 }), false);
 });
 
+test('in a strip the height of the lens it stands clear of both cards at full size when any spot beside the ring is (review 13 Dec, Varices 8 at 440 x 736)', () => {
+  // Both cards up on a 440 x 736 phone leave a strip 189 px tall; the lens (radius 79) has a 20 px band of clear centres, and the ring sits just below it.
+  const bounds = { l: 0, t: 0, r: 440, b: 736 }, data = { l: 8, t: 8, r: 432, b: 237 }, words = { l: 8, t: 426, r: 432, b: 728 };
+  let n = 0;
+  for (const ry of [327, 335, 343, 347, 352, 358]) for (const rx of [150, 220, 290]) {
+    const ring = { x: rx, y: ry, r: 9 }, L = placeLens(ring, bounds, [data, words], 79)!;
+    assert.ok(L && lensFits(L.x, L.y, L.r, bounds, [data, words]), `ring at ${rx},${ry}: clear of both cards (lens ${JSON.stringify(L)})`);
+    assert.equal(L.r, 79, 'at full size');
+    assert.ok(Math.hypot(L.x - rx, L.y - ry) >= ring.r + L.r + 14, 'never nearer the ring than 14 px');
+    n++;
+  }
+  assert.equal(n, 18);
+  // a room the lens cannot fit at any size still takes the least-covering spot (the old fallback)
+  const tight = placeLens({ x: 220, y: 300, r: 9 }, bounds, [{ l: 8, t: 8, r: 432, b: 200 }, { l: 8, t: 330, r: 432, b: 728 }], 79)!;
+  assert.ok(tight && tight.r > 0);
+});
+
 test('the ring is one quad in world units drawn by the GPU: it faces the camera, its line is never under a pixel and a half, nothing is drawn by the page', () => {
   assert.ok(!RING_VS.includes('${') && !RING_FS.includes('${'), 'the shader source is complete');
   assert.ok(RING_VS.includes('viewMatrix') && RING_VS.includes('modelMatrix'), 'placed in the world, turned to the camera');

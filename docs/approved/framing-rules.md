@@ -79,3 +79,9 @@ Report: /mnt/project-files/reviews/2026-12-03-twelve-prong/verified/03-camera.md
 
 ## 4 Dec: the figure fills the room right of the cards (his card: "Figure fills the free room")
 On a Mac and an iPad on its side the room is the whole space right of the cards; the pill and lens key are glass the stations keep off and the subject may pass behind (his pick 4 Dec, "Centred, full size, behind glass"; docs/approved/wide-room.md). This replaces D2's choice of room by the subject's shape on wide screens (the shape no longer picks between the column and the band; tests/camera-subject-room.test.ts says so).
+
+## 13 Dec: crop to the room on a short phone (his pick, card "Draw the figure at full width and crop it to the room on short iPhone slides?": 1 Crop to the room)
+- Review of the 440 x 736 iPhone capture: with both cards up the room is 97 to 190 px tall and a whole-figure frame fitted by its height was a small island with 60 % of the width empty (Landmark trials 7, Albumin 4, Recompensation 8, Two inflows 6). Mock: /mnt/project-files/framing-13dec/crop-not-shrink-mock.png.
+- Rule: a talk's whole-figure frame (`talkWholeShot`, `fitWith`) carries `crop` (`TORSO_CROP` 0.4, camera/shots.ts). On a narrow room (`NARROW_ROOM`) it is fitted by `framedHalf`: its torso half with the height cut to that share, so it fills the room's width and is cut at the top and the foot, never showing under 40 % of the torso. A Mac, an iPad and a wider room are fitted as before.
+- Kept: F3/F4. A station a slide labels still stands KEEP_PX inside the room (`keepDistance`), so the figure is pulled back for it; the crop only ever cuts unnamed context. A part's own frame (a subject box) is not cropped; the "never smaller than the overview" sweep (tests/camera-subject-room.test.ts) now measures against the overview drawn whole.
+- Pinned by tests/figure-crop-room.test.ts.

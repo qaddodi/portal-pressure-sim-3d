@@ -11,7 +11,7 @@ import { REGIONS_HP as REGIONS, CIRC_REGIONS_HP as CIRC_REGIONS, box2Of, centreO
 import { camProblems as onProblems, box3Of, placedFitBox, wholeShot } from '../rw/cams.ts';   // (the by-name camera { on: [names], near }: one implementation, shared by every deck)
 import type { CopiedSlide } from './types.ts';
 import { ROUTE_TO_STATIONS, resolvedCam, type FrameTurn } from '../overlay/frames.ts';
-import { SHOT_MARGIN, torsoHalf, viewAxes, viewOffsetOf, viewReach } from '../../scene/camera/shots.ts';
+import { SHOT_MARGIN, TORSO_CROP, torsoHalf, viewAxes, viewOffsetOf, viewReach } from '../../scene/camera/shots.ts';
 import { KEEP_DEPTH } from '../../scene/camera/room.ts';
 
 // (the framing policy's data moved to src/decks/overlay/frames.ts; these names stay readable from here for the tests and the other cameras)
@@ -101,7 +101,7 @@ let talkWhole: Shot | null = null;
  *  One shot, the same object, for the title stop (decks/hvpg.ts titleShot), every `fit` slide and every summary table: the title kept the 2D plate's old aim and margins (SHOTS.title, gone), so a talk
  *  opened on one whole figure and moved to another at its first `fit` slide. */
 export function talkWholeShot(): Shot {
-  if (!talkWhole) { const b = placedFitBox(); const w = wholeShot(box3ToShot(b)); talkWhole = { ...w, fitBox: b, halfNarrow: torsoHalf(w) }; }
+  if (!talkWhole) { const b = placedFitBox(); const w = wholeShot(box3ToShot(b)); talkWhole = { ...w, fitBox: b, halfNarrow: torsoHalf(w), crop: TORSO_CROP }; }
   return talkWhole;
 }
 
@@ -133,7 +133,7 @@ export function turnedShot(shot: Shot, cam: CopiedSlide['cam'], turn: FrameTurn)
   const target: [number, number, number] = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2];
   const reach = viewReach(b, { yaw, pitch, target });
   const out: Shot = { ...shot, yaw, pitch, target, half: [reach[0] + SHOT_MARGIN, reach[1] + SHOT_MARGIN] };
-  delete out.keep; delete out.halfNarrow;
+  delete out.keep; delete out.halfNarrow; delete out.crop;
   return shot.keep ? keepingPoints(out, shot.keep.map((p) => [p[0], p[1], p[2] ?? KEEP_DEPTH] as const)) : out;
 }
 /** The camera a slide asks for and the floor it keeps: the slide's own `frame` (the 3D overlay, src/decks/overlay.ts), when it has one and the copied camera is still the one it replaces; a talk's

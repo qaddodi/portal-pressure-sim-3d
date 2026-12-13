@@ -30,6 +30,10 @@ export interface Shot {
   fill?: number;
   /** The placed box a deck's whole-figure 'fit' frames (decks/hp/cams.ts); grown to hold the ascites' water (camera/whole.ts `fitWith`). */
   fitBox?: Box3;
+  /** The least share of the half height (`halfNarrow`'s) a narrow room must show: a whole-figure frame on a phone fills the room's width and may be cut at the top and the foot down to this share
+   *  of its height (his pick 13 Dec, "crop to the room"), so a room only 100 to 200 px tall draws the organ band large, not a small island. Only on a narrow room (NARROW_ROOM); the stations a slide keeps
+   *  still stand inside the room (room.ts keepDistance), so a named part is never what is cut. */
+  crop?: number;
 }
 
 /** A point a shot keeps in its room: scene x and y, and its depth when it has one of its own. */
@@ -43,6 +47,14 @@ export const NARROW_ROOM = 520;
 /** The half extents a shot is framed in for a room `roomW` px wide: its phone box in a narrow room, else its own (the one rule: room.ts, ui/layout/plan.ts figureAspect, twin/fit.ts). */
 export function halfFor(shot: { half: readonly [number, number]; halfNarrow?: readonly [number, number] }, roomW: number): readonly [number, number] {
   return shot.halfNarrow && roomW < NARROW_ROOM ? shot.halfNarrow : shot.half;
+}
+
+/** The share of a whole-figure frame's torso height a phone must show (Shot.crop). 0.4: a room 97 px tall (Recompensation 8 on a 440 x 736 phone, two tall cards) draws the band 242 px tall, 40% of it. */
+export const TORSO_CROP = 0.4;
+/** The half extents a shot is FITTED to in a room `roomW` wide: its own (halfFor), and on a narrow room a cropping shot's height cut to its `crop` share. The subject's true reach stays `halfFor`. */
+export function framedHalf(shot: { half: readonly [number, number]; halfNarrow?: readonly [number, number]; crop?: number }, roomW: number): readonly [number, number] {
+  const h = halfFor(shot, roomW);
+  return shot.crop && shot.halfNarrow && roomW < NARROW_ROOM ? [h[0], h[1] * shot.crop] : h;
 }
 
 export type ShotName = 'route' | 'free' | 'wedge' | 'hvpg' | 'play' | 'pick';
