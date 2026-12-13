@@ -1,5 +1,5 @@
 // "The first paracentesis" (id first-tap) (11 Dec 2026, deck review talk C, approved by Mohammad the same morning): ascites diagnosis for residents. Six fluids, one slide each: the room is
-// given the fluid's numbers and commits first (where the fluid falls on the SAAG and protein map, or the one test that settles it), then the slide shows the patient behind it.
+// given the fluid's numbers and commits first (where the fluid falls on the SAAG and protein map, or the one result that decides it), then the slide shows the patient behind it.
 // Built from the Ascites talk's diagnostic paracentesis slides (saag, walls, hf, bc, map), which stay as they are. Every number is read from a source in the notes:
 // the PubMed record (PMID) or the guideline's full text in the engine's literature folder (hales-engine/literature/pdf: biggins2021 is AASLD 2021, easl2018, baveno8).
 // The fluids the model makes (cirrhosis, right heart failure, Budd–Chiari) are its own numbers, and the question's typed numbers are held equal to them by
@@ -192,15 +192,17 @@ const SLIDES: CopiedSlide[] = [
     },
     kicker: 'Fluid 4',
     title: 'Fluid 4: where does it fall, and why?',
-    line: 'A 63-year-old woman with 2 months of early satiety and weight loss. A SAAG {fact:saag.lt-1p1-gdl} means no portal hypertension: the fluid '
-      + 'comes from the peritoneum. Cytology shows adenocarcinoma, peritoneal carcinomatosis. The model has no peritoneum to seed, so its portal '
+    line: 'A 63-year-old woman with 2 months of early satiety and weight loss. A SAAG {fact:saag.lt-1p1-gdl} points away from portal hypertension: '
+      + 'look at the peritoneum. Cytology shows adenocarcinoma, peritoneal carcinomatosis. The model has no peritoneum to seed, so its portal '
       + 'pressures stay normal, it makes no ascites, and this fluid is drawn on the map from her sample.',
     notes: 'In 448 patients with ascites, 45 (10%) had malignancy-related ascites, and it was not one fluid. Peritoneal carcinomatosis without massive '
       + 'liver metastases gave a uniformly positive cytology, a high protein and a low SAAG; massive liver metastases alone gave a negative cytology, '
       + 'a low protein and a high SAAG; hepatocellular carcinoma on cirrhosis gave a negative cytology with the cirrhotic pattern. Of the patients '
       + 'with peritoneal carcinomatosis, 96.7% had a positive cytology (Runyon, Hepatology 1988, PMID 3417231). '
-      + 'EASL 2018 recommends cytology to tell malignancy-related from other ascites. The point on the map '
-      + 'is this patient\'s sample, not the model\'s.',
+      + 'EASL 2018 recommends cytology to tell malignancy-related from other ascites. A low SAAG does not rule out portal hypertension in a '
+      + 'patient who already has cirrhosis: of 76 such patients with a SAAG under 1.1 g/dL, only 29 had an identifiable cause, and 24 of 33 repeat '
+      + 'paracenteses had a high SAAG (Khandwalla, Am J Gastroenterol 2009, PMID 19491852). If a low SAAG conflicts with known portal hypertension, '
+      + 'repeat the sample and look for a second process. The point on the map is this patient\'s sample, not the model\'s.',
     ask: [
       'Low SAAG, high protein, weight loss. Which test on the fluid comes first?',
       'Cytology: it is positive in nearly every patient with peritoneal carcinomatosis.',
@@ -219,8 +221,8 @@ const SLIDES: CopiedSlide[] = [
         options: [
           {
             text: 'Adenosine deaminase', right: true,
-            why: 'A low SAAG, a high protein and lymphocytes with a negative cytology point to tuberculous peritonitis, and the ascitic adenosine deaminase is '
-              + 'the fast test for it.',
+            why: 'A low SAAG, a high protein and lymphocytes with a negative cytology point to tuberculous peritonitis, and a high ascitic adenosine '
+              + 'deaminase raises the suspicion quickly. A peritoneal biopsy and culture confirm it.',
           },
           { text: 'Acid-fast smear', why: 'In one series the ascitic acid-fast stain was negative in every patient with tuberculous peritonitis.' },
           { text: 'Triglycerides', why: 'Triglycerides are for a milky, chylous fluid. This one is not described as milky, and it is full of lymphocytes.' },
@@ -228,17 +230,19 @@ const SLIDES: CopiedSlide[] = [
       },
     },
     kicker: 'Fluid 5',
-    title: 'Fluid 5: which test settles it?',
+    title: 'Fluid 5: what do you add on this fluid?',
     line: 'A 34-year-old man with 6 weeks of fevers, night sweats and weight loss. The SAAG is under the line and the fluid is lymphocytic. The '
       + 'adenosine deaminase is high, {fact:ada.ge-39-iul}, and laparoscopy finds peritoneal nodules with granulomas. Like fluid 4, this fluid is '
-      + 'drawn on the map from her sample: the model has no peritoneum.',
+      + 'drawn on the map from his sample: the model has no peritoneum.',
     notes: 'In 13 patients with tuberculous peritonitis and no liver disease, every fluid had a protein over 2.5 g/dL, a SAAG under 1.1 g/dL and an LDH '
       + 'over 90 U/L. The acid-fast stain of the fluid was negative in all 34 patients of the series and the fluid culture grew the organism in 45%; '
       + 'laparoscopy found nodules in 94% and biopsy granulomas in 93% (Shakil, Am J Med 1996, PMID 8629652). In the same series, 11 of 21 patients '
       + 'with chronic liver disease had a high SAAG: with cirrhosis underneath, the map misleads, and the LDH helps more. A meta-analysis of four '
       + 'prospective studies (264 patients) found an adenosine deaminase cut-off of 39 IU/L with a sensitivity of 100% and a specificity of 97% '
-      + '(Riquelme, J Clin Gastroenterol 2006, PMID 16940883). Confirm with peritoneal biopsy and culture. The point on the map is this patient\'s '
-      + 'sample, not the model\'s.',
+      + '(Riquelme, J Clin Gastroenterol 2006, PMID 16940883). A later meta-analysis of 20 studies (2,291 participants) found a lower sensitivity of 90% and '
+      + 'specificity of 94%, with the cut-off a source of the differences between studies and a very low certainty of evidence (Mahajan, Infect Chemother '
+      + '2023, PMID 37407244). So a high adenosine deaminase raises the suspicion and a low one lowers it; peritoneal biopsy and culture confirm. The point '
+      + 'on the map is this patient\'s sample, not the model\'s.',
     ask: [
       'Lymphocytic ascites, low SAAG, negative cytology. What test on the fluid, and how do you confirm it?',
       'Adenosine deaminase; confirm with laparoscopic peritoneal biopsy and culture.',
@@ -265,10 +269,10 @@ const SLIDES: CopiedSlide[] = [
     },
     kicker: 'Fluid 6',
     title: 'Fluid 6: what does the map add?',
-    line: 'Neutrophils {fact:pmn.gt-250-mm3} in his ascites make the diagnosis: spontaneous bacterial peritonitis (SBP). Start antibiotics and albumin '
+    line: 'Neutrophils {fact:pmn.ge-250-mm3} in his ascites make the diagnosis: spontaneous bacterial peritonitis (SBP). Start antibiotics and albumin '
       + 'before the culture comes back. The model has no white cells and no bacteria, so the figure and the map show his fluid as it was: SAAG '
       + '{saag}, protein {tp}.',
-    notes: 'The diagnosis rests on the ascitic neutrophil count {fact:pmn.gt-250-mm3}, a cut-off chosen for sensitivity, and up to one-third of patients have no '
+    notes: 'The diagnosis rests on the ascitic neutrophil count {fact:pmn.ge-250-mm3}, a cut-off chosen for sensitivity, and up to one-third of patients have no '
       + 'symptoms of it, or only encephalopathy or AKI (AASLD 2021; EASL 2018). Baveno VIII keeps short-term albumin for SBP and prompt antibiotics '
       + 'for every bacterial infection. In the 901 samples the protein of most infected fluids was low, which is why the exudate split failed (Runyon '
       + '1992, PMID 1616215), and in infected ascites the SAAG was still 89% accurate (Akriviadis, Scand J Gastroenterol 1996, PMID 8858753). Ask the '
@@ -286,8 +290,8 @@ const SLIDES: CopiedSlide[] = [
     tool: { kind: 'saag', of: [CIRR, HEART, VEINS], extra: [CARCINOMATOSIS, TUBERCULOSIS] },
     kicker: 'Summary',
     title: 'Six fluids on one map',
-    line: 'The SAAG and the protein put each fluid in a corner of the map. Something else settled each one: the neck veins, the Doppler, the cytology, '
-      + 'the adenosine deaminase and the neutrophil count.',
+    line: 'The SAAG and the protein put each fluid in a corner of the map. A second result decided each one: the neck veins, the Doppler, the cytology, '
+      + 'the adenosine deaminase with a biopsy to confirm it, and the neutrophil count.',
     notes: 'Read the SAAG first: {fact:saag.ge-1p1-gdl}, portal hypertension made the fluid. Then the protein: {fact:protein.lt-2p5-gdl} fits cirrhosis, with '
       + 'capillarized sinusoids; at or over it with a high SAAG fits the heart or the hepatic veins, with sinusoids still open. A low SAAG sends you '
       + 'to the peritoneum: cytology for carcinomatosis, adenosine deaminase for tuberculosis. The infected fluid sits on the cirrhotic point, '
@@ -306,11 +310,11 @@ const FIRST_TAP_DATA: CopiedDeck = {
   level: 'advanced',
   title: 'The first paracentesis',
   minutes: 12,
-  summary: 'Six ascitic fluids, one at a time: work out the SAAG, place the fluid on the SAAG and protein map, then meet the patient behind it and the test that settled it.',
+  summary: 'Six ascitic fluids, one at a time: work out the SAAG, place the fluid on the SAAG and protein map, then meet the patient behind it and the result that decided it.',
   objectives: [
     'Order the right tests on a first diagnostic paracentesis',
     'Work out the SAAG and read it with the ascitic protein',
-    'Name the result that settles each of six fluids',
+    'Name the result that decides each of six fluids',
   ],
   checks: [
     [
@@ -323,7 +327,7 @@ const FIRST_TAP_DATA: CopiedDeck = {
     ],
     [
       'Cirrhotic ascites with a SAAG of 2.1 g/dL, a protein of 0.8 g/dL and neutrophils of 600/mm³. What is it?',
-      'Spontaneous bacterial peritonitis: neutrophils {fact:pmn.gt-250-mm3}. The SAAG and the protein do not change the diagnosis.',
+      'Spontaneous bacterial peritonitis: neutrophils {fact:pmn.ge-250-mm3}. The SAAG and the protein do not change the diagnosis.',
     ],
   ],
   sections: [

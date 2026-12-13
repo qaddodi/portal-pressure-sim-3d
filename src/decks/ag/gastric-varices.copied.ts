@@ -563,7 +563,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
      "kicker": "Cirrhosis",
      "title": "BRTO",
      "vs": "classes",
-     "note": "Definitive: prevents rebleeding, keeps portal flow"
+     "note": "Definitive: lowers rebleeding, keeps portal flow"
     },
     {
      "id": "svt",
@@ -597,8 +597,13 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "Gastric varices: each treatment against its own starting point",
-   "line": "In cirrhosis, glue stops a fundal bleed and a TIPS prevents the next (BRTO if TIPS is contraindicated). In isolated splenic vein thrombosis, coils and glue stop it; splenectomy cures it.",
-   "notes": "The class of the varix and the anatomy of its shunt decide the treatment. GOV1 follow the esophageal rules. Cardiofundal varices are treated with an NSBB before a bleed; after one, BRTO is used when a TIPS is not suitable. The TIPS and BRTO rows show the trade-off: the TIPS lowers every pressure and diverts portal flow from the liver, so the HE risk rises; BRTO preserves that flow and lowers the risk, but the PPG and the esophageal varix rise. A normal liver with fundal varices points to splenic vein thrombosis.",
+   "line": "In cirrhosis, glue stops a fundal bleed and a TIPS prevents the next. If a TIPS is contraindicated, the team chooses by the shunt's anatomy and the " +
+     "bleeding site: BRTO, endoscopic or surgical methods. In isolated splenic vein thrombosis, coils and glue stop it; splenectomy cures it.",
+   "notes": "The class of the varix and the anatomy of its shunt decide the treatment. GOV1 follow the esophageal rules. Cardiofundal varices are treated with an " +
+     "NSBB before a bleed; after one, a TIPS is preferred (Baveno VIII 5.41), and when it is contraindicated the team chooses among transvenous " +
+     "obliteration (BRTO), endoscopic and surgical methods by the anatomy and the bleeding site. The TIPS and BRTO rows show the trade-off: the TIPS lowers " +
+     "every pressure and diverts portal flow from the liver, so the HE risk rises; BRTO preserves that flow and lowers the risk, but the PPG and the " +
+     "esophageal varix rise. A normal liver with fundal varices points to splenic vein thrombosis.",
    "ask": [
     "Which treatment raises the portal pressure, and which lowers it?",
     "BRTO raises it; a TIPS lowers it."
