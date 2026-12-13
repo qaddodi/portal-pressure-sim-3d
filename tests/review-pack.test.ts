@@ -318,3 +318,32 @@ test('the page side, run on a stand-in card: the words, the reader words and a t
   assert.deepEqual(t[0]!.rows.map((r) => r.join(' ')), ['Portal pressure 10', 'HVPG 2.3'], 'a cell is what is seen: 10, not 1010');
   assert.equal(aiExtras(doc).words, '[data] Where the pressure falls Portal pressure 10 HVPG 2.3');
 });
+
+test('a chart label drawn twice in a row is one word (an outline under its fill), a different one next to it is not', () => {
+  const svgText = (w: string): TNode => Object.assign(el('', txt(w)), { nodeName: 'text' });
+  const chart = el('', svgText('FHVP 6.9'), svgText('FHVP 6.9'), svgText('WHVP 18.1'), svgText('WHVP 18.1'), svgText('FHVP 6.9'));
+  assert.equal(visibleWords(chart), 'FHVP 6.9 WHVP 18.1 FHVP 6.9');
+});
+
+// ---- a run on the device itself (?audit=here) has no size folder: 12 Dec headless run on 9ccf7294, 1501 pictures, no AI button ----
+
+test('a run with no size folder (the device\'s own) has its AI exports: its states are found, its timing.csv is read, its report files go along', async () => {
+  const s = await openSession(memoryBackend(), { startedAt: 'x', build: 'b', words: 'w', sizes: [], zipName: 'z.zip' });
+  await s.add([
+    { name: '01-hvpg/02-01-x.json', data: j(state({ slide: 'x' })) }, { name: '01-hvpg/02-01-x.jpg', data: jpeg(880, 1472, 9) },
+    { name: '01-hvpg/02-01-x-choice01-a.json', data: j(state({ slide: 'x', choice: 'A' })) }, { name: '01-hvpg/02-01-x-choice01-a.jpg', data: jpeg(880, 1472, 9) },
+    { name: 'timing.csv', data: enc.encode('file,deck,stop,beat,choice,status,code,note\n01-hvpg/05-01-q,hvpg,5,1,,skipped,moving,a moving figure\n') },
+    { name: 'REPORT.md', data: enc.encode('# r') }, { name: 'sections/01-deck-hvpg.md', data: enc.encode('# s') }, { name: 'cases-manifest.json', data: enc.encode('{}') },
+  ]);
+  assert.equal(hasStates(s.names()), true, 'the button is offered');
+  const out = await makePacks({ names: s.names(), read: (n) => s.read(n), tool, baseline: memoryBaseline(), runId: s.id, partial: true });
+  assert.equal(out.stats.pictures, 2);
+  const rows = await lines(out.review);
+  assert.deepEqual(rows.map((r) => [r.size, r.id]), [['device', '01-hvpg/02-01-x-choice01-a'], ['device', '01-hvpg/02-01-x']], 'the id is the file\'s own path');
+  assert.equal(rows[1]!.preview, 'tiles/01-hvpg/02-01-x.webp');
+  assert.ok(rows.every((r) => r.key.startsWith('device|')));
+  assert.deepEqual((JSON.parse(await body(out.review, 'problems.json')) as { size: string; code: string }[]).map((p) => [p.size, p.code]), [['device', 'moving']]);
+  assert.ok(out.review.names.includes('timing.csv') && out.review.names.includes('REPORT.md') && out.review.names.includes('sections/01-deck-hvpg.md'));
+  assert.equal(out.stats.duplicateGroups, 1, 'the button drew the slide\'s own picture: a duplicate');
+  assert.equal(hasStates(['REPORT.md', 'findings.json', 'cases-manifest.json']), false, 'a top-level json is no picture\'s state');
+});
