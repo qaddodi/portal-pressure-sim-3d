@@ -11,7 +11,8 @@ import type { ToWorker } from '../../engine/hales/host/protocol.d.ts';
 import { afterReal, note, whenTags, lap } from './host-lib.ts';
 import { SnapshotError } from './types.ts';
 import { lapseViewNow } from '../../decks/hp/lapse-view.ts';
-import { createPinState, UNPINS, AFTER } from './pin-state.ts';
+import { captureStillOn } from '../../shared/a11y/motion.ts';
+import { createPinState, UNPINS, AFTER, landedAtOnce } from './pin-state.ts';
 import type { Req } from './coordinator.ts';
 
 // (what is saved, what is pinned and whether the page has moved the model since: pin-state.ts)
@@ -36,7 +37,8 @@ export function tapEngine(): void {
   if (tapped === c) return;
   tapped = c;
   const send = c.send.bind(c);
-  c.send = (m: ToWorker): void => {
+  c.send = (given: ToWorker): void => {
+    const m = landedAtOnce(given, captureStillOn());
     if (pin.sent(m as { type: ToWorker['type']; snap?: unknown; running?: boolean })) {
       moves++;
       if (m.type === 'morph' || m.type === 'restore') { after = []; sent.push(`${m.type} ${String((m as { ms?: number }).ms ?? '')} at ${Math.round(clock.nowReal())}`); }
