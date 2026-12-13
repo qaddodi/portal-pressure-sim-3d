@@ -61,7 +61,8 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
   if (!doc.getElementById('nf-frame-style')) {
     const st = doc.createElement('style'); st.id = 'nf-frame-style';
     // (on the screen and under the sheet, at the Mac's size: the part past a small screen's edge is drawn all the same)
-    st.textContent = `.nf-frame { position: fixed; left: 0; top: 0; width: ${MAC.w}px; height: ${MAC.h}px; border: 0; z-index: 2147481999; }`;
+    // (the page itself never scrolls or zooms out to the frame's width while it stands)
+    st.textContent = `.nf-frame { position: fixed; left: 0; top: 0; width: ${MAC.w}px; height: ${MAC.h}px; border: 0; z-index: 2147481999; } .nf-drawing { overflow: hidden; }`;
     doc.head.append(st);
   }
   const frame = doc.createElement('iframe');
@@ -69,6 +70,7 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
   frame.className = 'nf-frame';
   frame.src = new URL('./', win.location.href).href;
   doc.body.append(frame);
+  doc.body.classList.add('nf-drawing');
   const back = new URL('./', win.location.href).href;
   const walk = frameWalk(frame, win, frameRatio(win.innerWidth, win.innerHeight, win.devicePixelRatio));
   const run: Run = drawFigures(deck, { doc, walk, auto: true }, (figures) => {
