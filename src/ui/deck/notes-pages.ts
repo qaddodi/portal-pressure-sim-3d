@@ -288,8 +288,8 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
     // (a paragraph of background breaks between sentences, as a journal column breaks it: the longest run of its sentences that fits stays, the rest goes on in the next column)
     split(u, alone = false) {
       // (a unit taller than a whole column on its own breaks between its parts: the longest run of them that fits stays, the rest goes on in the next column)
-      // (a question never breaks from its answer: it waits for a column that holds it whole)
-      if (alone && !u.breaks && u.el.children.length > 1 && !u.el.matches('div.ask')) {
+      // (a question never breaks from its answer, nor a chart or a figure from its caption: each waits for a column that holds it whole)
+      if (alone && !u.breaks && u.el.children.length > 1 && !u.el.matches('div.ask') && !u.el.matches('figure.pic') && !u.el.matches('figure.fig') && !u.el.matches('div.pic-last')) {
         const kids = [...u.el.children] as HTMLElement[];
         const part = (from: number, to: number, cont: boolean): Unit => {
           const el = u.el.cloneNode(false) as HTMLElement;

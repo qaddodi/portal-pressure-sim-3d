@@ -293,6 +293,20 @@ test('a figure is made smaller, never under its least share, when that keeps its
   assert.ok(Math.abs(never.figW - fullW) < 0.1 && !never.onPlateSheet, 'a chart no size can keep: the full figure, the chart on the next sheet');
 });
 
+test('a chart never breaks from its caption: a chart taller than a column still keeps its number under it', () => {
+  for (const [name, box] of BOXES) {
+    const d = new Doc(), b = block(d, { say: 2 });
+    const pic = all(b).find((e) => e.className === 'pic')!;
+    pic.h = 0;
+    pic.append(el(d, 'svg', '', 880), el(d, 'p', 'pic-cap', 40));
+    const full = notes(d, [b]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const caps = all(full).filter((e) => e.className === 'pic-cap');
+    assert.equal(caps.length, 1, name);
+    assert.ok(caps[0]!.parentElement!.children.some((c) => c.tagName === 'svg'), `${name}: the caption stands with its chart`);
+  }
+});
+
 test('a question never breaks from its answer between columns', () => {
   for (const [name, box] of BOXES) {
     const d = new Doc();
@@ -331,7 +345,7 @@ test('a plate that lays out a little taller than its room was worked out to be t
 
 test('a sheet the next plate leaves ends balanced: its last columns level, never the case and the chart down one column beside an empty one', () => {
   const d = new Doc();
-  const full = notes(d, [block(d, { fig: {}, say: 2, picH: 190 }), block(d, { fig: {}, say: 2, picH: 190 })]);
+  const full = notes(d, [block(d, { fig: {}, say: 3, picH: 190 }), block(d, { fig: {}, say: 3, picH: 190 })]);
   paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false) });
   const sheets = sheetsOf(full);
   assert.ok(sheets.length >= 2, 'the second plate opens the next sheet');

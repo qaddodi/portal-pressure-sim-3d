@@ -139,6 +139,8 @@ const paper = (S: string): string => `
   ${S} .fig-key { margin-top: 1mm; font-size: 7pt; gap: 1.6mm; }
   ${S} .fig-key .fk-bar { width: 22mm; height: 1.6mm; }
   ${S} .fig-key .fk-no { margin-right: .8mm; font-weight: 600; color: var(--ink); letter-spacing: .02em; }
+  ${S} .fig-key .fk-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .6mm 2.2mm; flex-basis: 100%; }
+  ${S} .fig-key .fk-legend > span, ${S} .fig-key .fk-scale { white-space: nowrap; } ${S} .fig-key .fk-scale { display: inline-flex; align-items: center; gap: 1.6mm; }
   /* the notes' words open with a drop cap, three lines deep, in the display face (the first paragraph of the first block's background: handout.ts lead) */
   ${S} .say:not(.cont) > p.lead:first-child { text-indent: 0; }
   ${S} .say:not(.cont) > p.lead:first-child::first-letter { float: left; margin: .9mm 1.2mm 0 0; font-family: ${DISPLAY_STACK}; font-size: 31pt; line-height: .8; font-weight: 600; color: var(--ink); }
@@ -386,11 +388,14 @@ export function figKeyHTML(lens: string | null | undefined): string {
   const k = keyModel(lens, 'light');
   if (!k) return '';
   const name = `<span class="fk-name">${esc(k.name)}${k.unit ? `, ${esc(k.unit)}` : ''}</span>`;
+  // (the caption's title, then its legend: on paper the legend goes on its own line, each item, and the colour bar with its two ends, kept whole: notes critique 13 Dec, rec 6)
   if (k.scale) {
-    return `<p class="fig-key">${name} <span class="n">${esc(k.scale.lo)}</span><span class="fk-bar" style="background: ${esc(k.scale.gradient)}"></span><span class="n">${esc(k.scale.hi)}</span></p>`;
+    const ends = (t: string): string => `<span class="n">${esc(t)}</span>`;
+    const bar = `<span class="fk-scale">${ends(k.scale.lo)}<span class="fk-bar" style="background: ${esc(k.scale.gradient)}"></span>${ends(k.scale.hi)}</span>`;
+    return `<p class="fig-key">${name} <span class="fk-legend">${bar}</span></p>`;
   }
   const dots = (k.swatches ?? []).map((w) => `<span><span class="fk-dot" style="background: ${esc(w.colour)}"></span>${esc(w.label)}</span>`).join(' ');
-  return dots ? `<p class="fig-key">${name} ${dots}</p>` : '';
+  return dots ? `<p class="fig-key">${name} <span class="fk-legend">${dots}</span></p>` : '';
 }
 
 /** The block's picture for the notes (deck/figures: drawn on this device when Print notes was pressed), or null for a block that has none. */

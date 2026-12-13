@@ -33,8 +33,8 @@ export const MIN_FIG_SHARE = 0.6;
 export const COVER_FIG_SHARE = 0.4;
 /** The sizes tried between the largest and MIN_FIG_SHARE, as shares of the largest. */
 export const FIG_STEPS = [0.92, 0.84, 0.76, 0.68] as const;
-/** The room under the figure for its lens key, mm. */
-export const KEY_MM = 6.5;
+/** The room under the figure for its caption, mm: "Fig. N." and the lens's name on one line, its legend on the next (7 pt). */
+export const KEY_MM = 8.5;
 /** The widest a lens key is, mm (the figure's number, the lens's name, the two ends and the bar at 7 pt): the words keep clear of it under the figure. */
 export const KEY_W_MM = 80;
 /** The width of a caption that is the figure's number alone ("Fig. 12"), mm. */
