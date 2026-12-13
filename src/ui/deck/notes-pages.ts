@@ -403,13 +403,17 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
     // the head of the next sheet beside an empty column; when no size keeps it, the large figure, and the block goes on on the next sheet)
     const top = Math.min(want, can);
     const sizes = [top, ...[...FIG_STEPS, MIN_FIG_SHARE, least].map((k) => k * want).filter((h, i, a) => h < top - 1 && a.indexOf(h) === i)];
-    let laid: { plate: HTMLElement; rest: HTMLElement[] } | null = null;
+    // (when no size keeps the block, the largest size that fits the sheet at all, never `top` alone: `can` is an estimate made from the head before the figure and the words are laid, and when
+    // the laid plate came out a little taller than it, `top` did not fit, so the block printed its figure in a column, page 1 of Sites on the iPhone sheet, 13 Dec run)
+    let laid: { plate: HTMLElement; rest: HTMLElement[] } | null = null, fits: number | null = null;
     for (const h of sizes) {
       const a = attempt(h);
-      if (a && keeps(a.rest)) { laid = a; break; }
-      if (a) drop(a.plate);
+      if (!a) continue;
+      fits ??= h;
+      if (keeps(a.rest)) { laid = a; break; }
+      drop(a.plate);
     }
-    laid ??= attempt(top);
+    if (!laid && fits != null) laid = attempt(fits);
     if (!laid) return fail();
     const { plate, rest } = laid;
     plate.classList.toggle('open', rest.length > 0);

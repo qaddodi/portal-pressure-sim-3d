@@ -38,6 +38,8 @@ plate: geometry, markup, the fill beside the figure), `notes-pages.ts` (regions 
 - **Every kicker** is in small spaced capitals; a plate's kicker sits under a short heavy bar; the plate's title is 18 pt and a block's title 12 pt.
 - **Running head and folio**: the talk's title and "Lecture notes" in spaced capitals over a hairline; the page number in the display face over a hairline at the foot, beside the copyright line.
 - **A hairline between two columns** that both hold words, down the middle of the gap; the second column's measure is unchanged.
+- **Charts are figures too** (12:10 PM ET, "Need to look professional and beautiful"): numbered in one sequence with the figures, the number under the chart (a slide of many pictures keeps it with its last).
+- **What is on the slide** (the case, its other lines, the readings) is set between a rule and a hairline on the paper, no tinted rounded card; the background prints in full ink at 8.5 pt.
 - **No pull quotes**: a pull quote prints the slide's words twice, and the notes say each thing once (1 Dec, "NO repetitions. At all.").
 - Proven by node tests (`tests/notes-wrap.test.ts`); not yet laid out in a browser.
 

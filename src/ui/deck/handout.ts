@@ -128,9 +128,13 @@ const paper = (S: string): string => `
   ${S} h2 { font-size: 12pt; line-height: 1.2; }
   ${S} .kick { margin: 0 0 1mm; font-size: 6.6pt; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
   ${S} h2 .hn { margin-right: 2.2mm; } ${S} .do { margin-top: 1mm; font-size: 7.8pt; }
-  ${S} .screen { margin-top: 2mm; padding: 1.8mm 2.6mm; font-size: 8.2pt; line-height: 1.4; border-radius: 2mm; } ${S} .screen .rd { font-size: 7.6pt; }
+  /* what is on the slide (its case, its other lines, the readings) set as a journal sets a box: between a rule and a hairline, on the paper, no tint and no rounded card */
+  ${S} .screen { margin-top: 2.4mm; padding: 1.7mm 0 1.9mm; background: none; border: 0; border-top: .8pt solid var(--ink); border-bottom: .5pt solid var(--rule); border-radius: 0;
+    color: var(--ink); font-size: 8.4pt; line-height: 1.42; }
+  ${S} .screen .rd { margin-top: 1.2mm; font-size: 7.6pt; letter-spacing: .01em; } ${S} .screen .rd b, ${S} .screen .rd .n { color: var(--ink); font-weight: 600; }
   ${S} .screen .eq { font-size: 10pt; } ${S} .screen p + p { margin-top: 1mm; }
-  ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg { margin-top: 1.6mm; }
+  ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last { margin-top: 1.6mm; }
+  ${S} .pic-cap { margin: 1mm 0 0; font-size: 7pt; line-height: 1.3; color: var(--ink-3); } ${S} .pic-cap .fk-no { font-weight: 600; color: var(--ink); letter-spacing: .02em; }
   ${S} .fig-key { margin-top: 1mm; font-size: 7pt; gap: 1.6mm; }
   ${S} .fig-key .fk-bar { width: 22mm; height: 1.6mm; }
   ${S} .fig-key .fk-no { margin-right: .8mm; font-weight: 600; color: var(--ink); letter-spacing: .02em; }
@@ -138,7 +142,7 @@ const paper = (S: string): string => `
   ${S} .say:not(.cont) > p.lead:first-child { text-indent: 0; }
   ${S} .say:not(.cont) > p.lead:first-child::first-letter { float: left; margin: .9mm 1.2mm 0 0; font-family: ${DISPLAY_STACK}; font-size: 31pt; line-height: .8; font-weight: 600; color: var(--ink); }
   ${S} .line-say { margin-top: 1.6mm; } ${S} .line-say p:last-child { font-size: 10pt; line-height: 1.36; }
-  ${S} .slide .say { margin-top: 2mm; font-size: 8.3pt; line-height: 1.42; color: var(--ink-2); }
+  ${S} .slide .say { margin-top: 2mm; font-size: 8.5pt; line-height: 1.44; color: var(--ink); }
   /* (the type tells the line to say from the background, so neither carries a label on paper; "Ask the room" keeps its own, on two or three slides a talk) */
   ${S} .line-say .lbl, ${S} .say .lbl { display: none; }
   ${S} .ask { margin-top: 2mm; } ${S} .ask .lbl { margin-bottom: .4mm; } ${S} .src { margin-top: 1.6mm; font-size: 7pt; }
@@ -334,12 +338,17 @@ const keyHTML = (parts: Slide[], fps: (Fp | null)[], fpAt: At): string => (parts
 
 /** The slide's own chart pictures (notes-charts.ts), under the On screen panel: a cut slide's parts carry the first part's card, so each picture prints once. A slide of several
  *  pictures (more than two: the six patients of a ladder) is `many`: its pictures flow on into the next column one by one, each kept whole, rather than holding the block's top together. */
-function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly string[]> | undefined): { html: string; many: boolean } {
+function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly string[]> | undefined, no = 0): { html: string; many: boolean } {
   if (!charts) return { html: '', many: false };
   const seen = new Set<string>(), svgs: string[] = [];
   for (const svg of parts.flatMap((s) => charts.get(s.id) ?? [])) { const k = samePicture(svg); if (!seen.has(k)) { seen.add(k); svgs.push(svg); } }
   const many = svgs.length > 2;
-  return { html: svgs.length ? `<figure class="pic${many ? ' many' : ''}">${svgs.join('')}</figure>` : '', many };
+  if (!svgs.length) return { html: '', many };
+  // (the chart is a figure of the article too, numbered in the one sequence with the slide's figures, its number under it; a slide of many pictures keeps the number with its last
+  // picture, so it never stands alone at the head of a column)
+  const cap = no ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b></p>` : '';
+  const body = many && cap ? `${svgs.slice(0, -1).join('')}<div class="pic-last">${svgs.at(-1)}${cap}</div>` : `${svgs.join('')}${cap}`;
+  return { html: `<figure class="pic${many ? ' many' : ''}">${body}</figure>`, many };
 }
 
 const askHTML = ([q, a]: [string, string]): string => `<p class="q">${esc(q)}</p>${a ? `<p class="a">${esc(a)}</p>` : ''}`;
@@ -392,14 +401,14 @@ function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefin
 
 /** What a block carries for the page as a whole: its figure's number (from 1, in the order the figures print) and whether its background opens the notes' words (`lead`: the first paragraph
  *  of the first block that has background, set with a drop cap as a journal opens a feature). */
-interface BlockMarks { fig?: number; lead?: boolean }
+interface BlockMarks { fig?: number; chart?: number; lead?: boolean }
 
 /** One slide of the notes (docs/approved/notes-pdf-layout.md): the small line (its part of the talk), the title with the slide's number in it, the slide's key line, what is on the
  *  slide and its chart, held together as the block's top; then the background, the question with its answer and the sources, which may flow on into the next column. Nothing that
  *  is the speaker's: no minute, no Do line, no label telling the speaker what to say. */
 function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>, o: BlockMarks = {}): string {
   const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null), kick = b.kicker ?? '';
-  const pics = picturesHTML(b.parts, charts), key = keyHTML(b.parts, fpsOf, fpAt), bg = b.background.map(forLearner).filter(Boolean);
+  const pics = picturesHTML(b.parts, charts, o.chart), key = keyHTML(b.parts, fpsOf, fpAt), bg = b.background.map(forLearner).filter(Boolean);
   return `<section class="slide">
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
@@ -428,10 +437,13 @@ export function handoutHTML(d: Deck, fps: Fp[] = [], app = '', charts?: Readonly
   const fonts = app ? `${app.replace(/[^/]*$/, '')}fonts/` : '';
   const blocks = notesOf(d, sayOf, (t, at) => plainText(t, fps[at] ?? null, fpAt));
   const later = blocks.filter((b) => laterOf(d, b) && b.asks.length);
-  // (the figures numbered in the order they print; the drop cap on the first block whose background prints)
+  // (the figures and the charts numbered in one sequence, in the order they print, as a journal numbers its figures; the drop cap on the first block whose background prints)
   let figN = 0;
   const leadAt = blocks.findIndex((b) => b.background.map(forLearner).some(Boolean));
-  const marks: BlockMarks[] = blocks.map((b, i) => ({ fig: figureSvgOf(b, figures) ? ++figN : 0, lead: i === leadAt }));
+  const marks: BlockMarks[] = blocks.map((b, i) => {
+    const fig = figureSvgOf(b, figures) ? ++figN : 0;
+    return { fig, chart: picturesHTML(b.parts, charts).html ? ++figN : 0, lead: i === leadAt };
+  });
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(d.title)} · ${LEARNER.name.toLowerCase()}</title><style>${fontFaces(fonts)}${CSS}</style></head><body><main>
 <div class="bar" id="bar" hidden><button type="button" id="print" hidden>Print or save as PDF</button> <button type="button" id="back" hidden>Back to the app</button></div>

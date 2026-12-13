@@ -38,7 +38,8 @@ export class El {
     if (this.classList.contains('plate-sp') || this.classList.contains('fig')) return 0;
     if (this.classList.contains('plate-body')) {
       const fh = Number.parseFloat(this.vars['--fh'] ?? '0') * 96 / 25.4;
-      return Math.max(fh, this.children.filter((c) => !c.classList.contains('fig')).reduce((a, c) => a + c.height, 0));
+      // (`bodyOver`: what a browser lays beyond the estimate, px, for the test of a plate that comes out taller than its room was worked out to be)
+      return Math.max(fh, this.children.filter((c) => !c.classList.contains('fig')).reduce((a, c) => a + c.height, 0)) + this.ownerDocument.bodyOver;
     }
     const own = this.tagName === 'p' && !this.children.length ? this.text.split(/(?<=[.?!])\s+/).filter(Boolean).length * SENTENCE_PX : this.h;
     return own + kids;
@@ -62,6 +63,7 @@ export class El {
 export const INNER_PX = 900;
 export class Doc {
   body = new El('body', this);
+  bodyOver = 0;
   createElement(tag: string) { return new El(tag, this); }
 }
 export const el = (doc: Doc, tag: string, cls: string, h = 0, ...kids: El[]) => { const e = doc.createElement(tag); e.className = cls; e.h = h; e.append(...kids); return e; };

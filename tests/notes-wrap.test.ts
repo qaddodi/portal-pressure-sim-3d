@@ -316,6 +316,19 @@ test('under a tall opening on page 1 the first figure is made smaller, down to i
   assert.ok(fw < MIN_FIG_SHARE * fullW && fw >= COVER_FIG_SHARE * fullW - 0.01, `${fw.toFixed(1)} mm of ${fullW.toFixed(1)}`);
 });
 
+test('a plate that lays out a little taller than its room was worked out to be takes the largest size that fits, never prints its figure in a column', () => {
+  const box = sheetBox('letter', true);
+  for (const [over, cover] of [[30, 600], [60, 500], [60, 600]] as const) {
+    const d = new Doc();
+    d.bodyOver = over;   // (the browser lays the plate taller than the estimate made from its head)
+    const full = notes(d, [block(d, { fig: {}, say: 12 })]);
+    full.children[0]!.h = cover;
+    paginate(d as unknown as Document, asEl(full), { box });
+    const body = all(full).find((e) => e.className === 'plate-body');
+    assert.ok(body && all(sheetsOf(full)[0]!).includes(body), `${over} px over, cover ${cover} px: a plate on page 1`);
+  }
+});
+
 test('the cover still opens page 1, and a plate goes under it', () => {
   const d = new Doc(), full = notes(d, [block(d, { fig: {}, say: 3 })]);
   paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false) });
@@ -354,6 +367,23 @@ test('the magazine page (owner 13 Dec: "Make notes better magazine like"): a jou
   assert.doesNotMatch(CSS, /font-weight: (700|bold)/, 'weights on the ladder');
 });
 
+test('charts are figures of the article: numbered in one sequence with the figures, the number under the chart; a slide of many pictures keeps it with its last picture', async () => {
+  const { handoutHTML } = await import('../src/ui/deck/handout.ts');
+  const { figureAsks } = await import('../src/ui/deck/figures/blocks.ts');
+  const { loadBuiltin } = await import('../src/decks/registry.ts');
+  const d = (await loadBuiltin('sites'))!, asks = figureAsks(d);
+  const rows = Array.from({ length: ROWS }, () => 0.8);
+  const figures = new Map(asks.map((a) => [a.block, figureSvg({ ...FIG, wrap: { id: `${d.id}-${a.block}`, mask: 'data:image/png;base64,BB', rows } })]));
+  // (one chart a slide, and six pictures on the third slide)
+  const charts = new Map(d.slides.map((sl, i) => [sl.id, i === 2 ? Array.from({ length: 6 }, (_, k) => `<svg data-k="${i}-${k}"></svg>`) : [`<svg data-k="${i}"></svg>`]]));
+  const html = handoutHTML(d, [], '', charts, figures);
+  const every = [...html.matchAll(/<b class="fk-no">Fig\. (\d+)<\/b>/g)].map((m) => Number(m[1]));
+  assert.ok(every.length > asks.length, 'the charts carry numbers too');
+  assert.deepEqual(every, every.map((_, k) => k + 1), 'one sequence, in the order they print');
+  assert.match(html, /<div class="pic-last"><svg data-k="2-5"><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><\/p><\/div><\/figure>/, 'the number goes with the last of many pictures');
+  assert.match(html, /<svg data-k="0"><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><\/p><\/figure>/, 'and under a single chart');
+});
+
 test('over every talk, a block whose figure was drawn prints it where the plate looks for it: the first thing in the figure, in the top, with its outline', async () => {
   const { handoutHTML } = await import('../src/ui/deck/handout.ts');
   const { figureAsks } = await import('../src/ui/deck/figures/blocks.ts');
@@ -370,7 +400,9 @@ test('over every talk, a block whose figure was drawn prints it where the plate 
     assert.equal(found.length, asks.length, `${d.id}: every drawn figure sits in its block's top as a figure, a picture and its svg with the outline`);
     assert.equal(new Set(html.match(/<mask id="(fm-[^"]+)"/g)).size, asks.length, `${d.id}: each figure has an id of its own on the page`);
     const nums = [...html.matchAll(/<p class="fig-key"><b class="fk-no">Fig\. (\d+)<\/b>/g)].map((m) => Number(m[1]));
-    assert.deepEqual(nums, asks.map((_, k) => k + 1), `${d.id}: each figure numbered in its caption, in the order they print`);
+    assert.equal(nums.length, asks.length, `${d.id}: each figure numbered in its caption`);
+    const every = [...html.matchAll(/<b class="fk-no">Fig\. (\d+)<\/b>/g)].map((m) => Number(m[1]));
+    assert.deepEqual(every, every.map((_, k) => k + 1), `${d.id}: figures and charts numbered in one sequence, in the order they print`);
     const leads = html.match(/<div class="say"><p class="lead">/g) ?? [];
     assert.equal(leads.length, 1, `${d.id}: one drop cap, on the first paragraph of background`);
     assert.ok(html.indexOf('<div class="say"><p class="lead">') === html.indexOf('<div class="say">'), `${d.id}: the first background the page prints`);
