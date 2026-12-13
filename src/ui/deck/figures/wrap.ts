@@ -15,10 +15,11 @@ export const GRID_W = 144;
 export const ROWS = 48;
 /** A pixel is drawn when any channel differs from the ground by more than this (of 255): a ground's own faint shading is not drawn. */
 const DRAWN = 17;
-/** The wash around what is drawn (fraction of the grid's width, kept past the drawn pixels, then the soft fall) and the feather at the picture's own edge (fraction of its shorter side). */
-const KEEP = 0.035, FALL = 0.04, FEATHER = 0.09;
-/** Where the outline is read: the alpha above this is the figure. */
-export const EDGE = 0.3;
+/** The wash around what is drawn (fraction of the grid's width, kept past the drawn pixels, then the soft fall) and the feather at the picture's own edge (fraction of its shorter side).
+ *  (owner, 13 Dec 2026, on the first build: "the fade should be more spread out"; at 0.04 and 0.09 an organ cut by the crop ended in a near-straight edge, so both falls are about twice as long) */
+const KEEP = 0.025, FALL = 0.075, FEATHER = 0.2;
+/** Where the outline is read: the alpha above this is the figure. Under it the figure is a faint wash that the words may run over (the mocks: words over alpha up to about 0.15 stay legible). */
+export const EDGE = 0.18;
 
 export type Rgb = readonly [number, number, number];
 export interface Pixels { data: ArrayLike<number>; w: number; h: number }
@@ -34,7 +35,8 @@ export function parseColour(c: string): Rgb | null {
   return m ? [Math.round(Number(m[1])), Math.round(Number(m[2])), Math.round(Number(m[3]))] : null;
 }
 
-const smooth = (t: number): number => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
+/** A gentle ease: flat at both ends, so a fade has no visible start or end (Perlin's smootherstep). */
+const softer = (t: number): number => { const x = Math.min(1, Math.max(0, t)); return x * x * x * (x * (6 * x - 15) + 10); };
 
 /** A box blur of one radius along rows (`horizontal`) or columns, in place on a copy; the edge counts as the nearest cell. */
 function blur(a: Float32Array, w: number, h: number, r: number, horizontal: boolean): Float32Array {
@@ -78,9 +80,10 @@ export function figureAlpha(px: Pixels, ground: Rgb): Float32Array {
   let wash = grow(drawn, w, h, keep);
   for (let k = 0; k < 2; k++) wash = blur(blur(wash, w, h, fall, true), w, h, fall, false);
   const feather = Math.max(2, FEATHER * Math.min(w, h)), out = new Float32Array(n);
+  // (the picture's own edge fades along each side on its own and the two multiply, so a corner rounds off softly rather than meeting in a crease)
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const edge = Math.min(x + 0.5, w - x - 0.5, y + 0.5, h - y - 0.5) / feather;
-    out[y * w + x] = smooth((wash[y * w + x]! - 0.06) / 0.5) * smooth(edge);
+    const ex = Math.min(x + 0.5, w - x - 0.5) / feather, ey = Math.min(y + 0.5, h - y - 0.5) / feather;
+    out[y * w + x] = softer((wash[y * w + x]! - 0.05) / 0.55) * softer(ex) * softer(ey);
   }
   return out;
 }

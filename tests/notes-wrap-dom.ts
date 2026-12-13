@@ -6,7 +6,7 @@ export const SENTENCE_PX = 40;
 export class El {
   className = ''; children: El[] = []; parentElement: El | null = null; text = ''; h = 0; attrs: Record<string, string> = {};
   vars: Record<string, string> = {};
-  style = { cssText: '', setProperty: (k: string, v: string) => { this.vars[k] = v; } };
+  style = { cssText: '', setProperty: (k: string, v: string) => { this.vars[k] = v; }, removeProperty: (k: string) => { delete this.vars[k]; } };
   readonly tagName: string; readonly ownerDocument: Doc;
   constructor(tagName: string, ownerDocument: Doc) { this.tagName = tagName; this.ownerDocument = ownerDocument; }
   get classList() {
@@ -44,12 +44,16 @@ export class El {
     return own + kids;
   }
   get scrollHeight() { return this.height; }
-  /** A sheet's columns hold what the bands leave of the sheet's inner height; a column is as tall as that. */
-  get clientHeight() {
-    const sheet = this.closest('.sheet');
-    if (this.classList.contains('cols') || this.classList.contains('col')) {
-      const bands = sheet ? sheet.children.filter((c) => c.classList.contains('band')).reduce((a, c) => a + c.height, 0) : 0;
-      return Math.max(0, (sheet?.attrs['data-inner'] ? Number(sheet.attrs['data-inner']) : INNER_PX) - bands);
+  get offsetHeight() { return this.height; }
+  /** A region of columns set to a height (a balanced one) is that tall; the last one holds what the bands and the set regions leave of the sheet's inner height; a column is as tall as its region. */
+  get clientHeight(): number {
+    if (this.classList.contains('col')) return this.parentElement ? this.parentElement.clientHeight : 0;
+    if (this.classList.contains('cols')) {
+      const set = (e: El): number | null => (e.vars.height ? Number.parseFloat(e.vars.height) * 96 / 25.4 : null);
+      if (set(this) != null) return set(this)!;
+      const sheet = this.closest('.sheet');
+      const taken = sheet ? sheet.children.reduce((a, c) => a + (c.classList.contains('band') ? c.height : c !== this && c.classList.contains('cols') ? set(c) ?? 0 : 0), 0) : 0;
+      return Math.max(0, (sheet?.attrs['data-inner'] ? Number(sheet.attrs['data-inner']) : INNER_PX) - taken);
     }
     return 1e9;
   }

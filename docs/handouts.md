@@ -111,8 +111,17 @@ His words: "Like text moves around figure and no harsh transitions like squares 
 - **The figure melts.** The picture is drawn on the stage's own ground, so it had a tinted square on the white paper. `figures/wrap.ts` reads a small copy of each picture as it is drawn (`in-app.ts wrapOf`, 144 cells wide):
   what differs from the ground is the figure, grown a little and blurred into an alpha, feathered at the picture's own edge. The alpha goes into the SVG as a small white PNG used as a mask on the picture alone
   (`figures/svg.ts`, `mask-type: alpha`), so the names over it stay real text. The same pass keeps the figure's outline, 48 rows of how far right it goes (names count), as `data-wrap` on the SVG.
-- **A plate.** A block whose SVG carries `data-wrap` is built into a plate when the sheets are laid out (`notes-wrap.ts plateFor`, called from `notes-pages.ts unitsOf` on a copy of the block): title across, the figure
-  absolute at the left, the words down its right, one left float for each band of the outline, then the chart and what is on screen at the right (82 mm, the width a chart always printed), then the sources. A plate is a band across the head of a sheet
-  (the cover is one too); the blocks after it fill the columns under it; a second plate stands under it when it fits whole. A plate that fits no sheet prints in the columns as before (`fallback`), melted figure and no wrap.
+- **A story, not a whole-block plate (rebuilt 13 Dec after his iPhone print: "didn't wrap shit ... Has to be like a magazine ... Science mag is a good example").** The first build made the whole block
+  the plate and printed it in the columns when it did not fit one sheet whole; on the iPhone dialog's sheet (186 x 212 mm) almost no block did, so nothing wrapped and nothing said so. Now a block whose SVG carries
+  `data-wrap` is a story (`notes-wrap.ts storyOf`, from a copy of the block in `notes-pages.ts unitsOf`). Its plate is the figure's height: kicker and title across, the figure at the left, and beside it the key line,
+  then the background sentence by sentence, then whole questions, the case and the chart while they fit (`fill`, measured in the tab). The rest goes on in the two columns right under the plate (`restUnits`).
+  A sheet holds regions of columns one under another: a plate under what a sheet already holds closes that region with its columns balanced (`balance`: the least height, to 0.5 mm, at which it still fits) and
+  opens a new region under it. The figure is as large as the room allows (44% of the sheet's room, a 64 mm measure left beside it), a little smaller (down to 72%) when that keeps the whole block on its sheet.
+  The columns fallback is left only for a plate no sheet can take (none in the two real talks of the proof run).
 - **Why floats.** Safari prints no `shape-outside`. A float stack prints the same in Safari, Chrome and a saved PDF (the two-column sheets are laid out by the notes tab for the same reason).
-- Tests: `tests/notes-wrap.test.ts`. Unverified in a browser (13 Dec); the node render of the floats is in `/mnt/project-files/notes-wrap-13dec/`.
+- **The fade** is about twice as long as the first build's (`KEEP 0.025, FALL 0.075, FEATHER 0.2`, smootherstep, each side fading on its own so corners round off), and the outline is read at alpha 0.18,
+  so the words may run over the faintest wash of the figure.
+- **Type.** Kicker in small spaced capitals, title 17 pt in the display face, the key line as a 10.5 pt standfirst, the background 8.6 pt beside the figure; hyphenated, paragraphs told by an indent (handout.ts SHEETS).
+- **The screen fit on a phone** reads the page's layout width (`documentElement.clientWidth`), not `innerWidth`: the notes page held the 1280 px figure frame, and the sheets showed at full size, cut off (likely cause, 13 Dec).
+- Tests: `tests/notes-wrap.test.ts` (stand-in document `tests/notes-wrap-dom.ts`). One approved headless Chromium run (13 Dec, two real talks, Letter and the iPhone sheet, stand-in pictures from his Portal circulation
+  notes PDF): `/mnt/project-files/notes-wrap-redesign-13dec/`. Not yet seen in Safari.

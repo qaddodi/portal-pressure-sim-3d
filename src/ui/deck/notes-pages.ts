@@ -15,7 +15,7 @@
 
 import { CREDIT } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
-import { FIT_MM, plateFor, roomOf } from './notes-wrap.ts';
+import { AIR_MM, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM, TEXT_MM, figShare, fill, plateEls, plateOf, roomOf, sentencesOf, storyOf, type Story } from './notes-wrap.ts';
 
 export type Paper = 'letter' | 'a4';
 /** The two papers, mm. */
@@ -111,19 +111,20 @@ export function pack<U>(units: readonly U[], cols: Columns<U>): void {
   }
 }
 
-/** One piece of the notes: the element to place, and the section it came from (its fragment carries that section's classes, so it is styled as before). A plate (notes-wrap.ts) is a whole block
- *  laid across both columns at the head of a sheet: `plate` is that block, `fallback` the pieces it is made of when no sheet has room for it. */
-interface Unit { el: HTMLElement; from: HTMLElement | null; first: boolean; last: boolean; breaks?: boolean; plate?: HTMLElement; fallback?: Unit[] }
+/** One piece of the notes: the element to place, and the section it came from (its fragment carries that section's classes, so it is styled as before). A block with a wrap figure (notes-wrap.ts)
+ *  is a story: its plate goes across the sheet and the rest of it fills the columns under it; `fallback` is the pieces it is made of, for the one case no sheet can take its plate.
+ *  `goesOn` marks the rest of a unit broken between columns, so the two halves can be joined again when the columns are balanced. */
+interface Unit { el: HTMLElement; from: HTMLElement | null; first: boolean; last: boolean; breaks?: boolean; goesOn?: boolean; story?: Story; fallback?: Unit[] }
 
 /** The units of the full notes, in order: the cover (a band over both columns, kept apart), each block's pieces, the questions after the talk and the quick check, the foot. */
-function unitsOf(full: HTMLElement, box: Box): { band: HTMLElement | null; units: Unit[] } {
+function unitsOf(full: HTMLElement): { band: HTMLElement | null; units: Unit[] } {
   let band: HTMLElement | null = null;
   const units: Unit[] = [];
   for (const sec of [...full.children] as HTMLElement[]) {
     if (sec.classList.contains('cover')) { band = sec; continue; }
     if (sec.classList.contains('slide')) {
-      // (a block with a wrap figure is a plate, made from a copy before the pieces below are taken out of the section: they stay whole for the sheet that has no room for it)
-      const plate = plateFor(sec.cloneNode(true) as HTMLElement, roomOf(box));
+      // (a block with a wrap figure is a story, taken from a copy before the pieces below are taken out of the section: they stay whole for the one case no sheet can take its plate)
+      const story = storyOf(sec.cloneNode(true) as HTMLElement);
       const parts: HTMLElement[] = [];
       for (const c of [...sec.children] as HTMLElement[]) {
         // (a slide of several pictures: each picture is its own unit; the background: each paragraph is)
@@ -137,7 +138,7 @@ function unitsOf(full: HTMLElement, box: Box): { band: HTMLElement | null; units
         } else parts.push(c);
       }
       const pieces = parts.map((el, i): Unit => ({ el, from: sec, first: i === 0, last: i === parts.length - 1, breaks: el.matches('div.say') }));
-      if (plate) units.push({ el: plate, from: null, first: true, last: true, plate, fallback: pieces });
+      if (story) units.push({ el: sec, from: null, first: true, last: true, story, fallback: pieces });
       else units.push(...pieces);
       continue;
     }
@@ -170,61 +171,82 @@ function unitsOf(full: HTMLElement, box: Box): { band: HTMLElement | null; units
   return { band, units };
 }
 
-/** The columns of real sheets in the tab: a unit goes into its section's fragment when the column's last fragment is that section's (so a block stays one block in a column);
- *  a fragment that continues a section drops its top space, one the section goes on from drops its rule. A column runs over when its content is taller than the column. */
-function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null, n: number, o: SheetsOf, pages: HTMLElement[]): Columns<Unit> & { plate(u: Unit): boolean } {
-  let col!: HTMLElement, sheet!: HTMLElement, sheets = 0;
+/** What is left of a story once its plate is laid, as units of the columns: fragments of the block (so they carry its classes and close with its rule), a slide's many pictures one by one. */
+function restUnits(s: Story, els: HTMLElement[]): Unit[] {
+  const flat = els.flatMap((el) => (el.matches('figure.pic.many')
+    ? ([...el.children] as HTMLElement[]).map((p) => { const shell = el.cloneNode(false) as HTMLElement; shell.append(p); return shell; })
+    : [el]));
+  return flat.map((el, i): Unit => ({ el, from: s.sec, first: false, last: i === flat.length - 1, breaks: el.matches('div.say') }));
+}
+
+/** Two halves of a unit broken between columns, joined again (a paragraph's sentences, or a block top's parts), so the columns can be laid again from the whole. */
+function joined(us: readonly Unit[]): Unit[] {
+  const out: Unit[] = [];
+  for (const u of us) {
+    const prev = out.at(-1);
+    if (!u.goesOn || !prev || prev.from !== u.from || prev.el.tagName !== u.el.tagName || !!prev.breaks !== !!u.breaks) { out.push(u); continue; }
+    const el = prev.el.cloneNode(false) as HTMLElement;
+    if (u.breaks) {
+      const a = prev.el.firstElementChild, b = u.el.firstElementChild, p = (a ?? b)!.cloneNode(false) as HTMLElement;
+      p.textContent = [a?.textContent ?? '', b?.textContent ?? ''].filter(Boolean).join(' ');
+      el.append(p);
+    } else el.append(...[...prev.el.children, ...u.el.children].map((k) => k.cloneNode(true)));
+    out[out.length - 1] = { ...prev, el, last: u.last };
+  }
+  return out;
+}
+
+/** The columns of real sheets in the tab. A sheet holds one or more regions of columns, one under the other: a story's plate closes the region above it (its columns balanced, so they end
+ *  level, as a journal's do above a figure) and opens a new one under it. A unit goes into its section's fragment when the column's last fragment is that section's (so a block stays one block in a
+ *  column); a fragment that continues a section drops its top space, one the section goes on from drops its rule. A column runs over when its content is taller than the column. */
+function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null, n: number, o: SheetsOf, pages: HTMLElement[]): Columns<Unit> & { plate(u: Unit): HTMLElement[] | null } {
+  let col!: HTMLElement, sheet!: HTMLElement, region!: HTMLElement, foot!: HTMLElement, sheets = 0;
+  // (the units laid in this region, in order: a balanced region is laid again from them)
+  let placed: Unit[] = [];
+  // (while a region is laid again at a set height, its last column has no next: running past it means the height is too small)
+  let confined = false;
+  const spill = new Error('the region runs over');
   const classed = (e: Element, cls: string): boolean => e.className.split(' ').includes(cls);
   const bandsOf = (sh: HTMLElement): HTMLElement[] => (Array.from(sh.children) as HTMLElement[]).filter((c) => classed(c, 'band'));
-  const colsOf = (sh: HTMLElement): HTMLElement => (Array.from(sh.children) as HTMLElement[]).find((c) => classed(c, 'cols'))!;
-  // (a sheet's columns hold nothing yet: a plate may go on it, under whatever bands it has)
-  const bare = (sh: HTMLElement): boolean => Array.from(colsOf(sh).children).every((c) => !c.children.length);
+  const regionsOf = (sh: HTMLElement): HTMLElement[] => (Array.from(sh.children) as HTMLElement[]).filter((c) => classed(c, 'cols'));
+  const colsIn = (r: HTMLElement): HTMLElement[] => Array.from(r.children) as HTMLElement[];
+  const regionEmpty = (): boolean => colsIn(region).every((c) => !c.children.length);
+  // (a sheet that holds nothing yet: its first region empty, no plate on it)
+  const fresh = (): boolean => regionEmpty() && regionsOf(sheet).length === 1 && !bandsOf(sheet).some((b) => classed(b, 'plate-band'));
   const line = (cls: string, tag: string, left: string): HTMLElement => {
     const e = doc.createElement(tag), a = doc.createElement('span'), b = doc.createElement('span');
     e.className = cls; a.textContent = left; b.className = 'n'; e.append(a, b);
     return e;
   };
   const fromOf = new WeakMap<HTMLElement, HTMLElement>();   // (a fragment, and the section it is a piece of)
+  const newRegion = (): void => {
+    region = doc.createElement('div');
+    region.className = 'cols';
+    for (let i = 0; i < n; i++) { const c = doc.createElement('div'); c.className = 'col'; region.append(c); }
+    sheet.append(region, foot);
+    col = region.firstElementChild as HTMLElement;
+    placed = [];
+  };
   const newSheet = (): void => {
     sheet = doc.createElement('div');
-    const cols = doc.createElement('div');
-    sheet.className = 'sheet'; cols.className = 'cols';
+    sheet.className = 'sheet';
     // (the running head, from page 2: page 1 opens with the title itself)
     if (sheets > 0 && o.head) { const h = line('sheet-head', 'div', o.head); h.lastElementChild!.textContent = o.label ?? ''; sheet.append(h); }
     if (band && sheets === 0) { const b = doc.createElement('div'); b.className = 'band'; b.append(band); sheet.append(b); }
-    for (let i = 0; i < n; i++) { const c = doc.createElement('div'); c.className = 'col'; cols.append(c); }
-    sheet.append(cols);
     // (the copyright line and the page number close every sheet, so they are on every printed page; the number is filled in once the sheets are counted)
-    const f = line('sheet-foot', 'p', o.foot ?? CREDIT);
-    pages.push(f.lastElementChild as HTMLElement);
-    sheet.append(f);
+    foot = line('sheet-foot', 'p', o.foot ?? CREDIT);
+    pages.push(foot.lastElementChild as HTMLElement);
+    sheet.append(foot);
     host.append(sheet);
     sheets++;
-    col = cols.firstElementChild as HTMLElement;
+    newRegion();
   };
-  // (the one place a laid node is taken off again: a block tried and not fitting, or a plate band that leaves the columns no room; the sheets are laid off screen)
+  // (the one place a laid node is taken off again: a block tried and not fitting, a plate that leaves the columns no room, a region laid again; the sheets are laid off screen)
   const drop = (e: HTMLElement): void => e.remove();
-  /** The columns' room on this sheet, mm (what the bands above leave). */
-  const room = (): number => (readMetric(colsOf(sheet), 'clientHeight') * 25.4) / 96;
-  /** The plate as a band across the head of this sheet, kept when it fits the sheet whole. */
-  const tryBand = (u: Unit): boolean => {
-    const b = doc.createElement('div');
-    b.className = 'band plate-band';
-    b.append(u.plate!);
-    sheet.insertBefore(b, colsOf(sheet));
-    if (room() >= FIT_MM) { col = colsOf(sheet).firstElementChild as HTMLElement; return true; }
-    drop(b);
-    return false;
-  };
-  /** A plate goes across a sheet whose columns hold nothing (this one, under the bands it has, or else the next), and the blocks after it fill the columns under it; false when it fits no
-   *  sheet, and the block is laid in columns instead. */
-  const placePlate = (u: Unit): boolean => {
-    if (bare(sheet) && tryBand(u)) return true;
-    if (bare(sheet) && !bandsOf(sheet).length) return false;
-    newSheet();
-    return tryBand(u);
-  };
-  newSheet();
+  const mm = (px: number): number => (px * 25.4) / 96;
+  /** The current region's room, mm (what the bands and regions above leave of the sheet, or the height it was set to). */
+  const room = (): number => mm(readMetric(region, 'clientHeight'));
+  const overCol = (c: HTMLElement): boolean => readMetric(c, 'scrollHeight') > readMetric(c, 'clientHeight') + 0.5;
   const holder = (u: Unit): HTMLElement => {
     if (!u.from) return col;
     const last = col.lastElementChild as HTMLElement | null;
@@ -235,21 +257,29 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
     col.append(frag);
     return frag;
   };
-  return {
-    plate: placePlate,
+
+  const api: Columns<Unit> & { plate(u: Unit): HTMLElement[] | null } = {
+    plate: (u) => {
+      const laid = tryPlate(u.story!);
+      if (laid || fresh()) return laid;
+      newSheet();
+      return tryPlate(u.story!);
+    },
     put(u) {
       const h = holder(u);
       h.append(u.el);
       if (u.from) h.classList.toggle('open', !u.last);
+      placed.push(u);
     },
     undo(u) {
       const h = u.el.parentElement;
       drop(u.el);
-      if (h && h !== col && !h.children.length) h.remove();
+      placed = placed.filter((x) => x !== u);
+      if (h && h !== col && !h.children.length) drop(h);
       else if (h && h !== col && u.from) h.classList.add('open');
     },
     // (the column's own scroll height against its box: no layout read of a block's size, one sum the browser keeps)
-    over: () => col.scrollHeight > col.clientHeight + 0.5,
+    over: () => overCol(col),
     // (a paragraph of background breaks between sentences, as a journal column breaks it: the longest run of its sentences that fits stays, the rest goes on in the next column)
     split(u, alone = false) {
       // (a unit taller than a whole column on its own breaks between its parts: the longest run of them that fits stays, the rest goes on in the next column)
@@ -259,7 +289,7 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
           const el = u.el.cloneNode(false) as HTMLElement;
           el.append(...kids.slice(from, to).map((k) => k.cloneNode(true)));
           if (cont) el.classList.add('cont');
-          return { ...u, el, first: u.first && !cont, last: cont ? u.last : false };
+          return { ...u, el, first: u.first && !cont, last: cont ? u.last : false, goesOn: cont || u.goesOn };
         };
         // (the head keeps at least the title, so a title never stands alone at a column's foot)
         const least = Math.max(1, kids.findIndex((k) => k.tagName === 'H2') + 1);
@@ -272,14 +302,14 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
         return null;
       }
       const p = u.breaks ? u.el.firstElementChild : null, text = p?.textContent ?? '';
-      const said = text.split(/(?<=[.?!])\s+(?=[A-Z(“"])/);
+      const said = sentencesOf(text);
       if (!p || said.length < 2) return null;
       const part = (from: number, to: number, cont: boolean): Unit => {
         const el = u.el.cloneNode(false) as HTMLElement, q = p.cloneNode(false) as HTMLElement;
         q.textContent = said.slice(from, to).join(' ');
         el.append(q);
         if (cont) el.classList.add('cont');
-        return { ...u, el, first: u.first && !cont, last: cont ? u.last : false };
+        return { ...u, el, first: u.first && !cont, last: cont ? u.last : false, goesOn: from > 0 ? true : u.goesOn };
       };
       let lo = 0, hi = said.length - 1, best: Unit | null = null;
       while (lo < hi) {
@@ -292,13 +322,100 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
       return part(lo, said.length, true);
     },
     empty: () => !col.children.length,
-    // (a column under a band is short: the cover's, or a plate's)
-    whole: () => !bandsOf(sheet).length,
+    // (a column under a band, or under another region, is short)
+    whole: () => !bandsOf(sheet).length && regionsOf(sheet).length === 1,
     next() {
       const other = col.nextElementSibling as HTMLElement | null;
-      if (other) col = other; else newSheet();
+      if (other) col = other;
+      else if (confined) throw spill;
+      else newSheet();
     },
   };
+
+  /** Lays `us` again in the current region at `h` mm of height (null: the room the sheet leaves it): true when they all fit in its columns, none running over. */
+  const relay = (us: readonly Unit[], h: number | null): boolean => {
+    if (h == null) { region.style.removeProperty('flex'); region.style.removeProperty('height'); } else { region.style.setProperty('flex', 'none'); region.style.setProperty('height', `${h}mm`); }
+    for (const c of colsIn(region)) c.replaceChildren();
+    col = region.firstElementChild as HTMLElement;
+    placed = [];
+    confined = true;
+    try { pack(us, api); } catch (e) { if (e !== spill) throw e; return false; } finally { confined = false; }
+    return colsIn(region).every((c) => !overCol(c));
+  };
+  /** The current region's columns balanced: the least height (to half a millimetre) at which what it holds still fits, so its columns end level. False (the region as it was) when it cannot be. */
+  const balance = (): boolean => {
+    const us = joined(placed), full = room();
+    let lo = 0, hi = full;
+    while (hi - lo > 0.5) { const mid = (lo + hi) / 2; if (relay(us, mid)) hi = mid; else lo = mid; }
+    if (relay(us, hi)) return true;
+    relay(us, null);
+    return false;
+  };
+
+  /** A story's plate on this sheet: under what the current region holds (balanced) or across its empty head, its figure as large as the room left allows and no smaller than MIN_FIG_SHARE of
+   *  its size on a sheet of its own, its words filled beside the figure; the units that go on under it, or null (the sheet as it was) when it does not fit. */
+  const tryPlate = (s: Story): HTMLElement[] | null => {
+    const wasEmpty = regionEmpty(), above = region, aboveUnits = joined(placed);
+    if (!wasEmpty && !balance()) return null;
+    const b = doc.createElement('div');
+    b.className = 'band plate-band';
+    if (wasEmpty) sheet.insertBefore(b, region); else { sheet.append(b, foot); newRegion(); }
+    const fail = (): null => {
+      drop(b);
+      if (!wasEmpty) { drop(region); region = above; relay(aboveUnits, null); }
+      col = region.firstElementChild as HTMLElement;
+      return null;
+    };
+    const page = roomOf(o.box), avail = room();
+    const want = Math.min(figShare(page.h), (page.w - TEXT_MM - AIR_MM) / s.aspect);
+    // (the head first, alone, to know what height is left for the figure)
+    const trial = plateEls(s, plateOf(s.rows, s.aspect, page.w, want, s.key));
+    b.append(trial.plate);
+    drop(trial.body);
+    const can = avail - mm(readMetric(b, 'offsetHeight')) - PLATE_GAP_MM - (s.key ? KEY_MM : 0) - FIT_MM;
+    drop(trial.plate);
+    if (can < MIN_FIG_SHARE * want) return fail();
+    // (a figure of height h, its words filled beside it: null when the plate leaves the columns no room)
+    const attempt = (h: number): { plate: HTMLElement; rest: HTMLElement[] } | null => {
+      const g = plateOf(s.rows, s.aspect, page.w, h, s.key), els = plateEls(s, g);
+      // (a chart beside the figure keeps a column's width)
+      els.text.style.setProperty('--col', `${((page.w - GAP) / 2).toFixed(2)}mm`);
+      b.append(els.plate);
+      const fh = (g.steps.reduce((a, x) => a + x.h, 0) * 96) / 25.4;
+      const rest = fill(s, els.text, () => readMetric(els.body, 'offsetHeight') > fh + 0.5, drop);
+      if (room() >= FIT_MM) return { plate: els.plate, rest };
+      drop(els.plate);
+      return null;
+    };
+    // (whether what is left of the block fits the columns under the plate, on this sheet; the columns are left empty again)
+    const keeps = (rest: HTMLElement[]): boolean => {
+      const ok = relay(restUnits(s, rest), null);
+      for (const c of colsIn(region)) c.replaceChildren();
+      col = region.firstElementChild as HTMLElement;
+      placed = [];
+      return ok;
+    };
+    // (the figure as large as the room allows; a little smaller, down to MIN_FIG_SHARE of its size, when that keeps the whole block on its sheet, so a chart or a case is not left alone at
+    // the head of the next sheet beside an empty column; when no size keeps it, the large figure, and the block goes on on the next sheet)
+    const top = Math.min(want, can);
+    const sizes = [top, ...[0.92, 0.85, 0.78, MIN_FIG_SHARE].map((k) => k * want).filter((h) => h < top - 1)];
+    let laid: { plate: HTMLElement; rest: HTMLElement[] } | null = null;
+    for (const h of sizes) {
+      const a = attempt(h);
+      if (a && keeps(a.rest)) { laid = a; break; }
+      if (a) drop(a.plate);
+    }
+    laid ??= attempt(top);
+    if (!laid) return fail();
+    const { plate, rest } = laid;
+    plate.classList.toggle('open', rest.length > 0);
+    col = region.firstElementChild as HTMLElement;
+    placed = [];
+    return rest;
+  };
+
+  newSheet();
+  return api;
 }
 
 /** Packs units into sheets inside a copy of `scope` shown off screen (so nothing moves on screen while it is measured, and the copy carries the classes and the box the sheets
@@ -315,12 +432,13 @@ function lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units:
   doc.body.append(probe);
   const pages: HTMLElement[] = [];
   const cols = sheetColumns(doc, host, band, n, o, pages);
-  // (units in order; a plate breaks the run: the units before it are packed, then it goes across the head of a sheet, and the units after it fill the columns under it)
+  // (units in order; a story breaks the run: the units before it are packed, its plate goes across the sheet under them, and the rest of it fills the columns under the plate)
   let run: Unit[] = [];
   for (const u of units) {
-    if (!u.plate) { run.push(u); continue; }
+    if (!u.story) { run.push(u); continue; }
     pack(run, cols);
-    run = cols.plate(u) ? [] : [...u.fallback!];
+    const rest = cols.plate(u);
+    run = rest ? restUnits(u.story, rest) : [...u.fallback!];
   }
   pack(run, cols);
   pages.forEach((p, i) => { p.textContent = `${i + 1} of ${pages.length}`; });
@@ -331,7 +449,7 @@ function lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units:
 /** Lays the full notes out as sheets of two columns, in place: `full` keeps its id and classes and gains `paged` and the sheets' box; its flowing contents move into the
  *  sheets. Returns the number of sheets. */
 export function paginate(doc: Document, full: HTMLElement, o: SheetsOf): number {
-  const { band, units } = unitsOf(full, o.box);
+  const { band, units } = unitsOf(full);
   const host = lay(doc, full, band, units, 2, o);
   full.replaceChildren(host);
   full.classList.add('paged');

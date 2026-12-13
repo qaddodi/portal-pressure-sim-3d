@@ -28,8 +28,9 @@ import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { GAP, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
-import { CHART_MM, MEASURE_MM } from './notes-wrap.ts';
+import { PLATE_GAP_MM } from './notes-wrap.ts';
 import { AUTHOR } from '../shell/words.ts';
+import { readMetric } from '../layout-snap.ts';
 import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
@@ -146,16 +147,28 @@ const SHEETS = `
 .paged .sheet-head span:first-child { overflow: hidden; text-overflow: ellipsis; } .paged .sheet-foot .n { font-variant-numeric: tabular-nums; }
 .full.paged .slide.cont, .full.paged .check.cont { padding-top: 0; } .full.paged .slide.open { padding-bottom: 0; border-bottom: 0; }
 .full.paged .pic + .pic { margin-top: 1.6mm; } .full.paged .check ol + ol { margin-top: 0; } .full.paged .say.cont { margin-top: 0; }
-/* a block with a figure is a plate (notes-wrap.ts, owner 13 Dec 2026, docs/approved/notes-wrap.md): across both columns at the head of a sheet,
-   the figure melted into the paper at the left (no box, figures/wrap.ts) and the words down its right: one float a band of its height, as wide as the figure
-   is there, so each line stops where the figure does; the chart and what is on screen at the right under the words, then the sources */
-.paged .plate-band { flex: none; }
-.full.paged .plate-body { position: relative; z-index: 0; min-height: var(--fh); margin-top: 2.2mm; }
-.full.paged .plate .fig { position: absolute; z-index: -1; left: 0; top: 0; width: var(--fw); max-width: none; margin: 0; }
-.full.paged .plate-sp { float: left; clear: left; }
-.full.paged .plate-text > :is(.line-say, .say, .ask, .src) { max-width: ${MEASURE_MM}mm; }
-.full.paged .plate-aside { margin-left: auto; width: ${CHART_MM}mm; }
 ${paper('.full.paged')}
+/* a block with a figure opens like a feature page in a journal (notes-wrap.ts; owner 13 Dec 2026, "like a magazine ... Science mag is a good example"; docs/approved/notes-wrap.md):
+   the kicker and title across, the figure melted into the paper at the left (no box, figures/wrap.ts) and the key line and background down its right, one float a band of its height as wide
+   as the figure is there, so each line stops where the figure does; the plate is the figure's height, and the block goes on in the two columns under it */
+.paged .plate-band { flex: none; } .paged .cols + .plate-band { margin-top: 1.6mm; }
+.full.paged .plate { padding-top: 4.2mm; }
+.full.paged .plate .kick { margin: 0 0 1.5mm; font-size: 6.6pt; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); }
+.full.paged .plate h2 { font-size: 17pt; line-height: 1.1; letter-spacing: -.006em; } .full.paged .plate h2 .hn { margin-right: 3mm; }
+.full.paged .plate-body { position: relative; z-index: 0; display: flow-root; min-height: var(--fh); margin: ${PLATE_GAP_MM / 2}mm 0 ${PLATE_GAP_MM / 2}mm; }
+.full.paged .plate .fig { position: absolute; z-index: -1; left: 0; top: 0; width: var(--fw); max-width: none; margin: 0; }
+.full.paged .plate .fig-key { margin-top: 1.2mm; }
+.full.paged .plate-sp { float: left; clear: left; }
+.full.paged .plate-text .line-say { margin: 0 0 2.6mm; }
+.full.paged .plate-text .line-say p:last-child { font-size: 10.5pt; line-height: 1.34; letter-spacing: -.002em; }
+.full.paged .plate-text .say { margin-top: 0; font-size: 8.6pt; line-height: 1.46; }
+.full.paged .plate-text .ask { margin-top: 2.6mm; }
+/* what is on screen and the chart, when they fit beside the figure: boxes of their own beside the floats (a box over a float would run its tint under the figure),
+   the chart at a column's width (--col, set by notes-pages.ts) */
+.full.paged .plate-text > :is(.screen, .pic) { display: flow-root; } .full.paged .plate-text > .pic { width: var(--col); max-width: none; margin-left: auto; }
+/* the words set as a journal sets them: hyphenated, with a paragraph told by its indent, not a gap (a paragraph that goes on from the column or plate before is not indented) */
+.full.paged :is(.say, .ask, .line-say) { -webkit-hyphens: auto; hyphens: auto; text-wrap: pretty; }
+.full.paged .say p + p, .full.paged .say + .say:not(.cont) p:first-child { margin-top: 0; text-indent: 1.2em; } .full.paged .slide .say + .say { margin-top: 0; }
 @media screen {
   body.sheets main { max-width: none; }
   /* (on the element that holds --sheet-fit, sheetFit: set on #full, a rule on body read it unset and never scaled, so a phone showed the page cut off at its right edge, 1 Dec) */
@@ -427,10 +440,16 @@ function layOutSheets(w: Window): Promise<void> {
     const head = full.querySelector('h1')?.textContent ?? '', box = sheetBox(paper, dialog);
     paginate(doc, full, { box, head, label: LEARNER.name });
     doc.body.classList.add('sheets');
-    // (a page at 96 px an inch with room around it; a phone shows it scaled down to fit, never wider than its screen)
-    const fit = () => full.style.setProperty('--sheet-fit', String(sheetFit(w.innerWidth, box)));
+    // (a page at 96 px an inch with room around it; a phone shows it scaled down to fit, never wider than its screen. The width is the page's own layout width, never innerWidth alone: the
+    // notes page held the 1280 px frame the figures were drawn in, and an iPhone can still report that wide view, or a pinch, as innerWidth after the notes are written over it, so the sheet
+    // was shown at full size and cut off at the right, 13 Dec. The layout width also leaves out a desktop window's scroll bar.)
+    const fit = (): void => {
+      const own = readMetric(doc.documentElement, 'clientWidth');
+      full.style.setProperty('--sheet-fit', String(sheetFit(own || w.innerWidth, box)));
+    };
     fit();
     w.addEventListener('resize', fit);
+    w.addEventListener('orientationchange', fit);
   });
 }
 
