@@ -40,7 +40,7 @@ import { acceptSlide, modelSlide, finishSlide, movingOf } from './host-slide.ts'
 import { pageKeys, pageFacts } from './host-keys.ts';
 import { showMicro, finishMicro, microDeadline, MICRO_QUIET_MS } from './host-micro.ts';
 import { tapEngine, pinModel, modelMoves } from './host-pin.ts';
-import { canSkipHold, canSkipSecondFrame } from './static/stable-quiet.ts';
+import { canSkipHold, canSkipSecondFrame, earlySolveStands } from './static/stable-quiet.ts';
 import { staticLayoutOn, solveLayoutOnce, layoutReading } from './static/layout-once.ts';
 import type { Host, Keys, Req } from './coordinator.ts';
 
@@ -253,24 +253,36 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
       if (!isMicro(t)) clock.setDrawing(false);
       await untilReal(r, () => !document.querySelector('.sh-waitcue'), 30000);
       clock.setSkip(clock.scale === 1);   // (the moves that finish in frames, not in clock time, are finished by the quiet wait below, which puts it back)
+      const painting = (): string => {
+        if (offView()) return '';
+        return cel.microWhy.includes('plate painted') ? 'tissue plate' : /(^|\+)detail(\+|$)/.test(cel.microWhy) ? 'fine fibres window' : '';
+      };
       const tStill = clock.nowReal();
+      // (the static method, nothing of the lobule being painted: the layout solve runs in the same page frames as the still check,
+      //  which looked at the page for two frames and then the solve for two more.
+      //  The solve's answer is used only if the page is still when the check ends and the layout reads as the solve left it; otherwise it is solved again below, as ever)
+      const overlap = isSlide(t) && staticLayoutOn() && direct && !painting();
+      if (overlap) { r.onEnd(freshPlacement()); cel.finishFlow(); }
+      const early = overlap ? solveLayoutOnce(r) : null;
       const moving = await stillNow(r, kit);
       lap('settle.still', tStill);
+      const solvedEarly = early ? await early : null;
       note(moving ? `settle: not still: ${moving}` : 'settle: still');
       // (landed directly, what still moves after the short wait is drawn as it stands: the picture is of that moment)
       // (only MOTION is drawn as it stands: a patient that has not arrived, a number not in or a card not up is not, readiness.ts)
       // (the picture's one deadline ran out on it: failed with the dependency named, and not taken again, `deadline`: a retake waits on the same thing with nothing left to wait with)
       if (r.live() && deadlineRanOut(moving)) throw new SnapshotError('deadline', 'settle', deadlineNow().report());
       if (!r.live() || (moving && (!direct || blocksCapture(moving)))) return r.live() ? moving : 'cancelled';
-      if (isSlide(t)) r.onEnd(freshPlacement());
+      if (isSlide(t) && !overlap) r.onEnd(freshPlacement());
       // (the Lobule's tissue plate for this slide's patient is painted in a worker: a picture taken before it is in shows the slide before's tissue. It is the slide's data, never
       //  motion drawn as it stands: waited for, and the capture refused if it does not come. 12 Dec NCPH run 52: slide 7 was drawn after 2 x 400 ms with "plate painted" still up)
       // (and the fine fibres' window, painted in its own worker for where the camera rests: a picture taken before it shows the plate's softer strands. 12 Dec NCPH run 54: slides
       //  5 and 7 waited 2 x 400 ms on 'detail' and were drawn without it)
       // (only while the lobule is in the picture: on the body or the circuit what it paints in the background changes nothing drawn, and Ascites 7, a body slide after a sinusoid one,
       //  waited 2 x 20 s on it, his 12 Dec fd652199 run)
-      const painting = (): string => (offView() ? '' : cel.microWhy.includes('plate painted') ? 'tissue plate' : /(^|\+)detail(\+|$)/.test(cel.microWhy) ? 'fine fibres window' : '');
+      let waitedForPaint = false;
       if (isSlide(t) && painting()) {
+        waitedForPaint = true;
         const tp = clock.nowReal(), was = painting();
         await untilReal(r, () => !painting(), PLATE_WAIT_MS);
         const still = painting();
@@ -286,7 +298,10 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
       settled.delete(r); solvedReading.delete(r); // again() can reuse the request after a choice.
       if (statik) {
         const tLay = clock.nowReal();
-        const solved = await solveLayoutOnce(r);
+        // (the solve that ran beside the still check stands when it converged, the page was still, nothing was painted since and the layout reads as it left it)
+        const early = earlySolveStands(solvedEarly, moving, waitedForPaint || !!painting(), layoutReading(), staleWalls().length);
+        if (early && solvedEarly) note(`settle: the layout solved beside the still check stands (${solvedEarly.frames} pass(es))`);
+        const solved = early && solvedEarly ? solvedEarly : await solveLayoutOnce(r);
         lap('settle.layout', tLay);
         if (o.stableQuiet && direct && !liveDraw && solved.converged && r.live()) settled.set(r, layoutReading());
         if (direct && !liveDraw && solved.converged && r.live()) solvedReading.set(r, layoutReading());

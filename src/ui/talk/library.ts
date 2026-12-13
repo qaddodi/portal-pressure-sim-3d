@@ -135,7 +135,8 @@ const keptFigures = new Map<string, ReadonlyMap<string, string>>();
 export const notes = (id: string): void => {
   if (!knownTalk(id)) { talkMissing(); return; }
   const kept = keptFigures.get(id);
-  if (kept) { openNotes(id, kept); return; }
+  // (13 Dec 2026: the drawn figures are held back, Mohammad: "Print notes doesn't work". The notes open as they did, in this tap, while the cause is found)
+  if (kept || !DRAW_FIGURES) { openNotes(id, kept); return; }
   // (the sheet's code is its own chunk, read on this tap; the frame inside it is the app at the paper box's size)
   void import('../deck/figures/run.ts').then((r) => {
     const keep = (k: string, f: ReadonlyMap<string, string>): void => { keptFigures.set(k, new Map(f)); };
@@ -143,4 +144,7 @@ export const notes = (id: string): void => {
     r.drawFigures(loadDeck(id), env, (figures) => openNotes(id, figures), () => say(W.notFound, 'bad'));
   }).catch(() => say(W.notesFailed, 'bad'));
 };
+/** Whether Print notes draws the slides' figures first (deck/figures/run.ts). Off while the 13 Dec report is looked into. */
+let DRAW_FIGURES = false;
+export const drawFiguresInNotes = (on: boolean): void => { DRAW_FIGURES = on; };
 export const presenterView = (id: string, at = 0): void => { if (!canPresenterView()) return; const ok = openPresenterView(); if (!ok) say(W.noNotesWindow, 'bad'); present(id, at); };
