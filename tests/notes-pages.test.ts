@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pack, paginate, sheetBox, pageCSS, paperOf, printsInDialog, PAPERS, GAP, type Columns, type Paper } from '../src/ui/deck/notes-pages.ts';
 import { CSS, handoutHTML } from '../src/ui/deck/handout.ts';
+import { FIG_STEPS } from '../src/ui/deck/notes-wrap.ts';
 import { AUTHOR, CREDIT } from '../src/ui/shell/words.ts';
 import { builtinDecks } from '../src/decks/registry.ts';
 
@@ -250,3 +251,50 @@ test('the closing line never stands alone on a sheet: it goes with the last ques
 });
 const all = (e: El): El[] => [e, ...e.children.flatMap(all)];
 const hasFoot = (c: El): boolean => all(c).some((e) => e.className === 'foot');
+
+test('a figure that runs over a column which holds something is set smaller to stay beside its words, down to the least step; smaller still, it heads the next column', () => {
+  const run = (figH: number) => {
+    const t = columns(100);
+    t.c.floats = (u) => u.id === 'fig';
+    t.c.shrink = (u) => {
+      if (u.id !== 'fig') return false;
+      const last = t.cols.at(-1)!.at(-1)!;
+      for (const k of FIG_STEPS) { last[1] = u.h * k; if (!t.c.over()) return true; }
+      last[1] = u.h;
+      return false;
+    };
+    pack([{ id: 'words', h: 60 }, { id: 'fig', h: figH }, { id: 'more', h: 10 }], t.c);
+    return t.cols;
+  };
+  const kept = run(50);
+  assert.deepEqual(kept[0]!.map(([id]) => id), ['words', 'fig'], 'set smaller, the figure stays in its column');
+  assert.ok(kept[0]![1]![1] <= 40 && kept[0]![1]![1] >= 50 * FIG_STEPS.at(-1)! - 1e-9, 'no smaller than the least step');
+  const moved = run(70);
+  assert.deepEqual(moved[0]!.map(([id]) => id), ['words', 'more'], 'too tall at the least step: the words run on and the figure waits');
+  assert.deepEqual(moved[1]!.map(([id, h]) => [id, h]), [['fig', 70]], 'at its full size, heading the next column');
+});
+
+test('a chart picture prints once in the notes: a later slide that draws the same picture leaves it out (his "NO repetitions. At all.")', () => {
+  const d = builtinDecks().find((x) => x.slides.length >= 3)!;
+  const svg = '<svg viewBox="0 0 10 10" aria-label="Pressure from gut to heart"><rect id="pn1x" width="10" height="10"/></svg>';
+  const again = svg.replace('pn1x', 'pn2x'), other = '<svg viewBox="0 0 10 10" aria-label="Another chart"><circle r="3"/></svg>';
+  const [a, b, c] = d.slides.map((s) => s.id);
+  const html = handoutHTML(d, [], '', new Map([[a!, [svg]], [b!, [again]], [c!, [other]]]));
+  assert.equal(html.split('Pressure from gut to heart').length - 1, 2, 'the picture and its caption, once');
+  assert.ok(html.includes('Another chart'), 'a different picture still prints');
+});
+
+test('a figure a little too tall for an empty column is set smaller there too, rather than head the next sheet', () => {
+  const t = columns(100);
+  t.c.whole = () => false;
+  t.c.shrink = (u) => {
+    if (u.id !== 'fig') return false;
+    const last = t.cols.at(-1)!.at(-1)!;
+    for (const k of FIG_STEPS) { last[1] = u.h * k; if (!t.c.over()) return true; }
+    last[1] = u.h;
+    return false;
+  };
+  pack([{ id: 'words', h: 100 }, { id: 'fig', h: 120 }], t.c);
+  assert.deepEqual(t.cols[1]!.map(([id]) => id), ['fig'], 'it stays in the empty column, smaller');
+  assert.ok(t.cols[1]![0]![1] <= 100);
+});

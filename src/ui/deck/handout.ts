@@ -193,7 +193,8 @@ const SHEETS = `
 .paged .sheet-head, .paged .sheet-foot { display: flex; justify-content: space-between; gap: 4mm; font-size: 6.8pt; line-height: 1.3; color: var(--ink-3); }
 /* the running head as a journal's: the talk's title and the notes' name in spaced capitals over a hairline; the folio at the foot in the display face, over a hairline, beside the copyright line */
 .paged .sheet-head { margin: 0 0 2.6mm; padding-bottom: 1.2mm; border-bottom: .5pt solid var(--rule); font-size: 6.3pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
-.paged .sheet-foot { align-items: baseline; margin: 1.8mm 0 0; padding-top: 1.2mm; border-top: .5pt solid var(--rule); }
+/* the foot stays at the foot of the page when the sheet ends on balanced columns, which are shorter than the room (run8 proof, 13 Dec: the folio rode up under them) */
+.paged .sheet-foot { align-items: baseline; margin: auto 0 0; padding-top: 1.2mm; border-top: .5pt solid var(--rule); } .paged .sheet > :nth-last-child(2) { margin-bottom: 1.8mm; }
 .paged .sheet-head span, .paged .sheet-foot span { white-space: nowrap; }
 .paged .sheet-head span:first-child { overflow: hidden; text-overflow: ellipsis; }
 .paged .sheet-foot .n { font-family: ${DISPLAY_STACK}; font-size: 8.6pt; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -402,6 +403,17 @@ function chartName(svg: string): string {
   return ` ${head.replace(/[.,;\s]+$/, '')}.`;
 }
 
+/** Each chart picture once in the notes: a picture an earlier block already printed is left out of the later ones (run7 proof, 13 Dec: Circulation printed the same gut-to-heart
+ *  ladder as Fig. 4 and Fig. 6, a page apart; his "NO repetitions. At all."). */
+function onceEach(blocks: readonly NoteBlock[], charts: ReadonlyMap<string, readonly string[]>): Map<string, string[]> {
+  const seen = new Set<string>(), out = new Map<string, string[]>();
+  for (const s of blocks.flatMap((b) => b.parts)) {
+    const fresh = (charts.get(s.id) ?? []).filter((svg) => { const k = samePicture(svg); if (seen.has(k)) return false; seen.add(k); return true; });
+    if (fresh.length) out.set(s.id, fresh);
+  }
+  return out;
+}
+
 const askHTML = ([q, a]: [string, string]): string => `<p class="q">${esc(q)}</p>${a ? `<p class="a">${esc(a)}</p>` : ''}`;
 const numText = (b: NoteBlock): string => (b.n === b.m ? String(b.n) : `${b.n}–${b.m}`);
 /** The questions a talk keeps for the end of the notes: every question but the picked ones, which stand under their slide. A talk with no picks (your own script) keeps each under its
@@ -481,7 +493,7 @@ ${b.sources.length ? `<p class="src">${NW.sources}: ${esc(b.sources.join('; '))}
 /** The notes for a deck as one standalone HTML page: the full notes (the run sheet is gone; Print prints the page);
  *  fps: the numbers at each slide (what the model reads there); app: the app's own address, for its fonts (none without it); charts: each slide's own chart pictures, by slide id
  *  (notes-charts.ts deckCharts); figures: each figure block's picture as SVG, by its first slide id (deck/figures, drawn on this device when Print notes was pressed). */
-export function handoutHTML(d: Deck, fps: Fp[] = [], app = '', charts?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>): string {
+export function handoutHTML(d: Deck, fps: Fp[] = [], app = '', drawn?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>): string {
   const kind = d.mine ? 'Your script' : d.level ? `${d.level[0]!.toUpperCase()}${d.level.slice(1)} talk` : '';
   const meta = [kind, `${d.slides.length} slides`, d.minutes ? `about ${d.minutes} min` : ''].filter(Boolean).join(' · ');
   const outline = outlineOf(d);
@@ -491,6 +503,7 @@ export function handoutHTML(d: Deck, fps: Fp[] = [], app = '', charts?: Readonly
   const fonts = app ? `${app.replace(/[^/]*$/, '')}fonts/` : '';
   const blocks = notesOf(d, sayOf, (t, at) => plainText(t, fps[at] ?? null, fpAt));
   const later = blocks.filter((b) => laterOf(d, b) && b.asks.length);
+  const charts = drawn && onceEach(blocks, drawn);
   // (the figures and the charts numbered in one sequence, in the order they print, as a journal numbers its figures; the drop cap on the first block whose background prints)
   let figN = 0;
   const leadAt = blocks.findIndex((b) => b.background.map(forLearner).some(Boolean));

@@ -16,7 +16,7 @@
 import { CREDIT } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
 import {
-  COL_GAP_MM, COVER_FIG_SHARE, FIG_STEPS, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM, figWMax, figShare, fill, plateEls, plateOf, roomOf, sentencesOf, storyOf, type Story,
+  COL_GAP_MM, COVER_FIG_SHARE, FIG_STEPS, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM, figWMax, figShare, fill, plateEls, plateOf, roomOf, sentencesOf, storyOf, type Story,
 } from './notes-wrap.ts';
 
 export type Paper = 'letter' | 'a4';
@@ -84,6 +84,8 @@ export interface Columns<U> {
   split?(u: U, alone?: boolean): U | null;
   /** True for a unit that may wait for the head of the next column while the words after it fill this one: a chart with its caption, as a journal places a figure. */
   floats?(u: U): boolean;
+  /** For a figure that runs over a column which holds something: sets it smaller, down to a share of the column, and says whether it now fits (left so) or not (put back as it was). */
+  shrink?(u: U): boolean;
 }
 
 /** Fills the columns in order. A unit that runs over a column that already holds something breaks there if it may (its head stays, the rest starts the next column) or else goes
@@ -101,6 +103,8 @@ export function pack<U>(units: readonly U[], cols: Columns<U>): void {
       const fresh = cols.empty();
       cols.put(u);
       if (!cols.over()) break;
+      // (a figure set a little smaller keeps its place beside the words it belongs to, rather than leave the column empty and head the next sheet: the run7 proof, 13 Dec, Circulation 2)
+      if (cols.shrink?.(u)) break;
       if (fresh) {
         // (taller than its empty column: it breaks between its parts if it has parts (a block's words here, its chart heading the next column), so a column under the cover
         // band is never left empty for a block that will not fit it whole (his Carvedilol print, 1 Dec: page 1 was the cover alone); a unit with no parts waits for a whole
@@ -128,6 +132,9 @@ export function pack<U>(units: readonly U[], cols: Columns<U>): void {
   held = [];
   for (const x of last) place(x, false);
 }
+
+/** How much taller than the least height balanced columns are laid, mm: level to the eye, never decided by a fraction of a pixel. */
+export const BALANCE_SLACK_MM = 1;
 
 /** A plate that cannot fit the room left on a sheet sets its block in the columns there while more than this share of the sheet's column area is free (rec 1c). */
 export const FREE_SHARE = 0.25;
@@ -377,6 +384,17 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
     empty: () => !col.children.length,
     floats: (u) => !!u.from && !u.story && (u.el.matches('figure.pic') || u.el.matches('div.pic-last')
       || (u.el.matches('div.top') && u.el.children.length === 1 && (u.el.firstElementChild!.matches('figure.fig') || u.el.firstElementChild!.matches('figure.pic')))),
+    shrink(u) {
+      const f = u.el.matches('div.top') && u.el.children.length === 1 ? u.el.firstElementChild as HTMLElement : null;
+      if (!f?.matches('figure.fig')) return false;
+      const w = colOf(roomOf(o.box).w);
+      for (const k of FIG_STEPS) {
+        f.style.setProperty('width', `${(k * w).toFixed(1)}mm`);
+        if (!overCol(col)) return true;
+      }
+      f.style.removeProperty('width');
+      return false;
+    },
     // (a column under a band, or under another region, is short)
     whole: () => !bandsOf(sheet).length && regionsOf(sheet).length === 1,
     next() {
@@ -402,7 +420,8 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
     const us = joined(placed), full = room();
     let lo = 0, hi = full;
     while (hi - lo > 0.5) { const mid = (lo + hi) / 2; if (relay(us, mid)) hi = mid; else lo = mid; }
-    if (relay(us, hi)) return true;
+    // (laid a little taller than the least height: at the very edge a column's fraction of a pixel decides, and a single chart went to the second column beside an empty first, run8 proof)
+    if (relay(us, Math.min(full, hi + BALANCE_SLACK_MM))) return true;
     relay(us, null);
     return false;
   };

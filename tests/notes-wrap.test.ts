@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GROUND_FULL, GROUND_WHITE, ROWS, figureAlpha, nameRects, parseColour, parseWrapAttr, whitenGround, wrapAttr, wrapRows } from '../src/ui/deck/figures/wrap.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
-import { AIR_MM, BAND_MM, COVER_FIG_SHARE, DC_LINES, DC_MM, HOLD_LINES, KEY_MM, MAX_BORROW_MM, MIN_FIG_SHARE, NUM_W_MM, STEP_MM, colOf, figWMax, homeOf, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
+import { AIR_MM, BAND_MM, COVER_FIG_SHARE, DC_LINES, DC_MM, KEY_MM, KEY_W_MM, MAX_BORROW_MM, MIN_FIG_SHARE, NUM_W_MM, STEP_MM, colOf, figWMax, homeOf, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
 import { FREE_SHARE, paginate, sheetBox } from '../src/ui/deck/notes-pages.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 import { Doc, El, all, block, el } from './notes-wrap-dom.ts';
@@ -139,16 +139,18 @@ test('on every paper the figure sits on the column grid: its box ends at column 
   }
 });
 
-test('the home edge holds: a borrow lasts at least three lines, two neighbouring lines a step apart at most; the hexagon opens out at its narrow top and foot only', () => {
-  const room = roomOf(sheetBox('letter', false)), home = homeOf(room.w);
-  const hex = plateOf(hexagon, 1.0, room.w, figShare(room.h)), flat = plateOf(PROFILES[0]![1], 1.0, room.w, figShare(room.h));
-  const lines = hex.steps.flatMap((s) => Array.from({ length: Math.max(1, Math.round(s.h / BAND_MM)) }, () => s.w));
-  for (let i = 1; i < lines.length; i++) assert.ok(Math.abs(lines[i]! - lines[i - 1]!) <= STEP_MM + 1e-6, `line ${i}: a step at most`);
-  for (const s of hex.steps.slice(0, -1)) assert.ok(s.h >= HOLD_LINES * BAND_MM - 1e-6, `a borrow held ${s.h.toFixed(1)} mm`);
-  assert.equal(Math.max(...hex.steps.map((s) => s.w)), home, 'on the home edge where the drawing is widest');
-  assert.ok(hex.steps[0]!.w < home, 'and opening out at its narrow top');
-  assert.equal(flat.steps.length, 1);
-  assert.equal(flat.steps[0]!.w, home, 'a flat outline: one straight edge');
+test('one edge for the whole plate: every line beside the figure and its caption starts at the same place; on the home edge when the drawing is as wide as the grid allows', () => {
+  for (const [name, box] of BOXES) {
+    const room = roomOf(box), home = homeOf(room.w);
+    for (const aspect of [0.85, 1.25, 1.9]) for (const [pn, rows] of PROFILES) for (const key of [false, true]) {
+      const g = plateOf(rows, aspect, room.w, figShare(room.h), key);
+      assert.equal(g.steps.length, 1, `${name} ${aspect} ${pn}: one edge, never a staircase`);
+      if (g.figW < figWMax(room.w) - 1e-6 && g.figW < figShare(room.h) * aspect - 1e-6) assert.equal(g.steps[0]!.w, home, `${name} ${aspect} ${pn}: the drawing reaches the grid, the words start on the home edge`);
+    }
+  }
+  // (a narrow, tall drawing that ends far short of the home edge all the way down: the whole plate moves left by whole steps, together)
+  const room = roomOf(sheetBox('letter', false)), thin = plateOf(Array.from({ length: ROWS }, () => 0.5), 0.6, room.w, figShare(room.h));
+  assert.ok(thin.steps[0]!.w < homeOf(room.w), 'a thin figure lends the words its room, on one edge');
 });
 
 // ---- the plate of a block, and the sheets ----
@@ -265,7 +267,8 @@ test('a caption that is the figure\'s number alone keeps a narrow band clear und
   const wide = plateOf(rows, 1.25, room.w, figShare(room.h), true), narrow = plateOf(rows, 1.25, room.w, figShare(room.h), NUM_W_MM);
   const tall = (g: typeof wide): number => g.steps.reduce((a, x) => a + x.h, 0);
   assert.ok(Math.abs(tall(narrow) - (narrow.figH + KEY_MM)) < 0.01 && Math.abs(tall(wide) - (wide.figH + KEY_MM)) < 0.01, 'both keep a line under the figure for the caption');
-  assert.ok(narrow.steps.at(-1)!.w < wide.steps.at(-1)!.w, `the number alone keeps ${narrow.steps.at(-1)!.w} mm clear, a key ${wide.steps.at(-1)!.w} mm`);
+  assert.ok(wide.steps[0]!.w >= Math.min(wide.figW, KEY_W_MM) + AIR_MM - 1e-6, `the key's line is clear of it (${wide.steps[0]!.w} mm)`);
+  assert.ok(narrow.steps[0]!.w <= wide.steps[0]!.w, `the number alone lends the words more room than a key (${narrow.steps[0]!.w}, ${wide.steps[0]!.w} mm)`);
 });
 
 function notes(d: Doc, blocks: El[]): El {

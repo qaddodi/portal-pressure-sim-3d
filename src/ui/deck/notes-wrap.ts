@@ -22,9 +22,9 @@ export const BAND_MM = 4.41;
 export const STEP_MM = 6;
 /** never more than this, mm, */
 export const MAX_BORROW_MM = 18;
-/** each borrow held for at least this many lines, and two neighbouring lines a step apart at most: a straight edge that opens out where the figure narrows, never a staircase
- *  (notes design critique, 13 Dec 2026, rec 2: "almost every line beside a figure starts at a different x ... the eye has to find a new start on every line"). */
-export const HOLD_LINES = 3;
+/** One edge for the whole plate: every line beside the figure and its caption starts at the same place, the home edge, or a whole number of steps left of it when the drawing
+ *  ends that far short of it all the way down (the run6 proof, 13 Dec: a question, a chart and the words beside one figure started at three places and read as a typesetting error;
+ *  the critique's rec 2 already had it: "the eye has to find a new start on every line"). */
 /** How far the figure's box may reach past the home edge, mm: its fade only, never what it draws. */
 export const FADE_MM = 2;
 /** A column's width on a page `w` mm wide inside its margins, mm. */
@@ -70,33 +70,19 @@ export const figShare = (room: number): number => FIG_SHARE * room;
 /**
  * The plate of a figure with this outline (`rows`, how far across its width the drawing reaches, down its height) and this shape (`aspect`, width over height) on a page `w` mm wide, with at
  * most `maxH` mm of height for the figure: the figure as large as the column grid allows (its box ends at column 2's edge, its drawing `AIR_MM` short of it); then, a line of the background a band,
- * where a line beside it starts: on the home edge, or a whole number of steps to the left of it where the drawing is narrow, held for at least HOLD_LINES lines, a step between neighbours at most.
+ * where the words beside it start: one edge for the whole plate, the home edge or a whole number of steps left of it where the drawing ends that short of it on every line.
  */
 export function plateOf(rows: readonly number[], aspect: number, w: number, maxH: number, key: boolean | number = false): Plate {
   const home = homeOf(w), ext = Math.max(0, ...rows), most = MAX_BORROW_MM / STEP_MM;
   const figW = Math.max(30, Math.min(figWMax(w), maxH * aspect, ext > 0 ? (home - AIR_MM) / ext : Infinity));
-  const figH = figW / aspect, n = Math.max(1, Math.ceil(figH / BAND_MM - 1e-9));
-  // (the steps a line may borrow from the home edge where the drawing ends short of it)
+  const figH = figW / aspect;
+  // (the steps the words may borrow from the home edge where the drawing ends short of it)
   const room = (reach: number): number => Math.max(0, Math.min(most, Math.floor((home - reach - AIR_MM) / STEP_MM + 1e-9)));
-  const ks: number[] = [];
-  for (let b = 0; b < n; b++) {
-    const y0 = b * BAND_MM, y1 = Math.min(figH, (b + 1) * BAND_MM);
-    const r0 = Math.min(rows.length - 1, Math.floor((y0 / figH) * rows.length)), r1 = Math.min(rows.length - 1, Math.max(r0, Math.ceil((y1 / figH) * rows.length) - 1));
-    // (the widest of the band's rows and the row each side of them: a name standing out of the outline is never cut across)
-    ks.push(room(Math.max(...rows.slice(Math.max(0, r0 - 1), r1 + 2)) * figW));
-  }
   // (the caption under the figure, its number and lens key (`key`: true, or the caption's width in mm), is kept clear too)
   const keyW = key === true ? KEY_W_MM : key || 0;
-  if (keyW) ks.push(room(Math.min(figW, keyW)));
-  // (held: the lines go in runs of HOLD_LINES, each run taking the least borrow in it; then a step at most between neighbouring runs, by taking less, never more)
-  const runs: number[] = [];
-  for (let g = 0; g < ks.length; g += HOLD_LINES) runs.push(Math.min(...ks.slice(g, g + HOLD_LINES)));
-  for (let i = 1; i < runs.length; i++) runs[i] = Math.min(runs[i]!, runs[i - 1]! + 1);
-  for (let i = runs.length - 2; i >= 0; i--) runs[i] = Math.min(runs[i]!, runs[i + 1]! + 1);
-  ks.forEach((_, i) => { ks[i] = runs[Math.floor(i / HOLD_LINES)]!; });
-  const steps: Step[] = [];
-  const push = (h: number, w1: number): void => { const last = steps.at(-1); if (last && last.w === w1) last.h += h; else steps.push({ h, w: w1 }); };
-  ks.forEach((k, i) => push(i < n ? Math.min(figH, (i + 1) * BAND_MM) - i * BAND_MM : KEY_MM, Math.round((home - k * STEP_MM) * 100) / 100));
+  // (one edge: the borrow the widest line of the drawing, and the caption, leave room for)
+  const k = Math.min(room(ext * figW), keyW ? room(Math.min(figW, keyW)) : most);
+  const steps: Step[] = [{ h: figH + (keyW ? KEY_MM : 0), w: Math.round((home - k * STEP_MM) * 100) / 100 }];
   return { figW, figH, steps };
 }
 
