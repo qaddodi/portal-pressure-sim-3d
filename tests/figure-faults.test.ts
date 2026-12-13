@@ -116,6 +116,8 @@ test('Treatment 16 and Carvedilol 6 (13 Dec audit, false alarms): "12 mmHg or le
   assert.equal(judgeNumbers([...say('card ladder', 'Varix 3.2 mm'), ...say('card ladder', 'Varix 6.5 mm')]).length, 0);
   assert.equal(judgeNumbers([...say('card teach', 'Varix 3.2 mm'), ...say('card ladder', 'Varix 6.5 mm')]).length, 1, 'another card still disagrees');
   assert.equal(judgeNumbers([...say('card fluid', 'Lymph 5,060 mL/day'), ...say('card fluid', 'Lymph 3,760 mL/day')]).length, 1, 'two values in one ordinary card still count');
+  assert.deepEqual(say('c', 'In the model velocity falls <15 cm/s only at an HVPG of about 15.5 mmHg.'), [], 'the point where it changes (Doppler 12, 13 Dec audit)');
+  assert.equal(judgeNumbers([...say('card teach', 'CSPH at an HVPG of 11.2 mmHg, yet the velocity is still 25 cm/s. It falls only at an HVPG of about 15.5 mmHg.')]).length, 0);
   assert.equal(judgeNumbers([...say('card teach', 'with the IVC web the HVPG 1.0 mmHg'), ...say('card ladder', 'HVPG 1.0 1.0 mmHg HVPG 10 mmHg')]).length, 0, 'the chart prints the reading and a cut-off line: the card agrees with one');
   assert.equal(judgeNumbers([...say('card teach', 'the HVPG 4.0 mmHg'), ...say('card ladder', 'HVPG 1.0 1.0 mmHg HVPG 10 mmHg')]).length, 1, 'but a value the chart does not print still disagrees');
 });

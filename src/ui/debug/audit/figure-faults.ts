@@ -131,6 +131,8 @@ const FILLER = new Set([
 ]);
 /** What stands before a number to make it a limit, a change or a comparison rather than a reading: not the same quantity as a reading elsewhere. */
 const LIMIT_BEFORE = /(?:[≥≤><≈~±]|\b(?:above|below|over|under|least|most|than|from|to|between|vs\.?|versus|against|compared (?:with|to)|up to|down to|by|target|goal|cutoff|threshold|limit)\s*)$/i;
+/** "only at an HVPG of about 15.5 mmHg", "only above 15": the number is the point where something changes, not this patient's reading. */
+const POINT_BEFORE = /\bonly\s+(?:at|above|below|over|under|when|if|once|after|from|beyond|past)\b[^.;:]*$/i;
 const RANGE_AFTER = /^\s*(?:to|–|—|-|→|->|vs\.?|versus|or|and)\s*[+\-−–]?\d/i;
 /** "12 mmHg or less", "5 mmHg or higher": a bound said after the number is a limit just as "≥" before it is. */
 const LIMIT_AFTER = /^\s*(?:or|and)\s+(?:less|lower|fewer|smaller|below|under|more|higher|greater|larger|above|over|worse|better)\b/i;
@@ -148,7 +150,7 @@ export function mentionsOf(place: string, text: string): Mention[] {
     const at = m.index ?? 0, sign = m[1] ?? '', whole = m[2]!, frac = m[3] ?? '', unit = m[4]!;
     if (sign) continue;
     const before = text.slice(Math.max(0, at - 60), at), after = text.slice(at + m[0].length);
-    if (LIMIT_BEFORE.test(before.trimEnd()) || RANGE_AFTER.test(after) || LIMIT_AFTER.test(after)) continue;
+    if (LIMIT_BEFORE.test(before.trimEnd()) || POINT_BEFORE.test(before) || RANGE_AFTER.test(after) || LIMIT_AFTER.test(after)) continue;
     // the words directly before the number: back to the last mark that ends a thought, or a digit
     // (an earlier quantity in the same run ends the words: "formed 5,060 mL/day, lymph returned 3,760" names "lymph returned", not "day lymph returned")
     const run = before.replace(MENTION, '.').replace(/^[\s\S]*[.;,!?|•·()\d]/, ' ').replace(/[:=]\s*$/, ' ');
