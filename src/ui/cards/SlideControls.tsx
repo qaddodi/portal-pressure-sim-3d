@@ -107,7 +107,8 @@ function Strain({ label, slideKey }: { label: string; slideKey: string }) {
   }, [slideKey]);
   return (
     <div className="pz-ab pz-strain" role="group" aria-label="Strain on the live model" data-own="">
-      <button type="button" className="pz-abb pz-strain-b" aria-pressed={down} aria-label={`${label}: press and hold, let go to recover`} title="Press and hold"
+      {/* lint-ok raw-button: a hold button reads the pointer going down and up, which the shared button does not carry */}
+      <button type="button" className="pz-abb pz-strain-b" data-hold="" aria-pressed={down} aria-label={`${label}: press and hold, let go to recover`} title="Press and hold"
         onPointerDown={(e) => { if (e.button) return; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* (no capture: the leave and cancel events below let go) */ } press(); }}
         onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onBlur={release} onContextMenu={(e) => e.preventDefault()}
         onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } }} onKeyUp={(e) => { if (e.key === ' ' || e.key === 'Enter') release(); }}>{label}</button>

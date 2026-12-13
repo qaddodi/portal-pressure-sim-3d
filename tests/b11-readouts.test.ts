@@ -78,7 +78,7 @@ test('the tile is the 2D tile (tile-el.js): its unit and the unit\'s small extra
   const { frame } = await frameFor('csph');
   const rows = tileRows(frame.metrics, frame.params).flatMap((g) => g.rows);
   const varix = rows.find((r) => r.id === 'varix')!;
-  assert.equal(varix.u, '%'); assert.equal(varix.ux, ' of rupture threshold');
+  assert.equal(varix.u, '%'); assert.equal(varix.ux, ' of tear stress');
   const bp = vitalRows(frame.metrics, false, 0, {}).find((r) => r.id === 'map')!;
   assert.match(bp.bp!.pre, /^\d+\/\d+$/); assert.match(bp.bp!.mean, /^\d+$/);
 });

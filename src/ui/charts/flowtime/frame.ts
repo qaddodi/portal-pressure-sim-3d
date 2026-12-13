@@ -12,7 +12,18 @@ export const RX = RX0 as unknown as Record<string, [name: string, on: (params: u
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const tokOf = (v: string) => v.replace(/^--/, '');
 
-export interface FlowSpec { /** reference ticks (model.ts refsOf) */ refs?: readonly FlowRef[]; ser: FlowSeries; clock: 'meal' | 'days'; keys: readonly string[]; /** the treatments shown (rx-bands.js keys) */ rx?: readonly string[]; height?: number; /** the room the card leaves the chart, px (2D --ft-room); 0: none */ room?: number; /** a phone's stacked card's one height, px (2D --ft-h); 0: none */ cap?: number }
+export interface FlowSpec {
+  /** a stent is in: the gradient line is named the PSG, not the PPG */
+  stented?: boolean;
+  /** reference ticks (model.ts refsOf) */
+  refs?: readonly FlowRef[];
+  ser: FlowSeries; clock: 'meal' | 'days'; keys: readonly string[];
+  /** the treatments shown (rx-bands.js keys) */
+  rx?: readonly string[]; height?: number;
+  /** the room the card leaves the chart, px (2D --ft-room); 0: none */
+  room?: number;
+  /** a phone's stacked card's one height, px (2D --ft-h); 0: none */
+  cap?: number }
 export interface FlowOut { frame: Frame; G: Geo }
 
 /** A line's colour as a word: its -ink form where the look has one (a trace colour is 3:1, a word needs 4.5:1). */
@@ -24,7 +35,7 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
   const lk = (key: string, state: Record<string, unknown> = {}, tone?: string, name = 'c'): Look => look(c, H, key, state, tone ? { [name]: tone } : {});
   const ax = ser.ax, bandEm = rx.length ? 1.4 + 0.32 * rx.length : 0, h = Math.round(spec.height ?? flowTimeFit(w, f, keys, bandEm, spec.room, spec.cap, ser.pScale.ticks.length));
   const want = spec.height == null && !spec.cap ? flowTimeFit(w, f, keys, bandEm, 0, 0) : h;   // (what it would be given no room: the card judges its pair by it)
-  const G = flowGeo(ser, clock, keys, rx.length, w, h, f), LINES: LineRow[] = linesOf(keys);
+  const G = flowGeo(ser, clock, keys, rx.length, w, h, f), LINES: LineRow[] = linesOf(keys, spec.stented);
   const { L, R, T, B, meal } = G, X = (mm: number) => xAt(G, ax, mm);
   const surf2 = lk('plot.bg').fill!;
   const shapes: Shape[] = [];
@@ -59,7 +70,7 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
     if (showL(j)) say(L - 6 - rxGap(rx.length, f), lowY(v) + 0.35 * f, v.toFixed(decOf(ser.pScale)), gl(0), { anchor: 'end' });
   });
   // the legend: each line's swatch, name and unit (the lower line's on the left, the upper's on the right or under it)
-  legendOf(keys, f).forEach((k, j) => {
+  legendOf(keys, f, spec.stented).forEach((k, j) => {
     const right = j > 0 && G.oneRow, y = (j && !G.oneRow ? G.rowH : 0) + 0.75 * f, x0 = right ? w : 0, kl = lk('time.key.line', {}, k.c), kt = lk('time.key.text', {}, k.c), ku = lk('time.key.unit');
     shapes.push({ k: 'line', x1: x0 + (right ? -16 : 0), x2: x0 + (right ? 0 : 16), y1: y, y2: y, pen: { color: kl.stroke!, w: kl.width!, cap: kl.cap } });
     if (right) { say(x0 - 22, y + 0.36 * f, k.name, kt, { anchor: 'end' }); say(x0 - 22 - cw(k.name, f, true) - cw(' ', f), y + 0.36 * f, k.unit, { ...ku, size: f }, { anchor: 'end' }); }
@@ -248,8 +259,8 @@ function lerpAt(arr: readonly number[], from: number, m: number): number {
 export const minuteOf = (ser: FlowSeries, k: number) => (k >= 1 ? ser.ax.end : ser.ax.rise * clamp(k, 0, 1));
 
 /** The chart in a sentence: each line's first value to its value at the head (values: the heads', or the series' ends when left out). */
-export function flowTimeLabel(ser: FlowSeries, keys: readonly string[], clock: 'meal' | 'days', values?: readonly number[]): string {
-  const LINES = linesOf(keys);
+export function flowTimeLabel(ser: FlowSeries, keys: readonly string[], clock: 'meal' | 'days', values?: readonly number[], stented = false): string {
+  const LINES = linesOf(keys, stented);
   return `${LINES[0]![4]} and ${LINES[1]![4].toLowerCase()} ${clock === 'days' ? `over ${count(ser.ax.end, 'day')}` : 'around a meal'}: `
     + LINES.map(([slot, , , , name, unit, d], j) => { const a = ser[slot === 'flow' ? 'flow' : 'pv']; return `${name.toLowerCase()} ${withUnit(a[0]!, d, unit)} to ${withUnit(values?.[j] ?? a.at(-1)!, d, unit)}`; }).join(', ');
 }

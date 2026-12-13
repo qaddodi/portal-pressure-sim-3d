@@ -117,7 +117,6 @@ const EXEMPT: Record<string, string> = {
   'src/ui/charts/trace/model.ts': 'the talk trace chart\'s names and layout; the points it draws go through trace/data.ts and frame.ts',
   'src/ui/charts/legible.ts': 'a comment about chart lettering colours',
   'src/ui/charts/profile/wedge.ts': 'the wedge-and-free specimen, a teaching figure with no patient',
-  'src/ui/charts/flowtime/model.ts': 'names the HVPG line a talk may choose; no shipped slide with a stent plots it (the data test below)',
   'src/ui/charts/ladder/LaddersCard.tsx': 'the Ladders card: its "HVPG" is the width-holding placeholder pill (HOLD_PILLS, "00.0"); the cells are the fixed site-and-cause cases of the Varices ladder, none with a stent (the card\'s rows come from ladder-model.ts, which asks hvpgGone)',
   'src/ui/charts/trial/TrialCard.tsx': 'a trial\'s own entry criterion (the trial\'s words, about patients before the stent)',
   'src/ui/charts/trial/frame.ts': 'a trial\'s own entry criterion (the trial\'s words, about patients before the stent)',

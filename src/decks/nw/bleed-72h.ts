@@ -225,7 +225,7 @@ const BLEED_72H_DATA: CopiedDeck = {
       kicker: "Hour 10",
       site: "sin",
       title: "The endoscopy",
-      line: "At hour 10 a large esophageal varix is spurting. Band ligation stops it. The portal pressure is {pv}: the bands do not lower it.",
+      line: "At hour 10 a large esophageal varix is spurting. Band ligation stops it, and the scope now shows it small and banded. The portal pressure is {pv}: the bands do not lower it.",
       lineAhead: "At hour 10 a large esophageal varix is spurting. Band ligation will stop it. Watch whether the portal pressure falls.",
       interact: {
         prompt: "When should he have the endoscopy?",

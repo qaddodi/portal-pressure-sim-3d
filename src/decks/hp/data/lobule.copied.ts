@@ -332,7 +332,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Postsinusoidal",
    "site": "postsin",
    "title": "SOS on trichrome",
-   "line": "Collagen rings the central vein and reaches into zone 3, downstream of the sinusoids. The wedged pressure sees it, and the HVPG is {hvpg}.",
+   "line": "In established disease, collagen rings the central vein and reaches into zone 3, downstream of the sinusoids. The wedged pressure sees it, and the HVPG is {hvpg}.",
    "notes": "As sinusoidal obstruction syndrome evolves, the collagen is loose and is laid down first under the venular endothelium. Trichrome shows it best: the vein lumen narrows to a slit inside a blue collar. Early disease is mostly sinusoidal dilatation, congestion and hemorrhage in zone 3, with little collagen. When the diagnosis is unclear and the platelet count is low, a transjugular biopsy gives the histology and the HVPG in one procedure.",
    "ask": [
     "Where is the collagen in established SOS?",
