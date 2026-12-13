@@ -9,6 +9,8 @@ const script = new URL('../scripts/bake-charts.mjs', import.meta.url).pathname;
 /** Bakes the decks whose chart data is missing or for other numbers; returns at once when all are current. Call it at the top of a test file, before the decks' rows are read. */
 export function ensureChartsBaked(): void {
   if (spawnSync(process.execPath, [script, '--check'], { stdio: 'ignore' }).status === 0) return;
+  // the pre-push gate (scripts/pre-push.mjs) sets this: it bakes first, within a budget, and names the tests it leaves out; a test that started its own cold bake (8 minutes) beside 36 others is what made the gate look hung
+  if (process.env.PPS_BAKE_NO_AUTO) throw new Error('the decks\' chart data is stale and this run does not bake it: `npm run pre-push -- --bake`, or `node scripts/bake-charts.mjs`');
   const r = spawnSync(process.execPath, [script], { stdio: 'inherit' });
   if (r.status !== 0) throw new Error('the decks\' chart data could not be baked (node scripts/bake-charts.mjs), so a test that reads it has nothing to read');
 }

@@ -1,108 +1,206 @@
 #!/usr/bin/env node
-// The local pre-push check (no GitHub workflow, no Actions minutes): the typecheck, the lint, and ONLY the tests about what you changed. Under 2 minutes (Plan 50).
-//   npm run pre-push            checks against origin/claude/project-thread-ge1swr (or main when that is not fetched)
-//   npm run pre-push -- --deep  also the tests that reach a change through many files, past the time budget (slow: not in the cloud)
-//   npm run pre-push -- --all   also the whole suite (slow: not in the cloud)
-// Every run also holds the tree-wide tests (see below) and the lint's tree-wide rules (the grep ratchet and the frozen allowances, scripts/lint.mjs).
-//   npm run test:time <files>   times those test files alone and records the seconds in tests/timings.json (the order below follows it)
-//   npm run hooks               installs it as the repo's git pre-push hook (git config core.hooksPath .githooks)
-// The tree-wide tests (the ones that read a whole tree: ratchets, allow-lists, "no raw X in src") import nothing a change touches, so selecting by what changed can never pick them; they are found by reading the repository and
-// ALWAYS run, except the few slow ones named in tests/global-slow.json (the nightly runs those). Review 2 Dec, F-04 / REL-05: 239 greps reached the branch because no push ever ran the ratchet.
-// A test is "about" a changed file when it IMPORTS it, at any depth (scripts/import-graph.mjs, scripts/pre-push-select.mjs); a changed test file always runs. The tests run on every core, the longest first, and each file's seconds are printed:
-// a file over 30 s is named in a warning, because a test that slow is itself the bug (fix it: build once, share the scene, lay in the baked plan).
-// A test is ALSO about a change by WHAT IT CAN AFFECT (tests/area-sweeps.json, 5 Dec): a change under src/decks or src/clinical runs the deck walks, one under src/scene/camera, src/scene/labels or
-// src/ui/layout the label and sheet sweeps, however deep the import graph puts them (all seven recorded nights were red; on 5 Dec a deck wording change and a camera change broke walks and sweeps
-// the depth budget had left out). Those sweeps run in shared processes, one per core, so each process builds the decks, the slide figures and the scene once for all its files.
+// The blocking pre-push gate (13 Dec, review recs.md cause B). Local only: no GitHub workflow, no Actions minutes. Aim: under 5 minutes on 4 cores, and it always ends, always says where it is.
+//   npm run pre-push              the typecheck, the lint, the tests that import what you changed, the sweeps for what the change can affect, and the fast tree-wide checks
+//   npm run pre-push -- --deep    also the tests that reach a change through many files, past the time budget
+//   npm run pre-push -- --bake    bake the chart data first when it is stale (about 8 minutes cold; the shared cache, scripts/bake-cache.mjs, usually makes it seconds)
+//   npm run pre-push -- --all     also the whole suite (slow: not in a thread)
+//   --base <ref> or PPS_BASE      judge the push against this ref instead of origin/claude/project-thread-ge1swr
+//   --budget <s> (300)            the time the gate aims for: a run over it says so and names the slowest files
+//   --cap <s> (540)               the longest it may run: past it, every running test is stopped and the gate FAILS (a gate that cannot finish is a bug to fix, never a wait)
+//   --test-timeout <s> (150)      one test file longer than this is stopped and counts as failed
+//   npm run hooks                 installs it as the repo's git pre-push hook (git config core.hooksPath .githooks)
+// What it never does: fall back to `main` (it holds only a README, so every file would count as changed), print nothing for minutes, or skip a test without naming it.
+// A failure that is not yours and cannot be fixed now goes in tests/quarantine.json (owner, reason, expiry within 14 days): the gate still runs that test, prints it, and does not fail on it; an expired entry is an ordinary test again.
+// A test is "about" a changed file when it IMPORTS it, at any depth (scripts/import-graph.mjs, scripts/pre-push-select.mjs); a changed test file always runs. The tree-wide tests (ratchets, allow-lists, "no raw X in src") import nothing
+// a change touches, so they are found by reading the repository (scripts/global-checks.mjs) and run every time, except the slow ones named, frozen, in tests/global-slow.json. A change also runs the tests it can AFFECT (tests/area-sweeps.json).
+// The tests that read the baked chart data run only when that data is current: when it is stale they are NAMED as not run (a cold bake is 8 minutes, and 37 of them baking at once is what made this gate look hung on 13 Dec).
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { cpus } from 'node:os';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { cpus, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { testPasses } from './serial-lane.mjs';
 import { DEEP_BUDGET_SECONDS, SLOW_WARN_SECONDS, addSweeps, areaSweeps, longestFirst, selectWithDepth, shareGroups, sharedSweeps, withinBudget } from './pre-push-select.mjs';
-import { buildGraph } from './import-graph.mjs';
+import { affectedBy, buildGraph } from './import-graph.mjs';
 import { globalTests } from './global-checks.mjs';
+import { fitBudget, foldTimings, progressLine, readQuarantine, recordAge, resolveBase, splitByCharts } from './gate-lib.mjs';
+import { cacheDir, restore, save } from './bake-cache.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const git = (...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim(); } catch { return ''; } };
-const step = (label, args) => new Promise((done) => { const t = Date.now(); const c = spawn(process.execPath, args, { cwd: root, stdio: 'inherit' }); c.once('close', (code) => { console.log(`${code === 0 ? 'ok  ' : 'FAIL'} ${label} (${((Date.now() - t) / 1000).toFixed(1)} s)`); done(code === 0); }); });
+const argv = process.argv.slice(2);
+const flag = (n) => argv.includes(n);
+const value = (n, d) => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
+const BUDGET = Number(value('--budget', 300)), CAP = Number(value('--cap', 540)), TEST_TIMEOUT = Number(value('--test-timeout', 150));
+const t0 = Date.now();
+const secs = () => (Date.now() - t0) / 1000;
+const say = (m) => console.log(`[${secs().toFixed(0).padStart(3)} s] ${m}`);
+const die = (m, code = 2) => { console.error(`pre-push: ${m}`); process.exit(code); };
+/** git, or the gate stops and says why: an answer the gate could not get is never read as "nothing changed". */
+const git = (...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(); } catch (e) { return die(`git ${a.join(' ')} failed: ${String(e.stderr || e.message).trim().split('\n')[0]}`); } };
+const gitOk = (...a) => { try { execFileSync('git', a, { cwd: root, stdio: 'ignore' }); return true; } catch { return false; } };
+const read = (f) => { try { return readFileSync(`${root}${f}`, 'utf8'); } catch { return ''; } };
+const json = (f, d) => { try { return JSON.parse(readFileSync(`${root}${f}`, 'utf8')); } catch { return d; } };
 
-const base = ['origin/claude/project-thread-ge1swr', 'origin/main'].find((b) => git('rev-parse', '--verify', '-q', b));
-const changed = base ? [...new Set([...git('diff', '--name-only', `${git('merge-base', base, 'HEAD') || base}`, 'HEAD').split('\n'), ...git('diff', '--name-only').split('\n')])].filter(Boolean) : [];
-const tests = readdirSync(`${root}tests`).filter((f) => f.endsWith('.test.ts'));
-const all = process.argv.includes('--all');
-// the import graph over every tracked or new file: a test runs when anything it names, at any depth, changed (C1)
+// the hard cap: nothing waits forever (children are killed with it)
+const running = new Set();
+const cap = setTimeout(() => { console.error(`\npre-push: FAILED: still running after ${CAP} s (--cap). Running now: ${[...running].map((r) => r.label).join(', ') || 'nothing'}. A gate that cannot finish is itself the bug.`); for (const r of running) r.kill(); process.exit(1); }, CAP * 1000);
+cap.unref();
+
+/** Runs node on args; resolves { code, out, seconds, timedOut }. A child that outlives `limit` seconds is stopped (SIGKILL) and counts as failed. */
+function node(label, args, { limit = 0, env = {}, inherit = false } = {}) {
+  return new Promise((done) => {
+    const t = Date.now(); let out = '', timedOut = false;
+    const c = spawn(process.execPath, args, { cwd: root, env: { ...process.env, ...env }, stdio: inherit ? 'inherit' : ['ignore', 'pipe', 'pipe'] });
+    const handle = { label, kill: () => c.kill('SIGKILL') };
+    running.add(handle);
+    const timer = limit ? setTimeout(() => { timedOut = true; c.kill('SIGKILL'); }, limit * 1000) : null;
+    if (!inherit) { c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { out += d; }); }
+    c.once('close', (code) => { clearTimeout(timer); running.delete(handle); done({ code: timedOut ? 124 : code, out, seconds: (Date.now() - t) / 1000, timedOut }); });
+  });
+}
+const step = async (label, args, opts) => { const r = await node(label, args, { inherit: true, ...opts }); say(`${r.code === 0 ? 'ok  ' : 'FAIL'} ${label} (${r.seconds.toFixed(1)} s)`); return r.code === 0; };
+
+// ---- the base: the integration branch, fetched if need be; never main
+const want = value('--base', process.env.PPS_BASE ?? '');
+const { base, problem } = resolveBase({ want, rev: (r) => gitOk('rev-parse', '--verify', '-q', `${r}^{commit}`), fetch: () => gitOk('fetch', '-q', 'origin', 'claude/project-thread-ge1swr') });
+if (!base) die(problem);
+const fork = git('merge-base', base, 'HEAD');
+const changed = [...new Set([...git('diff', '--name-only', fork).split('\n'), ...git('ls-files', '-o', '--exclude-standard').split('\n')])].filter(Boolean);
 const files = git('ls-files', '-co', '--exclude-standard').split('\n').filter(Boolean);
-const graph = all ? null : buildGraph(files, (f) => { try { return readFileSync(`${root}${f}`, 'utf8'); } catch { return ''; } });
-const timings = existsSync(`${root}tests/timings.json`) ? JSON.parse(readFileSync(`${root}tests/timings.json`, 'utf8')) : {};
-const depths = all ? new Map(tests.map((t) => [t, 0])) : selectWithDepth(changed, tests, (t) => readFileSync(`${root}tests/${t}`, 'utf8'), graph);
-// the area sweeps: what the change can affect, not only what imports it (tests/area-sweeps.json); they take the deep budget first, and one over the config's seconds alone is named
-const areas = JSON.parse(readFileSync(`${root}tests/area-sweeps.json`, 'utf8'));
+const all = flag('--all'), deepFlag = flag('--deep');
+const tests = readdirSync(`${root}tests`).filter((f) => f.endsWith('.test.ts'));
+
+// ---- the nightly record's age (an alarm when nobody has run the full suite lately) and the quarantine
+const age = recordAge(json('tests-record.json', []), Date.now());
+const today = new Date().toISOString().slice(0, 10);
+const quarantine = readQuarantine(json('tests/quarantine.json', {}), today, (f) => existsSync(`${root}${f}`));
+if (quarantine.problems.length) die(`tests/quarantine.json is not valid:\n  ${quarantine.problems.join('\n  ')}`);
+const quarantined = new Set([...quarantine.active.keys()].map((f) => f.replace(/^tests\//, '')));
+
+// ---- what runs
+const graph = all ? null : buildGraph(files, read);
+// seconds per test file: the committed few (tests/timings.json, 93 of 1,700 files) and what earlier gate runs saw (a file beside the shared chart cache, else the temp folder)
+const seenFile = `${cacheDir() ?? `${tmpdir()}/`}gate-timings.json`;
+const seen = (() => { try { return JSON.parse(readFileSync(seenFile, 'utf8')); } catch { return {}; } })();
+const timings = { ...json('tests/timings.json', {}), ...seen };
+const depths = all ? new Map(tests.map((t) => [t, 0])) : selectWithDepth(changed, tests, (t) => read(`tests/${t}`), graph);
+const areas = json('tests/area-sweeps.json', { sweeps: [], maxSeconds: 60 });
 const sweeps = all ? new Map() : areaSweeps(changed, tests, graph, areas);
-const swept = all ? { first: new Set(), slow: [] } : addSweeps(depths, sweeps, timings, process.argv.includes('--deep') ? Infinity : areas.maxSeconds);
+const swept = all ? { first: new Set(), slow: [] } : addSweeps(depths, sweeps, timings, deepFlag ? Infinity : areas.maxSeconds);
 const shared = sharedSweeps(sweeps, areas);
-// the near tests always run; the deeper ones nearest first while they fit the time budget (`--deep` lifts it); what is left over is named below, never dropped quietly
-const plan = process.argv.includes('--deep') || all ? { run: [...depths.keys()], left: [] } : withinBudget(depths, timings, cpus().length, DEEP_BUDGET_SECONDS, swept.first);
-// the tree-wide tests, every time (the whole-suite run already holds them)
-const slowList = existsSync(`${root}tests/global-slow.json`) ? JSON.parse(readFileSync(`${root}tests/global-slow.json`, 'utf8')) : {};
-const wide = all ? { run: [], left: [], stale: [] } : globalTests(files, (f) => { try { return readFileSync(`${root}${f}`, 'utf8'); } catch { return ''; } }, slowList, graph);
+const plan = deepFlag || all ? { run: [...depths.keys()], left: [] } : withinBudget(depths, timings, cpus().length, DEEP_BUDGET_SECONDS, swept.first);
+const slowList = json('tests/global-slow.json', {});
+const wide = all ? { run: [], left: [], stale: [] } : globalTests(files, read, slowList, graph);
 const globalRun = wide.run.map((f) => f.replace(/^tests\//, ''));
 const alsoGlobal = globalRun.filter((t) => !plan.run.includes(t));
-const mine = [...plan.run, ...alsoGlobal];
+// what runs inside the budget: a test file the change touched always; then those that name a changed file; the fast tree-wide ones; the sweeps; the deeper ones. A file over 45 s and what does not fit are NAMED, never dropped quietly.
+const priority = new Map();
+for (const f of globalRun) priority.set(f, 2);
+for (const f of plan.run) priority.set(f, depths.get(f) === 0 ? 0 : (depths.get(f) ?? 9) <= 1 ? 1 : swept.first.has(f) ? 3 : 4);
+const fit = fitBudget(priority, (f) => timings[f] ?? 5, { cores: cpus().length, budget: BUDGET, deep: deepFlag || all });
+let mine = fit.run;
+// the tests that read the baked chart data, found through the import graph
+const needCharts = new Set(graph ? [...affectedBy(graph, ['tests/baked-decks.ts']).keys()].filter((f) => /^tests\/[^/]+\.test\.ts$/.test(f)).map((f) => f.replace(/^tests\//, '')) : tests.filter((t) => /baked-decks/.test(read(`tests/${t}`))));
 
 const reach = [...depths.values()].filter((d) => d > 1).length;
-console.log(`pre-push: ${changed.length} changed file(s) against ${base ?? '(no base fetched)'}; ${all ? 'the whole suite' : `${plan.run.length} test file(s) about them (${reach} reach a changed file through other files)`}`);
-console.log(`pre-push: ${globalRun.length} tree-wide test file(s) run every time (${alsoGlobal.length} of them not about your change)${wide.left.length ? `; ${wide.left.length} slow one(s) left to the nightly (tests/global-slow.json): ${wide.left.map((f) => f.replace(/^tests\//, '')).join(', ')}` : ''}`);
+say(`pre-push: ${changed.length} changed file(s) against ${base} (fork ${fork.slice(0, 9)}); ${all ? 'the whole suite' : `${plan.run.length} test file(s) about them (${reach} reach a changed file through other files)`}`);
+say(`pre-push: ${globalRun.length} tree-wide test file(s) run every time (${alsoGlobal.length} not about your change)${wide.left.length ? `; ${wide.left.length} slow one(s) left to the nightly (tests/global-slow.json): ${wide.left.map((f) => f.replace(/^tests\//, '')).join(', ')}` : ''}`);
 if (wide.stale.length) console.warn(`pre-push: tests/global-slow.json names ${wide.stale.join(', ')}, which ${wide.stale.length > 1 ? 'are' : 'is'} not a tree-wide test any more: delete the entr${wide.stale.length > 1 ? 'ies' : 'y'}`);
-if (sweeps.size) console.log(`pre-push: ${sweeps.size} sweep test file(s) for what the change can affect (${[...new Set([...sweeps.values()].flat())].join(', ')}; tests/area-sweeps.json), ${swept.first.size} of them ahead of the other deep tests${plan.left.filter((t) => swept.first.has(t)).length ? ` (${plan.left.filter((t) => swept.first.has(t)).length} past the budget, named below)` : ''}${shared.size ? `, ${shared.size} in shared processes` : ''}${swept.slow.length ? `; NOT RUN here, over ${areas.maxSeconds} s alone (the nightly runs them; make them faster and they run here): ${swept.slow.join(', ')}` : ''}`);
-if (plan.left.length) console.log(`pre-push: NOT RUN here, ${plan.left.length} test file(s) that reach the change deeper than the ${DEEP_BUDGET_SECONDS} s budget allows (the daily full run names any that fail); \`npm run pre-push -- --deep\` runs them: ${plan.left.slice(0, 8).join(', ')}${plan.left.length > 8 ? ', ...' : ''}`);
-const t0 = Date.now();
-// the typecheck and the lint start with the tests: they are a few seconds and use one core each
+if (sweeps.size) say(`pre-push: ${sweeps.size} sweep test file(s) for what the change can affect (${[...new Set([...sweeps.values()].flat())].join(', ')}; tests/area-sweeps.json)${swept.slow.length ? `; NOT RUN here, over ${areas.maxSeconds} s alone (the nightly runs them): ${swept.slow.join(', ')}` : ''}`);
+if (plan.left.length) say(`pre-push: NOT RUN here, ${plan.left.length} test file(s) that reach the change deeper than the ${DEEP_BUDGET_SECONDS} s budget allows (\`--deep\` runs them): ${plan.left.slice(0, 8).join(', ')}${plan.left.length > 8 ? ', ...' : ''}`);
+if (fit.left.length) say(`pre-push: NOT RUN here, ${fit.left.length} test file(s) left to the nightly (\`--deep\` runs them): ${fit.left.filter((l) => l.why === 'slow').length ? `over 45 s each: ${fit.left.filter((l) => l.why === 'slow').map((l) => `${l.file} (${l.seconds.toFixed(0)} s)`).join(', ')}` : ''}${fit.left.some((l) => l.why === 'budget') ? `; past the ${BUDGET} s budget: ${fit.left.filter((l) => l.why === 'budget').map((l) => l.file).join(', ')}` : ''}`);
+say(`pre-push: ${mine.length} test file(s) will run, about ${fit.estimate} s on ${cpus().length} cores beside the typecheck and the lint`);
+if (quarantine.active.size) say(`pre-push: ${quarantine.active.size} quarantined test file(s) (tests/quarantine.json): they run, and their red does not fail the gate. ${[...quarantine.active].map(([f, e]) => `${f.replace(/^tests\//, '')} (${e.owner}, to ${e.expires})`).join('; ')}`);
+if (quarantine.expired.length) say(`pre-push: quarantine EXPIRED, these are ordinary tests again: ${quarantine.expired.map((f) => f.replace(/^tests\//, '')).join(', ')}. Fix them, or write a new \`since\` and a reason.`);
+say(`pre-push: ${age.text}`);
+
+// ---- the typecheck and the lint start at once (one core each); then the bakes the tests lay in
 const checks = Promise.all([step('typecheck', ['node_modules/typescript/lib/tsc.js', '--noEmit']), step('lint', ['scripts/lint.mjs'])]);
+// The tests build a CelScene, which lays the baked skins in instead of meshing them live (one `new CelScene()` is 30 s of CPU without): each bake skips itself when its signature says nothing it is made from changed,
+// so this is 0 s except the first time in a fresh container (about 35 s, beside the typecheck and the lint).
+if (mine.length) await Promise.all(['bake-skins', 'bake-welds', 'bake-organs'].map((b) => step(b, [`scripts/${b}.mjs`])));
 
-/** Runs node's test runner on these files in one process (`shared`: one module cache, so what one file builds the next reuses) or one file alone; resolves to { code, out, seconds }. */
-const nodeTest = (files, shared) => new Promise((done) => {
-  const t = Date.now(); let out = '';
-  const c = spawn(process.execPath, ['--test', '--test-force-exit', ...(shared ? ['--experimental-test-isolation=none'] : []), ...files.map((f) => `tests/${f}`)], { cwd: root });
-  c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { out += d; });
-  c.once('close', (code) => done({ code, out, seconds: (Date.now() - t) / 1000 }));
-});
+// ---- the chart data: restored from the shared cache, the stale decks baked within a budget, and the tests that read it run only when it is current
+let chartsOk = true;
+const chartTests = mine.filter((f) => needCharts.has(f));
+const MAX_QUICK_DECKS = 6;   // (a few stale decks, a wording change of your own, bake in a minute or two; the others' changes are the shared cache's and the nightly's to bake)
+let staleDecks = 0;
+if (chartTests.length) {
+  /** Says how many decks' chart data is missing or for other words (0 = current), straight from `bake-charts --check`. */
+  const stale = async () => { const r = await node('charts check', ['scripts/bake-charts.mjs', '--check'], { limit: 60 }); return r.code === 0 ? 0 : Number(/(\d+) deck/.exec(r.out)?.[1] ?? 99); };
+  staleDecks = await stale();
+  if (staleDecks) {
+    const n = await restore(cacheDir());
+    if (n) { say(`pre-push: ${n} baked chart file(s) restored from the shared cache (${cacheDir()})`); staleDecks = await stale(); }
+  }
+  if (staleDecks && (staleDecks <= MAX_QUICK_DECKS || flag('--bake'))) {
+    say(`pre-push: baking ${staleDecks} stale deck(s) of chart data${staleDecks > MAX_QUICK_DECKS ? ' (all that are stale: about 8 minutes cold)' : ' (about a minute or two)'}`);
+    await step('bake-charts', ['scripts/bake-charts.mjs']);
+    staleDecks = await stale();
+    // (what was baked is kept in the shared cache: the next push, here or in another container, starts from it)
+    const saved = await save(cacheDir()); if (saved) say(`pre-push: ${saved} baked chart file(s) saved to the shared cache`);
+  }
+  chartsOk = staleDecks === 0;
+}
+const { plain, charts } = splitByCharts(mine, needCharts);
+const notRunCharts = chartsOk ? [] : charts;
+if (!chartsOk) { mine = plain; say(`pre-push: NOT RUN, ${notRunCharts.length} test file(s) that read the baked chart data: ${staleDecks} deck(s) of it are stale (other threads' wording, or a fresh container) and baking that many takes minutes. \`npm run pre-push -- --bake\` bakes them and runs these tests; \`node scripts/bake-cache.mjs refresh\` does it once for everyone through the shared cache; the nightly runs them. ${notRunCharts.slice(0, 6).join(', ')}${notRunCharts.length > 6 ? ', ...' : ''}`); }
 
-/** Runs the test files, the longest first, on every core but one's worth of headroom; prints each file's seconds and the output of a failing one. The `shared` files (the area sweeps) run as one
- *  group per core in shared processes; a group that fails runs each of its files alone again, and only a file that fails alone fails the push (a red that comes only from sharing is named, not hidden). */
-async function runTests(files, lanes = Math.max(1, cpus().length), shared = new Set()) {
-  const groups = shareGroups(files.filter((f) => shared.has(f)), timings, Math.min(lanes, Math.max(1, Math.ceil(files.filter((f) => shared.has(f)).length / 2))));
-  const queue = [...groups.map((g) => (g.length > 1 ? g : g[0])), ...longestFirst(files.filter((f) => !shared.has(f)), timings)].sort((a, b) => cost(b) - cost(a)), failed = [], slow = [];
-  function cost(u) { return (Array.isArray(u) ? u : [u]).reduce((s, f) => s + (timings[f] ?? 5), 0); }
-  const one = async (f) => {
-    const r = await nodeTest([f], false);
-    console.log(`${r.code === 0 ? 'ok  ' : 'FAIL'} ${f} (${r.seconds.toFixed(1)} s)`);
-    if (r.code !== 0) { failed.push(f); console.log(r.out.split('\n').slice(-60).join('\n')); }
-    if (r.seconds > SLOW_WARN_SECONDS) slow.push(`${f} ${r.seconds.toFixed(0)} s`);
-  };
+// ---- the tests
+const nodeTest = (fs, sharedRun) => node(fs.length > 1 ? `${fs.length} sweep files` : fs[0], ['--test', '--test-force-exit', ...(sharedRun ? ['--experimental-test-isolation=none'] : []), ...fs.map((f) => `tests/${f}`)], { limit: TEST_TIMEOUT * (sharedRun ? 2 : 1), env: { PPS_BAKE_NO_AUTO: '1' } });
+const failed = [], failedQuarantined = [], slow = [], passedQuarantined = [], observed = {};
+let doneCount = 0, total = 0;
+const live = new Set();
+const beat = setInterval(() => { if (total) say(progressLine({ done: doneCount, total, running: [...live], seconds: secs(), failed: failed.length })); }, 15000);
+beat.unref();
+const report = (f, r) => {
+  doneCount++;
+  observed[f] = r.timedOut ? TEST_TIMEOUT : Math.round(r.seconds * 10) / 10;
+  const q = quarantined.has(f);
+  const mark = r.code === 0 ? 'ok  ' : q ? 'KNOWN' : 'FAIL';
+  console.log(`${mark} ${f} (${r.seconds.toFixed(1)} s)${r.timedOut ? ` TIMED OUT after ${TEST_TIMEOUT} s` : ''}${q ? ` [quarantined: ${quarantine.active.get(`tests/${f}`).owner}]` : ''}`);
+  if (r.code !== 0) { (q ? failedQuarantined : failed).push(f + (r.timedOut ? ' (timed out)' : '')); if (!q) console.log(r.out.split('\n').slice(-60).join('\n')); }
+  else if (q) passedQuarantined.push(f);
+  if (r.seconds > SLOW_WARN_SECONDS) slow.push(`${f} ${r.seconds.toFixed(0)} s`);
+};
+/** Runs the files, the longest first, on every core; the `sharedSet` files (the area sweeps) run as one group per core in shared processes, a group that fails runs each file alone again, and only a file that fails alone fails the push. */
+async function runTests(fs, lanes, sharedSet) {
+  const sharedFiles = fs.filter((f) => sharedSet.has(f));
+  const groups = shareGroups(sharedFiles, timings, Math.min(lanes, Math.max(1, Math.ceil(sharedFiles.length / 2))));
+  const cost = (u) => (Array.isArray(u) ? u : [u]).reduce((s, f) => s + (timings[f] ?? 5), 0);
+  const queue = [...groups.map((g) => (g.length > 1 ? g : g[0])), ...longestFirst(fs.filter((f) => !sharedSet.has(f)), timings)].sort((a, b) => cost(b) - cost(a));
+  total += fs.length;
+  const one = async (f) => { live.add(f); report(f, await nodeTest([f], false)); live.delete(f); };
   const group = async (g) => {
+    g.forEach((f) => live.add(f));
     const r = await nodeTest(g, true);
-    console.log(`${r.code === 0 ? 'ok  ' : 'FAIL'} ${g.length} sweep files in one process (${r.seconds.toFixed(1)} s): ${g.join(', ')}`);
-    if (r.code === 0) return;
-    console.log('pre-push: the shared run failed; each of its files runs alone to say which fail on their own');
-    const before = failed.length;
+    g.forEach((f) => live.delete(f));
+    if (r.code === 0) { for (const f of g) { doneCount++; console.log(`ok   ${f} (shared run)`); } say(`ok   ${g.length} sweep files in one process (${r.seconds.toFixed(1)} s)`); return; }
+    say('pre-push: the shared run failed; each of its files runs alone to say which fail on their own');
+    const before = failed.length + failedQuarantined.length;
     for (const f of g) await one(f);
-    if (failed.length === before) console.warn(`WARNING: ${g.join(', ')} fail together in one process and pass alone: one of them leaves state behind (a store, a cache, a timer) that the next reads; fix that test`);
+    if (failed.length + failedQuarantined.length === before) console.warn(`WARNING: ${g.join(', ')} fail together in one process and pass alone: one of them leaves state behind (a store, a cache, a timer) that the next reads; fix that test`);
   };
   await Promise.all(Array.from({ length: Math.min(lanes, queue.length) }, async () => { for (let u = queue.shift(); u; u = queue.shift()) await (Array.isArray(u) ? group(u) : one(u)); }));
-  if (slow.length) console.warn(`WARNING: a test file over ${SLOW_WARN_SECONDS} s is a test to fix (build once, share the scene, lay in the baked plan): ${slow.join(', ')}`);
-  return failed.length === 0;
 }
-// The tests build a CelScene, which lays the baked skins in (and the weld plan, the organs) instead of meshing them live: without the files one `new CelScene()` is 30 s of CPU and micro-slices alone took 347 s.
-// Each bake skips itself when its signature says nothing it is made from changed, so this is 0 s except the first time in a fresh container (about 35 s, beside the typecheck and the lint).
-// (The charts' bake, 3 minutes cold, is the deploy's job and not needed here: the tests that read it bake what they need.)
-if (mine.length) await Promise.all(['bake-skins', 'bake-welds', 'bake-organs'].map((b) => step(b, [`scripts/${b}.mjs`])));
-// The files that judge a wall-clock budget (tests/serial-lane.json) run ALONE after the rest, as the daily run does (scripts/serial-lane.mjs): beside the typecheck, the lint and every other
-// core's test they failed on load, not on code (micro-step-budget, 4 Dec).
-const lane = JSON.parse(readFileSync(`${root}tests/serial-lane.json`, 'utf8')).files.map((f) => f.replace(/^tests\//, ''));
+// The files that judge a wall-clock budget (tests/serial-lane.json) run ALONE after the rest, as the nightly does (scripts/serial-lane.mjs): beside the typecheck, the lint and every other core's test they failed on load, not on code.
+const lane = json('tests/serial-lane.json', { files: [] }).files.map((f) => f.replace(/^tests\//, ''));
 const passes = testPasses(mine.map((f) => `tests/${f}`), lane.map((f) => `tests/${f}`), cpus().length);
-let testsOk = true;
-for (const p of passes) if (p.files.length) { if (p.concurrency === 1) await checks; testsOk = (await runTests(p.files.map((f) => f.replace(/^tests\//, '')), p.concurrency, p.concurrency === 1 ? new Set() : shared)) && testsOk; }
-if (mine.length) console.log(`${testsOk ? 'ok  ' : 'FAIL'} tests (${mine.length}, ${((Date.now() - t0) / 1000).toFixed(1)} s wall)`);
-const ok = (await checks).every(Boolean) && testsOk;
-if (!ok) { console.error('pre-push: something failed; fix it, or push with --no-verify when the preview cannot wait (the deploy stamps the result on the pill anyway)'); process.exit(1); }
-console.log(`pre-push: ok (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+for (const p of passes) if (p.files.length) { if (p.concurrency === 1) await checks; await runTests(p.files.map((f) => f.replace(/^tests\//, '')), p.concurrency, p.concurrency === 1 ? new Set() : shared); }
+clearInterval(beat);
+try {
+  const fresh = foldTimings(seen, observed);
+  mkdirSync(seenFile.replace(/[^/]+$/, ''), { recursive: true });
+  writeFileSync(`${seenFile}.part`, `${JSON.stringify(fresh, null, 1)}\n`); renameSync(`${seenFile}.part`, seenFile);
+} catch { /* the memory of timings is a convenience: a folder that cannot be written is no failure */ }
+const checksOk = (await checks).every(Boolean);
+const total_s = secs();
+say(`${failed.length ? 'FAIL' : 'ok  '} tests: ${mine.length} run, ${failed.length} failed${failedQuarantined.length ? `, ${failedQuarantined.length} known red (quarantined)` : ''}${notRunCharts.length ? `, ${notRunCharts.length} not run (chart data stale)` : ''} (${total_s.toFixed(0)} s wall)`);
+if (slow.length) console.warn(`WARNING: a test file over ${SLOW_WARN_SECONDS} s is a test to fix (build once, share the scene, lay in the baked plan): ${slow.join(', ')}`);
+if (passedQuarantined.length) console.warn(`pre-push: these quarantined tests PASS now: delete their entries from tests/quarantine.json: ${passedQuarantined.join(', ')}`);
+if (total_s > BUDGET) console.warn(`pre-push: over the ${BUDGET} s budget (${total_s.toFixed(0)} s). The slowest: ${slow.join(', ') || 'no single file; the typecheck, lint and bakes ran first'}. Speed it up or move a slow tree-wide test to tests/global-slow.json's list of things to fix.`);
+if (!checksOk || failed.length) {
+  console.error(`pre-push: FAILED${failed.length ? `: ${failed.join(', ')}` : ''}${checksOk ? '' : ' (the typecheck or the lint, above)'}. Fix it and push again. Never push past the gate: a red that is not yours and cannot be fixed now goes in tests/quarantine.json with an owner and an expiry, so it is named, owned and ends.`);
+  process.exit(1);
+}
+say(`pre-push: ok${notRunCharts.length ? ` (PARTIAL: ${notRunCharts.length} chart-data test(s) not run, named above)` : ''}`);
+process.exit(0);

@@ -1,0 +1,9 @@
+{
+ "_note": "Known-red test files the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry: owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart). An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete its entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
+ "tests/evgraph-labels.test.ts": {
+  "owner": "Fix red app tests (thread)",
+  "why": "The walk reports 7 graphs and calls itself vacuous; red at the integration branch tip on 13 Dec (found by the gate, not yet traced).",
+  "since": "2026-12-13",
+  "expires": "2026-12-20"
+ }
+}

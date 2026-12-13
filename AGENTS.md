@@ -56,10 +56,14 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 - **No GitHub Actions runners for checks or sweeps.** `.github/workflows/pages.yml` (build and publish, nothing else) is the one workflow. Batch pushes: each deploy costs storage.
 - **Tests are fast and targeted.** While iterating run the one test file you change (`node --test tests/talk-state.test.ts`, seconds). Never the whole suite in the cloud.
   `npm run typecheck`, `npm run lint` and `npm test` are node only.
-- **`npm run pre-push` is the blocking gate** (`scripts/pre-push.mjs`): never `--no-verify`; known-red tests live in tests/quarantine.json with an owner and an expiry.
-  It runs the typecheck (0 errors), the lint, the tests that import what you changed (`scripts/pre-push-select.mjs`), the sweeps for what the change can affect (`tests/area-sweeps.json`)
-  and every tree-wide test (`scripts/global-checks.mjs`; the slow ones in `tests/global-slow.json` are left to the nightly). `npm run hooks` installs it as the git hook.
+- **`npm run pre-push` is the blocking gate** (`scripts/pre-push.mjs`, aims for under 5 minutes, always ends, prints progress every 15 s): never `--no-verify`. It judges the push against `origin/claude/project-thread-ge1swr`
+  (fetched if missing; it stops with a message rather than fall back to `main`). It runs the typecheck (0 errors), the lint, the tests that import what you changed (`scripts/pre-push-select.mjs`),
+  the sweeps for what the change can affect (`tests/area-sweeps.json`) and every fast tree-wide test (`scripts/global-checks.mjs`; the slow ones in `tests/global-slow.json` are left to the nightly).
+  The tests that read the baked chart data run only when that data is current (the shared cache `/mnt/project-files/bake-cache/`, `scripts/bake-cache.mjs`, restores it; `--bake` bakes the rest, about 8 minutes cold);
+  otherwise (more than 6 decks stale: other threads' wording) they are named as NOT RUN and the run says PARTIAL, so say that in your report; `node scripts/bake-cache.mjs refresh` bakes the tip once for every thread (the nightly does it too). A red that is not yours and cannot be fixed now goes in `tests/quarantine.json` with an owner, a reason and an expiry within 14 days:
+  the gate still runs it, prints it, and does not fail on it; an expired entry is an ordinary test again. Never quarantine what your own change broke. `npm run hooks` installs the gate as the git hook.
   A test over 30 s is named: fix that test (build once, share the scene, lay in the baked plan). `npm run test:time tests/x.test.ts` records a file's seconds in `tests/timings.json`.
+  `npm run new-failures` (`scripts/new-failures.mjs`) lists only the failures that are new since the last full run, and says when the last nightly record is over two days old.
 - **From code to his phone is fast** (owner, 23 Nov). Push as soon as the gate is green, then run `node scripts/preview-live.mjs`: it polls `/preview/build-info.txt` until it names your commit
   (or a later one that contains it), up to 5 minutes. Say "live" only when it prints `live: <commit>`; on `NOT LIVE` report that and what the preview serves.
   A host that cannot reach `qaddodi.github.io` cannot say "live": say "pushed, not yet seen". Never run `npm run build` in a thread: the bakes are the deploy's job.

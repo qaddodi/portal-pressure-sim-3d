@@ -26,7 +26,7 @@ One report per push, as it lands, under 80 words. It gives: the hash; what was w
 ## 2. Getting started in a fresh container
 
 - `main` holds only a README. Check out `claude/project-thread-ge1swr`, then `npm ci --ignore-scripts` (no node_modules in a fresh container).
-- `npm run pre-push` hangs in the container. Run `npx tsc` (must print 0 errors), `node scripts/lint.mjs`, and the test files for what you touched (`node --test tests/<file>.test.ts`). Say in your report what you ran and what you did not. Never run the whole suite or `npm run build` in a thread.
+- Run `npm run pre-push` before every push (13 Dec: it prints progress, always ends, aims for under 5 minutes; the old hang was 37 test files each starting a cold chart bake at once). Install the git hook once with `npm run hooks`. If it says chart-data tests were NOT RUN, say so in your report. Known-red tests live in `tests/quarantine.json` (owner, reason, expiry); never `--no-verify`. Never run the whole suite or `npm run build` in a thread.
 - Boot timing tests need `node scripts/ensure-baked.mjs` first. The boot entry has a wire-byte budget (scripts/boot-budget.json, tests/boot-entry.test.ts; no file-count ceiling since 13 Dec): load code the first picture does not draw lazily.
 - Tests may not regex raw source (source-grep ratchet): read shader text through tests/shader-text.ts. Every ShaderMaterial needs a name; `half` is reserved in GLSL ES.
 - Pictures without a browser: build the frame with `courseFrame` / `curveFrame` (tests/charts-helpers.ts), turn it into SVG with `frameSvg` (src/ui/charts/svg.ts), rasterize with cairosvg.

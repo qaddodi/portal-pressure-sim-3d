@@ -72,6 +72,6 @@ test('the slow list is short, frozen, honest and not stale: every entry is a tre
 test('the pre-push runs the tree-wide tests every time, through the same function, and the daily run is where the slow ones go', () => {
   const pre = readFileSync('scripts/pre-push.mjs', 'utf8');
   assert.ok(pre.includes("import { globalTests } from './global-checks.mjs'"));
-  assert.ok(pre.includes('const mine = [...plan.run, ...alsoGlobal];'), 'the tree-wide tests join the ones chosen by what changed');
+  assert.ok(pre.includes('for (const f of globalRun) priority.set(f, 2);'), 'the tree-wide tests join the ones chosen by what changed (priority 2: after the tests that name a change, before the sweeps)');
   assert.ok(pre.includes('tests/global-slow.json'));
 });

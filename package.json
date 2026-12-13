@@ -19,6 +19,7 @@
     "nightly": "node scripts/nightly-check.mjs",
     "test:time": "node scripts/test-time.mjs",
     "hooks": "git config core.hooksPath .githooks",
+    "new-failures": "node scripts/new-failures.mjs",
     "sync:engine": "node scripts/sync-engine.mjs",
     "repin": "node scripts/repin.mjs",
     "gen:theme": "node scripts/gen-theme.mjs",

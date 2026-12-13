@@ -37,6 +37,8 @@ if (args.has('--core-only')) process.exit(CORE_CHECKS.every((c) => core[c.file].
 if (git('status', '--porcelain', '--', '.', ':!tests-status.json', ':!tests-record.json', ':!docs/nightly-record.md')) { console.error('nightly needs a clean tree: the record names a commit.'); process.exit(1); }
 const run = spawnSync(process.execPath, [fileURLToPath(new URL('./tests-daily.mjs', import.meta.url))], { cwd: root, stdio: 'inherit' });
 if (run.status !== 0) { console.error('the full run did not finish; nothing recorded'); process.exit(1); }
+// (the full run baked every deck's chart data: keep it in the shared cache, so the pre-push of every thread finds it current, scripts/bake-cache.mjs)
+try { const { save } = await import('./bake-cache.mjs'); console.log(`baked chart data: ${await save()} file(s) saved to the shared cache`); } catch (e) { console.warn(`the chart cache was not saved: ${e.message}`); }
 const status = JSON.parse(readFileSync(`${root}tests-status.json`, 'utf8'));
 const row = rowOf(core, status);
 const rows = addRow(existsSync(`${root}tests-record.json`) ? JSON.parse(readFileSync(`${root}tests-record.json`, 'utf8')) : [], row);

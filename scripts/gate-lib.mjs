@@ -1,0 +1,122 @@
+// The pure parts of the pre-push gate (scripts/pre-push.mjs), so tests/pre-push-gate.test.ts pins them: the base the push is judged against, the quarantine file, the tests that need the chart bake,
+// the progress line, and the age of the nightly record. Nothing here touches git, the disk or the clock on its own: the caller passes them in.
+
+/** An integration branch that is not fetched is a problem to fix, never a reason to judge the push against `main` (which holds only a README): `base` is null then and `problem` says what to run. */
+export const INTEGRATION = 'claude/project-thread-ge1swr';
+
+/**
+ * Picks the ref the push is judged against.
+ * @param {{ want?: string, rev: (ref: string) => boolean, fetch: () => boolean }} io  `rev(ref)` says whether the ref exists; `fetch()` fetches the integration branch and says whether it worked
+ * @returns {{ base: string | null, problem: string | null }}
+ */
+export function resolveBase({ want = '', rev, fetch }) {
+  if (want) return rev(want) ? { base: want, problem: null } : { base: null, problem: `--base ${want} (or PPS_BASE) names a ref git does not have` };
+  const ref = `origin/${INTEGRATION}`;
+  if (rev(ref)) return { base: ref, problem: null };
+  if (fetch() && rev(ref)) return { base: ref, problem: null };
+  return { base: null, problem: `${ref} is not here and could not be fetched: run \`git fetch origin ${INTEGRATION}\`, or name a ref with --base <ref>. The gate never falls back to origin/main (it holds only a README, so every file would count as changed).` };
+}
+
+/** The longest a quarantine entry may last from the day it was written. A longer wait is a renewal, and a renewal is a new `since`, so it shows in git. */
+export const QUARANTINE_MAX_DAYS = 14;
+const DAY = 86400000;
+const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
+
+/**
+ * Reads tests/quarantine.json: known-red test files, each with an owner, a reason, the day it was written and the day it stops counting.
+ * @param {Record<string, any>} q  the parsed file (keys starting with `_` are notes)
+ * @param {string} today  `YYYY-MM-DD`
+ * @param {(file: string) => boolean} exists  whether the test file is in the repository
+ * @returns {{ active: Map<string, any>, expired: string[], problems: string[] }}  `active` is honoured by the gate; `expired` entries count as ordinary tests again; `problems` fail the gate
+ */
+export function readQuarantine(q, today, exists) {
+  const active = new Map(), expired = [], problems = [];
+  for (const [file, e] of Object.entries(q ?? {})) {
+    if (file.startsWith('_')) continue;
+    const bad = (why) => problems.push(`${file}: ${why}`);
+    if (!/^tests\/[^/]+\.test\.ts$/.test(file)) { bad('the key must be a test file, tests/<name>.test.ts'); continue; }
+    if (!exists(file)) { bad('no such test file (delete the entry)'); continue; }
+    if (!e || typeof e.owner !== 'string' || !e.owner.trim()) { bad('needs an owner (a thread title or a person)'); continue; }
+    if (typeof e.why !== 'string' || e.why.trim().length < 10) { bad('needs a reason in a sentence (what is red and why it is not fixed now)'); continue; }
+    if (!isDay(e.since) || !isDay(e.expires)) { bad('`since` and `expires` are days, YYYY-MM-DD'); continue; }
+    const span = (Date.parse(`${e.expires}T00:00:00Z`) - Date.parse(`${e.since}T00:00:00Z`)) / DAY;
+    if (span <= 0) { bad('`expires` must be after `since`'); continue; }
+    if (span > QUARANTINE_MAX_DAYS) { bad(`lasts ${span} days; at most ${QUARANTINE_MAX_DAYS} from \`since\` (to renew, write a new \`since\` and say why)`); continue; }
+    if (e.since > today) { bad('`since` is in the future'); continue; }
+    if (e.expires < today) expired.push(file); else active.set(file, e);
+  }
+  return { active, expired, problems };
+}
+
+/**
+ * Splits test files by whether they read the baked chart data (they call `ensureChartsBaked`, which starts a cold bake of every deck, about 8 minutes on 4 cores, when the files are stale: 37 of them did so
+ * at once on 13 Dec and the pre-push looked hung). `needs` is the set of test files that reach tests/baked-decks.ts through the import graph.
+ */
+export function splitByCharts(files, needs) {
+  return { plain: files.filter((f) => !needs.has(f)), charts: files.filter((f) => needs.has(f)) };
+}
+
+/** One progress line for a run of many files: how many are done, which are running, how long it has been. */
+export function progressLine({ done, total, running, seconds, failed }) {
+  const names = running.slice(0, 3).join(', ') + (running.length > 3 ? `, +${running.length - 3}` : '');
+  return `pre-push: ${String(done).padStart(String(total).length)}/${total} tests done after ${Math.round(seconds)} s${failed ? `, ${failed} FAILED` : ''}${running.length ? `; running: ${names}` : ''}`;
+}
+
+/** The record's rows, newest first whatever order the file keeps them in. */
+export const newestFirst = (rows) => [...(rows ?? [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+/** How old the newest nightly record is, and whether that is an alarm. @param rows the parsed tests-record.json (any order) @param {number} now ms @param {number} [maxDays] */
+export function recordAge(rows, now, maxDays = 2) {
+  const last = newestFirst(rows)[0];
+  if (!last) return { days: null, alarm: true, text: 'ALARM: no nightly record exists (tests-record.json is empty). Nothing watches the full suite.' };
+  const days = (now - Date.parse(last.date)) / DAY;
+  const text = `the last nightly record is ${days.toFixed(1)} days old (${last.date.slice(0, 10)}, ${last.result}, ${last.failing} failing at ${last.commit})`;
+  return { days, alarm: days > maxDays, text: days > maxDays ? `ALARM: ${text}; nobody has run the full suite for over ${maxDays} days (node scripts/new-failures.mjs --run)` : text };
+}
+
+/** The failures of a run that are not already known: `now` and `before` are lists of { file, name }; `known` is a set of test files whose red is accepted (the quarantine). */
+export function newFailures(now, before, known = new Set()) {
+  const key = (f) => `${f.file}::${f.name}`;
+  const was = new Set(before.map(key)), is = new Set(now.map(key));
+  return {
+    added: now.filter((f) => !was.has(key(f)) && !known.has(f.file)),
+    fixed: before.filter((f) => !is.has(key(f))),
+    still: now.filter((f) => was.has(key(f)) || known.has(f.file)),
+  };
+}
+
+/** A test file whose recorded seconds are over this is left to the nightly unless it is a test file the change itself touched (`--deep` runs it): the review's own rule, "a slow test is the bug". */
+export const SLOW_LEFT_SECONDS = 45;
+/** Seconds the typecheck, lint and bakes take beside the tests (they run on their own cores first). */
+export const FIXED_SECONDS = 60;
+
+/**
+ * Chooses which test files the gate runs inside its time budget, and names what it leaves out and why.
+ * @param {Map<string, number>} priority  0 = a test file the change touched (always runs), 1 = names a changed file, 2 = a fast tree-wide test, 3 = a sweep for what the change can affect, 4 = reaches the change deeper
+ * @param {(f: string) => number} seconds  recorded seconds of a file (CPU, beside other files: a little high, on purpose)
+ * @param {{ cores: number, budget: number, deep?: boolean }} o
+ * @returns {{ run: string[], left: { file: string, why: 'slow' | 'budget', seconds: number }[], estimate: number }}  `estimate` is the wall seconds the tests are expected to take
+ */
+export function fitBudget(priority, seconds, { cores, budget, deep = false }) {
+  // (0.8: the seconds on record are alone or lightly loaded, and a run of 327 files took 301 s against an estimate of 239)
+  const capacity = Math.max(30, budget - FIXED_SECONDS) * Math.max(1, cores - 1) * 0.8;
+  const order = [...priority].sort((a, b) => a[1] - b[1] || seconds(a[0]) - seconds(b[0]) || (a[0] < b[0] ? -1 : 1));
+  const run = [], left = [];
+  let used = 0;
+  for (const [file, p] of order) {
+    const s = seconds(file);
+    if (p === 0 || deep) { run.push(file); used += s; continue; }
+    if (s > SLOW_LEFT_SECONDS) { left.push({ file, why: 'slow', seconds: s }); continue; }
+    if (p === 1) { run.push(file); used += s; continue; }   // (a test that names a changed file runs whatever the budget says, as it always did)
+    if (used + s > capacity) { left.push({ file, why: 'budget', seconds: s }); continue; }
+    run.push(file); used += s;
+  }
+  return { run, left, estimate: Math.round(used / Math.max(1, cores - 1)) };
+}
+
+/** Folds this run's seconds into the remembered ones (halfway, so one loaded run does not decide). */
+export function foldTimings(before, now) {
+  const out = { ...before };
+  for (const [f, s] of Object.entries(now)) out[f] = before[f] === undefined ? Math.round(s * 10) / 10 : Math.round(((before[f] + s) / 2) * 10) / 10;
+  return out;
+}

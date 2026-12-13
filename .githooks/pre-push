@@ -1,3 +1,8 @@
 #!/bin/sh
-# Installed by `npm run hooks`: the typecheck, the lint and the tests about what you changed, before anything is pushed.
+# Installed by `npm run hooks`: the blocking gate (scripts/pre-push.mjs) before anything is pushed. A push that only deletes a branch has nothing to check.
+only_deletes=1
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" != "0000000000000000000000000000000000000000" ] && only_deletes=0
+done
+[ "$only_deletes" = 1 ] && exit 0
 exec node "$(git rev-parse --show-toplevel)/scripts/pre-push.mjs"
