@@ -129,7 +129,6 @@
   "ui/styles/app-11-deck-visuals.css | .pz-crit [hidden]",
   "ui/styles/app-11-deck-visuals.css | .pz-crit:not(.has-case) .pzc-end",
   "ui/styles/app-11-deck-visuals.css | .pz-hi > small[hidden]",
-  "ui/styles/app-11-deck-visuals.css | .pz-int-said[aria-hidden=\"true\"]",
   "ui/styles/app-11-deck-visuals.css | .pz.stack .pz-hr:is([data-n=\"3\"], [data-n=\"4\"]) .pz-hi > small",
   "ui/surface/panel-head.css | .card-head.tabbed[data-yield]:has(> .instr-tabs:not([hidden])) > :is(.card-title, .card-meta)",
   "ui/tests/tests.css | .t-card [hidden]",

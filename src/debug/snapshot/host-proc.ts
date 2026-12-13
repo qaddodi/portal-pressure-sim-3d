@@ -2,7 +2,7 @@
 // step k is the one the figure stands on and the figure's sequence has stopped at its stop. Every press is the presenter's `move('next')`, which the procedure link takes first (ui/deck/proc-step.ts);
 // a Next the link would not take (the procedure cannot play on this patient, the figure is not on the body) would LEAVE the slide, so it is refused by name before it is pressed.
 import { useUi } from '../../ui/ui-store.ts';
-import { useProc } from '../../ui/deck/procs-state.ts';
+import { useAfter, useProc } from '../../ui/deck/procs-state.ts';
 import { procCanStep } from '../../ui/deck/proc-step.ts';
 import { viewAt } from '../../ui/deck/presenter-machine.ts';
 import { sceneApi } from '../../scene/api.ts';
@@ -19,6 +19,8 @@ import type { Req } from './coordinator.ts';
 const STEP_WAIT_MS = 60000;
 /** The longest after a press that the walk waits for the procedure's card to answer it (the press has reached the link), ms of real time. */
 const PRESS_WAIT_MS = 2500;
+/** How long a refusal ("There is no splenorenal shunt.") is given to change before it stands, ms: the slide's own patient arrives with the engine's next frames. */
+const REFUSAL_WAIT_MS = 5000;
 
 /** What the page says of the procedure now. */
 export function procView(): ProcView {
@@ -41,10 +43,19 @@ export async function walkToStep(want: number, stop: number, beat: number, slide
   }
   const ui = useUi.getState;
   const t0 = clock.nowReal();
+  let refusalWaited = false;
   for (let n = 0; n < 200 && r.live(); n++) {
     const v = procView(), m = nextMove(v, want);
     if (m.act === 'arrived') { note(`procedure: at the end of step ${want + 1} of ${v.steps} (${Math.round(clock.nowReal() - t0)} ms)`); return 'arrived'; }
     if (m.act === 'restart') { note(`procedure: ${m.why}: the slide is landed again`); return 'restart'; }
+    if (m.act === 'refuse' && m.code === 'procedure-cannot-play' && !refusalWaited) {
+      // (a slide opened from a jump is first met by the patient before it: its own arrives a few frames later, and the card's word with it)
+      refusalWaited = true;
+      const was = viewKey(v);
+      note(`procedure: "${m.why}" on the patient that stands; waiting for the slide's own patient`);
+      await untilReal(r, () => viewKey(procView()) !== was, REFUSAL_WAIT_MS);
+      continue;
+    }
     if (m.act === 'refuse') throw new SnapshotError(m.code, 'model', m.why);
     if (m.act === 'wait') {
       // (the figure runs to the stop on the page's own frames; the card answers as it goes)
@@ -84,6 +95,8 @@ export function checkStepReached(want: number): void {
 const RUN_OUT_SPEED = 40;
 /** The longest the graph's run is let run out, ms of real time (its 20 model seconds take half a second at that speed). */
 const RUN_OUT_MS = 20000;
+/** The longest the state the procedure leaves the patient in is waited for before the graph's run is let run out, ms of real time. */
+const AFTER_WAIT_MS = 20000;
 
 /** A step after the procedure's change has the change's graph under way: it counts 20 seconds of the MODEL's own clock after the change (ui/charts/evgraph/live.ts), which the snapshot's pause stops,
  *  so the graph would stand at its first second for ever (the 12 Dec run: TIPS step 4, "the procedure graph is still drawing to its end"). The model is let run those seconds at a higher speed, then
@@ -91,6 +104,11 @@ const RUN_OUT_MS = 20000;
 export async function runOutGraph(r: Req): Promise<boolean> {
   if (!evRunPending()) return false;
   const t0 = clock.nowReal();
+  // (the state the procedure leaves the patient in is worked out on the second engine from the press that starts it; the graph's line ends on it,
+  //  so it is waited for before the graph's seconds are hurried)
+  const k = useProc.getState().key;
+  await untilReal(r, () => useAfter.getState().key === k, AFTER_WAIT_MS);
+  note(`procedure: the state after it is ${useAfter.getState().key === k ? 'in' : 'not in'} (${Math.round(clock.nowReal() - t0)} ms)`);
   note('procedure: the graph\'s run is under way; the model is let run its seconds at a higher speed');
   engine().send({ type: 'run', running: true, clock: 'hemo', speed: RUN_OUT_SPEED });
   await untilReal(r, () => !evRunPending(), RUN_OUT_MS);

@@ -140,7 +140,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     monescillo: 'Here the HVPG alone chose who was randomized: ≥20 mmHg within {fact:tips.within-24-hours}. A preemptive TIPS lowered treatment failure.',
     covered: 'Ascites back within a week of every LVP despite diuretics. The covered TIPS trial enrolled patients needing ≥2 LVPs over {fact:interval.ge-3-weeks}.',
     'covered-arms': 'The stent lowers the PPG and the ascites stops reforming. One-year transplant-free survival was 93% with a covered TIPS.',
-    rifaximin: 'Most of her portal flow now bypasses the liver, and her HE risk rises. Rifaximin started 14 days before the TIPS lowered overt HE.',
+    rifaximin: 'Most of her portal flow now bypasses the liver, and her model HE risk index rises. Rifaximin started 14 days before the TIPS lowered overt HE.',
     forest: 'Each row is one trial\'s ratio and its 95% CI; left of 1 favors the treatment. Two trials reported no ratio, so they are not here.',
     summary: 'The model shows what each treatment does to pressure and flow. Only the trials show who decompensated, bled or died.',
   },
@@ -263,7 +263,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     splenectomy: 'Glue treated the varix, not the cause. Splenectomy or partial splenic embolization decompresses the splenic bed, and the platelets rise.',
     relation: 'With the gastrorenal shunt open, the fundal varix grows with the HVPG. Close the shunt and the esophageal varix grows instead.',
     summary: 'The class of the varix and the anatomy of its shunt decide the treatment. Glue stops the bleed;'
-      + ' a TIPS prevents the next one, or BRTO when a TIPS is contraindicated; in splenic vein thrombosis, treat the spleen.',
+      + ' a TIPS prevents the next one; when a TIPS is contraindicated the team chooses by anatomy and bleeding site (BRTO, endoscopic or surgical); in splenic vein thrombosis, treat the spleen.',
   },
   sites: {
     overview: 'Follow the numbers from the splanchnic veins to the right atrium. Portal hypertension is named for where along that route the resistance sits.',

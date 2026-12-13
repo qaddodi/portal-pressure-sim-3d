@@ -15,6 +15,7 @@ import { viewAt } from './presenter-machine.ts';
 import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { currentParams, updateParams } from '../action/params.ts';
 import { latestMetrics, engineSend, engineFrames } from '../../decks/hp/figure-engine.ts';
+import { useParamsTick } from '../../engine/store.ts';
 import { landsDone } from '../../decks/hp/slide-motion.ts';
 import { eventGraphOf } from '../charts/evgraph/model.ts';
 import { leaveEvRun, resetEvRun, restoreEvRun, startEvRun } from '../charts/evgraph/live.ts';
@@ -123,7 +124,8 @@ export function linkProcs(): () => void {
     const i = copiedOf(deck.id)?.slides.indexOf(s) ?? -1;
     const fp = i >= 0 ? (shownResult(deck.id, useStates.getState().results[deck.id], i)?.fp as Record<string, number | null | undefined> | undefined) ?? null : null;
     // (the graph's line ends where the procedure leaves the patient, worked out when the procedure starts: proc-after.ts; the slide's own state only while that is not in)
-    startEvRun(key, spec, (after.key === key ? after.fp : null) ?? fp, currentParams(), engineFrames);
+    const k = key;
+    startEvRun(k, spec, () => (after.key === k ? after.fp : null) ?? fp, currentParams(), engineFrames);
   }
 
   /** The state the slide's procedure leaves the patient in, worked out ahead of its change (second engine). */
@@ -361,6 +363,12 @@ export function linkProcs(): () => void {
     plan = null; key = ''; auto = null; after.key = ''; after.fp = null; setAfter('', null);
   }
 
+  // (the spec's own refusal for the patient now, '' when it can play or the patient already has its result)
+  const whyNow = (): string => {
+    const sp = plan ? specFor(plan.kind) : null, params = currentParams();
+    return sp && params && !sp.had(params) ? sp.can(params, latestMetrics() as never) || '' : '';
+  };
+
   const sync = (): void => {
     const { deck, stops, pos } = useUi.getState();
     if (pos.stop !== curStop) { prevStop = curStop; curStop = pos.stop; }
@@ -390,7 +398,7 @@ export function linkProcs(): () => void {
       if (plan) {
         const sp = specFor(plan.kind), steps = stepsOfPlan(plan);
         // (why: the spec's own refusal for this patient, on the card from the start, as 2D's procEl)
-        const params = currentParams(), why = sp && params && !sp.had(params) ? sp.can(params, latestMetrics() as never) || '' : '';
+        const why = whyNow();
         const done = landsDone(prevStop, pos.stop);
         setProc({ key: k, steps, at: done ? steps.length - 1 : -1, ring: done ? -1 : 0, phase: done ? 'done' : 'wait', why, name: sp?.name ?? plan.kind });
         // (Back from the slide after onto a played-through slide: it stands done, with its graph's line whole; Next moves on, the button plays it again. Any other way in lands before the procedure.)
@@ -420,12 +428,24 @@ export function linkProcs(): () => void {
     }
   };
 
+  // The refusal on the card is the spec's, for the patient now: a slide opened from a link or a jump is first met by the patient that stood before it (its own arrives with the engine's next frame),
+  // so a refusal worked out at arrival ("There is no splenorenal shunt." on a patient who has one a moment later) is worked out again whenever the patient's parameters move, and on every
+  // frame while one stands (the spec reads the readings too). Before the procedure plays only: a played one keeps its own words.
+  const refreshWhy = (): void => {
+    if (!plan || !key) return;
+    const p = useProc.getState();
+    if (p.key !== key || !(p.phase === 'wait' || (p.phase === 'idle' && p.at < 0))) return;
+    const why = whyNow();
+    if (why !== p.why) setProc(why ? { why } : { why, phase: 'wait' });
+  };
+  const offParams = useParamsTick.subscribe(refreshWhy);
+  const offWhyFrames = engineFrames.on(() => { if (useProc.getState().why) refreshWhy(); });
   sync();
   const off = useUi.subscribe((s, prev) => { if (s.pos !== prev.pos || s.stops !== prev.stops || s.boxes.free !== prev.boxes.free) sync(); });
   const offLanded = onLanded(tryAuto);
   const offPlay = onPlay(() => press());
   setProcStep(Object.assign(onKey, { can: (dir: 1 | -1): boolean => !!plan && !!key && (starting ? dir > 0 : procKey(cursor(), dir).act !== 'pass') }));
-  return () => { off(); offPlay(); offLanded(); setProcStep(null); release(); };
+  return () => { off(); offParams(); offWhyFrames(); offPlay(); offLanded(); setProcStep(null); release(); };
 }
 
 // The card's Play button asks the link to play (the link is one per talk; the card does not hold it).

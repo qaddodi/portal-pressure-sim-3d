@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { frameProps, wordsClasses, tightensTable, type FrameLive } from '../src/ui/cards/frame-props.ts';
+import { frameProps, wordsClasses, tightensTable, dataStepOf, sigOf, type FrameLive } from '../src/ui/cards/frame-props.ts';
 
 const rd = (p: string) => readFileSync(p, 'utf8');
 const a: FrameLive = { vars: { '--pz-tk': 0.8 } as never, visual: 'table', sig: 'old|1' };
@@ -83,4 +83,15 @@ test('a table panel past its room sheds its air on every screen, once, and only 
   assert.equal(tightensTable({ ...at, pages: 1, cap: 2 }), false);
   assert.equal(tightensTable({ ...at, visual: 'plane' }), false);
   assert.match(rd('src/ui/deck-ui.css'), /\.pz\.stack \.pz-panel\.pz-tight \{ gap: var\(--sp-2\); padding-bottom: var\(--sp-3\); \}/);
+});
+
+// NCPH 11 and 12, Pregnancy 5 and 6 (13 Dec, no-GPU run): the kept data card stood 354, then 290, then 347 px as the next part's words fitted, because the words' own fit (`wfitK`) was part of the data card's lock key.
+test('the data card\'s lock key is its own steps: the words\' fit and tightness never change it, its pages, ladder step, fit and screen do', () => {
+  const base = { wordsKey: 'ncph/teach:path-psvdscore', pages: 1, at: 1, w: 440, h: 736, lad: 0, tight: false };
+  const key = (o: Partial<Parameters<typeof sigOf>[0]> = {}) => dataStepOf(sigOf({ ...base, ...o }));
+  assert.equal(key(), key({ wordsKey: 'ncph/teach:path-psvdscore-2' }), 'the next part of a cut slide is the same step');
+  assert.equal(key(), key({ wfitK: 0.93 }), 'the words zooming to their room is a step of the words');
+  assert.equal(key(), key({ tight: true }), 'so is a tight table');
+  for (const o of [{ pages: 2 }, { at: 2 }, { w: 402, h: 874 }, { lad: 1 }, { fitK: 0.9 }] as const) assert.notEqual(key(), key(o), JSON.stringify(o));
+  assert.equal(dataStepOf(undefined), '');
 });

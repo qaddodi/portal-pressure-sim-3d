@@ -1448,28 +1448,37 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])20 mg(?![\\w/])"],
   },
-  "pmn.gt-250-mm3": {
-    text: ">250/mm³", value: 250, unit: "/mm³",
-    means: "Spontaneous bacterial peritonitis is diagnosed by an ascitic neutrophil (PMN) count over 250 per cubic millimeter.",
+  "pmn.ge-250-mm3": {
+    text: "≥250/mm³", value: 250, unit: "/mm³",
+    means: "Spontaneous bacterial peritonitis is diagnosed by an ascitic neutrophil (PMN) count of 250 per cubic millimeter or more.",
     source: {
-      doc: "AASLD 2021", ref: "SBP diagnosis (Biggins, Hepatology 2021, p. 1028)",
-      quote: "The diagnosis of SBP/SBE is established with a fluid polymorphonuclear (PMN) leukocyte count >250/mm3.",
+      doc: "KASL 2026", ref: "ascites guideline, SBP recommendation 1 (Song, Clin Mol Hepatol 2026, PMID 42050795)",
+      quote: "SBP is diagnosed when the ascitic PMN count is ≥250/mm3. (A1)",
     },
-    also: [{ doc: "EASL 2018", ref: "decompensated cirrhosis CPG, diagnosis of ascites", quote: "A neutrophil count above 250 cells/μl is required to diagnose SBP (II-2;1)." }],
-    note: 'Read 11 Dec 2026 in the full texts in hales-engine/literature/pdf (biggins2021.txt, easl2018.txt). Baveno VIII states no cut-off. '
-      + 'The Ascites talk\'s notes say ≥250/mm³; both guidelines say over 250.',
+    also: [
+      { doc: "AASLD 2021", ref: "SBP diagnosis (Biggins, Hepatology 2021, p. 1028)", quote: "The diagnosis of SBP/SBE is established with a fluid polymorphonuclear (PMN) leukocyte count >250/mm3." },
+      { doc: "EASL 2018", ref: "decompensated cirrhosis CPG, diagnosis of ascites", quote: "A neutrophil count above 250 cells/μl is required to diagnose SBP (II-2;1)." },
+    ],
+    note: 'Owner ruled 12 Dec 2026 (clinical review, card 2): 250 or more, so a count of exactly 250 is treated. '
+      + 'AASLD 2021 and EASL 2018 write "over 250" (AASLD: "a cutoff with the highest sensitivity chosen to avoid SBP being untreated"; '
+      + 'EASL also writes ≥250 where it defines culture-negative neutrocytic ascites); KASL 2026 writes ≥250. '
+      + 'Read in the full texts in hales-engine/literature/pdf and the KASL full text (PMC13430399). Baveno VIII states no cut-off. '
+      + 'Replaces "pmn.gt-250-mm3" (11 Dec).',
     check: 'unchecked',
     scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])>250/mm³(?![\\w/])"],
+    guard: ["(?<![\\w.,<>≥≤])≥250/mm³(?![\\w/])"],
   },
   "ada.ge-39-iul": {
     text: "≥39 IU/L", value: 39, unit: "IU/L",
-    means: "An ascitic adenosine deaminase at or over 39 IU/L supports tuberculous peritonitis (pooled sensitivity 100%, specificity 97%).",
+    means: "An ascitic adenosine deaminase at or over 39 IU/L raises the suspicion of tuberculous peritonitis "
+      + "(pooled sensitivity 100%, specificity 97% in four prospective studies; 90% and 94% across 20 studies, very low certainty).",
     source: {
       doc: "Riquelme, J Clin Gastroenterol 2006", ref: "meta-analysis, PMID 16940883",
       quote: "Optimal cut-off point was determined at 39 IU/L, and LRs were 26.8 and 0.038 for values above and below this cut-off.",
     },
-    note: 'Read 11 Dec 2026 in the PubMed abstract. AASLD 2021 names ADA among the tests for a low SAAG (its Fig. 1) without a cut-off.',
+    note: 'Read 11 Dec 2026 in the PubMed abstract. AASLD 2021 names ADA among the tests for a low SAAG (its Fig. 1) without a cut-off. '
+      + '12 Dec 2026 (clinical review, card 3): the talk says it raises the suspicion, not that it settles it; '
+      + 'Mahajan 2023 (PMID 37407244, 20 studies, 2,291 participants): sensitivity 90%, specificity 94%, very low certainty.',
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥39 IU/L(?![\\w/])"],

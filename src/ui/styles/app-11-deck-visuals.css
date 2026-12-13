@@ -236,21 +236,48 @@ html .pzc-g .pzb-now { transition: opacity var(--d-small) var(--ease), visibilit
 /* The rounded plot (his G2 look, 27 Oct; plot-look.js): the panel behind a chart's lines, the app's own tile tone, its corners the plot's. */
 /* A case card's own question (slide caseQ): the case's type and size, on a line of its own under it, in the accent so it reads as the ask. */
 .pz-case-q { margin-top: .55em; }
-/* the room's part of a slide that asks (decks/interact.ts): the question's controls, and what the card says once the room has committed, drawn in one grid cell so the card never changes size */
-.pz-int { margin-top: .7em; font-size: .62em; }
+/* the room's part of a slide that asks (decks/interact.ts): the question's controls, and what the card says once the room has committed, drawn in one grid cell so the card never changes size.
+   His pick "Fix as mocked" (12 Dec 2026, /mnt/project-files/mcq-fix-12dec/): the text is the card's own size, never a fraction of it (it was .62em: the reason read 8.8 px on a phone, 9.9 on a Mac);
+   answers at the ladder's --t-val (16 on a phone, 22 on a Mac) and reasons at --t-name (15, 17), docs/approved/type.md; the answers are a ruled list the card's width that wraps, not the compare switch's buttons. */
+.pz-int { --int-row: var(--t-val); --int-why: var(--t-name); align-self: stretch; margin-top: .4em; font: 400 var(--int-why)/1.45 var(--font-ui); }
 .pz-int-stack { display: grid; grid-template-columns: minmax(0, 1fr); }
-.pz-int-ask, .pz-int-said { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: .5em; min-inline-size: 0; }
-/* (the answer's words and its Back button wrap inside the card: a long Back label stood 88 px past a phone's edge and stretched the cell the words were set in, Ten years 18; the words
-   never under the 12 px floor, which .62em of a 14 px card was not: 8.8 px, Ten years 2) */
-.pz-int-p { font-size: max(var(--t-cap), 1em); max-inline-size: 100%; overflow-wrap: anywhere; }
-.pz-int-said .pz-int-back { height: auto; min-height: var(--hit); max-inline-size: 100%; padding-block: var(--sp-2); white-space: normal; text-align: center; line-height: 1.25; }
-.pz-int-said .pz-int-back .ui-b-w { overflow-wrap: anywhere; }
-.pz-int-ask[inert], .pz-int-said[aria-hidden="true"] { visibility: hidden; }
-.pz-int-opts { justify-content: center; }
+.pz-int-ask, .pz-int-said { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: .5em; min-inline-size: 0; transition: opacity var(--d-small) var(--ease); }
+.pz-int-ask[inert], .pz-int-said[aria-hidden="true"] { visibility: hidden; opacity: 0; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
 .pz-int-guess { display: flex; flex-direction: column; align-items: center; gap: .3em; width: 100%; }
 .pz-int-guess .sl-row { width: 100%; }
 .pz-int-p { margin: 0; text-align: center; }
-.pz-int-said[data-right="false"] .pz-int-p:first-child { color: var(--ink-mid, inherit); }
+/* A choice: one row per answer, a hairline between rows (the quick check's ruled list), the letter in the accent, the words at the left and wrapping. The rows stay after the tap: the pick
+   in 600 with its letter (the X only closes), the right answer in 600 with the check in --ok, the rest in the third ink. Out-ranks the compare switch's own rules (.pz-ab / .pz-abb, app-04/05). */
+.pz-case .pz-int .pz-ab.pz-int-opts { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 0; width: 100%; max-width: none; margin: 0 0 .9em; padding: 0; background: none; border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius: 0; box-shadow: none; zoom: 1; }
+.pz-case .pz-int .pz-int-opts > .pz-abb { display: flex; align-items: center; gap: .7em; flex: none; width: 100%; min-width: 0; min-height: max(48px, var(--hit)); padding: .55em .3em; zoom: 1;
+  border: 0; border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius: var(--r-control); background: none; text-align: left; white-space: normal;
+  font: 500 var(--int-row)/1.3 var(--font-ui); color: var(--text); transition: color var(--d-small) var(--ease), scale var(--d-flip) var(--ease); }
+.pz-int-t { flex: 1 1 auto; min-width: 0; }
+.pz-int-l { flex: none; display: grid; place-items: center; width: 1.2em; font-weight: 600; color: var(--accent); }
+.pz-int-l > * { grid-area: 1 / 1; transition: opacity var(--d-small) var(--ease); }
+.pz-int-ch { transition: opacity var(--d-small) var(--ease), color var(--d-small) var(--ease); }
+.pz-int-ch::before { content: attr(data-l); }
+.pz-int-l > .sh-ic { width: var(--ic-s); height: var(--ic-s); opacity: 0; }
+.pz-int-ok { color: var(--ok-ink); }
+.pz-int[data-done] .pz-int-opts > .pz-abb { color: var(--text-3); }
+.pz-int[data-done] .pz-int-opts > .pz-abb .pz-int-ch { color: var(--text-3); }
+.pz-int[data-done] .pz-int-opts > .pz-abb[data-mark] { color: var(--text); font-weight: 600; }
+.pz-int[data-done] .pz-int-opts > .pz-abb[data-mark="pick"] .pz-int-ch { color: var(--text-2); }
+.pz-int[data-done] .pz-int-opts > .pz-abb[data-mark="right"] .pz-int-ch { opacity: 0; }
+.pz-int[data-done] .pz-int-opts > .pz-abb[data-mark="right"] .pz-int-ok { opacity: 1; }
+/* What the card says: every option's reason is laid in one cell, only the chosen one seen, so the room is the longest one's before and after the tap. Left, under the list, in the second ink;
+   the verdict on its own line in 600; the way back a text action that wraps (reviewer H5: a long title ran out of the card). */
+.pz-int-said:has(.pz-int-fbs) { align-items: stretch; }
+.pz-int-fbs { display: grid; min-inline-size: 0; }
+.pz-int-fb { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-start; gap: .5em; min-inline-size: 0; transition: opacity var(--d-small) var(--ease); }
+.pz-int-fb:not([data-on]) { visibility: hidden; opacity: 0; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
+.pz-int-fb .pz-int-p { text-align: left; color: var(--text-2); }
+.pz-int-v { display: block; font-weight: 600; color: var(--text); }
+.pz-int .pz-int-back { align-self: flex-start; max-inline-size: calc(100% + 8px); margin-inline-start: -8px; white-space: normal; text-align: left; font: 600 var(--int-why)/1.3 var(--font-ui); height: auto; min-height: var(--hit); }
+.pz-int .ui-b.pz-int-back { height: auto; justify-content: flex-start; }
+.pz-int-back .ui-b-w { white-space: normal; }
+.pz-int .pz-int-back-room { display: flex; align-items: center; min-height: var(--hit); padding: 0 8px 0 calc(8px + var(--ic-s) + 8px); box-sizing: border-box; }
 
 
 /* The endoscopic view in the readings card (scope-tile.js): a round picture with its name over it and what it shows under it. The tile
