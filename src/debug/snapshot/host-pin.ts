@@ -52,13 +52,25 @@ export async function pinModel(r: Req): Promise<string> {
   tapEngine();
   const snap = pin.saved;
   if (!snap || !Number.isFinite(snap.t)) { note('model moment: no saved state to put back (the moment is where the pause found it)'); return ''; }
+  return restoreTo(r, snap, after);
+}
+
+/** What a held control must be able to undo (the capture holds Hold to strain down for its picture): the slide's pinned state and the messages that follow it, as they stand NOW, before the press
+ *  (an action of the page's own drops them from the pin's record). Returns the step that puts the model back on that moment, paused; '' when there was none to put back. */
+export function heldModel(): (r: Req) => Promise<string> {
+  tapEngine();
+  const snap = pin.pinned, msgs = [...after];
+  return async (r) => (snap && Number.isFinite(snap.t) ? restoreTo(r, snap, msgs) : '');
+}
+
+async function restoreTo(r: Req, snap: NonNullable<typeof pin.saved>, afterMsgs: readonly ToWorker[]): Promise<string> {
   const c = engine();
   // (sent past the tap: putting the same state back is not a move of the model)
   const raw = Object.getPrototypeOf(c).send.bind(c) as (m: ToWorker) => void;
   const before = live.frame?.gen;
   let tp = clock.nowReal();
   raw({ type: 'restore', snap });
-  for (const m of after) raw(m);
+  for (const m of afterMsgs) raw(m);
   raw({ type: 'run', running: false });
   // (the worker answers in the order it works: once this answer is in, the restore has been made; then a frame of it is waited for)
   note(`model moment: restore sent (the page's last sends: ${sent.slice(-4).join(', ') || 'none'})`);
