@@ -8,11 +8,13 @@
  *  screen holds at the 12 px floor, so the controls or the teaching text stood under the presenter bar (his pick 12 Dec:
  *  "Split them on short phones"). Same gradient 9, the one table cut
  *  into three there (13 Dec, build 9ee899b3: its second part stood 19 px past its card at 440 x 736 with every air given back), shows its reference row with each of the others.
+ *  Varices 8, the two-trials card (review 13 Dec, 440 x 736): the pair needs 282 px at the 12 px floor and its room was about 176, so it drew at 8 to 9 px. A short phone gets one trial a slide, the
+ *  words shared out by sentence (the coordinator's call, his 12 Dec pick to split slides on short phones): overlay.ts SHORT_PHONE_TOOLS.
  *  Gastric varices 4 cannot be cut further (a part shows the rows it reads against). */
 // (written as entries: tests/deck-overlay.test.ts keeps every "deck/slide": line out of the app, but the overlay)
 export const SHORT_PHONE_PAGES: Readonly<Record<string, number>> = Object.fromEntries([
   ['albumin/summary', 2], ['treatment/summary', 2], ['tips-candidacy/summary', 2], ['ncph/path-psvdscore', 2], ['pregnancy/scope', 2],
-  ['same-gradient/summary', 3],
+  ['same-gradient/summary', 3], ['varices/primary', 2],
 ]);
 /** An upright phone shorter than this (css px) gets the extra cuts above, unless the table has its own height below. */
 export const SHORT_PHONE_H = 800;

@@ -70,23 +70,29 @@ test('a time-lapse slide is met at its days done untucked, tucked, then at day 0
   assert.equal(lapseStartOf(tucked), null, 'a second view has no day 0 of its own');
 });
 
-import { STILL_CSS, holdCssStill } from '../src/ui/debug/audit/capture-still-css.ts';
+import { endTransitionOf, holdCssStill } from '../src/ui/debug/audit/capture-still-css.ts';
 
-test('the capture\'s transition rule is one millisecond, never zero (a zero one fires no transitionend, which the Treat card\'s reduced glide waits on), and touches no animation', () => {
-  assert.match(STILL_CSS, /transition-duration:1ms/);
-  assert.doesNotMatch(STILL_CSS, /transition-duration:0/);
-  assert.doesNotMatch(STILL_CSS, /animation/);
+test('a transition run is ended for its own property only, and one that is over or missing is left', () => {
+  const made = (transitionProperty: string, playState: string) => {
+    const a = { transitionProperty, playState, finished: 0, finish() { a.finished++; } };
+    return a;
+  };
+  const colour = made('color', 'running'), move = made('transform', 'running'), over = made('color', 'finished'), anim = { playState: 'running', finish() { throw new Error('an animation is never finished here'); } };
+  const target = { getAnimations: () => [colour, move, over, anim] };
+  assert.equal(endTransitionOf({ target, propertyName: 'color' }), 1);
+  assert.deepEqual([colour.finished, move.finished, over.finished], [1, 0, 0]);
+  assert.equal(endTransitionOf({ target: null, propertyName: 'color' }), 0);
+  assert.equal(endTransitionOf({ target: {}, propertyName: 'color' }), 0);
 });
 
-test('the rule is put in the page once and taken out by the one that put it', () => {
-  const els: { id: string; textContent: string; removed: boolean; remove(): void }[] = [];
+test('the listener is put on the document once, in the capture phase, and taken off by the one that put it', () => {
+  const on: { type: string; fn: unknown; cap: unknown }[] = [];
   const doc = {
-    getElementById: (id: string) => els.find((e) => e.id === id && !e.removed) ?? null,
-    createElement: () => { const e = { id: '', textContent: '', removed: false, remove() { e.removed = true; } }; return e; },
-    head: { append: (e: (typeof els)[number]) => { els.push(e); } },
+    addEventListener: (type: string, fn: unknown, cap: unknown) => { on.push({ type, fn, cap }); },
+    removeEventListener: (type: string, fn: unknown) => { const i = on.findIndex((x) => x.type === type && x.fn === fn); if (i >= 0) on.splice(i, 1); },
   } as unknown as Document;
   const off = holdCssStill(doc), again = holdCssStill(doc);
-  assert.equal(els.length, 1);
-  again(); assert.equal(els[0]!.removed, false, 'the second caller leaves it');
-  off(); assert.equal(els[0]!.removed, true);
+  assert.deepEqual(on.map((x) => [x.type, x.cap]), [['transitionrun', true]]);
+  again(); assert.equal(on.length, 1, 'the second caller leaves it');
+  off(); assert.equal(on.length, 0);
 });
