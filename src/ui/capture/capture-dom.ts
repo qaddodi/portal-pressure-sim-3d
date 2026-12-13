@@ -348,6 +348,14 @@ export function readScreen(stage: Rect | null, stageImg: CanvasImageSource | nul
   return c.out;
 }
 
+/** Only these elements and what is in them (the figure's label layers), read as readScreen reads the page, with no figure under them: the Lecture notes' figures take the names alone and lay
+ *  them as text over their own picture (ui/deck/figures/svg.ts). */
+export function readLayers(roots: readonly Element[]): ScreenItem[] {
+  const c: Ctx = { out: [], stage: null, stageImg: null, stageDrawn: true };
+  for (const r of roots) visit(r, c, 1, [], 1, undefined);
+  return c.out;
+}
+
 const roundedPath = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => { g.beginPath(); if (r > 0 && g.roundRect) g.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); else g.rect(x, y, w, h); };
 
 /** The drawing list painted on `g`, whose transform maps CSS px onto the picture; `s` is the picture's pixels per CSS px (a canvas shadow is measured in picture pixels, not in the transform's). */

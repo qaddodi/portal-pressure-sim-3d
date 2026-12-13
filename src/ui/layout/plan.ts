@@ -267,9 +267,22 @@ export const pairTop = (H: number, total: number, top0: number, foot: number): n
 /** Where the cards go. `active` is the wallet's showing card (iPhone: the other becomes the strip). `step` is the wallet's step on its side. */
 /** `keyReach`: how far left of the pill the slide's widest lens key reaches on a wide screen (scene/labels/deck-link.ts keyReachAt), px. */
 /** `keyOn`: the lens key's size where it stands on a sideways phone's pill (scene/labels/deck-link.ts keyOnPillAt), null for none. */
+/** The Lecture notes' figure frame (ui/deck/figures/frame-child.ts, owner 13 Dec 2026): no card stands, and the figure's room is the whole box, so the camera frames the subject in all of it
+ *  and the names keep off nothing but the box's edge. Set once, by that frame, before its talk opens; never on a page a person uses. */
+let bareRoom = false;
+export const setBareRoom = (on: boolean): void => { bareRoom = on; };
+export const bareRoomOn = (): boolean => bareRoom;
+/** The plan of the notes' figure frame: no card, no strip, the room the whole safe box, the pill's keep-out an empty box past the corner (the pill is not drawn there). */
+export function barePlan(vp: Viewport): Plan {
+  const { safe } = vp, free = { x: safe.left, y: safe.top, w: Math.max(0, vp.w - safe.left - safe.right), h: Math.max(0, vp.h - safe.top - safe.bottom) };
+  return { device: deviceClass(vp.w, vp.h), layout: layoutOf(vp.w, vp.h), sideways: isSideways(vp.w, vp.h), cards: [], strip: null, shut: false, docked: false, tucked: null,
+    scrolled: false, scrollDy: 0, free, overflow: [], maxH: { words: 0, data: 0 }, short: false, bar: barOf(vp), pillKey: { x: vp.w, y: vp.h, w: 0, h: 0 } };
+}
+
 export function planLayout(
   vp: Viewport, needs: Need[], active: Slot = 'words', step = 0, dock = false, aspect = FIGURE_ASPECT, keyReach = 0, keyOn: { w: number; h: number } | null = null,
 ): Plan {
+  if (bareRoom) return barePlan(vp);
   const device = deviceClass(vp.w, vp.h);
   const layout = layoutOf(vp.w, vp.h);
   const sideways = isSideways(vp.w, vp.h);

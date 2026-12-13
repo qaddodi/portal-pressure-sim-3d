@@ -76,4 +76,29 @@ stiffness bar. The Doppler, the beat record and the procedure graphs print as pi
 ## Pictures: tried and turned down (30 Nov 2026)
 
 Screenshots of the app's 3D figure at each slide were tried (eb1a327c) and the owner turned them down: "those captures suck. abort the whole captured
-stuff and keep only text for now", and "very minimalistic". The screenshots stay off. The chart pictures above came back the way he asked: mocked first, built after he picked them.
+stuff and keep only text for now", and "very minimalistic". Those screenshots stay off. The chart pictures above came back the way he asked: mocked first, built after he picked them,
+and so did the figures below.
+
+## Figures (13 Dec 2026, his pick: option A of `/mnt/project-files/notes-figures-12dec/recs.md`)
+
+His words: "Can we now improve the note generation to include the actual figure from the slides now that we have a good capture? ... I still like the notes now but if we could add
+figures with labels would be perfect." The notes are unchanged; each block where the room sees the figure gains it, under the key line, inside the block's top, with the lens key
+under it in words and colours (`handout.ts figKeyHTML`, the app's own `keyModel` in the Light look).
+
+- **Drawn on the reader's device when Print notes is pressed** (`src/ui/deck/figures/run.ts`). A quiet sheet covers the app (the app under it is inert) and shows the figure being
+  drawn and "Figure 4 of 9"; when the last is in, "Open the notes" opens the tab in that second tap (a tab may only open from a tap, and a tab behind gets no frames to draw with).
+  The figures a built-in talk drew are kept for the visit (a map in `talk/library.ts`, handed to the sheet as `keep`), so the next Print notes of that talk opens at once, in one tap; a reload (and a new build) draws again.
+- **The drawing is the app itself, in a frame at a paper box's size** (`figures/frame-child.ts`): 340 x 280 CSS px, or 340 x 400 for a subject taller than wide (`figures/blocks.ts
+  BOX`, from the layout's own `figureAspect`). The frame is named (`boot/started.ts`), stands no card (`plan.ts barePlan`: the room is the whole box), and hides the pill, the credit
+  and the key (`global.css`). So the camera frames the subject in the whole box and the names are solved there at a phone's sizes, the same framing on every reader's device. Its storage
+  writes are dropped, so its walk never overwrites the reader's session, place in a talk or settings.
+- **The moment** is the slide as the room last sees it: the block's last card stepped to its end (`capture-jump.ts stepToEnd`), then still (`capture-settle.ts stillPage`), the walk
+  Settings > Capture this deck already ships, at the audit's clock speed. Light look, flow marks off.
+- **Labels are real text** (`figures/svg.ts`): the label layers are read as the capture reads the page (`capture-dom.ts readLayers`) and written as SVG text with their halo
+  (`paint-order: stroke`), leaders and rings as SVG lines and shapes; the figure is the only raster, a JPEG at 3x the box. Sharp at any zoom and found by a search in the PDF.
+- **Which blocks** (`figures/blocks.ts figureAsks`): a slide with a scene or a named shot, no summary table and no centred 2D panel, and only where the picture changes from the block
+  before (view, camera, lens, names, patient, catheter, time-lapse, instrument). 424 of 525 blocks over the 43 talks, about 10 a talk, 20 at most (Ascites).
+- **Never a wrong picture:** a figure whose own state did not arrive, or that could not be drawn within 45 s, prints none; a frame that does not start prints the notes as before.
+- Not done yet from recs.md: names solved with no memory of the slide before (the frame keeps the solver's standing spots), a cache that lasts across reloads, and the snapshot host's
+  prepare / verify (the frame uses the Capture this deck walk). Tests: `tests/notes-figures.test.ts` (every talk, the SVG, placement, key, bare plan, storage seal) and
+  `tests/notes-figures-mounts.test.ts` (the sheet and the frame's messages, mounted).
