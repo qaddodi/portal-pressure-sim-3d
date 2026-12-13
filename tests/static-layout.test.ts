@@ -54,3 +54,14 @@ test('max 0 takes no step and is not converged', async () => {
   assert.equal(r.converged, false);
   assert.equal(r.steps, 0);
 });
+
+test('a seed that the first step leaves as it stood is calm after one step; a step that moves it is not', async () => {
+  const same = await fixedPoint(seq(['a', 'a']), { max: 6, seed: 'a' });
+  assert.equal(same.converged, true);
+  assert.equal(same.steps, 1, 'the layout before the pass equals the layout after it: two equal readings');
+  const moved = await fixedPoint(seq(['b', 'b']), { max: 6, seed: 'a' });
+  assert.equal(moved.converged, true);
+  assert.equal(moved.steps, 2, 'a layout the pass changed is confirmed by a second one');
+  const stale = await fixedPoint(() => 'a', { max: 3, seed: 'a', why: () => '1 painted chip(s) are not in the keep-out list' });
+  assert.equal(stale.converged, false, 'a missing chip stops it however equal the readings');
+});

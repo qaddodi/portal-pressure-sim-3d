@@ -47,6 +47,8 @@ export async function solveLayoutOnce(r: Req): Promise<{ frames: number; ms: num
   setCoveredLook(true); setLabelsShare(600000);
   let undo = freshPlacement();
   r.onEnd(() => { undo(); setCoveredLook(false); setLabelsShare(0); });
+  // (the reading before the first pass: a pass that leaves the layout as it stood is calm after one frame, the same two equal readings, the first taken before the frame)
+  const seed = layoutReading();
   const res: FixedPointResult = await fixedPoint(async (i) => {
     if (!r.live()) return 'cancelled';
     // (the chips as painted now, not as they were 260 ms after the last change)
@@ -59,6 +61,7 @@ export async function solveLayoutOnce(r: Req): Promise<{ frames: number; ms: num
   }, {
     max: LAYOUT_MAX_PASSES,
     calm: 2,
+    seed,
     // (a painted chip the claims do not hold is not a fixed point: the claims are read again in the next pass)
     why: () => (staleWalls().length ? `${staleWalls().length} painted chip(s) are not in the keep-out list` : ''),
   });

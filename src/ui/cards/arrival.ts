@@ -16,6 +16,12 @@ export const PANE_MS = 25000;
 export const LANDING_MS = 6000;
 /** How long a card's measured height must stand still before the card is let in (a late row or readout has come by then). */
 export const SETTLE_MS = 120;
+/** The audit's static capture sees no card come in and measures the layout again before every picture, so its cards hold for two frames (a row or readout that mounts in the frame after the first
+ *  measure has come by then) and not for the whole of SETTLE_MS. Set by the capture for its run (capture-fast.ts) and put back; a learner's page always holds SETTLE_MS. */
+export const CAPTURE_SETTLE_MS = 34;
+let held = SETTLE_MS;
+export const settleHoldMs = (): number => held;
+export const setCaptureSettle = (on: boolean): void => { held = on ? CAPTURE_SETTLE_MS : SETTLE_MS; };
 
 /** How long a slide stands landed before the cards of the next one are built out of sight.
  *  The arrival's own glide and the figure's ease are over by then, and a learner who presses Next at once gets the cards the usual way. */

@@ -230,11 +230,14 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
   }
   // (the slide's time-lapse at the rest asked for, when the page arrived at the other or has not shown it yet: the figure and the counter put on it, the page landed again)
   if (t.lapse && r.live()) {
+    // (the page that arrived at the rest asked for (setLapseView, above) shows it already: nothing moved the model, so it stands pinned and is not put back and waited for a second time)
+    const moves0 = modelMoves();
     await untilReal(r, () => showLapseView(t.lapse!) === t.lapse, 30000);
     if (!r.live()) return;
     if (showLapseView(t.lapse) !== t.lapse) throw new SnapshotError('model-not-ready', 'model', `the slide ${t.slide} would not show its time-lapse ${t.lapse}: its states are not in`);
-    note(`time-lapse: ${t.lapse}`);
-    await land(r);
+    const moved = modelMoves() !== moves0 || pinStale();
+    note(`time-lapse: ${t.lapse}${moved ? '' : ' (shown on arrival: the model is not put back again)'}`);
+    if (moved) await land(r);
   }
   if (!r.live()) return;
   const p = ui().pos;
