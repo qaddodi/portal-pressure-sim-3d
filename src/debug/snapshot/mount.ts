@@ -104,11 +104,22 @@ export function createSnapshotApi(o: { liveDraw?: boolean; direct?: boolean; sta
         // (asked again and again: the making stands down while a worker answers (the weld plan, the cells, the ink) and comes back unrushed, and an unrushed job waits behind any
         //  clock hold; at page start it stood at "lobule vessels" for the whole 120 s, 12 Dec run 47)
         let early = '';
+        // (where the making spends its time, by the stage the scene names: each time the stage changes the one before is closed with the real ms it stood. The wait wakes on the page's next frame,
+        //  50 ms at the longest, not on a 100 ms timer of its own: a job that stood down for a worker (the plate, the cells, the ink, the weld plan) is asked again when that worker has answered,
+        //  not up to 100 ms later. 3.6 s of the 13 Dec run of e97a66f2 was this wait with nothing said of what it was for)
+        const stages: string[] = [];
+        let stage = '', stageAt = t0;
+        const close = (): void => { const ms = Math.round(clock.nowReal() - stageAt); if (ms >= 5) stages.push(`${stage || 'start'} ${ms}`); stageAt = clock.nowReal(); };
         while (!ready() && clock.nowReal() - t0 < MICRO_WARM_MS) {
           sceneApi.prepareMicro();
-          await new Promise<void>((ok) => { clock.afterReal(ok, 100, 'snapshot-warm'); });
+          await nextFrame(50);
+          const now = cel.microWhat.replace(/, most in .*/, '');
+          if (now !== stage) { close(); stage = now; }
           if (!early && clock.nowReal() - t0 > 2000) early = `; at 2 s: ${cel.microWhat}, ${slotState()}`;
         }
+        close();
+        const work = slotStats().find((x) => x.tag === 'micro');
+        const profile = ` [stages (ms): ${stages.join(', ')}; the job's own work ${work ? Math.round(work.totalMs) : '?'} ms in ${work ? work.slices : '?'} slices]`;
         // (the micro job's own count when it is not done: slices run, steps, work, and the holds it last waited behind, so a stall names itself)
         const st = slotStats().find((x) => x.tag === 'micro');
         const by = st?.parkedBy?.length ? `, last held by ${st.parkedBy.join(', ')}` : '';
@@ -118,7 +129,7 @@ export function createSnapshotApi(o: { liveDraw?: boolean; direct?: boolean; sta
         const slot = ready() ? '' : `; the slot: ${slotState()}`;
         const why = `${cel.microWhat || 'not started'}${job}; others not done: ${others || 'none'}${slot}${early}`;
         const took = clock.nowReal() - t0;
-        return { said: `${ready() ? 'lobule made' : `lobule still being made (${why})`} in ${Math.round(took)} ms`, ms: took };
+        return { said: `${ready() ? 'lobule made' : `lobule still being made (${why})`} in ${Math.round(took)} ms${profile}`, ms: took };
       };
       // (the two share no work: the lobule is made while the first talk opens, not after it. In the 13 Dec run of e97a66f2 the talk took 1.3 s and the lobule 3.6 s,
       //  one after the other)
