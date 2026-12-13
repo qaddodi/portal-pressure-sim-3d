@@ -461,11 +461,13 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "kicker": "After a TIPS",
    "site": "sin",
    "title": "After a TIPS: does she still need a beta-blocker?",
-   "line": "After rebleeding despite carvedilol and EVL, she undergoes TIPS. Her portosystemic gradient (PSG) falls to {ppg} ({fact:psg.target|pill}): a beta-blocker is then no longer required.",
-   "notes": "Source: Baveno VIII 4.13; AASLD 2024. The TIPS for rebleeding is Baveno VIII 4.13. The no-beta-blocker rule comes from AASLD 2024's discussion of secondary prophylaxis of gastric variceal bleeding; the model applies it to her esophageal bleed. Baveno VIII has no separate statement on carvedilol after a TIPS. Carvedilol is off in the model here. The PSG, read across the stent, is the portal pressure minus the IVC pressure. A TIPS also diverts portal flow from the liver, so she is monitored for hepatic encephalopathy.",
+   "line": "After rebleeding despite carvedilol and EVL, she undergoes TIPS. Her portosystemic gradient (PSG) falls to {ppg} ({fact:psg.target|pill}). " +
+    "The rule that lets a beta-blocker stop at that gradient was written for gastric varices; for her esophageal bleed it is a judgment.",
+   "notes": "Source: Baveno VIII 4.13; AASLD 2024. The TIPS for rebleeding is Baveno VIII 4.13. The no-beta-blocker rule comes from AASLD 2024's discussion of secondary prophylaxis of gastric variceal bleeding (NSBB not required once the gradient is under 12 mmHg); it is stated for gastric varices only, so for her esophageal bleed no guideline says carvedilol can stop, and Baveno VIII has no separate statement on carvedilol after a TIPS. The model shows her off carvedilol here, which is a modeling choice, not a rule. The PSG, read across the stent, is the portal pressure minus the IVC pressure. A TIPS also diverts portal flow from the liver, so she is monitored for hepatic encephalopathy.",
    "ask": [
     "After a TIPS her portosystemic gradient is 9 mmHg. Does she still need carvedilol for variceal bleeding?",
-    "No: a beta-blocker is not required once the gradient is {fact:pressure.lt-12-mmhg}."
+    "Not by a stated rule. The gradient under {fact:pressure.lt-12-mmhg} that lets a beta-blocker stop was written for gastric varices; " +
+     "for an esophageal bleed it is a judgment, and the model shows her off carvedilol."
    ]
   },
   {

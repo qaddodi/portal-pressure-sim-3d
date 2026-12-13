@@ -46,7 +46,8 @@ const COMPARED_SLIDES: CopiedDeck['slides'] = [
     + '(the PPG, or the PSG once a stent is in) and the dot on treatment, on a scale that starts at zero. '
     + `A TIPS lowers the gradient by more than half; each drug lowers it by about a fifth or less. ${MODEL_ONLY} `
     + 'Terlipressin\'s fall is fitted to small studies and a larger cohort measured less; octreotide\'s fall is its first minutes only.',
-  ask: ['Which treatment lowers the gradient most, and which drug comes next?', 'A TIPS lowers it most. Of the drugs, carvedilol lowers it furthest here.'],
+  ask: ['Which treatment lowers the gradient most, and which drug comes next?',
+    'A TIPS lowers it most. Of the drugs, the model has carvedilol lowering it furthest, and trials find it lowers the HVPG at least as much as propranolol.'],
  },
 ];
 

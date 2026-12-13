@@ -76,7 +76,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     low: 'Either threshold, or HRS-AKI, means reduce or stop carvedilol. Any one of the three is enough.',
     restart: 'Two units later her pressure has recovered and she has no HRS-AKI. Restart carvedilol and titrate again.',
     evl: 'After a variceal bleed it is carvedilol plus banding, even though she was already on carvedilol. Her ascites also puts TIPS and transplant on the table.',
-    tips: 'She rebled on both, so she gets a TIPS. Once the PPG is {fact:psg.target} a beta-blocker is no longer required.',
+    tips: 'She rebled on both, so she gets a TIPS. The rule that a beta-blocker can stop once the PSG is {fact:psg.target} was written for gastric varices; for her it is a judgment.',
     cure: 'A different patient, sober two years, ascites gone off diuretics. His HVPG on carvedilol looks fine, but the drug itself lowers it, so it proves nothing.',
     stop: 'Off carvedilol for a month, his HVPG is {fact:hvpg.lt-10-mmhg}. CSPH has resolved, so carvedilol may stop, even with varices still there.',
     summary: 'One drug from CSPH to recompensation: start at CSPH, keep it through ascites, hold it for low pressure or HRS-AKI, stop it once CSPH has resolved.',

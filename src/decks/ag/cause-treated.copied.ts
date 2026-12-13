@@ -717,7 +717,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "notes": "Curing hepatitis C, suppressing hepatitis B, stopping alcohol or losing weight is the most effective long-term treatment of portal hypertension, but the pressure falls over years, not weeks. Patients whose CSPH persists keep their beta-blocker. HCC surveillance continues after any cure in a patient who had cirrhosis. Hepatitis B behaves like hepatitis C here: entecavir or tenofovir, taken long term, suppresses the virus, and the LSM and the HVPG fall over years; the HCC risk falls but does not disappear.",
    "ask": [
     "After cure, who still needs carvedilol?",
-    "Anyone in whom CSPH persists, as shown by the HVPG or by LSM and platelet count."
+    "Anyone in whom CSPH persists, shown by the HVPG measured off the drug. For a patient who never decompensated, no stiffness or platelet rule decides it after cure (Baveno VIII gives none)."
    ]
   }
  ]

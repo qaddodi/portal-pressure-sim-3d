@@ -552,7 +552,14 @@ export const FIGURES = {
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',
-    guard: ["\\bbelow\\s+(?:about\\s+)?10 mmHg(?![\\w/])","\\breaches about\\s+(?:about\\s+)?10 mmHg(?![\\w/])","\\babove\\s+(?:about\\s+)?10 mmHg(?![\\w/])","\\bexceeds?\\s+(?:about\\s+)?10 mmHg(?![\\w/])","\\bpasses\\s+(?:about\\s+)?10 mmHg(?![\\w/])","\\bunder\\s+(?:about\\s+)?10 mmHg(?![\\w/])"],
+    guard: [
+      "\\bbelow\\s+(?:about\\s+)?10 mmHg(?![\\w/])",
+      "\\breaches about\\s+(?:about\\s+)?10 mmHg(?![\\w/])",
+      "\\babove\\s+(?:about\\s+)?10 mmHg(?![\\w/])",
+      "\\bexceeds?\\s+(?:about\\s+)?10 mmHg(?![\\w/])",
+      "\\bpasses\\s+(?:about\\s+)?10 mmHg(?![\\w/])",
+      "\\bunder\\s+(?:about\\s+)?10 mmHg(?![\\w/])",
+    ],
   },
   "hvpg.ge-10-mmhg": {
     text: "≥10 mmHg", value: 10, unit: "mmHg",
@@ -1083,7 +1090,14 @@ export const FIGURES = {
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',
-    guard: ["\\bunder\\s+(?:about\\s+)?12 mmHg(?![\\w/])","\\bfrom about\\s+(?:about\\s+)?12 mmHg(?![\\w/])","\\bbelow\\s+(?:about\\s+)?12 mmHg(?![\\w/])","\\bcrosses\\s+(?:about\\s+)?12 mmHg(?![\\w/])","\\bexceeds?\\s+(?:about\\s+)?12 mmHg(?![\\w/])","(?<![\\w.,<>≥≤])12 mmHg (?:cut-off|line|reference|rule|threshold|criterion|target)\\b"],
+    guard: [
+      "\\bunder\\s+(?:about\\s+)?12 mmHg(?![\\w/])",
+      "\\bfrom about\\s+(?:about\\s+)?12 mmHg(?![\\w/])",
+      "\\bbelow\\s+(?:about\\s+)?12 mmHg(?![\\w/])",
+      "\\bcrosses\\s+(?:about\\s+)?12 mmHg(?![\\w/])",
+      "\\bexceeds?\\s+(?:about\\s+)?12 mmHg(?![\\w/])",
+      "(?<![\\w.,<>≥≤])12 mmHg (?:cut-off|line|reference|rule|threshold|criterion|target)\\b",
+    ],
   },
   "pressure.above-8-mmhg": {
     text: "8 mmHg", value: 8, unit: "mmHg",

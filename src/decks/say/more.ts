@@ -197,7 +197,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     'a4-lumen': 'Six months later the vein is fully patent.',
     'a4-grid': 'The OCP was reversible; factor V Leiden homozygosity is permanent and major. Long-term therapeutic anticoagulation.',
     a5: 'Budd–Chiari with tense ascites despite anticoagulation and diuretics, and no stenosis to stent. With the hepatic veins thrombosed, the shunt goes straight to the IVC.',
-    menu: 'The drugs lower the PPG a little and liver blood flow with it, carvedilol lowering the PPG most. A TIPS or surgical shunt lowers it further and diverts the most portal blood.',
+    menu: 'The drugs lower the PPG a little and liver blood flow with it, carvedilol at least as much as propranolol. A TIPS or surgical shunt lowers it further and diverts the most portal blood.',
     relation: 'Ask which treatments lower the PPG but not the HVPG. Anticoagulation and a DIPS; carvedilol and a TIPS lower both.',
     summary: 'Treat where the pressure builds: the bleed by its risk, the ascites by its source, the thrombus by anticoagulation, the blocked veins by a shunt that can drain.',
   },
