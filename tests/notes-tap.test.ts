@@ -1,23 +1,26 @@
-// Print notes opens its tab in the tap itself (13 Dec 2026, Mohammad: "Print notes doesn't work" after the drawn figures came in; they are held back, talk/library.ts DRAW_FIGURES):
-// one tap of Print notes opens one tab at once, writes the waiting page into it and puts no sheet over the app. Mounted in node with a stand-in window.
+// Print notes with figures (13 Dec 2026, Mohammad: "I need figures in the notes as you mocked"): the first tap puts the figure sheet over THIS app (its own walk draws them, deck/figures/in-app.ts;
+// a second copy of the app made his iPhone load the page again) and opens no tab yet: the tab opens on Open the notes, in that tap. Mounted in node with a stand-in window.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { FakeEl } from './fr-fake-dom.ts';
 
-test('one tap of Print notes opens the notes tab in that tap, with its waiting page, and no sheet over the app', async () => {
+test('the first tap of Print notes puts the figure sheet over the app and opens no tab yet', async () => {
   const g = globalThis as Record<string, unknown>;
-  let opened = 0, written = '';
-  const appended: unknown[] = [];
-  const tab = { closed: false, document: { open() {}, write(s: string) { written += s; }, close() {} }, close() {}, addEventListener() {} };
+  let opened = 0;
   const had = { window: g.window, document: g.document, location: g.location };
+  const html = new FakeEl('html'), head = new FakeEl('head'), body = new FakeEl('body');
+  html.root = true; html.append(head, body);
   g.location = new URL('https://x.test/app/');
-  g.window = Object.assign(Object.create(globalThis), { open: () => { opened++; return tab; }, location: g.location, addEventListener() {}, removeEventListener() {} });
-  g.document = { body: { append: (n: unknown) => { appended.push(n); } }, head: { append() {} }, getElementById: () => null, createElement: () => ({ style: {} }) };
-  (g as { open?: unknown }).open = (g.window as { open: unknown }).open;
+  const open = () => { opened++; return null; };
+  g.window = Object.assign(Object.create(globalThis), { open, location: g.location, addEventListener() {}, removeEventListener() {} });
+  g.document = { head, body, documentElement: html, getElementById: () => null, createElement: (t: string) => new FakeEl(t) };
+  (g as { open?: unknown }).open = open;
   try {
     const { notes } = await import('../src/ui/talk/library.ts');
     notes('ncph');
-    assert.equal(opened, 1, 'the tab is opened in the tap, before anything is awaited (Safari opens a tab only inside a tap)');
-    assert.ok(written.length > 0, 'the tab shows the waiting page at once');
-    assert.equal(appended.length, 0, 'no figure sheet covers the app');
+    for (let i = 0; i < 200 && !body.querySelector('.nf-sheet'); i++) await new Promise((r) => setTimeout(r, 10));
+    assert.ok(body.querySelector('.nf-sheet'), 'the figure sheet covers the app');
+    assert.equal(body.querySelector('iframe'), null, 'with no second copy of the app');
+    assert.equal(opened, 0, 'no tab yet: it opens on Open the notes');
   } finally { Object.assign(g, had); delete (g as { open?: unknown }).open; }
 });

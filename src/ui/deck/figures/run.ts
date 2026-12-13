@@ -1,43 +1,48 @@
 // Print notes with the slides' figures (owner, 13 Dec 2026: "if we could add figures with labels would be perfect"; he picked option A of recs.md): the figures are drawn on the reader's
-// own device when Print notes is pressed, by the app itself in a small frame at the paper box's size (frame-child.ts), and laid into the notes with their names as real text.
+// own device when Print notes is pressed, by the app the reader has open (in-app.ts walks the talk the way Settings > Capture does), and laid into the notes with their names as real text.
 // Nothing is stored in the repo, so a figure can never be older than the talk it prints.
 //
 // The flow is two taps (recs.md section 5): a tab may only open from a tap, and the figures are drawn while the app's own tab is in front (a tab behind gets no frames). Print notes covers
-// the app with a quiet sheet that shows the figure being drawn and how far it has got; when the last is in, "Open the notes" opens them. A figure that could not be drawn prints none, never a
-// wrong one; a talk whose frame did not start prints its notes as they were, without figures. The figures a talk drew are kept until the page is reloaded (a new build reloads it): the next
-// Print notes of that talk opens at once, in one tap.
-import { clock, type TimerId } from '../../../clock/frame.ts';
+// the app with a quiet sheet that shows each figure as it is drawn and how far it has got; when the last is in and the app is put back as it was, "Open the notes" opens them. A figure that
+// could not be drawn prints none, never a wrong one; a walk that failed prints the notes as they were, without figures. The figures a talk drew are kept until the page is reloaded (a new
+// build reloads it): the next Print notes of that talk opens at once, in one tap.
+import { clock } from '../../../clock/frame.ts';
 import type { Deck } from '../../../decks/schema.ts';
 import { fadeAttrs, fadeAway, type FadeAxis } from '../../fade-dom.ts';
 import { D_SMALL, EASE_ARRIVE } from '../../motion.ts';
-import { NOTES_FRAME } from '../../../boot/started.ts';
 import { figureAsks, BOX, type FigureAsk } from './blocks.ts';
-import { isFigureMsg, type FigureMsg } from './protocol.ts';
 
 /** The words of the sheet (plain, a person's; HUMANIZED-DESIGN.md). */
 export const FIG_WORDS = {
   eyebrow: 'Lecture notes',
   title: 'Drawing the figures',
   ready: 'Ready to print',
-  opening: 'Opening the talk on this device…',
+  opening: 'Opening the talk…',
   progress: (n: number, of: number) => `Figure ${n} of ${of}`,
   done: (n: number, of: number) => (n === of ? `All ${of} figures are drawn.` : `${n} of ${of} figures are drawn; the others print without a picture.`),
   none: 'This talk has no figures to draw.',
   failed: 'The figures could not be drawn on this device. The notes print without them.',
+  stopping: 'Putting the app back as it was…',
   open: 'Open the notes',
   cancel: 'Cancel',
-  frame: 'The figure being drawn',
 } as const;
 
-/** The longest the frame may take to start and open the talk, and to draw one figure, ms of real time; past it the run goes on without that figure. */
-export const START_MS = 90000, FIGURE_MS = 45000;
-
+/** What the walk is told and asked as it goes (in-app.ts). */
+export interface WalkHooks {
+  /** figure `i` is being drawn now */
+  at(i: number): void;
+  /** figure `i` is drawn (its SVG), or could not be (null) */
+  took(i: number, svg: string | null): void;
+  /** Cancel was tapped: draw no more */
+  stopped(): boolean;
+}
+/** Walks the talk and draws each figure asked for; resolves once the app is put back as it was. */
+export type Walk = (deck: Deck, asks: readonly FigureAsk[], on: WalkHooks) => Promise<void>;
 
 export interface RunEnv {
   doc: Document;
-  win: Pick<Window, 'addEventListener' | 'removeEventListener'> & { location: { origin: string } };
-  /** the app's own address, for the frame */
-  frameUrl: string;
+  /** the app's walk (in-app.ts walkInApp; a stand-in in the tests) */
+  walk: Walk;
   /** a built-in talk whose every figure was drawn: the menu keeps them for this visit (talk/library.ts), so the next Print notes opens in one tap */
   keep?: (id: string, figures: ReadonlyMap<string, string>) => void;
 }
@@ -57,9 +62,8 @@ const CSS = `
 .nf-stage { width: ${BOX.tall.w}px; max-width: 100%; }
 .nf-room { display: grid; place-items: center; height: ${BOX.tall.h}px; }
 .nf-room > * { grid-area: 1 / 1; }
-.nf-room iframe { display: block; width: ${BOX.wide.w}px; height: ${BOX.wide.h}px; border: 0; border-radius: var(--r-card); background: var(--bg); }
-.nf-pic { width: ${BOX.wide.w}px; max-width: 100%; overflow: hidden; border-radius: var(--r-card); animation: nf-in var(--d-small) var(--ease-arrive) both; }
-.nf-pic svg { display: block; width: 100%; height: auto; }
+.nf-pic { width: 100%; max-height: 100%; overflow: hidden; border-radius: var(--r-card); animation: nf-in var(--d-small) var(--ease-arrive) both; }
+.nf-pic svg { display: block; width: 100%; height: auto; max-height: ${BOX.tall.h}px; }
 .nf-acts { display: flex; justify-content: center; } .nf-btn + .nf-btn { margin-inline-start: 10px; }
 .nf-btn { min-height: 44px; padding: 0 20px; border-radius: var(--r-control); border: 0; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
   background: var(--text); color: var(--bg); }
@@ -82,26 +86,26 @@ function el<K extends keyof HTMLElementTagNameMap>(doc: Document, tag: K, cls: s
 }
 
 /**
- * Covers the app with the sheet, draws `deck`'s figures in the frame, and calls `open` with them when the reader taps Open the notes (inside that tap, so the notes' tab is not blocked).
- * `deck` may still be being read. A talk with no figure, or one whose frame did not start, offers Open the notes at once with what it has (no figure).
+ * Covers the app with the sheet, has the app draw `deck`'s figures under it, and calls `open` with them when the reader taps Open the notes (inside that tap, so the notes' tab is not blocked).
+ * `deck` may still be being read. A talk with no figure, or a walk that failed, offers Open the notes with what it has.
  */
 export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figures: ReadonlyMap<string, string>) => void, gone?: (why: string) => void): Run {
-  const { doc, win } = env;
+  const { doc } = env;
   if (!doc.getElementById(STYLE_ID)) { const st = doc.createElement('style'); st.id = STYLE_ID; st.textContent = CSS; doc.head.append(st); }
   const sheet = el(doc, 'div', 'nf-sheet'), col = el(doc, 'div', 'nf-col');
-  // (a cover, not a dialog: the app under it is made inert while it stands, so nothing behind it is reached by a tap, the keyboard or a screen reader)
+  // (a cover, not a dialog: the app under it is made inert while it stands, so nothing behind it is reached by a tap, the keyboard or a screen reader; the walk moves it by its stores)
   sheet.setAttribute('role', 'region'); sheet.setAttribute('aria-labelledby', 'nf-title');
   const app = doc.getElementById('root');
   app?.setAttribute('inert', '');
   const title = el(doc, 'h2', 'nf-title', FIG_WORDS.title); title.id = 'nf-title';
   const say = el(doc, 'p', 'nf-say', FIG_WORDS.opening); say.setAttribute('aria-live', 'polite');
-  // (the figure's room: it gives its height back, easing, only when a talk has no figure to draw; fade.tsx)
-  const stage = el(doc, 'div', 'nf-stage'), room = el(doc, 'div', 'nf-room fade-in'), frame = doc.createElement('iframe');
+  // (the figure's room: each figure comes in over the last as it is drawn; it gives its height back, easing, only when a talk has no figure to draw; fade.tsx)
+  const stage = el(doc, 'div', 'nf-stage'), room = el(doc, 'div', 'nf-room fade-in');
   fade(stage, true, 'y');
-  frame.name = NOTES_FRAME; frame.title = FIG_WORDS.frame; frame.setAttribute('aria-hidden', 'true'); frame.tabIndex = -1;
-  room.append(frame); stage.append(room);
-  const acts = el(doc, 'div', 'nf-acts'), cancel = el(doc, 'button', 'nf-btn nf-quiet', FIG_WORDS.cancel), go = el(doc, 'button', 'nf-btn');
-  // (Open the notes comes in once the figures are drawn, its room easing open beside Cancel; fade.tsx)
+  stage.append(room);
+  const acts = el(doc, 'div', 'nf-acts'), cancel = el(doc, 'button', 'nf-btn nf-quiet'), go = el(doc, 'button', 'nf-btn');
+  // (Open the notes comes in once the figures are drawn, its room easing open as Cancel's gives way; fade.tsx)
+  cancel.append(el(doc, 'span', 'fade-in', FIG_WORDS.cancel)); fade(cancel, true, 'x');
   go.append(el(doc, 'span', 'fade-in', FIG_WORDS.open)); fade(go, false, 'x');
   cancel.type = 'button'; go.type = 'button';
   acts.append(cancel, go);
@@ -110,67 +114,51 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
   doc.body.append(sheet);
 
   const figures = new Map<string, string>();
-  let asks: FigureAsk[] = [], d: Deck | null = null, at = -1, drawn = 0, closed = false, timer: TimerId | null = null;
+  let asks: FigureAsk[] = [], drawn = 0, stopped = false, closed = false, last: HTMLElement | null = null;
   const after = (fn: () => void, ms: number): unknown => clock.afterReal(fn, ms, 'notes-figures');
-  const later = (ms: number, fn: () => void): void => { clock.cancel(timer); timer = clock.afterReal(fn, ms, 'notes-figures'); };
-  const send = (m: FigureMsg): void => { try { frame.contentWindow?.postMessage(m, win.location.origin); } catch { /* (the frame is gone) */ } };
-
+  /** a figure just drawn comes in over the one before, which eases away (fade.tsx fadeAway) */
+  const show = (svg: string): void => {
+    const pic = el(doc, 'div', 'nf-pic'); pic.innerHTML = svg; room.append(pic);
+    if (last) fadeAway(last, D_SMALL, EASE_ARRIVE, after);
+    last = pic;
+  };
   const finish = (words: string): void => {
-    clock.cancel(timer); timer = null;
-    send({ nf: 'stop' });
-    // (the frame's app is let go once its work is done, its GL and its engine freed; the last figure drawn stands in its place, so the sheet keeps its shape)
-    const last = [...figures.values()].at(-1);
-    if (last) { const pic = el(doc, 'div', 'nf-pic'); pic.innerHTML = last; room.append(pic); } else fade(stage, false, 'y');
-    fadeAway(frame, D_SMALL, EASE_ARRIVE, after);
+    if (closed) return;
+    if (stopped) { close(); return; }
+    if (!last) fade(stage, false, 'y');
     say.textContent = words;
     title.textContent = FIG_WORDS.ready;
-    fade(go, true, 'x');
-    if (d && !d.mine && asks.length && figures.size === asks.length) env.keep?.(d.id, figures);
+    fade(cancel, false, 'x'); fade(go, true, 'x');
+    if (dk && !dk.mine && asks.length && figures.size === asks.length) env.keep?.(dk.id, figures);
   };
-  const next = (): void => {
-    at++;
-    if (at >= asks.length) { finish(FIG_WORDS.done(drawn, asks.length)); return; }
-    const a = asks[at]!, s = d!.slides.find((x) => x.id === a.slide);
-    say.textContent = FIG_WORDS.progress(at + 1, asks.length);
-    later(FIGURE_MS, next);
-    send({ nf: 'take', i: at, slide: a.slide, title: s?.title ?? a.slide });
-  };
-  const onMsg = (e: MessageEvent): void => {
-    if (closed || e.origin !== win.location.origin || e.source !== frame.contentWindow || !isFigureMsg(e.data)) return;
-    const m = e.data;
-    if (m.nf === 'hello' && d) send({ nf: 'start', deck: d.id });
-    else if (m.nf === 'ready' && at < 0) next();
-    else if (m.nf === 'failed') finish(FIG_WORDS.failed);
-    else if ((m.nf === 'shot' || m.nf === 'miss') && m.i === at) {
-      if (m.nf === 'shot') { figures.set(asks[at]!.block, m.svg); drawn++; }
-      else console.warn(`[notes] figure ${at + 1} of ${asks.length} printed without a picture: ${m.why}`);
-      next();
-    }
-  };
-  win.addEventListener('message', onMsg as EventListener);
+  let dk: Deck | null = null;
 
   const close = (): void => {
     if (closed) return;
     closed = true;
-    clock.cancel(timer);
-    win.removeEventListener('message', onMsg as EventListener);
-    send({ nf: 'stop' });
     app?.removeAttribute('inert');
     // (it eases out where it stands, then goes; fade.tsx)
     fadeAway(sheet, D_SMALL, EASE_ARRIVE, after);
   };
-  cancel.addEventListener('click', close);
+  // (Cancel stops the walk after the figure it is on; the sheet stays until the app is put back as it was, so nothing half-walked is ever seen)
+  cancel.addEventListener('click', () => { if (stopped) return; stopped = true; say.textContent = FIG_WORDS.stopping; cancel.setAttribute('inert', ''); });
   go.addEventListener('click', () => { open(figures); close(); });
 
+  const hooks: WalkHooks = {
+    at: (i) => { say.textContent = FIG_WORDS.progress(i + 1, asks.length); },
+    took: (i, svg) => { if (svg == null) return; figures.set(asks[i]!.block, svg); drawn++; show(svg); },
+    stopped: () => stopped,
+  };
   void deck.then((got) => {
     if (closed) return;
     if (!got) { close(); gone?.('no-talk'); return; }
-    d = got;
+    dk = got;
     asks = figureAsks(got);
     if (!asks.length) { finish(FIG_WORDS.none); return; }
-    // (the frame starts only now: the talk is known, and the sheet is already up)
-    later(START_MS, () => finish(FIG_WORDS.failed));
-    frame.src = env.frameUrl;
+    env.walk(got, asks, hooks).then(() => finish(FIG_WORDS.done(drawn, asks.length)), (e: unknown) => {
+      console.warn('[notes] the figures could not be drawn:', e);
+      finish(FIG_WORDS.failed);
+    });
   }, () => { if (!closed) { close(); gone?.('no-talk'); } });
   return { close };
 }
