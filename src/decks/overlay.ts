@@ -15,8 +15,8 @@ import type { Interact } from './interact.ts';
 import { expandFactsIn } from '../clinical/expand.ts';
 import { amendAscites } from './ag/ascites-amend.ts';
 import { amendAlbumin } from './ag/albumin-amend.ts';
-import { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, shortPhonePagesAt, uprightPhoneHeight, isShortPhone } from './short-phone.ts';
-export { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, shortPhonePagesAt, isShortPhone };
+import { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, SHORT_PHONE_WORDS_FIRST, shortPhonePagesAt, uprightPhoneHeight, isShortPhone } from './short-phone.ts';
+export { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, SHORT_PHONE_WORDS_FIRST, shortPhonePagesAt, isShortPhone };
 import { amendControls } from './overlay/controls.ts';
 import { amendLadder } from './overlay/ladder.ts';
 import { amendInstruments, amendStentCurves } from './overlay/instruments.ts';
@@ -456,6 +456,9 @@ export const SPLIT_PAGES: Readonly<Record<string, number>> = {
   'prehepatic/summary': 2, 'carvedilol/summary': 2, 'cause-treated/summary': 2, 'variceal-bleed/summary': 2, 'same-gradient/summary': 2,
 };
 
+/** What a table slide carries that the words-alone slide of a "words, then table" cut leaves out. */
+const TABLE_KEYS = ['visual', 'cols', 'asc', 'rowHead', 'of', 'vs', 'window'] as const;
+
 /** The titles of those later parts (the table's own title, then the rows the part holds). */
 export const SHORT_PHONE_TITLES: Readonly<Record<string, string>> = {
   'albumin/summary-2': 'What albumin changes: terlipressin and three infusions',
@@ -466,6 +469,13 @@ export const SHORT_PHONE_TITLES: Readonly<Record<string, string>> = {
   'ncph/path-psvdscore-2': 'When is PSVD only possible, not definite?',
   'pregnancy/scope-2': 'What does the varix look like on propranolol?',
   'varices/primary-2': 'When is band ligation used instead of a beta-blocker?',
+  'ascites/walls-2': 'Why does cirrhosis keep the ascites protein-poor?',
+  // (Gastric varices' summary on a short phone: the words first under the table's own title, then the four table parts under the tall screen's titles)
+  'gastric-varices/summary': 'Gastric varices: each treatment against its own starting point',
+  'gastric-varices/summary-2': 'Gastric varices: before treatment, and a TIPS',
+  'gastric-varices/summary-3': 'Gastric varices: when a TIPS is not an option',
+  'gastric-varices/summary-4': 'Splenic vein thrombosis: coils with cyanoacrylate',
+  'gastric-varices/summary-5': 'Splenic vein thrombosis: splenectomy cures it',
 };
 /** The data card of each part of a slide cut for a short phone, where the card cannot stand whole on both: Varices 8's two trials read across become one trial a slide (the same card the single
  *  trial slides use). By "deck/slide", the tool of part 1, part 2 ...; a slide with no entry keeps the card on every part. */
@@ -585,6 +595,7 @@ export function amendSplitPages(c: CopiedDeck, table: Readonly<Record<string, nu
     const n = by.get(s.id);
     if (!n || n < 2) { slides.push(s); continue; }
     const rows = s.visual === 'table' && Array.isArray((s as Loose).of) ? ((s as Loose).of as unknown[]).length : 0;
+    const wordsFirst = !!rows && SHORT_PHONE_WORDS_FIRST.has(`${c.id}/${s.id}`) && SHORT_PHONE_PAGES[`${c.id}/${s.id}`] === n;
     for (let i = 0; i < n; i++) {
       const p = clone(s) as Loose;
       p.id = partId(s.id, i);
@@ -601,7 +612,11 @@ export function amendSplitPages(c: CopiedDeck, table: Readonly<Record<string, nu
       if (i < n - 1) for (const k of LAST) delete p[k];
       if (rows) {
         // (a summary table: the words stand on every slide, the rows are shared out, each part with the rows its own read against: partRowsOf)
-        p.window = tableCuts(rowRefs((s as Loose).of as RowLike[], (s as Loose).vs), n)[i] ?? [rows, rows];
+        if (wordsFirst) {
+          // ("words, then table", a short phone: the first slide is the words alone; the table is cut as on a tall screen over the slides after it, each its table and its own title)
+          if (i === 0) for (const k of TABLE_KEYS) delete p[k];
+          else { delete p.line; p.window = tableCuts(rowRefs((s as Loose).of as RowLike[], (s as Loose).vs), n - 1)[i - 1] ?? [rows, rows]; }
+        } else p.window = tableCuts(rowRefs((s as Loose).of as RowLike[], (s as Loose).vs), n)[i] ?? [rows, rows];
       } else {
         if (typeof s.line === 'string') p.line = share(s.line, n, i);
         // (the words ahead of a procedure's result stand on the slide that plays it, shared out the same way: ui/deck/step-words.ts)

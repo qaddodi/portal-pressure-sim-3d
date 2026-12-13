@@ -10,11 +10,12 @@
  *  into three there (13 Dec, build 9ee899b3: its second part stood 19 px past its card at 440 x 736 with every air given back), shows its reference row with each of the others.
  *  Varices 8, the two-trials card (review 13 Dec, 440 x 736): the pair needs 282 px at the 12 px floor and its room was about 176, so it drew at 8 to 9 px. A short phone gets one trial a slide, the
  *  words shared out by sentence (the coordinator's call, his 12 Dec pick to split slides on short phones): overlay.ts SHORT_PHONE_TOOLS.
+ *  Ascites 11, the protein walls (13 Dec audit, 440 x 736): the words and the picture stood 43 px past the card at the 12 px floor; the three sentences are shared out, as NCPH 11 and Pregnancy 5.
  *  Gastric varices 4 cannot be cut further (a part shows the rows it reads against). */
 // (written as entries: tests/deck-overlay.test.ts keeps every "deck/slide": line out of the app, but the overlay)
 export const SHORT_PHONE_PAGES: Readonly<Record<string, number>> = Object.fromEntries([
   ['albumin/summary', 2], ['treatment/summary', 2], ['tips-candidacy/summary', 2], ['ncph/path-psvdscore', 2], ['pregnancy/scope', 2],
-  ['same-gradient/summary', 3], ['varices/primary', 2],
+  ['same-gradient/summary', 3], ['varices/primary', 2], ['ascites/walls', 2], ['gastric-varices/summary', 5],
 ]);
 /** An upright phone shorter than this (css px) gets the extra cuts above, unless the table has its own height below. */
 export const SHORT_PHONE_H = 800;
@@ -40,3 +41,8 @@ export function shortPhonePagesAt(h: number | null): Readonly<Record<string, num
 
 /** The deck's own cut on this screen: the extra cut of its summary table when this phone gets it. Its charts are a file of their own (`-short`), baked with that cut. */
 export const shortCutOf = (deckId: string, h: number | null = uprightPhoneHeight()): boolean => Object.keys(shortPhonePagesAt(h)).some((k) => k.startsWith(`${deckId}/`));
+
+/** Summary tables whose short-phone cut puts the WORDS on a slide of their own, ahead of the table parts ("words, then table"): the table is cut as on a tall screen and each part is the table and its own title.
+ *  Gastric varices' summary: every part of the four (words and rows together) stood 34 to 81 px past its card at 440 x 736 with the table at its 12 px floor and its air given back (13 Dec audit), and no part can
+ *  show fewer rows, since each shows the rows its arrows read against. So a short phone gets five slides: the words, then the four parts. Counted in SHORT_PHONE_PAGES (5). */
+export const SHORT_PHONE_WORDS_FIRST: ReadonlySet<string> = new Set(['gastric-varices/summary']);
