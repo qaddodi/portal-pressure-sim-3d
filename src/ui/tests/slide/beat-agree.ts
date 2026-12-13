@@ -6,8 +6,10 @@ import type { BeatReadings } from './beat-frame.ts';
 
 interface RecordLike { t: ArrayLike<number>; ch: Record<string, ArrayLike<number>> }
 
-/** The span of the strip, the window the means are taken over, and how far a line may sit from its reading. */
-const WINDOW_S = 2, TOL_MM = 0.8, TOL_REL = 0.05;
+/** The span of the strip, the windows the means are taken over, and how far a line may sit from its reading. The short window is the one a steady state is read over; the long one is a whole
+ *  breath (the model's breath is 4 s): a slide where breathing moves the pressure (Day 6) has a line that swings, so the mean of a half breath is not the reading the card prints and could
+ *  never agree (15 s to the capture's deadline, 13 Dec, "1750 samples over 7 s, past asked, last answer landed"). A state that agrees over either window agrees. */
+const WINDOWS_S = [2, 4], TOL_MM = 0.8, TOL_REL = 0.05;
 
 const meanOver = (rec: RecordLike, key: string, t0: number, t1: number): number => {
   const v = rec.ch[key], n = rec.t.length;
@@ -25,13 +27,11 @@ export function beatAgrees(rec: RecordLike, pin: BeatReadings | null, span: numb
   if (end - rec.t[0]! < span) return false;   // (the history has not come back: only a stub at the right edge)
   if (!pin) return true;
   const pairs: [string, number][] = [['whvp', pin.whvp], ['RHV', pin.fhvp], ...(noPv ? [] : [['CONF', pin.pv] as [string, number]])];
-  for (const [k, want] of pairs) {
-    if (!Number.isFinite(want)) continue;
-    const got = meanOver(rec, k, end - WINDOW_S, end);
-    if (!Number.isFinite(got)) return false;
-    if (Math.abs(got - want) > Math.max(TOL_MM, TOL_REL * Math.abs(want))) return false;
-  }
-  return true;
+  return WINDOWS_S.some((w) => pairs.every(([k, want]) => {
+    if (!Number.isFinite(want)) return true;
+    const got = meanOver(rec, k, end - w, end);
+    return Number.isFinite(got) && Math.abs(got - want) <= Math.max(TOL_MM, TOL_REL * Math.abs(want));
+  }));
 }
 
 /** `facts`: the record's own account of its past, for the capture's log. */

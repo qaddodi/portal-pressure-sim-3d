@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Texture } from 'three';
-import { CellClient, CellPlate, cellWorkers, MORPH_FRAMES, cellDataBuffers, cellDataSteps, type CellData, type CellReply, type CellWorkerLike } from '../src/scene/lobule/hepatocytes.ts';
+import { CellClient, CellPlate, cellWorkers, MORPH_FRAMES, cellDataBuffers, cellDataSteps, cellFirstBuffers, cellMorphBuffers, type CellData, type CellReply, type CellWorkerLike } from '../src/scene/lobule/hepatocytes.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 
 const net = buildLobule();
@@ -44,7 +44,77 @@ test('with a worker the page builds nothing: the plate waits (nothing moves), an
   assert.equal(plate.pictures.length, 3);
 });
 
-test('a worker that fails leaves the page to build the data in steps, as with none', () => {
+/** The data as the worker's first answer carries it: no morph (a copy, so the whole one stays for the other tests). */
+const firstOnly = (): CellData => ({ ...whole.data!, morph: undefined });
+
+test('the worker answers twice: the data at once without its morph (the plate stands, nothing built on the page), the morph after, its maps laid by the frame it asks for', () => {
+  const w = fakeWorker();
+  const plate = new CellPlate(net, 1, { value: 1 }, 0, new CellClient(() => w));
+  let landed = 0, morphIn = 0; plate.onLanded = () => { landed++; }; plate.onMorphIn = () => { morphIn++; };
+  plate.step(4, () => 0);
+  w.answer({ data: firstOnly() });
+  assert.equal(landed, 1);
+  let steps = 0; while (!plate.step(4, () => 0) && steps < 50) steps++;
+  assert.ok(plate.ready, 'ready on the first answer, before the morph');
+  assert.equal(plate.data!.morph, undefined);
+  assert.equal(plate.stepMorph(1.5, () => 0), true, 'standing down on the worker: no frame spent on it');
+  assert.equal(plate.data!.morph, undefined, 'nothing built on the page');
+  w.answer({ morph: whole.data!.morph });
+  assert.equal(morphIn, 1);
+  let n = 0; while (!plate.stepMorph(1.5, () => 0) && n < 50) n++;
+  assert.equal(plate.data!.morph, whole.data!.morph);
+  assert.ok(plate.stepMorph(1.5, () => 0));
+});
+
+test('a state between the layouts asked for before the morph is in builds it on the page, once, and the worker\'s late answer is let go', () => {
+  const w = fakeWorker();
+  const plate = new CellPlate(net, 1, { value: 1 }, 0, new CellClient(() => w));
+  plate.step(4, () => 0);
+  w.answer({ data: { ...firstOnly(), sd: whole.data!.sd.slice(), healthy: { ...whole.data!.healthy }, cirrhosis: { ...whole.data!.cirrhosis } } });
+  while (!plate.step(4, () => 0)) { /* */ }
+  plate.setState(0, 0.7, { whole: 0, share: 0 });
+  const built = plate.data!.morph;
+  assert.ok(built?.done, 'built at once, the one state that needs it');
+  assert.equal(built!.frames.length, MORPH_FRAMES + 1);
+  w.answer({ morph: whole.data!.morph });
+  assert.equal(plate.data!.morph, built, 'the worker\'s late morph does not replace what the page laid');
+});
+
+test('a morph that landed while the Lobule was not seen is laid at once by the first state between the layouts (the frames lay it only while seen)', () => {
+  const w = fakeWorker();
+  const plate = new CellPlate(net, 1, { value: 1 }, 0, new CellClient(() => w));
+  plate.step(4, () => 0);
+  w.answer({ data: firstOnly() });
+  while (!plate.step(4, () => 0)) { /* */ }
+  w.answer({ morph: whole.data!.morph });
+  const ids = plate.mat.uniforms.uIds!.value as { image: { data: Uint8Array } };
+  // (the sum of one keyframe's map in the grid: slot 4 is row 1, column 1 of the 3 x 4 grid of 512 px maps)
+  const sum = (k: number): number => { let t = 0; for (let y = 0; y < 512; y++) for (let x = 0; x < 512 * 4; x++) t += ids.image.data[(((Math.floor(k / 3) * 512 + y) * 512 * 3) + (k % 3) * 512) * 4 + x]!; return t; };
+  assert.equal(sum(4), 0, 'not laid before: the morph is in, no frame has run');
+  plate.setState(0, 0.7, { whole: 0, share: 0 });
+  assert.ok(sum(4) > 0, 'laid by the state that needs it, before the frame that draws it');
+});
+
+test('a worker that fails after its data leaves the morph to the page, in steps', () => {
+  const w = fakeWorker();
+  const plate = new CellPlate(net, 1, { value: 1 }, 0, new CellClient(() => w));
+  plate.step(4, () => 0);
+  w.answer({ data: { ...firstOnly(), sd: whole.data!.sd.slice() } });
+  while (!plate.step(4, () => 0)) { /* */ }
+  w.answer({ error: 'no' });
+  let n = 0; while (!plate.stepMorph(1.5, () => n++) && n < 1e6) { /* */ }
+  assert.ok(plate.data!.morph?.done, 'built on the page');
+});
+
+test('the first answer lets go of the field and the healthy map and copies what the morph still reads (the distance field and the cirrhotic map)', () => {
+  const d = whole.data!, first = cellFirstBuffers(d);
+  assert.deepEqual(first, [d.sd.buffer, d.healthy.ids.buffer]);
+  assert.ok(!first.includes(d.sdPx.buffer as ArrayBuffer) && !first.includes(d.cirrhosis.ids.buffer as ArrayBuffer));
+  const mb = cellMorphBuffers(d.morph!);
+  assert.equal(new Set(mb).size, mb.length);
+});
+
+test('a worker that fails to build the data in steps, as with none', () => {
   const w = fakeWorker();
   const plate = new CellPlate(net, 1, { value: 1 }, 0, new CellClient(() => w));
   plate.step(4, () => 0);

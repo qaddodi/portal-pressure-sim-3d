@@ -261,3 +261,14 @@ test('round 6 (fourth review): the tables compare each row with the state before
   assert.match(at(HVPG, 'wedge').line as string, /triplicate.*time-compressed/);
   assert.equal(COLS.he, 'HE risk (model)'); assert.equal(TILE.he!.t, 'HE risk (model)');
 });
+
+test('a line that swings with the breath agrees over a whole breath, not over half of one (Day 6: 7 s of past landed, the card never agreed, 15 s to the deadline)', () => {
+  // (6 s of record: its last 2 s are the upward half of one breath, which averages 1.9 mmHg above the reading)
+  const n = 61, t = Array.from({ length: n }, (_, i) => i * 0.1);
+  const swing = (mean: number): number[] => t.map((x) => mean + 3 * Math.sin((2 * Math.PI * x) / 4));   // (a 4 s breath, 3 mmHg either side)
+  const live = { t, ch: { whvp: swing(8), RHV: swing(4), CONF: swing(16) } };
+  const pin = { pv: 16, fhvp: 4, whvp: 8, hvpg: 4, hr: 70 };
+  assert.equal(beatAgrees(live, pin, 5), true, 'the mean of a whole breath is the reading');
+  assert.equal(beatAgrees({ t, ch: { whvp: swing(8), RHV: swing(4), CONF: swing(19) } }, pin, 5), false, 'a line that sits 3 mmHg high never agrees');
+  assert.equal(beatAgrees({ t: t.slice(0, 30), ch: live.ch }, pin, 5), false, 'a stub of history is still only a stub');
+});

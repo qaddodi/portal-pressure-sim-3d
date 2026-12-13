@@ -482,6 +482,13 @@ export function* cellDataSteps(net: LobuleNet, out: { data?: CellData; lazy?: Ge
   if (withMorph) yield* run(); else out.lazy = run();
 }
 
+/** The morph of data that came without it (the worker's first answer), built on the page in steps: the way out when a state between the two layouts is asked for before the worker's morph is in. */
+export function* lazyMorph(d: CellData): Generator<void> {
+  const m: { morph?: MorphData } = {};
+  yield* morphSteps(d.sdPx, d.healthy, d.cirrhosis, m);
+  d.morph = m.morph;
+}
+
 /** The seed table: five texels a seed (position, nucleus, centroid, weight and nucleus size and tone, cell size), the healthy layout in rows 0-1023, the cirrhotic in 1024-2047. */
 export function seedTable(data: CellData): Uint8Array {
   const t = new Uint8Array(SEED_W * SEED_ROWS * 4);
@@ -759,7 +766,7 @@ export function stepsFor(gen: Generator<void>, budgetMs: number, now: () => numb
 // full rate for it. Null to `done` when there is no worker (node, an old browser, a failed worker): the plate then builds on the page in steps, as before. (Kept in this file: the
 // boot entry holds its count of files.)
 /** The worker's answer: the data, or what went wrong. */
-export interface CellReply { data?: CellData; error?: string }
+export interface CellReply { data?: CellData; morph?: MorphData; error?: string }
 /** The worker as the client uses it (a test hands in a stand-in). */
 export interface CellWorkerLike { onmessage: ((e: MessageEvent<CellReply>) => void) | null; onerror: ((e: ErrorEvent) => void) | null; postMessage(m: unknown): void; terminate(): void }
 
@@ -770,6 +777,16 @@ export function cellDataBuffers(d: CellData): ArrayBuffer[] {
   add(d.sd); add(d.sdPx); add(d.healthy.ids); add(d.cirrhosis.ids);
   for (const f of d.morph?.frames ?? []) add(f);
   return [...out];
+}
+
+/** The buffers of the first answer (the data without its morph) that the worker lets go of. The morph still reads the distance field
+ *  and ends on the cirrhotic map, so those two are copied. */
+export function cellFirstBuffers(d: CellData): ArrayBuffer[] {
+  return [d.sd.buffer, d.healthy.ids.buffer].filter((b): b is ArrayBuffer => b instanceof ArrayBuffer);
+}
+/** The buffers of the morph's keyframes, each once. */
+export function cellMorphBuffers(m: MorphData): ArrayBuffer[] {
+  return [...new Set(m.frames.map((f) => f.buffer).filter((b): b is ArrayBuffer => b instanceof ArrayBuffer))];
 }
 
 /** A stand-in for the cell worker where there is none (node): a walk that measures the phone's frames hands one in here, so the plate's data comes as the worker brings it
@@ -787,15 +804,25 @@ export class CellClient {
     this.dead = make ? false : typeof Worker === 'undefined';
   }
   get available(): boolean { return !this.dead; }
-  /** Asks for the data once; `done` gets it, or null when the worker cannot make it (the caller builds it itself). The worker is let go after its one answer. */
-  ask(done: (d: CellData | null) => void): void {
+  /** Asks for the data once; `done` gets it, or null when the worker cannot make it (the caller builds it itself). The worker answers twice: the data at once (the distance field and the two
+   *  layouts, a little under half of its work) and the morph between them after (`onMorph`, null when it failed), so the page's first picture waits for the first only. An answer that
+   *  already holds its morph is the whole; the worker is let go after its last. */
+  ask(done: (d: CellData | null) => void, onMorph: ((m: MorphData | null) => void) | null = null): void {
     if (this.dead || this.done) { if (this.dead) done(null); return; }
     this.done = done;
-    const end = (d: CellData | null): void => { const f = this.done; this.done = null; this.w?.terminate(); this.w = null; if (!d) this.dead = true; f?.(d); };
+    const stop = (): void => { this.w?.terminate(); this.w = null; };
+    const end = (d: CellData | null): void => { const f = this.done; this.done = null; stop(); if (!d) this.dead = true; f?.(d); };
+    let first = true;
     try {
       const w = this.w = this.make();
-      w.onmessage = (e) => end(e.data.data ?? null);
-      w.onerror = () => end(null);
+      w.onmessage = (e) => {
+        const r = e.data;
+        if (!first) { stop(); onMorph?.(r.morph ?? null); return; }
+        const d = r.data ?? null;
+        if (!d || d.morph || !onMorph) { end(d); return; }
+        first = false; const f = this.done; this.done = null; f?.(d);
+      };
+      w.onerror = () => { if (first) end(null); else { stop(); onMorph?.(null); } };
       w.postMessage({});
     } catch { end(null); }
   }
@@ -816,6 +843,10 @@ export class CellPlate {
   private asked = false;
   /** Called once the worker's data is in (the Lobule asks for a frame, and the priming that stood down for it goes on). */
   onLanded: (() => void) | null = null;
+  /** Called when the worker's morph is in (the Lobule asks for a frame to lay its maps). */
+  onMorphIn: (() => void) | null = null;
+  /** The data is in without its morph and the worker is still making it: the plate stands down on it, nothing built on the page. */
+  private morphWait = false;
   constructor(net: LobuleNet, side: number, fade: { value: number }, z: number, client: CellClient | null = null) {
     const blank = dataTex(new Uint8Array(4), 1, 1, false);
     this.mat = new ShaderMaterial({ name: 'lobule cells',
@@ -850,9 +881,17 @@ export class CellPlate {
     this.asked = true;
     this.client.ask((d) => {
       // (no data: the page builds it in steps after all, as with no worker)
-      if (d) this.box.data = d; else this.gen = cellDataSteps(this.net, this.box, false);
+      if (d) { this.box.data = d; this.morphWait = !d.morph; } else this.gen = cellDataSteps(this.net, this.box, false);
       this.onLanded?.();
-    });
+    }, (m) => this.morphLanded(m));
+  }
+  /** The worker's morph, or null when it failed (the page then builds it in steps, as with no worker). Not wanted once the page has begun its own. */
+  private morphLanded(m: MorphData | null): void {
+    const d = this.box.data;
+    if (!this.morphWait || !d) return;
+    this.morphWait = false;
+    if (m) d.morph = m; else this.box.lazy = lazyMorph(d);
+    this.onMorphIn?.();
   }
   /** Whether the data is being built in the worker: nothing for the page to do meanwhile, and nothing on screen moves for it. */
   get waiting(): boolean { return !this.ready && !this.box.data && !this.gen; }
@@ -924,7 +963,11 @@ export class CellPlate {
     const q = Math.min(MORPH_FRAMES - 1e-6, m * MORPH_FRAMES), fa = Math.floor(q);
     u.uFrameA!.value = fa === 0 ? 9 : fa; u.uFrameB!.value = fa + 1;
     this.goal = m;
-    if (m > 0.0005 && m < 0.9995 && this.box.lazy) this.finishMorph();   // (a state between the two before the morph is built: build the rest now, once)
+    // (a state between the two before the morph is built: build the rest now, once; with the worker's morph still on its way, here, and its answer let go)
+    if (m > 0.0005 && m < 0.9995 && this.ready && this.morphWait) { this.morphWait = false; this.box.lazy = lazyMorph(this.box.data!); }
+    // (and the worker's morph that is in but not yet laid in the map grid: the frames only lay it while the Lobule is seen)
+    const unlaid = this.ready && !!this.box.data?.morph && this.framesPut < this.box.data.morph.frames.length;
+    if (m > 0.0005 && m < 0.9995 && (this.box.lazy || unlaid)) this.finishMorph();
     this.layMorph(m);
   }
   private idGrid: Uint8Array | null = null;
@@ -938,6 +981,8 @@ export class CellPlate {
   /** The morph's maps, a few ms of a frame each, after the layouts stand (the page's first seconds stay free of it). True once all are laid. */
   stepMorph(budgetMs: number, now: () => number): boolean {
     if (!this.ready) return false;
+    // (the worker's morph is on its way: nothing for the page to do, and `onMorphIn` asks the frame it lands in)
+    if (this.morphWait) return true;
     const lazy = this.box.lazy, d = this.box.data!;
     if (lazy) {
       if (stepsFor(lazy, budgetMs, now, this.seen)) this.box.lazy = undefined;

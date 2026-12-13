@@ -474,6 +474,8 @@ export class Lobule3D {
     // (the cell plate's data, the morph between the layouts with it, is built in a worker where there is one: hepatocytes.ts CellClient)
     this.hep = HEPATOCYTE_LOOK === 'granular-zones' ? new CellPlate(this.flat.net, side, this.fade, LZ.cellTop + 0.004, new CellClient()) : null;
     if (this.hep) this.hep.onLanded = () => { this.askFrame('lobule-cells'); this.onCellsIn?.(); };
+    // (the worker's morph comes after the data: the frame it lands in lays its maps)
+    if (this.hep) this.hep.onMorphIn = () => this.askFrame('lobule-cells');
     if (this.hep) Object.assign(this.hep.mat.uniforms, { uWarp: this.flat.warp, ...this.flat.clip });
     if (this.hep) { this.hep.mesh.renderOrder = ORDER.lobuleCellPlate; this.group.add(this.hep.mesh); }
     // draw order: the ground and the tiles, then the marks over them, then every vessel (depth-tested against the tiles)
