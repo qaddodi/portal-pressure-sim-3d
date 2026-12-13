@@ -39,6 +39,22 @@ test('a big capture is cut by folder: a size stays whole when it fits, the top f
   assert.deepEqual(parts.map((p) => [p.index, p.of]), [[1, 3], [2, 3], [3, 3]]);
 });
 
+test('big files at the top (a run\'s contact sheets) are packed once, not put in every part (13 Dec: 3308 parts of 887 GB)', () => {
+  const sheets = Array.from({ length: 43 }, (_, i) => sized(`${String(i).padStart(2, '0')}-t-contact-sheet.png`, 6 * MB));   // 258 MB at the top
+  const pics = Array.from({ length: 43 }, (_, i) => [sized(`${String(i).padStart(2, '0')}-t/1.jpg`, 100 * 1024), sized(`${String(i).padStart(2, '0')}-t/1.json`, 4000)]).flat();
+  const files = [sized('README.txt', 3000), sized('log.txt', 6 * MB), sized('timing.csv', 90000), ...sheets, ...pics];
+  const total = files.reduce((n, f) => n + f.bytes, 0);
+  const parts = planParts(files, { bytes: PART_BYTES_BLOB });
+  assert.ok(parts.length <= 3, `${parts.length} parts for ${Math.round(total / MB)} MB`);
+  assert.ok(parts.reduce((n, p) => n + p.bytes, 0) < total + parts.length * 7 * MB, 'the parts add up to the run, not to the run once per part');
+  for (const p of parts) { assert.ok(p.bytes <= PART_BYTES_BLOB); assert.ok(p.names.includes('README.txt')); }
+  const all = parts.flatMap((p) => p.names.filter((n) => !['README.txt', 'log.txt', 'timing.csv'].includes(n)));
+  assert.equal(all.length, files.length - 3); assert.equal(new Set(all).size, all.length, 'no file twice');
+  // (even when the top is bigger than the whole limit, a picture is not a part of its own)
+  const huge = planParts([...Array.from({ length: 5 }, (_, i) => sized(`s${i}.png`, 90 * MB)), ...pics], { bytes: PART_BYTES_BLOB });
+  assert.ok(huge.length <= 4, `${huge.length} parts`);
+});
+
 test('a size too big for a part is cut by its own folders, in order; a single file over the limit is a part of its own', () => {
   const files = Array.from({ length: 6 }, (_, i) => sized(`mac/${i}-talk/1.jpg`, 90 * MB));
   const parts = planParts(files, { bytes: 200 * MB });

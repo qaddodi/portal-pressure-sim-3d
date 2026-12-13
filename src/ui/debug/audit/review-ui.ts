@@ -5,6 +5,7 @@ import { zipStream } from '../../capture/zip.ts';
 import { saveFiles } from '../../capture/save-files.ts';
 import { sizeWords } from './capture-parts.ts';
 import type { Session } from './capture-store.ts';
+import { STATE_FILE } from './review-model.ts';
 import { makePacks, type MadePacks, type Pack } from './review-pack.ts';
 import { browserImageTool } from './review-image.ts';
 import { idbBaseline, type BaselineBackend } from './review-baseline.ts';
@@ -15,7 +16,7 @@ export const aiReviewZipName = (zipName: string): string => zipName.replace(/(\.
 /** The AI changes zip's name: the run's, with `-ai-changes`. */
 export const aiChangesZipName = (zipName: string): string => zipName.replace(/(\.zip)?$/, '-ai-changes.zip');
 /** A run with at least one slide's state file: what the AI exports are made from (a promotion set or a stress run has none). */
-export const hasStates = (names: readonly string[]): boolean => names.some((n) => /^[^/]+\/[^/]+\/[^/]+\.json$/.test(n));
+export const hasStates = (names: readonly string[]): boolean => names.some((n) => STATE_FILE.test(n));
 
 export interface AiUi {
   el: HTMLElement;

@@ -3,7 +3,7 @@
 // zips it one file at a time (capture-deliver.ts), as it does the brief. Pure over `ImageTool` (review-image.ts decodes in the browser) and `BaselineBackend` (review-baseline.ts).
 import { findingPlaces, flaggedPictures } from './capture-issues.ts';
 import {
-  recOf, jpegSize, bytesSig, duplicateGroups, compareRuns, sampleSize, pickSample, flagsOf, baseRowOf, problemsOf,
+  STATE_FILE, DEVICE, recOf, jpegSize, bytesSig, duplicateGroups, compareRuns, sampleSize, pickSample, flagsOf, baseRowOf, problemsOf,
   type Rec, type Pic, type StateFile, type BaseRow, type Diff, type Problem,
 } from './review-model.ts';
 import { readBaseline, saveBaseline, type BaselineBackend } from './review-baseline.ts';
@@ -56,7 +56,7 @@ interface Made { pic: Pic; type: string; bytes: Uint8Array; jpgName: string }
 
 export async function makePacks(i: MakeIn): Promise<MadePacks> {
   const names = new Set(i.names), live = i.live ?? ((): boolean => true);
-  const states = i.names.filter((n) => /^[^/]+\/[^/]+\/[^/]+\.json$/.test(n)).sort();
+  const states = i.names.filter((n) => STATE_FILE.test(n)).sort();
   // 1. every picture's record, its preview and its signature
   const made: Made[] = [];
   let done = 0;
@@ -85,7 +85,11 @@ export async function makePacks(i: MakeIn): Promise<MadePacks> {
   const flaggedMade = made.filter((m) => flagsById.get(m.pic.rec.id)!.length && names.has(m.jpgName)).sort((a, b) => rank(flagsById.get(a.pic.rec.id)!) - rank(flagsById.get(b.pic.rec.id)!));
   const evidence = new Map(flaggedMade.slice(0, EVIDENCE_MAX).map((m) => [m.pic.rec.id, m.jpgName]));
   const problems: Problem[] = [];
-  for (const n of i.names.filter((x) => /^[^/]+\/timing\.csv$/.test(x))) { const d = await i.read(n); if (d) problems.push(...problemsOf(n.split('/')[0]!, dec.decode(d))); }
+  // (a run in several sizes has a timing.csv a size; a run on the device itself has the one)
+  for (const n of i.names.filter((x) => /^([^/]+\/)?timing\.csv$/.test(x))) {
+    const d = await i.read(n);
+    if (d) problems.push(...problemsOf(n.includes('/') ? n.split('/')[0]! : DEVICE, dec.decode(d)));
+  }
   const outOf = (m: Made): Out => {
     const { set: _set, dataHash: _d, layoutHash: _l, ...r } = m.pic.rec;
     const id = r.id, ev = evidence.get(id);
@@ -97,7 +101,7 @@ export async function makePacks(i: MakeIn): Promise<MadePacks> {
   const outs = new Map(made.map((m) => [m.pic.rec.id, outOf(m)]));
   const byId = new Map(made.map((m) => [m.pic.rec.id, m]));
   // (the run's own reports, and the section files REPORT.md links to)
-  const reportFile = /^(REPORT\.md|README-FIRST\.md|README\.txt|findings\.json|manifest\.json)$/, sizeFile = /^[^/]+\/(timing\.csv|timing-summary\.txt|README\.txt)$/;
+  const reportFile = /^(REPORT\.md|README-FIRST\.md|README\.txt|findings\.json|manifest\.json)$/, sizeFile = /^([^/]+\/)?(timing\.csv|timing-summary\.txt|README\.txt)$/;
   const topFiles = i.names.filter((n) => reportFile.test(n) || sizeFile.test(n) || /^sections\/[^/]+\.md$/.test(n));
   const dupJson = JSON.stringify(groups.map((g, gi) => ({ group: gi + 1, ids: g, text: byId.get(g[0]!)?.pic.rec.text ?? '' })), null, 1);
 

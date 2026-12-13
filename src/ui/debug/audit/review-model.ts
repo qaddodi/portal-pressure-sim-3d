@@ -88,7 +88,7 @@ export const normalizeText = (s: string): string => s.replace(/\s+/g, ' ').trim(
 // ---- the words of a tree, without what is for a screen reader alone ----
 
 /** The parts of a DOM node the word walk reads (a real Node has them all; a test builds them by hand). */
-export interface TNode { nodeType: number; nodeValue: string | null; childNodes: ArrayLike<TNode>; classList?: { contains(c: string): boolean }; hasAttribute?(n: string): boolean }
+export interface TNode { nodeType: number; nodeName?: string; nodeValue: string | null; childNodes: ArrayLike<TNode>; classList?: { contains(c: string): boolean }; hasAttribute?(n: string): boolean }
 const isEl = (n: TNode): boolean => n.nodeType === 1;
 const readerOnly = (n: TNode): boolean => isEl(n) && !!n.classList?.contains('sr-only');
 const notSeen = (n: TNode): boolean => readerOnly(n) || (isEl(n) && !!n.hasAttribute?.('hidden'));
@@ -102,7 +102,17 @@ export function visibleWords(root: TNode): string {
     if (!isEl(n)) return;
     out.push(' ');
     if (notSeen(n)) return;
-    for (let i = 0; i < n.childNodes.length; i++) go(n.childNodes[i]!);
+    // (a chart label drawn twice in a row, an outline copy under the fill copy, is one word: "FHVP 6.9 6.9" is one reading)
+    let lastSvgText = '';
+    for (let i = 0; i < n.childNodes.length; i++) {
+      const kid = n.childNodes[i]!;
+      if (isEl(kid) && kid.nodeName === 'text') {
+        const w = visibleWords(kid);
+        if (w && w === lastSvgText) continue;
+        lastSvgText = w;
+      }
+      go(kid);
+    }
     out.push(' ');
   };
   go(root);
@@ -150,9 +160,14 @@ export function valuesOf(text: string, max = 40): Value[] {
 
 // ---- the record of a picture ----
 
+/** A picture's state file: `<size>/<talk folder>/<file>.json` from a run in several sizes (the outer page),
+ *  or `<talk folder>/<file>.json` from a run on the device itself (`?audit=here`: no size folder). */
+export const STATE_FILE = /^(?:([^/]+)\/)?([^/]+)\/([^/]+)\.json$/;
+/** The size a run on the device itself is called: its pictures have no size folder. */
+export const DEVICE = 'device';
 const jsonName = (name: string): { size: string; folder: string; file: string } | null => {
-  const m = /^([^/]+)\/([^/]+)\/([^/]+)\.json$/.exec(name);
-  return m ? { size: m[1]!, folder: m[2]!, file: m[3]! } : null;
+  const m = STATE_FILE.exec(name);
+  return m ? { size: m[1] ?? DEVICE, folder: m[2]!, file: m[3]! } : null;
 };
 
 /** The identity of a picture without the words of its title. */
@@ -172,13 +187,14 @@ export function recOf(name: string, f: StateFile): Rec | null {
   const boxes = (f.cards ?? []).map((c) => ({ card: c.card, box: c.box, content: c.content, past: c.past }));
   const hits = f.hits ?? [];
   const values = valuesOf(text);
-  const id = `${n.size}/${n.folder}/${n.file}`;
+  // (the file's own path without its extension: a run on the device itself has no size folder in it)
+  const id = name.replace(/\.json$/, '');
   const key = keyOf(n.size, f.deck, slideId, f.beat, { ...(step ? { step } : {}), ...(view ? { view } : {}), ...(ci ? { choiceIndex: ci } : {}) });
   return {
     id, key, set: `${n.size}|${screen}|${look}`, size: n.size, screen, look, build: f.build ?? '',
     deck: f.deck, deckTitle: f.deckTitle ?? f.deck, slideId, stop: f.stop ?? 0, beat: f.beat, beats: f.beats ?? 1,
     ...(step ? { step } : {}), ...(view ? { view } : {}), ...(f.choice ? { choice: f.choice } : {}), ...(ci ? { choiceIndex: ci } : {}),
-    title: f.title ?? '', text, ...(rendered && rendered !== text ? { rendered } : {}), ...(f.ai?.reader ? { reader: normalizeText(f.ai.reader) } : {}),
+    title: f.title ?? '', text, ...(rendered && rendered.toLowerCase() !== text.toLowerCase() ? { rendered } : {}), ...(f.ai?.reader ? { reader: normalizeText(f.ai.reader) } : {}),
     ...(f.ai?.readings && Object.keys(f.ai.readings).length ? { readings: f.ai.readings } : {}), link: f.link ?? '', preset: f.state?.preset ?? null, values,
     ...(f.ai?.answer ? { answer: f.ai.answer } : {}), ...(f.ai?.tables?.length ? { tables: f.ai.tables } : {}),
     boxes, hits,
