@@ -81,7 +81,7 @@ export async function makePacks(i: MakeIn): Promise<MadePacks> {
   groups.forEach((g, gi) => g.forEach((id) => dupOf.set(id, gi + 1)));
   const flagsById = new Map(made.map((m) => [m.pic.rec.id, flagsOf(m.pic.rec, named.has(m.jpgName), dupOf.has(m.pic.rec.id))]));
   // evidence: findings first, then cards past their foot, then collisions, then duplicates
-  const rank = (f: string[]): number => (f.includes('finding') ? 0 : f.includes('past-foot') ? 1 : f.includes('collision') ? 2 : 3);
+  const rank = (f: string[]): number => (f.includes('finding') ? 0 : f.includes('past-foot') ? 1 : f.includes('collision') || f.includes('figure-fault') ? 2 : 3);
   const flaggedMade = made.filter((m) => flagsById.get(m.pic.rec.id)!.length && names.has(m.jpgName)).sort((a, b) => rank(flagsById.get(a.pic.rec.id)!) - rank(flagsById.get(b.pic.rec.id)!));
   const evidence = new Map(flaggedMade.slice(0, EVIDENCE_MAX).map((m) => [m.pic.rec.id, m.jpgName]));
   const problems: Problem[] = [];
@@ -223,6 +223,7 @@ const reviewGuide = (n: { pictures: number; flagged: number; groups: number; pro
   'slides.jsonl has one line per picture: its id, talk, slide id, beat, choice (the button pressed), size, the card words (`text`), the numbers with units found in them (`values`),',
   'the question and its answers (`answer`: options as authored, which are right, which was selected, the feedback line as drawn), chart tables (`tables`),',
   'each card\'s box (`boxes`: its box, its content, how far the content runs past its foot), the collisions the page found (`hits`), the link that reopens the slide,',
+  'the faults of the figure the page found (`faults`: names on names, names or the probe cut or covered, a stent drawn that the slide has not, one number said two ways),',
   '`flags` and the paths of its preview and evidence.',
   '',
   'Pair the phone and the Mac by talk, slide id, beat and choice number (`key`). A phone slide with two views has `view` (untucked and tucked, or teaching and instrument): check each.',

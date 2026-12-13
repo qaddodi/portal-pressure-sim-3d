@@ -90,3 +90,19 @@ Two more buttons beside Brief export, Contact sheets and Full export on every ca
 - **AI Changes**: the same shape for only what is new or changed since the baseline (`changes.json` says why: text, data, layout or picture; the preview and words from before are under `before/`), every flagged picture, and a random sample of the unchanged (2 %, 5 to 40, a fresh pick each run). The baseline is the last run on this browser at the same size, screen and look, one set each; a run at another size or look has none. It is replaced when the AI exports are made (a partial run, a picked set or a stopped one, only replaces what it took and reports nothing gone). A recovered run that is already the baseline says so.
 - **A picture is changed** when its words, its answers or readings, its card boxes or collisions differ, or when its bytes differ and its 16 x 16 light-and-dark signature moves by more than a mean of 0.8 or a cell of 24 levels of 255 (`CHANGED_MEAN`, `CHANGED_MAX`). Those two numbers are a first guess, unproven on a real run; the count of pictures under them is in changes.json (`previewNoise`).
 - **Not done here**: a connector that serves slides on demand (the reviewer's third step); full-resolution crops of a region; AI Deep Dive by id.
+
+## Figure faults (13 Dec 2026)
+
+The card checks (`audit/card-boxes.ts` foot, `audit/collide.ts` rectangles) are about what stands on a card. A picture of the figure has four more faults they cannot see; each state file now carries `faults`
+(`audit/figure-faults.ts`, read by `audit/figure-read.ts` beside `hits`, one read a picture, the scene's claims by `audit/figure-scene.ts`), and each is its own check in the zip:
+
+| check | what it holds | read from |
+|---|---|---|
+| figure names do not stand on one another | every shown name, number and callout of the label layers (`.lb-layer`: stations, the Circuit, Lobule and Sinusoid captions, callouts, steps, catheter cards) against every other, by where their letters stand: 3 px deep and 15% of the smaller | the DOM boxes the label layers write (`data-on`, opacity), nothing per frame |
+| figure names and devices are whole and clear | a name past the screen or its safe edges, or 30% or more of it under the navigation, the dock, the footer, a card's credit or another card; the FibroScan probe's body (76 px back from its tip) past the screen | `probeLabel.scan` (tip, turn, shown) and the obstacles `collide.ts` already reads |
+| the figure shows what the slide says | the 3D figure against the slide's patient, one claim at a time: a TIPS or DIPS stent drawn (settled, at least half in, not a ghost) while the shown parameters have none or the shunt is shut (under 3 mm) | `scene().procs.stents`, `shownParams()`, the newest frame |
+| one number, one value | one quantity (the words before the number, with its unit) said with two values in the cards and the names of one picture; a bare name ("Lymph") must agree with one of the longer names that begin with it ("Lymph formed"); limits (≥10, above 5), changes (+11.5), ranges and comparisons are not readings | the words of the cards (`visibleWords`) and of the names |
+
+Not caught (needs a human or a new claim): a pressure said without its unit (a bare "PV 10.9" under the Pressure drop lens against "PV 21"), a threshold the patient plainly passes ("slow flow under 15 cm/s" beside 25 cm/s),
+a leader that points at nothing, geometry cut off by the screen other than the probe, any scene state but the stents (add a `SceneClaim` in `figure-scene.ts`). The number check reads words, so a slide that says a before and an after of one
+quantity in two sentences can raise a false alarm; `tests/figure-faults-decks.test.ts` measures it on every talk's own words (2 of 402 slides on 13 Dec).

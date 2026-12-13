@@ -5,7 +5,9 @@ import { captureAllDecks } from '../audit/capture-all.ts';
 import { capturePromoExtras } from '../audit/capture-promo-extra.ts';
 import { drawShot } from '../audit/capture-shot.ts';
 import { cardBoxes } from '../audit/card-boxes.ts';
-import { readHits, type Hit } from '../audit/collide.ts';
+import type { Hit } from '../audit/collide.ts';
+import type { Fault } from '../audit/figure-faults.ts';
+import { readPictureLive } from '../audit/figure-scene.ts';
 import { stillPage, sleep } from '../audit/capture-settle.ts';
 import { baseOf } from '../promo/slides.ts';
 import { useShell } from '../../shell/store.ts';
@@ -32,7 +34,7 @@ const real = (ms: number): number => ms;
 /** A slide's capture JSON, the part this run reads. */
 interface SlideJson {
   deck: string; deckTitle: string; stop: number; of: number; step: number; beat: number; title: string; card?: string;
-  cards?: { card: string; box: number; content: number; past: number }[]; hits?: Hit[]; link?: string;
+  cards?: { card: string; box: number; content: number; past: number }[]; hits?: Hit[]; faults?: Fault[]; link?: string;
 }
 
 export async function runStress(ui: StressUi): Promise<StressResult> {
@@ -64,7 +66,7 @@ export async function runStress(ui: StressUi): Promise<StressResult> {
             section: 'slides', layout: label, deck: j.deck, file: flat.replace(/\.json$/, '.jpg'), title: `${where}: ${j.title}${j.card ? ` (${j.card})` : ''}`,
             // (the plan's key counts from the first slide, the screen's counter from the title card: both are said)
             state: `key ${j.deck}:${j.stop - 1}, screen counter ${j.stop}, step ${j.step}, beat ${j.beat}, ${j.card ? `the card ${j.card}` : 'one view'}`,
-            link: j.link, checks: cardChecks(j.cards, j.hits), issues: [],
+            link: j.link, checks: cardChecks(j.cards, j.hits, j.faults), issues: [],
           });
         } catch { notes.push(`${f.name}: its state file could not be read`); }
       }
@@ -123,8 +125,10 @@ export async function runStress(ui: StressUi): Promise<StressResult> {
           if (f.name.endsWith('.png')) { out.push({ name: `menus/${f.name}`, data: f.data }); continue; }
           if (!f.name.endsWith('.json')) continue;
           try {
-            const j = JSON.parse(dec.decode(f.data)) as { key: string; title: string; cards?: SlideJson['cards']; hits?: Hit[]; link?: string };
-            entries.push({ section: 'menus', layout: label, file: `menus/${baseOf(j.key)}.png`, title: j.title || j.key, state: j.key, link: j.link, checks: cardChecks(j.cards, j.hits), issues: [] });
+            const j = JSON.parse(dec.decode(f.data)) as { key: string; title: string; cards?: SlideJson['cards']; hits?: Hit[]; faults?: Fault[]; link?: string };
+            entries.push({
+              section: 'menus', layout: label, file: `menus/${baseOf(j.key)}.png`, title: j.title || j.key, state: j.key, link: j.link, checks: cardChecks(j.cards, j.hits, j.faults), issues: [],
+            });
           } catch { notes.push(`${f.name}: its state file could not be read`); }
         }
         shots += out.length;
@@ -148,8 +152,9 @@ export async function runStress(ui: StressUi): Promise<StressResult> {
       const file = `menus/sheet-${name}.jpg`;
       ui.partial([{ name: file, data }]);
       shots++;
+      const read = readPictureLive(document);
       entries.push({ section: 'menus', layout: label, file, title: `${name[0]!.toUpperCase()}${name.slice(1)} sheet`, state: `the ${name} sheet open over the free figure`,
-        link: s.record.link, checks: cardChecks(cardBoxes(document), readHits(document)), issues: r.moving ? [`not still when taken (${r.moving})`] : [] });
+        link: s.record.link, checks: cardChecks(cardBoxes(document), read.hits, read.faults), issues: r.moving ? [`not still when taken (${r.moving})`] : [] });
       useShell.getState().close();
       bump(1);
     }

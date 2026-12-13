@@ -13,7 +13,7 @@ import { clock } from '../../../clock/frame.ts';
 import { latest } from '../../../engine/index.ts';
 import { drawShot } from './capture-shot.ts';
 import { cardBoxes } from './card-boxes.ts';
-import { readHits } from './collide.ts';
+import { readPictureLive } from './figure-scene.ts';
 import { aiExtras } from './review-page.ts';
 import { sleep, until, pad2, blobOf, bytesOf, STATE_WAIT, tagWords, stillPage, sheet, startCaptureClock, deckKit, RELEASED } from './capture-settle.ts';
 import { captureViews, CHOICE_SEL, CHOICE_ON_SEL, CHOICE_MAX, choiceName, collageLayout, countWords, slug, stampTime } from '../../capture/capture-model.ts';
@@ -180,7 +180,10 @@ export async function captureAllDecks(ui: AllUi): Promise<AllResult> {
           shape = drawn.shape; shape0 = shape;
           drawMs += new Date().getTime() - t1;
           const base = view ? `${base0}-${view}` : base0;
-          const meta = enc.encode(JSON.stringify({ deck: d.id, deckTitle: d.title, stop: k + 1, step: sub + 1, of: stops, beat: p.beat + 1, page: useUi.getState().page, title, ...(view ? { card: view } : {}), ...(choice ? { choice } : {}), cards: cardBoxes(document), hits: readHits(document), ai: aiExtras(document), ...drawn.record }, null, 1));
+          const meta = enc.encode(JSON.stringify({
+            deck: d.id, deckTitle: d.title, stop: k + 1, step: sub + 1, of: stops, beat: p.beat + 1, page: useUi.getState().page, title, ...(view ? { card: view } : {}), ...(choice ? { choice } : {}),
+            cards: cardBoxes(document), ...readPictureLive(document), ai: aiExtras(document), ...drawn.record,
+          }, null, 1));
           const wrote = (writes.get(base) ?? 0) + 1; writes.set(base, wrote);   // (the encoder's answers can arrive out of order: only the latest picture of a name is kept)
           encoding.push(jpegP.then((data) => { if (data && writes.get(base) === wrote) put({ name: `${base}.${ui.promo ? 'png' : 'jpg'}`, data }); }));
           put({ name: `${base}.json`, data: meta });

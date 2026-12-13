@@ -6,6 +6,7 @@ import { NOT_JUDGED, pictureScope, unifiedFiles } from '../request/gpu.ts';
 import type { LayoutEnd, Shot } from '../request/shots.ts';
 import { appWorld } from '../request/world.ts';
 import type { Hit } from './collide.ts';
+import type { Fault } from './figure-faults.ts';
 
 /** A slide's capture state file, the part read here. */
 interface SlideState {
@@ -13,6 +14,8 @@ interface SlideState {
   cards?: { card: string; box: number; content: number; past: number }[];
   /** the collisions read from real rectangles (collide.ts); absent in a file written by an older build */
   hits?: Hit[];
+  /** the figure's faults (figure-faults.ts); absent in a file written before 13 Dec */
+  faults?: Fault[];
 }
 
 const dec = new TextDecoder();
@@ -31,7 +34,7 @@ export async function slideShots(names: readonly string[], read: (name: string) 
     shots.push({
       picture, layout: labelOf(name), kind: 'slides', deck: j.deck, title: `${j.deckTitle ?? j.deck} ${j.stop}: ${j.title ?? ''}${j.card ? ` (${j.card})` : ''}${up ? ` [${up}]` : ''}`,
       state: `${j.deck} slide ${j.stop}${up ? `, ${up}` : ''}${j.card ? `, the card ${j.card}` : ''}`, ...(j.link ? { link: j.link } : {}),
-      checks: cardChecks(j.cards, j.hits).map((c) => ({ check: 'layout' as const, name: c.name, ok: c.ok, ...(c.detail ? { detail: c.detail } : {}) })), issues: [],
+      checks: cardChecks(j.cards, j.hits, j.faults).map((c) => ({ check: 'layout' as const, name: c.name, ok: c.ok, ...(c.detail ? { detail: c.detail } : {}) })), issues: [],
     });
   }
   return { shots, unread };
@@ -73,6 +76,9 @@ export async function captureUnified(o: CaptureBundle): Promise<ZipFile[] | null
     'Two checks, both from each slide\'s state file: a card\'s content past its foot, and collisions read from the real rectangles of every control, line of words and citation '
       + '(under the navigation, the footer or a card\'s credit line, another card, the safe edges, the screen edge, or a clipping container; a control that is hidden, cut or covered is a BLOCKER). '
       + 'A pass means none of that in these pictures, not that the slide is right. A state file with no `hits` was written by an older build and is judged on the foot alone.',
+    'Four more checks on the figure, from each state file\'s `faults` (audit/figure-faults.ts): no name on the figure stands on another; no name or the FibroScan probe is cut by the screen or its safe edges '
+      + 'or covered by a bar, the footer or a card; what the 3D figure draws agrees with the slide\'s patient (a stent drawn under "No stent"); and one quantity (its name and unit) is not said with two values '
+      + 'on one picture (read from the words of the cards and the names, so a before and an after on one slide can raise a false alarm). A file with no `faults` is judged on the card checks alone.',
     ...(o.stopped ? ['The run was stopped early: only what was finished is here.'] : []),
   ];
   const notJudged = [...NOT_JUDGED(scope.line), 'Transitions are not photographed by the capture; `?stress` takes frames inside them.',

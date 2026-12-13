@@ -4,6 +4,7 @@
 // Design: the reviewer's prototype (fd652199 run, review.zip + review-tools.zip), rebuilt to read the capture's own state files, so a preview is made from the picture itself, not cropped
 // from a contact sheet, and the card text, the answers, the chart tables and the collision hits come from the page, not from a guess.
 import type { Hit } from './collide.ts';
+import type { Fault } from './figure-faults.ts';
 import type { CardBox } from './card-boxes.ts';
 
 /** What the page adds to a picture's state file (review-page.ts): the question and its answers, the chart tables, and the cards' words where the capture has no ticket text (the walk). */
@@ -34,7 +35,7 @@ export interface StateFile {
   deck?: string; deckTitle?: string; stop?: number; beat?: number; beats?: number; title?: string; card?: string; edge?: string; choice?: string;
   procedureStep?: number; procedureSteps?: number;
   screen?: string; link?: string; build?: string;
-  cards?: CardBox[]; hits?: Hit[];
+  cards?: CardBox[]; hits?: Hit[]; faults?: Fault[];
   state?: { preset?: string | null; x?: { look?: string; vw?: number; vh?: number; dpr?: number; params?: unknown } } | null;
   snapshot?: { ticket?: { slide?: { deck?: string; slide?: string; stop?: number; beat?: number; cards?: string; step?: number } } };
   ai?: AiExtras;
@@ -64,6 +65,8 @@ export interface Rec {
   answer?: AnswerRec; tables?: TableRec[];
   boxes: { card: string; box: number; content: number; past: number }[];
   hits: Hit[];
+  /** the figure's faults (names on names, names or devices cut, a stent drawn that the slide does not have, one number said two ways); absent in a run before 13 Dec */
+  faults?: Fault[];
   textHash: string; dataHash: string; layoutHash: string;
 }
 
@@ -197,11 +200,13 @@ export function recOf(name: string, f: StateFile): Rec | null {
     title: f.title ?? '', text, ...(rendered && rendered.toLowerCase() !== text.toLowerCase() ? { rendered } : {}), ...(f.ai?.reader ? { reader: normalizeText(f.ai.reader) } : {}),
     ...(f.ai?.readings && Object.keys(f.ai.readings).length ? { readings: f.ai.readings } : {}), link: f.link ?? '', preset: f.state?.preset ?? null, values,
     ...(f.ai?.answer ? { answer: f.ai.answer } : {}), ...(f.ai?.tables?.length ? { tables: f.ai.tables } : {}),
-    boxes, hits,
+    boxes, hits, ...(f.faults?.length ? { faults: f.faults } : {}),
     textHash: strHash(text),
     // (the readings, the answers and the chart tables: what a number on the slide says, apart from its words)
     dataHash: strHash(JSON.stringify([values, f.ai?.readings ?? null, f.ai?.answer ?? null, f.ai?.tables ?? null, f.state?.preset ?? null, f.state?.x?.params ?? null])),
-    layoutHash: strHash(JSON.stringify([boxes.map((b) => [b.card, Math.round(b.box), Math.round(b.content), Math.round(b.past)]), hits.map((h) => [h.kind, h.role, h.what, h.by])])),
+    layoutHash: strHash(JSON.stringify([
+      boxes.map((b) => [b.card, Math.round(b.box), Math.round(b.content), Math.round(b.past)]), hits.map((h) => [h.kind, h.role, h.what, h.by]), (f.faults ?? []).map((x) => [x.check, x.what, x.by]),
+    ])),
   };
 }
 
@@ -323,7 +328,10 @@ export function pickSample(keys: readonly string[], n: number, rand: () => numbe
 export const PAST_PX = 2;
 /** Why a picture is flagged, as short words: a finding names it, a card runs past its foot, a collision, a duplicate. */
 export function flagsOf(r: Rec, named: boolean, duplicate: boolean): string[] {
-  return [...(named ? ['finding'] : []), ...(r.boxes.some((b) => b.past > PAST_PX) ? ['past-foot'] : []), ...(r.hits.length ? ['collision'] : []), ...(duplicate ? ['duplicate'] : [])];
+  return [
+    ...(named ? ['finding'] : []), ...(r.boxes.some((b) => b.past > PAST_PX) ? ['past-foot'] : []), ...(r.hits.length ? ['collision'] : []),
+    ...(r.faults?.length ? ['figure-fault'] : []), ...(duplicate ? ['duplicate'] : []),
+  ];
 }
 
 // ---- the run's log of problems ----

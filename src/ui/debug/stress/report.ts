@@ -3,6 +3,7 @@
 import type { SectionId } from './plan.ts';
 import { checkOf, type LayoutEnd, type Shot } from '../request/shots.ts';
 import { hitText, isBlocker, type Hit } from '../audit/collide.ts';
+import { figureChecks, type Fault } from '../audit/figure-faults.ts';
 
 export interface Check { name: string; ok: boolean; detail?: string }
 /** One picture. `file` is its path inside its layout's folder. */
@@ -36,8 +37,8 @@ export const failed = (e: Entry): Check[] => e.checks.filter((c) => !c.ok);
 const bad = (e: Entry): boolean => failed(e).length > 0 || e.issues.length > 0;
 
 /** The checks a card record gives: nothing past a card's foot, and, when the record carries the collisions read from real rectangles (audit/collide.ts),
- *  no control hidden and no words covered or cut. */
-export function cardChecks(cards: readonly { card: string; box: number; content: number; past: number }[] | undefined, hits?: readonly Hit[]): Check[] {
+ *  no control hidden and no words covered or cut, and, when it carries the figure's faults (audit/figure-faults.ts), the four checks of the figure. */
+export function cardChecks(cards: readonly { card: string; box: number; content: number; past: number }[] | undefined, hits?: readonly Hit[], faults?: readonly Fault[]): Check[] {
   const foot = ((): Check => {
     if (!cards || !cards.length) return { name: 'cards fit their boxes', ok: true, detail: 'no card on screen' };
     const over = cards.filter((c) => c.past > PAST_LIMIT);
@@ -45,7 +46,7 @@ export function cardChecks(cards: readonly { card: string; box: number; content:
     const detail = over.length ? over.map(words).join('; ') : `${cards.length} card${cards.length > 1 ? 's' : ''}, none past its foot`;
     return { name: 'cards fit their boxes', ok: over.length === 0, detail };
   })();
-  return hits ? [foot, ...collisionChecks(hits)] : [foot];
+  return [foot, ...(hits ? collisionChecks(hits) : []), ...figureChecks(faults)];
 }
 /** The two checks a picture's collisions give. A control that is hidden, cut or covered (a button, a slider, a tab) is a blocker: it fails its own check,
  *  named so, and says what stands over it. Words and citations fail the other. */
