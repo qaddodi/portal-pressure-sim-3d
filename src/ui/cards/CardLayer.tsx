@@ -26,7 +26,7 @@ import { useStack } from './useStack.ts';
 import type { Entry, Wanted } from './stack.ts';
 import { CardFrame } from './CardFrame.tsx';
 import { PreFence } from './CardBoundary.tsx';
-import { beginArrival, markMounted, markReady } from './arrival-timing.ts';
+import { beginArrival, markMounted, markReady, noteGate } from './arrival-timing.ts';
 import { aheadOf, gatedAt, viewOf, type Ahead } from './next-cards.ts';
 import { TitleCard } from './TitleCard.tsx';
 import { CaseCard } from './CaseCard.tsx';
@@ -51,6 +51,7 @@ import { mergeStates } from '../charts/baked/view.ts';
 import { inputsIn, wordsStateIndex } from './inputs-in.ts';
 import { flagValue } from '../debug/flags.ts';
 import { NET_MS, HARD_MS, PANE_MS, SETTLE_MS, AHEAD_MS, giveUpAfter } from './arrival.ts';
+import { arrivalGate, measureWhy, heldText } from './arrival-gate.ts';
 import { tokensOf } from '../text/tokens.ts';
 import { Strip } from '../wallet/Strip.tsx';
 import { lapseCanSkip } from '../deck/lapse-next.ts';
@@ -309,12 +310,18 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // holds a slide back for good: past NET_MS the cards come in as they are.
   const fonts = useFontsReady();
   const growing = ladBusy || fitBusy || wfitBusy || (tooTall && pages < (view ? capOf(view) : 1)) || tightens || surveying;
+  const growWhy = ladBusy ? 'ladder' : fitBusy ? 'data fit' : wfitBusy ? 'words fit' : tooTall && pages < (view ? capOf(view) : 1) ? 'pages' : tightens ? 'rows' : surveying ? 'page walk' : '';
   // (and its height has stood still for SETTLE_MS: a row or a readout that mounts in the frame after the first measure, from an effect or a second render, has come by then, so the card is let in at the height it keeps)
   const [, setTick] = useState(0);
   const settleLeft = needs.reduce((m, n) => { const e = hit(n.slot === 'words' ? wordsKey : dataKey); return e ? Math.max(m, SETTLE_MS - (clock.nowReal() - e.t)) : m; }, 0);
   useEffect(() => { if (settleLeft <= 0) return; const t = clock.afterReal(() => setTick((k) => k + 1), settleLeft + 1); return () => clock.cancel(t); }, [settleLeft, heights]);   // eslint-disable-line react-hooks/exhaustive-deps
   // (and every chart in a card is drawn once at its box: `open` is how many are not, so a chart never reaches its size while its card slides in; the 320 ms give-up is the net)
   const measured = needs.length > 0 && needs.every((n) => (n.h > 0 && (n.slot === 'data' || hit(wordsKey)?.sig === sig) && (hit(n.slot === 'words' ? wordsKey : dataKey)?.open ?? 0) === 0 && hit(n.slot === 'words' ? wordsKey : dataKey)?.f !== false && settleLeft <= 0) || (plan.docked && n.slot === 'data'));
+  // (what is not measured yet, in words, for the arrival log: arrival-gate.ts. The rule is `measured` above and `go` below; the words follow them and never decide)
+  const measuredWhy = needs.length ? needs.map((n) => {
+    const e = hit(n.slot === 'words' ? wordsKey : dataKey);
+    return measureWhy({ slot: n.slot, h: n.h, sigOk: n.slot === 'data' || hit(wordsKey)?.sig === sig, open: e?.open ?? 0, fontsOk: e?.f, settleLeft, docked: plan.docked });
+  }).filter(Boolean) : ['no card wanted'];
   // each page's height is taken from the card's own measure at that page, once it has stood still (the same readiness the card is let in on)
   useEffect(() => {
     if (!surveying || !wordsHit || wordsHit.sig !== sig || wordsHit.f === false || wordsHit.open !== 0 || settleLeft > 0 || wordsHit.h <= 0) return;
@@ -358,6 +365,12 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // came in later, and the pair was laid out again around it: the words card showed at 314 px, then 290 px, with the instrument still waiting (iPhone, Presinusoidal portal hypertension 9, 30 Nov).
   const placed = [[wordsWanted, wordsShown], [dataWanted, dataShown]].every(([w, c]) => !w || ((c as { rect: Rect } | undefined)?.rect.h ?? 0) > 0);
   const go = fonts && !growing && (numbers || gaveUp === numbersKey) && (measured || (late === pagesKey && !paneWaits)) && (panesIn || paneLate === pagesKey) && (placed || late === pagesKey);
+  // (and the same inputs said in words: which gate holds the cards, and which give-up let them in; tests/arrival-gate.test.ts holds this to the line above for every combination)
+  const gate = arrivalGate({
+    fonts, growing: growWhy, numbers, numbersGaveUp: gaveUp === numbersKey, measured, measuredWhy, late: late === pagesKey, paneWaits, panesIn, paneLate: paneLate === pagesKey, placed,
+  });
+  const gateText = heldText(gate.held), netText = gate.net.join(' + ');
+  useEffect(() => { if (view) noteGate(wordsKey, gateText, netText); }, [wordsKey, gateText, netText]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (go && view) liveWords.current = partsBase; });
   // The next slide's cards are built out of sight once this slide has landed and stood a moment.
   // Never while a card is leaving or zoomed, never on the audit's fast clock (a learner's page time is real time), and never a card whose build failed once (`failPre`).

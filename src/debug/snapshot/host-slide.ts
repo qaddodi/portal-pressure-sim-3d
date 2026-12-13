@@ -19,6 +19,7 @@ import { applyPos } from './static/apply.ts';
 import { tagged, tracePos, guardPos, staleWrites } from './pos-trace.ts';
 import { staticApplyOn } from './static/apply-pos.ts';
 import { MOVING_TOOLS, edgeStopOf } from './targets.ts';
+import { gateNow } from '../../ui/cards/arrival-timing.ts';
 import { lapseViewNow, setLapseView, showLapseView } from '../../decks/hp/lapse-view.ts';
 import { useLapse } from '../../decks/hp/lapse.ts';
 import { SnapshotError, type SlideTarget, type Ticket } from './types.ts';
@@ -95,12 +96,16 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
     // (a link's way in: the talk opens at the slide itself, with its first beat as a person meets it)
     if (!startTalk(deck.id, 0, t.edge ? null : t.slide)) throw new SnapshotError('load-refused', 'model', `the talk ${t.slide} would not open`);
     // (the log says when the talk's first card is in and when the start's cover is gone: what the open waited on)
-    let cardAt = false, coverAt = false, waitAt = false;
+    // (and what holds the cards while they wait, each time it changes, and whether a give-up let them in: cards/arrival-gate.ts; iPhone captures 05980cbe had 8 s here with nothing said)
+    const openedAt = clock.nowReal();
+    let cardAt = false, coverAt = false, waitAt = false, heldWas = '';
     await untilReal(r, () => {
       const card = talkId() === deck.id && !!document.querySelector('.dk-card[data-phase="in"]'), cover = document.documentElement.classList.contains('pz-covered');
       // (what a card that is not in yet is waiting on, once each: its own gate (a height, fonts, its content) was 8 s on a phone for one talk's first card, 12 Dec)
       if (!card && !waitAt && document.querySelector('.dk-card[data-phase="wait"]')) { waitAt = true; note(`talk: a card is waiting (fonts ${document.fonts?.status ?? 'n/a'})`); }
-      if (card && !cardAt) { cardAt = true; note('talk: a card is in'); }
+      const g0 = gateNow(), gate = g0 && g0.at >= openedAt ? g0 : null;   // (not a gate the last talk left)
+      if (!card && gate && gate.held !== heldWas) { heldWas = gate.held; note(`talk: cards held by ${gate.held} (fonts ${document.fonts?.status ?? 'n/a'})`); }
+      if (card && !cardAt) { cardAt = true; note(gate?.net ? `talk: a card is in, let in by a give-up past ${gate.net}` : 'talk: a card is in'); }
       if (!cover && !coverAt) { coverAt = true; note('talk: the start cover is gone'); }
       return talkUp(deck.id) && !cover;
     }, 90000);
