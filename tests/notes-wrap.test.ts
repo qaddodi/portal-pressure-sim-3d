@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ROWS, figureAlpha, nameRects, parseColour, parseWrapAttr, wrapAttr, wrapRows } from '../src/ui/deck/figures/wrap.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
-import { AIR_MM, KEY_MM, MAX_TEXT_MM, MIN_TEXT_MM, TEXT_MM, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
+import { AIR_MM, KEY_MM, MAX_TEXT_MM, MIN_FIG_SHARE, MIN_TEXT_MM, TEXT_MM, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
 import { paginate, sheetBox } from '../src/ui/deck/notes-pages.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 import { Doc, El, all, block, el } from './notes-wrap-dom.ts';
@@ -238,6 +238,37 @@ test('a plate under a sheet\'s columns closes them balanced: the region above it
   const [a, b] = above.children.map((c) => c.scrollHeight) as [number, number];
   assert.ok(Math.max(a, b) <= above.clientHeight + 0.5, 'both columns fit it');
   assert.ok(above.clientHeight - Math.max(a, b) < 0.5 * 96 / 25.4 + 1e-6, 'and it is no taller than the taller column needs, to half a millimetre');
+});
+
+test('a figure is made smaller, never under its least share, when that keeps its whole block on the sheet; one that cannot be kept keeps its full size', () => {
+  const box = sheetBox('letter', true), room = roomOf(box);
+  const want = Math.min(figShare(room.h), (room.w - TEXT_MM - AIR_MM) / 1.25), fullW = want * 1.25;
+  const lay = (picH: number) => {
+    const d = new Doc(), full = notes(d, [block(d, { fig: {}, say: 1, picH })]);
+    full.children.shift();   // (no cover: the plate opens a sheet of its own)
+    paginate(d as unknown as Document, asEl(full), { box });
+    const sheets = sheetsOf(full), body = all(full).find((e) => e.className === 'plate-body')!;
+    const onPlateSheet = all(sheets.find((s) => all(s).includes(body))!).some((e) => e.classList.contains('pic'));
+    return { figW: Number.parseFloat(body.vars['--fw']!), onPlateSheet };
+  };
+  const roomy = lay(190);
+  assert.ok(Math.abs(roomy.figW - fullW) < 0.1 && roomy.onPlateSheet, 'with room, the full figure and the chart under it');
+  const tight = lay(600);
+  assert.ok(tight.figW < fullW - 1 && tight.figW >= MIN_FIG_SHARE * fullW - 0.01, `a smaller figure (${tight.figW.toFixed(1)} of ${fullW.toFixed(1)} mm) keeps the chart on its sheet`);
+  assert.ok(tight.onPlateSheet);
+  const never = lay(860);
+  assert.ok(Math.abs(never.figW - fullW) < 0.1 && !never.onPlateSheet, 'a chart no size can keep: the full figure, the chart on the next sheet');
+});
+
+test('a question never breaks from its answer between columns', () => {
+  for (const [name, box] of BOXES) {
+    const d = new Doc();
+    const full = notes(d, [3, 40, 12, 7, 25].map((n, i) => block(d, { say: n, ...(i % 2 ? {} : { fig: {} }) })));
+    paginate(d as unknown as Document, asEl(full), { box });
+    const asks = all(full).filter((e) => e.classList.contains('ask'));
+    assert.equal(asks.length, 5, `${name}: five questions`);
+    for (const a of asks) assert.deepEqual(a.children.map((c) => c.className), ['lbl', 'q', 'a'], `${name}: label, question and answer together`);
+  }
 });
 
 test('the cover still opens page 1, and a plate goes under it', () => {

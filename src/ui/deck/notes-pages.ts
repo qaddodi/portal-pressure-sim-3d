@@ -15,7 +15,7 @@
 
 import { CREDIT } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
-import { AIR_MM, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM, TEXT_MM, figShare, fill, plateEls, plateOf, roomOf, sentencesOf, storyOf, type Story } from './notes-wrap.ts';
+import { AIR_MM, FIG_STEPS, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM, TEXT_MM, figShare, fill, plateEls, plateOf, roomOf, sentencesOf, storyOf, type Story } from './notes-wrap.ts';
 
 export type Paper = 'letter' | 'a4';
 /** The two papers, mm. */
@@ -283,7 +283,8 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
     // (a paragraph of background breaks between sentences, as a journal column breaks it: the longest run of its sentences that fits stays, the rest goes on in the next column)
     split(u, alone = false) {
       // (a unit taller than a whole column on its own breaks between its parts: the longest run of them that fits stays, the rest goes on in the next column)
-      if (alone && !u.breaks && u.el.children.length > 1) {
+      // (a question never breaks from its answer: it waits for a column that holds it whole)
+      if (alone && !u.breaks && u.el.children.length > 1 && !u.el.matches('div.ask')) {
         const kids = [...u.el.children] as HTMLElement[];
         const part = (from: number, to: number, cont: boolean): Unit => {
           const el = u.el.cloneNode(false) as HTMLElement;
@@ -395,10 +396,10 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
       placed = [];
       return ok;
     };
-    // (the figure as large as the room allows; a little smaller, down to MIN_FIG_SHARE of its size, when that keeps the whole block on its sheet, so a chart or a case is not left alone at
+    // (the figure as large as the room allows; smaller, down to MIN_FIG_SHARE of its size, when that keeps the whole block on its sheet, so a chart or a case is not left alone at
     // the head of the next sheet beside an empty column; when no size keeps it, the large figure, and the block goes on on the next sheet)
     const top = Math.min(want, can);
-    const sizes = [top, ...[0.92, 0.85, 0.78, MIN_FIG_SHARE].map((k) => k * want).filter((h) => h < top - 1)];
+    const sizes = [top, ...[...FIG_STEPS, MIN_FIG_SHARE].map((k) => k * want).filter((h) => h < top - 1)];
     let laid: { plate: HTMLElement; rest: HTMLElement[] } | null = null;
     for (const h of sizes) {
       const a = attempt(h);

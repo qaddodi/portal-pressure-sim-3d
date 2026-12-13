@@ -116,7 +116,7 @@ His words: "Like text moves around figure and no harsh transitions like squares 
   `data-wrap` is a story (`notes-wrap.ts storyOf`, from a copy of the block in `notes-pages.ts unitsOf`). Its plate is the figure's height: kicker and title across, the figure at the left, and beside it the key line,
   then the background sentence by sentence, then whole questions, the case and the chart while they fit (`fill`, measured in the tab). The rest goes on in the two columns right under the plate (`restUnits`).
   A sheet holds regions of columns one under another: a plate under what a sheet already holds closes that region with its columns balanced (`balance`: the least height, to 0.5 mm, at which it still fits) and
-  opens a new region under it. The figure is as large as the room allows (44% of the sheet's room, a 64 mm measure left beside it), a little smaller (down to 72%) when that keeps the whole block on its sheet.
+  opens a new region under it. The figure is as large as the room allows (44% of the sheet's room, a 64 mm measure left beside it), smaller (down to 60%) when that keeps the whole block on its sheet; a question (label, question, answer) is never split between columns.
   The columns fallback is left only for a plate no sheet can take (none in the two real talks of the proof run).
 - **Why floats.** Safari prints no `shape-outside`. A float stack prints the same in Safari, Chrome and a saved PDF (the two-column sheets are laid out by the notes tab for the same reason).
 - **The fade** is about twice as long as the first build's (`KEEP 0.025, FALL 0.075, FEATHER 0.2`, smootherstep, each side fading on its own so corners round off), and the outline is read at alpha 0.18,

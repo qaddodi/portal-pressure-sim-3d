@@ -24,7 +24,7 @@ plate: geometry, markup, the fill beside the figure), `notes-pages.ts` (regions 
   too). Safari prints no `shape-outside`, so the lines are laid against the outline the notes' own way, like the two columns. A line is never shorter than 56 mm or longer than 112 mm beside the figure. Floats, never `shape-outside` (a test fails on it).
 - **Every block with a figure wraps, however long.** Its plate is only as tall as the figure: kicker and title across, the figure and the words beside it. What does not fit beside the figure goes on in the two columns
   right under the plate. A plate under what a sheet already holds closes those columns balanced, so they end level above it, as in a journal. Page 1 is never the cover alone.
-- **The figure is large.** As tall as 44% of the sheet's room, with a 64 mm measure beside it (about 106 mm wide on Letter); a little smaller, down to 72% of that, when that keeps the whole block on its sheet.
+- **The figure is large.** As tall as 44% of the sheet's room, with a 64 mm measure beside it (about 106 mm wide on Letter); smaller, down to 60% of that, when that keeps the whole block (case, chart, questions) on its sheet; a block no size can keep keeps the full figure. A question never breaks from its answer between columns.
 - **Charts stay as they are.** A chart prints at a column's width, never shrunk and never melted; beside the figure only when a column's width is free there.
 - **Type, as a journal sets it.** Kicker in small spaced capitals, the title 17 pt in the display face, the key line 10.5 pt, the words beside the figure 8.6 pt; hyphenated; a paragraph told by its indent, not a gap.
 - **A block with no figure is unchanged**: the two columns, the key line under the title, the chart in its column.

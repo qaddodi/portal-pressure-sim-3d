@@ -71,16 +71,17 @@ export const sentences = (n: number): string => Array.from({ length: n }, (_, i)
 
 /** A block of the notes as handout.ts writes it: the top (kick, title, line, figure, what is on screen, chart), the background, the question, the sources. `fig` is the figure's svg attributes
  *  (a viewBox and the outline) or none. */
-export function block(doc: Doc, o: { fig?: { aspect?: number; rows?: string } | null; say?: number; pics?: number } = {}): El {
+export function block(doc: Doc, o: { fig?: { aspect?: number; rows?: string } | null; say?: number; pics?: number; picH?: number } = {}): El {
   const svg = doc.createElement('svg');
   if (o.fig) { const a = o.fig.aspect ?? 1.25; svg.setAttribute('viewBox', `0 0 ${Math.round(a * 700)} 700`); svg.setAttribute('data-wrap', o.fig.rows ?? Array.from({ length: 48 }, (_, i) => (i === 0 ? 0.2 : 0.9)).join(',')); }
   const fig = o.fig ? el(doc, 'figure', 'fig', 250, el(doc, 'div', 'fig-pic', 0, svg), el(doc, 'p', 'fig-key', 14)) : null;
   const pics = o.pics ?? 1;
   const top = el(doc, 'div', 'top', 0, el(doc, 'p', 'kick', 14), el(doc, 'h2', '', 26), el(doc, 'div', 'line-say', 56), ...(fig ? [fig] : []),
-    el(doc, 'div', 'screen', 70), ...(pics <= 2 ? [el(doc, 'figure', 'pic', 190)] : []));
+    el(doc, 'div', 'screen', 70), ...(pics <= 2 ? [el(doc, 'figure', 'pic', o.picH ?? 190)] : []));
   const sec = el(doc, 'section', 'slide', 0, top);
   if (pics > 2) sec.append(el(doc, 'figure', 'pic many', 0, ...Array.from({ length: pics }, () => el(doc, 'svg', '', 100))));
-  sec.append(el(doc, 'div', 'say', 0, para(doc, sentences(o.say ?? 4))), el(doc, 'div', 'ask', 60), para(doc, 'Source: Baveno VIII.'));
+  const ask = el(doc, 'div', 'ask', 0, el(doc, 'p', 'lbl', 14), el(doc, 'p', 'q', 26), el(doc, 'p', 'a', 20));
+  sec.append(el(doc, 'div', 'say', 0, para(doc, sentences(o.say ?? 4))), ask, para(doc, 'Source: Baveno VIII.'));
   sec.children.at(-1)!.className = 'src';
   return sec;
 }

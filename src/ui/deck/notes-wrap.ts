@@ -25,8 +25,12 @@ export const MIN_TEXT_MM = 56;
 export const TEXT_MM = 64;
 /** The tallest the figure is made, as a share of the sheet's room. */
 export const FIG_SHARE = 0.44;
-/** A plate goes under what a sheet already holds only when its figure can be at least this share of the height it would have on a sheet of its own; otherwise it opens the next sheet. */
-export const MIN_FIG_SHARE = 0.72;
+/** The smallest a figure is made, as a share of the height it would have on a sheet of its own: a plate goes under what a sheet already holds only when its figure can be this large, and a
+ *  figure is made smaller than the room allows, down to this, only when that keeps its whole block on the sheet (13 Dec: at 0.72 the iPhone dialog's sheet still sent most blocks' case and
+ *  chart to the head of the next sheet). */
+export const MIN_FIG_SHARE = 0.6;
+/** The sizes tried between the largest and MIN_FIG_SHARE, as shares of the largest. */
+export const FIG_STEPS = [0.92, 0.84, 0.76, 0.68] as const;
 /** The room under the figure for its lens key, mm. */
 export const KEY_MM = 6.5;
 /** The widest a lens key is, mm (its name, the two ends and the bar at 7 pt): the words keep clear of it under the figure. */
