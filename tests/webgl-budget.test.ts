@@ -50,7 +50,9 @@ const TWO_D_ONLY = new Set([join('src', 'scene', 'labels', 'measure.ts'), join('
   // (the static capture's page canvas: the figure and the cards laid into one 2D picture per shot, pooled by size)
   join('src', 'debug', 'snapshot', 'static', 'framebuffer.ts'),
   // (the AI exports' preview maker: one 2D canvas a captured picture, after the run, on the debug page only; review-image.ts)
-  join('src', 'ui', 'debug', 'audit', 'review-image.ts')]);
+  join('src', 'ui', 'debug', 'audit', 'review-image.ts'),
+  // (the Lecture notes' figure frame: one 2D canvas a figure, made when Print notes asks, to lay the figure's picture on the stage's ground for a JPEG; no GL context; figures/frame-child.ts)
+  join('src', 'ui', 'deck', 'figures', 'frame-child.ts')]);
 
 test('a chart, a card or a deck never makes a chart canvas by hand: it goes through ChartPainter', () => {
   const bad: string[] = [];
