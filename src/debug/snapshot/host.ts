@@ -35,7 +35,7 @@ import { readRect, readMetric } from '../../ui/layout-snap.ts';
 import type { LookChoice } from '../../looks/looks.ts';
 import { SnapshotError, isSlide, isMicro, isBody, type AnyTarget, type Facts, type Target } from './types.ts';
 import { traceStart, lapsNow, lapsClear, lap, note, awakeWhy, needContext, afterReal, QUIET_MS, QUIET_HOLD_MS, q, boxKey, staleWalls, labelLevels, labelsMoved, canvasOf, whenTags, pausedForSure,
-  fastClock, untilReal, asleep, stillNow, sleepReal, noteSlowFrames, setStillCap, offView } from './host-lib.ts';
+  fastClock, untilReal, asleep, stillNow, sleepReal, noteSlowFrames, setStillCap, offView, deadlineNow, deadlineRanOut } from './host-lib.ts';
 import { acceptSlide, modelSlide, finishSlide, movingOf } from './host-slide.ts';
 import { pageKeys, pageFacts } from './host-keys.ts';
 import { showMicro, finishMicro, microDeadline, MICRO_QUIET_MS } from './host-micro.ts';
@@ -257,6 +257,8 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
       note(moving ? `settle: not still: ${moving}` : 'settle: still');
       // (landed directly, what still moves after the short wait is drawn as it stands: the picture is of that moment)
       // (only MOTION is drawn as it stands: a patient that has not arrived, a number not in or a card not up is not, readiness.ts)
+      // (the picture's one deadline ran out on it: failed with the dependency named, and not taken again, `deadline`: a retake waits on the same thing with nothing left to wait with)
+      if (r.live() && deadlineRanOut(moving)) throw new SnapshotError('deadline', 'settle', deadlineNow().report());
       if (!r.live() || (moving && (!direct || blocksCapture(moving)))) return r.live() ? moving : 'cancelled';
       if (isSlide(t)) r.onEnd(freshPlacement());
       // (the Lobule's tissue plate for this slide's patient is painted in a worker: a picture taken before it is in shows the slide before's tissue. It is the slide's data, never

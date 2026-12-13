@@ -120,6 +120,20 @@ on the page as before; the README says how many went each way.
 In the model phase the direct apply starts the model's pin in the step of the pointer write (`applyPos`'s `written`), so the worker's answer and the frame that confirms it arrive while the page renders the slide;
 a saved state the page sends later is still put back after the landing.
 
+## One deadline per picture, numbers prepared first, speed failures counted apart (13 Dec)
+
+His iPhone capture of f485b9bd: Landmark trials 14 took 54.8 s of a 98 s run. The deck was not baked in that build, so its states came off the second engine one slide after the other, and each wait of the
+picture began its patience again (6.5 s on the card's numbers, 15 s in the model step, 15 s in the settle step, 15 s in the retake). The report called it a clean picture.
+
+- **One deadline** (`src/debug/snapshot/deadline.ts`, `host-lib.ts` `stillNow`): every still check of a picture, its retakes and the presses of its choices charge the real time they wait to one allowance
+  (`WAIT_CAPS.data`, 15 s; camera and the rest keep their own smaller caps inside it). A wait that finds nothing left fails the picture with code `deadline` and the dependency named ("a chart's numbers (...),
+  behind the deck's states: 6 of 20 states worked out; this build holds no baked numbers"). A `deadline` failure is never retaken (`NOT_RETAKEN`). `beginPicture`/`endPicture` on the snapshot API bracket a picture.
+- **Prepare first** (`prepare-deck.ts`, `capture-prepare.ts`): before a talk's first picture the capture waits for its states (`ensureStates`) and then starts the charts' numbers the cards would ask for
+  (curves and courses `warmCurve`, the menu, the ladders, the all-patients chart), a few at a time. Each is kept by the card's own key, so the card that mounts for the picture and a retake find the finished
+  answer. The time is the run steps `prepare_states` and `prepare_charts`, and the README says per talk where its numbers came from; a talk that is not baked is named as not a benchmark.
+- **Performance failures** (`perfOf`, `perfLines`): a picture taken only after a failed try, or after waiting `SLOW_WAIT_MS` (1 s) on one dependency, is counted apart in the README and the timing summary,
+  with the dependency and the time lost; `timing.csv` has `waited_ms`, `perf` and `waited_on`.
+
 ## Failure tests
 
 `tests/snapshot-*.test.ts` (Node, controlled promises): unknown preset, false load, stale response, concurrent request, timeout, missing target, failed cleanup, not converged. The

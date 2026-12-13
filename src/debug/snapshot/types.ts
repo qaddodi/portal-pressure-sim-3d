@@ -91,6 +91,12 @@ export interface SnapshotApi {
   stats(): Stats;
   /** what the last request did and saw, one line each with the page's time: the runner keeps it with a failure */
   trace(): string[];
+  /** A picture of a batch begins: its requests (the first try, a retake, the presses of its choices) share ONE deadline for what they wait on (deadline.ts), until `endPicture`.
+   * Optional for older pages. */
+  beginPicture?(id: string): void;
+  endPicture?(): void;
+  /** What the picture in hand has waited on so far, real ms by unfinished dependency (the capture's report of a picture that was taken only after a long wait). Optional. */
+  waits?(): { dep: string; kind: string; ms: number; detail: string }[];
   /** part of page start: the talks a run will open are read in (their code and words fetched once) and `open`, the first, is opened, so no slide's own time holds a talk's first
    *  load; the figure's drawing is then held for the requests' commits. Optional for older pages. */
   /** Page start: the talks read in, the first opened, the dive's parts made when a talk has one; says what it made. */

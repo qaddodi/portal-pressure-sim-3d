@@ -41,9 +41,11 @@ import { setModelBank, modelBank, resetBankCounts } from '../../talk/model-bank.
 import { patients } from '../../talk/deck-model.ts';
 import { setStaticApply } from '../../../debug/snapshot/static/apply-pos.ts';
 import { createShotPools, fixedShotSize } from '../../../debug/snapshot/static/framebuffer.ts';
-import { bytesHash, markIdentical, opLines, planFast, runFast, targetId, dockItemOf, extraView, lapseStartOf, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
+import { bytesHash, markIdentical, opLines, perfLines, planFast, runFast, targetId, dockItemOf, extraView, lapseStartOf, timingCsv, timingSummary, timingSummaryText, createCostMeter, FastUnavailable,
   type FastDeck, type FastDeps, type FastItem, type FastRow, type RunSteps, pictureCounts } from './capture-fast-plan.ts';
 import { paceOfAddress } from './capture-pace.ts';
+import { prepareDeck, prepareLine, prepareDoubt } from '../../../debug/snapshot/prepare-deck.ts';
+import { pagePrepare } from './capture-prepare.ts';
 import { liveFiles, logText, eventLines, watchPage } from './capture-live.ts';
 import { choicesNow } from './capture-choices.ts';
 import type { Ledger } from '../../../clock/ledger.ts';
@@ -133,7 +135,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     if (fresh.length) await ui.partial?.(fresh);
     if (ui.release) for (const f of fresh) f.data = RELEASED;
   };
-  const rows: FastRow[] = [], decksSeen = new Set<string>(), slidesSeen = new Set<string>();
+  const rows: FastRow[] = [], decksSeen = new Set<string>(), slidesSeen = new Set<string>(), prepLines: string[] = [];
   // (a talk's contact sheet and its files written to storage run behind the next talk's pictures, one after another: they are never waited for in the loop, only at the end)
   // (the hash of each picture's bytes, made when its encoder ends: a press that changed nothing gives a picture byte-identical to its slide's own)
   const hashes = new Map<string, string>();
@@ -184,6 +186,16 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     for (const d of plan) {
       const mine = items.filter((i) => i.deck === d.id);
       if (!mine.length) continue;
+      if (ui.stop()) { stopped = true; break; }
+      // (THE TALK'S NUMBERS FIRST, before its first picture, in a step of their own: its states, one chain on the second engine, and the charts worked out from them. A picture then
+      // waits on nothing the talk
+      //  could have made ahead, and the time is a line of its own in the run's steps, not a slide's. 13 Dec: Landmark trials 14 took 54.8 s of a run's 98 s waiting for them)
+      say(`Preparing ${d.title}: its states and charts…`);
+      const prep = await prepareDeck(d.id, pagePrepare(ui.stop));
+      steps.prepare_states = (steps.prepare_states ?? 0) + prep.statesMs; steps.prepare_charts = (steps.prepare_charts ?? 0) + prep.chartsMs;
+      prepLines.push(prepareLine(prep));
+      const doubt = prepareDoubt(prep);
+      if (doubt && !notes.includes(doubt)) notes.push(doubt);
       if (ui.stop()) { stopped = true; break; }
       const thumbs: { n: string; title: string; img: HTMLCanvasElement }[] = [];
       const deps: FastDeps<Shot> = {
@@ -258,7 +270,15 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
       rows.push(...res.rows); liveRows.length = 0; extraSeen += Math.max(0, slideRows - mine.length); done += Math.max(mine.length, slideRows); talksDone++;
       for (const r of res.rows) {
         if (r.status === 'skipped') notes.push(`${d.title} ${r.stop + 1}.${r.beat + 1}: not taken (${r.code}): ${r.note}`);
-        else if (r.status === 'failed' && !r.choice) notes.push(`${d.title} ${r.stop + 1}.${r.beat + 1}: CAPTURE FAILED (${r.code}): ${r.note}; retake it`);
+        else if (r.status === 'failed' && !r.choice) {
+          const next = r.code === 'deadline' ? 'it was not taken again, its deadline was spent' : 'retake it';
+          notes.push(`${d.title} ${r.stop + 1}.${r.beat + 1}: CAPTURE FAILED (${r.code}): ${r.note}; ${next}`);
+        }
+        // (a picture taken only after a timeout or a long wait: not a clean one, named apart from the failures, perfOf)
+        else if (r.status === 'taken' && r.perf) {
+          const p = r.perf, how = p.kind === 'retake' ? `only on try ${p.tries}, ${(p.ms / 1000).toFixed(1)} s lost${p.dep ? `; waited longest on ${p.dep}` : ''}` : p.why;
+          notes.push(`${d.title} ${r.stop + 1}.${r.beat + 1}: PERFORMANCE FAILURE (taken, but ${how})`);
+        }
       }
       const dir = deckFolder(everyId, d.id), shape1 = shape;
       if (thumbs.length) decksSeen.add(d.id);
@@ -315,7 +335,9 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     ] : []),
     `Picture encoder: ${pictureEncoder.used.worker - encAt.worker} encoded in a worker, ${pictureEncoder.used.page - encAt.page} on the page `
     + '(the first pictures, before the worker says it is ready, and any the browser would not hand over).',
-    ...warm, ...opLines(rows), ...eventLines(watch.events, rows.length),
+    ...warm, ...opLines(rows), ...perfLines(rows),
+    ...(prepLines.length ? ['Prepared before each talk\'s pictures (its states, then its charts; real time):', ...prepLines.map((l) => `  ${l}`)] : []),
+    ...eventLines(watch.events, rows.length),
     `Took ${secs} s (real time, the page's own clock run ${SPEED} times faster): ${sum.taken} taken, ${sum.skipped} not taken, ${sum.failed} failed.`,
     `Per picture, real ms: median ${sum.medianMs}, 90th percentile ${sum.p90Ms}; on average ${sum.meanPrepareMs} reaching the slide`,
     `and drawing the figure once, ${sum.meanDrawMs} drawing the screen into the picture.`,

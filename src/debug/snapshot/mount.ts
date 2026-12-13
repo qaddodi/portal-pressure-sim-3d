@@ -4,7 +4,7 @@ import { clock } from '../../clock/frame.ts';
 import { useEngine } from '../../engine/index.ts';
 import { createCoordinator } from './coordinator.ts';
 import { createAppHost } from './host.ts';
-import { traceLines, watchContext } from './host-lib.ts';
+import { traceLines, watchContext, beginPicture, endPicture, deadlineNow } from './host-lib.ts';
 import { checkAny } from './targets.ts';
 import { SnapshotError, type SnapshotApi } from './types.ts';
 import { lookCapture } from '../look-hook.ts';
@@ -64,6 +64,7 @@ export function createSnapshotApi(o: { liveDraw?: boolean; direct?: boolean; sta
     release: (ticket) => { co.release(ticket); },
     facts: () => co.facts(),
     trace: traceLines,
+    beginPicture, endPicture, waits: () => deadlineNow().waits(),
     // (every chunk a first talk waits on, fetched once here: the talk's words, the talk's own UI, its charts' card and the case runner the reset reads; each was a slide's cold fetch before)
     async warm(decks, open) {
       const [read] = await Promise.all([Promise.all(decks.map((d) => loadBuiltin(d))), loadDeckUi(), loadToolCard(), import('../../ui/patients/index.ts')]);

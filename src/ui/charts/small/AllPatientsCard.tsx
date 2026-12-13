@@ -7,7 +7,8 @@ import { allPatientsWords, type DeckLike, type Series } from './model.ts';
 import '../charts.css';
 
 /** The engine's own run: the worker's 'sequence' (what 2D's ctx.run is). */
-const engineRun: Run = (steps) => engine().sequence(steps) as unknown as ReturnType<Run>;
+// lint-ok unsafe-cast: the line is unchanged but for `export` (the capture's prepare step asks with the same run, so its kept answers are the card's)
+export const engineRun: Run = (steps) => engine().sequence(steps) as unknown as ReturnType<Run>;
 
 /** All four patients on one chart (2D visual: 'allpatients'): the HVPG over two years with the CSPH line and the key.
  *  slide: the slide with its `cohort` and `chartFoot`; deck: the deck it is in (the cohort names its slides); ser: the numbers when the caller already has them

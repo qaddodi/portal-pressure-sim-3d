@@ -124,6 +124,29 @@ export interface FastRow {
   choice?: string;
   /** what this picture cost to reach: another talk, another slide of the talk, another panel of the slide; absent on a row that never reached the page */
   op?: Op;
+  /** what the picture's one deadline was charged for, real ms by unfinished dependency (deadline.ts): kept for a picture that was taken as well as for one that failed */
+  waits?: Wait[];
+  /** a picture that WAS taken, but only after a failed try or a long wait: a failure of speed, counted apart from the clean ones (perfOf) */
+  perf?: PerfFailure;
+}
+export interface Wait { dep: string; kind: string; ms: number; detail: string }
+/** A taken picture that took a retake or a long wait. `retake`: the first try failed (a timeout, a check) and a later one passed; `wait`: no try failed, but one wait on a dependency
+ * ran this long. `ms`: the time it cost. */
+export interface PerfFailure { kind: 'retake' | 'wait'; ms: number; tries: number; dep: string; why: string }
+
+/** The longest one wait on one dependency may take before a picture that passed is still counted a performance failure: the owner's worst-capture target (13 Dec: under 1,000 ms). */
+export const SLOW_WAIT_MS = 1000;
+/** The failure codes after which a picture is NOT taken again: its one deadline is spent on a dependency that has not come, a second try would wait on the same thing with nothing to wait with. */
+export const NOT_RETAKEN: readonly string[] = ['deadline'];
+
+/** Whether a picture that was taken is a performance failure, and why: it needed a retake (`lostMs` is what the failed tries cost, `failedWhy` the first one's reason), or one dependency held it for
+ *  SLOW_WAIT_MS or more. A retake names the dependency the failed try waited on when its reason names one. Pure. */
+export function perfOf(taken: boolean, tries: number, lostMs: number, failedWhy: string, waits: readonly Wait[]): PerfFailure | undefined {
+  if (!taken) return undefined;
+  const top = [...waits].filter((w) => !w.dep.endsWith('(not counted)')).sort((a, b) => b.ms - a.ms)[0];
+  if (tries > 1) return { kind: 'retake', ms: r1(lostMs), tries, dep: top?.dep ?? '', why: failedWhy };
+  if (top && top.ms >= SLOW_WAIT_MS) return { kind: 'wait', ms: top.ms, tries, dep: top.dep, why: `waited ${top.ms} ms on ${top.dep}${top.detail ? ` (${top.detail})` : ''}` };
+  return undefined;
 }
 
 export interface FastApi {
@@ -136,6 +159,11 @@ export interface FastApi {
   release(ticket: Ticket): void;
   stats(): Stats;
   trace(): string[];
+  /** a picture begins, and ends: its tries, and the presses of its choices, share one deadline for what they wait on (snapshot/deadline.ts); absent on a page without it */
+  beginPicture?(id: string): void;
+  endPicture?(): void;
+  /** what the picture in hand has waited on so far, by unfinished dependency */
+  waits?(): Wait[];
 }
 
 /** What the page says about one control of the slide's cards (capture-choices.ts): the name its file carries, whether it is the one standing on, whether it opens a panel that is closed again. */
@@ -261,12 +289,15 @@ async function takeChoices<S>(it: FastItem, ticket: Ticket, d: FastDeps<S>, seen
     };
     const draws0 = d.api.stats().draws;
     d.meter?.begin();
+    d.api.beginPicture?.(ci.id);   // (a choice picture has its own deadline: the slide's was spent on the slide)
     d.phase?.('settle', ci, 0, plan.names.length);
     const press = hooks.press(nm);
-    let step = press.run;
-    for (let tries = 1; tries <= 1 + retakes && row.status !== 'taken'; tries++) {
+    let step = press.run, lastP0 = 0, lostMs = 0, firstWhy = '';
+    for (let tries = 1; tries <= 1 + retakes && row.status !== 'taken' && !NOT_RETAKEN.includes(row.code); tries++) {
       row.tries = tries;
       const p0 = d.now();
+      if (tries > 1) { lostMs += p0 - lastP0; firstWhy ||= `(${row.code}): ${row.note.split(' | ')[0]}`; }
+      lastP0 = p0;
       try { cur = await again(cur, step); } catch (e) {
         // (the request is let go of when a step or its passes fail: nothing more can be pressed on this slide)
         row.log = d.api.trace(); row.prepareMs = r1(d.now() - p0); row.code = codeOf(e); row.note = `${messageOf(e)} | ${d.api.trace().slice(-4).join(' | ')}`; lost = true; break;
@@ -293,6 +324,8 @@ async function takeChoices<S>(it: FastItem, ticket: Ticket, d: FastDeps<S>, seen
         if (!v.valid) { row.code = 'changed-while-drawn'; row.note = v.reasons.join('; '); continue; }
         row.status = 'taken'; row.code = ''; row.note = '';
         row.totalMs = r1(d.now() - t0); row.draws = d.api.stats().draws - draws0;
+        row.waits = d.api.waits?.() ?? [];
+        row.perf = perfOf(true, tries, lostMs, firstWhy, row.waits);
         d.taken(ci, shot, cur, row);
       } catch (e) { row.code = codeOf(e); row.note = messageOf(e); }
     }
@@ -338,15 +371,16 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
       prepareMs: 0, drawMs: 0, verifyMs: 0, totalMs: 0, draws: 0, phases: {}, tries: 0, frames: {}, shot: {}, log: [],
     };
     d.meter?.begin();
+    d.api.beginPicture?.(it.id);   // (one deadline for the picture's tries: a retake does not begin its patience again)
     // (a try that failed and was taken again: what it was, how long it took and its own log, kept in the row;
     //  Albumin 9.1 read 13.3 s on the 12 Dec iPhone run with 1.9 s in its phases, and the log held only the last try)
     const failed: string[] = [];
-    let lastStart = d.now(), held: Ticket | null = null;
-    for (let tries = 1; tries <= 1 + retakes && row.status !== 'taken' && row.status !== 'skipped'; tries++) {
+    let lastStart = d.now(), held: Ticket | null = null, lostMs = 0;
+    for (let tries = 1; tries <= 1 + retakes && row.status !== 'taken' && row.status !== 'skipped' && !NOT_RETAKEN.includes(row.code); tries++) {
       row.tries = tries;
       let ticket: Ticket;
       const p0 = d.now();
-      if (tries > 1) { failed.push(`try ${tries - 1} failed after ${r1(p0 - lastStart)} ms (${row.code}): ${row.note.split(' | ')[0]}`, ...row.log.map((l) => `    ${l}`)); }
+      if (tries > 1) { lostMs += p0 - lastStart; failed.push(`try ${tries - 1} failed after ${r1(p0 - lastStart)} ms (${row.code}): ${row.note.split(' | ')[0]}`, ...row.log.map((l) => `    ${l}`)); }
       lastStart = p0;
       d.phase?.('model', it, i, queue.length);
       try { ticket = await d.api.prepare(slideTargetOf(it, d.look)); } catch (e) {
@@ -373,6 +407,9 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
         row.status = 'taken'; row.code = ''; row.note = failed.length ? `taken again after: ${failed[0]}` : '';
         if (failed.length) row.log = [...failed, '--- the try that was taken ---', ...row.log];
         row.totalMs = r1(d.now() - t0); row.draws = d.api.stats().draws - draws0;
+        // (a picture taken after a timeout is not a clean one: counted apart as a performance failure, with what it waited on, perfOf)
+        row.waits = d.api.waits?.() ?? [];
+        row.perf = perfOf(true, tries, lostMs, failed[0]?.replace(/^try \d+ failed after [\d.]+ ms /, '') ?? '', row.waits);
         d.taken(it, shot, ticket, row);
         // (read while the page still stands on the slide: what else this slide shows, such as the phone's other view)
         try { later = d.extra?.(it, shot) ?? []; } catch { later = []; }
@@ -382,6 +419,7 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
     }
     // (both tries failed: the first try's log is kept whole in front of the last one's, the full history of the slide)
     if (row.status === 'failed' && failed.length) row.log = [...failed, '--- the last try ---', ...row.log];
+    if (row.status !== 'taken') row.waits = d.api.waits?.() ?? [];
     row.totalMs = r1(d.now() - t0); row.draws = d.api.stats().draws - draws0;
     row.frames = d.meter?.end() ?? {};
     rows.push(row);
@@ -391,6 +429,7 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
     if (held) {
       try { rows.push(...await takeChoices(it, held, d, seenChoices, retakes)); } finally { d.api.release(held); }
     }
+    d.api.endPicture?.();
     d.progress(i + 1, queue.length);
   }
   return { rows, stopped };
@@ -463,9 +502,19 @@ export const COLUMNS: readonly { name: string; get: (r: FastRow) => number | str
     get: (r) => Math.round((r.drawMs - NAMED.reduce((a, k) => a + (r.shot[k] ?? 0), 0)) * 10) / 10,
   },
   { name: 'verify_ms', get: (r) => r.verifyMs, ms: true },
-  { name: 'figure_draws', get: (r) => r.draws, ms: false }, { name: 'tries', get: (r) => r.tries, ms: false }, { name: 'note', get: (r) => r.note, ms: false },
+  { name: 'figure_draws', get: (r) => r.draws, ms: false }, { name: 'tries', get: (r) => r.tries, ms: false },
+  // (what the picture's one deadline was charged: the real ms it waited on data that had not come, a camera or the rest, and what it was; a taken picture with a `perf` is a performance failure)
+  { name: 'waited_ms', get: (r) => waitedMs(r), ms: true }, { name: 'perf', get: (r) => r.perf?.kind ?? '', ms: false }, { name: 'waited_on', get: (r) => waitedOn(r), ms: false },
+  { name: 'note', get: (r) => r.note, ms: false },
 ];
 
+/** The real ms a picture's deadline was charged (the waits that count against it, not those only named). */
+export const waitedMs = (r: FastRow): number => r1((r.waits ?? []).filter((w) => !w.dep.endsWith('(not counted)')).reduce((a, w) => a + w.ms, 0));
+/** The dependency a picture waited longest on, with its time: `a chart's numbers (…), behind the deck's states 14123.4`. */
+export const waitedOn = (r: FastRow): string => {
+  const top = [...(r.waits ?? [])].filter((w) => !w.dep.endsWith('(not counted)')).sort((a, b) => b.ms - a.ms)[0];
+  return top ? `${top.dep} ${top.ms}` : '';
+};
 const cell = (s2: string): string => (/[",\n]/.test(s2) ? `"${s2.replace(/"/g, '""')}"` : s2);
 /** The per-slide log, one line a picture: what was asked, how it ended, and the real milliseconds of each step. */
 export function timingCsv(rows: readonly FastRow[]): string {
@@ -521,6 +570,45 @@ export function countsWords(c: PictureCounts): string {
   return `${c.taken} pictures taken${more.length ? `; ${more.join('; ')}` : ''}.`;
 }
 
+/** The pictures that were taken, but only after a retake or a long wait: failures of speed, counted apart from the clean ones (a picture taken after a 55 s timeout is not a clean run). */
+export const perfRows = (rows: readonly FastRow[]): FastRow[] => rows.filter((r) => r.status === 'taken' && r.perf);
+/** The pictures the deadline ended: failed, not taken again, with the dependency named in the note. */
+export const deadlineRows = (rows: readonly FastRow[]): FastRow[] => rows.filter((r) => r.status === 'failed' && r.code === 'deadline');
+const secs1 = (ms: number): string => `${(ms / 1000).toFixed(1)} s`;
+/** The lines the README and the timing summary print about speed that is not clean: the performance failures (taken, but only after a retake or a long wait), the pictures whose deadline ran out,
+ *  and where the waiting went by dependency, so a build that holds no baked numbers is named as that and not as a slow picture. */
+export function perfLines(rows: readonly FastRow[]): string[] {
+  const perf = perfRows(rows), dead = deadlineRows(rows);
+  const out: string[] = [];
+  if (!perf.length && !dead.length) out.push(`Performance failures: none (no picture needed a retake, none waited ${SLOW_WAIT_MS} ms or more on one dependency, no deadline ran out).`);
+  if (perf.length) {
+    const retakes = perf.filter((r) => r.perf!.kind === 'retake'), waits = perf.filter((r) => r.perf!.kind === 'wait');
+    const lostBy = (list: FastRow[]): string => secs1(list.reduce((a, r) => a + r.perf!.ms, 0));
+    const what = [
+      retakes.length ? `a retake (${retakes.length}, ${lostBy(retakes)} lost to the failed tries)` : '',
+      waits.length ? `a wait of ${SLOW_WAIT_MS} ms or more on one dependency (${waits.length}, ${lostBy(waits)})` : '',
+    ].filter(Boolean).join(' or ');
+    out.push(`Performance failures: ${perf.length} picture${perf.length === 1 ? ' was' : 's were'} taken, but only after ${what}. They count as failures of speed, not as clean runs:`);
+    for (const r of [...perf].sort((a, b) => b.perf!.ms - a.perf!.ms).slice(0, 25)) {
+      const x = r.perf!;
+      const how = x.kind === 'retake' ? `taken on try ${x.tries}${x.why ? ` after ${x.why}` : ''}${x.dep ? `; it waited longest on ${x.dep}` : ''}` : x.why;
+      out.push(`  ${secs1(x.ms).padStart(8)}  ${r.file}  ${how}`);
+    }
+    if (perf.length > 25) out.push(`  ... and ${perf.length - 25} more (timing.csv, columns perf and waited_on)`);
+  }
+  if (dead.length) {
+    out.push(`Deadlines: ${dead.length} picture${dead.length === 1 ? '' : 's'} ran out of the one allowance each picture has (and were not taken again):`);
+    for (const r of dead.slice(0, 25)) out.push(`  ${r.file}  ${r.note.split(' | ')[0]}`);
+  }
+  // (where the waiting went: by dependency, over every picture that waited on one)
+  const by = new Map<string, { ms: number; n: number }>();
+  for (const r of rows) for (const w of r.waits ?? []) { if (w.dep.endsWith('(not counted)')) continue; const e = by.get(w.dep) ?? { ms: 0, n: 0 }; e.ms += w.ms; e.n++; by.set(w.dep, e); }
+  const top = [...by].sort((a, b) => b[1].ms - a[1].ms).slice(0, 5);
+  const where = top.map(([dep, v]) => `  ${secs1(v.ms).padStart(8)}  ${v.n} picture${v.n === 1 ? '' : 's'}  ${dep}`);
+  if (top.length) out.push('Where the waiting went (real time, by what the page was waiting on):', ...where);
+  return out;
+}
+
 /** The run's own steps, real ms (the page, not a slide): the talks read in, the snapshot host started, the first talk opened and fetched (`warm`), the slides, the contact sheets and files written. */
 export type RunSteps = Record<string, number>;
 /** The per-run summary: the run's steps, then for every timed column the sum, mean, median, 90th percentile and worst over the pictures taken, then the five slowest and what each spent most on. */
@@ -531,6 +619,7 @@ export function timingSummaryText(rows: readonly FastRow[], run: RunSteps, wallM
     `Timing summary (real ms; every number was measured on this page in this run)`,
     `Pictures: ${sum.taken} taken, ${sum.skipped} not taken (no still of them), ${sum.failed} failed. Wall time ${f1(wallMs)} ms.`,
     `In the zip: ${counts.taken + counts.kept} pictures. ${countsWords(counts)}`,
+    ...perfLines(rows),
     ...(rows.some((r) => r.choice) ? [`${rows.filter((r) => r.status === 'taken' && r.choice).length} of the pictures taken are of a slide after pressing a button (-choiceNN- files).`] : []), '',
     'Run steps:', ...Object.entries(run).map(([k, v]) => `  ${k.padEnd(22)} ${f1(v).padStart(10)}`), '',
     `Per picture taken (${ok.length}):`, `  ${'step'.padEnd(18)} ${'sum'.padStart(10)} ${'mean'.padStart(9)} ${'median'.padStart(9)} ${'p90'.padStart(9)} ${'worst'.padStart(9)}`,

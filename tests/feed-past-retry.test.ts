@@ -6,7 +6,7 @@ import { bootEngine } from '../src/engine/boot.ts';
 import type { WorkerLike } from '../src/engine/client.ts';
 import { SampleFeed, CHANNELS } from '../src/ui/tests/feed.ts';
 
-let refuse = 0;
+let refuse = 0, lag = 0;
 const asked: number[] = [];
 function past(secs: number): Record<string, number[]> {
   const o: Record<string, number[]> = { t: [] }; for (const k of CHANNELS) o[k] = [];
@@ -17,7 +17,7 @@ const worker: WorkerLike = {
   onmessage: null,
   postMessage(msg) {
     const m = msg as { type: string; reqId: number; secs?: number };
-    const reply = (x: unknown) => setTimeout(() => worker.onmessage?.({ data: { reqId: m.reqId, ...(x as object) } as never }), 0);
+    const reply = (x: unknown) => setTimeout(() => worker.onmessage?.({ data: { reqId: m.reqId, ...(x as object) } as never }), m.type === 'history' ? lag : 0);
     if (m.type === 'preset') reply({ type: 'presetLoaded', params: {} });
     else if (m.type === 'healthyProfile') reply({ type: 'healthy', P: [], Q: [], metrics: {} });
     else if (m.type === 'history') { asked.push(m.secs!); reply({ type: 'history', samples: refuse-- > 0 ? null : past(m.secs!), t: 3.02 }); }
@@ -61,4 +61,48 @@ test('the record says what the engine answered to its past, for the capture log 
   assert.match(f.pastFacts(), /last answer landed/);
   assert.match(f.pastFacts(), /\d+ samples over 6\.9|\d+ samples over 7 s/);
   refuse = 0;
+});
+
+// His capture of d34fa43a (13 Dec): Two inflows 9 stood at "Acquiring…" for 12.4 s, "0 samples over 0 s, past not asked, last answer empty". The past was asked only from a frame that brought samples; a model
+// at rest (the slide's state put back, paused) sends one frame that begins the record again and carries none, and nothing asked after it.
+const rest = { jump: true, clock: 'hemo', morphing: false, samples: null } as never;
+const settle = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
+
+test('a frame with no sample that begins the record again on a model at rest asks for the past', async () => {
+  await bootEngine(worker, 'csph');
+  const f = new SampleFeed();
+  refuse = 0; lag = 0; asked.length = 0;
+  f.want('doppler', 7);
+  f.adopt(rest);
+  await settle(40);
+  assert.equal(asked.length, 1, 'the past was asked for on the frame that carried no sample');
+  assert.ok(f.last - f.t[0]! > 6.9, 'the record holds it');
+  assert.match(f.pastFacts(), /last answer landed/);
+});
+
+test('an instrument that opens after the record began asks for its past at once (no frame is coming on a model at rest)', async () => {
+  await bootEngine(worker, 'csph');
+  const f = new SampleFeed();
+  refuse = 0; lag = 0; asked.length = 0;
+  f.adopt(rest);
+  await settle(20);
+  assert.equal(asked.length, 0, 'nothing wants a past yet');
+  f.want('doppler', 7);
+  await settle(40);
+  assert.equal(asked.length, 1);
+  assert.ok(f.t.length > 0);
+});
+
+test('a record that began again while an ask was in flight is asked for again when that ask ends', async () => {
+  await bootEngine(worker, 'csph');
+  const f = new SampleFeed();
+  refuse = 0; lag = 30; asked.length = 0;
+  f.want('doppler', 7);
+  f.adopt(rest);                 // ask 1, in flight for 30 ms
+  await settle(5);
+  f.adopt(rest);                 // the record begins again: the frame finds an ask under way and asks nothing
+  await settle(120);
+  assert.equal(asked.length, 2, 'the second record asked for itself once the first ask ended');
+  assert.ok(f.last - f.t[0]! > 6.9);
+  lag = 0;
 });

@@ -28,11 +28,16 @@ function kept<T>(key: string, make: () => Promise<T | null>): Promise<T | null> 
 
 /** Works a curve or a course out ahead (the deck's slide after the one on show): its sweep runs the model through every point on the worker and takes a while, so a slide that opens on it
  *  finds it done and draws its lines in the first drawing, never an empty chart and then the lines. Asked once (`kept`); the card asks the same question with the same key. */
-export function warmCurve(tool: CurveTool | CourseTool, slide: SlideState | null, id: string, fpOf?: (slideId: string) => Fp | null): void {
-  if (known(curveKey(tool, id), id)) return;   // (baked: nothing to work out)
-  if ((tool as { kind?: string }).kind === 'course') { const t = tool as CourseTool; void kept(curveKey(t, id), () => courseWork(t, engineRun(slide))).catch(() => undefined); return; }
+export function warmCurve(tool: CurveTool | CourseTool, slide: SlideState | null, id: string, fpOf?: (slideId: string) => Fp | null): Promise<unknown> | null {
+  if (known(curveKey(tool, id), id)) return null;   // (baked, or already worked out: nothing to do)
+  // (the promise is the kept one, so the capture's prepare step can wait for it: a card that mounts later asks the same key and finds it done, and a retake finds the same, nothing is
+  // worked out twice)
+  if ((tool as { kind?: string }).kind === 'course') { const t = tool as CourseTool; const p = kept(curveKey(t, id), () => courseWork(t, engineRun(slide))); p.catch(() => undefined); return p; }
   const t = tool as CurveTool;
-  if (slide) void kept(curveKey(t, id), () => curveWork(t, slide, engineRun(slide), fpOf)).catch(() => undefined);
+  if (!slide) return null;
+  const p = kept(curveKey(t, id), () => curveWork(t, slide, engineRun(slide), fpOf));
+  p.catch(() => undefined);
+  return p;
 }
 
 interface CardProps {

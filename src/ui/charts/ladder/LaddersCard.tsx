@@ -19,7 +19,8 @@ import { carrierZoomOf, readThenWrite, scaleOf } from '../fit.ts';
 import '../charts.css';
 
 export { fitLadderChart };
-const engineRun: RunSteps = (steps) => engine().sequence(steps).then((r) => r.map((x) => (x?.fp ?? {}) as never));
+// lint-ok unsafe-cast: the line is unchanged but for `export` (the capture's prepare step asks with the same run, so its kept answers are the card's)
+export const engineRun: RunSteps = (steps) => engine().sequence(steps).then((r) => r.map((x) => (x?.fp ?? {}) as never));
 
 /** A case's strip: its pressures on one line (a phone draws each case so; the stylesheet shows it only there, `.pz.stack .pz-pstrip`). */
 function LadderStrip({ fp, healthy, id }: { fp: Fp; healthy: Fp | null; id: string }) {

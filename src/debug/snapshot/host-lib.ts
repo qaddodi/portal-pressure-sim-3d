@@ -13,6 +13,8 @@ import { watchBlocks } from '../../clock/blocks.ts';
 import { setLabelsShare } from '../../scene/labels/ride.ts';
 import { SnapshotError } from './types.ts';
 import { blocksCapture, waitKind, WAIT_CAPS } from './readiness.ts';
+import { createDeadline, deadlineCaps, dependencyOf, progressOf, type PictureDeadline } from './deadline.ts';
+import { depFacts } from './host-deps.ts';
 import type { Req } from './coordinator.ts';
 
 export const afterReal = (ms: number, fn: () => void): (() => void) => { const id = clock.afterReal(fn, ms, 'snapshot-deadline'); return () => { clock.cancel(id); }; };
@@ -167,9 +169,10 @@ function anyAnimationEnds(r: Req, ms: number): Promise<void> {
 }
 export async function stillNow(r: Req, kit: SettleKit, ms = stillCapMs): Promise<string> {
   const t0 = clock.nowReal();
-  let prev = readingsNow(), calm = 0, why = '';
-  // (when each kind of wait was first seen: a deadline per kind, not one for the whole check)
-  const seenAt = new Map<string, number>();
+  let prev = readingsNow(), calm = 0, why = '', lastAt = t0, named = '', detail = '', namedFor = '', namedAt = -1e9;
+  // (the picture's own deadline, shared by every still check of its request and by its retakes: what each wait spends is charged to it, deadline.ts. Before 13 Dec each check began its own 15 s: the
+  //  model step's, the settle step's and the retake's stacked into the 54.8 s of one picture)
+  const dl = deadlineNow();
   while (r.live() && !kit.stop?.()) {
     // (a CSS fade it waited on: looked at again the moment one of the running ones ends, not at the next beat; 12 Dec run: 90 to 200 ms a fade)
     if (/ is running on /.test(why)) await anyAnimationEnds(r, 60); else await beat(r);
@@ -184,17 +187,32 @@ export async function stillNow(r: Req, kit: SettleKit, ms = stillCapMs): Promise
     // (the log says each thing it waited on, once as it starts)
     if (why && why !== was) note(`still check waits: ${why}`);
     calm = why ? 0 : calm + 1;
-    if (calm >= 2) return '';
+    if (calm >= 2) { dl.came(); return ''; }
     // (a cap is for motion. Data that has not come, a camera on its way, a cue saying it is preparing: real work in the page that a retry would only wait for again, so it is waited for to
-    //  WAIT_CAPS, not failed at the cap: 12 Dec, a phone's ascites 7 lost 4.5 s to a try that stopped at 1.5 s and was taken again)
-    const took = clock.nowReal() - t0;
-    const kind = why ? waitKind(why) : 'none';
-    if (kind !== 'none' && !seenAt.has(kind)) seenAt.set(kind, clock.nowReal());
-    const spent = kind === 'none' ? 0 : clock.nowReal() - (seenAt.get(kind) ?? clock.nowReal());
-    if (took > ms && !(patient && why && blocksCapture(why) && spent < WAIT_CAPS[kind])) return why;
+    //  the picture's allowance of that kind, not failed at the cap: 12 Dec, a phone's ascites 7 lost 4.5 s to a try that stopped at 1.5 s and was taken again)
+    const at = clock.nowReal(), took = at - t0, kind = why ? waitKind(why) : 'none';
+    if (kind !== 'none') {
+      // (the page is asked what the wait is on when the wait changes and twice a second after, not on every beat)
+      if (why !== namedFor || at - namedAt > 500) { const f = depFacts(); named = dependencyOf(why, f); detail = progressOf(f); namedFor = why; namedAt = at; }
+      dl.charge(kind, named, at - lastAt, detail);
+    }
+    lastAt = at;
+    if (took > ms && !(patient && why && blocksCapture(why) && (kind === 'none' ? false : dl.left(kind) > 0))) return why;
   }
   return r.live() ? why : 'cancelled';
 }
+
+/** The deadline of the picture in hand: begun by the runner of a batch for each picture (`beginPicture`, its retakes share it), else the request's own. */
+let picture: PictureDeadline | null = null;
+let own: PictureDeadline = createDeadline('request', deadlineCaps(WAIT_CAPS));
+export const deadlineNow = (): PictureDeadline => picture ?? own;
+export const beginPicture = (id: string): void => { picture = createDeadline(id, deadlineCaps(WAIT_CAPS)); };
+export const endPicture = (): void => { picture = null; };
+/** A request that began with no picture of a batch round it has a fresh deadline of its own. */
+const freshOwn = (): void => { own = createDeadline('request', deadlineCaps(WAIT_CAPS)); };
+/** True when the wait that ended with `why` ran the picture's allowance out (a reason that is data, a camera on its way: not motion), so the picture is failed with the unfinished
+ * dependency named and not taken again. */
+export const deadlineRanOut = (why: string): boolean => { if (!why || !blocksCapture(why)) return false; const k = waitKind(why); return deadlineNow().expired(k); };
 export const q = (n: number, k = 4): string => (Number.isFinite(n) ? n.toFixed(k) : 'nan');
 export const boxKey = (b: { x0: number; y0: number; x1: number; y1: number }): string => `${Math.round(b.x0)},${Math.round(b.y0)},${Math.round(b.x1)},${Math.round(b.y1)}`;
 /** The chips painted now that the figure's words are not keeping off (the claims are read 260 ms after a change and can be of a chip still gliding), and the names still fading in or out. */
@@ -252,7 +270,7 @@ export async function pausedForSure(r: Req, waitMs = 0): Promise<void> {
  *  The runner reads it with the failure, so a wait that never ended says what it was on. */
 const trace: string[] = [];
 let traceT0 = 0;
-export const traceStart = (): void => { trace.length = 0; traceT0 = clock.nowReal(); };
+export const traceStart = (): void => { trace.length = 0; traceT0 = clock.nowReal(); freshOwn(); };
 // (the request's laps, laps.ts: re-exported so the host's files read them from here)
 export { lap, lapsNow, lapsClear } from './laps.ts';
 export const note = (msg: string): void => { if (trace.length < 400) trace.push(`${Math.round(clock.nowReal() - traceT0)} ms  ${msg}`); };

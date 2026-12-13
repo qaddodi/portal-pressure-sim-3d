@@ -92,6 +92,8 @@ export class SampleFeed {
   private keepAt: number | null = null;
   private calmKept = new Map<string, { ver: number; x: number[]; mid: number[] }>();
   private waiting = false;
+  /** the newest frame adopted: the past is asked on it when something other than a frame asks (an instrument opening, an ask that ended after the record began again) */
+  private lastF: FeedFrame | null = null;
   /** what the engine last answered to a past asked for (the capture's log names it when a strip never fills): none asked yet, refused by the feed itself, an empty answer, too short, landed */
   private pastAnswer: 'none' | 'refused' | 'empty' | 'short' | 'landed' | 'stale' = 'none';
   /** this record's generation (a new one each time the record is emptied), and the one that has asked the engine for its past */
@@ -159,6 +161,7 @@ export class SampleFeed {
    *  a trace that went on (a state restored, a time-lapse ended, the freewheel's sweep) moves the trace's time on to start where it left off (2D ingest). */
   adopt(f: FeedFrame, nowMs = clock.now()) {
     const s = f.samples;
+    this.lastF = f;
     if (f.probe && f.probe !== this.probe) { this.probe = f.probe; }
     const was = this.wheel.laid;
     if (f.jump) {
@@ -194,8 +197,10 @@ export class SampleFeed {
       }
       this.wheel.land();
       this.push(s, this.off);
-      this.wantPast(f);
     }
+    // (asked on EVERY frame, not only one that brings samples: a model at rest, a slide's state put back by the capture, sends a frame that begins the record again and carries no sample, and the past
+    //  was then never asked: "0 samples over 0 s, past not asked", the Doppler of Two inflows 9 stood at "Acquiring…" for 12.4 s of the 13 Dec capture of d34fa43a)
+    this.wantPast(f);
     // (the stay record takes every frame, in stay time: its own bedside visits, tiers and slow measures; the day's extras are made once and shared with the Days list)
     const ex = f.clock && f.day != null && f.metrics ? dayExtras(f) : null;
     chartRecord.adopt(f, s, ex);
@@ -221,6 +226,8 @@ export class SampleFeed {
   /** An instrument wants this many seconds of past under its trace while it is on screen; the release is what it calls when it goes. `landed` redraws it once the past is in. */
   want(tag: string, secs: number, landed?: () => void): () => void {
     this.wants.set(tag, { secs, landed });
+    // (an instrument that opens on a model at rest has no frame coming to ask on: asked now, on the frame the record last had)
+    if (this.lastF) this.wantPast(this.lastF);
     return () => { this.wants.delete(tag); };
   }
   private wanted(): number { let m = 0; for (const w of this.wants.values()) if (w.secs > m) m = w.secs; return m; }
@@ -359,7 +366,11 @@ export class SampleFeed {
       this.beat.reset(); for (let i = 0; i < this.t.length; i++) this.beat.push(this.t[i]!, this.ch.ph[i]!);
       this.version++;
       return true;
-    } catch { return false; } finally { this.waiting = false; }
+    } catch { return false; } finally {
+      this.waiting = false;
+      // (the record began again while this ask was in flight: the frame that began it found the ask under way and asked nothing, and a model at rest sends no other: asked now for the new record)
+      if (gen !== this.gen && this.lastF) this.wantPast(this.lastF);
+    }
   }
 }
 

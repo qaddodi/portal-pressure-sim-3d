@@ -12,7 +12,9 @@ import { loadBuiltin } from '../../decks/registry.ts';
 import { stopsOf } from '../../ui/deck/presenter-machine.ts';
 import { sleep, deckKit } from '../../ui/debug/audit/capture-settle.ts';
 import { needsBackJump } from '../../ui/debug/audit/capture-jump.ts';
-import { pausedForSure, stillNow, untilReal, cardsTurn, note, sleepReal, lap } from './host-lib.ts';
+import { pausedForSure, stillNow, untilReal, cardsTurn, note, sleepReal, lap, deadlineNow, deadlineRanOut } from './host-lib.ts';
+import { progressOf } from './deadline.ts';
+import { depFacts } from './host-deps.ts';
 import { pinModel, pinStale, savedState } from './host-pin.ts';
 import { walkToStep, checkStepReached, runOutGraph } from './host-proc.ts';
 import { applyPos } from './static/apply.ts';
@@ -99,7 +101,7 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
     // (the log says when the talk's first card is in and when the start's cover is gone: what the open waited on)
     // (and what holds the cards while they wait, each time it changes, and whether a give-up let them in: cards/arrival-gate.ts; iPhone captures 05980cbe had 8 s here with nothing said)
     const openedAt = clock.nowReal();
-    let cardAt = false, coverAt = false, waitAt = false, numbersSaid = false, heldWas = '';
+    let cardAt = false, coverAt = false, waitAt = false, numbersSaid = false, heldWas = '', numbersAt = 0;
     await untilReal(r, () => {
       const card = talkId() === deck.id && !!document.querySelector('.dk-card[data-phase="in"]'), cover = document.documentElement.classList.contains('pz-covered');
       // (what a card that is not in yet is waiting on, once each: its own gate (a height, fonts, its content) was 8 s on a phone for one talk's first card, 12 Dec)
@@ -111,12 +113,19 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
         // (a branch build bakes a deck's states only while its budget lasts and leaves the rest to the next build, bake-budget.mjs;
         //  an unbaked deck's states are worked out on this device: 8 s and more on a phone for one slide, 13 Dec captures of 05980cbe, charts_left 40)
         if (gate.held.includes('numbers') && !numbersSaid) {
-          numbersSaid = true;
+          numbersSaid = true; numbersAt = clock.nowReal();
           const how = bakedResultsById(deck.id) ? 'baked' : 'NOT baked in this build, so its states are worked out live on this device (build-info charts_left; main bakes every deck)';
           note(`talk: ${deck.id} is ${how}`);
         }
       }
-      if (card && !cardAt) { cardAt = true; note(gate?.net ? `talk: a card is in, let in by a give-up past ${gate.net}` : 'talk: a card is in'); }
+      if (card && !cardAt) {
+        cardAt = true; note(gate?.net ? `talk: a card is in, let in by a give-up past ${gate.net}` : 'talk: a card is in');
+        // (the time the first card was held for the deck's numbers is the picture's wait on them: charged to its one deadline, so the waits after it do not begin their patience afresh, deadline.ts)
+        if (numbersAt) {
+          const f = depFacts(), behind = f && f.slides && f.statesIn < f.slides ? ", behind the deck's states (the second engine's chain)" : '';
+          deadlineNow().charge('data', `the talk's first card, held for the deck's numbers${behind}`, clock.nowReal() - numbersAt, progressOf(f));
+        }
+      }
       if (!cover && !coverAt) { coverAt = true; note('talk: the start cover is gone'); }
       return talkUp(deck.id) && !cover;
     }, 90000);
@@ -231,6 +240,8 @@ async function land(r: Req, early: Promise<string> | null = null): Promise<void>
   const why = await still(r)();
   lap('model.still', tl);
   note(why ? `not still after the cap: ${why}` : 'still');
+  // (the picture's one deadline ran out on data that has not come: the picture is failed here, with what it was waiting on named, not walked on through the settle step to wait again, deadline.ts)
+  if (r.live() && deadlineRanOut(why)) throw new SnapshotError('deadline', 'model', deadlineNow().report());
 }
 
 /** The slide's record once the page is still: the talk, the id the page resolved, where it stands, what the cards print. Throws when the page is not there, or a held-back word shows. */

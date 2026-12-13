@@ -105,7 +105,8 @@ export function questionDisagrees(question: string, own: Readonly<Record<string,
 }
 
 /** The kind of a still check's wait, for its own patience below (12 Dec). */
-export const waitKind = (why: string): 'data' | 'camera' | 'other' => {
+export type WaitKind = 'data' | 'camera' | 'other';
+export const waitKind = (why: string): WaitKind => {
   // (the page's own reasons carry their kind, settle-why.ts WHY; the words below are only for a kit's own reason, such as host.ts "the Tests card is not up yet")
   const own = whyKind(why);
   if (own) return own;
