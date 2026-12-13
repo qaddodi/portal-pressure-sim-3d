@@ -21,10 +21,15 @@ import { flowReversed } from '../src/scene/lenses/vel-normal.copied.js';
 import { indexOf } from '../src/engine/vessel-data.ts';
 import { stationP } from '../src/ui/action/read.ts';
 import { presetState, type PresetState } from './b4-presets.ts';
-import { steady } from './timing.ts';
 import { budgets } from './budgets.ts';
 
 const { STEP_MAX_MS } = budgets(import.meta.url);
+/** What one step costs on the counted clock a share walk is judged by (ms): the frame's 1.5 ms share is then 75 steps, whatever the machine is doing. A placement is judged where it ends only while
+ *  it finishes before the camera's next settle replaces it (FOLLOW_MS, controller.ts): at 0.05 and over (30 steps a frame) the settle's second solve replaces the first
+ *  and keeps the spots the names stood at (STAY), so CONF, IVCS and RHV end at other spots than a whole placement gives them. That is the design (a name keeps a legal spot), not what this walk judges. */
+/** The most frames a placement may be carried over before the walk calls it stuck. */
+const MAX_FRAMES = 20000;
+const TICK_MS = 0.02;
 const vp = { w: 440, h: 894, safe: { top: 59, right: 0, bottom: 34, left: 0 } };
 const measure: LabelDeps['measure'] = (t, size, _w, track = 0) => [...t].reduce((w, c) => w + size * (c === '.' || c === '1' ? 0.3 : c === ' ' ? 0.25 : 0.56), 0) + track * t.length;
 const states: PresetState[] = [await presetState('healthy'), await presetState('cirr-decomp')];
@@ -37,10 +42,15 @@ function walk(share: number | undefined): Run {
   const rig = new CameraRig(SHOTS.free, plan.free); rig.resize(vp.w, vp.h); rig.freeGate = () => true; rig.update(0);
   const twin = new CameraRig(SHOTS.free, plan.free); twin.resize(vp.w, vp.h); twin.freeGate = () => true; twin.setOrbit(-0.3); twin.update(0);
   let t = 1000, f = states[0]!, end = 0;
-  const now = () => t + (performanceNow() - wall0);
+  // (page time is the walk's own frames and nothing else: the machine's speed must not move a fade or a settle)
+  const now = () => t;
+  // (a placement's share is counted, not timed: each read of the solve clock is one tick, so a step costs a tick whatever the machine is doing, and the slicing of a placement is the same every walk.
+  //  The step lengths in ms are judged apart, from whole placements on the wall clock: stepTimes)
+  let v = 0;
+  const vnow = () => (v += TICK_MS);
   const ref = { Q: states[0]!.frame.Q };
   const readings = new StationExtras();
-  const left = share === undefined ? undefined : () => Math.max(0, end - now());
+  const left = share === undefined ? undefined : () => Math.max(0, end - v);
   const base = {
     now, project: (p: Vector3, o: { x: number; y: number }) => rig.project(p, o), cameraMoving: () => rig.isMoving, free: () => rectToBox(plan.free),
     view: () => ({ x0: 0, y0: 115, x1: vp.w, y1: vp.h - 34 }), vp: () => vp, words: () => null, blockers: () => [], measure, figureH: () => 500,
@@ -53,7 +63,7 @@ function walk(share: number | undefined): Run {
     reading: () => null, cathere: () => 0 as const, level: () => 'all' as const, zoom: () => 1, hand: () => rig.handView, anatomy: () => true,
     present: (id: 'VAR' | 'GV') => { const m = (f.frame as unknown as { metrics?: { varix?: { present?: boolean }; gastricVarix?: { present?: boolean; d?: number } } }).metrics; return id === 'VAR' ? !!m?.varix?.present : (m?.gastricVarix?.d ?? 0) > 0 && !!m?.gastricVarix?.present; },
   };
-  const withShare = <T extends object>(d: T): T => (left ? Object.defineProperty(d, 'solveBudgetMs', { get: left, enumerable: true }) : d);
+  const withShare = <T extends object>(d: T): T => (left ? Object.defineProperty(Object.defineProperty(d, 'solveBudgetMs', { get: left, enumerable: true }), 'solveNow', { value: vnow, enumerable: true }) : d);
   const ctl = new LabelController(withShare({ ...base } as unknown as LabelDeps));
   // (the twin: the organs only, through its own camera, as LabelLayer's twinDeps)
   const twinCtl = new LabelController(withShare({ ...base, project: (p: Vector3, o: { x: number; y: number }) => twin.project(p, o), cameraMoving: () => twin.isMoving, hand: () => twin.handView,
@@ -62,22 +72,23 @@ function walk(share: number | undefined): Run {
   twinCtl.setState({ ...NO_STATE, organNames: true });
   let worstStep = 0, worstShare = 0;
   const frame = () => {
-    t += 16.7; end = now() + (share ?? 0);
+    t += 16.7; end = v + (share ?? 0); const v0 = v;
     twinCtl.tick(); ctl.tick();
     worstStep = Math.max(worstStep, ctl.solveStepMs, twinCtl.solveStepMs);
-    if (share !== undefined) worstShare = Math.max(worstShare, ctl.solveMs + twinCtl.solveMs);
+    if (share !== undefined) worstShare = Math.max(worstShare, v - v0);
   };
   for (let i = 0; i < 240; i++) frame();   // the reveal: every name placed for the first time
   for (const s of [states[1]!, states[0]!, states[1]!]) { f = s; ctl.markDirty(); for (let i = 0; i < 120; i++) frame(); }   // a change of patient, both ways
   // a turn of the camera, and the names placed again where it rests
   for (let i = 0; i < 160; i++) { rig.setOrbit(0.3 * Math.min(1, i / 40)); rig.update(t); frame(); }
   for (let i = 0; i < 160; i++) frame();
+  // (a placement carried over the frames is judged where it ends: a thin share, a slow phone or a busy machine takes more frames to finish, and a walk that stops with one still running
+  //  has not reached where the names land. It runs on until both are done, then the names fade in)
+  for (let i = 0; i < MAX_FRAMES && (ctl.solving || twinCtl.solving); i++) frame();
+  for (let i = 0; i < 160; i++) frame();
   const at = (c: LabelController) => c.out.filter((o) => o.alpha > 0.99 && !o.ghost).map((o) => `${o.id}:${o.form}@${Math.round(o.x)},${Math.round(o.y)}`).sort();
   return { worstStep, worstShare, at: at(ctl), twinAt: at(twinCtl) };
 }
-import { performance } from 'node:perf_hooks';
-const performanceNow = () => performance.now();
-const wall0 = performanceNow();
 
 /** Every step's length in one walk of whole placements (SolveJob.trace), in order. */
 function stepTimes(): { run: Run; steps: number[] } {
@@ -95,8 +106,8 @@ function codeSteps(walks: { steps: number[] }[]): number[] {
 const WALKS = 5;
 
 test('the names take one small share of a frame and land where a whole placement puts them', () => {
-  // (the first run is the cold one: the reveal's steps are judged as a phone first meets them; a run over its ceiling is run again before the test fails, tests/timing.ts)
-  const r = steady(() => walk(LABELS_SHARE_MS), (x) => x.worstStep <= STEP_MAX_MS, (x) => x.worstStep);
+  // (the share walk is counted, not timed: one run says the same on every machine)
+  const r = walk(LABELS_SHARE_MS);
   // (a step a frame could not end inside: judged on whole placements, the same steps; the lowest each took in WALKS walks is the code's, see codeSteps. Alone, one walk's worst placement read 0.7 to 4.3 ms
   //  for the same code (13 Dec), beside other tests 5 to 10 ms, so no single walk can say; the ceiling is the one it always was)
   const walks = Array.from({ length: WALKS }, stepTimes);

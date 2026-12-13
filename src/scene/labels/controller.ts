@@ -45,6 +45,9 @@ export interface LabelDeps {
    * Read each frame: the page gives what is left of its frame's share (ride.ts LABELS_SHARE_MS, shared with the split orbit's twin).
    */
   solveBudgetMs?: number;
+  /** The clock a placement's share is judged by (ride.ts SolveJob.run); absent: the clock's real time.
+   *  A node test gives a counted one, so how a placement is sliced does not depend on the machine. */
+  solveNow?: () => number;
   /** A scene point on the canvas now, CSS px. */
   project(p: Vector3, out: { x: number; y: number }): { x: number; y: number };
   cameraMoving(): boolean;
@@ -622,7 +625,7 @@ export class LabelController {
     }
     if (this.solveJob) {
       const t0 = d.now(), job = this.solveJob;
-      if (job.run(d.solveBudgetMs ?? Infinity) !== null) this.solveJob = null;
+      if (job.run(d.solveBudgetMs ?? Infinity, d.solveNow) !== null) this.solveJob = null;
       this.solveMs = d.now() - t0; this.solveStepMs = job.worstStep;
     } else { this.solveMs = 0; this.solveStepMs = 0; }
     for (const [id, m] of next) this.metas.set(id, m);   // (the words the label says now; the place it was solved at is in the fader)
