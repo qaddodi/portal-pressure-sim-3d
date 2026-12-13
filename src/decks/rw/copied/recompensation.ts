@@ -193,10 +193,10 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "site": "sin",
    "title": "His first ascites: what is the treatment?",
    "line": "Spironolactone, furosemide and moderate sodium restriction reduce the ascites to {asc} in a month.",
-   "notes": "Moderate sodium restriction means about {fact:sodium.dose-2-gday} of sodium ({fact:sodium.dose-5-g} of salt), and this regimen treats grade 2 ascites; the doses are increased stepwise to a maximum of {fact:drug.dose-400-mgday} of spironolactone and {fact:spironolactone.dose-160-mgday} of furosemide. Weight loss should not exceed about 0.5 kg/day without peripheral edema. Monitor the serum sodium, potassium and creatinine. He stays on carvedilol, the NSBB Baveno VIII prefers with ascites and varices. Baveno VIII advises dose reduction or discontinuation when the systolic pressure stays {fact:carvedilol.hold.sbp} (or the MAP {fact:carvedilol.hold.map}) or HRS-AKI develops, and restarting it when these resolve.",
+   "notes": "Moderate sodium restriction means about {fact:sodium.dose-2-gday} of sodium ({fact:sodium.dose-5-g} of salt), and this regimen treats grade 2 ascites; the doses are increased stepwise to a maximum of {fact:drug.dose-400-mgday} of spironolactone and {fact:furosemide.max-160-mgday} of furosemide. Weight loss should not exceed about 0.5 kg/day without peripheral edema. Monitor the serum sodium, potassium and creatinine. He stays on carvedilol, the NSBB Baveno VIII prefers with ascites and varices. Baveno VIII advises dose reduction or discontinuation when the systolic pressure stays {fact:carvedilol.hold.sbp} (or the MAP {fact:carvedilol.hold.map}) or HRS-AKI develops, and restarting it when these resolve.",
    "ask": [
     "What are the maximum daily doses of spironolactone and furosemide?",
-    "{fact:furosemide.dose-400-mg} of spironolactone and {fact:spironolactone.dose-160-mg} of furosemide."
+    "{fact:spironolactone.max-400-mg} of spironolactone and {fact:spironolactone.dose-160-mg} of furosemide."
    ],
    "question": "How is his first ascites treated, and what are the top daily doses?"
   },

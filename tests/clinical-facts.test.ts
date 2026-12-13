@@ -16,6 +16,7 @@ import { expandFactText, expandFactsIn } from '../src/clinical/expand.ts';
 import { AG_LOADERS } from '../src/decks/ag/raw.ts';
 import { HP_LOADERS } from '../src/decks/hp/raw.ts';
 import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { NW_LOADERS } from '../src/decks/nw/raw.ts';
 import { SAY } from '../src/decks/say/index.ts';
 import { ABOUT, PRIVACY } from '../src/ui/shell/about.copied.ts';
 import { compare, compareInventory, countTyped, inventory, pinnedInventory, srcFiles, typedAllow } from '../scripts/clinical-guard.mjs';
@@ -71,6 +72,24 @@ test('a duration fact carries its own "every", "within", "at least", "up to" or 
     if (word && !fact(key).text.startsWith(`${word} `)) wrong.push(`${key} prints "${fact(key).text}", not "${word} ..."`);
   }
   assert.deepEqual(wrong, [], 'a key named every-/within-/atleast-/upto-/in- prints that word as part of its text');
+});
+
+// The two sentences the review found broken, and the whole class: after the facts are filled in, no talk, say line or About page says a duration's word twice ("every every 6 months")
+// or lets a duration fact stand in a sentence that reads no verb or preposition before it, which the old bare "6 months" did ("stop his visits 6 months").
+test('every sentence reads: no doubled "every", "within", "at least", "up to" or "in" around a duration, and the two broken questions say their interval', async () => {
+  const strings: string[] = [];
+  const collect = (v: unknown): void => {
+    if (typeof v === 'string') strings.push(v);
+    else if (Array.isArray(v)) v.forEach(collect);
+    else if (v && typeof v === 'object') Object.values(v).forEach(collect);
+  };
+  for (const load of Object.values({ ...AG_LOADERS, ...HP_LOADERS, ...RW_LOADERS, ...NW_LOADERS })) collect(await load());
+  collect(SAY);
+  const doubled = strings.filter((s) => /\b(every|within|at least|up to|in) \1\b/i.test(s));
+  assert.deepEqual(doubled, [], 'a sentence types the word a duration fact already carries');
+  const all = strings.join('\n');
+  assert.ok(all.includes('can stop his visits every 6 months and his HCC surveillance imaging'), 'recompensation: the visits question names its interval');
+  assert.ok(all.includes('can recanalize the portal vein within 6 months'), 'prehepatic: the recanalization line names its window');
 });
 
 test('a fact the engine also holds is the engine\'s own number', () => {

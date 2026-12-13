@@ -51,7 +51,7 @@ const DECK_DATA: CopiedDeck = {
   ],
   [
    "After a variceal bleed, three more units take a man's portal vein pressure from 17 to 20 mmHg with no change in his liver. What raised it, and what did the trial find?",
-   "Intravascular volume. In the transfusion trial the HVPG rose in the first 5 days only in the liberal arm, and survival was better with a restrictive threshold of {fact:protein.thresholdof-7-gdl}."
+   "Intravascular volume. In the transfusion trial the HVPG rose in the first 5 days only in the liberal arm, and survival was better with a restrictive threshold of {fact:hemoglobin.thresholdof-7-gdl}."
   ],
   [
    "Name the three ways a patient qualifies for a preemptive TIPS.",

@@ -323,7 +323,8 @@ export const COURSES: readonly Course[] = [
       { day: 20, id: 'bleed', act: 'bleed', site: 'GV' },
       { day: 20, id: 'vasoactive', set: vasoOn, label: VASO.label, detail: `${vasoDetail('A vasoactive drug for the bleed from a gastric varix:')} For ${VASO.days}.` },
       { day: 20, id: 'glue', scope: true, set: { occluded: { C2: true } }, label: 'EUS coils and glue',
-        detail: `Endoscopy ${factText('endoscopy.within-12-hours')}. A band cannot close a varix this large: EUS-guided coils hold cyanoacrylate glue in it, the varix is obliterated and the bleeding stops (Baveno VIII). The gastrorenal shunt stays open, so it is closed next.` },
+        detail: `Endoscopy ${factText('endoscopy.within-12-hours')}. A band cannot close a varix this large: EUS-guided coils hold cyanoacrylate glue in it, `
+          + 'the varix is obliterated and the bleeding stops (Baveno VIII). The gastrorenal shunt stays open, so it is closed next.' },
       { day: 23, id: 'brto', set: { drugs: vasoOff, occluded: { C5: true } }, label: 'BRTO', detail: 'Balloon-occluded retrograde transvenous obliteration of the gastrorenal shunt, three days after the bleed. The varix thromboses; the portal pressure and the ascites can rise afterwards.' },
       { day: 40, id: 'carvedilol', scope: true, set: { drugs: { carvedilol: true } }, detail: `Endoscopy after the BRTO finds new large esophageal varices: carvedilol, ${factText('carvedilol.dose-12p5-mg')} a day.` },
       { day: 47, id: 'band', act: 'band', detail: 'The first band session on the new esophageal varices.' },

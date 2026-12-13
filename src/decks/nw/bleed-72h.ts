@@ -32,7 +32,7 @@ const BLEED_72H_DATA: CopiedDeck = {
     ],
     [
       "Child–Pugh B 9 with a spurting varix at endoscopy, banded. Does he need a TIPS?",
-      "Yes: Child–Pugh B above 7 with active bleeding meets the preemptive TIPS criterion, within {fact:tips.window.max}, ideally within "
+      "Yes: Child–Pugh B above 7 with active bleeding meets the preemptive TIPS criterion, within {fact:tips.window.max}, ideally "
         + "{fact:tips.within-24-hours} (Baveno VIII 5.31).",
     ],
     [
@@ -330,7 +330,7 @@ const BLEED_72H_DATA: CopiedDeck = {
           options: [
             {
               text: "Yes, within a week",
-              why: "Baveno VIII 5.32: {fact:tips.within-1-week} for Child–Pugh B above 7 with active bleeding, within "
+              why: "Baveno VIII 5.32: {fact:tips.within-1-week} for Child–Pugh B above 7 with active bleeding, "
                 + "{fact:tips.within-2-weeks} for C 10 to 13. It rests on low-grade evidence.",
               right: true,
             },

@@ -99,7 +99,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     path2: 'Her rebleed is failure, so the algorithm turns to TIPS.',
     bridge: 'Bridge her to the TIPS. A covered esophageal stent is preferred; balloon tamponade is the fallback, for 24 hours at most.',
     rescue: 'A covered rescue TIPS brings the PPG under {fact:ppg.under-12-mmhg} and the bleeding stops. The cost is portal flow to the liver.',
-    relation: 'Blood loss lowers the portal pressure with the blood pressure. Overtransfusion raises it more than the blood pressure: the reason for the {fact:protein.cutoff-7-gdl} rule.',
+    relation: 'Blood loss lowers the portal pressure with the blood pressure. Overtransfusion raises it more than the blood pressure: the reason for the {fact:hemoglobin.below-7-gdl} rule.',
     summary: 'Vital signs track the volume and the hemoglobin lags. The portal pressure falls with the bleed and again with the TIPS.',
   },
   'next-bleed': {
