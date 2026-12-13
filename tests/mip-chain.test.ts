@@ -62,5 +62,5 @@ test('the worker asks for the levels with every painting and hands the buffers o
   assert.deepEqual(pic.levels!.map((l) => [...l.data]), levelsOfCanvas(Uint8Array.from(straight), w, h).map((l) => [...l.data]), 'the levels: the same as before');
   assert.equal(pictureOfCanvas(Uint8Array.from(straight), w, h, false, false).levels, null);
   const lob = readFileSync('src/scene/micro3d/lobule3d.ts', 'utf8');
-  assert.equal((lob.match(/levels: true/g) ?? []).length, 2, 'the plate on screen and the painting ahead both ask for them');
+  assert.equal((lob.match(/levels: true/g) ?? []).length, 3, 'the plate on screen, the painting ahead and the next slide\'s painting all ask for them');
 });
