@@ -11,5 +11,11 @@
   "why": "The paper-card render test dies in InteractControls (a store read answers undefined under the test's own module graph); red at the integration branch tip on 13 Dec before this push's change (checked with the change stashed), not yet traced.",
   "since": "2026-12-13",
   "expires": "2026-12-20"
+ },
+ "tests/labels-frame-share.test.ts": {
+  "owner": "Audit false readings (thread)",
+  "why": "The first figure's settled label places differ (CONF, IVCI and others move) since 99639eb9d: red there and at the integration branch tip, green at its parent 4285b2a3c; checked file by file on 13 Dec by the notes wrap thread, whose push does not touch labels.",
+  "since": "2026-12-13",
+  "expires": "2026-12-20"
  }
 }

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GROUND_FULL, GROUND_WHITE, ROWS, figureAlpha, nameRects, parseColour, parseWrapAttr, whitenGround, wrapAttr, wrapRows } from '../src/ui/deck/figures/wrap.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
-import { AIR_MM, BAND_MM, COVER_FIG_SHARE, DC_LINES, DC_MM, KEY_MM, KEY_W_MM, MAX_BORROW_MM, MIN_FIG_SHARE, NUM_W_MM, STEP_MM, colOf, figWMax, homeOf, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
+import { AIR_MM, BAND_MM, COVER_FIG_SHARE, DC_LINES, DC_MM, KEY_MM, KEY_W_MM, EASE_MM, MIN_FIG_SHARE, MIN_MEASURE_MM, NUM_W_MM, POCKET_LINES, SNAP_MM, figWMax, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
 import { FREE_SHARE, paginate, sheetBox } from '../src/ui/deck/notes-pages.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 import { Doc, El, all, block, el } from './notes-wrap-dom.ts';
@@ -109,23 +109,21 @@ const hexagon = Array.from({ length: ROWS }, (_, r) => Math.round((0.55 + 0.38 *
 const PROFILES: [string, number[]][] = [['even', Array.from({ length: ROWS }, () => 0.9)], ['hexagon', hexagon], ['spike', Array.from({ length: ROWS }, (_, r) => (r === 20 ? 1 : 0.6))],
   ['full', Array.from({ length: ROWS }, () => 1)]];
 
-test('on every paper the figure sits on the column grid: its box ends at column 2\'s edge plus its fade, its drawing short of the words, and the words keep a column\'s measure', () => {
+test('on every paper the figure is a journal\'s one-and-a-half-column figure and the words follow its outline line by line, clear of it, never squeezed', () => {
   for (const [name, box] of BOXES) {
-    const room = roomOf(box), home = homeOf(room.w), col = colOf(room.w);
+    const room = roomOf(box);
     for (const aspect of [0.85, 1.25, 1.9]) for (const [pn, rows] of PROFILES) for (const key of [false, true]) {
       const g = plateOf(rows, aspect, room.w, figShare(room.h), key), tag = `${name} ${aspect} ${pn}${key ? ' key' : ''}`;
-      assert.ok(g.figW <= figWMax(room.w) + 1e-6, `${tag}: the box ends at column 2's edge and its fade (${g.figW.toFixed(1)} mm)`);
-      assert.ok(Math.max(...rows) * g.figW + AIR_MM <= home + 1e-6, `${tag}: the drawing ends ${AIR_MM} mm short of the home edge`);
+      assert.ok(g.figW <= figWMax(room.w) + 1e-6, `${tag}: no wider than its share of the page (${g.figW.toFixed(1)} mm)`);
       assert.ok(g.figH <= figShare(room.h) + 1e-6, `${tag}: no taller than its share of the sheet`);
       assert.ok(Math.abs(g.figW / g.figH - aspect) < 1e-9, `${tag}: its own shape`);
       assert.ok(Math.abs(g.steps.reduce((a, s) => a + s.h, 0) - g.figH - (key ? KEY_MM : 0)) < 1e-6, `${tag}: the floats cover the figure (and its caption), no more`);
       for (const s of g.steps) {
-        assert.ok(s.w <= home + 1e-6, `${tag}: a line never starts right of the home edge (${s.w} of ${home})`);
-        assert.ok(home - s.w <= MAX_BORROW_MM + 1e-6, `${tag}: it borrows at most ${MAX_BORROW_MM} mm`);
-        assert.ok(Math.abs(((home - s.w) / STEP_MM) - Math.round((home - s.w) / STEP_MM)) < 1e-6, `${tag}: in whole steps`);
-        assert.ok(room.w - s.w >= col - 1e-6, `${tag}: a line is never shorter than a column's`);
+        assert.ok(room.w - s.w >= MIN_MEASURE_MM - 1e-6, `${tag}: a line beside the figure keeps ${MIN_MEASURE_MM} mm (${(room.w - s.w).toFixed(1)})`);
+        assert.ok(Math.abs(s.w / SNAP_MM - Math.round(s.w / SNAP_MM)) < 1e-6, `${tag}: in whole ${SNAP_MM} mm steps`);
       }
-      // (no line meets the drawing: where a line borrows, the drawing ends AIR_MM short of it)
+      for (let i = 1; i < g.steps.length; i++) assert.ok(Math.abs(g.steps[i]!.w - g.steps[i - 1]!.w) <= EASE_MM + SNAP_MM + 1e-6, `${tag}: neighbours eased`);
+      // (no line meets the drawing: on every line the drawing ends AIR_MM short of where the words start)
       let y = 0;
       for (const s of g.steps) {
         const top = Math.min(y, g.figH), bot = Math.min(g.figH, y + s.h);
@@ -139,18 +137,18 @@ test('on every paper the figure sits on the column grid: its box ends at column 
   }
 });
 
-test('one edge for the whole plate: every line beside the figure and its caption starts at the same place; on the home edge when the drawing is as wide as the grid allows', () => {
-  for (const [name, box] of BOXES) {
-    const room = roomOf(box), home = homeOf(room.w);
-    for (const aspect of [0.85, 1.25, 1.9]) for (const [pn, rows] of PROFILES) for (const key of [false, true]) {
-      const g = plateOf(rows, aspect, room.w, figShare(room.h), key);
-      assert.equal(g.steps.length, 1, `${name} ${aspect} ${pn}: one edge, never a staircase`);
-      if (g.figW < figWMax(room.w) - 1e-6 && g.figW < figShare(room.h) * aspect - 1e-6) assert.equal(g.steps[0]!.w, home, `${name} ${aspect} ${pn}: the drawing reaches the grid, the words start on the home edge`);
-    }
-  }
-  // (a narrow, tall drawing that ends far short of the home edge all the way down: the whole plate moves left by whole steps, together)
-  const room = roomOf(sheetBox('letter', false)), thin = plateOf(Array.from({ length: ROWS }, () => 0.5), 0.6, room.w, figShare(room.h));
-  assert.ok(thin.steps[0]!.w < homeOf(room.w), 'a thin figure lends the words its room, on one edge');
+test('the words follow the silhouette: beside the hexagon\'s narrow top and foot they start well left of its widest point, never in a notch shorter than three lines', () => {
+  const room = roomOf(sheetBox('letter', false));
+  const hex = plateOf(hexagon, 1.0, room.w, figShare(room.h));
+  const ws = hex.steps.map((s) => s.w), widest = Math.max(...ws);
+  assert.ok(widest - ws[0]! >= 8, `the top shoulder starts ${(widest - ws[0]!).toFixed(1)} mm left of the widest line`);
+  assert.ok(widest - ws.at(-1)! >= 8, 'and the foot');
+  // (a notch two lines deep in a flat outline is bridged: the edge stays straight there)
+  const notch = Array.from({ length: ROWS }, (_, r) => (r === 24 || r === 25 ? 0.4 : 0.9));
+  const g = plateOf(notch, 1.0, room.w, figShare(room.h));
+  assert.equal(new Set(g.steps.map((s) => s.w)).size, 1, `a pocket under ${POCKET_LINES} lines is bridged: one straight edge`);
+  const flat = plateOf(PROFILES[0]![1], 1.0, room.w, figShare(room.h));
+  assert.equal(flat.steps.length, 1, 'a flat outline: one straight edge');
 });
 
 // ---- the plate of a block, and the sheets ----
@@ -267,8 +265,8 @@ test('a caption that is the figure\'s number alone keeps a narrow band clear und
   const wide = plateOf(rows, 1.25, room.w, figShare(room.h), true), narrow = plateOf(rows, 1.25, room.w, figShare(room.h), NUM_W_MM);
   const tall = (g: typeof wide): number => g.steps.reduce((a, x) => a + x.h, 0);
   assert.ok(Math.abs(tall(narrow) - (narrow.figH + KEY_MM)) < 0.01 && Math.abs(tall(wide) - (wide.figH + KEY_MM)) < 0.01, 'both keep a line under the figure for the caption');
-  assert.ok(wide.steps[0]!.w >= Math.min(wide.figW, KEY_W_MM) + AIR_MM - 1e-6, `the key's line is clear of it (${wide.steps[0]!.w} mm)`);
-  assert.ok(narrow.steps[0]!.w <= wide.steps[0]!.w, `the number alone lends the words more room than a key (${narrow.steps[0]!.w}, ${wide.steps[0]!.w} mm)`);
+  assert.ok(wide.steps.at(-1)!.w >= Math.min(wide.figW, KEY_W_MM) + AIR_MM - 1e-6, `the key's line is clear of it (${wide.steps.at(-1)!.w} mm)`);
+  assert.ok(narrow.steps.at(-1)!.w <= wide.steps.at(-1)!.w, `the number alone lends the words more room than a key (${narrow.steps.at(-1)!.w}, ${wide.steps.at(-1)!.w} mm)`);
 });
 
 function notes(d: Doc, blocks: El[]): El {
@@ -292,10 +290,12 @@ test('every block with a figure wraps, however long, on Letter, A4 and the iPhon
     const sheets = sheetsOf(full);
     assert.equal(sheets.length, n);
     const plates = sheets.flatMap((s) => bandsOf(s).filter((b) => b.classList.contains('plate-band')));
-    assert.equal(plates.length, 4, `${name}: the four figure blocks are plates, the 40- and 90-sentence ones too`);
+    // (the figures are a journal's one-and-a-half-column size since the outside reviews, 13 Dec: a block that comes when more than a quarter of a sheet is free and its plate
+    // will not fit there is set in the columns, its figure a column wide (rec 1c); every other figure block is a plate, and each figure prints once)
+    assert.ok(plates.length >= 3, `${name}: the figure blocks are plates, the 40- and 90-sentence ones too (${plates.length})`);
+    assert.equal(all(full).filter((e) => e.classList.contains('fig')).length, 4, `${name}: each figure once`);
     for (const s of sheets) for (const r of regionsOf(s)) for (const c of r.children) {
       assert.ok(c.scrollHeight <= c.clientHeight + 0.5, `${name}: a column holds ${c.scrollHeight} of ${c.clientHeight}`);
-      assert.equal(all(c).filter((e) => e.classList.contains('fig')).length, 0, `${name}: a figure is never in a column`);
     }
     sheets.forEach((s) => assert.equal(s.lastElementChild!.className, 'sheet-foot'));
     assert.equal(all(full).filter((e) => e.tagName === 'h2').length, 7, `${name}: seven blocks, each title once`);
@@ -332,10 +332,10 @@ test('a figure is made smaller, never under its least share, when that keeps its
   };
   const roomy = lay(190);
   assert.ok(Math.abs(roomy.figW - fullW) < 0.1 && roomy.onPlateSheet, 'with room, the full figure and the chart under it');
-  const tight = lay(600);
+  const tight = lay(500);
   assert.ok(tight.figW < fullW - 1 && tight.figW >= MIN_FIG_SHARE * fullW - 0.01, `a smaller figure (${tight.figW.toFixed(1)} of ${fullW.toFixed(1)} mm) keeps the chart on its sheet`);
   assert.ok(tight.onPlateSheet);
-  const never = lay(860);
+  const never = lay(700);
   assert.ok(Math.abs(never.figW - fullW) < 0.1 && !never.onPlateSheet, 'a chart no size can keep: the full figure, the chart on the next sheet');
 });
 
@@ -378,7 +378,7 @@ test('under a tall opening on page 1 the first figure is made smaller, down to i
 
 test('a plate that lays out a little taller than its room was worked out to be takes the largest size that fits, never prints its figure in a column', () => {
   const box = sheetBox('letter', true);
-  for (const [over, cover] of [[30, 600], [60, 500], [60, 600]] as const) {
+  for (const [over, cover] of [[30, 560], [60, 480], [60, 560]] as const) {
     const d = new Doc();
     d.bodyOver = over;   // (the browser lays the plate taller than the estimate made from its head)
     const full = notes(d, [block(d, { fig: {}, say: 12 })]);
@@ -391,7 +391,7 @@ test('a plate that lays out a little taller than its room was worked out to be t
 
 test('a sheet the next plate leaves ends balanced: its last columns level, never the case and the chart down one column beside an empty one', () => {
   const d = new Doc();
-  const full = notes(d, [block(d, { fig: {}, say: 3, picH: 190 }), block(d, { fig: {}, say: 3, picH: 190 })]);
+  const full = notes(d, [block(d, { fig: {}, say: 10, picH: 190 }), block(d, { fig: {}, say: 3, picH: 190 })]);
   paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false) });
   const sheets = sheetsOf(full);
   assert.ok(sheets.length >= 2, 'the second plate opens the next sheet');
@@ -400,7 +400,7 @@ test('a sheet the next plate leaves ends balanced: its last columns level, never
   assert.ok(last.children.every((c) => c.children.length > 0), 'and both hold something');
 });
 
-test('with more than a quarter of the sheet free and no room for its plate, a block is set in the columns there, its figure a column wide with its caption, not on a new sheet', () => {
+test('with more than a fifth of the sheet free and no room for its plate, a block is set in the columns there, its figure a column wide with its caption, not on a new sheet', () => {
   for (const say of [11, 12, 13]) {
     const d = new Doc(), full = notes(d, [block(d, { say }), block(d, { fig: {}, say: 3, picH: 190 })]);
     const n = paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
@@ -414,7 +414,7 @@ test('with more than a quarter of the sheet free and no room for its plate, a bl
   const d = new Doc(), full = notes(d, [block(d, { say: 18 }), block(d, { fig: {}, say: 3, picH: 190 })]);
   paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
   assert.equal(all(full).filter((e) => e.className === 'plate-body').length, 1);
-  assert.ok(FREE_SHARE === 0.25);
+  assert.ok(FREE_SHARE === 0.2);
 });
 
 test('a chart too tall for what is left of a column waits for the head of the next one, and the words after it fill the column; charts keep their order', () => {
@@ -459,7 +459,7 @@ test('the white space: over many talks on Letter, A4 and the iPhone sheet, sheet
     empty.sort((a, b) => a - b);
     const p90 = empty[Math.floor(empty.length * 0.9)]!;
     assert.ok(p90 <= 0.125, `${name}: nine sheets in ten at most 12% empty (the tenth worst ${(100 * p90).toFixed(0)}%)`);
-    assert.ok(empty.at(-1)! <= FREE_SHARE, `${name}: no sheet but the last a quarter empty (worst ${(100 * empty.at(-1)!).toFixed(0)}%)`);
+    assert.ok(empty.at(-1)! <= 0.25, `${name}: no sheet but the last a quarter empty (worst ${(100 * empty.at(-1)!).toFixed(0)}%)`);
   }
 });
 

@@ -14,27 +14,27 @@ import { parseWrapAttr } from './figures/wrap.ts';
 
 /** The gap between the two columns, mm (notes-pages.ts GAP reads it; rec 15: 6 mm, with the hairline down its middle). */
 export const COL_GAP_MM = 6;
-/** The air between what the figure draws and a line of words, mm. */
-export const AIR_MM = 5;
+/** The air between what the figure draws and a line of words, mm (the two outside reviews, 13 Dec: 3 to 4 mm from the visible contour). */
+export const AIR_MM = 3.5;
 /** The height of one band of the outline, mm: one line of the background (12.5 pt), so each line meets one band. */
 export const BAND_MM = 4.41;
-/** A line beside the figure starts on column 2's left edge (its home edge), or borrows to the left of it where the drawing is narrow: in whole steps of this, mm, */
-export const STEP_MM = 6;
-/** never more than this, mm, */
-export const MAX_BORROW_MM = 18;
-/** One edge for the whole plate: every line beside the figure and its caption starts at the same place, the home edge, or a whole number of steps left of it when the drawing
- *  ends that far short of it all the way down (the run6 proof, 13 Dec: a question, a chart and the words beside one figure started at three places and read as a typesetting error;
- *  the critique's rec 2 already had it: "the eye has to find a new start on every line"). */
-/** How far the figure's box may reach past the home edge, mm: its fade only, never what it draws. */
-export const FADE_MM = 2;
+/** The words follow the figure's outline line by line (the two outside reviews, 13 Dec: "a vertical wall ... the eye sees a hidden rectangle"), as a journal runs text round a
+ *  silhouette: an inward pocket shorter than this many lines is bridged, so no line starts in a notch, */
+export const POCKET_LINES = 3;
+/** two neighbouring lines start at most this far apart, mm (eased by moving the words away from the drawing, never into it), */
+export const EASE_MM = 4;
+/** a change under this is not made, mm (the edge is set in whole steps of it), */
+export const SNAP_MM = 1;
+/** and a line beside the figure keeps at least this measure, mm (about 34 characters of the reading face). */
+export const MIN_MEASURE_MM = 52;
 /** A column's width on a page `w` mm wide inside its margins, mm. */
 export const colOf = (w: number): number => (w - COL_GAP_MM) / 2;
-/** The home edge: column 2's left edge, mm from the page's left margin. */
-export const homeOf = (w: number): number => colOf(w) + COL_GAP_MM;
-/** The widest the figure's box is made: column 1, the gutter and its fade (about 98 mm on Letter). */
-export const figWMax = (w: number): number => homeOf(w) + FADE_MM;
-/** The tallest the figure is made, as a share of the sheet's room. */
-export const FIG_SHARE = 0.44;
+/** The share of the page's width the figure's box may take: a journal's one-and-a-half-column figure (the two outside reviews, 13 Dec: 118 to 138 mm on Letter). */
+export const FIG_W_SHARE = 0.66;
+/** The widest the figure's box is made (about 123 mm on Letter, 120 on the iPhone sheet). */
+export const figWMax = (w: number): number => FIG_W_SHARE * w;
+/** The tallest the figure is made, as a share of the sheet's room (reviews: 48 to 52%). */
+export const FIG_SHARE = 0.5;
 /** The smallest a figure is made, as a share of the height it would have on a sheet of its own: a plate goes under what a sheet already holds only when its figure can be this large, and a
  *  figure is made smaller than the room allows, down to this, only when that keeps its whole block on the sheet (13 Dec: at 0.72 the iPhone dialog's sheet still sent most blocks' case and
  *  chart to the head of the next sheet). */
@@ -69,20 +69,36 @@ export const figShare = (room: number): number => FIG_SHARE * room;
 
 /**
  * The plate of a figure with this outline (`rows`, how far across its width the drawing reaches, down its height) and this shape (`aspect`, width over height) on a page `w` mm wide, with at
- * most `maxH` mm of height for the figure: the figure as large as the column grid allows (its box ends at column 2's edge, its drawing `AIR_MM` short of it); then, a line of the background a band,
- * where the words beside it start: one edge for the whole plate, the home edge or a whole number of steps left of it where the drawing ends that short of it on every line.
+ * most `maxH` mm of height for the figure: the figure as large as FIG_W_SHARE of the page and `maxH` allow, and no wider than leaves the words MIN_MEASURE_MM beside its widest line; then, a line
+ * of the background a band, where the words beside it start: AIR_MM clear of what the figure draws on that line, pockets shorter than POCKET_LINES bridged, neighbours eased to EASE_MM apart,
+ * in whole SNAP_MM steps.
  */
 export function plateOf(rows: readonly number[], aspect: number, w: number, maxH: number, key: boolean | number = false): Plate {
-  const home = homeOf(w), ext = Math.max(0, ...rows), most = MAX_BORROW_MM / STEP_MM;
-  const figW = Math.max(30, Math.min(figWMax(w), maxH * aspect, ext > 0 ? (home - AIR_MM) / ext : Infinity));
-  const figH = figW / aspect;
-  // (the steps the words may borrow from the home edge where the drawing ends short of it)
-  const room = (reach: number): number => Math.max(0, Math.min(most, Math.floor((home - reach - AIR_MM) / STEP_MM + 1e-9)));
-  // (the caption under the figure, its number and lens key (`key`: true, or the caption's width in mm), is kept clear too)
+  const ext = Math.max(0, ...rows), far = w - MIN_MEASURE_MM;
+  const figW = Math.max(30, Math.min(figWMax(w), maxH * aspect, ext > 0 ? (far - AIR_MM) / ext : Infinity));
+  const figH = figW / aspect, n = Math.max(1, Math.ceil(figH / BAND_MM - 1e-9));
+  // (each line: the widest of its band's rows and the row each side of them, so a name standing out of the outline is never cut across)
+  const e: number[] = [];
+  for (let b = 0; b < n; b++) {
+    const y0 = b * BAND_MM, y1 = Math.min(figH, (b + 1) * BAND_MM);
+    const r0 = Math.min(rows.length - 1, Math.floor((y0 / figH) * rows.length)), r1 = Math.min(rows.length - 1, Math.max(r0, Math.ceil((y1 / figH) * rows.length) - 1));
+    e.push(Math.max(...rows.slice(Math.max(0, r0 - 1), r1 + 2)) * figW + AIR_MM);
+  }
+  // (the caption under the figure, its number and lens key (`key`: true, or the caption's width in mm), is kept clear too: one more line)
   const keyW = key === true ? KEY_W_MM : key || 0;
-  // (one edge: the borrow the widest line of the drawing, and the caption, leave room for)
-  const k = Math.min(room(ext * figW), keyW ? room(Math.min(figW, keyW)) : most);
-  const steps: Step[] = [{ h: figH + (keyW ? KEY_MM : 0), w: Math.round((home - k * STEP_MM) * 100) / 100 }];
+  if (keyW) e.push(Math.min(figW, keyW) + AIR_MM);
+  // (an inward pocket shorter than POCKET_LINES is bridged: each line takes the least of the widest line within POCKET_LINES - 1 above and the widest within as many below it)
+  const k = POCKET_LINES - 1, at = (i: number): number => e[Math.max(0, Math.min(e.length - 1, i))]!;
+  const shut = e.map((v, i) => Math.max(v, Math.min(Math.max(...Array.from({ length: k + 1 }, (_, j) => at(i - j))), Math.max(...Array.from({ length: k + 1 }, (_, j) => at(i + j))))));
+  // (eased: a line starts at most EASE_MM from its neighbours, by moving the words away from the drawing; then set in whole SNAP_MM steps, never past the far edge)
+  for (let i = 1; i < shut.length; i++) shut[i] = Math.max(shut[i]!, shut[i - 1]! - EASE_MM);
+  for (let i = shut.length - 2; i >= 0; i--) shut[i] = Math.max(shut[i]!, shut[i + 1]! - EASE_MM);
+  const edge = shut.map((v) => Math.min(Math.ceil(v / SNAP_MM - 1e-9) * SNAP_MM, far));
+  const steps: Step[] = [];
+  edge.forEach((x, i) => {
+    const h = i < n ? Math.min(figH, (i + 1) * BAND_MM) - i * BAND_MM : KEY_MM, last = steps.at(-1);
+    if (last && Math.abs(last.w - x) < 1e-6) last.h += h; else steps.push({ h, w: Math.round(x * 100) / 100 });
+  });
   return { figW, figH, steps };
 }
 
@@ -177,6 +193,9 @@ export function plateEls(s: Story, g: Plate): { plate: HTMLElement; head: HTMLEl
     at += st.h;
     return top < cut - 1e-6 && at > cut + 1e-6 ? [{ w: st.w, h: cut - top, dc: true }, { w: st.w, h: at - cut, dc: false }] : [{ ...st, dc: top < cut - 1e-6 }];
   });
+  // (the initial's three lines start together, at the farthest of them, so the letter stands square beside all three)
+  const dcW = Math.max(0, ...runs.filter((r) => r.dc).map((r) => r.w));
+  if (s.lead) for (const r of runs) if (r.dc) r.w = dcW;
   for (const st of runs) {
     const sp = make(s.sec, 'div', 'plate-sp');
     sp.setAttribute('data-w', String(st.w));

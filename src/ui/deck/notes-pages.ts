@@ -136,8 +136,9 @@ export function pack<U>(units: readonly U[], cols: Columns<U>): void {
 /** How much taller than the least height balanced columns are laid, mm: level to the eye, never decided by a fraction of a pixel. */
 export const BALANCE_SLACK_MM = 1;
 
-/** A plate that cannot fit the room left on a sheet sets its block in the columns there while more than this share of the sheet's column area is free (rec 1c). */
-export const FREE_SHARE = 0.25;
+/** A plate that cannot fit the room left on a sheet sets its block in the columns there while more than this share of the sheet's column area is free
+ *  (rec 1c; a fifth since the outside reviews, 13 Dec: "max 15% unused inside"). */
+export const FREE_SHARE = 0.2;
 
 /** One piece of the notes: the element to place, and the section it came from (its fragment carries that section's classes, so it is styled as before). A block with a wrap figure (notes-wrap.ts)
  *  is a story: its plate goes across the sheet and the rest of it fills the columns under it; `fallback` is the pieces it is made of, for the one case no sheet can take its plate.
@@ -316,6 +317,9 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
       // (with more than a quarter of the sheet still free, the block is set in the columns here, its figure at a column's width with its caption, as a journal sets a figure in a column,
       // rather than a new sheet opened under a third of a page left blank: notes critique 13 Dec, rec 1c; the plate stays the rule wherever it fits)
       if (freeShare() > FREE_SHARE) return null;
+      // (an empty region left under a plate is filled by the next plate at a smaller figure or, where even that does not fit, by its words in the columns,
+      // rather than left blank at the sheet's foot: a fifth of an A4 page stood empty, 13 Dec)
+      if (regionEmpty() && bandsOf(sheet).some((b) => classed(b, 'plate-band'))) return tryPlate(u.story!, COVER_FIG_SHARE);
       // (the sheet it leaves ends as a journal page ends: its last columns balanced, level, never the case and the chart down one column beside an empty one, 13 Dec run)
       if (!regionEmpty()) balance();
       newSheet();
@@ -421,13 +425,20 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
     try { pack(us, api); } catch (e) { if (e !== spill) throw e; return false; } finally { confined = false; }
     return colsIn(region).every((c) => !overCol(c));
   };
+  /** Whether the region's columns came out near level: no column empty or holding under an eighth of what the fullest holds (a lone chart beside an empty column is not balanced). */
+  const level = (): boolean => {
+    const hs = colsIn(region).map((c) => (c.children.length ? readMetric(c, 'scrollHeight') : 0));
+    return Math.min(...hs) >= Math.max(...hs) / 8;
+  };
   /** The current region's columns balanced: the least height (to half a millimetre) at which what it holds still fits, so its columns end level. False (the region as it was) when it cannot be. */
   const balance = (): boolean => {
     const us = joined(placed), full = room();
     let lo = 0, hi = full;
     while (hi - lo > 0.5) { const mid = (lo + hi) / 2; if (relay(us, mid)) hi = mid; else lo = mid; }
     // (laid a little taller than the least height: at the very edge a column's fraction of a pixel decides, and a single chart went to the second column beside an empty first, run8 proof)
-    if (relay(us, Math.min(full, hi + BALANCE_SLACK_MM))) return true;
+    // (columns that cannot be balanced, one lone unit beside an empty column, are not set under a plate: the block goes on in the columns beside it instead, outside reviews 13 Dec,
+    // "no entirely unused column")
+    if (relay(us, Math.min(full, hi + BALANCE_SLACK_MM)) && level()) return true;
     relay(us, null);
     return false;
   };
