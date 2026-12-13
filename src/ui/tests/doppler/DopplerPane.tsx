@@ -92,7 +92,11 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   useEffect(() => {
     // the record opens full: the model reads the page's kept record, and the model's own past when that is short
     if (latest.frame) { m.ingest(latest.frame); refresh(); }
-    if (!feed.n || feed.last - feed.t[0]! < 14) void feed.backfill(14).then(() => { m.reset(); if (latest.frame) m.ingest(latest.frame); dirty.current = true; refresh(); clock.invalidate('doppler', DOM); });
+    // (the past filled in in front of the record: the trace reads the record afresh. Asked again while the engine refuses it, and by the feed itself whenever a new state's record is still short:
+    //  a Doppler that opens on a model at rest, or whose state is put back, gets no live samples to fill it, and stood at "Acquiring…" for good)
+    const refill = () => { m.reset(); if (latest.frame) m.ingest(latest.frame); dirty.current = true; refresh(); clock.invalidate('doppler', DOM); };
+    const release = feed.want('doppler', 14, refill);
+    if (!feed.n || feed.last - feed.t[0]! < 14) void feed.backfillRetry(14).then((ok) => { if (ok) refill(); });
     let hold: { release(): void } | null = null;
     const sync = () => {
       const live = m.live;
@@ -106,7 +110,7 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
     });
     const tick = clock.on('tween', () => { if (dirty.current || hold) { dirty.current = false; draw(); } }, 0, { name: 'DopplerPane' });
     sync();
-    return () => { off(); tick(); hold?.release(); };
+    return () => { off(); tick(); hold?.release(); release(); };
   }, []);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { dirty.current = true; clock.invalidate('doppler', DOM); }, [mode, invert, sweepIndex, h, probe, gate]);
   // a card zoom opened or went home: the canvas has a new pixel ratio, so the spectrum's grid is built again at it (the trace is rebuilt from time each frame, model.ts)
