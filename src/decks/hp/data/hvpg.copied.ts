@@ -218,7 +218,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Measuring portal pressure",
    "site": "sin",
    "title": "HVPG and bleeding in 93 patients",
-   "line": "In 1985, none of the 49 patients who had bled from varices had an HVPG less than 12 mmHg, and all 72 with varices were over 12.",
+   "line": "In this 1985 cohort, none of the 49 patients who had bled from varices had an HVPG less than 12 mmHg, and all 72 with varices, of 87 examined by endoscopy, were over 12.",
    "notes": "Ask the room before the answer. " +
     "This is the first look at HVPG against bleeding, from one measurement in each patient, before any trial aimed at a target. " +
     "Six of the 15 patients without varices had a gradient that low. " +

@@ -319,12 +319,12 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Hemorrhage",
    "site": "sin",
    "title": "Transfusing a bleeding patient",
-   "line": "Eight units of red cells overshoot her starting volume and raise the portal pressure to {pv}, above the prebleed {pv@full}. The hemoglobin target is {fact:hb.transfuse.target}.",
-   "caveat": "Eight units at once is more than anyone gives, to make the overshoot plain.",
-   "notes": "This is why transfusion in variceal hemorrhage is restrictive, starting at a hemoglobin {fact:hemoglobin.lt-7-gdl}. In cirrhosis the dilated splanchnic circulation takes up the extra volume, and in the trials a liberal target brought more rebleeding and more deaths. The rise above the prebleed level comes from work in portal hypertensive animals (Kravetz). Plasma given to correct coagulation tests adds volume of its own. Eight units is deliberately more than anyone would give, and the chart's blood volume ends above baseline. The heart rate settles below baseline, a sign of volume overload. In patients the overshoot is smaller and builds over hours; the model compresses it to show its direction. Patients with cardiovascular disease or ongoing massive hemorrhage may need more. (Baveno VIII 5.4.)",
+   "line": "In the model, eight units of red cells overshoot her starting volume and raise the portal pressure to {pv}, above the prebleed {pv@full}. The hemoglobin target is {fact:hb.transfuse.target}.",
+   "caveat": "This deliberately exaggerated, rapid transfusion makes the overshoot plain.",
+   "notes": "This is why transfusion in variceal hemorrhage is restrictive, starting at a hemoglobin {fact:hemoglobin.lt-7-gdl}. In cirrhosis the dilated splanchnic circulation takes up the extra volume. In the trial of 921 patients with severe upper gastrointestinal bleeding, a liberal target had more further bleeding (16% against 10%) and a lower 6-week survival (91% against 95%), and the portal pressure gradient rose over the first days only with the liberal strategy; in patients with cirrhosis the survival benefit was in Child–Pugh A and B and not clear in Child–Pugh C (Villanueva, N Engl J Med 2013, PMID 23281973). The rise above the prebleed level comes from work in portal hypertensive animals (Kravetz). Plasma given to correct coagulation tests adds volume of its own. Eight units is a deliberately exaggerated, rapid transfusion, and the chart's blood volume ends above baseline. The heart rate settles below baseline, a sign of volume overload. In patients the overshoot is smaller and builds over hours; the model compresses it to show its direction. Patients with cardiovascular disease or ongoing massive hemorrhage may need more. (Baveno VIII 5.4.)",
    "ask": [
     "Why not transfuse a patient with variceal hemorrhage to a hemoglobin of 10 g/dL?",
-    "Extra volume raises the portal pressure above its prebleed level, and a liberal target brought more rebleeding and death."
+    "Extra volume raises the portal pressure above its prebleed level, and in the 2013 trial a liberal target had more further bleeding and a lower 6-week survival."
    ]
   },
   {

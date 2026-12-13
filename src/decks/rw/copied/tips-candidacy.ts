@@ -405,7 +405,8 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
   },
   {
    "title": "Fibrosis decides how much liver blood flow a stent leaves",
-   "line": "In this liver the stent leaves {liver} of normal liver blood flow and an HE risk of {he}. A less fibrotic liver keeps more flow, a more fibrotic one keeps less.",
+   "line": "In this liver the stent leaves {liver} of normal liver blood flow and a model HE risk index of {he} (0 to 1, not a chance of HE). A less fibrotic " +
+     "liver keeps more flow, a more fibrotic one keeps less.",
    "ask": [
     "Why does the same stent leave less flow in a more fibrotic liver?",
     "The fibrotic liver offers more resistance, so more of the portal blood takes the stent and less is left for the sinusoids."
@@ -428,7 +429,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
      },
      "days": 60,
      "title": "The same stent leaves more liver blood flow in a less fibrotic liver",
-     "line": "In a less fibrotic liver the stent leaves {liver} of normal liver blood flow and an HE risk of {he}. A more fibrotic liver keeps less flow."
+     "line": "In a less fibrotic liver the stent leaves {liver} of normal liver blood flow and a model HE risk index of {he}. A more fibrotic liver keeps less flow."
     },
     {
      "label": "This liver",
@@ -450,7 +451,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
      },
      "days": 60,
      "title": "The same stent leaves less liver blood flow in a more fibrotic liver",
-     "line": "In a more fibrotic liver the stent leaves {liver} of normal liver blood flow and an HE risk of {he}. A less fibrotic liver keeps more flow."
+     "line": "In a more fibrotic liver the stent leaves {liver} of normal liver blood flow and a model HE risk index of {he}. A less fibrotic liver keeps more flow."
     }
    ],
    "data": "tiles",
@@ -678,7 +679,8 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Past overt encephalopathy is a reason to prepare, not to refuse",
    "cite": "Baveno VIII 6.14 to 6.16",
-   "line": "Baveno VIII asks for her encephalopathy history and medicines to be reviewed, and for rifaximin to be considered before the stent. The model's HE risk with the stent is {he}.",
+   "line": "Baveno VIII asks for her encephalopathy history and medicines to be reviewed, and for rifaximin to be considered before the stent. The model's HE " +
+     "risk index with the stent is {he} (0 to 1, not a chance of HE).",
    "notes": "The review and the rifaximin are Baveno VIII 6.14 and 6.16, for an elective TIPS, and rifaximin is a strong recommendation; 6.15 adds that a past episode is not an absolute contraindication and that the decision is individualized. The card is the rifaximin trial, which enrolled patients scheduled for TIPS for ascites or to prevent rebleeding. A smaller stent also lowers the risk (6.5; AASLD 2021). If encephalopathy returns after the stent despite treatment, reducing or occluding it may be considered (6.17).",
    "ask": [
     "Is a past episode of overt encephalopathy an absolute contraindication to an elective TIPS?",
