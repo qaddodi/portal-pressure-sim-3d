@@ -227,7 +227,9 @@ export function createClock(env: Env) {
     const start = now();
     // An ambient-only frame (asked, and only by ambient invalidations) waits for its interval: nothing is consumed or drawn, the next display tick asks again.
     // A hold, an ordinary invalidation or skip mode keep the display's rate.
-    if (last && !skipOn && frozenAt === null && holds.size === 0 && !askedFull && !nextFull && (asked.size > 0 || nextAsked.size > 0) && start < ambientDue - 1) { deferred++; rafId = env.raf(run); return; }
+    // (a frozen page keeps the display's rate too: its time never reaches the interval)
+    const ambientOnly = holds.size === 0 && !askedFull && !nextFull && (asked.size > 0 || nextAsked.size > 0);
+    if (last && !skipOn && frozenAt === null && ambientOnly && start < ambientDue - 1) { deferred++; rafId = env.raf(run); return; }
     // The frame floor (lite figure): a vsync that falls inside the floor is let go by, the frame asked for waits for the next one. Real time, so the audit's
     // speed mode does not change it; half a vsync of slack, so 50 ms is every third frame at 60 Hz.
     if (floorMs > 0 && floorAt > 0) { const t = env.now(); if (t - floorAt < floorMs - FLOOR_SLACK_MS) { rafId = env.raf(run); return; } }
@@ -365,7 +367,8 @@ export function createClock(env: Env) {
     setSkip(on: boolean) { skipOn = on; },
     get skipping() { return skipOn; },
     /**
-     * Freeze (the snapshot tool, docs/snapshot.md): page time stands still at the moment of the call. `now()` and every frame's `time` read that moment, `dt` and `motionDt` are 0, so a trace, a pulse,
+     * Freeze (the snapshot tool, docs/snapshot.md): page time stands still at the moment of the call. `now()` and every frame's `time` read that moment,
+     * `dt` and `motionDt` are 0, so a trace, a pulse,
      * a flow mark or a shader that moves with time draws the same picture in every frame: a picture of ONE set moment of a thing that never comes to rest. Frames still run (the holds ask as before);
      * only time is stopped. `freeze(false)` lets time go on from the moment it stopped (the stopped stretch is not counted). Debug use: nothing in the app calls it.
      */

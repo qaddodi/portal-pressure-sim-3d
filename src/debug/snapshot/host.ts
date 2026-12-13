@@ -110,7 +110,7 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean } = {}):
       if (!isSlide(t)) return;
       // (a moving instrument is taken only where the page is the audit's own (`direct`): the model paused, the page's time frozen for the picture; the runner's page still refuses it)
       await acceptSlide(t, direct);
-      movingOnSlide = direct && !!(await movingOf(t)) && !t.lapse;
+      movingOnSlide = direct && !!(await movingOf(t));
       note(`slide accepted (its talk loaded)${movingOnSlide ? '; it carries a moving instrument: its picture is taken with the page\'s time frozen' : ''}`);
     },
 

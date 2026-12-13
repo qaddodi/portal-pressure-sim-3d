@@ -65,7 +65,9 @@ export async function acceptSlide(t: SlideTarget, moving = false): Promise<void>
   if (!moving && kind && MOVING_TOOLS.includes(kind)) {
     throw new SnapshotError('unsupported-moving', 'target', `the slide ${t.slide} carries a moving ${kind} trace; no still of it is a true picture (no fixed fixture is defined)`);
   }
-  if (slide.lapse?.plays && !t.lapse) throw new SnapshotError('unsupported-moving', 'target', `the slide ${t.slide} plays a time-lapse on the figure; its still would be of one moment of a running course (ask for its start or its end: lapse)`);
+  if (slide.lapse?.plays && !t.lapse) {
+    throw new SnapshotError('unsupported-moving', 'target', `the slide ${t.slide} plays a time-lapse on the figure: ask for its start or its end (lapse), not one moment of its run`);
+  }
   if (t.lapse && !slide.lapse?.plays) throw new SnapshotError('bad-lapse', 'target', `the slide ${t.slide} plays no time-lapse, so it has no start or end of one`);
 }
 

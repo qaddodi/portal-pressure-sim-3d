@@ -49,7 +49,8 @@ function layoutKey(): string {
 }
 
 export function pageKeys(): Keys {
-  return { renderKey: renderKey(), modelKey: modelKey(), layoutKey: layoutKey(), actualView: useShell.getState().view as Keys['actualView'], actualPreset: useEngine.getState().presetId ?? '', ...(clock.frozen ? { frozen: true } : {}) };
+  return { renderKey: renderKey(), modelKey: modelKey(), layoutKey: layoutKey(), actualView: useShell.getState().view as Keys['actualView'], actualPreset: useEngine.getState().presetId ?? '',
+    ...(clock.frozen ? { frozen: true } : {}) };
 }
 
 export function pageFacts(): Facts {

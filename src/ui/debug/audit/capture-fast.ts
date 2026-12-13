@@ -3,7 +3,8 @@
 // and the screen is drawn into the picture (the capture's drawShot) while the page still vouches for that state; the check after it refuses a picture the page moved under. The pure parts
 // (the plan, the loop, the log) are capture-fast-plan.ts; this file is the page's side. Not taken here, by name in the README: a slide's choice pictures and its second view on a phone
 // (use `&fast=0` for the walk that takes them) and the title and check stops. A slide that plays a time-lapse has two pictures, day 0 (`-start`) and the days done, the page set on each rest without
-// a day being played (decks/hp/lapse-view.ts); a slide with a moving instrument (a Doppler, the vital signs, a trace) is taken with the page's time frozen at the commit (host.ts, `frozen` in its json).
+// a day being played (decks/hp/lapse-view.ts); a slide with a moving instrument (a Doppler, the vital signs, a trace) is taken with the page's time frozen
+// at the commit (host.ts, `frozen` in its json).
 // While it runs the screen shows only the audit's own panel: a curtain covers the app, the live view is never drawn (the host's `liveDraw: false`, the drawing gate held to the end), and the
 // only figure draw a picture costs is the capture's own, in the task it is read (figure-shot.ts). Every step of every picture is timed (timing.csv, timing-summary.txt).
 import { raiseCurtain } from './curtain.ts';
@@ -317,8 +318,10 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     'and every control is put back as it stood. A question the room answers keeps its first answer, so each option is pressed from the question asked again, and the card\'s feedback is read',
     'against the answer the slide authored (a mismatch is a failure, `wrong-feedback`).',
     'A choice picture that is byte-identical to another picture of its slide is a failure too (`identical-picture`).',
-    'A slide that plays a time-lapse has two pictures: the days done (the plain name) and day 0 (`-start`: the figure at the state the days begin from, the counter at its first word). No day is played for either.',
-    'A slide with a moving instrument (a Doppler, the vital signs, a trace) is taken with the page\'s time frozen from the commit to its picture (`"frozen": true` in its json), the model paused, the instrument drawn from the engine\'s kept record.',
+    'A slide that plays a time-lapse has two pictures: the days done (the plain name) and day 0 (`-start`: the figure at the state the days begin from,',
+    'the counter at its first word). No day is played for either.',
+    'A slide with a moving instrument (a Doppler, the vital signs, a trace) is taken with the page\'s time frozen from the commit to its picture',
+    '(`"frozen": true` in its json), the model paused, the instrument drawn from the engine\'s kept record.',
     'The contact sheets (one PNG per talk) sit at the top.', ...notes,
   ].join('\n')) });
   const left = ui.release ? files.filter((f) => !flushed.has(f.name)) : files;
