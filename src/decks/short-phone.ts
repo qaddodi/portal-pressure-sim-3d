@@ -11,11 +11,13 @@
  *  Varices 8, the two-trials card (review 13 Dec, 440 x 736): the pair needs 282 px at the 12 px floor and its room was about 176, so it drew at 8 to 9 px. A short phone gets one trial a slide, the
  *  words shared out by sentence (the coordinator's call, his 12 Dec pick to split slides on short phones): overlay.ts SHORT_PHONE_TOOLS.
  *  Ascites 11, the protein walls (13 Dec audit, 440 x 736): the words and the picture stood 43 px past the card at the 12 px floor; the three sentences are shared out, as NCPH 11 and Pregnancy 5.
+ *  Over two slides the first held two of them and still stood 22 px past (4 lines of words at 440 x 736): one sentence a slide,
+ *  and a title of one line on the middle one (title and words stand at most 4 lines).
  *  Gastric varices 4 cannot be cut further (a part shows the rows it reads against). */
 // (written as entries: tests/deck-overlay.test.ts keeps every "deck/slide": line out of the app, but the overlay)
 export const SHORT_PHONE_PAGES: Readonly<Record<string, number>> = Object.fromEntries([
   ['albumin/summary', 2], ['treatment/summary', 2], ['tips-candidacy/summary', 2], ['ncph/path-psvdscore', 2], ['pregnancy/scope', 2],
-  ['same-gradient/summary', 3], ['varices/primary', 2], ['ascites/walls', 2], ['gastric-varices/summary', 5],
+  ['same-gradient/summary', 3], ['varices/primary', 2], ['ascites/walls', 3], ['gastric-varices/summary', 5],
 ]);
 /** An upright phone shorter than this (css px) gets the extra cuts above, unless the table has its own height below. */
 export const SHORT_PHONE_H = 800;

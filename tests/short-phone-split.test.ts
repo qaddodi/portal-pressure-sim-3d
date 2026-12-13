@@ -24,7 +24,7 @@ test('a tall screen keeps today\'s cuts; the short phone adds exactly the extra 
   assert.equal(splitExtra('pregnancy', short) - splitExtra('pregnancy', SPLIT_PAGES), 1);
   assert.equal(splitExtra('same-gradient', short) - splitExtra('same-gradient', SPLIT_PAGES), 1, 'three parts where a tall screen has two');
   assert.equal(splitExtra('varices', short) - splitExtra('varices', SPLIT_PAGES), 1, 'Varices 8: one trial a slide');
-  assert.equal(splitExtra('ascites', short) - splitExtra('ascites', SPLIT_PAGES), 1, 'Ascites 11 (the protein walls): its sentences shared out over two slides');
+  assert.equal(splitExtra('ascites', short) - splitExtra('ascites', SPLIT_PAGES), 2, 'Ascites 11 (the protein walls): one sentence a slide, three slides');
   assert.equal(splitExtra('gastric-varices', short) - splitExtra('gastric-varices', SPLIT_PAGES), 1, 'Gastric varices summary: the words first, then its four parts');
   assert.equal(Object.keys(SHORT_PHONE_PAGES).length, 9);
 });

@@ -116,7 +116,8 @@ export function judgeClaims(claims: readonly SceneClaim[]): Fault[] {
 // ── one number, one value ──
 
 /** One quantity said in words: what it is (the words before it), its unit, its value as written and how many decimals it was written with. */
-export interface Mention { place: string; subject: string; unit: string; value: number; shown: string; decimals: number }
+/** `tile`: a chart tile prints its reading twice ("PPG 4.1 4.1 mmHg"); the other numbers of a chart (a cut-off line's "PPG 5 mmHg", an axis value) are not readings. */
+export interface Mention { place: string; subject: string; unit: string; value: number; shown: string; decimals: number; tile?: boolean }
 
 const UNITS = ['mL/day', 'mL/min', 'L/min', 'L/day', 'mmHg', 'cm/s', 'kPa', 'mg/dL', 'g/dL', 'mEq/L', 'mmol/L', 'µmol/L', 'umol/L', 'mL/kg', 'mL', 'kg', 'cm', 'mm', 'µm', 'days', 'day', '%'];
 const UNIT_RE = UNITS.map((u) => u.replace(/[/.]/g, '\\$&')).join('|');
@@ -141,6 +142,7 @@ const UNIT_WORDS = new Set(UNITS.map((u) => u.toLowerCase()).concat(['l', 'g', '
 /** A chart or a table card prints one name at several points (a curve's start and end, a row per stage):
  *  two of its own values are never one quantity said twice. Against another card or a label it still counts. */
 const DATA_PLACE = /^card (?:ladder|table)$/;
+const LADDER_PLACE = /^card ladder$/;
 
 /** The quantities a text says: number, unit and the words before the number. A limit ("≥10 mmHg", "above 5 mmHg"), a change ("+11.5"), a range or a comparison
  *  ("10 to 5 mmHg", "from 14 to 9") is not a reading and is left out. */
@@ -152,7 +154,7 @@ export function mentionsOf(place: string, text: string): Mention[] {
     const after = text.slice(at + m[0].length);
     // (a tile prints its value twice, "PPG 4.1 4.1 mmHg": the first copy is not a number that ends the name)
     const twice = new RegExp(`\\b${`${whole}${frac}`.replace('.', '\\.')}\\s+$`);
-    const before = text.slice(Math.max(0, at - 60), at).replace(twice, '');
+    const raw = text.slice(Math.max(0, at - 60), at), before = raw.replace(twice, ''), tile = before !== raw;
     if (LIMIT_BEFORE.test(before.trimEnd()) || POINT_BEFORE.test(before) || RANGE_AFTER.test(after) || LIMIT_AFTER.test(after)) continue;
     // the words directly before the number: back to the last mark that ends a thought, or a digit
     // (an earlier quantity in the same run ends the words: "formed 5,060 mL/day, lymph returned 3,760" names "lymph returned", not "day lymph returned")
@@ -162,7 +164,7 @@ export function mentionsOf(place: string, text: string): Mention[] {
     if (!tokens.length) continue;
     const subject = tokens.slice(-3).join(' '), v = Number(`${whole.replace(/,/g, '')}${frac}`);
     const norm = unit === 'umol/L' ? 'µmol/L' : unit === 'day' ? 'days' : unit;
-    if (Number.isFinite(v)) out.push({ place, subject, unit: norm, value: v, shown: `${whole}${frac} ${unit}`, decimals: frac ? frac.length - 1 : 0 });
+    if (Number.isFinite(v)) out.push({ place, subject, unit: norm, value: v, shown: `${whole}${frac} ${unit}`, decimals: frac ? frac.length - 1 : 0, ...(tile ? { tile } : {}) });
   }
   return out;
 }
@@ -193,6 +195,8 @@ export function judgeNumbers(ms: readonly Mention[]): Fault[] {
       const a = list[i]!, b = list[j]!;
       if (a.subject !== b.subject || sameNumber(a, b)) continue;
       if (a.place === b.place && DATA_PLACE.test(a.place)) continue;
+      // (a ladder's cut-off lines say "PPG 5 mmHg" and "PPG 10 mmHg" beside the patient's 17.5 in the words: a line is not a reading, only a tile is held against the other cards)
+      if ((LADDER_PLACE.test(a.place) && !a.tile) || (LADDER_PLACE.test(b.place) && !b.tile)) continue;
       // (a chart that prints several values of one name, the patient's reading beside a cut-off line, says each of them: the other card agrees with any one of them)
       const agrees = (chart: Mention, other: Mention): boolean => DATA_PLACE.test(chart.place) && list.some((x) => x.place === chart.place && x.subject === chart.subject && sameNumber(x, other));
       if (agrees(a, b) || agrees(b, a)) continue;

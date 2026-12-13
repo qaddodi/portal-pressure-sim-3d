@@ -114,7 +114,8 @@ test('Treatment 16 and Carvedilol 6 (13 Dec audit, false alarms): "12 mmHg or le
   assert.equal(judgeNumbers(chart).length, 0, 'start and end of one series in the chart card');
   assert.equal(chart.every((m) => m.subject !== 'l'), true, 'the unit letter before the number is not its name');
   assert.equal(judgeNumbers([...say('card ladder', 'Varix 3.2 mm'), ...say('card ladder', 'Varix 6.5 mm')]).length, 0);
-  assert.equal(judgeNumbers([...say('card teach', 'Varix 3.2 mm'), ...say('card ladder', 'Varix 6.5 mm')]).length, 1, 'another card still disagrees');
+  assert.equal(judgeNumbers([...say('card teach', 'Varix 3.2 mm'), ...say('card ladder', 'Varix 6.5 6.5 mm')]).length, 1, 'another card still disagrees with a tile');
+  assert.equal(judgeNumbers([...say('card teach', 'Varix 3.2 mm'), ...say('card ladder', 'Varix 6.5 mm')]).length, 0, 'a chart number that is no tile is a line or an axis value');
   assert.equal(judgeNumbers([...say('card fluid', 'Lymph 5,060 mL/day'), ...say('card fluid', 'Lymph 3,760 mL/day')]).length, 1, 'two values in one ordinary card still count');
   assert.deepEqual(say('c', 'In the model velocity falls <15 cm/s only at an HVPG of about 15.5 mmHg.'), [], 'the point where it changes (Doppler 12, 13 Dec audit)');
   assert.equal(judgeNumbers([...say('card teach', 'CSPH at an HVPG of 11.2 mmHg, yet the velocity is still 25 cm/s. It falls only at an HVPG of about 15.5 mmHg.')]).length, 0);
@@ -126,6 +127,13 @@ test('a tile that prints its value twice names it once (Portal pressure as a cir
   const ladder = 'PPG by portal vein flow Portal flow 1.1 1.1 L/min PPG 4.1 4.1 mmHg 0 2 4 6 PPG mmHg 0.6 0.8 1 1.2 1.4 Portal vein flow, L/min PPG 5 mmHg PPG 5 mmHg';
   assert.equal(judgeNumbers([...say('name on the figure', 'PPG 4.1 mmHg'), ...say('card ladder', ladder)]).length, 0);
   assert.equal(judgeNumbers([...say('name on the figure', 'PPG 7.7 mmHg'), ...say('card ladder', ladder)]).length, 1, 'a value the chart does not print still disagrees');
+});
+
+test('cut-off lines are no readings (Portal pressure as a circuit 8, 13 Dec audit)', () => {
+  const ladder = 'PSG 7.6 7.6 mmHg Shunted flow 88 88 % PPG mmHg Shunted share of the blood, % PPG 5 mmHg PPG 5 mmHg PPG 10 mmHg PPG 10 mmHg';
+  const teach = 'the gradient falls from a PPG of 17.5 mmHg without a stent to a portosystemic gradient (PSG) of 7.6 mmHg.';
+  assert.equal(judgeNumbers([...say('card teach', teach), ...say('card ladder', ladder)]).length, 0);
+  assert.equal(judgeNumbers([...say('card teach', 'the PSG is 9.9 mmHg'), ...say('card ladder', ladder)]).length, 1, 'a tile the words do not match still counts');
 });
 
 test('what a mention is called: the words before the number, fillers and tenses left out, units normalised, thousands read', () => {

@@ -469,7 +469,8 @@ export const SHORT_PHONE_TITLES: Readonly<Record<string, string>> = {
   'ncph/path-psvdscore-2': 'When is PSVD only possible, not definite?',
   'pregnancy/scope-2': 'What does the varix look like on propranolol?',
   'varices/primary-2': 'When is band ligation used instead of a beta-blocker?',
-  'ascites/walls-2': 'Why does cirrhosis keep the ascites protein-poor?',
+  'ascites/walls-2': 'Why is congestive ascites protein-rich?',
+  'ascites/walls-3': 'Why does cirrhosis keep the ascites protein-poor?',
   // (Gastric varices' summary on a short phone: the words first under the table's own title, then the four table parts under the tall screen's titles)
   'gastric-varices/summary': 'Gastric varices: each treatment against its own starting point',
   'gastric-varices/summary-2': 'Gastric varices: before treatment, and a TIPS',
