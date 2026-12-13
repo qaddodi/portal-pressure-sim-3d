@@ -1,8 +1,8 @@
-// The audit capture's picture encoder (capture-encode.ts), driven with a stand-in worker: pictures go to the worker once it says it is ready, the page encodes them before that and
+// The audit capture's picture encoder (picture-encode.ts), driven with a stand-in worker: pictures go to the worker once it says it is ready, the page encodes them before that and
 // wherever the browser has no worker, a worker that fails ends its use, and the canvas is copied inside the call (`taken`) before anything can change it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CanvasEncoder, type EncodeWorkerLike, type EncoderDeps } from '../src/ui/debug/audit/capture-encode.ts';
+import { CanvasEncoder, type EncodeWorkerLike, type EncoderDeps } from '../src/ui/capture/picture-encode.ts';
 
 type Msg = { id: number; bitmap: unknown; type: string; quality?: number };
 function fakeWorker(): EncodeWorkerLike & { sent: Msg[]; said(m: object): void; terminated: number } {
@@ -97,4 +97,22 @@ test('a browser that will not copy the canvas gets that picture encoded on the p
   assert.deepEqual([...(await x.bytes)!], [9]);
   assert.equal(w.sent.length, 0);
   assert.deepEqual(e.used, { worker: 0, page: 1 });
+});
+
+test('`settled` ends when the worker says it is ready, at once when it already has, and at once where there is no worker', async () => {
+  const w = fakeWorker(), e = new CanvasEncoder<string>(deps(w));
+  let done = false;
+  const p = e.settled().then(() => { done = true; });
+  await flush();
+  assert.equal(done, false);   // (the worker is still loading)
+  w.said({ ready: true });
+  await p;
+  assert.equal(done, true);
+  await e.settled();   // (already ready)
+  const none = new CanvasEncoder<string>(deps(null));
+  await none.settled();
+  const bad = fakeWorker(), b = new CanvasEncoder<string>(deps(bad));
+  const q = b.settled();
+  bad.said({ ready: false });
+  await q;   // (a worker that cannot encode ends the wait too)
 });

@@ -74,6 +74,22 @@ const has = (node, pred, stop = () => false) => {
   return false;
 };
 
+/** Where a custom property may be written on <html> (rule `root-custom-property`): the looks, the boot, the screen's own numbers, the `?safe=` edges. */
+const ROOT_VAR_HOMES = ['src/looks', 'src/boot', 'src/entry.ts', 'src/ui/debug/safe-edges.ts'];
+const rootMemo = new Map();
+/** The names a file binds to the page's root (`const root = document.documentElement`, `root: HTMLElement = document.documentElement`) and to its style (`const st = document.documentElement.style`). */
+const rootBindings = (text) => {
+  let v = rootMemo.get(text);
+  if (!v) {
+    v = { roots: new Set(), styles: new Set() };
+    for (const m of text.matchAll(/([A-Za-z_$][\w$]*)\s*(?::\s*[\w.<>|]+\s*)?=\s*(?:[\w$]+\.)*documentElement(\.style)?(?![\w$.])/g)) (m[2] ? v.styles : v.roots).add(m[1]);
+    for (const m of text.matchAll(/([A-Za-z_$][\w$]*)\s*=\s*(?:[\w$]+\.)*documentElement\.style(?![\w$])/g)) v.styles.add(m[1]);
+    if (rootMemo.size > 64) rootMemo.clear();
+    rootMemo.set(text, v);
+  }
+  return v;
+};
+
 export const RULES = {
   /** No piece id written by hand (27 Nov: "the flow lens, pressure, flow direction and everything else must know where vessel junctions really are"). The engine cuts a vein into
    *  pieces wherever its junction table puts a take-off, so a
@@ -83,6 +99,25 @@ export const RULES = {
   'piece-id-literal': {
     applies: (p) => !vendored(p),
     visit: (n) => n.type === 'Literal' && typeof n.value === 'string' && NON_HOST_PIECES.has(n.value.split('~')[0]),
+  },
+  /** No custom property written on <html> for anything but the looks and the boot (13 Dec 2026, audit-to-app item 1). A custom property is inherited: one written on the root changes the computed style of
+   *  every element under it (about 1,500 on a slide, 97 to 143 ms a restyle on SwiftShader in the audit), so a value that follows content (a card's height, the view, a talk's note room) goes on the few elements
+   *  that read it (ui/shell/foot-note.ts publishReaderVar, useReaderVars). A hit: `setProperty` on `document.documentElement.style`, on a name bound to the root
+   *  (`const root = document.documentElement`, a parameter that defaults to it) or to its style, for a name that starts with `--` or is not written out. The looks (src/looks), the boot (src/boot, src/entry.ts),
+   *  and the `?safe=` edges are the places that may, and so is one line that says `(the screen's own numbers)` (ui/shell/viewport-watch.ts publishScreenVars: what follows the screen, never content). */
+  'root-custom-property': {
+    applies: (p) => !vendored(p) && !under(p, ...ROOT_VAR_HOMES) && !ROOT_VAR_HOMES.includes(p),
+    visit: (n, text) => {
+      if (n.type !== 'CallExpression') return false;
+      const c = unwrap(n.callee);
+      if (c?.type !== 'MemberExpression' || c.computed || c.property?.name !== 'setProperty') return false;
+      const name = unwrap(n.arguments[0]);
+      if (name?.type === 'Literal' && typeof name.value === 'string' && !name.value.startsWith('--')) return false;
+      const o = unwrap(c.object), { roots, styles } = rootBindings(text), d = dotted(o);
+      const from = text.lastIndexOf('\n', n.start) + 1, to = text.indexOf('\n', n.start);
+      if (text.slice(from, to < 0 ? text.length : to).includes("(the screen's own numbers")) return false;
+      return /(^|\.)documentElement\.style$/.test(d) || (o?.type === 'Identifier' && styles.has(o.name)) || (o?.type === 'MemberExpression' && !o.computed && o.property?.name === 'style' && unwrap(o.object)?.type === 'Identifier' && roots.has(unwrap(o.object).name));
+    },
   },
   /** One clock: requestAnimationFrame / cancelAnimationFrame only in src/clock/frame.ts (draw through clock.hold / clock.invalidate / Ease). */
   'raf-outside-clock': {
@@ -738,6 +773,31 @@ export function cssProblems(text) {
     i++;
   }
   for (const s of stack) out.push({ line: s.line, message: `a '${s.c}' that is never closed` });
+  return out;
+}
+
+/** Rule `root-has` (13 Dec 2026, audit-to-app item 1): no `:has()` anchored on `html`, `body` or `:root`, whether that compound is the selector's subject (`body:has(.x)`) or an ancestor of it
+ *  (`html.thumb-ui:has(.sh-toast) .stage-credit`). The browser then asks the page's root a question after every change anywhere under it, and the whole page restyles (the audit measured 97 to 143 ms a time
+ *  on SwiftShader, 4 to 12 times a slide). Mark the element that matters (a class or a data attribute its component writes) and select on that. Every compound of each selector in a rule's list is looked at
+ *  (a `:has()` written inside `:where()` or `:is()` on the root counts too). Returns [{ line, message }]. */
+export function rootHasHits(text) {
+  const out = [], bare = text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+  const flat = (s) => { let t = s, p; do { p = t; t = t.replace(/\([^()]*\)/g, ''); } while (t !== p); return t; };
+  for (const m of bare.matchAll(/([^{};]+)\{/g)) {
+    const prelude = m[1].trim();
+    if (prelude.startsWith('@') || !prelude.includes(':has(')) continue;
+    const parts = []; let depth = 0, cur = '';
+    for (const ch of prelude) { if (ch === '(' || ch === '[') depth++; else if (ch === ')' || ch === ']') depth--; if (ch === ',' && depth === 0) { parts.push(cur); cur = ''; } else cur += ch; }
+    parts.push(cur);
+    for (const sel of parts) {
+      const compounds = []; let d = 0, from = 0;
+      const t = sel.trim();
+      for (let i = 0; i < t.length; i++) { const ch = t[i]; if (ch === '(' || ch === '[') d++; else if (ch === ')' || ch === ']') d--; else if (d === 0 && /[\s>+~]/.test(ch)) { compounds.push(t.slice(from, i)); from = i + 1; } }
+      compounds.push(t.slice(from));
+      const at = compounds.find((c) => c.includes(':has(') && (/^(html|body)(?![\w-])/.test(flat(c)) || /(^|[^\w-]):root(?![\w-])/.test(flat(c))));
+      if (at) out.push({ line: bare.slice(0, m.index + m[1].length - m[1].trimStart().length).split('\n').length, message: `root-has: \`${t.slice(0, 80)}\` asks the page's root a question after every change under it, and the whole page restyles (mark the element and select on the mark: audit-to-app item 1, 13 Dec 2026)` });
+    }
+  }
   return out;
 }
 

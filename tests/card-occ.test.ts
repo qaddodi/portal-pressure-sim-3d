@@ -9,7 +9,7 @@ const read = (p: string): string => readFileSync(new URL(`../src/ui/${p}`, impor
 test('the shell publishes the docked card\'s height as --card-occ, from the card\'s own observer', () => {
   const shell = read('shell/Shell.tsx');
   assert.match(shell, /useActionRoom\(\(s\) => s\.h\)/);
-  assert.match(shell, /setProperty\('--card-occ', px\(cardH\)\)/);
+  assert.match(shell, /publishReaderVar\('--card-occ', `\$\{Math\.round\(cardH\)\}px`\)/);
 });
 
 test('the note rides above the card by `translate` (it glides with the card), its transition names translate and never bottom, and its rect for the figure\'s names includes the lift', () => {

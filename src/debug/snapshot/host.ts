@@ -34,7 +34,7 @@ import { tallyDraws } from './draw-tally.ts';
 import { readRect, readMetric } from '../../ui/layout-snap.ts';
 import type { LookChoice } from '../../looks/looks.ts';
 import { SnapshotError, isSlide, isMicro, isBody, type AnyTarget, type Facts, type Target } from './types.ts';
-import { traceStart, note, awakeWhy, needContext, afterReal, QUIET_MS, QUIET_HOLD_MS, q, boxKey, staleWalls, labelLevels, labelsMoved, canvasOf, whenTags, pausedForSure,
+import { traceStart, lapsNow, lapsClear, lap, note, awakeWhy, needContext, afterReal, QUIET_MS, QUIET_HOLD_MS, q, boxKey, staleWalls, labelLevels, labelsMoved, canvasOf, whenTags, pausedForSure,
   fastClock, untilReal, asleep, stillNow, sleepReal, noteSlowFrames, setStillCap, offView } from './host-lib.ts';
 import { acceptSlide, modelSlide, finishSlide, movingOf } from './host-slide.ts';
 import { pageKeys, pageFacts } from './host-keys.ts';
@@ -104,6 +104,7 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
     now: () => clock.nowReal(),
     after: afterReal,
     draws: () => lookCapture.draws,
+    laps: lapsNow, lapsClear,
     // (the request's log begins as its first phase does: the talk's own load in `accept` is in it)
     mark: (line) => { if (line === 'reset start') traceStart(); note(`${line} · figure draws ${lookCapture.draws}`); },
 
@@ -250,7 +251,9 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
       if (!isMicro(t)) clock.setDrawing(false);
       await untilReal(r, () => !document.querySelector('.sh-waitcue'), 30000);
       clock.setSkip(clock.scale === 1);   // (the moves that finish in frames, not in clock time, are finished by the quiet wait below, which puts it back)
+      const tStill = clock.nowReal();
       const moving = await stillNow(r, kit);
+      lap('settle.still', tStill);
       note(moving ? `settle: not still: ${moving}` : 'settle: still');
       // (landed directly, what still moves after the short wait is drawn as it stands: the picture is of that moment)
       // (only MOTION is drawn as it stands: a patient that has not arrived, a number not in or a card not up is not, readiness.ts)
@@ -278,11 +281,14 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
       const statik = isSlide(t) && staticLayoutOn();
       settled.delete(r); // again() can reuse the request after a choice.
       if (statik) {
+        const tLay = clock.nowReal();
         const solved = await solveLayoutOnce(r);
+        lap('settle.layout', tLay);
         if (o.stableQuiet && direct && !liveDraw && solved.converged && r.live()) settled.set(r, layoutReading());
       }
       const maxLooks = statik ? 2 : direct ? 4 : 14;
       let before = labelLevels(), moved = 0;
+      const tLooks = clock.nowReal();
       const sleepMs = direct ? DIRECT_SLEEP_MS : SLEEP_WAIT_MS;
       for (let i = 0; i < maxLooks && r.live(); i++) {
         if (staleWalls().length) chromeClaims.reread();
@@ -297,6 +303,7 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
           // THE QUIET BEFORE THE DRAW: everything the scene still eases (the flow's pause, a patient's colours, the reveal) is let run out HERE, with the figure not drawn, so the one draw of
           // the commit is of the landed picture. Before, these ran after the commit with the drawing on: 5 to 12 draws of 0.5 to 1.5 s each in the quiet wait (12 Dec run, varices-burst 7.3 s).
           await asleep(r, sleepMs, isSlide(t));
+          lap('settle.labels', tLooks);
           if (!direct && clock.awake && cel.movingSystems.length && !clock.stats().holds.length) {
             throw new SnapshotError('perpetual-motion', 'settle', `${awakeWhy()}: the figure has a part that never comes to rest, so a still of it is one moment of a loop`);
           }
@@ -304,6 +311,7 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
         }
       }
       settled.delete(r);
+      lap('settle.labels', tLooks);
       const stale = staleWalls().length;
       const said = [stale ? `${stale} painted chip(s) are not in the names' keep-out list` : '', moved ? `${moved} name(s) still changing their opacity` : ''];
       // (landed directly: what could not be confirmed in its few looks is drawn as it stands, and said in the log)

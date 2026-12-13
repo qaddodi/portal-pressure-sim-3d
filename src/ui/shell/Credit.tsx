@@ -110,6 +110,8 @@ export function Credit() {
   const casePhase = useCase((s) => s.phase);
   const view = useShell((s) => s.view);
   const talk = useUi((s) => !!s.deck);
+  // (a note stands at the foot: the credit fades under it, shell.css. The toast's own on/off, read here, so no rule has to look down from the page's root for it)
+  const note = useShell((s) => !!s.toast);
   const slideKey = useUi((s) => `${s.pos.stop}.${s.pos.beat}.${s.page}`);   // (a talk's slide, beat or page: its cards, and so what the credit keeps clear of, change)
   useLayoutEffect(() => {
     const el = ref.current;
@@ -195,5 +197,5 @@ export function Credit() {
     mo?.observe(deck!, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-phase'] });
     return () => { creditClaim.set(null); clock.cancel(timer); clock.cancel(hop); clock.cancel(late); clock.cancel(settle); ro?.disconnect(); mo?.disconnect(); };
   }, [view, talk, slideKey, vp.w, vp.h, vp.safe.bottom, vp.safe.left, vp.safe.top, vp.safe.right, fps, thumb, casePhase]);
-  return <div className="stage-credit" ref={ref} aria-hidden="true">{CREDIT}</div>;
+  return <div className="stage-credit" ref={ref} aria-hidden="true" data-note={note ? '' : undefined}>{CREDIT}</div>;
 }
