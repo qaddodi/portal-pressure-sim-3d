@@ -20,6 +20,7 @@ import { tagged, tracePos, guardPos, staleWrites } from './pos-trace.ts';
 import { staticApplyOn } from './static/apply-pos.ts';
 import { MOVING_TOOLS, edgeStopOf } from './targets.ts';
 import { gateNow } from '../../ui/cards/arrival-timing.ts';
+import { bakedResultsById } from '../../ui/charts/baked/store.ts';
 import { lapseViewNow, setLapseView, showLapseView } from '../../decks/hp/lapse-view.ts';
 import { useLapse } from '../../decks/hp/lapse.ts';
 import { SnapshotError, type SlideTarget, type Ticket } from './types.ts';
@@ -98,13 +99,23 @@ export async function modelSlide(t: SlideTarget, r: Req): Promise<void> {
     // (the log says when the talk's first card is in and when the start's cover is gone: what the open waited on)
     // (and what holds the cards while they wait, each time it changes, and whether a give-up let them in: cards/arrival-gate.ts; iPhone captures 05980cbe had 8 s here with nothing said)
     const openedAt = clock.nowReal();
-    let cardAt = false, coverAt = false, waitAt = false, heldWas = '';
+    let cardAt = false, coverAt = false, waitAt = false, numbersSaid = false, heldWas = '';
     await untilReal(r, () => {
       const card = talkId() === deck.id && !!document.querySelector('.dk-card[data-phase="in"]'), cover = document.documentElement.classList.contains('pz-covered');
       // (what a card that is not in yet is waiting on, once each: its own gate (a height, fonts, its content) was 8 s on a phone for one talk's first card, 12 Dec)
       if (!card && !waitAt && document.querySelector('.dk-card[data-phase="wait"]')) { waitAt = true; note(`talk: a card is waiting (fonts ${document.fonts?.status ?? 'n/a'})`); }
       const g0 = gateNow(), gate = g0 && g0.at >= openedAt ? g0 : null;   // (not a gate the last talk left)
-      if (!card && gate && gate.held !== heldWas) { heldWas = gate.held; note(`talk: cards held by ${gate.held} (fonts ${document.fonts?.status ?? 'n/a'})`); }
+      if (!card && gate && gate.held !== heldWas) {
+        heldWas = gate.held;
+        note(`talk: cards held by ${gate.held} (fonts ${document.fonts?.status ?? 'n/a'})`);
+        // (a branch build bakes a deck's states only while its budget lasts and leaves the rest to the next build, bake-budget.mjs;
+        //  an unbaked deck's states are worked out on this device: 8 s and more on a phone for one slide, 13 Dec captures of 05980cbe, charts_left 40)
+        if (gate.held.includes('numbers') && !numbersSaid) {
+          numbersSaid = true;
+          const how = bakedResultsById(deck.id) ? 'baked' : 'NOT baked in this build, so its states are worked out live on this device (build-info charts_left; main bakes every deck)';
+          note(`talk: ${deck.id} is ${how}`);
+        }
+      }
       if (card && !cardAt) { cardAt = true; note(gate?.net ? `talk: a card is in, let in by a give-up past ${gate.net}` : 'talk: a card is in'); }
       if (!cover && !coverAt) { coverAt = true; note('talk: the start cover is gone'); }
       return talkUp(deck.id) && !cover;
