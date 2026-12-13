@@ -1,11 +1,12 @@
 // The wrap design of the Lecture notes (owner, 13 Dec 2026: he picked direction A, Wrap: the figure's edge melts into the paper with no box, and the words run down its right, each line stopping
-// where the figure does; docs/approved/notes-wrap.md). Judged in node: the alpha and the outline over synthetic pictures (figures/wrap.ts), the SVG that carries them (figures/svg.ts), the
+// where the figure does; then "didn't wrap shit ... Has to be like a magazine": every block with a figure wraps, however long;
+// docs/approved/notes-wrap.md). Judged in node: the alpha and the outline over synthetic pictures (figures/wrap.ts), the SVG that carries them (figures/svg.ts), the
 // geometry on Letter, A4 and the iPhone print dialog's sheet (notes-wrap.ts), and the sheets built from a stand-in of the notes tab's document (notes-pages.ts paginate).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ROWS, figureAlpha, nameRects, parseColour, parseWrapAttr, wrapAttr, wrapRows } from '../src/ui/deck/figures/wrap.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
-import { AIR_MM, CHART_MM, FIG_SHARE, FIT_MM, MIN_TEXT_MM, plateFor, plateOf, roomOf } from '../src/ui/deck/notes-wrap.ts';
+import { AIR_MM, KEY_MM, MAX_TEXT_MM, MIN_FIG_SHARE, MIN_TEXT_MM, TEXT_MM, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
 import { paginate, sheetBox } from '../src/ui/deck/notes-pages.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 import { Doc, El, all, block, el } from './notes-wrap-dom.ts';
@@ -108,20 +109,23 @@ const hexagon = Array.from({ length: ROWS }, (_, r) => Math.round((0.55 + 0.38 *
 const PROFILES: [string, number[]][] = [['even', Array.from({ length: ROWS }, () => 0.9)], ['hexagon', hexagon], ['spike', Array.from({ length: ROWS }, (_, r) => (r === 20 ? 1 : 0.6))],
   ['full', Array.from({ length: ROWS }, () => 1)]];
 
-test('on every paper the figure leaves its chart beside it and the words never get narrower than a line, whatever the outline and the shape', () => {
+test('on every paper the figure leaves a measure of words beside it, never narrower than a line or longer than a journal\'s, and no line meets the figure, whatever the outline and the shape', () => {
   for (const [name, box] of BOXES) {
     const room = roomOf(box);
-    for (const aspect of [0.85, 1.25, 1.9]) for (const [pn, rows] of PROFILES) {
-      const g = plateOf(rows, aspect, room.w, room.h), tag = `${name} ${aspect} ${pn}`;
-      assert.ok(g.figW + CHART_MM + 2 * AIR_MM <= room.w + 1e-6, `${tag}: the chart stands beside the figure (${g.figW.toFixed(1)} + ${CHART_MM} of ${room.w})`);
-      assert.ok(g.figH <= FIG_SHARE * room.h + 1e-6 || g.figW === 40, `${tag}: no taller than its share of the sheet`);
+    for (const aspect of [0.85, 1.25, 1.9]) for (const [pn, rows] of PROFILES) for (const key of [false, true]) {
+      const g = plateOf(rows, aspect, room.w, figShare(room.h), key), tag = `${name} ${aspect} ${pn}${key ? ' key' : ''}`;
+      assert.ok(g.figW + TEXT_MM + AIR_MM <= room.w + 1e-6, `${tag}: a measure beside the figure (${g.figW.toFixed(1)} of ${room.w})`);
+      assert.ok(g.figH <= figShare(room.h) + 1e-6, `${tag}: no taller than its share of the sheet`);
       assert.ok(Math.abs(g.figW / g.figH - aspect) < 1e-9, `${tag}: its own shape`);
-      assert.ok(Math.abs(g.steps.reduce((a, s) => a + s.h, 0) - g.figH) < 1e-6, `${tag}: the floats cover the figure's height, no more`);
-      for (const s of g.steps) assert.ok(room.w - s.w >= MIN_TEXT_MM - 1e-6, `${tag}: a line is ${room.w - s.w} mm`);
-      // (no line meets the figure: where the outline is, the float is as wide as the figure is there, plus the air, unless the line would be too narrow)
+      assert.ok(Math.abs(g.steps.reduce((a, s) => a + s.h, 0) - g.figH - (key ? KEY_MM : 0)) < 1e-6, `${tag}: the floats cover the figure (and its key), no more`);
+      for (const s of g.steps) {
+        assert.ok(room.w - s.w >= MIN_TEXT_MM - 1e-6, `${tag}: a line is ${room.w - s.w} mm`);
+        assert.ok(room.w - s.w <= MAX_TEXT_MM + 1e-6, `${tag}: a line is ${room.w - s.w} mm, past the measure`);
+      }
       let y = 0;
       for (const s of g.steps) {
-        const r0 = Math.floor((y / g.figH) * ROWS), r1 = Math.min(ROWS - 1, Math.ceil(((y + s.h) / g.figH) * ROWS) - 1);
+        if (y >= g.figH - 1e-9) break;
+        const r0 = Math.floor((y / g.figH) * ROWS), r1 = Math.min(ROWS - 1, Math.ceil((Math.min(g.figH, y + s.h) / g.figH) * ROWS) - 1);
         const need = Math.min(room.w - MIN_TEXT_MM, Math.max(...rows.slice(r0, r1 + 1)) * g.figW + AIR_MM);
         assert.ok(s.w + 0.5 + 1e-6 >= need, `${tag}: at ${y.toFixed(1)} mm the float is ${s.w}, the figure ends at ${need.toFixed(1)}`);
         y += s.h;
@@ -132,7 +136,7 @@ test('on every paper the figure leaves its chart beside it and the words never g
 
 test('the hexagon is followed: its lines start at different places down the figure, widest at the middle; a flat outline is one step', () => {
   const room = roomOf(sheetBox('letter', false));
-  const hex = plateOf(hexagon, 1.0, room.w, room.h), flat = plateOf(PROFILES[0]![1], 1.0, room.w, room.h);
+  const hex = plateOf(hexagon, 1.0, room.w, figShare(room.h)), flat = plateOf(PROFILES[0]![1], 1.0, room.w, figShare(room.h));
   assert.ok(hex.steps.length >= 6, `${hex.steps.length} steps`);
   const widest = Math.max(...hex.steps.map((s) => s.w)), mid = hex.steps[Math.floor(hex.steps.length / 2)]!;
   assert.ok(mid.w >= widest - 3, 'widest at the middle');
@@ -143,33 +147,49 @@ test('the hexagon is followed: its lines start at different places down the figu
 // ---- the plate of a block, and the sheets ----
 const letter = roomOf(sheetBox('letter', false));
 const asEl = (e: El): HTMLElement => e as unknown as HTMLElement;
+const dropEl = (e: HTMLElement): void => (e as unknown as El).remove();
 
-test('a block with a wrap figure becomes a plate: the title across, the figure at the left, the words down its right in the mock\'s order, the chart and what is on screen under them', () => {
-  const d = new Doc(), sec = block(d, { fig: {} });
-  const plate = plateFor(asEl(sec.cloneNode(true)), letter) as unknown as El;
-  assert.ok(plate.classList.contains('plate') && plate.classList.contains('slide'));
-  const [head, body] = plate.children as [El, El];
-  assert.deepEqual(head.children.map((c) => c.className || c.tagName), ['kick', 'h2']);
-  assert.equal(body.className, 'plate-body');
-  assert.match(body.vars['--fw']!, /mm$/); assert.match(body.vars['--fh']!, /mm$/);
-  const [fig, text] = body.children as [El, El];
-  assert.ok(fig.classList.contains('fig'));
-  const kinds = text.children.map((c) => c.className.split(' ')[0]);
+test('a block with a wrap figure is a story: its plate has the title across, the figure at the left and the key line beside it after the floats; the rest waits for the columns', () => {
+  const d = new Doc(), sec = block(d, { fig: {}, say: 6 });
+  const s = storyOf(asEl(sec.cloneNode(true)))!;
+  assert.ok(s, 'a story');
+  assert.equal(s.paras.length, 1);
+  assert.deepEqual(s.after.map((e) => e.className.split(' ')[0]), ['screen', 'pic', 'src'], 'what is on screen, the chart and the sources go on under the plate');
+  assert.equal(s.asks.length, 1);
+  const { plate, head, body, text } = plateEls(s, plateOf(s.rows, s.aspect, letter.w, figShare(letter.h), s.key)) as unknown as Record<string, El>;
+  assert.ok(plate!.classList.contains('plate') && plate!.classList.contains('slide'));
+  assert.deepEqual(head!.children.map((c) => c.className || c.tagName), ['kick', 'h2']);
+  assert.match(body!.vars['--fw']!, /mm$/); assert.match(body!.vars['--fh']!, /mm$/);
+  assert.ok(body!.children[0]!.classList.contains('fig'));
+  const kinds = text!.children.map((c) => c.className.split(' ')[0]);
   const sp = kinds.filter((k) => k === 'plate-sp').length;
   assert.ok(sp >= 1 && kinds.slice(0, sp).every((k) => k === 'plate-sp'), 'the floats come first, so every line meets them');
-  assert.deepEqual(kinds.slice(sp), ['line-say', 'say', 'ask', 'plate-aside', 'src']);
-  assert.deepEqual(text.children.find((c) => c.className === 'plate-aside')!.children.map((c) => c.className.split(' ')[0]), ['screen', 'pic']);
-  for (const s of text.children.filter((c) => c.className === 'plate-sp')) assert.ok(Number.parseFloat(s.vars.width!) >= 0 && Number.parseFloat(s.vars.height!) > 0);
-  // (nothing is said twice or lost: every word of the block is in the plate once)
-  assert.equal(all(plate).filter((e) => e.classList.contains('say')).length, 1);
-  assert.equal(all(plate).filter((e) => e.classList.contains('screen')).length, 1);
+  assert.deepEqual(kinds.slice(sp), ['line-say']);
 });
 
-test('no plate for a block with no figure, one whose figure has no outline, or a slide of many pictures', () => {
+test('the words beside the figure are filled sentence by sentence while they fit, then whole questions, the case, the chart; the rest goes on in order, the broken paragraph first and marked as going on', () => {
+  const d = new Doc(), s = storyOf(asEl(block(d, { fig: {}, say: 9 })))!;
+  const text = asEl(el(d, 'div', 'plate-text'));
+  // (room for the key line and four sentences)
+  const sentencesIn = (e: El): number => all(e).filter((x) => x.tagName === 'p').reduce((a, p) => a + (p.text ? p.text.split(/(?<=[.?!])\s+/).length : 0), 0);
+  const rest = fill(s, text, () => sentencesIn(text as unknown as El) > 4, dropEl) as unknown as El[];
+  assert.equal(sentencesIn(text as unknown as El), 4, 'four sentences beside the figure');
+  assert.deepEqual(rest.map((e) => e.className), ['say cont', 'ask', 'screen', 'pic', 'src']);
+  assert.equal(sentencesIn(rest[0]!), 5, 'and the other five under it');
+  const roomy = asEl(el(d, 'div', 'plate-text'));
+  const all9 = fill(s, roomy, () => false, dropEl) as unknown as El[];
+  assert.deepEqual(all9, [], 'with room, the whole block stands beside the figure');
+  assert.deepEqual((roomy as unknown as El).children.map((e) => e.className.split(' ')[0]), ['say', 'ask', 'screen', 'pic', 'src'], 'in its order');
+  // (room for the background, the question and the case, not the chart: the chart and the sources after it go on under the plate, never the sources before the chart)
+  const some = asEl(el(d, 'div', 'plate-text'));
+  const left = fill(s, some, () => all(some as unknown as El).some((e) => e.classList.contains('pic')), dropEl) as unknown as El[];
+  assert.deepEqual(left.map((e) => e.className.split(' ')[0]), ['pic', 'src']);
+});
+
+test('no story for a block with no figure, or one whose figure has no outline', () => {
   const d = new Doc();
-  assert.equal(plateFor(asEl(block(d)), letter), null);
-  assert.equal(plateFor(asEl(block(d, { fig: { rows: '' } })), letter), null);
-  assert.equal(plateFor(asEl(block(d, { fig: {}, pics: 6 })), letter), null);
+  assert.equal(storyOf(asEl(block(d))), null);
+  assert.equal(storyOf(asEl(block(d, { fig: { rows: '' } }))), null);
 });
 
 function notes(d: Doc, blocks: El[]): El {
@@ -179,46 +199,79 @@ function notes(d: Doc, blocks: El[]): El {
   return full;
 }
 const sheetsOf = (full: El): El[] => full.children[0]!.children;
-const colsOf = (s: El): El => s.children.find((c) => c.className === 'cols')!;
+const regionsOf = (s: El): El[] => s.children.filter((c) => c.className === 'cols');
 const bandsOf = (s: El): El[] => s.children.filter((c) => c.classList.contains('band'));
+const sentenceCount = (e: El): number => all(e).filter((x) => x.tagName === 'p' && !x.children.length && /Sentence number/.test(x.text)).reduce((a, p) => a + p.text.split(/(?<=[.?!])\s+/).length, 0);
 
-test('each plate goes across the head of a sheet, the blocks after it fill the columns under it, and nothing runs over, on Letter, A4 and the iPhone dialog', () => {
+test('every block with a figure wraps, however long, on Letter, A4 and the iPhone dialog: its plate across the sheet, the rest in the columns under it; nothing runs over and nothing is lost', () => {
   for (const [name, box] of BOXES) {
     const d = new Doc();
-    const full = notes(d, [block(d, { fig: {}, say: 6 }), block(d, { say: 3 }), block(d, { fig: {}, say: 5 }), block(d, { fig: {}, say: 4 }), block(d, { say: 8 }), block(d, { say: 2 })]);
+    const says = [6, 3, 40, 5, 90, 8, 2];
+    const figs = [true, false, true, true, true, false, false];
+    const full = notes(d, says.map((n, i) => block(d, { say: n, ...(figs[i] ? { fig: {} } : {}) })));
     const n = paginate(d as unknown as Document, asEl(full), { box, head: 'Talk', label: 'Lecture notes' });
     const sheets = sheetsOf(full);
     assert.equal(sheets.length, n);
     const plates = sheets.flatMap((s) => bandsOf(s).filter((b) => b.classList.contains('plate-band')));
-    assert.equal(plates.length, 3, `${name}: the three figure blocks are plates`);
-    for (const b of plates) assert.ok(b.children[0]!.classList.contains('plate'), `${name}: a plate band holds the plate`);
-    sheets.forEach((s, i) => {
-      for (const c of colsOf(s).children) assert.ok(c.scrollHeight <= c.clientHeight, `${name}: sheet ${i + 1} column holds ${c.scrollHeight} of ${c.clientHeight}`);
-      assert.ok(colsOf(s).clientHeight * 25.4 / 96 >= FIT_MM - 1e-6 || !colsOf(s).children.some((c) => c.children.length), `${name}: a plate never runs off its sheet`);
-      assert.equal(s.lastElementChild!.className, 'sheet-foot');
-    });
-    // (the plain block after the first plate sits in the columns of that plate's sheet; no plate's figure is in a column)
-    const firstPlate = sheets.find((s) => bandsOf(s).some((b) => b.classList.contains('plate-band')))!;
-    assert.ok(colsOf(firstPlate).children.some((c) => c.children.length), `${name}: the next block fills the columns under the plate`);
-    for (const s of sheets) for (const c of colsOf(s).children) assert.equal(all(c).filter((e) => e.classList.contains('fig')).length, 0, `${name}: a plate's figure is never in a column`);
-    // (every block is printed once)
-    assert.equal(all(full).filter((e) => e.tagName === 'h2').length, 6, `${name}: six blocks, each title once`);
+    assert.equal(plates.length, 4, `${name}: the four figure blocks are plates, the 40- and 90-sentence ones too`);
+    for (const s of sheets) for (const r of regionsOf(s)) for (const c of r.children) {
+      assert.ok(c.scrollHeight <= c.clientHeight + 0.5, `${name}: a column holds ${c.scrollHeight} of ${c.clientHeight}`);
+      assert.equal(all(c).filter((e) => e.classList.contains('fig')).length, 0, `${name}: a figure is never in a column`);
+    }
+    sheets.forEach((s) => assert.equal(s.lastElementChild!.className, 'sheet-foot'));
+    assert.equal(all(full).filter((e) => e.tagName === 'h2').length, 7, `${name}: seven blocks, each title once`);
+    assert.equal(sentenceCount(full), says.reduce((a, b) => a + b, 0), `${name}: every sentence of the background printed once`);
+    assert.equal(all(full).filter((e) => e.classList.contains('screen')).length, 7, `${name}: what is on screen, once a block`);
   }
 });
 
-test('a plate that fits no sheet is printed in the columns as before, with its figure, and nothing is lost', () => {
+test('a plate under a sheet\'s columns closes them balanced: the region above it is set to a height and its two columns end level', () => {
   const d = new Doc();
-  const full = notes(d, [block(d, { fig: {}, say: 90 }), block(d, { fig: {}, say: 3 })]);
+  const full = notes(d, [block(d, { say: 1 }), block(d, { fig: {}, say: 3 })]);
   paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
-  const sheets = sheetsOf(full), plates = sheets.flatMap((s) => bandsOf(s).filter((b) => b.classList.contains('plate-band')));
-  assert.equal(plates.length, 1, 'only the short one is a plate');
-  const inCols = sheets.flatMap((s) => colsOf(s).children.flatMap(all));
-  assert.equal(inCols.filter((e) => e.classList.contains('fig')).length, 1, 'the tall one keeps its figure in a column');
-  assert.ok(inCols.filter((e) => e.classList.contains('say')).length >= 1);
-  for (const s of sheets) for (const c of colsOf(s).children) assert.ok(c.scrollHeight <= c.clientHeight + 1e-6 || c.children.length === 1, 'no column runs over (a lone unit taller than a column stands alone, as always)');
+  const first = sheetsOf(full)[0]!;
+  const kinds = first.children.map((c) => c.className);
+  const at = kinds.indexOf('band plate-band');
+  assert.ok(at > 0 && kinds[at - 1] === 'cols' && kinds[at + 1] === 'cols', `the plate stands between two regions of columns on page 1: ${kinds.join(', ')}`);
+  const above = first.children[at - 1]!;
+  assert.match(above.vars.height ?? '', /mm$/, 'the region above is set to its balanced height');
+  const [a, b] = above.children.map((c) => c.scrollHeight) as [number, number];
+  assert.ok(Math.max(a, b) <= above.clientHeight + 0.5, 'both columns fit it');
+  assert.ok(above.clientHeight - Math.max(a, b) < 0.5 * 96 / 25.4 + 1e-6, 'and it is no taller than the taller column needs, to half a millimetre');
 });
 
-test('the cover still opens page 1, and a plate may go under it when the columns keep their room', () => {
+test('a figure is made smaller, never under its least share, when that keeps its whole block on the sheet; one that cannot be kept keeps its full size', () => {
+  const box = sheetBox('letter', true), room = roomOf(box);
+  const want = Math.min(figShare(room.h), (room.w - TEXT_MM - AIR_MM) / 1.25), fullW = want * 1.25;
+  const lay = (picH: number) => {
+    const d = new Doc(), full = notes(d, [block(d, { fig: {}, say: 1, picH })]);
+    full.children.shift();   // (no cover: the plate opens a sheet of its own)
+    paginate(d as unknown as Document, asEl(full), { box });
+    const sheets = sheetsOf(full), body = all(full).find((e) => e.className === 'plate-body')!;
+    const onPlateSheet = all(sheets.find((s) => all(s).includes(body))!).some((e) => e.classList.contains('pic'));
+    return { figW: Number.parseFloat(body.vars['--fw']!), onPlateSheet };
+  };
+  const roomy = lay(190);
+  assert.ok(Math.abs(roomy.figW - fullW) < 0.1 && roomy.onPlateSheet, 'with room, the full figure and the chart under it');
+  const tight = lay(600);
+  assert.ok(tight.figW < fullW - 1 && tight.figW >= MIN_FIG_SHARE * fullW - 0.01, `a smaller figure (${tight.figW.toFixed(1)} of ${fullW.toFixed(1)} mm) keeps the chart on its sheet`);
+  assert.ok(tight.onPlateSheet);
+  const never = lay(860);
+  assert.ok(Math.abs(never.figW - fullW) < 0.1 && !never.onPlateSheet, 'a chart no size can keep: the full figure, the chart on the next sheet');
+});
+
+test('a question never breaks from its answer between columns', () => {
+  for (const [name, box] of BOXES) {
+    const d = new Doc();
+    const full = notes(d, [3, 40, 12, 7, 25].map((n, i) => block(d, { say: n, ...(i % 2 ? {} : { fig: {} }) })));
+    paginate(d as unknown as Document, asEl(full), { box });
+    const asks = all(full).filter((e) => e.classList.contains('ask'));
+    assert.equal(asks.length, 5, `${name}: five questions`);
+    for (const a of asks) assert.deepEqual(a.children.map((c) => c.className), ['lbl', 'q', 'a'], `${name}: label, question and answer together`);
+  }
+});
+
+test('the cover still opens page 1, and a plate goes under it', () => {
   const d = new Doc(), full = notes(d, [block(d, { fig: {}, say: 3 })]);
   paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false) });
   const first = sheetsOf(full)[0]!;
@@ -226,16 +279,18 @@ test('the cover still opens page 1, and a plate may go under it when the columns
 });
 
 // ---- the page's rules, and the markup of a real talk ----
-test('the print rules of a plate: floats, not shape-outside (Safari ignores it in print); the figure behind the words; no box round a figure', async () => {
+test('the print rules of a plate: floats, not shape-outside (Safari ignores it in print); the figure behind the words; no box round a figure; the words hyphenated', async () => {
   const { CSS } = await import('../src/ui/deck/handout.ts');
   assert.match(CSS, /\.full\.paged \.plate-sp \{ float: left; clear: left; \}/, 'one float a band of the figure\'s height');
   assert.doesNotMatch(CSS, /shape-outside/, 'Safari prints no shape-outside, so the lines are laid against the outline the notes\' own way');
   assert.match(CSS, /\.full\.paged \.plate \.fig \{ position: absolute; z-index: -1; left: 0; top: 0; width: var\(--fw\)/, 'the figure stands out of the flow, behind the words');
-  assert.match(CSS, /\.full\.paged \.plate-body \{ position: relative; z-index: 0; min-height: var\(--fh\)/, 'its own stacking room, as tall as the figure');
-  assert.match(CSS, new RegExp(`\\.full\\.paged \\.plate-aside \\{ margin-left: auto; width: ${CHART_MM}mm; \\}`), 'the chart keeps the width it always printed');
+  assert.match(CSS, /\.full\.paged \.plate-body \{ position: relative; z-index: 0; display: flow-root; min-height: var\(--fh\)/, 'its own stacking room, as tall as the figure, holding its floats');
+  assert.match(CSS, /hyphens: auto/);
   const pic = /\.fig \.fig-pic \{([^}]*)\}/.exec(CSS)![1]!;
   assert.doesNotMatch(pic, /border-radius|background|border|box-shadow/, 'the figure has no box: its edge is the mask\'s');
   assert.doesNotMatch(CSS, /\.fig-pic \{[^}]*border-radius/);
+  // (the plate's rules come after the paper's, so its type is not overridden by a rule of the same weight)
+  assert.ok(CSS.lastIndexOf('.full.paged .plate-text .say {') > CSS.lastIndexOf('.full.paged .slide .say {'), 'the plate\'s rules follow the paper\'s');
 });
 
 test('over every talk, a block whose figure was drawn prints it where the plate looks for it: the first thing in the figure, in the top, with its outline', async () => {

@@ -75,7 +75,7 @@ block of every talk: its top, the order, each patient once).
 - In the mock the strip and the stations line were taken out of the page afterwards; in the build the ladder card does not draw them on paper.
 
 ## Update, 13 Dec 2026
-A block with a figure is laid out as a plate across both columns, the figure melted into the paper and the words round it (`notes-wrap.md`); the two columns below hold every other block as above.
+A block with a figure opens with a plate across both columns, the figure melted into the paper and the words round it, and goes on in the two columns under it (`notes-wrap.md`); every other block is laid as above.
 
 ## Not built
 

@@ -1,30 +1,43 @@
-// The wrap layout of a block with a figure in the Lecture notes (owner, 13 Dec 2026: he picked direction A, Wrap, of /mnt/project-files/notes-design-13dec/; docs/approved/notes-wrap.md).
-// The figure's edge melts into the paper (no box: figures/wrap.ts), and the block's words run down its right, each line stopping where the figure does, like a magazine page. Safari
-// ignores `shape-outside` when it prints, so the lines are laid against the outline the notes' own way: a stack of left floats, one per band of the figure's height, each as wide as the
-// figure is there (the two-column sheets are laid out by the notes tab for the same reason, notes-pages.ts). Plain floats print the same in Safari, Chrome and a saved PDF.
+// The wrap layout of a block with a figure in the Lecture notes (owner, 13 Dec 2026: he picked direction A, Wrap, of /mnt/project-files/notes-design-13dec/; then, on the first build's print
+// from his iPhone: "didn't wrap shit ... the fade should be more spread out ... Has to be like a magazine ... Science mag is a good example"; docs/approved/notes-wrap.md).
 //
-// A block like this is a plate: it spans both columns, at the head of a sheet (or under another plate or the cover), and the blocks after it fill the columns under it. A plate too tall for a
-// sheet does not wrap: its block prints in a column as before, with the same melted figure. Geometry here is pure and judged in node
-// (tests/notes-wrap.test.ts); the DOM it builds is judged with the stand-in document of tests/notes-pages.test.ts.
+// A block with a figure opens like a feature page in a journal: its kicker and title across the page, then the figure at the left, melted into the paper (no box: figures/wrap.ts), with the block's
+// key line and its background set down the figure's right, each line stopping where the figure does. Safari ignores `shape-outside` when it prints, so the lines are laid against the outline the
+// notes' own way: a stack of left floats, one per band of the figure's height, each as wide as the figure is there. Plain floats print the same in Safari, Chrome and a saved PDF.
+//
+// The plate is never more than the figure's height: it holds the words that fit beside the figure (the key line, then the background sentence by sentence, then whole questions), and the rest of the
+// block (more background, the questions left, what is on screen, the chart, the sources) goes on in the two columns right under it. So every block with a figure wraps, on every sheet, whatever its
+// length. (The first build made the whole block the plate and printed it in the columns when it did not fit a sheet whole; on the iPhone print dialog's sheet almost no block did, so nothing wrapped.)
+// The words are filled by measuring in the tab (notes-pages.ts); the geometry and the markup are here, pure, and judged in node (tests/notes-wrap.test.ts).
 import { parseWrapAttr } from './figures/wrap.ts';
 
-/** A printed chart's width, mm (a column; docs/approved/notes-pdf-layout.md): charts are not shrunk, so the figure leaves this much beside it, at the right. */
-export const CHART_MM = 82;
-/** The air between the figure's outline and a line of words, and between the figure and the chart, mm. */
-export const AIR_MM = 3.5;
-/** The height of one band of the outline, mm: a line of words (3.5 to 5 mm) meets two or three bands and keeps clear of the widest. */
+/** The air between the figure's outline and a line of words, mm. */
+export const AIR_MM = 4;
+/** The height of one band of the outline, mm: a line of words (3.6 to 5 mm) meets two or three bands and keeps clear of the widest. */
 export const BAND_MM = 1.5;
-/** The nearest a line of words comes to the page's left edge beside the figure, mm: a line is never longer than the page's width less this. */
-export const MIN_INDENT_MM = 50;
-/** The narrowest a line of words may get beside the figure, mm. */
-export const MIN_TEXT_MM = 52;
-/** The longest a line of words may be below the figure, mm (about 80 characters at 8.3 pt). */
-export const MEASURE_MM = 132;
+/** The nearest a line of words comes to the page's left edge beside the figure, mm (where the figure is narrow, the words run in over it, as in the mock). */
+export const MIN_INDENT_MM = 46;
+/** The longest a line of words may get beside the figure, mm (about 80 characters at 8.6 pt): where the figure is narrow the words come in over it, but never past this measure. */
+export const MAX_TEXT_MM = 112;
+/** The narrowest a line of words may get beside the figure, mm (about 40 characters at 8.6 pt). */
+export const MIN_TEXT_MM = 56;
+/** The measure the figure leaves beside it where it is widest, mm: it is never made wider than the page less this. */
+export const TEXT_MM = 64;
 /** The tallest the figure is made, as a share of the sheet's room. */
-export const FIG_SHARE = 0.4;
+export const FIG_SHARE = 0.44;
+/** The smallest a figure is made, as a share of the height it would have on a sheet of its own: a plate goes under what a sheet already holds only when its figure can be this large, and a
+ *  figure is made smaller than the room allows, down to this, only when that keeps its whole block on the sheet (13 Dec: at 0.72 the iPhone dialog's sheet still sent most blocks' case and
+ *  chart to the head of the next sheet). */
+export const MIN_FIG_SHARE = 0.6;
+/** The sizes tried between the largest and MIN_FIG_SHARE, as shares of the largest. */
+export const FIG_STEPS = [0.92, 0.84, 0.76, 0.68] as const;
 /** The room under the figure for its lens key, mm. */
 export const KEY_MM = 6.5;
-/** A plate goes on a sheet only when it fits whole: the columns under the bands keep at least this much room, mm. */
+/** The widest a lens key is, mm (its name, the two ends and the bar at 7 pt): the words keep clear of it under the figure. */
+export const KEY_W_MM = 74;
+/** The air above a plate's body (under its title) and under it (over the columns that go on), mm: handout.ts sets them, the plate's room counts them. */
+export const PLATE_GAP_MM = 6.2;
+/** A plate goes on a sheet only when the columns under it keep at least this much room, mm. */
 export const FIT_MM = 1;
 /** The sheet's own head and foot, mm (the running head from page 2, the copyright line): the room a plate has is the sheet's height less the margins and these. */
 export const FURNITURE_MM = 19;
@@ -33,26 +46,31 @@ export interface Step { /** mm of height */ h: number; /** mm of left clearance 
 export interface Plate {
   /** the figure's width and height, mm */
   figW: number; figH: number;
-  /** the stack of floats: from the top, each `h` tall and `w` wide, equal neighbours joined */
+  /** the stack of floats: from the top, each `h` tall and `w` wide, equal neighbours joined; the last covers the lens key when there is one */
   steps: Step[];
 }
 
+/** The height a figure is given on a sheet with `room` mm of height: its share of it. */
+export const figShare = (room: number): number => FIG_SHARE * room;
+
 /**
- * The plate of a figure with this outline (`rows`, as a fraction of its width down its height) and this shape (`aspect`, width over height) on a page `w` mm wide with `room` mm of height:
- * the figure as wide as it can be with a chart beside it, and no taller than its share of the sheet; then, for each band down it, how far from the left a line of words may start.
+ * The plate of a figure with this outline (`rows`, as a fraction of its width down its height) and this shape (`aspect`, width over height) on a page `w` mm wide, with at most `figH` mm of height
+ * for the figure: the figure as large as it can be with a measure of words beside it; then, for each band down it, how far from the left a line of words may start.
  */
-export function plateOf(rows: readonly number[], aspect: number, w: number, room: number): Plate {
-  const figW = Math.max(40, Math.min(w - CHART_MM - 2 * AIR_MM, FIG_SHARE * room * aspect));
+export function plateOf(rows: readonly number[], aspect: number, w: number, maxH: number, key = false): Plate {
+  const figW = Math.max(30, Math.min(w - TEXT_MM - AIR_MM, maxH * aspect));
   const figH = figW / aspect, n = Math.max(1, Math.ceil(figH / BAND_MM - 1e-9)), steps: Step[] = [];
-  const floor = Math.min(MIN_INDENT_MM, w - MIN_TEXT_MM);
+  const floor = Math.min(Math.max(MIN_INDENT_MM, w - MAX_TEXT_MM), w - MIN_TEXT_MM), cap = w - MIN_TEXT_MM;
+  const push = (h: number, w1: number): void => { const last = steps.at(-1); if (last && last.w === w1) last.h += h; else steps.push({ h, w: w1 }); };
   for (let b = 0; b < n; b++) {
     const y0 = b * BAND_MM, y1 = Math.min(figH, (b + 1) * BAND_MM);
     const r0 = Math.min(rows.length - 1, Math.floor((y0 / figH) * rows.length)), r1 = Math.min(rows.length - 1, Math.max(r0, Math.ceil((y1 / figH) * rows.length) - 1));
     // (the widest of the band's rows and the row each side of them: a line is taller than a band, and an outline's thin spike, a name standing out, is never cut across)
     const ext = Math.max(...rows.slice(Math.max(0, r0 - 1), r1 + 2));
-    const w1 = Math.round(Math.min(w - MIN_TEXT_MM, Math.max(floor, ext > 0 ? ext * figW + AIR_MM : 0)) * 2) / 2, h = y1 - y0, last = steps.at(-1);
-    if (last && last.w === w1) last.h += h; else steps.push({ h, w: w1 });
+    push(y1 - y0, Math.round(Math.min(cap, Math.max(floor, ext > 0 ? ext * figW + AIR_MM : 0)) * 2) / 2);
   }
+  // (the lens key under the figure: the words keep clear of it too, as wide as the key is or the figure's foot, whichever is wider)
+  if (key) push(KEY_MM, Math.round(Math.min(cap, Math.max(steps.at(-1)!.w, Math.min(figW, KEY_W_MM) + AIR_MM)) * 2) / 2);
   return { figW, figH, steps };
 }
 
@@ -64,6 +82,7 @@ const kids = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElemen
 const has = (e: Element, cls: string): boolean => e.classList.contains(cls);
 const first = (es: HTMLElement[], cls: string): HTMLElement | undefined => es.find((e) => has(e, cls));
 const make = (from: Element, tag: string, cls: string): HTMLElement => { const e = from.ownerDocument.createElement(tag); e.className = cls; return e; };
+const copy = <T extends HTMLElement>(e: T): T => e.cloneNode(true) as T;
 
 /** The figure of a block (the first `figure.fig` in its top), its svg and the outline it carries, or null: a block with none, or with a figure the wrap design did not draw, is not a plate. */
 export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; aspect: number; key: boolean } | null {
@@ -77,28 +96,113 @@ export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; 
   return { fig, rows, aspect, key: kids(fig).some((k) => has(k, 'fig-key')) };
 }
 
-/**
- * The plate for a block's section, or null when the block is not one (no wrap figure, or a slide of many pictures that flow on): a new section of the same classes plus `plate`, holding the
- * title (full width), then the body with the figure at the left and the words down its right, against its outline, then the chart and what is on screen, then the sources. The words and
- * the pictures are the section's own, moved: nothing is said twice and no number is made here. `box` is the sheet's room (roomOf).
- */
-export function plateFor(sec: HTMLElement, room: { w: number; h: number }): HTMLElement | null {
+/** A block with a figure, taken apart for its plate: kept whole so a plate can be made again for another sheet. Every piece is the section's own (a copy of it): nothing is said twice and no number
+ *  is made here. */
+export interface Story {
+  /** the section the block was (its copy): the pieces that go on in the columns are styled as its fragments */
+  sec: HTMLElement;
+  head: HTMLElement[]; fig: HTMLElement; rows: number[]; aspect: number; key: boolean;
+  /** the block's key line, set as the plate's standfirst */
+  line: HTMLElement | null;
+  /** the background, a paragraph each; the empty shell a paragraph is printed in */
+  paras: string[]; say: HTMLElement | null;
+  /** the questions, whole */
+  asks: HTMLElement[];
+  /** what is on screen, the chart (or each of a slide's many pictures), then the sources: they print in the columns under the plate */
+  after: HTMLElement[];
+}
+
+/** The story of a block's section (a copy: the caller keeps the section for the columns), or null when the block is not a plate (no wrap figure). */
+export function storyOf(sec: HTMLElement): Story | null {
   const f = figureOf(sec);
   const parts = kids(sec), top = first(parts, 'top');
-  if (!f || !top || parts.some((p) => has(p, 'pic') && has(p, 'many'))) return null;
-  const t = kids(top), g = plateOf(f.rows, f.aspect, room.w, room.h);
-  const out = make(sec, 'section', `${sec.className} plate`), head = make(sec, 'div', 'plate-head');
-  head.append(...t.filter((e) => has(e, 'kick') || e.tagName.toLowerCase() === 'h2'));
-  const body = make(sec, 'div', 'plate-body'), text = make(sec, 'div', 'plate-text'), aside = make(sec, 'div', 'plate-aside');
+  if (!f || !top) return null;
+  const t = kids(top), sayEl = first(parts, 'say');
+  const many = parts.filter((p) => has(p, 'pic') && has(p, 'many'));
+  return {
+    sec, fig: f.fig, rows: f.rows, aspect: f.aspect, key: f.key,
+    head: t.filter((e) => has(e, 'kick') || e.tagName.toLowerCase() === 'h2'),
+    line: first(t, 'line-say') ?? null,
+    paras: sayEl ? kids(sayEl).filter((p) => !has(p, 'lbl')).map((p) => p.textContent ?? '').filter((x) => x.trim()) : [],
+    say: sayEl ? (sayEl.cloneNode(false) as HTMLElement) : null,
+    asks: parts.filter((e) => has(e, 'ask')),
+    after: [...t.filter((e) => has(e, 'screen') || (has(e, 'pic') && !has(e, 'many'))), ...many, ...parts.filter((e) => has(e, 'src'))],
+  };
+}
+
+/** A paragraph of the background in its shell, as the columns print one (`cont` when it goes on from a sentence the plate printed). */
+export function paraEl(s: Story, text: string, cont = false): HTMLElement {
+  const shell = s.say ? (s.say.cloneNode(false) as HTMLElement) : make(s.sec, 'div', 'say');
+  const p = make(s.sec, 'p', '');
+  p.textContent = text;
+  shell.append(p);
+  if (cont) shell.classList.add('cont');
+  return shell;
+}
+
+/** The plate's elements for a story at a figure size: the section (`slide plate`), its head (the kicker and title across), its body (the figure at the left, out of the flow and behind the
+ *  words, as tall as `--fh`), and the words' box beside it with the floats in it and the key line after them. The background and the questions are added by the one who measures (fill). */
+export function plateEls(s: Story, g: Plate): { plate: HTMLElement; head: HTMLElement; body: HTMLElement; text: HTMLElement } {
+  const plate = make(s.sec, 'section', `${s.sec.className} plate`), head = make(s.sec, 'div', 'plate-head');
+  head.append(...s.head.map(copy));
+  const body = make(s.sec, 'div', 'plate-body'), text = make(s.sec, 'div', 'plate-text');
   body.style.setProperty('--fw', `${g.figW.toFixed(2)}mm`);
-  body.style.setProperty('--fh', `${(g.figH + (f.key ? KEY_MM : 0)).toFixed(2)}mm`);
-  for (const s of g.steps) { const sp = make(sec, 'div', 'plate-sp'); sp.style.setProperty('width', `${s.w}mm`); sp.style.setProperty('height', `${s.h.toFixed(2)}mm`); text.append(sp); }
-  // (the words, in the order the mock had them: the line, the background, the question; then what is on screen and the chart at the right, then the sources)
-  text.append(...t.filter((e) => has(e, 'line-say')), ...parts.filter((e) => has(e, 'say') || has(e, 'ask')));
-  aside.append(...t.filter((e) => has(e, 'screen') || has(e, 'pic')));
-  if (kids(aside).length) text.append(aside);
-  text.append(...parts.filter((e) => has(e, 'src')));
-  body.append(f.fig, text);
-  out.append(head, body);
-  return out;
+  body.style.setProperty('--fh', `${g.steps.reduce((a, x) => a + x.h, 0).toFixed(2)}mm`);
+  for (const st of g.steps) { const sp = make(s.sec, 'div', 'plate-sp'); sp.style.setProperty('width', `${st.w}mm`); sp.style.setProperty('height', `${st.h.toFixed(2)}mm`); text.append(sp); }
+  if (s.line) text.append(copy(s.line));
+  body.append(copy(s.fig), text);
+  plate.append(head, body);
+  return { plate, head, body, text };
+}
+
+/** Splits a paragraph between sentences, as a journal column breaks it. */
+export const sentencesOf = (text: string): string[] => text.split(/(?<=[.?!])\s+(?=[A-Z(“"])/);
+
+/**
+ * Fills the words' box of a plate with what fits beside the figure: the background paragraph by paragraph and then sentence by sentence, then whole questions, then what is on screen,
+ * the chart and the sources (each whole), while `over()` (the body grown past the figure's height) stays false (`drop` takes a tried piece off again: notes-pages.ts owns the one place
+ * a laid node is taken off). Returns what is left for the columns, in order: the rest of the background (its first piece `cont` when a paragraph was broken), the questions left, then
+ * what is left of `after`.
+ */
+export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e: HTMLElement) => void): HTMLElement[] {
+  const rest: HTMLElement[] = [];
+  const say = s.say ? (s.say.cloneNode(false) as HTMLElement) : make(s.sec, 'div', 'say');
+  text.append(say);
+  const p = (t: string): HTMLElement => { const e = make(s.sec, 'p', ''); e.textContent = t; return e; };
+  let i = 0, full = false;
+  for (; i < s.paras.length && !full; i++) {
+    const whole = p(s.paras[i]!);
+    say.append(whole);
+    if (!over()) continue;
+    drop(whole);
+    // (the longest run of the paragraph's sentences that fits beside the figure stays; the rest starts the columns)
+    const said = sentencesOf(s.paras[i]!);
+    let lo = 0, hi = said.length - 1;
+    while (lo < hi) {
+      const k = Math.ceil((lo + hi) / 2), head = p(said.slice(0, k).join(' '));
+      say.append(head);
+      if (over()) hi = k - 1; else lo = k;
+      drop(head);
+    }
+    if (lo > 0) { say.append(p(said.slice(0, lo).join(' '))); rest.push(paraEl(s, said.slice(lo).join(' '), true)); } else rest.push(paraEl(s, s.paras[i]!));
+    full = true;
+  }
+  for (; i < s.paras.length; i++) rest.push(paraEl(s, s.paras[i]!));
+  if (!say.children.length) drop(say);
+  // (then whole questions, and then what is on screen, the chart and the sources, in order, each only whole and only while it fits: the words' box is never left half empty beside the
+  // figure while the block goes on under it, and nothing is put out of its order)
+  const whole = (es: HTMLElement[]): number => {
+    let k = 0;
+    for (; k < es.length && !full; k++) {
+      const q = copy(es[k]!);
+      text.append(q);
+      if (over()) { drop(q); full = true; break; }
+    }
+    return k;
+  };
+  const a = whole(s.asks);
+  rest.push(...s.asks.slice(a).map(copy));
+  const b = full ? 0 : whole(s.after);
+  rest.push(...s.after.slice(b).map(copy));
+  return rest;
 }

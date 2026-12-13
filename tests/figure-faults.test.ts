@@ -107,6 +107,17 @@ test('limits, changes, ranges and comparisons are not readings: HVPG ≥10, PV 2
   assert.deepEqual(say('c', 'The 45 minutes it takes'), [], 'a unit glued to the next word is not a unit');
 });
 
+test('Treatment 16 and Carvedilol 6 (13 Dec audit, false alarms): "12 mmHg or less" is a limit; a chart prints a curve\'s start and end of one name; a unit letter names nothing', () => {
+  assert.deepEqual(say('card teach', 'Both are a response (a fall of 10% or more or an HVPG of 12 mmHg or less).'), [], 'a bound said after the number');
+  assert.equal(judgeNumbers([...say('card teach', 'an HVPG of 12 mmHg or less'), ...say('card ladder', 'HVPG 5 mmHg')]).length, 0);
+  const chart = say('card ladder', 'Ascites L mm Varix 3.2 mm 0.0 L 6.5 mm 3.1 L');
+  assert.equal(judgeNumbers(chart).length, 0, 'start and end of one series in the chart card');
+  assert.equal(chart.every((m) => m.subject !== 'l'), true, 'the unit letter before the number is not its name');
+  assert.equal(judgeNumbers([...say('card ladder', 'Varix 3.2 mm'), ...say('card ladder', 'Varix 6.5 mm')]).length, 0);
+  assert.equal(judgeNumbers([...say('card teach', 'Varix 3.2 mm'), ...say('card ladder', 'Varix 6.5 mm')]).length, 1, 'another card still disagrees');
+  assert.equal(judgeNumbers([...say('card fluid', 'Lymph 5,060 mL/day'), ...say('card fluid', 'Lymph 3,760 mL/day')]).length, 1, 'two values in one ordinary card still count');
+});
+
 test('what a mention is called: the words before the number, fillers and tenses left out, units normalised, thousands read', () => {
   const [m] = say('c', 'Without the stent the PPG is 16.6 mmHg and ...');
   assert.deepEqual([m!.subject, m!.unit, m!.value, m!.decimals], ['stent ppg', 'mmHg', 16.6, 1]);

@@ -175,6 +175,18 @@ test('the layout reserves what follows the name: a unit, a badge and an alert wi
   assert.ok(forms.length >= 4 && forms[forms.length - 1]!.bare && forms[0]!.w > forms[forms.length - 1]!.w, 'whole, then abbreviated, then without the unit and the badge');
 });
 
+test('a unit that names its quantity is never shed for room: no bare form for mmHg drop, above healthy, change, vs healthy (Sites 3 and 8 audit, 13 Dec)', () => {
+  const vp = mac;
+  const w = world(vp, { extras: () => ({ lens: 'heat', number: null, unit: 'mmHg above healthy', delta: '', up: false, alert: '', note: '' }) }, { presenting: true, shown: new Set(['CONF']) });
+  w.step();
+  const st = w.ctl.active()[0]!.station;
+  for (const unit of ['mmHg drop', 'mmHg above healthy', 'mmHg change', 'mmHg vs healthy', 'mmHg vs before']) {
+    const forms = w.ctl.stationForms(st, false, `q-${unit}`, { value: '00.0', unit });
+    assert.ok(forms.length >= 1 && forms.every((f) => !f.bare), `${unit}: every form says it`);
+  }
+  assert.ok(w.ctl.stationForms(st, false, 'q-plain', { value: '00.0', unit: 'mmHg' }).some((f) => f.bare), 'a plain pressure still sheds its unit');
+});
+
 // ── 22–24: labels ride the camera, cross over, fade at cards and the edge ──
 const shown = { presenting: true, shown: new Set(['CONF', 'RHV', 'SIN_R']), named: new Set<string>() };
 test('labels ride the camera in flight: they stay drawn and follow their dots, then are placed again where it lands', () => {

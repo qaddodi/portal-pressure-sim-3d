@@ -15,7 +15,7 @@ import { NO_EXTRAS, reservedDelta, reservedNumber, type Extras } from './reading
 import { LabelFader, smootherstep, lookKey, type Want } from './fade.ts';
 import { type Box, leaderGeom } from './geometry.ts';
 import { type Form, type Item, type Placement, type SolveInput, type Solved, STAY, boxOf, solveSteps } from './solver.ts';
-import { mixedUnits, bareItems, unitItems, unitCounts, keyUnit } from './unit-rule.ts';
+import { mixedUnits, bareItems, unitItems, unitCounts, keyUnit, namesQuantity } from './unit-rule.ts';
 import { vesselBands, vesselLinesSteps } from './vessel-lines.ts';
 import { STATIONS, ROUTE_STATIONS, figureCourses, type Station } from './stations.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
@@ -474,7 +474,7 @@ export class LabelController {
       if (s.abbr && s.abbr !== s.name) forms.push(form(s.abbr, stationRuns(s.abbr, has, reversed, '00.0', say)));
       // (never the number alone: a reading with no name beside it says nothing, "5.0" floating in the liver. A name that has no room as its short form is left out, as the 2D app's solver does when none fits; Mohammad's play-test, 20 Nov)
       // (2D shortenItem: where a label has no room, the unit and the badge go first and the number stays: "Azygos 6.7". Forms here are wider first, so the same steps follow each other.)
-      if (has && (say.unit || say.delta || say.alert) && !say.note) {
+      if (has && (say.unit || say.delta || say.alert) && !say.note && !namesQuantity(say.unit ?? '')) {
         const bare: Say = { value: say.value };
         const f1 = form(s.name, stationRuns(s.name, has, reversed, '00.0', bare)); f1.bare = true; forms.push(f1);
         if (s.abbr && s.abbr !== s.name) { const f2 = form(s.abbr, stationRuns(s.abbr, has, reversed, '00.0', bare)); f2.bare = true; forms.push(f2); }

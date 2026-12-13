@@ -71,6 +71,11 @@ export const LENS_UNIT = { drop: 'mmHg drop', heat: 'mmHg above healthy', delta:
 /** The unit a change reading says: what it is a change from. */
 export const changeUnit = (cmp: boolean): string => `mmHg ${cmp ? 'vs before' : 'vs healthy'}`;
 
+/** True where a unit names WHICH quantity its number is ("mmHg drop", "mmHg above healthy", "mmHg change", "mmHg vs healthy"):
+ *  such a label never sheds it for room, bare it would read as the vessel's own pressure
+ *  (Sites 3 and 8, 13 Dec audit: a squeezed label made the whole figure bare, "Portal vein 0.0" over a chart that says 14 mmHg). */
+export const namesQuantity = (unit: string): boolean => /^mmHg (?:drop|above healthy|change|vs )/.test(unit);
+
 /** The unit a lens's key names beside its name, or null where it names none (the stream lenses, velocity's "vs normal", Anatomy). */
 export const keyUnit = (key: string | null | undefined): string | null => (key ? KEY_UNIT[key] ?? null : null);
 /** True where the key says the unit a label would carry ("% O₂" is the key's "%"). */
