@@ -117,7 +117,8 @@ export function createSnapshotApi(o: { liveDraw?: boolean; direct?: boolean; sta
         const others = slotStats().filter((x) => !x.done && x.tag !== 'micro').map((x) => `${x.tag} ${x.slices}/${Math.round(x.totalMs)} ms`).join(', ');
         const slot = ready() ? '' : `; the slot: ${slotState()}`;
         const why = `${cel.microWhat || 'not started'}${job}; others not done: ${others || 'none'}${slot}${early}`;
-        return { said: `${ready() ? 'lobule made' : `lobule still being made (${why})`} in ${Math.round(clock.nowReal() - t0)} ms`, ms: clock.nowReal() - t0 };
+        const took = clock.nowReal() - t0;
+        return { said: `${ready() ? 'lobule made' : `lobule still being made (${why})`} in ${Math.round(took)} ms`, ms: took };
       };
       // (the two share no work: the lobule is made while the first talk opens, not after it. 1.3 s of the 5.1 s opening of the 13 Dec run of e97a66f2 was the talk, 3.6 s the lobule, one after the other)
       const [talkMs, made] = await Promise.all([openFirst(), makeLobule()]);
