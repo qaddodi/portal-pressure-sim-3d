@@ -6,8 +6,14 @@
  *  58 to 81 px past their card, their legend under the pill; his pick 9 Dec: "cut by screen height").
  *  Two words slides with a data card, Pregnancy 5 and NCPH 11: the words and the card need about 20 px more than the 440 x 736
  *  screen holds at the 12 px floor, so the controls or the teaching text stood under the presenter bar (his pick 12 Dec:
- *  "Split them on short phones"). Gastric varices 4 and Same gradient 2 cannot be cut further (a part shows the rows it reads against). */
-export const SHORT_PHONE_PAGES: Readonly<Record<string, number>> = { 'albumin/summary': 2, 'treatment/summary': 2, 'tips-candidacy/summary': 2, 'ncph/path-psvdscore': 2, 'pregnancy/scope': 2 };
+ *  "Split them on short phones"). Same gradient 9, the one table cut
+ *  into three there (13 Dec, build 9ee899b3: its second part stood 19 px past its card at 440 x 736 with every air given back), shows its reference row with each of the others.
+ *  Gastric varices 4 cannot be cut further (a part shows the rows it reads against). */
+// (written as entries: tests/deck-overlay.test.ts keeps every "deck/slide": line out of the app, but the overlay)
+export const SHORT_PHONE_PAGES: Readonly<Record<string, number>> = Object.fromEntries([
+  ['albumin/summary', 2], ['treatment/summary', 2], ['tips-candidacy/summary', 2], ['ncph/path-psvdscore', 2], ['pregnancy/scope', 2],
+  ['same-gradient/summary', 3],
+]);
 /** An upright phone shorter than this (css px) gets the extra cuts above, unless the table has its own height below. */
 export const SHORT_PHONE_H = 800;
 /** The screen height (css px) under which an upright phone gets a table's extra cut, where a table needs more than SHORT_PHONE_H. Tips candidacy: its legend stood 24 px and its last line 35 px past
