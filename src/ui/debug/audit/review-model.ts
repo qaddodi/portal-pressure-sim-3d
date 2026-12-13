@@ -94,7 +94,10 @@ export const normalizeText = (s: string): string => s.replace(/\s+/g, ' ').trim(
 export interface TNode { nodeType: number; nodeName?: string; nodeValue: string | null; childNodes: ArrayLike<TNode>; classList?: { contains(c: string): boolean }; hasAttribute?(n: string): boolean }
 const isEl = (n: TNode): boolean => n.nodeType === 1;
 const readerOnly = (n: TNode): boolean => isEl(n) && !!n.classList?.contains('sr-only');
-const notSeen = (n: TNode): boolean => readerOnly(n) || (isEl(n) && !!n.hasAttribute?.('hidden'));
+/** A width probe (`.pz-probe`: the chart header's reading stand-in, "HVPG 00.0 mmHg", `display:none` except while TilesHead measures the row) is never read as words:
+ *  the 13 Dec audit read it as an HVPG of 00.0 against the card's 12. */
+const probe = (n: TNode): boolean => isEl(n) && !!n.classList?.contains('pz-probe');
+const notSeen = (n: TNode): boolean => readerOnly(n) || probe(n) || (isEl(n) && !!n.hasAttribute?.('hidden'));
 
 /** The words of `root` as a person sees them: every text node, a space at each element's edge ("10" in one cell and "mmHg" in the next are two words), and nothing from a screen-reader-only
  *  element (`.sr-only`) or a `hidden` one. Not a layout read: a style that hides by other means is not seen here. */
