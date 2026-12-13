@@ -66,7 +66,7 @@ export function unitItems(items: readonly Item[], full: ReadonlyMap<string, read
 export const KEY_UNIT: Readonly<Record<string, string>> = { pressure: 'mmHg', drop: 'mmHg', delta: 'mmHg', since: 'mmHg', heat: 'mmHg', flow: 'L/min', oxygen: '%' };
 /** The unit a label says when it says one (the key does not): the number's own words. A pressure drop or a pressure above healthy is a number in mmHg that is NOT the vessel's pressure,
  *  and a card beside it may quote the pressure itself (Two lesions 8.2: the card says 37.3 mmHg, the label 27.8 above healthy; the 13 Dec critique, H1), so a bare "mmHg" would read as
- *  two numbers for one vessel. The key's own words name the same quantity ("mmHg above healthy"), so a key in force still stands for it and the label stays bare (keyStates reads the first word). */
+ *  two numbers for one vessel. The key says only "mmHg", so it never stands for these: the label says its own quantity (13 Dec, HVPG 13; keyStates). */
 export const LENS_UNIT = { drop: 'mmHg drop', heat: 'mmHg above healthy', delta: 'mmHg change' } as const;
 /** The unit a change reading says: what it is a change from. */
 export const changeUnit = (cmp: boolean): string => `mmHg ${cmp ? 'vs before' : 'vs healthy'}`;
@@ -74,7 +74,9 @@ export const changeUnit = (cmp: boolean): string => `mmHg ${cmp ? 'vs before' : 
 /** The unit a lens's key names beside its name, or null where it names none (the stream lenses, velocity's "vs normal", Anatomy). */
 export const keyUnit = (key: string | null | undefined): string | null => (key ? KEY_UNIT[key] ?? null : null);
 /** True where the key says the unit a label would carry ("% O₂" is the key's "%"). */
-export const keyStates = (key: string | null | undefined, unit: string): boolean => { const k = keyUnit(key); return !!k && unit.startsWith(k); };
+/** (A unit with words after it, "mmHg drop", "mmHg above healthy", "mmHg vs healthy", names WHICH quantity the number is, and a key that only says "mmHg" never says that: Mohammad, 13 Dec, HVPG 13,
+ *  "PV 10.9" beside a card's "PV 21": every label under these lenses says its own quantity, with the key showing or not.) */
+export const keyStates = (key: string | null | undefined, unit: string): boolean => { const k = keyUnit(key); return !!k && unit.startsWith(k) && !unit.startsWith(`${k} `); };
 /** The unit a reading label says: its own where the slide (or a tapped station) asks for one and the key does not already say it, else none. */
 export const labelUnit = (o: { selected: boolean; presenting: boolean; key: string | null | undefined; unit: string }): string =>
   ((o.selected || o.presenting) && !keyStates(o.key, o.unit) ? o.unit : '');

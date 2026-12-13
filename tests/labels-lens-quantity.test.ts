@@ -78,7 +78,8 @@ test('the Anatomy: a station named for a vessel prints the drop along that vesse
   const pv = edges.find((e) => e.id === 'PV_TRUNK')!;
   const conf = new StationExtras().read('CONF', healthy.P[NI.get('CONF')!]!, { ...env('drop'), key: 'drop' });
   assert.equal(conf.number, Math.abs(healthy.P[NI.get(pv.from)!]! - healthy.P[NI.get(pv.to)!]!).toFixed(1));
-  assert.equal(conf.unit, '', 'a selected label under the Pressure drop key leaves the mmHg to the key');
+  // (13 Dec, his pick on HVPG 13: a drop is not the vessel's pressure, so the label names it under the key too; tests/lens-unit-says-quantity.test.ts)
+  assert.equal(conf.unit, 'mmHg drop', 'a selected label under the Pressure drop key still says it is a drop');
   assert.equal(new StationExtras().read('CONF', healthy.P[NI.get('CONF')!]!, { ...env('heat'), key: null }).number, '0.0');
 });
 

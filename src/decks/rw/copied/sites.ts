@@ -341,11 +341,11 @@ const SITES_DATA: CopiedDeck = {
    "site": "postsin",
    "title": "Sinusoidal obstruction syndrome (SOS)",
    "vignette": "A 45-year-old woman, 21 days after myeloablative conditioning for allogeneic HSCT, has tender hepatomegaly, a 4% weight gain and new ascites. Her bilirubin is 2.1 mg/dL.",
-   "line": "Injured endothelium blocks the outflow of the sinusoids into the central veins. That lies between the wedged and free positions, so the HVPG rises.",
+   "line": "Injured endothelium occludes the sinusoids and the central veins, which blocks the liver's outflow. That lies between the wedged and free positions, so the HVPG rises.",
    "notes": "Formerly called veno-occlusive disease. The injury is toxic, and the sinusoidal endothelial cells slough. The usual presentation, within weeks of conditioning, adds jaundice to these findings. An HVPG {fact:csph.hvpg}, measured at transjugular biopsy, strongly supports the diagnosis. The model shows an early stage, with an HVPG of about {hvpg}, just above that threshold. Causes: HSCT conditioning, oxaliplatin and pyrrolizidine alkaloids (bush teas).",
    "ask": [
     "Why does the HVPG rise in sinusoidal obstruction syndrome but not in schistosomiasis?",
-    "In sinusoidal obstruction syndrome the block is where the sinusoids drain into the central veins, between the wedged and free positions; in schistosomiasis it is upstream, in the portal tracts."
+    "In sinusoidal obstruction syndrome the block is in the sinusoids and the central veins, between the wedged and free positions; in schistosomiasis it is upstream, in the portal tracts."
    ]
   },
   {
