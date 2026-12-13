@@ -368,7 +368,8 @@ const HISTORY_DATA: CopiedDeck = {
       },
       line: 'A covered stent in the first days after his bleed: his gradient is {ppg}.',
       notes: 'Twenty years after the first stent shunt, the question moved from whether a TIPS works to when. Patients were randomized in the first 24 hours after '
-        + 'admission, and the stent was placed in the 72 hours after that. Seven in the drug and banding arm needed a rescue TIPS, and four of them died. '
+        + 'admission, and the stent was placed in the 72 hours after that. Seven in the drug and banding arm needed a TIPS after treatment failure '
+        + '(the trial called it rescue; today it is salvage), and four of them died. '
         + 'Today\'s rule is Baveno VIII 5.31. With hepatologists, skip the question. Source: García-Pagán, N Engl J Med 2010 (abstract read).',
       ask: ['Who did the early TIPS trial enroll?', 'Child C, or Child B with active bleeding at endoscopy, after vasoactive drugs and endoscopic therapy.'],
     },

@@ -298,8 +298,9 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "line": "On carvedilol with three bands his PPG is {ppg}. The bleed has returned despite both, an indication to consider TIPS. Bleeding that will not stop is " +
     "bridged by a covered esophageal stent, preferred over balloon tamponade, to a salvage TIPS.",
    "notes": "Baveno VIII 4.13 says a TIPS should be considered for bleeding despite secondary prophylaxis, and the prophylaxis it names is carvedilol or a " +
-    "nonselective beta-blocker plus banding. AASLD 2024 calls this a rescue TIPS and calls a TIPS for bleeding that drugs and banding do not control a " +
-    "salvage TIPS (statement 35); Baveno VIII 5.36 and 5.37 would place a salvage TIPS regardless of age, Child–Pugh class or MELD score, case by case. A " +
+    "nonselective beta-blocker plus banding: a rescue TIPS. A salvage TIPS is for bleeding that drugs and endoscopy do not control, or that returns " +
+    "{fact:interval.within-5-days}, which Baveno VIII 5.16 calls treatment failure (5.36, 5.37: regardless of age, Child–Pugh class or MELD score, case by case). " +
+    "AASLD 2024 statement 35 names both words but calls an early rebleed despite vasoactive therapy and banding a rescue TIPS too; the talks keep the Baveno VIII meaning. A " +
     "preemptive TIPS is decided in the first 72 hours, on the criteria of 5.31; a rescue TIPS comes after prophylaxis has failed, in a patient who did not " +
     "meet them. The esophageal stent of Baveno VIII 5.35 is a dedicated covered self-expanding metal stent, and it bridges to TIPS or transplant. AASLD " +
     "2024 notes that these stents are not FDA approved in the United States and recommends a covered esophageal stent where available or balloon tamponade " +
@@ -308,7 +309,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
     "have another indication.",
    "ask": [
     "What is the difference between a rescue and a salvage TIPS?",
-    "Rescue: a rebleed despite vasoactive drugs and banding. Salvage: bleeding that drugs and banding do not control."
+    "Salvage: bleeding that drugs and banding do not control, or that returns {fact:interval.within-5-days}. Rescue: a later rebleed despite carvedilol and banding."
    ]
   },
   {

@@ -10,7 +10,7 @@ const SAY_NW_DATA: Record<string, Record<string, string>> = {
     ptips: 'Let someone argue for waiting. The bands stopped the bleed, but what the endoscopist saw decides the TIPS.',
     slot: 'Ask whether a slot past 72 hours is too late. Baveno VIII keeps a late window, a weak recommendation, and his is a week.',
     rebleed: 'Ask what to call it before what to do. A rebleed in the first five days is treatment failure, not a new bleed.',
-    salvage: 'Name the three kinds of TIPS: preemptive at the endoscopy, salvage when the bleeding fails, rescue months later on prophylaxis.',
+    salvage: 'Name the three kinds of TIPS: preemptive at the endoscopy, salvage when the bleeding fails, rescue for a later rebleed on prophylaxis.',
     week: 'Go through the first week drug by drug. Only the octreotide stopped with the TIPS.',
     summary: 'Run down the table. The pulse and the pressure track the blood lost, the bands stop the bleed, and the TIPS lowers the pressure.',
   },
