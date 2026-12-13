@@ -30,7 +30,7 @@ const ASKS: Record<string, { calls: string[]; tap: string }> = {
   'src/ui/perf/mount.ts': { calls: ['navigator.clipboard'], tap: 'the Copy button of the frame-time panel (?perf)' },
   'src/ui/shell/copy-text.ts': { calls: ['navigator.clipboard'], tap: 'every Copy button the app has (crash card, error note, build row, feedback, capture, frame breakdown): the one copy helper, called only from their taps' },
   'src/ui/shell/tutorial-link.ts': { calls: ['window.open'], tap: 'the Tutorial row of Settings › Help (opens the tutorial PDF in a new tab)' },
-  'src/ui/talk/library.ts': { calls: ['navigator.clipboard', 'window.open'], tap: 'the Copy link button of a script; Print notes of a talk (the tab opens at the tap, the notes page fills it)' },
+  'src/ui/talk/library.ts': { calls: ['navigator.clipboard'], tap: 'the Copy link button of a script (Print notes now leaves for the notes page in the same tab: no tab is opened)' },
 };
 const CALL = /\b(requestPermission|window\.open|requestFullscreen|navigator\.share|navigator\.clipboard|getUserMedia|geolocation|showModal|showPopover|Notification\.requestPermission)\b|[^\w.](alert|confirm|prompt)\(|\.click\(\)/g;
 

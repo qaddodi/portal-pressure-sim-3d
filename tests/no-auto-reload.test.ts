@@ -27,7 +27,9 @@ test('the worker\'s takeover and a failed preload only tell the page; the reload
 });
 
 test('every reload in the app is behind a press, never in an event, timer or poll', () => {
-  const allowed = new Set(['src/ui/shell/send-feedback.ts', 'src/ui/shell/reset.ts', 'src/ui/shell/BootCrash.tsx', 'src/ui/shell/Pages.tsx', 'src/boot/reload.ts']);
+  const allowed = new Set(['src/ui/shell/send-feedback.ts', 'src/ui/shell/reset.ts', 'src/ui/shell/BootCrash.tsx', 'src/ui/shell/Pages.tsx', 'src/boot/reload.ts',
+    // (Print notes leaves the app for its notes page, and the notes' Back to the app returns: both only from his press, 13 Dec 2026)
+    'src/ui/talk/library.ts', 'src/ui/deck/handout.ts']);
   for (const f of walk('src')) {
     const t = strip(readFileSync(f, 'utf8'));
     if (!/location\s*\.\s*(reload|replace|assign)\s*\(|location\s*\.\s*href\s*=[^=]/.test(t) || allowed.has(f)) continue;
