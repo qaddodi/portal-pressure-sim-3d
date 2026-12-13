@@ -802,6 +802,10 @@ export class FigureCards {
         const z = cardSize(c, t, d.measure);
         for (const l of this.leadSegs(c, o, z.w, z.h)) if (l.seg) this.leads.push(l.seg);
       }
+      // (a caliper's ruler and a bracket's strokes are lines the figure draws as well: the names keep off them as off any leader. Left out, "Spleen" and "Stomach"
+      //  stood on the spleen's ruler, NCPH 1 in the printed notes' figure, 13 Dec 2026)
+      for (const c of this.calipers) { const e = ends.get(c.id); if (e) this.leads.push([e[0], e[1], e[2], e[3]]); }
+      for (const c of this.spans) for (const l of strokes.get(c.id) ?? []) this.leads.push([l[0], l[1], l[2], l[3]]);
       calloutClaims.set(this.boxes, cardRings(ins), this.leads);
     }
 

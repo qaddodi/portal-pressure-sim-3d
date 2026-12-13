@@ -146,10 +146,20 @@ export function LobuleCaptions() {
         ? { id: 'sin', form: 0, dx: above.box.x0 - sinIt.ax, dy: above.box.y0 - sinIt.ay, w: sinForm.w, h: sinForm.h, leader: true, au: sinIt.au } : null;
       // (each name that shows weighs where it stands: it moves only for a spot better by STAY, as the Anatomy's names do)
       const withWas = (it: (typeof items)[number]) => { const w = was.get(it.id); return w ? { ...it, was: { form: w.form, dx: w.dx, dy: w.dy, au: w.au } } : it; };
+      // (`?capwhy`: the solver also counts, for each name, what threw out its near spots, so a run can say why a name was left out)
+      const why = typeof location !== 'undefined' && /[?&]capwhy\b/.test(location.search) ? new Map<string, Record<string, number>>() : undefined;
       const out = yield* solveSteps({
         items: (pinned ? items.filter((it) => it.id !== 'sin') : items).map(withWas), view: vw, lines: built.lines, keep: built.keep,
         ...LOBULE_LEADERS, blockers: above ? [...bl, above.claim] : bl, encircled: rings(), leads: calloutClaims.leads.map((l) => [l[0], l[1], l[2], l[3]]), stay: was.size ? STAY : 0,
+        ...(why ? { why } : {}),
       });
+      if (why) {
+        const r = (b: Box) => [b.x0, b.y0, b.x1, b.y1].map(Math.round);
+        const anchors = Object.fromEntries(items.map((it) => [it.id, [Math.round(it.ax), Math.round(it.ay)]]));
+        const talk = talkRects(useUi.getState().boxes).map((x) => r(rectToBox(x)));
+        const walls = { talk, callouts: calloutClaims.boxes.map(r), credit: creditClaim.boxes.map(r), chrome: chromeClaims.boxes.map(r) };
+        console.info('[lobule-captions] why:', JSON.stringify({ vp, tri: built.tri, dropped: out.dropped, hidden: out.hidden, anchors, why: Object.fromEntries(why), walls }));
+      }
       if (pinned) out.placed.push(pinned);
       if (typeof location !== 'undefined' && /[?&]capwhy\b/.test(location.search)) console.info('[lobule-captions] solved:', JSON.stringify({ items: items.length, placed: out.placed.length, view: vw, room: cel.rig.targetRoom, fit: cel.rig.fitRoom, hand: cel.rig.handView, moving: cel.rig.isMoving, corners: [pa, pb, pc, pd], walls: bl.length }));
       lobuleLines.set(built.lines);   // (the slide's ring callout stands its words clear of these courses: figure-cards.ts placeClear)
