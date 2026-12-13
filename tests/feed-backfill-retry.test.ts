@@ -70,3 +70,24 @@ test('a past asked for during a morph is asked for again once the slide has land
   await wait();
   assert.equal(asked.length, 3, 'released: nothing is asked');
 });
+
+test('a record whose time was set part way (a restored state, no jump) takes the new state\'s past in place of what it held before, so the Doppler fills (13 Dec capture)', async () => {
+  await bootEngine(worker, 'csph');
+  const f = new SampleFeed();
+  let now = 20000;
+  answer = 'empty';
+  // the previous slide's record: a few live samples at model time 9
+  now += 20; f.adopt({ jump: true, clock: 'hemo', morphing: false, samples: samples(9.0, 40) }, now);
+  // a state restored: the model's clock is now 3.0, no jump flag
+  now += 20; f.adopt({ jump: false, clock: 'hemo', morphing: false, samples: samples(3.0, 3) }, now);
+  assert.match(f.pastFacts(), /time set part way/);
+  asked.length = 0;
+  answer = 'past';
+  assert.equal(await f.backfillRetry(7, 5, 5), true, 'the past is asked for and lands');
+  assert.equal(asked.length >= 1, true);
+  assert.match(f.pastFacts(), /time one offset/);
+  assert.ok(f.last - f.t[0]! > 6.9, `the record spans the ask (${f.last - f.t[0]!} s)`);
+  for (let i = 1; i < f.t.length; i++) assert.ok(f.t[i]! > f.t[i - 1]!, 'time only runs forward');
+  assert.equal(f.t.filter((t) => t >= 3.0 + f.off - 1e-9).length, 3, 'the three live samples of the new state end the record; the old state\'s are gone');
+  for (const k of CHANNELS) assert.equal(f.ch[k].length, f.t.length, `${k} keeps the record's length`);
+});
