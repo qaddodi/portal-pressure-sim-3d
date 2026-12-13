@@ -79,6 +79,9 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
 .chg-list { display: flex; flex-direction: column; }
 .chg { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 2px 0; font-size: var(--t-lab); }
 .chg + .chg { border-top: 1px solid var(--hairline); }
+/* the model-limit line under an order (clinical/model-limits.ts): its own full-width line in the caption's ink, the row's first line unchanged */
+.chg { flex-wrap: wrap; }
+.chg-lim { flex: 1 0 100%; padding: 0 0 var(--sp-1); font-size: var(--t-cap); line-height: 1.4; color: var(--text-3); }
 .chg-n { flex: 1; min-width: 0; color: var(--text); }
 .chg-v { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
 /* (a change's Undo is a quiet text Button, surface/Button.tsx; the row only places it) */
