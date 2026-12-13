@@ -8,6 +8,11 @@ export const PART_BYTES_BLOB = 200 * 1024 * 1024;
 export const PART_BYTES_FILE = 3 * 1024 * 1024 * 1024;
 /** A zip (no zip64) holds 65535 files. */
 export const PART_FILES = 60000;
+/** The files at the top that go in every part together may not weigh more than this (13 Dec: 43 contact sheets, 268 MB, sat at the top of a 1501-picture run, so they were "in every part": they
+ *  filled the 200 MB limit, left no room for a picture, and the plan came out as 3308 parts of 887 GB). */
+export const SHARED_TOP_BYTES = 16 * 1024 * 1024;
+/** ... and a file at the top over this is packed once, never repeated (the log, a contact sheet). */
+export const SHARED_FILE_BYTES = 2 * 1024 * 1024;
 
 export interface Sized { name: string; bytes: number }
 export interface PartPlan {
@@ -24,7 +29,14 @@ export interface PartPlan {
  *  folders, and a single file bigger than the limit is a part of its own. The files with no folder go in every part. */
 export function planParts(files: readonly Sized[], limit: { bytes: number; files?: number } = { bytes: PART_BYTES_BLOB }): PartPlan[] {
   const maxFiles = limit.files ?? PART_FILES;
-  const top = files.filter((f) => !f.name.includes('/')), rest = files.filter((f) => f.name.includes('/')).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  // (the small files at the top, README and the manifest, go in every part; a top file that is big (a contact sheet) is packed once like any other, next to its talk's folder in the order)
+  const shared = new Set<string>();
+  let sharedBytes = 0;
+  for (const f of files.filter((g) => !g.name.includes('/')).sort((a, b) => a.bytes - b.bytes || (a.name < b.name ? -1 : 1))) {
+    if (f.bytes > SHARED_FILE_BYTES || sharedBytes + f.bytes > Math.min(SHARED_TOP_BYTES, limit.bytes / 10)) break;
+    shared.add(f.name); sharedBytes += f.bytes;
+  }
+  const top = files.filter((f) => shared.has(f.name)), rest = files.filter((f) => !shared.has(f.name)).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   const topBytes = top.reduce((n, f) => n + f.bytes, 0), budget = Math.max(1, limit.bytes - topBytes), room = Math.max(1, maxFiles - top.length);
   const size = (g: readonly Sized[]): number => g.reduce((n, f) => n + f.bytes, 0);
   const fits = (g: readonly Sized[]): boolean => size(g) <= budget && g.length <= room;
@@ -47,7 +59,7 @@ export function planParts(files: readonly Sized[], limit: { bytes: number; files
     const bytes = size(u);
     if (!cur || cur.bytes + bytes > budget || cur.names.length + u.length > room) { cur = { names: [], bytes: 0, folders: [] }; groups.push(cur); }
     cur.names.push(...u.map((f) => f.name)); cur.bytes += bytes;
-    for (const f of u) { const d = f.name.split('/')[0]!; if (!cur.folders.includes(d)) cur.folders.push(d); }
+    for (const f of u) { const d = f.name.split('/')[0]!; if (f.name.includes('/') && !cur.folders.includes(d)) cur.folders.push(d); }
   }
   if (!groups.length) groups.push({ names: [], bytes: 0, folders: [] });
   const topNames = top.map((f) => f.name).sort();
