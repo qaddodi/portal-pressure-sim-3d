@@ -158,8 +158,13 @@ function framePage() {
   doc.createElement = (t: string) => { const e = make(t); if (t === 'iframe') Object.assign(e, { contentWindow: frameWin }); return e; };
   doc.querySelector = (q: string) => s.body.querySelector(q);
   const listeners: ((e: { origin: string; source: unknown; data: unknown }) => void)[] = [];
+  // (the notes are written into this page's document, which has no bar to wire: openHandout ends cleanly whenever the numbers are ready, so the sheet's words never depend on how fast that is.
+  // Without this it ended in an error, and the sheet said so, after however many milliseconds the numbers took: a race that a baked cache on disk lost)
+  const page = { open() {}, write() {}, close() {}, getElementById: (): null => null };
+  const location = { origin: 'https://x.test', href: 'https://x.test/app/?notes=ncph' };
+  (globalThis as { location?: unknown }).location = location;
   const win = {
-    location: { origin: 'https://x.test', href: 'https://x.test/app/?notes=ncph' }, innerWidth: 440, innerHeight: 956, devicePixelRatio: 3,
+    location, document: page, innerWidth: 440, innerHeight: 956, devicePixelRatio: 3,
     addEventListener: (_t: string, fn: never) => { listeners.push(fn); }, removeEventListener: (_t: string, fn: never) => { listeners.splice(listeners.indexOf(fn), 1); },
   };
   const say = (data: unknown, source: unknown = frameWin, origin = 'https://x.test') => { for (const fn of [...listeners]) fn({ origin, source, data }); };

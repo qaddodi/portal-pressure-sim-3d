@@ -20,6 +20,7 @@ import type { Deck } from '../../../decks/schema.ts';
 import { LOOKS, type LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
 import { figureSvg, figureWords } from './svg.ts';
+import { GRID_W, figureAlpha, nameRects, parseColour, wrapRows, type Rect } from './wrap.ts';
 import type { WalkHooks } from './run.ts';
 
 /** The page clock's speed for the walk: every glide and fade lands in a few frames (the capture's speed mode). */
@@ -50,8 +51,30 @@ export function roomOf(stage: { x: number; y: number; w: number; h: number }, ro
   return r - x < 40 || b - y < 40 ? stage : { x, y, w: r - x, h: b - y };
 }
 
-/** The figure in its room now, with its names: one SVG, or the reason it could not be made. */
-async function drawFigure(label: string, ratio: number): Promise<{ svg: string } | { why: string }> {
+/** The wrap design's alpha for the picture on `out` (wrap.ts): a small copy is read, the figure's own alpha and its outline are worked out in node-tested code, and the alpha is kept as a small PNG
+ *  (white, the alpha in its alpha channel) that the page stretches over the figure. Null where the copy cannot be read: the figure then prints as a plain picture on its own ground. */
+function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], id: string): { id: string; mask: string; rows: number[] } | null {
+  const w = GRID_W, h = Math.max(8, Math.round((out.height * w) / out.width));
+  const small = Object.assign(document.createElement('canvas'), { width: w, height: h });
+  try {
+    const g = small.getContext('2d', { willReadFrequently: true });
+    if (!g) return null;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(out, 0, 0, w, h);
+    const px = g.getImageData(0, 0, w, h);
+    // (the ground the picture was laid on; its corner when the browser hands the colour back in a form this does not read)
+    const rgb = parseColour(ground) ?? [px.data[0]!, px.data[1]!, px.data[2]!] as const;
+    const alpha = figureAlpha({ data: px.data, w, h }, rgb), rows = wrapRows(alpha, w, h, names);
+    if (!rows.some((v) => v > 0)) return null;
+    const m = g.createImageData(w, h);
+    for (let i = 0; i < w * h; i++) { m.data[i * 4] = m.data[i * 4 + 1] = m.data[i * 4 + 2] = 255; m.data[i * 4 + 3] = Math.round(alpha[i]! * 255); }
+    g.putImageData(m, 0, 0);
+    return { id, mask: small.toDataURL('image/png'), rows };
+  } finally { free(small); }
+}
+
+/** The figure in its room now, with its names: one SVG, or the reason it could not be made. `id` names the figure on the notes page (its mask is found by it). */
+async function drawFigure(label: string, ratio: number, id: string): Promise<{ svg: string } | { why: string }> {
   // (the renderer is set to the picture's ratio once, at the first figure, and kept there for the walk: no resize down and back up, and no second full draw, per figure.
   // walkInApp puts the resting ratio back once, when it ends; the sheet covers the page, so its picture is never seen at the other size)
   const shot = figureShot.take(ratio, { keepSize: true, restore: false });
@@ -64,15 +87,18 @@ async function drawFigure(label: string, ratio: number): Promise<{ svg: string }
     // (the stage's own ground under the figure, as the page shows it: a JPEG keeps no transparency)
     const bg = readStyle(document.body).backgroundColor;
     g.fillStyle = !bg || bg === 'transparent' || /,\s*0\)$/.test(bg) ? readStyle(document.documentElement).getPropertyValue('--bg').trim() || LOOKS.light.bg : bg;
+    const ground = String(g.fillStyle);
     g.fillRect(0, 0, out.width, out.height);
     g.drawImage(shot.canvas, (room.x - shot.css.x) * k, (room.y - shot.css.y) * k, room.w * k, room.h * k, 0, 0, out.width, out.height);
+    const items = readLayers([...document.querySelectorAll('.lb-layer:not(.lb-key-layer)')])
+      .filter((i): i is Item => i.k === 'text' || i.k === 'line' || i.k === 'path' || i.k === 'box');
+    // (the wrap design: the picture's alpha and outline, from the picture before it is encoded; the names count as part of the figure's outline)
+    const wrap = wrapOf(out, ground, nameRects(items, room), id);
     const blob = await new Promise<Blob | null>((ok) => out.toBlob(ok, 'image/jpeg', QUALITY));
     if (!blob) return { why: 'the figure could not be encoded' };
     const picture = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
-    const items = readLayers([...document.querySelectorAll('.lb-layer:not(.lb-key-layer)')])
-      .filter((i): i is Item => i.k === 'text' || i.k === 'line' || i.k === 'path' || i.k === 'box');
     const words = figureWords(items, room);
-    return { svg: figureSvg({ stage: room, picture, items, label: words ? `${label}: ${words}` : label }) };
+    return { svg: figureSvg({ stage: room, picture, items, label: words ? `${label}: ${words}` : label, ...(wrap ? { wrap } : {}) }) };
   } finally { free(out); free(shot.canvas); }
 }
 
@@ -92,7 +118,7 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   const moving = await still();
   if (!live()) return null;
   if (moving && k.STATE_WAIT.test(moving)) { console.warn(`[notes] ${a.slide} printed without a picture: ${moving}`); return null; }
-  const made = await drawFigure(title, ratio);
+  const made = await drawFigure(title, ratio, a.block);
   if ('why' in made) { console.warn(`[notes] ${a.slide} printed without a picture: ${made.why}`); return null; }
   return made.svg;
 }

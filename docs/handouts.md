@@ -103,3 +103,16 @@ under it in words and colours (`handout.ts figKeyHTML`, the app's own `keyModel`
 - Not done yet from recs.md: names solved with no memory of the slide before (the frame keeps the solver's standing spots), a cache that lasts across reloads, and the snapshot host's
   prepare / verify (the frame uses the Capture this deck walk). Tests: `tests/notes-figures.test.ts` (every talk, the SVG, placement, key, bare plan, storage seal) and
   `tests/notes-figures-mounts.test.ts` (the sheet and the frame's messages, mounted).
+
+## Wrap (13 Dec 2026, his pick: direction A of `/mnt/project-files/notes-design-13dec/`; sheet `docs/approved/notes-wrap.md`)
+
+His words: "Like text moves around figure and no harsh transitions like squares inside it figure." The figure has no box now and the block's words run down its right, each line stopping where the figure does.
+
+- **The figure melts.** The picture is drawn on the stage's own ground, so it had a tinted square on the white paper. `figures/wrap.ts` reads a small copy of each picture as it is drawn (`in-app.ts wrapOf`, 144 cells wide):
+  what differs from the ground is the figure, grown a little and blurred into an alpha, feathered at the picture's own edge. The alpha goes into the SVG as a small white PNG used as a mask on the picture alone
+  (`figures/svg.ts`, `mask-type: alpha`), so the names over it stay real text. The same pass keeps the figure's outline, 48 rows of how far right it goes (names count), as `data-wrap` on the SVG.
+- **A plate.** A block whose SVG carries `data-wrap` is built into a plate when the sheets are laid out (`notes-wrap.ts plateFor`, called from `notes-pages.ts unitsOf` on a copy of the block): title across, the figure
+  absolute at the left, the words down its right, one left float for each band of the outline, then the chart and what is on screen at the right (82 mm, the width a chart always printed), then the sources. A plate is a band across the head of a sheet
+  (the cover is one too); the blocks after it fill the columns under it; a second plate stands under it when it fits whole. A plate that fits no sheet prints in the columns as before (`fallback`), melted figure and no wrap.
+- **Why floats.** Safari prints no `shape-outside`. A float stack prints the same in Safari, Chrome and a saved PDF (the two-column sheets are laid out by the notes tab for the same reason).
+- Tests: `tests/notes-wrap.test.ts`. Unverified in a browser (13 Dec); the node render of the floats is in `/mnt/project-files/notes-wrap-13dec/`.

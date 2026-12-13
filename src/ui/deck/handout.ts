@@ -28,6 +28,7 @@ import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { GAP, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
+import { CHART_MM, MEASURE_MM } from './notes-wrap.ts';
 import { AUTHOR } from '../shell/words.ts';
 import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
@@ -120,7 +121,7 @@ const paper = (S: string): string => `
   ${S} .screen { margin-top: 2mm; padding: 1.8mm 2.6mm; font-size: 8.2pt; line-height: 1.4; border-radius: 2mm; } ${S} .screen .rd { font-size: 7.6pt; }
   ${S} .screen .eq { font-size: 10pt; } ${S} .screen p + p { margin-top: 1mm; }
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg { margin-top: 1.6mm; }
-  ${S} .fig .fig-pic { border-radius: 2.6mm; } ${S} .fig-key { margin-top: 1mm; font-size: 7pt; gap: 1.6mm; }
+  ${S} .fig-key { margin-top: 1mm; font-size: 7pt; gap: 1.6mm; }
   ${S} .fig-key .fk-bar { width: 22mm; height: 1.6mm; }
   ${S} .line-say { margin-top: 1.6mm; } ${S} .line-say p:last-child { font-size: 10pt; line-height: 1.36; }
   ${S} .slide .say { margin-top: 2mm; font-size: 8.3pt; line-height: 1.42; color: var(--ink-2); }
@@ -145,6 +146,15 @@ const SHEETS = `
 .paged .sheet-head span:first-child { overflow: hidden; text-overflow: ellipsis; } .paged .sheet-foot .n { font-variant-numeric: tabular-nums; }
 .full.paged .slide.cont, .full.paged .check.cont { padding-top: 0; } .full.paged .slide.open { padding-bottom: 0; border-bottom: 0; }
 .full.paged .pic + .pic { margin-top: 1.6mm; } .full.paged .check ol + ol { margin-top: 0; } .full.paged .say.cont { margin-top: 0; }
+/* a block with a figure is a plate (notes-wrap.ts, owner 13 Dec 2026, docs/approved/notes-wrap.md): across both columns at the head of a sheet,
+   the figure melted into the paper at the left (no box, figures/wrap.ts) and the words down its right: one float a band of its height, as wide as the figure
+   is there, so each line stops where the figure does; the chart and what is on screen at the right under the words, then the sources */
+.paged .plate-band { flex: none; }
+.full.paged .plate-body { position: relative; z-index: 0; min-height: var(--fh); margin-top: 2.2mm; }
+.full.paged .plate .fig { position: absolute; z-index: -1; left: 0; top: 0; width: var(--fw); max-width: none; margin: 0; }
+.full.paged .plate-sp { float: left; clear: left; }
+.full.paged .plate-text > :is(.line-say, .say, .ask, .src) { max-width: ${MEASURE_MM}mm; }
+.full.paged .plate-aside { margin-left: auto; width: ${CHART_MM}mm; }
 ${paper('.full.paged')}
 @media screen {
   body.sheets main { max-width: none; }
@@ -189,7 +199,7 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
 .screen .eq { font: 15px/1.4 'STIX Two Math', 'Cambria Math', ${DISPLAY_STACK}; color: var(--ink); } .screen .eq sub { font-size: .72em; line-height: 0; }
 .screen .rd { color: var(--ink-3); font-size: 12.5px; } .screen .rd b { color: var(--ink-2); }
 /* the slide's figure as the room saw it, drawn by the app on this device with its own names as text (deck/figures, owner 13 Dec 2026), under the key line; its lens key under it */
-.fig .fig-pic { overflow: hidden; border-radius: 10px; background: var(--paper); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.fig .fig-pic { overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .fig-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 11.5px; line-height: 1.3; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .fig-key .fk-name { color: var(--ink-2); font-weight: 600; }
 .fig-key .fk-bar { display: inline-block; width: 84px; height: 6px; border-radius: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }

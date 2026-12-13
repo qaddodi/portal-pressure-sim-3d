@@ -1,0 +1,82 @@
+// A small stand-in for the notes tab's document, with heights in px as a browser would give them, for the tests of the wrap layout (tests/notes-wrap.test.ts). There is no layout in node, so each
+// element's height is its own `h` plus its children's; the few rules a plate needs are written out: a plate's body is as tall as its figure's room or its words (the figure stands out of the
+// flow), the floats that wrap the words take no height, a column holds what its sheet leaves, and a sheet is a box of a given height whose bands take theirs.
+export const SENTENCE_PX = 40;
+
+export class El {
+  className = ''; children: El[] = []; parentElement: El | null = null; text = ''; h = 0; attrs: Record<string, string> = {};
+  vars: Record<string, string> = {};
+  style = { cssText: '', setProperty: (k: string, v: string) => { this.vars[k] = v; } };
+  readonly tagName: string; readonly ownerDocument: Doc;
+  constructor(tagName: string, ownerDocument: Doc) { this.tagName = tagName; this.ownerDocument = ownerDocument; }
+  get classList() {
+    const set = () => new Set(this.className.split(' ').filter(Boolean)), put = (k: Set<string>) => { this.className = [...k].join(' '); };
+    return { contains: (c: string) => set().has(c), add: (c: string) => { const k = set(); k.add(c); put(k); },
+      toggle: (c: string, on: boolean) => { const k = set(); if (on) k.add(c); else k.delete(c); put(k); } };
+  }
+  append(...xs: El[]) { for (const x of xs) { x.remove(); x.parentElement = this; this.children.push(x); } }
+  insertBefore(x: El, ref: El | null) { x.remove(); x.parentElement = this; const i = ref ? this.children.indexOf(ref) : -1; if (i < 0) this.children.push(x); else this.children.splice(i, 0, x); }
+  replaceChildren(...xs: El[]) { for (const c of this.children) c.parentElement = null; this.children = []; this.append(...xs); }
+  remove() { const p = this.parentElement; if (p) p.children.splice(p.children.indexOf(this), 1); this.parentElement = null; }
+  cloneNode(deep: boolean): El {
+    const e = new El(this.tagName, this.ownerDocument);
+    Object.assign(e, { className: this.className, text: this.text, h: this.h, attrs: { ...this.attrs }, vars: { ...this.vars } });
+    if (deep) e.append(...this.children.map((c) => c.cloneNode(true)));
+    return e;
+  }
+  get firstElementChild(): El | null { return this.children[0] ?? null; }
+  get lastElementChild(): El | null { return this.children.at(-1) ?? null; }
+  get nextElementSibling(): El | null { const p = this.parentElement; return p ? p.children[p.children.indexOf(this) + 1] ?? null : null; }
+  get textContent(): string { return this.text + this.children.map((c) => c.textContent).join(''); }
+  set textContent(t: string) { this.children = []; this.text = t; }
+  setAttribute(k: string, v: string) { this.attrs[k] = v; }
+  getAttribute(k: string): string | null { return this.attrs[k] ?? null; }
+  matches(sel: string) { const [tag, ...cls] = sel.split('.'); return (!tag || tag === this.tagName) && cls.every((c) => this.classList.contains(c)); }
+  closest(sel: string): El | null { let e: El | null = this; while (e && !e.matches(sel)) e = e.parentElement; return e; }
+  get height(): number {
+    const kids = this.children.reduce((a, c) => a + c.height, 0);
+    if (this.classList.contains('plate-sp') || this.classList.contains('fig')) return 0;
+    if (this.classList.contains('plate-body')) {
+      const fh = Number.parseFloat(this.vars['--fh'] ?? '0') * 96 / 25.4;
+      return Math.max(fh, this.children.filter((c) => !c.classList.contains('fig')).reduce((a, c) => a + c.height, 0));
+    }
+    const own = this.tagName === 'p' && !this.children.length ? this.text.split(/(?<=[.?!])\s+/).filter(Boolean).length * SENTENCE_PX : this.h;
+    return own + kids;
+  }
+  get scrollHeight() { return this.height; }
+  /** A sheet's columns hold what the bands leave of the sheet's inner height; a column is as tall as that. */
+  get clientHeight() {
+    const sheet = this.closest('.sheet');
+    if (this.classList.contains('cols') || this.classList.contains('col')) {
+      const bands = sheet ? sheet.children.filter((c) => c.classList.contains('band')).reduce((a, c) => a + c.height, 0) : 0;
+      return Math.max(0, (sheet?.attrs['data-inner'] ? Number(sheet.attrs['data-inner']) : INNER_PX) - bands);
+    }
+    return 1e9;
+  }
+}
+/** The height a sheet gives its bands and columns together, px: Letter's 279.4 mm less the margins, the head and the foot. */
+export const INNER_PX = 900;
+export class Doc {
+  body = new El('body', this);
+  createElement(tag: string) { return new El(tag, this); }
+}
+export const el = (doc: Doc, tag: string, cls: string, h = 0, ...kids: El[]) => { const e = doc.createElement(tag); e.className = cls; e.h = h; e.append(...kids); return e; };
+export const para = (doc: Doc, text: string) => { const p = doc.createElement('p'); p.text = text; return p; };
+export const all = (e: El): El[] => [e, ...e.children.flatMap(all)];
+export const sentences = (n: number): string => Array.from({ length: n }, (_, i) => `Sentence number ${i + 1} says one thing.`).join(' ');
+
+/** A block of the notes as handout.ts writes it: the top (kick, title, line, figure, what is on screen, chart), the background, the question, the sources. `fig` is the figure's svg attributes
+ *  (a viewBox and the outline) or none. */
+export function block(doc: Doc, o: { fig?: { aspect?: number; rows?: string } | null; say?: number; pics?: number } = {}): El {
+  const svg = doc.createElement('svg');
+  if (o.fig) { const a = o.fig.aspect ?? 1.25; svg.setAttribute('viewBox', `0 0 ${Math.round(a * 700)} 700`); svg.setAttribute('data-wrap', o.fig.rows ?? Array.from({ length: 48 }, (_, i) => (i === 0 ? 0.2 : 0.9)).join(',')); }
+  const fig = o.fig ? el(doc, 'figure', 'fig', 250, el(doc, 'div', 'fig-pic', 0, svg), el(doc, 'p', 'fig-key', 14)) : null;
+  const pics = o.pics ?? 1;
+  const top = el(doc, 'div', 'top', 0, el(doc, 'p', 'kick', 14), el(doc, 'h2', '', 26), el(doc, 'div', 'line-say', 56), ...(fig ? [fig] : []),
+    el(doc, 'div', 'screen', 70), ...(pics <= 2 ? [el(doc, 'figure', 'pic', 190)] : []));
+  const sec = el(doc, 'section', 'slide', 0, top);
+  if (pics > 2) sec.append(el(doc, 'figure', 'pic many', 0, ...Array.from({ length: pics }, () => el(doc, 'svg', '', 100))));
+  sec.append(el(doc, 'div', 'say', 0, para(doc, sentences(o.say ?? 4))), el(doc, 'div', 'ask', 60), para(doc, 'Source: Baveno VIII.'));
+  sec.children.at(-1)!.className = 'src';
+  return sec;
+}

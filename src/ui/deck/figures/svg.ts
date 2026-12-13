@@ -2,6 +2,7 @@
 // rings as SVG lines and shapes (recs.md section 4, choice 5). Real text stays sharp at any zoom and is found by a search in the PDF. Pure: the items are the capture's reading of the
 // label layer (ui/capture/capture-dom.ts readLayers), in the page's CSS px; node tests every kind (tests/notes-figures.test.ts).
 import { figureItems, type Box, type Item, type Paint } from '../../shell/figure-image.ts';
+import { wrapAttr } from './wrap.ts';
 
 const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 const n = (v: number): string => String(Math.round(v * 10) / 10);
@@ -60,6 +61,9 @@ export interface FigureIn {
   items: Item[];
   /** words for a screen reader: what the figure shows */
   label: string;
+  /** the wrap design (wrap.ts): the figure's own alpha as a small PNG (data URL, white with the alpha in its alpha channel) that melts the picture's edge into the paper, with no box, and the
+   *  outline the notes' lines follow; `id` is unique among the figures of one page (a mask is found by its id in the whole document) */
+  wrap?: { id: string; mask: string; rows: readonly number[] };
 }
 
 /** The figure as one SVG of the stage's size: the picture under, the settled names on the stage over it (figure-image.ts figureItems: faded and off-stage ones are left out). */
@@ -67,8 +71,16 @@ export function figureSvg(f: FigureIn): string {
   const defs: string[] = [];
   const body = figureItems(f.items, f.stage).map((i) => itemSvg(i, f.stage, defs)).join('');
   const w = n(f.stage.w), h = n(f.stage.h);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(f.label)}">`
-    + `${defs.length ? `<defs>${defs.join('')}</defs>` : ''}<image href="${esc(f.picture)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none"/>${body}</svg>`;
+  // (the wrap design: only the picture is masked, so the names over it stay real text; a mask laid on the whole figure would make a PDF of its names a picture)
+  const wid = f.wrap ? `fm-${f.wrap.id.replace(/[^\w-]/g, '')}` : '';
+  if (f.wrap) {
+    defs.push(`<mask id="${wid}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" style="mask-type: alpha">`
+      + `<image href="${esc(f.wrap.mask)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none"/></mask>`);
+  }
+  const wrapAt = f.wrap ? ` data-wrap="${wrapAttr(f.wrap.rows)}"` : '';
+  const picture = `<image href="${esc(f.picture)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none"${f.wrap ? ` mask="url(#${wid})"` : ''}/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(f.label)}"${wrapAt}>`
+    + `${defs.length ? `<defs>${defs.join('')}</defs>` : ''}${picture}${body}</svg>`;
 }
 
 /** The names a figure carries, for its screen reader words: each settled text on the stage once, in order. */
