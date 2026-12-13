@@ -8,9 +8,11 @@ import { fileURLToPath } from 'node:url';
 import { COURSES } from '../src/ui/histories/courses.ts';
 import { playCourse, metaOf } from '../src/ui/histories/play.ts';
 import { render } from '../src/ui/histories/render.ts';
+import { stampDerived } from './pin-derived.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(root, 'src/ui/histories');
 mkdirSync(resolve(out, 'baked'), { recursive: true });
 const files = render(COURSES.map((c) => { const b = playCourse(c); return { c, b, meta: metaOf(c, b) }; }));
 for (const [name, text] of Object.entries(files)) { writeFileSync(resolve(out, name), text); console.log('wrote', name, text.length); }
+stampDerived('histories');
