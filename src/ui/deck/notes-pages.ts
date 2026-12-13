@@ -265,6 +265,8 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
       // (under the cover, page 1's only band, a figure may be smaller still rather than print in the columns: the journal opening is taller than the old cover, and on the iPhone dialog's
       // sheet it left the first figure no room at its least share, so it fell back to a column, 13 Dec run; page 1 is never the cover alone, so it is not moved to page 2)
       if (fresh()) return bandsOf(sheet).length ? tryPlate(u.story!, COVER_FIG_SHARE) : null;
+      // (the sheet it leaves ends as a journal page ends: its last columns balanced, level, never the case and the chart down one column beside an empty one, 13 Dec run)
+      if (!regionEmpty()) balance();
       newSheet();
       return tryPlate(u.story!);
     },

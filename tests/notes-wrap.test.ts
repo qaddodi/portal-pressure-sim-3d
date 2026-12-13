@@ -329,6 +329,17 @@ test('a plate that lays out a little taller than its room was worked out to be t
   }
 });
 
+test('a sheet the next plate leaves ends balanced: its last columns level, never the case and the chart down one column beside an empty one', () => {
+  const d = new Doc();
+  const full = notes(d, [block(d, { fig: {}, say: 2, picH: 190 }), block(d, { fig: {}, say: 2, picH: 190 })]);
+  paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false) });
+  const sheets = sheetsOf(full);
+  assert.ok(sheets.length >= 2, 'the second plate opens the next sheet');
+  const last = sheets[0]!.children.filter((c) => c.className === 'cols').at(-1)!;
+  assert.ok(last.vars.height, 'the last columns of the sheet it leaves are set to a height');
+  assert.ok(last.children.every((c) => c.children.length > 0), 'and both hold something');
+});
+
 test('the cover still opens page 1, and a plate goes under it', () => {
   const d = new Doc(), full = notes(d, [block(d, { fig: {}, say: 3 })]);
   paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false) });
