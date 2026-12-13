@@ -23,6 +23,14 @@ const MICRO_WARM_MS = 120000;
 export const CONFLICTS = ['layout', 'audit', 'stress', 'look', 'sweep', 'promotion', 'debug', 'gallery', 'check', 'req'] as const;
 
 /** (`?look=dark` is the capture address's own look; only a bare `?look` is the look board, entry.ts) */
+/** The next frame of the page's clock (its tags step), or `capMs` of real time: whichever is first. A wait that wakes on the work it waits for, not on a timer of its own. */
+const nextFrame = (capMs: number): Promise<void> => new Promise<void>((ok) => {
+  let done = false;
+  const go = (): void => { if (done) return; done = true; off(); clock.cancel(timer); ok(); };
+  const off = clock.on('tags', go, 100, { name: 'snapshot-warm' });
+  const timer = clock.afterReal(go, capMs, 'snapshot-warm');
+});
+
 export function conflictsOf(search: string): string[] { return CONFLICTS.filter((id) => (id === 'look' ? flagValue(id, search) === '' : flagOn(id, search))); }
 
 /** The page is ready for a first request: the engine is up, the splash is gone and the figure has drawn. */
@@ -66,7 +74,7 @@ export function createSnapshotApi(o: { liveDraw?: boolean; direct?: boolean; sta
     trace: traceLines,
     beginPicture, endPicture, waits: () => deadlineNow().waits(),
     // (every chunk a first talk waits on, fetched once here: the talk's words, the talk's own UI, its charts' card and the case runner the reset reads; each was a slide's cold fetch before)
-    async warm(decks, open) {
+    async warm(decks, open, slides) {
       const w0 = clock.nowReal();
       // (every face the page declares, read in now: a face first used by a slide's words began loading after the draw, 12 Dec, and the shot was refused. Read beside the chunks, not after
       //  them: the two share no work, and the run's start waited for the sum of both)
@@ -81,12 +89,13 @@ export function createSnapshotApi(o: { liveDraw?: boolean; direct?: boolean; sta
       if (open && startTalk(open, 0)) {
         const t0 = clock.nowReal();
         const up = (): boolean => talkId() === open && !!document.querySelector('.dk-card[data-phase="in"]') && !document.documentElement.classList.contains('pz-covered');
-        while (!up() && clock.nowReal() - t0 < 90000) await new Promise<void>((ok) => { clock.afterReal(ok, 16, 'snapshot-warm'); });
+        while (!up() && clock.nowReal() - t0 < 90000) await nextFrame(50);
       }
       const w2 = clock.nowReal();
       // (a talk with a dive makes the lobule and the sinusoid from its start, in the page's background slot (scene-link.ts microAhead). A slide parks that slot (host.ts), so the
       //  first lobule slide made all of it in its own time: NCPH 2 ran 6.8 s to its deadline on dive-ready, its names and the lobule's captions, 12 Dec run 45. Made here, at page start)
-      const views = new Set(read.flatMap((d) => d?.slides.map((sl) => sl.scene?.view) ?? []));
+      // (only the views of the slides this run takes: a batch of ten slides warmed the lobule and the sinusoid for every slide of its talks, and waited for it)
+      const views = new Set(read.flatMap((d) => d?.slides.filter((sl) => !slides || slides.has(`${d.id}/${sl.id}`)).map((sl) => sl.scene?.view) ?? []));
       let said = '';
       if (views.has('lobule') || views.has('sinusoid')) {
         const t0 = clock.nowReal(), ready = (): boolean => (views.has('sinusoid') ? cel.microPrimedNow : cel.primedFor('lobule'));

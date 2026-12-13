@@ -45,13 +45,17 @@ export function createFramebufferPool<T>(make: (w: number, h: number) => T, drop
 }
 
 /** The page canvas a static batch reuses (the figure and the cards/labels layer composited on it). Each shot's small contact-sheet copy is NOT pooled: the sheet keeps those until it is laid out. */
-export interface ShotPools { size: ShotSize; page: FramebufferPool<HTMLCanvasElement> }
+export interface ShotPools {
+  size: ShotSize; page: FramebufferPool<HTMLCanvasElement>;
+  /** the second page canvas: the shots take the two in turn, so a shot draws at once while the encoder is still copying the one before it (capture-shot.ts) */
+  alt: FramebufferPool<HTMLCanvasElement>;
+}
 
 /** The pools of one batch on real canvases. Needs a page (`document`); a Node test passes its own `canvas` factory. */
 export function createShotPools(size: ShotSize, canvas: () => HTMLCanvasElement = () => document.createElement('canvas')): ShotPools {
   const mk = (w: number, h: number): HTMLCanvasElement => { const c = canvas(); c.width = w; c.height = h; return c; };
   const drop = (c: HTMLCanvasElement): void => { c.width = 0; c.height = 0; };
-  return { size, page: createFramebufferPool(mk, drop) };
+  return { size, page: createFramebufferPool(mk, drop), alt: createFramebufferPool(mk, drop) };
 }
 
 /** The key a page canvas of this pixel size is pooled under (the size the draw came out at, which equals the batch's fixed size while the viewport holds still). */

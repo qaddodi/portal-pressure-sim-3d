@@ -36,12 +36,15 @@ export interface ShotAsk {
   /** the static renderer's fixed-size page canvas, made once and reused for the whole batch (default off: a new canvas per shot, as before) */
   pools?: ShotPools;
 }
-/** The last picture's copy for the encoder: a pooled page canvas is drawn over by the next shot, which waits for it (a few ms) so the copy is always of its own picture. */
-let lastTaken: Promise<void> = Promise.resolve();
+/** The encoder's copy of each pooled page canvas's last picture: a canvas is drawn over by the shot after next, which waits for its copy (long done) so the copy is always of its own picture.
+ *  The shots take the two canvases in turn: waiting for the picture just before took 17 ms a shot (13 Dec run of 0f1fdb44, unnamed_ms), the copy being what that wait was for. */
+const takenBy: Promise<void>[] = [Promise.resolve(), Promise.resolve()];
+let side = 0;
 export async function drawShot(o: ShotAsk): Promise<Shot | null> {
-  await lastTaken;
   const pools = o.pools;
-  const into = pools ? (w: number, h: number) => pools.page.get(pageSizeOf(w, h, pools.size)) : undefined;
+  const slot = pools ? (side = 1 - side) : 0;
+  await takenBy[slot];
+  const into = pools ? (w: number, h: number) => (slot ? pools.alt : pools.page).get(pageSizeOf(w, h, pools.size)) : undefined;
   const s0 = clock.nowReal();
   const drawn = await drawScreen(new Date(), { ratio: o.ratio, timed: !!o.fast, keepFigure: !!o.fast, finish: !!o.finish, ...(into ? { into } : {}) });
   if (!drawn) return null;
@@ -49,7 +52,7 @@ export async function drawShot(o: ShotAsk): Promise<Shot | null> {
   // (the encoder copies the picture inside this call and works off this thread: Safari's own toBlob held the page about 100 ms a picture)
   const enc = o.png ? pictureEncoder.encode(drawn.canvas, 'image/png') : pictureEncoder.encode(drawn.canvas, 'image/jpeg', 0.85);
   const encoded = enc.bytes;
-  lastTaken = enc.taken;
+  takenBy[slot] = enc.taken;
   const encodeMs = encoded.then(() => Math.round((clock.nowReal() - e0) * 10) / 10);
   const shape = { w: drawn.canvas.width, h: drawn.canvas.height };
   const L = collageLayout(1, shape), thumb = document.createElement('canvas');
