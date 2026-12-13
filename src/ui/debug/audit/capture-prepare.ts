@@ -20,7 +20,7 @@ import type { LadderData } from '../../charts/ladder/data.ts';
 type Rec = Record<string, unknown>;
 
 /** The chart work of a talk's slides, from the states in now. A slide with no state of its own (a chain that failed) has no job: its card asks for it itself. */
-export function jobsOf(id: string): PrepJob[] {
+export function jobsOf(id: string, only?: ReadonlySet<string>): PrepJob[] {
   const c = copiedOf(id), results = useStates.getState().results[id] ?? [];
   if (!c) return [];
   const slides = c.slides as CopiedSlide[];
@@ -28,6 +28,8 @@ export function jobsOf(id: string): PrepJob[] {
   const out: PrepJob[] = [];
   slides.forEach((cs, j) => {
     const tool = (cs.tool ?? {}) as Rec, key = `${id}/${cs.id}`, r = results[j];
+    // (only the slides this run takes: ten picked slides worked out every chart of their talks, 3.3 s and the memory of the unused ones, 13 Dec run of eaf2ff76)
+    if (only && !only.has(key)) return;
     // (as the data card gives it: a state that is only baked has no snapshot to sweep from, so the sweep waits for the live one, ToolCardBody)
     const state: SlideState | null = r?.fp && !(r as { baked?: boolean }).baked ? { fp: r.fp as Fp, params: r.params, base: r.base, snap: r.snap } : null;
     if (tool.kind === 'curve' || tool.kind === 'course') {
@@ -44,7 +46,7 @@ export function jobsOf(id: string): PrepJob[] {
 }
 
 /** The page's functions for `prepareDeck`. */
-export const pagePrepare = (stop: () => boolean): PrepareDeps => ({
+export const pagePrepare = (stop: () => boolean, only?: ReadonlySet<string>): PrepareDeps => ({
   now: () => clock.nowReal(),
   after: (ms, fn) => { const id = clock.afterReal(fn, ms, 'capture-prepare'); return () => { clock.cancel(id); }; },
   stop,
@@ -53,5 +55,5 @@ export const pagePrepare = (stop: () => boolean): PrepareDeps => ({
   baked: (id) => !!bakedById(id) || !!bakedResultsById(id),
   ensureStates: (id) => { const c = copiedOf(id); return c ? ensureStates(c) : Promise.resolve(); },
   failed: (id) => useStates.getState().failed[id] ?? '',
-  jobs: jobsOf,
+  jobs: (id) => jobsOf(id, only),
 });

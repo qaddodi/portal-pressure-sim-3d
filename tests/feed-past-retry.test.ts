@@ -131,3 +131,21 @@ test('the watchdog stops when the instrument goes, and asks at most five times f
   assert.equal(asked.length, 0, 'nothing wants a past: nothing asked');
   refuse = 0;
 });
+
+test('a card that leaves after the next one came in does not take the next one\'s want with it (Variceal bleed 2 and 16: "past not asked" for 15 s)', async () => {
+  await bootEngine(worker, 'csph');
+  const f = new SampleFeed();
+  refuse = 0; lag = 0; asked.length = 0;
+  const leaving = f.want('beat-card', 16);
+  const entering = f.want('beat-card', 16);   // (the new slide's card mounts before the old one's cleanup runs)
+  leaving();
+  f.adopt(rest);
+  await settle(80);
+  assert.ok(asked.length >= 1, 'the entering card\'s past is asked for');
+  assert.ok(f.t.length > 0 && f.last - f.t[0]! > 15, 'the record holds it');
+  entering();
+  asked.length = 0;
+  f.adopt(rest);
+  await settle(40);
+  assert.equal(asked.length, 0, 'nothing is wanted once the last card has gone');
+});

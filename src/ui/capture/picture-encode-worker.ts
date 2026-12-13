@@ -7,9 +7,13 @@ interface Ask { id: number; bitmap: ImageBitmap; type: string; quality?: number 
 const able = typeof OffscreenCanvas !== 'undefined' && typeof OffscreenCanvas.prototype.convertToBlob === 'function';
 let canvas: OffscreenCanvas | null = null;
 
+// (one picture at a time: they share the one canvas, and a shot that took 90 ms was drawn onto it while the one before was still being encoded, which took 220 to 480 ms. The page asks one
+//  after another and the queue answers in the same order, so a picture waits only for the ones it came after)
+let queue: Promise<void> = Promise.resolve();
+
 self.onmessage = (e: MessageEvent<Ask>): void => {
   const { id, bitmap, type, quality } = e.data;
-  void (async () => {
+  queue = queue.then(async () => {
     try {
       // (one canvas for the batch: every picture of a run is the same size)
       if (!canvas || canvas.width !== bitmap.width || canvas.height !== bitmap.height) canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
@@ -26,6 +30,6 @@ self.onmessage = (e: MessageEvent<Ask>): void => {
       try { bitmap.close(); } catch { /* (already let go) */ }
       postMessage({ id, error: String((err as Error)?.message ?? err) });
     }
-  })();
+  });
 };
 postMessage({ ready: able });

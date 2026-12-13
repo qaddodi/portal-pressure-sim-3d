@@ -232,11 +232,14 @@ export class SampleFeed {
 
   /** An instrument wants this many seconds of past under its trace while it is on screen; the release is what it calls when it goes. `landed` redraws it once the past is in. */
   want(tag: string, secs: number, landed?: () => void): () => void {
-    this.wants.set(tag, { secs, landed });
+    const mine = { secs, landed };
+    this.wants.set(tag, mine);
     // (an instrument that opens on a model at rest has no frame coming to ask on: asked now, on the frame the record last had)
     if (this.lastF) this.wantPast(this.lastF);
     this.guard();
-    return () => { this.wants.delete(tag); };
+    // (only its own: a card that leaves after the next one came in, a beat card on a slide that follows a beat card, let go of the tag the new card holds, and the new card's past was never asked,
+    //  "0 samples, past not asked" for the 15 s of two pictures of Variceal bleed 2 and 16, 13 Dec run of eaf2ff76)
+    return () => { if (this.wants.get(tag) === mine) this.wants.delete(tag); };
   }
   private wanted(): number { let m = 0; for (const w of this.wants.values()) if (w.secs > m) m = w.secs; return m; }
   /** A record that has just begun on a landed state (the slide's easing is over) holds none of the past the instruments show: ask the engine for it once. (It answers empty while the model eases,
@@ -255,6 +258,8 @@ export class SampleFeed {
     void this.backfillRetry(need).then((ok) => {
       this.asking--;
       if (ok && generation === this.gen) for (const w of this.wants.values()) w.landed?.();
+      // (the record began again under this ask, and the new one has none: asked for it now, not at the watchdog's next look)
+      else if (generation !== this.gen && this.lastF && this.wanted()) this.wantPast(this.lastF);
     });
   }
   /** A backstop for the frames: while an instrument wants a past the record does not hold, the past is asked again every 100 ms of real time when no ask is under way, whatever the last frame
