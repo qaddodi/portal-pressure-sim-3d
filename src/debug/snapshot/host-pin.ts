@@ -8,7 +8,7 @@
 import { engine, latest, live } from '../../engine/index.ts';
 import { clock } from '../../clock/frame.ts';
 import type { ToWorker } from '../../engine/hales/host/protocol.d.ts';
-import { afterReal, note, whenTags } from './host-lib.ts';
+import { afterReal, note, whenTags, lap } from './host-lib.ts';
 import { SnapshotError } from './types.ts';
 import type { Req } from './coordinator.ts';
 
@@ -63,6 +63,7 @@ export async function pinModel(r: Req): Promise<string> {
   // (sent past the tap: putting the same state back is not a move of the model)
   const raw = Object.getPrototypeOf(c).send.bind(c) as (m: ToWorker) => void;
   const before = live.frame?.gen;
+  let tp = clock.nowReal();
   raw({ type: 'restore', snap });
   for (const m of after) raw(m);
   raw({ type: 'run', running: false });
@@ -74,6 +75,7 @@ export async function pinModel(r: Req): Promise<string> {
   const said = `${Math.round(ws?.jobMs ?? 0)} ms of jobs, ${Math.round(ws?.busy ?? 0)} ms stepping, ${ws?.steps ?? 0} steps`;
   const when = `the worker answered ${Math.round((ws?.secs ?? 0) * 1000)} ms after the reset's count began, its longest gap ${Math.round(ws?.maxGap ?? 0)} ms`;
   note(`model moment: the worker answered (its jobs since last asked: ${jobs || 'none'}; ${said}; ${when})`);
+  tp = lap('model.pin_worker', tp);
   if (!r.live()) return '';
   const t = snap.t!;
   // A different slide can have the same time. restore increments the worker's generation.
@@ -88,6 +90,7 @@ export async function pinModel(r: Req): Promise<string> {
       new Promise<void>((ok) => { cancel = afterReal(5000, ok); r.onEnd(cancel); }),
     ]);
   } finally { cancel(); }
+  lap('model.pin_frame', tp);
   if (!r.live()) return '';
   if (!ready()) throw new SnapshotError('pin-unconfirmed', 'model', `No new paused live frame confirmed the restore at t=${t}`);
   pinned = snap;

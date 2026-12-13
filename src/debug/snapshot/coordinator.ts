@@ -41,6 +41,9 @@ export interface Host {
   mark?(line: string): void;
   keys(): Keys;
   facts(): Facts;
+  /** the parts of the phases, real ms by name (`model.pin`): cleared with the phases at the start of a request and of a step, read with the stats. Optional. */
+  laps?(): Record<string, number>;
+  lapsClear?(): void;
 }
 
 export interface Limits {
@@ -75,7 +78,7 @@ export function createCoordinator(host: Host, limits: Limits = DEFAULT_LIMITS) {
     if (owner) { stat.busyRejects++; throw new SnapshotError('busy', 'busy', `the page is held by request ${owner.revision}; release its ticket first`); }
     const rev = ++revision, req: Req = { revision: rev, live: () => owner === me, onEnd: (f) => { me.ends.push(f); } };
     const me: Owner = { ticket: null, ends: [], revision: rev, req, target };
-    owner = me; stat.revision = me.revision; stat.phases = {};
+    owner = me; stat.revision = me.revision; stat.phases = {}; host.lapsClear?.();
     try {
       await phase('reset', me, async () => { await host.accept?.(target); await host.reset(target, req); }, 'reset', target);
       await phase('model', me, () => host.model(target, req), 'model', target);
@@ -117,7 +120,7 @@ export function createCoordinator(host: Host, limits: Limits = DEFAULT_LIMITS) {
   async function again(ticket: Ticket, step: (r: Req) => Promise<void>): Promise<Ticket> {
     const me = owner;
     if (!me || me.revision !== ticket.revision || me.ticket === null) throw new SnapshotError('not-held', 'busy', 'the ticket is not the held one: nothing to go on from');
-    me.ticket = null; stat.phases = {};
+    me.ticket = null; stat.phases = {}; host.lapsClear?.();
     try {
       await phase('ui', me, () => step(me.req), 'ui', me.target);
       return await arrive(me, me.req, me.target);
@@ -157,7 +160,7 @@ export function createCoordinator(host: Host, limits: Limits = DEFAULT_LIMITS) {
     if (owner && owner.revision === ticket.revision) { const o = owner; owner = null; end(o); }
   }
 
-  const stats = (): Stats => ({ ...stat, phases: { ...stat.phases }, draws: host.draws() });
+  const stats = (): Stats => ({ ...stat, phases: { ...stat.phases }, draws: host.draws(), ...(host.laps ? { laps: host.laps() } : {}) });
   return { prepare, again, act, verify, release, stats, facts: () => host.facts(), get busy(): boolean { return owner !== null; }, PHASES };
 }
 export type Coordinator = ReturnType<typeof createCoordinator>;

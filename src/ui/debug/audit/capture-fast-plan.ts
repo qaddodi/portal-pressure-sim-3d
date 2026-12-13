@@ -227,6 +227,8 @@ export interface FastDeps<S> {
 const codeOf = (e: unknown): string => (e && typeof e === 'object' && typeof (e as { code?: unknown }).code === 'string' ? (e as { code: string }).code : 'failed');
 const messageOf = (e: unknown): string => String((e as Error)?.message ?? e);
 const r1 = (v: number): number => Math.round(v * 10) / 10;
+/** A request's phases and the parts of them (`model.pin`, host-lib.ts lap), one record: the row and the timing log read both by name. */
+export const phasesOf = (s: Stats): Record<string, number> => ({ ...s.phases, ...(s.laps ?? {}) });
 
 /** The slide's choice pictures, taken inside the request that holds the slide (the slide is not opened again): each control that is not the one standing on is pressed,
  *  the page brought to rest on its result (the same settle, commit and quiet passes as the slide's own picture, `again`), the picture drawn and checked, and the controls
@@ -259,7 +261,7 @@ async function takeChoices<S>(it: FastItem, ticket: Ticket, d: FastDeps<S>, seen
         // (the request is let go of when a step or its passes fail: nothing more can be pressed on this slide)
         row.log = d.api.trace(); row.prepareMs = r1(d.now() - p0); row.code = codeOf(e); row.note = `${messageOf(e)} | ${d.api.trace().slice(-4).join(' | ')}`; lost = true; break;
       }
-      row.log = d.api.trace(); row.prepareMs = r1(d.now() - p0); row.phases = { ...d.api.stats().phases };
+      row.log = d.api.trace(); row.prepareMs = r1(d.now() - p0); row.phases = phasesOf(d.api.stats());
       step = async () => {};   // (a retake is the same state, drawn again: nothing more is pressed)
       const outcome = press.outcome();
       if (outcome === 'gone') { row.status = 'skipped'; row.code = 'choice-gone'; row.note = `the control "${nm}" was no longer on the slide when it was to be pressed`; break; }
@@ -340,7 +342,7 @@ export async function runFast<S>(items: readonly FastItem[], d: FastDeps<S>): Pr
         continue;
       }
       row.log = d.api.trace();
-      row.prepareMs = r1(d.now() - p0); row.phases = { ...d.api.stats().phases };
+      row.prepareMs = r1(d.now() - p0); row.phases = phasesOf(d.api.stats());
       let keep = false;
       try {
         const w0 = d.now();
@@ -409,6 +411,11 @@ export function createCostMeter(scale: () => number): Ledger & { begin(): void; 
 const PH = (p: string) => (r: FastRow): number | string => r.phases[p] ?? '';
 const FR = (p: string) => (r: FastRow): number | string => r.frames[p] ?? '';
 const SH = (p: string) => (r: FastRow): number | string => r.shot[p] ?? '';
+/** The parts of the model and settle phases, in the order they run (the laps the host keeps, host-slide.ts and host.ts): the timing log has a column for each, empty when a request never ran it. */
+export const LAP_COLUMNS: readonly string[] = [
+  'model.find', 'model.open', 'model.apply', 'model.walk', 'model.pin', 'model.pin_worker', 'model.pin_frame', 'model.still', 'model.beats', 'model.step', 'model.repin',
+  'settle.still', 'settle.layout', 'settle.labels',
+];
 const NAMED = ['state', 'read', 'masks', 'paint', 'draw', 'readback', 'thumb', 'pre', 'alloc', 'take_other', 'enc_start'];
 export const COLUMNS: readonly { name: string; get: (r: FastRow) => number | string; ms: boolean }[] = [
   { name: 'file', get: (r) => r.file, ms: false }, { name: 'deck', get: (r) => r.deck, ms: false }, { name: 'stop', get: (r) => r.stop, ms: false },
@@ -419,6 +426,8 @@ export const COLUMNS: readonly { name: string; get: (r: FastRow) => number | str
   { name: 'setup_ms', get: (r) => r.prepareMs, ms: true },
   { name: 'reset_ms', get: PH('reset'), ms: true }, { name: 'model_ms', get: PH('model'), ms: true }, { name: 'ui_ms', get: PH('ui'), ms: true },
   { name: 'settle_ms', get: PH('settle'), ms: true }, { name: 'commit_ms', get: PH('commit'), ms: true }, { name: 'quiet_ms', get: PH('quiet'), ms: true },
+  // (the parts of the model and settle phases, `model_pin_ms` and the rest: where the setup's time went, in the order the host runs them)
+  ...LAP_COLUMNS.map((n) => ({ name: `${n.replace('.', '_')}_ms`, get: PH(n), ms: true })),
   { name: 'label_solve_ms', get: FR('label_solve'), ms: true }, { name: 'label_layer_ms', get: FR('label_layer'), ms: true },
   { name: 'engine_ms', get: FR('engine'), ms: true }, { name: 'tween_ms', get: FR('tween'), ms: true },
   { name: 'camera_ms', get: FR('camera'), ms: true }, { name: 'tags_ms', get: FR('tags'), ms: true },
@@ -495,7 +504,9 @@ export function timingSummaryText(rows: readonly FastRow[], run: RunSteps, wallM
   out.push('', ...opLines(rows), '');
   out.push('Reading it: total = setup (reset, model, ui, settle, commit, quiet) + picture (state, GPU draw, read back, card read, masks, paint, thumbnail) + verify.',
     'The page\'s frames (engine, tween, camera, tags, label layer and solve) happen inside setup.',
-    'encode_ms runs off the main thread while the next slide is reached, so it is not part of total.', '');
+    'encode_ms runs off the main thread while the next slide is reached, so it is not part of total.',
+    'model_find to model_repin and settle_still to settle_labels are parts of model_ms and settle_ms',
+    '(model_pin_worker and model_pin_frame are parts of model_pin): read them one by one, never add them to the phase.', '');
   const parts = ['reset_ms', 'model_ms', 'ui_ms', 'settle_ms', 'commit_ms', 'quiet_ms', 'card_read_ms', 'masks_ms', 'paint_ms', 'gpu_draw_ms', 'readback_ms'];
   out.push('Slowest pictures:');
   for (const r of [...ok].sort((a, b) => b.totalMs - a.totalMs).slice(0, 5)) {
