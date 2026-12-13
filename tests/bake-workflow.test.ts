@@ -1,0 +1,89 @@
+// 13 Dec 2026: the preview stood on 05980cbe with 40 of 49 decks' chart numbers left (build-info.txt `charts_left 40`) because the deploy baked them and a newer push cancels a running deploy:
+// five deploys in a row were cancelled before one deck was whole (a deck takes 40 to 230 s on the runner), and each new one began the same decks again. The learner's page then worked each deck's
+// charts out live on the engine's worker (his captures of 05980cbe: Stiffness 17 25.6 s, Budd-Chiari 10 23.9 s, Carvedilol 7 20.0 s, Choose treatment 12 18.1 s, Albumin 2 10.0 s). The bake is now
+// its own workflow, which a push never cancels. This holds that: what each workflow does, with the workflow files READ (tests/workflow-yaml.ts), and the arguments the build gives the bakes.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseWorkflow, type Yaml } from './workflow-yaml.ts';
+import { BAKES_ELSEWHERE, BAKE_BUDGET_S, bakesElsewhere, BAKE_WORKFLOW_BUDGET_S, LONGEST_DECK_S, chartArgsFor, startsArgsFor } from '../scripts/bake-budget.mjs';
+
+type Obj = { [k: string]: Yaml };
+const obj = (y: Yaml | undefined): Obj => { assert.ok(y !== undefined && typeof y === 'object' && !Array.isArray(y), 'a mapping'); return y; };
+const str = (y: Yaml | undefined): string => (typeof y === 'string' ? y : '');
+const read = (f: string) => parseWorkflow(readFileSync(f, 'utf8'));
+const bake = read('.github/workflows/bake.yml'), pages = read('.github/workflows/pages.yml');
+const steps = (wf: Obj, job: string): Obj[] => { const s = obj(obj(wf.jobs)[job]).steps; assert.ok(Array.isArray(s)); return s.map(obj); };
+const named = (wf: Obj, job: string, label: string): Obj => { const s = steps(wf, job).find((x) => str(x.name) === label); assert.ok(s, `step "${label}"`); return s; };
+const idx = (wf: Obj, job: string, label: string) => steps(wf, job).findIndex((x) => str(x.name) === label);
+const lines = (y: Yaml | undefined): string[] => str(y).split('\n').filter(Boolean);
+const withOf = (s: Obj): Obj => obj(s.with ?? {});
+
+test('a push never cancels a running bake: its own group, nothing cancelled in progress', () => {
+  const j = obj(obj(bake.jobs).bake);
+  assert.deepEqual(j.concurrency, { group: 'bake', 'cancel-in-progress': 'false' });
+  assert.deepEqual(obj(obj(bake.on).push).branches, ['claude/project-thread-ge1swr']);
+  assert.ok('workflow_dispatch' in obj(bake.on), 'the deploy, the bake itself and preview-live.mjs start it by hand');
+  assert.equal(obj(bake.permissions).actions, 'write', 'it starts the deploy and its next run, and prunes its caches');
+});
+
+test('the bake run fits its job: the budget, the longest deck started just before it and the setup, inside the timeout with a fifth to spare', () => {
+  const minutes = Number(obj(obj(bake.jobs).bake)['timeout-minutes']);
+  const args = str(named(bake, 'bake', 'Bake the chart numbers').run);
+  assert.ok(args.includes(`--budget ${BAKE_WORKFLOW_BUDGET_S}`), 'the workflow hands out decks for the budget the constant names');
+  const around = 2 * 90;   // (checkout, the caches, the question patients' bake, the save and the prune; doubled)
+  assert.ok(BAKE_WORKFLOW_BUDGET_S + LONGEST_DECK_S * 1.5 + around <= 0.8 * minutes * 60, `${BAKE_WORKFLOW_BUDGET_S} s of decks and the tail against ${minutes * 60} s`);
+  assert.ok(BAKE_WORKFLOW_BUDGET_S > BAKE_BUDGET_S, 'it is not the deploy\'s three minutes: that is what never finished a deck');
+});
+
+test('the bake saves what it made even when it fails, only when it made something, and starts the deploy and its own next run only then', () => {
+  const save = named(bake, 'bake', 'Save the chart numbers and question patients');
+  assert.equal(save.if, 'always() && steps.after.outputs.fp != steps.before.outputs.fp');
+  assert.ok(str(save.uses).startsWith('actions/cache/save@'));
+  assert.equal(withOf(save).path, 'preview/public/baked');
+  assert.match(str(withOf(save).key), /^enginebakes-\$\{\{ github\.sha \}\}-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}$/);
+  const restore = withOf(named(bake, 'bake', 'Restore the chart numbers and question patients'));
+  assert.deepEqual(lines(restore['restore-keys']), ['enginebakes-'], 'the newest of its own');
+  assert.ok(idx(bake, 'bake', 'Save the chart numbers and question patients') > idx(bake, 'bake', 'Bake the chart numbers'));
+  const deploy = named(bake, 'bake', 'Start a deploy of the branch tip');
+  assert.equal(deploy.if, 'always() && steps.after.outputs.fp != steps.before.outputs.fp');
+  assert.ok(str(deploy.run).includes('workflows/pages.yml/dispatches') && str(deploy.run).includes('ref=claude/project-thread-ge1swr'));
+  const next = named(bake, 'bake', 'Start the next bake for what is left');
+  assert.ok(str(next.if).includes('steps.after.outputs.fp != steps.before.outputs.fp'), 'a bake that adds nothing cannot start itself for ever');
+  assert.ok(str(next.if).includes("hashFiles('preview/public/baked/LEFT') != ''"), 'only with decks left');
+  assert.ok(str(next.run).includes('workflows/bake.yml/dispatches'));
+  for (const s of [deploy, next]) assert.equal(s['continue-on-error'], 'true');
+});
+
+test('no artifact: the bake stores a cache only, the newest two', () => {
+  for (const s of steps(bake, 'bake')) assert.ok(!/upload-artifact|upload-pages-artifact/.test(str(s.uses)), 'no artifact is uploaded (Actions storage)');
+  const prune = named(bake, 'bake', 'Prune old caches');
+  assert.equal(prune['continue-on-error'], 'true');
+  assert.ok(str(prune.run).includes('--key enginebakes-') && str(prune.run).includes(".[2:]"), 'the newest two are kept');
+  assert.ok(!/gh cache delete[^\n]*--all/.test(str(prune.run)));
+});
+
+test('the bake and the deploy read and write the same layout, so the cache of one is the other\'s', () => {
+  const dep = withOf(named(pages, 'deploy', 'Restore the chart numbers and question patients (the Bake workflow\'s)'));
+  assert.equal(dep.path, 'preview/public/baked');
+  assert.deepEqual(lines(dep['restore-keys']), ['enginebakes-']);
+  assert.ok(str(named(pages, 'deploy', 'Restore the chart numbers and question patients (the Bake workflow\'s)').uses).startsWith('actions/cache/restore@'), 'the deploy only restores: it never saves the bake\'s key');
+  assert.ok(!steps(pages, 'deploy').some((s) => str(s.uses).startsWith('actions/cache/save@') && str(withOf(s).key).startsWith('enginebakes-')), 'only the Bake workflow writes enginebakes-');
+  const co = steps(bake, 'bake').find((s) => str(s.uses).startsWith('actions/checkout@'));
+  assert.equal(withOf(co!).path, 'preview', 'the same checkout folder as the deploy: a cache\'s paths are part of its version');
+  assert.ok(idx(pages, 'deploy', 'Restore the chart numbers and question patients (the Bake workflow\'s)') > idx(pages, 'deploy', 'Restore the baked files'), 'laid over the deploy\'s own restore, never under it');
+  assert.ok(idx(pages, 'deploy', 'Restore the chart numbers and question patients (the Bake workflow\'s)') < idx(pages, 'deploy', 'Build the preview (integration branch) into site/preview'));
+});
+
+test('the deploy builds the preview with the bakes elsewhere, and main with them in', () => {
+  assert.equal(obj(named(pages, 'deploy', 'Build the preview (integration branch) into site/preview').env)[BAKES_ELSEWHERE], '1');
+  assert.ok(!(BAKES_ELSEWHERE in obj(named(pages, 'deploy', 'Build the live site (main) into site/').env ?? {})), 'main bakes everything and ships none left to the page');
+  assert.deepEqual(chartArgsFor({ onMain: false, elsewhere: true }), ['--none']);
+  assert.deepEqual(chartArgsFor({ onMain: false, elsewhere: false }), ['--budget', String(BAKE_BUDGET_S)], 'a local branch build still bakes for its budget');
+  assert.deepEqual(chartArgsFor({ onMain: true, elsewhere: false }), [], 'main bakes every deck');
+  assert.deepEqual(startsArgsFor({ elsewhere: true }), ['--none']);
+  assert.deepEqual(startsArgsFor({ elsewhere: false }), []);
+  assert.equal(bakesElsewhere({ onMain: false, env: { [BAKES_ELSEWHERE]: '1' } }), true);
+  assert.equal(bakesElsewhere({ onMain: true, env: { [BAKES_ELSEWHERE]: '1' } }), false, 'main ignores the setting: nothing ships from main with a deck left');
+  assert.equal(bakesElsewhere({ onMain: false, env: {} }), false, 'a local build bakes as before');
+});

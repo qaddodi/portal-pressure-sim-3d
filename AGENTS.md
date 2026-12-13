@@ -109,6 +109,11 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 ## Preview
 The integration branch publishes at https://qaddodi.github.io/portal-pressure-sim-3d/ (`/build-info.txt` says which branch and commit).
 `?perf` on the address shows the clock's frame times, the slowest frames and who asked for them, with Copy.
+**Chart numbers are baked by their own workflow (13 Dec 2026).** `pages.yml` no longer bakes the decks' chart numbers or the question patients (`public/baked`): a push cancels the deploy behind it, and a bake inside
+the deploy never finished a deck (five deploys in a row, `charts_left 40`, every slide's chart worked out live on the page, 10 to 25 s). `.github/workflows/bake.yml` runs on every non-notes push to the integration branch,
+is never cancelled by a push (one runs, the newest waits), saves the files to the Actions cache (`enginebakes-`, newest two kept, no artifact) and then starts a deploy; the deploy only restores them (`PPS_BAKES_ELSEWHERE`,
+`scripts/bake-budget.mjs`). An engine re-pin makes all 49 decks stale, so right after one `/preview/build-info.txt` says `charts_left N` until the bake lands (10 to 20 minutes). Ask for a run with
+`gh api -X POST repos/qaddodi/portal-pressure-sim-3d/actions/workflows/bake.yml/dispatches -f ref=claude/project-thread-ge1swr`. A local `npm run build` on a branch still bakes for its own budget.
 Pages setup (the owner, once, in repo Settings): Pages > Source **GitHub Actions**; Environments > github-pages > Deployment branches and tags: allow `main` and `claude/*`.
 
 ## Tester guides

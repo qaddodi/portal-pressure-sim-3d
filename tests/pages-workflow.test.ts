@@ -53,9 +53,11 @@ test('the deploy caches node_modules and the baked files, never waits on a fixed
   assert.equal(bakes.key, 'bakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}');
   assert.deepEqual(lines(bakes['restore-keys']), ['bakes-${{ github.sha }}-', 'bakes-']);
   const paths = lines(bakes.path);
-  for (const f of ['preview/public/baked', 'preview/public/lobule', 'skins.bin', 'skins.bin.sig', 'circuit-skins.bin', 'circuit-skins.bin.sig', 'organs-baked.bin', 'organs-baked.bin.sig']) assert.ok(paths.some((p) => p.endsWith(f)), `${f} is cached`);
+  // (public/baked is the Bake workflow's, restored by its own step below; public/patients was never cached and the menu's patients were baked again, ~97 s, on every deploy)
+  for (const f of ['preview/public/patients', 'preview/public/lobule', 'skins.bin', 'skins.bin.sig', 'circuit-skins.bin', 'circuit-skins.bin.sig', 'organs-baked.bin', 'organs-baked.bin.sig']) assert.ok(paths.some((p) => p.endsWith(f)), `${f} is cached`);
   // (a restore must never replace a checked-in source file)
   assert.ok(!paths.some((p) => p === 'preview/public/anatomy/organs.bin' || p.includes('*') || p === 'preview/public/anatomy'));
+  assert.ok(!paths.includes('preview/public/baked'), 'the chart numbers are not this cache\'s: a deploy that saved them could overwrite a newer bake with its older copy');
   assert.ok(!runs('deploy').some((r) => /\bsleep 20\b/.test(r)), 'no fixed wait');
   assert.ok(str(stepNamed('deploy', 'Wait until the artifact is listed').run).includes('actions/runs/${{ github.run_id }}/artifacts'), 'the artifact is polled for');
   assert.equal(obj(wf.permissions).actions, 'write', 'write: the run deletes its own artifact and prunes caches (11 Dec storage fix)');
@@ -93,7 +95,7 @@ test('a push that cancels a running deploy cannot starve the caches: each is sav
   // (the plain cache action saves only when the whole job succeeds)
   assert.ok(!stepsOf('deploy').some((s) => str(s.uses).startsWith('actions/cache@')), 'deploy uses restore and save apart');
   const restores = stepsOf('deploy').filter((s) => str(s.uses).startsWith('actions/cache/restore@'));
-  assert.deepEqual(restores.map((s) => withOf(s).path.toString().split('\n')[0]), ['preview/node_modules', 'preview/public/baked', 'live/node_modules', 'live/public/baked'], 'node_modules and the bakes, for the preview and for main (no test result: nothing stamps it on the site)');
+  assert.deepEqual(restores.map((s) => withOf(s).path.toString().split('\n')[0]), ['preview/node_modules', 'preview/public/patients', 'preview/public/baked', 'live/node_modules', 'live/public/baked'], 'node_modules and the bakes, for the preview and for main (no test result: nothing stamps it on the site)');
   const saveModules = stepNamed('deploy', 'Save node_modules');
   assert.equal(saveModules.if, "steps.modules.outputs.cache-hit != 'true'");
   assert.ok(str(saveModules.uses).startsWith('actions/cache/save@'));
