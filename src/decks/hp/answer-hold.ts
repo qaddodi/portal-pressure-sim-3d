@@ -54,7 +54,9 @@ const isRec = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
  *  `{ preset }`, which fresh-bank.ts reads from the talk's file). A lens, unit, gate or instrument button moves no model, and a button with params or days is worked out from the slide's own state. */
 export function buttonStartsOf(slide: Pick<HoldSlide, 'compare'>): { preset: string; days: null }[] {
   const list = Array.isArray(slide.compare) ? (slide.compare as unknown[]).filter(isRec) : [];
-  return list.flatMap((o) => (typeof o.preset === 'string' && !o.lens && !o.unit && !o.gate && !isRec(o.tool) && !isRec(o.params) && !(typeof o.days === 'number' && o.days) ? [{ preset: o.preset, days: null }] : []));
+  const plain = (o: Record<string, unknown>): o is Record<string, unknown> & { preset: string } =>
+    typeof o.preset === 'string' && !o.lens && !o.unit && !o.gate && !isRec(o.tool) && !isRec(o.params) && !(typeof o.days === 'number' && o.days);
+  return list.filter(plain).map((o) => ({ preset: o.preset, days: null }));
 }
 
 /** The patients a talk's questions open on, by key: what the build bakes into the talk's file (scripts/bake-starts.mjs). */
