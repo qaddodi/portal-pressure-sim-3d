@@ -22,6 +22,8 @@ export const pendingWord = (text: string): string => PENDING_WORDS.find((w) => t
 export const GRADIENTS: readonly string[] = ['EUS-PPG', 'HVPG', 'PPG'];
 
 /** What marks a number as a bound and not a reading: under, below, less than, at most, up to, < (and their opposites). Read at the end of the words before the number. */
+/** A gradient named as what a measure can follow, said of any patient and not of this one. */
+const GENERAL_BEFORE = /\b(?:track|predict|reflect|follow)(?:s|ing)?\s+(?:an?\s+|the\s+)?$/i;
 const BELOW = /(?:\bunder|\bbelow|\bless than|\bfewer than|\bat most|\bup to|\bno more than|[<\u2264])(?:\s+(?:of|about|roughly))?$/i;
 const ABOVE = /(?:\bover|\babove|\bmore than|\bgreater than|\bexceeds?|\bat least|\bno less than|[>\u2265])(?:\s+(?:of|about|roughly))?$/i;
 /** A decimal followed by another unit than mmHg is not a pressure: a varix of 7.3 mm, a stiffness of 22.6 kPa, a percent, a rate. Only a bare number (the ladder's) or one in mmHg reads a gradient.
@@ -95,6 +97,8 @@ export function questionDisagrees(question: string, own: Readonly<Record<string,
   for (const m of question.replace(/[\u2060\u00a0\u200b]/g, '').matchAll(QUESTION_READ)) {
     const v = Number(m[3]), mine = m[1] === 'HVPG' ? own?.hvpg : m[1] === 'PPG' ? own?.ppg : own?.eus;
     if (typeof mine !== 'number') continue;
+    // (what a test can or cannot track, predict or reflect is said of any patient: Stiffness 3 "yet not track an HVPG over 12" over a man at 6.1, 13 Dec audit)
+    if (GENERAL_BEFORE.test(question.slice(0, m.index ?? 0))) continue;
     // (a bound is not a reading: "held his HVPG under 10" is met by 9, "an HVPG above 12" by 13; only a bare number or "of 3" is a reading)
     const lead = `${m[2]}${question.slice((m.index ?? 0) + m[0].length - m[3]!.length - 1, (m.index ?? 0) + m[0].length - m[3]!.length)}`.trimEnd();
     const bound = BELOW.test(lead) ? 'below' : ABOVE.test(lead) ? 'above' : null;

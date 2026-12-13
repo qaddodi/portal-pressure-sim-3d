@@ -91,6 +91,7 @@ test('a bound in a question is met by the slide\'s state, not read as a measurem
   assert.deepEqual(questionDisagrees('An HVPG of at least 10 mmHg is CSPH. Is it?', { hvpg: 12.1 }, 'x'), []);
   assert.deepEqual(questionDisagrees('With an HVPG < 12 and a PPG above 5, is it safe?', { hvpg: 9, ppg: 7 }, 'x'), []);
   assert.equal(questionDisagrees('With an HVPG below 5, is it safe?', { hvpg: 9 }, 'x').length, 1);
+  assert.deepEqual(questionDisagrees('Why can LSM rule CSPH in or out, yet not track an HVPG over 12?', { hvpg: 6.1 }, 'x'), [], 'what a measure can track is said of any patient (Stiffness 3, 13 Dec audit)');
 });
 test('a bound on a card is not a reading either', () => {
   assert.deepEqual(inconsistentReads('[teach] Carvedilol has held the HVPG under 9.5 mmHg. | [ladder] HVPG 9.1'), []);
