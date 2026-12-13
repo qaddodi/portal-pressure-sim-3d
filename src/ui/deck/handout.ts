@@ -119,8 +119,8 @@ const paper = (S: string): string => `
   ${S} h2 .hn { margin-right: 2.2mm; } ${S} .do { margin-top: 1mm; font-size: 7.8pt; }
   ${S} .screen { margin-top: 2mm; padding: 1.8mm 2.6mm; font-size: 8.2pt; line-height: 1.4; border-radius: 2mm; } ${S} .screen .rd { font-size: 7.6pt; }
   ${S} .screen .eq { font-size: 10pt; } ${S} .screen p + p { margin-top: 1mm; }
-  ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg { margin-top: 1.6mm; }
-  ${S} .fig { width: 100%; max-width: none; margin-top: 2mm; } ${S} .fig .fig-pic { border-radius: 2.6mm; } ${S} .fig-key { margin-top: 1mm; font-size: 7pt; gap: 1.6mm; }
+  ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg { margin-top: 1.6mm; }
+  ${S} .fig .fig-pic { border-radius: 2.6mm; } ${S} .fig-key { margin-top: 1mm; font-size: 7pt; gap: 1.6mm; }
   ${S} .fig-key .fk-bar { width: 22mm; height: 1.6mm; }
   ${S} .line-say { margin-top: 1.6mm; } ${S} .line-say p:last-child { font-size: 10pt; line-height: 1.36; }
   ${S} .slide .say { margin-top: 2mm; font-size: 8.3pt; line-height: 1.42; color: var(--ink-2); }
@@ -188,14 +188,13 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
 .screen .eq { font: 15px/1.4 'STIX Two Math', 'Cambria Math', ${DISPLAY_STACK}; color: var(--ink); } .screen .eq sub { font-size: .72em; line-height: 0; }
 .screen .rd { color: var(--ink-3); font-size: 12.5px; } .screen .rd b { color: var(--ink-2); }
 /* the slide's figure as the room saw it, drawn by the app on this device with its own names as text (deck/figures, owner 13 Dec 2026), under the key line; its lens key under it */
-.fig { margin: 14px 0 0; max-width: 340px; } .fig .fig-pic { overflow: hidden; border-radius: 10px; background: var(--paper); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.fig svg { display: block; width: 100%; height: auto; }
+.fig .fig-pic { overflow: hidden; border-radius: 10px; background: var(--paper); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .fig-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 11.5px; line-height: 1.3; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .fig-key .fk-name { color: var(--ink-2); font-weight: 600; }
 .fig-key .fk-bar { display: inline-block; width: 84px; height: 6px; border-radius: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.fig-key .fk-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 3px; vertical-align: -1px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.fig-key .fk-dot { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-right: 3px; vertical-align: -1px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 /* the slide's own chart, as its card draws it (owner, 1 Dec: "I love the charts and figures in notes"), under the On screen panel */
-.pic { margin: 14px 0 0; max-width: 340px; } .pic svg { display: block; width: 100%; height: auto; } .pic svg + svg { margin-top: 10px; }
+.fig, .pic { margin: 14px 0 0; max-width: 340px; } .fig svg, .pic svg { display: block; width: 100%; height: auto; } .pic svg + svg { margin-top: 10px; }
 .line-say { margin: 16px 0 0; } .line-say p:last-child { margin: 0; font-size: 17px; line-height: 1.45; font-weight: 500; color: var(--ink); }
 .say { margin: 16px 0 0; } .say p { margin: 0; } .say p + p { margin-top: 8px; }
 .slide:has(.line-say) .say { margin-top: 12px; color: var(--ink-2); font-size: 14px; } .say .lbl { margin-bottom: 3px; } .say .lbl + p { margin-top: 0; }

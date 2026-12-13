@@ -448,9 +448,11 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // ...and only when they are FINAL: both cards measured at the ladder's last step, nothing still to widen, split or fit, fonts in (or the 320 ms give-up the cards use). A room published at an earlier step was
   // a different room (the data card measured whole, then stepped down or fitted): the camera fitted to it, then moved again to the final one. The stop travels with it so the camera knows whose room it is.
   const measuredNow = needs.every((n) => (plan.docked && n.slot === 'data') || hit(n.slot === 'words' ? wordsKey : dataKey)?.sig === sig);
-  // (the notes' figure frame stands no card: its room, the whole box, is final once the fonts are in; plan.ts barePlan)
-  const final = bareRoomOn() ? fonts : settled && fonts && !growing && (measuredNow || late === pagesKey);
+  const final = settled && fonts && !growing && (measuredNow || late === pagesKey);
   useLayoutEffect(() => { if (final) publishPlan(plan, pos.stop); }, [plan, final, pos.stop, publishPlan]);
+  // (the notes' figure frame stands no card: its room, the whole box, is final once the fonts are in; plan.ts barePlan)
+  const bareFinal = bareRoomOn() && fonts;
+  useLayoutEffect(() => { if (bareFinal) publishPlan(plan, pos.stop); }, [plan, bareFinal, pos.stop, publishPlan]);
   // (a note in a talk stands on the foot of the figure's free room, centred on it: shell.css shifts free play's note by these; L-04, 4 Dec)
   const note = noteRoom(plan, vp);
   // (written on the notes themselves, which read them (shell/foot-note.ts), never on <html>: a custom property on the root restyles every element on the page)
