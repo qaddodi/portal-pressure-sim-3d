@@ -331,6 +331,6 @@ test('a phone has no menu: the long press opens the card as before; Mac and iPad
   const phone = ctx.indexOf('phoneDevice(useUi.getState().device)'), menu = ctx.indexOf('openContextMenu(');
   assert.ok(phone > 0 && phone < menu, 'the phone branch comes before any menu');
   assert.match(ctx.slice(phone, menu), /tapSelect\(hit, \{[^}]*\}, false\)/, 'it opens the card');
-  const dev = src('src/ui/layout/device.ts');
+  const dev = src('src/shared/layout/device.ts');   // (moved from src/ui/layout on 13 Dec; the old address re-exports)
   assert.match(dev, /isPhone = \(c: DeviceClass\) => c === 'phone-portrait' \|\| c === 'phone-landscape'/, 'a tablet is not a phone');
 });
