@@ -1,10 +1,10 @@
 // The cascade's layers (W3, UI production audit, 2 Dec 2026). The root rule: which rule wins is decided by its LAYER, never by load order, specificity or `!important`.
 // `@layer tokens, base, shell, components, humanized, numbers, reduce, a11y;` is named once, on the first line of styles/tokens.css (the first sheet main.tsx pulls in), and every stylesheet puts ALL its rules in one
-// of them, as its first and last line. The `!important` count per file is a ratchet: it only goes down (tests/important-baseline.json, frozen). Node only.
+// of them, as its first and last line. The `!important` count per file is a ratchet the lint holds to the fork point (scripts/text-ratchets.mjs). Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { LAYERS, BASELINE, stylesheets, sheetLayout, topLevel, importantCounts, importantIn, overBaseline } from '../scripts/css-layers.mjs';
+import { readFileSync } from 'node:fs';
+import { LAYERS, stylesheets, sheetLayout, topLevel, importantIn } from '../scripts/css-layers.mjs';
 import { parseCss } from './css-parse.ts';
 
 const root = new URL('../', import.meta.url).pathname;
@@ -72,14 +72,6 @@ test('the retired pills, the glass and the focus gate are decided by their layer
   for (const f of ['ui/humanized.css', 'ui/glass.css', 'ui/shell/focus-ring.css']) assert.equal(importantIn(sheets.find(([x]) => x === f)![1]), 0, `${f} wins by its layer`);
   // and html:root, the weight added to out-rank the lifted 2D rules, is gone from the humanized sheet
   assert.doesNotMatch(sheets.find(([x]) => x === 'ui/humanized.css')![1].replace(/\/\*[\s\S]*?\*\//g, ''), /html:root/);
-});
-
-test('ratchet: no stylesheet gains an !important, and a new one has none (tests/important-baseline.json is frozen: only down)', () => {
-  const counts = importantCounts(root) as Record<string, number>;
-  const baseline = (existsSync(`${root}${BASELINE}`) ? JSON.parse(readFileSync(`${root}${BASELINE}`, 'utf8')) : {}) as Record<string, number>;
-  assert.deepEqual(overBaseline(counts, baseline), [], 'let the layer decide (styles/tokens.css) instead of !important; or lower the baseline with node scripts/css-layers.mjs --update when a count has gone down');
-  const slack = Object.entries(baseline).filter(([f, n]) => !f.startsWith('_') && (counts[f] ?? 0) < n).map(([f, n]) => `${f}: ${counts[f] ?? 0} left, the baseline says ${n}`);
-  assert.deepEqual(slack, [], 'run node scripts/css-layers.mjs --update to take the baseline down to what is left');
 });
 
 test('a layer wrapper does not hide an !important from the count, and a comment that says it does not count', () => {
