@@ -7,6 +7,7 @@
 // at the commit (host.ts, `frozen` in its json).
 // While it runs the screen shows only the audit's own panel: a curtain covers the app, the live view is never drawn (the host's `liveDraw: false`, the drawing gate held to the end), and the
 // only figure draw a picture costs is the capture's own, in the task it is read (figure-shot.ts). Every step of every picture is timed (timing.csv, timing-summary.txt).
+import { pageHolds } from './page-holds.ts';
 import { raiseCurtain } from './curtain.ts';
 import { deckOrder, loadBuiltin } from '../../../decks/registry.ts';
 import { requestedTalks } from './capture-scope.ts';
@@ -64,7 +65,7 @@ const viewsNow = (): readonly string[] => captureViews(
 /** The page's own first figure draw is waited for this long (real ms) before the snapshot host is called unavailable (no GPU: the layout-only page never draws). */
 const READY_MS = 60000;
 /** The timing, the log and the README are written to storage after this many slides of a talk, and at the end of every talk. */
-const SAVE_EVERY = 10;
+const SAVE_EVERY = 3;
 
 /** Every slide of every talk (or the picked ones), on the snapshot method. Throws FastUnavailable before taking anything when the page cannot run the host. */
 export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
@@ -151,6 +152,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   // (the timing, the log and a README written to storage as the run goes, beside the pictures: a page that ends mid-run still leaves them. `liveRows` are the rows of the talk
   //  in hand, which `rows` takes when the talk ends; the write is queued behind the talk's files, never waited for in the loop, and one is queued at most)
   const liveRows: FastRow[] = [], talkCount = new Set(items.map((i) => i.deck)).size;
+  let working = '';
   let talksDone = 0, at1: { deck: string; n: string; title: string } | null = null, sinceSave = 0, saveQueued = false;
   const watch = watchPage(document, window, () => clock.nowReal() - t0, () => rows.length + liveRows.length);
   const saveLive = async (): Promise<void> => {
@@ -159,7 +161,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
     const now = clock.nowReal();
     await ui.partial(liveFiles({
       rows: [...rows, ...liveRows], steps, wallMs: now - t0, total: items.length, build, startedWords: `${stampTime(at)} on ${innerWidth}x${innerHeight} at ${devicePixelRatio}x`,
-      writtenWords: stampTime(new Date()), ...(about ? { about } : {}), now: at1, decksDone: talksDone, decks: talkCount, events: watch.events,
+      writtenWords: stampTime(new Date()), ...(about ? { about } : {}), now: at1, decksDone: talksDone, decks: talkCount, events: watch.events, working, facts: pageHolds(),
     }));
   };
   const queueSave = (): void => {
@@ -220,7 +222,7 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
           if (!next && views.length === 2) omitted++;
           return [...(next ? [dockItemOf(it, next)] : []), ...(start ? [start] : [])];
         },
-        phase: (phase, it, i, of) => announce(phase, it, i, of),
+        phase: (phase, it, i, of) => { working = `${it.deckTitle} ${it.n} "${it.title}" (${phase})`; announce(phase, it, i, of); },
         row: (row, it, i, of) => {
           stopPhasePoll();
           liveRows.push(row); at1 = { deck: it.deckTitle, n: it.n, title: it.title };

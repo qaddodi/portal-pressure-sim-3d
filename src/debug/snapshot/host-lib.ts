@@ -1,4 +1,5 @@
 // Helpers the snapshot host's steps share (host.ts for the body, host-slide.ts for a talk's slide, host-micro.ts for the lobule and the sinusoid).
+import { pageHolds } from '../../ui/debug/audit/page-holds.ts';
 import { clock } from '../../clock/frame.ts';
 import { engine, latest, live } from '../../engine/index.ts';
 import { play } from '../../ui/shell/transport.ts';
@@ -62,12 +63,23 @@ export function fastClock(r: Req): void {
   //  getAnimations, made the browser work its styles out afresh: every 16 ms it was 52 ms of the 12 Dec circ-ladder profile. It is kept as a rare sweep for what neither path sees)
   speedAnimations(document, SPEED);
   const unspeed = speedAsMade(document, SPEED);
-  const tick = clock.every(() => { speedAnimations(document, SPEED); }, 200, 'snapshot-css-speed');
+  let sweepMs = 0;
+  const tick = clock.every(() => {
+    const s0 = clock.nowReal();
+    speedAnimations(document, SPEED);
+    sweepMs = Math.round(clock.nowReal() - s0);
+    if (sweepMs >= 30) note(`the css sweep (getAnimations over the page) took ${sweepMs} ms`);
+  }, 200, 'snapshot-css-speed');
   // (the names' placement takes what it needs in one frame: at a phone frame's 1.5 ms share it took 0.69 s of frames, 12 Dec)
   setLabelsShare(LABELS_SNAP_MS);
   // (the main thread held outside the clock's frames, 50 ms or more, into the log with the app's marks: a worker's answer that came 180 ms after it was sent, 12 Dec, was
   //  the page's own time, not the worker's)
-  const stopBlocks = watchBlocks((b) => { note(`the main thread was held ${Math.round(b.ms)} ms from ${Math.round(b.at - traceT0)} ms${b.marks.length ? ` (${b.marks.join(' ')})` : ''}`); });
+  // (a stall of 200 ms or more also says what the page held and how long the css sweep above took last: a stall outside every frame was named by no system,
+  //  Landmark trials 11, 13 Dec, 0.8 s and 0.6 s)
+  const stopBlocks = watchBlocks((b) => {
+    const big = b.ms >= 200 ? ` · ${pageHolds()}; the css sweep took ${sweepMs} ms last` : '';
+    note(`the main thread was held ${Math.round(b.ms)} ms from ${Math.round(b.at - traceT0)} ms${b.marks.length ? ` (${b.marks.join(' ')})` : ''}${big}`);
+  });
   r.onEnd(() => {
     stopBlocks(); unspeed();
     setLabelsShare(0);
