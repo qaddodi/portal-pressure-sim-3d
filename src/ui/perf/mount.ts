@@ -37,7 +37,7 @@ export const perfText = (): string => perfReport(clock.stats(), {
   gl: renderStats(),
   skin: cel.skinStats,
   charts: chartSurfaceStats(),
-  scene: { moving: cel.movingSystems, ambientOnly: cel.ambientOnly },
+  scene: { moving: cel.movingSystems, ambientOnly: cel.ambientOnly, frames: cel.moverFrames, updates: cel.moverUpdates },
   figure: figureLine(),
   organMap: cel.organMapStats,
   stains: stainTimingLines(),
@@ -60,7 +60,7 @@ export function startMeter(): void {
   startCalibration(() => clock.nowReal());
 }
 /** Reset: the clock's numbers, its ledger and the chip meter's. */
-export const resetPerf = (): void => { clock.resetStats(); resetGpuMeter(); };
+export const resetPerf = (): void => { clock.resetStats(); cel.resetMovers(); resetGpuMeter(); };
 
 /** The report is on screen or may be copied (Settings > Diagnostics): the page's block timer runs, so a long gap can be told from a GPU wait. ?perf starts it too. */
 export const watchForReport = (): boolean => { startMeter(); return startBlockWatch(); };

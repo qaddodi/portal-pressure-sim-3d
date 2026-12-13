@@ -107,6 +107,26 @@ export function bloodBeat(Q: ArrayLike<number>, healthy?: HealthyRef | null): Bl
 /** The sinusoid's blood speed against healthy, signed, from a flow ratio and the sinusoidal resistance (2D sinusoidTargets `v`): shown or live, one rule. */
 export const bloodSpeed = (flow: number, rev: boolean, zoneSin: number): number => (rev ? -1 : 1) * clamp(Math.abs(flow) / Math.max(0.35, zoneSin ** -0.24), 0.08, 3);
 
+/** What the tissue plate is painted from: the six values (0..1) the lobule asks the plate worker for (plate.ts PlateState),
+ *  and the congestion `cong` (mmHg above the healthy central vein) behind congU. */
+export interface TissueState { cong: number; congU: number; septU: number; fibSin: number; act: number; fibPre: number; fibPost: number }
+/** The tissue state of a patient from what a slide's saved state keeps: its parameters, the pressure at the right lobe's central vein (`cv`, the fingerprint's `cv`) and the healthy patient's
+ *  (none: no congestion). The ONE place these are worked out: `lobuleModel` reads them through it, and the next slide's plate is painted ahead from it (next-plate.ts), so both name the same plate. */
+export function tissueOf(params: unknown, cv: number, healthyCv?: number): TissueState {
+  const p = (params ?? {}) as FrameParams;
+  const fib = { pre: p.fibrosis?.R?.pre ?? 1, sin: p.fibrosis?.R?.sin ?? 1, post: p.fibrosis?.R?.post ?? 1 };
+  const sc = p.cirrhosis ?? 0;
+  const cong = Math.max(0, cv - (healthyCv ?? cv));
+  const cs = cirrhosisStages(sc);
+  const fibSin = joinStage(sliderStage(fib.sin), cs.sin);
+  return {
+    cong, fibSin, fibPre: joinStage(sliderStage(fib.pre), cs.pre), fibPost: joinStage(sliderStage(fib.post), cs.post),
+    congU: clamp(cong / 12, 0, 1), septU: cs.septU, act: clamp(Math.max(fibSin, sc * 0.9), 0, 1),
+  };
+}
+/** The healthy patient's pressure at the right lobe's central vein, or undefined with no reference. */
+export const healthyCvOf = (healthy?: HealthyRef | null): number | undefined => healthy?.P[NI[LOBE.cv]!];
+
 /** The lobule's state for a frame against the healthy reference. With no reference the flows read 1 (as healthy) and congestion 0.
  *  `params`: the patient's parameter set (the worker's `presetLoaded` and `setParams`); a frame carries them only when they changed, so the caller keeps the newest. */
 export function lobuleModel(f: LobuleFrame, healthy?: HealthyRef | null, params?: unknown): LobuleModel {
@@ -117,15 +137,13 @@ export function lobuleModel(f: LobuleFrame, healthy?: HealthyRef | null, params?
   const zone = { pre: (1 + 2 * sc) * fib.pre, sin: (1 + 20 * sc ** 2.5) * fib.sin, post: (1 + 2 * sc) * fib.post };
   const P = f.P, Q = f.Q, HP = healthy?.P, HQ = healthy?.Q;
   const P1 = P[NI[LOBE.pv]!]!, P2 = P[NI[LOBE.sin]!]!, P3 = P[NI[LOBE.cv]!]!, P4 = P[NI[LOBE.hv]!]!;
-  const cong = Math.max(0, P3 - (HP?.[NI[LOBE.cv]!] ?? P3));
+  const { cong, fibSin, fibPre, fibPost, congU, septU, act } = tissueOf(p, P3, HP?.[NI[LOBE.cv]!]);
   const ratio = (id: string) => { const e = EI[id]!, q = Q[e]!, q0 = HQ?.[e] || Math.abs(q) || 1; return q / q0; };
   const rev = {
     pre: revOf(Q[EI[LOBE.pre]!]!, HQ?.[EI[LOBE.pre]!]),
     sin: revOf(Q[EI[LOBE.q]!]!, HQ?.[EI[LOBE.q]!]),
     post: revOf(Q[EI[LOBE.post]!]!, HQ?.[EI[LOBE.post]!]),
   };
-  const cs = cirrhosisStages(sc);
-  const fibSin = joinStage(sliderStage(fib.sin), cs.sin);
   const bed = (id: string) => Q[EI[id]!]!, bed0 = (id: string) => HQ?.[EI[id]!] ?? bed(id);
   const ox = oxygenSat(Q, P).node;
   return {
@@ -137,10 +155,9 @@ export function lobuleModel(f: LobuleFrame, healthy?: HealthyRef | null, params?
     lymph: asc?.hepLymph ?? 0, lymph0: healthy?.hepLymph || 0.8, lyProt: asc?.lymphProt ?? 0.88, sigma: asc?.lymphSigma ?? 0.15, iap: asc?.iap ?? 5, alb: p.albumin ?? 4,
     lyOver: liverOverflow(asc),
     // (cirrhosis is complete bridging septa at every stage: they lead from the first of it, not from c 0.3; docs/pathology-spec.md)
-    s: sc, cong, fibSin,
-    fibPre: joinStage(sliderStage(fib.pre), cs.pre), fibPost: joinStage(sliderStage(fib.post), cs.post),
-    congU: clamp(cong / 12, 0, 1), shuntU: clamp((sc - 0.45) / 0.35, 0, 1), septU: cs.septU,
-    act: clamp(Math.max(fibSin, sc * 0.9), 0, 1),
+    s: sc, cong, fibSin, fibPre, fibPost,
+    congU, shuntU: clamp((sc - 0.45) / 0.35, 0, 1), septU,
+    act,
     hct: ((f.metrics ?? {}) as FrameMetrics).blood?.hct ?? HCT_HEALTHY,
   };
 }

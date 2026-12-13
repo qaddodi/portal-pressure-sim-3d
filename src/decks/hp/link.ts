@@ -1,7 +1,7 @@
 // A talk whose numbers come from each slide's own state (`numbers: 'states'`): the readings the cards print are the state of the slide on show (and of the slides its
 // `{key@slide}` words name), and the figure eases to that slide's state in the live engine. The states are computed off screen (calc.ts), so a slide never shows a half-made one.
 import { sendEngine } from '../../engine/boot.ts';
-import { useEngine, onFrame } from '../../engine/store.ts';
+import { useEngine, onFrame, patient } from '../../engine/store.ts';
 import { setLiveSlide } from '../../ui/talk/slide-live.ts';
 import { useSlidePin } from '../../ui/tests/slide/pin.ts';
 import { liveFp, tenthsKey } from './figure-engine.ts';
@@ -26,6 +26,8 @@ import { useVariant } from '../../ui/talk/variant-words.ts';
 import { withVariant, releaseVariantOff } from '../../ui/talk/shown-state.ts';
 import { warmControls } from '../../ui/talk/controls-run.ts';
 import { holdOf, patientStart } from './answer-hold.ts';
+import { nextLobuleHint } from './next-lobule.ts';
+import { setNextPlate } from '../../scene/lobule/next-plate.ts';
 import { setShownFp } from '../../scene/labels/settled.ts';
 import { HV_VALID_KEY, HV_READINGS, hvpgNotMeasurable, hvpgBesideStent } from '../../engine/hv-flag.ts';
 
@@ -98,6 +100,8 @@ export function linkStates(deck: Deck): () => void {
     useUi.getState().setReadings(r);
     // (every button of this slide's and the next slide's controls is worked out ahead of a press: the press is at once, and the words hold room for its readings)
     if (stop.kind === 'slide') { warmControls(deck, i); if (i + 1 < ids.length) warmControls(deck, i + 1); }
+    // (the next slide's Lobule plate is painted ahead while this slide rests, when it has a patient of its own: scene/lobule/next-plate.ts)
+    setNextPlate(stop.kind === 'slide' ? nextLobuleHint(stops, pos.stop, deck.slides, copied.slides, (j) => res?.[j], patient.reference) : null);
     const own = res?.[i]?.snap, cs0 = stop.kind === 'slide' ? copied.slides[i] : undefined;
     // (2D `pre`: a slide that plays its procedure, going forward, lands on the state BEFORE it; its own state, with the result, comes only from the run, or Back from the slide after)
     // (a procedure that is an engine action, a band or a tap, has no params to undo: the state before it is the slide before's, as procs-link.ts snapsOfSlide runs it)
@@ -156,5 +160,5 @@ export function linkStates(deck: Deck): () => void {
     liveSig = sig;
     useUi.getState().setReadings({ ...useUi.getState().readings, ...readingsOf(fp, useEngine.getState()) });
   });
-  return () => { setFigurePending(false); setShownFp(null); setLiveSlide(null); offUi(); offStates(); offVariant(); offLanded(); offLive(); waiting = null; stopLapse(); };
+  return () => { setNextPlate(null); setFigurePending(false); setShownFp(null); setLiveSlide(null); offUi(); offStates(); offVariant(); offLanded(); offLive(); waiting = null; stopLapse(); };
 }

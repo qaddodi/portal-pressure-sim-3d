@@ -176,6 +176,7 @@ export function createClock(env: Env) {
   const domHolds = new Set<symbol>();     // holds that move only the page around the figure (draws: 'dom'): they ask for frames, not for a redraw of the 3D
   const steady = new Set<symbol>();       // holds that last as long as something RUNS (a live Doppler, a running trace), not a motion the eye follows: they ask for frames, but `moving` does not count them
   const asked = new Set<string>();       // one-frame invalidations made since the last frame started
+  const askCounts = new Map<string, number>();   // (frames each asker was one of the askers of, since Reset: ?perf names who keeps the figure drawing)
   let nextAsked = new Set<string>();     // invalidations made while a frame runs: they ask for the following frame
   let skipOn = false, drawing = true;
   let ambientMs = 1000 / AMBIENT_FPS;     // (the shortest wait between frames asked for only by ambient motion)
@@ -232,6 +233,7 @@ export function createClock(env: Env) {
     if (floorMs > 0) floorAt = env.now();
     const hold0 = holds.size > 0 || askedFull || nextFull || !(asked.size > 0 || nextAsked.size > 0);   // (not an ambient-only frame)
     const tags = [...holds.values(), ...asked, ...nextAsked];
+    for (const t of new Set(tags)) askCounts.set(t, (askCounts.get(t) ?? 0) + 1);
     // (asked and nextAsked are both answered by this frame; an invalidate made while it runs asks for the next)
     nextAsked = new Set();
     askedFull = false; nextFull = false;   // (this frame answers everything asked so far, of either kind)
@@ -443,9 +445,13 @@ export function createClock(env: Env) {
         timers: [...timers.values()].map((t) => t.tag), framesDrawn: drawn, windowFrames: n, p50: q(0.5), p95: q(0.95), max: n ? times[n - 1]! : 0,
         figureDraws, domFrames, slow: slow.slice(), awake: running, holds: [...holds.values()], asked: [...asked, ...nextAsked], ambientFps: 1000 / ambientMs, deferred, wokeAt, boundCpu, boundGpu,
         typical: typicalNow(typical, drawn),
+        askedBy: [...askCounts].sort((a, b) => b[1] - a[1]).slice(0, 14),
       };
     },
-    resetStats() { ledger?.reset(); typical.clear(); figureDraws = 0; domFrames = 0; deferred = 0; ring.fill(0); gaps.fill(0); ringAt = 0; drawn = 0; slow.length = 0; boundCpu = 0; boundGpu = 0; },
+    resetStats() {
+      ledger?.reset(); typical.clear(); askCounts.clear(); figureDraws = 0; domFrames = 0; deferred = 0;
+      ring.fill(0); gaps.fill(0); ringAt = 0; drawn = 0; slow.length = 0; boundCpu = 0; boundGpu = 0;
+    },
     /**
      * One drawn frame in this many ms of real time at the most (0: every frame the display gives, the default). The lite figure sets it (state/lite.ts
      * LITE_FRAME_MS): the same frames, further apart, so a machine that cannot keep up has room.

@@ -31,10 +31,14 @@ export const framePart = scenePart<CelScene>()({
     if (this.moving) { needs = true; this.moverIds.push('change'); }
     this.moving = false;
     this.ambientOnly = needs && this.moverIds.every((id) => this.ambientIds.has(id));
+    this.moverUpdates++;
+    for (const id of this.moverIds) this.moverFrames[id] = (this.moverFrames[id] ?? 0) + 1;
     return needs;
   },
   /** The systems that still moved at the last update (ids from `systemIds`, and "change" for a setter's own flag): ?perf names them, so a figure that never rests is found by name. */
   get movingSystems(): readonly string[] { return this.moverIds; },
+  /** ?perf's Reset: the per-system counts start again. */
+  resetMovers(): void { for (const k of Object.keys(this.moverFrames)) delete this.moverFrames[k]; this.moverUpdates = 0; },
   /** What moved in the micro system at the last update, by part (diagnosis, and the snapshot's rest test: `sinus3d` alone is traffic). */
   microWhy: '' as string,
   makeSystems(): FrameSystem<FrameCtx>[] {
