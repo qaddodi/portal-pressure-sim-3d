@@ -25,7 +25,7 @@ import { landsDone, morphMsFor, opensBefore } from './slide-motion.ts';
 import { useVariant } from '../../ui/talk/variant-words.ts';
 import { withVariant, releaseVariantOff } from '../../ui/talk/shown-state.ts';
 import { warmControls } from '../../ui/talk/controls-run.ts';
-import { holdOf, patientStart, prefetchStart } from './answer-hold.ts';
+import { holdOf, patientStart, prefetchStart, startNeeded } from './answer-hold.ts';
 import { loadStarts } from '../../ui/charts/baked/starts.ts';
 import { setShownFp } from '../../scene/labels/settled.ts';
 import { HV_VALID_KEY, HV_READINGS, hvpgNotMeasurable, hvpgBesideStent } from '../../engine/hv-flag.ts';
@@ -53,7 +53,7 @@ export function linkStates(deck: Deck): () => void {
   useUi.setState({ readings: {} });
   void ensureStates(copied);
   // (the patients this talk's questions open on come in the talk's own baked file: fetched with the talk, so the first visit of a question makes no patient, starts.ts)
-  void loadStarts(deck.id);
+  if (deck.slides.some((s, i) => startNeeded(s, copied.slides[i], i))) void loadStarts(deck.id);
   let morphed: unknown = null;
   // where the talk came from (2D lastAt): a slide reached by Back or a jump back does not play its days (2D `back`), it shows where they ended
   let lastStop = -1, from = -1;
