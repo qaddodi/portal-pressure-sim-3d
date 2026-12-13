@@ -421,7 +421,7 @@ const BLEED_72H_DATA: CopiedDeck = {
       site: "sin",
       title: "What now?",
       line: "A salvage TIPS. A covered esophageal stent holds the bleeding until it is in. The portosystemic gradient (PSG) falls to {ppg} and "
-        + "the bleeding stops. A rescue TIPS is another thing: rebleeding months later, on carvedilol and banding.",
+        + "the bleeding stops. A rescue TIPS is another thing: a later rebleed, on carvedilol and banding.",
       lineAhead: "A salvage TIPS. A covered esophageal stent will hold the bleeding until it is in, and the portosystemic gradient (PSG) will fall.",
       interact: {
         prompt: "Treatment failure at hour 60. What now?",
@@ -443,7 +443,9 @@ const BLEED_72H_DATA: CopiedDeck = {
       },
       notes: "The words matter at the bedside. A salvage TIPS is for bleeding that drugs and endoscopy do not control, and that includes "
         + "rebleeding {fact:interval.within-5-days} (Baveno VIII 5.16, 5.36); it is discussed whatever the age, Child–Pugh class or "
-        + "MELD, case by case (5.37). The word rescue is AASLD 2024's; the Baveno VIII statement behind it is 4.13. A preemptive TIPS is the "
+        + "MELD, case by case (5.37). The word rescue is AASLD 2024's, which uses it for any rebleed despite drugs and banding, "
+        + "even in the first days; the talks follow Baveno VIII, where that early rebleed is treatment failure and a rescue TIPS "
+        + "is for a later rebleed (4.13). A preemptive TIPS is the "
         + "one he qualified for at hour 10. The bridge: a dedicated covered self-expanding esophageal stent is preferred over balloon "
         + "tamponade (5.35). The Baveno VIII algorithm pairs the salvage TIPS with an evaluation for transplant, so call transplant "
         + "hepatology now. The profile card compares his pressures before and after the stent.",

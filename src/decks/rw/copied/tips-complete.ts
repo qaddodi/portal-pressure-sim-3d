@@ -16,8 +16,8 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
  "checks": [
   [
    "Name the four points at which a TIPS is considered.",
-   "Preemptive after a high-risk bleed, rescue after a rebleed despite carvedilol and banding, salvage for bleeding that drugs and banding do not control, " +
-    "and elective for recurrent or refractory ascites."
+   "Preemptive after a high-risk bleed, salvage for bleeding that drugs and banding do not control or that returns {fact:interval.within-5-days}, " +
+    "rescue for a later rebleed despite carvedilol and banding, and elective for recurrent or refractory ascites."
   ],
   [
    "A TIPS is placed for recurrent ascites. How is the result judged?",
@@ -142,27 +142,27 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
     "rule": "Baveno VIII 5.31, 4.13, 5.36, 6.3",
     "rows": [
      "**Preemptive**: a high-risk bleed, within **72 hours**",
-     "**Rescue**: a **rebleed** despite carvedilol and **banding**",
-     "**Salvage**: bleeding **not controlled** by drugs and banding",
+     "**Salvage**: bleeding **not controlled**, or back {fact:interval.within-5-days}",
+     "**Rescue**: a **later rebleed** despite carvedilol and **banding**",
      "**Elective**: **recurrent or refractory ascites**"
     ]
    },
    "kicker": "Choosing the patient",
    "site": "sin",
    "title": "TIPS for high-risk, recurrent or uncontrolled bleeds, or ascites",
-   "line": "Preemptive after a high-risk bleed, rescue after a rebleed on carvedilol and banding, salvage when bleeding will not stop, and elective for recurrent " +
+   "line": "Preemptive after a high-risk bleed, salvage when bleeding will not stop or returns within days, rescue for a later rebleed on carvedilol and banding, and elective for recurrent " +
     "or refractory ascites. Who qualifies, patient by patient, is taught in the {talk:tips-candidacy} talk.",
-   "notes": "The words rescue and salvage follow AASLD 2024, which defines a rescue TIPS by a rebleed despite vasoactive therapy and band ligation. Baveno VIII 5.31 sets the criteria for a preemptive TIPS, 4.13 and 5.36 to 5.37 the rescue and the salvage, and 6.3 recurrent or refractory ascites. TIPS as the first treatment to prevent rebleeding is kept for patients who have another indication, such as refractory ascites (AASLD 2024 statement 39). Each of the next slides takes one.",
+   "notes": "One meaning for each word, from Baveno VIII. Salvage: bleeding that drugs and endoscopy do not control, or that returns {fact:interval.within-5-days}, which 5.16 calls treatment failure (5.36, 5.37). Rescue: a later rebleed despite carvedilol and banding, the failure of secondary prophylaxis of 4.13. AASLD 2024 statement 35 uses both words but also calls an early rebleed rescue; here it is salvage. Baveno VIII 5.31 sets the criteria for a preemptive TIPS, and 6.3 recurrent or refractory ascites. TIPS as the first treatment to prevent rebleeding is kept for patients who have another indication, such as refractory ascites (AASLD 2024 statement 39). Each of the next slides takes one.",
    "ask": [
     "Name the four points at which TIPS is considered.",
-    "Preemptive after a high-risk bleed, rescue after a rebleed, salvage for uncontrolled bleeding, and elective for recurrent or refractory ascites."
+    "Preemptive after a high-risk bleed, salvage for uncontrolled or early rebleeding, rescue for a later rebleed, and elective for recurrent or refractory ascites."
    ],
    "marks": [
     {
      "edges": [
       "C1a"
      ],
-     "label": "Bleed: preemptive, rescue, salvage"
+     "label": "Bleed: preemptive, salvage, rescue"
     },
     {
      "organ": "ascites",

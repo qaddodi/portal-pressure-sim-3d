@@ -72,7 +72,7 @@ const DECK_DATA: CopiedDeck = {
    "ramp": {
     "cirrhosis": [
      0.4,
-     0.85
+     0.7
     ]
    },
    "lapse": {
@@ -98,11 +98,11 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Cirrhosis",
    "site": "sin",
    "title": "What happens to the arteries in cirrhosis?",
-   "line": "Nitric oxide and other vasodilators dilate the arteries. A year later, the heart rate is {hr} and the cardiac output {co}, yet the blood pressure has fallen to {map}.",
+   "line": "Nitric oxide and other vasodilators dilate the arteries. A year later, the heart rate is {hr} and the cardiac output {co}, yet the blood pressure has not risen: {map}.",
    "notes": "Both the splanchnic and the systemic arteries are affected, and they also respond less to vasoconstrictors. The baroreflex drives the faster heart rate; this is the hyperdynamic circulation that AASLD describes once portal hypertension is clinically significant. In the flow view, the figure shows a higher flow through the dilated splanchnic arteries. (AASLD 2024.)",
    "ask": [
     "Name the three findings of the hyperdynamic circulation.",
-    "A higher cardiac output, a faster heart rate and a lower arterial pressure than in health."
+    "A higher cardiac output, a faster heart rate and a lower systemic vascular resistance, so the arterial pressure does not rise."
    ]
   },
   {
@@ -129,8 +129,8 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Cirrhosis",
    "site": "sin",
    "title": "Is the heart failing?",
-   "line": "The cardiac output rises to {co}, yet the blood pressure is {map}. A higher flow at a lower pressure means the systemic vascular resistance has fallen by even more.",
-   "notes": "Rearranged, SVR = MAP ÷ CO: {map:mean@rest} ÷ {co@rest} in health, and {map:mean} ÷ {co} in this case, roughly a third lower. The same pattern marks vasodilation in sepsis or pregnancy, and it is the opposite of heart failure, with its low output and vasoconstriction. Both values can still be within their normal ranges (4 to 8 L/min, and a MAP {fact:map.ge-65-mmhg}): what counts is the change from baseline, not a cut-off. The heart is not spared. Cirrhotic cardiomyopathy, a latent mix of reduced contractility, diastolic dysfunction and a prolonged QT interval, shows under strain, as at TIPS insertion or transplantation (Møller and Henriksen, J Hepatol 2010). The model's heart has no such dysfunction: its high output comes from the vasodilation alone.",
+   "line": "The cardiac output rises to {co}, yet the blood pressure is {map}. A higher flow with no rise in pressure means the systemic vascular resistance has fallen.",
+   "notes": "Rearranged, SVR = MAP ÷ CO: {map:mean@rest} ÷ {co@rest} in health, and {map:mean} ÷ {co} in this case, clearly lower. The same pattern marks vasodilation in sepsis or pregnancy, and it is the opposite of heart failure, with its low output and vasoconstriction. Both values can still be within their normal ranges (4 to 8 L/min, and a MAP {fact:map.ge-65-mmhg}): what counts is the change from baseline, not a cut-off. The heart is not spared. Cirrhotic cardiomyopathy, a latent mix of reduced contractility, diastolic dysfunction and a prolonged QT interval, shows under strain, as at TIPS insertion or transplantation (Møller and Henriksen, J Hepatol 2010). The model's heart has no such dysfunction: its high output comes from the vasodilation alone.",
    "ask": [
     "A patient with cirrhosis has a MAP of 75 mmHg and a cardiac output of 7 L/min. Is the heart failing?",
     "No. An output above that of health with a low MAP means a low systemic vascular resistance (SVR): the hyperdynamic circulation."

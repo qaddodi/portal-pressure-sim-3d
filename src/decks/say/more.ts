@@ -79,7 +79,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
   },
   hyperdynamic: {
     rest: 'A healthy circulation at rest. The MAP is cardiac output times systemic vascular resistance; every later slide moves these numbers.',
-    dilate: 'Nitric oxide dilates the splanchnic and systemic arteries. The heart rate and output rise, yet the blood pressure falls.',
+    dilate: 'Nitric oxide dilates the splanchnic and systemic arteries. The heart rate and output rise, yet the blood pressure does not rise.',
     resist: 'More flow at a lower pressure means the systemic vascular resistance has fallen by even more. That is vasodilation, the opposite of heart failure.',
     volume: 'The arteries are sensed as underfilled, so renin, the sympathetic system and vasopressin switch on. The kidneys retain sodium and water, and ascites begins.',
     forward: 'Move the slider. Splanchnic dilation adds portal inflow and keeps the pressure high; constriction, as an NSBB does, lowers it.',

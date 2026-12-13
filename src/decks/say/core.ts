@@ -98,7 +98,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     failure: 'This is treatment failure: bleeding not controlled, or rebleeding {fact:rebleeding.within-5-days}. Resuscitate while you plan the next step.',
     path2: 'Her rebleed is failure, so the algorithm turns to TIPS.',
     bridge: 'Bridge her to the TIPS. A covered esophageal stent is preferred; balloon tamponade is the fallback, for 24 hours at most.',
-    rescue: 'A covered rescue TIPS brings the PPG under {fact:ppg.under-12-mmhg} and the bleeding stops. The cost is portal flow to the liver.',
+    rescue: 'A covered salvage TIPS brings the PPG under {fact:ppg.under-12-mmhg} and the bleeding stops. The cost is portal flow to the liver.',
     relation: 'Blood loss lowers the portal pressure with the blood pressure. Overtransfusion raises it more than the blood pressure: the reason for the {fact:hemoglobin.below-7-gdl} rule.',
     summary: 'Vital signs track the volume and the hemoglobin lags. The portal pressure falls with the bleed and again with the TIPS.',
   },
@@ -132,7 +132,8 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
   },
   'tips-complete': {
     path: 'The stent gives portal blood a second path in parallel with the liver. Two paths have less resistance, so the PPG falls.',
-    indications: 'Four moments for a TIPS: preemptive after a high-risk bleed, rescue after a rebleed, salvage when bleeding will not stop, and elective for returning ascites.',
+    indications: 'Four moments for a TIPS: preemptive after a high-risk bleed, salvage when bleeding will not stop or returns within days, '
+      + 'rescue for a later rebleed, and elective for returning ascites.',
     covered: 'Ask first: does a covered stent stay open? Bureau 2004 says yes: far less dysfunction and relapse than a bare stent, and no more encephalopathy.',
     beyond: 'Beyond bleeding and ascites: refractory hydrothorax, Budd–Chiari after failed recanalization, portal vein thrombosis that does not respond to anticoagulation, and fundal bleeding.',
     workup: 'A TIPS raises preload and diverts portal blood past the liver. Check the heart, the kidneys and any prior HE before you place it.',

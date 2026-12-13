@@ -697,7 +697,8 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "notes": "The same algorithm, lit for the second patient. Once banding and the drugs have failed to control an esophageal variceal bleed, the preemptive TIPS criteria no longer apply. The stent is a dedicated covered self-expanding metal stent, preferred over balloon tamponade as a bridge to TIPS or liver transplantation (5.35), and the TIPS is a salvage TIPS (5.36). In the United States these stents are not FDA approved, so balloon tamponade is the usual bridge (AASLD 2024 statement 34). Salvage TIPS should be considered in every patient with refractory bleeding, whatever the age, Child–Pugh class or MELD score, case by case (5.37). The next slides show the bridge and the salvage TIPS.",
    "ask": [
     "Where does the algorithm send bleeding that band ligation does not control?",
-    "To a dedicated covered esophageal stent, preferred over balloon tamponade, as a bridge, and then to a TIPS: salvage for uncontrolled bleeding, rescue for rebleeding despite vasoactive drugs and EVL (Baveno VIII 5.35, 5.36, 4.13)."
+    "To a dedicated covered esophageal stent, preferred over balloon tamponade, as a bridge, and then to a TIPS: salvage for bleeding that is uncontrolled " +
+     "or returns {fact:interval.within-5-days} (5.16, 5.35, 5.36); a rescue TIPS is for a later rebleed despite carvedilol and EVL (4.13)."
    ]
   },
   {
@@ -789,7 +790,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "What does a salvage TIPS change?",
    "line": "A covered TIPS lowers the PSG to {ppg}, {fact:psg.target|pill}, and the bleeding stops. Liver blood flow holds at {liver} of normal, now mostly hepatic arterial.",
-   "notes": "Baveno VIII recommends a salvage TIPS when bleeding cannot be controlled despite drugs and endoscopy, and AASLD 2024 calls it a rescue TIPS when the bleed returns despite vasoactive therapy and banding. The covered stent creates a channel from the portal vein to a hepatic vein, so most portal flow bypasses the liver, and the balloon can be removed. Baveno VIII 5.37 says a salvage TIPS should be considered in every patient with refractory variceal bleeding, whatever the age, Child–Pugh class or MELD score, decided case by case; transplant candidacy is assessed at once. Hepatic encephalopathy is the main risk afterward, and many centers give lactulose or rifaximin from the start. (Baveno VIII 5.36, 5.37; AASLD 2024 35.)",
+   "notes": "Baveno VIII recommends a salvage TIPS when bleeding cannot be controlled despite drugs and endoscopy, and counts a rebleed {fact:interval.within-5-days} as the same treatment failure (5.16), so the day-3 rebleed on this slide is a salvage TIPS. A rescue TIPS is the later one, for a rebleed despite carvedilol and banding (4.13); AASLD 2024 statement 35 uses the word for an early rebleed as well, which the talks do not. The covered stent creates a channel from the portal vein to a hepatic vein, so most portal flow bypasses the liver, and the balloon can be removed. Baveno VIII 5.37 says a salvage TIPS should be considered in every patient with refractory variceal bleeding, whatever the age, Child–Pugh class or MELD score, decided case by case; transplant candidacy is assessed at once. Hepatic encephalopathy is the main risk afterward, and many centers give lactulose or rifaximin from the start. (Baveno VIII 5.36, 5.37; AASLD 2024 35.)",
    "ask": [
     "What does a salvage TIPS change that a stent or balloon tamponade does not?",
     "It lowers the portal pressure that feeds the varix, so hemostasis is durable."
