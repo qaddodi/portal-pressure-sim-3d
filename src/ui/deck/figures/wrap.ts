@@ -89,6 +89,21 @@ export function figureAlpha(px: Pixels, ground: Rgb): Float32Array {
   return out;
 }
 
+/** How close to the ground a pixel is still ground, of 255 (it turns to paper white), and how far it is when its own colour is back in full (notes critique 13 Dec, rec 8). */
+export const GROUND_WHITE = 6, GROUND_FULL = 28;
+
+/** The print copy's pixels with the stage's ground turned to paper white, in place: a pixel within GROUND_WHITE of the ground is white, its own colour comes back smoothly by GROUND_FULL.
+ *  The fade then softens only the drawing's cut edges, never a beige halo of the stage's ground round each figure, which ended in a soft rectangle (critique rec 8). */
+export function whitenGround(data: { length: number; [i: number]: number }, ground: Rgb): void {
+  const span = GROUND_FULL - GROUND_WHITE;
+  for (let i = 0; i + 3 < data.length; i += 4) {
+    const d = Math.max(Math.abs(data[i]! - ground[0]), Math.abs(data[i + 1]! - ground[1]), Math.abs(data[i + 2]! - ground[2]));
+    if (d >= GROUND_FULL) continue;
+    const t = d <= GROUND_WHITE ? 0 : softer((d - GROUND_WHITE) / span);
+    for (let c = 0; c < 3; c++) data[i + c] = Math.round(255 + (data[i + c]! - 255) * t);
+  }
+}
+
 /** A name on the figure, as a fraction of the picture: its left, top, right and bottom. */
 export type Rect = readonly [number, number, number, number];
 

@@ -161,7 +161,8 @@ const paper = (S: string): string => `
   ${S} .fig-key .fk-legend > span, ${S} .fig-key .fk-scale { white-space: nowrap; } ${S} .fig-key .fk-scale { display: inline-flex; align-items: center; gap: 1.6mm; }
   /* the notes' words open with a drop cap, three lines deep, in the display face (the first paragraph of the first block's background: handout.ts lead) */
   ${S} .say:not(.cont) > p.lead:first-child { text-indent: 0; }
-  ${S} .say:not(.cont) > p.lead:first-child::first-letter { float: left; margin: .9mm 1.2mm 0 0; font-family: ${DISPLAY_STACK}; font-size: 31pt; line-height: .8; font-weight: 600; color: var(--ink); }
+  ${S} .say:not(.cont) > p.lead:first-child::first-letter { float: left; margin: .7mm 1.4mm 0 0; font-family: ${DISPLAY_STACK}; font-size: 48.4pt; line-height: .76; font-weight: 600;
+    font-variation-settings: 'opsz' 72; color: var(--ink); }
   ${S} .line-say { margin-top: 2.6mm; } ${S} .line-say p:last-child { font-size: 9.8pt; line-height: 13.2pt; letter-spacing: -.004em; }
   /* the reading text in the reading face (BODY), on a 12.5 pt line */
   ${S} .slide .say { margin-top: 2.4mm; font-family: ${BODY.stack}; font-size: ${BODY.size}; line-height: 12.5pt; font-variation-settings: ${BODY.axes}; letter-spacing: .003em; color: var(--ink); }
@@ -220,6 +221,11 @@ ${paper('.full.paged')}
 /* beside the figure the opening letter is a raised initial, not a drop: a float there cannot rise above the floats that trace the figure, so a drop cap sent the whole paragraph under the figure
    (13 Dec Chromium run: the words beside the first figure were gone) */
 .full.paged .plate-text .say:not(.cont) > p.lead:first-child::first-letter { float: none; margin: 0 .4mm 0 0; font-size: 21pt; line-height: 1; }
+/* a real initial three lines deep beside the figure (notes critique 13 Dec, rec 7): the first three lines' floats are widened by its room (notes-wrap.ts fill, DC_MM) and the letter is set
+   at the first line's start over them, drawn by the plate, its own letter in the words taken out of the line */
+.full.paged .plate-body[data-dc] .plate-text .say:not(.cont) > p.lead:first-child::first-letter { font-size: 0; margin: 0; }
+.full.paged .plate-body[data-dc]::before { content: attr(data-dc); position: absolute; left: var(--dc-x); top: -1.6mm; font-family: ${DISPLAY_STACK}; font-size: 48.4pt; line-height: 36pt;
+  font-weight: 600; font-variation-settings: 'opsz' 72; color: var(--ink); }
 /* what is on screen, a question and the chart, when they fit beside the figure: boxes of their own beside the floats (a box over a float runs its rule under the figure: the question's
    rule crossed the figure, 13 Dec run6), 
    the chart at a column's width (--col, set by notes-pages.ts) */

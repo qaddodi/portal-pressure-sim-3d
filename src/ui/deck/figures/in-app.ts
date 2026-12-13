@@ -20,7 +20,7 @@ import type { Deck } from '../../../decks/schema.ts';
 import { LOOKS, type LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
 import { figureSvg, figureWords } from './svg.ts';
-import { GRID_W, figureAlpha, nameRects, parseColour, wrapRows, type Rect } from './wrap.ts';
+import { GRID_W, figureAlpha, nameRects, parseColour, whitenGround, wrapRows, type Rect } from './wrap.ts';
 import type { WalkHooks } from './run.ts';
 
 /** The page clock's speed for the walk: every glide and fade lands in a few frames (the capture's speed mode). */
@@ -73,6 +73,17 @@ function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], 
   } finally { free(small); }
 }
 
+/** The print copy's stage ground turned to paper white (wrap.ts whitenGround), in place; left as drawn where the canvas cannot be read. */
+function paperGround(out: HTMLCanvasElement, ground: string): void {
+  const g = out.getContext('2d', { willReadFrequently: true }), rgb = parseColour(ground);
+  if (!g || !rgb) return;
+  try {
+    const px = g.getImageData(0, 0, out.width, out.height);
+    whitenGround(px.data, rgb);
+    g.putImageData(px, 0, 0);
+  } catch { /* a canvas the page may not read: the figure keeps its ground */ }
+}
+
 /** The figure in its room now, with its names: one SVG, or the reason it could not be made. `id` names the figure on the notes page (its mask is found by it). */
 async function drawFigure(label: string, ratio: number, id: string): Promise<{ svg: string } | { why: string }> {
   // (the renderer is set to the picture's ratio once, at the first figure, and kept there for the walk: no resize down and back up, and no second full draw, per figure.
@@ -94,6 +105,8 @@ async function drawFigure(label: string, ratio: number, id: string): Promise<{ s
       .filter((i): i is Item => i.k === 'text' || i.k === 'line' || i.k === 'path' || i.k === 'box');
     // (the wrap design: the picture's alpha and outline, from the picture before it is encoded; the names count as part of the figure's outline)
     const wrap = wrapOf(out, ground, nameRects(items, room), id);
+    // (then the print copy's ground turned to paper white, so the fade softens only the drawing's cut edges: critique rec 8; the alpha above was read from the picture as drawn)
+    if (wrap) paperGround(out, ground);
     const blob = await new Promise<Blob | null>((ok) => out.toBlob(ok, 'image/jpeg', QUALITY));
     if (!blob) return { why: 'the figure could not be encoded' };
     const picture = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsDataURL(blob); });

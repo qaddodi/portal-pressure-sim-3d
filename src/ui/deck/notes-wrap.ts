@@ -107,6 +107,8 @@ export const roomOf = (box: { w: number; h: number; pad: readonly [number, numbe
 const kids = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElement[];
 const has = (e: Element, cls: string): boolean => e.classList.contains(cls);
 const first = (es: HTMLElement[], cls: string): HTMLElement | undefined => es.find((e) => has(e, cls));
+/** The initial beside a figure: the lines it stands in, and the room it takes from them, mm (notes critique 13 Dec, rec 7: about 9 mm for a 45 pt capital). */
+export const DC_LINES = 3, DC_MM = 9.5;
 const make = (from: Element, tag: string, cls: string): HTMLElement => { const e = from.ownerDocument.createElement(tag); e.className = cls; return e; };
 const copy = <T extends HTMLElement>(e: T): T => e.cloneNode(true) as T;
 
@@ -181,7 +183,21 @@ export function plateEls(s: Story, g: Plate): { plate: HTMLElement; head: HTMLEl
   const body = make(s.sec, 'div', 'plate-body'), text = make(s.sec, 'div', 'plate-text');
   body.style.setProperty('--fw', `${g.figW.toFixed(2)}mm`);
   body.style.setProperty('--fh', `${g.steps.reduce((a, x) => a + x.h, 0).toFixed(2)}mm`);
-  for (const st of g.steps) { const sp = make(s.sec, 'div', 'plate-sp'); sp.style.setProperty('width', `${st.w}mm`); sp.style.setProperty('height', `${st.h.toFixed(2)}mm`); text.append(sp); }
+  // (a float a run of lines, cut where the first three lines end, so an initial can widen those alone: fill, rec 7)
+  const cut = DC_LINES * BAND_MM;
+  let at = 0;
+  const runs = g.steps.flatMap((st) => {
+    const top = at;
+    at += st.h;
+    return top < cut - 1e-6 && at > cut + 1e-6 ? [{ w: st.w, h: cut - top, dc: true }, { w: st.w, h: at - cut, dc: false }] : [{ ...st, dc: top < cut - 1e-6 }];
+  });
+  for (const st of runs) {
+    const sp = make(s.sec, 'div', 'plate-sp');
+    sp.setAttribute('data-w', String(st.w));
+    if (st.dc) sp.setAttribute('data-dc-line', '');
+    sp.style.setProperty('width', `${st.w}mm`); sp.style.setProperty('height', `${st.h.toFixed(2)}mm`);
+    text.append(sp);
+  }
   body.append(copy(s.fig), text);
   plate.append(head, body);
   return { plate, head, body, text };
@@ -202,6 +218,18 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
   text.append(say);
   // (the first paragraph keeps its drop cap when it opens the notes' words, a head of it too; the rest of it, going on, has none)
   const p = (t: string, lead = false): HTMLElement => { const e = make(s.sec, 'p', lead ? 'lead' : ''); e.textContent = t; return e; };
+  // (the opening paragraph beside the figure opens with a real initial three lines deep: the first three lines' floats are widened by its room, and the letter is set at the first line's
+  // start over them, drawn by the plate (a float cannot rise above the floats that trace the figure, so a floated cap took the words under it: notes critique 13 Dec, rec 7))
+  const letter = s.lead ? /^[A-Za-z]/.exec(s.paras[0] ?? '')?.[0] ?? '' : '';
+  const sps = ([...text.children] as HTMLElement[]).filter((k) => k.classList.contains('plate-sp') && k.getAttribute('data-dc-line') != null);
+  const initial = (on: boolean): void => {
+    for (const sp of sps) sp.style.setProperty('width', `${(Number(sp.getAttribute('data-w')) + (on ? DC_MM : 0)).toFixed(2)}mm`);
+    const body = text.parentElement;
+    if (!body) return;
+    if (on) { body.setAttribute('data-dc', letter); body.style.setProperty('--dc-x', `${Number(sps[0]?.getAttribute('data-w') ?? 0)}mm`); }
+    else { body.removeAttribute('data-dc'); body.style.removeProperty('--dc-x'); }
+  };
+  if (letter && sps.length) initial(true);
   let i = 0, full = false;
   for (; i < s.paras.length && !full; i++) {
     const lead = s.lead && i === 0, whole = p(s.paras[i]!, lead);
@@ -221,6 +249,8 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
     full = true;
   }
   for (; i < s.paras.length; i++) rest.push(paraEl(s, s.paras[i]!));
+  // (no part of the opening paragraph stayed beside the figure: no initial in the plate; the paragraph keeps its drop cap in the columns)
+  if (letter && !([...say.children] as HTMLElement[]).some((k) => k.classList.contains('lead'))) initial(false);
   if (!say.children.length) drop(say);
   // (then whole questions, and then what is on screen, the chart and the sources, in order, each only whole and only while it fits: the words' box is never left half empty beside the
   // figure while the block goes on under it, and nothing is put out of its order)

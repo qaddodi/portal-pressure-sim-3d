@@ -38,7 +38,10 @@ plate: geometry, markup, the fill beside the figure), `notes-pages.ts` (regions 
 - **The opening** is a feature opener (critique rec 10): a 2.2 pt rule, then one line with "Lecture notes" in spaced capitals at the left and what the talk is ("Core talk · 9 slides · about 8 min") at the right;
   the title 38 pt drawn (26 pt on the iPhone sheet); the summary as a serif standfirst 13/17 pt (10.5/14 on the iPhone sheet), at most 132 mm; the author in spaced capitals after it; then the aims (1.6 parts)
   and the running order (1 part) between an ink rule and a hairline, in the reading face at 9/12 pt.
-- **One drop cap**, three lines deep in the display face, on the first paragraph of background the notes print (`lead` in `handout.ts`); never on a paragraph that goes on from a column or a plate.
+- **One drop cap**, three lines deep in the display face (45 pt drawn), on the first paragraph of background the notes print (`lead` in `handout.ts`); never on a paragraph that goes on from a column or a plate.
+  Beside a figure it is a real initial too (critique rec 7): the first three lines' floats are widened by 9.5 mm and the plate draws the letter at the first line's start (`DC_MM`, `data-dc`).
+- **The figure's ground turns to paper** (critique rec 8): in the print copy, pixels within 6 of the stage's ground are white and their own colour is back by 28 (`whitenGround`), so the fade softens only the
+  drawing's cut edges, never a beige halo ending in a soft rectangle.
 - **Figures are numbered** in the order they print: "Fig. 3" opens each figure's caption, before its lens key. A caption that is the number alone keeps only a narrow band clear (`NUM_W_MM`).
 - **Every kicker** is in small spaced capitals (6.4 pt) in the notes' one accent ink, rust #A3412C, as are the opening's and the questions' labels (rec 11); nothing else is coloured. One marker over a title:
   the kicker, then the number in a quiet grey in the title's line (no bar, rec 9). The plate's title 17 pt drawn, a block's title in the columns 13 pt drawn.

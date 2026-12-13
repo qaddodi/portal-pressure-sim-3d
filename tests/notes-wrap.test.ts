@@ -4,9 +4,9 @@
 // geometry on Letter, A4 and the iPhone print dialog's sheet (notes-wrap.ts), and the sheets built from a stand-in of the notes tab's document (notes-pages.ts paginate).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ROWS, figureAlpha, nameRects, parseColour, parseWrapAttr, wrapAttr, wrapRows } from '../src/ui/deck/figures/wrap.ts';
+import { GROUND_FULL, GROUND_WHITE, ROWS, figureAlpha, nameRects, parseColour, parseWrapAttr, whitenGround, wrapAttr, wrapRows } from '../src/ui/deck/figures/wrap.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
-import { AIR_MM, BAND_MM, COVER_FIG_SHARE, HOLD_LINES, KEY_MM, MAX_BORROW_MM, MIN_FIG_SHARE, NUM_W_MM, STEP_MM, colOf, figWMax, homeOf, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
+import { AIR_MM, BAND_MM, COVER_FIG_SHARE, DC_LINES, DC_MM, HOLD_LINES, KEY_MM, MAX_BORROW_MM, MIN_FIG_SHARE, NUM_W_MM, STEP_MM, colOf, figWMax, homeOf, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
 import { FREE_SHARE, paginate, sheetBox } from '../src/ui/deck/notes-pages.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 import { Doc, El, all, block, el } from './notes-wrap-dom.ts';
@@ -215,6 +215,43 @@ test('the drop cap stays on the opening paragraph only: beside the figure, on th
   assert.ok(!none[0]!.classList.contains('cont') && none[0]!.children[0]!.className === 'lead');
   const plain = storyOf(asEl(block(d, { fig: {}, say: 3 })))!;
   assert.equal(plain.lead, false);
+});
+
+test('beside the figure the opening paragraph opens with an initial three lines deep: the first three floats widened by its room, the letter set over them at the first line\'s start (rec 7)', () => {
+  const d = new Doc(), sec = block(d, { fig: {}, say: 9 });
+  all(sec).find((e) => e.className === 'say')!.children[0]!.className = 'lead';
+  const s = storyOf(asEl(sec))!, room = roomOf(sheetBox('letter', false));
+  const g = plateOf(s.rows, s.aspect, room.w, figShare(room.h), s.key);
+  const els = plateEls(s, g), body = els.body as unknown as El;
+  const sentencesIn = (e: El): number => all(e).filter((x) => x.tagName === 'p').reduce((a, p) => a + (p.text ? p.text.split(/(?<=[.?!])\s+/).length : 0), 0);
+  fill(s, els.text, () => sentencesIn(els.text as unknown as El) > 3, dropEl);
+  const sps = (els.text as unknown as El).children.filter((c) => c.className === 'plate-sp');
+  assert.equal(body.attrs['data-dc'], 'S', 'the plate draws the paragraph\'s own first letter');
+  assert.equal(body.vars['--dc-x'], `${g.steps[0]!.w}mm`, 'at the first line\'s start');
+  const mm = (v: string | undefined): number => Number.parseFloat(v ?? '0');
+  let top = 0;
+  for (const sp of sps) {
+    const w = Number(sp.attrs['data-w']), widened = top < DC_LINES * BAND_MM - 1e-6;
+    assert.ok(Math.abs(mm(sp.vars.width) - (w + (widened ? DC_MM : 0))) < 0.01, `the float at ${top.toFixed(1)} mm ${widened ? 'makes room for the initial' : 'is as it was'}`);
+    top += mm(sp.vars.height);
+  }
+  assert.ok(Math.abs(sps.filter((sp) => 'data-dc-line' in sp.attrs).reduce((a, sp) => a + mm(sp.vars.height), 0) - DC_LINES * BAND_MM) < 0.01, 'exactly the first three lines');
+  // (no part of the paragraph beside the figure: no initial in the plate, the floats as they were)
+  const els2 = plateEls(s, g);
+  fill(s, els2.text, () => true, dropEl);
+  assert.equal((els2.body as unknown as El).attrs['data-dc'], undefined);
+  assert.equal(Number.parseFloat((els2.text as unknown as El).children.find((c) => c.className === 'plate-sp')!.vars.width!), g.steps[0]!.w);
+});
+
+test('the print copy of a figure loses the stage ground: ground-coloured pixels turn to paper white, the drawing keeps its colour, a smooth blend between (rec 8)', () => {
+  const g = [242, 236, 224] as const;
+  const px = new Uint8ClampedArray([...g, 255, g[0] - 4, g[1] - 3, g[2], 255, g[0] - 17, g[1] - 17, g[2] - 17, 255, 200, 120, 100, 255]);
+  whitenGround(px, g);
+  assert.deepEqual([...px.slice(0, 3)], [255, 255, 255], 'the ground is paper');
+  assert.deepEqual([...px.slice(4, 7)], [255, 255, 255], 'and so is its own faint shading');
+  assert.ok(px[8]! > g[0] - 17 && px[8]! < 255, 'a pixel between is blended');
+  assert.deepEqual([...px.slice(12, 15)], [200, 120, 100], 'the drawing keeps its own colour');
+  assert.ok(GROUND_WHITE === 6 && GROUND_FULL === 28);
 });
 
 test('a caption that is the figure\'s number alone keeps a narrow band clear under the figure; one with a lens key, a key\'s width', () => {
@@ -451,7 +488,8 @@ test('the magazine page (owner 13 Dec: "Make notes better magazine like"): a jou
   assert.match(CSS, /\.full\.paged \.cover h1 \{[^}]*font-size: 40\.9pt;/, 'its title large: 38 pt drawn');
   assert.match(CSS, /\.full\.paged\.dialog \.cover h1 \{[^}]*font-size: 28pt;/, 'smaller on the iPhone dialog\'s sheet, so block 1 starts on page 1');
   assert.match(CSS, /\.full\.paged \.cover-top, \.full\.paged \.cover-top > div \{ display: contents; \}/, 'the opening set in the journal\'s order by its grid');
-  assert.match(CSS, /\.full\.paged \.say:not\(\.cont\) > p\.lead:first-child::first-letter \{ float: left;/, 'the drop cap, never on a paragraph that goes on');
+  assert.match(CSS, /\.full\.paged \.say:not\(\.cont\) > p\.lead:first-child::first-letter \{ float: left;[^}]*font-size: 48\.4pt; line-height: \.76;/, 'the drop cap three lines deep, never on a paragraph that goes on');
+  assert.match(CSS, /\.full\.paged \.plate-body\[data-dc\]::before \{ content: attr\(data-dc\); position: absolute; left: var\(--dc-x\);/, 'beside the figure, the plate draws the initial');
   assert.match(CSS, /\.fig-key \.fk-no \{/, 'the figure\'s number in its caption');
   assert.match(CSS, /\.paged \.sheet-head \{[^}]*border-bottom: \.5pt solid var\(--rule\)/, 'the running head over a hairline');
   assert.match(CSS, /\.paged \.sheet-foot \.n \{ font-family: /, 'the folio in the display face');
