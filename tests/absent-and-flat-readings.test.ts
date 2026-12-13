@@ -17,6 +17,6 @@ test('a removed spleen is a word, a spleen is a length, a floor varix stays None
 test('a varix that barely moves over the gestation keeps a scale from zero; one that moves keeps its tight scale', () => {
   const flat = leftScale('varix', [3.4, 3.41, 3.44]);
   assert.equal(flat.min, 0);
-  assert.ok(flat.max >= 5, 'the axis reaches past the varix and its cut-off');
+  assert.ok(flat.max! >= 5, 'the axis reaches past the varix and its cut-off');
   assert.ok(leftScale('varix', [2.1, 5, 9]).min > 0);
 });
