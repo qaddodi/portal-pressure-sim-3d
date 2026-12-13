@@ -42,7 +42,9 @@ export function shortPhonePagesAt(h: number | null): Readonly<Record<string, num
 /** The deck's own cut on this screen: the extra cut of its summary table when this phone gets it. Its charts are a file of their own (`-short`), baked with that cut. */
 export const shortCutOf = (deckId: string, h: number | null = uprightPhoneHeight()): boolean => Object.keys(shortPhonePagesAt(h)).some((k) => k.startsWith(`${deckId}/`));
 
-/** Summary tables whose short-phone cut puts the WORDS on a slide of their own, ahead of the table parts ("words, then table"): the table is cut as on a tall screen and each part is the table and its own title.
- *  Gastric varices' summary: every part of the four (words and rows together) stood 34 to 81 px past its card at 440 x 736 with the table at its 12 px floor and its air given back (13 Dec audit), and no part can
- *  show fewer rows, since each shows the rows its arrows read against. So a short phone gets five slides: the words, then the four parts. Counted in SHORT_PHONE_PAGES (5). */
+/** Summary tables whose short-phone cut puts the WORDS on a slide of their own, ahead of the table parts ("words, then table"):
+ *  the table is cut as on a tall screen and each part is the table and its own title.
+ *  Gastric varices' summary: every part of the four (words and rows together) stood 34 to 81 px past its card at 440 x 736
+ *  with the table at its 12 px floor and its air given back (13 Dec audit), and no part can show fewer rows, since each shows
+ *  the rows its arrows read against. So a short phone gets five slides: the words, then the four parts. Counted in SHORT_PHONE_PAGES (5). */
 export const SHORT_PHONE_WORDS_FIRST: ReadonlySet<string> = new Set(['gastric-varices/summary']);
