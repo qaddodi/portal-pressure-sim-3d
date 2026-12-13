@@ -476,6 +476,7 @@ export function createCore(post, { baked } = {}) {
       }
     }
     if (!finite(eng.P) || !finite(eng.Q)) throw new Error('The model produced a pressure or flow that is not a number.');
+    { const fault = eng.stateFault(); if (fault) throw new Error(fault); }   // (a state no patient can be in stops the clock as a bad pressure does, 13 Dec 2026)
     if (held && (!ackOn || !unpainted || now - lastFrame > ACK_MAX_MS)) { held = false; frameDirty = true; }
     // (The engine changes its own params on the disease clock: albumin given wears off, anticoagulation lyses a clot. Every such change is posted, so the page's copy never
     // holds a stale one and sends it back over the engine's (engine review H6, 3 Dec 2026: only the anticoagulated patient's were, so the albumin given came back undone).)
@@ -537,7 +538,7 @@ export function createCore(post, { baked } = {}) {
     switch (a.kind) {
       case 'infuse': e.infuse(a.fluid); break;
       case 'hemorrhage': e.hemorrhage(a.mL); break;
-      case 'retain': e.addVolume(a.mL, 0.35, true); break;   // salt and water kept (a failing or constricted heart, as a preset's `volume`) or given up again (negative mL): the patient's own volume, which the tissues do not refill away
+      case 'retain': e.retain(a.mL); break;   // salt and water kept (a failing or constricted heart, as a preset's `volume`) or given up again (negative mL): the patient's own volume, which the tissues do not refill away
       case 'band': e.band(); break;
       // (a tap with no mL drains the whole belly, as a large-volume paracentesis is run to dryness: a slide that names the litres would name a
       // volume the patient may not hold once the model moves on (the ascites deck's 6.5 L against a tense 8.4 L, 7 Dec 2026))
@@ -795,7 +796,7 @@ export function createCore(post, { baked } = {}) {
         for (let done = 0; done < (st.days || 0);) {
           const n = fine || (rampVol.length && done < RETAIN_RAMP_DAYS) ? 1 : Math.min(30, st.days - done);
           if (ramp) e.setParams(acceptParams(rampAt(ramp, done + 1, st.days), e.params));
-          if (rampVol.length && done < RETAIN_RAMP_DAYS) for (const mL of rampVol) e.addVolume(mL * Math.min(n, RETAIN_RAMP_DAYS - done) / RETAIN_RAMP_DAYS, 0.35, true);
+          if (rampVol.length && done < RETAIN_RAMP_DAYS) for (const mL of rampVol) e.retain(mL * Math.min(n, RETAIN_RAMP_DAYS - done) / RETAIN_RAMP_DAYS);
           yield* e.advanceDaySteps(n, { noRupture: true, silent: true });
           done += n;
           if (trail && done < st.days) trail.push(at(done, computeMetrics(e, null, tm)));

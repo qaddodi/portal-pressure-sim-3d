@@ -42,7 +42,7 @@ export function readingsLine(readings, max = 5) {
 // ── Steps (11 Dec 2026): what happened to the patient after the family made them, in order ──
 // A patient fitted from more than one encounter (before a TIPS, then after it) is the family's patient plus what changed between: the circulating volume kept or given up
 // (the engine's own `retain` action, addVolume) and settings put on (a TIPS enabled). A record carries them as `steps`, version 1, at most STEP_MAX:
-//   { k: 'retain', ml }                  mL of volume kept (a negative number gives it up): -STEP_ML to STEP_ML
+//   { k: 'retain', ml }                  mL of volume kept (a negative number gives it up): -STEP_ML to STEP_ML, and the running total of all the steps within the same range
 //   { k: 'set', d: { 'tips.on': true, 'tips.d': 7.8 } }   settings as dotted paths, set whole, at most STEP_KEYS of them, numbers or true/false; the model's own gate clamps each
 // They are replayed once, in order, on a freshly loaded patient (replaySteps), the model settled after each; the same list reopens the same patient on any device. No names, dates
 // or notes ride in a step. A list with anything else in it is refused whole (yoursRecord gives null), never trimmed: a patient with a step missing is another patient.
@@ -54,10 +54,14 @@ export function cleanSteps(raw) {
   if (raw == null) return [];
   if (!Array.isArray(raw) || raw.length > STEP_MAX) return null;
   const out = [];
+  let kept = 0;   // (the volume kept so far, summed over the steps)
   for (const s of raw) {
     if (!s || typeof s !== 'object') return null;
     if (s.k === 'retain') {
       if (!finite(s.ml) || Math.abs(s.ml) > STEP_ML) return null;
+      // (the total is held to the same range as one step, after every step: two steps of -3000 mL were each allowed and together read a blood volume of -1,000 mL, 13 Dec 2026 review)
+      kept += Math.round(s.ml * 10) / 10;
+      if (Math.abs(kept) > STEP_ML) return null;
       out.push({ k: 'retain', ml: Math.round(s.ml * 10) / 10 });
     } else if (s.k === 'set') {
       const d = s.d, keys = d && typeof d === 'object' && !Array.isArray(d) ? Object.keys(d) : null;
@@ -83,7 +87,7 @@ export function stepsLine(steps) {
 /** Replay `steps` on a freshly loaded engine `e`, in order, settling after each (the app does the same through the worker's own `action` and `setParams`). Returns e. */
 export function replaySteps(e, steps) {
   for (const s of steps) {
-    if (s.k === 'retain') e.addVolume(s.ml, 0.35, true);
+    if (s.k === 'retain') e.retain(s.ml);
     else {
       const patch = {};
       for (const [path, v] of Object.entries(s.d)) { const ks = path.split('.'); let o = patch; for (const k of ks.slice(0, -1)) o = o[k] ??= {}; o[ks[ks.length - 1]] = v; }

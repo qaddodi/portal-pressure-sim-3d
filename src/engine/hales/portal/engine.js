@@ -41,6 +41,9 @@ export const MAX_LIVE_DT = 0.1;
 /** settleQuick's most quiet 5 s steps, and the largest pressure move (mmHg, any node, one step) that still counts as moving: the screens print a tenth. */
 export const SETTLE_QUICK_STEPS = 10;
 export const SETTLE_QUICK_TOL = 1e-5;
+/** settle()'s own test of "still": the largest pressure move (mmHg, any node) its last 10 s step may make. The same number as SETTLE_QUICK_TOL (a tenth of a mmHg is what the
+ *  screens print; every preset settles to under 4e-9, test/settle-reports.mjs), so it asks no more of settle than settleQuick asks of the disease clock. */
+export const SETTLE_TOL = 1e-5;
 /** The forward flow (mL/s, all the PSG shunts together) under which a shunt is taken as not working and protects no varix (shuntProtects): 0.5 mL/s,
  *  30 mL/min, a numerical floor well under a stenosed stent's flow (a 10 mm TIPS 70 % narrowed carries 14 mL/s), not a fitted constant. */
 export const SHUNT_FLOW_MIN = 0.5;
@@ -220,6 +223,10 @@ const GEOM = { len: 0, waist: 0, trans: 0, red: 0 };   // alloc-rare: made once 
 const stentConductance = (kind, d, q, visc, s, p, id) => 1 / stentParts(kind, d, q, visc, s, geomOf(p, id, kind, GEOM), PARTS, END_U[endSiteOf(p, id)]).total;
 const BLOOD_BASE = 5000, HCT_BASE = 0.42;
 const BLEED_FLOOR = 0.6;   // the share of the reference blood volume an instant loss (hemorrhage) leaves the patient: see hemorrhage
+/** The blood volume (mL) the salt and water a patient gives up (retain, negative) cannot take them below: BLEED_FLOOR (Mohammad's pick for a bleed) of the healthy 5,000 mL, a number that
+ *  does not move with the patient's own reference (it moves with every silent change, so a floor on it would let two removals go lower than one). And the volume the patient
+ *  cannot be given past, retain's ceiling: twice the healthy volume, a bound with no source figure (from there the model reads a right atrium over 100 mmHg), as renalToneOf's. */
+export const VOLUME_FLOOR = BLEED_FLOOR * BLOOD_BASE, VOLUME_CEIL = 2 * BLOOD_BASE;
 const TWIN_DRIFT = 0.02;   // mmHg: how far the live HVPG or FHVP may move from where a settled twin was read before it is settled again (_twinRead)
 // How long the volumes a hidden relaxation moved take to come across to the live model (s): the worker's tick.
 const CARRY_S = 0.033;
@@ -437,6 +444,8 @@ export class Engine {
   /** @type {object | null | undefined} */ _paramsOf;
   /** @type {Float64Array | undefined} */ _V0;
   /** @type {Float64Array | undefined} */ _sqP;   // (settleQuick's pressures before its last step)
+  /** What the last settle() or settleQuick() found: `{ converged, residual, steps }` (residual: the largest pressure move, mmHg, of its last step). Not saved in a snapshot. @type {{ converged: boolean, residual: number, steps: number } | undefined} */ lastSettle;
+  /** How many settle() and settleQuick() calls this engine has made that ended still moving (the relaxation gave up with the pressures not at rest). Not saved in a snapshot. */ unsettled = 0;
 
   /** @param {{ params?: object, seed?: number, constants?: object }} [opts] `constants`: this engine's own values for a TUNABLE table (a patch,
    *  deep-merged over the module's frozen table), for a counterfactual in a test, a spike or a sensitivity run; every other engine keeps the
@@ -777,7 +786,7 @@ export class Engine {
     this.reset(params.seed);
     this.params = params;
     // (A preset's extra volume, a failing heart's salt and water, is the patient's own: the tissues do not refill it away over its days.)
-    if (pr.volume) this.addVolume(pr.volume, 0.35, true);
+    if (pr.volume) this.retain(pr.volume);
     this.settle();
     // The kidney keeps the books from the patient's first day: the years of disease a preset runs are where the plasma expansion, the ascites and the
     // albumin pools come from (kidney.js), not targets set on the way.
@@ -1885,8 +1894,22 @@ export class Engine {
   settle(n = 1) {
     const q = this.quiet, t = this.t, cyc = this.cyc; this.quiet = true;
     const sched = [[0.02, 10], [0.2, 15], [2, 20], [10, 30]];
-    for (let r = 0; r < n; r++) for (const [dt, k] of sched) for (let i = 0; i < k; i++) this.step(dt);
+    const P = this.P, was = this._sqP || (this._sqP = new Float64Array(P.length));
+    let steps = 0;
+    for (let r = 0; r < n; r++) for (const [dt, k] of sched) for (let i = 0; i < k; i++) { was.set(P); this.step(dt); steps++; }
+    // (The schedule is a fixed 75 steps a round and never asked whether the pressures came to rest; it now reads how far its last step moved them, and says so when they had not: engine review, 13 Dec 2026.)
+    const out = this.noteSettle(was, SETTLE_TOL, steps);
     this.quiet = q; this.t = t; this.cyc = cyc;
+    return out;
+  }
+  /** The largest move of any pressure between `was` (read before the last step) and now, a NaN counting as a move; booked on lastSettle, and on `unsettled` when it is not under `tol`. */
+  noteSettle(was, tol, steps) {
+    const P = this.P;
+    let d = 0;
+    for (let k = 0; k < P.length; k++) { const x = Math.abs(P[k] - was[k]); if (!(x <= d)) d = x; }
+    const converged = d < tol;
+    if (!converged) this.unsettled++;
+    return (this.lastSettle = { converged, residual: d, steps });
   }
   /** Patient time passing at the bedside: `secs` seconds of the live model, MAX_LIVE_DT steps with the clock running on, so what runs only on the
    *  patient's own time runs: a bleed takes its blood and its clot forms (fastProcesses), the infusions drip, the plasma refills, the reflexes act.
@@ -1988,15 +2011,19 @@ export class Engine {
    *  than 1e-6, yet all ten ran, 1.5 ms a call and about 95% of a From readings patient's run). The clock is put back, as before. */
   settleQuick() {
     const q = this.quiet, t = this.t, cyc = this.cyc; this.quiet = true;
-    const P = this.P, was = this._sqP || (this._sqP = new Float64Array(P.length));
+    const P = this.P, was = this._sqP || (this._sqP = new Float64Array(P.length)), tol = this.clockTol ?? SETTLE_QUICK_TOL;
+    let steps = 0, out;
     for (let i = 0; i < SETTLE_QUICK_STEPS; i++) {
       was.set(P);
-      this.step(5);
+      this.step(5); steps++;
+      // (a NaN counts as a move: it never ends the loop early) Ten steps with the last still moving is reported, not dropped: noteSettle.
       let d = 0;
-      for (let k = 0; k < P.length; k++) { const x = Math.abs(P[k] - was[k]); if (!(x <= d)) d = x; }   // (a NaN counts as a move: it never ends the loop early)
-      if (d < (this.clockTol ?? SETTLE_QUICK_TOL)) break;
+      for (let k = 0; k < P.length; k++) { const x = Math.abs(P[k] - was[k]); if (!(x <= d)) d = x; }
+      if (d < tol) { out = (this.lastSettle = { converged: true, residual: d, steps }); break; }
+      if (i === SETTLE_QUICK_STEPS - 1) { this.unsettled++; out = (this.lastSettle = { converged: false, residual: d, steps }); }
     }
     this.quiet = q; this.t = t; this.cyc = cyc;
+    return out;
   }
 
   // ───────────────────────── disease clock ─────────────────────────
@@ -2333,6 +2360,27 @@ export class Engine {
     this.blood.rbc += silentPlasma ? mL * hct : mL * hct / this.marrow();
     if (!silentPlasma) this.blood.infused += mL;
     else { this.blood.ref = (this.blood.ref ?? BLOOD_BASE) + mL; if (this.blood.own != null) this.blood.own += mL * hct; }
+  }
+
+  /** Salt and water the patient keeps (mL; negative gives it up): the patient's own volume, which the tissues do not refill away (addVolume's silent plasma, red cells at the healthy
+   *  share). The place the app, a saved patient's steps, a preset's `volume` and a slide's `retain` all come in, so the range holds everywhere: what would leave the blood volume under
+   *  VOLUME_FLOOR or over VOLUME_CEIL is not taken, the rest is. Returns the mL taken (0 for a non-number). addVolume itself stays unbounded: the kidney's books move plasma through it
+   *  and must stay equal to what it took (kidney.js). Review of 13 Dec 2026: two steps of -3000 mL read blood volume -1,000 mL and a mean pressure of -33. */
+  retain(mL) {
+    if (!Number.isFinite(mL)) return 0;
+    const bv = this.bloodVolume();
+    mL = mL < 0 ? -Math.min(-mL, Math.max(0, bv - VOLUME_FLOOR)) : Math.min(mL, Math.max(0, VOLUME_CEIL - bv));
+    if (!mL) return 0;
+    this.addVolume(mL, 0.35, true);
+    return mL;
+  }
+  /** What is wrong with the model's state when it cannot be a patient, or null: a blood volume that is not a number or is not above nothing. The bedside clock stops on it (worker-core tick),
+   *  as it does for a pressure that is not a number, instead of running on and drawing a patient with -1,000 mL of blood. */
+  stateFault() {
+    const bv = this.bloodVolume();
+    if (!Number.isFinite(bv)) return 'The model\'s blood volume is not a number.';
+    if (bv <= 0) return `The model\'s blood volume fell to ${Math.round(bv)} mL, which no patient has.`;
+    return null;
   }
 
   infuse(kind) {
