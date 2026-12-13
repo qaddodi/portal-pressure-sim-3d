@@ -41,7 +41,7 @@ test('11. no event on a card speaks in the engine\'s voice: every baked history,
 });
 
 test('11. the lines: the engine\'s sentence becomes a clinical one, its numbers kept', () => {
-  assert.equal(eventDetail('RED_WALE', 'Modeled wall stress is approaching the rupture threshold (index = ΔP·r / w).'), 'The wall of the varix is under high tension and close to tearing.');
+  assert.equal(eventDetail('RED_WALE', 'Modeled wall stress is approaching the tear stress (index = ΔP·r / w).'), 'The wall of the varix is under high tension and close to tearing.');
   assert.equal(eventDetail('ASCITES_FORMING', 'Lymph formation exceeds lymphatic drainage capacity.'), 'Fluid is forming in the abdomen faster than the lymphatics can drain it.');
   assert.equal(eventDetail('LIVER_HYPOPERFUSION', 'Total sinusoidal flow is 55% of normal or less.'), 'Blood flow through the liver is 55% of normal or less.');
   assert.equal(eventDetail('COLL_C7', '5% of splanchnic inflow now takes this route.'), 'About 5% of the splanchnic inflow now runs through this collateral.');

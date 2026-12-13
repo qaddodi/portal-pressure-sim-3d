@@ -1449,7 +1449,7 @@ export const FIGURES = {
   },
   "share.lt-40-pct": {
     text: "<40%", value: 40, unit: "%",
-    means: "Read in the talks as: “ok, class:  }, k: [ <40% of rupture threshold ] },”.",
+    means: "Read in the talks as: “ok, class:  }, k: [ <40% of tear stress ] },”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',
