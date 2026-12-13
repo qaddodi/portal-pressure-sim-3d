@@ -460,6 +460,8 @@ export const SHORT_PHONE_TITLES: Readonly<Record<string, string>> = {
   'albumin/summary-2': 'What albumin changes: terlipressin and three infusions',
   'treatment/summary-2': 'Effect of each treatment on the gradient: octreotide, terlipressin and TIPS',
   'tips-candidacy/summary-2': 'The indication, liver, heart and brain decide: ascites and the heart',
+  'same-gradient/summary-2': 'One HVPG: high inflow',
+  'same-gradient/summary-3': 'One HVPG: a splenorenal shunt',
   'ncph/path-psvdscore-2': 'When is PSVD only possible, not definite?',
   'pregnancy/scope-2': 'What does the varix look like on propranolol?',
 };
@@ -579,7 +581,8 @@ export function amendSplitPages(c: CopiedDeck, table: Readonly<Record<string, nu
     for (let i = 0; i < n; i++) {
       const p = clone(s) as Loose;
       p.id = partId(s.id, i);
-      const own = SPLIT_TITLES[`${c.id}/${p.id}`] ?? (SHORT_PHONE_PAGES[`${c.id}/${s.id}`] === n ? SHORT_PHONE_TITLES[`${c.id}/${p.id}`] : undefined);
+      // (a short phone's cut of the slide has its own titles; a slide cut the same way on every screen has the tall table's)
+      const own = (SHORT_PHONE_PAGES[`${c.id}/${s.id}`] === n ? SHORT_PHONE_TITLES[`${c.id}/${p.id}`] : undefined) ?? SPLIT_TITLES[`${c.id}/${p.id}`];
       if (own) p.title = own;
       Object.assign(p, SPLIT_OWN[`${c.id}/${p.id}`] ?? {});
       for (const k of FIRST) if (i > 0) delete p[k];

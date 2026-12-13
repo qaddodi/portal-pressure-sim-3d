@@ -6,7 +6,7 @@
 //   null       nothing is kept back: the beat is not a question's, or the slide is the talk's first with no patient of its own, or it plays a time-lapse or a procedure from its own
 //              earlier state (link.ts opens those on the state before already, `opensBefore`, `lapseStart`)
 import { asksFirst, type Slide } from '../schema.ts';
-import { snapsOf } from './calc.ts';
+import { startOf } from '../../ui/talk/fresh-bank.ts';
 
 export type Hold = 'before' | 'patient' | null;
 
@@ -21,16 +21,37 @@ export function holdOf(slide: Pick<Slide, 'caseQ' | 'question' | 'interact'>, co
   return i > 0 ? 'before' : null;
 }
 
-const patients = new Map<string, Promise<unknown>>();
 const ready = new Map<string, unknown>();
+const asked = new Set<string>();   // (a patient asked for ahead once: a failure is not asked again at every step)
+const startKeyOf = (preset: string, days: number | null | undefined): string => `${preset}|${days ?? ''}`;
 
-/** A patient as it starts (second engine, off screen, kept): undefined until it is in (`again` runs once when it arrives), null if it could not be made (the slide's own state stands in). */
+/** A patient as it starts, kept (fresh-bank.ts: in memory, in the browser's storage, in the talk's baked file, else made on the second engine): undefined until it is in (`again` runs once when it
+ *  arrives), null if it could not be made (the slide's own state stands in). A second visit, or a patient asked for ahead (`prefetchStart`), is in at once. */
 export function patientStart(preset: string, days: number | null | undefined, again: () => void): unknown {
-  const key = `${preset}|${days ?? ''}`;
+  const key = startKeyOf(preset, days);
   if (ready.has(key)) return ready.get(key);
-  if (!patients.has(key)) {
-    patients.set(key, snapsOf([{ preset, ...(days != null ? { presetDays: days } : {}) }]).then((r) => { ready.set(key, r[0]?.snap ?? null); }, () => { ready.set(key, null); }));
-  }
-  void patients.get(key)!.then(again);
+  void startOf(preset, days).then((s) => { ready.set(key, s.snap ?? null); }, () => { ready.set(key, null); }).then(again);
   return undefined;
+}
+
+/** What a position's slide asks of the figure on its question's beat, as the patient to have ready: the preset and days of a slide that opens a patient (hold 'patient'), else null. */
+export function startNeeded(slide: Pick<Slide, 'caseQ' | 'question' | 'interact'>, copied: HoldSlide | undefined, i: number): { preset: string; days: number | null } | null {
+  return holdOf(slide, copied, 'case', i) === 'patient' && copied?.preset ? { preset: copied.preset, days: copied.presetDays ?? null } : null;
+}
+
+/** Makes ready the patient a slide's question opens on, ahead of the learner (the next slide, beside warmControls). Nothing is laid on the figure: it only asks the bank. */
+export function prefetchStart(slide: Pick<Slide, 'caseQ' | 'question' | 'interact'>, copied: HoldSlide | undefined, i: number): void {
+  const need = startNeeded(slide, copied, i);
+  if (!need) return;
+  const key = startKeyOf(need.preset, need.days);
+  if (ready.has(key) || asked.has(key)) return;
+  asked.add(key);
+  void startOf(need.preset, need.days).then((s) => { ready.set(key, s.snap ?? null); }, () => undefined);
+}
+
+/** The patients a talk's questions open on, by key: what the build bakes into the talk's file (scripts/bake-starts.mjs). */
+export function startsOfDeck(slides: readonly (Pick<Slide, 'caseQ' | 'question' | 'interact'> & HoldSlide)[]): { preset: string; days: number | null }[] {
+  const seen = new Map<string, { preset: string; days: number | null }>();
+  slides.forEach((s, i) => { const n = startNeeded(s, s, i); if (n) seen.set(startKeyOf(n.preset, n.days), n); });
+  return [...seen.values()];
 }

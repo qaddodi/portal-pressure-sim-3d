@@ -143,6 +143,10 @@ export interface BakedResults { chain: string; blobs: string[]; at: number[] }
 const enc = (_k: string, v: unknown) => (ArrayBuffer.isView(v) && !(v instanceof DataView) ? { $t: v.constructor.name, a: Array.from(v as Float64Array) } : v);
 const dec = (_k: string, v: Any) => (v && typeof v === 'object' && typeof v.$t === 'string' && Array.isArray(v.a) && KINDS[v.$t] ? new KINDS[v.$t]!(v.a) : v);
 
+/** One state as text and back, with its typed arrays kept (starts.ts: a patient as a question's slide starts it). */
+export const encodeState = (v: unknown): string => JSON.stringify(v, enc);
+export const decodeState = <T,>(text: string): T => JSON.parse(text, dec) as T;
+
 /** `results[i]` is slide i's result (null: none). */
 export function encodeResults(steps: readonly unknown[], results: readonly (StepResult | undefined | null)[]): BakedResults {
   const blobs: string[] = [], seen = new Map<string, number>(), at: number[] = [];

@@ -40,7 +40,8 @@ test('a kept data card keeps the box it landed with when only the slide beside i
   const { boxOf, BOX_START } = await import('../src/ui/cards/box-lock.ts');
   const frame = read('src/ui/cards/CardFrame.tsx');
   // the lock's key is the card's own step, not the signature that starts with the words' key
-  assert.match(frame, /const stepKey = data \? \(remeasure \?\? ''\)\.slice\(\(remeasure \?\? ''\)\.indexOf\('\|'\) \+ 1\)/);
+  // (read through dataStepOf, frame-props.ts: the data card's own steps only, never the words' fit; tests/card-freeze.test.ts)
+  assert.match(frame, /const stepKey = data \? dataStepOf\(remeasure\) : remeasure \?\? ''/);
   assert.match(frame, /const lockKey = `\$\{entry\.key\}\|\$\{Math\.round\(rect\.w\)\}\|\$\{stepKey\}`/);
   assert.match(frame, /report\(true, !sameStep\)/);
   // the same step, a new slide: the measure is an observer's, so a shorter one stands on the landed box and nothing is reported (no glide)

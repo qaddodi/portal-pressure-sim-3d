@@ -6,7 +6,7 @@
 /** What a patient costs to make: the state the preset starts in and the state the slide's changes end in, each with its parameters. */
 export interface BankState { snap: unknown; params: unknown }
 export interface BankEntry { own: BankState; end: BankState }
-export interface BankStore { get(key: string): Promise<BankEntry | undefined>; put(key: string, e: BankEntry): Promise<void> }
+export interface BankStore<E = BankEntry> { get(key: string): Promise<E | undefined>; put(key: string, e: E): Promise<void> }
 export type BankFrom = 'memory' | 'disk' | 'made';
 
 /** The same key for the same patient whatever order the changes were typed in. */
@@ -17,13 +17,13 @@ export function stable(v: unknown): string {
 }
 export const bankKey = (engine: string, preset: string, params: unknown): string => `${engine}|${preset}|${stable(params ?? null)}`;
 
-export function createBank(engine: () => string, make: (preset: string, params: unknown) => Promise<BankEntry>, store?: BankStore) {
-  const mem = new Map<string, BankEntry>(), running = new Map<string, Promise<{ e: BankEntry; from: BankFrom }>>();
+export function createBank<E = BankEntry>(engine: () => string, make: (preset: string, params: unknown) => Promise<E>, store?: BankStore<E>) {
+  const mem = new Map<string, E>(), running = new Map<string, Promise<{ e: E; from: BankFrom }>>();
   const stat = { memory: 0, disk: 0, made: 0 };
   return {
     stat,
     /** The patient's two states: from memory, from storage, or made (and kept). One make at a time for one key. */
-    async get(preset: string, params: unknown): Promise<{ e: BankEntry; from: BankFrom }> {
+    async get(preset: string, params: unknown): Promise<{ e: E; from: BankFrom }> {
       const key = bankKey(engine(), preset, params);
       const m = mem.get(key);
       if (m) { stat.memory++; return { e: m, from: 'memory' }; }
@@ -45,7 +45,7 @@ export function createBank(engine: () => string, make: (preset: string, params: 
 }
 
 /** The browser's own storage as a bank store (one object store, keyed by the bank key); a page with none has no store and the bank is the run's alone. */
-export function idbBankStore(name = 'pps-patient-bank'): BankStore | undefined {
+export function idbBankStore<E = BankEntry>(name = 'pps-patient-bank'): BankStore<E> | undefined {
   if (typeof indexedDB === 'undefined') return undefined;
   const open = (): Promise<IDBDatabase> => new Promise((ok, no) => {
     const r = indexedDB.open(name, 1);
@@ -57,7 +57,7 @@ export function idbBankStore(name = 'pps-patient-bank'): BankStore | undefined {
     const db = await open();
     return new Promise<T>((ok, no) => { const q = f(db.transaction('s', mode).objectStore('s')); q.onsuccess = () => { ok(q.result); }; q.onerror = () => { no(q.error ?? new Error('storage')); }; });
   };
-  return { get: (k) => run<BankEntry | undefined>('readonly', (s) => s.get(k) as IDBRequest<BankEntry | undefined>), put: async (k, e) => { await run('readwrite', (s) => s.put(e, k)); } };
+  return { get: (k) => run<E | undefined>('readonly', (s) => s.get(k) as IDBRequest<E | undefined>), put: async (k, e) => { await run('readwrite', (s) => s.put(e, k)); } };
 }
 
 /** The bank is on only for the static capture's run. `instant`: slides whose patient the deck's chain sets (decks/hp/link.ts) landed with a zero-length morph,

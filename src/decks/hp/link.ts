@@ -26,7 +26,8 @@ import { landsDone, morphMsFor, opensBefore } from './slide-motion.ts';
 import { useVariant } from '../../ui/talk/variant-words.ts';
 import { withVariant, releaseVariantOff } from '../../ui/talk/shown-state.ts';
 import { warmControls } from '../../ui/talk/controls-run.ts';
-import { holdOf, patientStart } from './answer-hold.ts';
+import { holdOf, patientStart, prefetchStart, startNeeded } from './answer-hold.ts';
+import { loadStarts } from '../../ui/charts/baked/starts.ts';
 import { nextLobuleHint } from './next-lobule.ts';
 import { setNextPlate } from '../../scene/lobule/next-plate.ts';
 import { setShownFp } from '../../scene/labels/settled.ts';
@@ -54,6 +55,8 @@ export function linkStates(deck: Deck): () => void {
   const named = at(deck);
   useUi.setState({ readings: {} });
   void ensureStates(copied);
+  // (the patients this talk's questions open on come in the talk's own baked file: fetched with the talk, so the first visit of a question makes no patient, starts.ts)
+  if (deck.slides.some((s, i) => startNeeded(s, copied.slides[i], i))) void loadStarts(deck.id);
   let morphed: unknown = null;
   // where the talk came from (2D lastAt): a slide reached by Back or a jump back does not play its days (2D `back`), it shows where they ended
   let lastStop = -1, from = -1;
@@ -102,6 +105,10 @@ export function linkStates(deck: Deck): () => void {
       if (n.key === 'map') for (const k of ['sbp', 'dbp']) if (typeof fp?.[k] === 'number') r[`${k}@${n.at}`] = fp[k] as number;
     }
     useUi.getState().setReadings(r);
+    // (the patient the next slide's question opens on is asked for first, ahead of the buttons' states: the second engine takes its work in order,
+    //  and the figure waits on this one the moment the learner arrives; from the title it is the first slide's: answer-hold.ts)
+    const ahead = stop.kind === 'slide' ? i + 1 : stop.kind === 'title' ? 0 : -1;
+    if (ahead >= 0 && ahead < ids.length) prefetchStart(deck.slides[ahead]!, copied.slides[ahead], ahead);
     // (every button of this slide's and the next slide's controls is worked out ahead of a press: the press is at once, and the words hold room for its readings)
     if (stop.kind === 'slide') { warmControls(deck, i); if (i + 1 < ids.length) warmControls(deck, i + 1); }
     // (the next slide's Lobule plate is painted ahead while this slide rests, when it has a patient of its own: scene/lobule/next-plate.ts)
