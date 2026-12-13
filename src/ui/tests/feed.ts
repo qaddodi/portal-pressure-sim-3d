@@ -258,6 +258,8 @@ export class SampleFeed {
     void this.backfillRetry(need).then((ok) => {
       this.asking--;
       if (ok && generation === this.gen) for (const w of this.wants.values()) w.landed?.();
+      // (the record began again under this ask, and the new one has none: asked for it now, not at the watchdog's next look)
+      else if (generation !== this.gen && this.lastF && this.wanted()) this.wantPast(this.lastF);
     });
   }
   /** A backstop for the frames: while an instrument wants a past the record does not hold, the past is asked again every 100 ms of real time when no ask is under way, whatever the last frame

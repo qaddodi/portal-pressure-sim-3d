@@ -116,3 +116,29 @@ test('`settled` ends when the worker says it is ready, at once when it already h
   bad.said({ ready: false });
   await q;   // (a worker that cannot encode ends the wait too)
 });
+
+test('whenBelow: a run takes no more pictures into the worker than it is told, and goes on as each is answered; no worker, no wait', async () => {
+  const w = fakeWorker(), e = new CanvasEncoder<string>(deps(w));
+  e.warm(); w.said({ ready: true });
+  const a = e.encode('a', 'image/jpeg'), b = e.encode('b', 'image/jpeg');
+  await Promise.all([a.taken, b.taken]);
+  let went = false;
+  const gate = e.whenBelow(2).then(() => { went = true; });
+  await flush();
+  assert.equal(went, false, 'two wait in the worker: the third is held');
+  w.said({ id: w.sent[0]!.id, bytes: new Uint8Array([1]) });
+  await gate;
+  assert.equal(went, true);
+  const none = new CanvasEncoder<string>(deps(null));
+  none.warm();
+  await none.whenBelow(1);
+});
+
+test('whenBelow ends when the worker is let go (no picture left to wait for)', async () => {
+  const w = fakeWorker(), e = new CanvasEncoder<string>(deps(w));
+  e.warm(); w.said({ ready: true });
+  await e.encode('a', 'image/jpeg').taken; await e.encode('b', 'image/jpeg').taken;
+  const gate = e.whenBelow(2);
+  w.onerror?.({} as ErrorEvent);
+  await gate;
+});

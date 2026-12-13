@@ -40,8 +40,11 @@ export interface ShotAsk {
  *  The shots take the two canvases in turn: waiting for the picture just before took 17 ms a shot (13 Dec run of 0f1fdb44, unnamed_ms), the copy being what that wait was for. */
 const takenBy: Promise<void>[] = [Promise.resolve(), Promise.resolve()];
 let side = 0;
+const MAX_IN_ENCODER = 2;
 export async function drawShot(o: ShotAsk): Promise<Shot | null> {
   const pools = o.pools;
+  // (no more than two pictures wait in the encoder: each is a bitmap of the whole screen)
+  await pictureEncoder.whenBelow(MAX_IN_ENCODER);
   const slot = pools ? (side = 1 - side) : 0;
   await takenBy[slot];
   const into = pools ? (w: number, h: number) => (slot ? pools.alt : pools.page).get(pageSizeOf(w, h, pools.size)) : undefined;

@@ -292,6 +292,9 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
       behind = behind.then(async () => {
         if (thumbs.length) {
           const png = await sheet(d.title, thumbs, shape1);
+          // (the small copies are drawn into the sheet: let their pixels go now, not when the page next collects them)
+          for (const th of thumbs) { th.img.width = 0; th.img.height = 0; }
+          thumbs.length = 0;
           if (png) { const name = `${dir}-contact-sheet.png`; collages.push({ name, blob: png }); files.push({ name, data: await bytesOf(png) }); }
         }
         await saveLive();

@@ -10,6 +10,7 @@ import { clock } from '../../clock/frame.ts';
 import type { ToWorker } from '../../engine/hales/host/protocol.d.ts';
 import { afterReal, note, whenTags, lap } from './host-lib.ts';
 import { SnapshotError } from './types.ts';
+import { lapseViewNow } from '../../decks/hp/lapse-view.ts';
 import { createPinState, UNPINS, AFTER } from './pin-state.ts';
 import type { Req } from './coordinator.ts';
 
@@ -71,7 +72,9 @@ async function restoreTo(r: Req, snap: NonNullable<typeof pin.saved>, afterMsgs:
   let tp = clock.nowReal();
   raw({ type: 'restore', snap });
   for (const m of afterMsgs) raw(m);
-  raw({ type: 'run', running: false });
+  // (the bedside clock too, unless the slide is a time-lapse's: a restore leaves the model's clock where the last slide put it, and a slide after a time-lapse stood on the disease clock, where no
+  //  strip or Doppler is lent a past and the beat card waited its 15 s out, Variceal bleed 2 and 16 of the 13 Dec run of eaf2ff76. The presenter's own change of patient (morph) sets it the same way)
+  raw({ type: 'run', running: false, ...(lapseViewNow() ? {} : { clock: 'hemo' as const }) });
   // (the worker answers in the order it works: once this answer is in, the restore has been made; then a frame of it is waited for)
   note(`model moment: restore sent (the page's last sends: ${sent.slice(-4).join(', ') || 'none'})`);
   const ws = await c.request({ type: 'perfStats' }) as { jobs?: Record<string, number>; jobMs?: number; busy?: number; steps?: number; secs?: number; maxGap?: number } | undefined;
