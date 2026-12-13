@@ -6,7 +6,8 @@ import { pressWaiting } from '../../ui/talk/press-pending.ts';
 import {
   choiceEl, cardIds, testsCardUp, reopenQuestion, questionAsking, optionOf, answerTaken, feedbackProblem, type ChoiceRef,
 } from '../../ui/debug/audit/capture-choices.ts';
-import { pinModel, pinStale } from './host-pin.ts';
+import { pinModel, pinStale, heldModel } from './host-pin.ts';
+import { live } from '../../engine/index.ts';
 import { pausedForSure, untilReal, note } from './host-lib.ts';
 import type { ChoiceStep } from '../../ui/debug/audit/capture-fast-plan.ts';
 import type { Req } from './coordinator.ts';
@@ -15,6 +16,42 @@ import type { Req } from './coordinator.ts';
 const PRESS_MS = 20000;
 /** The control a press opened (aria-expanded): closed again before the next press and at the end, so the next state starts from the slide as it arrived. */
 let opened: HTMLElement | null = null;
+
+/** How long a hold control is kept down before its picture, ms of real time. The model runs at its own pace meanwhile:
+ *  Hold to strain builds over 1.5 s of model time, the rest of the wait is the circulation answering. */
+const HOLD_MS = 4000;
+/** A control that works only while a finger holds it (`data-hold`): a click does nothing,
+ *  so it is pressed with a pointer going down and kept down until the controls are put back. */
+const isHold = (el: HTMLElement): boolean => el.hasAttribute('data-hold');
+let held: { el: HTMLElement; back: (r: Req) => Promise<string> } | null = null;
+const pointer = (el: HTMLElement, type: 'pointerdown' | 'pointerup'): void => {
+  const buttons = type === 'pointerdown' ? 1 : 0;
+  el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, button: 0, buttons, pointerId: 1, pointerType: 'mouse', isPrimary: true }));
+};
+/** The hold control goes down and stays down for HOLD_MS while the model runs; the model is then paused (the control is still down, as a picture of a held button shows it).
+ *  Returns what is wrong when the model did not run while it was held ('' otherwise). */
+async function holdDown(r: Req, el: HTMLElement, name: string): Promise<string> {
+  held = { el, back: heldModel() };
+  const t0 = live.frame?.t;
+  pointer(el, 'pointerdown');
+  try {
+    await untilReal(r, () => false, HOLD_MS);
+    const t1 = live.frame?.t;
+    note(`press: "${name}" held down ${HOLD_MS} ms; the model's time ${t0 === undefined ? '?' : t0.toFixed(2)} to ${t1 === undefined ? '?' : t1.toFixed(2)} s`);
+    return t0 !== undefined && t1 === t0 ? `the model did not run while "${name}" was held (its time stood at ${t0.toFixed(2)} s)` : '';
+  } catch (e) { letGoOf(el); held = null; throw e; }
+}
+function letGoOf(el: HTMLElement): void { if (el.isConnected) pointer(el, 'pointerup'); }
+/** Lets go of what is held and puts the model back on the slide's moment (the strain the hold began is the model's, so letting go alone leaves it away from the slide's state). */
+async function letGo(r: Req): Promise<void> {
+  const h = held; held = null;
+  if (!h) return;
+  note('put back: the held control let go');
+  letGoOf(h.el);
+  await afterPress(r);
+  if (!r.live()) return;
+  await h.back(r);
+}
 
 /** The press has reached the slide: no control holds a token (press-pending.ts), and the model is back on its moment, paused (a choice that eases the patient is waited for to its end). */
 async function afterPress(r: Req): Promise<void> {
@@ -41,6 +78,7 @@ export function pressStep(name: string): ChoiceStep {
     async run(r) {
       problem = '';
       if (closeOpened()) await afterPress(r);
+      if (held && !held.el.isConnected) held = null;
       // (every option of a question is pressed from the question as it was asked: it keeps the first answer otherwise, and a second press is a picture of the first.
       //  The button is looked for again in the card as it stands now, never held from before the question was opened again)
       if (reopenQuestion()) { note(`press: the question asked again`); await untilReal(r, () => questionAsking() && !!choiceEl(name, false), PRESS_MS); }
@@ -48,10 +86,11 @@ export function pressStep(name: string): ChoiceStep {
       if (!el) { outcome = 'gone'; note(`press: "${name}" is not on the slide`); return; }
       const ids0 = cardIds(), tests0 = testsCardUp(), option = optionOf(el);
       note(`press: "${name}"`);
-      el.click();
+      if (isHold(el)) problem = await holdDown(r, el, name); else el.click();
       if (el.hasAttribute('aria-expanded')) opened = el;
       await afterPress(r);
       if (!r.live()) return;
+      if (problem) note(`press: ${problem}`);
       // (that very answer is waited for, and what the card then says is read against what the slide authored: a card that says "Not quite" for the right answer is a failure, not a picture)
       if (option) {
         await untilReal(r, () => answerTaken(option.index), PRESS_MS);
@@ -77,6 +116,8 @@ const grouped = (e: HTMLElement): boolean => /^(tab|radio)$/.test(e.getAttribute
 export function restoreStep(was: readonly ChoiceRef[]): (r: Req) => Promise<void> {
   return async (r) => {
     if (closeOpened()) await afterPress(r);
+    if (held && !held.el.isConnected) held = null;
+    await letGo(r);
     // (a question the room answered is asked again: the slide is left as it was asked)
     if (reopenQuestion()) { note('put back: the question asked again'); await untilReal(r, questionAsking, PRESS_MS); }
     // (a tab or radio that stood on and does not now: pressing it puts the one pressed after it off)
@@ -89,7 +130,7 @@ export function restoreStep(was: readonly ChoiceRef[]): (r: Req) => Promise<void
     for (const c of was.filter((x) => !x.on)) {
       if (!r.live()) return;
       const el = choiceEl(c.name, true);
-      if (el && !grouped(el)) { note(`put back: "${c.name}" off`); el.click(); await afterPress(r); }
+      if (el && !grouped(el) && !isHold(el)) { note(`put back: "${c.name}" off`); el.click(); await afterPress(r); }
     }
   };
 }
