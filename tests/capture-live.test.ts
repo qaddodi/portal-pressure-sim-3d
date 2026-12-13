@@ -108,3 +108,10 @@ test('opening a talk, moving to another slide and changing the panel on a slide 
   // (the live README, which a recovered run keeps, has them too)
   assert.match(new TextDecoder().decode(liveFiles(state(rows)).find((f) => f.name === 'README.txt')!.data), /Changing the panel on the same slide +2 pictures/);
 });
+
+test('the README of a run that did not end says the slide it had begun and what the page held (a crashed run is found by it)', () => {
+  const fs = liveFiles(state([row(1)], { working: 'Meso-Rex 12 "Next" (settle)', facts: 'page holds: 4100 elements, 3 canvases, 40 timers' }));
+  const text = new TextDecoder().decode(fs.find((f) => f.name === 'README.txt')!.data);
+  assert.match(text, /It had begun: Meso-Rex 12 "Next" \(settle\)/);
+  assert.match(text, /page holds: 4100 elements, 3 canvases/);
+});

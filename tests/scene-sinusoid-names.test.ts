@@ -132,3 +132,9 @@ test('no name touches the screen\'s side edges (EDGE px kept), at phone and tabl
     for (const x of L.names) if (!x.end) assert.ok(x.cx - x.w / 2 >= EDGE - 0.5 && x.cx + x.w / 2 <= W - EDGE + 0.5, `${W}x${H}: ${x.key} ${Math.round(x.cx - x.w / 2)}..${Math.round(x.cx + x.w / 2)}`);
   }
 });
+
+// Review of 13 Dec (Ascites 2): the card said "Lymph formed 5,060 mL/day" (hepatic 3,760 + splanchnic 1,300) and the sinusoid's own "Lymph 3,760 mL/day" stood a hand below it, two lymph numbers
+// for one patient. The sinusoid's reading is the liver's lymph alone (the lobule's name for it has always been "Hepatic lymph"), so the name says so, on a wide and a tall screen.
+test('the sinusoid\'s lymph name says whose lymph it is: the liver\'s, not the whole body\'s', () => {
+  for (const [W, H] of [[1440, 900], [440, 736], [402, 874]] as const) assert.equal(by(layout(W, H).names, 'lymph').name, 'Hepatic lymph', `${W}x${H}`);
+});

@@ -2,6 +2,7 @@
 // switch, the look store, the camera's hand), with a wait that ends on what the app reports, never on a guess (docs/snapshot.md). Loaded only on a preview or local page with
 // ?capture&snapshot (main.tsx); the live build does not contain it.
 import { blocksCapture } from './readiness.ts';
+import { pageHolds } from '../../ui/debug/audit/page-holds.ts';
 import { freshPlacement } from '../../scene/labels/ride.ts';
 import { clock } from '../../clock/frame.ts';
 import { useEngine, engine, latest, live } from '../../engine/index.ts';
@@ -120,7 +121,10 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
     draws: () => lookCapture.draws,
     laps: lapsNow, lapsClear,
     // (the request's log begins as its first phase does: the talk's own load in `accept` is in it)
-    mark: (line) => { if (line === 'reset start') traceStart(); note(`${line} · figure draws ${lookCapture.draws}`); },
+    mark: (line) => {
+      if (line === 'reset start') traceStart();
+      note(`${line} · figure draws ${lookCapture.draws}${line === 'reset start' ? ` · ${pageHolds()}` : ''}`);
+    },
 
     async accept(t) {
       movingOnSlide = false;
