@@ -26,7 +26,7 @@ export const METRICS = {
   hb: { label: 'Hemoglobin', unit: 'g/dL', get: (m) => m.blood.hb, digits: 1 },
   hr: { label: 'Heart rate', unit: '/min', get: (m) => m.hr, digits: 0 },
   shunt: { label: 'Shunt fraction', unit: '%', get: (m) => m.shuntFraction * 100, digits: 0 },
-  varix: { label: 'Varix wall stress (model)', unit: '% of rupture threshold', get: (m) => wallShare(m.varix) * 100, digits: 0 },
+  varix: { label: 'Varix wall stress (model)', unit: '% of tear stress', get: (m) => wallShare(m.varix) * 100, digits: 0 },
   ascites: { label: 'Ascites formation', unit: 'mL/day', get: (m) => m.ascites.ratePerDay, digits: 0 },
   ra: { label: 'Right atrial pressure', unit: 'mmHg', get: (m) => m.ra, digits: 1 },
   map: { label: 'Mean arterial pressure', unit: 'mmHg', get: (m) => m.map, digits: 0 },
@@ -199,7 +199,7 @@ const list = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', '
 function buildSentence(def, cur, base, cs) {
   const d = def.digits;
   const diff = cur - base;
-  // (A percent hugs its number, as everywhere else: "Shunt fraction is 69%", "Varix wall stress is 41% of rupture".)
+  // (A percent hugs its number, as everywhere else: "Shunt fraction is 69%", "Varix wall stress is 41% of tear stress".)
   // (A reading below zero takes the real minus, as the tiles do (reversed portal flow); one that rounds to zero is a plain 0, never "-0".)
   const here = cur < 0 && Number(num(cur, d)) !== 0 ? `−${num(cur, d)}` : num(cur, d);
   let s = `${def.label} is ${here}${def.unit.startsWith('%') ? '' : ' '}${def.unit}`;
@@ -253,7 +253,7 @@ export function formula(eng, id, m = null, h = null) {
   if (id === 'varix') {
     const v = eng.varix('VAR');
     const t = wallRead(v);
-    return `Laplace: σ = ΔP·r / w = ${t.ptm} mmHg × ${t.r} mm / ${t.w} mm = ${t.index}  (rupture ≈ ${(v.T / v.ratio).toFixed(0)})`;
+    return `Laplace: σ = ΔP·r / w = ${t.ptm} mmHg × ${t.r} mm / ${t.w} mm = ${t.index}  (tear stress ≈ ${(v.T / v.ratio).toFixed(0)})`;
   }
   if (id === 'ascites') {
     const f = eng.flows;

@@ -1158,7 +1158,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "months": 8,
   "state": [
    {
-    "text": "PPG 15.3"
+    "text": "PPG 15.4"
    },
    {
     "text": "on carvedilol and diuretics"

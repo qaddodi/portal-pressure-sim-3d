@@ -1,6 +1,6 @@
 {
  "note": "Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.",
- "engine": "84349dc0ae4b38a13c2116033b6324cc4ebf2fe0",
+ "engine": "93311923075af557fdacac5ba0ce20e1dcba38df",
  "author": "Mohammad Almeqdadi, MD",
  "credit": "© 2026 Mohammad Almeqdadi, MD",
  "numbers": {
@@ -17,16 +17,16 @@
    "pvVel": 27.3
   },
   "postprandial": {
-   "pv": 10.5,
-   "whvp": 8.8,
+   "pv": 10.6,
+   "whvp": 8.9,
    "fhvp": 6,
-   "hvpg": 2.8,
-   "ppg": 5.2,
+   "hvpg": 2.9,
+   "ppg": 5.3,
    "ra": 3.2,
    "ivc": 5.3,
-   "map": 89.6,
+   "map": 89.4,
    "lsm": 5,
-   "pvVel": 41.2
+   "pvVel": 42.4
   },
   "pvt-acute": {
    "pv": 32.5,
@@ -163,10 +163,10 @@
   "gastric-varix": {
    "pv": 27.5,
    "whvp": 27,
-   "fhvp": 9.6,
-   "hvpg": 17.4,
+   "fhvp": 9.7,
+   "hvpg": 17.3,
    "ppg": 18.2,
-   "ra": 7.1,
+   "ra": 7.2,
    "ivc": 9.3,
    "map": 86,
    "lsm": 46.3,

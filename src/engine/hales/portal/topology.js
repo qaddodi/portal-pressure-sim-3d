@@ -400,14 +400,14 @@ export const SPLANCHNIC_ARTERIES = ['A_SMA', 'A_IMA', 'A_SPL', 'A_LGA'];
 // A stent (TIPS, DIPS, a drawn stent) is read higher again (app review H4, 5 Nov 2026: open 8 and 10 mm stents read 60–100 cm/s at K 2,
 // "Low velocity: suggests stenosis"): the scanner takes the spectrum's peak systolic velocity at an angle-corrected gate, in a lumen that the
 // pseudointima, an underdilated covered stent and its curve leave narrower than the stent's nominal diameter, where the model's velocity is the
-// time-mean flow over the nominal lumen. STENT_DOPPLER_K = 2.6 is fitted (validation/parameters.json): the flow is still developing along the
+// time-mean flow over the nominal lumen. STENT_DOPPLER_K = 2.4 is fitted (validation/parameters.json): the flow is still developing along the
 // stent, where the peak is only 1.1 to 1.3 times the mean, so the rest is the scanner's peak systolic reading in a narrower real lumen. Patent 8 and 10 mm stents in compensated and decompensated cirrhosis read about 105–190 cm/s, as patent stents read on
 // follow-up scans (Mitchell et al., Abdom Radiol 2025: 141–185 cm/s at 8 mm, 141–149 at 10 mm). (It was 3.4 until 5 Dec 2026, fitted while the
 // stent carried a fifth too little flow: its lumped tract term, stent-geom.js. With the flow right, the factor came back to the physical one and the
 // readings stayed where they were: an 8 mm stent in decompensated cirrhosis 198 then, 187 now. 2.5 since 6 Dec 2026: the reflex's arm on the heart
 // fades in decompensated cirrhosis (engine.js REFLEX), so a TIPS raises the output 23 % (Colombato 1996: 32 %) and the stent carries 4 % more; at 2.6 the
-// 8 mm stent read 194, over Mitchell's 185.)
-export const STENT_DOPPLER_K = 2.5;
+// 8 mm stent read 194, over Mitchell's 185. 2.4 since 13 Dec 2026: the hepatic-vein stent end moved to the cava (RHV_T 0.529 to 0.95, 8 Dec) and the stent carried 4 % more again, so an 8 mm stent in decompensated cirrhosis read 194 and a gastric-varix patient's 206, over the 190 and 200 bands of tips-shunt-rules; refit the way this paragraph says, not by moving a band.)
+export const STENT_DOPPLER_K = 2.4;
 // The hepatic arteries (the common hepatic artery and the two lobar arteries, the only arteries the Doppler samples) are read with their own factor,
 // ARTERY_DOPPLER_K, not the portal vein's 1/0.57 (10 Dec 2026, his pick A after the re-audit's A12: with the portal factor a healthy common hepatic artery read
 // 109/35 cm/s). No source gives a peak-to-mean factor for the hepatic artery, so it is fitted, as the stent's is, to the published peak systolic velocities

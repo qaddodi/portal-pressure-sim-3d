@@ -48,7 +48,7 @@ export const SETTLE_TOL = 1e-5;
  *  30 mL/min, a numerical floor well under a stenosed stent's flow (a 10 mm TIPS 70 % narrowed carries 14 mL/s), not a fitted constant. */
 export const SHUNT_FLOW_MIN = 0.5;
 /** The band (mmHg) over which a held-open crossing at the diaphragm hands over from draining to its chest end to draining to the hiatus's pressure. */
-const HIATUS_BAND = 1;
+const HIATUS_BAND = 1.5;
 export const KD = { vein: 0.03, diode: 0.03, collateral: 0.08 };
 const EXT_OVERRIDE = { IVC_IS: 'abd', CAUD: 'dia' };
 // The hepatic veins (RHV, MHV, LHV: topology.js) and the caudate veins open into the cava at the diaphragm, partly in the belly and partly in the
@@ -1124,9 +1124,9 @@ export class Engine {
               // it keeps its resting resistance, and once its chest end falls below the hiatus's pressure it drains to that pressure (a waterfall), so
               // the step to the chest is its resistance's at the flow (it grows with the output, as the cohorts' gap does: Bosch 1984 on propranolol,
               // RA +1.8, FHVP +1.3) plus the belly's waterfall's.)
-              // (handed over smoothly across HIATUS_BAND around the collapse point: the drop to the outlet and the drop to the hiatus blend, so the solve does
+              // (handed over smoothly across HIATUS_BAND around the collapse point, by a quintic with no kink in the weight or its slope (a linear weight left a 0.035 mmHg dip in the free hepatic pressure as the belly filled, collapse-monotone, 13 Dec): the drop to the outlet and the drop to the hiatus blend, so the solve does
               // not chatter where the resting cava sits at the hiatus's pressure)
-              if (dd < HIATUS_BAND / 2) { R = R + dent(1) + rv; this.wf[k] = up === f ? 1 : -1; this.wfx[k] = x; this.wfw[k] = clamp(0.5 - dd / HIATUS_BAND, 0, 1); this.wfo[k] = 1; }
+              if (dd < HIATUS_BAND / 2) { R = R + dent(1) + rv; this.wf[k] = up === f ? 1 : -1; this.wfx[k] = x; { const w = clamp(0.5 - dd / HIATUS_BAND, 0, 1); this.wfw[k] = w * w * w * (w * (6 * w - 15) + 10); } this.wfo[k] = 1; }
               else R = R + dent(1) + rv;
             } else if (this.waterfallOf(k, up, dn, u, dd, kd)) {
               const tv = (u - dd) / veinFlow(u, dd, Pb[up], Pb[dn], kd, this._choke, this._choke2);
@@ -2370,7 +2370,7 @@ export class Engine {
     if (!Number.isFinite(mL)) return 0;
     const bv = this.bloodVolume();
     mL = mL < 0 ? -Math.min(-mL, Math.max(0, bv - VOLUME_FLOOR)) : Math.min(mL, Math.max(0, VOLUME_CEIL - bv));
-    if (!mL) return 0;
+    if (Math.abs(mL) < 1e-6) return 0; // (a millionth of a mL is the rounding of the sum at the limit, not a volume to give or take)
     this.addVolume(mL, 0.35, true);
     return mL;
   }

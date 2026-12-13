@@ -171,8 +171,10 @@ export function followAlbumin(q, prev, given = 0) {
 // give, so the meal is blunted by MEAL_BLUNT for each step of that dilation: CSPH's flow rises about 28% and its HVPG
 // about 15% (Sabbà 1991, Albillos 2007), compensated cirrhosis's flow about 40%. A stronger blunting would leave the
 // cirrhotic gradient rising less than the healthy one. Every meal slide ramps meal 0 to 1
-// (/mnt/project-files/review/meal-response/review.md, engine-options.md).
-export const MEAL_TONE = 0.58, MEAL_BLUNT = 1.36;
+// (/mnt/project-files/review/meal-response/review.md, engine-options.md). 0.58 until 13 Dec 2026: once the hepatic artery narrowed after a meal (10 Dec) the healthy
+// postprandial PPG read 5.1 to 5.2, inside the 0.3 mmHg margin of the amber line at 5 that steady-readings holds every preset off, and 0.555 puts it back near 5.3
+// with the portal flow still up about 57 % (inside the cited 40 to 80 %), and the meal still leaving the cirrhotic artery within 3 % (ha-meal).
+export const MEAL_TONE = 0.555, MEAL_BLUNT = 1.36;
 
 // Each preset: patch applied to defaultParams(), plus chronic days on the disease clock. `facts`: the case's history the model does not hold
 // (trial-fit.js), so far only whether the patient has ever decompensated (ascites, a variceal bleed): the Tests card's trials read it (TC-fit-3).
