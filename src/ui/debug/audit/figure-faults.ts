@@ -132,6 +132,13 @@ const FILLER = new Set([
 /** What stands before a number to make it a limit, a change or a comparison rather than a reading: not the same quantity as a reading elsewhere. */
 const LIMIT_BEFORE = /(?:[≥≤><≈~±]|\b(?:above|below|over|under|least|most|than|from|to|between|vs\.?|versus|against|compared (?:with|to)|up to|down to|by|target|goal|cutoff|threshold|limit)\s*)$/i;
 const RANGE_AFTER = /^\s*(?:to|–|—|-|→|->|vs\.?|versus|or|and)\s*[+\-−–]?\d/i;
+/** "12 mmHg or less", "5 mmHg or higher": a bound said after the number is a limit just as "≥" before it is. */
+const LIMIT_AFTER = /^\s*(?:or|and)\s+(?:less|lower|fewer|smaller|below|under|more|higher|greater|larger|above|over|worse|better)\b/i;
+/** The words of a unit are not a name ("0.0 L 3.2 mm" on a chart names nothing before the 3.2): a number with only these before it is left out. */
+const UNIT_WORDS = new Set(UNITS.map((u) => u.toLowerCase()).concat(['l', 'g', 'm', 's', 'h', 'd']));
+/** A chart or a table card prints one name at several points (a curve's start and end, a row per stage):
+ *  two of its own values are never one quantity said twice. Against another card or a label it still counts. */
+const DATA_PLACE = /^card (?:ladder|table)$/;
 
 /** The quantities a text says: number, unit and the words before the number. A limit ("≥10 mmHg", "above 5 mmHg"), a change ("+11.5"), a range or a comparison
  *  ("10 to 5 mmHg", "from 14 to 9") is not a reading and is left out. */
@@ -141,11 +148,12 @@ export function mentionsOf(place: string, text: string): Mention[] {
     const at = m.index ?? 0, sign = m[1] ?? '', whole = m[2]!, frac = m[3] ?? '', unit = m[4]!;
     if (sign) continue;
     const before = text.slice(Math.max(0, at - 60), at), after = text.slice(at + m[0].length);
-    if (LIMIT_BEFORE.test(before.trimEnd()) || RANGE_AFTER.test(after)) continue;
+    if (LIMIT_BEFORE.test(before.trimEnd()) || RANGE_AFTER.test(after) || LIMIT_AFTER.test(after)) continue;
     // the words directly before the number: back to the last mark that ends a thought, or a digit
     // (an earlier quantity in the same run ends the words: "formed 5,060 mL/day, lymph returned 3,760" names "lymph returned", not "day lymph returned")
     const run = before.replace(MENTION, '.').replace(/^[\s\S]*[.;,!?|•·()\d]/, ' ').replace(/[:=]\s*$/, ' ');
-    const tokens = (run.match(/[A-Za-zµ][A-Za-zµ'’-]*/g) ?? []).slice(-4).map((t) => t.toLowerCase()).filter((t) => !FILLER.has(t));
+    const tokens = (run.match(/[A-Za-zµ][A-Za-zµ'’-]*/g) ?? []).slice(-4).map((t) => t.toLowerCase())
+      .filter((t) => !FILLER.has(t) && !UNIT_WORDS.has(t));
     if (!tokens.length) continue;
     const subject = tokens.slice(-3).join(' '), v = Number(`${whole.replace(/,/g, '')}${frac}`);
     const norm = unit === 'umol/L' ? 'µmol/L' : unit === 'day' ? 'days' : unit;
@@ -176,7 +184,7 @@ export function judgeNumbers(ms: readonly Mention[]): Fault[] {
   for (const list of byUnit.values()) {
     for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
       const a = list[i]!, b = list[j]!;
-      if (a.subject === b.subject && !sameNumber(a, b)) add(a, b);
+      if (a.subject === b.subject && !sameNumber(a, b) && !(a.place === b.place && DATA_PLACE.test(a.place))) add(a, b);
     }
     for (const bare of list.filter((m) => !m.subject.includes(' '))) {
       const longer = list.filter((m) => m.subject.startsWith(`${bare.subject} `));
