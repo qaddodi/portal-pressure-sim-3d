@@ -85,12 +85,9 @@ His words: "Can we now improve the note generation to include the actual figure 
 figures with labels would be perfect." The notes are unchanged; each block where the room sees the figure gains it, under the key line, inside the block's top, with the lens key
 under it in words and colours (`handout.ts figKeyHTML`, the app's own `keyModel` in the Light look).
 
-- **Drawn on the reader's device, in the notes' own tab** (`src/ui/deck/figures/notes-tab.ts`, `run.ts`). Print notes opens one tab at `./?notes=<id>` in the tap, apart from the
-  app (`noopener`; `talk/library.ts notes`), and draws nothing in the app's page. That tab is a page that is not the app (`src/entry.ts`): it shows a quiet sheet with the figure being
-  drawn and "Figure 4 of 9", and "Notes without figures" as the one way out. When the last is in, the frame is let go first, then the notes are laid out in that same tab, with no second tap.
-  Why (13 Dec 2026, Mohammad: "It loaded pictures then loaded the app again", "No notes"): the first build drew in the app's own page behind a sheet, so the frame was a second whole app
-  (its GL, its engine) beside the first, and the iPhone loaded the page again, notes and all. In their own tab the frame is the only app there, and it is gone before the notes' numbers are
-  worked out. A failure is said on the sheet and the tab stays (`handout.ts shut` never closes the page it writes into). Nothing is kept between visits: each Print notes draws again.
+- **Drawn on the reader's device when Print notes is pressed** (`src/ui/deck/figures/run.ts`). A quiet sheet covers the app (the app under it is inert) and shows the figure being
+  drawn and "Figure 4 of 9"; when the last is in, "Open the notes" opens the tab in that second tap (a tab may only open from a tap, and a tab behind gets no frames to draw with).
+  The figures a built-in talk drew are kept for the visit (a map in `talk/library.ts`, handed to the sheet as `keep`), so the next Print notes of that talk opens at once, in one tap; a reload (and a new build) draws again.
 - **The drawing is the app itself, in a frame at a paper box's size** (`figures/frame-child.ts`): 340 x 280 CSS px, or 340 x 400 for a subject taller than wide (`figures/blocks.ts
   BOX`, from the layout's own `figureAspect`). The frame is named (`boot/started.ts`), stands no card (`plan.ts barePlan`: the room is the whole box), and hides the pill, the credit
   and the key (`global.css`). So the camera frames the subject in the whole box and the names are solved there at a phone's sizes, the same framing on every reader's device. Its storage

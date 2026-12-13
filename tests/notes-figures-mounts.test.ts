@@ -1,7 +1,6 @@
-// Print notes with figures mounts and runs (owner, 13 Dec 2026; deck/figures/run.ts and notes-tab.ts), in node with the small stand-in DOM. In the notes' own tab (./?notes=<id>) the sheet
-// is up at once, the frame is the app at the paper box's size and is told the talk, each figure is asked for in turn and its progress said, a figure that could not be drawn prints none,
-// and once the last is in the frame is let go FIRST and then the notes are laid out with the figures, with no second tap (13 Dec, Mohammad: "No notes"). A frame that fails, a talk with no
-// figure and "Notes without figures" lay out the notes without them; a talk that is not there says so on the sheet, and the tab stays.
+// Print notes with figures mounts and runs (owner, 13 Dec 2026; deck/figures/run.ts), in node with the small stand-in DOM: the sheet covers the app (made inert), the frame is the app at the
+// paper box's size and is told the talk, each figure is asked for in turn and its progress said, a figure that could not be drawn prints none, and Open the notes hands the figures to the
+// notes inside its own tap. A talk drawn whole is kept for the next Print notes; a frame that fails offers the notes without figures.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEl, type FakeNode } from './fr-fake-dom.ts';
@@ -28,24 +27,24 @@ function stage() {
   return { doc, win, body, root, sent, say, frameWin, listeners };
 }
 const tick = () => new Promise((r) => setTimeout(r, 0));
-/** The frame eases away (D_SMALL) before the notes are laid out; a little longer than that, of real time. */
-const eased = () => new Promise((r) => setTimeout(r, 400));
-const button = (sheet: FakeEl, words: string) => sheet.querySelectorAll('button').find((b) => b.text === words)!;
 
-test('the tab draws each figure in the frame, says how far it has got, lets the frame go, then lays out the notes with them', async () => {
+test('the sheet draws each figure in the frame, says how far it has got, and Open the notes hands them over', async () => {
   const { drawFigures, FIG_WORDS } = await import('../src/ui/deck/figures/run.ts');
   const { figureAsks } = await import('../src/ui/deck/figures/blocks.ts');
   const { NOTES_FRAME } = await import('../src/boot/started.ts');
+  const kept = new Map<string, ReadonlyMap<string, string>>();
   const d = (await loadBuiltin('ncph'))!, asks = figureAsks(d);
   const s = stage();
-  const got: { f: ReadonlyMap<string, string> | null; frameThen: unknown } = { f: null, frameThen: undefined };
-  const env = { doc: s.doc as unknown as Document, win: s.win as never, frameUrl: 'https://x.test/app/' };
-  drawFigures(Promise.resolve(d), env, (f) => { got.f = f; got.frameThen = s.body.querySelector('iframe'); });
+  const got: { f: ReadonlyMap<string, string> | null } = { f: null };
+  const env = { doc: s.doc as unknown as Document, win: s.win as never, frameUrl: 'https://x.test/app/', keep: (k: string, f: ReadonlyMap<string, string>) => { kept.set(k, f); } };
+  drawFigures(Promise.resolve(d), env, (f) => { got.f = f; });
   const sheet = s.body.querySelector('.nf-sheet')!;
   assert.ok(sheet, 'the sheet is up at once');
+  assert.equal(s.root.getAttribute('inert'), '', 'the app under it is inert');
   assert.equal(sheet.querySelector('.nf-say')!.text, FIG_WORDS.opening);
-  const skip = button(sheet, FIG_WORDS.skip);
-  assert.equal(skip.getAttribute('data-fade'), 'on', 'the notes can be had without figures at any time');
+  const goAt = sheet.querySelectorAll('button').find((b) => b.text === FIG_WORDS.open)!;
+  assert.equal(goAt.getAttribute('data-fade'), 'off', 'Open the notes waits, faded and inert, never hidden in one frame');
+  assert.equal(goAt.hasAttribute('inert'), true);
   await tick();
   const frame = sheet.querySelector('iframe') as unknown as { name: string; src: string };
   assert.equal(frame.name, NOTES_FRAME, 'the frame is named, so the app in it knows what it is');
@@ -67,83 +66,67 @@ test('the tab draws each figure in the frame, says how far it has got, lets the 
     else s.say({ nf: 'shot', i, svg: `<svg data-i="${i}"></svg>` });
   }
   assert.deepEqual(s.sent.at(-1), { nf: 'stop' }, 'the frame is told it is done');
-  assert.equal(sheet.querySelector('iframe'), null, 'and let go (fadeAway; the stand-in DOM has no animation, so at once)');
+  assert.equal(sheet.querySelector('iframe'), null, 'and let go');
   assert.ok(sheet.querySelector('.nf-pic'), 'the last figure drawn stands in its place');
-  assert.equal(sheet.querySelector('.nf-title')!.text, FIG_WORDS.laying);
   assert.equal(sheet.querySelector('.nf-say')!.text, FIG_WORDS.done(asks.length - 1, asks.length));
-  assert.equal(skip.getAttribute('data-fade'), 'off', 'the way out eases away once the notes are being laid out');
-  assert.equal(s.listeners.length, 0, 'nothing more is listened for');
-  assert.equal(got.f, null, 'the notes wait for the frame to be gone');
-  await eased();
-  const f = got.f as ReadonlyMap<string, string> | null;
-  assert.ok(f, 'then they are laid out, with no tap');
-  assert.equal(got.frameThen, null, 'never with the frame still there');
-  assert.equal(f.size, asks.length - 1);
-  assert.equal(f.get(asks[0]!.block), '<svg data-i="0"></svg>');
-  assert.equal(f.has(asks[1]!.block), false, 'the figure that could not be drawn prints none');
+  const go = sheet.querySelectorAll('button').find((b) => b.text === FIG_WORDS.open)!;
+  assert.equal(go.getAttribute('data-fade'), 'on', 'Open the notes is offered, easing in (fade.tsx)');
+  assert.equal(go.hasAttribute('inert'), false);
+  assert.equal(kept.get('ncph'), undefined, 'a talk with a figure missing is drawn again next time');
+  go.click();
+  assert.ok(got.f, 'the notes are opened in the tap');
+  assert.equal(got.f.size, asks.length - 1);
+  assert.equal(got.f.get(asks[0]!.block), '<svg data-i="0"></svg>');
+  assert.equal(got.f.has(asks[1]!.block), false, 'the figure that could not be drawn prints none');
+  assert.equal(s.root.getAttribute('inert'), null, 'the app is given back');
+  assert.equal(s.body.querySelector('.nf-sheet'), null, 'the sheet eases away and goes (fade.tsx fadeAway; the stand-in DOM has no animation, so at once)');
+  assert.equal(s.listeners.length, 0);
 });
 
-test('a frame that fails, a talk with no figure, and Notes without figures lay out the notes without them', async () => {
+test('a talk drawn whole is kept for the next Print notes; a frame that fails offers the notes without figures; Cancel lets everything go', async () => {
   const { drawFigures, FIG_WORDS } = await import('../src/ui/deck/figures/run.ts');
-  const d = (await loadBuiltin('ncph'))!;
+  const { figureAsks } = await import('../src/ui/deck/figures/blocks.ts');
+  const kept = new Map<string, ReadonlyMap<string, string>>();
+  const d = (await loadBuiltin('ncph'))!, asks = figureAsks(d);
+  const a = stage();
+  const keep = (k: string, f: ReadonlyMap<string, string>) => { kept.set(k, f); };
+  drawFigures(Promise.resolve(d), { doc: a.doc as unknown as Document, win: a.win as never, frameUrl: 'u', keep }, () => {});
+  await tick();
+  a.say({ nf: 'hello' }); a.say({ nf: 'ready' });
+  for (let i = 0; i < asks.length; i++) a.say({ nf: 'shot', i, svg: '<svg></svg>' });
+  assert.equal(kept.get('ncph')?.size, asks.length, 'kept whole');
+  const mine = stage();
+  drawFigures(Promise.resolve({ ...d, id: 'my-script', mine: true } as Deck), { doc: mine.doc as unknown as Document, win: mine.win as never, frameUrl: 'u', keep }, () => {});
+  await tick();
+  mine.say({ nf: 'hello' }); mine.say({ nf: 'ready' });
+  for (let i = 0; i < asks.length; i++) mine.say({ nf: 'shot', i, svg: '<svg></svg>' });
+  assert.equal(kept.has('my-script'), false, 'a script of your own can change, so it is never kept');
+
   const b = stage();
-  let opened = -1;
-  drawFigures(Promise.resolve(d), { doc: b.doc as unknown as Document, win: b.win as never, frameUrl: 'u' }, (f) => { opened = f.size; });
+  let opened = 0;
+  drawFigures(Promise.resolve(d), { doc: b.doc as unknown as Document, win: b.win as never, frameUrl: 'u' }, (f) => { opened = f.size + 1; });
   await tick();
   b.say({ nf: 'hello' }); b.say({ nf: 'failed', why: 'no WebGL' });
-  assert.equal(b.body.querySelector('.nf-sheet')!.querySelector('.nf-say')!.text, FIG_WORDS.failed);
-  await eased();
-  assert.equal(opened, 0, 'the notes are laid out, with no figure');
+  const sb = b.body.querySelector('.nf-sheet')!;
+  assert.equal(sb.querySelector('.nf-say')!.text, FIG_WORDS.failed);
+  (sb.querySelectorAll('button').find((x) => x.text === FIG_WORDS.open)!).click();
+  assert.equal(opened, 1, 'the notes open, with no figure');
 
   const c = stage();
-  let none = -1;
-  drawFigures(Promise.resolve({ ...d, slides: d.slides.map((x) => ({ ...x, scene: undefined, shot: undefined })) } as Deck), { doc: c.doc as unknown as Document, win: c.win as never, frameUrl: 'u' }, (f) => { none = f.size; });
+  drawFigures(Promise.resolve({ ...d, slides: d.slides.map((x) => ({ ...x, scene: undefined, shot: undefined })) } as Deck), { doc: c.doc as unknown as Document, win: c.win as never, frameUrl: 'u' }, () => {});
   await tick();
   const sc = c.body.querySelector('.nf-sheet')!;
-  assert.equal(sc.querySelector('.nf-say')!.text, FIG_WORDS.none, 'a talk with no figure says so');
+  assert.equal(sc.querySelector('.nf-say')!.text, FIG_WORDS.none, 'a talk with no figure says so and offers the notes at once');
   assert.equal(sc.querySelector('iframe'), null, 'no frame is started for it');
-  await eased();
-  assert.equal(none, 0);
 
   const e = stage();
-  let skipped: ReadonlyMap<string, string> | null = null;
-  drawFigures(Promise.resolve(d), { doc: e.doc as unknown as Document, win: e.win as never, frameUrl: 'u' }, (f) => { skipped = f; });
+  drawFigures(Promise.resolve(d), { doc: e.doc as unknown as Document, win: e.win as never, frameUrl: 'u' }, () => { assert.fail('Cancel opens nothing'); });
   await tick();
-  e.say({ nf: 'hello' }); e.say({ nf: 'ready' }); e.say({ nf: 'shot', i: 0, svg: '<svg></svg>' });
-  const se = e.body.querySelector('.nf-sheet')!;
-  button(se, FIG_WORDS.skip).click();
+  e.say({ nf: 'hello' });
+  (e.body.querySelector('.nf-sheet')!.querySelectorAll('button').find((x) => x.text === FIG_WORDS.cancel)!).click();
   assert.deepEqual(e.sent.at(-1), { nf: 'stop' });
   assert.equal(e.listeners.length, 0);
-  assert.equal(se.querySelector('.nf-say')!.text, FIG_WORDS.skipped);
+  assert.equal(e.root.getAttribute('inert'), null);
   e.say({ nf: 'ready' });
-  assert.deepEqual(e.sent.at(-1), { nf: 'stop' }, 'nothing is asked after it');
-  await eased();
-  assert.equal(skipped!.size, 0, 'the notes come without any figure, even one already drawn');
-});
-
-test('the notes tab: a talk that is not there says so on the sheet, and the tab stays', async () => {
-  const { runNotesTab } = await import('../src/ui/deck/figures/notes-tab.ts');
-  const { FIG_WORDS } = await import('../src/ui/deck/figures/run.ts');
-  const { W } = await import('../src/ui/deck/words.ts');
-  const s = stage();
-  const win = Object.assign(s.win, { location: { origin: 'https://x.test', href: 'https://x.test/app/?notes=no-such-talk' } });
-  runNotesTab('no-such-talk', { doc: s.doc as unknown as Document, win: win as unknown as Window });
-  await tick(); await tick();
-  const sheet = s.body.querySelector('.nf-sheet')!;
-  assert.equal(sheet.querySelector('.nf-title')!.text, FIG_WORDS.cant);
-  assert.equal(sheet.querySelector('.nf-say')!.text, W.notFound);
-  assert.equal(sheet.querySelector('iframe')?.getAttribute('src') ?? null, null, 'no frame is started');
-});
-
-test('the notes tab draws in a frame of the app itself, at the address without ?notes', async () => {
-  const { runNotesTab } = await import('../src/ui/deck/figures/notes-tab.ts');
-  const s = stage();
-  const win = Object.assign(s.win, { location: { origin: 'https://x.test', href: 'https://x.test/app/?notes=ncph' } });
-  const run = runNotesTab('ncph', { doc: s.doc as unknown as Document, win: win as unknown as Window });
-  for (let i = 0; i < 50 && !(s.body.querySelector('iframe') as unknown as { src?: string } | null)?.src; i++) await tick();
-  assert.equal((s.body.querySelector('iframe') as unknown as { src: string }).src, 'https://x.test/app/', 'the frame is the app, not another notes page');
-  s.say({ nf: 'hello' });
-  assert.deepEqual(s.sent.at(-1), { nf: 'start', deck: 'ncph' });
-  run.tell('done', 'here');
-  assert.deepEqual(s.sent.at(-1), { nf: 'stop' }, 'what the sheet says last stops the frame and its waits');
+  assert.deepEqual(e.sent.at(-1), { nf: 'stop' }, 'nothing is asked after Cancel');
 });

@@ -39,15 +39,6 @@ async function plain(): Promise<boolean> {
     run();
     return true;
   }
-  // ?notes=<talk>: a talk's printed notes, opened by Print notes in a tab of their own. The page draws the slides' figures in a small frame (the only app in this tab), then lays out the notes.
-  const notesOf = new URLSearchParams(location.search).get('notes');
-  if (notesOf) {
-    const { runNotesTab } = await import('./ui/deck/figures/notes-tab.ts');
-    await styles;
-    plainPage();
-    runNotesTab(notesOf);
-    return true;
-  }
   // ?audit on a Mac (the preview copy and a local run only): the self-test's outer page, which holds the app in sized frames one after the other. It starts no app itself.
   if (DEBUG && isPreview() && auditPage(undefined, matchMedia('(pointer: fine)').matches) === 'frames') {
     const { bootOuter } = await import('./ui/debug/audit/outer.ts');

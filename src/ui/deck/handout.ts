@@ -426,10 +426,10 @@ function layOutSheets(w: Window): Promise<void> {
 export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window | null = window.open('', '_blank'), figures?: ReadonlyMap<string, string>): Promise<void> {
   let d: Deck | null = null;
   try { d = await deck; } catch { d = null; }
-  if (!d) { shut(w); throw new NotesError('no-talk'); }
+  if (!d) { try { w?.close(); } catch { /* already closed */ } throw new NotesError('no-talk'); }
   // (the numbers are the notes' own: a page whose readings could not be worked out printed "…" in their place under a foot that vouched for them, review 4 Dec E-10; it is not printed)
   const fps = await slideFps(d).catch((): null => null);
-  if (!fps || d.slides.some((_, i) => !fps[i])) { shut(w); throw new NotesError('numbers'); }
+  if (!fps || d.slides.some((_, i) => !fps[i])) { try { w?.close(); } catch { /* already closed */ } throw new NotesError('numbers'); }
   // (each slide's own chart, from its card's own build; a talk whose charts can't be drawn prints its words alone)
   const charts = await import('./notes-charts.ts').then((m) => m.deckCharts(d!)).catch(() => undefined);
   const html = handoutHTML(d, fps, new URL('./', location.href).href, charts, figures);
@@ -437,11 +437,6 @@ export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window |
   else download(`${slug(d.title)}-lecture-notes.html`, await laidOut(html), 'text/html');
 }
 
-/** A tab the notes were going to fill is closed when they cannot be made; the notes' own page (figures/notes-tab.ts writes them into itself) is not: it says why, and stays. */
-function shut(w: Window | null): void {
-  if (!w || (typeof window !== 'undefined' && w === window)) return;
-  try { w.close(); } catch { /* already closed */ }
-}
 /** Why the notes could not be made: the talk is gone, or its numbers did not come. The menu says which (library.ts), never "couldn't be found" for every failure (review 4 Dec E-09). */
 export class NotesError extends Error {
   readonly why: 'no-talk' | 'numbers';
