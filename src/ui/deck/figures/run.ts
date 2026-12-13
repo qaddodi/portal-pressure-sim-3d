@@ -8,6 +8,8 @@
 // Print notes of that talk opens at once, in one tap.
 import { clock, type TimerId } from '../../../clock/frame.ts';
 import type { Deck } from '../../../decks/schema.ts';
+import { fadeAttrs, fadeAway, type FadeAxis } from '../../fade-dom.ts';
+import { D_SMALL, EASE_ARRIVE } from '../../motion.ts';
 import { NOTES_FRAME } from '../../../boot/started.ts';
 import { figureAsks, BOX, type FigureAsk } from './blocks.ts';
 import { isFigureMsg, type FigureMsg } from './protocol.ts';
@@ -48,22 +50,29 @@ const STYLE_ID = 'nf-style';
 const CSS = `
 .nf-sheet { position: fixed; inset: 0; z-index: 2147482000; display: flex; align-items: center; justify-content: center; padding: 24px 16px; box-sizing: border-box;
   background: var(--bg); color: var(--text); font-family: var(--font-ui); touch-action: none; overscroll-behavior: none; animation: nf-in var(--d-small) var(--ease-arrive) both; }
-.nf-sheet[data-out] { opacity: 0; transition: opacity var(--d-small) var(--ease-arrive); }
 .nf-col { display: flex; flex-direction: column; align-items: center; gap: 12px; width: ${BOX.tall.w}px; max-width: 100%; text-align: center; }
 .nf-eyebrow { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .nf-title { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.25; }
 .nf-say { margin: 0; min-height: 2.9em; font-size: 15px; line-height: 1.45; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.nf-stage { display: flex; align-items: center; justify-content: center; width: ${BOX.tall.w}px; height: ${BOX.tall.h}px; max-width: 100%; }
-.nf-stage iframe { display: block; width: ${BOX.wide.w}px; height: ${BOX.wide.h}px; border: 0; border-radius: var(--r-card); background: var(--bg); }
-.nf-pic { width: ${BOX.wide.w}px; max-width: 100%; overflow: hidden; border-radius: var(--r-card); } .nf-pic svg { display: block; width: 100%; height: auto; }
-.nf-acts { display: flex; gap: 10px; justify-content: center; }
+.nf-stage { width: ${BOX.tall.w}px; max-width: 100%; }
+.nf-room { display: grid; place-items: center; height: ${BOX.tall.h}px; }
+.nf-room > * { grid-area: 1 / 1; }
+.nf-room iframe { display: block; width: ${BOX.wide.w}px; height: ${BOX.wide.h}px; border: 0; border-radius: var(--r-card); background: var(--bg); }
+.nf-pic { width: ${BOX.wide.w}px; max-width: 100%; overflow: hidden; border-radius: var(--r-card); animation: nf-in var(--d-small) var(--ease-arrive) both; }
+.nf-pic svg { display: block; width: 100%; height: auto; }
+.nf-acts { display: flex; justify-content: center; } .nf-btn + .nf-btn { margin-inline-start: 10px; }
 .nf-btn { min-height: 44px; padding: 0 20px; border-radius: var(--r-control); border: 0; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
   background: var(--text); color: var(--bg); }
 .nf-btn.nf-quiet { background: transparent; color: var(--text-2); }
-.nf-btn[hidden] { display: none; }
 @keyframes nf-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .nf-sheet { animation: none; } .nf-sheet[data-out] { transition: none; } }`;
+@media (prefers-reduced-motion: reduce) { .nf-sheet, .nf-pic { animation: none; } }`;
 
+/** The one fade's attributes on a plain element (fade.tsx fadeAttrs): shown, or easing away and inert at once. */
+function fade(e: HTMLElement, on: boolean, axis: FadeAxis): void {
+  const a = fadeAttrs(on, axis);
+  e.setAttribute('data-fade', a['data-fade']); e.setAttribute('data-fade-axis', axis);
+  if (a.inert) e.setAttribute('inert', ''); else e.removeAttribute('inert');
+}
 /** One element, with its class and words. */
 function el<K extends keyof HTMLElementTagNameMap>(doc: Document, tag: K, cls: string, text = ''): HTMLElementTagNameMap[K] {
   const e = doc.createElement(tag);
@@ -86,11 +95,15 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
   app?.setAttribute('inert', '');
   const title = el(doc, 'h2', 'nf-title', FIG_WORDS.title); title.id = 'nf-title';
   const say = el(doc, 'p', 'nf-say', FIG_WORDS.opening); say.setAttribute('aria-live', 'polite');
-  const stage = el(doc, 'div', 'nf-stage'), frame = doc.createElement('iframe');
+  // (the figure's room: it gives its height back, easing, only when a talk has no figure to draw; fade.tsx)
+  const stage = el(doc, 'div', 'nf-stage'), room = el(doc, 'div', 'nf-room fade-in'), frame = doc.createElement('iframe');
+  fade(stage, true, 'y');
   frame.name = NOTES_FRAME; frame.title = FIG_WORDS.frame; frame.setAttribute('aria-hidden', 'true'); frame.tabIndex = -1;
-  stage.append(frame);
-  const acts = el(doc, 'div', 'nf-acts'), cancel = el(doc, 'button', 'nf-btn nf-quiet', FIG_WORDS.cancel), go = el(doc, 'button', 'nf-btn', FIG_WORDS.open);
-  cancel.type = 'button'; go.type = 'button'; go.hidden = true;
+  room.append(frame); stage.append(room);
+  const acts = el(doc, 'div', 'nf-acts'), cancel = el(doc, 'button', 'nf-btn nf-quiet', FIG_WORDS.cancel), go = el(doc, 'button', 'nf-btn');
+  // (Open the notes comes in once the figures are drawn, its room easing open beside Cancel; fade.tsx)
+  go.append(el(doc, 'span', 'fade-in', FIG_WORDS.open)); fade(go, false, 'x');
+  cancel.type = 'button'; go.type = 'button';
   acts.append(cancel, go);
   col.append(el(doc, 'p', 'nf-eyebrow', FIG_WORDS.eyebrow), title, say, stage, acts);
   sheet.append(col);
@@ -98,6 +111,7 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
 
   const figures = new Map<string, string>();
   let asks: FigureAsk[] = [], d: Deck | null = null, at = -1, drawn = 0, closed = false, timer: TimerId | null = null;
+  const after = (fn: () => void, ms: number): unknown => clock.afterReal(fn, ms, 'notes-figures');
   const later = (ms: number, fn: () => void): void => { clock.cancel(timer); timer = clock.afterReal(fn, ms, 'notes-figures'); };
   const send = (m: FigureMsg): void => { try { frame.contentWindow?.postMessage(m, win.location.origin); } catch { /* (the frame is gone) */ } };
 
@@ -106,10 +120,11 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
     send({ nf: 'stop' });
     // (the frame's app is let go once its work is done, its GL and its engine freed; the last figure drawn stands in its place, so the sheet keeps its shape)
     const last = [...figures.values()].at(-1);
-    if (last) { const pic = el(doc, 'div', 'nf-pic'); pic.innerHTML = last; stage.replaceChildren(pic); } else { frame.remove(); stage.remove(); }
+    if (last) { const pic = el(doc, 'div', 'nf-pic'); pic.innerHTML = last; room.append(pic); } else fade(stage, false, 'y');
+    fadeAway(frame, D_SMALL, EASE_ARRIVE, after);
     say.textContent = words;
     title.textContent = FIG_WORDS.ready;
-    go.hidden = false;
+    fade(go, true, 'x');
     if (d && !d.mine && asks.length && figures.size === asks.length) env.keep?.(d.id, figures);
   };
   const next = (): void => {
@@ -141,9 +156,8 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
     win.removeEventListener('message', onMsg as EventListener);
     send({ nf: 'stop' });
     app?.removeAttribute('inert');
-    sheet.setAttribute('data-out', '');
-    // (it eases out, then goes: --d-small is well under this)
-    clock.afterReal(() => { sheet.remove(); }, 400, 'notes-figures');
+    // (it eases out where it stands, then goes; fade.tsx)
+    fadeAway(sheet, D_SMALL, EASE_ARRIVE, after);
   };
   cancel.addEventListener('click', close);
   go.addEventListener('click', () => { open(figures); close(); });

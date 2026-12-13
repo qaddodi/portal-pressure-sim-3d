@@ -80,6 +80,6 @@ html::view-transition-old(root), html::view-transition-new(root) { animation-dur
 @keyframes dk-roll-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-70%); } }
 .dk-roll-stop { color: var(--text-2); font-weight: 400; }
 
-/* The Lecture notes' figure frame (boot/started.ts, ui/deck/figures): the figure and its names, nothing else of the app (no card stands there, plan.ts barePlan). */
-html[data-notes-frame] :is(.topbar, .dk-bar, .pz-cover, .stage-credit, .zoom-pill, .sh-toast, .lb-key-layer) { display: none; }
+/* The Lecture notes' figure frame (boot/started.ts, ui/deck/figures; a kind of page marked before the first picture, never a state that changes): the figure and its names, nothing else of the app (no card stands there, plan.ts barePlan). */
+html.pps-notes-frame :is(.topbar, .dk-bar, .pz-cover, .stage-credit, .zoom-pill, .sh-toast, .lb-key-layer) { display: none; }
 }

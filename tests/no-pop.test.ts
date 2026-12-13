@@ -1,5 +1,5 @@
 // G5 (Plan 39, Audit 5 finding 4 and 7): nothing the app owns comes or goes in one frame. (a) `hidden={…}`, `.hidden =`, `style.display =`, `style.visibility =` and `.remove()` /
-// `removeChild` are a display swap or a node that vanishes: they belong only in src/ui/fade.tsx (the one fade) or a file listed in tests/pop-allow.json, whose per-file counts only go down.
+// `removeChild` are a display swap or a node that vanishes: they belong only in src/ui/fade.tsx (the one fade, with its plain-DOM half src/ui/fade-dom.ts) or a file listed in tests/pop-allow.json, whose per-file counts only go down.
 // (b) A 3D-owned CSS rule that sets `display: none` under a state selector needs a transition partner (an opacity ease on that class) or a listed reason. (c) A 3D-owned rule that changes
 // colour, background, opacity, shadow, fill or stroke on a state selector (:hover, aria-pressed, .on…) needs a transition on that element, its own or ease.css's list.
 // The two lists are the starting allowance (22 Nov 2026) and only go down. Source-reading, node only.
@@ -17,7 +17,7 @@ const SWAP = /(?<![\w-])hidden=\{|\.hidden\s*=[^=]|\.style\.display\s*=[^=]|\.st
 test('(a) hidden, style.display, style.visibility and .remove() only in fade.tsx or the listed files, and the counts only go down', () => {
   const counts: Record<string, number> = {};
   for (const f of walk('src')) {
-    if (f.endsWith('src/ui/fade.tsx') || f.includes('/debug/') || f.includes('/perf/')) continue;
+    if (f.endsWith('src/ui/fade.tsx') || f.endsWith('src/ui/fade-dom.ts') || f.includes('/debug/') || f.includes('/perf/')) continue;
     const n = (readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').match(SWAP) ?? []).length;
     if (n) counts[f.replace('src/', '')] = n;
   }

@@ -29,6 +29,7 @@ export function sealStorage(w: { Storage?: { prototype: Storage } }): void {
 }
 if (typeof document !== 'undefined' && isNotesFrame()) {
   sealStorage({ Storage: typeof Storage === 'undefined' ? undefined : Storage });
-  // (the stylesheets hide everything but the figure and its names in the frame: global.css, html[data-notes-frame])
-  document.documentElement.dataset.notesFrame = '';
+  // (the stylesheets hide everything but the figure and its names in the frame: global.css, html.pps-notes-frame. A kind of page, marked before the first picture and never
+  // changed while it is up, so nothing there comes or goes)
+  document.documentElement.classList.add('pps-notes-frame');
 }

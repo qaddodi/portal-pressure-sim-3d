@@ -42,6 +42,9 @@ test('the sheet draws each figure in the frame, says how far it has got, and Ope
   assert.ok(sheet, 'the sheet is up at once');
   assert.equal(s.root.getAttribute('inert'), '', 'the app under it is inert');
   assert.equal(sheet.querySelector('.nf-say')!.text, FIG_WORDS.opening);
+  const goAt = sheet.querySelectorAll('button').find((b) => b.text === FIG_WORDS.open)!;
+  assert.equal(goAt.getAttribute('data-fade'), 'off', 'Open the notes waits, faded and inert, never hidden in one frame');
+  assert.equal(goAt.hasAttribute('inert'), true);
   await tick();
   const frame = sheet.querySelector('iframe') as unknown as { name: string; src: string };
   assert.equal(frame.name, NOTES_FRAME, 'the frame is named, so the app in it knows what it is');
@@ -64,9 +67,11 @@ test('the sheet draws each figure in the frame, says how far it has got, and Ope
   }
   assert.deepEqual(s.sent.at(-1), { nf: 'stop' }, 'the frame is told it is done');
   assert.equal(sheet.querySelector('iframe'), null, 'and let go');
+  assert.ok(sheet.querySelector('.nf-pic'), 'the last figure drawn stands in its place');
   assert.equal(sheet.querySelector('.nf-say')!.text, FIG_WORDS.done(asks.length - 1, asks.length));
-  const go = sheet.querySelectorAll('button').find((b) => b.text === FIG_WORDS.open)! as FakeEl & { hidden: boolean };
-  assert.equal(go.hidden, false, 'Open the notes is offered');
+  const go = sheet.querySelectorAll('button').find((b) => b.text === FIG_WORDS.open)!;
+  assert.equal(go.getAttribute('data-fade'), 'on', 'Open the notes is offered, easing in (fade.tsx)');
+  assert.equal(go.hasAttribute('inert'), false);
   assert.equal(kept.get('ncph'), undefined, 'a talk with a figure missing is drawn again next time');
   go.click();
   assert.ok(got.f, 'the notes are opened in the tap');
@@ -74,7 +79,7 @@ test('the sheet draws each figure in the frame, says how far it has got, and Ope
   assert.equal(got.f.get(asks[0]!.block), '<svg data-i="0"></svg>');
   assert.equal(got.f.has(asks[1]!.block), false, 'the figure that could not be drawn prints none');
   assert.equal(s.root.getAttribute('inert'), null, 'the app is given back');
-  assert.equal(sheet.getAttribute('data-out'), '', 'the sheet eases away');
+  assert.equal(s.body.querySelector('.nf-sheet'), null, 'the sheet eases away and goes (fade.tsx fadeAway; the stand-in DOM has no animation, so at once)');
   assert.equal(s.listeners.length, 0);
 });
 
