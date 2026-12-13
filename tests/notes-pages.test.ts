@@ -226,7 +226,7 @@ test('every sheet the notes tab lays out carries its page number and the copyrig
     assert.equal(foot.textContent, `${CREDIT}${i + 1} of ${sheets.length}`);
     const head = s.children[0]!;
     if (i === 0) assert.notEqual(head.className, 'sheet-head', 'page 1 opens with the title itself');
-    else assert.equal(`${head.className}: ${head.textContent}`, 'sheet-head: The portal circulationLecture notes');
+    else assert.equal(`${head.className}: ${head.textContent}`, 'sheet-head: Lecture notes · The portal circulation');
     for (const c of s.children.find((k) => k.className === 'cols')!.children) assert.ok(c.scrollHeight <= c.clientHeight, `a column holds ${c.scrollHeight} of ${c.clientHeight}`);
   });
   assert.equal((full.style as unknown as Record<string, string>)['--sheet-h'], `${box.h}mm`, 'the notes carry the box they were measured in');

@@ -50,7 +50,7 @@ function lineHTML(line: string, fp: Fp | null, fpAt: (id: string) => Fp | null):
       case 'value': return `<b class="n">${esc(reading(p.key, p.at, p.decimals === 0, fp, fpAt))}</b>`;
       case 'bold': return `<b>${esc(p.text)}</b>`;
       case 'term': return esc(p.label);
-      case 'step': return esc(String(p.n));
+      case 'step': return `<span class="mk">${esc(String(p.n))}</span>`;
       default: return esc(p.text);
     }
   }).join('');
@@ -108,35 +108,49 @@ const fontFaces = (fonts: string): string => (fonts && /^https?:\/\/[^"'()\s]+$/
   }).join('\n')
   : '');
 
+/** The face the notes' reading text is set in on paper: the background, and the aims and running order on the opening (owner 13 Dec 2026, on the font card: serif, the app's own
+ *  display face at its text optical size; everything else stays Inter). One place to switch: Inter would be `{ stack: 'Inter, system-ui, sans-serif', size: '8.8pt', small: '8.4pt', axes: 'normal' }`.
+ *  The display face carries a 93% size-adjust in the notes' @font-face, so its CSS sizes are the drawn size / 0.93: 9.9 pt draws 9.2 pt, 9.7 pt draws 9 pt (notes critique 13 Dec, recs 3 and 4). */
+const BODY = { stack: DISPLAY_STACK, size: '9.9pt', small: '9.7pt', axes: "'opsz' 10" } as const;
+
 /** The full notes' type and spacing on paper (docs/approved/notes-pdf-layout.md), under a scope: '.full' when printed, '.full.paged' on screen too once the notes tab has laid
  *  them out as sheets (notes-pages.ts), so the tab measures and shows exactly what prints. */
 const paper = (S: string): string => `
   ${S} { font-size: 8.8pt; line-height: 1.42; }
-  /* the opening, as a journal opens a feature (owner 13 Dec 2026, "Make notes better magazine like"): a heavy rule, the section line in spaced capitals, the title large in the display face,
-     the author in spaced capitals, the summary as the standfirst, then what the room will be able to do and the running order in two columns with a hairline between them */
-  ${S} .cover { padding: 2.4mm 0 4.2mm; margin-bottom: 1mm; border-top: 2pt solid var(--ink); border-bottom: .5pt solid var(--ink); }
-  ${S} .cover .eyebrow { margin: 0 0 4.6mm; font-size: 7pt; letter-spacing: .14em; color: var(--ink-2); }
-  ${S} .cover h1 { font-size: 30pt; line-height: 1.04; letter-spacing: -.014em; max-width: 160mm; }
-  ${S} .by { margin-top: 3.6mm; font-size: 7.4pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
-  ${S} .meta { margin-top: .8mm; font-size: 7.4pt; }
-  ${S} .sum { margin-top: 3.6mm; font-size: 11pt; line-height: 1.38; max-width: 150mm; color: var(--ink-2); }
-  ${S} .plan { margin-top: 4mm; padding-top: 3mm; border-top: .5pt solid var(--rule); gap: 2mm ${GAP}mm; font-size: 8.5pt; }
-  ${S} .plan { grid-template-columns: 1fr 1fr; } ${S} .plan li { margin-top: .6mm; }
-  ${S} .plan > section + section { margin-left: -${GAP / 2}mm; padding-left: calc(${GAP / 2}mm - .5pt); border-left: .5pt solid var(--rule); }
-  ${S} .plan .lbl { font-size: 6.6pt; letter-spacing: .12em; }
-  ${S} .slide { padding: 3.2mm 0 3mm; border-bottom-width: .5pt; }
-  ${S} h2 { font-size: 12pt; line-height: 1.2; }
-  ${S} .kick { margin: 0 0 1mm; font-size: 6.6pt; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
-  ${S} h2 .hn { margin-right: 2.2mm; } ${S} .do { margin-top: 1mm; font-size: 7.8pt; }
+  /* the opening, as a journal opens a feature (owner 13 Dec 2026, "Make notes better magazine like"; notes critique rec 10): a heavy rule, the notes' name at the left of one line and what
+     the talk is at its right, the title large in the display face, the summary as a serif standfirst, the author in spaced capitals after it, then what the room will be able to do and the
+     running order between an ink rule and a hairline, in the reading face. The markup keeps its order (title, author, what the talk is); the grid sets them in the journal's. */
+  ${S} .cover { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 4mm; padding: 2.6mm 0 0; margin-bottom: 2mm; border-top: 2.2pt solid var(--ink); border-bottom: 0; }
+  ${S} .cover-top, ${S} .cover-top > div { display: contents; }
+  ${S} .cover .eyebrow { grid-area: 1 / 1; margin: 0; font-size: 6.6pt; letter-spacing: .14em; color: var(--ink-3); }
+  ${S} .meta { grid-area: 1 / 2; justify-self: end; margin: 0; font-size: 7.4pt; line-height: 1.3; color: var(--ink-3); }
+  ${S} .cover h1 { grid-area: 2 / 1 / 3 / -1; margin-top: 7mm; font-size: 40.9pt; line-height: 1; letter-spacing: -.022em; font-variation-settings: 'opsz' 144; max-width: 170mm; }
+  ${S} .sum { grid-area: 3 / 1 / 4 / -1; margin-top: 4.4mm; max-width: 132mm; font-family: ${BODY.stack}; font-size: 14pt; line-height: 17pt; font-variation-settings: 'opsz' 24;
+    color: var(--ink-2); }
+  ${S} .by { grid-area: 4 / 1 / 5 / -1; margin-top: 4mm; font-size: 7.2pt; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+  ${S} .plan { grid-area: 5 / 1 / 6 / -1; grid-template-columns: 1.6fr 1fr; gap: 2mm 6mm; margin-top: 6mm; padding: 3mm 0 3.4mm;
+    border-top: .5pt solid var(--ink); border-bottom: .5pt solid var(--rule); }
+  ${S} .plan :is(ul, ol) { padding-left: 4.2mm; font-family: ${BODY.stack}; font-size: ${BODY.small}; line-height: 12pt; font-variation-settings: ${BODY.axes}; }
+  ${S} .plan li { margin-top: .4mm; }
+  ${S} .plan > section + section { margin-left: -3mm; padding-left: calc(3mm - .4pt); border-left: .4pt solid var(--rule); }
+  ${S} .plan .lbl { margin-bottom: 1.2mm; }
+  /* the iPhone print dialog's sheet: a smaller opening, so the first block starts on page 1 */
+  ${S}.dialog .cover h1 { margin-top: 4mm; font-size: 28pt; } ${S}.dialog .sum { margin-top: 2.6mm; font-size: 11.3pt; line-height: 14pt; }
+  ${S}.dialog .plan { margin-top: 4mm; padding: 2.2mm 0; }
+  ${S} .slide { padding: 4.4mm 0 3mm; border-bottom-width: .5pt; }
+  /* one marker over a title, the kicker, in the notes' one accent ink, as are the labels of the opening and the questions (rec 11) */
+  ${S} :is(.kick, .lbl) { margin: 0 0 1.4mm; font-size: 6.4pt; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  ${S} h2 { font-size: 14pt; line-height: 1.15; letter-spacing: -.01em; font-variation-settings: 'opsz' 48; }
+  ${S} h2 .hn { margin-right: 2.4mm; color: var(--ink-4); } ${S} .do { margin-top: 1mm; font-size: 7.8pt; }
   /* what is on the slide (its case, its other lines, the readings) set as a journal sets a box: between a rule and a hairline, on the paper, no tint and no rounded card */
-  ${S} .screen { margin-top: 2.4mm; padding: 1.7mm 0 1.9mm; background: none; border: 0; border-top: .8pt solid var(--ink); border-bottom: .5pt solid var(--rule); border-radius: 0;
-    color: var(--ink); font-size: 8.4pt; line-height: 1.42; }
-  ${S} .screen .rd { margin-top: 1.2mm; font-size: 7.6pt; letter-spacing: .01em; } ${S} .screen .rd b, ${S} .screen .rd .n { color: var(--ink); font-weight: 600; }
+  ${S} .screen { margin-top: 2.6mm; padding: 1.6mm 0 1.8mm; background: none; border: 0; border-top: .5pt solid var(--ink); border-bottom: .4pt solid var(--rule); border-radius: 0;
+    color: var(--ink); font-size: 8.4pt; line-height: 11.6pt; }
+  ${S} .screen .rd { margin-top: 1.2mm; font-size: 7.4pt; line-height: 10pt; color: var(--ink-3); } ${S} .screen .rd b, ${S} .screen .rd .n { color: var(--ink); font-weight: 600; }
   ${S} .screen .eq { font-size: 10pt; } ${S} .screen p + p { margin-top: 1mm; }
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last { margin-top: 1.6mm; }
-  ${S} .pic { margin-top: 3mm; }
-  ${S} .pic-cap { margin: 1.2mm 0 0; font-size: 7pt; line-height: 1.35; color: var(--ink-2); } ${S} .pic-cap .fk-no { margin-right: .3em; font-weight: 600; color: var(--ink); letter-spacing: .02em; }
-  ${S} .fig-key { margin-top: 1mm; font-size: 7pt; gap: 1.6mm; }
+  ${S} .pic { margin-top: 3.6mm; }
+  ${S} .pic-cap { margin: 1.2mm 0 0; font-size: 7pt; line-height: 9.4pt; color: var(--ink-2); } ${S} .pic-cap .fk-no { margin-right: .3em; font-weight: 600; color: var(--ink); letter-spacing: .02em; }
+  ${S} .fig-key { margin-top: 1.2mm; font-size: 7pt; line-height: 9.4pt; gap: 1.6mm; } ${S} .fig-key .fk-name { color: var(--ink); }
   ${S} .fig-key .fk-bar { width: 22mm; height: 1.6mm; }
   ${S} .fig-key .fk-no { margin-right: .8mm; font-weight: 600; color: var(--ink); letter-spacing: .02em; }
   ${S} .fig-key .fk-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .6mm 2.2mm; flex-basis: 100%; }
@@ -144,13 +158,20 @@ const paper = (S: string): string => `
   /* the notes' words open with a drop cap, three lines deep, in the display face (the first paragraph of the first block's background: handout.ts lead) */
   ${S} .say:not(.cont) > p.lead:first-child { text-indent: 0; }
   ${S} .say:not(.cont) > p.lead:first-child::first-letter { float: left; margin: .9mm 1.2mm 0 0; font-family: ${DISPLAY_STACK}; font-size: 31pt; line-height: .8; font-weight: 600; color: var(--ink); }
-  ${S} .line-say { margin-top: 1.6mm; } ${S} .line-say p:last-child { font-size: 10pt; line-height: 1.36; }
-  ${S} .slide .say { margin-top: 2mm; font-size: 8.5pt; line-height: 1.44; color: var(--ink); }
+  ${S} .line-say { margin-top: 2.6mm; } ${S} .line-say p:last-child { font-size: 9.8pt; line-height: 13.2pt; letter-spacing: -.004em; }
+  /* the reading text in the reading face (BODY), on a 12.5 pt line */
+  ${S} .slide .say { margin-top: 2.4mm; font-family: ${BODY.stack}; font-size: ${BODY.size}; line-height: 12.5pt; font-variation-settings: ${BODY.axes}; letter-spacing: .003em; color: var(--ink); }
   /* (the type tells the line to say from the background, so neither carries a label on paper; "Ask the room" keeps its own, on two or three slides a talk) */
   ${S} .line-say .lbl, ${S} .say .lbl { display: none; }
-  ${S} .ask { margin-top: 2mm; } ${S} .ask .lbl { margin-bottom: .4mm; } ${S} .src { margin-top: 1.6mm; font-size: 7pt; }
-  ${S} .lbl { font-size: 6.8pt; } ${S} .later .from { font-size: 6.8pt; }
-  ${S} .check { padding-top: 4mm; } ${S} .check ol { margin-top: 1.5mm; } ${S} .check li { margin-top: 2mm; } ${S} .check h2 { font-size: 12pt; }
+  ${S} .ask { margin-top: 3mm; padding-top: 1.6mm; border-top: .4pt solid var(--rule); } ${S} .ask .lbl { margin-bottom: .6mm; }
+  ${S} .ask :is(.q, .a) { font-size: 8.6pt; line-height: 11.6pt; } ${S} .ask .a { margin-top: .6mm; color: var(--ink-2); }
+  ${S} .src { margin-top: 1.6mm; font-size: 7pt; }
+  ${S} .later .from { font-size: 6.8pt; }
+  ${S} .check { padding-top: 4mm; } ${S} .check ol { margin-top: 1.5mm; } ${S} .check li { margin-top: 2mm; } ${S} .check h2 { font-size: 14pt; }
+  /* a numbered marker of the figure, where the words name it ("sinusoids 2"), set as the figure sets it: a small dark disc with its numeral (rec 13) */
+  ${S} .mk { display: inline-block; width: 3.6mm; height: 3.6mm; margin: 0 .3mm; border-radius: 1.8mm; background: var(--ink); color: var(--paper); font-family: Inter, system-ui, sans-serif;
+    font-size: 6.4pt; font-weight: 600; line-height: 3.6mm; text-align: center; text-indent: 0; vertical-align: .3mm; font-variant-numeric: tabular-nums;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   ${S} .foot { margin-top: 4mm; font-size: 7pt; }`;
 
 /** A printed sheet (notes-pages.ts): a whole page, its margins as padding (the box is set by the notes tab: --sheet-w, --sheet-h, --sheet-pad), a running head from page 2,
@@ -164,11 +185,11 @@ const SHEETS = `
 .paged .col { min-width: 0; min-height: 0; overflow: hidden; }
 .paged .sheet-head, .paged .sheet-foot { display: flex; justify-content: space-between; gap: 4mm; font-size: 6.8pt; line-height: 1.3; color: var(--ink-3); }
 /* the running head as a journal's: the talk's title and the notes' name in spaced capitals over a hairline; the folio at the foot in the display face, over a hairline, beside the copyright line */
-.paged .sheet-head { margin: 0 0 2.6mm; padding-bottom: 1.2mm; border-bottom: .5pt solid var(--rule); font-size: 6.2pt; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.paged .sheet-head { margin: 0 0 2.6mm; padding-bottom: 1.2mm; border-bottom: .5pt solid var(--rule); font-size: 6.3pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
 .paged .sheet-foot { align-items: baseline; margin: 1.8mm 0 0; padding-top: 1.2mm; border-top: .5pt solid var(--rule); }
 .paged .sheet-head span, .paged .sheet-foot span { white-space: nowrap; }
 .paged .sheet-head span:first-child { overflow: hidden; text-overflow: ellipsis; }
-.paged .sheet-foot .n { font-family: ${DISPLAY_STACK}; font-size: 8.4pt; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.paged .sheet-foot .n { font-family: ${DISPLAY_STACK}; font-size: 8.6pt; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 /* a hairline down the middle of the gap between two columns that both hold words (the second column reaches into the gap by half of it and pads it back, so its measure is the first's) */
 .full.paged .col + .col:not(:empty) { margin-left: -${GAP / 2}mm; padding-left: calc(${GAP / 2}mm - .5pt); border-left: .5pt solid var(--rule); }
 .full.paged .slide.cont, .full.paged .check.cont { padding-top: 0; } .full.paged .slide.open { padding-bottom: 0; border-bottom: 0; }
@@ -178,19 +199,19 @@ ${paper('.full.paged')}
    the kicker and title across, the figure melted into the paper at the left (no box, figures/wrap.ts) and the key line and background down its right, one float a band of its height as wide
    as the figure is there, so each line stops where the figure does; the plate is the figure's height, and the block goes on in the two columns under it */
 .paged .plate-band { flex: none; } .paged .cols + .plate-band { margin-top: 1.6mm; }
-.full.paged .plate { padding-top: 4.2mm; }
-.full.paged .plate-head::before { content: ''; display: block; width: 14mm; margin: 0 0 2.2mm; border-top: 1.6pt solid var(--ink); }
-.full.paged .plate .kick { margin: 0 0 1.6mm; }
-.full.paged .plate h2 { font-size: 18pt; line-height: 1.08; letter-spacing: -.008em; } .full.paged .plate h2 .hn { margin-right: 3mm; }
+.full.paged .plate { padding-top: 4.4mm; }
+/* (the kicker and the number are the only markers over a plate's title: the short bar over it is gone, rec 9) */
+.full.paged .plate h2 { font-size: 18.3pt; line-height: 19.5pt; letter-spacing: -.012em; }
 .full.paged .plate-body { position: relative; z-index: 0; display: flow-root; min-height: var(--fh); margin: ${PLATE_GAP_MM / 2}mm 0 ${PLATE_GAP_MM / 2}mm; }
 .full.paged .plate .fig { position: absolute; z-index: -1; left: 0; top: 0; width: var(--fw); max-width: none; margin: 0; }
 .full.paged .plate .fig-key { margin-top: 1.2mm; }
 .full.paged .plate-sp { float: left; clear: left; }
 /* the key line across under the title, never round the figure (notes critique 13 Dec, rec 2) */
 .full.paged .plate-head .line-say { margin: 2.6mm 0 0; max-width: 150mm; }
-.full.paged .plate-head .line-say p:last-child { font-size: 10.4pt; line-height: 1.35; letter-spacing: -.004em; }
-.full.paged .plate-text .say { margin-top: 0; font-size: 8.6pt; line-height: 1.46; }
-.full.paged .plate-text .ask { margin-top: 2.6mm; }
+.full.paged .plate-head .line-say p:last-child { font-weight: 500; }
+.full.paged .plate-head .line-say p:last-child { font-size: 10.4pt; line-height: 14pt; }
+.full.paged .plate-text .say { margin-top: 0; }
+.full.paged .plate-text .ask { margin-top: 3mm; }
 /* beside the figure the opening letter is a raised initial, not a drop: a float there cannot rise above the floats that trace the figure, so a drop cap sent the whole paragraph under the figure
    (13 Dec Chromium run: the words beside the first figure were gone) */
 .full.paged .plate-text .say:not(.cont) > p.lead:first-child::first-letter { float: none; margin: 0 .4mm 0 0; font-size: 21pt; line-height: 1; }
@@ -199,8 +220,10 @@ ${paper('.full.paged')}
 .full.paged .plate-text > :is(.screen, .pic) { display: flow-root; } .full.paged .plate-text > .pic { width: var(--col); max-width: none; margin-left: auto; }
 /* the words set as a journal sets them: hyphenated, with a paragraph told by its indent, not a gap (a paragraph that goes on from the column or plate before is not indented) */
 .full.paged :is(.say, .ask) { -webkit-hyphens: auto; hyphens: auto; text-wrap: pretty; }
-/* (a key line, set large, is never hyphenated, and its lines are balanced: rec 12) */
-.full.paged .line-say { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
+/* (a break leaves at least three letters each side of it, in words of six or more, and no more than two lines in a row end in one: rec 12; ragged right, never justified) */
+.full.paged :is(.say, .ask) { hyphenate-limit-chars: 6 3 3; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 3; -webkit-hyphenate-limit-lines: 2; }
+/* (a key line or a title, set large, is never hyphenated, and its lines are balanced: rec 12) */
+.full.paged :is(.line-say, h1, h2) { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
 .full.paged .say p + p, .full.paged .say + .say:not(.cont) p:first-child { margin-top: 0; text-indent: 1.2em; } .full.paged .slide .say + .say { margin-top: 0; }
 @media screen {
   body.sheets main { max-width: none; }
@@ -498,7 +521,7 @@ function wirePage(w: Window, back?: string): void {
 function layOutSheets(w: Window): Promise<void> {
   const doc = w.document, full = doc.getElementById('full');
   if (!full) return Promise.resolve();
-  const faces = ['400 10pt Inter', '600 10pt Inter', displayLoad(600, '12pt')];
+  const faces = ['400 10pt Inter', '600 10pt Inter', displayLoad(600, '12pt'), displayLoad(400, '10pt')];
   const loaded = doc.fonts ? Promise.all(faces.map((f) => doc.fonts.load(f).catch(() => []))).then(() => doc.fonts.ready) : Promise.resolve();
   return loaded.catch(() => undefined).then(() => {
     if (full.classList.contains('paged')) return;

@@ -30,17 +30,23 @@ plate: geometry, markup, the fill beside the figure), `notes-pages.ts` (regions 
   In the node stand-in (20 made-up talks a paper) nine sheets in ten leave at most 12% of the page empty and none but the last a quarter.
 - **The figure's box ends at column 2's edge** plus 2 mm of fade (about 98 mm on Letter, 95 on A4, 89 on the iPhone sheet; his OK, 13 Dec "Do it"), as tall as 44% of the sheet's room at most, its drawing 5 mm short of the words; smaller, down to 60%, when that keeps the whole block (case, chart, questions) on its sheet. A question never breaks from its answer between columns, nor a chart or a figure from its caption.
 - **Charts stay as they are.** A chart prints at a column's width, never shrunk and never melted; beside the figure only when a column's width is free there.
-- **Type, as a journal sets it.** Kicker in small spaced capitals, the title 17 pt in the display face, the key line 10.5 pt, the words beside the figure 8.6 pt; hyphenated; a paragraph told by its indent, not a gap.
+- **Type, as a journal sets it.** Kicker in small spaced capitals, the plate's title 17 pt drawn in the display face, the key line 10.4 pt, the words beside the figure in the reading face (below); hyphenated; a paragraph told by its indent, not a gap.
 - **A block with no figure is unchanged**: the two columns, the key line under the title, the chart in its column.
 - It holds on **Letter, A4 and the iPhone print dialog's sheet** (186 x 212 mm), from the sheet's own size (`roomOf`).
 
 ## The magazine page (13 Dec, 11:05 AM ET: "Make notes better magazine like")
-- **The opening** is a journal's: a 2 pt rule, "Lecture notes" in spaced capitals, the title at 30 pt in the display face, the author in spaced capitals, the summary as a 11 pt standfirst,
-  then the aims and the running order in two columns with a hairline between them.
+- **The opening** is a feature opener (critique rec 10): a 2.2 pt rule, then one line with "Lecture notes" in spaced capitals at the left and what the talk is ("Core talk · 9 slides · about 8 min") at the right;
+  the title 38 pt drawn (26 pt on the iPhone sheet); the summary as a serif standfirst 13/17 pt (10.5/14 on the iPhone sheet), at most 132 mm; the author in spaced capitals after it; then the aims (1.6 parts)
+  and the running order (1 part) between an ink rule and a hairline, in the reading face at 9/12 pt.
 - **One drop cap**, three lines deep in the display face, on the first paragraph of background the notes print (`lead` in `handout.ts`); never on a paragraph that goes on from a column or a plate.
 - **Figures are numbered** in the order they print: "Fig. 3" opens each figure's caption, before its lens key. A caption that is the number alone keeps only a narrow band clear (`NUM_W_MM`).
-- **Every kicker** is in small spaced capitals; a plate's kicker sits under a short heavy bar; the plate's title is 18 pt and a block's title 12 pt.
-- **Running head and folio**: the talk's title and "Lecture notes" in spaced capitals over a hairline; the page number in the display face over a hairline at the foot, beside the copyright line.
+- **Every kicker** is in small spaced capitals (6.4 pt) in the notes' one accent ink, rust #A3412C, as are the opening's and the questions' labels (rec 11); nothing else is coloured. One marker over a title:
+  the kicker, then the number in a quiet grey in the title's line (no bar, rec 9). The plate's title 17 pt drawn, a block's title in the columns 13 pt drawn.
+- **Two voices** (critique recs 3 and 4; his pick on the font card, 13 Dec: serif). The reading text (the background, the aims and running order) is set in the display face at its text optical size,
+  9.2 pt drawn on a 12.5 pt line (`BODY` in `handout.ts`, one place to switch to Inter). Everything else is Inter: the key line 10.4/14, the case 8.4/11.6, the readings 7.4/10 tabular,
+  the question 8.6/11.6, captions 7/9.4. Key lines and titles are never hyphenated and are balanced; the reading text breaks with at least 3 letters each side, 2 broken lines in a row at most, ragged right.
+- **A figure's numbered marker in the words** ("sinusoids 2") is set as the figure sets it: a 3.6 mm dark disc with its numeral (rec 13).
+- **Running head and folio**: one line at the left, "Lecture notes · the talk's title", in spaced capitals over a hairline (rec 9); the page number in the display face over a hairline at the foot, beside the copyright line.
 - **A hairline between two columns** that both hold words, down the middle of the gap; the second column's measure is unchanged.
 - **Charts are figures too** (12:10 PM ET, "Need to look professional and beautiful"): numbered in one sequence with the figures, the number under the chart (a slide of many pictures keeps it with its last).
 - **A chart is drawn as a journal figure on paper** (12:25 PM ET, "Getting better but still not quite"): the card's own frame with square corners (no rounded bar, panel or box) and its words set down

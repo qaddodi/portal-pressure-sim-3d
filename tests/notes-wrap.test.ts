@@ -447,8 +447,10 @@ test('the print rules of a plate: floats, not shape-outside (Safari ignores it i
 
 test('the magazine page (owner 13 Dec: "Make notes better magazine like"): a journal opening, a drop cap on the opening words only, numbered figures, ruled heads, folios and columns', async () => {
   const { CSS } = await import('../src/ui/deck/handout.ts');
-  assert.match(CSS, /\.full\.paged \.cover \{[^}]*border-top: 2pt solid var\(--ink\)/, 'the opening under a heavy rule');
-  assert.match(CSS, /\.full\.paged \.cover h1 \{ font-size: 30pt;/, 'its title large');
+  assert.match(CSS, /\.full\.paged \.cover \{[^}]*border-top: 2\.2pt solid var\(--ink\)/, 'the opening under a heavy rule');
+  assert.match(CSS, /\.full\.paged \.cover h1 \{[^}]*font-size: 40\.9pt;/, 'its title large: 38 pt drawn');
+  assert.match(CSS, /\.full\.paged\.dialog \.cover h1 \{[^}]*font-size: 28pt;/, 'smaller on the iPhone dialog\'s sheet, so block 1 starts on page 1');
+  assert.match(CSS, /\.full\.paged \.cover-top, \.full\.paged \.cover-top > div \{ display: contents; \}/, 'the opening set in the journal\'s order by its grid');
   assert.match(CSS, /\.full\.paged \.say:not\(\.cont\) > p\.lead:first-child::first-letter \{ float: left;/, 'the drop cap, never on a paragraph that goes on');
   assert.match(CSS, /\.fig-key \.fk-no \{/, 'the figure\'s number in its caption');
   assert.match(CSS, /\.paged \.sheet-head \{[^}]*border-bottom: \.5pt solid var\(--rule\)/, 'the running head over a hairline');
@@ -459,6 +461,26 @@ test('the magazine page (owner 13 Dec: "Make notes better magazine like"): a jou
     'beside the figure a raised initial: a floated cap cannot rise above the floats that trace the figure, and took the words under it');
   assert.ok(CSS.lastIndexOf('.plate-text .say:not(.cont) > p.lead') > CSS.lastIndexOf('.full.paged .say:not(.cont) > p.lead:first-child::first-letter'), 'after the drop cap rule');
   assert.doesNotMatch(CSS, /font-weight: (700|bold)/, 'weights on the ladder');
+});
+
+test('two voices (critique 13 Dec, recs 3, 4, 9, 11 to 13; his pick: serif): the reading text in the display face at its text size, the rest Inter; one accent ink for labels; said once', async () => {
+  const { CSS, handoutHTML } = await import('../src/ui/deck/handout.ts');
+  const { PAPER_VARS } = await import('../src/ui/deck/notes-wait.ts');
+  assert.match(CSS, /\.full\.paged \.slide \.say \{[^}]*font-family: 'Fraunces'[^}]*font-size: 9\.9pt; line-height: 12\.5pt; font-variation-settings: 'opsz' 10;/, 'the background in the serif, 9.2 pt drawn, on a 12.5 pt line');
+  assert.match(CSS, /\.full\.paged \.sum \{[^}]*font-family: 'Fraunces'/, 'the standfirst in the serif');
+  assert.match(CSS, /\.full\.paged \.screen \{[^}]*font-size: 8\.4pt; line-height: 11\.6pt;/, 'the case in Inter');
+  assert.match(PAPER_VARS, /--accent: #a3412c;/);
+  assert.match(CSS, /\.full\.paged :is\(\.kick, \.lbl\) \{[^}]*color: var\(--accent\)/, 'kickers and labels in the one accent');
+  assert.doesNotMatch(CSS, /plate-head::before/, 'no bar over a plate\'s title');
+  assert.match(CSS, /hyphenate-limit-chars: 6 3 3; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 3; -webkit-hyphenate-limit-lines: 2;/);
+  assert.match(CSS, /\.full\.paged :is\(\.line-say, h1, h2\) \{ -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; \}/);
+  assert.match(CSS, /\.full\.paged \.mk \{[^}]*border-radius: 1\.8mm; background: var\(--ink\); color: var\(--paper\)/, 'a figure\'s marker in the words is a dark disc');
+  const { builtinDecks, lazyDecks, loadBuiltin } = await import('../src/decks/registry.ts');
+  const ids = [...new Set([...builtinDecks().map((x) => x.id), ...lazyDecks().map((x) => x.id)])];
+  const decks = await Promise.all(ids.map((id) => loadBuiltin(id)));
+  const html = decks.map((d) => (d && d.slides.some((x) => /\{#\d\}/.test(x.line ?? '')) ? handoutHTML(d, []) : '')).join('');
+  assert.ok((html.match(/<span class="mk">\d<\/span>/g) ?? []).length >= 2, 'the markers named in the words are set as discs');
+  assert.doesNotMatch(html, /\{#\d\}/, 'never the marker\'s source text');
 });
 
 test('charts are figures of the article: numbered in one sequence with the figures, the number under the chart; a slide of many pictures keeps it with its last picture', async () => {

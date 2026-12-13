@@ -252,7 +252,8 @@ function sheetColumns(doc: Document, host: HTMLElement, band: HTMLElement | null
     sheet = doc.createElement('div');
     sheet.className = 'sheet';
     // (the running head, from page 2: page 1 opens with the title itself)
-    if (sheets > 0 && o.head) { const h = line('sheet-head', 'div', o.head); h.lastElementChild!.textContent = o.label ?? ''; sheet.append(h); }
+    // (one line at the left, "Lecture notes · the talk's title", nothing at the right: the notes' name and the title each said once, notes critique 13 Dec, rec 9)
+    if (sheets > 0 && o.head) sheet.append(line('sheet-head', 'div', o.label ? `${o.label} · ${o.head}` : o.head));
     if (band && sheets === 0) { const b = doc.createElement('div'); b.className = 'band'; b.append(band); sheet.append(b); }
     // (the copyright line and the page number close every sheet, so they are on every printed page; the number is filled in once the sheets are counted)
     foot = line('sheet-foot', 'p', o.foot ?? CREDIT);
@@ -494,6 +495,8 @@ function lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units:
  *  sheets. Returns the number of sheets. */
 export function paginate(doc: Document, full: HTMLElement, o: SheetsOf): number {
   const { band, units } = unitsOf(full);
+  // (the iPhone print dialog's sheet, which iOS sizes itself, sets a smaller opening: handout.ts)
+  full.classList.toggle('dialog', o.box.paper == null);
   const host = lay(doc, full, band, units, 2, o);
   full.replaceChildren(host);
   full.classList.add('paged');
