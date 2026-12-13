@@ -8,8 +8,8 @@
 // While it runs the screen shows only the audit's own panel: a curtain covers the app, the live view is never drawn (the host's `liveDraw: false`, the drawing gate held to the end), and the
 // only figure draw a picture costs is the capture's own, in the task it is read (figure-shot.ts). Every step of every picture is timed (timing.csv, timing-summary.txt).
 import { raiseCurtain } from './curtain.ts';
-import { builtinDecks } from '../../../decks/registry.ts';
-import { loadAllDecks } from '../page/live.ts';
+import { deckOrder, loadBuiltin } from '../../../decks/registry.ts';
+import { requestedTalks } from './capture-scope.ts';
 import { stopsOf } from '../../deck/presenter-machine.ts';
 import { procOfStop } from './capture-proc.ts';
 import { pictureKey } from '../../../debug/snapshot/static/pictures.ts';
@@ -69,11 +69,15 @@ export async function captureFastDecks(ui: AllUi): Promise<AllResult> {
   const at = new Date(), enc = new TextEncoder(), notes: string[] = [], files: ZipFile[] = [], collages: { name: string; blob: Blob }[] = [], encoding: Promise<void>[] = [];
   const t0 = clock.nowReal(), steps: RunSteps = {};
   const lap = (name: string, from: number): number => { const t = clock.nowReal(); steps[name] = t - from; return t; };
-  const { failed } = ui.only && builtinDecks().some((d) => d.id === ui.only) ? { failed: [] as string[] } : await loadAllDecks();
+  const everyId = deckOrder();
+  const ids = requestedTalks(everyId, ui);
+  const loaded = await Promise.all(ids.map(async (id) => {
+    try { return await loadBuiltin(id); } catch { return null; }
+  }));
+  const failed = ids.filter((_, i) => !loaded[i]);
+  const decks = loaded.flatMap((deck) => deck ? [deck] : []);
   let t = lap('read_talks_in', t0);
   if (failed.length) notes.push(`these talks would not load, so they are not captured: ${failed.join(', ')}`);
-  const everyId = builtinDecks().map((d) => d.id);
-  const decks = builtinDecks().filter((d) => (!ui.only || d.id === ui.only) && (!ui.decks || ui.decks.has(d.id)));
   const build = feedbackBuild(import.meta.env.VITE_RELEASE, import.meta.env.VITE_BUILD, import.meta.env.VITE_CHANNEL);
   const pick = ui.pick && ui.pick.size ? ui.pick : null;
   const plan: FastDeck[] = decks.map((d) => ({
