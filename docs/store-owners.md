@@ -1,7 +1,7 @@
 # Who owns which store
 
 One owner per fact (13 Dec 2026, review recs section 8). The app keeps its small shared facts in zustand stores (67 today, one `create(...)` each). This file says which module owns each store, and
-what that owner is for. It is checked: `tests/store-owners.test.ts` fails when a store is made that is not listed here, or a row names a store that is gone.
+what that owner is for. It is checked: `scripts/lint.mjs` fails when a store is made that is not listed here, or a row names a store that is gone.
 
 ## The two rules
 
