@@ -160,7 +160,10 @@ export function leftScale(k, vals, most = 7, must = [], loose = false) {
   const v = vals.filter(Number.isFinite);
   if (!v.length) return { min: 0, max: 1, ticks: [0, 1] };
   let a = Math.min(...v), b = Math.max(...v);
-  if (PRESSURE.has(k)) {
+  // (A size that barely moves is drawn from zero, as a pressure is: Pregnancy 3 and 9 plotted a varix of 3.40 to 3.44 mm on a tight scale, a 0.04 mm change as a full rise.
+  // One that moves a good deal keeps its tight scale.)
+  const flatSize = (k === 'varix' || k === 'gv') && b - a < 0.25 * Math.abs(b);
+  if (PRESSURE.has(k) || flatSize) {
     a = 0;
     for (const c of cutsOf(k)) if (c.v > b && c.v <= b * 1.6) b = c.v;
   }

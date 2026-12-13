@@ -12,6 +12,7 @@ import { useStates } from '../../decks/hp/calc.ts';
 import { changes } from '../../decks/hp/numbers.ts';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
 import { latest, patient, useEngine } from '../../engine/index.ts';
+import { hvpgBesideStent } from '../../engine/hv-flag.ts';
 import { mergeStates } from '../charts/baked/view.ts';
 import { bakedHealthy } from '../charts/baked/store.ts';
 import { healthyFp, beforeOf } from '../charts/profile/data.ts';
@@ -299,7 +300,12 @@ function FlowTime({ deck, slide, i, tool, trail, before, fpOf }: { deck: Deck; s
   const mine = useLapse((s) => s.key === `${deck.id}/${slide.id}`), d = useLapse((s) => s.d), n = useLapse((s) => s.n);
   const k = slide.lapse?.plays && mine && n ? Math.min(1, d / n) : 1;
   void i;
-  return <FlowTimeCard trail={trail} k={k} lines={(tool.lines as string[] | undefined) ?? undefined} clock={tool.clock === 'days' ? 'days' : 'meal'} given={(tool.given as Record<string, number> | undefined) ?? null} view={before ? { ...(tool.view as FlowView | undefined), before: before as Record<string, number> } : ((tool.view as FlowView | undefined) ?? null)} rx={Array.isArray(tool.bands) ? (tool.bands as string[]) : undefined} refs={refsOf(tool, fpOf)} />;
+  const view = before ? { ...(tool.view as FlowView | undefined), before: before as Record<string, number> } : ((tool.view as FlowView | undefined) ?? null);
+  return (
+    <FlowTimeCard trail={trail} k={k} lines={(tool.lines as string[] | undefined) ?? undefined} clock={tool.clock === 'days' ? 'days' : 'meal'}
+      given={(tool.given as Record<string, number> | undefined) ?? null} view={view} rx={Array.isArray(tool.bands) ? (tool.bands as string[]) : undefined}
+      refs={refsOf(tool, fpOf)} stented={hvpgBesideStent(fpOf(slide.id))} />
+  );
 }
 
 /** A procedure's graph: the two readings before the change and where the slide's settled state ends them. */

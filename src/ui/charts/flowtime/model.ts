@@ -6,6 +6,7 @@ import { placeStarts, type Box } from '../plot/labels.ts';
 import { measure } from '../measure.ts';
 import { TICK_PITCH_MIN } from '../axes.ts';
 import { withUnit as joinUnit } from '../fmt.ts';
+import { PSG } from '../../../engine/hv-flag.ts';
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const tokOf = (v: string) => v.replace(/^--/, '');
@@ -95,7 +96,12 @@ export function trailReading(trail: Trail | null | undefined, lines: readonly st
 }
 
 export interface KeyInfo { c: string; name: string; unit: string; w: number }
-export const legendOf = (keys: readonly string[], f: number): KeyInfo[] => keys.map((key) => { const [name, unit, , c] = LINE[key]!; return { c, name, unit, w: 22 + cw(name, f, true) + 6 + cw(unit, f) }; });
+/** A line's name: the gradient is the PSG while a stent is in (hv-flag.ts PSG, one rule for every surface), the PPG otherwise. */
+export const lineName = (key: string, stented = false): string => (key === 'ppg' && stented ? PSG.short : LINE[key]![0]);
+export const legendOf = (keys: readonly string[], f: number, stented = false): KeyInfo[] => keys.map((key) => {
+  const [, unit, , c] = LINE[key]!, name = lineName(key, stented);
+  return { c, name, unit, w: 22 + cw(name, f, true) + 6 + cw(unit, f) };
+});
 const bandRoom = (rxN: number, f: number) => (rxN ? (1.4 + 0.32 * rxN) * f : 0);
 export const rxGap = (rxN: number, f: number) => (rxN ? Math.max(3, f * 0.3) + 2 : 0);
 /** The height the chart wants at width w in type f: room for both lines, its legend, clock and treatment bars. */
@@ -142,7 +148,10 @@ function numberBoxes(G: Geo, sc: Scale, Y: (v: number) => number, side: 0 | 1, r
 }
 /** [key, scale name, , colour, name, unit, decimals] per line: the lower line is 'pv' on the left axis, the upper 'flow' on the right. */
 export type LineRow = readonly [slot: 'pv' | 'flow', scale: 'pScale' | 'fScale', null, colour: string, name: string, unit: string, decimals: number];
-export const linesOf = (keys: readonly string[]): LineRow[] => keys.map((key, j) => { const [name, unit, d, c] = LINE[key]!; return j ? (['flow', 'fScale', null, c, name, unit, d] as const) : (['pv', 'pScale', null, c, name, unit, d] as const); });
+export const linesOf = (keys: readonly string[], stented = false): LineRow[] => keys.map((key, j) => {
+  const [, unit, d, c] = LINE[key]!, name = lineName(key, stented);
+  return j ? (['flow', 'fScale', null, c, name, unit, d] as const) : (['pv', 'pScale', null, c, name, unit, d] as const);
+});
 
 export interface StartPlan { ls: { k: 'pv' | 'flow'; unit: string; d: number; Y: (v: number) => number }[]; own: [number, number, number][]; circles: [number, number, number][]; right: Box[]; starts: { x: number; y: number; box: Box; txt: string; r: number }[]; left: Box[]; rects: Box[] }
 /**

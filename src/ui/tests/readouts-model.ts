@@ -19,7 +19,7 @@ export interface Row {
   /** a blood pressure is written 120/80 (93): the part before the mean */
   pre?: string;
   word: string; band: Band;
-  /** the unit and its small extra ("%" and " of rupture threshold"), as the 2D tile writes them in two pieces (tile-el.js) */
+  /** the unit and its small extra ("%" and " of tear stress"), as the 2D tile writes them in two pieces (tile-el.js) */
   u?: string; ux?: string;
   /** the blood pressure's three pieces: "120/80", then the mean ("93") in brackets (readouts-pane.js .v-bp, .v-map) */
   bp?: { pre: string; mean: string };

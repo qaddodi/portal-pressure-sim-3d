@@ -653,7 +653,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "{fact:share.lt-40-pct} of rupture threshold"
+             "{fact:share.lt-40-pct} of tear stress"
             ]
            },
            {
