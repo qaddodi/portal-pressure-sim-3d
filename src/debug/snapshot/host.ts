@@ -40,7 +40,7 @@ import { acceptSlide, modelSlide, finishSlide, movingOf } from './host-slide.ts'
 import { pageKeys, pageFacts } from './host-keys.ts';
 import { showMicro, finishMicro, microDeadline, MICRO_QUIET_MS } from './host-micro.ts';
 import { tapEngine, pinModel, modelMoves } from './host-pin.ts';
-import { canSkipHold } from './static/stable-quiet.ts';
+import { canSkipHold, canSkipSecondFrame } from './static/stable-quiet.ts';
 import { staticLayoutOn, solveLayoutOnce, layoutReading } from './static/layout-once.ts';
 import type { Host, Keys, Req } from './coordinator.ts';
 
@@ -73,6 +73,8 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
   const liveDraw = o.liveDraw !== false, direct = o.direct === true;
   // (the target the request holds: the quiet wait's limit is the target's, a microscopy view finishes its strands and pictures in bands for far longer than a body does)
   const settled = new WeakMap<Req, string>();
+  /** What the layout read after the settle step's solve (any static capture, not only the fast-quiet one): the commit's second frame is skipped when its first leaves the reading as it was. */
+  const solvedReading = new WeakMap<Req, string>();
   let current: AnyTarget | null = null;
   // (the patient this host loaded itself with the model paused, and the count of the model's moves then: while neither changed, the model is still at that load's own moment)
   let loaded: { preset: string; moves: number } | null = null;
@@ -281,12 +283,13 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
       // (each look waits for the frames to stop, with the figure not drawn, so those frames cost the page's own work only, then a short real pause: a fixed 300 ms a look before)
       // (the static method: the cards' claims and the names are put to a fixed point in a few passes with no timer in them, layout-once.ts; the loop below is then the same check, once)
       const statik = isSlide(t) && staticLayoutOn();
-      settled.delete(r); // again() can reuse the request after a choice.
+      settled.delete(r); solvedReading.delete(r); // again() can reuse the request after a choice.
       if (statik) {
         const tLay = clock.nowReal();
         const solved = await solveLayoutOnce(r);
         lap('settle.layout', tLay);
         if (o.stableQuiet && direct && !liveDraw && solved.converged && r.live()) settled.set(r, layoutReading());
+        if (direct && !liveDraw && solved.converged && r.live()) solvedReading.set(r, layoutReading());
       }
       const maxLooks = statik ? 2 : direct ? 4 : 14;
       let before = labelLevels(), moved = 0;
@@ -331,6 +334,11 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
             const off = clock.on('tags', () => { off(); ok(); }, 99, { name: 'snapshot-after-draw' });
             r.onEnd(off); clock.invalidate(tag, { draws: 'dom' });
           });
+          // (the first frame left the layout as the settle step's solve read it: the second frame has nothing to lay out)
+          if (tag === 'snapshot-commit' && staticLayoutOn() && canSkipSecondFrame(solvedReading.get(r), document.fonts?.status, () => staleWalls().length, layoutReading)) {
+            note('commit: the layout is as the settle step solved it after the first frame, the second frame skipped');
+            break;
+          }
         }
         return;
       }

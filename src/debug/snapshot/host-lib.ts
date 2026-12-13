@@ -16,6 +16,7 @@ import { blocksCapture, waitKind, WAIT_CAPS } from './readiness.ts';
 import { createDeadline, deadlineCaps, dependencyOf, progressOf, type PictureDeadline } from './deadline.ts';
 import { depFacts } from './host-deps.ts';
 import type { Req } from './coordinator.ts';
+import { finishCssNow, finishFadesOn } from './static/finish-css.ts';
 
 export const afterReal = (ms: number, fn: () => void): (() => void) => { const id = clock.afterReal(fn, ms, 'snapshot-deadline'); return () => { clock.cancel(id); }; };
 /** The longest the clock may keep asking for frames after the draw before the state is called not still, ms of real time. */
@@ -174,6 +175,8 @@ export async function stillNow(r: Req, kit: SettleKit, ms = stillCapMs): Promise
   //  model step's, the settle step's and the retake's stacked into the 54.8 s of one picture)
   const dl = deadlineNow();
   while (r.live() && !kit.stop?.()) {
+    // (the static method: a fade that has an end is put at it, as the layout step does, and not waited for in its own time)
+    if (finishFadesOn()) finishCssNow();
     // (a CSS fade it waited on: looked at again the moment one of the running ones ends, not at the next beat; 12 Dec run: 90 to 200 ms a fade)
     if (/ is running on /.test(why)) await anyAnimationEnds(r, 60); else await beat(r);
     // (a camera, a tween or a card that is "moving" only advances in a frame: a clock that went to sleep with the flag still up is never asked, and the wait ran to its cap, 40 s on NCPH 3,

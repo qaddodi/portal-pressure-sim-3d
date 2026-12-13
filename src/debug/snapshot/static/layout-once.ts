@@ -14,11 +14,12 @@ import { readUiWalls } from '../../../scene/circuit/ui-walls.ts';
 import { speedAnimations } from '../../../ui/debug/audit/speed.ts';
 import { labelsKey, boxKey, staleWalls, note, SPEED } from '../host-lib.ts';
 import type { Req } from '../coordinator.ts';
+import { finishCssNow, setFinishFades } from './finish-css.ts';
 import { fixedPoint, type FixedPointResult } from './fixed-point.ts';
 
 /** The module flag: off by default, so the host's settle and quiet are what they were. The static method sets it for its run (`setStaticLayout`) and puts it back. */
 export const staticLayout = { on: false };
-export const setStaticLayout = (on: boolean): void => { staticLayout.on = on; };
+export const setStaticLayout = (on: boolean): void => { staticLayout.on = on; setFinishFades(on); };
 export const staticLayoutOn = (): boolean => staticLayout.on;
 
 /** The most passes one solve takes. A placement is whole in one pass (no frame budget) and a name is fully in at once under the covered look, so 2 passes read a fixed point
@@ -28,15 +29,7 @@ export const LAYOUT_MAX_PASSES = 6;
 /** What the layout is, as one string: every name (opacity, place, size, words), the chrome's keep-out boxes and the painted chips that are not in them. */
 export const layoutReading = (): string => `${labelsKey()}|${chromeClaims.boxes.map(boxKey).join(';')}|${staleWalls().length}`;
 
-/** The CSS transitions and animations that have an end (a card's glide, a name's fade) are put at their end now; one that never ends (a loop) is left. */
-export function finishCssNow(doc: Document = document): void {
-  try {
-    for (const a of doc.getAnimations()) {
-      const end = a.effect?.getComputedTiming().endTime;
-      if (typeof end === 'number' && Number.isFinite(end)) a.finish();
-    }
-  } catch { /* an animation that will not finish: left to run */ }
-}
+export { finishCssNow };
 
 /** One page frame with no figure draw, and nothing else: the next tags phase (where LabelLayer places the names), or the end of the request. The frame is asked, never waited for on a timer. */
 const oneFrame = (r: Req, tag: string): Promise<void> => new Promise((ok) => {
