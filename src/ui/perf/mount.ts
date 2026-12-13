@@ -11,6 +11,7 @@ import { bootDigest } from '../../boot/digest.ts';
 import { startBlockWatch } from '../../boot/longtasks.ts';
 import { shaderFailureLine } from '../../debug/shader-fail.ts';
 import { stainTimingLines } from '../../scene/lobule/stain-timing.ts';
+import { arrivalLines } from '../cards/arrival-timing.ts';
 import { chartSurfaceStats } from '../charts/gl.ts';
 import { createLedger } from '../../clock/ledger.ts';
 import { gpuMeterStats, resetGpuMeter, startGpuMeter } from '../../clock/gpu-meter.ts';
@@ -41,6 +42,7 @@ export const perfText = (): string => perfReport(clock.stats(), {
   figure: figureLine(),
   organMap: cel.organMapStats,
   stains: stainTimingLines(),
+  cards: arrivalLines(),
   spans: spans(),
   boot: bootDigest(),
   ledger: clock.ledger ? { counted: clock.ledger.counted, overOwn: clock.ledger.overOwn, rows: clock.ledger.rows() } : null,

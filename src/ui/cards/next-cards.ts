@@ -1,0 +1,65 @@
+// The cards of the slide a learner is about to reach, worked out while the current slide is read, so the card layer can build them out of sight (React's <Activity mode="hidden">)
+// and a press of Next only shows them. Pure, so a test walks it over every stop of every talk.
+// The card layer's own view (`viewOf`) is written here too, so the card this predicts and the card the layer then asks for are made by the same lines, and can never name different keys.
+//
+// What is built ahead: the teaching (words) card and the data card of a slide that has them.
+// Not the outline and the quick check (they page and are cut into parts), not a case or a summary panel (centred cards in a different box and wrapper than the pair's,
+// so what was built would be built again), and not a data card that a procedure holds back until it is done.
+import type { Deck, Slide } from '../../decks/schema.ts';
+import { apply, samePos, viewAt, lastSlideShot, type Pos, type Stop, type View } from '../deck/presenter-machine.ts';
+import { copiedSlideOf, keyCardStands, cardKeyAt } from '../../scene/labels/deck-link.ts';
+import type { DataAt } from './keep.ts';
+import { phoneView } from './phone-panel.ts';
+import { gatedSlide } from './proc-gate.ts';
+import { cardKey, wordsCardKey } from './card-key.ts';
+import type { Wanted } from './stack.ts';
+
+/** Whether the data card at a stop is the procedure's graph, which stays off the screen until its procedure is done (proc-gate.ts). */
+export function gatedAt(deckId: string, stops: Stop[], pos: Pos, here: DataAt | null): boolean {
+  const s = stops[pos.stop], at = s?.kind === 'slide' ? s.slide : null;
+  return !!here && here.from === pos.stop && gatedSlide(at, at ? copiedSlideOf(deckId, at) : null);
+}
+
+/** What a position shows: the view, with the data card the slide carries on put in and (`closed`) taken out again while its procedure is not over. The card layer's `view`. */
+export function viewOf(stops: Stop[], pos: Pos, here: DataAt | null, sideways: boolean, closed: boolean): View | null {
+  if (!stops.length) return null;
+  const v = phoneView(viewAt(stops, pos, lastSlideShot(stops)), sideways, here?.kind);
+  const w = !v.data && here && v.words === 'teach' ? { ...v, data: here.kind } : v;
+  return closed && w.data ? { ...w, data: null } : w;
+}
+
+/** The key a card is stood under: its base, or the base with the number of times a fresh card has replaced it (the layer's `rekeys`, CardFrame onOutgrown). */
+export const keyUnder = (base: string, rekeys: Readonly<Record<string, number>>): string => (rekeys[base] ? `${base}~${rekeys[base]}` : base);
+
+/** What the card layer needs to build the next slide's cards. */
+export interface Ahead {
+  /** the cards, by slot (null: none to build) */
+  words: Wanted | null; data: Wanted | null;
+  /** what each is drawn from while it waits (the layer's `Snap`, less the readings and the deck): the slide of the words, the slide whose instrument the data card shows, and the lens key's row */
+  slide: Slide | null; dslide: Slide | null; dkey: string | null;
+  /** the position the cards are for */
+  pos: Pos;
+}
+
+export interface AheadIn {
+  deck: Deck; stops: Stop[]; pos: Pos; dataAt: readonly (DataAt | null)[];
+  sideways: boolean; pressed: string | null; rekeys: Readonly<Record<string, number>>;
+}
+
+/** The cards Next would bring, or null when Next brings none that can be built ahead (the end of the talk, a beat of the same slide, a card kind left out above). */
+export function aheadOf(a: AheadIn): Ahead | null {
+  const { deck, stops, pos } = a;
+  if (!stops.length) return null;
+  const to = apply(stops, pos, 'next');
+  if (samePos(to, pos)) return null;
+  const here = a.dataAt[to.stop] ?? null;
+  const gated = gatedAt(deck.id, stops, to, here);
+  const view = viewOf(stops, to, here, a.sideways, gated);
+  if (!view) return null;
+  const words = view.words === 'teach' && view.slide ? { key: keyUnder(wordsCardKey(deck.id, view.words, view.slide.id), a.rekeys), id: view.words } : null;
+  const data = view.data ? { key: keyUnder(cardKey(deck.id, here?.key ?? 'ladder'), a.rekeys), id: view.data } : null;
+  if (!words && !data) return null;
+  const carried = here && stops[here.from]?.kind === 'slide' ? (stops[here.from] as { slide: Slide }).slide : null;
+  const keyHome = !gated && keyCardStands(stops, deck.id, here);
+  return { words, data, slide: view.slide, dslide: carried ?? view.slide, dkey: cardKeyAt(stops, to.stop, a.pressed, keyHome), pos: to };
+}

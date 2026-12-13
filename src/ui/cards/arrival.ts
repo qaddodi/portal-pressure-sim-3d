@@ -17,6 +17,10 @@ export const LANDING_MS = 6000;
 /** How long a card's measured height must stand still before the card is let in (a late row or readout has come by then). */
 export const SETTLE_MS = 120;
 
+/** How long a slide stands landed before the cards of the next one are built out of sight.
+ *  The arrival's own glide and the figure's ease are over by then, and a learner who presses Next at once gets the cards the usual way. */
+export const AHEAD_MS = 700;
+
 /** Arm one give-up: after `ms` of real time `set` is called with `key` (the slide's, or the numbers'); the returned remover cancels it.
  *  Written for an effect: `useEffect(() => giveUpAfter(setLate, key, NET_MS), [key])`. */
 export function giveUpAfter(set: (key: string) => void, key: string, ms: number): () => void {
