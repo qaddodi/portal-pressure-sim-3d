@@ -1,4 +1,4 @@
-import { REDUCED_MOVE_MS, reducedMs } from '../../ui/a11y/motion.ts';
+import { REDUCED_MOVE_MS, reducedMs } from '../../shared/a11y/motion.ts';
 /** About how long Fit's turn home takes to settle at its own pace (camera/rig.ts orbitHome: under a thousandth of a radian in about 1.3 s). */
 const ORBIT_HOME_SETTLE_MS = 1300;
 import { ORBIT_PER_PX, dragToOrbit, wrapTurn, dragToPitch, orbitHome } from '../camera/rig.ts';
@@ -9,7 +9,7 @@ import {
   FIT_K, IDENTITY, K_MAX, K_MIN, type Pt, type Rect, anchorAt, clamp, hardPan, homePan, limitK, panFor, restingView, sameView, softK, softPan, unsoftPan, zoomAbout,
 } from './view.ts';
 import { createWheelGlide, isPadWheel } from './wheel-glide.ts';
-import { TAP_SLOP_TOUCH, TAP_SLOP_MOUSE, DOUBLE_TAP_MS, DOUBLE_TAP_PX, HOLD_MS, claimPointer, releasePointer, isFinger, TURN_HOME_MS as HOME_AFTER_MS } from '../../ui/surface/gesture.ts';
+import { TAP_SLOP_TOUCH, TAP_SLOP_MOUSE, DOUBLE_TAP_MS, DOUBLE_TAP_PX, HOLD_MS, claimPointer, releasePointer, isFinger, TURN_HOME_MS as HOME_AFTER_MS } from '../../shared/gesture.ts';
 import { clock } from '../../clock/frame.ts';
 /** The figure's name in the gesture table's claims: a finger it zooms with (the double tap's hold-and-slide, a pinch) is no other recogniser's (07 interactions I-09). */
 export const FIGURE_CLAIM = 'figure';

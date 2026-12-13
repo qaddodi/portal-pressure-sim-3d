@@ -42,7 +42,7 @@ import { gate } from '../gate.ts';
 import { ORGAN_STYLE, GUT_GROUP } from './organ-style.ts';
 import { clock } from '../../clock/frame.ts';
 import { lapTimer } from '../any-moving.ts';
-import { captureStillOn } from '../../ui/a11y/motion.ts';
+import { captureStillOn } from '../../shared/a11y/motion.ts';
 export { ORGAN_STYLE, GUT_GROUP };
 
 /** The layer opacity an organ sits at in a look. */

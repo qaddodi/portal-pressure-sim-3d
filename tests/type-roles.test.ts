@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { TYPE_ROLES, ROLE_FROM, ROLE_SPAN, rolePx, type TypeRole } from '../src/ui/type-roles.ts';
+import { TYPE_ROLES, ROLE_FROM, ROLE_SPAN, rolePx, type TypeRole } from '../src/shared/type-roles.ts';
 import { LS as LABEL_STYLE } from '../src/scene/labels/type.ts';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

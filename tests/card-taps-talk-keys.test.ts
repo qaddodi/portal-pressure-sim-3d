@@ -104,7 +104,7 @@ test('a pen is a finger, a mouse is not; no recogniser tests for touch alone', (
     if (f.includes('/engine/')) continue;
     readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
       // (the system edge is the only touch-only test: an iPhone's back swipe and home bar are a finger's, never a pencil's)
-      if (/pointerType [!=]== 'touch'/.test(line) && !/e\.pointerType === 'touch' && \(e\.clientY > vp\.h - 34/.test(line) && !f.endsWith('surface/gesture.ts')) bad.push(`${f}:${i + 1}`);
+      if (/pointerType [!=]== 'touch'/.test(line) && !/e\.pointerType === 'touch' && \(e\.clientY > vp\.h - 34/.test(line) && !/(surface|shared)\/gesture\.ts$/.test(f)) bad.push(`${f}:${i + 1}`);
     });
   }
   assert.deepEqual(bad, []);

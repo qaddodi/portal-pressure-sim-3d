@@ -7,7 +7,7 @@ import type { CathState } from '../../decks/schema.ts';
 import type { Box } from './geometry.ts';
 import { LABEL_NAMES } from './names.copied.ts';
 import { LS, type Vp } from './type.ts';
-import { hvpgSev } from '../../ui/cuts.ts';
+import { hvpgSev } from '../../shared/cuts.ts';
 import {
   tagType, tagSize, numberRows, placePills, type VesselBand, swapOf, tightFor, sumLayout, placeStack, planLeaders, placeClean, sumFlow, easeArrive, SUM_MS,
   type Band, type Measure, type Pt, type Reading, type Side, type SumGeom, type TagType, type Tone,

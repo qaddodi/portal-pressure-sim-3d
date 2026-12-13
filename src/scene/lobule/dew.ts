@@ -14,7 +14,7 @@ import { BufferGeometry, Color, CustomBlending, DoubleSide, Float32BufferAttribu
 import { ORDER } from '../compositor.ts';
 import { gate } from '../gate.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
-import { D_SMALL } from '../../ui/motion.ts';
+import { D_SMALL } from '../../shared/motion.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { DEW_DROP_GLSL, DEW_DROP_UNIFORMS_GLSL, DROP_BLUR, DROP_BLUR_OUT, DROP_HUE_AT, DROP_QUAD, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TRAIL_GLSL, TRAIL, dewColours, dewFits, dewInk,
   dewMotion, dewRandom, dewDropUniforms, dropHue, glslNum, seepLife, setDewDrop } from '../disease/dew.ts';

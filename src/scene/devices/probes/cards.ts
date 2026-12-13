@@ -4,7 +4,7 @@
 import { useUi, talkRects } from '../../../ui/ui-store.ts';
 import { useTestsRoom } from '../../../ui/tests/room.ts';
 import { figureTopNow } from '../../../ui/layout/figure-top.ts';
-import type { Rect } from '../../../ui/layout/device.ts';
+import type { Rect } from '../../../shared/layout/device.ts';
 import type { Box } from './screen.ts';
 import { probeKeyRoom } from '../../labels/probe-boxes.ts';
 import { chromeClaims } from '../../labels/chrome-claims.ts';

@@ -2,8 +2,8 @@
 import { MOTION } from '../../clock/tween.ts';
 
 import { clock } from '../../clock/frame.ts';
-import { D_FLIP, D_SMALL, EASE_ARRIVE } from '../../ui/motion.ts';
-import { stillFrames } from '../../ui/a11y/motion.ts';
+import { D_FLIP, D_SMALL, EASE_ARRIVE } from '../../shared/motion.ts';
+import { stillFrames } from '../../shared/a11y/motion.ts';
 /** A number that changes rolls: the old one goes up and out, the new one comes up from below (400 ms, transform and opacity).
  *  Until the two animations have started (a busy frame: a settings sheet or the Tests card opening can hold the first frame for seconds) only the old number is seen, never both
  *  stacked ("IVC 4.6" with a grey 4.5 behind it, Mac play-test, 19 Nov): the new one is held at opacity 0 by its own style until its animation takes over, and the old one is

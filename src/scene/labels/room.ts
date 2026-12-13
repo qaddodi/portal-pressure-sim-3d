@@ -1,6 +1,6 @@
 // Where the figure's names may stand: the screen less the top bar, and, with the Tests card up, less the card (the same room the camera frames the figure in: ui/tests/place.ts
 // roomWith). The card is also a blocker, so a name never stands under it; the view's edge alone would not do for a card that is inset from the screen's edge.
-import type { Viewport } from '../../ui/layout/device.ts';
+import type { Viewport } from '../../shared/layout/device.ts';
 import type { TestsPlace } from '../../ui/tests/place.ts';
 import { rectToBox, type Box } from './geometry.ts';
 

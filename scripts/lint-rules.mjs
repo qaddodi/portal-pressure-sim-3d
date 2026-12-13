@@ -90,6 +90,19 @@ const rootBindings = (text) => {
   return v;
 };
 
+/** The module a source names in an import, an `export ... from` or a dynamic `import()`: the address as the file writes it, or ''. */
+const importedFrom = (n) => {
+  const s = n.type === 'ImportDeclaration' || n.type === 'ExportAllDeclaration' || n.type === 'ExportNamedDeclaration' || n.type === 'ImportExpression' ? n.source : null;
+  return s?.type === 'Literal' && typeof s.value === 'string' ? s.value : '';
+};
+/** Where an import goes, as a path from the repository's root (`src/ui/motion.ts` for `../ui/motion.ts` written in src/scene/x.ts), or '' for a package. */
+const importTarget = (path, spec) => {
+  if (!spec.startsWith('.')) return '';
+  const parts = path.split('/').slice(0, -1);
+  for (const p of spec.split('/')) { if (p === '..') parts.pop(); else if (p !== '.') parts.push(p); }
+  return parts.join('/');
+};
+
 /** The stores that still have a generic `set(patch)` (rule `store-patch-set`). */
 const PATCH_DOORS = new Set(['useBig', 'useLabels', 'useFigure']);
 
@@ -134,6 +147,17 @@ export const RULES = {
       const o = unwrap(c.object);
       return o?.type === 'Identifier' && /^use[A-Z]/.test(o.name) && !new RegExp(`\\b(?:const|let|var)\\s+${o.name}\\s*=\\s*create\\b`).test(text);
     },
+  },
+  /** Layers (13 Dec 2026, docs/layers.md): the figure (src/scene) is below the screen (src/ui). Nothing in src/scene imports from src/ui: what both need lives in src/shared (pure helpers) or in a store
+   *  the scene owns, and the screen reads it from there. 125 imports stood on 13 Dec (docs/layers.md lists what is left); the old ones stand until the line is touched (TOUCHED_RULES), a new one fails. */
+  'scene-imports-ui': {
+    applies: (p) => under(p, 'src/scene'),
+    visit: (n, text, path) => /^src\/ui(\/|$)/.test(importTarget(path, importedFrom(n))),
+  },
+  /** src/shared is below the scene and the screen: it imports from neither (strict). */
+  'shared-imports-up': {
+    applies: (p) => under(p, 'src/shared'),
+    visit: (n, text, path) => /^src\/(ui|scene|decks|debug)(\/|$)/.test(importTarget(path, importedFrom(n))),
   },
   /** The patch door (13 Dec 2026, docs/store-owners.md): `useBig`, `useLabels` and `useFigure` (scene/labels) each keep a generic `set(patch)` that does what `setState` does under another name, so a file
    *  that is not the store's own can still write any field. Old callers stand (TOUCHED_RULES: a line you add or change fails); a new write is a named action on the store, like the rest. The rule sees
@@ -265,9 +289,9 @@ export const RULES = {
     },
   },
   /** Reduce Motion is read in one place (3 Dec review MOT-02): the media query only in src/ui/a11y/motion.ts (`reduced()`, `reducedOn(win)`, `reducedMql()`). A second read drifts (28 files had their own,
-   *  each with its own idea of what to skip). The query string, as a literal or a template, outside src/ui/a11y/ is the hit. */
+   *  each with its own idea of what to skip). The query string, as a literal or a template, outside src/shared/a11y/ (and its old address src/ui/a11y/) is the hit. */
   'reduced-motion-read': {
-    applies: (p) => !vendored(p) && !under(p, 'src/ui/a11y'),
+    applies: (p) => !vendored(p) && !under(p, 'src/ui/a11y', 'src/shared/a11y'),
     visit: (n) => (n.type === 'Literal' && typeof n.value === 'string' && /^\s*\(\s*prefers-reduced-motion/i.test(n.value))
       || (n.type === 'TemplateElement' && /^\s*\(\s*prefers-reduced-motion/i.test(n.value?.cooked ?? '')),
   },
@@ -768,7 +792,7 @@ export function judgeLegacy(counts, baseline) {
 /** Rules whose old hits are still in the code (13 Dec 2026: counts on 5 Dec to 13 Dec were raw-time 18, layout-read 252, reduced-motion-skip 5, unsafe-cast 307, raw-button 98, raw-colour 28).
  *  They are not counted in a file any more. A hit fails when it sits on a line the branch adds or changes (scripts/touched-lines.mjs), unless the line says `lint-ok <rule>: <why>`; the old hits
  *  stand until someone touches that line. Every other rule is strict: one hit fails. A new rule is strict unless it is added here, and a rule that reaches no hits is deleted from here. */
-export const TOUCHED_RULES = new Set(['raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-button', 'raw-colour', 'store-patch-set']);
+export const TOUCHED_RULES = new Set(['raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-button', 'raw-colour', 'store-patch-set', 'scene-imports-ui']);
 
 /** The hits of TOUCHED_RULES that fail: on a touched line, and not marked `lint-ok <rule>`. `touched` is touchedLines().touched (null: not known, nothing fails here: the caller reports that). `textOf(path)` is the file's text. */
 export function touchedHits(hits, touched, textOf, isTouched) {

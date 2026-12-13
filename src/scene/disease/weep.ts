@@ -25,7 +25,7 @@ import type { BufferAttribute } from 'three';
 import { ORDER } from '../compositor.ts';
 import { gate } from '../gate.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
-import { D_SMALL } from '../../ui/motion.ts';
+import { D_SMALL } from '../../shared/motion.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { DRAWN_COURSES } from '../anatomy/drawn-courses.ts';
 import { PLACED_VESSELS } from '../anatomy/placement.generated.ts';

@@ -79,6 +79,12 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['store-set-state', 'src/ui/x.ts',
     "import { useShell } from './shell/store.ts'; useShell.setState({ sheet: null, dialog: null }); useEngine.setState((s) => ({ tick: s.tick + 1 }));",
     "import { create } from 'zustand'; export const useMine = create<{ n: number }>(() => ({ n: 0 })); useMine.setState({ n: 1 }); useShell.getState().clearOverlays(); this.setState({ a: 1 }); useTests.getState().setState('open'); form.setState({ a: 1 });"],
+  ['scene-imports-ui', 'src/scene/labels/x.ts',
+    "import { reduced } from '../../ui/a11y/motion.ts'; export { y } from '../../ui/y.ts'; const m = import('../../ui/z.ts'); import type { T } from '../../ui';",
+    "import { reduced } from '../../shared/a11y/motion.ts'; import { u } from '../ui-like/x.ts'; const k = import('./ui/x.ts'); import { create } from 'zustand'; export { q } from './store.ts';"],
+  ['shared-imports-up', 'src/shared/x.ts',
+    "import { useShell } from '../ui/shell/store.ts'; import { cel } from '../scene/api.ts';",
+    "import { clock } from '../clock/frame.ts'; import { a } from './a11y/motion.ts'; import { create } from 'zustand';"],
   ['store-patch-set', 'src/ui/deck/x.ts',
     "useFigure.getState().set({ cards: [] }); const put = useBig.getState().set; useLabels.getState().set({ quiet: true });",
     "const useFigure = create(() => ({})); useBlood.getState().set({ chips: true }); useSettings.getState().set('keys', true); useLabels.getState().named; useBig.getState().toggle('x');"],
@@ -233,6 +239,7 @@ test('every stylesheet in the repo is well-formed (the build stops at the first 
 
 test('reduced-motion-read: the one read lives in src/ui/a11y/, and nothing else in src reads the query', () => {
   assert.deepEqual(lint('src/ui/a11y/motion.ts', "matchMedia('(prefers-reduced-motion: reduce)')"), []);
+  assert.deepEqual(lint('src/shared/a11y/motion.ts', "matchMedia('(prefers-reduced-motion: reduce)')"), []);
   assert.ok(lint('src/scene/x.ts', "window.matchMedia('(prefers-reduced-motion: reduce)')").includes('reduced-motion-read'));
 });
 

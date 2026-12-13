@@ -4,7 +4,7 @@ import { useFileLoss } from './file-loss.ts';
 import { reloadKeepingState } from '../boot/reload.ts';
 import { FILE_LOSS, GL_LOSS } from './../ui/shell/words.ts';
 import { Button } from '../ui/surface/Button.tsx';
-import { NOTE_VARS, useReaderVars } from '../ui/shell/foot-note.ts';
+import { NOTE_VARS, useReaderVars } from '../shared/foot-note.ts';
 import '../ui/shell/shell.css';
 
 /**

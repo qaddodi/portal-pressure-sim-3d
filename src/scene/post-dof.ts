@@ -20,7 +20,7 @@ import { type Texture, DepthTexture, LinearFilter, LinearMipmapLinearFilter, Mat
 import { LOBULE_SCALE, SIN_SCALE } from './lobule/frames.ts';
 import { LOBULE_T } from './lobule/shots.ts';
 import { useSettings } from '../state/settings.ts';
-import { reduced, reducedMql } from '../ui/a11y/motion.ts';
+import { reduced, reducedMql } from '../shared/a11y/motion.ts';
 
 // ---- who gets it ---------------------------------------------------------------------------------------------------------------------------------------------
 

@@ -7,7 +7,7 @@
 // NORMAL MODE COSTS NOTHING: the shaders carry the hooks only inside `#ifdef VDBG`, and the define (and the uniforms) are put on the materials only when the address asks for the inspector (`inspectOn`, read once at load), so
 // the programs of a page without the flag are exactly what they were. The two copies of GLSL here are the declarations and the two helpers every hook calls.
 import { Color, Vector4, type IUniform } from 'three';
-import { inspectRequested } from '../../ui/debug/flags.ts';
+import { inspectRequested } from '../../shared/debug/flags.ts';
 
 /** Whether the page asks for the inspector: `?inspect`, or `?joins=debug` (which grew into it). Read from the address; a test passes its own search string. */
 export const inspectOn = (search?: string): boolean => inspectRequested(search);

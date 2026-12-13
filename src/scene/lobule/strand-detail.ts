@@ -9,7 +9,7 @@
 import { Plane, Ray, Vector3 } from 'three';
 import type { Camera, Object3D } from 'three';
 import { PLATE_PX } from './plate.ts';
-import { D_SMALL } from '../../ui/motion.ts';
+import { D_SMALL } from '../../shared/motion.ts';
 
 /** The window's side in px: 2560, 26 MB, with a window about as wide as the screen that is about one window px for each device px the screen has across it (the plate's own picture was 0.4). */
 export const DETAIL_PX = 2560;

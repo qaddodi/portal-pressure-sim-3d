@@ -25,7 +25,7 @@ import { LYMPH_UNIT } from '../../ui/charts/fluid/lymph-day.generated.js';
 import { stainGoal } from './trichrome.ts';
 import { type CapMeta, LOBULE_LEADERS, buildLobuleCaptions, lobuleLabelView, readingSig, readingText, zoneMarkPlan, zoneMarksShown, ZoneMarksDom } from './captions.ts';
 import { MICRO_UNIT, microLensOf } from './lens-reading.ts';
-import { useFootNote } from '../../ui/shell/foot-note.ts';
+import { useFootNote } from '../../shared/foot-note.ts';
 import { creditClaim } from '../labels/credit-claim.ts';
 import { chromeClaims } from '../labels/chrome-claims.ts';
 import { calloutClaims } from '../labels/callout-claims.ts';

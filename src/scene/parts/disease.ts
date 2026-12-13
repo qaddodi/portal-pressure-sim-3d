@@ -5,7 +5,7 @@ import type { latest } from '../../engine/store.ts';
 import { type DiseaseParams } from '../disease/index.ts';
 import type { ScopeRingScreen } from '../disease/scope-ring.ts';
 import { clock } from '../../clock/frame.ts';
-import { captureStillOn } from '../../ui/a11y/motion.ts';
+import { captureStillOn } from '../../shared/a11y/motion.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
 

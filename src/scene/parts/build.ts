@@ -37,7 +37,7 @@ import { organsReady } from '../organs/meshes.ts';
 import { bindOrganSettings } from '../organs/organ-settings.ts';
 import { artReady } from '../organs/organ-art.ts';
 import { clock } from '../../clock/frame.ts';
-import { reduced, reducedMql } from '../../ui/a11y/motion.ts';
+import { reduced, reducedMql } from '../../shared/a11y/motion.ts';
 import { noteSpan, span } from '../../boot/spans.ts';
 import { fadeRate } from '../../clock/ease.ts';
 import { COURSES } from '../circuit/course.ts';

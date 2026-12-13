@@ -20,7 +20,7 @@ const CSS = [
 ];
 const TS = [
   'src/ui/shell/pill-fold.ts', 'src/ui/shell/figure-dip.ts', 'src/ui/shell/deck-fade.ts', 'src/ui/shell/talk.ts', 'src/ui/tests/TestsLayer.tsx', 'src/ui/treat/TreatCard.tsx', 'src/ui/wallet/wallet-machine.ts',
-  'src/ui/a11y/motion.ts', 'src/ui/readings/dom2d.ts', 'src/clock/tween.ts',
+  'src/ui/a11y/motion.ts', 'src/shared/a11y/motion.ts', 'src/ui/readings/dom2d.ts', 'src/clock/tween.ts',
 ];
 
 const TWO_D = new Set(['app-09-tests.css', 'app-03-layouts.css', 'app-05-presenter-cards.css', 'app-11-deck-visuals.css', 'app-08-cards.css', 'app-04-presenter.css'].flatMap((f) => read(`src/ui/styles/${f}`).replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' ')).split('\n').map((l) => l.trim()).filter((l) => l.length > 40)));
@@ -139,7 +139,7 @@ function literalMotion(path: string): string[] {
 }
 
 test('no file outside motion.ts and global.css writes a cubic-bezier or a literal animation time (a ratchet for the label files still moving)', () => {
-  const files = walk('src').filter((f) => /\.(ts|tsx|css)$/.test(f) && !/ui\/styles\/|\.copied\.|looks2d\/|\/copied\/|ui\/motion\.ts$|shell\/global\.css$/.test(f));
+  const files = walk('src').filter((f) => /\.(ts|tsx|css)$/.test(f) && !/ui\/styles\/|\.copied\.|looks2d\/|\/copied\/|(ui|shared)\/motion\.ts$|shell\/global\.css$/.test(f));
   const found = new Map<string, string[]>();
   for (const f of files) { const hits = literalMotion(f); if (hits.length) found.set(f, hits); }
   for (const [f, hits] of found) assert.ok(hits.length <= (LEGACY[f] ?? 0), `${f} writes ${hits.length} literal curve(s) or time(s), allowance ${LEGACY[f] ?? 0}: use motion.ts (TS) or var(--d-*) / var(--ease-*) (CSS), or name it and say "own pace"\n  ${hits.join('\n  ')}`);

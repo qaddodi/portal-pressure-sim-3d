@@ -3,7 +3,7 @@
 // its own figure, its foot a gap above the top of what that half draws (twin/fit.ts nameOver).
 // And the one switch of the turn by hand (mock D, 7 Dec): under the cut, "Turn together" or "Turn separately".
 import { useSplitUi, splitSetTogether, SWITCH_H } from './split.ts';
-import { D_SURFACE, EASE_ARRIVE } from '../../ui/motion.ts';
+import { D_SURFACE, EASE_ARRIVE } from '../../shared/motion.ts';
 import { Button } from '../../ui/surface/Button.tsx';
 
 export function SplitLabels() {

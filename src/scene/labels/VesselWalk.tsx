@@ -14,7 +14,7 @@ import { selectStructure, useSelection } from '../../ui/action/selection.ts';
 import { useShell } from '../../ui/shell/store.ts';
 import { enterOn, rovingNext } from './walk-focus.ts';
 import { setLayer } from '../intent.ts';
-import { announce } from '../../ui/a11y/announce.ts';
+import { announce } from '../../shared/a11y/announce.ts';
 import { useTalkOn } from '../../state/deck.ts';
 
 const NODE_AT = new Map<string, number>((NODES as unknown as ({ id: string } | [string])[]).map((n, i) => [Array.isArray(n) ? n[0] : n.id, i]));

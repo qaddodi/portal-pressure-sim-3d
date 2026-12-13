@@ -5,7 +5,7 @@
 // motionFor('fade'), review A8-01); only a slide's own jump (`instant`) lands at once. Time is the one stall rule's (clock.motionAt, A8-02): a stalled frame pauses the fade where it stood.
 import { easeInOutCubic } from '../../clock/tween.ts';
 import { clock } from '../../clock/frame.ts';
-import { motionFor } from '../../ui/a11y/motion.ts';
+import { motionFor } from '../../shared/a11y/motion.ts';
 
 /** How long a lens change takes (ms). */
 export const LENS_MS = 420;

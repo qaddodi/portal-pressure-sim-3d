@@ -1,4 +1,4 @@
-import { fadeMs, reduced, reducedMs, REDUCED_MOVE_MS } from '../../ui/a11y/motion.ts';
+import { fadeMs, reduced, reducedMs, REDUCED_MOVE_MS } from '../../shared/a11y/motion.ts';
 import { coveredLook } from '../../boot/ready.ts';
 import { PerspectiveCamera, Vector3 } from 'three';
 // (scratch vectors for the fit's corners and every projection: no allocation per frame, 4 Dec F-16)

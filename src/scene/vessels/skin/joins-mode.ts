@@ -1,7 +1,7 @@
 // Which junction method the page asks for (spec section 6 and WP7): `?joins=old` is today's overlapping tubes with the shader-painted union outline (the way back, kept so Mohammad can compare and reverse at once),
 // `?joins=mesh` the SMV-SV confluence as one welded skin (phase 1), `?joins=mesh2` every junction the spec lists (phase 2). With no flag the default below applies. Skins are only ever built with Smooth vessel joins on:
 // they stand on the branch ends smooth joins moved onto their trunks (shape.ts fitEnds).
-import { flagValue } from '../../../ui/debug/flags.ts';
+import { flagValue } from '../../../shared/debug/flags.ts';
 
 export type JoinsMode = 'old' | 'mesh' | 'mesh2';
 /** What no flag means: every skin of the spec (WP7, Mohammad 20 Nov: "let's just do it all, and we can reverse if it sucks"). `?joins=old` is the way back; the old junction code (nbr, bury, mates, collars) is all still in place under it. */

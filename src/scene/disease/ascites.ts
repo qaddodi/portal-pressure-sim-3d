@@ -8,7 +8,7 @@
 //     richer amber, the surface sloshes while the level moves.
 // ONE BELLY: the hull's middle plane is the gut's (HULL.MID), also the flank line's (landmarks.ts) and the tap's. Everything is a number the clock eases: nothing pops, and nothing is re-meshed per frame (a relayout only when the level moved 0.25 units).
 import { ORDER } from '../compositor.ts';
-import { D_SMALL } from '../../ui/motion.ts';
+import { D_SMALL } from '../../shared/motion.ts';
 import { BufferGeometry, DataTexture, FloatType, FrontSide, BackSide, Group, Matrix4, Mesh, NearestFilter, RedFormat, ShaderMaterial, Vector2, Vector3, type Raycaster } from 'three';
 import { fluidBase, fluidLevel, poolFade } from './copied/fluid-step.js';
 import { HULL, HullLayout, hullHit, hullThickness } from './ascites-hull.ts';

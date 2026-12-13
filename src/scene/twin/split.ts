@@ -11,7 +11,7 @@ import { patient } from '../../engine/store.ts';
 import type { LookId } from '../../looks/looks.ts';
 import type { Room } from '../camera/room.ts';
 import { SHOTS, type Shot, type ShotName } from '../camera/shots.ts';
-import { reduced } from '../../ui/a11y/motion.ts';
+import { reduced } from '../../shared/a11y/motion.ts';
 import type { CelScene } from '../scene.ts';
 import type { EngineFrame } from '../../engine/hales/host/protocol.d.ts';
 import { cutShare, halveRoom, type Region } from './region.ts';

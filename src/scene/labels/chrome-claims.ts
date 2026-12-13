@@ -10,7 +10,7 @@
 //    shows (P-13: only the Lobule's and the Sinusoid's names kept off it), and the split orbit's two names (C-11);
 //  - the painted chips read at rest (scene/circuit/ui-walls.ts readUiWalls): the view pill, the zoom pill, the top bar's chips, the Mac's dock and the figure's key.
 // Written by the shell (ui/shell/chrome-claims-writer.ts) when any of them changes; a writer reads `chromeClaims.boxes` when it solves and listens to `subscribe` to place again at rest.
-import type { DeviceClass, Rect, Viewport } from '../../ui/layout/device.ts';
+import type { DeviceClass, Rect, Viewport } from '../../shared/layout/device.ts';
 import type { CaseCut } from '../../ui/case/room.ts';
 import { dockHeight, dockInset, topBarH, usesBottomBar } from '../../ui/shell/room.ts';
 import type { TestsPlace } from '../../ui/tests/place.ts';

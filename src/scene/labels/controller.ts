@@ -28,7 +28,7 @@ import { setKeyRoom } from './probe-boxes.ts';
 import { RoomFade, SolveJob, placementPass } from './ride.ts';
 import { STENT_IDS, STENT_STATIONS, COMPACT_W as STENT_COMPACT, geoFrac, geoLines, geoSets, geoSize, encodeGeo, pointName, type StentView, type StentId } from './stent-labels.ts';
 import { STENT_SITES } from '../../engine/hales/portal/topology.js';
-import type { Rect, Viewport } from '../../ui/layout/device.ts';
+import type { Rect, Viewport } from '../../shared/layout/device.ts';
 import type { CathState, ReadingKey } from '../../decks/schema.ts';
 import type { ProcCards } from './store.ts';
 import { HandWatch, isCut, type HandView } from './hand-watch.ts';

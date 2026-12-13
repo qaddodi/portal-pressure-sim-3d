@@ -44,7 +44,7 @@ import { PlateClient, type PlateExtra } from '../lobule/plate-client.ts';
 import { StainAhead, type AheadEntry, aheadBase, aheadCap, aheadKey, stainsAhead } from '../lobule/stain-ahead.ts';
 import { nextPlate, onNextPlate, type NextPlate } from '../lobule/next-plate.ts';
 import { beginSwitch, markSwitch, noteAhead, noteDropped, whySwitch } from '../lobule/stain-timing.ts';
-import { deviceClass, isPhone } from '../../ui/layout/device.ts';
+import { deviceClass, isPhone } from '../../shared/layout/device.ts';
 import type { StrandDetail } from '../lobule/strand-detail-layer.ts';
 import type { DetailTissue } from '../lobule/strand-detail-worker.ts';
 import type { Camera } from 'three';

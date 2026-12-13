@@ -3,7 +3,7 @@
 // nuclei blue-black, the space of Disse pale pink.
 // Only the colours live here, one source for the cells (hepatocytes.ts), the plate shader (plate.ts) and the tissue painter (plate.ts plateInput). The collagen stays UNDER every vessel (fibrosis.md).
 import { fromOklab, toOklab } from '../lenses/oklab.ts';
-import { D_SMALL } from '../../ui/motion.ts';
+import { D_SMALL } from '../../shared/motion.ts';
 import { easeMove } from '../../clock/tween.ts';
 
 type V3 = [number, number, number];

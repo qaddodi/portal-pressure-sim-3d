@@ -1,0 +1,37 @@
+# Layers: who may import whom
+
+Written 13 Dec 2026 (review recs section 8). The review found 64 `scene/` files importing `ui/`. A view of the figure should not depend on the page around it.
+
+## The order
+
+```
+shared   (pure leaves: numbers, tokens, small stores both sides read)
+  ^
+scene    (the 3D figure, its labels and camera)       clock   engine   state   looks
+  ^
+ui       (the page: cards, menus, sheets, charts, decks' cards)
+```
+
+An arrow means "may import". `ui` may import `scene`. `scene` may import `shared`, never `ui`.
+
+## `src/shared/`
+
+A file lives here when both `scene/` and `ui/` read it and it needs nothing from either: motion scale (`motion.ts`, `a11y/motion.ts`), type roles, gesture words, pressure cuts, the foot note store, the figure image and pending flags, the wait cue, the 2D layout rules (`layout/column.ts`, `rules2d.ts`, `device.ts`), the debug gate and flags.
+
+Lint rule `shared-imports-up` (strict): a file in `src/shared` may not import `ui`, `scene`, `decks` or `debug`. The old address of each moved file is a one-line re-export (`export * from '../shared/...'`), so a UI file that imports the old path keeps working; new code imports the shared path.
+
+## `scene/` importing `ui/`
+
+Lint rule `scene-imports-ui`: an old import stands until its line is touched; a line that adds or changes one fails. The count was 125 import lines in about 56 files; after the first move it is 85 in 42 files.
+
+What is left, and why it does not move yet:
+
+| Target | Lines | What it needs before it can move |
+|---|---|---|
+| `ui/tests/copied`, `ui/charts/looks2d` (copied 2D `.js`) | 20 | Byte copies with their own baselines; they move with the 2D look port, not by hand. |
+| `ui/ui-store.ts`, `ui/shell/store.ts`, `ui/action/selection.ts`, `ui/tests/room.ts`, `ui/case/room.ts`, `ui/shell/room.ts`, `ui/tests/store.ts`, `ui/compare/store.ts` | 27 | Stores the scene reads (what is selected, which sheet is up). Each splits in two: the fact (to `shared`) and the page's actions (stay in `ui`). One store per push. |
+| `ui/layout/figure-top.ts`, `ui/layout/plan.ts`, `ui/deck/figure-plan.ts`, `ui/tests/place.ts` | 12 | Layout that both sides use; needs its page-only half cut away first. |
+| `ui/charts/colour.ts`, `fmt.ts`, `palette.ts`, `fluid`, `stent`, `criteria`; `ui/text/line.ts`; `ui/action/read.ts`; `ui/surface/Button.tsx` | 14 | Small and movable; next batch. |
+| Components (`Stage`, `LabelLayer`, captions) and the rest | 12 | The scene mounting UI. Moves to a `ui` slot the scene is handed, not an import. |
+
+Rule for new work: if `scene/` needs something in `ui/`, move the thing to `src/shared/` (or hand it in as a prop or a store the scene may read), never add the import.

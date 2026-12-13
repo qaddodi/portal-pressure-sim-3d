@@ -1,7 +1,7 @@
 import { clock } from '../../clock/frame.ts';
 import type { Shot } from './shots.ts';
 import { FOV } from './shots.ts';
-import { CARD_IN_MS } from '../../ui/motion.ts';
+import { CARD_IN_MS } from '../../shared/motion.ts';
 import { type Room, effectiveDistance } from './room.ts';
 import type { View } from '../gesture/ease.ts';
 

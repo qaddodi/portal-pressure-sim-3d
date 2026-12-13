@@ -3,10 +3,10 @@
 // (never through React state). The decisions (what is shown, where, when) are in controller.ts, the solver, the fader.
 import { labelsShareMs, placementPass } from './ride.ts';
 import { makeMeasure } from './measure.ts';
-import { figurePending } from '../../ui/deck/figure-pending.ts';
+import { figurePending } from '../../shared/figure-pending.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { reduced } from '../../ui/a11y/motion.ts';
-import { D_SMALL } from '../../ui/motion.ts';
+import { reduced } from '../../shared/a11y/motion.ts';
+import { D_SMALL } from '../../shared/motion.ts';
 import { nextItems, settleItems, startItems, type KeyItem, type KeyItems } from './key-items.ts';
 import './labels.css';
 import { clock, DOM } from '../../clock/frame.ts';

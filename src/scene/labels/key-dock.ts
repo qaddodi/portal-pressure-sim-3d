@@ -7,17 +7,17 @@
 // Root cause this replaces (lens key study, 2 Dec): a ladder of nine outcomes (card foot, beside the pill, above the card over the figure, over the pill) that
 // measured four hidden twins of the key and let it shed its unit and name to fit, so the key moved and changed shape from slide to slide and screen to screen,
 // and the labels lost their unit when it did. Pure: node judges it on every screen.
-import type { Viewport } from '../../ui/layout/device.ts';
+import type { Viewport } from '../../shared/layout/device.ts';
 import { barOf, cardColumn, sideBox, PILL_CORNER, PHONE_CELL, phoneCell, phonePillW } from '../../ui/layout/plan.ts';
-import { clamp, isSideways, layoutOf, pzh } from '../../ui/layout/rules2d.ts';
+import { clamp, isSideways, layoutOf, pzh } from '../../shared/layout/rules2d.ts';
 import { LABEL_NAMES } from './names.copied.ts';
 import type { Box } from './geometry.ts';
 import type { KeyModel } from './key.ts';
 import { interWidth } from './inter-width.ts';
 /** A width as the key draws it: Inter, with the tabular digits the label layer sets (labels.css; UI review 4 Dec, B-16). */
 const keyW = (t: string, px: number, weight: 400 | 600 = 400): number => interWidth(t, px, weight, true);
-import { D_SMALL } from '../../ui/motion.ts';
-import { rolePx } from '../../ui/type-roles.ts';
+import { D_SMALL } from '../../shared/motion.ts';
+import { rolePx } from '../../shared/type-roles.ts';
 
 export type KeyForm = 'line' | 'stack';
 

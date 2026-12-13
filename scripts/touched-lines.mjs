@@ -32,7 +32,7 @@ export function touchedLines(root, paths = ['src'], env = process.env) {
   const fp = forkPoint(root, env);
   if (fp.skipped) return { touched: null, skipped: true };
   if (fp.problem) return { touched: null, problem: fp.problem.replace('the file versions at the fork point could not be read', 'the lines you changed could not be found') };
-  const diff = fp.git('diff', '-U0', '--no-color', '--no-ext-diff', '-M', fp.fork, '--', ...paths);
+  const diff = fp.git('diff', '-U0', '--no-color', '--no-ext-diff', '-M', '-C', fp.fork, '--', ...paths);
   if (diff == null) return { touched: null, problem: 'the lines you changed could not be found (git diff failed)' };
   const touched = parseDiff(diff);
   for (const f of (fp.git('ls-files', '-z', '--others', '--exclude-standard', '--', ...paths) ?? '').split('\0').filter(Boolean)) touched.set(f, null);   // (a new file: every line is yours)

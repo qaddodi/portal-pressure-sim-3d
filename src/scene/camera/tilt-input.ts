@@ -5,7 +5,7 @@
 //   (owner, 28 Nov: "It's annoying the app keeps asking"; `motion`): then it is asked at that tap, and on the first tap of a later visit (iOS forgets
 //   its answer with the page). A refusal leaves the figure still and turns the switch back off.
 //   The device's turn is read as a rotation from the held orientation (tilt.ts), so a phone held upright is as steady as one held flat.
-import { isFinger } from '../../ui/surface/gesture.ts';
+import { isFinger } from '../../shared/gesture.ts';
 import type { CameraRig } from './rig.ts';
 import { DeviceBase, OneEuro, deviceUnit, pointerUnit, screenTurn, wakeStep } from './tilt.ts';
 

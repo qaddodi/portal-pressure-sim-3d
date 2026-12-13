@@ -3,7 +3,7 @@
 //   t   the change's eased share, 0 the body, 1 the map (a tween from where it stands to the end asked for, the camera's own ease and length: they land together)
 //   rr  the turn's eased share, 0 the wide map, 1 upright (flow bottom to top); it is part of the map course, never of the world, so nothing pops at either end
 import { Ease } from '../../clock/ease.ts';
-import { reducedMs } from '../../ui/a11y/motion.ts';
+import { reducedMs } from '../../shared/a11y/motion.ts';
 import { easeInOutCubic } from '../../clock/tween.ts';
 import { COURSES, N_TRACK } from './course.ts';
 import { MAP_CENTRE, turnAngle } from './map.ts';

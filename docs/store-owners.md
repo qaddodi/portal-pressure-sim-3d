@@ -67,7 +67,7 @@ To change who may write a fact, change the owner's file (add the action), not th
 | `useSwitching` | `src/ui/patients/switching.ts` | A patient is being switched: shown numbers roll to the new patient's. |
 | `useScopeWant` | `src/ui/scope/scope-want.ts` | Which slide of which deck wants the scope ring on the varices. |
 | `useContextMenu` | `src/ui/shell/context-menu/store.ts` | The figure menu's open state: where, by finger or pointer, and on what. |
-| `useFootNote` | `src/ui/shell/foot-note.ts` | Where the foot note (toast) stands, published for the figure's labels to keep off. |
+| `useFootNote` | `src/shared/foot-note.ts` | Where the foot note (toast) stands, published for the figure's labels to keep off. |
 | `useShell` | `src/ui/shell/store.ts` | The shell: the view, the sheet or menu open, panels, dialog, the toast, the figure's switches, the transport, the shown patient's id, the refit counter. Written only by its own actions (`open`, `close`, `closeAll`, `clearOverlays`, `showDialog`, `closeDialog`, `setMenu`, `setView`, `setLanded`, `bumpRefit`, `setTransport`, `setPatientId`, `say`, `setFigure` ...). |
 | `usePanelRoom` | `src/ui/surface/room.ts` | The box each open panel stands in: the one room channel the figure's room is taken from. |
 | `usePanelOrder` | `src/ui/surface/wire.ts` | The open panels in the order they came up. |
