@@ -231,7 +231,9 @@ export const buildPart = scenePart<CelScene>()({
     yield;
     this.buildWhat = 'lobule and sinusoid views';
     this.lobule = new LobuleView(this.shared, vo, lobuleNet);
-    this.lobule.onTile = () => clock.invalidate('lobule-field');   // (a neighbours' tile from its worker: drawn in the next frame)
+    // (a neighbours' tile from its worker: drawn in the next frame, when the Lobule is on screen;
+    //  hidden, nothing of it is stepped or drawn, and the first shown frame takes the tile, lobule3d.ts askFrame)
+    this.lobule.onTile = () => { if (this.lobule.isVisible) clock.invalidate('lobule-field'); };
     yield;
     this.sinus = new SinusoidView(this.shared, vo);
     yield;

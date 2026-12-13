@@ -100,9 +100,15 @@ test('the Lobule paints ahead only at rest, keeps no stale picture, lets go with
   // only when nothing wants the worker or the picture
   for (const c of ['!this.group.visible', '!this.plateWas', 'this.plateReady', 'this.crossing', '!this.strTimes', '!this.lines', 'this.plates.aheadBusy', 'clock.moving > 0']) has(lob, c, c);
   // a click takes a picture painted ahead (asked as the worker would be, then laid in as its answer), and a stale one is dropped
-  has(lob, 'noteDropped(this.ahead.dropStale(base));');
+  has(lob, 'noteDropped(this.ahead.dropStale(...this.keepBases(base)));');
   has(lob, 'this.ahead.take(akey)');
-  has(lob, 'const akey = stain ? aheadKey(base, zones, stain, strandWant) : \'\';');
+  has(lob, 'const akey = aheadKey(base, zones, stain, strandWant);');
+  // the next slide's plate is painted ahead first, is one of the pictures kept (one stain fewer), and is closed when the talk or the Lobule moved on (next-plate.ts)
+  has(lob, 'this.paintNext(next); return;');
+  has(lob, 'stainsAhead(g.stain, Math.max(0, cap - (next ? 1 : 0)))');
+  has(lob, 'const fits = this.nextWant(curBase)?.akey === n.akey');
+  has(lob, 'private readonly offNext = onNextPlate(() => this.scheduleAhead());');
+  assert.equal((lob.match(/this\.offNext\(\)/g) ?? []).length, 1);
   has(lob, "markSwitch('painted', true);");
   // the state moving on while a stain is painted: it is closed
   has(lob, 'aheadBase(plateKey(cur.s, look), cur.zones) !== base) { bmp.close(); extra?.strands?.close(); return; }');

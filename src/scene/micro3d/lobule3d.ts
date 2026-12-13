@@ -42,6 +42,7 @@ import { cordToneInto } from '../lobule/from2d/lobule-look.generated.js';
 import { useTokens } from '../lobule/from2d/lobule-paint.generated.js';
 import { PlateClient, type PlateExtra } from '../lobule/plate-client.ts';
 import { StainAhead, type AheadEntry, aheadBase, aheadCap, aheadKey, stainsAhead } from '../lobule/stain-ahead.ts';
+import { nextPlate, onNextPlate, type NextPlate } from '../lobule/next-plate.ts';
 import { beginSwitch, markSwitch, noteAhead, noteDropped, whySwitch } from '../lobule/stain-timing.ts';
 import { deviceClass, isPhone } from '../../ui/layout/device.ts';
 import type { StrandDetail } from '../lobule/strand-detail-layer.ts';
@@ -53,7 +54,7 @@ import { cvGeom } from '../lobule/cv-band.ts';
 import { CellClient, CellPlate, HEPATOCYTE_LOOK, deadAmount } from '../lobule/hepatocytes.ts';
 import { LINE_MIN_HALF_PX, lineColours, paintStrands, paintStrandTimes, septaG, strandLines, tractRingG, veinRingG } from '../lobule/strands.ts';
 import type { LineBuffers } from '../lobule/strand-lines.ts';
-import { LOBULE_PLATE_FS, LOBULE_PLATE_VS, LOBULE_SCAR_VS, PLATE_BOX, paintPlateWorld, defaultCanvas, PLATE_PX, PLATE_S, type PlateState, plateInput, plateKey, plateQuantizer, plateShape, fanPlate, type LobClipUniforms } from '../lobule/plate.ts';
+import { LOBULE_PLATE_FS, LOBULE_PLATE_VS, LOBULE_SCAR_VS, PLATE_BOX, paintPlateWorld, defaultCanvas, PLATE_PX, PLATE_S, type PlateState, plateInput, plateKey, plateQuantizer, plateShape, tissuePlate, fanPlate, type LobClipUniforms } from '../lobule/plate.ts';
 import { tissueInk } from '../lobule/cel.ts';
 import { hexToRgb01 } from '../lenses/oklab.ts';
 import { WASH_AMOUNT, washAmount, washFront } from '../lobule/wash.ts';
@@ -166,6 +167,8 @@ interface Coloured {
   plan?: InkPart;
 }
 
+/** The next slide's plate as a picture to keep (Lobule3D.nextWant). */
+interface NextWant { h: NextPlate; base: string; akey: string; strandStain: StainKind }
 const quant = (s: PlateState): PlateState => { const q = (x: number) => Math.round(clamp(x, 0, 1) * 32) / 32; return { congU: q(s.congU), septU: q(s.septU), fibSin: q(s.fibSin), act: q(s.act), fibPre: q(s.fibPre), fibPost: q(s.fibPost) }; };
 
 // (a picture held as bytes and its texture: materials/warm.ts, shared with the strand detail window)
@@ -298,6 +301,8 @@ export class Lobule3D {
   private aheadTimer: ReturnType<typeof clock.after> | null = null;
   /** The stain being painted ahead now (for ?perf: a click on it says it was still being painted). */
   private aheadNow: StainKind | null = null;
+  /** Asks for the next slide's plate when the talk says what it is (the Lobule may already be at rest, and nothing else would ask). */
+  private readonly offNext = onNextPlate(() => this.scheduleAhead());
   /** The stain asked for the last time one was timed for ?perf (stain-timing.ts). */
   private timedGoal: StainKind | null = null;
   private readonly plateQ = plateQuantizer();
@@ -468,7 +473,7 @@ export class Lobule3D {
     //  in the idle priming with the tiles, primeCells, so the lobule's first shown frame already has them: the tiles are hidden from then on)
     // (the cell plate's data, the morph between the layouts with it, is built in a worker where there is one: hepatocytes.ts CellClient)
     this.hep = HEPATOCYTE_LOOK === 'granular-zones' ? new CellPlate(this.flat.net, side, this.fade, LZ.cellTop + 0.004, new CellClient()) : null;
-    if (this.hep) this.hep.onLanded = () => { clock.invalidate('lobule-cells'); this.onCellsIn?.(); };
+    if (this.hep) this.hep.onLanded = () => { this.askFrame('lobule-cells'); this.onCellsIn?.(); };
     if (this.hep) Object.assign(this.hep.mat.uniforms, { uWarp: this.flat.warp, ...this.flat.clip });
     if (this.hep) { this.hep.mesh.renderOrder = ORDER.lobuleCellPlate; this.group.add(this.hep.mesh); }
     // draw order: the ground and the tiles, then the marks over them, then every vessel (depth-tested against the tiles)
@@ -854,6 +859,11 @@ export class Lobule3D {
   }
   private inkParts(): InkPart[] { return this.coloured.map((e) => this.planOf(e)); }
   /** The lens state's table: each kind's colour at the places the vertices read, and under the lane lenses the streams there, the numbers the page's loop always read (shares kept as float32). */
+  /** A worker's answer (or a file) landed: the 3D is asked to draw a frame for it only while the Lobule is on screen (its view is on and the sinusoid is not over it whole).
+   *  Hidden, `update` steps none of the parts these answers feed (it returns at `awayFromView`), so the frame drew every other part of the figure again for an unchanged picture:
+   *  about 42 ms of GPU each on an iPhone, for every answer the boot build's workers sent (cells, ink, strand lines, strand detail) while the body stood.
+   *  The answers wait where they landed (the priming goes on through `onCellsIn`, `onInkIn`, and the next shown frame lays the rest). */
+  private askFrame(tag: string): void { if (this.flat.isVisible && !this.hidLobule) clock.invalidate(tag); }
   private inkLutOf(ctx: InkContext): InkLut {
     const lanes = ctx.lens === 'origin' || ctx.lens === 'firstpass', f: number[] = [], sh = new Float32Array(5);
     return inkLut(lanes, (seg, w, out) => { inkAt(ctx, seg, w, out); }, (seg, w) => {
@@ -868,9 +878,9 @@ export class Lobule3D {
     this.inkClient.ask(id, this.inkLutOf(ctx), (cols) => {
       if (this.disposed || id !== this.inkBuild) return;
       // (the worker failed: the frame after colours on the page, as with no worker)
-      if (!cols) { this.inkAsked = ''; this.inkKey = ''; clock.invalidate(INK_TAG); this.onInkIn?.(); return; }
+      if (!cols) { this.inkAsked = ''; this.inkKey = ''; this.askFrame(INK_TAG); this.onInkIn?.(); return; }
       this.inkLanded = { key, lens, cols };
-      clock.invalidate(INK_TAG);
+      this.askFrame(INK_TAG);
       this.onInkIn?.();
     });
   }
@@ -1189,7 +1199,7 @@ export class Lobule3D {
     const f = this.flat;
     // (the key comes from the goal through ONE quantiser with hysteresis, plate.ts plateQuantizer: a goal sitting on a step of 1/32, as a live model's does, held one key; with none it flipped
     //  between two and the plate was repainted and crossfaded back and forth, Mohammad 22 Nov: "the fibrosis bands around the portal tract are flashing")
-    const s: PlateState = { ...this.plateQ(f.goalState), septU: 0, fibPre: 0, fibPost: 0 };   // (the tissue plate has none of the collagen that grows: it is repainted for the look, the congestion, the stellate cells and the Disse lining only)
+    const s: PlateState = tissuePlate(this.plateQ(f.goalState));   // (the tissue plate has none of the collagen that grows: it is repainted for the look, the congestion, the stellate cells and the Disse lining only)
     const zones = f.layers.zones, stain = this.stainShown;
     // (the stain repaints the tissue: a plate of its own, crossfaded in like any other; the strands' right half is repainted when the stain shown needs other colours, `strandWant`)
     const strandWant: StainKind = stain ?? this.strandStain;
@@ -1209,14 +1219,14 @@ export class Lobule3D {
     markSwitch('asked');
     // (a stain painted ahead while the Lobule rested is laid in as if the worker had just answered; a picture painted for another state is closed)
     const base = aheadBase(plateKey(s, look), zones);
-    noteDropped(this.ahead.dropStale(base));
-    const akey = stain ? aheadKey(base, zones, stain, strandWant) : '';
+    // (the next slide's plate, painted ahead too, stays: nextBase)
+    noteDropped(this.ahead.dropStale(...this.keepBases(base)));
+    const akey = aheadKey(base, zones, stain, strandWant);
     // (?perf says why a switch found nothing painted: nothing kept, the worker still painting it, kept without the strands it now needs, or no stain at all)
-    if (!stain) whySwitch('no stain');
-    else if (times || lines) whySwitch('first plate not all in');
-    else if (!this.ahead.has(akey)) whySwitch(this.aheadNow === stain ? 'still being painted ahead' : 'not painted ahead yet');
+    if (times || lines) whySwitch('first plate not all in');
+    else if (!this.ahead.has(akey)) whySwitch(!stain ? 'no stain' : this.aheadNow === stain ? 'still being painted ahead' : 'not painted ahead yet');
     else if (strands && !this.ahead.hasStrands(akey)) whySwitch('kept without the strands it now needs');
-    const kept = stain && !times && !lines ? this.ahead.take(akey) : null;
+    const kept = !times && !lines ? this.ahead.take(akey) : null;
     if (kept && !(strands && !kept.strands)) {
       if (!strands) kept.strands?.close();
       this.plateReady = { key, bmp: kept.bmp, look, strands: strands ? kept.strands : null, strandStain: strandWant, tissue: { s: quant(s), zones, stain }, times: null };
@@ -1256,14 +1266,17 @@ export class Lobule3D {
     const g = this.plateGoal();
     if (g.key !== this.marksKey) return;
     const look = this.flat.look, base = aheadBase(plateKey(g.s, look), g.zones);
-    noteDropped(this.ahead.dropStale(base));
+    const next = this.nextWant(base);
+    noteDropped(this.ahead.dropStale(...this.keepBases(base)));
     // (no window: node, where a desktop's size stands in)
     const vw = typeof innerWidth === 'number' ? innerWidth : 1280, vh = typeof innerHeight === 'number' ? innerHeight : 800;
     const cap = aheadCap(isPhone(deviceClass(vw, vh)), typeof navigator === 'undefined' ? undefined : (navigator as { deviceMemory?: number }).deviceMemory);
     // (every stain is painted ahead WITH its strands, whatever the strands on screen wear now: a picture kept is then right for any click. Mac ?perf at a6b0d498: the Trichrome was
     //  kept without them while the strands wore its stain, the H&E switch then changed the strands, and the Trichrome click found a picture it could not use and waited 450 ms.
     //  The strands are let go when a click does not need them, askPlate)
-    const want = stainsAhead(g.stain, cap).find((x) => !this.ahead.hasStrands(aheadKey(base, g.zones, x, x)));
+    // (the next slide's plate comes first, when it has a patient of its own: it is the one the learner asks for next. It is one of the pictures kept, so the stains painted ahead are one fewer)
+    if (next && !(next.h.stain ? this.ahead.hasStrands(next.akey) : this.ahead.has(next.akey))) { this.paintNext(next); return; }
+    const want = stainsAhead(g.stain, Math.max(0, cap - (next ? 1 : 0))).find((x) => !this.ahead.hasStrands(aheadKey(base, g.zones, x, x)));
     if (!want) return;
     const strands = true, t0 = clock.now();
     this.aheadNow = want;
@@ -1281,6 +1294,37 @@ export class Lobule3D {
       this.scheduleAhead(AHEAD_GAP_MS);
     });
     // (not started: the worker is busy with an earlier one or has none; the answer, or the next rest, asks again)
+    if (!started) this.aheadNow = null;
+  }
+  /** What the talk says the next slide's Lobule will ask for (next-plate.ts), as a picture to keep: its tissue state's base, its key, and the stain its strands are painted in.
+   *  Null when there is none or it is the tissue state shown (`base`): the stains of that state are painted ahead as always. */
+  private nextWant(base: string): NextWant | null {
+    const h = nextPlate();
+    if (!h) return null;
+    const nbase = aheadBase(plateKey(h.s, this.flat.look), h.zones);
+    if (nbase === base) return null;
+    const strandStain = h.stain ?? this.strandStain;
+    return { h, base: nbase, akey: aheadKey(nbase, h.zones, h.stain, strandStain), strandStain };
+  }
+  /** The tissue states whose pictures are kept: the one shown, and the next slide's. */
+  private keepBases(base: string): string[] { const n = this.nextWant(base); return n ? [base, n.base] : [base]; }
+  /** Paints the next slide's plate in the worker, with its strands when it wears a stain (the same ask the slide makes when it lands, so the answer is the plate it would wait for). */
+  private paintNext(n: NextWant): void {
+    const { h } = n, look = this.flat.look, t0 = clock.now(), strands = h.stain !== null;
+    this.aheadNow = h.stain;
+    const ask = { look, s: quant(h.s), zones: h.zones, stain: h.stain, strands, strandStain: n.strandStain, skip: 2, cvR: DISC_R.cv, levels: true };
+    const started = this.plates.prefetch(ask, (bmp, extra?: PlateExtra) => {
+      this.aheadNow = null;
+      if (!bmp) { extra?.strands?.close(); return; }
+      const ms = clock.now() - t0;
+      noteAhead(h.stain, ms, !!extra?.strands, true);
+      // (the talk moved on, or the Lobule did: the picture is kept only while it is still the next slide's, or one more stain of the state shown)
+      const cur = this.plateGoal(), curBase = aheadBase(plateKey(cur.s, look), cur.zones);
+      const fits = this.nextWant(curBase)?.akey === n.akey || (curBase === n.base && cur.stain !== h.stain);
+      if (this.disposed || !fits) { bmp.close(); extra?.strands?.close(); return; }
+      this.ahead.put({ key: n.akey, stain: h.stain, bmp, strands: extra?.strands ?? null, ms });
+      this.scheduleAhead(AHEAD_GAP_MS);
+    });
     if (!started) this.aheadNow = null;
   }
   /**
@@ -1547,7 +1591,7 @@ export class Lobule3D {
       const mesh = new Mesh(g, mat);
       mesh.position.z = LZ.marks + 0.0003; mesh.name = 'lobule3d/strand-lines'; mesh.renderOrder = ORDER.lobuleLines;
       this.lineMat = mat; this.lines = mesh; this.syncLines();
-      clock.invalidate('strand-lines'); this.onLines?.(mesh);
+      this.askFrame('strand-lines'); this.onLines?.(mesh);
     });
   }
   /** The thin lines' least width, once a frame: MIN_HALF_PX device px each side, in the plate's local units at the camera's distance (one projected step along the plate's x). */
@@ -1582,8 +1626,8 @@ export class Lobule3D {
           const mu = this.marksMat.uniforms;
           const under = { uStrD0: mu.uStrD0!, uDet0: mu.uDet0!, mapD0: mu.mapD0!, uDetT0: mu.uDetT0! };
           const top = { uStrD: mu.uStrD!, uDet: mu.uDet!, uDetHalf: mu.uDetHalf!, mapD: mu.mapD!, uDetT: mu.uDetT! };
-          this.detail = new m.StrandDetail({ ...top, ...under }, this.blankColl, () => clock.invalidate('strand-detail'));
-          clock.invalidate('strand-detail');
+          this.detail = new m.StrandDetail({ ...top, ...under }, this.blankColl, () => this.askFrame('strand-detail'));
+          this.askFrame('strand-detail');
         });
       }
       return false;
@@ -1876,6 +1920,7 @@ export class Lobule3D {
   dispose(): void {
     this.disposed = true;
     setStainWaiting(null);
+    this.offNext();
     for (const p of this.partsForTest) p.dispose();
     this.hep?.dispose(); this.inkClient.dispose();
     this.awayUp?.dispose(); this.awayUp = null;

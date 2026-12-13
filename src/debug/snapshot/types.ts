@@ -99,7 +99,11 @@ export interface SnapshotApi {
 
 export interface Facts { build: string; canvasW: number; canvasH: number; cssW: number; cssH: number; dpr: number; lite: boolean; blur: boolean; look: string; view: string; preset: string }
 export interface ClockSnap { framesDrawn: number; figureDraws: number; domFrames: number; holds: string[]; timers: number }
-export interface Stats { draws: number; phases: Record<string, number>; revision: number; busyRejects: number; clock?: ClockSnap }
+export interface Stats {
+  draws: number; phases: Record<string, number>;
+  /** the parts of the phases (laps.ts), real ms by name; absent from a host that keeps none */
+  laps?: Record<string, number>;
+  revision: number; busyRejects: number; clock?: ClockSnap }
 
 /** The page-side steps one prepare walks through, in order (coordinator.ts). Each takes a fresh `Hold` so a step that finishes late finds the request gone. */
 export const PHASES = ['reset', 'model', 'ui', 'settle', 'commit'] as const;

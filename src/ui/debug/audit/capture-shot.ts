@@ -4,18 +4,9 @@
 // page to be still: the caller does.
 import { drawScreen, type Drawn } from '../../capture/capture.ts';
 import { collageLayout } from '../../capture/capture-model.ts';
-import { blobOf, bytesOf } from './capture-settle.ts';
 import { clock } from '../../../clock/frame.ts';
 import { pageSizeOf, type ShotPools } from '../../../debug/snapshot/static/framebuffer.ts';
-import { CanvasEncoder, type EncodeWorkerLike } from './capture-encode.ts';
-
-/** The one encoder of the page (capture-encode.ts): the picture's JPEG or PNG is made in a worker where the browser has one, else by `toBlob` as before. */
-export const pictureEncoder = new CanvasEncoder<HTMLCanvasElement>({
-  make: (): EncodeWorkerLike | null => (typeof Worker === 'undefined' || typeof createImageBitmap !== 'function' || typeof OffscreenCanvas === 'undefined' ? null
-    : new Worker(new URL('./capture-encode-worker.ts', import.meta.url), { type: 'module' })),
-  bitmapOf: (c) => createImageBitmap(c),
-  fallback: (c, type, q) => blobOf(c, type, q).then(async (b) => (b ? bytesOf(b) : null)),
-});
+import { pictureEncoder } from '../../capture/picture-encoder.ts';
 
 export interface Shot {
   /** the picture's bytes when its encoding ends (null if the encoder gave none) */

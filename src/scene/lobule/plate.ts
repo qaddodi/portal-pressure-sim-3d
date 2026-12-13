@@ -36,6 +36,10 @@ export const PLATE_Z = -0.1;
 /** The tissue values the painting reads (lobule-paint.js P.m), and the layers it draws. */
 export interface PlateState { congU: number; septU: number; fibSin: number; act: number; fibPre: number; fibPost: number }
 
+/** What the tissue plate is painted for: the congestion, the stellate cells and the Disse lining only. The collagen that grows (septa, tracts, vein) is the 3D lobule's own layer,
+ *  never in the plate, so those three are 0 in every plate's key (lobule3d.ts plateGoal, and the plate painted ahead for the next slide: lobule/next-plate.ts). */
+export const tissuePlate = (s: PlateState): PlateState => ({ ...s, septU: 0, fibPre: 0, fibPost: 0 });
+
 /** A state rounded to the steps the painting is redone at (1/32 of each value: finer than the eye sees on the plates, coarse enough that an easing
  *  model asks for a handful of paintings, not one a frame). */
 export function plateKey(s: PlateState, look: LookId): string {

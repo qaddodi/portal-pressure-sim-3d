@@ -5,6 +5,7 @@ import { useGuard, stayInCase, leaveForStep, type Ask } from './guard.ts';
 import { useCase } from './store.ts';
 import { ActionRow, Button } from '../surface/Button.tsx';
 import { Dialog } from '../surface/Dialog.tsx';
+import { CASE_LINE_VARS, useReaderVars } from '../shell/foot-note.ts';
 import './guard.css';
 
 /** "Draining fluid changes this patient's course." with Leave and Stay. Esc and a press outside are Stay, and Stay has the focus. */
@@ -41,11 +42,13 @@ export function CaseOwnLine({ away }: { away: boolean }) {
   const left = useCase((s) => s.phase === 'left');
   const day = useCase((s) => s.leftDay);
   const kept = useRef<number | null>(null);
+  const line = useRef<HTMLDivElement>(null);
+  useReaderVars(line, CASE_LINE_VARS);   // (a docked card's height is written on the line, which stands above it, never on <html>: shell/foot-note.ts)
   // (the day stays while the line fades out)
   if (left && day != null) kept.current = day;
   const open = left && !away;
   return (
-    <div className="cs-own" data-glass data-open={open} role="group" aria-label="Your own course" inert={!open}>
+    <div ref={line} className="cs-own" data-glass data-open={open} role="group" aria-label="Your own course" inert={!open}>
       <span className="cs-own-w"><b>Your own course</b> from Day {Math.round(kept.current ?? 0)}</span>
       <Button kind="secondary" icon="chev-left" className="cs-own-back" onClick={back}>Back to the case</Button>
     </div>

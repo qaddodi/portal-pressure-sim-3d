@@ -7,7 +7,7 @@ import type { PlatePic } from './plate-client.ts';
 
 /** A finished picture kept for a stain: the tissue, and the strands when their stain half had to change for it (each with its lower levels, plate-client.ts PlatePic). Closed when dropped. */
 export interface AheadEntry<B extends { close(): void } = PlatePic> {
-  key: string; stain: StainKind; bmp: B; strands: B | null; ms: number;
+  key: string; stain: StainKind | null; bmp: B; strands: B | null; ms: number;
 }
 
 /** The most stains kept ahead: a phone two (each is a 2048 px tissue picture and, for a stain the strands do not wear yet, a 4096 x 2048 strands picture, about 50 MB held), anything else all three;
@@ -22,8 +22,9 @@ export function stainsAhead(shown: StainKind | null, cap: number): StainKind[] {
   return order.slice(0, Math.max(0, cap));
 }
 
-/** What a kept picture was painted for, with nothing of the page's own state in it: the tissue's state and look (plateKey), zones, the stain, and the stain the strands were painted in. */
-export const aheadKey = (base: string, zones: boolean, stain: StainKind, strandWant: StainKind): string => `${aheadBase(base, zones)}|${stainSuffix(stain)}|w${stainSuffix(strandWant)}`;
+/** What a kept picture was painted for, with nothing of the page's own state in it: the tissue's state and look (plateKey), zones, the stain (none: the Gross),
+ *  and the stain the strands were painted in. */
+export const aheadKey = (base: string, zones: boolean, stain: StainKind | null, strandWant: StainKind): string => `${aheadBase(base, zones)}|${stainSuffix(stain)}|w${stainSuffix(strandWant)}`;
 /** The part of a key that says which tissue state it is for (the plate key and zones), so a state that moved on is told from a stain that changed. */
 export const aheadBase = (base: string, zones: boolean): string => `${base}|${zones ? 'z' : ''}`;
 
@@ -38,10 +39,10 @@ export class StainAhead<B extends { close(): void } = PlatePic> {
   put(e: AheadEntry<B>): void { const was = this.kept.get(e.key); if (was) this.close(was); this.kept.set(e.key, e); }
   /** Hands over the picture for a key (the caller now owns it and closes it), or null. */
   take(key: string): AheadEntry<B> | null { const e = this.kept.get(key) ?? null; if (e) this.kept.delete(key); return e; }
-  /** Closes every picture not painted for this tissue state (its `base`, aheadBase): the state moved on, and a stale picture is never laid in. */
-  dropStale(base: string): number {
+  /** Closes every picture not painted for one of these tissue states (their `base`, aheadBase; the state shown and the next slide's): the state moved on, and a stale picture is never laid in. */
+  dropStale(...bases: string[]): number {
     let n = 0;
-    for (const [k, e] of this.kept) if (!k.startsWith(`${base}|`)) { this.close(e); this.kept.delete(k); n++; }
+    for (const [k, e] of this.kept) if (!bases.some((b) => k.startsWith(`${b}|`))) { this.close(e); this.kept.delete(k); n++; }
     return n;
   }
   /** Closes every picture, and the oldest beyond `cap`. */
