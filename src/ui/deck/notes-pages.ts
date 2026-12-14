@@ -164,7 +164,11 @@ export const WIDOW_CHARS = 120;
 /** One piece of the notes: the element to place, and the section it came from (its fragment carries that section's classes, so it is styled as before). A block with a wrap figure (notes-wrap.ts)
  *  is a story: its plate goes across the sheet and the rest of it fills the columns under it; `fallback` is the pieces it is made of, for the one case no sheet can take its plate.
  *  `goesOn` marks the rest of a unit broken between columns, so the two halves can be joined again when the columns are balanced. */
-interface Unit { el: HTMLElement; from: HTMLElement | null; first: boolean; last: boolean; breaks?: boolean; goesOn?: boolean; story?: Story; fallback?: Unit[] }
+interface Unit {
+  el: HTMLElement; from: HTMLElement | null; first: boolean; last: boolean; breaks?: boolean; goesOn?: boolean; story?: Story; fallback?: Unit[];
+  /** the picture of a figure group, as a piece of its block: set as a band across the sheet where its panels can be PANEL_MIN_SHARE of the measure, else waits for the next sheet's head */
+  band?: Story;
+}
 
 /** Marks each block with the part of the talk it is in (`data-part`, for the running head: the kicker over its title, which handout.ts prints only where the part changes, carried on)
  *  and the last background of the talk `data-fin` (finMark: the end mark). A copy of a block or of its background shell carries the marks. */
@@ -216,7 +220,10 @@ function unitsOf(full: HTMLElement): { band: HTMLElement | null; units: Unit[]; 
           }
         } else parts.push(c);
       }
-      const pieces = parts.map((el, i): Unit => ({ el, from: sec, first: i === 0, last: i === parts.length - 1, breaks: el.matches('div.say') }));
+      const pieces = parts.map((el, i): Unit => ({
+        el, from: sec, first: i === 0, last: i === parts.length - 1, breaks: el.matches('div.say'),
+        ...(story?.group && el.matches('div.top') && el.firstElementChild?.matches('figure.fig.group') ? { band: story } : {}),
+      }));
       if (story) units.push({ el: sec, from: null, first: true, last: true, story, fallback: pieces });
       else units.push(...pieces);
       continue;
@@ -296,11 +303,11 @@ export const TAIL_FILL = 0.3, TAIL_CANDS = 2;
 export const TAIL_TRIES: readonly Try[] = [{ scale: 0.86, spill: true }, { scale: 0.74, spill: true }, { scale: 0.62, spill: true }];
 /** A sheet that leaves no more than this share of its page empty is kept without laying another version of it. */
 export const GOOD_ENOUGH = 0.05;
-/** What a block set in the columns for want of room for its plate counts against the sheet: a group of panels, which a column's width makes small, counts as several. */
-const spillOf = (s: Story): number => (s.group ? GROUP_SPILL : 1);
-export const GROUP_SPILL = 6;
-/** The share of a sheet that must be free before a group of panels is set in its columns rather than open the next sheet. */
-export const GROUP_FREE = 0.3;
+/** The least share of the measure a panel of a figure group is printed at (his ruling, 14 Dec: big, readable figures). A group that cannot have it where a sheet stands waits for the head of
+ *  the next sheet, a band across it, while the words after it fill this one. */
+export const PANEL_MIN_SHARE = 0.3;
+/** A panel's width as a share of the measure, for a group of the width `figW` mm. */
+const panelShare = (s: Story, figW: number, w: number): number => (figW * (Number(s.fig.getAttribute('data-pw')) || 1)) / Math.max(1, w);
 
 /** How a laid sheet is judged (lower is better): the share of its page left empty (columns short of their region, paper beside a figure its words did not reach, paper under its last
  *  row), and a little for each figure set smaller than the sheet would give it, a block set in the columns for want of room for its plate, a section's title left at a sheet's foot without its
@@ -618,6 +625,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (only in a version that does not set a block in the columns: in one that does, the next block goes on in the column beside the chart instead, and the sheet's judge picks)
     if (!regionEmpty() && !balance() && !(!t.spill && placed.every((u) => !u.breaks && !u.story) && balance(true))) return null;
     const wasEmpty = regionEmpty();
+    // (a sheet with nothing on it, not even the cover: a figure is as large there as the sheet allows)
+    const bare = fresh() && !bandsOf(sheet).length;
     const b = doc.createElement('div');
     b.className = 'band plate-band';
     if (wasEmpty) sheet.insertBefore(b, region); else { sheet.append(b, foot); newRegion(); }
@@ -642,6 +651,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const can = avail - mm(readMetric(b, 'offsetHeight')) - PLATE_GAP_MM - (s.key ? (s.cap ? captionMm(s.cap, Math.min(figWMax(page.w, share), want * s.aspect)) : KEY_MM) : 0) - FIT_MM;
     drop(trial.plate);
     if (can < least * want) return fail();
+    // (the panels of a group are never printed under PANEL_MIN_SHARE of the measure, except on a bare sheet, where nothing larger can be had)
+    const wide = (h: number): boolean => !s.group || bare || panelShare(s, Math.min(h * s.aspect, figWMax(page.w, share)), page.w) >= PANEL_MIN_SHARE;
+    if (!wide(Math.min(want, can))) return fail();
     // (a figure of height h, its words filled beside it: null when the plate leaves the columns no room)
     const attempt = (h: number): { plate: HTMLElement; rest: HTMLElement[]; g: Plate } | null => {
       const g = plateOf(rows, s.aspect, page.w, h, s.key, share, s.cap), els = plateEls(s, g, side);
@@ -680,7 +692,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (the opening figure, under the cover, is as large as leaves page 1 its objectives (his pick: they follow Fig. 1 on page 1), not set smaller to keep its readings and chart there:
     // page 1 opens on a large figure (owner, 13 Dec: "I like big figures where there is enough space"), they go on in the columns under it)
     const opening = !aimsOut && kept === 0;
-    const sizes = s.hero ? [top] : [top, ...[...FIG_STEPS, MIN_FIG_SHARE, least].map((k) => k * want).filter((h, i, a) => h < top - 1 && a.indexOf(h) === i)];
+    const sizes = (s.hero ? [top] : [top, ...[...FIG_STEPS, MIN_FIG_SHARE, least].map((k) => k * want).filter((h, i, a) => h < top - 1 && a.indexOf(h) === i)]).filter(wide);
     let laid: { plate: HTMLElement; rest: HTMLElement[]; g: Plate } | null = null, fits: number | null = null;
     let at = -1;
     for (const [i, h] of sizes.entries()) {
@@ -709,7 +721,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // a figure that shrinks gives the words more measure, so it is measured again, at most SNUG_TRIES times, never under the last of FIG_STEPS of its size; the opening figure too, 14 Dec)
     for (let k = 0; k < SNUG_TRIES && !s.hero && !opening && t.snug !== false; k++) {
       const deep = wordsDeep(laid.plate), h = Math.max(deep + SNUG_MM, FIG_STEPS.at(-1)! * want, least * want);
-      if (!(deep > 0) || laid.g.figH - h < SNUG_MM) break;
+      if (!(deep > 0) || laid.g.figH - h < SNUG_MM || !wide(h)) break;
       const was = laid.g.figH, n0 = laid.rest.length, kept0 = keeps(laid.rest);
       drop(laid.plate);
       const a = attempt(h);
@@ -765,21 +777,20 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     let laid = tryPlate(s, t);
     // (a hero with no room for its full size here is a plate of the usual size rather than leave the sheet's foot blank)
     if (!laid && s.hero && !fresh()) laid = tryPlate({ ...s, hero: false }, t);
-    // (a group of panels with no room here even at its least size is set smaller still, to COVER_FIG_SHARE of its size, rather than end the sheet over blank paper (figure-group thread, 14 Dec))
-    if (!laid && s.group && !fresh()) laid = tryPlate(s, t, COVER_FIG_SHARE);
-    // (under the cover, page 1's only band, a figure may be smaller still rather than print in a column: page 1 is never the cover alone)
-    if (!laid && fresh() && bandsOf(sheet).length) laid = tryPlate(s, t, COVER_FIG_SHARE);
+    // (under the cover, page 1's only band, a figure may be smaller still rather than print in a column: page 1 is never the cover alone; not a group, whose panels would be small)
+    if (!laid && !s.group && fresh() && bandsOf(sheet).length) laid = tryPlate(s, t, COVER_FIG_SHARE);
     if (laid) {
       const rest = restUnits(s, laid);
       // (the objectives under the opening plate when they fit there (tryPlate), else at the head of the columns)
       if (!aimsOut) { aimsOut = true; if (aims && aims.parentElement?.parentElement !== sheet) { rest.unshift(aimsUnit()); aimsOff = true; } }
       return rest;
     }
-    if (fresh()) { spilled += spillOf(s); return null; }
+    if (fresh()) { spilled += 1; return null; }
+    // (a group of panels: its block's words go on here in the columns and its picture waits for the head of the next sheet (laySheet), so no sheet ends over blank paper for it)
+    if (s.group) { spilled += 1; return null; }
     // (with room left, the block is set in the columns here, its figure at a column's width with its caption, rather than a sheet ended over blank paper; or the sheet ends, for this version)
-    // (a group of panels is set in the columns, two panels a row, only where ending the sheet would leave GROUP_FREE of it blank; else the sheet ends before it and the group opens the next)
-    const spillOk = s.group ? freeShare() > GROUP_FREE : freeShare() > FREE_SHARE || (regionEmpty() && room() >= WORDS_MM);
-    if (t.spill && spillOk) { spilled += spillOf(s); return null; }
+    const spillOk = freeShare() > FREE_SHARE || (regionEmpty() && room() >= WORDS_MM);
+    if (t.spill && spillOk) { spilled += 1; return null; }
     if (!regionEmpty()) balance();
     return 'end';
   };
@@ -834,6 +845,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** Lays one sheet from `q` (the units still to place, in order) with version `t`: what is left for the next sheet, and the marks the sheet is judged by. */
   const laySheet = (q: readonly Unit[], t: Try, close = false): { rest: Unit[]; marks: SheetMarks } => {
     laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false;
+    /** the pictures of figure groups that wait for the head of the next sheet */
+    const floated: Unit[] = [];
     newSheet(q[0], close || endOnly(q));
     const queue = [...q];
     out: while (queue.length || held.length) {
@@ -850,6 +863,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       if (u.story) {
         const r = plateStep(u, t);
         if (r === 'end') break;
+        // (a block that opens the notes and is set in the columns still carries the objectives and the running order: they head its first column)
+        if (!r && !aimsOut) { aimsOut = true; queue.splice(0, 1, ...(aims ? [aimsUnit()] : []), ...tocUnit(), ...u.fallback!); continue; }
         queue.splice(0, 1, ...(r ?? u.fallback!));
         continue;
       }
@@ -857,6 +872,13 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         const w = wideStep(u);
         if (w === 'ok') { queue.shift(); continue; }
         if (w === 'end') break;
+      }
+      // (the picture of a figure group: a band across the sheet when its panels are PANEL_MIN_SHARE of the measure there; else it waits for the head of the next sheet while the words after it
+      // fill this one, as a textbook floats its figures)
+      if (u.band) {
+        const own: Story = { ...u.band, head: [], line: null, after: [], paras: [], asks: [], lead: false, hero: true };
+        if (tryPlate(own, t)) { queue.shift(); continue; }
+        if (!(fresh() && !bandsOf(sheet).length)) { floated.push(queue.shift()!); continue; }
       }
       const r = flow(u, true);
       if (r === 'ok') { queue.shift(); continue; }
@@ -867,7 +889,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // and open the next sheet: the room is blank paper otherwise (owner, 13 Dec: "still some wasted space"))
     const nx = held[0] ?? (held.length ? undefined : queue[0]);
     if (nx && !nx.story && footFig(nx)) { if (held[0] === nx) held.shift(); else queue.shift(); }
-    const rest = [...held, ...queue];
+    const rest = [...floated, ...held, ...queue];
     held = [];
     // (the notes' last sheet ends as a journal page ends: its last columns balanced, level)
     const last = !rest.length;
