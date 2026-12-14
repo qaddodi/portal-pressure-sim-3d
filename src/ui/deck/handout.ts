@@ -171,7 +171,9 @@ const paper = (S: string): string => `
   ${S} .fig-key .fk-name { font-weight: 400; color: var(--ink-2); }
   /* the legend: the number, then its title and its one sentence in a column of their own, set at 8 pt; the colour key is a line of its own under it, from the left */
   ${S} .fig-key:not(.fig-scale) { flex-wrap: nowrap; font-size: 8pt; line-height: 10.4pt; }
-  ${S} .fig-key:not(.fig-scale) .fk-name { flex: 1 1 0; min-width: 0; text-wrap: pretty; }
+  /* (a chart's caption hangs as a figure's does: the number at the left, the words in a column of their own, never under the number) */
+  ${S} .pic-cap { flex-wrap: nowrap; }
+  ${S} :is(.fig-key:not(.fig-scale), .pic-cap) .fk-name { flex: 1 1 0; min-width: 0; text-wrap: pretty; }
   ${S} .fig-key .fk-title { font-weight: 600; color: var(--ink); }
   ${S} .fig-key.fig-scale { margin-top: 1mm; }
   ${S} .fig-key .fk-legend { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; column-gap: 3mm; row-gap: .6mm; color: var(--ink-2); }
@@ -494,7 +496,7 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
   // (the chart is a figure of the article too, numbered in the one sequence with the slide's figures, its number under it; a slide of many pictures keeps the number with its last
   // picture, so it never stands alone at the head of a column)
   // (a chart with no name of its own takes no number: a caption is never "Fig. 8." alone, notes critique 13 Dec, rec 5)
-  const name = captionOf(svgs[0]!) || chartName(svgs[0]!), cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b>${name}</p>` : '';
+  const name = captionOf(svgs[0]!) || chartName(svgs[0]!), cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b><span class="fk-name">${name}</span></p>` : '';
   // (a picture of one case among several, a ladder's six patients, carries the case's name over it, as the card names each cell: unnamed, the six read as one chart six times, the
   // owner's "Why is the 'where is the resistance' ladders not labeled?", 13 Dec evening)
   const one = (svg: string): string => {
