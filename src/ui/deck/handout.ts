@@ -516,7 +516,7 @@ const forSpeaker = (t: string): boolean => /\bNext\b/.test(t) || /^Press\b/.test
 const forLearner = (t: string): string => t.split(/(?<=[.?!])\s+/).filter((x) => !forSpeaker(x)).join(' ');
 
 /** What the foot says when the notes carry figures. */
-const FIGS_FOOT = 'The figures are drawn from the same simulation at the same time.';
+const FIGS_FOOT = 'The figures were drawn at the same time.';
 
 /** A figure's lens key, under it, in words and the lens's own colours (scene/labels/key.ts keyModel, the Light look the figure is drawn in): colour always comes with words on paper. */
 export function figKeyHTML(lens: string | null | undefined): string {
@@ -634,8 +634,8 @@ ${later.length ? `<section class="check later"><p class="lbl">${LEARNER.laterKic
   later.flatMap((b) => b.asks.map((x) => [b, x] as const)).map(([b, x], i) => `<li data-n="${i + 1}"><p class="from">Section ${numText(b)}</p>${askHTML(x)}</li>`).join('')}</ol></section>` : ''}
 ${d.checks.length ? `<section class="check"><p class="lbl">${LEARNER.check}</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
   d.checks.map(([q, a], i) => `<li data-n="${i + 1}"><p class="q">${esc(q)}</p><p class="a">${esc(a)}</p></li>`).join('')}</ol></section>` : ''}
-<p class="foot">The values are the simulation's at each step, computed when these notes were made.${figures?.size ? ` ${FIGS_FOOT}` : ''}
-Educational simulation; not for clinical decisions.</p>
+<p class="foot">The values at each step were computed when these notes were made.${figures?.size ? ` ${FIGS_FOOT}` : ''}
+For education only; not for clinical decisions.</p>
 </section>
 </main></body></html>`;
 }

@@ -8,6 +8,7 @@
 // word of every built-in talk to the textbook register (NOT_TEXTBOOK). APP_PHRASES is the general pass for words no pair covers (a script of your own): it drops a sentence that only tells
 // the speaker what to press or ask, keeps the finding after "Tap X:", and turns a talk's cross-reference into a plain one.
 import type { Deck, Slide } from '../schema.ts';
+import { PLAIN, PLAIN_DROP } from './plain.ts';
 
 /** The talks' words and the notes' textbook words in their place, in the order they apply. */
 export const TEXTBOOK: readonly (readonly [string, string])[] = [
@@ -20,14 +21,13 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['In this case the HVPG is {hvpg}', 'In this patient the HVPG is {hvpg}'],
   ['Each point is one patient from this talk,', 'Each point is one of the patients above,'],
   [', with the app\'s cut-offs (HVPG', ', against the cut-offs used throughout (HVPG'],
-  ['and the small varices on the lower row are the slide\'s own assumptions, not the model\'s;', 'and the small varices in the lower row are assumptions of the case, not model values;'],
+  ['and the small varices on the lower row are the slide\'s own assumptions, not the model\'s;', 'and the small varices in the lower row are given with the case;'],
   ['spontaneous portosystemic collaterals, or the sign on the slide)', 'spontaneous portosystemic collaterals, or the sign in this patient)'],
-  [', and the app marks', ', and the simulation marks'],
+  [', and the app marks', ', and the graph marks'],
   ['The trap: the room carries over the primary prophylaxis response', 'The pitfall is to carry over the primary prophylaxis response'],
   ['The serum albumin tile rises', 'The serum albumin rises'],
-  ['the app\'s rating of it', 'the simulation\'s rating of it'],
   ['The slider sets the intraluminal (esophageal) pressure from insufflation, from', 'The intraluminal (esophageal) pressure from insufflation runs from'],
-  ['; the card\'s', '; the model\'s'],
+  ['; the card\'s', '; the drawn'],
   ['The slider increases the fibrosis, so the HVPG rises toward', 'As the fibrosis increases, the HVPG rises toward'],
   ['Each button is a whole geometry (an', 'Each is a single shape (an'],
   ['), so the order in which they are pressed makes no difference;', ');'],
@@ -57,7 +57,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   [': the cavernous transformation of a later slide.', ': the cavernous transformation described below.'],
   [
     'In the model he responds to a beta-blocker less than most patients do, which the Carvedilol slide shows.',
-    'In the model he responds to a beta-blocker less than most patients do (see variceal prophylaxis before anticoagulation, below).',
+    'He responds to a beta-blocker less than most patients do (see variceal prophylaxis before anticoagulation, below).',
   ],
   ['; the slides that follow are for a bland clot.', '; what follows concerns a bland clot.'],
   [' (the portal vein velocity tile reads it)', ''],
@@ -67,7 +67,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   // Non-cirrhotic portal hypertension
   [
     'On the slide the model gives the spleen stiffness; the biopsy and the associated conditions are the case\'s own facts.',
-    'Here the spleen stiffness comes from the model; the biopsy and the associated conditions are facts of the case.',
+    'The biopsy and the associated conditions are facts of the case.',
   ],
   // Congestion: SOS, the heart and the IVC
   ['The chart\'s line is the CSPH cut-off', 'The horizontal line is the CSPH cut-off'],
@@ -91,12 +91,12 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ],
   [
     'In the model the shunt drains through the splenic vein, and the buttons compare it with the bypass in the same child.',
-    'In the model the shunt drains through the splenic vein; it is compared with the bypass in the same child.',
+    'The shunt drains through the splenic vein; it is compared with the bypass in the same child.',
   ],
   // Budd–Chiari, a day of portal pressure, Doppler
   ['The next slides take the steps one at a time in the same patient.', 'The sections that follow take the steps one at a time in the same patient.'],
   ['These fasting values are the baseline for the next slides.', 'These fasting values are the baseline for what follows.'],
-  ['Everything on the next slides comes from the model:', 'Everything that follows comes from the model:'],
+  ['Everything on the next slides comes from the model: ', ''],
   ['The tile shows the mean (time-averaged) velocity,', 'The velocity given is the mean (time-averaged) velocity,'],
   ['The “Doppler ultrasound of TIPS” talk covers the stent itself.', 'The stent itself is covered in “Doppler ultrasound of TIPS”.'],
   // Preventing the next variceal bleed
@@ -118,7 +118,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['The trace on the right runs live, beat by beat, for the rest of the talk.', ''],
   ['The kidney tiles show the cost of the blood loss early:', 'The renal measurements show the cost of the blood loss early:'],
   ['The order of the card is a usual bedside sequence, not a ranking by the guideline.', 'This order is a usual bedside sequence, not a ranking by the guideline.'],
-  ['The “Landmark trials, replayed on the model” talk replays this trial.', 'This trial is replayed in “Landmark trials, replayed on the model”.'],
+  ['The “Landmark trials, replayed on the model” talk replays this trial.', 'This trial is also covered in “Landmark trials in portal hypertension”.'],
   ['(5.23, 5.24, on the slide before)', '(5.23, 5.24, above)'],
   [
     'The ring on the varices opens the endoscopic view: it shows the bleeding as the slide arrives, and the jet fades as the bands are placed.',
@@ -131,20 +131,20 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ],
   [
     'The Child–Pugh score, active bleeding, control of the bleed and fitness for TIPS are facts of the case, so the chart takes them from the slide.',
-    'None of these four comes from the model; each is given with the case.',
+    'All four are given with the case.',
   ],
   ['Child–Pugh points in this case:', 'Child–Pugh points in this patient:'],
   ['A TIPS that misses the window is the next slide (5.32).', 'A TIPS that misses the window follows (5.32).'],
   [
     'The figure shows the same man as on the algorithm slide, after band ligation and with no stent yet, because the model has no late stent of its own.',
-    'The figure shows the same man as in the algorithm above, after band ligation and with no stent yet, because the model has no late stent of its own.',
+    'The figure shows the same man as in the algorithm above, after band ligation and with no stent yet.',
   ],
   ['so this slide omits the repeat banding to show ongoing bleeding.', 'so the repeat banding is omitted here to show ongoing bleeding.'],
   ['The same algorithm, lit for the second patient.', 'The same algorithm, applied to the second patient.'],
   ['The next slides show the bridge and the salvage TIPS.', 'The bridge and the salvage TIPS follow.'],
   [
     'The model draws the tube, with the esophageal balloon as a second step on the varices card; it has no stent.',
-    'The model draws the tube, with the esophageal balloon as a second step; it has no stent.',
+    'The figure shows the tube, with the esophageal balloon as a second step.',
   ],
   ['so the day-3 rebleed on this slide is a salvage TIPS.', 'so the day-3 rebleed here calls for a salvage TIPS.'],
   ['uses the word for an early rebleed as well, which the talks do not.', 'uses the word for an early rebleed as well, which these notes do not.'],
@@ -216,7 +216,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
     '; the MAP and the abdominal perfusion pressure (MAP − IAP) that carvedilol and hemorrhage change are covered in “Same pressure, different kidney”.',
   ],
   ['to {asc} at the end of the chart.', 'to {asc} at the end.'],
-  ['The chart follows the model\'s patient day by day.', 'The graph follows the model\'s patient day by day.'],
+  ['The chart follows the model\'s patient day by day.', 'The graph follows one patient day by day.'],
   ['so the chart draws no grade lines.', 'so the graph draws no grade lines.'],
   ['and the chart shows the order of events and the size of each effect.', 'and the graph shows the order of events and the size of each effect.'],
   // Ten years
@@ -285,7 +285,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
     'The figure is a healthy patient with no ascites: this slide is about the paracentesis, and the map on the card is empty until the first fluid comes back.',
     'The figure is a healthy patient with no ascites: this section is about the paracentesis, and the map is empty until the first fluid comes back.',
   ],
-  ['; the numbers on the card are the model\'s.', '; the numbers are the model\'s.'],
+  ['; the numbers on the card are the model\'s.', '; the numbers shown are illustrative.'],
   ['Ask the room when this is not spontaneous:', 'When the infection may not be spontaneous:'],
   // The hyperdynamic circulation
   ['Every later slide changes these values.', 'Every later section changes these values.'],
@@ -443,7 +443,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ],
   ['What lowered the HVPG in this case?', 'What lowered the HVPG in this patient?'],
   // What the scope sees
-  ['The app grades a varix by size alone.', 'The model grades a varix by size alone.'],
+  ['The app grades a varix by size alone.', 'Here a varix is graded by size alone.'],
   ['The endoscopic view draws the difference.', ''],
   [
     'The Small button shows the patient with clinically significant portal hypertension (CSPH); the Large button returns to the decompensated patient the slide opens on.',
@@ -583,6 +583,8 @@ const DIRECTION = /^(?:Tap|Drag|Press|Click)\b/;
 const ROOM = /\b(?:the room|Ask the room|Wait for the room)\b/;
 function plainSentence(s: string): string {
   const t = s.trim();
+  // (a sentence that only says what the simulation leaves out: plain.ts)
+  if (PLAIN_DROP.some((re) => re.test(t))) return '';
   // (a sentence that names the Next key is the speaker's alone, as the notes always left it: handout.ts forSpeaker)
   if (/\bNext\b/.test(t)) return '';
   if (DIRECTION.test(t)) {
@@ -599,6 +601,7 @@ export function textbook(t: string): string {
   if (!t) return t;
   let out = t;
   for (const [from, to] of TEXTBOOK) if (out.includes(from)) out = out.split(from).join(to);
+  for (const [from, to] of PLAIN) out = typeof from === 'string' ? out.split(from).join(to) : out.replace(from, to);
   out = out.replace(/\b[Tt]he “([^”]+)” talks?\b/g, "“$1”");
   const parts = out.split(/(?<=[.?!])\s+(?=[A-Z(“])/).map(plainSentence).filter((x) => x.trim());
   return parts.join(' ').replace(/\s{2,}/g, ' ').trim();
@@ -608,12 +611,14 @@ export function textbook(t: string): string {
  *  talk's summary, aims, sections and closing questions. Everything else (ids, the patient, the figure) is the talk's own, so the notes' numbers and figures are the slides'. */
 export function textbookDeck(d: Deck): Deck {
   const tb = <T extends string | undefined>(t: T): T => (t ? textbook(t) : t) as T;
+  // (a question the notes have no words for, one about the simulation itself, goes with its answer)
+  const askOf = (a: Slide['ask']): Slide['ask'] => (a && textbook(a[0]) ? [textbook(a[0]), textbook(a[1])] : undefined);
   const slides = d.slides.map((s): Slide => ({
     ...s, kicker: textbook(s.kicker), title: textbook(s.title), line: tb(s.line), caveat: tb(s.caveat), notes: tb(s.notes), vignette: tb(s.vignette), question: tb(s.question),
-    caseQ: tb(s.caseQ), ask: s.ask ? [textbook(s.ask[0]), textbook(s.ask[1])] : s.ask, interact: s.interact ? { ...s.interact, prompt: textbook(s.interact.prompt) } : s.interact,
+    caseQ: tb(s.caseQ), ask: askOf(s.ask), interact: s.interact ? { ...s.interact, prompt: textbook(s.interact.prompt) } : s.interact,
   }));
   return {
-    ...d, slides, summary: textbook(d.summary), objectives: d.objectives.map(textbook), checks: d.checks.map(([q, a]) => [textbook(q), textbook(a)] as [string, string]),
+    ...d, slides, title: textbook(d.title), summary: textbook(d.summary), objectives: d.objectives.map(textbook), checks: d.checks.map(([q, a]) => [textbook(q), textbook(a)] as [string, string]),
     sections: d.sections?.map(([name, keys]): [string, string[]] => [textbook(name), keys.map(textbook)]),
   };
 }

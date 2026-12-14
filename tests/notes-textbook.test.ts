@@ -4,13 +4,16 @@
 //   1. no printed word of any built-in talk names the app's things, the talk, its slides or the room (NOT_TEXTBOOK), the cover and the foot included;
 //   2. every pair of TEXTBOOK still matches words a talk has (a talk reworded leaves its pair behind: remove it), and changes them;
 //   3. the slides keep their words: only the notes take the textbook wording;
-//   4. a script of your own, whose words no pair covers, prints no "Tap X:", no "drag", no "the room" and no "the X talk".
+//   4. a script of your own, whose words no pair covers, prints no "Tap X:", no "drag", no "the room" and no "the X talk";
+//   5. the notes state the medicine and never the machine behind the figures (owner, 14 Dec 2026: "Don't mention the model in the notes"): no printed word of any talk says model,
+//      simulation or modeled, the cover and the foot included; the guidelines' validated risk models (ANTICIPATE) are the one model the notes name (src/decks/say/plain.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { userDeck } from '../src/ui/deck/user-deck.ts';
 import { TEXTBOOK, NOT_TEXTBOOK, textbook, textbookDeck } from '../src/decks/say/textbook.ts';
+import { PLAIN, NOT_PLAIN, PLAIN_KEEP } from '../src/decks/say/plain.ts';
 import type { Deck } from '../src/decks/schema.ts';
 
 const IDS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
@@ -21,7 +24,7 @@ const printed = (html: string): string => html.replace(/^[\s\S]*<body>/, '').rep
   .replace(/<\/(?:p|li|h1|h2)>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 
 /** Every word a talk writes that the notes can print. */
-const wordsOf = (d: Deck): string[] => [d.summary, ...d.objectives, ...d.checks.flat(), ...(d.sections ?? []).map(([n]) => n), ...d.slides.flatMap((s) => [
+const wordsOf = (d: Deck): string[] => [d.title, d.summary, ...d.objectives, ...d.checks.flat(), ...(d.sections ?? []).map(([n]) => n), ...d.slides.flatMap((s) => [
   s.kicker, s.title, s.line, s.caveat, s.notes, s.vignette, s.question, s.caseQ, s.interact?.prompt, ...(s.ask ?? []),
 ])].filter((t): t is string => !!t);
 
@@ -45,6 +48,32 @@ test('every textbook pair still matches words a talk has, and changes them', asy
   assert.deepEqual(stale, [], 'a talk was reworded: remove its pair');
   assert.deepEqual(TEXTBOOK.filter(([from, to]) => from === to).map(([f]) => f), []);
   assert.equal(new Set(TEXTBOOK.map(([f]) => f)).size, TEXTBOOK.length, 'each pair once');
+  // (PLAIN's pairs read the words after TEXTBOOK's and after the PLAIN pairs before them, in order)
+  let now = words.map((w) => TEXTBOOK.reduce((t, [from, to]) => t.split(from).join(to), w));
+  const plainStale: string[] = [];
+  for (const [from, to] of PLAIN) {
+    const hits = (t: string): boolean => (typeof from === 'string' ? t.includes(from) : new RegExp(from.source).test(t));
+    if (!now.some(hits)) plainStale.push(String(from).slice(0, 100));
+    now = now.map((t) => (typeof from === 'string' ? t.split(from).join(to) : t.replace(from, to)));
+  }
+  assert.deepEqual(plainStale, [], 'a talk was reworded: remove its plain pair');
+  assert.equal(new Set(PLAIN.map(([f]) => String(f))).size, PLAIN.length, 'each plain pair once');
+});
+
+test('no printed word of any talk names the model or the simulation: the notes state the medicine', async () => {
+  const bad: string[] = [];
+  for (const d of await all()) {
+    for (const line of printed(handoutHTML(d)).split('\n')) {
+      for (const sen of line.split(/(?<=[.?!])\s+/)) {
+        const t = sen.replace(/\s+/g, ' ').trim();
+        const hit = NOT_PLAIN.exec(t.replace(PLAIN_KEEP, ''))?.[0];
+        if (hit) bad.push(`${d.id}: "${hit}" in ${t.slice(0, 160)}`);
+      }
+    }
+  }
+  assert.deepEqual(bad, [], 'say the medicine as fact, or leave out a sentence that only says what the simulation leaves out (src/decks/say/plain.ts)');
+  assert.equal(textbook('In the model a meal causes splanchnic arteriolar vasodilation.'), 'A meal causes splanchnic arteriolar vasodilation.');
+  assert.equal(textbook('The model has no ammonia or brain. Lactulose prevents recurrence.'), 'Lactulose prevents recurrence.');
 });
 
 test('the slides keep their own words: only the notes take the textbook wording', async () => {
@@ -53,7 +82,7 @@ test('the slides keep their own words: only the notes take the textbook wording'
   assert.equal(JSON.stringify(d), before, 'the talk is not changed in place');
   const wall = d.slides.find((s) => s.id === 'wall')!;
   assert.match(wall.notes ?? '', /the card's 100 nm/, 'the Presenter view keeps the speaker\'s words');
-  assert.match(tb.slides.find((s) => s.id === 'wall')!.notes ?? '', /; the model's 100 nm is a round figure/);
+  assert.match(tb.slides.find((s) => s.id === 'wall')!.notes ?? '', /; the drawn 100 nm is a round figure/);
   assert.doesNotMatch(printed(handoutHTML(d)), /the card's 100 nm/);
 });
 
