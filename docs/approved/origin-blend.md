@@ -1,6 +1,8 @@
 # Blood origin blend: the streams melt (option I, ruled 4 Dec 2026)
 
 Status: **approved by Mohammad, 4 Dec 2026, 12:19 PM ET: "G+H is good let's do it"** (the mock called it option I: G narrow soft edges and a floor, H neighbours blended round the hue circle).
+
+**Changed 14 Dec 2026 (design lead's ruling; Mohammad made the design lead the decider on design):** part H is withdrawn. Blending round the hue circle made the border between orange and violet pass through yellow, green, cyan and blue: rainbow stripes on every mixed vessel (Mohammad's capture of the portal circulation, 14 Dec). Neighbours now mix in a straight line in OKLab, so a border between two streams shows only those two colours. The soft edge (0.09) and the floor (0.12) stay. Pinned by `tests/stream-melt-everywhere.test.ts` (the linked shader text takes no hue angle; every border lies on the OKLab line between its two colours, shader port and lobule alike).
 Reference picture: `docs/approved/origin-blend-before-after.png` (real lobule mesh and the app's own vertex colours, flat colour, no cel tone or ink; 4x). Mocks: `/mnt/project-files/mocks/2026-12-04-origin-blend/`.
 
 ## The complaint
@@ -10,7 +12,7 @@ Reference picture: `docs/approved/origin-blend-before-after.png` (real lobule me
 `pickStream` (`src/scene/lobule/ink.ts`) picked ONE whole stream per vertex. Two neighbouring vertices of different streams made the GPU blend unrelated colours across the triangle between them: the rainbow wedge on the disc, the speckle at junctions. It is the one pick every lobule vessel, junction skin and the sinusoid's red cells (`inkAcross`) read.
 
 ## Traits (what is built)
-- Streams melt across a vessel: each stream's coverage under a gaussian of `STREAM_SOFT_EDGE` 0.09 of the width; neighbours are blended along the hue circle (OKLCh), so orange to violet keeps its colour and teal is not a grey in between.
+- Streams melt across a vessel: each stream's coverage under a gaussian of `STREAM_SOFT_EDGE` 0.09 of the width; neighbours are blended in a straight line in OKLab, never round the hue circle (changed 14 Dec 2026, below).
 - A stream that is there is never narrower than `STREAM_FLOOR` 0.12 of the width (the widest gives the width).
 - A lone stream is its own colour exactly. A stream that is not in the vessel never colours it (the outer streams that are present reach past the walls).
 - The five origin colours themselves are unchanged. No glow, outer edge crisp, no new tone step. First pass melts the same way.
