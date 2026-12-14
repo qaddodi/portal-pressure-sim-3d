@@ -691,7 +691,8 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   const cell = (svg: string, i: number): string => `<div class="fig-pic gp${stacked ? ' mon' : ''}">${uniquePanel(svg, i)}${stacked ? stacked[i] : ''}<b class="gp-no">${panelLetter(i)}</b></div>`;
   const pics = panels.slice(0, n).map(cell).join('');
   const same = lenses.length < 2, lg = last
-    ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? blockLens : null, key: same ? keyOf(blockLens) : null, names: namesOf(panels[0]!) }) : null;
+    ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? blockLens : null, key: same ? keyOf(blockLens) : null, names: namesOf(panels[0]!),
+        tool: last.tool?.kind ?? null }) : null;
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a procedure's steps carry their monitor under each panel: the caption says so once)
   const all = ' Under each panel, the pressure recording at that step.';
@@ -722,7 +723,7 @@ function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefin
   // (a block with several figures prints them as one group: timeline moments, a slider's steps, a control's states)
   const panels = panelsOf(figures, b.parts[0]!.id);
   if (panels.length >= 2) return groupHTML(panels, no, last, monitors);
-  const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg) });
+  const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null });
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a timeline whose day 0 looked like its days done printed once: its legend says so, figures/pair-alike.ts)
   const note = noteOfSvg(svg), said = note ? ` ${esc(note)}` : '';

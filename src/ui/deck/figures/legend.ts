@@ -81,6 +81,8 @@ export interface LegendIn {
   key: KeyModel | null;
   /** the names the figure carries (namesOf) */
   names: readonly string[];
+  /** the kind of the slide's instrument, when the picture is of what the instrument does (the FibroScan's probe on the right lobe) */
+  tool?: string | null;
 }
 export interface Legend { title: string; sentence: string }
 
@@ -93,6 +95,9 @@ export function legendOf(i: LegendIn): Legend {
     const shown = i.names.slice(0, 3), cap = (t: string): string => t[0]!.toUpperCase() + t.slice(1);
     v = { title: cap(list(shown.slice(0, 2))), seen: `${cap(list(shown))}, shown close up` };
   }
+  // (a slide that measures stiffness draws the probe and its shear wave: the legend says that, not the portal veins in the abdomen; audit item 6d, 14 Dec 2026)
+  if (v === VIEW.body && i.tool === 'fibroscan')
+    v = { title: 'Transient elastography', seen: 'The FibroScan probe over the liver and the shear wave it sends in, seen from the front' };
   const title = k ? `${v.title}, ${k.name.toLowerCase().replace(/, not ammonia$/, '')}` : v.title;
   let colour = '';
   if (k) {
