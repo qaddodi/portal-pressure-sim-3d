@@ -49,10 +49,14 @@ export interface NotesRun {
   command: string;
   seed: string;
   devices: Device[];
+  /** every talk the command named, in order (the ones the run never reached are the ones neither made nor failed) */
+  asked: string[];
   talks: TalkRec[];
   /** talks that gave no pages, with why */
   failed: Record<string, string>;
   stopped: boolean;
+  /** why a run ended early, in words (empty when it did not) */
+  stopWhy: string;
   notes: string[];
   contact: Partial<Record<Device, string[]>>;
   seconds: number;
@@ -61,6 +65,9 @@ export interface NotesRun {
 export const SCHEMA = 'notes-pages/1';
 const p2 = (n: number): string => String(n).padStart(2, '0');
 const plural = (n: number, w: string): string => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+/** The talks the command named that the run neither made nor failed: it ended before them. */
+export const notReached = (r: NotesRun): string[] => r.asked.filter((id) => !r.talks.some((t) => t.id === id) && !(id in r.failed));
 
 /** The zip's name: the build and the time, as the audit's other zips are. */
 export const notesZipName = (build: string, at: Date): string =>
@@ -76,7 +83,11 @@ const pagesOf = (r: NotesRun): { t: TalkRec; d: Device; rec: DeviceRec; p: PageR
 export function manifestJson(r: NotesRun): string {
   const pages = pagesOf(r);
   return `${JSON.stringify({
-    schema: SCHEMA, build: r.build, madeAt: r.at, taken: { command: r.command, seed: r.seed, devices: r.devices, stopped: r.stopped },
+    schema: SCHEMA, build: r.build, madeAt: r.at,
+    taken: {
+      command: r.command, seed: r.seed, devices: r.devices, asked: r.asked, made: r.talks.map((t) => t.id), failed: Object.keys(r.failed),
+      notReached: notReached(r), stopped: r.stopped, stopWhy: r.stopWhy,
+    },
     device: r.userAgent, seconds: Math.round(r.seconds),
     counts: {
       talks: r.talks.length, failedTalks: Object.keys(r.failed).length, pages: pages.length,
@@ -118,7 +129,9 @@ export function readmeFirst(r: NotesRun): string {
   const l: string[] = [
     '# Printed lecture notes: pages to review', '',
     `Build ${r.build}, made ${r.at}${r.stopped ? ' (stopped early: only what was finished is here)' : ''}.`,
-    `Taken: \`${r.command}\` (seed ${r.seed}).`, '',
+    `Taken: \`${r.command}\` (seed ${r.seed}).`,
+    `Asked for ${plural(r.asked.length, 'talk')} (${r.asked.join(', ')}): ${r.talks.length} made${Object.keys(r.failed).length ? `, ${Object.keys(r.failed).length} failed (below)` : ''}`
+      + `${notReached(r).length ? `, ${notReached(r).length} NOT REACHED (${notReached(r).join(', ')}): the run ended early because ${r.stopWhy || 'it was stopped'}` : ''}.`, '',
     `${plural(shot, 'page picture')} from ${plural(r.talks.length, 'talk')}${Object.keys(r.failed).length ? `; ${plural(Object.keys(r.failed).length, 'talk')} gave none (below)` : ''}.`, '',
     '## What these are', '',
     'The pages of the app\'s printed Lecture notes (Print notes), laid out by the app\'s own notes engine on this device with the real 3D figures drawn by the app, one JPEG a page. '
