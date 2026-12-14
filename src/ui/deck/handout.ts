@@ -248,6 +248,8 @@ const SHEETS = `
 .paged .sheet-foot { flex-wrap: wrap; row-gap: .8mm; }
 /* (the colophon: what the numbers and figures are, in a line of its own over a hairline, as a book's last page closes, in a size that reads: 7 pt) */
 .paged .sheet-foot .colophon { flex-basis: 100%; margin-bottom: 1.2mm; padding-top: 2mm; border-top: .5pt solid var(--rule); white-space: normal; font-size: ${TYPE.fine}; line-height: ${LEAD.fine}; }
+/* (and set at the end of the last column when a sheet that held only the end of the review is taken back onto the one before it: notes-end.ts pullBack) */
+.full.paged .col > .colophon { margin: 4mm 0 0; padding-top: 2mm; border-top: .5pt solid var(--rule); font-size: ${TYPE.fine}; line-height: ${LEAD.fine}; color: var(--ink-3); }
 /* the folio as a magazine's: the page's number in ink, then the talk's title, at the outer corner (the left on an odd page, as the samples' spread opens, the right on an even one), the copyright
    line quiet at the other */
 .paged .sheet-foot .n { font-size: ${TYPE.fine}; font-weight: 500; letter-spacing: .04em; font-variant-numeric: lining-nums tabular-nums; color: var(--ink-3); }

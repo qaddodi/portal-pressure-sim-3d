@@ -186,6 +186,11 @@ export function figureOf(sec: HTMLElement): FigureRead | null {
   return { fig, rows, left: parseWrapAttr(svg?.getAttribute('data-wrap-l')), aspect, own, key, cap: chars > 0 ? { chars, row } : null, again: svg?.getAttribute('data-again') != null, group: false };
 }
 
+/** The width a strip is laid out at, px (about twice a column's): a tracing whose card keeps its height when it is wider (a beat-by-beat record, a pressure profile, a reading, a flow
+ *  bar) is drawn again at this width, and the page may set it across both columns under its words, as a textbook sets a tracing (notes-pages.ts stripOf; Day 4, 14 Dec: a short section
+ *  left its tracing alone in one column beside blank paper). Its words print at the size they print at in a column: 880 px across 186 mm is a column's 420 px across 89. */
+export const STRIP_W = 880;
+
 /** The fewest empty rows of a figure's outline, top or foot, that are cut off it (trimEmpty). */
 export const TRIM_ROWS = 3;
 /**

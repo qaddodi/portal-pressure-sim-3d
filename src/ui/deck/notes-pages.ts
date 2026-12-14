@@ -20,7 +20,7 @@ import { finishSheets } from './notes-end.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
   captionMm, figWMax, figShare, fill, plateEls, plateOf, roomOf, sentencesOf,
-  storyOf, type Plate, type Story,
+  storyOf, STRIP_W, type Plate, type Story,
 } from './notes-wrap.ts';
 
 export type Paper = 'letter' | 'a4';
@@ -288,6 +288,8 @@ export interface Try {
   snug?: boolean;
   /** the figure brought to the largest size its sheet allows between `sizes`' steps (tryPlate), rather than the step under it */
   grow?: boolean;
+  /** a chart that carries itself drawn as a strip (notes-charts.ts STRIP_W) is set across both columns under its words, rather than alone in a column (stripOf) */
+  strip?: boolean;
 }
 /** The versions of each sheet that are laid and judged, in order; the first that leaves the sheet near full is kept at once. */
 export const TRIES: readonly Try[] = [
@@ -297,7 +299,31 @@ export const TRIES: readonly Try[] = [
   { scale: 1.16, spill: true, snug: false }, { scale: 1, spill: true, snug: false },
   // (and grown between the steps to fill the sheet's foot, Day 2, 14 Dec)
   { scale: 1, spill: true, grow: true }, { scale: 1, spill: true, snug: false, grow: true },
+  // (a tracing across the page, under its words, where alone in a column it left paper beside it: a textbook's strip (Day 4, 14 Dec))
+  { scale: 1, spill: true, strip: true }, { scale: 1, spill: false, strip: true },
 ];
+/** How many units ahead a sheet looks for a chart a strip version could lay (Try.strip). */
+const STRIP_LOOK = 16;
+/** A chart's own figure in a unit: the unit itself, or the one figure it holds. */
+const picOf = (u: Unit): HTMLElement | null => (u.story ? null : u.el.matches('figure.pic') ? u.el
+  : u.el.children.length === 1 && (u.el.firstElementChild as HTMLElement).matches('figure.pic') ? u.el.firstElementChild as HTMLElement : null);
+/** Whether a unit is a chart that carries a strip of itself (`data-strip`, notes-charts.ts). */
+const strippable = (u: Unit): boolean => {
+  const f = picOf(u);
+  return !!f && !f.classList.contains('wide') && !!f.querySelector?.('svg[data-strip]');
+};
+/** A copy of a chart unit with its picture swapped for the strip it carries, marked wide, so wideStep sets it across both columns at the strip's own width (the page's measure). */
+function stripOf(u: Unit, doc: Document): Unit | null {
+  if (!strippable(u)) return null;
+  const el = u.el.cloneNode(true) as HTMLElement, f = picOf({ ...u, el })!, svg = f.querySelector('svg[data-strip]')!, tmp = doc.createElement('div');
+  tmp.innerHTML = svg.getAttribute('data-strip') ?? '';
+  const wide = tmp.firstElementChild;
+  if (!wide || wide.tagName.toLowerCase() !== 'svg') return null;
+  svg.replaceWith(wide);
+  f.classList.add('wide');
+  f.style.setProperty('--wide', String(STRIP_W));
+  return { ...u, el };
+}
 /** When the last sheet fills less than TAIL_FILL of its page, one of the last TAIL_CANDS sheets with a plate is laid again in the tighter versions of TAIL_TRIES (run). */
 export const TAIL_FILL = 0.3, TAIL_CANDS = 2;
 export const TAIL_TRIES: readonly Try[] = [{ scale: 0.86, spill: true }, { scale: 0.74, spill: true }, { scale: 0.62, spill: true }];
@@ -868,6 +894,12 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         queue.splice(0, 1, ...(r ?? u.fallback!));
         continue;
       }
+      const st = t.strip ? stripOf(u, doc) : null;
+      if (st) {
+        const w = wideStep(st);
+        if (w === 'ok') { queue.shift(); continue; }
+        if (w === 'end') break;
+      }
       if (wideOf(u)) {
         const w = wideStep(u);
         if (w === 'ok') { queue.shift(); continue; }
@@ -925,6 +957,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           const aimsBefore = aimsOut, platesBefore = plates, fixed = replay[guard];
           let best: { t: Try; score: number } | null = null, got: { rest: Unit[]; marks?: SheetMarks } | null = null, onPage = false;
           for (const t of fixed ? [fixed] : guard === 0 ? tries : TRIES) {
+            // (the strip versions only where a chart that carries a strip is near: elsewhere they lay the sheet as the version before them did)
+            if (t.strip && !fixed && !q.slice(0, STRIP_LOOK).some(strippable)) continue;
             aimsOut = aimsBefore;
             const r = laySheet(q, t);
             // (a version that places nothing is never kept while another places something)
