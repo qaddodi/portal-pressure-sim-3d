@@ -30,6 +30,7 @@ import { sameAs, sameKey, stampState } from './states.ts';
 import { stampStep } from './proc-steps.ts';
 import { foldAlike, keepsFor } from './pair-alike.ts';
 import type { ChoiceRef } from '../../debug/audit/capture-fast-plan.ts';
+import { scopeSlidesOf, takeScopes } from './instruments.ts';
 
 /** The longest the page may take to draw its first figure before the host is called unavailable (then the old walk draws the notes' figures), ms of real time. */
 const READY_MS = 30000;
@@ -80,9 +81,11 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
       : { kind: s.kind, title: s.kind, beats: 1 })),
   }];
   const stopOf = (slide: string): number => stops.findIndex((s) => s.kind === 'slide' && s.slide.id === slide);
-  const pick = new Set(asks.map((a) => `${deck.id}:${stopOf(a.slide)}`));
+  // (the slides whose scope prints too, instruments.ts: their state is set as a figure's is, after the figures)
+  const scopes = scopeSlidesOf(deck);
+  const pick = new Set([...asks.map((a) => a.slide), ...scopes.map((x) => x.slide)].map((id) => `${deck.id}:${stopOf(id)}`));
   const items = plan.planFast(fast, pick, () => 'notes');
-  const picked = new Set(asks.map((a) => `${deck.id}/${a.slide}`));
+  const picked = new Set([...asks.map((a) => a.slide), ...scopes.map((x) => x.slide)].map((id) => `${deck.id}/${id}`));
   const shown = new Map<string, Map<string, string>>();
 
   // (the host of this page: the live view is never drawn, each picture's one draw is the figure's own; a slide lands at once, its layout solved once)
@@ -187,6 +190,8 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
       if (restOf.has(a.of) && out) { out = await foldAlike(asks, i, out, kept, on.took); if (out?.startsWith('<svg') && !out.startsWith('<svg data-same')) kept.set(i, out); }
       on.took(i, out);
     }
+    // (the instruments' pictures, at their slides' states; a failure here never costs a figure: instruments.ts)
+    if (!on.stopped() && on.extra) await takeScopes({ api, plan, items, scopes, extra: on.extra, stopped: on.stopped, real: waitReal, limit: FIGURE_MS });
   } finally {
     notesCamera.wholeRoute = false;
     notesNames.on = false;

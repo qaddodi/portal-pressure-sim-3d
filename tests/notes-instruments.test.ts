@@ -90,3 +90,33 @@ test('a Doppler that records no flow prints no box; the slide\'s words say so in
   assert.equal((charts.get('bc') ?? []).length, 0, 'no black box for the shut hepatic vein');
   assert.match(nc.noFlowLines('ascites').get('bc') ?? '', /^No flow is recorded on Doppler in the .+\.$/);
 });
+
+test('the scope\'s caption says the view and what it shows in a textbook\'s words, never a measurement', async () => {
+  const { scopeCaption, scopeInput } = await server.ssrLoadModule('/src/ui/tests/endo/print.ts') as typeof import('../src/ui/tests/endo/print.ts');
+  assert.equal(scopeCaption({ present: true, grade: 'Large', redOn: true, bands: 0 }), 'Endoscopic view of the distal esophagus: large varices, with red wale marks.');
+  assert.equal(scopeCaption({ present: true, grade: 'Small', redOn: false, bands: 0 }), 'Endoscopic view of the distal esophagus: small varices, without red wale marks.');
+  assert.equal(scopeCaption({ present: false, grade: 'None', redOn: false, bands: 0 }), 'Endoscopic view of the distal esophagus: no varices.');
+  assert.match(scopeCaption({ present: false, grade: 'None', redOn: false, bands: 4 }), /varices flattened by banding; 4 bands are in place\.$/);
+  assert.equal(scopeInput(null, null, { air: 0, red: null, readings: false }), null, 'no model frame: nothing to draw');
+});
+
+test('the instruments drawn with the figures are laid with their slide\'s charts and leave the figures as they were', async () => {
+  const { withInstruments } = await server.ssrLoadModule('/src/ui/deck/figures/instrument-merge.ts') as typeof import('../src/ui/deck/figures/instrument-merge.ts');
+  const { isFigureMsg } = await server.ssrLoadModule('/src/ui/deck/figures/protocol.ts') as typeof import('../src/ui/deck/figures/protocol.ts');
+  const figs = new Map([['a', '<svg>A</svg>'], ['scope:b', '<svg>S</svg>']]), charts = new Map([['c', ['<svg>C</svg>']]]);
+  const r = withInstruments(charts, figs);
+  assert.deepEqual([...(r.figures ?? [])], [['a', '<svg>A</svg>']]);
+  assert.deepEqual(r.charts?.get('b'), ['<svg>S</svg>']);
+  assert.deepEqual(r.charts?.get('c'), ['<svg>C</svg>'], 'the slide charts stay');
+  assert.equal(withInstruments(charts, new Map([['a', '<svg>A</svg>']])).figures?.get('a'), '<svg>A</svg>', 'no instrument: untouched');
+  assert.ok(isFigureMsg({ nf: 'extra', key: 'scope:b', svg: '<svg>S</svg>' }));
+  assert.ok(!isFigureMsg({ nf: 'extra', key: 'b', svg: '<svg>S</svg>' }), 'only an instrument key');
+});
+
+test('every scope slide of the talks is found by its card, with its own options', async () => {
+  const reg = await server.ssrLoadModule('/src/decks/registry.ts');
+  const { scopeSlidesOf } = await server.ssrLoadModule('/src/ui/deck/figures/instruments.ts') as typeof import('../src/ui/deck/figures/instruments.ts');
+  const eso = scopeSlidesOf(await reg.loadBuiltin('endoscopy'));
+  assert.ok(eso.length >= 5, `the endoscopy talk's scope slides are found (${eso.length})`);
+  assert.ok(eso.every((x) => x.tool.kind === 'scope'));
+});

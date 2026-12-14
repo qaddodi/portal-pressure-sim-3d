@@ -42,6 +42,7 @@ import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from 
 import { fileSlug } from '../text/slug.ts';
 import { ownFigure } from './figures/states.ts';
 import { noteOfSvg } from './figures/pair-alike.ts';
+import { withInstruments } from './figures/instrument-merge.ts';
 import { withoutBlankFigures, withoutFlatReadings } from './figures/fit.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
 import { SWATCH_WORDS, legendOf, namesOf } from './figures/legend.ts';
@@ -918,7 +919,9 @@ export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window |
   const charts = nc ? await nc.deckCharts(d).catch(() => undefined) : undefined;
   // (a talk whose chart numbers are not in yet: not made with a chart gone and its words standing, "The graph follows…"; the notes say the numbers did not come)
   if (charts && nc?.chartsLacking(d.id)) { shut(w); throw new NotesError('numbers'); }
-  const html = handoutHTML(d, fps, new URL('./', location.href).href, charts, figures, charts ? nc?.noFlowLines(d.id) : undefined);
+  // (the instruments drawn with the figures, the scope, are laid with their slides' charts: figures/instrument-merge.ts)
+  const laid = withInstruments(charts, figures);
+  const html = handoutHTML(d, fps, new URL('./', location.href).href, laid.charts, laid.figures, charts ? nc?.noFlowLines(d.id) : undefined);
   if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); wirePage(w, back); }
   else download(`${slug(d.title)}-lecture-notes.html`, await laidOut(html), 'text/html');
 }

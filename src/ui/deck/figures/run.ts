@@ -39,6 +39,8 @@ export interface WalkHooks {
   at(i: number): void;
   /** figure `i` is drawn (its SVG), or could not be (null) */
   took(i: number, svg: string | null): void;
+  /** an instrument's picture of a slide, drawn at the slide's state (protocol.ts INSTRUMENT_PREFIX); optional: the old walk draws none */
+  extra?(key: string, svg: string): void;
   /** Cancel was tapped: draw no more */
   stopped(): boolean;
 }
@@ -143,7 +145,7 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
       bar(LAID_SHARE);
       fade(cancel, false, 'x');
       closed = true;
-      if (dk && !stopped && asks.length && figures.size === asks.length) env.keep?.(dk.id, figures);
+      if (dk && !stopped && asks.length && asks.every((a) => figures.has(a.block))) env.keep?.(dk.id, figures);
       open(stopped ? new Map() : figures);
       return;
     }
@@ -152,7 +154,7 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
     say.textContent = words;
     title.textContent = FIG_WORDS.ready;
     fade(cancel, false, 'x'); fade(go, true, 'x');
-    if (dk && !dk.mine && asks.length && figures.size === asks.length) env.keep?.(dk.id, figures);
+    if (dk && !dk.mine && asks.length && asks.every((a) => figures.has(a.block))) env.keep?.(dk.id, figures);
   };
   let dk: Deck | null = null;
 
@@ -170,6 +172,7 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
   const hooks: WalkHooks = {
     at: (i) => { say.textContent = FIG_WORDS.progress(i + 1, asks.length); bar(shareAt(i, asks.length)); },
     took: (i, svg) => { bar(shareAt(i + 1, asks.length)); if (svg == null) return; figures.set(asks[i]!.block, svg); drawn++; },
+    extra: (key, svg) => { figures.set(key, svg); },
     stopped: () => stopped,
   };
   void deck.then((got) => {

@@ -10,7 +10,7 @@ import type { Deck } from '../../../decks/schema.ts';
 import { loadDeck } from '../deck-of.ts';
 import { W } from '../words.ts';
 import { drawFigures, type Run, type Walk } from './run.ts';
-import { isFigureMsg, type FigureMsg } from './protocol.ts';
+import { isFigureMsg, isInstrumentKey, type FigureMsg } from './protocol.ts';
 import { readKept, keepFigures } from './keep.ts';
 import { readMine } from '../script-library.ts';
 
@@ -43,6 +43,7 @@ export function frameWalk(frame: HTMLIFrameElement, win: Pick<Window, 'addEventL
       if (m.nf === 'hello') { again(); send({ nf: 'start', deck: deck.id, ratio }); }
       else if (m.nf === 'at') { again(); on.at(m.i); }
       else if (m.nf === 'shot' || m.nf === 'miss') { again(); on.took(m.i, m.nf === 'shot' ? m.svg : null); }
+      else if (m.nf === 'extra') { again(); on.extra?.(m.key, m.svg); }
       else if (m.nf === 'done') end();
       else if (m.nf === 'failed') end(new Error(m.why));
     };
@@ -87,6 +88,7 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
     const kept = await readKept(d.id, mine).catch((): null => null);
     if (kept && asks.every((a) => kept.has(a.block))) {
       asks.forEach((a, i) => { on.at(i); on.took(i, kept.get(a.block) ?? null); });
+      for (const [k, v] of kept) if (isInstrumentKey(k)) on.extra?.(k, v);
       return;
     }
     frame = makeFrame();
