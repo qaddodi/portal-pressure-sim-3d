@@ -6,7 +6,7 @@ import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
 import { scaleFrame, type Frame, type Shape } from '../scene.ts';
 import {
-  helpersAt, PILL_H, PILL_PAD, ROLE, TOKEN, chipsOf, drawCard, edgesOf, flat, flow, paperWidthOf, litOf, outcomeOf, pathLayout, pathWords, readParas, headOnlyOn, readingFor,
+  helpersAt, isCardKind, PATHS, PILL_H, PILL_PAD, ROLE, TOKEN, chipsOf, drawCard, edgesOf, flat, flow, paperWidthOf, litOf, outcomeOf, pathLayout, pathWords, readParas, headOnlyOn, readingFor,
   type PathLayout, type PathOpts,
 } from './model.ts';
 
@@ -31,7 +31,9 @@ export function pathFrame(spec: PathSpec, c: ChartCtx): Frame {
   // (on paper the algorithm is whole, never the small map: laid out as wide as its whole chart needs, then drawn at the print width; the page has no room or phone to answer to)
   if (spec.opts?.paper) {
     const need = paperWidthOf(spec.of), o = { tiled: spec.opts.tiled, whole: true, bare: true };
-    return need > c.w ? scaleFrame(pathFrame({ ...spec, opts: o }, { ...c, w: need }), c.w / need) : pathFrame({ ...spec, opts: o }, c);
+    // (a stages card stands level on paper: a table's header row, not the screen's staircase)
+    const level = { ...spec, patient: isCardKind((PATHS as any)[spec.of]?.kind) ? { ...spec.patient, flat: true } : spec.patient, opts: o };
+    return need > c.w ? scaleFrame(pathFrame(level, { ...c, w: need }), c.w / need) : pathFrame(level, c);
   }
   // (the flowchart's words are 12 px at the least ON THE SCREEN: under the card's fit zoom they would shrink with it, so the chart is laid out at the screen's own width and scaled back up by 1 / fit)
   if (c.fit && c.fit > 0 && c.fit < 0.99) { const o = spec.opts; return scaleFrame(pathFrame(o?.room ? { ...spec, opts: { ...o, room: o.room * c.fit, ...(o.formRoom ? { formRoom: o.formRoom * c.fit } : {}) } } : spec, { ...c, w: c.w * c.fit, fit: 1 }), 1 / c.fit); }
