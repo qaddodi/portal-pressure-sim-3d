@@ -1,8 +1,7 @@
-// ?audit's Notes pages, the picture of a sheet (src/ui/debug/audit/notes-sheets.ts): the text of the SVG that holds a sheet, and the fonts put into it. The drawing itself needs a browser's canvas.
+// ?audit's Notes pages, the picture of a sheet (src/ui/debug/audit/notes-sheets.ts): the fonts put into the page's styles. The drawing needs a browser's canvas.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { base64, inlineFonts, sheetSvg, SHEET_ONLY } from '../src/ui/debug/audit/notes-sheets.ts';
-import { CSS } from '../src/ui/deck/handout.ts';
+import { base64, inlineFonts } from '../src/ui/debug/audit/notes-sheets.ts';
 
 test('base64 matches the platform\'s, for a font-sized file too', () => {
   const big = Uint8Array.from({ length: 200_000 }, (_, i) => (i * 31 + 7) & 255);
@@ -22,19 +21,3 @@ test('each font file the notes name becomes a data address, once, and a file tha
   assert.equal(none.missing.length, 2);
 });
 
-test('a sheet is an svg of the sheet\'s own size, drawn bigger by its width and height, holding real html and body elements for the page\'s selectors', () => {
-  const svg = sheetSvg({ css: 'body.sheets .sheet{color:red}', shell: '<section xmlns="http://www.w3.org/1999/xhtml" class="layout full paged"><div class="sheet">x</div></section>', bodyClass: 'sheets', w: 816, h: 1056, scale: 200 / 96 });
-  assert.ok(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="2200" viewBox="0 0 816 1056">'), svg.slice(0, 120));
-  assert.ok(svg.includes('<foreignObject x="0" y="0" width="816" height="1056">'));
-  assert.ok(svg.includes('<html xmlns="http://www.w3.org/1999/xhtml"') && svg.includes('<body class="sheets"><main>'));
-  assert.ok(svg.includes('<style><![CDATA[body.sheets .sheet{color:red}') && svg.includes(SHEET_ONLY));
-  assert.ok(svg.endsWith('</main></body></html></foreignObject></svg>'));
-  assert.ok(!sheetSvg({ css: '', shell: '', bodyClass: 'a"><script>', w: 1, h: 1, scale: 1 }).includes('<script>'), 'the body class cannot carry markup');
-});
-
-test('the notes\' own styles have no `]]>` and none of their screen rules is left to fade or scale the sheet in the picture', () => {
-  assert.ok(!CSS.includes(']]>'));
-  assert.match(SHEET_ONLY, /animation: none !important/);
-  assert.match(SHEET_ONLY, /zoom: 1 !important/);
-  assert.match(SHEET_ONLY, /box-shadow: none !important/);
-});

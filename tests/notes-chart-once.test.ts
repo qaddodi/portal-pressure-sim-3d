@@ -17,7 +17,7 @@ test('a chart of the same name that the next slide of a block draws again prints
     [b, [svg('Ascites and varix over 1460 days: ascites 3.1 L to 3.1 L'), svg('Other chart: 1 to 2', ' data-name="Second case"')]],
   ]);
   const html = handoutHTML(d, [], '', charts);
-  assert.equal(count(html, 'Ascites and varix over 1460 days'), 1, 'the course prints once');
+  assert.equal(count(html, 'aria-label="Ascites and varix over 1460 days'), 1, 'the course prints once');
   assert.ok(html.includes('0.0 L to 3.1 L'), 'the first part\'s copy is the one that prints');
   assert.equal(count(html, 'aria-label="Other chart: 1 to 2"'), 2, 'a chart of another name prints, and its copy for another case prints too');
   assert.equal(count(html, 'data-name="Second case"'), 1, 'the case is named');

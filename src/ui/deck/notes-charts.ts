@@ -24,6 +24,7 @@ import { STRIP_W } from './notes-wrap.ts';
 import { isExaggerated } from '../../decks/exaggerated.ts';
 import { planOfSlide, stepClocks, stepPlanOf, stepsKey } from './figures/proc-steps.ts';
 import type { PrintStep } from '../charts/print-step.ts';
+import { emptyMap } from './figures/pair-alike.ts';
 
 /** The width a printed chart is laid out at, px. The card's words keep the sizes the card gives them (12 to 13.6 px, its type floor), and the picture is set to its column: laid out at 420 px a
  *  chart's smallest word prints at 7 pt in the narrowest column (87 mm), a journal figure's labels, where laid out at the 330 px of a side card on a Mac they printed at 9 pt, as large as the body. */
@@ -91,6 +92,11 @@ export function instrumentCaption(kind: string, label: string, head = '', who: {
     }
     return `${what} stiffness by transient elastography (kPa), read against the Baveno VIII rule of five.`;
   }
+  // (a forest plot: what each row is, never the first trial's name, which the picture's own sentence opens with)
+  if (kind === 'forest') {
+    return 'Treatment effect in each trial on its own adverse outcome, as a ratio with its 95% confidence interval. '
+      + 'The vertical line marks a ratio of 1, no difference between the arms.';
+  }
   return '';
 }
 const withCaption = (svg: string, c: string): string => (c ? svg.replace(/^<svg /, `<svg data-caption="${c.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" `) : svg);
@@ -106,7 +112,9 @@ export const noFlowLines = (deckId: string): ReadonlyMap<string, string> => noFl
 export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, step?: PrintStep): string[] {
   // (a slide the deck calls a deliberate exaggeration prints no chart: its readings are past the real ones)
   if (isExaggerated(slide)) return [];
-  const i = deck.slides.findIndex((s) => s.id === slide.id), cs = copiedOf(deck.id)?.slides[i] as { tool?: { kind?: unknown; range?: unknown } } | undefined;
+  const i = deck.slides.findIndex((s) => s.id === slide.id), cs = copiedOf(deck.id)?.slides[i] as
+    { tool?: { kind?: unknown; range?: unknown; of?: unknown; own?: unknown }; interact?: unknown } | undefined;
+  if (emptyMap(cs?.tool, !!cs?.interact)) return [];
   if (playsLive(cs?.tool) || (isRecorded(cs?.tool) && !hasRecording(deck.id, slide.id, cs?.tool))) return [];
   // (a Doppler that records no flow prints no box: the slide's words carry one sentence that says so; one with no samples at all prints nothing and claims nothing)
   const rec = cs?.tool?.kind === 'doppler' ? notesOf(deck.id)?.doppler[slide.id] : undefined;
@@ -140,6 +148,7 @@ export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, s
   function finish(svg: string): string {
     if (kind === 'hvpg' || kind === 'reading') return withCaption(onThePage(svg), instrumentCaption(kind, labelOf(svg), headOf(svg)));
     if (kind === 'fibroscan') return withCaption(svg, instrumentCaption(kind, labelOf(svg), svg.includes('<image') ? 'map' : '', whoseMap(slide, zone)));
+    if (kind === 'forest') return withCaption(svg, instrumentCaption(kind, labelOf(svg)));
     return svg;
   }
 }

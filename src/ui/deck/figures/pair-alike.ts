@@ -40,6 +40,11 @@ export const chartsAscites = (deckId: string, slideId: string): boolean => {
   return Array.isArray(lines) && lines.includes('asc');
 };
 
+/** A SAAG map of a question slide that names no case: the plane with its axes and no point (first-tap p2, audit item 6b: the printed figure was an empty map, and a map of the answer would
+ *  give it away). It prints nothing; the later slides, each with its fluid's point, carry the map. */
+export const emptyMap = (tool: { kind?: unknown; of?: unknown; own?: unknown } | null | undefined, asks: boolean): boolean =>
+  asks && tool?.kind === 'saag' && !tool.of && !tool.own;
+
 const lower = (s: string): string => lcFirst(s);
 /** What the legend says of a pair that looks alike: "The drawing looks the same from day 0 (diagnosis) to 2 months later." The words of the two panels' own captions. */
 export function noteOf(start: string, end: string): string {

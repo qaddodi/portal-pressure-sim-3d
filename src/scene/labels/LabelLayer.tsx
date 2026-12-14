@@ -195,7 +195,7 @@ export function LabelLayer() {
         const refStation = !cmp.snap && cel.lens.refIsHealthy ? (id: string) => refStationP(ref, id) : null;
         return readings.read(node, P, {
           f: f as never, healthy: ref ? { Q: ref.Q } : null, refP: cel.lens.sinceReference, refStation, lens, key: useLabels.getState().key,
-          cmp: !!cmp.snap, presenting: flags.presenting, selected: flags.selected, lit: flags.lit,
+          cmp: !!cmp.snap, before: !cel.lens.refIsHealthy, presenting: flags.presenting, selected: flags.selected, lit: flags.lit,
           veinShown: (edge) => { const v = NETWORK_BY_ID.get(edge); return !!v && v.tone !== 'artery' && deps.drawn!(v as never); }, params: shownParams(),
         });
       },

@@ -635,8 +635,8 @@ export const LEARNER = {
 const forSpeaker = (t: string): boolean => /\bNext\b/.test(t) || /^Press\b/.test(t);
 const forLearner = (t: string): string => t.split(/(?<=[.?!])\s+/).filter((x) => !forSpeaker(x)).join(' ');
 
-/** What the foot says when the notes carry figures. */
-const FIGS_FOOT = 'The figures were drawn at the same time.';
+/** What the foot says of the patients' values and the figures: a textbook's plain statement, never a log of when the pages were made (reviewer, 14 Dec 2026: "reads like an export log"). */
+const ILLUSTRATIVE = 'Patient values and figures are illustrative.';
 
 /** A figure's lens key, under its legend: the lens's own colours (scene/labels/key.ts keyModel, the Light look the figure is drawn in) with their end numbers, small. What the colours count is
  *  said in the legend above it (figures/legend.ts), so colour always comes with words on paper. */
@@ -859,7 +859,7 @@ ${later.length ? `<section class="check later"><p class="lbl">${LEARNER.laterKic
   later.map(([b, x], i) => `<li data-n="${i + 1}"><p class="from">Section ${numText(b)}</p>${askHTML(x)}</li>`).join('')}</ol></section>` : ''}
 ${checks.length ? `<section class="check"><p class="lbl">${LEARNER.check}</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
   checks.map(([q, a], i) => `<li data-n="${i + 1}"><p class="q">${esc(checkText(q, q))}</p><p class="a">${esc(checkText(a, q))}</p></li>`).join('')}</ol></section>` : ''}
-<p class="foot">The values at each step were computed when these notes were made.${figures?.size ? ` ${FIGS_FOOT}` : ''}
+<p class="foot">${ILLUSTRATIVE}
 For education only; not for clinical decisions.</p>
 </section>
 </main></body></html>`;

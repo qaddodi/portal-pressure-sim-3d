@@ -3,7 +3,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readCommand, words, planOf, pagesOf, rng, sample, chooseTalks, choosePages, chooseDevices, spreadRandomPages, EXAMPLE } from '../src/ui/debug/audit/notes-command.ts';
-// @ts-expect-error the terminal command is plain JavaScript with no types
 import * as cli from '../scripts/notes-pages.mjs';
 
 const ALL = ['hvpg', 'ascites', 'tips-complete', 'kidney', 'varices', 'doppler', 'sites', 'ten-years', 'circulation', 'outflow'];
