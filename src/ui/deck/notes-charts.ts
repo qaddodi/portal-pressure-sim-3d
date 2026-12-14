@@ -5,12 +5,14 @@
 import { createElement } from 'react';
 import { loadNotesDeck, notesOf, trustNotes } from '../charts/baked/notes.ts';
 import { registerPaper } from '../talk/paper-cards.ts';
+import { HVPG_STEPS, stepsOf } from '../talk/hvpg-plan.ts';
 import { makeElastograms } from '../tests/fibro/print-gl.ts';
 import { DopplerPaper, prepareSpectrum, type Tool as DopTool } from '../tests/doppler/print.tsx';
 import { paperPalette } from '../charts/paper-ink.ts';
 import { paletteOf } from '../charts/palette.ts';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Deck, Slide } from '../../decks/schema.ts';
+import { lcFirst } from '../../engine/hales/portal/lc-first.js';
 import { ChartEnv } from '../charts/Chart.tsx';
 import { ToolCard } from '../talk/ToolCardBody.tsx';
 import { loadBakedDeck, trustBaked } from '../charts/baked/store.ts';
@@ -56,7 +58,7 @@ export function onThePage(svg: string): string {
 }
 /** The caption an instrument's picture carries in the notes, as a textbook words a figure: what is plotted against what, never a reading (the figure and the slide's key line say the numbers once).
  *  From the picture's own sentence (its aria-label, which the card builds from the slide's state). Empty: the notes fall back to the head of that sentence. */
-export function instrumentCaption(kind: string, label: string, head = ''): string {
+export function instrumentCaption(kind: string, label: string, head = '', who: { named?: string; zone?: string } = {}): string {
   // (the monitor's own head word says which reading it draws: FHVP, WHVP or HVPG; EUS-PPG or PPG)
   if (kind === 'hvpg') {
     if (/^HVPG$/.test(head)) {
@@ -73,12 +75,18 @@ export function instrumentCaption(kind: string, label: string, head = ''): strin
   if (kind === 'fibroscan') {
     const what = /^Spleen/i.test(label) ? 'Spleen' : 'Liver';
     if (head === 'map') {
-      return `${what} elastogram by transient elastography: the shear wave's path (depth in mm against time in ms) and the stiffness it gives (kPa), `
-        + 'below it read against the Baveno VIII rule of five.';
+      return `${what} elastogram by transient elastography${who.named ?? ''}: the shear wave's path (depth in mm against time in ms) and the stiffness it gives (kPa), `
+        + `below it read against the Baveno VIII rule of five${who.zone ?? ''}.`;
     }
     return `${what} stiffness by transient elastography (kPa), read against the Baveno VIII rule of five.`;
   }
   return '';
+}
+/** Whose a FibroScan map is, in the caption's words: the case the slide is (its title, where that is a statement rather than a question)
+ *  and the zone of Baveno VIII's rule of five the reading falls in. */
+function whoseMap(slide: Slide, zone: string): { named: string; zone: string } {
+  const title = slide.title.trim(), low = (w: string) => (/^[A-Z][a-z]/.test(w) ? lcFirst(w) : w);
+  return { named: title && !/\?$/.test(title) ? `, ${low(title)}` : '', zone: zone ? `: the reading falls in the zone "${low(zone)}"` : '' };
 }
 const withCaption = (svg: string, c: string): string => (c ? svg.replace(/^<svg /, `<svg data-caption="${c.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" `) : svg);
 const headOf = (svg: string): string => />([A-Z][A-Za-z-]{2,8})<\/text>/.exec(svg)?.[1] ?? '';
@@ -94,10 +102,11 @@ export function slideCharts(deck: Deck, slide: Slide): string[] {
     html = renderToStaticMarkup(createElement(ChartEnv.Provider, { value: PRINT }, card), { identifierPrefix: idPrefix(i) });
   } catch { return []; }
   const kind = String(cs?.tool?.kind ?? '');
+  const zone = [...html.matchAll(PICTURE)].map((m) => /rule of five: ([^.]+)\.?$/.exec(labelOf(m[1]!))?.[1]).find(Boolean) ?? '';
   return [...html.matchAll(PICTURE)].map((m) => {
     const svg = m[1]!;
     if (kind === 'hvpg' || kind === 'reading') return withCaption(onThePage(svg), instrumentCaption(kind, labelOf(svg), headOf(svg)));
-    if (kind === 'fibroscan') return withCaption(svg, instrumentCaption(kind, labelOf(svg), svg.includes('<image') ? 'map' : ''));
+    if (kind === 'fibroscan') return withCaption(svg, instrumentCaption(kind, labelOf(svg), svg.includes('<image') ? 'map' : '', whoseMap(slide, zone)));
     return svg;
   });
 }
@@ -112,6 +121,24 @@ async function spectraOf(deck: Deck): Promise<void> {
     if (tool?.kind !== 'doppler' || !note) continue;
     try { await prepareSpectrum(note, tool as DopTool, PRINT_CHART_W, pal); } catch { /* the stand-in prints */ }
   }
+}
+
+/** The slides of a catheter run's earlier steps (free, then wedge, then the result: the same measurement on three slides). The tracing prints whole, once, on the run's last slide;
+ *  the earlier ones would print the same record again. */
+export function earlierSteps(deck: Deck, copied: ReturnType<typeof copiedOf>): Set<string> {
+  const out = new Set<string>();
+  const steps = deck.slides.map((s, i) => {
+    const cs = copied?.slides[i] as { tool?: { kind?: unknown; catheter?: unknown }; cath?: unknown } | undefined;
+    const at = cs?.tool?.kind === 'hvpg' ? stepsOf({ catheter: !!cs.tool.catheter }, cs.cath) : null;
+    return at ? HVPG_STEPS.indexOf(at) : -1;
+  });
+  let next = -1;
+  for (let i = deck.slides.length - 1; i >= 0; i--) {
+    if (steps[i]! < 0) continue;
+    if (next > steps[i]!) out.add(deck.slides[i]!.id);
+    next = steps[i]!;
+  }
+  return out;
 }
 
 /** The FibroScan maps the deck's slides print: the first pass lets each panel ask for its picture (fibro/print-gl.ts), the shared context draws them, the notes then render with them in. */
@@ -134,6 +161,7 @@ export async function deckCharts(deck: Deck): Promise<Map<string, string[]>> {
   await spectraOf(deck);
   await mapsOf(deck);
   const out = new Map<string, string[]>();
-  for (const s of deck.slides) { const p = slideCharts(deck, s); if (p.length) out.set(s.id, p); }
+  const early = earlierSteps(deck, copied);
+  for (const s of deck.slides) { const p = early.has(s.id) ? [] : slideCharts(deck, s); if (p.length) out.set(s.id, p); }
   return out;
 }

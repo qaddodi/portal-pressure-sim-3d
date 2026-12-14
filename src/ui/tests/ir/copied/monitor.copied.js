@@ -298,10 +298,12 @@ function monOn({ ctx, w, h: hh }, S, st) {
   if (S.secs) {
     ctx.font = FONT(500, FS); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     let lastRight = -Infinity;
+    // (a narrow plot, a printed page's: the marks stay every two seconds, a number only at every fourth, so no two numbers stand a word's width apart)
+    const every = R - AX < 420 ? 4 : 2;
     for (let sec = 0; axT0 + sec * 1000 <= tNow; sec += 2) {
       const xs = X(axT0 + sec * 1000), word = `${sec} s`, hw = ctx.measureText(word).width / 2 + 4;
       ctx.fillStyle = C.line; ctx.fillRect(Math.round(xs) - 0.5, bot, 1, 4);
-      let free = xs - hw > lastRight;
+      let free = sec % every === 0 && xs - hw > lastRight;
       for (let k = 0; k < nTaken && free; k += 2) if (xs + hw > TAKEN[k] && xs - hw < TAKEN[k + 1]) free = false;
       if (free && xs - hw >= AX && xs + hw <= R) { ctx.fillStyle = C.text; ctx.fillText(word, xs, bot + FS + 3); lastRight = xs + hw; }
     }
