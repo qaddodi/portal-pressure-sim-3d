@@ -1,0 +1,58 @@
+// A timeline whose day 0 looks like its days done prints one figure with a note (14 Dec 2026, critic round 7: Budd-Chiari anticoagulation, the meal slides).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { lookAlike, noteOf, noteOfSvg, numbersOf, partnerOf, withNote } from '../src/ui/deck/figures/pair-alike.ts';
+import { panelsOf } from '../src/ui/deck/figures/group.ts';
+import { sameAs, ownFigure } from '../src/ui/deck/figures/states.ts';
+
+const fig = (label: string): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" role="img" aria-label="${label}"><rect/></svg>`;
+const still = { mean: 0.7, share: 0 };
+
+test('pictures that move by less than a person sees, with names that read within a tenth, look alike', () => {
+  assert.equal(lookAlike(still, fig('Anticoagulation first: Portal, vein, 24.0, L'), fig('Anticoagulation first: Portal, vein, 23.9, L')), true);
+});
+
+test('a picture that moved, or a number that moved, does not', () => {
+  assert.equal(lookAlike({ mean: 9, share: 0.08 }, fig('Portal vein 24.0'), fig('Portal vein 23.9')), false);
+  assert.equal(lookAlike({ mean: 2.9, share: 0.02 }, fig('Portal vein 24.0'), fig('Portal vein 23.9')), false);
+  assert.equal(lookAlike(still, fig('Portal vein 33.0'), fig('Portal vein 25.7')), false);
+  assert.equal(lookAlike(still, fig('Portal vein 33.0'), fig('Portal vein')), false);
+  assert.equal(lookAlike(null, fig('a'), fig('a')), false);
+});
+
+test('the numbers a figure names are read from its label', () => {
+  assert.deepEqual(numbersOf(fig('Portal, vein, 24.0, Right, atrium, 4.4, E, S')), [24, 4.4]);
+});
+
+test('the note says what the pair is, in the two captions\' words', () => {
+  assert.equal(noteOf('Day 0: Diagnosis', '2 months later'), 'The drawing looks the same from day 0 (diagnosis) to 2 months later.');
+  assert.equal(noteOf('Day 0: Fasting', 'After a meal'), 'The drawing looks the same from day 0 (fasting) to after a meal.');
+  assert.equal(noteOf('Day 0', '3 months later'), 'The drawing looks the same from day 0 to 3 months later.');
+  assert.equal(noteOf('Day 0: TIPS open', 'Closed'), 'The drawing looks the same from day 0 (TIPS open) to closed.');
+});
+
+test('the note survives the figure and a quote in it does not break the tag', () => {
+  const s = withNote(fig('x'), 'The drawing looks the same from day 0 (a "b" & c) to d.');
+  assert.equal(noteOfSvg(s), 'The drawing looks the same from day 0 (a "b" & c) to d.');
+  assert.ok(s.startsWith('<svg data-note='));
+});
+
+test('only the day 0 ask of a two-figure timeline block has a partner: the days done', () => {
+  const asks = [
+    { block: 'a', of: 'a', at: { k: 'rest' as const, rest: 'start' as const } },
+    { block: 'a#2', of: 'a', at: { k: 'rest' as const, rest: 'end' as const } },
+    { block: 'b', of: 'b', at: { k: 'rest' as const, rest: 'start' as const } },
+    { block: 'b#2', of: 'b', at: { k: 'view' as const, n: 1 } },
+    { block: 'b#3', of: 'b', at: { k: 'view' as const, n: 2 } },
+  ];
+  assert.equal(partnerOf(asks, 0), 1);
+  assert.equal(partnerOf(asks, 1), -1);
+  assert.equal(partnerOf(asks, 2), -1);
+});
+
+test('a folded pair prints as the days done alone: the day 0 slot is a mark of it, and the figure is found through it', () => {
+  const end = withNote(fig('Portal vein 23.9'), 'The drawing looks the same from day 0 to 2 months later.');
+  const figures = new Map<string, string>([['a', sameAs('a#2', true)], ['a#2', end]]);
+  assert.deepEqual(panelsOf(figures, 'a'), [end]);
+  assert.equal(ownFigure(figures, 'a'), end);
+});

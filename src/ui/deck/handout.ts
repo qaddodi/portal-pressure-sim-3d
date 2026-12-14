@@ -41,6 +41,7 @@ import { readMetric } from '../layout-snap.ts';
 import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
 import { ownFigure } from './figures/states.ts';
+import { noteOfSvg } from './figures/pair-alike.ts';
 import { withoutBlankFigures, withoutFlatReadings } from './figures/fit.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
 import { SWATCH_WORDS, legendOf, namesOf } from './figures/legend.ts';
@@ -716,7 +717,9 @@ function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefin
   if (panels.length >= 2) return groupHTML(panels, no, last, monitors);
   const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg) });
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
-  const cap = `<p class="fig-key">${num}<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}</span></p>${figKeyHTML(lens)}`;
+  // (a timeline whose day 0 looked like its days done printed once: its legend says so, figures/pair-alike.ts)
+  const note = noteOfSvg(svg), said = note ? ` ${esc(note)}` : '';
+  const cap = `<p class="fig-key">${num}<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${said}</span></p>${figKeyHTML(lens)}`;
   return `<figure class="fig"><div class="fig-pic">${again ? svg.replace(/^<svg /, '<svg data-again="" ') : svg}</div>${cap}</figure>`;
 }
 
