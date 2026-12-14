@@ -11,6 +11,7 @@ import { TRIALS, type Trial } from '../charts/trial/trials.generated.ts';
 import { sameTime } from '../charts/trial/model.ts';
 import { TILE } from './from2d/table-marks.js';
 import { reading } from './line-text.ts';
+import { hvpgBesideStent, PSG } from '../cuts.ts';
 
 const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
@@ -46,7 +47,12 @@ function rowsOf(d: Deck, parts: readonly Slide[]): Row[] {
 /** One reading's change between the two slides' states, as the tiles write the two ends; empty where either end is not known. */
 function changeOf(k: string, from: string, to: string, fpAt: (id: string) => Fp | null): string {
   const a = reading(k, from, false, null, fpAt, false, 'paper'), b = reading(k, to, false, null, fpAt, false, 'paper');
-  return a === '—' || b === '—' ? '' : `${nameOf(k)} from ${a} to ${b}`;
+  if (a === '—' || b === '—') return '';
+  // (with a stent in, the gradient is the PSG, as the words and the summary tables name it: his pick, 14 Dec, "PSG once a stent is in"; "Portal pressure gradient from 18 to 8" was a PSG's 8)
+  const sa = hvpgBesideStent(fpAt(from)), sb = hvpgBesideStent(fpAt(to));
+  if (k === 'ppg' && sb && !sa) return `Gradient from a PPG of ${a} to a PSG of ${b}`;
+  if (k === 'ppg' && sb && sa) return `${PSG.name} from ${a} to ${b}`;
+  return `${nameOf(k)} from ${a} to ${b}`;
 }
 
 

@@ -35,7 +35,7 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
   const before = [inp.before[0] * x[0]!, inp.before[1] * x[1]!] as const;
   const endv = inp.end?.every(Number.isFinite) ? ([inp.end[0] * x[0]!, inp.end[1] * x[1]!] as const) : null;
   const scales = eventScales(spec, inp.before, inp.end ?? null);
-  const G = evGeo(spec, scales, w, h, f), { L, R, T, B, FB, PB } = G, X = (s: number) => evX(G, s);
+  const G = evGeo(spec, scales, w, h, f, !!c.paper), { L, R, T, B, FB, PB } = G, X = (s: number) => evX(G, s);
   const H = { host: 'flowtime' };
   const lk = (key: string, state: Record<string, unknown> = {}, tone?: string): Look => look(c, H, key, state, tone ? { c: tone } : {});
   const run = inp.run && inp.run.on ? inp.run : null, on = !!run;

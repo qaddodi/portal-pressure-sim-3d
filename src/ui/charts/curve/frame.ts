@@ -15,7 +15,7 @@ import { minusFixed } from '../looks2d/num.js';
 import { heldToRoom } from '../profile/model.ts';
 import { tableH } from '../../layout/chart-box.ts';
 import { caseCallouts } from '../../deck/from2d/card-tiles.js';
-import { hvpgBesideStent } from '../../../engine/hv-flag.ts';
+import { hvpgBesideStent, PSG } from '../../../engine/hv-flag.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -78,8 +78,12 @@ function stepKeyOf(t: CurveTool, dots: Any[], w: number, f: number) {
 }
 
 /** The geometry for a chart w × h px in type f px: its scales from the series (or, until it is ready, from the case's own values and the axis's ends). */
-export function curveGeo(t: CurveTool, ser: Any | null, dots: Any[], goal: Goal | null, w: number, h: number, f: number, steps = false, alt = false, last = false) {
-  const ls = P.drawnLines(t), ax = P.spellAxis(P.axisMeta(t)), ag = !!P.againstOf(t), xk = P.xKeyOf(t);
+/** On paper, a curve laid over a stent's own setting (its diameter: every point has the stent in) names its gradient the PSG, as the words and the tables do (his pick, 14 Dec, "PSG once a
+ *  stent is in"; tips-complete and encephalopathy printed "PPG 5 mmHg" over 6 to 12 mm stents). The card keeps its PPG. */
+export const STENT_PARAM = /^(tips|dips)\./;
+const paperNames = (t: CurveTool, paper: boolean) => (l: Any): Any => (paper && l.k === 'ppg' && STENT_PARAM.test(String((t as Any).param ?? '')) ? { ...l, name: PSG.short } : l);
+export function curveGeo(t: CurveTool, ser: Any | null, dots: Any[], goal: Goal | null, w: number, h: number, f: number, steps = false, alt = false, last = false, paper = false) {
+  const ls = P.drawnLines(t).map(paperNames(t, paper)), ax = P.spellAxis(P.axisMeta(t)), ag = !!P.againstOf(t), xk = P.xKeyOf(t);
   const vals0 = ls.map((_: unknown, j: number) => [...(ser ? ser.ys[j] : [goal?.ys[j]]), ...dots.map((d) => dotXY(t, d, j, ls)?.[1])].filter(Number.isFinite) as number[]);
   const one = ag || (!!t.oneScale && ls.length > 1);
   const vals = one ? [vals0.flat()] : vals0, keyLs = ag ? [{ ...P.lineMeta(P.curveLines(t)[0]), name: P.readingName(t), c: '--text-2', bare: true }] : ls;
@@ -123,7 +127,7 @@ const seg = (a: number[], w?: number): Seg => Object.assign([...a], w == null ? 
 
 function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number, steps: boolean, alt: boolean, last: LastTry | null = null): CurveOut {
   const t = spec.tool, ser = spec.ser, dots = [...(spec.dots ?? []), ...(P.tagDots(t, ser) as Any[])], goal = spec.goal ?? null;
-  const G = curveGeo(t, ser, dots, goal, w, h, f, steps, alt, !!last);
+  const G = curveGeo(t, ser, dots, goal, w, h, f, steps, alt, !!last, !!c.paper);
   const { L, R, T, B, sL, sR, ls, ax, xt } = G;
   const lk = (key: string, state: Record<string, unknown> = {}, tone?: string): Look => look(c, H, key, state, tone ? { c: tokOf(tone) } : {});
   const X = (x: number) => G.L + (G.R - G.L) * (x - G.x0) / ((G.x1 - G.x0) || 1);
