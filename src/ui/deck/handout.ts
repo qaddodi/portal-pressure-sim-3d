@@ -172,7 +172,9 @@ const paper = (S: string): string => `
   ${S} .fig-key .fk-name { font-weight: 400; color: var(--ink-2); }
   /* the legend: the number, then its title and its one sentence in a column of their own, set at 8 pt; the colour key is a line of its own under it, from the left */
   ${S} .fig-key:not(.fig-scale) { flex-wrap: nowrap; font-size: 8pt; line-height: 10.4pt; }
-  ${S} .fig-key:not(.fig-scale) .fk-name { flex: 1 1 0; min-width: 0; text-wrap: pretty; }
+  /* (a chart's caption hangs as a figure's does: the number at the left, the words in a column of their own, never under the number) */
+  ${S} .pic-cap { flex-wrap: nowrap; }
+  ${S} :is(.fig-key:not(.fig-scale), .pic-cap) .fk-name { flex: 1 1 0; min-width: 0; text-wrap: pretty; }
   ${S} .fig-key .fk-title { font-weight: 600; color: var(--ink); }
   ${S} .fig-key.fig-scale { margin-top: 1mm; }
   ${S} .fig-key .fk-legend { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; column-gap: 3mm; row-gap: .6mm; color: var(--ink-2); }
@@ -287,8 +289,9 @@ ${paper('.full.paged')}
 .full.paged .plate-text > .pic { width: auto; min-width: calc(var(--col) * ${CHART_SHARE}); max-width: var(--col); margin-left: auto; }
 /* the words set as a journal sets them: hyphenated, with a paragraph told by its indent, not a gap (a paragraph that goes on from the column or plate before is not indented) */
 .full.paged :is(.say, .ask) { -webkit-hyphens: auto; hyphens: auto; text-wrap: pretty; }
-/* (a break leaves at least three letters each side of it, in words of six or more, and no more than two lines in a row end in one: rec 12; ragged right, never justified) */
-.full.paged :is(.say, .ask) { hyphenate-limit-chars: 6 3 3; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 3; -webkit-hyphenate-limit-lines: 2; }
+/* (a break leaves three letters before it and four after, in words of seven or more, so no line starts on a stub like "sis";
+   no more than two lines in a row end in one: rec 12; ragged right, never justified) */
+.full.paged :is(.say, .ask) { hyphenate-limit-chars: 7 3 4; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 4; -webkit-hyphenate-limit-lines: 2; }
 /* (a key line or a title, set large, is never hyphenated, and its lines are balanced: rec 12) */
 .full.paged :is(.line-say, h1, h2) { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
 .full.paged .say p + p, .full.paged .say + .say:not(.cont) p:first-child { margin-top: 0; text-indent: 1.2em; } .full.paged .slide .say + .say { margin-top: 0; }
@@ -495,7 +498,7 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
   // (the chart is a figure of the article too, numbered in the one sequence with the slide's figures, its number under it; a slide of many pictures keeps the number with its last
   // picture, so it never stands alone at the head of a column)
   // (a chart with no name of its own takes no number: a caption is never "Fig. 8." alone, notes critique 13 Dec, rec 5)
-  const name = captionOf(svgs[0]!) || chartName(svgs[0]!), cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b>${name}</p>` : '';
+  const name = captionOf(svgs[0]!) || chartName(svgs[0]!), cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b><span class="fk-name">${name}</span></p>` : '';
   // (a picture of one case among several, a ladder's six patients, carries the case's name over it, as the card names each cell: unnamed, the six read as one chart six times, the
   // owner's "Why is the 'where is the resistance' ladders not labeled?", 13 Dec evening)
   const one = (svg: string): string => {
@@ -648,11 +651,16 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   const what = lg ? `<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}</span>` : '';
   // (the legend of the panels on a line of its own, like a key row: the caption's first line is nowrap, its words share the line with the number only)
-  const row = `<p class="fig-key fig-scale gp-legend-row"><span class="gp-legend">${legend.map((l) => `<span><b>${esc(l.slice(0, 1))}</b>${esc(l.slice(1))}</span>`).join(' ')}</span></p>`;
+  // (panels whose names are the names of their lens keys ("Oxygen", "Pressure") are said once, by the keys, which carry their letters)
+  const lensName = (t: { label?: string }) => (t.label ?? '').toLowerCase();
+  const named = (t: { label?: string }) => !t.label || lenses.some((l) => (keyOf(l.lens)?.name ?? '').toLowerCase() === lensName(t));
+  const saysLens = lenses.length > 1 && tags.slice(0, n).every(named);
+  const entry = (l: string) => `<span><b>${esc(l.slice(0, 1))}</b>${esc(l.slice(1))}</span>`;
+  const row = saysLens ? '' : `<p class="fig-key fig-scale gp-legend-row"><span class="gp-legend">${legend.map(entry).join(' ')}</span></p>`;
   const cap = `<p class="fig-key gp-cap">${num}${what}</p>${row}`;
   const chars = lg ? lg.title.length + lg.sentence.length + 2 : 0;
   const vars = `--pw:${pct(g.pw)};--pwc:${pct(0.5 - g.gap)};--gap:${pct(g.gap)};--full:${pct(1)};--ar:${a.toFixed(4)}`;
-  return `<figure class="fig group" data-n="${n}" data-aspect="${g.aspect.toFixed(4)}" data-cap-chars="${chars}" data-cap-keys="${keys.length + 1}" style="${vars}">`
+  return `<figure class="fig group" data-n="${n}" data-aspect="${g.aspect.toFixed(4)}" data-cap-chars="${chars}" data-cap-keys="${keys.length + (row ? 1 : 0)}" style="${vars}">`
     + `<div class="gp-grid" data-cols="${colsOf(n)}">${pics}</div>${cap}${keys.join('')}</figure>`;
 }
 

@@ -107,6 +107,11 @@ under it in words and colours (`handout.ts figKeyHTML`, the app's own `keyModel`
   Why (13 Dec): a second copy of the app beside the first made his iPhone load the page again, with the frame in the page and in a tab of its own; here only one app runs at a time.
 - **The moment** is the slide as the room last sees it: the block's last slide at its last beat (or the end of its procedure), as the capture plans a picked slide
   (`capture-fast-plan.ts planFast`), set by the snapshot host and checked after the picture (a picture the page moved under is taken again). Light look, flow marks off.
+- **Timelines print a before and after** (owner, 14 Dec 2026: "Timeline slides should get two figures beginning and end and should look nice"; `figures/timeline.ts`). A slide that plays days
+  (`lapse.plays`: 45 slides over the 43 talks, weeks of anticoagulation, a year off alcohol, six years of ascites, a meal) is asked for as a figure group, panel a at day 0 (the state the days
+  begin from) and panel b at the days done, labelled "Day 0: <the slide's own words for where it starts>" and "<its own words for the end, or the span: 6 months later>". The two are the app's own
+  resting states (`decks/hp/lapse-view.ts`, `showLapseView`; the snapshot host's `lapse: 'start' | 'end'`), so no day is ever played. A slide that is also a compare row (5 of them) prints day 0 first,
+  then each button's figure at the days' end. Tests: `tests/notes-timeline.test.ts`.
 - **Labels are real text** (`figures/svg.ts`): the label layers are read as the capture reads the page (`capture-dom.ts readLayers`) and written as SVG text with their halo
   (`paint-order: stroke`), leaders and rings as SVG lines and shapes; the figure is the only raster, a JPEG at 3x the box. Sharp at any zoom and found by a search in the PDF.
 - **Which blocks** (`figures/blocks.ts figureAsks`): a slide with a scene or a named shot, no summary table and no centred 2D panel, and only where the picture changes from the block

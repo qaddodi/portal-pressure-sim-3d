@@ -6,6 +6,7 @@ import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import type { Deck } from '../src/decks/schema.ts';
 import { figureAsks, showsFigure } from '../src/ui/deck/figures/blocks.ts';
 import { blocksOf } from '../src/ui/deck/notes-model.ts';
+import { sliderOf } from '../src/ui/deck/figures/slider-stops.ts';
 import { buttonStates, movesFigure, ownFigure, sameAs, sameKey, stampState, stateKey } from '../src/ui/deck/figures/states.ts';
 
 const IDS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
@@ -17,14 +18,16 @@ test('every slide with a compare row that moves the figure is asked for as a gro
     const asks = figureAsks(d), keys = new Set<string>();
     for (const a of asks) { assert.ok(!keys.has(a.block), `${d.id}/${a.block}: a key is asked once`); keys.add(a.block); }
     for (const b of blocksOf(d)) {
-      const id = b.parts[0]!.id, last = b.parts.at(-1)!, states = showsFigure(last) ? buttonStates(last) : null;
+      const id = b.parts[0]!.id, last = b.parts.at(-1)!, states = showsFigure(last) && !sliderOf(last) ? buttonStates(last) : null;
       const mine = asks.filter((a) => a.button && a.slide === last.id);
       if (!states) { assert.equal(mine.length, 0, `${d.id}/${id}: no buttons that move the figure, no button figures`); continue; }
       groups++;
-      assert.deepEqual(mine.map((a) => a.block), states.map((s) => stateKey(id, s.k)), `${d.id}/${id}: one figure a button, the row's order`);
+      // (a slide that also plays days has its day 0 first, so its buttons' keys follow it: figures/timeline.ts withDays)
+      const skip = asks.some((a) => a.of === id && a.at.k === 'rest') ? 1 : 0;
+      assert.deepEqual(mine.map((a) => a.block), states.map((s) => stateKey(id, s.k + skip)), `${d.id}/${id}: one figure a button, the row's order`);
       assert.ok(states.length >= 2 && states.length <= 6, `${d.id}/${id}: ${states.length} buttons (a group is two to six figures)`);
       assert.equal(states.filter((s) => s.own).length, 1, `${d.id}/${id}: exactly one button is the slide's own state`);
-      assert.equal(mine[0]!.block, id, `${d.id}/${id}: the first button keeps the block's own key`);
+      assert.equal(mine[0]!.block, stateKey(id, skip), `${d.id}/${id}: the first button keeps the block's own key (behind a day 0 where the slide plays days)`);
       for (const a of mine) assert.equal(a.button!.of, states.length);
       // (the slide's own button is drawn as the slide ends, and asked for even where the plan would leave the block out as a repeat of the one before)
       assert.ok(mine.some((a) => a.button!.own), `${d.id}/${id}: the own state is in the group`);

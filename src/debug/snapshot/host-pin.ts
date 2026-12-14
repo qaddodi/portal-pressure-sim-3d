@@ -12,6 +12,7 @@ import { afterReal, note, whenTags, lap } from './host-lib.ts';
 import { SnapshotError } from './types.ts';
 import { lapseViewNow } from '../../decks/hp/lapse-view.ts';
 import { captureStillOn } from '../../shared/a11y/motion.ts';
+import { setPinnedProbe } from '../../scene/labels/settled.ts';
 import { createPinState, UNPINS, AFTER, landedAtOnce } from './pin-state.ts';
 import type { Req } from './coordinator.ts';
 
@@ -36,6 +37,8 @@ export function tapEngine(): void {
   try { c = engine(); } catch { return; }
   if (tapped === c) return;
   tapped = c;
+  // (the labels read the slide's own numbers while the model stands on the state put back: scene/labels/settled.ts)
+  setPinnedProbe(() => pin.pinned !== null && !pin.stale());
   const send = c.send.bind(c);
   c.send = (given: ToWorker): void => {
     const m = landedAtOnce(given, captureStillOn());
