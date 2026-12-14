@@ -40,7 +40,9 @@ export const MORPH_MS = 1200;
 
 /** Every text of a deck that can print a reading taken at another slide ({ppg@narrow}): the slides' lines, their cases and case questions, the checks, and the words each compare button brings. */
 export const textsOf = (deck: Deck): string[] => [
-  ...deck.slides.flatMap((s) => [s.line, s.vignette ?? '', s.caseQ ?? '', s.question ?? '', s.interact?.prompt ?? '', ...(s.controls?.compare?.opts ?? []).flatMap((o) => [o.line ?? '', o.title ?? '', o.kicker ?? ''])]), ...deck.checks.flat(),
+  ...deck.slides.flatMap((s) => [
+    s.line, s.vignette ?? '', s.caseQ ?? '', s.question ?? '', s.interact?.prompt ?? '',
+    ...(s.controls?.compare?.opts ?? []).flatMap((o) => [o.line ?? '', o.title ?? '', o.kicker ?? ''])]), ...deck.checks.flat(),
 ];
 export const at = (deck: Deck): { key: string; at: string }[] => {
   const texts = textsOf(deck);

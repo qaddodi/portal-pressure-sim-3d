@@ -128,7 +128,8 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
     "ppg"
    ],
    "rail": true,
-   "vignette": "A 24-year-old woman who had an umbilical vein catheter as a neonate presents with hematemesis. EGD shows esophageal varices, with splenomegaly, platelets {plt} and normal liver tests.",
+   "vignette": "A 24-year-old woman who had an umbilical vein catheter as a neonate presents with hematemesis. " +
+     "EGD shows esophageal varices, with splenomegaly, platelets {plt} and normal liver tests.",
    "caseQ": "Where is the resistance?",
    "kicker": "Case 2",
    "site": "pre",

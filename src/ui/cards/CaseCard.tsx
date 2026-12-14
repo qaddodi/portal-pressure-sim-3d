@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { caseOf, type Deck, type Slide } from '../../decks/schema.ts';
 import { useUi } from '../ui-store.ts';
 import { centredBox } from '../layout/plan.ts';
@@ -9,6 +9,9 @@ import { StudyAsk } from './StudyAsk.tsx';
 import { studyOfSlide } from './study-of.ts';
 import { studyKicker } from '../../decks/study.ts';
 import { Line } from './Line.tsx';
+
+/** A case's words as they print: a text with a reading's brace is typeset by the line's own setter (the reading's number, its unit glued); one without is the text as it stands. */
+const words = (t: string, read: (k: string, at?: string) => number | null | undefined): ReactNode => (/\{[^}]+\}/.test(t) ? <Line text={t} read={read} still /> : t);
 
 /** The patient the slide starts with, on a card of its own before the slide's words (the 2D deck's "Case"). Its readings are braces like the line's ({plt}, {lsm@start}) and print the
  *  model's numbers for the slide, so the case and the figure cannot disagree (owner's ruling H1, 14 Dec 2026: "Words read the model"); they printed as braces ("Platelets are {plt}"). */
@@ -36,8 +39,8 @@ export function CaseCard({ slide, deck, read }: { slide: Slide; deck: Deck; read
     <>
       <span ref={mark} className="pz-site pz-case-tag">{study ? studyKicker(study) : c.kicker}</span>
       {study ? <StudyAsk study={study} /> : null}
-      <p className="pz-case-p"><Line text={text} read={read} still /></p>
-      {slide.caseQ ? <p className="pz-case-p pz-case-q"><Line text={glueShort(slide.caseQ)} read={read} still /></p> : null}
+      <p className="pz-case-p">{words(text, read)}</p>
+      {slide.caseQ ? <p className="pz-case-p pz-case-q">{words(glueShort(slide.caseQ), read)}</p> : null}
       {slide.interact && deck ? <InteractControls slide={slide} deck={deck} /> : null}
     </>
   );

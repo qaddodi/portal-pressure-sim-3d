@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { textbookDeck } from '../src/decks/say/textbook.ts';
+import { plainText } from '../src/ui/text/tokens.ts';
 import { curlyQuotes } from '../src/ui/deck/notes-quotes.ts';
 import { handoutHTML, LEARNER } from '../src/ui/deck/handout.ts';
 import { sameQuestion } from '../src/ui/deck/same-question.ts';
@@ -51,7 +52,7 @@ test('the notes ask the picked questions under their slides and gather every oth
   for (const d of await all()) {
     // (the quick check after it may ask a slide's question again: it is the talk's own closing test, not the slide's)
     // (the questions as the notes print them: in their textbook wording, decks/say/textbook.ts)
-    const page = part(handoutHTML(d, []), 'full'), full = page.slice(0, page.indexOf(`<section class="check"><p class="lbl">${LEARNER.check}`)), blocks = notesOf(textbookDeck(d));
+    const page = part(handoutHTML(d, []), 'full'), full = page.slice(0, page.indexOf(`<section class="check"><p class="lbl">${LEARNER.check}`)), blocks = notesOf(textbookDeck(d), undefined, (t) => plainText(t, null, () => null, 'paper'));
     const later = full.slice(full.indexOf('<section class="check later">'));
     assert.ok(full.includes(`<h2>${LEARNER.later}</h2>`), d.id);
     // (a question kept for the end is left out of "More questions" when the quick check asks the same, or one before it does: each question is asked once, handout.ts later)
