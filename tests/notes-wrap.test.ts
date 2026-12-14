@@ -694,3 +694,21 @@ test('a figure\'s top is never cut into a name or ink the outline missed (Sites 
   const vb = (svg.getAttribute('viewBox') ?? '').split(' ').map(Number);
   assert.ok(vb[1]! < (480 * 3) / 48, `the name keeps its row and the one above it: viewBox ${svg.getAttribute('viewBox')}`);
 });
+
+test('an equation is part of the block\'s top, centred under the key line, in a plate\'s head too; never in what is on screen (Sites 2, HVPG 4, 8 and 9, 14 Dec: left-set at a page\'s foot)', async () => {
+  const { loadBuiltin } = await import('../src/decks/registry.ts');
+  const { handoutHTML } = await import('../src/ui/deck/handout.ts');
+  const d = (await loadBuiltin('sites'))!;
+  const html = handoutHTML(d, []);
+  assert.match(html, /<div class="line-say"><p>[\s\S]*?<\/p><\/div><div class="eqs"><p class="eq">/, 'right under the key line');
+  for (const scr of html.match(/<div class="screen">[\s\S]*?<\/div>\n/g) ?? []) assert.doesNotMatch(scr, /class="eq"/, 'never in what is on screen');
+  const dd = new Doc(), sec = asEl(block(dd, { fig: {}, say: 2 }));
+  const top = (sec as unknown as El).children.find((e) => e.classList.contains('top'))!;
+  const eqs = el(dd, 'div', 'eqs');
+  const at = top.children.findIndex((e) => e.classList.contains('line-say'));
+  top.children.splice(at + 1, 0, eqs as unknown as El);
+  const s = storyOf(sec)!;
+  assert.ok(s.eqs, 'the story keeps the equations');
+  const { head } = plateEls(s, plateOf(s.rows, s.aspect, 170, 60, s.key, undefined, s.cap), 'l');
+  assert.ok(all(head as unknown as El).some((e) => e.classList.contains('eqs')), 'in the plate\'s head, across');
+});

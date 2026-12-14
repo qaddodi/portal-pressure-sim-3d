@@ -172,7 +172,8 @@ const paper = (S: string): string => `
   ${labsCSS(S)}
   ${trialsCSS(S)}
   ${summaryTableCSS(S)}
-  ${S} .screen .eq { font-size: 10.4pt; } ${S} .screen p + p { margin-top: ${GAPS.tight}; }
+  ${S} .eqs { margin-top: ${GAPS.line}; text-align: center; } ${S} .eqs .eq { font-size: 10.4pt; } ${S} .eqs .eq + .eq { margin-top: ${GAPS.tight}; }
+  ${S} .screen p + p { margin-top: ${GAPS.tight}; }
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last, ${S} .pic .pic-one + :is(.pic-one, .pic-last) { margin-top: 1.6mm; }
   ${S} .pic { margin-top: ${GAPS.line}; }
   /* (an algorithm across both columns: its natural size, 1 px = 0.2646 mm, so its words print as the app's do, centred in the band) */
@@ -414,7 +415,8 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
 .screen { margin: 14px 0 0; padding: 12px 16px 13px; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px;
   color: var(--ink-2); font-size: 13.5px; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .screen p { margin: 0; } .screen p + p { margin-top: 6px; } .screen b { color: var(--ink); font-weight: 600; }
-.screen .eq { font: 15px/1.4 'STIX Two Math', 'Cambria Math', ${DISPLAY_STACK}; color: var(--ink); } .screen .eq sub { font-size: .72em; line-height: 0; }
+.eqs { margin: 14px 0 0; text-align: center; }
+.eq { font: 15px/1.4 'STIX Two Math', 'Cambria Math', ${DISPLAY_STACK}; color: var(--ink); } .eq sub { font-size: .72em; line-height: 0; }
 .screen .rd { color: var(--ink-3); font-size: 12.5px; } .screen .rd b { color: var(--ink-2); }
 /* the slide's figure as the room saw it, drawn by the app on this device with its own names as text (deck/figures, owner 13 Dec 2026), under the key line; its lens key under it */
 .fig .fig-pic { overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -495,7 +497,6 @@ function screenHTML(
   // (a slide cut into cards can carry the same line on each: it prints once)
   parts.forEach((s, i) => {
     if (s.line && i > 0 && !parts.slice(0, i).some((p) => p.line === s.line)) rows.push(`<p>${lineHTML(s.line, fps[i] ?? null, fpAt)}</p>`);
-    if (s.eq?.length) rows.push(`<p class="eq">${eqHTML(s.eq)}</p>`);
     if (s.caveat) rows.push(`<p>${lineHTML(s.caveat, fps[i] ?? null, fpAt)}</p>`);
   });
   // (a reading in an earlier card's words is that card's moment: only the last card's own words stand for the tiles, which are the last card's)
@@ -513,6 +514,13 @@ function screenHTML(
   const trials = deck ? trialsTableHTML(deck, parts, fpAt) : '';
   if (trials) rows.push(trials);
   return rows.length ? `<div class="screen">${rows.join('')}</div>` : '';
+}
+
+/** The block's equations, part of its top, centred across the measure right under the key line (docs/approved/equation-centred.md, his "when we have equations we should center them").
+ *  Inside what is on screen, an equation went where its case went: beside a figure, or under it at a column's head, left-set (Sites 2, HVPG 4, 8 and 9, 14 Dec). Each once. */
+function eqsHTML(parts: readonly Slide[]): string {
+  const eqs = [...new Set(parts.filter((s) => s.eq?.length).map((s) => eqHTML(s.eq!)))];
+  return eqs.length ? `<div class="eqs">${eqs.map((e) => `<p class="eq">${e}</p>`).join('')}</div>` : '';
 }
 
 /** The block's key line, under its title: the slide's own line, as its card sets it, with its readings. One source for the slide's statement: the speaker's say line, which
@@ -800,7 +808,7 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
   return `<section class="slide">
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
-${key ? `<div class="line-say"><p>${key}</p></div>` : ''}
+${key ? `<div class="line-say"><p>${key}</p></div>` : ''}${eqsHTML(b.parts)}
 ${o.same ? '' : figureHTML(b, figures, o.fig, o.again, o.mons, panelReadings(b.parts.at(-1)!, fpAt))}
 ${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, shownLabels, b.asks, o.held ?? null, d)}
 ${tbl}

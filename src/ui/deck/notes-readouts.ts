@@ -12,7 +12,7 @@ import { withResponse } from '../../decks/hp/derived-tiles.ts';
 import { NOT_MEASURABLE } from '../cuts.ts';
 import { readingName } from '../../decks/say/prose.ts';
 import { STATION_KEYS, paperWhole } from '../text/tokens.ts';
-import { hvpgBesideStent, PSG } from '../../engine/hv-flag.ts';
+import { hvpgBesideStent, PSG } from '../cuts.ts';
 
 /** The readings the lab table prints instead (notes-labs.ts LAB_KEYS: ascitic fluid, serum albumin, kidney, blood count and chemistry,
  *  the encephalopathy index), so no reading is printed twice and none is lost. */

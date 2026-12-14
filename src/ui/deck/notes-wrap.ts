@@ -246,6 +246,8 @@ export interface Story {
   half: boolean;
   /** the block's key line, set as the plate's standfirst */
   line: HTMLElement | null;
+  /** the block's equations, centred under the key line, across (handout.ts eqsHTML) */
+  eqs?: HTMLElement | null;
   /** the background, a paragraph each; the empty shell a paragraph is printed in */
   paras: string[]; say: HTMLElement | null;
   /** its first paragraph opens the notes' words (handout.ts `lead`: set with a drop cap) */
@@ -277,6 +279,7 @@ export function storyOf(sec: HTMLElement): Story | null {
     hero, group: f.group,
     head: t.filter((e) => has(e, 'kick') || e.tagName.toLowerCase() === 'h2'),
     line: first(t, 'line-say') ?? null,
+    eqs: first(t, 'eqs') ?? null,
     paras,
     lead,
     say: sayEl ? (sayEl.cloneNode(false) as HTMLElement) : null,
@@ -300,7 +303,7 @@ export function paraEl(s: Story, text: string, cont = false, lead = false): HTML
 export function plateEls(s: Story, g: Plate, side: 'l' | 'r' = 'l'): { plate: HTMLElement; head: HTMLElement; body: HTMLElement; text: HTMLElement } {
   const plate = make(s.sec, 'section', `${s.sec.className} plate${side === 'r' ? ' at-r' : ''}`), head = make(s.sec, 'div', 'plate-head');
   // (the key line across, under the title, before the figure: it never wraps round it, rec 2)
-  head.append(...s.head.map(copy), ...(s.line ? [copy(s.line)] : []));
+  head.append(...s.head.map(copy), ...(s.line ? [copy(s.line)] : []), ...(s.eqs ? [copy(s.eqs)] : []));
   const body = make(s.sec, 'div', 'plate-body'), text = make(s.sec, 'div', 'plate-text');
   body.style.setProperty('--fw', `${g.figW.toFixed(2)}mm`);
   body.style.setProperty('--fh', `${g.steps.reduce((a, x) => a + x.h, 0).toFixed(2)}mm`);

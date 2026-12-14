@@ -9,7 +9,7 @@ import { tableModel, type Cell, type Fp, type ResolvedRow } from '../talk/table-
 import { bakedById } from '../charts/baked/store.ts';
 import { fact, type Fact } from '../../clinical/facts.ts';
 import { GAPS } from './notes-type.ts';
-import { hvpgBesideStent, PSG } from '../../engine/hv-flag.ts';
+import { hvpgBesideStent, PSG } from '../cuts.ts';
 
 const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
