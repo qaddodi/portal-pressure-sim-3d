@@ -7,7 +7,7 @@ import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import type { Deck } from '../src/decks/schema.ts';
 import { figureAsks, pictureSig, showsFigure, boxFor, BOX } from '../src/ui/deck/figures/blocks.ts';
 import { figureSvg, figureWords, fontParts, nameGroups } from '../src/ui/deck/figures/svg.ts';
-import { GROW_MAX, NAME_PT, evenName, growNames, growTransform, parseName, placeNames, stackOf } from '../src/ui/deck/figures/grow.ts';
+import { GROW_MAX, NAME_PT, evenName, growNames, growTransform, parseName, placeFit, placeNames, stackOf } from '../src/ui/deck/figures/grow.ts';
 import { legendOf, namesOf } from '../src/ui/deck/figures/legend.ts';
 import { keyModel } from '../src/scene/labels/key.ts';
 import { KEY_MM, captionMm } from '../src/ui/deck/notes-wrap.ts';
@@ -233,4 +233,25 @@ test('the figure frame is told apart by its name, and its storage writes are dro
   const s = new FakeStorage();
   s.setItem('kept', 'overwritten'); s.removeItem('kept'); s.clear();
   assert.equal(s.getItem('kept'), 'yes');
+});
+
+test('a crowded figure sets all its names one step smaller until they stand clear of the ink', () => {
+  // a picture inked everywhere but one pocket, 120 units wide: a 13.6 name 90 units wide printed at 8 pt does not fit it, at a smaller size it does
+  const pic = { w: 800, h: 800 }, gw = 160, grid = new Uint8Array(gw * gw).fill(1);
+  for (let y = 70; y < 90; y++) for (let x = 20; x < 20 + 28; x++) grid[y * gw + x] = 0;
+  const ink = { w: gw, h: gw, grid }, names = [{ box: { x: 120, y: 380, w: 90, h: 17, f: 13.6 } }];
+  const unit = 100 / pic.w;
+  const full = placeNames(names, pic, unit, { ink });
+  const fit = placeFit(names, pic, unit, { ink });
+  assert.ok((full[0]!.cost ?? 0) > 0, 'at 8 pt the name has no clear ground');
+  assert.ok(fit.scale < 1, 'the figure steps its names down');
+  assert.ok(fit.scale >= 0.78, 'never below 6 pt');
+});
+
+test('a close view of the hepatic veins and the heart is not called the portal veins in the abdomen', () => {
+  const l = legendOf({ view: 'body', lens: 'heat', key: keyModel('heat', 'light'), names: ['right atrium', 'right hepatic vein', 'IVC'] });
+  assert.ok(!/portal veins in the abdomen/.test(l.sentence), l.sentence);
+  assert.match(l.sentence, /^Right atrium, right hepatic vein and IVC, shown close up; vessels colored by congestion/);
+  assert.match(l.sentence, /IVC is the inferior vena cava\.$/);
+  assert.equal(legendOf({ view: 'body', lens: 'pressure', key: keyModel('pressure', 'light'), names: ['spleen', 'stomach'] }).sentence.startsWith('The portal veins in the abdomen'), true);
 });

@@ -1,7 +1,7 @@
 // The figures' names laid on paper, on the printed SVG itself (owner's rules, 13 Dec 2026, for every figure of every talk and custom deck): crowded edge names in a column beside the drawing,
 // before the notes are laid out (the column widens the figure, and the words wrap its new outline); then, once each figure's printed width is known, every name grown toward 8 pt, slid off
 // the vessel strokes and kept out of the faded edge, its leader redrawn to where it now stands. The numbers are all grow.ts (pure, tested in node); this file only reads and writes the SVG.
-import { GROW_MAX, PRINT_GUESS_MM, aboutTransform, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
+import { GROW_MAX, PRINT_GUESSES_MM, aboutTransform, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
   type Link, type NameBox, type NameIn, type NameText, type Pt, type Stack } from './grow.ts';
 import { FEATHER, GRID_W, SEAM, parseInkAttr, parseWrapAttr, wrapAttr } from './wrap.ts';
 
@@ -87,9 +87,11 @@ export function columnNames(svg: Element): void {
   const { dots, leads } = marksOf(svg);
   const links = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w);
   // (the names no clear ground holds, judged at the size the figure is guessed to print, may join a column the figure has, a leader to where each stood)
-  const faded = svg.getAttribute('data-plate') == null && svg.getAttribute('data-wrap') != null, unit = PRINT_GUESS_MM / pic.w;
-  const strays = strayNames(names, pic, unit, { ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : 0 })
-    .map((i): Link => links.find((l) => l.name === i) ?? { name: i, dot: { x: names[i]!.box.x + names[i]!.box.w / 2, y: names[i]!.box.y + names[i]!.box.h / 2 }, lead: -1, at: 0 });
+  const faded = svg.getAttribute('data-plate') == null && svg.getAttribute('data-wrap') != null;
+  const where = { ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : 0 };
+  // (judged at the largest and at a smaller size the figure may print at: a smaller print gives the names less ground)
+  const stray = [...new Set(PRINT_GUESSES_MM.flatMap((mm) => strayNames(names, pic, mm / pic.w, where)))].sort((a, b) => a - b);
+  const strays = stray.map((i): Link => links.find((l) => l.name === i) ?? { name: i, dot: { x: names[i]!.box.x + names[i]!.box.w / 2, y: names[i]!.box.y + names[i]!.box.h / 2 }, lead: -1, at: 0 });
   const cols = edgeColumns(names, links, pic, GROW_MAX, strays);
   if (!cols.names.length) return;
   const gone = new Set<Element>(), paths: Element[] = [], spans: [number, number, number, number][] = [];
@@ -124,11 +126,38 @@ export function columnNames(svg: Element): void {
 }
 
 /**
+ * A name with no structure and no number in it: every word is the unit or the tail of a reading ("mmHg above healthy", "healthy"), its name and number having been cut off where the screen wrapped or
+ * clipped the label. A label that names nothing is worse than none (owner's audit, 14 Dec 2026: an orphan "mmHg above healthy" under Fig. 20), so it is left off the page.
+ */
+export function orphan(g: Element): boolean {
+  const words = kids(g).filter((t) => tag(t) === 'text').map((t) => (t.textContent ?? '').trim()).filter(Boolean);
+  // (lower case as a reading's tail is: a label "Healthy" that names a reference is not one)
+  return words.length > 0 && words.every((w) => /^(mmHg|above|vs\.?|healthy)$/.test(w));
+}
+
+/**
+ * A reading's tail "above healthy" or "vs healthy" (the figure's colour key already says the number is the rise above the healthy value) is left off the printed name: it is as wide as the name's
+ * words and value together, and a name that wide has no clear ground on a crowded figure. Only a tail that follows a number.
+ */
+export function trimHealthy(g: Element): void {
+  const ts = kids(g).filter((t) => tag(t) === 'text'), b = parseName(g.getAttribute('data-name'));
+  const text = (t: Element): string => (t.textContent ?? '').trim().toLowerCase();
+  const first = ts.find((t) => /^(above|vs\.?)$/.test(text(t)));
+  if (!b || !first || !ts.some((t) => /^[+\u2212-]?\d/.test(text(t)) && num(t, 'x') < num(first, 'x'))) return;
+  const cut = num(first, 'x'), rest = ts.filter((t) => num(t, 'x') >= cut - 0.01);
+  if (!rest.length || !rest.every((t) => /^(above|vs\.?|healthy)$/.test(text(t)))) return;
+  g.replaceChildren(...kids(g).filter((t) => !rest.includes(t)));
+  g.setAttribute('data-name', boxAttr({ ...b, w: Math.max(1, cut - b.x - 0.3 * num(first, 'font-size')) }));
+}
+
+/**
  * Every name of a figure set at one size (grow.ts evenName): the value and unit the app sets larger than the words come down to the words' size, the value in bold, the words keep their
  * line, and the name's box is its new one. Before the columns and the wrap are made, so they are judged on the names as printed. A name already at one size is left as it is.
  */
 export function evenNames(svg: Element): void {
   for (const g of nameEls(svg)) {
+    if (orphan(g)) { svg.replaceChildren(...kids(svg).filter((e) => e !== g)); continue; }
+    trimHealthy(g);
     const b = parseName(g.getAttribute('data-name'));
     if (!b || g.getAttribute('data-even') != null || !kids(g).every((t) => tag(t) === 'text' && num(t, 'font-size') > 0)) continue;
     const e = evenName(b, textsOf(g));
