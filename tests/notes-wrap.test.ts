@@ -623,8 +623,8 @@ test('charts are figures of the article: numbered in one sequence with the figur
     'the number goes with the last of many pictures');
   assert.match(html, /<svg data-k="0"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> Hepatic inflow\.<\/span><\/p><\/figure>/, 'and under a single chart (a head ending ", now" is the screen\'s moment: the caption leaves it, handout.ts chartName)');
   assert.match(html, /<svg data-k="4"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> Pressure from gut to heart\.<\/span><\/p>/, 'the caption names the chart, from its own sentence');
-  // (a chart whose sentence has a number in its head, or no sentence, takes no number at all: a caption is never "Fig. 8." alone, critique rec 5)
-  assert.match(html, /<svg data-k="1"[^>]*><\/svg><\/figure>/, 'never a number alone: a chart with no name of its own takes no caption');
+  // (a chart whose sentence has no head a caption can use takes the words of its slide; a caption is never "Fig. 8." alone, critique rec 5)
+  assert.match(html, /<svg data-k="1"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> \S[^<]*\.<\/span><\/p><\/figure>/, 'a chart with no name of its own takes its slide\'s words, so every chart has a number and a caption (B1, 14 Dec)');
   // (a label with no colon names itself by its first clause, the charts thread's chartName, 14 Dec)
   assert.match(html, /<svg data-k="5"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> Across the lobule\.<\/span>/);
   assert.doesNotMatch(html, /<b class="fk-no">Fig\. \d+<\/b><\/p>/, 'no caption is the number alone');

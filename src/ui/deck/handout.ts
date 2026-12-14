@@ -50,7 +50,8 @@ import { withInstruments } from './figures/instrument-merge.ts';
 import { withoutBlankFigures, withoutFlatReadings } from './figures/fit.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
 import { captionFromLabel, tidyName } from './figures/chart-caption.ts';
-import { SWATCH_WORDS, arteryKey, chartSubject, isCloseShot, legendOf, namesOf } from './figures/legend.ts';
+import { settingOf } from './figures/setting.ts';
+import { SWATCH_WORDS, arteryKey, chartSubject, isCloseShot, legendOf, midSentence, namesOf } from './figures/legend.ts';
 import type { LensId } from '../../scene/lenses/model.ts';
 
 /** The page's side padding on screen, in px, and the room a scaled sheet keeps from the screen's edge besides it (sheetFit). */
@@ -154,7 +155,7 @@ const paper = (S: string): string => `
   ${S} .cover .meta { grid-column: 3; padding-left: 4mm; text-align: right; }
   ${S} .cover h1 { grid-area: 2 / 1 / 3 / -1; margin: 7.4mm 0 0 -.02em; font-size: 58pt; line-height: 1.04; letter-spacing: -.037em; }
   ${S} .cover.long h1 { font-size: 44pt; letter-spacing: -.032em; } ${S} .cover.longer h1 { font-size: 36pt; letter-spacing: -.028em; }
-  ${S} .sum { grid-area: 3 / 1 / 4 / -1; margin-top: ${GAPS.line}; max-width: 150mm; font-family: ${BODY.stack}; font-variation-settings: 'opsz' 12; font-size: ${TYPE.lede}; line-height: 17.4pt;
+  ${S} .sum { grid-area: 3 / 1 / 4 / -1; margin-top: ${GAPS.line}; max-width: 150mm; text-wrap: balance; -webkit-hyphens: manual; hyphens: manual; font-family: ${BODY.stack}; font-variation-settings: 'opsz' 12; font-size: ${TYPE.lede}; line-height: 17.4pt;
     color: var(--ink-2); }
   ${S} .cover .rail { grid-area: 4 / 1 / 5 / -1; margin-top: 5mm; }
   ${S} .plan { display: block; } ${S} .cover .plan { grid-area: 5 / 1 / 6 / -1; margin-top: 6mm; }
@@ -223,7 +224,8 @@ const paper = (S: string): string => `
     font-weight: 600; font-variation-settings: 'opsz' 72; color: var(--ink); }
   /* the key line, the section's standfirst, in Inter under the title */
   ${S} .line-say { margin-top: ${GAPS.half}; max-width: 150mm; }
-  ${S} .line-say p:last-child { font-size: ${TYPE.key}; line-height: ${LEAD.key}; font-weight: 500; letter-spacing: -.002em; }
+  ${S} .line-say p + p { margin-top: ${GAPS.tight}; }
+  ${S} .line-say p { font-size: ${TYPE.key}; line-height: ${LEAD.key}; font-weight: 500; letter-spacing: -.002em; }
   /* the reading text in the reading face (BODY), on its line (BODY.line: one band of a figure's outline, notes-wrap.ts BAND_MM) */
   ${S} .slide .say { margin-top: ${GAPS.line}; font-family: ${BODY.stack}; font-size: ${BODY.size}; line-height: ${BODY.line}; font-variation-settings: ${BODY.axes};
     letter-spacing: .003em; color: var(--ink); }
@@ -323,7 +325,7 @@ ${paper('.full.paged')}
    no more than two lines in a row end in one: rec 12; ragged right, never justified) */
 .full.paged :is(.say, .ask) { hyphenate-limit-chars: 7 3 4; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 4; -webkit-hyphenate-limit-lines: 2; }
 /* (a key line or a title, set large, is never hyphenated, and its lines are balanced: rec 12) */
-.full.paged :is(.line-say, h1, h2) { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
+.full.paged :is(.line-say, h1, h2, .ask .q) { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
 .full.paged .say p + p, .full.paged .say + .say:not(.cont) p:first-child { margin-top: 0; text-indent: 1.2em; } .full.paged .slide .say + .say { margin-top: 0; }
 /* the magazine pass (13 Dec review, /mnt/project-files/notes-magazine-13dec/recs.md; the samples he approved, 14 Dec): one accent ink, used on purpose (the part of the talk in the running head,
    the kicker, the section number, a figure's number, the Q, the numbers of the outline and the aims), the readings are stat rows, the article ends on a small mark */
@@ -340,6 +342,9 @@ ${paper('.full.paged')}
 .full.paged .aims { display: block; padding: 4mm 0 0; border-top: .5pt solid var(--ink); border-bottom: 0; }
 .full.paged .aims ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2mm 7mm; font-family: ${BODY.stack}; font-variation-settings: ${BODY.axes}; font-size: ${BODY.size};
   line-height: 12.6pt; }
+/* (the objectives stand in columns by their count: one, two, three, then two for four, so no row is left with one stranded: B7, 14 Dec 2026) */
+.full.paged .aims ol[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+.full.paged .aims ol:is([data-count="2"], [data-count="4"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .full.paged :is(.col, .plate-text) .aims ol { grid-template-columns: minmax(0, 1fr); }
 .full.paged .plate-text > .aims { display: flow-root; margin-top: 4mm; }
 .full.paged .aims li { position: relative; margin: 0; padding-left: 7mm; }
@@ -496,14 +501,13 @@ function screenHTML(
   // (a question slide's prompt, when the block asks its own question with the answer, is that question in other words: the notes ask it once)
   const shown = [c && !asked(c.text) && !(c.kicker !== 'Case' && asks.length) ? c.text : '', parts[0]!.caseQ && !asked(parts[0]!.caseQ) ? parts[0]!.caseQ : ''].filter(Boolean);
   if (shown.length) rows.push(`<p class="case">${shown.map((t) => esc(plainText(t, fps[0] ?? null, fpAt, 'paper'))).join(' ')}</p>`);
-  // (a slide cut into cards can carry the same line on each: it prints once)
+  // (each card's own line is the block's key line, keyHTML; a card's caveat stays with the panel)
   parts.forEach((s, i) => {
-    if (s.line && i > 0 && !parts.slice(0, i).some((p) => p.line === s.line)) rows.push(`<p>${lineHTML(s.line, fps[i] ?? null, fpAt)}</p>`);
     if (s.caveat) rows.push(`<p>${lineHTML(s.caveat, fps[i] ?? null, fpAt)}</p>`);
   });
   // (a reading in an earlier card's words is that card's moment: only the last card's own words stand for the tiles, which are the last card's)
   const last = parts.at(-1)!, said = new Set([...readingsIn(last.line), ...readingsIn(last.caveat)]);
-  const key = parts[0]!.line ? lineHTML(parts[0]!.line, fps[0] ?? null, fpAt) : '';
+  const key = keyHTML(parts, fps, fpAt);
   // (the readings the page already prints, in its words or on its chart with the unit, are not said again)
   const printed = `${(key + rows.join('')).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')} ${others}`;
   const rd = readoutsOf(last, fps[parts.length - 1] ?? null, before, (id) => fpAt(id), said, printed, labels), t = readoutsHTML(held ? freshReadout(held, rd) : rd);
@@ -527,7 +531,10 @@ function eqsHTML(parts: readonly Slide[]): string {
 
 /** The block's key line, under its title: the slide's own line, as its card sets it, with its readings. One source for the slide's statement: the speaker's say line, which
  *  told the same in spoken words, is the Presenter view's and not the learner's (1 Dec 2026: the page printed the say line, the card and the background, three tellings of one fact). */
-const keyHTML = (parts: Slide[], fps: (Fp | null)[], fpAt: At): string => (parts[0]!.line ? lineHTML(parts[0]!.line, fps[0] ?? null, fpAt) : '');
+const keyHTML = (parts: Slide[], fps: (Fp | null)[], fpAt: At): string => parts
+  // (a slide cut into cards carries each card's line; a line two cards share prints once: the second card's line was set among the words of the On screen panel, in no key type, B6, 14 Dec 2026)
+  .filter((s, i) => s.line && !parts.slice(0, i).some((p) => p.line === s.line))
+  .map((s) => `<p>${lineHTML(s.line!, fps[parts.indexOf(s)] ?? null, fpAt)}</p>`).join('');
 
 /** The pictures a block prints, each with the slide it stands on: a chart a part's card draws again is the one chart (told by its head and its case's name). */
 function picturesOf(parts: readonly Slide[], charts: ReadonlyMap<string, readonly string[]>): { svgs: string[]; owners: Slide[] } {
@@ -817,23 +824,27 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   const scaledArtery = lenses.map((l) => (keyOf(l.lens)?.scale ? arteryOf(l.lens) : null)).find(Boolean) ?? null;
   const same = lenses.length < 2, lg = last
     ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? blockLens : null, key: same ? keyOf(blockLens) : null, names: namesOf(panels[0]!),
-        tool: last.tool?.kind ?? null, artery: scaledArtery, close: isCloseShot(last.scene?.shot) }) : null;
+        tool: last.tool?.kind ?? null, artery: scaledArtery, close: isCloseShot(last.scene?.shot), organ: last.scene?.terms?.includes('spleen') ? 'spleen' : null }) : null;
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a procedure's steps carry their monitor under each panel: the caption says so once)
   const all = ' Under each panel, the pressure recording at that step.';
   const some = ' Under a panel, the pressure recording at that step; a step that leaves it unchanged shows none.';
   const under = mons && ma > 0 ? (mons.every(Boolean) ? all : some) : '';
-  const what = lg ? `<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${esc(under)}</span>` : '';
+  // (a slider's panels say which quantity they step, from the first value to the last: "None ¼ ½ ¾ Occlusive" alone never named it, B3, 14 Dec 2026)
+  const sets = panels.slice(0, n).map(settingOf), stepped = sets.every((x) => x && x.name === sets[0]?.name) && n > 1 ? sets : null;
+  const steps = stepped ? ` The panels step the ${midSentence(stepped[0]!.name)} from ${midSentence(stepped[0]!.value)} to ${midSentence(stepped.at(-1)!.value)}.` : '';
+  const what = lg ? `<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${esc(under)}${esc(steps)}</span>` : steps ? `<span class="fk-name">${esc(steps.trim())}</span>` : '';
   // (the legend of the panels on a line of its own, like a key row: the caption's first line is nowrap, its words share the line with the number only)
   // (panels whose names are the names of their lens keys ("Oxygen", "Pressure") are said once, by the keys, which carry their letters)
   const lensName = (t: { label?: string }) => (t.label ?? '').toLowerCase();
-  const named = (t: { label?: string }) => !t.label || lenses.some((l) => (keyOf(l.lens)?.name ?? '').toLowerCase() === lensName(t));
+  // (a panel named by its lens, whole or in part ("Origin" for the key "Blood origin"), is said by that lens's key, which carries its letter: the letter is keyed once, B6)
+  const named = (t: { label?: string }) => !t.label || lenses.some((l) => { const k = (keyOf(l.lens)?.name ?? '').toLowerCase(), w = lensName(t); return k === w || (lenses.length > 1 && !!w && (k.includes(w) || w.includes(k))); });
   const saysLens = lenses.length > 1 && tags.slice(0, n).every(named);
   const entry = (l: string) => `<span><b>${esc(l.slice(0, 1))}</b>${esc(l.slice(1))}</span>`;
   // (panels none of which has words to say would print bare letters, "a b": the letters on the pictures stand alone)
   const row = saysLens || !tags.slice(0, n).some((t) => t.label) ? '' : `<p class="fig-key fig-scale gp-legend-row"><span class="gp-legend">${legend.map(entry).join(' ')}</span></p>`;
   const cap = `<p class="fig-key gp-cap">${num}${what}</p>${row}`;
-  const chars = lg ? lg.title.length + lg.sentence.length + under.length + 2 : 0;
+  const chars = lg ? lg.title.length + lg.sentence.length + under.length + steps.length + 2 : 0;
   const vars = `--pw:${pct(g.pw)};--pwc:${pct(0.5 - g.gap)};--gap:${pct(g.gap)};--full:${pct(1)};--ar:${a.toFixed(4)}`;
   const shape = `data-aspect="${g.aspect.toFixed(4)}" data-pw="${g.pw.toFixed(4)}"`;
   return `<figure class="fig group" data-n="${n}" ${shape} data-cap-chars="${chars}" data-cap-keys="${keys.length + (row ? 1 : 0)}" style="${vars}">`
@@ -852,7 +863,7 @@ function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefin
   // (the artery is named where a scale key stands under the figure, legend.ts arteryKey)
   const artery = keyOf(lens)?.scale ? readArtery(svg) : null;
   const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null, artery,
-    close: isCloseShot(last.scene?.shot) });
+    close: isCloseShot(last.scene?.shot), organ: last.scene?.terms?.includes('spleen') ? 'spleen' : null });
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a timeline whose day 0 looked like its days done printed once: its legend says so, figures/pair-alike.ts)
   const note = noteOfSvg(svg), said = note ? ` ${esc(note)}` : '';
@@ -897,7 +908,7 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
   return `<section class="slide">
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
-${key ? `<div class="line-say"><p>${key}</p></div>` : ''}${eqsHTML(b.parts)}
+${key ? `<div class="line-say">${key}</div>` : ''}${eqsHTML(b.parts)}
 ${o.same ? '' : figureHTML(b, figures, o.fig, o.again, o.mons, panelReadings(b.parts.at(-1)!, fpAt))}
 ${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, shownLabels, b.asks, o.held ?? null, d)}
 ${tbl}
@@ -988,7 +999,7 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
 <p class="by">${esc(AUTHOR)}</p><p class="meta">${esc(meta)}</p></div></div>
 ${d.summary ? `<p class="sum">${esc(plain(d.summary))}</p>` : ''}
 ${outline.length ? `<nav class="rail"><p class="lbl">${LEARNER.toc}</p><ol>${outline.map((k, i) => outlineItem(k, i, startOf(k))).join('')}</ol></nav>` : ''}
-${d.objectives.length ? `<div class="plan aims"><section><p class="lbl">${esc(OBJECTIVES_HEAD)}</p><ol>\
+${d.objectives.length ? `<div class="plan aims"><section><p class="lbl">${esc(OBJECTIVES_HEAD)}</p><ol data-count="${d.objectives.length}">\
 ${d.objectives.map((o, i) => `<li data-n="${i + 1}">${esc(plain(o))}</li>`).join('')}</ol></section></div>` : ''}
 </header>
 ${blocks.map((b, i) => blockHTML(d, b, fps, fpAt, charts, figures, marks[i], lines)).join('\n')}

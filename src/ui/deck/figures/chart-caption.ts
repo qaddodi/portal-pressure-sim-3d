@@ -5,14 +5,17 @@
 import { ABBREVIATIONS } from '../../../decks/names.ts';
 
 /** Words that are abbreviations wherever a name carries them: set in capitals, whatever case the builder wrote. */
-const ACRONYMS = new Set([...Object.keys(ABBREVIATIONS), 'MAP', 'SVR', 'LSM', 'SSM', 'HV', 'PSG', 'EUS', 'TIPS', 'DIPS', 'MELD', 'HRS', 'AKI', 'PVT', 'SOS', 'NSBB', 'EVL', 'CSPH', 'GRS', 'BRTO'].map((a) => a.toUpperCase()));
+const MORE = ['MAP', 'SVR', 'LSM', 'SSM', 'HV', 'PSG', 'EUS', 'TIPS', 'DIPS', 'MELD', 'HRS', 'AKI', 'PVT', 'SOS', 'NSBB', 'EVL', 'CSPH', 'GRS', 'BRTO'];
+const ACRONYMS = new Set([...Object.keys(ABBREVIATIONS), ...MORE].map((a) => a.toUpperCase()));
 /** Units a name carries after a comma ("Platelets, K/µL"), left off a caption: the axis says them. */
 const UNIT = /,\s*(?:mmHg|kPa|L\/min|K\/µL|g\/dL|mL\/day|cm\/s|mm|%|L|kg|\/min)(?=[\s,;:)]|$)/g;
 
 const capital = (t: string): string => (t ? t[0]!.toUpperCase() + t.slice(1) : t);
 /** A name as a caption writes it: no formula in brackets, no "(model)", no unit after a comma, abbreviations in capitals. */
 export function tidyName(t: string): string {
-  return t.replace(/\s*\([^)]*\)/g, '').replace(UNIT, '').replace(/,\s*\d+\s*s\b(?=\s+after)/, '').replace(/\b[A-Za-z]{2,5}\b/g, (w) => (ACRONYMS.has(w.toUpperCase()) ? w.toUpperCase() : w)).replace(/\bhe risk\b/g, 'HE risk').replace(/\s{2,}/g, ' ').trim();
+  const bare = t.replace(/\s*\([^)]*\)/g, '').replace(UNIT, '').replace(/,\s*\d+\s*s\b(?=\s+after)/, '');
+  const caps = bare.replace(/\b[A-Za-z]{2,5}\b/g, (w) => (ACRONYMS.has(w.toUpperCase()) ? w.toUpperCase() : w));
+  return caps.replace(/\bhe risk\b/g, 'HE risk').replace(/\s{2,}/g, ' ').trim();
 }
 /** The names of a chart's series in running text: the first capitalised, the rest as a sentence's middle (an abbreviation or a proper name keeps its capitals); each once. */
 const seriesOf = (t: string): string => {
@@ -21,14 +24,17 @@ const seriesOf = (t: string): string => {
 };
 const axisOf = (t: string): string => { const n = tidyName(t); return /[A-Z]/.test(n.slice(1)) ? n : n.slice(0, 1).toLowerCase() + n.slice(1); };
 
-/** The caption a sentence of a known kind gives ('' for a kind this does not read):
- *   a trial's card        "Garcia-Tsao 1985, Hepatology. Who: 93 patients…"   "Transfusion 2013 trial: patients 921…"   "Timolol 2005 and PREDESCI, side by side. …"
- *   a curve, a plane      "PPG and HVPG against portal vein thrombus, 0 to 100 %; this case at 100 %: …"   "PPG (PV − IVC), mmHg against HVPG (WHVP − FHVP), mmHg: Healthy, …"
- *   the Child–Pugh card   "Child–Pugh A 5: Bilirubin 1, …" */
+/** The caption a sentence of a known kind gives ('' for a kind this does not read).
+ *  A trial's card: "Garcia-Tsao 1985, Hepatology. Who: 93 patients…", "Transfusion 2013 trial: patients 921…", "Timolol 2005 and PREDESCI, side by side. …".
+ *  A curve or a plane: "PPG and HVPG against portal vein thrombus, 0 to 100 %; this case at 100 %: …", "PPG (PV − IVC), mmHg against HVPG (WHVP − FHVP), mmHg: Healthy, …".
+ *  The Child–Pugh card: "Child–Pugh A 5: Bilirubin 1, …". */
 export function captionFromLabel(label: string): string {
   const trial = /^(.+? trial): patients/.exec(label) ?? /^(.+?)\. Who:/.exec(label) ?? /^(.+?, side by side)\./.exec(label);
   if (trial) return trial[1]!.trim();
   if (/^Child–Pugh [ABC] \d+:/.test(label)) return 'Child–Pugh score';
+  // (the change-from-healthy chart grows by a state a slide: its caption names the last state it has reached, B5)
+  const shift = /^Change from healthy: .*?;?\s*([^;]+?), CO [\d.]+%[^;]*$/.exec(label);
+  if (shift) return `Change from healthy through ${shift[1]!.trim()}`;
   const m = /^([^:.]+?) against (.+?)(?:,\s*-?[\d.−]+ to |\s*[:;]|\s*$)/.exec(label);
   return m ? `${seriesOf(m[1]!)} against ${axisOf(m[2]!)}` : '';
 }

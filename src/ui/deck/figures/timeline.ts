@@ -22,12 +22,14 @@ export function spanWords(days: number): string {
   return plural(days, 'day');
 }
 
-/** The words under a timeline's figure at one of its rests: the start is "Day 0" with the state the days begin from where the slide names it ("Day 0: Varices banded"), the end is the slide's own
+/** The words under a timeline's figure at one of its rests: the start is the state the days begin from where the slide names it ("Varices banded", else "Day 0"), the end is the slide's own
  *  words for it ("10 months later") or the span ("6 months later"). */
 export function restWords(s: Slide, rest: Rest): string {
   const l = s.lapse;
   if (!l) return '';
-  return rest === 'start' ? (l.from ? `Day 0: ${l.from}` : 'Day 0') : l.to ?? `${spanWords(l.days)} later`;
+  // (the start says the state the days begin from in the slide's own words, never "Day 0:" in front of it: a state that names its own time ("Two years on", "Fasting") contradicted it, and a talk timed
+  // in minutes has no day 0; with no state named, it is the start of the days)
+  return rest === 'start' ? l.from ?? 'Day 0' : l.to ?? `${spanWords(l.days)} later`;
 }
 
 /** The two figures a timeline slide prints, in reading order, each with its words; none for a slide that plays no days. */
