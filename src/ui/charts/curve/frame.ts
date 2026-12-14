@@ -186,9 +186,13 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   cutVs.forEach((q: Any) => {
     const nm = t.cutNames?.[q.v], vtxt = minusFixed(q.v, Number.isInteger(q.v) ? 0 : 1), isHeld = held(q);
     const y = YL(q.v), txt = nm ? (isHeld ? nm : `${nm} ≥${withUnit(vtxt, ls[0].unit)}`) : P.cutWords(ls[0].k, q.v) || `${G.ag ? P.readingName(t) : ls[0].name} ${withUnit(vtxt, ls[0].unit)}`;
-    cutLabs.push({ txt, rate: q.rate, short: nm ? null : P.cutWords(ls[0].k, q.v) ? txt : vtxt, twS: 1.12 * cw(vtxt, f, true), tw: 1.12 * cw(txt, f, true), lines: cutVs.filter((o: Any) => o !== q && !held(o)).map((o: Any) => ({ y: YL(o.v), x0: L, x1: R })),
+    // (on paper the gridlines cost a name more than a data line does, less than a word on a word)
+    const grid = c.paper ? sL.ticks.filter((v: number) => Math.abs(YL(v) - y) > 1).map((v: number) => ({ y: YL(v), x0: L, x1: R, w: 4 })) : [];
+    const others = cutVs.filter((o: Any) => o !== q && !held(o)).map((o: Any) => ({ y: YL(o.v), x0: L, x1: R }));
+    cutLabs.push({ txt, rate: q.rate, short: nm ? null : P.cutWords(ls[0].k, q.v) ? txt : vtxt, twS: 1.12 * cw(vtxt, f, true), tw: 1.12 * cw(txt, f, true), lines: [...others, ...grid],
       cands: [{ x: R - 3, y: y - 0.35 * f, anchor: 'end' }, { x: L + 3, y: y - 0.35 * f, anchor: 'start' },
-        { x: R - 3, y: y + 0.35 * f, anchor: 'end', on: true }, { x: L + 3, y: y + 0.35 * f, anchor: 'start', on: true },
+        // (on paper a name is never set on its own line, the halo only breaks the line round it: it reads struck through, Same pressure different kidney 6)
+        ...(c.paper ? [] : [{ x: R - 3, y: y + 0.35 * f, anchor: 'end', on: true }, { x: L + 3, y: y + 0.35 * f, anchor: 'start', on: true }]),
         { x: R - 3, y: y + 1.05 * f, anchor: 'end' }, { x: L + 3, y: y + 1.05 * f, anchor: 'start' },
         ...(isHeld ? [{ x: L + 0.3 * (R - L), y: y - 0.35 * f, anchor: 'start' }, { x: L + 0.55 * (R - L), y: y - 0.35 * f, anchor: 'start' }, { x: L + 0.3 * (R - L), y: y + 1.05 * f, anchor: 'start' }] : [])] });
     if (!isHeld) { const g = lk('plot.grid.line', { cut: true, rate: q.rate }); cutShapes.push({ k: 'line', x1: L, x2: R, y1: y, y2: y, pen: stroke(g) }); }
@@ -307,6 +311,8 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   if (ok) atShapes.push({ k: 'line', x1: cxNow, x2: cxNow, y1: xk ? B - 0.8 * f : T - 0.4 * f, y2: B, pen: stroke(lk('cv.at', { atx: !!xk })), key: 'cv-at' });
   const ob: Any = { segs, boxes: [] as number[][], lines: [...cutVs.filter((q: Any) => !held(q)).map((q: Any) => ({ y: YL(q.v), x0: L, x1: R, w: 5 })), { y: B, x0: L, x1: R }],
     bounds: [L + 1, T - 1.3 * f, R - 1, B - 0.15 * f], cutBounds: [L, T - 0.1 * f, R, B - 0.1 * f], inside: [0, 0, G.w, G.h] };
+  // (on paper the gridlines are lines a word keeps off too: a reading on one reads struck through, Same pressure different kidney 6)
+  if (c.paper) sL.ticks.forEach((v: number) => ob.lines.push({ y: YL(v), x0: L, x1: R, w: 3 }));
   const rr = Math.max(5, f * 0.45) + 2, ddr = dr + 2;
   const boxes: number[][] = [...(ok ? [xk ? [cx - 1.5, G.B - 0.8 * f, cx + 1.5, G.B] : [cx - 1.5, G.T - 0.4 * f, cx + 1.5, G.B]] : []),
     ...dotPts.flatMap((d) => d.at.filter(Boolean).map((p) => [p![0] - ddr, p![1] - ddr, p![0] + ddr, p![1] + ddr]))];

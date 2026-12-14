@@ -66,6 +66,8 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
     }
     for (const cut of sc.cuts) {
       const y = l.Y(cut.v), tgt = sc.zones.some((z) => z.target);
+      // (on paper a head's value keeps off the gridlines: a reading on one reads struck through, Same pressure different kidney 6)
+      if (c.paper) boxes.push([L, R, y - 0.5, y + 0.5]);
       if (tgt) { const e = lk('cv.zone.edge'); shapes.push({ k: 'line', x1: L, x2: R, y1: y, y2: y, pen: { color: e.stroke!, w: e.width!, dash: e.dash } }); }
       else { const g = lk('plot.grid.line', { cut: true, rate: cut.rate }); shapes.push({ k: 'line', x1: L, x2: R, y1: y, y2: y, pen: { color: g.stroke!, w: g.width!, dash: g.dash } }); }
       // (The goal's name inside its band, under its edge, where the band is tall enough; else its number in the margin, green.)
@@ -77,7 +79,7 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
         };
         const name = `Variceal <${fmtN(cut.v)}`;
         const at = goalSpot(L, R, f, y, l.Y(sc.min), lines.map((q) => q.Y(before[q.j]!)), endv ? lines.map((q) => q.Y(endv[q.j]!)) : undefined,
-          { w: evCw(name, f), start: lines.map((q) => tag(X(0), before[q.j]!, q)), end: lines.map((q) => tag(R, (endv || before)[q.j]!, q)) });
+          { w: evCw(name, f), ...(c.paper ? { vx: X(0) } : {}), start: lines.map((q) => tag(X(0), before[q.j]!, q)), end: lines.map((q) => tag(R, (endv || before)[q.j]!, q)) });
         say(at[0], at[2], name, lk('cv.zone.t'), { anchor: at[1] });
       } else if (room(y)) {
         taken.push(y); say(px, y + 0.35 * f, fmtN(cut.v), lk('cv.tc', { tc: cut.rate === 'ok' ? '' : cut.rate }), { anchor });
@@ -87,6 +89,7 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
     }
     for (const v of [sc.max, sc.min]) {
       const y = l.Y(v);
+      if (c.paper && left) boxes.push([L, R, y - 0.5, y + 0.5]);
       if (left) { const g = lk('plot.grid.line', { cut: false }); shapes.push({ k: 'line', x1: L, x2: R, y1: y, y2: y, pen: { color: g.stroke!, w: g.width! } }); }
       if (room(y)) say(px, y + 0.35 * f, fmtN(v), lk('time.grid.text', {}, l.c), { anchor });
       if (room(y)) taken.push(y);
