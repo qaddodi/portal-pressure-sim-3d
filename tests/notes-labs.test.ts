@@ -54,9 +54,10 @@ test('the kidney and the blood have their own tables; a reading in no test card 
   assert.match(k, /Renin\|2\.3\| \|× normal\|0\.9–1\.1\|↑\| Raised/);
   assert.match(k, /Intra-abdominal pressure\|13\| \|mmHg\|<12\|↑\| Intra-abdominal hypertension/);
   assert.doesNotMatch(k, /Portal vein/);
-  const b = text(labsHTML(slideWith(['hb', 'plt', 'salb']), { hb: 8.7, plt: 42, salb: 2.7, asc: 0 }));
+  // (the hemoglobin's reference is the case's: a man's 13, H5 item 18; tests/case-sex.test.ts)
+  const b = text(labsHTML(slideWith(['hb', 'plt', 'salb']), { hb: 8.7, plt: 42, salb: 2.7, asc: 0 }, new Set(), '', 'man'));
   assert.match(b, /Flag\|Blood\|/);
-  assert.match(b, /Hemoglobin\|8\.7\| \|g\/dL\|≥12\|↓\| Low/);
+  assert.match(b, /Hemoglobin\|8\.7\| \|g\/dL\|≥13\|↓\| Low/);
   assert.match(b, /Platelets\|42\| \|K\/µL\|≥150\|↓\| <150/);
   assert.match(b, /Serum albumin\|2\.7/);
   assert.equal(labsHTML(slideWith(['asc', 'pv']), FLUID), '', 'no laboratory reading, no table');

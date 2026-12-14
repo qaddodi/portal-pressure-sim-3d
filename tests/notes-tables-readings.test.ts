@@ -172,11 +172,11 @@ const slideWith = (keys: string[]): Slide => ({ tiles: { keys } } as unknown as 
 const flat = (h: string): string => h.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
 
 test('F5. an in-range result carries no flag word: an encephalopathy index of 0.00 is not "Low" in a lab table', () => {
-  const t = flat(labsHTML(slideWith(['he', 'hb']), { he: 0, hb: 8.7 }));
+  const t = flat(labsHTML(slideWith(['he', 'hb']), { he: 0, hb: 8.7 }, new Set(), '', 'woman'));
   assert.doesNotMatch(t, /Encephalopathy risk index\|0\.00[^|]*\|[^|]*\|[^|]*\|[^|]*\|[^|]*Low/, 'the in-range index prints no "Low"');
   assert.match(t, /Hemoglobin\|8\.7\| \|g\/dL\|≥12\|↓\| Low/, 'an abnormal result keeps its arrow and word');
   assert.match(t, /Encephalopathy risk index\|[^|]*\|[^|]*0\.00/, 'the index is still printed');
-  const normal = labsHTML(slideWith(['hb', 'salb']), { hb: 13.5, salb: 4, asc: 0 });
+  const normal = labsHTML(slideWith(['hb', 'salb']), { hb: 13.5, salb: 4, asc: 0 }, new Set(), '', 'man');
   assert.doesNotMatch(normal, /Normal|Low|<th scope="col">Flag/, 'nothing flagged: no flag words and no Flag column');
 });
 

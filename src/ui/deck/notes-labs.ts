@@ -11,6 +11,8 @@ import { valueText } from '../text/tokens.ts';
 import { rateShown, scaleOf } from '../cards/ratings.ts';
 import { NO_ASC, TILE } from './from2d/table-marks.js';
 import { IAP_BANDS, iapSev } from '../tests/copied/abdomen-slice.copied.js';
+import { factValue } from '../../clinical/facts.ts';
+import type { Sex } from '../../decks/case-sex.ts';
 
 const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
@@ -19,8 +21,8 @@ interface Test {
   name: string;
   /** a small line under the name: what the reading is made of (the tile's own subtitle) */
   sub?: string;
-  /** the cut-offs as the tile's bar draws them, in lines of at most a few words */
-  ref(fp: Fp): string[];
+  /** the cut-offs as the tile's bar draws them, in lines of at most a few words; `sex` the case's, where the reference differs by sex */
+  ref(fp: Fp, sex?: Sex | null): string[];
   /** the way a flagged result lies from its cut-off */
   dir(fp: Fp, word: string): '↑' | '↓' | '';
   /** the tile's word for a result that is not flagged is an interpretation worth printing (the SAAG's "Not portal hypertension"), where for every other test it is only "Normal" or "Low risk" */
@@ -30,6 +32,10 @@ interface Test {
 const cuts = (k: string): number[] => [...(scaleOf(k)?.[2] ?? [])];
 const num = (v: number, d: number): string => v.toFixed(d);
 const none = (): string[] => ['—'];
+/** The lower limit of a normal hemoglobin, by the case's sex (facts hb.normal.man and hb.normal.woman, WHO 2024; H5 item 18): a man's 13, a woman's 12, and both, named,
+ *  for a slide whose case has no recorded sex, so the reference is never silently a man's or a woman's. */
+const HB_LOW = { man: factValue('hb.normal.man'), woman: factValue('hb.normal.woman') } as const;
+const hbRef = (sex: Sex | null | undefined): string[] => (sex ? [`≥${HB_LOW[sex]}`] : [`≥${HB_LOW.woman} (women)`, `≥${HB_LOW.man} (men)`]);
 
 /** Every reading of the printed labs, by the tile's key: the Tests cards' own (Ascites, Kidney, the blood). The order is the order a panel prints. */
 const TESTS: Record<string, Test> = {
@@ -46,8 +52,8 @@ const TESTS: Record<string, Test> = {
   rpp: { name: 'Abdominal perfusion pressure', sub: TILE.rpp?.s, ref: none, dir: () => '' },
   iap: { name: 'Intra-abdominal pressure', ref: () => [`<${IAP_BANDS[1]?.[0]}`], dir: () => '↑' },
   // blood
-  hb: { name: 'Hemoglobin', ref: () => [`≥${cuts('hb')[1]}`], dir: () => '↓' },
-  hbTo: { name: 'Hemoglobin after re-equilibration', ref: () => [`≥${cuts('hb')[1]}`], dir: () => '↓' },
+  hb: { name: 'Hemoglobin', ref: (_f, sex) => hbRef(sex), dir: () => '↓' },
+  hbTo: { name: 'Hemoglobin after re-equilibration', ref: (_f, sex) => hbRef(sex), dir: () => '↓' },
   plt: { name: 'Platelets', ref: () => [`≥${cuts('plt')[0]}`], dir: () => '↓' },
   he: { name: 'Encephalopathy risk index', sub: '0 to 1', ref: () => [`<${num(cuts('he')[0] ?? 0, 2)}`], dir: () => '↑' },
 };
@@ -80,22 +86,25 @@ function resultOf(k: string, fp: Fp): { number: string; unit: string } | null {
   return m ? { number: m[1]!, unit: m[2] ?? '' } : null;
 }
 
-function cellOf(k: string, fp: Fp): Cell | null {
+function cellOf(k: string, fp: Fp, sex: Sex | null = null): Cell | null {
   const test = TESTS[k], at = resultOf(k, fp);
   if (!test || !at) return null;
   const f = fp as Record<string, number | null | undefined>;
   // (no fluid to sample: the tap's numbers are no readings, as the card says "No ascites to sample")
   const nofluid = FLUID_OWN.includes(k) && (f.asc ?? 0) < NO_ASC;
-  if (nofluid) return { number: '—', unit: '', word: 'No ascites to sample', arrow: '', flagged: false, ref: test.ref(fp), test };
+  if (nofluid) return { number: '—', unit: '', word: 'No ascites to sample', arrow: '', flagged: false, ref: test.ref(fp, sex), test };
   const [cls, said] = rateShown(k, f) as readonly [string | null, string];
   const sev = k === 'iap' ? iapSev(f.iap ?? 0) : '';
   const word = k === 'iap' ? IAP_FLAG[sev]! : TEXTBOOK_FLAG[said] ?? said;
   // (a result is flagged where the tile colours it: amber or red, or the gray High / Low of the protein and renin, the platelets' "<150")
-  const flagged = k === 'iap' ? sev !== 'ok' : cls === 'mid' || cls === 'hi' || ((k === 'tp' || k === 'renin' || k === 'plt') && cls === 'info');
+  // (a hemoglobin under the case's own lower limit is low though the tile's bar, drawn at a woman's 12, calls it normal: a man at 12.5 g/dL is anemic)
+  const lowForSex = (k === 'hb' || k === 'hbTo') && !!sex && (f[k] ?? Infinity) < HB_LOW[sex];
+  const flagged = lowForSex || (k === 'iap' ? sev !== 'ok' : cls === 'mid' || cls === 'hi' || ((k === 'tp' || k === 'renin' || k === 'plt') && cls === 'info'));
   const arrow = flagged ? test.dir(fp, said) : '';
   // (the FLAG column is for an abnormal result only, as a laboratory prints it: an in-range 0.00 was flagged "Low", the tile's word for a low RISK, which a lab table reads as below range:
   //  Encephalopathy 2, review F5; a result in range prints no word, bar an interpretation the test keeps)
-  return { number: at.number, unit: at.unit, word: flagged || test.keepWord ? word : '', arrow, flagged, ref: test.ref(fp), test };
+  const shownWord = lowForSex && cls === 'ok' ? 'Low' : word;
+  return { number: at.number, unit: at.unit, word: flagged || test.keepWord ? shownWord : '', arrow, flagged, ref: test.ref(fp, sex), test };
 }
 
 /** Which of the two optional columns a table prints: the reference where any row has one, the flag where any row has a word to put in it. A column with nothing in any row is not printed
@@ -116,7 +125,7 @@ function rowHTML(c: Cell, cols: { ref: boolean; flag: boolean }): string {
 /** The labs of a slide as one printed table, a group of rows for each test card the slide shows (its title in small capitals over its rows), or '' when it shows none: `s` the slide (its
  *  tiles say which readings its cards show), `fp` its state. One head and one set of columns serve every group, so the results line up down the table. A reading the block's words already print
  *  (`said`: braced in its line; `printed`: the words as they stand) is left out, as the notes say each number once (owner, 1 Dec 2026). */
-export function labsHTML(s: Slide, fp: Fp | null, said: ReadonlySet<string> = new Set(), printed = ''): string {
+export function labsHTML(s: Slide, fp: Fp | null, said: ReadonlySet<string> = new Set(), printed = '', sex: Sex | null = null): string {
   const keys = new Set(s.tiles?.keys ?? []);
   if (!fp || !keys.size) return '';
   const fluid = FLUID_OWN.some((k) => keys.has(k));
@@ -125,7 +134,7 @@ export function labsHTML(s: Slide, fp: Fp | null, said: ReadonlySet<string> = ne
     // (the serum albumin has one home: with the fluid where the slide shows the fluid's numbers, else with the blood)
     const own = p.keys.filter((k) => keys.has(k) && (k !== 'salb' || (p.id === 'fluid') === fluid));
     const cells = own.filter((k) => !said.has(k)).flatMap((k) => {
-      const c = cellOf(k, fp);
+      const c = cellOf(k, fp, sex);
       return c && !(c.unit && printed.includes(`${c.number} ${c.unit}`.replace(/\s/g, ' '))) ? [c] : [];
     });
     if (cells.length) panels.push({ p, cells });
