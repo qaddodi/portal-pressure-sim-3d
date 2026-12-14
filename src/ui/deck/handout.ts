@@ -645,11 +645,16 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   const what = lg ? `<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}</span>` : '';
   // (the legend of the panels on a line of its own, like a key row: the caption's first line is nowrap, its words share the line with the number only)
-  const row = `<p class="fig-key fig-scale gp-legend-row"><span class="gp-legend">${legend.map((l) => `<span><b>${esc(l.slice(0, 1))}</b>${esc(l.slice(1))}</span>`).join(' ')}</span></p>`;
+  // (panels whose names are the names of their lens keys ("Oxygen", "Pressure") are said once, by the keys, which carry their letters)
+  const lensName = (t: { label?: string }) => (t.label ?? '').toLowerCase();
+  const named = (t: { label?: string }) => !t.label || lenses.some((l) => (keyOf(l.lens)?.name ?? '').toLowerCase() === lensName(t));
+  const saysLens = lenses.length > 1 && tags.slice(0, n).every(named);
+  const entry = (l: string) => `<span><b>${esc(l.slice(0, 1))}</b>${esc(l.slice(1))}</span>`;
+  const row = saysLens ? '' : `<p class="fig-key fig-scale gp-legend-row"><span class="gp-legend">${legend.map(entry).join(' ')}</span></p>`;
   const cap = `<p class="fig-key gp-cap">${num}${what}</p>${row}`;
   const chars = lg ? lg.title.length + lg.sentence.length + 2 : 0;
   const vars = `--pw:${pct(g.pw)};--pwc:${pct(0.5 - g.gap)};--gap:${pct(g.gap)};--full:${pct(1)};--ar:${a.toFixed(4)}`;
-  return `<figure class="fig group" data-n="${n}" data-aspect="${g.aspect.toFixed(4)}" data-cap-chars="${chars}" data-cap-keys="${keys.length + 1}" style="${vars}">`
+  return `<figure class="fig group" data-n="${n}" data-aspect="${g.aspect.toFixed(4)}" data-cap-chars="${chars}" data-cap-keys="${keys.length + (row ? 1 : 0)}" style="${vars}">`
     + `<div class="gp-grid" data-cols="${colsOf(n)}">${pics}</div>${cap}${keys.join('')}</figure>`;
 }
 
