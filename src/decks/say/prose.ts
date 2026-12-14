@@ -35,7 +35,10 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   ['Ask, and let someone argue for waiting. ', ''],
   ['Ask whether hour 84 is too late. ', ''],
   ['Ask what this is before what to do. ', ''],
-  ['The curve is not a measurement: the same patient bled further and transfused up three units from here. The blood pressure and the portal pressure climb together.', 'The blood pressure and the portal pressure climb together as blood is replaced.'],
+  [
+    'The curve is not a measurement: the same patient bled further and transfused up three units from here. The blood pressure and the portal pressure climb together.',
+    'The blood pressure and the portal pressure climb together as blood is replaced.',
+  ],
   ['Hold on to the total and to "spurting": the next question turns on both.', 'The total and the spurting varix decide the next question.'],
   ['The words matter at the bedside. A salvage TIPS', 'A salvage TIPS'],
   // Budd–Chiari
@@ -54,6 +57,8 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   ['The thrombus resolves here; in patients it does not always.', 'The thrombus does not always resolve.'],
   ['The thrombus resolves here on anticoagulation; in patients the vein recanalizes in only some.', 'On anticoagulation the vein recanalizes in only some patients.'],
   ['Here the HVPG falls at the pace of the LSM, faster than in patients:', 'In this patient the HVPG falls at the pace of the LSM, faster than is usual:'],
+  // The lobule: how the figure's cells are laid out is the figure's business
+  [' Under Voronoi the figure lets the cells round the lobule in focus vary, and gives that one a cell of its own so that it meets its neighbours with no gap.', ''],
   // The portal circulation
   [' Colored by origin, each vein keeps the color of its source, and the colors run side by side into the portal vein.', ''],
   ['the drawn 100 nm is a round figure inside that range', '100 nm is a round figure within that range'],
