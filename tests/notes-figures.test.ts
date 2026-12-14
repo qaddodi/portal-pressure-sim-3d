@@ -139,7 +139,8 @@ test('on paper a name grows toward 8 pt about its middle, never past the figure,
 
 test('the notes place each figure under its block\'s key line, inside the block\'s top, with its lens key in words; the notes without figures are as they were', async () => {
   const d = (await loadBuiltin('ncph'))!;
-  const asks = figureAsks(d);
+  // (a slider's later figures are the group's panels, printed as one figure with the first: tests/notes-figure-group.test.ts)
+  const asks = figureAsks(d).filter((a) => !a.slider || a.slider.k === 1);
   assert.ok(asks.length >= 3, 'NCPH has figures');
   const figs = new Map(asks.map((a) => [a.block, `<svg data-fig="${a.block}"></svg>`]));
   const plain = handoutHTML(d, []), withFigs = handoutHTML(d, [], '', undefined, figs);

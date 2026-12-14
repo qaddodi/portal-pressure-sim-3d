@@ -619,7 +619,7 @@ test('over every talk, a block whose figure was drawn prints it where the plate 
   let blocks = 0;
   const ids = [...new Set([...builtinDecks().map((x) => x.id), ...lazyDecks().map((x) => x.id)])];
   for (const id of ids) {
-    const d = (await loadBuiltin(id))!, asks = figureAsks(d).filter((a) => !a.button || a.button.k === 0);
+    const d = (await loadBuiltin(id))!, asks = figureAsks(d).filter((a) => (!a.button || a.button.k === 0) && (!a.slider || a.slider.k === 1));
     if (!asks.length) continue;
     const figures = new Map(asks.map((a) => [a.block, figureSvg({ ...FIG, wrap: { id: `${d.id}-${a.block}`, mask: 'data:image/png;base64,BB', rows } })]));
     const html = handoutHTML(d, [], '', undefined, figures);

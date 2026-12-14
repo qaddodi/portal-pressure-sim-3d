@@ -15,6 +15,7 @@ import type { CompareOpt } from '../../../decks/controls.ts';
 import { blocksOf } from '../notes-model.ts';
 import type { FigureAsk } from './blocks.ts';
 import { showsFigure } from './blocks.ts';
+import { sliderOf } from './slider-stops.ts';
 
 /** A compare button as the notes read it: its place in the row (k), the caption words, whether it is the slide's own state, and the lens the figure it makes is coloured by. */
 export interface ButtonState { k: number; label: string; own: boolean; how: CompareOpt['how']; lens: string | null }
@@ -35,19 +36,21 @@ export function buttonStates(s: Pick<Slide, 'controls' | 'scene'>): ButtonState[
   return row.map((o, k) => ({ k, label: o.label, own: k === own, how: o.how, lens: o.how === 'lens' && !o.own && o.lens ? o.lens : base }));
 }
 
-/** The asks of a talk with its buttons' figures put in: a block whose slide has such a row is asked for as a group, one figure for each button of the row in the row's order, the slide's own
+/** (a slide that has a slider moving the model as well as a row of buttons, Circuit 4's fibrosis slider over three drugs, prints its figures along the slider: slider-stops.ts; the slide's
+ *  headline is the slider's trend, and a figure for every button at every value would be fifteen)
+ *  The asks of a talk with its buttons' figures put in: a block whose slide has such a row is asked for as a group, one figure for each button of the row in the row's order, the slide's own
  *  button drawn as the slide's own state (even where the plan leaves the block's figure out as a repeat of the block before it: a group needs its first member). `asks` is the plan, in the
  *  talk's order; every other ask stands as it was. */
 export function withStates(d: Pick<Deck, 'id' | 'slides'>, asks: readonly FigureAsk[]): FigureAsk[] {
   const group = new Map<string, FigureAsk[]>();
   for (const b of blocksOf(d)) {
-    const id = b.parts[0]!.id, last = b.parts.at(-1)!, states = showsFigure(last) ? buttonStates(last) : null;
+    const id = b.parts[0]!.id, last = b.parts.at(-1)!, states = showsFigure(last) && !sliderOf(last) ? buttonStates(last) : null;
     if (states) group.set(id, states.map((st) => ({ block: stateKey(id, st.k), slide: last.id, lens: st.lens, button: { k: st.k, of: states.length, label: st.label, own: st.own } })));
   }
   const out: FigureAsk[] = [];
   for (const b of blocksOf(d)) {
     const id = b.parts[0]!.id, g = group.get(id);
-    if (g) out.push(...g); else out.push(...asks.filter((a) => a.block === id));
+    if (g) out.push(...g); else out.push(...asks.filter((a) => a.block === id || a.block.startsWith(`${id}#`)));
   }
   return out;
 }
