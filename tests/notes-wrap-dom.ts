@@ -37,7 +37,8 @@ export class El {
   closest(sel: string): El | null { let e: El | null = this; while (e && !e.matches(sel)) e = e.parentElement; return e; }
   get height(): number {
     const kids = this.children.reduce((a, c) => a + c.height, 0);
-    if (this.classList.contains('plate-sp') || this.classList.contains('fig')) return 0;
+    if (this.classList.contains('plate-sp')) return 0;
+    if (this.classList.contains('fig')) return this.figHeight();
     if (this.classList.contains('plate-body')) {
       const fh = Number.parseFloat(this.vars['--fh'] ?? '0') * 96 / 25.4;
       // (`bodyOver`: what a browser lays beyond the estimate, px, for the test of a plate that comes out taller than its room was worked out to be)
@@ -48,6 +49,14 @@ export class El {
     if (this.classList.contains('cols') && this.parentElement) return Math.max(this.clientHeight, ...this.children.map((c) => c.height));
     const own = this.tagName === 'p' && !this.children.length ? this.text.split(/(?<=[.?!])\s+/).filter(Boolean).length * SENTENCE_PX : this.h;
     return own + kids;
+  }
+  /** A figure's height as printed: none, unless the document says how tall its figures print (`figPx` at `figAtMm` wide, then in step with the width it is set at: a column figure's own
+   *  width, or its plate's --fw), for the tests of a figure that prints taller than its plan. */
+  figHeight(): number {
+    const d = this.ownerDocument;
+    if (!d.figPx) return 0;
+    const body = this.parentElement?.classList.contains('plate-body') ? this.parentElement : null, w = Number.parseFloat((body ? body.vars['--fw'] : this.vars.width) ?? '');
+    return d.figPx * (w > 0 ? w / d.figAtMm : 1);
   }
   get scrollHeight() { return this.height; }
   get offsetHeight() { return this.height; }
@@ -69,6 +78,8 @@ export const INNER_PX = 900;
 export class Doc {
   body = new El('body', this);
   bodyOver = 0;
+  /** how tall each figure prints, px, at `figAtMm` wide (0: figures take no height, as before) */
+  figPx = 0; figAtMm = 1;
   createElement(tag: string) { return new El(tag, this); }
 }
 export const el = (doc: Doc, tag: string, cls: string, h = 0, ...kids: El[]) => { const e = doc.createElement(tag); e.className = cls; e.h = h; e.append(...kids); return e; };
@@ -78,8 +89,16 @@ export const sentences = (n: number): string => Array.from({ length: n }, (_, i)
 
 /** A block of the notes as handout.ts writes it: the top (kick, title, line, figure, what is on screen, chart), the background, the question, the sources. `fig` is the figure's svg attributes
  *  (a viewBox and the outline) or none; `kick`, the block opens a part of the talk. */
-export function block(doc: Doc, o: { fig?: { aspect?: number; rows?: string } | null; say?: number; pics?: number; picH?: number; kick?: boolean } = {}): El {
+export function block(doc: Doc, o: { fig?: { aspect?: number; rows?: string } | null; say?: number; pics?: number; picH?: number; kick?: boolean; group?: number } = {}): El {
   const svg = doc.createElement('svg');
+  // (`group`: a figure group of panels its shape (handout.ts groupHTML), its legend sized from its letters and keys)
+  if (o.group) {
+    const g = el(doc, 'figure', 'fig group', 0, el(doc, 'div', 'gp-grid', 0), el(doc, 'p', 'fig-key gp-cap', 14));
+    Object.assign(g.attrs, { 'data-aspect': String(o.group), 'data-cap-chars': '120', 'data-cap-keys': '2' });
+    const top = el(doc, 'div', 'top', 0, ...(o.kick ? [el(doc, 'p', 'kick', 14)] : []), el(doc, 'h2', '', 26), el(doc, 'div', 'line-say', 56), g);
+    const sec = el(doc, 'section', 'slide', 0, top, el(doc, 'div', 'say', 0, para(doc, sentences(o.say ?? 4))));
+    return sec;
+  }
   if (o.fig) { const a = o.fig.aspect ?? 1.25; svg.setAttribute('viewBox', `0 0 ${Math.round(a * 700)} 700`); svg.setAttribute('data-wrap', o.fig.rows ?? Array.from({ length: 48 }, (_, i) => (i === 0 ? 0.2 : 0.9)).join(',')); }
   const fig = o.fig ? el(doc, 'figure', 'fig', 250, el(doc, 'div', 'fig-pic', 0, svg), el(doc, 'p', 'fig-key', 14)) : null;
   const pics = o.pics ?? 1;
