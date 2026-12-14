@@ -284,6 +284,11 @@ export const TAIL_FILL = 0.3, TAIL_CANDS = 2;
 export const TAIL_TRIES: readonly Try[] = [{ scale: 0.86, spill: true }, { scale: 0.74, spill: true }, { scale: 0.62, spill: true }];
 /** A sheet that leaves no more than this share of its page empty is kept without laying another version of it. */
 export const GOOD_ENOUGH = 0.05;
+/** What a block set in the columns for want of room for its plate counts against the sheet: a group of panels, which a column's width makes small, counts as several. */
+const spillOf = (s: Story): number => (s.group ? GROUP_SPILL : 1);
+export const GROUP_SPILL = 6;
+/** The share of a sheet that must be free before a group of panels is set in its columns rather than open the next sheet. */
+export const GROUP_FREE = 0.3;
 
 /** How a laid sheet is judged (lower is better): the share of its page left empty (columns short of their region, paper beside a figure its words did not reach, paper under its last
  *  row), and a little for each figure set smaller than the sheet would give it, a block set in the columns for want of room for its plate, a section's title left at a sheet's foot without its
@@ -296,11 +301,15 @@ export interface SheetMarks {
   holes?: number;
   /** the sheet holds nothing of what it was laid from (pagination moves on by one unit so nothing loops) */
   none?: boolean;
+  /** figures and charts that go overleaf, a page from their block's words or heading on this sheet */
+  parted?: number;
 }
 /** The tallest blank a column may leave on a sheet that does not end the talk, mm: three lines of the background (owner, 13 Dec 2026 evening: "empty areas like lands of emptiness"). */
 export const HOLE_MM = 3 * BAND_MM;
+/** What a figure or chart printed a page from its section costs a sheet's version, as a share of a page left empty. */
+export const PARTED = 0.3;
 export const sheetScore = (m: SheetMarks): number =>
-  m.empty + 0.1 * m.shrunk + 0.03 * m.spilled + (m.stranded ? 0.15 : 0) + (m.lone ? 0.08 : 0) + (m.aimsOff ? 0.1 : 0) + 0.25 * (m.holes ?? 0);
+  m.empty + 0.1 * m.shrunk + 0.03 * m.spilled + (m.stranded ? 0.15 : 0) + (m.lone ? 0.08 : 0) + (m.aimsOff ? 0.1 : 0) + 0.25 * (m.holes ?? 0) + PARTED * (m.parted ?? 0);
 
 /** The sheets of the notes in the tab, laid one at a time. A sheet holds one or more regions of columns, one under the other: a story's plate closes the region above it (its columns balanced,
  *  so they end level, as a journal's do above a figure) and opens a new one under it. A unit goes into its section's fragment when the column's last fragment is that section's (so a block stays
@@ -349,7 +358,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     sheet.className = 'sheet';
     // (the running head, from page 2: "Lecture notes · the talk's title" at the left, the part of the talk the sheet opens in at the right, so a reader knows where they are;
     // page 1 opens with the title)
-    if (kept > 0 && o.head) sheet.append(line('sheet-head', 'div', o.label ? `${o.label} · ${o.head}` : o.head, partOf(first)));
+    // (a talk whose first part is named as the talk is would print its title twice across the head: the left then names the notes alone)
+    if (kept > 0 && o.head) {
+      const part = partOf(first), same = part.trim().toLowerCase() === o.head.trim().toLowerCase();
+      sheet.append(line('sheet-head', 'div', o.label ? (same ? o.label : `${o.label} · ${o.head}`) : o.head, part));
+    }
     if (band && kept === 0) { const b = doc.createElement('div'); b.className = 'band'; b.append(band); sheet.append(b); }
     // (the copyright line and the page number close every sheet, so they are on every printed page; the number is filled in once the sheets are counted)
     foot = line('sheet-foot', 'p', o.foot ?? CREDIT);
@@ -511,6 +524,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   function flow(unit: Unit, wait: boolean): 'ok' | Unit {
     // (a figure or chart never goes ahead of one that waits for the next column: they print in their order, Fig. 3 before Fig. 4; the words may go on past them)
     if (wait && held.length && floats(unit)) { held.push(unit); return 'ok'; }
+    // (nothing of another block goes ahead of a chart that waits: the chart heads the next column first, so it never prints after the next block's heading (Varices 8, 13 Dec))
+    if (held.length && held[0]!.from !== unit.from && !next()) return unit;
     let u = unit;
     for (;;) {
       const fresh1 = empty();
@@ -555,12 +570,13 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     return Math.min(...hs) >= Math.max(...hs) / 3 || Math.max(...hs) - Math.min(...hs) <= LONE_MM;
   };
   /** The current region's columns balanced: the least height (to half a millimetre) at which what it holds still fits, so its columns end level. False (the region as it was) when it cannot be. */
-  const balance = (): boolean => {
+  const balance = (loose = false): boolean => {
     const us = joined(placed), full = room();
     let lo = 0, hi = full;
     while (hi - lo > 0.5) { const mid = (lo + hi) / 2; if (relay(us, mid)) hi = mid; else lo = mid; }
     // (laid a little taller than the least height: at the very edge a column's fraction of a pixel decides, and a single chart went to the second column beside an empty first, run8 proof)
-    if (relay(us, Math.min(full, hi + BALANCE_SLACK_MM)) && level()) return true;
+    // (`loose`: as short as what it holds allows even when the columns cannot end level, a chart that does not break standing alone in its column)
+    if (relay(us, Math.min(full, hi + BALANCE_SLACK_MM)) && (loose || level())) return true;
     relay(us, null);
     return false;
   };
@@ -570,14 +586,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
    *  at the left for its initial; a block of few words, or one whose view was printed before, is a column plate (half the width), its words and chart down the other column. */
   const tryPlate = (s: Story, t: Try, least = MIN_FIG_SHARE): HTMLElement[] | null => {
     const above = region, aboveUnits = joined(placed);
-    // (a region that cannot end level because what it holds does not break (a chart and its sources line, alone under the plate above) would end the sheet over blank paper: they
-    // wait instead and head the columns under this plate, as a journal floats a figure to the next room; the figures are numbered in the order they print, paginate)
-    let lifted: Unit[] = [];
-    if (!regionEmpty() && !balance()) {
-      if (!aboveUnits.some(floats) || aboveUnits.some((u) => u.breaks || u.story)) return null;
-      lifted = aboveUnits;
-      relay([], null);
-    }
+    // (a region that cannot end level keeps the plate off this sheet: what it holds is never floated past the plate's heading, where it would read as the next block's (Varices 8, 13 Dec))
+    // (one that holds only what does not break (a chart and its sources line) ends as short as they allow, the chart alone in its column, rather than leave the sheet's foot blank)
+    // (only in a version that does not set a block in the columns: in one that does, the next block goes on in the column beside the chart instead, and the sheet's judge picks)
+    if (!regionEmpty() && !balance() && !(!t.spill && placed.every((u) => !u.breaks && !u.story) && balance(true))) return null;
     const wasEmpty = regionEmpty();
     const b = doc.createElement('div');
     b.className = 'band plate-band';
@@ -585,15 +597,17 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const fail = (): null => {
       drop(b);
       // (laid again as they were, the columns go on from where they had reached: a block set in them next follows in its order)
-      if (!wasEmpty) { drop(region); region = above; relay(aboveUnits, null); } else if (lifted.length) relay(lifted, null); else col = region.firstElementChild as HTMLElement;
+      if (!wasEmpty) { drop(region); region = above; relay(aboveUnits, null); } else col = region.firstElementChild as HTMLElement;
       return null;
     };
     const side: 'l' | 'r' = (plates + laidPlates) % 2 === 1 && s.left && !s.lead ? 'r' : 'l';
-    const rows = side === 'r' ? s.left! : s.rows, share = s.hero ? HERO_W_SHARE : s.half ? HALF_W_SHARE : FIG_W_SHARE;
+    // (a group of panels is the page's width as a hero is, set smaller by a version's scale)
+    const big = s.hero || s.group;
+    const rows = side === 'r' ? s.left! : s.rows, share = big ? HERO_W_SHARE : s.half ? HALF_W_SHARE : FIG_W_SHARE;
     const page = roomOf(o.box), avail = room();
     // (a hero is as tall as HERO_SHARE of the room and never made smaller by a version's scale: it is the page's picture)
-    const full = Math.min(s.hero ? HERO_SHARE * page.h : figShare(page.h), figWMax(page.w, share) / s.aspect);
-    const want = s.hero ? full : Math.min(full * t.scale, MAX_FIG_SHARE * page.h, figWMax(page.w, share) / s.aspect);
+    const full = Math.min(big ? HERO_SHARE * page.h : figShare(page.h), figWMax(page.w, share) / s.aspect);
+    const want = s.hero ? full : Math.min(full * t.scale, big ? full : MAX_FIG_SHARE * page.h, figWMax(page.w, share) / s.aspect);
     // (the head first, alone, to know what height is left for the figure)
     const trial = plateEls(s, plateOf(rows, s.aspect, page.w, want, s.key, share, s.cap), side);
     b.append(trial.plate);
@@ -636,20 +650,23 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // the head of the next sheet beside an empty column; when no size keeps it, the largest size that fits the sheet at all)
     const top = Math.min(want, can);
     // (a hero keeps the largest size that fits: the rest of its block goes on in the columns, on the next sheet if need be)
+    // (the opening figure, under the cover, is as large as leaves page 1 its objectives (his pick: they follow Fig. 1 on page 1), not set smaller to keep its readings and chart there:
+    // page 1 opens on a large figure (owner, 13 Dec: "I like big figures where there is enough space"), they go on in the columns under it)
+    const opening = !aimsOut && kept === 0;
     const sizes = s.hero ? [top] : [top, ...[...FIG_STEPS, MIN_FIG_SHARE, least].map((k) => k * want).filter((h, i, a) => h < top - 1 && a.indexOf(h) === i)];
     let laid: { plate: HTMLElement; rest: HTMLElement[]; g: Plate } | null = null, fits: number | null = null;
     for (const h of sizes) {
       const a = attempt(h);
       if (!a) continue;
       fits ??= h;
-      if (keeps(a.rest)) { laid = a; break; }
+      if (opening ? !aims || !!aims.parentElement : keeps(a.rest)) { laid = a; break; }
       drop(a.plate);
     }
     if (!laid && fits != null) laid = attempt(fits);
     if (!laid) return fail();
     // (words that end well above the figure's foot: the figure is set to the words' depth, so no blank stands beside it (magazine review 13 Dec, fault 2);
     // a figure that shrinks gives the words more measure, so it is measured again, at most SNUG_TRIES times, never under the last of FIG_STEPS of its size; the opening figure too, 14 Dec)
-    for (let k = 0; k < SNUG_TRIES && !s.hero && t.snug !== false; k++) {
+    for (let k = 0; k < SNUG_TRIES && !s.hero && !opening && t.snug !== false; k++) {
       const deep = wordsDeep(laid.plate), h = Math.max(deep + SNUG_MM, FIG_STEPS.at(-1)! * want, least * want);
       if (!(deep > 0) || laid.g.figH - h < SNUG_MM) break;
       const was = laid.g.figH, n0 = laid.rest.length, kept0 = keeps(laid.rest);
@@ -666,7 +683,6 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     shrunk += Math.max(0, 1 - g.figH / Math.max(1, full));
     col = region.firstElementChild as HTMLElement;
     placed = [];
-    if (lifted.length) held = [...lifted, ...held];
     return rest;
   };
   /** How deep a plate's words reach under its top, mm (what is beside the figure, not the floats that trace it); 0 when it cannot be read. */
@@ -687,26 +703,17 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (!laid && s.hero && !fresh()) laid = tryPlate({ ...s, hero: false }, t);
     // (under the cover, page 1's only band, a figure may be smaller still rather than print in a column: page 1 is never the cover alone)
     if (!laid && fresh() && bandsOf(sheet).length) laid = tryPlate(s, t, COVER_FIG_SHARE);
-    // (charts at the foot of the columns that keep this plate off the sheet wait for the columns under it instead, as a journal floats a figure to the next room, rather than
-    // end the sheet over blank paper; the figures are numbered in the order they print, paginate)
-    if (!laid && !regionEmpty()) {
-      const us = joined(placed);
-      let k = us.length;
-      while (k > 0 && floats(us[k - 1]!)) k--;
-      if (k < us.length && relay(us.slice(0, k), null)) {
-        laid = tryPlate(s, t);
-        if (laid) held = [...us.slice(k), ...held]; else relay(us, null);
-      } else if (k < us.length) relay(us, null);
-    }
     if (laid) {
       const rest = restUnits(s, laid);
       // (the objectives under the opening plate when they fit there (tryPlate), else at the head of the columns)
       if (!aimsOut) { aimsOut = true; if (aims && aims.parentElement?.parentElement !== sheet) { rest.unshift(aimsUnit()); aimsOff = true; } }
       return rest;
     }
-    if (fresh()) { spilled++; return null; }
+    if (fresh()) { spilled += spillOf(s); return null; }
     // (with room left, the block is set in the columns here, its figure at a column's width with its caption, rather than a sheet ended over blank paper; or the sheet ends, for this version)
-    if (t.spill && (freeShare() > FREE_SHARE || (regionEmpty() && room() >= WORDS_MM))) { spilled++; return null; }
+    // (a group of panels is set in the columns, two panels a row, only where ending the sheet would leave GROUP_FREE of it blank; else the sheet ends before it and the group opens the next)
+    const spillOk = s.group ? freeShare() > GROUP_FREE : freeShare() > FREE_SHARE || (regionEmpty() && room() >= WORDS_MM);
+    if (t.spill && spillOk) { spilled += spillOf(s); return null; }
     if (!regionEmpty()) balance();
     return 'end';
   };
@@ -801,7 +808,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (whether the sheet holds anything of `q`: a plate, or a unit in its columns. Not read from what is left: a chart that waited heads what is left, the same unit `q` began with,
     // and what is left can be as long as `q` was, so a sheet of two plates passed for empty and its blocks printed again on the next sheet, 13 Dec)
     const none = laidPlates === 0 && regionsOf(sheet).every((r) => colsIn(r).every((c) => !c.children.length));
-    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none };
+    // (a figure or chart that goes overleaf while its block's words or heading print here: it would print a page from its section, Landmark trials 3, instruments, 14 Dec)
+    const here = new Set(regionsOf(sheet).flatMap((r) => colsIn(r)).flatMap((c) => kidsOf(c)).map((f) => fromOf.get(f)).filter((x): x is HTMLElement => !!x));
+    const parted = rest.filter((u) => !u.story && !!u.from && floats(u) && here.has(u.from)).length;
+    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none, parted };
     return { rest, marks };
   };
 

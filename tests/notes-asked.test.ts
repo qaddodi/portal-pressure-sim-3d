@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { textbookDeck } from '../src/decks/say/textbook.ts';
 import { handoutHTML, LEARNER } from '../src/ui/deck/handout.ts';
+import { sameQuestion } from '../src/ui/deck/same-question.ts';
 import { notesOf, doOf, NOTE_WORDS } from '../src/ui/deck/notes-model.ts';
 import { viewsOf } from '../src/ui/deck/presenter-views.ts';
 import { ASKED } from '../src/decks/say/asked.ts';
@@ -52,9 +53,13 @@ test('the notes ask the picked questions under their slides and gather every oth
     const page = part(handoutHTML(d, []), 'full'), full = page.slice(0, page.indexOf(`<section class="check"><p class="lbl">${LEARNER.check}`)), blocks = notesOf(textbookDeck(d));
     const later = full.slice(full.indexOf('<section class="check later">'));
     assert.ok(full.includes(`<h2>${LEARNER.later}</h2>`), d.id);
+    // (a question kept for the end is left out of "More questions" when the quick check asks the same, or one before it does: each question is asked once, handout.ts later)
+    const seen = d.checks.map(([c]) => c);
     for (const b of blocks) for (const [q] of b.asks) {
-      assert.equal(count(full, `<p class="q">${esc(q)}</p>`), 1, `${d.id}/${b.parts[0]!.id}: its question prints once`);
-      assert.equal(later.includes(`<p class="q">${esc(q)}</p>`), !b.asked, `${d.id}/${b.parts[0]!.id}: ${b.asked ? 'asked under its slide' : 'kept for after the talk'}`);
+      const twin = !b.asked && seen.some((c) => sameQuestion(c, q));
+      if (!b.asked && !twin) seen.push(q);
+      assert.equal(count(full, `<p class="q">${esc(q)}</p>`), twin ? 0 : 1, `${d.id}/${b.parts[0]!.id}: its question prints once${twin ? ' (not: the quick check asks it)' : ''}`);
+      assert.equal(later.includes(`<p class="q">${esc(q)}</p>`), !b.asked && !twin, `${d.id}/${b.parts[0]!.id}: ${b.asked ? 'asked under its slide' : 'kept for after the talk'}`);
     }
   }
 });

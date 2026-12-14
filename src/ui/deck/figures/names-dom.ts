@@ -182,7 +182,8 @@ export function columnAll(root: Element): void {
   for (const k of kids(root)) {
     if (!hasCls(k, 'fig-pic')) { columnAll(k); continue; }
     const svg = kids(k)[0];
-    if (svg && tag(svg) === 'svg') { evenNames(svg); columnNames(svg); }
+    // (a panel of a figure group keeps its shape: the group is laid out as one picture, figures/group.ts)
+    if (svg && tag(svg) === 'svg') { evenNames(svg); if (!hasCls(k, 'gp')) columnNames(svg); }
   }
 }
 
