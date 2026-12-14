@@ -27,6 +27,7 @@ import { textbookDeck } from '../../decks/say/textbook.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { readoutsOf, readoutsHTML, chartText, READOUT_CSS } from './notes-readouts.ts';
+import { labsHTML, labsCSS } from './notes-labs.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { GAP, MARGINS, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
 import { BODY_LINE_PT, CHART_SHARE, DC_BOX_PT, DC_PT, PLATE_GAP_MM } from './notes-wrap.ts';
@@ -153,6 +154,7 @@ const paper = (S: string): string => `
   /* what is on the slide (its case, its other lines, the readings) in the notes' Inter, on the paper: no box, no rule of its own (the readings carry theirs) */
   ${S} .screen { margin-top: 4mm; padding: 0; background: none; border: 0; border-radius: 0; color: var(--ink); font-size: 9pt; line-height: 12.6pt; }
   ${S} .screen .case { color: var(--ink-2); }
+  ${labsCSS(S)}
   ${S} .screen .eq { font-size: 10.4pt; } ${S} .screen p + p { margin-top: 1.6mm; }
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last, ${S} .pic .pic-one + :is(.pic-one, .pic-last) { margin-top: 1.6mm; }
   ${S} .pic { margin-top: 4mm; }
@@ -439,6 +441,9 @@ function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | n
   const printed = `${(key + rows.join('')).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')} ${others}`;
   const t = readoutsHTML(readoutsOf(last, fps[parts.length - 1] ?? null, before, (id) => fpAt(id), said, printed));
   if (t) rows.push(t);
+  // (the test cards' laboratory readings, ruled as a textbook's lab table: notes-labs.ts)
+  const labs = labsHTML(last, fps[parts.length - 1] ?? null, said, (key + rows.join('')).replace(/<[^>]+>/g, '').replace(/\s/g, ' '));
+  if (labs) rows.push(labs);
   return rows.length ? `<div class="screen">${rows.join('')}</div>` : '';
 }
 
