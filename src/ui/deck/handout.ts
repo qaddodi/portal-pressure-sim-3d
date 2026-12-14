@@ -495,7 +495,7 @@ const readingsIn = (line: string | undefined): string[] =>
  *  with the readings of the moment that no line already prints. Each line prints once on the page (owner, 1 Dec 2026: "NO repetitions. At all.") */
 function screenHTML(
   parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | null = null, others = '', labels: readonly string[] = [],
-  asks: readonly [string, string][] = [], held: { last: string[] } | null = null, deck: Deck | null = null,
+  asks: readonly [string, string][] = [], held: { last: string[]; labs?: Set<string> } | null = null, deck: Deck | null = null,
 ): string {
   const rows: string[] = [];
   const c = caseOf(parts[0]!);
@@ -520,7 +520,8 @@ function screenHTML(
   if (t) rows.push(t);
   // (the test cards' laboratory readings, ruled as a textbook's lab table: notes-labs.ts)
   const labs = labsHTML(last, fps[parts.length - 1] ?? null, said, (key + rows.join('')).replace(/<[^>]+>/g, '').replace(/\s/g, ' '));
-  if (labs) rows.push(labs);
+  // (a lab table the notes printed before, the same readings word for word, is not printed again: carvedilol and ncph printed one twice in a row, ruling A9)
+  if (labs && !held?.labs?.has(labs)) { rows.push(labs); held?.labs?.add(labs); }
   // (a summary table of trials: one row a trial, the table the slide shows and the notes had no word for)
   const trials = deck ? trialsTableHTML(deck, parts, fpAt) : '';
   if (trials) rows.push(trials);
@@ -677,7 +678,11 @@ export function captionsOf(blocks: readonly NoteBlock[], charts: ReadonlyMap<str
 const claimsOf = (svg: string): { head: string; name: string; says: Set<string> } => {
   const label = /aria-label="([^"]*)"/.exec(svg)?.[1] ?? '', name = /data-name="([^"]*)"/.exec(svg)?.[1] ?? '';
   const [head = '', ...rest] = label.split(/:\s+/);
-  return { head, name, says: new Set(rest.join(': ').split(/\s*[,;]\s+|\.\s+/).map((c) => c.trim().replace(/\.$/, '')).filter(Boolean)) };
+  // (where the case stands on the chart is no difference in what the chart says: the same curve printed twice for its ring alone, pregnancy p3 and p6, ruling A9. The case's part ends the
+  // sentence ("; this case at 12 weeks: cardiac output 5.1 L/min, …", curve/frame.ts; "; this case 14 and 9, …", plane/model.ts): all of it goes, its readings too)
+  const said = rest.join(': ').replace(/(?:^|[;,.]\s*)\bthis case\b[\s\S]*$/i, '');
+  const clauses = said.split(/\s*[,;]\s+|\.\s+/).map((c) => c.trim().replace(/\.$/, '')).filter(Boolean);
+  return { head, name, says: new Set(clauses) };
 };
 
 /** A chart a later one of the talk says in full and adds to, or draws again with the same numbers (the HVPG ladder of one patient, then the same ladder with the EUS-PPG bracket; the catheter
@@ -895,7 +900,7 @@ interface BlockMarks {
   /** the block's figure is one the notes printed before, the same view with the same names and numbers (a talk that stays on one patient for several slides): printed once */
   same?: boolean;
   /** the readings the block before printed, shared by every block: a block whose readings read the same does not print them again */
-  held?: { last: string[] };
+  held?: { last: string[]; labs?: Set<string> };
   /** a procedure's monitor at each of its steps, set under the panels of the block's figure group (figures/proc-steps.ts takeStepMonitors) */
   mons?: readonly string[];
   /** the summary tables printed so far, shared by every block: each is numbered in its own sequence, Table 1, Table 2 */
@@ -990,7 +995,7 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
   let figN = 0;
   const leadAt = blocks.findIndex((b) => b.background.map(forLearner).some(Boolean));
   // (the kicker only where the part changes; a figure's view (the view, its camera, lobule framing and lens) said once as a hero)
-  const views = new Set<string>(), held = { last: [] as string[] }, tables = { n: 0 };
+  const views = new Set<string>(), held = { last: [] as string[], labs: new Set<string>() }, tables = { n: 0 };
   let prevKick = '';
   const marks: BlockMarks[] = blocks.map((b, i) => {
     const svg = figureSvgOf(b, figures), sc = b.parts.at(-1)!.scene;
