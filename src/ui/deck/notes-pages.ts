@@ -696,6 +696,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     }
     const { plate, rest, g } = laid;
     plate.classList.toggle('open', rest.length > 0);
+    // (a group with no words beside it stands in the middle of the measure, not at one side of blank paper: critic round 5, Budd-Chiari Fig. 1)
+    const centred = s.group && !(wordsDeep(plate) > 0);
+    plate.classList.toggle('at-c', centred);
+    if (centred) plate.style.setProperty('--fx', `${Math.max(0, (page.w - g.figW) / 2).toFixed(2)}mm`);
     laidPlates++;
     shrunk += Math.max(0, 1 - g.figH / Math.max(1, full));
     col = region.firstElementChild as HTMLElement;

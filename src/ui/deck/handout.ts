@@ -269,6 +269,8 @@ ${paper('.full.paged')}
 /* a plate set at the right of the page (every other plate, notes-pages.ts: the figures alternate sides as a magazine's do): the figure at the right, its floats at the right,
    the words down its left */
 .full.paged .plate.at-r .fig { left: auto; right: 0; } .full.paged .plate.at-r .plate-text > .pic { margin-left: 0; }
+/* a group of panels with no words beside it, in the middle of the measure */
+.full.paged .plate.at-c .fig { left: var(--fx); right: auto; }
 .full.paged .plate-sp.r { float: right; clear: right; }
 /* the key line across under the title, never round the figure (notes critique 13 Dec, rec 2) */
 .full.paged .plate-head .line-say { margin: 3mm 0 0; }

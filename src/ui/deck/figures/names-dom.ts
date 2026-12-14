@@ -1,7 +1,7 @@
 // The figures' names laid on paper, on the printed SVG itself (owner's rules, 13 Dec 2026, for every figure of every talk and custom deck): crowded edge names in a column beside the drawing,
 // before the notes are laid out (the column widens the figure, and the words wrap its new outline); then, once each figure's printed width is known, every name grown toward 8 pt, slid off
 // the vessel strokes and kept out of the faded edge, its leader redrawn to where it now stands. The numbers are all grow.ts (pure, tested in node); this file only reads and writes the SVG.
-import { GROW_MAX, PRINT_GUESSES_MM, aboutTransform, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
+import { GROW_MAX, PLATE_AIR, PRINT_GUESSES_MM, aboutTransform, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
   type Link, type NameBox, type NameIn, type NameText, type Pt, type Stack } from './grow.ts';
 import { FEATHER, GRID_W, SEAM, parseInkAttr, parseWrapAttr, wrapAttr } from './wrap.ts';
 
@@ -88,7 +88,7 @@ export function columnNames(svg: Element): void {
   const links = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w);
   // (the names no clear ground holds, judged at the size the figure is guessed to print, may join a column the figure has, a leader to where each stood)
   const faded = svg.getAttribute('data-plate') == null && svg.getAttribute('data-wrap') != null;
-  const where = { ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : 0 };
+  const where = { ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : svg.getAttribute('data-plate') != null ? PLATE_AIR * pic.w : 0 };
   // (judged at the largest and at a smaller size the figure may print at: a smaller print gives the names less ground)
   const stray = [...new Set(PRINT_GUESSES_MM.flatMap((mm) => strayNames(names, pic, mm / pic.w, where)))].sort((a, b) => a - b);
   const strays = stray.map((i): Link => links.find((l) => l.name === i) ?? { name: i, dot: { x: names[i]!.box.x + names[i]!.box.w / 2, y: names[i]!.box.y + names[i]!.box.h / 2 }, lead: -1, at: 0 });
@@ -213,7 +213,7 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
   const { laid } = placeFit(names, pic, unit, {
     ...(rightMm ? { right: (y0: number, y1: number) => toX(rightMm(mm(y0), mm(y1))) } : {}),
     ...(leftMm ? { left: (y0: number, y1: number) => toX(leftMm(mm(y0), mm(y1))) } : {}),
-    ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : 0,
+    ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : svg.getAttribute('data-plate') != null ? PLATE_AIR * pic.w : 0,
   });
   const swap = new Map<Element, Element>(), added: Element[] = [];
   laid.forEach((gr, i) => {
