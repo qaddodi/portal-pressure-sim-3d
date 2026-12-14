@@ -4,6 +4,12 @@ Since 1 Dec 2026 the printed notes are the learner's, not the speaker's (owner: 
 are called Lecture notes, carry no minute, no Do line and no sentence telling the speaker what to press, and the run sheet is gone. The Presenter view keeps the speaker's words
 (`notes-model.ts` NOTE_WORDS); the paper's are `handout.ts` LEARNER.
 
+Since 14 Dec 2026 they read as a medical textbook (owner: "doesn't refer to a card or something weird like that or a tile or whatever"). The slides and the Presenter view keep
+the talk's own words; the notes print the textbook wording of `src/decks/say/textbook.ts`: TEXTBOOK pairs (the talk's words, the notes' words; every fact, number and citation kept,
+a clinical number never inside a pair) and a general pass for a script of your own (a "Tap X:" or "Drag" sentence, "the room", "the X talk"). The cover says "Core lecture · about 15 min",
+the foot "the simulation's values", and the questions kept for the end name their "Section". `tests/notes-textbook.test.ts` fails on any card, tile, button, slider, lens, view, talk, slide,
+chart, ladder, room or "in this case" in any built-in talk's printed notes: a new or reworded note that names one needs its pair.
+
 Redesigned from first principles on 29 Nov 2026 (owner: "make them perfect and beautiful to print or save as pdf regardless of what slide deck").
 Code: `src/ui/deck/handout.ts`. Tests: `tests/notes-print.test.ts` (the page) and `tests/notes-match-slides.test.ts` (the notes against their slides).
 

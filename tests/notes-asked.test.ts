@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
+import { textbookDeck } from '../src/decks/say/textbook.ts';
 import { handoutHTML, LEARNER } from '../src/ui/deck/handout.ts';
 import { notesOf, doOf, NOTE_WORDS } from '../src/ui/deck/notes-model.ts';
 import { viewsOf } from '../src/ui/deck/presenter-views.ts';
@@ -47,7 +48,8 @@ test('the notes are the learner\'s: no run sheet, no minute, no Do line, no labe
 test('the notes ask the picked questions under their slides and gather every other one, once, under "More questions"', async () => {
   for (const d of await all()) {
     // (the quick check after it may ask a slide's question again: it is the talk's own closing test, not the slide's)
-    const page = part(handoutHTML(d, []), 'full'), full = page.slice(0, page.indexOf(`<section class="check"><p class="lbl">${LEARNER.check}`)), blocks = notesOf(d);
+    // (the questions as the notes print them: in their textbook wording, decks/say/textbook.ts)
+    const page = part(handoutHTML(d, []), 'full'), full = page.slice(0, page.indexOf(`<section class="check"><p class="lbl">${LEARNER.check}`)), blocks = notesOf(textbookDeck(d));
     const later = full.slice(full.indexOf('<section class="check later">'));
     assert.ok(full.includes(`<h2>${LEARNER.later}</h2>`), d.id);
     for (const b of blocks) for (const [q] of b.asks) {

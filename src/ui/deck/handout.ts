@@ -24,6 +24,7 @@ import { TILE } from '../charts/tiles.generated.ts';
 import { download } from './download.ts';
 import { PAPER_VARS, PAPER_FONT } from './notes-wait.ts';
 import { sayOf } from '../../decks/say/index.ts';
+import { textbookDeck } from '../../decks/say/textbook.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
@@ -441,7 +442,7 @@ const forSpeaker = (t: string): boolean => /\bNext\b/.test(t) || /^Press\b/.test
 const forLearner = (t: string): string => t.split(/(?<=[.?!])\s+/).filter((x) => !forSpeaker(x)).join(' ');
 
 /** What the foot says when the notes carry figures. */
-const FIGS_FOOT = 'The figures were drawn by the app on this device at the same time.';
+const FIGS_FOOT = 'The figures are drawn from the same simulation at the same time.';
 
 /** A figure's lens key, under it, in words and the lens's own colours (scene/labels/key.ts keyModel, the Light look the figure is drawn in): colour always comes with words on paper. */
 export function figKeyHTML(lens: string | null | undefined): string {
@@ -503,9 +504,12 @@ ${srcs.length ? `<p class="src">${NW.sources}: ${esc(srcs.join('; '))}</p>` : ''
 /** The notes for a deck as one standalone HTML page: the full notes (the run sheet is gone; Print prints the page);
  *  fps: the numbers at each slide (what the model reads there); app: the app's own address, for its fonts (none without it); charts: each slide's own chart pictures, by slide id
  *  (notes-charts.ts deckCharts); figures: each figure block's picture as SVG, by its first slide id (deck/figures, drawn on this device when Print notes was pressed). */
-export function handoutHTML(d: Deck, fps: Fp[] = [], app = '', drawn?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>): string {
-  const kind = d.mine ? 'Your script' : d.level ? `${d.level[0]!.toUpperCase()}${d.level.slice(1)} talk` : '';
-  const meta = [kind, `${d.slides.length} slides`, d.minutes ? `about ${d.minutes} min` : ''].filter(Boolean).join(' · ');
+export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>): string {
+  // (the notes read as a textbook: the talk's words that point at the app print in their textbook form, decks/say/textbook.ts; the slides and the Presenter view keep their own)
+  const d = textbookDeck(talk);
+  // (the cover says what the lecture is, as a textbook's chapter opening would: its level and length, never the app's words for it, "Your script", "16 slides": owner 14 Dec 2026)
+  const kind = d.mine ? '' : d.level ? `${d.level[0]!.toUpperCase()}${d.level.slice(1)} lecture` : '';
+  const meta = [kind, d.minutes ? `about ${d.minutes} min` : ''].filter(Boolean).join(' · ');
   const outline = outlineOf(d);
   // (the notes read the model through the same braces as the slide's words: {hvpg}, {asc}, {pv@clot}; P-20)
   const byId = new Map(d.slides.map((s, i) => [s.id, i]));
@@ -532,10 +536,10 @@ ${d.summary ? `<p class="sum">${esc(d.summary)}</p>` : ''}
 </header>
 ${blocks.map((b, i) => blockHTML(d, b, fps, fpAt, charts, figures, marks[i])).join('\n')}
 ${later.length ? `<section class="check later"><p class="lbl">${LEARNER.laterKick}</p><h2>${LEARNER.later}</h2><ol>${
-  later.flatMap((b) => b.asks.map((x) => `<li><p class="from">Slide ${b.n}</p>${askHTML(x)}</li>`)).join('')}</ol></section>` : ''}
+  later.flatMap((b) => b.asks.map((x) => `<li><p class="from">Section ${numText(b)}</p>${askHTML(x)}</li>`)).join('')}</ol></section>` : ''}
 ${d.checks.length ? `<section class="check"><p class="lbl">${LEARNER.check}</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
   d.checks.map(([q, a]) => `<li><p class="q">${esc(q)}</p><p class="a">${esc(a)}</p></li>`).join('')}</ol></section>` : ''}
-<p class="foot">The numbers are the model's at each slide, as the app showed them when these notes were made.${figures?.size ? ` ${FIGS_FOOT}` : ''}
+<p class="foot">The values are the simulation's at each step, computed when these notes were made.${figures?.size ? ` ${FIGS_FOOT}` : ''}
 Educational simulation; not for clinical decisions.</p>
 </section>
 </main></body></html>`;
