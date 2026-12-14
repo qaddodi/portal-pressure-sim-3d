@@ -143,6 +143,8 @@ export const BALANCE_SLACK_MM = 1;
 export const WORDS_MM = 30;
 /** The sizes a figure in a column may be set at to stay there, as shares of the column. */
 export const COL_FIG_STEPS = [0.92, 0.84] as const;
+/** The widths, as shares of a column, a figure may take at a sheet's foot rather than leave the room there blank (footFig); and the least room, mm, worth trying it in. */
+export const FOOT_FIG_STEPS = [0.84, 0.76, 0.68, 0.6] as const, FOOT_ROOM_MM = 30;
 /** Columns that cannot be balanced still take a plate under them when one ends no more than this short of the other, mm (a figure that cannot be shared, beside the words after it). */
 export const LONE_MM = 40;
 /** The tallest a figure is grown when a sheet is laid with its figures larger than the sheet gives them (TRIES), as a share of the sheet's room. */
@@ -151,8 +153,8 @@ export const MAX_FIG_SHARE = 0.62;
 const SNUG_TRIES = 3, SNUG_MM = 6;
 
 /** A plate that cannot fit the room left on a sheet sets its block in the columns there while more than this share of the sheet's column area is free
- *  (rec 1c; a fifth since the outside reviews, 13 Dec: "max 15% unused inside"). */
-export const FREE_SHARE = 0.2;
+ *  (rec 1c; a fifth after the outside reviews, 13 Dec; under a tenth since "still some wasted space", owner 13 Dec evening). */
+export const FREE_SHARE = 0.08;
 
 /** One piece of the notes: the element to place, and the section it came from (its fragment carries that section's classes, so it is styled as before). A block with a wrap figure (notes-wrap.ts)
  *  is a story: its plate goes across the sheet and the rest of it fills the columns under it; `fallback` is the pieces it is made of, for the one case no sheet can take its plate.
@@ -467,6 +469,22 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (was) f.style.setProperty('width', was); else f.style.removeProperty('width');
     return false;
   };
+  /** A block's figure set at the foot of the current column, smaller than a column figure may usually be (FOOT_FIG_STEPS), when that is what keeps the room there from going blank;
+   *  false (the column as it was) when it does not fit even so, or the column has little room. */
+  const footFig = (u: Unit): boolean => {
+    const f = ownFig(u);
+    if (!f || mm(readMetric(col, 'clientHeight') - held1(col)) < FOOT_ROOM_MM) return false;
+    put(u);
+    if (!over()) return true;
+    const w = colOf(roomOf(o.box).w);
+    for (const k of FOOT_FIG_STEPS) {
+      f.style.setProperty('width', `${(k * w).toFixed(1)}mm`);
+      if (!over()) return true;
+    }
+    undo(u);
+    f.style.removeProperty('width');
+    return false;
+  };
   /** The next column of this region, with the charts that waited for it at its head; false at the region's last column (the sheet is full, or a region laid again ran over). */
   const next = (): boolean => {
     const other = col.nextElementSibling as HTMLElement | null;
@@ -760,6 +778,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       queue[0] = r;
       break;
     }
+    // (a figure next in line, too tall for the room left at the sheet's foot, is set smaller there, down to FOOT_FIG_MIN of a column's width, rather than leave that room blank
+    // and open the next sheet: the room is blank paper otherwise (owner, 13 Dec: "still some wasted space"))
+    const nx = held[0] ?? (held.length ? undefined : queue[0]);
+    if (nx && !nx.story && footFig(nx)) { if (held[0] === nx) held.shift(); else queue.shift(); }
     const rest = [...held, ...queue];
     held = [];
     // (the notes' last sheet ends as a journal page ends: its last columns balanced, level)
