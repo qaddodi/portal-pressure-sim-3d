@@ -19,6 +19,45 @@ const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"]/g, (c) => ({
 
 /** The measure the table is set across, CSS px (both columns of a Letter or A4 sheet, and of the iPhone's sheet: 186 mm). */
 export const TABLE_W = 703;
+/** The measure, mm, and one of its two columns (notes-wrap.ts colOf: a 6 mm gutter). */
+export const MEASURE_MM = 186, COLUMN_MM = (MEASURE_MM - 6) / 2;
+/** The widest the row names stand before they wrap, mm; the most of a column its widest row may leave empty (design lead's A10 ruling, 14 Dec pm). */
+export const LABEL_MAX_MM = 45, EMPTY_MAX = 0.4;
+/** A column's room past its widest row: its widest row fills 1 / ROOM of it, so no column is more than EMPTY_MAX empty. */
+const ROOM = 1.25;
+/** Each cell's padding to the right, mm (summaryTableCSS): the row names', the numbers'. */
+export const LABEL_PAD_MM = 3, NUM_PAD_MM = 2.4;
+/** The advances of the table's sans (Inter 600, the widest weight it prints in), em, for the letters a table prints: read from the face the PDF embeds
+ *  (public/fonts/pdf/inter-600-14.json; tests/notes-table.test.ts checks every talk's table against it). A letter not listed counts as an arrow's width. */
+const ADV_CHARS = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u2013\u2014\u00b7\u00d7\u00b1\u2264\u2265\u00b5\u00b0";
+const ADV_EM = [
+  0.252, 0.321, 0.523, 0.644, 0.65, 1.004, 0.663, 0.326, 0.373, 0.373, 0.54, 0.673, 0.319, 0.465, 0.319, 0.379, 0.66, 0.423, 0.623, 0.636, 0.666, 0.612, 0.64, 0.576,
+  0.64, 0.64, 0.319, 0.329, 0.673, 0.673, 0.673, 0.543, 0.999, 0.728, 0.659, 0.737, 0.722, 0.605, 0.588, 0.749, 0.746, 0.277, 0.58, 0.703, 0.565, 0.922, 0.759, 0.769,
+  0.645, 0.773, 0.652, 0.65, 0.66, 0.736, 0.728, 1.02, 0.72, 0.713, 0.652, 0.373, 0.379, 0.373, 0.481, 0.469, 0.351, 0.574, 0.624, 0.583, 0.624, 0.591, 0.389, 0.625,
+  0.612, 0.262, 0.262, 0.569, 0.262, 0.9, 0.612, 0.609, 0.624, 0.624, 0.397, 0.549, 0.353, 0.612, 0.587, 0.839, 0.569, 0.588, 0.566, 0.455, 0.359, 0.455, 0.673, 0.5,
+  1.0, 0.319, 0.673, 0.673, 0.6, 0.6, 0.614, 0.458,
+];
+const advOf = (c: string): number => { const i = ADV_CHARS.indexOf(c); return i >= 0 ? ADV_EM[i]! : 0.84; };
+/** How wide a run of the table's words prints, mm, at `pt`; `track`, its letter-spacing in em (the small capitals of the heads); `caps`, set in capitals. */
+export function textMm(t: string, pt: number, track = 0, caps = false): number {
+  let em = 0;
+  for (const c of caps ? t.toUpperCase() : t) em += track + advOf(c);
+  return em * pt * (25.4 / 72);
+}
+/** The sizes the table's words print at, pt (notes-labs.ts labsCSS, summaryTableCSS): a cell and a row's name, its heads in spaced capitals, a site over its rows. */
+const PT = { cell: 7.6, head: 6.4, site: 6 } as const;
+/** A summary table's columns, mm: the row names as wide as the longest (LABEL_MAX_MM at most, where they wrap), each column of numbers as wide as its widest row leaves at most
+ *  EMPTY_MAX of it empty, and the table as wide as they add up to, never past the measure (design lead's A10 ruling, 14 Dec pm: tables at the width their content needs; set at the full
+ *  measure, a table of three columns of arrows left each 90% empty). */
+export function tableCols(m: { rowHead: string; cols: readonly { k: string; label: string; unit?: string | null }[]; rows: readonly { title: string; head?: string | null; cells: readonly Cell[] }[] },
+  label: (c: { k: string; label: string }) => string = (c) => c.label): { label: number; cols: number[]; total: number } {
+  const lab = Math.max(textMm(m.rowHead, PT.head, 0.12, true), ...m.rows.map((r) => Math.max(textMm(r.title, PT.cell), r.head ? textMm(r.head, PT.site, 0.12, true) : 0)));
+  const cell = (c: Cell | undefined): number => !c || c.kind === 'none' ? 0 : textMm(c.kind === 'ref' ? refText(c) : c.kind === 'blank' ? '○' : c.kind === 'removed' ? 'Removed'
+    : c.kind === 'floor' ? c.text : (ARROW[String(c.arrow)] ?? ''), PT.cell);
+  const cols = m.cols.map((c, j) => Math.max(textMm(label(c), PT.head, 0.12, true), c.unit ? textMm(c.unit, PT.head) : 0, ...m.rows.map((r) => cell(r.cells[j]))) * ROOM + NUM_PAD_MM);
+  const nums = cols.reduce((a, x) => a + x, 0), labW = Math.max(20, Math.min(LABEL_MAX_MM, lab * ROOM, MEASURE_MM - nums - LABEL_PAD_MM)) + LABEL_PAD_MM;
+  return { label: labW, cols, total: Math.min(MEASURE_MM, labW + nums) };
+}
 
 /** A row's patient: a slide's numbers (`fpAt`), or a patient of its own as the build worked it out (the baked file's `tables`; `own` in a test). */
 export function tableRows(d: Deck, s: Slide, fpAt: (id: string) => Fp | null, own?: (slide: string, j: number) => Fp | null): ResolvedRow[] | null {
@@ -103,7 +142,11 @@ export function summaryTableHTML(d: Deck, parts: readonly Slide[], fpAt: (id: st
   const both = stented > 0 && stented < rows.length && m.cols.some((c) => c.k === 'ppg');
   const legend = both ? `${m.legend} ${PSG.short}: the gradient with a shunt in.` : m.legend;
   const cap = `<p class="pic-cap"><b class="tk-no">Table ${no}</b><span class="fk-name"> ${esc(legend)}</span></p>`;
-  return `<figure class="pic wide tbl" style="--wide:${TABLE_W}"><table class="labs tsum">${head}<tbody>${normal}${body}</tbody></table>${cap}</figure>`;
+  // (as wide as its content needs, set flush left with its caption on the same edge; one that fits a column is set in the column, the other column left to the words (A10 ruling))
+  const w = tableCols(m, label), mm = (x: number): string => `${x.toFixed(1)}mm`;
+  const cg = `<colgroup><col style="width:${mm(w.label)}">${w.cols.map((x) => `<col style="width:${mm(x)}">`).join('')}</colgroup>`;
+  return `<figure class="pic${w.total > COLUMN_MM ? ' wide' : ''} tbl" style="--tw:${mm(w.total)}"><table class="labs tsum" style="width:${mm(w.total)}">${cg}${head}`
+    + `<tbody>${normal}${body}</tbody></table>${cap}</figure>`;
 }
 
 /** The summary table's type on paper: the labs table's ruling (notes-labs.ts labsCSS), the numbers right-aligned in tabular figures, a site over its rows in small capitals, an arrow in the
@@ -112,8 +155,12 @@ export const summaryTableCSS = (S: string): string => `
   ${S} figure.tbl { margin: 0; }
   /* (under its heading's key line, a line's room before the table's top rule: it stood 1 mm under it, TIPS complete, 14 Dec) */
   ${S} .top > figure.tbl { margin-top: ${GAPS.line}; }
-  /* (a table spans the measure, as a journal sets one: shrunk to its numbers it stopped a fifth short of the right margin, under the page's rule (Sites 10, 14 Dec)) */
-  ${S} figure.pic.tbl { width: 100%; max-width: none; }
+  /* (a table is as wide as its content needs (tableCols), flush left, its caption on the table's own left edge and no wider than it; its rules end where it ends (design lead's
+     A10 ruling, 14 Dec pm: at the full measure its columns stood up to 90% empty). Its columns are set (table-layout fixed), so it prints as wide as it was planned */
+  ${S} figure.pic.tbl, ${S} .wide-band figure.pic.tbl { width: fit-content; max-width: 100%; margin-left: 0; margin-right: auto; }
+  ${S} figure.pic.tbl > .pic-cap { contain: inline-size; }
+  ${S} .labs.tsum { table-layout: fixed; max-width: 100%; }
+  ${S} figure.pic.tbl.trials-tbl { width: 100%; }
   ${S} figure.tbl .labs { margin-top: 0; }
   ${S} .labs.tsum th[scope="row"] { vertical-align: top; padding-right: 3mm; }
   ${S} .labs.tsum .th-site { display: block; margin-bottom: .3mm; font-size: 6pt; line-height: 1.2; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
