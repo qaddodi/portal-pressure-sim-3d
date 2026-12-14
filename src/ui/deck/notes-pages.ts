@@ -304,7 +304,8 @@ function restUnits(s: Story, els: HTMLElement[]): Unit[] {
       return shell;
     })
     : [el]));
-  return flat.map((el, i): Unit => ({ el, from: s.sec, first: false, last: i === flat.length - 1, breaks: el.matches('div.say') }));
+  // (page 1's running order is no part of the block: it is laid on its own, not as a piece of block 1, so it can open page 2 apart from it)
+  return flat.map((el, i): Unit => ({ el, from: el.classList.contains('rail') ? null : s.sec, first: false, last: i === flat.length - 1, breaks: el.matches('div.say') }));
 }
 
 /** Two halves of a unit broken between columns, joined again (a paragraph's sentences, or a block top's parts), so the columns can be laid again from the whole. */
@@ -892,14 +893,21 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         els = build();
       }
       // (page 1's running order beside the opening figure, after its words, its readings and its chart, where it fits (the approved samples, 14 Dec))
-      const st = toc && !aimsOut ? { ...s, after: [...s.after, toc] } : s;
       const fh = (g.steps.reduce((a, x) => a + x.h, 0) * 96) / 25.4;
-      let rest = fill(st, els.text, () => readMetric(els.body, 'offsetHeight') > fh + 0.5, drop);
+      const over = (): boolean => readMetric(els.body, 'offsetHeight') > fh + 0.5;
+      // (the last stage: the objectives a compact list at the head of the words beside the figure, above block 1's words, where no size sets them under it (design lead, 14 Dec pm:
+      // "Readers expect the aims before the content"); block 1's opening paragraph then has no initial)
+      aims?.classList.toggle('aims-side', false);
+      const aside = stage === 3 && !aimsOut && !!aims && kept === 0;
+      if (aside) { aims!.classList.add('aims-side'); els.text.append(aims!); if (over()) { drop(aims!); aims!.classList.toggle('aims-side', false); } }
+      const beside = aside && !!aims!.parentElement;
+      const st = { ...s, ...(toc && !aimsOut ? { after: [...s.after, toc] } : {}), ...(beside ? { lead: false } : {}) };
+      let rest = fill(st, els.text, over, drop);
       // (page 1's objectives a band across the sheet under the opening plate (his pick on the outside reviews, 13 Dec, "Figure first"; the samples' band, 14 Dec), counted in the room the
       // columns keep, so the figure is sized with them on the sheet; the running order that found no room beside the figure joins the band, at its right, rather than go on alone overleaf)
       // (under the plate the objectives stood between block 1's words beside it and the rest of them, its sources, in the columns under the band (design lead's A4, 14 Dec): the band
       // takes them only where all of block 1 stands beside the figure, else they follow block 1 in the columns (plateStep); `loose`, where no size keeps both on page 1, the band as before)
-      if (!aimsOut && aims && kept === 0 && (loose || rest.every((e) => classed(e, 'rail')))) {
+      if (!aimsOut && aims && kept === 0 && !beside && stage < 3 && (loose || rest.every((e) => classed(e, 'rail')))) {
         b.append(aims);
         if (room() < FIT_MM) drop(aims);
         const t = aims.parentElement ? rest.find((e) => classed(e, 'rail')) : undefined;
@@ -929,7 +937,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (where block 1 is too long to stand beside the figure, the size at which what is left of it, then the objectives and the running order, all fit the columns under it)
     const front = (a: { rest: HTMLElement[] }): boolean => {
       const set = !aims || !!aims.parentElement, railSet = !a.rest.some((e) => classed(e, 'rail'));
-      return stage === 2 ? set : stage === 1 ? set && railSet : (set && railSet) || (!!aims && !aims.parentElement && keepsFront(a.rest));
+      return stage >= 2 ? set : stage === 1 ? set && railSet : (set && railSet) || (!!aims && !aims.parentElement && keepsFront(a.rest));
     };
     const keepsFront = (rest: HTMLElement[]): boolean => {
       const us = restUnits(s, rest), at = us.findIndex((x) => classed(x.el, 'rail'));
@@ -947,15 +955,21 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const sizes = (under ? [top, ...downTo] : s.hero ? [top] : [top, ...steps.filter((h, i, a) => h < top - 1 && a.indexOf(h) === i)]).filter(wide);
     let laid: { plate: HTMLElement; rest: HTMLElement[]; g: Plate } | null = null, fits: number | null = null;
     let at = -1;
-    // (the opening is tried three times: first for the size that keeps block 1 whole and the front matter after it on page 1; failing that, the band under the figure takes the objectives
-    // and the running order beside them; failing that, the objectives alone (the running order then opens page 2))
+    // (the opening is tried in four stages: first for the size that keeps block 1 whole and the front matter after it on page 1; failing that, the band under the figure takes the
+    // objectives and the running order beside them; failing that, the objectives alone, the figure down to its names' floor (design lead, 14 Dec pm: never a fixed share; the running
+    // order then opens page 2); failing that, the objectives at the head of the words beside the figure)
+    const floorFig = s.floorW > 0 ? s.floorW / s.aspect : 0;
+    const toFloor = !opening || !(floorFig > 0) ? sizes : [...sizes, ...Array.from({ length: 19 }, (_, i) => top * (0.9 - 0.05 * i)), floorFig]
+      .filter((h, i, a) => h >= floorFig - 1e-6 && h <= top + 1e-6 && a.indexOf(h) === i).sort((x, y) => y - x).filter(wide);
+    let tried = sizes;
     // (the objectives start each version off the sheets: one laid by the version tried before stood in its column still, and read as set under this figure, so every later
     // version kept the figure at its largest whether or not they fitted)
     if (opening && aims?.parentElement) drop(aims);
-    for (const p of opening ? [0, 1, 2] : [0]) {
+    for (const p of opening ? [0, 1, 2, 3] : [0]) {
       stage = p;
       loose = p > 0;
-      for (const [i, h] of sizes.entries()) {
+      tried = p === 2 ? toFloor : sizes;
+      for (const [i, h] of tried.entries()) {
         const a = attempt(h);
         if (!a) continue;
         if (fits == null) { fits = h; at = i; }
@@ -972,7 +986,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (the steps of `sizes` are a tenth of the figure apart, so the size kept could be up to a tenth smaller than the room allows, and the sheet's foot stood blank under it (Day 2,
     // 14 Dec): the largest size between it and the step above that still fits (and keeps what it kept) is found by halving, to GROW_MM)
     if (t.grow && at > 0 && !s.hero) {
-      let lo = sizes[at]!, hi = sizes[at - 1]!, ok = true;
+      let lo = tried[at]!, hi = tried[at - 1]!, ok = true;
       while (hi - lo > GROW_MM) {
         const mid = (lo + hi) / 2;
         drop(laid.plate);
@@ -1064,8 +1078,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // words and its sources (recompensation p1, "Sources: Baveno VIII 3.15" under "By the end you can", design lead's A4, 14 Dec))
       if (!aimsOut) {
         aimsOut = true;
-        if (aims && aims.parentElement?.parentElement !== sheet) {
+        if (aims && aims.parentElement?.parentElement !== sheet && !aims.parentElement?.classList.contains('plate-text')) {
           const at = rest.findIndex((x) => classed(x.el, 'rail'));
+          aims.classList.toggle('aims-side', false);
           rest.splice(at < 0 ? rest.length : at, 0, aimsUnit());
           aimsOff = !frontKept;
         }
@@ -1364,6 +1379,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           // (a sheet that placed nothing at all still moves on: its first unit stands alone on it, so nothing loops)
           if (got!.marks?.none) { put(q[0]!); got = { rest: q.slice(1) }; }
           q = got!.rest;
+          // (page 1's running order that found no room there opens page 2, at the head of its first column, before what is left of block 1 (design lead, 14 Dec pm))
+          const r = kept === 1 ? q.findIndex((u) => classed(u.el, 'rail')) : -1;
+          if (r > 0) q = [q[r]!, ...q.slice(0, r), ...q.slice(r + 1)];
         }
       };
       pass(q0, TRIES);

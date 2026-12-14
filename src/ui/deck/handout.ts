@@ -356,6 +356,9 @@ ${paper('.full.paged')}
 .full.paged .aims ol:is([data-count="2"], [data-count="4"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .full.paged :is(.col, .plate-text) .aims ol { grid-template-columns: minmax(0, 1fr); }
 .full.paged .plate-text > .aims { display: flow-root; margin-top: 4mm; }
+.full.paged .plate-text > .aims.aims-side { margin: 0 0 3mm; padding-top: 2mm; }
+.full.paged .aims.aims-side li { padding-left: 5mm; }
+.full.paged .aims.aims-side li::before { font-size: 10pt; top: 0; }
 .full.paged .aims li { position: relative; margin: 0; padding-left: 7mm; }
 .full.paged .aims li::before { position: absolute; left: 0; top: -.4mm; font-family: Inter, system-ui, sans-serif; font-size: 15pt; line-height: 1; }
 /* the readings as aligned rows: the name in small spaced capitals at the left, the number large with its unit small after it, where it started at the right (notes-readouts.ts READOUT_CSS) */

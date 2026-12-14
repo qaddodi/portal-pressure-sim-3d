@@ -1149,26 +1149,36 @@ test('a group\'s picture that cannot fit under its words heads the next sheet, a
   }
 });
 
-test('the front matter stays on page 1 and apart: the running order on sheet 1, and no column prints block 1 after the objectives (design lead A4, 14 Dec)', () => {
-  // (block 1 short enough that all of it and the front matter can stand on page 1: a longer one goes on, the front matter after it)
-  for (const [name, box] of BOXES) for (const say of [2, 6, 10, 14]) for (const tall of [60, 140]) {
-    const d = new Doc();
-    // (the opening plate's block, its sources marked; the objectives and the running order on the cover, as handout.ts writes them)
+test('the front matter on page 1: the objectives always there, after block 1 or under Fig. 1 or beside it, never ahead of block 1 in a column; the running order on page 1 or opening page 2; no name of the figure under 6.5 pt (design lead A4, 14 Dec)', async () => {
+  const { figureOf } = await import('../src/ui/deck/notes-wrap.ts');
+  // (block 1 short or long, the objectives short or tall, the cover short or tall enough that nothing can stand under the figure)
+  for (const [name, box] of BOXES) for (const say of [2, 6, 10, 14]) for (const tall of [60, 140]) for (const cov of [120, 300]) {
+    const d = new Doc(), at = `${name}, say ${say}, objectives ${tall}, cover ${cov}`;
+    // (the opening plate's block, its sources marked, its figure naming a place in letters that print at 6.5 pt only at 84 mm wide or more)
     const b = block(d, { fig: {}, say, picH: 120 });
     all(b).find((e) => e.className === 'src')!.text = 'Source: the first block.';
-    const cover = el(d, 'header', 'cover', 120, el(d, 'div', 'aims', tall), el(d, 'nav', 'rail', 90));
+    const g = d.createElement('g');
+    g.setAttribute('data-name', '10 10 60 12 8');
+    all(b).find((e) => e.tagName === 'svg')!.append(g);
+    const floorW = figureOf(b as unknown as HTMLElement)!.floorW;
+    // (the objectives and the running order on the cover, as handout.ts writes them)
+    const cover = el(d, 'header', 'cover', cov, el(d, 'div', 'aims', tall), el(d, 'nav', 'rail', 90));
     const full = el(d, 'section', 'layout full', 0, cover, b, block(d, { say: 8 }), el(d, 'p', 'foot', 20));
     d.body.append(el(d, 'main', '', 0, full));
     paginate(d as unknown as Document, asEl(full), { box });
-    const es = all(full), rail = es.find((e) => e.className === 'rail'), aims = es.find((e) => e.className === 'aims'), src = es.find((e) => e.text === 'Source: the first block.');
-    assert.ok(rail && all(sheetsOf(full)[0]!).includes(rail), `${name}, ${say}, aims ${tall}: the running order is on page 1`);
-    // (the objectives follow all of block 1 in the columns, or, where no size of the figure keeps both on page 1, stand in the band across the page under it: never in a column ahead
-    // of block 1's sources)
-    const inCol = !!aims && all(full).some((c) => c.className === 'col' && all(c).includes(aims));
-    assert.ok(aims && src && (es.indexOf(src) < es.indexOf(aims) || !inCol), `${name}, ${say}, aims ${tall}: block 1's sources never print in the columns after the objectives`);
-    // (and where block 1 ends on page 1, nothing of it prints after the objectives: they follow it, not stand in a band above its last words)
-    if (all(sheetsOf(full)[0]!).includes(src!)) assert.ok(es.indexOf(src!) < es.indexOf(aims!), `${name}, ${say}, aims ${tall}: block 1 ends on page 1, so the objectives follow it`);
-    assert.deepEqual(colsOver(full), [], `${name}, ${say}, aims ${tall}: every column holds what it has room for`);
+    const es = all(full), rail = es.find((e) => e.className === 'rail')!, aims = es.find((e) => e.className.split(' ').includes('aims'))!;
+    const src = es.find((e) => e.text === 'Source: the first block.')!, [one, two] = sheetsOf(full);
+    assert.ok(all(one!).includes(aims), `${at}: the objectives are on page 1`);
+    const first2 = two ? regionsOf(two)[0]?.children[0]?.children[0] : undefined;
+    assert.ok(all(one!).includes(rail) || first2 === rail, `${at}: the running order is on page 1, or opens page 2 before anything else`);
+    const inCol = all(full).some((c) => c.className === 'col' && all(c).includes(aims));
+    assert.ok(!inCol || es.indexOf(src) < es.indexOf(aims), `${at}: no column prints block 1's sources after the objectives`);
+    // (where block 1 ends on page 1, nothing of it prints after the objectives, unless they head the words beside the figure, before all of block 1's words)
+    const beside = aims.parentElement?.className === 'plate-text';
+    if (all(one!).includes(src) && !beside) assert.ok(es.indexOf(src) < es.indexOf(aims), `${at}: block 1 ends on page 1, so the objectives follow it`);
+    if (beside) assert.equal(aims.parentElement!.children.find((k) => !k.className.includes('plate-sp')), aims, `${at}: beside the figure the objectives come first`);
+    const body = all(one!).find((e) => e.className === 'plate-body');
+    if (body) assert.ok(parseFloat(body.style.getPropertyValue('--fw')) >= floorW - 0.01, `${at}: the opening figure is ${body.style.getPropertyValue('--fw')} wide, its names need ${floorW.toFixed(1)} mm`);
   }
 });
 
