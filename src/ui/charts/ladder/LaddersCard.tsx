@@ -112,7 +112,8 @@ function CellHead({ r, hold = false }: { r: LadderRow; hold?: boolean }) {
 }
 
 /** A wide screen's cell: the profile chart for the row, in the ladder's cell variant (2D tool-profile.js in 'cell'). */
-const inCell = (r: LadderRow, healthy: Fp | null, lad = 1, h?: number): ReactNode => <ProfileCard fp={r.f} healthy={healthy} cell={{ lad, ...(h ? { h } : {}) }} />;
+// (on paper the cell's head, its HTML, is left behind with the card: the chart carries the case's name, which the notes print over it)
+const inCell = (r: LadderRow, healthy: Fp | null, lad = 1, h?: number): ReactNode => <ProfileCard fp={r.f} healthy={healthy} cell={{ lad, ...(h ? { h } : {}) }} name={r.name} />;
 
 // The six cells fit again when their sizes change (an observer's pass, after the delivery). Each pass read its cell's box and wrote its holder before the next cell read, so every read came after a
 // write and the page recalculated its styles once for each cell, in each pass a redraw sets going: the layout effects of Sites slide 11 spent 3.6 s of 4.9 in those reads, 3 Dec, throttled run.

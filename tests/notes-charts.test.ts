@@ -15,8 +15,8 @@ const BOXES: Box[] = [sheetBox('letter', false), sheetBox('a4', false), sheetBox
 const colOf = (b: Box) => ({ w: (b.w - 2 * b.pad[1] - GAP) / 2, h: b.h - b.pad[0] - b.pad[2] - 12 });
 const NARROW = Math.min(...BOXES.map((b) => colOf(b).w));
 const PT = 72 / 25.4;
-/** The smallest word a printed picture may carry, pt: a chart is set as a journal figure, its words 6.1 to 6.5 pt in the narrowest column (svg.ts journalFrame; notes critique 13 Dec, rec 5,
- *  his "Do it"; Nature asks 5 to 7 pt), under the 7 pt caption. */
+/** The smallest word a printed picture may carry, pt, in the narrowest column (Nature asks 5 to 7 pt): a chart prints as the card draws it, its words at the card's sizes (svg.ts; owner,
+ *  13 Dec evening: nothing on paper may look worse than in the app). */
 const MIN_PT = 6;
 
 /** The cards that draw a chart frame (the rest are words, tables or a Tests device, and print as words). */

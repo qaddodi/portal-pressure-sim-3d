@@ -64,8 +64,15 @@ export interface FigureIn {
   label: string;
   /** the wrap design (wrap.ts): the figure's own alpha as a small PNG (data URL, white with the alpha in its alpha channel) that melts the picture's edge into the paper, with no box, and the
    *  outline the notes' lines follow; `id` is unique among the figures of one page (a mask is found by its id in the whole document) */
-  wrap?: { id: string; mask: string; rows: readonly number[] };
+  wrap?: { id: string; mask: string; rows: readonly number[]; left?: readonly number[]; plate?: boolean };
+  /** what is wrong with the figure as it prints (wrap.ts groundFaults), kept on it as `data-faults` so a proof run can list every figure that bleeds or prints black */
+  faults?: readonly string[];
+  /** where a name may not stand: the picture's strong ink as a coarse grid (wrap.ts inkAttr), read by the notes when they grow the names */
+  ink?: string;
 }
+
+/** A plate's corner (a picture that fills its frame: wrap.ts isPlate), as a share of its shorter side: about 2.5 mm on a plate's figure, the app's card corner at print size. */
+export const PLATE_R = 0.022;
 
 /** The names on a figure, each kept whole: texts that touch (a name, its value and its unit) and the chip grounds under them, as groups of item indices with the group's box and its smallest
  *  letters, moved so the stage's corner is the origin. A turned text and a line, path or ground that touches no text stay out of every group. On paper each group is grown toward a print size
@@ -109,12 +116,18 @@ export function figureSvg(f: FigureIn): string {
   const w = n(f.stage.w), h = n(f.stage.h);
   // (the wrap design: only the picture is masked, so the names over it stay real text; a mask laid on the whole figure would make a PDF of its names a picture)
   const wid = f.wrap ? `fm-${f.wrap.id.replace(/[^\w-]/g, '')}` : '';
-  if (f.wrap) {
+  // (a plate, a picture that fills its frame, is clipped to the app's rounded corner instead: whole, sharp, never faded)
+  const plate = !!f.wrap?.plate;
+  if (f.wrap && plate) {
+    defs.push(`<clipPath id="${wid}"><rect x="0" y="0" width="${w}" height="${h}" rx="${n(PLATE_R * Math.min(f.stage.w, f.stage.h))}"/></clipPath>`);
+  } else if (f.wrap) {
     defs.push(`<mask id="${wid}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" style="mask-type: alpha">`
       + `<image href="${esc(f.wrap.mask)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none"/></mask>`);
   }
-  const wrapAt = f.wrap ? ` data-wrap="${wrapAttr(f.wrap.rows)}"` : '';
-  const picture = `<image href="${esc(f.picture)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none"${f.wrap ? ` mask="url(#${wid})"` : ''}/>`;
+  const wrapAt = (f.wrap ? ` data-wrap="${wrapAttr(f.wrap.rows)}"${f.wrap.left ? ` data-wrap-l="${wrapAttr(f.wrap.left)}"` : ''}${plate ? ' data-plate=""' : ''}` : '')
+    + (f.faults?.length ? ` data-faults="${esc(f.faults.join('; '))}"` : '') + (f.ink ? ` data-ink="${esc(f.ink)}"` : '');
+  const wears = !f.wrap ? '' : plate ? ` clip-path="url(#${wid})"` : ` mask="url(#${wid})"`;
+  const picture = `<image href="${esc(f.picture)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none"${wears}/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(f.label)}"${wrapAt}>`
     + `${defs.length ? `<defs>${defs.join('')}</defs>` : ''}${picture}${body}</svg>`;
 }

@@ -17,10 +17,18 @@ export const ROWS = 48;
 const DRAWN = 17;
 /** The wash around what is drawn (fraction of the grid's width, kept past the drawn pixels, then the soft fall) and the feather at the picture's own edge (fraction of its shorter side).
  *  (owner, 13 Dec 2026, on the first build: "the fade should be more spread out"; at 0.04 and 0.09 an organ cut by the crop ended in a near-straight edge, so both falls are about twice as long) */
-const KEEP = 0.025, FALL = 0.075, FEATHER = 0.2;
+const KEEP = 0.025, FALL = 0.075;
+/** The fade where the picture's own edge cuts what is drawn (an organ, a vein, tissue run off the frame), as a fraction of its shorter side: about 9 mm on a plate's figure. Short and the same
+ *  on every side, so the cut ends softly and everything else keeps its own crisp edge (owner, 13 Dec 2026 evening, on the proofs: "Some background from the figure is like something we
+ *  choose ... Why does it have to bleed"; at 0.2, three times this, every figure melted into a haze a fifth of its width deep, its veins greying out before they reached the edge). */
+export const FEATHER = 0.08;
 /** Where the outline is read: the alpha above this is what is drawn (and the little kept round it). The fade lives in the air between it and the words, never in the outline (notes critique,
  *  13 Dec 2026, rec 2: read at 0.18, far out in the fade, every line beside a figure started at a different place). */
 export const EDGE = 0.6;
+/** The least of the printed picture's alpha (paperAlpha) that still counts as seen, for the outline. */
+const SHOWN = 0.04;
+/** The rows and columns of cells at the picture's own edge that are always paper (figureAlpha). */
+export const SEAM = 2;
 
 export type Rgb = readonly [number, number, number];
 export interface Pixels { data: ArrayLike<number>; w: number; h: number }
@@ -80,13 +88,45 @@ export function figureAlpha(px: Pixels, ground: Rgb): Float32Array {
   // (grown by `keep`, then blurred twice over `fall` each way: 1 inside and just outside what is drawn, 0 a little past it, a smooth slope between)
   let wash = grow(drawn, w, h, keep);
   for (let k = 0; k < 2; k++) wash = blur(blur(wash, w, h, fall, true), w, h, fall, false);
-  const feather = Math.max(2, FEATHER * Math.min(w, h)), out = new Float32Array(n);
-  // (the picture's own edge fades along each side on its own and the two multiply, so a corner rounds off softly rather than meeting in a crease)
+  // (only where the printed picture shows (paperAlpha): wherever any of it can be seen, faint at the cut edge too, the words keep out; the outline was once read through the edge's fade, so
+  // the words ran over a drawing's last visible millimetres at the frame (owner, 13 Dec evening: "Text bleed into the figure ... No margin"))
+  const shown = paperAlpha(w, h), out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = shown[i]! > SHOWN ? softer((wash[i]! - 0.05) / 0.55) : 0;
+  // (the outermost cells are paper, always: the page stretches this small alpha smoothly over the picture, and a cell at the edge that kept a trace of alpha printed the stage's ground as a thin
+  // tinted line along the figure's edge, the seams of the outside reviews, 13 Dec)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x < SEAM || y < SEAM || x >= w - SEAM || y >= h - SEAM) out[y * w + x] = 0;
+  return out;
+}
+
+/** The alpha the page lays on a figure's picture: 1 everywhere but the fade at the picture's own edge (FEATHER), and paper in its outermost cells (SEAM). What is drawn keeps its own
+ *  edge, sharp, on paper white (whitenGround turns the stage's ground to the paper first): there is no wash round it, so nothing of the stage's ground or of a drawing's pale edge bleeds into
+ *  the page (owner, 13 Dec evening). figureAlpha, which does wash round what is drawn, is only the outline the words are laid against. */
+export function paperAlpha(w: number, h: number): Float32Array {
+  const feather = Math.max(2, FEATHER * Math.min(w, h)), out = new Float32Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const ex = Math.min(x + 0.5, w - x - 0.5) / feather, ey = Math.min(y + 0.5, h - y - 0.5) / feather;
-    out[y * w + x] = softer((wash[y * w + x]! - 0.05) / 0.55) * softer(ex) * softer(ey);
+    if (x < SEAM || y < SEAM || x >= w - SEAM || y >= h - SEAM) continue;
+    // (each side fades on its own and the two multiply, so a corner rounds off softly rather than meeting in a crease; measured from inside the seam, so the fade reaches 0 at it)
+    const ex = Math.min(x + 0.5 - SEAM, w - SEAM - x - 0.5) / feather, ey = Math.min(y + 0.5 - SEAM, h - SEAM - y - 0.5) / feather;
+    out[y * w + x] = softer(ex) * softer(ey);
   }
   return out;
+}
+
+/** The share of the band just inside a picture's edge that must be drawn for the figure to print as a plate: a picture filled to its edges with tissue (the sinusoidal wall, a lobule seen
+ *  close), which has no outline of its own to cut out. */
+export const PLATE_COVER = 0.85;
+/** Whether a picture fills its frame (PLATE_COVER of the cells just inside its edge are drawn, against the ground): it then prints whole as a plate with the app's rounded corners, never cut
+ *  out or faded, since a fade round tissue that fills the frame left a blotched soft-edged square (owner, 13 Dec evening: "Why does it have to bleed"). */
+export function isPlate(px: Pixels, ground: Rgb): boolean {
+  const { w, h, data } = px, band = SEAM + 4;
+  let all = 0, hit = 0;
+  for (let y = SEAM; y < h - SEAM; y++) for (let x = SEAM; x < w - SEAM; x++) {
+    if (x >= band && y >= band && x < w - band && y < h - band) continue;
+    const i = (y * w + x) * 4;
+    all++;
+    if (Math.max(Math.abs(data[i]! - ground[0]), Math.abs(data[i + 1]! - ground[1]), Math.abs(data[i + 2]! - ground[2])) > DRAWN) hit++;
+  }
+  return all > 0 && hit / all >= PLATE_COVER;
 }
 
 /** How close to the ground a pixel is still ground, of 255 (it turns to paper white), and how far it is when its own colour is back in full (notes critique 13 Dec, rec 8). */
@@ -135,10 +175,151 @@ export function wrapRows(alpha: Float32Array, w: number, h: number, names: reado
   return out;
 }
 
-/** The outline kept on the SVG (`data-wrap`) and read back by the notes. */
+/** Where the figure begins on each band, read from its right edge: 1 less the left-most place with alpha over EDGE or covered by a name (0 where the band holds nothing). The notes lay a figure
+ *  set at the right of the page against these, as they lay one at the left against wrapRows: the same numbers, mirrored. */
+export function wrapRowsLeft(alpha: Float32Array, w: number, h: number, names: readonly Rect[] = [], rows = ROWS): number[] {
+  const flip = new Float32Array(alpha.length);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) flip[y * w + x] = alpha[y * w + (w - 1 - x)]!;
+  return wrapRows(flip, w, h, names.map(([x0, y0, x1, y1]) => [1 - x1, y0, 1 - x0, y1] as const), rows);
+}
+
+/** The outline kept on the SVG (`data-wrap`, and `data-wrap-l` read from the right edge) and read back by the notes. */
 export const wrapAttr = (rows: readonly number[]): string => rows.join(',');
 export function parseWrapAttr(s: string | null | undefined): number[] | null {
   if (!s || !/^[\d.]+(,[\d.]+)*$/.test(s)) return null;
   const rows = s.split(',').map(Number);
   return rows.length >= 8 && rows.every((v) => v >= 0 && v <= 1) && rows.some((v) => v > 0) ? rows : null;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// The figure's own ground on paper (owner, 14 Dec 2026, on the magazine samples: "Some regression in terms of lobule I see the bleed of its background" and "nothing should bleed background
+// like that"). A drawing that stands as one island on the stage's ground (the lobule's hexagon) carries a wash, a glow and faint streaks of that ground round it, which the fade at the
+// picture's edge does not reach: it is cut to its own shape. A scene (organs to the frame, faded at the frame by design) keeps its fade. Both are then judged (groundFaults).
+
+/** The width the island is cut at, cells: the cut is kept at this size (the GRID_W alpha is six times coarser, and a cut held at that size blurs the shape's edge back into a halo). */
+export const ISLAND_W = 480;
+/** A pixel is strong ink when a channel differs from the ground by more than this (of 255): the drawing's own lines and fills, never its wash. */
+export const CORE_INK = 90;
+/** A pixel is seen at all when a channel differs from the ground by more than this. */
+export const SEEN_INK = 12;
+/** A drawing is an island when the filled outline of its strong ink holds this share of all its seen pixels (the lobule 0.94; the anatomy scenes 0.24 to 0.29). */
+export const ISLAND_SHARE = 0.6;
+
+const inkOf = (data: ArrayLike<number>, i: number, ground: Rgb): number =>
+  Math.max(Math.abs(data[i * 4]! - ground[0]), Math.abs(data[i * 4 + 1]! - ground[1]), Math.abs(data[i * 4 + 2]! - ground[2]));
+
+/** The cells not reached from the picture's edge through cells that are 0: `a` with every hole filled. */
+function filled(a: Float32Array, w: number, h: number): Float32Array {
+  const out = new Float32Array(a.length).fill(1), stack: number[] = [];
+  const seed = (x: number, y: number): void => { const i = y * w + x; if (out[i] === 1 && !a[i]) { out[i] = 0; stack.push(i); } };
+  for (let x = 0; x < w; x++) { seed(x, 0); seed(x, h - 1); }
+  for (let y = 0; y < h; y++) { seed(0, y); seed(w - 1, y); }
+  while (stack.length) {
+    const i = stack.pop()!, x = i % w, y = (i - x) / w;
+    if (x > 0) seed(x - 1, y); if (x < w - 1) seed(x + 1, y); if (y > 0) seed(x, y - 1); if (y < h - 1) seed(x, y + 1);
+  }
+  return out;
+}
+/** `a` shrunk by `r`: the cells whose whole neighbourhood is set. */
+function shrink(a: Float32Array, w: number, h: number, r: number): Float32Array {
+  const inv = new Float32Array(a.length);
+  for (let i = 0; i < a.length; i++) inv[i] = a[i] ? 0 : 1;
+  const g = grow(inv, w, h, r), out = new Float32Array(a.length);
+  for (let i = 0; i < a.length; i++) out[i] = g[i] ? 0 : 1;
+  return out;
+}
+
+/** The core of a drawing: its strong ink closed over small gaps (`close` cells) and with its holes filled. */
+export function inkCore(px: Pixels, ground: Rgb, close = 3): Float32Array {
+  const { w, h, data } = px, strong = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) strong[i] = inkOf(data, i, ground) > CORE_INK ? 1 : 0;
+  return filled(shrink(grow(strong, w, h, close), w, h, close), w, h);
+}
+
+/** The alpha of an island drawing cut to its own shape (its core, one cell more, a one-cell feather, times the fade at the picture's edge), or null when the picture is a scene. */
+export function islandAlpha(px: Pixels, ground: Rgb): Float32Array | null {
+  const { w, h, data } = px, core = inkCore(px, ground);
+  let seen = 0, inside = 0;
+  for (let i = 0; i < w * h; i++) if (inkOf(data, i, ground) > SEEN_INK) { seen++; if (core[i]) inside++; }
+  if (!seen || inside < ISLAND_SHARE * seen) return null;
+  const cut = blur(blur(grow(core, w, h, 1), w, h, 1, true), w, h, 1, false), edge = paperAlpha(w, h);
+  for (let i = 0; i < w * h; i++) cut[i] = cut[i]! * edge[i]!;
+  return cut;
+}
+
+/** What the page shows of a figure as plain colours: its print pixels laid on paper under `alpha` (w x h, the same size as `px`). */
+export function onPaper(px: Pixels, alpha: Float32Array): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(px.w * px.h * 4);
+  for (let i = 0; i < px.w * px.h; i++) {
+    const a = alpha[i]!;
+    for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.round(255 + (px.data[i * 4 + c]! - 255) * a);
+    out[i * 4 + 3] = 255;
+  }
+  return out;
+}
+
+/** Tint a pixel may keep and still be paper, of 255; the share of an island's seen ink that may lie past its own shape; the band at a scene's frame (share of each side) and the share of it
+ *  that may be tinted; how dark a pixel is near-black, and the share of the seen ink that may be near-black (a vessel the renderer failed to colour: 14 Dec, every mixed vein printed black). */
+export const PAPER_TINT = 6, ISLAND_BLEED = 0.002, RING = 0.015, RING_TINT = 0.01, NEAR_BLACK = 50, BLACK_SHARE = 0.004;
+
+/** What is wrong with a figure as it prints (`shown`: onPaper's pixels, w x h): the stage's ground bleeding round an island, a scene whose frame does not fade to paper, or near-black areas.
+ *  An empty list for a figure that prints clean. `plate` figures print whole in their rounded frame and are judged only for near-black. */
+export function groundFaults(shown: Pixels, opts: { island: boolean; plate?: boolean }): string[] {
+  const { w, h, data } = shown, white: Rgb = [255, 255, 255], out: string[] = [];
+  let seen = 0;
+  for (let i = 0; i < w * h; i++) if (inkOf(data, i, white) > PAPER_TINT) seen++;
+  if (!seen) return out;
+  if (opts.island && !opts.plate) {
+    const near = grow(inkCore(shown, white), w, h, Math.max(2, Math.round(w * 0.006)));
+    let bad = 0;
+    for (let i = 0; i < w * h; i++) if (!near[i] && inkOf(data, i, white) > PAPER_TINT) bad++;
+    if (bad > ISLAND_BLEED * seen) out.push(`the ground bleeds round the drawing (${((bad / seen) * 100).toFixed(1)}% of its ink lies past its shape)`);
+  } else if (!opts.plate) {
+    const rw = Math.max(2, Math.round(w * RING)), rh = Math.max(2, Math.round(h * RING));
+    let all = 0, bad = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (x >= rw && y >= rh && x < w - rw && y < h - rh) continue;
+      all++;
+      if (inkOf(data, y * w + x, white) > PAPER_TINT) bad++;
+    }
+    if (bad > RING_TINT * all) out.push(`the frame does not fade to paper (${((bad / all) * 100).toFixed(1)}% of its edge is tinted)`);
+  }
+  let black = 0;
+  for (let i = 0; i < w * h; i++) if (Math.max(data[i * 4]!, data[i * 4 + 1]!, data[i * 4 + 2]!) < NEAR_BLACK) black++;
+  if (black > BLACK_SHARE * seen) out.push(`near-black areas (${((black / seen) * 100).toFixed(1)}% of the ink): a vessel drawn without its colour`);
+  return out;
+}
+
+// Where a name may not stand (owner's rule, 13 Dec: names never sit on vessel strokes): the strong ink of the picture, a coarse grid kept on the SVG (`data-ink`) that the notes read when
+// they grow the names (grow.ts): a vessel stroke is saturated (its channels far apart) or dark.
+/** The width of the ink grid, cells. */
+export const INK_W = 160;
+/** A cell is strong ink when its channels spread more than this (of 255), or their mean is below INK_DARK. */
+export const INK_CHROMA = 70, INK_DARK = 80;
+
+/** The strong-ink grid of `px` (1 where a name may not stand), row by row. Cells under `shown` (the print alpha, same size) below 0.12 are not ink: they do not print. */
+export function inkGrid(px: Pixels, shown?: Float32Array): Uint8Array {
+  const { w, h, data } = px, out = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    if (shown && shown[i]! < 0.12) continue;
+    const r = data[i * 4]!, g = data[i * 4 + 1]!, b = data[i * 4 + 2]!;
+    out[i] = Math.max(r, g, b) - Math.min(r, g, b) > INK_CHROMA || (r + g + b) / 3 < INK_DARK ? 1 : 0;
+  }
+  return out;
+}
+/** The grid as the SVG keeps it: "w,h," then the cells as base64 bits (8 a byte, row by row). */
+export function inkAttr(grid: Uint8Array, w: number, h: number): string {
+  const bytes = new Uint8Array(Math.ceil((w * h) / 8));
+  for (let i = 0; i < w * h; i++) if (grid[i]) bytes[i >> 3]! |= 1 << (i & 7);
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return `${w},${h},${btoa(s)}`;
+}
+export function parseInkAttr(s: string | null | undefined): { w: number; h: number; grid: Uint8Array } | null {
+  const m = s ? /^(\d+),(\d+),([A-Za-z0-9+/=]*)$/.exec(s) : null;
+  if (!m) return null;
+  const w = Number(m[1]), h = Number(m[2]), bin = atob(m[3]!), grid = new Uint8Array(w * h);
+  if (bin.length < Math.ceil((w * h) / 8)) return null;
+  for (let i = 0; i < w * h; i++) grid[i] = (bin.charCodeAt(i >> 3) >> (i & 7)) & 1;
+  return { w, h, grid };
 }

@@ -21,9 +21,10 @@ const over = (a: { x: number; y: number; w: number; h: number }, b: typeof a, pa
 
 /**
  * Each name's growth on a figure `stage` units big printed at `unitMm` mm a unit. `right(y0, y1)` is how far right a name may reach between those heights (the words' edge beside a plate),
- * the stage's width by default. A name that met another name on the screen is held as it was against that one only; one that cannot grow at all keeps its size.
+ * the stage's width by default; `left(y0, y1)` how far left (a plate at the right of the page), 0 by default. A name that met another name on the screen is held as it was against that one only; one that cannot grow at all keeps its size.
  */
-export function growNames(names: readonly NameBox[], stage: { w: number; h: number }, unitMm: number, right: (y0: number, y1: number) => number = () => stage.w): Grow[] {
+export function growNames(names: readonly NameBox[], stage: { w: number; h: number }, unitMm: number, right: (y0: number, y1: number) => number = () => stage.w,
+  left: (y0: number, y1: number) => number = () => 0): Grow[] {
   if (!(unitMm > 0)) return names.map(() => ({ k: 1, dx: 0, dy: 0 }));
   const pad = NAME_AIR_MM / unitMm;
   const k = names.map((b) => Math.min(GROW_MAX, Math.max(1, (NAME_PT * PT_MM) / (b.f * unitMm))));
@@ -31,12 +32,12 @@ export function growNames(names: readonly NameBox[], stage: { w: number; h: numb
     const b = names[i]!, w = b.w * k[i]!, h = b.h * k[i]!, cx = b.x + b.w / 2, cy = b.y + b.h / 2;
     let x = cx - w / 2, y = cy - h / 2;
     y = Math.max(0, Math.min(stage.h - h, y));
-    const r = Math.min(stage.w, right(y, y + h));
-    x = Math.max(0, Math.min(r - w, x));
+    const r = Math.min(stage.w, right(y, y + h)), l = Math.max(0, left(y, y + h));
+    x = Math.max(l, Math.min(r - w, x));
     return { x, y, w, h, dx: x - (cx - w / 2), dy: y - (cy - h / 2) };
   };
   // (a name too big for its room once moved in is made smaller until it fits)
-  const fits = (i: number): boolean => { const o = boxOf(i); return o.x >= -1e-6 && o.y >= -1e-6 && o.x + o.w <= Math.min(stage.w, right(o.y, o.y + o.h)) + 1e-6 && o.y + o.h <= stage.h + 1e-6; };
+  const fits = (i: number): boolean => { const o = boxOf(i); return o.x >= Math.max(0, left(o.y, o.y + o.h)) - 1e-6 && o.y >= -1e-6 && o.x + o.w <= Math.min(stage.w, right(o.y, o.y + o.h)) + 1e-6 && o.y + o.h <= stage.h + 1e-6; };
   names.forEach((_, i) => { while (k[i]! > 1 && !fits(i)) k[i] = Math.max(1, k[i]! * 0.95); });
   // (names that did not meet on the screen never meet on paper: both are made smaller, a little at a time, until they clear)
   const was = names.map((a, i) => names.map((b, j) => i !== j && over(a, b, 0)));

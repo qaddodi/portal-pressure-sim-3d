@@ -5,7 +5,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PATHS, WORST, pathLayout, paperWidthOf, isCardKind } from '../src/ui/charts/path/model.ts';
 import { pathFrame } from '../src/ui/charts/path/frame.ts';
-import { PAPER_TEXT_PT, journalFrame } from '../src/ui/charts/svg.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { chartType } from '../src/ui/charts/type.ts';
 // (notes-charts.ts PRINT_CHART_W; that module loads the cards, which plain node cannot)
@@ -15,7 +14,7 @@ import { PAPERS, MARGINS, GAP } from '../src/ui/deck/notes-pages.ts';
 // (the narrowest printed column, mm: A4 less its margins and the gap, halved; at 96 px an inch a pt is 4/3 px)
 const COL_MM = (PAPERS.a4.w - 2 * MARGINS[1] - GAP) / 2, COL_PX = (COL_MM * 96) / 25.4;
 
-test('every algorithm prints its whole chart, never the small map, its words 6.1 to 6.5 pt as printed in the narrowest column', () => {
+test('every algorithm prints its whole chart, never the small map, its smallest word 7 pt as printed in the narrowest column', () => {
   const ctx = { w: PRINT_CHART_W, pal: paletteOf('light'), type: chartType('desktop'), look: 'light', fit: 1, still: true } as never;
   for (const of of Object.keys(PATHS)) {
     const patient = (WORST as Record<string, unknown>)[of];
@@ -27,10 +26,7 @@ test('every algorithm prints its whole chart, never the small map, its words 6.1
     assert.equal(Math.round(f.w), PRINT_CHART_W, `${of}: drawn at the print width`);
     const words = f.shapes.filter((s) => s.k === 'text') as { size: number; s: string }[];
     const small = Math.min(...words.map((s) => s.size)) * (COL_PX / PRINT_CHART_W) * 0.75;
-    assert.ok(small >= 7, `${of}: smallest word ${small.toFixed(1)} pt, before it is set as a journal figure`);
-    // (as printed, set as a journal figure, svg.ts journalFrame: every word 6.1 to 6.5 pt in the narrowest column, notes critique 13 Dec, rec 5, his "Do it")
-    const printed = (journalFrame(f).shapes.filter((s) => s.k === 'text') as { size: number }[]).map((s) => s.size * (COL_PX / PRINT_CHART_W) * 0.75);
-    assert.ok(Math.min(...printed) >= PAPER_TEXT_PT.small - 0.05 && Math.max(...printed) <= PAPER_TEXT_PT.large * 1.05, `${of}: printed ${Math.min(...printed).toFixed(2)} to ${Math.max(...printed).toFixed(2)} pt`);
+    assert.ok(small >= 7, `${of}: smallest word ${small.toFixed(1)} pt, the card's own size on paper`);
     // (every node of the tree prints its words: none of the small map's short labels in their place)
     const all = words.map((w) => w.s).join(' ');
     const big = pathFrame({ of, patient, opts: { whole: true } }, { ...(ctx as object), w: W } as never);

@@ -37,11 +37,13 @@ export interface ProfileCardProps {
   cell?: CellOpts;
   /** the room the data card leaves the chart, px (2D --pz-room; 0 or absent: none measured, or a stacked card): the chart is never taller than it */
   room?: number;
+  /** on paper, the case the chart is of, where the card names it beside the chart (a ladder's cell): printed over it (Chart `name`) */
+  name?: string;
 }
 
 
 /** The pressure from gut to heart through the circuit's eight stations, the healthy line dashed beneath it, the liver's stations on a tint, the HVPG and PPG (and the EUS-PPG) as brackets. */
-export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Before', spans: want, hold = false, blocked = false, height, cell, room }: ProfileCardProps) {
+export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Before', spans: want, hold = false, blocked = false, height, cell, room, name }: ProfileCardProps) {
   const vpNow = useUi((st) => st.vp);   // (the ladder's height is the window's: a new height redraws it)
   const inp = useMemo(() => profileInputs(fp, healthy, before), [fp, healthy, before]);
   const spans = useMemo(() => spansFor(want, fp, blocked), [want?.join(), fp, blocked]);  // eslint-disable-line react-hooks/exhaustive-deps
@@ -123,7 +125,7 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
 
   return (
     <div className="pz-prof" ref={root}>
-      <Chart tag="chart:profile" glide={false} painter={painter} deps={[inp, spans, fromLabel, hold, height, room, cellKey, freed, vpNow.w, vpNow.h]} memo={`profile|${cellKey}`} label={inp ? profileWords(inp.goal, spans) : 'Pressure profile'} build={build} />
+      <Chart tag="chart:profile" glide={false} painter={painter} deps={[inp, spans, fromLabel, hold, height, room, cellKey, freed, vpNow.w, vpNow.h]} memo={`profile|${cellKey}`} label={inp ? profileWords(inp.goal, spans) : 'Pressure profile'} name={name} build={build} />
     </div>
   );
 }

@@ -1,0 +1,61 @@
+// The figure's own ground on paper (owner, 14 Dec 2026: "nothing should bleed background like that", and the black veins of his Fig. 1). wrap.ts islandAlpha cuts a drawing that stands
+// as one island on the stage's ground to its own shape; groundFaults names a figure that bleeds its ground, whose frame does not fade to paper, or that prints near-black areas.
+// Judged on synthetic pictures the size the page reads them at (ISLAND_W).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ISLAND_W, groundFaults, islandAlpha, onPaper, paperAlpha, type Rgb } from '../src/ui/deck/figures/wrap.ts';
+
+const GROUND: Rgb = [244, 240, 232];
+type Px = { data: Uint8ClampedArray; w: number; h: number };
+function picture(w: number, h: number, paint: (x: number, y: number) => Rgb | null): Px {
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const c = paint(x, y) ?? GROUND, i = (y * w + x) * 4;
+    data[i] = c[0]; data[i + 1] = c[1]; data[i + 2] = c[2]; data[i + 3] = 255;
+  }
+  return { data, w, h };
+}
+const W = ISLAND_W, H = 300, cx = W / 2, cy = H / 2;
+/** a filled disc of strong colour with a pale pink glow round it, the lobule's look */
+const island = picture(W, H, (x, y) => {
+  const d = Math.hypot(x - cx, y - cy);
+  if (d < 100) return (Math.floor(x / 12) + Math.floor(y / 12)) % 2 ? [90, 120, 220] : [230, 150, 140];
+  if (d < 112) return [236, 222, 216];
+  return null;
+});
+/** pale organs to the frame with thin strong vessels, the anatomy scenes' look */
+const scene = picture(W, H, (x, y) => {
+  if (Math.abs(x - 0.4 * W - 30 * Math.sin(y / 40)) < 4 || Math.abs(y - 0.6 * H) < 3) return [199, 115, 0];
+  return [222, 218, 212];
+});
+
+test('an island drawing is cut to its own shape: its glow and ground go to paper, the drawing stays whole', () => {
+  const cut = islandAlpha(island, GROUND);
+  assert.ok(cut, 'the disc on its glow is an island');
+  assert.ok(cut![Math.round(cy) * W + Math.round(cx)]! > 0.99, 'the middle of the drawing is kept');
+  assert.ok(cut![Math.round(cy) * W + Math.round(cx + 95)]! > 0.9, 'its edge is kept');
+  assert.ok(cut![Math.round(cy) * W + Math.round(cx + 109)]! < 0.02, 'the glow round it is paper');
+  assert.equal(groundFaults({ data: onPaper(island, cut!), w: W, h: H }, { island: true }).length, 0, 'the cut figure prints clean');
+});
+
+test('the same island printed under the frame fade alone bleeds its glow, and the check names it', () => {
+  const faults = groundFaults({ data: onPaper(island, paperAlpha(W, H)), w: W, h: H }, { island: true });
+  assert.ok(faults.some((f) => /bleeds/.test(f)), faults.join('; '));
+});
+
+test('a scene is not cut (its fade at the frame is the design) and prints clean under that fade', () => {
+  assert.equal(islandAlpha(scene, GROUND), null);
+  assert.deepEqual(groundFaults({ data: onPaper(scene, paperAlpha(W, H)), w: W, h: H }, { island: false }), []);
+});
+
+test('a scene whose ground runs to the frame edge, and a figure with black vessels, are named', () => {
+  const flat = new Float32Array(W * H).fill(1);
+  assert.ok(groundFaults({ data: onPaper(scene, flat), w: W, h: H }, { island: false }).some((f) => /frame/.test(f)));
+  const black = picture(W, H, (x, y) => (Math.abs(x - cx) < 14 ? [8, 8, 8] : [222, 218, 212]));
+  assert.ok(groundFaults({ data: onPaper(black, paperAlpha(W, H)), w: W, h: H }, { island: false }).some((f) => /near-black/.test(f)));
+});
+
+test('a plate (a picture that fills its frame) is judged only for near-black areas', () => {
+  const flat = new Float32Array(W * H).fill(1);
+  assert.deepEqual(groundFaults({ data: onPaper(scene, flat), w: W, h: H }, { island: false, plate: true }), []);
+});
