@@ -18,7 +18,7 @@ import { readMetric } from '../layout-snap.ts';
 import { columnAll, layNames } from './figures/names-dom.ts';
 import { finishSheets } from './notes-end.ts';
 import {
-  AIR_MM, BAND_MM, COL_GAP_MM, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
+  AIR_MM, BAND_MM, COL_GAP_MM, MAX_MEASURE_MM, plateHolds, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
   captionMm, figWMax, figShare, fill, plateEls, plateOf, roomOf, sentencesOf,
   storyOf, STRIP_W, type Plate, type Story,
 } from './notes-wrap.ts';
@@ -707,14 +707,19 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // 45% of the width blank, outside audit 14 Dec item 10)
     const heroH = s.group ? Math.max(HERO_SHARE * page.h, Math.min(GROUP_TALL_SHARE * page.h, figWMax(page.w, share) / s.aspect)) : HERO_SHARE * page.h;
     const full = Math.min(big ? heroH : figShare(page.h), figWMax(page.w, share) / s.aspect);
-    const want = s.hero ? full : Math.min(full * t.scale, big ? full : MAX_FIG_SHARE * page.h, figWMax(page.w, share) / s.aspect);
+    // (the plate rule's least height (design lead, 14 Dec, items 13 and 31; plateHolds): a figure beside words no narrower than its names allow at 6.5 pt, nor than leaves its words a line of
+    // 112 mm at its widest. It replaces the shares a figure was shrunk to (60%, 40% under the cover); a version's smaller scale never takes a figure under it. Where even the largest size
+    // cannot keep it, the block is set in the columns, its figure a column wide)
+    const ext = Math.max(0, ...rows), minW = big ? 0 : Math.max(s.floorW, ext > 0 ? (page.w - AIR_MM - MAX_MEASURE_MM) / ext : 0), minH = minW / s.aspect;
+    if (!big && minH > full + 1e-6) return fail();
+    const want = s.hero ? full : Math.max(Math.min(full * t.scale, big ? full : MAX_FIG_SHARE * page.h, figWMax(page.w, share) / s.aspect), minH);
     // (the head first, alone, to know what height is left for the figure)
     const trial = plateEls(s, plateOf(rows, s.aspect, page.w, want, s.key, share, s.cap), side);
     b.append(trial.plate);
     drop(trial.body);
     const can = avail - mm(readMetric(b, 'offsetHeight')) - PLATE_GAP_MM - (s.key ? (s.cap ? captionMm(s.cap, Math.min(figWMax(page.w, share), want * s.aspect)) : KEY_MM) : 0) - FIT_MM;
     drop(trial.plate);
-    if (can < least * want) return fail();
+    if (can < (big ? least * want : minH)) return fail();
     // (the panels of a group are never printed under PANEL_MIN_SHARE of the measure, except on a bare sheet, where nothing larger can be had)
     // (on a bare sheet the largest size stands even when its panels come under the least, nothing larger being had; a smaller one never does: the figure is not shrunk there to keep the block's
     // words on the sheet, which printed Circulation's five panels as thumbnails)
@@ -723,7 +728,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (!wide(Math.min(want, can))) return fail();
     // (a figure of height h, its words filled beside it: null when the plate leaves the columns no room)
     const attempt = (h: number): { plate: HTMLElement; rest: HTMLElement[]; g: Plate } | null => {
-      const g = plateOf(rows, s.aspect, page.w, h, s.key, share, s.cap), els = plateEls(s, g, side);
+      const g = plateOf(rows, s.aspect, page.w, h, s.key, share, s.cap);
+      // (the plate rule: names never under 6.5 pt, lines beside never past 112 mm; a figure that cannot keep both goes in a column (plateHolds). A hero or a group spans the page)
+      if (!big && !plateHolds(g.figW, Math.max(0, ...rows), page.w, s.floorW)) return null;
+      const els = plateEls(s, g, side);
       // (page 1's running order beside the opening figure, after its words, its readings and its chart, where it fits (the approved samples, 14 Dec))
       const st = toc && !aimsOut ? { ...s, after: [...s.after, toc] } : s;
       // (a chart beside the figure keeps a column's width)
@@ -759,7 +767,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (the opening figure, under the cover, is as large as leaves page 1 its objectives (his pick: they follow Fig. 1 on page 1), not set smaller to keep its readings and chart there:
     // page 1 opens on a large figure (owner, 13 Dec: "I like big figures where there is enough space"), they go on in the columns under it)
     const opening = !aimsOut && kept === 0;
-    const sizes = (s.hero ? [top] : [top, ...[...FIG_STEPS, MIN_FIG_SHARE, least].map((k) => k * want).filter((h, i, a) => h < top - 1 && a.indexOf(h) === i)]).filter(wide);
+    const steps = big ? [...FIG_STEPS, MIN_FIG_SHARE, least].map((k) => k * want) : [...FIG_STEPS.map((k) => k * want).filter((h) => h > minH), minH];
+    const sizes = (s.hero ? [top] : [top, ...steps.filter((h, i, a) => h < top - 1 && a.indexOf(h) === i)]).filter(wide);
     let laid: { plate: HTMLElement; rest: HTMLElement[]; g: Plate } | null = null, fits: number | null = null;
     let at = -1;
     for (const [i, h] of sizes.entries()) {

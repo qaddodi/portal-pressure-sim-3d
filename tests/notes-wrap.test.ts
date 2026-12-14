@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { GROUND_FULL, GROUND_WHITE, ROWS, figureAlpha, nameRects, parseColour, parseWrapAttr, whitenGround, wrapAttr, wrapRows } from '../src/ui/deck/figures/wrap.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
 import {
-  AIR_MM, BAND_MM, BODY_LINE_PT, COVER_FIG_SHARE, FIG_STEPS, DC_LINES, HERO_ASPECT, KEY_MM, EASE_MM, MIN_FIG_SHARE, MIN_MEASURE_MM,
+  AIR_MM, BAND_MM, BODY_LINE_PT, FIG_STEPS, DC_LINES, HERO_ASPECT, KEY_MM, EASE_MM, MAX_MEASURE_MM, MIN_MEASURE_MM,
   NUM_W_MM, POCKET_LINES, SNAP_MM, dcRoom, figWMax, figShare, fill, plateEls, plateOf, roomOf, storyOf,
   TRIM_ROWS, trimEmpty,
 } from '../src/ui/deck/notes-wrap.ts';
@@ -331,7 +331,8 @@ test('every block with a figure wraps, however long, on Letter, A4 and the iPhon
 
 test('a plate under a sheet\'s columns closes them balanced: the region above it is set to a height and its two columns end level', () => {
   const d = new Doc();
-  const full = notes(d, [block(d, { say: 1 }), block(d, { fig: {}, say: 3 })]);
+  // (a wide figure whose drawing reaches its edge: the plate rule (plateHolds) lets it stand under a short block on page 1)
+  const full = notes(d, [block(d, { say: 1 }), block(d, { fig: { aspect: 1.9, rows: Array(48).fill(1).join(',') }, say: 3 })]);
   paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
   const first = sheetsOf(full)[0]!;
   const kinds = first.children.map((c) => c.className);
@@ -344,7 +345,7 @@ test('a plate under a sheet\'s columns closes them balanced: the region above it
   assert.ok(above.clientHeight - Math.max(a, b) < 0.5 * 96 / 25.4 + 1e-6, 'and it is no taller than the taller column needs, to half a millimetre');
 });
 
-test('a figure is made smaller, never under its least share, when that keeps its whole block on the sheet; one that cannot be kept is not made smaller for it', () => {
+test('a figure is made smaller when that keeps its whole block on the sheet, never narrower than the plate rule allows (lines beside it at most 112 mm); one that cannot be kept is not made smaller for it', () => {
   const box = sheetBox('letter', true), room = roomOf(box);
   const want = Math.min(figShare(room.h), figWMax(room.w) / 1.25), fullW = want * 1.25;
   const lay = (picH: number) => {
@@ -360,10 +361,10 @@ test('a figure is made smaller, never under its least share, when that keeps its
   // (a figure whose words end above its foot is set to their depth, never under the last of FIG_STEPS of its size: notes-pages.ts SNUG_TRIES)
   const snug = FIG_STEPS.at(-1)! * fullW - 0.1;
   assert.ok(roomy.figW <= fullW + 0.1 && roomy.figW >= snug && roomy.onPlateSheet, `with room, the figure (${roomy.figW.toFixed(1)} of ${fullW.toFixed(1)} mm) and the chart under it`);
-  const tight = lay(500);
-  // (each sheet is laid in several versions, its figures at TRIES' scales of their size: never under MIN_FIG_SHARE of the smallest)
-  const least = Math.min(...TRIES.map((t) => t.scale)) * MIN_FIG_SHARE * fullW;
-  assert.ok(tight.figW < roomy.figW - 1 && tight.figW >= least - 0.01, `a smaller figure (${tight.figW.toFixed(1)} of ${fullW.toFixed(1)} mm) keeps the chart on its sheet`);
+  const tight = lay(450);
+  // (in every version, whatever its scale: never so narrow that the words beside its widest line (the outline reaches 0.9 of its width) run past MAX_MEASURE_MM (design lead, 14 Dec))
+  const least = (room.w - AIR_MM - MAX_MEASURE_MM) / 0.9;
+  assert.ok(tight.figW < roomy.figW - 1 && tight.figW >= least - 0.01, `a smaller figure (${tight.figW.toFixed(1)} of ${fullW.toFixed(1)} mm, least ${least.toFixed(1)}) keeps the chart on its sheet`);
   assert.ok(tight.onPlateSheet);
   const never = lay(700);
   assert.ok(never.figW >= snug && !never.onPlateSheet, 'a chart no size can keep: the figure is not made smaller for it, the chart on the next sheet');
@@ -394,21 +395,28 @@ test('a question never breaks from its answer between columns', () => {
   }
 });
 
-test('under a tall opening on page 1 the first figure is made smaller, down to its cover share, rather than print in a column; page 1 is never the cover alone', () => {
-  const box = sheetBox('letter', true), room = roomOf(box), fullW = Math.min(figShare(room.h), figWMax(room.w) / 1.25) * 1.25;
-  const d = new Doc(), full = notes(d, [block(d, { fig: {}, say: 3 })]);
-  full.children[0]!.h = 600;   // (the journal opening on the iPhone dialog's sheet: no room for the figure at its least share)
-  paginate(d as unknown as Document, asEl(full), { box });
-  const body = all(full).find((e) => e.className === 'plate-body');
-  assert.ok(body, 'the block is a plate, not a figure in a column');
-  assert.ok(all(sheetsOf(full)[0]!).includes(body!), 'on page 1, under the cover');
-  const fw = Number.parseFloat(body!.vars['--fw']!);
-  assert.ok(fw < MIN_FIG_SHARE * fullW && fw >= COVER_FIG_SHARE * fullW - 0.01, `${fw.toFixed(1)} mm of ${fullW.toFixed(1)}`);
+test('under a tall opening page 1 still holds the first block: a plate that keeps the plate rule, or where none can, the block in the columns with its figure a column wide; never the cover alone', () => {
+  const box = sheetBox('letter', true), room = roomOf(box);
+  for (const cover of [600, 300]) {
+    const d = new Doc(), full = notes(d, [block(d, { fig: {}, say: 3 })]);
+    full.children[0]!.h = cover;
+    paginate(d as unknown as Document, asEl(full), { box });
+    const page1 = all(sheetsOf(full)[0]!), body = page1.find((e) => e.className === 'plate-body');
+    if (body) {
+      const fw = Number.parseFloat(body.vars['--fw']!);
+      assert.ok(room.w - 0.9 * fw - AIR_MM <= MAX_MEASURE_MM + 0.01, `cover ${cover} px: the plate keeps the rule (${fw.toFixed(1)} mm)`);
+    } else {
+      const fig = page1.find((e) => e.classList.contains('fig'));
+      assert.ok(fig && fig.closest('.col') && !fig.style.getPropertyValue('width'), `cover ${cover} px: the block in the columns on page 1, its figure a column wide`);
+    }
+    assert.ok(page1.some((e) => e.tagName === 'h2'), `cover ${cover} px: page 1 is never the cover alone`);
+  }
 });
 
 test('a plate that lays out a little taller than its room was worked out to be takes the largest size that fits, never prints its figure in a column', () => {
   const box = sheetBox('letter', true);
-  for (const [over, cover] of [[30, 560], [60, 480], [60, 560]] as const) {
+  // (covers that leave a plate room for the least size the plate rule allows: a cover that leaves less sets the block in the columns, the test above)
+  for (const [over, cover] of [[30, 300], [60, 260], [60, 300]] as const) {
     const d = new Doc();
     d.bodyOver = over;   // (the browser lays the plate taller than the estimate made from its head)
     const full = notes(d, [block(d, { fig: {}, say: 12 })]);
@@ -767,4 +775,23 @@ test('the words\' edge beside a figure never zig-zags: small steps that do not k
     }
     assert.ok(STAIR_LINES === 4);
   }
+});
+
+test('the plate rule: a figure beside words is never narrower than its names allow at 6.5 pt, nor than leaves its words a line of 112 mm (design lead, items 13 and 31)', async () => {
+  const { plateHolds, figureOf, NAME_FLOOR_PT } = await import('../src/ui/deck/notes-wrap.ts');
+  const { GROW_MAX } = await import('../src/ui/deck/figures/grow.ts');
+  const d = new Doc(), svg = d.createElement('svg');
+  svg.setAttribute('viewBox', '0 0 800 600');
+  svg.setAttribute('data-wrap', Array(48).fill(0.9).join(','));
+  const g = d.createElement('g');
+  g.setAttribute('data-name', '10 10 60 12 6');
+  svg.append(g);
+  const sec = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'h2', '', 26), el(d, 'figure', 'fig', 0, el(d, 'div', 'fig-pic', 0, svg))));
+  const f = figureOf(sec as unknown as HTMLElement)!;
+  // (6 px letters on an 800 px stage, grown at most GROW_MAX: 6.5 pt needs the figure this wide)
+  const want = (NAME_FLOOR_PT * 25.4 / 72) * 800 / (6 * GROW_MAX);
+  assert.ok(Math.abs(f.floorW - want) < 1e-6, `${f.floorW} vs ${want}`);
+  assert.equal(plateHolds(want - 1, 0.9, 185.9, f.floorW), false, 'narrower than its names allow');
+  assert.equal(plateHolds(Math.max(want, 90), 0.9, 185.9, f.floorW), true);
+  assert.equal(plateHolds(60, 0.9, 185.9, 0), false, 'its words would run 127 mm');
 });
