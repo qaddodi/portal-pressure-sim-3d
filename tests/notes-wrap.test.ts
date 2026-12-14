@@ -557,7 +557,7 @@ test('the print rules of a plate: floats, not shape-outside (Safari ignores it i
 test('the magazine page (owner 13 Dec: "Make notes better magazine like"): a journal opening, a drop cap on the opening words only, numbered figures, ruled heads, folios and columns', async () => {
   const { CSS } = await import('../src/ui/deck/handout.ts');
   // (the opening as the magazine samples he approved, 14 Dec: a running head over a hairline, the title very large, a step smaller for a longer title, never shrunk to fit)
-  assert.match(CSS, /\.full\.paged \.cover :is\(\.eyebrow, \.by, \.meta\) \{ grid-row: 1;[^}]*border-bottom: \.5pt solid var\(--rule\)/, 'the opening\'s running head over a hairline');
+  assert.match(CSS, /\.full\.paged \.cover :is\(\.eyebrow, \.meta\) \{ grid-row: 1;[^}]*border-bottom: \.5pt solid var\(--rule\)/, 'the opening\'s running head over a hairline');
   assert.match(CSS, /\.full\.paged \.cover h1 \{[^}]*font-size: 58pt;/, 'its title very large, in Inter (his pick on the outside reviews, 13 Dec)');
   assert.match(CSS, /\.full\.paged \.cover\.long h1 \{ font-size: 44pt;/);
   const { titleSize } = await import('../src/ui/deck/handout.ts');
