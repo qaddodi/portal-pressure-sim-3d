@@ -640,8 +640,9 @@ export function textbookDeck(d: Deck): Deck {
   };
 }
 
-/** The words of a block that prints no figure: a sentence that points at "the figure" or at a view of it ("In cross-section,", "Colored by oxygen,") says nothing where there is none. A sentence "The figure shows X; Y" keeps
- *  what follows its semicolon; a clause about the figure inside a longer sentence ("and by less than the figure shows") goes with its comma. Said by the generator, once, for every talk (G3, 14 Dec). */
+/** The words of a block that prints no figure: a sentence that points at "the figure" or at a view of it ("In cross-section,", "Colored by oxygen,") says nothing where there is none.
+ *  A sentence "The figure shows X; Y" keeps what follows its semicolon; a clause about the figure inside a longer sentence
+ *  ("and by less than the figure shows") goes with its comma. Said by the generator, once, for every talk (G3, 14 Dec). */
 const FIG_VERB = String.raw`(?:and the map )?(?:shows?|compares?|draws?|plays?|is|lets)\b`;
 const FIG_SENTENCE = new RegExp(String.raw`^(?:In the \w+ view, |On the figure, )?[Tt]he (?:flow lens on the )?figure ${FIG_VERB}`);
 export function withoutFigureWords(t: string): string {

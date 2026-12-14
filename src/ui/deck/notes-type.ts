@@ -36,10 +36,12 @@ export const GAPS = { tight: `${Math.round((BAND_MM / 4) * 100) / 100}mm`, half:
 /** Keeps a number with its unit, and "Fig." and "Section" with their number, on one line: a printed page never ends a line on "9.5" and starts the next with "mmHg" (a no-break space joins them).
  *  The units a talk's words use; a word of another kind keeps its ordinary space. */
 const UNITS = 'mmHg|mm|cm|nm|µm|mL|dL|L|mg|g|kg|µg|ng|mEq|mmol|IU|U|min|h|hr|hours?|days?|weeks?|months?|years?|seconds?|s|Hz|kPa|bpm|%';
-// (a rate or a concentration is a unit over a unit, "cm/s", "mg/dL", "mL/min/kg": the whole of it must follow the number, so a slash is no reason to leave the unit behind: SSM <25 / kPa, <15 / cm/s, 14 Dec)
+// (a rate or a concentration is a unit over a unit, "cm/s", "mg/dL", "mL/min/kg": the whole of it must follow the number,
+// so a slash is no reason to leave the unit behind: SSM <25 / kPa, <15 / cm/s, 14 Dec)
 const UNIT = `(?:${UNITS})(?:/(?:${UNITS}))*`;
 const GLUE = new RegExp(`(\\d) (?=${UNIT}(?![\\w/]))|\\b(Figs?\\.|Sections?|pp?\\.) (?=\\d)`, 'g');
-/** A unit joined to the unit before it by a times sign ("cm × s", "mmHg × min") and a "·" between two facts never end a line alone: the signs stay with the word before, a no-break hyphen holds a run of capitals ("HRS‑AKI"). */
+/** A unit joined to the unit before it by a times sign ("cm × s", "mmHg × min") and a "·" between two facts never end a line alone:
+ *  the signs stay with the word before, a no-break hyphen holds a run of capitals ("HRS‑AKI"). */
 const TIMES = / ([×·]) (?=\S)/g;
 const CAPS_HYPHEN = /\b([A-Z]{2,})-(?=[A-Z]{2,}\b)/g;
 export const glue = (t: string): string => t.replace(GLUE, (_m, d: string | undefined, w: string | undefined) => `${d ?? w}\u00a0`)
