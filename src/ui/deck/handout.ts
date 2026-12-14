@@ -30,6 +30,8 @@ import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { readoutsOf, readoutsHTML, chartText, labelsOf, READOUT_CSS } from './notes-readouts.ts';
 import { labsHTML, labsCSS } from './notes-labs.ts';
+import { trialsTableHTML, trialsCSS } from './notes-trials.ts';
+import { panelReadings } from './figures/panel-readings.ts';
 import { takeStepMonitors } from './figures/proc-steps.ts';
 import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter, panelsOf, readPanel, svgAspect } from './figures/group.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
@@ -164,6 +166,7 @@ const paper = (S: string): string => `
   ${S} .screen { margin-top: ${GAPS.line}; padding: 0; background: none; border: 0; border-radius: 0; color: var(--ink); font-size: ${TYPE.small}; line-height: ${LEAD.small}; }
   ${S} .screen .case { color: var(--ink-2); }
   ${labsCSS(S)}
+  ${trialsCSS(S)}
   ${S} .screen .eq { font-size: 10.4pt; } ${S} .screen p + p { margin-top: ${GAPS.tight}; }
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last, ${S} .pic .pic-one + :is(.pic-one, .pic-last) { margin-top: 1.6mm; }
   ${S} .pic { margin-top: ${GAPS.line}; }
@@ -473,7 +476,7 @@ const readingsIn = (line: string | undefined): string[] =>
  *  with the readings of the moment that no line already prints. Each line prints once on the page (owner, 1 Dec 2026: "NO repetitions. At all.") */
 function screenHTML(
   parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | null = null, others = '', labels: readonly string[] = [],
-  asks: readonly [string, string][] = [], held: { last: string[] } | null = null,
+  asks: readonly [string, string][] = [], held: { last: string[] } | null = null, deck: Deck | null = null,
 ): string {
   const rows: string[] = [];
   const c = caseOf(parts[0]!);
@@ -499,6 +502,9 @@ function screenHTML(
   // (the test cards' laboratory readings, ruled as a textbook's lab table: notes-labs.ts)
   const labs = labsHTML(last, fps[parts.length - 1] ?? null, said, (key + rows.join('')).replace(/<[^>]+>/g, '').replace(/\s/g, ' '));
   if (labs) rows.push(labs);
+  // (a summary table of trials: one row a trial, the table the slide shows and the notes had no word for)
+  const trials = deck ? trialsTableHTML(deck, parts, fpAt) : '';
+  if (trials) rows.push(trials);
   return rows.length ? `<div class="screen">${rows.join('')}</div>` : '';
 }
 
@@ -560,7 +566,8 @@ function chartName(svg: string): string {
   const label = /^<svg [^>]*aria-label="([^"]*)"/.exec(svg)?.[1] ?? '';
   // (a span of time is not a reading: "over 180 days" names the chart; and a label with no colon names itself by its first clause, "Acute variceal bleeding, the patient's path lit")
   const clean = (h: string): boolean => !!h && h.length <= 80 && !/\d/.test(h.replace(/\b\d+\s*(?:days?|weeks?|months?|years?|hours?)\b/g, ''));
-  const colon = label.split(':')[0]!.trim(), alone = !label.includes(':');
+  // (a head that ends ", now" says the screen's moment, not the figure's: a caption never carries it)
+  const colon = label.split(':')[0]!.trim().replace(/,\s*now$/i, ''), alone = !label.includes(':');
   const head = [colon, ...(alone ? [label.split(/;\s|\.\s|\.$/)[0]!.trim(), label.split(/[,;]\s|\.\s|\.$/)[0]!.trim()] : [])].find(clean);
   return head ? ` ${head.replace(/[.,;\s]+$/, '')}.` : '';
 }
@@ -667,18 +674,22 @@ function uniquePanel(svg: string, i: number): string {
   const ids = [...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]!);
   return ids.reduce((s, id) => s.split(`"${id}"`).join(`"${id}-p${i}"`).split(`#${id})`).join(`#${id}-p${i})`).split(`"#${id}"`).join(`"#${id}-p${i}"`), svg);
 }
+/** The panels' captions with their readings: each panel's words, then the reading its button stands on (panel-readings.ts), where every panel has one. */
+const withReadings = (labels: readonly string[], says?: ReadonlyMap<string, string> | null): string[] =>
+  says && labels.every((l) => says.has(l)) ? labels.map((l) => `${l} · ${says.get(l)}`) : [...labels];
+
 /** A figure group as a textbook figure panel (owner, 14 Dec 2026: timelines, sliders and buttons print every figure): panels a, b, c on one stage box and one scale, each under its letter
  *  in the corner, then one caption: "Fig. N", the legend the single figure has (what is drawn and how, figures/legend.ts), what each panel shows, and the lens key (each lens once, with
  *  the letters of the panels it colours). The group is one picture the shape of its grid (`data-aspect`, `data-cap-chars`, `data-cap-keys`: notes-wrap.ts figureOf), so the page
  *  lays it as it lays a hero. */
-export function groupHTML(panels: readonly string[], no = 0, last: Slide | null = null, monitors?: readonly string[]): string {
+export function groupHTML(panels: readonly string[], no = 0, last: Slide | null = null, monitors?: readonly string[], says?: ReadonlyMap<string, string> | null): string {
   const tags = panels.map(readPanel), n = Math.min(panels.length, FIG_MAX), fa = svgAspect(panels[0]!) || 340 / 280, blockLens = last?.scene?.lens ?? null;
   // (a procedure's steps: each panel is the figure with the step's monitor under it, so the panel is as much taller as the monitor is; the monitors of one group share one shape)
   const mons = monitors && monitors.length >= n ? monitors.slice(0, n).map((m) => m.replace(/<text\b[^>]*><\/text>/g, '')) : null;
   // (a step whose monitor is the one before's has none of its own: its slot stays, so the panels of a row stand level)
   const ma = mons ? Math.min(...mons.filter(Boolean).map((m) => svgAspect(m) || 0)) : 0;
   const a = mons && ma > 0 ? 1 / (1 / fa + 0.03 + 1 / ma) : fa, g = gridOf(n, a);
-  const lenses = lensesOf(tags.slice(0, n).map((t) => t.lens ?? blockLens)), legend = panelLegend(tags.slice(0, n).map((t) => t.label));
+  const lenses = lensesOf(tags.slice(0, n).map((t) => t.lens ?? blockLens)), legend = panelLegend(withReadings(tags.slice(0, n).map((t) => t.label), says));
   const keys = lenses.map((l) => {
     const k = figKeyHTML(l.lens);
     // (panels of different lenses: each key says which panels it colours, and what it counts, since the one legend sentence cannot say both)
@@ -717,13 +728,13 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
 
 /** The block's figure with its legend under it: the figure's number, as a journal numbers its figures ("Fig. 3", owner 13 Dec 2026: "Make notes better magazine like"), a short title and one
  *  sentence that says what it shows (figures/legend.ts), then its colour key; nothing for a block that has none. */
-function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefined, no = 0, again = false, monitors?: readonly string[]): string {
+function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefined, no = 0, again = false, monitors?: readonly string[], says?: ReadonlyMap<string, string> | null): string {
   const svg = figureSvgOf(b, figures);
   if (!svg) return '';
   const last = b.parts.at(-1)!, lens = last.scene?.lens ?? null;
   // (a block with several figures prints them as one group: timeline moments, a slider's steps, a control's states)
   const panels = panelsOf(figures, b.parts[0]!.id);
-  if (panels.length >= 2) return groupHTML(panels, no, last, monitors);
+  if (panels.length >= 2) return groupHTML(panels, no, last, monitors, says);
   const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null });
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a timeline whose day 0 looked like its days done printed once: its legend says so, figures/pair-alike.ts)
@@ -763,8 +774,8 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
 ${key ? `<div class="line-say"><p>${key}</p></div>` : ''}
-${o.same ? '' : figureHTML(b, figures, o.fig, o.again, o.mons)}
-${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, shownLabels, b.asks, o.held ?? null)}
+${o.same ? '' : figureHTML(b, figures, o.fig, o.again, o.mons, panelReadings(b.parts.at(-1)!, fpAt))}
+${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, shownLabels, b.asks, o.held ?? null, d)}
 ${pics.many ? '' : pics.html}
 </div>
 ${pics.many ? pics.html : ''}

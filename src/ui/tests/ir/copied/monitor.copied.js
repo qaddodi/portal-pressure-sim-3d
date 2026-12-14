@@ -190,7 +190,9 @@ function monOn({ ctx, w, h: hh }, S, st) {
   ctx.globalAlpha = 1;
   // (The trace takes the monitor's whole width, its axis numbers inside it and each reading's tag at the right end of its dashed line: Mohammad, 13 Nov 2026, option C.)
   const { top, bot } = traceRoom(W, H, y), L = x, R = x + W;
-  const note = st.probing ? S.notes.probe : ph === 'idle' ? S.notes.idle : S.notes.wait;
+  // (on paper the monitor is a figure, never a screen waiting on a catheter: before the tip is in it says where
+  // the tracing starts, not "Waiting for the portal vein.")
+  const note = st.probing ? S.notes.probe : ph === 'idle' || st.paper ? S.notes.idle : S.notes.wait;
   if (bot - top < TRACE_MIN) {
     // (Too short for the tracing, a phone held sideways: its note alone, in the longest form that fits, so the box is never
     // blank under "Ready". Sweep batch 03, shot 03.)

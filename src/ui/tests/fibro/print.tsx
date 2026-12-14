@@ -24,9 +24,14 @@ export function FibroPaperMap({ organ, kpa }: { organ: OrganId; kpa: number }) {
   return <Chart tag="fibro-paper" label={`${organ === 'liver' ? 'Liver' : 'Spleen'} elastogram`} glide={false} deps={[organ, kpa]} build={(c) => fibroPaperFrame(organ, kpa, c.w, c.pal)} />;
 }
 
-/** Whose a FibroScan map is, in the caption's words: the case the slide is (its title, where that is a statement rather than a question)
- *  and the zone of Baveno VIII's rule of five the reading falls in. */
+/** Whose a FibroScan map is, in the caption's words: the case the slide is, set in brackets after the method
+ *  ("by transient elastography (a man with hepatitis B, lost to follow-up)"), and the zone of Baveno VIII's rule of five
+ *  the reading falls in. Only a title that is a patient or a case names one ("A man with…", "Case 5: splenomegaly after…"):
+ *  a heading ("Measuring liver stiffness") or a question names nobody, and a title never joins the sentence with a comma
+ *  (14 Dec audit: "…elastography, A man with hepatitis B, lost to follow-up: the shear wave's path"). */
 export function whoseMap(slide: { title: string }, zone: string): { named: string; zone: string } {
   const title = slide.title.trim(), low = (w: string) => (/^[A-Z][a-z]/.test(w) ? lcFirst(w) : w);
-  return { named: title && !/\?$/.test(title) ? `, ${low(title)}` : '', zone: zone ? `: the reading falls in the zone "${low(zone)}"` : '' };
+  const bare = title.replace(/^Case \d+:\s*/, ''), isCase = bare !== title || /^(?:an?|the)\s/i.test(bare);
+  const who = bare.replace(/^(an?|the)\s/i, (a) => a.toLowerCase());
+  return { named: isCase && bare && !/\?$/.test(bare) ? ` (${low(who)})` : '', zone: zone ? `: the reading falls in the zone "${low(zone)}"` : '' };
 }

@@ -41,6 +41,12 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   ],
   ['Hold on to the total and to "spurting": the next question turns on both.', 'The total and the spurting varix decide the next question.'],
   ['The words matter at the bedside. A salvage TIPS', 'A salvage TIPS'],
+  // A speaker's cue or answer left in a note, said as the sentence a textbook would print (14 Dec audit, item 7)
+  ['Walk the subtraction once, aloud: serum albumin minus ascitic albumin. ', ''],
+  ['Ask why two different diseases give the same fluid: in both the block', 'The two diseases give the same fluid because in both the block'],
+  ['Yes, within ', 'A later TIPS is still worth placing: within '],
+  ['or remove it: the presenter chooses. ', 'or remove it. '],
+  ['For the speaker only, if asked about the US guidance: AASLD 2024', 'The US guidance differs: AASLD 2024'],
   // Budd–Chiari
   ['The sections that follow take the steps one at a time in the same patient.', 'The steps are taken one at a time in the same patient.'],
   // Carvedilol
@@ -87,7 +93,6 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   [' The endoscope here stays in the esophagus, so the fundal varix is given only as a number.', ''],
   ['it is shown only here,', 'it is reported only here,'],
   [', shown here,', ','],
-  ['Sinusoidal obstruction syndrome is shown with a protein-rich ascites', 'Sinusoidal obstruction syndrome gives a protein-rich ascites'],
   ['Only the vasodilation of infection is shown, as a lower arterial tone, and', 'Infection acts through vasodilation, a lower arterial tone, and'],
   [' on the figure is the PPG plus', ' is the PPG plus'],
   ['No vessel stands out on the figure because', 'No one vessel stands out because'],

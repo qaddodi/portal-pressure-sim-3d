@@ -293,9 +293,10 @@
    "trial | 34% against | 53%",
    "teaching | rifaximin started | 14 days",
    "trial | ratio and | 95%",
-   "model | survival of | 86%",
+   "model | survival at | 1 year",
+   "model | 1 year | 86%",
    "model | 86% against | 61%",
-   "trial | trial and | 93%",
+   "model | earlier trial | 93%",
    "trial | 93% against | 52%"
   ],
   "src/decks/hp/data/lobule.copied.ts": [
