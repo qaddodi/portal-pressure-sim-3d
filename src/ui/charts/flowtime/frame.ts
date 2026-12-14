@@ -5,7 +5,8 @@ import { look, type Look } from '../looks.ts';
 import type { Frame, Shape } from '../scene.ts';
 import { RX as RX0 } from '../plot/rx-bands.generated.js';
 import { yOf, decOf } from '../plot/scales.ts';
-import { MINUTES, type FlowRef, clockTicks, cw, flowGeo, flowTimeFit, headLeft, lineValue, linesOf, legendOf, showsOf, startPlan, xAt, rxGap, type FlowSeries, type Geo, type LineRow } from './model.ts';
+import { MINUTES, type FlowRef, clockTicks, cw, flowGeo, flowTimeFit, headLeft, lineValue, linesOf, legendOf, showsOf, startPlan, xAt, rxGap } from './model.ts';
+import type { FlowSeries, Geo, LineRow } from './model.ts';
 import { count } from '../../text/count.ts';
 
 export const RX = RX0 as unknown as Record<string, [name: string, on: (params: unknown) => boolean, tone: string]>;

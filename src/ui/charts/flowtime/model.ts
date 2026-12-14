@@ -157,7 +157,11 @@ export const linesOf = (keys: readonly string[], stented = false): LineRow[] => 
   return j ? (['flow', 'fScale', key, c, name, unit, d] as const) : (['pv', 'pScale', key, c, name, unit, d] as const);
 });
 
-export interface StartPlan { ls: { k: 'pv' | 'flow'; key: string; unit: string; d: number; Y: (v: number) => number }[]; own: [number, number, number][]; circles: [number, number, number][]; right: Box[]; starts: { x: number; y: number; box: Box; txt: string; r: number }[]; left: Box[]; rects: Box[] }
+export interface StartPlan {
+  ls: { k: 'pv' | 'flow'; key: string; unit: string; d: number; Y: (v: number) => number }[]; own: [number, number, number][];
+  circles: [number, number, number][]; right: Box[]; starts: { x: number; y: number; box: Box; txt: string; r: number }[];
+  left: Box[]; rects: Box[];
+}
 /**
  * Everything the first values and head labels keep clear of, and where the first values stand. It reads the whole lines, never the head's minute, so it is worked out
  * once per chart and size, not each frame of the heads' glide: worked out each frame it was 2 to 24 ms of the tween phase (iPhone ?perf, 3 Dec: a 27 ms tween on a slide change, chart:flowtime).

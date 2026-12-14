@@ -79,8 +79,8 @@ test('a table cell under the floor is the word, and a word never wears an arrow'
 });
 
 test('the timeline\'s varix reading prints "None" under the floor', () => {
-  const vx = MEASURES.find((m) => m.key === 'vx')!;
+  const vx = MEASURES.find((m) => m.key === 'vx')!, row = vx.row!;
   assert.equal(vx.words(2), 'None');
-  assert.equal(vx.row(2), 'None');
+  assert.equal(row(2), 'None');
   assert.equal(vx.words(3), '3.0 mm');
 });

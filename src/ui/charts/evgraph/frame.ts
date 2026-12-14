@@ -71,7 +71,10 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
       // (The goal's name inside its band, under its edge, where the band is tall enough; else its number in the margin, green.)
       const zoneH = l.Y(sc.min) - y;
       if (tgt && zoneH >= 1.25 * f) {
-        const tag = (hx: number, v: number, q: (typeof lines)[number]) => { const tw = evCw(lineValue(q.k, v, q.d, q.unit), f * 1.1, true), hy = q.Y(v); return [hx - tw - 0.6 * f, hx + tw + 0.6 * f, hy - 1.8 * f, hy - 0.4 * f] as const; };
+        const tag = (hx: number, v: number, q: (typeof lines)[number]) => {
+          const tw = evCw(lineValue(q.k, v, q.d, q.unit), f * 1.1, true), hy = q.Y(v);
+          return [hx - tw - 0.6 * f, hx + tw + 0.6 * f, hy - 1.8 * f, hy - 0.4 * f] as const;
+        };
         const name = `Variceal <${fmtN(cut.v)}`;
         const at = goalSpot(L, R, f, y, l.Y(sc.min), lines.map((q) => q.Y(before[q.j]!)), endv ? lines.map((q) => q.Y(endv[q.j]!)) : undefined,
           { w: evCw(name, f), start: lines.map((q) => tag(X(0), before[q.j]!, q)), end: lines.map((q) => tag(R, (endv || before)[q.j]!, q)) });
