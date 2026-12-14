@@ -1102,8 +1102,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
    *  so figures still print in their order. Null when the top is not that, or no words of its block follow it to stand under the heading. */
   const headAhead = (u: Unit, next: Unit | undefined, w: Unit): { head: Unit; fig: Unit } | null => {
     const ks = kidsOf(u.el), f = ks.at(-1);
+    if (!next) return null;
     if (u.story || !u.el.matches('div.top') || ks.length < 2 || !f || !(f.matches('figure.fig') || f.matches('figure.pic')) || f.matches('figure.pic.wide')) return null;
-    if (!ks.slice(0, -1).every(headish) || !next || next.from !== u.from || !texty(next) || !ahead(next, w) || partOf(u) !== partOf(w)) return null;
+    if (!ks.slice(0, -1).every(headish) || next.from !== u.from || !texty(next) || !ahead(next, w) || partOf(u) !== partOf(w)) return null;
     const shell = (kids: HTMLElement[], cont: boolean): HTMLElement => {
       const e = u.el.cloneNode(false) as HTMLElement;
       e.append(...kids.map((k) => k.cloneNode(true) as HTMLElement));
@@ -1112,6 +1113,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     };
     // (a group's picture keeps its band: it is set across the sheet after the one it waits behind)
     return { head: { ...u, el: shell(ks.slice(0, -1), classed(u.el, 'cont')), last: false, band: undefined }, fig: { ...u, el: shell([f], true), first: false, goesOn: true } };
+  };
+  /** A piece of a block that waits behind a waiting picture when its block's heading ran ahead: a figure or chart, or what is on screen when it holds a table (its lab table, ruling
+   *  of 14 Dec pm: the case's words run ahead, the table follows right after the picture). Never a plate, a band or a wide table, which end the run. */
+  const waits = (u: Unit): boolean => !u.story && !u.band && !wideOf(u) && (floats(u) || !wordsOnly(u.el));
+  /** The first words of `u`'s block in `rest` that may stand under its heading, past the pieces that wait (waits). */
+  const wordsPast = (u: Unit, rest: readonly Unit[]): Unit | undefined => {
+    let j = 0;
+    while (rest[j] && rest[j]!.from === u.from && waits(rest[j]!)) j++;
+    return rest[j];
   };
   /** A group's picture that waited for the next sheet, set under its block's words on this one, as large as the room left allows and down to where its names print at NAME_FLOOR_PT
    *  (design lead ruling A, 14 Dec pm: the 6.5 pt floor is the hard rule, the panels' least share gives way to it). */
@@ -1145,14 +1155,14 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       if (floated.length && blockOf(u) !== blockOf(floated[0]!)) {
         if (!triedUnder.has(floated[0]!)) { triedUnder.add(floated[0]!); if (underWords(floated[0]!, t)) { floated.shift(); continue; } }
         // (a chart or figure of a block whose heading ran ahead waits behind the picture too, and the block's words go on)
-        if (ranAhead.has(blockOf(u)) && !u.story && !u.band && !wideOf(u) && floats(u)) { floated.push(queue.shift()!); continue; }
+        if (ranAhead.has(blockOf(u)) && waits(u)) { floated.push(queue.shift()!); continue; }
         if (!ahead(u, floated[0]!)) {
           // (a block set as a plate runs ahead in its pieces: its heading and words here, its figure a column wide right after the waiting picture, so figures keep their order
           // (design lead, 14 Dec pm). Blocks after it run on too, headings and words, until the columns are full; never past the part's end, never a chart or a table)
           const pieces = u.story && !wideOf(floated[0]!) && partOf(u) === partOf(floated[0]!) ? u.fallback ?? [] : [u, ...queue.slice(1)];
-          const sp = pieces[0] ? headAhead(pieces[0], pieces[1], floated[0]!) : null;
+          const words1 = pieces[0] ? wordsPast(pieces[0], pieces.slice(1)) : undefined, sp = pieces[0] ? headAhead(pieces[0], words1, floated[0]!) : null;
           if (!sp) break;
-          after1 = pieces[1]!;
+          after1 = words1!;
           const r = flow(sp.head, true);
           after1 = null;
           if (r !== 'ok') break;
