@@ -633,7 +633,8 @@ test('over every talk, a block whose figure was drawn prints it where the plate 
     const leads = html.match(/<div class="say"><p class="lead">/g) ?? [];
     assert.equal(leads.length, 1, `${d.id}: one drop cap, on the first paragraph of background`);
     assert.ok(html.indexOf('<div class="say"><p class="lead">') === html.indexOf('<div class="say">'), `${d.id}: the first background the page prints`);
-    blocks += asks.length;
+    // (a block of several figures is one lettered group and still a figure on the page, so it counts once)
+    blocks += asks.length + new Set(whole.filter((a) => !all.includes(a)).map((a) => a.of)).size;
   }
   // (blocks of several figures, a slider's series, a timeline's, a button row's, are the group's and not counted here)
   assert.ok(blocks > 250, `${blocks} figures over the talks`);
