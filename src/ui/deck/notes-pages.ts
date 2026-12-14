@@ -448,6 +448,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     return frag;
   };
   /** A unit's own figure (a block's top that is its figure alone), which a column may set smaller (shrink); laid again, it starts at its column's width. */
+  /** Whether an element is or holds a figure or a chart (two levels down: a block's top, a column's fragment). */
+  const carriesFig = (e: HTMLElement, depth = 2): boolean =>
+    ['figure', 'svg'].includes(e.tagName.toLowerCase()) || classed(e, 'pic-last') || (depth > 0 && kidsOf(e).some((k) => carriesFig(k, depth - 1)));
   const ownFig = (u: Unit): HTMLElement | null => {
     const f = u.el.matches('div.top') && u.el.children.length === 1 ? u.el.firstElementChild as HTMLElement : null;
     return f?.matches('figure.fig') ? f : null;
@@ -894,6 +897,12 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         if (!queue.length) break;
       }
       const u = queue[0]!;
+      // (nothing that carries a figure prints ahead of a group's picture that waits for the next sheet: figures are numbered in print order, so it took the waiting one's number and
+      // printed a page before it (hvpg on iPhone, Figs. 10 and 11 swapped, outside audit 14 Dec item 4). A picture alone waits behind it; a block's plate or a figure with words ends the sheet)
+      if (floated.length && (u.story || u.band || carriesFig(u.el))) {
+        if (u.band || (!u.story && floats(u))) { floated.push(queue.shift()!); continue; }
+        break;
+      }
       if (u.story) {
         const r = plateStep(u, t);
         if (r === 'end') break;
@@ -928,7 +937,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (a figure next in line, too tall for the room left at the sheet's foot, is set smaller there, down to FOOT_FIG_MIN of a column's width, rather than leave that room blank
     // and open the next sheet: the room is blank paper otherwise (owner, 13 Dec: "still some wasted space"))
     const nx = held[0] ?? (held.length ? undefined : queue[0]);
-    if (nx && !nx.story && footFig(nx)) { if (held[0] === nx) held.shift(); else queue.shift(); }
+    if (nx && !nx.story && !floated.length && footFig(nx)) { if (held[0] === nx) held.shift(); else queue.shift(); }
     const rest = [...floated, ...held, ...queue];
     held = [];
     // (the notes' last sheet ends as a journal page ends: its last columns balanced, level)
