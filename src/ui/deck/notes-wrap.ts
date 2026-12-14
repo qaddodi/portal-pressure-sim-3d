@@ -89,6 +89,40 @@ export interface Plate {
 /** The height a figure is given on a sheet with `room` mm of height: its share of it. */
 export const figShare = (room: number): number => FIG_SHARE * room;
 
+/** A step in the words' edge smaller than this, mm, is a real turn of the outline only where the edge keeps going that way for STAIR_LINES lines; */
+export const STAIR_MM = 6;
+export const STAIR_LINES = 4;
+/** The words' edge beside a figure with its stairs taken out: lines that step in and out by a few millimetres (five lines at four indents beside a straight edge, The portal circulation
+ *  Fig. 5 and Sites Fig. 1, review item 21, 14 Dec) start at one edge, the widest of them, so the text's edge never zig-zags; a slope that keeps one way for STAIR_LINES lines or more, and a
+ *  step of STAIR_MM or more, are the figure's own shape and stay. `shutAt`: an edge that shuts its line (a hero's), never joined to another. */
+export function unstair(edge: readonly number[], shutAt = Infinity): number[] {
+  const out = [...edge];
+  // (the edge cut into pieces that keep one way, each a run of lines; a big step or a shut line ends a piece)
+  const pieces: [number, number][] = [];
+  let from = 0, dir = 0;
+  for (let i = 1; i <= out.length; i++) {
+    const d = i < out.length ? out[i]! - out[i - 1]! : 0, s = Math.sign(d);
+    const breaks = i === out.length || Math.abs(d) >= STAIR_MM || out[i]! >= shutAt || out[i - 1]! >= shutAt || (s !== 0 && dir !== 0 && s !== dir);
+    if (breaks) { pieces.push([from, i]); from = i; dir = 0; } else if (s !== 0) dir = s;
+  }
+  // (a piece that keeps one way for STAIR_LINES lines and moves is a slope; the pieces between slopes and big steps, together, are set at their widest)
+  const slope = ([a, b]: [number, number]): boolean => b - a >= STAIR_LINES && out[a] !== out[b - 1];
+  let run: number[] = [];
+  const flush = (): void => {
+    if (run.length > 1) { const top = Math.max(...run.map((i) => out[i]!)); for (const i of run) out[i] = top; }
+    run = [];
+  };
+  for (let p = 0; p < pieces.length; p++) {
+    const [a, b] = pieces[p]!;
+    const bigBefore = a > 0 && (Math.abs(out[a]! - out[a - 1]!) >= STAIR_MM || out[a]! >= shutAt || out[a - 1]! >= shutAt);
+    if (bigBefore || slope(pieces[p]!) || out[a]! >= shutAt) flush();
+    if (slope(pieces[p]!) || out[a]! >= shutAt) continue;
+    for (let i = a; i < b; i++) run.push(i);
+  }
+  flush();
+  return out;
+}
+
 /**
  * The plate of a figure with this outline (`rows`, how far across its width the drawing reaches, down its height) and this shape (`aspect`, width over height) on a page `w` mm wide, with at
  * most `maxH` mm of height for the figure: the figure as large as FIG_W_SHARE of the page and `maxH` allow, and no wider than leaves the words MIN_MEASURE_MM beside its widest line; then, a line
@@ -119,7 +153,12 @@ export function plateOf(rows: readonly number[], aspect: number, w: number, maxH
   // (eased: a line starts at most EASE_MM from its neighbours, by moving the words away from the drawing; then set in whole SNAP_MM steps, never past the far edge)
   for (let i = 1; i < shut.length; i++) shut[i] = Math.max(shut[i]!, shut[i - 1]! - EASE_MM);
   for (let i = shut.length - 2; i >= 0; i--) shut[i] = Math.max(shut[i]!, shut[i + 1]! - EASE_MM);
-  const edge = shut.map((v) => { const x = Math.min(Math.ceil(v / SNAP_MM - 1e-9) * SNAP_MM, far); return hero && w - x < MIN_MEASURE_MM ? w : x; });
+  const snap = (v: number): number => { const x = Math.min(Math.ceil(v / SNAP_MM - 1e-9) * SNAP_MM, far); return hero && w - x < MIN_MEASURE_MM ? w : x; };
+  // (the stairs taken out, then eased again: a run set at its widest stands at most EASE_MM from the lines beside it, the words moved away from the drawing, never into it)
+  const flat = unstair(shut.map(snap), hero ? w : Infinity);
+  for (let i = 1; i < flat.length; i++) if (flat[i]! < w && flat[i - 1]! < w) flat[i] = Math.max(flat[i]!, flat[i - 1]! - EASE_MM);
+  for (let i = flat.length - 2; i >= 0; i--) if (flat[i]! < w && flat[i + 1]! < w) flat[i] = Math.max(flat[i]!, flat[i + 1]! - EASE_MM);
+  const edge = flat.map(snap);
   const steps: Step[] = [];
   edge.forEach((x, i) => {
     const h = i < n ? Math.min(figH, (i + 1) * BAND_MM) - i * BAND_MM : keyH, last = steps.at(-1);

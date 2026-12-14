@@ -750,3 +750,21 @@ test('a heading whose picture cannot stand in what is left of a column keeps its
   const after = all(headCol).slice(all(headCol).indexOf(heads[1]!));
   assert.ok(after.some((e) => e.tagName === 'p' && e.text.startsWith('Sentence number 1 ')), 'its words go on under it');
 });
+
+test('the words\' edge beside a figure never zig-zags: small steps that do not keep one way for four lines start at their widest; a slope and a big step stay (review item 21)', async () => {
+  const { unstair, STAIR_MM, STAIR_LINES } = await import('../src/ui/deck/notes-wrap.ts');
+  assert.deepEqual(unstair([60, 63, 66, 63, 69, 72, 72]), [66, 66, 66, 66, 72, 72, 72], 'in and out by three millimetres: one edge, the widest');
+  assert.deepEqual(unstair([30, 33, 36, 39, 42, 45, 45, 48]), [30, 33, 36, 39, 42, 45, 45, 48], 'a slope of the outline is followed');
+  assert.deepEqual(unstair([60, 63, 186, 186, 63, 60], 186), [63, 63, 186, 186, 63, 63], 'a shut line is never joined to its neighbours');
+  // (over every edge a plate lays: between neighbouring lines a small change only where the edge keeps going that way for STAIR_LINES lines)
+  for (const rows of [Array.from({ length: 48 }, (_, i) => 0.6 + 0.3 * Math.abs(Math.sin(i / 2))), Array.from({ length: 48 }, (_, i) => 0.5 + (i % 3) * 0.08)]) {
+    const g = plateOf(rows, 0.9, 186, 120);
+    const xs = g.steps.map((s) => s.w);
+    for (let i = 1; i < xs.length - 1; i++) {
+      const d = xs[i]! - xs[i - 1]!;
+      if (d === 0 || Math.abs(d) >= STAIR_MM) continue;
+      assert.ok(Math.sign(xs[i + 1]! - xs[i]!) !== -Math.sign(d) || Math.abs(xs[i + 1]! - xs[i]!) >= STAIR_MM, `no step in and straight back out at line ${i}: ${xs.join(' ')}`);
+    }
+    assert.ok(STAIR_LINES === 4);
+  }
+});
