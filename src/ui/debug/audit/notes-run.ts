@@ -16,8 +16,8 @@ import { clock } from '../../../clock/frame.ts';
 import type { Deck } from '../../../decks/schema.ts';
 import type { ZipFile } from '../../capture/zip.ts';
 import { pagesOf, type Device, type Plan } from './notes-command.ts';
-import { contactSheets, inlineFonts, jpegOf } from './notes-sheets.ts';
-import { paintSheet } from './notes-paint.ts';
+import { contactSheets, inlineFonts, jpegOf } from '../../deck/notes-sheets.ts';
+import { paintSheet } from '../../deck/notes-paint.ts';
 import { manifestJson, pageStem, pagesMd, readmeFirst, type DeviceRec, type NotesRun, type PageRec, type TalkRec } from './notes-pack.ts';
 
 /** 200 dpi: the sheet's CSS px are 96 to the inch. */

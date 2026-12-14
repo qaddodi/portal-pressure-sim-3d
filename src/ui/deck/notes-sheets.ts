@@ -1,6 +1,6 @@
 // ?audit, Notes pages: the files and pictures of the printed sheets. The sheet is drawn by notes-paint.ts from the layout the notes engine made (never laid out a second time); this file holds the
 // font files the page names (inlined so a figure's picture needs nothing from the network), the JPEG of a drawn sheet and the contact sheets.
-import { clock } from '../../../clock/frame.ts';
+import { clock } from '../../clock/frame.ts';
 
 /** A font file named in the notes' own style text. */
 const FONT_URL = /url\((https?:\/\/[^)\s"']+\.woff2)\)/g;

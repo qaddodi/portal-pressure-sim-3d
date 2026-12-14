@@ -5,7 +5,7 @@
 // style of each element, the box of each figure) and drawn at the place the browser put it, on a canvas of that same document (so the fonts the page loaded are the fonts drawn). A figure is an
 // inline SVG: it is drawn as one picture at its measured box. The drawing is then checked against the layout it came from (each letter drawn, each figure drawn, ink where each line of words is),
 // and a sheet that does not pass is not written as a picture: a wrong picture is worse than none.
-import { readBox, readLineBoxes, readStyle, readTextRects } from '../../layout-snap.ts';
+import { readBox, readLineBoxes, readStyle, readTextRects } from '../layout-snap.ts';
 import { base64 } from './notes-sheets.ts';
 
 /** What the check of a drawing found. `ok` is false when the picture must not be written; `reasons` says why, `warnings` are faults of the page's own layout that the picture shows faithfully. */

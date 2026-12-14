@@ -101,8 +101,18 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
   }, (figures) => {
     // (the frame's app is let go before the notes' own numbers are worked out: never two engines at once)
     if (frame) fadeAway(frame, D_SMALL, EASE_ARRIVE, (fn, ms) => clock.afterReal(fn, ms, 'notes-page'))();   // (under the sheet: nothing is seen go)
-    void import('../handout.ts').then((h) => h.openHandout(deck, win, figures, back)).catch((e: unknown) => say(why(e)));
+    // (a notes tab of its own goes straight to the notes as a PDF, made here and shown by the browser's own viewer (notes-pdf.ts, owner 14 Dec: "just have the notes open as PDF right away");
+    //  where a PDF could not be made, or in this tab with the app (no tab of its own), the notes page with its Print button, as before)
+    const page = (): Promise<void> => import('../handout.ts').then((h) => h.openHandout(deck, win, figures, back));
+    const pdf = tab ? import('../notes-pdf.ts').then((m) => m.openNotesPdf(deck, win, figures, { progress: pdfProgress })) : Promise.resolve(false);
+    void pdf.then((made) => (made ? undefined : page())).catch((e: unknown) => say(why(e)));
   }, () => say(W.notFound));
+  /** the PDF's progress, on the sheet's own line and bar: from where the notes were laid out (the bar's share 0.94) to the end */
+  const pdfProgress = (done: number, words: string): void => {
+    const line = doc.querySelector('.nf-say'), fill = doc.querySelector<HTMLElement>('.nf-fill');
+    if (line) line.textContent = words;
+    if (fill) fill.style.transform = `scaleX(${(0.94 + 0.06 * Math.min(1, Math.max(0, done))).toFixed(3)})`;
+  };
   /** a failure, said on the sheet (its words line), with the way back */
   const say = (words: string): void => {
     const line = doc.querySelector('.nf-say'), t = doc.querySelector('.nf-title');

@@ -1,8 +1,8 @@
-// ?audit's Notes pages, the painter's pure parts (src/ui/debug/audit/notes-paint.ts): what a computed `content` says, the fonts a figure carries, text-transform, gradients and radii.
+// ?audit's Notes pages, the painter's pure parts (src/ui/deck/notes-paint.ts): what a computed `content` says, the fonts a figure carries, text-transform, gradients and radii.
 // The drawing itself reads a laid-out page and needs a browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { contentText, fontFaces, transformed, splitTop, readGradient, radiiOf } from '../src/ui/debug/audit/notes-paint.ts';
+import { contentText, fontFaces, transformed, splitTop, readGradient, radiiOf } from '../src/ui/deck/notes-paint.ts';
 
 test('a computed content value is read as the words it holds, and anything else as none', () => {
   assert.equal(contentText('"Q"'), 'Q');

@@ -162,3 +162,10 @@ Every size reads `--e`, which `fitEnd` sets on each sheet that holds the review,
 A question that repeats an earlier one (More questions against Check what you remember, `same-question.ts`) is printed once.
 Whitespace left under it is the talk's end, which the owner's no-blank-area rule allows. "In this chapter" shows the page each part starts on (`numberOutline`: the slot is in the markup, the number is written after layout, so nothing moves).
 The summary, the aims, the review questions and a slide's case are read through the readings' braces like any slide's words; `tests/notes-end.test.ts` fails on a brace in any talk's notes.
+
+## Print notes opens a PDF (14 Dec 2026)
+Owner: "just have the notes open as PDF right away, no need to click another button to print or save." A browser cannot save a page as a PDF without its print dialog, so the notes tab makes the PDF itself
+(`src/ui/deck/notes-pdf.ts`): the notes engine lays the notes out as the reader's paper's sheets in a page out of sight, each sheet is drawn from that layout (`notes-paint.ts`, which refuses a drawing that does not match the layout),
+written as a JPEG at 200 dpi and set one to a page in a PDF (`buildPdf`), and the tab goes to the file, so the browser's own viewer shows it (Mac, iPad, iPhone). The sheets are pictures: the text of the PDF cannot be selected.
+Any failure (a sheet that fails its check, a font that cannot be read, 150 s passed) shows the notes page with its Print button instead, as before; so does a notes page opened in the app's own tab (no pop-up).
+Tests: `tests/notes-pdf.test.ts` (the file's structure, read as a PDF reader reads it).
