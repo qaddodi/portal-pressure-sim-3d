@@ -42,8 +42,9 @@ test('a talk prints a figure only on blocks the room sees one on, and each is ne
       const mine = asks.filter((a) => a.of === of);
       assert.ok(mine.length <= FIG_MAX, `${d.id}/${of}: at most ${FIG_MAX} figures`);
       mine.forEach((a, k) => assert.equal(a.block, figKey(of, k + 1), `${d.id}/${of}: keys in print order`));
-      assert.equal(mine.at(-1)!.at.k, 'end', `${d.id}/${of}: the end prints last`);
-      assert.equal(mine.filter((a) => a.at.k === 'end').length, 1, `${d.id}/${of}: the end once`);
+      const last = mine.at(-1)!.at;
+      assert.ok(last.k === 'end' || (last.k === 'rest' && last.rest === 'end'), `${d.id}/${of}: the end prints last`);
+      assert.equal(mine.filter((a) => a.at.k === 'end' || (a.at.k === 'rest' && a.at.rest === 'end')).length, 1, `${d.id}/${of}: the end once`);
       assert.equal(mine.at(-1)!.slide, bs.find((x) => x.parts[0]!.id === of)!.parts.at(-1)!.id, `${d.id}/${of}: the end is the block's last card`);
     }
     for (const b of bs) if (b.parts.at(-1)!.table) assert.ok(!asks.some((a) => a.of === b.parts[0]!.id), `${d.id}/${b.parts[0]!.id}: a summary table prints no figure`);
