@@ -155,9 +155,8 @@ const paper = (S: string): string => `
   ${S} .cover .meta { grid-column: 3; padding-left: 4mm; text-align: right; }
   ${S} .cover h1 { grid-area: 2 / 1 / 3 / -1; margin: 7.4mm 0 0 -.02em; font-size: 58pt; line-height: 1.04; letter-spacing: -.037em; }
   ${S} .cover.long h1 { font-size: 44pt; letter-spacing: -.032em; } ${S} .cover.longer h1 { font-size: 36pt; letter-spacing: -.028em; }
-  ${S} .sum { grid-area: 3 / 1 / 4 / -1; margin-top: ${GAPS.line}; max-width: 150mm; text-wrap: balance; -webkit-hyphens: manual; hyphens: manual;
-    font-family: ${BODY.stack}; font-variation-settings: 'opsz' 12; font-size: ${TYPE.lede}; line-height: 17.4pt;
-    color: var(--ink-2); }
+  ${S} .sum { grid-area: 3 / 1 / 4 / -1; margin-top: ${GAPS.line}; max-width: 150mm; font-family: ${BODY.stack}; font-variation-settings: 'opsz' 12; font-size: ${TYPE.lede}; line-height: 17.4pt;
+    color: var(--ink-2); text-wrap: balance; -webkit-hyphens: manual; hyphens: manual; }
   ${S} .cover .rail { grid-area: 4 / 1 / 5 / -1; margin-top: 5mm; }
   ${S} .plan { display: block; } ${S} .cover .plan { grid-area: 5 / 1 / 6 / -1; margin-top: 6mm; }
   /* the iPhone print dialog's sheet: a smaller opening, so the first block starts on page 1 */

@@ -202,10 +202,10 @@ test('the change-from-healthy chart names its states by what changed and its cap
 });
 
 test('the cover standfirst balances its lines, a bold question head never hyphenates, and the objectives stand in columns by their count (B7)', async () => {
-  const src = (await import('node:fs')).readFileSync(new URL('../src/ui/deck/handout.ts', import.meta.url), 'utf8');
-  assert.match(src, /\.sum \{[^\n]*text-wrap: balance/, 'the standfirst ends on more than one word');
-  assert.match(src, /\.full\.paged :is\(\.line-say, h1, h2, \.ask \.q\) \{ -webkit-hyphens: manual; hyphens: manual;/, 'bold question heads are not hyphenated');
-  assert.match(src, /aims ol:is\(\[data-count="2"\], \[data-count="4"\]\) \{ grid-template-columns: repeat\(2/, 'four objectives stand in two columns');
+  const { CSS } = await import('../src/ui/deck/handout.ts');
+  assert.match(CSS, /\.sum \{[^}]*\n\s*color: var\(--ink-2\); text-wrap: balance/, 'the standfirst ends on more than one word');
+  assert.match(CSS, /\.full\.paged :is\(\.line-say, h1, h2, \.ask \.q\) \{ -webkit-hyphens: manual; hyphens: manual;/, 'bold question heads are not hyphenated');
+  assert.match(CSS, /aims ol:is\(\[data-count="2"\], \[data-count="4"\]\) \{ grid-template-columns: repeat\(2/, 'four objectives stand in two columns');
   const { loadBuiltin } = await import('../src/decks/registry.ts');
   const { handoutHTML } = await import('../src/ui/deck/handout.ts');
   for (const id of ['sites', 'hvpg', 'tips-complete']) {

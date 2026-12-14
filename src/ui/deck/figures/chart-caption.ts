@@ -3,6 +3,7 @@
 // phrase a journal would print under the figure (owner's art-direction review of the printed notes, 14 Dec 2026, items B1 and B2: about 30 charts printed with no number or caption, and
 // "Wedged pressure, mmHg against Portal vein pressure, mmHg", "ppg", "hvpg (wedged − free)", "he risk (model)" were set as they were built). Pure; nothing here is a clinical claim.
 import { ABBREVIATIONS } from '../../../decks/names.ts';
+import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 
 /** Words that are abbreviations wherever a name carries them: set in capitals, whatever case the builder wrote. */
 const MORE = ['MAP', 'SVR', 'LSM', 'SSM', 'HV', 'PSG', 'EUS', 'TIPS', 'DIPS', 'MELD', 'HRS', 'AKI', 'PVT', 'SOS', 'NSBB', 'EVL', 'CSPH', 'GRS', 'BRTO'];
@@ -20,9 +21,9 @@ export function tidyName(t: string): string {
 /** The names of a chart's series in running text: the first capitalised, the rest as a sentence's middle (an abbreviation or a proper name keeps its capitals); each once. */
 const seriesOf = (t: string): string => {
   const names = [...new Set(tidyName(t).split(/\s+and\s+/).map((n) => n.trim()).filter(Boolean))];
-  return names.map((n, i) => (i ? (/[A-Z]/.test(n.slice(1)) ? n : n[0]!.toLowerCase() + n.slice(1)) : capital(n))).join(' and ');
+  return names.map((n, i) => (i ? lcFirst(n) : capital(n))).join(' and ');
 };
-const axisOf = (t: string): string => { const n = tidyName(t); return /[A-Z]/.test(n.slice(1)) ? n : n.slice(0, 1).toLowerCase() + n.slice(1); };
+const axisOf = (t: string): string => lcFirst(tidyName(t));
 
 /** The caption a sentence of a known kind gives ('' for a kind this does not read).
  *  A trial's card: "Garcia-Tsao 1985, Hepatology. Who: 93 patients…", "Transfusion 2013 trial: patients 921…", "Timolol 2005 and PREDESCI, side by side. …".
