@@ -285,7 +285,7 @@ const SHEETS = `
 .paged .sheet-foot .n b { margin-right: 2.2mm; font-weight: 600; color: var(--ink); }
 .paged .sheet:nth-child(odd) .sheet-foot { flex-direction: row-reverse; } .paged .sheet-foot > span:not(.n) { font-size: ${TYPE.micro}; }
 .full.paged .slide.cont, .full.paged .check.cont { padding-top: 0; } .full.paged .slide.open { padding-bottom: 0; border-bottom: 0; }
-.full.paged .pic + .pic { margin-top: 1.6mm; } .full.paged .check ol + ol { margin-top: 0; } .full.paged .say.cont { margin-top: 0; }
+.full.paged .pic + .pic { margin-top: 1.6mm; } .full.paged .check ol + ol { margin-top: 0; } .full.paged .say.cont, .full.paged .slide .say.cont { margin-top: 0; }
 ${paper('.full.paged')}
 /* a block with a figure opens like a feature page in a journal (notes-wrap.ts; owner 13 Dec 2026, "like a magazine ... Science mag is a good example"; docs/approved/notes-wrap.md):
    the kicker and title across, the figure melted into the paper at the left (no box, figures/wrap.ts) and the key line and background down its right, one float a band of its height as wide
@@ -356,6 +356,9 @@ ${paper('.full.paged')}
 .full.paged .aims ol:is([data-count="2"], [data-count="4"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .full.paged :is(.col, .plate-text) .aims ol { grid-template-columns: minmax(0, 1fr); }
 .full.paged .plate-text > .aims { display: flow-root; margin-top: 4mm; }
+.full.paged .plate-text > .aims.aims-side { margin: 0 0 3mm; padding-top: 2mm; }
+.full.paged .aims.aims-side li { padding-left: 5mm; }
+.full.paged .aims.aims-side li::before { font-size: 10pt; top: 0; }
 .full.paged .aims li { position: relative; margin: 0; padding-left: 7mm; }
 .full.paged .aims li::before { position: absolute; left: 0; top: -.4mm; font-family: Inter, system-ui, sans-serif; font-size: 15pt; line-height: 1; }
 /* the readings as aligned rows: the name in small spaced capitals at the left, the number large with its unit small after it, where it started at the right (notes-readouts.ts READOUT_CSS) */
@@ -532,9 +535,6 @@ function screenHTML(
   const labs = labsHTML(last, fps[parts.length - 1] ?? null, said, (key + rows.join('')).replace(/<[^>]+>/g, '').replace(/\s/g, ' '), sex);
   // (a lab table the notes printed before, the same readings word for word, is not printed again: carvedilol and ncph printed one twice in a row, ruling A9)
   if (labs && !held?.labs?.has(labs)) { rows.push(labs); held?.labs?.add(labs); }
-  // (a summary table of trials: one row a trial, the table the slide shows and the notes had no word for)
-  const trials = deck ? trialsTableHTML(deck, parts, fpAt) : '';
-  if (trials) rows.push(trials);
   return rows.length ? `<div class="screen">${rows.join('')}</div>` : '';
 }
 
@@ -930,9 +930,11 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
   const pics = picturesHTML(b.parts, charts, o.chart, o.captions), key = keyHTML(b.parts, fpsOf, fpAt), bg = [...b.background.map(forLearner).filter(Boolean), ...said];
   const shownLabels = [...labelsOf(pics.html), ...(o.same ? [] : labelsOf(figureSvgOf(b, figures) ?? ''))];
   const srcs = withCites(b.sources, pics.html);
-  // (the slide's summary table, the comparison the talk ends on, across both columns: notes-table.ts; a table of trials prints its own form, in screenHTML)
-  const tbl = o.tables && !trialsTableHTML(d, b.parts, fpAt) ? summaryTableHTML(d, b.parts, fpAt, o.tables.n + 1) : '';
-  if (tbl && o.tables) o.tables.n++;
+  // (the slide's summary table, the comparison the talk ends on, across both columns: notes-table.ts. A table of trials keeps its own form (notes-trials.ts) and goes across both columns
+  // too: set among what is on screen, it was crammed into one column, four columns of words in 90 mm (landmark-trials p9, design lead's A10, 14 Dec))
+  const trials = trialsTableHTML(d, b.parts, fpAt);
+  const tbl = trials ? `<figure class="pic wide tbl trials-tbl">${trials}</figure>` : o.tables ? summaryTableHTML(d, b.parts, fpAt, o.tables.n + 1) : '';
+  if (tbl && !trials && o.tables) o.tables.n++;
   return `<section class="slide">
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>

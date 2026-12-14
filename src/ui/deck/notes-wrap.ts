@@ -215,6 +215,18 @@ export interface FigureRead {
   /** the least width its names allow, mm: at any narrower, a name grown as far as names grow prints under NAME_FLOOR_PT (0: no names) */
   floorW: number;
 }
+/** The least width a stage `svg` may print at, mm, so that its smallest name (figures/svg.ts data-name: x y w h f, grown as far as names grow) stays at NAME_FLOOR_PT; 0 when it names nothing. */
+const svgFloorW = (svg: HTMLElement): number => {
+  const vb = /^-?[\d.]+ -?[\d.]+ ([\d.]+) ([\d.]+)$/.exec(svg.getAttribute('viewBox') ?? ''), stageW = vb ? Number(vb[1]) : 0;
+  const fs = kids(svg).map((g) => Number((g.getAttribute('data-name') ?? '').split(' ')[4])).filter((f) => f > 0);
+  return fs.length && stageW > 0 ? (NAME_FLOOR_PT * (25.4 / 72) * stageW) / (Math.min(...fs) * GROW_MAX) : 0;
+};
+/** A group's least width, mm: where its most crowded panel (each a share `data-pw` of the group's width) keeps its names at NAME_FLOOR_PT; 0 when no panel names anything. */
+const groupFloorW = (fig: HTMLElement): number => {
+  const all = (e: HTMLElement): HTMLElement[] => kids(e).flatMap((k) => [k, ...all(k)]);
+  const pw = Number(fig.getAttribute('data-pw')) || 1;
+  return Math.max(0, ...all(fig).filter((e) => e.tagName.toLowerCase() === 'svg').map(svgFloorW)) / pw;
+};
 export function figureOf(sec: HTMLElement): FigureRead | null {
   const top = first(kids(sec), 'top');
   const fig = top ? first(kids(top), 'fig') : undefined;
@@ -225,7 +237,7 @@ export function figureOf(sec: HTMLElement): FigureRead | null {
     const ar = Number(fig.getAttribute('data-aspect')), chars = Number(fig.getAttribute('data-cap-chars')), keys = Number(fig.getAttribute('data-cap-keys')) || 0;
     // (its caption is sized as any caption is, from its letters: the legend of the panels, and a line more for each lens key after the first, which the key row's height does not cover)
     const cap: Cap = { chars: Math.max(1, chars || 0) + CAP_ROW_CHARS * Math.max(0, keys - 1), row: keys > 0 };
-    return ar > 0.3 && ar < 6 ? { fig, rows: Array(ROWS).fill(1), left: null, aspect: ar, own: ar, key: true, cap, again: false, group: true, floorW: 0 } : null;
+    return ar > 0.3 && ar < 6 ? { fig, rows: Array(ROWS).fill(1), left: null, aspect: ar, own: ar, key: true, cap, again: false, group: true, floorW: groupFloorW(fig) } : null;
   }
   const pic = first(kids(fig), 'fig-pic'), svg = pic ? kids(pic)[0] : undefined;
   if (svg) trimEmpty(svg);

@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
-import { summaryTableHTML, TABLE_W } from '../src/ui/deck/notes-table.ts';
+import { COLUMN_MM, MEASURE_MM, summaryTableHTML } from '../src/ui/deck/notes-table.ts';
+import { readFileSync } from 'node:fs';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import type { Fp } from '../src/ui/talk/table-model.ts';
 import type { Fp as StateFp } from '../src/ui/talk/slide-states.ts';
@@ -16,7 +17,7 @@ test('the Sites summary prints as a table across both columns: every patient, th
   const s = d.slides.find((x) => x.table?.of.length)!;
   const fps: Record<string, Fp> = { pvt: sick(21, 2), presin: sick(23, 3.2), sin: sick(25, 16.6), postsin: sick(18, 11), post: sick(24, 2), cardiac: sick(21, 0.9) };
   const html = summaryTableHTML(d, [s], (id) => fps[id] ?? null, 1, () => healthy);
-  assert.match(html, new RegExp(`^<figure class="pic wide tbl" style="--wide:${TABLE_W}"><table class="labs tsum">`), 'a wide figure: the page lays it across both columns');
+  assert.match(html, /^<figure class="pic wide tbl" style="--tw:[\d.]+mm"><table class="labs tsum"/, 'a wide figure: the page lays it across both columns');
   for (const t of ['Healthy', 'Portal vein thrombosis', 'Schistosomiasis', 'Cirrhosis', 'Sinusoidal obstruction syndrome', 'Budd–Chiari syndrome', 'Right heart failure']) assert.ok(html.includes(t), t);
   assert.match(html, /<tr class="ref">/, 'the reference row is marked');
   assert.match(html, /<span class="ta">↑/, 'the other rows carry arrows');
@@ -67,7 +68,7 @@ test('no rule of the notes\' stylesheet reaches into the summary table unless it
   const html = handoutHTML(d, d.slides.map(() => sick(20, 12)));
   // (the table built with a stand-in for its own healthy row, so it prints on a machine with no baked files)
   const s = d.slides.find((x) => x.table?.of.length)!;
-  const tbl = /<table class="labs tsum">[\s\S]*?<\/table>/.exec(summaryTableHTML(d, [s], () => sick(20, 12), 1, () => healthy))?.[0] ?? '';
+  const tbl = /<table class="labs tsum"[^>]*>[\s\S]*?<\/table>/.exec(summaryTableHTML(d, [s], () => sick(20, 12), 1, () => healthy))?.[0] ?? '';
   assert.ok(tbl, 'Sites prints its table');
   // (the number class is shared on purpose: tabular figures wherever a number stands)
   const shared = new Set(['labs', 'n']);
@@ -96,4 +97,75 @@ test('the table opens on the normal ranges, one row, each a sourced fact (owner,
   assert.equal((nr.match(/<td/g) ?? []).length, (/<tr class="ref">([\s\S]*?)<\/tr>/.exec(html)![1]!.match(/<td/g) ?? []).length, 'as many cells as a patient\'s row');
   assert.ok(nr.includes('–</td>'), 'a column with no range prints a dash');
   assert.equal(rows.filter((r) => r.includes('nr')).length, 1, 'one row');
+});
+
+test('a table of trials goes across both columns as a summary table does, never among what is on screen in one column (landmark-trials p9, design lead A10)', async () => {
+  const ids = [...new Set([...builtinDecks().map((x) => x.id), ...lazyDecks().map((x) => x.id)])];
+  let seen = 0;
+  for (const id of ids) {
+    const d = (await loadBuiltin(id))!;
+    const html = handoutHTML(d, d.slides.map(() => sick(20, 12)));
+    const screens = [...html.matchAll(/<div class="screen">([\s\S]*?)<\/div>\s*(?=<|$)/g)].map((m) => m[1]!);
+    assert.ok(!screens.some((s) => s.includes('labs trials')), `${id}: a table of trials set among what is on screen`);
+    const n = (html.match(/<table class="labs trials">/g) ?? []).length;
+    assert.equal((html.match(/<figure class="pic wide tbl trials-tbl"><table class="labs trials">/g) ?? []).length, n, `${id}: each table of trials is a wide figure`);
+    seen += n;
+  }
+  assert.ok(seen >= 1, `some talk prints a table of trials (${seen})`);
+});
+
+// (the widths a reader's PDF sets the table's words at: the sans's own advances (public/fonts/pdf, the fonts the PDF embeds), a symbol from the symbols face)
+type Face = { upem: number; cmap: Record<string, number>; adv: number[] };
+const face = (w: number): Face => JSON.parse(readFileSync(`public/fonts/pdf/inter-${w}-14.json`, 'utf8')) as Face;
+const SYM = JSON.parse(readFileSync('public/fonts/pdf/symbols-400-14.json', 'utf8')) as Face;
+const realMm = (t: string, pt: number, w: number, track = 0, caps = false): number => {
+  const f = face(w);
+  let em = 0;
+  for (const c of caps ? t.toUpperCase() : t) {
+    const k = String(c.codePointAt(0)), g = f.cmap[k] != null ? f : SYM;
+    em += (g.cmap[k] != null ? g.adv[g.cmap[k]!]! / g.upem : 0.6) + track;
+  }
+  return em * pt * (25.4 / 72);
+};
+
+test('a summary table is as wide as its content needs: its columns hold their widest row, none more than 40% empty there, flush left; one that fits a column is set in it (A10 ruling)', async () => {
+  const ids = [...new Set([...builtinDecks().map((x) => x.id), ...lazyDecks().map((x) => x.id)])];
+  const strip = (t: string): string => t.replace(/<span class="(ls|th-site)">[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
+  let n = 0;
+  for (const id of ids) {
+    const d = (await loadBuiltin(id))!;
+    const s = d.slides.find((x) => x.table?.of.length);
+    const html = s ? summaryTableHTML(d, [s], () => sick(20, 12), 1, () => healthy) : '';
+    if (!html) continue;
+    n++;
+    const cols = [...html.matchAll(/<col style="width:([\d.]+)mm">/g)].map((m) => Number(m[1]));
+    const total = Number(/<table class="labs tsum" style="width:([\d.]+)mm">/.exec(html)![1]);
+    assert.ok(Math.abs(cols.reduce((a, x) => a + x, 0) - total) < 0.5 || total >= MEASURE_MM - 0.1, `${id}: the columns add up to the table`);
+    assert.ok(total <= MEASURE_MM + 0.05, `${id}: never past the measure`);
+    assert.equal(/class="pic( wide)? tbl"/.exec(html)![1] === ' wide', total > COLUMN_MM, `${id}: across both columns only when it does not fit one (${total.toFixed(1)} mm)`);
+    // (each column's widest row, as the PDF's fonts set it: the heads in spaced capitals, the reference row's numbers bold, a row's name in the medium weight)
+    const rows = [...html.matchAll(/<tr( class="[^"]*")?>([\s\S]*?)<\/tr>/g)];
+    const widest = cols.map(() => 0);
+    for (const [, cls, body] of rows) {
+      const cells = [...body!.matchAll(/<(th|td)([^>]*)>([\s\S]*?)<\/\1>/g)];
+      let j = 0;
+      for (const [, tag, attrs, inner] of cells) {
+        const span = Number(/colspan="(\d)"/.exec(attrs!)?.[1] ?? 1), t = strip(inner!);
+        const head = /<thead>[\s\S]*$/.test(html.slice(0, html.indexOf(body!))) && !html.slice(0, html.indexOf(body!)).includes('<tbody>');
+        const w = head ? realMm(t, 6.4, cls === ' class="tu"' ? 400 : 600, cls === ' class="tu"' ? 0 : 0.12, cls !== ' class="tu"')
+          : realMm(t, 7.6, tag === 'th' ? 500 : cls === ' class="ref"' ? 600 : 400);
+        // (a site's name over its rows, in small spaced capitals, stands in the row names' column too)
+        const site = /<span class="th-site">([\s\S]*?)<\/span>/.exec(inner!)?.[1];
+        if (span === 1) widest[j] = Math.max(widest[j]!, w, site ? realMm(strip(site), 6, 600, 0.12, true) : 0);
+        j += span;
+      }
+    }
+    cols.forEach((c, j) => {
+      const room = c - (j === 0 ? 3 : 2.4);
+      // (the row names may wrap at their widest, LABEL_MAX_MM: their room is then full, never empty)
+      if (j > 0 || widest[0]! <= room) assert.ok(widest[j]! <= room + 0.3, `${id}: column ${j} holds ${widest[j]!.toFixed(1)} mm in ${room.toFixed(1)} mm`);
+      assert.ok(Math.min(widest[j]!, room) / room >= 1 - 0.4, `${id}: column ${j} is ${Math.round(100 * (1 - widest[j]! / room))}% empty at its widest row`);
+    });
+  }
+  assert.ok(n >= 20, `the talks' tables are read (${n})`);
 });

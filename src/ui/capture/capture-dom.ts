@@ -4,7 +4,7 @@
 // the two share the painter for boxes, words, shapes and lines.) What a picture cannot carry: a frosted glass's blur and a CSS mask; the glass's colour and its shadow come out.
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
-import { readBox, readStyle, readTextRects } from '../layout-snap.ts';
+import { glyphRect, readBox, readStyle, readTextRects } from '../layout-snap.ts';
 import { parseGradient, type Item, type Paint, type Clip } from '../shell/figure-image.ts';
 import { paintItems } from '../shell/figure-image-dom.ts';
 import { zoomOf, stackRank, paintOrder, parseShadows, transformed, contentString, fractionBar, strokeWidthIn, counterCall, counterText, counterStep, SYMBOLS, symbolPath } from './capture-model.ts';
@@ -205,7 +205,7 @@ function edgeText(el: Element, last: boolean, kk: number): { rect: DOMRect; fs: 
   for (let n = tw.nextNode(); n; n = tw.nextNode()) { if (!(n.textContent ?? '').trim()) continue; pick = n as Text; if (!last) break; }
   if (!pick) return null;
   const t = pick.textContent ?? '', i = last ? t.trimEnd().length - 1 : t.length - t.trimStart().length;
-  const rect = readTextRects(pick, i, i + 1)[0];
+  const rect = glyphRect(readTextRects(pick, i, i + 1), false);
   return rect && rect.width > 0 ? { rect, fs: num(readStyle(pick.parentElement ?? el).fontSize) * kk } : null;
 }
 /** The words a `::before` or `::after` holds (a list's number, a tick, a unit), drawn in the box it stands in: `box` when it is laid out (absolute), else at the element's start or end (`at`: where its middle line and left edge are). */
