@@ -9,7 +9,7 @@ import { registerPaper } from '../talk/paper-cards.ts';
 import { HVPG_STEPS, stepsOf } from '../talk/hvpg-plan.ts';
 import { makeElastograms } from '../tests/fibro/print-gl.ts';
 import { whoseMap } from '../tests/fibro/print.tsx';
-import { DopplerPaper, prepareSpectrum, dopplerFlow, dopplerNoFlowLine, type Tool as DopTool } from '../tests/doppler/print.tsx';
+import { DopplerPaper, prepareSpectrum, dopplerFlow, dopplerNoFlowLine, dopplerAxisOf, type Tool as DopTool } from '../tests/doppler/print.tsx';
 import { paperPalette } from '../charts/paper-ink.ts';
 import { paletteOf } from '../charts/palette.ts';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -67,7 +67,11 @@ export function hasRecording(deckId: string, slideId: string, tool: { kind?: unk
   return !!n && (tool?.kind === 'doppler' ? !!n.doppler[slideId] : tool?.kind === 'evgraph' ? !!n.ev[slideId] : !!n.beats[slideId]);
 }
 // (the Doppler's picture is drawn by the model with the recording laid in a feed of its own: ui/tests/doppler/print.tsx)
-registerPaper('doppler', (c) => { const note = notesOf(c.deckId)?.doppler[c.slideId]; return note ? createElement(DopplerPaper, { note, tool: c.tool }) : null; });
+// (every strip of one kind of vessel in the talk reads on one velocity axis: print-axis.ts)
+registerPaper('doppler', (c) => {
+  const note = notesOf(c.deckId)?.doppler[c.slideId];
+  return note ? createElement(DopplerPaper, { note, tool: c.tool, axis: dopplerAxisOf(c.deckId, c.slideId) }) : null;
+});
 
 /** A chart as a figure of the page, not a card: the rounded ground the card draws behind its plot on screen (a plate, one rect across the whole picture, its corners rounded, filled in the card's
  *  surface colour) is left off, so the plot stands on the paper (owner, 14 Dec 2026: no card boxes, nothing with a sharp or boxed ground). One rule for every picture of every card (the monitors, the
@@ -241,7 +245,7 @@ async function spectraOf(deck: Deck): Promise<void> {
   for (const [i, s] of deck.slides.entries()) {
     const tool = (cs.slides[i] as { tool?: { kind?: unknown } } | undefined)?.tool, note = n.doppler[s.id];
     if (tool?.kind !== 'doppler' || !note || dopplerFlow(note) !== 'flow') continue;
-    try { await prepareSpectrum(note, tool as DopTool, PRINT_CHART_W, pal); } catch { /* the stand-in prints */ }
+    try { await prepareSpectrum(note, tool as DopTool, PRINT_CHART_W, pal, dopplerAxisOf(deck.id, s.id)); } catch { /* the stand-in prints */ }
   }
 }
 

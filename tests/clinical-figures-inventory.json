@@ -865,9 +865,9 @@
    "teaching | velocities are | 60 cm/s",
    "teaching | s proximally | 240 cm/s",
    "teaching | stent and | 65 cm/s",
-   "teaching | at about | 40%",
-   "case | at about | 50%",
-   "case | 50%. At | 65%",
+   "teaching | at about | 50%",
+   "case | at about | 60%",
+   "case | 60%. At | 65%",
    "model | is the | 65%",
    "case | fallen to | 25 cm/s",
    "teaching | sensitivity under | 58%",
@@ -998,8 +998,8 @@
    "case | masld 'A | 12%",
    "teaching | a2 'A | 5 L",
    "teaching | HVPG about | 2 mmHg",
-   "teaching | 'At about | 40%",
-   "teaching | at about | 50%"
+   "teaching | 'At about | 50%",
+   "teaching | at about | 60%"
   ],
   "src/decks/shared-slides.ts": [
    "case | HVPG is | 3 mmHg",
