@@ -348,13 +348,18 @@ export interface SheetMarks {
   none?: boolean;
   /** figures and charts that go overleaf, a page from their block's words or heading on this sheet */
   parted?: number;
+  /** of those, the ones that head the next sheet, nothing of another block printed before them: a textbook's figure overleaf, at the top of the page turned to */
+  overleaf?: number;
 }
 /** The tallest blank a column may leave on a sheet that does not end the talk, mm: three lines of the background (owner, 13 Dec 2026 evening: "empty areas like lands of emptiness"). */
 export const HOLE_MM = 3 * BAND_MM;
 /** What a figure or chart printed a page from its section costs a sheet's version, as a share of a page left empty. */
 export const PARTED = 0.3;
+/** What one costs that heads the next sheet (SheetMarks.overleaf): less than the blank it saves when a section's heading and first lines fill the foot under a figure (Ascites 6, 14 Dec). */
+export const OVERLEAF = 0.1;
 export const sheetScore = (m: SheetMarks): number =>
-  m.empty + 0.1 * m.shrunk + 0.03 * m.spilled + (m.stranded ? 0.15 : 0) + (m.lone ? 0.08 : 0) + (m.aimsOff ? 0.1 : 0) + 0.25 * (m.holes ?? 0) + PARTED * (m.parted ?? 0);
+  m.empty + 0.1 * m.shrunk + 0.03 * m.spilled + (m.stranded ? 0.15 : 0) + (m.lone ? 0.08 : 0) + (m.aimsOff ? 0.1 : 0) + 0.25 * (m.holes ?? 0) + PARTED * ((m.parted ?? 0) - (m.overleaf ?? 0))
+  + OVERLEAF * (m.overleaf ?? 0);
 
 /** The sheets of the notes in the tab, laid one at a time. A sheet holds one or more regions of columns, one under the other: a story's plate closes the region above it (its columns balanced,
  *  so they end level, as a journal's do above a figure) and opens a new one under it. A unit goes into its section's fragment when the column's last fragment is that section's (so a block stays
@@ -937,8 +942,13 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const none = laidPlates === 0 && regionsOf(sheet).every((r) => colsIn(r).every((c) => !c.children.length));
     // (a figure or chart that goes overleaf while its block's words or heading print here: it would print a page from its section, Landmark trials 3, instruments, 14 Dec)
     const here = new Set(regionsOf(sheet).flatMap((r) => colsIn(r)).flatMap((c) => kidsOf(c)).map((f) => fromOf.get(f)).filter((x): x is HTMLElement => !!x));
-    const parted = rest.filter((u) => !u.story && !!u.from && floats(u) && here.has(u.from)).length;
-    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none, parted };
+    const gone = (u: Unit): boolean => !u.story && !!u.from && floats(u) && here.has(u.from);
+    const parted = rest.filter(gone).length;
+    // (those at the head of what is left, of the block this sheet ends in: they open the page turned to)
+    const lastFrom = rest[0]?.from;
+    let overleaf = 0;
+    while (overleaf < rest.length && gone(rest[overleaf]!) && rest[overleaf]!.from === lastFrom) overleaf++;
+    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none, parted, overleaf };
     return { rest, marks };
   };
 

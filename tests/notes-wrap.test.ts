@@ -11,7 +11,7 @@ import {
   NUM_W_MM, POCKET_LINES, SNAP_MM, dcRoom, figWMax, figShare, fill, plateEls, plateOf, roomOf, storyOf,
   TRIM_ROWS, trimEmpty,
 } from '../src/ui/deck/notes-wrap.ts';
-import { FREE_SHARE, TRIES, paginate, sheetBox } from '../src/ui/deck/notes-pages.ts';
+import { FREE_SHARE, OVERLEAF, PARTED, TRIES, paginate, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 import { Doc, El, all, block, el } from './notes-wrap-dom.ts';
 
@@ -661,4 +661,13 @@ test('a figure\'s empty rows at its top and foot are cut off it, the picture, it
   one.setAttribute('data-wrap', [...Array(TRIM_ROWS - 1).fill(0), ...Array(46).fill(0.5)].join(','));
   trimEmpty(one as unknown as Element);
   assert.equal(one.getAttribute('viewBox'), '0 0 100 100', 'a sliver of paper under TRIM_ROWS rows is kept: the picture\'s own feather');
+});
+
+test('a figure that goes overleaf to head the next sheet costs less than one printed a page from its section behind another block (Ascites 6, 14 Dec)', () => {
+  const m = { empty: 0, shrunk: 0, spilled: 0, stranded: false, lone: false, parted: 2 };
+  assert.ok(OVERLEAF < PARTED);
+  assert.ok(Math.abs(sheetScore({ ...m, overleaf: 2 }) - 2 * OVERLEAF) < 1e-9);
+  assert.ok(Math.abs(sheetScore({ ...m, overleaf: 0 }) - 2 * PARTED) < 1e-9);
+  // (the heading and first lines of a section under a figure band, its figures overleaf, beat a quarter of the page left blank)
+  assert.ok(sheetScore({ ...m, empty: 0.13, spilled: 1, holes: 1, overleaf: 2 }) < sheetScore({ ...m, empty: 0.28, holes: 2, parted: 0 }));
 });

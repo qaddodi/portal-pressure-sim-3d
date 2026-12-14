@@ -136,28 +136,12 @@ export function orphan(g: Element): boolean {
 }
 
 /**
- * A reading's tail "above healthy" or "vs healthy" (the figure's colour key already says the number is the rise above the healthy value) is left off the printed name: it is as wide as the name's
- * words and value together, and a name that wide has no clear ground on a crowded figure. Only a tail that follows a number.
- */
-export function trimHealthy(g: Element): void {
-  const ts = kids(g).filter((t) => tag(t) === 'text'), b = parseName(g.getAttribute('data-name'));
-  const text = (t: Element): string => (t.textContent ?? '').trim().toLowerCase();
-  const first = ts.find((t) => /^(above|vs\.?)$/.test(text(t)));
-  if (!b || !first || !ts.some((t) => /^[+\u2212-]?\d/.test(text(t)) && num(t, 'x') < num(first, 'x'))) return;
-  const cut = num(first, 'x'), rest = ts.filter((t) => num(t, 'x') >= cut - 0.01);
-  if (!rest.length || !rest.every((t) => /^(above|vs\.?|healthy)$/.test(text(t)))) return;
-  g.replaceChildren(...kids(g).filter((t) => !rest.includes(t)));
-  g.setAttribute('data-name', boxAttr({ ...b, w: Math.max(1, cut - b.x - 0.3 * num(first, 'font-size')) }));
-}
-
-/**
  * Every name of a figure set at one size (grow.ts evenName): the value and unit the app sets larger than the words come down to the words' size, the value in bold, the words keep their
  * line, and the name's box is its new one. Before the columns and the wrap are made, so they are judged on the names as printed. A name already at one size is left as it is.
  */
 export function evenNames(svg: Element): void {
   for (const g of nameEls(svg)) {
     if (orphan(g)) { svg.replaceChildren(...kids(svg).filter((e) => e !== g)); continue; }
-    trimHealthy(g);
     const b = parseName(g.getAttribute('data-name'));
     if (!b || g.getAttribute('data-even') != null || !kids(g).every((t) => tag(t) === 'text' && num(t, 'font-size') > 0)) continue;
     const e = evenName(b, textsOf(g));
