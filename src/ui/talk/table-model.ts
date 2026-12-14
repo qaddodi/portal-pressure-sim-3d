@@ -61,6 +61,8 @@ export interface Cell {
   miss: string;
   /** what a screen reader says */
   sr: string;
+  /** a 'ref' cell's own number as the model gives it, so the printed notes round it once (a pressure whole: 9.46 is 9, never 9.46 to 9.5 to 10) */
+  v?: number;
   /** a 'wave' cell: the vessel, the scale (cm/s to the edge), the trace (null: not in yet) and the hover words */
   wave?: { vessel: string; max: number; trace: Trace | null; pending: boolean; title: string };
 }
@@ -167,7 +169,7 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
     if (!r.f || (rel && !isRef(r, n) && !refOfRow(r))) return { ...base, kind: 'pend', sr: 'calculating' };
     if (k === 'spleen' && !(fpv(k, r.f) > 0)) return { ...base, kind: 'removed', text: 'Removed', sr: 'removed' };
     const text = valueText(k, r.f);
-    if (isRef(r, n)) return { ...base, kind: 'ref', text, rate: rel ? null : rateOf(rateAbs(k, dirAbs(k, r.f))), sr: text + unitOf(k) };
+    if (isRef(r, n)) return { ...base, kind: 'ref', text, rate: rel ? null : rateOf(rateAbs(k, dirAbs(k, r.f))), sr: text + unitOf(k), v: fpv(k, r.f) ?? undefined };
     const ref = refOfRow(r), d: number = rel ? (ref ? dirAgainst(k, r.f, ref) : 0) : dirAbs(k, r.f), v = text + unitOf(k);
     const calm = (spec.calm ?? []).includes(k) || (r.spec.calm ?? []).includes(k);
     // (a varix that is only the vein's own caliber is the word "None" in EVERY row that has it, the reference row's included:

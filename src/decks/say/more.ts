@@ -305,7 +305,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     warn: 'Hepatopetal left portal flow looks normal, but after a TIPS it suggests stenosis. It is easy to miss.',
     backup: 'Upstream of the stenosis, main portal velocity falls again and the varices refill.',
     fix: 'Doppler raises the suspicion; TIPS venography measures the gradient. Angioplasty or a new stent brings the PPG back down.',
-    relation: 'At about 40% stenosis the PPG crosses {fact:ppg.under-12-mmhg}. Portal velocity drops below {fact:velocity.below-30-cms} at about 50%.',
+    relation: 'At about 50% stenosis the PPG crosses {fact:ppg.under-12-mmhg}. Portal velocity drops below {fact:velocity.below-30-cms} at about 60%.',
     summary: 'Stenosis shows as a stent velocity outside {fact:velocity.range-90-to-190-cms}, a main portal velocity {fact:velocity.lt-30-cms}, or hepatopetal left portal flow. Always compare with the baseline.',
   },
   'two-inflows': {

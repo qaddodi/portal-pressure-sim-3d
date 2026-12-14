@@ -1784,7 +1784,7 @@ export const FIGURES = {
   },
   "velocity.below-30-cms": {
     text: "30 cm/s", value: 30, unit: "cm/s",
-    means: "Read in the talks as: “on: 'At about 40% stenosis the PPG crosses 12 mmHg. Portal velocity drops below 30 cm/s at about 50%.', summary: 'Stenosis shows as a”.",
+    means: "Read in the talks as: “on: 'At about 50% stenosis the PPG crosses 12 mmHg. Portal velocity drops below 30 cm/s at about 60%.', summary: 'Stenosis shows as a”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',

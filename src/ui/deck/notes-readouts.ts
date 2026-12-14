@@ -12,6 +12,7 @@ import { withResponse } from '../../decks/hp/derived-tiles.ts';
 import { NOT_MEASURABLE } from '../cuts.ts';
 import { readingName } from '../../decks/say/prose.ts';
 import { paperWholeKey, paperWhole } from '../text/tokens.ts';
+import { fmt } from '../charts/fmt.ts';
 import { hvpgBesideStent, PSG } from '../cuts.ts';
 
 /** The readings the lab table prints instead (notes-labs.ts LAB_KEYS: ascitic fluid, serum albumin, kidney, blood count and chemistry,
@@ -82,14 +83,25 @@ function printedBy(r: Readout, printed: string, labels: readonly string[]): bool
   return labels.some((t) => own.has(plain(t)) || (r.unit === 'mmHg' && bare(plain(t))));
 }
 
-function rowOf(t: TileView): Readout | null {
+/** A pressure's readout and its change on paper, whole, each rounded once from the model's own number (`f` the state, `ref` the one it counts from): never from the tenth the tile prints,
+ *  which made 9.46 read 9.5 and then 10 beside a figure's 9 (design lead, 14 Dec: "Round once, from the raw value"). Null where the tile prints no number. */
+function wholeOf(t: TileView, f: TileFp, ref: TileFp | null): { value: string; delta: string } | null {
+  const num = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
+  if (t.k === 'hvpgFall') return { value: t.text, delta: num(f.respFrom) ? `from ${fmt(f.respFrom, 0)} mmHg` : t.delta };
+  const v = (f as Record<string, unknown>)[t.k], r0 = ref ? (ref as Record<string, unknown>)[t.k] : undefined;
+  if (!paperWholeKey(t.k) || t.k === 'map' || !num(v) || !/\d/.test(t.text) || BP.test(t.text)) return null;
+  const delta = !t.delta ? '' : num(r0) ? (Math.round(v) === Math.round(r0) ? 'No change' : `from ${fmt(r0, 0)}`) : paperWhole(t.delta);
+  return { value: fmt(v, 0), delta };
+}
+
+function rowOf(t: TileView, whole: { value: string; delta: string } | null = null): Readout | null {
   if (t.none && t.word !== NOT_MEASURABLE) return null;
   if (t.none) return { key: t.k, name: nameOf(t), value: 'not measurable', unit: '', card: '', tight: false, notes: [], strong: t.key };
   const bp = BP.exec(t.text);
-  // (a pressure or a gradient prints whole on paper, its change too, and so does the HVPG response's "from 16.5 mmHg": tokens.ts paperWholeKey, his rulings of 14 Dec)
-  const press = paperWholeKey(t.k) || t.k === 'hvpgFall', whole = (x: string): string => (press ? paperWhole(x) : x);
-  const notes = [...(bp ? [`mean ${bp[2]}`] : []), ...(t.delta ? [whole(changeOf(t.delta))] : [])];
-  return { key: t.k, name: nameOf(t), value: whole(bp ? bp[1]! : t.text), unit: unitOf(t), card: t.unit, tight: t.pct, notes, strong: t.key };
+  // (a pressure or a gradient prints whole on paper, its change too, and so does the HVPG response's "from 16.5 mmHg": tokens.ts paperWholeKey, his rulings of 14 Dec; wholeOf rounds once)
+  const delta = whole ? whole.delta : t.delta;
+  const notes = [...(bp ? [`mean ${bp[2]}`] : []), ...(delta ? [changeOf(delta)] : [])];
+  return { key: t.k, name: nameOf(t), value: whole ? whole.value : bp ? bp[1]! : t.text, unit: unitOf(t), card: t.unit, tight: t.pct, notes, strong: t.key };
 }
 
 /** What a slide's end state says as readouts: the slide's tiles in the card's order, each with the state it counts from. `before` is the state of the slide before the block
@@ -109,7 +121,7 @@ export function readoutsOf(
   const rows: Readout[] = [];
   for (const k of keys) {
     const t = tileView(k, (resp ?? fp) as TileFp, { ref, key: spec.key.includes(k) });
-    const r = rowOf(t);
+    const r = rowOf(t, wholeOf(t, (resp ?? fp) as TileFp, ref));
     if (!r) continue;
     // (with a stent in, the gradient is named the PSG on paper, as the words and the table name it: his pick, 14 Dec, "PSG once a stent is in")
     if (k === 'ppg' && hvpgBesideStent(resp ?? fp)) r.name = PSG.short;

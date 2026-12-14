@@ -14,11 +14,25 @@ import { evSample } from '../evgraph/model.ts';
 import { liveFp, type Fp } from '../evgraph/data.ts';
 import { procPlanOf, specFor } from '../../deck/procs-plan.ts';
 import { afterProcedureFp } from '../../deck/proc-after.ts';
+import { kindOf } from '../../tests/doppler/print-axis.ts';
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 /** Model seconds each recording holds (the Doppler's sweep is 3 s or 6 s; the beat card shows 5), and how many of the engine's 4 ms samples make a step of it. */
 export const DOP_SECS = 8, DOP_EVERY = 5, BEAT_SECS = 8, BEAT_EVERY = 3, STEP_S = 0.004;
 const r = (v: number, d: number): number => { const k = 10 ** d; return Math.round(v * k) / k; };
+
+/** The vessels whose printed Doppler is recorded with the breath held: the hepatic veins. A hepatic vein's waveform is read beat by beat, a, S, v and D (Scheinfeld, Bilali and Koenigsberg,
+ *  RadioGraphics 2009, PMID 19926763: "Normally, there are four phases: A, S, V, and D"), and the breath changes it (the same review; Altinkaya and colleagues, Eur J Radiol 2011, PMID 20138450:
+ *  100 healthy adults, triphasic in 93% breathing quietly and 91% holding the breath after a quiet expiration). The model's breath swings the healthy right hepatic vein's forward peak about
+ *  threefold over its 4 s, so a printed 3 s strip caught one breath's tall beat and a few small ones, and read as anything but triphasic (review lane-5-26). Held, every beat shows the same
+ *  a, S, v and D. The breath is a sine about the calm pressures (engine computeExt), so holding it moves no mean. The portal vein keeps the breath: its mild respiratory phasicity is taught. */
+export const BREATH_HELD_KINDS: ReadonlySet<string> = new Set(['hepatic']);
+/** A state with the breath held: the same state, its patient's respiration off. */
+export function heldBreath(snap: unknown): unknown {
+  const c = structuredClone(snap) as { params?: Record<string, unknown> };
+  c.params = { ...(c.params ?? {}), respiration: false };
+  return c;
+}
 
 /** The engine core's history on a state: what a recording instrument would have kept had that state stood for `secs`, on a probe. One core for the whole bake. */
 export function historyEngine() {
@@ -27,8 +41,8 @@ export function historyEngine() {
   const core = createCore((m: Any) => { if (m.type === 'history') waiting.get(m.reqId)?.(m); });
   core.handle({ type: 'run', running: false });
   return {
-    async of(snap: unknown, probe: string, secs: number): Promise<Record<string, number[]> | null> {
-      await core.handle({ type: 'restore', snap });
+    async of(snap: unknown, probe: string, secs: number, breathHeld = false): Promise<Record<string, number[]> | null> {
+      await core.handle({ type: 'restore', snap: breathHeld ? heldBreath(snap) : snap });
       await core.handle({ type: 'probe', id: probe });
       const reqId = id++, done = new Promise<Any>((ok) => waiting.set(reqId, ok));
       await core.handle({ type: 'history', secs, reqId });
@@ -100,7 +114,7 @@ export async function bakeNotesDeck(deck: CopiedDeck, out: readonly (StepResult 
     const s = deck.slides[i]! as Any, tool = (s.tool ?? {}) as Record<string, Any>, res = out[i] as Any;
     if (!res?.snap) continue;
     if (tool.kind === 'doppler') {
-      const plan = planOf('doppler', tool as Any).doppler!, samples = await hist.of(res.snap, plan.vessel, DOP_SECS);
+      const plan = planOf('doppler', tool as Any).doppler!, samples = await hist.of(res.snap, plan.vessel, DOP_SECS, BREATH_HELD_KINDS.has(kindOf(plan.vessel)));
       if (!samples?.t?.length) continue;
       const at = (res.fp?.at ?? {}) as { D?: ArrayLike<number>; Q?: ArrayLike<number> };
       const note: DopNote = {

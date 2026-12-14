@@ -309,6 +309,18 @@ test('a chart picture prints once in the notes: a later slide that draws the sam
   assert.ok(html.includes('Another chart'), 'a different picture still prints');
 });
 
+test('a comparison prints whole: a slide of several pictures keeps a panel shown before, and a single picture after it is still left out (ruling A8, 14 Dec)', () => {
+  const d = builtinDecks().find((x) => x.slides.length >= 3)!;
+  const pic = (name: string, id: string) => `<svg viewBox="0 0 10 10" aria-label="${name}"><rect id="${id}" width="10" height="10"/></svg>`;
+  const [a, b, c] = d.slides.map((s) => s.id);
+  const group = [pic('Ladder of the first man', 'pn2x'), pic('Ladder of the second man', 'pn3x'), pic('Ladder of the third man', 'pn4x')];
+  const html = handoutHTML(d, [], '', new Map([[a!, [pic('Ladder of the first man', 'pn1x')]], [b!, group], [c!, [pic('Ladder of the second man', 'pn5x')]]]));
+  const n = (t: string) => html.split(`aria-label="${t}"`).length - 1;
+  assert.equal(n('Ladder of the first man'), 2, 'the comparison keeps its first panel, shown on its own before');
+  assert.equal(n('Ladder of the third man'), 1, 'every panel of the comparison');
+  assert.equal(n('Ladder of the second man'), 1, 'a single picture after the comparison that repeats one of its panels is left out');
+});
+
 test('a figure a little too tall for an empty column is set smaller there too, rather than head the next sheet', () => {
   const t = columns(100);
   t.c.whole = () => false;

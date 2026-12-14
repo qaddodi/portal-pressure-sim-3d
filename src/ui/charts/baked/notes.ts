@@ -5,8 +5,8 @@
 import { BAKE_VERSION, engineKey, deckSig, fnv } from './key.ts';
 import { waitFor } from './store.ts';
 
-/** The notes file's format (with the engine key and BAKE_VERSION it names the file; 2: ...). */
-export const NOTES_VERSION = 3;
+/** The notes file's format (with the engine key and BAKE_VERSION it names the file; 2: ...; 4: a hepatic vein's Doppler recorded with the breath held, notes-make.ts BREATH_HELD_KINDS). */
+export const NOTES_VERSION = 4;
 export const notesKey = (): string => fnv(`${engineKey()}|notes|${NOTES_VERSION}|${BAKE_VERSION}`);
 export const notesFile = (deckId: string): string => `baked/notes-${notesKey()}-${deckId}.json`;
 

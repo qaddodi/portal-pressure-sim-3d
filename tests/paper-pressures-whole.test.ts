@@ -52,3 +52,18 @@ test('no talk\'s printed notes print a pressure or a gradient with a decimal: wo
   }
   assert.deepEqual(bad, []);
 });
+
+// (design lead, 14 Dec: the portal vein read 9 on one figure and 10 on the next: 9.46 rounds to 9 once, but to 9.5 and then 10 when the tenth the card prints is rounded again)
+test('a pressure is rounded once, from the model\'s own number: 9.46 is 9 in the words, the readouts and the tables', async () => {
+  const { readoutsOf } = await import('../src/ui/deck/notes-readouts.ts');
+  const one = { pv: 9.46, ppg: 4.46, hvpg: 3.46, whvp: 8.46, fhvp: 5, ivc: 5, ra: 3.46, asc: 0, saag: 0, tp: 0 };
+  assert.equal(valueText('pv', one, false, 'paper'), '9 mmHg');
+  const s = { id: 's', kicker: 'k', title: 't', line: '', tiles: { deck: 'd', slide: 's', keys: ['pv', 'ppg'], key: [], delta: 'a' } } as never;
+  const rows = readoutsOf(s, { ...one, pv: 20.2 } as never, null, () => one as never);
+  assert.deepEqual(rows.map((r) => [r.key, r.value, r.notes.join()]), [['pv', '20', 'from 9'], ['ppg', '4', 'unchanged']]);
+  const d = (await loadBuiltin('sites'))!;
+  const t = d.slides.find((x) => x.table?.of.length)!;
+  const ref = /<tr class="ref">([\s\S]*?)<\/tr>/.exec(summaryTableHTML(d, [t], () => one, 1, () => one))?.[1] ?? '';
+  const nums = [...ref.matchAll(/<span class="n">([^<]*)<\/span>/g)].map((m) => m[1]);
+  assert.ok(nums.includes('9') && !nums.includes('10'), `the reference row's portal vein is 9: ${nums.join(' ')}`);
+});
