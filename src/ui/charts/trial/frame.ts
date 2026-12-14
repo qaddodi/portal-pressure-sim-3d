@@ -2,6 +2,7 @@
 import type { ChartCtx } from '../Chart.tsx';
 import { measure } from '../measure.ts';
 import { look } from '../looks.ts';
+import { paperSize } from '../paper-ink.ts';
 import type { Frame, Shape } from '../scene.ts';
 import { trialLayout, pressureLayout, trialWords, TONE } from './model.ts';
 import { trialPaperLayout, paperWords } from './paper.ts';
@@ -39,7 +40,7 @@ function frameOf(L: TrialLayout, c: ChartCtx, label: string): Frame {
   }
   for (const s of L.texts) {
     const l = lk(s.look);
-    shapes.push({ k: 'text', x: s.x, y: s.y, s: s.t, size: l.size!, weight: l.weight, color: l.fill!, anchor: s.anchor, ls: l.ls });
+    shapes.push({ k: 'text', x: s.x, y: s.y, s: s.t, size: paperSize(l.size!, c.paper), weight: l.weight, color: l.fill!, anchor: s.anchor, ls: l.ls });
   }
   return { w: W, h: L.H, shapes, label };
 }

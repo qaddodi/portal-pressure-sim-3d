@@ -84,7 +84,8 @@ export function VitalsCard({ tool, fp = null }: { tool: Rec; fp?: Rec | null }) 
       return { ...c0, v: ease(c0.id, c0.v, c0.d), s: bp ? ease('map.s', c0.s, 0) : c0.s, dia: bp ? ease('map.d', c0.dia, 0) : c0.dia };
     });
     moving.current = mv;
-    const fr = vitalsFrame({ ids, cells, hold, rail, toHb: (m as { blood?: { hbSettled?: number } } | null)?.blood?.hbSettled, strip: strip(m as { hr?: number } | null, now) }, c.w, c.pal);
+    const toHb = (m as { blood?: { hbSettled?: number } } | null)?.blood?.hbSettled;
+    const fr = vitalsFrame({ ids, cells, hold, rail, toHb, strip: strip(m as { hr?: number } | null, now), paper: c.paper }, c.w, c.pal);
     label.current = vitalsLabel(cells);
     return fr;
   };

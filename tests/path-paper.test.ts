@@ -38,7 +38,9 @@ test('every algorithm prints its whole chart, never the small map, its smallest 
     assert.ok(f.cite && !/Fig\. \d/.test(all), `${of}: the source goes to the block's source line (${f.cite})`);
     // (a word the screen's narrow stage column hyphenates ("decompensa-" and "tion") prints whole in the paper's table rows)
     const said = (t: string): boolean => all.includes(t) || (t.endsWith('-') && all.includes(t.slice(0, -1)));
-    for (const s of big.shapes) if (s.k === 'text' && !f.cite.includes((s as { s: string }).s)) assert.ok(said((s as { s: string }).s), `${of}: "${(s as { s: string }).s}" prints`);
+    // (the screen's chips line is the one thing that stays off the paper: tests/notes-path-no-chips.test.ts)
+    const chipsBottom = L.chipsH;
+    for (const s of big.shapes) if (s.k === 'text' && (s as { y: number }).y > chipsBottom && !f.cite.includes((s as { s: string }).s)) assert.ok(said((s as { s: string }).s), `${of}: "${(s as { s: string }).s}" prints`);
   }
 });
 
