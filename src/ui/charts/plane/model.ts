@@ -15,6 +15,7 @@ import { TILE } from '../tiles.generated.ts';
 import { fmt, unitAfter } from '../fmt.ts';
 import { ctxLine, ctxOfFp, ctxShort } from '../stiff/context.ts';
 import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
+import { factValue } from '../../../clinical/facts.ts';
 
 export type Box = [number, number, number, number];
 export type Fp = Readonly<Record<string, number | null | undefined>>;
@@ -46,7 +47,20 @@ for (const pl of Object.values(PLANES)) { const y = pl.lineNames?.y; if (y) for 
 if (FLOW_PPG && !FLOW_PPG.source?.includes(CSPH_NOTE)) FLOW_PPG.source = `${FLOW_PPG.source ?? ''} ${CSPH_NOTE}`.trim();
 export const planeOf = planeOf0 as (p: PlaneSpec | null | undefined) => PlaneDef | null;
 export const fitPlane = fitPlane0 as (pl: PlaneDef, points: readonly { f?: Fp | null; from?: Fp | null }[]) => PlaneDef;
-export const zoneOf = zoneOf0 as (pl: PlaneDef, f: Fp) => Zone | null;
+/** A case the LSM rule-in does not cover (Baveno VIII 1.16b; owner's ruling H4, 14 Dec 2026, "Mark it indeterminate"): on the stiffness plane, a case at a BMI of 30 or more whose LSM alone puts
+ *  it in the CSPH zone. The BMI is no model reading: the slide gives it (`tool.patient.bmi`) and the card lays it on the case's fingerprint as `bmi` (withPatient). */
+export const ruleInNotForBmi = (pl: PlaneDef, f: Fp, z: Zone | null): boolean =>
+  isStiffPlane(pl) && Number(f.bmi) >= factValue('lsm.rulein.bmi') && !!z?.when?.some(([k, op]) => k === pl.x.key && (op === '>=' || op === '>'));
+/** The zone a reading falls in (2D zoneOf), but a case the rule-in does not cover is in the zone with no rule of its own, the indeterminate one (stiffness case 4 printed as CSPH at a BMI of 36). */
+export const zoneOf = (pl: PlaneDef, f: Fp): Zone | null => {
+  const z = (zoneOf0 as (pl: PlaneDef, f: Fp) => Zone | null)(pl, f);
+  return ruleInNotForBmi(pl, f, z) ? pl.zones.find((x) => !x.when) ?? z : z;
+};
+/** The case's fingerprint with what the slide says of the patient that the model does not hold (the BMI). */
+export const withPatient = <T extends Fp | null | undefined>(fp: T, patient: unknown): T => {
+  const bmi = (patient as { bmi?: unknown } | null | undefined)?.bmi;
+  return fp && typeof bmi === 'number' ? ({ ...fp, bmi } as T) : fp;
+};
 export const readKeys = readKeys0 as (pl: PlaneDef) => string[];
 export const shownReading = shownReading0 as (pl: PlaneDef, f: Fp) => Record<string, number>;
 export const hasAxes = hasAxes0 as (pl: PlaneDef) => boolean;
@@ -75,8 +89,10 @@ export function planeReading(pl: PlaneDef, fp: Fp | null | undefined, ctx: strin
   }
   if (!fp || !Number.isFinite(fp[pl.x.key]) || !Number.isFinite(fp[pl.y.key])) return '';
   // (The zone of the numbers printed beside it, as the tiles print them: "25.0 kPa" never reads "Indeterminate".)
-  const f = shownReading(pl, fp), z = zoneOf(pl, f), u = (k: string) => unitAfter(unitOf(k));
-  const tail = ctx ? ` · ${ctxShort(ctx)}` : pl.zoneNote ? ` · ${pl.zoneNote}` : z ? ` · ${z.t}` : '';
+  const f = shownReading(pl, fp), z = zoneOf(pl, { ...f, bmi: fp.bmi }), u = (k: string) => unitAfter(unitOf(k));
+  // (a case the rule-in does not cover says why it is indeterminate: its BMI)
+  const why = z && ruleInNotForBmi(pl, { ...f, bmi: fp.bmi }, (zoneOf0 as (pl: PlaneDef, f: Fp) => Zone | null)(pl, f)) ? `, BMI ${fp.bmi}` : '';
+  const tail = ctx ? ` · ${ctxShort(ctx)}` : pl.zoneNote ? ` · ${pl.zoneNote}` : z ? ` · ${z.t}${why}` : '';
   return `${word(pl.x)} ${valOf(pl.x.key, f[pl.x.key])}${u(pl.x.key)} · ${word(pl.y)} ${valOf(pl.y.key, f[pl.y.key])}${u(pl.y.key)}${tail}`;
 }
 /** The stiffness and platelets plane (any plane whose axes are the liver stiffness and the platelets): the one that is read against Baveno VIII's rules, so the one where their context matters. */

@@ -11,6 +11,7 @@ import { viewAt, cathPlace, microAhead } from './presenter-machine.ts';
 import { makeCathClock, aimCath, stepCath, poseAt, cathScript, rankOf, ARRIVE_MS, readTaken, type CathPose } from './cath-clock.ts';
 import { cameraAsk } from './camera-ask.ts';
 import { chaseRoomScale, hvpgChase, type ChasePose } from '../../scene/camera/chase.ts';
+import { airSize } from '../../scene/camera/notes-frame.ts';
 import type { Shot, ShotName } from '../../scene/camera/shots.ts';
 import { DEFAULT_LENS, type LensId } from '../../scene/lenses/model.ts';
 import type { CathState } from '../../decks/schema.ts';
@@ -44,7 +45,12 @@ export function linkScene(): () => void {
   const driveChase = (room?: { w: number; h: number }) => {
     const p = chasing ? hvpgChase(pose.advance, chase) : null;
     // (fitted to the room the cards leave, as the approved phone picture is: Q3, 3 Dec; or to the room a dock glide is going to)
-    if (p) { const st = useUi.getState(); chaseRoom = room ?? st.boxes.free; p.dist *= chaseRoomScale(chaseRoom, st.vp.h); }
+    if (p) {
+      const st = useUi.getState();
+      chaseRoom = room ?? st.boxes.free;
+      // (airSize: on the printed notes the tip and the vein ahead keep the fade's width of air, camera/notes-frame.ts)
+      p.dist *= chaseRoomScale(airSize(chaseRoom), st.vp.h);
+    }
     if (p) { sceneApi.setChase(p); chaseWas = true; } else if (chaseWas) { sceneApi.setChase(null); chaseWas = false; }
   };
   // the lens (2D start() sets pressure; each slide sets its own with slideLens; a stop returns to pressure): a slide that says none, and the title, stand on pressure, never on the last slide's

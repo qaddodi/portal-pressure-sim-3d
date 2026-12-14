@@ -431,7 +431,10 @@ const STIFFNESS_DATA: CopiedDeck = {
    ],
    "tool": {
     "kind": "plane",
-    "plane": "csph"
+    "plane": "csph",
+    "patient": {
+     "bmi": 36
+    }
    },
    "data": "tiles",
    "tiles": [
@@ -447,7 +450,8 @@ const STIFFNESS_DATA: CopiedDeck = {
    "kicker": "Case 4",
    "site": "sin",
    "title": "Case 4: MASH, diabetes and obesity",
-   "line": "LSM is {lsm}, but the {fact:stiffness.cutoff-25-kpa} rule needs a BMI <30. At a BMI of 36, ANTICIPATE-NASH, which includes the BMI, or an SSM {fact:ssm.rulein} ({ssm}) decides.",
+   "line": "LSM is {lsm}, but the {fact:stiffness.cutoff-25-kpa} rule needs a BMI <30, so at a BMI of 36 his LSM leaves him indeterminate. " +
+     "ANTICIPATE-NASH, which includes the BMI, or an SSM {fact:ssm.rulein} ({ssm}) decides.",
    "notes": "Besides MASLD with a BMI <30, the rule-in covers viral and alcohol-associated cirrhosis. The model Baveno VIII uses here is ANTICIPATE-NASH, built on LSM, platelet count and BMI. The LSM is nearly as high as in case 2, so check the etiology and BMI before applying the zones. The BMI limit applies to LSM only: with the 100 Hz probe the SSM rule-in holds at any BMI (1.16c), so his SSM by itself establishes CSPH. If either test establishes CSPH, carvedilol is started, as in case 2. (Baveno VIII 1.14, 1.16.)",
    "ask": [
     "Why does an LSM {fact:lsm.rulein} rule CSPH in for case 2 but not for case 4?",
