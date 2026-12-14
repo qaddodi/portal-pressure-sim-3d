@@ -11,6 +11,7 @@ import { hbAfter } from '../../../engine/hales/portal/hb-refill.js';
 import { VITALS, vitalReading } from '../../tests/copied/vital-read.copied.js';
 import type { Rgba } from '../colour.ts';
 import { fmt } from '../fmt.ts';
+import { meanOf } from '../mean.ts';
 import { measure } from '../measure.ts';
 import type { Palette } from '../palette.ts';
 import type { Frame, Shape } from '../scene.ts';
@@ -101,7 +102,7 @@ export function vitalsLayout(w: number, cells: readonly Pick<Cell, 'id' | 'u' | 
 /** The words of the pressure: systolic/diastolic with the mean beside, or the number alone. */
 export const printed = (c: Cell): { main: string; mean: string } => {
   if (!Number.isFinite(c.v)) return { main: '—', mean: '' };
-  if (c.id === 'map' && Number.isFinite(c.s) && Number.isFinite(c.dia)) return { main: `${fmt(c.s, 0)}/${fmt(c.dia, 0)}`, mean: `(${fmt(c.v, 0)})` };
+  if (c.id === 'map' && Number.isFinite(c.s) && Number.isFinite(c.dia)) return { main: `${fmt(c.s, 0)}/${fmt(c.dia, 0)}`, mean: `(${meanOf(c.s, c.dia, c.v)})` };
   return { main: fmt(c.v, c.d), mean: '' };
 };
 

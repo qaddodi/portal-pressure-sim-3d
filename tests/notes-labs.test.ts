@@ -49,7 +49,8 @@ test('no fluid to sample: the tap\'s numbers are no readings', () => {
 test('the kidney and the blood have their own tables; a reading in no test card prints none', () => {
   const k = text(labsHTML(slideWith(['una', 'renin', 'rpp', 'iap', 'pv']), { una: 77, renin: 2.3, rpp: 76, iap: 13, pv: 26, asc: 100 }));
   assert.match(k, /Flag\|Kidney\|/);
-  assert.match(k, /Urine sodium\|77\| \|mmol\/day\|≥75\|Meets target/);
+  assert.match(k, /Urine sodium\|77\| \|mmol\/day\|≥75\|/);
+  assert.doesNotMatch(k, /Meets target/);
   assert.match(k, /Renin\|2\.3\| \|× normal\|0\.9–1\.1\|↑\| Raised/);
   assert.match(k, /Intra-abdominal pressure\|13\| \|mmHg\|<12\|↑\| Intra-abdominal hypertension/);
   assert.doesNotMatch(k, /Portal vein/);

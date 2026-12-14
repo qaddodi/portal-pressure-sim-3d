@@ -19,3 +19,15 @@ export function sameQuestion(a: string, b: string): boolean {
   // (a long question reworded: nine in ten of the shorter's words stand in the other, and the two are of one length, as Tipping's antibiotic question, asked on its slide and again in the check)
   return small.size >= 9 && large.size <= small.size * 1.5 && [...small].filter((w) => large.has(w)).length >= small.size * 0.9;
 }
+
+/** True when two questions with their answers ask the same thing: the questions do (above), or the answers do, four content words or more with four in five of the shorter's in the other
+ *  ("Which veins form the portal vein?" and "What joins to make the portal vein?" are answered by the same two names: Circulation, Sites, every talk, 14 Dec). */
+export function sameAsk(a: readonly [string, string], b: readonly [string, string]): boolean {
+  if (sameQuestion(a[0], b[0])) return true;
+  const x = contentWords(a[1]), y = contentWords(b[1]), [small, large] = x.size <= y.size ? [x, y] : [y, x];
+  if (small.size < 4 || large.size > small.size * 1.6) return false;
+  // (two different patients can end in one answer, "presinusoidal": the questions must also share two in five of their words)
+  const qa = contentWords(a[0]), qb = contentWords(b[0]), qs = qa.size <= qb.size ? qa : qb, ql = qa.size <= qb.size ? qb : qa;
+  if ([...qs].filter((w) => ql.has(w)).length < qs.size * 0.4) return false;
+  return [...small].filter((w) => large.has(w)).length >= small.size * 0.8;
+}

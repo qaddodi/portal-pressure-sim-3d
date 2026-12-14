@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { handoutHTML, lineText, splitSources, blocksOf, minuteAt, CSS, eqHTML, sheetFit, screenWidth } from '../src/ui/deck/handout.ts';
 import { sheetBox } from '../src/ui/deck/notes-pages.ts';
-import { sameQuestion } from '../src/ui/deck/same-question.ts';
+import { sameAsk, sameQuestion } from '../src/ui/deck/same-question.ts';
 import type { EqPart } from '../src/decks/schema.ts';
 import { SPLIT_PAGES } from '../src/decks/overlay.ts';
 import { userDeck } from '../src/ui/deck/user-deck.ts';
@@ -34,10 +34,11 @@ test('every talk prints one block per slide the author wrote: a slide cut into s
     for (const b of blocks) {
       // (the question as the notes print it: its textbook wording, decks/say/textbook.ts)
       const q = b.parts[0]!.ask?.[0] && textbook(b.parts[0]!.ask[0]);
+      const twinAsk = b.parts[0]!.ask && [...d.checks, ...blocks.flatMap((x) => (x === b ? [] : x.parts.flatMap((p) => (p.ask ? [p.ask] : []))))].some((c) => sameAsk([textbook(c[0]), textbook(c[1])], [q!, textbook(b.parts[0]!.ask![1])]));
       const e = (t: string) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       // (or the notes ask the same question once, in another wording: the quick check's, handout.ts later)
       const printed = [...html.matchAll(/<p class="q">([^<]*)<\/p>/g)].map((m) => m[1]!);
-      if (q) assert.ok(count(html, `<p class="q">${e(q)}</p>`) >= 1 || printed.some((p) => sameQuestion(p, e(q))), `${d.id}/${b.parts[0]!.id}: its question prints`);
+      if (q) assert.ok(count(html, `<p class="q">${e(q)}</p>`) >= 1 || printed.some((p) => sameQuestion(p, e(q))) || !!twinAsk, `${d.id}/${b.parts[0]!.id}: its question prints`);
     }
     // (no slide's note prints twice: the cut slides' copies were the doubled notes of the old page)
     const says = [...html.matchAll(/<div class="say">([\s\S]*?)<\/div>/g)].map((m) => m[1]);

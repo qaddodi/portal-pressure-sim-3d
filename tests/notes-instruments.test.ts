@@ -179,10 +179,12 @@ test('no monitor of any talk prints its card\'s head line, and each prints its u
   const bad: string[] = [];
   let n = 0;
   for (const id of ids) {
+    const d = await reg.loadBuiltin(id);
+    if (!d) continue;
     const kinds = new Map<string, string>();
     ((copiedOf(id)?.slides ?? []) as { id: string; tool?: { kind?: string } }[]).forEach((c) => { if (c.tool?.kind === 'hvpg' || c.tool?.kind === 'reading') kinds.set(c.id, c.tool.kind); });
     if (!kinds.size) continue;
-    const d = await reg.loadBuiltin(id), charts: Map<string, string[]> = await nc.deckCharts(d);
+    const charts: Map<string, string[]> = await nc.deckCharts(d);
     for (const [sid, pics] of charts) {
       if (!kinds.has(sid.split('#')[0]!)) continue;
       for (const svg of pics) {

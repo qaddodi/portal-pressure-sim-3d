@@ -4,18 +4,16 @@
 //   {>=10 mmHg}  a cut-off, its sign kept                         {2 to 3 mg/24 h}  a typed number (a rule, not the patient)      {#2}  a figure's step marker
 import { TILE } from '../charts/tiles.generated.ts';
 import { fmt, NOT_SHOWN, plateletReading, unitAfter } from '../charts/fmt.ts';
-import { bedsideMean } from '../../engine/hales/portal/bedside-mean.js';
+import { meanOf } from '../charts/mean.ts';
 import { varixFloorRunning } from '../cuts.ts';
 import { VALUE_PENDING } from '../../engine/hales/portal/pressure-cuts.js';
 import { readingGoneWord, readingGone, hvpgNotMeasurable, NOT_MEASURABLE } from '../../engine/hv-flag.ts';
 
+export { meanOf };
 export type Fp = Readonly<Record<string, number | boolean | null | undefined | number[]>>;
 export { VALUE_PENDING };
 
 /** A reading as 2D prints it in words (callout-math.js valueText): to its tile's decimals, with its unit; a whole number when asked; "…" while unknown. */
-/** The mean as the blood pressure prints it in its brackets (from the printed systolic and diastolic), else the model's MAP: one number for "MAP" in words and the bracket beside it. */
-const meanOf = (sbp: number, dbp: number, map: number): number =>
-  (Number.isFinite(sbp) && Number.isFinite(dbp) ? bedsideMean(Math.round(sbp), Math.round(dbp)) : Math.round(map));
 const bp = (sbp: number, dbp: number, map: number) => {
   const r = (v: number) => String(Math.round(v));
   if (!Number.isFinite(map)) return NOT_SHOWN;
@@ -26,11 +24,12 @@ export const meanPart = (bpText: string): string => { const m = /\((\d+)\)/.exec
 /** Where a reading is printed: in a tile or a table cell ('tile'), where a word may stand in for the number ("Use the PSG", "Not measurable"), or inside a sentence ('prose': a slide's line,
  *  its notes, the Presenter view, the handout, the lecture export), where a tile's word breaks the sentence ("The HVPG falls to Use the PSG", review 3 Dec L-01). */
 export type Place = 'tile' | 'prose' | 'paper';
-/** The pressures read at one place in the circuit (a station), as against a gradient between two (HVPG, PPG, EUS-PPG, across a stent). On paper ('paper': the printed notes, as words
- *  in a sentence) a station prints whole, as the charts print it, and a gradient keeps its decimal (owner, 14 Dec 2026, his pick on the card "Should printed station pressures always be
- *  whole numbers?": "Whole numbers for stations"; Sites 7 said "the right atrium is 3.5 mmHg" over a chart that read 3). The app is unchanged. */
-export const STATION_KEYS: ReadonlySet<string> = new Set(['pv', 'sin', 'whvp', 'fhvp', 'ivc', 'ra']);
-/** A station's reading or its change, written whole for paper: every decimal number in the text rounded ("8.3" -> "8", "+17.0 vs healthy" -> "+17 vs healthy"); a change that rounds to
+/** The pressures read at one place in the circuit (a station), as against a gradient between two (HVPG, PPG, EUS-PPG, across a stent). On paper ('paper': the printed notes) every
+ *  pressure and every gradient prints whole, as the charts print a station (owner, 14 Dec 2026: "Whole numbers for stations", then "Round gradients whole too"; Sites 7 said
+ *  "the right atrium is 3.5 mmHg" over a chart that read 3). The app is unchanged. */
+/** Whether a reading prints whole on paper: every reading in mmHg, a station or a gradient. The one rule for the notes' words, tables, readouts and keys. */
+export const paperWholeKey = (key: string): boolean => TILE[key]?.u === 'mmHg';
+/** A pressure's reading or its change, written whole for paper: every decimal number in the text rounded ("8.3" -> "8", "+17.0 vs healthy" -> "+17 vs healthy"); a change that rounds to
  *  nothing loses its sign. */
 export const paperWhole = (text: string): string => text.replace(/([+−-]?)(\d+\.\d+)/g, (_, sign: string, num: string) => {
   const r = Math.round(Number(num));
@@ -47,13 +46,13 @@ export function valueText(key: string, fp: Fp | null | undefined, whole = false,
   // (the HVPG of a patient whose hepatic vein is blocked is no number: ui/cuts.ts, "Not measurable")
   // (or beside a stent: no HVPG is read, the PSG is, F-17: hv-flag.ts)
   const gone = place === 'tile' ? readingGoneWord(key, fp) : proseGoneWord(key, fp);
-  if (place === 'paper' && STATION_KEYS.has(key)) whole = true;
+  if (place === 'paper' && paperWholeKey(key)) whole = true;
   if (gone) return gone;
   if (!T || typeof v !== 'number' || !Number.isFinite(v)) return VALUE_PENDING;
   const floor = varixFloorRunning(key, v);
   if (floor) return floor;
   if (key === 'plt') return plateletReading(v);
-  if (key === 'map' && mean) return `${Math.round(meanOf(fp!.sbp as number, fp!.dbp as number, v))} ${T.u}`;
+  if (key === 'map' && mean) return `${meanOf(fp!.sbp as number, fp!.dbp as number, v)} ${T.u}`;
   if (key === 'map') return `${bp(fp!.sbp as number, fp!.dbp as number, v)} ${T.u}`;
   return `${fmt(v * (T.x ?? 1), whole ? 0 : T.d ?? 1)}${unitAfter(T.u)}`;
 }

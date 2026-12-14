@@ -123,6 +123,8 @@ export interface LegendIn {
   /** the artery the picture shows beside a scale key that names it (svg root `data-artery`, group.ts readArtery; handout.ts passes it only for a scale key): the sentence ends saying
    *  it keeps its own red */
   artery?: ArteryShown | null;
+  /** the organ the slide's probe is on, when it is not the liver (the slide's own term: `scene.terms`): the stiffness slides of the spleen say the spleen */
+  organ?: string | null;
   /** the slide's camera frames a part of the body (isCloseShot of `scene.shot`): the sentence says so */
   close?: boolean;
 }
@@ -143,7 +145,7 @@ export function legendOf(i: LegendIn): Legend {
   else if (v === VIEW.body && i.close) v = { title: v.title, seen: 'A close view of the portal veins, seen from the front' };
   // (a slide that measures stiffness draws the probe and its shear wave: the legend says that, not the portal veins in the abdomen; audit item 6d, 14 Dec 2026)
   if (v === VIEW.body && i.tool === 'fibroscan')
-    v = { title: 'Transient elastography', seen: 'The FibroScan probe over the liver and the shear wave it sends in, seen from the front' };
+    v = { title: 'Transient elastography', seen: `The FibroScan probe over the ${i.organ === 'spleen' ? 'spleen' : 'liver'} and the shear wave it sends in, seen from the front` };
   // (a lens that colours by categories, not a measure ("system", "origin"), has no measure for the title to name: the sentence says what its colours are)
   const measure = k && !k.swatches ? k.name.toLowerCase().replace(/, not ammonia$/, '') : '';
   const title = measure ? `${v.title}, ${measure}` : v.title;

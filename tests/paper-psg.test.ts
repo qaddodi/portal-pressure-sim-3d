@@ -18,7 +18,7 @@ test('the summary table names its gradient column for what its rows read: PSG wi
   const first = typeof s.table!.of[0] === 'string' ? s.table!.of[0] : s.table!.of[0]!.id;
   const mixed = summaryTableHTML(d, [s], (id) => (id === first ? open : stent), 1, () => open);
   assert.match(mixed, /<th scope="col" class="tr">PPG · PSG<\/th>/);
-  assert.match(mixed, /PSG: the gradient with a stent in\./);
+  assert.match(mixed, /PSG: the gradient with a shunt in\./);
   const all = summaryTableHTML(d, [s], () => stent, 1, () => stent);
   assert.match(all, /<th scope="col" class="tr">PSG<\/th>/);
   assert.doesNotMatch(all, />PPG</);

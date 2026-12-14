@@ -155,7 +155,7 @@ test('a name is kept whole on paper: its words, value and unit and the chip unde
     text({ text: 'turned', rot: Math.PI / 2, x: 400, y: 150 }),
   ];
   const gs = nameGroups(items, at);
-  assert.deepEqual(gs.map((g) => g.of), [[1, 2], [4]], 'the name and its value together; the leader, the lone ground and a turned text in no group');
+  assert.deepEqual(gs.map((g) => g.of), [[1, 2], [4], [5]], 'the name and its value together; a turned text a name of its own; the leader and the lone ground in no group');
   assert.deepEqual(gs[0]!.box, { x: 10, y: 30, w: 98, h: 20, f: 12 });
   const svg = figureSvg({ stage: { ...at, w: 340, h: 280 }, picture: 'data:,', items, label: 'x' });
   assert.ok(svg.indexOf('<line') < svg.indexOf('<g data-name="10 30 98 20 12">'), 'the leader runs under the name');

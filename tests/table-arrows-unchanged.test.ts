@@ -19,7 +19,7 @@ const decks = await Promise.all(UI.decks.map(async ({ id }) => (await loadBuilti
 const tables = decks.flatMap((d) => d.slides.filter((s: Slide) => s.table).map((s: Slide) => ({ d, s, name: `${d.id}/${s.id}` })));
 
 test('a gradient or liver flow under 10% of its baseline is level, 10% or more keeps its arrow; the other columns keep the 2D steps', () => {
-  assert.deepEqual(UNCHANGED_UNDER, { hvpg: 0.1, ppg: 0.1, liver: 0.1 });
+  assert.equal(UNCHANGED_UNDER, 0.1, 'one band for every column (14 Dec, review F1)');
   // (liver blood flow, his pick 4 Dec, Landmark trials summary: a covered TIPS moved it 71 to 71 in one row and 65 to 70 in the next, and only the second wore a green arrow)
   assert.equal(dirAgainst('liver', { liver: 69.8 }, { liver: 64.6 }), 0, '8% is level');
   assert.equal(dirAgainst('liver', { liver: 70.6 }, { liver: 71 }), 0);
@@ -31,7 +31,8 @@ test('a gradient or liver flow under 10% of its baseline is level, 10% or more k
   assert.equal(dirAgainst('hvpg', { hvpg: 18.1 }, { hvpg: 16.4 }), 1, '10.4% up is a rise');
   assert.equal(dirAgainst('hvpg', { hvpg: 8 }, { hvpg: 16.4 }), -2, 'a halving keeps its double arrow');
   assert.equal(dirAgainst('hvpg', { hvpg: 1 }, { hvpg: 0 }), 2, 'from nothing every change shows');
-  assert.equal(dirAgainst('hr', { hr: 74 }, { hr: 70 }), 1, 'a heart rate keeps the 2D step (2 per min)');
+  assert.equal(dirAgainst('hr', { hr: 74 }, { hr: 70 }), 0, 'a heart rate 6% off is level too (one band for every column)');
+  assert.equal(dirAgainst('hr', { hr: 80 }, { hr: 70 }), 1, 'and 14% keeps its arrow');
 });
 
 /** The row a row's arrows are against, as the model finds it. */
@@ -50,10 +51,10 @@ test('every table in every deck: a HVPG or PPG cell is level exactly when it mov
       if (r.ref) return;
       const base = baseOf(rows, n);
       r.cells.forEach((c) => {
-        if (c.kind !== 'dir' || !(c.k in UNCHANGED_UNDER) || !rows[n]!.f || !base?.f) return;
+        if (c.kind !== 'dir' || !rows[n]!.f || !base?.f) return;
         const a = atShown(c.k, fpv(c.k, rows[n]!.f)), b = atShown(c.k, fpv(c.k, base.f));
         if (a == null || b == null || (c.k === 'hvpg' && Number.isFinite(rows[n]!.f!.tipsFlow))) return;
-        const under = Math.abs(a - b) < UNCHANGED_UNDER[c.k]! * Math.max(Math.abs(b), 1e-6);
+        const under = Math.abs(a - b) < UNCHANGED_UNDER * Math.max(Math.abs(b), 1e-6);
         seen++;
         if (under) { assert.equal(c.arrow, 0, `${name} "${r.title}" ${c.k}: ${b} to ${a} is under 10%, so it is level`); level++; }
         else if (Math.abs(a - b) >= STEP_REL[c.k as 'hvpg']) assert.notEqual(c.arrow, 0, `${name} "${r.title}" ${c.k}: ${b} to ${a} is 10% or more (and past the 2D app's own half-mmHg step), so it keeps its arrow`);
@@ -76,7 +77,7 @@ test('07.11: the EVL row, 10 months on EVL alone, is level against the bleed, no
   const hv = m.rows.map((r) => r.cells.find((c) => c.k === 'hvpg')!);
   assert.equal(hv[0]!.kind, 'ref', 'the bleed is the reference row');
   const moved = Math.abs(a - b) / b;
-  assert.ok(moved < UNCHANGED_UNDER.hvpg!, `EVL alone leaves the portal pressure where it was, yet the model reads ${b} to ${a} mmHg (${(moved * 100).toFixed(1)}%)`);
+  assert.ok(moved < UNCHANGED_UNDER, `EVL alone leaves the portal pressure where it was, yet the model reads ${b} to ${a} mmHg (${(moved * 100).toFixed(1)}%)`);
   assert.equal(hv[at]!.arrow, 0);
   assert.equal(hv[at]!.eff, null, 'no green "better" on a drift');
 });
@@ -126,10 +127,10 @@ test('the legend still reads right with arrows only: the arrow key is as it was,
 
 test('every table\'s legend names its baseline and, where a gradient is shown, the 10% rule', () => {
   for (const { d, s, name } of tables) {
-    const rows = pendingRows(d, s), m = tableModel(s.table!, rows), gradient = (s.table!.cols ?? ['pv', 'hvpg', 'ppg']).some((k) => k in UNCHANGED_UNDER);
+    const rows = pendingRows(d, s), m = tableModel(s.table!, rows), gradient = true;
     if (m.rel) {
       assert.match(m.legend, / (than|from) \S/, `${name}: names what the arrows are against`);
-      if (gradient && /• unchanged/.test(m.legend)) assert.match(m.legend, /unchanged( from [^;.]+)? \(a (pressure|liver flow|pressure or flow) within 10%\)/, `${name}: says what level means`);
+      if (gradient && /• unchanged/.test(m.legend)) assert.match(m.legend, /unchanged( from [^;.]+)? \(a change under 10%, or too small to read\)/, `${name}: says what level means`);
     } else assert.match(m.legend, /above normal|below|past the red cut-off|within normal/, `${name}: the marks it prints are against normal`);
   }
 });

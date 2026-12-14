@@ -9,7 +9,7 @@ import { textbookDeck } from '../src/decks/say/textbook.ts';
 import { plainText } from '../src/ui/text/tokens.ts';
 import { curlyQuotes } from '../src/ui/deck/notes-quotes.ts';
 import { handoutHTML, LEARNER } from '../src/ui/deck/handout.ts';
-import { sameQuestion } from '../src/ui/deck/same-question.ts';
+import { sameAsk, sameQuestion } from '../src/ui/deck/same-question.ts';
 import { notesOf, doOf, NOTE_WORDS } from '../src/ui/deck/notes-model.ts';
 import { viewsOf } from '../src/ui/deck/presenter-views.ts';
 import { ASKED } from '../src/decks/say/asked.ts';
@@ -56,12 +56,12 @@ test('the notes ask the picked questions under their slides and gather every oth
     const later = full.slice(full.indexOf('<section class="check later">'));
     assert.ok(full.includes(`<h2>${LEARNER.later}</h2>`), d.id);
     // (a question kept for the end is left out of "More questions" when the quick check asks the same, or one before it does: each question is asked once, handout.ts later)
-    const seen = d.checks.map(([c]) => c);
-    for (const b of blocks) for (const [q] of b.asks) {
+    const inline = blocks.filter((x) => x.asked).flatMap((x) => x.asks), seen: (readonly [string, string])[] = [...inline, ...d.checks.filter((c) => !inline.some((i) => sameQuestion(i[0], c[0])))];
+    for (const b of blocks) for (const [q, ans] of b.asks) {
       // (as the paper sets it: curly quotes, notes-quotes.ts)
       const asked = curlyQuotes(`<p class="q">${esc(q)}</p>`);
-      const twin = !b.asked && seen.some((c) => sameQuestion(c, q));
-      if (!b.asked && !twin) seen.push(q);
+      const twin = !b.asked && seen.some((c) => sameAsk(c, [q, ans]));
+      if (!b.asked && !twin) seen.push([q, ans]);
       assert.equal(count(full, asked), twin ? 0 : 1, `${d.id}/${b.parts[0]!.id}: its question prints once${twin ? ' (not: the quick check asks it)' : ''}`);
       assert.equal(later.includes(asked), !b.asked && !twin, `${d.id}/${b.parts[0]!.id}: ${b.asked ? 'asked under its slide' : 'kept for after the talk'}`);
     }
