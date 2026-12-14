@@ -40,7 +40,7 @@ import { readMetric } from '../layout-snap.ts';
 import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
 import { ownFigure } from './figures/states.ts';
-import { withoutBlankFigures } from './figures/fit.ts';
+import { withoutBlankFigures, withoutFlatReadings } from './figures/fit.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
 import { SWATCH_WORDS, legendOf, namesOf } from './figures/legend.ts';
 import type { LensId } from '../../scene/lenses/model.ts';
@@ -745,7 +745,7 @@ const outlineItem = (name: string, i: number, at: number | null): string => `<li
  *  (notes-charts.ts deckCharts); figures: each figure block's picture as SVG, by its first slide id (deck/figures, drawn on this device when Print notes was pressed). */
 export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>, lines?: ReadonlyMap<string, string>): string {
   // (a figure that says nothing to its text stays off the paper: figures/fit.ts)
-  figures = withoutBlankFigures(talk, figures);
+  figures = withoutFlatReadings(withoutBlankFigures(talk, figures));
   // (the notes read as a textbook: the talk's words that point at the app print in their textbook form, decks/say/textbook.ts; the slides and the Presenter view keep their own)
   const d = textbookDeck(talk);
   // (the cover says what the lecture is, as a textbook's chapter opening would: its level and length, never the app's words for it, "Your script", "16 slides": owner 14 Dec 2026)
