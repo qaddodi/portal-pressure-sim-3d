@@ -1098,11 +1098,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
    *  14 Dec pm): words only, never a figure or a table; past a group's picture, the next block's words while the part of the talk goes on; past the talk's wide table, its review questions. */
   const ahead = (u: Unit, w: Unit): boolean => !u.story && !u.band && !wideOf(u) && wordsOnly(u.el)
     && (wideOf(w) ? review(u) : !review(u) && partOf(u) === partOf(w));
-  /** A block's heading top (its small line, title and key line, then its figure) that runs ahead of a waiting picture: its heading here, its figure waiting behind the picture,
+  /** A block's heading top (its small line, title and key line, then its figure or group) that runs ahead of a waiting picture: its heading here, its figure waiting behind the picture,
    *  so figures still print in their order. Null when the top is not that, or no words of its block follow it to stand under the heading. */
   const headAhead = (u: Unit, next: Unit | undefined, w: Unit): { head: Unit; fig: Unit } | null => {
     const ks = kidsOf(u.el), f = ks.at(-1);
-    if (u.story || u.band || !u.el.matches('div.top') || ks.length < 2 || !f || !(f.matches('figure.fig') || f.matches('figure.pic')) || f.matches('figure.pic.wide')) return null;
+    if (u.story || !u.el.matches('div.top') || ks.length < 2 || !f || !(f.matches('figure.fig') || f.matches('figure.pic')) || f.matches('figure.pic.wide')) return null;
     if (!ks.slice(0, -1).every(headish) || !next || next.from !== u.from || !texty(next) || !ahead(next, w) || partOf(u) !== partOf(w)) return null;
     const shell = (kids: HTMLElement[], cont: boolean): HTMLElement => {
       const e = u.el.cloneNode(false) as HTMLElement;
@@ -1110,7 +1110,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       if (cont) e.classList.add('cont');
       return e;
     };
-    return { head: { ...u, el: shell(ks.slice(0, -1), classed(u.el, 'cont')), last: false }, fig: { ...u, el: shell([f], true), first: false, goesOn: true } };
+    // (a group's picture keeps its band: it is set across the sheet after the one it waits behind)
+    return { head: { ...u, el: shell(ks.slice(0, -1), classed(u.el, 'cont')), last: false, band: undefined }, fig: { ...u, el: shell([f], true), first: false, goesOn: true } };
   };
   /** A group's picture that waited for the next sheet, set under its block's words on this one, as large as the room left allows and down to where its names print at NAME_FLOOR_PT
    *  (design lead ruling A, 14 Dec pm: the 6.5 pt floor is the hard rule, the panels' least share gives way to it). */
@@ -1121,9 +1122,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false;
     /** the pictures of figure groups that wait for the head of the next sheet */
     const floated: Unit[] = [];
-    /** the waiting pictures already tried under their words on this sheet; the block whose words run ahead of them (the next block only, ruling A) */
-    const triedUnder = new Set<Unit>();
-    let aheadOf: HTMLElement | null = null;
+    /** the waiting pictures already tried under their words on this sheet; the blocks whose headings ran ahead of them */
+    const triedUnder = new Set<Unit>(), ranAhead = new Set<HTMLElement>();
     newSheet(q[0], close || endOnly(q));
     const queue = [...q];
     out: while (queue.length || held.length) {
@@ -1144,17 +1144,21 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // ahead of it, words only and within the part, its heading with them and its figure behind the picture; past the talk's wide table, the review questions do (ruling C))
       if (floated.length && blockOf(u) !== blockOf(floated[0]!)) {
         if (!triedUnder.has(floated[0]!)) { triedUnder.add(floated[0]!); if (underWords(floated[0]!, t)) { floated.shift(); continue; } }
-        if (aheadOf && aheadOf !== blockOf(u)) break;
-        aheadOf = blockOf(u);
+        // (a chart or figure of a block whose heading ran ahead waits behind the picture too, and the block's words go on)
+        if (ranAhead.has(blockOf(u)) && !u.story && !u.band && !wideOf(u) && floats(u)) { floated.push(queue.shift()!); continue; }
         if (!ahead(u, floated[0]!)) {
-          const sp = headAhead(u, queue[1], floated[0]!);
+          // (a block set as a plate runs ahead in its pieces: its heading and words here, its figure a column wide right after the waiting picture, so figures keep their order
+          // (design lead, 14 Dec pm). Blocks after it run on too, headings and words, until the columns are full; never past the part's end, never a chart or a table)
+          const pieces = u.story && !wideOf(floated[0]!) && partOf(u) === partOf(floated[0]!) ? u.fallback ?? [] : [u, ...queue.slice(1)];
+          const sp = pieces[0] ? headAhead(pieces[0], pieces[1], floated[0]!) : null;
           if (!sp) break;
-          after1 = queue[1]!;
+          after1 = pieces[1]!;
           const r = flow(sp.head, true);
           after1 = null;
           if (r !== 'ok') break;
-          queue.shift();
+          if (u.story) queue.splice(0, 1, ...pieces.slice(1)); else queue.shift();
           floated.push(sp.fig);
+          ranAhead.add(blockOf(sp.head));
           continue;
         }
       }

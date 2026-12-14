@@ -1106,36 +1106,42 @@ test('a group\'s picture that waits for the next sheet is first set under its wo
   }
 });
 
-test('a group\'s picture that cannot fit under its words heads the next sheet, and the next block\'s heading and words run ahead of it in the part, its chart behind the picture (ruling A)', () => {
-  for (const [name, box] of BOXES) for (const pre of [4, 14, 24, 34]) {
+test('a group\'s picture that cannot fit under its words heads the next sheet, and the headings and words after it run ahead in the part; figures, a plate\'s too, print after it (ruling A)', () => {
+  const nextWords = Array.from({ length: 60 }, (_, i) => `Next words ${i} say one thing.`).join(' ');
+  for (const [name, box] of BOXES) for (const plate of [false, true]) for (const pre of [4, 14, 24, 34]) {
     const d = new Doc(), page = roomOf(box), aspect = 0.6;
     d.lineChars = 60;
     d.figAtMm = page.w;
     d.figPx = ((page.w / aspect) * 96) / 25.4;
-    // (a tall group whose names need it nearly a page tall, then a block of the same part: its heading, its chart, its words)
-    const next = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'h2', '', 28), el(d, 'div', 'line-say', 56), el(d, 'figure', 'pic', 210)),
-      el(d, 'div', 'say', 0, para(d, Array.from({ length: 60 }, (_, i) => `Next words ${i} say one thing.`).join(' '))), el(d, 'p', 'src', 14));
+    // (a tall group whose names need it nearly a page tall, then a block of the same part: its heading, its chart, its words; or a block set as a plate)
+    let next: El;
+    if (plate) {
+      next = block(d, { fig: {}, say: 4 });
+      all(next).find((e) => e.tagName === 'h2')!.h = 28;
+      all(next).find((e) => e.matches('div.say'))!.children[0]!.text = nextWords;
+    } else {
+      next = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'h2', '', 28), el(d, 'div', 'line-say', 56), el(d, 'figure', 'pic', 210)),
+        el(d, 'div', 'say', 0, para(d, nextWords)), el(d, 'p', 'src', 14));
+    }
     const full = notes(d, [block(d, { say: pre }), groupBlock(d, aspect, 0.9 * page.w, 6), next, block(d, { say: 8 })]);
     paginate(d as unknown as Document, asEl(full), { box });
-    const sheets = sheetsOf(full), g = all(full).find((e) => e.matches('figure.fig') && e.classList.contains('group'))!;
+    const sheets = sheetsOf(full), es = all(full), g = es.find((e) => e.matches('figure.fig') && e.classList.contains('group'))!;
     const gi = sheets.findIndex((sh) => all(sh).includes(g)), hi = sheets.findIndex((sh) => all(sh).some((e) => e.tagName === 'h2' && e.h === 27));
     // (while the next block's words go on past the waiting picture, the sheet it waited from is full: none of its columns keeps room for a heading and three lines, or for four lines)
-    const nx = all(full).filter((e) => e.tagName === 'p' && /^Next words/.test(e.text));
-    const goesOn = nx.some((p) => all(full).indexOf(p) > all(full).indexOf(g)), headed = all(sheets[hi]!).some((e) => e.tagName === 'h2' && e.h === 28);
+    const nx = es.filter((e) => e.tagName === 'p' && /^Next words/.test(e.text));
+    const goesOn = nx.some((p) => es.indexOf(p) > es.indexOf(g)), headed = all(sheets[hi]!).some((e) => e.tagName === 'h2' && e.h === 28);
     if (gi > hi && goesOn) {
       for (const c of regionsOf(sheets[hi]!).at(-1)!.children) {
         const left = c.clientHeight - c.scrollHeight, room = headed ? 5 * LINE_PX : 28 + 56 + 4 * LINE_PX;
-        assert.ok(left < room, `${name}, ${pre}: ${Math.round(left)} px of a column left blank while the group's picture waits overleaf`);
+        assert.ok(left < room, `${name}, ${plate ? 'plate' : 'chart'}, ${pre}: ${Math.round(left)} px of a column left blank while the group's picture waits overleaf`);
       }
     }
-    assert.equal(nx.map((p) => p.text).join(' '), Array.from({ length: 60 }, (_, i) => `Next words ${i} say one thing.`).join(' '), `${name}, ${pre}: the next block's words print whole, once`);
-    // (figures print in their order: the group's picture before the next block's chart)
-    const order = all(full).filter((e) => e === g || (e.matches('figure.pic') && e.h === 210));
-    assert.equal(order[0], g, `${name}, ${pre}: the group's picture prints before the next block's chart`);
-    // (only the next block runs ahead: the block after it starts after the picture)
-    const last = all(full).find((e) => e.tagName === 'h2' && e.h === 26 && all(full).indexOf(e) > all(full).indexOf(all(full).find((x) => x.tagName === 'h2' && x.h === 28)!));
-    if (last) assert.ok(all(full).indexOf(last) > all(full).indexOf(g), `${name}, ${pre}: the block after the next prints ahead of the waiting picture`);
-    assert.equal(all(full).filter((e) => e.tagName === 'h2' && e.h === 28).length, 1, `${name}, ${pre}: the next block's heading prints once`);
-    assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
+    assert.equal(nx.map((p) => p.text).join(' '), nextWords, `${name}, ${plate ? 'plate' : 'chart'}, ${pre}: the next block's words print whole, once`);
+    // (figures print in their order: none of the blocks after the group prints a figure or a chart ahead of its picture)
+    const from = es.findIndex((e) => e.tagName === 'h2' && e.h === 27), at = es.indexOf(g);
+    const early = es.slice(from, at).filter((e) => e.matches('figure.fig') || e.matches('figure.pic'));
+    assert.deepEqual(early.map((e) => e.className), [], `${name}, ${plate ? 'plate' : 'chart'}, ${pre}: a figure printed ahead of the waiting group`);
+    assert.equal(es.filter((e) => e.tagName === 'h2' && e.h === 28).length, 1, `${name}, ${plate ? 'plate' : 'chart'}, ${pre}: the next block's heading prints once`);
+    assert.deepEqual(colsOver(full), [], `${name}, ${plate ? 'plate' : 'chart'}, ${pre}: every column holds what it has room for`);
   }
 });
