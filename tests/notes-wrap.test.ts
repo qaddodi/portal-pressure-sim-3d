@@ -1201,3 +1201,18 @@ test('every piece of a case prints once: what is left of a plate\'s block is lai
     }
   }
 });
+
+test('over a plate, no column holds a piece beside an empty one: the block after it goes on in the empty column instead (design lead A11, 14 Dec)', () => {
+  // (talks of short and long blocks, a figure's block after them, on Letter, A4 and the iPhone sheet: whatever is left over a plate is shared between both columns, or the plate waits)
+  const held = (c: El): number => c.children.reduce((a, k) => a + k.height, 0);
+  for (const [name, box] of BOXES) for (const a of [3, 7, 11, 15, 21]) for (const b of [2, 5, 9]) {
+    const d = new Doc();
+    const full = notes(d, [block(d, { say: a }), block(d, { say: b }), block(d, { fig: {}, say: 6 }), block(d, { say: a }), block(d, { fig: {}, say: 4 }), block(d, { say: 8 })]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    for (const [i, sh] of sheetsOf(full).entries()) for (const [j, r] of sh.children.entries()) {
+      if (r.className !== 'cols' || sh.children[j + 1]?.className !== 'band plate-band') continue;
+      const hs = r.children.map(held);
+      assert.ok(Math.min(...hs) > 0 || Math.max(...hs) <= LINE_PX + 1e-6, `${name}, blocks of ${a} and ${b}, page ${i + 1}: ${hs.map((h) => (h / LINE_PX).toFixed(1)).join(' and ')} lines over the plate`);
+    }
+  }
+});

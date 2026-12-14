@@ -802,6 +802,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
    *  (a unit that cannot be shared may stand beside the words after it). */
   const level = (): boolean => {
     const hs = colsIn(region).map(held1);
+    // (never one column holding something beside an empty one: a lone unit that cannot be shared over a band leaves a column of blank paper beside it (design lead A11, 14 Dec:
+    // "above a spanning block the two columns differ by at most one line"); the block after it goes on in the empty column instead, in a version that sets a block in the columns)
+    if (Math.min(...hs) <= 0.5 && Math.max(...hs) > BAND_MM + 0.5) return false;
     return Math.min(...hs) >= Math.max(...hs) / 3 || Math.max(...hs) - Math.min(...hs) <= LONE_MM;
   };
   /** The current region's columns balanced: the least height (to half a millimetre) at which what it holds still fits, so its columns end level. False (the region as it was) when it cannot be. */
