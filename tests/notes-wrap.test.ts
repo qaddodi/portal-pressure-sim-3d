@@ -635,5 +635,6 @@ test('over every talk, a block whose figure was drawn prints it where the plate 
     assert.ok(html.indexOf('<div class="say"><p class="lead">') === html.indexOf('<div class="say">'), `${d.id}: the first background the page prints`);
     blocks += asks.length;
   }
-  assert.ok(blocks > 300, `${blocks} figures over the talks`);
+  // (blocks of several figures, a slider's series, a timeline's, a button row's, are the group's and not counted here)
+  assert.ok(blocks > 250, `${blocks} figures over the talks`);
 });
