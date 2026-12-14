@@ -35,7 +35,7 @@ function walker() {
 const tick = () => new Promise((r) => setTimeout(r, 0));
 const button = (sheet: FakeEl, words: string) => sheet.querySelectorAll('button').find((b) => b.text === words)!;
 
-test('the sheet covers the app, the app walks the talk under it, each figure comes in as it is drawn, and Open the notes hands them over', async () => {
+test('the sheet covers the app, the app walks the talk under it behind a progress bar (no figure is shown as it is drawn), and Open the notes hands them over', async () => {
   const { drawFigures, FIG_WORDS } = await import('../src/ui/deck/figures/run.ts');
   const { figureAsks } = await import('../src/ui/deck/figures/blocks.ts');
   const kept = new Map<string, ReadonlyMap<string, string>>();
@@ -54,8 +54,10 @@ test('the sheet covers the app, the app walks the talk under it, each figure com
   for (let i = 0; i < asks.length; i++) {
     w.on!.at(i);
     assert.equal(sheet.querySelector('.nf-say')!.text, FIG_WORDS.progress(i + 1, asks.length));
+    const was = Number(sheet.querySelector('.nf-fill')!.getAttribute('aria-valuenow'));
     w.on!.took(i, i === 1 ? null : `<svg data-i="${i}"></svg>`);
-    assert.equal(sheet.querySelectorAll('.nf-pic').length, 1, 'each figure comes in over the last, which eases away (fadeAway; the stand-in DOM has no animation, so at once)');
+    assert.equal(sheet.querySelectorAll('svg').length, 0, 'no figure is shown on the sheet as it is drawn (14 Dec: "I keep seeing the figures being drawn")');
+    assert.ok(Number(sheet.querySelector('.nf-fill')!.getAttribute('aria-valuenow')) > was, 'the bar moves on with each figure');
   }
   assert.equal(w.on!.stopped(), false);
   assert.equal(button(sheet, FIG_WORDS.open).getAttribute('data-fade'), 'off', 'the notes wait until the app is put back');
@@ -190,7 +192,7 @@ test('the frame and the page say only well-formed things to each other', async (
   assert.ok(!isFigureMsg(null));
 });
 
-test('the notes page: the Mac-size frame under the sheet draws each figure, then the notes are laid out at once, the frame let go first', async () => {
+test('the notes page: with nothing kept, the Mac-size frame under the sheet draws each figure, then the notes are laid out at once, the frame let go first', async () => {
   const { runNotesPage, frameRatio } = await import('../src/ui/deck/figures/notes-page.ts');
   const { figureAsks } = await import('../src/ui/deck/figures/blocks.ts');
   const { NOTES_FRAME } = await import('../src/boot/started.ts');
@@ -198,8 +200,9 @@ test('the notes page: the Mac-size frame under the sheet draws each figure, then
   const d = (await loadBuiltin('ncph'))!, asks = figureAsks(d);
   const p = framePage();
   runNotesPage('ncph', { doc: p.doc, win: p.win as unknown as Window });
+  for (let i = 0; i < 50 && !p.body.querySelector('iframe'); i++) await tick();
   const frame = p.body.querySelector('iframe') as unknown as { name: string; src: string; className: string } | null;
-  assert.ok(frame, 'the frame is made at once');
+  assert.ok(frame, 'the frame is made as soon as the talk is read and no kept figures were found (keep.ts: none in node)');
   assert.equal(frame.name, NOTES_FRAME, 'named, so the app in it knows what it is');
   assert.equal(frame.src, 'https://x.test/app/', 'the app itself, not another notes page');
   assert.equal(frame.className, 'nf-frame', 'sized as the Mac by its class (1280 x 800, under the sheet)');
@@ -248,4 +251,46 @@ test('the notes page: a talk that is not there says so, with the way back to the
   assert.equal(sheet.querySelector('.nf-say')!.text, W.notFound);
   assert.equal((p.body.querySelector('.nf-back') as unknown as { href: string }).href, 'https://x.test/app/');
   run.close();
+});
+
+test('the notes page: figures kept on this device for this build are laid in with no frame and no app', async () => {
+  const { runNotesPage } = await import('../src/ui/deck/figures/notes-page.ts');
+  const { figureAsks } = await import('../src/ui/deck/figures/blocks.ts');
+  const { FIG_WORDS } = await import('../src/ui/deck/figures/run.ts');
+  const { keepKey, setKeepBuild } = await import('../src/ui/deck/figures/keep.ts');
+  const d = (await loadBuiltin('ncph'))!, asks = figureAsks(d);
+  const g = globalThis as { indexedDB?: unknown };
+  const had = g.indexedDB;
+  // (a stand-in store holding this talk's figures under this build's key)
+  const held = new Map<string, unknown>([[keepKey('b@1', 'ncph', null), asks.map((a, i) => [a.block, `<svg data-i="${i}"></svg>`])]]);
+  const req = <T>(v: T) => { const q: { result: T; onsuccess?: () => void } = { result: v }; setTimeout(() => q.onsuccess?.(), 0); return q; };
+  const db = { close() {}, transaction: () => ({ objectStore: () => ({ get: (k: string) => req(held.get(k)), getKey: (k: string) => req(held.has(k) ? k : undefined) }) }) };
+  g.indexedDB = { open: () => { const q: { result: unknown; onsuccess?: () => void } = { result: db }; setTimeout(() => q.onsuccess?.(), 0); return q; } };
+  setKeepBuild('b@1');
+  try {
+    const p = framePage();
+    runNotesPage('ncph', { doc: p.doc, win: p.win as unknown as Window });
+    const sheet = p.body.querySelector('.nf-sheet')!;
+    for (let i = 0; i < 100 && sheet.querySelector('.nf-title')!.text !== FIG_WORDS.laying; i++) await tick();
+    assert.equal(sheet.querySelector('.nf-title')!.text, FIG_WORDS.laying, 'the notes are laid out at once');
+    assert.equal(p.body.querySelector('iframe'), null, 'no frame, no app: nothing to draw');
+    assert.equal(p.listeners.length, 0);
+  } finally { g.indexedDB = had; setKeepBuild(null); }
+});
+
+test('the progress bar: the opening, then each figure evenly, up to where the notes are laid out', async () => {
+  const { shareAt } = await import('../src/ui/deck/figures/run.ts');
+  assert.ok(shareAt(0, 8) > 0 && shareAt(0, 8) < shareAt(1, 8));
+  for (let i = 0; i < 8; i++) assert.ok(shareAt(i + 1, 8) > shareAt(i, 8));
+  assert.ok(shareAt(8, 8) < 1, 'the laying out still to come');
+  assert.equal(shareAt(9, 8), shareAt(8, 8));
+  assert.equal(shareAt(0, 0), shareAt(8, 8), 'no figure: straight to the laying out');
+});
+
+test('kept figures are keyed by build, talk and (a talk of your own) its words', async () => {
+  const { keepKey, wordsSig } = await import('../src/ui/deck/figures/keep.ts');
+  assert.equal(keepKey('b@1', 'ncph', null), 'b@1|ncph|');
+  assert.notEqual(keepKey('b@2', 'ncph', null), keepKey('b@1', 'ncph', null), 'a new build draws them again');
+  assert.notEqual(wordsSig({ steps: [{ a: 1 }] }), wordsSig({ steps: [{ a: 2 }] }), 'edited words draw them again');
+  assert.equal(wordsSig({ steps: [1] }), wordsSig({ steps: [1] }));
 });
