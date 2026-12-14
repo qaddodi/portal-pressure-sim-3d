@@ -192,8 +192,8 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   const slider = a.at.k === 'slider' ? { x: a.at.x, i: deck.slides.findIndex((x) => x.id === a.slide) } : null;
   const w = slider && slider.i >= 0 ? sliderOf(deck.slides[slider.i]!) : null;
   if (slider && w) {
-    const [{ dragWhatIf }, { pressWaiting }] = await Promise.all([import('../../talk/controls-run.ts'), import('../../talk/press-pending.ts')]);
-    dragWhatIf(deck, slider.i, w.paths, slider.x);
+    const [{ setWhatIfSettled }, { pressWaiting }] = await Promise.all([import('../../talk/controls-run.ts'), import('../../talk/press-pending.ts')]);
+    await setWhatIfSettled(deck, slider.i, w.paths, slider.x);
     await untilReal(() => !pressWaiting(), FIGURE_MS / 2);
     moving = await still();
   }
