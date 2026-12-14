@@ -211,7 +211,19 @@ function unitsOf(full: HTMLElement): { band: HTMLElement | null; units: Unit[]; 
           // never leaving the heading bare)
           // (a picture set across both columns, a wide algorithm or a summary table, takes its heading into its band (wideOf): set apart, the heading stood alone at a column's head
           // with the rest of the sheet blank and the table overleaf (Sites 9, 14 Dec))
-          const groups = head <= 0 ? [kids] : [kids.slice(0, head + 1), ...kids.slice(head + 1).map((k) => [k])];
+          const groups0 = head <= 0 ? [kids] : [kids.slice(0, head + 1), ...kids.slice(head + 1).map((k) => [k])];
+          // (what is on screen breaks between its pieces, the case, its readings, its lab table, as a column breaks a block's words: taken whole, a case and its tables that did not fit the
+          // rest of a column moved on together and left the room blank (layout check, 14 Dec pm: gastric-varices p2, variceal-bleed p5 and p9, encephalopathy p9). A heading keeps the case)
+          const groups = groups0.flatMap((g) => {
+            const last = g.at(-1)!, pieces = [...last.children] as HTMLElement[];
+            if (!last.matches('div.screen') || pieces.length < 2) return [g];
+            return pieces.map((k, j) => {
+              const shell = last.cloneNode(false) as HTMLElement;
+              if (j > 0) shell.classList.add('cont');
+              shell.append(k);
+              return j === 0 ? [...g.slice(0, -1), shell] : [shell];
+            });
+          });
           groups.forEach((g, i) => {
             const shell = c.cloneNode(false) as HTMLElement;
             if (i > 0) shell.classList.add('cont');
@@ -277,8 +289,14 @@ const wideOf = (u: Unit): HTMLElement | null => {
 
 /** What is left of a story once its plate is laid, as units of the columns: fragments of the block (so they carry its classes and close with its rule), a slide's many pictures one by one. */
 function restUnits(s: Story, els: HTMLElement[]): Unit[] {
-  const flat = els.flatMap((el) => (el.matches('figure.pic.many')
-    ? ([...el.children] as HTMLElement[]).map((p) => { const shell = el.cloneNode(false) as HTMLElement; shell.append(p); return shell; })
+  // (and what is on screen, a piece at a time, as in the columns (unitsOf): the case, its readings, its lab table)
+  const flat = els.flatMap((el) => (el.matches('figure.pic.many') || (el.matches('div.screen') && el.children.length > 1)
+    ? ([...el.children] as HTMLElement[]).map((p, j) => {
+      const shell = el.cloneNode(false) as HTMLElement;
+      if (j > 0 && el.matches('div.screen')) shell.classList.add('cont');
+      shell.append(p);
+      return shell;
+    })
     : [el]));
   return flat.map((el, i): Unit => ({ el, from: s.sec, first: false, last: i === flat.length - 1, breaks: el.matches('div.say') }));
 }

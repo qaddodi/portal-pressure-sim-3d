@@ -884,3 +884,25 @@ test('figures float and words flow: a figure that does not fit the rest of its c
     assert.deepEqual(colsOver(full), [], `${name}, ${before}: every column holds what it has room for`);
   }
 });
+
+test('what is on screen breaks between its pieces in the columns: the case stays under its heading where the room allows, its readings and lab table go on (layout check, 14 Dec pm)', () => {
+  for (const [name, box] of BOXES) for (const before of [14, 16, 18, 20]) {
+    const d = new Doc();
+    // (a block with no plate (a wide view), its case short, its readings and lab table tall)
+    const b = block(d, { fig: { aspect: 5 }, say: 6, picH: 0 }), scr = all(b).find((e) => e.className === 'screen')!;
+    scr.h = 0;
+    scr.append(el(d, 'div', 'case', 60), el(d, 'div', 'rd', 160), el(d, 'table', 'labs', 260));
+    const full = notes(d, [block(d, { say: before }), b, block(d, { say: 10 })]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    for (const k of ['case', 'rd', 'labs']) assert.equal(all(full).filter((e) => e.className === k).length, 1, `${name}, ${before}: the ${k} prints once`);
+    // (no column ends short of its room by more than the next piece of the screen it could have taken)
+    const cols = sheetsOf(full).flatMap((sh) => regionsOf(sh).flatMap((r) => r.children)).filter((c) => c.children.length);
+    cols.forEach((c, i) => {
+      const next = cols[i + 1], opens = next?.children[0]?.children[0], first = opens?.children[0];
+      if (!first || !opens!.matches('div.top') || !first.classList.contains('screen')) return;
+      const piece = first.children[0]!;
+      assert.ok(c.clientHeight - c.scrollHeight < piece.height, `${name}, ${before}: a column left ${Math.round(c.clientHeight - c.scrollHeight)} px for a ${piece.className} of ${piece.height}`);
+    });
+    assert.deepEqual(colsOver(full), [], `${name}, ${before}: every column holds what it has room for`);
+  }
+});

@@ -176,6 +176,8 @@ const paper = (S: string): string => `
   /* what is on the slide (its case, its other lines, the readings) in the notes' Inter, on the paper: no box, no rule of its own (the readings carry theirs) */
   ${S} .screen { margin-top: ${GAPS.line}; padding: 0; background: none; border: 0; border-radius: 0; color: var(--ink); font-size: ${TYPE.small}; line-height: ${LEAD.small}; }
   /* the case in full ink between two hairlines, a small capital kicker over it, no box (design lead ruling A2, 14 Dec: the grey case read as a caption) */
+  /* a piece of what is on screen that goes on after a column's break (notes-pages.ts unitsOf): the air it had inside the screen, a lab table's own */
+  ${S} .screen.cont { margin-top: ${GAPS.tight}; } ${S} .screen.cont:has(> .labs:first-child) { margin-top: 4mm; }
   ${S} .screen .case { padding: ${GAPS.half} 0; border-top: .5pt solid var(--rule); border-bottom: .5pt solid var(--rule); color: var(--ink); }
   ${S} .screen .case[data-kick]::before { content: attr(data-kick); display: block; margin-bottom: ${GAPS.tight}; font-size: ${TYPE.label}; line-height: 1.2; font-weight: 600;
     letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
