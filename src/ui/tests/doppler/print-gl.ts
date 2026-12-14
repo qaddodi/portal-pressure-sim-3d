@@ -7,6 +7,8 @@ import { pictureOf } from '../../charts/gl.ts';
 
 /** The pixel ratio a printed spectrum is drawn at: a spectral line is one device pixel wide, so three to a CSS pixel is a fine grain at the size the page prints it. */
 export const PRINT_DPR = 3;
+/** The share of the display's noise floor a printed spectrum keeps. */
+const NOISE_ON_PAPER = 0.15;
 
 let now: SpectrumDraw | null = null, failed = false;
 const under = spectrumUnder(() => now, () => { failed = true; });
@@ -19,7 +21,8 @@ export const spectrumOf = (note: object): string | undefined => made.get(note);
 export async function makeSpectrum(note: object, d: SpectrumDraw, w: number, h: number): Promise<boolean> {
   if (made.has(note)) return true;
   if (failed) return false;
-  now = d;
+  // (on paper the noise floor is held down to a trace of itself: the snow over the spectrum is the display's, and a printed ultrasound has a clean black ground behind the band)
+  now = { ...d, noiseA: d.noiseA * NOISE_ON_PAPER };
   let href: string | null = null;
   try { href = await pictureOf(under, Math.round(w * PRINT_DPR), Math.round(h * PRINT_DPR)); } finally { now = null; }
   if (!href || failed) return false;

@@ -169,7 +169,6 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   ['Resistance in the hepatic veins congests a liver that is not yet fibrotic', 'A block in the hepatic veins leaves the liver congested before any fibrosis forms'],
   [/ ?The abdominal perfusion pressure is [^(]*\(the model's kidney balances sodium and has no filtration rate or creatinine\)\./g, ''],
   ['In the model, albumin raises', 'Albumin raises'],
-  [', and the ascites reaccumulates more slowly on "Ascites returns in two weeks"', ', so the ascites reaccumulates more slowly'],
   [
     "The model's kidney balances sodium but has no serum sodium, filtration rate or creatinine, so no AKI or hyponatremia shows, and in patients",
     'In patients',

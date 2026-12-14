@@ -651,8 +651,9 @@ test('a figure\'s empty rows at its top and foot are cut off it, the picture, it
   svg.setAttribute('height', '792');
   svg.setAttribute('data-wrap', rows.join(','));
   trimEmpty(svg as unknown as Element);
-  assert.equal(svg.getAttribute('viewBox'), `0 ${(792 * 15 / 48).toFixed(2)} 818 ${(792 * 29 / 48).toFixed(2)}`, 'fifteen empty rows off the top, four off the foot (at least TRIM_ROWS each)');
-  assert.equal(svg.getAttribute('data-wrap'), Array(29).fill(0.8).join(','), 'the outline cut with it');
+  // (a row of air is kept above and below what is drawn)
+  assert.equal(svg.getAttribute('viewBox'), `0 ${(792 * 14 / 48).toFixed(2)} 818 ${(792 * 31 / 48).toFixed(2)}`, 'fourteen empty rows off the top, three off the foot (at least TRIM_ROWS each)');
+  assert.equal(svg.getAttribute('data-wrap'), [0, ...Array(29).fill(0.8), 0].join(','), 'the outline cut with it');
   const again = svg.getAttribute('viewBox');
   trimEmpty(svg as unknown as Element);
   assert.equal(svg.getAttribute('viewBox'), again, 'a trimmed figure is left as it is');
@@ -670,4 +671,17 @@ test('a figure that goes overleaf to head the next sheet costs less than one pri
   assert.ok(Math.abs(sheetScore({ ...m, overleaf: 0 }) - 2 * PARTED) < 1e-9);
   // (the heading and first lines of a section under a figure band, its figures overleaf, beat a quarter of the page left blank)
   assert.ok(sheetScore({ ...m, empty: 0.13, spilled: 1, holes: 1, overleaf: 2 }) < sheetScore({ ...m, empty: 0.28, holes: 2, parted: 0 }));
+});
+
+test('a figure\'s top is never cut into a name or ink the outline missed (Sites 12 and 15 on iPhone, 14 Dec: the atrium cut off at the top)', () => {
+  const d = new Doc(), svg = el(d, 'svg', '');
+  svg.setAttribute('viewBox', '0 0 480 480');
+  svg.setAttribute('data-wrap', [...Array(15).fill(0), ...Array(33).fill(0.8)].join(','));
+  // (the atrium's name stands in row 3 of 48)
+  const t = el(d, 'text', 'Right atrium');
+  t.setAttribute('y', String((480 * 3.5) / 48));
+  svg.append(t);
+  trimEmpty(svg as unknown as Element);
+  const vb = (svg.getAttribute('viewBox') ?? '').split(' ').map(Number);
+  assert.ok(vb[1]! < (480 * 3) / 48, `the name keeps its row and the one above it: viewBox ${svg.getAttribute('viewBox')}`);
 });

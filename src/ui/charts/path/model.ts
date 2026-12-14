@@ -118,9 +118,13 @@ export const mapFor = (tree: Node, W: number, phone: boolean) => !!phone || !wid
 /** The width a path is laid out at on paper, px: its whole chart, with a tree's columns at PAPER_COL (narrower than the screen's 104 px, so a wide tree is not shrunk past
  *  the type of a score card on paper, about 7.5 pt) and never under the print width. */
 export const PAPER_COL = 84;
+/** A tree's column on paper once its boxes may be as wide as they get (NODE_MAX, NODE_MAX_E3 for three leaves or fewer, and the gap treeBoxes keeps): its leaves read in lines of five or six words,
+ *  not two (critic round 8, 14 Dec: leaf boxes so narrow the text ran two words to a line). Such a tree is set across both columns at its natural size (frame.ts, notes-pages.ts wideStep). */
+export const paperColOf = (n: number): number => (n <= E3_LEAVES ? NODE_MAX_E3 : NODE_MAX) + 10;
 export function paperWidthOf(ofIn: string): number {
   const spec = (PATHS as any)[knownOf(ofIn)] as Spec;
-  return isCardKind(spec.kind) ? CARD_WIDE_MIN : slots(spec.tree).n * PAPER_COL;
+  const n = isCardKind(spec.kind) ? 0 : slots(spec.tree).n;
+  return isCardKind(spec.kind) ? CARD_WIDE_MIN : n * paperColOf(n);
 }
 export const mapType = (W: number) => (W >= 560 ? 14 : 12);
 export interface Box { left: number; w: number; cx: number; d: number }
