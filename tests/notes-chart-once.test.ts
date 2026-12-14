@@ -52,7 +52,7 @@ test('a trial\'s own table prints once when a comparison with another trial prin
   assert.equal(count(html, 'aria-label="Timolol 2005 and PREDESCI, side by side'), 1, 'the comparison prints');
 });
 
-test('a chart that says the numbers of one printed before prints once, whatever case it is named for: the six patients compared again (Sites 10, 14 Dec)', async () => {
+test('a comparison prints whole, its panels shown before included (ruling A8, 14 Dec: "a repeat is allowed inside a comparison"); a single chart that says the numbers of one printed before prints once', async () => {
   const d = (await loadBuiltin('sites'))!;
   const ids = d.slides.map((s) => s.id);
   const pvt = 'Pressure from gut to heart: Intestine 24, Portal vein 21, Hepatic vein 7, RA 5 mmHg. HVPG 2.0, PPG 14.3.';
@@ -63,7 +63,10 @@ test('a chart that says the numbers of one printed before prints once, whatever 
     [ids.at(-3)!, [svg(pvt, ' data-name="Portal vein thrombosis"'), svg(cirr, ' data-name="Cirrhosis"'), svg(other, ' data-name="Another patient"')]],
   ]);
   const html = handoutHTML(d, [], '', charts);
-  assert.equal(count(html, 'Intestine 24, Portal vein 21'), 1, 'the profile of portal vein thrombosis prints once, in its own section');
-  assert.equal(count(html, 'Intestine 29, Portal vein 25'), 1, 'and the cirrhosis profile');
-  assert.equal(count(html, 'Intestine 30, Portal vein 28'), 1, 'a patient not printed before still prints in the comparison');
+  assert.equal(count(html, 'Intestine 24, Portal vein 21'), 2, 'the profile of portal vein thrombosis in its own section and in the comparison, whole');
+  assert.equal(count(html, 'Intestine 29, Portal vein 25'), 2, 'and the cirrhosis profile');
+  assert.equal(count(html, 'Intestine 30, Portal vein 28'), 1, 'a patient not printed before prints in the comparison');
+  // (a single chart after them that says one's numbers again, under any name, is still left out)
+  const again = new Map(charts).set(ids.at(-2)!, [svg(cirr, ' data-name="Cirrhosis again"')]);
+  assert.equal(count(handoutHTML(d, [], '', again), 'Intestine 29, Portal vein 25'), 2, 'a lone repeat after the comparison is left out');
 });

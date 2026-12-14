@@ -716,11 +716,12 @@ function onceEach(blocks: readonly NoteBlock[], charts: ReadonlyMap<string, read
   const seen = new Set<string>(), said = new Set<string>(), out = new Map<string, string[]>();
   for (const s of parts) {
     // (a slide of several pictures is a comparison and prints whole, a panel shown before included: treatment Fig. 13 kept 2 of its 6 ladders and same-gradient Fig. 10 2 of 4, the words
-    // pointing at the missing ones (design lead ruling A8, 14 Dec). Its panels still count as printed for the slides after it)
+    // pointing at the missing ones (design lead ruling A8, 14 Dec: "a repeat is allowed inside a comparison"). Its panels still count as printed for the slides after it; a picture a later
+    // chart says in full (supersededCharts: a trial's table inside a comparison of two trials) still goes)
     const own = charts.get(s.id) ?? [], group = own.length > 1;
     const fresh = own.filter((svg) => {
       const k = samePicture(svg), n = sameNumbers(svg);
-      if (!group && (gone.has(svg) || seen.has(k) || (n && said.has(n)))) return false;
+      if (gone.has(svg) || (!group && (seen.has(k) || (n && said.has(n))))) return false;
       seen.add(k);
       if (n) said.add(n);
       return true;
