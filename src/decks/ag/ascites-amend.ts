@@ -11,9 +11,9 @@ export const AMEND = {
   /** The TIPS slide's words say the PPG (8.8) while its chart and tile plotted the portal vein pressure (15.9 to 13.7): the chart and the tile read the PPG too. */
   tipsReads: { slide: 'tips', from: 'pv', to: 'ppg' },
   /** The diuretics line said the ascites "stabilizes" while the day card (the model's own net, +190 mL/day) said it is still accumulating: the line says what the card says. */
-  diureticsLine: { slide: 'diuretics', from: 'and the ascites stabilizes at {asc}.', to: 'and the ascites falls to {asc}, with only a slow creep left.' },
+  diureticsLine: { slide: 'diuretics', from: 'and the ascites stabilizes at {asc}.', to: 'and the ascites falls to {asc}, and reaccumulates slowly.' },
   /** The refractory slide had the same claim. */
-  refractoryLine: { slide: 'refractory', from: 'Here it stabilizes at {asc}: not refractory.', to: 'Here it falls to {asc} and creeps up only slowly: not refractory.' },
+  refractoryLine: { slide: 'refractory', from: 'Here it stabilizes at {asc}: not refractory.', to: 'Here it falls to {asc} and reaccumulates only slowly: not refractory.' },
   /** Slide 13 said the tap drains "the whole 6 L" while its own counter reads what the model took off (7.0 to 7.2 L, capture 4fb2f869): the line prints the model's own litres of the slide before it (tense), the very ones the tap takes off. */
   lvpLine: { slide: 'lvp', from: 'LVP drains the whole 6 L, and', to: 'LVP drains the whole {asc@tense}, and' },
   /** The taps named 6.5 L (the 2D belly's 6 L and a little) while the line says the whole: once the kidney was refit to renal data (7 Dec 2026) the tense belly
