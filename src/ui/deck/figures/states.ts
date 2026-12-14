@@ -1,0 +1,67 @@
+// The figures of a slide's BUTTON states in the Lecture notes (owner, 14 Dec 2026: "Buttons slides should have all states depending on what button figures"). A slide whose compare row
+// (treatment, patient, lens, the lobule's drawing: decks/controls.ts) changes the figure prints one figure per button, each captioned with what was chosen: the room presses the button, so
+// the notes press it too (snap-walk.ts presses it with the snapshot host's own press, press-opt.ts) and draw the result settled. Pure: node judges it over every talk.
+//
+// What counts as a button that changes the figure: a compare button that moves the model (a treatment, a patient, another slide's state), the colours (a lens) or the lobule's drawing (a unit).
+// A button that only moves an instrument (`gate`, `tool`: the Doppler's sample spot, an instrument option) leaves the 3D figure as it is and prints nothing. The scale pill is not on any slide
+// (ui/cards/SlideControls.tsx SCALE_PILL), so a scale never prints. A question's options (decks/interact.ts) change no figure, the answer slide after them does.
+//
+// The shape the group is read in (the one key scheme of every figure thread, group.ts figKey): the figures of a block's row are `<block>`, `<block>#2`, `#3`... in the row's order, left to right,
+// the slide's own button where it falls; each is tagged with the button's caption words and its lens (data-panel, data-lens). The own button is drawn as the slide's own state at its end,
+// every other button is pressed. A button whose figure came out exactly as another figure of its slide (a patient whose change shows in no drawing or number) is kept as a bare
+// `<svg data-same="<key>">` so the walk counts it drawn and the notes can leave it out.
+import type { Deck, Slide } from '../../../decks/schema.ts';
+import type { CompareOpt } from '../../../decks/controls.ts';
+import { blocksOf } from '../notes-model.ts';
+import type { FigureAsk } from './blocks.ts';
+import { showsFigure } from './blocks.ts';
+
+/** A compare button as the notes read it: its place in the row (k), the caption words, whether it is the slide's own state, and the lens the figure it makes is coloured by. */
+export interface ButtonState { k: number; label: string; own: boolean; how: CompareOpt['how']; lens: string | null }
+
+/** The key a button's figure is kept under: the block's first slide id for the first button, then `<block>#2`, `#3`... (the figure threads' one key scheme). */
+export const stateKey = (block: string, k: number): string => (k === 0 ? block : `${block}#${k + 1}`);
+
+/** A button that moves the 3D figure: not one that only sets an instrument's sample spot or option. */
+export const movesFigure = (o: CompareOpt): boolean => !o.gate && !o.tool;
+
+/** The buttons of a slide's compare row that print a figure, in the row's order, the slide's own among them; null when the slide has no such row (fewer than two buttons move the figure).
+ *  The own button is the one the slide marks, else the first (SlideControls.tsx Compare). */
+export function buttonStates(s: Pick<Slide, 'controls' | 'scene'>): ButtonState[] | null {
+  const row = s.controls?.compare?.opts;
+  if (!row || row.length < 2 || !row.every(movesFigure)) return null;
+  const own = Math.max(0, row.findIndex((o) => o.own));
+  const base = s.scene?.lens ?? null;
+  return row.map((o, k) => ({ k, label: o.label, own: k === own, how: o.how, lens: o.how === 'lens' && !o.own && o.lens ? o.lens : base }));
+}
+
+/** The asks of a talk with its buttons' figures put in: a block whose slide has such a row is asked for as a group, one figure for each button of the row in the row's order, the slide's own
+ *  button drawn as the slide's own state (even where the plan leaves the block's figure out as a repeat of the block before it: a group needs its first member). `asks` is the plan, in the
+ *  talk's order; every other ask stands as it was. */
+export function withStates(d: Pick<Deck, 'id' | 'slides'>, asks: readonly FigureAsk[]): FigureAsk[] {
+  const group = new Map<string, FigureAsk[]>();
+  for (const b of blocksOf(d)) {
+    const id = b.parts[0]!.id, last = b.parts.at(-1)!, states = showsFigure(last) ? buttonStates(last) : null;
+    if (states) group.set(id, states.map((st) => ({ block: stateKey(id, st.k), slide: last.id, lens: st.lens, button: { k: st.k, of: states.length, label: st.label, own: st.own } })));
+  }
+  const out: FigureAsk[] = [];
+  for (const b of blocksOf(d)) {
+    const id = b.parts[0]!.id, g = group.get(id);
+    if (g) out.push(...g); else out.push(...asks.filter((a) => a.block === id));
+  }
+  return out;
+}
+
+/** The figure's SVG marked as the picture of a button: its caption words (what was chosen) and the lens its colours are read by (group.ts tagPanel reads the same two). */
+export function stampState(svg: string, a: FigureAsk): string {
+  if (!a.button) return svg;
+  const label = a.button.label.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  return svg.replace(/^<svg /, `<svg data-panel="${label}"${a.lens ? ` data-lens="${a.lens}"` : ''} `);
+}
+/** The mark of a button whose figure came out as the one of key `same`: no picture is kept twice. */
+export const sameAs = (same: string): string => `<svg xmlns="http://www.w3.org/2000/svg" data-same="${same}" width="0" height="0"/>`;
+/** A figure's SVG without what makes it the figure of this key (its mask's id, the panel's marks): two figures of one slide that are the same picture compare equal. */
+export function sameKey(svg: string, key: string): string {
+  const id = `fm-${key.replace(/[^\w-]/g, '')}`;
+  return svg.replace(/ data-(panel|lens)="[^"]*"/g, '').split(id).join('fm-');
+}
