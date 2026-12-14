@@ -1,10 +1,7 @@
-// ?audit, Notes pages: one printed sheet as a picture, made in this browser from the sheet the notes engine laid out (handout.ts layOutSheets), so the picture is the same layout Print notes prints,
-// drawn by the same engine that laid it out. A browser cannot write a PDF, so a sheet is cut out of the laid-out page as a picture the one way a page can draw itself: the sheet's own markup and
-// styles inside an SVG `foreignObject` (fonts and pictures inlined, so nothing is fetched while it draws), drawn to a canvas, written as a JPEG. The two halves: the text of that SVG (pure;
-// tests/audit-notes-sheets.test.ts) and the drawing (the page's own canvas).
+// ?audit, Notes pages: the files and pictures of the printed sheets. The sheet is drawn by notes-paint.ts from the layout the notes engine made (never laid out a second time); this file holds the
+// font files the page names (inlined so a figure's picture needs nothing from the network), the JPEG of a drawn sheet and the contact sheets.
 import { clock } from '../../../clock/frame.ts';
 
-const XHTML = 'http://www.w3.org/1999/xhtml';
 /** A font file named in the notes' own style text. */
 const FONT_URL = /url\((https?:\/\/[^)\s"']+\.woff2)\)/g;
 
@@ -26,33 +23,6 @@ export async function inlineFonts(css: string, get: (url: string) => Promise<Uin
   return { css: css.replace(FONT_URL, (all, u: string) => (data.has(u) ? `url(${data.get(u)})` : all)), missing };
 }
 
-/** What a sheet's picture needs on top of the page's own styles: the sheet alone at its own size (no screen margin, shadow, scaling or fade-in; the page's ground is the paper's). */
-export const SHEET_ONLY = `html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
-main, .layout { margin: 0 !important; padding: 0 !important; max-width: none !important; animation: none !important; }
-.full.paged { zoom: 1 !important; }
-.full.paged .sheet { margin: 0 !important; box-shadow: none !important; }`;
-
-/** The SVG text of one sheet: `shell` is the sheet's markup inside a copy of its page's `#full` (serialized as XHTML), `css` the page's styles (fonts inlined), `w` x `h` the sheet in
- *  CSS px, drawn at `scale`.
- *  `bodyClass` is the page's body class (the notes' screen rules read `body.sheets`). The page's `html` and `body` are real elements inside the foreign object, so its selectors match
-  *  as on the page. Pure. */
-export function sheetSvg(o: { css: string; shell: string; bodyClass: string; w: number; h: number; scale: number }): string {
-  const W = Math.round(o.w), H = Math.round(o.h), pw = Math.round(o.w * o.scale), ph = Math.round(o.h * o.scale);
-  const cls = o.bodyClass.replace(/[^\w -]/g, '');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${pw}" height="${ph}" viewBox="0 0 ${W} ${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">`
-    + `<html xmlns="${XHTML}" lang="en"><head><style><![CDATA[${o.css}\n${SHEET_ONLY}]]></style></head><body class="${cls}"><main>${o.shell}</main></body></html>`
-    + '</foreignObject></svg>';
-}
-
-/** One sheet as the page's markup: a copy of `full` (its classes and the sizes it holds as inline custom properties) with only `sheet` inside, at its own size, as XHTML text. */
-export function sheetShell(full: HTMLElement, sheet: HTMLElement): string {
-  const shell = full.cloneNode(false) as HTMLElement;
-  shell.removeAttribute('id');
-  shell.style.setProperty('--sheet-fit', '1');
-  shell.append(sheet.cloneNode(true));
-  return new XMLSerializer().serializeToString(shell);
-}
-
 /** The share of a picture's pixels that are not paper-white, 0 to 1, read from a small copy: a sheet that came out as nothing is told from one that is only quiet. */
 export function inkShare(src: HTMLCanvasElement): number {
   const w = 64, h = Math.max(1, Math.round((64 * src.height) / Math.max(1, src.width))), small = src.ownerDocument.createElement('canvas');
@@ -67,38 +37,18 @@ export function inkShare(src: HTMLCanvasElement): number {
 }
 
 /** A sheet's picture. `thumb` is a small copy for the contact sheet. */
-export interface SheetPicture { jpeg: Uint8Array; width: number; height: number; thumb: HTMLCanvasElement; ink: number; tries: number }
+export interface SheetPicture { jpeg: Uint8Array; width: number; height: number; thumb: HTMLCanvasElement; ink: number }
 
-const drawn = (doc: Document, svg: string): Promise<HTMLImageElement> => new Promise((ok, no) => {
-  const img = doc.createElement('img'), bytes = new TextEncoder().encode(svg);
-  img.onload = () => { ok(img); };
-  img.onerror = () => { no(new Error('the browser could not draw this sheet from its markup')); };
-  img.src = `data:image/svg+xml;base64,${base64(bytes)}`;
-});
-
-/** The sheet's picture, as a JPEG of `w` x `h` CSS px at `scale`. A first draw that comes out blank (Safari can draw a foreign object empty the first time) is made once more after a moment.
- *  Throws with the reason when the browser will not draw it or will not give the pixels back (a canvas it marks as not its own). */
-export async function pictureOf(doc: Document, svg: string, w: number, h: number, scale: number, quality = 0.88, thumbW = 320): Promise<SheetPicture> {
-  const pw = Math.round(w * scale), ph = Math.round(h * scale);
-  let tries = 0, cv: HTMLCanvasElement | null = null, ink = 0;
-  for (; tries < 2; tries++) {
-    const img = await drawn(doc, svg);
-    cv = doc.createElement('canvas'); cv.width = pw; cv.height = ph;
-    const g = cv.getContext('2d');
-    if (!g) throw new Error('no canvas to draw the sheet on');
-    g.fillStyle = '#fff'; g.fillRect(0, 0, pw, ph); g.drawImage(img, 0, 0, pw, ph);
-    ink = inkShare(cv);
-    if (ink > 0.002) { tries++; break; }
-    await new Promise<void>((ok) => { clock.afterReal(ok, 250, 'notes-pages'); });
-  }
-  if (!cv) throw new Error('no picture');
-  const blob = await new Promise<Blob | null>((ok) => { try { cv!.toBlob((b) => { ok(b); }, 'image/jpeg', quality); } catch { ok(null); } });
-  if (!blob) throw new Error('the browser would not give the sheet\'s pixels back (it marks a drawing of markup as not its own)');
+/** A drawn sheet written as a JPEG at `quality`, with a small copy (`thumbW` wide) for the contact sheet. Throws with the reason when the browser will not give the pixels back. */
+export async function jpegOf(doc: Document, cv: HTMLCanvasElement, quality = 0.88, thumbW = 320): Promise<SheetPicture> {
+  const pw = cv.width, ph = cv.height, ink = inkShare(cv);
+  const blob = await new Promise<Blob | null>((ok) => { try { cv.toBlob((b) => { ok(b); }, 'image/jpeg', quality); } catch { ok(null); } });
+  if (!blob) throw new Error('the browser would not give the sheet\'s pixels back');
   const th = doc.createElement('canvas'), tw = Math.min(thumbW, pw);
   th.width = tw; th.height = Math.max(1, Math.round((tw * ph) / pw));
   th.getContext('2d')?.drawImage(cv, 0, 0, th.width, th.height);
-  cv.width = 0; cv.height = 0;
-  return { jpeg: new Uint8Array(await blob.arrayBuffer()), width: pw, height: ph, thumb: th, ink, tries };
+  await new Promise<void>((ok) => { clock.afterReal(ok, 0, 'notes-pages'); });
+  return { jpeg: new Uint8Array(await blob.arrayBuffer()), width: pw, height: ph, thumb: th, ink };
 }
 
 /** Contact sheets: the thumbnails of one device's pages, labelled, `across` to a row and `per` to a sheet, as JPEGs. */

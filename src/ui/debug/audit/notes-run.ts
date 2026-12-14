@@ -11,13 +11,13 @@ import { handoutPage, layOutSheets, NotesError } from '../../deck/handout.ts';
 import { paperOf, PAPERS } from '../../deck/notes-pages.ts';
 import { readMine } from '../../deck/script-library.ts';
 import { NOTES_FRAME } from '../../../boot/started.ts';
-import { readMetric } from '../../layout-snap.ts';
 import { buildInfo } from '../build-info.ts';
 import { clock } from '../../../clock/frame.ts';
 import type { Deck } from '../../../decks/schema.ts';
 import type { ZipFile } from '../../capture/zip.ts';
 import { pagesOf, type Device, type Plan } from './notes-command.ts';
-import { contactSheets, inlineFonts, pictureOf, sheetShell, sheetSvg } from './notes-sheets.ts';
+import { contactSheets, inlineFonts, jpegOf } from './notes-sheets.ts';
+import { paintSheet } from './notes-paint.ts';
 import { manifestJson, pageStem, pagesMd, readmeFirst, type DeviceRec, type NotesRun, type PageRec, type TalkRec } from './notes-pack.ts';
 
 /** 200 dpi: the sheet's CSS px are 96 to the inch. */
@@ -122,13 +122,21 @@ async function onDevice(o: DeviceJob): Promise<DeviceRec | null> {
     };
     o.add(text(`text/${stem}.txt`, `${(sheet.innerText || sheet.textContent || '').trim()}\n`)); rec.text = `text/${stem}.txt`;
     try {
-      const w = readMetric(sheet, 'offsetWidth'), h = readMetric(sheet, 'offsetHeight');
-      const svg = sheetSvg({ css: fonts.css, shell: sheetShell(full, sheet), bodyClass: fw.document.body.className, w, h, scale: SCALE });
-      const pic = await pictureOf(host.doc, svg, w, h, SCALE);
-      o.add({ name: `pages/${stem}.jpg`, data: pic.jpeg });
-      const picture = pic.ink < 0.002 ? 'ok, but the picture came out almost blank' : 'ok';
-      Object.assign(rec, { file: `pages/${stem}.jpg`, picture, width: pic.width, height: pic.height, ink: Math.round(pic.ink * 1000) / 1000 });
-      o.contact.push({ thumb: pic.thumb, label: `${id} · page ${n} of ${total}` });
+      // (drawn from the layout this page already has, never laid out again; a drawing that does not match its layout is not written)
+      const drawn = await paintSheet(sheet, { scale: SCALE, fontCss: fonts.css });
+      const r = drawn.report;
+      rec.checked = `${r.drawn} of ${r.letters} letters drawn, ${r.inked} of ${r.lines} lines of words checked for ink, ${r.figuresDrawn} of ${r.figures} figures drawn`;
+      if (r.warnings.length) rec.warnings = r.warnings;
+      if (!r.ok) {
+        rec.picture = `rejected, not written (${r.reasons.join('; ')})`;
+      } else {
+        const pic = await jpegOf(host.doc, drawn.canvas);
+        o.add({ name: `pages/${stem}.jpg`, data: pic.jpeg });
+        const picture = pic.ink < 0.002 ? 'ok, but the picture came out almost blank' : 'ok';
+        Object.assign(rec, { file: `pages/${stem}.jpg`, picture, width: pic.width, height: pic.height, ink: Math.round(pic.ink * 1000) / 1000 });
+        o.contact.push({ thumb: pic.thumb, label: `${id} · page ${n} of ${total}` });
+      }
+      drawn.canvas.width = 0; drawn.canvas.height = 0;
     } catch (e) { rec.picture = String((e as Error)?.message ?? e).slice(0, 240); }
     pages.push(rec);
     o.tick();

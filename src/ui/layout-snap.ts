@@ -4,13 +4,16 @@
 /** An element's box on the page, in CSS px (transforms included). */
 // (the one readBox: the 2D sheet's and the Tests dock's helpers re-export it, 12-prong review P10-11; a missing element throws, as it always did)
 export const readBox = (el: Element | null | undefined): DOMRect => el!.getBoundingClientRect();
+/** The boxes of an element, one for each line it covers (an inline element that wraps has several; its one bounding box would cover the words between). */
+export const readLineBoxes = (el: Element): DOMRect[] => [...el.getClientRects()];
 /** The box of anything that has one (an element, or the stand-in a test gives the card zoom): the read, written once here. */
 export const readRect = <R>(el: { getBoundingClientRect(): R }): R => el.getBoundingClientRect();
 /** An element's computed style. */
 export const readStyle = (el: Element, pseudo?: string): CSSStyleDeclaration => getComputedStyle(el, pseudo);
 /** The box of a run of text inside a text node, or of one word of it: one rect per line the run covers. */
 export function readTextRects(node: Text, from: number, to: number): DOMRect[] {
-  const range = document.createRange();
+  // (the node's own document: a page inside an iframe is read through its own range)
+  const range = (node.ownerDocument ?? document).createRange();
   range.setStart(node, from); range.setEnd(node, to);
   return [...range.getClientRects()];
 }

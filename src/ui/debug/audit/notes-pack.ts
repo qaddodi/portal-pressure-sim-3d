@@ -19,6 +19,10 @@ export interface PageRec {
   picture: string;
   width?: number;
   height?: number;
+  /** what the drawing was checked against the page's own layout (letters, lines of words, figures), as words */
+  checked?: string;
+  /** faults of the page's own layout the picture shows faithfully (words under a figure, a background not drawn) */
+  warnings?: string[];
   /** the share of the picture that is not paper-white (a blank picture shows as under 0.002) */
   ink?: number;
 }
@@ -129,8 +133,9 @@ export function readmeFirst(r: NotesRun): string {
       + '(a browser page cannot write a PDF itself, so no PDF is in this zip).',
     '6. `pages.md`: the same list as plain lines.', '',
     '## What it is not', '',
-    '- The pictures are drawn from the laid-out page by the browser (not printed to paper or a PDF), so print-only rules (page breaks, the `@page` box, '
-      + 'colour adjust) are not applied; the layout, wrap, type and figures are the print layout\'s.',
+    '- The pictures are drawn, letter by letter and figure by figure, at the places the browser put them when the notes engine laid the page out (the page is never laid out a second time), '
+      + 'not printed to paper or a PDF, so print-only rules (page breaks, the `@page` box, colour adjust) are not applied. Each drawing is checked against the layout it came from '
+      + '(every letter, every figure, ink where each line of words lies); a page that does not pass is listed under "Pages without a picture" and is not written.',
     '- Figures are drawn at the app\'s Mac size (1280 x 800) and placed by the engine; they are the app\'s picture of each slide, not a recording of a real patient.',
     '- A talk is never printed with a stand-in: one whose figures could not all be drawn, or whose charts printed their waiting words, '
       + 'is listed under "Talks that gave no pages", with no page of it.', '',
@@ -140,6 +145,13 @@ export function readmeFirst(r: NotesRun): string {
     l.push('## Pages without a picture', '');
     for (const { t, d, p } of missing.slice(0, 40)) l.push(`- ${t.id} ${d} page ${p.page}: ${p.picture}`);
     if (missing.length > 40) l.push(`- … and ${missing.length - 40} more (manifest.json)`);
+    l.push('');
+  }
+  const warned = pages.filter((x) => x.p.warnings?.length);
+  if (warned.length) {
+    l.push('## Faults of the page layout itself', '', 'These are in the laid-out page the picture was drawn from (the same layout Print notes prints), not in the picture:', '');
+    for (const { t, d, p } of warned.slice(0, 40)) l.push(`- ${t.id} ${d} page ${p.page}: ${p.warnings!.join('; ')}`);
+    if (warned.length > 40) l.push(`- … and ${warned.length - 40} more (manifest.json)`);
     l.push('');
   }
   const blank = pages.filter((x) => x.p.file && (x.p.ink ?? 1) < 0.002);
