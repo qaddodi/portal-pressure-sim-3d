@@ -171,7 +171,8 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
     const picture = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
     const words = figureWords(items, room);
     const { island: _cut, ...kept } = wrap ?? { island: undefined };
-    return { svg: figureSvg({ stage: room, picture, items, label: words ? `${label}: ${words}` : label, ...(wrap ? { wrap: kept as Omit<Wrap, 'island'> } : {}), faults, ...(ink ? { ink } : {}), ...(setting ? { setting } : {}) }) };
+    const named = words ? `${label}: ${words}` : label;
+    return { svg: figureSvg({ stage: room, picture, items, label: named, ...(wrap ? { wrap: kept as Omit<Wrap, 'island'> } : {}), faults, ...(ink ? { ink } : {}), ...(setting ? { setting } : {}) }) };
   } finally { free(out); free(shot.canvas); }
 }
 
@@ -200,7 +201,8 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   } else await j.stepToEnd(walker, at);
   if (store().pos.stop !== at) store().go(at);
   let moving = await still();
-  // (a figure along a slide's slider: the slide's state at the slider's value is worked out and the model sent to it, as a finger's drag does it, and the page waited for until it has reached the slide)
+  // (a figure along a slide's slider: the slide's state at the slider's value is worked out and the model sent to it,
+  //  as a finger's drag does it, and the page waited for until it has reached the slide)
   const i = a.at.k === 'slider' ? deck.slides.findIndex((x) => x.id === a.slide) : -1, w = i >= 0 ? sliderOf(deck.slides[i]!) : null;
   if (a.at.k === 'slider' && w) {
     const [{ setWhatIfSettled }, { pressWaiting }] = await Promise.all([import('../../talk/controls-run.ts'), import('../../talk/press-pending.ts')]);

@@ -132,8 +132,10 @@ export function figureSvg(f: FigureIn): string {
   const wears = !f.wrap ? '' : plate ? ` clip-path="url(#${wid})"` : ` mask="url(#${wid})"`;
   const picture = `<image href="${esc(f.picture)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none"${wears}/>`;
   const g = f.setting;
-  const settingAt = g ? ` data-setting="${esc(g.name)}" data-setting-value="${esc(g.value)}"${g.reading ? ` data-reading="${esc(g.reading.name)}" data-reading-value="${esc(g.reading.value)}"` : ''}` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(g ? `${settingLine(g)}. ${f.label}` : f.label)}"${wrapAt}${settingAt}>`
+  const reads = g?.reading ? ` data-reading="${esc(g.reading.name)}" data-reading-value="${esc(g.reading.value)}"` : '';
+  const settingAt = g ? ` data-setting="${esc(g.name)}" data-setting-value="${esc(g.value)}"${reads}` : '';
+  const said = esc(g ? `${settingLine(g)}. ${f.label}` : f.label);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${said}"${wrapAt}${settingAt}>`
     + `${defs.length ? `<defs>${defs.join('')}</defs>` : ''}${picture}${body}</svg>`;
 }
 
