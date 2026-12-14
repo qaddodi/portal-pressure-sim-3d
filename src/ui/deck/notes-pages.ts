@@ -503,6 +503,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** A paragraph of background breaks between sentences, as a journal column breaks it: the longest run of its sentences that fits stays (put), the rest is returned, or null when no head fits.
    *  A unit taller than a whole column on its own (`alone`), or a block's top that runs over a column which holds something, breaks between its parts instead: its title and key line here, its
    *  picture heading the next column. A question never breaks from its answer, nor a chart or a figure from its caption. */
+  /** A unit of words a heading may stand over while its figure waits for the next column: a paragraph of the background, a question, or what is on screen alone. */
+  const texty = (u: Unit): boolean => u.el.matches('div.say') || u.el.matches('div.ask')
+    || (u.el.matches('div.top') && u.el.children.length > 0 && kidsOf(u.el).every((k) => k.matches('div.screen')));
   /** A block top's heading parts: its small line, its title and its key line. */
   const headish = (k: HTMLElement): boolean => k.tagName.toLowerCase() === 'h2' || k.matches('p.kick') || k.matches('div.line-say');
   const split = (u: Unit, alone = false): Unit | null => {
@@ -1039,7 +1042,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         }
       }
       const after = queue[1];
-      wordsNext = !!after && after.from === u.from && !after.story && after.el.matches('div.say');
+      // (words of the block come next: its background, its question, or what is on screen (a case is words): the journal rule, a figure that does not fit the rest of the column goes
+      // to the next column's head and these words fill the room under its heading (his ask, 14 Dec pm: half-empty columns before a figure that did not fit, dozens of pages))
+      wordsNext = !!after && after.from === u.from && !after.story && texty(after);
       const r = flow(u, true);
       wordsNext = false;
       if (r === 'ok') { queue.shift(); continue; }

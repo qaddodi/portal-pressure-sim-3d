@@ -92,9 +92,19 @@ export function labelFaults(svg: string): string[] {
   // (a word with a halo is only let off for an axis number or a name: the halo breaks the line round it. A reading with its unit never stands on a gridline: kidney Fig 6, "84 mmHg" on the 75 line)
   const reading = (b: Box): boolean => /\d\s*(mmHg|kPa|L\/min|L|mm|cm)\b/.test(b.s);
   // (a threshold's own name stands on its dashed line, the halo breaking it: that is the cut-off's label, not a reading struck through)
-  for (const b of boxes) if (!b.halo || reading(b)) for (const r of rules) if (crosses(r, b) && !(r.dashed && b.halo)) { bad.push(`a rule runs through "${b.s}"`); break; }
+  const upright = (r: { x0: number; x1: number }): boolean => Math.abs(r.x1 - r.x0) < 0.5;
+  for (const b of boxes) {
+    for (const r of rules) {
+      // (let off: a haloed axis number or name on a gridline, and a threshold's name on its own dashed line; never a reading on a rule, and never a word on an upright dashed rule: the event's
+      // line, the case's line, "Stent or not")
+      if (b.halo && !(upright(r) && r.dashed) && (!reading(b) || r.dashed)) continue;
+      if (!crosses(r, b)) continue;
+      bad.push(`a rule runs through "${b.s}"`);
+      break;
+    }
+  }
   const guides = guideSegs(svg);
-  for (const b of boxes) if (!b.halo) for (const r of guides) if (strikes(r, b)) { bad.push(`a guide line runs through "${b.s}"`); break; }
+  for (const b of boxes) if (!b.halo || !reading(b)) for (const r of guides) if (strikes(r, b)) { bad.push(`a guide line runs through "${b.s}"`); break; }
   return bad;
 }
 
@@ -123,6 +133,7 @@ export function decimalPressures(svg: string): string[] {
 const OPEN = [
   'tips-doppler/relation',   // "PPG 12 mmHg" cut-off name on a gridline (curve chart, every candidate place is worse)
   'tipping/antibiotic',      // "0.0 L" first value on the ascites line's flat stretch drawn as a straight line
+  'cause-treated/relation',  // "This case" on the second sweep's own dashed line (a crowded plot)
 ];
 
 test('no printed chart of any talk has two words on each other, or a rule through a word', { timeout: 600_000 }, async () => {

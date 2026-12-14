@@ -114,6 +114,8 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
   const ev = lk('ft.meal');
   shapes.push({ k: 'line', x1: x0, x2: x0, y1: T - 1.5 * f, y2: B, pen: { color: ev.stroke!, w: ev.width!, dash: ev.dash } });
   say(x0 + 6, T - 0.6 * f, spec.word, lk('ft.t', { meal: true }));
+  // (on paper a head's value keeps off the change's upright line: a word on it reads struck through)
+  if (c.paper) boxes.push([x0 - 0.5, x0 + 0.5, T - 1.5 * f, B]);
   // The lines up to t s: the flat stretch before the change, each point passed, then the head, its value over it.
   const n = run?.n ?? 0, pts = run?.pts;
   let m = 0;

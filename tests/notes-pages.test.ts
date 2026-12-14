@@ -164,8 +164,20 @@ test('every talk names its author under the title, from the one source the menu 
     const by = html.match(/<h1>[^<]*<\/h1><p class="by">([^<]*)<\/p><p class="meta">/g) ?? [];
     assert.equal(by.length, 1, `${d.id}: an author line under the title`);
     for (const b of by) assert.ok(b.includes(`<p class="by">${AUTHOR}</p>`), d.id);
+    // (page 1's head says what the lecture is, never how long it takes (his ask, 14 Dec pm: "ABOUT 9 MIN" goes))
+    const meta = /<p class="meta">([^<]*)<\/p>/.exec(html)?.[1] ?? '';
+    assert.doesNotMatch(meta, /\bmin\b|minute/i, `${d.id}: no duration on page 1 (${meta})`);
   }
   assert.equal(CREDIT, `© 2026 ${AUTHOR}`);
+  // (the byline is set under the title, before the standfirst, as a journal sets it, in ink at a caption's size; the running head is the notes' name and the lecture's kind, his name printed once)
+  const rule = (sel: string): string => new RegExp(`\\.cover ${sel.replace('.', '\\.')} \\{([^}]*)\\}`).exec(CSS)?.[1] ?? '';
+  const row = (sel: string): number => Number(/grid-area: (\d+)/.exec(rule(sel))?.[1] ?? /grid-row: (\d+)/.exec(rule(sel))?.[1] ?? NaN);
+  assert.ok(row('h1') < row('.by'), 'the byline is under the title');
+  assert.match(CSS, /\.sum \{ grid-area: (\d+)/);
+  assert.ok(row('.by') < Number(/\.sum \{ grid-area: (\d+)/.exec(CSS)![1]), 'and over the standfirst');
+  assert.doesNotMatch(rule('.by'), /uppercase/, 'set as a byline, not in the running head\'s capitals');
+  assert.match(rule('.by'), /color: var\(--ink\)/, 'in ink');
+  assert.doesNotMatch(CSS, /\.cover :is\([^)]*\.by/, 'not in the running head');
 });
 
 // A small stand-in for the notes tab's document: an element's height is its own `h` (or, for a paragraph, 10 a sentence) plus its children's; a column holds 100, less the

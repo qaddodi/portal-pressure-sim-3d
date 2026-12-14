@@ -203,7 +203,8 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   P.xCutsOf(t).filter((q: Any) => q.v > G.x0 && q.v < G.x1).forEach((q: Any) => {
     const x = X(q.v), vtxt = minusFixed(q.v, Number.isInteger(q.v) ? 0 : 1), nm = P.xCutName(G.ax.k, q.v), txt = nm ? `${nm} ≥${vtxt}` : withUnit(vtxt, ax.unit);
     xCutLabs.push({ x, tw: 1.12 * cw(txt, f, true), text: txt, rate: q.rate });
-    segs.push(seg([x, T, x, B], 5));
+    // (on paper a name across the upright reads struck through: it costs more than a word on a word)
+    segs.push(seg([x, T, x, B], c.paper ? 20 : 5));
     const g = lk('plot.grid.line', { cut: true, rate: q.rate });
     xCutShapes.push({ k: 'line', x1: x, x2: x, y1: T - 0.2 * f, y2: B, pen: stroke(g) });
   });
@@ -309,6 +310,8 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   const cx = ok ? X(clamp(goal!.x as number, Math.min(G.x0, G.x1), Math.max(G.x0, G.x1))) : 0;
   const cxNow = atX != null && Number.isFinite(atX) ? X(clamp(atX, Math.min(G.x0, G.x1), Math.max(G.x0, G.x1))) : cx;
   if (ok) atShapes.push({ k: 'line', x1: cxNow, x2: cxNow, y1: xk ? B - 0.8 * f : T - 0.4 * f, y2: B, pen: stroke(lk('cv.at', { atx: !!xk })), key: 'cv-at' });
+  // (on paper a name keeps off the case's own upright too: across it, the name reads struck through)
+  if (c.paper && ok) segs.push(seg([cxNow, xk ? B - 0.8 * f : T, cxNow, B], 20));
   const ob: Any = { segs, boxes: [] as number[][], lines: [...cutVs.filter((q: Any) => !held(q)).map((q: Any) => ({ y: YL(q.v), x0: L, x1: R, w: 5 })), { y: B, x0: L, x1: R }],
     bounds: [L + 1, T - 1.3 * f, R - 1, B - 0.15 * f], cutBounds: [L, T - 0.1 * f, R, B - 0.1 * f], inside: [0, 0, G.w, G.h] };
   // (on paper the gridlines are lines a word keeps off too: a reading on one reads struck through, Same pressure different kidney 6)
@@ -457,9 +460,14 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
       const [u0, u1] = q.baseline === 'middle' ? [-0.36, 0.36] : q.baseline === 'top' ? [0, 0.92] : [-0.72, 0.2];
       taken.push([x0, q.y + u0 * q.size, x0 + w, q.y + u1 * q.size]);
     }
+    // (the upright lines are in the way too: the case's own and each x cut-off's: a name across one reads struck through)
+    taken.push([cx - 0.5, T - 0.4 * f, cx + 0.5, B], ...xCutLabs.map((q) => [q.x - 0.5, T - 0.2 * f, q.x + 0.5, B]));
     const ww = 1.1 * cw('This case', f, true), hit = (x0: number, y: number) => taken.filter((t) => x0 < t[2]! && x0 + ww > t[0]! && y - 0.72 * f < t[3]! && y + 0.2 * f > t[1]!).length;
     const rows = Math.max(1, Math.floor((B - T) / (0.8 * f))), dys = Array.from({ length: rows }, (_, i) => 0.9 + i * 0.8);
-    const cs = [{ x: cx, y: T - 0.45 * f, anchor: 'middle' }, ...dys.flatMap((dy) => [{ x: cx + 0.6 * f, y: T + dy * f, anchor: 'start' }, { x: cx - 0.6 * f, y: T + dy * f, anchor: 'end' }])]
+    // (beside the case's line first, then beside each x cut-off's: where the case sits close to one, the name stands on the other side of it)
+    const sides = [cx, ...xCutLabs.map((q) => q.x)];
+    const beside = (sx: number) => dys.flatMap((dy) => [{ x: sx + 0.6 * f, y: T + dy * f, anchor: 'start' }, { x: sx - 0.6 * f, y: T + dy * f, anchor: 'end' }]);
+    const cs = [{ x: cx, y: T - 0.45 * f, anchor: 'middle' }, ...sides.flatMap(beside)]
       .filter((q) => { const x0 = q.anchor === 'end' ? q.x - ww : q.anchor === 'middle' ? q.x - ww / 2 : q.x; return x0 >= 1 && x0 + ww <= G.w - 1 && q.y - 0.72 * f >= 0 && q.y + 0.2 * f <= B; });
     const at = (q: { x: number; y: number; anchor: string }) => hit(q.anchor === 'end' ? q.x - ww : q.anchor === 'middle' ? q.x - ww / 2 : q.x, q.y);
     const pick = cs.find((q) => at(q) === 0) ?? cs.reduce((a, q) => (at(q) < at(a) ? q : a), cs[0]!);
