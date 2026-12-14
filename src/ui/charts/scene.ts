@@ -78,6 +78,8 @@ export interface Frame {
   /** on paper, a chart too wide for a column to print its words at a readable size (an algorithm of five slots or more): laid out at this width, px, and printed at its natural size across both
    *  columns (notes-pages.ts wideStep), its words as large as the app's */
   wide?: number;
+  /** on paper, one of the pictures of a card that prints as a row across both columns (the stent's tube and its pressure profile, side by side): handout.ts sets them in one wide figure */
+  row?: true;
   /** on paper, the source the chart no longer prints under itself ("Baveno VIII Fig. 2"): the printed notes put it in the block's source line, once */
   cite?: string;
   /** a chart laid out on time (a trace, the EKG paper): it moves by itself from one frame to the next, so it is never blended with the frame before it (painter.ts `glides`):
