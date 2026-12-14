@@ -169,7 +169,10 @@ const paper = (S: string): string => `
   ${S} .do { margin-top: ${GAPS.tight}; font-size: ${TYPE.note}; }
   /* what is on the slide (its case, its other lines, the readings) in the notes' Inter, on the paper: no box, no rule of its own (the readings carry theirs) */
   ${S} .screen { margin-top: ${GAPS.line}; padding: 0; background: none; border: 0; border-radius: 0; color: var(--ink); font-size: ${TYPE.small}; line-height: ${LEAD.small}; }
-  ${S} .screen .case { color: var(--ink-2); }
+  /* the case in full ink between two hairlines, a small capital kicker over it, no box (design lead ruling A2, 14 Dec: the grey case read as a caption) */
+  ${S} .screen .case { padding: ${GAPS.half} 0; border-top: .5pt solid var(--rule); border-bottom: .5pt solid var(--rule); color: var(--ink); }
+  ${S} .screen .case[data-kick]::before { content: attr(data-kick); display: block; margin-bottom: ${GAPS.tight}; font-size: ${TYPE.label}; line-height: 1.2; font-weight: 600;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
   ${labsCSS(S)}
   ${trialsCSS(S)}
   ${summaryTableCSS(S)}
@@ -494,7 +497,9 @@ function screenHTML(
   const asked = (t: string): boolean => asks.some(([q]) => sameQuestion(q, plainText(t, fps[0] ?? null, fpAt, 'paper')));
   // (a question slide's prompt, when the block asks its own question with the answer, is that question in other words: the notes ask it once)
   const shown = [c && !asked(c.text) && !(c.kicker !== 'Case' && asks.length) ? c.text : '', parts[0]!.caseQ && !asked(parts[0]!.caseQ) ? parts[0]!.caseQ : ''].filter(Boolean);
-  if (shown.length) rows.push(`<p class="case">${shown.map((t) => esc(plainText(t, fps[0] ?? null, fpAt, 'paper'))).join(' ')}</p>`);
+  // (its kicker, "Case", "Question" or "Your turn", is set by the print style from data-kick, so the words of the case stay its words alone)
+  const kick = c && shown[0] === c.text ? c.kicker : 'Case';
+  if (shown.length) rows.push(`<p class="case" data-kick="${esc(kick)}">${shown.map((t) => esc(plainText(t, fps[0] ?? null, fpAt, 'paper'))).join(' ')}</p>`);
   // (a slide cut into cards can carry the same line on each: it prints once)
   parts.forEach((s, i) => {
     if (s.line && i > 0 && !parts.slice(0, i).some((p) => p.line === s.line)) rows.push(`<p>${lineHTML(s.line, fps[i] ?? null, fpAt)}</p>`);

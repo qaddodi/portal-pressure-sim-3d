@@ -72,7 +72,7 @@ test('a question the notes answer is not printed first as a lone line of the sli
     const later = text(/<p class="q">([\s\S]*?)<\/p>/g, (html.split('<section class="check later">')[1] ?? '').split('</section>')[0]!);
     for (const sl of html.split('<section class="slide">').slice(1)) {
       const asked = [...text(/<p class="q">([\s\S]*?)<\/p>/g, sl.split('<section class="check')[0]!), ...later];
-      for (const c of text(/<p class="case">([\s\S]*?)<\/p>/g, sl)) if (asked.some((q) => sameQuestion(q, c))) bad.push(`${id}: ${c.slice(0, 70)}`);
+      for (const c of text(/<p class="case"[^>]*>([\s\S]*?)<\/p>/g, sl)) if (asked.some((q) => sameQuestion(q, c))) bad.push(`${id}: ${c.slice(0, 70)}`);
     }
   }
   assert.deepEqual(bad, [], 'a slide prompt whose answer prints is left out of "On screen" (handout.ts screenHTML)');
