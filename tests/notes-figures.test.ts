@@ -7,7 +7,7 @@ import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import type { Deck, Slide } from '../src/decks/schema.ts';
 import { figureAsks, patientStates, figKey, FIG_MAX, showsFigure, boxFor, BOX, NO_PATIENT_TOOLS } from '../src/ui/deck/figures/blocks.ts';
 import { figureSvg, figureWords, fontParts, nameGroups } from '../src/ui/deck/figures/svg.ts';
-import { GROW_MAX, NAME_PT, evenName, growNames, growTransform, parseName, placeNames, stackOf } from '../src/ui/deck/figures/grow.ts';
+import { GROW_MAX, NAME_PT, evenName, growNames, growTransform, parseName, placeFit, placeNames, stackOf } from '../src/ui/deck/figures/grow.ts';
 import { legendOf, namesOf } from '../src/ui/deck/figures/legend.ts';
 import { keyModel } from '../src/scene/labels/key.ts';
 import { KEY_MM, captionMm } from '../src/ui/deck/notes-wrap.ts';
@@ -35,16 +35,18 @@ test('a talk prints a figure only on blocks the room sees one on, and each is ne
       assert.ok(b, `${d.id}/${a.of}: a block of the notes`);
       assert.ok(b.parts.some((p) => p.id === a.slide), `${d.id}/${a.block}: drawn at a card of its block`);
       assert.ok(showsFigure(s), `${d.id}/${a.slide}: shows the figure (no table, no centred panel)`);
-      assert.match(a.block, new RegExp(`^${a.of.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}(#[2-4])?$`), `${d.id}/${a.block}: the block's key`);
+      assert.match(a.block, new RegExp(`^${a.of.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}(#[2-6])?$`), `${d.id}/${a.block}: the block's key`);
       // (a slide whose buttons change its figure is a group, asked for whole even where its own state repeats the block before: states.ts)
     }
     for (const of of new Set(asks.map((a) => a.of))) {
       const mine = asks.filter((a) => a.of === of);
       assert.ok(mine.length <= FIG_MAX, `${d.id}/${of}: at most ${FIG_MAX} figures`);
       mine.forEach((a, k) => assert.equal(a.block, figKey(of, k + 1), `${d.id}/${of}: keys in print order`));
+      // (a slide's slider prints its series along the slider, no end of its own: slider-stops.ts, tests/notes-slider-stops.test.ts)
+      const along = mine.some((a) => a.at.k === 'slider'), isEnd = (m: typeof mine[number]['at']): boolean => m.k === 'end' || (m.k === 'rest' && m.rest === 'end');
       const last = mine.at(-1)!.at;
-      assert.ok(last.k === 'end' || (last.k === 'rest' && last.rest === 'end'), `${d.id}/${of}: the end prints last`);
-      assert.equal(mine.filter((a) => a.at.k === 'end' || (a.at.k === 'rest' && a.at.rest === 'end')).length, 1, `${d.id}/${of}: the end once`);
+      assert.ok(along ? last.k === 'slider' : isEnd(last), `${d.id}/${of}: the end prints last`);
+      assert.equal(mine.filter((a) => isEnd(a.at)).length, along ? 0 : 1, `${d.id}/${of}: the end once`);
       assert.equal(mine.at(-1)!.slide, bs.find((x) => x.parts[0]!.id === of)!.parts.at(-1)!.id, `${d.id}/${of}: the end is the block's last card`);
     }
     for (const b of bs) if (b.parts.at(-1)!.table) assert.ok(!asks.some((a) => a.of === b.parts[0]!.id), `${d.id}/${b.parts[0]!.id}: a summary table prints no figure`);
@@ -180,7 +182,8 @@ test('on paper a name grows toward 8 pt about its middle, never past the figure,
 
 test('the notes place each figure under its block\'s key line, inside the block\'s top, with its lens key in words; the notes without figures are as they were', async () => {
   const d = (await loadBuiltin('ncph'))!;
-  const asks = figureAsks(d);
+  // (a slider's later figures are the group's panels, printed as one figure with the first: tests/notes-figure-group.test.ts)
+  const asks = figureAsks(d).filter((a) => a.at.k !== 'slider' || a.at.n === 1);
   assert.ok(asks.length >= 3, 'NCPH has figures');
   const figs = new Map(asks.map((a) => [a.block, `<svg data-fig="${a.block}"></svg>`]));
   const plain = handoutHTML(d, []), withFigs = handoutHTML(d, [], '', undefined, figs);
@@ -275,6 +278,27 @@ test('the figure frame is told apart by its name, and its storage writes are dro
   const s = new FakeStorage();
   s.setItem('kept', 'overwritten'); s.removeItem('kept'); s.clear();
   assert.equal(s.getItem('kept'), 'yes');
+});
+
+test('a crowded figure sets all its names one step smaller until they stand clear of the ink', () => {
+  // a picture inked everywhere but one pocket, 120 units wide: a 13.6 name 90 units wide printed at 8 pt does not fit it, at a smaller size it does
+  const pic = { w: 800, h: 800 }, gw = 160, grid = new Uint8Array(gw * gw).fill(1);
+  for (let y = 70; y < 90; y++) for (let x = 20; x < 20 + 28; x++) grid[y * gw + x] = 0;
+  const ink = { w: gw, h: gw, grid }, names = [{ box: { x: 120, y: 380, w: 90, h: 17, f: 13.6 } }];
+  const unit = 100 / pic.w;
+  const full = placeNames(names, pic, unit, { ink });
+  const fit = placeFit(names, pic, unit, { ink });
+  assert.ok((full[0]!.cost ?? 0) > 0, 'at 8 pt the name has no clear ground');
+  assert.ok(fit.scale < 1, 'the figure steps its names down');
+  assert.ok(fit.scale >= 0.78, 'never below 6 pt');
+});
+
+test('a close view of the hepatic veins and the heart is not called the portal veins in the abdomen', () => {
+  const l = legendOf({ view: 'body', lens: 'heat', key: keyModel('heat', 'light'), names: ['right atrium', 'right hepatic vein', 'IVC'] });
+  assert.ok(!/portal veins in the abdomen/.test(l.sentence), l.sentence);
+  assert.match(l.sentence, /^Right atrium, right hepatic vein and IVC, shown close up; vessels colored by congestion/);
+  assert.match(l.sentence, /IVC is the inferior vena cava\.$/);
+  assert.equal(legendOf({ view: 'body', lens: 'pressure', key: keyModel('pressure', 'light'), names: ['spleen', 'stomach'] }).sentence.startsWith('The portal veins in the abdomen'), true);
 });
 
 test('the snapshot walk takes a slide\'s other camera view at its own beat, a card in front counted; the end at the slide\'s last picture', async () => {

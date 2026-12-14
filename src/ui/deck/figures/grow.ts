@@ -265,6 +265,8 @@ export function placeFit(names: readonly NameIn[], pic: { w: number; h: number }
 export interface NameText { x: number; y: number; size: number; /** the text is where the name's value begins (evenName marked it: its size no longer shows it) */ val?: boolean }
 /** The size a figure is guessed to print at before the notes are laid out, mm wide (a hero figure is about two thirds of the text): the columns are made for the names grown that much. */
 export const PRINT_GUESS_MM = 100;
+/** The sizes a figure's strays are judged at: the guess and a smaller print (a smaller print gives the names less ground). */
+export const PRINT_GUESSES_MM = [PRINT_GUESS_MM, 70] as const;
 
 /**
  * The names no ground in the picture holds, judged at the guessed print size (owner, 14 Dec 2026: "names must never sit on vessels or overlap each other"): each still on strong ink where
@@ -395,7 +397,8 @@ export function edgeColumns(names: readonly NameIn[], links: readonly Link[], pi
   const wide = { l: Math.max(0, ...edges.l.map((l) => names[l.name]!.box.w)), r: Math.max(0, ...edges.r.map((l) => names[l.name]!.box.w)) };
   // (a name no ground holds joins a column the figure already has, the nearer one, when it is no wider than that column: the figure grows no wider for it)
   const home = (l: Link): 'l' | 'r' | null => {
-    const w = names[l.name]!.box.w, sides = (['l', 'r'] as const).filter((c) => has[c] && w <= 1.1 * wide[c] && !edges[c].some((e) => e.name === l.name));
+    const n = names[l.name]!, w = Math.min(n.box.w, n.two ? n.two.box.w : Infinity);
+    const sides = (['l', 'r'] as const).filter((c) => has[c] && w <= 1.1 * wide[c] && !edges[c].some((e) => e.name === l.name));
     return sides.length ? sides.reduce((a, b) => ((a === 'l' ? l.dot.x : s - l.dot.x) <= (b === 'l' ? l.dot.x : s - l.dot.x) ? a : b)) : null;
   };
   for (const side of ['l', 'r'] as const) {
@@ -403,7 +406,8 @@ export function edgeColumns(names: readonly NameIn[], links: readonly Link[], pi
     if (!edge.length) continue;
     const on = [...edge, ...extra.filter((l) => home(l) === side && !(['l', 'r'] as const).some((c) => has[c] && edges[c].some((e) => e.name === l.name)))];
     const cs = [...on].sort((a, b) => Math.round(a.dot.y) - Math.round(b.dot.y) || (side === 'l' ? a.dot.x - b.dot.x : b.dot.x - a.dot.x)).map((l) => {
-      const n = names[l.name]!, two = !!n.two && n.box.w > SPLIT_W * s;
+      // (a name that joined the column in two lines because its one line is wider than the column breaks there)
+      const n = names[l.name]!, two = !!n.two && (n.box.w > SPLIT_W * s || (extra.includes(l) && n.box.w > 1.1 * wide[side]));
       return { l, two, box: two ? n.two!.box : n.box };
     });
     const wMax = Math.max(...cs.map((c) => c.box.w * k));

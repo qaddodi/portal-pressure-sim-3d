@@ -16,7 +16,10 @@ import { leaveTalk } from '../../shell/talk.ts';
 import { caseOf, type Deck } from '../../../decks/schema.ts';
 import type { LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
+import { notesCamera } from '../camera-ask.ts';
 import { tagPanel } from './group.ts';
+import { pressSlider, settingHere } from './slider-step.ts';
+import { labelForm, labelOf } from './slider-stops.ts';
 import type { WalkHooks } from './run.ts';
 import { endOf, itemFor } from './item-of.ts';
 export { endOf, itemFor };
@@ -91,6 +94,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
   try {
     // the look the notes print in (Light), the flow marks off and the figure's own detail pinned: in memory only, and put back below
     s.setUnsaved({ look: 'light' as LookChoice, lookChosen: true, autoDetail: false });
+    notesCamera.wholeRoute = true;
     if (marks.chevrons) { b.setUnsaved({ chevrons: false, keyChevrons: false }); sceneApi.setBlood({}); }
     clock.setDrawing(false);
     // (the talk read in and opened, the lobule made when a figure needs it; then its states and its charts, before the first figure)
@@ -126,15 +130,20 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
                   return null;
                 }
               }
+              // (a figure along a slide's slider: the slider is put at the figure's value as a finger would, and the picture is of the state that gives; slider-step.ts)
+              if (a.at.k === 'slider') {
+                try { ticket = await pressSlider(api, ticket, deck, a.slide, a.at.x); } catch (e) { console.warn(`[notes] ${a.slide} at ${a.at.x}: ${String((e as Error)?.message ?? e)}`); continue; }
+              }
               const d0 = clock.nowReal();
-              const made = await drawFigure(a.button && a.button.k > 0 ? `${title}, ${a.button.label}` : title, ratio, a.block);
+              const setting = a.at.k === 'slider' ? await settingHere(deck, deck.slides.find((x) => x.id === a.slide)!, a.at.x) : null;
+              const made = await drawFigure(a.button && a.button.k > 0 ? `${title}, ${a.button.label}` : title, ratio, a.block, setting ?? undefined);
               if (clock.nowReal() - q0 > SLOW_MS) {
                 const ph = Object.entries(plan.phasesOf(api.stats())).filter(([, ms]) => ms >= 50).map(([k, ms]) => `${k} ${Math.round(ms)}`).join(', ');
                 console.warn(`[notes] ${a.slide}: setting the slide ${Math.round(d0 - q0)} ms (${ph}), the figure ${Math.round(clock.nowReal() - d0)} ms`);
               }
               if ('why' in made) { console.warn(`[notes] ${a.slide} printed without a picture: ${made.why}`); return null; }
               const v = api.verify(ticket);
-              if (v.valid) return made.svg;
+              if (v.valid) return setting ? tagPanel(made.svg, { label: labelOf(setting, labelForm(deck.slides.find((x) => x.id === a.slide)!)), lens: a.lens }) : made.svg;
               console.warn(`[notes] ${a.slide}: the page moved under the picture (${v.reasons.join('; ')})`);
             } finally {
               if (press && api.act) {
@@ -160,6 +169,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
       on.took(i, svg && a.label && !a.button ? tagPanel(svg, { label: a.label, lens: a.lens }) : svg);
     }
   } finally {
+    notesCamera.wholeRoute = false;
     setStaticLayout(false); setStaticApply(false); setCaptureStill(false); setCaptureSettle(false); unholdCss(); setModelBank(false);
     figureShot.release();
     useSettings.getState().setUnsaved(look);

@@ -15,6 +15,7 @@ import type { CompareOpt } from '../../../decks/controls.ts';
 import { blocksOf } from '../notes-model.ts';
 import type { FigureAsk } from './blocks.ts';
 import { showsFigure } from './blocks.ts';
+import { sliderOf } from './slider-stops.ts';
 
 /** A compare button as the notes read it: its place in the row (k), the caption words, whether it is the slide's own state, and the lens the figure it makes is coloured by. */
 export interface ButtonState { k: number; label: string; own: boolean; how: CompareOpt['how']; lens: string | null }
@@ -41,7 +42,7 @@ export function buttonStates(s: Pick<Slide, 'controls' | 'scene'>): ButtonState[
 export function withStates(d: Pick<Deck, 'id' | 'slides'>, asks: readonly FigureAsk[]): FigureAsk[] {
   const group = new Map<string, FigureAsk[]>();
   for (const b of blocksOf(d)) {
-    const id = b.parts[0]!.id, last = b.parts.at(-1)!, states = showsFigure(last) ? buttonStates(last) : null;
+    const id = b.parts[0]!.id, last = b.parts.at(-1)!, states = showsFigure(last) && !sliderOf(last) ? buttonStates(last) : null;
     if (!states) continue;
     group.set(id, states.map((st): FigureAsk => ({
       block: stateKey(id, st.k), of: id, slide: last.id, lens: st.lens, at: { k: 'end' }, label: st.label, button: { k: st.k, of: states.length, label: st.label, own: st.own },

@@ -173,6 +173,19 @@ export function dragWhatIf(deck: Deck, i: number, paths: readonly string[], x: n
     }, () => { if (n === dragN) dragRelease(); });
   }, SLIDER_REST_MS);
 }
+/** A what-if slider value taken as a settled state, for the notes' figures along a slider (ui/deck/figures/slider-step.ts): the state the value settles at, worked out as the charts read it (the same
+ *  step a parameter button takes, from the slide's own state), is what the model is sent to, so the figure and every reading printed with it are ONE state. A drag lets the live model ease and
+ *  settle on its own, which a paused page never does: its quiet settle sat 0.4 mmHg off the bedside state the ladder read (Stiffness 2 at 0.5, 14 Dec headless). At the slide's own value
+ *  the slide's own state is back. */
+export const setWhatIfSettled = (deck: Deck, i: number, paths: readonly string[], x: number): Promise<void> => pressHeld('the slider', async () => {
+  const key = slideKey(deck, i), own = stateOf(deck, i), words = variantOf(key);
+  setSliderAt(key, x);
+  if (x === whatIfStart(deck, i, paths, NaN)) { morph(own?.snap); useVariant.getState().set(key, words, null); return; }
+  const r = (await engine().sequence([{ params: patchOf(paths, x) }], own?.base))[0];
+  if (r?.snap) morph(r.snap); else sendParams(patchOf(paths, x), { settle: true });
+  useVariant.getState().set(key, words, r?.fp ? { fp: r.fp as VariantState['fp'], params: r.params } : null);
+});
+
 /** Where the slider starts: the slide's own value at its first path (its computed state's parameters), else the low end. */
 export const whatIfStart = (deck: Deck, i: number, paths: readonly string[], min: number): number => valueAt(stateOf(deck, i)?.params, paths[0]!) ?? min;
 
