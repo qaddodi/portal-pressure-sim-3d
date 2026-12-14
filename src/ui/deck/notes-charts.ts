@@ -21,6 +21,7 @@ import { idPrefix } from '../charts/svg.ts';
 import { INSTRUMENT_TOOLS } from '../../decks/charts.ts';
 import { WAIT_WORDS } from '../charts/fit.ts';
 import { STRIP_W } from './notes-wrap.ts';
+import { isExaggerated } from '../../decks/exaggerated.ts';
 import { planOfSlide, stepClocks, stepPlanOf, stepsKey } from './figures/proc-steps.ts';
 import type { PrintStep } from '../charts/print-step.ts';
 
@@ -103,6 +104,8 @@ export const noFlowLines = (deckId: string): ReadonlyMap<string, string> => noFl
 
 /** The SVG pictures a slide's data card draws, in its order; none for a slide with no chart card (a title, a device card, a slide with no data card) or one that plays live. */
 export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, step?: PrintStep): string[] {
+  // (a slide the deck calls a deliberate exaggeration prints no chart: its readings are past the real ones)
+  if (isExaggerated(slide)) return [];
   const i = deck.slides.findIndex((s) => s.id === slide.id), cs = copiedOf(deck.id)?.slides[i] as { tool?: { kind?: unknown; range?: unknown } } | undefined;
   if (playsLive(cs?.tool) || (isRecorded(cs?.tool) && !hasRecording(deck.id, slide.id, cs?.tool))) return [];
   // (a Doppler that records no flow prints no box: the slide's words carry one sentence that says so; one with no samples at all prints nothing and claims nothing)
