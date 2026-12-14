@@ -229,7 +229,9 @@ test('every sheet the notes tab lays out carries its page number and the copyrig
   sheets.forEach((s, i) => {
     const foot = s.lastElementChild!;
     assert.equal(foot.className, 'sheet-foot');
-    assert.equal(foot.textContent, `${CREDIT}${i + 1} of ${sheets.length}`);
+    // (a magazine folio, as the samples he approved, 14 Dec: the page number and the talk's name, not "3 of 7")
+    assert.equal(foot.textContent, `${CREDIT}${i + 1}The portal circulation`);
+    assert.equal(foot.lastElementChild!.firstElementChild?.textContent, String(i + 1), 'the page number set apart from the name');
     const head = s.children[0]!;
     if (i === 0) assert.notEqual(head.className, 'sheet-head', 'page 1 opens with the title itself');
     else assert.equal(`${head.className}: ${head.textContent}`, 'sheet-head: Lecture notes · The portal circulation');

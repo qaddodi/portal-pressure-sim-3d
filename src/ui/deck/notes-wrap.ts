@@ -16,8 +16,10 @@ import { parseWrapAttr } from './figures/wrap.ts';
 export const COL_GAP_MM = 6;
 /** The air between what the figure draws and a line of words, mm (the two outside reviews, 13 Dec: 3 to 4 mm from the visible contour). */
 export const AIR_MM = 4.5;
-/** The height of one band of the outline, mm: one line of the background (12.5 pt), so each line meets one band. */
-export const BAND_MM = 4.41;
+/** The line of the background, pt (the approved magazine samples, 14 Dec: 9.3 pt Fraunces on 13.2 pt; handout.ts BODY). */
+export const BODY_LINE_PT = 13.2;
+/** The height of one band of the outline, mm: one line of the background, so each line meets one band. */
+export const BAND_MM = (BODY_LINE_PT * 25.4) / 72;
 /** The words follow the figure's outline line by line (the two outside reviews, 13 Dec: "a vertical wall ... the eye sees a hidden rectangle"), as a journal runs text round a
  *  silhouette: an inward pocket shorter than this many lines is bridged, so no line starts in a notch, */
 export const POCKET_LINES = 3;
@@ -41,6 +43,9 @@ export const HALF_W_SHARE = 0.5;
  *  look beautiful"). */
 export const HERO_W_SHARE = 1;
 export const HERO_SHARE = 0.68;
+/** A hero is a wide figure, at least this much wider than it is tall: across the page it leaves no paper beside it (the samples he approved, 14 Dec, set the sinusoid wall so); a figure near
+ *  square is set beside its words, as the samples set the lobule (across the page, a hexagon stood between two blank margins, run16). */
+export const HERO_ASPECT = 1.4;
 /** A block whose background is shorter than this many characters is set as a column plate: beside a two-thirds figure its words stopped halfway down (review, fault 2). */
 export const SHORT_CHARS = 700;
 /** The tallest the figure is made, as a share of the sheet's room (reviews: 48 to 52%). */
@@ -55,10 +60,10 @@ export const COVER_FIG_SHARE = 0.4;
 export const FIG_STEPS = [0.92, 0.84, 0.76, 0.68] as const;
 /** The room under the figure for its caption, mm: "Fig. N." and the lens's name on one line, its legend on the next (7 pt). */
 export const KEY_MM = 8.5;
-/** The widest a lens key is, mm (the figure's number, the lens's name, the two ends and the bar at 7 pt): the words keep clear of it under the figure. */
-export const KEY_W_MM = 80;
 /** The width of a caption that is the figure's number alone ("Fig. 12"), mm. */
 export const NUM_W_MM = 14;
+/** The narrowest a chart beside a figure is set, as a share of a column's width (handout.ts sets the same floor). */
+export const CHART_SHARE = 0.8;
 /** The air above a plate's body (under its title) and under it (over the columns that go on), mm: handout.ts sets them, the plate's room counts them. */
 export const PLATE_GAP_MM = 6.2;
 /** A plate goes on a sheet only when the columns under it keep at least this much room, mm. */
@@ -96,7 +101,8 @@ export function plateOf(rows: readonly number[], aspect: number, w: number, maxH
     e.push(Math.max(...rows.slice(Math.max(0, r0 - 1), r1 + 2)) * figW + AIR_MM);
   }
   // (the caption under the figure, its number and lens key (`key`: true, or the caption's width in mm), is kept clear too: one more line)
-  const keyW = key === true ? KEY_W_MM : key || 0;
+  // (a lens key's caption runs the figure's width, its key at the right: the samples' caption, 14 Dec)
+  const keyW = key === true ? figW : key || 0;
   if (keyW) e.push(Math.min(figW, keyW) + AIR_MM);
   // (an inward pocket shorter than POCKET_LINES is bridged: each line takes the least of the widest line within POCKET_LINES - 1 above and the widest within as many below it)
   const k = POCKET_LINES - 1, at = (i: number): number => e[Math.max(0, Math.min(e.length - 1, i))]!;
@@ -120,8 +126,21 @@ export const roomOf = (box: { w: number; h: number; pad: readonly [number, numbe
 const kids = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElement[];
 const has = (e: Element, cls: string): boolean => e.classList.contains(cls);
 const first = (es: HTMLElement[], cls: string): HTMLElement | undefined => es.find((e) => has(e, cls));
-/** The initial beside a figure: the lines it stands in, and the room it takes from them, mm (notes critique 13 Dec, rec 7: about 9 mm for a 45 pt capital). */
-export const DC_LINES = 3, DC_MM = 9.5;
+/** The initial beside a figure: the lines it stands in, and the room it takes from them when its letter's own width is not known, mm (notes critique 13 Dec, rec 7). */
+export const DC_LINES = 3, DC_MM = 12.5;
+/** The initial's size, pt (the display face's capital from the first line's cap height to the third line's baseline, at the face's 93 in 100 size-adjust), and the height of the box it stands in
+ *  in the columns, never taller than its three lines, so the fourth line starts at the paragraph's edge (handout.ts sets both). */
+export const DC_PT = 51.6, DC_BOX_PT = 36;
+/** Each capital's advance at DC_PT in the notes' display face, semibold, mm (measured in Chromium, 14 Dec): the room an initial takes is its own letter's, so a wide M never runs into its
+ *  words and a narrow I never stands off from them (run16: a fixed 9.5 mm let the P overlap its line). */
+const DC_ADV_MM: Readonly<Record<string, number>> = {
+  A: 11.6, B: 11.5, C: 11.4, D: 12.9, E: 10.7, F: 9.8, G: 12.4, H: 13.7, I: 6.4, J: 7.7, K: 12.7, L: 10.1, M: 14.8,
+  N: 12.3, O: 13, P: 11.3, Q: 13.1, R: 12.1, S: 10, T: 11.2, U: 12, V: 11.3, W: 16.9, X: 11.7, Y: 11.1, Z: 10.3,
+};
+/** The air between the initial and its words, mm. */
+export const DC_GAP_MM = 1.2;
+/** The room an initial takes from its three lines, mm: its letter's advance and the air after it. */
+export const dcRoom = (letter: string): number => (DC_ADV_MM[letter.toUpperCase()] ?? DC_MM - DC_GAP_MM) + DC_GAP_MM;
 const make = (from: Element, tag: string, cls: string): HTMLElement => { const e = from.ownerDocument.createElement(tag); e.className = cls; return e; };
 const copy = <T extends HTMLElement>(e: T): T => e.cloneNode(true) as T;
 
@@ -156,7 +175,7 @@ export interface Story {
   paras: string[]; say: HTMLElement | null;
   /** its first paragraph opens the notes' words (handout.ts `lead`: set with a drop cap) */
   lead: boolean;
-  /** it opens a part of the talk (its kicker) with a view not printed before, and is not the opening block: its figure is a hero (HERO_W_SHARE) */
+  /** it opens a part of the talk (its kicker) with a wide view (HERO_ASPECT) not printed before, and is not the opening block: its figure is a hero (HERO_W_SHARE) */
   hero: boolean;
   /** the questions, whole */
   asks: HTMLElement[];
@@ -173,7 +192,7 @@ export function storyOf(sec: HTMLElement): Story | null {
   const many = parts.filter((p) => has(p, 'pic') && has(p, 'many'));
   const ps = sayEl ? kids(sayEl).filter((p) => !has(p, 'lbl')) : [];
   const paras = ps.map((p) => p.textContent ?? '').filter((x) => x.trim()), lead = !!ps[0] && has(ps[0], 'lead');
-  const hero = !lead && !f.again && t.some((e) => has(e, 'kick'));
+  const hero = !lead && !f.again && f.aspect >= HERO_ASPECT && t.some((e) => has(e, 'kick'));
   return {
     sec, fig: f.fig, rows: f.rows, left: f.left, aspect: f.aspect, key: f.key,
     // (the opening figure, under the cover, is never a column plate: page 1 opens with the figure first, its words beside it)
@@ -217,16 +236,25 @@ export function plateEls(s: Story, g: Plate, side: 'l' | 'r' = 'l'): { plate: HT
     return top < cut - 1e-6 && at > cut + 1e-6 ? [{ w: st.w, h: cut - top, dc: true }, { w: st.w, h: at - cut, dc: false }] : [{ ...st, dc: top < cut - 1e-6 }];
   });
   // (the initial's three lines start together, at the farthest of them, so the letter stands square beside all three)
-  // (and never short of where the lines under them start: a block of words beside an initial that starts left of the lines below it read as a misaligned paragraph, 13 Dec proof)
+  // (and the letter never stands left of where the lines under it start: set at the paragraph's edge, it is never beside empty paper; the lines under it may reach further in, where the figure
+  // narrows, as the samples he approved set it (14 Dec; he circled an initial standing out beside blank paper, run16))
   const below = runs.find((r) => !r.dc)?.w ?? 0;
-  const dcW = Math.max(0, below - DC_MM, ...runs.filter((r) => r.dc).map((r) => r.w));
+  const dcW = Math.max(0, below, ...runs.filter((r) => r.dc).map((r) => r.w));
   if (s.lead && side === 'l') for (const r of runs) if (r.dc) r.w = dcW;
+  // (a float a line: each as tall as a line of the words, in the words' own unit, so a line meets exactly one float and never takes the next one's width for a hair of rounding (run16: the
+  // fourth line stood indented under the initial); only the figure's last part line and its caption's band are set in mm)
   for (const st of runs) {
-    const sp = make(s.sec, 'div', side === 'r' ? 'plate-sp r' : 'plate-sp');
-    sp.setAttribute('data-w', String(st.w));
-    if (st.dc && side === 'l') sp.setAttribute('data-dc-line', '');
-    sp.style.setProperty('width', `${st.w}mm`); sp.style.setProperty('height', `${st.h.toFixed(2)}mm`);
-    text.append(sp);
+    let t = st.h;
+    while (t > 1e-3) {
+      const line = t > BAND_MM - 1e-3, h = line ? BAND_MM : t;
+      const sp = make(s.sec, 'div', side === 'r' ? 'plate-sp r' : 'plate-sp');
+      sp.setAttribute('data-w', String(st.w));
+      sp.setAttribute('data-h', h.toFixed(3));
+      if (st.dc && side === 'l') sp.setAttribute('data-dc-line', '');
+      sp.style.setProperty('width', `${st.w}mm`); sp.style.setProperty('height', line ? `${BODY_LINE_PT}pt` : `${h.toFixed(3)}mm`);
+      text.append(sp);
+      t -= h;
+    }
   }
   body.append(copy(s.fig), text);
   plate.append(head, body);
@@ -253,7 +281,7 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
   const letter = s.lead ? /^[A-Za-z]/.exec(s.paras[0] ?? '')?.[0] ?? '' : '';
   const sps = ([...text.children] as HTMLElement[]).filter((k) => k.classList.contains('plate-sp') && k.getAttribute('data-dc-line') != null);
   const initial = (on: boolean): void => {
-    for (const sp of sps) sp.style.setProperty('width', `${(Number(sp.getAttribute('data-w')) + (on ? DC_MM : 0)).toFixed(2)}mm`);
+    for (const sp of sps) sp.style.setProperty('width', `${(Number(sp.getAttribute('data-w')) + (on ? dcRoom(letter) : 0)).toFixed(2)}mm`);
     const body = text.parentElement;
     if (!body) return;
     if (on) { body.setAttribute('data-dc', letter); body.style.setProperty('--dc-x', `${Number(sps[0]?.getAttribute('data-w') ?? 0)}mm`); }
@@ -289,6 +317,8 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
     for (; k < es.length && !full; k++) {
       const q = copy(es[k]!);
       text.append(q);
+      // (a chart that does not fit at the measure beside the figure is tried at its narrowest, four fifths of a column (handout.ts), so it is shorter: the samples' chart beside its figure)
+      if (over() && has(q, 'pic')) q.style.setProperty('width', `calc(var(--col) * ${CHART_SHARE})`);
       if (over()) { drop(q); full = true; break; }
     }
     return k;

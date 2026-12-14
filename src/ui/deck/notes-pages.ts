@@ -17,7 +17,8 @@ import { CREDIT } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
 import { growNames, growTransform, parseName } from './figures/grow.ts';
 import {
-  AIR_MM, COL_GAP_MM, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM, figWMax, figShare, fill, plateEls, plateOf, roomOf, sentencesOf,
+  AIR_MM, BAND_MM, COL_GAP_MM, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
+  figWMax, figShare, fill, plateEls, plateOf, roomOf, sentencesOf,
   storyOf, type Plate, type Story,
 } from './notes-wrap.ts';
 
@@ -288,7 +289,7 @@ export interface SheetMarks {
   holes?: number;
 }
 /** The tallest blank a column may leave on a sheet that does not end the talk, mm: three lines of the background (owner, 13 Dec 2026 evening: "empty areas like lands of emptiness"). */
-export const HOLE_MM = 13.2;
+export const HOLE_MM = 3 * BAND_MM;
 export const sheetScore = (m: SheetMarks): number =>
   m.empty + 0.1 * m.shrunk + 0.03 * m.spilled + (m.stranded ? 0.15 : 0) + (m.lone ? 0.08 : 0) + (m.aimsOff ? 0.1 : 0) + 0.25 * (m.holes ?? 0);
 
@@ -296,12 +297,13 @@ export const sheetScore = (m: SheetMarks): number =>
  *  so they end level, as a journal's do above a figure) and opens a new one under it. A unit goes into its section's fragment when the column's last fragment is that section's (so a block stays
  *  one block in a column); a fragment that continues a section drops its top space, one the section goes on from drops its rule. A column runs over when its content is taller than the column.
  *  Each sheet is laid in several versions (TRIES) from where the sheet before it ended, and the version that leaves the least of its page empty is kept: a page is composed, not poured. */
-function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n: number, o: SheetsOf, aims: HTMLElement | null, colophon: HTMLElement | null = null) {
+function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n: number, o: SheetsOf, aims: HTMLElement | null, colophon: HTMLElement | null = null,
+  toc: HTMLElement | null = null) {
   let col!: HTMLElement, sheet!: HTMLElement, region!: HTMLElement, foot!: HTMLElement;
   // (the units laid in this region, in order: a balanced region is laid again from them; the charts waiting for the head of the next column)
   let placed: Unit[] = [], held: Unit[] = [];
   // (the sheets kept so far, the plates on them (they alternate sides), and the version being laid now: its plates, the figures set smaller, the blocks spilled into the columns)
-  let kept = 0, plates = 0, laidPlates = 0, shrunk = 0, spilled = 0, aimsOut = !aims, aimsOff = false, aimsBeside = false;
+  let kept = 0, plates = 0, laidPlates = 0, shrunk = 0, spilled = 0, aimsOut = !aims && !toc, aimsOff = false;
   const classed = (e: Element, cls: string): boolean => e.className.split(' ').includes(cls);
   const kidsOf = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElement[];
   const bandsOf = (sh: HTMLElement): HTMLElement[] => kidsOf(sh).filter((c) => classed(c, 'band'));
@@ -336,7 +338,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   const newSheet = (first: Unit | undefined, close = false): void => {
     sheet = doc.createElement('div');
     sheet.className = 'sheet';
-    // (the running head, from page 2: "Lecture notes · the talk's title" at the left, the part of the talk the sheet opens in at the right, so a reader knows where they are; page 1 opens with the title)
+    // (the running head, from page 2: "Lecture notes · the talk's title" at the left, the part of the talk the sheet opens in at the right, so a reader knows where they are;
+    // page 1 opens with the title)
     if (kept > 0 && o.head) sheet.append(line('sheet-head', 'div', o.label ? `${o.label} · ${o.head}` : o.head, partOf(first)));
     if (band && kept === 0) { const b = doc.createElement('div'); b.className = 'band'; b.append(band); sheet.append(b); }
     // (the copyright line and the page number close every sheet, so they are on every printed page; the number is filled in once the sheets are counted)
@@ -404,7 +407,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
    *  picture heading the next column. A question never breaks from its answer, nor a chart or a figure from its caption. */
   const split = (u: Unit, alone = false): Unit | null => {
     const top = !alone && u.el.matches('div.top');
-    if ((alone || top) && !u.breaks && u.el.children.length > 1 && !u.el.matches('div.ask') && !u.el.matches('figure.pic') && !u.el.matches('figure.fig') && !u.el.matches('div.pic-last')) {
+    // (nor the running order or the objectives from their label)
+    const whole1 = ['div.ask', 'figure.pic', 'figure.fig', 'div.pic-last', 'nav.rail', 'div.aims'].some((q) => u.el.matches(q));
+    if ((alone || top) && !u.breaks && u.el.children.length > 1 && !whole1) {
       const kids = kidsOf(u.el);
       const part = (from: number, to: number, cont: boolean): Unit => {
         const el = u.el.cloneNode(false) as HTMLElement;
@@ -566,15 +571,24 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (a figure of height h, its words filled beside it: null when the plate leaves the columns no room)
     const attempt = (h: number): { plate: HTMLElement; rest: HTMLElement[]; g: Plate } | null => {
       const g = plateOf(rows, s.aspect, page.w, h, s.key, share), els = plateEls(s, g, side);
-      // (page 1's objectives beside the opening figure, after its words, where they fit: the paper the words leave beside the figure is theirs)
-      const st = !aimsOut && aims && s.lead && kept === 0 ? { ...s, after: [aims, ...s.after] } : s;
+      // (page 1's running order beside the opening figure, after its words, its readings and its chart, where it fits (the approved samples, 14 Dec))
+      const st = toc && !aimsOut ? { ...s, after: [...s.after, toc] } : s;
       // (a chart beside the figure keeps a column's width)
       els.text.style.setProperty('--col', `${colOf(page.w).toFixed(2)}mm`);
+      for (const k of kidsOf(b)) drop(k);
       b.append(els.plate);
       const fh = (g.steps.reduce((a, x) => a + x.h, 0) * 96) / 25.4;
-      const rest = fill(st, els.text, () => readMetric(els.body, 'offsetHeight') > fh + 0.5, drop).filter((e) => !classed(e, 'aims'));
+      let rest = fill(st, els.text, () => readMetric(els.body, 'offsetHeight') > fh + 0.5, drop);
+      // (page 1's objectives a band across the sheet under the opening plate (his pick on the outside reviews, 13 Dec, "Figure first"; the samples' band, 14 Dec), counted in the room the
+      // columns keep, so the figure is sized with them on the sheet; the running order that found no room beside the figure joins the band, at its right, rather than go on alone overleaf)
+      if (!aimsOut && aims && kept === 0) {
+        b.append(aims);
+        if (room() < FIT_MM) drop(aims);
+        const t = aims.parentElement ? rest.find((e) => classed(e, 'rail')) : undefined;
+        if (t) { b.append(t); if (room() < FIT_MM) drop(t); else rest = rest.filter((e) => e !== t); }
+      }
       if (room() >= FIT_MM) return { plate: els.plate, rest, g };
-      drop(els.plate);
+      for (const k of kidsOf(b)) drop(k);
       return null;
     };
     // (whether what is left of the block fits the columns under the plate, on this sheet; the columns are left empty again)
@@ -601,8 +615,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (!laid && fits != null) laid = attempt(fits);
     if (!laid) return fail();
     // (words that end well above the figure's foot: the figure is set to the words' depth, so no blank stands beside it (magazine review 13 Dec, fault 2);
-    // a figure that shrinks gives the words more measure, so it is measured again, at most SNUG_TRIES times, never under the last of FIG_STEPS of its size; never the opening figure)
-    for (let k = 0; k < SNUG_TRIES && !s.lead && !s.hero; k++) {
+    // a figure that shrinks gives the words more measure, so it is measured again, at most SNUG_TRIES times, never under the last of FIG_STEPS of its size; the opening figure too, 14 Dec)
+    for (let k = 0; k < SNUG_TRIES && !s.hero; k++) {
       const deep = wordsDeep(laid.plate), h = Math.max(deep + SNUG_MM, FIG_STEPS.at(-1)! * want, least * want);
       if (!(deep > 0) || laid.g.figH - h < SNUG_MM) break;
       const was = laid.g.figH, n0 = laid.rest.length, kept0 = keeps(laid.rest);
@@ -614,7 +628,6 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       break;
     }
     const { plate, rest, g } = laid;
-    aimsBeside = !!plate.querySelector?.('.plate-text > .aims');
     plate.classList.toggle('open', rest.length > 0);
     laidPlates++;
     shrunk += Math.max(0, 1 - g.figH / Math.max(1, full));
@@ -629,16 +642,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const deep = Math.max(0, ...ks.map((k) => readMetric(k, 'offsetTop') + readMetric(k, 'offsetHeight')));
     return Number.isFinite(deep) ? mm(deep) : 0;
   };
-  /** Page 1's objectives under the first plate, across the sheet, when the sheet keeps room for the columns under them (his pick on the outside reviews, 13 Dec, "Figure first"). */
-  const under = (el: HTMLElement): boolean => {
-    const b = bandsOf(sheet).filter((x) => classed(x, 'plate-band')).at(-1);
-    if (kept !== 0 || !b) return false;
-    b.append(el);
-    if (room() >= FIT_MM && colsIn(region).every((c) => !overCol(c))) return true;
-    drop(el);
-    return false;
-  };
   const aimsUnit = (): Unit => ({ el: aims!, from: null, first: true, last: true });
+  const tocUnit = (): Unit[] => (toc ? [{ el: toc, from: null, first: true, last: true }] : []);
 
   /** What a story does on this sheet: its plate (the units that go on under it), its pieces in the columns (null), or the sheet ends before it ('end'). */
   const plateStep = (u: Unit, t: Try): Unit[] | null | 'end' => {
@@ -650,7 +655,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (!laid && fresh() && bandsOf(sheet).length) laid = tryPlate(s, t, COVER_FIG_SHARE);
     if (laid) {
       const rest = restUnits(s, laid);
-      if (!aimsOut) { aimsOut = true; if (!aimsBeside && !under(aims!)) { rest.unshift(aimsUnit()); aimsOff = true; } }
+      // (the objectives under the opening plate when they fit there (tryPlate), else at the head of the columns)
+      if (!aimsOut) { aimsOut = true; if (aims && aims.parentElement?.parentElement !== sheet) { rest.unshift(aimsUnit()); aimsOff = true; } }
       return rest;
     }
     if (fresh()) { spilled++; return null; }
@@ -712,7 +718,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // (a chart still waiting takes the next room there is before a plate or the end of the notes)
       if (!queue.length || queue[0]!.story) {
         // (one that does not fit ends the sheet: it and the ones after it open the next, in their order)
-        while (held.length) { const x = held.shift()!; const r = flow(x, false); if (r !== 'ok') { if ((globalThis as any).DBG) console.log('DBGE held', freeShare().toFixed(2), x.el.className, JSON.stringify(t)); queue.unshift(r, ...held); held = []; break out; } }
+        while (held.length) {
+          const x = held.shift()!; const r = flow(x, false);
+          if (r !== 'ok') { if ((globalThis as any).DBG) console.log('DBGE held', freeShare().toFixed(2), x.el.className, JSON.stringify(t)); queue.unshift(r, ...held); held = []; break out; }
+        }
         if (!queue.length) break;
       }
       const u = queue[0]!;
@@ -724,7 +733,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       }
       const r = flow(u, true);
       if (r === 'ok') { queue.shift(); continue; }
-      if ((globalThis as any).DBG) console.log('DBGE flow', freeShare().toFixed(2), colsIn(region).indexOf(col), u.el.className, readMetric(u.el, 'offsetHeight'), room().toFixed(0), JSON.stringify(t));
+      if ((globalThis as any).DBG) {
+        console.log('DBGE flow', freeShare().toFixed(2), colsIn(region).indexOf(col), u.el.className, readMetric(u.el, 'offsetHeight'), room().toFixed(0), JSON.stringify(t));
+      }
       queue[0] = r;
       break;
     }
@@ -743,8 +754,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   return {
     /** Lays every sheet: each in the versions of TRIES (stopping at the first that is good enough), the best one kept. */
     run(units: readonly Unit[]): void {
-      const first = !units[0]?.story && !!aims;
-      const q0: Unit[] = first ? [aimsUnit(), ...units] : [...units];
+      // (notes that do not open on a figure: the objectives and the running order head the first column)
+      const first = !units[0]?.story && !aimsOut;
+      const q0: Unit[] = first ? [...(aims ? [aimsUnit()] : []), ...tocUnit(), ...units] : [...units];
       if (first) aimsOut = true;
       /** What each kept sheet started from, so the sheets from one of them on can be laid again. */
       const log: { q: Unit[]; aims: boolean; plates: number; t: Try; laid: number }[] = [];
@@ -818,11 +830,19 @@ function lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units:
   probe.append(host);
   doc.body.append(probe);
   // (the objectives leave the opening: page 1 opens with the title, the standfirst and the first block's figure, and they follow under it; his pick, 13 Dec, "Figure first")
-  const aims = band ? elKids(band).find((k) => hasCls(k, 'aims')) ?? null : null;
+  // (and the running order, which follows the opening block's words: the samples he approved, 14 Dec)
+  const aims = band ? elKids(band).find((k) => hasCls(k, 'aims')) ?? null : null, toc = band ? elKids(band).find((k) => hasCls(k, 'rail')) ?? null : null;
   aims?.remove();
-  composer(doc, host, band, n, o, aims, colophon).run(units);
+  toc?.remove();
+  composer(doc, host, band, n, o, aims, colophon, toc).run(units);
   const sheets = elKids(host);
-  sheets.forEach((sh, i) => { const f = elKids(sh).find((k) => hasCls(k, 'sheet-foot')); if (f?.lastElementChild) f.lastElementChild.textContent = `${i + 1} of ${sheets.length}`; });
+  // (the folio: the page's number, then the talk's title, as a magazine's)
+  sheets.forEach((sh, i) => {
+    const f = elKids(sh).find((k) => hasCls(k, 'sheet-foot')), no = doc.createElement('b'), title = doc.createElement('span');
+    no.textContent = String(i + 1);
+    title.textContent = o.head ?? '';
+    f?.lastElementChild?.replaceChildren(no, title);
+  });
   finMark(host);
   growAll(host);
   probe.remove();
@@ -852,7 +872,7 @@ function wordsEdge(body: HTMLElement): { top: number; h: number; w: number; r: b
   const text = elKids(body).find((k) => hasCls(k, 'plate-text'));
   let at = 0;
   return (text ? elKids(text).filter((k) => hasCls(k, 'plate-sp')) : []).map((sp) => {
-    const h = parseFloat(sp.style.getPropertyValue('height')) || 0, top = at;
+    const h = Number(sp.getAttribute('data-h')) || 0, top = at;
     at += h;
     // (a name keeps AIR_MM from the words, as the drawing does: it never reaches past the outline the words are laid against)
     return { top, h, w: Number(sp.getAttribute('data-w')) - AIR_MM, r: hasCls(sp, 'r') };
@@ -879,9 +899,28 @@ function growAll(root: HTMLElement): void {
   }
 }
 
+/** Each chart set to what it draws (the approved samples, 14 Dec: no empty band under a chart): its box cut to its drawing, read once while the notes stand laid out as one page, before
+ *  they are measured into sheets. A box that already fits is left as it is; where the drawing cannot be read (no layout), nothing changes. */
+function trimCharts(root: HTMLElement): void {
+  for (const k of elKids(root)) {
+    if (k.tagName.toLowerCase() !== 'svg') { trimCharts(k); continue; }
+    if (!k.closest('figure.pic')) continue;
+    const vb = (k.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number), read = (k as Element & { getBBox?: () => { y: number; height: number } }).getBBox;
+    if (vb.length !== 4 || vb.some((v) => !Number.isFinite(v)) || !read) continue;
+    const bb = read.call(k), top = Math.min(vb[1]!, bb.y), bottom = Math.max(bb.y + bb.height + TRIM_AIR, top + 10);
+    if (!(bb.height > 0) || (top >= vb[1]! - 0.5 && bottom >= vb[1]! + vb[3]! - 0.5)) continue;
+    k.setAttribute('viewBox', `${vb[0]} ${top.toFixed(2)} ${vb[2]} ${(bottom - top).toFixed(2)}`);
+    k.style.setProperty('aspect-ratio', `${vb[2]} / ${(bottom - top).toFixed(2)}`);
+    k.removeAttribute('height');
+  }
+}
+/** The air a trimmed chart keeps under its drawing, in its own units. */
+const TRIM_AIR = 2;
+
 /** Lays the full notes out as sheets of two columns, in place: `full` keeps its id and classes and gains `paged` and the sheets' box; its flowing contents move into the
  *  sheets. Returns the number of sheets. */
 export function paginate(doc: Document, full: HTMLElement, o: SheetsOf): number {
+  trimCharts(full);
   const { band, units, colophon } = unitsOf(full);
   // (the iPhone print dialog's sheet, which iOS sizes itself, sets a smaller opening: handout.ts)
   full.classList.toggle('dialog', o.box.paper == null);
