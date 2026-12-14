@@ -49,7 +49,7 @@ test('a trial\'s own table prints once when a comparison with another trial prin
   const html = handoutHTML(d, [], '', new Map([[a, [single, other]], [b, [pair]]]));
   assert.equal(count(html, 'aria-label="PREDESCI trial:'), 0, 'the single table is left out');
   assert.equal(count(html, 'aria-label="SAAG trial:'), 1, 'a trial that is in no comparison still prints');
-  assert.equal(count(html, 'side by side'), 1, 'the comparison prints');
+  assert.equal(count(html, 'aria-label="Timolol 2005 and PREDESCI, side by side'), 1, 'the comparison prints');
 });
 
 test('a chart that says the numbers of one printed before prints once, whatever case it is named for: the six patients compared again (Sites 10, 14 Dec)', async () => {
