@@ -32,6 +32,11 @@ const turned = (t: Element): boolean => tag(t) === 'text' && t.getAttribute('tra
 /** Whether a name holds a turned text. */
 const hasTurned = (g: Element): boolean => kids(g).some(turned);
 
+/** The point a name's label names (svg.ts anchorAttr), or null. */
+const anchorOf = (g: Element): Pt | null => {
+  const m = /^(-?[\d.]+) (-?[\d.]+)$/.exec(g.getAttribute('data-anchor') ?? '');
+  return m ? { x: Number(m[1]), y: Number(m[2]) } : null;
+};
 const nameEls = (svg: Element): Element[] => kids(svg).filter((g) => tag(g) === 'g' && g.getAttribute('data-name') != null);
 const textsOf = (g: Element): NameText[] => kids(g).map((t) => ({ x: num(t, 'x'), y: num(t, 'y'), size: num(t, 'font-size'), ...(t.getAttribute('data-val') != null ? { val: true } : {}) }));
 /** The name in two lines, when it is all text (a chip's ground would need its own shape). */
@@ -176,9 +181,10 @@ export function columnNames(svg: Element): void {
   // (a name of turned text stays by its part: a column sets texts by their own x and y, which a turn is about)
   const ok = boxes.flatMap((b, i) => (b && !hasTurned(groups[i]!) ? [{ b, g: groups[i]! }] : []));
   if (ok.length < 3) return;
-  const names: NameIn[] = ok.map(({ b, g }) => ({ box: b, two: stackFor(g, b) }));
+  const names: NameIn[] = ok.map(({ b, g }) => ({ box: b, two: stackFor(g, b), anchor: anchorOf(g) }));
   const { dots, leads } = marksOf(svg);
-  const links = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w);
+  const links = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w, names.map((n) => n.anchor));
+  for (const l of links) names[l.name]!.led = true;
   // (the names no clear ground holds, judged at the size the figure is guessed to print, may join a column the figure has, a leader to where each stood)
   const faded = svg.getAttribute('data-plate') == null && svg.getAttribute('data-wrap') != null;
   const where = { ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : svg.getAttribute('data-plate') != null ? PLATE_AIR * pic.w : 0 };
@@ -186,8 +192,11 @@ export function columnNames(svg: Element): void {
   const stray = [...new Set(PRINT_GUESSES_MM.flatMap((mm) => strayNames(names, pic, mm / pic.w, where)))].sort((a, b) => a - b);
   // (a column is for the parts in its own band: a name whose part lies far from both sides stays by its part, where layNames stands it on the nearest ground; owner's audit, 14 Dec 2026,
   // "Central vein 2.7 above healthy sits by the portal triad, 60 mm from the central vein")
-  const strays = stray.map((i): Link => links.find((l) => l.name === i) ?? { name: i, dot: { x: names[i]!.box.x + names[i]!.box.w / 2, y: names[i]!.box.y + names[i]!.box.h / 2 }, lead: -1, at: 0 })
-    .filter((l) => inBand(l.dot.x, pic.w));
+  // (its leader runs to the point its label names; a name with neither a leader nor such a point has nothing to point at, and stays by its part)
+  const strays = stray.flatMap((i): Link[] => {
+    const own = links.find((l) => l.name === i), a = names[i]!.anchor;
+    return own ? [own] : a ? [{ name: i, dot: { ...a }, lead: -1, at: 0 }] : [];
+  }).filter((l) => inBand(l.dot.x, pic.w));
   const cols = edgeColumns(names, links, pic, GROW_MAX, strays);
   if (!cols.names.length) return;
   const gone = new Set<Element>(), paths: Element[] = [], spans: [number, number, number, number][] = [];
@@ -292,7 +301,7 @@ function dropNames(svg: Element, gone: (g: Element) => boolean): void {
   let out = new Set<Element>(repeats);
   if (!boxes.some((b) => !b)) {
     const { dots, leads } = marksOf(svg);
-    out = marksWith(svg, gs, linkLeaders(boxes as NameBox[], dots, leads.map((l) => l.ends), vb.w), leads, out);
+    out = marksWith(svg, gs, linkLeaders(boxes as NameBox[], dots, leads.map((l) => l.ends), vb.w, gs.map(anchorOf)), leads, out);
   }
   svg.replaceChildren(...kids(svg).filter((e) => !out.has(e)));
 }
@@ -429,9 +438,10 @@ function placeOnPaper(svg: Element, figMm: number, rightMm?: (y0: number, y1: nu
   }
   const ok = groups.flatMap((g) => { const b = g.getAttribute('data-col') == null ? parseName(g.getAttribute('data-name')) : null; return b ? [{ b, g }] : []; });
   if (!ok.length) return;
-  const names: NameIn[] = ok.map(({ b, g }) => ({ box: b, two: stackFor(g, b) }));
+  const names: NameIn[] = ok.map(({ b, g }) => ({ box: b, two: stackFor(g, b), anchor: anchorOf(g) }));
   const { dots, leads } = marksOf(svg);
-  const links = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w);
+  const links = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w, names.map((n) => n.anchor));
+  for (const l of links) names[l.name]!.led = true;
   // (a plate is clipped whole, and a figure with no wrap design wears no fade: only the faded picture keeps its names inside its fade)
   const faded = svg.getAttribute('data-plate') == null && svg.getAttribute('data-wrap') != null;
   const ink = panel ? withLetter(parseInkAttr(svg.getAttribute('data-ink')), pic, unit) : parseInkAttr(svg.getAttribute('data-ink'));
@@ -457,7 +467,7 @@ function placeOnPaper(svg: Element, figMm: number, rightMm?: (y0: number, y1: nu
     off.add(alive[gone]!);
     alive.splice(gone, 1);
   }
-  const swap = new Map<Element, Element>(), added: Element[] = [];
+  const swap = new Map<Element, Element>(), added: Element[] = [], covered = new Set<Element>();
   alive.forEach((oi, pos) => {
     const { g } = ok[oi]!, n = names[oi]!, gr = laid[pos]!;
     if (capOff.has(g)) return;
@@ -469,17 +479,21 @@ function placeOnPaper(svg: Element, figMm: number, rightMm?: (y0: number, y1: nu
     const link = links.find((x) => x.name === oi);
     const w = box.w * gr.k, h = box.h * gr.k, x = box.x + box.w / 2 - w / 2 + gr.dx, y = box.y + box.h / 2 - h / 2 + gr.dy;
     if (!link) {
-      // (a name with no leader of its own that went far for clear ground draws one, from where it stood to the nearest side of where it stands: grow.ts slideOff)
+      // (a name with no leader of its own that went far for clear ground draws one, from the point its label names (its anchor: grow.ts placeNames) to the nearest side of where it
+      // stands, with the app's dot there; a name with no anchor never goes far)
       if (!gr.from) return;
       const end = { x: Math.max(x, Math.min(x + w, gr.from.x)), y: Math.max(y, Math.min(y + h, gr.from.y)) };
-      // (in the name's own ink, as the app draws a name's leader, and seen all the way: seeLeaders)
-      const ink = kids(g).find((e) => tag(e) === 'text')?.getAttribute('fill') ?? 'currentColor';
+      // (in the name's own ink (its painted text, never the halo copy, whose fill is clear), as the app draws a name's leader, and seen all the way: seeLeaders)
+      const ink = nameInk(g);
       added.push(...seenLead(svg, make(svg, 'line', { x1: r1(gr.from.x), y1: r1(gr.from.y), x2: r1(end.x), y2: r1(end.y), stroke: ink, 'stroke-width': r1(FAR_LEAD.w * pic.w),
         'stroke-linecap': 'round', opacity: FAR_LEAD.op, 'data-far': '' }), unit));
+      added.push(make(svg, 'circle', { cx: r1(gr.from.x), cy: r1(gr.from.y), r: r1(DOT_R * pic.w), fill: ink, opacity: '0.85', 'data-anchor-dot': '' }));
       return;
     }
     const end = { x: Math.max(x, Math.min(x + w, link.dot.x)), y: Math.max(y, Math.min(y + h, link.dot.y)) };
-    if (end.x === link.dot.x && end.y === link.dot.y) return;
+    // (a name that now stands over the point it names needs no leader: the leader, left as the app drew it, pointed from there to where the name no longer is; it goes, and the dot under the
+    // words with it)
+    if (end.x === link.dot.x && end.y === link.dot.y) { covered.add(leads[link.lead]!.el); for (const d of dotsAt(svg, link.dot)) covered.add(d); return; }
     const el = leads[link.lead]!.el, from = leads[link.lead]!.ends[link.at];
     if (tag(el) === 'line') {
       const e = link.at === 0 ? '2' : '1';
@@ -492,6 +506,7 @@ function placeOnPaper(svg: Element, figMm: number, rightMm?: (y0: number, y1: nu
   });
   // (a name left off takes its dot and its leader with it: a dot is only drawn where a name points from it; a reading left off is kept on the figure for its caption, `data-dropped`)
   const gone = marksWith(svg, ok.map((o) => o.g), links, leads, new Set([...off].map((i) => ok[i]!.g).concat(ok.filter((o) => capOff.has(o.g)).map((o) => o.g))));
+  for (const e of covered) gone.add(e);
   const lost = [...off].map((i) => ok[i]!.g).filter((g) => !organCaption(g)).map(nameWords).filter(Boolean);
   if (lost.length) svg.setAttribute('data-dropped', lost.join('; '));
   if (!swap.size && !added.length && !gone.size) return;

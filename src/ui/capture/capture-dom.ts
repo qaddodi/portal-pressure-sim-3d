@@ -253,7 +253,24 @@ function pseudoFlow(c: Ctx, el: Element, which: '::before' | '::after', cs: CSSS
 /** Children in the browser's paint order (capture-model.ts stackRank): a positioned child with a z-index is drawn by it. */
 const inOrder = (kids: HTMLCollection): Element[] => paintOrder(Array.from(kids), (k) => { const cs = readStyle(k); return stackRank(cs.position, cs.zIndex); });
 
+/** An element and its subtree; a figure label that carries what the printed notes need (scene/labels/LabelLayer.tsx notesTags: the point it names, its reading whole) passes it to every
+ *  text read under it, `lab` (page CSS px), so figures/svg.ts draws each leader to that point and prints the reading once rounded. */
 function visit(el: Element, c: Ctx, above: number, clips: ClipRect[], k: number, pclip: Clip | undefined): void {
+  const at = el.getAttribute('data-anchor'), whole = el.getAttribute('data-whole');
+  if (at == null && whole == null) { visitEl(el, c, above, clips, k, pclip); return; }
+  const start = c.out.length;
+  visitEl(el, c, above, clips, k, pclip);
+  // (the anchor stands on the label's root, from its box's corner; the whole reading on the number's own element, so the change line under it keeps its own number)
+  const [dx, dy] = (at ?? '').split(' ').map(Number), box = at != null ? readBox(el) : null;
+  const point = box && Number.isFinite(dx) && Number.isFinite(dy) ? { x: box.left + dx!, y: box.top + dy! } : null;
+  for (let i = start; i < c.out.length; i++) {
+    const it = c.out[i]!;
+    if (it.k !== 'text') continue;
+    const was = it.lab;
+    c.out[i] = { ...it, lab: { x: point?.x ?? was?.x ?? NaN, y: point?.y ?? was?.y ?? NaN, ...(whole ? { whole } : was?.whole ? { whole: was.whole } : {}) } };
+  }
+}
+function visitEl(el: Element, c: Ctx, above: number, clips: ClipRect[], k: number, pclip: Clip | undefined): void {
   if (el.matches(SKIP)) return;
   if (el instanceof SVGElement) { if (el.tagName.toLowerCase() === 'svg' || el.ownerSVGElement) visitSvg(el, c, above, clips, pclip); return; }
   const cs = readStyle(el);

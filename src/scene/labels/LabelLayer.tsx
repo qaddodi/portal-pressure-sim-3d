@@ -36,6 +36,7 @@ import { keyGlassLayer, keyVars, keyFormOf, keyWidthLimit, scaleRows, swatchGrid
 import { useRecording } from '../../ui/capture/record-model.ts';
 import { pillExtra } from '../../ui/layout/plan.ts';
 import { STATIONS } from './stations.ts';
+import { notesNames } from './notes-names.ts';
 import { STENT_STATIONS, decodeGeo, geoPx, geoGapPx, geoLineSize } from './stent-labels.ts';
 import { stentReads } from './stent-reads.ts';
 import { bindLabelHits, labelNodeAt } from './hit.ts';
@@ -107,6 +108,8 @@ interface Rec {
   cur?: HTMLElement;
   rolling?: HTMLElement | null;
   leadTx: string; anchorTx: string;
+  /** what the printed notes read off this label (notesTags): its anchor from the box's corner, and its reading whole */
+  notes?: string;
   rev?: boolean;
   tone?: string;
   unit?: HTMLElement; delta?: HTMLElement; alert?: HTMLElement;
@@ -424,6 +427,22 @@ export function LabelLayer() {
 
 const px = (n: number) => Math.round(n * 100) / 100;
 
+/**
+ * While the printed notes take their pictures (notesNames.on), each station's label carries what the paper needs and the screen does not show: `data-anchor`, the point it names (its
+ * vessel's, as `d.anchor`) from the label box's corner, so every leader on paper ends there (figures/names-dom.ts); and `data-whole`, its reading rounded once from the raw value
+ * (Draw.whole), so the paper never rounds the screen's tenth again. Written only when it changes, and taken off when the walk ends; the app's own labels are as they were.
+ */
+function notesTags(r: Rec, d: Draw): void {
+  const el = r.root, want = notesNames.on && d.anchor ? `${px(d.anchor.x - d.x)} ${px(d.anchor.y - d.y)}|${d.whole ?? ''}` : '';
+  if ((r.notes ?? '') === want) return;
+  r.notes = want;
+  const [at, whole] = want ? want.split('|') : ['', ''];
+  if (at) el.setAttribute('data-anchor', at); else el.removeAttribute('data-anchor');
+  // (on the number's own element: the change line under it keeps its own number)
+  const num = r.cur ?? el;
+  if (whole) num.setAttribute('data-whole', whole); else num.removeAttribute('data-whole');
+}
+
 function paint(r: Rec, d: Draw, ctl: LabelController): void {
   const el = r.root;
   if (!r.shown) { r.shown = true; el.setAttribute('data-on', ''); }
@@ -469,6 +488,7 @@ function paint(r: Rec, d: Draw, ctl: LabelController): void {
       el.style.setProperty('--b', `${px(baselineAt(d.h, d.pad.y, nameAbove(linesOf(word), useUi.getState().vp)))}px`);
     }
   }
+  if (d.kind === 'station') notesTags(r, d);
   if (d.kind === 'station') {
     // what follows the name: the unit, the change badge, an alert, or words in place of the number (written when they change: the box was laid out for them when it took its place)
     if (r.unit) {

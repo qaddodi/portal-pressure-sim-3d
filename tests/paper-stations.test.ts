@@ -81,3 +81,18 @@ test('an anchor dot no printed name points from is left off; a dot with its lead
   assert.equal(kept.filter((i) => i.k === 'box').length, 2, 'the lone dot at 300, 300 is gone');
   assert.ok(!kept.some((i) => i.k === 'box' && i.x === 300));
 });
+
+test('a label\'s reading prints whole from its raw value, rounded once: 9.46 is 9 though the screen said 9.5; a change keeps its sign; a bracket\'s gradient by its name (14 Dec 2026)', async () => {
+  const { anchorAttr } = await import('../src/ui/deck/figures/svg.ts');
+  const t = (text: string, x: number, w: number, lab?: { x: number; y: number; whole?: string }) => ({ k: 'text' as const, text, x, y: 50, w, font: 'normal 500 12px Inter', fill: '#333', halo: '', haloW: 0,
+    spacing: 0, rot: 0, alpha: 1, ...(lab ? { lab } : {}) });
+  const at = { x: 120, y: 90 };
+  const said = (items: ReturnType<typeof stationsWhole>) => (items as { text: string }[]).map((i) => i.text);
+  // (no mmHg on the label, none on the figure: the label's own whole number still stands, from the raw value)
+  assert.deepEqual(said(stationsWhole([t('Portal vein', 0, 60, at), t('9.5', 64, 18, { ...at, whole: '9' })])), ['Portal vein', '9']);
+  assert.deepEqual(said(stationsWhole([t('Right atrium', 0, 60, at), t('+7.5', 64, 18, { ...at, whole: '+7' }), t('mmHg', 90, 30, at)])), ['Right atrium', '+7', 'mmHg']);
+  assert.deepEqual(said(stationsWhole([t('HVPG', 0, 30), t('10.8', 34, 22)])), ['HVPG', '11'], 'a gradient named by its bracket is a pressure');
+  assert.deepEqual(said(stationsWhole([t('Splenic vein', 0, 60, at), t('0.7', 64, 18, at)])), ['Splenic vein', '0.7'], 'a reading the app gave no whole number (flow) keeps its decimal');
+  assert.equal(anchorAttr([t('Portal vein', 0, 60, at)], { x: 20, y: 40 }), ' data-anchor="100 50"', 'the anchor in the figure\'s units');
+  assert.equal(anchorAttr([t('STOMACH', 0, 60)], { x: 0, y: 0 }), '', 'a caption names no point');
+});

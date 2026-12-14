@@ -123,6 +123,8 @@ export interface Extras {
   alert: string;
   /** Words standing in place of the number: "microcirculation" (a bed has no single velocity) or "collaterals closed" (a station whose only vessels are closed collaterals). */
   note: string;
+  /** The number in place of the pressure before it was formatted, where it is in mmHg (a drop, a rise above healthy, a change): the printed notes round it once from here (controller.ts). */
+  raw?: number;
   /** A stent point's number colour and whether the Doppler samples it (stent-labels.ts). */
   tint?: string; gate?: boolean;
 }
@@ -196,11 +198,17 @@ export class StationExtras {
       // (a chamber has no drop: its label says so with a dash and no unit, as a tied-off station does)
       if (CHAMBERS.has(id)) return { ...NO_EXTRAS, lens: 'drop', number: '—' };
       const v = dropAt(id, env.f, env.veinShown);
-      return { ...NO_EXTRAS, lens: 'drop', number: Number.isFinite(v) ? fmt1(v) : '—', unit: sayOf(LENS_UNIT.drop) };
+      return { ...NO_EXTRAS, lens: 'drop', number: Number.isFinite(v) ? fmt1(v) : '—', unit: sayOf(LENS_UNIT.drop), ...(Number.isFinite(v) ? { raw: v } : {}) };
     }
     // (the change is the number: no badge beside it)
-    if (lens === 'delta') return { ...NO_EXTRAS, lens: 'delta', number: fmtChange(changeAt(id, P, env)), unit: sayOf(changeUnit(comparesWithBefore(env))) };
-    if (lens === 'heat') { const v = heatAt(id, P, env); return { ...NO_EXTRAS, lens: 'heat', number: Number.isFinite(v) ? fmt1(v) : '—', unit: sayOf(LENS_UNIT.heat) }; }
+    if (lens === 'delta') {
+      const c = changeAt(id, P, env);
+      return { ...NO_EXTRAS, lens: 'delta', number: fmtChange(c), unit: sayOf(changeUnit(comparesWithBefore(env))), ...(Number.isFinite(c) ? { raw: c } : {}) };
+    }
+    if (lens === 'heat') {
+      const v = heatAt(id, P, env);
+      return { ...NO_EXTRAS, lens: 'heat', number: Number.isFinite(v) ? fmt1(v) : '—', unit: sayOf(LENS_UNIT.heat), ...(Number.isFinite(v) ? { raw: v } : {}) };
+    }
     if (lens === 'oxygen') {
       if (!this.oxy || this.oxy.Q !== Q) this.oxy = { Q, res: oxygenSat(Q, env.f.Pf ?? env.f.P) };
       const sat = this.oxy.res.node[NI.get(id) ?? -1] ?? NaN;
