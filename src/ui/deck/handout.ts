@@ -374,6 +374,8 @@ ${READOUT_CSS}
 .full.paged .check li { position: relative; margin-top: 0; padding: calc(var(--e) * var(--g) * 3.2mm) 0 calc(var(--e) * var(--g) * 3mm) calc(var(--e) * 8.6mm); border-top: .5pt solid var(--rule); }
 .full.paged .check .qhead li, .full.paged .col > .check > ol:first-child > li { border-top: 0; padding-top: calc(var(--e) * 1.6mm); }
 .full.paged .check .qhead { margin-bottom: 0; }
+/* a question's answer that goes on after a column's break (notes-pages.ts split): no number, no rule, no air over it */
+.full.paged .col > .check > ol > li.cont, .full.paged .check li.cont { border-top: 0; padding-top: 0; } .full.paged .check li.cont::before { content: none; }
 .full.paged .check li::before { position: absolute; left: 0; top: calc(var(--e) * var(--g) * 3.1mm); font-size: calc(var(--e) * 12.5pt); line-height: 1; }
 .full.paged .check .qhead li::before, .full.paged .col > .check > ol:first-child > li::before { top: calc(var(--e) * 1.5mm); }
 .full.paged .check .q { margin: 0; font-size: calc(var(--e) * 9.8pt); line-height: calc(var(--e) * 13pt); font-weight: 600; letter-spacing: -.003em; color: var(--ink); }

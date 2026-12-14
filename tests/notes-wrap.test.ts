@@ -13,7 +13,7 @@ import {
 } from '../src/ui/deck/notes-wrap.ts';
 import { FREE_SHARE, OVERLEAF, PARTED, TRIES, paginate, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
-import { Doc, El, all, block, el, para, sentences } from './notes-wrap-dom.ts';
+import { Doc, El, LINE_PX, all, block, el, para, sentences } from './notes-wrap-dom.ts';
 
 const GROUND = [241, 236, 224] as const;
 /** A picture w x h of the stage's ground with an ellipse of "organ" in it (centre cx,cy as fractions, radii rx,ry as fractions) and, if asked, a faint shading of the ground itself. */
@@ -870,6 +870,7 @@ test('figures float and words flow: a figure that does not fit the rest of its c
     // (a figure set in the columns (too wide a view for a plate) under its heading, as tall as a third of a column, its block's case and words after it)
     d.figAtMm = colOf(roomOf(box).w);
     d.figPx = 330;
+    d.lineChars = 60;
     const full = notes(d, [block(d, { say: before }), block(d, { fig: { aspect: 5 }, say: 10, picH: 0 }), block(d, { say: 12 })]);
     paginate(d as unknown as Document, asEl(full), { box });
     const cols = sheetsOf(full).flatMap((sh) => regionsOf(sh).flatMap((r) => r.children)).filter((c) => c.children.length);
@@ -878,7 +879,9 @@ test('figures float and words flow: a figure that does not fit the rest of its c
       if (!next) return;
       // (a column short of its room only where the next column opens with a figure that waited for it: never past its section, so the room it leaves is the section's end)
       const opens = next.children[0]?.children[0], waited = !!opens && opens.matches('div.top') && opens.children[0]?.classList.contains('fig');
-      assert.ok(c.scrollHeight >= 0.85 * c.clientHeight || waited,
+      // (or with a heading the room left could not hold with three lines of its words under it (design lead ruling, 14 Dec pm))
+      const headed = !!opens && opens.matches('div.top') && opens.children.some((k) => k.tagName === 'h2') && c.clientHeight - c.scrollHeight < 14 + 26 + 56 + 70 + 3 * LINE_PX;
+      assert.ok(c.scrollHeight >= 0.85 * c.clientHeight || waited || headed,
         `${name}, ${before} sentences before: a column holds ${Math.round((100 * c.scrollHeight) / c.clientHeight)}% of its room and the next opens with ${opens?.children.map((k) => k.tagName + '.' + k.className).join(' ')}`);
     });
     assert.deepEqual(colsOver(full), [], `${name}, ${before}: every column holds what it has room for`);
@@ -904,5 +907,99 @@ test('what is on screen breaks between its pieces in the columns: the case stays
       assert.ok(c.clientHeight - c.scrollHeight < piece.height, `${name}, ${before}: a column left ${Math.round(c.clientHeight - c.scrollHeight)} px for a ${piece.className} of ${piece.height}`);
     });
     assert.deepEqual(colsOver(full), [], `${name}, ${before}: every column holds what it has room for`);
+  }
+});
+
+test('a section that ends while its figure waits sets the figure smaller in the room it leaves, never past its names\' floor (design lead ruling, 14 Dec pm)', () => {
+  const PT = 6.5 * (25.4 / 72);
+  for (const [name, box] of BOXES) for (const size of [16, 11]) for (const pre of [8, 10, 12, 14, 16, 18]) {
+    const d = new Doc(), colW = colOf(roomOf(box).w);
+    d.figAtMm = colW;
+    d.figPx = 1;
+    // (a short section, its words, then its chart, after another section; the chart's smallest word, `size` units of 420 across, prints at the floor at `floor` mm)
+    const svg = el(d, 'svg', '', 0, el(d, 'text', '', 0));
+    svg.setAttribute('viewBox', '0 0 420 300');
+    svg.children[0]!.setAttribute('font-size', String(size));
+    const chart = el(d, 'figure', 'pic', 330, svg);
+    const sec = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'h2', '', 26), el(d, 'div', 'line-say', 56)), el(d, 'div', 'say', 0, para(d, sentences(3))), chart);
+    const full = notes(d, [block(d, { say: pre }), sec, block(d, { say: 12 })]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const floor = (PT * 420) / size, w = Number.parseFloat(chart.vars.width ?? '');
+    assert.ok(!(w > 0) || w >= floor - 0.1, `${name}, ${size}, ${pre}: the chart is never set under its floor (${w} mm, floor ${floor.toFixed(1)})`);
+    const cols = sheetsOf(full).flatMap((sh) => regionsOf(sh).flatMap((r) => r.children)).filter((c) => c.children.length);
+    const col = cols.find((c) => all(c).includes(chart))!, before = cols[cols.indexOf(col) - 1];
+    // (where the chart opens its column, having waited, the room it left could not hold it even at its floor)
+    const atHead = col.children[0]?.children[0] === chart;
+    if (atHead && before) {
+      const left = before.clientHeight - before.scrollHeight, least = (330 * Math.min(colW, floor)) / colW;
+      assert.ok(left < least + 1, `${name}, ${size}, ${pre}: ${Math.round(left)} px left before the chart, which fits ${Math.round(least)} px at its floor`);
+    }
+    assert.deepEqual(colsOver(full), [], `${name}, ${size}, ${pre}: every column holds what it has room for`);
+  }
+});
+
+test('a heading needs three lines of its own words under it, not its whole first paragraph: a long sentence breaks between words at a column\'s foot (design lead ruling, 14 Dec pm)', () => {
+  const long = `${Array.from({ length: 90 }, (_, i) => `word${i}`).join(' ')}.`;
+  for (const [name, box] of BOXES) for (const pre of [10, 11, 12, 13, 14, 15, 16, 17, 18]) {
+    const d = new Doc();
+    d.lineChars = 60;
+    // (a section with no figure, its words one long sentence of about ten lines)
+    const sec = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'h2', '', 26), el(d, 'div', 'line-say', 56)), el(d, 'div', 'say', 0, para(d, long)), el(d, 'p', 'src', 14));
+    const full = notes(d, [block(d, { say: pre }), sec, block(d, { say: 8 })]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const cols = sheetsOf(full).flatMap((sh) => regionsOf(sh).flatMap((r) => r.children)).filter((c) => c.children.length);
+    cols.forEach((c, i) => {
+      const opens = cols[i + 1]?.children[0]?.children[0];
+      if (!opens || !opens.matches('div.top') || !opens.children.some((k) => k.tagName === 'h2')) return;
+      const left = c.clientHeight - c.scrollHeight, need = 26 + 56 + 4 * LINE_PX;
+      assert.ok(left < need, `${name}, ${pre}: a heading went on with ${Math.round(left)} px left, room for it and three lines (${need} px)`);
+    });
+    // (nor a heading left at a column's foot with none of its words under it)
+    for (const c of cols) {
+      const tail = c.children.at(-1)?.children.at(-1);
+      assert.ok(!(tail?.matches('div.top') && tail.children.every((k) => k.tagName === 'h2' || k.matches('div.line-say') || k.matches('p.kick'))), `${name}, ${pre}: a heading alone at a column's foot`);
+    }
+    assert.equal(all(full).filter((e) => e.tagName === 'p' && /word\d/.test(e.text)).map((e) => e.text).join(' '), long, `${name}, ${pre}: the sentence prints whole, once, in order`);
+    assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
+  }
+});
+
+test('the review\'s heading stays with its first question\'s question line; its answer may go on to the next column (design lead ruling, 14 Dec pm)', () => {
+  const words = (n: number, w: string): string => `${Array.from({ length: n }, (_, i) => `${w}${i}`).join(' ')}.`;
+  for (const [name, box] of BOXES) for (const pre of [4, 8, 12, 16, 20]) {
+    const d = new Doc();
+    d.lineChars = 60;
+    // (a first question whose answer is longer than the room any column leaves under the heading)
+    const li = el(d, 'li', '', 0, el(d, 'p', 'q', 0), el(d, 'p', 'a', 0));
+    li.setAttribute('data-n', '1');
+    li.children[0]!.text = words(14, 'ask');
+    li.children[1]!.text = words(500, 'ans');
+    const check = el(d, 'section', 'check later', 0, el(d, 'p', 'lbl', 14), el(d, 'h2', '', 26), el(d, 'ol', '', 0, li));
+    const full = notes(d, [block(d, { say: pre }), block(d, { say: 6 })]);
+    full.insertBefore(check, full.children.at(-1)!);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const qs = all(full).filter((e) => e.className === 'q' && /ask\d/.test(e.text)), as = all(full).filter((e) => e.className === 'a' && /ans\d/.test(e.text));
+    assert.equal(qs.length, 1, `${name}, ${pre}: the question prints once`);
+    assert.equal(as.map((e) => e.text).join(' '), words(500, 'ans'), `${name}, ${pre}: the answer prints whole, once`);
+    const q = qs[0]!, head = all(full).find((e) => e.tagName === 'h2' && e.parentElement?.className === 'qhead')!;
+    assert.equal(q.closest('div.col'), head.closest('div.col'), `${name}, ${pre}: the review's heading and its first question line share a column`);
+    assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
+  }
+});
+
+test('no chart stands alone in its column beside an empty one over a plate: the next block goes on in the empty column (design lead ruling, 14 Dec pm, the item 32 rule)', () => {
+  for (const [name, box] of BOXES) for (const pre of [6, 9, 12, 15, 18, 21, 24]) {
+    const d = new Doc();
+    // (a plate whose words all stand beside its figure, its chart and sources line going on under it (they do not break), then another block with a plate)
+    const full = notes(d, [block(d, { say: pre }), block(d, { fig: {}, say: 2, picH: 300 }), block(d, { fig: {}, say: 10 }), block(d, { say: 8 })]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    for (const [i, sh] of sheetsOf(full).entries()) {
+      sh.children.forEach((r, j) => {
+        if (r.className !== 'cols' || !sh.children[j + 1]?.classList.contains('plate-band')) return;
+        const held = r.children.map((c) => c.children.length);
+        assert.ok(held.every((n) => n > 0) || held.every((n) => n === 0), `${name}, ${pre}: sheet ${i + 1} sets a plate under a column beside an empty one`);
+      });
+    }
+    assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
   }
 });

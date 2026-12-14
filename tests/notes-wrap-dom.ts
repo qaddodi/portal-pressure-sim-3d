@@ -2,6 +2,8 @@
 // element's height is its own `h` plus its children's; the few rules a plate needs are written out: a plate's body is as tall as its figure's room or its words (the figure stands out of the
 // flow), the floats that wrap the words take no height, a column holds what its sheet leaves, and a sheet is a box of a given height whose bands take theirs.
 export const SENTENCE_PX = 40;
+/** A line of a paragraph, px, where the document measures its paragraphs by their lines (`lineChars`). */
+export const LINE_PX = 15;
 
 export class El {
   className = ''; children: El[] = []; parentElement: El | null = null; text = ''; h = 0; attrs: Record<string, string> = {};
@@ -17,6 +19,7 @@ export class El {
   append(...xs: El[]) { for (const x of xs) { x.remove(); x.parentElement = this; this.children.push(x); } }
   insertBefore(x: El, ref: El | null) { x.remove(); x.parentElement = this; const i = ref ? this.children.indexOf(ref) : -1; if (i < 0) this.children.push(x); else this.children.splice(i, 0, x); }
   replaceChildren(...xs: El[]) { for (const c of this.children) c.parentElement = null; this.children = []; this.append(...xs); }
+  replaceWith(...xs: El[]) { const p = this.parentElement; if (!p) return; const i = p.children.indexOf(this); this.remove(); for (const [j, x] of xs.entries()) { x.remove(); x.parentElement = p; p.children.splice(i + j, 0, x); } }
   remove() { const p = this.parentElement; if (p) p.children.splice(p.children.indexOf(this), 1); this.parentElement = null; }
   cloneNode(deep: boolean): El {
     const e = new El(this.tagName, this.ownerDocument);
@@ -34,6 +37,7 @@ export class El {
   getAttributeNames(): string[] { return Object.keys(this.attrs); }
   removeAttribute(k: string) { delete this.attrs[k]; }
   matches(sel: string) { const [tag, ...cls] = sel.split('.'); return (!tag || tag === this.tagName) && cls.every((c) => this.classList.contains(c)); }
+  querySelector(sel: string): El | null { for (const c of this.children) { if (c.matches(sel)) return c; const f = c.querySelector(sel); if (f) return f; } return null; }
   closest(sel: string): El | null { let e: El | null = this; while (e && !e.matches(sel)) e = e.parentElement; return e; }
   get height(): number {
     const kids = this.children.reduce((a, c) => a + c.height, 0);
@@ -47,7 +51,12 @@ export class El {
     // (a region's columns stand side by side and it grows to what the sheet leaves it (flex 1 1 auto, handout.ts) or to the height it is set to, as a browser lays it: never the sum
     // of its columns, which made a region of two full columns read as twice its room, and the sheet's judge took a block set in the columns for half empty paper)
     if (this.classList.contains('cols') && this.parentElement) return Math.max(this.clientHeight, ...this.children.map((c) => c.height));
-    const own = this.tagName === 'p' && !this.children.length ? this.text.split(/(?<=[.?!])\s+/).filter(Boolean).length * SENTENCE_PX : this.h;
+    // (a chart set narrower is as much shorter, where the document says how wide its figures print (`figPx`): the tests of a figure set smaller to fit)
+    const narrow = this.classList.contains('pic') && this.ownerDocument.figPx && Number.parseFloat(this.vars.width ?? '') > 0
+      ? Number.parseFloat(this.vars.width!) / this.ownerDocument.figAtMm : 1;
+    // (`lineChars`: a paragraph is as tall as its lines, LINE_PX each, so it can break between words; else a sentence is SENTENCE_PX)
+    const lc = this.ownerDocument.lineChars, lines = (t: string): number => Math.ceil(t.length / lc) * LINE_PX;
+    const own = this.tagName === 'p' && !this.children.length ? (lc ? lines(this.text) : this.text.split(/(?<=[.?!])\s+/).filter(Boolean).length * SENTENCE_PX) : this.h * narrow;
     return own + kids;
   }
   /** A figure's height as printed: none, unless the document says how tall its figures print (`figPx` at `figAtMm` wide, then in step with the width it is set at: a column figure's own
@@ -80,6 +89,8 @@ export class Doc {
   bodyOver = 0;
   /** how tall each figure prints, px, at `figAtMm` wide (0: figures take no height, as before) */
   figPx = 0; figAtMm = 1;
+  /** characters a line (0: paragraphs measured by their sentences) */
+  lineChars = 0;
   createElement(tag: string) { return new El(tag, this); }
 }
 export const el = (doc: Doc, tag: string, cls: string, h = 0, ...kids: El[]) => { const e = doc.createElement(tag); e.className = cls; e.h = h; e.append(...kids); return e; };
