@@ -177,11 +177,12 @@ export function dragWhatIf(deck: Deck, i: number, paths: readonly string[], x: n
  *  step a parameter button takes, from the slide's own state), is what the model is sent to, so the figure and every reading printed with it are ONE state. A drag lets the live model ease and
  *  settle on its own, which a paused page never does: its quiet settle sat 0.4 mmHg off the bedside state the ladder read (Stiffness 2 at 0.5, 14 Dec headless). At the slide's own value
  *  the slide's own state is back. */
-export const setWhatIfSettled = (deck: Deck, i: number, paths: readonly string[], x: number): Promise<void> => pressHeld('the slider', async () => {
+export const setWhatIfSettled = (deck: Deck, i: number, paths: readonly string[], x: number, days = 0): Promise<void> => pressHeld('the slider', async () => {
   const key = slideKey(deck, i), own = stateOf(deck, i), words = variantOf(key);
   setSliderAt(key, x);
   if (x === whatIfStart(deck, i, paths, NaN)) { morph(own?.snap); useVariant.getState().set(key, words, null); return; }
-  const r = (await engine().sequence([{ params: patchOf(paths, x) }], own?.base))[0];
+  // (a slider whose readings build over days, decks/slider-days.ts: the value is lived for them, so the ascites at "None" is none)
+  const r = (await engine().sequence([{ params: patchOf(paths, x), ...(days > 0 ? { days } : {}) }], own?.base))[0];
   if (r?.snap) morph(r.snap); else sendParams(patchOf(paths, x), { settle: true });
   useVariant.getState().set(key, words, r?.fp ? { fp: r.fp as VariantState['fp'], params: r.params } : null);
 });

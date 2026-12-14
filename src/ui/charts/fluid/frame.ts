@@ -80,6 +80,8 @@ function fluidBuild(f: Fluid | null, forces: Forces | null, c: ChartCtx, o: Flui
   const LH = 1.3;   // .gs: font 500 var(--gs-fs)/1.3
   const row = em * LH;
 
+  // (on paper no fluid balance is no picture: a box reading "No fluid balance yet" is the card's empty state, not a figure)
+  if (!f && c.paper) return { w: W, h: 0, shapes: [], label: '' };
   if (!f) {
     say(0, row / 2, 'No fluid balance yet', em, 500, text3);
     return { w: W, h: Math.ceil(row), shapes, label: 'Fluid balance: no numbers yet.' };

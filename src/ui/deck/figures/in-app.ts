@@ -27,7 +27,7 @@ import { settingHere } from './slider-step.ts';
 import { leaveRest, reachRest } from './lapse-rest.ts';
 import { walkOrder } from './timeline.ts';
 import { figureSvg, figureWords } from './svg.ts';
-import { GRID_W, INK_W, ISLAND_W, ROWS, bakedAlpha, edged, figureAlpha, groundFaults, inkAttr, inkGrid, isPlate, islandSoft, nameRects, parseColour, whitenGround, wrapRows,
+import { GRID_W, INK_W, ISLAND_W, ROWS, bakedAlpha, edged, figureAlpha, groundFaults, inkAttr, inkGrid, isPlate, islandSoft, nameRects, stainCut, parseColour, whitenGround, wrapRows,
   wrapRowsLeft, type Rect } from './wrap.ts';
 import type { WalkHooks } from './run.ts';
 
@@ -85,7 +85,7 @@ function alphaPng(alpha: Float32Array, w: number, h: number): string {
   } finally { free(c); }
 }
 /** `island`: the outline the words are laid against; `soft`: the island's own shape on the coarse copy it was found on, which the picture is cut with at full size (wrap.ts bakedAlpha). */
-type Wrap = { id: string; mask: string; rows: number[]; left: number[]; plate?: boolean; island?: Float32Array; soft?: { data: Float32Array; w: number; h: number } };
+type Wrap = { id: string; mask: string; rows: number[]; left: number[]; plate?: boolean; field?: boolean; island?: Float32Array; soft?: { data: Float32Array; w: number; h: number } };
 function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], id: string): Wrap | null {
   const w = GRID_W, h = Math.max(8, Math.round((out.height * w) / out.width));
   const small = Object.assign(document.createElement('canvas'), { width: w, height: h });
@@ -98,12 +98,15 @@ function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], 
     // (the ground the picture was laid on; its corner when the browser hands the colour back in a form this does not read)
     const rgb = parseColour(ground) ?? [px.data[0]!, px.data[1]!, px.data[2]!] as const;
     // (a picture filled to its edges prints whole, a plate with rounded corners: its outline is its box)
-    if (isPlate({ data: px.data, w, h }, rgb)) { const box = Array.from({ length: ROWS }, () => 1); return { id, mask: '', rows: box, left: box, plate: true }; }
+    const plate = isPlate({ data: px.data, w, h }, rgb), big = readCopy(out, ISLAND_W);
+    // (a plate that is a drawing on one flat field, the trichrome stain's lobule on its pink, is cut to the drawing like an island, the field turned to paper; tissue to its frame stays a plate)
+    const stain = plate && big ? stainCut(big) : null;
+    if (plate && !stain) { const box = Array.from({ length: ROWS }, () => 1); return { id, mask: '', rows: box, left: box, plate: true }; }
     // (a drawing standing as one island on the ground is cut to its own shape, at ISLAND_W cells: no wash, glow or streak of the stage's ground round it; its outline is that shape)
-    const big = readCopy(out, ISLAND_W), soft = big ? islandSoft(big, rgb) : null;
+    const soft = stain ? stain.soft : big ? islandSoft(big, rgb) : null;
     if (big && soft) {
       const cut = edged(soft, big.w, big.h), rows = wrapRows(cut, big.w, big.h, names), left = wrapRowsLeft(cut, big.w, big.h, names);
-      if (rows.some((v) => v > 0)) return { id, mask: '', rows, left, island: cut, soft: { data: soft, w: big.w, h: big.h } };
+      if (rows.some((v) => v > 0)) return { id, mask: '', rows, left, island: cut, soft: { data: soft, w: big.w, h: big.h }, ...(stain ? { field: true } : {}) };
     }
     const alpha = figureAlpha({ data: px.data, w, h }, rgb), rows = wrapRows(alpha, w, h, names), left = wrapRowsLeft(alpha, w, h, names);
     if (!rows.some((v) => v > 0)) return null;
@@ -119,7 +122,8 @@ function paperPicture(out: HTMLCanvasElement, ground: string, wrap: Wrap): void 
   if (!g || !rgb) return;
   try {
     const px = g.getImageData(0, 0, out.width, out.height), d = px.data;
-    whitenGround(d, rgb);
+    // (a drawing on its own field is cut by its shape alone: whitening the field's colour would hollow the drawing's own pink)
+    if (!wrap.field) whitenGround(d, rgb);
     const alpha = bakedAlpha(wrap.soft ?? null, out.width, out.height);
     for (let i = 0, n = out.width * out.height; i < n; i++) {
       const a = alpha[i]!;
@@ -171,9 +175,9 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
     if (!blob) return { why: 'the figure could not be encoded' };
     const picture = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
     const words = figureWords(items, room);
-    const { island: _cut, soft: _soft, ...kept } = wrap ?? { island: undefined, soft: undefined };
+    const { island: _cut, soft: _soft, field: _field, ...kept } = wrap ?? { island: undefined, soft: undefined };
     const named = words ? `${label}: ${words}` : label;
-    const wrapped = wrap ? { wrap: kept as Omit<Wrap, 'island' | 'soft'> } : {};
+    const wrapped = wrap ? { wrap: kept as Omit<Wrap, 'island' | 'soft' | 'field'> } : {};
     return { svg: figureSvg({ stage: room, picture, items, label: named, ...wrapped, faults, ...(ink ? { ink } : {}), ...(setting ? { setting } : {}) }) };
   } finally { free(out); free(shot.canvas); }
 }

@@ -129,6 +129,24 @@ export function isPlate(px: Pixels, ground: Rgb): boolean {
   return all > 0 && hit / all >= PLATE_COVER;
 }
 
+/** The share of the band just inside a picture's edge that must lie within FIELD_TOL of one colour for the picture to be a drawing laid on a stained field (the trichrome stain's pink), and how
+ *  near, of 255. A tissue plate has the cells, a lumen and membranes in its band, so it never has one colour. */
+export const FIELD_SHARE = 0.8, FIELD_TOL = 36;
+/** The colour of the field a plate's drawing lies on (the median of the band just inside the picture's edge), or null when the band is not one colour: a plate of tissue to its frame. */
+export function fieldColour(px: Pixels): Rgb | null {
+  const { w, h, data } = px, band = SEAM + 4, cells: number[] = [];
+  for (let y = SEAM; y < h - SEAM; y++) for (let x = SEAM; x < w - SEAM; x++) {
+    if (x >= band && y >= band && x < w - band && y < h - band) continue;
+    cells.push((y * w + x) * 4);
+  }
+  if (!cells.length) return null;
+  const mid = (c: number): number => cells.map((i) => data[i + c]!).sort((a, b) => a - b)[cells.length >> 1]!;
+  const med: Rgb = [mid(0), mid(1), mid(2)];
+  let near = 0;
+  for (const i of cells) if (Math.max(Math.abs(data[i]! - med[0]), Math.abs(data[i + 1]! - med[1]), Math.abs(data[i + 2]! - med[2])) <= FIELD_TOL) near++;
+  return near / cells.length >= FIELD_SHARE ? med : null;
+}
+
 /** How close to the ground a pixel is still ground, of 255 (it turns to paper white), and how far it is when its own colour is back in full (notes critique 13 Dec, rec 8). */
 export const GROUND_WHITE = 6, GROUND_FULL = 28;
 
@@ -243,6 +261,27 @@ export function islandSoft(px: Pixels, ground: Rgb): Float32Array | null {
   for (let i = 0; i < w * h; i++) if (inkOf(data, i, ground) > SEEN_INK) { seen++; if (core[i]) inside++; }
   if (!seen || inside < ISLAND_SHARE * seen) return null;
   return blur(blur(grow(core, w, h, 1), w, h, 1, true), w, h, 1, false);
+}
+
+/** A drawing laid on a stained field (the trichrome stain: a hexagon of lobule on one flat pink) is cut to its own shape only when that shape is most of the picture and hardly touches its frame:
+ *  the sinusoid's tissue plate has a one-colour band too (its lumen) but its drawing is a third of the picture and runs into the frame
+ *  (0.31 and 0.12 against 0.57 and 0.04 to 0.06). */
+export const STAIN_AREA = 0.45, STAIN_CONTACT = 0.08;
+/** The field a plate's drawing lies on and the drawing's own soft shape on it (as islandSoft, with the field as the ground),
+ *  or null when the picture is tissue to its frame, not a drawing on a field. */
+export function stainCut(px: Pixels): { field: Rgb; soft: Float32Array } | null {
+  const field = fieldColour(px);
+  if (!field) return null;
+  const soft = islandSoft(px, field);
+  if (!soft) return null;
+  const { w, h } = px;
+  let area = 0, rim = 0, hit = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const on = soft[y * w + x]! > 0.5;
+    if (on) area++;
+    if (x < SEAM || y < SEAM || x >= w - SEAM || y >= h - SEAM) { rim++; if (on) hit++; }
+  }
+  return area / (w * h) >= STAIN_AREA && hit / rim <= STAIN_CONTACT ? { field, soft } : null;
 }
 
 /** The alpha of an island drawing cut to its own shape (islandSoft times the fade at the picture's edge), or null when the picture is a scene. This is the outline the words are laid against;

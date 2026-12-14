@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
-import { Chart } from '../Chart.tsx';
+import { Chart, type ChartCtx } from '../Chart.tsx';
+import type { Frame } from '../scene.ts';
 import { useMeasureLens } from '../useMeasureLens.ts';
 import { MEASURE_TABS, type MeasureLens } from '../../../scene/lenses/measure.ts';
 import { dropFrame, traceFrame } from './frame.ts';
@@ -73,11 +74,13 @@ export function StentCard({ vessel = 'TIPS', show: showIn = ['lumen'], lens: len
   const keep = useRef(newKeep());
   const gateOf = gate ? (stentGate(gate, params, id) as 'proximal' | 'mid' | 'distal') : null;
   const key = `${id}|${st.have}|${[st.s, st.site, st.d, st.flow, st.tract, st.wall, st.ends, st.jet, st.ppg, st.ivc, st.sh.len, st.sh.waist, st.sh.trans, st.sh.red, ...st.g].map((v) => (+v).toFixed(3)).join(',')}`;
+  // (on paper a card of the stent's tube and its pressure profile prints them side by side, across both columns: a strip, not two pictures one under the other)
+  const side = has('lumen') && has('loss');
   return (
     <div className="pz-stent" data-kind="stent" data-vessel={id}>
       {has('lumen') && (
         <Chart tag="chart:stent-side" deps={[key, color, onFigure, gateOf]} label={`${stentTitle({ vessel: id, show })}: ${st.have ? `flow ${ten(st.flow)} L/min` : 'no stent'}`}
-          build={(c) => tipsFigureFrame(st, c, { lens: color, labels: true, chart: onFigure, card: !onFigure, gate: gateOf, keep: keep.current })} />
+          build={(c) => rowOf(tipsFigureFrame(st, c, { lens: color, labels: true, chart: onFigure, card: !onFigure, gate: gateOf, keep: keep.current }), c, side)} />
       )}
       {isCard && <Switch<StentLens> label="What the stent shows" items={LENS_NAMES} value={lens} onPick={setLens} />}
       {!isCard && has('lumen') && colorSwitch && <Switch<MeasureLens> label="Color the lumen by" items={[...MEASURE_TABS]} value={colorPick} onPick={setMeasure} />}
@@ -86,8 +89,9 @@ export function StentCard({ vessel = 'TIPS', show: showIn = ['lumen'], lens: len
         <Chart tag="chart:stent-trace" deps={[key, pick]} label={`${id}: pressure, energy lost and velocity along the stent`} build={(c) => traceFrame(st, c, { pick })} />
       )}
       {has('loss') && (
-        <Chart tag="chart:stent-drop" deps={[key, to, max]} label={`${id}: where the pressure goes`} build={(c) => dropFrame(st, c, { to, max })} />
+        <Chart tag="chart:stent-drop" deps={[key, to, max]} label={`${id}: where the pressure goes`} build={(c) => rowOf(dropFrame(st, c, { to, max }), c, side)} />
       )}
     </div>
   );
 }
+const rowOf = (f: Frame, c: ChartCtx, on: boolean): Frame => (on && c.paper && f.shapes.length ? { ...f, row: true } : f);

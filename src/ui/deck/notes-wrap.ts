@@ -172,6 +172,7 @@ export function figureOf(sec: HTMLElement): FigureRead | null {
     return ar > 0.3 && ar < 6 ? { fig, rows: Array(ROWS).fill(1), left: null, aspect: ar, own: ar, key: true, cap, again: false, group: true } : null;
   }
   const pic = first(kids(fig), 'fig-pic'), svg = pic ? kids(pic)[0] : undefined;
+  if (svg) trimEmpty(svg);
   const rows = parseWrapAttr(svg?.getAttribute('data-wrap')), vb = /^-?[\d.]+ -?[\d.]+ ([\d.]+) ([\d.]+)$/.exec(svg?.getAttribute('viewBox') ?? '');
   const aspect = vb ? Number(vb[1]) / Number(vb[2]) : 0;
   if (!rows || !(aspect > 0.3 && aspect < 4)) return null;
@@ -183,6 +184,35 @@ export function figureOf(sec: HTMLElement): FigureRead | null {
   const own = iw > 0 && ih > 0 ? iw / ih : aspect;
   const chars = (cap?.textContent ?? '').length, row = kids(fig).some((k) => has(k, 'fig-scale'));
   return { fig, rows, left: parseWrapAttr(svg?.getAttribute('data-wrap-l')), aspect, own, key, cap: chars > 0 ? { chars, row } : null, again: svg?.getAttribute('data-again') != null, group: false };
+}
+
+/** The width a strip is laid out at, px (about twice a column's): a tracing whose card keeps its height when it is wider (a beat-by-beat record, a pressure profile, a reading, a flow
+ *  bar) is drawn again at this width, and the page may set it across both columns under its words, as a textbook sets a tracing (notes-pages.ts stripOf; Day 4, 14 Dec: a short section
+ *  left its tracing alone in one column beside blank paper). Its words print at the size they print at in a column: 880 px across 186 mm is a column's 420 px across 89. */
+export const STRIP_W = 880;
+
+/** The fewest empty rows of a figure's outline, top or foot, that are cut off it (trimEmpty). */
+export const TRIM_ROWS = 3;
+/**
+ * Cuts off a figure the rows at its top and foot that its own outline finds empty (nothing drawn, no name), so no blank band stands in the figure's box beside the words (HVPG 1, 14 Dec:
+ * the top third of the catheter's route was paper, and the words stepped in beside it). The svg's viewBox, height and outline are cut together, once: a figure already trimmed has
+ * no empty row left at either end.
+ */
+export function trimEmpty(svg: Element): void {
+  const r = parseWrapAttr(svg.getAttribute('data-wrap')), l = parseWrapAttr(svg.getAttribute('data-wrap-l'));
+  const vb = /^(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)$/.exec(svg.getAttribute('viewBox') ?? '');
+  if (!r || !vb) return;
+  const blank = (i: number): boolean => r[i]! <= 0.01 && (!l || (l[i] ?? 0) <= 0.01);
+  let a = 0, b = r.length;
+  while (a < b && blank(a)) a++;
+  while (b > a && blank(b - 1)) b--;
+  const top = a >= TRIM_ROWS ? a : 0, foot = r.length - b >= TRIM_ROWS ? r.length - b : 0;
+  if (!top && !foot) return;
+  const [x, y, w, h] = vb.slice(1).map(Number) as [number, number, number, number], n = r.length, y1 = y + (h * top) / n, h1 = (h * (n - top - foot)) / n;
+  svg.setAttribute('viewBox', `${x} ${y1.toFixed(2)} ${w} ${h1.toFixed(2)}`);
+  if (svg.getAttribute('height')) svg.setAttribute('height', h1.toFixed(2));
+  svg.setAttribute('data-wrap', r.slice(top, n - foot).join(','));
+  if (l) svg.setAttribute('data-wrap-l', l.slice(top, n - foot).join(','));
 }
 
 /** A block with a figure, taken apart for its plate: kept whole so a plate can be made again for another sheet. Every piece is the section's own (a copy of it): nothing is said twice and no number

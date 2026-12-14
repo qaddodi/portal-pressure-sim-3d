@@ -9,6 +9,7 @@ import { figureSvg } from '../src/ui/deck/figures/svg.ts';
 import {
   AIR_MM, BAND_MM, BODY_LINE_PT, COVER_FIG_SHARE, FIG_STEPS, DC_LINES, HERO_ASPECT, KEY_MM, EASE_MM, MIN_FIG_SHARE, MIN_MEASURE_MM,
   NUM_W_MM, POCKET_LINES, SNAP_MM, dcRoom, figWMax, figShare, fill, plateEls, plateOf, roomOf, storyOf,
+  TRIM_ROWS, trimEmpty,
 } from '../src/ui/deck/notes-wrap.ts';
 import { FREE_SHARE, TRIES, paginate, sheetBox } from '../src/ui/deck/notes-pages.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
@@ -641,4 +642,23 @@ test('over every talk, a block whose figure was drawn prints it where the plate 
   }
   // (blocks of several figures, a slider's series, a timeline's, a button row's, are the group's and not counted here)
   assert.ok(blocks > 250, `${blocks} figures over the talks`);
+});
+
+test('a figure\'s empty rows at its top and foot are cut off it, the picture, its box and its outline together, once (HVPG 1, 14 Dec: the top third of the route was paper)', () => {
+  const d = new Doc(), svg = el(d, 'svg', '');
+  const rows = [...Array(15).fill(0), ...Array(29).fill(0.8), 0, 0, 0, 0];
+  svg.setAttribute('viewBox', '0 0 818 792');
+  svg.setAttribute('height', '792');
+  svg.setAttribute('data-wrap', rows.join(','));
+  trimEmpty(svg as unknown as Element);
+  assert.equal(svg.getAttribute('viewBox'), `0 ${(792 * 15 / 48).toFixed(2)} 818 ${(792 * 29 / 48).toFixed(2)}`, 'fifteen empty rows off the top, four off the foot (at least TRIM_ROWS each)');
+  assert.equal(svg.getAttribute('data-wrap'), Array(29).fill(0.8).join(','), 'the outline cut with it');
+  const again = svg.getAttribute('viewBox');
+  trimEmpty(svg as unknown as Element);
+  assert.equal(svg.getAttribute('viewBox'), again, 'a trimmed figure is left as it is');
+  const one = el(d, 'svg', '');
+  one.setAttribute('viewBox', '0 0 100 100');
+  one.setAttribute('data-wrap', [...Array(TRIM_ROWS - 1).fill(0), ...Array(46).fill(0.5)].join(','));
+  trimEmpty(one as unknown as Element);
+  assert.equal(one.getAttribute('viewBox'), '0 0 100 100', 'a sliver of paper under TRIM_ROWS rows is kept: the picture\'s own feather');
 });

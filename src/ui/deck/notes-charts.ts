@@ -20,12 +20,19 @@ import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { idPrefix } from '../charts/svg.ts';
 import { INSTRUMENT_TOOLS } from '../../decks/charts.ts';
 import { WAIT_WORDS } from '../charts/fit.ts';
+import { STRIP_W } from './notes-wrap.ts';
 
 /** The width a printed chart is laid out at, px. The card's words keep the sizes the card gives them (12 to 13.6 px, its type floor), and the picture is set to its column: laid out at 420 px a
  *  chart's smallest word prints at 7 pt in the narrowest column (87 mm), a journal figure's labels, where laid out at the 330 px of a side card on a Mac they printed at 9 pt, as large as the body. */
 export const PRINT_CHART_W = 420;
 
 const PRINT = { look: 'light', device: 'desktop', print: { w: PRINT_CHART_W } } as const;
+
+/** The cards drawn again as a strip: the ones whose height does not grow with their width. */
+export const STRIP_KINDS: readonly string[] = ['trace', 'reading', 'profile', 'flows'];
+const STRIP = { ...PRINT, print: { w: STRIP_W } } as const;
+const heightOf = (svg: string): number => Number(/^<svg [^>]*viewBox="[-\d.]+ [-\d.]+ [\d.]+ ([\d.]+)"/.exec(svg)?.[1]);
+const attr = (v: string): string => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const PICTURE = /<div data-print-chart="">(<svg[\s\S]*?<\/svg>)<\/div>/g;
 
@@ -93,7 +100,7 @@ const noFlow = (deckId: string): Map<string, string> => { let m = noFlows.get(de
 export const noFlowLines = (deckId: string): ReadonlyMap<string, string> => noFlow(deckId);
 
 /** The SVG pictures a slide's data card draws, in its order; none for a slide with no chart card (a title, a device card, a slide with no data card) or one that plays live. */
-export function slideCharts(deck: Deck, slide: Slide): string[] {
+export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }): string[] {
   const i = deck.slides.findIndex((s) => s.id === slide.id), cs = copiedOf(deck.id)?.slides[i] as { tool?: { kind?: unknown; range?: unknown } } | undefined;
   if (playsLive(cs?.tool) || (isRecorded(cs?.tool) && !hasRecording(deck.id, slide.id, cs?.tool))) return [];
   // (a Doppler that records no flow prints no box: the slide's words carry one sentence that says so; one with no samples at all prints nothing and claims nothing)
@@ -110,12 +117,23 @@ export function slideCharts(deck: Deck, slide: Slide): string[] {
   const kind = String(cs?.tool?.kind ?? '');
   const zone = [...html.matchAll(PICTURE)].map((m) => /rule of five: ([^.]+)\.?$/.exec(labelOf(m[1]!))?.[1]).find(Boolean) ?? '';
   // (a chart whose numbers did not come stays off the paper: the words "working this out for the patient on screen" are never printed)
-  return [...html.matchAll(PICTURE)].filter((m) => !m[1]!.includes(WAIT_WORDS)).map((m) => {
-    const svg = m[1]!;
+  const still = (svg: string): boolean => svg.includes(WAIT_WORDS);
+  if (waiting) waiting.n += [...html.matchAll(PICTURE)].filter((m) => still(m[1]!)).length;
+  const pics = [...html.matchAll(PICTURE)].filter((m) => !still(m[1]!)).map((m) => finish(m[1]!));
+  // (one picture of a card that keeps its height when wider carries itself drawn as a strip, `data-strip`, for the page to set across both columns where that leaves less blank)
+  if (pics.length !== 1 || !STRIP_KINDS.includes(kind)) return pics;
+  let wide: string[] = [];
+  try {
+    const strip = renderToStaticMarkup(createElement(ChartEnv.Provider, { value: STRIP }, createElement(ToolCard, { deck, slide })), { identifierPrefix: `${idPrefix(i)}s` });
+    wide = [...strip.matchAll(PICTURE)].filter((m) => !still(m[1]!)).map((m) => finish(m[1]!));
+  } catch { return pics; }
+  const one = pics[0]!, w = wide[0];
+  return w && wide.length === 1 && Math.abs(heightOf(w) - heightOf(one)) < 1 ? [one.replace(/^<svg /, `<svg data-strip="${attr(w)}" `)] : pics;
+  function finish(svg: string): string {
     if (kind === 'hvpg' || kind === 'reading') return withCaption(onThePage(svg), instrumentCaption(kind, labelOf(svg), headOf(svg)));
     if (kind === 'fibroscan') return withCaption(svg, instrumentCaption(kind, labelOf(svg), svg.includes('<image') ? 'map' : '', whoseMap(slide, zone)));
     return svg;
-  });
+  }
 }
 
 /** The Doppler spectra the deck's slides print, drawn with the app's own shader ahead of the notes (print.tsx prepareSpectrum); a talk with none, or a device that cannot, prints the stand-in. */
@@ -161,15 +179,23 @@ async function mapsOf(deck: Deck): Promise<void> {
 }
 
 /** Every slide's pictures, by slide id, once the talk's baked numbers are in (the card's first numbers; a talk with none prints its words alone). */
+const lacking = new Map<string, number>();
+/** How many of the talk's charts were left off the notes for want of numbers, when the talk's baked chart file is not there (the engine moved on and its bake has not landed).
+ *  The notes are then not made (openHandout, as for readings that did not come), never made with a chart gone and the words that point at it left standing ("The graph follows…").
+ *  0 for a talk whose file is in. */
+export const chartsLacking = (id: string): number => lacking.get(id) ?? 0;
 export async function deckCharts(deck: Deck): Promise<Map<string, string[]>> {
   await Promise.all([loadBakedDeckWhole(deck.id), loadNotesDeckWhole(deck.id)]).catch(() => undefined);
   const copied = copiedOf(deck.id);
-  if (copied) { trustBaked(copied); trustNotes(copied); }
+  const held = copied ? trustBaked(copied) : true;
+  if (copied) trustNotes(copied);
   noFlow(deck.id).clear();
   await spectraOf(deck);
   await mapsOf(deck);
   const out = new Map<string, string[]>();
   const early = earlierSteps(deck, copied);
-  for (const s of deck.slides) { const p = early.has(s.id) ? [] : slideCharts(deck, s); if (p.length) out.set(s.id, p); }
+  const waiting = { n: 0 };
+  for (const s of deck.slides) { const p = early.has(s.id) ? [] : slideCharts(deck, s, waiting); if (p.length) out.set(s.id, p); }
+  lacking.set(deck.id, held ? 0 : waiting.n);
   return out;
 }
