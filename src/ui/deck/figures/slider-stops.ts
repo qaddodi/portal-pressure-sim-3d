@@ -61,7 +61,7 @@ export function settingOf(s: Slide, x: number, fp: Fp | null): Setting | null {
   if (!w) return null;
   const key = keyReading(s), T = key ? TILE[key] : null;
   const value = key && fp ? valueText(key, fp, false, 'prose') : '';
-  const reading = key && T && value && /\d/.test(value) ? { name: T.long ?? T.t, value } : undefined;
+  const reading = key && T && value && /\d/.test(value) ? { name: T.n ?? T.t, value } : undefined;
   return { name: w.label, value: valueWords(w, x), ...(reading ? { reading } : {}) };
 }
 
