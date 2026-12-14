@@ -432,7 +432,7 @@ test('with no room for its plate, a block goes on in the columns there with its 
   const d = new Doc(), full = notes(d, [block(d, { say: 18 }), block(d, { fig: {}, say: 3, picH: 190 })]);
   paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
   assert.equal(all(full).filter((e) => e.className === 'plate-body').length, 1);
-  assert.ok(FREE_SHARE === 0.2);
+  assert.ok(FREE_SHARE === 0.08);
 });
 
 test('a chart too tall for what is left of a column waits for the head of the next one, and the words after it fill the column; charts keep their order', () => {
