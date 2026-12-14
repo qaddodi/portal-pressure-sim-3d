@@ -29,6 +29,8 @@ export const PLATE_S = 400;
  *  the canvas reaches past that: at 1.04 the scar was cut off square just outside the hexagon (Mohammad 20 Nov: "it's clipped like at the hexagon"). */
 export const PLATE_BOX = 1.22;
 /** The canvas's side in pixels: a whole lobule at twice the fit on an iPad Pro stays sharp; mipmapped for the fit. */
+/** How far past the lobule's hexagon (in lobule radii) its collagen takes to fade out: the tracts at the corners and the bundles that reach out end in a soft fade into the lobule, not a stain on the ground. */
+export const COLL_HEX_FADE = 0.16;
 export const PLATE_PX = 2048;
 /** The plate's depth under the courses (the vessels lie at 0, their lowest edge about -0.07 when congested zone 3 dilates). */
 export const PLATE_Z = -0.1;
@@ -331,6 +333,10 @@ void main() {
     float kd0 = uDet0.w * smoothstep(0.0, 0.03, min(min(qd0.x, 1.0 - qd0.x), min(qd0.y, 1.0 - qd0.y))) * mix(1.0 - uTri, uTri, uDetHalf);
     kl = mix(mix(mix(sn, st, uTri), sd0, kd0), sd, kd) * vis; cov = kl.a; fr = vec2(0.0); gWs = 1.0;
   }
+  // (the collagen fades into the lobule, Mohammad 14 Dec 2026: "just fade into the lobule": whole inside the hexagon, gone by COLL_HEX_FADE of a radius past its edge,
+  //  so no tan arcs float on the ground outside it)
+  float hexOut = 1.0 - smoothstep(1.0, 1.0 + ${COLL_HEX_FADE.toFixed(3)}, triHex(uvC));
+  kl *= hexOut; cov *= hexOut;
   vec3 c = p.rgb / max(p.a, 1e-4);
   vec4 m = plateTexLod(vUv, 3.0);
   float lb = celLight(m.rgb / max(m.a, 1e-3));
