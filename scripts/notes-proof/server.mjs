@@ -25,7 +25,7 @@ export async function startServer({ port = 5213, figureMs = 0 } = {}) {
       // a quarter minute longer, so the walk's own limit always speaks first)
       const at = file.endsWith('/src/ui/deck/figures/in-app.ts') ? figureMs : file.endsWith('/src/ui/deck/figures/notes-page.ts') ? figureMs + 15000 : 0;
       if (!figureMs || !at) return null;
-      const out = code.replace(/FIGURE_MS = \d+/, `FIGURE_MS = ${Math.round(at)}`);
+      const out = code.replace(/FIGURE_MS = [\d.e+_]+/, `FIGURE_MS = ${Math.round(at)}`);
       if (out === code) throw new Error(`notes-proof: FIGURE_MS not found in ${file}`);
       return { code: out, map: null };
     },

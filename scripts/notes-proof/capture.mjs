@@ -51,7 +51,7 @@ async function notesPass(browser, base, id, mine, say, capMs) {
       await sleep(3000);
       // (the walk ends with its 'done'; the notes page may also give up on its frame (notes-page.ts: no word from it for its FIGURE_MS) and lay the notes out without the rest)
       try { st = await page.evaluate(() => ({ log: window.__log.slice(-3).join(','), n: Object.keys(window.__shots).length, miss: window.__miss.length, done: window.__log.includes('done'),
-        failed: window.__log.some((l) => l.startsWith('failed')), gaveUp: !document.querySelector('iframe.nf-frame') && window.__log.includes('hello') })); } catch { continue; }
+        failed: window.__log.some((l) => l.startsWith('failed')), gaveUp: document.querySelectorAll('.paged .sheet').length > 0 })); } catch { continue; }
       const s = `${st.n} drawn, ${st.miss} missed, ${st.log}`;
       if (s !== last) { say(s); last = s; }
       if (st.done || st.failed || st.gaveUp) break;
@@ -79,7 +79,7 @@ async function walkAgain(browser, base, id, want, warm, mine, say, ratio) {
         return s.status === 'ready' && s.frames > 0 && document.documentElement.dataset.boot !== 'wait';
       } catch { return false; }
     }, null, { timeout: 180000, polling: 1000 });
-    return await page.evaluate(async ([id, want, ratio]) => {
+    return await page.evaluate(async ([id, want, warm, ratio]) => {
       const { loadDeck } = await import('/src/ui/deck/deck-of.ts');
       const { figureAsks } = await import('/src/ui/deck/figures/blocks.ts');
       const { walkInApp } = await import('/src/ui/deck/figures/in-app.ts');
