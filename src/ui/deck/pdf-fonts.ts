@@ -1,8 +1,9 @@
 // The fonts of the notes' PDF (notes-pdf.ts): which static file stands for a piece of CSS type, which glyph a character is, and the font objects of the PDF itself.
 // The app's own faces are variable woff2 files a PDF cannot carry, so public/fonts/pdf/ holds static instances of them (scripts/gen-pdf-fonts.py): Inter at four weights, the display face
-// (Fraunces) at the weights and optical sizes the notes use, the mono face, and the arrows and signs of Inter's symbols file. Each file is embedded whole as a CID TrueType font with a
+// at the weights and optical sizes the notes use, the mono face, and the arrows and signs of Inter's symbols file. Each file is embedded whole as a CID TrueType font with a
 // ToUnicode table, so the text of the PDF is real text: it can be selected, searched and copied.
 import type { PdfFile } from './pdf-file.ts';
+import { DISPLAY_FAMILY } from '../type-faces.ts';
 
 /** What a font's JSON beside its file says (scripts/gen-pdf-fonts.py). */
 export interface FontData {
@@ -18,7 +19,7 @@ export interface Type { family: string; weight: number; size: number; italic: bo
 export interface Link { id: string; adj: number }
 
 const nearest = (v: number, of: readonly number[], log = false): number => of.reduce((a, b) => (Math.abs((log ? Math.log(b / v) : b - v)) < Math.abs((log ? Math.log(a / v) : a - v)) ? b : a));
-const INTER_W = [400, 500, 600, 700] as const, FRAUNCES_OPSZ = [10, 12, 24, 72] as const;
+const INTER_W = [400, 500, 600, 700] as const, DISPLAY_OPSZ = [10, 12, 24, 72] as const;
 /** The display face's size-adjust in the notes' @font-face (type-faces.ts DISPLAY_SIZE_ADJUST), and the symbols' beside it. */
 export const DISPLAY_ADJUST = 0.93;
 
@@ -32,9 +33,9 @@ export function chainOf(t: Type): Link[] {
     return { id: `inter-${w}-${big ? 32 : 14}`, adj };
   };
   const symbols = (adj: number): Link => ({ id: `symbols-${t.weight >= 600 ? 600 : 400}-14`, adj });
-  if (fam === 'fraunces') {
-    const w = t.weight >= 550 ? 600 : 400, o = nearest(Math.max(9, t.opsz ?? t.size), FRAUNCES_OPSZ, true);
-    return [{ id: `fraunces-${w}-${o}`, adj: DISPLAY_ADJUST }, symbols(DISPLAY_ADJUST), inter(1)];
+  if (fam === DISPLAY_FAMILY.toLowerCase()) {
+    const w = t.weight >= 550 ? 600 : 400, o = nearest(Math.max(9, t.opsz ?? t.size), DISPLAY_OPSZ, true);
+    return [{ id: `display-${w}-${o}`, adj: DISPLAY_ADJUST }, symbols(DISPLAY_ADJUST), inter(1)];
   }
   if (fam.includes('jetbrains') || fam === 'monospace' || fam === 'ui-monospace') return [{ id: 'mono-500', adj: 1 }, inter(1), symbols(1)];
   return [inter(1), symbols(1)];

@@ -6,7 +6,7 @@ with the Latin, Latin-extended and Greek parts of a family merged into one file,
 Run when a face in public/fonts changes:   python3 scripts/gen-pdf-fonts.py     (needs `pip install fonttools brotli`; the output is committed, nothing runs it in the build)
 Writes public/fonts/pdf/<id>.ttf, <id>.json and manifest.json (read by src/ui/deck/pdf-fonts.ts, held by tests/pdf-fonts.test.ts).
 """
-import json, os, sys, tempfile
+import json, os, re, sys, tempfile
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 from fontTools import merge
@@ -15,18 +15,35 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SRC = os.path.join(ROOT, 'public', 'fonts')
 OUT = os.path.join(SRC, 'pdf')
 
-# family -> the woff2 files the page's fonts.css loads for it, in the order the text meets them
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import display_font   # the display face is never named here: its family is the app's one token (src/ui/type-faces.ts)
+
+def faces_of(css, family, keep):
+    """The woff2 files public/fonts/fonts.css loads for a family (in the order the file lists them), those `keep` accepts."""
+    out = []
+    for block in re.findall(r'@font-face\s*\{([^}]*)\}', css):
+        if f"font-family: '{family}'" in block:
+            f = re.search(r'url\(([\w.-]+)\.woff2\)', block).group(1)
+            if keep(f) and f not in out:
+                out.append(f)
+    return out
+
+CSS = open(os.path.join(SRC, 'fonts.css'), encoding='utf8').read()
+DISPLAY = display_font.family()
+not_symbols = lambda f: 'symbols' not in f
+latin_greek = lambda f: 'symbols' not in f and not f.endswith('greek-ext')
+# family -> the woff2 files the page's fonts.css loads for it, in the order the text meets them (Latin, Latin-extended, Greek); the arrows and signs are one file of their own
 FILES = {
-    'inter': ['inter-latin', 'inter-latin-ext', 'inter-greek'],
-    'symbols': ['inter-symbols'],
-    'fraunces': ['fraunces-latin', 'fraunces-latin-ext'],
-    'mono': ['jetbrains-mono-latin', 'jetbrains-mono-latin-ext', 'jetbrains-mono-greek'],
+    'inter': faces_of(CSS, 'Inter', latin_greek),
+    'symbols': faces_of(CSS, 'Inter', lambda f: 'symbols' in f),
+    'display': faces_of(CSS, DISPLAY, lambda f: not f.startswith('inter')),   # the display family's own files (its CSS also lists Inter's symbols and Greek for its fallback)
+    'mono': faces_of(CSS, 'JetBrains Mono', latin_greek),
 }
 # the instances the notes' type uses (handout.ts: body and titles in the display face at its optical sizes 10, 12 and 72, labels and figure words in Inter, a figure's readings in the mono face)
 INSTANCES = (
     [('inter', w, 14) for w in (400, 500, 600, 700)] + [('inter', 600, 32)] +
     [('symbols', w, 14) for w in (400, 600)] +
-    [('fraunces', w, o) for w in (400, 600) for o in (10, 12, 24, 72)] +
+    [('display', w, o) for w in (400, 600) for o in (10, 12, 24, 72)] +
     [('mono', 500, None)]
 )
 

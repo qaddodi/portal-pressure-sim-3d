@@ -11,10 +11,11 @@ import { PdfFonts, type FontData, type FontFiles } from '../src/ui/deck/pdf-font
 import { PdfDraw, parseColor } from '../src/ui/deck/pdf-draw.ts';
 import { addPage, closePdf, splitPixels } from '../src/ui/deck/pdf-page.ts';
 import { PDF_MAX_PAGES } from '../src/ui/deck/notes-pdf.ts';
+import { DISPLAY_FAMILY } from '../src/ui/type-faces.ts';
 
 const dir = 'public/fonts/pdf/';
 const files: FontFiles = { data: async (id) => JSON.parse(readFileSync(`${dir}${id}.json`, 'utf8')) as FontData, file: async (id) => new Uint8Array(readFileSync(`${dir}${id}.ttf`)) };
-const SERIF = '400 13.33px "Fraunces", Georgia, serif', LABEL = '600 9px Inter, system-ui', TITLE = '600 28px "Fraunces", Georgia, serif';
+const SERIF = `400 13.33px "${DISPLAY_FAMILY}", Georgia, serif`, LABEL = '600 9px Inter, system-ui', TITLE = `600 28px "${DISPLAY_FAMILY}", Georgia, serif`;
 const text = (b: Uint8Array): string => Buffer.from(b).toString('latin1');
 
 /** A PDF read as a reader reads it: the objects by the cross-reference table, a stream inflated when it says so. */

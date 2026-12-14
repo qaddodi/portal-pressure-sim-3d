@@ -7,6 +7,8 @@
 // on a Mac, an iPad and an iPhone alike. A sheet that fails its own check, or any step that cannot finish, makes no PDF: the caller shows the notes as the page with its Print button, as before.
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { readBox } from '../layout-snap.ts';
+import { fadeAway } from '../fade-dom.ts';
+import { D_SMALL, EASE_ARRIVE } from '../motion.ts';
 import type { Deck } from '../../decks/schema.ts';
 import { inlineFonts, pixelsOf } from './notes-sheets.ts';
 import { paintSheetPdf } from './notes-paint.ts';
@@ -84,7 +86,7 @@ export async function notesPdf(
     }
     await fonts.embed();
     return closePdf(pdf, pagesId, pages, title);
-  } finally { frame.remove(); }
+  } finally { fadeAway(frame, D_SMALL, EASE_ARRIVE, (fn, ms) => clock.afterReal(fn, ms, 'notes-pdf'))(); }   // (the frame is hidden: nothing is seen go)
 }
 
 /** Opens the notes of `deck` as a PDF in `win`'s tab: makes it, and takes the tab to it. Returns false, leaving the tab as it is, when a PDF could not be made (the caller then shows the notes page

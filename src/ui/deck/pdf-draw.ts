@@ -84,7 +84,8 @@ export class PdfDraw {
   readonly fontRes = new Map<string, number>();
   private depth = 0;
 
-  /** `box` is the sheet's place on the page's document, in CSS px; the page is 3/4 pt to a px, or `paper` (pt) when the sheet is the size of a sheet of paper to within a rounding: the sheet is at its top. */
+  /** `box` is the sheet's place on the page's document, in CSS px; the page is 3/4 pt to a px,
+   *  or `paper` (pt) when the sheet is the size of a sheet of paper to within a rounding: the sheet is at its top. */
   private fonts: PdfFonts;
   readonly box: { left: number; top: number; width: number; height: number };
   readonly widthPt: number;
