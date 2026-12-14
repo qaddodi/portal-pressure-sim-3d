@@ -43,9 +43,10 @@ test('a talk prints a figure only on blocks the room sees one on, and each is ne
       assert.ok(mine.length <= FIG_MAX, `${d.id}/${of}: at most ${FIG_MAX} figures`);
       mine.forEach((a, k) => assert.equal(a.block, figKey(of, k + 1), `${d.id}/${of}: keys in print order`));
       // (a slide's slider prints its series along the slider, no end of its own: slider-stops.ts, tests/notes-slider-stops.test.ts)
-      const along = mine.some((a) => a.at.k === 'slider');
-      assert.equal(mine.at(-1)!.at.k, along ? 'slider' : 'end', `${d.id}/${of}: the end prints last`);
-      assert.equal(mine.filter((a) => a.at.k === 'end').length, along ? 0 : 1, `${d.id}/${of}: the end once`);
+      const along = mine.some((a) => a.at.k === 'slider'), isEnd = (m: typeof mine[number]['at']): boolean => m.k === 'end' || (m.k === 'rest' && m.rest === 'end');
+      const last = mine.at(-1)!.at;
+      assert.ok(along ? last.k === 'slider' : isEnd(last), `${d.id}/${of}: the end prints last`);
+      assert.equal(mine.filter((a) => isEnd(a.at)).length, along ? 0 : 1, `${d.id}/${of}: the end once`);
       assert.equal(mine.at(-1)!.slide, bs.find((x) => x.parts[0]!.id === of)!.parts.at(-1)!.id, `${d.id}/${of}: the end is the block's last card`);
     }
     for (const b of bs) if (b.parts.at(-1)!.table) assert.ok(!asks.some((a) => a.of === b.parts[0]!.id), `${d.id}/${b.parts[0]!.id}: a summary table prints no figure`);

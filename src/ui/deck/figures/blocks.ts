@@ -11,6 +11,7 @@ import { copiedOf } from '../../../decks/hp/copied-of.ts';
 import { procPlanOf } from '../procs-plan.ts';
 import { withStates } from './states.ts';
 import { figureStops, sliderOf } from './slider-stops.ts';
+import { withDays, type Rest } from './timeline.ts';
 
 /** The paper box a figure is drawn in, CSS px (recs.md section 4, choice 4): neither a phone's nor a Mac's framing but the same for every reader. Both short sides are under 390 px, so the
  *  names take the phone's sizes (scene/labels/type.ts fluid) and print at about 8 to 9 pt at a column's width. `tall` is for a subject taller than it is wide (the whole body). */
@@ -22,8 +23,9 @@ export const boxFor = (aspect: number): BoxName => (aspect < 1 ? 'tall' : 'wide'
 /** The moment of a slide a figure is drawn at: the slide's end (its last beat, its procedure done, as the room last sees it),
  *  or one of its camera views (`n` 0 is the slide's own, 1 on are its beats).
  *  or, on a slide whose slider moves the model, the slider put at `x` (the figure `n` of `of` along it: slider-stops.ts, slider-step.ts).
+ *  A timeline's figure is at one of the two rests of its days (`rest`: day 0, or the days done; timeline.ts).
  *  (Another kind of moment, a procedure's start, is added here with its way of being reached in snap-walk.ts and in-app.ts.) */
-export type Moment = { k: 'end' } | { k: 'view'; n: number } | { k: 'slider'; x: number; n: number; of: number };
+export type Moment = { k: 'end' } | { k: 'view'; n: number } | { k: 'slider'; x: number; n: number; of: number } | { k: 'rest'; rest: Rest };
 
 // (the figures of a block are kept under figKey(of, k), at most FIG_MAX: figures/group.ts, the one contract of every figure thread)
 export { FIG_MAX, figKey };
@@ -170,8 +172,9 @@ export function figureAsks(d: Pick<Deck, 'id' | 'slides'>): FigureAsk[] {
       if (prev && prev.plans.length === 1 && shown.at(-1)!.of === prev.of) { out.pop(); shown.pop(); }
     }
     out.push({ of: first.id, plans: mine, end });
-    for (const p of mine) shown.push({ pic: p.at.k === 'end' ? end : pictureOf(last, p.at.n, patients[i]!, false), of: first.id });
+    for (const p of mine) shown.push({ pic: p.at.k === 'view' ? pictureOf(last, p.at.n, patients[i]!, false) : end, of: first.id });
   }
   const flat = out.flatMap((o) => o.plans.map((p, k): FigureAsk => ({ block: figKey(o.of, k + 1), of: o.of, slide: p.slide, lens: p.lens, at: p.at, label: o.plans.length > 1 ? p.label : null })));
-  return withStates(d, flat);
+  // (a slide that plays days is a group of its own, its day 0 and its days done, whatever the plan above judged: figures/timeline.ts)
+  return withDays(d, withStates(d, flat));
 }
