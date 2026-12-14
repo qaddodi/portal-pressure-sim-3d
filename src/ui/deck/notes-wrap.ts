@@ -154,7 +154,12 @@ const make = (from: Element, tag: string, cls: string): HTMLElement => { const e
 const copy = <T extends HTMLElement>(e: T): T => e.cloneNode(true) as T;
 
 /** The figure of a block (the first `figure.fig` in its top), its svg and the outline it carries, or null: a block with none, or with a figure the wrap design did not draw, is not a plate. */
-export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; left: number[] | null; aspect: number; own: number; key: boolean | number; cap: Cap | null; again: boolean; group: boolean } | null {
+export interface FigureRead {
+  fig: HTMLElement; rows: number[]; left: number[] | null; aspect: number; own: number; key: boolean | number; cap: Cap | null; again: boolean;
+  /** a figure group of panels (figures/group.ts) */
+  group: boolean;
+}
+export function figureOf(sec: HTMLElement): FigureRead | null {
   const top = first(kids(sec), 'top');
   const fig = top ? first(kids(top), 'fig') : undefined;
   if (!fig) return null;

@@ -575,17 +575,22 @@ function uniquePanel(svg: string, i: number): string {
 }
 /** A figure group as a textbook figure panel (owner, 14 Dec 2026: timelines, sliders and buttons print every figure): panels a, b, c on one stage box and one scale, each under its letter
  *  in the corner, then one caption: "Fig. N", the legend the single figure has (what is drawn and how, figures/legend.ts), what each panel shows, and the lens key (each lens once, with
- *  the letters of the panels it colours). The group is one picture the shape of its grid (`data-aspect`, `data-cap-chars`, `data-cap-keys`: notes-wrap.ts figureOf), so the page lays it as it lays a hero. */
+ *  the letters of the panels it colours). The group is one picture the shape of its grid (`data-aspect`, `data-cap-chars`, `data-cap-keys`: notes-wrap.ts figureOf), so the page
+ *  lays it as it lays a hero. */
 export function groupHTML(panels: readonly string[], no = 0, last: Slide | null = null): string {
   const tags = panels.map(readPanel), n = Math.min(panels.length, FIG_MAX), a = svgAspect(panels[0]!) || 340 / 280, g = gridOf(n, a), blockLens = last?.scene?.lens ?? null;
   const lenses = lensesOf(tags.slice(0, n).map((t) => t.lens ?? blockLens)), legend = panelLegend(tags.slice(0, n).map((t) => t.label));
   const keys = lenses.map((l) => {
     const k = figKeyHTML(l.lens);
-    return k && lenses.length > 1 ? k.replace('<p class="fig-key">', `<p class="fig-key"><b class="gp-for">${l.letters.join(', ')}</b>`) : k;
+    // (panels of different lenses: each key says which panels it colours, and what it counts, since the one legend sentence cannot say both)
+    const name = keyOf(l.lens)?.name ?? '';
+    const head = `<p class="fig-key fig-scale"><b class="gp-for">${l.letters.join(', ')}</b><span class="fk-name">${esc(name)}</span>`;
+    return k && lenses.length > 1 ? k.replace('<p class="fig-key fig-scale">', head) : k;
   }).filter(Boolean);
   const pct = (v: number): string => `${(v * 100).toFixed(3)}%`;
   const pics = panels.slice(0, n).map((svg, i) => `<div class="fig-pic gp">${uniquePanel(svg, i)}<b class="gp-no">${panelLetter(i)}</b></div>`).join('');
-  const lg = last ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: blockLens, key: keyOf(blockLens), names: namesOf(panels[0]!) }) : null;
+  const same = lenses.length < 2, lg = last
+    ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? blockLens : null, key: same ? keyOf(blockLens) : null, names: namesOf(panels[0]!) }) : null;
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   const what = lg ? `<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}</span>` : '';
   const cap = `<p class="fig-key gp-cap">${num}${what}<span class="gp-legend">${legend.map((l) => `<span><b>${esc(l.slice(0, 1))}</b>${esc(l.slice(1))}</span>`).join(' ')}</span></p>`;
