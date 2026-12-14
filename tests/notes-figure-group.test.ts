@@ -75,7 +75,7 @@ test('a group prints as one figure: lettered panels, one caption, each lens once
   // (two lenses: each key says which panels it colours)
   assert.equal((html.match(/class="gp-for"/g) ?? []).length, 2);
   assert.ok(html.includes('<b class="gp-for">a, b</b>') && html.includes('<b class="gp-for">c</b>'));
-  assert.ok(html.includes('data-cap-keys="2"'));
+  assert.ok(html.includes('data-cap-keys="3"'));
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]!);
   assert.equal(new Set(ids).size, ids.length, `ids are unique: ${ids.join(' ')}`);
   for (const m of html.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(m[1]!), `${m[1]} is defined`);
@@ -98,4 +98,12 @@ test('a talk block with several figures in the map prints one group, numbered on
   assert.equal((html.match(/<figure class="fig"/g) ?? []).length, asks.length - 1);
   assert.ok(html.includes('<b class="fk-no">Fig. 1</b>') && html.includes('<b class="fk-no">Fig. 2</b>'));
   assert.equal((html.match(/<b class="fk-no">Fig\. 1<\/b>/g) ?? []).length, 1);
+});
+
+test('panels named for their lens keys are said once: no legend row when the keys carry the letters', () => {
+  const same = groupHTML([panel('r', 'Oxygen', 'oxygen'), panel('r', 'Pressure', 'pressure')], 2);
+  assert.ok(!same.includes('gp-legend-row'), 'the keys say a Oxygen and b Pressure');
+  assert.ok(same.includes('<b class="gp-for">a</b>') && same.includes('<b class="gp-for">b</b>'));
+  const other = groupHTML([panel('s', 'Healthy', 'pressure'), panel('s', 'Cirrhosis', 'pressure')], 2);
+  assert.ok(other.includes('gp-legend-row'), 'labels that name something else keep their line');
 });

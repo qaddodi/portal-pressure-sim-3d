@@ -4,6 +4,7 @@ import { measure } from '../measure.ts';
 import { look } from '../looks.ts';
 import type { Frame, Shape } from '../scene.ts';
 import { trialLayout, pressureLayout, trialWords, TONE } from './model.ts';
+import { trialPaperLayout, paperWords } from './paper.ts';
 import { pairLayout, pairWords, type PairOpts } from './pair.ts';
 import { type TrialLayout, type Fit, type Trial, type TrialOpts, type TrialPressure } from './model.ts';
 
@@ -13,6 +14,8 @@ export function pressureFrame(p: TrialPressure, c: ChartCtx): Frame {
   return frameOf(L, c, `HVPG ${p.to == null ? 'not measured' : `${p.to.toFixed(1)} mmHg`}${p.from == null ? '' : `, from ${p.from.toFixed(1)}`}`);
 }
 export function trialFrame(t: Trial, fit: Fit | null, c: ChartCtx, opts: TrialOpts = {}): Frame {
+  // (on paper the card is a textbook table: no giant shares, no bars, no line about a slide's patient)
+  if (c.paper) return frameOf(trialPaperLayout(t, Math.max(160, c.w), c.type.sm, measure), c, paperWords(t));
   return frameOf(trialLayout(t, Math.max(160, c.w), c.type.sm, measure, fit, opts), c, trialWords(t, fit));
 }
 

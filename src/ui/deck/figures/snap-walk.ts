@@ -13,10 +13,13 @@ import { sceneApi } from '../../../scene/api.ts';
 import { figureShot } from '../../../scene/figure-shot.ts';
 import { talkOn } from '../../../state/deck.ts';
 import { leaveTalk } from '../../shell/talk.ts';
-import type { Deck } from '../../../decks/schema.ts';
+import { caseOf, type Deck } from '../../../decks/schema.ts';
 import type { LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
+import { tagPanel } from './group.ts';
 import type { WalkHooks } from './run.ts';
+import { endOf, itemFor } from './item-of.ts';
+export { endOf, itemFor };
 import { pressOption } from './press-opt.ts';
 import { sameAs, sameKey, stampState } from './states.ts';
 import type { ChoiceRef } from '../../debug/audit/capture-fast-plan.ts';
@@ -35,13 +38,6 @@ export class SnapUnavailable extends Error { constructor(why: string) { super(wh
 
 /** Laps of the walk, real ms (the notes page's console line, and the test). */
 export interface SnapLaps { warm: number; prepare: number; figures: number[] }
-
-/** The stop and beat a figure is taken at: the last picture the capture would take of the slide's stop (its last beat, or the end of its procedure's last step). Pure. */
-export function endOf<T extends { slideId: string; stop: number }>(items: readonly T[], slide: string): T | null {
-  let out: T | null = null;
-  for (const it of items) if (it.slideId === slide) out = it;
-  return out;
-}
 
 /** A button's figure marked as the figure of a button (states.ts stampState), or, where it is exactly a figure of its slide already drawn, the mark of that one
  *  (`shown`: slide, then picture to key). */
@@ -109,7 +105,8 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
     for (let i = 0; i < asks.length && !on.stopped(); i++) {
       const a = asks[i]!, f0 = clock.nowReal();
       on.at(i);
-      const it = endOf(items, a.slide);
+      const slide = deck.slides.find((x) => x.id === a.slide);
+      const it = itemFor(items, a, slide && caseOf(slide) ? 1 : 0, (stop, beat) => plan.targetId(deck.id, stop, beat));
       const title = deck.slides.find((x) => x.id === a.slide)?.title ?? a.slide;
       let svg: string | null = null;
       if (it) {
@@ -159,7 +156,8 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
         if (svg && a.button) svg = markButton(svg, a, shown);
       }
       laps?.figures.push(clock.nowReal() - f0);
-      on.took(i, svg);
+      // (a figure of a group with a name of its own, the lobule's views: its label and lens go on it as a panel, group.ts tagPanel; a button's is marked by states.ts)
+      on.took(i, svg && a.label && !a.button ? tagPanel(svg, { label: a.label, lens: a.lens }) : svg);
     }
   } finally {
     setStaticLayout(false); setStaticApply(false); setCaptureStill(false); setCaptureSettle(false); unholdCss(); setModelBank(false);

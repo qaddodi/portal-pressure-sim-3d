@@ -17,7 +17,16 @@ import { onResync } from '../layout/resync.ts';
 
 import { clock, type TimerId } from '../../clock/frame.ts';
 /** What a chart's model gets: the box's width, the colours of the look, the type of the device. */
-export interface ChartCtx { w: number; pal: Palette; type: ChartType; look: LookId; /** the chart drawn at rest, every fade and glide at its end (paper: the speaker notes) */ still?: boolean; /** the zoom the box lives under (the card's fit, 1 when none): a chart whose words may never be under 12 px on the screen lays itself out at w × fit and scales by 1 / fit (scaleFrame) */ fit?: number }
+export interface ChartCtx {
+  w: number; pal: Palette; type: ChartType; look: LookId;
+  /** the chart drawn at rest, every fade and glide at its end (paper: the speaker notes) */
+  still?: boolean;
+  /** on paper (the notes): a card with a printed form of its own draws that (the trial card is a textbook table) */
+  paper?: boolean;
+  /** the zoom the box lives under (the card's fit, 1 when none): a chart whose words may never be under 12 px on the screen
+   *  lays itself out at w × fit and scales by 1 / fit (scaleFrame) */
+  fit?: number;
+}
 
 /** A look and a device class forced on the charts below (the ?charts gallery shows every look at every width at once). Absent: the app's own.
  *  `print`: the charts below are written as SVG pictures `w` px wide, from the same build, instead of drawn on a canvas (the speaker notes, rendered to markup: deck/notes-charts.ts). */
@@ -169,7 +178,7 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
 
   // On paper (rendered to markup, no effect runs): the frame the card would draw, at the print width, as one SVG picture, in the light look throughout (a monitor's bedside black too: paper-ink.ts).
   if (env?.print) {
-    const pw = env.print.w, frame = build({ w: pw, pal: paperPalette(paletteOf(look)), type: chartType(device), look, fit: 1, still: true });
+    const pw = env.print.w, frame = build({ w: pw, pal: paperPalette(paletteOf(look)), type: chartType(device), look, fit: 1, still: true, paper: true });
     // (the card's own drawing: its rounded corners, its words at the card's sizes, so nothing on paper looks worse than in the app; svg.ts)
     return frame.shapes.length ? <div data-print-chart="" dangerouslySetInnerHTML={{ __html: frameSvg(frame, `p${uid.replace(/\W+/g, '')}`, name) }} /> : null;
   }

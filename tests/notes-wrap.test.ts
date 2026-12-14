@@ -554,7 +554,7 @@ test('the magazine page (owner 13 Dec: "Make notes better magazine like"): a jou
   assert.match(CSS, /:is\(\.fig-key, \.pic-cap\) \.fk-no \{[^}]*color: var\(--accent\)/, 'the figure\'s number in its caption, in the accent');
   assert.match(CSS, /\.fig-key \.fk-bar \{[^}]*border-radius: \.7mm;/, 'a key\'s colour bar rounded at both ends: no square corner on the page');
   assert.match(CSS, /\.paged \.sheet-head \{[^}]*border-bottom: \.5pt solid var\(--rule\)/, 'the running head over a hairline');
-  assert.match(CSS, /\.paged \.sheet-foot \.n \{ font-size: 7pt; font-weight: 500;[^}]*\} \.paged \.sheet-foot \.n b \{[^}]*font-weight: 600; color: var\(--ink\); \}/,
+  assert.match(CSS, /\.paged \.sheet-foot \.n \{ font-size: 7\.6pt; font-weight: 500;[^}]*\}\s+\.paged \.sheet-foot \.n b \{[^}]*font-weight: 600; color: var\(--ink\); \}/,
     'the folio in Inter, as the heads are: the page number dark, the talk\'s name beside it light');
   assert.match(CSS, /\.paged \.sheet:nth-child\(odd\) \.sheet-foot \{ flex-direction: row-reverse; \}/, 'the folio at the outer edge of a spread');
   assert.doesNotMatch(CSS, /\.col \+ \.col:not\(:empty\) \{[^}]*border-left/, 'no rule between the columns: the samples part them with air');
@@ -600,10 +600,10 @@ test('charts are figures of the article: numbered in one sequence with the figur
   const every = [...html.matchAll(/<b class="fk-no">Fig\. (\d+)<\/b>/g)].map((m) => Number(m[1]));
   assert.ok(every.length > asks.length, 'the charts carry numbers too');
   assert.deepEqual(every, every.map((_, k) => k + 1), 'one sequence, in the order they print');
-  assert.match(html, /<div class="pic-last"><svg data-k="2-5"><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b> Six patients\.<\/p><\/div><\/figure>/,
+  assert.match(html, /<div class="pic-last"><svg data-k="2-5"><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> Six patients\.<\/span><\/p><\/div><\/figure>/,
     'the number goes with the last of many pictures');
-  assert.match(html, /<svg data-k="0"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b> Hepatic inflow, now\.<\/p><\/figure>/, 'and under a single chart');
-  assert.match(html, /<svg data-k="4"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b> Pressure from gut to heart\.<\/p>/, 'the caption names the chart, from its own sentence');
+  assert.match(html, /<svg data-k="0"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> Hepatic inflow, now\.<\/span><\/p><\/figure>/, 'and under a single chart');
+  assert.match(html, /<svg data-k="4"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> Pressure from gut to heart\.<\/span><\/p>/, 'the caption names the chart, from its own sentence');
   // (a chart whose sentence has a number in its head, or no sentence, takes no number at all: a caption is never "Fig. 8." alone, critique rec 5)
   assert.match(html, /<svg data-k="5"[^>]*><\/svg><\/figure>/, 'never a number alone: a chart with no name of its own takes no caption');
   assert.doesNotMatch(html, /<b class="fk-no">Fig\. \d+<\/b><\/p>/, 'no caption is the number alone');
@@ -617,9 +617,11 @@ test('over every talk, a block whose figure was drawn prints it where the plate 
   let blocks = 0;
   const ids = [...new Set([...builtinDecks().map((x) => x.id), ...lazyDecks().map((x) => x.id)])];
   for (const id of ids) {
-    const d = (await loadBuiltin(id))!, asks = figureAsks(d).filter((a) => !a.button || a.button.k === 0);
+    // (a block of several figures prints them as one lettered group: tests/notes-figure-group.test.ts; here the blocks of one figure)
+    const d = (await loadBuiltin(id))!, whole = figureAsks(d), all = whole.filter((a) => whole.filter((b) => b.of === a.of).length === 1);
+    const asks = all;
     if (!asks.length) continue;
-    const figures = new Map(asks.map((a) => [a.block, figureSvg({ ...FIG, wrap: { id: `${d.id}-${a.block}`, mask: 'data:image/png;base64,BB', rows } })]));
+    const figures = new Map(all.map((a) => [a.block, figureSvg({ ...FIG, wrap: { id: `${d.id}-${a.block}`, mask: 'data:image/png;base64,BB', rows } })]));
     const html = handoutHTML(d, [], '', undefined, figures);
     const found = html.match(/<div class="top">[^]*?<figure class="fig"><div class="fig-pic"><svg [^>]*data-wrap="[\d.,]+"/g) ?? [];
     assert.equal(found.length, asks.length, `${d.id}: every drawn figure sits in its block's top as a figure, a picture and its svg with the outline`);

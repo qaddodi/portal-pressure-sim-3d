@@ -84,6 +84,7 @@ A block with several figures (a timeline's moments, a slider's steps, a control'
   Two and three stand in a row, four two by two, five and six two rows of three (a short last row is centred).
 - One caption under the group: "Fig. N", then what each panel shows ("a Day 0, b Day 90"), then the lens key (each lens once; with two or more lenses each key says which letters it colours).
 - The group is one picture the shape of its grid, laid as a hero plate (full width, `figureOf` group branch: all-1 outline, caption height `data-cap-mm`): the words go under it, or beside it where
-  a smaller version leaves a measure. A group set in the columns for want of room counts six spills against the sheet, so a sheet ends first.
+  a smaller version leaves a measure. A group is set in the columns (two panels a row) only where ending the sheet would leave 30% of it blank; it then counts six spills against the sheet, so a sheet ends before it otherwise.
+- The caption: the figure's title and one sentence (figures/legend.ts), then a line of its own for the panels ("a Non-responder b Usual responder"), then each lens key.
 - Keys in the figures Map: `<id>`, `<id>#2`, `<id>#3`...; each panel carries `data-panel` (label) and `data-lens` (`tagPanel`). A panel never gets a column of names beside it (`columnAll` skips `.gp`).
 Not yet seen on a device; laid in headless Chromium with stand-in pictures.

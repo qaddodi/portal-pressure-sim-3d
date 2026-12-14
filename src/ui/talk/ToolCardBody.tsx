@@ -93,6 +93,7 @@ import { ReadingTool } from './ReadingTool.tsx';
 import '../tests/tests.css';
 import { clock } from '../../clock/frame.ts';
 const DopplerPane = lazyRetry(() => paneModule('doppler').then((m) => ({ default: m.DopplerPane })));   // (the panes' loaders are pane-load.ts's: the card layer waits for the same fetch before it lets a card in)
+import { FibroPaperMap } from '../tests/fibro/print.tsx';
 const FibroPane = lazyRetry(() => paneModule('fibroscan').then((m) => ({ default: m.FibroPane })));
 const EndoPane = lazyRetry(() => paneModule('endo').then((m) => ({ default: m.EndoPane })));
 
@@ -285,10 +286,12 @@ function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: Instr
   if (paper) {
     // (the Doppler: the spectrum the model draws on the recording the build made of this slide's own state, registered by the notes: ui/tests/doppler/print.tsx)
     if (kind === 'doppler') { const [deckId, ...rest] = slideKey.split('/'); return paperOf('doppler')?.({ deckId: deckId!, slideId: rest.join('/'), tool, fp: fp as Rec | null }) ?? null; }
-    if (kind !== 'fibroscan' || tool.bar === false) return null;
+    if (kind !== 'fibroscan') return null;
     const organ = plan.organ ?? 'liver', f = (fp ?? {}) as Rec, v = Number(f[organ === 'liver' ? 'lsm' : 'ssm']), plt = Number(f.plt);
     const platelets = ((cs.tiles as string[] | undefined) ?? []).includes('plt');
-    return <StiffCard lsm={Number.isFinite(v) ? v : null} plt={organ === 'liver' && platelets && Number.isFinite(plt) ? plt : null} organ={organ} ctx={stiffCtxOf(f, null)} />;
+    const bar = <StiffCard lsm={Number.isFinite(v) ? v : null} plt={organ === 'liver' && platelets && Number.isFinite(plt) ? plt : null} organ={organ} ctx={stiffCtxOf(f, null)} />;
+    // (the elastogram first, drawn ahead with the app's shader: fibro/print.tsx; without a reading there is no map)
+    return <>{Number.isFinite(v) ? <FibroPaperMap organ={organ} kpa={v} /> : null}{tool.bar === false ? null : bar}</>;
   }
   return (
     <div className="dock-pane-host" data-instrument={kind} ref={host}>
