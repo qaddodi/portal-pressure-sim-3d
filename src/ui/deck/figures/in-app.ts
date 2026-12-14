@@ -24,6 +24,7 @@ import { tagPanel } from './group.ts';
 import { labelForm, labelOf, sliderOf, type Setting } from './slider-stops.ts';
 import { settingHere } from './slider-step.ts';
 import { leaveRest, reachRest } from './lapse-rest.ts';
+import { walkOrder } from './timeline.ts';
 import { figureSvg, figureWords } from './svg.ts';
 import { GRID_W, INK_W, ISLAND_W, ROWS, figureAlpha, groundFaults, inkAttr, inkGrid, isPlate, islandAlpha, nameRects, onPaper, paperAlpha, parseColour, whitenGround, wrapRows,
   wrapRowsLeft, type Rect } from './wrap.ts';
@@ -247,7 +248,8 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
     useShell.getState().closeAll();
     if (talkId() !== deck.id && !startTalk(deck.id, 0)) throw new Error(`the talk ${deck.id} would not open`);
     if (!(await untilReal(() => talkId() === deck.id && useUi.getState().stops.length > 0, OPEN_WAIT_MS))) throw new Error('the talk did not open');
-    for (let i = 0; i < asks.length && !on.stopped(); i++) {
+    for (const i of walkOrder(asks)) {
+      if (on.stopped()) break;
       const a = asks[i]!;
       on.at(i);
       const title = deck.slides.find((x) => x.id === a.slide)?.title ?? a.slide;
