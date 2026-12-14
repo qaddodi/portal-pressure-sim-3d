@@ -863,3 +863,24 @@ test('what is on screen goes beside the figure a piece at a time, and page 1\'s 
     assert.deepEqual(colsOver(full), [], `${name}, ${say}: every column holds what it has room for`);
   }
 });
+
+test('figures float and words flow: a figure that does not fit the rest of its column waits for the next column\'s head and the words after it fill the room (his ask, 14 Dec pm)', () => {
+  for (const [name, box] of BOXES) for (const before of [6, 12, 18, 21, 24, 27]) {
+    const d = new Doc();
+    // (a figure set in the columns (too wide a view for a plate) under its heading, as tall as a third of a column, its block's case and words after it)
+    d.figAtMm = colOf(roomOf(box).w);
+    d.figPx = 330;
+    const full = notes(d, [block(d, { say: before }), block(d, { fig: { aspect: 5 }, say: 10, picH: 0 }), block(d, { say: 12 })]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const cols = sheetsOf(full).flatMap((sh) => regionsOf(sh).flatMap((r) => r.children)).filter((c) => c.children.length);
+    cols.forEach((c, i) => {
+      const next = cols[i + 1];
+      if (!next) return;
+      // (a column short of its room only where the next column opens with a figure that waited for it: never past its section, so the room it leaves is the section's end)
+      const opens = next.children[0]?.children[0], waited = !!opens && opens.matches('div.top') && opens.children[0]?.classList.contains('fig');
+      assert.ok(c.scrollHeight >= 0.85 * c.clientHeight || waited,
+        `${name}, ${before} sentences before: a column holds ${Math.round((100 * c.scrollHeight) / c.clientHeight)}% of its room and the next opens with ${opens?.children.map((k) => k.tagName + '.' + k.className).join(' ')}`);
+    });
+    assert.deepEqual(colsOver(full), [], `${name}, ${before}: every column holds what it has room for`);
+  }
+});
