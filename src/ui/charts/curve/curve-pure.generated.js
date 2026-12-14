@@ -196,16 +196,11 @@ export function leftScale(k, vals, most = 7, must = [], loose = false) {
   }
   return { min: best.ticks[0], max: best.ticks.at(-1), ticks: best.ticks };
 }
-/** The second line's scale, with as many ticks as the first (so they share its gridlines), around its own values; `d`: the digits its readings show. */
-/** @param {number[]} vals @param {number} n @param {number|null} [d] */
-export function rightScale(vals, n, d = null) {
+/** The second line's scale, with as many ticks as the first (so they share its gridlines), around its own values. */
+export function rightScale(vals, n) {
   const v = vals.filter(Number.isFinite);
   let a = v.length ? Math.min(...v) : 0, b = v.length ? Math.max(...v) : 1;
   if (b - a < 1e-6) { a -= 1; b += 1; }
-  // (a line that hardly moves has a scale of steps of its last shown digit: a tick label shows two decimals at the most, and steps under 0.01 print the same,
-  // so ascites near 0 L ran 0, 0.001, 0.002 and printed "0.00" six times, the Tipping chart, 14 Dec critic)
-  const one = Math.pow(10, -(d ?? 1)), least = Math.max(1, n - 1) * one;
-  if ((b - a) / Math.max(1, n - 1) < 0.01) { const mid = (a + b) / 2; a = Math.max(a >= 0 ? 0 : -Infinity, mid - least / 2); b = a + least; }
   for (let step = niceStep((b - a) / Math.max(1, n - 1)); ; step = niceStep(step * 1.01)) {
     const lo = Math.max(a >= 0 ? 0 : -Infinity, Math.floor(a / step + 1e-9) * step);
     if (lo + step * (n - 1) >= b - 1e-9) return { min: lo, max: +(lo + step * (n - 1)).toPrecision(8), ticks: ticksOf(lo, step, n) };

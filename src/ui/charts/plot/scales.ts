@@ -8,10 +8,14 @@ const NICE = [1, 2, 2.5, 5, 10];
 export const niceStep = (raw: number) => { const p = Math.pow(10, Math.floor(Math.log10(raw))); return NICE.find((s) => s * p >= raw - 1e-9)! * p; };
 const ticksOf = (lo: number, hi: number, step: number) => Array.from({ length: Math.round((hi - lo) / step) + 1 }, (_, k) => +(lo + k * step).toPrecision(6));
 export const PAD = 0.08, MIN_SPAN = 0.15;
+/** A reading and a span under this (a litre, a mmHg) are too small for an axis to show steps of: the line is drawn on a scale of half a unit. */
+const MIN_VISIBLE = 0.05;
 /** A line's range as it is fitted: its own span with `pad` kept clear above and below, never under zero; a line that barely moves keeps at least MIN_SPAN of its value. */
 export function rangeOf(v: readonly number[], pad = PAD): [number, number] {
   const lo0 = Math.min(...v), hi0 = Math.max(...v), span = hi0 - lo0;
-  if (span < 1e-6 * (Math.abs(hi0) + 1)) { const h = Math.max(Math.abs(hi0) * 0.05, 0.5); return [Math.max(0, lo0 - h), hi0 + h]; }
+  // (a line that stays within a hair of nothing, ascites 0.0001 to 0.0003 L over 14 days, has no steps a number can print: its ticks all read "0.00", the Tipping chart, critic round 6, 14 Dec)
+  const hair = Math.abs(hi0) < MIN_VISIBLE && span < MIN_VISIBLE;
+  if (hair || span < 1e-6 * (Math.abs(hi0) + 1)) { const h = Math.max(Math.abs(hi0) * 0.05, 0.5); return [Math.max(0, lo0 - h), hi0 + h]; }
   const floor = MIN_SPAN * Math.max(Math.abs(lo0), Math.abs(hi0)), mid = (lo0 + hi0) / 2, wide = Math.max(span, floor);
   return [Math.max(0, mid - wide / 2 - wide * pad), mid + wide / 2 + wide * pad];
 }
