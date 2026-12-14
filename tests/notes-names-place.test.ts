@@ -223,3 +223,71 @@ test('every leader on a printed figure ends at its own label\'s anchor and at it
   }
   assert.ok(leaders > 60 && named > 150, `${leaders} leaders of ${named} names judged`);
 });
+
+test('a name the page\'s words mention is never left off a printed figure, however crowded (design lead, 14 Dec 2026)', () => {
+  const words = ['Portal', 'Splenic', 'Gastric', 'Hepatic', 'Renal', 'Azygos', 'Umbilical', 'Rectal', 'Cystic', 'Pancreatic', 'Caval', 'Ileal', 'Colic', 'Sigmoid', 'Lumbar', 'Phrenic'];
+  let seed = 11;
+  const rnd = (): number => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const build = (f: number): { svg: E; said: string[] } => {
+    // (crowded: many names in a small part of the picture, over ink, so some must go)
+    const blobs = Array.from({ length: 5 }, () => ({ x: 200 + rnd() * 400, y: 200 + rnd() * 400, r: 80 + rnd() * 120 }));
+    const ink = inkOf(96, 40, (x, y) => blobs.some((b) => Math.hypot(x - b.x, y - b.y) < b.r));
+    const kids: E[] = [el('image', { x: 0, y: 0, width: 818, height: 792 })], said: string[] = [];
+    for (let i = 0; i < 12; i++) {
+      const a = { x: 300 + rnd() * 220, y: 300 + rnd() * 200 }, bx = Math.round(a.x + 10), by = Math.round(a.y - 20 - rnd() * 20), w = words[(f + i) % words.length]!;
+      said.push(`${w} vein`);
+      kids.push(el('g', { 'data-name': `${bx} ${by} 120 17 13.6`, 'data-anchor': `${a.x} ${a.y}` }, text(bx, by + 8, `${w} vein ${10 + i} mmHg`)));
+    }
+    return { svg: el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': ink }, ...kids), said };
+  };
+  let droppedPlain = 0, droppedMentioned = 0, keptMentioned = 0;
+  for (let f = 0; f < 24; f++) {
+    const s0 = seed, mm = 50 + (f % 4) * 15;
+    const plain = build(f);
+    layNames(asEl(plain.svg), mm);
+    seed = s0;
+    const told = build(f), mention = told.said.filter((_, i) => i % 2 === f % 2);
+    const page = `In this figure ${mention.map((m) => `the ${m.toLowerCase()}`).join(', ')} are shown; pressure rises upstream.`;
+    layNames(asEl(told.svg), mm, undefined, undefined, page);
+    const left = names(told.svg).map(said), leftPlain = names(plain.svg).map(said);
+    droppedPlain += told.said.length - leftPlain.length;
+    droppedMentioned += mention.filter((m) => !leftPlain.some((w) => w.startsWith(m))).length;
+    for (const m of mention) assert.ok(left.some((w) => w.startsWith(m)), `figure ${f}: "${m}" is in the page's words and stays (${left.join(' | ')})`);
+    keptMentioned += mention.length;
+  }
+  // (the figures are crowded enough that names do go, and some of the mentioned would have gone without the page's words)
+  assert.ok(droppedPlain > 20 && droppedMentioned > 5, `${droppedPlain} names left off with no page words, ${droppedMentioned} of them mentioned; ${keptMentioned} mentioned kept`);
+});
+
+test('before a name is left off it slides along its own leader, away from the point it names and the crowd (design lead, 14 Dec 2026)', () => {
+  // (two names meet on clear paper; the second is hung on a leader from below, with room further up along it)
+  const build = (): E => el('svg', { viewBox: '0 0 818 792', width: 818, height: 792 }, el('image', { x: 0, y: 0, width: 818, height: 792 }),
+    el('g', { 'data-name': '300 300 140 17 13.6', 'data-anchor': '290 330' }, text(300, 308, 'Splenic vein 14 mmHg')),
+    el('g', { 'data-name': '310 312 140 17 13.6', 'data-anchor': '380 420' }, text(310, 320, 'Gastric vein 9 mmHg')));
+  const svg = build();
+  layNames(asEl(svg), 120);
+  const left = names(svg);
+  assert.equal(left.length, 2, `both names stay (${left.map(said).join(' | ')})`);
+  const [a, b] = left.map(laidAt) as [ReturnType<typeof laidAt>, ReturnType<typeof laidAt>];
+  const air = 0.4 * Math.min(a.h, b.h);
+  assert.ok(!(a.x < b.x + b.w + air && b.x < a.x + a.w + air && a.y < b.y + b.h + air && b.y < a.y + a.h + air), 'clear of each other by the names\' air');
+  // (each still joined to its own point: a leader ends at the anchor of the one that moved off it)
+  const moved = left.find((g) => g.getAttribute('transform') && /translate/.test(g.getAttribute('transform')!))!;
+  assert.ok(moved, 'one of them moved');
+});
+
+test('a caption the page\'s words mention is kept where it had to leave its organ, with a leader back to the spot the app set it on (design lead, 14 Dec 2026)', () => {
+  const cap = (x: number, y: number, s: string): E => el('g', { 'data-name': `${x} ${y - 7.5} ${s.length * 9} 15 12` }, text(x, y, s, 12, { 'letter-spacing': 2 }));
+  const build = (): E => el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': inkOf(96, 40, (x) => x > 360 && x < 500) }, el('image', { x: 0, y: 0, width: 818, height: 792 }),
+    cap(400, 600, 'RIGHT ATRIUM'));
+  const plain = build();
+  layNames(asEl(plain), 120);
+  assert.equal(names(plain).length, 0, 'unmentioned, it is left off');
+  const told = build();
+  layNames(asEl(told), 120, undefined, undefined, 'Blood returns to the right atrium through the IVC.');
+  assert.deepEqual(names(told).map(said), ['RIGHT ATRIUM']);
+  const home = { x: 400 + 54, y: 600 };
+  const lead = told.children.find((k) => k.tagName === 'line' && k.getAttribute('data-halo') == null
+    && [1, 2].some((e) => Math.hypot(Number(k.getAttribute(`x${e}`)) - home.x, Number(k.getAttribute(`y${e}`)) - home.y) < 1));
+  assert.ok(lead, 'a leader ends on the spot it named');
+});

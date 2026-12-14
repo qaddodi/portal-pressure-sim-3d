@@ -2,7 +2,7 @@
 // before the notes are laid out (the column widens the figure, and the words wrap its new outline); then, once each figure's printed width is known, every name grown toward 8 pt, slid off
 // the vessel strokes and kept out of the faded edge, its leader redrawn to where it now stands. The numbers are all grow.ts (pure, tested in node); this file only reads and writes the SVG.
 import { GROW_MAX, NAME_AIR, NAME_PT, PLATE_AIR,
-  PRINT_GUESSES_MM, aboutTransform, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
+  PRINT_GUESSES_MM, aboutTransform, inkCost, inkSums, nameAir, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
   type Ink, type Laid, type Link, type NameBox, type NameIn, type NameText, type Pt, type Stack } from './grow.ts';
 import { FEATHER, GRID_W, SEAM, parseInkAttr, parseWrapAttr, wrapAttr } from './wrap.ts';
 
@@ -373,8 +373,8 @@ export function columnAll(root: Element): void {
  * column's edge, and each moved name's straight leader redrawn from its dot to the name's nearest side. `rightMm(y0, y1)` / `leftMm(y0, y1)`: how far a name may reach, mm from the figure's
  * left, between those heights (mm from its top): the words beside a plate.
  */
-export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number): void {
-  placeOnPaper(svg, figMm, rightMm, leftMm);
+export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number, pageWords = ''): void {
+  placeOnPaper(svg, figMm, rightMm, leftMm, pageWords);
   // (the last step: each line of every name one text, set by the browser that prints it)
   oneTextPerLine(svg);
 }
@@ -424,7 +424,7 @@ export function oneTextPerLine(svg: Element): void {
 }
 
 /** layNames' placing: the names grown, slid, stacked, dropped and their leaders redrawn, on the texts as the screen set them. */
-function placeOnPaper(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number): void {
+function placeOnPaper(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number, pageWords = ''): void {
   const vb = viewBoxOf(svg), groups = nameEls(svg);
   if (!vb || !(figMm > 0) || !groups.length) return;
   const unit = figMm / vb.w, pic = picOf(svg, vb), panel = !!svg.parentElement && hasCls(svg.parentElement, 'gp'), plate = svg.getAttribute('data-plate') != null;
@@ -456,15 +456,28 @@ function placeOnPaper(svg: Element, figMm: number, rightMm?: (y0: number, y1: nu
   // (names are set, then judged: an organ's caption is left out where it cannot stand on clear ground or clear of another name, as a textbook leaves a label off a crowded figure; owner's
   // audit, 14 Dec 2026, "leave out names the section doesn't need". Then no two names may meet, and none may print under the floor because it was made smaller to clear another: the name
   // that matters least is left off, the rest are set again with its room, until none does; owner's audit item 7, "where they cannot all fit, the least important drop")
-  const alive = ok.map((_, i) => i), off = new Set<number>();
+  // (before a name is left off it is slid along its own leader, away from its point and the crowd, a step at a time (design lead, 14 Dec 2026); and a name the page's words mention is
+  // never left off: unfit)
+  const alive = ok.map((_, i) => i), off = new Set<number>(), pushed = new Map<number, Laid>(), tried = new Set<number>();
+  const said = pageWords.toLowerCase(), mentioned = ok.map(({ g }) => mentions(said, g));
+  const inset = faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : plate ? PLATE_AIR * pic.w : 0, sums = ink ? inkSums(ink) : null;
   let laid: Laid[] = [], capOff = new Set<Element>();
   for (;;) {
     const set = alive.length ? fit(alive) : { laid: [], scale: 1 };
-    laid = set.laid;
-    capOff = droppedCaptions(alive.map((i) => ok[i]!.g), alive.map((i) => names[i]!), laid, pic.w);
-    const gone = unfit(alive.map((i) => ok[i]!.g), alive.map((i) => names[i]!), laid, set.scale, pic.w, unit, capOff);
+    laid = set.laid.map((l, pos) => pushed.get(alive[pos]!) ?? l);
+    // (a caption the page's words mention is never left off: where it had to leave its organ it keeps a leader back to where the app set it, on that organ)
+    laid = laid.map((l, pos) => (mentioned[alive[pos]!] ? homeLed(ok[alive[pos]!]!.g, names[alive[pos]!]!, l) : l));
+    capOff = droppedCaptions(alive.map((i) => ok[i]!.g), alive.map((i) => names[i]!), laid, pic.w, alive.map((i) => mentioned[i]!));
+    const gone = unfit(alive.map((i) => ok[i]!.g), alive.map((i) => names[i]!), laid, set.scale, pic.w, unit, capOff, alive.map((i) => mentioned[i]!));
     if (gone < 0) break;
-    off.add(alive[gone]!);
+    const oi = alive[gone]!;
+    if (!tried.has(oi)) {
+      tried.add(oi);
+      const link = links.find((l) => l.name === oi), at = link?.dot ?? names[oi]!.anchor ?? null;
+      const moved = at ? alongLeader(gone, at, alive.map((i) => names[i]!), laid, pic, inset, ink && sums ? { ink, sums } : null) : null;
+      if (moved) { pushed.set(oi, link ? moved : { ...moved, from: { ...at! } }); continue; }
+    }
+    off.add(oi);
     alive.splice(gone, 1);
   }
   const swap = new Map<Element, Element>(), added: Element[] = [], covered = new Set<Element>();
@@ -520,28 +533,63 @@ function placeOnPaper(svg: Element, figMm: number, rightMm?: (y0: number, y1: nu
  * than its size at the figure's chosen scale, so a name a small print merely cannot grow is not one). The name of least importance among them goes: an organ's caption, then a name with no
  * reading, then a reading, then a gradient (HVPG, PPG, the slide's key readings); of two alike, the one still on ink, then the later.
  */
-function unfit(gs: readonly Element[], names: readonly NameIn[], laid: readonly Laid[], scale: number, picW: number, unit: number, capOff: ReadonlySet<Element>): number {
+function unfit(gs: readonly Element[], names: readonly NameIn[], laid: readonly Laid[], scale: number, picW: number, unit: number, capOff: ReadonlySet<Element>,
+  kept: readonly boolean[] = []): number {
   const rect = (i: number): { x: number; y: number; w: number; h: number } => {
     const n = names[i]!, g = laid[i]!, b = g.two && n.two ? n.two.box : n.box, w = b.w * g.k, h = b.h * g.k;
     return { x: b.x + b.w / 2 - w / 2 + g.dx, y: b.y + b.h / 2 - h / 2 + g.dy, w, h };
   };
-  const rs = names.map((_, i) => rect(i)), pad = NAME_AIR * picW * 0.5, bad = new Set<number>();
+  const rs = names.map((_, i) => rect(i)), bad = new Set<number>();
   const live = (i: number): boolean => !capOff.has(gs[i]!);
   for (let i = 0; i < names.length; i++) {
     if (!live(i)) continue;
     const b = names[i]!.box, full = Math.min(GROW_MAX, Math.max(1, (NAME_PT * scale * PT_MM) / (b.f * unit)));
     if ((b.f * laid[i]!.k * unit) / PT_MM < FLOOR_PT && laid[i]!.k < 0.97 * full) bad.add(i);
     for (let j = i + 1; j < names.length; j++) {
-      const a = rs[i]!, o = rs[j]!;
+      // (two names keep a share of a line clear between them, so neither reads as a line of the other: grow.ts nameAir)
+      const a = rs[i]!, o = rs[j]!, pad = nameAir(a, o, picW);
       if (live(j) && a.x < o.x + o.w + pad && o.x < a.x + a.w + pad && a.y < o.y + o.h + pad && o.y < a.y + a.h + pad) { bad.add(i); bad.add(j); }
     }
   }
+  // (a name the page's words mention is never the one left off: its figure keeps it however crowded, design lead 14 Dec 2026)
+  for (const i of [...bad]) if (kept[i]) bad.delete(i);
   if (!bad.size) return -1;
   const rank = (i: number): number => {
     const said = nameWords(gs[i]!);
     return organCaption(gs[i]!) ? 0 : /\b(?:HVPG|PPG|PSG|EUS)\b/.test(said) ? 3 : /\d/.test(said) ? 2 : 1;
   };
   return [...bad].sort((a, b) => rank(a) - rank(b) || (laid[b]!.cost ?? 0) - (laid[a]!.cost ?? 0) || b - a)[0]!;
+}
+
+/** Whether the page's words (lower case) name the structure a name labels: its words with no number or unit ("Portal vein" of "Portal vein 19 mmHg"), at least three letters. */
+export function mentions(words: string, g: Element): boolean {
+  const name = nameWords(g).split(/\s+/).filter((w) => w && !/\d/.test(w) && !/^(mmHg|mL\/min|L\/min|cm\/s|%|above|below|vs\.?|healthy|drop|flow|reversed)$/i.test(w)).join(' ').toLowerCase();
+  return name.length >= 3 && words.includes(name);
+}
+
+/** The steps a name about to be left off is tried at, along its leader, in its own heights. */
+const ALONG_STEP = 0.6, ALONG_STEPS = 10;
+/**
+ * A place for name `i` of a laid figure along its leader: from the point it names through where it stands, onward, a step of ALONG_STEP of its height at a time, the first place clear of every
+ * other name (grow.ts nameAir) and inside the picture's shown part, on no more ink than it stands on now. Null where there is none; the name is then left off.
+ */
+function alongLeader(i: number, at: Pt, names: readonly NameIn[], laid: readonly Laid[], pic: { w: number; h: number }, inset: number,
+  paint: { ink: Ink; sums: Float64Array } | null): Laid | null {
+  const rect = (j: number, g: Laid = laid[j]!): { x: number; y: number; w: number; h: number } => {
+    const n = names[j]!, b = g.two && n.two ? n.two.box : n.box, w = b.w * g.k, h = b.h * g.k;
+    return { x: b.x + b.w / 2 - w / 2 + g.dx, y: b.y + b.h / 2 - h / 2 + g.dy, w, h };
+  };
+  const r = rect(i), cx = r.x + r.w / 2, cy = r.y + r.h / 2, len = Math.hypot(cx - at.x, cy - at.y);
+  const ux = len > 1e-6 ? (cx - at.x) / len : 0, uy = len > 1e-6 ? (cy - at.y) / len : -1;
+  const others = laid.map((_, j) => (j === i ? null : rect(j))).filter((o): o is NonNullable<typeof o> => !!o);
+  const cost = (b: typeof r): number => (paint ? inkCost(paint.ink, paint.sums, b, pic, 0) : 0), now = cost(r);
+  for (let k = 1; k <= ALONG_STEPS; k++) {
+    const d = k * ALONG_STEP * r.h, b = { ...r, x: r.x + ux * d, y: r.y + uy * d };
+    if (b.x < inset || b.y < inset || b.x + b.w > pic.w - inset || b.y + b.h > pic.h - inset) break;
+    const clear = others.every((o) => { const p = nameAir(b, o, pic.w); return !(b.x < o.x + o.w + p && o.x < b.x + b.w + p && b.y < o.y + o.h + p && o.y < b.y + b.h + p); });
+    if (clear && cost(b) <= now + 1e-9) return { ...laid[i]!, dx: Math.round((laid[i]!.dx + ux * d) * 10) / 10, dy: Math.round((laid[i]!.dy + uy * d) * 10) / 10 };
+  }
+  return null;
 }
 
 /** A far leader (data-far) seen all the way: at least LEAD_MIN_MM wide on paper, nearly opaque, over a paper halo that parts it from the drawing under it. Done once. */
@@ -572,7 +620,7 @@ export function organCaption(g: Element): boolean {
 /** The furthest an organ caption may be slid from where the app set it, in its own heights. */
 const CAPTION_SLIDE = 1.5;
 /** The organ captions a laid figure leaves out: one that still stands on ink, or meets another name, after every name has been placed. */
-function droppedCaptions(gs: readonly Element[], names: readonly NameIn[], laid: readonly Laid[], picW: number): Set<Element> {
+function droppedCaptions(gs: readonly Element[], names: readonly NameIn[], laid: readonly Laid[], picW: number, kept: readonly boolean[] = []): Set<Element> {
   const out = new Set<Element>(), pad = NAME_AIR * picW * 0.5;
   const rect = (i: number): { x: number; y: number; w: number; h: number } => {
     const n = names[i]!, g = laid[i]!, b = g.two && n.two ? n.two.box : n.box, w = b.w * g.k, h = b.h * g.k;
@@ -581,19 +629,29 @@ function droppedCaptions(gs: readonly Element[], names: readonly NameIn[], laid:
   // (a caption names the organ it stands on and has no leader: one that had to go further than CAPTION_SLIDE of its own height from where the app set it stands on another organ, and is
   // left off (owner's audit, 14 Dec 2026: RIGHT ATRIUM printed on the liver, the varices and the colon))
   gs.forEach((g, i) => {
-    if (!organCaption(g)) return;
+    if (!organCaption(g) || kept[i]) return;
     const l = laid[i]!, n = names[i]!, h = (l.two && n.two ? n.two.box : n.box).h * l.k;
     if ((l.cost ?? 0) > 0 || l.from || Math.hypot(l.dx, l.dy) > CAPTION_SLIDE * h) out.add(g);
   });
   const rs = gs.map((_, i) => rect(i));
   gs.forEach((g, i) => {
-    if (out.has(g) || !organCaption(g)) return;
-    // (and it keeps half its own height clear of every other name, so it never reads as a line of the name above it: KIDNEY under the IMV's reading, circulation Fig. 1)
-    const r = rs[i]!, air = Math.max(pad, 0.5 * r.h);
+    if (out.has(g) || !organCaption(g) || kept[i]) return;
+    // (and it keeps three quarters of its own height clear of every other name, so it never reads as a line of the name above it: KIDNEY under the IMV's reading, circulation Fig. 1)
+    const r = rs[i]!, air = Math.max(pad, CAPTION_AIR * r.h);
     const hit = rs.some((o, j) => j !== i && !out.has(gs[j]!) && r.x < o.x + o.w + air && o.x < r.x + r.w + air && r.y < o.y + o.h + air && o.y < r.y + r.h + air);
     if (hit) out.add(g);
   });
   return out;
+}
+
+/** The air an organ's caption keeps from every other name, in its own heights: more than a line's leading (about a quarter), so it never reads as one more line of the name beside it. */
+const CAPTION_AIR = 0.75;
+
+/** A caption that went further than CAPTION_SLIDE of its height from where the app set it, given a leader back to that spot (the organ it names); any other laid name as it is. */
+function homeLed(g: Element, n: NameIn, l: Laid): Laid {
+  if (!organCaption(g) || l.from) return l;
+  const b = l.two && n.two ? n.two.box : n.box;
+  return Math.hypot(l.dx, l.dy) > CAPTION_SLIDE * b.h * l.k ? { ...l, from: { x: b.x + b.w / 2, y: b.y + b.h / 2 } } : l;
 }
 
 /** A panel's letter (handout.ts .gp-no: 1.6 mm in, 0.8 mm down, about 4 mm square) as ink, so no name stands under it. */
