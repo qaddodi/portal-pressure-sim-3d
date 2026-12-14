@@ -546,6 +546,28 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** A block top's heading parts: its small line, its title and its key line. */
   const headish = (k: HTMLElement): boolean => k.tagName.toLowerCase() === 'h2' || k.matches('p.kick') || k.matches('div.line-say');
   const split = (u: Unit, alone = false): Unit | null => {
+    // (the review's heading stays with its first question's question line; the answer goes on to the next column's head (design lead ruling, 14 Dec pm): a heading and a whole
+    // question with its answer moved on together and left the room blank)
+    if (u.el.matches('div.qhead')) {
+      const kids = kidsOf(u.el), ol = kids.at(-1), li = ol ? kidsOf(ol)[0] : undefined;
+      const ans = li ? kidsOf(li).filter((k) => k.matches('p.a')) : [];
+      if (!ol || !li || !ans.length || ans.length === kidsOf(li).length) return null;
+      const shell = <T extends HTMLElement>(e: T): T => e.cloneNode(false) as T;
+      const head = shell(u.el), ol1 = shell(ol), li1 = shell(li);
+      li1.append(...kidsOf(li).filter((k) => !ans.includes(k)).map((k) => k.cloneNode(true) as HTMLElement));
+      ol1.append(li1);
+      head.append(...kids.slice(0, -1).map((k) => k.cloneNode(true) as HTMLElement), ol1);
+      const ol2 = shell(ol), li2 = shell(li);
+      li2.classList.add('cont');
+      li2.removeAttribute('data-n');
+      li2.append(...ans.map((k) => k.cloneNode(true) as HTMLElement));
+      ol2.append(li2);
+      const first: Unit = { ...u, el: head, last: false };
+      put(first);
+      if (!over()) return { ...u, el: ol2, first: false };
+      undo(first);
+      return null;
+    }
     const top = !alone && u.el.matches('div.top');
     // (nor the running order or the objectives from their label)
     const whole1 = ['div.ask', 'figure.pic', 'figure.fig', 'div.pic-last', 'nav.rail', 'div.aims'].some((q) => u.el.matches(q));

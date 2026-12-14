@@ -963,3 +963,26 @@ test('a heading needs three lines of its own words under it, not its whole first
     assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
   }
 });
+
+test('the review\'s heading stays with its first question\'s question line; its answer may go on to the next column (design lead ruling, 14 Dec pm)', () => {
+  const words = (n: number, w: string): string => `${Array.from({ length: n }, (_, i) => `${w}${i}`).join(' ')}.`;
+  for (const [name, box] of BOXES) for (const pre of [4, 8, 12, 16, 20]) {
+    const d = new Doc();
+    d.lineChars = 60;
+    // (a first question whose answer is longer than the room any column leaves under the heading)
+    const li = el(d, 'li', '', 0, el(d, 'p', 'q', 0), el(d, 'p', 'a', 0));
+    li.setAttribute('data-n', '1');
+    li.children[0]!.text = words(14, 'ask');
+    li.children[1]!.text = words(500, 'ans');
+    const check = el(d, 'section', 'check later', 0, el(d, 'p', 'lbl', 14), el(d, 'h2', '', 26), el(d, 'ol', '', 0, li));
+    const full = notes(d, [block(d, { say: pre }), block(d, { say: 6 })]);
+    full.insertBefore(check, full.children.at(-1)!);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const qs = all(full).filter((e) => e.className === 'q' && /ask\d/.test(e.text)), as = all(full).filter((e) => e.className === 'a' && /ans\d/.test(e.text));
+    assert.equal(qs.length, 1, `${name}, ${pre}: the question prints once`);
+    assert.equal(as.map((e) => e.text).join(' '), words(500, 'ans'), `${name}, ${pre}: the answer prints whole, once`);
+    const q = qs[0]!, head = all(full).find((e) => e.tagName === 'h2' && e.parentElement?.className === 'qhead')!;
+    assert.equal(q.closest('div.col'), head.closest('div.col'), `${name}, ${pre}: the review's heading and its first question line share a column`);
+    assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
+  }
+});

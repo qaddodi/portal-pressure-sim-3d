@@ -19,6 +19,7 @@ export class El {
   append(...xs: El[]) { for (const x of xs) { x.remove(); x.parentElement = this; this.children.push(x); } }
   insertBefore(x: El, ref: El | null) { x.remove(); x.parentElement = this; const i = ref ? this.children.indexOf(ref) : -1; if (i < 0) this.children.push(x); else this.children.splice(i, 0, x); }
   replaceChildren(...xs: El[]) { for (const c of this.children) c.parentElement = null; this.children = []; this.append(...xs); }
+  replaceWith(...xs: El[]) { const p = this.parentElement; if (!p) return; const i = p.children.indexOf(this); this.remove(); for (const [j, x] of xs.entries()) { x.remove(); x.parentElement = p; p.children.splice(i + j, 0, x); } }
   remove() { const p = this.parentElement; if (p) p.children.splice(p.children.indexOf(this), 1); this.parentElement = null; }
   cloneNode(deep: boolean): El {
     const e = new El(this.tagName, this.ownerDocument);
@@ -36,6 +37,7 @@ export class El {
   getAttributeNames(): string[] { return Object.keys(this.attrs); }
   removeAttribute(k: string) { delete this.attrs[k]; }
   matches(sel: string) { const [tag, ...cls] = sel.split('.'); return (!tag || tag === this.tagName) && cls.every((c) => this.classList.contains(c)); }
+  querySelector(sel: string): El | null { for (const c of this.children) { if (c.matches(sel)) return c; const f = c.querySelector(sel); if (f) return f; } return null; }
   closest(sel: string): El | null { let e: El | null = this; while (e && !e.matches(sel)) e = e.parentElement; return e; }
   get height(): number {
     const kids = this.children.reduce((a, c) => a + c.height, 0);
