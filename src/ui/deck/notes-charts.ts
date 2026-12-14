@@ -17,9 +17,9 @@ import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { idPrefix } from '../charts/svg.ts';
 import { INSTRUMENT_TOOLS } from '../../decks/charts.ts';
 
-/** The width a printed chart is laid out at, px: the approved mock's (1 Dec), near a side card's chart on a Mac (the card is 340 px),
- *  so the words keep the sizes the card gives them. */
-export const PRINT_CHART_W = 330;
+/** The width a printed chart is laid out at, px. The card's words keep the sizes the card gives them (12 to 13.6 px, its type floor), and the picture is set to its column: laid out at 420 px a
+ *  chart's smallest word prints at 7 pt in the narrowest column (87 mm), a journal figure's labels, where laid out at the 330 px of a side card on a Mac they printed at 9 pt, as large as the body. */
+export const PRINT_CHART_W = 420;
 
 const PRINT = { look: 'light', device: 'desktop', print: { w: PRINT_CHART_W } } as const;
 

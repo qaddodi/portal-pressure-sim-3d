@@ -28,6 +28,7 @@ import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { readoutsOf, readoutsHTML, chartText, READOUT_CSS } from './notes-readouts.ts';
 import { labsHTML, labsCSS } from './notes-labs.ts';
+import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter, panelsOf, readPanel, svgAspect } from './figures/group.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { GAP, MARGINS, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
 import { BODY_LINE_PT, CHART_SHARE, DC_BOX_PT, DC_PT, PLATE_GAP_MM } from './notes-wrap.ts';
@@ -159,8 +160,8 @@ const paper = (S: string): string => `
   ${S} .screen .eq { font-size: 10.4pt; } ${S} .screen p + p { margin-top: 1.6mm; }
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last, ${S} .pic .pic-one + :is(.pic-one, .pic-last) { margin-top: 1.6mm; }
   ${S} .pic { margin-top: 4mm; }
-  /* a chart has no square corner on paper: its ground is rounded, as a figure's edge is faded */
-  ${S} .pic svg { border-radius: 2.6mm; }
+  /* a chart has no square corner on paper: the card's own ground is drawn rounded, and a chart with none (a tree, the stages' staircase) has no box, so the picture itself is not rounded:
+     a corner radius on the box cut the Baveno stages' fourth bar short at its right end (Circulation, 14 Dec) */
   /* a caption as a journal sets one: "Fig. N" in the accent, the plain caption, and the key at the right, its colour bar rounded with its two ends (a source key as short rounded strokes) */
   ${S} :is(.fig-key, .pic-cap) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 2mm; row-gap: .6mm; margin: 2mm 0 0; font-size: 7.4pt; line-height: 10pt; color: var(--ink-2); }
   ${S} :is(.fig-key, .pic-cap) .fk-no { margin: 0; font-weight: 600; color: var(--accent); letter-spacing: .01em; }
@@ -175,6 +176,14 @@ const paper = (S: string): string => `
   ${S} .fig-key .fk-scale { gap: 1.4mm; color: var(--ink-3); }
   ${S} .fig-key .fk-bar { width: 22mm; height: 1.4mm; border-radius: .7mm; }
   ${S} .fig-key .fk-dot { width: 4mm; height: 1.3mm; margin-right: 1.2mm; border-radius: .65mm; vertical-align: 0; }
+  /* a figure group (figures/group.ts): its panels in a flex row, each as wide as the group's grid says and as tall as its shape (percent margins are the group's width, so it scales as one
+     picture); a letter in each panel's corner, ringed in the paper's colour so no ink runs into it; one caption, the legend of the panels at its left */
+  ${S} .fig.group .gp-grid { display: flex; flex-wrap: wrap; justify-content: center; margin-bottom: calc(var(--gap) * -1); }
+  ${S} .fig.group .gp { position: relative; flex: none; width: var(--pw); aspect-ratio: var(--ar); margin: 0 calc(var(--gap) / 2) var(--gap); }
+  ${S} .fig.group .gp svg { width: var(--full); height: var(--full); }
+  ${S} .gp-no { position: absolute; left: 1.6mm; top: .8mm; font: 600 9pt/1 Inter, system-ui, sans-serif; color: var(--ink); -webkit-text-stroke: .7mm var(--paper); paint-order: stroke fill; }
+  ${S} .gp-legend { display: inline-flex; flex-wrap: wrap; column-gap: 3mm; row-gap: .6mm; }
+  ${S} .gp-legend b, ${S} .gp-for { font-weight: 600; color: var(--ink); } ${S} .gp-for { margin-right: 1.4mm; }
   ${S} .pic-name { margin: 0 0 .9mm; font-size: 7.6pt; line-height: 10pt; font-weight: 600; color: var(--ink); }
   /* the notes' words open with an initial three lines deep, in the reading face (the first paragraph of the first block's background: handout.ts lead) */
   ${S} .say:not(.cont) > p.lead:first-child { text-indent: 0; }
@@ -456,8 +465,18 @@ const keyHTML = (parts: Slide[], fps: (Fp | null)[], fpAt: At): string => (parts
  *  pictures (more than two: the six patients of a ladder) is `many`: its pictures flow on into the next column one by one, each kept whole, rather than holding the block's top together. */
 function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly string[]> | undefined, no = 0): { html: string; many: boolean; named: boolean } {
   if (!charts) return { html: '', many: false, named: false };
-  const seen = new Set<string>(), svgs: string[] = [];
-  for (const svg of parts.flatMap((s) => charts.get(s.id) ?? [])) { const k = samePicture(svg); if (!seen.has(k)) { seen.add(k); svgs.push(svg); } }
+  const seen = new Set<string>(), svgs: string[] = [], told = new Set<string>();
+  for (const part of parts) {
+    // (a chart a part's card draws again, the same course at the slide that follows it, is the one chart: told by its head and its case's name, so the later part's copy, which starts from the
+    // state its slide begins in and so joins its first dot to the course with a vertical stroke, never prints: Carvedilol 5 to 6, 14 Dec)
+    const now = new Set<string>();
+    for (const svg of charts.get(part.id) ?? []) {
+      const k = samePicture(svg), t = chartHead(svg);
+      if (seen.has(k) || told.has(t)) continue;
+      seen.add(k); now.add(t); svgs.push(svg);
+    }
+    for (const t of now) told.add(t);
+  }
   const many = svgs.length > 2;
   if (!svgs.length) return { html: '', many, named: false };
   // (the chart is a figure of the article too, numbered in the one sequence with the slide's figures, its number under it; a slide of many pictures keeps the number with its last
@@ -481,6 +500,9 @@ function captionOf(svg: string): string {
   const c = /^<svg [^>]*data-caption="([^"]*)"/.exec(svg)?.[1];
   return c ? ` ${c.replace(/&quot;/g, '"').replace(/&amp;/g, '&')}` : '';
 }
+
+/** What a chart is, told apart from its numbers: the head of its sentence (the label before the colon) and the case it names, if any. */
+const chartHead = (svg: string): string => `${(/aria-label="([^"]*)"/.exec(svg)?.[1] ?? '').split(':')[0]}|${/data-name="([^"]*)"/.exec(svg)?.[1] ?? ''}`;
 
 /** A chart's name for its caption, as a journal's caption opens: the head of the picture's own sentence (its aria-label, from the card's build: "Pressure from gut to heart"), when that head
  *  carries no number (a number printed in a caption would be a second telling of the chart's own; the notes say each thing once) and is short; otherwise nothing, and the chart takes no number. */
@@ -558,12 +580,48 @@ const figureSvgOf = (b: NoteBlock, figures: ReadonlyMap<string, string> | undefi
   const svg = figures ? ownFigure(figures, b.parts[0]!.id) : null;
   return svg && svg.startsWith('<svg') ? svg : null;
 };
+/** The panels' ids made unique (a mask is found by its id in the whole page): every panel after the first takes its place in its ids. */
+function uniquePanel(svg: string, i: number): string {
+  if (!i) return svg;
+  const ids = [...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]!);
+  return ids.reduce((s, id) => s.split(`"${id}"`).join(`"${id}-p${i}"`).split(`#${id})`).join(`#${id}-p${i})`).split(`"#${id}"`).join(`"#${id}-p${i}"`), svg);
+}
+/** A figure group as a textbook figure panel (owner, 14 Dec 2026: timelines, sliders and buttons print every figure): panels a, b, c on one stage box and one scale, each under its letter
+ *  in the corner, then one caption: "Fig. N", the legend the single figure has (what is drawn and how, figures/legend.ts), what each panel shows, and the lens key (each lens once, with
+ *  the letters of the panels it colours). The group is one picture the shape of its grid (`data-aspect`, `data-cap-chars`, `data-cap-keys`: notes-wrap.ts figureOf), so the page
+ *  lays it as it lays a hero. */
+export function groupHTML(panels: readonly string[], no = 0, last: Slide | null = null): string {
+  const tags = panels.map(readPanel), n = Math.min(panels.length, FIG_MAX), a = svgAspect(panels[0]!) || 340 / 280, g = gridOf(n, a), blockLens = last?.scene?.lens ?? null;
+  const lenses = lensesOf(tags.slice(0, n).map((t) => t.lens ?? blockLens)), legend = panelLegend(tags.slice(0, n).map((t) => t.label));
+  const keys = lenses.map((l) => {
+    const k = figKeyHTML(l.lens);
+    // (panels of different lenses: each key says which panels it colours, and what it counts, since the one legend sentence cannot say both)
+    const name = keyOf(l.lens)?.name ?? '';
+    const head = `<p class="fig-key fig-scale"><b class="gp-for">${l.letters.join(', ')}</b><span class="fk-name">${esc(name)}</span>`;
+    return k && lenses.length > 1 ? k.replace('<p class="fig-key fig-scale">', head) : k;
+  }).filter(Boolean);
+  const pct = (v: number): string => `${(v * 100).toFixed(3)}%`;
+  const pics = panels.slice(0, n).map((svg, i) => `<div class="fig-pic gp">${uniquePanel(svg, i)}<b class="gp-no">${panelLetter(i)}</b></div>`).join('');
+  const same = lenses.length < 2, lg = last
+    ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? blockLens : null, key: same ? keyOf(blockLens) : null, names: namesOf(panels[0]!) }) : null;
+  const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
+  const what = lg ? `<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}</span>` : '';
+  const cap = `<p class="fig-key gp-cap">${num}${what}<span class="gp-legend">${legend.map((l) => `<span><b>${esc(l.slice(0, 1))}</b>${esc(l.slice(1))}</span>`).join(' ')}</span></p>`;
+  const chars = (lg ? lg.title.length + lg.sentence.length + 2 : 0) + legend.join('  ').length;
+  const vars = `--pw:${pct(g.pw)};--gap:${pct(g.gap)};--full:${pct(1)};--ar:${a.toFixed(4)}`;
+  return `<figure class="fig group" data-n="${n}" data-aspect="${g.aspect.toFixed(4)}" data-cap-chars="${chars}" data-cap-keys="${keys.length}" style="${vars}">`
+    + `<div class="gp-grid" data-cols="${colsOf(n)}">${pics}</div>${cap}${keys.join('')}</figure>`;
+}
+
 /** The block's figure with its legend under it: the figure's number, as a journal numbers its figures ("Fig. 3", owner 13 Dec 2026: "Make notes better magazine like"), a short title and one
  *  sentence that says what it shows (figures/legend.ts), then its colour key; nothing for a block that has none. */
 function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefined, no = 0, again = false): string {
   const svg = figureSvgOf(b, figures);
   if (!svg) return '';
   const last = b.parts.at(-1)!, lens = last.scene?.lens ?? null;
+  // (a block with several figures prints them as one group: timeline moments, a slider's steps, a control's states)
+  const panels = panelsOf(figures, b.parts[0]!.id);
+  if (panels.length >= 2) return groupHTML(panels, no, last);
   const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg) });
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   const cap = `<p class="fig-key">${num}<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}</span></p>${figKeyHTML(lens)}`;
@@ -648,8 +706,10 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
     const view = sc ? JSON.stringify([sc.view, sc.shot ?? null, sc.lobuleCam ?? null, sc.lens]) : '';
     // (the names and numbers the figure carries: its label after the block's title)
     const label = svg ? /aria-label="([^"]*)"/.exec(svg)?.[1] ?? '' : '', drawn = label.includes(': ') ? label.slice(label.lastIndexOf(': ') + 1).trim() : '';
-    const same = !!svg && !!view && !!drawn && views.has(`${view}|${drawn}`), again = !!svg && !!view && !same && views.has(view);
-    if (svg && view) views.add(view).add(`${view}|${drawn}`);
+    // (a group always prints, and says nothing of what the single figures after it may repeat)
+    const group = panelsOf(figures, b.parts[0]!.id).length >= 2;
+    const same = !group && !!svg && !!view && !!drawn && views.has(`${view}|${drawn}`), again = !group && !!svg && !!view && !same && views.has(view);
+    if (svg && view && !group) views.add(view).add(`${view}|${drawn}`);
     const fig = svg && !same ? ++figN : 0;
     const kick = b.kicker && b.kicker !== prevKick ? b.kicker : '';
     prevKick = b.kicker || prevKick;

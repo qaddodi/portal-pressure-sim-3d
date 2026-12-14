@@ -27,6 +27,7 @@ test('no talk prints a reading as braces once its numbers are in', async () => {
 const PICTURE_TALK = [
   /are shown instead/, /not shown here/, /\bthe figure lets\b/, /Compare the first\b/, /Read down the\b/, /Read from top to bottom/, /Read beside\b/,
   /The endoscope here stays/, /\bshown here\b/, /\bis shown only here\b/, /under that reference/,
+  /earlier Baveno statement that/, /leaves standing/, /numbers shown are illustrative/, /stays here to show/, /centre\b/, /analogue/, /[.;:] [Hh]ere [a-z]/,
 ];
 
 test('no talk tells the reader how to read the picture', async () => {

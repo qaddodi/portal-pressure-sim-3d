@@ -30,7 +30,7 @@ test('every Doppler and beat-by-beat slide prints from its recording, and leaves
         const g = (charts.get(s.id) ?? [])[0];
         if (!g) { miss.push(`${id}/${s.id} (${k})`); return; }
         if (/Acquiring/.test(g)) bad.push(`${id}/${s.id}: caught before its record`);
-        if (g.includes('rgba(0,0,0,1)') && /<rect[^>]*width="330"[^>]*rgba\(0,0,0,1\)/.test(g)) bad.push(`${id}/${s.id}: the bedside's black plate`);
+        if (g.includes('rgba(0,0,0,1)') && /<rect[^>]*width="\d+"[^>]*rgba\(0,0,0,1\)/.test(g)) bad.push(`${id}/${s.id}: the bedside's black plate`);
         if (k === 'doppler' && !/cm\/s/.test(g)) bad.push(`${id}/${s.id}: no velocity scale`);
         if (k === 'evgraph' && !/<path /.test(g)) bad.push(`${id}/${s.id}: no line drawn`);
         if (k === 'beats' && !/WHVP/.test(g)) bad.push(`${id}/${s.id}: no wedged pressure`);

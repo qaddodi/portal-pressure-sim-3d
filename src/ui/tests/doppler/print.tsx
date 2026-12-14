@@ -14,7 +14,7 @@ import { samplesOf, type DopNote } from '../../charts/baked/notes.ts';
 import { makeSpectrum, spectrumOf, PRINT_DPR } from './print-gl.ts';
 
 /** The picture's height at the notes' chart width (the card's 1.6 to 1 box), and the room over the trace the card gives its words (2D --dop-ov: the strip). */
-const BOX_H = 200, TOP = 12;
+const BOX_H = 200, TOP = 12, WINDOW_W = 330;
 export type Tool = Parameters<DopplerModel['configure']>[0];
 
 /** A recording back as the engine's own samples: the first one's time, a step between. */
@@ -61,7 +61,8 @@ function build(n: DopNote, tool: Tool, w: number, pal: Palette, gpu: boolean): {
   m.configure(tool);
   m.ovTop = TOP;
   m.ingest({ clock: 'hemo', running: false, speed: 1, settling: false, morphing: false, parkSecs: 0, D: n.D, Q: n.Q, metrics: {} }, feedOf(n));
-  m.pickWindow(w - (PAD_L as number) - (PAD_R as number));
+  // (the window is the one a 330 px card starts on, 3 s, whatever width the notes lay the picture out at: a wider page would pick 6 s and show a second sweep of the same recording)
+  m.pickWindow(WINDOW_W - (PAD_L as number) - (PAD_R as number));
   return { m, frame: m.frameFor(w, BOX_H, 0, dopplerChartName(m.mode), pal.has('doppler') ? pal.tok('doppler') : undefined) };
 }
 
