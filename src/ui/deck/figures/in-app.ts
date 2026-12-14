@@ -19,6 +19,8 @@ import type { Item } from '../../shell/figure-image.ts';
 import type { Deck } from '../../../decks/schema.ts';
 import { LOOKS, type LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
+import { sliderOf, type Setting } from './slider-stops.ts';
+import { settingHere } from './slider-step.ts';
 import { figureSvg, figureWords } from './svg.ts';
 import { GRID_W, INK_W, ISLAND_W, ROWS, figureAlpha, groundFaults, inkAttr, inkGrid, isPlate, islandAlpha, nameRects, onPaper, paperAlpha, parseColour, whitenGround, wrapRows,
   wrapRowsLeft, type Rect } from './wrap.ts';
@@ -134,7 +136,7 @@ function printFaults(out: HTMLCanvasElement, wrap: Wrap): string[] {
 }
 
 /** The figure in its room now, with its names: one SVG, or the reason it could not be made. `id` names the figure on the notes page (its mask is found by it). */
-export async function drawFigure(label: string, ratio: number, id: string): Promise<{ svg: string } | { why: string }> {
+export async function drawFigure(label: string, ratio: number, id: string, setting?: Setting): Promise<{ svg: string } | { why: string }> {
   // (the renderer is set to the picture's ratio once, at the first figure, and kept there for the walk: no resize down and back up, and no second full draw, per figure.
   // walkInApp puts the resting ratio back once, when it ends; the sheet covers the page, so its picture is never seen at the other size)
   const shot = figureShot.take(ratio, { keepSize: true, restore: false });
@@ -168,12 +170,12 @@ export async function drawFigure(label: string, ratio: number, id: string): Prom
     const picture = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
     const words = figureWords(items, room);
     const { island: _cut, ...kept } = wrap ?? { island: undefined };
-    return { svg: figureSvg({ stage: room, picture, items, label: words ? `${label}: ${words}` : label, ...(wrap ? { wrap: kept as Omit<Wrap, 'island'> } : {}), faults, ...(ink ? { ink } : {}) }) };
+    return { svg: figureSvg({ stage: room, picture, items, label: words ? `${label}: ${words}` : label, ...(wrap ? { wrap: kept as Omit<Wrap, 'island'> } : {}), faults, ...(ink ? { ink } : {}), ...(setting ? { setting } : {}) }) };
   } finally { free(out); free(shot.canvas); }
 }
 
 /** One figure: its slide stepped to its end and still, then drawn; a slide whose own state did not arrive prints none (never a wrong picture). */
-async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: number): Promise<string | null> {
+async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: number, deck: Deck): Promise<string | null> {
   const [k, j] = await Promise.all([import('../../debug/audit/capture-settle.ts'), import('../../debug/audit/capture-jump.ts')]);
   const real = (ms: number): number => ms * SPEED;
   const kit = { cardUp: () => true };
@@ -185,10 +187,20 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   store().go(at);
   await j.stepToEnd({ stop: () => store().pos.stop, move: (m) => store().move(m), still: async () => { await still(); } }, at);
   if (store().pos.stop !== at) store().go(at);
-  const moving = await still();
+  let moving = await still();
+  // (a figure along a slide's slider: the slider put at its value as a finger would, and the page waited for until the press has reached the slide)
+  const slider = a.at.k === 'slider' ? { x: a.at.x, i: deck.slides.findIndex((x) => x.id === a.slide) } : null;
+  const w = slider && slider.i >= 0 ? sliderOf(deck.slides[slider.i]!) : null;
+  if (slider && w) {
+    const [{ dragWhatIf }, { pressWaiting }] = await Promise.all([import('../../talk/controls-run.ts'), import('../../talk/press-pending.ts')]);
+    dragWhatIf(deck, slider.i, w.paths, slider.x);
+    await untilReal(() => !pressWaiting(), FIGURE_MS / 2);
+    moving = await still();
+  }
   if (!live()) return null;
   if (moving && k.STATE_WAIT.test(moving)) { console.warn(`[notes] ${a.slide} printed without a picture: ${moving}`); return null; }
-  const made = await drawFigure(title, ratio, a.block);
+  const setting = slider && w ? await settingHere(deck, deck.slides[slider.i]!, slider.x) : null;
+  const made = await drawFigure(title, ratio, a.block, setting ?? undefined);
   if ('why' in made) { console.warn(`[notes] ${a.slide} printed without a picture: ${made.why}`); return null; }
   return made.svg;
 }
@@ -215,7 +227,7 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
       const title = deck.slides.find((x) => x.id === a.slide)?.title ?? a.slide;
       // (a figure that takes too long prints without a picture; the walk goes on to the next)
       let live = true;
-      const svg = await Promise.race([takeOne(a, title, () => live, ratio).catch((): null => null), waitReal(FIGURE_MS).then((): null => null)]);
+      const svg = await Promise.race([takeOne(a, title, () => live, ratio, deck).catch((): null => null), waitReal(FIGURE_MS).then((): null => null)]);
       live = false;
       on.took(i, svg);
     }

@@ -25,11 +25,13 @@ test('a talk prints a figure only on blocks the room sees one on, and only where
     blocks += bs.length; figs += asks.length;
     let prev = '';
     for (const a of asks) {
-      const s = byId.get(a.slide)!, b = bs.find((x) => x.parts[0]!.id === a.block)!;
+      const s = byId.get(a.slide)!, b = bs.find((x) => x.parts[0]!.id === a.of)!;
       assert.ok(b, `${d.id}/${a.block}: a block of the notes`);
       assert.equal(b.parts.at(-1)!.id, a.slide, `${d.id}/${a.block}: drawn at its last card`);
       assert.ok(showsFigure(s), `${d.id}/${a.slide}: shows the figure (no table, no centred panel)`);
       assert.equal(a.lens, s.scene?.lens ?? null);
+      // (a slide's slider prints its own series of pictures, along the slider: slider-stops.ts, tests/notes-slider-stops.test.ts)
+      if (a.at.k === 'slider') { prev = ''; continue; }
       assert.notEqual(pictureSig(s), prev, `${d.id}/${a.slide}: the same picture as the block before it is not printed twice`);
       prev = pictureSig(s);
     }
@@ -133,7 +135,8 @@ test('on paper a name grows toward 8 pt about its middle, never past the figure,
 
 test('the notes place each figure under its block\'s key line, inside the block\'s top, with its lens key in words; the notes without figures are as they were', async () => {
   const d = (await loadBuiltin('ncph'))!;
-  const asks = figureAsks(d);
+  // (a block that prints a series prints its first figure here; its panels are the group's: figures/group.ts)
+  const asks = figureAsks(d).filter((a) => a.block === a.of);
   assert.ok(asks.length >= 3, 'NCPH has figures');
   const figs = new Map(asks.map((a) => [a.block, `<svg data-fig="${a.block}"></svg>`]));
   const plain = handoutHTML(d, []), withFigs = handoutHTML(d, [], '', undefined, figs);

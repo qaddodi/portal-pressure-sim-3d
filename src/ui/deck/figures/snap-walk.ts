@@ -17,6 +17,7 @@ import type { Deck } from '../../../decks/schema.ts';
 import type { LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
 import type { WalkHooks } from './run.ts';
+import { pressSlider, settingHere } from './slider-step.ts';
 
 /** The longest the page may take to draw its first figure before the host is called unavailable (then the old walk draws the notes' figures), ms of real time. */
 const READY_MS = 30000;
@@ -106,8 +107,13 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
             const q0 = clock.nowReal();
             try { ticket = await api.prepare(plan.slideTargetOf(it, 'light')); } catch (e) { console.warn(`[notes] ${a.slide}: ${String((e as Error)?.message ?? e)}`); continue; }
             try {
+              // (a figure along a slide's slider: the slide is set, then the slider is put at the figure's value as a finger would, and the picture is of the state that gives; slider-step.ts)
+              if (a.at.k === 'slider') {
+                try { ticket = await pressSlider(api, ticket, deck, a.slide, a.at.x); } catch (e) { console.warn(`[notes] ${a.slide} at ${a.at.x}: ${String((e as Error)?.message ?? e)}`); continue; }
+              }
+              const setting = a.at.k === 'slider' ? await settingHere(deck, deck.slides.find((x) => x.id === a.slide)!, a.at.x) : null;
               const d0 = clock.nowReal();
-              const made = await drawFigure(title, ratio, a.block);
+              const made = await drawFigure(title, ratio, a.block, setting ?? undefined);
               if (clock.nowReal() - q0 > SLOW_MS) {
                 const ph = Object.entries(plan.phasesOf(api.stats())).filter(([, ms]) => ms >= 50).map(([k, ms]) => `${k} ${Math.round(ms)}`).join(', ');
                 console.warn(`[notes] ${a.slide}: setting the slide ${Math.round(d0 - q0)} ms (${ph}), the figure ${Math.round(clock.nowReal() - d0)} ms`);

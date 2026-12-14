@@ -6,6 +6,10 @@
 // The moment is the slide as the room last sees it: the last card of a cut slide at its last beat (the walk in the frame steps to the slide's end, capture-jump.ts stepToEnd).
 import type { Deck, Slide } from '../../../decks/schema.ts';
 import { blocksOf } from '../notes-model.ts';
+import { figureStops, sliderOf } from './slider-stops.ts';
+
+/** The key of figure `k` (from 0) of block `of` in the figure map. */
+export const figKey = (of: string, k: number): string => (k === 0 ? of : `${of}#${k + 1}`);
 
 /** The paper box a figure is drawn in, CSS px (recs.md section 4, choice 4): neither a phone's nor a Mac's framing but the same for every reader. Both short sides are under 390 px, so the
  *  names take the phone's sizes (scene/labels/type.ts fluid) and print at about 8 to 9 pt at a column's width. `tall` is for a subject taller than it is wide (the whole body). */
@@ -14,9 +18,16 @@ export type BoxName = keyof typeof BOX;
 /** The box for a subject of this shape (its width over its height, as the layout judges a slide's room: plan.ts figureAspect). */
 export const boxFor = (aspect: number): BoxName => (aspect < 1 ? 'tall' : 'wide');
 
+/** When in the slide the figure is drawn: its end (the slide as the room last sees it), or, on a slide with a slider that moves the model, the slider put at `x` (slider-stops.ts). */
+export type Moment = { k: 'end' } | { k: 'slider'; x: number };
+
 export interface FigureAsk {
-  /** the block's first slide id: the notes place the figure under that block's title */
+  /** the figure's key in the notes' figure map: the block's first slide id, and `<id>#2`, `<id>#3`... for the later figures of a block that prints several */
   block: string;
+  /** the notes block the figure belongs to (its first slide's id) */
+  of: string;
+  /** when in the slide it is drawn */
+  at: Moment;
   /** the slide whose end state is drawn: the block's last card */
   slide: string;
   /** the lens the figure is coloured by (its key prints under the figure), or null */
@@ -43,10 +54,17 @@ export function figureAsks(d: Pick<Deck, 'id' | 'slides'>): FigureAsk[] {
   for (const b of blocksOf(d)) {
     const last = b.parts.at(-1)!;
     if (!showsFigure(last)) { prev = ''; continue; }
+    // (a slide with a slider that moves the model prints its figures along the slider, both ends and evenly between: always, whatever the block before showed)
+    const w = sliderOf(last), of = b.parts[0]!.id;
+    if (w) {
+      figureStops(w).forEach((x, k) => out.push({ block: figKey(of, k), of, slide: last.id, lens: last.scene?.lens ?? null, at: { k: 'slider', x } }));
+      prev = '';
+      continue;
+    }
     const sig = pictureSig(last);
     if (sig === prev) continue;
     prev = sig;
-    out.push({ block: b.parts[0]!.id, slide: last.id, lens: last.scene?.lens ?? null });
+    out.push({ block: of, of, slide: last.id, lens: last.scene?.lens ?? null, at: { k: 'end' } });
   }
   return out;
 }
