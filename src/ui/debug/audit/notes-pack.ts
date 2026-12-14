@@ -38,6 +38,8 @@ export interface TalkRec {
   id: string;
   title: string;
   figures: { asked: number; drawn: number; how: string };
+  /** the talk's PDF (a run with `--pdf`): its path in the zip and its size */
+  pdf?: { file: string; bytes: number };
   devices: Partial<Record<Device, DeviceRec>>;
 }
 /** What a run found, for the files. */
@@ -70,8 +72,8 @@ const plural = (n: number, w: string): string => `${n} ${w}${n === 1 ? '' : 's'}
 export const notReached = (r: NotesRun): string[] => r.asked.filter((id) => !r.talks.some((t) => t.id === id) && !(id in r.failed));
 
 /** The zip's name: the build and the time, as the audit's other zips are. */
-export const notesZipName = (build: string, at: Date): string =>
-  `portal-pressure-notes-pages-${build.replace(/[^\w.-]+/g, '-') || 'dev'}-${at.getFullYear()}${p2(at.getMonth() + 1)}${p2(at.getDate())}`
+export const notesZipName = (build: string, at: Date, pdf = false): string =>
+  `portal-pressure-notes-${pdf ? 'pdfs' : 'pages'}-${build.replace(/[^\w.-]+/g, '-') || 'dev'}-${at.getFullYear()}${p2(at.getMonth() + 1)}${p2(at.getDate())}`
   + `-${p2(at.getHours())}${p2(at.getMinutes())}${p2(at.getSeconds())}.zip`;
 /** A page's file stem: the talk, the device and the sheet number. */
 export const pageStem = (talk: string, device: Device, n: number): string => `${talk}-${device}-${p2(n)}`;
@@ -90,11 +92,11 @@ export function manifestJson(r: NotesRun): string {
     },
     device: r.userAgent, seconds: Math.round(r.seconds),
     counts: {
-      talks: r.talks.length, failedTalks: Object.keys(r.failed).length, pages: pages.length,
+      talks: r.talks.length, failedTalks: Object.keys(r.failed).length, pdfs: r.talks.filter((t) => t.pdf).length, pages: pages.length,
       pictures: pages.filter((x) => x.p.file).length, withoutPicture: pages.filter((x) => !x.p.file).length,
     },
     talks: r.talks.map((t) => ({
-      id: t.id, title: t.title, figures: t.figures,
+      id: t.id, title: t.title, figures: t.figures, pdf: t.pdf,
       devices: Object.fromEntries((Object.keys(t.devices) as Device[]).map((d) => {
         const v = t.devices[d]!;
         return [d, { sheets: v.sheets, sheet: v.sheet, html: v.html, pages: v.pages }];
@@ -117,23 +119,29 @@ export function pagesMd(r: NotesRun): string {
     }
     out.push('');
   }
+  const pdfs = r.talks.filter((t) => t.pdf);
+  if (pdfs.length) out.push('## PDFs', '', ...pdfs.map((t) => `- ${t.id}: ${t.pdf!.file} (${Math.round(t.pdf!.bytes / 1024)} KB)`), '');
   for (const [id, why] of Object.entries(r.failed)) out.push(`FAILED ${id}: ${why}`);
   return `${out.join('\n')}\n`;
 }
 
+const PDF_LINE = '`pdf/<talk>.pdf`: each talk\'s notes as one PDF, made by the app on this device the way Print notes makes it '
+  + '(real text that can be selected and searched, the app\'s own fonts embedded, the 3D figures as pictures). Open one with any PDF viewer.';
 const SHEET_WORDS: Record<string, string> = { letter: 'a Mac print (Letter, or A4 where the language is not US English)', iphone: 'an iPhone print (iOS\'s print dialog sheet, 186 x 212 mm)' };
 
 /** README-FIRST.md: what is in the zip, how it was made, and what it is not. Written for the reader who gets only this file. */
 export function readmeFirst(r: NotesRun): string {
-  const pages = pagesOf(r), shot = pages.filter((x) => x.p.file).length;
+  const pages = pagesOf(r), shot = pages.filter((x) => x.p.file).length, pdfCount = r.talks.filter((t) => t.pdf).length;
+  const what = pdfCount ? plural(pdfCount, 'PDF') : plural(shot, 'page picture');
   const l: string[] = [
     '# Printed lecture notes: pages to review', '',
     `Build ${r.build}, made ${r.at}${r.stopped ? ' (stopped early: only what was finished is here)' : ''}.`,
     `Taken: \`${r.command}\` (seed ${r.seed}).`,
     `Asked for ${plural(r.asked.length, 'talk')} (${r.asked.join(', ')}): ${r.talks.length} made${Object.keys(r.failed).length ? `, ${Object.keys(r.failed).length} failed (below)` : ''}`
       + `${notReached(r).length ? `, ${notReached(r).length} NOT REACHED (${notReached(r).join(', ')}): the run ended early because ${r.stopWhy || 'it was stopped'}` : ''}.`, '',
-    `${plural(shot, 'page picture')} from ${plural(r.talks.length, 'talk')}${Object.keys(r.failed).length ? `; ${plural(Object.keys(r.failed).length, 'talk')} gave none (below)` : ''}.`, '',
+    `${what} from ${plural(r.talks.length, 'talk')}${Object.keys(r.failed).length ? `; ${plural(Object.keys(r.failed).length, 'talk')} gave none (below)` : ''}.`, '',
     '## What these are', '',
+    ...(pdfCount ? [PDF_LINE, ''] : []),
     'The pages of the app\'s printed Lecture notes (Print notes), laid out by the app\'s own notes engine on this device with the real 3D figures drawn by the app, one JPEG a page. '
       + 'The engine lays a talk out as sheets (two columns, figures with the text wrapped round them, charts, tables, the questions at the end); each picture is one sheet at about 200 dpi.',
     ...r.devices.map((d) => `- **${d}**: ${SHEET_WORDS[d] ?? d}.`), '',
@@ -142,8 +150,8 @@ export function readmeFirst(r: NotesRun): string {
     '2. `pages/<talk>-<device>-NN.jpg`: one printed sheet. NN is the sheet\'s number in its talk (the manifest says how many sheets the talk has).',
     '3. `manifest.json`: every talk, device and page: how many figures and charts are on it, the figure numbers it prints, the paper, and whether its picture was made.',
     '4. `text/<talk>-<device>-NN.txt`: the words printed on that sheet, for checking the picture against its text.',
-    '5. `html/<talk>-<device>.html`: the whole talk\'s notes laid out as one page; open it and Print > Save as PDF for the full file '
-      + '(a browser page cannot write a PDF itself, so no PDF is in this zip).',
+    `5. \`html/<talk>-<device>.html\`: the whole talk's notes laid out as one page; open it and Print > Save as PDF for the full file`
+      + `${pdfCount ? '.' : ' (a browser page cannot write a PDF itself, so no PDF is in this zip).'}`,
     '6. `pages.md`: the same list as plain lines.', '',
     '## What it is not', '',
     '- The pictures are drawn, letter by letter and figure by figure, at the places the browser put them when the notes engine laid the page out (the page is never laid out a second time), '

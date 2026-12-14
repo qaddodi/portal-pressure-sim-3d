@@ -89,3 +89,13 @@ test('a line with no seed gets the one the page gives it, printed in the plan', 
   assert.ok(r.ok);
   if (r.ok) assert.equal(planOf(r.cmd, ALL, '42', 'npm run notes-pages -- --talks   hvpg').seed, '42');
 });
+
+test('--pdf asks for each talk as one PDF, in the line and in the plan; a line without it asks for page pictures', () => {
+  const a = readCommand('--talks all --pdf');
+  assert.ok(a.ok && a.cmd.pdf && a.cmd.talks === 'all');
+  const plan = planOf(a.cmd, ALL, '1', '--talks all --pdf');
+  assert.equal(plan.pdf, true);
+  assert.deepEqual(plan.talks, ALL, 'every talk');
+  const b = readCommand('--talks hvpg');
+  assert.ok(b.ok && !b.cmd.pdf && !planOf(b.cmd, ALL, '1', '--talks hvpg').pdf);
+});

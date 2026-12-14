@@ -22,7 +22,7 @@ const RUN: NotesRun = {
 test('the manifest lists every page with its figure count, and counts the ones without a picture', () => {
   const m = JSON.parse(manifestJson(RUN));
   assert.equal(m.schema, SCHEMA);
-  assert.deepEqual(m.counts, { talks: 1, failedTalks: 1, pages: 3, pictures: 2, withoutPicture: 1 });
+  assert.deepEqual(m.counts, { talks: 1, failedTalks: 1, pdfs: 0, pages: 3, pictures: 2, withoutPicture: 1 });
   assert.equal(m.talks[0].devices.letter.pages[0].figures, 1);
   assert.deepEqual(m.talks[0].devices.letter.pages[0].figureNos, ['Fig. 1']);
   assert.equal(m.talks[0].devices.iphone.sheet, 'iPhone print dialog sheet, 186 x 212 mm');
@@ -57,4 +57,16 @@ test('a talk the run never reached is named, with why the run ended, in the READ
   assert.deepEqual(JSON.parse(manifestJson(RUN)).taken.notReached, ['kidney']);
   const r = readmeFirst({ ...RUN, stopped: true });
   assert.match(r, /Asked for 3 talks \(hvpg, ascites, kidney\): 1 made, 1 failed \(below\), 1 NOT REACHED \(kidney\): the run ended early because the Stop button was pressed/);
+});
+
+test('a run of PDFs lists each talk\'s PDF in the manifest, pages.md and the README, and says what a PDF is', () => {
+  const run: NotesRun = { ...RUN, devices: [], contact: {}, failed: {}, talks: [{ id: 'sites', title: 'Sites', figures: { asked: 3, drawn: 3, how: 'drawn now' }, pdf: { file: 'pdf/sites.pdf', bytes: 3_072_000 }, devices: {} }] };
+  const m = JSON.parse(manifestJson(run));
+  assert.equal(m.counts.pdfs, 1);
+  assert.deepEqual(m.talks[0].pdf, { file: 'pdf/sites.pdf', bytes: 3_072_000 });
+  assert.match(pagesMd(run), /## PDFs\n\n- sites: pdf\/sites\.pdf \(3000 KB\)/);
+  const r = readmeFirst(run);
+  assert.match(r, /1 PDF from 1 talk/);
+  assert.match(r, /`pdf\/<talk>\.pdf`: each talk's notes as one PDF/);
+  assert.equal(notesZipName('abc', new Date(2026, 11, 14, 8, 0, 0), true), 'portal-pressure-notes-pdfs-abc-20261214-080000.zip');
 });

@@ -10,7 +10,7 @@ import { readBox } from '../layout-snap.ts';
 import { fadeAway } from '../fade-dom.ts';
 import { D_SMALL, EASE_ARRIVE } from '../motion.ts';
 import type { Deck } from '../../decks/schema.ts';
-import { inlineFonts, pixelsOf } from './notes-sheets.ts';
+import { inlineFonts, jpegOfPixels, pixelsOf } from './notes-sheets.ts';
 import { paintSheetPdf } from './notes-paint.ts';
 import { PdfFile } from './pdf-file.ts';
 import { PdfFonts, type FontData, type FontFiles } from './pdf-fonts.ts';
@@ -82,7 +82,7 @@ export async function notesPdf(
       if (draw.warnings.has('a picture could not be read')) throw new Error(`page ${i + 1}: a figure's picture could not be read`);
       const box = readBox(sheets[i]!);
       if (box.width < 100 || box.height < 100) throw new Error(`page ${i + 1} has no size`);
-      pages.push(await addPage(pdf, pagesId, draw));
+      pages.push(await addPage(pdf, pagesId, draw, { jpeg: (px) => jpegOfPixels(doc, px) }));
     }
     await fonts.embed();
     return closePdf(pdf, pagesId, pages, title);

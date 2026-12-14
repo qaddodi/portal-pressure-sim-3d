@@ -87,3 +87,23 @@ export function pixelsOf(doc: Document, src: CanvasImageSource, w: number, h: nu
     return { w: cw, h: ch, rgba: g.getImageData(0, 0, cw, ch).data };
   } catch { return null; } finally { cv.width = 0; cv.height = 0; }
 }
+
+/** A picture's colour as a JPEG for a PDF: its pixels laid over paper white (a clear pixel is white, so a figure's edge never darkens with black), at `quality`.
+ *  Null when the browser will not. */
+export async function jpegOfPixels(doc: Document, px: { w: number; h: number; rgba: Uint8ClampedArray }, quality = 0.92): Promise<Uint8Array | null> {
+  const out = new Uint8ClampedArray(px.rgba.length);
+  for (let i = 0; i < px.rgba.length; i += 4) {
+    const a = px.rgba[i + 3]! / 255;
+    for (let c = 0; c < 3; c++) out[i + c] = Math.round(px.rgba[i + c]! * a + 255 * (1 - a));
+    out[i + 3] = 255;
+  }
+  const cv = doc.createElement('canvas');
+  cv.width = px.w; cv.height = px.h;
+  try {
+    const g = cv.getContext('2d');
+    if (!g) return null;
+    g.putImageData(new ImageData(out, px.w, px.h), 0, 0);
+    const blob = await new Promise<Blob | null>((ok) => { try { cv.toBlob((b) => { ok(b); }, 'image/jpeg', quality); } catch { ok(null); } });
+    return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
+  } catch { return null; } finally { cv.width = 0; cv.height = 0; }
+}

@@ -8,6 +8,7 @@ import { figureAsks } from '../../deck/figures/blocks.ts';
 import { frameWalk, frameRatio } from '../../deck/figures/notes-page.ts';
 import { readKept, keepFigures } from '../../deck/figures/keep.ts';
 import { handoutPage, layOutSheets, NotesError } from '../../deck/handout.ts';
+import { fontFilesAt, notesPdf } from '../../deck/notes-pdf.ts';
 import { paperOf, PAPERS } from '../../deck/notes-pages.ts';
 import { readMine } from '../../deck/script-library.ts';
 import { NOTES_FRAME } from '../../../boot/started.ts';
@@ -184,14 +185,24 @@ export async function runNotesPages(plan: Plan, host: NotesHost): Promise<NotesD
           const some = `${fig.missing.slice(0, 6).join(', ')}${fig.missing.length > 6 ? ', …' : ''}`;
           throw new Error(`${fig.missing.length} of ${fig.asked} figures were not drawn (${some}); the device was too busy or too slow: run this talk alone`);
         }
-        ownSteps = fig.asked + plan.devices.length * 4;
+        ownSteps = fig.asked + (plan.pdf ? 1 : plan.devices.length * 4);
         host.say(`${deck.title}: making the notes`);
         let html: string;
         try { html = await handoutPage(deck, fig.map); } catch (e) {
           throw e instanceof NotesError && e.why === 'numbers' ? new Error('its numbers or charts are not ready (the chart data is not baked for this talk yet): run it again in a few minutes') : e;
         }
         const rec: TalkRec = { id, title: deck.title, figures: { asked: fig.asked, drawn: fig.asked - fig.missing.length, how: fig.how }, devices: {} };
-        for (const device of plan.devices) {
+        if (plan.pdf) {
+          // (the talk as one PDF, made by the code Print notes uses; never a stand-in: a PDF that cannot be made fails the talk with its reason)
+          const bytes = await notesPdf(html, deck.title, {
+            doc: host.doc, files: fontFilesAt(new URL('./fonts/pdf/', host.win.location.href).href), lay: (w) => layOutSheets(w, { dialog: false }),
+            progress: (_done, words) => { host.say(`${deck.title}: ${words}`); },
+          });
+          mine.push({ name: `pdf/${id}.pdf`, data: bytes });
+          rec.pdf = { file: `pdf/${id}.pdf`, bytes: bytes.length };
+          tick();
+        }
+        for (const device of plan.pdf ? [] : plan.devices) {
           const d = await onDevice({ host, plan, deck, html, device, lay, contact: contact[device], add: (f) => { mine.push(f); }, tick });
           if (d) rec.devices[device] = d;
           if (host.stopped()) { stopped = true; stopWhy = 'the Stop button was pressed'; break; }
@@ -214,7 +225,7 @@ export async function runNotesPages(plan: Plan, host: NotesHost): Promise<NotesD
   if (stopped) notes.push(`The run ended early because ${stopWhy || 'it was stopped'}: the talks that were finished are here.`);
   const info = buildInfo(), at = new Date().toISOString();
   const run: NotesRun = {
-    build: info.badge || info.commit || 'dev', at, userAgent: host.win.navigator.userAgent, command: plan.command, seed: plan.seed, devices: plan.devices,
+    build: info.badge || info.commit || 'dev', at, userAgent: host.win.navigator.userAgent, command: plan.command, seed: plan.seed, devices: plan.pdf ? [] : plan.devices,
     asked: plan.talks, talks, failed, stopped, stopWhy, notes,
     contact: {}, seconds: (clock.nowReal() - t0) / 1000,
   };

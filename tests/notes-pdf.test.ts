@@ -194,3 +194,25 @@ test('a sheet the size of a sheet of paper to within a rounding is set on that p
   assert.match(r.t, /\/MediaBox \[0 0 612 792\]/);
   assert.match(text(r.obj(Number(/\/Contents (\d+) 0 R/.exec(r.t)![1])).stream!), /^0\.75 0 0 -0\.75 -75 829\.5 cm/, 'the sheet\'s top stays at the page\'s top: 792 + 50 x 0.75 - ... (flip from the paper\'s height)');
 });
+
+test('a large shaded picture is written as a JPEG when that is much the smaller, a flat or small one stays lossless, and a JPEG that cannot be made changes nothing', async () => {
+  const W = 300, H = 200;
+  // (shaded: every pixel different, so it does not pack; flat: one colour, which packs to almost nothing)
+  const shaded = new Uint8ClampedArray(W * H * 4), flat = new Uint8ClampedArray(W * H * 4).fill(255);
+  for (let i = 0; i < W * H; i++) { shaded[i * 4] = (i * 7919) & 255; shaded[i * 4 + 1] = (i * 104729) & 255; shaded[i * 4 + 2] = (i * 15485863) & 255; shaded[i * 4 + 3] = 255; }
+  const made = async (rgba: Uint8ClampedArray, w: number, h: number, jpeg?: (px: { w: number; h: number }) => Promise<Uint8Array | null>) => {
+    const pdf = new PdfFile(), pagesId = pdf.reserve(), fonts = new PdfFonts(files, pdf);
+    const d = new PdfDraw(fonts, { left: 0, top: 0, width: 400, height: 400 }, () => ({ w, h, rgba }));
+    d.drawImage({} as CanvasImageSource, 10, 20, 100, 60);
+    const page = await addPage(pdf, pagesId, d, jpeg ? { jpeg } : {});
+    return read(closePdf(pdf, pagesId, [page], 'x'));
+  };
+  const small = async () => new Uint8Array(1000).fill(7);
+  const r = await made(shaded, W, H, small);
+  assert.match(r.t, /\/Filter \/DCTDecode/, 'a shaded picture whose JPEG is a fraction of its lossless size is a JPEG');
+  assert.equal(r.obj(Number(/\/I1 (\d+) 0 R/.exec(r.t)![1])).stream!.length, 1000, 'the JPEG bytes are the stream, as they are');
+  assert.doesNotMatch((await made(flat, W, H, async () => new Uint8Array(5000).fill(1))).t, /DCTDecode/, 'a flat picture packs smaller than its JPEG: it stays lossless');
+  assert.doesNotMatch((await made(shaded, 100, 100, small)).t, /DCTDecode/, 'a picture under JPEG_MIN_PIXELS is not tried');
+  assert.doesNotMatch((await made(shaded, W, H, async () => null)).t, /DCTDecode/, 'no JPEG: lossless');
+  assert.doesNotMatch((await made(shaded, W, H)).t, /DCTDecode/, 'no JPEG maker: lossless');
+});

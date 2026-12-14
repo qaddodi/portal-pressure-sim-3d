@@ -1,6 +1,6 @@
 // A drawn page, written into the PDF (notes-pdf.ts): its content stream, the pictures it names (with their transparency), the shadings and transparencies, and the page object;
 // and the pages tree, the catalog and the information that close the file. Reads what pdf-draw.ts collected; knows nothing of the notes.
-import { n3, pdfText, type PdfFile } from './pdf-file.ts';
+import { deflate, n3, pdfText, type PdfFile } from './pdf-file.ts';
 import type { PdfDraw, Pixels } from './pdf-draw.ts';
 
 /** A picture's pixels as the PDF holds them: the colour (RGB, three bytes a pixel) and, when any pixel is not opaque, the transparency (one byte a pixel). */
@@ -14,14 +14,23 @@ export function splitPixels(px: Pixels): { rgb: Uint8Array; alpha: Uint8Array | 
   return { rgb, alpha: clear ? alpha : null };
 }
 
-/** Writes one drawn page under `parent`; returns the page's object number. */
-export async function addPage(pdf: PdfFile, parent: number, draw: PdfDraw): Promise<number> {
+/** A picture is written as a JPEG, not as lossless pixels, only when it has at least this many pixels and the JPEG is under this share of the lossless size
+ *  (a flat chart is smaller lossless and stays sharp; a shaded 3D picture is about a third the size). */
+export const JPEG_MIN_PIXELS = 40_000, JPEG_SHARE = 0.6;
+
+/** Writes one drawn page under `parent`; returns the page's object number. `jpeg` makes a JPEG of a picture's colour (over white), or null when it cannot: it is tried for each large picture
+ *  and used when it is much the smaller (the transparency stays lossless either way). */
+export async function addPage(pdf: PdfFile, parent: number, draw: PdfDraw, o: { jpeg?(px: Pixels): Promise<Uint8Array | null> } = {}): Promise<number> {
   const content = await pdf.addPacked('', new TextEncoder().encode(draw.content()));
   const xobj: string[] = [];
   for (const im of draw.images) {
     const { rgb, alpha } = splitPixels(im.px);
     const mask = alpha ? await pdf.addPacked(`/Type /XObject /Subtype /Image /Width ${im.px.w} /Height ${im.px.h} /ColorSpace /DeviceGray /BitsPerComponent 8`, alpha) : 0;
-    const id = await pdf.addPacked(`/Type /XObject /Subtype /Image /Width ${im.px.w} /Height ${im.px.h} /ColorSpace /DeviceRGB /BitsPerComponent 8${mask ? ` /SMask ${mask} 0 R` : ''}`, rgb);
+    const dict = `/Type /XObject /Subtype /Image /Width ${im.px.w} /Height ${im.px.h} /ColorSpace /DeviceRGB /BitsPerComponent 8${mask ? ` /SMask ${mask} 0 R` : ''}`;
+    const z = await deflate(rgb), cut = o.jpeg && im.px.w * im.px.h >= JPEG_MIN_PIXELS ? await o.jpeg(im.px).catch((): null => null) : null;
+    const id = cut && cut.length < JPEG_SHARE * z.data.length
+      ? pdf.add(`${dict} /Filter /DCTDecode`, cut)
+      : pdf.add(`${dict}${z.packed ? ' /Filter /FlateDecode' : ''}`, z.data);
     xobj.push(`/${im.name} ${id} 0 R`);
   }
   const fonts = [...draw.fontRes].map(([name, obj]) => `/${name} ${obj} 0 R`).join(' ');
