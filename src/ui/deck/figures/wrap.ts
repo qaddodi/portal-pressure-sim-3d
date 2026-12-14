@@ -260,6 +260,9 @@ export function edged(soft: Float32Array, w: number, h: number): Float32Array {
 
 /** How many device pixels the edge of a cut island is spread over when it is baked into the picture: a clean antialiased edge, not the soft ramp of the coarse copy it was found on. */
 export const CUT_PX = 1.6;
+/** The coarse copy's shape is smoothed by two box blurs of this radius (cells) before it is sharpened: the stairs of its cells, a thin spur of the drawing's streaks and a ragged edge of a faint
+ *  halo (the schistosomal collagen ring) round off, and the hexagon's corners and the tract's bulbs, several cells across, keep their shape. */
+export const CUT_SMOOTH = 3;
 
 /** `src` (sw x sh) read at w x h cells with bilinear weights (cell centres on cell centres, the edge held). */
 export function upsample(src: Float32Array, sw: number, sh: number, w: number, h: number): Float32Array {
@@ -281,9 +284,11 @@ export function upsample(src: Float32Array, sw: number, sh: number, w: number, h
 export function bakedAlpha(soft: { data: Float32Array; w: number; h: number } | null, w: number, h: number): Float32Array {
   const edge = paperAlpha(w, h);
   if (!soft) return edge;
-  const up = upsample(soft.data, soft.w, soft.h, w, h);
-  // (the coarse copy is a ramp 3 of its cells wide: its middle, 0.5, is the cut; stretched so the ramp spans CUT_PX device pixels)
-  const k = (3 * w) / soft.w / CUT_PX;
+  let a = soft.data;
+  for (let k = 0; k < 2; k++) a = blur(blur(a, soft.w, soft.h, CUT_SMOOTH, true), soft.w, soft.h, CUT_SMOOTH, false);
+  const up = upsample(a, soft.w, soft.h, w, h);
+  // (the smoothed copy crosses 0.5 at the cut with a slope of about 1 / (2 x CUT_SMOOTH + 1.5) per cell: stretched so the edge spans CUT_PX device pixels)
+  const k = ((2 * CUT_SMOOTH + 1.5) * w) / soft.w / CUT_PX;
   for (let i = 0; i < w * h; i++) up[i] = softer((up[i]! - 0.5) * k + 0.5) * edge[i]!;
   return up;
 }

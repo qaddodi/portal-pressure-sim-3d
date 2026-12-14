@@ -106,7 +106,7 @@ export function frameSvg(f: Frame, id = 'c', name = ''): string {
   while (open-- > 0) out.push('</g>');
   // (its shape is the frame's own wherever the page sizes it: the box and its aspect ratio say the same, so a picture set to its column's width is never stretched or squashed)
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(f.w)} ${n(f.h)}" width="${n(f.w)}" height="${n(f.h)}" style="aspect-ratio: ${n(f.w)} / ${n(f.h)}"`
-    + ` role="img" aria-label="${esc(f.label)}"${f.cite ? ` data-cite="${esc(f.cite)}"` : ''}`
+    + ` role="img" aria-label="${esc(f.label)}"${f.cite ? ` data-cite="${esc(f.cite)}"` : ''}${f.wide ? ` data-wide="${n(f.wide)}"` : ''}`
     + `${f.caption ? ` data-caption="${esc(f.caption)}"` : ''}${name ? ` data-name="${esc(name)}"` : ''}>${out.join('')}</svg>`;
 }
 

@@ -65,6 +65,14 @@ export function fitEnd(host: HTMLElement): void {
   }
 }
 
+/** The readings a slide prints, left out when the slide before printed the same (the model has not moved between two slides: Budd–Chiari printed "Portal vein pressure 24.0, Ascites 5.0 L"
+ *  under two slides in a row, side by side on a page); `held` carries the last strip from block to block, in the order the blocks print. */
+export const freshReadout = (held: { last: string }, strip: string): string => {
+  const out = strip && strip !== held.last ? strip : '';
+  held.last = strip;
+  return out;
+};
+
 /** Everything the notes finish once their sheets stand. */
 export function finishSheets(host: HTMLElement): void {
   numberOutline(host);
