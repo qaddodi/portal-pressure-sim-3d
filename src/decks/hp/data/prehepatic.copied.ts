@@ -303,10 +303,10 @@ const DECK_DATA: CopiedDeck = {
    "line": "Liver stiffness (LSM) is {lsm} and the HVPG normal, yet spleen stiffness is {ssm}: varices with normal liver stiffness indicate prehepatic or presinusoidal resistance.",
    "notes": "Source: Baveno VIII 1.6, 9.11. The parenchyma is spared, so albumin and INR are usually normal too, and hepatic decompensation is rare. An LSM {fact:lsm.lt-10-kpa} with signs of portal hypertension should raise suspicion of vascular liver disease (1.6): PVT, schistosomiasis or porto-sinusoidal vascular disorder (PSVD). Doppler or CT distinguishes PVT from the others. Spleen stiffness remains elevated because it tracks portal venous pressure. In PVT without cirrhosis, EGD is performed at diagnosis and can be spared only when spleen stiffness is {fact:ssm.spare} (9.11); here it is well above that, so EGD is indicated.",
    "ask": [
-    "Varices, platelets 70K and an LSM of 5 kPa. Which two causes do you consider first?",
+    "Varices, platelets {plt} and an LSM of {lsm}. Which two causes do you consider first?",
     "PVT and presinusoidal disease such as schistosomiasis. In PVT, a spleen stiffness {fact:stiffness.ge-40-kpa} means EGD cannot be spared (Baveno VIII 9.11)."
    ],
-   "question": "Varices, platelets 70K and an LSM of 5 kPa. Which two causes do you consider first?"
+   "question": "Varices, platelets {plt} and an LSM of {lsm}. Which two causes do you consider first?"
   },
   {
    "id": "base",
@@ -333,7 +333,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "PVT in cirrhosis",
    "site": "sin",
    "title": "A man with cirrhosis at his surveillance ultrasound",
-   "vignette": "A 61-year-old man with HCV cirrhosis, SVR 3 years ago, presents for his 6-month HCC surveillance ultrasound. His platelet count is 88K.",
+   "vignette": "A 61-year-old man with HCV cirrhosis, SVR 3 years ago, presents for his 6-month HCC surveillance ultrasound. His platelet count is {plt}.",
    "line": "He has CSPH, with a portal pressure of {pv} and a portal vein velocity of {pvVel}. Slower flow raises the risk of PVT, especially {fact:flow.lt-15-cms}, and an elevated INR does not protect.",
    "causesHead": "Risk factors for PVT",
    "causes": [

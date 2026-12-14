@@ -68,7 +68,7 @@ const TIPPING_DATA: CopiedDeck = {
    "key": [
     "hvpg"
    ],
-   "vignette": "A 56-year-old man has cirrhosis from hepatitis C, cured two years ago, and chronic hepatitis B. He has had no ascites, variceal bleeding or HE. His platelets are 88K and he has small esophageal varices.",
+   "vignette": "A 56-year-old man has cirrhosis from hepatitis C, cured two years ago, and chronic hepatitis B. He has had no ascites, variceal bleeding or HE. His platelets are {plt} and he has small esophageal varices.",
    "caveat": "He takes carvedilol, and his hepatitis B is treated, as it should be. The model has no virus, so each second hit is shown as the injury itself.",
    "kicker": "Starting point",
    "site": "sin",

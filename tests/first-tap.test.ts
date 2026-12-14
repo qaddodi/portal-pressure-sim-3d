@@ -15,6 +15,7 @@ import { chainOf } from '../src/decks/hp/numbers.ts';
 import { runStepsNode } from '../src/decks/rw/numbers-node.ts';
 import { PLAYABLE } from '../src/ui/menu/library.ts';
 import { CARCINOMATOSIS, TUBERCULOSIS } from '../src/decks/nw/first-tap.ts';
+import { plainText } from '../src/ui/text/tokens.ts';
 
 const ID = 'first-tap';
 const tenth = (x: number) => Math.round(x * 10) / 10;
@@ -44,7 +45,8 @@ test('each fluid the model makes is given to the room as the model makes it, to 
   const modelled = ['cirrhosis', 'heart', 'veins', 'infection'];
   for (const id of modelled) {
     const i = d.slides.findIndex((s) => s.id === id), s = d.slides[i]!, fp = fps[i + 1] as Record<string, number>;
-    const g = given(s.interact!.prompt);
+    // (the question reads the model's numbers through its braces, words read the model, H1: the room is given what the model makes because the words are the model's)
+    const g = given(plainText(s.interact!.prompt, fp));
     assert.ok(g, `${id}: the question gives the three numbers`);
     assert.ok(fp.asc > 150, `${id}: the model has fluid to tap (${fp.asc} mL)`);
     assert.equal(g!.salb, tenth(fp.salb), `${id} serum albumin`);
@@ -101,7 +103,9 @@ test('every slide of the first tap renders: the question card, then the answer c
             assert.match(html, /data-card="case"/, `${at}: the question's card`);
             assert.match(html, /pz-int/, `${at}: the choices`);
             const plain = html.replace(/<[^>]+>/g, '').replace(/&nbsp;|\u00a0|\u2009|\u202f/g, ' ').replace(/&#x27;/g, "'");
-            assert.ok(plain.includes(st.slide!.interact.prompt.slice(0, 24)), `${at}: the question's words`);
+            // (the words up to the first reading, which prints the model's number; a brace never prints: words read the model, H1)
+            assert.ok(plain.includes(st.slide!.interact.prompt.replace(/\{[^}]*\}[\s\S]*$/, '').slice(0, 24)), `${at}: the question's words`);
+            assert.doesNotMatch(plain, /\{[a-z]\w*(?:[:@][\w-]+)?\}/, `${at}: a reading prints its number, not its brace`);
           } else assert.doesNotMatch(html, /data-card="case"/, `${at}: the answer, not the question`);
         }
       });

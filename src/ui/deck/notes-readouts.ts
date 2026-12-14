@@ -95,11 +95,14 @@ function rowOf(t: TileView): Readout | null {
 /** What a slide's end state says as readouts: the slide's tiles in the card's order, each with the state it counts from. `before` is the state of the slide before the block
  *  (the change a slide counts from when it names none), `at` a slide's state by id. `said` holds the readings the block's own line prints, `printed` the words the page
  *  already holds, `labels` the labels its pictures print (labelsOf). */
-export function readoutsOf(s: Slide, fp: Fp | null, before: Fp | null, at: (id: string) => Fp | null, said: ReadonlySet<string> = new Set(), printed = '', labels: readonly string[] = []): Readout[] {
+export function readoutsOf(
+  s: Slide, fp: Fp | null, before: Fp | null, at: (id: string) => Fp | null, said: ReadonlySet<string> = new Set(), printed = '', labels: readonly string[] = [], newCase = false,
+): Readout[] {
   const spec = s.tiles;
   if (!spec || !fp) return [];
   const from = (d: string | boolean | null | undefined): Fp | null => (d === true ? before : typeof d === 'string' ? at(d) : null);
-  const ref = from(spec.delta) as TileFp | null;
+  // (a block that opens a new case (its own vignette) counts from nothing: "56% from 97%" set the fourth man against the first, design lead ruling A7, 14 Dec. A "from" is this patient's own)
+  const ref = (newCase || s.vignette ? null : from(spec.delta)) as TileFp | null;
   // (the HVPG response: the fall from the slide the response counts from, a row of its own that also says what it fell from)
   const resp = spec.resp ? withResponse(fp, from(spec.resp)) : fp;
   const keys = [...spec.keys, ...(spec.resp && !spec.keys.includes('hvpgFall') ? ['hvpgFall'] : [])].filter((k) => !LAB_READINGS.has(k) && !said.has(k));

@@ -80,15 +80,19 @@ export interface FigureIn {
 export const PLATE_R = 0.022;
 
 /** The names on a figure, each kept whole: texts that touch (a name, its value and its unit) and the chip grounds under them, as groups of item indices with the group's box and its smallest
- *  letters, moved so the stage's corner is the origin. A turned text and a line, path or ground that touches no text stay out of every group. On paper each group is grown toward a print size
- *  (grow.ts): the two outside reviews, 13 Dec, found the names printed at 2.5 to 3.9 pt. */
+ *  letters, moved so the stage's corner is the origin. A turned text (a probe's reading) is a name too, boxed by the space its turn takes and grouped only with texts turned the same way: it is
+ *  grown on paper like any name (owner's audit, 14 Dec 2026: the probe's "5.6 kPa" printed at 2.5 pt). A line, path or ground that touches no text stays out of every group. On paper each group
+ *  is grown toward a print size (grow.ts): the two outside reviews, 13 Dec, found the names printed at 2.5 to 3.9 pt. */
 export function nameGroups(items: readonly Item[], at: { x: number; y: number }): { of: number[]; box: NameBox }[] {
   const boxes = items.map((i) => {
-    if (i.k === 'text' && !i.rot) {
-      const f = fontParts(i.font)?.size ?? 12, h = f * 1.25;
-      return { x: i.x - at.x, y: i.y - at.y - h / 2, w: Math.max(1, i.w), h, f };
+    if (i.k === 'text') {
+      const f = fontParts(i.font)?.size ?? 12, h = f * 1.25, w = Math.max(1, i.w);
+      if (!i.rot) return { x: i.x - at.x, y: i.y - at.y - h / 2, w, h, f, rot: 0 };
+      // (a turned text turns about its middle: the box is what its turn takes)
+      const c = Math.abs(Math.cos(i.rot)), s = Math.abs(Math.sin(i.rot)), bw = w * c + h * s, bh = w * s + h * c;
+      return { x: i.x - at.x + w / 2 - bw / 2, y: i.y - at.y - bh / 2, w: bw, h: bh, f, rot: i.rot };
     }
-    return i.k === 'box' ? { x: i.x - at.x, y: i.y - at.y, w: i.w, h: i.h, f: 0 } : null;
+    return i.k === 'box' ? { x: i.x - at.x, y: i.y - at.y, w: i.w, h: i.h, f: 0, rot: 0 } : null;
   });
   const up = items.map((_, i) => i), root = (i: number): number => (up[i] === i ? i : (up[i] = root(up[i]!)));
   const touch = (a: NonNullable<(typeof boxes)[number]>, b: typeof a): boolean => {
@@ -99,7 +103,8 @@ export function nameGroups(items: readonly Item[], at: { x: number; y: number })
   for (let i = 0; i < boxes.length; i++) {
     for (let j = i + 1; j < boxes.length; j++) {
       const a = boxes[i], b = boxes[j];
-      if (a && b && (a.f || b.f) && touch(a, b)) up[root(i)] = root(j);
+      // (a turned text joins only a text turned the same way, and never a ground: a ground is the chip of an upright name)
+      if (a && b && (a.f || b.f) && (a.rot || b.rot ? a.f > 0 && b.f > 0 && Math.abs(a.rot - b.rot) < 0.01 : true) && touch(a, b)) up[root(i)] = root(j);
     }
   }
   const by = new Map<number, number[]>();

@@ -187,7 +187,7 @@ const DECK_DATA: CopiedDeck = {
      "co"
     ]
    },
-   "vignette": "Back on spironolactone and furosemide, the man with cirrhosis has his ascites controlled. He has large esophageal varices and a serum albumin of 2.3 g/dL.",
+   "vignette": "Back on spironolactone and furosemide, the man with cirrhosis has his ascites controlled. He has large esophageal varices and a serum albumin of {salb}.",
    "kicker": "Blood pressure",
    "site": "sin",
    "title": "Arterial vasodilation keeps the MAP low in decompensation",

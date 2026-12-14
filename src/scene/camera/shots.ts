@@ -34,8 +34,6 @@ export interface Shot {
    *  at the top and the foot down to this share of its height, so a room only 100 to 200 px tall draws the organ band large, not a small island. Only on a narrow room (NARROW_ROOM); the
    *  stations a slide keeps still stand inside the room (room.ts keepDistance), so a named part is never what is cut. */
   crop?: number;
-  /** A shot of the lobule, a lobule unit or the sinusoid (scene/lobule/shots.ts): the printed notes frame it with air round it (camera/notes-frame.ts). */
-  micro?: boolean;
 }
 
 /** A point a shot keeps in its room: scene x and y, and its depth when it has one of its own. */

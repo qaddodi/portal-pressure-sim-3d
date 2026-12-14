@@ -111,7 +111,7 @@ const STIFFNESS_DATA: CopiedDeck = {
    "kicker": "Liver stiffness",
    "site": "sin",
    "title": "A man with hepatitis B, lost to follow-up",
-   "vignette": "A 50-year-old man with chronic hepatitis B, lost to follow-up for years, is referred for staging. He feels well, and his platelets are 155K.",
+   "vignette": "A 50-year-old man with chronic hepatitis B, lost to follow-up for years, is referred for staging. He feels well, and his platelets are {plt}.",
    "line": "LSM is {lsm}, with an HVPG of {hvpg}. The rule of 5 for LSM, {fact:lsm.rule-of-5}, grades the risk: each step up is a higher risk of decompensation and death.",
    "notes": "Baveno VIII 1.8 (LoE 1 for the prognostic information, LoE 2 for the rule of 5): the relative risks rise step by step, independently of the cause of the liver disease. Drag Fibrosis to carry his LSM across the four values. An LSM {fact:lsm.lt-10-kpa} makes compensated advanced chronic liver disease (cACLD) unlikely, and {fact:lsm.gt-15-kpa} makes it highly likely. Baveno VIII also says that {fact:stiffness.range-10-to-15-kpa} suggests cACLD, and that the rule-out holds only in the absence of other clinical signs. LSM also rises with hepatic inflammation (a hepatitis flare, alcohol), cholestasis and congestion, so a high value is interpreted in clinical context. In the model, LSM follows the sinusoidal gradient and the hepatic venous pressure, which is why it rises with the HVPG. LSM correlates with the HVPG up to about 12 mmHg and only loosely above it, and the model's LSM follows the gradient more closely than a patient's does.",
    "ask": [
@@ -415,7 +415,7 @@ const STIFFNESS_DATA: CopiedDeck = {
    ],
    "notes": "Between 15 and 25 kPa, or with platelets <150K, Baveno VIII does not decide on LSM alone. He is not obese, so the rules and the model both apply. ANTICIPATE estimates the probability of CSPH from LSM and platelet count, and an SSM {fact:ssm.rulein} with the 100 Hz probe also establishes it. Splenomegaly fits portal hypertension but does not establish it. Baveno VIII leaves him there: it prefers re-evaluation at 12 months (1.17, weak), and sends to screening endoscopy only a patient who cannot take an NSBB, unless LSM {fact:lsm.spare} with platelets {fact:lsm.ruleout.platelets} or SSM {fact:ssm.spare} spares it (1.19). AASLD 2024 reads the same numbers differently: its rule of five lets CSPH be presumed at an LSM of {fact:lsm.range-20-to-24p9-kpa} with platelets <150K (statement 7), an NSBB, preferably carvedilol, is to be considered for CSPH (statements 12, 14), and a patient who takes one needs no screening endoscopy. The model agrees with AASLD here, as his HVPG of {hvpg} shows. His SSM, {ssm}, lies between the two spleen cut-offs: too high to spare endoscopy (1.19) and too low to establish CSPH (1.16c), which is why he remains indeterminate. Most centers do not need HVPG measurement for this decision. (Baveno VIII 1.16, 1.17, 1.19; AASLD 2024 statements 7, 12, 14.)",
    "ask": [
-    "An LSM of 21 kPa with platelets of 99K: what does Baveno VIII do?",
+    "An LSM of {lsm} with platelets of {plt}: what does Baveno VIII do?",
     "He is indeterminate: re-evaluate {fact:interval.in-12-months} or add ANTICIPATE or an SSM; otherwise endoscopy or an HVPG decides (1.17, 1.19). No beta-blocker is indicated until CSPH is shown."
    ]
   },

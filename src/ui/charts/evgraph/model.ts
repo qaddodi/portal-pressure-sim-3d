@@ -4,6 +4,7 @@
 // geometry, and the run of points the model gives after the change. Lifted from event-graph.js (names and numbers are the 2D file's).
 import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 import { PSG_TARGET } from '../../../engine/hales/portal/pressure-cuts.js';
+import { PSG } from '../../../engine/hv-flag.ts';
 import { SCALE, RATE, PRESS } from '../../deck/from2d/table-marks.js';
 import { LINE, withUnit } from '../flowtime/model.ts';
 import { END_APART, STRETCH_MAX } from '../plot/scales.ts';
@@ -189,8 +190,14 @@ export const fmtN = (v: number) => (Math.abs(v - Math.round(v)) < 1e-6 ? String(
 export interface EvKey { c: string; name: string; unit: string; w: number }
 export interface EvGeo { w: number; h: number; f: number; half: number; keysL: EvKey[]; oneRow: boolean; rowH: number; keyH: number; L: number; R: number; T: number; B: number; FB: [number, number]; PB: [number, number] }
 /** The geometry for a chart w × h px in type f px: the legend, the plot (both axes its full height), the clock under it. */
-export function evGeo(spec: EvSpec, scales: readonly [EvScale, EvScale], w: number, h: number, f: number): EvGeo {
-  const keysL = spec.lines.map((key) => { const [name, unit, , c] = LINE[key]!; return { c, name, unit, w: 22 + cw(name, f, true) + 6 + cw(unit, f) }; });
+export function evGeo(spec: EvSpec, scales: readonly [EvScale, EvScale], w: number, h: number, f: number, paper = false): EvGeo {
+  const keysL = spec.lines.map((key) => {
+    const [name0, unit, , c] = LINE[key]!;
+    // (on paper a stent's gradient is the PSG once the stent is in, as the words and the tables name it (his pick, 14 Dec, "PSG once a stent is in"): the line of a TIPS runs from the PPG
+    // before the stent opens to the PSG after it, named as the tables name a column that holds both)
+    const name = paper && key === 'ppg' && spec.target != null ? `${name0} · ${PSG.short}` : name0;
+    return { c, name, unit, w: 22 + cw(name, f, true) + 6 + cw(unit, f) };
+  });
   const oneRow = keysL[0]!.w + keysL[1]!.w + 2 * f <= w, rowH = 1.5 * f, keyH = (oneRow ? 1 : 2) * rowH;
   const numW = (sc: EvScale) => Math.max(cw(fmtN(sc.min), f), cw(fmtN(sc.max), f), ...sc.cuts.map((c) => cw(fmtN(c.v), f, true)));
   const half = cw(`+${EVENT_S}`, f) / 2 + 6, L = Math.ceil(numW(scales[0]) + 14), R = Math.floor(w - Math.max(numW(scales[1]) + 14, half + f * 0.78 + 10));

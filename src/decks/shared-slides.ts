@@ -11,7 +11,7 @@ export const EUS_LADDER: Partial<CopiedSlide> = {
           "The EUS-PPG ends in the left hepatic vein, while the PPG runs on to the IVC. " +
           "Baveno VIII lists the EUS-guided gradient in PSVD and NCPF as a research question (RA8.18, RA8.24), so it is not a standard test.",
  "ask": [
-  "The HVPG is 3 mmHg and the EUS-PPG 15 mmHg in the same patient. Where does the resistance lie?",
+  "The HVPG is {hvpg} and the EUS-PPG {eus} in the same patient. Where does the resistance lie?",
   "Between the left portal vein and the wedge, in the portal tracts. The EUS-PPG spans it and the HVPG does not."
  ],
  "site": "presin",

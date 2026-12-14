@@ -72,7 +72,7 @@ const DECK_DATA: CopiedDeck = {
     "hvpg",
     "ppg"
    ],
-   "vignette": "A 57-year-old woman with MASH, type 2 diabetes and a BMI of 36 has a nodular liver, splenomegaly and platelets of 81K. No ascites; she has never bled.",
+   "vignette": "A 57-year-old woman with MASH, type 2 diabetes and a BMI of 36 has a nodular liver, splenomegaly and platelets of {plt}. No ascites; she has never bled.",
    "caseQ": "Will her HVPG reflect the full portal pressure gradient?",
    "kicker": "The two gradients",
    "site": "sin",
@@ -81,7 +81,7 @@ const DECK_DATA: CopiedDeck = {
    "line": "Her HVPG is {hvpg}, yet the PPG is {ppg}. Presinusoidal resistance lies upstream of the sinusoids, so the wedged hepatic venous pressure (WHVP) does not reflect it.",
    "notes": "Baveno VIII (2.5) says that in MASLD-related compensated advanced chronic liver disease (cACLD) the HVPG may underestimate the true portal pressure gradient. The model represents that as added presinusoidal resistance, in the portal venules and periportal fibrosis. That placement is the model's explanation, not a proven mechanism, and it overstates the effect: in patients the difference is smaller and variable. The BMI and the diabetes are in the case only; the model has neither.",
    "ask": [
-    "Her HVPG is 11 mmHg and the PPG, measured directly in the portal vein, is 14 mmHg. Why do they differ?",
+    "Her HVPG is {hvpg} and the PPG, measured directly in the portal vein, is {ppg}. Why do they differ?",
     "Part of the resistance is presinusoidal, which the WHVP does not reflect, so the HVPG underestimates the portal pressure gradient."
    ]
   },
@@ -217,7 +217,7 @@ const DECK_DATA: CopiedDeck = {
    "key": [
     "plt"
    ],
-   "vignette": "A 50-year-old man with MASH cirrhosis and a BMI of 34 has an LSM of 12.4 kPa and platelets of 155K. He has never had ascites or bleeding, and begins a diet and exercise program.",
+   "vignette": "A 50-year-old man with MASH cirrhosis and a BMI of 34 has an LSM of {lsm} and platelets of {plt}. He has never had ascites or bleeding, and begins a diet and exercise program.",
    "kicker": "Liver stiffness and weight",
    "site": "sin",
    "title": "Without CSPH, what does a falling LSM mean?",

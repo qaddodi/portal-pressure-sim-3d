@@ -59,7 +59,11 @@ export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false
     const now: BeatReadings = pin ? { whvp: Number.isFinite(pin.whvp) ? pin.whvp : live.whvp, fhvp: Number.isFinite(pin.fhvp) ? pin.fhvp : live.fhvp, pv: Number.isFinite(pin.pv) ? pin.pv : live.pv, hr: Number.isFinite(pin.hr) ? pin.hr : live.hr, hvpg: Number.isFinite(pin.hvpg) ? pin.hvpg : live.hvpg, sbp: Number.isFinite(pin.sbp) ? pin.sbp : live.sbp, dbp: Number.isFinite(pin.dbp) ? pin.dbp : live.dbp } : live;
     const head = rec0 ? rec0.head : feed.headNow(f, wall.current, clock.now());   // (the trace's own clock, forward only: never the model's, which runs backwards while a slide eases in)
     const noPv = !!hid?.has('pv'), noHvpg = !!hiddenNow()?.has('trueHVPG');
-    return beatFrame({ rec: (rec0 ? rec0.rec : record) as never, head, now, noHvpg, before: s.before ? { r: beatReadings(s.before), label: s.deltaLabel || 'before' } : null, ekg: s.ekg, noPv, headed: true, bp: s.bp, bleeding: !!metricsOf(latest.frame)?.bleeding }, { w: Math.round(c.w), h, pal: c.pal }).frame;
+    const before = s.before ? { r: beatReadings(s.before), label: s.deltaLabel || 'before' } : null, bleeding = !!metricsOf(latest.frame)?.bleeding;
+    // (on paper, the recording: the card unheaded, its header being the screen's, and its key the slide's settled readings, ruling A7)
+    // lint-ok unsafe-cast: the kept record as beatFrame reads it, the cast this line has always made
+    const rec = (rec0 ? rec0.rec : record) as never;
+    return beatFrame({ rec, head, now, noHvpg, before, ekg: s.ekg, noPv, headed: !rec0, paper: !!rec0, bp: s.bp, bleeding }, { w: Math.round(c.w), h, pal: c.pal }).frame;
   };
   const draw = () => { const c = ctx.current, p = painter.current; if (c && p) p.show(frame(c), false); };
   const sync = () => {

@@ -188,7 +188,7 @@ const DECK_DATA: CopiedDeck = {
    "line": "In presinusoidal disease such as schistosomiasis or PSVD, liver stiffness (LSM) stays low despite portal hypertension: here {lsm}, {fact:lsm.lt-10-kpa}. In cirrhosis it tracks the HVPG. Varices with a normal LSM point to a noncirrhotic cause.",
    "notes": "LSM rises with fibrosis and with hepatic congestion; in prehepatic disease too it stays normal or only mildly elevated. Spleen stiffness (SSM), where available, is high because it tracks portal pressure; Baveno VIII counts an SSM {fact:ssm.gt-40-kpa} as a specific sign of portal hypertension here (8.44). The LSM and platelet rules that spare a screening EGD in cirrhosis do not apply in PSVD: screen with EGD at diagnosis unless the SSM is {fact:ssm.spare} with a bilirubin {fact:bilirubin.lt-1-mgdl} (8.46, 8.47).",
    "ask": [
-    "LSM 6 kPa with large varices. Does that rule out portal hypertension?",
+    "LSM {lsm} with large varices. Does that rule out portal hypertension?",
     "No: it argues against cirrhosis. Portal hypertension with a normal LSM points to a noncirrhotic cause."
    ]
   },
@@ -207,7 +207,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Another patient",
    "site": "presin",
    "title": "What narrows the portal venules without schistosomiasis?",
-   "vignette": "A 34-year-old man who has never left Europe has splenomegaly and a platelet count of 72K. His liver tests are normal, his liver stiffness is 5.3 kPa, and he takes no medications.",
+   "vignette": "A 34-year-old man who has never left Europe has splenomegaly and a platelet count of {plt}. His liver tests are normal, his liver stiffness is {lsm}, and he takes no medications.",
    "line": "In another patient, without schistosomiasis, the same picture comes from obliterative portal venopathy: the portal venules narrow and disappear. Liver biopsy makes the diagnosis.",
    "causesHead": "Associated with",
    "causes": [
