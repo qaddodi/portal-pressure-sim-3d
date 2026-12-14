@@ -49,8 +49,7 @@ export interface CapCtx {
 export function readings(m: CapModel | null, porosity: number, pUnit = false, lens: MicroLens = 'pressure', ref: ArrayLike<number> | null = null): NamesInput['text'] {
   const pct = `${Math.round(Math.min(1, Math.max(0, porosity)) * 100)}%~open`;
   if (!m) return { inValue: '?', outValue: '?', sin: '?', fen: pct, lymph: '?', lymphTall: '?' };
-  const lym = `${lymphText(m.lymph)}~${LYMPH_UNIT}`, prot = `Protein ${Math.round(m.lyProt * 100)}% of plasma`;
-  // (the lymph's protein is a share of the plasma's, so it says so: "Protein 45%" read against "carries little protein", First tap Fig. 2, H5 item 21)
+  const lym = `${lymphText(m.lymph)}~${LYMPH_UNIT}`, prot = `Protein ${Math.round(m.lyProt * 100)}%`;
   // (the no-break space before the dot keeps a wide caption on one line; a tall one splits there, the reading under its name)
   // (each end and the sinusoid print the quantity the lens names: the pressure, the drop across the bed, the pressure above healthy, the saturation or the bed's flow; Mohammad, 4 Dec, M4/M5)
   const r = (at: MicroAt) => microText(at, lens, m, ref, pUnit, '~');
