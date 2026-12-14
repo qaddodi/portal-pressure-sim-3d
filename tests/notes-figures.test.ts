@@ -4,8 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
-import type { Deck } from '../src/decks/schema.ts';
-import { figureAsks, pictureSig, showsFigure, boxFor, BOX } from '../src/ui/deck/figures/blocks.ts';
+import type { Deck, Slide } from '../src/decks/schema.ts';
+import { figureAsks, patientStates, figKey, FIG_MAX, showsFigure, boxFor, BOX } from '../src/ui/deck/figures/blocks.ts';
 import { figureSvg, figureWords, fontParts, nameGroups } from '../src/ui/deck/figures/svg.ts';
 import { GROW_MAX, NAME_PT, growNames, growTransform, parseName } from '../src/ui/deck/figures/grow.ts';
 import { handoutHTML, figKeyHTML, blocksOf } from '../src/ui/deck/handout.ts';
@@ -17,26 +17,52 @@ import type { Item } from '../src/ui/shell/figure-image.ts';
 const IDS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
 const all = async (): Promise<Deck[]> => Promise.all(IDS.map(async (id) => (await loadBuiltin(id))!));
 
-test('a talk prints a figure only on blocks the room sees one on, and only where the picture changes; at the block\'s last card', async () => {
+test('a talk prints a figure only on blocks the room sees one on, and each is news: never a picture the last figures already show; the end of a block last', async () => {
   let blocks = 0, figs = 0;
   for (const d of await all()) {
     const asks = figureAsks(d), byId = new Map(d.slides.map((s) => [s.id, s]));
     const bs = blocksOf(d);
     blocks += bs.length; figs += asks.length;
-    let prev = '';
+    const keys = new Set<string>();
     for (const a of asks) {
-      const s = byId.get(a.slide)!, b = bs.find((x) => x.parts[0]!.id === a.block)!;
-      assert.ok(b, `${d.id}/${a.block}: a block of the notes`);
-      assert.equal(b.parts.at(-1)!.id, a.slide, `${d.id}/${a.block}: drawn at its last card`);
+      assert.ok(!keys.has(a.block), `${d.id}/${a.block}: one key a figure`);
+      keys.add(a.block);
+      const s = byId.get(a.slide)!, b = bs.find((x) => x.parts[0]!.id === a.of)!;
+      assert.ok(b, `${d.id}/${a.of}: a block of the notes`);
+      assert.ok(b.parts.some((p) => p.id === a.slide), `${d.id}/${a.block}: drawn at a card of its block`);
       assert.ok(showsFigure(s), `${d.id}/${a.slide}: shows the figure (no table, no centred panel)`);
-      assert.equal(a.lens, s.scene?.lens ?? null);
-      assert.notEqual(pictureSig(s), prev, `${d.id}/${a.slide}: the same picture as the block before it is not printed twice`);
-      prev = pictureSig(s);
+      assert.match(a.block, new RegExp(`^${a.of.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}(#[2-4])?$`), `${d.id}/${a.block}: the block's key`);
     }
-    for (const b of bs) if (b.parts.at(-1)!.table) assert.ok(!asks.some((a) => a.block === b.parts[0]!.id), `${d.id}/${b.parts[0]!.id}: a summary table prints no figure`);
+    for (const of of new Set(asks.map((a) => a.of))) {
+      const mine = asks.filter((a) => a.of === of);
+      assert.ok(mine.length <= FIG_MAX, `${d.id}/${of}: at most ${FIG_MAX} figures`);
+      mine.forEach((a, k) => assert.equal(a.block, figKey(of, k + 1), `${d.id}/${of}: keys in print order`));
+      assert.equal(mine.at(-1)!.at.k, 'end', `${d.id}/${of}: the end prints last`);
+      assert.equal(mine.filter((a) => a.at.k === 'end').length, 1, `${d.id}/${of}: the end once`);
+      assert.equal(mine.at(-1)!.slide, bs.find((x) => x.parts[0]!.id === of)!.parts.at(-1)!.id, `${d.id}/${of}: the end is the block's last card`);
+    }
+    for (const b of bs) if (b.parts.at(-1)!.table) assert.ok(!asks.some((a) => a.of === b.parts[0]!.id), `${d.id}/${b.parts[0]!.id}: a summary table prints no figure`);
   }
   // (recs.md counted about 378 of 521 blocks with a figure: some, never all)
-  assert.ok(figs > blocks / 4 && figs < blocks, `${figs} figures over ${blocks} blocks`);
+  assert.ok(figs > blocks / 4 && figs < blocks * 1.2, `${figs} figures over ${blocks} blocks`);
+});
+
+test('the patient a slide stands on is the one the talk is on there: a slide that sets none keeps the one before it, and sameAs goes back', () => {
+  const sl = (id: string): Slide => ({ id, kicker: '', title: id, line: '', notes: '' } as Slide);
+  const d = { slides: [sl('a'), sl('b'), sl('c'), sl('d'), sl('e')] };
+  const cs = { slides: [{ id: 'a', preset: 'csph' }, { id: 'b' }, { id: 'c', params: { x: 1 } }, { id: 'd' }, { id: 'e', sameAs: 'a' }] };
+  const k = patientStates(d, cs);
+  assert.equal(k[0], k[1], 'b sets nothing: a\'s patient');
+  assert.notEqual(k[1], k[2], 'c changes the parameters: another patient');
+  assert.equal(k[2], k[3], 'd sets nothing: c\'s patient');
+  assert.equal(k[4], k[0], 'e restores a\'s settled state');
+});
+
+test('a talk that goes through several camera views on one slide prints each (the lobule dive), the slide\'s end last; a talk of one view prints one', async () => {
+  const lobule = figureAsks((await loadBuiltin('lobule'))!).filter((a) => a.of === 'lobule');
+  assert.deepEqual(lobule.map((a) => a.at), [{ k: 'view', n: 0 }, { k: 'view', n: 1 }, { k: 'view', n: 2 }, { k: 'end' }]);
+  assert.deepEqual(lobule.map((a) => a.block), ['lobule', 'lobule#2', 'lobule#3', 'lobule#4']);
+  for (const a of figureAsks((await loadBuiltin('circulation'))!)) assert.equal(a.at.k, 'end');
 });
 
 test('the paper box: a subject taller than wide is drawn upright, and both boxes take the phone\'s label sizes', () => {

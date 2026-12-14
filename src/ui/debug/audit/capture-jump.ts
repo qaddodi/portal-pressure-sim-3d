@@ -39,3 +39,23 @@ export async function stepToEnd(w: JumpWalker, k: number, max = 40): Promise<'en
   }
   return 'stuck';
 }
+
+/** What a walker that is to stop on a beat of a slide may also say: which beat of the stop the talk is on. */
+export interface BeatWalker extends JumpWalker {
+  beat(): number;
+}
+
+/**
+ * Moves within one stop to `beat` (0 its first card, then its own view, then its beats), a Next or a Back as a person presses them, each press waited for (Notes figures: a slide's other
+ * camera views). 'lost' says the talk left the stop (a press went past its ends); 'stuck' says the beat was not reached within `max` presses.
+ */
+export async function stepToBeat(w: BeatWalker, k: number, beat: number, max = 40): Promise<'there' | 'lost' | 'stuck'> {
+  for (let i = 0; i < max; i++) {
+    if (w.stop() !== k) return 'lost';
+    const b = w.beat();
+    if (b === beat) return 'there';
+    if (!w.move(b < beat ? 'next' : 'back')) return 'lost';
+    await w.still();
+  }
+  return 'stuck';
+}

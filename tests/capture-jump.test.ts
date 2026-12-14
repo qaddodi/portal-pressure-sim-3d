@@ -2,7 +2,7 @@
 // Root cause of the walk he saw: a random sample pressed Next through every slide of the talk before the picked one, and took every step of it, keeping the last. The jump is capture-jump.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { wantedStops, needsBackJump, stepToEnd, type JumpWalker } from '../src/ui/debug/audit/capture-jump.ts';
+import { wantedStops, needsBackJump, stepToEnd, stepToBeat, type JumpWalker, type BeatWalker } from '../src/ui/debug/audit/capture-jump.ts';
 
 /** A talk of stops with `steps[i]` presses within stop i (pages, beats, procedure steps); Next past the last leaves for the next stop, Back from a start lands on the last step of the stop before. */
 function talk(steps: number[], at = 0) {
@@ -71,4 +71,17 @@ test('the talk that cannot be left says so', async () => {
 test('a Back that does not return is reported, not trusted', async () => {
   const lost: JumpWalker = { stop: (() => { let n = 0; return () => (n++ < 2 ? 1 : 3); })(), move: () => true, still: async () => {} };
   assert.equal(await stepToEnd(lost, 1), 'lost');
+});
+
+test('a slide\'s other view: Next to its beat, Back from a later one, each press waited for; a press out of the stop is lost', async () => {
+  let stop = 3, beat = 0, waits = 0;
+  const w: BeatWalker = {
+    stop: () => stop, beat: () => beat, still: async () => { waits++; },
+    move: (m) => { beat += m === 'next' ? 1 : -1; if (beat > 3) { stop++; beat = 0; } if (beat < 0) { stop--; beat = 0; } return true; },
+  };
+  assert.equal(await stepToBeat(w, 3, 2), 'there');
+  assert.equal([beat, waits].join(), '2,2');
+  assert.equal(await stepToBeat(w, 3, 1), 'there');
+  assert.equal(beat, 1);
+  assert.equal(await stepToBeat(w, 3, 9), 'lost', 'past the stop\'s last beat');
 });

@@ -90,7 +90,7 @@ test('a talk drawn whole is kept; a walk that fails offers the notes without fig
   const mine = stage(), wm = walker();
   drawFigures(Promise.resolve({ ...d, id: 'my-script', mine: true } as Deck), { doc: mine.doc, walk: wm.walk, keep }, () => {});
   await tick();
-  for (let i = 0; i < asks.length; i++) wm.w.on!.took(i, '<svg></svg>');
+  for (let i = 0; i < figureAsks({ ...d, id: 'my-script' }).length; i++) wm.w.on!.took(i, '<svg></svg>');
   wm.w.end(); await tick();
   assert.equal(kept.has('my-script'), false, 'a script of your own can change, so it is never kept');
 

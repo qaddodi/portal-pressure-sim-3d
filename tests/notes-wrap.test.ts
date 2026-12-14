@@ -619,9 +619,11 @@ test('over every talk, a block whose figure was drawn prints it where the plate 
   let blocks = 0;
   const ids = [...new Set([...builtinDecks().map((x) => x.id), ...lazyDecks().map((x) => x.id)])];
   for (const id of ids) {
-    const d = (await loadBuiltin(id))!, asks = figureAsks(d);
+    const d = (await loadBuiltin(id))!, all = figureAsks(d);
+    // (a block's first figure: the others of its group print through the group's own layout)
+    const asks = all.filter((a) => a.block === a.of);
     if (!asks.length) continue;
-    const figures = new Map(asks.map((a) => [a.block, figureSvg({ ...FIG, wrap: { id: `${d.id}-${a.block}`, mask: 'data:image/png;base64,BB', rows } })]));
+    const figures = new Map(all.map((a) => [a.block, figureSvg({ ...FIG, wrap: { id: `${d.id}-${a.block}`, mask: 'data:image/png;base64,BB', rows } })]));
     const html = handoutHTML(d, [], '', undefined, figures);
     const found = html.match(/<div class="top">[^]*?<figure class="fig"><div class="fig-pic"><svg [^>]*data-wrap="[\d.,]+"/g) ?? [];
     assert.equal(found.length, asks.length, `${d.id}: every drawn figure sits in its block's top as a figure, a picture and its svg with the outline`);

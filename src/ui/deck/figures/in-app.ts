@@ -16,7 +16,7 @@ import { figureShot } from '../../../scene/figure-shot.ts';
 import { readLayers } from '../../capture/capture-dom.ts';
 import { readStyle } from '../../layout-snap.ts';
 import type { Item } from '../../shell/figure-image.ts';
-import type { Deck } from '../../../decks/schema.ts';
+import { caseOf, type Deck } from '../../../decks/schema.ts';
 import { LOOKS, type LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
 import { figureSvg, figureWords } from './svg.ts';
@@ -181,9 +181,18 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   const at = stopOf(a.slide);
   if (at < 0 || !live()) return null;
   const store = useUi.getState, stops = store().stops.length;
-  if (j.needsBackJump(store().pos.stop, at, stops)) store().go(stops - 1);
-  store().go(at);
-  await j.stepToEnd({ stop: () => store().pos.stop, move: (m) => store().move(m), still: async () => { await still(); } }, at);
+  // (a slide's second figure goes on from where its first left the talk; the first goes to the slide)
+  if (store().pos.stop !== at) {
+    if (j.needsBackJump(store().pos.stop, at, stops)) store().go(stops - 1);
+    store().go(at);
+  }
+  const walker = { stop: () => store().pos.stop, beat: () => store().pos.beat, move: (m: 'next' | 'back') => store().move(m), still: async () => { await still(); } };
+  if (a.at.k === 'view') {
+    // (one of the slide's camera views: its own, or the beat after it; a card in front of the slide, its case or question, is a beat of its own)
+    const s = store().stops[at];
+    const front = s?.kind === 'slide' && caseOf(s.slide) ? 1 : 0;
+    if (await j.stepToBeat(walker, at, front + a.at.n) !== 'there') return null;
+  } else await j.stepToEnd(walker, at);
   if (store().pos.stop !== at) store().go(at);
   const moving = await still();
   if (!live()) return null;
