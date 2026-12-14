@@ -20,14 +20,13 @@ import { CHECK_TITLE } from '../../decks/check.ts';
 import { caseOf } from '../../decks/schema.ts';
 import { slideFps, type Fp } from '../talk/slide-states.ts';
 import { plainText } from '../text/tokens.ts';
-import { TILE } from '../charts/tiles.generated.ts';
 import { download } from './download.ts';
 import { PAPER_VARS, PAPER_FONT } from './notes-wait.ts';
 import { sayOf } from '../../decks/say/index.ts';
 import { textbookDeck } from '../../decks/say/textbook.ts';
-import { readingName } from '../../decks/say/prose.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
+import { readoutsOf, readoutsHTML, chartText, READOUT_CSS } from './notes-readouts.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { GAP, MARGINS, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
 import { BODY_LINE_PT, CHART_SHARE, DC_BOX_PT, DC_PT, PLATE_GAP_MM } from './notes-wrap.ts';
@@ -285,13 +284,8 @@ ${paper('.full.paged')}
 .full.paged .plate-text > .aims { display: flow-root; margin-top: 4mm; }
 .full.paged .aims li { position: relative; margin: 0; padding-left: 7mm; }
 .full.paged .aims li::before { position: absolute; left: 0; top: -.4mm; font-family: Inter, system-ui, sans-serif; font-size: 15pt; line-height: 1; }
-/* the readings as stat rows: the name in small spaced capitals at the left, the value large at the right in Inter with its unit, a hairline between rows */
-.full.paged .screen .rd { display: block; margin-top: 4mm; border-top: .5pt solid var(--rule); } .full.paged .screen .rd:first-child { margin-top: 0; }
-.full.paged .rd .sep { display: none; }
-.full.paged .rd .st { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; padding: 2.2mm 0 2.4mm; border-bottom: .5pt solid var(--rule); }
-.full.paged .rd .sl { font-size: 5.8pt; line-height: 1.2; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
-.full.paged .rd .n { font-size: 14pt; line-height: 1; font-weight: 600; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
-.full.paged .rd small { font-size: 8.6pt; font-weight: 500; letter-spacing: 0; color: var(--ink-2); }
+/* the readings as aligned rows: the name in small spaced capitals at the left, the number large with its unit small after it, where it started at the right (notes-readouts.ts READOUT_CSS) */
+${READOUT_CSS}
 /* a question to the room: its Q at the left in the accent, in place of the label */
 .full.paged .ask { position: relative; padding-left: 5mm; }
 .full.paged .ask .lbl { display: none; }
@@ -404,29 +398,13 @@ type At = (id: string) => Fp | null;
  *  and a little room; never above 1. Paper ignores it (@media screen). */
 export const sheetFit = (screenW: number, box: Box): number => Math.min(1, (screenW - 2 * SIDE - FIT_ROOM) / ((box.w * 96) / 25.4));
 
-/** The readings a slide's tiles show, as they print them; the slide's key readings in bold. A reading the block's words already print (`{hvpg}` in its line, "5.6 kPa" in its
- *  case) is not printed again. */
-function tilesHTML(s: Slide, fp: Fp | null, said: ReadonlySet<string> = new Set(), printed = ''): string {
-  const keys = s.tiles?.keys ?? [];
-  if (!keys.length || !fp) return '';
-  const key = new Set(s.tiles?.key ?? []);
-  const rows = keys.filter((k) => TILE[k] && !said.has(k)).flatMap((k) => {
-    const v = reading(k, undefined, false, fp, () => null);
-    if (/\d/.test(v) && printed.includes(esc(v).replace(/\s/g, ' '))) return [];
-    // (on paper a stat row, as a journal sets its figures: the name small over the value large, its unit small after it; the words and the number are the card's, unchanged)
-    const val = esc(v).replace(/^([^\s]*\d[^\s]*) (.+)$/, '$1 <small>$2</small>'), name = `<span class="sl">${esc(readingName(TILE[k]!.t))}</span> `;
-    return [`<span class="st">${name}${key.has(k) ? `<b class="n">${val}</b>` : `<span class="n">${val}</span>`}</span>`];
-  });
-  return rows.length ? `<p class="rd">${rows.join('<span class="sep"> &nbsp;·&nbsp; </span>')}</p>` : '';
-}
-
 /** The readings a line prints at its own slide (`{hvpg}`, `{pv:0}`; not `{hvpg@other}`, another slide's). */
 const readingsIn = (line: string | undefined): string[] =>
   line ? parseLine(line).flatMap((p: Piece) => (p.t === 'value' && !p.at ? [p.key] : [])) : [];
 
 /** "On screen": the rest of what the room sees on the slide's cards, in their order (the case card, then each card's line but the first, which is the block's key line: keyHTML),
  *  with the readings of the moment that no line already prints. Each line prints once on the page (owner, 1 Dec 2026: "NO repetitions. At all.") */
-function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At): string {
+function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | null = null, others = ''): string {
   const rows: string[] = [];
   const c = caseOf(parts[0]!);
   if (c) rows.push(`<p class="case">${esc(plainText(c.text, fps[0] ?? null, fpAt))}${parts[0]!.caseQ ? ` ${esc(plainText(parts[0]!.caseQ, fps[0] ?? null, fpAt))}` : ''}</p>`);
@@ -439,7 +417,9 @@ function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At): string {
   // (a reading in an earlier card's words is that card's moment: only the last card's own words stand for the tiles, which are the last card's)
   const last = parts.at(-1)!, said = new Set([...readingsIn(last.line), ...readingsIn(last.caveat)]);
   const key = parts[0]!.line ? lineHTML(parts[0]!.line, fps[0] ?? null, fpAt) : '';
-  const t = tilesHTML(last, fps[parts.length - 1] ?? null, said, (key + rows.join('')).replace(/<[^>]+>/g, '').replace(/\s/g, ' '));
+  // (the readings the page already prints, in its words or on its chart with the unit, are not said again)
+  const printed = `${(key + rows.join('')).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')} ${others}`;
+  const t = readoutsHTML(readoutsOf(last, fps[parts.length - 1] ?? null, before, (id) => fpAt(id), said, printed));
   if (t) rows.push(t);
   return rows.length ? `<div class="screen">${rows.join('')}</div>` : '';
 }
@@ -584,7 +564,7 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
 ${key ? `<div class="line-say"><p>${key}</p></div>` : ''}
 ${o.same ? '' : figureHTML(b, figures, o.fig, o.again)}
-${screenHTML(b.parts, fpsOf, fpAt)}
+${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`)}
 ${pics.many ? '' : pics.html}
 </div>
 ${pics.many ? pics.html : ''}
