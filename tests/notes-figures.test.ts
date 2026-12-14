@@ -48,7 +48,8 @@ test('a talk prints a figure only on blocks the room sees one on, and each is ne
       const isEnd = (m: typeof mine[number]['at']): boolean => m.k === 'end' || (m.k === 'rest' && m.rest === 'end') || (m.k === 'step' && m.n === m.of - 1);
       const last = mine.at(-1)!.at;
       assert.ok(along ? last.k === 'slider' : isEnd(last), `${d.id}/${of}: the end prints last`);
-      assert.equal(mine.filter((a) => isEnd(a.at)).length, along ? 0 : 1, `${d.id}/${of}: the end once`);
+      // (a procedure slide that is also a compare row: the last step is the slide's own end, and each other button is pressed at the end)
+      assert.equal(mine.filter((a) => isEnd(a.at)).length, along ? 0 : 1 + (steps ? mine.filter((a) => a.button).length : 0), `${d.id}/${of}: the end once`);
       // (a slide cut into cards plays its procedure on one of them, which the steps are drawn at)
       if (!steps) assert.equal(mine.at(-1)!.slide, bs.find((x) => x.parts[0]!.id === of)!.parts.at(-1)!.id, `${d.id}/${of}: the end is the block's last card`);
     }

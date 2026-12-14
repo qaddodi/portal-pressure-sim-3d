@@ -7,7 +7,7 @@ import type { Deck } from '../src/decks/schema.ts';
 import { figureAsks, showsFigure } from '../src/ui/deck/figures/blocks.ts';
 import { blocksOf } from '../src/ui/deck/notes-model.ts';
 import { FIG_MAX, LABEL_MAX, figKey } from '../src/ui/deck/figures/group.ts';
-import { isLastStep, isStepFigure, stampStep, stepPlanOf, stepWords, stepsKey, takeStepMonitors } from '../src/ui/deck/figures/proc-steps.ts';
+import { isLastStep, isStepFigure, stampStep, stepPlanOf, sameMonitor, stepWords, stepsKey, takeStepMonitors } from '../src/ui/deck/figures/proc-steps.ts';
 import { itemFor } from '../src/ui/deck/figures/item-of.ts';
 import { picturesOf } from '../src/debug/snapshot/static/pictures.ts';
 import { NOT_TEXTBOOK } from '../src/decks/say/textbook.ts';
@@ -17,25 +17,30 @@ const IDS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map(
 const all = async (): Promise<Deck[]> => Promise.all(IDS.map(async (id) => (await loadBuiltin(id))!));
 
 test('every procedure slide that shows a figure prints one figure for each step, in the order the room plays them', async () => {
-  let slides = 0, figures = 0;
+  let slides = 0, figures = 0, withRow = 0;
   for (const d of await all()) {
     const asks = figureAsks(d);
     for (const b of blocksOf(d)) {
       const id = b.parts[0]!.id, at = [...b.parts].reverse().find((p) => showsFigure(p) && stepPlanOf(d, p.id)), plan = at ? stepPlanOf(d, at.id) : null, mine = asks.filter((a) => a.of === id);
-      const grouped = mine.some((a) => a.button || a.at.k === 'slider' || a.at.k === 'rest');
-      if (!plan || grouped) { assert.ok(!mine.some((a) => a.at.k === 'step') || !grouped, `${d.id}/${id}: no step group beside another group`); continue; }
+      const along = mine.some((a) => a.at.k === 'slider' || a.at.k === 'rest');
+      if (!plan || along) { assert.ok(!along || !mine.some((a) => a.at.k === 'step'), `${d.id}/${id}: no step group beside a slider or a time-lapse`); continue; }
       slides++;
-      assert.deepEqual(mine.map((a) => a.at), Array.from({ length: plan.steps }, (_, k) => ({ k: 'step', n: k, of: plan.steps })), `${d.id}/${id}: one figure for each step`);
-      assert.deepEqual(mine.map((a) => a.block), Array.from({ length: plan.steps }, (_, k) => figKey(id, k + 1)), `${d.id}/${id}: the keys of the group`);
-      assert.ok(plan.steps >= 2 && plan.steps <= FIG_MAX, `${d.id}/${id}: ${plan.steps} steps`);
-      assert.equal(mine.filter(isLastStep).length, 1, `${d.id}/${id}: one last step`);
-      assert.ok(isLastStep(mine.at(-1)!), `${d.id}/${id}: the last ask is the last step`);
-      assert.match(stampStep('<svg x="1">', mine.at(-1)!), /^<svg data-step="" data-own="" /, 'the last step is the block\'s own figure');
-      assert.equal(stampStep('<svg x="1">', mine[0]!), '<svg data-step="" x="1">');
-      figures += mine.length;
+      const steps = mine.filter((a) => a.at.k === 'step');
+      assert.deepEqual(steps.map((a) => a.at), Array.from({ length: plan.steps }, (_, k) => ({ k: 'step', n: k, of: plan.steps })), `${d.id}/${id}: one figure for each step`);
+      assert.deepEqual(mine.map((a) => a.block), mine.map((_, k) => figKey(id, k + 1)), `${d.id}/${id}: the keys of the group, in print order`);
+      assert.ok(plan.steps >= 2 && plan.steps <= FIG_MAX && mine.length <= FIG_MAX, `${d.id}/${id}: ${plan.steps} steps, ${mine.length} figures`);
+      assert.equal(steps.filter(isLastStep).length, 1, `${d.id}/${id}: one last step`);
+      assert.ok(steps.every((a, k) => a === mine[mine.indexOf(steps[0]!) + k]), `${d.id}/${id}: the steps stand together`);
+      // (a compare row's own button gives its place to the steps; its other buttons are pressed as before)
+      const others = mine.filter((a) => a.button);
+      if (others.length) { withRow++; assert.ok(others.every((a) => !a.button!.own), `${d.id}/${id}: the own button is the steps`); }
+      assert.match(stampStep('<svg x="1">', steps.at(-1)!), /^<svg data-step="" data-own="" /, 'the last step is the block\'s own figure');
+      assert.equal(stampStep('<svg x="1">', steps[0]!), '<svg data-step="" x="1">');
+      figures += steps.length;
     }
   }
-  assert.ok(slides >= 15 && figures >= 60, `${slides} procedure slides, ${figures} step figures over ${IDS.length} talks`);
+  assert.ok(slides >= 18 && figures >= 65, `${slides} procedure slides, ${figures} step figures over ${IDS.length} talks`);
+  assert.ok(withRow >= 3, `${withRow} procedure slides that are also a compare row (Albumin, Ascites, DIPS)`);
 });
 
 test('the words under a step are the card\'s own title, short and in the textbook\'s voice', async () => {
@@ -82,4 +87,14 @@ test('the monitors of a step group go under its panels, and the slide\'s one mon
   const c2 = new Map(drawn);
   assert.equal(takeStepMonitors(blocks, drawn, c2, () => [step(1), step(2)]).size, 0);
   assert.ok(c2.has('play'));
+});
+
+test('a monitor that reads as the step before\'s is printed once, under the first panel it applies to', () => {
+  const m = (id: string, body: string): string => `<svg viewBox="0 0 4 3"><defs><clipPath id="${id}"/></defs><g clip-path="url(#${id})">${body}</g></svg>`;
+  assert.ok(sameMonitor(m('p1k5', 'x'), m('p1k9', 'x')), 'the same picture under other ids');
+  assert.ok(!sameMonitor(m('p1k5', 'x'), m('p1k9', 'y')));
+  const step = (k: number): string => `<svg data-step="" data-panel="s${k}" viewBox="0 0 4 3"></svg>`;
+  const drawn = new Map([['play', ['<svg>x</svg>']], [stepsKey('play'), [m('a', 'x'), m('b', 'x'), m('c', 'x'), m('d', 'y')]]]);
+  const mons = takeStepMonitors([{ parts: [{ id: 'play' }] }], drawn, new Map(drawn), () => [step(1), step(2), step(3), step(4)]).get('play')!;
+  assert.deepEqual(mons.map((x) => (x ? 'm' : '')), ['m', '', '', 'm']);
 });
