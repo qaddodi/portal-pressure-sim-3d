@@ -447,6 +447,18 @@ export function inkGrid(px: Pixels, shown?: Float32Array, paper: readonly [numbe
   }
   return out;
 }
+/**
+ * An island drawing's whole body counts as ink for the names (owner, 14 Dec 2026: names to clear ground): the lobule's tissue between its vessels is not clear ground, only the paper round
+ * the hexagon is. `soft` is the island's own shape (islandSoft, `sw` x `sh` cells); every cell of the grid it covers is set. Returns a new grid.
+ */
+export function inkWithBody(grid: Uint8Array, w: number, h: number, soft: Float32Array, sw: number, sh: number): Uint8Array {
+  const out = Uint8Array.from(grid);
+  for (let y = 0; y < h; y++) {
+    const sy = Math.min(sh - 1, Math.floor(((y + 0.5) / h) * sh));
+    for (let x = 0; x < w; x++) if (soft[sy * sw + Math.min(sw - 1, Math.floor(((x + 0.5) / w) * sw))]! > 0.5) out[y * w + x] = 1;
+  }
+  return out;
+}
 /** The grid as the SVG keeps it: "w,h," then the cells as base64 bits (8 a byte, row by row). */
 export function inkAttr(grid: Uint8Array, w: number, h: number): string {
   const bytes = new Uint8Array(Math.ceil((w * h) / 8));

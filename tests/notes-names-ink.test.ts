@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GROW_MAX, REACH, edgeColumns, fadeInset, inkCost, linkLeaders, placeNames, stackOf, stackedAt, widenRows, type Ink, type NameBox, type Rect } from '../src/ui/deck/figures/grow.ts';
-import { columnNames, dropRepeats, evenNames, layNames, orphan } from '../src/ui/deck/figures/names-dom.ts';
+import { columnNames, dropRepeats, evenNames, layNames, orphan, zeroRise } from '../src/ui/deck/figures/names-dom.ts';
 import { FEATHER, GRID_W, SEAM, inkAttr, inkGrid } from '../src/ui/deck/figures/wrap.ts';
 
 const PIC = { w: 818, h: 792 }, UNIT = 70 / 818;   // a figure printed 70 mm wide: 13.6-unit names print near 3.3 pt and grow
@@ -227,6 +227,16 @@ test('a label with only the tail of a reading ("mmHg above healthy") names nothi
   assert.equal(orphan(asEl(el(d, 'g', { 'data-name': '0 0 40 15 12' }, word(0, 'healthy')))), true);
   assert.equal(orphan(asEl(el(d, 'g', { 'data-name': '0 0 120 15 12' }, word(0, 'Healthy'), word(60, 'vein')))), false);
   assert.equal(orphan(asEl(el(d, 'g', { 'data-name': '0 0 120 15 12' }, word(0, '13.1'), word(40, 'mmHg')))), false);
+});
+
+test('a name that reads no rise over healthy is left off; a real rise and an absolute 0.0 are kept', () => {
+  const d = new D();
+  const word = (x: number, t: string): E => { const e = el(d, 'text', { x, y: 20, 'font-size': 12 }); e.textContent = t; return e; };
+  const g = (...w: string[]): Element => asEl(el(d, 'g', { 'data-name': '0 0 200 15 12' }, ...w.map((t, i) => word(i * 40, t))));
+  assert.equal(zeroRise(g('Right atrium', '0.0', 'mmHg above healthy')), true);
+  assert.equal(zeroRise(g('Right atrium', '5.2', 'mmHg above healthy')), false);
+  assert.equal(zeroRise(g('IVC', '10.0', 'mmHg above healthy')), false);
+  assert.equal(zeroRise(g('Right atrium', '0.0', 'mmHg')), false);
 });
 
 test('the panels of a group name a structure once: a name with no reading that panel a carries is dropped from the later panels, with its dot and leader; readings stay', () => {

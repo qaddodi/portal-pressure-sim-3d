@@ -128,7 +128,8 @@ const meets = (a: Rect, b: Rect, pad: number): boolean => a.x < b.x + b.w + pad 
  * The nearest place for a box clear of ink and of `others`, within REACH of where it is: each spot is judged 20 times its cost (inkCost, plus 1 for each name it meets) and 0.4 more when
  * the cost is not nought, plus 0.004 a reference unit of the way moved; the lowest wins. `room(x, y)` puts a spot back inside where a name may stand. A box already clear stays where it is.
  */
-export function slideOff(b: Rect, o: { ink: Ink; sums: Float64Array; pic: { w: number; h: number }; others: readonly Rect[]; room: (x: number, y: number) => { x: number; y: number } }):
+export function slideOff(b: Rect, o: { ink: Ink; sums: Float64Array; pic: { w: number; h: number }; others: readonly Rect[]; room: (x: number, y: number) => { x: number; y: number };
+  /** a figure with no column to send its names to (a panel of a group): clear ground anywhere in the picture, with a leader back */ anywhere?: boolean }):
   { x: number; y: number; cost: number; far: boolean } {
   const s = o.pic.w, air = INK_AIR * s, pad = NAME_AIR * s;
   const cost = (x: number, y: number): number => {
@@ -153,6 +154,7 @@ export function slideOff(b: Rect, o: { ink: Ink; sums: Float64Array; pic: { w: n
   // (no clear ground within reach, as on a figure where a wide vein runs under every name beside it: the search goes FAR_REACH times as far, and a name that stands beyond REACH
   // keeps a leader to where it was (names-dom.ts layNames), as a journal's figure labels a crowded part from clear paper)
   if (best.cost > 0) search(FAR_REACH * REACH * s, 2 * STEP_X * s, 2 * STEP_Y * s);
+  if (best.cost > 0 && o.anywhere) search(Math.max(o.pic.w, o.pic.h), 3 * STEP_X * s, 3 * STEP_Y * s);
   const far = Math.max(Math.abs(best.x - b.x), Math.abs(best.y - b.y)) > REACH * s + 1e-9;
   return { x: best.x, y: best.y, cost: best.cost, far };
 }
@@ -180,7 +182,7 @@ export const fadeInset = (pic: { w: number; h: number }, seamCells: number, grid
  * one line finds no clear ground. `inset` keeps every name that far inside the picture (its faded edge); `right`/`left` as for growNames.
  */
 export function placeNames(names: readonly NameIn[], pic: { w: number; h: number }, unitMm: number, o: { right?: (y0: number, y1: number) => number;
-  left?: (y0: number, y1: number) => number; ink?: Ink | null; inset?: number } = {}): Laid[] {
+  left?: (y0: number, y1: number) => number; ink?: Ink | null; inset?: number; anywhere?: boolean } = {}): Laid[] {
   const right = o.right ?? ((): number => pic.w), left = o.left ?? ((): number => 0), inset = o.inset ?? 0;
   const g = growNames(names.map((n) => n.box), pic, unitMm, right, left, inset, !o.ink);
   if (!o.ink || !(unitMm > 0)) return g.map((x) => ({ ...x, two: false }));
@@ -193,11 +195,12 @@ export function placeNames(names: readonly NameIn[], pic: { w: number; h: number
   const grown = (b: NameBox, k: number, dx = 0, dy = 0): Rect => ({ x: b.x + b.w / 2 - (b.w * k) / 2 + dx, y: b.y + b.h / 2 - (b.h * k) / 2 + dy, w: b.w * k, h: b.h * k });
   const cur = names.map((n, i) => grown(n.box, g[i]!.k, g[i]!.dx, g[i]!.dy));
   // (two names that met on the screen are held as they were against each other, as growNames holds them)
-  const was = names.map((a, i) => names.map((b, j) => i !== j && meets(a.box, b.box, 0)));
+  // (a panel of a group, with clear ground anywhere, parts them instead)
+  const was = names.map((a, i) => names.map((b, j) => i !== j && !o.anywhere && meets(a.box, b.box, 0)));
   const out: Laid[] = g.map((x) => ({ ...x, two: false }));
   names.forEach((n, i) => {
     const k = g[i]!.k, others = cur.filter((_, j) => j !== i && !was[i]![j]);
-    const one = cur[i]!, base = { ink, sums, pic };
+    const one = cur[i]!, base = { ink, sums, pic, anywhere: o.anywhere };
     let box = n.box, at = slideOff(one, { ...base, others, room: room(one.w, one.h) }), two = false;
     if (n.two && at.cost > 0) {
       // (the harness's choice: each version at its own best spot judged on the ink alone, and the two lines kept only when they stand clearer)
@@ -250,7 +253,7 @@ export const FIT_SCALES = [1, 0.92, 0.85, 0.78] as const;
  * smaller (so a figure's names stay one size), and only when no size clears them all does the one that leaves the least ink under them stand. `scale` is the share of 8 pt chosen.
  */
 export function placeFit(names: readonly NameIn[], pic: { w: number; h: number }, unitMm: number,
-  o: { right?: (y0: number, y1: number) => number; left?: (y0: number, y1: number) => number; ink?: Ink | null; inset?: number } = {}): { laid: Laid[]; scale: number } {
+  o: { right?: (y0: number, y1: number) => number; left?: (y0: number, y1: number) => number; ink?: Ink | null; inset?: number; anywhere?: boolean } = {}): { laid: Laid[]; scale: number } {
   if (!o.ink || !(unitMm > 0)) return { laid: placeNames(names, pic, unitMm, o), scale: 1 };
   let best: { laid: Laid[]; scale: number; t: number } | null = null;
   for (const scale of FIT_SCALES) {
