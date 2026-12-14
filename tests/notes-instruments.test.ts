@@ -31,7 +31,7 @@ test('a frame\'s picture is one image under its shapes, its corners rounded, and
 test('an instrument caption says what is plotted, never a reading or an app word', () => {
   const heads: [string, string, string][] = [['hvpg', 'x', 'FHVP'], ['hvpg', 'x', 'WHVP'], ['hvpg', 'x', 'HVPG'], ['reading', 'PV 22.6 mmHg, HV 7.6 mmHg, EUS-PPG 15.0 mmHg.', 'EUS-PPG'],
     ['reading', 'IVC 7.1 mmHg, PV 22.8 mmHg, PPG 15.7 mmHg.', 'PPG'], ['reading', 'x', ''], ['fibroscan', 'Liver stiffness 12.4 kPa on Baveno VIII\'s rule of five: Suggests cACLD.', ''],
-    ['fibroscan', 'Spleen stiffness 40 kPa', '']];
+    ['fibroscan', 'Spleen stiffness 40 kPa', ''], ['fibroscan', 'Liver elastogram', 'map'], ['fibroscan', 'Spleen elastogram', 'map']];
   const seen = new Set<string>();
   for (const [kind, label, head] of heads) {
     const c = instrumentCaption(kind, label, head);
@@ -40,7 +40,7 @@ test('an instrument caption says what is plotted, never a reading or an app word
     assert.ok(!/\b(card|tile|button|slider|tap|slide|chart|monitor)\b/i.test(c), `${kind}/${head}: no app word: ${c}`);
     seen.add(c);
   }
-  assert.ok(seen.size >= 7, 'free, wedged, gradient, EUS, catheter, liver and spleen each read differently');
+  assert.ok(seen.size >= 9, 'free, wedged, gradient, EUS, catheter, liver and spleen (bar and map) each read differently');
   assert.equal(instrumentCaption('doppler', '', ''), '', 'the Doppler\'s own caption comes from its frame');
 });
 
