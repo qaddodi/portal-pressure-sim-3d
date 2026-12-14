@@ -150,16 +150,18 @@ const paper = (S: string): string => `
      the summary as a serif standfirst. The markup keeps its order (the notes' name, title, author, what the talk is); the grid sets them in the magazine's. */
   ${S} .cover { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; padding: 0; margin-bottom: 2mm; border: 0; }
   ${S} .cover-top, ${S} .cover-top > div { display: contents; }
-  ${S} .cover :is(.eyebrow, .by, .meta) { grid-row: 1; margin: 0; padding-bottom: ${GAPS.half}; border-bottom: .5pt solid var(--rule); font-size: ${TYPE.label}; line-height: 1.2; font-weight: 500;
+  ${S} .cover :is(.eyebrow, .meta) { grid-row: 1; margin: 0; padding-bottom: ${GAPS.half}; border-bottom: .5pt solid var(--rule); font-size: ${TYPE.label}; line-height: 1.2; font-weight: 500;
     letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
-  ${S} .cover .eyebrow { grid-column: 1; } ${S} .cover .by { grid-column: 2; } ${S} .cover .by::before { content: '\\00b7'; margin: 0 .5em; }
+  ${S} .cover .eyebrow { grid-column: 1 / 3; }
+  /* the byline under the title, as a journal sets it (his ask, 14 Dec: "Mohammad Almeqdadi, MD" under each title; his name no longer in the running head, so it prints once) */
+  ${S} .cover .by { grid-area: 3 / 1 / 4 / -1; margin: ${GAPS.half} 0 0; font-size: ${TYPE.note}; line-height: ${LEAD.note}; font-weight: 500; color: var(--ink); }
   ${S} .cover .meta { grid-column: 3; padding-left: 4mm; text-align: right; }
   ${S} .cover h1 { grid-area: 2 / 1 / 3 / -1; margin: 7.4mm 0 0 -.02em; font-size: 58pt; line-height: 1.04; letter-spacing: -.037em; }
   ${S} .cover.long h1 { font-size: 44pt; letter-spacing: -.032em; } ${S} .cover.longer h1 { font-size: 36pt; letter-spacing: -.028em; }
-  ${S} .sum { grid-area: 3 / 1 / 4 / -1; margin-top: ${GAPS.line}; max-width: 150mm; font-family: ${BODY.stack}; font-variation-settings: 'opsz' 12; font-size: ${TYPE.lede}; line-height: 17.4pt;
+  ${S} .sum { grid-area: 4 / 1 / 5 / -1; margin-top: ${GAPS.line}; max-width: 150mm; font-family: ${BODY.stack}; font-variation-settings: 'opsz' 12; font-size: ${TYPE.lede}; line-height: 17.4pt;
     color: var(--ink-2); text-wrap: balance; -webkit-hyphens: manual; hyphens: manual; }
-  ${S} .cover .rail { grid-area: 4 / 1 / 5 / -1; margin-top: 5mm; }
-  ${S} .plan { display: block; } ${S} .cover .plan { grid-area: 5 / 1 / 6 / -1; margin-top: 6mm; }
+  ${S} .cover .rail { grid-area: 5 / 1 / 6 / -1; margin-top: 5mm; }
+  ${S} .plan { display: block; } ${S} .cover .plan { grid-area: 6 / 1 / 7 / -1; margin-top: 6mm; }
   /* the iPhone print dialog's sheet: a smaller opening, so the first block starts on page 1 */
   ${S}.dialog .cover h1 { margin-top: 5mm; font-size: 40pt; } ${S}.dialog .cover.long h1 { font-size: 32pt; } ${S}.dialog .cover.longer h1 { font-size: 27pt; }
   ${S}.dialog .sum { margin-top: 3mm; font-size: 11.6pt; line-height: 15.2pt; }
@@ -953,9 +955,9 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
   figures = withoutFlatReadings(withoutBlankFigures(talk, figures));
   // (the notes read as a textbook: the talk's words that point at the app print in their textbook form, decks/say/textbook.ts; the slides and the Presenter view keep their own)
   const d = textbookDeck(talk);
-  // (the cover says what the lecture is, as a textbook's chapter opening would: its level and length, never the app's words for it, "Your script", "16 slides": owner 14 Dec 2026)
-  const kind = d.mine ? '' : d.level ? `${d.level[0]!.toUpperCase()}${d.level.slice(1)} lecture` : '';
-  const meta = [kind, d.minutes ? `about ${d.minutes} min` : ''].filter(Boolean).join(' · ');
+  // (the cover says what the lecture is, as a textbook's chapter opening would: its level, never the app's words for it, "Your script", "16 slides": owner 14 Dec 2026; never its length,
+  // his ask, 14 Dec pm: "ABOUT 9 MIN" goes)
+  const meta = d.mine ? '' : d.level ? `${d.level[0]!.toUpperCase()}${d.level.slice(1)} lecture` : '';
   const outline = outlineOf(d);
   // (the notes read the model through the same braces as the slide's words: {hvpg}, {asc}, {pv@clot}; P-20)
   const byId = new Map(d.slides.map((s, i) => [s.id, i]));
