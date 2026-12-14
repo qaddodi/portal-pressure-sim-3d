@@ -17,6 +17,7 @@ import { parseLine, type Piece } from '../text/line.ts';
 import { reading, lineText } from './line-text.ts';
 import { outlineOf, OBJECTIVES_HEAD } from '../../decks/outline.ts';
 import { sameQuestion } from './same-question.ts';
+import { freshReadout } from './notes-end.ts';
 import { CHECK_TITLE } from '../../decks/check.ts';
 import { caseOf } from '../../decks/schema.ts';
 import { slideFps, type Fp } from '../talk/slide-states.ts';
@@ -453,10 +454,14 @@ const readingsIn = (line: string | undefined): string[] =>
 
 /** "On screen": the rest of what the room sees on the slide's cards, in their order (the case card, then each card's line but the first, which is the block's key line: keyHTML),
  *  with the readings of the moment that no line already prints. Each line prints once on the page (owner, 1 Dec 2026: "NO repetitions. At all.") */
-function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | null = null, others = '', labels: readonly string[] = []): string {
+function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | null = null, others = '', labels: readonly string[] = [], asks: readonly [string, string][] = [], held: { last: string } | null = null): string {
   const rows: string[] = [];
   const c = caseOf(parts[0]!);
-  if (c) rows.push(`<p class="case">${esc(plainText(c.text, fps[0] ?? null, fpAt))}${parts[0]!.caseQ ? ` ${esc(plainText(parts[0]!.caseQ, fps[0] ?? null, fpAt))}` : ''}</p>`);
+  // (a question the notes answer, here under the slide or in the review at the end, is not printed as a lone line first: it was printed twice, and once without its answer)
+  const asked = (t: string): boolean => asks.some(([q]) => sameQuestion(q, plainText(t, fps[0] ?? null, fpAt)));
+  // (a question slide's prompt, when the block asks its own question with the answer, is that question in other words: the notes ask it once)
+  const shown = [c && !asked(c.text) && !(c.kicker !== 'Case' && asks.length) ? c.text : '', parts[0]!.caseQ && !asked(parts[0]!.caseQ) ? parts[0]!.caseQ : ''].filter(Boolean);
+  if (shown.length) rows.push(`<p class="case">${shown.map((t) => esc(plainText(t, fps[0] ?? null, fpAt))).join(' ')}</p>`);
   // (a slide cut into cards can carry the same line on each: it prints once)
   parts.forEach((s, i) => {
     if (s.line && i > 0 && !parts.slice(0, i).some((p) => p.line === s.line)) rows.push(`<p>${lineHTML(s.line, fps[i] ?? null, fpAt)}</p>`);
@@ -469,7 +474,9 @@ function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | n
   // (the readings the page already prints, in its words or on its chart with the unit, are not said again)
   const printed = `${(key + rows.join('')).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')} ${others}`;
   const t = readoutsHTML(readoutsOf(last, fps[parts.length - 1] ?? null, before, (id) => fpAt(id), said, printed, labels));
-  if (t) rows.push(t);
+  // (the same readings as the block before printed, the model not having moved between two slides: they print once, with the first)
+  const strip = held ? freshReadout(held, t) : t;
+  if (strip) rows.push(strip);
   // (the test cards' laboratory readings, ruled as a textbook's lab table: notes-labs.ts)
   const labs = labsHTML(last, fps[parts.length - 1] ?? null, said, (key + rows.join('')).replace(/<[^>]+>/g, '').replace(/\s/g, ' '));
   if (labs) rows.push(labs);
@@ -692,6 +699,8 @@ interface BlockMarks {
   again?: boolean;
   /** the block's figure is one the notes printed before, the same view with the same names and numbers (a talk that stays on one patient for several slides): printed once */
   same?: boolean;
+  /** the readings the block before printed, shared by every block: a block whose readings read the same does not print them again */
+  held?: { last: string };
 }
 
 /** One slide of the notes (docs/approved/notes-pdf-layout.md): the small line (its part of the talk), the title with the slide's number in it, the slide's key line, what is on the
@@ -709,7 +718,7 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
 ${key ? `<div class="line-say"><p>${key}</p></div>` : ''}
 ${o.same ? '' : figureHTML(b, figures, o.fig, o.again)}
-${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, [...labelsOf(pics.html), ...(o.same ? [] : labelsOf(figureSvgOf(b, figures) ?? ''))])}
+${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, [...labelsOf(pics.html), ...(o.same ? [] : labelsOf(figureSvgOf(b, figures) ?? ''))], b.asks, o.held ?? null)}
 ${pics.many ? '' : pics.html}
 </div>
 ${pics.many ? pics.html : ''}
@@ -767,7 +776,7 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
   let figN = 0;
   const leadAt = blocks.findIndex((b) => b.background.map(forLearner).some(Boolean));
   // (the kicker only where the part changes; a figure's view (the view, its camera, lobule framing and lens) said once as a hero)
-  const views = new Set<string>();
+  const views = new Set<string>(), held = { last: '' };
   let prevKick = '';
   const marks: BlockMarks[] = blocks.map((b, i) => {
     const svg = figureSvgOf(b, figures), sc = b.parts.at(-1)!.scene;
@@ -781,7 +790,7 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
     const fig = svg && !same ? ++figN : 0;
     const kick = b.kicker && b.kicker !== prevKick ? b.kicker : '';
     prevKick = b.kicker || prevKick;
-    return { fig, chart: picturesHTML(b.parts, charts).named ? ++figN : 0, lead: i === leadAt, kick, again, same };
+    return { fig, chart: picturesHTML(b.parts, charts).named ? ++figN : 0, lead: i === leadAt, kick, again, same, held };
   });
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(d.title)} · ${LEARNER.name.toLowerCase()}</title><style>${fontFaces(fonts)}${CSS}</style></head><body><main>
