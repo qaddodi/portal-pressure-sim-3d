@@ -202,7 +202,10 @@ function unitsOf(full: HTMLElement): { band: HTMLElement | null; units: Unit[]; 
         // what is left of a column waits for the next column's head while the words after it fill this one, as a journal places figures: notes critique 13 Dec, rec 1c)
         if (c.matches('div.top')) {
           const kids = [...c.children] as HTMLElement[], head = kids.findIndex((k) => k.matches('figure.fig') || k.matches('div.screen') || k.matches('figure.pic'));
-          const groups = head <= 0 ? [kids] : [kids.slice(0, head), ...kids.slice(head).map((k) => [k])];
+          // (the heading keeps the first thing it heads (the figure, the case or the chart) in its unit: a title and key line were their own unit, so they stood at a column's foot with what
+          // they head opening the next column or the next page (Sites 4 and 5, 14 Dec: "Schistosomiasis" at a page's foot, its patient overleaf). The unit breaks only where split allows,
+          // never leaving the heading bare)
+          const groups = head <= 0 ? [kids] : [kids.slice(0, head + 1), ...kids.slice(head + 1).map((k) => [k])];
           groups.forEach((g, i) => {
             const shell = c.cloneNode(false) as HTMLElement;
             if (i > 0) shell.classList.add('cont');
@@ -884,6 +887,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       || kidsOf(tail).every(headish));
   };
 
+  /** The block a unit is a piece of (its section), or the unit itself when it is no block's (the cover, the questions after the talk). */
+  const blockOf = (u: Unit): HTMLElement => u.story?.sec ?? u.from ?? u.el;
   /** Lays one sheet from `q` (the units still to place, in order) with version `t`: what is left for the next sheet, and the marks the sheet is judged by. */
   const laySheet = (q: readonly Unit[], t: Try, close = false): { rest: Unit[]; marks: SheetMarks } => {
     laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false;
@@ -902,6 +907,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         if (!queue.length) break;
       }
       const u = queue[0]!;
+      // (nothing of another block prints ahead of a group's picture that waits for the next sheet: the next section's heading and words printed before the figure of the section above it
+      // (Sites 8 and 9, 14 Dec: "Where does the pressure fall?" on page 6, the right-heart-failure figure and its profile at the head of page 7). The sheet ends; the picture opens the next)
+      if (floated.length && blockOf(u) !== blockOf(floated[0]!)) break;
       // (nothing that carries a figure prints ahead of a group's picture that waits for the next sheet: figures are numbered in print order, so it took the waiting one's number and
       // printed a page before it (hvpg on iPhone, Figs. 10 and 11 swapped, outside audit 14 Dec item 4). A picture alone waits behind it; a block's plate or a figure with words ends the sheet)
       if (floated.length && (u.story || u.band || carriesFig(u.el))) {

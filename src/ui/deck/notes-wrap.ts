@@ -342,13 +342,32 @@ export function plateEls(s: Story, g: Plate, side: 'l' | 'r' = 'l'): { plate: HT
 export const sentencesOf = (text: string): string[] => text.split(/(?<=[.?!])\s+(?=[A-Z(“"])/);
 
 /**
- * Fills the words' box of a plate with what fits beside the figure: the background paragraph by paragraph and then sentence by sentence, then whole questions, then what is on screen,
- * the chart and the sources (each whole), while `over()` (the body grown past the figure's height) stays false (`drop` takes a tried piece off again: notes-pages.ts owns the one place
- * a laid node is taken off). Returns what is left for the columns, in order: the rest of the background (its first piece `cont` when a paragraph was broken), the questions left, then
- * what is left of `after`.
+ * Fills the words' box of a plate with what fits beside the figure: what is on screen (the case, the readings: each whole), then the background paragraph by paragraph and then sentence by
+ * sentence, then whole questions, then the chart and the sources (each whole), while `over()` (the body grown past the figure's height) stays false (`drop` takes a tried piece off again:
+ * notes-pages.ts owns the one place a laid node is taken off). Returns what is left for the columns, in that order: what is on screen left, the rest of the background (its first piece `cont`
+ * when a paragraph was broken), the questions left, then the chart and the sources left.
  */
 export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e: HTMLElement) => void): HTMLElement[] {
   const rest: HTMLElement[] = [];
+  let full = false;
+  // (whole pieces in order, each only whole and only while it fits: the words' box is never left half empty beside the figure while the block goes on under it, and nothing is put out of
+  // its order; a chart that does not fit at the measure beside the figure is tried at its narrowest, four fifths of a column (handout.ts), so it is shorter: the samples' chart beside its figure)
+  const whole = (es: HTMLElement[]): number => {
+    let k = 0;
+    for (; k < es.length && !full; k++) {
+      const q = copy(es[k]!);
+      text.append(q);
+      if (over() && has(q, 'pic')) q.style.setProperty('width', `calc(var(--col) * ${CHART_SHARE})`);
+      if (over()) { drop(q); full = true; break; }
+    }
+    return k;
+  };
+  // (what the slide shows in words, the case and its readings, opens the words beside the figure, under the key line, as it does in the columns (notes-pdf-layout.md: title, key line, what is on
+  // the slide, then the background and the questions). Put after them, the case printed under the block's question, its answer before the patient it is about (Sites 3, 14 Dec).
+  // The opening block keeps its initial on the article's first words: its case follows its background, still before any question)
+  const screens = s.after.filter((e) => has(e, 'screen')), others = s.after.filter((e) => !has(e, 'screen'));
+  const onScreen = (): number => { const k = whole(screens); rest.push(...screens.slice(k).map(copy)); return k; };
+  if (!s.lead) onScreen();
   const say = s.say ? (s.say.cloneNode(false) as HTMLElement) : make(s.sec, 'div', 'say');
   text.append(say);
   // (the first paragraph keeps its drop cap when it opens the notes' words, a head of it too; the rest of it, going on, has none)
@@ -365,12 +384,12 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
     else { body.removeAttribute('data-dc'); body.style.removeProperty('--dc-x'); }
   };
   if (letter && sps.length) initial(true);
-  let i = 0, full = false;
+  let i = 0;
   for (; i < s.paras.length && !full; i++) {
-    const lead = s.lead && i === 0, whole = p(s.paras[i]!, lead);
-    say.append(whole);
+    const lead = s.lead && i === 0, para = p(s.paras[i]!, lead);
+    say.append(para);
     if (!over()) continue;
-    drop(whole);
+    drop(para);
     // (the longest run of the paragraph's sentences that fits beside the figure stays; the rest starts the columns)
     const said = sentencesOf(s.paras[i]!);
     let lo = 0, hi = said.length - 1;
@@ -383,26 +402,15 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
     if (lo > 0) { say.append(p(said.slice(0, lo).join(' '), lead)); rest.push(paraEl(s, said.slice(lo).join(' '), true)); } else rest.push(paraEl(s, s.paras[i]!, false, lead));
     full = true;
   }
-  for (; i < s.paras.length; i++) rest.push(paraEl(s, s.paras[i]!));
+  for (; i < s.paras.length; i++) rest.push(paraEl(s, s.paras[i]!, false, s.lead && i === 0));
   // (no part of the opening paragraph stayed beside the figure: no initial in the plate; the paragraph keeps its drop cap in the columns)
   if (letter && !([...say.children] as HTMLElement[]).some((k) => k.classList.contains('lead'))) initial(false);
   if (!say.children.length) drop(say);
-  // (then whole questions, and then what is on screen, the chart and the sources, in order, each only whole and only while it fits: the words' box is never left half empty beside the
-  // figure while the block goes on under it, and nothing is put out of its order)
-  const whole = (es: HTMLElement[]): number => {
-    let k = 0;
-    for (; k < es.length && !full; k++) {
-      const q = copy(es[k]!);
-      text.append(q);
-      // (a chart that does not fit at the measure beside the figure is tried at its narrowest, four fifths of a column (handout.ts), so it is shorter: the samples' chart beside its figure)
-      if (over() && has(q, 'pic')) q.style.setProperty('width', `calc(var(--col) * ${CHART_SHARE})`);
-      if (over()) { drop(q); full = true; break; }
-    }
-    return k;
-  };
+  if (s.lead) onScreen();
+  // (then whole questions, and then the chart and the sources, in order)
   const a = whole(s.asks);
   rest.push(...s.asks.slice(a).map(copy));
-  const b = full ? 0 : whole(s.after);
-  rest.push(...s.after.slice(b).map(copy));
+  const b = full ? 0 : whole(others);
+  rest.push(...others.slice(b).map(copy));
   return rest;
 }

@@ -14,12 +14,13 @@ test('a chart of the same name that the next slide of a block draws again prints
   const [a, b] = block.parts.map((p) => p.id) as [string, string];
   const charts = new Map<string, string[]>([
     [a, [svg('Ascites and varix over 1460 days: ascites 0.0 L to 3.1 L'), svg('Other chart: 1 to 2')]],
-    [b, [svg('Ascites and varix over 1460 days: ascites 3.1 L to 3.1 L'), svg('Other chart: 1 to 2', ' data-name="Second case"')]],
+    [b, [svg('Ascites and varix over 1460 days: ascites 3.1 L to 3.1 L'), svg('Other chart: 3 to 4', ' data-name="Second case"')]],
   ]);
   const html = handoutHTML(d, [], '', charts);
   assert.equal(count(html, 'aria-label="Ascites and varix over 1460 days'), 1, 'the course prints once');
   assert.ok(html.includes('0.0 L to 3.1 L'), 'the first part\'s copy is the one that prints');
-  assert.equal(count(html, 'aria-label="Other chart: 1 to 2"'), 2, 'a chart of another name prints, and its copy for another case prints too');
+  assert.equal(count(html, 'aria-label="Other chart: 1 to 2"'), 1, 'a chart of another name prints');
+  assert.equal(count(html, 'aria-label="Other chart: 3 to 4"'), 1, 'and the same chart for another case, with its own numbers, prints too');
   assert.equal(count(html, 'data-name="Second case"'), 1, 'the case is named');
 });
 
@@ -49,4 +50,20 @@ test('a trial\'s own table prints once when a comparison with another trial prin
   assert.equal(count(html, 'aria-label="PREDESCI trial:'), 0, 'the single table is left out');
   assert.equal(count(html, 'aria-label="SAAG trial:'), 1, 'a trial that is in no comparison still prints');
   assert.equal(count(html, 'side by side'), 1, 'the comparison prints');
+});
+
+test('a chart that says the numbers of one printed before prints once, whatever case it is named for: the six patients compared again (Sites 10, 14 Dec)', async () => {
+  const d = (await loadBuiltin('sites'))!;
+  const ids = d.slides.map((s) => s.id);
+  const pvt = 'Pressure from gut to heart: Intestine 24, Portal vein 21, Hepatic vein 7, RA 5 mmHg. HVPG 2.0, PPG 14.3.';
+  const cirr = 'Pressure from gut to heart: Intestine 29, Portal vein 25, Hepatic vein 8, RA 6 mmHg. HVPG 16.6, PPG 17.5.';
+  const other = 'Pressure from gut to heart: Intestine 30, Portal vein 28, Hepatic vein 9, RA 6 mmHg. HVPG 18.0, PPG 19.0.';
+  const charts = new Map<string, string[]>([
+    [ids[2]!, [svg(pvt)]], [ids[4]!, [svg(cirr)]],
+    [ids.at(-3)!, [svg(pvt, ' data-name="Portal vein thrombosis"'), svg(cirr, ' data-name="Cirrhosis"'), svg(other, ' data-name="Another patient"')]],
+  ]);
+  const html = handoutHTML(d, [], '', charts);
+  assert.equal(count(html, 'Intestine 24, Portal vein 21'), 1, 'the profile of portal vein thrombosis prints once, in its own section');
+  assert.equal(count(html, 'Intestine 29, Portal vein 25'), 1, 'and the cirrhosis profile');
+  assert.equal(count(html, 'Intestine 30, Portal vein 28'), 1, 'a patient not printed before still prints in the comparison');
 });

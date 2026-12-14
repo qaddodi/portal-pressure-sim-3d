@@ -519,15 +519,19 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['The hepatitis C patients are the deck’s own slides.', 'The hepatitis C patients are the ones above.'],
   ['The MASLD and alcohol patients have one year in the deck;', 'The MASLD and alcohol patients have one year above;'],
   // Sites and causes
+  // (on paper nothing lights: the numbers stand on the figure at once)
+  ['The numbers light in turn along the route, through both lobes;', 'The numbers follow the route, through both lobes;'],
   ['The profile in the data card runs from the splanchnic veins to the right atrium:', 'The pressure profile runs from the splanchnic veins to the right atrium:'],
-  ['On the pressure drop view, the thrombosed veins stand out.', 'Colored by pressure drop, the thrombosed veins stand out.'],
-  ['Tap Normal heart and the whole profile returns to the dashed healthy line.', 'With a normal heart, the whole profile returns to the dashed healthy line.'],
+  // (the notes print this slide's figure colored by congestion, so a sentence about the pressure-drop coloring described a figure the reader cannot see (Sites 7, 14 Dec))
+  ['On the pressure drop view, the thrombosed veins stand out.', ''],
+  ['Tap Normal heart and the whole profile returns to the dashed healthy line.', 'With a normal heart, the whole profile lies on the dashed healthy line.'],
   ['Tap a patient to see the pressure from gut to heart.', ''],
   ['Read each ladder from gut to heart: the biggest drop marks the resistance.', 'Read each profile from gut to heart: the biggest drop marks the resistance.'],
-  ['Read each ladder from left to right.', 'Read each profile from left to right.'],
+  // (the key line above says it: "Read each profile from gut to heart")
+  ['Read each ladder from left to right. ', ''],
   [
     'The “Where is the resistance?” talk gives six unnamed patients to place on these same sites, as practice after this one.',
-    '“Where is the resistance?” gives six unnamed patients to place on these same sites, as practice.',
+    'Six unnamed patients to place on these same sites, as practice, are in “Where is the resistance?”.',
   ],
   // Portal pressure as a circuit
   ['The same meal in cirrhosis follows two slides later.', 'The same meal in cirrhosis follows two sections later.'],
@@ -576,6 +580,8 @@ export const NOT_TEXTBOOK: readonly RegExp[] = [
   /\b(?:cards?|tiles?|buttons?|sliders?|tap|drag(?:ging)?|press(?:ed|es)?|click(?:ing)?|toggle|talks?|decks?|deck['’]s|slides?|charts?|ladders?|lit|the room|on screen|in this case)\b/i,
   /\b(?:origin|flow|first-pass|pressure drop|endoscopic|side|circuit) view\b/i,
   /\b(?:the app|app's|lens|lenses)\b/,
+  // (what the screen does over time: a printed figure has every number at once (Sites 1, 14 Dec: "The numbers light in turn along the route"))
+  /\b(?:lights?|lighting) (?:up|in turn)\b/i,
 ];
 
 /** The general pass, after TEXTBOOK, for words no pair covers (a script of your own, a talk's new words): a sentence that only tells the speaker what to press, drag or ask goes, and the

@@ -98,3 +98,31 @@ test('every question the notes print is printed once: no question under a slide 
   }
   assert.deepEqual(bad, [], 'a question asked under its slide is left out of the review (handout.ts checks, later)');
 });
+
+// (a stand-in sheet: its height grows with the review's scale --e and air --g; `fixed` is what it holds besides the review)
+const fakeSheet = (fixed: number, review: number, room = 1000) => {
+  const vars: Record<string, string> = {};
+  const col = { className: 'col', children: [] as unknown[], get scrollHeight() { return 0; }, clientHeight: room, style: { cssText: '' } };
+  const check = { className: 'check', children: [] as unknown[] };
+  const region = { className: 'cols', children: [col, check], style: { cssText: '' }, get scrollHeight() { return 0; }, clientHeight: room };
+  const sheet = {
+    className: 'sheet', children: [region], getAttribute: () => null, clientHeight: room,
+    style: { setProperty: (k: string, v: string) => { vars[k] = v; }, removeProperty: (k: string) => { delete vars[k]; } },
+    get scrollHeight() { return fixed + review * Number(vars['--e'] ?? 1) * (1 + 0.1 * (Number(vars['--g'] ?? 1) - 1)); },
+    vars,
+  };
+  return sheet;
+};
+
+test('the chapter review is one size on every sheet it runs over, and its air opens only when it stands on one sheet alone (Sites 9 and 10, 14 Dec: two type sizes in one list)', async () => {
+  const { fitEnd } = await import('../src/ui/deck/notes-end.ts');
+  const a = fakeSheet(700, 250), b = fakeSheet(0, 400);
+  fitEnd({ children: [a, b] } as unknown as HTMLElement);
+  assert.equal(a.vars['--e'], b.vars['--e'], 'one scale for the whole review');
+  assert.ok(Number(a.vars['--e']) <= 1.2, 'the scale the fuller sheet takes');
+  assert.equal(b.vars['--g'], undefined, 'no extra air on the last sheet alone');
+  const one = fakeSheet(0, 400);
+  fitEnd({ children: [one] } as unknown as HTMLElement);
+  assert.equal(one.vars['--e'], String(END_SCALES[0]));
+  assert.ok(Number(one.vars['--g']) <= 1.5, 'air at most half as much again');
+});

@@ -35,5 +35,11 @@
   "why": "Finds three menu cards that print no chart (choose-treatment/menu, encephalopathy/menu, tips-complete/cost); red at the integration branch tip on 14 Dec with my notes change not applied (checked at origin tip), not traced.",
   "since": "2026-12-14",
   "expires": "2026-12-21"
+ },
+ "tests/notes-no-repeats.test.ts": {
+  "owner": "Fix the Sites lecture notes PDF (thread)",
+  "why": "The albumin talk's background says post-paracentesis circulatory dysfunction twice (63% the same words, 'Without it, splanchnic vasodilation…' and 'the risk … may rise above 8 L'); red at the integration branch tip on 14 Dec with this thread's change stashed (checked). A clinical wording, left for his word rather than reworded here.",
+  "since": "2026-12-14",
+  "expires": "2026-12-21"
  }
 }

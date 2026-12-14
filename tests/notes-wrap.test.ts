@@ -183,19 +183,20 @@ test('a block with a wrap figure is a story: its plate has the title and key lin
   assert.deepEqual(kinds.slice(sp), [], 'nothing beside the figure until the words are filled');
 });
 
-test('the words beside the figure are filled sentence by sentence while they fit, then whole questions, the case, the chart; the rest goes on in order, the broken paragraph first and marked as going on', () => {
+test('the words beside the figure open with the case, then are filled sentence by sentence while they fit, then whole questions, the chart; the rest goes on in order, the broken paragraph first and marked as going on (the case never under the question: Sites 3, 14 Dec)', () => {
   const d = new Doc(), s = storyOf(asEl(block(d, { fig: {}, say: 9 })))!;
   const text = asEl(el(d, 'div', 'plate-text'));
   // (room for the key line and four sentences)
   const sentencesIn = (e: El): number => all(e).filter((x) => x.tagName === 'p').reduce((a, p) => a + (p.text ? p.text.split(/(?<=[.?!])\s+/).length : 0), 0);
   const rest = fill(s, text, () => sentencesIn(text as unknown as El) > 4, dropEl) as unknown as El[];
   assert.equal(sentencesIn(text as unknown as El), 4, 'four sentences beside the figure');
-  assert.deepEqual(rest.map((e) => e.className), ['say cont', 'ask', 'screen', 'pic', 'src']);
+  assert.deepEqual(rest.map((e) => e.className), ['say cont', 'ask', 'pic', 'src']);
+  assert.equal((text as unknown as El).children.filter((e) => !e.classList.contains('plate-sp'))[0]!.className, 'screen', 'the case opens the words beside the figure');
   assert.equal(sentencesIn(rest[0]!), 5, 'and the other five under it');
   const roomy = asEl(el(d, 'div', 'plate-text'));
   const all9 = fill(s, roomy, () => false, dropEl) as unknown as El[];
   assert.deepEqual(all9, [], 'with room, the whole block stands beside the figure');
-  assert.deepEqual((roomy as unknown as El).children.map((e) => e.className.split(' ')[0]), ['say', 'ask', 'screen', 'pic', 'src'], 'in its order');
+  assert.deepEqual((roomy as unknown as El).children.map((e) => e.className.split(' ')[0]), ['screen', 'say', 'ask', 'pic', 'src'], 'in its order');
   // (room for the background, the question and the case, not the chart: the chart and the sources after it go on under the plate, never the sources before the chart)
   const some = asEl(el(d, 'div', 'plate-text'));
   const left = fill(s, some, () => all(some as unknown as El).some((e) => e.classList.contains('pic')), dropEl) as unknown as El[];
@@ -606,10 +607,12 @@ test('charts are figures of the article: numbered in one sequence with the figur
   assert.deepEqual(every, every.map((_, k) => k + 1), 'one sequence, in the order they print');
   assert.match(html, /<div class="pic-last"><svg data-k="2-5"><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> Six patients\.<\/span><\/p><\/div><\/figure>/,
     'the number goes with the last of many pictures');
-  assert.match(html, /<svg data-k="0"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> Hepatic inflow, now\.<\/span><\/p><\/figure>/, 'and under a single chart');
+  assert.match(html, /<svg data-k="0"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> Hepatic inflow\.<\/span><\/p><\/figure>/, 'and under a single chart (a head ending ", now" is the screen\'s moment: the caption leaves it, handout.ts chartName)');
   assert.match(html, /<svg data-k="4"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> Pressure from gut to heart\.<\/span><\/p>/, 'the caption names the chart, from its own sentence');
   // (a chart whose sentence has a number in its head, or no sentence, takes no number at all: a caption is never "Fig. 8." alone, critique rec 5)
-  assert.match(html, /<svg data-k="5"[^>]*><\/svg><\/figure>/, 'never a number alone: a chart with no name of its own takes no caption');
+  assert.match(html, /<svg data-k="1"[^>]*><\/svg><\/figure>/, 'never a number alone: a chart with no name of its own takes no caption');
+  // (a label with no colon names itself by its first clause, the charts thread's chartName, 14 Dec)
+  assert.match(html, /<svg data-k="5"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> Across the lobule\.<\/span>/);
   assert.doesNotMatch(html, /<b class="fk-no">Fig\. \d+<\/b><\/p>/, 'no caption is the number alone');
 });
 

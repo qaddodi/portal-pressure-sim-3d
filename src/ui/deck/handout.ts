@@ -599,13 +599,28 @@ export function supersededCharts(ordered: readonly string[]): Set<string> {
   return gone;
 }
 
+/** What a chart says with its numbers, whatever case it is named for and whatever size it is drawn at: its head and every clause of its sentence ("Pressure from gut to heart",
+ *  "Intestine 24", "HVPG 2.0"…); '' when it says no number. Two charts that say the same are one chart told twice: a comparison of six patients drew again, as six named panels, the profile each
+ *  patient's own section had printed (Sites 10, 14 Dec: Figs. 5, 7, 9, 11, 13 and 15 printed again as Fig. 16). The first prints, beside its own section's words. */
+export function sameNumbers(svg: string): string {
+  const c = claimsOf(svg), says = [...c.says].sort();
+  return says.length && /\d/.test(says.join(' ')) ? `${c.head}|${says.join('|')}` : '';
+}
+
 /** Each chart picture once in the notes: a picture an earlier block already printed is left out of the later ones (run7 proof, 13 Dec: Circulation printed the same gut-to-heart
- *  ladder as Fig. 4 and Fig. 6, a page apart; his "NO repetitions. At all."), and a chart a later one says in full is left out (supersededCharts). */
+ *  ladder as Fig. 4 and Fig. 6, a page apart; his "NO repetitions. At all."), a chart that says the numbers of one printed before is left out under any name (sameNumbers),
+ *  and a chart a later one says in full is left out (supersededCharts). */
 function onceEach(blocks: readonly NoteBlock[], charts: ReadonlyMap<string, readonly string[]>): Map<string, string[]> {
   const parts = blocks.flatMap((b) => b.parts), gone = supersededCharts(parts.flatMap((s) => charts.get(s.id) ?? []));
-  const seen = new Set<string>(), out = new Map<string, string[]>();
+  const seen = new Set<string>(), said = new Set<string>(), out = new Map<string, string[]>();
   for (const s of parts) {
-    const fresh = (charts.get(s.id) ?? []).filter((svg) => { const k = samePicture(svg); if (gone.has(svg) || seen.has(k)) return false; seen.add(k); return true; });
+    const fresh = (charts.get(s.id) ?? []).filter((svg) => {
+      const k = samePicture(svg), n = sameNumbers(svg);
+      if (gone.has(svg) || seen.has(k) || (n && said.has(n))) return false;
+      seen.add(k);
+      if (n) said.add(n);
+      return true;
+    });
     if (fresh.length) out.set(s.id, fresh);
   }
   return out;
