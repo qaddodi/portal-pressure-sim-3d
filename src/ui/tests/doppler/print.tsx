@@ -6,13 +6,16 @@ import type { Frame, Shape } from '../../charts/scene.ts';
 import type { Palette } from '../../charts/palette.ts';
 import type { Rgba } from '../../charts/colour.ts';
 import { SampleFeed } from '../feed.ts';
-import { DopplerModel, dopModeOf, dopplerChartName } from './model.ts';
-import { PAD_L, PAD_R } from './copied/doppler-tables.copied.js';
+import { DopplerModel, dopModeOf, dopplerChartName, type DopMode } from './model.ts';
+import { PAD_L, PAD_R, EI } from './copied/doppler-tables.copied.js';
+import { EDGES } from '../../../engine/hales/portal/topology.js';
+import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 import { samplesOf, type DopNote } from '../../charts/baked/notes.ts';
+import { makeSpectrum, spectrumOf, PRINT_DPR } from './print-gl.ts';
 
 /** The picture's height at the notes' chart width (the card's 1.6 to 1 box), and the room over the trace the card gives its words (2D --dop-ov: the strip). */
 const BOX_H = 200, TOP = 12;
-type Tool = Parameters<DopplerModel['configure']>[0];
+export type Tool = Parameters<DopplerModel['configure']>[0];
 
 /** A recording back as the engine's own samples: the first one's time, a step between. */
 function feedOf(n: DopNote): SampleFeed {
@@ -41,16 +44,43 @@ export function onPaperFrame(f: Frame, pal: Palette): Frame {
   return { ...f, shapes };
 }
 
-/** The frame of a slide's Doppler at rest on its recording, w px wide. */
-export function dopplerPaperFrame(n: DopNote, tool: Tool, w: number, pal: Palette): Frame {
+/** The frame of a slide's Doppler at rest on its recording, w px wide. Where a picture can be made (a page with WebGL2) the spectrum is the app's own, drawn with its shader into the black monitor
+ *  (rounded, the app's look: a spectral Doppler is an image, and a textbook prints it as one) with the scale, the baseline and the marks over it as vector; otherwise the stand-in from shapes. */
+/** The figure's caption in a textbook's words: the mode, the vessel it samples and what the axes are; never a reading (the figure shows them, the slide's key line says them once). */
+export function dopplerCaption(n: DopNote, mode: DopMode): string {
+  const vessel = String((EDGES as Record<number, { label?: string }>)[(EI as Record<string, number>)[n.probe]!]?.label ?? '').trim();
+  const of = vessel ? ` of the ${lcFirst(vessel)}` : '';
+  const colour = mode === 'velocity' ? ' Flow toward the probe is orange-red and away from it blue.' : '';
+  return `${dopplerChartName(mode)}${of}: velocity (cm/s) against time.${colour}`;
+}
+
+/** The model at rest on a recording and its frame, w px wide (gpu: the spectrum's pixels are the shader's, drawn under the shapes; otherwise the shapes lay them). */
+function build(n: DopNote, tool: Tool, w: number, pal: Palette, gpu: boolean): { m: DopplerModel; frame: Frame } {
   const m = new DopplerModel({ probe: n.probe, gate: n.gate, params: n.params });
-  m.gpu = false; m.dpr = 1;
+  m.gpu = gpu; m.dpr = gpu ? PRINT_DPR : 1;
   m.configure(tool);
   m.ovTop = TOP;
   m.ingest({ clock: 'hemo', running: false, speed: 1, settling: false, morphing: false, parkSecs: 0, D: n.D, Q: n.Q, metrics: {} }, feedOf(n));
   m.pickWindow(w - (PAD_L as number) - (PAD_R as number));
-  const f = m.frameFor(w, BOX_H, 0, dopplerChartName(m.mode), pal.has('doppler') ? pal.tok('doppler') : undefined);
-  return onPaperFrame(f, pal);
+  return { m, frame: m.frameFor(w, BOX_H, 0, dopplerChartName(m.mode), pal.has('doppler') ? pal.tok('doppler') : undefined) };
+}
+
+/** Draws a recording's spectrum with the app's shader ahead of the notes (made once for each note; the page that writes the notes cannot wait for a drawing). */
+export async function prepareSpectrum(n: DopNote, tool: Tool, w: number, pal: Palette): Promise<boolean> {
+  const { m } = build(n, tool, w, pal, true);
+  return m.spec ? makeSpectrum(n, m.spec, w, BOX_H) : false;
+}
+
+/** The frame of a slide's Doppler at rest on its recording, w px wide. With the app's own spectrum made ahead (prepareSpectrum) the picture is the black monitor, its corners rounded to the card's
+ *  own (a spectral Doppler is an image, and a textbook prints it as one), with the scale, the baseline and the marks over it as vector; otherwise the stand-in from shapes. */
+export function dopplerPaperFrame(n: DopNote, tool: Tool, w: number, pal: Palette): Frame {
+  const href = spectrumOf(n);
+  if (href) {
+    const { m, frame } = build(n, tool, w, pal, true);
+    return { ...frame, caption: dopplerCaption(n, m.mode), picture: { href, x: 0, y: 0, w, h: BOX_H, r: 12 } };
+  }
+  const { m, frame } = build(n, tool, w, pal, false);
+  return { ...onPaperFrame(frame, pal), caption: dopplerCaption(n, m.mode) };
 }
 
 export function DopplerPaper({ note, tool }: { note: DopNote; tool: Tool }) {

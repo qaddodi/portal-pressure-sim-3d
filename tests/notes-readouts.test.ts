@@ -1,0 +1,78 @@
+// The printed notes' data readouts (notes-readouts.ts): the slide's readings as one aligned block, a number with its unit set apart, where it started beside it, each number said once.
+// Held to every slide of every talk, with the numbers the build baked (tests/notes-repeats.ts fpsOf), as the page prints them.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
+import { handoutHTML } from '../src/ui/deck/handout.ts';
+import { readoutsOf, readoutsHTML, chartText, LAB_READINGS, type Readout } from '../src/ui/deck/notes-readouts.ts';
+import { fpsOf } from './notes-repeats.ts';
+import type { Slide } from '../src/decks/schema.ts';
+import type { Fp } from '../src/ui/talk/slide-states.ts';
+
+const tiles = (keys: string[], more: Record<string, unknown> = {}): Slide => ({ id: 's', kicker: 'k', title: 't', line: '', tiles: { deck: 'd', slide: 's', keys, key: [], delta: null, ...more } }) as unknown as Slide;
+const fp = (o: Record<string, number>): Fp => o as unknown as Fp;
+const none = (): Fp | null => null;
+const row = (rows: Readout[], k: string): Readout | undefined => rows.find((r) => r.key === k);
+
+test('a reading is a name, a number and a unit of its own: the unit is never inside the number, a percent sits tight against it', () => {
+  const rows = readoutsOf(tiles(['pv', 'pvFlow', 'shunt']), fp({ pv: 20.84, pvFlow: 1.07, shunt: 0.88 }), null, none);
+  assert.deepEqual(rows.map((r) => [r.name, r.value, r.unit, r.tight]), [['Portal vein pressure', '20.8', 'mmHg', false], ['Portal vein flow', '1.1', 'L/min', false], ['Blood shunted', '88', '%', true]]);
+  const html = readoutsHTML(rows);
+  assert.match(html, /<span class="sl">Portal vein pressure<\/span> <span class="n">20\.8<\/span> <span class="u">mmHg<\/span>/);
+  assert.match(html, /<span class="n">88<\/span><span class="u t">%<\/span>/);
+});
+
+test('where a reading started stands beside it ("from 9.5"), and a blood pressure says its mean', () => {
+  const rows = readoutsOf(tiles(['pv', 'map', 'hr'], { delta: true }), fp({ pv: 20.8, map: 90, sbp: 129, dbp: 70, hr: 65 }), fp({ pv: 9.5, map: 85, sbp: 118, dbp: 68, hr: 65 }), none);
+  assert.deepEqual(row(rows, 'pv')!.notes, ['from 9.5']);
+  assert.equal(row(rows, 'map')!.value, '129/70');
+  assert.deepEqual(row(rows, 'map')!.notes, ['mean 90', 'from 85']);
+  assert.deepEqual(row(rows, 'hr')!.notes, ['unchanged']);
+  assert.equal(row(rows, 'hr')!.unit, 'beats/min', 'a textbook spells the rate out');
+});
+
+test('a number the page already prints is not printed again: in the slide\'s words, on its chart with the unit, or in the background', () => {
+  const base = fp({ pv: 20.8, pvFlow: 1.1, ppg: 14.3 });
+  const all = (printed: string, said: string[] = []) => readoutsOf(tiles(['pv', 'pvFlow', 'ppg']), base, null, none, new Set(said), printed).map((r) => r.key);
+  assert.deepEqual(all(''), ['pv', 'pvFlow', 'ppg']);
+  assert.deepEqual(all('', ['pv']), ['pvFlow', 'ppg'], 'a reading the line prints from its token');
+  assert.deepEqual(all('Portal flow is 1.1 L/min'), ['pv', 'ppg']);
+  assert.deepEqual(all('rises to 120.8 mmHg and 11.1 L/min'), ['pv', 'pvFlow', 'ppg'], 'a number inside another is not the same number');
+  const chart = chartText('<svg><text x="1">20.8 mmHg</text><text x="2">0</text><text>14.3<tspan>&nbsp;mmHg</tspan></text></svg>');
+  assert.deepEqual(all(chart), ['pvFlow'], 'a chart that labels the end value with its unit says it once');
+});
+
+test('the HVPG fall of a response slide is a row of its own; the HVPG row does not say what it started from again', () => {
+  const s = tiles(['hvpg', 'map'], { delta: 'a', resp: 'a' });
+  const fps: Record<string, Fp> = { a: fp({ hvpg: 16.6, map: 90 }) };
+  const rows = readoutsOf(s, fp({ hvpg: 14.5, map: 88, sbp: 120, dbp: 70 }), null, (id) => fps[id] ?? null);
+  assert.deepEqual(rows.map((r) => r.key), ['hvpg', 'map', 'hvpgFall']);
+  assert.deepEqual([row(rows, 'hvpgFall')!.name, row(rows, 'hvpgFall')!.value, row(rows, 'hvpgFall')!.unit], ['HVPG fall', '13', '%']);
+  assert.deepEqual(row(rows, 'hvpgFall')!.notes, ['from 16.6 mmHg']);
+  assert.deepEqual(row(rows, 'hvpg')!.notes, [], 'its start is said once, on the fall');
+});
+
+test('a reading the lab table prints is left to it, and a reading it does not print stays a readout', () => {
+  assert.ok(LAB_READINGS.has('hb'));
+  assert.equal(readoutsOf(tiles(['hb']), fp({ hb: 9.4 }), null, none).length, 0);
+  assert.equal(readoutsOf(tiles(['map']), fp({ map: 82 }), null, none).length, 1);
+});
+
+test('every readout of every talk is one aligned row, named in plain words, with its number and unit apart', async () => {
+  const bad: string[] = [];
+  let rows = 0;
+  for (const id of deckOrder()) {
+    const d = (await loadBuiltin(id))!;
+    const html = handoutHTML(d, fpsOf(d));
+    for (const block of html.split('<section class="slide">').slice(1)) for (const p of block.matchAll(/<p class="rd[^"]*">([\s\S]*?)<\/p>/g)) for (const st of p[1]!.split('<span class="st">').slice(1)) {
+      rows++;
+      const n = (re: RegExp): number => (st.match(re) ?? []).length;
+      if (n(/<span class="sl">/g) !== 1 || n(/class="n"/g) !== 1 || n(/<span class="u[ "]/g) !== 1 || n(/<span class="rule">/g) !== 1) bad.push(`${id}: ${st.slice(0, 120)}`);
+      const text = st.replace(/<[^>]+>/g, ' ');
+      if (/\bmodel\b|simulat/i.test(text)) bad.push(`${id}: names the model: ${text.trim()}`);
+      if (/\d(mmHg|kPa|L\/min|g\/dL|cm\/s|mm|cm)\b/.test(st.replace(/<[^>]+>/g, ''))) bad.push(`${id}: a unit run into its number: ${text.trim()}`);
+    }
+  }
+  assert.ok(rows > 250, `${rows} readouts printed across the talks`);
+  assert.deepEqual(bad, []);
+});

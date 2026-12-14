@@ -34,6 +34,14 @@ renders each slide's data card to markup with its charts set to print. `src/ui/d
 - A procedure's graph (8 of the 9 slides; the ninth is the later part of a cut slide, which prints its first part's): the build replays the worker's own core on a virtual clock (`notes-make.ts onVirtualClock`), 33 ms a tick, from the state the slide lands on before the procedure (`before.snap`) through the page's own change, and keeps the readings every 0.1 s for 20 s as the live graph takes them. The run is the same every build.
 - Flat Doppler pictures are slides about no flow (hepatic artery thrombosis, acute portal clot, Budd-Chiari, an occluded stent), checked against each slide's words.
 
+## Instruments as figures (14 Dec 2026, his ask: "figures and instrument cards ... included" in the notes; no card boxes, rounded or faded, crisp, as the app draws them)
+- **The Doppler** prints the app's own picture: the notes run the spectrum's shader (`ui/tests/doppler/spectrum-gl.ts`, 2D's line shader and display pass) once into a canvas of their own at 3 device pixels a CSS pixel
+  (`print-gl.ts`, a JPEG) from the recording the build made, so the paper has the app's grain, band and wall filter (the vector stand-in laid stripes). It is the app's black monitor with its corners rounded to the card's own;
+  the scale, baseline, probe name and settings stay vector text over it. No WebGL2 (a node test, a device without it): the stand-in from shapes as before (`dopplerPaperFrame`).
+- **The pressure tracings** (HVPG free / wedged / gradient, EUS-PPG, PPG by catheter) print on the page's own ground: the monitor's rounded plate is left off (`notes-charts.ts onThePage`), so the tracing stands as a plot does.
+- **Captions** are a textbook's: `Fig. N` and what is plotted against what, never a reading (the figure and the key line say the numbers once): `data-caption` on the svg (`Frame.caption`, `notes-charts.ts instrumentCaption`,
+  the Doppler's own `dopplerCaption`: the mode, the vessel the probe samples, velocity (cm/s) against time, and for the colour mode the direction colours).
+
 ## Left off, on purpose
 - The other Tests devices (`INSTRUMENT_TOOLS` in `src/decks/charts.ts`, one list: the abdominal ultrasound, the scope and its wall view) . Their trace is the model's own seconds recorded live, or a picture drawn on the GPU. At rest they are an empty
   monitor ("Acquiring…") or a graph stopped at its start. `notes-charts.ts playsLive`.

@@ -16,6 +16,7 @@
 import { CREDIT } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
 import { columnAll, layNames } from './figures/names-dom.ts';
+import { finishSheets } from './notes-end.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
   captionMm, figWMax, figShare, fill, plateEls, plateOf, roomOf, sentencesOf,
@@ -268,11 +269,15 @@ function joined(us: readonly Unit[]): Unit[] {
  *  whether a plate that does not fit sets its block in the columns there (`spill`) or ends the sheet, for the next sheet to open with it. */
 export interface Try {
   scale: number; spill: boolean;
+  /** false: a figure keeps its size beside words that end above its foot (the room beside it takes the block's readings and chart), rather than be set to their depth */
+  snug?: boolean;
 }
 /** The versions of each sheet that are laid and judged, in order; the first that leaves the sheet near full is kept at once. */
 export const TRIES: readonly Try[] = [
   { scale: 1, spill: true }, { scale: 0.86, spill: true }, { scale: 1, spill: false }, { scale: 1.16, spill: true },
   { scale: 0.74, spill: true }, { scale: 1.32, spill: true }, { scale: 0.86, spill: false },
+  // (figures kept large where the sheet has the room: owner, 13 Dec, "I like big figures where there is enough space")
+  { scale: 1.16, spill: true, snug: false }, { scale: 1, spill: true, snug: false },
 ];
 /** When the last sheet fills less than TAIL_FILL of its page, one of the last TAIL_CANDS sheets with a plate is laid again in the tighter versions of TAIL_TRIES (run). */
 export const TAIL_FILL = 0.3, TAIL_CANDS = 2;
@@ -644,7 +649,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (!laid) return fail();
     // (words that end well above the figure's foot: the figure is set to the words' depth, so no blank stands beside it (magazine review 13 Dec, fault 2);
     // a figure that shrinks gives the words more measure, so it is measured again, at most SNUG_TRIES times, never under the last of FIG_STEPS of its size; the opening figure too, 14 Dec)
-    for (let k = 0; k < SNUG_TRIES && !s.hero; k++) {
+    for (let k = 0; k < SNUG_TRIES && !s.hero && t.snug !== false; k++) {
       const deep = wordsDeep(laid.plate), h = Math.max(deep + SNUG_MM, FIG_STEPS.at(-1)! * want, least * want);
       if (!(deep > 0) || laid.g.figH - h < SNUG_MM) break;
       const was = laid.g.figH, n0 = laid.rest.length, kept0 = keeps(laid.rest);
@@ -892,6 +897,8 @@ function lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units:
   });
   finMark(host);
   growAll(host);
+  // (the running order's pages and the chapter review's scale: notes-end.ts)
+  finishSheets(host);
   probe.remove();
   return host;
 }
