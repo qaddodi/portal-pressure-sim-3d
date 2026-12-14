@@ -9,6 +9,7 @@ import * as C from './course-pure.generated.js';
 import { curveHeight } from './frame.ts';
 import { heldToRoom } from '../profile/model.ts';
 import { count } from '../../text/count.ts';
+import { paperCourse } from './paper-course.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -117,7 +118,7 @@ export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: A
       // beside what they name: the first word above its dot, the refill's word under the rising line
       word(co.words.before, { x: xd - 4, y: yd - 10, anchor: 'start' });
       const mid = ser.head[Math.round(ser.head.length * 0.45)];
-      word(co.words.rise, { x: X(mid[0]) + 12, y: Y(mid[1]) + 0.35 * f + 14, anchor: 'start' });
+      if (!c.paper) word(co.words.rise, { x: X(mid[0]) + 12, y: Y(mid[1]) + 0.35 * f + 14, anchor: 'start' });
     } else { word(co.words.before, labels.before); word(co.words.rise, labels.rise); }
     const hd = `M${xd.toFixed(1)} ${yd.toFixed(1)}L${headPx[0]![0]!.toFixed(1)} ${yd.toFixed(1)}L${headPx[0]![0]!.toFixed(1)} ${headPx[0]![1]!.toFixed(1)}${C.smoothPath(headPx, true).replace(/^L[^C]*/, '')}`;
     const line = (pts: number[], tone: string) => shapes.push({ k: 'path', pts, pen: pen(lk('cv.line', {}, tone)) });
@@ -127,6 +128,23 @@ export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: A
     dot(xd, yd, HEAD_C);
     ser.tails.forEach((q: Any, j: number) => dot(tailPx[j]!.at(-1)![0]!, tailPx[j]!.at(-1)![1]!, q.c));
     ser.tails.forEach((q: Any, j: number) => word(q.name, labels.tails[j], q.c, 'cv.name'));
+    if (c.paper && graded) {
+      // (on paper the decision at the end of the first days is marked, and the refill's word stands clear of every line: paper-course.ts)
+      const lines = [flattenPath(hd), ...tailPx.map((t) => flattenPath(C.smoothPath(t))), [L, B, R, B]];
+      const box = (text: string, p: Any, bold: boolean): readonly [number, number, number, number] | null =>
+        p && text ? [p.anchor === 'end' ? p.x - mw(text, f, bold) : p.x, p.y - 0.85 * f, p.anchor === 'end' ? p.x : p.x + mw(text, f, bold), p.y + 0.3 * f] : null;
+      const words = [box(co.words.before, { x: xd - 4, y: yd - 10, anchor: 'start' }, true), ...ser.tails.map((q: Any, j: number) => box(q.name, labels.tails[j], true))]
+        .filter((b): b is readonly [number, number, number, number] => !!b);
+      const mid = ser.head[Math.round(ser.head.length * 0.45)];
+      const m = paperCourse({
+        L, R, top: py, B, f, xWait: X(ser.wait), capY: ky, capW: mw(co.words.label, f) - gutter, lines, words, mid: [X(mid[0]), Y(mid[1])],
+        riseW: mw(co.words.rise, f, true), startW: mw(co.words.start, f, true), hasStart: !!co.words.start && !labels.start, hasRise: !!co.words.rise,
+      });
+      if (!labels.start) shapes.push({ k: 'line', x1: m.line.x, x2: m.line.x, y1: m.line.y1, y2: m.line.y2, pen: pen(lk('cv.at')) });
+      // (the name above the plot is outside the gutter shift below, so it takes the gutter now)
+      if (m.start) say(m.start.x + gutter, m.start.y, co.words.start, lk('cv.dname'), { anchor: m.start.anchor });
+      if (m.rise) word(co.words.rise, m.rise);
+    }
     // where each line ends, its number (Landmark 12, capture 52ef8e63: the dots stood at the end of the weeks with no value). With the names in the key row they are free to stand beside their dots: the upper line's
     // above its end, the lower line's below, both just left of the dot.
     if (G.keyRow) {
