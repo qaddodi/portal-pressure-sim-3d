@@ -69,6 +69,8 @@ export function namesOf(svg: string): string[] {
   return out;
 }
 
+/** A name of the portal system or the organs it drains: a figure carrying one shows the portal circulation. */
+const PORTAL_SYSTEM = /portal|mesenteric|splenic|gastric|spleen|stomach|kidney|colon|bowel|liver|esophag/i;
 const list = (xs: readonly string[]): string => (xs.length < 2 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
 export interface LegendIn {
   /** the slide's view (body, lobule, sinusoid, circuit), or null for a slide with a named shot only */
@@ -84,8 +86,13 @@ export interface Legend { title: string; sentence: string }
 
 /** The legend of a figure: its title and its one sentence. */
 export function legendOf(i: LegendIn): Legend {
-  const v = (i.view ? VIEW[i.view] : null) ?? (i.shot ? SHOT[i.shot] : null) ?? VIEW.body!;
+  let v = (i.view ? VIEW[i.view] : null) ?? (i.shot ? SHOT[i.shot] : null) ?? VIEW.body!;
   const k = i.key, lens = i.lens ?? '';
+  // (a body view whose names carry nothing of the portal system is a close view of other structures, the hepatic veins and the heart: the legend says what is shown, not the whole abdomen)
+  if (v === VIEW.body && i.names.length >= 2 && !i.names.some((n) => PORTAL_SYSTEM.test(n))) {
+    const shown = i.names.slice(0, 3), cap = (t: string): string => t[0]!.toUpperCase() + t.slice(1);
+    v = { title: cap(list(shown.slice(0, 2))), seen: `${cap(list(shown))}, shown close up` };
+  }
   const title = k ? `${v.title}, ${k.name.toLowerCase().replace(/, not ammonia$/, '')}` : v.title;
   let colour = '';
   if (k) {

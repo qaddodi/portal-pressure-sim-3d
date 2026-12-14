@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GROW_MAX, REACH, edgeColumns, fadeInset, inkCost, linkLeaders, placeNames, stackOf, stackedAt, widenRows, type Ink, type NameBox, type Rect } from '../src/ui/deck/figures/grow.ts';
-import { columnNames, layNames } from '../src/ui/deck/figures/names-dom.ts';
+import { columnNames, layNames, orphan, trimHealthy } from '../src/ui/deck/figures/names-dom.ts';
 import { FEATHER, GRID_W, SEAM, inkAttr, inkGrid } from '../src/ui/deck/figures/wrap.ts';
 
 const PIC = { w: 818, h: 792 }, UNIT = 70 / 818;   // a figure printed 70 mm wide: 13.6-unit names print near 3.3 pt and grow
@@ -114,7 +114,9 @@ class E {
   constructor(tagName: string, ownerDocument: D) { this.tagName = tagName; this.ownerDocument = ownerDocument; }
   getAttribute(k: string): string | null { return this.attrs[k] ?? null; }
   setAttribute(k: string, v: string): void { this.attrs[k] = v; }
-  append(...xs: E[]): void { this.children.push(...xs); }
+  textContent: string | null = null; parent: E | null = null;
+  append(...xs: E[]): void { for (const x of xs) x.parent = this; this.children.push(...xs); }
+  remove(): void { if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this); }
   replaceChildren(...xs: E[]): void { this.children = [...xs]; }
 }
 class D { createElementNS(_ns: string, t: string): E { return new E(t, this); } }
@@ -205,4 +207,25 @@ test('a name with no clear ground within reach goes further, up to FAR_REACH tim
   assert.deepEqual(g!.from, { x: 395, y: 308.5 }, 'a leader back to where it stood');
   const near = { x: 302, y: 300, w: 30, h: 17, f: 13.6 }, [h] = placeNames([{ box: near }], PIC, UNIT, { ink: inkOf((x) => x > 300 && x < 330) });
   assert.equal(h!.from, undefined, 'a short slide keeps no leader');
+});
+
+test('a reading\'s "above healthy" tail is left off the printed name; a name without a number before it keeps its words', () => {
+  const d = new D();
+  const word = (x: number, t: string): E => { const e = el(d, 'text', { x, y: 20, 'font-size': 13.6 }); e.textContent = t; return e; };
+  const g = el(d, 'g', { 'data-name': '10 10 350 28.6 13.6' }, word(10, 'Central'), word(60, 'vein'), word(100, '2.7'), word(140, 'mmHg'), word(200, 'above'), word(250, 'healthy'));
+  trimHealthy(asEl(g));
+  assert.deepEqual(g.children.map((t) => t.textContent), ['Central', 'vein', '2.7', 'mmHg']);
+  assert.ok(Number(g.getAttribute('data-name')!.split(' ')[2]) < 200, 'its box ends where the tail began');
+  const h = el(d, 'g', { 'data-name': '10 10 150 17 13.6' }, word(10, 'Above'), word(60, 'healthy'));
+  trimHealthy(asEl(h));
+  assert.equal(h.children.length, 2, 'no number before it: left as it is');
+});
+
+test('a label with only the tail of a reading ("mmHg above healthy") names nothing and is an orphan; a real name is not', () => {
+  const d = new D();
+  const word = (x: number, t: string): E => { const e = el(d, 'text', { x, y: 20, 'font-size': 12 }); e.textContent = t; return e; };
+  assert.equal(orphan(asEl(el(d, 'g', { 'data-name': '0 0 120 15 12' }, word(0, 'mmHg'), word(40, 'above'), word(80, 'healthy')))), true);
+  assert.equal(orphan(asEl(el(d, 'g', { 'data-name': '0 0 40 15 12' }, word(0, 'healthy')))), true);
+  assert.equal(orphan(asEl(el(d, 'g', { 'data-name': '0 0 120 15 12' }, word(0, 'Healthy'), word(60, 'vein')))), false);
+  assert.equal(orphan(asEl(el(d, 'g', { 'data-name': '0 0 120 15 12' }, word(0, '13.1'), word(40, 'mmHg')))), false);
 });

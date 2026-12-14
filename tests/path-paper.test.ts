@@ -32,7 +32,9 @@ test('every algorithm prints its whole chart, never the small map, its smallest 
     const big = pathFrame({ of, patient, opts: { whole: true } }, { ...(ctx as object), w: W } as never);
     // (its source, the foot's "Fig. 2" and "Baveno VIII", leaves the chart on paper for the block's source line: carried as the frame's cite)
     assert.ok(f.cite && !/Fig\. \d/.test(all), `${of}: the source goes to the block's source line (${f.cite})`);
-    for (const s of big.shapes) if (s.k === 'text' && !f.cite.includes((s as { s: string }).s)) assert.ok(all.includes((s as { s: string }).s), `${of}: "${(s as { s: string }).s}" prints`);
+    // (a word the screen's narrow stage column hyphenates ("decompensa-" and "tion") prints whole in the paper's table rows)
+    const said = (t: string): boolean => all.includes(t) || (t.endsWith('-') && all.includes(t.slice(0, -1)));
+    for (const s of big.shapes) if (s.k === 'text' && !f.cite.includes((s as { s: string }).s)) assert.ok(said((s as { s: string }).s), `${of}: "${(s as { s: string }).s}" prints`);
   }
 });
 
