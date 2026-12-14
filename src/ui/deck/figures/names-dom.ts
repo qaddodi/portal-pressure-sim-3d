@@ -1,7 +1,7 @@
 // The figures' names laid on paper, on the printed SVG itself (owner's rules, 13 Dec 2026, for every figure of every talk and custom deck): crowded edge names in a column beside the drawing,
 // before the notes are laid out (the column widens the figure, and the words wrap its new outline); then, once each figure's printed width is known, every name grown toward 8 pt, slid off
 // the vessel strokes and kept out of the faded edge, its leader redrawn to where it now stands. The numbers are all grow.ts (pure, tested in node); this file only reads and writes the SVG.
-import { GROW_MAX, NAME_AIR, PLATE_AIR,
+import { GROW_MAX, NAME_AIR, NAME_PT, PLATE_AIR,
   PRINT_GUESSES_MM, aboutTransform, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
   type Ink, type Laid, type Link, type NameBox, type NameIn, type NameText, type Pt, type Stack } from './grow.ts';
 import { FEATHER, GRID_W, SEAM, parseInkAttr, parseWrapAttr, wrapAttr } from './wrap.ts';
@@ -74,6 +74,46 @@ function make(svg: Element, name: string, attrs: Record<string, string | null>):
   return e;
 }
 
+/** The share of a figure's width, from either side, that counts as a column's own band: a name whose part lies further in does not go to the column (inBand). */
+const STRAY_BAND = 0.25;
+const inBand = (x: number, w: number): boolean => x < STRAY_BAND * w || x > (1 - STRAY_BAND) * w;
+/** A column leader at least this long (a share of the figure's width) is a far leader: it is made visible all the way (seeLeaders). */
+const FAR_LEAD_LEN = 0.1;
+/** A far leader prints at least this wide, mm, over a paper halo HALO_MM wider each side, so it reads over a busy drawing as a thin rule does in an atlas. */
+// lint-ok raw-colour: the printed page's own paper, white whatever the app's look
+const LEAD_MIN_MM = 0.2, HALO_MM = 0.16, LEAD_HALO = 'rgba(255, 255, 255, 0.85)', LEAD_OPACITY = '0.92';
+const PT_MM = 25.4 / 72;
+/** The least a name may print at once it has been made smaller to clear another name (grow.ts SHRINK_FLOOR of 8 pt): under it, the name that matters least is left off the figure instead. */
+export const FLOOR_PT = 6;
+
+/** The words of a name as the page reads them (each text once: a name drawn twice, halo and fill, is read once). */
+export function nameWords(g: Element): string {
+  const words = kids(g).filter((t) => tag(t) === 'text').flatMap((t) => (t.textContent ?? '').trim().split(/\s+/)).filter(Boolean);
+  const half = words.length / 2, twice = Number.isInteger(half) && half > 0 && words.slice(0, half).join(' ') === words.slice(half).join(' ');
+  return (twice ? words.slice(0, half) : words).join(' ');
+}
+
+/** The dots (the small rounded boxes the app draws at a leader's vessel end) within half a unit of `at`. */
+function dotsAt(svg: Element, at: Pt): Element[] {
+  return kids(svg).filter((e) => {
+    if (tag(e) !== 'rect') return false;
+    const w = num(e, 'width'), h = num(e, 'height');
+    return Math.abs(w - h) < 0.3 && w >= 4 && w <= 8 && Math.hypot(num(e, 'x') + w / 2 - at.x, num(e, 'y') + h / 2 - at.y) < 0.5;
+  });
+}
+/** What leaves the figure with `gone` names: each name, its leader and its dot (a dot is only drawn where a name points from it). */
+function marksWith(svg: Element, gs: readonly Element[], links: readonly Link[], leads: readonly { el: Element }[], gone: ReadonlySet<Element>): Set<Element> {
+  const out = new Set<Element>(gone);
+  for (const g of gone) {
+    const link = links.find((l) => l.name === gs.indexOf(g));
+    if (!link) continue;
+    const lead = leads[link.lead];
+    if (lead) out.add(lead.el);
+    for (const d of dotsAt(svg, link.dot)) out.add(d);
+  }
+  return out;
+}
+
 /**
  * Crowded edge columns (grow.ts edgeColumns), before the notes are laid out: the names move to their column (a long one in two lines), their straight leaders give way to elbow leaders, the
  * view widens to hold the column and the figure's outline (`data-wrap`, `data-wrap-l`) takes in the column and the picture's new place. A figure with no crowded edge is left as it is.
@@ -92,7 +132,10 @@ export function columnNames(svg: Element): void {
   const where = { ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : svg.getAttribute('data-plate') != null ? PLATE_AIR * pic.w : 0 };
   // (judged at the largest and at a smaller size the figure may print at: a smaller print gives the names less ground)
   const stray = [...new Set(PRINT_GUESSES_MM.flatMap((mm) => strayNames(names, pic, mm / pic.w, where)))].sort((a, b) => a - b);
-  const strays = stray.map((i): Link => links.find((l) => l.name === i) ?? { name: i, dot: { x: names[i]!.box.x + names[i]!.box.w / 2, y: names[i]!.box.y + names[i]!.box.h / 2 }, lead: -1, at: 0 });
+  // (a column is for the parts in its own band: a name whose part lies far from both sides stays by its part, where layNames stands it on the nearest ground; owner's audit, 14 Dec 2026,
+  // "Central vein 2.7 above healthy sits by the portal triad, 60 mm from the central vein")
+  const strays = stray.map((i): Link => links.find((l) => l.name === i) ?? { name: i, dot: { x: names[i]!.box.x + names[i]!.box.w / 2, y: names[i]!.box.y + names[i]!.box.h / 2 }, lead: -1, at: 0 })
+    .filter((l) => inBand(l.dot.x, pic.w));
   const cols = edgeColumns(names, links, pic, GROW_MAX, strays);
   if (!cols.names.length) return;
   const gone = new Set<Element>(), paths: Element[] = [], spans: [number, number, number, number][] = [];
@@ -107,8 +150,10 @@ export function columnNames(svg: Element): void {
     if (old) gone.add(old);
     // (a name that had no leader of its own marks where it stood with a small dot, as the app marks a leader's vessel end)
     if (!old) paths.push(make(svg, 'circle', { cx: r1(c.path[0].x), cy: r1(c.path[0].y), r: r1(DOT_R * pic.w), fill: paint.color, opacity: '0.85' }));
+    // (a leader that runs far, or that stands in for a name's own place, is marked: layNames makes it visible all the way at its printed width)
+    const far = !old || c.path.slice(1).reduce((a, p, k) => a + Math.hypot(p.x - c.path[k]!.x, p.y - c.path[k]!.y), 0) >= FAR_LEAD_LEN * pic.w;
     paths.push(make(svg, 'path', { d: `M${c.path.map((p) => `${r1(p.x)} ${r1(p.y)}`).join(' L')}`, fill: 'none', stroke: paint.color, 'stroke-width': paint.w,
-      'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: paint.op }));
+      'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: paint.op, ...(far ? { 'data-far': '' } : {}) }));
     // (what the column takes beside the picture, at the most its names grow: the words lay their lines clear of it)
     const xs = [...c.path.map((p) => p.x), c.side === 'l' ? c.about.x - c.box.w * GROW_MAX : c.about.x + c.box.w * GROW_MAX];
     const hh = (c.box.h * GROW_MAX) / 2, ys = [c.about.y - hh, c.about.y + hh, c.path[0].y];
@@ -192,23 +237,62 @@ function dropNames(svg: Element, gone: (g: Element) => boolean): void {
   const gs = nameEls(svg), vb = viewBoxOf(svg), repeats = gs.filter(gone);
   if (!repeats.length || !vb) return;
   const boxes = gs.map((g) => parseName(g.getAttribute('data-name')));
-  const out = new Set<Element>(repeats);
+  let out = new Set<Element>(repeats);
   if (!boxes.some((b) => !b)) {
     const { dots, leads } = marksOf(svg);
-    const links = linkLeaders(boxes as NameBox[], dots, leads.map((l) => l.ends), vb.w);
-    for (const g of repeats) {
-      const link = links.find((l) => l.name === gs.indexOf(g));
-      if (!link) continue;
-      out.add(leads[link.lead]!.el);
-      // (the dot at the vessel's end of that leader: the small rounded box the app drew on it)
-      for (const e of kids(svg)) {
-        if (tag(e) !== 'rect') continue;
-        const w = num(e, 'width'), h = num(e, 'height');
-        if (Math.abs(w - h) < 0.3 && w >= 4 && w <= 8 && Math.hypot(num(e, 'x') + w / 2 - link.dot.x, num(e, 'y') + h / 2 - link.dot.y) < 0.5) out.add(e);
-      }
-    }
+    out = marksWith(svg, gs, linkLeaders(boxes as NameBox[], dots, leads.map((l) => l.ends), vb.w), leads, out);
   }
   svg.replaceChildren(...kids(svg).filter((e) => !out.has(e)));
+}
+
+/**
+ * A reading that names no part: its words are only numbers, units and the words of a change ("+763% vs healthy", "11.6 mmHg above healthy"), its name having been faded, clipped or left off
+ * the stage where the screen set it. It would stand alone, or under another name's caption, and read as that name's (Collaterals and varices Fig. 5, "RIGHT ATRIUM +763% vs healthy": a reading
+ * must stand with its own vessel's name, owner's audit 14 Dec 2026, item 24), so it is left off with its dot and its leader, as an orphan is. A name with any other word is a real name.
+ */
+export function nameless(g: Element): boolean {
+  const words = nameWords(g).split(/\s+/).filter(Boolean);
+  const rest = words.filter((w) => !/\d/.test(w) && !/^(mmHg|mL\/min|L\/min|mL\/day|L|above|below|vs\.?|healthy|higher|lower|than|from|since|drop|rise|rises|fall|up|down|change|%|flow)$/i.test(w));
+  return words.length > 0 && !rest.length && words.some((w) => /^(above|below|vs\.?|healthy|higher|lower|than|since|drop|rise|fall|change)$/i.test(w));
+}
+
+/** One text of an organ's caption: capitals only, set letter by letter ("S", "T", ...) or letter-spaced ("STOMACH"). A short capitals word with no spacing is a station ("SVC", "HV"), never one. */
+function captionText(t: Element): boolean {
+  const said = (t.textContent ?? '').trim();
+  return tag(t) === 'text' && /^[A-Z][A-Z ]*$/.test(said) && (said.length === 1 || num(t, 'letter-spacing') > 0);
+}
+
+/**
+ * An organ's caption is its own name and takes no reading line (item 24): where the app's texts of a caption and of another name stand close enough to be grouped as one name (svg.ts
+ * nameGroups joins texts within half an em), they are split into two names, each with its own box (the letters' and the words' widths judged from their characters, scaled to the group's
+ * own width). The caption stays an organ caption for the placement and the drop rules, and the rest is a name of its own: with its structure's name it stands, without one it is nameless.
+ */
+export function splitCaptions(svg: Element): void {
+  const out: Element[] = [];
+  let split = false;
+  for (const e of kids(svg)) {
+    out.push(e);
+    const b = tag(e) === 'g' ? parseName(e.getAttribute('data-name')) : null;
+    if (!b || e.getAttribute('data-name') == null) continue;
+    const texts = kids(e).filter((t) => tag(t) === 'text' && num(t, 'font-size') > 0), cap = texts.filter(captionText), rest = texts.filter((t) => !captionText(t));
+    if (!cap.length || !rest.length || texts.length !== kids(e).length) continue;
+    const wide = (t: Element): number => (t.textContent ?? '').trim().length * (0.58 * num(t, 'font-size') + Math.max(0, num(t, 'letter-spacing')));
+    const right = Math.max(...texts.map((t) => num(t, 'x') + wide(t))), fit = Math.min(1.4, Math.max(0.6, b.w / Math.max(1, right - b.x)));
+    const boxOf = (ts: Element[]): NameBox => {
+      const x = Math.min(...ts.map((t) => num(t, 'x'))), f = Math.min(...ts.map((t) => num(t, 'font-size')));
+      const y0 = Math.min(...ts.map((t) => num(t, 'y') - 0.625 * num(t, 'font-size'))), y1 = Math.max(...ts.map((t) => num(t, 'y') + 0.625 * num(t, 'font-size')));
+      const x1 = Math.max(...ts.map((t) => num(t, 'x') + wide(t) * fit));
+      return { x, y: y0, w: Math.max(1, Math.min(x1, b.x + b.w) - x), h: y1 - y0, f };
+    };
+    const caption = make(svg, 'g', { 'data-name': boxAttr(boxOf(cap)) });
+    const boxRest = boxOf(rest);
+    caption.append(...cap);
+    e.replaceChildren(...rest);
+    e.setAttribute('data-name', boxAttr(boxRest));
+    out.push(caption);
+    split = true;
+  }
+  if (split) svg.replaceChildren(...out);
 }
 
 /** Every figure under `root` (each `.fig-pic`'s svg) through evenNames, then columnNames. */
@@ -219,7 +303,7 @@ export function columnAll(root: Element): void {
     if (!hasCls(k, 'fig-pic')) { columnAll(k); continue; }
     const svg = kids(k)[0];
     // (a panel of a figure group keeps its shape: the group is laid out as one picture, figures/group.ts)
-    if (svg && tag(svg) === 'svg') { dropNames(svg, zeroRise); evenNames(svg); if (!hasCls(k, 'gp')) columnNames(svg); }
+    if (svg && tag(svg) === 'svg') { splitCaptions(svg); dropNames(svg, (g) => zeroRise(g) || orphan(g) || nameless(g)); evenNames(svg); if (!hasCls(k, 'gp')) columnNames(svg); }
   }
 }
 
@@ -233,6 +317,7 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
   if (!vb || !(figMm > 0) || !groups.length) return;
   const unit = figMm / vb.w, pic = picOf(svg, vb), panel = !!svg.parentElement && hasCls(svg.parentElement, 'gp'), plate = svg.getAttribute('data-plate') != null;
   const mm = (y: number): number => (y - vb.y) * unit, toX = (x: number): number => x / unit + vb.x;
+  seeLeaders(svg, unit);
   for (const g of groups) {
     const col = /^[lr] (-?[\d.]+) (-?[\d.]+)$/.exec(g.getAttribute('data-col') ?? ''), b = parseName(g.getAttribute('data-name'));
     if (!col || !b) continue;
@@ -246,36 +331,48 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
   const links = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w);
   // (a plate is clipped whole, and a figure with no wrap design wears no fade: only the faded picture keeps its names inside its fade)
   const faded = svg.getAttribute('data-plate') == null && svg.getAttribute('data-wrap') != null;
-  const { laid } = placeFit(names, pic, unit, {
+  const ink = panel ? withLetter(parseInkAttr(svg.getAttribute('data-ink')), pic, unit) : parseInkAttr(svg.getAttribute('data-ink'));
+  const fit = (alive: readonly number[]): { laid: Laid[]; scale: number } => placeFit(alive.map((i) => names[i]!), pic, unit, {
     ...(rightMm ? { right: (y0: number, y1: number) => toX(rightMm(mm(y0), mm(y1))) } : {}),
     ...(leftMm ? { left: (y0: number, y1: number) => toX(leftMm(mm(y0), mm(y1))) } : {}),
-    ink: panel ? withLetter(parseInkAttr(svg.getAttribute('data-ink')), pic, unit) : parseInkAttr(svg.getAttribute('data-ink')),
+    ink,
     inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : svg.getAttribute('data-plate') != null ? PLATE_AIR * pic.w : 0,
     // (a panel of a group or a plate has no column beside it: a name no ground nearby holds goes to clear ground anywhere in the panel, a leader back to where it stood)
     ...(panel || plate ? { anywhere: true } : {}),
   });
-  // (an organ's caption stands for orientation: it is left out where it cannot stand on clear ground or clear of another name,
-  // as a textbook leaves a label off a crowded figure; owner's audit, 14 Dec 2026, "leave out names the section doesn't need")
-  const dropped = droppedCaptions(ok.map((o) => o.g), names, laid, pic.w);
+  // (names are set, then judged: an organ's caption is left out where it cannot stand on clear ground or clear of another name, as a textbook leaves a label off a crowded figure; owner's
+  // audit, 14 Dec 2026, "leave out names the section doesn't need". Then no two names may meet, and none may print under the floor because it was made smaller to clear another: the name
+  // that matters least is left off, the rest are set again with its room, until none does; owner's audit item 7, "where they cannot all fit, the least important drop")
+  const alive = ok.map((_, i) => i), off = new Set<number>();
+  let laid: Laid[] = [], capOff = new Set<Element>();
+  for (;;) {
+    const set = alive.length ? fit(alive) : { laid: [], scale: 1 };
+    laid = set.laid;
+    capOff = droppedCaptions(alive.map((i) => ok[i]!.g), alive.map((i) => names[i]!), laid, pic.w);
+    const gone = unfit(alive.map((i) => ok[i]!.g), alive.map((i) => names[i]!), laid, set.scale, pic.w, unit, capOff);
+    if (gone < 0) break;
+    off.add(alive[gone]!);
+    alive.splice(gone, 1);
+  }
   const swap = new Map<Element, Element>(), added: Element[] = [];
-  laid.forEach((gr, i) => {
-    const { g } = ok[i]!, n = names[i]!;
-    if (dropped.has(g)) return;
+  alive.forEach((oi, pos) => {
+    const { g } = ok[oi]!, n = names[oi]!, gr = laid[pos]!;
+    if (capOff.has(g)) return;
     let box = n.box;
     if (gr.two && n.two) { setStacked(g, n.two, 'l'); box = n.two.box; }
     if (!(gr.k > 1 || gr.dx || gr.dy || gr.two)) return;
     g.setAttribute('transform', growTransform(box, gr));
     // (its leader from its dot to the nearest side of where the name now stands; one whose dot the name now covers is left as it was)
-    const link = links.find((x) => x.name === i);
+    const link = links.find((x) => x.name === oi);
     const w = box.w * gr.k, h = box.h * gr.k, x = box.x + box.w / 2 - w / 2 + gr.dx, y = box.y + box.h / 2 - h / 2 + gr.dy;
     if (!link) {
       // (a name with no leader of its own that went far for clear ground draws one, from where it stood to the nearest side of where it stands: grow.ts slideOff)
       if (!gr.from) return;
       const end = { x: Math.max(x, Math.min(x + w, gr.from.x)), y: Math.max(y, Math.min(y + h, gr.from.y)) };
-      // (in the name's own ink, as the app draws a name's leader)
+      // (in the name's own ink, as the app draws a name's leader, and seen all the way: seeLeaders)
       const ink = kids(g).find((e) => tag(e) === 'text')?.getAttribute('fill') ?? 'currentColor';
-      added.push(make(svg, 'line', { x1: r1(gr.from.x), y1: r1(gr.from.y), x2: r1(end.x), y2: r1(end.y), stroke: ink, 'stroke-width': r1(FAR_LEAD.w * pic.w),
-        'stroke-linecap': 'round', opacity: FAR_LEAD.op }));
+      added.push(...seenLead(svg, make(svg, 'line', { x1: r1(gr.from.x), y1: r1(gr.from.y), x2: r1(end.x), y2: r1(end.y), stroke: ink, 'stroke-width': r1(FAR_LEAD.w * pic.w),
+        'stroke-linecap': 'round', opacity: FAR_LEAD.op, 'data-far': '' }), unit));
       return;
     }
     const end = { x: Math.max(x, Math.min(x + w, link.dot.x)), y: Math.max(y, Math.min(y + h, link.dot.y)) };
@@ -290,10 +387,61 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
     const p = leadPaint(el);
     swap.set(el, make(svg, 'line', { x1: r1(from.x), y1: r1(from.y), x2: r1(end.x), y2: r1(end.y), stroke: p.color, 'stroke-width': p.w, 'stroke-linecap': 'round', opacity: p.op }));
   });
-  if (!swap.size && !added.length && !dropped.size) return;
+  // (a name left off takes its dot and its leader with it: a dot is only drawn where a name points from it; a reading left off is kept on the figure for its caption, `data-dropped`)
+  const gone = marksWith(svg, ok.map((o) => o.g), links, leads, new Set([...off].map((i) => ok[i]!.g).concat(ok.filter((o) => capOff.has(o.g)).map((o) => o.g))));
+  const lost = [...off].map((i) => ok[i]!.g).filter((g) => !organCaption(g)).map(nameWords).filter(Boolean);
+  if (lost.length) svg.setAttribute('data-dropped', lost.join('; '));
+  if (!swap.size && !added.length && !gone.size) return;
   // (the leaders drawn here go over the picture and under every name)
   const im = kids(svg).find((e) => tag(e) === 'image');
-  svg.replaceChildren(...kids(svg).flatMap((e) => (dropped.has(e) ? [] : e === im ? [e, ...added] : [swap.get(e) ?? e])));
+  svg.replaceChildren(...kids(svg).flatMap((e) => (gone.has(e) ? [] : e === im ? [e, ...added] : [swap.get(e) ?? e])));
+}
+
+/**
+ * The index (into `gs`) of the name to leave off a laid figure, or -1 when every name stands: one that still meets another name, or one made smaller than FLOOR_PT to clear another (smaller
+ * than its size at the figure's chosen scale, so a name a small print merely cannot grow is not one). The name of least importance among them goes: an organ's caption, then a name with no
+ * reading, then a reading, then a gradient (HVPG, PPG, the slide's key readings); of two alike, the one still on ink, then the later.
+ */
+function unfit(gs: readonly Element[], names: readonly NameIn[], laid: readonly Laid[], scale: number, picW: number, unit: number, capOff: ReadonlySet<Element>): number {
+  const rect = (i: number): { x: number; y: number; w: number; h: number } => {
+    const n = names[i]!, g = laid[i]!, b = g.two && n.two ? n.two.box : n.box, w = b.w * g.k, h = b.h * g.k;
+    return { x: b.x + b.w / 2 - w / 2 + g.dx, y: b.y + b.h / 2 - h / 2 + g.dy, w, h };
+  };
+  const rs = names.map((_, i) => rect(i)), pad = NAME_AIR * picW * 0.5, bad = new Set<number>();
+  const live = (i: number): boolean => !capOff.has(gs[i]!);
+  for (let i = 0; i < names.length; i++) {
+    if (!live(i)) continue;
+    const b = names[i]!.box, full = Math.min(GROW_MAX, Math.max(1, (NAME_PT * scale * PT_MM) / (b.f * unit)));
+    if ((b.f * laid[i]!.k * unit) / PT_MM < FLOOR_PT && laid[i]!.k < 0.97 * full) bad.add(i);
+    for (let j = i + 1; j < names.length; j++) {
+      const a = rs[i]!, o = rs[j]!;
+      if (live(j) && a.x < o.x + o.w + pad && o.x < a.x + a.w + pad && a.y < o.y + o.h + pad && o.y < a.y + a.h + pad) { bad.add(i); bad.add(j); }
+    }
+  }
+  if (!bad.size) return -1;
+  const rank = (i: number): number => {
+    const said = nameWords(gs[i]!);
+    return organCaption(gs[i]!) ? 0 : /\b(?:HVPG|PPG|PSG|EUS)\b/.test(said) ? 3 : /\d/.test(said) ? 2 : 1;
+  };
+  return [...bad].sort((a, b) => rank(a) - rank(b) || (laid[b]!.cost ?? 0) - (laid[a]!.cost ?? 0) || b - a)[0]!;
+}
+
+/** A far leader (data-far) seen all the way: at least LEAD_MIN_MM wide on paper, nearly opaque, over a paper halo that parts it from the drawing under it. Done once. */
+function seenLead(svg: Element, lead: Element, unit: number): Element[] {
+  const w = Math.max(Number(lead.getAttribute('stroke-width') ?? 0), LEAD_MIN_MM / unit);
+  lead.setAttribute('stroke-width', r1(w));
+  lead.setAttribute('opacity', LEAD_OPACITY);
+  lead.setAttribute('data-seen', '');
+  const halo = make(svg, tag(lead), { stroke: LEAD_HALO, 'stroke-width': r1(w + (2 * HALO_MM) / unit), 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none', 'data-halo': '' });
+  for (const a of ['d', 'x1', 'y1', 'x2', 'y2']) if (lead.getAttribute(a) != null) halo.setAttribute(a, lead.getAttribute(a)!);
+  return [halo, lead];
+}
+/** Every far leader the columns drew (names-dom.ts columnNames) made visible at the printed size, once the figure's width is known. */
+function seeLeaders(svg: Element, unit: number): void {
+  const far = kids(svg).filter((e) => e.getAttribute('data-far') != null && e.getAttribute('data-seen') == null);
+  if (!far.length) return;
+  const set = new Map(far.map((e) => [e, seenLead(svg, e, unit)] as const));
+  svg.replaceChildren(...kids(svg).flatMap((e) => set.get(e) ?? [e]));
 }
 
 /** An organ's caption: its letters all capitals, no number ("SMALL BOWEL", set letter by letter). */

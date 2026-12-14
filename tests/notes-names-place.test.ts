@@ -1,0 +1,158 @@
+// Where the printed figures' names stand (owner's audit of the Lecture notes, 14 Dec 2026, items 7, 11, 22 and 24; figures/names-dom.ts), judged on the SVG itself, node only:
+// 24 a reading never stands under an organ caption (an organ caption takes no reading line, and a reading with no name of its own is left off with its dot and leader);
+// 7 and 22 no two names of a figure meet, and none prints under the floor because it was shrunk to clear another: the name that matters least is left off, with its dot and its leader;
+// 11 a column is only for parts in its own band, and a leader that runs far is seen all the way (at least LEAD_MIN_MM on paper, over a paper halo).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { columnAll, columnNames, FLOOR_PT, layNames, nameless, splitCaptions } from '../src/ui/deck/figures/names-dom.ts';
+import { inkAttr, parseInkAttr } from '../src/ui/deck/figures/wrap.ts';
+
+class E {
+  children: E[] = []; attrs: Record<string, string> = {}; className = ''; readonly tagName: string; readonly ownerDocument: D;
+  constructor(tagName: string, ownerDocument: D) { this.tagName = tagName; this.ownerDocument = ownerDocument; }
+  getAttribute(k: string): string | null { return this.attrs[k] ?? null; }
+  setAttribute(k: string, v: string): void { this.attrs[k] = v; }
+  textContent: string | null = null; parent: E | null = null;
+  get parentElement(): E | null { return this.parent; }
+  append(...xs: E[]): void { for (const x of xs) { x.parent = this; this.children.push(x); } }
+  replaceChildren(...xs: E[]): void { this.children = [...xs]; for (const x of xs) x.parent = this; }
+}
+class D { createElementNS(_ns: string, t: string): E { return new E(t, this); } }
+const d = new D();
+const el = (t: string, a: Record<string, string | number>, ...kids: E[]): E => {
+  const e = new E(t, d);
+  for (const [k, v] of Object.entries(a)) { if (k === 'class') e.className = String(v); else e.setAttribute(k, String(v)); }
+  e.append(...kids);
+  return e;
+};
+const text = (x: number, y: number, said: string, size = 13.6, more: Record<string, string | number> = {}): E => { const e = el('text', { x, y, 'font-size': size, ...more }); e.textContent = said; return e; };
+const asEl = (e: E): Element => e as unknown as Element;
+const dot = (x: number, y: number): E => el('rect', { x: x - 3.05, y: y - 3.05, width: 6.1, height: 6.1, rx: 3 });
+const names = (svg: E): E[] => svg.children.filter((k) => k.getAttribute('data-name') != null);
+const said = (g: E): string => g.children.map((t) => t.textContent).join(' ');
+const PIC = { w: 818, h: 792 };
+const inkOf = (cw: number, ch: number, on: (x: number, y: number) => boolean): string => {
+  const grid = new Uint8Array(cw * ch);
+  for (let r = 0; r < ch; r++) for (let c = 0; c < cw; c++) grid[r * cw + c] = on(((c + 0.5) * PIC.w) / cw, ((r + 0.5) * PIC.h) / ch) ? 1 : 0;
+  return inkAttr(grid, cw, ch);
+};
+/** Where a laid name stands, as growTransform wrote it: its middle and its size in units. */
+const laidAt = (g: E): { x: number; y: number; w: number; h: number } => {
+  const [, , , w, h] = (g.getAttribute('data-name') ?? '').split(' ').map(Number) as [number, number, number, number, number];
+  const [bx, by] = (g.getAttribute('data-name') ?? '').split(' ').map(Number) as [number, number];
+  const m = /translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/.exec(g.getAttribute('transform') ?? '');
+  const k = m ? Number(m[3]) : 1, cx = m ? Number(m[1]) : bx + w / 2, cy = m ? Number(m[2]) : by + h / 2;
+  return { x: cx - (w * k) / 2, y: cy - (h * k) / 2, w: w * k, h: h * k };
+};
+
+test('a reading with no name of its own is nameless; one with a structure, a gradient or an absolute value is not', () => {
+  const g = (...ts: string[]): Element => asEl(el('g', { 'data-name': '0 0 200 17 13.6' }, ...ts.map((t, i) => text(i * 40, 8, t))));
+  assert.equal(nameless(g('+763%', 'vs healthy')), true);
+  assert.equal(nameless(g('11.6', 'mmHg', 'above', 'healthy')), true);
+  assert.equal(nameless(g('Sinusoids', '11.6', 'mmHg above healthy')), false);
+  assert.equal(nameless(g('LGV', '0.6')), false);
+  assert.equal(nameless(g('13.1', 'mmHg')), false, 'a bare absolute reading is not a change with its name lost');
+  assert.equal(nameless(g('HVPG', '+17.0 vs healthy')), false);
+});
+
+test('item 24: an organ caption takes no reading line: "RIGHT ATRIUM" and "+763% vs healthy" grouped as one name are split, and the nameless reading goes with its dot and leader', () => {
+  // (the app's caption is letter-spaced capitals; the reading under it is another vessel's, its name lost: svg.ts nameGroups had joined the two by their boxes)
+  const cap = text(272, 20, 'RIGHT ATRIUM', 12, { 'letter-spacing': 3 }), reading = text(275, 44, '+763% vs healthy', 12);
+  const group = el('g', { 'data-name': '272 12 190 44 12' }, cap, reading);
+  const svg = el('svg', { viewBox: '0 0 818 792', width: 818, height: 792 }, el('image', { x: 0, y: 0, width: 818, height: 792 }),
+    el('line', { x1: 200, y1: 40, x2: 270, y2: 44 }), dot(200, 40), group, el('g', { 'data-name': '300 200 90 17 13.6' }, text(300, 208, 'Varices 0.6')));
+  const root = el('div', {}, el('div', { class: 'fig-pic' }, svg));
+  columnAll(asEl(root));
+  const ns = names(svg);
+  assert.ok(!ns.some((g) => said(g).includes('RIGHT') && said(g).includes('763')), 'the caption and the reading are never one name');
+  assert.ok(!ns.some((g) => said(g).includes('763')), 'the reading that names nothing is left off');
+  assert.ok(ns.some((g) => said(g) === 'RIGHT ATRIUM'), 'the caption stays');
+  assert.ok(ns.some((g) => said(g) === 'Varices 0.6'), 'a real name stays');
+  assert.equal(svg.children.filter((k) => k.tagName === 'line' || k.tagName === 'rect').length, 0, 'its leader and its dot went with it');
+});
+
+test('item 24: a caption and a real name set close are two names, each with a box of its own, both kept', () => {
+  const group = el('g', { 'data-name': '300 12 160 44 12' }, text(300, 20, 'ESOPHAGUS', 12, { 'letter-spacing': 3 }), text(302, 44, 'Azygos 0.4', 12));
+  const svg = el('svg', { viewBox: '0 0 818 792' }, el('image', { x: 0, y: 0, width: 818, height: 792 }), group);
+  splitCaptions(asEl(svg));
+  const ns = names(svg);
+  assert.equal(ns.length, 2);
+  const [a, b] = ns.map((g) => g.getAttribute('data-name')!.split(' ').map(Number)) as [number[], number[]];
+  assert.ok(a![1]! + a![3]! <= b![1]! + 0.5 || b![1]! + b![3]! <= a![1]! + 0.5, 'their boxes do not share a line');
+  assert.deepEqual(ns.map(said).sort(), ['Azygos 0.4', 'ESOPHAGUS']);
+  // (a caption alone, and a station abbreviation beside its reading, are left as they are)
+  const one = el('svg', { viewBox: '0 0 818 792' }, el('g', { 'data-name': '0 0 100 17 12' }, text(0, 8, 'STOMACH', 12, { 'letter-spacing': 3 })), el('g', { 'data-name': '0 40 90 17 12' }, text(0, 48, 'IVC', 12), text(40, 48, '5.4', 12)));
+  splitCaptions(asEl(one));
+  assert.equal(names(one).length, 2);
+});
+
+test('items 7 and 22: names that cannot all stand clear in a small figure: none meets another, none is under the floor, the least important are left off with dot and leader, and the figure says which', () => {
+  // (a 60 mm panel, 14 readings in a figure with no clear ground at all and room for about half of them)
+  const ink = inkOf(96, 40, () => true);
+  const rows = Array.from({ length: 14 }, (_, i) => ({ y: 10 + i * 12, words: i === 3 ? 'HVPG 6.0 mmHg' : i % 4 === 0 ? `Vein ${i}` : `Station ${i} ${10 + i}.0 mmHg above healthy`, n: i }));
+  const kids = rows.flatMap((r) => [el('line', { x1: 20, y1: r.y + 8, x2: 60, y2: r.y + 8 }), dot(20, r.y + 8),
+    el('g', { 'data-name': `62 ${r.y} ${r.words.length * 7.5} 17 13.6` }, text(62, r.y + 8, r.words))]);
+  const svg = el('svg', { viewBox: '0 0 818 200', width: 818, height: 200, 'data-ink': ink }, el('image', { x: 0, y: 0, width: 818, height: 200 }), ...kids);
+  const box = el('div', { class: 'fig-pic gp' }, svg);
+  box.append();
+  layNames(asEl(svg), 60);
+  const live = names(svg);
+  assert.ok(live.length > 0 && live.length < 14, `some stand, some are left off (${live.length} of 14)`);
+  const rs = live.map(laidAt), pad = 0;
+  for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
+    const a = rs[i]!, b = rs[j]!;
+    assert.ok(!(a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad), `names ${i} and ${j} do not meet`);
+  }
+  for (const g of live) {
+    const m = /scale\(([\d.]+)\)/.exec(g.getAttribute('transform') ?? ''), k = m ? Number(m[1]) : 1;
+    assert.ok((13.6 * k * (60 / 818)) / (25.4 / 72) >= FLOOR_PT - 0.05, `${said(g)} prints at no less than ${FLOOR_PT} pt`);
+  }
+  assert.ok(live.some((g) => said(g).startsWith('HVPG')), 'the gradient, the slide\'s key reading, is the last to go');
+  // (what was left off took its leader and its dot: every dot and leader left belongs to a name left)
+  assert.equal(svg.children.filter((k) => k.tagName === 'rect').length, live.length);
+  assert.equal(svg.children.filter((k) => k.tagName === 'line').length, live.length);
+  const lost = (svg.getAttribute('data-dropped') ?? '').split('; ').filter(Boolean);
+  assert.equal(lost.length, 14 - live.length, 'every reading left off is kept for the caption');
+  assert.ok(!lost.some((w) => w.startsWith('HVPG')));
+});
+
+test('item 22: two names that fit are both kept (nothing is left off that does not have to be)', () => {
+  const svg = el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': inkOf(96, 40, () => false) }, el('image', { x: 0, y: 0, width: 818, height: 792 }),
+    el('g', { 'data-name': '100 100 120 17 13.6' }, text(100, 108, 'Right atrium 3.5')), el('g', { 'data-name': '100 400 80 17 13.6' }, text(100, 408, 'IVC 5.4')));
+  layNames(asEl(svg), 100);
+  assert.equal(names(svg).length, 2);
+  assert.equal(svg.getAttribute('data-dropped'), null);
+});
+
+test('item 11: a column is for the parts in its own band; a name whose part lies in the middle of the figure stays by it; and a far leader is seen all the way', () => {
+  const rows = Array.from({ length: 48 }, (_, i) => (i && i < 47 ? 0.8 : 0)).join(',');
+  const build = (strayX: number, vessel: [number, number]): E => {
+    // (three names hung on dots at the left edge, and a name at `strayX` on a vessel 350 wide, with no clear ground within its reach)
+    const ink = inkOf(160, 40, (x) => x > vessel[0] && x < vessel[1]);
+    return el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-wrap': rows, 'data-wrap-l': rows, 'data-ink': ink }, el('image', { x: 0, y: 0, width: 818, height: 792 }),
+      el('line', { x1: 40, y1: 370, x2: 88, y2: 370 }), dot(40, 370), el('line', { x1: 30, y1: 400, x2: 88, y2: 405 }), dot(30, 400), el('line', { x1: 35, y1: 430, x2: 88, y2: 445 }), dot(35, 430),
+      el('g', { 'data-name': '90 362 70 17 13.6' }, text(90, 370, 'Arteriole')), el('g', { 'data-name': '90 397 70 17 13.6' }, text(90, 405, 'Lymphatic')), el('g', { 'data-name': '90 437 70 17 13.6' }, text(90, 445, 'Ductule')),
+      el('g', { 'data-name': `${strayX} 200 40 17 13.6` }, text(strayX, 208, 'Vein')));
+  };
+  const mid = build(405, [250, 600]);
+  columnNames(asEl(mid));
+  const midNames = names(mid), vein = midNames.find((g) => said(g) === 'Vein')!;
+  assert.equal(midNames.filter((g) => g.getAttribute('data-col') != null).length, 3, 'the three names at the edge make the column');
+  assert.equal(vein.getAttribute('data-col'), null, 'the name whose part is mid-figure does not go to the column');
+  // (the same name near the column's side does join it: the band is what keeps the other out)
+  const near = build(110, [100, 420]);
+  columnNames(asEl(near));
+  assert.equal(names(near).find((g) => said(g) === 'Vein')!.getAttribute('data-col') !== null, true);
+  // (its leader, a far one, is made visible at the printed size)
+  layNames(asEl(near), 70);
+  const unit = 70 / Number(near.getAttribute('viewBox')!.split(' ')[2]);
+  const far = near.children.filter((k) => k.getAttribute('data-far') != null);
+  assert.ok(far.length >= 1, 'the column\'s far leaders are marked');
+  for (const f of far) {
+    assert.ok(Number(f.getAttribute('stroke-width')) * unit >= 0.2 - 0.01, 'at least 0.2 mm wide on paper');
+    const i = near.children.indexOf(f), halo = near.children[i - 1]!;
+    assert.equal(halo.getAttribute('data-halo'), '', 'over a paper halo that is wider');
+    assert.ok(Number(halo.getAttribute('stroke-width')) > Number(f.getAttribute('stroke-width')));
+  }
+  assert.equal(parseInkAttr(near.getAttribute('data-ink')) !== null, true);
+});
