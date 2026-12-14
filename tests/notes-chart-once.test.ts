@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBuiltin } from '../src/decks/registry.ts';
-import { blocksOf, handoutHTML } from '../src/ui/deck/handout.ts';
+import { blocksOf, handoutHTML, sameNumbers, supersededCharts } from '../src/ui/deck/handout.ts';
 
 const svg = (label: string, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 200" width="420" height="200" style="aspect-ratio: 420 / 200" role="img" aria-label="${label}"${extra}><rect x="0" y="0" width="420" height="200" fill="rgba(0,0,0,0.1)"/></svg>`;
 const count = (s: string, sub: string) => s.split(sub).length - 1;
@@ -69,4 +69,15 @@ test('a comparison prints whole, its panels shown before included (ruling A8, 14
   // (a single chart after them that says one's numbers again, under any name, is still left out)
   const again = new Map(charts).set(ids.at(-2)!, [svg(cirr, ' data-name="Cirrhosis again"')]);
   assert.equal(count(handoutHTML(d, [], '', again), 'Intestine 29, Portal vein 25'), 2, 'a lone repeat after the comparison is left out');
+});
+
+test('where the case stands on a chart is no difference in what it says: the same curve with its ring moved prints once (design lead ruling A9, pregnancy p3 and p6)', () => {
+  const first = svg('Cardiac output across pregnancy: 4.5 L/min at 0 weeks, 6.5 L/min at 32 weeks; this case at 12 weeks: cardiac output 5.1 L/min, heart rate 80 per min', ' data-ring="12"');
+  const later = svg('Cardiac output across pregnancy: 4.5 L/min at 0 weeks, 6.5 L/min at 32 weeks; this case at 28 weeks: cardiac output 6.2 L/min, heart rate 88 per min', ' data-ring="28"');
+  assert.equal(sameNumbers(first), sameNumbers(later), 'the two say the same numbers');
+  assert.deepEqual([...supersededCharts([first, later])], [first], 'the first goes, the later one prints');
+  // (a chart that says another number still prints)
+  const other = svg('Cardiac output across pregnancy: 4.5 L/min at 0 weeks, 7.0 L/min at 32 weeks; this case at 28 weeks: cardiac output 6.2 L/min, heart rate 88 per min', ' data-ring="28"');
+  assert.notEqual(sameNumbers(first), sameNumbers(other));
+  assert.deepEqual([...supersededCharts([first, other])], []);
 });
