@@ -76,3 +76,14 @@ plate: geometry, markup, the fill beside the figure), `notes-pages.ts` (regions 
 - The rebuild was laid out in one approved headless Chromium run (two real talks, Sites and causes and The portal circulation, on Letter and the iPhone sheet, with stand-in pictures from his notes PDF):
   `/mnt/project-files/notes-wrap-redesign-13dec/`. Every figure block wrapped; no figure fell back to a column. Not yet printed from Safari or an iPhone.
 - **Second pass on the outside reviews (13 Dec, after his "those still suck" on run10).** The figures' names grow on paper toward 8 pt about their own middle (`figures/grow.ts`; svg.ts keeps a name, its value and unit as one group), never past the figure, the words beside it or another name; the wrap edge steps in 3 mm, so lines no longer jitter by a millimetre; columns above a plate are judged level by what they hold (a column's box read level beside three lines); a block whose plate does not fit goes on in the columns with its figure a whole column wide (at most a sixth smaller), never a thumbnail; page 1 opens with the title, the standfirst and the first figure, the objectives and running order under it (at a column's head when the sheet has no room); titles, heads, standfirst and folios in Inter, Fraunces for the reading text and the initial only (his pick).
+
+## Figure groups (14 Dec 2026)
+
+A block with several figures (a timeline's moments, a slider's steps, a control's states) prints one **figure group**, a textbook figure panel (contract: `src/ui/deck/figures/group.ts`):
+- 2 to 6 panels a, b, c in print order, every panel on one stage box at one scale, each a faded-edge figure with no box and a bold letter in its top-left corner (ringed in paper white).
+  Two and three stand in a row, four two by two, five and six two rows of three (a short last row is centred).
+- One caption under the group: "Fig. N", then what each panel shows ("a Day 0, b Day 90"), then the lens key (each lens once; with two or more lenses each key says which letters it colours).
+- The group is one picture the shape of its grid, laid as a hero plate (full width, `figureOf` group branch: all-1 outline, caption height `data-cap-mm`): the words go under it, or beside it where
+  a smaller version leaves a measure. A group set in the columns for want of room counts six spills against the sheet, so a sheet ends first.
+- Keys in the figures Map: `<id>`, `<id>#2`, `<id>#3`...; each panel carries `data-panel` (label) and `data-lens` (`tagPanel`). A panel never gets a column of names beside it (`columnAll` skips `.gp`).
+Not yet seen on a device; laid in headless Chromium with stand-in pictures.

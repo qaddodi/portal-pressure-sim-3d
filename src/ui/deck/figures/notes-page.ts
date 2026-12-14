@@ -11,6 +11,8 @@ import { loadDeck } from '../deck-of.ts';
 import { W } from '../words.ts';
 import { drawFigures, type Run, type Walk } from './run.ts';
 import { isFigureMsg, type FigureMsg } from './protocol.ts';
+import { readKept, keepFigures } from './keep.ts';
+import { readMine } from '../script-library.ts';
 
 /** The Mac the figures are framed for: the app's own default screen (ui-store.ts vp). */
 export const MAC = { w: 1280, h: 800 } as const;
@@ -65,17 +67,38 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
     st.textContent = `.nf-frame { position: fixed; left: 0; top: 0; width: ${MAC.w}px; height: ${MAC.h}px; border: 0; z-index: 2147481999; } .nf-drawing { overflow: hidden; }`;
     doc.head.append(st);
   }
-  const frame = doc.createElement('iframe');
-  frame.name = NOTES_FRAME; frame.title = 'The figures being drawn'; frame.setAttribute('aria-hidden', 'true'); frame.tabIndex = -1;
-  frame.className = 'nf-frame';
-  frame.src = new URL('./', win.location.href).href;
-  doc.body.append(frame);
-  doc.body.classList.add('nf-drawing');
-  const back = new URL('./', win.location.href).href;
-  const walk = frameWalk(frame, win, frameRatio(win.innerWidth, win.innerHeight, win.devicePixelRatio));
-  const run: Run = drawFigures(deck, { doc, walk, auto: true }, (figures) => {
+  // (the frame, made only when the figures must be drawn: a talk whose figures this device kept for this build (keep.ts) starts no app at all)
+  let frame: HTMLIFrameElement | null = null;
+  const makeFrame = (): HTMLIFrameElement => {
+    const f = doc.createElement('iframe');
+    f.name = NOTES_FRAME; f.title = 'The figures being drawn'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    f.className = 'nf-frame';
+    f.src = new URL('./', win.location.href).href;
+    doc.body.append(f);
+    doc.body.classList.add('nf-drawing');
+    return f;
+  };
+  // (a page opened as a tab of its own (talk/library.ts, &tab) leaves the app in the tab it came from: it has no way back, the reader goes back to that tab)
+  const tab = new URLSearchParams(win.location.search).has('tab');
+  const back = tab ? undefined : new URL('./', win.location.href).href;
+  const ratio = frameRatio(win.innerWidth, win.innerHeight, win.devicePixelRatio);
+  const walk: Walk = async (d, asks, on) => {
+    const mine = d.mine ? readMine().find((x) => x.id === d.id) ?? null : null;
+    const kept = await readKept(d.id, mine).catch((): null => null);
+    if (kept && asks.every((a) => kept.has(a.block))) {
+      asks.forEach((a, i) => { on.at(i); on.took(i, kept.get(a.block) ?? null); });
+      return;
+    }
+    frame = makeFrame();
+    await frameWalk(frame, win, ratio)(d, asks, on);
+  };
+  const run: Run = drawFigures(deck, {
+    doc, walk, auto: true,
+    // (every figure drawn: kept on this device for this build, so the next Print notes of this talk opens at once, in a tab of its own)
+    keep: (_id, figures) => { void deck.then((d) => { if (d) void keepFigures(d.id, figures, d.mine ? readMine().find((x) => x.id === d.id) ?? null : null); }); },
+  }, (figures) => {
     // (the frame's app is let go before the notes' own numbers are worked out: never two engines at once)
-    fadeAway(frame, D_SMALL, EASE_ARRIVE, (fn, ms) => clock.afterReal(fn, ms, 'notes-page'))();   // (under the sheet: nothing is seen go)
+    if (frame) fadeAway(frame, D_SMALL, EASE_ARRIVE, (fn, ms) => clock.afterReal(fn, ms, 'notes-page'))();   // (under the sheet: nothing is seen go)
     void import('../handout.ts').then((h) => h.openHandout(deck, win, figures, back)).catch((e: unknown) => say(why(e)));
   }, () => say(W.notFound));
   /** a failure, said on the sheet (its words line), with the way back */
@@ -83,6 +106,7 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
     const line = doc.querySelector('.nf-say'), t = doc.querySelector('.nf-title');
     if (t) t.textContent = 'The notes couldn’t be made';
     if (line) line.textContent = words;
+    if (!back) return;
     const a = doc.createElement('a'); a.className = 'nf-btn nf-quiet nf-back'; a.href = back; a.textContent = 'Back to the app';
     doc.querySelector('.nf-acts')?.append(a);
   };

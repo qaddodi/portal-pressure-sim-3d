@@ -97,20 +97,28 @@ under it in words and colours (`handout.ts figKeyHTML`, the app's own `keyModel`
 - **Mac-size figures, drawn on the reader's device** (owner, 13 Dec 2026: "When drawing the notes the figures render Mac size so the notes are always good anywhere I open them").
   Print notes leaves the app for the notes page in the same tab (`talk/library.ts notes`, `location.replace(./?notes=<id>)`), so the app the reader had open is gone with its memory.
   The notes page is not the app (`src/entry.ts`): it holds the app in a 1280 x 800 frame (`figures/notes-page.ts`, the app's own default screen), on the screen under a quiet sheet, so the
-  frame lays out, styles and frames each figure exactly as a Mac does on any device. The app in the frame (`figures/frame-walk.ts`) walks the talk with the reader's own walk (`in-app.ts`:
-  the capture's stepToEnd and stillPage, each figure cropped to the room the cards leave) and posts each figure back; the sheet shows each as it comes, then the frame is let go and the notes
-  are laid out in the page at once, with "Back to the app" beside Print (the app starts again where the reader was). "Notes without figures" is the way out while they are drawn.
+  frame lays out, styles and frames each figure exactly as a Mac does on any device. The app in the frame (`figures/frame-walk.ts`) takes each figure on the snapshot method
+  (`figures/snap-walk.ts`, 14 Dec: the capture's one-step slide set, a quarter of a second a slide on his iPhone, where the old card-by-card walk took seconds a figure) and posts it back;
+  the sheet shows only a progress bar (his 14 Dec "I keep seeing the figures being drawn ... I see loading bar"), then the frame is let go and the notes are laid out in the page at once,
+  with "Back to the app" beside Print. "Notes without figures" is the way out while they are drawn. A talk of your own, or a page whose snapshot host cannot start, is walked the old way.
+  **Kept per build** (`figures/keep.ts`): a talk whose every figure was drawn is kept on the device (IndexedDB) for that build; the next Print notes of it draws nothing and starts no app,
+  so it opens in a tab of its own (`?notes=<id>&tab`, no "Back to the app": the app stays in its tab). Only the newest build's figures are kept; a local run keeps none.
   The pixel ratio is no more pixels than the screen's own app draws (`frameRatio`, at most 2; about 1.3 on an iPhone, 2 on a Mac); the renderer is resized once for the walk and every canvas made 0 x 0.
   Why (13 Dec): a second copy of the app beside the first made his iPhone load the page again, with the frame in the page and in a tab of its own; here only one app runs at a time.
-- **The moment** is the slide as the room last sees it: the block's last card stepped to its end (`capture-jump.ts stepToEnd`), then still (`capture-settle.ts stillPage`), the walk
-  Settings > Capture this deck already ships, at the audit's clock speed. Light look, flow marks off.
+- **The moment** is the slide as the room last sees it: the block's last slide at its last beat (or the end of its procedure), as the capture plans a picked slide
+  (`capture-fast-plan.ts planFast`), set by the snapshot host and checked after the picture (a picture the page moved under is taken again). Light look, flow marks off.
 - **Labels are real text** (`figures/svg.ts`): the label layers are read as the capture reads the page (`capture-dom.ts readLayers`) and written as SVG text with their halo
   (`paint-order: stroke`), leaders and rings as SVG lines and shapes; the figure is the only raster, a JPEG at 3x the box. Sharp at any zoom and found by a search in the PDF.
 - **Which blocks** (`figures/blocks.ts figureAsks`): a slide with a scene or a named shot, no summary table and no centred 2D panel, and only where the picture changes from the block
   before (view, camera, lens, names, patient, catheter, time-lapse, instrument). 424 of 525 blocks over the 43 talks, about 10 a talk, 20 at most (Ascites).
+- **Button states** (14 Dec 2026, his words: "Buttons slides should have all states depending on what button figures"; `figures/states.ts`, `figures/press-opt.ts`): a slide whose compare row (treatment, patient, lens,
+  the lobule's drawing) changes the figure is asked for as a group, one figure a button in the row's order, the slide's own button drawn as the slide ends and every other pressed. `snap-walk.ts` presses the button
+  with the audit's own press (`host-press.ts pressStep`, held as `api.again`), waits until the press has reached the slide and the model is paused again, draws, checks, and puts the controls back. Keys are the one
+  scheme of the figure threads: `<block>`, `<block>#2`, `#3`... Each figure carries `data-panel` (the button's words: what was chosen) and `data-lens`. A button whose figure came out exactly as another of its slide's is
+  kept as a bare `<svg data-same="<key>">` (counted as drawn so the talk is kept; a group leaves it out). Buttons that only move an instrument (`gate`, `tool`) and the scale pill (not on any slide) print nothing;
+  a question's options change no figure. About 69 groups, 89 pressed figures over the 43 talks. The old card-by-card walk (fallback) draws the own state only.
 - **Never a wrong picture:** a figure whose own state did not arrive, or that could not be drawn within 45 s, prints none; a frame that does not start prints the notes as before.
-- Not done yet from recs.md: names solved with no memory of the slide before (the frame keeps the solver's standing spots), a cache that lasts across reloads, and the snapshot host's
-  prepare / verify (the frame uses the Capture this deck walk). Tests: `tests/notes-figures.test.ts` (every talk, the SVG, placement, key, bare plan, storage seal) and
+- Not done yet from recs.md: names solved with no memory of the slide before (the frame keeps the solver's standing spots). Tests: `tests/notes-figures.test.ts` (every talk, the SVG, placement, key, bare plan, storage seal) and
   `tests/notes-figures-mounts.test.ts` (the sheet and the frame's messages, mounted).
 
 ## Wrap (13 Dec 2026, his pick: direction A of `/mnt/project-files/notes-design-13dec/`; sheet `docs/approved/notes-wrap.md`)
@@ -134,3 +142,9 @@ His words: "Like text moves around figure and no harsh transitions like squares 
 - **The screen fit on a phone** reads the page's layout width (`documentElement.clientWidth`), not `innerWidth`: the notes page held the 1280 px figure frame, and the sheets showed at full size, cut off (likely cause, 13 Dec).
 - Tests: `tests/notes-wrap.test.ts` (stand-in document `tests/notes-wrap-dom.ts`). One approved headless Chromium run (13 Dec, two real talks, Letter and the iPhone sheet, stand-in pictures from his Portal circulation
   notes PDF): `/mnt/project-files/notes-wrap-redesign-13dec/`. Not yet seen in Safari.
+
+Opening and end (14 Dec 2026, notes front and end matter thread): the review at the end of a talk is set as a textbook sets its chapter review (`handout.ts` `.check` rules, `src/ui/deck/notes-end.ts`).
+Each question is the sans, semibold; its answer the reading face in the second ink; a later question carries a small "Section N" line; the number is large in the accent, a hairline between questions.
+Every size reads `--e`, which `fitEnd` sets once the sheets are laid to the largest of 1.3, 1.24, 1.18, 1.12, 1.06 the last sheet takes (none: 1), so a short review fills its page in larger type; a review that is longer than a page stays at 1.
+Whitespace left under it is the talk's end, which the owner's no-blank-area rule allows. "In this chapter" shows the page each part starts on (`numberOutline`: the slot is in the markup, the number is written after layout, so nothing moves).
+The summary, the aims, the review questions and a slide's case are read through the readings' braces like any slide's words; `tests/notes-end.test.ts` fails on a brace in any talk's notes.

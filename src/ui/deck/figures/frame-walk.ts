@@ -7,6 +7,7 @@ import { clock } from '../../../clock/frame.ts';
 import { loadDeck } from '../deck-of.ts';
 import { figureAsks } from './blocks.ts';
 import { walkInApp } from './in-app.ts';
+import { walkSnapshot, SnapUnavailable, type SnapLaps } from './snap-walk.ts';
 import { isFigureMsg, type FigureMsg } from './protocol.ts';
 
 /** The longest the frame waits for the app to be up, ms of real time. */
@@ -32,11 +33,23 @@ export function runNotesFrame(): void {
       started = true;
       void loadDeck(m.deck).then(async (d) => {
         if (!d) { post({ nf: 'failed', why: `no talk ${m.deck}` }); return; }
-        await walkInApp(d, figureAsks(d), {
-          at: (i) => post({ nf: 'at', i }),
-          took: (i, svg) => post(svg ? { nf: 'shot', i, svg } : { nf: 'miss', i }),
+        const asks = figureAsks(d), hooks = {
+          at: (i: number) => post({ nf: 'at', i }),
+          took: (i: number, svg: string | null) => post(svg ? { nf: 'shot', i, svg } : { nf: 'miss', i }),
           stopped: () => stopped,
-        }, m.ratio);
+        };
+        // (the snapshot method, a quarter of a second a slide on his iPhone (snap-walk.ts); a talk of your own, or a page whose host cannot start, is walked the old way)
+        const laps: SnapLaps = { warm: 0, prepare: 0, figures: [] };
+        try {
+          if (d.mine) throw new SnapUnavailable('a talk of your own');
+          await walkSnapshot(d, asks, hooks, m.ratio, laps);
+          const each = laps.figures.map(Math.round).join(', ');
+          console.info(`[notes] figures on the snapshot method: opening ${Math.round(laps.warm)} ms, states and charts ${Math.round(laps.prepare)} ms, figures ${each} ms`);
+        } catch (e) {
+          if (!(e instanceof SnapUnavailable)) throw e;
+          console.warn(`[notes] the snapshot method could not start (${e.message}); the talk is walked`);
+          await walkInApp(d, asks, hooks, m.ratio);
+        }
         post({ nf: 'done' });
       }).catch((err: unknown) => post({ nf: 'failed', why: String((err as Error)?.message ?? err) }));
     }

@@ -1,8 +1,8 @@
 // The figures' names laid on paper, on the printed SVG itself (owner's rules, 13 Dec 2026, for every figure of every talk and custom deck): crowded edge names in a column beside the drawing,
 // before the notes are laid out (the column widens the figure, and the words wrap its new outline); then, once each figure's printed width is known, every name grown toward 8 pt, slid off
 // the vessel strokes and kept out of the faded edge, its leader redrawn to where it now stands. The numbers are all grow.ts (pure, tested in node); this file only reads and writes the SVG.
-import { GROW_MAX, aboutTransform, columnK, edgeColumns, fadeInset, growTransform, linkLeaders, parseName, placeNames, stackOf, stackedAt, widenRows,
-  type NameBox, type NameIn, type NameText, type Pt, type Stack } from './grow.ts';
+import { GROW_MAX, PRINT_GUESS_MM, aboutTransform, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
+  type Link, type NameBox, type NameIn, type NameText, type Pt, type Stack } from './grow.ts';
 import { FEATHER, GRID_W, SEAM, parseInkAttr, parseWrapAttr, wrapAttr } from './wrap.ts';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -25,7 +25,7 @@ function picOf(svg: Element, vb: { w: number; h: number }): { w: number; h: numb
 }
 
 const nameEls = (svg: Element): Element[] => kids(svg).filter((g) => tag(g) === 'g' && g.getAttribute('data-name') != null);
-const textsOf = (g: Element): NameText[] => kids(g).map((t) => ({ x: num(t, 'x'), y: num(t, 'y'), size: num(t, 'font-size') }));
+const textsOf = (g: Element): NameText[] => kids(g).map((t) => ({ x: num(t, 'x'), y: num(t, 'y'), size: num(t, 'font-size'), ...(t.getAttribute('data-val') != null ? { val: true } : {}) }));
 /** The name in two lines, when it is all text (a chip's ground would need its own shape). */
 const stackFor = (g: Element, b: NameBox): Stack | null => (kids(g).every((t) => tag(t) === 'text' && num(t, 'font-size') > 0) ? stackOf(b, textsOf(g)) : null);
 
@@ -85,7 +85,12 @@ export function columnNames(svg: Element): void {
   if (ok.length < 3) return;
   const names: NameIn[] = ok.map(({ b, g }) => ({ box: b, two: stackFor(g, b) }));
   const { dots, leads } = marksOf(svg);
-  const cols = edgeColumns(names, linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w), pic);
+  const links = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w);
+  // (the names no clear ground holds, judged at the size the figure is guessed to print, may join a column the figure has, a leader to where each stood)
+  const faded = svg.getAttribute('data-plate') == null && svg.getAttribute('data-wrap') != null, unit = PRINT_GUESS_MM / pic.w;
+  const strays = strayNames(names, pic, unit, { ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : 0 })
+    .map((i): Link => links.find((l) => l.name === i) ?? { name: i, dot: { x: names[i]!.box.x + names[i]!.box.w / 2, y: names[i]!.box.y + names[i]!.box.h / 2 }, lead: -1, at: 0 });
+  const cols = edgeColumns(names, links, pic, GROW_MAX, strays);
   if (!cols.names.length) return;
   const gone = new Set<Element>(), paths: Element[] = [], spans: [number, number, number, number][] = [];
   for (const c of cols.names) {
@@ -95,8 +100,10 @@ export function columnNames(svg: Element): void {
     shift(g, c.box.x - at.x, c.box.y - at.y);
     g.setAttribute('data-name', boxAttr(c.box));
     g.setAttribute('data-col', `${c.side} ${r1(c.about.x)} ${r1(c.about.y)}`);
-    const old = leads[c.lead]!.el, paint = leadPaint(old);
-    gone.add(old);
+    const old = c.lead >= 0 ? leads[c.lead]!.el : null, paint = old ? leadPaint(old) : { color: nameInk(g), w: r1(FAR_LEAD.w * pic.w), op: FAR_LEAD.op };
+    if (old) gone.add(old);
+    // (a name that had no leader of its own marks where it stood with a small dot, as the app marks a leader's vessel end)
+    if (!old) paths.push(make(svg, 'circle', { cx: r1(c.path[0].x), cy: r1(c.path[0].y), r: r1(DOT_R * pic.w), fill: paint.color, opacity: '0.85' }));
     paths.push(make(svg, 'path', { d: `M${c.path.map((p) => `${r1(p.x)} ${r1(p.y)}`).join(' L')}`, fill: 'none', stroke: paint.color, 'stroke-width': paint.w,
       'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: paint.op }));
     // (what the column takes beside the picture, at the most its names grow: the words lay their lines clear of it)
@@ -116,12 +123,38 @@ export function columnNames(svg: Element): void {
   }
 }
 
-/** Every figure under `root` (each `.fig-pic`'s svg) through columnNames. */
+/**
+ * Every name of a figure set at one size (grow.ts evenName): the value and unit the app sets larger than the words come down to the words' size, the value in bold, the words keep their
+ * line, and the name's box is its new one. Before the columns and the wrap are made, so they are judged on the names as printed. A name already at one size is left as it is.
+ */
+export function evenNames(svg: Element): void {
+  for (const g of nameEls(svg)) {
+    const b = parseName(g.getAttribute('data-name'));
+    if (!b || g.getAttribute('data-even') != null || !kids(g).every((t) => tag(t) === 'text' && num(t, 'font-size') > 0)) continue;
+    const e = evenName(b, textsOf(g));
+    if (!e) continue;
+    const y = num(kids(g).reduce((a, t) => (num(t, 'x') < num(a, 'x') ? t : a), kids(g)[0]!), 'y');
+    for (const t of kids(g)) {
+      const x0 = num(t, 'x'), s0 = num(t, 'font-size'), sw = t.getAttribute('stroke-width');
+      t.setAttribute('x', r1(e.at.get(x0) ?? x0));
+      t.setAttribute('y', r1(y));
+      t.setAttribute('font-size', r1(e.size));
+      // (a halo is a share of the letters' size)
+      if (sw != null && s0 > 0) t.setAttribute('stroke-width', r1((Number(sw) * e.size) / s0));
+      if (e.val != null && x0 >= e.val - 0.01) { t.setAttribute('data-val', ''); t.setAttribute('font-weight', '700'); }
+    }
+    g.setAttribute('data-name', boxAttr(e.box));
+    g.setAttribute('data-even', '');
+  }
+}
+
+/** Every figure under `root` (each `.fig-pic`'s svg) through evenNames, then columnNames. */
 export function columnAll(root: Element): void {
   for (const k of kids(root)) {
     if (!hasCls(k, 'fig-pic')) { columnAll(k); continue; }
     const svg = kids(k)[0];
-    if (svg && tag(svg) === 'svg') columnNames(svg);
+    // (a panel of a figure group keeps its shape: the group is laid out as one picture, figures/group.ts)
+    if (svg && tag(svg) === 'svg') { evenNames(svg); if (!hasCls(k, 'gp')) columnNames(svg); }
   }
 }
 
@@ -148,7 +181,7 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
   const links = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w);
   // (a plate is clipped whole, and a figure with no wrap design wears no fade: only the faded picture keeps its names inside its fade)
   const faded = svg.getAttribute('data-plate') == null && svg.getAttribute('data-wrap') != null;
-  const laid = placeNames(names, pic, unit, {
+  const { laid } = placeFit(names, pic, unit, {
     ...(rightMm ? { right: (y0: number, y1: number) => toX(rightMm(mm(y0), mm(y1))) } : {}),
     ...(leftMm ? { left: (y0: number, y1: number) => toX(leftMm(mm(y0), mm(y1))) } : {}),
     ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : 0,
@@ -191,5 +224,9 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
   svg.replaceChildren(...kids(svg).flatMap((e) => (e === im ? [e, ...added] : [swap.get(e) ?? e])));
 }
 
+/** A name's own ink: the colour of its first text that is painted (the halo texts are not). */
+const nameInk = (g: Element): string => kids(g).map((t) => t.getAttribute('fill') ?? '').find((f) => f && f !== 'none' && !/rgba\(0, ?0, ?0, ?0\)/.test(f)) ?? 'currentColor';
+/** The radius of the dot at a stray name's leader end, as a share of the picture's width. */
+const DOT_R = 2.6 / 818;
 /** A leader drawn for a name that went far from where it stood: its width a share of the picture's width, and its opacity. */
 const FAR_LEAD = { w: 1.2 / 818, op: '0.7' };

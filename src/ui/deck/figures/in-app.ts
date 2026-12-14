@@ -131,7 +131,7 @@ function printFaults(out: HTMLCanvasElement, wrap: Wrap): string[] {
 }
 
 /** The figure in its room now, with its names: one SVG, or the reason it could not be made. `id` names the figure on the notes page (its mask is found by it). */
-async function drawFigure(label: string, ratio: number, id: string, quality = QUALITY): Promise<{ svg: string } | { why: string }> {
+export async function drawFigure(label: string, ratio: number, id: string, quality = QUALITY): Promise<{ svg: string } | { why: string }> {
   // (the renderer is set to the picture's ratio once, at the first figure, and kept there for the walk: no resize down and back up, and no second full draw, per figure.
   // walkInApp puts the resting ratio back once, when it ends; the sheet covers the page, so its picture is never seen at the other size)
   const shot = figureShot.take(ratio, { keepSize: true, restore: false });
@@ -176,6 +176,8 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   const real = (ms: number): number => ms * SPEED;
   const kit = { cardUp: () => true };
   const still = async (): Promise<string> => (await k.stillPage(real, false, false, kit)).moving;
+  // (a compare button's figure is the snapshot method's (snap-walk.ts presses the button); this walk prints the slide's own state only)
+  if (a.button && !a.button.own) return null;
   const at = stopOf(a.slide);
   if (at < 0 || !live()) return null;
   const store = useUi.getState, stops = store().stops.length;

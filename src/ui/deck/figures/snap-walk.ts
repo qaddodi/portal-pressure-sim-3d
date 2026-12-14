@@ -1,0 +1,173 @@
+// Print notes' figures on the snapshot method (14 Dec 2026, Mohammad: "Why would it take min to draw figures and takes milliseconds to draw entire slides ... make it work fast").
+// The old walk (in-app.ts walkInApp) pressed through every card of each figure's slide and waited for the page to come to rest after each press, as a person would see it: seconds a figure
+// on a phone, and most of the notes' wait. The audit's capture takes a whole slide in about a quarter of a second on his iPhone with the snapshot host (docs/snapshot.md): the slide's final
+// state is set in one step (its patient put back from the baked states, the stop and beat applied directly, the cards' and names' layout solved once), the figure is drawn once, and the
+// check after the picture refuses one the page moved under. This walk asks that same host for each figure's slide at the state a person is left on (its last beat, the end of its
+// procedure: capture-fast-plan.ts planFast with a pick, the jump's own end) and crops the figure out of that one draw with the walk's own code (in-app.ts drawFigure), so a figure is
+// framed, named and judged exactly as before. A talk the host cannot take (one of your own, a page with no GPU) is walked the old way (notes-page.ts / frame-walk.ts fall back).
+import { clock } from '../../../clock/frame.ts';
+import { useUi } from '../../ui-store.ts';
+import { useSettings } from '../../../state/settings.ts';
+import { useBlood } from '../../../scene/blood/options.ts';
+import { sceneApi } from '../../../scene/api.ts';
+import { figureShot } from '../../../scene/figure-shot.ts';
+import { talkOn } from '../../../state/deck.ts';
+import { leaveTalk } from '../../shell/talk.ts';
+import type { Deck } from '../../../decks/schema.ts';
+import type { LookChoice } from '../../../looks/looks.ts';
+import type { FigureAsk } from './blocks.ts';
+import type { WalkHooks } from './run.ts';
+import { pressOption } from './press-opt.ts';
+import { sameAs, sameKey, stampState } from './states.ts';
+import type { ChoiceRef } from '../../debug/audit/capture-fast-plan.ts';
+
+/** The longest the page may take to draw its first figure before the host is called unavailable (then the old walk draws the notes' figures), ms of real time. */
+const READY_MS = 30000;
+/** One figure's longest: past it the figure prints without a picture and the next is asked for (as the old walk). */
+const FIGURE_MS = 45000;
+/** Tries a figure gets when the page moved under its picture (the capture's own retake). */
+const TRIES = 2;
+/** A figure past this (real ms) says in the console what it waited on. */
+const SLOW_MS = 1500;
+
+/** The host could not start on this page: the caller walks the talk the old way. */
+export class SnapUnavailable extends Error { constructor(why: string) { super(why); this.name = 'SnapUnavailable'; } }
+
+/** Laps of the walk, real ms (the notes page's console line, and the test). */
+export interface SnapLaps { warm: number; prepare: number; figures: number[] }
+
+/** The stop and beat a figure is taken at: the last picture the capture would take of the slide's stop (its last beat, or the end of its procedure's last step). Pure. */
+export function endOf<T extends { slideId: string; stop: number }>(items: readonly T[], slide: string): T | null {
+  let out: T | null = null;
+  for (const it of items) if (it.slideId === slide) out = it;
+  return out;
+}
+
+/** A button's figure marked as the figure of a button (states.ts stampState), or, where it is exactly a figure of its slide already drawn, the mark of that one
+ *  (`shown`: slide, then picture to key). */
+function markButton(svg: string, a: FigureAsk, shown: Map<string, Map<string, string>>): string {
+  const seen = shown.get(a.slide) ?? new Map<string, string>(), pic = sameKey(svg, a.block), twin = seen.get(pic);
+  shown.set(a.slide, seen);
+  if (twin) return sameAs(twin, a.button!.own);
+  seen.set(pic, a.block);
+  return stampState(svg, a);
+}
+
+const waitReal = (ms: number): Promise<null> => new Promise((ok) => { clock.afterReal(() => ok(null), ms, 'notes-snap'); });
+
+/**
+ * Draws `asks` of built-in talk `deck` on the snapshot method in this page, handing each figure over as it is drawn. Throws SnapUnavailable before drawing anything when the host cannot start
+ * (nothing of the page was changed then, so the caller may walk the talk the old way). Puts back what it changed when it ends: the look, the flow marks, the drawing, the talk.
+ */
+export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: WalkHooks, ratio: number, laps?: SnapLaps): Promise<void> {
+  const t0 = clock.nowReal();
+  const [{ createSnapshotApi }, plan, { stopsOf }, { procOfStop }, { prepareDeck }, { pagePrepare }, { setStaticLayout }, { setStaticApply }, { setCaptureStill }, { setCaptureSettle },
+    { holdCssStill }, { setModelBank }, { drawFigure }, { restoreStep }, { choicesNow }] = await Promise.all([
+    import('../../../debug/snapshot/mount.ts'), import('../../debug/audit/capture-fast-plan.ts'), import('../presenter-machine.ts'), import('../../debug/audit/capture-proc.ts'),
+    import('../../../debug/snapshot/prepare-deck.ts'), import('../../debug/audit/capture-prepare.ts'), import('../../../debug/snapshot/static/layout-once.ts'),
+    import('../../../debug/snapshot/static/apply-pos.ts'), import('../../../shared/a11y/motion.ts'), import('../../cards/arrival.ts'), import('../../debug/audit/capture-still-css.ts'),
+    import('../../talk/model-bank.ts'), import('./in-app.ts'), import('../../../debug/snapshot/host-press.ts'), import('../../debug/audit/capture-choices.ts'),
+  ]);
+  // (the pictures to take: each figure's slide at the state a person is left on, as the capture plans a picked slide)
+  const stops = stopsOf(deck);
+  const fast = [{
+    id: deck.id, title: deck.title,
+    stops: stops.map((s, stop, all) => (s.kind === 'slide'
+      ? { kind: 'slide' as const, slideId: s.slide.id, title: s.slide.title, beats: s.beats, proc: procOfStop(deck, all, stop), ...(s.slide.lapse?.plays ? { lapse: true } : {}) }
+      : { kind: s.kind, title: s.kind, beats: 1 })),
+  }];
+  const stopOf = (slide: string): number => stops.findIndex((s) => s.kind === 'slide' && s.slide.id === slide);
+  const pick = new Set(asks.map((a) => `${deck.id}:${stopOf(a.slide)}`));
+  const items = plan.planFast(fast, pick, () => 'notes');
+  const picked = new Set(asks.map((a) => `${deck.id}/${a.slide}`));
+  const shown = new Map<string, Map<string, string>>();
+
+  // (the host of this page: the live view is never drawn, each picture's one draw is the figure's own; a slide lands at once, its layout solved once)
+  const api = createSnapshotApi({ liveDraw: false, direct: true, stableQuiet: true });
+  const up = await Promise.race([api.ready.then(() => true), waitReal(READY_MS).then(() => false)]);
+  if (!up) throw new SnapUnavailable(`the figure had not drawn after ${READY_MS / 1000} s`);
+
+  const s = useSettings.getState(), look = { look: s.look, lookChosen: s.lookChosen, autoDetail: s.autoDetail };
+  const b = useBlood.getState(), marks = { chevrons: b.chevrons, keyChevrons: b.keyChevrons };
+  setStaticLayout(true); setStaticApply(true); setCaptureStill(true); setCaptureSettle(true);
+  const unholdCss = holdCssStill();
+  setModelBank(true);
+  try {
+    // the look the notes print in (Light), the flow marks off and the figure's own detail pinned: in memory only, and put back below
+    s.setUnsaved({ look: 'light' as LookChoice, lookChosen: true, autoDetail: false });
+    if (marks.chevrons) { b.setUnsaved({ chevrons: false, keyChevrons: false }); sceneApi.setBlood({}); }
+    clock.setDrawing(false);
+    // (the talk read in and opened, the lobule made when a figure needs it; then its states and its charts, before the first figure)
+    await api.warm?.([deck.id], deck.id, picked);
+    const p0 = clock.nowReal();
+    await prepareDeck(deck.id, pagePrepare(() => on.stopped(), picked));
+    if (laps) { laps.warm = p0 - t0; laps.prepare = clock.nowReal() - p0; }
+    // (the renderer set to the pictures' pixel ratio once, before the first figure: set inside the first figure's own draw, it read as "the size changed" to the check after it, and the
+    //  figure was taken twice; 14 Dec headless run)
+    const sized = figureShot.take(ratio, { keepSize: true, restore: false });
+    if (sized) { sized.canvas.width = 0; sized.canvas.height = 0; }
+    for (let i = 0; i < asks.length && !on.stopped(); i++) {
+      const a = asks[i]!, f0 = clock.nowReal();
+      on.at(i);
+      const it = endOf(items, a.slide);
+      const title = deck.slides.find((x) => x.id === a.slide)?.title ?? a.slide;
+      let svg: string | null = null;
+      if (it) {
+        api.beginPicture?.(it.id);
+        const one = async (): Promise<string | null> => {
+          for (let t = 0; t < TRIES && !on.stopped(); t++) {
+            let ticket;
+            const q0 = clock.nowReal();
+            try { ticket = await api.prepare(plan.slideTargetOf(it, 'light')); } catch (e) { console.warn(`[notes] ${a.slide}: ${String((e as Error)?.message ?? e)}`); continue; }
+            // (a compare button's figure: the button is pressed as the room presses it and the page waited for until the press has reached the slide; the controls are put back below)
+            const press = a.button && !a.button.own ? pressOption(a.button.k, a.button.of) : null, was: ChoiceRef[] = press ? choicesNow() : [];
+            try {
+              if (press) {
+                ticket = await api.again!(ticket, press.run);
+                if (press.outcome() !== 'pressed') {
+                  console.warn(`[notes] ${a.slide}: the button "${a.button!.label}" was ${press.outcome() === 'gone' ? 'not on the slide' : 'one that opens another card'}`);
+                  return null;
+                }
+              }
+              const d0 = clock.nowReal();
+              const made = await drawFigure(a.button && a.button.k > 0 ? `${title}, ${a.button.label}` : title, ratio, a.block);
+              if (clock.nowReal() - q0 > SLOW_MS) {
+                const ph = Object.entries(plan.phasesOf(api.stats())).filter(([, ms]) => ms >= 50).map(([k, ms]) => `${k} ${Math.round(ms)}`).join(', ');
+                console.warn(`[notes] ${a.slide}: setting the slide ${Math.round(d0 - q0)} ms (${ph}), the figure ${Math.round(clock.nowReal() - d0)} ms`);
+              }
+              if ('why' in made) { console.warn(`[notes] ${a.slide} printed without a picture: ${made.why}`); return null; }
+              const v = api.verify(ticket);
+              if (v.valid) return made.svg;
+              console.warn(`[notes] ${a.slide}: the page moved under the picture (${v.reasons.join('; ')})`);
+            } finally {
+              if (press && api.act) {
+                try { await api.act(ticket, restoreStep(was)); } catch (e) { console.warn(`[notes] ${a.slide}: the controls could not be put back: ${String((e as Error)?.message ?? e)}`); }
+              }
+              api.release(ticket);
+            }
+          }
+          return null;
+        };
+        svg = await Promise.race([one().catch((): null => null), waitReal(FIGURE_MS)]);
+        // (a slow figure says what it waited on, in the console and the notes page's laps: the picture's own deadline record, deadline.ts)
+        if (clock.nowReal() - f0 > SLOW_MS) {
+          const w = (api.waits?.() ?? []).filter((x) => x.ms >= 100).map((x) => `${x.dep} ${Math.round(x.ms)} ms`).join(', ');
+          console.warn(`[notes] ${a.slide} took ${Math.round(clock.nowReal() - f0)} ms${w ? `, waiting on ${w}` : ''}`);
+        }
+        api.endPicture?.();
+        // (a button's figure is marked with its words and lens; one that came out as another figure of its slide is kept as a mark of it, never a second picture)
+        if (svg && a.button) svg = markButton(svg, a, shown);
+      }
+      laps?.figures.push(clock.nowReal() - f0);
+      on.took(i, svg);
+    }
+  } finally {
+    setStaticLayout(false); setStaticApply(false); setCaptureStill(false); setCaptureSettle(false); unholdCss(); setModelBank(false);
+    figureShot.release();
+    useSettings.getState().setUnsaved(look);
+    if (marks.chevrons) { useBlood.getState().setUnsaved(marks); sceneApi.setBlood({}); }
+    useUi.getState().setDocked(false);
+    if (talkOn()) leaveTalk();
+    clock.setDrawing(true);
+  }
+}
