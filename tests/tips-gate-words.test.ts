@@ -18,11 +18,12 @@ const wordsOf = (s: Record<string, unknown>): string[] =>
 test('words that place the TIPS jet or call stent sites slow agree with the model\'s three gates', async () => {
   let seen = 0;
   for (const d of await copiedDecks()) {
-    const hit = d.slides.some((s) => wordsOf(s as never).some((w) => AT.test(w) || SLOW.test(w)));
-    AT.lastIndex = 0; SLOW.lastIndex = 0;
-    if (!hit) continue;
-    const res = await resultsOf(d);
-    d.slides.forEach((s, i) => {
+    const hits = d.slides.map((s) => wordsOf(s as never).some((w) => (AT.lastIndex = 0, SLOW.lastIndex = 0, AT.test(w) || SLOW.test(w))));
+    const last = hits.lastIndexOf(true);
+    if (last < 0) continue;
+    // the engine runs only up to the last slide that places the jet: the whole tips-doppler deck is 15 s, this is a third of it
+    const res = await resultsOf(d, last);
+    d.slides.slice(0, last + 1).forEach((s, i) => {
       const fp = res[i]?.fp ?? {};
       const g = [fp.tipsG0, fp.tipsG1, fp.tipsG2].map(Number);
       for (const w of wordsOf(s as never)) {
