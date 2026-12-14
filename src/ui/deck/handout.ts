@@ -165,7 +165,8 @@ const paper = (S: string): string => `
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last, ${S} .pic .pic-one + :is(.pic-one, .pic-last) { margin-top: 1.6mm; }
   ${S} .pic { margin-top: ${GAPS.line}; }
   /* (an algorithm across both columns: its natural size, 1 px = 0.2646 mm, so its words print as the app's do, centred in the band) */
-  .full.paged .wide-band .pic { width: min(100%, calc(var(--wide) * 0.2646mm)); margin-left: auto; margin-right: auto; }
+  .full.paged .wide-band { --px: 0.2646mm; display: flex; justify-content: center; }
+  .full.paged .wide-band .pic { flex: 0 1 calc(var(--wide) * var(--px)); min-width: 0; margin-left: 0; margin-right: 0; }
   /* a chart has no square corner on paper: its box is rounded, as a figure's edge is faded. Drawing that reaches the box's edge is kept inside the rounding by notes-pages.ts trimCharts (CHART_PAD),
      so a corner radius never cuts a bar or a label short (the Baveno stages' fourth bar, Circulation, 14 Dec) */
   ${S} .pic svg { border-radius: 2.6mm; }
@@ -876,6 +877,8 @@ export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window |
   // (each slide's own chart, from its card's own build; a talk whose charts can't be drawn prints its words alone)
   const nc = await import('./notes-charts.ts').catch(() => null);
   const charts = nc ? await nc.deckCharts(d).catch(() => undefined) : undefined;
+  // (a talk whose chart numbers are not in yet: not made with a chart gone and its words standing, "The graph follows…"; the notes say the numbers did not come)
+  if (charts && nc?.chartsLacking(d.id)) { shut(w); throw new NotesError('numbers'); }
   const html = handoutHTML(d, fps, new URL('./', location.href).href, charts, figures, charts ? nc?.noFlowLines(d.id) : undefined);
   if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); wirePage(w, back); }
   else download(`${slug(d.title)}-lecture-notes.html`, await laidOut(html), 'text/html');

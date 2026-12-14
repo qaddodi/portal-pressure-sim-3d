@@ -93,7 +93,7 @@ const noFlow = (deckId: string): Map<string, string> => { let m = noFlows.get(de
 export const noFlowLines = (deckId: string): ReadonlyMap<string, string> => noFlow(deckId);
 
 /** The SVG pictures a slide's data card draws, in its order; none for a slide with no chart card (a title, a device card, a slide with no data card) or one that plays live. */
-export function slideCharts(deck: Deck, slide: Slide): string[] {
+export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }): string[] {
   const i = deck.slides.findIndex((s) => s.id === slide.id), cs = copiedOf(deck.id)?.slides[i] as { tool?: { kind?: unknown; range?: unknown } } | undefined;
   if (playsLive(cs?.tool) || (isRecorded(cs?.tool) && !hasRecording(deck.id, slide.id, cs?.tool))) return [];
   // (a Doppler that records no flow prints no box: the slide's words carry one sentence that says so; one with no samples at all prints nothing and claims nothing)
@@ -110,7 +110,9 @@ export function slideCharts(deck: Deck, slide: Slide): string[] {
   const kind = String(cs?.tool?.kind ?? '');
   const zone = [...html.matchAll(PICTURE)].map((m) => /rule of five: ([^.]+)\.?$/.exec(labelOf(m[1]!))?.[1]).find(Boolean) ?? '';
   // (a chart whose numbers did not come stays off the paper: the words "working this out for the patient on screen" are never printed)
-  return [...html.matchAll(PICTURE)].filter((m) => !m[1]!.includes(WAIT_WORDS)).map((m) => {
+  const still = (svg: string): boolean => svg.includes(WAIT_WORDS);
+  if (waiting) waiting.n += [...html.matchAll(PICTURE)].filter((m) => still(m[1]!)).length;
+  return [...html.matchAll(PICTURE)].filter((m) => !still(m[1]!)).map((m) => {
     const svg = m[1]!;
     if (kind === 'hvpg' || kind === 'reading') return withCaption(onThePage(svg), instrumentCaption(kind, labelOf(svg), headOf(svg)));
     if (kind === 'fibroscan') return withCaption(svg, instrumentCaption(kind, labelOf(svg), svg.includes('<image') ? 'map' : '', whoseMap(slide, zone)));
@@ -161,15 +163,22 @@ async function mapsOf(deck: Deck): Promise<void> {
 }
 
 /** Every slide's pictures, by slide id, once the talk's baked numbers are in (the card's first numbers; a talk with none prints its words alone). */
+const lacking = new Map<string, number>();
+/** How many of the talk's charts were left off the notes for want of numbers, when the talk's baked chart file is not there (the engine moved on and its bake has not landed): the notes are then not made
+ *  (openHandout, as for readings that did not come), never made with a chart gone and the words that point at it left standing ("The graph follows…"). 0 for a talk whose file is in. */
+export const chartsLacking = (id: string): number => lacking.get(id) ?? 0;
 export async function deckCharts(deck: Deck): Promise<Map<string, string[]>> {
   await Promise.all([loadBakedDeckWhole(deck.id), loadNotesDeckWhole(deck.id)]).catch(() => undefined);
   const copied = copiedOf(deck.id);
-  if (copied) { trustBaked(copied); trustNotes(copied); }
+  const held = copied ? trustBaked(copied) : true;
+  if (copied) trustNotes(copied);
   noFlow(deck.id).clear();
   await spectraOf(deck);
   await mapsOf(deck);
   const out = new Map<string, string[]>();
   const early = earlierSteps(deck, copied);
-  for (const s of deck.slides) { const p = early.has(s.id) ? [] : slideCharts(deck, s); if (p.length) out.set(s.id, p); }
+  const waiting = { n: 0 };
+  for (const s of deck.slides) { const p = early.has(s.id) ? [] : slideCharts(deck, s, waiting); if (p.length) out.set(s.id, p); }
+  lacking.set(deck.id, held ? 0 : waiting.n);
   return out;
 }
