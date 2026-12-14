@@ -421,7 +421,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** the unit after the one being laid, where the caller knows it (a heading looks at the words it heads: roomFor) */
   let after1: Unit | null = null;
   // (the sheets kept so far, the plates on them (they alternate sides), and the version being laid now: its plates, the figures set smaller, the blocks spilled into the columns)
-  let kept = 0, plates = 0, laidPlates = 0, shrunk = 0, spilled = 0, aimsOut = !aims && !toc, aimsOff = false;
+  let kept = 0, plates = 0, laidPlates = 0, shrunk = 0, spilled = 0, aimsOut = !aims && !toc, aimsOff = false, frontKept = false;
   const classed = (e: Element, cls: string): boolean => e.className.split(' ').includes(cls);
   const kidsOf = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElement[];
   const bandsOf = (sh: HTMLElement): HTMLElement[] => kidsOf(sh).filter((c) => classed(c, 'band'));
@@ -869,6 +869,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       || panelShare(s, Math.min(h * s.aspect, figWMax(page.w, share)), page.w) >= PANEL_MIN_SHARE || (bare && h >= Math.min(want, can) - 1e-6);
     if (!wide(Math.min(want, can))) return fail();
     // (a figure of height h, its words filled beside it: null when the plate leaves the columns no room)
+    let loose = false, stage = 0;
     const attempt = (h: number): { plate: HTMLElement; rest: HTMLElement[]; g: Plate } | null => {
       let g = plateOf(rows, s.aspect, page.w, h, s.key, share, s.cap);
       // (the plate rule: names never under 6.5 pt, lines beside never past 112 mm; a figure that cannot keep both goes in a column (plateHolds). A hero or a group spans the page)
@@ -896,7 +897,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       let rest = fill(st, els.text, () => readMetric(els.body, 'offsetHeight') > fh + 0.5, drop);
       // (page 1's objectives a band across the sheet under the opening plate (his pick on the outside reviews, 13 Dec, "Figure first"; the samples' band, 14 Dec), counted in the room the
       // columns keep, so the figure is sized with them on the sheet; the running order that found no room beside the figure joins the band, at its right, rather than go on alone overleaf)
-      if (!aimsOut && aims && kept === 0) {
+      // (under the plate the objectives stood between block 1's words beside it and the rest of them, its sources, in the columns under the band (design lead's A4, 14 Dec): the band
+      // takes them only where all of block 1 stands beside the figure, else they follow block 1 in the columns (plateStep); `loose`, where no size keeps both on page 1, the band as before)
+      if (!aimsOut && aims && kept === 0 && (loose || rest.every((e) => classed(e, 'rail')))) {
         b.append(aims);
         if (room() < FIT_MM) drop(aims);
         const t = aims.parentElement ? rest.find((e) => classed(e, 'rail')) : undefined;
@@ -921,6 +924,22 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (the opening figure, under the cover, is as large as leaves page 1 its objectives (his pick: they follow Fig. 1 on page 1), not set smaller to keep its readings and chart there:
     // page 1 opens on a large figure (owner, 13 Dec: "I like big figures where there is enough space"), they go on in the columns under it)
     const opening = !aimsOut && kept === 0;
+    // (the front matter on page 1: the objectives in the band under the opening figure, and the running order beside the figure or in the band, so neither opens page 2 nor stands
+    // after block 1's words (design lead's A4, 14 Dec: "In this chapter" on page 2 in meso-rex, cause-treated, gastric-varices and five more))
+    // (where block 1 is too long to stand beside the figure, the size at which what is left of it, then the objectives and the running order, all fit the columns under it)
+    const front = (a: { rest: HTMLElement[] }): boolean => {
+      const set = !aims || !!aims.parentElement, railSet = !a.rest.some((e) => classed(e, 'rail'));
+      return stage === 2 ? set : stage === 1 ? set && railSet : (set && railSet) || (!!aims && !aims.parentElement && keepsFront(a.rest));
+    };
+    const keepsFront = (rest: HTMLElement[]): boolean => {
+      const us = restUnits(s, rest), at = us.findIndex((x) => classed(x.el, 'rail'));
+      us.splice(at < 0 ? us.length : at, 0, aimsUnit());
+      const ok = relay(us, null);
+      for (const c of colsIn(region)) c.replaceChildren();
+      col = region.firstElementChild as HTMLElement;
+      placed = [];
+      return ok;
+    };
     const steps = big ? [...FIG_STEPS, MIN_FIG_SHARE, least].map((k) => k * want) : [...FIG_STEPS.map((k) => k * want).filter((h) => h > minH), minH];
     // (a waiting group set under its words steps down from the room's height to its names' floor: its caption and keys print taller than they are planned, so the room's own height
     // can run the sheet over by a millimetre)
@@ -928,13 +947,25 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const sizes = (under ? [top, ...downTo] : s.hero ? [top] : [top, ...steps.filter((h, i, a) => h < top - 1 && a.indexOf(h) === i)]).filter(wide);
     let laid: { plate: HTMLElement; rest: HTMLElement[]; g: Plate } | null = null, fits: number | null = null;
     let at = -1;
-    for (const [i, h] of sizes.entries()) {
-      const a = attempt(h);
-      if (!a) continue;
-      if (fits == null) { fits = h; at = i; }
-      if (opening ? !aims || !!aims.parentElement : keeps(a.rest)) { laid = a; at = i; break; }
-      drop(a.plate);
+    // (the opening is tried three times: first for the size that keeps block 1 whole and the front matter after it on page 1; failing that, the band under the figure takes the objectives
+    // and the running order beside them; failing that, the objectives alone (the running order then opens page 2))
+    // (the objectives start each version off the sheets: one laid by the version tried before stood in its column still, and read as set under this figure, so every later
+    // version kept the figure at its largest whether or not they fitted)
+    if (opening && aims?.parentElement) drop(aims);
+    for (const p of opening ? [0, 1, 2] : [0]) {
+      stage = p;
+      loose = p > 0;
+      for (const [i, h] of sizes.entries()) {
+        const a = attempt(h);
+        if (!a) continue;
+        if (fits == null) { fits = h; at = i; }
+        if (opening ? front(a) : keeps(a.rest)) { laid = a; at = i; break; }
+        drop(a.plate);
+      }
+      if (laid) break;
     }
+    // (the front matter kept on page 1 after all of block 1, in the columns: where the version judge counts the objectives as out of their place (aimsOff), this is their place)
+    frontKept = opening && !loose && !!laid && !!aims && !aims.parentElement;
     const kept1 = !!laid;
     if (!laid && fits != null) laid = attempt(fits);
     if (!laid) return fail();
@@ -946,7 +977,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         const mid = (lo + hi) / 2;
         drop(laid.plate);
         const a = attempt(mid);
-        if (a && (!kept1 || (opening ? !aims || !!aims.parentElement : keeps(a.rest)))) { laid = a; lo = mid; ok = true; } else { if (a) drop(a.plate); hi = mid; ok = false; }
+        if (a && (!kept1 || (opening ? front(a) : keeps(a.rest)))) { laid = a; lo = mid; ok = true; } else { if (a) drop(a.plate); hi = mid; ok = false; }
       }
       if (!ok) laid = attempt(lo) ?? laid;
     }
@@ -1029,8 +1060,16 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (!laid && !s.group && fresh() && bandsOf(sheet).length) laid = tryPlate(s, t, COVER_FIG_SHARE);
     if (laid) {
       const rest = restUnits(s, laid);
-      // (the objectives under the opening plate when they fit there (tryPlate), else at the head of the columns)
-      if (!aimsOut) { aimsOut = true; if (aims && aims.parentElement?.parentElement !== sheet) { rest.unshift(aimsUnit()); aimsOff = true; } }
+      // (the objectives under the opening plate when they fit there (tryPlate), else in the columns after what is left of block 1, ahead of the running order: never between block 1's
+      // words and its sources (recompensation p1, "Sources: Baveno VIII 3.15" under "By the end you can", design lead's A4, 14 Dec))
+      if (!aimsOut) {
+        aimsOut = true;
+        if (aims && aims.parentElement?.parentElement !== sheet) {
+          const at = rest.findIndex((x) => classed(x.el, 'rail'));
+          rest.splice(at < 0 ? rest.length : at, 0, aimsUnit());
+          aimsOff = !frontKept;
+        }
+      }
       return rest;
     }
     if (fresh()) { spilled += 1; return null; }
@@ -1131,7 +1170,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     !!pic.band && !!tryPlate({ ...pic.band, head: [], line: null, eqs: null, after: [], paras: [], asks: [], lead: false, hero: true }, t, MIN_FIG_SHARE, true);
   /** Lays one sheet from `q` (the units still to place, in order) with version `t`: what is left for the next sheet, and the marks the sheet is judged by. */
   const laySheet = (q: readonly Unit[], t: Try, close = false): { rest: Unit[]; marks: SheetMarks } => {
-    laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false;
+    laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false; frontKept = false;
     /** the pictures of figure groups that wait for the head of the next sheet */
     const floated: Unit[] = [];
     /** the waiting pictures already tried under their words on this sheet; the blocks whose headings ran ahead of them */

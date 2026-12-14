@@ -1149,6 +1149,29 @@ test('a group\'s picture that cannot fit under its words heads the next sheet, a
   }
 });
 
+test('the front matter stays on page 1 and apart: the running order on sheet 1, and no column prints block 1 after the objectives (design lead A4, 14 Dec)', () => {
+  // (block 1 short enough that all of it and the front matter can stand on page 1: a longer one goes on, the front matter after it)
+  for (const [name, box] of BOXES) for (const say of [2, 6, 10, 14]) for (const tall of [60, 140]) {
+    const d = new Doc();
+    // (the opening plate's block, its sources marked; the objectives and the running order on the cover, as handout.ts writes them)
+    const b = block(d, { fig: {}, say, picH: 120 });
+    all(b).find((e) => e.className === 'src')!.text = 'Source: the first block.';
+    const cover = el(d, 'header', 'cover', 120, el(d, 'div', 'aims', tall), el(d, 'nav', 'rail', 90));
+    const full = el(d, 'section', 'layout full', 0, cover, b, block(d, { say: 8 }), el(d, 'p', 'foot', 20));
+    d.body.append(el(d, 'main', '', 0, full));
+    paginate(d as unknown as Document, asEl(full), { box });
+    const es = all(full), rail = es.find((e) => e.className === 'rail'), aims = es.find((e) => e.className === 'aims'), src = es.find((e) => e.text === 'Source: the first block.');
+    assert.ok(rail && all(sheetsOf(full)[0]!).includes(rail), `${name}, ${say}, aims ${tall}: the running order is on page 1`);
+    // (the objectives follow all of block 1 in the columns, or, where no size of the figure keeps both on page 1, stand in the band across the page under it: never in a column ahead
+    // of block 1's sources)
+    const inCol = !!aims && all(full).some((c) => c.className === 'col' && all(c).includes(aims));
+    assert.ok(aims && src && (es.indexOf(src) < es.indexOf(aims) || !inCol), `${name}, ${say}, aims ${tall}: block 1's sources never print in the columns after the objectives`);
+    // (and where block 1 ends on page 1, nothing of it prints after the objectives: they follow it, not stand in a band above its last words)
+    if (all(sheetsOf(full)[0]!).includes(src!)) assert.ok(es.indexOf(src!) < es.indexOf(aims!), `${name}, ${say}, aims ${tall}: block 1 ends on page 1, so the objectives follow it`);
+    assert.deepEqual(colsOver(full), [], `${name}, ${say}, aims ${tall}: every column holds what it has room for`);
+  }
+});
+
 test('every piece of a case prints once: what is left of a plate\'s block is laid as copies, so a trial lay never empties the case it measured (gastric-varices p1, 14 Dec)', () => {
   // (a case and its readings in the block of a plate, opening the notes and further on, with words long enough that the case goes on under the plate)
   for (const [name, box] of BOXES) for (const say of [4, 10, 18]) for (const lead of [false, true]) {
