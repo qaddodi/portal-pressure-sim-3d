@@ -27,7 +27,7 @@ export function writeReport(run, out) {
   const L = [];
   L.push(`# Printed notes proof (${run.started.slice(0, 10)})`, '');
   L.push(`Commit ${run.commit}. Command: \`${run.command}\`.`);
-  const raised = run.raised ? ' (raised from the app\'s 45 s for this proof only, in the served code; the file is unchanged)' : '';
+  const raised = run.raised ? ' (raised from the app\'s 45 s for this proof only, with the notes page\'s watch over its frame, in the served code; the files are unchanged)' : '';
   L.push(`Figures drawn by the app (\`?notes=<id>\`, headless Chromium, SwiftShader, 1280 x 800 frame). One figure's time limit: ${run.figureS} s${raised}.`);
   L.push(`Devices: ${run.devices.join(', ')} (Letter: a Mac at 1280 px; iPhone: iOS's print-dialog sheet, 186 x 212 mm).`
     + ` Positions are mm from the sheet's top left corner. Ink: a channel more than ${run.ink}/255 off paper white.`);
