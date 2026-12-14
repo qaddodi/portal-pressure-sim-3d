@@ -365,7 +365,28 @@ test('a name\'s words on one line print as one text in the page\'s own font, nev
   assert.equal(joined.x, 58);
   assert.equal(joined.w, 136 + 44 - 58, 'the run spans its words');
   assert.equal(wordRuns([t('a', 0, 10), t('b', 40, 10)]).length, 2, 'words far apart on one line are two names');
-  // (an organ's caption set letter by letter stays letters: joined, "STOMACH" read "S T O M A C H" and the caption named it so (Sites Fig. 4, 14 Dec))
-  assert.equal(wordRuns([...'STOMACH'].map((c, k) => t(c, k * 9, 7))).length, 7, 'letters are never joined into words');
+  // (an organ's caption read letter by letter (tracked capitals) is one word again, with its tracking, never "S T O M A C H" (Sites Fig. 4, 14 Dec))
+  const cap = wordRuns([...'STOMACH'].map((c, k) => t(c, k * 10, 10, font, { spacing: 2.4 }))) as { text: string; spacing: number; w: number }[];
+  assert.deepEqual(cap.map((r) => r.text), ['STOMACH'], 'the letters are one word');
+  assert.equal(cap[0]!.spacing, 2.4, 'set with the tracking the screen gave it');
+  assert.equal(cap[0]!.w, 70);
   assert.equal(wordRuns([t('IVC', 0, 20), t('4', 24, 7)]).length, 1, 'a one-figure reading still joins its name');
+});
+
+test('a name the capture read letter by letter (Safari: "ortal vei n", "gast ri c") is set as whole words, one space between words, and its number and unit stay their own texts', async () => {
+  const { wordRuns } = await import('../src/ui/deck/figures/svg.ts');
+  // (letters as Safari's capture reads them: each letter's box its advance, so the letters of a word abut, and a space of about 0.28 em between words; halo letters first, then the fills)
+  const font = 'normal 600 13.6px Inter', big = 'normal 700 20.8px Inter';
+  const letters = (said: string, x0: number, f: string, look: { fill: string; halo: string; haloW: number }) => {
+    const size = Number(/([\d.]+)px/.exec(f)![1]), adv = 0.55 * size, out: ReturnType<typeof t>[] = [];
+    let x = x0;
+    for (const c of said) { if (c === ' ') { x += 0.28 * size; continue; } out.push(t(c, x, adv, f, look)); x += adv; }
+    return out;
+  };
+  const t = (text: string, x: number, w: number, f: string, extra = {}) => ({ k: 'text' as const, text, x, y: 100, w, font: f, fill: '#333', halo: '', haloW: 0, spacing: 0, rot: 0, alpha: 1, ...extra });
+  const halo = { fill: 'rgba(0,0,0,0)', halo: '#fff', haloW: 3 }, ink = { fill: '#8a1c4a', halo: '', haloW: 0 };
+  const items = [...letters('Left gastric vein', 0, font, halo), ...letters('Left gastric vein', 0, font, ink), ...letters('10', 130, big, halo), ...letters('10', 130, big, ink),
+    ...letters('mmHg', 160, font, halo), ...letters('mmHg', 160, font, ink)];
+  const runs = wordRuns(items) as { text: string }[];
+  assert.deepEqual(runs.map((r) => r.text), ['Left gastric vein', 'Left gastric vein', '10', '10', 'mmHg', 'mmHg'], 'whole words; the halo and the ink each a run; number and unit their own');
 });

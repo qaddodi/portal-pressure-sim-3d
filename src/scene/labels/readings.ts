@@ -18,6 +18,8 @@ const edges = FIGURE_EDGES as Edge[];
 const engineEdges = EDGES as Edge[];
 const NI = new Map((NODES as { id: string }[]).map((n, i) => [n.id, i]));
 const EI = new Map(edges.map((e, i) => [e.id, i]));
+/** The stations that are heart chambers (topology kind 'heart'). */
+export const CHAMBERS: ReadonlySet<string> = new Set((NODES as { id: string; kind: string }[]).filter((n) => n.kind === 'heart').map((n) => n.id));
 
 /** The change badge appears at `on` and goes only below `off` (2D change-badge.js): a value hovering at the threshold would otherwise add and drop it every beat. Next to the healthy reference it is 5 mmHg (off at 4);
  *  while comparing with a pinned moment every change from it (1, off at 0.7). */
@@ -63,6 +65,9 @@ export const readingLensOf = (lens: string): ReadingLens =>
 /** The vessel whose drop a station prints under the Pressure drop lens (the lens colours each vessel by the pressure lost along it, model.ts): the vessel the station is named for (STATION_VESSEL),
  *  else the shown vein through the station that carries the most blood, else the liver bed or any vessel at it that carries the most. -1: none. */
 export function dropVessel(id: string, Q: ArrayLike<number>, veinShown: (edge: string) => boolean): number {
+  // (a heart chamber is a pool, not a vessel: it has no drop of its own, and the vein that empties into it is not it; the right atrium printed the IVC's drop as its own, owner's audit
+  // 14 Dec 2026, "Right atrium 11.9 mmHg drop")
+  if (CHAMBERS.has(id)) return -1;
   const own = (STATION_VESSEL as Record<string, string>)[id], ok = own ? EI.get(own) : undefined;
   if (ok !== undefined && veinShown(own!)) return ok;
   let best = -1, bestQ = -1, any = -1, anyQ = -1;
@@ -187,7 +192,12 @@ export class StationExtras {
       return { ...NO_EXTRAS, unit: sayOf('mmHg'), delta, up };
     }
     const Q = env.f.Qf ?? env.f.Q;
-    if (lens === 'drop') { const v = dropAt(id, env.f, env.veinShown); return { ...NO_EXTRAS, lens: 'drop', number: Number.isFinite(v) ? fmt1(v) : '—', unit: sayOf(LENS_UNIT.drop) }; }
+    if (lens === 'drop') {
+      // (a chamber has no drop: its label says so with a dash and no unit, as a tied-off station does)
+      if (CHAMBERS.has(id)) return { ...NO_EXTRAS, lens: 'drop', number: '—' };
+      const v = dropAt(id, env.f, env.veinShown);
+      return { ...NO_EXTRAS, lens: 'drop', number: Number.isFinite(v) ? fmt1(v) : '—', unit: sayOf(LENS_UNIT.drop) };
+    }
     // (the change is the number: no badge beside it)
     if (lens === 'delta') return { ...NO_EXTRAS, lens: 'delta', number: fmtChange(changeAt(id, P, env)), unit: sayOf(changeUnit(comparesWithBefore(env))) };
     if (lens === 'heat') { const v = heatAt(id, P, env); return { ...NO_EXTRAS, lens: 'heat', number: Number.isFinite(v) ? fmt1(v) : '—', unit: sayOf(LENS_UNIT.heat) }; }

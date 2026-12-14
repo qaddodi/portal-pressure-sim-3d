@@ -80,6 +80,15 @@ export function labelForm(s: Slide): LabelForm {
 /** The label a panel carries under the group's one caption: the slider's value and, in the form the slider's panels share, the key reading there. The slider's own name stays on the figure
  *  (`data-setting`) for the caption that heads the group; it is not repeated in every panel's label. */
 export function labelOf(g: Setting, form: LabelForm = 'name'): string {
-  const r = g.reading && form !== 'value' ? (form === 'name' ? `${g.reading.name} ${g.reading.value}` : g.reading.value) : '';
-  return (r ? `${g.value} · ${r}` : g.value).slice(0, LABEL_MAX);
+  // (the form is chosen from a guess at the reading's width, nine characters; a reading that runs longer ("BP 114/65 (81) mmHg") steps down a form, never cut mid-word: the cut printed
+  // "BP 114/65 (81) m", owner's audit 14 Dec 2026)
+  const forms: LabelForm[] = form === 'name' ? ['name', 'number', 'value'] : form === 'number' ? ['number', 'value'] : ['value'];
+  for (const f of forms) {
+    const r = g.reading && f !== 'value' ? (f === 'name' ? `${g.reading.name} ${g.reading.value}` : g.reading.value) : '';
+    const said = r ? `${g.value} · ${r}` : g.value;
+    if (said.length <= LABEL_MAX) return said;
+  }
+  // (a value word longer than the room is cut at its last whole word)
+  const cut = g.value.slice(0, LABEL_MAX + 1), at = cut.lastIndexOf(' ');
+  return (g.value.length <= LABEL_MAX ? g.value : at > 0 ? cut.slice(0, at) : g.value.slice(0, LABEL_MAX)).trimEnd();
 }

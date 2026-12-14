@@ -198,6 +198,7 @@ class El {
   set textContent(t: string) { this.children = []; this.text = t; }
   setAttribute(k: string, v: string) { this.attrs[k] = v; }
   getAttribute(k: string): string | null { return this.attrs[k] ?? null; }
+  getAttributeNames(): string[] { return Object.keys(this.attrs); }
   insertBefore(x: El, ref: El | null) { x.remove(); x.parentElement = this; const i = ref ? this.children.indexOf(ref) : -1; if (i < 0) this.children.push(x); else this.children.splice(i, 0, x); }
   matches(sel: string) { const [tag, ...cls] = sel.split('.'); return (!tag || tag === this.tagName) && cls.every((c) => this.classList.contains(c)); }
   closest(sel: string): El | null { let e: El | null = this; while (e && !e.matches(sel)) e = e.parentElement; return e; }

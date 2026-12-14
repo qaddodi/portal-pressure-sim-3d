@@ -113,6 +113,7 @@ class E {
   children: E[] = []; attrs: Record<string, string> = {}; className = ''; readonly tagName: string; readonly ownerDocument: D;
   constructor(tagName: string, ownerDocument: D) { this.tagName = tagName; this.ownerDocument = ownerDocument; }
   getAttribute(k: string): string | null { return this.attrs[k] ?? null; }
+  getAttributeNames(): string[] { return Object.keys(this.attrs); }
   setAttribute(k: string, v: string): void { this.attrs[k] = v; }
   textContent: string | null = null; parent: E | null = null;
   append(...xs: E[]): void { for (const x of xs) x.parent = this; this.children.push(...xs); }

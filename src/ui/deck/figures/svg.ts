@@ -111,38 +111,85 @@ export function nameGroups(items: readonly Item[], at: { x: number; y: number })
   });
 }
 
-/** The words of one line set as one text: the capture reads each word where the screen's font put it, and on paper the PDF's font is narrower, so "11.2 mmHg  above  healthy" printed
- *  with gaps between its words (Sites Figs. 4, 8, 12 and 14, 14 Dec). Consecutive words of one look (font, ink, halo, alpha), upright and unspaced, on one line and a space apart, become one
- *  text at the first word's place, set by the page's own font with its own spaces. A value in another size or weight stays a text of its own (grow.ts stackOf reads where it begins). */
+/** Two texts of one look stand this close (a share of their size past any tracking) when they are letters of one word: the browser reads each letter's box as its full advance, so the
+ *  letters of a word abut, and the space between two words is about 0.28 of the size. */
+export const GLUE_EM = 0.12;
+/** Two texts of one look on one line within this of each other (a share of their size past any tracking) are words of one run, a space apart. */
+const RUN_EM = 0.6;
+type TextItem = Extract<Item, { k: 'text' }>;
+const isText = (i: Item): i is TextItem => i.k === 'text';
+const sizeOf = (i: TextItem): number => fontParts(i.font)?.size ?? 12;
+/** The app's reversed-flow mark is a word of its own (reversedInWords says it in words). */
+const MARK = '\u27f2';
+
+/**
+ * The words of one line of a name, in one look, set as one text (owner's capture, 14 Dec 2026, Safari: "ortal vei n", "gast ri c", "mesent eri c"). The capture reads each word where
+ * the screen's browser put it, and where its canvas would set a word at another width than the browser did (Safari, a tracked caption, tabular figures) it reads the word one letter at a
+ * time (ui/capture/capture-dom.ts). On paper every letter then stood at the screen's x in the page's own font, and every later step took each letter for a word. Here the letters of a word
+ * join with no space and the words of a run with one, so a printed name never holds a letter or a word at an x of its own: the printing browser sets the run. Consecutive texts of one look
+ * (font, ink, halo, alpha, tracking), upright, on one line: closer than GLUE_EM of their size past the tracking they are one word; closer than RUN_EM, the next word. A tracked caption
+ * ("STOMACH") keeps its tracking as the run's letter-spacing. A value in another size or weight stays a text of its own (grow.ts stackOf reads where it begins).
+ */
 export function wordRuns(items: readonly Item[]): Item[] {
   const out: Item[] = [];
   for (const it of items) {
     const prev = out.at(-1);
-    if (prev && prev.k === 'text' && it.k === 'text' && !prev.rot && !it.rot && !prev.spacing && !it.spacing && prev.font === it.font && prev.fill === it.fill
-      && prev.halo === it.halo && prev.haloW === it.haloW && prev.alpha === it.alpha && Math.abs(prev.y - it.y) < 0.5
-      // (words, never letters: an organ's caption is set letter by letter ("STOMACH"), and joined it read "S T O M A C H", which the caption then named "S t o m a c h" (Sites Fig. 4, 14 Dec))
-      && !/^\p{L}$/u.test(prev.text.trim()) && !/^\p{L}$/u.test(it.text.trim())) {
-      const size = fontParts(it.font)?.size ?? 12, gap = it.x - (prev.x + prev.w);
-      if (gap > -0.5 && gap < 0.6 * size) { out[out.length - 1] = { ...prev, text: `${prev.text} ${it.text}`, w: it.x + it.w - prev.x }; continue; }
+    if (prev && isText(prev) && isText(it) && !prev.rot && !it.rot && prev.font === it.font && prev.fill === it.fill && prev.halo === it.halo && prev.haloW === it.haloW
+      && prev.alpha === it.alpha && Math.abs(prev.spacing - it.spacing) < 0.01 && prev.text.trim() !== MARK && it.text.trim() !== MARK) {
+      const size = sizeOf(it), gap = it.x - (prev.x + prev.w), ls = Math.max(0, it.spacing);
+      if (Math.abs(prev.y - it.y) < 0.2 * size && gap > -0.35 * size && gap < RUN_EM * size + 2 * ls) {
+        const glue = gap < GLUE_EM * size + ls;
+        out[out.length - 1] = { ...prev, text: `${prev.text.trimEnd()}${glue ? '' : ' '}${it.text.trimStart()}`, w: Math.max(prev.w, it.x + it.w - prev.x) };
+        continue;
+      }
     }
     out.push(it);
   }
   return out;
 }
 
-/** A name's pressure printed whole when it is read at one place (a vessel's pressure, its change above healthy), as the charts beside it print it; a gradient (HVPG, PPG, a drop across a
- *  segment, across a stent) keeps its decimal (owner, 14 Dec 2026: "Whole numbers for stations"; Sites Fig. 1 printed 9.5, 8.3, 5.9 and 3.5 beside a chart of 10, 8, 6 and 3). */
-export function stationsWhole(name: readonly Item[]): Item[] {
-  const said = name.map((i) => (i.k === 'text' ? i.text : '')).join(' ');
-  if (!/\bmmHg\b/.test(said) || /\b(?:HVPG|PPG|PSG|EUS|gradient|drop|across)\b/i.test(said)) return [...name];
-  // (the words after a shortened number on its line close up by the width it lost, as a share of its letters, so no gap opens where the decimals were)
+/** The texts of a name that follow the one before them on their line with no space between (a value and its "%", set as two texts that touch): printed with no space when the notes set
+ *  the line as one text (names-dom.ts oneTextPerLine). Indices into `name`. */
+export function gluedTexts(name: readonly Item[]): Set<number> {
+  const out = new Set<number>();
+  name.forEach((it, k) => {
+    if (!isText(it) || it.rot) return;
+    const size = sizeOf(it);
+    const prev = name.slice(0, k).filter((p): p is TextItem => isText(p) && !p.rot && Math.abs(p.y - it.y) < 0.2 * size && p.x < it.x && p.halo === it.halo && p.haloW === it.haloW).at(-1);
+    if (prev && it.x - (prev.x + prev.w) < GLUE_EM * size) out.add(k);
+  });
+  return out;
+}
+
+/** A unit of a quantity other than pressure: a name that says one keeps its decimals (an ascites of 6.1 L, a flow of 0.7 L/min, a stiffness of 12.5 kPa). */
+const OTHER_UNIT = /(?:\b(?:L\/min|mL\/min|mL\/day|mL|L|cm\/s|kPa|mm|g\/dL|mg\/dL|days?|weeks?|months?|years?)\b|%|O\u2082)/;
+/** Whether a figure's names read pressures: one of its names says mmHg and none says the unit of another quantity (the Pressure lens prints the unit only on a slide's named or selected
+ *  station, scene/labels/unit-rule.ts, so "Portal vein 18.2" beside "Splenic vein 11 mmHg" is a pressure too). */
+export function readsPressure(items: readonly Item[]): boolean {
+  const said = items.map((i) => (isText(i) ? i.text : '')).join(' ');
+  return /\bmmHg\b/.test(said) && !OTHER_UNIT.test(said);
+}
+
+/**
+ * A name's pressure printed whole, as the charts beside it print it (owner, 14 Dec 2026: "Whole numbers for stations"; and on his card the same day, "Round gradients whole too": an HVPG,
+ * a PPG, a drop across a segment or a stent print whole in a figure as well). A name reads a pressure when it says mmHg, or when `pressure` (the figure's other names read pressures:
+ * readsPressure) and it says no unit of another quantity. Upright or turned (a catheter's brace sets its reading up its side), every text of it. The texts after a shortened one on its line
+ * keep their place in the name, and the notes set each line as one text, so no gap opens and none overprints (names-dom.ts oneTextPerLine).
+ */
+export function stationsWhole(name: readonly Item[], pressure = false): Item[] {
+  const said = name.map((i) => (isText(i) ? i.text : '')).join(' ');
+  if (OTHER_UNIT.test(said) || !(pressure || /\bmmHg\b/.test(said))) return [...name];
   const out = name.map((i) => ({ ...i }));
   for (const i of out) {
-    if (i.k !== 'text' || !/\d\.\d/.test(i.text)) continue;
+    if (!isText(i) || !/\d\.\d/.test(i.text)) continue;
     const was = i.text, now = paperWhole(was), lost = i.w * (1 - [...now].length / [...was].length);
     i.text = now;
+    // (a turned text keeps its middle, which it turns about: itemSvg)
+    if (i.rot) { i.x += lost / 2; i.w -= lost; continue; }
     i.w -= lost;
-    for (const j of out) if (j !== i && j.k === 'text' && Math.abs(j.y - i.y) < 0.5 && j.x > i.x) j.x -= lost;
+    const size = sizeOf(i);
+    // (only the texts of its own copy close up: the halo copy of a name and its ink are each shortened once, and moving every text for each of the two moved the unit twice, "+10mmHg")
+    for (const j of out) if (j !== i && isText(j) && !j.rot && j.halo === i.halo && j.haloW === i.haloW && Math.abs(j.y - i.y) < 0.35 * size && j.x > i.x) j.x -= lost;
   }
   return out;
 }
@@ -197,10 +244,16 @@ export function lostDots(items: readonly Item[]): Item[] {
 /** The figure as one SVG of the stage's size: the picture under, the settled names on the stage over it (figure-image.ts figureItems: faded and off-stage ones are left out). */
 export function figureSvg(f: FigureIn): string {
   const defs: string[] = [];
-  const items = lostDots(figureItems(f.items, f.stage)), groups = nameGroups(items, f.stage), named = new Set(groups.flatMap((g) => g.of));
+  const items = lostDots(figureItems(f.items, f.stage)), groups = nameGroups(items, f.stage), named = new Set(groups.flatMap((g) => g.of)), pressure = readsPressure(items);
+  // (each name's letters set as words and its words as runs first, so every later rule reads words, never letters: wordRuns)
+  const nameSvg = (of: readonly number[]): string => {
+    const texts = reversedInWords(noZeroChange(stationsWhole(wordRuns(of.map((k) => items[k]!)), pressure))), glued = gluedTexts(texts);
+    return texts.map((i, k) => itemSvg(i, f.stage, defs).replace(/^<text /, glued.has(k) ? '<text data-glue="" ' : '<text ')).join('');
+  };
   // (lines, paths and lone grounds first, in order, so a leader runs under its name; then each name whole, as a group that the notes can grow on paper)
-  const body = items.map((i, k) => (named.has(k) ? '' : itemSvg(i, f.stage, defs))).join('') + groups.map((g) => `<g data-name="${[g.box.x, g.box.y, g.box.w, g.box.h, g.box.f].map(n).join(' ')}">`
-    + `${wordRuns(reversedInWords(noZeroChange(stationsWhole(g.of.map((k) => items[k]!))))).map((i) => itemSvg(i, f.stage, defs)).join('')}</g>`).join('');
+  // (a turned text, in no name, prints its pressure whole as a name does: a catheter's brace reading)
+  const body = items.map((i, k) => (named.has(k) ? '' : itemSvg(isText(i) && i.rot ? stationsWhole([i], pressure)[0]! : i, f.stage, defs))).join('')
+    + groups.map((g) => `<g data-name="${[g.box.x, g.box.y, g.box.w, g.box.h, g.box.f].map(n).join(' ')}">${nameSvg(g.of)}</g>`).join('');
   const w = n(f.stage.w), h = n(f.stage.h);
   // (the wrap design: only the picture is masked, so the names over it stay real text; a mask laid on the whole figure would make a PDF of its names a picture)
   const wid = f.wrap ? `fm-${f.wrap.id.replace(/[^\w-]/g, '')}` : '';
