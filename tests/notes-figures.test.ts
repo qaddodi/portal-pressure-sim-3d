@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import type { Deck, Slide } from '../src/decks/schema.ts';
-import { figureAsks, patientStates, figKey, FIG_MAX, showsFigure, boxFor, BOX } from '../src/ui/deck/figures/blocks.ts';
+import { figureAsks, patientStates, figKey, FIG_MAX, showsFigure, boxFor, BOX, NO_PATIENT_TOOLS } from '../src/ui/deck/figures/blocks.ts';
 import { figureSvg, figureWords, fontParts, nameGroups } from '../src/ui/deck/figures/svg.ts';
 import { GROW_MAX, NAME_PT, evenName, growNames, growTransform, parseName, placeNames, stackOf } from '../src/ui/deck/figures/grow.ts';
 import { legendOf, namesOf } from '../src/ui/deck/figures/legend.ts';
@@ -42,8 +42,9 @@ test('a talk prints a figure only on blocks the room sees one on, and each is ne
       const mine = asks.filter((a) => a.of === of);
       assert.ok(mine.length <= FIG_MAX, `${d.id}/${of}: at most ${FIG_MAX} figures`);
       mine.forEach((a, k) => assert.equal(a.block, figKey(of, k + 1), `${d.id}/${of}: keys in print order`));
-      assert.equal(mine.at(-1)!.at.k, 'end', `${d.id}/${of}: the end prints last`);
-      assert.equal(mine.filter((a) => a.at.k === 'end').length, 1, `${d.id}/${of}: the end once`);
+      const last = mine.at(-1)!.at;
+      assert.ok(last.k === 'end' || (last.k === 'rest' && last.rest === 'end'), `${d.id}/${of}: the end prints last`);
+      assert.equal(mine.filter((a) => a.at.k === 'end' || (a.at.k === 'rest' && a.at.rest === 'end')).length, 1, `${d.id}/${of}: the end once`);
       assert.equal(mine.at(-1)!.slide, bs.find((x) => x.parts[0]!.id === of)!.parts.at(-1)!.id, `${d.id}/${of}: the end is the block's last card`);
     }
     for (const b of bs) if (b.parts.at(-1)!.table) assert.ok(!asks.some((a) => a.of === b.parts[0]!.id), `${d.id}/${b.parts[0]!.id}: a summary table prints no figure`);
@@ -69,6 +70,20 @@ test('a talk that goes through several camera views on one slide prints each (th
   assert.deepEqual(lobule.map((a) => a.block), ['lobule', 'lobule#2', 'lobule#3', 'lobule#4']);
   assert.deepEqual(lobule.map((a) => a.label), ['Portal tract', 'Sinusoid', 'Central vein', 'Whole lobule'], 'each panel named for the place it shows');
   for (const a of figureAsks((await loadBuiltin('circulation'))!)) { assert.equal(a.at.k, 'end'); assert.equal(a.label, null, 'a block of one figure has no panel label'); }
+});
+
+test('a paper\'s own cohort or the pooled trials print no figure: the patient left on the figure is not who the text is about', async () => {
+  let seen = 0;
+  for (const d of await all()) {
+    const asks = new Set(figureAsks(d).map((a) => a.slide));
+    for (const s of d.slides) {
+      const kind = String((s.tool as { kind?: unknown } | undefined)?.kind ?? '');
+      if (!NO_PATIENT_TOOLS.includes(kind)) continue;
+      seen++;
+      assert.ok(!showsFigure(s) && !asks.has(s.id), `${d.id}/${s.id}: a ${kind} card prints no figure`);
+    }
+  }
+  assert.ok(seen >= 10, `${seen} such slides found`);
 });
 
 test('the paper box: a subject taller than wide is drawn upright, and both boxes take the phone\'s label sizes', () => {

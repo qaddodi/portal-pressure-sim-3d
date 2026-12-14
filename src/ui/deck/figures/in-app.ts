@@ -21,6 +21,7 @@ import { LOOKS, type LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
 import { notesCamera } from '../camera-ask.ts';
 import { tagPanel } from './group.ts';
+import { leaveRest, reachRest } from './lapse-rest.ts';
 import { figureSvg, figureWords } from './svg.ts';
 import { GRID_W, INK_W, ISLAND_W, ROWS, figureAlpha, groundFaults, inkAttr, inkGrid, isPlate, islandAlpha, nameRects, onPaper, paperAlpha, parseColour, whitenGround, wrapRows,
   wrapRowsLeft, type Rect } from './wrap.ts';
@@ -185,6 +186,16 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   const at = stopOf(a.slide);
   if (at < 0 || !live()) return null;
   const store = useUi.getState, stops = store().stops.length;
+  // (a timeline's figure: the slide's days at day 0 or done, shown by the app's own rest, no day played; lapse-rest.ts)
+  if (a.at.k === 'rest') {
+    if (!(await reachRest(at, a.at.rest, live))) { console.warn(`[notes] ${a.slide} printed without a picture: its days would not show ${a.at.rest}`); return null; }
+    const moved = await still();
+    if (!live()) return null;
+    if (moved && k.STATE_WAIT.test(moved)) { console.warn(`[notes] ${a.slide} printed without a picture: ${moved}`); return null; }
+    const shot = await drawFigure(title, ratio, a.block);
+    if ('why' in shot) { console.warn(`[notes] ${a.slide} printed without a picture: ${shot.why}`); return null; }
+    return shot.svg;
+  }
   // (a slide's second figure goes on from where its first left the talk; the first goes to the slide)
   if (store().pos.stop !== at) {
     if (j.needsBackJump(store().pos.stop, at, stops)) store().go(stops - 1);
@@ -236,6 +247,7 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
     }
   } finally {
     notesCamera.wholeRoute = false;
+    leaveRest();
     figureShot.release();
     speedBack?.();
     useSettings.getState().setUnsaved(look);

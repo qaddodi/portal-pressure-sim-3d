@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
-import { readoutsOf, readoutsHTML, chartText, LAB_READINGS, type Readout } from '../src/ui/deck/notes-readouts.ts';
+import { readoutsOf, readoutsHTML, chartText, labelsOf, LAB_READINGS, type Readout } from '../src/ui/deck/notes-readouts.ts';
 import { fpsOf } from './notes-repeats.ts';
 import type { Slide } from '../src/decks/schema.ts';
 import type { Fp } from '../src/ui/talk/slide-states.ts';
@@ -40,6 +40,16 @@ test('a number the page already prints is not printed again: in the slide\'s wor
   assert.deepEqual(all('rises to 120.8 mmHg and 11.1 L/min'), ['pv', 'pvFlow', 'ppg'], 'a number inside another is not the same number');
   const chart = chartText('<svg><text x="1">20.8 mmHg</text><text x="2">0</text><text>14.3<tspan>&nbsp;mmHg</tspan></text></svg>');
   assert.deepEqual(all(chart), ['pvFlow'], 'a chart that labels the end value with its unit says it once');
+});
+
+test('a pressure the figure or a chart labels bare, and a reading it labels with its unit, is not printed again; a bare number of another unit is another reading', () => {
+  const base = fp({ sin: 31.04, asc: 5600, pvFlow: 1.7 });
+  const keys = (labels: string[]) => readoutsOf(tiles(['sin', 'asc', 'pvFlow']), base, null, none, new Set(), '', labels).map((r) => r.key);
+  assert.deepEqual(keys([]), ['sin', 'asc', 'pvFlow']);
+  assert.deepEqual(keys(['Sinusoids', '31.0']), ['asc', 'pvFlow'], 'a pressure labelled bare under a lens that names mmHg');
+  assert.deepEqual(keys(['Ascites', '5.6 L']), ['sin', 'pvFlow'], 'a volume labelled with its unit');
+  assert.deepEqual(keys(['1.7', '5.6']), ['sin', 'asc', 'pvFlow'], 'a bare number is not a flow or a volume');
+  assert.deepEqual(labelsOf('<svg><text x="1" y="2">31.0</text><text x="1" y="2">31.0</text><text x="3" y="2">Ascites <tspan>5.6&nbsp;L</tspan></text></svg>'), ['31.0', 'Ascites 5.6 L'], 'a text drawn twice for its halo is one label');
 });
 
 test('the HVPG fall of a response slide is a row of its own; the HVPG row does not say what it started from again', () => {

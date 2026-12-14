@@ -31,9 +31,10 @@ export function HvpgTool({ fp, cath, catheter, forward }: { fp: Rec | null; cath
   const follow = stepsOf({ catheter }, cath);
   const lv = useMemo(() => levelsOf(fp), [fp]);
   const first = useRef(true);
-  // (on paper, the lecture notes: the tracing as the slide leaves it, finished, its own step taken; rendered to markup, no effect runs, so it starts there: notes-charts.ts)
+  // (on paper, the lecture notes: the whole tracing, free then wedged then released, filling the plot, whichever step the slide's catheter is at: a textbook prints the record, not
+  // its first seconds; rendered to markup, no effect runs, so it starts there: notes-charts.ts)
   const paper = !!useContext(ChartEnv)?.print;
-  const [at, setAt] = useState<number>(() => (follow ? HVPG_STEPS.indexOf(follow) : forward && !paper ? 0 : 2));
+  const [at, setAt] = useState<number>(() => (paper ? 2 : follow ? HVPG_STEPS.indexOf(follow) : forward ? 0 : 2));
   const [n, setN] = useState(0);
   const L = useRef({ lv, t: paper ? STEP_T[HVPG_STEPS[at]!] : 0, to: 0, running: false, easing: false, at: -1, follow: false, off: null as null | (() => void) });
   L.current.follow = !!follow;
