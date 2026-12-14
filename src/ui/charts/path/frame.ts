@@ -25,6 +25,9 @@ export function roundedPts(P: number[][], rad: number): number[] {
   return out;
 }
 
+/** The width, px, an algorithm is laid out at on paper when it needs no more: in a column 87 mm wide its 12 px words print at 8.4 pt. */
+export const PAPER_FLOW_W = 348;
+
 export interface PathSpec { of: string; patient: any; opts?: PathOpts }
 
 export function pathFrame(spec: PathSpec, c: ChartCtx): Frame {
@@ -33,7 +36,10 @@ export function pathFrame(spec: PathSpec, c: ChartCtx): Frame {
     const need = paperWidthOf(spec.of), o = { tiled: spec.opts.tiled, whole: true, bare: true };
     // (a stages card stands level on paper: a table's header row, not the screen's staircase)
     const level = { ...spec, patient: isCardKind((PATHS as any)[spec.of]?.kind) ? { ...spec.patient, flat: true } : spec.patient, opts: o };
-    return need > c.w ? scaleFrame(pathFrame(level, { ...c, w: need }), c.w / need) : pathFrame(level, c);
+    // (an algorithm is laid out at PAPER_FLOW_W, so that its 12 px words print at 8 pt and more in a column (the critic's round 5, 14 Dec: flowcharts at 6 pt))
+    // (one that needs more than that, five slots or a card of columns, is laid out at its own width and kept at it:
+    // it prints across both columns at its natural size, its words 9 pt, as large as the app's)
+    return need > PAPER_FLOW_W ? { ...pathFrame(level, { ...c, w: need }), wide: need } : pathFrame(level, { ...c, w: PAPER_FLOW_W });
   }
   // (the flowchart's words are 12 px at the least ON THE SCREEN: under the card's fit zoom they would shrink with it, so the chart is laid out at the screen's own width and scaled back up by 1 / fit)
   if (c.fit && c.fit > 0 && c.fit < 0.99) { const o = spec.opts; return scaleFrame(pathFrame(o?.room ? { ...spec, opts: { ...o, room: o.room * c.fit, ...(o.formRoom ? { formRoom: o.formRoom * c.fit } : {}) } } : spec, { ...c, w: c.w * c.fit, fit: 1 }), 1 / c.fit); }
