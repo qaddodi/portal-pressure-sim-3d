@@ -6,7 +6,7 @@ import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import type { Deck } from '../src/decks/schema.ts';
 import { figureAsks, showsFigure } from '../src/ui/deck/figures/blocks.ts';
 import { blocksOf } from '../src/ui/deck/notes-model.ts';
-import { buttonStates, movesFigure, sameAs, sameKey, stampState, stateKey } from '../src/ui/deck/figures/states.ts';
+import { buttonStates, movesFigure, ownFigure, sameAs, sameKey, stampState, stateKey } from '../src/ui/deck/figures/states.ts';
 
 const IDS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
 const all = async (): Promise<Deck[]> => Promise.all(IDS.map(async (id) => (await loadBuiltin(id))!));
@@ -62,4 +62,16 @@ test('a pressed figure is marked with what was chosen; two figures of a slide th
   assert.equal(sameKey(marked, 'a#2'), sameKey(svg.replace('fm-a2', 'fm-a3'), 'a#3'));
   assert.match(sameAs('a'), /^<svg [^>]*data-same="a"/);
   assert.equal(stateKey('x', 0), 'x'); assert.equal(stateKey('x', 2), 'x#3');
+});
+
+test('a notes block that prints one figure prints the slide\'s own button\'s, wherever it falls in the group, and follows a same-picture mark', () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>';
+  const mk = (n: number, own: boolean, k: number): string => stampState(svg, { block: stateKey('a', k), slide: 'a', lens: null, button: { k, of: 3, label: `B${n}`, own } });
+  const group = new Map([['a', mk(1, false, 0)], ['a#2', mk(2, true, 1)], ['a#3', mk(3, false, 2)]]);
+  assert.match(ownFigure(group, 'a')!, /data-panel="B2"/);
+  // (the own figure came out as the first button's: it stands as a mark of it, and the first's figure is the one printed)
+  const twin = new Map([['a', mk(1, false, 0)], ['a#2', sameAs('a', true)]]);
+  assert.match(ownFigure(twin, 'a')!, /data-panel="B1"/);
+  assert.equal(ownFigure(new Map([['a', svg]]), 'a'), svg, 'a block with no buttons: its own figure');
+  assert.equal(ownFigure(new Map(), 'a'), null);
 });

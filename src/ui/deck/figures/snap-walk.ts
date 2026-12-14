@@ -43,11 +43,12 @@ export function endOf<T extends { slideId: string; stop: number }>(items: readon
   return out;
 }
 
-/** A button's figure marked as the figure of a button (states.ts stampState), or, where it is exactly a figure of its slide already drawn, the mark of that one (`shown`: slide, then picture to key). */
+/** A button's figure marked as the figure of a button (states.ts stampState), or, where it is exactly a figure of its slide already drawn, the mark of that one
+ *  (`shown`: slide, then picture to key). */
 function markButton(svg: string, a: FigureAsk, shown: Map<string, Map<string, string>>): string {
   const seen = shown.get(a.slide) ?? new Map<string, string>(), pic = sameKey(svg, a.block), twin = seen.get(pic);
   shown.set(a.slide, seen);
-  if (twin) return sameAs(twin);
+  if (twin) return sameAs(twin, a.button!.own);
   seen.set(pic, a.block);
   return stampState(svg, a);
 }
@@ -123,7 +124,10 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
             try {
               if (press) {
                 ticket = await api.again!(ticket, press.run);
-                if (press.outcome() !== 'pressed') { console.warn(`[notes] ${a.slide}: the button "${a.button!.label}" was ${press.outcome() === 'gone' ? 'not on the slide' : 'one that opens another card'}`); return null; }
+                if (press.outcome() !== 'pressed') {
+                  console.warn(`[notes] ${a.slide}: the button "${a.button!.label}" was ${press.outcome() === 'gone' ? 'not on the slide' : 'one that opens another card'}`);
+                  return null;
+                }
               }
               const d0 = clock.nowReal();
               const made = await drawFigure(a.button && a.button.k > 0 ? `${title}, ${a.button.label}` : title, ratio, a.block);
@@ -136,7 +140,9 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
               if (v.valid) return made.svg;
               console.warn(`[notes] ${a.slide}: the page moved under the picture (${v.reasons.join('; ')})`);
             } finally {
-              if (press && api.act) { try { await api.act(ticket, restoreStep(was)); } catch (e) { console.warn(`[notes] ${a.slide}: the controls could not be put back: ${String((e as Error)?.message ?? e)}`); } }
+              if (press && api.act) {
+                try { await api.act(ticket, restoreStep(was)); } catch (e) { console.warn(`[notes] ${a.slide}: the controls could not be put back: ${String((e as Error)?.message ?? e)}`); }
+              }
               api.release(ticket);
             }
           }

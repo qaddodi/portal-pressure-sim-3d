@@ -56,12 +56,28 @@ export function withStates(d: Pick<Deck, 'id' | 'slides'>, asks: readonly Figure
 export function stampState(svg: string, a: FigureAsk): string {
   if (!a.button) return svg;
   const label = a.button.label.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  return svg.replace(/^<svg /, `<svg data-panel="${label}"${a.lens ? ` data-lens="${a.lens}"` : ''} `);
+  return svg.replace(/^<svg /, `<svg data-panel="${label}"${a.lens ? ` data-lens="${a.lens}"` : ''}${a.button.own ? ' data-own=""' : ''} `);
 }
 /** The mark of a button whose figure came out as the one of key `same`: no picture is kept twice. */
-export const sameAs = (same: string): string => `<svg xmlns="http://www.w3.org/2000/svg" data-same="${same}" width="0" height="0"/>`;
+export const sameAs = (same: string, own = false): string => `<svg xmlns="http://www.w3.org/2000/svg" data-same="${same}"${own ? ' data-own=""' : ''} width="0" height="0"/>`;
 /** A figure's SVG without what makes it the figure of this key (its mask's id, the panel's marks): two figures of one slide that are the same picture compare equal. */
 export function sameKey(svg: string, key: string): string {
   const id = `fm-${key.replace(/[^\w-]/g, '')}`;
-  return svg.replace(/ data-(panel|lens)="[^"]*"/g, '').split(id).join('fm-');
+  return svg.replace(/ data-(panel|lens)="[^"]*"| data-own=""/g, '').split(id).join('fm-');
+}
+
+/** The block's own figure for a notes block that prints one figure: the figure under the block's key, or, for a button group, the one marked as the slide's own button (the first button's figure may
+ *  be another state), following a `data-same` mark to the figure it stands for. Null where it was not drawn. */
+export function ownFigure(figures: ReadonlyMap<string, string>, block: string): string | null {
+  const first = figures.get(block);
+  if (!first) return null;
+  const head = (v: string): string => v.slice(0, 240);
+  if (!/\sdata-panel=|\sdata-same=/.test(head(first))) return first;
+  for (let n = 1; n <= 6; n++) {
+    const v = figures.get(n === 1 ? block : `${block}#${n}`);
+    if (!v || !/\sdata-own=""/.test(head(v))) continue;
+    const same = /\sdata-same="([^"]+)"/.exec(head(v))?.[1];
+    return (same ? figures.get(same) : v) ?? null;
+  }
+  return null;
 }

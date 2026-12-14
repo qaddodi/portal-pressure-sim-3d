@@ -23,7 +23,8 @@ const all = async (): Promise<Deck[]> => Promise.all(IDS.map(async (id) => (awai
 test('a talk prints a figure only on blocks the room sees one on, and only where the picture changes; at the block\'s last card', async () => {
   let blocks = 0, figs = 0;
   for (const d of await all()) {
-    const asks = figureAsks(d), byId = new Map(d.slides.map((s) => [s.id, s]));
+    // (a button group's other figures are asked for under keys of their own, `<block>#2`: tests/notes-button-states.test.ts)
+    const asks = figureAsks(d).filter((a) => !a.button || a.button.k === 0), byId = new Map(d.slides.map((s) => [s.id, s]));
     const bs = blocksOf(d);
     blocks += bs.length; figs += asks.length;
     let prev = '';
@@ -33,7 +34,8 @@ test('a talk prints a figure only on blocks the room sees one on, and only where
       assert.equal(b.parts.at(-1)!.id, a.slide, `${d.id}/${a.block}: drawn at its last card`);
       assert.ok(showsFigure(s), `${d.id}/${a.slide}: shows the figure (no table, no centred panel)`);
       assert.equal(a.lens, s.scene?.lens ?? null);
-      assert.notEqual(pictureSig(s), prev, `${d.id}/${a.slide}: the same picture as the block before it is not printed twice`);
+      // (a slide whose buttons change its figure is a group, asked for whole even where its own state repeats the block before: states.ts)
+      if (!a.button) assert.notEqual(pictureSig(s), prev, `${d.id}/${a.slide}: the same picture as the block before it is not printed twice`);
       prev = pictureSig(s);
     }
     for (const b of bs) if (b.parts.at(-1)!.table) assert.ok(!asks.some((a) => a.block === b.parts[0]!.id), `${d.id}/${b.parts[0]!.id}: a summary table prints no figure`);
