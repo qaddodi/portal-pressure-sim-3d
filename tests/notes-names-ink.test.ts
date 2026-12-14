@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GROW_MAX, REACH, edgeColumns, fadeInset, inkCost, linkLeaders, placeNames, stackOf, stackedAt, widenRows, type Ink, type NameBox, type Rect } from '../src/ui/deck/figures/grow.ts';
-import { columnNames, dropRepeats, evenNames, layNames, orphan, zeroRise } from '../src/ui/deck/figures/names-dom.ts';
+import { columnNames, dropRepeats, evenNames, layNames, orphan, organCaption, zeroRise } from '../src/ui/deck/figures/names-dom.ts';
 import { FEATHER, GRID_W, SEAM, inkAttr, inkGrid } from '../src/ui/deck/figures/wrap.ts';
 
 const PIC = { w: 818, h: 792 }, UNIT = 70 / 818;   // a figure printed 70 mm wide: 13.6-unit names print near 3.3 pt and grow
@@ -227,6 +227,17 @@ test('a label with only the tail of a reading ("mmHg above healthy") names nothi
   assert.equal(orphan(asEl(el(d, 'g', { 'data-name': '0 0 40 15 12' }, word(0, 'healthy')))), true);
   assert.equal(orphan(asEl(el(d, 'g', { 'data-name': '0 0 120 15 12' }, word(0, 'Healthy'), word(60, 'vein')))), false);
   assert.equal(orphan(asEl(el(d, 'g', { 'data-name': '0 0 120 15 12' }, word(0, '13.1'), word(40, 'mmHg')))), false);
+});
+
+test('an organ caption (capitals, no number, set letter by letter) is told from a reading, so a crowded one can be left off', () => {
+  const d = new D();
+  const word = (x: number, t: string): E => { const e = el(d, 'text', { x, y: 20, 'font-size': 12 }); e.textContent = t; return e; };
+  const g = (...w: string[]): Element => asEl(el(d, 'g', { 'data-name': '0 0 200 15 12' }, ...w.map((t, i) => word(i * 10, t))));
+  assert.equal(organCaption(g('S', 'M', 'A', 'L', 'L')), true);
+  assert.equal(organCaption(g('ESOPHAGUS')), true);
+  assert.equal(organCaption(g('Portal vein', '21.0')), false);
+  assert.equal(organCaption(g('HV', '7.6')), false);
+  assert.equal(organCaption(g('Ascites', '6.1', 'L')), false);
 });
 
 test('a name that reads no rise over healthy is left off; a real rise and an absolute 0.0 are kept', () => {

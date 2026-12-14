@@ -1,8 +1,9 @@
 // The figures' names laid on paper, on the printed SVG itself (owner's rules, 13 Dec 2026, for every figure of every talk and custom deck): crowded edge names in a column beside the drawing,
 // before the notes are laid out (the column widens the figure, and the words wrap its new outline); then, once each figure's printed width is known, every name grown toward 8 pt, slid off
 // the vessel strokes and kept out of the faded edge, its leader redrawn to where it now stands. The numbers are all grow.ts (pure, tested in node); this file only reads and writes the SVG.
-import { GROW_MAX, PLATE_AIR, PRINT_GUESSES_MM, aboutTransform, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
-  type Ink, type Link, type NameBox, type NameIn, type NameText, type Pt, type Stack } from './grow.ts';
+import { GROW_MAX, NAME_AIR, PLATE_AIR,
+  PRINT_GUESSES_MM, aboutTransform, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
+  type Ink, type Laid, type Link, type NameBox, type NameIn, type NameText, type Pt, type Stack } from './grow.ts';
 import { FEATHER, GRID_W, SEAM, parseInkAttr, parseWrapAttr, wrapAttr } from './wrap.ts';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -253,9 +254,13 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
     // (a panel of a group or a plate has no column beside it: a name no ground nearby holds goes to clear ground anywhere in the panel, a leader back to where it stood)
     ...(panel || plate ? { anywhere: true } : {}),
   });
+  // (an organ's caption stands for orientation: it is left out where it cannot stand on clear ground or clear of another name,
+  // as a textbook leaves a label off a crowded figure; owner's audit, 14 Dec 2026, "leave out names the section doesn't need")
+  const dropped = droppedCaptions(ok.map((o) => o.g), names, laid, pic.w);
   const swap = new Map<Element, Element>(), added: Element[] = [];
   laid.forEach((gr, i) => {
     const { g } = ok[i]!, n = names[i]!;
+    if (dropped.has(g)) return;
     let box = n.box;
     if (gr.two && n.two) { setStacked(g, n.two, 'l'); box = n.two.box; }
     if (!(gr.k > 1 || gr.dx || gr.dy || gr.two)) return;
@@ -285,10 +290,35 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
     const p = leadPaint(el);
     swap.set(el, make(svg, 'line', { x1: r1(from.x), y1: r1(from.y), x2: r1(end.x), y2: r1(end.y), stroke: p.color, 'stroke-width': p.w, 'stroke-linecap': 'round', opacity: p.op }));
   });
-  if (!swap.size && !added.length) return;
+  if (!swap.size && !added.length && !dropped.size) return;
   // (the leaders drawn here go over the picture and under every name)
   const im = kids(svg).find((e) => tag(e) === 'image');
-  svg.replaceChildren(...kids(svg).flatMap((e) => (e === im ? [e, ...added] : [swap.get(e) ?? e])));
+  svg.replaceChildren(...kids(svg).flatMap((e) => (dropped.has(e) ? [] : e === im ? [e, ...added] : [swap.get(e) ?? e])));
+}
+
+/** An organ's caption: its letters all capitals, no number ("SMALL BOWEL", set letter by letter). */
+export function organCaption(g: Element): boolean {
+  const said = kids(g).filter((t) => tag(t) === 'text').map((t) => (t.textContent ?? '').trim()).filter(Boolean);
+  // (four letters at least: a short capitals name is a station's abbreviation, "SVC", never left off)
+  return said.length > 0 && said.every((w) => /^[A-Z]+$/.test(w)) && said.join('').length >= 4;
+}
+
+/** The organ captions a laid figure leaves out: one that still stands on ink, or meets another name, after every name has been placed. */
+function droppedCaptions(gs: readonly Element[], names: readonly NameIn[], laid: readonly Laid[], picW: number): Set<Element> {
+  const out = new Set<Element>(), pad = NAME_AIR * picW * 0.5;
+  const rect = (i: number): { x: number; y: number; w: number; h: number } => {
+    const n = names[i]!, g = laid[i]!, b = g.two && n.two ? n.two.box : n.box, w = b.w * g.k, h = b.h * g.k;
+    return { x: b.x + b.w / 2 - w / 2 + g.dx, y: b.y + b.h / 2 - h / 2 + g.dy, w, h };
+  };
+  gs.forEach((g, i) => { if (organCaption(g) && (laid[i]!.cost ?? 0) > 0) out.add(g); });
+  const rs = gs.map((_, i) => rect(i));
+  gs.forEach((g, i) => {
+    if (out.has(g) || !organCaption(g)) return;
+    const r = rs[i]!;
+    const hit = rs.some((o, j) => j !== i && !out.has(gs[j]!) && r.x < o.x + o.w + pad && o.x < r.x + r.w + pad && r.y < o.y + o.h + pad && o.y < r.y + r.h + pad);
+    if (hit) out.add(g);
+  });
+  return out;
 }
 
 /** A panel's letter (handout.ts .gp-no: 1.6 mm in, 0.8 mm down, about 4 mm square) as ink, so no name stands under it. */
