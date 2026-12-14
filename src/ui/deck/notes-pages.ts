@@ -15,7 +15,7 @@
 
 import { CREDIT } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
-import { growNames, growTransform, parseName } from './figures/grow.ts';
+import { columnAll, layNames } from './figures/names-dom.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
   figWMax, figShare, fill, plateEls, plateOf, roomOf, sentencesOf,
@@ -883,19 +883,13 @@ function wordsEdge(body: HTMLElement): { top: number; h: number; w: number; r: b
 function growAll(root: HTMLElement): void {
   for (const k of elKids(root)) {
     if (!hasCls(k, 'fig-pic')) { growAll(k); continue; }
-    const svg = elKids(k)[0], vb = /^0 0 ([\d.]+) ([\d.]+)$/.exec(svg?.getAttribute('viewBox') ?? '');
-    const groups = svg ? elKids(svg).filter((g) => g.tagName.toLowerCase() === 'g' && g.hasAttribute('data-name')) : [];
-    if (!vb || !groups.length) continue;
-    const stage = { w: Number(vb[1]), h: Number(vb[2]) }, figMm = pxMm(readMetric(k, 'clientWidth')), unit = figMm / stage.w;
+    const svg = elKids(k)[0], figMm = pxMm(readMetric(k, 'clientWidth'));
     const body = k.parentElement?.parentElement, edge = body && hasCls(body, 'plate-body') ? wordsEdge(body) : [];
-    const beside = (y0: number, y1: number): { w: number; r: boolean }[] => edge.filter((e) => e.top < y1 * unit && e.top + e.h > y0 * unit);
-    const right = (y0: number, y1: number): number => Math.min(stage.w, ...beside(y0, y1).filter((e) => !e.r).map((e) => e.w / unit));
-    const left = (y0: number, y1: number): number => Math.max(0, ...beside(y0, y1).filter((e) => e.r).map((e) => (figMm - e.w) / unit));
-    const boxes = groups.map((g) => parseName(g.getAttribute('data-name')));
-    const ok = boxes.flatMap((b, i) => (b ? [{ b, g: groups[i]! }] : []));
-    growNames(ok.map((x) => x.b), stage, unit, right, left).forEach((gr, i) => {
-      if (gr.k > 1 || gr.dx || gr.dy) ok[i]!.g.setAttribute('transform', growTransform(ok[i]!.b, gr));
-    });
+    const beside = (y0: number, y1: number): { w: number; r: boolean }[] => edge.filter((e) => e.top < y1 && e.top + e.h > y0);
+    if (svg) {
+      layNames(svg, figMm, (y0, y1) => Math.min(figMm, ...beside(y0, y1).filter((e) => !e.r).map((e) => e.w)),
+        (y0, y1) => Math.max(0, ...beside(y0, y1).filter((e) => e.r).map((e) => figMm - e.w)));
+    }
   }
 }
 
@@ -921,6 +915,8 @@ const TRIM_AIR = 2;
  *  sheets. Returns the number of sheets. */
 export function paginate(doc: Document, full: HTMLElement, o: SheetsOf): number {
   trimCharts(full);
+  // (crowded edge names stand in a column beside their figure before the words are laid against its outline: figures/names-dom.ts)
+  columnAll(full);
   const { band, units, colophon } = unitsOf(full);
   // (the iPhone print dialog's sheet, which iOS sizes itself, sets a smaller opening: handout.ts)
   full.classList.toggle('dialog', o.box.paper == null);
