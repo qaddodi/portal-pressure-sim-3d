@@ -1,7 +1,7 @@
 // A talk's summary table (`visual: 'table'`) printed in the notes where the slide shows it (owner, 14 Dec 2026, his pick on the card "Should the notes print each talk's summary comparison
 // table?": "Print the tables"). The notes printed nothing for it, so a talk whose cover says "Ends with a comparison table" ended without one (Sites 12, and about 40 talks).
 // The cells are the card's own (talk/table-model.ts tableModel: the reference row's numbers, an arrow on every other row against it, the same cut-offs, the same legend), so paper and screen
-// never disagree. Paper has no hover, so a row's arrow carries its number after it in the soft ink (the card keeps the number in its hover). The table is set across both columns
+// never disagree. A row other than the reference prints its arrows alone, as the card does (owner, 14 Dec, 9:54 AM ET: "arrows only in tables no numbers"); the reference row and the normal ranges carry the numbers. The table is set across both columns
 // (`figure.pic.wide`, notes-pages.ts wideStep), numbered in a sequence of its own ("Table 1"), its legend as its caption. A table whose numbers are not all known prints nothing: never a stand-in.
 // The trial tables keep their own form (notes-trials.ts); the Doppler column is a trace the paper has no picture of, so it is left off.
 import type { Deck, Slide, TableRowSpec, TableSpec } from '../../decks/schema.ts';
@@ -53,7 +53,6 @@ function normalRow(cols: readonly { k: string }[], asc: boolean): string {
 const ARROW: Readonly<Record<string, string>> = { 2: '↑↑', 1: '↑', 0: '•', '-1': '↓', '-2': '↓↓' };
 
 function cellHTML(c: Cell): string {
-  const n = (t: string): string => (t ? `<span class="tv">${esc(t)}</span>` : '');
   switch (c.kind) {
     case 'ref': return `<td class="tr"${c.rate ? ` data-rate="${c.rate}"` : ''}><span class="n">${esc(c.text)}</span></td>`;
     case 'blank': return '<td class="tr tz">○</td>';
@@ -62,8 +61,8 @@ function cellHTML(c: Cell): string {
     case 'none': return `<td class="tr tw" colspan="2">${esc(c.text)}</td>`;
     default: {
       const tone = c.eff ? ` data-eff="${c.eff}"` : c.rate ? ` data-rate="${c.rate}"` : '';
-      // (the number, then its arrow small after it, as the approved table set a value in every cell: docs/approved/comparison-table.md, 27 Nov update item 2)
-      return `<td class="tr${c.arrow === 0 ? ' tz' : ''}"${tone}>${n(c.text)}<span class="ta">${ARROW[String(c.arrow)] ?? ''}</span>${c.miss ? `<span class="ls">${esc(c.miss)}</span>` : ''}</td>`;
+      // (the arrow alone: "arrows only in tables no numbers", owner, 14 Dec 9:54 AM ET; "↑ 9" beside a reference row's 9 read as a fault. The number is the reference row's to carry)
+      return `<td class="tr${c.arrow === 0 ? ' tz' : ''}"${tone}><span class="ta">${ARROW[String(c.arrow)] ?? ''}</span>${c.miss ? `<span class="ls">${esc(c.miss)}</span>` : ''}</td>`;
     }
   }
 }
@@ -101,7 +100,7 @@ export function summaryTableHTML(d: Deck, parts: readonly Slide[], fpAt: (id: st
 }
 
 /** The summary table's type on paper: the labs table's ruling (notes-labs.ts labsCSS), the numbers right-aligned in tabular figures, a site over its rows in small capitals, an arrow in the
- *  card's tones (red past the red cut-off or worse, green better), its number after it in the soft ink. */
+ *  card's tones (red past the red cut-off or worse, green better), alone in its cell. */
 export const summaryTableCSS = (S: string): string => `
   ${S} figure.tbl { margin: 0; }
   /* (under its heading's key line, a line's room before the table's top rule: it stood 1 mm under it, TIPS complete, 14 Dec) */
@@ -119,8 +118,7 @@ export const summaryTableCSS = (S: string): string => `
   /* (the normal ranges: the first row, in the label's soft ink, set apart from the patients by the table's ink rule under it) */
   ${S} .labs.tsum tr.nr :is(th, td) { color: var(--ink-2); }
   ${S} .labs.tsum tbody tr.nr + tr :is(th, td) { border-top: .5pt solid var(--ink); }
-  ${S} .labs.tsum .ta { display: inline-block; min-width: 1.5em; margin-left: .8mm; text-align: left; font-size: .78em; font-weight: 600; }
-  ${S} .labs.tsum .tv { color: var(--ink); }
+  ${S} .labs.tsum .ta { font-weight: 600; }
   ${S} .labs.tsum .tz { color: var(--ink-3); }
   ${S} .labs.tsum .tw { color: var(--ink-2); }
   /* (the tone is the arrow's: the number stays in the text's ink) */

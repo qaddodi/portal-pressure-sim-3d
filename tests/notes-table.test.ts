@@ -20,7 +20,11 @@ test('the Sites summary prints as a table across both columns: every patient, th
   for (const t of ['Healthy', 'Portal vein thrombosis', 'Schistosomiasis', 'Cirrhosis', 'Sinusoidal obstruction syndrome', 'Budd–Chiari syndrome', 'Right heart failure']) assert.ok(html.includes(t), t);
   assert.match(html, /<tr class="ref">/, 'the reference row is marked');
   assert.match(html, /<span class="ta">↑/, 'the other rows carry arrows');
-  assert.match(html, /<span class="tv">\d[^<]*<\/span><span class="ta">[↑↓•]/, 'and, on paper, the number with its arrow small after it (comparison-table.md, 27 Nov item 2)');
+  // (owner, 14 Dec 9:54 AM ET: "arrows only in tables no numbers"): a patient's cell is its arrow alone; the numbers are the reference row's and the normal ranges'
+  const cells = [...html.matchAll(/<tr>(?:(?!<\/tr>)[\s\S])*<\/tr>/g)].map((m) => m[0]).filter((r) => !r.includes('th-site') || true).flatMap((r) => [...r.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1]!));
+  assert.ok(cells.length > 0, 'the patients\' rows have cells');
+  for (const c of cells) assert.doesNotMatch(c.replace(/<span class="ls">[^<]*<\/span>/, ''), /\d/, `a patient's cell prints no number: ${c}`);
+  assert.match(html, /<tr class="ref">[\s\S]*?<span class="n">\d/, 'the reference row carries its numbers');
   assert.match(html, /<b class="tk-no">Table 1<\/b><span class="fk-name"> [^<]*[a-z][^<]*\.<\/span>/, 'numbered, with the legend as its caption');
   assert.doesNotMatch(html, /fk-no/, 'never in the figures\' sequence (notes-pages.ts renumber makes every fk-no a Fig.)');
   assert.equal(summaryTableHTML(d, [s], (id) => (id === 'sin' ? null : fps[id] ?? null), 1, () => healthy), '', 'a number not known: no table, never a stand-in');
