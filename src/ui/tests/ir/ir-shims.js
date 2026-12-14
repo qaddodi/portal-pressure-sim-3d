@@ -11,6 +11,8 @@ export const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 let paper = false;
 /** Runs `draw` with the monitor's tokens read as on paper (synchronous: the notes render the card to markup, and nothing else draws meanwhile). */
 export const onPaper = (draw) => { const was = paper; paper = true; try { return draw(); } finally { paper = was; } };
+/** Whether the monitor is being drawn for paper (inside onPaper). */
+export const onPaperNow = () => paper;
 /** A custom property's value: the bedside monitor's tokens are one look in every theme (theme-tokens.js mon-*), and the monitor reads only those; on paper, their light stand-ins. */
 export const cssVar = (name) => { const k = name.replace(/^--/, ''); return TOKENS.light[(paper && PAPER_INK[k]) || k] ?? '#000000'; };
 /** A font as the monitor sets it: weight and size (charts.js FONT). ir/ctx-frame.ts reads the two numbers back. */

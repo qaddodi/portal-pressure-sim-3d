@@ -231,7 +231,7 @@ function drawGrid(spec0, W, compact, p0, H) {
   // a grid's words break at spaces only ("long-term" stays whole), each line its own paragraph, centred
   const wrap = (t, face, width) => {
     const out = [];
-    for (const w of t.split(' ')) { const last = out[out.length - 1], tryLn = last ? `${last} ${w}` : w; if (last && wOf(H, face, tryLn) > width * 0.97) out.push(w); else if (last) out[out.length - 1] = tryLn; else out.push(w); }
+    for (const w of t.replace(/(\d) (h|hours?|days?|weeks?|months?|mmHg|mm|kPa|%)(?![\w])/g, '$1\u00a0$2').split(' ')) { const last = out[out.length - 1], tryLn = last ? `${last} ${w}` : w; if (last && wOf(H, face, tryLn) > width * 0.97) out.push(w); else if (last) out[out.length - 1] = tryLn; else out.push(w); }
     return out.map((ln) => [{ text: ln, face }]);
   };
   const block = (parts, width, gapAfter = 2) => {   // [[text, face]] → one flow, the lines of a part together, a small gap between parts
