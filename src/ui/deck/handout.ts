@@ -25,6 +25,7 @@ import { download } from './download.ts';
 import { PAPER_VARS, PAPER_FONT } from './notes-wait.ts';
 import { sayOf } from '../../decks/say/index.ts';
 import { textbookDeck } from '../../decks/say/textbook.ts';
+import { readingName } from '../../decks/say/prose.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
@@ -413,7 +414,7 @@ function tilesHTML(s: Slide, fp: Fp | null, said: ReadonlySet<string> = new Set(
     const v = reading(k, undefined, false, fp, () => null);
     if (/\d/.test(v) && printed.includes(esc(v).replace(/\s/g, ' '))) return [];
     // (on paper a stat row, as a journal sets its figures: the name small over the value large, its unit small after it; the words and the number are the card's, unchanged)
-    const val = esc(v).replace(/^([^\s]*\d[^\s]*) (.+)$/, '$1 <small>$2</small>'), name = `<span class="sl">${esc(TILE[k]!.t)}</span> `;
+    const val = esc(v).replace(/^([^\s]*\d[^\s]*) (.+)$/, '$1 <small>$2</small>'), name = `<span class="sl">${esc(readingName(TILE[k]!.t))}</span> `;
     return [`<span class="st">${name}${key.has(k) ? `<b class="n">${val}</b>` : `<span class="n">${val}</span>`}</span>`];
   });
   return rows.length ? `<p class="rd">${rows.join('<span class="sep"> &nbsp;·&nbsp; </span>')}</p>` : '';
@@ -428,7 +429,7 @@ const readingsIn = (line: string | undefined): string[] =>
 function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At): string {
   const rows: string[] = [];
   const c = caseOf(parts[0]!);
-  if (c) rows.push(`<p class="case">${esc(c.text)}${parts[0]!.caseQ ? ` ${esc(parts[0]!.caseQ)}` : ''}</p>`);
+  if (c) rows.push(`<p class="case">${esc(plainText(c.text, fps[0] ?? null, fpAt))}${parts[0]!.caseQ ? ` ${esc(plainText(parts[0]!.caseQ, fps[0] ?? null, fpAt))}` : ''}</p>`);
   // (a slide cut into cards can carry the same line on each: it prints once)
   parts.forEach((s, i) => {
     if (s.line && i > 0 && !parts.slice(0, i).some((p) => p.line === s.line)) rows.push(`<p>${lineHTML(s.line, fps[i] ?? null, fpAt)}</p>`);
@@ -608,6 +609,13 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
   const fpAt = (id: string): Fp | null => { const j = byId.get(id); return j == null ? null : fps[j] ?? null; };
   const fonts = app ? `${app.replace(/[^/]*$/, '')}fonts/` : '';
   const blocks = notesOf(d, sayOf, (t, at) => plainText(t, fps[at] ?? null, fpAt));
+  // (a closing question carries braces like a slide's words, {map@low}: they read the numbers of the slide it asks about, found by its words, else the talk's last slide; they printed as braces)
+  const checkText = (t: string, q: string): string => {
+    if (!t.includes('{')) return t;
+    const head = q.replace(/\{[^}]*\}.*$/s, '').slice(0, 40);
+    const at = head.length < 12 ? -1 : d.slides.findIndex((s) => [s.vignette, s.question, s.caseQ, s.line].some((x) => !!x && x.includes(head)));
+    return plainText(t, fps[at >= 0 ? at : d.slides.length - 1] ?? null, fpAt);
+  };
   const later = blocks.filter((b) => laterOf(d, b) && b.asks.length);
   const charts = drawn && onceEach(blocks, drawn);
   // (the figures and the charts numbered in one sequence, in the order they print, as a journal numbers its figures; the drop cap on the first block whose background prints)
@@ -643,7 +651,7 @@ ${blocks.map((b, i) => blockHTML(d, b, fps, fpAt, charts, figures, marks[i])).jo
 ${later.length ? `<section class="check later"><p class="lbl">${LEARNER.laterKick}</p><h2>${LEARNER.later}</h2><ol>${
   later.flatMap((b) => b.asks.map((x) => [b, x] as const)).map(([b, x], i) => `<li data-n="${i + 1}"><p class="from">Section ${numText(b)}</p>${askHTML(x)}</li>`).join('')}</ol></section>` : ''}
 ${d.checks.length ? `<section class="check"><p class="lbl">${LEARNER.check}</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
-  d.checks.map(([q, a], i) => `<li data-n="${i + 1}"><p class="q">${esc(q)}</p><p class="a">${esc(a)}</p></li>`).join('')}</ol></section>` : ''}
+  d.checks.map(([q, a], i) => `<li data-n="${i + 1}"><p class="q">${esc(checkText(q, q))}</p><p class="a">${esc(checkText(a, q))}</p></li>`).join('')}</ol></section>` : ''}
 <p class="foot">The values at each step were computed when these notes were made.${figures?.size ? ` ${FIGS_FOOT}` : ''}
 For education only; not for clinical decisions.</p>
 </section>
