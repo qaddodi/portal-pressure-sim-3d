@@ -5,8 +5,10 @@ const RULES = {
   near: 'Rule 1: a word within 4 mm of a figure (its ink, as printed, or a name)',
   holes: 'Rule 2: a blank 45 x 13.2 mm or more in the type area (figures and charts painted solid)',
   balance: 'Rule 2, last sheet: the columns left unbalanced beside the talk\'s last block',
+  cover: 'Rule 2, opening: a blank inside the cover band (title, summary, outline), the cover\'s own design',
   figs: 'Rule 3: a figure that bleeds its ground or prints black (data-faults)',
   ink: 'Rule 4: a name on a vessel stroke (3 or more strong-ink cells under its letters)',
+  clash: 'Rule 4: two names of one figure whose letters run into each other',
   initials: 'Rule 5: an initial beside empty space (or touching its words)',
   pending: 'A chart that printed its waiting words in place of its picture',
 };
@@ -14,11 +16,11 @@ const at = (r) => (r ? `(${r.x0}, ${r.y0})` : '');
 
 /** The counts of one device's sheets. */
 export function counts(sheets) {
-  const c = { sheets: sheets.length, near: 0, holes: 0, balance: 0, figs: 0, ink: 0, initials: 0, pending: 0, plateNames: 0 };
+  const c = { sheets: sheets.length, near: 0, holes: 0, balance: 0, cover: 0, figs: 0, ink: 0, clash: 0, initials: 0, pending: 0, plateNames: 0 };
   for (const s of sheets) {
     c.near += s.wordsNear.length; c.ink += s.onInk.filter((x) => !x.error).length; c.figs += s.figFaults.length; c.pending += s.pending.length;
-    c.initials += s.initials.filter((x) => x.faults.length).length; c.plateNames += s.onPlate.length;
-    for (const h of s.holes ?? []) { if (h.balance) c.balance++; else c.holes++; }
+    c.initials += s.initials.filter((x) => x.faults.length).length; c.plateNames += s.onPlate.length; c.clash += s.clash?.length ?? 0;
+    for (const h of s.holes ?? []) { if (h.balance) c.balance++; else if (h.cover) c.cover++; else c.holes++; }
   }
   return c;
 }
@@ -35,21 +37,22 @@ export function writeReport(run, out) {
     + ' Holes on the last sheet that reach the foot are listed as unbalanced columns.', '');
   L.push('Page pictures: `pages/<talk>-<device>-NN.jpg`; a sheet with faults also has `-marked.jpg`'
     + ' (red: words too near; orange: name on a stroke; blue: hole; purple: figure, initial or chart fault).', '');
-  L.push('| Talk | Device | Sheets | Words near | Holes | Unbalanced end | Figure faults | Names on strokes | Initials | Charts waiting | Capture misses |',
-    '|---|---|---|---|---|---|---|---|---|---|---|');
-  const total = { near: 0, holes: 0, balance: 0, figs: 0, ink: 0, initials: 0, pending: 0, misses: 0 };
+  L.push('| Talk | Device | Sheets | Words near | Holes | Unbalanced end | Cover blanks | Figure faults | Names on strokes | Names overlap | Initials | Charts waiting | Capture misses |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+  const total = { near: 0, holes: 0, balance: 0, cover: 0, figs: 0, ink: 0, clash: 0, initials: 0, pending: 0, misses: 0 };
   for (const t of Object.values(run.talks)) {
     const miss = t.capture?.misses?.length ?? 0;
     total.misses += miss;
     for (const [dev, v] of Object.entries(t.devices ?? {})) {
-      if (v.error) { L.push(`| ${t.id} | ${dev} | FAILED: ${v.error.replace(/\|/g, '/')} | | | | | | | | ${miss} |`); continue; }
+      if (v.error) { L.push(`| ${t.id} | ${dev} | FAILED: ${v.error.replace(/\|/g, '/')} | | | | | | | | | | ${miss} |`); continue; }
       const c = counts(v.sheets);
       for (const k of Object.keys(total)) if (k !== 'misses') total[k] += c[k];
-      L.push(`| ${t.id}${t.custom ? ' (custom)' : ''} | ${dev} | ${c.sheets} | ${c.near} | ${c.holes} | ${c.balance} | ${c.figs} | ${c.ink} | ${c.initials} | ${c.pending} | ${miss} |`);
+      const cells = [c.sheets, c.near, c.holes, c.balance, c.cover, c.figs, c.ink, c.clash, c.initials, c.pending, miss];
+      L.push(`| ${t.id}${t.custom ? ' (custom)' : ''} | ${dev} | ${cells.join(' | ')} |`);
     }
   }
   const b = (k) => `**${total[k]}**`;
-  L.push(`| **All** | | | ${['near', 'holes', 'balance', 'figs', 'ink', 'initials', 'pending', 'misses'].map(b).join(' | ')} |`, '');
+  L.push(`| **All** | | | ${['near', 'holes', 'balance', 'cover', 'figs', 'ink', 'clash', 'initials', 'pending', 'misses'].map(b).join(' | ')} |`, '');
   L.push('## Rules', '', ...Object.values(RULES).map((r) => `- ${r}`), '');
   for (const t of Object.values(run.talks)) {
     L.push(`## ${t.id}${t.custom ? ' (a talk of your own)' : ''}`, '');
@@ -70,7 +73,8 @@ export function writeReport(run, out) {
           const what = f.near === 'ink' ? `the ink of ${f.figNo} ${f.figure} at (${f.ink_at.x}, ${f.ink_at.y})` : `${f.near} on ${f.figNo} ${f.figure}`;
           rows.push(`- near: "${f.word}"${f.words > 1 ? ` (+${f.words - 1} more on the line)` : ''} at ${at(f.word_at)} is ${f.mm} mm from ${what}`);
         }
-        for (const h of s.holes ?? []) rows.push(`- ${h.balance ? 'unbalanced end' : 'hole'}: ${h.w} x ${h.h} mm at (${h.x0}, ${h.y0})`);
+        for (const h of s.holes ?? []) rows.push(`- ${h.balance ? 'unbalanced end' : h.cover ? 'cover blank' : 'hole'}: ${h.w} x ${h.h} mm at (${h.x0}, ${h.y0})`);
+        for (const f of s.clash ?? []) rows.push(`- names overlap: "${f.names[0]}" and "${f.names[1]}" on ${f.figNo} ${f.figure} at ${at(f.at)} (${f.mm2} mm² of letters)`);
         for (const f of s.figFaults) rows.push(`- figure: ${f.figNo} ${f.figure} at ${at(f.at)}: ${f.faults.join('; ')}`);
         for (const f of s.onInk) {
           rows.push(f.error ? `- name: ${f.figure} "${f.name}": ${f.error}`

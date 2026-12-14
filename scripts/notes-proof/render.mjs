@@ -35,7 +35,7 @@ async function probeSheets([cpm, inkSeen]) {
     const S = sh.getBoundingClientRect(), wMm = (sh.offsetWidth * 25.4) / 96, hMm = (sh.offsetHeight * 25.4) / 96, k = wMm / S.width;
     const mm = (r) => ({ x0: (r.left - S.left) * k, y0: (r.top - S.top) * k, x1: (r.right - S.left) * k, y1: (r.bottom - S.top) * k });
     const cs = getComputedStyle(sh), px = (v) => (parseFloat(v) * 25.4) / 96;
-    const head = sh.querySelector('.sheet-head'), foot = sh.querySelector('.sheet-foot');
+    const head = sh.querySelector('.sheet-head'), foot = sh.querySelector('.sheet-foot'), band = sh.querySelector(':scope > .band:not(.plate-band)');
     const area = { x0: px(cs.paddingLeft), x1: wMm - px(cs.paddingRight), y0: head ? mm(head.getBoundingClientRect()).y1 : px(cs.paddingTop),
       y1: foot ? mm(foot.getBoundingClientRect()).y0 : hMm - px(cs.paddingBottom) };
     // (the block a thing belongs to: its section's title, or the last title printed before it, for a piece of a block that goes on in the columns)
@@ -147,6 +147,17 @@ async function probeSheets([cpm, inkSeen]) {
       if (cells >= C.NAME_INK_CELLS) (plate ? onPlate : onInk).push({ figure: nm.f.title, figNo: nm.f.no, name: nm.text, cells, of, share: r1((100 * cells) / Math.max(1, of)), at: box(nm.r) });
     }
     onInk.sort((a, b) => (b.share ?? 0) - (a.share ?? 0));
+    // (rule 4's other half: two names of one figure whose letters run into each other once laid out on paper)
+    const clash = [];
+    for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+      const a = names[i], b = names[j];
+      if (a.f !== b.f) continue;
+      let over = 0;
+      const meet = (p, q) => Math.max(0, Math.min(p.x1, q.x1) - Math.max(p.x0, q.x0)) * Math.max(0, Math.min(p.y1, q.y1) - Math.max(p.y0, q.y0));
+      for (const p of a.texts) for (const q of b.texts) over += meet(p.r, q.r);
+      if (over > 0.3) clash.push({ figure: a.f.title, figNo: a.f.no, names: [a.text, b.text], mm2: r1(over), at: box({ x0: Math.min(a.r.x0, b.r.x0), y0: Math.min(a.r.y0, b.r.y0),
+        x1: Math.max(a.r.x1, b.r.x1), y1: Math.max(a.r.y1, b.r.y1) }) });
+    }
     // (a chart that printed its waiting words in place of its picture: its numbers were not ready when the notes were laid out)
     const pending = [...sh.querySelectorAll('p, div, span, text')].filter((e) => !e.children.length && !e.closest('.pic-cap, .fig-key') && /^\s*Working this out\b/.test(e.textContent ?? ''))
       .map((e) => ({ title: titleOf(e), words: (e.textContent ?? '').trim(), at: box(mm(e.getBoundingClientRect())) }));
@@ -163,7 +174,8 @@ async function probeSheets([cpm, inkSeen]) {
     const held = si === sheets.length - 1 ? C.afterLast(cols, content, area.y1) : [];
     out.push({ sheet: si + 1, wMm: r1(wMm), hMm: r1(hMm), area: box(area), held: held.map((h) => ({ ...h, y0: Number.isFinite(h.y0) ? h.y0 : area.y0 })),
       figures: figs.map((f) => ({ title: f.title, no: f.no, at: box(f.r), inkShare: f.inkShare ?? null, inkFailed: !!f.inkFailed })),
-      wordsNear, onInk, onPlate, pending, figFaults, noInk, initials: initials.map((x) => ({ kind: x.kind, letter: x.letter, title: x.title, at: box(x.r), faults: x.faults })) });
+      wordsNear, onInk, onPlate, clash, pending, figFaults, noInk, cover: band ? box(mm(band.getBoundingClientRect())) : null,
+      initials: initials.map((x) => ({ kind: x.kind, letter: x.letter, title: x.title, at: box(x.r), faults: x.faults })) });
   }
   return out;
 }
@@ -251,12 +263,17 @@ export async function renderTalk({ base, id, figs, out, mine = [], say = console
           s.holes = await page.evaluate(holesOf, [png, s.area, s.held, s.wMm, CPM, HOLE_W_MM, HOLE_H_MM, PAPER_WHITE]);
           // (on the talk's last sheet a blank that reaches the foot beside the column the talk ends in is the columns left unbalanced: named apart)
           if (i === els.length - 1) for (const h of s.holes) if (h.y0 + h.h >= s.area.y1 - 1) h.balance = true;
+          // (a blank inside the opening's cover band (the title, the summary, the outline) is the cover's own design: named apart)
+          for (const h of s.holes) {
+            const cx = h.x0 + h.w / 2, cy = h.y0 + h.h / 2, c = s.cover;
+            if (c && cx > c.x0 && cx < c.x1 && cy > c.y0 && cy < c.y1) h.cover = true;
+          }
         }
         await style.evaluate((e) => e.remove());
         // (the sheets with faults again, with each fault boxed: red words too near a figure, orange a name on a stroke, blue a hole, purple a faulty figure or initial)
         for (let i = 0; i < els.length; i++) {
           const s = sheets[i], boxes = [
-            ...s.wordsNear.map((f) => ({ ...f.word_at, c: '#e00000' })), ...s.onInk.filter((f) => f.at).map((f) => ({ ...f.at, c: '#ff8c00' })),
+            ...s.wordsNear.map((f) => ({ ...f.word_at, c: '#e00000' })), ...s.onInk.filter((f) => f.at).map((f) => ({ ...f.at, c: '#ff8c00' })), ...s.clash.map((f) => ({ ...f.at, c: '#ff8c00' })),
             ...s.holes.map((h) => ({ x0: h.x0, y0: h.y0, x1: h.x0 + h.w, y1: h.y0 + h.h, c: '#0060ff' })),
             ...s.figFaults.map((f) => ({ ...f.at, c: '#9b00d0' })), ...s.pending.map((f) => ({ ...f.at, c: '#9b00d0' })),
             ...s.initials.filter((x) => x.faults.length).map((x) => ({ ...x.at, c: '#9b00d0' }))];
