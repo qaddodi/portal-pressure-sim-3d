@@ -5,9 +5,11 @@ import { look } from '../looks.ts';
 import type { Frame, Shape } from '../scene.ts';
 import { studyWords, type Study } from '../../../decks/study.ts';
 import { studyLayout } from './model.ts';
+import { studyPaperLayout } from './paper.ts';
 
 export function studyFrame(s: Study, c: ChartCtx): Frame {
-  const W = Math.max(160, c.w), L = studyLayout(s, W, c.type.sm, measure);
+  // (on paper the paper's facts are a table, its numbers beside their words)
+  const W = Math.max(160, c.w), L = c.paper ? studyPaperLayout(s, W, c.type.sm, measure) : studyLayout(s, W, c.type.sm, measure);
   const shapes: Shape[] = L.rects.map((r) => ({ k: 'rect', x: r.x, y: r.y, w: r.w, h: r.h, r: r.r, fill: look(c, { host: 'trial' }, r.look, {}, {}).fill }));
   for (const t of L.texts) {
     const l = look(c, { host: 'trial' }, t.look, {}, {});

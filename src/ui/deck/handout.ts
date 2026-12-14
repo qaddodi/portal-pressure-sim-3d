@@ -39,6 +39,7 @@ import { readMetric } from '../layout-snap.ts';
 import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
 import { ownFigure } from './figures/states.ts';
+import { withoutBlankFigures } from './figures/fit.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
 import { SWATCH_WORDS, legendOf, namesOf } from './figures/legend.ts';
 import type { LensId } from '../../scene/lenses/model.ts';
@@ -694,9 +695,12 @@ interface BlockMarks {
 /** One slide of the notes (docs/approved/notes-pdf-layout.md): the small line (its part of the talk), the title with the slide's number in it, the slide's key line, what is on the
  *  slide and its chart, held together as the block's top; then the background, the question with its answer and the sources, which may flow on into the next column. Nothing that
  *  is the speaker's: no minute, no Do line, no label telling the speaker what to say. */
-function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>, o: BlockMarks = {}): string {
+function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: ReadonlyMap<string, readonly string[]>,
+  figures?: ReadonlyMap<string, string>, o: BlockMarks = {}, lines?: ReadonlyMap<string, string>): string {
   const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null), kick = o.kick ?? '';
-  const pics = picturesHTML(b.parts, charts, o.chart), key = keyHTML(b.parts, fpsOf, fpAt), bg = b.background.map(forLearner).filter(Boolean);
+  // (a Doppler that records no flow prints no box: its sentence stands with the slide's words, notes-charts.ts noFlowLines)
+  const said = b.parts.map((p) => lines?.get(p.id) ?? '').filter(Boolean);
+  const pics = picturesHTML(b.parts, charts, o.chart), key = keyHTML(b.parts, fpsOf, fpAt), bg = [...b.background.map(forLearner).filter(Boolean), ...said];
   const srcs = withCites(b.sources, pics.html);
   return `<section class="slide">
 <div class="top">
@@ -721,7 +725,9 @@ const outlineItem = (name: string, i: number, at: number | null): string => `<li
 /** The notes for a deck as one standalone HTML page: the full notes (the run sheet is gone; Print prints the page);
  *  fps: the numbers at each slide (what the model reads there); app: the app's own address, for its fonts (none without it); charts: each slide's own chart pictures, by slide id
  *  (notes-charts.ts deckCharts); figures: each figure block's picture as SVG, by its first slide id (deck/figures, drawn on this device when Print notes was pressed). */
-export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>): string {
+export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>, lines?: ReadonlyMap<string, string>): string {
+  // (a figure that says nothing to its text stays off the paper: figures/fit.ts)
+  figures = withoutBlankFigures(talk, figures);
   // (the notes read as a textbook: the talk's words that point at the app print in their textbook form, decks/say/textbook.ts; the slides and the Presenter view keep their own)
   const d = textbookDeck(talk);
   // (the cover says what the lecture is, as a textbook's chapter opening would: its level and length, never the app's words for it, "Your script", "16 slides": owner 14 Dec 2026)
@@ -786,7 +792,7 @@ ${outline.length ? `<nav class="rail"><p class="lbl">${LEARNER.toc}</p><ol>${out
 ${d.objectives.length ? `<div class="plan aims"><section><p class="lbl">${esc(OBJECTIVES_HEAD)}</p><ol>\
 ${d.objectives.map((o, i) => `<li data-n="${i + 1}">${esc(plain(o))}</li>`).join('')}</ol></section></div>` : ''}
 </header>
-${blocks.map((b, i) => blockHTML(d, b, fps, fpAt, charts, figures, marks[i])).join('\n')}
+${blocks.map((b, i) => blockHTML(d, b, fps, fpAt, charts, figures, marks[i], lines)).join('\n')}
 ${later.length ? `<section class="check later"><p class="lbl">${LEARNER.laterKick}</p><h2>${LEARNER.later}</h2><ol>${
   later.map(([b, x], i) => `<li data-n="${i + 1}"><p class="from">Section ${numText(b)}</p>${askHTML(x)}</li>`).join('')}</ol></section>` : ''}
 ${d.checks.length ? `<section class="check"><p class="lbl">${LEARNER.check}</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
@@ -849,8 +855,9 @@ export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window |
   const fps = await slideFps(d).catch((): null => null);
   if (!fps || d.slides.some((_, i) => !fps[i])) { shut(w); throw new NotesError('numbers'); }
   // (each slide's own chart, from its card's own build; a talk whose charts can't be drawn prints its words alone)
-  const charts = await import('./notes-charts.ts').then((m) => m.deckCharts(d!)).catch(() => undefined);
-  const html = handoutHTML(d, fps, new URL('./', location.href).href, charts, figures);
+  const nc = await import('./notes-charts.ts').catch(() => null);
+  const charts = nc ? await nc.deckCharts(d).catch(() => undefined) : undefined;
+  const html = handoutHTML(d, fps, new URL('./', location.href).href, charts, figures, charts ? nc?.noFlowLines(d.id) : undefined);
   if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); wirePage(w, back); }
   else download(`${slug(d.title)}-lecture-notes.html`, await laidOut(html), 'text/html');
 }

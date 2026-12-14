@@ -47,6 +47,9 @@ test('every chart card of every slide of every talk prints its own picture on th
       const d = await reg.loadBuiltin(id);
       const charts: Map<string, string[]> = await nc.deckCharts(d);
       const cs = copiedOf(id).slides as { id: string; tool?: { kind?: string; range?: string; spans?: string[] }; visual?: string }[];
+      // (a catheter run's earlier steps print nothing: its whole tracing prints once, on the run's last slide)
+      // (a Doppler that records no flow prints its sentence in the slide's words, not a box)
+      const earlier = nc.earlierSteps(d, copiedOf(id));
       const fps = ((mergeStates(id, undefined) ?? []) as ({ fp?: Record<string, number> } | undefined)[]).map((r) => r?.fp ?? {});
       d.slides.forEach((s: { id: string; visual?: string }, i: number) => {
         const c = cs[i]!, kind = s.visual && DRAWN.has(`visual:${s.visual}`) ? `visual:${s.visual}` : c.tool?.kind ?? '';
@@ -55,7 +58,7 @@ test('every chart card of every slide of every talk prints its own picture on th
         // (a slide cut into parts prints as one block with its first part's card: the block's picture stands for the part's)
         const block = h.blocksOf(d).find((b: { parts: { id: string }[] }) => b.parts.some((p) => p.id === s.id))!;
         const blockHas = block.parts.some((p: { id: string }) => (charts.get(p.id) ?? []).length > 0);
-        if (DRAWN.has(kind) && !blockHas) missing.push(`${id}/${s.id} (${kind})`);
+        if (DRAWN.has(kind) && !blockHas && !earlier.has(s.id) && !nc.noFlowLines(id).has(s.id)) missing.push(`${id}/${s.id} (${kind})`);
         const k = kinds[kind || '(none)'] ??= [0, 0]; k[0]++; if (blockHas) k[1]++;
         pictures += got.length;
         // (a run caught at its start, as a Doppler's "Acquiring…" or a FibroScan's "–" kPa, 1 Dec: every Tests device is left off, one list, INSTRUMENT_TOOLS)

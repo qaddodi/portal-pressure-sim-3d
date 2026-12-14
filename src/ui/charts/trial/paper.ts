@@ -5,8 +5,8 @@ import { type Trial, type TText, type TRect, type TrialLayout, TYPE, UNCHECKED, 
 import type { Measure } from '../flows/layout.ts';
 
 /** A row of the table: its label, and its lines (a line may carry a figure for the right-hand column). */
-interface Line { t: string; fig?: string; look?: string }
-interface Row { label: string; lines: Line[] }
+export interface Line { t: string; fig?: string; look?: string }
+export interface Row { label: string; lines: Line[] }
 
 /** The rows of a trial's table: who, what was given, what was counted, each arm's result, the effect, the finding. */
 export function paperRows(t: Trial): Row[] {
@@ -28,21 +28,25 @@ export function paperRows(t: Trial): Row[] {
 
 /** The table at width W and base type size f. */
 export function trialPaperLayout(t: Trial, W: number, f: number, meas: Measure): TrialLayout {
+  return tableLayout(t.short, `${t.journal} ${t.year}${t.status === 'checked' ? '' : ` · ${UNCHECKED}`}`, paperRows(t), W, f, meas);
+}
+
+/** A textbook table: a head (the name, then its source line), then rows of a label and its words, a figure to the right where a line has one, a hairline between rows. The trial card and
+ *  the study card print as this on paper. */
+export function tableLayout(name: string, source: string, rows: readonly Row[], W: number, f: number, meas: Measure): TrialLayout {
   const texts: TText[] = [], rects: TRect[] = [];
   const px = (look: string) => TYPE[look]![1] * f, wt = (look: string) => TYPE[look]![0], lh = (look: string) => px(look) * 1.32;
   const mt = (s: string, look: string) => meas(s, px(look), wt(look));
-  const rows = paperRows(t);
   const lw = Math.max(...rows.map((r) => mt(r.label, 'trial.src'))) + f * 0.9;
   const figW = Math.max(0, ...rows.flatMap((r) => r.lines.map((l) => (l.fig ? mt(l.fig, 'trial.v') : 0)))) + f * 0.8;
   const rule = (y: number) => rects.push({ x: 0, y, w: W, h: 1, r: 0, look: 'trial.track' });
   let y = 0;
-  // (the table's head: the trial's name, then its journal and year; an unchecked record says so)
-  for (const s of wrapWords(t.short, W, px('trial.name'), wt('trial.name'), meas, ALL_LINES)) {
+  // (the table's head: the name, then its source)
+  for (const s of wrapWords(name, W, px('trial.name'), wt('trial.name'), meas, ALL_LINES)) {
     texts.push({ x: 0, y: y + px('trial.name'), t: s, look: 'trial.name', anchor: 'start' });
     y += lh('trial.name');
   }
-  const src = `${t.journal} ${t.year}${t.status === 'checked' ? '' : ` · ${UNCHECKED}`}`;
-  for (const s of wrapWords(src, W, px('trial.src'), wt('trial.src'), meas, ALL_LINES)) {
+  for (const s of wrapWords(source, W, px('trial.src'), wt('trial.src'), meas, ALL_LINES)) {
     texts.push({ x: 0, y: y + px('trial.src'), t: s, look: 'trial.src', anchor: 'start' });
     y += lh('trial.src');
   }

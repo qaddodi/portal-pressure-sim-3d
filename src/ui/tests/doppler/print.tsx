@@ -44,15 +44,24 @@ export function onPaperFrame(f: Frame, pal: Palette): Frame {
   return { ...f, shapes };
 }
 
-/** The frame of a slide's Doppler at rest on its recording, w px wide. Where a picture can be made (a page with WebGL2) the spectrum is the app's own, drawn with its shader into the black monitor
- *  (rounded, the app's look: a spectral Doppler is an image, and a textbook prints it as one) with the scale, the baseline and the marks over it as vector; otherwise the stand-in from shapes. */
+/** What the recording holds: no samples at all, flow on none of them (the vessel carries none: a hepatic vein shut in Budd-Chiari), or flow. */
+export function dopplerFlow(n: DopNote): 'none' | 'still' | 'flow' {
+  const v = n.rec.ch.vel;
+  if (!v || !v.length) return 'none';
+  return v.every((x) => Math.abs(x) < 0.5) ? 'still' : 'flow';
+}
+const vesselOf = (n: DopNote): string => String((EDGES as Record<number, { label?: string }>)[(EI as Record<string, number>)[n.probe]!]?.label ?? '').trim();
+/** The sentence that stands for a Doppler that records no flow, in place of a black box (owner's rule: print nothing empty; the text says it). */
+export function dopplerNoFlowLine(n: DopNote): string {
+  const vessel = vesselOf(n);
+  return vessel ? `No flow is recorded on Doppler in the ${lcFirst(vessel)}.` : 'No flow is recorded on Doppler in this vessel.';
+}
 /** The figure's caption in a textbook's words: the mode, the vessel it samples and what the axes are; never a reading (the figure shows them, the slide's key line says them once). */
 export function dopplerCaption(n: DopNote, mode: DopMode): string {
-  const vessel = String((EDGES as Record<number, { label?: string }>)[(EI as Record<string, number>)[n.probe]!]?.label ?? '').trim();
+  const vessel = vesselOf(n);
   const of = vessel ? ` of the ${lcFirst(vessel)}` : '';
   const colour = mode === 'velocity' ? ' Flow toward the probe is orange-red and away from it blue.' : '';
-  const still = n.rec.ch.vel && n.rec.ch.vel.every((v) => Math.abs(v) < 0.5) ? ' No flow is recorded in this vessel, so the spectrum is empty.' : '';
-  return `${dopplerChartName(mode)}${of}: velocity (cm/s) against time.${colour}${still}`;
+  return `${dopplerChartName(mode)}${of}: velocity (cm/s) against time.${colour}`;
 }
 
 /** The model at rest on a recording and its frame, w px wide (gpu: the spectrum's pixels are the shader's, drawn under the shapes; otherwise the shapes lay them). */

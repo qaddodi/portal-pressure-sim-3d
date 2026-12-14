@@ -3,20 +3,23 @@
 // second hand, so the picture on paper is the card's picture. Rendered to markup, no effect runs: no device is claimed, no figure is touched, nothing on screen changes.
 // Read with the notes page, as its own chunk (react-dom/server is no part of the first load).
 import { createElement } from 'react';
-import { loadNotesDeck, notesOf, trustNotes } from '../charts/baked/notes.ts';
+import { loadNotesDeckWhole, notesOf, trustNotes } from '../charts/baked/notes.ts';
 import { registerPaper } from '../talk/paper-cards.ts';
+import { HVPG_STEPS, stepsOf } from '../talk/hvpg-plan.ts';
 import { makeElastograms } from '../tests/fibro/print-gl.ts';
-import { DopplerPaper, prepareSpectrum, type Tool as DopTool } from '../tests/doppler/print.tsx';
+import { whoseMap } from '../tests/fibro/print.tsx';
+import { DopplerPaper, prepareSpectrum, dopplerFlow, dopplerNoFlowLine, type Tool as DopTool } from '../tests/doppler/print.tsx';
 import { paperPalette } from '../charts/paper-ink.ts';
 import { paletteOf } from '../charts/palette.ts';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { ChartEnv } from '../charts/Chart.tsx';
 import { ToolCard } from '../talk/ToolCardBody.tsx';
-import { loadBakedDeck, trustBaked } from '../charts/baked/store.ts';
+import { loadBakedDeckWhole, trustBaked } from '../charts/baked/store.ts';
 import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { idPrefix } from '../charts/svg.ts';
 import { INSTRUMENT_TOOLS } from '../../decks/charts.ts';
+import { WAIT_WORDS } from '../charts/fit.ts';
 
 /** The width a printed chart is laid out at, px. The card's words keep the sizes the card gives them (12 to 13.6 px, its type floor), and the picture is set to its column: laid out at 420 px a
  *  chart's smallest word prints at 7 pt in the narrowest column (87 mm), a journal figure's labels, where laid out at the 330 px of a side card on a Mac they printed at 9 pt, as large as the body. */
@@ -56,7 +59,7 @@ export function onThePage(svg: string): string {
 }
 /** The caption an instrument's picture carries in the notes, as a textbook words a figure: what is plotted against what, never a reading (the figure and the slide's key line say the numbers once).
  *  From the picture's own sentence (its aria-label, which the card builds from the slide's state). Empty: the notes fall back to the head of that sentence. */
-export function instrumentCaption(kind: string, label: string, head = ''): string {
+export function instrumentCaption(kind: string, label: string, head = '', who: { named?: string; zone?: string } = {}): string {
   // (the monitor's own head word says which reading it draws: FHVP, WHVP or HVPG; EUS-PPG or PPG)
   if (kind === 'hvpg') {
     if (/^HVPG$/.test(head)) {
@@ -73,8 +76,8 @@ export function instrumentCaption(kind: string, label: string, head = ''): strin
   if (kind === 'fibroscan') {
     const what = /^Spleen/i.test(label) ? 'Spleen' : 'Liver';
     if (head === 'map') {
-      return `${what} elastogram by transient elastography: the shear wave's path (depth in mm against time in ms) and the stiffness it gives (kPa), `
-        + 'below it read against the Baveno VIII rule of five.';
+      return `${what} elastogram by transient elastography${who.named ?? ''}: the shear wave's path (depth in mm against time in ms) and the stiffness it gives (kPa), `
+        + `below it read against the Baveno VIII rule of five${who.zone ?? ''}.`;
     }
     return `${what} stiffness by transient elastography (kPa), read against the Baveno VIII rule of five.`;
   }
@@ -84,20 +87,33 @@ const withCaption = (svg: string, c: string): string => (c ? svg.replace(/^<svg 
 const headOf = (svg: string): string => />([A-Z][A-Za-z-]{2,8})<\/text>/.exec(svg)?.[1] ?? '';
 const labelOf = (svg: string): string => /^<svg [^>]*aria-label="([^"]*)"/.exec(svg)?.[1]?.replace(/&amp;/g, '&') ?? '';
 
+const noFlows = new Map<string, Map<string, string>>();
+const noFlow = (deckId: string): Map<string, string> => { let m = noFlows.get(deckId); if (!m) noFlows.set(deckId, m = new Map()); return m; };
+/** The sentences the notes carry for the deck's Dopplers that record no flow, by slide id (made by deckCharts). */
+export const noFlowLines = (deckId: string): ReadonlyMap<string, string> => noFlow(deckId);
+
 /** The SVG pictures a slide's data card draws, in its order; none for a slide with no chart card (a title, a device card, a slide with no data card) or one that plays live. */
 export function slideCharts(deck: Deck, slide: Slide): string[] {
   const i = deck.slides.findIndex((s) => s.id === slide.id), cs = copiedOf(deck.id)?.slides[i] as { tool?: { kind?: unknown; range?: unknown } } | undefined;
   if (playsLive(cs?.tool) || (isRecorded(cs?.tool) && !hasRecording(deck.id, slide.id, cs?.tool))) return [];
+  // (a Doppler that records no flow prints no box: the slide's words carry one sentence that says so; one with no samples at all prints nothing and claims nothing)
+  const rec = cs?.tool?.kind === 'doppler' ? notesOf(deck.id)?.doppler[slide.id] : undefined;
+  if (rec && dopplerFlow(rec) !== 'flow') {
+    if (dopplerFlow(rec) === 'still') noFlow(deck.id).set(slide.id, dopplerNoFlowLine(rec));
+    return [];
+  }
   let html = '';
   try {
     const card = createElement(ToolCard, { deck, slide });
     html = renderToStaticMarkup(createElement(ChartEnv.Provider, { value: PRINT }, card), { identifierPrefix: idPrefix(i) });
   } catch { return []; }
   const kind = String(cs?.tool?.kind ?? '');
-  return [...html.matchAll(PICTURE)].map((m) => {
+  const zone = [...html.matchAll(PICTURE)].map((m) => /rule of five: ([^.]+)\.?$/.exec(labelOf(m[1]!))?.[1]).find(Boolean) ?? '';
+  // (a chart whose numbers did not come stays off the paper: the words "working this out for the patient on screen" are never printed)
+  return [...html.matchAll(PICTURE)].filter((m) => !m[1]!.includes(WAIT_WORDS)).map((m) => {
     const svg = m[1]!;
     if (kind === 'hvpg' || kind === 'reading') return withCaption(onThePage(svg), instrumentCaption(kind, labelOf(svg), headOf(svg)));
-    if (kind === 'fibroscan') return withCaption(svg, instrumentCaption(kind, labelOf(svg), svg.includes('<image') ? 'map' : ''));
+    if (kind === 'fibroscan') return withCaption(svg, instrumentCaption(kind, labelOf(svg), svg.includes('<image') ? 'map' : '', whoseMap(slide, zone)));
     return svg;
   });
 }
@@ -109,9 +125,27 @@ async function spectraOf(deck: Deck): Promise<void> {
   const pal = paperPalette(paletteOf('light'));
   for (const [i, s] of deck.slides.entries()) {
     const tool = (cs.slides[i] as { tool?: { kind?: unknown } } | undefined)?.tool, note = n.doppler[s.id];
-    if (tool?.kind !== 'doppler' || !note) continue;
+    if (tool?.kind !== 'doppler' || !note || dopplerFlow(note) !== 'flow') continue;
     try { await prepareSpectrum(note, tool as DopTool, PRINT_CHART_W, pal); } catch { /* the stand-in prints */ }
   }
+}
+
+/** The slides of a catheter run's earlier steps (free, then wedge, then the result: the same measurement on three slides). The tracing prints whole, once, on the run's last slide;
+ *  the earlier ones would print the same record again. */
+export function earlierSteps(deck: Deck, copied: ReturnType<typeof copiedOf>): Set<string> {
+  const out = new Set<string>();
+  const steps = deck.slides.map((s, i) => {
+    const cs = copied?.slides[i] as { tool?: { kind?: unknown; catheter?: unknown }; cath?: unknown } | undefined;
+    const at = cs?.tool?.kind === 'hvpg' ? stepsOf({ catheter: !!cs.tool.catheter }, cs.cath) : null;
+    return at ? HVPG_STEPS.indexOf(at) : -1;
+  });
+  let next = -1;
+  for (let i = deck.slides.length - 1; i >= 0; i--) {
+    if (steps[i]! < 0) continue;
+    if (next > steps[i]!) out.add(deck.slides[i]!.id);
+    next = steps[i]!;
+  }
+  return out;
 }
 
 /** The FibroScan maps the deck's slides print: the first pass lets each panel ask for its picture (fibro/print-gl.ts), the shared context draws them, the notes then render with them in. */
@@ -128,12 +162,14 @@ async function mapsOf(deck: Deck): Promise<void> {
 
 /** Every slide's pictures, by slide id, once the talk's baked numbers are in (the card's first numbers; a talk with none prints its words alone). */
 export async function deckCharts(deck: Deck): Promise<Map<string, string[]>> {
-  await Promise.all([loadBakedDeck(deck.id), loadNotesDeck(deck.id)]).catch(() => undefined);
+  await Promise.all([loadBakedDeckWhole(deck.id), loadNotesDeckWhole(deck.id)]).catch(() => undefined);
   const copied = copiedOf(deck.id);
   if (copied) { trustBaked(copied); trustNotes(copied); }
+  noFlow(deck.id).clear();
   await spectraOf(deck);
   await mapsOf(deck);
   const out = new Map<string, string[]>();
-  for (const s of deck.slides) { const p = slideCharts(deck, s); if (p.length) out.set(s.id, p); }
+  const early = earlierSteps(deck, copied);
+  for (const s of deck.slides) { const p = early.has(s.id) ? [] : slideCharts(deck, s); if (p.length) out.set(s.id, p); }
   return out;
 }

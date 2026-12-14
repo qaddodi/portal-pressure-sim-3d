@@ -15,10 +15,11 @@ import { talkOn } from '../../../state/deck.ts';
 import { leaveTalk } from '../../shell/talk.ts';
 import { caseOf, type Deck } from '../../../decks/schema.ts';
 import type { LookChoice } from '../../../looks/looks.ts';
-import type { FigureAsk } from './blocks.ts';
+import { MICRO_QUALITY, MICRO_RATIO, isMicroscope, type FigureAsk } from './blocks.ts';
 import { notesCamera } from '../camera-ask.ts';
 import { notesNames } from '../../../scene/labels/notes-names.ts';
 import { tagPanel } from './group.ts';
+import { walkOrder } from './timeline.ts';
 import { pressSlider, settingHere } from './slider-step.ts';
 import { labelForm, labelOf } from './slider-stops.ts';
 import type { WalkHooks } from './run.ts';
@@ -106,16 +107,26 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
     if (laps) { laps.warm = p0 - t0; laps.prepare = clock.nowReal() - p0; }
     // (the renderer set to the pictures' pixel ratio once, before the first figure: set inside the first figure's own draw, it read as "the size changed" to the check after it, and the
     //  figure was taken twice; 14 Dec headless run)
-    const sized = figureShot.take(ratio, { keepSize: true, restore: false });
-    if (sized) { sized.canvas.width = 0; sized.canvas.height = 0; }
-    for (let i = 0; i < asks.length && !on.stopped(); i++) {
+    // (a microscope figure is drawn finer, at least MICRO_RATIO: the renderer is set again, before its picture is begun, only where a figure's ratio differs from the one before)
+    let sizedAt = 0;
+    const sizeTo = (want: number): void => {
+      if (want === sizedAt) return;
+      sizedAt = want;
+      const sized = figureShot.take(want, { keepSize: true, restore: false });
+      if (sized) { sized.canvas.width = 0; sized.canvas.height = 0; }
+    };
+    // (a timeline's day 0 is drawn after the days done of its slide: timeline.ts walkOrder)
+    for (const i of walkOrder(asks)) {
+      if (on.stopped()) break;
       const a = asks[i]!, f0 = clock.nowReal();
       on.at(i);
       const slide = deck.slides.find((x) => x.id === a.slide);
       const it = itemFor(items, a, slide && caseOf(slide) ? 1 : 0, (stop, beat) => plan.targetId(deck.id, stop, beat));
-      const title = deck.slides.find((x) => x.id === a.slide)?.title ?? a.slide;
+      const title = slide?.title ?? a.slide;
+      const micro = !!slide && isMicroscope(slide), want = micro ? Math.max(ratio, MICRO_RATIO) : ratio;
       let svg: string | null = null;
       if (it) {
+        sizeTo(want);
         api.beginPicture?.(it.id);
         const one = async (): Promise<string | null> => {
           for (let t = 0; t < TRIES && !on.stopped(); t++) {
@@ -138,7 +149,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
               }
               const d0 = clock.nowReal();
               const setting = a.at.k === 'slider' ? await settingHere(deck, deck.slides.find((x) => x.id === a.slide)!, a.at.x) : null;
-              const made = await drawFigure(a.button && a.button.k > 0 ? `${title}, ${a.button.label}` : title, ratio, a.block, setting ?? undefined);
+              const made = await drawFigure(a.button && a.button.k > 0 ? `${title}, ${a.button.label}` : title, want, a.block, setting ?? undefined, micro ? MICRO_QUALITY : undefined);
               if (clock.nowReal() - q0 > SLOW_MS) {
                 const ph = Object.entries(plan.phasesOf(api.stats())).filter(([, ms]) => ms >= 50).map(([k, ms]) => `${k} ${Math.round(ms)}`).join(', ');
                 console.warn(`[notes] ${a.slide}: setting the slide ${Math.round(d0 - q0)} ms (${ph}), the figure ${Math.round(clock.nowReal() - d0)} ms`);

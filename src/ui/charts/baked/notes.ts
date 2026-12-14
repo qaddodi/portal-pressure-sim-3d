@@ -38,9 +38,13 @@ export function setNotes(id: string, n: NotesDeck | null): boolean {
 export function loadNotesDeck(id: string): Promise<void> {
   let p = loading.get(id);
   // (waited for at most FETCH_MS, never cut: a file that comes later is laid in for the next print; the same rule as the charts' file, store.ts loadBakedDeck)
-  if (!p) { p = browser ? waitFor(fetchDeck(id), FETCH_MS) : Promise.resolve(); loading.set(id, p); }
+  if (!p) { p = browser ? waitFor(fetchOnce(id), FETCH_MS) : Promise.resolve(); loading.set(id, p); }
   return p;
 }
+const fetching = new Map<string, Promise<void>>();
+const fetchOnce = (id: string): Promise<void> => { let p = fetching.get(id); if (!p) { p = fetchDeck(id); fetching.set(id, p); } return p; };
+/** The notes file, waited for until it is in or has failed (the printed notes wait for their cards; store.ts loadBakedDeckWhole). */
+export const loadNotesDeckWhole = (id: string): Promise<void> => (browser ? fetchOnce(id) : Promise.resolve());
 async function fetchDeck(id: string): Promise<void> {
   try {
     const env = (import.meta as { env?: { BASE_URL?: string } }).env;

@@ -69,3 +69,24 @@ test('every instrument picture the notes print on the instrument talks has its c
     assert.deepEqual(bad, []);
   }
 });
+
+test('a catheter run prints its whole tracing once, on its last slide, and each map says whose it is', { timeout: 300_000 }, async () => {
+  const nc = await server.ssrLoadModule('/src/ui/deck/notes-charts.ts') as typeof import('../src/ui/deck/notes-charts.ts');
+  const reg = await server.ssrLoadModule('/src/decks/registry.ts');
+  const { copiedOf } = await server.ssrLoadModule('/src/decks/hp/copied-of.ts');
+  const d = await reg.loadBuiltin('hvpg');
+  const early = nc.earlierSteps(d, copiedOf('hvpg'));
+  assert.deepEqual([...early].sort(), ['free', 'wedge'], 'the free and wedge slides of the run print nothing; the result slide prints the whole record');
+  const c = nc.instrumentCaption('fibroscan', 'Liver elastogram', 'map', { named: ', case 1: untreated hepatitis C', zone: ': the reading falls in the zone "suggests cACLD"' });
+  assert.match(c, /elastography, case 1: untreated hepatitis C: the shear wave/);
+  assert.match(c, /rule of five: the reading falls in the zone "suggests cACLD"\.$/);
+});
+
+test('a Doppler that records no flow prints no box; the slide\'s words say so instead', { timeout: 300_000 }, async () => {
+  ensureChartsBaked();
+  const nc = await server.ssrLoadModule('/src/ui/deck/notes-charts.ts') as typeof import('../src/ui/deck/notes-charts.ts');
+  const reg = await server.ssrLoadModule('/src/decks/registry.ts');
+  const d = await reg.loadBuiltin('ascites'), charts = await nc.deckCharts(d);
+  assert.equal((charts.get('bc') ?? []).length, 0, 'no black box for the shut hepatic vein');
+  assert.match(nc.noFlowLines('ascites').get('bc') ?? '', /^No flow is recorded on Doppler in the .+\.$/);
+});

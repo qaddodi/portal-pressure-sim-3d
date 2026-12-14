@@ -156,6 +156,8 @@ const SNUG_TRIES = 3, SNUG_MM = 6;
 /** A plate that cannot fit the room left on a sheet sets its block in the columns there while more than this share of the sheet's column area is free
  *  (rec 1c; a fifth after the outside reviews, 13 Dec; under a tenth since "still some wasted space", owner 13 Dec evening). */
 export const FREE_SHARE = 0.08;
+/** A sentence shorter than this, characters, is a widow when it stands alone at a column's foot or head (about two lines of a column). */
+export const WIDOW_CHARS = 120;
 
 /** One piece of the notes: the element to place, and the section it came from (its fragment carries that section's classes, so it is styled as before). A block with a wrap figure (notes-wrap.ts)
  *  is a story: its plate goes across the sheet and the rest of it fills the columns under it; `fallback` is the pieces it is made of, for the one case no sheet can take its plate.
@@ -427,6 +429,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** A paragraph of background breaks between sentences, as a journal column breaks it: the longest run of its sentences that fits stays (put), the rest is returned, or null when no head fits.
    *  A unit taller than a whole column on its own (`alone`), or a block's top that runs over a column which holds something, breaks between its parts instead: its title and key line here, its
    *  picture heading the next column. A question never breaks from its answer, nor a chart or a figure from its caption. */
+  /** A block top's heading parts: its small line, its title and its key line. */
+  const headish = (k: HTMLElement): boolean => k.tagName.toLowerCase() === 'h2' || k.matches('p.kick') || k.matches('div.line-say');
   const split = (u: Unit, alone = false): Unit | null => {
     const top = !alone && u.el.matches('div.top');
     // (nor the running order or the objectives from their label)
@@ -441,7 +445,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       };
       // (the head keeps at least the title, so a title never stands alone at a column's foot)
       const least = Math.max(1, kids.findIndex((k) => k.tagName.toLowerCase() === 'h2') + (top ? 2 : 1));
+      // (nor a title, its small line or its key line at a column's foot without what they head: the head reaches past the key line to the figure, readings or chart, or it does not break
+      // here (Day 2, 14 Dec: the title in one column, the key line alone in the next, the figure overleaf))
+      const say1 = kids.findIndex((k) => k.matches('div.line-say'));
+      const bare = (k: number): boolean => {
+        const hs = kids.slice(0, k);
+        return hs.some(headish) && (hs.every(headish) || (say1 >= 0 && k <= say1 && hs.some((x) => x.tagName.toLowerCase() === 'h2')));
+      };
       for (let k = kids.length - 1; k >= least; k--) {
+        if (bare(k)) continue;
         const head = part(0, k, u.el.classList.contains('cont'));
         put(head);
         if (!over()) return part(k, kids.length, true);
@@ -459,16 +471,21 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       if (cont) el.classList.add('cont');
       return { ...u, el, first: u.first && !cont, last: cont ? u.last : false, goesOn: from > 0 ? true : u.goesOn };
     };
-    // (at least two sentences stay, and at least two go on, when the paragraph has them: a sentence alone at a column's foot or head reads as a widow, the reviews' "no 1-line splits")
-    const min = said.length >= 4 ? 2 : 1;
-    let lo = min - 1, hi = said.length - min, best: Unit | null = null;
+    // (no widow at a column's foot or head, the reviews' "no 1-line splits": a piece of one short sentence never stands alone there, while one long sentence (two lines or more) may,
+    // so a column's foot under a plate takes the paragraph's opening sentence rather than stand blank (Tipping 3, 14 Dec: two sentences were asked for there, one of five lines fitted))
+    const widow = (from: number, to: number): boolean => to - from < 2 && (said[from]?.length ?? 0) < WIDOW_CHARS;
+    let lo = 0, hi = said.length - 1;
     while (lo < hi) {
       const k = Math.ceil((lo + hi) / 2), head = part(0, k, u.el.classList.contains('cont'));
       put(head);
-      if (over()) { undo(head); hi = k - 1; } else { undo(head); best = head; lo = k; }
+      const o1 = over();
+      undo(head);
+      if (o1) hi = k - 1; else lo = k;
     }
-    if (!best || lo < min) return null;
-    put(best);
+    // (a tail of one short sentence: one sentence less stays, so two go on)
+    if (lo > 1 && widow(lo, said.length)) lo--;
+    if (lo < 1 || widow(0, lo) || widow(lo, said.length)) return null;
+    put(part(0, lo, u.el.classList.contains('cont')));
     return part(lo, said.length, true);
   };
   /** A figure in a column that runs over it, set a little smaller (at most a sixth) to stay beside its words; or, for the last piece of a block, the block's figure already in this column. */
@@ -701,6 +718,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     let laid = tryPlate(s, t);
     // (a hero with no room for its full size here is a plate of the usual size rather than leave the sheet's foot blank)
     if (!laid && s.hero && !fresh()) laid = tryPlate({ ...s, hero: false }, t);
+    // (a group of panels with no room here even at its least size is set smaller still, to COVER_FIG_SHARE of its size, rather than end the sheet over blank paper (figure-group thread, 14 Dec))
+    if (!laid && s.group && !fresh()) laid = tryPlate(s, t, COVER_FIG_SHARE);
     // (under the cover, page 1's only band, a figure may be smaller still rather than print in a column: page 1 is never the cover alone)
     if (!laid && fresh() && bandsOf(sheet).length) laid = tryPlate(s, t, COVER_FIG_SHARE);
     if (laid) {
@@ -760,7 +779,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const lastCol = colsIn(lastRegion).filter((c) => c.children.length).at(-1);
     const frag = lastCol?.lastElementChild as HTMLElement | null | undefined;
     const tail = frag ? frag.lastElementChild as HTMLElement | null : null;
-    return !!tail && tail.matches('div.top') && kidsOf(tail).some((k) => k.tagName.toLowerCase() === 'h2') && !kidsOf(tail).some((k) => k.matches('figure.fig') || k.matches('figure.pic'));
+    // (a title without its figure, or a piece of heading alone: the small line, the title or the key line with nothing they head, Day 2, 14 Dec)
+    return !!tail && tail.matches('div.top') && (kidsOf(tail).some((k) => k.tagName.toLowerCase() === 'h2') && !kidsOf(tail).some((k) => k.matches('figure.fig') || k.matches('figure.pic'))
+      || kidsOf(tail).every(headish));
   };
 
   /** Lays one sheet from `q` (the units still to place, in order) with version `t`: what is left for the next sheet, and the marks the sheet is judged by. */
