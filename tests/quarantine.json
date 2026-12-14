@@ -36,12 +36,6 @@
   "since": "2026-12-14",
   "expires": "2026-12-21"
  },
- "tests/clinical-facts.test.ts": {
-  "owner": "Print notes: algorithms at 8 pt (thread)",
-  "why": "src/ui/deck/handout.ts CSS carries 'margin-top: 3%' and '--rule: 50%', which the clinical guard reads as typed quantities. Red at the integration branch tip on 14 Dec, not touched by the figure-label push.",
-  "since": "2026-12-14",
-  "expires": "2026-12-21"
- },
  "tests/notes-textbook.test.ts": {
   "owner": "Rewrite notes prose as a textbook (thread)",
   "why": "The hyperdynamic slide's words (5ed0e7aaf) say 'talk' and 'model' in the notes. Red at the integration branch tip on 14 Dec, not touched by the figure-label push.",

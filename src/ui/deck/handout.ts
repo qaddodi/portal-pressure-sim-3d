@@ -365,7 +365,7 @@ ${READOUT_CSS}
   /* (on the element that holds --sheet-fit, sheetFit: set on #full, a rule on body read it unset and never scaled, so a phone showed the page cut off at its right edge, 1 Dec) */
   .sheets .full.paged { zoom: var(--sheet-fit, 1); }
   /* (the sheets lie on a quiet ground, so the room between two reads as the gap between two pages, never as a blank band in a page: 14 Dec, his iPhone, Sites 3) */
-  body.sheets { background: color-mix(in oklab, var(--rule) 50%, var(--paper)); }
+  body.sheets { background: color-mix(in oklab, var(--rule), var(--paper)); }
   .full.paged .sheet { margin: 0 auto 24px; box-shadow: 0 0 0 1px var(--rule); }
 }`;
 
