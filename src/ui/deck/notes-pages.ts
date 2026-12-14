@@ -332,6 +332,8 @@ export const GOOD_ENOUGH = 0.05;
 /** The least share of the measure a panel of a figure group is printed at (his ruling, 14 Dec: big, readable figures). A group that cannot have it where a sheet stands waits for the head of
  *  the next sheet, a band across it, while the words after it fill this one. */
 export const PANEL_MIN_SHARE = 0.3;
+/** The tallest a group of panels may stand, as a share of the page's height, to span the measure when its panels are tall. */
+export const GROUP_TALL_SHARE = 0.84;
 /** A panel's width as a share of the measure, for a group of the width `figW` mm. */
 const panelShare = (s: Story, figW: number, w: number): number => (figW * (Number(s.fig.getAttribute('data-pw')) || 1)) / Math.max(1, w);
 
@@ -448,6 +450,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     return frag;
   };
   /** A unit's own figure (a block's top that is its figure alone), which a column may set smaller (shrink); laid again, it starts at its column's width. */
+  /** Whether an element is or holds a figure or a chart (two levels down: a block's top, a column's fragment). */
+  const carriesFig = (e: HTMLElement, depth = 2): boolean =>
+    ['figure', 'svg'].includes(e.tagName.toLowerCase()) || classed(e, 'pic-last') || (depth > 0 && kidsOf(e).some((k) => carriesFig(k, depth - 1)));
   const ownFig = (u: Unit): HTMLElement | null => {
     const f = u.el.matches('div.top') && u.el.children.length === 1 ? u.el.firstElementChild as HTMLElement : null;
     return f?.matches('figure.fig') ? f : null;
@@ -673,7 +678,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const rows = side === 'r' ? s.left! : s.rows, share = big ? HERO_W_SHARE : s.half ? HALF_W_SHARE : FIG_W_SHARE;
     const page = roomOf(o.box), avail = room();
     // (a hero is as tall as HERO_SHARE of the room and never made smaller by a version's scale: it is the page's picture)
-    const full = Math.min(big ? HERO_SHARE * page.h : figShare(page.h), figWMax(page.w, share) / s.aspect);
+    // (a group of tall panels, a 2 x 2 of a figure and its monitor, is as tall as GROUP_TALL_SHARE of the page where that lets it span the measure: at a hero's height it stood in the middle with
+    // 45% of the width blank, outside audit 14 Dec item 10)
+    const heroH = s.group ? Math.max(HERO_SHARE * page.h, Math.min(GROUP_TALL_SHARE * page.h, figWMax(page.w, share) / s.aspect)) : HERO_SHARE * page.h;
+    const full = Math.min(big ? heroH : figShare(page.h), figWMax(page.w, share) / s.aspect);
     const want = s.hero ? full : Math.min(full * t.scale, big ? full : MAX_FIG_SHARE * page.h, figWMax(page.w, share) / s.aspect);
     // (the head first, alone, to know what height is left for the figure)
     const trial = plateEls(s, plateOf(rows, s.aspect, page.w, want, s.key, share, s.cap), side);
@@ -894,6 +902,12 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         if (!queue.length) break;
       }
       const u = queue[0]!;
+      // (nothing that carries a figure prints ahead of a group's picture that waits for the next sheet: figures are numbered in print order, so it took the waiting one's number and
+      // printed a page before it (hvpg on iPhone, Figs. 10 and 11 swapped, outside audit 14 Dec item 4). A picture alone waits behind it; a block's plate or a figure with words ends the sheet)
+      if (floated.length && (u.story || u.band || carriesFig(u.el))) {
+        if (u.band || (!u.story && floats(u))) { floated.push(queue.shift()!); continue; }
+        break;
+      }
       if (u.story) {
         const r = plateStep(u, t);
         if (r === 'end') break;
@@ -928,7 +942,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (a figure next in line, too tall for the room left at the sheet's foot, is set smaller there, down to FOOT_FIG_MIN of a column's width, rather than leave that room blank
     // and open the next sheet: the room is blank paper otherwise (owner, 13 Dec: "still some wasted space"))
     const nx = held[0] ?? (held.length ? undefined : queue[0]);
-    if (nx && !nx.story && footFig(nx)) { if (held[0] === nx) held.shift(); else queue.shift(); }
+    if (nx && !nx.story && !floated.length && footFig(nx)) { if (held[0] === nx) held.shift(); else queue.shift(); }
     const rest = [...floated, ...held, ...queue];
     held = [];
     // (the notes' last sheet ends as a journal page ends: its last columns balanced, level)

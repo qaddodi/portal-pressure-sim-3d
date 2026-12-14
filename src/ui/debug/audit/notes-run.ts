@@ -11,17 +11,17 @@ import { handoutPage, layOutSheets, NotesError } from '../../deck/handout.ts';
 import { paperOf, PAPERS } from '../../deck/notes-pages.ts';
 import { readMine } from '../../deck/script-library.ts';
 import { NOTES_FRAME } from '../../../boot/started.ts';
-import { readMetric } from '../../layout-snap.ts';
 import { buildInfo } from '../build-info.ts';
 import { clock } from '../../../clock/frame.ts';
 import type { Deck } from '../../../decks/schema.ts';
 import type { ZipFile } from '../../capture/zip.ts';
 import { pagesOf, type Device, type Plan } from './notes-command.ts';
-import { contactSheets, inlineFonts, pictureOf, sheetShell, sheetSvg } from './notes-sheets.ts';
+import { contactSheets, inlineFonts, jpegOf } from './notes-sheets.ts';
+import { paintSheet } from './notes-paint.ts';
 import { manifestJson, pageStem, pagesMd, readmeFirst, type DeviceRec, type NotesRun, type PageRec, type TalkRec } from './notes-pack.ts';
 
 /** 200 dpi: the sheet's CSS px are 96 to the inch. */
-export const SCALE = 200 / 96;
+export const DPI200 = 200 / 96;
 /** What the run holds in memory before it stops and says so (a phone's tab is ended well before a computer's). */
 export const MAX_BYTES = 400 * 1024 * 1024;
 
@@ -51,18 +51,25 @@ async function figuresOf(deck: Deck, host: NotesHost, fresh: boolean, tick: () =
     const kept = await readKept(deck.id, mine).catch((): null => null);
     if (kept && asks.every((a) => kept.has(a.block))) { asks.forEach(tick); return { map: kept, asked: asks.length, how: 'kept on this device for this build', missing: [] }; }
   }
-  const map = new Map<string, string>(), frame = host.doc.createElement('iframe');
-  frame.name = NOTES_FRAME; frame.title = 'The figures being drawn'; frame.setAttribute('aria-hidden', 'true'); frame.tabIndex = -1;
-  frame.src = new URL('./', host.win.location.href).href;
-  const away = host.placeFrame(frame);
-  try {
-    await frameWalk(frame, host.win, frameRatio(host.win.innerWidth, host.win.innerHeight, host.win.devicePixelRatio))(deck, asks, {
-      at: (i) => { host.say(`${deck.title}: drawing figure ${i + 1} of ${asks.length}`); },
-      took: (i, svg) => { tick(); if (svg != null) map.set(asks[i]!.block, svg); },
-      extra: (key, svg) => { map.set(key, svg); },
-      stopped: () => host.stopped(),
-    });
-  } catch (e) { host.say(`${deck.title}: the figure frame stopped (${String((e as Error)?.message ?? e)})`); } finally { away(); }
+  const map = new Map<string, string>();
+  // (a second talk's frame starts while the first's app is still being let go, with the audit page's own app standing beside it: a frame that never says hello, or fails, is tried once more
+  // after a pause, and every frame is given a moment to be let go before the next talk begins)
+  for (let attempt = 1; attempt <= 2 && !host.stopped() && asks.some((a) => !map.has(a.block)); attempt++) {
+    if (attempt > 1) { host.say(`${deck.title}: the figure frame did not finish, trying once more`); await wait(3000); }
+    const frame = host.doc.createElement('iframe');
+    frame.name = NOTES_FRAME; frame.title = 'The figures being drawn'; frame.setAttribute('aria-hidden', 'true'); frame.tabIndex = -1;
+    frame.src = new URL('./', host.win.location.href).href;
+    const away = host.placeFrame(frame);
+    try {
+      await frameWalk(frame, host.win, frameRatio(host.win.innerWidth, host.win.innerHeight, host.win.devicePixelRatio))(deck, asks, {
+        at: (i) => { host.say(`${deck.title}: drawing figure ${i + 1} of ${asks.length}`); },
+        took: (i, svg) => { tick(); if (svg != null) map.set(asks[i]!.block, svg); },
+        extra: (key, svg) => { map.set(key, svg); },
+        stopped: () => host.stopped(),
+      });
+    } catch (e) { host.say(`${deck.title}: the figure frame stopped (${String((e as Error)?.message ?? e)})`); } finally { away(); }
+    await wait(1500);
+  }
   const missing = asks.filter((a) => !map.has(a.block)).map((a) => a.block);
   if (!missing.length && !host.stopped()) void keepFigures(deck.id, map, mine);
   return { map, asked: asks.length, how: 'drawn now', missing };
@@ -122,13 +129,21 @@ async function onDevice(o: DeviceJob): Promise<DeviceRec | null> {
     };
     o.add(text(`text/${stem}.txt`, `${(sheet.innerText || sheet.textContent || '').trim()}\n`)); rec.text = `text/${stem}.txt`;
     try {
-      const w = readMetric(sheet, 'offsetWidth'), h = readMetric(sheet, 'offsetHeight');
-      const svg = sheetSvg({ css: fonts.css, shell: sheetShell(full, sheet), bodyClass: fw.document.body.className, w, h, scale: SCALE });
-      const pic = await pictureOf(host.doc, svg, w, h, SCALE);
-      o.add({ name: `pages/${stem}.jpg`, data: pic.jpeg });
-      const picture = pic.ink < 0.002 ? 'ok, but the picture came out almost blank' : 'ok';
-      Object.assign(rec, { file: `pages/${stem}.jpg`, picture, width: pic.width, height: pic.height, ink: Math.round(pic.ink * 1000) / 1000 });
-      o.contact.push({ thumb: pic.thumb, label: `${id} · page ${n} of ${total}` });
+      // (drawn from the layout this page already has, never laid out again; a drawing that does not match its layout is not written)
+      const drawn = await paintSheet(sheet, { scale: DPI200, fontCss: fonts.css });
+      const r = drawn.report;
+      rec.checked = `${r.drawn} of ${r.letters} letters drawn, ${r.inked} of ${r.lines} lines of words checked for ink, ${r.figuresDrawn} of ${r.figures} figures drawn`;
+      if (r.warnings.length) rec.warnings = r.warnings;
+      if (!r.ok) {
+        rec.picture = `rejected, not written (${r.reasons.join('; ')})`;
+      } else {
+        const pic = await jpegOf(host.doc, drawn.canvas);
+        o.add({ name: `pages/${stem}.jpg`, data: pic.jpeg });
+        const picture = pic.ink < 0.002 ? 'ok, but the picture came out almost blank' : 'ok';
+        Object.assign(rec, { file: `pages/${stem}.jpg`, picture, width: pic.width, height: pic.height, ink: Math.round(pic.ink * 1000) / 1000 });
+        o.contact.push({ thumb: pic.thumb, label: `${id} · page ${n} of ${total}` });
+      }
+      drawn.canvas.width = 0; drawn.canvas.height = 0;
     } catch (e) { rec.picture = String((e as Error)?.message ?? e).slice(0, 240); }
     pages.push(rec);
     o.tick();
@@ -148,12 +163,12 @@ export async function runNotesPages(plan: Plan, host: NotesHost): Promise<NotesD
   lay.setAttribute('aria-hidden', 'true'); lay.tabIndex = -1; lay.title = 'The notes being laid out';
   lay.style.cssText = 'position:fixed;left:-10000px;top:0;width:2000px;height:1400px;border:0;pointer-events:none';
   host.doc.body.append(lay);
-  let done = 0, held = 0, stopped = false;
+  let done = 0, held = 0, stopped = false, stopWhy = '';
   const spent: number[] = [];
   const guess = (own: number): number => done + own + (plan.talks.length - spent.length - 1) * (spent.length ? Math.round(spent.reduce((a, b) => a + b, 0) / spent.length) : 40);
   try {
     for (const id of plan.talks) {
-      if (host.stopped()) { stopped = true; break; }
+      if (host.stopped()) { stopped = true; stopWhy = 'the Stop button was pressed'; break; }
       const at = done, mine: ZipFile[] = [];
       let ownSteps = 40, title = id;
       const tick = (): void => { done++; host.step(done, guess(Math.max(ownSteps, done - at))); };
@@ -163,7 +178,7 @@ export async function runNotesPages(plan: Plan, host: NotesHost): Promise<NotesD
         if (!deck) throw new Error('no such talk');
         title = deck.title;
         const fig = await figuresOf(deck, host, plan.fresh, tick);
-        if (host.stopped()) { stopped = true; break; }
+        if (host.stopped()) { stopped = true; stopWhy = 'the Stop button was pressed'; break; }
         // (never a stand-in: a talk missing any figure is not printed at all)
         if (fig.missing.length) {
           const some = `${fig.missing.slice(0, 6).join(', ')}${fig.missing.length > 6 ? ', …' : ''}`;
@@ -179,13 +194,13 @@ export async function runNotesPages(plan: Plan, host: NotesHost): Promise<NotesD
         for (const device of plan.devices) {
           const d = await onDevice({ host, plan, deck, html, device, lay, contact: contact[device], add: (f) => { mine.push(f); }, tick });
           if (d) rec.devices[device] = d;
-          if (host.stopped()) { stopped = true; break; }
+          if (host.stopped()) { stopped = true; stopWhy = 'the Stop button was pressed'; break; }
         }
         files.push(...mine); held += bytesOf(mine);
         talks.push(rec);
         if (held > MAX_BYTES) {
           notes.push(`Stopped after ${id}: the zip passed ${Math.round(MAX_BYTES / 1048576)} MB, more than this device holds safely. Ask for fewer talks or pages.`);
-          stopped = true; break;
+          stopped = true; stopWhy = 'the zip passed its size cap'; break;
         }
       } catch (e) {
         // (what this talk wrote before it failed is dropped, so no half-checked page is looked at)
@@ -196,10 +211,11 @@ export async function runNotesPages(plan: Plan, host: NotesHost): Promise<NotesD
       host.step(done, guess(0));
     }
   } finally { lay.remove(); }
-  if (stopped) notes.push('Stopped with the Stop button: the talks that were finished are here.');
+  if (stopped) notes.push(`The run ended early because ${stopWhy || 'it was stopped'}: the talks that were finished are here.`);
   const info = buildInfo(), at = new Date().toISOString();
   const run: NotesRun = {
-    build: info.badge || info.commit || 'dev', at, userAgent: host.win.navigator.userAgent, command: plan.command, seed: plan.seed, devices: plan.devices, talks, failed, stopped, notes,
+    build: info.badge || info.commit || 'dev', at, userAgent: host.win.navigator.userAgent, command: plan.command, seed: plan.seed, devices: plan.devices,
+    asked: plan.talks, talks, failed, stopped, stopWhy, notes,
     contact: {}, seconds: (clock.nowReal() - t0) / 1000,
   };
   for (const d of plan.devices) {

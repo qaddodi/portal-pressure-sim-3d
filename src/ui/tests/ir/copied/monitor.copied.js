@@ -13,7 +13,7 @@
 // traceWave, the pulse softened by damp), and every frame draws the samples as they were written. The HVPG catheter's script is hvpg-proc.js's; the procedure scripts are tool-reading.js's.
 // Drawn by the GPU through trace-gl.js's 2D context (fitPen), every word, line and fill; with no GPU, on the canvas as before.
 
-import { fmt, clamp, cssVar } from '../ir-shims.js';
+import { fmt, clamp, cssVar, onPaperNow } from '../ir-shims.js';
 import { FONT } from '../ir-shims.js';
 import { ease, k01 } from '../../copied/hvpg-clock.copied.js';
 import { fitPen } from '../ir-shims.js';
@@ -290,6 +290,8 @@ function monOn({ ctx, w, h: hh }, S, st) {
   for (let i = 0; i < S.ticks.length; i++) {
     const [at, word] = S.ticks[i];
     if (t < at) continue;
+    // (on paper the needle's two stations are named on the tracing's own levels, PV and HV, so the stage direction under the axis is left off, audit 14 Dec)
+    if (S.id === 'eus' && onPaperNow()) continue;
     ctx.fillStyle = C.text; ctx.font = FONT(500, FS); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.fillText(word, X(at), bot + FS + 3);
     ctx.fillStyle = C.line; ctx.fillRect(X(at) - 0.5, bot, 1, 4);

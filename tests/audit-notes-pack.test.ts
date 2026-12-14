@@ -7,7 +7,7 @@ const page = (n: number, over: Partial<NotesRun['talks'][0]['devices']['letter']
   page: n, of: 7, file: `pages/hvpg-letter-0${n}.jpg`, text: `text/hvpg-letter-0${n}.txt`, figures: n, charts: 0, figureNos: Array.from({ length: n }, (_, i) => `Fig. ${i + 1}`), picture: 'ok', ink: 0.2, ...over,
 });
 const RUN: NotesRun = {
-  build: 'abc1234', at: '2026-12-14T08:00:00.000Z', userAgent: 'Test/1', command: 'npm run notes-pages -- --talks hvpg,ascites --pages first,last', seed: '99', devices: ['letter', 'iphone'],
+  build: 'abc1234', at: '2026-12-14T08:00:00.000Z', userAgent: 'Test/1', command: 'npm run notes-pages -- --talks hvpg,ascites --pages first,last', seed: '99', devices: ['letter', 'iphone'], asked: ['hvpg', 'ascites', 'kidney'], stopWhy: 'the Stop button was pressed',
   talks: [{
     id: 'hvpg', title: 'HVPG', figures: { asked: 12, drawn: 12, how: 'drawn now' },
     devices: {
@@ -51,4 +51,10 @@ test('names: the zip carries the build and the time, a page the talk, the device
   assert.equal(notesZipName('abc 1234!', new Date(2026, 11, 14, 3, 4, 5)), 'portal-pressure-notes-pages-abc-1234--20261214-030405.zip');
   assert.equal(pageStem('hvpg', 'iphone', 3), 'hvpg-iphone-03');
   assert.equal(pageStem('hvpg', 'letter', 12), 'hvpg-letter-12');
+});
+
+test('a talk the run never reached is named, with why the run ended, in the README and the manifest', () => {
+  assert.deepEqual(JSON.parse(manifestJson(RUN)).taken.notReached, ['kidney']);
+  const r = readmeFirst({ ...RUN, stopped: true });
+  assert.match(r, /Asked for 3 talks \(hvpg, ascites, kidney\): 1 made, 1 failed \(below\), 1 NOT REACHED \(kidney\): the run ended early because the Stop button was pressed/);
 });

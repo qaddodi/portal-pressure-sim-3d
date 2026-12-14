@@ -19,6 +19,10 @@ export interface PageRec {
   picture: string;
   width?: number;
   height?: number;
+  /** what the drawing was checked against the page's own layout (letters, lines of words, figures), as words */
+  checked?: string;
+  /** faults of the page's own layout the picture shows faithfully (words under a figure, a background not drawn) */
+  warnings?: string[];
   /** the share of the picture that is not paper-white (a blank picture shows as under 0.002) */
   ink?: number;
 }
@@ -45,10 +49,14 @@ export interface NotesRun {
   command: string;
   seed: string;
   devices: Device[];
+  /** every talk the command named, in order (the ones the run never reached are the ones neither made nor failed) */
+  asked: string[];
   talks: TalkRec[];
   /** talks that gave no pages, with why */
   failed: Record<string, string>;
   stopped: boolean;
+  /** why a run ended early, in words (empty when it did not) */
+  stopWhy: string;
   notes: string[];
   contact: Partial<Record<Device, string[]>>;
   seconds: number;
@@ -57,6 +65,9 @@ export interface NotesRun {
 export const SCHEMA = 'notes-pages/1';
 const p2 = (n: number): string => String(n).padStart(2, '0');
 const plural = (n: number, w: string): string => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+/** The talks the command named that the run neither made nor failed: it ended before them. */
+export const notReached = (r: NotesRun): string[] => r.asked.filter((id) => !r.talks.some((t) => t.id === id) && !(id in r.failed));
 
 /** The zip's name: the build and the time, as the audit's other zips are. */
 export const notesZipName = (build: string, at: Date): string =>
@@ -72,7 +83,11 @@ const pagesOf = (r: NotesRun): { t: TalkRec; d: Device; rec: DeviceRec; p: PageR
 export function manifestJson(r: NotesRun): string {
   const pages = pagesOf(r);
   return `${JSON.stringify({
-    schema: SCHEMA, build: r.build, madeAt: r.at, taken: { command: r.command, seed: r.seed, devices: r.devices, stopped: r.stopped },
+    schema: SCHEMA, build: r.build, madeAt: r.at,
+    taken: {
+      command: r.command, seed: r.seed, devices: r.devices, asked: r.asked, made: r.talks.map((t) => t.id), failed: Object.keys(r.failed),
+      notReached: notReached(r), stopped: r.stopped, stopWhy: r.stopWhy,
+    },
     device: r.userAgent, seconds: Math.round(r.seconds),
     counts: {
       talks: r.talks.length, failedTalks: Object.keys(r.failed).length, pages: pages.length,
@@ -114,7 +129,9 @@ export function readmeFirst(r: NotesRun): string {
   const l: string[] = [
     '# Printed lecture notes: pages to review', '',
     `Build ${r.build}, made ${r.at}${r.stopped ? ' (stopped early: only what was finished is here)' : ''}.`,
-    `Taken: \`${r.command}\` (seed ${r.seed}).`, '',
+    `Taken: \`${r.command}\` (seed ${r.seed}).`,
+    `Asked for ${plural(r.asked.length, 'talk')} (${r.asked.join(', ')}): ${r.talks.length} made${Object.keys(r.failed).length ? `, ${Object.keys(r.failed).length} failed (below)` : ''}`
+      + `${notReached(r).length ? `, ${notReached(r).length} NOT REACHED (${notReached(r).join(', ')}): the run ended early because ${r.stopWhy || 'it was stopped'}` : ''}.`, '',
     `${plural(shot, 'page picture')} from ${plural(r.talks.length, 'talk')}${Object.keys(r.failed).length ? `; ${plural(Object.keys(r.failed).length, 'talk')} gave none (below)` : ''}.`, '',
     '## What these are', '',
     'The pages of the app\'s printed Lecture notes (Print notes), laid out by the app\'s own notes engine on this device with the real 3D figures drawn by the app, one JPEG a page. '
@@ -129,8 +146,9 @@ export function readmeFirst(r: NotesRun): string {
       + '(a browser page cannot write a PDF itself, so no PDF is in this zip).',
     '6. `pages.md`: the same list as plain lines.', '',
     '## What it is not', '',
-    '- The pictures are drawn from the laid-out page by the browser (not printed to paper or a PDF), so print-only rules (page breaks, the `@page` box, '
-      + 'colour adjust) are not applied; the layout, wrap, type and figures are the print layout\'s.',
+    '- The pictures are drawn, letter by letter and figure by figure, at the places the browser put them when the notes engine laid the page out (the page is never laid out a second time), '
+      + 'not printed to paper or a PDF, so print-only rules (page breaks, the `@page` box, colour adjust) are not applied. Each drawing is checked against the layout it came from '
+      + '(every letter, every figure, ink where each line of words lies); a page that does not pass is listed under "Pages without a picture" and is not written.',
     '- Figures are drawn at the app\'s Mac size (1280 x 800) and placed by the engine; they are the app\'s picture of each slide, not a recording of a real patient.',
     '- A talk is never printed with a stand-in: one whose figures could not all be drawn, or whose charts printed their waiting words, '
       + 'is listed under "Talks that gave no pages", with no page of it.', '',
@@ -140,6 +158,13 @@ export function readmeFirst(r: NotesRun): string {
     l.push('## Pages without a picture', '');
     for (const { t, d, p } of missing.slice(0, 40)) l.push(`- ${t.id} ${d} page ${p.page}: ${p.picture}`);
     if (missing.length > 40) l.push(`- … and ${missing.length - 40} more (manifest.json)`);
+    l.push('');
+  }
+  const warned = pages.filter((x) => x.p.warnings?.length);
+  if (warned.length) {
+    l.push('## Faults of the page layout itself', '', 'These are in the laid-out page the picture was drawn from (the same layout Print notes prints), not in the picture:', '');
+    for (const { t, d, p } of warned.slice(0, 40)) l.push(`- ${t.id} ${d} page ${p.page}: ${p.warnings!.join('; ')}`);
+    if (warned.length > 40) l.push(`- … and ${warned.length - 40} more (manifest.json)`);
     l.push('');
   }
   const blank = pages.filter((x) => x.p.file && (x.p.ink ?? 1) < 0.002);

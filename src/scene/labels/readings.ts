@@ -91,6 +91,8 @@ export interface ReadEnv {
   key?: string | null;
   /** Comparing with a pinned moment (2D compareSnap). */
   cmp: boolean;
+  /** The change counts from an earlier state of this patient (a slide's Since reference), not the healthy one: its words say "vs before". */
+  before?: boolean;
   /** A talk is on (2D presenting). */
   presenting: boolean;
   /** This station is the selected one. */
@@ -122,7 +124,10 @@ export interface Extras {
 export const NO_EXTRAS: Extras = Object.freeze({ lens: 'pressure' as ReadingLens, number: null, unit: '', delta: '', up: false, alert: '', note: '' });
 
 /** What a change is a change from: the state the compare card holds, or a healthy patient (a bare "+12.9" next to a reading said neither: Where is the resistance 4, reviewer 24 Nov 2026). */
-const versus = (env: { cmp: boolean }): string => (env.cmp ? 'vs before' : 'vs healthy');
+const versus = (env: { cmp: boolean; before?: boolean; lens?: string }): string => (comparesWithBefore(env) ? 'vs before' : 'vs healthy');
+/** Whether a change counts from an earlier state of this patient, not from the healthy one: Compare's pinned moment, or the state the slide's Since lens holds
+ *  (a Since figure printed "+2.9 mmHg vs healthy" over a change from one unit of blood to three; reviewer, 14 Dec 2026). */
+export const comparesWithBefore = (env: { cmp: boolean; before?: boolean; lens?: string }): boolean => env.cmp || !!env.before || env.lens === 'since';
 /** A signed change as the 2D labels write it: a true plus or minus. */
 export const signed = (d: number, txt: string): string => `${d > 0 ? '+' : '−'}${txt}`;
 const fmt1 = (v: number): string => (Math.round(Math.abs(v) * 10) / 10).toFixed(1);
@@ -183,7 +188,8 @@ export class StationExtras {
     }
     const Q = env.f.Qf ?? env.f.Q;
     if (lens === 'drop') { const v = dropAt(id, env.f, env.veinShown); return { ...NO_EXTRAS, lens: 'drop', number: Number.isFinite(v) ? fmt1(v) : '—', unit: sayOf(LENS_UNIT.drop) }; }
-    if (lens === 'delta') return { ...NO_EXTRAS, lens: 'delta', number: fmtChange(changeAt(id, P, env)), unit: sayOf(changeUnit(env.cmp)) };   // (the change is the number: no badge beside it)
+    // (the change is the number: no badge beside it)
+    if (lens === 'delta') return { ...NO_EXTRAS, lens: 'delta', number: fmtChange(changeAt(id, P, env)), unit: sayOf(changeUnit(comparesWithBefore(env))) };
     if (lens === 'heat') { const v = heatAt(id, P, env); return { ...NO_EXTRAS, lens: 'heat', number: Number.isFinite(v) ? fmt1(v) : '—', unit: sayOf(LENS_UNIT.heat) }; }
     if (lens === 'oxygen') {
       if (!this.oxy || this.oxy.Q !== Q) this.oxy = { Q, res: oxygenSat(Q, env.f.Pf ?? env.f.P) };
@@ -195,7 +201,11 @@ export class StationExtras {
       let delta = '', up = false;
       if (env.healthy && !env.cmp) {
         const r = throughput(env.healthy.Q, id);
-        if (r > 0.02 && dHere && this.badge('q:' + id, Math.abs(v - r) / r, 0.3, 0.25)) { delta = signed(v - r, `${Math.round((Math.abs(v - r) / r) * 100)}%${sayUnit ? ` ${versus(env)}` : ''}`); up = v > r; }
+        if (r > 0.02 && dHere && this.badge('q:' + id, Math.abs(v - r) / r, 0.3, 0.25)) {
+          // (the flow's change always counts from the healthy patient's flow, whatever the pressures count from)
+          delta = signed(v - r, `${Math.round((Math.abs(v - r) / r) * 100)}%${sayUnit ? ` ${versus({ cmp: false })}` : ''}`);
+          up = v > r;
+        }
       }
       return { ...NO_EXTRAS, lens: 'flow', number: fmtFlow(v), unit: sayOf('L/min'), delta, up };
     }

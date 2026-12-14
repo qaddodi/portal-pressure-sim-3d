@@ -50,12 +50,16 @@ const DECK_DATA: CopiedDeck = {
    "PREDESCI enrolled patients with CSPH (HVPG {fact:csph.hvpg}); the timolol trial enrolled patients without varices from an HVPG of 6 mmHg and found no benefit overall, with more adverse events. Varices formed mainly where the HVPG was {fact:hvpg.ge-10-mmhg}, which is why treatment starts at CSPH (Baveno VIII 3.16)."
   ],
   [
-   "After a variceal bleed, three more units take a man's portal vein pressure from 17 to 20 mmHg with no change in his liver. What raised it, and what did the trial find?",
-   "Intravascular volume. In the transfusion trial the HVPG rose in the first 5 days only in the liberal arm, and survival was better with a restrictive threshold of {fact:hemoglobin.thresholdof-7-gdl}."
+   "In a second patient after a variceal bleed, three more units of red cells take the portal vein pressure from 17 to 20 mmHg " +
+     "with no change in his liver. What raised it, and what did the transfusion trial find?",
+   "Intravascular volume. The trial randomized transfusion thresholds, not numbers of units, so these pressures belong to this patient. " +
+     "In the trial the HVPG rose in the first 5 days only in the liberal arm, " +
+     "and survival was better with a restrictive threshold of {fact:hemoglobin.thresholdof-7-gdl}."
   ],
   [
-   "Name the three ways a patient qualifies for a preemptive TIPS.",
-   "Child–Pugh C 10–13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG {fact:tips.preemptive.hvpg} at the bleed (Baveno VIII 5.31)."
+   "After an acute variceal bleed, name the three ways a patient qualifies for a preemptive TIPS.",
+   "In acute variceal bleeding, a covered TIPS within {fact:tips.window.max}, ideally within 24, for Child–Pugh C 10–13, " +
+     "Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG {fact:tips.preemptive.hvpg} at the bleed (Baveno VIII 5.31)."
   ]
  ],
  "topic": "more",
@@ -586,7 +590,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Ascites refills within a week of every LVP: what next?",
    "line": "Her ascites is back within a week of each LVP. The covered TIPS trial enrolled patients who needed ≥2 LVPs over {fact:interval.ge-3-weeks}.",
-   "notes": "The chart is the model's: her ascites after an LVP, a week with nothing done, then the LVP cycle against a covered TIPS from that day. Paracentesis drains the ascites and leaves the portal hypertension that makes it. Bureau (Gastroenterology 2017) randomized 62 patients with recurrent ascites in France, 29 to a covered TIPS and 33 to repeated LVP with albumin, and followed them for a year. Its outcome was transplant-free survival.",
+   "notes": "The chart is the model's: her ascites after an LVP, a week with nothing done, then either no stent or a covered TIPS from that day. The curves illustrate the volume after the first drainage; they are not the trial's data. Paracentesis drains the ascites and leaves the portal hypertension that makes it. Bureau (Gastroenterology 2017) randomized 62 patients with recurrent ascites in France, 29 to a covered TIPS and 33 to repeated LVP with albumin, and followed them for a year. Its outcome was transplant-free survival.",
    "ask": [
     "Which patients did the covered TIPS trial enroll?",
     "Cirrhosis with recurrent ascites: ≥2 large-volume paracenteses over {fact:interval.ge-3-weeks}."
@@ -655,7 +659,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "In recurrent ascites, did a covered TIPS improve survival?",
    "cite": "Baveno VIII 6.3",
    "line": "The stent lowers her gradient from a PPG of {ppg@covered} to a PSG of {ppg}, and the ascites stops reforming: {asc} now.",
-   "notes": "With the portal pressure down, the sinusoids no longer filter more than the lymphatics carry. The model does not simulate survival, so the result is the trial's: 1-year transplant-free survival 93% after a covered TIPS against 52% with repeated LVP and albumin. A small, selected group with recurrent ascites, not all refractory ascites. Baveno VIII 6.3: patients with recurrent or refractory ascites should be considered for TIPS.",
+   "notes": "At 1 year, transplant-free survival was 93% after a covered TIPS and 52% with repeated LVP and albumin; the estimated probability of remaining free of encephalopathy was 65% in each group (Bureau, Gastroenterology 2017). Encephalopathy was not the primary end point, and equal percentages do not show equal risk. With the portal pressure down, the sinusoids no longer filter more than the lymphatics carry. The model does not simulate survival, so these results are the trial's. A small, selected group with recurrent ascites, not all refractory ascites. Baveno VIII 6.3: patients with recurrent or refractory ascites should be considered for TIPS.",
    "ask": [
     "Why does ascites reaccumulate after paracentesis but not after a TIPS?",
     "Paracentesis drains it and leaves the portal hypertension that caused it; a TIPS lowers the portal pressure."
@@ -726,10 +730,11 @@ const DECK_DATA: CopiedDeck = {
    "title": "How large were the effects in the trials?",
    "line": "Each row is one trial's ratio and 95% CI; <1 favors the treatment. The 2010 preemptive TIPS and covered TIPS trials gave none, so they are not here.",
    "pill": false,
-   "notes": "The mark is the ratio, the line its confidence interval, and the upright line a ratio of 1, no difference between the arms. The rows are hazard ratios and an odds ratio, each as its abstract reported it. They measure different things, so the chart never pools them into one number. Their 1-year survival results, 86% against 61% and 93% against 52%, are two of the largest differences in this talk. The timolol and HVPG-guided trials reported no ratio either.",
+   "notes": "The mark is the ratio, the line its confidence interval, and the upright line a ratio of 1, no difference between the arms. The rows are hazard ratios and an odds ratio, each as its abstract reported it. They measure different things, so the chart never pools them into one number. The two trials left off the plot reported 1-year survival of 86% against 61% (the 2010 preemptive TIPS trial) and 93% against 52% (the covered TIPS trial); these are two of the largest differences in this talk. The timolol and HVPG-guided trials reported no ratio either.",
    "ask": [
     "How do you read a ratio on this chart?",
-    "A ratio <1 favors the treatment and >1 the control; an interval that crosses 1 shows no clear difference."
+    "First identify the event and the reference arm. For the adverse events plotted, each ratio compares treatment with control, " +
+      "so a value below 1 favors treatment. A confidence interval that includes 1 is compatible with no difference."
    ]
   },
   {
@@ -809,7 +814,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "What each treatment moved, and what each trial counted",
    "line": "The model shows the pressure and flow each treatment changes. Only the trials show who decompensated, bled, developed HE or died.",
-   "notes": "Each pair is a control and its treatment on the model. Propranolol, the arm his HVPG fall chose, lowers the HVPG; three units of red cells raise the portal vein pressure; a covered TIPS lowers the portal pressure, sends most portal blood around the liver and raises the risk of HE. The HE column is filled only for the two TIPS pairs, where the trials counted HE as an outcome of the stent; for the beta-blocker and transfusion pairs the model's HE estimate moves a little with liver flow, which is not a trial finding, so those cells are left blank. An HVPG response to an NSBB is accepted as a surrogate: {fact:nsbb.response} before any bleed (an earlier Baveno statement that Baveno VIII keeps), {fact:nsbb.response.after-bleed} after one (Feu 1995); every other outcome here is a count of patients over weeks to years, and those numbers are on the trial cards.",
+   "notes": "Each pair is a control and its treatment on the model. Propranolol, the arm his HVPG fall chose, lowers the HVPG; three units of red cells raise the portal vein pressure above that of one unit; a covered TIPS lowers the portal pressure and sends most portal blood around the liver, and a TIPS raises the risk of HE, the harm the rifaximin trial addressed. The HE column is filled only for the two TIPS pairs; for the beta-blocker and transfusion pairs the model's HE estimate moves a little with liver flow, which is not a trial finding, so those cells are left blank. The recurrent-ascites trial's own result for encephalopathy is given with that trial. An HVPG response to an NSBB is accepted as a surrogate: {fact:nsbb.response} before any bleed (an earlier Baveno statement that Baveno VIII keeps), {fact:nsbb.response.after-bleed} after one (Feu 1995); every other outcome here is a count of patients over weeks to years, and those numbers are on the trial cards.",
    "ask": [
     "What can the model show about a trial, and what can it not?",
     "It shows the mechanism, such as the fall in pressure; it cannot show how many patients decompensate, bleed or die."

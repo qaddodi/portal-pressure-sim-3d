@@ -185,7 +185,33 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
     }
     y -= 8;
   };
+  // "Hatched: can skip EGD" (the guideline card's own key line): a hatched swatch, then the words
+  const hatchKey = (): void => {
+      // "Hatched: can skip EGD" (the guideline card's own key line): a hatched swatch, then the words
+    y += 0.7 * fs;
+    const label = 'Hatched:', rest = ' can skip EGD', lw = measure(label, fs, 600), rw = measure(rest, fs, 500), total = 22 + 0.5 * fs + lw + rw, x0 = (W - total) / 2, rh = fs * 1.3;
+    const base = mix('srgb', text, 42, pal.tok('surface-3')), sx = x0, sy = y + (rh - 14) / 2;
+    shapes.push({ k: 'clip', x: sx, y: sy, w: 22, h: 14, r: 4 }, { k: 'rect', x: sx, y: sy, w: 22, h: 14, fill: pal.tok('surface-3') });
+    for (const pts of hatchSlivers(sx, sy, 22, 14, 4.95, 2)) shapes.push({ k: 'path', pts, closed: true, fill: base });
+    shapes.push({ k: 'unclip' });
+    say(x0 + 22 + 0.5 * fs, y + rh / 2 + 0.35 * fs, label, { fill: text, weight: 600 } as Look);
+    say(x0 + 22 + 0.5 * fs + lw, y + rh / 2 + 0.35 * fs, rest, { fill: text2, weight: 500 } as Look);
+    y += rh;
+  };
   const source = (): void => {
+    if (!card && pl.hatchOf) hatchKey();
+    // (a point that moved: the ring is where the patient began, the dot where the treatment leaves them; a plot with rings says so under itself, in the key's own type)
+    if (!card && L.at.some((p) => p.was && !p.faint)) {
+      const w = lk('plane.was', { site: 'none' }), d = lk('plane.pt.dot', { site: 'none' }), rh = fs * 1.3, r = 5;
+      const wordsW = (t: string): number => measure(t, fs, 400), gap = 12;
+      const total = 2 * (2 * r + 0.35 * fs) + wordsW('Before') + wordsW('After') + gap, x0 = (W - total) / 2, cy = y + 6 + rh / 2;
+      shapes.push({ k: 'circle', cx: x0 + r, cy, r, fill: w.fill, pen: { color: w.stroke!, w: w.width! } });
+      say(x0 + 2 * r + 0.35 * fs, cy + 0.35 * fs, 'Before', { fill: text2, weight: 400 } as Look);
+      const x1 = x0 + 2 * r + 0.35 * fs + wordsW('Before') + gap;
+      shapes.push({ k: 'circle', cx: x1 + r, cy, r, fill: d.fill, pen: { color: d.stroke!, w: d.width! } });
+      say(x1 + 2 * r + 0.35 * fs, cy + 0.35 * fs, 'After', { fill: text2, weight: 400 } as Look);
+      y += 6 + rh;
+    }
     if (!pl.source) return;
     y += 8;
     const sl = wrapWords(pl.source, W, fs, 400, measure, 3);
@@ -194,18 +220,7 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
   };
   if (card) {
     if (pl.key !== 'never') ckey();
-    if (pl.hatchOf) {
-      // "Hatched: can skip EGD" (the guideline card's own key line): a hatched swatch, then the words
-      y += 0.7 * fs;
-      const label = 'Hatched:', rest = ' can skip EGD', lw = measure(label, fs, 600), rw = measure(rest, fs, 500), total = 22 + 0.5 * fs + lw + rw, x0 = (W - total) / 2, rh = fs * 1.3;
-      const base = mix('srgb', text, 42, pal.tok('surface-3')), sx = x0, sy = y + (rh - 14) / 2;
-      shapes.push({ k: 'clip', x: sx, y: sy, w: 22, h: 14, r: 4 }, { k: 'rect', x: sx, y: sy, w: 22, h: 14, fill: pal.tok('surface-3') });
-      for (const pts of hatchSlivers(sx, sy, 22, 14, 4.95, 2)) shapes.push({ k: 'path', pts, closed: true, fill: base });
-      shapes.push({ k: 'unclip' });
-      say(x0 + 22 + 0.5 * fs, y + rh / 2 + 0.35 * fs, label, { fill: text, weight: 600 } as Look);
-      say(x0 + 22 + 0.5 * fs + lw, y + rh / 2 + 0.35 * fs, rest, { fill: text2, weight: 500 } as Look);
-      y += rh;
-    }
+    if (pl.hatchOf) hatchKey();
     const reading = spec.ring ? planeReading(pl, spec.ring, spec.ctx) : '';
     if (reading) {
       y += 4;

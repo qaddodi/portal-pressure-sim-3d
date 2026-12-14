@@ -125,18 +125,12 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   ['The model shows the pressure and flow each treatment changes', 'Pressure and flow show how each treatment works'],
   ["The model's propranolol is its steady effect", 'The propranolol shown is its steady effect'],
   ["The model has no placebo and no decompensation, so the result is the trial's:", "The trial's result:"],
-  ["The model does not simulate survival, so the result is the trial's:", "The trial's result:"],
   ["The model has no rifaximin, so the result is the trial's", "The trial's result"],
   ['The model lowers the HVPG by about the same share at any HVPG, so it does not show the drug working less here; what differs', 'What differs for her'],
   ["The model's hemoglobin does not fall at the moment", 'The hemoglobin does not fall at the moment'],
   ["The figure is the same stent: the model's mechanism does not change with the trial", 'The figure shows the same stent: the mechanism does not change with the trial'],
   ["rather than a model of today's care", "rather than a test of today's care"],
   ["The graph is the model's: her ascites", 'The graph follows her ascites'],
-  ['Each pair is a control and its treatment on the model', 'Each pair is a control and its treatment'],
-  [
-    "the model's HE estimate moves a little with liver flow, which is not a trial finding, so those cells are left blank",
-    'those trials did not count HE, so the cells are left blank',
-  ],
   ['What can the model show about a trial, and what can it not?', 'What can pressure and flow show about a trial, and what can they not?'],
   ['It shows the mechanism, such as the fall in pressure; it cannot show how many', 'They show the mechanism, such as the fall in pressure; they cannot show how many'],
   // Albumin
@@ -364,6 +358,9 @@ export const PLAIN_DROP: readonly RegExp[] = [
   /\bso it cannot repeat the trial\b/,
   /^Note: the model has no\b/,
   /\bdoes the model show best\b/,
+  // (the summary table's own words: the printed notes carry the facts, not a table the reader cannot see)
+  /^Each pair is a control and its treatment\b/,
+  /^The HE column\b/,
 ];
 
 /** The words of the notes with no word for the machine behind them (PLAIN_DROP's sentences already gone). The guidelines' validated risk models are the one "model" the notes keep. */

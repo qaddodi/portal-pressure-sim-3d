@@ -7,7 +7,7 @@ are called Lecture notes, carry no minute, no Do line and no sentence telling th
 Since 14 Dec 2026 they read as a medical textbook (owner: "doesn't refer to a card or something weird like that or a tile or whatever"). The slides and the Presenter view keep
 the talk's own words; the notes print the textbook wording of `src/decks/say/textbook.ts`: TEXTBOOK pairs (the talk's words, the notes' words; every fact, number and citation kept,
 a clinical number never inside a pair) and a general pass for a script of your own (a "Tap X:" or "Drag" sentence, "the room", "the X talk"). The cover says "Core lecture · about 15 min",
-the foot "The values at each step were computed when these notes were made" and "For education only", and the questions kept for the end name their "Section".
+the foot "Patient values and figures are illustrative" and "For education only", and the questions kept for the end name their "Section".
 `tests/notes-textbook.test.ts` fails on any card, tile, button, slider, lens, view, talk, slide, chart, ladder, room or "in this case" in any built-in talk's printed notes: a new or
 reworded note that names one needs its pair. Later on 14 Dec the notes stopped naming the machine too (owner: "Don't mention the model in the notes… just say what albumin does"):
 `src/decks/say/plain.ts` turns "In the model a meal causes" into "A meal causes" (PLAIN), leaves out a sentence that only says what the simulation lacks or where its numbers part from

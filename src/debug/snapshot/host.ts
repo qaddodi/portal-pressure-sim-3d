@@ -180,7 +180,10 @@ export function createAppHost(o: { liveDraw?: boolean; direct?: boolean; stableQ
       if (useTreat.getState().open) useTreat.getState().setOpen(false);
       useCompare.getState().stop();
       selectStructure(null);
-      setStainPick('gross');
+      // (a slide's own stain stays: its layers are laid on only when the slide key changes, procs-link.ts, so a second
+      //  request of the same slide that cleared the stain never got it back. The notes' Cirrhosis on trichrome printed
+      //  its Compensated button stained and its own Decompensated panel plain, 14 Dec 2026, audit item 3)
+      if (!isSlide(t)) setStainPick('gross');
       if (useShell.getState().toast) useShell.getState().dismissToast();
       note('reset: closed what the target does not want');
     },

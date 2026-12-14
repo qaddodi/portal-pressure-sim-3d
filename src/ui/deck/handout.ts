@@ -557,10 +557,13 @@ const chartHead = (svg: string): string => `${(/aria-label="([^"]*)"/.exec(svg)?
 /** A chart's name for its caption, as a journal's caption opens: the head of the picture's own sentence (its aria-label, from the card's build: "Pressure from gut to heart"), when that head
  *  carries no number (a number printed in a caption would be a second telling of the chart's own; the notes say each thing once) and is short; otherwise nothing, and the chart takes no number. */
 function chartName(svg: string): string {
+  const label = /^<svg [^>]*aria-label="([^"]*)"/.exec(svg)?.[1] ?? '';
+  // (a span of time is not a reading: "over 180 days" names the chart; and a label with no colon names itself by its first clause, "Acute variceal bleeding, the patient's path lit")
+  const clean = (h: string): boolean => !!h && h.length <= 80 && !/\d/.test(h.replace(/\b\d+\s*(?:days?|weeks?|months?|years?|hours?)\b/g, ''));
   // (a head that ends ", now" says the screen's moment, not the figure's: a caption never carries it)
-  const label = /^<svg [^>]*aria-label="([^"]*)"/.exec(svg)?.[1] ?? '', head = label.split(':')[0]!.trim().replace(/,\s*now$/i, '');
-  if (!head || /\d/.test(head) || head.length > 80) return '';
-  return ` ${head.replace(/[.,;\s]+$/, '')}.`;
+  const colon = label.split(':')[0]!.trim().replace(/,\s*now$/i, ''), alone = !label.includes(':');
+  const head = [colon, ...(alone ? [label.split(/;\s|\.\s|\.$/)[0]!.trim(), label.split(/[,;]\s|\.\s|\.$/)[0]!.trim()] : [])].find(clean);
+  return head ? ` ${head.replace(/[.,;\s]+$/, '')}.` : '';
 }
 
 /** What a chart says, as the clauses of its own sentence ("Pressure from gut to heart", "Intestine 26", "HVPG 3.2"…), and the case it names, if any. */
@@ -633,8 +636,8 @@ export const LEARNER = {
 const forSpeaker = (t: string): boolean => /\bNext\b/.test(t) || /^Press\b/.test(t);
 const forLearner = (t: string): string => t.split(/(?<=[.?!])\s+/).filter((x) => !forSpeaker(x)).join(' ');
 
-/** What the foot says when the notes carry figures. */
-const FIGS_FOOT = 'The figures were drawn at the same time.';
+/** What the foot says of the patients' values and the figures: a textbook's plain statement, never a log of when the pages were made (reviewer, 14 Dec 2026: "reads like an export log"). */
+const ILLUSTRATIVE = 'Patient values and figures are illustrative.';
 
 /** A figure's lens key, under its legend: the lens's own colours (scene/labels/key.ts keyModel, the Light look the figure is drawn in) with their end numbers, small. What the colours count is
  *  said in the legend above it (figures/legend.ts), so colour always comes with words on paper. */
@@ -689,7 +692,8 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   const cell = (svg: string, i: number): string => `<div class="fig-pic gp${stacked ? ' mon' : ''}">${uniquePanel(svg, i)}${stacked ? stacked[i] : ''}<b class="gp-no">${panelLetter(i)}</b></div>`;
   const pics = panels.slice(0, n).map(cell).join('');
   const same = lenses.length < 2, lg = last
-    ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? blockLens : null, key: same ? keyOf(blockLens) : null, names: namesOf(panels[0]!) }) : null;
+    ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? blockLens : null, key: same ? keyOf(blockLens) : null, names: namesOf(panels[0]!),
+        tool: last.tool?.kind ?? null }) : null;
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a procedure's steps carry their monitor under each panel: the caption says so once)
   const all = ' Under each panel, the pressure recording at that step.';
@@ -720,7 +724,7 @@ function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefin
   // (a block with several figures prints them as one group: timeline moments, a slider's steps, a control's states)
   const panels = panelsOf(figures, b.parts[0]!.id);
   if (panels.length >= 2) return groupHTML(panels, no, last, monitors);
-  const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg) });
+  const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null });
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a timeline whose day 0 looked like its days done printed once: its legend says so, figures/pair-alike.ts)
   const note = noteOfSvg(svg), said = note ? ` ${esc(note)}` : '';
@@ -855,7 +859,7 @@ ${later.length ? `<section class="check later"><p class="lbl">${LEARNER.laterKic
   later.map(([b, x], i) => `<li data-n="${i + 1}"><p class="from">Section ${numText(b)}</p>${askHTML(x)}</li>`).join('')}</ol></section>` : ''}
 ${checks.length ? `<section class="check"><p class="lbl">${LEARNER.check}</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
   checks.map(([q, a], i) => `<li data-n="${i + 1}"><p class="q">${esc(checkText(q, q))}</p><p class="a">${esc(checkText(a, q))}</p></li>`).join('')}</ol></section>` : ''}
-<p class="foot">The values at each step were computed when these notes were made.${figures?.size ? ` ${FIGS_FOOT}` : ''}
+<p class="foot">${ILLUSTRATIVE}
 For education only; not for clinical decisions.</p>
 </section>
 </main></body></html>`;
