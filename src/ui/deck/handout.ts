@@ -198,7 +198,7 @@ const paper = (S: string): string => `
   /* a procedure's step: the figure, and under it the monitor as that step leaves it (the same width, so the figure and its tracing read as one panel;
      the air between is a share of the panel's width) */
   ${S} .fig.group .gp.mon svg { height: auto; display: block; }
-  ${S} .fig.group .gp.mon svg + svg { margin-top: 3%; }
+  ${S} .fig.group .gp.mon svg + svg { margin-top: calc(var(--full) * .03); }
   /* (set in a column, a group is two panels a row: a third of a column is too small for a name) */
   ${S} .col .fig.group .gp { width: var(--pwc); }
   ${S} .gp-no { position: absolute; left: 1.6mm; top: .8mm; font: 600 9pt/1 Inter, system-ui, sans-serif; color: var(--ink); -webkit-text-stroke: .7mm var(--paper); paint-order: stroke fill; }
