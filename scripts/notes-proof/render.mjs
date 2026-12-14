@@ -139,9 +139,15 @@ async function probeSheets([cpm, inkSeen]) {
       // (a plate is tissue to its edges (wrap.ts isPlate): every name on it stands on the drawing by design, so it is listed apart, never counted as a fault)
       const plate = nm.f.svg.hasAttribute('data-plate');
       if (!ink) { onInk.push({ figure: nm.f.title, name: nm.text, error: 'the figure carries no ink grid (data-ink)' }); continue; }
+      // (the ink grid covers the picture only: a figure whose view is widened for a column of names is wider than its picture, so a client x maps through the view box to the picture)
+      const vb = (nm.f.svg.getAttribute('viewBox') ?? '').split(' ').map(Number), im = nm.f.svg.querySelector('image');
+      const pw = im ? Number(im.getAttribute('width')) : 0, ph = im ? Number(im.getAttribute('height')) : 0;
+      const toPic = vb.length === 4 && pw > 0 && ph > 0
+        ? { x: (px) => ((px - fr.x0) / fw * vb[2] + vb[0]) / pw, y: (py) => ((py - fr.y0) / fh * vb[3] + vb[1]) / ph }
+        : { x: (px) => (px - fr.x0) / fw, y: (py) => (py - fr.y0) / fh };
       for (const t of nm.texts) {
         const pad = (t.r.y1 - t.r.y0) * 0.18;
-        const c = C.nameInk(ink, { x0: (t.r.x0 - fr.x0) / fw, y0: (t.r.y0 + pad - fr.y0) / fh, x1: (t.r.x1 - fr.x0) / fw, y1: (t.r.y1 - pad - fr.y0) / fh });
+        const c = C.nameInk(ink, { x0: toPic.x(t.r.x0), y0: toPic.y(t.r.y0 + pad), x1: toPic.x(t.r.x1), y1: toPic.y(t.r.y1 - pad) });
         if (c) { cells += c.cells; of += c.of; }
       }
       if (cells >= C.NAME_INK_CELLS) (plate ? onPlate : onInk).push({ figure: nm.f.title, figNo: nm.f.no, name: nm.text, cells, of, share: r1((100 * cells) / Math.max(1, of)), at: box(nm.r) });
