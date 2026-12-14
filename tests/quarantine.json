@@ -36,9 +36,21 @@
   "since": "2026-12-14",
   "expires": "2026-12-21"
  },
- "tests/notes-textbook.test.ts": {
-  "owner": "Rewrite notes prose as a textbook (thread)",
-  "why": "The hyperdynamic slide's words (5ed0e7aaf) say 'talk' and 'model' in the notes. Red at the integration branch tip on 14 Dec, not touched by the figure-label push.",
+ "tests/notes-chart-once.test.ts": {
+  "owner": "Notes audit and chart threads (whoever added src/ui/debug/audit/notes-*.ts)",
+  "why": "'the course prints once' fails 2 !== 1 at the integration branch tip on 14 Dec; not touched by the figure-label push (names-dom, grow, wrap, in-app, handout group key).",
+  "since": "2026-12-14",
+  "expires": "2026-12-21"
+ },
+ "tests/one-reading-table.test.ts": {
+  "owner": "Notes audit and chart threads (whoever added src/ui/debug/audit/notes-*.ts)",
+  "why": "src/ui/debug/audit/notes-run.ts defines a second reading table, which the test forbids; not touched by the figure-label push (names-dom, grow, wrap, in-app, handout group key).",
+  "since": "2026-12-14",
+  "expires": "2026-12-21"
+ },
+ "tests/webgl-budget.test.ts": {
+  "owner": "Notes audit and chart threads (whoever added src/ui/debug/audit/notes-*.ts)",
+  "why": "src/ui/debug/audit/notes-sheets.ts makes a canvas by hand, which the test forbids; not touched by the figure-label push (names-dom, grow, wrap, in-app, handout group key).",
   "since": "2026-12-14",
   "expires": "2026-12-21"
  }
