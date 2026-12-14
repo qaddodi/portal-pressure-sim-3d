@@ -115,3 +115,22 @@ test('every talk: each beat-by-beat slide and each strain slide goes through the
   }
   assert.ok(beats.length > 0 && strains.length > 0, `beats ${beats.length}, strains ${strains.length}`);
 });
+
+// Design lead ruling A7 (14 Dec, day p4): on paper the card keyed one breath's line ends (19.6, 18.1, 7.9) under words that cite the means, and printed no HVPG (its header is the screen's).
+// On paper the key and the caliper read the slide's settled readings, every pressure whole, and the HVPG stands once, on the card.
+for (const [w, h, name] of [[356, 250, 'narrow'], [620, 280, 'wide']] as const) {
+  test(`on paper (${name}): the key and the caliper are the slide's settled readings, whole, the same at any breath; the HVPG printed once`, () => {
+    const paper = (head: number) => beatFrame({ rec: rec as never, head, now: NOW, before: null, ekg: true, noPv: false, headed: false, paper: true }, { w, h, pal }).frame.shapes;
+    const a = paper(TOP), b = paper(FOOT);
+    const keys = a.some((s) => 'key' in s && s.key === 'ev-PV') ? ['ev-PV', 'ev-WHVP', 'ev-FHVP'] : ['v-PV', 'v-WHVP', 'v-FHVP'];
+    for (const [k, v] of [[keys[0]!, NOW.pv], [keys[1]!, NOW.whvp], [keys[2]!, NOW.fhvp]] as const) {
+      assert.equal(txt(a, k), String(Math.round(v)), `${k} is the settled reading, whole`);
+      assert.equal(txt(b, k), txt(a, k), `${k} does not swing with a breath`);
+    }
+    assert.equal(lineY(a, 'cal-a'), lineY(b, 'cal-a'), 'the caliper stands still');
+    const hv = a.filter((s): s is TextShape => s.k === 'text' && (/^HVPG \d/.test(s.s) || s.key === 'big-mmHg'));
+    assert.equal(hv.length, 1, `the HVPG once: ${hv.map((s) => s.s).join(' | ')}`);
+    assert.match(hv[0]!.s, /(^|\s)11$/, 'whole, as every gradient on paper');
+    assert.ok(!a.some((s) => s.k === 'text' && /\d\.\d/.test(s.s)), 'no pressure with a decimal on the printed card');
+  });
+}
