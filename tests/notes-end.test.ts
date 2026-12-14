@@ -78,7 +78,23 @@ test('a question the notes answer is not printed first as a lone line of the sli
   assert.deepEqual(bad, [], 'a slide prompt whose answer prints is left out of "On screen" (handout.ts screenHTML)');
 });
 
-test('the same readings are not printed under two slides in a row: the model that has not moved is told once, and again once it has', () => {
-  const held = { last: '' };
-  assert.deepEqual(['a', 'a', 'b', 'b', '', 'b', 'a'].map((t) => freshReadout(held, t)), ['a', '', 'b', '', '', 'b', 'a']);
+test('a reading is not printed under two slides in a row: the model that has not moved is told once, and again once it has', () => {
+  const held = { last: [] as string[] }, r = (key: string, value: string) => ({ key, value, unit: 'mmHg' });
+  const run = (...rows: ReturnType<typeof r>[]) => freshReadout(held, rows).map((x) => `${x.key}${x.value}`);
+  assert.deepEqual(run(r('pv', '24'), r('ppg', '17')), ['pv24', 'ppg17']);
+  assert.deepEqual(run(r('pv', '24'), r('asc', '5')), ['asc5'], 'the portal pressure was said on the slide before');
+  assert.deepEqual(run(r('pv', '24'), r('asc', '5')), [], 'nothing moved');
+  assert.deepEqual(run(r('pv', '23')), ['pv23'], 'it moved');
+  assert.deepEqual(run(), [], 'a slide with none');
+  assert.deepEqual(run(r('pv', '23')), ['pv23'], 'and says it again after a slide that said nothing');
+});
+
+test('every question the notes print is printed once: no question under a slide repeats another under a slide, in More questions or in Check what you remember', async () => {
+  const bad: string[] = [];
+  for (const id of IDS) {
+    const html = handoutHTML((await loadBuiltin(id))!).replace(/<style>[\s\S]*?<\/style>/, '');
+    const qs = [...html.matchAll(/<p class="q">([\s\S]*?)<\/p>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim());
+    qs.forEach((a, i) => qs.slice(i + 1).forEach((b) => { if (sameQuestion(a, b)) bad.push(`${id}: ${a.slice(0, 60)} | ${b.slice(0, 60)}`); }));
+  }
+  assert.deepEqual(bad, [], 'a question asked under its slide is left out of the review (handout.ts checks, later)');
 });

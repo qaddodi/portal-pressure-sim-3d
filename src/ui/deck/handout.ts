@@ -40,7 +40,7 @@ import { readMetric } from '../layout-snap.ts';
 import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
 import { ownFigure } from './figures/states.ts';
-import { withoutBlankFigures } from './figures/fit.ts';
+import { withoutBlankFigures, withoutFlatReadings } from './figures/fit.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
 import { SWATCH_WORDS, legendOf, namesOf } from './figures/legend.ts';
 import type { LensId } from '../../scene/lenses/model.ts';
@@ -165,8 +165,7 @@ const paper = (S: string): string => `
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last, ${S} .pic .pic-one + :is(.pic-one, .pic-last) { margin-top: 1.6mm; }
   ${S} .pic { margin-top: ${GAPS.line}; }
   /* (an algorithm across both columns: its natural size, 1 px = 0.2646 mm, so its words print as the app's do, centred in the band) */
-  .full.paged .wide-band { --px: 0.2646mm; display: flex; justify-content: center; }
-  .full.paged .wide-band .pic { flex: 0 1 calc(var(--wide) * var(--px)); min-width: 0; margin-left: 0; margin-right: 0; }
+  .full.paged .wide-band .pic { max-width: calc(var(--wide) * 0.2646mm); margin-left: auto; margin-right: auto; }
   /* a chart has no square corner on paper: its box is rounded, as a figure's edge is faded. Drawing that reaches the box's edge is kept inside the rounding by notes-pages.ts trimCharts (CHART_PAD),
      so a corner radius never cuts a bar or a label short (the Baveno stages' fourth bar, Circulation, 14 Dec) */
   ${S} .pic svg { border-radius: 2.6mm; }
@@ -459,7 +458,7 @@ const readingsIn = (line: string | undefined): string[] =>
  *  with the readings of the moment that no line already prints. Each line prints once on the page (owner, 1 Dec 2026: "NO repetitions. At all.") */
 function screenHTML(
   parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | null = null, others = '', labels: readonly string[] = [],
-  asks: readonly [string, string][] = [], held: { last: string } | null = null,
+  asks: readonly [string, string][] = [], held: { last: string[] } | null = null,
 ): string {
   const rows: string[] = [];
   const c = caseOf(parts[0]!);
@@ -479,10 +478,9 @@ function screenHTML(
   const key = parts[0]!.line ? lineHTML(parts[0]!.line, fps[0] ?? null, fpAt) : '';
   // (the readings the page already prints, in its words or on its chart with the unit, are not said again)
   const printed = `${(key + rows.join('')).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')} ${others}`;
-  const t = readoutsHTML(readoutsOf(last, fps[parts.length - 1] ?? null, before, (id) => fpAt(id), said, printed, labels));
+  const rd = readoutsOf(last, fps[parts.length - 1] ?? null, before, (id) => fpAt(id), said, printed, labels), t = readoutsHTML(held ? freshReadout(held, rd) : rd);
   // (the same readings as the block before printed, the model not having moved between two slides: they print once, with the first)
-  const strip = held ? freshReadout(held, t) : t;
-  if (strip) rows.push(strip);
+  if (t) rows.push(t);
   // (the test cards' laboratory readings, ruled as a textbook's lab table: notes-labs.ts)
   const labs = labsHTML(last, fps[parts.length - 1] ?? null, said, (key + rows.join('')).replace(/<[^>]+>/g, '').replace(/\s/g, ' '));
   if (labs) rows.push(labs);
@@ -678,7 +676,8 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   const cap = `<p class="fig-key gp-cap">${num}${what}</p>${row}`;
   const chars = lg ? lg.title.length + lg.sentence.length + 2 : 0;
   const vars = `--pw:${pct(g.pw)};--pwc:${pct(0.5 - g.gap)};--gap:${pct(g.gap)};--full:${pct(1)};--ar:${a.toFixed(4)}`;
-  return `<figure class="fig group" data-n="${n}" data-aspect="${g.aspect.toFixed(4)}" data-cap-chars="${chars}" data-cap-keys="${keys.length + (row ? 1 : 0)}" style="${vars}">`
+  const shape = `data-aspect="${g.aspect.toFixed(4)}" data-pw="${g.pw.toFixed(4)}"`;
+  return `<figure class="fig group" data-n="${n}" ${shape} data-cap-chars="${chars}" data-cap-keys="${keys.length + (row ? 1 : 0)}" style="${vars}">`
     + `<div class="gp-grid" data-cols="${colsOf(n)}">${pics}</div>${cap}${keys.join('')}</figure>`;
 }
 
@@ -708,7 +707,7 @@ interface BlockMarks {
   /** the block's figure is one the notes printed before, the same view with the same names and numbers (a talk that stays on one patient for several slides): printed once */
   same?: boolean;
   /** the readings the block before printed, shared by every block: a block whose readings read the same does not print them again */
-  held?: { last: string };
+  held?: { last: string[] };
 }
 
 /** One slide of the notes (docs/approved/notes-pdf-layout.md): the small line (its part of the talk), the title with the slide's number in it, the slide's key line, what is on the
@@ -747,7 +746,7 @@ const outlineItem = (name: string, i: number, at: number | null): string => `<li
  *  (notes-charts.ts deckCharts); figures: each figure block's picture as SVG, by its first slide id (deck/figures, drawn on this device when Print notes was pressed). */
 export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>, lines?: ReadonlyMap<string, string>): string {
   // (a figure that says nothing to its text stays off the paper: figures/fit.ts)
-  figures = withoutBlankFigures(talk, figures);
+  figures = withoutFlatReadings(withoutBlankFigures(talk, figures));
   // (the notes read as a textbook: the talk's words that point at the app print in their textbook form, decks/say/textbook.ts; the slides and the Presenter view keep their own)
   const d = textbookDeck(talk);
   // (the cover says what the lecture is, as a textbook's chapter opening would: its level and length, never the app's words for it, "Your script", "16 slides": owner 14 Dec 2026)
@@ -769,7 +768,10 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
     return plainText(t, fps[at >= 0 ? at : d.slides.length - 1] ?? null, fpAt);
   };
   // (a question kept for the end is left out of "More questions" when the quick check asks the same, or an earlier one of them does: each question is asked once in the notes)
-  const asked: string[] = d.checks.map(([q]) => q), later: (readonly [NoteBlock, [string, string]])[] = [];
+  // (and a check the slide already asked, with its answer under it, is not asked again at the end: Tipping asked its antibiotic question on the slide, in the check and in the kept ones)
+  const inline = blocks.filter((b) => !laterOf(d, b)).flatMap((b) => b.asks.map(([q]) => q));
+  const checks = d.checks.filter(([q]) => !inline.some((a) => sameQuestion(a, q)));
+  const asked: string[] = [...inline, ...checks.map(([q]) => q)], later: (readonly [NoteBlock, [string, string]])[] = [];
   for (const b of blocks) {
     if (!laterOf(d, b)) continue;
     for (const x of b.asks) {
@@ -785,7 +787,7 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
   let figN = 0;
   const leadAt = blocks.findIndex((b) => b.background.map(forLearner).some(Boolean));
   // (the kicker only where the part changes; a figure's view (the view, its camera, lobule framing and lens) said once as a hero)
-  const views = new Set<string>(), held = { last: '' };
+  const views = new Set<string>(), held = { last: [] as string[] };
   let prevKick = '';
   const marks: BlockMarks[] = blocks.map((b, i) => {
     const svg = figureSvgOf(b, figures), sc = b.parts.at(-1)!.scene;
@@ -815,8 +817,8 @@ ${d.objectives.map((o, i) => `<li data-n="${i + 1}">${esc(plain(o))}</li>`).join
 ${blocks.map((b, i) => blockHTML(d, b, fps, fpAt, charts, figures, marks[i], lines)).join('\n')}
 ${later.length ? `<section class="check later"><p class="lbl">${LEARNER.laterKick}</p><h2>${LEARNER.later}</h2><ol>${
   later.map(([b, x], i) => `<li data-n="${i + 1}"><p class="from">Section ${numText(b)}</p>${askHTML(x)}</li>`).join('')}</ol></section>` : ''}
-${d.checks.length ? `<section class="check"><p class="lbl">${LEARNER.check}</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
-  d.checks.map(([q, a], i) => `<li data-n="${i + 1}"><p class="q">${esc(checkText(q, q))}</p><p class="a">${esc(checkText(a, q))}</p></li>`).join('')}</ol></section>` : ''}
+${checks.length ? `<section class="check"><p class="lbl">${LEARNER.check}</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
+  checks.map(([q, a], i) => `<li data-n="${i + 1}"><p class="q">${esc(checkText(q, q))}</p><p class="a">${esc(checkText(a, q))}</p></li>`).join('')}</ol></section>` : ''}
 <p class="foot">The values at each step were computed when these notes were made.${figures?.size ? ` ${FIGS_FOOT}` : ''}
 For education only; not for clinical decisions.</p>
 </section>

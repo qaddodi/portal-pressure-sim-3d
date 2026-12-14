@@ -18,8 +18,8 @@ for (const id of RW_IDS) decks.push(withOverlay((await loadSource(id)) as never)
 for (const id of HP_IDS) decks.push(withOverlay(await loadHpDeck(id)));
 const rows = decks.flatMap((d) => d.slides.map((s) => ({ key: `${d.id}/${s.id}`, s })));
 
-/** The trichrome teaching slides (30 Nov 2026). */
-const STAINED = ['lobule/stain', 'lobule/schisto-stain', 'lobule/cirr-stain', 'lobule/sos-stain', 'ncph/psvd-stain'];
+/** The trichrome teaching slides (30 Nov 2026), and the two lobule slides whose words are about collagen (14 Dec 2026: decks/lobule-stain.ts). */
+const STAINED = ['lobule/stain', 'lobule/schisto-stain', 'lobule/cirr-stain', 'lobule/sos-stain', 'ncph/psvd-stain', 'stiffness/fibrosis-lobule', 'masld/regress-lobule'];
 
 test('the stain is on exactly on the slides that name it, with the viewer\'s switch on or off', () => {
   assert.ok(rows.length > 400, `only ${rows.length} slides read`);

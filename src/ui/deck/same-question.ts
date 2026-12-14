@@ -15,5 +15,7 @@ export function contentWords(q: string): Set<string> {
 export function sameQuestion(a: string, b: string): boolean {
   const x = contentWords(a), y = contentWords(b), [small, large] = x.size <= y.size ? [x, y] : [y, x];
   if (small.size < 3 || large.size > small.size * 2) return false;
-  return [...small].every((w) => large.has(w));
+  if ([...small].every((w) => large.has(w))) return true;
+  // (a long question reworded: nine in ten of the shorter's words stand in the other, and the two are of one length, as Tipping's antibiotic question, asked on its slide and again in the check)
+  return small.size >= 9 && large.size <= small.size * 1.5 && [...small].filter((w) => large.has(w)).length >= small.size * 0.9;
 }
