@@ -7,8 +7,11 @@ import type { Palette } from '../../charts/palette.ts';
 import type { Rgba } from '../../charts/colour.ts';
 import { SampleFeed } from '../feed.ts';
 import { DopplerModel, dopModeOf, dopplerChartName } from './model.ts';
-import { PAD_L, PAD_R } from './copied/doppler-tables.copied.js';
+import { PAD_L, PAD_R, EI } from './copied/doppler-tables.copied.js';
+import { EDGES } from '../../../engine/hales/portal/topology.js';
+import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 import { samplesOf, type DopNote } from '../../charts/baked/notes.ts';
+import { canPicture, spectrumPicture, PRINT_DPR } from './print-gl.ts';
 
 /** The picture's height at the notes' chart width (the card's 1.6 to 1 box), and the room over the trace the card gives its words (2D --dop-ov: the strip). */
 const BOX_H = 200, TOP = 12;
@@ -41,16 +44,32 @@ export function onPaperFrame(f: Frame, pal: Palette): Frame {
   return { ...f, shapes };
 }
 
-/** The frame of a slide's Doppler at rest on its recording, w px wide. */
+/** The frame of a slide's Doppler at rest on its recording, w px wide. Where a picture can be made (a page with WebGL2) the spectrum is the app's own, drawn with its shader into the black monitor
+ *  (rounded, the app's look: a spectral Doppler is an image, and a textbook prints it as one) with the scale, the baseline and the marks over it as vector; otherwise the stand-in from shapes. */
+/** The figure's caption in a textbook's words: the mode, the vessel it samples and what the axes are; never a reading (the figure shows them, the slide's key line says them once). */
+export function dopplerCaption(n: DopNote, mode: string): string {
+  const vessel = String((EDGES as Record<number, { label?: string }>)[(EI as Record<string, number>)[n.probe]!]?.label ?? '').trim();
+  const what = mode === 'velocity' ? 'Colour Doppler' : mode === 'variance' ? 'Variance Doppler' : 'Spectral Doppler';
+  const of = vessel ? ` of the ${lcFirst(vessel)}` : '';
+  const colour = mode === 'velocity' ? ' Flow toward the probe is orange-red and away from it blue.' : '';
+  return `${what}${of}: velocity (cm/s) against time.${colour}`;
+}
+
 export function dopplerPaperFrame(n: DopNote, tool: Tool, w: number, pal: Palette): Frame {
   const m = new DopplerModel({ probe: n.probe, gate: n.gate, params: n.params });
-  m.gpu = false; m.dpr = 1;
-  m.configure(tool);
-  m.ovTop = TOP;
-  m.ingest({ clock: 'hemo', running: false, speed: 1, settling: false, morphing: false, parkSecs: 0, D: n.D, Q: n.Q, metrics: {} }, feedOf(n));
-  m.pickWindow(w - (PAD_L as number) - (PAD_R as number));
-  const f = m.frameFor(w, BOX_H, 0, dopplerChartName(m.mode), pal.has('doppler') ? pal.tok('doppler') : undefined);
-  return onPaperFrame(f, pal);
+  const make = (gpu: boolean): Frame => {
+    m.gpu = gpu; m.dpr = gpu ? PRINT_DPR : 1;
+    m.configure(tool);
+    m.ovTop = TOP;
+    m.ingest({ clock: 'hemo', running: false, speed: 1, settling: false, morphing: false, parkSecs: 0, D: n.D, Q: n.Q, metrics: {} }, feedOf(n));
+    m.pickWindow(w - (PAD_L as number) - (PAD_R as number));
+    return m.frameFor(w, BOX_H, 0, dopplerChartName(m.mode), pal.has('doppler') ? pal.tok('doppler') : undefined);
+  };
+  if (canPicture()) {
+    const f = make(true), href = m.spec ? spectrumPicture(m.spec, w, BOX_H) : null;
+    if (href) return { ...f, caption: dopplerCaption(n, m.mode), picture: { href, x: 0, y: 0, w, h: BOX_H, r: 12 } };
+  }
+  return { ...onPaperFrame(make(false), pal), caption: dopplerCaption(n, m.mode) };
 }
 
 export function DopplerPaper({ note, tool }: { note: DopNote; tool: Tool }) {

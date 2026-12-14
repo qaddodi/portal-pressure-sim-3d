@@ -457,7 +457,7 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
   // (the chart is a figure of the article too, numbered in the one sequence with the slide's figures, its number under it; a slide of many pictures keeps the number with its last
   // picture, so it never stands alone at the head of a column)
   // (a chart with no name of its own takes no number: a caption is never "Fig. 8." alone, notes critique 13 Dec, rec 5)
-  const name = chartName(svgs[0]!), cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b>${name}</p>` : '';
+  const name = captionOf(svgs[0]!) || chartName(svgs[0]!), cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b>${name}</p>` : '';
   // (a picture of one case among several, a ladder's six patients, carries the case's name over it, as the card names each cell: unnamed, the six read as one chart six times, the
   // owner's "Why is the 'where is the resistance' ladders not labeled?", 13 Dec evening)
   const one = (svg: string): string => {
@@ -468,6 +468,12 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
   const shown = svgs.map((svg) => one(svg.replace(/<text\b[^>]*><\/text>/g, '')));
   const body = many && cap ? `${shown.slice(0, -1).join('')}<div class="pic-last">${shown.at(-1)}${cap}</div>` : `${shown.join('')}${cap}`;
   return { html: `<figure class="pic${many ? ' many' : ''}">${body}</figure>`, many, named: !!name };
+}
+
+/** An instrument's caption as the picture carries it (data-caption: what is plotted against what, in a textbook's words), set after the figure's number. */
+function captionOf(svg: string): string {
+  const c = /^<svg [^>]*data-caption="([^"]*)"/.exec(svg)?.[1];
+  return c ? ` ${c.replace(/&quot;/g, '"').replace(/&amp;/g, '&')}` : '';
 }
 
 /** A chart's name for its caption, as a journal's caption opens: the head of the picture's own sentence (its aria-label, from the card's build: "Pressure from gut to heart"), when that head

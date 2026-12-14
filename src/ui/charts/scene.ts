@@ -82,6 +82,13 @@ export interface Frame {
   scrolls?: true;
   /** the chart's numbers are still being worked out: the frame is the box it will fill with one quiet line saying so (fit.ts waitingFrame); Chart.tsx marks its host `data-chart-waiting` */
   pending?: true;
+  /**
+   * on paper, a picture the chart's own shapes lie over (the Doppler's spectrum, drawn with the app's shader: ui/tests/doppler/print-gl.ts):
+   * a raster address and the box it fills, its corners rounded to `r`
+   */
+  /** on paper, the figure's caption as a textbook words it (the printed notes set it after "Fig. N"): what is plotted, never a reading */
+  caption?: string;
+  picture?: { href: string; x: number; y: number; w: number; h: number; r?: number };
 }
 
 /** The height a chart takes by its own aspect (a plot so many tenths of its width), under its card's fit (2D `.pz-curve { height: cv-h * var(--pz-fit) }`). A card's `zoom` lays the box out at width / fit,
