@@ -17,6 +17,7 @@ import { caseOf, type Deck } from '../../../decks/schema.ts';
 import type { LookChoice } from '../../../looks/looks.ts';
 import { MICRO_QUALITY, MICRO_RATIO, isMicroscope, type FigureAsk } from './blocks.ts';
 import { notesCamera } from '../camera-ask.ts';
+import { notesNames } from '../../../scene/labels/notes-names.ts';
 import { tagPanel } from './group.ts';
 import { walkOrder } from './timeline.ts';
 import { pressSlider, settingHere } from './slider-step.ts';
@@ -96,6 +97,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
     // the look the notes print in (Light), the flow marks off and the figure's own detail pinned: in memory only, and put back below
     s.setUnsaved({ look: 'light' as LookChoice, lookChosen: true, autoDetail: false });
     notesCamera.wholeRoute = true;
+    notesNames.on = true;
     if (marks.chevrons) { b.setUnsaved({ chevrons: false, keyChevrons: false }); sceneApi.setBlood({}); }
     clock.setDrawing(false);
     // (the talk read in and opened, the lobule made when a figure needs it; then its states and its charts, before the first figure)
@@ -181,6 +183,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
     }
   } finally {
     notesCamera.wholeRoute = false;
+    notesNames.on = false;
     setStaticLayout(false); setStaticApply(false); setCaptureStill(false); setCaptureSettle(false); unholdCss(); setModelBank(false);
     figureShot.release();
     useSettings.getState().setUnsaved(look);
