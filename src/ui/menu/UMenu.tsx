@@ -34,7 +34,7 @@ import { deckOf } from '../deck/deck-of.ts';
 import { openImport } from '../deck/dialogs.ts';
 import { W } from '../deck/words.ts';
 import { canPresenterView } from '../deck/presenter-link.ts';
-import { useScripts, newScript, addStep, removeScript, exportScript, shareScript, shareDeck, shareView, notes, primeNotes, present, presenterView } from '../talk/library.ts';
+import { useScripts, newScript, addStep, removeScript, exportScript, shareScript, shareDeck, shareView, notes, present, presenterView } from '../talk/library.ts';
 import { UI } from '../strings.generated.ts';
 import { presentTopics, patientGroups, LEVELS, slideCount, type DeckMeta } from './library.ts';
 import { loadPatient } from '../patients/index.ts';
@@ -70,8 +70,6 @@ const Btn = ({ icon, label, primary, ghost = true, title, onClick }: { icon?: st
 function DeckPv({ d, close }: { d: DeckMeta; close(): void }) {
   const n = slideCount(d.id), r = resumeFor(d.id, n);
   const go = (at?: number) => { close(); present(d.id, at); };
-  // (whether this talk's notes figures are kept on the device, read while the preview stands, so Print notes knows in its tap whether to open a tab: talk/library.ts notes)
-  useEffect(() => { primeNotes(d.id); }, [d.id]);
   return (
     <div className="um-pv-in pt um-pv-talk">
       <div className="um-pv-h">
@@ -96,7 +94,6 @@ function DeckPv({ d, close }: { d: DeckMeta; close(): void }) {
 
 function ScriptPv({ s, close }: { s: Script; close(): void }) {
   const deck = deckOf(s.id);
-  useEffect(() => { primeNotes(s.id); }, [s.id, deck]);
   return (
     <div className="um-pv-in pt um-pv-talk">
       <span className="um-pv-meta">{`${s.deck ? W.yourDeck : W.yourScript} · ${W.slides(deck ? deck.slides.length : 0)}`}</span>
