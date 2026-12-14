@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import type { Deck } from '../src/decks/schema.ts';
-import { isTimeline, restsOf, restWords, spanWords, RESTS } from '../src/ui/deck/figures/timeline.ts';
+import { isTimeline, restsOf, restWords, spanWords, walkOrder, RESTS } from '../src/ui/deck/figures/timeline.ts';
 import { LABEL_MAX, figKey } from '../src/ui/deck/figures/group.ts';
 import { figureAsks, showsFigure } from '../src/ui/deck/figures/blocks.ts';
 import { blocksOf } from '../src/ui/deck/notes-model.ts';
@@ -104,5 +104,16 @@ test('the snapshot plan has both rests of every timeline slide to take: the days
       const start = lapseStartOf(end);
       assert.ok(start && start.lapse === 'start' && start.id !== end.id, `${d.id}/${a.slide}: day 0 is its own picture`);
     }
+  }
+});
+
+test('the walk draws a timeline\'s day 0 after the days done of its slide, and every ask once', async () => {
+  for (const d of await all()) {
+    const asks = figureAsks(d), order = walkOrder(asks);
+    assert.deepEqual([...order].sort((a, b) => a - b), asks.map((_, i) => i), `${d.id}: every ask once`);
+    asks.forEach((a, i) => {
+      if (a.at.k !== 'rest' || a.at.rest !== 'start') return;
+      for (let k = 0; k < asks.length; k++) if (asks[k]!.of === a.of && k !== i) assert.ok(order.indexOf(k) < order.indexOf(i), `${d.id}/${a.of}: day 0 after ${asks[k]!.block}`);
+    });
   }
 });

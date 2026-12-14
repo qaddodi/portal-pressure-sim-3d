@@ -18,6 +18,7 @@ import type { LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
 import { notesCamera } from '../camera-ask.ts';
 import { tagPanel } from './group.ts';
+import { walkOrder } from './timeline.ts';
 import { pressSlider, settingHere } from './slider-step.ts';
 import { labelForm, labelOf } from './slider-stops.ts';
 import type { WalkHooks } from './run.ts';
@@ -106,7 +107,9 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
     //  figure was taken twice; 14 Dec headless run)
     const sized = figureShot.take(ratio, { keepSize: true, restore: false });
     if (sized) { sized.canvas.width = 0; sized.canvas.height = 0; }
-    for (let i = 0; i < asks.length && !on.stopped(); i++) {
+    // (a timeline's day 0 is drawn after the days done of its slide: timeline.ts walkOrder)
+    for (const i of walkOrder(asks)) {
+      if (on.stopped()) break;
       const a = asks[i]!, f0 = clock.nowReal();
       on.at(i);
       const slide = deck.slides.find((x) => x.id === a.slide);
