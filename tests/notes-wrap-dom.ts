@@ -42,6 +42,9 @@ export class El {
       // (`bodyOver`: what a browser lays beyond the estimate, px, for the test of a plate that comes out taller than its room was worked out to be)
       return Math.max(fh, this.children.filter((c) => !c.classList.contains('fig')).reduce((a, c) => a + c.height, 0)) + this.ownerDocument.bodyOver;
     }
+    // (a region's columns stand side by side and it grows to what the sheet leaves it (flex 1 1 auto, handout.ts) or to the height it is set to, as a browser lays it: never the sum
+    // of its columns, which made a region of two full columns read as twice its room, and the sheet's judge took a block set in the columns for half empty paper)
+    if (this.classList.contains('cols') && this.parentElement) return Math.max(this.clientHeight, ...this.children.map((c) => c.height));
     const own = this.tagName === 'p' && !this.children.length ? this.text.split(/(?<=[.?!])\s+/).filter(Boolean).length * SENTENCE_PX : this.h;
     return own + kids;
   }
