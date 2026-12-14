@@ -18,6 +18,7 @@ import { engine } from '../engine/boot.ts';
 import type { LensId } from './lenses/model.ts';
 import type { FigureView } from './scene.ts';
 import { isPortrait } from './sinusoid/index.ts';
+import { arteryCourses, type ArteryCourses } from './artery-shot.ts';
 /** Whether the sinusoid runs top to bottom: 2D's rule on the STAGE (sinusoid-view.js ensureGeo(W, H): W < H * 0.95), not on the room the cards leave (a card at the foot of a phone does not turn it sideways). */
 const stagePortrait = (): boolean => { const s = cel.rig.stageSize; return isPortrait(s.w, s.h); };
 import { shortSide } from './sinusoid/portrait.ts';
@@ -273,6 +274,8 @@ export const sceneApi = {
   anchor: (name: Parameters<CelScene['anchor']>[0], out?: Vector3): Vector3 => cel.anchor(name, out),
   /** Where a scene point lands on the canvas now (CSS px), for tags written in the clock's tags phase. */
   project: (p: Vector3, out?: { x: number; y: number }): { x: number; y: number } => cel.rig.project(p, out),
+  /** The arteries the figure draws now, as lines on the canvas (CSS px), for a picture's key (artery-shot.ts; the printed notes' figures, ui/deck/figures/in-app.ts). */
+  arteryCourses: (): ArteryCourses | null => arteryCourses(cel, () => new Vector3()),
   /** The scope ring on the varices: stands or not (it eases); its dashes close into a line while its lens is open. */
   setScopeRing: (on: boolean, open: boolean): void => cel.setScopeRing(on, open),
   /** The ring's place on the screen now (CSS px: centre and radius, the badge's, the bleed's patch), written into `out`; null while it is not drawn. For the tap and the lens, in the clock's tags phase. */

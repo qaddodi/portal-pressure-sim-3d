@@ -41,6 +41,20 @@ export function readPanel(svg: string): { label: string; lens: string | null } {
   return { label: unattr(/\sdata-panel="([^"]*)"/.exec(root)?.[1] ?? ''), lens: /\sdata-lens="([^"]*)"/.exec(root)?.[1] ?? null };
 }
 
+/** Which artery a figure's picture shows (scene/artery-shot.ts, read off the scene when the picture was drawn: in-app.ts drawFigure), on its root as `data-artery`; null for none. A printed
+ *  scale key names it (handout.ts figKeyHTML, the owner's 14 Dec 2026 pick "Keep red, name it"). */
+export type ArteryShown = 'artery' | 'arteriole';
+export function tagArtery(svg: string, kind: ArteryShown | null): string {
+  const root = rootOf(svg);
+  if (!root) return svg;
+  const r = root.replace(/\sdata-artery="[^"]*"/, '').replace(/>$/, kind ? ` data-artery="${kind}">` : '>');
+  return r + svg.slice(root.length);
+}
+export function readArtery(svg: string): ArteryShown | null {
+  const v = /\sdata-artery="([^"]*)"/.exec(rootOf(svg))?.[1];
+  return v === 'artery' || v === 'arteriole' ? v : null;
+}
+
 /** The block's figures in print order: its keys from the first on while each holds an SVG, at most FIG_MAX. A state that came out as the picture of another (a bare zero-size svg marked
  *  `data-same`, states.ts sameAs) is kept by the walk but never printed: the panels after it close up. */
 export function panelsOf(figures: ReadonlyMap<string, string> | undefined, of: string): string[] {

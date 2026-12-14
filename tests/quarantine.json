@@ -47,5 +47,11 @@
   "why": "Times out in the gate (over its per-file budget beside the other tests); alone it passes, 18 of 18, in 177 s on 14 Dec. Not touched by the notes figure-names change that met it (figures/svg.ts, names-dom.ts). A test over 30 s is a test to fix.",
   "since": "2026-12-14",
   "expires": "2026-12-21"
+ },
+ "tests/notes-table.test.ts": {
+  "owner": "Fix the printed lecture notes PDFs (thread)",
+  "why": "'most talks end on a table (19)' and 'Sites prints its table' fail at the integration branch tip f5cf35518 without the artery-key change (checked on its parent); the summary tables are that thread's work in flight.",
+  "since": "2026-12-14",
+  "expires": "2026-12-21"
  }
 }
