@@ -11,6 +11,7 @@ import { stepsOf as cohortStepsOf, hasCohort } from '../small/data.ts';
 import { seriesOf } from '../small/model.ts';
 import { extraSteps } from '../ladder/data.ts';
 import { rowsOf } from '../ladder/model.ts';
+import { menuKey, menuWorkOf } from '../menu/work.ts';
 import { patientKey, planeRows, type PatientSpec } from '../plane/data.ts';
 import { deckSig, engineKey, BAKE_VERSION } from './key.ts';
 import { WAVE_SECS, packTrace, waveVessel, type Trace } from '../../talk/table-wave.ts';
@@ -85,6 +86,13 @@ export async function bakeDeck(deck: CopiedDeck, eng: ReturnType<typeof nodeEngi
       const slide: SlideState | null = r?.fp ? { fp: r.fp as Any, params: r.params, base: r.base, snap: r.snap } : null;
       const w = await courseWork(tool, run(slide ?? { fp: {} }));
       if (w) b.curves[curveKey(tool, id)] = w;
+    }
+    if (tool.kind === 'menu' && r?.fp) {
+      // (the treatment menu's dots, one engine step a treatment from the slide's state: the notes have no engine to ask, so they print these)
+      const slide: SlideState = { fp: r.fp as Any, params: r.params, base: r.base, snap: r.snap };
+      const rows = Array.isArray(tool.rows) ? (tool.rows as string[]) : null;
+      const w = await menuWorkOf(rows, slide, run(slide));
+      if (w) b.curves[menuKey(id, rows)] = w;
     }
     if ((s as Any).visual === 'allpatients' && hasCohort(s)) {
       const made = cohortStepsOf(s, deck as Any);
