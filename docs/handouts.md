@@ -111,6 +111,12 @@ under it in words and colours (`handout.ts figKeyHTML`, the app's own `keyModel`
   (`paint-order: stroke`), leaders and rings as SVG lines and shapes; the figure is the only raster, a JPEG at 3x the box. Sharp at any zoom and found by a search in the PDF.
 - **Which blocks** (`figures/blocks.ts figureAsks`): a slide with a scene or a named shot, no summary table and no centred 2D panel, and only where the picture changes from the block
   before (view, camera, lens, names, patient, catheter, time-lapse, instrument). 424 of 525 blocks over the 43 talks, about 10 a talk, 20 at most (Ascites).
+- **Button states** (14 Dec 2026, his words: "Buttons slides should have all states depending on what button figures"; `figures/states.ts`, `figures/press-opt.ts`): a slide whose compare row (treatment, patient, lens,
+  the lobule's drawing) changes the figure is asked for as a group, one figure a button in the row's order, the slide's own button drawn as the slide ends and every other pressed. `snap-walk.ts` presses the button
+  with the audit's own press (`host-press.ts pressStep`, held as `api.again`), waits until the press has reached the slide and the model is paused again, draws, checks, and puts the controls back. Keys are the one
+  scheme of the figure threads: `<block>`, `<block>#2`, `#3`... Each figure carries `data-panel` (the button's words: what was chosen) and `data-lens`. A button whose figure came out exactly as another of its slide's is
+  kept as a bare `<svg data-same="<key>">` (counted as drawn so the talk is kept; a group leaves it out). Buttons that only move an instrument (`gate`, `tool`) and the scale pill (not on any slide) print nothing;
+  a question's options change no figure. About 69 groups, 89 pressed figures over the 43 talks. The old card-by-card walk (fallback) draws the own state only.
 - **Never a wrong picture:** a figure whose own state did not arrive, or that could not be drawn within 45 s, prints none; a frame that does not start prints the notes as before.
 - Not done yet from recs.md: names solved with no memory of the slide before (the frame keeps the solver's standing spots). Tests: `tests/notes-figures.test.ts` (every talk, the SVG, placement, key, bare plan, storage seal) and
   `tests/notes-figures-mounts.test.ts` (the sheet and the frame's messages, mounted).

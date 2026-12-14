@@ -35,6 +35,7 @@ import { AUTHOR } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
 import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
+import { ownFigure } from './figures/states.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
 import { SWATCH_WORDS, legendOf, namesOf } from './figures/legend.ts';
 import type { LensId } from '../../scene/lenses/model.ts';
@@ -554,7 +555,7 @@ const keyOf = (lens: string | null | undefined): ReturnType<typeof keyModel> => 
 
 /** The block's picture for the notes (deck/figures: drawn on this device when Print notes was pressed), or null for a block that has none. */
 const figureSvgOf = (b: NoteBlock, figures: ReadonlyMap<string, string> | undefined): string | null => {
-  const svg = figures?.get(b.parts[0]!.id);
+  const svg = figures ? ownFigure(figures, b.parts[0]!.id) : null;
   return svg && svg.startsWith('<svg') ? svg : null;
 };
 /** The block's figure with its legend under it: the figure's number, as a journal numbers its figures ("Fig. 3", owner 13 Dec 2026: "Make notes better magazine like"), a short title and one
