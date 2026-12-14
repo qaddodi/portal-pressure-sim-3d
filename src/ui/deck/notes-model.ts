@@ -111,7 +111,9 @@ export function notesOf(d: Deck, sayOf: (deck: string, slide: string) => string 
     const first = b.parts[0]!, n = b.at + 1;
     // (a slide cut into cards carries one note and one question: the first card's, printed once; a later card's own, if it ever has one, follows it)
     const notes = [...new Set(b.parts.map((s) => s.notes).filter(Boolean))];
-    const asks = b.parts.map((s) => s.ask).filter((a): a is [string, string] => !!a && !!a[0]).filter((a, i, all) => all.findIndex((x) => x[0] === a[0]) === i);
+    // (a question and its answer read the model like the slide's words: "His LSM is {lsm}" prints the slide's number, never a brace and never a number typed apart from the figure, H1)
+    const asks = b.parts.map((s) => s.ask).filter((a): a is [string, string] => !!a && !!a[0]).filter((a, i, all) => all.findIndex((x) => x[0] === a[0]) === i)
+      .map(([q, a]): [string, string] => [text(q, b.at), a ? text(a, b.at) : a]);
     const background: string[] = [], sources: string[] = [];
     for (const t of notes) {
       const r = splitSources(text(t, b.at));

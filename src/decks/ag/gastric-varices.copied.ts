@@ -357,14 +357,14 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    "key": [
     "gv"
    ],
-   "vignette": "A 36-year-old man with a pancreatic pseudocyst after gallstone pancreatitis bleeds from a fundal varix. His liver stiffness (LSM) is 5 kPa, and CT shows splenic vein thrombosis and splenomegaly.",
+   "vignette": "A 36-year-old man with a pancreatic pseudocyst after gallstone pancreatitis bleeds from a fundal varix. His liver stiffness (LSM) is {lsm}, and CT shows splenic vein thrombosis and splenomegaly.",
    "kicker": "Splenic vein thrombosis",
    "site": "pre",
    "title": "Fundal varices, a normal liver: what is the cause?",
    "line": "With the [splenic vein](sv) thrombosed, outflow from the spleen is diverted through the short gastric veins into fundal varices of {gv}; the portal vein pressure remains {pv}.",
    "notes": "Source: AASLD 40, 47. Pancreatitis, a pseudocyst or a pancreatic tumor can cause splenic vein thrombosis. Only the splenic side of the portal system is hypertensive, so this is called left-sided or sinistral portal hypertension: fundal varices with a normal liver and often no esophageal varices. AASLD advises looking for splenic vein thrombosis whenever gastric varices are found. Doppler of the splenic vein at the thrombus shows no flow, and spleen stiffness is high because splenic venous outflow is obstructed. The pancreatic cause is treated as well.",
    "ask": [
-    "Fundal varices with an LSM of 5 kPa. What is the likely cause?",
+    "Fundal varices with an LSM of {lsm}. What is the likely cause?",
     "Splenic vein thrombosis (left-sided portal hypertension)."
    ]
   },

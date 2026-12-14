@@ -52,7 +52,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A man with CSPH who has never decompensated",
    "cite": "Baveno VIII 3.15",
-   "vignette": "A 47-year-old man with alcohol-associated cirrhosis has about eight drinks a day. He has never had ascites or variceal bleeding, and his platelets are 88K.",
+   "vignette": "A 47-year-old man with alcohol-associated cirrhosis has about eight drinks a day. He has never had ascites or variceal bleeding, and his platelets are {plt}.",
    "line": "The HVPG is {hvpg} ({fact:csph.hvpg}): CSPH, with no ascites or variceal bleeding. Baveno VIII advises carvedilol, and he starts it now; the injury goes on.",
    "notes": "Source: Baveno VIII 3.15. Clinically significant portal hypertension identifies the patients at risk of decompensation. The nonselective beta-blocker (NSBB) is given to prevent decompensation, and Baveno VIII also advises treating the cause. He is treated as he would be: carvedilol from this visit, and he keeps drinking, so the injury continues.",
    "ask": [

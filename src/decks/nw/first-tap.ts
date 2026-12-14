@@ -74,7 +74,7 @@ const SLIDES: CopiedSlide[] = [
     tiles: ['saag', 'tp'],
     key: ['tp'],
     interact: {
-      prompt: 'Fluid 1 is his. Serum albumin 2.5 g/dL, ascitic albumin 0.5 g/dL, total protein 1.0 g/dL, neutrophils 40/mm³. Where does it fall on the map?',
+      prompt: 'Fluid 1 is his. Serum albumin {salb}, ascitic albumin {aalb}, total protein {tp}, neutrophils 40/mm³. Where does it fall on the map?',
       commit: {
         kind: 'choose',
         options: [
@@ -110,7 +110,7 @@ const SLIDES: CopiedSlide[] = [
     tiles: ['saag', 'tp'],
     key: ['tp'],
     interact: {
-      prompt: 'Fluid 2, from another patient. Serum albumin 4.0 g/dL, ascitic albumin 2.6 g/dL, total protein 4.3 g/dL, neutrophils 60/mm³. Where does it fall on the map?',
+      prompt: 'Fluid 2, from another patient. Serum albumin {salb}, ascitic albumin {aalb}, total protein {tp}, neutrophils 60/mm³. Where does it fall on the map?',
       commit: {
         kind: 'choose',
         options: [
@@ -146,7 +146,7 @@ const SLIDES: CopiedSlide[] = [
     tiles: ['saag', 'tp'],
     key: ['tp'],
     interact: {
-      prompt: 'Fluid 3. Serum albumin 4.0 g/dL, ascitic albumin 2.5 g/dL, total protein 4.2 g/dL: the same corner as fluid 2. This time the JVP is normal '
+      prompt: 'Fluid 3. Serum albumin {salb}, ascitic albumin {aalb}, total protein {tp}: the same corner as fluid 2. This time the JVP is normal '
         + 'and so is the echocardiogram. Where do you look?',
       commit: {
         kind: 'choose',
@@ -256,8 +256,8 @@ const SLIDES: CopiedSlide[] = [
     data: 'tiles',
     tiles: ['saag', 'tp'],
     interact: {
-      prompt: 'Fluid 6. The man of fluid 1, 6 months later, admitted confused with a temperature of 38.3 °C. Serum albumin 2.5 g/dL, ascitic albumin 0.5 '
-        + 'g/dL, total protein 1.0 g/dL: the same corner as before. Neutrophils 1,100/mm³. What does the map tell you about the fever?',
+      prompt: 'Fluid 6. The man of fluid 1, 6 months later, admitted confused with a temperature of 38.3 °C. Serum albumin {salb}, ascitic albumin {aalb}, '
+        + 'total protein {tp}: the same corner as before. Neutrophils 1,100/mm³. What does the map tell you about the fever?',
       commit: {
         kind: 'choose',
         options: [

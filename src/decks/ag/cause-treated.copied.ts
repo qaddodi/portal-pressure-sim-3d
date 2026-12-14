@@ -277,7 +277,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "line": "His HVPG, measured off carvedilol, is {hvpg} ({fact:hvpg.lt-10-mmhg|pill}): CSPH has resolved, though the HVPG is not normal, so carvedilol may be stopped. HCC surveillance continues.",
    "notes": "Source: Baveno VIII 3.14b, 7.15 to 7.19. After etiologic treatment CSPH can persist and should be reassessed (3.14b). Statements 7.15 to 7.19, on confirming that CSPH has resolved and stopping carvedilol (7.18, weak), are written for recompensated patients. He never decompensated, and Baveno VIII gives no non-invasive rule after cure in that case: its stiffness cut-offs (7.19) do not apply to him, and the older post-cure rule, an LSM cut-off with platelets, is not Baveno VIII's. So the HVPG measured off carvedilol decides, and the chart is read on its HVPG branch alone. Varices and collaterals may persist after CSPH has resolved, so they are no reason to keep the drug (7.17). The model shows him off carvedilol throughout.",
    "ask": [
-    "His LSM is 12 kPa and his SSM 30 kPa. Can carvedilol be stopped?",
+    "His LSM is {lsm} and his SSM {ssm}. Can carvedilol be stopped?",
     "Stiffness cannot decide it: he never decompensated, and Baveno VIII gives no non-invasive rule after cure in that case (its LSM and SSM cut-offs, 7.19, are for recompensated patients). " +
      "Measure the HVPG off carvedilol; {fact:hvpg.lt-10-mmhg} shows CSPH has resolved."
    ]

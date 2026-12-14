@@ -420,7 +420,7 @@ export function lectureOf(inp: LectureInput, clockMs: () => number): LectureOut 
     md.push('');
     if (inp.notes) {
       md.push(`### Speaker notes`, '', plainText(s.notes, fp, slideFp), '');
-      if (s.ask) md.push(`Question for the room: **${s.ask[0]}** Answer: ${s.ask[1]}`, '');
+      if (s.ask) md.push(`Question for the room: **${cardWords(s.ask[0], fp, slideFp)}** Answer: ${cardWords(s.ask[1], fp, slideFp)}`, '');
     }
   });
   if (!only) {

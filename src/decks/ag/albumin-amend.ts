@@ -21,7 +21,8 @@ const L = LVP_ML / 1000, dose = lvpAlbuminText(L)!;
 /** What each amendment says, kept apart so the test can read them. */
 export const AMEND = {
   ramp: { slide: 'ind', key: 'albumin', to: CASE_ALBUMIN },
-  vignette: { slide: 'ind', from: 'his serum albumin is 2.4 g/dL.', to: `his serum albumin is ${CASE_ALBUMIN} g/dL.` },
+  // (the case reads the model's albumin at the end of the ramp, {salb}: the same CASE_ALBUMIN, never a second typed copy of it; words read the model, H1)
+  vignette: { slide: 'ind', from: 'his serum albumin is 2.4 g/dL.', to: 'his serum albumin is {salb}.' },
   tap: { slide: 'tap', mL: LVP_ML },
   /** The next-day buttons: the belly is the same in both arms (the sodium the kidney keeps sets its pace, not the albumin), so each line says it with the tile's own volume;
    *  what the arms differ in is the kidney's answer (urine sodium, renin). Albumin given with a tap prevents post-paracentesis circulatory dysfunction (Gines 1988, PMID 3360270;
