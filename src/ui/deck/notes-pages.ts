@@ -1162,23 +1162,33 @@ function wordsEdge(body: HTMLElement): { top: number; h: number; w: number; r: b
   });
 }
 /** The words of the sheet a figure prints on, without any figure's own names: a name they mention is never left off the figure (figures/names-dom.ts unfit). */
-function pageWords(fig: Element): string {
-  const sheet = fig.closest('.sheet');
-  let said = sheet?.textContent ?? '';
-  for (const svg of sheet ? Array.from(sheet.querySelectorAll('svg')) : []) { const t = svg.textContent ?? ''; if (t) said = said.replace(t, ' '); }
+function pageWords(fig: Element, seen: Map<Element, string>): string {
+  let sheet: Element | null = fig;
+  while (sheet && !hasCls(sheet, 'sheet')) sheet = sheet.parentElement;
+  if (!sheet) return '';
+  const had = seen.get(sheet);
+  if (had != null) return had;
+  let said = sheet.textContent ?? '';
+  const strip = (e: Element): void => {
+    if (e.tagName.toLowerCase() !== 'svg') { elKids(e).forEach(strip); return; }
+    const t = e.textContent ?? '';
+    if (t) said = said.replace(t, ' ');
+  };
+  strip(sheet);
+  seen.set(sheet, said);
   return said;
 }
 /** Every figure's names grown toward a print size now that its printed width is known (grow.ts; the outside reviews, 13 Dec: names printed at 2.5 to 3.9 pt). Beside a plate's words a name
  *  never reaches past where the words start: the figure's right on a plate at the left, its left on one at the right. */
-function growAll(root: HTMLElement): void {
+function growAll(root: HTMLElement, seen = new Map<Element, string>()): void {
   for (const k of elKids(root)) {
-    if (!hasCls(k, 'fig-pic')) { growAll(k); continue; }
+    if (!hasCls(k, 'fig-pic')) { growAll(k, seen); continue; }
     const svg = elKids(k)[0], figMm = pxMm(readMetric(k, 'clientWidth'));
     const body = k.parentElement?.parentElement, edge = body && hasCls(body, 'plate-body') ? wordsEdge(body) : [];
     const beside = (y0: number, y1: number): { w: number; r: boolean }[] => edge.filter((e) => e.top < y1 && e.top + e.h > y0);
     if (svg) {
       layNames(svg, figMm, (y0, y1) => Math.min(figMm, ...beside(y0, y1).filter((e) => !e.r).map((e) => e.w)),
-        (y0, y1) => Math.max(0, ...beside(y0, y1).filter((e) => e.r).map((e) => figMm - e.w)), pageWords(k));
+        (y0, y1) => Math.max(0, ...beside(y0, y1).filter((e) => e.r).map((e) => figMm - e.w)), pageWords(k, seen));
     }
   }
 }
