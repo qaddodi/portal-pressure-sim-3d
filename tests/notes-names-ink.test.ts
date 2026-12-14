@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GROW_MAX, REACH, edgeColumns, fadeInset, inkCost, linkLeaders, placeNames, stackOf, stackedAt, widenRows, type Ink, type NameBox, type Rect } from '../src/ui/deck/figures/grow.ts';
-import { columnNames, dropRepeats, layNames, orphan, trimHealthy } from '../src/ui/deck/figures/names-dom.ts';
+import { columnNames, dropRepeats, evenNames, layNames, orphan } from '../src/ui/deck/figures/names-dom.ts';
 import { FEATHER, GRID_W, SEAM, inkAttr, inkGrid } from '../src/ui/deck/figures/wrap.ts';
 
 const PIC = { w: 818, h: 792 }, UNIT = 70 / 818;   // a figure printed 70 mm wide: 13.6-unit names print near 3.3 pt and grow
@@ -209,16 +209,15 @@ test('a name with no clear ground within reach goes further, up to FAR_REACH tim
   assert.equal(h!.from, undefined, 'a short slide keeps no leader');
 });
 
-test('a reading\'s "above healthy" tail is left off the printed name; a name without a number before it keeps its words', () => {
+test('a reading keeps the words that say its quantity: "above healthy" stays on the printed name (the owner\'s rule: every label says its own quantity)', () => {
   const d = new D();
   const word = (x: number, t: string): E => { const e = el(d, 'text', { x, y: 20, 'font-size': 13.6 }); e.textContent = t; return e; };
-  const g = el(d, 'g', { 'data-name': '10 10 350 28.6 13.6' }, word(10, 'Central'), word(60, 'vein'), word(100, '2.7'), word(140, 'mmHg'), word(200, 'above'), word(250, 'healthy'));
-  trimHealthy(asEl(g));
-  assert.deepEqual(g.children.map((t) => t.textContent), ['Central', 'vein', '2.7', 'mmHg']);
-  assert.ok(Number(g.getAttribute('data-name')!.split(' ')[2]) < 200, 'its box ends where the tail began');
-  const h = el(d, 'g', { 'data-name': '10 10 150 17 13.6' }, word(10, 'Above'), word(60, 'healthy'));
-  trimHealthy(asEl(h));
-  assert.equal(h.children.length, 2, 'no number before it: left as it is');
+  const g = el(d, 'g', { 'data-name': '10 10 350 28.6 13.6' }, word(10, 'Right'), word(60, 'atrium'), word(100, '14.6'), word(140, 'mmHg'), word(200, 'above'), word(250, 'healthy'));
+  const svg = el(d, 'svg', { viewBox: '0 0 818 792' }, g);
+  evenNames(asEl(svg));
+  const said = g.children.map((t) => t.textContent);
+  assert.ok(said.includes('above') && said.includes('healthy'), 'the quantity is still said');
+  assert.ok(Number(g.getAttribute('data-name')!.split(' ')[2]) >= 300, 'and the box still holds it');
 });
 
 test('a label with only the tail of a reading ("mmHg above healthy") names nothing and is an orphan; a real name is not', () => {
