@@ -95,13 +95,14 @@ export function pullBack(host: HTMLElement): void {
     if (over(prev)) continue;
     // (set as it was found to fit: fitEnd leaves it)
     prev.setAttribute('data-tight', '');
-    last.remove();
+    // (in the hidden copy the sheets are laid in: nothing on screen goes)
+    host.replaceChildren(...sheets.slice(0, -1));
     return;
   }
   prev.style.removeProperty('--e');
   prev.style.removeProperty('--g');
   region.style.cssText = was;
-  note.remove();
+  note.replaceWith();
   for (const [m, parent, next] of [...home].reverse()) parent.insertBefore(m, next);
 }
 
