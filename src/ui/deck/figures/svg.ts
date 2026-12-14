@@ -64,7 +64,8 @@ export interface FigureIn {
   /** words for a screen reader: what the figure shows */
   label: string;
   /** the wrap design (wrap.ts): the figure's own alpha as a small PNG (data URL, white with the alpha in its alpha channel) that melts the picture's edge into the paper, with no box, and the
-   *  outline the notes' lines follow; `id` is unique among the figures of one page (a mask is found by its id in the whole document) */
+   *  outline the notes' lines follow; `id` is unique among the figures of one page (a mask is found by its id in the whole document).
+   *  `mask` is '' when the cut is already baked into the picture's pixels (in-app.ts paperPicture): the picture then wears none. */
   wrap?: { id: string; mask: string; rows: readonly number[]; left?: readonly number[]; plate?: boolean };
   /** what is wrong with the figure as it prints (wrap.ts groundFaults), kept on it as `data-faults` so a proof run can list every figure that bleeds or prints black */
   faults?: readonly string[];
@@ -123,13 +124,13 @@ export function figureSvg(f: FigureIn): string {
   const plate = !!f.wrap?.plate;
   if (f.wrap && plate) {
     defs.push(`<clipPath id="${wid}"><rect x="0" y="0" width="${w}" height="${h}" rx="${n(PLATE_R * Math.min(f.stage.w, f.stage.h))}"/></clipPath>`);
-  } else if (f.wrap) {
+  } else if (f.wrap?.mask) {
     defs.push(`<mask id="${wid}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" style="mask-type: alpha">`
       + `<image href="${esc(f.wrap.mask)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none"/></mask>`);
   }
   const wrapAt = (f.wrap ? ` data-wrap="${wrapAttr(f.wrap.rows)}"${f.wrap.left ? ` data-wrap-l="${wrapAttr(f.wrap.left)}"` : ''}${plate ? ' data-plate=""' : ''}` : '')
     + (f.faults?.length ? ` data-faults="${esc(f.faults.join('; '))}"` : '') + (f.ink ? ` data-ink="${esc(f.ink)}"` : '');
-  const wears = !f.wrap ? '' : plate ? ` clip-path="url(#${wid})"` : ` mask="url(#${wid})"`;
+  const wears = !f.wrap || (!plate && !f.wrap.mask) ? '' : plate ? ` clip-path="url(#${wid})"` : ` mask="url(#${wid})"`;
   const picture = `<image href="${esc(f.picture)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none"${wears}/>`;
   const g = f.setting;
   const reads = g?.reading ? ` data-reading="${esc(g.reading.name)}" data-reading-value="${esc(g.reading.value)}"` : '';

@@ -65,6 +65,14 @@ export function fitEnd(host: HTMLElement): void {
   }
 }
 
+/** The readings a slide prints, each left out when the slide before printed it too with the same number (the model has not moved between two slides: Budd–Chiari printed
+ *  "Portal vein pressure 24.0" under three slides in a row); `held` carries the last slide's readings from block to block, in the order the blocks print. */
+export const freshReadout = <T extends { key: string; value: string; unit: string }>(held: { last: string[] }, rows: readonly T[]): T[] => {
+  const id = (r: T): string => `${r.key}|${r.value}|${r.unit}`, before = new Set(held.last);
+  held.last = rows.map(id);
+  return rows.filter((r) => !before.has(id(r)));
+};
+
 /** Everything the notes finish once their sheets stand. */
 export function finishSheets(host: HTMLElement): void {
   numberOutline(host);

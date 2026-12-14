@@ -168,6 +168,9 @@ export interface Laid extends Grow {
   cost?: number;
 }
 
+/** A name on a plate (tissue to its frame, clipped whole) stands this share of the plate's width inside the frame, as a textbook's label stands off the edge of its box. */
+export const PLATE_AIR = 0.012;
+
 /** The fade at a picture's own edge, units, that a name stays out of (wrap.ts paperAlpha: SEAM cells of paper, then FEATHER of its shorter side). */
 export const fadeInset = (pic: { w: number; h: number }, seamCells: number, gridW: number, feather: number): number =>
   (seamCells * pic.w) / gridW + Math.max((2 * pic.w) / gridW, feather * Math.min(pic.w, pic.h));

@@ -30,7 +30,9 @@ export function howOf(list: readonly { lens?: unknown; preset?: unknown; slide?:
   if (o.preset || o.slide || (o.own && (!o.params || list.some((p) => p.preset || p.slide)))) return 'state';
   return 'params';
 }
-export interface WhatIf { label: string; paths: string[]; min: number; max: number; step: number; ends?: [string, string]; unit?: string; tool?: string }
+export interface WhatIf { label: string; paths: string[]; min: number; max: number; step: number; ends?: [string, string]; unit?: string; tool?: string;
+  /** the days a value is lived before it is read, for a slider whose readings build over days (the ascites): decks/slider-days.ts */
+  days?: number }
 /** A slider that moves the MODEL (its paths are parameters); one that sets an instrument's option (`tool`) moves no reading the slide prints. */
 export const movesReadings = (w: WhatIf | undefined): boolean => !!w && !w.tool;
 /** The values a what-if slider is worked out at ahead of the drag (controls-run.ts warmControls): both ends and the points between, on the slider's step,
@@ -109,6 +111,7 @@ function whatIfOf(s: CopiedSlide): WhatIf | undefined {
     ...(typeof w.tool === 'string' ? { tool: w.tool } : {}),
     ...(Array.isArray(w.ends) ? { ends: [String(w.ends[0]), String(w.ends[1])] as [string, string] } : {}),
     ...(typeof w.unit === 'string' ? { unit: w.unit } : {}),
+    ...(typeof w.days === 'number' && w.days > 0 ? { days: w.days } : {}),
   };
 }
 

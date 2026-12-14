@@ -159,6 +159,17 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   ['elevated in heart failure and constrictive pericarditis.', 'elevated in heart failure and, rarely, constrictive pericarditis.'],
   ['Constrictive pericarditis follows tuberculosis,', 'Constrictive pericarditis is rare. It follows tuberculosis,'],
   ['so the highlighted path ends at the TIPS.', 'so the path ends at the TIPS.'],
+  // A textbook prints no number made by an exaggerated transfusion: the point is said in plain words (critic round 6)
+  [
+    'Eight units of red cells overshoot her starting volume and raise the portal pressure to {pv}, above the prebleed {pv@full}.',
+    'Blood given beyond what she has lost overshoots her starting volume and raises the portal pressure above its prebleed level of {pv@full}.',
+  ],
+  ['This deliberately exaggerated, rapid transfusion makes the overshoot plain.', ''],
+  [
+    'Eight units is a deliberately exaggerated, rapid transfusion, and the blood volume ends above baseline. The heart rate settles below baseline, a sign of volume overload. '
+      + 'In patients the overshoot is smaller and builds over hours.',
+    'Blood given beyond the loss leaves the blood volume above baseline and the heart rate below it, a sign of volume overload; the overshoot builds over hours.',
+  ],
 ];
 
 /** The captions that say where the engine parts from patients ("Model limit: ..."): a slide carries one as a line of its caveat (decks/overlay/limits.ts). The notes state the medicine, so the

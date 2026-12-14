@@ -15,7 +15,7 @@ export function sliderStep(deck: Deck, i: number, x: number): (r: Req) => Promis
   return async (r) => {
     if (!w) return;
     const [{ setWhatIfSettled }, { afterPress }] = await Promise.all([import('../../talk/controls-run.ts'), import('../../../debug/snapshot/host-press.ts')]);
-    await setWhatIfSettled(deck, i, w.paths, x);
+    await setWhatIfSettled(deck, i, w.paths, x, w.days ?? 0);
     await afterPress(r);
   };
 }

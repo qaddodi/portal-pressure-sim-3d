@@ -16,6 +16,8 @@ export const WHERE_SLIDES: Slide[] = [
     preset: "schisto",
     cam: "lobule",
     layers: ["lymph"],
+    // the three readings down the path of the blood, the central vein's among them: it is what separates Budd–Chiari from cirrhosis
+    reads: ["triad", "sin", "cv"],
     compare: [
       {
         label: "Portal vein thrombosis",

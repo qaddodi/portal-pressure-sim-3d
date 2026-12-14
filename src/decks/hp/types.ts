@@ -44,6 +44,7 @@ export interface CopiedSlide {
   cath?: string | null;
   mark?: Table | Table[] | null;
   callout?: Json;
+  reads?: string[] | null;
   scales?: Json;
   wash?: boolean | null;
   procedure?: string | Table | null;

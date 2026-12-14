@@ -1,7 +1,7 @@
 // The figures' names laid on paper, on the printed SVG itself (owner's rules, 13 Dec 2026, for every figure of every talk and custom deck): crowded edge names in a column beside the drawing,
 // before the notes are laid out (the column widens the figure, and the words wrap its new outline); then, once each figure's printed width is known, every name grown toward 8 pt, slid off
 // the vessel strokes and kept out of the faded edge, its leader redrawn to where it now stands. The numbers are all grow.ts (pure, tested in node); this file only reads and writes the SVG.
-import { GROW_MAX, PRINT_GUESSES_MM, aboutTransform, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
+import { GROW_MAX, PLATE_AIR, PRINT_GUESSES_MM, aboutTransform, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
   type Link, type NameBox, type NameIn, type NameText, type Pt, type Stack } from './grow.ts';
 import { FEATHER, GRID_W, SEAM, parseInkAttr, parseWrapAttr, wrapAttr } from './wrap.ts';
 
@@ -88,7 +88,7 @@ export function columnNames(svg: Element): void {
   const links = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w);
   // (the names no clear ground holds, judged at the size the figure is guessed to print, may join a column the figure has, a leader to where each stood)
   const faded = svg.getAttribute('data-plate') == null && svg.getAttribute('data-wrap') != null;
-  const where = { ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : 0 };
+  const where = { ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : svg.getAttribute('data-plate') != null ? PLATE_AIR * pic.w : 0 };
   // (judged at the largest and at a smaller size the figure may print at: a smaller print gives the names less ground)
   const stray = [...new Set(PRINT_GUESSES_MM.flatMap((mm) => strayNames(names, pic, mm / pic.w, where)))].sort((a, b) => a - b);
   const strays = stray.map((i): Link => links.find((l) => l.name === i) ?? { name: i, dot: { x: names[i]!.box.x + names[i]!.box.w / 2, y: names[i]!.box.y + names[i]!.box.h / 2 }, lead: -1, at: 0 });
@@ -177,8 +177,50 @@ export function evenNames(svg: Element): void {
   }
 }
 
+/** A name's words with no reading (a structure, "Arteriole"), lower case, or null where it carries a number. Each text is drawn twice (halo, then fill). */
+function wordsOnly(g: Element): string | null {
+  const texts = kids(g).filter((t) => tag(t) === 'text').map((t) => (t.textContent ?? '').trim()).filter(Boolean);
+  if (!texts.length || texts.some((w) => /\d/.test(w))) return null;
+  const half = texts.length / 2, drawnTwice = Number.isInteger(half) && texts.slice(0, half).join(' ') === texts.slice(half).join(' ');
+  return (drawnTwice ? texts.slice(0, half) : texts).join(' ').toLowerCase();
+}
+
+/**
+ * The panels of a figure group name a structure once (owner's rule: no repeated words): a name with no reading that the first panel already carries is left off the panels after it, with its
+ * dot and its leader. Their readings stay: "Sinusoids 9.4" is a different number in each panel. Leaves the later panels room for the names that differ.
+ */
+export function dropRepeats(svgs: readonly Element[]): void {
+  const first = svgs[0];
+  if (!first || svgs.length < 2) return;
+  const seen = new Set(nameEls(first).map(wordsOnly).filter((w): w is string => !!w));
+  for (const svg of svgs.slice(1)) {
+    const gs = nameEls(svg), vb = viewBoxOf(svg);
+    const repeats = gs.filter((g) => { const w = wordsOnly(g); return !!w && seen.has(w); });
+    if (!repeats.length || !vb) continue;
+    const boxes = gs.map((g) => parseName(g.getAttribute('data-name')));
+    if (boxes.some((b) => !b)) continue;
+    const { dots, leads } = marksOf(svg);
+    const links = linkLeaders(boxes as NameBox[], dots, leads.map((l) => l.ends), vb.w);
+    const gone = new Set<Element>(repeats);
+    for (const g of repeats) {
+      const link = links.find((l) => l.name === gs.indexOf(g));
+      if (!link) continue;
+      gone.add(leads[link.lead]!.el);
+      // (the dot at the vessel's end of that leader: the small rounded box the app drew on it)
+      for (const e of kids(svg)) {
+        if (tag(e) !== 'rect') continue;
+        const w = num(e, 'width'), h = num(e, 'height');
+        if (Math.abs(w - h) < 0.3 && w >= 4 && w <= 8 && Math.hypot(num(e, 'x') + w / 2 - link.dot.x, num(e, 'y') + h / 2 - link.dot.y) < 0.5) gone.add(e);
+      }
+    }
+    svg.replaceChildren(...kids(svg).filter((e) => !gone.has(e)));
+  }
+}
+
 /** Every figure under `root` (each `.fig-pic`'s svg) through evenNames, then columnNames. */
 export function columnAll(root: Element): void {
+  const panels = kids(root).filter((k) => hasCls(k, 'fig-pic') && hasCls(k, 'gp')).map((k) => kids(k)[0]).filter((e): e is Element => !!e && tag(e) === 'svg');
+  dropRepeats(panels);
   for (const k of kids(root)) {
     if (!hasCls(k, 'fig-pic')) { columnAll(k); continue; }
     const svg = kids(k)[0];
@@ -213,7 +255,7 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
   const { laid } = placeFit(names, pic, unit, {
     ...(rightMm ? { right: (y0: number, y1: number) => toX(rightMm(mm(y0), mm(y1))) } : {}),
     ...(leftMm ? { left: (y0: number, y1: number) => toX(leftMm(mm(y0), mm(y1))) } : {}),
-    ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : 0,
+    ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : svg.getAttribute('data-plate') != null ? PLATE_AIR * pic.w : 0,
   });
   const swap = new Map<Element, Element>(), added: Element[] = [];
   laid.forEach((gr, i) => {

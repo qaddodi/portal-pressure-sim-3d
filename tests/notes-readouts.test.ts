@@ -83,6 +83,7 @@ test('every readout of every talk is one aligned row, named in plain words, with
       if (/\d(mmHg|kPa|L\/min|g\/dL|cm\/s|mm|cm)\b/.test(st.replace(/<[^>]+>/g, ''))) bad.push(`${id}: a unit run into its number: ${text.trim()}`);
     }
   }
-  assert.ok(rows > 250, `${rows} readouts printed across the talks`);
+  // (a floor that says the walk found the readouts: a reading the slide before printed with the same number is left out, notes-end.ts freshReadout, so 235 print, not 250)
+  assert.ok(rows > 200, `${rows} readouts printed across the talks`);
   assert.deepEqual(bad, []);
 });

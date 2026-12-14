@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PATHS, WORST, pathLayout, paperWidthOf, isCardKind } from '../src/ui/charts/path/model.ts';
-import { pathFrame } from '../src/ui/charts/path/frame.ts';
+import { pathFrame, PAPER_FLOW_W } from '../src/ui/charts/path/frame.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { chartType } from '../src/ui/charts/type.ts';
 // (notes-charts.ts PRINT_CHART_W; that module loads the cards, which plain node cannot)
@@ -18,15 +18,17 @@ test('every algorithm prints its whole chart, never the small map, its smallest 
   const ctx = { w: PRINT_CHART_W, pal: paletteOf('light'), type: chartType('desktop'), look: 'light', fit: 1, still: true } as never;
   for (const of of Object.keys(PATHS)) {
     const patient = (WORST as Record<string, unknown>)[of];
-    const W = Math.max(PRINT_CHART_W, paperWidthOf(of));
+    const W = Math.max(PAPER_FLOW_W, paperWidthOf(of));
     const L = pathLayout(of, patient, W, { whole: true });
     assert.equal(L.compact, false, `${of}: whole on paper`);
     if (!isCardKind((PATHS as Record<string, { kind?: string }>)[of]!.kind)) assert.ok(L.tree, `${of}: the branching tree`);
     const f = pathFrame({ of, patient, opts: { paper: true } }, ctx);
-    assert.equal(Math.round(f.w), PRINT_CHART_W, `${of}: drawn at the print width`);
+    // (laid out at PAPER_FLOW_W, or at its own width where it needs more and then set across both columns at its natural size: svg.ts data-wide)
+    assert.equal(Math.round(f.w), W, `${of}: drawn at ${W}`);
+    assert.equal(!!f.wide, paperWidthOf(of) > PAPER_FLOW_W, `${of}: wide only where a column cannot hold it`);
     const words = f.shapes.filter((s) => s.k === 'text') as { size: number; s: string }[];
-    const small = Math.min(...words.map((s) => s.size)) * (COL_PX / PRINT_CHART_W) * 0.75;
-    assert.ok(small >= 7, `${of}: smallest word ${small.toFixed(1)} pt, the card's own size on paper`);
+    const small = Math.min(...words.map((s) => s.size)) * (f.wide ? 1 : COL_PX / f.w) * 0.75;
+    assert.ok(small >= 8, `${of}: smallest word ${small.toFixed(1)} pt as printed (a flowchart's words are 8 pt and more)`);
     // (every node of the tree prints its words: none of the small map's short labels in their place)
     const all = words.map((w) => w.s).join(' ');
     const big = pathFrame({ of, patient, opts: { whole: true } }, { ...(ctx as object), w: W } as never);

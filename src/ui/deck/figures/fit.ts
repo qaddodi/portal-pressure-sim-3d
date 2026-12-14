@@ -8,6 +8,7 @@
 import type { Deck, Slide } from '../../../decks/schema.ts';
 import { DEFAULT_LENS } from '../../../scene/lenses/model.ts';
 import { blocksOf } from '../notes-model.ts';
+import { readPanel, tagPanel } from './group.ts';
 
 /** Whether a drawn figure carries a number on it (a station's reading, a drop, a rate): any name with a digit. */
 export const carriesNumber = (svg: string): boolean => /<text\b[^>]*>[^<]*\d/.test(svg);
@@ -35,4 +36,24 @@ export function withoutBlankFigures(d: Pick<Deck, 'id' | 'slides'>, figures: Rea
     if (blank && bareBody(b.parts.at(-1)!)) for (const k of figures.keys()) if (k === key || k.startsWith(`${key}#`)) out.delete(k);
   }
   return out.size === figures.size ? figures : out;
+}
+
+/** A slider's panels each name the value and the key reading there ("None · Ascites 5.0 L"). A reading that is the same at every stop is one the slider cannot have moved: the model's state at a
+ *  value is worked out from the slide's own, and a reading that builds over days (the ascites of Budd–Chiari 1: 5.0 L at "None" with no thrombus at all) keeps the slide's own number. Printed under
+ *  each panel it says the slider does not matter, so the panels keep their values and lose that reading. Three panels or more, the same words after the value in all of them. */
+export function withoutFlatReadings(figures: ReadonlyMap<string, string> | undefined): ReadonlyMap<string, string> | undefined {
+  if (!figures?.size) return figures;
+  const groups = new Map<string, string[]>();
+  for (const k of figures.keys()) { const base = k.split('#')[0]!; groups.set(base, [...(groups.get(base) ?? []), k]); }
+  let out: Map<string, string> | null = null;
+  for (const keys of groups.values()) {
+    const tails = keys.map((k) => /^(.+?) · (.+)$/.exec(readPanel(figures.get(k)!).label)?.[2] ?? null);
+    if (keys.length < 3 || tails.some((t) => !t) || new Set(tails).size !== 1) continue;
+    out ??= new Map(figures);
+    for (const k of keys) {
+      const svg = figures.get(k)!, { label, lens } = readPanel(svg);
+      out.set(k, tagPanel(svg, { label: label.replace(/ · .+$/, ''), lens }));
+    }
+  }
+  return out ?? figures;
 }
