@@ -14,7 +14,7 @@
 // paragraph, then the question and the sources; a slide of more than two pictures gives each picture its own unit; the questions after the talk flow by question.
 
 import { CREDIT } from '../shell/words.ts';
-import { readMetric } from '../layout-snap.ts';
+import { readMetric, readPlace } from '../layout-snap.ts';
 import { PRINT_STAY, columnAll, layNames } from './figures/names-dom.ts';
 import { finishSheets } from './notes-end.ts';
 import { GROW_MAX } from './figures/grow.ts';
@@ -400,6 +400,13 @@ export interface SheetMarks {
 }
 /** The tallest blank a column may leave on a sheet that does not end the talk, mm: three lines of the background (owner, 13 Dec 2026 evening: "empty areas like lands of emptiness"). */
 export const HOLE_MM = 3 * BAND_MM;
+/** How far, mm, the column under a plate is set down so its first line stands on the words' baseline grid beside the figure: `gap` is from the last line beside the figure (its foot)
+ *  to the plate's foot; the next line of the grid at or under the foot (design lead, 14 Dec: "the baseline grid carries straight through", no extra gap). */
+export const gridShift = (gap: number, line: number = BAND_MM): number => {
+  if (!(gap > 0)) return 0;
+  const k = Math.ceil(gap / line - 1e-6);
+  return Math.max(0, k * line - gap);
+};
 /** What a figure or chart printed a page from its section costs a sheet's version, as a share of a page left empty. */
 export const PARTED = 0.3;
 /** What one costs that heads the next sheet (SheetMarks.overleaf): less than the blank it saves when a section's heading and first lines fill the foot under a figure (Ascites 6, 14 Dec). */
@@ -479,6 +486,12 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   const drop = (e: HTMLElement): void => e.remove();
   const mm = (px: number): number => (px * 25.4) / 96;
   const hOf = (e: HTMLElement): number => mm(readMetric(e, 'offsetHeight'));
+  /** An element's top from the page's, px, through its offset parents (NaN where a box has no place, as in a document that lays nothing out). */
+  const pageTop = (e: HTMLElement): number => {
+    let t = 0;
+    for (let at: Element | null = e, n = 0; at && n < 40; n++) { const p = readPlace(at as HTMLElement); t += p.top; at = p.parent; }
+    return t;
+  };
   /** The current region's room, mm (what the bands and regions above leave of the sheet, or the height it was set to). */
   const room = (): number => mm(readMetric(region, 'clientHeight'));
   /** What a column holds, mm (never its box: a column's scrollHeight is the region's height whenever it holds less). */
@@ -613,6 +626,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       q.textContent = words;
       el.append(q);
       if (cont) el.classList.add('cont');
+      // (the grid's set-down belongs to the piece under the plate, not to one that goes on in the next column)
+      if (on) el.style.removeProperty('margin-top');
       return { ...u, el, first: u.first && !cont, last: cont ? u.last : false, goesOn: on ? true : u.goesOn };
     };
     const part = (from: number, to: number, cont: boolean): Unit => piece(said.slice(from, to).join(' '), cont, from > 0);
@@ -1013,6 +1028,18 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     }
     const { plate, rest, g } = laid;
     plate.classList.toggle('open', rest.length > 0);
+    // (a paragraph that runs on past the figure goes on in the column under it on the words' baseline grid, on the next line under the plate's foot, with no gap of its own
+    // (design lead, 14 Dec: ordinary runaround, "the baseline grid carries straight through"); the break beside the figure is between sentences, so never on a hyphenated line (fill))
+    const goesOn = rest[0];
+    if (goesOn && classed(goesOn, 'say') && classed(goesOn, 'cont') && kidsOf(b).length === 1) {
+      const body = plate.querySelector?.('.plate-body') as HTMLElement | null | undefined, text = plate.querySelector?.('.plate-text') as HTMLElement | null | undefined;
+      // (the last line beside the figure is the foot of the last of its words, placed from the plate's body, the box the words and the figure stand in)
+      // (both from the page's top, through their offset parents: the plate's caption can stand under its body, so the plate's foot is the band's)
+      const last = text ? kidsOf(text).filter((k) => !classed(k, 'plate-sp')).at(-1) : undefined;
+      const gap = body && last ? mm(pageTop(b) + readMetric(b, 'offsetHeight') - pageTop(last) - readMetric(last, 'offsetHeight')) : NaN;
+      const shift = Number.isFinite(gap) ? gridShift(gap) : 0;
+      if (shift > 0.05) goesOn.style.setProperty('margin-top', `${shift.toFixed(2)}mm`); else goesOn.style.removeProperty('margin-top');
+    }
     // (a group with no words beside it stands in the middle of the measure, not at one side of blank paper: critic round 5, Budd-Chiari Fig. 1)
     const centred = s.group && !(wordsDeep(plate) > 0);
     plate.classList.toggle('at-c', centred);

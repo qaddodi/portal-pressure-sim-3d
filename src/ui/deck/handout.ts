@@ -285,7 +285,7 @@ const SHEETS = `
 .paged .sheet-foot .n b { margin-right: 2.2mm; font-weight: 600; color: var(--ink); }
 .paged .sheet:nth-child(odd) .sheet-foot { flex-direction: row-reverse; } .paged .sheet-foot > span:not(.n) { font-size: ${TYPE.micro}; }
 .full.paged .slide.cont, .full.paged .check.cont { padding-top: 0; } .full.paged .slide.open { padding-bottom: 0; border-bottom: 0; }
-.full.paged .pic + .pic { margin-top: 1.6mm; } .full.paged .check ol + ol { margin-top: 0; } .full.paged .say.cont { margin-top: 0; }
+.full.paged .pic + .pic { margin-top: 1.6mm; } .full.paged .check ol + ol { margin-top: 0; } .full.paged .say.cont, .full.paged .slide .say.cont { margin-top: 0; }
 ${paper('.full.paged')}
 /* a block with a figure opens like a feature page in a journal (notes-wrap.ts; owner 13 Dec 2026, "like a magazine ... Science mag is a good example"; docs/approved/notes-wrap.md):
    the kicker and title across, the figure melted into the paper at the left (no box, figures/wrap.ts) and the key line and background down its right, one float a band of its height as wide

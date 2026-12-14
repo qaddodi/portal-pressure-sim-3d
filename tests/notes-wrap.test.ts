@@ -11,7 +11,7 @@ import {
   NUM_W_MM, POCKET_LINES, SNAP_MM, colOf, dcRoom, figWMax, figShare, fill, plateEls, plateOf, roomOf, storyOf,
   TRIM_ROWS, trimEmpty,
 } from '../src/ui/deck/notes-wrap.ts';
-import { FREE_SHARE, OVERLEAF, PARTED, TRIES, paginate, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
+import { FREE_SHARE, OVERLEAF, PARTED, TRIES, gridShift, paginate, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
 import { GROW_MAX } from '../src/ui/deck/figures/grow.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 import { Doc, El, LINE_PX, all, block, el, para, sentences } from './notes-wrap-dom.ts';
@@ -1215,4 +1215,30 @@ test('over a plate, no column holds a piece beside an empty one: the block after
       assert.ok(Math.min(...hs) > 0 || Math.max(...hs) <= LINE_PX + 1e-6, `${name}, blocks of ${a} and ${b}, page ${i + 1}: ${hs.map((h) => (h / LINE_PX).toFixed(1)).join(' and ')} lines over the plate`);
     }
   }
+});
+
+test('a paragraph runs on past a plate as magazine runaround: beside the figure it breaks between sentences, never on a hyphenated line, and the column under it starts on the next line of the grid (design lead A11, 14 Dec)', () => {
+  // (the grid: the column under the plate is set down to the next line of the words' grid at or under the plate's foot, never a line more)
+  const L = (13.2 * 25.4) / 72;
+  assert.equal(gridShift(0, L), 0, 'the last line ends at the foot: the column starts there');
+  assert.ok(Math.abs(gridShift(1, L) - (L - 1)) < 1e-9, 'a millimetre short of the foot: set down to the next line');
+  assert.ok(Math.abs(gridShift(L, L)) < 1e-9, 'a whole line short: no set-down');
+  assert.ok(Math.abs(gridShift(2.5 * L, L) - 0.5 * L) < 1e-9, 'two and a half lines short: half a line');
+  assert.ok([0.3, 1, 4, 7.7, 12].every((g) => gridShift(g, L) >= 0 && gridShift(g, L) < L), 'never a line or more of its own');
+  // (the break: the words beside the figure end with a sentence, so the width changes at a sentence's end, never inside a word)
+  let seen = 0;
+  for (const [name, box] of BOXES) for (const say of [8, 14, 22]) {
+    const d = new Doc();
+    d.lineChars = 60;
+    const full = notes(d, [block(d, { say: 2 }), block(d, { fig: {}, say }), block(d, { say: 6 })]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    for (const text of all(full).filter((e) => e.className === 'plate-text')) {
+      const ps = all(text).filter((e) => e.tagName === 'p' && e.text);
+      const plate = text.closest('section');
+      if (!ps.length || !plate?.classList.contains('open')) continue;
+      seen++;
+      assert.match(ps.at(-1)!.text, /[.?!]$/, `${name}, ${say}: the words beside the figure end with a sentence: "…${ps.at(-1)!.text.slice(-30)}"`);
+    }
+  }
+  assert.ok(seen > 0, 'some plate\'s words go on in the columns');
 });
