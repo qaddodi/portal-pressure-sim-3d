@@ -55,3 +55,16 @@ test('wired: the stage is drawn at a larger size in the one task and put back; n
   assert.match(stage, /if \(gl\.getPixelRatio\(\) !== s\) gl\.setPixelRatio\(s\);[\s\S]{0,80}cel\.render\(gl\);/);
   assert.match(stage, /if \(!o\?\.keepSize\) \{ gl\.setPixelRatio\(rest\); heldRest = null; if \(o\?\.restore !== false\) cel\.render\(gl\);/, 'put back and drawn again in the same task: the screen never shows the other size');
 });
+
+test('a name set one letter a text is kept whole and slid onto the stage when the stage edge cuts it (TIPS Fig. 15 printed "IVER", 14 Dec)', () => {
+  const stage = { x: 0, y: 0, w: 400, h: 300 };
+  const letter = (text: string, x: number, w = 7): Item => ({ k: 'text', text, x, y: 100, w, font: 'normal 600 12px Inter', fill: '#333', halo: '', haloW: 0, spacing: 0, rot: 0, alpha: 1 });
+  const word = [letter('L', -6), letter('I', 2, 3), letter('V', 6), letter('E', 14), letter('R', 22)];
+  const got = figureItems(word, stage).filter((i): i is Extract<Item, { k: 'text' }> => i.k === 'text');
+  assert.equal(got.map((i) => i.text).join(''), 'LIVER', 'every letter prints');
+  assert.equal(Math.min(...got.map((i) => i.x)), 0, 'the word slid to the stage edge');
+  // (a word wholly off the stage still prints nothing, and another word on the line is not moved with it)
+  assert.deepEqual(figureItems([letter('A', -60), letter('B', -52)], stage), []);
+  const two = figureItems([...word, letter('K', 200), letter('X', 208)], stage).filter((i): i is Extract<Item, { k: 'text' }> => i.k === 'text');
+  assert.deepEqual(two.filter((i) => i.x >= 200).map((i) => i.x), [200, 208]);
+});

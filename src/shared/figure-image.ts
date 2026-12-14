@@ -23,14 +23,50 @@ const meets = (b: Box, x: number, y: number, w: number, h: number) => x + w >= b
 
 /** What to draw, in order (a card's glass before its words): the items that are settled and on the stage. Paths are kept whole (a bracket may start off the stage and end on it). */
 export function figureItems(items: Item[], stage: Box): Item[] {
-  return items.filter((i) => {
-    if (i.alpha < MIN_ALPHA) return false;
-    if (i.k === 'box') return i.w > 0 && i.h > 0 && meets(stage, i.x, i.y, i.w, i.h);
-    if (i.k === 'line') return inside(stage, i.x1, i.y1) || inside(stage, i.x2, i.y2);
-    if (i.k === 'text') return !!i.text.trim() && inside(stage, i.x + i.w / 2, i.y);
-    return true;
+  const moved = wordsOnStage(items, stage);
+  return items.flatMap((i): Item[] => {
+    if (i.alpha < MIN_ALPHA) return [];
+    if (i.k === 'box') return i.w > 0 && i.h > 0 && meets(stage, i.x, i.y, i.w, i.h) ? [i] : [];
+    if (i.k === 'line') return inside(stage, i.x1, i.y1) || inside(stage, i.x2, i.y2) ? [i] : [];
+    if (i.k === 'text') {
+      const dx = moved.get(i);
+      return dx === undefined ? [] : [dx ? { ...i, x: i.x + dx } : i];
+    }
+    return [i];
   });
 }
+
+/** How far each text item on the stage moves: a name set one letter a text (the organs' spaced capitals) is one word, kept whole when any letter of it is on the stage and slid within the
+ *  stage's edge, so a word the camera's edge cut is never printed short of its first or last letters (TIPS Fig. 15 printed "IVER": the L stood past the stage's left edge, 14 Dec).
+ *  Text off the stage has no entry. */
+function wordsOnStage(items: Item[], stage: Box): Map<Item, number> {
+  const texts = items.filter((i): i is Extract<Item, { k: 'text' }> => i.k === 'text' && !!i.text.trim());
+  const runs = new Map<string, Extract<Item, { k: 'text' }>[]>();
+  for (const t of texts) {
+    const key = [t.y.toFixed(1), t.font, t.fill, t.halo, t.rot].join('|');
+    runs.set(key, [...(runs.get(key) ?? []), t]);
+  }
+  const out = new Map<Item, number>();
+  for (const all of runs.values()) {
+    all.sort((a, b) => a.x - b.x);
+    const px = parseFloat(/([\d.]+)px/.exec(all[0]!.font)?.[1] ?? '12');
+    // (letters of one word stand at most a letter's gap apart; a wider gap starts another word)
+    const words: (typeof all)[] = [];
+    for (const t of all) {
+      const w = words.at(-1), last = w?.at(-1);
+      if (w && last && t.x - (last.x + last.w) <= WORD_GAP * px) w.push(t); else words.push([t]);
+    }
+    for (const w of words) {
+      if (!w.some((t) => inside(stage, t.x + t.w / 2, t.y))) continue;
+      const x0 = Math.min(...w.map((t) => t.x)), x1 = Math.max(...w.map((t) => t.x + t.w));
+      const dx = x1 - x0 > stage.w ? 0 : x0 < stage.x ? stage.x - x0 : x1 > stage.x + stage.w ? stage.x + stage.w - x1 : 0;
+      for (const t of w) out.set(t, dx);
+    }
+  }
+  return out;
+}
+/** The widest gap between two letters of one word, in its font's size. */
+const WORD_GAP = 0.6;
 
 /** The picture's size: `want` times the stage (2x), kept inside what the device can draw (one side no longer than `maxSide`, no more than `maxPixels` in all). */
 export function pictureScale(stage: { w: number; h: number }, want: number, maxSide: number, maxPixels = 16e6): number {
