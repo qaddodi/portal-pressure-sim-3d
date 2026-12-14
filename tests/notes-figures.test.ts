@@ -185,7 +185,7 @@ test('the notes place each figure under its block\'s key line, inside the block\
   // (a slider's later figures are the group's panels, printed as one figure with the first: tests/notes-figure-group.test.ts)
   const asks = figureAsks(d).filter((a) => a.at.k !== 'slider' || a.at.n === 1);
   assert.ok(asks.length >= 3, 'NCPH has figures');
-  const figs = new Map(asks.map((a) => [a.block, `<svg data-fig="${a.block}"></svg>`]));
+  const figs = new Map(asks.map((a) => [a.block, `<svg data-fig="${a.block}"><text>Portal vein 21.0</text></svg>`]));
   const plain = handoutHTML(d, []), withFigs = handoutHTML(d, [], '', undefined, figs);
   assert.ok(!plain.includes('class="fig"'), 'no figure without figures');
   assert.ok(!plain.includes('The figures were drawn at the same time'));

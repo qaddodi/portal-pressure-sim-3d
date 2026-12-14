@@ -79,10 +79,10 @@ export function saagLayout(W: number, f: number, meas: Measure, pts: readonly Pt
   // (a cause's name is its long one, "Right heart failure", unless that takes more than 45 % of the plot's width: then its short one, "Heart failure"; src/decks/names.ts)
   const labelOf = (p: Pt) => (p.short && mt(p.name, 'saag.pl') > pw * 0.45 ? p.short : p.name);
   const placed = pts.map((p) => ({
-    p, x: X(p.tp), y: Y(p.saag), w: Math.max(mt(labelOf(p), 'saag.pl'), p.modeled ? 0 : mt('not modeled', 'saag.pls')), label: labelOf(p),
+    p, x: X(p.tp), y: Y(p.saag), w: mt(labelOf(p), 'saag.pl'), label: labelOf(p),
     rr: p.own ? rc : r, side: 'start' as 'start' | 'end', ly: 0 }));
   // (a name may stand on two lines, split at a space: its widest line is its width)
-  const widthOf = (p: Pt, label: string) => Math.max(...label.split('\n').map((l) => mt(l, 'saag.pl')), p.modeled ? 0 : mt('not modeled', 'saag.pls'));
+  const widthOf = (_p: Pt, label: string) => Math.max(...label.split('\n').map((l) => mt(l, 'saag.pl')));
   const twoLines = (name: string): string | null => {
     const w = name.split(' ');
     if (w.length < 2) return null;
@@ -94,7 +94,8 @@ export function saagLayout(W: number, f: number, meas: Measure, pts: readonly Pt
   //  labels were pushed apart from each other and from one zone word only, so a long label ran across another cause's dot: "Budd–Chiari syndrome"
   //  over the right heart failure dot, with that dot's own label pushed off it (capture, 7 Dec 2026). The candidates are its own side then the other,
   //  at its dot's height, then a step up or down at a time; failing all, the one that covers least.)
-  const hOf = (q: (typeof placed)[number]) => pl * 1.05 + (q.label.split('\n').length - 1) * pl * 1.1 + (q.p.modeled ? 0 : pls * 1.2);
+  // (a point the engine does not make is marked by its open ring alone: no second line of words about the model under its name)
+  const hOf = (q: (typeof placed)[number]) => pl * 1.05 + (q.label.split('\n').length - 1) * pl * 1.1;
   const boxOf = (q: (typeof placed)[number], side: 'start' | 'end', ly: number) => {
     const tx = side === 'start' ? q.x + q.rr + f * 0.35 : q.x - q.rr - f * 0.35;
     const [x0, x1] = side === 'start' ? [tx, tx + q.w] : [tx - q.w, tx];
@@ -139,7 +140,6 @@ export function saagLayout(W: number, f: number, meas: Measure, pts: readonly Pt
     const tx = q.side === 'start' ? q.x + q.rr + f * 0.35 : q.x - q.rr - f * 0.35;
     const ln = q.label.split('\n');
     ln.forEach((l, i) => say(tx, q.ly + pl * 0.34 + i * pl * 1.1, l, 'saag.pl', q.side));
-    if (!q.p.modeled) say(tx, q.ly + pl * 0.34 + (ln.length - 1) * pl * 1.1 + pls * 1.2, 'not modeled', 'saag.pls', q.side);
   }
   if (read) {
     const rl = wrapWords(read, W, px('saag.read'), wt('saag.read'), meas, 4), rh = px('saag.read') * 1.32;
