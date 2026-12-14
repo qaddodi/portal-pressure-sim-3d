@@ -640,20 +640,23 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // the head of the next sheet beside an empty column; when no size keeps it, the largest size that fits the sheet at all)
     const top = Math.min(want, can);
     // (a hero keeps the largest size that fits: the rest of its block goes on in the columns, on the next sheet if need be)
+    // (the opening figure, under the cover, is as large as leaves page 1 its objectives (his pick: they follow Fig. 1 on page 1), not set smaller to keep its readings and chart there:
+    // page 1 opens on a large figure (owner, 13 Dec: "I like big figures where there is enough space"), they go on in the columns under it)
+    const opening = !aimsOut && kept === 0;
     const sizes = s.hero ? [top] : [top, ...[...FIG_STEPS, MIN_FIG_SHARE, least].map((k) => k * want).filter((h, i, a) => h < top - 1 && a.indexOf(h) === i)];
     let laid: { plate: HTMLElement; rest: HTMLElement[]; g: Plate } | null = null, fits: number | null = null;
     for (const h of sizes) {
       const a = attempt(h);
       if (!a) continue;
       fits ??= h;
-      if (keeps(a.rest)) { laid = a; break; }
+      if (opening ? !aims || !!aims.parentElement : keeps(a.rest)) { laid = a; break; }
       drop(a.plate);
     }
     if (!laid && fits != null) laid = attempt(fits);
     if (!laid) return fail();
     // (words that end well above the figure's foot: the figure is set to the words' depth, so no blank stands beside it (magazine review 13 Dec, fault 2);
     // a figure that shrinks gives the words more measure, so it is measured again, at most SNUG_TRIES times, never under the last of FIG_STEPS of its size; the opening figure too, 14 Dec)
-    for (let k = 0; k < SNUG_TRIES && !s.hero && t.snug !== false; k++) {
+    for (let k = 0; k < SNUG_TRIES && !s.hero && !opening && t.snug !== false; k++) {
       const deep = wordsDeep(laid.plate), h = Math.max(deep + SNUG_MM, FIG_STEPS.at(-1)! * want, least * want);
       if (!(deep > 0) || laid.g.figH - h < SNUG_MM) break;
       const was = laid.g.figH, n0 = laid.rest.length, kept0 = keeps(laid.rest);
