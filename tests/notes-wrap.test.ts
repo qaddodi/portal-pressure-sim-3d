@@ -12,6 +12,7 @@ import {
   TRIM_ROWS, trimEmpty,
 } from '../src/ui/deck/notes-wrap.ts';
 import { FREE_SHARE, OVERLEAF, PARTED, TRIES, paginate, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
+import { GROW_MAX } from '../src/ui/deck/figures/grow.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 import { Doc, El, LINE_PX, all, block, el, para, sentences } from './notes-wrap-dom.ts';
 
@@ -1000,6 +1001,141 @@ test('no chart stands alone in its column beside an empty one over a plate: the 
         assert.ok(held.every((n) => n > 0) || held.every((n) => n === 0), `${name}, ${pre}: sheet ${i + 1} sets a plate under a column beside an empty one`);
       });
     }
+    assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
+  }
+});
+
+// (the journal rule, design lead rulings A, B and C, 14 Dec pm: figures float, words flow. Each pins where the words go when a figure or a table waits)
+const openings = (full: El): { col: El; opens: El | undefined }[] => {
+  const cols = sheetsOf(full).flatMap((sh) => regionsOf(sh).flatMap((r) => r.children));
+  return cols.map((c, i) => ({ col: c, opens: cols[i + 1]?.children[0]?.children[0] }));
+};
+
+test('a heading whose figure is too tall for a column\'s foot, a chart after it, keeps its words under it there; the figure and then the chart wait for the next column (ruling B)', () => {
+  for (const [name, box] of BOXES) for (const pre of [4, 6, 8, 10, 12, 14, 16, 18, 20, 22]) {
+    const d = new Doc();
+    d.lineChars = 60;
+    d.figAtMm = colOf(roomOf(box).w);
+    d.figPx = 420;
+    // (a block with no plate: its heading (its title marked by its height), a figure 420 px tall at a column's width, its chart, then its words)
+    const sec = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'h2', '', 27), el(d, 'div', 'line-say', 56),
+      el(d, 'figure', 'fig', 330, el(d, 'div', 'fig-pic', 0), el(d, 'p', 'fig-key', 14)), el(d, 'figure', 'pic', 200)),
+      el(d, 'div', 'say', 0, para(d, sentences(14))), el(d, 'p', 'src', 14));
+    const full = notes(d, [block(d, { say: pre }), sec, block(d, { say: 8 })]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    for (const { col, opens } of openings(full)) {
+      if (!opens?.matches('div.top') || !opens.children.some((k) => k.tagName === 'h2' && k.h === 27)) continue;
+      const left = col.clientHeight - col.scrollHeight, need = 27 + 56 + 4 * LINE_PX;
+      assert.ok(left < need, `${name}, ${pre}: the heading went on with its figure, ${Math.round(left)} px left, room for it and three lines (${need} px)`);
+    }
+    // (the figure prints before its chart, each once)
+    const figs = all(full).filter((e) => (e.matches('figure.fig') && e.h === 330) || (e.matches('figure.pic') && e.h === 200)).map((e) => e.className);
+    assert.deepEqual(figs, ['fig', 'pic'], `${name}, ${pre}: the figure, then the chart`);
+    assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
+  }
+});
+
+test('the talk\'s wide table with no room left at a sheet\'s foot heads the next sheet, and the review questions after it fill the columns here (ruling C)', () => {
+  const words = (n: number, w: string): string => `${Array.from({ length: n }, (_, i) => `${w}${i}`).join(' ')}.`;
+  for (const [name, box] of BOXES) for (const pre of [6, 9, 12, 15, 18, 21, 24, 27]) {
+    const d = new Doc();
+    d.lineChars = 60;
+    // (the summary: its heading and a table across the sheet, 420 px tall; then the review, eight questions of about 100 px each)
+    const sum = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'h2', '', 26), el(d, 'div', 'line-say', 56), el(d, 'figure', 'pic wide', 420)), el(d, 'p', 'src', 14));
+    const items = Array.from({ length: 8 }, (_, i) => {
+      const li = el(d, 'li', '', 0, el(d, 'p', 'q', 0), el(d, 'p', 'a', 0));
+      li.children[0]!.text = words(10, `ask${i}x`);
+      li.children[1]!.text = words(20, `ans${i}x`);
+      return li;
+    });
+    const check = el(d, 'section', 'check later', 0, el(d, 'p', 'lbl', 14), el(d, 'h2', '', 26), el(d, 'ol', '', 0, ...items));
+    const full = notes(d, [block(d, { say: pre }), block(d, { say: 6 }), sum]);
+    full.insertBefore(check, full.children.at(-1)!);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const sheets = sheetsOf(full), at = sheets.findIndex((sh) => all(sh).some((e) => e.matches('figure.pic.wide')));
+    const table = all(sheets[at]!).find((e) => e.matches('figure.pic.wide'))!;
+    const isQ = (e: El): boolean => e.className === 'q' && /^ask\d/.test(e.text);
+    const after = all(full).slice(all(full).indexOf(table)).filter(isQ).length;
+    // (the sheet before the table's ends full while review questions still print after the table: none of its columns keeps room for a question)
+    if (at > 0 && after > 0) {
+      for (const c of regionsOf(sheets[at - 1]!).at(-1)!.children) {
+        const left = c.clientHeight - c.scrollHeight;
+        assert.ok(left < 150, `${name}, ${pre}: the sheet before the table leaves ${Math.round(left)} px of a column blank, ${after} questions printing after it`);
+      }
+    }
+    assert.equal(all(full).filter(isQ).length, 8, `${name}, ${pre}: each question prints once`);
+    assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
+  }
+});
+
+/** A block whose figure is a group of two panels across (`aspect`, the group's width over its height), each naming things at their smallest so the group prints its names at 6.5 pt
+ *  at `floorMm` wide; its heading's title is marked by its height (27). */
+const groupBlock = (d: Doc, aspect: number, floorMm: number, say: number): El => {
+  const pw = 0.48, stageW = 400, f = (6.5 * (25.4 / 72) * stageW) / (floorMm * pw * GROW_MAX);
+  const panel = (): El => {
+    const svg = el(d, 'svg', '', 0, el(d, 'g', '', 0));
+    svg.setAttribute('viewBox', `0 0 ${stageW} 300`);
+    svg.children[0]!.setAttribute('data-name', `0 0 10 10 ${f}`);
+    return svg;
+  };
+  const g = el(d, 'figure', 'fig group', 0, el(d, 'div', 'gp-grid', 0, panel(), panel()), el(d, 'p', 'fig-key gp-cap', 14));
+  Object.assign(g.attrs, { 'data-aspect': String(aspect), 'data-pw': String(pw), 'data-cap-chars': '120', 'data-cap-keys': '1' });
+  return el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'h2', '', 27), el(d, 'div', 'line-say', 56), g), el(d, 'div', 'say', 0, para(d, sentences(say))));
+};
+
+test('a group\'s picture that waits for the next sheet is first set under its words here, as small as its names allow at 6.5 pt; it heads the next sheet only when even that cannot fit (ruling A)', () => {
+  for (const [name, box] of BOXES) for (let pre = 30; pre <= 80; pre += 5) {
+    const d = new Doc(), page = roomOf(box), aspect = 2.2, floorMm = 0.4 * page.w;
+    d.lineChars = 60;
+    // (a figure prints `figPx` tall at the page's width: the group's own shape)
+    d.figAtMm = page.w;
+    d.figPx = ((page.w / aspect) * 96) / 25.4;
+    const full = notes(d, [block(d, { say: pre }), groupBlock(d, aspect, floorMm, 10), block(d, { say: 8 })]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const sheets = sheetsOf(full), g = all(full).find((e) => e.matches('figure.fig') && e.classList.contains('group'))!;
+    const fw = Number.parseFloat(g.parentElement?.vars['--fw'] ?? '');
+    assert.ok(!(fw > 0) || fw >= floorMm - 0.5, `${name}, ${pre}: the group prints ${fw.toFixed(1)} mm wide, under its names' floor (${floorMm.toFixed(1)} mm)`);
+    const gi = sheets.findIndex((sh) => all(sh).includes(g)), hi = sheets.findIndex((sh) => all(sh).some((e) => e.tagName === 'h2' && e.h === 27));
+    // (where the picture heads the sheet after its heading's, that sheet had no room for it at its floor: its last region, its words balanced, left less than the picture needs there)
+    if (gi > hi) {
+      const r = regionsOf(sheets[hi]!).at(-1)!, words = r.children.reduce((a, c) => a + c.scrollHeight, 0) / 2;
+      const free = r.clientHeight - words, need = ((floorMm / aspect + 8) * 96) / 25.4;
+      assert.ok(free < need, `${name}, ${pre}: the group went overleaf with ${Math.round(free)} px left under its words, where it fits in ${Math.round(need)} px at its floor`);
+    }
+    assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
+  }
+});
+
+test('a group\'s picture that cannot fit under its words heads the next sheet, and the next block\'s heading and words run ahead of it in the part, its chart behind the picture (ruling A)', () => {
+  for (const [name, box] of BOXES) for (let pre = 4; pre <= 40; pre += 4) {
+    const d = new Doc(), page = roomOf(box), aspect = 0.6;
+    d.lineChars = 60;
+    d.figAtMm = page.w;
+    d.figPx = ((page.w / aspect) * 96) / 25.4;
+    // (a tall group whose names need it nearly a page tall, then a block of the same part: its heading, its chart, its words)
+    const next = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'h2', '', 28), el(d, 'div', 'line-say', 56), el(d, 'figure', 'pic', 210)),
+      el(d, 'div', 'say', 0, para(d, Array.from({ length: 60 }, (_, i) => `Next words ${i} say one thing.`).join(' '))), el(d, 'p', 'src', 14));
+    const full = notes(d, [block(d, { say: pre }), groupBlock(d, aspect, 0.9 * page.w, 6), next, block(d, { say: 8 })]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const sheets = sheetsOf(full), g = all(full).find((e) => e.matches('figure.fig') && e.classList.contains('group'))!;
+    const gi = sheets.findIndex((sh) => all(sh).includes(g)), hi = sheets.findIndex((sh) => all(sh).some((e) => e.tagName === 'h2' && e.h === 27));
+    // (while the next block's words go on past the waiting picture, the sheet it waited from is full: none of its columns keeps room for a heading and three lines, or for four lines)
+    const nx = all(full).filter((e) => e.tagName === 'p' && /^Next words/.test(e.text));
+    const goesOn = nx.some((p) => all(full).indexOf(p) > all(full).indexOf(g)), headed = all(sheets[hi]!).some((e) => e.tagName === 'h2' && e.h === 28);
+    if (gi > hi && goesOn) {
+      for (const c of regionsOf(sheets[hi]!).at(-1)!.children) {
+        const left = c.clientHeight - c.scrollHeight, room = headed ? 5 * LINE_PX : 28 + 56 + 4 * LINE_PX;
+        assert.ok(left < room, `${name}, ${pre}: ${Math.round(left)} px of a column left blank while the group's picture waits overleaf`);
+      }
+    }
+    assert.equal(nx.map((p) => p.text).join(' '), Array.from({ length: 60 }, (_, i) => `Next words ${i} say one thing.`).join(' '), `${name}, ${pre}: the next block's words print whole, once`);
+    // (figures print in their order: the group's picture before the next block's chart)
+    const order = all(full).filter((e) => e === g || (e.matches('figure.pic') && e.h === 210));
+    assert.equal(order[0], g, `${name}, ${pre}: the group's picture prints before the next block's chart`);
+    // (only the next block runs ahead: the block after it starts after the picture)
+    const last = all(full).find((e) => e.tagName === 'h2' && e.h === 26 && all(full).indexOf(e) > all(full).indexOf(all(full).find((x) => x.tagName === 'h2' && x.h === 28)!));
+    if (last) assert.ok(all(full).indexOf(last) > all(full).indexOf(g), `${name}, ${pre}: the block after the next prints ahead of the waiting picture`);
+    assert.equal(all(full).filter((e) => e.tagName === 'h2' && e.h === 28).length, 1, `${name}, ${pre}: the next block's heading prints once`);
     assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
   }
 });
