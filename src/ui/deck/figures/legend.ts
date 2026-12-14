@@ -17,7 +17,8 @@ export function arteryKey(kind: ArteryShown): { colour: string; label: string } 
 }
 
 /** A shot that frames a part of the body, not the whole figure: the scene's camera (`SlideScene.shot.half`, scene/camera/shots.ts) looks at less than one unit either way, where the whole figure
- *  is about 1.1 by 1.8 (the torso) and the catheter shots 0.8 to 1.1. A legend of such a picture says "close", never "the portal veins in the abdomen" (14 Dec 2026, TIPS Fig. 9: the stent in the liver). */
+ *  is about 1.1 by 1.8 (the torso) and the catheter shots 0.8 to 1.1. A legend of such a picture says "close", never "the portal veins in the abdomen"
+ *  (14 Dec 2026, TIPS Fig. 9: the stent in the liver). */
 export const CLOSE_HALF = 1;
 export const isCloseShot = (shot: { half?: readonly number[] } | null | undefined): boolean => !!shot?.half && shot.half.length === 2 && Math.max(...shot.half) < CLOSE_HALF;
 
@@ -32,7 +33,8 @@ export function slideCause(slide: { site?: string; title?: string } | null | und
   const cause = bySite ?? byTitle;
   return cause ? midSentence(cause.long) : '';
 }
-/** Who a picture is of, in words for a caption's "in ...": the case it names itself (a ladder's cell, `data-name`); with `slide`, else the patient of the slide it stands on ('' when it has neither). */
+/** Who a picture is of, in words for a caption's "in ...": the case it names itself (a ladder's cell, `data-name`); with `slide`, else the patient of the slide it stands
+ *  on ('' when it has neither). */
 export function chartSubject(svg: string, slide?: { site?: string; title?: string } | null): string {
   const named = /^<svg [^>]*data-name="([^"]*)"/.exec(svg)?.[1];
   return named ? midSentence(unesc(named)) : slide ? slideCause(slide) : '';

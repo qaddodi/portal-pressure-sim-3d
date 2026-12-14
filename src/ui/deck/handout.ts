@@ -555,7 +555,8 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
   // (the chart is a figure of the article too, numbered in the one sequence with the slide's figures, its number under it; a slide of many pictures keeps the number with its last
   // picture, so it never stands alone at the head of a column)
   // (a chart with no name of its own takes no number: a caption is never "Fig. 8." alone, notes critique 13 Dec, rec 5)
-  const name = captions?.get(parts[0]!.id) ?? pictureCaption(svgs, svgs.map((svg) => chartSubject(svg))), cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b><span class="fk-name">${name}</span></p>` : '';
+  const name = captions?.get(parts[0]!.id) ?? pictureCaption(svgs, svgs.map((svg) => chartSubject(svg)));
+  const cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b><span class="fk-name">${name}</span></p>` : '';
   // (a picture of one case among several, a ladder's six patients, carries the case's name over it, as the card names each cell: unnamed, the six read as one chart six times, the
   // owner's "Why is the 'where is the resistance' ladders not labeled?", 13 Dec evening)
   const one = (svg: string): string => {
@@ -584,7 +585,8 @@ const chartHead = (svg: string): string => `${(/aria-label="([^"]*)"/.exec(svg)?
 
 /** A chart's name for its caption, as a journal's caption opens: the head of the picture's own sentence (its aria-label, from the card's build: "Pressure from gut to heart"), when that head
  *  carries no number (a number printed in a caption would be a second telling of the chart's own; the notes say each thing once) and is short; otherwise nothing, and the chart takes no number.
- *  A caption says for whom as well as what ("Pressure from gut to heart in portal vein thrombosis", `who`: the case the picture names, or the patient of the slide it stands on, captionOfPictures): the label
+ *  A caption says for whom as well as what ("Pressure from gut to heart in portal vein thrombosis"; `who`: the case the picture names, or the patient of the slide it
+ *  stands on, captionsOf): the label
  *  alone is the same words on every slide of the talk that draws the chart (Sites printed it seven times, 14 Dec 2026, audit item 2). */
 export function chartName(svg: string, who = ''): string {
   const label = /^<svg [^>]*aria-label="([^"]*)"/.exec(svg)?.[1] ?? '';
@@ -600,7 +602,8 @@ export function chartName(svg: string, who = ''): string {
 }
 
 /** The caption of a figure of charts, from the pictures it holds (audit items 2, 35, 14 Dec 2026): one picture, its own; two, each named by where it stands ("Top: Intestinal capillary. Bottom:
- *  Hepatic sinusoid.", "Left: ... Right: ..." for the pair that reads side by side), since a caption that names only the first leaves the second nameless; many of one kind (the ladder's six patients),
+ *  Hepatic sinusoid.", "Left: ... Right: ..." for the pair that reads side by side), since a caption that names only the first leaves the second nameless; many of one
+ *  kind (the ladder's six patients),
  *  the one chart for all of them. `who`: for each picture, whom it is of ('' for none). '' when the first picture has no name of its own (the figure takes no number). */
 export function pictureCaption(svgs: readonly string[], who: readonly string[]): string {
   const row = svgs.length === 2 && svgs.every((x) => /^<svg [^>]*data-row="1"/.test(x));
@@ -628,7 +631,8 @@ const NUMBER_WORDS: Record<number, string> = { 4: 'four', 5: 'five', 6: 'six', 7
 /** The slide's title as a sentence to close a caption with ("A short waist restricts flow at one point."): what the slide says of the picture, in its own words; nothing for a question. */
 const titleSentence = (t: string): string => { const w = t.trim().replace(/\s*\([^)]*\)\s*$/, '').replace(/[.\s]+$/, ''); return !w || w.endsWith('?') || w.length > 100 ? '' : `${w}.`; };
 
-/** The caption of each block's pictures, as the talk prints them (audit item 2, 14 Dec 2026: "No two captions in one talk may read the same"). A caption says what is drawn, then for whom: the case the
+/** The caption of each block's pictures, as the talk prints them (audit item 2, 14 Dec 2026: "No two captions in one talk may read the same").
+ *  A caption says what is drawn, then for whom: the case the
  *  picture names itself (a ladder's cell) always; where the talk would print the same words twice, the patient of the slide it stands on (its level, or the cause its title names); and where
  *  they still read the same, the slide's own title as the sentence that tells them apart. Keyed by the block's first slide. */
 export function captionsOf(blocks: readonly NoteBlock[], charts: ReadonlyMap<string, readonly string[]>): Map<string, string> {
@@ -841,7 +845,8 @@ function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefin
   if (panels.length >= 2) return groupHTML(panels, no, last, monitors, says);
   // (the artery is named where a scale key stands under the figure, legend.ts arteryKey)
   const artery = keyOf(lens)?.scale ? readArtery(svg) : null;
-  const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null, artery, close: isCloseShot(last.scene?.shot) });
+  const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null, artery,
+    close: isCloseShot(last.scene?.shot) });
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a timeline whose day 0 looked like its days done printed once: its legend says so, figures/pair-alike.ts)
   const note = noteOfSvg(svg), said = note ? ` ${esc(note)}` : '';
