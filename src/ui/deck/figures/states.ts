@@ -42,7 +42,10 @@ export function withStates(d: Pick<Deck, 'id' | 'slides'>, asks: readonly Figure
   const group = new Map<string, FigureAsk[]>();
   for (const b of blocksOf(d)) {
     const id = b.parts[0]!.id, last = b.parts.at(-1)!, states = showsFigure(last) ? buttonStates(last) : null;
-    if (states) group.set(id, states.map((st) => ({ block: stateKey(id, st.k), of: id, slide: last.id, lens: st.lens, at: { k: 'end' }, label: st.label, button: { k: st.k, of: states.length, label: st.label, own: st.own } })));
+    if (!states) continue;
+    group.set(id, states.map((st): FigureAsk => ({
+      block: stateKey(id, st.k), of: id, slide: last.id, lens: st.lens, at: { k: 'end' }, label: st.label, button: { k: st.k, of: states.length, label: st.label, own: st.own },
+    })));
   }
   const out: FigureAsk[] = [];
   for (const b of blocksOf(d)) {
