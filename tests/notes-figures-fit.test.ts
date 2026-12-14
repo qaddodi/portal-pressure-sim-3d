@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import type { Deck } from '../src/decks/schema.ts';
 import { figureAsks } from '../src/ui/deck/figures/blocks.ts';
-import { bareBody, carriesNumber, withoutBlankFigures } from '../src/ui/deck/figures/fit.ts';
+import { readPanel, tagPanel } from '../src/ui/deck/figures/group.ts';
+import { bareBody, carriesNumber, withoutBlankFigures, withoutFlatReadings } from '../src/ui/deck/figures/fit.ts';
 
 const IDS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
 const all = async (): Promise<Deck[]> => Promise.all(IDS.map(async (id) => (await loadBuiltin(id))!));
@@ -49,4 +50,15 @@ test('Ascites "What do diuretics do": two near-identical whole-body panels (no d
   for (const k of panels.keys()) assert.ok(!after.has(k), `${k}: left out`);
   const lensed = new Map([[first.block, BLANK], ...[...panels].map(([k, v]) => [k, v.replace('data-lens="pressure"', 'data-lens="flow"')] as const)]);
   for (const k of panels.keys()) assert.ok(withoutBlankFigures(d, lensed)!.has(k), `${k}: another lens is news`);
+});
+
+test('a slider reading that is the same at every stop is taken off the panels, one that moves stays', () => {
+  const panel = (label: string): string => tagPanel('<svg xmlns="http://www.w3.org/2000/svg"><text>x</text></svg>', { label, lens: null });
+  const flat = new Map([['bcs', panel('None · Ascites 5.0 L')], ['bcs#2', panel('¼ · Ascites 5.0 L')], ['bcs#3', panel('Occlusive · Ascites 5.0 L')]]);
+  const gone = withoutFlatReadings(flat)!;
+  assert.deepEqual([...gone.values()].map((v) => readPanel(v).label), ['None', '¼', 'Occlusive']);
+  const moves = new Map([['a', panel('None · Portal vein 9.3 mmHg')], ['a#2', panel('¼ · Portal vein 10.2 mmHg')], ['a#3', panel('Occlusive · Portal vein 23.0 mmHg')]]);
+  assert.equal(withoutFlatReadings(moves), moves, 'a reading that moves is left as it is');
+  const two = new Map([['b', panel('None · Ascites 5.0 L')], ['b#2', panel('Occlusive · Ascites 5.0 L')]]);
+  assert.equal(withoutFlatReadings(two), two, 'two panels are no slider');
 });

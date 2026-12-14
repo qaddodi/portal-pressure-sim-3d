@@ -15,6 +15,8 @@ import type { Interact } from './interact.ts';
 import { expandFactsIn } from '../clinical/expand.ts';
 import { amendAscites } from './ag/ascites-amend.ts';
 import { amendAlbumin } from './ag/albumin-amend.ts';
+import { amendStain } from './lobule-stain.ts';
+import { amendSliderDays } from './slider-days.ts';
 import { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, SHORT_PHONE_WORDS_FIRST, shortPhonePagesAt, uprightPhoneHeight, isShortPhone } from './short-phone.ts';
 export { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, SHORT_PHONE_WORDS_FIRST, shortPhonePagesAt, isShortPhone };
 import { amendControls } from './overlay/controls.ts';
@@ -391,7 +393,7 @@ export const OVERLAY: Readonly<Record<string, SlideOverlay>> = (() => {
 })();
 
 /** Word amendments by deck: these make a slide agree with itself, anchored on its words (a test fails when an edit to the words moves an anchor). */
-const AMEND: Readonly<Record<string, (c: CopiedDeck) => CopiedDeck>> = { ascites: amendAscites, albumin: amendAlbumin };
+const AMEND: Readonly<Record<string, (c: CopiedDeck) => CopiedDeck>> = { ascites: amendAscites, albumin: amendAlbumin, stiffness: amendStain, masld: amendStain, 'budd-chiari': amendSliderDays };
 
 /** The deck with the 3D additions merged onto its slides (a copy; the loaded module is never changed). A key that names a slide the deck does not have is an error, so a re-copy that drops
  *  or renames a slide cannot leave an addition pointing at nothing. */
