@@ -89,6 +89,8 @@ export function parseName(attr: string | null | undefined): NameBox | null {
 const REF_W = 818;
 /** How far a name may slide off the ink, the air kept round it from the ink and from another name, and the search steps (shares of the figure's width). */
 export const REACH = 60 / REF_W, INK_AIR = 5 / REF_W, NAME_AIR = 3 / REF_W;
+/** How many times REACH a name may go to find clear ground when none is within REACH (it then keeps a leader to where it stood). */
+export const FAR_REACH = 3;
 const STEP_X = 4 / REF_W, STEP_Y = 3 / REF_W;
 
 /** A picture's strong ink over its W x H units, as wrap.ts parseInkAttr reads it back: `w` x `h` cells, 1 where a name may not stand. */
@@ -126,7 +128,7 @@ const meets = (a: Rect, b: Rect, pad: number): boolean => a.x < b.x + b.w + pad 
  * the cost is not nought, plus 0.004 a reference unit of the way moved; the lowest wins. `room(x, y)` puts a spot back inside where a name may stand. A box already clear stays where it is.
  */
 export function slideOff(b: Rect, o: { ink: Ink; sums: Float64Array; pic: { w: number; h: number }; others: readonly Rect[]; room: (x: number, y: number) => { x: number; y: number } }):
-  { x: number; y: number; cost: number } {
+  { x: number; y: number; cost: number; far: boolean } {
   const s = o.pic.w, air = INK_AIR * s, pad = NAME_AIR * s;
   const cost = (x: number, y: number): number => {
     const at = { x, y, w: b.w, h: b.h };
@@ -135,23 +137,33 @@ export function slideOff(b: Rect, o: { ink: Ink; sums: Float64Array; pic: { w: n
     return c;
   };
   const here = cost(b.x, b.y);
-  if (here === 0) return { x: b.x, y: b.y, cost: 0 };
+  if (here === 0) return { x: b.x, y: b.y, cost: 0, far: false };
   let best = { t: Infinity, x: b.x, y: b.y, cost: here };
-  const reach = REACH * s, sx = STEP_X * s, sy = STEP_Y * s;
-  for (let dy = -reach; dy <= reach + 1e-9; dy += sy) {
-    for (let dx = -reach; dx <= reach + 1e-9; dx += sx) {
-      const p = o.room(b.x + dx, b.y + dy), c = cost(p.x, p.y);
-      const t = 20 * c + (c > 0 ? 0.4 : 0) + (0.004 * Math.hypot(p.x - b.x, p.y - b.y) * REF_W) / s;
-      if (t < best.t - 1e-12) best = { t, x: p.x, y: p.y, cost: c };
+  const search = (reach: number, sx: number, sy: number): void => {
+    for (let dy = -reach; dy <= reach + 1e-9; dy += sy) {
+      for (let dx = -reach; dx <= reach + 1e-9; dx += sx) {
+        const p = o.room(b.x + dx, b.y + dy), c = cost(p.x, p.y);
+        const t = 20 * c + (c > 0 ? 0.4 : 0) + (0.004 * Math.hypot(p.x - b.x, p.y - b.y) * REF_W) / s;
+        if (t < best.t - 1e-12) best = { t, x: p.x, y: p.y, cost: c };
+      }
     }
-  }
-  return { x: best.x, y: best.y, cost: best.cost };
+  };
+  search(REACH * s, STEP_X * s, STEP_Y * s);
+  // (no clear ground within reach, as on a figure where a wide vein runs under every name beside it: the search goes FAR_REACH times as far, and a name that stands beyond REACH
+  // keeps a leader to where it was (names-dom.ts layNames), as a journal's figure labels a crowded part from clear paper)
+  if (best.cost > 0) search(FAR_REACH * REACH * s, 2 * STEP_X * s, 2 * STEP_Y * s);
+  const far = Math.max(Math.abs(best.x - b.x), Math.abs(best.y - b.y)) > REACH * s + 1e-9;
+  return { x: best.x, y: best.y, cost: best.cost, far };
 }
 
 /** A name as the notes lay it: its box, and the same name set in two lines when it has a value to put on the second (stackOf), or null. */
 export interface NameIn { box: NameBox; two?: Stack | null }
 /** How a name is laid: grown and moved as Grow says about the middle of its box, or of its two-line box when `two`. */
-export interface Laid extends Grow { two: boolean }
+export interface Laid extends Grow {
+  two: boolean;
+  /** where the name stood (the middle of its box as the screen set it) when it went beyond REACH to find clear ground: it keeps a leader to there */
+  from?: { x: number; y: number };
+}
 
 /** The fade at a picture's own edge, units, that a name stays out of (wrap.ts paperAlpha: SEAM cells of paper, then FEATHER of its shorter side). */
 export const fadeInset = (pic: { w: number; h: number }, seamCells: number, gridW: number, feather: number): number =>
@@ -192,7 +204,7 @@ export function placeNames(names: readonly NameIn[], pic: { w: number; h: number
     }
     const r = grown(box, k);
     cur[i] = { x: at.x, y: at.y, w: r.w, h: r.h };
-    out[i] = { k, dx: Math.round((at.x - r.x) * 10) / 10, dy: Math.round((at.y - r.y) * 10) / 10, two };
+    out[i] = { k, dx: Math.round((at.x - r.x) * 10) / 10, dy: Math.round((at.y - r.y) * 10) / 10, two, ...(at.far ? { from: { x: n.box.x + n.box.w / 2, y: n.box.y + n.box.h / 2 } } : {}) };
   });
   return out;
 }

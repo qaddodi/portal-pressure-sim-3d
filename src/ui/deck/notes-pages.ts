@@ -662,6 +662,17 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (!laid && s.hero && !fresh()) laid = tryPlate({ ...s, hero: false }, t);
     // (under the cover, page 1's only band, a figure may be smaller still rather than print in a column: page 1 is never the cover alone)
     if (!laid && fresh() && bandsOf(sheet).length) laid = tryPlate(s, t, COVER_FIG_SHARE);
+    // (charts at the foot of the columns that keep the plate off this sheet wait for the columns under it instead, as a journal floats a figure to the next room, rather than
+    // end the sheet over blank paper; they are numbered in the order they print, paginate)
+    if (!laid && !regionEmpty()) {
+      const us = joined(placed);
+      let k = us.length;
+      while (k > 0 && floats(us[k - 1]!)) k--;
+      if (k < us.length && relay(us.slice(0, k), null)) {
+        laid = tryPlate(s, t);
+        if (laid) held = [...us.slice(k), ...held]; else relay(us, null);
+      } else if (k < us.length) relay(us, null);
+    }
     if (laid) {
       const rest = restUnits(s, laid);
       // (the objectives under the opening plate when they fit there (tryPlate), else at the head of the columns)
@@ -841,8 +852,8 @@ function lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units:
   // (the objectives leave the opening: page 1 opens with the title, the standfirst and the first block's figure, and they follow under it; his pick, 13 Dec, "Figure first")
   // (and the running order, which follows the opening block's words: the samples he approved, 14 Dec)
   const aims = band ? elKids(band).find((k) => hasCls(k, 'aims')) ?? null : null, toc = band ? elKids(band).find((k) => hasCls(k, 'rail')) ?? null : null;
-  aims?.remove();
-  toc?.remove();
+  // (both leave the opening in the hidden copy the sheets are laid in, before any sheet is shown, as the plan that held them did)
+  for (const k of [aims, toc]) k?.remove();
   composer(doc, host, band, n, o, aims, colophon, toc).run(units);
   const sheets = elKids(host);
   // (the folio: the page's number, then the talk's title, as a magazine's)

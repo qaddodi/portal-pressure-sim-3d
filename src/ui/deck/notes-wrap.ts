@@ -145,7 +145,7 @@ const make = (from: Element, tag: string, cls: string): HTMLElement => { const e
 const copy = <T extends HTMLElement>(e: T): T => e.cloneNode(true) as T;
 
 /** The figure of a block (the first `figure.fig` in its top), its svg and the outline it carries, or null: a block with none, or with a figure the wrap design did not draw, is not a plate. */
-export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; left: number[] | null; aspect: number; key: boolean | number; again: boolean } | null {
+export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; left: number[] | null; aspect: number; own: number; key: boolean | number; again: boolean } | null {
   const top = first(kids(sec), 'top');
   const fig = top ? first(kids(top), 'fig') : undefined;
   if (!fig) return null;
@@ -156,7 +156,10 @@ export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; 
   // (a caption with a lens key, as wide as a key; one that is the figure's number alone, narrow)
   const cap = first(kids(fig), 'fig-key');
   const key = !cap ? false : kids(cap).some((k) => has(k, 'fk-name')) ? true : NUM_W_MM;
-  return { fig, rows, left: parseWrapAttr(svg?.getAttribute('data-wrap-l')), aspect, key, again: svg?.getAttribute('data-again') != null };
+  // (the picture's own shape, without the columns of names set beside it (figures/names-dom.ts columnNames): a near-square drawing with a column is not a wide view)
+  const im = svg ? kids(svg).find((e) => e.tagName.toLowerCase() === 'image') : undefined, iw = Number(im?.getAttribute('width')), ih = Number(im?.getAttribute('height'));
+  const own = iw > 0 && ih > 0 ? iw / ih : aspect;
+  return { fig, rows, left: parseWrapAttr(svg?.getAttribute('data-wrap-l')), aspect, own, key, again: svg?.getAttribute('data-again') != null };
 }
 
 /** A block with a figure, taken apart for its plate: kept whole so a plate can be made again for another sheet. Every piece is the section's own (a copy of it): nothing is said twice and no number
@@ -192,7 +195,7 @@ export function storyOf(sec: HTMLElement): Story | null {
   const many = parts.filter((p) => has(p, 'pic') && has(p, 'many'));
   const ps = sayEl ? kids(sayEl).filter((p) => !has(p, 'lbl')) : [];
   const paras = ps.map((p) => p.textContent ?? '').filter((x) => x.trim()), lead = !!ps[0] && has(ps[0], 'lead');
-  const hero = !lead && !f.again && f.aspect >= HERO_ASPECT && t.some((e) => has(e, 'kick'));
+  const hero = !lead && !f.again && f.own >= HERO_ASPECT && t.some((e) => has(e, 'kick'));
   return {
     sec, fig: f.fig, rows: f.rows, left: f.left, aspect: f.aspect, key: f.key,
     // (the opening figure, under the cover, is never a column plate: page 1 opens with the figure first, its words beside it)

@@ -153,7 +153,7 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
     ...(leftMm ? { left: (y0: number, y1: number) => toX(leftMm(mm(y0), mm(y1))) } : {}),
     ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : 0,
   });
-  const swap = new Map<Element, Element>();
+  const swap = new Map<Element, Element>(), added: Element[] = [];
   laid.forEach((gr, i) => {
     const { g } = ok[i]!, n = names[i]!;
     let box = n.box;
@@ -162,8 +162,15 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
     g.setAttribute('transform', growTransform(box, gr));
     // (its leader from its dot to the nearest side of where the name now stands; one whose dot the name now covers is left as it was)
     const link = links.find((x) => x.name === i);
-    if (!link) return;
     const w = box.w * gr.k, h = box.h * gr.k, x = box.x + box.w / 2 - w / 2 + gr.dx, y = box.y + box.h / 2 - h / 2 + gr.dy;
+    if (!link) {
+      // (a name with no leader of its own that went far for clear ground draws one, from where it stood to the nearest side of where it stands: grow.ts slideOff)
+      if (!gr.from) return;
+      const end = { x: Math.max(x, Math.min(x + w, gr.from.x)), y: Math.max(y, Math.min(y + h, gr.from.y)) };
+      added.push(make(svg, 'line', { x1: r1(gr.from.x), y1: r1(gr.from.y), x2: r1(end.x), y2: r1(end.y), stroke: FAR_LEAD.color, 'stroke-width': r1(FAR_LEAD.w * pic.w),
+        'stroke-linecap': 'round', opacity: FAR_LEAD.op }));
+      return;
+    }
     const end = { x: Math.max(x, Math.min(x + w, link.dot.x)), y: Math.max(y, Math.min(y + h, link.dot.y)) };
     if (end.x === link.dot.x && end.y === link.dot.y) return;
     const el = leads[link.lead]!.el, from = leads[link.lead]!.ends[link.at];
@@ -176,5 +183,11 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
     const p = leadPaint(el);
     swap.set(el, make(svg, 'line', { x1: r1(from.x), y1: r1(from.y), x2: r1(end.x), y2: r1(end.y), stroke: p.color, 'stroke-width': p.w, 'stroke-linecap': 'round', opacity: p.op }));
   });
-  if (swap.size) svg.replaceChildren(...kids(svg).map((e) => swap.get(e) ?? e));
+  if (!swap.size && !added.length) return;
+  // (the leaders drawn here go over the picture and under every name)
+  const im = kids(svg).find((e) => tag(e) === 'image');
+  svg.replaceChildren(...kids(svg).flatMap((e) => (e === im ? [e, ...added] : [swap.get(e) ?? e])));
 }
+
+/** A leader drawn for a name that went far from where it stood: the figure's quiet line ink, its width a share of the picture's width. */
+const FAR_LEAD = { color: '#6f6a64', w: 1.2 / 818, op: '0.8' };

@@ -195,3 +195,14 @@ test('a pale vessel on an organ is ink; the organ shading and its fade to paper 
     for (const x of [5, 15, 40, 52, 56]) assert.equal(at(x), 0, `${name}: the organ at ${x} is not ink`);
   }
 });
+
+test('a name with no clear ground within reach goes further, up to FAR_REACH times, and keeps a leader to where it stood; one that finds ground near stays leaderless', () => {
+  // (a vein 200 units wide down the middle, as Fig. 5's IVC and atrium run under the names beside them: clear ground lies only beyond it)
+  const ink = inkOf((x) => x > 300 && x < 500), name = { x: 380, y: 300, w: 30, h: 17, f: 13.6 };
+  const [g] = placeNames([{ box: name }], PIC, UNIT, { ink });
+  const r = laidBox(name, g!);
+  assert.ok(r.x + r.w <= 300 || r.x >= 500, `clear of the vein (${r.x.toFixed(0)} to ${(r.x + r.w).toFixed(0)})`);
+  assert.deepEqual(g!.from, { x: 395, y: 308.5 }, 'a leader back to where it stood');
+  const near = { x: 302, y: 300, w: 30, h: 17, f: 13.6 }, [h] = placeNames([{ box: near }], PIC, UNIT, { ink: inkOf((x) => x > 300 && x < 330) });
+  assert.equal(h!.from, undefined, 'a short slide keeps no leader');
+});
