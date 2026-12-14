@@ -1,0 +1,156 @@
+{
+ "inter-400-14": {
+  "family": "inter",
+  "wght": 400,
+  "opsz": 14,
+  "bytes": 168264,
+  "glyphs": 1541,
+  "chars": 1055,
+  "features": [
+   "tnum"
+  ]
+ },
+ "inter-500-14": {
+  "family": "inter",
+  "wght": 500,
+  "opsz": 14,
+  "bytes": 168716,
+  "glyphs": 1541,
+  "chars": 1055,
+  "features": [
+   "tnum"
+  ]
+ },
+ "inter-600-14": {
+  "family": "inter",
+  "wght": 600,
+  "opsz": 14,
+  "bytes": 169140,
+  "glyphs": 1541,
+  "chars": 1055,
+  "features": [
+   "tnum"
+  ]
+ },
+ "inter-700-14": {
+  "family": "inter",
+  "wght": 700,
+  "opsz": 14,
+  "bytes": 169432,
+  "glyphs": 1541,
+  "chars": 1055,
+  "features": [
+   "tnum"
+  ]
+ },
+ "inter-600-32": {
+  "family": "inter",
+  "wght": 600,
+  "opsz": 32,
+  "bytes": 168268,
+  "glyphs": 1541,
+  "chars": 1055,
+  "features": [
+   "tnum"
+  ]
+ },
+ "symbols-400-14": {
+  "family": "symbols",
+  "wght": 400,
+  "opsz": 14,
+  "bytes": 3404,
+  "glyphs": 21,
+  "chars": 19,
+  "features": []
+ },
+ "symbols-600-14": {
+  "family": "symbols",
+  "wght": 600,
+  "opsz": 14,
+  "bytes": 3412,
+  "glyphs": 21,
+  "chars": 19,
+  "features": []
+ },
+ "fraunces-400-10": {
+  "family": "fraunces",
+  "wght": 400,
+  "opsz": 10,
+  "bytes": 76236,
+  "glyphs": 634,
+  "chars": 502,
+  "features": []
+ },
+ "fraunces-400-12": {
+  "family": "fraunces",
+  "wght": 400,
+  "opsz": 12,
+  "bytes": 76244,
+  "glyphs": 634,
+  "chars": 502,
+  "features": []
+ },
+ "fraunces-400-24": {
+  "family": "fraunces",
+  "wght": 400,
+  "opsz": 24,
+  "bytes": 76056,
+  "glyphs": 634,
+  "chars": 502,
+  "features": []
+ },
+ "fraunces-400-72": {
+  "family": "fraunces",
+  "wght": 400,
+  "opsz": 72,
+  "bytes": 76000,
+  "glyphs": 634,
+  "chars": 502,
+  "features": []
+ },
+ "fraunces-600-10": {
+  "family": "fraunces",
+  "wght": 600,
+  "opsz": 10,
+  "bytes": 76268,
+  "glyphs": 634,
+  "chars": 502,
+  "features": []
+ },
+ "fraunces-600-12": {
+  "family": "fraunces",
+  "wght": 600,
+  "opsz": 12,
+  "bytes": 76272,
+  "glyphs": 634,
+  "chars": 502,
+  "features": []
+ },
+ "fraunces-600-24": {
+  "family": "fraunces",
+  "wght": 600,
+  "opsz": 24,
+  "bytes": 76088,
+  "glyphs": 634,
+  "chars": 502,
+  "features": []
+ },
+ "fraunces-600-72": {
+  "family": "fraunces",
+  "wght": 600,
+  "opsz": 72,
+  "bytes": 76104,
+  "glyphs": 634,
+  "chars": 502,
+  "features": []
+ },
+ "mono-500": {
+  "family": "mono",
+  "wght": 500,
+  "opsz": null,
+  "bytes": 83492,
+  "glyphs": 769,
+  "chars": 482,
+  "features": []
+ }
+}

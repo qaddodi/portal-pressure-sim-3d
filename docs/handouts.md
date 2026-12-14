@@ -164,8 +164,13 @@ Whitespace left under it is the talk's end, which the owner's no-blank-area rule
 The summary, the aims, the review questions and a slide's case are read through the readings' braces like any slide's words; `tests/notes-end.test.ts` fails on a brace in any talk's notes.
 
 ## Print notes opens a PDF (14 Dec 2026)
-Owner: "just have the notes open as PDF right away, no need to click another button to print or save." A browser cannot save a page as a PDF without its print dialog, so the notes tab makes the PDF itself
-(`src/ui/deck/notes-pdf.ts`): the notes engine lays the notes out as the reader's paper's sheets in a page out of sight, each sheet is drawn from that layout (`notes-paint.ts`, which refuses a drawing that does not match the layout),
-written as a JPEG at 200 dpi and set one to a page in a PDF (`buildPdf`), and the tab goes to the file, so the browser's own viewer shows it (Mac, iPad, iPhone). The sheets are pictures: the text of the PDF cannot be selected.
-Any failure (a sheet that fails its check, a font that cannot be read, 150 s passed) shows the notes page with its Print button instead, as before; so does a notes page opened in the app's own tab (no pop-up).
-Tests: `tests/notes-pdf.test.ts` (the file's structure, read as a PDF reader reads it).
+Owner: "just have the notes open as PDF right away, no need to click another button to print or save", then "I want a real PDF". A browser cannot save a page as a PDF without its print dialog, so the notes tab makes the PDF itself
+(`src/ui/deck/notes-pdf.ts`): the notes engine lays the notes out as the reader's paper's sheets in a page out of sight, `notes-paint.ts` reads each sheet's layout back (the box of every letter, element and figure; nothing is laid out a second
+time) and draws it as a page through `pdf-draw.ts`, and the tab goes to the file, so the browser's own viewer shows it (Mac, iPad, iPhone).
+- **Text is text.** Each letter is set in the app's own font at the box the layout gave it, joined into words and lines (`PdfDraw.fillText`), with a ToUnicode table, so the PDF's words can be selected, searched and copied.
+  The fonts are static instances of the variable woff2 faces (`public/fonts/pdf/`, made by `python3 scripts/gen-pdf-fonts.py`, committed): Inter at four weights, the display face at the weights and optical sizes the notes use, the mono face and Inter's
+  symbols. The display face is set at its 93% size-adjust. `tests/pdf-fonts.test.ts` fails when a character any talk's notes print has no glyph in them.
+- **Shapes are shapes**: boxes, rounded corners, rules and gradients are PDF paths and shadings, clipped as the page clips. **Figures are pictures**: an SVG figure is drawn at 3 px to a CSS px (about 290 dpi) and written as an image with its mask,
+  so the words inside a figure's own picture are not selectable (the names laid over a figure are text).
+- Any failure (a sheet fails its check, a letter has no glyph, a font cannot be read, 150 s passed) shows the notes page with its Print button instead, as before; so does a notes page opened in the app's own tab (no pop-up).
+Tests: `tests/notes-pdf.test.ts` (the file, read back the way a PDF reader reads it) and `tests/pdf-fonts.test.ts`.

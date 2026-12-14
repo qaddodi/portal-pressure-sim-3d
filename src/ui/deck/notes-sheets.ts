@@ -73,3 +73,17 @@ export async function contactSheets(doc: Document, items: readonly { thumb: HTML
   }
   return out;
 }
+
+/** A picture as pixels, for a PDF: `src` drawn on a canvas `w` x `h` CSS px at `perPx` pixels to a px (an SVG figure is drawn at that size, so it is as sharp as its pixels),
+ *  then let go. Null when the browser will not give the pixels. */
+export function pixelsOf(doc: Document, src: CanvasImageSource, w: number, h: number, perPx: number, maxPixels = 6_000_000): { w: number; h: number; rgba: Uint8ClampedArray } | null {
+  const k = Math.min(perPx, Math.sqrt(maxPixels / Math.max(1, w * h))), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+  const cv = doc.createElement('canvas');
+  cv.width = cw; cv.height = ch;
+  try {
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    if (!g) return null;
+    g.drawImage(src, 0, 0, cw, ch);
+    return { w: cw, h: ch, rgba: g.getImageData(0, 0, cw, ch).data };
+  } catch { return null; } finally { cv.width = 0; cv.height = 0; }
+}

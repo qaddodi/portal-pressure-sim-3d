@@ -7,6 +7,8 @@
 // and a sheet that does not pass is not written as a picture: a wrong picture is worse than none.
 import { readBox, readLineBoxes, readStyle, readTextRects } from '../layout-snap.ts';
 import { base64 } from './notes-sheets.ts';
+import { PdfDraw, type Draw, type Pixels } from './pdf-draw.ts';
+import { PdfFonts } from './pdf-fonts.ts';
 
 /** What the check of a drawing found. `ok` is false when the picture must not be written; `reasons` says why, `warnings` are faults of the page's own layout that the picture shows faithfully. */
 export interface PaintReport {
@@ -98,13 +100,13 @@ const SVG_KEEP = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width',
   'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'text-anchor', 'dominant-baseline', 'text-transform', 'font-variant-caps', 'paint-order'];
 const SVG_QUIET: [string, string][] = [['opacity', '1'], ['display', 'inline'], ['visibility', 'visible'], ['mix-blend-mode', 'normal'], ['filter', 'none'], ['clip-path', 'none'], ['mask', 'none']];
 
-type Op = (g: CanvasRenderingContext2D) => void;
+type Op = (g: Draw) => void;
 interface Sink {
-  first: Map<Text, NonNullable<ReturnType<typeof firstLetter>>>; ops: Op[]; fonts: Set<string>; text: string[]; imgs: Promise<void>[];
+  first: Map<Text, NonNullable<ReturnType<typeof firstLetter>>>; ops: Op[]; fonts: Set<string>; faces: Set<string>; text: string[]; imgs: Promise<void>[];
   letters: number; drawn: number; figures: number; figuresDrawn: number; warnings: string[]; lines: DOMRect[]; figBoxes: DOMRect[];
 }
 
-function rrPath(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number[]): void {
+function rrPath(g: Draw, x: number, y: number, w: number, h: number, r: number[]): void {
   const [a, b, c, d] = r as [number, number, number, number];
   g.beginPath();
   g.moveTo(x + a, y);
@@ -116,10 +118,18 @@ function rrPath(g: CanvasRenderingContext2D, x: number, y: number, w: number, h:
 }
 
 const fontOf = (cs: CSSStyleDeclaration): string => `${cs.fontStyle === 'italic' || cs.fontStyle === 'oblique' ? 'italic ' : ''}${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+/** The variation and layout settings of a type, which a canvas's font string cannot carry (a canvas ignores them; the PDF's fonts do not:
+ *  the notes set their body in the display face at optical size 10). */
+const variationOf = (cs: CSSStyleDeclaration): string => (cs.fontVariationSettings && cs.fontVariationSettings !== 'normal' ? cs.fontVariationSettings : '');
+const clearOf = (v: string): string => (v && v !== 'normal' ? v : '');
+const featuresOf = (cs: CSSStyleDeclaration): string => `${clearOf(cs.fontVariantNumeric)} ${clearOf(cs.fontFeatureSettings)}`.trim();
+const faceKey = (font: string, cs: CSSStyleDeclaration): string => PdfFonts.key(font, variationOf(cs), featuresOf(cs));
+/** Sets the type of `cs` on a surface: its font string, and what that string cannot say. */
+function setType(g: Draw, font: string, cs: CSSStyleDeclaration): void { g.font = font; g.variation = variationOf(cs); g.features = featuresOf(cs); g.spacing = px(cs.letterSpacing) || 0; }
 const ascents = new Map<string, number>();
 /** The font's ascent and descent in px at the font set on `g` (the same numbers the page's layout used for the box of a line of letters). */
-function metrics(g: CanvasRenderingContext2D): { asc: number; desc: number } {
-  const key = g.font, hit = ascents.get(key);
+function metrics(g: Draw): { asc: number; desc: number } {
+  const key = g.font + (g.variation ?? ''), hit = ascents.get(key);
   if (hit != null) return { asc: hit, desc: ascents.get(`${key}|d`) ?? 0 };
   const m = g.measureText('Hxg');
   const size = parseFloat(/(\d+(?:\.\d+)?)px/.exec(g.font)?.[1] ?? '12');
@@ -182,17 +192,17 @@ function textOps(s: Sink, node: Text, el: HTMLElement, cs: CSSStyleDeclaration, 
     const size = px(mine.fontSize);
     if (size <= 0) { if (real) s.drawn++; return; }
     const font = fontOf(mine);
-    s.fonts.add(font);
+    s.fonts.add(font); s.faces.add(faceKey(font, mine));
     const next = letters[n + 1];
     const broken = next && next.r.top > l.r.top + l.r.height * 0.5 && next.at === l.at + l.text.length;
     const how = cs.textTransform, prev = l.at > 0 ? node.data[l.at - 1]! : ' ';
     let shown = real ? transformed(l.text, how, prev) : '';
     if (!real) { if (broken || l.r.width > 0.5) shown = '-'; } else if (broken && hyphened && /[\p{L}\p{N}]/u.test(l.text) && /[\p{L}\p{N}]/u.test(next!.text)) {
-      s.ops.push((g) => { g.font = font; g.fillStyle = mine.color; g.globalAlpha = alpha; g.textBaseline = 'alphabetic'; g.fillText('-', l.r.right, l.r.top + metrics(g).asc); });
+      s.ops.push((g) => { setType(g, font, mine); g.fillStyle = mine.color; g.globalAlpha = alpha; g.textBaseline = 'alphabetic'; g.fillText('-', l.r.right, l.r.top + metrics(g).asc); });
     }
     const box = l.r;
     s.ops.push((g) => {
-      g.font = font; g.fillStyle = mine.color; g.globalAlpha = alpha; g.textBaseline = 'alphabetic';
+      setType(g, font, mine); g.fillStyle = mine.color; g.globalAlpha = alpha; g.textBaseline = 'alphabetic';
       const caps = mine.fontVariantCaps;
       if (caps && 'fontVariantCaps' in g) Object.assign(g, { fontVariantCaps: caps });
       if (shown) g.fillText(shown, box.left, box.top + metrics(g).asc);
@@ -240,13 +250,13 @@ function pseudoOps(s: Sink, el: HTMLElement, cs: CSSStyleDeclaration, which: '::
   const words = contentText(ps.content);
   if (words == null) return;
   const font = fontOf(ps), size = px(ps.fontSize), text = transformed(words, ps.textTransform);
-  s.fonts.add(font);
+  s.fonts.add(font); s.faces.add(faceKey(font, ps));
   const eb = readBox(el), bl = px(cs.borderLeftWidth), bt = px(cs.borderTopWidth);
   const absolute = ps.position === 'absolute' || ps.position === 'fixed';
   const w0 = ps.width.endsWith('px') ? px(ps.width) : -1, h0 = ps.height.endsWith('px') ? px(ps.height) : -1;
   let left = 0, top = 0;
-  const fallback = (g: CanvasRenderingContext2D): number => { g.font = font; return g.measureText(text).width + px(ps.paddingLeft) + px(ps.paddingRight); };
-  const widthOf = (g: CanvasRenderingContext2D): number => (w0 >= 0 ? w0 : fallback(g));
+  const fallback = (g: Draw): number => { setType(g, font, ps); return g.measureText(text).width + px(ps.paddingLeft) + px(ps.paddingRight); };
+  const widthOf = (g: Draw): number => (w0 >= 0 ? w0 : fallback(g));
   if (absolute) {
     const host = cs.position !== 'static' ? el : positionedParent(el), cb = host ? readBox(host) : eb, hs = host ? readStyle(host) : cs;
     left = cb.left + px(hs.borderLeftWidth) + px(ps.left) + px(ps.marginLeft);
@@ -259,7 +269,7 @@ function pseudoOps(s: Sink, el: HTMLElement, cs: CSSStyleDeclaration, which: '::
     left = (last ? last.right : eb.left + bl + px(cs.paddingLeft)) + px(ps.marginLeft);
     top = last ? last.top : eb.top + bt + px(cs.paddingTop);
     if (ps.display === 'inline-block' && h0 >= 0) {
-      s.ops.push((g) => { g.font = fontOf(cs); top = (last ? last.top : top) + metrics(g).asc - h0 - px(ps.marginBottom); });
+      s.ops.push((g) => { setType(g, fontOf(cs), cs); top = (last ? last.top : top) + metrics(g).asc - h0 - px(ps.marginBottom); });
     }
   }
   const radii = radiiOf(ps, Math.max(w0, 0), Math.max(h0, 0));
@@ -269,7 +279,7 @@ function pseudoOps(s: Sink, el: HTMLElement, cs: CSSStyleDeclaration, which: '::
     const h = h0 >= 0 ? h0 : px(ps.lineHeight) || size * 1.2;
     if (!clear(ps.backgroundColor) && w > 0 && h > 0) { g.fillStyle = ps.backgroundColor; rrPath(g, left, top, w, h, radii); g.fill(); }
     if (!text || size <= 0) return;
-    g.font = font; g.fillStyle = ps.color; g.textBaseline = 'alphabetic';
+    setType(g, font, ps); g.fillStyle = ps.color; g.textBaseline = 'alphabetic';
     const m = metrics(g), lh = px(ps.lineHeight) || m.asc + m.desc;
     g.fillText(text, left + px(ps.paddingLeft), top + px(ps.paddingTop) + (lh - (m.asc + m.desc)) / 2 + m.asc);
   });
@@ -420,11 +430,15 @@ function overlapsOf(s: Sink): string[] {
   return out;
 }
 
+const newSink = (): Sink => ({
+  first: new Map(), ops: [], fonts: new Set(), faces: new Set(), text: [], imgs: [], letters: 0, drawn: 0, figures: 0, figuresDrawn: 0, warnings: [], lines: [], figBoxes: [],
+});
+
 /** A sheet drawn on a canvas of its own document from the layout the page already has, and checked against that layout. `fontCss` is the page's @font-face text with the files inlined.
  *  Never lays anything out: it only reads boxes and styles. The canvas is returned either way, with a report that says whether the picture may be written. */
 export async function paintSheet(sheet: HTMLElement, o: { scale: number; fontCss: string }): Promise<{ canvas: HTMLCanvasElement; report: PaintReport }> {
   const doc = sheet.ownerDocument, root = readBox(sheet), k = o.scale;
-  const s: Sink = { first: new Map(), ops: [], fonts: new Set(), text: [], imgs: [], letters: 0, drawn: 0, figures: 0, figuresDrawn: 0, warnings: [], lines: [], figBoxes: [] };
+  const s = newSink();
   walk(s, sheet, 1, o.fontCss);
   const cv = doc.createElement('canvas');
   cv.width = Math.round(root.width * k); cv.height = Math.round(root.height * k);
@@ -459,4 +473,25 @@ export async function paintSheet(sheet: HTMLElement, o: { scale: number; fontCss
   if (tested >= 3 && inked / tested < 0.9) reasons.push(`${tested - inked} of ${tested} lines of words checked have no ink where the page lays them`);
   const warnings = [...new Set([...s.warnings, ...overlapsOf(s)])];
   return { canvas: cv, report: { ok: !reasons.length, reasons, warnings, letters: s.letters, drawn: s.drawn, lines: tested, inked, figures: s.figures, figuresDrawn: s.figuresDrawn } };
+}
+
+/** A sheet drawn as one page of a PDF, from the layout the page already has (never laid out again): every letter is set as text in the PDF's own font at the box the layout gave it, every box,
+ *  rule and gradient is a shape, every figure a picture (`raster` reads one as pixels). Checked against that layout like the canvas drawing: a page with letters missing is refused, not written. */
+type Raster = (img: CanvasImageSource, w: number, h: number) => Pixels | null;
+export async function paintSheetPdf(sheet: HTMLElement, o: { fonts: PdfFonts; fontCss: string; raster: Raster }): Promise<{ draw: PdfDraw; report: PaintReport }> {
+  const root = readBox(sheet), s = newSink();
+  walk(s, sheet, 1, o.fontCss);
+  await o.fonts.prepare(s.faces);
+  await Promise.all(s.imgs);
+  const draw = new PdfDraw(o.fonts, { left: root.left, top: root.top, width: root.width, height: root.height }, o.raster);
+  // (the paper, then everything the layout put on it, in the order the painter walked the page)
+  // lint-ok raw-colour: the paper under the sheet is white whatever the app's look, as the printed page is (PAPER_VARS --paper)
+  draw.fillStyle = 'rgb(255, 255, 255)'; draw.fillRect(root.left, root.top, root.width, root.height);
+  for (const op of s.ops) { try { op(draw); } catch (e) { s.warnings.push(`a drawing step failed: ${String((e as Error)?.message ?? e).slice(0, 80)}`); } }
+  const reasons: string[] = [];
+  if (s.letters && s.drawn / s.letters < 0.98) reasons.push(`only ${s.drawn} of ${s.letters} letters of the page were found a box to be drawn in`);
+  if (s.figuresDrawn < s.figures) reasons.push(`${s.figures - s.figuresDrawn} of ${s.figures} figures could not be drawn`);
+  if (draw.letters && draw.lost / draw.letters > 0.005) reasons.push(`${draw.lost} of ${draw.letters} letters have no glyph in the PDF's fonts (${[...o.fonts.missing.keys()].slice(0, 8).join(' ')})`);
+  const warnings = [...new Set([...s.warnings, ...overlapsOf(s), ...draw.warnings])];
+  return { draw, report: { ok: !reasons.length, reasons, warnings, letters: s.letters, drawn: s.drawn, lines: 0, inked: 0, figures: s.figures, figuresDrawn: s.figuresDrawn } };
 }
