@@ -9,7 +9,7 @@ import { EDGES, NODES } from '../src/engine/hales/portal/topology.js';
 import { LENS_IDS } from '../src/scene/lenses/model.ts';
 import { shownLens } from '../src/scene/lenses/in-view.ts';
 import { KEY_UNIT } from '../src/scene/labels/unit-rule.ts';
-import { StationExtras, dropVessel, readingLensOf, type ReadEnv } from '../src/scene/labels/readings.ts';
+import { CHAMBERS, StationExtras, dropVessel, readingLensOf, type ReadEnv } from '../src/scene/labels/readings.ts';
 import { STATIONS } from '../src/scene/labels/stations.ts';
 import { MICRO_UNIT, microLensOf, microNumber } from '../src/scene/lobule/lens-reading.ts';
 import { readingText } from '../src/scene/lobule/captions.ts';
@@ -58,7 +58,12 @@ test('the Anatomy: under every lens each station prints the quantity its key nam
       const want = QUANTITY[lens]?.q ?? 'pressure';
       assert.equal(ex.lens, want, `${st.id} under ${lens}`);
       n++;
-      if (lens === 'drop') {
+      if (lens === 'drop' && CHAMBERS.has(st.node)) {
+        // (a heart chamber is a pool, not a vessel: no drop of its own, never the IVC's; owner's audit 14 Dec 2026, "Right atrium 11.9 mmHg drop")
+        assert.equal(dropVessel(st.node, sick.Q, () => true), -1, `${st.id}: a chamber has no vessel`);
+        assert.equal(ex.number, '—', `${st.id}: a chamber prints no drop`);
+        assert.equal(ex.unit, '', `${st.id}: and no unit for one`);
+      } else if (lens === 'drop') {
         const k = dropVessel(st.node, sick.Q, () => true), e = edges[k]!;
         const d = Math.abs(sick.P[NI.get(e.from)!]! - sick.P[NI.get(e.to)!]!);
         assert.equal(ex.number, d.toFixed(1), `${st.id}: the drop along ${e.id}`);
@@ -71,6 +76,7 @@ test('the Anatomy: under every lens each station prints the quantity its key nam
     }
   }
   assert.ok(n > 150, `${n} station × lens readings judged`);
+  assert.ok(CHAMBERS.has('RA') && STATIONS.some((st) => st.node === 'RA'), 'the right atrium is a chamber station, judged above');
 });
 
 test('the Anatomy: a station named for a vessel prints the drop along that vessel; a healthy patient reads no congestion', () => {

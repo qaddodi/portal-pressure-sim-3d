@@ -327,7 +327,9 @@ function visit(el: Element, c: Ctx, above: number, clips: ClipRect[], k: number,
             at += ch.length;
             if (!cr || cr.width <= 0) continue;
             if (SYMBOLS.test(ch)) { c.out.push({ k: 'path', d: symbolPath(ch, cr.left, cr.top + cr.height / 2 - fpx / 2, cr.width, fpx), m: [1, 0, 0, 1, 0, 0], fill: null, stroke: cs.color, sw: Math.max(1, fpx * 0.1), join: 'round', cap: 'round', alpha, clip: own, clips: inner } as Paintable); continue; }
-            emit({ k: 'text', text: transformed(ch, cs.textTransform), x: unturned(cr, turn).x, y: cr.top + cr.height / 2, w: unturned(cr, turn).w, font, fill: cs.color, halo: sw > 0 ? sc : '', haloW: sw, spacing: 0, rot: turn, alpha, clip: own, clips: inner, ...(ts.length ? { ts } : {}) } as Paintable);
+            // (a letter keeps its word's tracking: one letter draws the same with it, and the printed notes set the letters again as one word with that tracking, figures/svg.ts wordRuns)
+            emit({ k: 'text', text: transformed(ch, cs.textTransform), x: unturned(cr, turn).x, y: cr.top + cr.height / 2, w: unturned(cr, turn).w, font, fill: cs.color,
+              halo: sw > 0 ? sc : '', haloW: sw, spacing: spaced ? ls : 0, rot: turn, alpha, clip: own, clips: inner, ...(ts.length ? { ts } : {}) } as Paintable);
           }
           continue;
         }

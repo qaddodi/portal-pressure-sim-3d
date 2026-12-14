@@ -11,6 +11,7 @@ class E {
   children: E[] = []; attrs: Record<string, string> = {}; className = ''; readonly tagName: string; readonly ownerDocument: D;
   constructor(tagName: string, ownerDocument: D) { this.tagName = tagName; this.ownerDocument = ownerDocument; }
   getAttribute(k: string): string | null { return this.attrs[k] ?? null; }
+  getAttributeNames(): string[] { return Object.keys(this.attrs); }
   setAttribute(k: string, v: string): void { this.attrs[k] = v; }
   textContent: string | null = null; parent: E | null = null;
   get parentElement(): E | null { return this.parent; }
@@ -29,7 +30,9 @@ const text = (x: number, y: number, said: string, size = 13.6, more: Record<stri
 const asEl = (e: E): Element => e as unknown as Element;
 const dot = (x: number, y: number): E => el('rect', { x: x - 3.05, y: y - 3.05, width: 6.1, height: 6.1, rx: 3 });
 const names = (svg: E): E[] => svg.children.filter((k) => k.getAttribute('data-name') != null);
-const said = (g: E): string => g.children.map((t) => t.textContent).join(' ');
+// (a printed line is one text of runs, oneTextPerLine: its words are its runs')
+const deep = (e: E): string => e.textContent ?? e.children.map(deep).join('');
+const said = (g: E): string => g.children.map(deep).join(' ').replace(/\s+/g, ' ').trim();
 const PIC = { w: 818, h: 792 };
 const inkOf = (cw: number, ch: number, on: (x: number, y: number) => boolean): string => {
   const grid = new Uint8Array(cw * ch);
@@ -155,4 +158,19 @@ test('item 11: a column is for the parts in its own band; a name whose part lies
     assert.ok(Number(halo.getAttribute('stroke-width')) > Number(f.getAttribute('stroke-width')));
   }
   assert.equal(parseInkAttr(near.getAttribute('data-ink')) !== null, true);
+});
+
+test('an organ caption stands on its own organ or is left off: never slid far onto another organ, never tucked under another name as if a line of it (RIGHT ATRIUM on the liver, KIDNEY under the IMV)', () => {
+  const cap = (x: number, y: number, said: string): E => el('g', { 'data-name': `${x} ${y - 7.5} ${said.length * 9} 15 12` }, text(x, y, said, 12, { 'letter-spacing': 2 }));
+  const reading = el('g', { 'data-name': '300 200 150 17 13.6' }, text(300, 208, 'Inferior mesenteric vein 11 mmHg'));
+  // (clear ground everywhere but a broad band down the middle, where the atrium's caption was set: it can only stand clear far from there)
+  const build = (): E => el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': inkOf(96, 40, (x) => x > 360 && x < 500) }, el('image', { x: 0, y: 0, width: 818, height: 792 }),
+    reading, cap(302, 238, 'KIDNEY'), cap(400, 600, 'RIGHT ATRIUM'), cap(100, 600, 'STOMACH'));
+  const svg = build();
+  layNames(asEl(svg), 120);
+  const left = names(svg).map(said);
+  assert.ok(left.some((w) => w.startsWith('Inferior mesenteric vein')), 'the reading stands');
+  assert.ok(!left.includes('KIDNEY'), `a caption tucked under a reading is left off (${left.join(' | ')})`);
+  assert.ok(!left.includes('RIGHT ATRIUM'), 'a caption that could only stand far from its organ is left off');
+  assert.ok(left.includes('STOMACH'), 'a caption on clear ground of its own stays');
 });

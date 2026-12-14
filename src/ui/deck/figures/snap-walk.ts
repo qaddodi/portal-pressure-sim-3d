@@ -17,6 +17,8 @@ import { caseOf, type Deck } from '../../../decks/schema.ts';
 import type { LookChoice } from '../../../looks/looks.ts';
 import { MICRO_QUALITY, MICRO_RATIO, isMicroscope, type FigureAsk } from './blocks.ts';
 import { notesCamera } from '../camera-ask.ts';
+import { notesFrame } from '../../../scene/camera/notes-frame.ts';
+import { frameInset } from './fit.ts';
 import { notesNames } from '../../../scene/labels/notes-names.ts';
 import { tagPanel } from './group.ts';
 import { walkOrder } from './timeline.ts';
@@ -102,6 +104,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
     // the look the notes print in (Light), the flow marks off and the figure's own detail pinned: in memory only, and put back below
     s.setUnsaved({ look: 'light' as LookChoice, lookChosen: true, autoDetail: false });
     notesCamera.wholeRoute = true;
+    notesFrame.inset = frameInset;
     notesNames.on = true;
     if (marks.chevrons) { b.setUnsaved({ chevrons: false, keyChevrons: false }); sceneApi.setBlood({}); }
     clock.setDrawing(false);
@@ -198,6 +201,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
     if (!on.stopped() && on.extra) await takeScopes({ api, plan, items, scopes, extra: on.extra, stopped: on.stopped, real: waitReal, limit: FIGURE_MS });
   } finally {
     notesCamera.wholeRoute = false;
+    notesFrame.inset = null;
     notesNames.on = false;
     setStaticLayout(false); setStaticApply(false); setCaptureStill(false); setCaptureSettle(false); unholdCss(); setModelBank(false);
     figureShot.release();

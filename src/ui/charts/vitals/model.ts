@@ -4,6 +4,7 @@
 // a plot of the hemoglobin over the next 48 hours where the EKG strip was (owner, 4 Dec 2026, his pick 1a, docs/approved/vitals-hb.md): from the reading now to where it settles, on the
 // engine's own refill clock, over Baveno VIII 5.4's target 7 to 8 shaded, both ends numbered. A pure function of what it is given: the card keeps the eased numbers, the held alarm
 // flags and the strip's points.
+import { PAPER_FIGURE_MAX_PX } from '../paper-ink.ts';
 import { MAP_BETA_CUT, SBP_BETA_CUT } from '../../../engine/hales/portal/kidney-cuts.js';
 import { TRANSFUSE } from '../../../engine/hales/portal/transfusion-cuts.js';
 import { hbAfter } from '../../../engine/hales/portal/hb-refill.js';
@@ -65,18 +66,29 @@ export interface VitalsSpec {
   /** where the hemoglobin settles once the plasma has refilled (the plot's far end) */
   toHb?: number;
   strip?: Strip | null;
+  /** on paper (the notes): the numerals are capped at a figure's type, never larger than the page's headings (`PAPER_BIG`) */
+  paper?: boolean;
 }
 
 export interface Layout { w: number; h: number; pad: number; ew: number; eh: number; top: number; bot: number; y0: number; big: number; cols: number[]; rail: number }
+/** The largest a reading's numerals are drawn on paper (the figure's largest word, paper-ink.ts): the screen's 46 px printed at 30 pt,
+ *  larger than the heading over it (design lead, 14 Dec 2026, C2). */
+export const PAPER_BIG = PAPER_FIGURE_MAX_PX;
+/** The widest mean a pressure's slot is sized for: two digits on the screen (its card's height and numerals are pinned to it: tests/charts-vitals.test.ts), three on paper, "(104)" (a mean past 99 ran
+ *  into the unit, C5). */
+const meanSlot = (paper: boolean): string => (paper ? '(888)' : '(88)');
 const small = (b: number) => Math.max(12, Math.round(b * 0.55));
 const widthOf = (s: string, size: number, wt: number) => measure(s, size, wt);
 
 /** The size and place of everything, from the box's width and the cells' words. The numbers are sized from the width first and the strip takes what the card's height allows (up to 110 px). */
-export function vitalsLayout(w: number, cells: readonly Pick<Cell, 'id' | 'u' | 'd'>[], rail: boolean): Layout {
+export function vitalsLayout(w: number, cells: readonly Pick<Cell, 'id' | 'u' | 'd'>[], rail: boolean, paper = false): Layout {
   const pad = PAD, ew = w - 2 * pad, n = Math.max(1, cells.length);
-  const need = (c: Pick<Cell, 'id' | 'u' | 'd'>, b: number) => (c.id === 'map' ? widthOf('888/88', b, 700) + widthOf('(88)', small(b), 700) + 4 : widthOf(c.d ? '88.8' : '888', b, 700)) + widthOf(c.u, 12, 500) + 16;
+  const need = (c: Pick<Cell, 'id' | 'u' | 'd'>, b: number) => (c.id === 'map'
+    ? widthOf('888/88', b, 700) + widthOf(meanSlot(paper), small(b), 700) + 4
+    : widthOf(c.d ? '88.8' : '888', b, 700)) + widthOf(c.u, 12, 500) + 16;
   const needAll = (b: number) => cells.reduce((a, c) => a + need(c, b), 0);
-  let big = Math.round(clamp(Math.min((ew / n) * 0.42, 46), 22, 46));
+  const cap = paper ? PAPER_BIG : 46;
+  let big = Math.round(clamp(Math.min((ew / n) * 0.42, cap), Math.min(22, cap), cap));
   while (!(needAll(big) <= ew || big <= 14)) big -= 2;
   const spare = Math.max(0, ew - needAll(big)) / n;
   const cols: number[] = [];
@@ -104,7 +116,7 @@ export function vitalsFrame(spec: VitalsSpec, w: number, pal: Palette): Frame {
   const cells = spec.cells, hold = spec.hold === true, hbRail = spec.rail === 'hb' && !hold;
   const hbCell = hbRail ? cells.find((c) => c.id === 'hb') : undefined;
   const railOn = (hold && cells.some((c) => c.id === 'map')) || !!hbCell;
-  const L = vitalsLayout(Math.max(120, Math.round(w)), cells, railOn);
+  const L = vitalsLayout(Math.max(120, Math.round(w)), cells, railOn, spec.paper === true);
   // (the hemoglobin plot takes the strip's place and the rail's room above the numbers: the card is as tall as it was with the rail, 4 Dec)
   const lift = hbCell ? RAIL_H : 0;
   const { pad, ew, eh, top, bot, big } = L, y0 = L.y0 + lift;
@@ -127,7 +139,7 @@ export function vitalsFrame(spec: VitalsSpec, w: number, pal: Palette): Frame {
   const ink = (id: string) => (id === 'hr' ? ecg : id === 'map' ? art : bright);
   cells.forEach((c, i) => {
     const x = L.cols[i]!, by = y0 + 12 + 6 + big, col = ink(c.id), p = printed(c), sm = small(big);
-    const rw = widthOf(c.id === 'map' && p.mean ? '888/88' : c.d ? '88.8' : '888', big, 700), nw = widthOf(p.main, big, 700), mw = p.mean ? widthOf('(88)', sm, 700) + 4 : 0;
+    const rw = widthOf(c.id === 'map' && p.mean ? '888/88' : c.d ? '88.8' : '888', big, 700), nw = widthOf(p.main, big, 700), mw = p.mean ? widthOf(meanSlot(spec.paper === true), sm, 700) + 4 : 0;
     shapes.push({ k: 'text', x, y: y0 + 12, s: c.k, size: 12, weight: 600, color: c.bad ? alarm : col === bright ? text : col, key: `k-${c.id}` });
     // the number stands in the room of the widest it can be, flush to its right edge, so the unit never moves as a reading changes;
     // an alarm is red digits and a red unit on the dark screen, no filled box (owner, 27 Nov, L5)

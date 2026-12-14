@@ -69,10 +69,19 @@ export function hasRecording(deckId: string, slideId: string, tool: { kind?: unk
 // (the Doppler's picture is drawn by the model with the recording laid in a feed of its own: ui/tests/doppler/print.tsx)
 registerPaper('doppler', (c) => { const note = notesOf(c.deckId)?.doppler[c.slideId]; return note ? createElement(DopplerPaper, { note, tool: c.tool }) : null; });
 
-/** An instrument's picture as a figure of the page, not a card: the monitor's own rounded plate (its ground, a box on the paper) is left off, so the tracing stands on the page as a plot does
- *  (owner, 14 Dec 2026: no card boxes, nothing with a sharp or boxed ground). The Doppler keeps its black image: a spectral Doppler is an ultrasound picture, rounded to the card's own corners. */
+/** A chart as a figure of the page, not a card: the rounded ground the card draws behind its plot on screen (a plate, one rect across the whole picture, its corners rounded, filled in the card's
+ *  surface colour) is left off, so the plot stands on the paper (owner, 14 Dec 2026: no card boxes, nothing with a sharp or boxed ground). One rule for every picture of every card (the monitors, the
+ *  vitals, the beat strips, the curves, the paths, the Doppler: design lead, section C1): a filled rounded rect as wide as the picture and over half as tall goes. The Doppler keeps its black image: a
+ *  spectral Doppler is an ultrasound picture, rounded to the card's own corners, and the image is not a rect. Anything else that is rounded or filled (a bar, a tag, a zone) stays. */
 export function onThePage(svg: string): string {
-  return svg.replace(/^(<svg [^>]*>)<rect x="0" y="0" width="[\d.]+" height="[\d.]+" rx="12"[^>]*\/>/, '$1');
+  const box = /^<svg [^>]*?viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);
+  if (!box) return svg;
+  const W = Number(box[1]), H = Number(box[2]);
+  return svg.replace(/<rect ([^>]*?)\/>/g, (all, a: string) => {
+    const g = (k: string): number => Number(new RegExp(`(?:^|\\s)${k}="([-\\d.]+)"`).exec(a)?.[1]);
+    const fill = /(?:^|\s)fill="([^"]*)"/.exec(a)?.[1];
+    return g('rx') > 0 && g('x') <= 0.5 && g('width') >= W - 1 && g('height') > H * 0.5 && fill && fill !== 'none' ? '' : all;
+  });
 }
 /** A monitor's head line, as the card draws it above the plot: its words ("CATHETER TIP PRESSURE · mmHg", "NEEDLE · mmHg": always upper case and ending in the unit). */
 const HEAD_LINE = /<text ([^>]*)>[A-Z][A-Z ,\-]*· mmHg<\/text>/;
@@ -191,8 +200,10 @@ export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, s
   } catch { return pics; }
   const one = pics[0]!, w = wide[0];
   return w && wide.length === 1 && Math.abs(heightOf(w) - heightOf(one)) < 1 ? [one.replace(/^<svg /, `<svg data-strip="${attr(w)}" `)] : pics;
-  function finish(svg: string): string {
-    if (kind === 'hvpg' || kind === 'reading') return withCaption(dropHead(onThePage(svg)), instrumentCaption(kind, labelOf(svg), headOf(svg)));
+  function finish(drawn: string): string {
+    // (every picture stands on the page with no card ground behind it: onThePage)
+    const svg = onThePage(drawn);
+    if (kind === 'hvpg' || kind === 'reading') return withCaption(dropHead(svg), instrumentCaption(kind, labelOf(svg), headOf(svg)));
     if (kind === 'fibroscan') return withCaption(svg, instrumentCaption(kind, labelOf(svg), svg.includes('<image') ? 'map' : '', whoseMap(slide, zone)));
     if (kind === 'forest') return withCaption(svg, instrumentCaption(kind, labelOf(svg)));
     return svg;
