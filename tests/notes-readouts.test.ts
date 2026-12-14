@@ -16,15 +16,15 @@ const row = (rows: Readout[], k: string): Readout | undefined => rows.find((r) =
 
 test('a reading is a name, a number and a unit of its own: the unit is never inside the number, a percent sits tight against it', () => {
   const rows = readoutsOf(tiles(['pv', 'pvFlow', 'shunt']), fp({ pv: 20.84, pvFlow: 1.07, shunt: 0.88 }), null, none);
-  assert.deepEqual(rows.map((r) => [r.name, r.value, r.unit, r.tight]), [['Portal vein pressure', '20.8', 'mmHg', false], ['Portal vein flow', '1.1', 'L/min', false], ['Blood shunted', '88', '%', true]]);
+  assert.deepEqual(rows.map((r) => [r.name, r.value, r.unit, r.tight]), [['Portal vein pressure', '21', 'mmHg', false], ['Portal vein flow', '1.1', 'L/min', false], ['Blood shunted', '88', '%', true]]);
   const html = readoutsHTML(rows);
-  assert.match(html, /<span class="sl">Portal vein pressure<\/span> <span class="n">20\.8<\/span> <span class="u">mmHg<\/span>/);
+  assert.match(html, /<span class="sl">Portal vein pressure<\/span> <span class="n">21<\/span> <span class="u">mmHg<\/span>/, 'a station prints whole on paper (his ruling, 14 Dec)');
   assert.match(html, /<span class="n">88<\/span><span class="u t">%<\/span>/);
 });
 
 test('where a reading started stands beside it ("from 9.5"), and a blood pressure says its mean', () => {
   const rows = readoutsOf(tiles(['pv', 'map', 'hr'], { delta: true }), fp({ pv: 20.8, map: 90, sbp: 129, dbp: 70, hr: 65 }), fp({ pv: 9.5, map: 85, sbp: 118, dbp: 68, hr: 65 }), none);
-  assert.deepEqual(row(rows, 'pv')!.notes, ['from 9.5']);
+  assert.deepEqual(row(rows, 'pv')!.notes, ['from 10'], 'where a station started, whole too');
   assert.equal(row(rows, 'map')!.value, '129/70');
   assert.deepEqual(row(rows, 'map')!.notes, ['mean 90', 'from 85']);
   assert.deepEqual(row(rows, 'hr')!.notes, ['unchanged']);
@@ -33,12 +33,13 @@ test('where a reading started stands beside it ("from 9.5"), and a blood pressur
 
 test('a number the page already prints is not printed again: in the slide\'s words, on its chart with the unit, or in the background', () => {
   const base = fp({ pv: 20.8, pvFlow: 1.1, ppg: 14.3 });
+  // (the portal pressure is a station: the page prints it whole, 21)
   const all = (printed: string, said: string[] = []) => readoutsOf(tiles(['pv', 'pvFlow', 'ppg']), base, null, none, new Set(said), printed).map((r) => r.key);
   assert.deepEqual(all(''), ['pv', 'pvFlow', 'ppg']);
   assert.deepEqual(all('', ['pv']), ['pvFlow', 'ppg'], 'a reading the line prints from its token');
   assert.deepEqual(all('Portal flow is 1.1 L/min'), ['pv', 'ppg']);
-  assert.deepEqual(all('rises to 120.8 mmHg and 11.1 L/min'), ['pv', 'pvFlow', 'ppg'], 'a number inside another is not the same number');
-  const chart = chartText('<svg><text x="1">20.8 mmHg</text><text x="2">0</text><text>14.3<tspan>&nbsp;mmHg</tspan></text></svg>');
+  assert.deepEqual(all('rises to 121 mmHg and 11.1 L/min'), ['pv', 'pvFlow', 'ppg'], 'a number inside another is not the same number');
+  const chart = chartText('<svg><text x="1">21 mmHg</text><text x="2">0</text><text>14.3<tspan>&nbsp;mmHg</tspan></text></svg>');
   assert.deepEqual(all(chart), ['pvFlow'], 'a chart that labels the end value with its unit says it once');
 });
 
@@ -46,7 +47,8 @@ test('a pressure the figure or a chart labels bare, and a reading it labels with
   const base = fp({ sin: 31.04, asc: 5600, pvFlow: 1.7 });
   const keys = (labels: string[]) => readoutsOf(tiles(['sin', 'asc', 'pvFlow']), base, null, none, new Set(), '', labels).map((r) => r.key);
   assert.deepEqual(keys([]), ['sin', 'asc', 'pvFlow']);
-  assert.deepEqual(keys(['Sinusoids', '31.0']), ['asc', 'pvFlow'], 'a pressure labelled bare under a lens that names mmHg');
+  assert.deepEqual(keys(['Sinusoids', '31.0']), ['asc', 'pvFlow'], 'a pressure labelled bare under a lens that names mmHg (the readout, a station, prints it whole)');
+  assert.deepEqual(keys(['Sinusoids', '31']), ['sin', 'asc', 'pvFlow'], 'a bare whole number may be a step marker: never taken for the pressure');
   assert.deepEqual(keys(['Ascites', '5.6 L']), ['sin', 'pvFlow'], 'a volume labelled with its unit');
   assert.deepEqual(keys(['1.7', '5.6']), ['sin', 'asc', 'pvFlow'], 'a bare number is not a flow or a volume');
   assert.deepEqual(labelsOf('<svg><text x="1" y="2">31.0</text><text x="1" y="2">31.0</text><text x="3" y="2">Ascites <tspan>5.6&nbsp;L</tspan></text></svg>'), ['31.0', 'Ascites 5.6 L'], 'a text drawn twice for its halo is one label');
@@ -77,7 +79,7 @@ test('every readout of every talk is one aligned row, named in plain words, with
     for (const block of html.split('<section class="slide">').slice(1)) for (const p of block.matchAll(/<p class="rd[^"]*">([\s\S]*?)<\/p>/g)) for (const st of p[1]!.split('<span class="st">').slice(1)) {
       rows++;
       const n = (re: RegExp): number => (st.match(re) ?? []).length;
-      if (n(/<span class="sl">/g) !== 1 || n(/class="n"/g) !== 1 || n(/<span class="u[ "]/g) !== 1 || n(/<span class="rule">/g) !== 1) bad.push(`${id}: ${st.slice(0, 120)}`);
+      if (n(/<span class="sl">/g) !== 1 || n(/class="(?:n|said)"/g) !== 1 || n(/<span class="u[ "]/g) !== 1 || n(/<span class="rule">/g) !== 1) bad.push(`${id}: ${st.slice(0, 120)}`);
       const text = st.replace(/<[^>]+>/g, ' ');
       if (/\bmodel\b|simulat/i.test(text)) bad.push(`${id}: names the model: ${text.trim()}`);
       if (/\d(mmHg|kPa|L\/min|g\/dL|cm\/s|mm|cm)\b/.test(st.replace(/<[^>]+>/g, ''))) bad.push(`${id}: a unit run into its number: ${text.trim()}`);

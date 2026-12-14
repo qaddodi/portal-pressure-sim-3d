@@ -30,6 +30,9 @@ plate: geometry, markup, the fill beside the figure), `notes-pages.ts` (regions 
   In the node stand-in (20 made-up talks a paper) nine sheets in ten leave at most 12% of the page empty and none but the last a quarter.
 - **The figure is large**: up to two thirds of the text width (about 124 mm on Letter), as tall as half the sheet's room at most, and never so wide that the words beside it run under 52 mm; smaller, down to 60%, when that keeps the whole block (case, chart, questions) on its sheet. While more than a fifth of a sheet's column area is free, a block whose plate does not fit is set in the columns there. A question never breaks from its answer between columns, nor a chart or a figure from its caption.
 - **Charts stay as they are.** A chart prints at a column's width, never shrunk and never melted; beside the figure only when a column's width is free there.
+  **The ladder at a column's width** (his pick on the ladder mocks, "A Column width", 14 Dec 8:57 AM ET; mocks in `/mnt/project-files/mocks/notes-ladder-14dec/`): only a chart whose x axis is
+  time (the pressure trace, the catheter's reading: `TIME_AXIS_KINDS` in notes-charts.ts) may print as a strip across both columns. A chart of fixed categories (the profile, the flows bar) keeps
+  the card's own shape at a column's width (`tests/notes-charts.test.ts` fails any other chart that carries a strip).
 - **Type, as a journal sets it.** Kicker in small spaced capitals, the plate's title 17 pt drawn in the display face, the key line 10.4 pt, the words beside the figure in the reading face (below); hyphenated; a paragraph told by its indent, not a gap.
 - **A block with no figure is unchanged**: the two columns, the key line under the title, the chart in its column.
 - It holds on **Letter, A4 and the iPhone print dialog's sheet** (186 x 212 mm), from the sheet's own size (`roomOf`).
@@ -67,7 +70,15 @@ plate: geometry, markup, the fill beside the figure), `notes-pages.ts` (regions 
 - The mock's contour came from a crop of an earlier print; the build draws each figure on the reader's device and reads its outline from that picture (rows of 1/48 of the height).
 - Order: key line, background, question, then on screen and the chart, then the sources (the mock's order), beside the figure and then on under it. A block with no figure keeps the order of `notes-pdf-layout.md`.
 
+## Rulings of 14 Dec 2026 (print only; the app is unchanged)
+- **Whole numbers for stations** (his pick, 9:01 AM ET, card "Should printed station pressures always be whole numbers?"): a pressure read at one place (PV, sinusoids, WHVP, FHVP, IVC, RA, a
+  vessel's label on a figure, its change above healthy) prints whole, as the charts print it; a gradient (HVPG, PPG, EUS-PPG, a drop, across a stent) keeps one decimal. A reading the words call
+  approximate ("about") prints whole. `STATION_KEYS` and `paperWhole` in text/tokens.ts, place `'paper'`; figures/svg.ts `stationsWhole`; `tests/paper-stations.test.ts`.
+- **The summary table prints** ("Print the tables"), across the measure, the number then its arrow small after it, its first row the **normal ranges** ("normal ranges ... first line",
+  "Ranges", "one row"; his pick "Use these, dash WHVP/FHVP": PV 5–10, RA 0–8, HVPG 1–5, PPG ≤5, no ascites; each a sourced fact in src/clinical/facts.ts). `notes-table.ts`, `tests/notes-table.test.ts`.
+
 ## Rejected (the directions he did not pick)
+- The profile and the flows bar stretched as a strip across both columns (the strip of 14 Dec morning, 880 px wide with its height capped: 3.5 to 1, "the full width ladder looks like shit").
 - B, Ghost (the figure fades under the text column), C, Plate (a big figure melting into the lead), D, Bleed (runs off the page edge, the charts' tinted panels melt too). Not built.
 - The figure in a tinted rounded box (the first figures, 13 Dec): the box is what he called "squares inside" the figure.
 

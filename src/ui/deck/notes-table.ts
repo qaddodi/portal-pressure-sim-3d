@@ -7,6 +7,8 @@
 import type { Deck, Slide, TableRowSpec, TableSpec } from '../../decks/schema.ts';
 import { tableModel, type Cell, type Fp, type ResolvedRow } from '../talk/table-model.ts';
 import { bakedById } from '../charts/baked/store.ts';
+import { fact, type Fact } from '../../clinical/facts.ts';
+import { GAPS } from './notes-type.ts';
 
 const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
@@ -35,6 +37,25 @@ export function unitRuns(units: readonly string[]): { unit: string; span: number
   return out;
 }
 
+/** The normal range of a column, the table's first row (owner, 14 Dec 2026: "normal ranges ... first line", "Ranges", "one row"; his pick: "Use these, dash WHVP/FHVP"). Each is a fact with its
+ *  source (src/clinical/facts.ts); a column with none prints a dash (the WHVP and FHVP have no normal range of their own in the sources read), and the ascites columns read "No ascites". */
+const NORMAL: Readonly<Record<string, () => Fact>> = {
+  pv: () => fact('pv.normal'), ra: () => fact('ra.normal'), hvpg: () => fact('hvpg.range-1-dash-5-mmhg'), ppg: () => fact('ppg.le-5-mmhg'),
+};
+/** A range as its cell prints it: the fact's text without the unit, which the unit row carries. */
+export const normalCell = (k: string): string => {
+  const f = NORMAL[k]?.() ?? null;
+  return f ? f.text.replace(new RegExp(`\\s*${f.unit}$`), '') : '';
+};
+/** The first row: the normal ranges, or '' where fewer than two columns have one (a table of other readings: a row of dashes says nothing). */
+function normalRow(cols: readonly { k: string }[], asc: boolean): string {
+  // (the ascites columns, at the end of the model's columns, are one cell: no ascites is normal)
+  const cells = cols.filter((c) => !(asc && (c.k === 'saag' || c.k === 'tp'))).map((c) => normalCell(c.k));
+  if (cells.filter(Boolean).length < 2) return '';
+  const tds = cells.map((t) => (t ? `<td class="tr"><span class="n">${esc(t)}</span></td>` : '<td class="tr tz">–</td>')).join('');
+  return `<tr class="nr"><th scope="row">Normal range</th>${tds}${asc ? '<td class="tr tw" colspan="2">No ascites</td>' : ''}</tr>`;
+}
+
 const ARROW: Readonly<Record<string, string>> = { 2: '↑↑', 1: '↑', 0: '•', '-1': '↓', '-2': '↓↓' };
 
 function cellHTML(c: Cell): string {
@@ -47,7 +68,8 @@ function cellHTML(c: Cell): string {
     case 'none': return `<td class="tr tw" colspan="2">${esc(c.text)}</td>`;
     default: {
       const tone = c.eff ? ` data-eff="${c.eff}"` : c.rate ? ` data-rate="${c.rate}"` : '';
-      return `<td class="tr${c.arrow === 0 ? ' tz' : ''}"${tone}><span class="ta">${ARROW[String(c.arrow)] ?? ''}</span>${n(c.text)}${c.miss ? `<span class="ls">${esc(c.miss)}</span>` : ''}</td>`;
+      // (the number, then its arrow small after it, as the approved table set a value in every cell: docs/approved/comparison-table.md, 27 Nov update item 2)
+      return `<td class="tr${c.arrow === 0 ? ' tz' : ''}"${tone}>${n(c.text)}<span class="ta">${ARROW[String(c.arrow)] ?? ''}</span>${c.miss ? `<span class="ls">${esc(c.miss)}</span>` : ''}</td>`;
     }
   }
 }
@@ -72,14 +94,17 @@ export function summaryTableHTML(d: Deck, parts: readonly Slide[], fpAt: (id: st
     const site = r.head && !r.cont ? `<span class="th-site">${esc(r.head)}</span>` : '';
     return `<tr${r.ref ? ' class="ref"' : ''}><th scope="row">${site}${esc(r.title)}${under}</th>${r.cells.map(cellHTML).join('')}</tr>`;
   }).join('');
+  const normal = normalRow(m.cols, m.ascCols);
   const cap = `<p class="pic-cap"><b class="tk-no">Table ${no}</b><span class="fk-name"> ${esc(m.legend)}</span></p>`;
-  return `<figure class="pic wide tbl" style="--wide:${TABLE_W}"><table class="labs tsum">${head}<tbody>${body}</tbody></table>${cap}</figure>`;
+  return `<figure class="pic wide tbl" style="--wide:${TABLE_W}"><table class="labs tsum">${head}<tbody>${normal}${body}</tbody></table>${cap}</figure>`;
 }
 
 /** The summary table's type on paper: the labs table's ruling (notes-labs.ts labsCSS), the numbers right-aligned in tabular figures, a site over its rows in small capitals, an arrow in the
  *  card's tones (red past the red cut-off or worse, green better), its number after it in the soft ink. */
 export const summaryTableCSS = (S: string): string => `
   ${S} figure.tbl { margin: 0; }
+  /* (under its heading's key line, a line's room before the table's top rule: it stood 1 mm under it, TIPS complete, 14 Dec) */
+  ${S} .top > figure.tbl { margin-top: ${GAPS.line}; }
   /* (a table spans the measure, as a journal sets one: shrunk to its numbers it stopped a fifth short of the right margin, under the page's rule (Sites 10, 14 Dec)) */
   ${S} figure.pic.tbl { width: 100%; max-width: none; }
   ${S} figure.tbl .labs { margin-top: 0; }
@@ -91,12 +116,16 @@ export const summaryTableCSS = (S: string): string => `
   ${S} .labs.tsum thead tr:first-child th { border-bottom: 0; padding-bottom: .4mm; }
   ${S} .labs.tsum thead tr:only-child th { border-bottom: .5pt solid var(--ink); padding-bottom: 1.2mm; }
   ${S} .labs.tsum tr.ref td .n { font-weight: 600; }
-  ${S} .labs.tsum .ta { font-weight: 600; }
-  ${S} .labs.tsum .tv { margin-left: 1mm; color: var(--ink-3); }
+  /* (the normal ranges: the first row, in the label's soft ink, set apart from the patients by the table's ink rule under it) */
+  ${S} .labs.tsum tr.nr :is(th, td) { color: var(--ink-2); }
+  ${S} .labs.tsum tbody tr.nr + tr :is(th, td) { border-top: .5pt solid var(--ink); }
+  ${S} .labs.tsum .ta { display: inline-block; min-width: 1.5em; margin-left: .8mm; text-align: left; font-size: .78em; font-weight: 600; }
+  ${S} .labs.tsum .tv { color: var(--ink); }
   ${S} .labs.tsum .tz { color: var(--ink-3); }
   ${S} .labs.tsum .tw { color: var(--ink-2); }
-  ${S} .labs.tsum [data-rate="hi"], ${S} .labs.tsum [data-eff="bad"] { color: var(--accent); }
-  ${S} .labs.tsum [data-eff="good"] { color: var(--ok); }
+  /* (the tone is the arrow's: the number stays in the text's ink) */
+  ${S} .labs.tsum [data-rate="hi"] .ta, ${S} .labs.tsum [data-eff="bad"] .ta, ${S} .labs.tsum tr.ref [data-rate="hi"] { color: var(--accent); }
+  ${S} .labs.tsum [data-eff="good"] .ta { color: var(--ok); }
   ${S} .labs.tsum td .ls { text-align: right; }
   ${S} figure.tbl .pic-cap { margin-top: 1.6mm; }
 `;

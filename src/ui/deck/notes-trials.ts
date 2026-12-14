@@ -45,7 +45,7 @@ function rowsOf(d: Deck, parts: readonly Slide[]): Row[] {
 
 /** One reading's change between the two slides' states, as the tiles write the two ends; empty where either end is not known. */
 function changeOf(k: string, from: string, to: string, fpAt: (id: string) => Fp | null): string {
-  const a = reading(k, from, false, null, fpAt), b = reading(k, to, false, null, fpAt);
+  const a = reading(k, from, false, null, fpAt, false, 'paper'), b = reading(k, to, false, null, fpAt, false, 'paper');
   return a === '—' || b === '—' ? '' : `${nameOf(k)} from ${a} to ${b}`;
 }
 

@@ -5,6 +5,7 @@ import { figureItems, type Box, type Item, type Paint } from '../../shell/figure
 import type { NameBox } from './grow.ts';
 import { wrapAttr } from './wrap.ts';
 import { settingLine, type Setting } from './slider-stops.ts';
+import { paperWhole } from '../../text/tokens.ts';
 
 const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 const n = (v: number): string => String(Math.round(v * 10) / 10);
@@ -129,13 +130,30 @@ export function wordRuns(items: readonly Item[]): Item[] {
   return out;
 }
 
+/** A name's pressure printed whole when it is read at one place (a vessel's pressure, its change above healthy), as the charts beside it print it; a gradient (HVPG, PPG, a drop across a
+ *  segment, across a stent) keeps its decimal (owner, 14 Dec 2026: "Whole numbers for stations"; Sites Fig. 1 printed 9.5, 8.3, 5.9 and 3.5 beside a chart of 10, 8, 6 and 3). */
+export function stationsWhole(name: readonly Item[]): Item[] {
+  const said = name.map((i) => (i.k === 'text' ? i.text : '')).join(' ');
+  if (!/\bmmHg\b/.test(said) || /\b(?:HVPG|PPG|PSG|EUS|gradient|drop|across)\b/i.test(said)) return [...name];
+  // (the words after a shortened number on its line close up by the width it lost, as a share of its letters, so no gap opens where the decimals were)
+  const out = name.map((i) => ({ ...i }));
+  for (const i of out) {
+    if (i.k !== 'text' || !/\d\.\d/.test(i.text)) continue;
+    const was = i.text, now = paperWhole(was), lost = i.w * (1 - [...now].length / [...was].length);
+    i.text = now;
+    i.w -= lost;
+    for (const j of out) if (j !== i && j.k === 'text' && Math.abs(j.y - i.y) < 0.5 && j.x > i.x) j.x -= lost;
+  }
+  return out;
+}
+
 /** The figure as one SVG of the stage's size: the picture under, the settled names on the stage over it (figure-image.ts figureItems: faded and off-stage ones are left out). */
 export function figureSvg(f: FigureIn): string {
   const defs: string[] = [];
   const items = figureItems(f.items, f.stage), groups = nameGroups(items, f.stage), named = new Set(groups.flatMap((g) => g.of));
   // (lines, paths and lone grounds first, in order, so a leader runs under its name; then each name whole, as a group that the notes can grow on paper)
   const body = items.map((i, k) => (named.has(k) ? '' : itemSvg(i, f.stage, defs))).join('') + groups.map((g) => `<g data-name="${[g.box.x, g.box.y, g.box.w, g.box.h, g.box.f].map(n).join(' ')}">`
-    + `${wordRuns(g.of.map((k) => items[k]!)).map((i) => itemSvg(i, f.stage, defs)).join('')}</g>`).join('');
+    + `${wordRuns(stationsWhole(g.of.map((k) => items[k]!))).map((i) => itemSvg(i, f.stage, defs)).join('')}</g>`).join('');
   const w = n(f.stage.w), h = n(f.stage.h);
   // (the wrap design: only the picture is masked, so the names over it stay real text; a mask laid on the whole figure would make a PDF of its names a picture)
   const wid = f.wrap ? `fm-${f.wrap.id.replace(/[^\w-]/g, '')}` : '';

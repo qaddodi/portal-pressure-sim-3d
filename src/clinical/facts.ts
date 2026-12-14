@@ -420,6 +420,25 @@ const HAND = {
       + 'response". Cite 6.5 for that principle, never for the millimetres.',
     guard: ['8 to 10 mm'],
   },
+
+  // ---- normal ranges, the first row of each printed summary table (owner, 14 Dec 2026: "Summary tables with arrows ... normal ranges ... first line", "not normal healthy values / Ranges",
+  // "one row"; his pick on the card "Print these normal ranges as the table's first row?": "Use these, dash WHVP/FHVP"). The HVPG's and the PPG's are the talks' own facts (figures.ts). ----
+  'pv.normal': {
+    text: '5–10 mmHg', value: [5, 10], unit: 'mmHg',
+    means: 'The normal portal vein pressure is 5 to 10 mmHg.',
+    source: { doc: 'MSD Manual', ref: 'Portal hypertension (Tholey; full review Aug 2025)', quote: 'Normal portal pressure is 5 to 10 mm Hg (7 to 14 cm H2O)' },
+    check: 'unchecked',
+    note: 'Read from the MSD Manual Professional page on 14 Dec 2026; the owner chose the row on the card. No guideline states a normal portal pressure of its own.',
+    guard: ['normal portal (?:vein |venous )?pressure (?:is |of )?5[–-]10 mmHg'],
+  },
+  'ra.normal': {
+    text: '0–8 mmHg', value: [0, 8], unit: 'mmHg',
+    means: 'The normal mean right atrial pressure is 0 to 8 mmHg (average 3).',
+    source: { doc: 'Merck Manual', ref: 'Normal pressures in the heart and great vessels (adapted from Fowler, Cardiac Diagnosis and Treatment, 1980)', quote: null },
+    check: 'unchecked',
+    note: 'Read from the Merck Manual Professional table on 14 Dec 2026 (right atrium: average 3, range 0 to 8 mmHg); the owner chose the row on the card.',
+    guard: ['normal (?:mean )?right atrial pressure (?:is |of )?0[–-]8 mmHg'],
+  },
 } as const satisfies Record<string, Fact>;
 
 /** The hand-written facts above, and the thresholds the talks state (figures.ts: one keyed constant each, shared by every talk that says it). */

@@ -25,7 +25,17 @@ const bp = (sbp: number, dbp: number, map: number) => {
 export const meanPart = (bpText: string): string => { const m = /\((\d+)\)/.exec(bpText); return m ? `${m[1]} mmHg` : bpText.replace(/^MAP /, ''); };
 /** Where a reading is printed: in a tile or a table cell ('tile'), where a word may stand in for the number ("Use the PSG", "Not measurable"), or inside a sentence ('prose': a slide's line,
  *  its notes, the Presenter view, the handout, the lecture export), where a tile's word breaks the sentence ("The HVPG falls to Use the PSG", review 3 Dec L-01). */
-export type Place = 'tile' | 'prose';
+export type Place = 'tile' | 'prose' | 'paper';
+/** The pressures read at one place in the circuit (a station), as against a gradient between two (HVPG, PPG, EUS-PPG, across a stent). On paper ('paper': the printed notes, as words
+ *  in a sentence) a station prints whole, as the charts print it, and a gradient keeps its decimal (owner, 14 Dec 2026, his pick on the card "Should printed station pressures always be
+ *  whole numbers?": "Whole numbers for stations"; Sites 7 said "the right atrium is 3.5 mmHg" over a chart that read 3). The app is unchanged. */
+export const STATION_KEYS: ReadonlySet<string> = new Set(['pv', 'sin', 'whvp', 'fhvp', 'ivc', 'ra']);
+/** A station's reading or its change, written whole for paper: every decimal number in the text rounded ("8.3" -> "8", "+17.0 vs healthy" -> "+17 vs healthy"); a change that rounds to
+ *  nothing loses its sign. */
+export const paperWhole = (text: string): string => text.replace(/([+−-]?)(\d+\.\d+)/g, (_, sign: string, num: string) => {
+  const r = Math.round(Number(num));
+  return r === 0 ? '0' : `${sign}${r}`;
+});
 /** What a reading that is not taken says inside a sentence: lower case, no instruction, so "the HVPG is not measurable" reads as words. A slide's own words never put such a reading in a sentence
  *  (tests/prose-tokens.test.ts expands every line in every state its slide and its buttons give); this is only what a live state no slide planned prints. */
 export const PROSE_NOT_MEASURABLE = NOT_MEASURABLE.toLowerCase();
@@ -36,7 +46,8 @@ export function valueText(key: string, fp: Fp | null | undefined, whole = false,
   const T = TILE[key], v = fp?.[key];
   // (the HVPG of a patient whose hepatic vein is blocked is no number: ui/cuts.ts, "Not measurable")
   // (or beside a stent: no HVPG is read, the PSG is, F-17: hv-flag.ts)
-  const gone = place === 'prose' ? proseGoneWord(key, fp) : readingGoneWord(key, fp);
+  const gone = place === 'tile' ? readingGoneWord(key, fp) : proseGoneWord(key, fp);
+  if (place === 'paper' && STATION_KEYS.has(key)) whole = true;
   if (gone) return gone;
   if (!T || typeof v !== 'number' || !Number.isFinite(v)) return VALUE_PENDING;
   const floor = varixFloorRunning(key, v);
@@ -76,11 +87,13 @@ export function tokensOf(text: string): { raw: string; token: Token }[] {
 }
 
 /** A text with its braces filled in as the 2D card prints them: plain text, for the accessible name, the handout and the number test. `fpAt(id)` gives another slide's fingerprint. */
-export function plainText(text: string, fp: Fp | null, fpAt: (id: string) => Fp | null = () => null): string {
-  return text.replace(/\{([^}]+)\}/g, (_, body: string) => {
+/** On paper a reading the words call approximate ("about", "around", "roughly", "nearly", "~") prints whole: "about 11.0 mmHg" claimed a precision the word denies (Sites 6, 14 Dec). */
+export const APPROXIMATE = /(?:\babout|\baround|\broughly|\bnearly|~)\s*$/i;
+export function plainText(text: string, fp: Fp | null, fpAt: (id: string) => Fp | null = () => null, place: 'prose' | 'paper' = 'prose'): string {
+  return text.replace(/\{([^}]+)\}/g, (_, body: string, at: number) => {
     const t = parseToken(body);
     switch (t.kind) {
-      case 'value': return valueText(t.key, t.at ? fpAt(t.at) : fp, t.whole, 'prose', !!t.mean);
+      case 'value': return valueText(t.key, t.at ? fpAt(t.at) : fp, t.whole || (place === 'paper' && APPROXIMATE.test(text.slice(0, at))), place, !!t.mean);
       case 'cut': return t.text;
       case 'literal': return t.text;
       case 'step': return String(t.n);

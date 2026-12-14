@@ -73,7 +73,7 @@ function resultOf(k: string, fp: Fp): { number: string; unit: string } | null {
   const v = fp[k];
   if (typeof v !== 'number' || !Number.isFinite(v)) return null;
   if (k === 'plt') return { number: String(Math.round(v)), unit: 'K/µL' };
-  const t = valueText(k, fp, false, 'prose').replace(/ /g, ' ');
+  const t = valueText(k, fp, false, 'paper').replace(/ /g, ' ');
   const m = /^(\S+)(?: (.+))?$/.exec(t);
   return m ? { number: m[1]!, unit: m[2] ?? '' } : null;
 }

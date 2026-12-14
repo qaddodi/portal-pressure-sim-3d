@@ -15,7 +15,7 @@ export function panelReadings(s: Slide, fpAt: (id: string) => Fp | null): Readon
   const own = Math.max(0, row.findIndex((o) => o.own)), out = new Map<string, string>();
   for (const [k, o] of row.entries()) {
     const at = k === own ? s.id : o.slide;
-    const v = at ? reading(key, at, false, null, fpAt) : '—';
+    const v = at ? reading(key, at, false, null, fpAt, false, 'paper') : '—';
     if (v === '—') return null;
     out.set(o.note ?? o.label, `${nameOf(key).replace(/^([A-Z])([a-z])/, (_m, a: string, b: string) => `${a.toLowerCase()}${b}`)} ${v}`);
   }

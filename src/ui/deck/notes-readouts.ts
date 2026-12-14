@@ -11,6 +11,7 @@ import { tileView, type TileView, type Fp as TileFp } from '../cards/tiles-2d.ts
 import { withResponse } from '../../decks/hp/derived-tiles.ts';
 import { NOT_MEASURABLE } from '../cuts.ts';
 import { readingName } from '../../decks/say/prose.ts';
+import { STATION_KEYS, paperWhole } from '../text/tokens.ts';
 
 /** The readings the lab table prints instead (notes-labs.ts LAB_KEYS: ascitic fluid, serum albumin, kidney, blood count and chemistry,
  *  the encephalopathy index), so no reading is printed twice and none is lost. */
@@ -71,15 +72,20 @@ function printedBy(r: Readout, printed: string, labels: readonly string[]): bool
   const w = (u: string): string => plain(`${r.value}${r.tight ? '' : ' '}${u}`).trim();
   if ([r.unit, r.card].some((u) => says(plain(printed), w(u)))) return true;
   const own = new Set([r.unit, r.card].map(w));
-  return labels.some((t) => own.has(plain(t)) || (r.unit === 'mmHg' && /\.\d/.test(r.value) && plain(t) === r.value));
+  // (a station's readout is whole on paper while a picture may label it bare with its decimal: the same reading when it rounds to it; a bare whole number is never taken for a pressure,
+  // a figure's step markers being bare whole numbers too)
+  const bare = (t: string): boolean => /^\d+\.\d+$/.test(t) && (t === r.value || (STATION_KEYS.has(r.key) && String(Math.round(Number(t))) === r.value));
+  return labels.some((t) => own.has(plain(t)) || (r.unit === 'mmHg' && bare(plain(t))));
 }
 
 function rowOf(t: TileView): Readout | null {
   if (t.none && t.word !== NOT_MEASURABLE) return null;
   if (t.none) return { key: t.k, name: nameOf(t), value: 'not measurable', unit: '', card: '', tight: false, notes: [], strong: t.key };
   const bp = BP.exec(t.text);
-  const notes = [...(bp ? [`mean ${bp[2]}`] : []), ...(t.delta ? [changeOf(t.delta)] : [])];
-  return { key: t.k, name: nameOf(t), value: bp ? bp[1]! : t.text, unit: unitOf(t), card: t.unit, tight: t.pct, notes, strong: t.key };
+  // (a station pressure prints whole on paper, its change too; a gradient keeps its decimal: tokens.ts STATION_KEYS, his ruling of 14 Dec)
+  const station = STATION_KEYS.has(t.k), whole = (x: string): string => (station ? paperWhole(x) : x);
+  const notes = [...(bp ? [`mean ${bp[2]}`] : []), ...(t.delta ? [whole(changeOf(t.delta))] : [])];
+  return { key: t.k, name: nameOf(t), value: whole(bp ? bp[1]! : t.text), unit: unitOf(t), card: t.unit, tight: t.pct, notes, strong: t.key };
 }
 
 /** What a slide's end state says as readouts: the slide's tiles in the card's order, each with the state it counts from. `before` is the state of the slide before the block
@@ -120,7 +126,9 @@ export function readoutsHTML(rows: readonly Readout[]): string {
   if (!rows.length) return '';
   const noted = rows.some((r) => r.notes.length);
   const cells = rows.map((r) => {
-    const num = `<${r.strong ? 'b' : 'span'} class="n">${esc(r.value)}</${r.strong ? 'b' : 'span'}>`;
+    // (a value that is words, "not measurable", is set as words, the label's size and soft ink, never at the number's display size: Sites 7, 14 Dec)
+    const said = !/\d/.test(r.value);
+    const num = said ? `<span class="said">${esc(r.value)}</span>` : `<${r.strong ? 'b' : 'span'} class="n">${esc(r.value)}</${r.strong ? 'b' : 'span'}>`;
     const unit = `<span class="u${r.tight ? ' t' : ''}">${esc(r.unit)}</span>`;
     const note = r.notes.length ? ` <span class="was">${esc(r.notes.join(', '))}</span>` : noted ? ' <span class="was"></span>' : '';
     return `<span class="st"><span class="sl">${esc(r.name)}</span> ${num}${r.tight ? '' : ' '}${unit}${note}<span class="rule"></span></span>`;
@@ -141,6 +149,7 @@ export const READOUT_CSS = `
 .full.paged .rd .rule { grid-column: 1 / -1; display: block; height: 0; padding: 0; border-bottom: .5pt solid var(--rule); }
 .full.paged .rd .sl { padding-right: 4mm; font-size: 6.4pt; line-height: 1.2; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
 .full.paged .rd .n { text-align: right; font-size: 14pt; line-height: 1; font-weight: 600; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.full.paged .rd .said { text-align: right; font-size: 9pt; line-height: 1.2; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
 .full.paged .rd .u { text-align: left; padding-left: 1.2mm; font-size: 9pt; line-height: 1; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
 .full.paged .rd .u.t { padding-left: 0; }
 .full.paged .rd .was { text-align: right; padding-left: 4mm; font-size: 7.6pt; line-height: 1.2; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }

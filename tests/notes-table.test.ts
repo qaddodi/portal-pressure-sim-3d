@@ -20,7 +20,7 @@ test('the Sites summary prints as a table across both columns: every patient, th
   for (const t of ['Healthy', 'Portal vein thrombosis', 'Schistosomiasis', 'Cirrhosis', 'Sinusoidal obstruction syndrome', 'Budd–Chiari syndrome', 'Right heart failure']) assert.ok(html.includes(t), t);
   assert.match(html, /<tr class="ref">/, 'the reference row is marked');
   assert.match(html, /<span class="ta">↑/, 'the other rows carry arrows');
-  assert.match(html, /<span class="tv">\d/, 'and, on paper, the number after the arrow');
+  assert.match(html, /<span class="tv">\d[^<]*<\/span><span class="ta">[↑↓•]/, 'and, on paper, the number with its arrow small after it (comparison-table.md, 27 Nov item 2)');
   assert.match(html, /<b class="tk-no">Table 1<\/b><span class="fk-name"> [^<]*[a-z][^<]*\.<\/span>/, 'numbered, with the legend as its caption');
   assert.doesNotMatch(html, /fk-no/, 'never in the figures\' sequence (notes-pages.ts renumber makes every fk-no a Fig.)');
   assert.equal(summaryTableHTML(d, [s], (id) => (id === 'sin' ? null : fps[id] ?? null), 1, () => healthy), '', 'a number not known: no table, never a stand-in');
@@ -62,4 +62,21 @@ test('no rule of the notes\' stylesheet reaches into the summary table unless it
     const stray = sels.filter((s) => hit.test(s) && !/\.(?:tsum|labs)(?![\w-])|figure\.tbl/.test(s));
     assert.deepEqual(stray, [], `.${c} is styled outside the table`);
   }
+});
+
+test('the table opens on the normal ranges, one row, each a sourced fact (owner, 14 Dec: "normal ranges ... first line", "Ranges", "one row"; his pick: dash WHVP/FHVP)', async () => {
+  const { normalCell } = await import('../src/ui/deck/notes-table.ts');
+  const { FACTS } = await import('../src/clinical/facts.ts');
+  assert.deepEqual(['pv', 'whvp', 'fhvp', 'ra', 'hvpg', 'ppg'].map(normalCell), ['5–10', '', '', '0–8', '1–5', '≤5']);
+  for (const k of ['pv.normal', 'ra.normal'] as const) assert.ok(FACTS[k].source.doc && FACTS[k].source.ref, `${k}: sourced`);
+  const d = (await loadBuiltin('sites'))!;
+  const s = d.slides.find((x) => x.table?.of.length)!;
+  const html = summaryTableHTML(d, [s], () => sick(20, 12), 1, () => healthy);
+  const rows = [...html.matchAll(/<tr( class="[^"]*")?>/g)].map((m) => m[1] ?? '');
+  const firstBody = html.split('<tbody>')[1]!;
+  assert.match(firstBody, /^<tr class="nr"><th scope="row">Normal range<\/th>/, 'the first row of the body');
+  const nr = /<tr class="nr">([\s\S]*?)<\/tr>/.exec(html)![1]!;
+  assert.equal((nr.match(/<td/g) ?? []).length, (/<tr class="ref">([\s\S]*?)<\/tr>/.exec(html)![1]!.match(/<td/g) ?? []).length, 'as many cells as a patient\'s row');
+  assert.ok(nr.includes('–</td>'), 'a column with no range prints a dash');
+  assert.equal(rows.filter((r) => r.includes('nr')).length, 1, 'one row');
 });

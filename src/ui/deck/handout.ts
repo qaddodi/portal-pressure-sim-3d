@@ -21,7 +21,7 @@ import { freshReadout } from './notes-end.ts';
 import { CHECK_TITLE } from '../../decks/check.ts';
 import { caseOf } from '../../decks/schema.ts';
 import { slideFps, type Fp } from '../talk/slide-states.ts';
-import { plainText } from '../text/tokens.ts';
+import { plainText, APPROXIMATE } from '../text/tokens.ts';
 import { download } from './download.ts';
 import { PAPER_VARS, PAPER_FONT } from './notes-wait.ts';
 import { sayOf } from '../../decks/say/index.ts';
@@ -64,9 +64,12 @@ function lineHTML(line: string, fp: Fp | null, fpAt: (id: string) => Fp | null):
   return markersHTML(line, fp, fpAt).replace(/(<span class="mk">\d+<\/span>)([,.;:)])/g, '<span class="nb">$1$2</span>');
 }
 function markersHTML(line: string, fp: Fp | null, fpAt: (id: string) => Fp | null): string {
+  let before = '';
   return parseLine(line).map((p: Piece) => {
+    const said = before;
+    before += p.t === 'value' || p.t === 'step' ? ' 0' : p.t === 'term' ? p.label : p.text;
     switch (p.t) {
-      case 'value': return `<b class="n">${esc(reading(p.key, p.at, p.decimals === 0, fp, fpAt))}</b>`;
+      case 'value': return `<b class="n">${esc(reading(p.key, p.at, p.decimals === 0 || APPROXIMATE.test(said), fp, fpAt, !!p.mean, 'paper'))}</b>`;
       case 'bold': return `<b>${esc(p.text)}</b>`;
       case 'term': return esc(p.label);
       case 'step': return `<span class="mk">${esc(String(p.n))}</span>`;
@@ -485,10 +488,10 @@ function screenHTML(
   const rows: string[] = [];
   const c = caseOf(parts[0]!);
   // (a question the notes answer, here under the slide or in the review at the end, is not printed as a lone line first: it was printed twice, and once without its answer)
-  const asked = (t: string): boolean => asks.some(([q]) => sameQuestion(q, plainText(t, fps[0] ?? null, fpAt)));
+  const asked = (t: string): boolean => asks.some(([q]) => sameQuestion(q, plainText(t, fps[0] ?? null, fpAt, 'paper')));
   // (a question slide's prompt, when the block asks its own question with the answer, is that question in other words: the notes ask it once)
   const shown = [c && !asked(c.text) && !(c.kicker !== 'Case' && asks.length) ? c.text : '', parts[0]!.caseQ && !asked(parts[0]!.caseQ) ? parts[0]!.caseQ : ''].filter(Boolean);
-  if (shown.length) rows.push(`<p class="case">${shown.map((t) => esc(plainText(t, fps[0] ?? null, fpAt))).join(' ')}</p>`);
+  if (shown.length) rows.push(`<p class="case">${shown.map((t) => esc(plainText(t, fps[0] ?? null, fpAt, 'paper'))).join(' ')}</p>`);
   // (a slide cut into cards can carry the same line on each: it prints once)
   parts.forEach((s, i) => {
     if (s.line && i > 0 && !parts.slice(0, i).some((p) => p.line === s.line)) rows.push(`<p>${lineHTML(s.line, fps[i] ?? null, fpAt)}</p>`);
@@ -831,15 +834,15 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
   const byId = new Map(d.slides.map((s, i) => [s.id, i]));
   const fpAt = (id: string): Fp | null => { const j = byId.get(id); return j == null ? null : fps[j] ?? null; };
   // (the summary and the aims carry the readings' braces like a slide's words)
-  const plain = (t: string): string => plainText(t, null, fpAt);
+  const plain = (t: string): string => plainText(t, null, fpAt, 'paper');
   const fonts = app ? `${app.replace(/[^/]*$/, '')}fonts/` : '';
-  const blocks = notesOf(d, sayOf, (t, at) => plainText(t, fps[at] ?? null, fpAt));
+  const blocks = notesOf(d, sayOf, (t, at) => plainText(t, fps[at] ?? null, fpAt, 'paper'));
   // (a closing question carries braces like a slide's words, {map@low}: they read the numbers of the slide it asks about, found by its words, else the talk's last slide; they printed as braces)
   const checkText = (t: string, q: string): string => {
     if (!t.includes('{')) return t;
     const head = q.replace(/\{[^}]*\}.*$/s, '').slice(0, 40);
     const at = head.length < 12 ? -1 : d.slides.findIndex((s) => [s.vignette, s.question, s.caseQ, s.line].some((x) => !!x && x.includes(head)));
-    return plainText(t, fps[at >= 0 ? at : d.slides.length - 1] ?? null, fpAt);
+    return plainText(t, fps[at >= 0 ? at : d.slides.length - 1] ?? null, fpAt, 'paper');
   };
   // (a question kept for the end is left out of "More questions" when the quick check asks the same, or an earlier one of them does: each question is asked once in the notes)
   // (and a check the slide already asked, with its answer under it, is not asked again at the end: Tipping asked its antibiotic question on the slide, in the check and in the kept ones)
