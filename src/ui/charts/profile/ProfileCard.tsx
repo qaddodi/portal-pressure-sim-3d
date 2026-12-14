@@ -125,7 +125,8 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
 
   return (
     <div className="pz-prof" ref={root}>
-      <Chart tag="chart:profile" glide={false} painter={painter} deps={[inp, spans, fromLabel, hold, height, room, cellKey, freed, vpNow.w, vpNow.h]} memo={`profile|${cellKey}`} label={inp ? profileWords(inp.goal, spans) : 'Pressure profile'} name={name} build={build} />
+      <Chart tag="chart:profile" glide={false} painter={painter} deps={[inp, spans, fromLabel, hold, height, room, cellKey, freed, vpNow.w, vpNow.h]} memo={`profile|${cellKey}`}
+        label={inp ? profileWords(inp.goal, spans) : 'Pressure profile'} name={name} build={build} />
     </div>
   );
 }
