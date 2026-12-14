@@ -36,3 +36,15 @@ test('the same frame is read again once the pin is lost', () => {
   pinned = false;
   assert.equal(stationP(settledFrame(f, fp) as never, 'CONF', f.Pf), 9.0);
 });
+
+// A time-lapse still at its day 0 (14 Dec 2026, Two lesions "Add a portal vein clot": day 0 printed "Portal vein 25.7", the days-done number, over a figure whose pressure was 33.0).
+// Root cause: the host pins the model on the days' start, and a pinned model reads the shown state's numbers; the shown state was the slide's own end. decks/hp/link.ts now shows the days' start
+// (`startFpOf`) while the day 0 rest is up, so the same pinned frame prints each rest's own number.
+test('a pinned day 0 prints the days\' start number and the days done print the slide\'s own', () => {
+  const at = (p: number) => ({ P: Array.from({ length: n }, () => p), Q: Array.from({ length: n }, () => 1) });
+  const start = { pv: 33.04, at: at(9) }, end = { pv: 25.69, at: at(7) };
+  const f = { ...live(), P: at(9).P, Pf: at(9).P };
+  setPinnedProbe(() => true);
+  assert.equal(stationP(settledFrame(f, start) as never, 'CONF', f.Pf), 33.04);
+  assert.equal(stationP(settledFrame(f, end) as never, 'CONF', f.Pf), 25.69);
+});

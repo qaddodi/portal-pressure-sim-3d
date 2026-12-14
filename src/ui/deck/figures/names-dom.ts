@@ -177,8 +177,50 @@ export function evenNames(svg: Element): void {
   }
 }
 
+/** A name's words with no reading (a structure, "Arteriole"), lower case, or null where it carries a number. Each text is drawn twice (halo, then fill). */
+function wordsOnly(g: Element): string | null {
+  const texts = kids(g).filter((t) => tag(t) === 'text').map((t) => (t.textContent ?? '').trim()).filter(Boolean);
+  if (!texts.length || texts.some((w) => /\d/.test(w))) return null;
+  const half = texts.length / 2, drawnTwice = Number.isInteger(half) && texts.slice(0, half).join(' ') === texts.slice(half).join(' ');
+  return (drawnTwice ? texts.slice(0, half) : texts).join(' ').toLowerCase();
+}
+
+/**
+ * The panels of a figure group name a structure once (owner's rule: no repeated words): a name with no reading that the first panel already carries is left off the panels after it, with its
+ * dot and its leader. Their readings stay: "Sinusoids 9.4" is a different number in each panel. Leaves the later panels room for the names that differ.
+ */
+export function dropRepeats(svgs: readonly Element[]): void {
+  const first = svgs[0];
+  if (!first || svgs.length < 2) return;
+  const seen = new Set(nameEls(first).map(wordsOnly).filter((w): w is string => !!w));
+  for (const svg of svgs.slice(1)) {
+    const gs = nameEls(svg), vb = viewBoxOf(svg);
+    const repeats = gs.filter((g) => { const w = wordsOnly(g); return !!w && seen.has(w); });
+    if (!repeats.length || !vb) continue;
+    const boxes = gs.map((g) => parseName(g.getAttribute('data-name')));
+    if (boxes.some((b) => !b)) continue;
+    const { dots, leads } = marksOf(svg);
+    const links = linkLeaders(boxes as NameBox[], dots, leads.map((l) => l.ends), vb.w);
+    const gone = new Set<Element>(repeats);
+    for (const g of repeats) {
+      const link = links.find((l) => l.name === gs.indexOf(g));
+      if (!link) continue;
+      gone.add(leads[link.lead]!.el);
+      // (the dot at the vessel's end of that leader: the small rounded box the app drew on it)
+      for (const e of kids(svg)) {
+        if (tag(e) !== 'rect') continue;
+        const w = num(e, 'width'), h = num(e, 'height');
+        if (Math.abs(w - h) < 0.3 && w >= 4 && w <= 8 && Math.hypot(num(e, 'x') + w / 2 - link.dot.x, num(e, 'y') + h / 2 - link.dot.y) < 0.5) gone.add(e);
+      }
+    }
+    svg.replaceChildren(...kids(svg).filter((e) => !gone.has(e)));
+  }
+}
+
 /** Every figure under `root` (each `.fig-pic`'s svg) through evenNames, then columnNames. */
 export function columnAll(root: Element): void {
+  const panels = kids(root).filter((k) => hasCls(k, 'fig-pic') && hasCls(k, 'gp')).map((k) => kids(k)[0]).filter((e): e is Element => !!e && tag(e) === 'svg');
+  dropRepeats(panels);
   for (const k of kids(root)) {
     if (!hasCls(k, 'fig-pic')) { columnAll(k); continue; }
     const svg = kids(k)[0];

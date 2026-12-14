@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GROW_MAX, REACH, edgeColumns, fadeInset, inkCost, linkLeaders, placeNames, stackOf, stackedAt, widenRows, type Ink, type NameBox, type Rect } from '../src/ui/deck/figures/grow.ts';
-import { columnNames, layNames, orphan, trimHealthy } from '../src/ui/deck/figures/names-dom.ts';
+import { columnNames, dropRepeats, layNames, orphan, trimHealthy } from '../src/ui/deck/figures/names-dom.ts';
 import { FEATHER, GRID_W, SEAM, inkAttr, inkGrid } from '../src/ui/deck/figures/wrap.ts';
 
 const PIC = { w: 818, h: 792 }, UNIT = 70 / 818;   // a figure printed 70 mm wide: 13.6-unit names print near 3.3 pt and grow
@@ -228,4 +228,21 @@ test('a label with only the tail of a reading ("mmHg above healthy") names nothi
   assert.equal(orphan(asEl(el(d, 'g', { 'data-name': '0 0 40 15 12' }, word(0, 'healthy')))), true);
   assert.equal(orphan(asEl(el(d, 'g', { 'data-name': '0 0 120 15 12' }, word(0, 'Healthy'), word(60, 'vein')))), false);
   assert.equal(orphan(asEl(el(d, 'g', { 'data-name': '0 0 120 15 12' }, word(0, '13.1'), word(40, 'mmHg')))), false);
+});
+
+test('the panels of a group name a structure once: a name with no reading that panel a carries is dropped from the later panels, with its dot and leader; readings stay', () => {
+  const d = new D();
+  const word = (x: number, t: string): E => { const e = el(d, 'text', { x, y: 20, 'font-size': 13.6 }); e.textContent = t; return e; };
+  const named = (x: number, y: number, ...ts: string[]): E => el(d, 'g', { 'data-name': `${x} ${y} 90 17 13.6` }, ...ts.map((t, i) => word(x + i * 30, t)), ...ts.map((t, i) => word(x + i * 30, t)));
+  const panel = (...kids: E[]): E => el(d, 'svg', { viewBox: '0 0 818 792', width: 818, height: 792 }, el(d, 'image', { x: 0, y: 0, width: 818, height: 792 }), ...kids);
+  const a = panel(named(300, 100, 'Arteriole'), named(300, 200, 'Sinusoids', '9.4'));
+  const b = panel(el(d, 'line', { x1: 200, y1: 108, x2: 298, y2: 108 }), dot(d, 200, 108), named(300, 100, 'Arteriole'),
+    el(d, 'line', { x1: 200, y1: 208, x2: 298, y2: 208 }), dot(d, 200, 208), named(300, 200, 'Sinusoids', '11.4'));
+  dropRepeats([asEl(a), asEl(b)]);
+  assert.equal(a.children.length, 3, 'the first panel keeps everything');
+  const names = b.children.filter((k) => k.getAttribute('data-name') != null);
+  assert.equal(names.length, 1, 'the repeated structure is gone');
+  assert.equal(names[0]!.children.map((t) => t.textContent).includes('11.4'), true, 'the reading stays');
+  assert.equal(b.children.filter((k) => k.tagName === 'line').length, 1, 'its leader went with it');
+  assert.equal(b.children.filter((k) => k.tagName === 'rect').length, 1, 'and its dot');
 });
