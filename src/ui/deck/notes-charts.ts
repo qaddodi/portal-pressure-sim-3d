@@ -5,6 +5,7 @@
 import { createElement } from 'react';
 import { loadNotesDeck, notesOf, trustNotes } from '../charts/baked/notes.ts';
 import { registerPaper } from '../talk/paper-cards.ts';
+import { makeElastograms } from '../tests/fibro/print-gl.ts';
 import { DopplerPaper, prepareSpectrum, type Tool as DopTool } from '../tests/doppler/print.tsx';
 import { paperPalette } from '../charts/paper-ink.ts';
 import { paletteOf } from '../charts/palette.ts';
@@ -71,6 +72,10 @@ export function instrumentCaption(kind: string, label: string, head = ''): strin
   }
   if (kind === 'fibroscan') {
     const what = /^Spleen/i.test(label) ? 'Spleen' : 'Liver';
+    if (head === 'map') {
+      return `${what} elastogram by transient elastography: the shear wave's path (depth in mm against time in ms) and the stiffness it gives (kPa), `
+        + 'below it read against the Baveno VIII rule of five.';
+    }
     return `${what} stiffness by transient elastography (kPa), read against the Baveno VIII rule of five.`;
   }
   return '';
@@ -92,7 +97,7 @@ export function slideCharts(deck: Deck, slide: Slide): string[] {
   return [...html.matchAll(PICTURE)].map((m) => {
     const svg = m[1]!;
     if (kind === 'hvpg' || kind === 'reading') return withCaption(onThePage(svg), instrumentCaption(kind, labelOf(svg), headOf(svg)));
-    if (kind === 'fibroscan') return withCaption(svg, instrumentCaption(kind, labelOf(svg)));
+    if (kind === 'fibroscan') return withCaption(svg, instrumentCaption(kind, labelOf(svg), svg.includes('<image') ? 'map' : ''));
     return svg;
   });
 }
@@ -109,12 +114,25 @@ async function spectraOf(deck: Deck): Promise<void> {
   }
 }
 
+/** The FibroScan maps the deck's slides print: the first pass lets each panel ask for its picture (fibro/print-gl.ts), the shared context draws them, the notes then render with them in. */
+async function mapsOf(deck: Deck): Promise<void> {
+  const cs = copiedOf(deck.id);
+  if (!cs) return;
+  let asked = false;
+  for (const [i, s] of deck.slides.entries()) {
+    if ((cs.slides[i] as { tool?: { kind?: unknown } } | undefined)?.tool?.kind !== 'fibroscan') continue;
+    slideCharts(deck, s); asked = true;
+  }
+  if (asked) await makeElastograms().catch(() => undefined);
+}
+
 /** Every slide's pictures, by slide id, once the talk's baked numbers are in (the card's first numbers; a talk with none prints its words alone). */
 export async function deckCharts(deck: Deck): Promise<Map<string, string[]>> {
   await Promise.all([loadBakedDeck(deck.id), loadNotesDeck(deck.id)]).catch(() => undefined);
   const copied = copiedOf(deck.id);
   if (copied) { trustBaked(copied); trustNotes(copied); }
   await spectraOf(deck);
+  await mapsOf(deck);
   const out = new Map<string, string[]>();
   for (const s of deck.slides) { const p = slideCharts(deck, s); if (p.length) out.set(s.id, p); }
   return out;

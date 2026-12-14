@@ -16,11 +16,11 @@ import { figureShot } from '../../../scene/figure-shot.ts';
 import { readLayers } from '../../capture/capture-dom.ts';
 import { readStyle } from '../../layout-snap.ts';
 import type { Item } from '../../shell/figure-image.ts';
-import type { Deck } from '../../../decks/schema.ts';
+import { caseOf, type Deck } from '../../../decks/schema.ts';
 import { LOOKS, type LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
-import { labelForm, labelOf, sliderOf, type Setting } from './slider-stops.ts';
 import { tagPanel } from './group.ts';
+import { labelForm, labelOf, sliderOf, type Setting } from './slider-stops.ts';
 import { settingHere } from './slider-step.ts';
 import { figureSvg, figureWords } from './svg.ts';
 import { GRID_W, INK_W, ISLAND_W, ROWS, figureAlpha, groundFaults, inkAttr, inkGrid, isPlate, islandAlpha, nameRects, onPaper, paperAlpha, parseColour, whitenGround, wrapRows,
@@ -186,26 +186,34 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   const at = stopOf(a.slide);
   if (at < 0 || !live()) return null;
   const store = useUi.getState, stops = store().stops.length;
-  if (j.needsBackJump(store().pos.stop, at, stops)) store().go(stops - 1);
-  store().go(at);
-  await j.stepToEnd({ stop: () => store().pos.stop, move: (m) => store().move(m), still: async () => { await still(); } }, at);
+  // (a slide's second figure goes on from where its first left the talk; the first goes to the slide)
+  if (store().pos.stop !== at) {
+    if (j.needsBackJump(store().pos.stop, at, stops)) store().go(stops - 1);
+    store().go(at);
+  }
+  const walker = { stop: () => store().pos.stop, beat: () => store().pos.beat, move: (m: 'next' | 'back') => store().move(m), still: async () => { await still(); } };
+  if (a.at.k === 'view') {
+    // (one of the slide's camera views: its own, or the beat after it; a card in front of the slide, its case or question, is a beat of its own)
+    const s = store().stops[at];
+    const front = s?.kind === 'slide' && caseOf(s.slide) ? 1 : 0;
+    if (await j.stepToBeat(walker, at, front + a.at.n) !== 'there') return null;
+  } else await j.stepToEnd(walker, at);
   if (store().pos.stop !== at) store().go(at);
   let moving = await still();
-  // (a figure along a slide's slider: the slider put at its value as a finger would, and the page waited for until the press has reached the slide)
-  const slider = a.slider ? { x: a.slider.x, i: deck.slides.findIndex((x) => x.id === a.slide) } : null;
-  const w = slider && slider.i >= 0 ? sliderOf(deck.slides[slider.i]!) : null;
-  if (slider && w) {
+  // (a figure along a slide's slider: the slide's state at the slider's value is worked out and the model sent to it, as a finger's drag does it, and the page waited for until it has reached the slide)
+  const i = a.at.k === 'slider' ? deck.slides.findIndex((x) => x.id === a.slide) : -1, w = i >= 0 ? sliderOf(deck.slides[i]!) : null;
+  if (a.at.k === 'slider' && w) {
     const [{ setWhatIfSettled }, { pressWaiting }] = await Promise.all([import('../../talk/controls-run.ts'), import('../../talk/press-pending.ts')]);
-    await setWhatIfSettled(deck, slider.i, w.paths, slider.x);
+    await setWhatIfSettled(deck, i, w.paths, a.at.x);
     await untilReal(() => !pressWaiting(), FIGURE_MS / 2);
     moving = await still();
   }
   if (!live()) return null;
   if (moving && k.STATE_WAIT.test(moving)) { console.warn(`[notes] ${a.slide} printed without a picture: ${moving}`); return null; }
-  const setting = slider && w ? await settingHere(deck, deck.slides[slider.i]!, slider.x) : null;
+  const setting = w ? await settingHere(deck, deck.slides[i]!, (a.at as { x: number }).x) : null;
   const made = await drawFigure(title, ratio, a.block, setting ?? undefined);
   if ('why' in made) { console.warn(`[notes] ${a.slide} printed without a picture: ${made.why}`); return null; }
-  return setting ? tagPanel(made.svg, { label: labelOf(setting, labelForm(deck.slides.find((x) => x.id === a.slide)!)), lens: a.lens }) : made.svg;
+  return setting ? tagPanel(made.svg, { label: labelOf(setting, labelForm(deck.slides[i]!)), lens: a.lens }) : made.svg;
 }
 
 /** Walks `deck` in this app and hands each figure over as it is drawn; puts back what it changed when it ends (all drawn, stopped, or failed). Rejects when the talk would not open. */
@@ -232,7 +240,8 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
       let live = true;
       const svg = await Promise.race([takeOne(a, title, () => live, ratio, deck).catch((): null => null), waitReal(FIGURE_MS).then((): null => null)]);
       live = false;
-      on.took(i, svg);
+      // (a figure of a group with a name of its own, the lobule's views: its label and lens go on it as a panel, group.ts tagPanel; a button's is marked by states.ts)
+      on.took(i, svg && a.label && !a.button ? tagPanel(svg, { label: a.label, lens: a.lens }) : svg);
     }
   } finally {
     figureShot.release();

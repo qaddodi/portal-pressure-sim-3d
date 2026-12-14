@@ -287,6 +287,8 @@ export const GOOD_ENOUGH = 0.05;
 /** What a block set in the columns for want of room for its plate counts against the sheet: a group of panels, which a column's width makes small, counts as several. */
 const spillOf = (s: Story): number => (s.group ? GROUP_SPILL : 1);
 export const GROUP_SPILL = 6;
+/** The share of a sheet that must be free before a group of panels is set in its columns rather than open the next sheet. */
+export const GROUP_FREE = 0.3;
 
 /** How a laid sheet is judged (lower is better): the share of its page left empty (columns short of their region, paper beside a figure its words did not reach, paper under its last
  *  row), and a little for each figure set smaller than the sheet would give it, a block set in the columns for want of room for its plate, a section's title left at a sheet's foot without its
@@ -352,7 +354,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     sheet.className = 'sheet';
     // (the running head, from page 2: "Lecture notes · the talk's title" at the left, the part of the talk the sheet opens in at the right, so a reader knows where they are;
     // page 1 opens with the title)
-    if (kept > 0 && o.head) sheet.append(line('sheet-head', 'div', o.label ? `${o.label} · ${o.head}` : o.head, partOf(first)));
+    // (a talk whose first part is named as the talk is would print its title twice across the head: the left then names the notes alone)
+    if (kept > 0 && o.head) {
+      const part = partOf(first), same = part.trim().toLowerCase() === o.head.trim().toLowerCase();
+      sheet.append(line('sheet-head', 'div', o.label ? (same ? o.label : `${o.label} · ${o.head}`) : o.head, part));
+    }
     if (band && kept === 0) { const b = doc.createElement('div'); b.className = 'band'; b.append(band); sheet.append(b); }
     // (the copyright line and the page number close every sheet, so they are on every printed page; the number is filled in once the sheets are counted)
     foot = line('sheet-foot', 'p', o.foot ?? CREDIT);
@@ -711,7 +717,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     }
     if (fresh()) { spilled += spillOf(s); return null; }
     // (with room left, the block is set in the columns here, its figure at a column's width with its caption, rather than a sheet ended over blank paper; or the sheet ends, for this version)
-    if (t.spill && (freeShare() > FREE_SHARE || (regionEmpty() && room() >= WORDS_MM))) { spilled += spillOf(s); return null; }
+    // (a group of panels is set in the columns, two panels a row, only where ending the sheet would leave GROUP_FREE of it blank; else the sheet ends before it and the group opens the next)
+    const spillOk = s.group ? freeShare() > GROUP_FREE : freeShare() > FREE_SHARE || (regionEmpty() && room() >= WORDS_MM);
+    if (t.spill && spillOk) { spilled += spillOf(s); return null; }
     if (!regionEmpty()) balance();
     return 'end';
   };

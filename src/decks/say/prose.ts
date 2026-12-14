@@ -105,7 +105,8 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   ['Measured here to follow carvedilol, the HVPG is', 'On carvedilol the HVPG is'],
   ['Here the HVPG is measured as well, as in a study, to show', 'As in a study, the HVPG is measured as well to show'],
   ['he stays here to show the mechanism, the rise in portal pressure.', 'he illustrates the mechanism, the rise in portal pressure.'],
-  ['the numbers shown are illustrative.', 'these values are illustrative.'],
+  ['; the numbers shown are illustrative.', '.'],
+  [', so these numbers are illustrative.', '.'],
   ['the buffer shown at full occlusion', 'the buffer at full occlusion'],
   ['Here the line comes from', 'The line comes from'],
   ['Here a varix is graded by size alone.', 'Varices can be graded by size alone.'],
@@ -133,6 +134,14 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   ['single-centre', 'single-center'],
   ['one centre', 'one center'],
   ['analogue', 'analog'],
+  // Batch 4: table words, a garbled randomization ratio, "as shown"
+  ['it is held, so it has no row.', 'it is held, so its effect does not last.'],
+  ['per arm, so it has no row.', 'per arm, so it is left out of the table.'],
+  ['on carvedilol as shown.', 'on carvedilol.'],
+  ['two to a preemptive covered TIPS for each to standard care', 'two to a preemptive covered TIPS for every one to standard care'],
+  ['Read across: the line from', 'Across the rows come the line from'],
+  ['Read the rows from the top. ', ''],
+  ['Read across a row: the same HVPG in every patient, and everything else different.', 'In every row the HVPG is the same and everything else differs.'],
 ];
 
 /** The captions that say where the engine parts from patients ("Model limit: ..."): a slide carries one as a line of its caveat (decks/overlay/limits.ts). The notes state the medicine, so the

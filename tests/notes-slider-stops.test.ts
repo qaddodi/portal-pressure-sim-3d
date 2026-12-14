@@ -85,14 +85,14 @@ test('a slider slide is asked for as a group under the one key scheme: <block>, 
     for (const a of asks) { assert.ok(!keys.has(a.block), `${d.id}/${a.block}: a key is asked once`); keys.add(a.block); }
     for (const b of blocksOf(d)) {
       const id = b.parts[0]!.id, last = b.parts.at(-1)!, w = sliderOf(last);
-      const mine = asks.filter((a) => a.slider && a.slide === last.id);
+      const mine = asks.filter((a) => a.at.k === 'slider' && a.slide === last.id);
       if (!w || !showsFigure(last)) { assert.equal(mine.length, 0, `${d.id}/${id}: no slider, no slider figures`); continue; }
       groups++;
       const xs = figureStops(w);
       assert.deepEqual(mine.map((a) => a.block), xs.map((_, i) => figKey(id, i + 1)), `${d.id}/${id}: one figure a value, the key scheme`);
-      assert.deepEqual(mine.map((a) => a.slider!.x), xs, `${d.id}/${id}: values rising`);
+      assert.deepEqual(mine.map((a) => (a.at as { x: number }).x), xs, `${d.id}/${id}: values rising`);
       assert.ok(mine.length >= 3 && mine.length <= FIG_MAX, `${d.id}/${id}: ${mine.length} panels`);
-      assert.ok(mine.every((a) => a.slider!.of === xs.length && !a.button), `${d.id}/${id}: the group's size, and no button group over it`);
+      assert.ok(mine.every((a) => (a.at as { of: number }).of === xs.length && !a.button), `${d.id}/${id}: the group's size, and no button group over it`);
     }
   }
   assert.ok(groups >= 15, `${groups} slider groups`);

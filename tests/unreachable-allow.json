@@ -1,9 +1,8 @@
 {
- "why": "Files under src/ that src/entry.ts cannot reach and that stay on purpose (a test seam, a debug or node-only tool, a chart's gallery entry). Frozen: it may only lose names (scripts/frozen.mjs). A new unreachable file fails the lint: wire it in, or delete it.",
+ "why": "Files under src/ that src/entry.ts cannot reach and that stay on purpose (a test seam, a debug page, the parity scaffolding). Frozen: it may only lose names (scripts/frozen.mjs). A new unreachable file fails the lint: wire it in, or delete it.",
  "files": [
   "src/clock/virtual.ts",
   "src/decks/ag/index.ts",
-  "src/decks/hp/derived-tiles.ts",
   "src/decks/hp/tiles-model.ts",
   "src/decks/rw/copied/all.ts",
   "src/decks/rw/numbers-node.ts",
