@@ -73,3 +73,12 @@ test('a stiffness slide\'s legend names the probe, not the portal veins (audit i
   assert.match(legendOf({ ...base, tool: 'fibroscan' }).title, /elastography/i);
   assert.doesNotMatch(legendOf({ ...base, tool: null }).title, /elastography/i);
 });
+
+test('a question slide whose SAAG map names no case prints no map (first tap, audit item 6b)', async () => {
+  const { emptyMap } = await import('../src/ui/deck/figures/pair-alike.ts');
+  assert.equal(emptyMap({ kind: 'saag' }, true), true);
+  assert.equal(emptyMap({ kind: 'saag', of: [{}] }, true), false);
+  assert.equal(emptyMap({ kind: 'saag', own: 'heart' }, true), false);
+  assert.equal(emptyMap({ kind: 'saag' }, false), false);
+  assert.equal(emptyMap({ kind: 'trace' }, true), false);
+});
