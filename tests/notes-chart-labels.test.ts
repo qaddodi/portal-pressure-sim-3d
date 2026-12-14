@@ -48,6 +48,30 @@ export function ruleSegs(svg: string): { x0: number; y0: number; x1: number; y1:
   }
   return out.filter((r) => [r.x0, r.y0, r.x1, r.y1].every(Number.isFinite));
 }
+/** The guide lines drawn as paths: an open path that is dashed or a hairline (a threshold, a drop line, a leader), as its straight pieces. A solid data line is not one. */
+export function guideSegs(svg: string): { x0: number; y0: number; x1: number; y1: number }[] {
+  const out: { x0: number; y0: number; x1: number; y1: number }[] = [];
+  for (const m of svg.matchAll(/<path ([^>]*)\/>/g)) {
+    const a = m[1]!, d = str(a, 'd') ?? '';
+    if (/Z$/.test(d) || (str(a, 'fill') ?? 'none') !== 'none') continue;
+    if (!(str(a, 'stroke-dasharray') || num(a, 'stroke-width') <= 1.2)) continue;
+    const pts = [...d.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)].map((q) => [Number(q[1]), Number(q[2])] as const);
+    for (let i = 1; i < pts.length; i++) out.push({ x0: pts[i - 1]![0], y0: pts[i - 1]![1], x1: pts[i]![0], y1: pts[i]![1] });
+  }
+  return out;
+}
+/** Whether a straight piece passes through a word's box: it enters and leaves it (neither end inside), so a leader that ends at a word is not through it. */
+export function strikes(r: { x0: number; y0: number; x1: number; y1: number }, b: Box): boolean {
+  const inside = (x: number, y: number): boolean => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1;
+  if (inside(r.x0, r.y0) || inside(r.x1, r.y1)) return false;
+  // the piece clipped to the box shrunk by a pixel (Liang-Barsky)
+  const bx0 = b.x0 + 1, bx1 = b.x1 - 1, by0 = b.y0 + 1, by1 = b.y1 - 1, dx = r.x1 - r.x0, dy = r.y1 - r.y0;
+  let t0 = 0, t1 = 1;
+  for (const [p, q] of [[-dx, r.x0 - bx0], [dx, bx1 - r.x0], [-dy, r.y0 - by0], [dy, by1 - r.y0]] as const) {
+    if (p === 0) { if (q < 0) return false; } else { const t = q / p; if (p < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); }
+  }
+  return t0 < t1 - 1e-6;
+}
 const overlap = (a: Box, b: Box, pad = 0): boolean => a.x0 < b.x1 - pad && b.x0 < a.x1 - pad && a.y0 < b.y1 - pad && b.y0 < a.y1 - pad;
 /** Whether a straight rule goes through a word's box, its ends past the box's edge (a rule that ends at a word, as a leader, is not through it). */
 export function crosses(r: { x0: number; y0: number; x1: number; y1: number }, b: Box): boolean {
@@ -61,6 +85,8 @@ export function labelFaults(svg: string): string[] {
   const boxes = wordBoxes(svg), rules = ruleSegs(svg), bad: string[] = [];
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) if (overlap(boxes[i]!, boxes[j]!, 0.5)) bad.push(`"${boxes[i]!.s}" overlaps "${boxes[j]!.s}"`);
   for (const b of boxes) if (!b.halo) for (const r of rules) if (crosses(r, b)) { bad.push(`a rule runs through "${b.s}"`); break; }
+  const guides = guideSegs(svg);
+  for (const b of boxes) if (!b.halo) for (const r of guides) if (strikes(r, b)) { bad.push(`a guide line runs through "${b.s}"`); break; }
   return bad;
 }
 
@@ -71,14 +97,26 @@ test('the checker finds an overlap and a struck word, and leaves a clear chart a
   assert.equal(labelFaults(svg(`${t(10, 20, 'Fundal')}${t(30, 22, 'Varix')}`)).length, 1, 'two words on each other');
   assert.equal(labelFaults(svg(`${t(10, 20, 'Fundal')}<line x1="0" y1="16" x2="200" y2="16" stroke="grey"/>`)).length, 1, 'a rule through a word');
   assert.deepEqual(labelFaults(svg(`${t(10, 20, 'Fundal')}<line x1="0" y1="30" x2="200" y2="30" stroke="grey"/>`)), [], 'a rule under it');
+  assert.equal(labelFaults(svg(`${t(10, 20, 'Fundal')}<path d="M0 10L200 30" fill="none" stroke="grey" stroke-width="1" stroke-dasharray="3 3"/>`)).length, 1, 'a dashed guide through a word');
+  assert.deepEqual(labelFaults(svg(`${t(10, 20, 'Fundal')}<path d="M0 90L30 17" fill="none" stroke="grey" stroke-width="1"/>`)), [], 'a leader that ends at the word');
 });
+
+/** Words in a picture that print a pressure or a gradient with a decimal: a station or gradient name, or "mmHg", beside a number like 25.4. */
+export function decimalPressures(svg: string): string[] {
+  const out: string[] = [];
+  for (const m of svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)) {
+    const t = m[1]!.replace(/&amp;/g, '&');
+    if (/\d\.\d/.test(t) && (/\b(HVPG|PPG|PSG|WHVP|FHVP|IVC|PV|RA|SMV)\b/.test(t) || /mmHg/.test(t))) out.push(t);
+  }
+  return out;
+}
 
 test('no printed chart of any talk has two words on each other, or a rule through a word', { timeout: 600_000 }, async () => {
   ensureChartsBaked();
   const nc = await server.ssrLoadModule('/src/ui/deck/notes-charts.ts');
   const reg = await server.ssrLoadModule('/src/decks/registry.ts');
   const ids: string[] = [...new Set([...reg.builtinDecks().map((x: { id: string }) => x.id), ...reg.lazyDecks().map((x: { id: string }) => x.id)])];
-  const bad: string[] = [];
+  const bad: string[] = [], frac: string[] = [];
   let n = 0;
   for (const id of ids) {
     const d = await reg.loadBuiltin(id);
@@ -88,8 +126,11 @@ test('no printed chart of any talk has two words on each other, or a rule throug
       n++;
       const f = labelFaults(svg);
       if (f.length) bad.push(`${id}/${sid}: ${f.slice(0, 3).join('; ')}`);
+      const dec = decimalPressures(svg);
+      if (dec.length) frac.push(`${id}/${sid}: ${dec.slice(0, 3).join('; ')}`);
     }
   }
   assert.ok(n >= 200, `${n} pictures walked`);
   assert.deepEqual(bad, []);
+  assert.deepEqual(frac, [], 'a printed pressure or gradient is a whole mmHg (his ruling, 14 Dec: "Round gradients whole too")');
 });

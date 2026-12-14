@@ -9,6 +9,7 @@ import { stationText } from '../readings.ts';
 import { look, type Look, type LookCtxIn } from '../looks.ts';
 import type { Rgba } from '../colour.ts';
 import type { Frame, Shape, TextShape } from '../scene.ts';
+import { paperWhole } from '../../text/tokens.ts';
 import { ZONE_LOOK, zoneLines } from './layout.generated.js';
 import {
   BRACE_NAME, FULL_NAMES, NS, STATIONS, spanRate, spanTail, blockRect, blockSpan, bracePts, bracketGeom, cutRuns, gap1, gridOf, holesOf, pillSize, profileWords, smooth, whole,
@@ -68,6 +69,8 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
 
   // The route's three zones on soft tints (rounded with the plot's band), each named over the plot.
   const y0 = G.T - G.hdr, ph = G.B - y0, zf = zoneSize(f), zs = zoneSpans() as [number, number][];
+  // (on paper a gradient prints whole, as every pressure does: his ruling "Round gradients whole too", 14 Dec; the card keeps its tenth)
+  const gapOut = (v: number): string => (c.paper ? paperWhole(gap1(v)) : gap1(v));
   // (on paper the tints are the plot's own, between its first and last station: across the gutter and under the unit's word they read as the screen card's ground behind the figure; design lead, C1)
   const zx0 = c.paper ? G.L : 0, zx1 = c.paper ? G.R : w;
   shapes.push({ k: 'clip', x: zx0, y: y0, w: zx1 - zx0, h: ph, r: plotR(zx1 - zx0, ph) });
@@ -169,7 +172,7 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
     const pen = { color: fade(bp.stroke, view.brk)!, w: bp.width ?? 1.5 };
     for (const t of g.ticks) shapes.push({ k: 'path', pts: t, pen });
     for (const t of g.bar) shapes.push({ k: 'path', pts: t, pen });
-    const halo = bt.halo ? { color: fade(bt.halo.color, view.brk)!, w: Math.min(bt.halo.w, OUTLINE_W) } : undefined, val = gap1(v) + spanTail(name);
+    const halo = bt.halo ? { color: fade(bt.halo.color, view.brk)!, w: Math.min(bt.halo.w, OUTLINE_W) } : undefined, val = gapOut(v) + spanTail(name);
     const part = (x: number, y: number, s: string, k: Look, anchor: 'start' | 'middle'): TextShape =>
       ({ k: 'text', x, y, s, size: g.fs < f - 0.01 ? g.fs : f, weight: k.weight, color: fade(k.fill, view.brk)!, anchor, ...(halo ? { halo } : {}) });
     if (g.stack) {
@@ -191,7 +194,7 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
       if (!at) return;
       const v = shownOf[key]!, rate = spanRate(key, name, v, hvBeside), tk = lk('prof.pill.text', { rate }), kk = lk('prof.pill.k'), bt = lk('prof.br.text', { rate });
       const halo = bt.halo ? { color: fade(bt.halo.color, a)!, w: Math.min(bt.halo.w, OUTLINE_W) } : undefined;
-      const val = gap1(v) + spanTail(name);
+      const val = gapOut(v) + spanTail(name);
       const nw = measure(`${name} `, f, kk.weight ?? 600), vw = measure(val, f, tk.weight ?? 700), x = at.x + ps.w[k]! / 2 - (nw + vw) / 2, y = at.y + ps.h / 2 + 0.36 * f;
       shapes.push({ k: 'text', x, y, s: `${name} `, size: tk.size!, weight: kk.weight, color: fade(tk.fill, a)!, anchor: 'start', ...(halo ? { halo } : {}) });
       shapes.push({ k: 'text', x: x + nw, y, s: val, size: tk.size!, weight: tk.weight, color: fade(tk.fill, a)!, anchor: 'start', ...(halo ? { halo } : {}) });

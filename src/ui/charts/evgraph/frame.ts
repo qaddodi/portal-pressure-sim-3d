@@ -72,7 +72,7 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
       const zoneH = l.Y(sc.min) - y;
       if (tgt && zoneH >= 1.25 * f) {
         const tag = (hx: number, v: number, q: (typeof lines)[number]) => {
-          const tw = evCw(lineValue(q.k, v, q.d, q.unit), f * 1.1, true), hy = q.Y(v);
+          const tw = evCw(lineValue(q.k, v, q.d, q.unit, !!c.paper), f * 1.1, true), hy = q.Y(v);
           return [hx - tw - 0.6 * f, hx + tw + 0.6 * f, hy - 1.8 * f, hy - 0.4 * f] as const;
         };
         const name = `Variceal <${fmtN(cut.v)}`;
@@ -133,7 +133,7 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
   const order = heads.map((_, i) => i).sort((p, q) => heads[p]!.hy - heads[q]!.hy);
   const spots: { x: number; y: number; anchor: 'start' | 'end' | 'middle' }[] = [];
   order.forEach((i, k) => {
-    const { l, v, hx, hy } = heads[i]!, sz = 1.1 * f, tw = evCw(lineValue(l.k, v, l.d, l.unit), sz, true);
+    const { l, v, hx, hy } = heads[i]!, sz = 1.1 * f, tw = evCw(lineValue(l.k, v, l.d, l.unit, !!c.paper), sz, true);
     // a spot: the value's baseline dy under the head, its left edge at x0 (kept inside the card)
     const spot = (side: 'start' | 'end' | 'middle', dy: number) => {
       const want = side === 'start' ? hx + 0.6 * f : side === 'end' ? hx - 0.6 * f - tw : hx - tw / 2, x0 = Math.max(0, Math.min(w - tw, want)), y = hy + dy;
@@ -151,7 +151,8 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
   heads.forEach(({ l, v, hx, hy }, i) => {
     const dot = lk('ft.dot', {}, l.c), vl = lk('ft.v', { off: false }, l.c), at = spots[i]!;
     shapes.push({ k: 'circle', cx: hx, cy: hy, r: Math.max(4, f * 0.42), fill: dot.fill, pen: { color: dot.stroke!, w: dot.width! } });
-    shapes.push({ k: 'text', x: at.x, y: at.y, s: lineValue(l.k, v, l.d, l.unit), size: vl.size!, weight: vl.weight, color: vl.fill!, anchor: at.anchor, ...(vl.halo ? { halo: vl.halo } : {}) });
+    const said = lineValue(l.k, v, l.d, l.unit, !!c.paper);
+    shapes.push({ k: 'text', x: at.x, y: at.y, s: said, size: vl.size!, weight: vl.weight, color: vl.fill!, anchor: at.anchor, ...(vl.halo ? { halo: vl.halo } : {}) });
   });
   return { w, h, shapes, label: evLabel(spec, before, heads.map((q) => q.v), on, t) };
 }

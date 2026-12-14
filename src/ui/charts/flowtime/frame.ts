@@ -97,7 +97,7 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
     });
   }
   // the first values: a ring at each line's start and its value clear of the lines, the rings and the numbers
-  const plan = startPlan(G, ser, LINES, rx.length);
+  const plan = startPlan(G, ser, LINES, rx.length, !!c.paper);
   plan.starts.forEach(({ x, y, txt }, i) => {
     const ring = lk('ft.start', {}, LINES[i]![3]);
     shapes.push({ k: 'circle', cx: plan.own[i]![0], cy: plan.own[i]![1], r: Math.max(3, f * 0.3), fill: ring.fill, pen: { color: ring.stroke!, w: ring.width! } });
@@ -122,7 +122,7 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
   // the lowest row a head's value may stand on: its baseline clears the clock's axis by the text's own descender and halo ("4.0 mmHg" stood on the axis line, the g and the halo struck through it, Portal vein thrombosis 5, capture 6ec6d323)
   const floorY = B - 0.5 * f;
   heads.forEach(({ hx, hy, v, i }) => {
-    const [, , key, col, , unit, d] = LINES[i]!, txt = lineValue(key, v, d, unit), tw = cw(txt, f * 1.1, true);
+    const [, , key, col, , unit, d] = LINES[i]!, txt = lineValue(key, v, d, unit, !!c.paper), tw = cw(txt, f * 1.1, true);
     // (on paper a value never runs on past the plot into the right axis's numbers)
     const room = c.paper && ser.fScale ? Math.min(w, R + 3) : w, left = headLeft(hx, hy, tw, f, room, boxes);
     const dot = lk('ft.dot', {}, col);
@@ -200,7 +200,7 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
   // a reference: another state's value of a line, a dashed tick over the plot's right third in the line's colour with its words at the tick's left, on its own row, so the words never meet a head's value (those stand at the right)
   for (const r of spec.refs ?? []) {
     const j = r.slot === 'flow' ? 1 : 0, Y = j ? upY : lowY, col = LINES[j]![3], y = clamp(Y(r.v), T, B), x0 = X(ax.from + (ax.end - ax.from) * 0.62);
-    const rl = lk('plot.line', {}, col), words = `${r.text} ${lineValue(LINES[j]![2], r.v, LINES[j]![6], LINES[j]![5])}`;
+    const rl = lk('plot.line', {}, col), words = `${r.text} ${lineValue(LINES[j]![2], r.v, LINES[j]![6], LINES[j]![5], !!c.paper)}`;
     shapes.push({ k: 'line', x1: x0, x2: R, y1: y, y2: y, pen: { color: rl.stroke!, w: Math.max(1, (rl.width ?? 2) * 0.7), dash: [4, 3] } });
     // its words keep off every other word and, where a place allows, off the lines (A-D10, capture 3531bdfa:
     // "EVL alone 6.5 mm" printed over "16.4 mmHg" and an axis number): the row beside the tick first,

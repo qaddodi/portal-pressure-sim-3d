@@ -6,6 +6,7 @@ import type { Rgba } from '../colour.ts';
 import type { Frame, Shape, TextShape } from '../scene.ts';
 import { measure } from '../measure.ts';
 import { PSG } from '../../../engine/hv-flag.ts';
+import { paperWhole } from '../../text/tokens.ts';
 import {
   COLS, DROP, DROP_NAMES, KEY, PANELS, TITLES, TR, VW, dropIn, dropLayout, keyCols, smooth01, stentSpan, ten, traceFit, traceFor, traceIn, traceLayout, xAt, type Panel, type StentState, type TraceIn,
 } from './model.ts';
@@ -15,6 +16,8 @@ const H = { host: 'stent' };
 const a = (c: Rgba, k: number): Rgba => [c[0], c[1], c[2], c[3] * k];
 
 /** The words' size in units for a card of width W: 12 px at the least, the card's data size when the picture is wide, never over 16 units (2D fitAll). */
+/** A printed pressure word: whole on paper (the notes' rule, tokens.ts paperWhole), the card's one decimal on screen. */
+const whole = (c: ChartCtx, t: string): string => (c.paper ? paperWhole(t) : t);
 export function unitSize(c: ChartCtx): { k: number; fs: number } {
   const W = Math.max(200, c.w), k = W / VW;
   return { k, fs: Math.max(12 / k, Math.min(16, Math.max(9, c.type.sm / k))) };
@@ -92,7 +95,7 @@ export function traceFrame(st: StentState, c: ChartCtx, o: TraceOpts = {}): Fram
   for (let k = 0; k < 5; k++) p.dot(X(o2.sites[k]!), yOf(ys[o2.i[k]!]! + off), 3.2, `stent.tr.dot.${name}`);
   p.text(G.X0, G.title, TITLES[name], 'stent.tr.title', Math.min(fs, 300 / (TITLES[name].length * 0.6)), 'start');
   for (let t = 0; t < 3; t++) p.text(G.X0 - 4, G.base - (TR.ph * t) / 2, lab(lo + ((hi - lo) * t) / 2), 'stent.cap', fs, 'end');
-  if (name === 'pressure') p.text(TR.x1, clamp(yz - fs * 0.7, G.top + fs * 0.5, bot), `IVC ${ten(st.ivc)}`, 'stent.cap', fs, 'end');
+  if (name === 'pressure') p.text(TR.x1, clamp(yz - fs * 0.7, G.top + fs * 0.5, bot), whole(c, `IVC ${ten(st.ivc)}`), 'stent.cap', fs, 'end');
   p.text(160, G.key, KEY, 'stent.cap', Math.min(fs, 300 / (KEY.length * 0.6)), 'middle');
   return frameOf(p, G.h, label);
 }
@@ -128,18 +131,18 @@ export function dropFrame(st: StentState, c: ChartCtx, o: DropOpts = {}): Frame 
     for (let i = 0; i <= N; i++) { if (on_[i] || on_[i + 1]) run.push(line[2 * i]!, line[2 * i + 1]!); else flush(); }
     flush();
   }
-  p.text(4, Y(ppg) - 0.8 * fs, D.ppgWord.replace(/^PPG\b/, grad), 'stent.mark.text', fs, 'start', ex * on);
+  p.text(4, Y(ppg) - 0.8 * fs, whole(c, D.ppgWord.replace(/^PPG\b/, grad)), 'stent.mark.text', fs, 'start', ex * on);
   p.text(4, G.baseY, 'Portal vein', 'stent.cap', fs, 'start', ex);
   p.text((px0 + px1) / 2, G.baseY, 'Stent', 'stent.cap', fs, 'middle', ex);
   p.text(DROP.w - 4, G.baseY, 'IVC', 'stent.cap', fs, 'end', ex);
   // (on paper a part whose drop prints as 0.0 is left out of the key and the others close up: "Tract 0.0" and "Jet 0.0" printed in faint grey, TIPS complete Fig. 10, review item 27;
   // the card keeps every part, the empty ones faint, as its parts come and go with the slider)
-  const keep = COLS.map((_, q) => q).filter((q) => !c.paper || D.vals[q]! >= 0.05);
+  const keep = COLS.map((_, q) => q).filter((q) => !c.paper || D.vals[q]! >= (c.paper ? 0.5 : 0.05));
   const { lefts, kf } = keyCols(fs, keep.map((q) => COLS[q]!));
   const dims = D.vals.map((v, q) => ex * (v < 0.05 ? 0.4 : 1) * (q === 0 ? 0.4 + 0.6 * on : 1));
   keep.forEach((q, j) => p.dot(lefts[j]! + DROP.dotR, G.nameY, DROP.dotR, `stent.key.dot.${COLS[q]}`, dims[q]));
   keep.forEach((q, j) => p.text(lefts[j]! + 2 * DROP.dotR + 3, G.nameY, DROP_NAMES[COLS[q]!], 'stent.key.text', kf, 'start', dims[q]));
-  keep.forEach((q, j) => p.text(lefts[j]! + 2 * DROP.dotR + 3, G.valY, D.words[q]!, 'stent.lab', kf, 'start', dims[q]));
+  keep.forEach((q, j) => p.text(lefts[j]! + 2 * DROP.dotR + 3, G.valY, whole(c, D.words[q]!), 'stent.lab', kf, 'start', dims[q]));
   // (on paper the slide's key line says the drop across the stent; the chart's foot would print the same number again)
   if (!c.paper) p.text(DROP.gutter, G.totY, D.totWord, 'stent.mark.text', Math.min(fs, (DROP.w - 2 * DROP.gutter) / (30 * 0.6)), 'start', ex);
   return frameOf(p, G.h, label);
