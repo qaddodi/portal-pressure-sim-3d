@@ -1,0 +1,34 @@
+// A chart's caption in a textbook's words, from the sentence the card builds for it (its aria-label). The builders write that sentence for a screen reader, so it carries what a caption must not
+// (units, ranges, formulas in brackets, "this case at 60 %", "(model)", the lower-case names of a series): this module reads the kinds of sentence the builders write and gives back the one
+// phrase a journal would print under the figure (owner's art-direction review of the printed notes, 14 Dec 2026, items B1 and B2: about 30 charts printed with no number or caption, and
+// "Wedged pressure, mmHg against Portal vein pressure, mmHg", "ppg", "hvpg (wedged − free)", "he risk (model)" were set as they were built). Pure; nothing here is a clinical claim.
+import { ABBREVIATIONS } from '../../../decks/names.ts';
+
+/** Words that are abbreviations wherever a name carries them: set in capitals, whatever case the builder wrote. */
+const ACRONYMS = new Set([...Object.keys(ABBREVIATIONS), 'MAP', 'SVR', 'LSM', 'SSM', 'HV', 'PSG', 'EUS', 'TIPS', 'DIPS', 'MELD', 'HRS', 'AKI', 'PVT', 'SOS', 'NSBB', 'EVL', 'CSPH', 'GRS', 'BRTO'].map((a) => a.toUpperCase()));
+/** Units a name carries after a comma ("Platelets, K/µL"), left off a caption: the axis says them. */
+const UNIT = /,\s*(?:mmHg|kPa|L\/min|K\/µL|g\/dL|mL\/day|cm\/s|mm|%|L|kg|\/min)(?=[\s,;:)]|$)/g;
+
+const capital = (t: string): string => (t ? t[0]!.toUpperCase() + t.slice(1) : t);
+/** A name as a caption writes it: no formula in brackets, no "(model)", no unit after a comma, abbreviations in capitals. */
+export function tidyName(t: string): string {
+  return t.replace(/\s*\([^)]*\)/g, '').replace(UNIT, '').replace(/,\s*\d+\s*s\b(?=\s+after)/, '').replace(/\b[A-Za-z]{2,5}\b/g, (w) => (ACRONYMS.has(w.toUpperCase()) ? w.toUpperCase() : w)).replace(/\bhe risk\b/g, 'HE risk').replace(/\s{2,}/g, ' ').trim();
+}
+/** The names of a chart's series in running text: the first capitalised, the rest as a sentence's middle (an abbreviation or a proper name keeps its capitals); each once. */
+const seriesOf = (t: string): string => {
+  const names = [...new Set(tidyName(t).split(/\s+and\s+/).map((n) => n.trim()).filter(Boolean))];
+  return names.map((n, i) => (i ? (/[A-Z]/.test(n.slice(1)) ? n : n[0]!.toLowerCase() + n.slice(1)) : capital(n))).join(' and ');
+};
+const axisOf = (t: string): string => { const n = tidyName(t); return /[A-Z]/.test(n.slice(1)) ? n : n.slice(0, 1).toLowerCase() + n.slice(1); };
+
+/** The caption a sentence of a known kind gives ('' for a kind this does not read):
+ *   a trial's card        "Garcia-Tsao 1985, Hepatology. Who: 93 patients…"   "Transfusion 2013 trial: patients 921…"   "Timolol 2005 and PREDESCI, side by side. …"
+ *   a curve, a plane      "PPG and HVPG against portal vein thrombus, 0 to 100 %; this case at 100 %: …"   "PPG (PV − IVC), mmHg against HVPG (WHVP − FHVP), mmHg: Healthy, …"
+ *   the Child–Pugh card   "Child–Pugh A 5: Bilirubin 1, …" */
+export function captionFromLabel(label: string): string {
+  const trial = /^(.+? trial): patients/.exec(label) ?? /^(.+?)\. Who:/.exec(label) ?? /^(.+?, side by side)\./.exec(label);
+  if (trial) return trial[1]!.trim();
+  if (/^Child–Pugh [ABC] \d+:/.test(label)) return 'Child–Pugh score';
+  const m = /^([^:.]+?) against (.+?)(?:,\s*-?[\d.−]+ to |\s*[:;]|\s*$)/.exec(label);
+  return m ? `${seriesOf(m[1]!)} against ${axisOf(m[2]!)}` : '';
+}

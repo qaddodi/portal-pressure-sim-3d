@@ -49,6 +49,7 @@ import { noteOfSvg } from './figures/pair-alike.ts';
 import { withInstruments } from './figures/instrument-merge.ts';
 import { withoutBlankFigures, withoutFlatReadings } from './figures/fit.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
+import { captionFromLabel, tidyName } from './figures/chart-caption.ts';
 import { SWATCH_WORDS, arteryKey, chartSubject, isCloseShot, legendOf, namesOf } from './figures/legend.ts';
 import type { LensId } from '../../scene/lenses/model.ts';
 
@@ -588,26 +589,29 @@ const chartHead = (svg: string): string => `${(/aria-label="([^"]*)"/.exec(svg)?
  *  A caption says for whom as well as what ("Pressure from gut to heart in portal vein thrombosis"; `who`: the case the picture names, or the patient of the slide it
  *  stands on, captionsOf): the label
  *  alone is the same words on every slide of the talk that draws the chart (Sites printed it seven times, 14 Dec 2026, audit item 2). */
-export function chartName(svg: string, who = ''): string {
+export function chartName(svg: string, who = '', fallback = ''): string {
   const label = /^<svg [^>]*aria-label="([^"]*)"/.exec(svg)?.[1] ?? '';
-  // (a span of time is not a reading: "over 180 days" names the chart; and a label with no colon names itself by its first clause, "Acute variceal bleeding, the patient's path lit")
-  const clean = (h: string): boolean => !!h && h.length <= 80 && !/\d/.test(h.replace(/\b\d+\s*(?:days?|weeks?|months?|years?|hours?)\b/g, ''));
+  // (a span of time is not a reading: "over 180 days" names the chart; a year, a score ("B9") or a range of the axis names what is drawn, never what it reads)
+  const clean = (h: string): boolean => !!h && h.length <= 90 && !/\d/.test(h.replace(/\b\d+\s*(?:days?|weeks?|months?|years?|hours?|s)\b/g, ''));
   // (a head that ends ", now" says the screen's moment, not the figure's: a caption never carries it)
-  const colon = label.split(':')[0]!.trim().replace(/,\s*now$/i, ''), alone = !label.includes(':');
-  const head = [colon, ...(alone ? [label.split(/;\s|\.\s|\.$/)[0]!.trim(), label.split(/[,;]\s|\.\s|\.$/)[0]!.trim()] : [])].find(clean);
+  const colon = label.split(':')[0]!.trim().replace(/,\s*now$/i, '');
+  const sentence = label.split(/;\s|\.\s|\.$/)[0]!.trim(), clause = label.split(/[,;]\s|\.\s|\.$/)[0]!.trim();
+  const read = captionFromLabel(label);
+  // (the head of a sentence with a colon is the colon's left; one without names itself by its first sentence or clause, "Acute variceal bleeding, the patient's path lit")
+  const head = read || [colon, sentence, clause].map(tidyName).find(clean) || fallback;
   if (!head) return '';
   const of = who, h = head.replace(/[.,;\s]+$/, '');
   // (a head that already names the patient says it once)
-  return ` ${of && !h.toLowerCase().includes(of.toLowerCase()) ? `${h} in ${of}` : h}.`;
+  return ` ${of && !h.toLowerCase().includes(of.toLowerCase()) ? `${h[0]!.toUpperCase()}${h.slice(1)} in ${of}` : `${h[0]!.toUpperCase()}${h.slice(1)}`}.`;
 }
 
 /** The caption of a figure of charts, from the pictures it holds (audit items 2, 35, 14 Dec 2026): one picture, its own; two, each named by where it stands ("Top: Intestinal capillary. Bottom:
  *  Hepatic sinusoid.", "Left: ... Right: ..." for the pair that reads side by side), since a caption that names only the first leaves the second nameless; many of one
  *  kind (the ladder's six patients),
  *  the one chart for all of them. `who`: for each picture, whom it is of ('' for none). '' when the first picture has no name of its own (the figure takes no number). */
-export function pictureCaption(svgs: readonly string[], who: readonly string[]): string {
+export function pictureCaption(svgs: readonly string[], who: readonly string[], fallback: readonly string[] = []): string {
   const row = svgs.length === 2 && svgs.every((x) => /^<svg [^>]*data-row="1"/.test(x));
-  const each = svgs.map((svg, i) => captionOf(svg) || chartName(svg, who[i]));
+  const each = svgs.map((svg, i) => captionOf(svg) || chartName(svg, who[i], fallback[i]));
   if (!each[0]) return '';
   const bare = (t: string): string => t.trim().replace(/\.$/, '');
   if (svgs.length === 1) return each[0];
@@ -640,10 +644,12 @@ export function captionsOf(blocks: readonly NoteBlock[], charts: ReadonlyMap<str
     const { svgs, owners } = picturesOf(b.parts, charts);
     return svgs.length ? [{ id: b.parts[0]!.id, svgs, owners, b }] : [];
   });
-  const stage0 = rows.map((r) => pictureCaption(r.svgs, r.svgs.map((svg) => chartSubject(svg))));
+  // (a chart whose own sentence names nothing a caption can use takes the words of its slide: its title, else the part of the talk, so no chart prints without a number and a caption)
+  const fb = (r: typeof rows[number]): string[] => r.owners.map((o) => titleSentence(o.title ?? '').replace(/\.$/, '') || r.b.kicker || 'Chart');
+  const stage0 = rows.map((r) => pictureCaption(r.svgs, r.svgs.map((svg) => chartSubject(svg)), fb(r)));
   const dup = (xs: readonly string[]): Set<string> => { const seen = new Set<string>(), twice = new Set<string>(); for (const x of xs) if (x) (seen.has(x) ? twice : seen).add(x); return twice; };
   const d0 = dup(stage0);
-  const stage1 = rows.map((r, i) => (d0.has(stage0[i]!) ? pictureCaption(r.svgs, r.svgs.map((svg, k) => chartSubject(svg, r.owners[k]))) : stage0[i]!));
+  const stage1 = rows.map((r, i) => (d0.has(stage0[i]!) ? pictureCaption(r.svgs, r.svgs.map((svg, k) => chartSubject(svg, r.owners[k])), fb(r)) : stage0[i]!));
   // (then the slide's own title, as a sentence; a question is no sentence, so the part of the talk it is in; and last the section it is in, which no other chart's caption can share)
   const told = (r: typeof rows[number], i: number, say: string): string => (say && !stage1[i]!.toLowerCase().includes(say.toLowerCase().replace(/[.]$/, '')) ? `${stage1[i]} ${say}` : '');
   const stage2 = rows.map((r, i) => told(r, i, titleSentence(r.b.title)) || told(r, i, titleSentence(r.b.kicker ?? '')));
