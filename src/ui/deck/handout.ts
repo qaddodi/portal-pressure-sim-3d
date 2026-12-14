@@ -166,6 +166,8 @@ const paper = (S: string): string => `
   ${S} .pic { margin-top: ${GAPS.line}; }
   /* (an algorithm across both columns: its natural size, 1 px = 0.2646 mm, so its words print as the app's do, centred in the band) */
   .full.paged .wide-band .pic { max-width: calc(var(--wide) * 0.2646mm); margin-left: auto; margin-right: auto; }
+  .full.paged .wide-band .pic.row { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5mm; align-items: center; }
+  .full.paged .wide-band .pic.row > svg { margin-top: 0; } .full.paged .wide-band .pic.row > .pic-cap { grid-column: 1 / -1; }
   /* a chart has no square corner on paper: its box is rounded, as a figure's edge is faded. Drawing that reaches the box's edge is kept inside the rounding by notes-pages.ts trimCharts (CHART_PAD),
      so a corner radius never cuts a bar or a label short (the Baveno stages' fourth bar, Circulation, 14 Dec) */
   ${S} .pic svg { border-radius: 2.6mm; }
@@ -523,8 +525,11 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
   const shown = svgs.map((svg) => one(svg.replace(/<text\b[^>]*><\/text>/g, '')));
   const body = many && cap ? `${shown.slice(0, -1).join('')}<div class="pic-last">${shown.at(-1)}${cap}</div>` : `${shown.join('')}${cap}`;
   // (an algorithm too wide for a column is set across both columns at its natural size: the page lays it in a band of its own, notes-pages.ts wideStep)
-  const wide = svgs.length === 1 ? /^<svg [^>]*data-wide="([\d.]+)"/.exec(svgs[0]!)?.[1] : undefined;
-  return { html: `<figure class="pic${many ? ' many' : ''}${wide ? ' wide' : ''}"${wide ? ` style="--wide:${wide}"` : ''}>${body}</figure>`, many, named: !!name };
+  const one1 = svgs.length === 1 ? /^<svg [^>]*data-wide="([\d.]+)"/.exec(svgs[0]!)?.[1] : undefined;
+  // (a card of pictures that read side by side (the stent's tube and its pressure profile, data-row) is one wide figure: its pictures in a row, at the widths they were drawn)
+  const row = svgs.length === 2 && svgs.every((x) => /^<svg [^>]*data-row="1"/.test(x));
+  const wide = one1 ?? (row ? String(svgs.reduce((a, x) => a + Number(/^<svg [^>]*width="([\d.]+)"/.exec(x)?.[1] ?? 0), 0)) : undefined);
+  return { html: `<figure class="pic${many ? ' many' : ''}${wide ? ' wide' : ''}${row ? ' row' : ''}"${wide ? ` style="--wide:${wide}"` : ''}>${body}</figure>`, many, named: !!name };
 }
 
 /** An instrument's caption as the picture carries it (data-caption: what is plotted against what, in a textbook's words), set after the figure's number. */
