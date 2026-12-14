@@ -27,6 +27,7 @@ import { endOf, itemFor } from './item-of.ts';
 export { endOf, itemFor };
 import { pressOption } from './press-opt.ts';
 import { sameAs, sameKey, stampState } from './states.ts';
+import { stampStep } from './proc-steps.ts';
 import type { ChoiceRef } from '../../debug/audit/capture-fast-plan.ts';
 
 /** The longest the page may take to draw its first figure before the host is called unavailable (then the old walk draws the notes' figures), ms of real time. */
@@ -179,7 +180,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
       }
       laps?.figures.push(clock.nowReal() - f0);
       // (a figure of a group with a name of its own, the lobule's views: its label and lens go on it as a panel, group.ts tagPanel; a button's is marked by states.ts)
-      on.took(i, svg && a.label && !a.button ? tagPanel(svg, { label: a.label, lens: a.lens }) : svg);
+      on.took(i, svg && a.label && !a.button ? stampStep(tagPanel(svg, { label: a.label, lens: a.lens }), a) : svg);
     }
   } finally {
     notesCamera.wholeRoute = false;

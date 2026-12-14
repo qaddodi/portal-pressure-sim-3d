@@ -19,9 +19,10 @@ export function ReadingTool({ procedure, fp, of }: { procedure: unknown; fp: Rec
   const [n, setN] = useState(0);
   const fpRef = useRef(fp); fpRef.current = fp;
   // (on paper, the lecture notes: the procedure played through, every reading taken, as the slide leaves it; each kind's clock past its end holds the script at its end: reading-scripts clockOf)
-  const paper = !!useContext(ChartEnv)?.print;
+  const env = useContext(ChartEnv), paper = !!env?.print, at = env?.print?.step;
   const run = useMemo(() => {
-    const tk: Record<string, number> = paper && script ? Object.fromEntries(script.kinds.map((k) => [k, PAST_END])) : {};
+    // (a step of the procedure on paper: the clocks exactly as the step's stop leaves them (the kinds before it played through, the ones after it not started); notes-charts.ts stepCharts)
+    const tk: Record<string, number> = paper && script ? (at ? { ...at.clocks } : Object.fromEntries(script.kinds.map((k) => [k, PAST_END]))) : {};
     const key = {}, wave = newWave(), v: Record<string, number> = { a: NaN, b: NaN, g: NaN };
     const st: MonitorState = { ph: 'idle', t: 0, v, running: true, wave, probing: false };
     let playing = false;
@@ -38,7 +39,7 @@ export function ReadingTool({ procedure, fp, of }: { procedure: unknown; fp: Rec
       },
     };
     return { tk, src, set: (p: boolean) => { playing = p; } };
-  }, [script, paper]);
+  }, [script, paper, at]);
   // the procedure's clock: each frame the figure plays one of this script's kinds, its time is the card's; a first kind starting again sets the later ones back (2D `procAt`)
   useEffect(() => {
     if (!script) return;

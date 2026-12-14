@@ -322,16 +322,18 @@ export function EvGraph({ runKey, cs, fp, before, opened }: { runKey: string; cs
   // (a later part of a cut slide draws the first part's run: one graph across the cut, and its line comes back whole when the part is reached)
   const part = useMemo(() => { const [d, ...rest] = runKey.split('/'), b = partBaseOf(d!, rest.join('/')); return b ? `${d}/${b}` : null; }, [runKey]);
   // (on paper: the run the build made of this procedure's graph, in a run of its own: never the live one the procedure link feeds)
-  const paper = !!useContext(ChartEnv)?.print, noted = paper ? notesOf((part ?? runKey).split('/')[0]!)?.ev[(part ?? runKey).split('/').slice(1).join('/')] : undefined;
+  const env = useContext(ChartEnv), paper = !!env?.print, noted = paper ? notesOf((part ?? runKey).split('/')[0]!)?.ev[(part ?? runKey).split('/').slice(1).join('/')] : undefined;
+  // (a step of the procedure on paper, before its change is made: the graph before the change, no run; notes-charts.ts stepCharts)
+  const before0 = !!env?.print?.step && !env.print.step.applied;
   const run = useMemo(() => {
     if (!spec) return null;
     if (!paper) return evRunFor(part ?? runKey, spec);
-    if (!noted) return null;
+    if (!noted || before0) return null;
     const r = new EvRun(spec.lines);
     r.start();
     for (const [t, a, b] of noted.pts) r.push(t!, a!, b!);
     return r;
-  }, [runKey, part, spec, paper, noted]);
+  }, [runKey, part, spec, paper, noted, before0]);
   useEffect(() => { if (part && spec) restoreEvRun(part, spec); }, [part, spec]);
   // (the procedure link feeds the run once the change is made: ui/deck/procs-link.ts)
   // The picture's box stands from the first frame, drawn or not: the card is measured and locked with whatever it holds when it lands, and a graph whose numbers had not come (the second engine still working
