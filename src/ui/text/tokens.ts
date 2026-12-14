@@ -4,18 +4,16 @@
 //   {>=10 mmHg}  a cut-off, its sign kept                         {2 to 3 mg/24 h}  a typed number (a rule, not the patient)      {#2}  a figure's step marker
 import { TILE } from '../charts/tiles.generated.ts';
 import { fmt, NOT_SHOWN, plateletReading, unitAfter } from '../charts/fmt.ts';
-import { bedsideMean } from '../../engine/hales/portal/bedside-mean.js';
+import { meanOf } from '../charts/mean.ts';
 import { varixFloorRunning } from '../cuts.ts';
 import { VALUE_PENDING } from '../../engine/hales/portal/pressure-cuts.js';
 import { readingGoneWord, readingGone, hvpgNotMeasurable, NOT_MEASURABLE } from '../../engine/hv-flag.ts';
 
+export { meanOf };
 export type Fp = Readonly<Record<string, number | boolean | null | undefined | number[]>>;
 export { VALUE_PENDING };
 
 /** A reading as 2D prints it in words (callout-math.js valueText): to its tile's decimals, with its unit; a whole number when asked; "…" while unknown. */
-/** The mean as the blood pressure prints it in its brackets (from the printed systolic and diastolic), else the model's MAP: one number for "MAP" in words and the bracket beside it. */
-const meanOf = (sbp: number, dbp: number, map: number): number =>
-  (Number.isFinite(sbp) && Number.isFinite(dbp) ? bedsideMean(Math.round(sbp), Math.round(dbp)) : Math.round(map));
 const bp = (sbp: number, dbp: number, map: number) => {
   const r = (v: number) => String(Math.round(v));
   if (!Number.isFinite(map)) return NOT_SHOWN;
@@ -54,7 +52,7 @@ export function valueText(key: string, fp: Fp | null | undefined, whole = false,
   const floor = varixFloorRunning(key, v);
   if (floor) return floor;
   if (key === 'plt') return plateletReading(v);
-  if (key === 'map' && mean) return `${Math.round(meanOf(fp!.sbp as number, fp!.dbp as number, v))} ${T.u}`;
+  if (key === 'map' && mean) return `${meanOf(fp!.sbp as number, fp!.dbp as number, v)} ${T.u}`;
   if (key === 'map') return `${bp(fp!.sbp as number, fp!.dbp as number, v)} ${T.u}`;
   return `${fmt(v * (T.x ?? 1), whole ? 0 : T.d ?? 1)}${unitAfter(T.u)}`;
 }
