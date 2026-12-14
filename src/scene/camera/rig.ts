@@ -9,6 +9,7 @@ import type { Vec3 } from '../anatomy/vessels.ts';
 import { type View, lerpView } from '../gesture/ease.ts';
 import type { Rect } from '../gesture/view.ts';
 import { type Room, effectiveDistance, glassRoom, viewOffset } from './room.ts';
+import { airRoom } from './notes-frame.ts';
 import { DIVE_FOV, PLUNGE_RATIO, diveMsOfZoom, dollyDistance, fovAt, fovBump } from './dive.ts';
 import { Tilt } from './tilt.ts';
 import { LongPath } from './arc.ts';
@@ -90,7 +91,10 @@ export function lerpAngle(a: number, b: number, k: number): number {
 
 interface Pose { shot: Shot; room: Room }
 
-const copyShot = (s: Shot): Shot => ({ yaw: s.yaw, pitch: s.pitch, r: s.r, target: [...s.target], half: [...s.half], ...(s.roll ? { roll: s.roll } : {}), ...(s.halfNarrow ? { halfNarrow: [...s.halfNarrow] as [number, number] } : {}), ...(s.keep ? { keep: s.keep } : {}), ...(s.fill ? { fill: s.fill } : {}) });
+const copyShot = (s: Shot): Shot => ({
+  yaw: s.yaw, pitch: s.pitch, r: s.r, target: [...s.target], half: [...s.half], ...(s.roll ? { roll: s.roll } : {}),
+  ...(s.halfNarrow ? { halfNarrow: [...s.halfNarrow] as [number, number] } : {}), ...(s.keep ? { keep: s.keep } : {}), ...(s.fill ? { fill: s.fill } : {}),
+  ...(s.micro ? { micro: true } : {}) });
 /** A blend's narrow-stage extents: only where one of the two shots has its own (a shot without one frames a phone as any other screen). */
 /** The points a move keeps inside the room: the ones of the end it is nearer (the in-flight distance is the even glide between the two ends' own, so only the rest pose reads them). */
 const keepOf = (a: Shot, b: Shot, k: number): { keep?: Shot['keep']; fill?: number } => { const s = k >= 0.5 ? b : a; return { ...(s.keep ? { keep: s.keep } : {}), ...(s.fill ? { fill: s.fill } : {}) }; };
@@ -705,7 +709,8 @@ export class CameraRig {
 
   /** The cards changed room (a card opened, the phone turned): move the room alone, same curve; the hand's zoom and the viewer's turn stay (cards opening keep both). `homeTurn`: a guided step brings the turn home with the move. */
   /** The room the camera frames `shot` in: the room the cards leave, cleared of a sideways phone's glass for the stations the shot keeps (room.ts glassRoom; Mohammad, 4 Dec, mock D). */
-  glassed(room: Room, shot: Shot = this.to.shot): Room { return glassRoom(shot, room, this.height, this.width); }
+  // (on the printed notes only, a lobule or sinusoid shot also keeps air round it: camera/notes-frame.ts)
+  glassed(room: Room, shot: Shot = this.to.shot): Room { return airRoom(glassRoom(shot, room, this.height, this.width), shot.micro); }
   setRoom(roomIn: Room, now: number, ms?: number, homeTurn = false, refit = false, ease: ((k: number) => number) | null = null): void {
     const room = this.glassed(roomIn);
     // a card opening in the middle of a dive keeps the dive's own time: it lands when it was going to, in the new room (not a fresh 950 ms from a standstill)

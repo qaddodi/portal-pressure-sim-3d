@@ -313,6 +313,57 @@ export function columnAll(root: Element): void {
  * left, between those heights (mm from its top): the words beside a plate.
  */
 export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number): void {
+  placeOnPaper(svg, figMm, rightMm, leftMm);
+  // (the last step: each line of every name one text, set by the browser that prints it)
+  oneTextPerLine(svg);
+}
+
+/**
+ * Each line of a name printed as ONE text that the printing browser sets, with no x of its own for any word, number or unit after the line's first (owner's capture, 14 Dec 2026, Safari:
+ * "ortal vei n", a lone "P" on the leader, "10   mmHg"). Every x the notes hold for a name's texts was measured on the screen, in the screen's font, and every step that moves them
+ * (evenNames, stackOf, stationsWhole) only estimates the printed widths; a word set at such an x lands on, or far from, the word before it once the page's font sets it. So the texts
+ * of each line (in the order the screen read them) become the runs of one text from the line's left: each run a tspan in its own size, weight and ink, a space before it unless it touched
+ * the one before on the screen (svg.ts gluedTexts, `data-glue`). A name's halo is set the same way under its letters. The name's box, grounds, place and transform are kept. Done once.
+ */
+export function oneTextPerLine(svg: Element): void {
+  for (const g of nameEls(svg)) {
+    if (g.getAttribute('data-lines') != null) continue;
+    g.setAttribute('data-lines', '');
+    const all = kids(g), texts = all.filter((t) => tag(t) === 'text' && t.getAttribute('transform') == null);
+    if (!texts.length) continue;
+    // (a halo text is one with a stroke: drawn under every letter, as the app's paint-order: stroke fill)
+    const lines: { halo: boolean; y: number; size: number; ts: Element[] }[] = [];
+    for (const t of texts) {
+      const halo = t.getAttribute('stroke') != null, y = num(t, 'y'), size = num(t, 'font-size') || 12;
+      const line = lines.find((l) => l.halo === halo && Math.abs(l.y - y) < 0.35 * Math.min(l.size, size));
+      if (line) line.ts.push(t);
+      else lines.push({ halo, y, size, ts: [t] });
+    }
+    const set = (l: (typeof lines)[number]): Element => {
+      const first = l.ts[0]!, x = Math.min(...l.ts.map((t) => num(t, 'x')));
+      const line = make(svg, 'text', { x: r1(x), y: first.getAttribute('y'), 'dominant-baseline': first.getAttribute('dominant-baseline') ?? 'central', 'font-size': first.getAttribute('font-size'),
+        'data-line': '' });
+      l.ts.forEach((t, k) => {
+        const run = make(svg, 'tspan', {});
+        for (const a of t.getAttributeNames()) {
+          if (a === 'x' || a === 'y' || a === 'dominant-baseline' || a === 'data-glue') continue;
+          // (opacity is not a tspan's: it is said as the run's fill and stroke opacity)
+          if (a === 'opacity') { run.setAttribute('fill-opacity', t.getAttribute(a)!); run.setAttribute('stroke-opacity', t.getAttribute(a)!); continue; }
+          run.setAttribute(a, t.getAttribute(a)!);
+        }
+        const said = (t.textContent ?? '').trim();
+        run.textContent = k > 0 && t.getAttribute('data-glue') == null ? ` ${said}` : said;
+        line.append(run);
+      });
+      return line;
+    };
+    const set1 = [...lines.filter((l) => l.halo), ...lines.filter((l) => !l.halo)].map(set);
+    g.replaceChildren(...all.filter((e) => !texts.includes(e)), ...set1);
+  }
+}
+
+/** layNames' placing: the names grown, slid, stacked, dropped and their leaders redrawn, on the texts as the screen set them. */
+function placeOnPaper(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number): void {
   const vb = viewBoxOf(svg), groups = nameEls(svg);
   if (!vb || !(figMm > 0) || !groups.length) return;
   const unit = figMm / vb.w, pic = picOf(svg, vb), panel = !!svg.parentElement && hasCls(svg.parentElement, 'gp'), plate = svg.getAttribute('data-plate') != null;
@@ -451,6 +502,8 @@ export function organCaption(g: Element): boolean {
   return said.length > 0 && said.every((w) => /^[A-Z]+$/.test(w)) && said.join('').length >= 4;
 }
 
+/** The furthest an organ caption may be slid from where the app set it, in its own heights. */
+const CAPTION_SLIDE = 1.5;
 /** The organ captions a laid figure leaves out: one that still stands on ink, or meets another name, after every name has been placed. */
 function droppedCaptions(gs: readonly Element[], names: readonly NameIn[], laid: readonly Laid[], picW: number): Set<Element> {
   const out = new Set<Element>(), pad = NAME_AIR * picW * 0.5;
@@ -458,12 +511,19 @@ function droppedCaptions(gs: readonly Element[], names: readonly NameIn[], laid:
     const n = names[i]!, g = laid[i]!, b = g.two && n.two ? n.two.box : n.box, w = b.w * g.k, h = b.h * g.k;
     return { x: b.x + b.w / 2 - w / 2 + g.dx, y: b.y + b.h / 2 - h / 2 + g.dy, w, h };
   };
-  gs.forEach((g, i) => { if (organCaption(g) && (laid[i]!.cost ?? 0) > 0) out.add(g); });
+  // (a caption names the organ it stands on and has no leader: one that had to go further than CAPTION_SLIDE of its own height from where the app set it stands on another organ, and is
+  // left off (owner's audit, 14 Dec 2026: RIGHT ATRIUM printed on the liver, the varices and the colon))
+  gs.forEach((g, i) => {
+    if (!organCaption(g)) return;
+    const l = laid[i]!, n = names[i]!, h = (l.two && n.two ? n.two.box : n.box).h * l.k;
+    if ((l.cost ?? 0) > 0 || l.from || Math.hypot(l.dx, l.dy) > CAPTION_SLIDE * h) out.add(g);
+  });
   const rs = gs.map((_, i) => rect(i));
   gs.forEach((g, i) => {
     if (out.has(g) || !organCaption(g)) return;
-    const r = rs[i]!;
-    const hit = rs.some((o, j) => j !== i && !out.has(gs[j]!) && r.x < o.x + o.w + pad && o.x < r.x + r.w + pad && r.y < o.y + o.h + pad && o.y < r.y + r.h + pad);
+    // (and it keeps half its own height clear of every other name, so it never reads as a line of the name above it: KIDNEY under the IMV's reading, circulation Fig. 1)
+    const r = rs[i]!, air = Math.max(pad, 0.5 * r.h);
+    const hit = rs.some((o, j) => j !== i && !out.has(gs[j]!) && r.x < o.x + o.w + air && o.x < r.x + r.w + air && r.y < o.y + o.h + air && o.y < r.y + r.h + air);
     if (hit) out.add(g);
   });
   return out;

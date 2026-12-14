@@ -12,6 +12,7 @@ import { bakedById } from '../charts/baked/store.ts';
 import { fact, type Fact } from '../../clinical/facts.ts';
 import { GAPS } from './notes-type.ts';
 import { hvpgBesideStent, PSG } from '../cuts.ts';
+import { paperWhole, paperWholeKey } from '../text/tokens.ts';
 
 const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
@@ -56,7 +57,8 @@ const ARROW: Readonly<Record<string, string>> = { 2: '↑↑', 1: '↑', 0: '•
 
 function cellHTML(c: Cell): string {
   switch (c.kind) {
-    case 'ref': return `<td class="tr"${c.rate ? ` data-rate="${c.rate}"` : ''}><span class="n">${esc(c.text)}</span></td>`;
+    // (a pressure or a gradient prints whole on paper, as in the words: tokens.ts paperWholeKey, "Round gradients whole too", 14 Dec)
+    case 'ref': return `<td class="tr"${c.rate ? ` data-rate="${c.rate}"` : ''}><span class="n">${esc(paperWholeKey(c.k) ? paperWhole(c.text) : c.text)}</span></td>`;
     case 'blank': return '<td class="tr tz">○</td>';
     case 'removed': return '<td class="tr tw">Removed</td>';
     case 'floor': return `<td class="tr tw">${esc(c.text)}</td>`;

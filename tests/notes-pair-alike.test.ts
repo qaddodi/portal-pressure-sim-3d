@@ -25,10 +25,10 @@ test('the numbers a figure names are read from its label', () => {
 });
 
 test('the note says what the pair is, in the two captions\' words', () => {
-  assert.equal(noteOf('Day 0: Diagnosis', '2 months later'), 'The drawing looks the same from day 0 (diagnosis) to 2 months later.');
-  assert.equal(noteOf('Day 0: Fasting', 'After a meal'), 'The drawing looks the same from day 0 (fasting) to after a meal.');
-  assert.equal(noteOf('Day 0', '3 months later'), 'The drawing looks the same from day 0 to 3 months later.');
-  assert.equal(noteOf('Day 0: TIPS open', 'Closed'), 'The drawing looks the same from day 0 (TIPS open) to closed.');
+  assert.equal(noteOf('Day 0: Diagnosis', '2 months later'), 'The drawing looks the same from diagnosis to 2 months later.');
+  assert.equal(noteOf('Day 0: Fasting', 'After a meal'), 'The drawing looks the same from fasting to after a meal.');
+  assert.equal(noteOf('Day 0', '3 months later'), 'The drawing looks the same from the start to 3 months later.');
+  assert.equal(noteOf('Day 0: TIPS open', 'Closed'), 'The drawing looks the same from TIPS open to closed.');
 });
 
 test('the note survives the figure and a quote in it does not break the tag', () => {

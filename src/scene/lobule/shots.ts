@@ -86,7 +86,7 @@ export function lobuleShot(cam: LobuleCam): Shot {
   // The whole lobule and the central vein look at the centre.
   const along = part === 'fit' || part === 'central' ? 0 : -1 + st.wf;
   return {
-    yaw: YAW, pitch: PITCH,
+    yaw: YAW, pitch: PITCH, micro: true,
     r: (part === 'fit' ? 6 : 2.5) * LOBULE_SCALE,
     target: lobuleWorld([ox + along * LOBULE_R, oy, oz]),
     half: part === 'fit' ? [FIT_BOUNDS[0] * LOBULE_SCALE, FIT_BOUNDS[1] * LOBULE_SCALE] : [(FIT_HALF[0] / st.zoom) * LOBULE_SCALE, (FIT_HALF[1] / st.zoom) * LOBULE_SCALE],
@@ -111,7 +111,7 @@ export function unitShot(u: UnitId): Shot {
   const hx = ((x1 - x0) / 2 + air) * LOBULE_R * FILL / LOBULE_SHARE, hy = ((y1 - y0) / 2 + air) * LOBULE_R * FILL / LOBULE_SHARE;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   return {
-    yaw: YAW, pitch: PITCH, r: 6 * LOBULE_SCALE,
+    yaw: YAW, pitch: PITCH, r: 6 * LOBULE_SCALE, micro: true,
     target: lobuleWorld([ox + cx * LOBULE_R, oy - cy * LOBULE_R, oz]),
     half: [hx * LOBULE_SCALE, hy * LOBULE_SCALE], halfNarrow: [hx * LOBULE_SCALE, hy * LOBULE_SCALE],
   };
@@ -126,7 +126,7 @@ export function sinusoidShot(portrait = false, shortPx?: number): Shot {
   const short = shortPx != null && shortPx > 0 ? (shownUm(shortPx) / 2) * FILL * (SINUSOID_L / SPAN_UM) * SIN_SCALE : null;   // (the room keeps FILL of itself for the subject: 2D shows `across` over the whole short side)
   // (2D fits only the side it names, `short`: the screen's width on a tall stage, its height on a wide one; the other side shows whatever the screen's shape gives, so a short tall room never backs the camera out)
   const half: [number, number] = short != null ? (portrait ? [short, 0] : [0, short]) : portrait ? [across, along] : [along, across];
-  return { yaw: 0, pitch: 0, r: 3 * SIN_SCALE, target: sinusoidWorld([ox, oy, oz]), half, ...(portrait ? { roll: PORTRAIT_ROLL } : {}) };
+  return { yaw: 0, pitch: 0, r: 3 * SIN_SCALE, micro: true, target: sinusoidWorld([ox, oy, oz]), half, ...(portrait ? { roll: PORTRAIT_ROLL } : {}) };
 }
 
 /** The corners (scene units) of the box the hand's pan and zoom keep on screen while the sinusoid is the view: the stretch and a plate either side, in the plane's own frame (the camera's roll turns it

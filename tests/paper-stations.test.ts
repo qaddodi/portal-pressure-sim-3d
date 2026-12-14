@@ -12,12 +12,12 @@ import { stationsWhole, noZeroChange, reversedInWords, lostDots } from '../src/u
 const STATIONS = { pv: 23.73, sin: 21.83, whvp: 19.63, fhvp: 8.87, ivc: 6.67, ra: 7.93 };
 const fp = { ...STATIONS, hvpg: 10.76, ppg: 17.06, asc: 0, saag: 0, tp: 0 };
 
-test('a station reads whole on paper and keeps the slide\'s decimal in the app; a gradient keeps its decimal on paper', () => {
+test('a station reads whole on paper and keeps the slide\'s decimal in the app; a gradient too since "Round gradients whole too" (tests/paper-pressures-whole.test.ts)', () => {
   assert.equal(valueText('ra', fp, false, 'paper'), '8 mmHg');
   assert.equal(valueText('ra', fp, false, 'prose'), '7.9 mmHg', 'the app is unchanged');
-  assert.equal(valueText('hvpg', fp, false, 'paper'), '10.8 mmHg');
+  assert.equal(valueText('hvpg', fp, false, 'paper'), '11 mmHg');
   assert.equal(plainText('an HVPG of about {hvpg}', fp, () => null, 'paper'), 'an HVPG of about 11 mmHg', 'a reading the words call approximate is whole on paper');
-  assert.equal(plainText('an HVPG of {hvpg}', fp, () => null, 'paper'), 'an HVPG of 10.8 mmHg');
+  assert.equal(plainText('an HVPG of {hvpg}', fp, () => null, 'paper'), 'an HVPG of 11 mmHg');
   assert.equal(paperWhole('+17.0 vs healthy'), '+17 vs healthy');
   assert.equal(paperWhole('−0.4'), '0', 'a change that rounds to nothing loses its sign');
 });
@@ -36,13 +36,23 @@ test('every talk\'s printed notes print every station whole', async () => {
   assert.deepEqual(bad, []);
 });
 
-test('a figure\'s vessel pressure prints whole, the words after it closed up; a gradient or a drop keeps its decimal', () => {
+test('a figure\'s pressures print whole, gradients and drops too (his card, 14 Dec), the words after a number closed up; another quantity keeps its decimal', () => {
   const t = (text: string, x: number, w: number) => ({ k: 'text' as const, text, x, y: 50, w, font: 'normal 500 12px Inter', fill: '#333', halo: '', haloW: 0, spacing: 0, rot: 0, alpha: 1 });
   const out = stationsWhole([t('Portal vein', 0, 60), t('9.5', 64, 18), t('mmHg', 86, 30)]) as { text: string; x: number }[];
   assert.deepEqual(out.map((i) => i.text), ['Portal vein', '10', 'mmHg']);
   assert.ok(out[2]!.x < 86, 'the unit closes up on the shorter number');
-  assert.deepEqual((stationsWhole([t('HVPG', 0, 30), t('11.6', 34, 22), t('mmHg', 60, 30)]) as { text: string }[]).map((i) => i.text), ['HVPG', '11.6', 'mmHg']);
-  assert.deepEqual((stationsWhole([t('Sinusoids', 0, 50), t('1.8 mmHg drop', 54, 70)]) as { text: string }[]).map((i) => i.text), ['Sinusoids', '1.8 mmHg drop']);
+  // (his card, 14 Dec 2026, "Round gradients whole too": an HVPG, a PPG and a drop print whole in a figure as well)
+  assert.deepEqual((stationsWhole([t('HVPG', 0, 30), t('11.6', 34, 22), t('mmHg', 60, 30)]) as { text: string }[]).map((i) => i.text), ['HVPG', '12', 'mmHg']);
+  assert.deepEqual((stationsWhole([t('Sinusoids', 0, 50), t('1.8 mmHg drop', 54, 70)]) as { text: string }[]).map((i) => i.text), ['Sinusoids', '2 mmHg drop']);
+  // (a name with no unit is a pressure where the figure's other names read mmHg: "Portal vein 18.2" beside whole numbers, review D2)
+  assert.deepEqual((stationsWhole([t('Portal vein', 0, 60), t('18.2', 64, 22)], true) as { text: string }[]).map((i) => i.text), ['Portal vein', '18']);
+  assert.deepEqual((stationsWhole([t('Portal vein', 0, 60), t('18.2', 64, 22)]) as { text: string }[]).map((i) => i.text), ['Portal vein', '18.2'], 'with no pressure on the figure it is left');
+  // (another quantity keeps its decimal)
+  for (const said of ['6.1 L', '0.7 L/min', '12.5 kPa', '+31.5%']) assert.equal((stationsWhole([t('X', 0, 10), t(said, 20, 40)], true)[1] as { text: string }).text, said);
+  // (a turned reading, a catheter's brace: whole, about the same middle)
+  const up = { ...t('HVPG 10.8 mmHg', 100, 80), rot: Math.PI / 2 }, [r] = stationsWhole([up]) as { text: string; x: number; w: number }[];
+  assert.equal(r!.text, 'HVPG 11 mmHg');
+  assert.ok(Math.abs(r!.x + r!.w / 2 - 140) < 1e-9, 'it turns about the same middle');
 });
 
 test('a name\'s change line that is zero as printed is left off, its name kept; a pressure of 0 stays (review item 22)', () => {
@@ -50,7 +60,8 @@ test('a name\'s change line that is zero as printed is left off, its name kept; 
   const said = (items: ReturnType<typeof noZeroChange>) => (items as { text: string }[]).map((i) => i.text);
   assert.deepEqual(said(noZeroChange([t('Right hepatic vein', 0, 50, 90), t('0.0', 0, 64, 18), t('mmHg drop', 22, 64, 50)])), ['Right hepatic vein'], 'a drop of nothing');
   assert.deepEqual(said(noZeroChange(stationsWhole([t('Portal vein', 0, 50, 60), t('+0.3 mmHg above healthy', 0, 64, 110)]))), ['Portal vein'], 'a change that rounds to nothing once whole');
-  assert.deepEqual(said(noZeroChange([t('Portal vein', 0, 50, 60), t('0.2 mmHg drop', 0, 64, 60)])), ['Portal vein', '0.2 mmHg drop'], 'a gradient keeps its tenth');
+  assert.deepEqual(said(noZeroChange(stationsWhole([t('Portal vein', 0, 50, 60), t('0.2 mmHg drop', 0, 64, 60)]))), ['Portal vein'], 'a drop that is nothing once whole is left off');
+  assert.deepEqual(said(noZeroChange([t('Portal vein', 0, 50, 60), t('0.2 mmHg drop', 0, 64, 60)])), ['Portal vein', '0.2 mmHg drop'], 'a drop with a tenth is a drop');
   assert.deepEqual(said(noZeroChange([t('Right atrium', 0, 50, 60), t('0 mmHg', 0, 64, 40)])), ['Right atrium', '0 mmHg'], 'a reading of 0 is a reading');
 });
 

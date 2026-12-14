@@ -370,7 +370,9 @@ export function pathLayout(ofIn: string, patientIn: any, W: number, o: PathOpts 
   const L = { of, spec, W, compact, card, tight, fit, roles, y: {} as PathLayout['y'], tiled } as PathLayout;
   let y = 0;
   const chipsH = (p: any) => (chipsOf(of, p, tiled).length ? flow([[{ text: chipsOf(of, p, tiled).join(' · '), face: 'chips' }]], W, { roles }).h : 0);
-  L.chipsH = card ? chipsH(base) : isLive(of, base) ? Math.max(chipsH(base), chipsH(worst)) : chipsH(base);
+  // (on paper, `bare`: the chips line is the screen's state, the patient's numbers as a strip over the chart ("Esophageal bleed · Ascites or HE too · Both possible"); a printed figure has none:
+  // it stood flush left at x=0 against a centred chart, named no figure, and read as a title (design lead, 14 Dec 2026, C3). The slide's words and the figure's caption carry what it said.)
+  L.chipsH = o.bare ? 0 : card ? chipsH(base) : isLive(of, base) ? Math.max(chipsH(base), chipsH(worst)) : chipsH(base);
   L.y.chips = y; if (L.chipsH) y += L.chipsH + G;
   L.y.pic = y;
   L.y.rule1 = L.y.read = 0;

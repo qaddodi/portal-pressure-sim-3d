@@ -11,6 +11,7 @@
 // length. (The first build made the whole block the plate and printed it in the columns when it did not fit a sheet whole; on the iPhone print dialog's sheet almost no block did, so nothing wrapped.)
 // The words are filled by measuring in the tab (notes-pages.ts); the geometry and the markup are here, pure, and judged in node (tests/notes-wrap.test.ts).
 import { ROWS, parseInkAttr, parseWrapAttr } from './figures/wrap.ts';
+import { GROW_MAX } from './figures/grow.ts';
 
 /** The gap between the two columns, mm (notes-pages.ts GAP reads it; rec 15: 6 mm, with the hairline down its middle). */
 export const COL_GAP_MM = 6;
@@ -29,6 +30,15 @@ export const EASE_MM = 4;
 export const SNAP_MM = 3;
 /** and a line beside the figure keeps at least this measure, mm (about 34 characters of the reading face). */
 export const MIN_MEASURE_MM = 52;
+/** A line beside a plate's figure is at most this long, mm (a journal's 60 to 75 characters of the reading face): beside a 54 mm figure the words ran 126 mm, about 95 characters
+ *  (HVPG Figs. 2 and 3, review item 13, 14 Dec). */
+export const MAX_MEASURE_MM = 112;
+/** No name on a plate's figure prints under this, pt (review item 31: a figure shrunk to 38% printed its names at 5 pt). */
+export const NAME_FLOOR_PT = 6.5;
+/** The plate rule (design lead's ruling on items 13 and 31, 14 Dec): a figure beside words is never drawn so narrow that its names, grown as far as names grow (figures/grow.ts GROW_MAX),
+ *  print under NAME_FLOOR_PT, nor that the words beside its widest line run past MAX_MEASURE_MM; where both cannot hold, the figure is set in a column at the column's width.
+ *  `floorW`: the least width its names allow, mm (FigureRead.floorW). */
+export const plateHolds = (figW: number, ext: number, pageW: number, floorW: number): boolean => figW >= floorW - 1e-6 && pageW - ext * figW - AIR_MM <= MAX_MEASURE_MM + 1e-6;
 /** A column's width on a page `w` mm wide inside its margins, mm. */
 export const colOf = (w: number): number => (w - COL_GAP_MM) / 2;
 /** The share of the page's width the figure's box may take: a journal's one-and-a-half-column figure (the two outside reviews, 13 Dec: 118 to 138 mm on Letter). */
@@ -197,6 +207,8 @@ export interface FigureRead {
   fig: HTMLElement; rows: number[]; left: number[] | null; aspect: number; own: number; key: boolean | number; cap: Cap | null; again: boolean;
   /** a figure group of panels (figures/group.ts) */
   group: boolean;
+  /** the least width its names allow, mm: at any narrower, a name grown as far as names grow prints under NAME_FLOOR_PT (0: no names) */
+  floorW: number;
 }
 export function figureOf(sec: HTMLElement): FigureRead | null {
   const top = first(kids(sec), 'top');
@@ -208,7 +220,7 @@ export function figureOf(sec: HTMLElement): FigureRead | null {
     const ar = Number(fig.getAttribute('data-aspect')), chars = Number(fig.getAttribute('data-cap-chars')), keys = Number(fig.getAttribute('data-cap-keys')) || 0;
     // (its caption is sized as any caption is, from its letters: the legend of the panels, and a line more for each lens key after the first, which the key row's height does not cover)
     const cap: Cap = { chars: Math.max(1, chars || 0) + CAP_ROW_CHARS * Math.max(0, keys - 1), row: keys > 0 };
-    return ar > 0.3 && ar < 6 ? { fig, rows: Array(ROWS).fill(1), left: null, aspect: ar, own: ar, key: true, cap, again: false, group: true } : null;
+    return ar > 0.3 && ar < 6 ? { fig, rows: Array(ROWS).fill(1), left: null, aspect: ar, own: ar, key: true, cap, again: false, group: true, floorW: 0 } : null;
   }
   const pic = first(kids(fig), 'fig-pic'), svg = pic ? kids(pic)[0] : undefined;
   if (svg) trimEmpty(svg);
@@ -222,7 +234,12 @@ export function figureOf(sec: HTMLElement): FigureRead | null {
   const im = svg ? kids(svg).find((e) => e.tagName.toLowerCase() === 'image') : undefined, iw = Number(im?.getAttribute('width')), ih = Number(im?.getAttribute('height'));
   const own = iw > 0 && ih > 0 ? iw / ih : aspect;
   const chars = (cap?.textContent ?? '').length, row = kids(fig).some((k) => has(k, 'fig-scale'));
-  return { fig, rows, left: parseWrapAttr(svg?.getAttribute('data-wrap-l')), aspect, own, key, cap: chars > 0 ? { chars, row } : null, again: svg?.getAttribute('data-again') != null, group: false };
+  // (each name's smallest letters, px of the stage (figures/svg.ts data-name: x y w h f), against the stage's width: at width W mm a name prints at f * W / stageW * GROW_MAX in mm)
+  const stageW = vb ? Number(vb[1]) : 0;
+  const fs = svg ? kids(svg).map((g) => Number((g.getAttribute('data-name') ?? '').split(' ')[4])).filter((f) => f > 0) : [];
+  const floorW = fs.length && stageW > 0 ? (NAME_FLOOR_PT * (25.4 / 72) * stageW) / (Math.min(...fs) * GROW_MAX) : 0;
+  return { fig, rows, left: parseWrapAttr(svg?.getAttribute('data-wrap-l')), aspect, own, key, cap: chars > 0 ? { chars, row } : null, again: svg?.getAttribute('data-again') != null, group: false,
+    floorW };
 }
 
 /** The width a strip is laid out at, px (about twice a column's): a tracing whose card keeps its height when it is wider (a beat-by-beat record, a pressure profile, a reading, a flow
@@ -279,6 +296,8 @@ export interface Story {
   /** the section the block was (its copy): the pieces that go on in the columns are styled as its fragments */
   sec: HTMLElement;
   head: HTMLElement[]; fig: HTMLElement; rows: number[]; aspect: number; key: boolean | number; cap: Cap | null;
+  /** the least width its names allow, mm (FigureRead.floorW, plateHolds) */
+  floorW: number;
   /** the outline read from the figure's right edge (figures/wrap.ts wrapRowsLeft), for a plate set at the right of the page; null where the figure carries none */
   left: number[] | null;
   /** a column plate (HALF_W_SHARE): its words are short, or its view was printed before (handout.ts marks the figure's svg `data-again`); never the opening block */
@@ -312,7 +331,7 @@ export function storyOf(sec: HTMLElement): Story | null {
   const paras = ps.map((p) => p.textContent ?? '').filter((x) => x.trim()), lead = !!ps[0] && has(ps[0], 'lead');
   const hero = !lead && !f.again && f.own >= HERO_ASPECT && t.some((e) => has(e, 'kick'));
   return {
-    sec, fig: f.fig, rows: f.rows, left: f.left, aspect: f.aspect, key: f.key, cap: f.cap,
+    sec, fig: f.fig, rows: f.rows, left: f.left, aspect: f.aspect, key: f.key, cap: f.cap, floorW: f.floorW,
     // (the opening figure, under the cover, is never a column plate: page 1 opens with the figure first, its words beside it)
     half: !f.group && !lead && !hero && (f.again || paras.join(' ').length < SHORT_CHARS),
     hero, group: f.group,

@@ -97,3 +97,12 @@ test('a slider slide is asked for as a group under the one key scheme: <block>, 
   }
   assert.ok(groups >= 15, `${groups} slider groups`);
 });
+
+test('a panel label whose reading runs longer than the room steps down a form and is never cut mid-word ("BP 114/65 (81) m", owner\'s audit 14 Dec 2026)', () => {
+  const g = { name: 'Blood volume', value: 'Reduced', reading: { name: 'Blood pressure', value: '114/65 (81) mmHg' } };
+  const l = labelOf(g, 'name');
+  assert.ok(l.length <= LABEL_MAX, `"${l}" fits`);
+  assert.equal(l, 'Reduced · 114/65 (81) mmHg', 'the number and its unit whole, its name left to the caption');
+  assert.equal(labelOf({ ...g, value: 'Moderately reduced' }, 'name'), 'Moderately reduced', 'with no room for the number either, the value alone');
+  for (const form of ['name', 'number', 'value'] as const) assert.ok(/(^|\s)\S+$/.test(labelOf(g, form)) && !/ m$/.test(labelOf(g, form)), `${form}: ends on a whole word`);
+});
