@@ -1,0 +1,65 @@
+// A talk's summary table prints in the notes (owner, 14 Dec 2026: "Print the tables"): the card's own cells (talk/table-model.ts), across both columns, numbered "Table N", with its legend;
+// a table whose numbers are not all known prints nothing, and a table of trials keeps its own form (notes-trials.ts).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
+import { summaryTableHTML, TABLE_W } from '../src/ui/deck/notes-table.ts';
+import { handoutHTML } from '../src/ui/deck/handout.ts';
+import type { Fp } from '../src/ui/talk/table-model.ts';
+import type { Fp as StateFp } from '../src/ui/talk/slide-states.ts';
+
+const healthy: Fp & StateFp = { pv: 9.5, whvp: 8.3, fhvp: 6, ivc: 4, ra: 3.5, hvpg: 2.3, ppg: 4.1, asc: 0, saag: 0, tp: 0 };
+const sick = (pv: number, hvpg: number): Fp & StateFp => ({ ...healthy, pv, whvp: 6 + hvpg, hvpg, ppg: pv - 4, asc: 2, saag: 1.5, tp: 1.2 });
+
+test('the Sites summary prints as a table across both columns: every patient, the reference row\'s numbers, an arrow and its number on the others, the legend under it', async () => {
+  const d = (await loadBuiltin('sites'))!;
+  const s = d.slides.find((x) => x.table?.of.length)!;
+  const fps: Record<string, Fp> = { pvt: sick(21, 2), presin: sick(23, 3.2), sin: sick(25, 16.6), postsin: sick(18, 11), post: sick(24, 2), cardiac: sick(21, 0.9) };
+  const html = summaryTableHTML(d, [s], (id) => fps[id] ?? null, 1, () => healthy);
+  assert.match(html, new RegExp(`^<figure class="pic wide tbl" style="--wide:${TABLE_W}"><table class="labs tsum">`), 'a wide figure: the page lays it across both columns');
+  for (const t of ['Healthy', 'Portal vein thrombosis', 'Schistosomiasis', 'Cirrhosis', 'Sinusoidal obstruction syndrome', 'Budd–Chiari syndrome', 'Right heart failure']) assert.ok(html.includes(t), t);
+  assert.match(html, /<tr class="ref">/, 'the reference row is marked');
+  assert.match(html, /<span class="ta">↑/, 'the other rows carry arrows');
+  assert.match(html, /<span class="tv">\d/, 'and, on paper, the number after the arrow');
+  assert.match(html, /<b class="tk-no">Table 1<\/b><span class="fk-name"> [^<]*[a-z][^<]*\.<\/span>/, 'numbered, with the legend as its caption');
+  assert.doesNotMatch(html, /fk-no/, 'never in the figures\' sequence (notes-pages.ts renumber makes every fk-no a Fig.)');
+  assert.equal(summaryTableHTML(d, [s], (id) => (id === 'sin' ? null : fps[id] ?? null), 1, () => healthy), '', 'a number not known: no table, never a stand-in');
+});
+
+test('every talk\'s notes print each summary table that has its numbers, once, numbered in order; a talk with none prints no table', async () => {
+  const ids = [...new Set([...builtinDecks().map((x) => x.id), ...lazyDecks().map((x) => x.id)])];
+  let withTable = 0;
+  for (const id of ids) {
+    const d = (await loadBuiltin(id))!;
+    // (every slide's numbers known: a stand-in patient for each, so each table that is not a table of trials prints)
+    const fps = d.slides.map(() => sick(20, 12));
+    const html = handoutHTML(d, fps);
+    const nos = [...html.matchAll(/<b class="tk-no">Table (\d+)<\/b>/g)].map((m) => Number(m[1]));
+    assert.deepEqual(nos, nos.map((_, k) => k + 1), `${id}: one sequence`);
+    if (nos.length) withTable++;
+  }
+  assert.ok(withTable >= 20, `most talks end on a table (${withTable})`);
+});
+
+test('a unit stands once over the columns that share it', async () => {
+  const { unitRuns } = await import('../src/ui/deck/notes-table.ts');
+  assert.deepEqual(unitRuns(['mmHg', 'mmHg', 'mmHg', 'g/dL', 'g/dL', '']), [{ unit: 'mmHg', span: 3 }, { unit: 'g/dL', span: 2 }, { unit: '', span: 1 }]);
+});
+
+test('no rule of the notes\' stylesheet reaches into the summary table unless it is the table\'s own: a class it shares with another part of the page restyles it', async () => {
+  // (the table was first classed "labs sum", and the cover's summary rule (.sum: a 150 mm measure, the lede's font) set it a fifth short of the page's measure: Sites 10, 14 Dec)
+  const d = (await loadBuiltin('sites'))!;
+  const html = handoutHTML(d, d.slides.map(() => sick(20, 12)));
+  const tbl = /<table class="labs tsum">[\s\S]*?<\/table>/.exec(html)?.[0] ?? '';
+  assert.ok(tbl, 'Sites prints its table');
+  // (the number class is shared on purpose: tabular figures wherever a number stands)
+  const shared = new Set(['labs', 'n']);
+  const cls = new Set([...tbl.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1]!.split(/\s+/)).filter((c) => !shared.has(c)));
+  const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const sels = [...css.matchAll(/([^{}]+)\{[^{}]*\}/g)].flatMap((m) => m[1]!.split(',').map((x) => x.trim()));
+  for (const c of cls) {
+    const hit = new RegExp(`\\.${c}(?![\\w-])`);
+    const stray = sels.filter((s) => hit.test(s) && !/\.(?:tsum|labs)(?![\w-])|figure\.tbl/.test(s));
+    assert.deepEqual(stray, [], `.${c} is styled outside the table`);
+  }
+});

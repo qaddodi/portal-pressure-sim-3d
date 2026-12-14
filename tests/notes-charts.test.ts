@@ -42,7 +42,7 @@ test('every chart card of every slide of every talk prints its own picture on th
     const kinds: Record<string, [number, number]> = {};
     const missing: string[] = [], live: string[] = [], twice: string[] = [], clash: string[] = [], ppg: string[] = [], order: string[] = [], again: string[] = [];
     let pictures = 0, live0 = 0, profiles = 0;
-    const empty: string[] = [], dark: string[] = [], shape: string[] = [], scale: string[] = [], fit: string[] = [], words: string[] = [];
+    const empty: string[] = [], dark: string[] = [], shape: string[] = [], scale: string[] = [], fit: string[] = [], words: string[] = [], stretched: string[] = [];
     for (const id of IDS) {
       const d = await reg.loadBuiltin(id);
       const charts: Map<string, string[]> = await nc.deckCharts(d);
@@ -68,6 +68,8 @@ test('every chart card of every slide of every talk prints its own picture on th
         for (const g of got) {
           const box = g.match(/^<svg [^>]*viewBox="0 0 ([\d.]+) ([\d.]+)" width="([\d.]+)" height="([\d.]+)" style="aspect-ratio: ([\d.]+) \/ ([\d.]+)"/);
           const at = `${id}/${s.id} (${kind})`;
+          // (only a chart of time may print as a strip across both columns: a chart of fixed categories stretched to the strip flattened its reading (the ladder, 14 Dec, his pick "A Column width"))
+          if (g.includes(' data-strip="') && !nc.TIME_AXIS_KINDS.includes(kind)) stretched.push(at);
           if (!box) { shape.push(`${at}: no box or no aspect ratio`); continue; }
           const [w, hh, aw, ah, rw, rh] = box.slice(1).map(Number) as [number, number, number, number, number, number];
           if (aw !== w || ah !== hh || rw !== w || rh !== hh) shape.push(`${at}: ${w}x${hh} drawn as ${aw}x${ah}, ratio ${rw}/${rh}`);
@@ -116,6 +118,7 @@ test('every chart card of every slide of every talk prints its own picture on th
     assert.deepEqual(empty, [], 'a picture caught before its run (an empty monitor: "Acquiring…", a "–" reading)');
     assert.deepEqual(missing, [], 'a chart card that printed no picture');
     assert.deepEqual(dark, [], 'a card printed in the bedside monitor\'s black');
+    assert.deepEqual(stretched, [], 'a chart whose x axis is not time carries a strip to print across both columns (notes-charts.ts TIME_AXIS_KINDS)');
     assert.deepEqual(shape, [], 'a picture whose printed shape is not its card\'s own (stretched or squashed)');
     assert.deepEqual(scale, [], 'a picture laid out at another width than the rest, so it prints at another scale');
     assert.deepEqual(fit, [], 'a picture taller than the shortest column it can print in');

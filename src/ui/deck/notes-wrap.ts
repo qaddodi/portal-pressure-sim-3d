@@ -365,8 +365,18 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
   // (what the slide shows in words, the case and its readings, opens the words beside the figure, under the key line, as it does in the columns (notes-pdf-layout.md: title, key line, what is on
   // the slide, then the background and the questions). Put after them, the case printed under the block's question, its answer before the patient it is about (Sites 3, 14 Dec).
   // The opening block keeps its initial on the article's first words: its case follows its background, still before any question)
+  // (one that does not fit beside the figure waits for the columns without closing the words' box: the background still fills beside the figure, and the questions and the chart wait with it,
+  // so the case still comes before its question. Closing the box left the paper beside every plate blank, 35 to 45% of the page (Sites 2, 3, 4 and 7, 14 Dec))
   const screens = s.after.filter((e) => has(e, 'screen')), others = s.after.filter((e) => !has(e, 'screen'));
-  const onScreen = (): number => { const k = whole(screens); rest.push(...screens.slice(k).map(copy)); return k; };
+  let waits = false;
+  const onScreen = (): void => {
+    for (const e of screens) {
+      if (full || waits) { rest.push(copy(e)); continue; }
+      const q = copy(e);
+      text.append(q);
+      if (over()) { drop(q); rest.push(copy(e)); waits = true; }
+    }
+  };
   if (!s.lead) onScreen();
   const say = s.say ? (s.say.cloneNode(false) as HTMLElement) : make(s.sec, 'div', 'say');
   text.append(say);
@@ -407,7 +417,8 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
   if (letter && !([...say.children] as HTMLElement[]).some((k) => k.classList.contains('lead'))) initial(false);
   if (!say.children.length) drop(say);
   if (s.lead) onScreen();
-  // (then whole questions, and then the chart and the sources, in order)
+  // (then whole questions, and then the chart and the sources, in order; none of them beside the figure while the case they follow waits for the columns)
+  if (waits) full = true;
   const a = whole(s.asks);
   rest.push(...s.asks.slice(a).map(copy));
   const b = full ? 0 : whole(others);

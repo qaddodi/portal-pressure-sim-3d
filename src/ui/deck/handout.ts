@@ -31,6 +31,7 @@ import { samePicture } from '../charts/svg.ts';
 import { readoutsOf, readoutsHTML, chartText, labelsOf, READOUT_CSS } from './notes-readouts.ts';
 import { labsHTML, labsCSS } from './notes-labs.ts';
 import { trialsTableHTML, trialsCSS } from './notes-trials.ts';
+import { summaryTableHTML, summaryTableCSS } from './notes-table.ts';
 import { panelReadings } from './figures/panel-readings.ts';
 import { takeStepMonitors } from './figures/proc-steps.ts';
 import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter, panelsOf, readPanel, svgAspect } from './figures/group.ts';
@@ -167,6 +168,7 @@ const paper = (S: string): string => `
   ${S} .screen .case { color: var(--ink-2); }
   ${labsCSS(S)}
   ${trialsCSS(S)}
+  ${summaryTableCSS(S)}
   ${S} .screen .eq { font-size: 10.4pt; } ${S} .screen p + p { margin-top: ${GAPS.tight}; }
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last, ${S} .pic .pic-one + :is(.pic-one, .pic-last) { margin-top: 1.6mm; }
   ${S} .pic { margin-top: ${GAPS.line}; }
@@ -304,7 +306,9 @@ ${paper('.full.paged')}
   font-weight: 600; font-variation-settings: 'opsz' 72; color: var(--ink); }
 /* what is on screen, a question and the chart, when they fit beside the figure: boxes of their own beside the floats (a box over a float runs its rule under the figure: the question's
    rule crossed the figure, 13 Dec run6); --col, a column's width, is set by notes-pages.ts */
-.full.paged .plate-text > :is(.screen, .pic, .ask) { display: flow-root; }
+/* (what is on screen is words and ruled rows: its words run round the figure's outline as the background's do, each ruled row (a grid) or table a box of its own beside the floats. Set as one box,
+   it found no room beside the outline's steps when it opened the words, went under the whole figure, and the plate printed with nothing beside it (Sites 2, 3, 4 and 6, 14 Dec)) */
+.full.paged .plate-text > :is(.pic, .ask) { display: flow-root; }
 /* (a chart beside a figure takes the measure the figure leaves it, up to a column's width and down to four fifths of one, as the samples set the gut-to-heart chart beside its figure, 14 Dec) */
 .full.paged .plate-text > .pic { width: auto; min-width: calc(var(--col) * ${CHART_SHARE}); max-width: var(--col); margin-left: auto; }
 /* the words set as a journal sets them: hyphenated, with a paragraph told by its indent, not a gap (a paragraph that goes on from the column or plate before is not indented) */
@@ -772,6 +776,8 @@ interface BlockMarks {
   held?: { last: string[] };
   /** a procedure's monitor at each of its steps, set under the panels of the block's figure group (figures/proc-steps.ts takeStepMonitors) */
   mons?: readonly string[];
+  /** the summary tables printed so far, shared by every block: each is numbered in its own sequence, Table 1, Table 2 */
+  tables?: { n: number };
 }
 
 /** One slide of the notes (docs/approved/notes-pdf-layout.md): the small line (its part of the talk), the title with the slide's number in it, the slide's key line, what is on the
@@ -785,12 +791,16 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
   const pics = picturesHTML(b.parts, charts, o.chart), key = keyHTML(b.parts, fpsOf, fpAt), bg = [...b.background.map(forLearner).filter(Boolean), ...said];
   const shownLabels = [...labelsOf(pics.html), ...(o.same ? [] : labelsOf(figureSvgOf(b, figures) ?? ''))];
   const srcs = withCites(b.sources, pics.html);
+  // (the slide's summary table, the comparison the talk ends on, across both columns: notes-table.ts; a table of trials prints its own form, in screenHTML)
+  const tbl = o.tables && !trialsTableHTML(d, b.parts, fpAt) ? summaryTableHTML(d, b.parts, fpAt, o.tables.n + 1) : '';
+  if (tbl && o.tables) o.tables.n++;
   return `<section class="slide">
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
 ${key ? `<div class="line-say"><p>${key}</p></div>` : ''}
 ${o.same ? '' : figureHTML(b, figures, o.fig, o.again, o.mons, panelReadings(b.parts.at(-1)!, fpAt))}
 ${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, shownLabels, b.asks, o.held ?? null, d)}
+${tbl}
 ${pics.many ? '' : pics.html}
 </div>
 ${pics.many ? pics.html : ''}
@@ -853,7 +863,7 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
   let figN = 0;
   const leadAt = blocks.findIndex((b) => b.background.map(forLearner).some(Boolean));
   // (the kicker only where the part changes; a figure's view (the view, its camera, lobule framing and lens) said once as a hero)
-  const views = new Set<string>(), held = { last: [] as string[] };
+  const views = new Set<string>(), held = { last: [] as string[] }, tables = { n: 0 };
   let prevKick = '';
   const marks: BlockMarks[] = blocks.map((b, i) => {
     const svg = figureSvgOf(b, figures), sc = b.parts.at(-1)!.scene;
@@ -867,7 +877,7 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
     const fig = svg && !same ? ++figN : 0;
     const kick = b.kicker && b.kicker !== prevKick ? b.kicker : '';
     prevKick = b.kicker || prevKick;
-    return { fig, chart: picturesHTML(b.parts, charts).named ? ++figN : 0, lead: i === leadAt, kick, again, same, held, mons: stepMons.get(b.parts[0]!.id) };
+    return { fig, chart: picturesHTML(b.parts, charts).named ? ++figN : 0, lead: i === leadAt, kick, again, same, held, tables, mons: stepMons.get(b.parts[0]!.id) };
   });
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(d.title)} · ${LEARNER.name.toLowerCase()}</title><style>${fontFaces(fonts)}${CSS}</style></head><body><main>

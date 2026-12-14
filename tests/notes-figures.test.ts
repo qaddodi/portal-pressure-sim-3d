@@ -361,4 +361,7 @@ test('a name\'s words on one line print as one text in the page\'s own font, nev
   assert.equal(joined.x, 58);
   assert.equal(joined.w, 136 + 44 - 58, 'the run spans its words');
   assert.equal(wordRuns([t('a', 0, 10), t('b', 40, 10)]).length, 2, 'words far apart on one line are two names');
+  // (an organ's caption set letter by letter stays letters: joined, "STOMACH" read "S T O M A C H" and the caption named it so (Sites Fig. 4, 14 Dec))
+  assert.equal(wordRuns([...'STOMACH'].map((c, k) => t(c, k * 9, 7))).length, 7, 'letters are never joined into words');
+  assert.equal(wordRuns([t('IVC', 0, 20), t('4', 24, 7)]).length, 1, 'a one-figure reading still joins its name');
 });

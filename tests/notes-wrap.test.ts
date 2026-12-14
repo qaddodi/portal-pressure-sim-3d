@@ -201,6 +201,12 @@ test('the words beside the figure open with the case, then are filled sentence b
   const some = asEl(el(d, 'div', 'plate-text'));
   const left = fill(s, some, () => all(some as unknown as El).some((e) => e.classList.contains('pic')), dropEl) as unknown as El[];
   assert.deepEqual(left.map((e) => e.className.split(' ')[0]), ['pic', 'src']);
+  // (a case that does not fit beside the figure waits for the columns, and the box beside the figure still fills with the background: closed, it left 35 to 45% of the page blank beside
+  // every plate (Sites 2, 3, 4 and 7, 14 Dec)); the question and the chart wait with the case, so it still comes before them
+  const tight = asEl(el(d, 'div', 'plate-text'));
+  const after = fill(s, tight, () => all(tight as unknown as El).some((e) => e.classList.contains('screen')) || sentencesIn(tight as unknown as El) > 4, dropEl) as unknown as El[];
+  assert.equal(sentencesIn(tight as unknown as El), 4, 'the background fills beside the figure');
+  assert.deepEqual(after.map((e) => e.className.split(' ')[0]), ['screen', 'say', 'ask', 'pic', 'src'], 'the case first under it, then the rest in its order');
 });
 
 test('no story for a block with no figure, or one whose figure has no outline', () => {

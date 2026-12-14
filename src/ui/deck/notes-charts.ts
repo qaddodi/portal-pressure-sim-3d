@@ -32,8 +32,12 @@ export const PRINT_CHART_W = 420;
 
 const PRINT = { look: 'light', device: 'desktop', print: { w: PRINT_CHART_W } } as const;
 
-/** The cards drawn again as a strip: the ones whose height does not grow with their width. */
-export const STRIP_KINDS: readonly string[] = ['trace', 'reading', 'profile', 'flows'];
+/** The cards whose x axis is time: a record that reads longer, never distorted, when it is wider (the pressure trace over the talk or its beats, the catheter's reading as it is taken). */
+export const TIME_AXIS_KINDS: readonly string[] = ['trace', 'reading'];
+/** The cards drawn again as a strip across both columns: only a chart of time (his pick on the ladder mocks, 14 Dec 8:57 AM ET, "A Column width"). A chart of fixed categories keeps its own
+ *  shape at a column's width, as the app draws it: stretched to the strip's 880 px with its height capped (249 px), the profile printed 3.5 to 1, its pressure drop flattened, its stations 23 mm
+ *  apart (owner, 14 Dec: "the full width ladder looks like shit"), and the flows bar, a fixed set of vessels, stretched the same way. A new kind is a column chart unless it is listed here. */
+export const STRIP_KINDS: readonly string[] = TIME_AXIS_KINDS;
 const STRIP = { ...PRINT, print: { w: STRIP_W } } as const;
 const heightOf = (svg: string): number => Number(/^<svg [^>]*viewBox="[-\d.]+ [-\d.]+ [\d.]+ ([\d.]+)"/.exec(svg)?.[1]);
 const attr = (v: string): string => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

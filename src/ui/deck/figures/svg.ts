@@ -118,7 +118,9 @@ export function wordRuns(items: readonly Item[]): Item[] {
   for (const it of items) {
     const prev = out.at(-1);
     if (prev && prev.k === 'text' && it.k === 'text' && !prev.rot && !it.rot && !prev.spacing && !it.spacing && prev.font === it.font && prev.fill === it.fill
-      && prev.halo === it.halo && prev.haloW === it.haloW && prev.alpha === it.alpha && Math.abs(prev.y - it.y) < 0.5) {
+      && prev.halo === it.halo && prev.haloW === it.haloW && prev.alpha === it.alpha && Math.abs(prev.y - it.y) < 0.5
+      // (words, never letters: an organ's caption is set letter by letter ("STOMACH"), and joined it read "S T O M A C H", which the caption then named "S t o m a c h" (Sites Fig. 4, 14 Dec))
+      && !/^\p{L}$/u.test(prev.text.trim()) && !/^\p{L}$/u.test(it.text.trim())) {
       const size = fontParts(it.font)?.size ?? 12, gap = it.x - (prev.x + prev.w);
       if (gap > -0.5 && gap < 0.6 * size) { out[out.length - 1] = { ...prev, text: `${prev.text} ${it.text}`, w: it.x + it.w - prev.x }; continue; }
     }

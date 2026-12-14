@@ -205,6 +205,8 @@ function unitsOf(full: HTMLElement): { band: HTMLElement | null; units: Unit[]; 
           // (the heading keeps the first thing it heads (the figure, the case or the chart) in its unit: a title and key line were their own unit, so they stood at a column's foot with what
           // they head opening the next column or the next page (Sites 4 and 5, 14 Dec: "Schistosomiasis" at a page's foot, its patient overleaf). The unit breaks only where split allows,
           // never leaving the heading bare)
+          // (a picture set across both columns, a wide algorithm or a summary table, takes its heading into its band (wideOf): set apart, the heading stood alone at a column's head
+          // with the rest of the sheet blank and the table overleaf (Sites 9, 14 Dec))
           const groups = head <= 0 ? [kids] : [kids.slice(0, head + 1), ...kids.slice(head + 1).map((k) => [k])];
           groups.forEach((g, i) => {
             const shell = c.cloneNode(false) as HTMLElement;
@@ -255,8 +257,14 @@ function unitsOf(full: HTMLElement): { band: HTMLElement | null; units: Unit[]; 
 }
 
 /** A unit that is an algorithm too wide for a column (handout.ts `figure.pic.wide`): it is laid across both columns at its natural size, in a band of its own (wideStep). */
-const wideOf = (u: Unit): HTMLElement | null => (u.story ? null : u.el.matches('figure.pic.wide') ? u.el
-  : u.el.children.length === 1 && (u.el.firstElementChild as HTMLElement).matches('figure.pic.wide') ? u.el.firstElementChild as HTMLElement : null);
+const wideOf = (u: Unit): HTMLElement | null => {
+  if (u.story) return null;
+  if (u.el.matches('figure.pic.wide')) return u.el;
+  // (alone in its shell, or the last of a block's top after its heading: the band carries the heading over the picture, across the sheet)
+  const ks = [...u.el.children] as HTMLElement[], last = ks.at(-1);
+  if (!last?.matches('figure.pic.wide')) return null;
+  return ks.slice(0, -1).every((k) => k.matches('h2, p.kick, div.line-say')) ? last : null;
+};
 
 /** What is left of a story once its plate is laid, as units of the columns: fragments of the block (so they carry its classes and close with its rule), a slide's many pictures one by one. */
 function restUnits(s: Story, els: HTMLElement[]): Unit[] {
