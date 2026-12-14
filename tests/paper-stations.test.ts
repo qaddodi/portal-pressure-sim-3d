@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { valueText, plainText, paperWhole } from '../src/ui/text/tokens.ts';
-import { stationsWhole, noZeroChange } from '../src/ui/deck/figures/svg.ts';
+import { stationsWhole, noZeroChange, reversedInWords, lostDots } from '../src/ui/deck/figures/svg.ts';
 
 // (decimals no talk types beside mmHg, so a hit is the patient's reading printed with its decimal)
 const STATIONS = { pv: 23.73, sin: 21.83, whvp: 19.63, fhvp: 8.87, ivc: 6.67, ra: 7.93 };
@@ -52,4 +52,21 @@ test('a name\'s change line that is zero as printed is left off, its name kept; 
   assert.deepEqual(said(noZeroChange(stationsWhole([t('Portal vein', 0, 50, 60), t('+0.3 mmHg above healthy', 0, 64, 110)]))), ['Portal vein'], 'a change that rounds to nothing once whole');
   assert.deepEqual(said(noZeroChange([t('Portal vein', 0, 50, 60), t('0.2 mmHg drop', 0, 64, 60)])), ['Portal vein', '0.2 mmHg drop'], 'a gradient keeps its tenth');
   assert.deepEqual(said(noZeroChange([t('Right atrium', 0, 50, 60), t('0 mmHg', 0, 64, 40)])), ['Right atrium', '0 mmHg'], 'a reading of 0 is a reading');
+});
+
+test('the reversed-flow mark prints as words in its reading\'s look, never as a lone glyph (review item 23)', () => {
+  const t = (text: string, x: number, y: number, w: number, font = 'normal 600 11px Inter', fill = '#b34a1e') => ({ k: 'text' as const, text, x, y, w, font, fill, halo: '', haloW: 0, spacing: 0, rot: 0, alpha: 1 });
+  const out = reversedInWords([t('LGV', 0, 50, 24, 'normal 700 11px Inter', '#333'), t('0.6', 28, 50, 16), t('+499% vs healthy', 10, 64, 80), t('⟲', 92, 76, 9, 'normal 700 14px Inter')]) as { text: string; font: string }[];
+  assert.equal(out[3]!.text, 'flow reversed');
+  assert.equal(out[3]!.font, 'normal 600 11px Inter', 'set as the reading beside it is');
+  assert.ok(!out.some((i) => i.text.includes('⟲')));
+});
+
+test('an anchor dot no printed name points from is left off; a dot with its leader or its name beside it stays (review item 6)', () => {
+  const dot = (x: number, y: number) => ({ k: 'box' as const, x, y, w: 6, h: 6, r: 3, fill: '#222', bw: 0, bc: '', alpha: 1 });
+  const lead = { k: 'line' as const, x1: 103, y1: 103, x2: 150, y2: 80, w: 1, color: '#222', alpha: 1 };
+  const name = { k: 'text' as const, text: 'Caudate lobe', x: 40, y: 200, w: 60, font: 'normal 500 12px Inter', fill: '#333', halo: '', haloW: 0, spacing: 0, rot: 0, alpha: 1 };
+  const kept = lostDots([dot(100, 100), lead, dot(30, 196), name, dot(300, 300)]);
+  assert.equal(kept.filter((i) => i.k === 'box').length, 2, 'the lone dot at 300, 300 is gone');
+  assert.ok(!kept.some((i) => i.k === 'box' && i.x === 300));
 });

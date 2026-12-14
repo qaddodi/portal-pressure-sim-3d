@@ -241,7 +241,7 @@ test('every sheet the notes tab lays out carries its page number and the copyrig
   assert.equal(doc.body.children.length, 1, 'the off-screen copy used to measure is gone');
 });
 
-test('a running head never names the talk twice: where the part of the talk is called as the talk is, the left names the notes alone', () => {
+test('a running head never names the talk twice and its left is the same on every sheet: where the part of the talk is called as the talk is, the right is left empty (review item 20)', () => {
   const doc = new Doc();
   const slides = Array.from({ length: 6 }, (_, i) => {
     const kick = para(doc, i < 3 ? 'The portal circulation' : 'Inside the liver');
@@ -252,9 +252,9 @@ test('a running head never names the talk twice: where the part of the talk is c
   doc.body.append(el(doc, 'main', '', 0, full));
   paginate(doc as unknown as Document, full as unknown as HTMLElement, { box: sheetBox('letter', false), head: 'The portal circulation', label: 'Lecture notes' });
   const heads = full.children[0]!.children.slice(1).map((s) => s.children[0]!).filter((h) => h.className === 'sheet-head')
-    .map((h) => [h.children[0]!.textContent, h.children[1]!.textContent]);
-  assert.ok(heads.some(([, part]) => part === 'The portal circulation') && heads.some(([, part]) => part === 'Inside the liver'), 'both parts head a sheet');
-  for (const [left, part] of heads) assert.equal(left, part === 'The portal circulation' ? 'Lecture notes' : 'Lecture notes · The portal circulation');
+    .map((h) => [h.children[0]!.textContent, h.children[1]?.textContent ?? '']);
+  assert.ok(heads.some(([, part]) => part === '') && heads.some(([, part]) => part === 'Inside the liver'), 'both parts head a sheet, the one named as the talk unsaid');
+  for (const [left] of heads) assert.equal(left, 'Lecture notes · The portal circulation');
 });
 
 test('the closing line never stands alone on a sheet: it is set in the last sheet\'s foot, as a colophon (Gradients printed a page that held it alone; Sites a near-blank last page)', () => {

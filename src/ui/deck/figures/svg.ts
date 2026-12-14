@@ -164,13 +164,43 @@ export function noZeroChange(name: readonly Item[]): Item[] {
   return name.filter((i) => !off.has(i));
 }
 
+/** The app's reversed-flow mark (scene/labels: "⟲" after a vessel's reading) said in words on paper. Printed alone the glyph read as an interface icon (Collaterals and varices Fig. 5,
+ *  under the left gastric vein, review item 23), and paper has no hover to name it. The words take the look of the name's own reading (its change line, else its value), in the mark's place. */
+export const REVERSED_WORDS = 'flow reversed';
+export function reversedInWords(name: readonly Item[]): Item[] {
+  const texts = name.filter((i): i is Extract<Item, { k: 'text' }> => i.k === 'text');
+  const words = texts.filter((t) => /\d/.test(t.text)).at(-1) ?? texts.find((t) => t.text.trim() !== '\u27f2');
+  return name.map((i) => {
+    if (i.k !== 'text' || i.text.trim() !== '\u27f2') return i;
+    const font = words?.font ?? i.font, size = fontParts(font)?.size ?? 12;
+    return { ...i, text: REVERSED_WORDS, font, fill: words?.fill ?? i.fill, w: 0.52 * size * REVERSED_WORDS.length };
+  });
+}
+
+/** A name's anchor dot (a small round ground) that no printed name points from: no leader ends at it and no name stands beside it. The name it marked was left out (faded, off the stage),
+ *  and the dot printed alone on the drawing (Sites Fig. 1, a black dot right of marker 4, review item 6). Such dots are left out; every other item is kept, in order. */
+export function lostDots(items: readonly Item[]): Item[] {
+  const dot = (i: Item): i is Extract<Item, { k: 'box' }> => i.k === 'box' && i.w > 0 && i.w <= 12 && Math.abs(i.w - i.h) < 1 && i.r >= i.w / 2 - 0.5;
+  const lines = items.filter((i): i is Extract<Item, { k: 'line' }> => i.k === 'line');
+  const texts = items.filter((i): i is Extract<Item, { k: 'text' }> => i.k === 'text' && !!i.text.trim());
+  const held = (d: Extract<Item, { k: 'box' }>): boolean => {
+    const cx = d.x + d.w / 2, cy = d.y + d.h / 2, near = Math.max(d.w, 4);
+    if (lines.some((l) => Math.hypot(l.x1 - cx, l.y1 - cy) <= near || Math.hypot(l.x2 - cx, l.y2 - cy) <= near)) return true;
+    return texts.some((t) => {
+      const em = fontParts(t.font)?.size ?? 12;
+      return cx > t.x - 1.5 * em && cx < t.x + t.w + 1.5 * em && Math.abs(cy - t.y) < 1.5 * em;
+    });
+  };
+  return items.filter((i) => !dot(i) || held(i));
+}
+
 /** The figure as one SVG of the stage's size: the picture under, the settled names on the stage over it (figure-image.ts figureItems: faded and off-stage ones are left out). */
 export function figureSvg(f: FigureIn): string {
   const defs: string[] = [];
-  const items = figureItems(f.items, f.stage), groups = nameGroups(items, f.stage), named = new Set(groups.flatMap((g) => g.of));
+  const items = lostDots(figureItems(f.items, f.stage)), groups = nameGroups(items, f.stage), named = new Set(groups.flatMap((g) => g.of));
   // (lines, paths and lone grounds first, in order, so a leader runs under its name; then each name whole, as a group that the notes can grow on paper)
   const body = items.map((i, k) => (named.has(k) ? '' : itemSvg(i, f.stage, defs))).join('') + groups.map((g) => `<g data-name="${[g.box.x, g.box.y, g.box.w, g.box.h, g.box.f].map(n).join(' ')}">`
-    + `${wordRuns(noZeroChange(stationsWhole(g.of.map((k) => items[k]!)))).map((i) => itemSvg(i, f.stage, defs)).join('')}</g>`).join('');
+    + `${wordRuns(reversedInWords(noZeroChange(stationsWhole(g.of.map((k) => items[k]!))))).map((i) => itemSvg(i, f.stage, defs)).join('')}</g>`).join('');
   const w = n(f.stage.w), h = n(f.stage.h);
   // (the wrap design: only the picture is masked, so the names over it stay real text; a mask laid on the whole figure would make a PDF of its names a picture)
   const wid = f.wrap ? `fm-${f.wrap.id.replace(/[^\w-]/g, '')}` : '';

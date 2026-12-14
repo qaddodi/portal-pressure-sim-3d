@@ -421,10 +421,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     sheet.className = 'sheet';
     // (the running head, from page 2: "Lecture notes · the talk's title" at the left, the part of the talk the sheet opens in at the right, so a reader knows where they are;
     // page 1 opens with the title)
-    // (a talk whose first part is named as the talk is would print its title twice across the head: the left then names the notes alone)
+    // (a talk whose first part is named as the talk is would print its title twice across the head: the right is then left empty. The left is the same on every sheet: it read
+    // "Lecture notes" alone on the sheets of such a part and "Lecture notes · the title" after them (The portal circulation pp. 2 to 4, review item 20, 14 Dec))
     if (kept > 0 && o.head) {
       const part = partOf(first), same = part.trim().toLowerCase() === o.head.trim().toLowerCase();
-      sheet.append(line('sheet-head', 'div', o.label ? (same ? o.label : `${o.label} · ${o.head}`) : o.head, part));
+      sheet.append(line('sheet-head', 'div', o.label ? `${o.label} · ${o.head}` : o.head, same ? '' : part));
     }
     if (band && kept === 0) { const b = doc.createElement('div'); b.className = 'band'; b.append(band); sheet.append(b); }
     // (the copyright line and the page number close every sheet, so they are on every printed page; the number is filled in once the sheets are counted)
