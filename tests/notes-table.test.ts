@@ -36,7 +36,10 @@ test('every talk\'s notes print each summary table that has its numbers, once, n
     const html = handoutHTML(d, fps);
     const nos = [...html.matchAll(/<b class="tk-no">Table (\d+)<\/b>/g)].map((m) => Number(m[1]));
     assert.deepEqual(nos, nos.map((_, k) => k + 1), `${id}: one sequence`);
-    if (nos.length) withTable++;
+    // (whether a table prints is read with a stand-in for its own patients too, so the count never hangs on whether this machine holds the baked files (public/baked): with none,
+    // a table of a patient no slide shows printed nothing, and the count fell to 19 on a thread with no bake, 14 Dec)
+    const s = d.slides.find((x) => x.table?.of.length);
+    if (s && summaryTableHTML(d, [s], () => sick(20, 12), 1, () => healthy)) withTable++;
   }
   assert.ok(withTable >= 20, `most talks end on a table (${withTable})`);
 });
@@ -58,7 +61,9 @@ test('no rule of the notes\' stylesheet reaches into the summary table unless it
   // (the table was first classed "labs sum", and the cover's summary rule (.sum: a 150 mm measure, the lede's font) set it a fifth short of the page's measure: Sites 10, 14 Dec)
   const d = (await loadBuiltin('sites'))!;
   const html = handoutHTML(d, d.slides.map(() => sick(20, 12)));
-  const tbl = /<table class="labs tsum">[\s\S]*?<\/table>/.exec(html)?.[0] ?? '';
+  // (the table built with a stand-in for its own healthy row, so it prints on a machine with no baked files)
+  const s = d.slides.find((x) => x.table?.of.length)!;
+  const tbl = /<table class="labs tsum">[\s\S]*?<\/table>/.exec(summaryTableHTML(d, [s], () => sick(20, 12), 1, () => healthy))?.[0] ?? '';
   assert.ok(tbl, 'Sites prints its table');
   // (the number class is shared on purpose: tabular figures wherever a number stands)
   const shared = new Set(['labs', 'n']);
