@@ -292,8 +292,8 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
    "line": "At 6 months, {asc} of ascites has formed. The jet at the stenosis reads {tipsVel}, past the {190 cm/s} cut-off. The rest of the stent is {fact:stent.lt-90-cms|pill}, and the PSG has risen to {ppg}.",
    "notes": "Stenosis usually develops at the hepatic vein end of the stent, or in the hepatic vein beyond it, often from intimal hyperplasia at the junction of the stent and the hepatic vein, or from a stent that does not extend to the IVC. Within the stent, pseudointimal hyperplasia or a kink can narrow it, and at the portal end the stent can be too short or angled against the vein wall. Doppler localizes the stenosis by its jet: the highest of the three velocities, with low velocity on either side. That is why all three points are sampled: a gate away from the stenosis measures only the low velocity. The indication for the TIPS recurs: ascites, or varices that can bleed. The tile compares with the patent stent. Tap Proximal, Mid or Distal to move the stenosis along the stent; the gate follows it. The model draws a stenosis as one short segment, about 1 cm long, at the portal or hepatic vein end; a longer narrowing mid stent is the Waist on the stent card. In patients it can be longer or lie in the hepatic vein beyond the stent.",
    "ask": [
-    "TIPS velocities are 60 cm/s proximally, 240 cm/s mid stent and 65 cm/s distally. Where is the stenosis?",
-    "Mid stent, where the jet is."
+    "TIPS velocities are {fact:stent.lt-90-cms} proximally and mid stent, and {tipsVel} at the hepatic vein end. Where is the stenosis?",
+    "At the hepatic vein end (distal), where the jet is."
    ]
   },
   {

@@ -114,9 +114,14 @@ export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: A
     }
     const word = (text: string, p: Any, tone?: string, key = 'cv.dname') => { if (p) say(p.x, p.y, text, lk(key, {}, tone), { anchor: p.anchor }); };
     word(co.words.start, labels.start);
+    // (on paper the first word is set in two short rows when, in one, it would run across the decision's upright line: "Tense ascites" under "Stent or not", Landmark trials 15)
+    const bw = mw(co.words.before, f, true), xWait = X(ser.wait), cut = co.words.before.lastIndexOf(' ', Math.ceil(co.words.before.length / 2) + 2);
+    const split = c.paper && cut > 0 && xd - 4 < xWait && xd - 4 + bw > xWait - 1;
+    const beforeRows = (split ? [co.words.before.slice(0, cut), co.words.before.slice(cut + 1)] : [co.words.before])
+      .map((text, k, all) => ({ text, p: { x: xd - 4, y: yd - 10 - (all.length - 1 - k) * 1.1 * f, anchor: 'start' as const } }));
     if (graded) {
       // beside what they name: the first word above its dot, the refill's word under the rising line
-      word(co.words.before, { x: xd - 4, y: yd - 10, anchor: 'start' });
+      for (const r of beforeRows) word(r.text, r.p);
       const mid = ser.head[Math.round(ser.head.length * 0.45)];
       if (!c.paper) word(co.words.rise, { x: X(mid[0]) + 12, y: Y(mid[1]) + 0.35 * f + 14, anchor: 'start' });
     } else { word(co.words.before, labels.before); word(co.words.rise, labels.rise); }
@@ -133,7 +138,7 @@ export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: A
       const lines = [flattenPath(hd), ...tailPx.map((t) => flattenPath(C.smoothPath(t))), [L, B, R, B]];
       const box = (text: string, p: Any, bold: boolean): readonly [number, number, number, number] | null =>
         p && text ? [p.anchor === 'end' ? p.x - mw(text, f, bold) : p.x, p.y - 0.85 * f, p.anchor === 'end' ? p.x : p.x + mw(text, f, bold), p.y + 0.3 * f] : null;
-      const words = [box(co.words.before, { x: xd - 4, y: yd - 10, anchor: 'start' }, true), ...ser.tails.map((q: Any, j: number) => box(q.name, labels.tails[j], true))]
+      const words = [...beforeRows.map((r) => box(r.text, r.p, true)), ...ser.tails.map((q: Any, j: number) => box(q.name, labels.tails[j], true))]
         .filter((b): b is readonly [number, number, number, number] => !!b);
       const mid = ser.head[Math.round(ser.head.length * 0.45)];
       const m = paperCourse({
