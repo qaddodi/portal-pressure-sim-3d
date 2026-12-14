@@ -12,6 +12,7 @@
 // Black ink on white in any look and on any paper size. On paper the full notes are a journal page (owner, 1 Dec 2026, "Two columns, recs 2 to 6"; docs/approved/notes-pdf-layout.md):
 // two columns, the slide number in the title line and the minute in the small line over it, the line to say under the title, and only the top of a block (title, Do, say line,
 // On screen, chart) kept whole; the background, the question and the sources flow on into the next column.
+import { curlyQuotes } from './notes-quotes.ts';
 import type { Deck, Slide, EqPart } from '../../decks/schema.ts';
 import { parseLine, type Piece } from '../text/line.ts';
 import { reading, lineText } from './line-text.ts';
@@ -890,7 +891,8 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
     prevKick = b.kicker || prevKick;
     return { fig, chart: picturesHTML(b.parts, charts).named ? ++figN : 0, lead: i === leadAt, kick, again, same, held, tables, mons: stepMons.get(b.parts[0]!.id) };
   });
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  // (every quote and apostrophe the paper prints is curly, whatever source typed it: notes-quotes.ts)
+  return curlyQuotes(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(d.title)} · ${LEARNER.name.toLowerCase()}</title><style>${fontFaces(fonts)}${CSS}</style></head><body><main>
 <div class="bar" id="bar" hidden><button type="button" id="print" hidden>Print or save as PDF</button> <button type="button" id="back" hidden>Back to the app</button></div>
 <section class="layout full" id="full">
@@ -909,7 +911,7 @@ ${checks.length ? `<section class="check"><p class="lbl">${LEARNER.check}</p><h2
 <p class="foot">${ILLUSTRATIVE}
 For education only; not for clinical decisions.</p>
 </section>
-</main></body></html>`;
+</main></body></html>`);
 }
 
 /** The page's CSP blocks inline handlers in the new tab, so its Print (and Back to the app) button is wired from here and shown only once it works. A saved file has no button. */

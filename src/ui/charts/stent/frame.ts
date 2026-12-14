@@ -132,11 +132,14 @@ export function dropFrame(st: StentState, c: ChartCtx, o: DropOpts = {}): Frame 
   p.text(4, G.baseY, 'Portal vein', 'stent.cap', fs, 'start', ex);
   p.text((px0 + px1) / 2, G.baseY, 'Stent', 'stent.cap', fs, 'middle', ex);
   p.text(DROP.w - 4, G.baseY, 'IVC', 'stent.cap', fs, 'end', ex);
-  const { lefts, kf } = keyCols(fs);
+  // (on paper a part whose drop prints as 0.0 is left out of the key and the others close up: "Tract 0.0" and "Jet 0.0" printed in faint grey, TIPS complete Fig. 10, review item 27;
+  // the card keeps every part, the empty ones faint, as its parts come and go with the slider)
+  const keep = COLS.map((_, q) => q).filter((q) => !c.paper || D.vals[q]! >= 0.05);
+  const { lefts, kf } = keyCols(fs, keep.map((q) => COLS[q]!));
   const dims = D.vals.map((v, q) => ex * (v < 0.05 ? 0.4 : 1) * (q === 0 ? 0.4 + 0.6 * on : 1));
-  COLS.forEach((col, q) => p.dot(lefts[q]! + DROP.dotR, G.nameY, DROP.dotR, `stent.key.dot.${col}`, dims[q]));
-  COLS.forEach((col, q) => p.text(lefts[q]! + 2 * DROP.dotR + 3, G.nameY, DROP_NAMES[col], 'stent.key.text', kf, 'start', dims[q]));
-  COLS.forEach((_, q) => p.text(lefts[q]! + 2 * DROP.dotR + 3, G.valY, D.words[q]!, 'stent.lab', kf, 'start', dims[q]));
+  keep.forEach((q, j) => p.dot(lefts[j]! + DROP.dotR, G.nameY, DROP.dotR, `stent.key.dot.${COLS[q]}`, dims[q]));
+  keep.forEach((q, j) => p.text(lefts[j]! + 2 * DROP.dotR + 3, G.nameY, DROP_NAMES[COLS[q]!], 'stent.key.text', kf, 'start', dims[q]));
+  keep.forEach((q, j) => p.text(lefts[j]! + 2 * DROP.dotR + 3, G.valY, D.words[q]!, 'stent.lab', kf, 'start', dims[q]));
   // (on paper the slide's key line says the drop across the stent; the chart's foot would print the same number again)
   if (!c.paper) p.text(DROP.gutter, G.totY, D.totWord, 'stent.mark.text', Math.min(fs, (DROP.w - 2 * DROP.gutter) / (30 * 0.6)), 'start', ex);
   return frameOf(p, G.h, label);

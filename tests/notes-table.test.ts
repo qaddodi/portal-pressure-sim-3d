@@ -41,9 +41,17 @@ test('every talk\'s notes print each summary table that has its numbers, once, n
   assert.ok(withTable >= 20, `most talks end on a table (${withTable})`);
 });
 
-test('a unit stands once over the columns that share it', async () => {
-  const { unitRuns } = await import('../src/ui/deck/notes-table.ts');
-  assert.deepEqual(unitRuns(['mmHg', 'mmHg', 'mmHg', 'g/dL', 'g/dL', '']), [{ unit: 'mmHg', span: 3 }, { unit: 'g/dL', span: 2 }, { unit: '', span: 1 }]);
+test('each unit stands under its own column heading, set like it, a unit shared by neighbours repeated under each (review item 33, 14 Dec)', async () => {
+  const d = (await loadBuiltin('sites'))!;
+  const s = d.slides.find((x) => x.table?.of.length)!;
+  const html = summaryTableHTML(d, [s], () => sick(20, 12), 1, () => healthy);
+  const rows = [...html.matchAll(/<tr( class="[^"]*")?>([\s\S]*?)<\/tr>/g)];
+  const heads = rows[0]![2]!, units = rows.find((r) => r[1] === ' class="tu"')?.[2] ?? '';
+  assert.ok(units, 'a unit row');
+  const cells = (t: string) => [...t.matchAll(/<th([^>]*)>/g)].map((m) => m[1]!);
+  assert.equal(cells(units).length, cells(heads).length, 'one unit cell under each heading');
+  assert.doesNotMatch(units, /colspan/, 'never one unit across columns');
+  cells(units).slice(1).forEach((a, i) => assert.match(a, /class="tr"/, `the unit of column ${i + 1} is aligned as its heading is`));
 });
 
 test('no rule of the notes\' stylesheet reaches into the summary table unless it is the table\'s own: a class it shares with another part of the page restyles it', async () => {

@@ -31,13 +31,6 @@ export function tableRows(d: Deck, s: Slide, fpAt: (id: string) => Fp | null, ow
   return rows.every((r) => r.f) ? rows : null;
 }
 
-/** The columns' units as runs: one unit over the columns that share it ("mmHg" once over the six pressures), as the card's unit row spans them. */
-export function unitRuns(units: readonly string[]): { unit: string; span: number }[] {
-  const out: { unit: string; span: number }[] = [];
-  for (const u of units) { const last = out.at(-1); if (last && last.unit === u) last.span++; else out.push({ unit: u, span: 1 }); }
-  return out;
-}
-
 /** The normal range of a column, the table's first row (owner, 14 Dec 2026: "normal ranges ... first line", "Ranges", "one row"; his pick: "Use these, dash WHVP/FHVP"). Each is a fact with its
  *  source (src/clinical/facts.ts); a column with none prints a dash (the WHVP and FHVP have no normal range of their own in the sources read), and the ascites columns read "No ascites". */
 const NORMAL: Readonly<Record<string, () => Fact>> = {
@@ -92,7 +85,8 @@ export function summaryTableHTML(d: Deck, parts: readonly Slide[], fpAt: (id: st
   const stented = rows.filter((r) => hvpgBesideStent(r.f)).length, label = (c: { k: string; label: string }): string =>
     (c.k !== 'ppg' || !stented ? c.label : stented === rows.length ? PSG.short : `${c.label} · ${PSG.short}`);
   const head = `<thead><tr><th scope="col">${esc(m.rowHead)}</th>${m.cols.map((c) => `<th scope="col" class="tr">${esc(label(c))}</th>`).join('')}</tr>`
-    + (units ? `<tr class="tu"><th></th>${unitRuns(m.cols.map((c) => c.unit)).map((u) => `<th class="tu1"${u.span > 1 ? ` colspan="${u.span}"` : ''}>${esc(u.unit)}</th>`).join('')}</tr>` : '')
+    // (each unit under its own heading, set like it: one "mmHg" centred over six columns stood between two headings and belonged to neither (Ascites 6, Table 1, review item 33, 14 Dec))
+    + (units ? `<tr class="tu"><th></th>${m.cols.map((c) => `<th class="tr">${esc(c.unit)}</th>`).join('')}</tr>` : '')
     + '</thead>';
   const body = m.rows.map((r) => {
     const under = [r.vs, ...r.notes].filter(Boolean).map((t) => `<span class="ls">${esc(t)}</span>`).join('');
@@ -119,7 +113,6 @@ export const summaryTableCSS = (S: string): string => `
   ${S} .labs.tsum .th-site { display: block; margin-bottom: .3mm; font-size: 6pt; line-height: 1.2; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
   ${S} .labs.tsum .tr { text-align: right; white-space: nowrap; padding-right: 2.4mm; font-variant-numeric: tabular-nums; }
   ${S} .labs.tsum thead tr.tu th { padding-top: 0; border-bottom: .5pt solid var(--ink); font-weight: 400; letter-spacing: 0; text-transform: none; }
-  ${S} .labs.tsum thead tr.tu th.tu1 { text-align: center; }
   ${S} .labs.tsum thead tr:first-child th { border-bottom: 0; padding-bottom: .4mm; }
   ${S} .labs.tsum thead tr:only-child th { border-bottom: .5pt solid var(--ink); padding-bottom: 1.2mm; }
   ${S} .labs.tsum tr.ref td .n { font-weight: 600; }

@@ -188,16 +188,17 @@ export function dropLayout(fs: number): DropRows {
   const yT = 1.4 * fs + 2, yB = yT + DROP.plotH, baseY = yB + 0.65 * fs + 4, nameY = baseY + 1.35 * fs + 4, valY = nameY + 1.3 * fs + 1, totY = valY + 1.4 * fs;
   return { yT, yB, baseY, nameY, valY, totY, h: totY + 0.6 * fs + 3 };
 }
-/** The key's columns for the words' size fs: each as wide as its longest word and its dot, the room left shared out evenly. Returns the lefts (6 numbers: the last is the right edge) and the size the key's words are drawn at. */
-export function keyCols(fs: number): { lefts: number[]; kf: number } {
+/** The key's columns for the words' size fs: each as wide as its longest word and its dot, the room left shared out evenly. Returns the lefts (one per column, then the right edge) and the size
+ *  the key's words are drawn at. `cols`: the parts the key names (on paper, those whose drop prints as more than nothing). */
+export function keyCols(fs: number, cols: readonly (typeof COLS)[number][] = COLS): { lefts: number[]; kf: number } {
   const room = DROP.w - 2 * DROP.gutter, need = (f: number, c: (typeof COLS)[number]) => Math.max(DROP_NAMES[c].length, 4) * 0.6 * f + 3 * DROP.dotR + 3;
   let kf = fs;
-  while (COLS.reduce((a, c) => a + need(kf, c), 0) > room && kf > 6) kf *= 0.96;
-  const extra = (room - COLS.reduce((a, c) => a + need(kf, c), 0)) / COLS.length;
+  while (cols.reduce((a, c) => a + need(kf, c), 0) > room && kf > 6) kf *= 0.96;
+  const extra = (room - cols.reduce((a, c) => a + need(kf, c), 0)) / Math.max(cols.length, 1);
   const lefts: number[] = [];
   let x = DROP.gutter;
-  for (let c = 0; c < COLS.length; c++) { lefts[c] = x; x += need(kf, COLS[c]!) + extra; }
-  lefts[COLS.length] = x;
+  for (let c = 0; c < cols.length; c++) { lefts[c] = x; x += need(kf, cols[c]!) + extra; }
+  lefts[cols.length] = x;
   return { lefts, kf };
 }
 

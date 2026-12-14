@@ -147,13 +147,30 @@ export function stationsWhole(name: readonly Item[]): Item[] {
   return out;
 }
 
+/** A name's change line that says nothing at the precision it prints: "Right hepatic vein 0.0 mmHg drop", "+0 vs healthy" (The portal circulation Fig. 5, 14 Dec, review item 22).
+ *  A line that reads a change (a drop, above or below healthy, since, vs) and whose every number is zero is left off; the name above it stays. A pressure of 0 is a reading, and stays. */
+export function noZeroChange(name: readonly Item[]): Item[] {
+  const lines = new Map<number, Item[]>();
+  for (const i of name) if (i.k === 'text') {
+    const at = [...lines.keys()].find((y) => Math.abs(y - i.y) < 0.5) ?? i.y;
+    lines.set(at, [...(lines.get(at) ?? []), i]);
+  }
+  const off = new Set<Item>();
+  for (const line of lines.values()) {
+    const said = line.map((i) => (i.k === 'text' ? i.text : '')).join(' ');
+    const nums = said.match(/\d+(?:\.\d+)?/g) ?? [];
+    if (nums.length && nums.every((x) => Number(x) === 0) && /\b(?:drop|above|below|vs|since|change|rise|fall|healthy)\b/i.test(said)) for (const i of line) off.add(i);
+  }
+  return name.filter((i) => !off.has(i));
+}
+
 /** The figure as one SVG of the stage's size: the picture under, the settled names on the stage over it (figure-image.ts figureItems: faded and off-stage ones are left out). */
 export function figureSvg(f: FigureIn): string {
   const defs: string[] = [];
   const items = figureItems(f.items, f.stage), groups = nameGroups(items, f.stage), named = new Set(groups.flatMap((g) => g.of));
   // (lines, paths and lone grounds first, in order, so a leader runs under its name; then each name whole, as a group that the notes can grow on paper)
   const body = items.map((i, k) => (named.has(k) ? '' : itemSvg(i, f.stage, defs))).join('') + groups.map((g) => `<g data-name="${[g.box.x, g.box.y, g.box.w, g.box.h, g.box.f].map(n).join(' ')}">`
-    + `${wordRuns(stationsWhole(g.of.map((k) => items[k]!))).map((i) => itemSvg(i, f.stage, defs)).join('')}</g>`).join('');
+    + `${wordRuns(noZeroChange(stationsWhole(g.of.map((k) => items[k]!)))).map((i) => itemSvg(i, f.stage, defs)).join('')}</g>`).join('');
   const w = n(f.stage.w), h = n(f.stage.h);
   // (the wrap design: only the picture is masked, so the names over it stay real text; a mask laid on the whole figure would make a PDF of its names a picture)
   const wid = f.wrap ? `fm-${f.wrap.id.replace(/[^\w-]/g, '')}` : '';

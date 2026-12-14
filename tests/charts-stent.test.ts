@@ -131,3 +131,13 @@ test('one stent figure everywhere: the slides\' stent card draws the TIPS card\'
   const bands = (g: 'mid' | null) => tipsFigureFrame(open, c, { lens: 'velocity', labels: true, card: true, gate: g }).shapes.length;
   assert.equal(bands('mid'), bands(null) + 1, 'the Doppler third adds one band');
 });
+
+test('on paper the staircase key leaves out a part whose drop prints as 0.0 and the others close up; the card keeps every part (review item 27, 14 Dec)', () => {
+  const st = stentState({ ...FP, tipsTract: 0, tipsJet: 0 }, 'TIPS', null);
+  const say = (paper: boolean) => (dropFrame(st, { ...ctxOf('light', 330), paper }, { to: 'ppg' }).shapes as TextShape[]).filter((s) => s.k === 'text').map((s) => s.s);
+  const card = say(false), sheet = say(true);
+  assert.ok(card.includes('Tract') && card.includes('Jet'), `the card names every part: ${card.join(' | ')}`);
+  assert.ok(!sheet.includes('Tract') && !sheet.includes('Jet'), `paper leaves the empty ones off: ${sheet.join(' | ')}`);
+  assert.ok(!sheet.includes('0.0'), 'and prints no 0.0');
+  assert.ok(sheet.includes('Friction'), 'the parts that drop stay');
+});
