@@ -21,17 +21,16 @@ test('over every talk: a blank bare-body figure is left out after the talk\'s fi
   let dropped = 0, kept = 0;
   for (const d of await all()) {
     const asks = figureAsks(d), blocks = new Map(d.slides.map((s) => [s.id, s]));
-    const blank = new Map(asks.filter((a) => !a.button && a.block === a.of).map((a) => [a.block, BLANK] as const));
+    const blank = new Map(asks.map((a) => [a.block, BLANK] as const));
     const numbered = new Map([...blank.keys()].map((k) => [k, NUMBERED] as const));
     const after = withoutBlankFigures(d, blank)!;
     assert.equal(withoutBlankFigures(d, numbered)!.size, numbered.size, `${d.id}: a figure with a number stays`);
-    const order = [...blank.keys()];
+    const order = [...new Set(asks.map((a) => a.of))];
     for (const k of order) {
-      const ask = asks.find((a) => a.block === k)!, last = blocks.get(ask.slide)!;
-      const grouped = asks.some((a) => a.of === k && a.block !== k);
-      const left = !after.has(k);
+      const ask = asks.filter((a) => a.of === k).at(-1)!, last = blocks.get(ask.slide)!;
+      const left = asks.filter((a) => a.of === k).every((a) => !after.has(a.block));
       if (k === order[0]) assert.ok(!left, `${d.id}/${k}: the talk's first figure stays`);
-      else assert.equal(left, !grouped && bareBody(last), `${d.id}/${k}: left out only when the slide is a bare body`);
+      else assert.equal(left, bareBody(last), `${d.id}/${k}: left out only when the slide is a bare body`);
       left ? dropped++ : kept++;
     }
   }
