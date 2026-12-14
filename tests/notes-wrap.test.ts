@@ -510,12 +510,13 @@ test('a chart is trimmed to what it draws: its ground ends under its last mark, 
   const d = new Doc(), b = block(d, { say: 3, picH: 120 });
   const pic = all(b).find((e) => e.className === 'pic')!, svg = el(d, 'svg', '', 120);
   svg.setAttribute('viewBox', '0 0 300 200');
-  (svg as unknown as { getBBox: () => { y: number; height: number } }).getBBox = () => ({ y: 4, height: 120 });
+  // (the drawing inside the box across, so only its foot is cut; the bottom keeps CHART_PAD, 4, under the lowest mark, more than TRIM_AIR: the rounded box never cuts it, 51bbcd323)
+  (svg as unknown as { getBBox: () => { x: number; y: number; width: number; height: number } }).getBBox = () => ({ x: 10, y: 4, width: 280, height: 120 });
   pic.append(svg);
   const full = notes(d, [b]);
   paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false) });
-  assert.equal(svg.getAttribute('viewBox'), '0 0.00 300 126.00', 'from its top to two units under its lowest mark');
-  assert.equal(svg.vars['aspect-ratio'], '300 / 126.00', 'and its box as tall as that');
+  assert.equal(svg.getAttribute('viewBox'), '0.00 0.00 300.00 128.00', 'from its top to four units under its lowest mark');
+  assert.equal(svg.vars['aspect-ratio'], '300.00 / 128.00', 'and its box as tall as that');
 });
 
 // ---- the page's rules, and the markup of a real talk ----
