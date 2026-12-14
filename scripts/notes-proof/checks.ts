@@ -5,8 +5,8 @@
 //   3. No figure bleeds its ground or prints black veins: the capture names each such fault on the figure (`data-faults`, figures/wrap.ts groundFaults).
 //   4. No name sits on a vessel stroke: the cells of the figure's strong-ink grid (`data-ink`, wrap.ts inkGrid) under each name as the page lays it.
 //   5. An initial never stands beside empty space: the lines beside it start right after the letter, and there are as many as it is deep.
-import { HOLE_MM } from './notes-pages.ts';
-import { parseInkAttr } from './figures/wrap.ts';
+import { HOLE_MM } from '../../src/ui/deck/notes-pages.ts';
+import { parseInkAttr } from '../../src/ui/deck/figures/wrap.ts';
 
 /** A box, mm (or cells), from its left and top to its right and bottom. */
 export interface Rect { x0: number; y0: number; x1: number; y1: number }

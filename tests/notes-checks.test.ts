@@ -1,7 +1,7 @@
-// The printed notes' page checks (src/ui/deck/notes-checks.ts), each rule over small synthetic pages: the proof (scripts/notes-proof.mjs) runs them on every sheet of every talk.
+// The printed notes' page checks (scripts/notes-proof/checks.ts), each rule over small synthetic pages: the proof (scripts/notes-proof.mjs) runs them on every sheet of every talk.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HOLE_H_MM, HOLE_W_MM, WORD_AIR_MM, afterLast, countIn, figureFaults, holes, initialFaults, inkMask, linesOf, nameInk, nearestInk, rectGap, sums } from '../src/ui/deck/notes-checks.ts';
+import { HOLE_H_MM, HOLE_W_MM, WORD_AIR_MM, afterLast, countIn, figureFaults, holes, initialFaults, inkMask, linesOf, nameInk, nearestInk, rectGap, sums } from '../scripts/notes-proof/checks.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
 import { inkAttr } from '../src/ui/deck/figures/wrap.ts';
 

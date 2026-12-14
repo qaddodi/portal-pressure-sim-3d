@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The proof of the printed Lecture notes, in one command: every printed page of the talks asked for, on Letter and on an iPhone, judged against the owner's rules (13 and 14 Dec 2026;
-// src/ui/deck/notes-checks.ts), with one report.
+// scripts/notes-proof/checks.ts), with one report.
 //   node scripts/notes-proof.mjs <talk ids...|all> [--custom] [--out <dir>/] [--port 5213] [--figure-s <s>] [--tries 3] [--figures <dir>/] [--devices letter,iphone] [--ink 12]
 // (a) The figures are drawn by the app itself: `?notes=<id>` in headless Chromium with SwiftShader against a vite dev server of this repo (notes-proof/capture.mjs); a figure that comes back
 //     as a miss is drawn again, and one still missing is named in the report. `--figure-s` sets the walk's time limit for one figure in the served code only (a busy machine), and says so.

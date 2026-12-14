@@ -1,5 +1,5 @@
 // The proof's pages (scripts/notes-proof.mjs steps b and c): a talk's notes laid out by the app's own code from the captured figures, on Letter (a Mac, 1280 px wide) and on an iPhone
-// (iOS sets the page in its print dialog: notes-pages.ts DIALOG_SHEET), and every sheet judged against the owner's rules (src/ui/deck/notes-checks.ts). The notes are written into a
+// (iOS sets the page in its print dialog: notes-pages.ts DIALOG_SHEET), and every sheet judged against the owner's rules (scripts/notes-proof/checks.ts). The notes are written into a
 // blank page of the dev server's origin by handout.ts openHandout, the same call the notes page makes once its figures are drawn (figures/notes-page.ts), so the sheets are the app's.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -26,7 +26,7 @@ async function writeNotes([id, figs]) {
 
 /** In the page: every sheet's facts and the rules judged on it, except the holes (which need the painted render). Distances in mm from the sheet's top left. */
 async function probeSheets([cpm, inkSeen]) {
-  const C = await import('/src/ui/deck/notes-checks.ts');
+  const C = await import('/scripts/notes-proof/checks.ts');
   const r1 = (v) => Math.round(v * 10) / 10;
   const box = (r) => ({ x0: r1(r.x0), y0: r1(r.y0), x1: r1(r.x1), y1: r1(r.y1) });
   const sheets = [...document.querySelectorAll('.full.paged .sheet')];
@@ -182,7 +182,7 @@ async function probeSheets([cpm, inkSeen]) {
 
 /** In the page: the holes of one sheet from its painted render (a PNG, base64). */
 async function holesOf([png, area, held, wMm, cpm, holeW, holeH, white]) {
-  const C = await import('/src/ui/deck/notes-checks.ts');
+  const C = await import('/scripts/notes-proof/checks.ts');
   const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
   const cv = Object.assign(document.createElement('canvas'), { width: bmp.width, height: bmp.height }), g = cv.getContext('2d', { willReadFrequently: true });
   g.drawImage(bmp, 0, 0);
@@ -254,7 +254,7 @@ export async function renderTalk({ base, id, figs, out, mine = [], say = console
           await els[i].screenshot({ path: `${out}pages/${tag}.jpg`, type: 'jpeg', quality: 82 });
         }
         // rule 2: the holes, on a render with every figure and chart painted solid
-        const { HOLE_W_MM, HOLE_H_MM, PAPER_WHITE } = await page.evaluate(() => import('/src/ui/deck/notes-checks.ts')
+        const { HOLE_W_MM, HOLE_H_MM, PAPER_WHITE } = await page.evaluate(() => import('/scripts/notes-proof/checks.ts')
           .then((m) => ({ HOLE_W_MM: m.HOLE_W_MM, HOLE_H_MM: m.HOLE_H_MM, PAPER_WHITE: m.PAPER_WHITE })));
         const style = await page.addStyleTag({ content: PAINT });
         await page.waitForTimeout(150);

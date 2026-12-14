@@ -167,7 +167,9 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
       // (a name with no leader of its own that went far for clear ground draws one, from where it stood to the nearest side of where it stands: grow.ts slideOff)
       if (!gr.from) return;
       const end = { x: Math.max(x, Math.min(x + w, gr.from.x)), y: Math.max(y, Math.min(y + h, gr.from.y)) };
-      added.push(make(svg, 'line', { x1: r1(gr.from.x), y1: r1(gr.from.y), x2: r1(end.x), y2: r1(end.y), stroke: FAR_LEAD.color, 'stroke-width': r1(FAR_LEAD.w * pic.w),
+      // (in the name's own ink, as the app draws a name's leader)
+      const ink = kids(g).find((e) => tag(e) === 'text')?.getAttribute('fill') ?? 'currentColor';
+      added.push(make(svg, 'line', { x1: r1(gr.from.x), y1: r1(gr.from.y), x2: r1(end.x), y2: r1(end.y), stroke: ink, 'stroke-width': r1(FAR_LEAD.w * pic.w),
         'stroke-linecap': 'round', opacity: FAR_LEAD.op }));
       return;
     }
@@ -189,5 +191,5 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
   svg.replaceChildren(...kids(svg).flatMap((e) => (e === im ? [e, ...added] : [swap.get(e) ?? e])));
 }
 
-/** A leader drawn for a name that went far from where it stood: the figure's quiet line ink, its width a share of the picture's width. */
-const FAR_LEAD = { color: '#6f6a64', w: 1.2 / 818, op: '0.8' };
+/** A leader drawn for a name that went far from where it stood: its width a share of the picture's width, and its opacity. */
+const FAR_LEAD = { w: 1.2 / 818, op: '0.7' };
