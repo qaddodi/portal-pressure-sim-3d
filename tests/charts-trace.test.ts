@@ -72,7 +72,7 @@ test('the full chart: the two bands, three lines, a point at each state, the nam
   assert.equal(f.shapes.filter((s) => s.k === 'circle').length >= 10 + 2, true, 'a dot at each state on two lines, and the treatments\' dots');
   for (const w of ['mmHg', 'PV', 'WHVP', 'FHVP', 'Diagnosis', 'The stent opens', 'Carvedilol', 'TIPS', 'HVPG', 'Day 0 · one visit', 'Day 30', 'Month 6 · one visit']) assert.ok(words.includes(w), `"${w}" is on the chart`);
   assert.ok(words.includes('7.9'), 'the last HVPG, under its state');
-  assert.match(f.label, /^Pressures over the talk so far: Day 0, Diagnosis, PV 21, WHVP 19, clot 2\.0, HVPG 14\.0; /);
+  assert.match(f.label, /^Pressures over the course: Day 0, Diagnosis, PV 21, WHVP 19, clot 2\.0, HVPG 14\.0; /);
   assert.match(f.label, /\. Carvedilol from Day 30\. TIPS from Month 6$/);
   const [top, bottom] = [f.shapes.find((s): s is BandShape => s.k === 'band')!.top, f.shapes.find((s): s is BandShape => s.k === 'band')!.bottom];
   assert.equal(top.length, bottom.length);
@@ -95,7 +95,7 @@ test('the milestones chart: the HVPG alone, each stretch in the colour of its cu
   assert.ok(words.some((w) => w.s === '7.9' && w.size >= 1.5 * c.type.sm - 1e-9), 'the last value at 1.5 times the type');
   assert.equal(f.shapes.filter((s) => s.k === 'path').length, 4, 'a stretch between each two states');
   assert.equal(f.shapes.filter((s) => s.k === 'circle').length, 5);
-  assert.match(f.label, /^HVPG over the talk so far: Day 0, Dx, 14\.0; /);
+  assert.match(f.label, /^HVPG over the course: Day 0, Dx, 14\.0; /);
   assert.equal(f.h, milesHeight(pts, 400, c.type.sm, []));
   const Lo = layoutMiles({ pts, W: 400, HT: f.h, fs: c.type.sm });
   assert.ok(Lo.B - Lo.T >= plotMinOf(c.type.sm), 'the plot keeps its room');

@@ -6,6 +6,7 @@
 // The moment is the slide as the room last sees it: the last card of a cut slide at its last beat (the walk in the frame steps to the slide's end, capture-jump.ts stepToEnd).
 import type { Deck, Slide, SlideScene } from '../../../decks/schema.ts';
 import { blocksOf } from '../notes-model.ts';
+import { isExaggerated } from '../../../decks/exaggerated.ts';
 import { FIG_MAX, figKey } from './group.ts';
 import { copiedOf } from '../../../decks/hp/copied-of.ts';
 import { procPlanOf } from '../procs-plan.ts';
@@ -80,7 +81,8 @@ export const NO_PATIENT_TOOLS: readonly string[] = ['study', 'forest'];
 
 /** A slide the room sees the figure on, and whose figure is about what the block says: one with a scene or a named shot, not a summary table, a centred 2D panel over the faded figure,
  *  nor a card about other people's data (NO_PATIENT_TOOLS). */
-export const showsFigure = (s: Slide): boolean => !!(s.scene || s.shot) && !s.table && !s.visual && !NO_PATIENT_TOOLS.includes(String((s.tool as { kind?: unknown } | undefined)?.kind ?? ''));
+export const showsFigure = (s: Slide): boolean =>
+  !!(s.scene || s.shot) && !isExaggerated(s) && !s.table && !s.visual && !NO_PATIENT_TOOLS.includes(String((s.tool as { kind?: unknown } | undefined)?.kind ?? ''));
 
 /** One picture as the notes judge it: `base` is what the picture is of (the camera and lens, the patient it stands on, the catheter, the time-lapse, the procedure's state, a split orbit), and
  *  `names` the names it carries. Two pictures with the same base show the same thing; the one with more names says more (a subset's names are all on the other). */

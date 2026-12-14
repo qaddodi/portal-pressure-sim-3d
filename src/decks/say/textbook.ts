@@ -7,6 +7,7 @@
 // words wherever they are written, so a slide copied into a script of your own prints the same. tests/notes-textbook.test.ts holds every pair to words a talk still has, and every printed
 // word of every built-in talk to the textbook register (NOT_TEXTBOOK). APP_PHRASES is the general pass for words no pair covers (a script of your own): it drops a sentence that only tells
 // the speaker what to press or ask, keeps the finding after "Tap X:", and turns a talk's cross-reference into a plain one.
+import { isExaggerated } from '../exaggerated.ts';
 import type { Deck, Slide } from '../schema.ts';
 import { PLAIN, PLAIN_DROP } from './plain.ts';
 import { PROSE, withoutLimits } from './prose.ts';
@@ -612,15 +613,12 @@ export function textbook(t: string): string {
 
 /** A talk with every word the notes print in its textbook form (textbook()): the slides' kickers, titles, lines, cases, questions, cautions, notes and questions for the room, and the
  *  talk's summary, aims, sections and closing questions. Everything else (ids, the patient, the figure) is the talk's own, so the notes' numbers and figures are the slides'. */
-/** The words a deck's caveat uses to say that its state was pushed past the real one. */
-const EXAGGERATED = 'deliberately exaggerated';
-
 export function textbookDeck(d: Deck): Deck {
   const tb = <T extends string | undefined>(t: T): T => (t ? textbook(t) : t) as T;
   // (a question the notes have no words for, one about the simulation itself, goes with its answer)
   const askOf = (a: Slide['ask']): Slide['ask'] => (a && textbook(a[0]) ? [textbook(a[0]), textbook(a[1])] : undefined);
   // (a slide the deck itself calls a deliberate exaggeration prints no reading from its state: a textbook gives no number that was made to be too big, and says the point in words)
-  const real = (s: Slide): Slide => { if (!s.caveat?.includes(EXAGGERATED)) return s; const { tiles: _tiles, ...rest } = s; return rest; };
+  const real = (s: Slide): Slide => { if (!isExaggerated(s)) return s; const { tiles: _tiles, ...rest } = s; return rest; };
   const slides = d.slides.map((s0): Slide => { const s = real(s0); return {
     ...s, kicker: textbook(s.kicker), title: textbook(s.title), line: tb(s.line), caveat: tb(s.caveat), notes: tb(s.notes), vignette: tb(s.vignette), question: tb(s.question),
     caseQ: tb(s.caseQ), ask: askOf(s.ask), interact: s.interact ? { ...s.interact, prompt: textbook(s.interact.prompt) } : s.interact,

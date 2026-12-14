@@ -22,7 +22,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "path": "Carvedilol, a bleed, banding, TIPS",
   "pv": [
    15.7, 16.1, 16.5, 16.9, 17.3, 17.6, 18, 17.1, 17.2, 17.5, 17.8, 18.1, 18.4, 18.8, 19.1, 19.5,
-   19.8, 20.4, 20.9, 21.4, 21.5, 21.5, 21.5, 21.5, 20, 21.5, 14.6, 14.1, 13.7, 13.5, 13.4, 13.4,
+   19.8, 20.4, 20.9, 21.5, 21.5, 21.6, 21.5, 21.5, 20, 21.5, 14.5, 14.1, 13.7, 13.5, 13.4, 13.4,
    13.4, 13.4, 13.5, 13.5, 13.6, 13.6, 13.6, 13.7, 13.7, 13.7, 13.7
   ],
   "days": 120,
@@ -1265,7 +1265,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "Compensated cirrhosis; pregnant on Day 30. The varices are first scoped in the second trimester, Day 114: propranolol that day, and no bands. The pressure climbs again from Day 191, with no scope until after the delivery on Day 254.",
   "path": "Pregnancy, scope, propranolol, delivery",
   "pv": [
-   20.6, 21.6, 21.7, 21.7, 22.4, 22.7, 23.1, 23.3, 23.5, 23.6, 23.7, 23.8, 24, 24.1, 24.2, 22.5,
+   20.6, 21.6, 21.7, 21.7, 22.4, 22.8, 23.1, 23.3, 23.4, 23.6, 23.7, 23.8, 24, 24.1, 24.2, 22.5,
    22, 21.7, 21.4, 21.2, 21.1, 21, 21, 21.1, 21.2, 21.3, 21.5, 21.6, 21.8, 22, 22.2, 22.3,
    19.3, 19.5, 19.5, 19.5, 19.5, 19.5, 19.5, 19.5, 19.5, 19.5, 19.5
   ],

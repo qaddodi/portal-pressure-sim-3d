@@ -169,7 +169,10 @@ function fullFrame(pts: readonly TalkPoint[], runs: readonly Run[], gapName: str
     for (let i = 0; i < n; i++) if (Lo.stepKept.has(i)) ring(X(i), Lo.stepY, i);
   }
   barShapes(bars, Lo.stripY, fs, k);
-  const label = 'Pressures over the talk so far: ' + pts.map((p) => `${p.when || `slide ${p.n}`}${p.tick ? `, ${p.tick}` : ''}, PV ${(p.fp.pv ?? 0).toFixed(0)}, WHVP ${(p.fp.whvp ?? 0).toFixed(0)}, ${gapName} ${f1((p.fp.pv || 0) - (p.fp.whvp || 0))}, HVPG ${f1(p.fp.hvpg)}`).join('; ')
+  const pressureAt = (p: (typeof pts)[number]) =>
+    `${p.when || `slide ${p.n}`}${p.tick ? `, ${p.tick}` : ''}, PV ${(p.fp.pv ?? 0).toFixed(0)}, WHVP ${(p.fp.whvp ?? 0).toFixed(0)}, `
+    + `${gapName} ${f1((p.fp.pv || 0) - (p.fp.whvp || 0))}, HVPG ${f1(p.fp.hvpg)}`
+  const label = 'Pressures over the course: ' + pts.map(pressureAt).join('; ')
     + runs.map((r) => `. ${r.name} from ${pts[r.i0]!.when || `slide ${pts[r.i0]!.n}`}`).join('');
   return { w: W, h: HT, shapes, label };
 }
@@ -202,6 +205,9 @@ function milesFrame(pts: readonly TalkPoint[], runs: readonly Run[], W: number, 
   pts.slice(1).forEach((p, q) => { if (gone(p) || gone(pts[q]!)) return; const l = lk('talk.line.hv', { rate: rate(p.fp.hvpg as number) }); shapes.push({ k: 'path', pts: [X(q), Y(pts[q]!.fp.hvpg || 0), X(q + 1), Y(p.fp.hvpg || 0)], pen: { color: l.stroke!, w: l.width!, cap: l.cap, join: l.join } }); });
   pts.forEach((p, i) => { if (gone(p)) return; const l = lk('talk.pt', { rate: rate(p.fp.hvpg as number) }); shapes.push({ k: 'circle', cx: X(i), cy: Y(p.fp.hvpg || 0), r: i === last ? 6 : 4, fill: l.fill, pen: { color: l.stroke!, w: l.width! } }); });
   if (pts.length && !gone(pts[last]!)) { const v = lk('talk.value', { rate: rate(pts[last]!.fp.hvpg as number) }); say(R + 10, Y(pts[last]!.fp.hvpg || 0) + 0.35 * vfs, f1(pts[last]!.fp.hvpg), v, { size: Math.max(v.size ?? vfs, vfs) }); }
-  const label = 'HVPG over the talk so far: ' + pts.map((p) => `${p.when || `slide ${p.n}`}${p.mile ? `, ${p.mile}` : ''}, ${gone(p) ? `no HVPG beside the stent, ${PSG.short} ${f1(p.fp.ppg)}` : f1(p.fp.hvpg)}`).join('; ') + runs.map((r) => `. ${r.name} from ${pts[r.i0]!.when || `slide ${pts[r.i0]!.n}`}`).join('');
+  const hvpgAt = (p: (typeof pts)[number]) =>
+    `${p.when || `slide ${p.n}`}${p.mile ? `, ${p.mile}` : ''}, ${gone(p) ? `no HVPG beside the stent, ${PSG.short} ${f1(p.fp.ppg)}` : f1(p.fp.hvpg)}`
+  const runsAt = (r: (typeof runs)[number]) => `. ${r.name} from ${pts[r.i0]!.when || `slide ${pts[r.i0]!.n}`}`
+  const label = 'HVPG over the course: ' + pts.map(hvpgAt).join('; ') + runs.map(runsAt).join('')
   return { w: W, h: HT, shapes, label };
 }
