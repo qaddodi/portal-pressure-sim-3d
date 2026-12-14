@@ -23,6 +23,8 @@ interface Test {
   ref(fp: Fp): string[];
   /** the way a flagged result lies from its cut-off */
   dir(fp: Fp, word: string): '↑' | '↓' | '';
+  /** the tile's word for a result that is not flagged is an interpretation worth printing (the SAAG's "Not portal hypertension"), where for every other test it is only "Normal" or "Low risk" */
+  keepWord?: boolean;
 }
 /** The cut-offs of a reading's bar, as its tile draws them (the engine's, through cards/ratings.ts scaleOf). */
 const cuts = (k: string): number[] => [...(scaleOf(k)?.[2] ?? [])];
@@ -32,7 +34,7 @@ const none = (): string[] => ['—'];
 /** Every reading of the printed labs, by the tile's key: the Tests cards' own (Ascites, Kidney, the blood). The order is the order a panel prints. */
 const TESTS: Record<string, Test> = {
   // ascitic fluid (Tests > Ascites: the tap's three numbers)
-  saag: { name: 'SAAG', sub: TILE.saag?.s, ref: () => [`≥${cuts('saag')[0]}`], dir: () => '↑' },
+  saag: { name: 'SAAG', sub: TILE.saag?.s, ref: () => [`≥${cuts('saag')[0]}`], dir: () => '↑', keepWord: true },
   tp: { name: 'Ascitic fluid protein', sub: TILE.tp?.s, ref: () => [`<${cuts('tp')[0]} SBP risk`, `≥${cuts('tp')[1]} high`], dir: (_f, w) => (w === 'High' ? '↑' : '↓') },
   aalb: { name: 'Ascitic fluid albumin', ref: none, dir: () => '' },
   salb: { name: 'Serum albumin', ref: () => [`≥${num(cuts('salb')[0] ?? 0, 1)}`], dir: () => '↓' },
@@ -91,14 +93,23 @@ function cellOf(k: string, fp: Fp): Cell | null {
   // (a result is flagged where the tile colours it: amber or red, or the gray High / Low of the protein and renin, the platelets' "<150")
   const flagged = k === 'iap' ? sev !== 'ok' : cls === 'mid' || cls === 'hi' || ((k === 'tp' || k === 'renin' || k === 'plt') && cls === 'info');
   const arrow = flagged ? test.dir(fp, said) : '';
-  return { number: at.number, unit: at.unit, word: k === 'iap' && sev === 'ok' ? '' : word, arrow, flagged, ref: test.ref(fp), test };
+  // (the FLAG column is for an abnormal result only, as a laboratory prints it: an in-range 0.00 was flagged "Low", the tile's word for a low RISK, which a lab table reads as below range:
+  //  Encephalopathy 2, review F5; a result in range prints no word, bar an interpretation the test keeps)
+  return { number: at.number, unit: at.unit, word: flagged || test.keepWord ? word : '', arrow, flagged, ref: test.ref(fp), test };
 }
 
-function rowHTML(c: Cell): string {
+/** Which of the two optional columns a table prints: the reference where any row has one, the flag where any row has a word to put in it. A column with nothing in any row is not printed
+ *  (Carvedilol 5 and 6: the Reference and Flag columns stood empty, review F5). */
+const columnsOf = (cells: readonly Cell[]): { ref: boolean; flag: boolean; n: number } => {
+  const ref = cells.some((c) => c.ref.some((r) => r !== '—')), flag = cells.some((c) => c.word || c.arrow);
+  return { ref, flag, n: 2 + (ref ? 1 : 0) + (flag ? 1 : 0) };
+};
+
+function rowHTML(c: Cell, cols: { ref: boolean; flag: boolean }): string {
   const name = `<th scope="row">${esc(c.test.name)}${c.test.sub ? `<span class="ls">${esc(c.test.sub)}</span>` : ''}</th>`;
   const res = `<td class="lr${c.flagged ? ' lf' : ''}"><span class="n">${esc(c.number)}</span>${c.unit ? ` <small>${esc(c.unit)}</small>` : ''}</td>`;
-  const ref = `<td class="lc">${c.ref.map(esc).join('<br>')}</td>`;
-  const flag = `<td class="lg${c.flagged ? ' lf' : ''}">${c.arrow ? `<span class="la">${c.arrow}</span> ` : ''}${esc(c.word)}</td>`;
+  const ref = cols.ref ? `<td class="lc">${c.ref.map(esc).join('<br>')}</td>` : '';
+  const flag = cols.flag ? `<td class="lg${c.flagged ? ' lf' : ''}">${c.arrow ? `<span class="la">${c.arrow}</span> ` : ''}${esc(c.word)}</td>` : '';
   return `<tr>${name}${res}${ref}${flag}</tr>`;
 }
 
@@ -109,7 +120,7 @@ export function labsHTML(s: Slide, fp: Fp | null, said: ReadonlySet<string> = ne
   const keys = new Set(s.tiles?.keys ?? []);
   if (!fp || !keys.size) return '';
   const fluid = FLUID_OWN.some((k) => keys.has(k));
-  const groups: string[] = [];
+  const panels: { p: (typeof PANELS)[number]; cells: Cell[] }[] = [];
   for (const p of PANELS) {
     // (the serum albumin has one home: with the fluid where the slide shows the fluid's numbers, else with the blood)
     const own = p.keys.filter((k) => keys.has(k) && (k !== 'salb' || (p.id === 'fluid') === fluid));
@@ -117,12 +128,15 @@ export function labsHTML(s: Slide, fp: Fp | null, said: ReadonlySet<string> = ne
       const c = cellOf(k, fp);
       return c && !(c.unit && printed.includes(`${c.number} ${c.unit}`.replace(/\s/g, ' '))) ? [c] : [];
     });
-    if (!cells.length) continue;
-    groups.push(`<tbody data-labs="${p.id}"><tr class="lt"><th scope="colgroup" colspan="4">${esc(p.title)}</th></tr>${cells.map(rowHTML).join('')}</tbody>`);
+    if (cells.length) panels.push({ p, cells });
   }
-  return groups.length
-    ? `<table class="labs"><thead><tr><th scope="col">Test</th><th scope="col" class="lr">Result</th><th scope="col">Reference</th><th scope="col">Flag</th></tr></thead>`
-      + `${groups.join('')}</table>` : '';
+  if (!panels.length) return '';
+  // (one head and one set of columns serve every group, so the results line up down the table; a column no row uses is left out of all of them)
+  const cols = columnsOf(panels.flatMap((x) => x.cells));
+  const title = (p: (typeof PANELS)[number]): string => `<tr class="lt"><th scope="colgroup" colspan="${cols.n}">${esc(p.title)}</th></tr>`;
+  const groups = panels.map(({ p, cells }) => `<tbody data-labs="${p.id}">${title(p)}${cells.map((c) => rowHTML(c, cols)).join('')}</tbody>`);
+  const head = ['<th scope="col">Test</th>', '<th scope="col" class="lr">Result</th>', cols.ref ? '<th scope="col">Reference</th>' : '', cols.flag ? '<th scope="col">Flag</th>' : ''].join('');
+  return `<table class="labs"><thead><tr>${head}</tr></thead>${groups.join('')}</table>`;
 }
 
 /** The labs' ruling and type on paper, under a scope: a rule above and below the table and a hairline under its head and each row (as a journal rules a table), the title in small spaced capitals

@@ -28,14 +28,14 @@ test('the numbers are the slide\'s own state, the pressure is written as at the 
   const c = cellsOf(['hr', 'map', 'hb']);
   assert.deepEqual(c.map((x) => x.v), [78, 88, 12.4]);
   assert.equal(printed(c[1]!).main, '118/72');
-  assert.equal(printed(c[1]!).mean, '(88)');
+  assert.equal(printed(c[1]!).mean, '(87)', 'the mean is the bedside sum of the two numbers as printed (72 + 46 / 3), not the model\'s own 88: charts/mean.ts');
   assert.equal(printed(c[0]!).main, '78');
   assert.equal(printed(c[2]!).main, '12.4');
   assert.ok(c.every((x) => !x.bad));
   const bad = cellsOf(['hr', 'map', 'hb'], { ...FP, hr: 120, map: 60, sbp: 84, dbp: 48, hb: 6.4 }, 0, false);
   assert.deepEqual(bad.map((x) => x.bad), [true, true, true], 'tachycardia over 110, a mean under 65, a hemoglobin under 7');
   assert.equal(printed({ ...c[0]!, v: NaN }).main, '—');
-  assert.ok(/Blood pressure 118\/72 \(88\) mmHg/.test(vitalsLabel(c)));
+  assert.ok(/Blood pressure 118\/72 \(87\) mmHg/.test(vitalsLabel(c)));
 });
 
 test('a sitting patient does not flicker: the alarm is held 1.5 s while the model runs', () => {

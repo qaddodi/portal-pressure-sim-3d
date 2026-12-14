@@ -20,12 +20,12 @@ test('a paper vitals monitor draws its numerals at a figure\'s size, under the h
   assert.ok(m.vitalsLayout(420, cells, false).big > m.PAPER_BIG, 'on the screen the numerals stand at their own size');
   assert.equal(m.vitalsLayout(420, cells, false, true).big, m.PAPER_BIG, 'on paper they are capped');
   assert.ok(m.PAPER_BIG * (COL_MM / 420) * PT < H2_PT, `${m.PAPER_BIG} px prints at ${(m.PAPER_BIG * (COL_MM / 420) * PT).toFixed(1)} pt, under the ${H2_PT} pt headings`);
-  // (the mean "(104)" stands in its own slot, clear of the unit's "mmHg")
+  // (the mean "(105)", the bedside sum of 150/82 whatever the model's own 104, stands in its own slot, clear of the unit's "mmHg")
   const { paletteOf } = await server.ssrLoadModule('/src/ui/charts/palette.ts') as { paletteOf: (l: string) => never };
   const f = m.vitalsFrame({ ids: ['hr', 'map'], cells, strip: null, paper: true }, 420, paletteOf('light'));
   const t = (key: string) => f.shapes.find((s) => (s as { key?: string }).key === key) as { x: number; s: string; size: number } | undefined;
   const mean = t('m-map')!, unit = t('u-map')!, { measure } = await server.ssrLoadModule('/src/ui/charts/measure.ts') as { measure: (s: string, size: number, w: number) => number };
-  assert.equal(mean.s, '(104)');
+  assert.equal(mean.s, '(105)');
   assert.ok(mean.x + measure(mean.s, mean.size, 600) < unit.x, 'the mean ends before the unit starts');
 });
 
