@@ -1,5 +1,6 @@
 // The printed and PDF speaker notes (src/ui/deck/handout.ts; redesign of 29 Nov 2026, docs/handouts.md). The page is written from the talk the app plays when Print is pressed, so
 // nothing on it can be older than the slides: these tests hold that for every talk.
+import { textbook } from '../src/decks/say/textbook.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -30,7 +31,8 @@ test('every talk prints one block per slide the author wrote: a slide cut into s
     assert.equal(blocks.length, d.slides.length - cut, `${d.id}: the cut slides gather back`);
     assert.equal(count(html, '<section class="slide">'), blocks.length, d.id);
     for (const b of blocks) {
-      const q = b.parts[0]!.ask?.[0];
+      // (the question as the notes print it: its textbook wording, decks/say/textbook.ts)
+      const q = b.parts[0]!.ask?.[0] && textbook(b.parts[0]!.ask[0]);
       const e = (t: string) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       if (q) assert.ok(count(html, `<p class="q">${e(q)}</p>`) >= 1, `${d.id}/${b.parts[0]!.id}: its question prints`);
     }
@@ -72,7 +74,8 @@ test('the cover carries the title, the objectives and the outline; each block it
   assert.doesNotMatch(html, /class="kick">[^<]*\d min<|id="run"/);
   assert.ok(!handoutHTML({ ...d, title: '<img src=x onerror=alert(1)>' }, []).includes('<img src=x'), 'a title is escaped');
   const mine = userDeck({ id: 'm1', title: 'Mine', summary: 's', steps: [{ title: 'One', preset: 'healthy', notes: 'n' }] } as never);
-  assert.match(handoutHTML(mine, []), /Your script/);
+  // (a script of your own prints as a lecture like any other: no app word on its cover, owner 14 Dec 2026 "read like a medical textbook")
+  assert.doesNotMatch(handoutHTML(mine, []), /Your script|\d+ slides/);
 });
 
 test('the print rules: a block\'s top never breaks, the full notes print in two columns, any paper size, ink on white with the panel kept', () => {
