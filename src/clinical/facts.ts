@@ -383,7 +383,7 @@ const HAND = {
   'hb.normal.man': {
     text: '≥13 g/dL', value: 13, unit: 'g/dL',
     means: 'A man\'s hemoglobin is normal at 13 g/dL or more; under it he is anemic.',
-    source: { doc: 'WHO 2024', ref: 'Guideline on haemoglobin cutoffs to define anaemia, Table 2 (adults 15 to 65 years)', quote: 'Adults, 15–65 years, men <130' },
+    source: { doc: 'WHO 2024', ref: 'Guideline on haemoglobin cutoffs to define anaemia, the adult thresholds (15 to 65 years)', quote: 'Adults, 15–65 years, men <130' },
     also: [{ doc: 'Beutler and Waalen, Blood 2006 (PMID 16189263)', ref: 'the lower limit of normal hemoglobin', quote: null }],
     check: 'unchecked',
     note: 'WHO quote in g/L (130 g/L = 13 g/dL), read 14 Dec 2026 in the guideline PDF (ISBN 9789240088542).',
@@ -393,7 +393,7 @@ const HAND = {
   'hb.normal.woman': {
     text: '≥12 g/dL', value: 12, unit: 'g/dL',
     means: 'A non-pregnant woman\'s hemoglobin is normal at 12 g/dL or more; under it she is anemic (pregnancy has its own, lower limit).',
-    source: { doc: 'WHO 2024', ref: 'Guideline on haemoglobin cutoffs to define anaemia, Table 2 (adults 15 to 65 years)', quote: 'Adults, 15–65 years, nonpregnant women <120' },
+    source: { doc: 'WHO 2024', ref: 'Guideline on haemoglobin cutoffs to define anaemia, the adult thresholds (15 to 65 years)', quote: 'Adults, 15–65 years, nonpregnant women <120' },
     check: 'unchecked',
     note: 'WHO quote in g/L (120 g/L = 12 g/dL), read 14 Dec 2026 in the guideline PDF (ISBN 9789240088542).',
     scope: 'words',

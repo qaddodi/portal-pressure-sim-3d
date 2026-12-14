@@ -521,7 +521,7 @@ function screenHTML(
   if (t) rows.push(t);
   // (the test cards' laboratory readings, ruled as a textbook's lab table: notes-labs.ts)
   // (the case's sex sets a reference that differs by sex, the hemoglobin's: decks/case-sex.ts)
-  const sex = deck ? sexAt(deck.id, deck.slides, last) : null;
+  const sex = deck ? sexAt(deck.slides, last) : null;
   const labs = labsHTML(last, fps[parts.length - 1] ?? null, said, (key + rows.join('')).replace(/<[^>]+>/g, '').replace(/\s/g, ' '), sex);
   // (a lab table the notes printed before, the same readings word for word, is not printed again: carvedilol and ncph printed one twice in a row, ruling A9)
   if (labs && !held?.labs?.has(labs)) { rows.push(labs); held?.labs?.add(labs); }

@@ -16,6 +16,7 @@ export interface CopiedSlide {
   ask?: [string, string];
   site?: string | null;
   vignette?: string | null;
+  sex?: 'man' | 'woman';
   caseQ?: string | null;
   caveat?: string | null;
   cite?: string | null;

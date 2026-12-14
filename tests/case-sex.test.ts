@@ -1,37 +1,39 @@
-// Every case records its sex (H5 item 18, design lead's ruling 14 Dec 2026), and the record agrees with the case's own words: a man is "he", a woman "she".
-// The printed hemoglobin reference follows it: ≥13 g/dL for a man, ≥12 for a woman, both named where the case has none (facts hb.normal.man, hb.normal.woman; WHO 2024).
+// Every case records its sex (H5 item 18, design lead's ruling 14 Dec 2026), on the slide that opens it, and the record agrees with the case's own words: a man is "he",
+// a woman "she". The printed hemoglobin reference follows it: >=13 g/dL for a man, >=12 for a woman, both named where the case has none (facts hb.normal.man and
+// hb.normal.woman, WHO 2024), and every slide of the talks that prints a hemoglobin has a case with a recorded sex.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
-import { CASE_SEX, sexAt } from '../src/decks/case-sex.ts';
+import { sexAt } from '../src/decks/case-sex.ts';
+import { CASE_SEX } from '../src/decks/overlay/case-sex.ts';
 import { labsHTML } from '../src/ui/deck/notes-labs.ts';
 import type { Slide } from '../src/decks/schema.ts';
 
 const MAN = /\b(man|men|boy|he|his|him|himself|male)\b/i, WOMAN = /\b(woman|women|girl|she|her|hers|herself|female)\b/i;
+const saidOf = (t: string): 'man' | 'woman' | null => (MAN.test(t) ? (WOMAN.test(t) ? null : 'man') : WOMAN.test(t) ? 'woman' : null);
 
-test('every case opened by a vignette records its sex, and the record agrees with the pronouns of its words', async () => {
-  const seen = new Set<string>(), bad: string[] = [];
+test('every case records its sex on the slide that opens it, as its words say, and every slide that prints a hemoglobin knows it', async () => {
+  const bad: string[] = [], laid = new Set<string>();
   for (const id of deckOrder()) {
     const d = await loadBuiltin(id);
     for (const s of d?.slides ?? []) {
-      if (!s.vignette) continue;
-      const key = `${id}/${s.id}`, said = MAN.test(s.vignette) ? (WOMAN.test(s.vignette) ? null : 'man') : WOMAN.test(s.vignette) ? 'woman' : null;
-      seen.add(key);
-      if (!CASE_SEX[key]) bad.push(`${key}: no sex recorded (add it to src/decks/case-sex.ts)`);
-      else if (said && CASE_SEX[key] !== said) bad.push(`${key}: recorded ${CASE_SEX[key]}, the words say ${said}`);
+      const words = s.vignette ?? (s.sex ? `${s.title} ${s.line}` : '');
+      if (s.vignette && !s.sex) bad.push(`${id}/${s.id}: a case with no sex recorded (add it to src/decks/overlay/case-sex.ts)`);
+      if (s.sex) { laid.add(`${id}/${s.id}`); const said = saidOf(words); if (said && said !== s.sex) bad.push(`${id}/${s.id}: recorded ${s.sex}, the words say ${said}`); }
+      const keys = [...(s.tiles?.keys ?? [])];
+      if ((keys.includes('hb') || keys.includes('hbTo')) && !sexAt(d!.slides, s)) bad.push(`${id}/${s.id}: prints a hemoglobin, and no case before it records a sex`);
     }
   }
   assert.deepEqual(bad, []);
-  assert.deepEqual(Object.keys(CASE_SEX).filter((k) => !seen.has(k)), [], 'an entry whose case is gone');
-  assert.ok(seen.size > 50, `the walk is not vacuous (${seen.size} cases)`);
+  assert.deepEqual(Object.keys(CASE_SEX).filter((k) => !laid.has(k)), [], 'every entry lands on its slide');
+  assert.ok(laid.size > 50, `the walk is not vacuous (${laid.size} cases)`);
 });
 
-test('a slide belongs to the case its nearest vignette opened', () => {
-  const slides = [{ id: 'a' }, { id: 'b', vignette: 'A man' }, { id: 'c' }] as Slide[];
-  const known = Object.keys(CASE_SEX)[0]!, [deck, first] = known.split('/') as [string, string];
-  assert.equal(sexAt('nodeck', slides, slides[0]!), null, 'before any case: no sex');
-  assert.equal(sexAt('nodeck', slides, slides[2]!), null, 'a case the table does not know: no sex');
-  assert.equal(sexAt(deck, [{ id: first, vignette: 'x' }, { id: 'later' }] as Slide[], { id: 'later' }), CASE_SEX[known]);
+test('a slide belongs to the case the nearest recorded slide opened', () => {
+  const slides = [{ id: 'a' }, { id: 'b', sex: 'woman' }, { id: 'c' }, { id: 'd', sex: 'man' }] as Slide[];
+  assert.equal(sexAt(slides, slides[0]!), null, 'before any case: no sex');
+  assert.equal(sexAt(slides, slides[2]!), 'woman');
+  assert.equal(sexAt(slides, slides[3]!), 'man');
 });
 
 test('the printed hemoglobin reference follows the case: 13 for a man, 12 for a woman, both named where it is unknown', () => {

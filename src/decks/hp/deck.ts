@@ -120,6 +120,7 @@ export function slideOf(deckId: string, s: CopiedSlide, i: number, prevCath: Cat
   return {
     id: s.id, kicker: s.kicker ?? '', title: s.title ?? '', line: s.line ?? '', notes: s.notes ?? '',
     ...(s.vignette ? { vignette: s.vignette } : {}),
+    ...(s.sex ? { sex: s.sex } : {}),
     ...(aheadUntil(s) !== null ? { lineAhead: str(s.lineAhead), aheadUntil: aheadUntil(s)! } : {}),
     ...(str(s.question) && !s.vignette && !s.preset && !s.procedure ? { question: str(s.question) } : {}),
     ...(str(s.caseQ) ? { caseQ: str(s.caseQ) } : {}),

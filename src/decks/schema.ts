@@ -81,6 +81,8 @@ export interface Slide {
   aheadUntil?: number;
   /** A case opens the slide on its own card first (a beat before the slide). */
   vignette?: string;
+  /** the case's sex, on the slide that opens the case (decks/overlay/case-sex.ts); a reference that differs by sex reads it (decks/case-sex.ts sexAt) */
+  sex?: 'man' | 'woman';
   /** A question slide (2D `question`): asked on a card of its own before the slide, which is its answer. Not on a slide that has a case, a patient of its own or a procedure. */
   question?: string;
   /** The one short question a case may end on, on its own line under the case (2D `caseQ`). */
