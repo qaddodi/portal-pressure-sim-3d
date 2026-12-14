@@ -32,10 +32,9 @@ export const sliderOf = (s: Slide): WhatIf | null => {
   return w && movesReadings(w) ? w : null;
 };
 
-/** How far along between the two ends a value stands, in a word or two: the nearest simple fraction, else a percentage. */
-const FRACTIONS: [number, string][] = [[1 / 4, 'a quarter'], [1 / 3, 'a third'], [1 / 2, 'halfway'], [2 / 3, 'two thirds'], [3 / 4, 'three quarters']];
-const along = (share: number): string => FRACTIONS.find(([f]) => Math.abs(f - share) < 0.02)?.[1] ?? `${Math.round(share * 100)}% along`;
-const cap = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
+/** How far along between the two ends a value stands: the nearest simple fraction as one character (¼ ⅓ ½ ⅔ ¾: the ends have their own words), else a percentage. */
+const FRACTIONS: [number, string][] = [[1 / 4, '¼'], [1 / 3, '⅓'], [1 / 2, '½'], [2 / 3, '⅔'], [3 / 4, '¾']];
+const along = (share: number): string => FRACTIONS.find(([f]) => Math.abs(f - share) < 0.02)?.[1] ?? `${Math.round(share * 100)}%`;
 
 /** The words of one value of the slider, short: a number and its unit where the slider has one, else the end's own word at an end and how far along between (a quarter, halfway) elsewhere. */
 export function valueWords(w: Pick<WhatIf, 'min' | 'max' | 'step' | 'unit' | 'ends'>, x: number): string {
@@ -44,7 +43,7 @@ export function valueWords(w: Pick<WhatIf, 'min' | 'max' | 'step' | 'unit' | 'en
   if (w.ends) {
     if (share < 1e-9) return w.ends[0];
     if (share > 1 - 1e-9) return w.ends[1];
-    return cap(along(share));
+    return along(share);
   }
   return String(+x.toFixed(2));
 }
@@ -69,9 +68,18 @@ export function settingOf(s: Slide, x: number, fp: Fp | null): Setting | null {
 /** The setting as one line for a screen reader and a caption fallback: "Fibrosis: Severe; Liver stiffness 22 kPa". */
 export const settingLine = (g: Setting): string => `${g.name}: ${g.value}${g.reading ? `; ${g.reading.name} ${g.reading.value}` : ''}`;
 
-/** The label a panel carries under the group's one caption: the slider's name, its value and the key reading where they fit in LABEL_MAX characters, else the shorter forms in turn. */
-export function labelOf(g: Setting): string {
-  const r = g.reading ? `${g.reading.name} ${g.reading.value}` : '';
-  const forms = [`${g.name}: ${g.value}${r ? ` · ${r}` : ''}`, `${g.name}: ${g.value}`, `${g.value}${r ? ` · ${r}` : ''}`, g.value];
-  return forms.find((t) => t.length <= LABEL_MAX) ?? g.value.slice(0, LABEL_MAX);
+/** How much of the reading a panel's label holds, the same for every panel of one slider (so the group's caption reads evenly): the reading's name and number ('name'), the number and its unit alone
+ *  ('number'), or the value alone. Chosen from the widest the label can come to: the longest value word, the reading's name and a number of up to nine characters ("99.9 mmHg"). */
+export type LabelForm = 'name' | 'number' | 'value';
+export function labelForm(s: Slide): LabelForm {
+  const w = sliderOf(s), key = keyReading(s), T = key ? TILE[key] : null;
+  if (!w || !T) return 'value';
+  const widest = Math.max(...figureStops(w).map((x) => valueWords(w, x).length)), SEP = 3, NUM = 9;
+  return widest + SEP + (T.n ?? T.t).length + 1 + NUM <= LABEL_MAX ? 'name' : widest + SEP + NUM <= LABEL_MAX ? 'number' : 'value';
+}
+/** The label a panel carries under the group's one caption: the slider's value and, in the form the slider's panels share, the key reading there. The slider's own name stays on the figure
+ *  (`data-setting`) for the caption that heads the group; it is not repeated in every panel's label. */
+export function labelOf(g: Setting, form: LabelForm = 'name'): string {
+  const r = g.reading && form !== 'value' ? (form === 'name' ? `${g.reading.name} ${g.reading.value}` : g.reading.value) : '';
+  return (r ? `${g.value} · ${r}` : g.value).slice(0, LABEL_MAX);
 }

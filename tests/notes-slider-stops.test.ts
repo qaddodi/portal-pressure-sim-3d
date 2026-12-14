@@ -6,7 +6,7 @@ import type { Deck } from '../src/decks/schema.ts';
 import { blocksOf } from '../src/ui/deck/notes-model.ts';
 import { figureAsks, showsFigure } from '../src/ui/deck/figures/blocks.ts';
 import { FIG_MAX, LABEL_MAX, figKey } from '../src/ui/deck/figures/group.ts';
-import { figureStops, keyReading, labelOf, settingOf, sliderOf, valueWords } from '../src/ui/deck/figures/slider-stops.ts';
+import { figureStops, keyReading, labelForm, labelOf, settingOf, sliderOf, valueWords } from '../src/ui/deck/figures/slider-stops.ts';
 
 const IDS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
 const all = async (): Promise<Deck[]> => Promise.all(IDS.map(async (id) => (await loadBuiltin(id))!));
@@ -60,9 +60,9 @@ test('each value reads differently, each label fits its room, and no label names
       const st = figureStops(w), words = st.map((x) => valueWords(w, x)), at = `${d.id}/${s.id}`;
       assert.equal(new Set(words).size, words.length, `${at}: ${words.join(' | ')} all differ`);
       for (const x of st) {
-        const g = settingOf(s, x, null)!, l = labelOf(g);
+        const g = settingOf(s, x, { [keyReading(s) ?? 'x']: 99.9 })!, l = labelOf(g, labelForm(s));
         assert.ok(l.length > 0 && l.length <= LABEL_MAX, `${at}: label "${l}" is ${l.length} characters`);
-        assert.ok(!/slider|drag|tap|press|model|simulat/i.test(l), `${at}: "${l}" names the app`);
+        assert.ok(!/\b(slider|drag|tap|press|model|simulat\w*)\b/i.test(l), `${at}: "${l}" names the app`);
       }
     }
   }

@@ -19,7 +19,7 @@ import type { Item } from '../../shell/figure-image.ts';
 import type { Deck } from '../../../decks/schema.ts';
 import { LOOKS, type LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
-import { labelOf, sliderOf, type Setting } from './slider-stops.ts';
+import { labelForm, labelOf, sliderOf, type Setting } from './slider-stops.ts';
 import { tagPanel } from './group.ts';
 import { settingHere } from './slider-step.ts';
 import { figureSvg, figureWords } from './svg.ts';
@@ -205,7 +205,7 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   const setting = slider && w ? await settingHere(deck, deck.slides[slider.i]!, slider.x) : null;
   const made = await drawFigure(title, ratio, a.block, setting ?? undefined);
   if ('why' in made) { console.warn(`[notes] ${a.slide} printed without a picture: ${made.why}`); return null; }
-  return setting ? tagPanel(made.svg, { label: labelOf(setting), lens: a.lens }) : made.svg;
+  return setting ? tagPanel(made.svg, { label: labelOf(setting, labelForm(deck.slides.find((x) => x.id === a.slide)!)), lens: a.lens }) : made.svg;
 }
 
 /** Walks `deck` in this app and hands each figure over as it is drawn; puts back what it changed when it ends (all drawn, stopped, or failed). Rejects when the talk would not open. */

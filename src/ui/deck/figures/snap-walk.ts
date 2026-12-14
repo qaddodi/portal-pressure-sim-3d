@@ -18,7 +18,7 @@ import type { LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
 import type { WalkHooks } from './run.ts';
 import { pressSlider, settingHere } from './slider-step.ts';
-import { labelOf } from './slider-stops.ts';
+import { labelForm, labelOf } from './slider-stops.ts';
 import { tagPanel } from './group.ts';
 import { pressOption } from './press-opt.ts';
 import { sameAs, sameKey, stampState } from './states.ts';
@@ -145,7 +145,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
               }
               if ('why' in made) { console.warn(`[notes] ${a.slide} printed without a picture: ${made.why}`); return null; }
               const v = api.verify(ticket);
-              if (v.valid) return setting ? tagPanel(made.svg, { label: labelOf(setting), lens: a.lens }) : made.svg;
+              if (v.valid) return setting ? tagPanel(made.svg, { label: labelOf(setting, labelForm(deck.slides.find((x) => x.id === a.slide)!)), lens: a.lens }) : made.svg;
               console.warn(`[notes] ${a.slide}: the page moved under the picture (${v.reasons.join('; ')})`);
             } finally {
               if (press && api.act) {
