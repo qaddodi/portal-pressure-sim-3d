@@ -33,7 +33,7 @@ import type { CathState, ReadingKey } from '../../decks/schema.ts';
 import type { ProcCards } from './store.ts';
 import { HandWatch, isCut, type HandView } from './hand-watch.ts';
 import { coveredLook } from '../../boot/ready.ts';
-import { notesNames } from './notes-names.ts';
+import { notesNames, routeNotes } from './notes-names.ts';
 import { CathShow, calloutsFor, calloutNeeds, shapeOf, BLOCKED_SAYS, type CathFrame, type CathText, type CalloutKind } from './cath-show.ts';
 import { clock } from '../../clock/frame.ts';
 
@@ -357,9 +357,11 @@ export class LabelController {
       const gated = gate(s);
       if (st.presenting) {
         // a slide names exactly the stations it talks about (2D store.presentLabels = the slide's `labels` and the stations its words light), with the varices gated as 2D gates them
-        if (!(st.named.has(s.id) || st.shown.has(s.id) || s.id === picked)) continue;
+        const onPaper = routeNotes(st.cath) && notesNames.route.includes(s.id);
+        if (!(st.named.has(s.id) || st.shown.has(s.id) || s.id === picked || onPaper)) continue;
         if (gated === false && s.id !== picked) continue;
-        list.push(this.metaOf(s));
+        const word = routeNotes(st.cath) ? notesNames.rename[s.id] : undefined;
+        list.push(this.metaOf(word ? { ...s, name: word } : s));
         continue;
       }
       if (!free!.show.has(s.id) && !free!.extra.includes(s.id)) continue;
@@ -460,7 +462,7 @@ export class LabelController {
   /** The forms a station can take, widest first (the 2D app's own: the full name and reading, the short name and reading, the reading alone).
    *  Each is its words' width and height in the 2D type (type.ts) plus the 2D padding; none has a pill. `say` is what follows the name (the unit, the badge, the alert: laid out at the widest). */
   stationForms(s: Station, reversed = false, vkey = '', say: Say = {}): Form[] {
-    const key = s.id + (reversed ? '|r' : '') + '|' + vkey;
+    const key = s.id + (reversed ? '|r' : '') + '|' + vkey + '|' + s.name;
     const c = this.formCache.get(key);
     if (c) return c;
     const d = this.deps, vp = d.vp(), forms: Form[] = [];
