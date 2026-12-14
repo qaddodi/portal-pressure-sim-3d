@@ -17,6 +17,7 @@ import { LabelFader, smootherstep, samePlace, type Want } from './fade.ts';
 import type { Placement } from './solver.ts';
 import { isCut } from './hand-watch.ts';
 import { leaderGeom, type Box } from './geometry.ts';
+import { notesNames } from './notes-names.ts';
 
 /** A jump of a dot, in px, between two frames, that is a cut and not a hand's pan (the same as the Anatomy's, controller.ts FOLLOW_JUMP). */
 export const FOLLOW_JUMP = 60;
@@ -388,7 +389,11 @@ export class CaptionRide {
 }
 
 /** A name's elements in a layer: its words, its leader and the ring on what it names (the last two absent for a name with none). */
-export interface CaptionParts { root: HTMLElement; lead: HTMLElement | null; ring: HTMLElement | null; tx: string; ringTx: string }
+export interface CaptionParts {
+  root: HTMLElement; lead: HTMLElement | null; ring: HTMLElement | null; tx: string; ringTx: string;
+  /** what the printed notes last read off this name (notesAnchor) */
+  notes?: string;
+}
 
 const r2 = (v: number): number => Math.round(v * 100) / 100;
 
@@ -399,6 +404,7 @@ export function paintCaption(e: CaptionParts, d: CaptionDraw, turned = false): v
     ? `translate3d(${r2(bx + p.w / 2 - p.h / 2)}px,${r2(by + p.h / 2 - p.w / 2)}px,0) rotate(-90deg)`
     : `translate3d(${r2(bx)}px,${r2(by)}px,0)`;
   if (tx !== e.tx) { e.root.style.transform = tx; e.tx = tx; }
+  if (!d.ghost) notesAnchor(e, d);
   const op = String(Math.round(d.alpha * 1000) / 1000);
   e.root.style.opacity = op;
   on(e.root);
@@ -414,6 +420,18 @@ export function paintCaption(e: CaptionParts, d: CaptionDraw, turned = false): v
       e.lead.style.opacity = op; on(e.lead);
     } else off(e.lead);
   }
+}
+
+/**
+ * While the printed notes take their pictures (notesNames.on), a name carries `data-anchor`: the point it names (its dot) from its box's corner, so every leader on paper ends at what the
+ * name names and a name the paper moves is joined to it (figures/names-dom.ts; LabelLayer notesTags does the same for the Anatomy's stations). Every view whose captions ride here (the
+ * Circuit, the Lobule, the Sinusoid) writes it the one way. Written only when it changes, and taken off when the walk ends; the app's own names are as they were.
+ */
+function notesAnchor(e: CaptionParts, d: CaptionDraw): void {
+  const want = notesNames.on ? `${r2(d.ax - d.bx)} ${r2(d.ay - d.by)}` : '';
+  if ((e.notes ?? '') === want) return;
+  e.notes = want;
+  if (want) e.root.setAttribute('data-anchor', want); else e.root.removeAttribute('data-anchor');
 }
 
 /** (the shown mark is written only when it changes: a frame writes transform and opacity alone) */

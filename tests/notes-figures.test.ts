@@ -266,7 +266,7 @@ test('a name set in two sizes (words, then a larger value and unit) is set in on
 
 test('a figure\'s names print at one size: a name is moved off the ink and the others before any is made smaller', () => {
   const stage = { w: 818, h: 792 }, unit = 0.14, ink = { w: 160, h: 155, grid: new Uint8Array(160 * 155) };
-  const names = [0, 1, 2, 3].map((i) => ({ box: { x: 300 + i * 20, y: 300 + i * 6, w: 150, h: 17, f: 13.6 } }));
+  const names = [0, 1, 2, 3].map((i) => ({ box: { x: 300 + i * 20, y: 300 + i * 6, w: 150, h: 17, f: 13.6 }, anchor: { x: 290 + i * 20, y: 330 + i * 6 } }));
   const laid = placeNames(names, stage, unit, { ink });
   assert.equal(new Set(laid.map((x) => x.k)).size, 1, 'one size for every name');
   assert.ok(laid.every((x) => x.k > 1.3), 'about 8 pt (13.6 units at 0.14 mm a unit is 5.4 pt: grown by 1.48)');

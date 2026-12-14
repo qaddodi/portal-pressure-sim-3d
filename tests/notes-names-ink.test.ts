@@ -27,7 +27,7 @@ const laidBox = (b: NameBox, g: { k: number; dx: number; dy: number }): Rect =>
 test('a name grown on a vessel stroke slides to the nearest clear ground within reach; a clear name stays put', () => {
   // (a vertical vessel 24 units wide down the middle of the figure)
   const ink = inkOf((x) => x > 400 && x < 416), name = { x: 393, y: 300, w: 30, h: 17, f: 13.6 };
-  const [g] = placeNames([{ box: name }], PIC, UNIT, { ink });
+  const [g] = placeNames([{ box: name, anchor: { x: 408, y: 330 } }], PIC, UNIT, { ink });
   const at = laidBox(name, g!);
   assert.ok(g!.k > 1, 'it still grows toward 8 pt');
   assert.equal(inkCost(ink, sums(ink), at, PIC, 0), 0, 'its box covers no ink');
@@ -41,7 +41,7 @@ test('a name grown on a vessel stroke slides to the nearest clear ground within 
 test('two names never land on each other when they slide', () => {
   const ink = inkOf((x) => x > 400 && x < 424);
   const a = { x: 380, y: 300, w: 60, h: 17, f: 13.6 }, b = { x: 300, y: 300, w: 60, h: 17, f: 13.6 };
-  const g = placeNames([{ box: a }, { box: b }], PIC, UNIT, { ink });
+  const g = placeNames([{ box: a, anchor: { x: 410, y: 330 } }, { box: b, anchor: { x: 330, y: 330 } }], PIC, UNIT, { ink });
   const A = laidBox(a, g[0]!), B = laidBox(b, g[1]!);
   assert.ok(!(A.x < B.x + B.w && B.x < A.x + A.w && A.y < B.y + B.h && B.y < A.y + A.h), 'they clear');
 });
@@ -128,10 +128,10 @@ const el = (d: D, t: string, a: Record<string, string | number>, ...kids: E[]): 
   e.append(...kids);
   return e;
 };
-const nameG = (d: D, x: number, y: number, words: string, val?: number): E => {
+const nameG = (d: D, x: number, y: number, words: string, val?: number, anchor?: [number, number]): E => {
   const w = words.length * 8, kids = [el(d, 'text', { x, y: y + 8.5, 'font-size': 13.6 })];
   if (val != null) kids.push(el(d, 'text', { x: x + w + 5, y: y + 6, 'font-size': 22.9 }), el(d, 'text', { x: x + w + 45, y: y + 8.5, 'font-size': 12 }));
-  return el(d, 'g', { 'data-name': `${x} ${y} ${val != null ? w + 80 : w} ${val != null ? 28.6 : 17} 12` }, ...kids);
+  return el(d, 'g', { 'data-name': `${x} ${y} ${val != null ? w + 80 : w} ${val != null ? 28.6 : 17} 12`, ...(anchor ? { 'data-anchor': `${anchor[0]} ${anchor[1]}` } : {}) }, ...kids);
 };
 // (the stand-in has only what names-dom.ts reads and writes, as tests/notes-wrap.test.ts's has: it is handed over as an Element)
 const asEl = (e: E): Element => e as unknown as Element;
@@ -146,7 +146,8 @@ test('the SVG: a crowded left edge becomes a column (old leaders gone, elbow pat
     el(d, 'line', { x1: 30, y1: 400, x2: 88, y2: 405 }), dot(d, 30, 400),
     el(d, 'line', { x1: 35, y1: 430, x2: 88, y2: 445 }), dot(d, 35, 430),
     el(d, 'line', { x1: 500, y1: 200, x2: 419, y2: 208 }), dot(d, 500, 200),
-    nameG(d, 90, 362, 'Arteriole'), nameG(d, 90, 392, 'Hepatic lymph', 730), nameG(d, 90, 438, 'Bile ductule'), nameG(d, 385, 200, 'Vein'));
+    nameG(d, 90, 362, 'Arteriole', undefined, [40, 370.5]), nameG(d, 90, 392, 'Hepatic lymph', 730, [30, 400]), nameG(d, 90, 438, 'Bile ductule', undefined, [35, 430]),
+    nameG(d, 385, 200, 'Vein', undefined, [500, 200]));
   columnNames(asEl(svg));
   const vb = svg.getAttribute('viewBox')!.split(' ').map(Number);
   assert.ok(vb[0]! < 0 && Math.abs(vb[2]! + vb[0]! - 818) < 0.2 && vb[3] === 792, 'the view widens on the left, the picture where it was');

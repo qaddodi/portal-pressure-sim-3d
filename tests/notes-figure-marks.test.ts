@@ -49,7 +49,7 @@ const box = (g: E): { x: number; y: number; w: number; h: number } => {
 test('a name slid off the ink keeps its leader when the app drew the leader and its dot as paths (the catheter stack\'s): the leader runs from the dot to the name where it stands now', () => {
   // (the name stands on a vessel 250 to 500 wide, its leader a path to a dot on a point at its left)
   const ink = inkOf((x) => x > 250 && x < 500);
-  const g = el('g', { 'data-name': '300 100 110 17 13.6' }, text(300, 108, 'HV 8 mmHg'));
+  const g = el('g', { 'data-name': '300 100 110 17 13.6', 'data-anchor': '100 108' }, text(300, 108, 'HV 8 mmHg'));
   const svg = el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': ink }, el('image', { x: 0, y: 0, width: 818, height: 792 }), pathLead(300, 108, 100, 108), pathDot(100, 108), g);
   layNames(asEl(svg), 100);
   const at = box(g);
@@ -78,7 +78,7 @@ test('a name left off takes its path leader and its path dot with it: no dot is 
 
 test('a path that is no leader is never taken for one: a brace and a curve stay as they are, whichever name moves', () => {
   const ink = inkOf((x) => x > 250 && x < 500);
-  const g = el('g', { 'data-name': '300 100 110 17 13.6' }, text(300, 108, 'HV 8 mmHg'));
+  const g = el('g', { 'data-name': '300 100 110 17 13.6', 'data-anchor': '620 300' }, text(300, 108, 'HV 8 mmHg'));
   const brace = el('path', { d: 'M20 20H30V80H20M30 50H40', transform: 'translate(0 0) matrix(1 0 0 1 0 0)', fill: 'none', stroke: '#555', 'stroke-width': 1 });
   const arc = el('path', { d: 'M300 108C250 108 150 108 100 108', transform: 'translate(0 0) matrix(1 0 0 1 0 0)', fill: 'none', stroke: '#555', 'stroke-width': 1 });
   const svg = el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': ink }, el('image', { x: 0, y: 0, width: 818, height: 792 }), brace, arc, pathDot(100, 108), g);
