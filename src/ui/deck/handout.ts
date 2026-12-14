@@ -183,6 +183,8 @@ const paper = (S: string): string => `
   ${S} .fig.group .gp-grid { display: flex; flex-wrap: wrap; justify-content: center; margin-bottom: calc(var(--gap) * -1); }
   ${S} .fig.group .gp { position: relative; flex: none; width: var(--pw); aspect-ratio: var(--ar); margin: 0 calc(var(--gap) / 2) var(--gap); }
   ${S} .fig.group .gp svg { width: var(--full); height: var(--full); }
+  /* (set in a column, a group is two panels a row: a third of a column is too small for a name) */
+  ${S} .col .fig.group .gp { width: var(--pwc); }
   ${S} .gp-no { position: absolute; left: 1.6mm; top: .8mm; font: 600 9pt/1 Inter, system-ui, sans-serif; color: var(--ink); -webkit-text-stroke: .7mm var(--paper); paint-order: stroke fill; }
   ${S} .gp-legend { display: inline-flex; flex-wrap: wrap; column-gap: 3mm; row-gap: .6mm; }
   ${S} .gp-legend b, ${S} .gp-for { font-weight: 600; color: var(--ink); } ${S} .gp-for { margin-right: 1.4mm; }
@@ -613,10 +615,12 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
     ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? blockLens : null, key: same ? keyOf(blockLens) : null, names: namesOf(panels[0]!) }) : null;
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   const what = lg ? `<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}</span>` : '';
-  const cap = `<p class="fig-key gp-cap">${num}${what}<span class="gp-legend">${legend.map((l) => `<span><b>${esc(l.slice(0, 1))}</b>${esc(l.slice(1))}</span>`).join(' ')}</span></p>`;
-  const chars = (lg ? lg.title.length + lg.sentence.length + 2 : 0) + legend.join('  ').length;
-  const vars = `--pw:${pct(g.pw)};--gap:${pct(g.gap)};--full:${pct(1)};--ar:${a.toFixed(4)}`;
-  return `<figure class="fig group" data-n="${n}" data-aspect="${g.aspect.toFixed(4)}" data-cap-chars="${chars}" data-cap-keys="${keys.length}" style="${vars}">`
+  // (the legend of the panels on a line of its own, like a key row: the caption's first line is nowrap, its words share the line with the number only)
+  const row = `<p class="fig-key fig-scale gp-legend-row"><span class="gp-legend">${legend.map((l) => `<span><b>${esc(l.slice(0, 1))}</b>${esc(l.slice(1))}</span>`).join(' ')}</span></p>`;
+  const cap = `<p class="fig-key gp-cap">${num}${what}</p>${row}`;
+  const chars = lg ? lg.title.length + lg.sentence.length + 2 : 0;
+  const vars = `--pw:${pct(g.pw)};--pwc:${pct(0.5 - g.gap)};--gap:${pct(g.gap)};--full:${pct(1)};--ar:${a.toFixed(4)}`;
+  return `<figure class="fig group" data-n="${n}" data-aspect="${g.aspect.toFixed(4)}" data-cap-chars="${chars}" data-cap-keys="${keys.length + 1}" style="${vars}">`
     + `<div class="gp-grid" data-cols="${colsOf(n)}">${pics}</div>${cap}${keys.join('')}</figure>`;
 }
 

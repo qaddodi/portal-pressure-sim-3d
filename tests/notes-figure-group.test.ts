@@ -75,7 +75,7 @@ test('a group prints as one figure: lettered panels, one caption, each lens once
   // (two lenses: each key says which panels it colours)
   assert.equal((html.match(/class="gp-for"/g) ?? []).length, 2);
   assert.ok(html.includes('<b class="gp-for">a, b</b>') && html.includes('<b class="gp-for">c</b>'));
-  assert.ok(html.includes('data-cap-keys="2"'));
+  assert.ok(html.includes('data-cap-keys="3"'));
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]!);
   assert.equal(new Set(ids).size, ids.length, `ids are unique: ${ids.join(' ')}`);
   for (const m of html.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(m[1]!), `${m[1]} is defined`);
