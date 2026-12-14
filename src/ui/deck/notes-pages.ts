@@ -299,11 +299,15 @@ export interface SheetMarks {
   holes?: number;
   /** the sheet holds nothing of what it was laid from (pagination moves on by one unit so nothing loops) */
   none?: boolean;
+  /** figures and charts that go overleaf, a page from their block's words or heading on this sheet */
+  parted?: number;
 }
 /** The tallest blank a column may leave on a sheet that does not end the talk, mm: three lines of the background (owner, 13 Dec 2026 evening: "empty areas like lands of emptiness"). */
 export const HOLE_MM = 3 * BAND_MM;
+/** What a figure or chart printed a page from its section costs a sheet's version, as a share of a page left empty. */
+export const PARTED = 0.3;
 export const sheetScore = (m: SheetMarks): number =>
-  m.empty + 0.1 * m.shrunk + 0.03 * m.spilled + (m.stranded ? 0.15 : 0) + (m.lone ? 0.08 : 0) + (m.aimsOff ? 0.1 : 0) + 0.25 * (m.holes ?? 0);
+  m.empty + 0.1 * m.shrunk + 0.03 * m.spilled + (m.stranded ? 0.15 : 0) + (m.lone ? 0.08 : 0) + (m.aimsOff ? 0.1 : 0) + 0.25 * (m.holes ?? 0) + PARTED * (m.parted ?? 0);
 
 /** The sheets of the notes in the tab, laid one at a time. A sheet holds one or more regions of columns, one under the other: a story's plate closes the region above it (its columns balanced,
  *  so they end level, as a journal's do above a figure) and opens a new one under it. A unit goes into its section's fragment when the column's last fragment is that section's (so a block stays
@@ -796,7 +800,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (whether the sheet holds anything of `q`: a plate, or a unit in its columns. Not read from what is left: a chart that waited heads what is left, the same unit `q` began with,
     // and what is left can be as long as `q` was, so a sheet of two plates passed for empty and its blocks printed again on the next sheet, 13 Dec)
     const none = laidPlates === 0 && regionsOf(sheet).every((r) => colsIn(r).every((c) => !c.children.length));
-    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none };
+    // (a figure or chart that goes overleaf while its block's words or heading print here: it would print a page from its section, Landmark trials 3, instruments, 14 Dec)
+    const here = new Set(regionsOf(sheet).flatMap((r) => colsIn(r)).flatMap((c) => kidsOf(c)).map((f) => fromOf.get(f)).filter((x): x is HTMLElement => !!x));
+    const parted = rest.filter((u) => !u.story && !!u.from && floats(u) && here.has(u.from)).length;
+    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none, parted };
     return { rest, marks };
   };
 
