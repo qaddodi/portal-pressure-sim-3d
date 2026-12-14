@@ -4,6 +4,7 @@
 // FIGURE_MS, and its wait for the frame's app to start, HELLO_MS) is set in the served modules, never in the files, for a machine too busy to draw in the shipped time; the report says so.
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
 
 export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const BLANK = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>notes proof</title></head><body></body></html>';
@@ -14,6 +15,13 @@ export async function startServer({ port = 5213, figureMs = 0 } = {}) {
     name: 'notes-proof',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
+        // (the notes ask for their fonts beside the page that holds them: /__proof/fonts/x is the app's own public/fonts/x, so the proof sets the type the app prints, not the machine's stand-ins)
+        const font = /^\/__proof\/fonts\/([\w.-]+\.woff2)$/.exec(req.url?.split('?')[0] ?? '');
+        if (font) {
+          res.setHeader('content-type', 'font/woff2');
+          res.end(readFileSync(resolve(REPO, 'public/fonts', font[1])));
+          return;
+        }
         if (req.url?.split('?')[0] !== '/__proof/blank.html') return next();
         res.setHeader('content-type', 'text/html; charset=utf-8');
         res.end(BLANK);

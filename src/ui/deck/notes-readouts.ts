@@ -117,9 +117,9 @@ export const READOUT_CSS = `
 .full.paged .rd .st { display: contents; }
 .full.paged .rd .st > * { padding: 2.2mm 0 2.4mm; }
 .full.paged .rd .rule { grid-column: 1 / -1; display: block; height: 0; padding: 0; border-bottom: .5pt solid var(--rule); }
-.full.paged .rd .sl { padding-right: 4mm; font-size: 5.8pt; line-height: 1.2; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.full.paged .rd .sl { padding-right: 4mm; font-size: 6.4pt; line-height: 1.2; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
 .full.paged .rd .n { text-align: right; font-size: 14pt; line-height: 1; font-weight: 600; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.full.paged .rd .u { text-align: left; padding-left: 1.2mm; font-size: 8.6pt; line-height: 1; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.full.paged .rd .u { text-align: left; padding-left: 1.2mm; font-size: 9pt; line-height: 1; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
 .full.paged .rd .u.t { padding-left: 0; }
-.full.paged .rd .was { text-align: right; padding-left: 4mm; font-size: 7.4pt; line-height: 1.2; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.full.paged .rd .was { text-align: right; padding-left: 4mm; font-size: 7.6pt; line-height: 1.2; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 `;

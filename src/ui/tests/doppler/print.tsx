@@ -51,7 +51,8 @@ export function dopplerCaption(n: DopNote, mode: DopMode): string {
   const vessel = String((EDGES as Record<number, { label?: string }>)[(EI as Record<string, number>)[n.probe]!]?.label ?? '').trim();
   const of = vessel ? ` of the ${lcFirst(vessel)}` : '';
   const colour = mode === 'velocity' ? ' Flow toward the probe is orange-red and away from it blue.' : '';
-  return `${dopplerChartName(mode)}${of}: velocity (cm/s) against time.${colour}`;
+  const still = n.rec.ch.vel && n.rec.ch.vel.every((v) => Math.abs(v) < 0.5) ? ' No flow is recorded in this vessel, so the spectrum is empty.' : '';
+  return `${dopplerChartName(mode)}${of}: velocity (cm/s) against time.${colour}${still}`;
 }
 
 /** The model at rest on a recording and its frame, w px wide (gpu: the spectrum's pixels are the shader's, drawn under the shapes; otherwise the shapes lay them). */

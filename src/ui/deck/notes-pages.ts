@@ -352,7 +352,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     sheet.className = 'sheet';
     // (the running head, from page 2: "Lecture notes · the talk's title" at the left, the part of the talk the sheet opens in at the right, so a reader knows where they are;
     // page 1 opens with the title)
-    if (kept > 0 && o.head) sheet.append(line('sheet-head', 'div', o.label ? `${o.label} · ${o.head}` : o.head, partOf(first)));
+    // (a talk whose first part is named as the talk is would print its title twice across the head: the left then names the notes alone)
+    if (kept > 0 && o.head) {
+      const part = partOf(first), same = part.trim().toLowerCase() === o.head.trim().toLowerCase();
+      sheet.append(line('sheet-head', 'div', o.label ? (same ? o.label : `${o.label} · ${o.head}`) : o.head, part));
+    }
     if (band && kept === 0) { const b = doc.createElement('div'); b.className = 'band'; b.append(band); sheet.append(b); }
     // (the copyright line and the page number close every sheet, so they are on every printed page; the number is filled in once the sheets are counted)
     foot = line('sheet-foot', 'p', o.foot ?? CREDIT);
