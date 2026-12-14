@@ -2,6 +2,18 @@
 // a short title (what is drawn, and what the colour counts), then one sentence that says how the picture is drawn, what the colours are and which structures carry a name. Pure: every word
 // is the app's own (the view and lens of the block's slide, the lens key's words, the names the figure carries); nothing is a clinical claim.
 import type { KeyModel } from '../../../scene/labels/key.ts';
+import { LENS_TOKENS } from '../../../scene/lenses/tokens.copied.ts';
+import { LOBULE_PALETTES } from '../../../scene/lobule/tones.ts';
+import type { ArteryShown } from './group.ts';
+
+/** The artery a picture shows keeps its own red under every lens (scene/lenses/model.ts isArtery; the lobule's arteriole, lobule/ink.ts), so beside a colour SCALE its red could be read as the
+ *  scale's top. The owner's pick (14 Dec 2026, "Keep red, name it"): the key names it with a swatch of its own red, in the Light look the notes print in, and the legend's sentence ends saying so.
+ *  The colour is the one the scene draws it in: the body's and the Circuit's artery the lens tokens' `artery`, the lobule's arteriole the lobule's own tone. */
+export const ARTERY_NAME: Record<ArteryShown, string> = { artery: 'Hepatic artery', arteriole: 'Hepatic arteriole' };
+export function arteryKey(kind: ArteryShown): { colour: string; label: string } {
+  const colour = kind === 'artery' ? LENS_TOKENS.light.artery : (LOBULE_PALETTES.light.tones as Record<string, string>).artery!;
+  return { colour, label: `${ARTERY_NAME[kind]} (not on this scale)` };
+}
 
 /** What each view draws, as the title names it, and as the sentence says it. */
 const VIEW: Record<string, { title: string; seen: string }> = {
@@ -83,6 +95,9 @@ export interface LegendIn {
   names: readonly string[];
   /** the kind of the slide's instrument, when the picture is of what the instrument does (the FibroScan's probe on the right lobe) */
   tool?: string | null;
+  /** the artery the picture shows beside a scale key that names it (svg root `data-artery`, group.ts readArtery; handout.ts passes it only for a scale key): the sentence ends saying
+   *  it keeps its own red */
+  artery?: ArteryShown | null;
 }
 export interface Legend { title: string; sentence: string }
 
@@ -113,6 +128,7 @@ export function legendOf(i: LegendIn): Legend {
   }
   // (an abbreviation the figure's names carry is said in full once)
   const gloss = i.names.filter((n) => GLOSS[n]).map((n) => `${n} is the ${GLOSS[n]}`);
-  const sentence = [v.seen, colour, gloss.length ? list(gloss) : ''].filter(Boolean).join('; ');
+  const own = i.artery && (!k || k.scale) ? `the ${ARTERY_NAME[i.artery].toLowerCase()} keeps its own red` : '';
+  const sentence = [v.seen, colour, gloss.length ? list(gloss) : '', own].filter(Boolean).join('; ');
   return { title, sentence: `${sentence}.` };
 }

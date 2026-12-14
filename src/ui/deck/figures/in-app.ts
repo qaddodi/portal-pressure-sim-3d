@@ -13,6 +13,7 @@ import { useSettings } from '../../../state/settings.ts';
 import { useBlood } from '../../../scene/blood/options.ts';
 import { sceneApi } from '../../../scene/api.ts';
 import { figureShot } from '../../../scene/figure-shot.ts';
+import { arteryInRoom } from '../../../scene/artery-shot.ts';
 import { readLayers } from '../../capture/capture-dom.ts';
 import { readStyle } from '../../layout-snap.ts';
 import type { Item } from '../../shell/figure-image.ts';
@@ -21,7 +22,7 @@ import { LOOKS, type LookChoice } from '../../../looks/looks.ts';
 import { MICRO_RATIO, MICRO_QUALITY, isMicroscope, type FigureAsk } from './blocks.ts';
 import { notesCamera } from '../camera-ask.ts';
 import { notesNames } from '../../../scene/labels/notes-names.ts';
-import { tagPanel } from './group.ts';
+import { tagArtery, tagPanel } from './group.ts';
 import { labelForm, labelOf, sliderOf, type Setting } from './slider-stops.ts';
 import { settingHere } from './slider-step.ts';
 import { stampStep } from './proc-steps.ts';
@@ -155,6 +156,8 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
   const shot = figureShot.take(ratio, { keepSize: true, restore: false });
   if (!shot) return { why: 'the figure could not be drawn' };
   const room = roomOf(shot.css, useUi.getState().boxes.free), k = shot.canvas.width / shot.css.w;
+  // (the artery the scene drew in the room, read as the picture was drawn: a printed scale key names it, handout.ts figKeyHTML)
+  const artery = arteryInRoom(sceneApi.arteryCourses(), { x: room.x - shot.css.x, y: room.y - shot.css.y, w: room.w, h: room.h });
   const out = Object.assign(document.createElement('canvas'), { width: Math.round(room.w * k), height: Math.round(room.h * k) });
   try {
     const g = out.getContext('2d');
@@ -185,7 +188,8 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
     const { island: _cut, soft: _soft, field: _field, ...kept } = wrap ?? { island: undefined, soft: undefined };
     const named = words ? `${label}: ${words}` : label;
     const wrapped = wrap ? { wrap: kept as Omit<Wrap, 'island' | 'soft' | 'field'> } : {};
-    return { svg: figureSvg({ stage: room, picture, items, label: named, ...wrapped, faults, ...(ink ? { ink } : {}), ...(setting ? { setting } : {}) }) };
+    const svg = figureSvg({ stage: room, picture, items, label: named, ...wrapped, faults, ...(ink ? { ink } : {}), ...(setting ? { setting } : {}) });
+    return { svg: tagArtery(svg, artery) };
   } finally { free(out); free(shot.canvas); }
 }
 

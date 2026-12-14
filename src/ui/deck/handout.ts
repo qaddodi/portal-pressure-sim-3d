@@ -34,7 +34,7 @@ import { trialsTableHTML, trialsCSS } from './notes-trials.ts';
 import { summaryTableHTML, summaryTableCSS } from './notes-table.ts';
 import { panelReadings } from './figures/panel-readings.ts';
 import { takeStepMonitors } from './figures/proc-steps.ts';
-import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter, panelsOf, readPanel, svgAspect } from './figures/group.ts';
+import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter, panelsOf, readArtery, readPanel, svgAspect, type ArteryShown } from './figures/group.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { GAP, MARGINS, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
 import { BODY_LINE_PT, CHART_SHARE, DC_BOX_PT, DC_PT, PLATE_GAP_MM } from './notes-wrap.ts';
@@ -48,7 +48,7 @@ import { noteOfSvg } from './figures/pair-alike.ts';
 import { withInstruments } from './figures/instrument-merge.ts';
 import { withoutBlankFigures, withoutFlatReadings } from './figures/fit.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
-import { SWATCH_WORDS, legendOf, namesOf } from './figures/legend.ts';
+import { SWATCH_WORDS, arteryKey, legendOf, namesOf } from './figures/legend.ts';
 import type { LensId } from '../../scene/lenses/model.ts';
 
 /** The page's side padding on screen, in px, and the room a scaled sheet keeps from the screen's edge besides it (sheetFit). */
@@ -677,15 +677,18 @@ const ILLUSTRATIVE = 'Patient values and figures are illustrative.';
 
 /** A figure's lens key, under its legend: the lens's own colours (scene/labels/key.ts keyModel, the Light look the figure is drawn in) with their end numbers, small. What the colours count is
  *  said in the legend above it (figures/legend.ts), so colour always comes with words on paper. */
-export function figKeyHTML(lens: string | null | undefined): string {
+export function figKeyHTML(lens: string | null | undefined, artery: ArteryShown | null = null): string {
   const k = keyOf(lens);
   if (!k) return '';
   if (k.scale) {
+    // (the artery the picture shows keeps its own red beside the scale: named with a swatch of it, legend.ts arteryKey; owner, 14 Dec 2026, "Keep red, name it")
+    const a = artery ? arteryKey(artery) : null;
+    const own = a ? ` <span><span class="fk-dot" style="background: ${esc(a.colour)}"></span>${esc(a.label)}</span>` : '';
     // (the unit stands once, after the top end: "30 mmHg"; a lens that counts against normal says so in its legend)
     const unit = k.unit && k.lens !== 'velocity' ? ` ${esc(k.unit)}` : '';
     const ends = (t: string, u = ''): string => `<span class="n">${esc(t)}${u}</span>`;
     const bar = `<span class="fk-scale">${ends(k.scale.lo)}<span class="fk-bar" style="background: ${esc(k.scale.gradient)}"></span>${ends(k.scale.hi, unit)}</span>`;
-    return `<p class="fig-key fig-scale"><span class="fk-legend">${bar}</span></p>`;
+    return `<p class="fig-key fig-scale"><span class="fk-legend">${bar}${own}</span></p>`;
   }
   const dots = (k.swatches ?? []).map((w) => `<span><span class="fk-dot" style="background: ${esc(w.colour)}"></span>${esc(SWATCH_WORDS[w.label] ?? w.label)}</span>`).join(' ');
   return dots ? `<p class="fig-key fig-scale"><span class="fk-legend">${dots}</span></p>` : '';
@@ -720,8 +723,13 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   const ma = mons ? Math.min(...mons.filter(Boolean).map((m) => svgAspect(m) || 0)) : 0;
   const a = mons && ma > 0 ? 1 / (1 / fa + 0.03 + 1 / ma) : fa, g = gridOf(n, a);
   const lenses = lensesOf(tags.slice(0, n).map((t) => t.lens ?? blockLens)), legend = panelLegend(withReadings(tags.slice(0, n).map((t) => t.label), says));
+  // (the artery a panel of the lens shows: the lens's key names it once for all its panels)
+  const arteryOf = (lens: string): ArteryShown | null => {
+    const shown = panels.slice(0, n).map((p, i) => ((tags[i]!.lens ?? blockLens) === lens ? readArtery(p) : null)).filter((x): x is ArteryShown => !!x);
+    return shown.includes('artery') ? 'artery' : shown[0] ?? null;
+  };
   const keys = lenses.map((l) => {
-    const k = figKeyHTML(l.lens);
+    const k = figKeyHTML(l.lens, arteryOf(l.lens));
     // (panels of different lenses: each key says which panels it colours, and what it counts, since the one legend sentence cannot say both)
     const name = keyOf(l.lens)?.name ?? '';
     const head = `<p class="fig-key fig-scale"><b class="gp-for">${l.letters.join(', ')}</b><span class="fk-name">${esc(name)}</span>`;
@@ -731,9 +739,11 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   const stacked = mons && ma > 0 ? mons : null;
   const cell = (svg: string, i: number): string => `<div class="fig-pic gp${stacked ? ' mon' : ''}">${uniquePanel(svg, i)}${stacked ? stacked[i] : ''}<b class="gp-no">${panelLetter(i)}</b></div>`;
   const pics = panels.slice(0, n).map(cell).join('');
+  // (the caption says the artery keeps its own red where a scale key under it names the artery: one lens's, or any of the panels' lenses')
+  const scaledArtery = lenses.map((l) => (keyOf(l.lens)?.scale ? arteryOf(l.lens) : null)).find(Boolean) ?? null;
   const same = lenses.length < 2, lg = last
     ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? blockLens : null, key: same ? keyOf(blockLens) : null, names: namesOf(panels[0]!),
-        tool: last.tool?.kind ?? null }) : null;
+        tool: last.tool?.kind ?? null, artery: scaledArtery }) : null;
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a procedure's steps carry their monitor under each panel: the caption says so once)
   const all = ' Under each panel, the pressure recording at that step.';
@@ -765,11 +775,13 @@ function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefin
   // (a block with several figures prints them as one group: timeline moments, a slider's steps, a control's states)
   const panels = panelsOf(figures, b.parts[0]!.id);
   if (panels.length >= 2) return groupHTML(panels, no, last, monitors, says);
-  const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null });
+  // (the artery is named where a scale key stands under the figure, legend.ts arteryKey)
+  const artery = keyOf(lens)?.scale ? readArtery(svg) : null;
+  const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null, artery });
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a timeline whose day 0 looked like its days done printed once: its legend says so, figures/pair-alike.ts)
   const note = noteOfSvg(svg), said = note ? ` ${esc(note)}` : '';
-  const cap = `<p class="fig-key">${num}<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${said}</span></p>${figKeyHTML(lens)}`;
+  const cap = `<p class="fig-key">${num}<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${said}</span></p>${figKeyHTML(lens, artery)}`;
   return `<figure class="fig"><div class="fig-pic">${again ? svg.replace(/^<svg /, '<svg data-again="" ') : svg}</div>${cap}</figure>`;
 }
 
