@@ -158,8 +158,8 @@ const paper = (S: string): string => `
   ${S} .screen .eq { font-size: 10.4pt; } ${S} .screen p + p { margin-top: 1.6mm; }
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last, ${S} .pic .pic-one + :is(.pic-one, .pic-last) { margin-top: 1.6mm; }
   ${S} .pic { margin-top: 4mm; }
-  /* a chart has no square corner on paper: its ground is rounded, as a figure's edge is faded */
-  ${S} .pic svg { border-radius: 2.6mm; }
+  /* a chart has no square corner on paper: the card's own ground is drawn rounded (its rounded rect, its clip) and a chart with none (an algorithm's tree, a staircase of stages) has no box at all, so the
+     picture itself is never rounded: a corner radius on the box cut the Baveno stages' fourth bar short at its right end (Circulation, 14 Dec) */
   /* a caption as a journal sets one: "Fig. N" in the accent, the plain caption, and the key at the right, its colour bar rounded with its two ends (a source key as short rounded strokes) */
   ${S} :is(.fig-key, .pic-cap) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 2mm; row-gap: .6mm; margin: 2mm 0 0; font-size: 7.4pt; line-height: 10pt; color: var(--ink-2); }
   ${S} :is(.fig-key, .pic-cap) .fk-no { margin: 0; font-weight: 600; color: var(--accent); letter-spacing: .01em; }
