@@ -13,7 +13,9 @@ export type Item =
   | ({ k: 'box'; x: number; y: number; w: number; h: number; r: number; fill: Paint | null; bw: number; bc: string } & Common)
   | ({ k: 'path'; d: string; m: [number, number, number, number, number, number]; fill: string | null; stroke: string | null; sw: number; join: string; cap: string } & Common)
   | ({ k: 'line'; x1: number; y1: number; x2: number; y2: number; w: number; color: string } & Common)
-  | ({ k: 'text'; text: string; x: number; y: number; w: number; font: string; fill: string; halo: string; haloW: number; spacing: number; rot: number } & Common);
+  | ({ k: 'text'; text: string; x: number; y: number; w: number; font: string; fill: string; halo: string; haloW: number; spacing: number; rot: number;
+    /** the figure label it belongs to, where the printed notes asked for it (capture-dom.ts visit): the point the label names and its reading rounded once from the raw value */
+    lab?: { x: number; y: number; whole?: string } } & Common);
 
 /** Below this opacity a label is on its way in or out and is left out (the picture shows what is settled). */
 export const MIN_ALPHA = 0.5;

@@ -303,11 +303,11 @@ test('a crowded figure sets all its names one step smaller until they stand clea
 test('a name no ground near it holds goes to clear ground anywhere when the figure has no column for it (a panel of a group)', () => {
   const pic = { w: 800, h: 800 }, grid = new Uint8Array(100 * 100).fill(1);
   for (let y = 0; y < 100; y++) for (let x = 60; x < 100; x++) grid[y * 100 + x] = 0;
-  const ink = { w: 100, h: 100, grid }, names = [{ box: { x: 100, y: 400, w: 90, h: 17, f: 13.6 } }];
+  const ink = { w: 100, h: 100, grid }, names = [{ box: { x: 100, y: 400, w: 90, h: 17, f: 13.6 }, anchor: { x: 120, y: 430 } }];
   const near = placeNames(names, pic, 100 / pic.w, { ink })[0]!, far = placeNames(names, pic, 100 / pic.w, { ink, anywhere: true })[0]!;
   assert.ok((near.cost ?? 0) > 0, 'near the name there is only ink');
   assert.equal(far.cost, 0, 'anywhere finds the clear strip');
-  assert.ok(far.from, 'and the name keeps a leader back to where it stood');
+  assert.deepEqual(far.from, { x: 120, y: 430 }, 'and the name keeps a leader to the point its label names');
 });
 
 test('a name the app set on two lines (words, value, "+17.0 vs healthy" under) is not stacked again: its delta stays under its value', () => {
@@ -317,12 +317,12 @@ test('a name the app set on two lines (words, value, "+17.0 vs healthy" under) i
   assert.ok(stackOf({ ...box, h: 22 }, [{ x: 100, y: 110, size: 13.6 }, { x: 190, y: 110, size: 20.8 }]), 'a one-line name still stacks');
 });
 
-test('a leaderless name that stands well away from where it was keeps a leader back to it; one that only slid a little does not', () => {
+test('a leaderless name that stands well away from where it was keeps a leader to its anchor; one that only slid a little does not', () => {
   const pic = { w: 800, h: 800 }, grid = new Uint8Array(100 * 100).fill(1);
   for (let y = 0; y < 100; y++) for (let x = 60; x < 100; x++) grid[y * 100 + x] = 0;
   const ink = { w: 100, h: 100, grid };
-  const far = placeNames([{ box: { x: 100, y: 400, w: 90, h: 17, f: 13.6 } }], pic, 100 / pic.w, { ink, anywhere: true })[0]!;
-  assert.ok(far.from);
+  const far = placeNames([{ box: { x: 100, y: 400, w: 90, h: 17, f: 13.6 }, anchor: { x: 95, y: 410 } }], pic, 100 / pic.w, { ink, anywhere: true })[0]!;
+  assert.deepEqual(far.from, { x: 95, y: 410 });
   const still = placeNames([{ box: { x: 500, y: 400, w: 90, h: 17, f: 13.6 } }], pic, 100 / pic.w, { ink })[0]!;
   assert.equal(still.from, undefined);
 });

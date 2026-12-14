@@ -54,7 +54,8 @@ test('a long name with no clear one-line spot is set in two lines (words, then v
   assert.ok(two && two.box.w < box.w && two.box.h > box.h, 'two lines: narrower and taller');
   assert.deepEqual(stackedAt(two, texts[1]!), { x: 300, y: 397 + two.l1 }, 'the value starts line 2 at the name\'s left');
   assert.deepEqual(stackedAt(two, texts[0]!), { x: 300, y: box.y + two.l1 / 2 }, 'the words stay on line 1');
-  const [g] = placeNames([{ box, two }], PIC, 0.3, { ink });
+  // (its label names a point beside it, so it may go as far as clear ground is, a leader back there)
+  const [g] = placeNames([{ box, two, anchor: { x: 290, y: 400 } }], PIC, 0.3, { ink });
   assert.equal(g!.two, true, 'set in two lines');
   assert.equal(inkCost(ink, sums(ink), laidBox(two.box, g!), PIC, 0), 0, 'clear of every vessel');
   // (a name with no larger value has nothing for line 2)
@@ -199,13 +200,17 @@ test('a pale vessel on an organ is ink; the organ shading and its fade to paper 
   }
 });
 
-test('a name with no clear ground within reach goes further, up to FAR_REACH times, and keeps a leader to where it stood; one that finds ground near stays leaderless', () => {
+test('a name with no clear ground within reach goes further, up to FAR_REACH times, and keeps a leader to the point its label names; one with no such point stays near; one that finds ground near stays leaderless', () => {
   // (a vein 200 units wide down the middle, as Fig. 5's IVC and atrium run under the names beside them: clear ground lies only beyond it)
-  const ink = inkOf((x) => x > 300 && x < 500), name = { x: 380, y: 300, w: 30, h: 17, f: 13.6 };
-  const [g] = placeNames([{ box: name }], PIC, UNIT, { ink });
+  const ink = inkOf((x) => x > 300 && x < 500), name = { x: 380, y: 300, w: 30, h: 17, f: 13.6 }, anchor = { x: 400, y: 330 };
+  const [g] = placeNames([{ box: name, anchor }], PIC, UNIT, { ink });
   const r = laidBox(name, g!);
   assert.ok(r.x + r.w <= 300 || r.x >= 500, `clear of the vein (${r.x.toFixed(0)} to ${(r.x + r.w).toFixed(0)})`);
-  assert.deepEqual(g!.from, { x: 395, y: 308.5 }, 'a leader back to where it stood');
+  assert.deepEqual(g!.from, anchor, 'a leader to its anchor, never to the empty place it stood (design lead, 14 Dec 2026)');
+  // (with no anchor and no leader of its own it has nothing to point at: it stays within reach, with no leader)
+  const [lone] = placeNames([{ box: name }], PIC, UNIT, { ink }), lr = laidBox(name, lone!);
+  assert.equal(lone!.from, undefined, 'no leader to nowhere');
+  assert.ok(Math.hypot(lr.x + lr.w / 2 - 395, lr.y + lr.h / 2 - 308.5) <= REACH * PIC.w * 1.5, 'it stays near where the app set it');
   const near = { x: 302, y: 300, w: 30, h: 17, f: 13.6 }, [h] = placeNames([{ box: near }], PIC, UNIT, { ink: inkOf((x) => x > 300 && x < 330) });
   assert.equal(h!.from, undefined, 'a short slide keeps no leader');
 });

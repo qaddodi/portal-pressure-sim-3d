@@ -144,7 +144,9 @@ export function wordRuns(items: readonly Item[]): Item[] {
       const size = sizeOf(it), gap = it.x - (prev.x + prev.w), ls = Math.max(0, it.spacing);
       if (Math.abs(prev.y - it.y) < 0.2 * size && gap > -0.35 * size && gap < RUN_EM * size + 2 * ls) {
         const glue = gap < GLUE_EM * size + ls;
-        out[out.length - 1] = { ...prev, text: `${prev.text.trimEnd()}${glue ? '' : ' '}${it.text.trimStart()}`, w: Math.max(prev.w, it.x + it.w - prev.x) };
+        // (the run keeps the label's reading whole from whichever of its texts is the number: capture-dom.ts lab)
+        const lab = prev.lab?.whole ? prev.lab : it.lab ?? prev.lab;
+        out[out.length - 1] = { ...prev, text: `${prev.text.trimEnd()}${glue ? '' : ' '}${it.text.trimStart()}`, w: Math.max(prev.w, it.x + it.w - prev.x), ...(lab ? { lab } : {}) };
         continue;
       }
     }
@@ -168,6 +170,8 @@ export function gluedTexts(name: readonly Item[]): Set<number> {
 
 /** A unit of a quantity other than pressure: a name that says one keeps its decimals (an ascites of 6.1 L, a flow of 0.7 L/min, a stiffness of 12.5 kPa). */
 const OTHER_UNIT = /(?:\b(?:L\/min|mL\/min|mL\/day|mL|L|cm\/s|kPa|mm|g\/dL|mg\/dL|days?|weeks?|months?|years?)\b|%|O\u2082)/;
+/** The names of a pressure or a gradient: a name that says one reads mmHg though it prints no unit (the catheter's brackets, "HVPG 10.8"). */
+const PRESSURE_NAME = /\b(?:HVPG|PPG|PSG|WHVP|FHVP|EUS-PPG|gradient)\b/;
 /** Whether a figure's names read pressures: one of its names says mmHg and none says the unit of another quantity (the Pressure lens prints the unit only on a slide's named or selected
  *  station, scene/labels/unit-rule.ts, so "Portal vein 18.2" beside "Splenic vein 11 mmHg" is a pressure too). */
 export function readsPressure(items: readonly Item[]): boolean {
@@ -183,11 +187,15 @@ export function readsPressure(items: readonly Item[]): boolean {
  */
 export function stationsWhole(name: readonly Item[], pressure = false): Item[] {
   const said = name.map((i) => (isText(i) ? i.text : '')).join(' ');
-  if (OTHER_UNIT.test(said) || !(pressure || /\bmmHg\b/.test(said))) return [...name];
+  // (a label whose reading the app rounded once from its raw value (scene/labels controller.ts Draw.whole) prints that, whatever the figure says beside it)
+  const rule = !OTHER_UNIT.test(said) && (pressure || /\bmmHg\b/.test(said) || PRESSURE_NAME.test(said));
+  if (!rule && !name.some((i) => isText(i) && i.lab?.whole)) return [...name];
   const out = name.map((i) => ({ ...i }));
   for (const i of out) {
-    if (!isText(i) || !/\d\.\d/.test(i.text)) continue;
-    const was = i.text, now = paperWhole(was), lost = i.w * (1 - [...now].length / [...was].length);
+    if (!isText(i)) continue;
+    const whole = i.lab?.whole;
+    if (!(whole ? /\d/.test(i.text) : rule && /\d\.\d/.test(i.text))) continue;
+    const was = i.text, now = whole ? was.replace(/[+\u2212-]?\d+(?:\.\d+)?/, whole) : paperWhole(was), lost = i.w * (1 - [...now].length / [...was].length);
     i.text = now;
     // (a turned text keeps its middle, which it turns about: itemSvg)
     if (i.rot) { i.x += lost / 2; i.w -= lost; continue; }
@@ -246,6 +254,13 @@ export function lostDots(items: readonly Item[]): Item[] {
   return items.filter((i) => !dot(i) || held(i));
 }
 
+/** A name's anchor, the point its label names (capture-dom.ts `lab`), as `data-anchor` in the figure's units: every leader the notes draw for it ends there (names-dom.ts). None where no
+ *  text of it carries one (an organ's caption, a card's words). */
+export function anchorAttr(name: readonly Item[], at: { x: number; y: number }): string {
+  const p = name.find((i): i is TextItem => isText(i) && !!i.lab && Number.isFinite(i.lab.x) && Number.isFinite(i.lab.y))?.lab;
+  return p ? ` data-anchor="${n(p.x - at.x)} ${n(p.y - at.y)}"` : '';
+}
+
 /** The figure as one SVG of the stage's size: the picture under, the settled names on the stage over it (figure-image.ts figureItems: faded and off-stage ones are left out). */
 export function figureSvg(f: FigureIn): string {
   const defs: string[] = [];
@@ -258,7 +273,7 @@ export function figureSvg(f: FigureIn): string {
   // (lines, paths and lone grounds first, in order, so a leader runs under its name; then each name whole, as a group that the notes can grow on paper)
   // (a turned text, in no name, prints its pressure whole as a name does: a catheter's brace reading)
   const body = items.map((i, k) => (named.has(k) ? '' : itemSvg(isText(i) && i.rot ? stationsWhole([i], pressure)[0]! : i, f.stage, defs))).join('')
-    + groups.map((g) => `<g data-name="${[g.box.x, g.box.y, g.box.w, g.box.h, g.box.f].map(n).join(' ')}">${nameSvg(g.of)}</g>`).join('');
+    + groups.map((g) => `<g data-name="${[g.box.x, g.box.y, g.box.w, g.box.h, g.box.f].map(n).join(' ')}"${anchorAttr(g.of.map((k) => items[k]!), f.stage)}>${nameSvg(g.of)}</g>`).join('');
   const w = n(f.stage.w), h = n(f.stage.h);
   // (the wrap design: only the picture is masked, so the names over it stay real text; a mask laid on the whole figure would make a PDF of its names a picture)
   const wid = f.wrap ? `fm-${f.wrap.id.replace(/[^\w-]/g, '')}` : '';

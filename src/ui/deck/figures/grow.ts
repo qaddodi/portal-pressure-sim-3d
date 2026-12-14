@@ -129,7 +129,8 @@ const meets = (a: Rect, b: Rect, pad: number): boolean => a.x < b.x + b.w + pad 
  * the cost is not nought, plus 0.004 a reference unit of the way moved; the lowest wins. `room(x, y)` puts a spot back inside where a name may stand. A box already clear stays where it is.
  */
 export function slideOff(b: Rect, o: { ink: Ink; sums: Float64Array; pic: { w: number; h: number }; others: readonly Rect[]; room: (x: number, y: number) => { x: number; y: number };
-  /** a figure with no column to send its names to (a panel of a group): clear ground anywhere in the picture, with a leader back */ anywhere?: boolean }):
+  /** a figure with no column to send its names to (a panel of a group): clear ground anywhere in the picture, with a leader back */ anywhere?: boolean;
+  /** within REACH only: a name with nothing to point a leader at (placeNames) */ near?: boolean }):
   { x: number; y: number; cost: number; far: boolean } {
   const s = o.pic.w, air = INK_AIR * s, pad = NAME_AIR * s;
   const cost = (x: number, y: number): number => {
@@ -153,18 +154,20 @@ export function slideOff(b: Rect, o: { ink: Ink; sums: Float64Array; pic: { w: n
   search(REACH * s, STEP_X * s, STEP_Y * s);
   // (no clear ground within reach, as on a figure where a wide vein runs under every name beside it: the search goes FAR_REACH times as far, and a name that stands beyond REACH
   // keeps a leader to where it was (names-dom.ts layNames), as a journal's figure labels a crowded part from clear paper)
-  if (best.cost > 0) search(FAR_REACH * REACH * s, 2 * STEP_X * s, 2 * STEP_Y * s);
-  if (best.cost > 0 && o.anywhere) search(Math.max(o.pic.w, o.pic.h), 3 * STEP_X * s, 3 * STEP_Y * s);
+  if (best.cost > 0 && !o.near) search(FAR_REACH * REACH * s, 2 * STEP_X * s, 2 * STEP_Y * s);
+  if (best.cost > 0 && o.anywhere && !o.near) search(Math.max(o.pic.w, o.pic.h), 3 * STEP_X * s, 3 * STEP_Y * s);
   const far = Math.max(Math.abs(best.x - b.x), Math.abs(best.y - b.y)) > REACH * s + 1e-9;
   return { x: best.x, y: best.y, cost: best.cost, far };
 }
 
 /** A name as the notes lay it: its box, and the same name set in two lines when it has a value to put on the second (stackOf), or null. */
-export interface NameIn { box: NameBox; two?: Stack | null }
+export interface NameIn { box: NameBox; two?: Stack | null;
+  /** the point the name's label names (its vessel's: figures/svg.ts anchorAttr): a name that moves away from it is joined to it by a leader that ends there */ anchor?: Pt | null;
+  /** the name already hangs on a leader the app drew (linkLeaders): its leader follows it, so it may go as far as it must */ led?: boolean }
 /** How a name is laid: grown and moved as Grow says about the middle of its box, or of its two-line box when `two`. */
 export interface Laid extends Grow {
   two: boolean;
-  /** where the name stood (the middle of its box as the screen set it) when it went beyond REACH to find clear ground: it keeps a leader to there */
+  /** the point the name's label names (its anchor) when the name went beyond REACH, or a few lines, to find clear ground: a leader joins it to there */
   from?: { x: number; y: number };
   /** how much ink the name still covers where it stands (slideOff's cost): 0 is clear ground */
   cost?: number;
@@ -211,11 +214,21 @@ export function placeNames(names: readonly NameIn[], pic: { w: number; h: number
         at = slideOff(t, { ...base, others, room: room(t.w, t.h) });
       }
     }
-    const r = grown(box, k);
-    cur[i] = { x: at.x, y: at.y, w: r.w, h: r.h };
-    // (a name that stands off its place, far or a few lines away, keeps a leader back to where it stood: a label floating away from its structure says nothing)
+    let r = grown(box, k);
+    // (a name that stands off its place, far or a few lines away, is joined by a leader to the point its label names (its anchor): a label floating away from its structure says nothing,
+    // and a leader back to where the name stood ended in empty tissue (design lead, 14 Dec 2026: "a leader always joins its name to its anchor"). A name with no anchor and no leader of its
+    // own has nothing to point at: it stays where the app set it, grown, and the names round it give way or the least of them is left off (names-dom.ts unfit))
     const gone = Math.hypot(at.x + r.w / 2 - (n.box.x + n.box.w / 2), at.y + r.h / 2 - (n.box.y + n.box.h / 2)) > STRAY_LINES * r.h;
-    const from = at.far || gone ? { from: { x: n.box.x + n.box.w / 2, y: n.box.y + n.box.h / 2 } } : {};
+    let from: { from?: Pt } = {};
+    if ((at.far || gone) && !n.led) {
+      if (n.anchor) from = { from: { ...n.anchor } };
+      else {
+        // (within reach only, where it still reads as its part's: no leader)
+        if (two) { box = n.box; two = false; r = grown(box, k); }
+        at = slideOff(one, { ...base, others, room: room(one.w, one.h), near: true });
+      }
+    }
+    cur[i] = { x: at.x, y: at.y, w: r.w, h: r.h };
     out[i] = { k, dx: Math.round((at.x - r.x) * 10) / 10, dy: Math.round((at.y - r.y) * 10) / 10, two, cost: at.cost, ...from };
   });
   // (names that still meet after every one has slid are made smaller, a little at a time, down to SHRINK_FLOOR of their size: a name is moved before it is shrunk, so a figure's names stay one size)
@@ -376,16 +389,40 @@ export interface Pt { x: number; y: number }
 export interface Link { name: number; dot: Pt; lead: number; at: 0 | 1 }
 
 /** The links between dots, leaders (each its two ends) and names: a leader with one end on a dot belongs to the name its other end reaches. */
-export function linkLeaders(names: readonly NameBox[], dots: readonly Pt[], leads: readonly (readonly [Pt, Pt])[], picW: number): Link[] {
-  const s = picW / REF_W, out = new Map<number, Link>();
+export function linkLeaders(names: readonly NameBox[], dots: readonly Pt[], leads: readonly (readonly [Pt, Pt])[], picW: number, anchors: readonly (Pt | null | undefined)[] = []): Link[] {
+  const s = picW / REF_W, out = new Map<number, Link>(), used = new Set<number>();
   const d2 = (p: Pt, b: NameBox): number => Math.max(b.x - p.x, 0, p.x - b.x - b.w) ** 2 + Math.max(b.y - p.y, 0, p.y - b.y - b.h) ** 2;
+  const nearest = (p: Pt): number => { let best = 0; names.forEach((b, i) => { if (d2(p, b) < d2(p, names[best]!)) best = i; }); return best; };
+  if (!names.length) return [];
+  // (first by the point each label names (its anchor, read off the app's label: figures/svg.ts anchorAttr): a leader with an end there is that name's, whoever stands nearer its other end)
   leads.forEach((l, li) => {
     for (const at of [0, 1] as const) {
+      const i = anchors.findIndex((a) => !!a && Math.hypot(a.x - l[at].x, a.y - l[at].y) < LINK_DOT * s);
+      if (i < 0 || out.has(i) || used.has(li)) continue;
+      out.set(i, { name: i, dot: { ...anchors[i]! }, lead: li, at });
+      used.add(li);
+    }
+  });
+  // (then a leader with one end on a dot belongs to the name its other end reaches)
+  leads.forEach((l, li) => {
+    if (used.has(li)) return;
+    for (const at of [0, 1] as const) {
       const end = l[at], other = l[1 - at]!, dot = dots.find((p) => Math.hypot(p.x - end.x, p.y - end.y) < LINK_DOT * s);
-      if (!dot || !names.length) continue;
-      let best = 0;
-      names.forEach((b, i) => { if (d2(other, b) < d2(other, names[best]!)) best = i; });
-      if (d2(other, names[best]!) < (LINK_NAME * s) ** 2) out.set(best, { name: best, dot, lead: li, at });
+      if (!dot) continue;
+      const best = nearest(other);
+      if (!out.has(best) && d2(other, names[best]!) < (LINK_NAME * s) ** 2) { out.set(best, { name: best, dot, lead: li, at }); used.add(li); }
+    }
+  });
+  // (and a leader the app drew with no dot (a name beside its vessel, a dot faded out) belongs to the name one end reaches when its other end reaches none: that end is where it points.
+  // Unlinked, the name moved and left its leader pointing at nothing, in nearly every talk, design lead 14 Dec 2026)
+  leads.forEach((l, li) => {
+    if (used.has(li)) return;
+    for (const at of [0, 1] as const) {
+      const end = l[at], other = l[1 - at]!, best = nearest(other);
+      if (out.has(best) || d2(other, names[best]!) >= (LINK_NAME * s) ** 2 || d2(end, names[nearest(end)]!) < (LINK_NAME * s) ** 2) continue;
+      out.set(best, { name: best, dot: { ...end }, lead: li, at });
+      used.add(li);
+      break;
     }
   });
   return [...out.values()];
