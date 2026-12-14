@@ -112,6 +112,11 @@ under it in words and colours (`handout.ts figKeyHTML`, the app's own `keyModel`
   begin from) and panel b at the days done, labelled "Day 0: <the slide's own words for where it starts>" and "<its own words for the end, or the span: 6 months later>". The two are the app's own
   resting states (`decks/hp/lapse-view.ts`, `showLapseView`; the snapshot host's `lapse: 'start' | 'end'`), so no day is ever played. A slide that is also a compare row (5 of them) prints day 0 first,
   then each button's figure at the days' end. Tests: `tests/notes-timeline.test.ts`.
+- **Procedures print every step** (owner, 14 Dec 2026: "Procedures picture have to be taken at steps too all their steps"; `figures/proc-steps.ts`). A slide that plays a procedure with two or more steps
+  (15 slides, 60 figures) is asked for as a group, one figure at the end of each step in the order Next plays them, labelled with the card's own step title ("Catheter in", "Needle across", "Stent in");
+  the pictures are the audit's step pictures (`debug/snapshot/static/pictures.ts`, readings settled, the procedure's graph run out first). Under each panel the notes set the procedure's monitor as that step
+  leaves it (`notes-charts.ts stepCharts`: the measurement card's tracing at the clock of the step's stop, the procedure's graph before its change until the step that makes it), through `print.step` of the chart
+  environment; the slide's one monitor is the last step's and prints only there. A procedure slide that is also a compare row or a slider keeps that group. Tests: `tests/notes-proc-steps.test.ts`.
 - **Labels are real text** (`figures/svg.ts`): the label layers are read as the capture reads the page (`capture-dom.ts readLayers`) and written as SVG text with their halo
   (`paint-order: stroke`), leaders and rings as SVG lines and shapes; the figure is the only raster, a JPEG at 3x the box. Sharp at any zoom and found by a search in the PDF.
 - **Which blocks** (`figures/blocks.ts figureAsks`): a slide with a scene or a named shot, no summary table and no centred 2D panel, and only where the picture changes from the block

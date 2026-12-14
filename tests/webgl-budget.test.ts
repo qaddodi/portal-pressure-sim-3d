@@ -52,7 +52,9 @@ const TWO_D_ONLY = new Set([join('src', 'scene', 'labels', 'measure.ts'), join('
   // (the AI exports' preview maker: one 2D canvas a captured picture, after the run, on the debug page only; review-image.ts)
   join('src', 'ui', 'debug', 'audit', 'review-image.ts'),
   // (Print notes' figures: one 2D canvas a figure, made when Print notes asks, to crop the figure's picture to its room on the stage's ground for a JPEG, then let go; no GL context; figures/in-app.ts)
-  join('src', 'ui', 'deck', 'figures', 'in-app.ts')]);
+  join('src', 'ui', 'deck', 'figures', 'in-app.ts'),
+  // (the notes' pair check: one small 2D canvas per timeline pair to read two pictures' colours, once each, while the notes are made; figures/pair-alike.ts)
+  join('src', 'ui', 'deck', 'figures', 'pair-alike.ts')]);
 
 test('a chart, a card or a deck never makes a chart canvas by hand: it goes through ChartPainter', () => {
   const bad: string[] = [];

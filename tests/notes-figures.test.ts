@@ -43,11 +43,14 @@ test('a talk prints a figure only on blocks the room sees one on, and each is ne
       assert.ok(mine.length <= FIG_MAX, `${d.id}/${of}: at most ${FIG_MAX} figures`);
       mine.forEach((a, k) => assert.equal(a.block, figKey(of, k + 1), `${d.id}/${of}: keys in print order`));
       // (a slide's slider prints its series along the slider, no end of its own: slider-stops.ts, tests/notes-slider-stops.test.ts)
-      const along = mine.some((a) => a.at.k === 'slider'), isEnd = (m: typeof mine[number]['at']): boolean => m.k === 'end' || (m.k === 'rest' && m.rest === 'end');
+      // (a procedure's steps print its series, the last step the end: proc-steps.ts, tests/notes-proc-steps.test.ts)
+      const along = mine.some((a) => a.at.k === 'slider'), steps = mine.some((a) => a.at.k === 'step');
+      const isEnd = (m: typeof mine[number]['at']): boolean => m.k === 'end' || (m.k === 'rest' && m.rest === 'end') || (m.k === 'step' && m.n === m.of - 1);
       const last = mine.at(-1)!.at;
       assert.ok(along ? last.k === 'slider' : isEnd(last), `${d.id}/${of}: the end prints last`);
       assert.equal(mine.filter((a) => isEnd(a.at)).length, along ? 0 : 1, `${d.id}/${of}: the end once`);
-      assert.equal(mine.at(-1)!.slide, bs.find((x) => x.parts[0]!.id === of)!.parts.at(-1)!.id, `${d.id}/${of}: the end is the block's last card`);
+      // (a slide cut into cards plays its procedure on one of them, which the steps are drawn at)
+      if (!steps) assert.equal(mine.at(-1)!.slide, bs.find((x) => x.parts[0]!.id === of)!.parts.at(-1)!.id, `${d.id}/${of}: the end is the block's last card`);
     }
     for (const b of bs) if (b.parts.at(-1)!.table) assert.ok(!asks.some((a) => a.of === b.parts[0]!.id), `${d.id}/${b.parts[0]!.id}: a summary table prints no figure`);
   }
@@ -182,8 +185,8 @@ test('on paper a name grows toward 8 pt about its middle, never past the figure,
 
 test('the notes place each figure under its block\'s key line, inside the block\'s top, with its lens key in words; the notes without figures are as they were', async () => {
   const d = (await loadBuiltin('ncph'))!;
-  // (a slider's later figures are the group's panels, printed as one figure with the first: tests/notes-figure-group.test.ts)
-  const asks = figureAsks(d).filter((a) => a.at.k !== 'slider' || a.at.n === 1);
+  // (a slider's or a procedure's later figures are the group's panels, printed as one figure with the first: tests/notes-figure-group.test.ts)
+  const asks = figureAsks(d).filter((a) => (a.at.k !== 'slider' || a.at.n === 1) && (a.at.k !== 'step' || a.at.n === 0));
   assert.ok(asks.length >= 3, 'NCPH has figures');
   const figs = new Map(asks.map((a) => [a.block, `<svg data-fig="${a.block}"><text>Portal vein 21.0</text></svg>`]));
   const plain = handoutHTML(d, []), withFigs = handoutHTML(d, [], '', undefined, figs);

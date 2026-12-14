@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "93311923075af557fdacac5ba0ce20e1dcba38df"
+    "commit": "ffb989de18763e2a68dd124287e051b52fa74e9f"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -18,7 +18,7 @@
     "hales/portal/bedside-rest.js": "45b9506665e806cfca8bab3cbb73b6832c724337219ec06de490e7a39b8113df",
     "hales/portal/change-events.js": "f25e06a42083474c447c1b1b52a7133db3f9d419a390160775ecde4c0833e646",
     "hales/portal/display-mean.js": "ea83113f93323a0992d469b151f8d83abc59b551ad0c613ed8556e098f15a1ca",
-    "hales/portal/engine.js": "b19af972451ef795fa101096841b460dfb8e0adc2235022e0d99ab4f4fd30094",
+    "hales/portal/engine.js": "4b7f1e6e84bfc9a315bcfc0c75c4dde8fd8de71780a566eb636b0eb1d33b4ff8",
     "hales/portal/events.js": "f9fde618d655a2baeac2f0f9428e0ea8266e9d55885506acbbfc9ea0e8d9721a",
     "hales/portal/explain-ids.js": "cfce11d62056055b0d8a23f3996cef6a13f7c3295eb8ec53ae02d026d7e2c61f",
     "hales/portal/explain.js": "6176ccd37abd9d4e299c130aa2a353f538c09c8d0098d3db3aa49048c598cc45",
@@ -27,7 +27,7 @@
     "hales/portal/grades.js": "33b0c024b1dd5d35971d3a8bee4a949428159143f84e1bea57f22071e72682c1",
     "hales/portal/hb-refill.js": "e2e824d6abf074860f3aa53976649bbc7653925c479adbd417b4263c288ead22",
     "hales/portal/inverse-families.js": "f5ae1f6c74435b01ac7b304d23e05f3492f971f8d2bae0da59ef952a64c0bd69",
-    "hales/portal/inverse-library.js": "5dc74a64d44eeb1078d40238d95342b4bb511cbb433ee106eec1d0a08c42757d",
+    "hales/portal/inverse-library.js": "1f5bb984f218d7603c8961327016c7a65cd8c1f074c8f3bcda362a2c42379fb8",
     "hales/portal/inverse-run.js": "08bd3f6f0a7036a5eab401fb5e2b52f9dbb8462614d9f3b646ad7c79c7cda211",
     "hales/portal/inverse-try-cases.js": "09ca9162c72bd2a607896967068bc1004cfdc785ba573953798d097c02c59422",
     "hales/portal/inverse-try-readings.js": "940ca8db9262c361f989e87b23201dbde010dfb95ac26ebe510c6d1057408705",

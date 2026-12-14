@@ -30,6 +30,7 @@ import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { readoutsOf, readoutsHTML, chartText, labelsOf, READOUT_CSS } from './notes-readouts.ts';
 import { labsHTML, labsCSS } from './notes-labs.ts';
+import { takeStepMonitors } from './figures/proc-steps.ts';
 import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter, panelsOf, readPanel, svgAspect } from './figures/group.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { GAP, MARGINS, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
@@ -40,6 +41,7 @@ import { readMetric } from '../layout-snap.ts';
 import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
 import { ownFigure } from './figures/states.ts';
+import { noteOfSvg } from './figures/pair-alike.ts';
 import { withoutBlankFigures, withoutFlatReadings } from './figures/fit.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
 import { SWATCH_WORDS, legendOf, namesOf } from './figures/legend.ts';
@@ -193,6 +195,10 @@ const paper = (S: string): string => `
   ${S} .fig.group .gp-grid { display: flex; flex-wrap: wrap; justify-content: center; margin-bottom: calc(var(--gap) * -1); }
   ${S} .fig.group .gp { position: relative; flex: none; width: var(--pw); aspect-ratio: var(--ar); margin: 0 calc(var(--gap) / 2) var(--gap); }
   ${S} .fig.group .gp svg { width: var(--full); height: var(--full); }
+  /* a procedure's step: the figure, and under it the monitor as that step leaves it (the same width, so the figure and its tracing read as one panel;
+     the air between is a share of the panel's width) */
+  ${S} .fig.group .gp.mon svg { height: auto; display: block; }
+  ${S} .fig.group .gp.mon svg + svg { margin-top: 3%; }
   /* (set in a column, a group is two panels a row: a third of a column is too small for a name) */
   ${S} .col .fig.group .gp { width: var(--pwc); }
   ${S} .gp-no { position: absolute; left: 1.6mm; top: .8mm; font: 600 9pt/1 Inter, system-ui, sans-serif; color: var(--ink); -webkit-text-stroke: .7mm var(--paper); paint-order: stroke fill; }
@@ -661,8 +667,12 @@ function uniquePanel(svg: string, i: number): string {
  *  in the corner, then one caption: "Fig. N", the legend the single figure has (what is drawn and how, figures/legend.ts), what each panel shows, and the lens key (each lens once, with
  *  the letters of the panels it colours). The group is one picture the shape of its grid (`data-aspect`, `data-cap-chars`, `data-cap-keys`: notes-wrap.ts figureOf), so the page
  *  lays it as it lays a hero. */
-export function groupHTML(panels: readonly string[], no = 0, last: Slide | null = null): string {
-  const tags = panels.map(readPanel), n = Math.min(panels.length, FIG_MAX), a = svgAspect(panels[0]!) || 340 / 280, g = gridOf(n, a), blockLens = last?.scene?.lens ?? null;
+export function groupHTML(panels: readonly string[], no = 0, last: Slide | null = null, monitors?: readonly string[]): string {
+  const tags = panels.map(readPanel), n = Math.min(panels.length, FIG_MAX), fa = svgAspect(panels[0]!) || 340 / 280, blockLens = last?.scene?.lens ?? null;
+  // (a procedure's steps: each panel is the figure with the step's monitor under it, so the panel is as much taller as the monitor is; the monitors of one group share one shape)
+  const mons = monitors && monitors.length >= n ? monitors.slice(0, n).map((m) => m.replace(/<text\b[^>]*><\/text>/g, '')) : null;
+  const ma = mons ? Math.min(...mons.map((m) => svgAspect(m) || 0)) : 0;
+  const a = mons && ma > 0 ? 1 / (1 / fa + 0.03 + 1 / ma) : fa, g = gridOf(n, a);
   const lenses = lensesOf(tags.slice(0, n).map((t) => t.lens ?? blockLens)), legend = panelLegend(tags.slice(0, n).map((t) => t.label));
   const keys = lenses.map((l) => {
     const k = figKeyHTML(l.lens);
@@ -672,11 +682,15 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
     return k && lenses.length > 1 ? k.replace('<p class="fig-key fig-scale">', head) : k;
   }).filter(Boolean);
   const pct = (v: number): string => `${(v * 100).toFixed(3)}%`;
-  const pics = panels.slice(0, n).map((svg, i) => `<div class="fig-pic gp">${uniquePanel(svg, i)}<b class="gp-no">${panelLetter(i)}</b></div>`).join('');
+  const stacked = mons && ma > 0 ? mons : null;
+  const cell = (svg: string, i: number): string => `<div class="fig-pic gp${stacked ? ' mon' : ''}">${uniquePanel(svg, i)}${stacked ? stacked[i] : ''}<b class="gp-no">${panelLetter(i)}</b></div>`;
+  const pics = panels.slice(0, n).map(cell).join('');
   const same = lenses.length < 2, lg = last
     ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? blockLens : null, key: same ? keyOf(blockLens) : null, names: namesOf(panels[0]!) }) : null;
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
-  const what = lg ? `<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}</span>` : '';
+  // (a procedure's steps carry their monitor under each panel: the caption says so once)
+  const under = mons && ma > 0 ? ' Under each panel, the pressure recording at that step.' : '';
+  const what = lg ? `<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${esc(under)}</span>` : '';
   // (the legend of the panels on a line of its own, like a key row: the caption's first line is nowrap, its words share the line with the number only)
   // (panels whose names are the names of their lens keys ("Oxygen", "Pressure") are said once, by the keys, which carry their letters)
   const lensName = (t: { label?: string }) => (t.label ?? '').toLowerCase();
@@ -685,7 +699,7 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   const entry = (l: string) => `<span><b>${esc(l.slice(0, 1))}</b>${esc(l.slice(1))}</span>`;
   const row = saysLens ? '' : `<p class="fig-key fig-scale gp-legend-row"><span class="gp-legend">${legend.map(entry).join(' ')}</span></p>`;
   const cap = `<p class="fig-key gp-cap">${num}${what}</p>${row}`;
-  const chars = lg ? lg.title.length + lg.sentence.length + 2 : 0;
+  const chars = lg ? lg.title.length + lg.sentence.length + under.length + 2 : 0;
   const vars = `--pw:${pct(g.pw)};--pwc:${pct(0.5 - g.gap)};--gap:${pct(g.gap)};--full:${pct(1)};--ar:${a.toFixed(4)}`;
   const shape = `data-aspect="${g.aspect.toFixed(4)}" data-pw="${g.pw.toFixed(4)}"`;
   return `<figure class="fig group" data-n="${n}" ${shape} data-cap-chars="${chars}" data-cap-keys="${keys.length + (row ? 1 : 0)}" style="${vars}">`
@@ -694,16 +708,18 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
 
 /** The block's figure with its legend under it: the figure's number, as a journal numbers its figures ("Fig. 3", owner 13 Dec 2026: "Make notes better magazine like"), a short title and one
  *  sentence that says what it shows (figures/legend.ts), then its colour key; nothing for a block that has none. */
-function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefined, no = 0, again = false): string {
+function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefined, no = 0, again = false, monitors?: readonly string[]): string {
   const svg = figureSvgOf(b, figures);
   if (!svg) return '';
   const last = b.parts.at(-1)!, lens = last.scene?.lens ?? null;
   // (a block with several figures prints them as one group: timeline moments, a slider's steps, a control's states)
   const panels = panelsOf(figures, b.parts[0]!.id);
-  if (panels.length >= 2) return groupHTML(panels, no, last);
+  if (panels.length >= 2) return groupHTML(panels, no, last, monitors);
   const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg) });
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
-  const cap = `<p class="fig-key">${num}<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}</span></p>${figKeyHTML(lens)}`;
+  // (a timeline whose day 0 looked like its days done printed once: its legend says so, figures/pair-alike.ts)
+  const note = noteOfSvg(svg), said = note ? ` ${esc(note)}` : '';
+  const cap = `<p class="fig-key">${num}<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${said}</span></p>${figKeyHTML(lens)}`;
   return `<figure class="fig"><div class="fig-pic">${again ? svg.replace(/^<svg /, '<svg data-again="" ') : svg}</div>${cap}</figure>`;
 }
 
@@ -719,6 +735,8 @@ interface BlockMarks {
   same?: boolean;
   /** the readings the block before printed, shared by every block: a block whose readings read the same does not print them again */
   held?: { last: string[] };
+  /** a procedure's monitor at each of its steps, set under the panels of the block's figure group (figures/proc-steps.ts takeStepMonitors) */
+  mons?: readonly string[];
 }
 
 /** One slide of the notes (docs/approved/notes-pdf-layout.md): the small line (its part of the talk), the title with the slide's number in it, the slide's key line, what is on the
@@ -736,7 +754,7 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
 ${key ? `<div class="line-say"><p>${key}</p></div>` : ''}
-${o.same ? '' : figureHTML(b, figures, o.fig, o.again)}
+${o.same ? '' : figureHTML(b, figures, o.fig, o.again, o.mons)}
 ${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, shownLabels, b.asks, o.held ?? null)}
 ${pics.many ? '' : pics.html}
 </div>
@@ -794,6 +812,8 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
   // (the number of the block each line of the running order starts at: its page is found once the sheets are laid)
   const startOf = (name: string): number | null => blocks.find((b) => (b.section ?? b.title) === name)?.n ?? null;
   const charts = drawn && onceEach(blocks, drawn);
+  // (a procedure's steps print the figure and the monitor as that step leaves it; the slide's one monitor is the last step's, so it is not printed again: figures/proc-steps.ts)
+  const stepMons = charts && drawn ? takeStepMonitors(blocks, drawn, charts, (id) => panelsOf(figures, id)) : new Map<string, string[]>();
   // (the figures and the charts numbered in one sequence, in the order they print, as a journal numbers its figures; the drop cap on the first block whose background prints)
   let figN = 0;
   const leadAt = blocks.findIndex((b) => b.background.map(forLearner).some(Boolean));
@@ -812,7 +832,7 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
     const fig = svg && !same ? ++figN : 0;
     const kick = b.kicker && b.kicker !== prevKick ? b.kicker : '';
     prevKick = b.kicker || prevKick;
-    return { fig, chart: picturesHTML(b.parts, charts).named ? ++figN : 0, lead: i === leadAt, kick, again, same, held };
+    return { fig, chart: picturesHTML(b.parts, charts).named ? ++figN : 0, lead: i === leadAt, kick, again, same, held, mons: stepMons.get(b.parts[0]!.id) };
   });
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(d.title)} · ${LEARNER.name.toLowerCase()}</title><style>${fontFaces(fonts)}${CSS}</style></head><body><main>

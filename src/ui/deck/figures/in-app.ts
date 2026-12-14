@@ -24,8 +24,10 @@ import { notesNames } from '../../../scene/labels/notes-names.ts';
 import { tagPanel } from './group.ts';
 import { labelForm, labelOf, sliderOf, type Setting } from './slider-stops.ts';
 import { settingHere } from './slider-step.ts';
+import { stampStep } from './proc-steps.ts';
 import { leaveRest, reachRest } from './lapse-rest.ts';
 import { walkOrder } from './timeline.ts';
+import { foldAlike, keepsFor } from './pair-alike.ts';
 import { figureSvg, figureWords } from './svg.ts';
 import { GRID_W, INK_W, ISLAND_W, ROWS, bakedAlpha, edged, figureAlpha, groundFaults, inkAttr, inkGrid, isPlate, islandSoft, nameRects, stainCut, parseColour, whitenGround, wrapRows,
   wrapRowsLeft, type Rect } from './wrap.ts';
@@ -190,6 +192,8 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   const still = async (): Promise<string> => (await k.stillPage(real, false, false, kit)).moving;
   // (a compare button's figure is the snapshot method's (snap-walk.ts presses the button); this walk prints the slide's own state only)
   if (a.button && !a.button.own) return null;
+  // (a procedure's earlier steps are the snapshot method's too: this walk draws the slide's end, the procedure done, which is the last step)
+  if (a.at.k === 'step' && a.at.n < a.at.of - 1) return null;
   const at = stopOf(a.slide);
   if (at < 0 || !live()) return null;
   const store = useUi.getState, stops = store().stops.length;
@@ -252,6 +256,7 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
     useShell.getState().closeAll();
     if (talkId() !== deck.id && !startTalk(deck.id, 0)) throw new Error(`the talk ${deck.id} would not open`);
     if (!(await untilReal(() => talkId() === deck.id && useUi.getState().stops.length > 0, OPEN_WAIT_MS))) throw new Error('the talk did not open');
+    const restOf = keepsFor(asks), kept = new Map<number, string>();
     for (const i of walkOrder(asks)) {
       if (on.stopped()) break;
       const a = asks[i]!;
@@ -265,7 +270,10 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
       const svg = await Promise.race([drawn, waitReal(FIGURE_MS).then((): null => null)]);
       live = false;
       // (a figure of a group with a name of its own, the lobule's views: its label and lens go on it as a panel, group.ts tagPanel; a button's is marked by states.ts)
-      on.took(i, svg && a.label && !a.button ? tagPanel(svg, { label: a.label, lens: a.lens }) : svg);
+      let out = svg && a.label && !a.button ? stampStep(tagPanel(svg, { label: a.label, lens: a.lens }), a) : svg;
+      // (a timeline whose two pictures look alike prints the days done once, with a note: pair-alike.ts)
+      if (restOf.has(a.of) && out) { out = await foldAlike(asks, i, out, kept, on.took); if (out?.startsWith('<svg') && !out.startsWith('<svg data-same')) kept.set(i, out); }
+      on.took(i, out);
     }
   } finally {
     notesCamera.wholeRoute = false;

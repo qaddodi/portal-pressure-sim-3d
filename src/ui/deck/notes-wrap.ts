@@ -10,7 +10,7 @@
 // block (more background, the questions left, what is on screen, the chart, the sources) goes on in the two columns right under it. So every block with a figure wraps, on every sheet, whatever its
 // length. (The first build made the whole block the plate and printed it in the columns when it did not fit a sheet whole; on the iPhone print dialog's sheet almost no block did, so nothing wrapped.)
 // The words are filled by measuring in the tab (notes-pages.ts); the geometry and the markup are here, pure, and judged in node (tests/notes-wrap.test.ts).
-import { ROWS, parseWrapAttr } from './figures/wrap.ts';
+import { ROWS, parseInkAttr, parseWrapAttr } from './figures/wrap.ts';
 
 /** The gap between the two columns, mm (notes-pages.ts GAP reads it; rec 15: 6 mm, with the hairline down its middle). */
 export const COL_GAP_MM = 6;
@@ -203,16 +203,35 @@ export function trimEmpty(svg: Element): void {
   const vb = /^(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)$/.exec(svg.getAttribute('viewBox') ?? '');
   if (!r || !vb) return;
   const blank = (i: number): boolean => r[i]! <= 0.01 && (!l || (l[i] ?? 0) <= 0.01);
-  let a = 0, b = r.length;
+  const [x, y, w, h] = vb.slice(1).map(Number) as [number, number, number, number], n = r.length;
+  let a = 0, b = n;
   while (a < b && blank(a)) a++;
   while (b > a && blank(b - 1)) b--;
-  const top = a >= TRIM_ROWS ? a : 0, foot = r.length - b >= TRIM_ROWS ? r.length - b : 0;
+  // (never into a row that holds ink the coarse outline missed (a faint atrium at a figure's top, Sites 12 and 15 on iPhone, 14 Dec) or a name: the ink grid and every text's
+  // height bound the cut, and a row of air is kept above and below what is drawn)
+  const ink = parseInkAttr(svg.getAttribute('data-ink'));
+  if (ink) {
+    const rowsInk = Array.from({ length: ink.h }, (_, j) => ink.grid.subarray(j * ink.w, (j + 1) * ink.w).some((v) => v > 0));
+    const i0 = rowsInk.indexOf(true), i1 = rowsInk.lastIndexOf(true);
+    if (i0 >= 0) { a = Math.min(a, Math.floor((i0 / ink.h) * n)); b = Math.max(b, Math.ceil(((i1 + 1) / ink.h) * n)); }
+  }
+  const ys = textYs(svg).map((t) => ((t - y) / h) * n);
+  if (ys.length) { a = Math.min(a, Math.floor(Math.min(...ys)) - 1); b = Math.max(b, Math.ceil(Math.max(...ys)) + 1); }
+  a = Math.max(0, a - 1);
+  b = Math.min(n, b + 1);
+  const top = a >= TRIM_ROWS ? a : 0, foot = n - b >= TRIM_ROWS ? n - b : 0;
   if (!top && !foot) return;
-  const [x, y, w, h] = vb.slice(1).map(Number) as [number, number, number, number], n = r.length, y1 = y + (h * top) / n, h1 = (h * (n - top - foot)) / n;
+  const y1 = y + (h * top) / n, h1 = (h * (n - top - foot)) / n;
   svg.setAttribute('viewBox', `${x} ${y1.toFixed(2)} ${w} ${h1.toFixed(2)}`);
   if (svg.getAttribute('height')) svg.setAttribute('height', h1.toFixed(2));
   svg.setAttribute('data-wrap', r.slice(top, n - foot).join(','));
   if (l) svg.setAttribute('data-wrap-l', l.slice(top, n - foot).join(','));
+}
+
+/** The heights of every text an svg draws (its names), in its own units. */
+function textYs(e: Element): number[] {
+  const own = e.tagName.toLowerCase() === 'text' ? [Number(e.getAttribute('y'))].filter(Number.isFinite) : [];
+  return [...own, ...Array.from(e.children ?? []).flatMap((k) => textYs(k))];
 }
 
 /** A block with a figure, taken apart for its plate: kept whole so a plate can be made again for another sheet. Every piece is the section's own (a copy of it): nothing is said twice and no number

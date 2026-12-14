@@ -7,6 +7,11 @@ import type { FigureAsk } from './blocks.ts';
 export function itemFor<T extends { slideId: string; stop: number; beat: number; step: number | null; stepsOf: number; id: string; lapse?: 'start' | 'end' }>(
   items: readonly T[], a: Pick<FigureAsk, 'slide' | 'at'>, front: number, target: (stop: number, beat: number) => string,
 ): T | null {
+  // (a procedure's step: the audit's picture at the end of that step, taken once the step had landed on its stop and the readings had settled)
+  if (a.at.k === 'step') {
+    const n = a.at.n;
+    return items.find((it) => it.slideId === a.slide && it.step === n) ?? null;
+  }
   const end = endOf(items, a.slide);
   // (a timeline's day 0: the slide's picture at the rest the days begin from, its own output id; the days done are the plain picture, which a time-lapse slide's plan already has at its end:
   //  capture-fast-plan.ts lapseStartOf)
