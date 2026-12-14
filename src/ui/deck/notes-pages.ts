@@ -332,6 +332,8 @@ export const GOOD_ENOUGH = 0.05;
 /** The least share of the measure a panel of a figure group is printed at (his ruling, 14 Dec: big, readable figures). A group that cannot have it where a sheet stands waits for the head of
  *  the next sheet, a band across it, while the words after it fill this one. */
 export const PANEL_MIN_SHARE = 0.3;
+/** The tallest a group of panels may stand, as a share of the page's height, to span the measure when its panels are tall. */
+export const GROUP_TALL_SHARE = 0.84;
 /** A panel's width as a share of the measure, for a group of the width `figW` mm. */
 const panelShare = (s: Story, figW: number, w: number): number => (figW * (Number(s.fig.getAttribute('data-pw')) || 1)) / Math.max(1, w);
 
@@ -676,7 +678,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const rows = side === 'r' ? s.left! : s.rows, share = big ? HERO_W_SHARE : s.half ? HALF_W_SHARE : FIG_W_SHARE;
     const page = roomOf(o.box), avail = room();
     // (a hero is as tall as HERO_SHARE of the room and never made smaller by a version's scale: it is the page's picture)
-    const full = Math.min(big ? HERO_SHARE * page.h : figShare(page.h), figWMax(page.w, share) / s.aspect);
+    // (a group of tall panels, a 2 x 2 of a figure and its monitor, is as tall as GROUP_TALL_SHARE of the page where that lets it span the measure: at a hero's height it stood in the middle with
+    // 45% of the width blank, outside audit 14 Dec item 10)
+    const heroH = s.group ? Math.max(HERO_SHARE * page.h, Math.min(GROUP_TALL_SHARE * page.h, figWMax(page.w, share) / s.aspect)) : HERO_SHARE * page.h;
+    const full = Math.min(big ? heroH : figShare(page.h), figWMax(page.w, share) / s.aspect);
     const want = s.hero ? full : Math.min(full * t.scale, big ? full : MAX_FIG_SHARE * page.h, figWMax(page.w, share) / s.aspect);
     // (the head first, alone, to know what height is left for the figure)
     const trial = plateEls(s, plateOf(rows, s.aspect, page.w, want, s.key, share, s.cap), side);
