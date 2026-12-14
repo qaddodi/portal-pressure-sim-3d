@@ -10,10 +10,15 @@ import { base64 } from './notes-sheets.ts';
 import { PdfDraw, type Draw, type Pixels } from './pdf-draw.ts';
 import { PdfFonts } from './pdf-fonts.ts';
 
+/** A PDF page is written only when at least this share of its letters were found a box and at most this share had no glyph: a reader finds a missing letter (owner, 14 Dec 2026: "letters missing"). */
+export const PDF_LETTERS_FOUND = 0.998, PDF_LETTERS_LOST = 0.001;
+
 /** What the check of a drawing found. `ok` is false when the picture must not be written; `reasons` says why, `warnings` are faults of the page's own layout that the picture shows faithfully. */
 export interface PaintReport {
   ok: boolean; reasons: string[]; warnings: string[];
   letters: number; drawn: number; lines: number; inked: number; figures: number; figuresDrawn: number;
+  /** a PDF page's letters that had no glyph in its fonts, and the drawing steps (a letter, a box, a figure) that threw and so left something out of the page */
+  lost?: number; failed?: number;
 }
 
 /** The words of a computed `content` value (`"Q"`, `'\00b7'` as the browser gives it), or null when it is not a string (none, normal, a picture, a counter). Pure. */
@@ -487,11 +492,21 @@ export async function paintSheetPdf(sheet: HTMLElement, o: { fonts: PdfFonts; fo
   // (the paper, then everything the layout put on it, in the order the painter walked the page)
   // lint-ok raw-colour: the paper under the sheet is white whatever the app's look, as the printed page is (PAPER_VARS --paper)
   draw.fillStyle = 'rgb(255, 255, 255)'; draw.fillRect(root.left, root.top, root.width, root.height);
-  for (const op of s.ops) { try { op(draw); } catch (e) { s.warnings.push(`a drawing step failed: ${String((e as Error)?.message ?? e).slice(0, 80)}`); } }
+  let failed = 0;
+  for (const op of s.ops) { try { op(draw); } catch (e) { failed++; s.warnings.push(`a drawing step failed: ${String((e as Error)?.message ?? e).slice(0, 80)}`); } }
   const reasons: string[] = [];
-  if (s.letters && s.drawn / s.letters < 0.98) reasons.push(`only ${s.drawn} of ${s.letters} letters of the page were found a box to be drawn in`);
+  if (s.letters && s.drawn / s.letters < PDF_LETTERS_FOUND) reasons.push(`only ${s.drawn} of ${s.letters} letters of the page were found a box to be drawn in`);
   if (s.figuresDrawn < s.figures) reasons.push(`${s.figures - s.figuresDrawn} of ${s.figures} figures could not be drawn`);
-  if (draw.letters && draw.lost / draw.letters > 0.005) reasons.push(`${draw.lost} of ${draw.letters} letters have no glyph in the PDF's fonts (${[...o.fonts.missing.keys()].slice(0, 8).join(' ')})`);
+  // (a step that threw left its letters or figure out of the page, and a page with something left out is not written: the reader would find the letters missing)
+  if (failed) {
+    reasons.push(`${failed} drawing step${failed === 1 ? '' : 's'} failed (${s.warnings.find((w) => w.startsWith('a drawing step failed')) ?? ''})`);
+  }
+  if (draw.letters && draw.lost / draw.letters > PDF_LETTERS_LOST) {
+    reasons.push(`${draw.lost} of ${draw.letters} letters have no glyph in the PDF's fonts (${[...o.fonts.missing.keys()].slice(0, 8).join(' ')})`);
+  }
   const warnings = [...new Set([...s.warnings, ...overlapsOf(s), ...draw.warnings])];
-  return { draw, report: { ok: !reasons.length, reasons, warnings, letters: s.letters, drawn: s.drawn, lines: 0, inked: 0, figures: s.figures, figuresDrawn: s.figuresDrawn } };
+  const report: PaintReport = {
+    ok: !reasons.length, reasons, warnings, letters: s.letters, drawn: s.drawn, lines: 0, inked: 0, figures: s.figures, figuresDrawn: s.figuresDrawn, lost: draw.lost, failed,
+  };
+  return { draw, report };
 }
