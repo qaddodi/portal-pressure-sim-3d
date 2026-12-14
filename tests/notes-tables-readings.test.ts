@@ -1,0 +1,213 @@
+// The printed tables and readings tell one story (art-direction review of the printed notes, 14 Dec 2026, section F). The rules pinned here hold over every talk:
+//   F4. one MAP: the words, the summary table and the vitals monitor write the mean of a blood pressure with one function (charts/mean.ts), so "118/68 (85)" is never "(84)" on the monitor;
+//   F1. a summary table's marks obey its own key: an arrow only where the cell moved 10% or more of its baseline, in every column, and the key says what it marks;
+//   F2/F3. the key explains every symbol the table prints and only those: a ○ is explained where a cell is a ○, never where none is, and the shunt clause never says "TIPS";
+//   F5. a laboratory table flags only an abnormal result, and prints no column that no row fills.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
+import { meanOf } from '../src/ui/charts/mean.ts';
+import { printed, vitalCells, metricsOfFp, vitalsFrame, vitalsLabel } from '../src/ui/charts/vitals/model.ts';
+import { valueText } from '../src/ui/text/tokens.ts';
+import { bpText, tableModel, UNCHANGED_UNDER, STEADY, circleKey, AFTER_SHUNT_LEGEND } from '../src/ui/talk/table-model.ts';
+import { pendingRows } from '../src/ui/talk/table-rows.ts';
+import { atShown, fpv, STEP_REL } from '../src/ui/deck/from2d/table-marks.js';
+import { labsHTML } from '../src/ui/deck/notes-labs.ts';
+import { paletteOf } from '../src/ui/charts/palette.ts';
+import type { TextShape } from '../src/ui/charts/scene.ts';
+import type { Slide } from '../src/decks/schema.ts';
+import { fpsOf } from './notes-repeats.ts';
+import { ensureChartsBaked } from './baked-decks.ts';
+
+ensureChartsBaked();
+
+const bracket = (t: string): string | null => /\((\d+)\)/.exec(t)?.[1] ?? null;
+const ids = await deckOrder();
+const decks = (await Promise.all(ids.map((id) => loadBuiltin(id)))).filter((d): d is NonNullable<typeof d> => !!d);
+
+// ---- F4: one MAP -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+test('F4. the mean of a blood pressure is one function: the model\'s own MAP is used only where the systolic and diastolic are not known', () => {
+  assert.equal(meanOf(118, 68, 84), 85, '118/68: the bedside sum (68 + 50/3) is 84.7, whatever mean the model had');
+  assert.equal(meanOf(165, 98, 121), 120, 'Albumin 7: 98 + 67/3 = 120.3, not the model\'s 121');
+  assert.equal(meanOf(117.4, 68.6, 80), meanOf(117, 69, 99), 'worked from the two numbers as printed (whole), never the unrounded ones');
+  assert.equal(meanOf(NaN, NaN, 83.6), 84, 'no pressures: the model\'s MAP, rounded');
+  assert.equal(meanOf(undefined, 70, 83.6), 84);
+});
+
+test('F4. on every slide with a blood pressure, the monitor\'s bracket, the words\' bracket and the table\'s bracket are the same number', () => {
+  let seen = 0;
+  for (const d of decks) {
+    fpsOf(d).forEach((fp, n) => {
+      const f = fp as Record<string, number>;
+      if (![f.sbp, f.dbp, f.map].every((v) => Number.isFinite(v))) return;
+      const where = `${d.id} slide ${n + 1} (${Math.round(f.sbp!)}/${Math.round(f.dbp!)}, model MAP ${f.map!.toFixed(1)})`;
+      const words = bracket(valueText('map', fp, false, 'paper'));
+      const table = bracket(bpText(f.sbp, f.dbp, f.map!));
+      const cell = vitalCells(metricsOfFp(f), ['map'], new Map() as never, false, 0)[0]!;
+      const mon = bracket(printed(cell).mean);
+      assert.ok(words, `${where}: the words print a mean`);
+      assert.equal(mon, words, `${where}: the monitor reads (${mon}), the words (${words})`);
+      assert.equal(table, words, `${where}: the table reads (${table}), the words (${words})`);
+      assert.match(vitalsLabel([cell]), new RegExp(`\\(${words}\\)`), `${where}: a screen reader hears the same mean`);
+      seen++;
+    });
+  }
+  assert.ok(seen >= 100, `${seen} slides with a blood pressure`);
+});
+
+test('F4. the drawn monitor prints that bracket too (the frame, not only the words behind it)', () => {
+  const pal = paletteOf('light' as never);
+  const cell = vitalCells(metricsOfFp({ map: 84, sbp: 118, dbp: 68, hr: 80, co: 6, ra: 4, hb: 12, hbTo: 12 }), ['hr', 'map'], new Map() as never, false, 0);
+  const f = vitalsFrame({ ids: ['hr', 'map'], cells: cell, strip: null }, 360, pal);
+  const texts = f.shapes.filter((s): s is TextShape => s.k === 'text').map((s) => s.s);
+  assert.ok(texts.includes('118/68') && texts.includes('(85)'), `the monitor draws 118/68 (85): ${texts.join(' | ')}`);
+  assert.ok(!texts.includes('(84)'));
+});
+
+// ---- F1, F2, F3: the table's key --------------------------------------------------------------------------------------------------------------------------------------------------------
+
+const tables = decks.flatMap((d) => d.slides.filter((s: Slide) => s.table?.of?.length).map((s: Slide) => ({ d, s, name: `${d.id}/${s.id}` })));
+
+/** The row a row's arrows are read against, as the model finds it. */
+const baseOf = (rows: ReturnType<typeof pendingRows>, n: number) => {
+  const vs = rows[n]!.spec.vs;
+  return vs ? rows.find((x) => x.spec.key === vs || (x.spec.id && x.spec.id === vs)) ?? null : rows[0]!;
+};
+
+test('F1. in every table of every talk an arrow marks a change of 10% or more of its baseline, in every column (no mark contradicts the key)', () => {
+  assert.equal(UNCHANGED_UNDER, 0.1);
+  let arrows = 0;
+  for (const { d, s, name } of tables) {
+    const rows = pendingRows(d, s), m = tableModel(s.table!, rows);
+    if (!m.rel) continue;
+    m.rows.forEach((r, n) => {
+      if (r.ref) return;
+      const base = baseOf(rows, n);
+      r.cells.forEach((c) => {
+        if (c.kind !== 'dir' || !rows[n]!.f || !base?.f) return;
+        const a = atShown(c.k, fpv(c.k, rows[n]!.f!)), b = atShown(c.k, fpv(c.k, base.f));
+        if (a == null || b == null) return;
+        const big = Math.abs(a - b) >= UNCHANGED_UNDER * Math.max(Math.abs(b), 1e-6);
+        if (c.arrow === 0) {
+          // (the dash is the key's "under 10%, or too small to read": a move of 10% or more is level only under the column's own step)
+          assert.ok(!big || Math.abs(a - b) < ((STEP_REL as Record<string, number>)[c.k] ?? 1), `${name} "${r.title}" ${c.k}: ${b} to ${a} is 10% or more and past its step, yet level`);
+          return;
+        }
+        arrows++;
+        assert.ok(big, `${name} "${r.title}" ${c.k}: ${b} to ${a} wears an arrow under a key that calls under 10% unchanged`);
+      });
+    });
+  }
+  assert.ok(arrows > 100, `${arrows} arrows checked`);
+});
+
+test('F1. a table that compares rows says what its level dash means in the same words, whatever its columns, and never calls a column "a pressure"', () => {
+  let dashes = 0;
+  for (const { d, s, name } of tables) {
+    const m = tableModel(s.table!, pendingRows(d, s));
+    if (!m.rel || !/• unchanged/.test(m.legend)) continue;
+    dashes++;
+    assert.ok(m.legend.includes(`• unchanged`) && m.legend.includes(STEADY), `${name}: the dash is explained as ${STEADY.trim()}: ${m.legend}`);
+    assert.doesNotMatch(m.legend, /a pressure within|liver flow within/, `${name}: the key words every column alike`);
+  }
+  assert.ok(dashes > 10, `${dashes} tables with a level dash`);
+});
+
+test('F1. a blood pressure or a heart rate that moves under 10% is level, over it keeps its arrow', async () => {
+  const { dirAgainst } = await import('../src/ui/talk/table-model.ts');
+  assert.equal(dirAgainst('map', { map: 88, sbp: 124, dbp: 70 }, { map: 90, sbp: 117, dbp: 76 }), 0, 'carvedilol 11: 124/70 (88) against 117/76 (90) is under 10%');
+  assert.equal(dirAgainst('hr', { hr: 99 }, { hr: 105 }), 0, 'bleed 72 h: 105 to 99 is 6%');
+  assert.equal(dirAgainst('hr', { hr: 74 }, { hr: 60 }), 1, '14 per minute is 23%: an arrow');
+  assert.equal(dirAgainst('pv', { pv: 20 }, { pv: 19 }), 0, 'a portal pressure 1 mmHg off 19 is level');
+});
+
+test('F2. a ○ is explained exactly where the table prints one, and means what the key says (one clause for each meaning, both when a table has both)', () => {
+  let withCircle = 0, both = 0;
+  for (const { d, s, name } of tables) {
+    const m = tableModel(s.table!, pendingRows(d, s));
+    const blanks = m.rows.flatMap((r) => r.cells.filter((c) => c.kind === 'blank'));
+    const keyHasCircle = m.legend.includes('○');
+    assert.equal(keyHasCircle, blanks.length > 0, `${name}: the key lists ○ ${keyHasCircle ? 'but no cell is one' : 'missing, though a cell is one'}: ${m.legend}`);
+    if (!blanks.length) continue;
+    withCircle++;
+    const shunt = blanks.some((c) => /after a TIPS/.test(c.sr)), plain = blanks.some((c) => !/after a TIPS/.test(c.sr));
+    if (plain) assert.match(m.legend, /○ not measurable/, `${name}: ○ for a reading not measurable is said`);
+    if (shunt) assert.match(m.legend, /HVPG with a shunt in|HVPG not read with a shunt in/, `${name}: ○ for the HVPG beside a shunt is said`);
+    if (shunt && plain) both++;
+    assert.doesNotMatch(m.legend, /after a TIPS/, `${name}: the key says "a shunt" (any shunt hides the HVPG), never "a TIPS" over a table that may have none`);
+  }
+  assert.ok(withCircle >= 3, `${withCircle} tables print a ○`);
+  assert.equal(circleKey(false, false), '', 'no ○ cell, no clause');
+  assert.equal(circleKey(true, false), '○ not measurable');
+  assert.equal(circleKey(false, true), `○ ${AFTER_SHUNT_LEGEND}`);
+  assert.match(circleKey(true, true), /^○ not measurable, or the HVPG with a shunt in/, 'both meanings, one symbol, one clause that says both');
+  void both;
+});
+
+test('F2. the printed table\'s key and its cells agree: every ○ it prints is in the key, every key symbol is printed', async () => {
+  const { summaryTableHTML } = await import('../src/ui/deck/notes-table.ts');
+  let printedTables = 0;
+  for (const d of decks) {
+    const fps = fpsOf(d);
+    const at = (id: string) => fps[d.slides.findIndex((x) => x.id === id)] ?? null;
+    const s = d.slides.find((x) => x.table?.of?.length);
+    if (!s) continue;
+    const html = summaryTableHTML(d, [s], at, 1);
+    if (!html) continue;
+    printedTables++;
+    const cap = /<span class="fk-name">([^<]*)<\/span>/.exec(html)?.[1] ?? '';
+    const body = html.replace(/<p class="pic-cap">[\s\S]*$/, '');
+    const cells = [...body.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, '').trim());
+    assert.equal(cap.includes('○'), cells.some((c) => c === '○'), `${d.id}: key ${cap.includes('○') ? 'lists' : 'omits'} ○, table ${cells.some((c) => c === '○') ? 'prints' : 'does not print'} one`);
+    for (const sym of ['↑↑', '↓↓'] as const) assert.equal(cap.includes(sym), cells.some((c) => c.includes(sym)), `${d.id}: ${sym} in the key only where the table prints it`);
+    assert.equal(/• (unchanged|within normal)/.test(cap), cells.some((c) => c === '•'), `${d.id}: • in the key only where the table prints it`);
+  }
+  assert.ok(printedTables >= 10, `${printedTables} printed tables checked`);
+});
+
+// ---- F5: the laboratory table ------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+const slideWith = (keys: string[]): Slide => ({ tiles: { keys } } as unknown as Slide);
+const flat = (h: string): string => h.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
+
+test('F5. an in-range result carries no flag word: an encephalopathy index of 0.00 is not "Low" in a lab table', () => {
+  const t = flat(labsHTML(slideWith(['he', 'hb']), { he: 0, hb: 8.7 }));
+  assert.doesNotMatch(t, /Encephalopathy risk index\|0\.00[^|]*\|[^|]*\|[^|]*\|[^|]*\|[^|]*Low/, 'the in-range index prints no "Low"');
+  assert.match(t, /Hemoglobin\|8\.7\| \|g\/dL\|≥12\|↓\| Low/, 'an abnormal result keeps its arrow and word');
+  assert.match(t, /Encephalopathy risk index\|[^|]*\|[^|]*0\.00/, 'the index is still printed');
+  const normal = labsHTML(slideWith(['hb', 'salb']), { hb: 13.5, salb: 4, asc: 0 });
+  assert.doesNotMatch(normal, /Normal|Low|<th scope="col">Flag/, 'nothing flagged: no flag words and no Flag column');
+});
+
+test('F5. a column no row fills is not printed: no empty Reference or Flag column, and the group titles span what is there', () => {
+  const plain = labsHTML(slideWith(['aalb']), { aalb: 0.6, asc: 5000 });
+  assert.doesNotMatch(plain, /Reference|Flag/, 'one reading with no reference and no flag prints neither column');
+  assert.match(plain, /colspan="2"/);
+  const full = labsHTML(slideWith(['saag', 'tp', 'aalb', 'salb']), { asc: 5600, saag: 2.2, tp: 1.1, aalb: 0.6, salb: 2.8 });
+  assert.match(full, /Reference/);
+  assert.match(full, /Flag/);
+  assert.match(full, /colspan="4"/);
+  // the SAAG's interpretation is kept where it is the finding (the tile says "Not portal"), the way a lab prints an interpreted result
+  const low = flat(labsHTML(slideWith(['saag']), { asc: 3000, saag: 0.8 }));
+  assert.match(low, /Not portal hypertension/);
+});
+
+// ---- F3: a row's sub-line never repeats the row's name -------------------------------------------------------------------------------------------------------------------------
+
+test('F3. no row of any table repeats its own name in the line under it', async () => {
+  const { noteBesideTitle } = await import('../src/ui/talk/table-model.ts');
+  assert.equal(noteBesideTitle('Preemptive TIPS: controlled bleed, Child–Pugh C 12', 'Controlled bleed, Child–Pugh C 12'), 'Preemptive TIPS');
+  assert.equal(noteBesideTitle('Highest: large varices', 'Large varices'), 'Highest');
+  assert.equal(noteBesideTitle('Large varices', 'Large varices'), '', 'a note that is only the name is nothing');
+  assert.equal(noteBesideTitle('Two weeks on', 'Controlled bleed'), 'Two weeks on', 'a note that does not say the name is left alone');
+  const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  let notes = 0;
+  for (const { d, s, name } of tables) {
+    for (const r of tableModel(s.table!, pendingRows(d, s)).rows) for (const n of r.notes.filter(Boolean)) {
+      notes++;
+      assert.ok(!norm(n).includes(norm(r.title)), `${name} "${r.title}": the line under it says "${n}"`);
+    }
+  }
+  assert.ok(notes > 5, `${notes} notes checked`);
+});

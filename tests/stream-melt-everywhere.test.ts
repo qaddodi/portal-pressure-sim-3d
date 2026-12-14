@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { frameFor } from './b3-frames.ts';
-import { shaderText } from './shader-text.ts';
+import { block, driverText, shaderText } from './shader-text.ts';
 import { LensField } from '../src/scene/lenses/field.ts';
 import { LENS_OF_AT_GLSL } from '../src/scene/vessels/glsl-shared.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
@@ -14,7 +14,7 @@ import { STREAM_FLOOR, STREAM_SOFT_EDGE } from '../src/scene/lenses/stream-melt.
 import { fromOklab, toOklab, type Rgb } from '../src/scene/lenses/oklab.ts';
 import { laneColours, pickStream } from '../src/scene/lobule/ink.ts';
 
-/** streamMelt in glsl-shared.ts, line for line (float maths, the tanh form, the hue circle in OKLCh). */
+/** streamMelt in glsl-shared.ts, line for line (float maths, the tanh form, a straight line in OKLab). */
 function meltPort(cum: number[], f: number, lab: number[][]): Rgb {
   const sh = [cum[0]!, cum[1]! - cum[0]!, cum[2]! - cum[1]!, cum[3]! - cum[2]!, 1 - cum[3]!];
   let sum = 0;
@@ -43,10 +43,7 @@ function meltPort(cum: number[], f: number, lab: number[][]): Rgb {
     const o = lab[i]!;
     if (tot === 0) { acc = o.slice(); tot = cov; continue; }
     const t = cov / (tot + cov); tot += cov;
-    const c0 = Math.hypot(acc[1]!, acc[2]!), c1 = Math.hypot(o[1]!, o[2]!), h1 = Math.atan2(o[2]!, o[1]!), h0 = c0 > 1e-5 ? Math.atan2(acc[2]!, acc[1]!) : h1;
-    let dh = h1 - h0; if (dh > Math.PI) dh -= 2 * Math.PI; else if (dh < -Math.PI) dh += 2 * Math.PI;
-    const C = c0 + (c1 - c0) * t, H = h0 + dh * t;
-    acc = [acc[0]! + (o[0]! - acc[0]!) * t, C * Math.cos(H), C * Math.sin(H)];
+    acc = acc.map((v, k) => v + (o[k]! - v) * t);
   }
   return fromOklab(acc as never);
 }
@@ -83,6 +80,45 @@ test('the lanes palette uniform holds the five streams in OKLab (what streamMelt
     const v = field.shared.laneColB.value[i]!;
     assert.ok(Math.abs(v.x - want[i]![0]) < 1e-6 && Math.abs(v.y - want[i]![1]) < 1e-6 && Math.abs(v.z - want[i]![2]) < 1e-6, `stream ${i} is in OKLab`);
   }
+});
+
+// Neighbouring streams melt in a STRAIGHT LINE in OKLab, never round the hue circle (the design lead's ruling, 14 Dec, on Mohammad's capture: round the circle, the border between orange and
+// violet passed through yellow, green, cyan and blue). Pinned twice: the text the driver links (both programs, the tube's and the skin's) mixes in OKLab and reads no hue, and every view's colour
+// across a border of two streams lies on the OKLab segment between those two colours, so it can show no third colour.
+test('the melt mixes the streams in OKLab and never interpolates hue: the text both vessel programs link', () => {
+  for (const [name, fs] of [['VESSEL_FS', VESSEL_FS], ['SKIN_FS', SKIN_FS]] as const) {
+    assert.ok(block(driverText(fs), 'vec3 streamMelt('), `${name} links streamMelt`);
+    assert.match(block(driverText(fs), 'vec3 streamMelt('), /acc\s*=\s*mix\(\s*acc\s*,\s*o\s*,\s*t\s*\)/, `${name}: the next stream is mixed into what stands in OKLab`);
+    assert.doesNotMatch(block(driverText(fs), 'vec3 streamMelt('), /\b(atan|cos|sin|acos|asin)\s*\(/, `${name}: the melt takes no hue angle`);
+    assert.doesNotMatch(block(driverText(fs), 'vec3 streamMelt('), /length\s*\(\s*\w+\.yz\s*\)/, `${name}: the melt takes no chroma (OKLCh)`);
+  }
+});
+
+test('a border between two streams shows only those two colours, in the shader port and the lobule alike (no hue walk through a third)', () => {
+  // the distance of OKLab point p from the segment a..b
+  const offSeg = (p: number[], a: number[], b: number[]) => {
+    const d = b.map((v, k) => v - a[k]!), len2 = d.reduce((x, v) => x + v * v, 0);
+    const u = Math.max(0, Math.min(1, d.reduce((x, v, k) => x + v * (p[k]! - a[k]!), 0) / len2));
+    return Math.hypot(...p.map((v, k) => v - (a[k]! + d[k]! * u)));
+  };
+  let worst = 0, pairs = 0;
+  for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) {
+    if (x === y) continue;
+    const w = [0, 0, 0, 0, 0]; w[x] = 0.5; w[y] = 0.5;
+    const a = LAB[Math.min(x, y)]!, b = LAB[Math.max(x, y)]!;
+    if (Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!) < 1e-3) continue;
+    pairs++;
+    for (let i = 0; i <= 80; i++) {
+      const across = -1 + i / 40;
+      for (const rgb of [meltPort(cumOf(w), (across + 1) / 2, LAB), pickStream({ cols: COLS, w }, across, [0, 0, 0])]) {
+        // back to OKLab from the sRGB the two return
+        const lab = toOklab(rgb as Rgb) as number[];
+        worst = Math.max(worst, offSeg(lab, a, b));
+      }
+    }
+  }
+  assert.ok(pairs >= 6, `at least six pairs of distinct streams were melted (${pairs})`);
+  assert.ok(worst < 0.01, `a border strayed ${worst.toFixed(4)} off the line between its two colours in OKLab`);
 });
 
 test('the numbers are the approved ones', () => { assert.equal(STREAM_SOFT_EDGE, 0.09); assert.equal(STREAM_FLOOR, 0.12); });

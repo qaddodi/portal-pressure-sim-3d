@@ -8,6 +8,7 @@ import { ensureChartsBaked } from './baked-decks.ts';
 import { CLOSE_HALF, chartSubject, isCloseShot, legendOf, midSentence, slideCause } from '../src/ui/deck/figures/legend.ts';
 import { chartName, pictureCaption } from '../src/ui/deck/handout.ts';
 import { keyModel } from '../src/scene/labels/key.ts';
+import { captionFromLabel, tidyName } from '../src/ui/deck/figures/chart-caption.ts';
 
 const svg = (attrs: string): string => `<svg xmlns="http://www.w3.org/2000/svg" ${attrs} viewBox="0 0 10 10"></svg>`;
 const profile = svg('aria-label="Pressure from gut to heart: Intestine 24, Portal vein 21"');
@@ -73,6 +74,26 @@ test('a close shot is not captioned as the whole abdomen, and the stent is named
   assert.match(legendOf({ view: 'body', lens: 'flow', key: keyModel('flow', 'light'), names: ['portal vein'], close: false }).sentence, /^The portal veins in the abdomen/);
 });
 
+test('a chart sentence of a known kind is read into the phrase a journal prints (B1, B2)', () => {
+  assert.equal(captionFromLabel('PPG and HVPG against portal vein thrombus, 0 to 100 %; this case at 100 %: PPG 27.3 mmHg, HVPG 2.0 mmHg'), 'PPG and HVPG against portal vein thrombus');
+  assert.equal(captionFromLabel('PPG (PV − IVC), mmHg against HVPG (WHVP − FHVP), mmHg: Healthy, 2.3 and 4.1'), 'PPG against HVPG');
+  assert.equal(captionFromLabel('Wedged pressure, mmHg against Portal vein pressure, mmHg: Healthy'), 'Wedged pressure against portal vein pressure');
+  assert.equal(captionFromLabel('Esophageal varix and Wall stress against hvpg (wedged − free), 0.0 to 20.0 mmHg; this case at 13.5 mmHg'), 'Esophageal varix and wall stress against HVPG');
+  assert.equal(captionFromLabel('Platelets, K/µL against Liver stiffness, kPa: Case 1'), 'Platelets against liver stiffness');
+  assert.equal(captionFromLabel('Garcia-Tsao 1985, Hepatology. Who: 93 patients with alcohol-associated cirrhosis'), 'Garcia-Tsao 1985, Hepatology');
+  assert.equal(captionFromLabel('Transfusion 2013 trial: patients 921 patients: Severe upper GI bleeding'), 'Transfusion 2013 trial');
+  assert.equal(captionFromLabel('Timolol 2005 and PREDESCI, side by side. N Engl J Med 2005 · Groszmann'), 'Timolol 2005 and PREDESCI, side by side');
+  assert.equal(captionFromLabel('Child–Pugh B 8: Bilirubin 1, Albumin 3'), 'Child–Pugh score');
+  assert.equal(captionFromLabel('Pressure from gut to heart: Intestine 24'), '');
+  // (names as a caption writes them: abbreviations in capitals, no formula, no "(model)", the first letter capital)
+  assert.equal(tidyName('ppg and he risk (model) over 60 days'), 'PPG and HE risk over 60 days');
+  assert.equal(chartName(svg('aria-label="main portal vein in cross-section: 100% of the lumen occluded"')), ' Main portal vein in cross-section.');
+  assert.equal(chartName(svg('aria-label="PPG and sinusoidal flow, 20 s after stent open: PPG 18.8 mmHg to 8.4 mmHg"')), ' PPG and sinusoidal flow after stent open.');
+  assert.equal(chartName(svg('aria-label="Degree of portal vein occlusion, the patient\'s path lit. Remnant lumen 0%"')), ' Degree of portal vein occlusion, the patient\'s path lit.');
+  // (a chart that says nothing a caption can use takes the words of its slide)
+  assert.equal(chartName(svg('aria-label="HVPG 14.5 mmHg, from 16.6"'), '', 'Propranolol lowers the HVPG'), ' Propranolol lowers the HVPG.');
+});
+
 test('over every talk, no two chart captions of one talk read the same, and a profile names its patient', { timeout: 600_000 }, async () => {
   ensureChartsBaked();
   const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false } });
@@ -81,13 +102,17 @@ test('over every talk, no two chart captions of one talk read the same, and a pr
     const reg = await server.ssrLoadModule('/src/decks/registry.ts');
     const h = await server.ssrLoadModule('/src/ui/deck/handout.ts');
     const IDS: string[] = [...new Set([...reg.builtinDecks().map((x: { id: string }) => x.id), ...reg.lazyDecks().map((x: { id: string }) => x.id)])];
-    const same: string[] = [], bare: string[] = [];
+    const same: string[] = [], bare: string[] = [], bad: string[] = [], bald: string[] = [];
     let captions = 0;
     for (const id of IDS) {
       const d = await reg.loadBuiltin(id), charts: Map<string, string[]> = await nc.deckCharts(d);
       const html: string = h.handoutHTML(d, [], '', charts);
       const caps = [...html.matchAll(/<p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name">([^<]*)<\/span>/g)].map((m) => m[1]!.trim());
       captions += caps.length;
+      // (B1: every chart in print has its number and its caption)
+      for (const m of html.matchAll(/<figure class="pic[^"]*"[^>]*>([\s\S]*?)<\/figure>/g)) if (!/<p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name">\s*\S/.test(m[1]!)) bald.push(`${id}: ${(/aria-label="([^"]{0,60})/.exec(m[1]!)?.[1] ?? '').trim()}`);
+      // (B2: a caption starts with a capital, holds no lower-case abbreviation, no "(model)", no unit after a comma)
+      for (const c of caps) if (!/^[\p{Lu}\d“"]/u.test(c) || /\b(?:ppg|hvpg|psg|whvp|fhvp|lsm)\b|\(model\)|,\s*(?:mmHg|kPa|L\/min|K\/µL|g\/dL)\b/.test(c)) bad.push(`${id}: ${c}`);
       const seen = new Set<string>();
       for (const c of caps) { if (seen.has(c)) same.push(`${id}: ${c}`); seen.add(c); }
       // (more than one profile in a talk: each says whose it is, or is the one for no named patient, the healthy reference)
@@ -97,9 +122,94 @@ test('over every talk, no two chart captions of one talk read the same, and a pr
     assert.ok(captions > 150, `${captions} captions read`);
     assert.deepEqual(same, [], 'two charts of one talk print the same caption: a caption says what is drawn and for whom (handout.ts captionsOf)');
     assert.deepEqual(bare, []);
+    assert.deepEqual(bald, [], 'a chart prints without a number or a caption: handout.ts chartName falls back to the slide\'s words');
+    assert.deepEqual(bad, [], 'a caption starts with a capital and has no lower-case abbreviation, "(model)" or unit');
     // (Sites, the review's own case: the six patients' profiles each name theirs)
     const sites = await reg.loadBuiltin('sites'), html: string = h.handoutHTML(sites, [], '', await nc.deckCharts(sites));
     for (const cause of ['portal vein thrombosis', 'schistosomiasis', 'cirrhosis', 'sinusoidal obstruction syndrome', 'Budd–Chiari syndrome', 'right heart failure'])
       assert.ok(html.includes(`Pressure from gut to heart in ${cause}.`), `Sites: the profile of ${cause}`);
   } finally { await server.close(); }
+});
+
+test('a recording shown as a spectrum on one slide and as color on another is two pictures, never the first for both (B4)', async () => {
+  const { keep, spectrumOf } = await import('../src/ui/tests/doppler/print-gl.ts');
+  const note = {};
+  keep(note, 0, 'spectral.jpg');
+  assert.equal(spectrumOf(note, 0), 'spectral.jpg');
+  assert.equal(spectrumOf(note, 1), undefined, 'color has none yet: it is drawn, not borrowed');
+  keep(note, 1, 'color.jpg');
+  assert.equal(spectrumOf(note, 1), 'color.jpg');
+  assert.equal(spectrumOf(note, 0), 'spectral.jpg');
+});
+
+test('the FibroScan legend names the organ the slide puts the probe on, the spleen as well as the liver (B4)', () => {
+  const base = { view: 'body', shot: null, lens: null, key: null, names: ['Liver'], tool: 'fibroscan' } as unknown as Parameters<typeof legendOf>[0];
+  assert.match(legendOf(base).sentence, /probe over the liver/);
+  assert.match(legendOf({ ...base, organ: 'spleen' }).sentence, /probe over the spleen/);
+});
+
+test('a timeline names its start by the state it begins from, never "Day 0:" in front of a state that names its own time (B4)', async () => {
+  const { restWords } = await import('../src/ui/deck/figures/timeline.ts');
+  const lapse = (from: string | undefined, to?: string) => ({ lapse: { days: 730, from, to, plays: true } }) as unknown as Parameters<typeof restWords>[0];
+  assert.equal(restWords(lapse('Two years on', 'Six years on'), 'start'), 'Two years on');
+  assert.equal(restWords(lapse('Fasting', 'After a meal'), 'start'), 'Fasting');
+  assert.equal(restWords(lapse(undefined), 'start'), 'Day 0');
+  assert.equal(restWords(lapse('Varices banded'), 'end'), '2 years later');
+});
+
+test('a slider\'s panels say which quantity they step, from the first value to the last (B3)', async () => {
+  const { groupHTML } = await import('../src/ui/deck/handout.ts');
+  const { settingOf } = await import('../src/ui/deck/figures/setting.ts');
+  const panel = (v: string): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80" width="100" height="80" data-setting="Portal vein occlusion" data-setting-value="${v}"><g></g></svg>`;
+  assert.deepEqual(settingOf(panel('None')), { name: 'Portal vein occlusion', value: 'None' });
+  assert.equal(settingOf('<svg viewBox="0 0 1 1"></svg>'), null);
+  const html = groupHTML(['None', '¼', '½', 'Occlusive'].map(panel), 3);
+  assert.match(html, /The panels step the portal vein occlusion from none to occlusive\./);
+  // (panels of no slider say nothing of one)
+  assert.doesNotMatch(groupHTML(['a', 'b'].map(() => '<svg viewBox="0 0 100 80" width="100" height="80"></svg>'), 4), /The panels step/);
+});
+
+test('a part letter is keyed once: a panel named by its lens is said by the lens key alone, and a split slide\'s second card line is a key line (B6)', async () => {
+  const { groupHTML, handoutHTML } = await import('../src/ui/deck/handout.ts');
+  const { tagPanel } = await import('../src/ui/deck/figures/group.ts');
+  const base = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80" width="100" height="80"></svg>';
+  const html = groupHTML([tagPanel(base, { label: 'Origin', lens: 'origin' }), tagPanel(base, { label: 'Oxygen', lens: 'oxygen' })], 3);
+  assert.doesNotMatch(html, /gp-legend-row/, 'the parts row would key a and b a second time');
+  assert.equal((html.match(/<b class="gp-for">a<\/b>/g) ?? []).length, 1, 'a is keyed once');
+  // (panels that say more than their lens keep their row)
+  const more = groupHTML([tagPanel(base, { label: 'Day 0', lens: 'pressure' }), tagPanel(base, { label: 'Day 90', lens: 'pressure' })], 3);
+  assert.match(more, /gp-legend-row/);
+  // (every card's key line of a cut slide is in the key block: none is left loose in the On screen words)
+  const { loadBuiltin } = await import('../src/decks/registry.ts');
+  const d = (await loadBuiltin('prehepatic'))!;
+  const page = handoutHTML(d);
+  assert.match(page, /<div class="line-say">(?:<p>[^]*?<\/p>)*?<p>[^<]*Choose the anticoagulant by liver function/, 'the second card\'s key line stands in the key block');
+  assert.doesNotMatch(page, /<div class="screen"><p>[^<]*Choose the anticoagulant by liver function/, 'and not as the first words of the On screen panel');
+});
+
+test('the change-from-healthy chart names its states by what changed and its caption names the last one reached (B5)', async () => {
+  const { changeName, shiftData } = await import('../src/ui/charts/shift/data.ts');
+  const { SHIFT_KEYS } = await import('../src/ui/charts/shift/model.ts');
+  const rd = (o: Record<string, number>): Record<string, number> => Object.fromEntries(SHIFT_KEYS.map((k) => [k, o[k] ?? 10]));
+  const A = rd({}), B = rd({ co: 16 }), C = rd({ co: 16, svr: 6 }), D = { ...C };
+  assert.equal(changeName(A, B), 'CO up');
+  assert.equal(changeName(B, C), 'SVR down');
+  assert.equal(changeName(C, D), 'No change');
+  assert.equal(captionFromLabel('Change from healthy: Healthy, CO 100%, SVR 100%; Compensated, CO 106%, SVR 93%; Is the heart failing?, CO 164%, SVR 55%, MAP 98%'), 'Change from healthy through Is the heart failing?');
+  const slides = ['A healthy circulation', 'What happens to the arteries?', 'Is the heart failing?'].map((title) => ({ title, tool: { kind: 'shift' } })) as never;
+  const names = shiftData(slides, (j) => ({ fp: [A, B, B][j] as never })).stages.map((x) => x.name);
+  assert.deepEqual(names, ['A healthy circulation', 'CO up', 'No change'], 'a state a question names is named by its change');
+});
+
+test('the cover standfirst balances its lines, a bold question head never hyphenates, and the objectives stand in columns by their count (B7)', async () => {
+  const { CSS } = await import('../src/ui/deck/handout.ts');
+  assert.match(CSS, /\.sum \{[^}]*\n\s*color: var\(--ink-2\); text-wrap: balance/, 'the standfirst ends on more than one word');
+  assert.match(CSS, /\.full\.paged :is\(\.line-say, h1, h2, \.ask \.q\) \{ -webkit-hyphens: manual; hyphens: manual;/, 'bold question heads are not hyphenated');
+  assert.match(CSS, /aims ol:is\(\[data-count="2"\], \[data-count="4"\]\) \{ grid-template-columns: repeat\(2/, 'four objectives stand in two columns');
+  const { loadBuiltin } = await import('../src/decks/registry.ts');
+  const { handoutHTML } = await import('../src/ui/deck/handout.ts');
+  for (const id of ['sites', 'hvpg', 'tips-complete']) {
+    const d = (await loadBuiltin(id))!, html = handoutHTML(d);
+    assert.match(html, new RegExp(`<ol data-count="${d.objectives.length}">`), `${id}: the count is on the list`);
+  }
 });

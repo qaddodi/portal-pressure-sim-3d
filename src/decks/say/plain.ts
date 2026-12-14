@@ -309,7 +309,7 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   ['; the model counts the arterial blood', '; it counts the arterial blood'],
   [/; the app's rating of it \([^)]*\) is its own/g, ''],
   ['The model shows the first day after the stent', 'This is the first day after the stent'],
-  ['Six states of the model against', 'Six states against'],
+  ['Six states of the model against', 'The states against'],
   [' (the model draws no chest)', ''],
   ['; the model holds no pressure fixed', ''],
   ["This is the model's mechanism, not a prediction: its coefficients are provisional, and no clinical data", 'This is a mechanism, not a prediction: no clinical data'],

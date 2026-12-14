@@ -61,13 +61,12 @@ export async function prepareSpectrum(n: DopNote, tool: Tool, w: number, pal: Pa
 /** The frame of a slide's Doppler at rest on its recording, w px wide. With the app's own spectrum made ahead (prepareSpectrum) the picture is the black monitor, its corners rounded to the card's
  *  own (a spectral Doppler is an image, and a textbook prints it as one), with the scale, the baseline and the marks over it as vector; otherwise the stand-in from shapes. */
 export function dopplerPaperFrame(n: DopNote, tool: Tool, w: number, pal: Palette, axis: StripAxis | null = null): Frame {
-  const href = spectrumOf(n);
-  if (href) {
-    const { m, frame } = build(n, tool, w, pal, true, axis);
-    return { ...frame, caption: dopplerCaption(n, m.mode), picture: { href, x: 0, y: 0, w, h: BOX_H, r: 12 } };
-  }
-  const { m, frame } = build(n, tool, w, pal, false, axis);
-  return { ...onPaperFrame(frame, pal), caption: dopplerCaption(n, m.mode) };
+  const { m, frame } = build(n, tool, w, pal, true, axis);
+  // (the shader's display: a recording shown as a spectrum and as color is two pictures)
+  const href = spectrumOf(n, m.mode === 'spectrum' ? 0 : m.mode === 'velocity' ? 1 : 2);
+  if (href) return { ...frame, caption: dopplerCaption(n, m.mode), picture: { href, x: 0, y: 0, w, h: BOX_H, r: 12 } };
+  const stand = build(n, tool, w, pal, false, axis);
+  return { ...onPaperFrame(stand.frame, pal), caption: dopplerCaption(n, stand.m.mode) };
 }
 
 export function DopplerPaper({ note, tool, axis = null }: { note: DopNote; tool: Tool; axis?: StripAxis | null }) {
