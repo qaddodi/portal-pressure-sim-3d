@@ -6,7 +6,7 @@ import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 import { PSG_TARGET } from '../../../engine/hales/portal/pressure-cuts.js';
 import { PSG } from '../../../engine/hv-flag.ts';
 import { SCALE, RATE, PRESS } from '../../deck/from2d/table-marks.js';
-import { LINE, withUnit } from '../flowtime/model.ts';
+import { LINE, lineValue } from '../flowtime/model.ts';
 import { END_APART, STRETCH_MAX } from '../plot/scales.ts';
 import { measure } from '../measure.ts';
 
@@ -213,6 +213,8 @@ export const evHeight = (w: number, f: number) => Math.max(0.6 * w, 15 * f);
 export function evLabel(spec: EvSpec, before: readonly number[], vals: readonly number[], on: boolean, t: number): string {
   const ds = spec.lines.map((k) => LINE[k]![2]), us = spec.lines.map((k) => LINE[k]![1]);
   let label = `${LINE[spec.lines[0]]![0]} and ${lcFirst(LINE[spec.lines[1]]![0])}, ${on ? `${fmtN(Math.round(t))} s after` : 'before'} ${lcFirst(spec.word)}: `;
-  for (let j = 0; j < 2; j++) label += `${j ? ', ' : ''}${LINE[spec.lines[j]!]![0]} ${on ? `${withUnit(before[j]!, ds[j]!, us[j]!)} to ` : ''}${withUnit(vals[j]!, ds[j]!, us[j]!)}`;
+  // (a value that is a word, a varix under the floor, reads lower case in the sentence: "fundal varix 6.2 mm to none")
+  const said = (j: number, v: number) => { const t = lineValue(spec.lines[j]!, v, ds[j]!, us[j]!); return /\d/.test(t) ? t : t.toLowerCase(); };
+  for (let j = 0; j < 2; j++) label += `${j ? ', ' : ''}${LINE[spec.lines[j]!]![0]} ${on ? `${said(j, before[j]!)} to ` : ''}${said(j, vals[j]!)}`;
   return label;
 }

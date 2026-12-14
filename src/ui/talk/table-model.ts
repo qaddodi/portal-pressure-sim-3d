@@ -174,8 +174,9 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
     const calm = (spec.calm ?? []).includes(k) || (r.spec.calm ?? []).includes(k);
     // (a varix that is only the vein's own caliber is the word "None" in EVERY row that has it, the reference row's included:
     //  the reference row printed "None" while a row just like it printed the level dash, two marks for one fact, capture 94f3447,
-    //  Varices 14. A row that is higher or lower than the reference keeps its arrow.)
-    if (d === 0 && absentWord(k, fpv(k, r.f))) return { ...base, kind: 'floor', text, sr: `${text.toLowerCase()}, ${(rel ? WORDREL : WORD)[0]}` };
+    //  Varices 14. A word never wears an arrow, even where the row is lower than the reference ("None ↓↓", review 14 Dec F3; owner H2):
+    //  the word says it, and the arrow's direction stays in the words a screen reader hears.)
+    if (absentWord(k, fpv(k, r.f))) return { ...base, kind: 'floor', text, sr: `${text.toLowerCase()}, ${(rel ? WORDREL : WORD)[d]}` };
     const miss = (r.spec.miss ?? []).includes(k) ? 'Misses' : (r.spec.missPart ?? []).includes(k) ? 'Misses part' : '';
     return { ...base, text, arrow: d, rate: rel ? null : rateOf(rateAbs(k, d)), eff: rel && !calm ? effOf(k, d) : null, miss,
       sr: `${rel ? WORDREL[d] : WORD[d]}, ${v}${miss ? `, ${miss.toLowerCase()} the resistance` : ''}` };

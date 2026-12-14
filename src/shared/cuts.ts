@@ -2,16 +2,19 @@
 // @ts-ignore the pinned engine copy is plain JS
 import * as cuts from '../engine/hales/portal/pressure-cuts.js';
 // @ts-ignore the pinned engine copy is plain JS
-import { VARIX_NONE_MM } from '../engine/hales/portal/grades.js';
+import { VARIX_NONE_MM, varixGrade } from '../engine/hales/portal/grades.js';
 // @ts-ignore the pinned engine copy is plain JS
 import * as lsm from '../engine/hales/portal/lsm-cuts.js';
 
+/** The readings that are a varix's diameter in mm: the fingerprint's esophageal and fundal varix, and the histories' day record (vx). */
+export const VARIX_KEYS: ReadonlySet<string> = new Set(['varix', 'gv', 'vx']);
 /**
- * The word for a varix that is only the vein's own caliber (under the engine's 2.5 mm "none" cut-off): a tile, a table cell and the words print "None",
- * never the floor's 2.0 mm as a size (review 28 Nov, pattern 3). Null when the reading is a varix or is another reading.
+ * The word for a varix that is only the vein's own caliber (under the engine's "none" cut-off, fact varix.none): a tile, a chart's value, a table cell
+ * and the words print "None", never the floor's 2.0 mm as a size (review 28 Nov, pattern 3; owner H2, 14 Dec 2026). The engine's own grade decides,
+ * on the number as printed (2.46 prints 2.5 mm and is Small, never "None"). Null when the reading is a varix or is another reading.
  */
 export const varixFloorWord = (key: string, v: number | null | undefined): string | null =>
-  (key === 'varix' || key === 'gv') && typeof v === 'number' && Number.isFinite(v) && v < VARIX_NONE_MM ? 'None' : null;
+  VARIX_KEYS.has(key) && typeof v === 'number' && Number.isFinite(v) && (varixGrade(v) as { label: string }).label === 'None' ? 'None' : null;
 
 /** A spleen shorter than this (cm) is not there: the model's splenectomy leaves length 0 (engine.js splenic inflow "splenectomy"), and a header must not print "0.0 cm". */
 const SPLEEN_GONE_CM = 0.5;

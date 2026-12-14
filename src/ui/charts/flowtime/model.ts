@@ -7,6 +7,7 @@ import { measure } from '../measure.ts';
 import { TICK_PITCH_MIN } from '../axes.ts';
 import { withUnit as joinUnit } from '../fmt.ts';
 import { PSG } from '../../../engine/hv-flag.ts';
+import { varixFloorWord } from '../../../shared/cuts.ts';
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const tokOf = (v: string) => v.replace(/^--/, '');
@@ -45,6 +46,9 @@ const opt = (k: string): LineOpt => LINE[k]?.[5] || {};
 export const modelLines = (lines: readonly string[]) => lines.filter((k) => !opt(k).given);
 export const trailKeys = (tool: { lines?: readonly string[] } | null | undefined) => (tool?.lines ? modelLines(tool.lines) : true);
 export const withUnit = (v: number, d: number, unit: string) => joinUnit(v.toFixed(d), unit, true);
+/** A line's value as every chart prints it (its first value, its head, its sentence): the number with its unit, or the word the tile prints where the reading is
+ *  not a size at all, "None" for a varix under the model's floor (fact varix.none; owner H2, 14 Dec 2026: the chart plotted 3.8 to 2.0 mm under a tile that said None). */
+export const lineValue = (key: string, v: number, d: number, unit: string): string => varixFloorWord(key, v) ?? withUnit(v, d, unit);
 
 export type Trail = readonly (readonly number[])[];
 export interface FlowSeries {
@@ -146,14 +150,18 @@ function numberBoxes(G: Geo, sc: Scale, Y: (v: number) => number, side: 0 | 1, r
   const show = showsOf(sc, Y, G.f), x = side ? G.R + 6 : G.L - 6 - rxGap(rxN, G.f);
   return sc.ticks.flatMap((v, j) => { if (!show(j)) return []; const t = cw(v.toFixed(decOf(sc)), G.f), y = Y(v); return [[side ? x : x - t, side ? x + t : x, y - 0.45 * G.f, y + 0.55 * G.f] as Box]; });
 }
-/** [key, scale name, , colour, name, unit, decimals] per line: the lower line is 'pv' on the left axis, the upper 'flow' on the right. */
-export type LineRow = readonly [slot: 'pv' | 'flow', scale: 'pScale' | 'fScale', null, colour: string, name: string, unit: string, decimals: number];
+/** [slot, scale name, key, colour, name, unit, decimals] per line: the lower line is 'pv' on the left axis, the upper 'flow' on the right. */
+export type LineRow = readonly [slot: 'pv' | 'flow', scale: 'pScale' | 'fScale', key: string, colour: string, name: string, unit: string, decimals: number];
 export const linesOf = (keys: readonly string[], stented = false): LineRow[] => keys.map((key, j) => {
   const [, unit, d, c] = LINE[key]!, name = lineName(key, stented);
-  return j ? (['flow', 'fScale', null, c, name, unit, d] as const) : (['pv', 'pScale', null, c, name, unit, d] as const);
+  return j ? (['flow', 'fScale', key, c, name, unit, d] as const) : (['pv', 'pScale', key, c, name, unit, d] as const);
 });
 
-export interface StartPlan { ls: { k: 'pv' | 'flow'; unit: string; d: number; Y: (v: number) => number }[]; own: [number, number, number][]; circles: [number, number, number][]; right: Box[]; starts: { x: number; y: number; box: Box; txt: string; r: number }[]; left: Box[]; rects: Box[] }
+export interface StartPlan {
+  ls: { k: 'pv' | 'flow'; key: string; unit: string; d: number; Y: (v: number) => number }[]; own: [number, number, number][];
+  circles: [number, number, number][]; right: Box[]; starts: { x: number; y: number; box: Box; txt: string; r: number }[];
+  left: Box[]; rects: Box[];
+}
 /**
  * Everything the first values and head labels keep clear of, and where the first values stand. It reads the whole lines, never the head's minute, so it is worked out
  * once per chart and size, not each frame of the heads' glide: worked out each frame it was 2 to 24 ms of the tween phase (iPhone ?perf, 3 Dec: a 27 ms tween on a slide change, chart:flowtime).
@@ -169,7 +177,7 @@ export function startPlan(G: Geo, ser: FlowSeries, LINES: readonly LineRow[], rx
 const plans = new WeakMap<FlowSeries, Map<string, StartPlan>>();
 function startPlanNow(G: Geo, ser: FlowSeries, LINES: readonly LineRow[], rxN: number): StartPlan {
   const f = G.f, ax = ser.ax, rs = Math.max(3, f * 0.3) + 2, rd = Math.max(4, f * 0.42) + 2;
-  const ls = LINES.map(([k, s, , , , unit, d]) => ({ k, unit, d, Y: yOf(k === 'flow' ? G.FB : G.PB, ser[s]) }));
+  const ls = LINES.map(([k, s, key, , , unit, d]) => ({ k, key, unit, d, Y: yOf(k === 'flow' ? G.FB : G.PB, ser[s]) }));
   const left = numberBoxes(G, ser.pScale, ls[0]!.Y, 0, rxN), right = numberBoxes(G, ser.fScale, ls[1]!.Y, 1, rxN);
   const x0 = xAt(G, ax, ax.from), x1 = xAt(G, ax, ax.end), xm = xAt(G, ax, 0), rects: Box[] = [...left, ...right], soft: Box[] = [];
   const lines = ls.map((l) => ser.min.map((m, j) => [xAt(G, ax, m), l.Y(ser[l.k][j]!)] as [number, number]));
@@ -179,7 +187,7 @@ function startPlanNow(G: Geo, ser: FlowSeries, LINES: readonly LineRow[], rxN: n
     soft.push([xm - 1, xm + 1, G.T - 1.5 * f, G.B]);
   }
   const own = ls.map((l) => [x0, l.Y(ser[l.k][0]!), rs] as [number, number, number]), circles = [...own, ...ls.map((l) => [x1, l.Y(ser[l.k].at(-1)!), rd] as [number, number, number])];
-  const txt = ls.map((l) => withUnit(ser[l.k][0]!, l.d, l.unit));
+  const txt = ls.map((l) => lineValue(l.key, ser[l.k][0]!, l.d, l.unit));
   const at = placeStarts({ f, area: [3, G.w - 3, G.keyH + 0.1 * f + 3, G.B - 1], texts: txt, own, circles, lines, rects, soft, width: (t) => cw(t, f, true) });
   return { ls, own, circles, right, left, rects, starts: at.map((a, i) => ({ x: a.x, y: a.y, box: a.box, txt: txt[i]!, r: rs })) };
 }

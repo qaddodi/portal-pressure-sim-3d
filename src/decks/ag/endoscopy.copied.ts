@@ -11,7 +11,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
  "summary": "What the endoscopist sees and decides: varix size and red wale marks, the Sarin classes of gastric varices, gastropathy against GAVE, the banding " +
   "ulcer, ectopic varices, and why a varix that looks flatter under air is no better.",
  "objectives": [
-  "Tell small (<5 mm) from large (≥5 mm) varices, and read red wale marks separately",
+  "Tell small ({fact:varix.small}) from large ({fact:varix.large}) varices, and read red wale marks separately",
   "Name the Sarin classes of gastric varices and which are managed as esophageal",
   "Tell gastropathy from GAVE, and manage a bleeding banding ulcer or ectopic varix",
   "Explain why a flatter varix under insufflation is not milder portal hypertension"
@@ -19,7 +19,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
  "checks": [
   [
    "When is a varix called large?",
-   "At ≥5 mm; a varix <5 mm is small. Red wale marks are a separate finding and do not change the size grade."
+   "At {fact:varix.large}; a varix {fact:varix.small} is small. Red wale marks are a separate finding and do not change the size grade."
   ],
   [
    "Which gastric varices are managed like esophageal varices?",
@@ -76,11 +76,11 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    ],
    "kicker": "Size and signs",
    "title": "A large varix is wider and more tortuous than a small one",
-   "line": "A varix <5 mm is small and one ≥5 mm is large; this one measures {varix}.",
+   "line": "A varix {fact:varix.small} is small and one {fact:varix.large} is large; this one measures {varix}.",
    "notes": "The app grades a varix by size alone. AASLD 2024 also names a medium grade. The endoscopic view draws the difference. Large varices, and small varices with red wale marks or in Child–Pugh C cirrhosis, are high risk and call for primary prophylaxis (AASLD 2024). The Small button shows the patient with clinically significant portal hypertension (CSPH); the Large button returns to the decompensated patient the slide opens on. Every slide in this talk keeps that patient.",
    "ask": [
     "What size separates a small varix from a large one?",
-    "A small varix is <5 mm and a large one is ≥5 mm."
+    "A small varix is {fact:varix.small} and a large one is {fact:varix.large}."
    ]
   },
   {

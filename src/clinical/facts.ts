@@ -22,6 +22,8 @@ import { LSM_CUTS } from '../engine/hales/portal/lsm-cuts.js';
 // @ts-ignore the pinned engine copy is plain JS
 import { KIDNEY_CUTS } from '../engine/hales/portal/kidney-cuts.js';
 // @ts-ignore the pinned engine copy is plain JS
+import { VARIX_NONE_MM, VARIX_LARGE_MM } from '../engine/hales/portal/grades.js';
+// @ts-ignore the pinned engine copy is plain JS
 import { defaultParams } from '../engine/hales/portal/scenario.js';
 // (the pre-emptive TIPS criterion and the bleed's regimen are said by src/clinical/source.ts, which the histories read;
 // the table registers them by import so they have a key, a source and a reviewer too)
@@ -342,6 +344,39 @@ const HAND = {
     check: 'unchecked',
     guard: [],
     guardedBy: 'tests/clinical-source.test.ts',
+  },
+
+  // ---- a varix by its size (H2, owner 14 Dec 2026: "whatever is below threshold? what the citation says") ----
+  'varix.small': {
+    text: `<${VARIX_LARGE_MM} mm`, value: VARIX_LARGE_MM, unit: 'mm',
+    means: `An esophageal varix under ${VARIX_LARGE_MM} mm across is small (low risk when it has no red signs and the patient is not Child-Pugh C).`,
+    source: { doc: B8, ref: '7.5', quote: 'In patients with ascites and low-risk varices (small [<5 mm], no red signs, not Child-Pugh C)' },
+    also: [{ doc: 'AASLD 2024', ref: 'Fig. 2 (small and large varices, 5 mm)', quote: null }],
+    check: 'unchecked',
+    note: 'Quote read in the Baveno VIII author manuscript (PMC11090185) on 14 Dec 2026. The AASLD 2024 full text could not be reached from the cloud.',
+    scope: 'words',
+    guard: ['(?<![\\w.,<>≥≤])<5 mm(?![\\w/])'],
+  },
+  'varix.large': {
+    text: `≥${VARIX_LARGE_MM} mm`, value: VARIX_LARGE_MM, unit: 'mm',
+    means: `An esophageal varix ${VARIX_LARGE_MM} mm or more across is large, a high-risk varix whatever its red signs.`,
+    source: { doc: B8, ref: '7.6', quote: 'In patients with ascites and high-risk varices (large varices [≥5 mm]), or red spot signs, or Child-Pugh C)' },
+    also: [{ doc: 'AASLD 2024', ref: 'Fig. 2 (small and large varices, 5 mm)', quote: null }],
+    check: 'unchecked',
+    note: 'Quote read in the Baveno VIII author manuscript (PMC11090185) on 14 Dec 2026. The value is the engine\'s VARIX_LARGE_MM (portal/grades.js).',
+    scope: 'words',
+    guard: ['(?<![\\w.,<>≥≤])≥5 mm(?![\\w/])'],
+  },
+  'varix.none': {
+    text: `${VARIX_NONE_MM} mm`, value: VARIX_NONE_MM, unit: 'mm',
+    means: `The model calls a vein under ${VARIX_NONE_MM} mm across no varix: the tile, the charts, the tables and the words print "None" below it, never a size.`,
+    source: { doc: 'house', ref: 'the engine\'s VARIX_NONE_MM (hales-engine portal/grades.js): a vein\'s own caliber, half the 5 mm small/large cut-off', quote: null },
+    check: 'unchecked',
+    note: 'Neither Baveno VIII (read in full, PMC11090185, 14 Dec 2026: it grades varices only as small <5 mm or large ≥5 mm, and says "in the absence of varices" with no size) '
+      + 'nor, as far as could be read, AASLD 2024 (Fig. 2 gives the 5 mm small/large cut-off) defines "no varices" by a size: endoscopy reports varices as present or absent. '
+      + 'So the floor is the model\'s definition, kept at the engine\'s value (owner H2, 14 Dec 2026).',
+    scope: 'words',
+    guard: ['(?<![\\w.,<>≥≤])2\\.5 mm(?![\\w/])'],
   },
 
   // ---- the model's own choice, not a guideline's ----

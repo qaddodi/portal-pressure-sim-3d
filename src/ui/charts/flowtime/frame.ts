@@ -5,7 +5,8 @@ import { look, type Look } from '../looks.ts';
 import type { Frame, Shape } from '../scene.ts';
 import { RX as RX0 } from '../plot/rx-bands.generated.js';
 import { yOf, decOf } from '../plot/scales.ts';
-import { MINUTES, type FlowRef, clockTicks, cw, flowGeo, flowTimeFit, headLeft, linesOf, legendOf, showsOf, startPlan, withUnit, xAt, rxGap, type FlowSeries, type Geo, type LineRow } from './model.ts';
+import { MINUTES, type FlowRef, clockTicks, cw, flowGeo, flowTimeFit, headLeft, lineValue, linesOf, legendOf, showsOf, startPlan, xAt, rxGap } from './model.ts';
+import type { FlowSeries, Geo, LineRow } from './model.ts';
 import { count } from '../../text/count.ts';
 
 export const RX = RX0 as unknown as Record<string, [name: string, on: (params: unknown) => boolean, tone: string]>;
@@ -121,7 +122,7 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
   // the lowest row a head's value may stand on: its baseline clears the clock's axis by the text's own descender and halo ("4.0 mmHg" stood on the axis line, the g and the halo struck through it, Portal vein thrombosis 5, capture 6ec6d323)
   const floorY = B - 0.5 * f;
   heads.forEach(({ hx, hy, v, i }) => {
-    const [, , , col, , unit, d] = LINES[i]!, txt = withUnit(v, d, unit), tw = cw(txt, f * 1.1, true), left = headLeft(hx, hy, tw, f, w, boxes);
+    const [, , key, col, , unit, d] = LINES[i]!, txt = lineValue(key, v, d, unit), tw = cw(txt, f * 1.1, true), left = headLeft(hx, hy, tw, f, w, boxes);
     const dot = lk('ft.dot', {}, col);
     shapes.push({ k: 'circle', cx: hx, cy: hy, r: Math.max(4, f * 0.42), fill: dot.fill, pen: { color: dot.stroke!, w: dot.width! } });
     // near the start the first value is already there: the head's own value waits
@@ -197,7 +198,7 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
   // a reference: another state's value of a line, a dashed tick over the plot's right third in the line's colour with its words at the tick's left, on its own row, so the words never meet a head's value (those stand at the right)
   for (const r of spec.refs ?? []) {
     const j = r.slot === 'flow' ? 1 : 0, Y = j ? upY : lowY, col = LINES[j]![3], y = clamp(Y(r.v), T, B), x0 = X(ax.from + (ax.end - ax.from) * 0.62);
-    const rl = lk('plot.line', {}, col), words = `${r.text} ${withUnit(r.v, LINES[j]![6], LINES[j]![5])}`;
+    const rl = lk('plot.line', {}, col), words = `${r.text} ${lineValue(LINES[j]![2], r.v, LINES[j]![6], LINES[j]![5])}`;
     shapes.push({ k: 'line', x1: x0, x2: R, y1: y, y2: y, pen: { color: rl.stroke!, w: Math.max(1, (rl.width ?? 2) * 0.7), dash: [4, 3] } });
     // its words keep off every other word and, where a place allows, off the lines (A-D10, capture 3531bdfa:
     // "EVL alone 6.5 mm" printed over "16.4 mmHg" and an axis number): the row beside the tick first,
@@ -262,7 +263,11 @@ export const minuteOf = (ser: FlowSeries, k: number) => (k >= 1 ? ser.ax.end : s
 export function flowTimeLabel(ser: FlowSeries, keys: readonly string[], clock: 'meal' | 'days', values?: readonly number[], stented = false): string {
   const LINES = linesOf(keys, stented);
   return `${LINES[0]![4]} and ${LINES[1]![4].toLowerCase()} ${clock === 'days' ? `over ${count(ser.ax.end, 'day')}` : 'around a meal'}: `
-    + LINES.map(([slot, , , , name, unit, d], j) => { const a = ser[slot === 'flow' ? 'flow' : 'pv']; return `${name.toLowerCase()} ${withUnit(a[0]!, d, unit)} to ${withUnit(values?.[j] ?? a.at(-1)!, d, unit)}`; }).join(', ');
+    + LINES.map(([slot, , key, , name, unit, d], j) => {
+      // (in running words the floor's word is lower case: "varix 3.8 mm to none")
+      const a = ser[slot === 'flow' ? 'flow' : 'pv'], said = (v: number) => { const t = lineValue(key, v, d, unit); return /\d/.test(t) ? t : t.toLowerCase(); };
+      return `${name.toLowerCase()} ${said(a[0]!)} to ${said(values?.[j] ?? a.at(-1)!)}`;
+    }).join(', ');
 }
 
 /** The treatments a slide's tool shades that are on in the slide's state (rx-bands.js: each band shown when the state's params have it on). */
