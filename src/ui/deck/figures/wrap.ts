@@ -302,6 +302,8 @@ export function onPaper(px: Pixels, alpha: Float32Array): Uint8ClampedArray {
 /** Tint a pixel may keep and still be paper, of 255; the share of an island's seen ink that may lie past its own shape; the band at a scene's frame (share of each side) and the share of it
  *  that may be tinted; how dark a pixel is near-black, and the share of the seen ink that may be near-black (a vessel the renderer failed to colour: 14 Dec, every mixed vein printed black). */
 export const PAPER_TINT = 6, ISLAND_BLEED = 0.002, RING = 0.015, RING_TINT = 0.01, NEAR_BLACK = 50, BLACK_SHARE = 0.004;
+/** A near-black area counts only where it is wider than 2 x BLACK_THICK + 1 cells (the lobule's dark outlines and nuclei are thinner: they were named as black vessels on every microscope figure). */
+export const BLACK_THICK = 2;
 
 /** What is wrong with a figure as it prints (`shown`: onPaper's pixels, w x h): the stage's ground bleeding round an island, a scene whose frame does not fade to paper, or near-black areas.
  *  An empty list for a figure that prints clean. `plate` figures print whole in their rounded frame and are judged only for near-black. */
@@ -312,8 +314,10 @@ export function groundFaults(shown: Pixels, opts: { island: boolean; plate?: boo
   if (!seen) return out;
   if (opts.island && !opts.plate) {
     const near = grow(inkCore(shown, white), w, h, Math.max(2, Math.round(w * 0.006)));
+    // (the fade at the picture's own frame is the design where a drawing runs off it, so it is not a bleed: only what lies past the shape inside that band counts)
+    const band = Math.ceil(FEATHER * Math.min(w, h)) + SEAM;
     let bad = 0;
-    for (let i = 0; i < w * h; i++) if (!near[i] && inkOf(data, i, white) > PAPER_TINT) bad++;
+    for (let y = band; y < h - band; y++) for (let x = band; x < w - band; x++) if (!near[y * w + x] && inkOf(data, y * w + x, white) > PAPER_TINT) bad++;
     if (bad > ISLAND_BLEED * seen) out.push(`the ground bleeds round the drawing (${((bad / seen) * 100).toFixed(1)}% of its ink lies past its shape)`);
   } else if (!opts.plate) {
     const rw = Math.max(2, Math.round(w * RING)), rh = Math.max(2, Math.round(h * RING));
@@ -325,8 +329,12 @@ export function groundFaults(shown: Pixels, opts: { island: boolean; plate?: boo
     }
     if (bad > RING_TINT * all) out.push(`the frame does not fade to paper (${((bad / all) * 100).toFixed(1)}% of its edge is tinted)`);
   }
+  // (an area, not a line: a drawing's own dark outlines and nuclei are a few cells thick at most, a vein drawn black is wider than BLACK_THICK cells and survives the shrink)
+  const dark = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) dark[i] = Math.max(data[i * 4]!, data[i * 4 + 1]!, data[i * 4 + 2]!) < NEAR_BLACK ? 1 : 0;
+  const thick = shrink(dark, w, h, BLACK_THICK);
   let black = 0;
-  for (let i = 0; i < w * h; i++) if (Math.max(data[i * 4]!, data[i * 4 + 1]!, data[i * 4 + 2]!) < NEAR_BLACK) black++;
+  for (let i = 0; i < w * h; i++) if (thick[i]) black++;
   if (black > BLACK_SHARE * seen) out.push(`near-black areas (${((black / seen) * 100).toFixed(1)}% of the ink): a vessel drawn without its colour`);
   return out;
 }

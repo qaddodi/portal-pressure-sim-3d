@@ -84,3 +84,18 @@ test('a figure with no island wears the fade at its own frame alone, and upsampl
   const flat = upsample(new Float32Array(12).fill(0.5), 4, 3, 17, 13);
   assert.ok(flat.every((v) => Math.abs(v - 0.5) < 1e-6));
 });
+
+// The checks named every microscope figure "a vessel drawn without its colour" (the lobule's dark outlines and nuclei) and "ground bleeds" (the soft fade where a drawing runs off its frame, which is the design).
+test('thin dark outlines are not a black vessel, a wide black vein still is, and the fade at the frame is not a bleed', () => {
+  const lines = picture(W, H, (x, y) => ((x % 20 < 2 || y % 20 < 2) ? [10, 12, 20] : [222, 218, 212]));
+  assert.deepEqual(groundFaults({ data: onPaper(lines, paperAlpha(W, H)), w: W, h: H }, { island: false }), [], 'a grid of 2-cell dark lines is a drawing\'s outline');
+  const dots = picture(W, H, (x, y) => (((x % 24) - 12) ** 2 + ((y % 24) - 12) ** 2 < 6 ? [10, 12, 20] : [222, 218, 212]));
+  assert.deepEqual(groundFaults({ data: onPaper(dots, paperAlpha(W, H)), w: W, h: H }, { island: false }), [], 'nuclei are small dark dots');
+  const vein = picture(W, H, (x) => (Math.abs(x - cx) < 14 ? [8, 8, 8] : [222, 218, 212]));
+  assert.ok(groundFaults({ data: onPaper(vein, paperAlpha(W, H)), w: W, h: H }, { island: false }).some((f) => /near-black/.test(f)));
+  // an island that runs off the right edge: its tissue fades there, and that band is not judged
+  const runs = picture(W, H, (x, y) => (Math.hypot(x - cx, y - cy) < 100 || x > W - 30 ? ((Math.floor(x / 12) + Math.floor(y / 12)) % 2 ? [90, 120, 220] : [230, 150, 140]) : null));
+  const soft = islandAlpha(runs, GROUND);
+  assert.ok(soft);
+  assert.equal(groundFaults({ data: onPaper(runs, soft!), w: W, h: H }, { island: true }).filter((f) => /bleeds/.test(f)).length, 0);
+});
