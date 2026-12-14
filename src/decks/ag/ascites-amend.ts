@@ -36,7 +36,8 @@ export const AMEND = {
     slide: 'lvp',
     swaps: [
       ['In the model, albumin raises the serum albumin and the plasma oncotic pressure, and the ascites reaccumulates more slowly on "Ascites returns in two weeks". ',
-        'In the model, albumin raises the serum albumin, and it wears off over the following days. The belly refills at the same pace with or without it, since the sodium the kidney keeps sets that. '],
+        'In the model, albumin raises the serum albumin, and it wears off over the following days. '
+        + 'The belly refills at the same pace with or without it, since the sodium the kidney keeps sets that. '],
       ['AKI and faster reaccumulation of ascites.', 'AKI and an earlier readmission.'],
     ],
   },

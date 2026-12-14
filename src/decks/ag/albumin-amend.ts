@@ -42,7 +42,8 @@ export const AMEND = {
       ['which can cause AKI, hyponatremia and faster reaccumulation of ascites (post-paracentesis circulatory dysfunction).',
         'which can cause a rise in renin, hyponatremia, AKI and an earlier readmission (post-paracentesis circulatory dysfunction).'],
       ['(Ginès, Gastroenterology 1996, PMID 8831595). This dose',
-        '(Ginès, Gastroenterology 1996, PMID 8831595). The belly refills at the same pace with or without albumin, since the sodium the kidney keeps sets that; albumin changes the kidney\'s answer, not the belly. This dose'],
+        '(Ginès, Gastroenterology 1996, PMID 8831595). The belly refills at the same pace with or without albumin, '
+        + 'since the sodium the kidney keeps sets that; albumin changes the kidney\'s answer, not the belly. This dose'],
     ],
   },
   line: {
