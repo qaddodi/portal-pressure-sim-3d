@@ -512,12 +512,36 @@ function chartName(svg: string): string {
   return ` ${head.replace(/[.,;\s]+$/, '')}.`;
 }
 
+/** What a chart says, as the clauses of its own sentence ("Pressure from gut to heart", "Intestine 26", "HVPG 3.2"…), and the case it names, if any. */
+const claimsOf = (svg: string): { head: string; name: string; says: Set<string> } => {
+  const label = /aria-label="([^"]*)"/.exec(svg)?.[1] ?? '', name = /data-name="([^"]*)"/.exec(svg)?.[1] ?? '';
+  const [head = '', ...rest] = label.split(/:\s+/);
+  return { head, name, says: new Set(rest.join(': ').split(/\s*[,;]\s+|\.\s+/).map((c) => c.trim().replace(/\.$/, '')).filter(Boolean)) };
+};
+
+/** A chart a later one of the talk says in full and adds to, or draws again with the same numbers (the HVPG ladder of one patient, then the same ladder with the EUS-PPG bracket; the catheter
+ *  tracing as free, wedged, then with the HVPG; the SAAG plane on two slides): the fuller, later one prints, the earlier is the same chart told less (his round-2 critic, 14 Dec: the ladder twice). */
+export function supersededCharts(ordered: readonly string[]): Set<string> {
+  const claims = ordered.map(claimsOf), gone = new Set<string>();
+  ordered.forEach((svg, i) => {
+    const a = claims[i]!;
+    if (!a.says.size || !/\d/.test([...a.says].join(' '))) return;
+    for (let j = i + 1; j < ordered.length; j++) {
+      const b = claims[j]!;
+      if (b.head !== a.head || b.name !== a.name || samePicture(ordered[j]!) === samePicture(svg)) continue;
+      if ([...a.says].every((c) => b.says.has(c))) { gone.add(svg); return; }
+    }
+  });
+  return gone;
+}
+
 /** Each chart picture once in the notes: a picture an earlier block already printed is left out of the later ones (run7 proof, 13 Dec: Circulation printed the same gut-to-heart
- *  ladder as Fig. 4 and Fig. 6, a page apart; his "NO repetitions. At all."). */
+ *  ladder as Fig. 4 and Fig. 6, a page apart; his "NO repetitions. At all."), and a chart a later one says in full is left out (supersededCharts). */
 function onceEach(blocks: readonly NoteBlock[], charts: ReadonlyMap<string, readonly string[]>): Map<string, string[]> {
+  const parts = blocks.flatMap((b) => b.parts), gone = supersededCharts(parts.flatMap((s) => charts.get(s.id) ?? []));
   const seen = new Set<string>(), out = new Map<string, string[]>();
-  for (const s of blocks.flatMap((b) => b.parts)) {
-    const fresh = (charts.get(s.id) ?? []).filter((svg) => { const k = samePicture(svg); if (seen.has(k)) return false; seen.add(k); return true; });
+  for (const s of parts) {
+    const fresh = (charts.get(s.id) ?? []).filter((svg) => { const k = samePicture(svg); if (gone.has(svg) || seen.has(k)) return false; seen.add(k); return true; });
     if (fresh.length) out.set(s.id, fresh);
   }
   return out;
