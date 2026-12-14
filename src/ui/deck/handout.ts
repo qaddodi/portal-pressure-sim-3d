@@ -158,8 +158,8 @@ const paper = (S: string): string => `
   ${S} .screen .eq { font-size: 10.4pt; } ${S} .screen p + p { margin-top: 1.6mm; }
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last, ${S} .pic .pic-one + :is(.pic-one, .pic-last) { margin-top: 1.6mm; }
   ${S} .pic { margin-top: 4mm; }
-  /* a chart has no square corner on paper: the card's own ground is drawn rounded (its rounded rect, its clip) and a chart with none (an algorithm's tree, a staircase of stages) has no box at all, so the
-     picture itself is never rounded: a corner radius on the box cut the Baveno stages' fourth bar short at its right end (Circulation, 14 Dec) */
+  /* a chart has no square corner on paper: the card's own ground is drawn rounded, and a chart with none (a tree, the stages' staircase) has no box, so the picture itself is not rounded:
+     a corner radius on the box cut the Baveno stages' fourth bar short at its right end (Circulation, 14 Dec) */
   /* a caption as a journal sets one: "Fig. N" in the accent, the plain caption, and the key at the right, its colour bar rounded with its two ends (a source key as short rounded strokes) */
   ${S} :is(.fig-key, .pic-cap) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 2mm; row-gap: .6mm; margin: 2mm 0 0; font-size: 7.4pt; line-height: 10pt; color: var(--ink-2); }
   ${S} :is(.fig-key, .pic-cap) .fk-no { margin: 0; font-weight: 600; color: var(--accent); letter-spacing: .01em; }
@@ -455,8 +455,18 @@ const keyHTML = (parts: Slide[], fps: (Fp | null)[], fpAt: At): string => (parts
  *  pictures (more than two: the six patients of a ladder) is `many`: its pictures flow on into the next column one by one, each kept whole, rather than holding the block's top together. */
 function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly string[]> | undefined, no = 0): { html: string; many: boolean; named: boolean } {
   if (!charts) return { html: '', many: false, named: false };
-  const seen = new Set<string>(), svgs: string[] = [];
-  for (const svg of parts.flatMap((s) => charts.get(s.id) ?? [])) { const k = samePicture(svg); if (!seen.has(k)) { seen.add(k); svgs.push(svg); } }
+  const seen = new Set<string>(), svgs: string[] = [], told = new Set<string>();
+  for (const part of parts) {
+    // (a chart a part's card draws again, the same course at the slide that follows it, is the one chart: told by its head and its case's name, so the later part's copy, which starts from the
+    // state its slide begins in and so joins its first dot to the course with a vertical stroke, never prints: Carvedilol 5 to 6, 14 Dec)
+    const now = new Set<string>();
+    for (const svg of charts.get(part.id) ?? []) {
+      const k = samePicture(svg), t = chartHead(svg);
+      if (seen.has(k) || told.has(t)) continue;
+      seen.add(k); now.add(t); svgs.push(svg);
+    }
+    for (const t of now) told.add(t);
+  }
   const many = svgs.length > 2;
   if (!svgs.length) return { html: '', many, named: false };
   // (the chart is a figure of the article too, numbered in the one sequence with the slide's figures, its number under it; a slide of many pictures keeps the number with its last
@@ -480,6 +490,9 @@ function captionOf(svg: string): string {
   const c = /^<svg [^>]*data-caption="([^"]*)"/.exec(svg)?.[1];
   return c ? ` ${c.replace(/&quot;/g, '"').replace(/&amp;/g, '&')}` : '';
 }
+
+/** What a chart is, told apart from its numbers: the head of its sentence (the label before the colon) and the case it names, if any. */
+const chartHead = (svg: string): string => `${(/aria-label="([^"]*)"/.exec(svg)?.[1] ?? '').split(':')[0]}|${/data-name="([^"]*)"/.exec(svg)?.[1] ?? ''}`;
 
 /** A chart's name for its caption, as a journal's caption opens: the head of the picture's own sentence (its aria-label, from the card's build: "Pressure from gut to heart"), when that head
  *  carries no number (a number printed in a caption would be a second telling of the chart's own; the notes say each thing once) and is short; otherwise nothing, and the chart takes no number. */
