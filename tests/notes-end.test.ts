@@ -2,12 +2,14 @@
 //   1. no brace is left in anything the notes print: the Day talk's closing question printed "a portal flow of {pvFlow@fasting}" as written, because the summary, the aims and the
 //      questions to close were never read through the readings' braces as a slide's words are;
 //   2. each line of "In this chapter" carries the page its first block starts on, found after the sheets are laid (numberOutline);
-//   3. the review's sizes all follow one scale (--e), which fitEnd sets, and its numbers, kickers and hairlines are the review's own.
+//   3. a question is asked once: "More questions" never repeats a question of "Check what you remember" (Circulation printed two), and sameQuestion tells the same question from a near one;
+//   4. the review's sizes all follow one scale (--e), which fitEnd sets, and its numbers, kickers and hairlines are the review's own.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { CSS, handoutHTML } from '../src/ui/deck/handout.ts';
 import { numberOutline, END_SCALES } from '../src/ui/deck/notes-end.ts';
+import { sameQuestion } from '../src/ui/deck/same-question.ts';
 import { Doc, el, para, all, type El } from './notes-wrap-dom.ts';
 
 const IDS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
@@ -43,4 +45,20 @@ test('the review is set by one scale: every size of its questions, answers and k
   }
   assert.deepEqual([...END_SCALES], [...END_SCALES].sort((a, b) => b - a));
   assert.ok(END_SCALES.every((s) => s > 1 && s <= 1.3), 'type at most a third larger: a short review stands in its own type, it does not shout');
+});
+
+test('a question is asked once in the notes: More questions leaves out what Check what you remember asks, in any wording', async () => {
+  assert.ok(sameQuestion('What HVPG defines clinically significant portal hypertension?', 'What HVPG defines clinically significant portal hypertension (CSPH)?'));
+  assert.ok(sameQuestion('Which veins form the portal vein?', 'Which two veins join to form the portal vein?'));
+  assert.ok(!sameQuestion('What is the normal portal pressure gradient?', 'What HVPG defines clinically significant portal hypertension?'));
+  assert.ok(!sameQuestion('How is the HVPG calculated?', 'How is the HVPG measured and what does it not show in prehepatic disease?'), 'a short question is not the same as a long one that shares two words');
+  const bad: string[] = [];
+  const questions = (html: string): string[] => [...html.matchAll(/<p class="q">([^<]*)<\/p>/g)].map((m) => m[1]!);
+  for (const id of IDS) {
+    const html = handoutHTML((await loadBuiltin(id))!);
+    const more = /<section class="check later">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '', close = /<section class="check">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+    const all = [...questions(more), ...questions(close)];
+    all.forEach((a, i) => all.slice(i + 1).forEach((b) => { if (sameQuestion(a, b)) bad.push(`${id}: "${a}" / "${b}"`); }));
+  }
+  assert.deepEqual(bad, [], 'a question of the end is printed once (handout.ts later)');
 });

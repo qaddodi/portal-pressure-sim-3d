@@ -31,7 +31,7 @@ test('every slide with a compare row that moves the figure is asked for as a gro
       extra += mine.filter((a) => !a.button!.own).length;
     }
     // (a slide that is not a group's keeps the plan's own ask)
-    for (const a of asks.filter((x) => !x.button)) assert.ok(blocksOf(d).some((b) => b.parts[0]!.id === a.block), `${d.id}/${a.block}: a block of the notes`);
+    for (const a of asks.filter((x) => !x.button)) assert.ok(blocksOf(d).some((b) => b.parts[0]!.id === a.of), `${d.id}/${a.block}: a block of the notes`);
   }
   assert.ok(groups >= 60 && extra >= 80, `${groups} groups, ${extra} pressed figures`);
 });
@@ -54,11 +54,11 @@ test('a lens button colours its figure with its own lens; the others keep the sl
 });
 
 test('a pressed figure is marked with what was chosen; two figures of a slide that are the same picture compare equal whatever their keys', () => {
-  const ask = { block: 'a#2', slide: 'a', lens: 'oxygen', button: { k: 1, of: 2, label: 'Fe & "O"', own: false } };
+  const ask = { block: 'a#2', of: 'a', at: { k: 'end' as const }, label: null, slide: 'a', lens: 'oxygen', button: { k: 1, of: 2, label: 'Fe & "O"', own: false } };
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><mask id="fm-a2"></mask></svg>';
   const marked = stampState(svg, ask);
   assert.match(marked, /^<svg data-panel="Fe &amp; &quot;O&quot;" data-lens="oxygen" xmlns=/);
-  assert.equal(stampState(svg, { block: 'a', slide: 'a', lens: null }), svg, 'a figure of no button is left as it is');
+  assert.equal(stampState(svg, { block: 'a', of: 'a', at: { k: 'end' }, label: null, slide: 'a', lens: null }), svg, 'a figure of no button is left as it is');
   assert.equal(sameKey(marked, 'a#2'), sameKey(svg.replace('fm-a2', 'fm-a3'), 'a#3'));
   assert.match(sameAs('a'), /^<svg [^>]*data-same="a"/);
   assert.equal(stateKey('x', 0), 'x'); assert.equal(stateKey('x', 2), 'x#3');
@@ -66,7 +66,7 @@ test('a pressed figure is marked with what was chosen; two figures of a slide th
 
 test('a notes block that prints one figure prints the slide\'s own button\'s, wherever it falls in the group, and follows a same-picture mark', () => {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>';
-  const mk = (n: number, own: boolean, k: number): string => stampState(svg, { block: stateKey('a', k), slide: 'a', lens: null, button: { k, of: 3, label: `B${n}`, own } });
+  const mk = (n: number, own: boolean, k: number): string => stampState(svg, { block: stateKey('a', k), of: 'a', at: { k: 'end' }, label: null, slide: 'a', lens: null, button: { k, of: 3, label: `B${n}`, own } });
   const group = new Map([['a', mk(1, false, 0)], ['a#2', mk(2, true, 1)], ['a#3', mk(3, false, 2)]]);
   assert.match(ownFigure(group, 'a')!, /data-panel="B2"/);
   // (the own figure came out as the first button's: it stands as a mark of it, and the first's figure is the one printed)

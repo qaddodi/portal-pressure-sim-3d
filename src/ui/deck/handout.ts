@@ -16,6 +16,7 @@ import type { Deck, Slide, EqPart } from '../../decks/schema.ts';
 import { parseLine, type Piece } from '../text/line.ts';
 import { reading, lineText } from './line-text.ts';
 import { outlineOf, OBJECTIVES_HEAD } from '../../decks/outline.ts';
+import { sameQuestion } from './same-question.ts';
 import { CHECK_TITLE } from '../../decks/check.ts';
 import { caseOf } from '../../decks/schema.ts';
 import { slideFps, type Fp } from '../talk/slide-states.ts';
@@ -26,7 +27,7 @@ import { sayOf } from '../../decks/say/index.ts';
 import { textbookDeck } from '../../decks/say/textbook.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
-import { readoutsOf, readoutsHTML, chartText, READOUT_CSS } from './notes-readouts.ts';
+import { readoutsOf, readoutsHTML, chartText, labelsOf, READOUT_CSS } from './notes-readouts.ts';
 import { labsHTML, labsCSS } from './notes-labs.ts';
 import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter, panelsOf, readPanel, svgAspect } from './figures/group.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
@@ -183,6 +184,8 @@ const paper = (S: string): string => `
   ${S} .fig.group .gp-grid { display: flex; flex-wrap: wrap; justify-content: center; margin-bottom: calc(var(--gap) * -1); }
   ${S} .fig.group .gp { position: relative; flex: none; width: var(--pw); aspect-ratio: var(--ar); margin: 0 calc(var(--gap) / 2) var(--gap); }
   ${S} .fig.group .gp svg { width: var(--full); height: var(--full); }
+  /* (set in a column, a group is two panels a row: a third of a column is too small for a name) */
+  ${S} .col .fig.group .gp { width: var(--pwc); }
   ${S} .gp-no { position: absolute; left: 1.6mm; top: .8mm; font: 600 9pt/1 Inter, system-ui, sans-serif; color: var(--ink); -webkit-text-stroke: .7mm var(--paper); paint-order: stroke fill; }
   ${S} .gp-legend { display: inline-flex; flex-wrap: wrap; column-gap: 3mm; row-gap: .6mm; }
   ${S} .gp-legend b, ${S} .gp-for { font-weight: 600; color: var(--ink); } ${S} .gp-for { margin-right: 1.4mm; }
@@ -316,12 +319,14 @@ ${READOUT_CSS}
 /* the end of the chapter, set as a textbook sets its review (owner brief 14 Dec: "the end-of-chapter review section of a great medical textbook"): each question in the sans, semibold, black,
    its answer under it in the reading face in the second ink, the number large in the accent at the left, a hairline between questions. --e is the scale the end is set at: 1, or what
    notes-end.ts fitEnd found the last sheet takes, so a short review fills its page in larger type instead of standing in a corner over blank paper. */
-.full.paged .check { --e: 1; padding-top: calc(var(--e) * 4.4mm); }
+/* (the defaults are on the page, not on the review: the sheets' own --e and --g, which fitEnd sets, are inherited from there) */
+.full.paged { --e: 1; --g: 1; }
+.full.paged .check { padding-top: calc(var(--e) * 4.4mm); }
 .full.paged .check h2 { font-size: calc(18pt + var(--e) * 2pt); }
-.full.paged .check li { position: relative; margin-top: 0; padding: calc(var(--e) * 3.2mm) 0 calc(var(--e) * 3mm) calc(var(--e) * 8.6mm); border-top: .5pt solid var(--rule); }
+.full.paged .check li { position: relative; margin-top: 0; padding: calc(var(--e) * var(--g) * 3.2mm) 0 calc(var(--e) * var(--g) * 3mm) calc(var(--e) * 8.6mm); border-top: .5pt solid var(--rule); }
 .full.paged .check .qhead li, .full.paged .col > .check > ol:first-child > li { border-top: 0; padding-top: calc(var(--e) * 1.6mm); }
 .full.paged .check .qhead { margin-bottom: 0; }
-.full.paged .check li::before { position: absolute; left: 0; top: calc(var(--e) * 3.1mm); font-size: calc(var(--e) * 12.5pt); line-height: 1; }
+.full.paged .check li::before { position: absolute; left: 0; top: calc(var(--e) * var(--g) * 3.1mm); font-size: calc(var(--e) * 12.5pt); line-height: 1; }
 .full.paged .check .qhead li::before, .full.paged .col > .check > ol:first-child > li::before { top: calc(var(--e) * 1.5mm); }
 .full.paged .check .q { margin: 0; font-size: calc(var(--e) * 9.8pt); line-height: calc(var(--e) * 13pt); font-weight: 600; letter-spacing: -.003em; color: var(--ink); }
 .full.paged .check .a { margin: calc(var(--e) * 1.3mm) 0 0; font-family: ${BODY.stack}; font-variation-settings: ${BODY.axes};
@@ -330,7 +335,7 @@ ${READOUT_CSS}
 /* (the section a later question is from, a small line of capitals over it: the number stands level with the question) */
 .full.paged .later .from { display: block; margin: 0 0 calc(var(--e) * .7mm); font-size: calc(var(--e) * 6.4pt); line-height: calc(var(--e) * 8pt); font-weight: 600;
   letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
-.full.paged .later li::before { top: calc(var(--e) * 5.4mm); }
+.full.paged .later li::before { top: calc(var(--e) * (var(--g) * 3.1mm + 2.3mm)); }
 .full.paged .later .qhead li::before, .full.paged .col > .later > ol:first-child > li::before { top: calc(var(--e) * 3.8mm); }
 /* the end mark: a small mark in the accent after the article's last word, its corners rounded */
 .full.paged .say p.fin::after { content: ''; display: inline-block; width: 1.7mm; height: 1.7mm; margin-left: 1.4mm; border-radius: .5mm; background: var(--accent);
@@ -441,7 +446,7 @@ const readingsIn = (line: string | undefined): string[] =>
 
 /** "On screen": the rest of what the room sees on the slide's cards, in their order (the case card, then each card's line but the first, which is the block's key line: keyHTML),
  *  with the readings of the moment that no line already prints. Each line prints once on the page (owner, 1 Dec 2026: "NO repetitions. At all.") */
-function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | null = null, others = ''): string {
+function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | null = null, others = '', labels: readonly string[] = []): string {
   const rows: string[] = [];
   const c = caseOf(parts[0]!);
   if (c) rows.push(`<p class="case">${esc(plainText(c.text, fps[0] ?? null, fpAt))}${parts[0]!.caseQ ? ` ${esc(plainText(parts[0]!.caseQ, fps[0] ?? null, fpAt))}` : ''}</p>`);
@@ -456,7 +461,7 @@ function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | n
   const key = parts[0]!.line ? lineHTML(parts[0]!.line, fps[0] ?? null, fpAt) : '';
   // (the readings the page already prints, in its words or on its chart with the unit, are not said again)
   const printed = `${(key + rows.join('')).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')} ${others}`;
-  const t = readoutsHTML(readoutsOf(last, fps[parts.length - 1] ?? null, before, (id) => fpAt(id), said, printed));
+  const t = readoutsHTML(readoutsOf(last, fps[parts.length - 1] ?? null, before, (id) => fpAt(id), said, printed, labels));
   if (t) rows.push(t);
   // (the test cards' laboratory readings, ruled as a textbook's lab table: notes-labs.ts)
   const labs = labsHTML(last, fps[parts.length - 1] ?? null, said, (key + rows.join('')).replace(/<[^>]+>/g, '').replace(/\s/g, ' '));
@@ -613,10 +618,12 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
     ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? blockLens : null, key: same ? keyOf(blockLens) : null, names: namesOf(panels[0]!) }) : null;
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   const what = lg ? `<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}</span>` : '';
-  const cap = `<p class="fig-key gp-cap">${num}${what}<span class="gp-legend">${legend.map((l) => `<span><b>${esc(l.slice(0, 1))}</b>${esc(l.slice(1))}</span>`).join(' ')}</span></p>`;
-  const chars = (lg ? lg.title.length + lg.sentence.length + 2 : 0) + legend.join('  ').length;
-  const vars = `--pw:${pct(g.pw)};--gap:${pct(g.gap)};--full:${pct(1)};--ar:${a.toFixed(4)}`;
-  return `<figure class="fig group" data-n="${n}" data-aspect="${g.aspect.toFixed(4)}" data-cap-chars="${chars}" data-cap-keys="${keys.length}" style="${vars}">`
+  // (the legend of the panels on a line of its own, like a key row: the caption's first line is nowrap, its words share the line with the number only)
+  const row = `<p class="fig-key fig-scale gp-legend-row"><span class="gp-legend">${legend.map((l) => `<span><b>${esc(l.slice(0, 1))}</b>${esc(l.slice(1))}</span>`).join(' ')}</span></p>`;
+  const cap = `<p class="fig-key gp-cap">${num}${what}</p>${row}`;
+  const chars = lg ? lg.title.length + lg.sentence.length + 2 : 0;
+  const vars = `--pw:${pct(g.pw)};--pwc:${pct(0.5 - g.gap)};--gap:${pct(g.gap)};--full:${pct(1)};--ar:${a.toFixed(4)}`;
+  return `<figure class="fig group" data-n="${n}" data-aspect="${g.aspect.toFixed(4)}" data-cap-chars="${chars}" data-cap-keys="${keys.length + 1}" style="${vars}">`
     + `<div class="gp-grid" data-cols="${colsOf(n)}">${pics}</div>${cap}${keys.join('')}</figure>`;
 }
 
@@ -659,7 +666,7 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
 ${key ? `<div class="line-say"><p>${key}</p></div>` : ''}
 ${o.same ? '' : figureHTML(b, figures, o.fig, o.again)}
-${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`)}
+${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, [...labelsOf(pics.html), ...(o.same ? [] : labelsOf(figureSvgOf(b, figures) ?? ''))])}
 ${pics.many ? '' : pics.html}
 </div>
 ${pics.many ? pics.html : ''}
@@ -698,7 +705,16 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
     const at = head.length < 12 ? -1 : d.slides.findIndex((s) => [s.vignette, s.question, s.caseQ, s.line].some((x) => !!x && x.includes(head)));
     return plainText(t, fps[at >= 0 ? at : d.slides.length - 1] ?? null, fpAt);
   };
-  const later = blocks.filter((b) => laterOf(d, b) && b.asks.length);
+  // (a question kept for the end is left out of "More questions" when the quick check asks the same, or an earlier one of them does: each question is asked once in the notes)
+  const asked: string[] = d.checks.map(([q]) => q), later: (readonly [NoteBlock, [string, string]])[] = [];
+  for (const b of blocks) {
+    if (!laterOf(d, b)) continue;
+    for (const x of b.asks) {
+      if (asked.some((a) => sameQuestion(a, x[0]))) continue;
+      asked.push(x[0]);
+      later.push([b, x]);
+    }
+  }
   // (the number of the block each line of the running order starts at: its page is found once the sheets are laid)
   const startOf = (name: string): number | null => blocks.find((b) => (b.section ?? b.title) === name)?.n ?? null;
   const charts = drawn && onceEach(blocks, drawn);
@@ -735,7 +751,7 @@ ${d.objectives.map((o, i) => `<li data-n="${i + 1}">${esc(plain(o))}</li>`).join
 </header>
 ${blocks.map((b, i) => blockHTML(d, b, fps, fpAt, charts, figures, marks[i])).join('\n')}
 ${later.length ? `<section class="check later"><p class="lbl">${LEARNER.laterKick}</p><h2>${LEARNER.later}</h2><ol>${
-  later.flatMap((b) => b.asks.map((x) => [b, x] as const)).map(([b, x], i) => `<li data-n="${i + 1}"><p class="from">Section ${numText(b)}</p>${askHTML(x)}</li>`).join('')}</ol></section>` : ''}
+  later.map(([b, x], i) => `<li data-n="${i + 1}"><p class="from">Section ${numText(b)}</p>${askHTML(x)}</li>`).join('')}</ol></section>` : ''}
 ${d.checks.length ? `<section class="check"><p class="lbl">${LEARNER.check}</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
   d.checks.map(([q, a], i) => `<li data-n="${i + 1}"><p class="q">${esc(checkText(q, q))}</p><p class="a">${esc(checkText(a, q))}</p></li>`).join('')}</ol></section>` : ''}
 <p class="foot">The values at each step were computed when these notes were made.${figures?.size ? ` ${FIGS_FOOT}` : ''}

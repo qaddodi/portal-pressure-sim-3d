@@ -16,9 +16,10 @@ import { figureShot } from '../../../scene/figure-shot.ts';
 import { readLayers } from '../../capture/capture-dom.ts';
 import { readStyle } from '../../layout-snap.ts';
 import type { Item } from '../../shell/figure-image.ts';
-import type { Deck } from '../../../decks/schema.ts';
+import { caseOf, type Deck } from '../../../decks/schema.ts';
 import { LOOKS, type LookChoice } from '../../../looks/looks.ts';
 import { MICRO_RATIO, MICRO_QUALITY, isMicroscope, type FigureAsk } from './blocks.ts';
+import { tagPanel } from './group.ts';
 import { figureSvg, figureWords } from './svg.ts';
 import { GRID_W, INK_W, ISLAND_W, ROWS, bakedAlpha, edged, figureAlpha, groundFaults, inkAttr, inkGrid, isPlate, islandSoft, nameRects, parseColour, whitenGround, wrapRows,
   wrapRowsLeft, type Rect } from './wrap.ts';
@@ -181,9 +182,18 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   const at = stopOf(a.slide);
   if (at < 0 || !live()) return null;
   const store = useUi.getState, stops = store().stops.length;
-  if (j.needsBackJump(store().pos.stop, at, stops)) store().go(stops - 1);
-  store().go(at);
-  await j.stepToEnd({ stop: () => store().pos.stop, move: (m) => store().move(m), still: async () => { await still(); } }, at);
+  // (a slide's second figure goes on from where its first left the talk; the first goes to the slide)
+  if (store().pos.stop !== at) {
+    if (j.needsBackJump(store().pos.stop, at, stops)) store().go(stops - 1);
+    store().go(at);
+  }
+  const walker = { stop: () => store().pos.stop, beat: () => store().pos.beat, move: (m: 'next' | 'back') => store().move(m), still: async () => { await still(); } };
+  if (a.at.k === 'view') {
+    // (one of the slide's camera views: its own, or the beat after it; a card in front of the slide, its case or question, is a beat of its own)
+    const s = store().stops[at];
+    const front = s?.kind === 'slide' && caseOf(s.slide) ? 1 : 0;
+    if (await j.stepToBeat(walker, at, front + a.at.n) !== 'there') return null;
+  } else await j.stepToEnd(walker, at);
   if (store().pos.stop !== at) store().go(at);
   const moving = await still();
   if (!live()) return null;
@@ -220,7 +230,8 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
       const drawn = takeOne(a, title, () => live, micro ? Math.max(ratio, MICRO_RATIO) : ratio, micro ? MICRO_QUALITY : QUALITY).catch((): null => null);
       const svg = await Promise.race([drawn, waitReal(FIGURE_MS).then((): null => null)]);
       live = false;
-      on.took(i, svg);
+      // (a figure of a group with a name of its own, the lobule's views: its label and lens go on it as a panel, group.ts tagPanel; a button's is marked by states.ts)
+      on.took(i, svg && a.label && !a.button ? tagPanel(svg, { label: a.label, lens: a.lens }) : svg);
     }
   } finally {
     figureShot.release();
