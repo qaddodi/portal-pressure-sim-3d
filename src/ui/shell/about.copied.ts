@@ -664,7 +664,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "{fact:share.range-40-to-69-pct}, or diameter ≥5 mm"
+             "{fact:share.range-40-to-69-pct}, or diameter {fact:varix.large}"
             ]
            },
            {

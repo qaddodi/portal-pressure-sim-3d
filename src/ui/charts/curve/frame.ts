@@ -16,6 +16,7 @@ import { heldToRoom } from '../profile/model.ts';
 import { tableH } from '../../layout/chart-box.ts';
 import { caseCallouts } from '../../deck/from2d/card-tiles.js';
 import { hvpgBesideStent, PSG } from '../../../engine/hv-flag.ts';
+import { varixFloorWord } from '../../../shared/cuts.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -367,7 +368,8 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     const idx = ys.map((v: number, i: number) => (Number.isFinite(v) ? i : -1)).filter((i: number) => i >= 0);
     if (!idx.length) return;
     for (const [i, side] of [[idx[0], -1], [idx[idx.length - 1], 1]] as [number, number][]) {
-      const txt = minusFixed(ys[i], l.d), tw = 1.1 * cw(txt, f, true), px = X(xs[i]), py = Y(ys[i]);
+      // (a varix under the model's floor is the word the tile prints, never a size: fact varix.none, owner H2)
+      const txt = varixFloorWord(l.k, ys[i]) ?? minusFixed(ys[i], l.d), tw = 1.1 * cw(txt, f, true), px = X(xs[i]), py = Y(ys[i]);
       const an = side < 0 ? 'start' : 'end', cs = [-0.6, 1.4, -1.7, 2.5].map((dy) => ({ x: px - side * 0.5 * f, y: py + dy * f, anchor: an }));
       const pl = P.placeWord(cs, tw, f, { ...ob, boxes, lines: ob.lines.map((q: Any) => ({ ...q, w: 3 })) });
       boxes.push(pl.box);
@@ -387,7 +389,7 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     });
     want.forEach(({ px, py }) => boxes.push([px - ddr, py - ddr, px + ddr, py + ddr]));
     want.forEach(({ j, px, py }) => {
-      const l = ls[j], y = goal!.ys[j] as number, txt = withUnit(minusFixed(y, l.d), l.unit, true), tw = 1.1 * cw(txt, f, true);
+      const l = ls[j], y = goal!.ys[j] as number, txt = varixFloorWord(l.k, y) ?? withUnit(minusFixed(y, l.d), l.unit, true), tw = 1.1 * cw(txt, f, true);
       const cs = [-0.9, -1.8, 1.9, 2.8].flatMap((dy) => [
         { x: px + 0.7 * f, y: py + dy * f, anchor: 'start' }, { x: px - 0.7 * f, y: py + dy * f, anchor: 'end' }, { x: px, y: py + dy * f, anchor: 'middle' }]);
       const pl = P.placeWord(cs, tw, f, obs);

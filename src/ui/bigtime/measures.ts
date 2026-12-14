@@ -3,6 +3,7 @@
 import { fmt } from '../charts/fmt.ts';
 import type { TraceKey } from './reader-types.ts';
 import { PSG } from '../../engine/hv-flag.ts';
+import { varixFloorWord } from '../../shared/cuts.ts';
 import { READING_COLOUR } from '../charts/plot/reading-colours.generated.js';
 
 /** A reading's series token from the charts' one table (READING_COLOUR), without its dashes: one colour per number (L13), so a measure on the Chart wears what its number wears
@@ -73,7 +74,7 @@ export const MEASURES: readonly Measure[] = [
   { id: 'map', key: 'map', name: 'Arterial pressure', short: 'MAP', group: 'bp', lane: 'bp', ...rc('map'), scale: same, words: (v) => `${Math.round(v)} mmHg`, row: (v) => String(Math.round(v)), on: false },
   { id: 'app', key: 'app', name: 'Perfusion pressure', short: 'APP', group: 'bp', lane: 'bp', tok: 'tr-ra', scale: same, words: (v) => `${Math.round(v)} mmHg`, row: (v) => String(Math.round(v)), on: false },
   { id: 'hr', key: 'hr', name: 'Heart rate', short: 'Heart rate', group: 'bp', lane: 'hr', tok: 'tr-var', scale: same, words: (v) => `${Math.round(v)} bpm`, row: (v) => String(Math.round(v)), on: false },
-  { id: 'vx', key: 'vx', name: 'Varix size', short: 'Varix', group: 'varix', lane: 'vx', ...rc('varix'), scale: same, words: (v) => `${fmt(v, 1)} mm`, row: (v) => fmt(v, 1), on: false },
+  { id: 'vx', key: 'vx', name: 'Varix size', short: 'Varix', group: 'varix', lane: 'vx', ...rc('varix'), scale: same, words: (v) => varixFloorWord('vx', v) ?? `${fmt(v, 1)} mm`, row: (v) => varixFloorWord('vx', v) ?? fmt(v, 1), on: false },
   { id: 'he', key: 'he', name: 'HE risk (model)', short: 'HE risk (model)', group: 'brain', lane: 'he', ...rc('he'), scale: same, words: (v) => `${fmt(v, 2)} ${heWord(v)}`, row: (v) => heWord(v), on: false },
   { id: 'habr', key: 'habr', name: 'Artery response', short: 'Artery', group: 'artery', lane: 'habr', tok: 'tr-wedge', scale: same, words: (v) => `${fmt(v, 2)}×`, row: (v) => `${fmt(v, 2)}×`, on: false },
 ];

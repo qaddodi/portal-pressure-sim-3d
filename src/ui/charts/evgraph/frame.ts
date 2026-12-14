@@ -5,7 +5,7 @@ import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
 import { fitHeight, type Frame, type Shape, type TextShape } from '../scene.ts';
-import { LINE, cw as cwReal, withUnit } from '../flowtime/model.ts';
+import { LINE, cw as cwReal, lineValue } from '../flowtime/model.ts';
 import { EVENT_S, PRE_S, TICK_S, evCw, evGeo, evHeight, evLabel, evX, evY, eventScales, fmtN, goalSpot, valAt, type EvRun, type EvSpec } from './model.ts';
 
 const tokOf = (v: string) => v.replace(/^--/, '');
@@ -71,7 +71,7 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
       // (The goal's name inside its band, under its edge, where the band is tall enough; else its number in the margin, green.)
       const zoneH = l.Y(sc.min) - y;
       if (tgt && zoneH >= 1.25 * f) {
-        const tag = (hx: number, v: number, q: (typeof lines)[number]) => { const tw = evCw(withUnit(v, q.d, q.unit), f * 1.1, true), hy = q.Y(v); return [hx - tw - 0.6 * f, hx + tw + 0.6 * f, hy - 1.8 * f, hy - 0.4 * f] as const; };
+        const tag = (hx: number, v: number, q: (typeof lines)[number]) => { const tw = evCw(lineValue(q.k, v, q.d, q.unit), f * 1.1, true), hy = q.Y(v); return [hx - tw - 0.6 * f, hx + tw + 0.6 * f, hy - 1.8 * f, hy - 0.4 * f] as const; };
         const name = `Variceal <${fmtN(cut.v)}`;
         const at = goalSpot(L, R, f, y, l.Y(sc.min), lines.map((q) => q.Y(before[q.j]!)), endv ? lines.map((q) => q.Y(endv[q.j]!)) : undefined,
           { w: evCw(name, f), start: lines.map((q) => tag(X(0), before[q.j]!, q)), end: lines.map((q) => tag(R, (endv || before)[q.j]!, q)) });
@@ -130,7 +130,7 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
   const order = heads.map((_, i) => i).sort((p, q) => heads[p]!.hy - heads[q]!.hy);
   const spots: { x: number; y: number; anchor: 'start' | 'end' | 'middle' }[] = [];
   order.forEach((i, k) => {
-    const { l, v, hx, hy } = heads[i]!, sz = 1.1 * f, tw = evCw(withUnit(v, l.d, l.unit), sz, true);
+    const { l, v, hx, hy } = heads[i]!, sz = 1.1 * f, tw = evCw(lineValue(l.k, v, l.d, l.unit), sz, true);
     // a spot: the value's baseline dy under the head, its left edge at x0 (kept inside the card)
     const spot = (side: 'start' | 'end' | 'middle', dy: number) => {
       const want = side === 'start' ? hx + 0.6 * f : side === 'end' ? hx - 0.6 * f - tw : hx - tw / 2, x0 = Math.max(0, Math.min(w - tw, want)), y = hy + dy;
@@ -148,7 +148,7 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
   heads.forEach(({ l, v, hx, hy }, i) => {
     const dot = lk('ft.dot', {}, l.c), vl = lk('ft.v', { off: false }, l.c), at = spots[i]!;
     shapes.push({ k: 'circle', cx: hx, cy: hy, r: Math.max(4, f * 0.42), fill: dot.fill, pen: { color: dot.stroke!, w: dot.width! } });
-    shapes.push({ k: 'text', x: at.x, y: at.y, s: withUnit(v, l.d, l.unit), size: vl.size!, weight: vl.weight, color: vl.fill!, anchor: at.anchor, ...(vl.halo ? { halo: vl.halo } : {}) });
+    shapes.push({ k: 'text', x: at.x, y: at.y, s: lineValue(l.k, v, l.d, l.unit), size: vl.size!, weight: vl.weight, color: vl.fill!, anchor: at.anchor, ...(vl.halo ? { halo: vl.halo } : {}) });
   });
   return { w, h, shapes, label: evLabel(spec, before, heads.map((q) => q.v), on, t) };
 }

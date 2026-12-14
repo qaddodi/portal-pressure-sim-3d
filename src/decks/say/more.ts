@@ -237,7 +237,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     summary: 'Direction, velocity and shape place the lesion before anyone measures a pressure: prehepatic, intrahepatic, posthepatic, cardiac or in the stent.',
   },
   endoscopy: {
-    size: 'Small is <5 mm, large is ≥5 mm. This one is large.',
+    size: 'Small is {fact:varix.small}, large is {fact:varix.large}. This one is large.',
     red: 'Red wale marks are areas of wall thinning. They raise the bleeding risk at any size and do not change the size grade.',
     classes: 'Ask the room first. GOV1 runs down the lesser curve and is treated like an esophageal varix; GOV2 and IGV1 are cardiofundal and are not.',
     phg: 'Two red stomachs. Gastropathy follows the portal pressure, so an NSBB, and a TIPS if it keeps bleeding. GAVE does not, so it is treated at endoscopy.',
