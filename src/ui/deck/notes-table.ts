@@ -1,7 +1,9 @@
 // A talk's summary table (`visual: 'table'`) printed in the notes where the slide shows it (owner, 14 Dec 2026, his pick on the card "Should the notes print each talk's summary comparison
 // table?": "Print the tables"). The notes printed nothing for it, so a talk whose cover says "Ends with a comparison table" ended without one (Sites 12, and about 40 talks).
 // The cells are the card's own (talk/table-model.ts tableModel: the reference row's numbers, an arrow on every other row against it, the same cut-offs, the same legend), so paper and screen
-// never disagree. A row other than the reference prints its arrows alone, as the card does (owner, 14 Dec, 9:54 AM ET: "arrows only in tables no numbers"); the reference row and the normal ranges carry the numbers. The table is set across both columns
+// never disagree.
+// A row other than the reference prints its arrows alone, as the card does (owner, 14 Dec, 9:54 AM ET: "arrows only in tables no numbers");
+// the reference row and the normal ranges carry the numbers. The table is set across both columns
 // (`figure.pic.wide`, notes-pages.ts wideStep), numbered in a sequence of its own ("Table 1"), its legend as its caption. A table whose numbers are not all known prints nothing: never a stand-in.
 // The trial tables keep their own form (notes-trials.ts); the Doppler column is a trace the paper has no picture of, so it is left off.
 import type { Deck, Slide, TableRowSpec, TableSpec } from '../../decks/schema.ts';
