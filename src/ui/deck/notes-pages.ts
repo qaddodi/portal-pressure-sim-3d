@@ -150,6 +150,8 @@ export const FOOT_FIG_STEPS = [0.84, 0.76, 0.68, 0.6] as const, FOOT_ROOM_MM = 3
 export const LONE_MM = 40;
 /** The tallest a figure is grown when a sheet is laid with its figures larger than the sheet gives them (TRIES), as a share of the sheet's room. */
 export const MAX_FIG_SHARE = 0.62;
+/** How close, mm, a plate's figure is brought to the largest size its sheet allows (tryPlate). */
+export const GROW_MM = 2;
 /** A figure set to its words' depth (tryPlate): measured again at most this many times, and changed only when that saves this much height, mm (about a line and a half). */
 const SNUG_TRIES = 3, SNUG_MM = 6;
 
@@ -273,6 +275,8 @@ export interface Try {
   scale: number; spill: boolean;
   /** false: a figure keeps its size beside words that end above its foot (the room beside it takes the block's readings and chart), rather than be set to their depth */
   snug?: boolean;
+  /** the figure brought to the largest size its sheet allows between `sizes`' steps (tryPlate), rather than the step under it */
+  grow?: boolean;
 }
 /** The versions of each sheet that are laid and judged, in order; the first that leaves the sheet near full is kept at once. */
 export const TRIES: readonly Try[] = [
@@ -280,6 +284,8 @@ export const TRIES: readonly Try[] = [
   { scale: 0.74, spill: true }, { scale: 1.32, spill: true }, { scale: 0.86, spill: false },
   // (figures kept large where the sheet has the room: owner, 13 Dec, "I like big figures where there is enough space")
   { scale: 1.16, spill: true, snug: false }, { scale: 1, spill: true, snug: false },
+  // (and grown between the steps to fill the sheet's foot, Day 2, 14 Dec)
+  { scale: 1, spill: true, grow: true }, { scale: 1, spill: true, snug: false, grow: true },
 ];
 /** When the last sheet fills less than TAIL_FILL of its page, one of the last TAIL_CANDS sheets with a plate is laid again in the tighter versions of TAIL_TRIES (run). */
 export const TAIL_FILL = 0.3, TAIL_CANDS = 2;
@@ -672,15 +678,29 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const opening = !aimsOut && kept === 0;
     const sizes = s.hero ? [top] : [top, ...[...FIG_STEPS, MIN_FIG_SHARE, least].map((k) => k * want).filter((h, i, a) => h < top - 1 && a.indexOf(h) === i)];
     let laid: { plate: HTMLElement; rest: HTMLElement[]; g: Plate } | null = null, fits: number | null = null;
-    for (const h of sizes) {
+    let at = -1;
+    for (const [i, h] of sizes.entries()) {
       const a = attempt(h);
       if (!a) continue;
-      fits ??= h;
-      if (opening ? !aims || !!aims.parentElement : keeps(a.rest)) { laid = a; break; }
+      if (fits == null) { fits = h; at = i; }
+      if (opening ? !aims || !!aims.parentElement : keeps(a.rest)) { laid = a; at = i; break; }
       drop(a.plate);
     }
+    const kept1 = !!laid;
     if (!laid && fits != null) laid = attempt(fits);
     if (!laid) return fail();
+    // (the steps of `sizes` are a tenth of the figure apart, so the size kept could be up to a tenth smaller than the room allows, and the sheet's foot stood blank under it (Day 2,
+    // 14 Dec): the largest size between it and the step above that still fits (and keeps what it kept) is found by halving, to GROW_MM)
+    if (t.grow && at > 0 && !s.hero) {
+      let lo = sizes[at]!, hi = sizes[at - 1]!, ok = true;
+      while (hi - lo > GROW_MM) {
+        const mid = (lo + hi) / 2;
+        drop(laid.plate);
+        const a = attempt(mid);
+        if (a && (!kept1 || (opening ? !aims || !!aims.parentElement : keeps(a.rest)))) { laid = a; lo = mid; ok = true; } else { if (a) drop(a.plate); hi = mid; ok = false; }
+      }
+      if (!ok) laid = attempt(lo) ?? laid;
+    }
     // (words that end well above the figure's foot: the figure is set to the words' depth, so no blank stands beside it (magazine review 13 Dec, fault 2);
     // a figure that shrinks gives the words more measure, so it is measured again, at most SNUG_TRIES times, never under the last of FIG_STEPS of its size; the opening figure too, 14 Dec)
     for (let k = 0; k < SNUG_TRIES && !s.hero && !opening && t.snug !== false; k++) {
