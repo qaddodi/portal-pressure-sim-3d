@@ -1,8 +1,8 @@
 // His rulings (14 Dec 2026): "Whole numbers for stations", then "Round gradients whole too". In the printed notes every pressure and every gradient (PV, sinusoids, WHVP, FHVP, IVC, RA,
 // HVPG, PPG, PSG, EUS-PPG, across a stent, blood pressures) prints whole: in the words, the key lines, the readouts, the labs and the tables. One rule (tokens.ts paperWholeKey), pinned here
 // across every talk with a stand-in patient whose every pressure carries a tenth no talk types. The figures' own labels are the figures' (figures/svg.ts) and are left out here.
-// A number a talk types itself (a published trial's "from 16.7 to 19.2 mmHg", a question's "from 18 to 17.5 mmHg") is a quote, not a reading: it prints as typed until he rules
-// on it (asked 14 Dec), so a decimal beside mmHg is allowed only where the talk's own text types that very number.
+// A number a talk types itself (a published trial's "from 16.7 to 19.2 mmHg", a question's "from 18 to 17.5 mmHg") is a quote, not a reading: it prints as typed
+// (his pick, 14 Dec, "Keep typed numbers as published"), so a decimal beside mmHg is allowed only where the talk's own text types that very number.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
