@@ -163,6 +163,8 @@ const paper = (S: string): string => `
   ${S} .screen .eq { font-size: 10.4pt; } ${S} .screen p + p { margin-top: ${GAPS.tight}; }
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last, ${S} .pic .pic-one + :is(.pic-one, .pic-last) { margin-top: 1.6mm; }
   ${S} .pic { margin-top: ${GAPS.line}; }
+  /* (an algorithm across both columns: its natural size, 1 px = 0.2646 mm, so its words print as the app's do, centred in the band) */
+  .full.paged .wide-band .pic { width: min(100%, calc(var(--wide) * 0.2646mm)); margin-left: auto; margin-right: auto; }
   /* a chart has no square corner on paper: its box is rounded, as a figure's edge is faded. Drawing that reaches the box's edge is kept inside the rounding by notes-pages.ts trimCharts (CHART_PAD),
      so a corner radius never cuts a bar or a label short (the Baveno stages' fourth bar, Circulation, 14 Dec) */
   ${S} .pic svg { border-radius: 2.6mm; }
@@ -254,7 +256,7 @@ ${paper('.full.paged')}
 /* a block with a figure opens like a feature page in a journal (notes-wrap.ts; owner 13 Dec 2026, "like a magazine ... Science mag is a good example"; docs/approved/notes-wrap.md):
    the kicker and title across, the figure melted into the paper at the left (no box, figures/wrap.ts) and the key line and background down its right, one float a band of its height as wide
    as the figure is there, so each line stops where the figure does; the plate is the figure's height, and the block goes on in the two columns under it */
-.paged .plate-band { flex: none; } .paged .cols + .plate-band { margin-top: 1.6mm; }
+.paged .plate-band, .paged .wide-band { flex: none; } .paged .cols + .plate-band { margin-top: 1.6mm; }
 /* page 1's objectives and running order under the first figure (notes-pages.ts under; his pick, 13 Dec, "Figure first"), or at the head of a column when the sheet has no room for them there */
 /* (the running order beside them in the band, at its right, when it found no room beside the opening figure: notes-pages.ts plateStep) */
 .paged .plate-band { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .paged .plate-band > :not(.plan, .rail) { grid-column: 1 / -1; }
@@ -509,7 +511,9 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
   // (a chart is set to what it draws: its empty text slots are left out here, and notes-pages.ts trims its box to the drawing once it is laid, so no empty band stands under it)
   const shown = svgs.map((svg) => one(svg.replace(/<text\b[^>]*><\/text>/g, '')));
   const body = many && cap ? `${shown.slice(0, -1).join('')}<div class="pic-last">${shown.at(-1)}${cap}</div>` : `${shown.join('')}${cap}`;
-  return { html: `<figure class="pic${many ? ' many' : ''}">${body}</figure>`, many, named: !!name };
+  // (an algorithm too wide for a column is set across both columns at its natural size: the page lays it in a band of its own, notes-pages.ts wideStep)
+  const wide = svgs.length === 1 ? /^<svg [^>]*data-wide="([\d.]+)"/.exec(svgs[0]!)?.[1] : undefined;
+  return { html: `<figure class="pic${many ? ' many' : ''}${wide ? ' wide' : ''}"${wide ? ` style="--wide:${wide}"` : ''}>${body}</figure>`, many, named: !!name };
 }
 
 /** An instrument's caption as the picture carries it (data-caption: what is plotted against what, in a textbook's words), set after the figure's number. */

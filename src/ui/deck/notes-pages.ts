@@ -242,6 +242,10 @@ function unitsOf(full: HTMLElement): { band: HTMLElement | null; units: Unit[]; 
   return { band, units, colophon };
 }
 
+/** A unit that is an algorithm too wide for a column (handout.ts `figure.pic.wide`): it is laid across both columns at its natural size, in a band of its own (wideStep). */
+const wideOf = (u: Unit): HTMLElement | null => (u.story ? null : u.el.matches('figure.pic.wide') ? u.el
+  : u.el.children.length === 1 && (u.el.firstElementChild as HTMLElement).matches('figure.pic.wide') ? u.el.firstElementChild as HTMLElement : null);
+
 /** What is left of a story once its plate is laid, as units of the columns: fragments of the block (so they carry its classes and close with its rule), a slide's many pictures one by one. */
 function restUnits(s: Story, els: HTMLElement[]): Unit[] {
   const flat = els.flatMap((el) => (el.matches('figure.pic.many')
@@ -331,7 +335,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   const colsIn = (r: HTMLElement): HTMLElement[] => kidsOf(r);
   const regionEmpty = (): boolean => colsIn(region).every((c) => !c.children.length);
   // (a sheet that holds nothing yet: its first region empty, no plate on it)
-  const fresh = (): boolean => regionEmpty() && regionsOf(sheet).length === 1 && !bandsOf(sheet).some((b) => classed(b, 'plate-band'));
+  const fresh = (): boolean => regionEmpty() && regionsOf(sheet).length === 1 && !bandsOf(sheet).some((b) => classed(b, 'plate-band') || classed(b, 'wide-band'));
   const line = (cls: string, tag: string, left: string, right = ''): HTMLElement => {
     const e = doc.createElement(tag), a = doc.createElement('span'), b = doc.createElement('span');
     e.className = cls; a.textContent = left; b.className = cls === 'sheet-foot' ? 'n' : 'part'; b.textContent = right; e.append(a, b);
@@ -699,6 +703,25 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const deep = Math.max(0, ...ks.map((k) => readMetric(k, 'offsetTop') + readMetric(k, 'offsetHeight')));
     return Number.isFinite(deep) ? mm(deep) : 0;
   };
+  /** A wide algorithm on this sheet: the columns above it balanced (they end level, as above a plate), the chart in a band across both at its natural size, a new region under it for what follows.
+   *  'ok' when it is laid, 'end' when the room left cannot hold it (it opens the next sheet), null when it is taller than a whole sheet or the columns above cannot be balanced: it then goes in a
+   *  column as any chart does (its words at a column's size). */
+  const wideStep = (u: Unit): 'ok' | 'end' | null => {
+    const above = region, aboveUnits = joined(placed), wasEmpty = regionEmpty(), wasFresh = fresh();
+    if (!wasEmpty && !balance() && !balance(true)) return null;
+    const b = doc.createElement('div');
+    b.className = 'band wide-band';
+    if (wasEmpty) sheet.insertBefore(b, region); else { sheet.append(b, foot); newRegion(); }
+    // (in a copy of its block's section, so the block's own styles reach it)
+    const holderEl = u.from ? u.from.cloneNode(false) as HTMLElement : doc.createElement('div');
+    if (u.from) { fromOf.set(holderEl, u.from); if (!u.first) holderEl.classList.add('cont'); }
+    holderEl.append(u.el);
+    b.append(holderEl);
+    if (room() >= FIT_MM) { col = region.firstElementChild as HTMLElement; placed = []; return 'ok'; }
+    drop(b);
+    if (!wasEmpty) { drop(region); region = above; relay(aboveUnits, null); } else col = region.firstElementChild as HTMLElement;
+    return wasFresh ? null : 'end';
+  };
   const aimsUnit = (): Unit => ({ el: aims!, from: null, first: true, last: true });
   const tocUnit = (): Unit[] => (toc ? [{ el: toc, from: null, first: true, last: true }] : []);
 
@@ -779,7 +802,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const queue = [...q];
     out: while (queue.length || held.length) {
       // (a chart still waiting takes the next room there is before a plate or the end of the notes)
-      if (!queue.length || queue[0]!.story) {
+      if (!queue.length || queue[0]!.story || wideOf(queue[0]!)) {
         // (one that does not fit ends the sheet: it and the ones after it open the next, in their order)
         while (held.length) {
           const x = held.shift()!; const r = flow(x, false);
@@ -793,6 +816,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         if (r === 'end') break;
         queue.splice(0, 1, ...(r ?? u.fallback!));
         continue;
+      }
+      if (wideOf(u)) {
+        const w = wideStep(u);
+        if (w === 'ok') { queue.shift(); continue; }
+        if (w === 'end') break;
       }
       const r = flow(u, true);
       if (r === 'ok') { queue.shift(); continue; }
@@ -810,7 +838,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (last && !regionEmpty()) balance();
     // (an empty region left under a plate that reached the sheet's foot is taken away: nothing stands under the plate, so no blank columns are kept there)
     const under = kidsOf(sheet)[kidsOf(sheet).indexOf(region) - 1];
-    if (regionEmpty() && regionsOf(sheet).length > 1 && under && classed(under, 'plate-band')) drop(region);
+    if (regionEmpty() && regionsOf(sheet).length > 1 && under && (classed(under, 'plate-band') || classed(under, 'wide-band'))) drop(region);
     // (a sheet that kept room for the colophon and does not end the notes gives it back: the next sheet ends them)
     if (rest.length && colo?.parentElement === foot) drop(colo);
     const lone = !!rest[0] && !rest[0].story && floats(rest[0]) && !!rest[1]?.story;
