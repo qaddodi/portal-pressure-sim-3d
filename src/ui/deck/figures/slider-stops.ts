@@ -6,6 +6,7 @@ import { movesReadings, type WhatIf } from '../../../decks/controls.ts';
 import type { Slide } from '../../../decks/schema.ts';
 import { TILE } from '../../charts/tiles.generated.ts';
 import { valueText, type Fp } from '../../text/tokens.ts';
+import { LABEL_MAX } from './group.ts';
 
 /** The slider counts tried, in order of preference: four figures when the four values fall on the slider's own step (6 to 12 mm in steps of 1 gives 6, 8, 10, 12), else five (a slider from
  *  0 to 1 gives quarters), else three; else four snapped to the step. Never fewer than three or more than five. */
@@ -68,8 +69,6 @@ export function settingOf(s: Slide, x: number, fp: Fp | null): Setting | null {
 /** The setting as one line for a screen reader and a caption fallback: "Fibrosis: Severe; Liver stiffness 22 kPa". */
 export const settingLine = (g: Setting): string => `${g.name}: ${g.value}${g.reading ? `; ${g.reading.name} ${g.reading.value}` : ''}`;
 
-/** The longest a panel's label may be (the notes' group contract, figures/group.ts). */
-export const LABEL_MAX = 32;
 /** The label a panel carries under the group's one caption: the slider's name, its value and the key reading where they fit in LABEL_MAX characters, else the shorter forms in turn. */
 export function labelOf(g: Setting): string {
   const r = g.reading ? `${g.reading.name} ${g.reading.value}` : '';

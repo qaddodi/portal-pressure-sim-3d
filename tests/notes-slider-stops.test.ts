@@ -5,7 +5,8 @@ import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import type { Deck } from '../src/decks/schema.ts';
 import { blocksOf } from '../src/ui/deck/notes-model.ts';
 import { showsFigure } from '../src/ui/deck/figures/blocks.ts';
-import { LABEL_MAX, figureStops, keyReading, labelOf, settingOf, sliderOf, valueWords } from '../src/ui/deck/figures/slider-stops.ts';
+import { LABEL_MAX } from '../src/ui/deck/figures/group.ts';
+import { figureStops, keyReading, labelOf, settingOf, sliderOf, valueWords } from '../src/ui/deck/figures/slider-stops.ts';
 
 const IDS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
 const all = async (): Promise<Deck[]> => Promise.all(IDS.map(async (id) => (await loadBuiltin(id))!));

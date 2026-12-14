@@ -1,7 +1,7 @@
 // The figures' names laid on paper, on the printed SVG itself (owner's rules, 13 Dec 2026, for every figure of every talk and custom deck): crowded edge names in a column beside the drawing,
 // before the notes are laid out (the column widens the figure, and the words wrap its new outline); then, once each figure's printed width is known, every name grown toward 8 pt, slid off
 // the vessel strokes and kept out of the faded edge, its leader redrawn to where it now stands. The numbers are all grow.ts (pure, tested in node); this file only reads and writes the SVG.
-import { GROW_MAX, PRINT_GUESS_MM, aboutTransform, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeNames, stackOf, stackedAt, strayNames, widenRows,
+import { GROW_MAX, PRINT_GUESS_MM, aboutTransform, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
   type Link, type NameBox, type NameIn, type NameText, type Pt, type Stack } from './grow.ts';
 import { FEATHER, GRID_W, SEAM, parseInkAttr, parseWrapAttr, wrapAttr } from './wrap.ts';
 
@@ -153,7 +153,8 @@ export function columnAll(root: Element): void {
   for (const k of kids(root)) {
     if (!hasCls(k, 'fig-pic')) { columnAll(k); continue; }
     const svg = kids(k)[0];
-    if (svg && tag(svg) === 'svg') { evenNames(svg); columnNames(svg); }
+    // (a panel of a figure group keeps its shape: the group is laid out as one picture, figures/group.ts)
+    if (svg && tag(svg) === 'svg') { evenNames(svg); if (!hasCls(k, 'gp')) columnNames(svg); }
   }
 }
 
@@ -180,7 +181,7 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
   const links = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w);
   // (a plate is clipped whole, and a figure with no wrap design wears no fade: only the faded picture keeps its names inside its fade)
   const faded = svg.getAttribute('data-plate') == null && svg.getAttribute('data-wrap') != null;
-  const laid = placeNames(names, pic, unit, {
+  const { laid } = placeFit(names, pic, unit, {
     ...(rightMm ? { right: (y0: number, y1: number) => toX(rightMm(mm(y0), mm(y1))) } : {}),
     ...(leftMm ? { left: (y0: number, y1: number) => toX(leftMm(mm(y0), mm(y1))) } : {}),
     ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : 0,

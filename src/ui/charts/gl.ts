@@ -306,6 +306,23 @@ export function sharedContext(): { gl: WebGL2RenderingContext; gen: number } | n
   const gl = d?.ok ? d.context : null;
   return d && gl ? { gl, gen: d.gen } : null;
 }
+/**
+ * An `Under` drawn once into the shared context at pw x ph device pixels, as a JPEG data address (the printed notes' Doppler spectrum: the app's own shader, no second context).
+ * The picture is whole at the call: nothing else draws on this context while the notes are made. Null where the browser has no shared context or cannot make the picture.
+ */
+export async function pictureOf(under: Under, pw: number, ph: number, quality = 0.9): Promise<string | null> {
+  const d = sharedDrawer();
+  if (!d || !d.ok || !d.context || !(d.surface instanceof OffscreenCanvas)) return null;
+  d.begin(pw, ph);
+  under(d.context, pw, ph, d.gen);
+  try {
+    const blob = await d.surface.convertToBlob({ type: 'image/jpeg', quality });
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return `data:image/jpeg;base64,${btoa(bin)}`;
+  } catch { return null; }
+}
 /** For tests: forget the shared drawer (a new test world). */
 export function resetSharedGL() { shared = null; sharedFailed = false; clients.clear(); queue.clear(); roomNeededAt = 0; Object.assign(stats, { w: 0, h: 0, resizes: 0, charts: 0, passes: 0 }); }
 /** How many charts are drawing through the shared context (tests, ?perf). */

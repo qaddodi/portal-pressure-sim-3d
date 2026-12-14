@@ -19,7 +19,8 @@ import type { Item } from '../../shell/figure-image.ts';
 import type { Deck } from '../../../decks/schema.ts';
 import { LOOKS, type LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
-import { sliderOf, type Setting } from './slider-stops.ts';
+import { labelOf, sliderOf, type Setting } from './slider-stops.ts';
+import { tagPanel } from './group.ts';
 import { settingHere } from './slider-step.ts';
 import { figureSvg, figureWords } from './svg.ts';
 import { GRID_W, INK_W, ISLAND_W, ROWS, figureAlpha, groundFaults, inkAttr, inkGrid, isPlate, islandAlpha, nameRects, onPaper, paperAlpha, parseColour, whitenGround, wrapRows,
@@ -180,6 +181,8 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   const real = (ms: number): number => ms * SPEED;
   const kit = { cardUp: () => true };
   const still = async (): Promise<string> => (await k.stillPage(real, false, false, kit)).moving;
+  // (a compare button's figure is the snapshot method's (snap-walk.ts presses the button); this walk prints the slide's own state only)
+  if (a.button && !a.button.own) return null;
   const at = stopOf(a.slide);
   if (at < 0 || !live()) return null;
   const store = useUi.getState, stops = store().stops.length;
@@ -189,7 +192,7 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   if (store().pos.stop !== at) store().go(at);
   let moving = await still();
   // (a figure along a slide's slider: the slider put at its value as a finger would, and the page waited for until the press has reached the slide)
-  const slider = a.at.k === 'slider' ? { x: a.at.x, i: deck.slides.findIndex((x) => x.id === a.slide) } : null;
+  const slider = a.slider ? { x: a.slider.x, i: deck.slides.findIndex((x) => x.id === a.slide) } : null;
   const w = slider && slider.i >= 0 ? sliderOf(deck.slides[slider.i]!) : null;
   if (slider && w) {
     const [{ setWhatIfSettled }, { pressWaiting }] = await Promise.all([import('../../talk/controls-run.ts'), import('../../talk/press-pending.ts')]);
@@ -202,7 +205,7 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   const setting = slider && w ? await settingHere(deck, deck.slides[slider.i]!, slider.x) : null;
   const made = await drawFigure(title, ratio, a.block, setting ?? undefined);
   if ('why' in made) { console.warn(`[notes] ${a.slide} printed without a picture: ${made.why}`); return null; }
-  return made.svg;
+  return setting ? tagPanel(made.svg, { label: labelOf(setting), lens: a.lens }) : made.svg;
 }
 
 /** Walks `deck` in this app and hands each figure over as it is drawn; puts back what it changed when it ends (all drawn, stopped, or failed). Rejects when the talk would not open. */

@@ -8,7 +8,7 @@ import { pathFrame } from '../src/ui/charts/path/frame.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { chartType } from '../src/ui/charts/type.ts';
 // (notes-charts.ts PRINT_CHART_W; that module loads the cards, which plain node cannot)
-const PRINT_CHART_W = 330;
+const PRINT_CHART_W = 420;
 import { PAPERS, MARGINS, GAP } from '../src/ui/deck/notes-pages.ts';
 
 // (the narrowest printed column, mm: A4 less its margins and the gap, halved; at 96 px an inch a pt is 4/3 px)

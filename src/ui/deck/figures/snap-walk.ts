@@ -18,6 +18,11 @@ import type { LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
 import type { WalkHooks } from './run.ts';
 import { pressSlider, settingHere } from './slider-step.ts';
+import { labelOf } from './slider-stops.ts';
+import { tagPanel } from './group.ts';
+import { pressOption } from './press-opt.ts';
+import { sameAs, sameKey, stampState } from './states.ts';
+import type { ChoiceRef } from '../../debug/audit/capture-fast-plan.ts';
 
 /** The longest the page may take to draw its first figure before the host is called unavailable (then the old walk draws the notes' figures), ms of real time. */
 const READY_MS = 30000;
@@ -41,6 +46,16 @@ export function endOf<T extends { slideId: string; stop: number }>(items: readon
   return out;
 }
 
+/** A button's figure marked as the figure of a button (states.ts stampState), or, where it is exactly a figure of its slide already drawn, the mark of that one
+ *  (`shown`: slide, then picture to key). */
+function markButton(svg: string, a: FigureAsk, shown: Map<string, Map<string, string>>): string {
+  const seen = shown.get(a.slide) ?? new Map<string, string>(), pic = sameKey(svg, a.block), twin = seen.get(pic);
+  shown.set(a.slide, seen);
+  if (twin) return sameAs(twin, a.button!.own);
+  seen.set(pic, a.block);
+  return stampState(svg, a);
+}
+
 const waitReal = (ms: number): Promise<null> => new Promise((ok) => { clock.afterReal(() => ok(null), ms, 'notes-snap'); });
 
 /**
@@ -50,11 +65,11 @@ const waitReal = (ms: number): Promise<null> => new Promise((ok) => { clock.afte
 export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: WalkHooks, ratio: number, laps?: SnapLaps): Promise<void> {
   const t0 = clock.nowReal();
   const [{ createSnapshotApi }, plan, { stopsOf }, { procOfStop }, { prepareDeck }, { pagePrepare }, { setStaticLayout }, { setStaticApply }, { setCaptureStill }, { setCaptureSettle },
-    { holdCssStill }, { setModelBank }, { drawFigure }] = await Promise.all([
+    { holdCssStill }, { setModelBank }, { drawFigure }, { restoreStep }, { choicesNow }] = await Promise.all([
     import('../../../debug/snapshot/mount.ts'), import('../../debug/audit/capture-fast-plan.ts'), import('../presenter-machine.ts'), import('../../debug/audit/capture-proc.ts'),
     import('../../../debug/snapshot/prepare-deck.ts'), import('../../debug/audit/capture-prepare.ts'), import('../../../debug/snapshot/static/layout-once.ts'),
     import('../../../debug/snapshot/static/apply-pos.ts'), import('../../../shared/a11y/motion.ts'), import('../../cards/arrival.ts'), import('../../debug/audit/capture-still-css.ts'),
-    import('../../talk/model-bank.ts'), import('./in-app.ts'),
+    import('../../talk/model-bank.ts'), import('./in-app.ts'), import('../../../debug/snapshot/host-press.ts'), import('../../debug/audit/capture-choices.ts'),
   ]);
   // (the pictures to take: each figure's slide at the state a person is left on, as the capture plans a picked slide)
   const stops = stopsOf(deck);
@@ -68,6 +83,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
   const pick = new Set(asks.map((a) => `${deck.id}:${stopOf(a.slide)}`));
   const items = plan.planFast(fast, pick, () => 'notes');
   const picked = new Set(asks.map((a) => `${deck.id}/${a.slide}`));
+  const shown = new Map<string, Map<string, string>>();
 
   // (the host of this page: the live view is never drawn, each picture's one draw is the figure's own; a slide lands at once, its layout solved once)
   const api = createSnapshotApi({ liveDraw: false, direct: true, stableQuiet: true });
@@ -106,23 +122,37 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
             let ticket;
             const q0 = clock.nowReal();
             try { ticket = await api.prepare(plan.slideTargetOf(it, 'light')); } catch (e) { console.warn(`[notes] ${a.slide}: ${String((e as Error)?.message ?? e)}`); continue; }
+            // (a compare button's figure: the button is pressed as the room presses it and the page waited for until the press has reached the slide; the controls are put back below)
+            const press = a.button && !a.button.own ? pressOption(a.button.k, a.button.of) : null, was: ChoiceRef[] = press ? choicesNow() : [];
             try {
-              // (a figure along a slide's slider: the slide is set, then the slider is put at the figure's value as a finger would, and the picture is of the state that gives; slider-step.ts)
-              if (a.at.k === 'slider') {
-                try { ticket = await pressSlider(api, ticket, deck, a.slide, a.at.x); } catch (e) { console.warn(`[notes] ${a.slide} at ${a.at.x}: ${String((e as Error)?.message ?? e)}`); continue; }
+              if (press) {
+                ticket = await api.again!(ticket, press.run);
+                if (press.outcome() !== 'pressed') {
+                  console.warn(`[notes] ${a.slide}: the button "${a.button!.label}" was ${press.outcome() === 'gone' ? 'not on the slide' : 'one that opens another card'}`);
+                  return null;
+                }
               }
-              const setting = a.at.k === 'slider' ? await settingHere(deck, deck.slides.find((x) => x.id === a.slide)!, a.at.x) : null;
+              // (a figure along a slide's slider: the slider is put at the figure's value as a finger would, and the picture is of the state that gives; slider-step.ts)
+              if (a.slider) {
+                try { ticket = await pressSlider(api, ticket, deck, a.slide, a.slider.x); } catch (e) { console.warn(`[notes] ${a.slide} at ${a.slider.x}: ${String((e as Error)?.message ?? e)}`); continue; }
+              }
+              const setting = a.slider ? await settingHere(deck, deck.slides.find((x) => x.id === a.slide)!, a.slider.x) : null;
               const d0 = clock.nowReal();
-              const made = await drawFigure(title, ratio, a.block, setting ?? undefined);
+              const made = await drawFigure(a.button && a.button.k > 0 ? `${title}, ${a.button.label}` : title, ratio, a.block, setting ?? undefined);
               if (clock.nowReal() - q0 > SLOW_MS) {
                 const ph = Object.entries(plan.phasesOf(api.stats())).filter(([, ms]) => ms >= 50).map(([k, ms]) => `${k} ${Math.round(ms)}`).join(', ');
                 console.warn(`[notes] ${a.slide}: setting the slide ${Math.round(d0 - q0)} ms (${ph}), the figure ${Math.round(clock.nowReal() - d0)} ms`);
               }
               if ('why' in made) { console.warn(`[notes] ${a.slide} printed without a picture: ${made.why}`); return null; }
               const v = api.verify(ticket);
-              if (v.valid) return made.svg;
+              if (v.valid) return setting ? tagPanel(made.svg, { label: labelOf(setting), lens: a.lens }) : made.svg;
               console.warn(`[notes] ${a.slide}: the page moved under the picture (${v.reasons.join('; ')})`);
-            } finally { api.release(ticket); }
+            } finally {
+              if (press && api.act) {
+                try { await api.act(ticket, restoreStep(was)); } catch (e) { console.warn(`[notes] ${a.slide}: the controls could not be put back: ${String((e as Error)?.message ?? e)}`); }
+              }
+              api.release(ticket);
+            }
           }
           return null;
         };
@@ -133,6 +163,8 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
           console.warn(`[notes] ${a.slide} took ${Math.round(clock.nowReal() - f0)} ms${w ? `, waiting on ${w}` : ''}`);
         }
         api.endPicture?.();
+        // (a button's figure is marked with its words and lens; one that came out as another figure of its slide is kept as a mark of it, never a second picture)
+        if (svg && a.button) svg = markButton(svg, a, shown);
       }
       laps?.figures.push(clock.nowReal() - f0);
       on.took(i, svg);
