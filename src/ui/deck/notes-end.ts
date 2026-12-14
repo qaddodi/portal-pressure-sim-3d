@@ -47,8 +47,8 @@ const over = (sheet: HTMLElement): boolean => readMetric(sheet, 'scrollHeight') 
  *  the air between the last sheet's questions as far as that sheet takes it. A sheet that is full already (the review begins under the summary) keeps the usual size. */
 export function fitEnd(host: HTMLElement): void {
   const sheets = kids(host), last = sheets.at(-1);
-  if (!last || !has(last, 'check')) return;
-  for (const sheet of sheets.filter((s) => has(s, 'check'))) {
+  if (!last || !has(last, 'check') || last.getAttribute('data-tight') != null) return;
+  for (const sheet of sheets.filter((s) => has(s, 'check') && s.getAttribute('data-tight') == null)) {
     // (each region that holds the review was given the height its balanced columns held; it grows into the room under it)
     const regions = kids(sheet).filter((r) => cls(r, 'cols') && has(r, 'check'));
     const was = regions.map((r) => r.style.cssText);
@@ -65,6 +65,46 @@ export function fitEnd(host: HTMLElement): void {
   }
 }
 
+/** The scales and the air a review is squeezed to, to take the questions of a last sheet that holds nothing else (largest first): none smaller than a textbook's footnote. */
+const TIGHT: readonly (readonly [number, number])[] = [[1, 0.7], [0.96, 0.55], [0.92, 0.45], [0.9, 0.35], [0.88, 0.3]];
+
+/** The last sheet that holds only the end of the review (a question or two alone on a page of blank paper, Tipping 6 of 6) is taken back onto the sheet before it, its review set a little
+ *  closer, when that sheet takes them: the questions move, the colophon is set under them in the column (the foot is not changed, so the other column keeps its room), and the last sheet
+ *  goes. At none of TIGHT the sheets are left as they were. */
+export function pullBack(host: HTMLElement): void {
+  const sheets = kids(host), last = sheets.at(-1), prev = sheets.at(-2);
+  if (!last || !prev || !has(prev, 'check') || has(last, 'slide') || has(last, 'fig')) return;
+  const sections = kids(last).filter((r) => cls(r, 'cols')).flatMap((r) => kids(r)).flatMap((c) => kids(c));
+  if (!sections.length || !sections.every((x) => cls(x, 'check')) || sections.flatMap((x) => kids(x).filter((k) => k.tagName.toLowerCase() === 'ol')).length > 3) return;
+  const region = kids(prev).filter((r) => cls(r, 'cols')).at(-1), into = region ? kids(region).at(-1) : undefined, tail = into ? kids(into).at(-1) : undefined;
+  if (!region || !into || !tail || !cls(tail, 'check')) return;
+  const was = region.style.cssText, foot = kids(last).find((k) => cls(k, 'sheet-foot'));
+  const colophon = foot ? kids(foot).find((k) => cls(k, 'colophon')) : undefined, line = colophon?.textContent ?? '';
+  // (a continued list joins the list it continues; a different list is set beside it as it was)
+  const moved = sections.flatMap((x) => (x.className === tail.className ? kids(x) : [x]));
+  const home = moved.map((m) => [m, m.parentElement as HTMLElement, m.nextElementSibling] as const);
+  const note = last.ownerDocument.createElement('p');
+  note.className = 'colophon';
+  note.textContent = line;
+  region.style.cssText = 'flex: 1 1 auto;';
+  for (const m of moved) (cls(m, 'check') ? into : tail).append(m);
+  if (line) into.append(note);
+  for (const [e, g] of TIGHT) {
+    prev.style.setProperty('--e', String(e));
+    prev.style.setProperty('--g', String(g));
+    if (over(prev)) continue;
+    // (set as it was found to fit: fitEnd leaves it)
+    prev.setAttribute('data-tight', '');
+    last.remove();
+    return;
+  }
+  prev.style.removeProperty('--e');
+  prev.style.removeProperty('--g');
+  region.style.cssText = was;
+  note.remove();
+  for (const [m, parent, next] of [...home].reverse()) parent.insertBefore(m, next);
+}
+
 /** The readings a slide prints, each left out when the slide before printed it too with the same number (the model has not moved between two slides: Budd–Chiari printed
  *  "Portal vein pressure 24.0" under three slides in a row); `held` carries the last slide's readings from block to block, in the order the blocks print. */
 export const freshReadout = <T extends { key: string; value: string; unit: string }>(held: { last: string[] }, rows: readonly T[]): T[] => {
@@ -76,5 +116,6 @@ export const freshReadout = <T extends { key: string; value: string; unit: strin
 /** Everything the notes finish once their sheets stand. */
 export function finishSheets(host: HTMLElement): void {
   numberOutline(host);
+  pullBack(host);
   fitEnd(host);
 }
