@@ -104,7 +104,7 @@ export function curveGeo(t: CurveTool, ser: Any | null, dots: Any[], goal: Goal 
   const stepKey = steps ? stepKeyOf(t, dots, w, f) : null, stepH = stepKey?.rows ? stepKey.rows * 1.5 * f + 0.3 * f : 0;
   const plotH = h - 3.3 * f - stepH - ((keys0 && !altBelow ? 1 : keys0 ? 1 + altRows.length : 2) * 1.5 * f + styRows * 1.5 * f + 2 * f), most = clamp(Math.floor(plotH / (1.6 * f)) + 1, 3, 7);
   const ticksOn = t.cuts === 'ticks' || !!t.cutTicks, sL: Any = P.leftScale(ls[0].k, vals[0], most, ticksOn ? P.yCutsOf(t, ls[0].k).map((c: Any) => c.v) : [], !!t.cutTicks),
-    sR = ls[1] && !one ? P.rightScale(vals[1], sL.ticks.length, ls[1].d) : null;
+    sR = ls[1] && !one ? P.rightScale(vals[1], sL.ticks.length) : null;
   const tickCuts = ticksOn ? P.yCutsOf(t, ls[0].k).filter((c: Any) => sL.ticks.some((v: number) => Math.abs(v - c.v) < 1e-6)) : [];
   const keys = keyLs.map((l: Any) => ({ ...l, w: (l.bare ? 0 : 22) + cw(l.name, f, 1) + 6 + cw(l.unit, f) + kvW }));
   const oneRow = keys.length < 2 || keys[0].w + keys[1].w + 2 * f <= w, rowH = 1.5 * f, legH = ((oneRow && !altBelow ? 1 : oneRow ? 1 + altRows.length : 2) + styRows) * rowH;
