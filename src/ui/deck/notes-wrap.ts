@@ -73,12 +73,17 @@ export const KEY_MM = 8.5;
 /** The width of a caption that is the figure's number alone ("Fig. 12"), mm. */
 export const NUM_W_MM = 14;
 /** A figure's legend as the notes size it (handout.ts figureHTML: the number, a title and one sentence at 8 pt, then a colour key line): its letters, and whether a key line follows. */
-export interface Cap { chars: number; row: boolean }
+export interface Cap {
+  chars: number; row: boolean;
+  /** the legend's height as the page measured it, mm, at the figure's width (notes-pages.ts tryPlate): the estimate from its letters is never taken under it */
+  mm?: number;
+}
 /** The width the number takes beside the legend's words, an 8 pt letter's average advance with the space it wraps at, a line's height, the air above the legend, and the key line's height, mm. */
 const CAP_ROW_CHARS = 90;
 const CAP_NUM_MM = 11, CAP_CHAR_MM = 1.5, CAP_LINE_MM = 3.7, CAP_AIR_MM = 2, CAP_KEY_MM = 4.3;
 /** The room a legend takes under a figure `figW` mm wide: its lines, rounded up, and its key line. */
-export const captionMm = (c: Cap, figW: number): number => Math.max(KEY_MM, CAP_AIR_MM + Math.ceil((c.chars * CAP_CHAR_MM) / Math.max(20, figW - CAP_NUM_MM)) * CAP_LINE_MM + (c.row ? CAP_KEY_MM : 0));
+export const captionMm = (c: Cap, figW: number): number =>
+  Math.max(KEY_MM, c.mm ?? 0, CAP_AIR_MM + Math.ceil((c.chars * CAP_CHAR_MM) / Math.max(20, figW - CAP_NUM_MM)) * CAP_LINE_MM + (c.row ? CAP_KEY_MM : 0));
 /** The narrowest a chart beside a figure is set, as a share of a column's width (handout.ts sets the same floor). */
 export const CHART_SHARE = 0.8;
 /** The air above a plate's body (under its title) and under it (over the columns that go on), mm: handout.ts sets them, the plate's room counts them. */

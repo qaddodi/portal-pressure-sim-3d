@@ -146,6 +146,8 @@ export const WORDS_MM = 30;
 export const COL_FIG_STEPS = [0.92, 0.84] as const;
 /** The widths, as shares of a column, a figure may take at a sheet's foot rather than leave the room there blank (footFig); and the least room, mm, worth trying it in. */
 export const FOOT_FIG_STEPS = [0.84, 0.76, 0.68, 0.6] as const, FOOT_ROOM_MM = 30;
+/** The widths, as shares of a column, a figure taller than a whole column on its own is set at, the first that fits: never cut off at the page's foot (gastric-varices Figs 7 and 8, 14 Dec pm). */
+export const LONE_FIG_STEPS = [0.76, 0.68, 0.6, 0.52, 0.44, 0.36] as const;
 /** Columns that cannot be balanced still take a plate under them when one ends no more than this short of the other, mm (a figure that cannot be shared, beside the words after it). */
 export const LONE_MM = 40;
 /** The tallest a figure is grown when a sheet is laid with its figures larger than the sheet gives them (TRIES), as a share of the sheet's room. */
@@ -229,7 +231,9 @@ function unitsOf(full: HTMLElement): { band: HTMLElement | null; units: Unit[]; 
       }
       const pieces = parts.map((el, i): Unit => ({
         el, from: sec, first: i === 0, last: i === parts.length - 1, breaks: el.matches('div.say'),
-        ...(story?.group && el.matches('div.top') && el.firstElementChild?.matches('figure.fig.group') ? { band: story } : {}),
+        // (the group's picture under its heading too: since a heading keeps what it heads (018fe2922) the picture is never its top's first child, and a group read only as a first child
+        // fell into a column, its panels and their monitors past the page's foot, its caption and keys cut off (gastric-varices Figs 7 and 8, 14 Dec pm))
+        ...(story?.group && el.matches('div.top') && ([...el.children] as HTMLElement[]).some((k) => k.matches('figure.fig.group')) ? { band: story } : {}),
       }));
       if (story) units.push({ el: sec, from: null, first: true, last: true, story, fallback: pieces });
       else units.push(...pieces);
@@ -472,10 +476,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** Whether an element is or holds a figure or a chart (two levels down: a block's top, a column's fragment). */
   const carriesFig = (e: HTMLElement, depth = 2): boolean =>
     ['figure', 'svg'].includes(e.tagName.toLowerCase()) || classed(e, 'pic-last') || (depth > 0 && kidsOf(e).some((k) => carriesFig(k, depth - 1)));
-  const ownFig = (u: Unit): HTMLElement | null => {
-    const f = u.el.matches('div.top') && u.el.children.length === 1 ? u.el.firstElementChild as HTMLElement : null;
-    return f?.matches('figure.fig') ? f : null;
-  };
+  // (the top's figure under its heading too: a heading keeps what it heads in its unit (018fe2922), and a figure reached only when it stood alone was never set smaller under its title)
+  const ownFig = (u: Unit): HTMLElement | null => (u.el.matches('div.top') ? kidsOf(u.el).find((k) => k.matches('figure.fig')) ?? null : null);
 
   const put = (u: Unit): void => {
     const h = holder(u);
@@ -568,7 +570,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   const shrink = (u: Unit): boolean => {
     const own = ownFig(u);
     const mine = (): HTMLElement | undefined => kidsOf(col).filter((x) => fromOf.get(x) === u.from).flatMap((x) => kidsOf(x))
-      .map((x) => (x.matches('div.top') ? x.firstElementChild as HTMLElement | null : null)).filter((x): x is HTMLElement => !!x?.matches('figure.fig')).at(-1);
+      .flatMap((x) => (x.matches('div.top') ? kidsOf(x) : [])).filter((x) => x.matches('figure.fig')).at(-1);
     const f = own ?? (u.last && u.from ? mine() : undefined);
     if (!f) return false;
     const w = colOf(roomOf(o.box).w), was = f.style.getPropertyValue('width'), now = was ? parseFloat(was) : w;
@@ -579,6 +581,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     }
     if (was) f.style.setProperty('width', was); else f.style.removeProperty('width');
     return false;
+  };
+  /** A unit alone in its column that still runs past it: its figure set smaller, LONE_FIG_STEPS, the first width that fits; the smallest when none does. */
+  const lone = (u: Unit): void => {
+    const f = ownFig(u), w = colOf(roomOf(o.box).w);
+    if (!f) return;
+    for (const k of LONE_FIG_STEPS) {
+      f.style.setProperty('width', `${(k * w).toFixed(1)}mm`);
+      if (!over()) return;
+    }
   };
   /** A block's figure set at the foot of the current column, smaller than a column figure may usually be (FOOT_FIG_STEPS), when that is what keeps the room there from going blank;
    *  false (the column as it was) when it does not fit even so, or the column has little room. */
@@ -630,6 +641,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         if (rest) { if (!next()) return rest; u = rest; continue; }
         if (!whole()) { if (!next()) return u; continue; }
         put(u);
+        // (too tall for a whole column on its own: its figure is set smaller until it fits, never cut off at the page's foot (the column clips what runs past it): a group of panels with
+        // their monitors printed its caption, key and scale under the folio, gastric-varices Figs 7 and 8, 14 Dec pm)
+        if (over()) lone(u);
         next();
         return 'ok';
       }
@@ -728,16 +742,28 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (!wide(Math.min(want, can))) return fail();
     // (a figure of height h, its words filled beside it: null when the plate leaves the columns no room)
     const attempt = (h: number): { plate: HTMLElement; rest: HTMLElement[]; g: Plate } | null => {
-      const g = plateOf(rows, s.aspect, page.w, h, s.key, share, s.cap);
+      let g = plateOf(rows, s.aspect, page.w, h, s.key, share, s.cap);
       // (the plate rule: names never under 6.5 pt, lines beside never past 112 mm; a figure that cannot keep both goes in a column (plateHolds). A hero or a group spans the page)
       if (!big && !plateHolds(g.figW, Math.max(0, ...rows), page.w, s.floorW)) return null;
-      const els = plateEls(s, g, side);
+      const build = (): ReturnType<typeof plateEls> => {
+        const e = plateEls(s, g, side);
+        // (a chart beside the figure keeps a column's width)
+        e.text.style.setProperty('--col', `${colOf(page.w).toFixed(2)}mm`);
+        for (const k of kidsOf(b)) drop(k);
+        b.append(e.plate);
+        return e;
+      };
+      let els = build();
+      // (the figure stands in its plate out of the flow (position: absolute), so the plate is as tall as its plan, which sized the legend from its letters: a group's legend, its panel row and
+      // its scale and artery keys ran past the plan, and past the page's foot, unseen by every measure (gastric-varices Figs 7 and 8, 14 Dec pm). The figure as printed is measured, and
+      // where it runs past the plan the plan is made again with its legend as tall as it prints)
+      const real = mm(readMetric(els.body.firstElementChild as HTMLElement, 'offsetHeight')), plan = g.steps.reduce((a, x) => a + x.h, 0);
+      if (s.key && real > plan + 0.3) {
+        g = plateOf(rows, s.aspect, page.w, h, s.key, share, { ...(s.cap ?? { chars: 0, row: false }), mm: real - g.figH });
+        els = build();
+      }
       // (page 1's running order beside the opening figure, after its words, its readings and its chart, where it fits (the approved samples, 14 Dec))
       const st = toc && !aimsOut ? { ...s, after: [...s.after, toc] } : s;
-      // (a chart beside the figure keeps a column's width)
-      els.text.style.setProperty('--col', `${colOf(page.w).toFixed(2)}mm`);
-      for (const k of kidsOf(b)) drop(k);
-      b.append(els.plate);
       const fh = (g.steps.reduce((a, x) => a + x.h, 0) * 96) / 25.4;
       let rest = fill(st, els.text, () => readMetric(els.body, 'offsetHeight') > fh + 0.5, drop);
       // (page 1's objectives a band across the sheet under the opening plate (his pick on the outside reviews, 13 Dec, "Figure first"; the samples' band, 14 Dec), counted in the room the
@@ -990,9 +1016,27 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // (the picture of a figure group: a band across the sheet when its panels are PANEL_MIN_SHARE of the measure there; else it waits for the head of the next sheet while the words after it
       // fill this one, as a textbook floats its figures)
       if (u.band) {
-        const own: Story = { ...u.band, head: [], line: null, after: [], paras: [], asks: [], lead: false, hero: true };
+        // (its heading, where the unit carries it, goes across over the band, as a plate's does)
+        const kids = kidsOf(u.el), at = kids.findIndex((k) => k.matches('figure.fig.group')), headed = at > 0;
+        const own: Story = { ...u.band, ...(headed ? {} : { head: [], line: null, eqs: null }), after: [], paras: [], asks: [], lead: false, hero: true };
         if (tryPlate(own, t)) { queue.shift(); continue; }
-        if (!(fresh() && !bandsOf(sheet).length)) { floated.push(queue.shift()!); continue; }
+        if (!(fresh() && !bandsOf(sheet).length)) {
+          // (the picture waits for the next sheet's head; its heading stays here, the block's words under it, so no words print ahead of their heading)
+          if (headed) {
+            const part = (ks: HTMLElement[], cont: boolean): HTMLElement => {
+              const e = u.el.cloneNode(false) as HTMLElement;
+              e.append(...ks.map((k) => k.cloneNode(true) as HTMLElement));
+              if (cont) e.classList.add('cont');
+              return e;
+            };
+            const pic: Unit = { ...u, el: part(kids.slice(at), true), first: false, goesOn: true };
+            queue[0] = { ...u, el: part(kids.slice(0, at), u.el.classList.contains('cont')), band: undefined, last: false };
+            floated.push(pic);
+            continue;
+          }
+          floated.push(queue.shift()!);
+          continue;
+        }
       }
       const after = queue[1];
       wordsNext = !!after && after.from === u.from && !after.story && after.el.matches('div.say');
