@@ -27,6 +27,8 @@ import { endOf, itemFor } from './item-of.ts';
 export { endOf, itemFor };
 import { pressOption } from './press-opt.ts';
 import { sameAs, sameKey, stampState } from './states.ts';
+import { stampStep } from './proc-steps.ts';
+import { foldAlike, keepsFor } from './pair-alike.ts';
 import type { ChoiceRef } from '../../debug/audit/capture-fast-plan.ts';
 
 /** The longest the page may take to draw its first figure before the host is called unavailable (then the old walk draws the notes' figures), ms of real time. */
@@ -115,6 +117,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
       const sized = figureShot.take(want, { keepSize: true, restore: false });
       if (sized) { sized.canvas.width = 0; sized.canvas.height = 0; }
     };
+    const restOf = keepsFor(asks), kept = new Map<number, string>();
     // (a timeline's day 0 is drawn after the days done of its slide: timeline.ts walkOrder)
     for (const i of walkOrder(asks)) {
       if (on.stopped()) break;
@@ -179,7 +182,10 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
       }
       laps?.figures.push(clock.nowReal() - f0);
       // (a figure of a group with a name of its own, the lobule's views: its label and lens go on it as a panel, group.ts tagPanel; a button's is marked by states.ts)
-      on.took(i, svg && a.label && !a.button ? tagPanel(svg, { label: a.label, lens: a.lens }) : svg);
+      let out = svg && a.label && !a.button ? stampStep(tagPanel(svg, { label: a.label, lens: a.lens }), a) : svg;
+      // (a timeline whose two pictures look alike prints the days done once, with a note: pair-alike.ts)
+      if (restOf.has(a.of) && out) { out = await foldAlike(asks, i, out, kept, on.took); if (out?.startsWith('<svg') && !out.startsWith('<svg data-same')) kept.set(i, out); }
+      on.took(i, out);
     }
   } finally {
     notesCamera.wholeRoute = false;

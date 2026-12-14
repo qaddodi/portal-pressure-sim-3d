@@ -1,0 +1,102 @@
+// A timeline's two figures that look alike (14 Dec 2026, critic round 7: Budd-Chiari "Anticoagulation first" printed two huge figures of 24.0 and 23.9 mmHg that no one can tell apart, and so did the
+// meal slides). When day 0 and the days done differ by no more than a person could see, the notes print ONE figure, the days done, and say in its legend that almost nothing changed.
+// The judgement is of the pictures themselves (the colours of the drawn figure, read at a small size) and of the numbers its names print; the thresholds were set on the pairs the notes print
+// (the anticoagulation, the meal, a breath and a scar-free month all sit under them; a stent, a clot and an ascites sit far over).
+import type { FigureAsk } from './blocks.ts';
+import { figKey } from './group.ts';
+import { sameAs } from './states.ts';
+import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
+
+/** The mean colour distance (of 441) under which two pictures look alike, over the whole small picture. */
+export const MEAN_MAX = 3;
+/** The share of the small picture whose colour moved by more than `MOVED`, under which two pictures look alike. */
+export const SHARE_MAX = 0.01;
+/** A colour distance (of 441) a person sees as a change of the picture. */
+export const MOVED = 40;
+/** A number the names print that moved by this much or more says the pair is no alike, whatever the colours. */
+export const NUMBER_MOVE = 1;
+
+export interface PictureStats { mean: number; share: number }
+
+/** The numbers a figure's names print (its aria label carries them, "Portal vein 24.0"), in order. */
+export function numbersOf(svg: string): number[] {
+  const label = /\saria-label="([^"]*)"/.exec(svg.slice(0, 2000))?.[1] ?? '';
+  return [...label.matchAll(/(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])/g)].map((m) => Number(m[0]));
+}
+
+/** Whether two figures look alike: their pictures' colours and the numbers on their names. Pure: the stats come from `pictureStats`. */
+export function lookAlike(stats: PictureStats | null, a: string, b: string): boolean {
+  if (!stats || stats.mean >= MEAN_MAX || stats.share >= SHARE_MAX) return false;
+  const x = numbersOf(a), y = numbersOf(b);
+  if (x.length !== y.length) return false;
+  return x.every((v, i) => Math.abs(v - y[i]!) < NUMBER_MOVE);
+}
+
+const lower = (s: string): string => lcFirst(s);
+/** What the legend says of a pair that looks alike: "The drawing looks the same from day 0 (diagnosis) to 2 months later." The words of the two panels' own captions. */
+export function noteOf(start: string, end: string): string {
+  const what = start.replace(/^Day 0:?\s*/, '').trim();
+  return `The drawing looks the same from day 0${what ? ` (${lower(what)})` : ''} to ${lower(end.trim())}.`;
+}
+
+/** The figure marked with the note its legend will say (figures.ts reads it back: `noteOfSvg`). */
+export function withNote(svg: string, note: string): string {
+  return svg.replace(/^<svg /, `<svg data-note="${note.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" `);
+}
+export function noteOfSvg(svg: string): string {
+  const v = /\sdata-note="([^"]*)"/.exec(svg.slice(0, 400))?.[1] ?? '';
+  return v.replace(/&lt;/g, '<').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+}
+
+/** The pair a day 0 ask has with the days done: the index of the other ask of its block when the block is exactly the two, else -1. */
+export function partnerOf(asks: readonly Pick<FigureAsk, 'block' | 'of' | 'at'>[], i: number): number {
+  const a = asks[i]!;
+  if (a.at.k !== 'rest' || a.at.rest !== 'start') return -1;
+  const own = asks.flatMap((x, k) => (x.of === a.of ? [k] : []));
+  if (own.length !== 2) return -1;
+  return asks.findIndex((x) => x.block === figKey(a.of, 2));
+}
+
+const decode = (svg: string): Promise<ImageData | null> => new Promise((ok) => {
+  const m = /href="(data:image\/[a-z]+;base64,[^"]+)"/.exec(svg);
+  if (!m) { ok(null); return; }
+  const img = new Image();
+  img.onload = () => {
+    const c = Object.assign(document.createElement('canvas'), { width: 96, height: 93 }), g = c.getContext('2d', { willReadFrequently: true });
+    if (!g) { ok(null); return; }
+    g.drawImage(img, 0, 0, 96, 93);
+    ok(g.getImageData(0, 0, 96, 93));
+  };
+  img.onerror = () => { ok(null); };
+  img.src = m[1]!;
+});
+
+/** How far two figures' pictures are from each other, or null where either cannot be read. */
+export async function pictureStats(a: string, b: string): Promise<PictureStats | null> {
+  const [p, q] = await Promise.all([decode(a), decode(b)]);
+  if (!p || !q) return null;
+  let sum = 0, moved = 0;
+  const n = p.width * p.height;
+  for (let i = 0; i < n; i++) {
+    const d = Math.hypot(p.data[i * 4]! - q.data[i * 4]!, p.data[i * 4 + 1]! - q.data[i * 4 + 1]!, p.data[i * 4 + 2]! - q.data[i * 4 + 2]!);
+    sum += d;
+    if (d > MOVED) moved++;
+  }
+  return { mean: sum / n, share: moved / n };
+}
+
+/** What a walk hands over for ask `i` once drawn: the figure itself, or, for a day 0 whose picture looks like its days done, the mark of that figure (states.ts `sameAs`, which the page never prints
+ *  twice) after the days done were handed over again with the note the legend says. `kept` holds the figures of the walk's timeline pairs by ask; `took` hands a figure over. */
+export async function foldAlike(
+  asks: readonly Pick<FigureAsk, 'block' | 'of' | 'at' | 'label'>[], i: number, svg: string | null, kept: Map<number, string>, took: (i: number, svg: string | null) => void,
+): Promise<string | null> {
+  const j = partnerOf(asks, i);
+  const end = j >= 0 ? kept.get(j) : undefined;
+  if (!svg || !end || !svg.startsWith('<svg') || !end.startsWith('<svg')) return svg;
+  if (!lookAlike(await pictureStats(svg, end), svg, end)) return svg;
+  took(j, withNote(end, noteOf(asks[i]!.label ?? '', asks[j]!.label ?? '')));
+  return sameAs(asks[j]!.block, true);
+}
+
+/** The asks whose figures a walk keeps for `foldAlike`: those of a block that has a timeline rest. */
+export const keepsFor = (asks: readonly Pick<FigureAsk, 'of' | 'at'>[]): Set<string> => new Set(asks.filter((x) => x.at.k === 'rest').map((x) => x.of));

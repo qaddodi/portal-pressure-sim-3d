@@ -21,6 +21,8 @@ import { idPrefix } from '../charts/svg.ts';
 import { INSTRUMENT_TOOLS } from '../../decks/charts.ts';
 import { WAIT_WORDS } from '../charts/fit.ts';
 import { STRIP_W } from './notes-wrap.ts';
+import { planOfSlide, stepClocks, stepPlanOf, stepsKey } from './figures/proc-steps.ts';
+import type { PrintStep } from '../charts/print-step.ts';
 
 /** The width a printed chart is laid out at, px. The card's words keep the sizes the card gives them (12 to 13.6 px, its type floor), and the picture is set to its column: laid out at 420 px a
  *  chart's smallest word prints at 7 pt in the narrowest column (87 mm), a journal figure's labels, where laid out at the 330 px of a side card on a Mac they printed at 9 pt, as large as the body. */
@@ -100,7 +102,7 @@ const noFlow = (deckId: string): Map<string, string> => { let m = noFlows.get(de
 export const noFlowLines = (deckId: string): ReadonlyMap<string, string> => noFlow(deckId);
 
 /** The SVG pictures a slide's data card draws, in its order; none for a slide with no chart card (a title, a device card, a slide with no data card) or one that plays live. */
-export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }): string[] {
+export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, step?: PrintStep): string[] {
   const i = deck.slides.findIndex((s) => s.id === slide.id), cs = copiedOf(deck.id)?.slides[i] as { tool?: { kind?: unknown; range?: unknown } } | undefined;
   if (playsLive(cs?.tool) || (isRecorded(cs?.tool) && !hasRecording(deck.id, slide.id, cs?.tool))) return [];
   // (a Doppler that records no flow prints no box: the slide's words carry one sentence that says so; one with no samples at all prints nothing and claims nothing)
@@ -112,7 +114,10 @@ export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }): 
   let html = '';
   try {
     const card = createElement(ToolCard, { deck, slide });
-    html = renderToStaticMarkup(createElement(ChartEnv.Provider, { value: PRINT }, card), { identifierPrefix: idPrefix(i) });
+    const env = step ? { ...PRINT, print: { w: PRINT_CHART_W, step } } : PRINT;
+    // (a step's picture has ids of its own: the pictures of one slide's steps stand on one page)
+    const prefix = step ? `${idPrefix(i)}k${Object.values(step.clocks).join('_')}` : idPrefix(i);
+    html = renderToStaticMarkup(createElement(ChartEnv.Provider, { value: env }, card), { identifierPrefix: prefix });
   } catch { return []; }
   const kind = String(cs?.tool?.kind ?? '');
   const zone = [...html.matchAll(PICTURE)].map((m) => /rule of five: ([^.]+)\.?$/.exec(labelOf(m[1]!))?.[1]).find(Boolean) ?? '';
@@ -121,7 +126,7 @@ export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }): 
   if (waiting) waiting.n += [...html.matchAll(PICTURE)].filter((m) => still(m[1]!)).length;
   const pics = [...html.matchAll(PICTURE)].filter((m) => !still(m[1]!)).map((m) => finish(m[1]!));
   // (one picture of a card that keeps its height when wider carries itself drawn as a strip, `data-strip`, for the page to set across both columns where that leaves less blank)
-  if (pics.length !== 1 || !STRIP_KINDS.includes(kind)) return pics;
+  if (step || pics.length !== 1 || !STRIP_KINDS.includes(kind)) return pics;
   let wide: string[] = [];
   try {
     const strip = renderToStaticMarkup(createElement(ChartEnv.Provider, { value: STRIP }, createElement(ToolCard, { deck, slide })), { identifierPrefix: `${idPrefix(i)}s` });
@@ -134,6 +139,28 @@ export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }): 
     if (kind === 'fibroscan') return withCaption(svg, instrumentCaption(kind, labelOf(svg), svg.includes('<image') ? 'map' : '', whoseMap(slide, zone)));
     return svg;
   }
+}
+
+/** The kinds of monitor that read a procedure as it goes: the measurement card (a pressure tracing that fills as each reading is taken)
+ *  and the procedure's graph (the pressures before the change, then the fall). */
+const FOLLOWS: readonly string[] = ['reading', 'evgraph'];
+
+/** The monitor of a procedure slide drawn at the end of each of its steps, in the steps' order, or null
+ *  (the slide plays no procedure the notes print by step, its card is not a monitor that follows it,
+ *  or a step's picture could not be drawn: the slide then prints its one monitor as it did).
+ *  The tracing is the card's own at the clock the step's stop leaves it; the procedure's graph at a step before
+ *  the change shows the pressures as they were. */
+export function stepCharts(deck: Deck, slide: Slide): string[] | null {
+  const plan = stepPlanOf(deck, slide.id), proc = planOfSlide(deck.id, deck, slide.id), clocks = proc ? stepClocks(proc) : null;
+  const i = deck.slides.findIndex((s) => s.id === slide.id), kind = String((copiedOf(deck.id)?.slides[i] as { tool?: { kind?: unknown } } | undefined)?.tool?.kind ?? '');
+  if (!plan || !clocks || clocks.length !== plan.steps || !FOLLOWS.includes(kind)) return null;
+  const out: string[] = [];
+  for (const c of clocks) {
+    const one = slideCharts(deck, slide, undefined, c)[0];
+    if (!one) return null;
+    out.push(one);
+  }
+  return out;
 }
 
 /** The Doppler spectra the deck's slides print, drawn with the app's own shader ahead of the notes (print.tsx prepareSpectrum); a talk with none, or a device that cannot, prints the stand-in. */
@@ -195,7 +222,13 @@ export async function deckCharts(deck: Deck): Promise<Map<string, string[]>> {
   const out = new Map<string, string[]>();
   const early = earlierSteps(deck, copied);
   const waiting = { n: 0 };
-  for (const s of deck.slides) { const p = early.has(s.id) ? [] : slideCharts(deck, s, waiting); if (p.length) out.set(s.id, p); }
+  for (const s of deck.slides) {
+    const p = early.has(s.id) ? [] : slideCharts(deck, s, waiting);
+    if (p.length) out.set(s.id, p);
+    // (a procedure slide's monitor at each of its steps, for the figure group that prints beside it: handout.ts)
+    const steps = p.length ? stepCharts(deck, s) : null;
+    if (steps) out.set(stepsKey(s.id), steps);
+  }
   lacking.set(deck.id, held ? 0 : waiting.n);
   return out;
 }

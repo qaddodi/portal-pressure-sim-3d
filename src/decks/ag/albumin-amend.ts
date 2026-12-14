@@ -23,6 +23,29 @@ export const AMEND = {
   ramp: { slide: 'ind', key: 'albumin', to: CASE_ALBUMIN },
   vignette: { slide: 'ind', from: 'his serum albumin is 2.4 g/dL.', to: `his serum albumin is ${CASE_ALBUMIN} g/dL.` },
   tap: { slide: 'tap', mL: LVP_ML },
+  /** The next-day buttons: the belly is the same in both arms (the sodium the kidney keeps sets its pace, not the albumin), so each line says it with the tile's own volume;
+   *  what the arms differ in is the kidney's answer (urine sodium, renin). Albumin given with a tap prevents post-paracentesis circulatory dysfunction (Gines 1988, PMID 3360270;
+   *  Gines 1996, PMID 8831595), a rise in renin and a fall in sodium, not the refilling of the belly. */
+  compare: {
+    slide: 'tap',
+    lines: [
+      ['Without albumin, a day after this paracentesis, his urine sodium is {una} and renin is {renin}.',
+        'Without albumin, a day after this paracentesis the ascites is {asc}, his urine sodium is {una} and renin is {renin}.'],
+      ['With albumin at the paracentesis, his urine sodium a day later is {una} and renin is {renin}, a smaller answer.',
+        'With albumin at the paracentesis the ascites a day later is {asc} as well, his urine sodium is {una} and renin is {renin}, a smaller answer.'],
+    ],
+  },
+  /** The note said that without albumin the ascites reaccumulates faster. What post-paracentesis circulatory dysfunction costs is renin, sodium, the kidney and an earlier readmission (Gines 1996). */
+  notes: {
+    slide: 'tap',
+    swaps: [
+      ['which can cause AKI, hyponatremia and faster reaccumulation of ascites (post-paracentesis circulatory dysfunction).',
+        'which can cause a rise in renin, hyponatremia, AKI and an earlier readmission (post-paracentesis circulatory dysfunction).'],
+      ['(Ginès, Gastroenterology 1996, PMID 8831595). This dose',
+        '(Ginès, Gastroenterology 1996, PMID 8831595). The belly refills at the same pace with or without albumin, '
+        + 'since the sodium the kidney keeps sets that; albumin changes the kidney\'s answer, not the belly. This dose'],
+    ],
+  },
   line: {
     slide: 'tap',
     from: 'LVP drains the ascites to {asc}. After a paracentesis of more than 5 L, albumin is recommended at {6 to 8 g} per liter removed.',
@@ -41,6 +64,11 @@ export function amendAlbumin<D extends { slides: readonly unknown[] }>(deck: D):
 
   const t = by(AMEND.tap.slide);
   if (t?.action?.kind === 'paracentesis') t.action.mL = AMEND.tap.mL;
+
+  const cmp = by(AMEND.compare.slide)?.compare;
+  if (Array.isArray(cmp)) for (const [from, to] of AMEND.compare.lines) { const b = cmp.find((x: Loose) => x.line === from); if (b) b.line = to; }
+  const n = by(AMEND.notes.slide);
+  if (typeof n?.notes === 'string') for (const [from, to] of AMEND.notes.swaps) if (n.notes.includes(from)) n.notes = n.notes.replace(from, to);
 
   for (const [w, field] of [[AMEND.vignette, 'vignette'], [AMEND.line, 'line']] as const) {
     const s = by(w.slide);

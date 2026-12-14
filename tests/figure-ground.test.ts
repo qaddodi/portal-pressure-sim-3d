@@ -120,3 +120,9 @@ test('tissue to its frame has no one-colour band, so it stays a plate', () => {
   const tissue = picture(W, H, (x, y) => ((Math.floor(x / 7) * 31 + Math.floor(y / 5) * 17) % 5 < 2 ? [120, 60, 70] : [235, 200, 190]));
   assert.equal(stainCut(tissue), null);
 });
+
+test('the lobule plate fades its collagen out past the hexagon (owner, 14 Dec: "just fade into the lobule")', async () => {
+  const { COLL_HEX_FADE, LOBULE_PLATE_FS } = await import('../src/scene/lobule/plate.ts') as { COLL_HEX_FADE: number; LOBULE_PLATE_FS?: string };
+  assert.ok(COLL_HEX_FADE > 0.05 && COLL_HEX_FADE < 0.4, 'a soft fade, neither a cut nor a wide apron');
+  if (LOBULE_PLATE_FS) assert.ok(LOBULE_PLATE_FS.includes('hexOut'), 'the shader lays the fade over the collagen');
+});

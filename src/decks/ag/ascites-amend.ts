@@ -20,6 +20,28 @@ export const AMEND = {
    *  holds 8.4 L, and a 6.5 L tap left 1.9 L behind under words that say it drained all of it. A tap with no mL drains the whole belly (the engine's host), so
    *  the LVP slide and the course chart after it both run the paracentesis to dryness, whatever the model's tense volume is. */
   lvpTap: { slides: ['lvp', 'relation'], from: 6500 },
+  /** The paracentesis slide's next-day buttons: the belly is the same with and without albumin (the sodium the kidney keeps sets how fast it refills), so each line says the tile's volume and
+   *  the arms differ in urine sodium and renin, the kidney's answer to the fall in arterial filling (Gines 1988, PMID 3360270; Gines 1996, PMID 8831595). The note and the answer to the slide's
+   *  question said albumin slows the refilling (the model's oncotic effect on the lymph, a day-step artifact that the engine no longer has): they say what albumin does instead. */
+  lvpCompare: {
+    slide: 'lvp',
+    lines: [
+      ['A day after the paracentesis with no albumin, the urine sodium is {una} and renin is {renin}.',
+        'A day after the paracentesis with no albumin, the ascites is {asc}, the urine sodium is {una} and renin is {renin}.'],
+      ['With albumin given at the paracentesis, a day later the urine sodium is {una} and renin is {renin}, a smaller answer.',
+        'With albumin given at the paracentesis, the ascites a day later is {asc} as well, the urine sodium is {una} and renin is {renin}, a smaller answer.'],
+    ],
+  },
+  lvpNotes: {
+    slide: 'lvp',
+    swaps: [
+      ['In the model, albumin raises the serum albumin and the plasma oncotic pressure, and the ascites reaccumulates more slowly on "Ascites returns in two weeks". ',
+        'In the model, albumin raises the serum albumin, and it wears off over the following days. '
+        + 'The belly refills at the same pace with or without it, since the sodium the kidney keeps sets that. '],
+      ['AKI and faster reaccumulation of ascites.', 'AKI and an earlier readmission.'],
+    ],
+  },
+  lvpAsk: { slide: 'lvp', from: 'less AKI, less hyponatremia, slower reaccumulation. ', to: 'less renin activation, less hyponatremia and AKI. ' },
 } as const;
 
 /** The deck with the amendments laid on a copy (the copied module is never changed). A slide or an anchor that is not there is left alone. */
@@ -41,6 +63,11 @@ export function amendAscites<D extends { slides: readonly unknown[] }>(deck: D):
     const s = by(id);
     for (const act of [s?.action, s?.tool?.event?.action]) if (act?.kind === 'paracentesis' && act.mL === AMEND.lvpTap.from) delete act.mL;
   }
+
+  const lvp = by(AMEND.lvpCompare.slide);
+  if (Array.isArray(lvp?.compare)) for (const [from, to] of AMEND.lvpCompare.lines) { const b = lvp.compare.find((x: Loose) => x.line === from); if (b) b.line = to; }
+  if (typeof lvp?.notes === 'string') for (const [from, to] of AMEND.lvpNotes.swaps) if (lvp.notes.includes(from)) lvp.notes = lvp.notes.replace(from, to);
+  if (Array.isArray(lvp?.ask)) lvp.ask = lvp.ask.map((a: unknown) => (typeof a === 'string' ? a.replace(AMEND.lvpAsk.from, AMEND.lvpAsk.to) : a));
 
   for (const w of [AMEND.diureticsLine, AMEND.refractoryLine, AMEND.lvpLine]) {
     const s = by(w.slide);
