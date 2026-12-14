@@ -1148,3 +1148,23 @@ test('a group\'s picture that cannot fit under its words heads the next sheet, a
     assert.deepEqual(colsOver(full), [], `${name}, ${kind}, ${pre}: every column holds what it has room for`);
   }
 });
+
+test('every piece of a case prints once: what is left of a plate\'s block is laid as copies, so a trial lay never empties the case it measured (gastric-varices p1, 14 Dec)', () => {
+  // (a case and its readings in the block of a plate, opening the notes and further on, with words long enough that the case goes on under the plate)
+  for (const [name, box] of BOXES) for (const say of [4, 10, 18]) for (const lead of [false, true]) {
+    const d = new Doc();
+    const b = block(d, { fig: {}, say, picH: 120 });
+    const screen = all(b).find((e) => e.className === 'screen')!;
+    const caseP = el(d, 'p', 'case', 120), labs = el(d, 'table', 'labs', 90);
+    caseP.text = 'CASE-ONE'; labs.text = 'LABS-TWO';
+    screen.append(caseP, labs);
+    // (the opening paragraph, its drop cap marked as handout.ts writes it: the case then follows the background (fill, s.lead) and waits whole for the columns under the plate)
+    if (!lead) all(b).find((e) => e.className === 'say')!.children[0]!.className = 'lead';
+    const full = el(d, 'section', 'layout full', 0, ...(lead ? [block(d, { say: 12 })] : []), b, block(d, { say: 8 }), el(d, 'p', 'foot', 20));
+    d.body.append(el(d, 'main', '', 0, full));
+    paginate(d as unknown as Document, asEl(full), { box });
+    for (const t of ['CASE-ONE', 'LABS-TWO']) {
+      assert.equal(all(sheetsOf(full)[0]!.parentElement!).filter((e) => e.text === t).length, 1, `${name}, say ${say}, ${lead ? 'after a block' : 'opening'}: ${t} prints once`);
+    }
+  }
+});

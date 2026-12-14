@@ -298,7 +298,9 @@ function restUnits(s: Story, els: HTMLElement[]): Unit[] {
     ? ([...el.children] as HTMLElement[]).map((p, j) => {
       const shell = el.cloneNode(false) as HTMLElement;
       if (j > 0 && el.matches('div.screen')) shell.classList.add('cont');
-      shell.append(p);
+      // (a copy: the leftovers are laid on trial (keeps, the version judge) before the one that stands, and a piece moved out of them emptied the case the next lay read
+      // (gastric-varices p1, 14 Dec: the patient printed nowhere))
+      shell.append(p.cloneNode(true));
       return shell;
     })
     : [el]));
