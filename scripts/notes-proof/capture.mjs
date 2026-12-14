@@ -61,7 +61,8 @@ async function notesPass(browser, base, id, mine, say, capMs) {
     const got = await page.evaluate(() => window.__shots);
     const shots = {}, misses = [];
     blocks.forEach((b, i) => { if (got[i]) shots[b] = got[i]; else misses.push(b); });
-    if (!st?.done) say(`the walk did not finish (${st?.failed ? 'failed' : st?.gaveUp ? 'the notes page let its frame go' : 'time limit'}): ${misses.length} not drawn`);
+    if (!blocks.length) say('this talk prints no 3D figure (every slide is a table, a card, or a paper\'s own patients: blocks.ts showsFigure), so nothing is drawn');
+    else if (!st?.done) say(`the walk did not finish (${st?.failed ? 'failed' : st?.gaveUp ? 'the notes page let its frame go' : 'time limit'}): ${misses.length} not drawn`);
     return { blocks, shots, misses };
   } finally { await ctx.close(); }
 }
