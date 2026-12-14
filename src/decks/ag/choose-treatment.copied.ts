@@ -281,7 +281,8 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "kicker": "Thrombosis",
    "site": "pre",
    "title": "Six months later, the portal vein in cross-section",
-   "line": "The thrombus that occluded {fact:share.gt-50-pct} of the lumen has partly recanalized: {clot} of the lumen is still occluded. Anticoagulation continues after recanalization while the prothrombotic cause persists, with follow-up imaging to decide the rest.",
+   "line": "The thrombus that occluded {fact:share.gt-50-pct} of the lumen has partly recanalized: {clot} of the lumen is still occluded. " +
+    "Anticoagulation continues after recanalization while the prothrombotic cause persists, with follow-up imaging to decide the rest.",
    "notes": "The same man as the slide before, six months after anticoagulation started.",
    "ask": [
     "After six months of anticoagulation the vein has recanalized. Should anticoagulation be stopped?",
@@ -356,8 +357,10 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "kicker": "Thrombosis",
    "site": "pre",
    "title": "Six months later, the lumen in cross-section",
-   "line": "The acute thrombus has partly recanalized: {clot} of the lumen is still occluded. With anticoagulation, complete recanalization is reached in about half of patients.",
-   "notes": "The same woman as the slide before, six months after anticoagulation started. In a meta-analysis anticoagulation gave complete recanalization in 53% against 33% without it (Loffredo, Gastroenterology 2017, PMID 28479379).",
+   "line": "The acute thrombus has partly recanalized: {clot} of the lumen is still occluded. " +
+    "With anticoagulation, complete recanalization is reached in about half of patients.",
+   "notes": "The same woman as the slide before, six months after anticoagulation started. " +
+    "In a meta-analysis anticoagulation gave complete recanalization in 53% against 33% without it (Loffredo, Gastroenterology 2017, PMID 28479379).",
    "ask": [
     "Why is recanalization more frequent when anticoagulation is started early?",
     "Recent PVT rarely resolves spontaneously, and recanalization is more frequent the earlier anticoagulation is started (Baveno VIII 9.6)."

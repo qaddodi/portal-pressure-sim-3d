@@ -387,7 +387,8 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     unsqueeze: 'With the heart failure treated, the HVPG is back near where he started. The cirrhosis was there all along.',
     together: 'Press the buttons with both lesions back. The HVPG falls under {fact:hvpg.below-10-mmhg} while the portal pressure stays high.',
     measure: 'When the gradients do not fit, image the portal vein and measure the free, IVC and right atrial pressures. Look for a cause when the right atrium is high.',
-    summary: 'The clot raises the PPG and lowers the HVPG; in this patient congestion lowers both a little, the HVPG to {hvpg@unclot} and the PPG to {ppg@unclot}. Together the gradients mislead; the absolute pressures do not.',
+    summary: 'The clot raises the PPG and lowers the HVPG; in this patient congestion lowers both a little, '
+      + 'the HVPG to {hvpg@unclot} and the PPG to {ppg@unclot}. Together the gradients mislead; the absolute pressures do not.',
   },
 };
 export const SAY_MORE: Record<string, Record<string, string>> = expandFactsIn(SAY_MORE_DATA);

@@ -445,7 +445,8 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "Two lesions move the gradients apart and hide cirrhosis",
-   "line": "The clot raises the PPG and lowers the HVPG. In this patient, right heart failure lowers both a little, the HVPG to {hvpg@unclot} and the PPG to {ppg@unclot}: it lifts the free hepatic and IVC pressures with the wedged one.",
+   "line": "The clot raises the PPG and lowers the HVPG. " +
+    "In this patient, right heart failure lowers both a little, the HVPG to {hvpg@unclot} and the PPG to {ppg@unclot}: it lifts the free hepatic and IVC pressures with the wedged one.",
    "notes": "Four states of the same man, each against the first row. The clot is upstream of the liver and congestion is downstream, and the portal vein pressure and the ascites climb with each. A gradient measures the difference across the liver; it does not say how high the whole circuit sits.",
    "ask": [
     "Which reading rises with both lesions and with either: the HVPG, the PPG or the portal vein pressure?",
