@@ -307,6 +307,23 @@ test('a name no ground near it holds goes to clear ground anywhere when the figu
   assert.ok(far.from, 'and the name keeps a leader back to where it stood');
 });
 
+test('a name the app set on two lines (words, value, "+17.0 vs healthy" under) is not stacked again: its delta stays under its value', () => {
+  const box = { x: 100, y: 100, w: 160, h: 40, f: 13.6 };
+  const two = [{ x: 100, y: 110, size: 13.6 }, { x: 190, y: 110, size: 20.8 }, { x: 100, y: 132, size: 13.6 }];
+  assert.equal(stackOf(box, two), null);
+  assert.ok(stackOf({ ...box, h: 22 }, [{ x: 100, y: 110, size: 13.6 }, { x: 190, y: 110, size: 20.8 }]), 'a one-line name still stacks');
+});
+
+test('a leaderless name that stands well away from where it was keeps a leader back to it; one that only slid a little does not', () => {
+  const pic = { w: 800, h: 800 }, grid = new Uint8Array(100 * 100).fill(1);
+  for (let y = 0; y < 100; y++) for (let x = 60; x < 100; x++) grid[y * 100 + x] = 0;
+  const ink = { w: 100, h: 100, grid };
+  const far = placeNames([{ box: { x: 100, y: 400, w: 90, h: 17, f: 13.6 } }], pic, 100 / pic.w, { ink, anywhere: true })[0]!;
+  assert.ok(far.from);
+  const still = placeNames([{ box: { x: 500, y: 400, w: 90, h: 17, f: 13.6 } }], pic, 100 / pic.w, { ink })[0]!;
+  assert.equal(still.from, undefined);
+});
+
 test('a name on a plate stands off the frame\'s edge, not flush against it', () => {
   const pic = { w: 800, h: 800 }, names = [{ box: { x: 3, y: 400, w: 90, h: 17, f: 13.6 } }];
   const flush = placeNames(names, pic, 100 / pic.w, { inset: 0 })[0]!, aired = placeNames(names, pic, 100 / pic.w, { inset: PLATE_AIR * pic.w })[0]!;

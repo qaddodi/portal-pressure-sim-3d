@@ -700,7 +700,8 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   const named = (t: { label?: string }) => !t.label || lenses.some((l) => (keyOf(l.lens)?.name ?? '').toLowerCase() === lensName(t));
   const saysLens = lenses.length > 1 && tags.slice(0, n).every(named);
   const entry = (l: string) => `<span><b>${esc(l.slice(0, 1))}</b>${esc(l.slice(1))}</span>`;
-  const row = saysLens ? '' : `<p class="fig-key fig-scale gp-legend-row"><span class="gp-legend">${legend.map(entry).join(' ')}</span></p>`;
+  // (panels none of which has words to say would print bare letters, "a b": the letters on the pictures stand alone)
+  const row = saysLens || !tags.slice(0, n).some((t) => t.label) ? '' : `<p class="fig-key fig-scale gp-legend-row"><span class="gp-legend">${legend.map(entry).join(' ')}</span></p>`;
   const cap = `<p class="fig-key gp-cap">${num}${what}</p>${row}`;
   const chars = lg ? lg.title.length + lg.sentence.length + under.length + 2 : 0;
   const vars = `--pw:${pct(g.pw)};--pwc:${pct(0.5 - g.gap)};--gap:${pct(g.gap)};--full:${pct(1)};--ar:${a.toFixed(4)}`;

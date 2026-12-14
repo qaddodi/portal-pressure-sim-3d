@@ -213,7 +213,9 @@ export function placeNames(names: readonly NameIn[], pic: { w: number; h: number
     }
     const r = grown(box, k);
     cur[i] = { x: at.x, y: at.y, w: r.w, h: r.h };
-    const from = at.far ? { from: { x: n.box.x + n.box.w / 2, y: n.box.y + n.box.h / 2 } } : {};
+    // (a name that stands off its place, far or a few lines away, keeps a leader back to where it stood: a label floating away from its structure says nothing)
+    const gone = Math.hypot(at.x + r.w / 2 - (n.box.x + n.box.w / 2), at.y + r.h / 2 - (n.box.y + n.box.h / 2)) > STRAY_LINES * r.h;
+    const from = at.far || gone ? { from: { x: n.box.x + n.box.w / 2, y: n.box.y + n.box.h / 2 } } : {};
     out[i] = { k, dx: Math.round((at.x - r.x) * 10) / 10, dy: Math.round((at.y - r.y) * 10) / 10, two, cost: at.cost, ...from };
   });
   // (names that still meet after every one has slid are made smaller, a little at a time, down to SHRINK_FLOOR of their size: a name is moved before it is shrunk, so a figure's names stay one size)
@@ -242,6 +244,8 @@ export function placeNames(names: readonly NameIn[], pic: { w: number; h: number
   return out;
 }
 
+/** A name that moved more than this many of its own heights from where it stood is joined to that place by a leader. */
+const STRAY_LINES = 2.2;
 /** The smallest share of its size a name is made by the last resort of meeting another (placeNames): 6 pt of 8. */
 const SHRINK_FLOOR = 0.75;
 
@@ -336,6 +340,8 @@ const VALUE_GAIN = 1.25;
 /** The name in two lines (owner's rule 2): its words on line 1, its value and unit on line 2, both from its left. Null when it has no larger value after words (nothing to put on line 2). */
 export function stackOf(box: NameBox, texts: readonly NameText[]): Stack | null {
   if (!texts.length) return null;
+  // (a name the app already set on two lines, its words with a "+17.0 vs healthy" under them, is left as the app set it: stacking would put the second line above its value)
+  if (Math.max(...texts.map((t) => t.y)) - Math.min(...texts.map((t) => t.y)) > 0.5 * Math.min(...texts.map((t) => t.size))) return null;
   const marked = texts.filter((t) => t.val);
   const big = Math.max(...texts.map((t) => t.size));
   const vx = marked.length ? Math.min(...marked.map((t) => t.x)) : Math.min(...texts.filter((t) => t.size >= big - 0.05).map((t) => t.x));
