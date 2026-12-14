@@ -5,6 +5,7 @@ import type { KeyModel } from '../../../scene/labels/key.ts';
 import { LENS_TOKENS } from '../../../scene/lenses/tokens.copied.ts';
 import { LOBULE_PALETTES } from '../../../scene/lobule/tones.ts';
 import type { ArteryShown } from './group.ts';
+import { CAUSES } from '../../../decks/names.ts';
 
 /** The artery a picture shows keeps its own red under every lens (scene/lenses/model.ts isArtery; the lobule's arteriole, lobule/ink.ts), so beside a colour SCALE its red could be read as the
  *  scale's top. The owner's pick (14 Dec 2026, "Keep red, name it"): the key names it with a swatch of its own red, in the Light look the notes print in, and the legend's sentence ends saying so.
@@ -13,6 +14,28 @@ export const ARTERY_NAME: Record<ArteryShown, string> = { artery: 'Hepatic arter
 export function arteryKey(kind: ArteryShown): { colour: string; label: string } {
   const colour = kind === 'artery' ? LENS_TOKENS.light.artery : (LOBULE_PALETTES.light.tones as Record<string, string>).artery!;
   return { colour, label: `${ARTERY_NAME[kind]} (not on this scale)` };
+}
+
+/** A shot that frames a part of the body, not the whole figure: the scene's camera (`SlideScene.shot.half`, scene/camera/shots.ts) looks at less than one unit either way, where the whole figure
+ *  is about 1.1 by 1.8 (the torso) and the catheter shots 0.8 to 1.1. A legend of such a picture says "close", never "the portal veins in the abdomen" (14 Dec 2026, TIPS Fig. 9: the stent in the liver). */
+export const CLOSE_HALF = 1;
+export const isCloseShot = (shot: { half?: readonly number[] } | null | undefined): boolean => !!shot?.half && shot.half.length === 2 && Math.max(...shot.half) < CLOSE_HALF;
+
+/** The cause a slide's level (`Slide.site`: pre, presin, sin, postsin, post, cardiac) stands for, in the order of the name table (decks/names.ts CAUSES): the patient a profile on that slide is of. */
+const SITE_CAUSE: Readonly<Record<string, string>> = { pre: 'pvt', presin: 'schisto', sin: 'cirrhosis', postsin: 'sos', post: 'bcs', cardiac: 'rhf' };
+/** A name as the middle of a sentence: its first letter lower case, unless it carries another capital (Budd–Chiari, an abbreviation). */
+export const midSentence = (t: string): string => { const w = t.trim(); return !w || /[A-Z]/.test(w.slice(1)) ? w : w[0]!.toLowerCase() + w.slice(1); };
+/** The cause a slide stands for, from its level (`Slide.site`) or, failing that, from its title ("Portal vein thrombosis (PVT)", "Right heart failure"): the patient its picture is of. */
+export function slideCause(slide: { site?: string; title?: string } | null | undefined): string {
+  const bySite = CAUSES.find((c) => c.id === SITE_CAUSE[slide?.site ?? '']);
+  const title = (slide?.title ?? '').toLowerCase(), byTitle = CAUSES.find((c) => title.includes(c.long.toLowerCase()));
+  const cause = bySite ?? byTitle;
+  return cause ? midSentence(cause.long) : '';
+}
+/** Who a picture is of, in words for a caption's "in ...": the case it names itself (a ladder's cell, `data-name`); with `slide`, else the patient of the slide it stands on ('' when it has neither). */
+export function chartSubject(svg: string, slide?: { site?: string; title?: string } | null): string {
+  const named = /^<svg [^>]*data-name="([^"]*)"/.exec(svg)?.[1];
+  return named ? midSentence(unesc(named)) : slide ? slideCause(slide) : '';
 }
 
 /** What each view draws, as the title names it, and as the sentence says it. */
@@ -98,6 +121,8 @@ export interface LegendIn {
   /** the artery the picture shows beside a scale key that names it (svg root `data-artery`, group.ts readArtery; handout.ts passes it only for a scale key): the sentence ends saying
    *  it keeps its own red */
   artery?: ArteryShown | null;
+  /** the slide's camera frames a part of the body (isCloseShot of `scene.shot`): the sentence says so */
+  close?: boolean;
 }
 export interface Legend { title: string; sentence: string }
 
@@ -107,13 +132,19 @@ export function legendOf(i: LegendIn): Legend {
   const k = i.key, lens = i.lens ?? '';
   // (a body view whose names carry nothing of the portal system is a close view of other structures, the hepatic veins and the heart: the legend says what is shown, not the whole abdomen)
   if (v === VIEW.body && i.names.length >= 2 && !i.names.some((n) => PORTAL_SYSTEM.test(n))) {
+    // (the title names the structures the figure labels; the sentence says how it is seen, never the same names again: audit item 9, 14 Dec 2026)
     const shown = i.names.slice(0, 3), cap = (t: string): string => t[0]!.toUpperCase() + t.slice(1);
-    v = { title: cap(list(shown.slice(0, 2))), seen: `${cap(list(shown))}, shown close up` };
+    v = { title: cap(list(shown)), seen: 'Shown close up' };
   }
+  // (the stent's slides frame the stent in the liver, and any other close shot of the body a part of it: the sentence says the view that is drawn, audit item 28, 14 Dec 2026)
+  else if (v === VIEW.body && i.tool === 'stent') v = { title: 'TIPS stent', seen: 'The stent in the liver, seen close up from the front' };
+  else if (v === VIEW.body && i.close) v = { title: v.title, seen: 'A close view of the portal veins, seen from the front' };
   // (a slide that measures stiffness draws the probe and its shear wave: the legend says that, not the portal veins in the abdomen; audit item 6d, 14 Dec 2026)
   if (v === VIEW.body && i.tool === 'fibroscan')
     v = { title: 'Transient elastography', seen: 'The FibroScan probe over the liver and the shear wave it sends in, seen from the front' };
-  const title = k ? `${v.title}, ${k.name.toLowerCase().replace(/, not ammonia$/, '')}` : v.title;
+  // (a lens that colours by categories, not a measure ("system", "origin"), has no measure for the title to name: the sentence says what its colours are)
+  const measure = k && !k.swatches ? k.name.toLowerCase().replace(/, not ammonia$/, '') : '';
+  const title = measure ? `${v.title}, ${measure}` : v.title;
   let colour = '';
   if (k) {
     if (lens === 'origin' && k.swatches) {
@@ -123,7 +154,9 @@ export function legendOf(i: LegendIn): Legend {
     } else if (k.swatches) {
       colour = `vessels colored by ${COLOUR[lens] ?? k.name.toLowerCase()}: ${list(k.swatches.map((s) => plainName(s.label)))}`;
     } else {
-      colour = `vessels colored by ${COLOUR[lens] ?? k.name.toLowerCase()}`;
+      // (a clause the title already says in the same words is not said again)
+      const by = COLOUR[lens] ?? k.name.toLowerCase();
+      colour = by === measure ? '' : `vessels colored by ${by.startsWith(`${measure}, `) ? by.slice(measure.length + 2) : by}`;
     }
   }
   // (an abbreviation the figure's names carry is said in full once)

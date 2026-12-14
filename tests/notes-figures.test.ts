@@ -230,7 +230,8 @@ test('a figure\'s legend: its number, a short title and one sentence that says w
   const k = keyModel('pressure', 'light');
   const l = legendOf({ view: 'body', lens: 'pressure', key: k, names: namesOf(svg) });
   assert.equal(l.title, 'Portal circulation, pressure');
-  assert.equal(l.sentence, 'The portal veins in the abdomen, seen from the front; vessels colored by pressure; IVC is the inferior vena cava.');
+  // (the title says the measure; the sentence does not say it again: audit item 9, 14 Dec 2026)
+  assert.equal(l.sentence, 'The portal veins in the abdomen, seen from the front; IVC is the inferior vena cava.');
   assert.equal(legendOf({ view: 'lobule', lens: null, key: null, names: [] }).title, 'Liver lobule');
   assert.equal(legendOf({ view: 'lobule', lens: null, key: null, names: [] }).sentence, 'A liver lobule in section.');
   assert.equal(legendOf({ view: null, shot: 'wedge', lens: null, key: null, names: [] }).title, 'Wedged catheter');
@@ -336,7 +337,10 @@ test('a name on a plate stands off the frame\'s edge, not flush against it', () 
 test('a close view of the hepatic veins and the heart is not called the portal veins in the abdomen', () => {
   const l = legendOf({ view: 'body', lens: 'heat', key: keyModel('heat', 'light'), names: ['right atrium', 'right hepatic vein', 'IVC'] });
   assert.ok(!/portal veins in the abdomen/.test(l.sentence), l.sentence);
-  assert.match(l.sentence, /^Right atrium, right hepatic vein and IVC, shown close up; vessels colored by congestion/);
+  // (the names are in the title once, the sentence says how the picture is seen: audit item 9, 14 Dec 2026)
+  assert.equal(l.title, 'Right atrium, right hepatic vein and IVC, congestion');
+  assert.match(l.sentence, /^Shown close up; vessels colored by the pressure above its healthy value/);
+  assert.ok(!/right atrium/i.test(l.sentence), 'no name said twice');
   assert.match(l.sentence, /IVC is the inferior vena cava\.$/);
   assert.equal(legendOf({ view: 'body', lens: 'pressure', key: keyModel('pressure', 'light'), names: ['spleen', 'stomach'] }).sentence.startsWith('The portal veins in the abdomen'), true);
 });

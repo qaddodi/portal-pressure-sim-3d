@@ -49,7 +49,7 @@ import { noteOfSvg } from './figures/pair-alike.ts';
 import { withInstruments } from './figures/instrument-merge.ts';
 import { withoutBlankFigures, withoutFlatReadings } from './figures/fit.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
-import { SWATCH_WORDS, arteryKey, legendOf, namesOf } from './figures/legend.ts';
+import { SWATCH_WORDS, arteryKey, chartSubject, isCloseShot, legendOf, namesOf } from './figures/legend.ts';
 import type { LensId } from '../../scene/lenses/model.ts';
 
 /** The page's side padding on screen, in px, and the room a scaled sheet keeps from the screen's edge besides it (sheetFit). */
@@ -528,11 +528,9 @@ function eqsHTML(parts: readonly Slide[]): string {
  *  told the same in spoken words, is the Presenter view's and not the learner's (1 Dec 2026: the page printed the say line, the card and the background, three tellings of one fact). */
 const keyHTML = (parts: Slide[], fps: (Fp | null)[], fpAt: At): string => (parts[0]!.line ? lineHTML(parts[0]!.line, fps[0] ?? null, fpAt) : '');
 
-/** The slide's own chart pictures (notes-charts.ts), under the On screen panel: a cut slide's parts carry the first part's card, so each picture prints once. A slide of several
- *  pictures (more than two: the six patients of a ladder) is `many`: its pictures flow on into the next column one by one, each kept whole, rather than holding the block's top together. */
-function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly string[]> | undefined, no = 0): { html: string; many: boolean; named: boolean } {
-  if (!charts) return { html: '', many: false, named: false };
-  const seen = new Set<string>(), svgs: string[] = [], told = new Set<string>();
+/** The pictures a block prints, each with the slide it stands on: a chart a part's card draws again is the one chart (told by its head and its case's name). */
+function picturesOf(parts: readonly Slide[], charts: ReadonlyMap<string, readonly string[]>): { svgs: string[]; owners: Slide[] } {
+  const seen = new Set<string>(), svgs: string[] = [], told = new Set<string>(), owners: Slide[] = [];
   for (const part of parts) {
     // (a chart a part's card draws again, the same course at the slide that follows it, is the one chart: told by its head and its case's name, so the later part's copy, which starts from the
     // state its slide begins in and so joins its first dot to the course with a vertical stroke, never prints: Carvedilol 5 to 6, 14 Dec)
@@ -540,16 +538,24 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
     for (const svg of charts.get(part.id) ?? []) {
       const k = samePicture(svg), t = chartHead(svg);
       if (seen.has(k) || told.has(t)) continue;
-      seen.add(k); now.add(t); svgs.push(svg);
+      seen.add(k); now.add(t); svgs.push(svg); owners.push(part);
     }
     for (const t of now) told.add(t);
   }
+  return { svgs, owners };
+}
+
+/** The slide's own chart pictures (notes-charts.ts), under the On screen panel: a cut slide's parts carry the first part's card, so each picture prints once. A slide of several
+ *  pictures (more than two: the six patients of a ladder) is `many`: its pictures flow on into the next column one by one, each kept whole, rather than holding the block's top together. */
+function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly string[]> | undefined, no = 0, captions?: ReadonlyMap<string, string>): { html: string; many: boolean; named: boolean } {
+  if (!charts) return { html: '', many: false, named: false };
+  const { svgs, owners } = picturesOf(parts, charts);
   const many = svgs.length > 2;
   if (!svgs.length) return { html: '', many, named: false };
   // (the chart is a figure of the article too, numbered in the one sequence with the slide's figures, its number under it; a slide of many pictures keeps the number with its last
   // picture, so it never stands alone at the head of a column)
   // (a chart with no name of its own takes no number: a caption is never "Fig. 8." alone, notes critique 13 Dec, rec 5)
-  const name = captionOf(svgs[0]!) || chartName(svgs[0]!), cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b><span class="fk-name">${name}</span></p>` : '';
+  const name = captions?.get(parts[0]!.id) ?? pictureCaption(svgs, svgs.map((svg) => chartSubject(svg))), cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b><span class="fk-name">${name}</span></p>` : '';
   // (a picture of one case among several, a ladder's six patients, carries the case's name over it, as the card names each cell: unnamed, the six read as one chart six times, the
   // owner's "Why is the 'where is the resistance' ladders not labeled?", 13 Dec evening)
   const one = (svg: string): string => {
@@ -577,15 +583,72 @@ function captionOf(svg: string): string {
 const chartHead = (svg: string): string => `${(/aria-label="([^"]*)"/.exec(svg)?.[1] ?? '').split(':')[0]}|${/data-name="([^"]*)"/.exec(svg)?.[1] ?? ''}`;
 
 /** A chart's name for its caption, as a journal's caption opens: the head of the picture's own sentence (its aria-label, from the card's build: "Pressure from gut to heart"), when that head
- *  carries no number (a number printed in a caption would be a second telling of the chart's own; the notes say each thing once) and is short; otherwise nothing, and the chart takes no number. */
-function chartName(svg: string): string {
+ *  carries no number (a number printed in a caption would be a second telling of the chart's own; the notes say each thing once) and is short; otherwise nothing, and the chart takes no number.
+ *  A caption says for whom as well as what ("Pressure from gut to heart in portal vein thrombosis", `who`: the case the picture names, or the patient of the slide it stands on, captionOfPictures): the label
+ *  alone is the same words on every slide of the talk that draws the chart (Sites printed it seven times, 14 Dec 2026, audit item 2). */
+export function chartName(svg: string, who = ''): string {
   const label = /^<svg [^>]*aria-label="([^"]*)"/.exec(svg)?.[1] ?? '';
   // (a span of time is not a reading: "over 180 days" names the chart; and a label with no colon names itself by its first clause, "Acute variceal bleeding, the patient's path lit")
   const clean = (h: string): boolean => !!h && h.length <= 80 && !/\d/.test(h.replace(/\b\d+\s*(?:days?|weeks?|months?|years?|hours?)\b/g, ''));
   // (a head that ends ", now" says the screen's moment, not the figure's: a caption never carries it)
   const colon = label.split(':')[0]!.trim().replace(/,\s*now$/i, ''), alone = !label.includes(':');
   const head = [colon, ...(alone ? [label.split(/;\s|\.\s|\.$/)[0]!.trim(), label.split(/[,;]\s|\.\s|\.$/)[0]!.trim()] : [])].find(clean);
-  return head ? ` ${head.replace(/[.,;\s]+$/, '')}.` : '';
+  if (!head) return '';
+  const of = who, h = head.replace(/[.,;\s]+$/, '');
+  // (a head that already names the patient says it once)
+  return ` ${of && !h.toLowerCase().includes(of.toLowerCase()) ? `${h} in ${of}` : h}.`;
+}
+
+/** The caption of a figure of charts, from the pictures it holds (audit items 2, 35, 14 Dec 2026): one picture, its own; two, each named by where it stands ("Top: Intestinal capillary. Bottom:
+ *  Hepatic sinusoid.", "Left: ... Right: ..." for the pair that reads side by side), since a caption that names only the first leaves the second nameless; many of one kind (the ladder's six patients),
+ *  the one chart for all of them. `who`: for each picture, whom it is of ('' for none). '' when the first picture has no name of its own (the figure takes no number). */
+export function pictureCaption(svgs: readonly string[], who: readonly string[]): string {
+  const row = svgs.length === 2 && svgs.every((x) => /^<svg [^>]*data-row="1"/.test(x));
+  const each = svgs.map((svg, i) => captionOf(svg) || chartName(svg, who[i]));
+  if (!each[0]) return '';
+  const bare = (t: string): string => t.trim().replace(/\.$/, '');
+  if (svgs.length === 1) return each[0];
+  const texts = each.map(bare);
+  if (new Set(texts).size === 1) return each[0];
+  if (svgs.length === 2 && texts.every(Boolean)) {
+    const [a, b] = row ? ['Left', 'Right'] : ['Top', 'Bottom'];
+    return ` ${a}: ${texts[0]}. ${b}: ${texts[1]}.`;
+  }
+  // (a set of one chart drawn for several cases: one caption naming them all)
+  const heads = svgs.map((svg) => chartHead(svg).split('|')[0]!);
+  if (heads.every((x) => x === heads[0]) && who.every(Boolean) && new Set(who).size === who.length) {
+    const h = bare(chartName(svgs[0]!, ''));
+    const names = who.length <= 3 ? `${who.slice(0, -1).join(', ')}${who.length > 2 ? ',' : ''} and ${who.at(-1)}` : `${NUMBER_WORDS[who.length] ?? who.length} patients`;
+    return h ? ` ${h} in ${names}.` : each[0];
+  }
+  return each[0];
+}
+const NUMBER_WORDS: Record<number, string> = { 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine' };
+
+/** The slide's title as a sentence to close a caption with ("A short waist restricts flow at one point."): what the slide says of the picture, in its own words; nothing for a question. */
+const titleSentence = (t: string): string => { const w = t.trim().replace(/\s*\([^)]*\)\s*$/, '').replace(/[.\s]+$/, ''); return !w || w.endsWith('?') || w.length > 100 ? '' : `${w}.`; };
+
+/** The caption of each block's pictures, as the talk prints them (audit item 2, 14 Dec 2026: "No two captions in one talk may read the same"). A caption says what is drawn, then for whom: the case the
+ *  picture names itself (a ladder's cell) always; where the talk would print the same words twice, the patient of the slide it stands on (its level, or the cause its title names); and where
+ *  they still read the same, the slide's own title as the sentence that tells them apart. Keyed by the block's first slide. */
+export function captionsOf(blocks: readonly NoteBlock[], charts: ReadonlyMap<string, readonly string[]>): Map<string, string> {
+  const rows = blocks.flatMap((b) => {
+    const { svgs, owners } = picturesOf(b.parts, charts);
+    return svgs.length ? [{ id: b.parts[0]!.id, svgs, owners, b }] : [];
+  });
+  const stage0 = rows.map((r) => pictureCaption(r.svgs, r.svgs.map((svg) => chartSubject(svg))));
+  const dup = (xs: readonly string[]): Set<string> => { const seen = new Set<string>(), twice = new Set<string>(); for (const x of xs) if (x) (seen.has(x) ? twice : seen).add(x); return twice; };
+  const d0 = dup(stage0);
+  const stage1 = rows.map((r, i) => (d0.has(stage0[i]!) ? pictureCaption(r.svgs, r.svgs.map((svg, k) => chartSubject(svg, r.owners[k]))) : stage0[i]!));
+  // (then the slide's own title, as a sentence; a question is no sentence, so the part of the talk it is in; and last the section it is in, which no other chart's caption can share)
+  const told = (r: typeof rows[number], i: number, say: string): string => (say && !stage1[i]!.toLowerCase().includes(say.toLowerCase().replace(/[.]$/, '')) ? `${stage1[i]} ${say}` : '');
+  const stage2 = rows.map((r, i) => told(r, i, titleSentence(r.b.title)) || told(r, i, titleSentence(r.b.kicker ?? '')));
+  const d1 = dup(stage1), d2 = dup(rows.map((_, i) => (d1.has(stage1[i]!) ? stage2[i] || stage1[i]! : '')));
+  return new Map(rows.map((r, i) => {
+    if (!d1.has(stage1[i]!)) return [r.id, stage1[i]!];
+    const c = stage2[i] || stage1[i]!;
+    return [r.id, d2.has(c) || !stage2[i] ? `${c} Section ${numText(r.b)}.` : c];
+  }));
 }
 
 /** What a chart says, as the clauses of its own sentence ("Pressure from gut to heart", "Intestine 26", "HVPG 3.2"…), and the case it names, if any. */
@@ -744,7 +807,7 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   const scaledArtery = lenses.map((l) => (keyOf(l.lens)?.scale ? arteryOf(l.lens) : null)).find(Boolean) ?? null;
   const same = lenses.length < 2, lg = last
     ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? blockLens : null, key: same ? keyOf(blockLens) : null, names: namesOf(panels[0]!),
-        tool: last.tool?.kind ?? null, artery: scaledArtery }) : null;
+        tool: last.tool?.kind ?? null, artery: scaledArtery, close: isCloseShot(last.scene?.shot) }) : null;
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a procedure's steps carry their monitor under each panel: the caption says so once)
   const all = ' Under each panel, the pressure recording at that step.';
@@ -778,7 +841,7 @@ function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefin
   if (panels.length >= 2) return groupHTML(panels, no, last, monitors, says);
   // (the artery is named where a scale key stands under the figure, legend.ts arteryKey)
   const artery = keyOf(lens)?.scale ? readArtery(svg) : null;
-  const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null, artery });
+  const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null, artery, close: isCloseShot(last.scene?.shot) });
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a timeline whose day 0 looked like its days done printed once: its legend says so, figures/pair-alike.ts)
   const note = noteOfSvg(svg), said = note ? ` ${esc(note)}` : '';
@@ -802,6 +865,8 @@ interface BlockMarks {
   mons?: readonly string[];
   /** the summary tables printed so far, shared by every block: each is numbered in its own sequence, Table 1, Table 2 */
   tables?: { n: number };
+  /** each block's chart caption as the talk prints it, no two the same (captionsOf) */
+  captions?: ReadonlyMap<string, string>;
 }
 
 /** One slide of the notes (docs/approved/notes-pdf-layout.md): the small line (its part of the talk), the title with the slide's number in it, the slide's key line, what is on the
@@ -812,7 +877,7 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
   const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null), kick = o.kick ?? '';
   // (a Doppler that records no flow prints no box: its sentence stands with the slide's words, notes-charts.ts noFlowLines)
   const said = b.parts.map((p) => lines?.get(p.id) ?? '').filter(Boolean);
-  const pics = picturesHTML(b.parts, charts, o.chart), key = keyHTML(b.parts, fpsOf, fpAt), bg = [...b.background.map(forLearner).filter(Boolean), ...said];
+  const pics = picturesHTML(b.parts, charts, o.chart, o.captions), key = keyHTML(b.parts, fpsOf, fpAt), bg = [...b.background.map(forLearner).filter(Boolean), ...said];
   const shownLabels = [...labelsOf(pics.html), ...(o.same ? [] : labelsOf(figureSvgOf(b, figures) ?? ''))];
   const srcs = withCites(b.sources, pics.html);
   // (the slide's summary table, the comparison the talk ends on, across both columns: notes-table.ts; a table of trials prints its own form, in screenHTML)
@@ -880,7 +945,7 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
   }
   // (the number of the block each line of the running order starts at: its page is found once the sheets are laid)
   const startOf = (name: string): number | null => blocks.find((b) => (b.section ?? b.title) === name)?.n ?? null;
-  const charts = drawn && onceEach(blocks, drawn);
+  const charts = drawn && onceEach(blocks, drawn), captions = charts ? captionsOf(blocks, charts) : undefined;
   // (a procedure's steps print the figure and the monitor as that step leaves it; the slide's one monitor is the last step's, so it is not printed again: figures/proc-steps.ts)
   const stepMons = charts && drawn ? takeStepMonitors(blocks, drawn, charts, (id) => panelsOf(figures, id)) : new Map<string, string[]>();
   // (the figures and the charts numbered in one sequence, in the order they print, as a journal numbers its figures; the drop cap on the first block whose background prints)
@@ -901,7 +966,7 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
     const fig = svg && !same ? ++figN : 0;
     const kick = b.kicker && b.kicker !== prevKick ? b.kicker : '';
     prevKick = b.kicker || prevKick;
-    return { fig, chart: picturesHTML(b.parts, charts).named ? ++figN : 0, lead: i === leadAt, kick, again, same, held, tables, mons: stepMons.get(b.parts[0]!.id) };
+    return { fig, chart: picturesHTML(b.parts, charts, 0, captions).named ? ++figN : 0, lead: i === leadAt, kick, again, same, held, tables, captions, mons: stepMons.get(b.parts[0]!.id) };
   });
   // (every quote and apostrophe the paper prints is curly, whatever source typed it: notes-quotes.ts)
   return curlyQuotes(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
