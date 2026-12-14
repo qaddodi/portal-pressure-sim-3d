@@ -43,8 +43,8 @@ for (const [w, h, name] of [[356, 223, 'the iPhone card'], [520, 250, 'a wide ca
   });
 }
 
-test('the slide card asks for the headed frame', () => {
-  assert.match(readFileSync(new URL('../src/ui/tests/slide/BeatCard.tsx', import.meta.url), 'utf8'), /headed: true/);
+test('the slide card asks for the headed frame on screen; on paper, where its header is not printed, for the unheaded one (ruling A7, 14 Dec)', () => {
+  assert.match(readFileSync(new URL('../src/ui/tests/slide/BeatCard.tsx', import.meta.url), 'utf8'), /headed: !rec0, paper: !!rec0/);
 });
 
 // Variceal bleed 3, capture 52ef8e63: the words say the blood pressure has fallen only slightly; the card showed the heart rate alone. A slide with tool.bp prints the pressure beside it, every other beat card is as before.

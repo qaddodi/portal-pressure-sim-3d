@@ -42,6 +42,9 @@ export interface BeatIn {
   bp?: boolean;
   /** the patient is bleeding now: the HVPG's word never adds "bleed risk" (hvpgWordOf) */
   bleeding?: boolean;
+  /** the printed notes (design lead ruling A7, 14 Dec: day p4 keyed the line ends of one breath, 19.6, 18.1 and 7.9, under words that cite the means): the key and the caliper read the slide's
+   *  settled readings, never a breath's, and every pressure is whole, as everywhere on paper (tokens.ts paperWholeKey). The screen's card keeps its line ends (owner, 4 Dec). */
+  paper?: boolean;
 }
 export interface BeatBox { w: number; h: number; pal: Palette }
 
@@ -88,7 +91,8 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
   // `wMean`/`fMean` (the readings) judge whether the old gap is drawn, so it does not blink with a breath.
   const end = (key: 'whvp' | 'RHV' | 'CONF', fallback: number): number => { const x = traceEnd(rec, key, head); return finite(x) ? x : fallback; };
   const wMean = noHvpg ? NaN : now.whvp, fMean = noHvpg ? NaN : now.fhvp, hv = noHvpg ? NaN : now.hvpg;
-  const wNow = noHvpg ? NaN : end('whvp', now.whvp), fNow = noHvpg ? NaN : end('RHV', now.fhvp), pvNow = noPv ? now.pv : end('CONF', now.pv);
+  const paper = !!inp.paper, dp = paper ? 0 : 1;
+  const wNow = noHvpg ? NaN : paper ? wMean : end('whvp', now.whvp), fNow = noHvpg ? NaN : paper ? fMean : end('RHV', now.fhvp), pvNow = noPv || paper ? now.pv : end('CONF', now.pv);
   const was = noHvpg ? undefined : inp.before?.r;
   const wWas = was?.whvp, fWas = was?.fhvp;
   const showWas = finite(wWas) && finite(fWas) && (Math.abs(wWas - wMean) >= 0.3 || Math.abs(fWas - fMean) >= 0.3);
@@ -109,13 +113,13 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
   // the readings: the column beside the plot, or the line on top of a narrow card
   const keyRows = [{ c: pc, name: 'Portal vein', v: pvNow, label: 'PV' }, { c: wc, name: 'Wedged', v: wNow, label: 'WHVP' }, { c: fc, name: 'Free', v: fNow, label: 'FHVP' }]
     .slice(noPv ? 1 : 0).filter((r) => !noHvpg || r.label === 'PV');
-  const hrT = finite(hr) ? fmt(hr, 0) : NOT_SHOWN, hvT = finite(hv) ? fmt(hv, 1) : NOT_SHOWN;
+  const hrT = finite(hr) ? fmt(hr, 0) : NOT_SHOWN, hvT = finite(hv) ? fmt(hv, dp) : NOT_SHOWN;
   const hvWas = showWas ? (tenthGap(wWas!, fWas!, was?.hvpg ?? NaN) as number) : was?.hvpg;
   const word = finite(hv) ? hvpgWordOf(Math.max(0, hv), !!inp.bleeding) : '';
   const hair = withAlpha(text, 0.12);
   const bpT = inp.bp && finite(now.sbp) && finite(now.dbp) ? `BP ${fmt(now.sbp, 0)}/${fmt(now.dbp, 0)}` : '', bpC = finite(now.sbp) && now.sbp < 90 ? ink('danger') : text;
   if (lay.wide && lay.colX != null) {
-    const x = lay.colX, hrSince = sinceText(hr, was?.hr ?? NaN, 0) as string, hvSince = sinceText(hv, hvWas ?? NaN, 1) as string;
+    const x = lay.colX, hrSince = sinceText(hr, was?.hr ?? NaN, 0) as string, hvSince = sinceText(hv, hvWas ?? NaN, dp) as string;
     const plan = colPlan(h, !!(hrSince || hvSince)) as { k: number; deltas: boolean; rows: boolean }, k = plan.k, cw = w - x - 14;
     let ruleN = 0;
     const rule = (yy: number) => shapes.push({ k: 'line', x1: x, y1: Math.round(yy) + 0.5, x2: x + cw, y2: Math.round(yy) + 0.5, pen: { color: hair, w: 1 }, key: `rule-${ruleN++}` });
@@ -142,7 +146,7 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
         y += 24 * k;
         shapes.push({ k: 'rect', x, y: y - 4, w: 9, h: 3, fill: r.c, key: `sw-${r.label}` });
         T(x + 15, y - 2.5, r.name, 12, 500, muted, { key: `nm-${r.label}` });
-        T(x + cw, y - 2.5, finite(r.v) ? fmt(r.v, 1) : NOT_SHOWN, 12.5, 650, text, { anchor: 'end', key: `v-${r.label}` });
+        T(x + cw, y - 2.5, finite(r.v) ? fmt(r.v, dp) : NOT_SHOWN, 12.5, 650, text, { anchor: 'end', key: `v-${r.label}` });
       }
     }
   } else {
@@ -229,9 +233,10 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
   }
   // the HVPG named in its gap, beside the caliper's end, so the chart reads without the column; left out where the gap is too low
   if (finite(hv) && finite(wNow) && finite(fNow)) {
-    const label = `HVPG ${fmt(hv, 1)}`, ym = (YB(wNow) + YB(fNow)) / 2, lw = measure(label, 13 * 13 / 12, 700) + 12, lx = R - 8 - lw;
+    const label = `HVPG ${fmt(hv, dp)}`, ym = (YB(wNow) + YB(fNow)) / 2, lw = measure(label, 13 * 13 / 12, 700) + 12, lx = R - 8 - lw;
     const clear = !wasBox || wasBox[2]! + 6 < lx || wasBox[3]! + 4 < ym - 10 || wasBox[1]! - 4 > ym + 10;
-    if (!inp.headed && YB(fNow) - YB(wNow) >= 26 && R - L >= lw + 40 && clear) {
+    // (on paper the HVPG stands once, in the column or the line on top: the card prints unheaded there, its header being the screen's)
+    if (!inp.headed && !paper && YB(fNow) - YB(wNow) >= 26 && R - L >= lw + 40 && clear) {
       T(lx + 6, ym + 0.5, label, 13, 700, sevI, { key: 'gap-label', halo: { color: panel, w: 4 } });
     }
   }
@@ -248,17 +253,18 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
     const over = es.length ? es[es.length - 1]!.y - bot : 0;
     if (over > 0) for (const e of es) e.y -= over;
     let colW = 0;
-    for (const e of es) colW = Math.max(colW, measure(Z(fmt(e.v, 1)), 12.5 * 13 / 12, 650));
+    for (const e of es) colW = Math.max(colW, measure(Z(fmt(e.v, dp)), 12.5 * 13 / 12, 650));
     for (const e of es) {
       shapes.push({ k: 'rect', x: R + 22, y: e.y - 1.5, w: 9, h: 3, fill: e.c, key: `es-${e.label}` });
-      T(R + 35 + colW, e.y, fmt(e.v, 1), 12.5, 650, text, { anchor: 'end', key: `ev-${e.label}` });
+      T(R + 35 + colW, e.y, fmt(e.v, dp), 12.5, 650, text, { anchor: 'end', key: `ev-${e.label}` });
       T(R + 39 + colW, e.y, e.label, 12, 600, e.c, { key: `en-${e.label}` });
     }
   }
   void HVPG_CUTS; void HVPG_WORDS;
   const pvWords = noPv ? '' : `portal vein ${finite(pvNow) ? fmt(pvNow, 0) : NOT_SHOWN} mmHg. `;
+  const said = (v: number, d: number): string => (finite(v) ? fmt(v, d) : NOT_SHOWN);
   const label = noHvpg
     ? `Pressure beat by beat. ${pvWords}Heart rate ${hrT} a minute.`
-    : `Pressure beat by beat. HVPG ${hvT} mmHg, ${word}. Wedged ${finite(wNow) ? fmt(wNow, 1) : NOT_SHOWN}, free ${finite(fNow) ? fmt(fNow, 1) : NOT_SHOWN}${noPv ? '' : `, portal vein ${finite(pvNow) ? fmt(pvNow, 0) : NOT_SHOWN}`} mmHg. Heart rate ${hrT} a minute.`;
+    : `Pressure beat by beat. HVPG ${hvT} mmHg, ${word}. Wedged ${said(wNow, dp)}, free ${said(fNow, dp)}${noPv ? '' : `, portal vein ${said(pvNow, 0)}`} mmHg. Heart rate ${hrT} a minute.`;
   return { frame: { w, h, shapes, label, scrolls: true }, hvpg: hv };
 }
