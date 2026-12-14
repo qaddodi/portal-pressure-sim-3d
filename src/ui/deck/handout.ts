@@ -35,6 +35,7 @@ import { readMetric } from '../layout-snap.ts';
 import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
+import { SWATCH_WORDS, legendOf, namesOf } from './figures/legend.ts';
 import type { LensId } from '../../scene/lenses/model.ts';
 
 /** The page's side padding on screen, in px, and the room a scaled sheet keeps from the screen's edge besides it (sheetFit). */
@@ -161,7 +162,12 @@ const paper = (S: string): string => `
   ${S} :is(.fig-key, .pic-cap) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 2mm; row-gap: .6mm; margin: 2mm 0 0; font-size: 7.4pt; line-height: 10pt; color: var(--ink-2); }
   ${S} :is(.fig-key, .pic-cap) .fk-no { margin: 0; font-weight: 600; color: var(--accent); letter-spacing: .01em; }
   ${S} .fig-key .fk-name { font-weight: 400; color: var(--ink-2); }
-  ${S} .fig-key .fk-legend { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; column-gap: 3mm; row-gap: .6mm; margin-left: auto; color: var(--ink-2); }
+  /* the legend: the number, then its title and its one sentence in a column of their own, set at 8 pt; the colour key is a line of its own under it, from the left */
+  ${S} .fig-key:not(.fig-scale) { flex-wrap: nowrap; font-size: 8pt; line-height: 10.4pt; }
+  ${S} .fig-key:not(.fig-scale) .fk-name { flex: 1 1 0; min-width: 0; text-wrap: pretty; }
+  ${S} .fig-key .fk-title { font-weight: 600; color: var(--ink); }
+  ${S} .fig-key.fig-scale { margin-top: 1mm; }
+  ${S} .fig-key .fk-legend { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; column-gap: 3mm; row-gap: .6mm; color: var(--ink-2); }
   ${S} .fig-key .fk-legend > span, ${S} .fig-key .fk-scale { display: inline-flex; align-items: center; white-space: nowrap; }
   ${S} .fig-key .fk-scale { gap: 1.4mm; color: var(--ink-3); }
   ${S} .fig-key .fk-bar { width: 22mm; height: 1.4mm; border-radius: .7mm; }
@@ -343,7 +349,7 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
 /* the slide's figure as the room saw it, drawn by the app on this device with its own names as text (deck/figures, owner 13 Dec 2026), under the key line; its lens key under it */
 .fig .fig-pic { overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .fig-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 11.5px; line-height: 1.3; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.fig-key .fk-name { color: var(--ink-2); font-weight: 600; }
+.fig-key .fk-name { color: var(--ink-2); font-weight: 400; } .fig-key .fk-title { color: var(--ink); font-weight: 600; }
 .fig-key .fk-bar { display: inline-block; width: 84px; height: 6px; border-radius: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .fig-key .fk-dot { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-right: 3px; vertical-align: -1px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 /* the slide's own chart, as its card draws it (owner, 1 Dec: "I love the charts and figures in notes"), under the On screen panel */
@@ -518,34 +524,38 @@ const forLearner = (t: string): string => t.split(/(?<=[.?!])\s+/).filter((x) =>
 /** What the foot says when the notes carry figures. */
 const FIGS_FOOT = 'The figures were drawn at the same time.';
 
-/** A figure's lens key, under it, in words and the lens's own colours (scene/labels/key.ts keyModel, the Light look the figure is drawn in): colour always comes with words on paper. */
+/** A figure's lens key, under its legend: the lens's own colours (scene/labels/key.ts keyModel, the Light look the figure is drawn in) with their end numbers, small. What the colours count is
+ *  said in the legend above it (figures/legend.ts), so colour always comes with words on paper. */
 export function figKeyHTML(lens: string | null | undefined): string {
-  if (!lens || !lensColours(lens as LensId) || !KEY_LENSES.includes(lens)) return '';
-  const k = keyModel(lens, 'light');
+  const k = keyOf(lens);
   if (!k) return '';
-  const name = `<span class="fk-name">${esc(k.name)}${k.unit ? `, ${esc(k.unit)}` : ''}</span>`;
-  // (the caption's title, then its legend: on paper the legend goes on its own line, each item, and the colour bar with its two ends, kept whole: notes critique 13 Dec, rec 6)
   if (k.scale) {
-    const ends = (t: string): string => `<span class="n">${esc(t)}</span>`;
-    const bar = `<span class="fk-scale">${ends(k.scale.lo)}<span class="fk-bar" style="background: ${esc(k.scale.gradient)}"></span>${ends(k.scale.hi)}</span>`;
-    return `<p class="fig-key">${name} <span class="fk-legend">${bar}</span></p>`;
+    // (the unit stands once, after the top end: "30 mmHg"; a lens that counts against normal says so in its legend)
+    const unit = k.unit && k.lens !== 'velocity' ? ` ${esc(k.unit)}` : '';
+    const ends = (t: string, u = ''): string => `<span class="n">${esc(t)}${u}</span>`;
+    const bar = `<span class="fk-scale">${ends(k.scale.lo)}<span class="fk-bar" style="background: ${esc(k.scale.gradient)}"></span>${ends(k.scale.hi, unit)}</span>`;
+    return `<p class="fig-key fig-scale"><span class="fk-legend">${bar}</span></p>`;
   }
-  const dots = (k.swatches ?? []).map((w) => `<span><span class="fk-dot" style="background: ${esc(w.colour)}"></span>${esc(w.label)}</span>`).join(' ');
-  return dots ? `<p class="fig-key">${name} <span class="fk-legend">${dots}</span></p>` : '';
+  const dots = (k.swatches ?? []).map((w) => `<span><span class="fk-dot" style="background: ${esc(w.colour)}"></span>${esc(SWATCH_WORDS[w.label] ?? w.label)}</span>`).join(' ');
+  return dots ? `<p class="fig-key fig-scale"><span class="fk-legend">${dots}</span></p>` : '';
 }
+/** The lens's key model, or null for a lens that does not colour the figure. */
+const keyOf = (lens: string | null | undefined): ReturnType<typeof keyModel> => (!lens || !lensColours(lens as LensId) || !KEY_LENSES.includes(lens) ? null : keyModel(lens, 'light'));
 
 /** The block's picture for the notes (deck/figures: drawn on this device when Print notes was pressed), or null for a block that has none. */
 const figureSvgOf = (b: NoteBlock, figures: ReadonlyMap<string, string> | undefined): string | null => {
   const svg = figures?.get(b.parts[0]!.id);
   return svg && svg.startsWith('<svg') ? svg : null;
 };
-/** The block's figure with its caption under it: the figure's number, as a journal numbers its figures ("Fig. 3", owner 13 Dec 2026: "Make notes better magazine like"), then its lens key;
- *  nothing for a block that has none. */
+/** The block's figure with its legend under it: the figure's number, as a journal numbers its figures ("Fig. 3", owner 13 Dec 2026: "Make notes better magazine like"), a short title and one
+ *  sentence that says what it shows (figures/legend.ts), then its colour key; nothing for a block that has none. */
 function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefined, no = 0, again = false): string {
   const svg = figureSvgOf(b, figures);
   if (!svg) return '';
-  const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '', key = figKeyHTML(b.parts.at(-1)!.scene?.lens);
-  const cap = key ? key.replace('<p class="fig-key">', `<p class="fig-key">${num}`) : num ? `<p class="fig-key">${num}</p>` : '';
+  const last = b.parts.at(-1)!, lens = last.scene?.lens ?? null;
+  const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg) });
+  const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
+  const cap = `<p class="fig-key">${num}<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}</span></p>${figKeyHTML(lens)}`;
   return `<figure class="fig"><div class="fig-pic">${again ? svg.replace(/^<svg /, '<svg data-again="" ') : svg}</div>${cap}</figure>`;
 }
 

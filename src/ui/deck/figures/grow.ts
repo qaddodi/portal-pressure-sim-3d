@@ -26,7 +26,7 @@ const over = (a: { x: number; y: number; w: number; h: number }, b: typeof a, pa
  * `inset` keeps every name that far inside the stage's edges (the fade at a picture's own edge: placeNames).
  */
 export function growNames(names: readonly NameBox[], stage: { w: number; h: number }, unitMm: number, right: (y0: number, y1: number) => number = () => stage.w,
-  left: (y0: number, y1: number) => number = () => 0, inset = 0): Grow[] {
+  left: (y0: number, y1: number) => number = () => 0, inset = 0, crowd = true): Grow[] {
   if (!(unitMm > 0)) return names.map(() => ({ k: 1, dx: 0, dy: 0 }));
   const pad = NAME_AIR_MM / unitMm;
   const k = names.map((b) => Math.min(GROW_MAX, Math.max(1, (NAME_PT * PT_MM) / (b.f * unitMm))));
@@ -46,11 +46,12 @@ export function growNames(names: readonly NameBox[], stage: { w: number; h: numb
   };
   names.forEach((_, i) => { while (k[i]! > 1 && !fits(i)) k[i] = Math.max(1, k[i]! * 0.95); });
   // (names that did not meet on the screen never meet on paper: both are made smaller, a little at a time, until they clear)
+  // (`crowd` false leaves every name its size: placeNames moves names apart before it makes any smaller, so a figure's names print at one size)
   const was = names.map((a, i) => names.map((b, j) => i !== j && over(a, b, 0)));
   // (the air kept between two names is never more than half what they had on the screen, so names set close can still grow)
   const gap = (a: NameBox, b: NameBox): number => Math.max(a.x - (b.x + b.w), b.x - (a.x + a.w), a.y - (b.y + b.h), b.y - (a.y + a.h));
   const air = names.map((a) => names.map((b) => Math.min(pad, Math.max(0, gap(a, b) / 2))));
-  for (let round = 0; round < 60; round++) {
+  for (let round = 0; crowd && round < 60; round++) {
     let moved = false;
     const bs = names.map((_, i) => boxOf(i));
     for (let i = 0; i < names.length; i++) {
@@ -163,6 +164,8 @@ export interface Laid extends Grow {
   two: boolean;
   /** where the name stood (the middle of its box as the screen set it) when it went beyond REACH to find clear ground: it keeps a leader to there */
   from?: { x: number; y: number };
+  /** how much ink the name still covers where it stands (slideOff's cost): 0 is clear ground */
+  cost?: number;
 }
 
 /** The fade at a picture's own edge, units, that a name stays out of (wrap.ts paperAlpha: SEAM cells of paper, then FEATHER of its shorter side). */
@@ -176,7 +179,7 @@ export const fadeInset = (pic: { w: number; h: number }, seamCells: number, grid
 export function placeNames(names: readonly NameIn[], pic: { w: number; h: number }, unitMm: number, o: { right?: (y0: number, y1: number) => number;
   left?: (y0: number, y1: number) => number; ink?: Ink | null; inset?: number } = {}): Laid[] {
   const right = o.right ?? ((): number => pic.w), left = o.left ?? ((): number => 0), inset = o.inset ?? 0;
-  const g = growNames(names.map((n) => n.box), pic, unitMm, right, left, inset);
+  const g = growNames(names.map((n) => n.box), pic, unitMm, right, left, inset, !o.ink);
   if (!o.ink || !(unitMm > 0)) return g.map((x) => ({ ...x, two: false }));
   const ink = o.ink, sums = inkSums(ink);
   const room = (w: number, h: number) => (x: number, y: number): { x: number; y: number } => {
@@ -204,14 +207,98 @@ export function placeNames(names: readonly NameIn[], pic: { w: number; h: number
     }
     const r = grown(box, k);
     cur[i] = { x: at.x, y: at.y, w: r.w, h: r.h };
-    out[i] = { k, dx: Math.round((at.x - r.x) * 10) / 10, dy: Math.round((at.y - r.y) * 10) / 10, two, ...(at.far ? { from: { x: n.box.x + n.box.w / 2, y: n.box.y + n.box.h / 2 } } : {}) };
+    const from = at.far ? { from: { x: n.box.x + n.box.w / 2, y: n.box.y + n.box.h / 2 } } : {};
+    out[i] = { k, dx: Math.round((at.x - r.x) * 10) / 10, dy: Math.round((at.y - r.y) * 10) / 10, two, cost: at.cost, ...from };
+  });
+  // (names that still meet after every one has slid are made smaller, a little at a time, down to SHRINK_FLOOR of their size: a name is moved before it is shrunk, so a figure's names stay one size)
+  const k0 = out.map((x) => x.k), bases = out.map((x, i) => (x.two && names[i]!.two ? names[i]!.two!.box : names[i]!.box));
+  for (let round = 0; round < 40; round++) {
+    let moved = false;
+    for (let i = 0; i < names.length; i++) {
+      for (let j = i + 1; j < names.length; j++) {
+        if (was[i]![j] || !meets(cur[i]!, cur[j]!, NAME_AIR * pic.w * 0.5)) continue;
+        for (const m of [i, j]) {
+          if (out[m]!.k <= SHRINK_FLOOR * k0[m]!) continue;
+          const c = cur[m]!, f = 0.96, cx = c.x + c.w / 2, cy = c.y + c.h / 2;
+          cur[m] = { x: cx - (c.w * f) / 2, y: cy - (c.h * f) / 2, w: c.w * f, h: c.h * f };
+          out[m]!.k = Math.round(out[m]!.k * f * 1000) / 1000;
+          moved = true;
+        }
+      }
+    }
+    if (!moved) break;
+  }
+  out.forEach((x, i) => {
+    const b = bases[i]!, c = cur[i]!;
+    x.dx = Math.round((c.x + c.w / 2 - (b.x + b.w / 2)) * 10) / 10;
+    x.dy = Math.round((c.y + c.h / 2 - (b.y + b.h / 2)) * 10) / 10;
   });
   return out;
 }
 
+/** The smallest share of its size a name is made by the last resort of meeting another (placeNames): 6 pt of 8. */
+const SHRINK_FLOOR = 0.75;
+
 // --- a name in two lines -------------------------------------------------------------------------------------------------------------------------------------------------------
 /** A text of a name group as the notes read it: its left, its middle line and its letters' size (svg.ts writes each with dominant-baseline central). */
-export interface NameText { x: number; y: number; size: number }
+export interface NameText { x: number; y: number; size: number; /** the text is where the name's value begins (evenName marked it: its size no longer shows it) */ val?: boolean }
+/** The size a figure is guessed to print at before the notes are laid out, mm wide (a hero figure is about two thirds of the text): the columns are made for the names grown that much. */
+export const PRINT_GUESS_MM = 100;
+
+/**
+ * The names no ground in the picture holds, judged at the guessed print size (owner, 14 Dec 2026: "names must never sit on vessels or overlap each other"): each still on strong ink where
+ * placeNames leaves it, or meeting a name that stands before it. Where the figure already has a column beside it they join it, with a leader to where they stood (edgeColumns `extra`).
+ */
+export function strayNames(names: readonly NameIn[], pic: { w: number; h: number }, unitMm: number, o: { ink?: Ink | null; inset?: number } = {}): number[] {
+  if (!o.ink || !(unitMm > 0)) return [];
+  const laid = placeNames(names, pic, unitMm, { ink: o.ink, inset: o.inset ?? 0 }), pad = NAME_AIR * pic.w * 0.5;
+  const rect = (i: number): Rect => {
+    const n = names[i]!, g = laid[i]!, b = g.two && n.two ? n.two.box : n.box, w = b.w * g.k, h = b.h * g.k;
+    return { x: b.x + b.w / 2 - w / 2 + g.dx, y: b.y + b.h / 2 - h / 2 + g.dy, w, h };
+  };
+  const rs = names.map((_, i) => rect(i)), out = new Set<number>();
+  laid.forEach((g, i) => { if ((g.cost ?? 0) > 0) out.add(i); });
+  for (let i = 0; i < names.length; i++) {
+    for (let j = i + 1; j < names.length; j++) if (!out.has(i) && !out.has(j) && meets(rs[i]!, rs[j]!, pad)) out.add(j);
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
+// --- one size for a name -----------------------------------------------------------------------------------------------------------------------------------------------------
+/** The space the app sets between a name's words, as a share of the letters' size. */
+const SPACE_EM = 0.3;
+/** A name's texts reset at one size: where each starts (by its old start, which a text and its halo share) and the name's new box. `val` is the old start of its value. */
+export interface Even { at: Map<number, number>; size: number; box: NameBox; val: number | null }
+
+/**
+ * A name on paper is set in one size, as a textbook atlas sets its labels (owner, 14 Dec 2026: "about 8 pt"): the app sets a reading's value (and its unit) larger than the words
+ * ("Portal vein" 13.6, "9.5" 20.8), and grown to 8 pt the words stay small beside a number twice their size, and the box is wide enough to meet its neighbours. The texts of a single-line name
+ * that differ in size are all set to the size of its words, each starting where the one before it now ends (each width scaled with its size, the space the app set between them kept as a
+ * share of the size). Null for a name already at one size, or one on two lines.
+ */
+export function evenName(box: NameBox, texts: readonly NameText[]): Even | null {
+  if (texts.length < 2) return null;
+  const sizes = texts.map((t) => t.size), lo = Math.min(...sizes), hi = Math.max(...sizes);
+  if (hi < 1.12 * lo) return null;
+  const ys = texts.map((t) => t.y);
+  if (Math.max(...ys) - Math.min(...ys) > 0.35 * hi) return null;
+  const size = texts.reduce((a, t) => (t.x < a.x ? t : a)).size;
+  const xs = [...new Set(texts.map((t) => t.x))].sort((a, b) => a - b), at = new Map<number, number>();
+  const sizeAt = (x: number): number => texts.find((t) => t.x === x)!.size;
+  let cursor = box.x, val: number | null = null, gap = 0;
+  xs.forEach((x, i) => {
+    const s = sizeAt(x), width = (i + 1 < xs.length ? xs[i + 1]! - x - SPACE_EM * s : box.x + box.w - x);
+    at.set(x, cursor);
+    if (val == null && s >= VALUE_GAIN * size) val = x;
+    // (a value's bold digits run wider than the app's semibold ones, and its unit keeps a clear space from it)
+    const bold = val != null && x >= val;
+    gap = (bold ? 0.45 : SPACE_EM) * size;
+    cursor += Math.max(0.2 * size, (width * size * (bold ? 1.06 : 1)) / s) + gap;
+  });
+  const cy = box.y + box.h / 2, h = 1.25 * size;
+  return { at, size, val, box: { x: box.x, y: cy - h / 2, w: Math.max(1, cursor - gap - box.x), h, f: size } };
+}
+
 /** A name set in two lines: its box, the width of its words (line 1) and of its value and unit (line 2), line 1's height, and where its value begins on line 1 of the screen. */
 export interface Stack { box: NameBox; w1: number; w2: number; l1: number; vx: number }
 /** A value is set at least this much larger than the words it follows (the app's names: words 13.6 px, value 20.8 to 22.9 px). */
@@ -220,10 +307,12 @@ const VALUE_GAIN = 1.25;
 /** The name in two lines (owner's rule 2): its words on line 1, its value and unit on line 2, both from its left. Null when it has no larger value after words (nothing to put on line 2). */
 export function stackOf(box: NameBox, texts: readonly NameText[]): Stack | null {
   if (!texts.length) return null;
+  const marked = texts.filter((t) => t.val);
   const big = Math.max(...texts.map((t) => t.size));
-  const vx = Math.min(...texts.filter((t) => t.size >= big - 0.05).map((t) => t.x));
+  const vx = marked.length ? Math.min(...marked.map((t) => t.x)) : Math.min(...texts.filter((t) => t.size >= big - 0.05).map((t) => t.x));
   const words = texts.filter((t) => t.x < vx - 0.5);
-  if (!words.length || big < VALUE_GAIN * Math.min(...words.map((t) => t.size))) return null;
+  // (a name evenName set at one size marks where its value begins; one the app set has its value larger than its words)
+  if (!words.length || (!marked.length && big < VALUE_GAIN * Math.min(...words.map((t) => t.size)))) return null;
   const f1 = Math.max(...words.map((t) => t.size)), l1 = 1.25 * f1;
   // (the words end where the value began less the space the app set between them, about a third of the words' size)
   const w1 = Math.max(1, vx - box.x - 0.37 * f1), w2 = box.x + box.w - vx;
@@ -278,11 +367,20 @@ export interface Columns { names: Columned[]; ext: { l: number; r: number } }
  * and left-aligned on the right, in their dots' order down the figure, packed with COL_AIR between them and centred on their dots, each with an elbow leader (its dot, a point LEAD_ELBOW before
  * the column, the column) to its own dot. A name with a value wider than SPLIT_W breaks in two lines. The column is laid for names grown `k` times (the most they grow on paper), so it holds them.
  */
-export function edgeColumns(names: readonly NameIn[], links: readonly Link[], pic: { w: number; h: number }, k = GROW_MAX): Columns {
+export function edgeColumns(names: readonly NameIn[], links: readonly Link[], pic: { w: number; h: number }, k = GROW_MAX, extra: readonly Link[] = []): Columns {
   const s = pic.w, out: Columned[] = [], ext = { l: 0, r: 0 };
+  const edges = { l: links.filter((l) => l.dot.x < EDGE_SHARE * s), r: links.filter((l) => l.dot.x > (1 - EDGE_SHARE) * s) };
+  const has = { l: edges.l.length >= MIN_COLUMN, r: edges.r.length >= MIN_COLUMN };
+  const wide = { l: Math.max(0, ...edges.l.map((l) => names[l.name]!.box.w)), r: Math.max(0, ...edges.r.map((l) => names[l.name]!.box.w)) };
+  // (a name no ground holds joins a column the figure already has, the nearer one, when it is no wider than that column: the figure grows no wider for it)
+  const home = (l: Link): 'l' | 'r' | null => {
+    const w = names[l.name]!.box.w, sides = (['l', 'r'] as const).filter((c) => has[c] && w <= 1.1 * wide[c] && !edges[c].some((e) => e.name === l.name));
+    return sides.length ? sides.reduce((a, b) => ((a === 'l' ? l.dot.x : s - l.dot.x) <= (b === 'l' ? l.dot.x : s - l.dot.x) ? a : b)) : null;
+  };
   for (const side of ['l', 'r'] as const) {
-    const on = links.filter((l) => (side === 'l' ? l.dot.x < EDGE_SHARE * s : l.dot.x > (1 - EDGE_SHARE) * s));
-    if (on.length < MIN_COLUMN) continue;
+    const edge = has[side] ? edges[side] : [];
+    if (!edge.length) continue;
+    const on = [...edge, ...extra.filter((l) => home(l) === side && !(['l', 'r'] as const).some((c) => has[c] && edges[c].some((e) => e.name === l.name)))];
     const cs = [...on].sort((a, b) => Math.round(a.dot.y) - Math.round(b.dot.y) || (side === 'l' ? a.dot.x - b.dot.x : b.dot.x - a.dot.x)).map((l) => {
       const n = names[l.name]!, two = !!n.two && n.box.w > SPLIT_W * s;
       return { l, two, box: two ? n.two!.box : n.box };

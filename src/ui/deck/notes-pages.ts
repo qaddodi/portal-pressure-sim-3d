@@ -18,7 +18,7 @@ import { readMetric } from '../layout-snap.ts';
 import { columnAll, layNames } from './figures/names-dom.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
-  figWMax, figShare, fill, plateEls, plateOf, roomOf, sentencesOf,
+  captionMm, figWMax, figShare, fill, plateEls, plateOf, roomOf, sentencesOf,
   storyOf, type Plate, type Story,
 } from './notes-wrap.ts';
 
@@ -590,15 +590,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const full = Math.min(s.hero ? HERO_SHARE * page.h : figShare(page.h), figWMax(page.w, share) / s.aspect);
     const want = s.hero ? full : Math.min(full * t.scale, MAX_FIG_SHARE * page.h, figWMax(page.w, share) / s.aspect);
     // (the head first, alone, to know what height is left for the figure)
-    const trial = plateEls(s, plateOf(rows, s.aspect, page.w, want, s.key, share), side);
+    const trial = plateEls(s, plateOf(rows, s.aspect, page.w, want, s.key, share, s.cap), side);
     b.append(trial.plate);
     drop(trial.body);
-    const can = avail - mm(readMetric(b, 'offsetHeight')) - PLATE_GAP_MM - (s.key ? KEY_MM : 0) - FIT_MM;
+    const can = avail - mm(readMetric(b, 'offsetHeight')) - PLATE_GAP_MM - (s.key ? (s.cap ? captionMm(s.cap, Math.min(figWMax(page.w, share), want * s.aspect)) : KEY_MM) : 0) - FIT_MM;
     drop(trial.plate);
     if (can < least * want) return fail();
     // (a figure of height h, its words filled beside it: null when the plate leaves the columns no room)
     const attempt = (h: number): { plate: HTMLElement; rest: HTMLElement[]; g: Plate } | null => {
-      const g = plateOf(rows, s.aspect, page.w, h, s.key, share), els = plateEls(s, g, side);
+      const g = plateOf(rows, s.aspect, page.w, h, s.key, share, s.cap), els = plateEls(s, g, side);
       // (page 1's running order beside the opening figure, after its words, its readings and its chart, where it fits (the approved samples, 14 Dec))
       const st = toc && !aimsOut ? { ...s, after: [...s.after, toc] } : s;
       // (a chart beside the figure keeps a column's width)
