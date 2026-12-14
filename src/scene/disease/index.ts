@@ -8,6 +8,7 @@ import type { CelObject, CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { OrganLayer } from '../organs/layer.ts';
+import { captureStillOn } from '../../shared/a11y/motion.ts';
 import { AscitesLayer } from './ascites.ts';
 import { BleedLayer } from './bleed.ts';
 import { tearPoint } from './tear.ts';
@@ -121,7 +122,8 @@ export class DiseaseLayer {
     this.ambientOnly = false;
     moving = this.scopeRing.step(dt) || moving;
     if (!t || !f || !ctx) return this.organs.update(now, motionDt) || moving;
-    const inst = this.instant; this.instant = false;
+    // (the static capture draws a state once: every ease lands in that frame, as the organs' do: organs/layer.ts)
+    const inst = this.instant || captureStillOn(); this.instant = false;
     // (each part's time into the frame's record, named 'disease: ...': a slow disease frame says which part it was, ?perf and the snapshot log; 12 Dec: one frame of 248 ms unnamed)
     const lap0 = this.parts ? lapTimer(this.parts) : (_: string): void => {};
     // (the first part that reported motion this frame, for the snapshot log: which part keeps the clock awake)

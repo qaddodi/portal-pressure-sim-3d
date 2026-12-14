@@ -118,17 +118,22 @@ export function fitTitles(root: HTMLElement | null, ratio: number, narrow = fals
   const bodyPx = body ? parseFloat(readStyle(body).fontSize) : 0;
   if (!bodyPx) return;
   const second = titleSecondPx(bodyPx, ratio);
-  root.querySelectorAll<HTMLElement>('.pz-h').forEach((ttl) => {
+  // (reads first, then writes: each title's line count read after the last title's write laid the card out again, one layout a title, and the fit of a card with several titles (a compare
+  //  button's others stand in the same card) took 110 ms of the 14 Dec circ-ladder profile. A title's size at the card's width is its own words, whatever the other titles' sizes)
+  const lines = (ttl: HTMLElement): number => { const cs = readStyle(ttl); return Math.round((readRect(ttl).height - (parseFloat(cs.paddingBottom) || 0)) / (parseFloat(cs.lineHeight) || 1)); };
+  const needs = [...root.querySelectorAll<HTMLElement>('.pz-h')].filter((ttl) => {
     // (the title's own bottom padding is not a line)
-    const lines = (): number => { const cs = readStyle(ttl); return Math.round((readRect(ttl).height - (parseFloat(cs.paddingBottom) || 0)) / (parseFloat(cs.lineHeight) || 1)); };
     const long = ttl.classList.contains('long');
-    if (narrow && !long && lines() === 2 && nearOneLine(ttl, second, lines)) return;
-    if (!long && lines() <= 2) return;
-    // (its full size, before 2D's long step: the second size is never larger than the size the card gave it)
-    if (long) ttl.classList.remove('long');
-    const full = parseFloat(readStyle(ttl).fontSize);
-    if (long) ttl.classList.add('long');
-    ttl.style.setProperty('--pz-tfit', `${Math.min(full, second)}px`);
+    if (narrow && !long && lines(ttl) === 2 && nearOneLine(ttl, second, () => lines(ttl))) return false;
+    return long || lines(ttl) > 2;
+  });
+  // (its full size, before 2D's long step: the second size is never larger than the size the card gave it. Taken off every long one, read once, put back)
+  const longOnes = needs.filter((ttl) => ttl.classList.contains('long'));
+  longOnes.forEach((ttl) => ttl.classList.remove('long'));
+  const fulls = needs.map((ttl) => parseFloat(readStyle(ttl).fontSize));
+  longOnes.forEach((ttl) => ttl.classList.add('long'));
+  needs.forEach((ttl, i) => {
+    ttl.style.setProperty('--pz-tfit', `${Math.min(fulls[i]!, second)}px`);
     ttl.dataset.fit = '1';
   });
 }

@@ -10,6 +10,7 @@ import { askText, confirmDialog, showLink } from '../deck/dialogs.ts';
 import { parseDeckSource, checkDeck } from '../deck/from2d/deck-source.js';
 import { W } from '../deck/words.ts';
 import { knownTalk, loadDeck } from '../deck/deck-of.ts';
+import { keptNow, primeKept } from '../deck/figures/keep.ts';
 import { startTalk, talkMissing } from '../shell/talk.ts';
 import { openPresenterView, canPresenterView } from '../deck/presenter-link.ts';
 import { download } from '../deck/download.ts';
@@ -118,6 +119,16 @@ export function present(id: string, at = 0): boolean {
  *  one app at a time (13 Dec: a second copy of the app beside the first made his iPhone load the page again). The app starts again where the reader was when they come back. */
 export const notes = (id: string): void => {
   if (!knownTalk(id)) { talkMissing(); return; }
-  location.replace(new URL(`./?notes=${encodeURIComponent(id)}`, location.href).href);
+  const url = new URL(`./?notes=${encodeURIComponent(id)}`, location.href).href;
+  // (14 Dec 2026, his "loads everything fast in a new tab": a talk whose figures this device kept for this build (deck/figures/keep.ts) has nothing to draw and starts no app, so its notes
+  //  open in a tab of their own beside the app; one whose figures must be drawn still leaves the app in this tab, one app at a time on the device)
+  const mine = readMine().find((x) => x.id === id) ?? null;
+  if (keptNow(id, mine)) {
+    const w = window.open(`${url}&tab`, '_blank');
+    if (w) { try { w.opener = null; } catch { /* (a tab of another origin's rules) */ } return; }
+  }
+  location.replace(url);
 };
+/** Read ahead, when a talk is shown in the menu: whether its notes' figures are kept on this device, so Print notes knows in its tap whether it may open a tab. */
+export const primeNotes = (id: string): void => { void primeKept(id, readMine().find((x) => x.id === id) ?? null); };
 export const presenterView = (id: string, at = 0): void => { if (!canPresenterView()) return; const ok = openPresenterView(); if (!ok) say(W.noNotesWindow, 'bad'); present(id, at); };
