@@ -361,7 +361,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "What does an IVC web do when the right atrium is normal?",
    "vignette": "A 36-year-old man who grew up in Nepal has ascites, lower-extremity edema and dilated veins over his back and flanks. His JVP is normal.",
    "caseQ": "Where is the resistance?",
-   "line": "A membranous web in the IVC above the hepatic veins adds outflow resistance: IVC pressure below it is {ivc}, but the right atrium stays at {ra}.",
+   "line": "A membranous web in the IVC above the hepatic veins adds outflow resistance: IVC pressure below it is {ivc}, but the right atrium is not raised ({ra}).",
    "notes": "Membranous obstruction of the IVC is a form of Budd–Chiari syndrome, common in South and East Asia and southern Africa. The liver is congested as in heart failure, but the echocardiogram is normal. Doppler shows high-velocity or turbulent flow at the web and slow or reversed flow below it. The PPG, measured against the IVC below the web, appears normal; portal pressure minus right atrial pressure shows the full gradient. Angioplasty, with or without stenting, is the treatment. On the figure, colored by congestion, the veins below the web are congested, while the upper-body veins are not.",
    "ask": [
     "Congested liver, ascites, normal JVP and a normal echocardiogram. Where does the resistance lie?",

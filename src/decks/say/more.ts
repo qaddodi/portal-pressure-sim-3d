@@ -193,9 +193,9 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     a2: 'A 5 L paracentesis every two weeks on full-dose diuretics, no HE, bilirubin 1.8. He is a TIPS candidate, and the ascites falls over four weeks.',
     'a2-fluid': 'After the TIPS, lymph formation falls within what the lymphatics carry. Almost nothing leaks, so the ascites stops coming back.',
     a3: 'New thrombus occluding {fact:share.gt-50-pct} of the main portal vein in compensated cirrhosis. Exclude tumor invasion, then anticoagulate for {fact:interval.ge-6-months}.',
-    'a3-lumen': 'Six months on, the thrombus has resolved. Follow-up imaging decides how long to continue.',
+    'a3-lumen': 'Six months on, the thrombus has partly recanalized. Follow-up imaging decides how long to continue.',
     a4: 'Acute PVT without liver disease. Anticoagulate at diagnosis; her homozygous factor V Leiden means long term.',
-    'a4-lumen': 'Six months later the vein is fully patent.',
+    'a4-lumen': 'Six months later the vein has partly recanalized; complete recanalization comes in about half of patients.',
     'a4-grid': 'The OCP was reversible; factor V Leiden homozygosity is permanent and major. Long-term therapeutic anticoagulation.',
     a5: 'Budd–Chiari with tense ascites despite anticoagulation and diuretics, and no stenosis to stent. With the hepatic veins thrombosed, the shunt goes straight to the IVC.',
     menu: 'The drugs lower the PPG a little and liver blood flow with it, carvedilol at least as much as propranolol. A TIPS or surgical shunt lowers it further and diverts the most portal blood.',
@@ -387,7 +387,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     unsqueeze: 'With the heart failure treated, the HVPG is back near where he started. The cirrhosis was there all along.',
     together: 'Press the buttons with both lesions back. The HVPG falls under {fact:hvpg.below-10-mmhg} while the portal pressure stays high.',
     measure: 'When the gradients do not fit, image the portal vein and measure the free, IVC and right atrial pressures. Look for a cause when the right atrium is high.',
-    summary: 'The clot raises the PPG and lowers the HVPG; in this patient congestion lowers both too. Together the gradients mislead; the absolute pressures do not.',
+    summary: 'The clot raises the PPG and lowers the HVPG; in this patient congestion lowers both a little, the HVPG to {hvpg@unclot} and the PPG to {ppg@unclot}. Together the gradients mislead; the absolute pressures do not.',
   },
 };
 export const SAY_MORE: Record<string, Record<string, string>> = expandFactsIn(SAY_MORE_DATA);

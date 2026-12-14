@@ -428,7 +428,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "In MASLD the gradients, the rules and the advice change",
    "line": "The HVPG can underestimate the PPG, a BMI ≥30 changes the LSM rule, and weight loss lowers the LSM. Abstinence matters more than reduction.",
-   "notes": "In the first patient part of the resistance lies before the sinusoids. The second patient has no CSPH, and his LSM falls by {fact:lsmfall.gt-30-pct}. The BMI, the drugs and the alcohol are not in the model.",
+   "notes": "In the first patient part of the resistance lies before the sinusoids. The second patient has no CSPH, and his LSM falls from {lsm@start} to {lsm@regress}, about a quarter: short of the {fact:lsmfall.ge-30-pct} fall Baveno VIII reads as possible regression. The BMI, the drugs and the alcohol are not in the model.",
    "ask": [
     "Which gradient in MASLD cirrhosis with obesity can be higher than the HVPG?",
     "The PPG, measured in the portal vein."

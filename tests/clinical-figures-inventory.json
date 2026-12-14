@@ -121,9 +121,12 @@
   "src/decks/ag/choose-treatment.copied.ts": [
    "case | needs a | 5 L",
    "case | bilirubin is | 1.8 mg/dL",
+   "teaching | bilirubin of | 1.8 mg/dL",
    "teaching | started to | 6 months",
    "teaching | started to | 6 months",
    "case | has had | 4 days",
+   "trial | recanalization in | 53%",
+   "trial | 53% against | 33%",
    "case | the last | 3 months",
    "teaching | placed to | 2 months",
    "case | syndrome for | 2 months"
@@ -903,7 +906,7 @@
    "teaching | of about | 12 mmHg",
    "teaching | bleeding about | 5%",
    "teaching | varices and | 15%",
-   "model | from about | 70%",
+   "teaching | from about | 70%",
    "teaching | quotes about | 15%"
   ],
   "src/decks/rw/copied/where-resistance.ts": [

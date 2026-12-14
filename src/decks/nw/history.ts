@@ -512,7 +512,7 @@ const HISTORY_DATA: CopiedDeck = {
         { id: 'feu', kicker: 'Feu 1995', title: 'After a bleed, on propranolol', note: 'Rebled: 2 of 25 with a 20% fall, 23 of 44 without' },
         { id: 'rossle', kicker: 'Rössle 1994', title: 'Bare 8 mm stent', ref: true, note: 'Gradient down 57%; 31 of 100 narrowed or closed' },
         { id: 'bureau', kicker: 'Bureau 2004', title: 'Bare stent, narrowed', vs: 'rossle', note: 'Dysfunction: 44% bare, 13% covered' },
-        { id: 'gines-1987', kicker: 'Ginès 1987', title: 'Tense ascites', ref: true, note: 'Complications: 10 with paracentesis, 36 on diuretics' },
+        { id: 'gines-1987', kicker: 'Ginès 1987', title: 'Tense ascites', ref: true, note: 'Complications: 10 of 58 with paracentesis, 36 of 59 on diuretics' },
         { id: 'gines-1988', kicker: 'Ginès 1988', title: 'After paracentesis', vs: 'gines-1987', note: 'Kidney or sodium trouble: 1 with albumin, 11 without' },
       ],
       line: 'The model shows the pressures each paper turned on. The papers counted the bleeds, the narrowed stents, the kidneys and the deaths.',
