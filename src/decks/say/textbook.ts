@@ -285,7 +285,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['Ask the room before showing the answer, and wait.', ''],
   [
     'The figure is a healthy patient with no ascites: this slide is about the paracentesis, and the map on the card is empty until the first fluid comes back.',
-    'The figure is a healthy patient with no ascites: this section is about the paracentesis, and the map is empty until the first fluid comes back.',
+    'The patient has no ascites yet: this section is about the paracentesis itself.',
   ],
   ['; the numbers on the card are the model\'s.', '; the numbers shown are illustrative.'],
   ['Ask the room when this is not spontaneous:', 'When the infection may not be spontaneous:'],

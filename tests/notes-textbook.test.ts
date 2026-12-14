@@ -7,6 +7,8 @@
 //   4. a script of your own, whose words no pair covers, prints no "Tap X:", no "drag", no "the room" and no "the X talk";
 //   5. the notes state the medicine and never the machine behind the figures (owner, 14 Dec 2026: "Don't mention the model in the notes"): no printed word of any talk says model,
 //      simulation or modeled, the cover and the foot included; the guidelines' validated risk models (ANTICIPATE) are the one model the notes name (src/decks/say/plain.ts).
+//   6. no printed sentence is a speaker's cue ("Walk the subtraction aloud", "Ask why…", "for the speaker only"), a slide's answer whose question stayed behind ("Yes, within 1 week…" opening
+//      a section), or a screen's waiting state ("Waiting for the portal vein."): the cue is dropped or said as the sentence a textbook prints (src/decks/say/prose.ts);
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
@@ -86,6 +88,28 @@ test('no printed word of any talk names the model or the simulation: the notes s
   assert.deepEqual(bad, [], 'say the medicine as fact, or leave out a sentence that only says what the simulation leaves out (src/decks/say/plain.ts)');
   assert.equal(textbook('In the model a meal causes splanchnic arteriolar vasodilation.'), 'A meal causes splanchnic arteriolar vasodilation.');
   assert.equal(textbook('The model has no ammonia or brain. Lactulose prevents recurrence.'), 'Lactulose prevents recurrence.');
+});
+
+/** A sentence only a speaker or a live screen would say: a cue to say, ask or walk through something, the speaker or presenter named, "if asked", a waiting state. */
+const CUE = [
+  /^(?:Walk|Ask|Invite|Point) (?:the|why|what|how|when|whether|them|once|out|through)\b/,
+  /\baloud\b/i, /\b(?:the |for the )(?:presenter|speaker)\b/i, /\bif (?:asked|they ask|someone asks)\b/i, /\bWaiting for the\b/,
+];
+
+test('no printed sentence is a speaker\'s cue, a screen\'s waiting state or an answer whose question stayed on the slide', async () => {
+  const bad: string[] = [];
+  for (const d of await all()) {
+    for (const line of printed(handoutHTML(d)).split('\n')) {
+      for (const sen of line.split(/(?<=[.?!])\s+/)) {
+        const t = sen.replace(/\s+/g, ' ').trim(), hit = CUE.map((re) => re.exec(t)?.[0]).find(Boolean);
+        if (hit) bad.push(`${d.id}: "${hit}" in ${t.slice(0, 140)}`);
+      }
+    }
+    // (a slide's own line opens a section: it never starts as the answer to a question the notes do not print, unless the slide asks that question in the notes' words)
+    const tb = textbookDeck(d);
+    for (const s of tb.slides) if (s.line && /^(?:Yes|No)\b[,.]/.test(s.line) && !s.question && !s.caseQ && !s.vignette) bad.push(`${d.id}/${s.id}: the line opens as an answer: ${s.line.slice(0, 100)}`);
+  }
+  assert.deepEqual(bad, [], 'say it as the sentence a textbook prints, or drop the cue, with a pair in src/decks/say/prose.ts');
 });
 
 test('the slides keep their own words: only the notes take the textbook wording', async () => {

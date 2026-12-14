@@ -312,7 +312,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "Sinusoidal obstruction syndrome (SOS)",
    "vignette": "Three weeks after busulfan conditioning for a hematopoietic stem cell transplant, a 45-year-old woman has tender hepatomegaly, 4 kg of weight gain and a bilirubin of 3.1 mg/dL.",
    "line": "Sloughed endothelial cells occlude the sinusoids and small central veins, between the wedged and free positions. The HVPG rises to {hvpg} and the portal vein pressure to {pv}.",
-   "notes": "Toxic injury to the sinusoidal endothelium, from myeloablative conditioning, oxaliplatin or pyrrolizidine alkaloids in herbal teas, causes the cells to round up and slough; red cells join them in the occlusion, and the small central veins then become fibrotic. An HVPG {fact:hvpg.ge-10-mmhg} at transjugular biopsy supports the diagnosis (EASL 2016); Baveno VIII gives no cut-off of its own for sinusoidal obstruction. The sinusoidal wall remains fenestrated, so the ascites is protein-rich. Defibrotide is the treatment for severe disease.",
+   "notes": "Toxic injury to the sinusoidal endothelium, from myeloablative conditioning, oxaliplatin or pyrrolizidine alkaloids in herbal teas, causes the cells to round up and slough; red cells join them in the occlusion, and the small central veins then become fibrotic. An HVPG {fact:hvpg.ge-10-mmhg} at transjugular biopsy supports the diagnosis (EASL 2016); Baveno VIII gives no cut-off of its own for sinusoidal obstruction. The SAAG is {fact:saag.ge-1p1-gdl}, but the ascitic protein varies: most of 116 patients with pyrrolizidine alkaloid–induced disease had a total protein {fact:protein.lt-2p5-gdl} (Liu, BMC Gastroenterol 2020, PMID 32019495), so the protein does not separate sinusoidal obstruction syndrome from cirrhosis. Defibrotide is the treatment for severe disease.",
    "ask": [
     "Why does the HVPG rise in sinusoidal obstruction syndrome, but not in Budd–Chiari syndrome?",
     "The resistance lies upstream of the hepatic veins, between the wedged and free positions; in Budd–Chiari the resistance is downstream of both."
@@ -563,10 +563,11 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "Site of resistance in each disease",
    "line": "The wedged pressure reflects the sinusoids, so the HVPG rises only when the resistance is in them or in the central veins.",
-   "notes": "Read from top to bottom, the resistance moves along the lobule from the portal tract to the central vein. The HVPG rises only in cirrhosis and sinusoidal obstruction syndrome. The ascitic total protein follows the sinusoidal wall: low when the wall is capillarized, high when it remains fenestrated, as in congestive hepatopathy. Presinusoidal disease causes ascites less often, and not through the sinusoids, which stay at normal pressure.",
+   "notes": "Read from top to bottom, the resistance moves along the lobule from the portal tract to the central vein. The HVPG rises only in cirrhosis and sinusoidal obstruction syndrome. The ascitic total protein follows the sinusoidal wall: low when the wall is capillarized, high when it remains fenestrated, as in congestive hepatopathy. In sinusoidal obstruction syndrome it varies, so it does not locate the resistance there. Presinusoidal disease causes ascites less often, and not through the sinusoids, which stay at normal pressure.",
    "ask": [
-    "Three weeks after a stem cell transplant: ascites with a high total protein and an elevated HVPG. Where does the resistance lie?",
-    "At the central veins: sinusoidal obstruction syndrome. Without that history, think first of cirrhosis, whose ascitic protein can rise after diuresis."
+    "Three weeks after a stem cell transplant: weight gain, tender hepatomegaly, ascites with a high SAAG and an elevated HVPG. Where does the resistance lie?",
+    "At the central veins: sinusoidal obstruction syndrome. The history and the timing make the diagnosis; the ascitic protein does not, because it varies. " +
+    "Without that history, think first of cirrhosis."
    ]
   },
   {

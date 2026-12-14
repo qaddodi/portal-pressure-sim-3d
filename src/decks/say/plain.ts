@@ -245,7 +245,7 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   // Sites
   ['The model shows an early stage', 'This is an early stage'],
   ['; the model labels the HVPG "Not measurable" and shows the other pressures', ''],
-  ['The model gives sinusoidal obstruction syndrome a protein-rich ascites', 'Sinusoidal obstruction syndrome is shown with a protein-rich ascites'],
+  ['The model gives sinusoidal obstruction syndrome a protein-rich ascites; in patients it varies, and most of', 'In sinusoidal obstruction syndrome the ascitic protein varies, and most of'],
   // Liver and spleen stiffness
   ['In the model, LSM follows', 'Here LSM follows'],
   [", and the model's LSM follows the gradient more closely than a patient's does", ''],

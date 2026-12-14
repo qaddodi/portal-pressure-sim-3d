@@ -24,7 +24,7 @@ export function ReadingTool({ procedure, fp, of }: { procedure: unknown; fp: Rec
     // (a step of the procedure on paper: the clocks exactly as the step's stop leaves them (the kinds before it played through, the ones after it not started); notes-charts.ts stepCharts)
     const tk: Record<string, number> = paper && script ? (at ? { ...at.clocks } : Object.fromEntries(script.kinds.map((k) => [k, PAST_END]))) : {};
     const key = {}, wave = newWave(), v: Record<string, number> = { a: NaN, b: NaN, g: NaN };
-    const st: MonitorState = { ph: 'idle', t: 0, v, running: true, wave, probing: false };
+    const st: MonitorState = { ph: 'idle', t: 0, v, running: true, wave, probing: false, paper };
     let playing = false;
     const src: MonSource = {
       id: 'reading-tool', label: () => (script ? readingAt(script, tk, script.vals(fpRef.current, v)).words : 'Pressure tracing'),

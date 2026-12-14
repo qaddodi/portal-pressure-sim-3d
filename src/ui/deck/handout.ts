@@ -557,7 +557,8 @@ const chartHead = (svg: string): string => `${(/aria-label="([^"]*)"/.exec(svg)?
 /** A chart's name for its caption, as a journal's caption opens: the head of the picture's own sentence (its aria-label, from the card's build: "Pressure from gut to heart"), when that head
  *  carries no number (a number printed in a caption would be a second telling of the chart's own; the notes say each thing once) and is short; otherwise nothing, and the chart takes no number. */
 function chartName(svg: string): string {
-  const label = /^<svg [^>]*aria-label="([^"]*)"/.exec(svg)?.[1] ?? '', head = label.split(':')[0]!.trim();
+  // (a head that ends ", now" says the screen's moment, not the figure's: a caption never carries it)
+  const label = /^<svg [^>]*aria-label="([^"]*)"/.exec(svg)?.[1] ?? '', head = label.split(':')[0]!.trim().replace(/,\s*now$/i, '');
   if (!head || /\d/.test(head) || head.length > 80) return '';
   return ` ${head.replace(/[.,;\s]+$/, '')}.`;
 }

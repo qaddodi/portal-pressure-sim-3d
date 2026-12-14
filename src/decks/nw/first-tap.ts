@@ -166,7 +166,7 @@ const SLIDES: CopiedSlide[] = [
       + 'still fenestrated. Over months the congested liver can fibrose and capillarize, and the protein falls toward the cirrhotic range; that '
       + 'course is what {talk:ascites} teaches, and the published evidence for the high protein is small series (nine children with a membranous IVC '
       + 'obstruction, high-protein ascites when present: Hoffman, J Pediatr Gastroenterol Nutr 1987, PMID 3316585). Sinusoidal obstruction syndrome, '
-      + 'a block inside the sinusoids, does not follow this rule: most of 116 patients had a high SAAG with a low protein (Liu, BMC Gastroenterol '
+      + 'a block inside the sinusoids, does not follow this rule: most of 116 patients with pyrrolizidine alkaloid–induced disease had a high SAAG with a low protein (Liu, BMC Gastroenterol '
       + '2020, PMID 32019495). Ascites with abdominal pain and a large liver, in pregnancy, after delivery or with a myeloproliferative neoplasm, '
       + 'calls for Doppler of the hepatic veins. The figure marks the model\'s thrombosed hepatic veins.',
     ask: [

@@ -117,7 +117,7 @@ export function barOrder(parts: readonly Part[], of: 'portal' | 'inflow' = 'port
 export function flowsSummary(parts: readonly Part[], healthy: readonly Part[] | null, of: 'portal' | 'inflow'): string {
   const say = (ps: readonly Part[]) => barOrder(ps, of).map((p) => `${p.name} ${p.pct}%`).join(', ');
   const by = of === 'inflow' ? '' : `; bypassing the liver ${100 - (parts.find((p) => p.id === 'liver')?.pct ?? 0)}%`;
-  return `${of === 'inflow' ? 'Hepatic inflow' : FLOWS_TITLE}, now: ${say(parts)}${by}${healthy ? `; healthy: ${say(healthy)}` : ''}`;
+  return `${of === 'inflow' ? 'Hepatic inflow' : FLOWS_TITLE}: ${say(parts)}${by}${healthy ? `; healthy: ${say(healthy)}` : ''}`;
 }
 
 /** Whether split b moves no part of split a (by id; a part missing counts 0) by more than pp whole percents. */

@@ -5,7 +5,7 @@ import { FrameCtx } from './ctx-frame.ts';
 import { drawMonitor, monitorAxisX } from './copied/monitor.copied.js';
 
 /** What a monitor is handed (monitor.js drawMonitor st): the phase ('idle' no tip yet, 'enter' on its way, 'abort', 'run'), the script's clock t (ms), the readings, the model's beat and breath. */
-export interface MonitorState { ph: 'idle' | 'enter' | 'abort' | 'run'; t: number; v: Record<string, number> | null; running: boolean; wave: unknown; probing: boolean }
+export interface MonitorState { ph: 'idle' | 'enter' | 'abort' | 'run'; t: number; v: Record<string, number> | null; running: boolean; wave: unknown; probing: boolean; paper?: boolean }
 /** A monitor's keep: the tape it records its trace on (monitor.js keys it by this object, one per monitor's life). */
 export type MonitorKey = object;
 
