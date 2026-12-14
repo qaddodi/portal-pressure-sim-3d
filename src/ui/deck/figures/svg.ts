@@ -143,7 +143,7 @@ export function wordRuns(items: readonly Item[]): Item[] {
       && prev.alpha === it.alpha && Math.abs(prev.spacing - it.spacing) < 0.01 && prev.text.trim() !== MARK && it.text.trim() !== MARK) {
       const size = sizeOf(it), gap = it.x - (prev.x + prev.w), ls = Math.max(0, it.spacing);
       if (Math.abs(prev.y - it.y) < 0.2 * size && gap > -0.35 * size && gap < RUN_EM * size + 2 * ls) {
-        const glue = gap < GLUE_EM * size + ls;
+        const glue = gap < GLUE_EM * size + ls && touches(prev.text, it.text, true);
         // (the run keeps the label's reading whole from whichever of its texts is the number: capture-dom.ts lab)
         const lab = prev.lab?.whole ? prev.lab : it.lab ?? prev.lab;
         out[out.length - 1] = { ...prev, text: `${prev.text.trimEnd()}${glue ? '' : ' '}${it.text.trimStart()}`, w: Math.max(prev.w, it.x + it.w - prev.x), ...(lab ? { lab } : {}) };
@@ -155,6 +155,18 @@ export function wordRuns(items: readonly Item[]): Item[] {
   return out;
 }
 
+/**
+ * Whether two texts set close on one line are one word: a sign or mark joined to what it marks ("+763" and "%", "(" and "11"), or a letter the capture read apart joined to its word.
+ * Two words of letters or figures are never one, however close the screen set them (the review, 14 Dec 2026: "Azygos11.6", "Sinusoids13.6", "Bile ductuleHepatic arteriole").
+ */
+function touches(before: string, after: string, oneLook = false): boolean {
+  const a = before.trimEnd(), b = after.trimStart(), wordEnd = /[\p{L}\p{N}]$/u.test(a), wordStart = /^[\p{L}\p{N}]/u.test(b);
+  if (!wordEnd || !wordStart) return true;
+  // (a letter read apart, in one look: the capture reads a word one letter at a time where its canvas sets it at another width (capture-dom.ts), so one side is a single letter. Runs of
+  // two looks (a name and its bold reading) are each whole words already: never one)
+  return oneLook && (a.split(/\s+/).at(-1)!.length === 1 || b.split(/\s+/)[0]!.length === 1);
+}
+
 /** The texts of a name that follow the one before them on their line with no space between (a value and its "%", set as two texts that touch): printed with no space when the notes set
  *  the line as one text (names-dom.ts oneTextPerLine). Indices into `name`. */
 export function gluedTexts(name: readonly Item[]): Set<number> {
@@ -163,7 +175,7 @@ export function gluedTexts(name: readonly Item[]): Set<number> {
     if (!isText(it) || it.rot) return;
     const size = sizeOf(it);
     const prev = name.slice(0, k).filter((p): p is TextItem => isText(p) && !p.rot && Math.abs(p.y - it.y) < 0.2 * size && p.x < it.x && p.halo === it.halo && p.haloW === it.haloW).at(-1);
-    if (prev && it.x - (prev.x + prev.w) < GLUE_EM * size) out.add(k);
+    if (prev && it.x - (prev.x + prev.w) < GLUE_EM * size && touches(prev.text, it.text)) out.add(k);
   });
   return out;
 }
@@ -209,6 +221,17 @@ export function stationsWhole(name: readonly Item[], pressure = false): Item[] {
 
 /** A name's change line that says nothing at the precision it prints: "Right hepatic vein 0.0 mmHg drop", "+0 vs healthy" (The portal circulation Fig. 5, 14 Dec, review item 22).
  *  A line that reads a change (a drop, above or below healthy, since, vs) and whose every number is zero is left off; the name above it stays. A pressure of 0 is a reading, and stays. */
+/** A dash the app prints for a reading it has none of: a chamber's drop, a tied-off vessel, a value not yet worked out. A textbook names the part and prints no reading there, so the
+ *  paper leaves the dash off and keeps the name (review, 14 Dec 2026: "the right atrium still shows a drop or dash", where-resistance Figs 5 and 11, circulation Fig 5). */
+const NO_READING = /(?:^|\s)[\u2014\u2013]$/;
+export function noDash(name: readonly Item[]): Item[] {
+  return name.flatMap((i): Item[] => {
+    if (i.k !== 'text' || !NO_READING.test(i.text.trimEnd())) return [i];
+    const left = i.text.trimEnd().replace(NO_READING, '').trimEnd();
+    return left ? [{ ...i, text: left }] : [];
+  });
+}
+
 export function noZeroChange(name: readonly Item[]): Item[] {
   const lines = new Map<number, Item[]>();
   for (const i of name) if (i.k === 'text') {
@@ -267,7 +290,7 @@ export function figureSvg(f: FigureIn): string {
   const items = lostDots(figureItems(f.items, f.stage)), groups = nameGroups(items, f.stage), named = new Set(groups.flatMap((g) => g.of)), pressure = readsPressure(items);
   // (each name's letters set as words and its words as runs first, so every later rule reads words, never letters: wordRuns)
   const nameSvg = (of: readonly number[]): string => {
-    const texts = reversedInWords(noZeroChange(stationsWhole(wordRuns(of.map((k) => items[k]!)), pressure))), glued = gluedTexts(texts);
+    const texts = reversedInWords(noZeroChange(noDash(stationsWhole(wordRuns(of.map((k) => items[k]!)), pressure)))), glued = gluedTexts(texts);
     return texts.map((i, k) => itemSvg(i, f.stage, defs).replace(/^<text /, glued.has(k) ? '<text data-glue="" ' : '<text ')).join('');
   };
   // (lines, paths and lone grounds first, in order, so a leader runs under its name; then each name whole, as a group that the notes can grow on paper)

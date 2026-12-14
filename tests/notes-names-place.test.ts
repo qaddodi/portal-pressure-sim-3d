@@ -4,7 +4,7 @@
 // 11 a column is only for parts in its own band, and a leader that runs far is seen all the way (at least LEAD_MIN_MM on paper, over a paper halo).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { columnAll, columnNames, FLOOR_PT, layNames, nameless, splitCaptions } from '../src/ui/deck/figures/names-dom.ts';
+import { columnAll, columnNames, FLOOR_PT, layNames, nameless, PRINT_STAY, splitCaptions } from '../src/ui/deck/figures/names-dom.ts';
 import { inkAttr, parseInkAttr } from '../src/ui/deck/figures/wrap.ts';
 
 class E {
@@ -357,4 +357,41 @@ test('a name only moves on paper when its label says what point it names, and th
     }
   }
   assert.ok(stayed > 60 && moved > 10 && drawn > 10, `${stayed} names with no anchor stayed, ${moved} with one moved, ${drawn} leaders drawn or moved by the paper`);
+});
+
+test('the notes print every name where the app set it, with the app\'s own leaders: no name is moved or stacked in a column, and no leader is drawn, moved or taken away (design lead, 14 Dec 2026, Sites Fig. 6)', () => {
+  assert.equal(PRINT_STAY, true, 'the notes print with names staying put');
+  // (random crowded figures through the notes' own two steps, as notes-pages runs them: columnAll then layNames, both staying put)
+  let seed = 23;
+  const rnd = (): number => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  let judged = 0;
+  for (let f = 0; f < 30; f++) {
+    const blobs = Array.from({ length: 6 }, () => ({ x: rnd() * 818, y: rnd() * 792, r: 60 + rnd() * 140 }));
+    const ink = inkOf(96, 40, (x, y) => blobs.some((b) => Math.hypot(x - b.x, y - b.y) < b.r));
+    const kids: E[] = [el('image', { x: 0, y: 0, width: 818, height: 792 })];
+    const n = 5 + Math.floor(rnd() * 8);
+    for (let i = 0; i < n; i++) {
+      const a = { x: 80 + rnd() * 650, y: 60 + rnd() * 660 }, bx = Math.round(a.x + 12), by = Math.round(a.y - 30 - rnd() * 40), anchored = i % 2 === 0;
+      if (i % 3 !== 2) kids.splice(1, 0, el('line', { x1: a.x, y1: a.y, x2: bx, y2: by + 8.5 }), dot(a.x, a.y));
+      kids.push(el('g', { 'data-name': `${bx} ${by} 110 17 13.6`, ...(anchored ? { 'data-anchor': `${a.x} ${a.y}` } : {}) }, text(bx, by + 8, `Vessel ${f}-${i} ${10 + i} mmHg`)));
+    }
+    const svg = el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': ink, 'data-wrap': '0', 'data-wrap-l': '0' }, ...kids);
+    const fig = el('div', { class: 'fig-pic' }, svg), root = el('div', {}, fig);
+    const marks = (): string[] => svg.children.filter((k) => k.tagName !== 'g' && k.tagName !== 'image').map((k) => `${k.tagName} ${JSON.stringify(k.attrs)}`).sort();
+    const before = marks(), at = new Map(names(svg).map((g) => [said(g), g.getAttribute('data-name')!] as const));
+    columnAll(asEl(root), PRINT_STAY);
+    layNames(asEl(svg), 50 + rnd() * 70, undefined, undefined, '', PRINT_STAY);
+    assert.deepEqual(marks(), before, `figure ${f}: every leader and dot is the app's own, as it drew it`);
+    const live = names(svg);
+    assert.equal(live.length, n, `figure ${f}: no name is left off`);
+    for (const g of live) {
+      assert.equal(g.getAttribute('data-col'), null, `figure ${f}: no name goes to a column`);
+      const [bx, by, w, h] = at.get(said(g))!.split(' ').map(Number) as [number, number, number, number];
+      const m = /translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/.exec(g.getAttribute('transform') ?? '');
+      const cx = m ? Number(m[1]) : bx + w / 2, cy = m ? Number(m[2]) : by + h / 2;
+      assert.ok(Math.abs(cx - (bx + w / 2)) < 0.06 && Math.abs(cy - (by + h / 2)) < 0.06, `figure ${f}: "${said(g)}" stands where the app set it`);
+      judged++;
+    }
+  }
+  assert.ok(judged > 200, `${judged} names judged`);
 });

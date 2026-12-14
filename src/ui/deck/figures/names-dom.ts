@@ -2,7 +2,7 @@
 // before the notes are laid out (the column widens the figure, and the words wrap its new outline); then, once each figure's printed width is known, every name grown toward 8 pt, slid off
 // the vessel strokes and kept out of the faded edge, its leader redrawn to where it now stands. The numbers are all grow.ts (pure, tested in node); this file only reads and writes the SVG.
 import { GROW_MAX, NAME_AIR, NAME_PT, PLATE_AIR,
-  PRINT_GUESSES_MM, aboutTransform, inkCost,
+  PRINT_GUESSES_MM, aboutTransform, stayPut, inkCost,
   inkSums, nameAir, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
   type Ink, type Laid, type Link, type NameBox, type NameIn, type NameText, type Pt, type Stack } from './grow.ts';
 import { FEATHER, GRID_W, SEAM, parseInkAttr, parseWrapAttr, wrapAttr } from './wrap.ts';
@@ -358,14 +358,24 @@ export function splitCaptions(svg: Element): void {
 }
 
 /** Every figure under `root` (each `.fig-pic`'s svg) through evenNames, then columnNames. */
-export function columnAll(root: Element): void {
+/**
+ * The notes print every name where the app set it (stayPut), with the app's own leaders, and stack none in a column (design lead, 14 Dec 2026). The render at 39805c89f showed the
+ * Lobule's names still moved to a column with no leader to what they name (Lobule Figs 4a and 7, Sites Fig 8), though their captions now carry an anchor: until a moved name is shown,
+ * on a real captured figure, to take a leader to its anchor in the same step, nothing moves. Collisions are better than leaders that point at the wrong structure.
+ */
+export const PRINT_STAY = true;
+
+export function columnAll(root: Element, stay = false): void {
   const panels = kids(root).filter((k) => hasCls(k, 'fig-pic') && hasCls(k, 'gp')).map((k) => kids(k)[0]).filter((e): e is Element => !!e && tag(e) === 'svg');
   dropRepeats(panels);
   for (const k of kids(root)) {
-    if (!hasCls(k, 'fig-pic')) { columnAll(k); continue; }
+    if (!hasCls(k, 'fig-pic')) { columnAll(k, stay); continue; }
     const svg = kids(k)[0];
     // (a panel of a figure group keeps its shape: the group is laid out as one picture, figures/group.ts)
-    if (svg && tag(svg) === 'svg') { splitCaptions(svg); dropNames(svg, (g) => zeroRise(g) || orphan(g) || nameless(g)); evenNames(svg); if (!hasCls(k, 'gp')) columnNames(svg); }
+    if (svg && tag(svg) === 'svg') { splitCaptions(svg); dropNames(svg, (g) => zeroRise(g) || orphan(g) || nameless(g));
+      // (staying put, no name is stacked or moved to a column: PRINT_STAY)
+      if (!stay) { evenNames(svg); if (!hasCls(k, 'gp')) columnNames(svg); }
+    }
   }
 }
 
@@ -374,8 +384,9 @@ export function columnAll(root: Element): void {
  * column's edge, and each moved name's straight leader redrawn from its dot to the name's nearest side. `rightMm(y0, y1)` / `leftMm(y0, y1)`: how far a name may reach, mm from the figure's
  * left, between those heights (mm from its top): the words beside a plate.
  */
-export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number, pageWords = ''): void {
-  placeOnPaper(svg, figMm, rightMm, leftMm, pageWords);
+export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number, pageWords = '', stay = false): void {
+  if (stay) stayOnPaper(svg, figMm);
+  else placeOnPaper(svg, figMm, rightMm, leftMm, pageWords);
   // (the last step: each line of every name one text, set by the browser that prints it)
   oneTextPerLine(svg);
 }
@@ -422,6 +433,16 @@ export function oneTextPerLine(svg: Element): void {
     const set1 = [...lines.filter((l) => l.halo), ...lines.filter((l) => !l.halo)].map(set);
     g.replaceChildren(...all.filter((e) => !texts.includes(e)), ...set1);
   }
+}
+
+/** layNames staying put (PRINT_STAY): each name grown about its middle where the app set it (grow.ts stayPut); no name moves, none is left off, no leader is drawn, moved or removed. */
+function stayOnPaper(svg: Element, figMm: number): void {
+  const vb = viewBoxOf(svg), groups = nameEls(svg);
+  if (!vb || !(figMm > 0) || !groups.length) return;
+  const unit = figMm / vb.w, pic = picOf(svg, vb);
+  const ok = groups.flatMap((g) => { const b = parseName(g.getAttribute('data-name')); return b ? [{ b, g }] : []; });
+  const laid = stayPut(ok.map(({ b }) => ({ box: b })), pic, unit);
+  ok.forEach(({ b, g }, i) => { const gr = laid[i]!; if (gr.k > 1) g.setAttribute('transform', growTransform(b, gr)); });
 }
 
 /** layNames' placing: the names grown, slid, stacked, dropped and their leaders redrawn, on the texts as the screen set them. */

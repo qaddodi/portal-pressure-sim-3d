@@ -433,10 +433,12 @@ const px = (n: number) => Math.round(n * 100) / 100;
  * (Draw.whole), so the paper never rounds the screen's tenth again. Written only when it changes, and taken off when the walk ends; the app's own labels are as they were.
  */
 function notesTags(r: Rec, d: Draw): void {
-  const el = r.root, want = notesNames.on && d.anchor ? `${px(d.anchor.x - d.x)} ${px(d.anchor.y - d.y)}|${d.whole ?? ''}` : '';
+  const el = r.root, want = notesNames.on && d.anchor ? `${px(d.anchor.x - d.x)} ${px(d.anchor.y - d.y)}|${d.whole ?? ''}|${d.deltaWhole ?? ''}` : '';
   if ((r.notes ?? '') === want) return;
   r.notes = want;
-  const [at, whole] = want ? want.split('|') : ['', ''];
+  const [at, whole, dWhole] = want ? want.split('|') : ['', '', ''];
+  // (the change badge's own number, rounded once from its raw value too)
+  if (r.delta) { if (dWhole) r.delta.setAttribute('data-whole', dWhole); else r.delta.removeAttribute('data-whole'); }
   if (at) el.setAttribute('data-anchor', at); else el.removeAttribute('data-anchor');
   // (on the number's own element: the change line under it keeps its own number)
   const num = r.cur ?? el;

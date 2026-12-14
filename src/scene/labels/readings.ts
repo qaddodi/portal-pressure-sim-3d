@@ -125,6 +125,8 @@ export interface Extras {
   note: string;
   /** The number in place of the pressure before it was formatted, where it is in mmHg (a drop, a rise above healthy, a change): the printed notes round it once from here (controller.ts). */
   raw?: number;
+  /** The change badge's value before it was formatted, where it is in mmHg (a pressure above or below its reference): the printed notes round it once from here. */
+  deltaRaw?: number;
   /** A stent point's number colour and whether the Doppler samples it (stent-labels.ts). */
   tint?: string; gate?: boolean;
 }
@@ -185,13 +187,13 @@ export class StationExtras {
     const sayUnit = env.selected || env.presenting;
     const dHere = StationExtras.deltaHere(env);
     if (lens === 'pressure') {
-      let delta = '', up = false;
+      let delta = '', up = false, deltaRaw: number | undefined;
       const ref = env.refStation?.(id) ?? (env.refP ? env.refP[NI.get(id) ?? -1] : undefined);
       if (P != null && ref != null && Number.isFinite(ref) && dHere && this.badge((env.cmp ? 'pc:' : 'p:') + id, Math.abs(P - ref), badgeOn(env.cmp), badgeOff(env.cmp))) {
         delta = signed(P - ref, sayUnit ? `${fmt1(P - ref)}${sayOf('mmHg') ? ' mmHg' : ''} ${versus(env)}` : fmt1(P - ref));
-        up = P > ref;
+        up = P > ref; deltaRaw = P - ref;
       }
-      return { ...NO_EXTRAS, unit: sayOf('mmHg'), delta, up };
+      return { ...NO_EXTRAS, unit: sayOf('mmHg'), delta, up, ...(deltaRaw != null ? { deltaRaw } : {}) };
     }
     const Q = env.f.Qf ?? env.f.Q;
     if (lens === 'drop') {

@@ -137,3 +137,26 @@ test('a tracked caption read letter by letter prints as one word with its tracki
   assert.equal(deep(ink), 'STOMACH');
   assert.equal(ink.children[0]!.getAttribute('letter-spacing'), '2.4', 'set with its tracking');
 });
+
+test('two words the screen set touching are never fused on paper: a name and its reading, or two names side by side, keep a space; a sign keeps its mark (review, 14 Dec 2026: "Azygos11.6", "Bile ductuleHepatic arteriole")', () => {
+  for (const apart of [true, false]) {
+    for (const gapEm of [0.08, 0, -0.04]) {
+      const g = gapEm * 13.6, nx = 200, vx = endOf('Azygos', nx, NAME) + g, ux = endOf('11.6', vx, VALUE) + 0.3 * 13.6;
+      const bx = endOf('Bile ductule', 300, NAME) + g, px = endOf('+763', 500, VALUE) + g;
+      const items: Item[] = [...element('Azygos', nx, 120, NAME, apart), ...element('11.6', vx, 120, VALUE, apart), ...element('mmHg', ux, 120, NAME, apart),
+        ...element('Bile ductule', 300, 300, NAME, apart), ...element('Hepatic arteriole', bx, 300, NAME, apart),
+        ...element('Sinusoids', 500, 420, NAME, apart), ...element('+763', endOf('Sinusoids', 500, NAME) + 0.3 * 13.6, 420, VALUE, apart), ...element('%', px + endOf('Sinusoids', 500, NAME) + 0.3 * 13.6 - 500, 420, VALUE, apart)];
+      const svg = parse(figureSvg({ stage: { x: 0, y: 0, w: 818, h: 560 }, picture: 'data:,', items, label: 'x' }));
+      const d = svg.ownerDocument, pic = new E('div', d), root = new E('div', d);
+      pic.className = 'fig-pic'; pic.append(svg); root.append(pic);
+      columnAll(root as unknown as Element);
+      layNames(svg as unknown as Element, 120);
+      const said = linesOf(svg).join(' | ').replace(/\s+/g, ' ');
+      const how = `${apart ? 'letters' : 'words'} at ${gapEm} em: ${said}`;
+      assert.match(said, /Azygos \d/, `the name and its reading keep a space (${how})`);
+      assert.match(said, /Bile ductule Hepatic arteriole|Bile ductule \| Hepatic arteriole|Hepatic arteriole \| Bile ductule/, `two names side by side keep a space (${how})`);
+      assert.match(said, /\+763%/, `a sign keeps its mark (${how})`);
+      assert.doesNotMatch(said, /[a-z][A-Z0-9]{2}|[a-z]\d/, `no word runs into the next (${how})`);
+    }
+  }
+});

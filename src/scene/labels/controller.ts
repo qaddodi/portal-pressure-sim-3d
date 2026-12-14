@@ -169,6 +169,8 @@ export interface Draw {
   /** The reading in mmHg rounded once from its raw value, signed as `value` is ("+8", "−3"), where the reading is a pressure, a drop or a change in mmHg: the printed notes print it whole
    *  from here, never by rounding the formatted tenth again (9.46 printed 9 in the words and 10 on the figure, 14 Dec 2026). Absent for any other reading. */
   whole?: string;
+  /** its change badge's number rounded once from the raw value, signed, for the printed notes (LabelLayer notesTags) */
+  deltaWhole?: string;
   /** The colour token the slide's words give this station (null: its own ink). */
   tone: string | null;
   /** Where the station's ring stands on its vessel (station only; every station has one, as in the 2D app). */
@@ -294,7 +296,7 @@ export class LabelController {
   /** The boxes of the names drawn so far this frame (see step 4 of tick). */
   private readonly taken: Box[] = [];
   /** The last change badge each station showed: the one a badge that has just gone is crossed out with, and what the layer writes while the box still has its room. */
-  private readonly lastDelta = new Map<string, { text: string; up: boolean }>();
+  private readonly lastDelta = new Map<string, { text: string; up: boolean; raw?: number }>();
   private zoomedNow = false;
   /** The dock the key stands at now (its wrap width and minimum height go to the element). */
   dock: Dock | null = null;
@@ -718,18 +720,19 @@ export class LabelController {
   }
 
   /** What a label says beside its name, drawn: the words it had when it was placed (its box is that wide), the number and the badge's text from now. A form that has let the unit, badge and alert go says none of them. */
-  private live(m: Meta, snap: Snap | undefined): Pick<Draw, 'unit' | 'delta' | 'up' | 'alert' | 'note' | 'tint' | 'gate' | 'geo'> {
+  private live(m: Meta, snap: Snap | undefined): Pick<Draw, 'unit' | 'delta' | 'deltaWhole' | 'up' | 'alert' | 'note' | 'tint' | 'gate' | 'geo'> {
     const sx = { tint: !snap || snap.tinted ? m.ex.tint ?? '' : '', gate: snap ? snap.gate : !!m.ex.gate, geo: m.station.stent?.pt === 'geo' };
     if (snap?.bare) return { unit: '', delta: '', up: false, alert: '', note: '', ...sx };
     // (a stent point with no flow says "No flow" and no unit)
     const unit = m.stent && !m.ex.unit ? '' : snap ? snap.unit : m.say.unit ?? '', alert = snap ? snap.alert : m.say.alert ?? '', note = snap ? snap.note : m.say.note ?? '';
     const hasDelta = snap ? snap.delta : !!m.say.delta;
-    let delta = '', up = false;
+    let delta = '', up = false, raw: number | undefined;
     if (hasDelta) {
-      if (m.ex.delta) { this.lastDelta.set(m.id, { text: m.ex.delta, up: m.ex.up }); delta = m.ex.delta; up = m.ex.up; }
-      else { const l = this.lastDelta.get(m.id); if (l) { delta = l.text; up = l.up; } }
+      if (m.ex.delta) { this.lastDelta.set(m.id, { text: m.ex.delta, up: m.ex.up, ...(m.ex.deltaRaw != null ? { raw: m.ex.deltaRaw } : {}) }); delta = m.ex.delta; up = m.ex.up; raw = m.ex.deltaRaw; }
+      else { const l = this.lastDelta.get(m.id); if (l) { delta = l.text; up = l.up; raw = l.raw; } }
     }
-    return { unit, delta, up, alert, note, ...sx };
+    const deltaWhole = delta ? signedWhole(raw) : undefined;
+    return { unit, delta, up, alert, note, ...sx, ...(deltaWhole ? { deltaWhole } : {}) };
   }
 
   /** What a label wears now besides its words (the fader crosses over a change of it). */
@@ -755,10 +758,9 @@ export class LabelController {
   /** The reading whole, from its raw value (Draw.whole). */
   private wholeOf(m: Meta): string | undefined {
     if (!this.hasNumber(m.station)) return undefined;
-    const signed = m.ex.lens === 'delta', raw = m.ex.number != null ? m.ex.raw : m.station.node ? this.deps.pressure(m.station.node) : undefined;
+    const raw = m.ex.number != null ? m.ex.raw : m.station.node ? this.deps.pressure(m.station.node) : undefined;
     if (raw == null || !Number.isFinite(raw)) return undefined;
-    const r = Math.round(raw);
-    return r === 0 ? '0' : signed ? `${r > 0 ? '+' : '\u2212'}${Math.abs(r)}` : String(r);
+    return m.ex.lens === 'delta' ? signedWhole(raw) : String(Math.round(raw));
   }
   private valueOf(m: Meta): string {
     if (!this.hasNumber(m.station)) return '';
@@ -899,3 +901,10 @@ const VESSEL_RADIUS = new Map(MAPPED.map((v) => [v.id, v.radius]));
 
 export { calloutsFor };
 export type { CalloutKind };
+
+/** A change rounded once from its raw value to a whole number, signed as the label signs it ("+3", "\u22122"), "0" for none; undefined where there is no raw value. */
+export function signedWhole(raw: number | undefined): string | undefined {
+  if (raw == null || !Number.isFinite(raw)) return undefined;
+  const r = Math.round(raw);
+  return r === 0 ? '0' : `${r > 0 ? '+' : '\u2212'}${Math.abs(r)}`;
+}
