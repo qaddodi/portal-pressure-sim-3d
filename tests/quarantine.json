@@ -47,5 +47,11 @@
   "why": "Times out in the gate (over its per-file budget beside the other tests); alone it passes, 18 of 18, in 177 s on 14 Dec. Not touched by the notes figure-names change that met it (figures/svg.ts, names-dom.ts). A test over 30 s is a test to fix.",
   "since": "2026-12-14",
   "expires": "2026-12-21"
+ },
+ "tests/doppler-pin.test.ts": {
+  "owner": "Fix red app tests (thread)",
+  "why": "Times out at the gate's 150 s budget: it walks every Doppler slide of every talk through the engine and takes 142 s alone at the integration branch tip on 14 Dec with the Doppler print change absent (checked in a clean worktree at 8df5c88e9); it passes 3 of 3 when run alone. Not caused by the Doppler strips push.",
+  "since": "2026-12-14",
+  "expires": "2026-12-21"
  }
 }
