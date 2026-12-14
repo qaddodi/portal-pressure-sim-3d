@@ -17,7 +17,7 @@ import type { Deck, Slide, EqPart } from '../../decks/schema.ts';
 import { parseLine, type Piece } from '../text/line.ts';
 import { reading, lineText } from './line-text.ts';
 import { outlineOf, OBJECTIVES_HEAD } from '../../decks/outline.ts';
-import { sameQuestion } from './same-question.ts';
+import { sameAsk, sameQuestion } from './same-question.ts';
 import { freshReadout } from './notes-end.ts';
 import { CHECK_TITLE } from '../../decks/check.ts';
 import { caseOf } from '../../decks/schema.ts';
@@ -26,7 +26,7 @@ import { plainText, APPROXIMATE } from '../text/tokens.ts';
 import { download } from './download.ts';
 import { PAPER_VARS, PAPER_FONT } from './notes-wait.ts';
 import { sayOf } from '../../decks/say/index.ts';
-import { textbookDeck } from '../../decks/say/textbook.ts';
+import { textbookDeck, withoutFigureWords } from '../../decks/say/textbook.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { readoutsOf, readoutsHTML, chartText, labelsOf, READOUT_CSS } from './notes-readouts.ts';
@@ -90,7 +90,7 @@ export function eqHTML(parts: readonly EqPart[]): string {
       return `${half(p.num)} / ${half(p.den)}`;
     }
     return p.sub ? `${esc(p.text)}<sub>${esc(p.sub)}</sub>` : esc(p.text);
-  }).join(' ');
+  }).join(' ').replace(/Δ (?=[A-Z])/g, 'Δ');
 }
 
 // (the app's own faces and ranges, as public/fonts/fonts.css declares them; tests/notes-print.test.ts holds the two lists the same)
@@ -927,7 +927,10 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
   // (the summary and the aims carry the readings' braces like a slide's words)
   const plain = (t: string): string => plainText(t, null, fpAt, 'paper');
   const fonts = app ? `${app.replace(/[^/]*$/, '')}fonts/` : '';
-  const blocks = notesOf(d, sayOf, (t, at) => plainText(t, fps[at] ?? null, fpAt, 'paper'));
+  const blocks0 = notesOf(d, sayOf, (t, at) => plainText(t, fps[at] ?? null, fpAt, 'paper'));
+  // (words that point at "the figure" stay only where the block prints one, a picture or a chart: say/textbook.ts withoutFigureWords)
+  const blocks = blocks0.map((b) => (figureSvgOf(b, figures) || panelsOf(figures, b.parts[0]!.id).length >= 2 || (drawn && b.parts.some((p) => (drawn.get(p.id)?.length ?? 0) > 0)) ? b
+    : { ...b, say: withoutFigureWords(b.say), background: b.background.map(withoutFigureWords).filter(Boolean) }));
   // (a closing question carries braces like a slide's words, {map@low}: they read the numbers of the slide it asks about, found by its words, else the talk's last slide; they printed as braces)
   const checkText = (t: string, q: string): string => {
     if (!t.includes('{')) return t;
@@ -937,14 +940,14 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
   };
   // (a question kept for the end is left out of "More questions" when the quick check asks the same, or an earlier one of them does: each question is asked once in the notes)
   // (and a check the slide already asked, with its answer under it, is not asked again at the end: Tipping asked its antibiotic question on the slide, in the check and in the kept ones)
-  const inline = blocks.filter((b) => !laterOf(d, b)).flatMap((b) => b.asks.map(([q]) => q));
-  const checks = d.checks.filter(([q]) => !inline.some((a) => sameQuestion(a, q)));
-  const asked: string[] = [...inline, ...checks.map(([q]) => q)], later: (readonly [NoteBlock, [string, string]])[] = [];
+  const inline = blocks.filter((b) => !laterOf(d, b)).flatMap((b) => b.asks);
+  const checks = d.checks.filter((c) => !inline.some((a) => sameQuestion(a[0], c[0])));
+  const asked: (readonly [string, string])[] = [...inline, ...checks], later: (readonly [NoteBlock, [string, string]])[] = [];
   for (const b of blocks) {
     if (!laterOf(d, b)) continue;
     for (const x of b.asks) {
-      if (asked.some((a) => sameQuestion(a, x[0]))) continue;
-      asked.push(x[0]);
+      if (asked.some((a) => sameAsk(a, x))) continue;
+      asked.push(x);
       later.push([b, x]);
     }
   }
@@ -987,7 +990,7 @@ ${d.objectives.map((o, i) => `<li data-n="${i + 1}">${esc(plain(o))}</li>`).join
 </header>
 ${blocks.map((b, i) => blockHTML(d, b, fps, fpAt, charts, figures, marks[i], lines)).join('\n')}
 ${later.length ? `<section class="check later"><p class="lbl">${LEARNER.laterKick}</p><h2>${LEARNER.later}</h2><ol>${
-  later.map(([b, x], i) => `<li data-n="${i + 1}"><p class="from">Section ${numText(b)}</p>${askHTML(x)}</li>`).join('')}</ol></section>` : ''}
+  later.map(([b, x], i) => `<li data-n="${i + 1}"><p class="from">Section ${numText(b)} · ${esc(b.title)}</p>${askHTML(x)}</li>`).join('')}</ol></section>` : ''}
 ${checks.length ? `<section class="check"><p class="lbl">${LEARNER.check}</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
   checks.map(([q, a], i) => `<li data-n="${i + 1}"><p class="q">${esc(checkText(q, q))}</p><p class="a">${esc(checkText(a, q))}</p></li>`).join('')}</ol></section>` : ''}
 <p class="foot">${ILLUSTRATIVE}

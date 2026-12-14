@@ -11,7 +11,8 @@ import { ctxLine, ctxOfFp } from '../stiff/context.ts';
 import { bedsideMean } from '../../../engine/hales/portal/bedside-mean.js';
 
 /** A number and its unit stay on one line ("72 h" never leaves the h alone): a no-break space between them, where the wrap splits on plain spaces. */
-export const glueUnits = (t: string): string => t.replace(/(\d) (h|hours?|days?|weeks?|months?|mmHg|mm|kPa|%)(?![\w])/g, '$1\u00a0$2');
+const U1 = 'h|hr|hours?|days?|weeks?|months?|years?|min|s|mmHg|mm|cm|mL|dL|L|mg|g|kg|mEq|kPa|bpm|%';
+export const glueUnits = (t: string): string => t.replace(new RegExp(`(\\d) (?=(?:${U1})(?:/(?:${U1}))*(?![\\w/]))`, 'g'), '$1\u00a0');
 
 export { PATHS, knownOf, litOf, outcomeOf, readingFor, chipsOf, patientFor, isLive, isCardKind, drawCard, WORST, OUTCOMES, CARD_WIDE_MIN };
 

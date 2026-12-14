@@ -29,3 +29,19 @@ test('a number keeps its unit, and Fig. and Section their number, on one line', 
   assert.equal(no('Fig. 3 and Section 4'), 'Fig.~3 and Section~4');
   assert.equal(no('2 of 5 patients, 10 to 12 weeks'), '2 of 5 patients, 10 to 12~weeks');
 });
+
+test('a unit over a unit, a times sign and a run of capitals hold together (G1)', async () => {
+  const { softHyphens } = await import('../src/ui/deck/notes-type.ts');
+  const no = (t: string): string => glue(t).replace(/ /g, '~').replace(/‑/g, '‑');
+  assert.equal(no('velocity <15 cm/s and 5 mg/dL, 2 mL/min/kg'), 'velocity <15~cm/s and 5~mg/dL, 2~mL/min/kg');
+  assert.equal(no('SSM <25 kPa'), 'SSM <25~kPa');
+  assert.equal(no('cm × s and A · B'), 'cm~× s and A~· B');
+  assert.equal(glue('HRS-AKI'), 'HRS‑AKI');
+  assert.equal(glue('non-selective'), 'non-selective');
+  assert.ok(softHyphens('corticosteroids and nonselective').includes('cortico­steroids') && softHyphens('nonselective').includes('non­selective'));
+});
+
+test('the pass in path/model glues composite units too', async () => {
+  const { glueUnits } = await import('../src/ui/charts/path/model.ts');
+  assert.equal(glueUnits('<15 cm/s and 5 mg/dL in 72 h').replace(/ /g, '~'), '<15~cm/s and 5~mg/dL in 72~h');
+});

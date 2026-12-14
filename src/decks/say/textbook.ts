@@ -550,7 +550,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['The figure plays PARTO;', 'The figure shows PARTO;'],
   ['The ghost reading is the pre-TIPS study,', 'The earlier reading is the pre-TIPS study,'],
   ['In the EVL walk,', 'In the EVL series,'],
-  ['Switch to propranolol. What happens to the portal vein pressure, and why?', 'If he is switched to propranolol, what happens to the portal vein pressure, and why?'],
+  ['Switch to propranolol. What happens to the portal vein pressure, and why?', 'If the patient is switched to propranolol, what happens to the portal vein pressure, and why?'],
   ['With hepatologists, skip the question.', ''],
   // Two inflows
   ['Later slides show hepatic artery Doppler,', 'Hepatic artery Doppler, described later, shows'],
@@ -614,6 +614,10 @@ export function textbook(t: string): string {
   for (const [from, to] of PLAIN) out = typeof from === 'string' ? out.split(from).join(to) : out.replace(from, to);
   for (const [from, to] of PROSE) out = typeof from === 'string' ? out.split(from).join(to) : out.replace(from, to);
   out = out.replace(/\b[Tt]he “([^”]+)” talks?\b/g, "“$1”");
+  // (house style is US: the British forms a source's words carry)
+  for (const [re, to] of US_SPELLING) out = out.replace(re, to);
+  // (a figure of the guideline is never read as this handout's own: "Baveno VIII (Fig. 3)" is "Baveno VIII (its Fig. 3)", "(9.10a, Fig. 5)" is "(9.10a, Baveno VIII Fig. 5)")
+  out = out.replace(/Baveno VIII \((Figs?\. \d)/g, 'Baveno VIII (its $1').replace(/(\(\d+\.\d+[a-z]?, )(Figs?\. \d)/g, '$1Baveno VIII $2');
   const parts = out.split(/(?<=[.?!])\s+(?=[A-Z(“])/).map(plainSentence).filter((x) => x.trim());
   return parts.join(' ').replace(/\s{2,}/g, ' ').trim();
 }
@@ -635,3 +639,28 @@ export function textbookDeck(d: Deck): Deck {
     sections: d.sections?.map(([name, keys]): [string, string[]] => [textbook(name), keys.map(textbook)]),
   };
 }
+
+/** The words of a block that prints no figure: a sentence that points at "the figure" or at a view of it ("In cross-section,", "Colored by oxygen,") says nothing where there is none. A sentence "The figure shows X; Y" keeps
+ *  what follows its semicolon; a clause about the figure inside a longer sentence ("and by less than the figure shows") goes with its comma. Said by the generator, once, for every talk (G3, 14 Dec). */
+const FIG_VERB = String.raw`(?:and the map )?(?:shows?|compares?|draws?|plays?|is|lets)\b`;
+const FIG_SENTENCE = new RegExp(String.raw`^(?:In the \w+ view, |On the figure, )?[Tt]he (?:flow lens on the )?figure ${FIG_VERB}`);
+export function withoutFigureWords(t: string): string {
+  if (!/figure|[Cc]olored by|[Ii]n cross-section/.test(t)) return t;
+  const parts = t.split(/(?<=[.?!])\s+(?=[A-Z(“])/).map((s) => {
+    if (FIG_SENTENCE.test(s)) {
+      const rest = /;\s+(.+)$/.exec(s)?.[1];
+      return rest ? rest[0]!.toUpperCase() + rest.slice(1) : '';
+    }
+    return s.replace(/^(?:In cross-section|Colored by \w+|In the origin view|In the flow view),\s+(\w)/, (_m, c: string) => c.toUpperCase())
+      .replace(/,? (?:and )?by less than the figure shows/, ' ');
+  });
+  return parts.filter((x) => x.trim()).join(' ').replace(/\s+([.,;])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+}
+
+/** The British spellings a copied source may carry, and their US forms (house style, G2): the printed notes never carry them. */
+export const US_SPELLING: readonly (readonly [RegExp, string])[] = [
+  [/\boestrogen/g, 'estrogen'], [/\bOestrogen/g, 'Estrogen'],
+  [/\baetiolog/g, 'etiolog'], [/\bAetiolog/g, 'Etiolog'], [/\boedema/g, 'edema'], [/\bOedema/g, 'Edema'],
+  [/\b([Hh])aem(o|a)/g, '$1em$2'], [/\banaemi/g, 'anemi'], [/\bischaemi/g, 'ischemi'], [/\boesophag/g, 'esophag'], [/\bdiarrhoea/g, 'diarrhea'],
+  [/\btumour/g, 'tumor'], [/\bcolour/g, 'color'], [/\bcentre\b/g, 'center'], [/\bpaediatric/g, 'pediatric'], [/\bfoetal/g, 'fetal'],
+];
