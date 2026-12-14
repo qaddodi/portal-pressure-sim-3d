@@ -27,6 +27,8 @@ import { textbookDeck } from '../../decks/say/textbook.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { readoutsOf, readoutsHTML, chartText, READOUT_CSS } from './notes-readouts.ts';
+import { labsHTML, labsCSS } from './notes-labs.ts';
+import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter, panelsOf, readPanel, svgAspect } from './figures/group.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { GAP, MARGINS, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
 import { BODY_LINE_PT, CHART_SHARE, DC_BOX_PT, DC_PT, PLATE_GAP_MM } from './notes-wrap.ts';
@@ -34,6 +36,7 @@ import { AUTHOR } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
 import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
+import { ownFigure } from './figures/states.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
 import { SWATCH_WORDS, legendOf, namesOf } from './figures/legend.ts';
 import type { LensId } from '../../scene/lenses/model.ts';
@@ -153,11 +156,12 @@ const paper = (S: string): string => `
   /* what is on the slide (its case, its other lines, the readings) in the notes' Inter, on the paper: no box, no rule of its own (the readings carry theirs) */
   ${S} .screen { margin-top: 4mm; padding: 0; background: none; border: 0; border-radius: 0; color: var(--ink); font-size: 9pt; line-height: 12.6pt; }
   ${S} .screen .case { color: var(--ink-2); }
+  ${labsCSS(S)}
   ${S} .screen .eq { font-size: 10.4pt; } ${S} .screen p + p { margin-top: 1.6mm; }
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last, ${S} .pic .pic-one + :is(.pic-one, .pic-last) { margin-top: 1.6mm; }
   ${S} .pic { margin-top: 4mm; }
-  /* a chart has no square corner on paper: its ground is rounded, as a figure's edge is faded */
-  ${S} .pic svg { border-radius: 2.6mm; }
+  /* a chart has no square corner on paper: the card's own ground is drawn rounded, and a chart with none (a tree, the stages' staircase) has no box, so the picture itself is not rounded:
+     a corner radius on the box cut the Baveno stages' fourth bar short at its right end (Circulation, 14 Dec) */
   /* a caption as a journal sets one: "Fig. N" in the accent, the plain caption, and the key at the right, its colour bar rounded with its two ends (a source key as short rounded strokes) */
   ${S} :is(.fig-key, .pic-cap) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 2mm; row-gap: .6mm; margin: 2mm 0 0; font-size: 7.4pt; line-height: 10pt; color: var(--ink-2); }
   ${S} :is(.fig-key, .pic-cap) .fk-no { margin: 0; font-weight: 600; color: var(--accent); letter-spacing: .01em; }
@@ -172,6 +176,14 @@ const paper = (S: string): string => `
   ${S} .fig-key .fk-scale { gap: 1.4mm; color: var(--ink-3); }
   ${S} .fig-key .fk-bar { width: 22mm; height: 1.4mm; border-radius: .7mm; }
   ${S} .fig-key .fk-dot { width: 4mm; height: 1.3mm; margin-right: 1.2mm; border-radius: .65mm; vertical-align: 0; }
+  /* a figure group (figures/group.ts): its panels in a flex row, each as wide as the group's grid says and as tall as its shape (percent margins are the group's width, so it scales as one
+     picture); a letter in each panel's corner, ringed in the paper's colour so no ink runs into it; one caption, the legend of the panels at its left */
+  ${S} .fig.group .gp-grid { display: flex; flex-wrap: wrap; justify-content: center; margin-bottom: calc(var(--gap) * -1); }
+  ${S} .fig.group .gp { position: relative; flex: none; width: var(--pw); aspect-ratio: var(--ar); margin: 0 calc(var(--gap) / 2) var(--gap); }
+  ${S} .fig.group .gp svg { width: var(--full); height: var(--full); }
+  ${S} .gp-no { position: absolute; left: 1.6mm; top: .8mm; font: 600 9pt/1 Inter, system-ui, sans-serif; color: var(--ink); -webkit-text-stroke: .7mm var(--paper); paint-order: stroke fill; }
+  ${S} .gp-legend { display: inline-flex; flex-wrap: wrap; column-gap: 3mm; row-gap: .6mm; }
+  ${S} .gp-legend b, ${S} .gp-for { font-weight: 600; color: var(--ink); } ${S} .gp-for { margin-right: 1.4mm; }
   ${S} .pic-name { margin: 0 0 .9mm; font-size: 7.6pt; line-height: 10pt; font-weight: 600; color: var(--ink); }
   /* the notes' words open with an initial three lines deep, in the reading face (the first paragraph of the first block's background: handout.ts lead) */
   ${S} .say:not(.cont) > p.lead:first-child { text-indent: 0; }
@@ -215,7 +227,9 @@ const SHEETS = `
 .paged .sheet-head span, .paged .sheet-foot span { white-space: nowrap; }
 .paged .sheet-head span:first-child { overflow: hidden; text-overflow: ellipsis; }
 /* the notes' colophon (what the numbers and figures are) over the copyright line of the last sheet, on a line of its own (notes-pages.ts) */
-.paged .sheet-foot { flex-wrap: wrap; row-gap: .8mm; } .paged .sheet-foot .colophon { flex-basis: 100%; white-space: normal; font-size: 6.4pt; line-height: 8.6pt; }
+.paged .sheet-foot { flex-wrap: wrap; row-gap: .8mm; }
+/* (the colophon: what the numbers and figures are, in a line of its own over a hairline, as a book's last page closes, in a size that reads: 7 pt) */
+.paged .sheet-foot .colophon { flex-basis: 100%; margin-bottom: 1.2mm; padding-top: 2mm; border-top: .5pt solid var(--rule); white-space: normal; font-size: 7pt; line-height: 9.4pt; }
 /* the folio as a magazine's: the page's number in ink, then the talk's title, at the outer corner (the left on an odd page, as the samples' spread opens, the right on an even one), the copyright
    line quiet at the other */
 .paged .sheet-foot .n { font-size: 7pt; font-weight: 500; letter-spacing: .04em; color: var(--ink-3); } .paged .sheet-foot .n b { margin-right: 2.2mm; font-weight: 600; color: var(--ink); }
@@ -273,7 +287,9 @@ ${paper('.full.paged')}
 /* the running order, "In this chapter", after the opening block's words (notes-pages.ts: beside its figure where it fits): its numbers in the accent */
 .full.paged .rail { display: flow-root; margin-top: 5mm; padding-top: 3mm; border-top: .5pt solid var(--rule); }
 .full.paged :is(.rail, .aims, .check) ol { list-style: none; margin: 0; padding: 0; }
-.full.paged .rail li { display: grid; grid-template-columns: 5.5mm minmax(0, 1fr); font-size: 8.6pt; line-height: 12pt; font-weight: 500; color: var(--ink); }
+.full.paged .rail li { display: grid; grid-template-columns: 5.5mm minmax(0, 1fr) auto; column-gap: 2mm; font-size: 8.6pt; line-height: 12pt; font-weight: 500; color: var(--ink); }
+/* (the page each line starts on, at the right in figures that keep their width: filled by notes-end.ts once the sheets are laid) */
+.full.paged .rail .pg { min-width: 4mm; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-3); }
 .full.paged .rail li::before, .full.paged .aims li::before, .full.paged .check li::before { font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
 .full.paged :is(.rail, .aims, .check) li::before { content: attr(data-n); }
 /* what the room will be able to do: a band across the page under the opening figure, after an ink rule, in three columns with large hanging numbers (one column beside a figure or in a column) */
@@ -290,11 +306,25 @@ ${READOUT_CSS}
 .full.paged .ask { position: relative; padding-left: 5mm; }
 .full.paged .ask .lbl { display: none; }
 .full.paged .ask::before { content: 'Q'; position: absolute; left: 0; top: 2.6mm; font-size: 10pt; line-height: 12pt; font-weight: 600; color: var(--accent); }
-/* the questions to close, numbered in the accent */
-.full.paged .check li { position: relative; padding-left: 6mm; }
-.full.paged .check li::before { position: absolute; left: 0; top: 0; font-size: 11pt; line-height: 11.6pt; }
-/* (the slide a later question is from, run in before it in small capitals rather than a line of its own) */
-.full.paged .later .from { float: left; margin: 0 1.8mm 0 0; padding-top: .23mm; line-height: 11.6pt; color: var(--ink-3); }
+/* the end of the chapter, set as a textbook sets its review (owner brief 14 Dec: "the end-of-chapter review section of a great medical textbook"): each question in the sans, semibold, black,
+   its answer under it in the reading face in the second ink, the number large in the accent at the left, a hairline between questions. --e is the scale the end is set at: 1, or what
+   notes-end.ts fitEnd found the last sheet takes, so a short review fills its page in larger type instead of standing in a corner over blank paper. */
+.full.paged .check { --e: 1; padding-top: calc(var(--e) * 4.4mm); }
+.full.paged .check h2 { font-size: calc(18pt + var(--e) * 2pt); }
+.full.paged .check li { position: relative; margin-top: 0; padding: calc(var(--e) * 3.2mm) 0 calc(var(--e) * 3mm) calc(var(--e) * 8.6mm); border-top: .5pt solid var(--rule); }
+.full.paged .check .qhead li, .full.paged .col > .check > ol:first-child > li { border-top: 0; padding-top: calc(var(--e) * 1.6mm); }
+.full.paged .check .qhead { margin-bottom: 0; }
+.full.paged .check li::before { position: absolute; left: 0; top: calc(var(--e) * 3.1mm); font-size: calc(var(--e) * 12.5pt); line-height: 1; }
+.full.paged .check .qhead li::before, .full.paged .col > .check > ol:first-child > li::before { top: calc(var(--e) * 1.5mm); }
+.full.paged .check .q { margin: 0; font-size: calc(var(--e) * 9.8pt); line-height: calc(var(--e) * 13pt); font-weight: 600; letter-spacing: -.003em; color: var(--ink); }
+.full.paged .check .a { margin: calc(var(--e) * 1.3mm) 0 0; font-family: ${BODY.stack}; font-variation-settings: ${BODY.axes};
+  font-size: calc(var(--e) * ${BODY.size}); line-height: calc(var(--e) * ${BODY.line});
+  letter-spacing: .003em; color: var(--ink-2); }
+/* (the section a later question is from, a small line of capitals over it: the number stands level with the question) */
+.full.paged .later .from { display: block; margin: 0 0 calc(var(--e) * .7mm); font-size: calc(var(--e) * 6.4pt); line-height: calc(var(--e) * 8pt); font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.full.paged .later li::before { top: calc(var(--e) * 5.4mm); }
+.full.paged .later .qhead li::before, .full.paged .col > .later > ol:first-child > li::before { top: calc(var(--e) * 3.8mm); }
 /* the end mark: a small mark in the accent after the article's last word, its corners rounded */
 .full.paged .say p.fin::after { content: ''; display: inline-block; width: 1.7mm; height: 1.7mm; margin-left: 1.4mm; border-radius: .5mm; background: var(--accent);
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -421,6 +451,9 @@ function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | n
   const printed = `${(key + rows.join('')).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')} ${others}`;
   const t = readoutsHTML(readoutsOf(last, fps[parts.length - 1] ?? null, before, (id) => fpAt(id), said, printed));
   if (t) rows.push(t);
+  // (the test cards' laboratory readings, ruled as a textbook's lab table: notes-labs.ts)
+  const labs = labsHTML(last, fps[parts.length - 1] ?? null, said, (key + rows.join('')).replace(/<[^>]+>/g, '').replace(/\s/g, ' '));
+  if (labs) rows.push(labs);
   return rows.length ? `<div class="screen">${rows.join('')}</div>` : '';
 }
 
@@ -432,14 +465,24 @@ const keyHTML = (parts: Slide[], fps: (Fp | null)[], fpAt: At): string => (parts
  *  pictures (more than two: the six patients of a ladder) is `many`: its pictures flow on into the next column one by one, each kept whole, rather than holding the block's top together. */
 function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly string[]> | undefined, no = 0): { html: string; many: boolean; named: boolean } {
   if (!charts) return { html: '', many: false, named: false };
-  const seen = new Set<string>(), svgs: string[] = [];
-  for (const svg of parts.flatMap((s) => charts.get(s.id) ?? [])) { const k = samePicture(svg); if (!seen.has(k)) { seen.add(k); svgs.push(svg); } }
+  const seen = new Set<string>(), svgs: string[] = [], told = new Set<string>();
+  for (const part of parts) {
+    // (a chart a part's card draws again, the same course at the slide that follows it, is the one chart: told by its head and its case's name, so the later part's copy, which starts from the
+    // state its slide begins in and so joins its first dot to the course with a vertical stroke, never prints: Carvedilol 5 to 6, 14 Dec)
+    const now = new Set<string>();
+    for (const svg of charts.get(part.id) ?? []) {
+      const k = samePicture(svg), t = chartHead(svg);
+      if (seen.has(k) || told.has(t)) continue;
+      seen.add(k); now.add(t); svgs.push(svg);
+    }
+    for (const t of now) told.add(t);
+  }
   const many = svgs.length > 2;
   if (!svgs.length) return { html: '', many, named: false };
   // (the chart is a figure of the article too, numbered in the one sequence with the slide's figures, its number under it; a slide of many pictures keeps the number with its last
   // picture, so it never stands alone at the head of a column)
   // (a chart with no name of its own takes no number: a caption is never "Fig. 8." alone, notes critique 13 Dec, rec 5)
-  const name = chartName(svgs[0]!), cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b>${name}</p>` : '';
+  const name = captionOf(svgs[0]!) || chartName(svgs[0]!), cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b>${name}</p>` : '';
   // (a picture of one case among several, a ladder's six patients, carries the case's name over it, as the card names each cell: unnamed, the six read as one chart six times, the
   // owner's "Why is the 'where is the resistance' ladders not labeled?", 13 Dec evening)
   const one = (svg: string): string => {
@@ -451,6 +494,15 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
   const body = many && cap ? `${shown.slice(0, -1).join('')}<div class="pic-last">${shown.at(-1)}${cap}</div>` : `${shown.join('')}${cap}`;
   return { html: `<figure class="pic${many ? ' many' : ''}">${body}</figure>`, many, named: !!name };
 }
+
+/** An instrument's caption as the picture carries it (data-caption: what is plotted against what, in a textbook's words), set after the figure's number. */
+function captionOf(svg: string): string {
+  const c = /^<svg [^>]*data-caption="([^"]*)"/.exec(svg)?.[1];
+  return c ? ` ${c.replace(/&quot;/g, '"').replace(/&amp;/g, '&')}` : '';
+}
+
+/** What a chart is, told apart from its numbers: the head of its sentence (the label before the colon) and the case it names, if any. */
+const chartHead = (svg: string): string => `${(/aria-label="([^"]*)"/.exec(svg)?.[1] ?? '').split(':')[0]}|${/data-name="([^"]*)"/.exec(svg)?.[1] ?? ''}`;
 
 /** A chart's name for its caption, as a journal's caption opens: the head of the picture's own sentence (its aria-label, from the card's build: "Pressure from gut to heart"), when that head
  *  carries no number (a number printed in a caption would be a second telling of the chart's own; the notes say each thing once) and is short; otherwise nothing, and the chart takes no number. */
@@ -496,7 +548,7 @@ const laterOf = (d: Deck, b: NoteBlock): boolean => !b.asked && !!ASKED[d.id]?.l
 /** The notes are for the learner, not the speaker (owner, 1 Dec 2026: "those PDF notes are NOT presenter facing, but they're LEARNER facing ... change the wording as such",
  *  "forget about 0 min and before and DO case first etc etc"). Their words, here only: the Presenter view keeps the speaker's (notes-model.ts NOTE_WORDS). */
 export const LEARNER = {
-  name: 'Lecture notes', ask: 'Question', later: 'More questions', laterKick: 'Check yourself', check: 'To close', toc: 'In this chapter',
+  name: 'Lecture notes', ask: 'Question', later: 'More questions', laterKick: 'Review questions', check: 'Chapter review', toc: 'In this chapter',
 } as const;
 /** A note's sentence that tells the speaker what to press ("Step through it with Next.", "Press Next to step through it: ..."): left off the learner's page. */
 const forSpeaker = (t: string): boolean => /\bNext\b/.test(t) || /^Press\b/.test(t);
@@ -525,15 +577,51 @@ const keyOf = (lens: string | null | undefined): ReturnType<typeof keyModel> => 
 
 /** The block's picture for the notes (deck/figures: drawn on this device when Print notes was pressed), or null for a block that has none. */
 const figureSvgOf = (b: NoteBlock, figures: ReadonlyMap<string, string> | undefined): string | null => {
-  const svg = figures?.get(b.parts[0]!.id);
+  const svg = figures ? ownFigure(figures, b.parts[0]!.id) : null;
   return svg && svg.startsWith('<svg') ? svg : null;
 };
+/** The panels' ids made unique (a mask is found by its id in the whole page): every panel after the first takes its place in its ids. */
+function uniquePanel(svg: string, i: number): string {
+  if (!i) return svg;
+  const ids = [...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]!);
+  return ids.reduce((s, id) => s.split(`"${id}"`).join(`"${id}-p${i}"`).split(`#${id})`).join(`#${id}-p${i})`).split(`"#${id}"`).join(`"#${id}-p${i}"`), svg);
+}
+/** A figure group as a textbook figure panel (owner, 14 Dec 2026: timelines, sliders and buttons print every figure): panels a, b, c on one stage box and one scale, each under its letter
+ *  in the corner, then one caption: "Fig. N", the legend the single figure has (what is drawn and how, figures/legend.ts), what each panel shows, and the lens key (each lens once, with
+ *  the letters of the panels it colours). The group is one picture the shape of its grid (`data-aspect`, `data-cap-chars`, `data-cap-keys`: notes-wrap.ts figureOf), so the page
+ *  lays it as it lays a hero. */
+export function groupHTML(panels: readonly string[], no = 0, last: Slide | null = null): string {
+  const tags = panels.map(readPanel), n = Math.min(panels.length, FIG_MAX), a = svgAspect(panels[0]!) || 340 / 280, g = gridOf(n, a), blockLens = last?.scene?.lens ?? null;
+  const lenses = lensesOf(tags.slice(0, n).map((t) => t.lens ?? blockLens)), legend = panelLegend(tags.slice(0, n).map((t) => t.label));
+  const keys = lenses.map((l) => {
+    const k = figKeyHTML(l.lens);
+    // (panels of different lenses: each key says which panels it colours, and what it counts, since the one legend sentence cannot say both)
+    const name = keyOf(l.lens)?.name ?? '';
+    const head = `<p class="fig-key fig-scale"><b class="gp-for">${l.letters.join(', ')}</b><span class="fk-name">${esc(name)}</span>`;
+    return k && lenses.length > 1 ? k.replace('<p class="fig-key fig-scale">', head) : k;
+  }).filter(Boolean);
+  const pct = (v: number): string => `${(v * 100).toFixed(3)}%`;
+  const pics = panels.slice(0, n).map((svg, i) => `<div class="fig-pic gp">${uniquePanel(svg, i)}<b class="gp-no">${panelLetter(i)}</b></div>`).join('');
+  const same = lenses.length < 2, lg = last
+    ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? blockLens : null, key: same ? keyOf(blockLens) : null, names: namesOf(panels[0]!) }) : null;
+  const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
+  const what = lg ? `<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}</span>` : '';
+  const cap = `<p class="fig-key gp-cap">${num}${what}<span class="gp-legend">${legend.map((l) => `<span><b>${esc(l.slice(0, 1))}</b>${esc(l.slice(1))}</span>`).join(' ')}</span></p>`;
+  const chars = (lg ? lg.title.length + lg.sentence.length + 2 : 0) + legend.join('  ').length;
+  const vars = `--pw:${pct(g.pw)};--gap:${pct(g.gap)};--full:${pct(1)};--ar:${a.toFixed(4)}`;
+  return `<figure class="fig group" data-n="${n}" data-aspect="${g.aspect.toFixed(4)}" data-cap-chars="${chars}" data-cap-keys="${keys.length}" style="${vars}">`
+    + `<div class="gp-grid" data-cols="${colsOf(n)}">${pics}</div>${cap}${keys.join('')}</figure>`;
+}
+
 /** The block's figure with its legend under it: the figure's number, as a journal numbers its figures ("Fig. 3", owner 13 Dec 2026: "Make notes better magazine like"), a short title and one
  *  sentence that says what it shows (figures/legend.ts), then its colour key; nothing for a block that has none. */
 function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefined, no = 0, again = false): string {
   const svg = figureSvgOf(b, figures);
   if (!svg) return '';
   const last = b.parts.at(-1)!, lens = last.scene?.lens ?? null;
+  // (a block with several figures prints them as one group: timeline moments, a slider's steps, a control's states)
+  const panels = panelsOf(figures, b.parts[0]!.id);
+  if (panels.length >= 2) return groupHTML(panels, no, last);
   const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg) });
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   const cap = `<p class="fig-key">${num}<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}</span></p>${figKeyHTML(lens)}`;
@@ -574,6 +662,11 @@ ${srcs.length ? `<p class="src">${NW.sources}: ${esc(srcs.join('; '))}</p>` : ''
 </section>`;
 }
 
+/** One line of the running order: its number, its name and a slot for its page, filled once the sheets are laid (notes-end.ts numberOutline finds the page of the block numbered `at`;
+ *  the slot is there from the start, so filling it moves nothing). */
+const outlineItem = (name: string, i: number, at: number | null): string => `<li data-n="${String(i + 1).padStart(2, '0')}"${at == null ? '' : ` data-at="${at}"`}>`
+  + `<span class="rt">${esc(name)}</span><span class="pg"></span></li>`;
+
 /** The notes for a deck as one standalone HTML page: the full notes (the run sheet is gone; Print prints the page);
  *  fps: the numbers at each slide (what the model reads there); app: the app's own address, for its fonts (none without it); charts: each slide's own chart pictures, by slide id
  *  (notes-charts.ts deckCharts); figures: each figure block's picture as SVG, by its first slide id (deck/figures, drawn on this device when Print notes was pressed). */
@@ -587,6 +680,8 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
   // (the notes read the model through the same braces as the slide's words: {hvpg}, {asc}, {pv@clot}; P-20)
   const byId = new Map(d.slides.map((s, i) => [s.id, i]));
   const fpAt = (id: string): Fp | null => { const j = byId.get(id); return j == null ? null : fps[j] ?? null; };
+  // (the summary and the aims carry the readings' braces like a slide's words)
+  const plain = (t: string): string => plainText(t, null, fpAt);
   const fonts = app ? `${app.replace(/[^/]*$/, '')}fonts/` : '';
   const blocks = notesOf(d, sayOf, (t, at) => plainText(t, fps[at] ?? null, fpAt));
   // (a closing question carries braces like a slide's words, {map@low}: they read the numbers of the slide it asks about, found by its words, else the talk's last slide; they printed as braces)
@@ -597,6 +692,8 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
     return plainText(t, fps[at >= 0 ? at : d.slides.length - 1] ?? null, fpAt);
   };
   const later = blocks.filter((b) => laterOf(d, b) && b.asks.length);
+  // (the number of the block each line of the running order starts at: its page is found once the sheets are laid)
+  const startOf = (name: string): number | null => blocks.find((b) => (b.section ?? b.title) === name)?.n ?? null;
   const charts = drawn && onceEach(blocks, drawn);
   // (the figures and the charts numbered in one sequence, in the order they print, as a journal numbers its figures; the drop cap on the first block whose background prints)
   let figN = 0;
@@ -609,8 +706,10 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
     const view = sc ? JSON.stringify([sc.view, sc.shot ?? null, sc.lobuleCam ?? null, sc.lens]) : '';
     // (the names and numbers the figure carries: its label after the block's title)
     const label = svg ? /aria-label="([^"]*)"/.exec(svg)?.[1] ?? '' : '', drawn = label.includes(': ') ? label.slice(label.lastIndexOf(': ') + 1).trim() : '';
-    const same = !!svg && !!view && !!drawn && views.has(`${view}|${drawn}`), again = !!svg && !!view && !same && views.has(view);
-    if (svg && view) views.add(view).add(`${view}|${drawn}`);
+    // (a group always prints, and says nothing of what the single figures after it may repeat)
+    const group = panelsOf(figures, b.parts[0]!.id).length >= 2;
+    const same = !group && !!svg && !!view && !!drawn && views.has(`${view}|${drawn}`), again = !group && !!svg && !!view && !same && views.has(view);
+    if (svg && view && !group) views.add(view).add(`${view}|${drawn}`);
     const fig = svg && !same ? ++figN : 0;
     const kick = b.kicker && b.kicker !== prevKick ? b.kicker : '';
     prevKick = b.kicker || prevKick;
@@ -622,10 +721,10 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
 <section class="layout full" id="full">
 <header class="cover${titleSize(d.title)}"><div class="cover-top"><div><p class="eyebrow">${LEARNER.name}</p><h1>${esc(d.title)}</h1>\
 <p class="by">${esc(AUTHOR)}</p><p class="meta">${esc(meta)}</p></div></div>
-${d.summary ? `<p class="sum">${esc(d.summary)}</p>` : ''}
-${outline.length ? `<nav class="rail"><p class="lbl">${LEARNER.toc}</p><ol>${outline.map((k, i) => `<li data-n="${String(i + 1).padStart(2, '0')}">${esc(k)}</li>`).join('')}</ol></nav>` : ''}
+${d.summary ? `<p class="sum">${esc(plain(d.summary))}</p>` : ''}
+${outline.length ? `<nav class="rail"><p class="lbl">${LEARNER.toc}</p><ol>${outline.map((k, i) => outlineItem(k, i, startOf(k))).join('')}</ol></nav>` : ''}
 ${d.objectives.length ? `<div class="plan aims"><section><p class="lbl">${esc(OBJECTIVES_HEAD)}</p><ol>\
-${d.objectives.map((o, i) => `<li data-n="${i + 1}">${esc(o)}</li>`).join('')}</ol></section></div>` : ''}
+${d.objectives.map((o, i) => `<li data-n="${i + 1}">${esc(plain(o))}</li>`).join('')}</ol></section></div>` : ''}
 </header>
 ${blocks.map((b, i) => blockHTML(d, b, fps, fpAt, charts, figures, marks[i])).join('\n')}
 ${later.length ? `<section class="check later"><p class="lbl">${LEARNER.laterKick}</p><h2>${LEARNER.later}</h2><ol>${

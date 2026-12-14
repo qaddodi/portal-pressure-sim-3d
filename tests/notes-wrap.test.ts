@@ -589,7 +589,7 @@ test('charts are figures of the article: numbered in one sequence with the figur
   const { handoutHTML } = await import('../src/ui/deck/handout.ts');
   const { figureAsks } = await import('../src/ui/deck/figures/blocks.ts');
   const { loadBuiltin } = await import('../src/decks/registry.ts');
-  const d = (await loadBuiltin('sites'))!, asks = figureAsks(d);
+  const d = (await loadBuiltin('sites'))!, asks = figureAsks(d).filter((a) => !a.button || a.button.k === 0);
   const rows = Array.from({ length: ROWS }, () => 0.8);
   const figures = new Map(asks.map((a) => [a.block, figureSvg({ ...FIG, wrap: { id: `${d.id}-${a.block}`, mask: 'data:image/png;base64,BB', rows } })]));
   // (one chart a slide, and six pictures on the third slide)
@@ -617,7 +617,7 @@ test('over every talk, a block whose figure was drawn prints it where the plate 
   let blocks = 0;
   const ids = [...new Set([...builtinDecks().map((x) => x.id), ...lazyDecks().map((x) => x.id)])];
   for (const id of ids) {
-    const d = (await loadBuiltin(id))!, asks = figureAsks(d);
+    const d = (await loadBuiltin(id))!, asks = figureAsks(d).filter((a) => !a.button || a.button.k === 0);
     if (!asks.length) continue;
     const figures = new Map(asks.map((a) => [a.block, figureSvg({ ...FIG, wrap: { id: `${d.id}-${a.block}`, mask: 'data:image/png;base64,BB', rows } })]));
     const html = handoutHTML(d, [], '', undefined, figures);

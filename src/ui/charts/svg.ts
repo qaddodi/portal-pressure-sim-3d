@@ -49,6 +49,12 @@ function textOf(s: TextShape): string {
 export function frameSvg(f: Frame, id = 'c', name = ''): string {
   const out: string[] = [];
   let k = 0, open = 0;
+  // (a picture under the shapes: one raster over its box, the corners the card's own, so no square one is printed)
+  if (f.picture) {
+    const q = f.picture, c = `${id}p`;
+    out.push(`<clipPath id="${c}"><rect x="${n(q.x)}" y="${n(q.y)}" width="${n(q.w)}" height="${n(q.h)}" rx="${n(q.r ?? 0)}"/></clipPath>`
+      + `<image href="${q.href}" x="${n(q.x)}" y="${n(q.y)}" width="${n(q.w)}" height="${n(q.h)}" preserveAspectRatio="none" clip-path="url(#${c})"/>`);
+  }
   for (const s of f.shapes as readonly Shape[]) {
     switch (s.k) {
       case 'rect': {
@@ -100,7 +106,8 @@ export function frameSvg(f: Frame, id = 'c', name = ''): string {
   while (open-- > 0) out.push('</g>');
   // (its shape is the frame's own wherever the page sizes it: the box and its aspect ratio say the same, so a picture set to its column's width is never stretched or squashed)
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(f.w)} ${n(f.h)}" width="${n(f.w)}" height="${n(f.h)}" style="aspect-ratio: ${n(f.w)} / ${n(f.h)}"`
-    + ` role="img" aria-label="${esc(f.label)}"${f.cite ? ` data-cite="${esc(f.cite)}"` : ''}${name ? ` data-name="${esc(name)}"` : ''}>${out.join('')}</svg>`;
+    + ` role="img" aria-label="${esc(f.label)}"${f.cite ? ` data-cite="${esc(f.cite)}"` : ''}`
+    + `${f.caption ? ` data-caption="${esc(f.caption)}"` : ''}${name ? ` data-name="${esc(name)}"` : ''}>${out.join('')}</svg>`;
 }
 
 /** Each slide's pictures on one page name their clips and gradients under the slide's own prefix (React's identifierPrefix, read by Chart's useId), so no two share a name. */

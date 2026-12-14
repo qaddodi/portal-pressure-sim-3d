@@ -23,7 +23,8 @@ const all = async (): Promise<Deck[]> => Promise.all(IDS.map(async (id) => (awai
 test('a talk prints a figure only on blocks the room sees one on, and only where the picture changes; at the block\'s last card', async () => {
   let blocks = 0, figs = 0;
   for (const d of await all()) {
-    const asks = figureAsks(d), byId = new Map(d.slides.map((s) => [s.id, s]));
+    // (a button group's other figures are asked for under keys of their own, `<block>#2`: tests/notes-button-states.test.ts)
+    const asks = figureAsks(d).filter((a) => !a.button || a.button.k === 0), byId = new Map(d.slides.map((s) => [s.id, s]));
     const bs = blocksOf(d);
     blocks += bs.length; figs += asks.length;
     let prev = '';
@@ -33,7 +34,8 @@ test('a talk prints a figure only on blocks the room sees one on, and only where
       assert.equal(b.parts.at(-1)!.id, a.slide, `${d.id}/${a.block}: drawn at its last card`);
       assert.ok(showsFigure(s), `${d.id}/${a.slide}: shows the figure (no table, no centred panel)`);
       assert.equal(a.lens, s.scene?.lens ?? null);
-      assert.notEqual(pictureSig(s), prev, `${d.id}/${a.slide}: the same picture as the block before it is not printed twice`);
+      // (a slide whose buttons change its figure is a group, asked for whole even where its own state repeats the block before: states.ts)
+      if (!a.button) assert.notEqual(pictureSig(s), prev, `${d.id}/${a.slide}: the same picture as the block before it is not printed twice`);
       prev = pictureSig(s);
     }
     for (const b of bs) if (b.parts.at(-1)!.table) assert.ok(!asks.some((a) => a.block === b.parts[0]!.id), `${d.id}/${b.parts[0]!.id}: a summary table prints no figure`);
@@ -177,11 +179,11 @@ test('a figure\'s legend: its number, a short title and one sentence that says w
   const k = keyModel('pressure', 'light');
   const l = legendOf({ view: 'body', lens: 'pressure', key: k, names: namesOf(svg) });
   assert.equal(l.title, 'Portal circulation, pressure');
-  assert.equal(l.sentence, 'The portal veins in the abdomen, seen from the front; vessels coloured by pressure; IVC is the inferior vena cava.');
+  assert.equal(l.sentence, 'The portal veins in the abdomen, seen from the front; vessels colored by pressure; IVC is the inferior vena cava.');
   assert.equal(legendOf({ view: 'lobule', lens: null, key: null, names: [] }).title, 'Liver lobule');
   assert.equal(legendOf({ view: 'lobule', lens: null, key: null, names: [] }).sentence, 'A liver lobule in section.');
   assert.equal(legendOf({ view: null, shot: 'wedge', lens: null, key: null, names: [] }).title, 'Wedged catheter');
-  assert.match(legendOf({ view: 'body', lens: 'origin', key: keyModel('origin', 'light'), names: [] }).sentence, /each vein keeps the colour of its source\.$/);
+  assert.match(legendOf({ view: 'body', lens: 'origin', key: keyModel('origin', 'light'), names: [] }).sentence, /each vein keeps the color of its source\.$/);
   // (a legend with no word of clinical claim: only the view, the lens and the names the figure carries)
   assert.equal(legendOf({ view: 'sinusoid', lens: 'flow', key: keyModel('flow', 'light'), names: [] }).title, 'Hepatic sinusoid, flow volume');
 });

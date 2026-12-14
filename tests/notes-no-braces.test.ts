@@ -21,3 +21,26 @@ test('no talk prints a reading as braces once its numbers are in', async () => {
   }
   assert.deepEqual(bad, [], 'a reading is printed as braces: resolve it with plainText at its slide (handout.ts)');
 });
+
+// The notes are a textbook: a sentence may not tell the reader to read the picture or the table "down", or say what the picture leaves out. Narrow on purpose: "shown" and
+// "strip" are real words of medicine and of a figure's legend, so only the phrases the critic found are named.
+const PICTURE_TALK = [
+  /are shown instead/, /not shown here/, /\bthe figure lets\b/, /Compare the first\b/, /Read down the\b/, /Read from top to bottom/, /Read beside\b/,
+  /The endoscope here stays/, /\bshown here\b/, /\bis shown only here\b/, /under that reference/,
+  /earlier Baveno statement that/, /leaves standing/, /numbers shown are illustrative/, /stays here to show/, /centre\b/, /analogue/, /[.;:] [Hh]ere [a-z]/,
+];
+
+test('no talk tells the reader how to read the picture', async () => {
+  const ids = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
+  const bad: string[] = [];
+  for (const id of ids) {
+    const d = (await loadBuiltin(id))!;
+    const baked = bakedById(id);
+    const text = handoutHTML(d, baked ? baked.states.map((x) => (x?.fp ?? null) as never) : []).replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
+    for (const re of PICTURE_TALK) {
+      const m = re.exec(text);
+      if (m) bad.push(`${id}: ${text.slice(Math.max(0, m.index - 40), m.index + 60).replace(/\s+/g, ' ')}`);
+    }
+  }
+  assert.deepEqual(bad, [], 'a sentence points at the picture: say the medicine in src/decks/say/prose.ts');
+});

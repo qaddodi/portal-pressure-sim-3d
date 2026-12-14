@@ -52,9 +52,10 @@ test('the HVPG fall of a response slide is a row of its own; the HVPG row does n
   assert.deepEqual(row(rows, 'hvpg')!.notes, [], 'its start is said once, on the fall');
 });
 
-test('a reading the lab table prints is left to it once it is listed there; none is listed yet, so none is lost', () => {
-  assert.equal(LAB_READINGS.size, 0);
-  assert.equal(readoutsOf(tiles(['hb']), fp({ hb: 9.4 }), null, none).length, 1);
+test('a reading the lab table prints is left to it, and a reading it does not print stays a readout', () => {
+  assert.ok(LAB_READINGS.has('hb'));
+  assert.equal(readoutsOf(tiles(['hb']), fp({ hb: 9.4 }), null, none).length, 0);
+  assert.equal(readoutsOf(tiles(['map']), fp({ map: 82 }), null, none).length, 1);
 });
 
 test('every readout of every talk is one aligned row, named in plain words, with its number and unit apart', async () => {

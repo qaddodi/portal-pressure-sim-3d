@@ -6,6 +6,7 @@
 // The moment is the slide as the room last sees it: the last card of a cut slide at its last beat (the walk in the frame steps to the slide's end, capture-jump.ts stepToEnd).
 import type { Deck, Slide } from '../../../decks/schema.ts';
 import { blocksOf } from '../notes-model.ts';
+import { withStates } from './states.ts';
 
 /** The paper box a figure is drawn in, CSS px (recs.md section 4, choice 4): neither a phone's nor a Mac's framing but the same for every reader. Both short sides are under 390 px, so the
  *  names take the phone's sizes (scene/labels/type.ts fluid) and print at about 8 to 9 pt at a column's width. `tall` is for a subject taller than it is wide (the whole body). */
@@ -21,6 +22,9 @@ export interface FigureAsk {
   slide: string;
   /** the lens the figure is coloured by (its key prints under the figure), or null */
   lens: string | null;
+  /** the figure is one of a slide's compare buttons' (states.ts): the button's place in the slide's row, its words, and whether it is the slide's own state (drawn as the slide ends; any
+   *  other is pressed first) */
+  button?: { k: number; of: number; label: string; own: boolean };
 }
 
 /** What makes a slide's picture: the view, the camera, the lens, the names on it, the patient, the catheter and the time-lapse. Two slides with the same say the same picture. */
@@ -48,5 +52,5 @@ export function figureAsks(d: Pick<Deck, 'id' | 'slides'>): FigureAsk[] {
     prev = sig;
     out.push({ block: b.parts[0]!.id, slide: last.id, lens: last.scene?.lens ?? null });
   }
-  return out;
+  return withStates(d, out);
 }

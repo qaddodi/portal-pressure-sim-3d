@@ -16,6 +16,7 @@
 import { CREDIT } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
 import { columnAll, layNames } from './figures/names-dom.ts';
+import { finishSheets } from './notes-end.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
   captionMm, figWMax, figShare, fill, plateEls, plateOf, roomOf, sentencesOf,
@@ -283,6 +284,9 @@ export const TAIL_FILL = 0.3, TAIL_CANDS = 2;
 export const TAIL_TRIES: readonly Try[] = [{ scale: 0.86, spill: true }, { scale: 0.74, spill: true }, { scale: 0.62, spill: true }];
 /** A sheet that leaves no more than this share of its page empty is kept without laying another version of it. */
 export const GOOD_ENOUGH = 0.05;
+/** What a block set in the columns for want of room for its plate counts against the sheet: a group of panels, which a column's width makes small, counts as several. */
+const spillOf = (s: Story): number => (s.group ? GROUP_SPILL : 1);
+export const GROUP_SPILL = 6;
 
 /** How a laid sheet is judged (lower is better): the share of its page left empty (columns short of their region, paper beside a figure its words did not reach, paper under its last
  *  row), and a little for each figure set smaller than the sheet would give it, a block set in the columns for want of room for its plate, a section's title left at a sheet's foot without its
@@ -587,11 +591,13 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       return null;
     };
     const side: 'l' | 'r' = (plates + laidPlates) % 2 === 1 && s.left && !s.lead ? 'r' : 'l';
-    const rows = side === 'r' ? s.left! : s.rows, share = s.hero ? HERO_W_SHARE : s.half ? HALF_W_SHARE : FIG_W_SHARE;
+    // (a group of panels is the page's width as a hero is, set smaller by a version's scale)
+    const big = s.hero || s.group;
+    const rows = side === 'r' ? s.left! : s.rows, share = big ? HERO_W_SHARE : s.half ? HALF_W_SHARE : FIG_W_SHARE;
     const page = roomOf(o.box), avail = room();
     // (a hero is as tall as HERO_SHARE of the room and never made smaller by a version's scale: it is the page's picture)
-    const full = Math.min(s.hero ? HERO_SHARE * page.h : figShare(page.h), figWMax(page.w, share) / s.aspect);
-    const want = s.hero ? full : Math.min(full * t.scale, MAX_FIG_SHARE * page.h, figWMax(page.w, share) / s.aspect);
+    const full = Math.min(big ? HERO_SHARE * page.h : figShare(page.h), figWMax(page.w, share) / s.aspect);
+    const want = s.hero ? full : Math.min(full * t.scale, big ? full : MAX_FIG_SHARE * page.h, figWMax(page.w, share) / s.aspect);
     // (the head first, alone, to know what height is left for the figure)
     const trial = plateEls(s, plateOf(rows, s.aspect, page.w, want, s.key, share, s.cap), side);
     b.append(trial.plate);
@@ -690,9 +696,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       if (!aimsOut) { aimsOut = true; if (aims && aims.parentElement?.parentElement !== sheet) { rest.unshift(aimsUnit()); aimsOff = true; } }
       return rest;
     }
-    if (fresh()) { spilled++; return null; }
+    if (fresh()) { spilled += spillOf(s); return null; }
     // (with room left, the block is set in the columns here, its figure at a column's width with its caption, rather than a sheet ended over blank paper; or the sheet ends, for this version)
-    if (t.spill && (freeShare() > FREE_SHARE || (regionEmpty() && room() >= WORDS_MM))) { spilled++; return null; }
+    if (t.spill && (freeShare() > FREE_SHARE || (regionEmpty() && room() >= WORDS_MM))) { spilled += spillOf(s); return null; }
     if (!regionEmpty()) balance();
     return 'end';
   };
@@ -883,6 +889,8 @@ function lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units:
   });
   finMark(host);
   growAll(host);
+  // (the running order's pages and the chapter review's scale: notes-end.ts)
+  finishSheets(host);
   probe.remove();
   return host;
 }
