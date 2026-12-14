@@ -966,15 +966,23 @@ function trimCharts(root: HTMLElement): void {
   for (const k of elKids(root)) {
     if (k.tagName.toLowerCase() !== 'svg') { trimCharts(k); continue; }
     if (!k.closest('figure.pic')) continue;
-    const vb = (k.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number), read = (k as Element & { getBBox?: () => { y: number; height: number } }).getBBox;
+    const vb = (k.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number), read = (k as Element & { getBBox?: () => { x: number; y: number; width: number; height: number } }).getBBox;
     if (vb.length !== 4 || vb.some((v) => !Number.isFinite(v)) || !read) continue;
-    const bb = read.call(k), top = Math.min(vb[1]!, bb.y), bottom = Math.max(bb.y + bb.height + TRIM_AIR, top + 10);
-    if (!(bb.height > 0) || (top >= vb[1]! - 0.5 && bottom >= vb[1]! + vb[3]! - 0.5)) continue;
-    k.setAttribute('viewBox', `${vb[0]} ${top.toFixed(2)} ${vb[2]} ${(bottom - top).toFixed(2)}`);
-    k.style.setProperty('aspect-ratio', `${vb[2]} / ${(bottom - top).toFixed(2)}`);
+    const bb = read.call(k);
+    if (!(bb.height > 0)) continue;
+    // (the box is rounded: drawing that reaches an edge is given CHART_PAD of air there, so the corner radius never cuts it; the bottom keeps TRIM_AIR or the pad, the more)
+    const x0 = Math.min(vb[0]!, bb.x - CHART_PAD), x1 = Math.max(vb[0]! + vb[2]!, bb.x + bb.width + CHART_PAD);
+    const top = Math.min(vb[1]!, bb.y - CHART_PAD), bottom = Math.max(bb.y + bb.height + Math.max(TRIM_AIR, CHART_PAD), top + 10);
+    const same = x0 >= vb[0]! - 0.5 && x1 <= vb[0]! + vb[2]! + 0.5 && top >= vb[1]! - 0.5 && bottom >= vb[1]! + vb[3]! - 0.5;
+    if (same) continue;
+    const w = x1 - x0, h = bottom - top;
+    k.setAttribute('viewBox', `${x0.toFixed(2)} ${top.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
+    k.style.setProperty('aspect-ratio', `${w.toFixed(2)} / ${h.toFixed(2)}`);
     k.removeAttribute('height');
   }
 }
+/** The air a drawing that reaches a chart's edge keeps there, in the chart's units: more than a 2.6 mm corner radius cuts from a square corner (about 3.7 of 420 units at a column). */
+const CHART_PAD = 4;
 /** The air a trimmed chart keeps under its drawing, in its own units. */
 const TRIM_AIR = 2;
 

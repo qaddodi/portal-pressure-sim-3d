@@ -162,8 +162,9 @@ const paper = (S: string): string => `
   ${S} .screen .eq { font-size: 10.4pt; } ${S} .screen p + p { margin-top: ${GAPS.tight}; }
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last, ${S} .pic .pic-one + :is(.pic-one, .pic-last) { margin-top: 1.6mm; }
   ${S} .pic { margin-top: ${GAPS.line}; }
-  /* a chart has no square corner on paper: the card's own ground is drawn rounded, and a chart with none (a tree, the stages' staircase) has no box, so the picture itself is not rounded:
-     a corner radius on the box cut the Baveno stages' fourth bar short at its right end (Circulation, 14 Dec) */
+  /* a chart has no square corner on paper: its box is rounded, as a figure's edge is faded. Drawing that reaches the box's edge is kept inside the rounding by notes-pages.ts trimCharts (CHART_PAD),
+     so a corner radius never cuts a bar or a label short (the Baveno stages' fourth bar, Circulation, 14 Dec) */
+  ${S} .pic svg { border-radius: 2.6mm; }
   /* a caption as a journal sets one: "Fig. N" in the accent, the plain caption, and the key at the right, its colour bar rounded with its two ends (a source key as short rounded strokes) */
   ${S} :is(.fig-key, .pic-cap) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 2mm; row-gap: .6mm; margin: ${GAPS.half} 0 0;
     font-size: ${TYPE.note}; line-height: ${LEAD.note}; color: var(--ink-2); }
@@ -535,6 +536,10 @@ const claimsOf = (svg: string): { head: string; name: string; says: Set<string> 
  *  tracing as free, wedged, then with the HVPG; the SAAG plane on two slides): the fuller, later one prints, the earlier is the same chart told less (his round-2 critic, 14 Dec: the ladder twice). */
 export function supersededCharts(ordered: readonly string[]): Set<string> {
   const claims = ordered.map(claimsOf), gone = new Set<string>();
+  // (a trial's own table, when a comparison of it with another trial prints in the talk: the comparison has its row for each, so the table alone would tell it twice)
+  const labelOf = (svg: string): string => /aria-label="([^"]*)"/.exec(svg)?.[1] ?? '';
+  const paired = new Set(ordered.flatMap((svg) => { const m = /^(.+?) and (.+?), side by side\./.exec(labelOf(svg)); return m ? [m[1]!, m[2]!] : []; }));
+  for (const svg of ordered) { const m = /^(.+?) trial: /.exec(labelOf(svg)); if (m && paired.has(m[1]!)) gone.add(svg); }
   ordered.forEach((svg, i) => {
     const a = claims[i]!;
     if (!a.says.size || !/\d/.test([...a.says].join(' '))) return;
