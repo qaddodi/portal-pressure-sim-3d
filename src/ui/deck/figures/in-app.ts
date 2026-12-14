@@ -159,7 +159,9 @@ async function drawFigure(label: string, ratio: number, id: string): Promise<{ s
     // (the figure judged as it prints: the ground bleeding round an island, a scene's frame not fading to paper, near-black areas; named on the figure and in the console, never hidden)
     const faults = wrap ? printFaults(out, wrap) : [];
     // (where a name may not stand on paper: the strong ink of the picture as it prints)
-    const inkPx = readCopy(out, INK_W), ink = inkPx ? inkAttr(inkGrid(inkPx, wrap?.plate ? undefined : shownAt(wrap, inkPx.w, inkPx.h)), inkPx.w, inkPx.h) : undefined;
+    const inkPx = readCopy(out, INK_W), ink = inkPx
+      ? inkAttr(inkGrid(inkPx, wrap?.plate ? undefined : shownAt(wrap, inkPx.w, inkPx.h), wrap?.plate ? parseColour(ground) ?? undefined : undefined), inkPx.w, inkPx.h)
+      : undefined;
     if (faults.length) console.warn(`[notes] ${id}: ${faults.join('; ')}`);
     const blob = await new Promise<Blob | null>((ok) => out.toBlob(ok, 'image/jpeg', QUALITY));
     if (!blob) return { why: 'the figure could not be encoded' };

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GROW_MAX, REACH, edgeColumns, fadeInset, inkCost, linkLeaders, placeNames, stackOf, stackedAt, widenRows, type Ink, type NameBox, type Rect } from '../src/ui/deck/figures/grow.ts';
 import { columnNames, layNames } from '../src/ui/deck/figures/names-dom.ts';
-import { FEATHER, GRID_W, SEAM, inkAttr } from '../src/ui/deck/figures/wrap.ts';
+import { FEATHER, GRID_W, SEAM, inkAttr, inkGrid } from '../src/ui/deck/figures/wrap.ts';
 
 const PIC = { w: 818, h: 792 }, UNIT = 70 / 818;   // a figure printed 70 mm wide: 13.6-unit names print near 3.3 pt and grow
 const CW = 160, CH = Math.round((CW * PIC.h) / PIC.w);
@@ -173,4 +173,25 @@ test('the SVG: a crowded left edge becomes a column (old leaders gone, elbow pat
   assert.equal(inkCost(ink, sums(ink), box, PIC, 0), 0, 'off the vessel');
   const lead = kids.find((k) => k.tagName === 'line')!, end = { x: Number(lead.getAttribute('x2')), y: Number(lead.getAttribute('y2')) };
   assert.ok(end.x >= box.x - 0.1 && end.x <= box.x + box.w + 0.1 && end.y >= box.y - 0.1 && end.y <= box.y + box.h + 0.1, 'its leader reaches where it now stands');
+});
+
+test('a pale vessel on an organ is ink; the organ shading and its fade to paper are not', () => {
+  // (Fig. 3 and 5 of Circulation: a lilac vein, channels 164 152 176, on a near-grey organ, 218 213 207, shaded darker to the left and fading to white at its right edge;
+  // and a pale blue vein on a pink organ. Neither vein is saturated or dark, which is all the strong-ink rule sees)
+  const w = 60, h = 40, paint = (organ: (x: number) => number[], vein: number[]): Uint8Array => {
+    const data = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const c = x >= 28 && x < 31 ? vein : organ(x);
+      data.set([c[0]!, c[1]!, c[2]!, 255], (y * w + x) * 4);
+    }
+    return inkGrid({ data, w, h });
+  };
+  const mix = (a: number[], t: number): number[] => a.map((v) => v + (255 - v) * t);
+  const grey = (x: number): number[] => (x > 50 ? mix([218, 213, 207], (x - 50) / 10) : [218 - (50 - x) * 0.8, 213 - (50 - x) * 0.8, 207 - (50 - x) * 0.8]);
+  const pink = (x: number): number[] => (x > 50 ? mix([225, 180, 165], (x - 50) / 10) : [225 - (50 - x) * 0.6, 180 - (50 - x) * 0.6, 165 - (50 - x) * 0.6]);
+  for (const [organ, vein, name] of [[grey, [164, 152, 176], 'lilac on grey'], [pink, [150, 168, 205], 'pale blue on pink']] as const) {
+    const g = paint(organ, [...vein]), at = (x: number): number => g[20 * w + x]!;
+    assert.equal(at(29), 1, `${name}: the vein is ink`);
+    for (const x of [5, 15, 40, 52, 56]) assert.equal(at(x), 0, `${name}: the organ at ${x} is not ink`);
+  }
 });

@@ -290,20 +290,67 @@ export function groundFaults(shown: Pixels, opts: { island: boolean; plate?: boo
   return out;
 }
 
-// Where a name may not stand (owner's rule, 13 Dec: names never sit on vessel strokes): the strong ink of the picture, a coarse grid kept on the SVG (`data-ink`) that the notes read when
-// they grow the names (grow.ts): a vessel stroke is saturated (its channels far apart) or dark.
+// Where a name may not stand (owner's rule, 13 Dec: names never sit on vessel strokes): the ink of the picture, a coarse grid kept on the SVG (`data-ink`) that the notes read when
+// they grow the names (grow.ts). A vessel stroke is saturated or dark; a pale vessel (the lilac veins, the pale IVC) is neither, so a cell is also ink when its colour stands apart
+// from the tissue round it: its hue far from the hue of the coloured cells near it, or its tint far from the tint of everything drawn near it. A wide organ's shading and the fade
+// of its edge to paper keep their hue and tint, so they stay free.
 /** The width of the ink grid, cells. */
 export const INK_W = 160;
 /** A cell is strong ink when its channels spread more than this (of 255), or their mean is below INK_DARK. */
 export const INK_CHROMA = 70, INK_DARK = 80;
+/** The neighbourhood a cell is judged against (cells each way), the least tint that has a hue, the hue gap and the tint gap that make a cell ink, and how solid a cell must be
+ *  (its darkest channel this far below white) for its tint alone to count. */
+export const INK_NEAR = 10, INK_HUED = 12, INK_HUE_GAP = 45, INK_TINT_GAP = 20, INK_SOLID = 70;
 
-/** The strong-ink grid of `px` (1 where a name may not stand), row by row. Cells under `shown` (the print alpha, same size) below 0.12 are not ink: they do not print. */
-export function inkGrid(px: Pixels, shown?: Float32Array): Uint8Array {
-  const { w, h, data } = px, out = new Uint8Array(w * h);
-  for (let i = 0; i < w * h; i++) {
-    if (shown && shown[i]! < 0.12) continue;
+/** The median of the first `n` values of `v` (reordered in place). */
+function median(v: Float32Array, n: number): number {
+  let lo = 0, hi = n - 1;
+  const k = n >> 1;
+  while (lo < hi) {
+    const p = v[(lo + hi) >> 1]!;
+    let i = lo, j = hi;
+    while (i <= j) {
+      while (v[i]! < p) i++;
+      while (v[j]! > p) j--;
+      if (i <= j) { const t = v[i]!; v[i] = v[j]!; v[j] = t; i++; j--; }
+    }
+    if (k <= j) hi = j; else if (k >= i) lo = i; else break;
+  }
+  return v[k]!;
+}
+
+/** The ink grid of `px` (1 where a name may not stand), row by row. Cells under `shown` (the print alpha, same size) below 0.12 are not ink: they do not print. `paper` is the
+ *  colour under the drawing (white once the print copy's ground is paper), so a cell no further from it than SEEN_INK is not drawn. */
+export function inkGrid(px: Pixels, shown?: Float32Array, paper: readonly [number, number, number] = [255, 255, 255]): Uint8Array {
+  const { w, h, data } = px, n = w * h, out = new Uint8Array(n), seen = new Uint8Array(n);
+  // (two opponent axes, red against green and yellow against blue: a shade of one tint keeps its direction, white mixed in shortens it)
+  const ra = new Float32Array(n), yb = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
     const r = data[i * 4]!, g = data[i * 4 + 1]!, b = data[i * 4 + 2]!;
+    ra[i] = r - g; yb[i] = (r + g) / 2 - b;
+    if (shown && shown[i]! < 0.12) continue;
+    if (Math.max(Math.abs(r - paper[0]), Math.abs(g - paper[1]), Math.abs(b - paper[2])) <= SEEN_INK) continue;
+    seen[i] = 1;
     out[i] = Math.max(r, g, b) - Math.min(r, g, b) > INK_CHROMA || (r + g + b) / 3 < INK_DARK ? 1 : 0;
+  }
+  const side = 2 * INK_NEAR + 1, a1 = new Float32Array(side * side), a2 = new Float32Array(side * side), h1 = new Float32Array(side * side), h2 = new Float32Array(side * side);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    if (!seen[i] || out[i]) continue;
+    const hued = Math.hypot(ra[i]!, yb[i]!) >= INK_HUED;
+    let na = 0, nh = 0;
+    for (let yy = Math.max(0, y - INK_NEAR); yy <= Math.min(h - 1, y + INK_NEAR); yy++) for (let xx = Math.max(0, x - INK_NEAR); xx <= Math.min(w - 1, x + INK_NEAR); xx++) {
+      const j = yy * w + xx;
+      if (!seen[j]) continue;
+      a1[na] = ra[j]!; a2[na++] = yb[j]!;
+      if (hued && Math.hypot(ra[j]!, yb[j]!) >= INK_HUED) { h1[nh] = ra[j]!; h2[nh++] = yb[j]!; }
+    }
+    if (hued && nh) {
+      const gap = Math.abs((((Math.atan2(yb[i]!, ra[i]!) - Math.atan2(median(h2, nh), median(h1, nh))) * 180) / Math.PI + 540) % 360 - 180);
+      if (gap > INK_HUE_GAP) { out[i] = 1; continue; }
+    }
+    const solid = 255 - Math.min(data[i * 4]!, data[i * 4 + 1]!, data[i * 4 + 2]!) >= INK_SOLID;
+    if (solid && Math.hypot(ra[i]! - median(a1, na), yb[i]! - median(a2, na)) > INK_TINT_GAP) out[i] = 1;
   }
   return out;
 }
