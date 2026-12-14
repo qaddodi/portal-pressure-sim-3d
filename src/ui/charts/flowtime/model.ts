@@ -160,7 +160,10 @@ export const linesOf = (keys: readonly string[], stented = false): LineRow[] => 
 
 export interface StartPlan {
   ls: { k: 'pv' | 'flow'; key: string; unit: string; d: number; Y: (v: number) => number }[]; own: [number, number, number][];
-  circles: [number, number, number][]; right: Box[]; starts: { x: number; y: number; box: Box; txt: string; r: number }[];
+  circles: [number, number, number][]; right: Box[];
+  /** the gridlines' rows on paper (a value is kept off them), none on screen */
+  grid: number[];
+  starts: { x: number; y: number; box: Box; txt: string; r: number }[];
   left: Box[]; rects: Box[];
 }
 /**
@@ -188,10 +191,13 @@ function startPlanNow(G: Geo, ser: FlowSeries, LINES: readonly LineRow[], rxN: n
     rects.push([(x0 + xm) / 2 - fw / 2, (x0 + xm) / 2 + fw / 2, ty - 0.78 * f, ty + 0.25 * f], [xm + 6, xm + 6 + mw, ty - 0.78 * f, ty + 0.25 * f]);
     soft.push([xm - 1, xm + 1, G.T - 1.5 * f, G.B]);
   }
+  // (on paper a value keeps off the gridlines: a word on one reads struck through, Same pressure different kidney 6; the halo only breaks the line round it)
+  const grid = paper ? ser.pScale.ticks.map((v) => ls[0]!.Y(v)) : [];
+  for (const gy of grid) soft.push([x0, x1, gy - 0.5, gy + 0.5]);
   const own = ls.map((l) => [x0, l.Y(ser[l.k][0]!), rs] as [number, number, number]), circles = [...own, ...ls.map((l) => [x1, l.Y(ser[l.k].at(-1)!), rd] as [number, number, number])];
   const txt = ls.map((l) => lineValue(l.key, ser[l.k][0]!, l.d, l.unit, paper));
   const at = placeStarts({ f, area: [3, G.w - 3, G.keyH + 0.1 * f + 3, G.B - 1], texts: txt, own, circles, lines, rects, soft, width: (t) => cw(t, f, true) });
-  return { ls, own, circles, right, left, rects, starts: at.map((a, i) => ({ x: a.x, y: a.y, box: a.box, txt: txt[i]!, r: rs })) };
+  return { ls, own, circles, right, left, rects, grid, starts: at.map((a, i) => ({ x: a.x, y: a.y, box: a.box, txt: txt[i]!, r: rs })) };
 }
 /** Whether a line's value goes left of its head: when drawn right of it, it would run off the chart or onto a number in the right margin. */
 export function headLeft(hx: number, hy: number, tw: number, f: number, w: number, boxes: readonly Box[] = []): boolean {
