@@ -1,6 +1,6 @@
 {
  "note": "Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.",
- "engine": "ffb989de18763e2a68dd124287e051b52fa74e9f",
+ "engine": "dac9fbe0f98df4198b4370e9f382998371bf4db9",
  "author": "Mohammad Almeqdadi, MD",
  "credit": "© 2026 Mohammad Almeqdadi, MD",
  "numbers": {
@@ -12,7 +12,7 @@
    "ppg": 4.1,
    "ra": 3.5,
    "ivc": 5.4,
-   "map": 91.2,
+   "map": 91.1,
    "lsm": 5,
    "pvVel": 27.3
   },
@@ -24,7 +24,7 @@
    "ppg": 5.3,
    "ra": 3.2,
    "ivc": 5.3,
-   "map": 89.4,
+   "map": 89.3,
    "lsm": 5,
    "pvVel": 42.4
   },
@@ -41,14 +41,14 @@
    "pvVel": 0
   },
   "pvt-chronic": {
-   "pv": 20.8,
+   "pv": 20.7,
    "whvp": 9,
    "fhvp": 7,
    "hvpg": 2,
-   "ppg": 14.3,
+   "ppg": 14.2,
    "ra": 4.5,
    "ivc": 6.5,
-   "map": 84.7,
+   "map": 84.6,
    "lsm": 5,
    "pvVel": 0
   },
@@ -84,7 +84,7 @@
    "ppg": 14.9,
    "ra": 4.8,
    "ivc": 6.8,
-   "map": 84.5,
+   "map": 84.4,
    "lsm": 5.3,
    "pvVel": 20.2
   },
@@ -146,7 +146,7 @@
    "ivc": 8.3,
    "map": 83,
    "lsm": 48,
-   "pvVel": 37.8
+   "pvVel": 37.9
   },
   "cirr-hepatofugal": {
    "pv": 21,
@@ -166,7 +166,7 @@
    "fhvp": 9.7,
    "hvpg": 17.3,
    "ppg": 18.2,
-   "ra": 7.2,
+   "ra": 7.1,
    "ivc": 9.3,
    "map": 86,
    "lsm": 46.3,
@@ -185,28 +185,28 @@
    "pvVel": 32.6
   },
   "sos": {
-   "pv": 18.3,
+   "pv": 18.4,
    "whvp": 17.5,
    "fhvp": 6.5,
    "hvpg": 11,
-   "ppg": 12.4,
+   "ppg": 12.5,
    "ra": 4,
    "ivc": 5.9,
    "map": 88.9,
-   "lsm": 22.7,
+   "lsm": 22.8,
    "pvVel": 23.8
   },
   "budd-chiari": {
-   "pv": 24,
+   "pv": 24.1,
    "whvp": 23.6,
-   "fhvp": 23,
-   "hvpg": 0.6,
-   "ppg": 17.4,
+   "fhvp": 23.1,
+   "hvpg": 0.5,
+   "ppg": 17.5,
    "ra": 3.5,
    "ivc": 6.6,
-   "map": 76.8,
-   "lsm": 36,
-   "pvVel": 11.2
+   "map": 76.7,
+   "lsm": 36.1,
+   "pvVel": 11
   },
   "ivc-web": {
    "pv": 18.1,
@@ -216,7 +216,7 @@
    "ppg": 2.4,
    "ra": 3.9,
    "ivc": 15.7,
-   "map": 93.1,
+   "map": 93,
    "lsm": 22.6,
    "pvVel": 22.5
   },
@@ -226,10 +226,10 @@
    "fhvp": 19.1,
    "hvpg": 0.9,
    "ppg": 1.8,
-   "ra": 18.1,
+   "ra": 18,
    "ivc": 18.7,
-   "map": 84.8,
-   "lsm": 28.3,
+   "map": 84.9,
+   "lsm": 28.2,
    "pvVel": 15.6
   },
   "constrictive": {
@@ -238,11 +238,11 @@
    "fhvp": 17.6,
    "hvpg": 0.9,
    "ppg": 2.2,
-   "ra": 16.3,
+   "ra": 16.2,
    "ivc": 17,
    "map": 89.1,
    "lsm": 25.1,
-   "pvVel": 18.9
+   "pvVel": 18.8
   },
   "csph-carvedilol": {
    "pv": 17,
