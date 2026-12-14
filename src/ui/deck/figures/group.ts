@@ -41,12 +41,14 @@ export function readPanel(svg: string): { label: string; lens: string | null } {
   return { label: unattr(/\sdata-panel="([^"]*)"/.exec(root)?.[1] ?? ''), lens: /\sdata-lens="([^"]*)"/.exec(root)?.[1] ?? null };
 }
 
-/** The block's figures in print order: its keys from the first on while each holds an SVG, at most FIG_MAX. */
+/** The block's figures in print order: its keys from the first on while each holds an SVG, at most FIG_MAX. A state that came out as the picture of another (a bare zero-size svg marked
+ *  `data-same`, states.ts sameAs) is kept by the walk but never printed: the panels after it close up. */
 export function panelsOf(figures: ReadonlyMap<string, string> | undefined, of: string): string[] {
   const out: string[] = [];
   for (let k = 1; k <= FIG_MAX; k++) {
     const svg = figures?.get(figKey(of, k));
     if (!svg || !svg.startsWith('<svg')) break;
+    if (/\sdata-same=/.test(svg.slice(0, 240))) continue;
     out.push(svg);
   }
   return out;

@@ -12,6 +12,9 @@ test('a block\'s figures keep their keys in print order: the id, then id#2, id#3
   const m = new Map([['a1', svg()], ['a1#2', svg()], ['a1#3', svg()], ['a1#5', svg()]]);
   assert.equal(panelsOf(m, 'a1').length, 3, 'a gap ends the group');
   assert.equal(panelsOf(m, 'zz').length, 0);
+  // (a state that came out as another's picture is a bare svg marked data-same: kept, never printed, the panels close up)
+  const same = new Map([['s', svg()], ['s#2', '<svg xmlns="http://www.w3.org/2000/svg" data-same="s" width="0" height="0"/>'], ['s#3', svg()]]);
+  assert.equal(panelsOf(same, 's').length, 2);
   assert.equal(panelsOf(undefined, 'a1').length, 0);
   assert.equal(panelsOf(new Map([['a1', '<p>no</p>']]), 'a1').length, 0);
   const many = new Map(Array.from({ length: 9 }, (_, i) => [figKey('b', i + 1), svg()] as const));
