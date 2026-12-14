@@ -62,6 +62,12 @@ export const FIG_STEPS = [0.92, 0.84, 0.76, 0.68] as const;
 export const KEY_MM = 8.5;
 /** The width of a caption that is the figure's number alone ("Fig. 12"), mm. */
 export const NUM_W_MM = 14;
+/** A figure's legend as the notes size it (handout.ts figureHTML: the number, a title and one sentence at 8 pt, then a colour key line): its letters, and whether a key line follows. */
+export interface Cap { chars: number; row: boolean }
+/** The width the number takes beside the legend's words, an 8 pt letter's average advance with the space it wraps at, a line's height, the air above the legend, and the key line's height, mm. */
+const CAP_NUM_MM = 11, CAP_CHAR_MM = 1.5, CAP_LINE_MM = 3.7, CAP_AIR_MM = 2, CAP_KEY_MM = 4.3;
+/** The room a legend takes under a figure `figW` mm wide: its lines, rounded up, and its key line. */
+export const captionMm = (c: Cap, figW: number): number => Math.max(KEY_MM, CAP_AIR_MM + Math.ceil((c.chars * CAP_CHAR_MM) / Math.max(20, figW - CAP_NUM_MM)) * CAP_LINE_MM + (c.row ? CAP_KEY_MM : 0));
 /** The narrowest a chart beside a figure is set, as a share of a column's width (handout.ts sets the same floor). */
 export const CHART_SHARE = 0.8;
 /** The air above a plate's body (under its title) and under it (over the columns that go on), mm: handout.ts sets them, the plate's room counts them. */
@@ -88,7 +94,7 @@ export const figShare = (room: number): number => FIG_SHARE * room;
  * of the background a band, where the words beside it start: AIR_MM clear of what the figure draws on that line, pockets shorter than POCKET_LINES bridged, neighbours eased to EASE_MM apart,
  * in whole SNAP_MM steps.
  */
-export function plateOf(rows: readonly number[], aspect: number, w: number, maxH: number, key: boolean | number = false, share: number = FIG_W_SHARE): Plate {
+export function plateOf(rows: readonly number[], aspect: number, w: number, maxH: number, key: boolean | number = false, share: number = FIG_W_SHARE, cap: Cap | null = null): Plate {
   // (a hero, the full width: a band its outline leaves too narrow for a line's measure is shut, the words go under it; any other figure leaves every band a measure)
   const hero = share >= HERO_W_SHARE, ext = Math.max(0, ...rows), far = hero ? w : w - MIN_MEASURE_MM;
   const figW = Math.max(30, Math.min(figWMax(w, share), maxH * aspect, ext > 0 && !hero ? (far - AIR_MM) / ext : Infinity));
@@ -104,6 +110,8 @@ export function plateOf(rows: readonly number[], aspect: number, w: number, maxH
   // (a lens key's caption runs the figure's width, its key at the right: the samples' caption, 14 Dec)
   const keyW = key === true ? figW : key || 0;
   if (keyW) e.push(Math.min(figW, keyW) + AIR_MM);
+  // (the legend's own height: lines of 8 pt words, then its key line)
+  const keyH = cap && keyW ? captionMm(cap, figW) : KEY_MM;
   // (an inward pocket shorter than POCKET_LINES is bridged: each line takes the least of the widest line within POCKET_LINES - 1 above and the widest within as many below it)
   const k = POCKET_LINES - 1, at = (i: number): number => e[Math.max(0, Math.min(e.length - 1, i))]!;
   const shut = e.map((v, i) => Math.max(v, Math.min(Math.max(...Array.from({ length: k + 1 }, (_, j) => at(i - j))), Math.max(...Array.from({ length: k + 1 }, (_, j) => at(i + j))))));
@@ -113,7 +121,7 @@ export function plateOf(rows: readonly number[], aspect: number, w: number, maxH
   const edge = shut.map((v) => { const x = Math.min(Math.ceil(v / SNAP_MM - 1e-9) * SNAP_MM, far); return hero && w - x < MIN_MEASURE_MM ? w : x; });
   const steps: Step[] = [];
   edge.forEach((x, i) => {
-    const h = i < n ? Math.min(figH, (i + 1) * BAND_MM) - i * BAND_MM : KEY_MM, last = steps.at(-1);
+    const h = i < n ? Math.min(figH, (i + 1) * BAND_MM) - i * BAND_MM : keyH, last = steps.at(-1);
     if (last && Math.abs(last.w - x) < 1e-6) last.h += h; else steps.push({ h, w: Math.round(x * 100) / 100 });
   });
   return { figW, figH, steps };
@@ -145,7 +153,7 @@ const make = (from: Element, tag: string, cls: string): HTMLElement => { const e
 const copy = <T extends HTMLElement>(e: T): T => e.cloneNode(true) as T;
 
 /** The figure of a block (the first `figure.fig` in its top), its svg and the outline it carries, or null: a block with none, or with a figure the wrap design did not draw, is not a plate. */
-export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; left: number[] | null; aspect: number; own: number; key: boolean | number; again: boolean } | null {
+export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; left: number[] | null; aspect: number; own: number; key: boolean | number; cap: Cap | null; again: boolean } | null {
   const top = first(kids(sec), 'top');
   const fig = top ? first(kids(top), 'fig') : undefined;
   if (!fig) return null;
@@ -159,7 +167,8 @@ export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; 
   // (the picture's own shape, without the columns of names set beside it (figures/names-dom.ts columnNames): a near-square drawing with a column is not a wide view)
   const im = svg ? kids(svg).find((e) => e.tagName.toLowerCase() === 'image') : undefined, iw = Number(im?.getAttribute('width')), ih = Number(im?.getAttribute('height'));
   const own = iw > 0 && ih > 0 ? iw / ih : aspect;
-  return { fig, rows, left: parseWrapAttr(svg?.getAttribute('data-wrap-l')), aspect, own, key, again: svg?.getAttribute('data-again') != null };
+  const chars = (cap?.textContent ?? '').length, row = kids(fig).some((k) => has(k, 'fig-scale'));
+  return { fig, rows, left: parseWrapAttr(svg?.getAttribute('data-wrap-l')), aspect, own, key, cap: chars > 0 ? { chars, row } : null, again: svg?.getAttribute('data-again') != null };
 }
 
 /** A block with a figure, taken apart for its plate: kept whole so a plate can be made again for another sheet. Every piece is the section's own (a copy of it): nothing is said twice and no number
@@ -167,7 +176,7 @@ export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; 
 export interface Story {
   /** the section the block was (its copy): the pieces that go on in the columns are styled as its fragments */
   sec: HTMLElement;
-  head: HTMLElement[]; fig: HTMLElement; rows: number[]; aspect: number; key: boolean | number;
+  head: HTMLElement[]; fig: HTMLElement; rows: number[]; aspect: number; key: boolean | number; cap: Cap | null;
   /** the outline read from the figure's right edge (figures/wrap.ts wrapRowsLeft), for a plate set at the right of the page; null where the figure carries none */
   left: number[] | null;
   /** a column plate (HALF_W_SHARE): its words are short, or its view was printed before (handout.ts marks the figure's svg `data-again`); never the opening block */
@@ -197,7 +206,7 @@ export function storyOf(sec: HTMLElement): Story | null {
   const paras = ps.map((p) => p.textContent ?? '').filter((x) => x.trim()), lead = !!ps[0] && has(ps[0], 'lead');
   const hero = !lead && !f.again && f.own >= HERO_ASPECT && t.some((e) => has(e, 'kick'));
   return {
-    sec, fig: f.fig, rows: f.rows, left: f.left, aspect: f.aspect, key: f.key,
+    sec, fig: f.fig, rows: f.rows, left: f.left, aspect: f.aspect, key: f.key, cap: f.cap,
     // (the opening figure, under the cover, is never a column plate: page 1 opens with the figure first, its words beside it)
     half: !lead && !hero && (f.again || paras.join(' ').length < SHORT_CHARS),
     hero,
