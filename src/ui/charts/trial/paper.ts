@@ -36,6 +36,17 @@ export function trialPaperLayout(t: Trial, W: number, f: number, meas: Measure):
   const figW = Math.max(0, ...rows.flatMap((r) => r.lines.map((l) => (l.fig ? mt(l.fig, 'trial.v') : 0)))) + f * 0.8;
   const rule = (y: number) => rects.push({ x: 0, y, w: W, h: 1, r: 0, look: 'trial.track' });
   let y = 0;
+  // (the table's head: the trial's name, then its journal and year; an unchecked record says so)
+  for (const s of wrapWords(t.short, W, px('trial.name'), wt('trial.name'), meas, ALL_LINES)) {
+    texts.push({ x: 0, y: y + px('trial.name'), t: s, look: 'trial.name', anchor: 'start' });
+    y += lh('trial.name');
+  }
+  const src = `${t.journal} ${t.year}${t.status === 'checked' ? '' : ` · ${UNCHECKED}`}`;
+  for (const s of wrapWords(src, W, px('trial.src'), wt('trial.src'), meas, ALL_LINES)) {
+    texts.push({ x: 0, y: y + px('trial.src'), t: s, look: 'trial.src', anchor: 'start' });
+    y += lh('trial.src');
+  }
+  y += f * 0.35;
   rule(y);
   y += f * 0.55;
   for (const r of rows) {
@@ -52,10 +63,11 @@ export function trialPaperLayout(t: Trial, W: number, f: number, meas: Measure):
     rule(y - f * 0.2);
     y += f * 0.35;
   }
-  const src = `${t.journal} ${t.year}${t.status === 'checked' ? '' : ` · ${UNCHECKED}`}`;
-  for (const s of wrapWords(src, W, px('trial.src'), wt('trial.src'), meas, ALL_LINES)) {
-    texts.push({ x: 0, y: y + px('trial.src'), t: s, look: 'trial.src', anchor: 'start' });
-    y += lh('trial.src');
-  }
   return { texts, rects, paths: [], H: Math.ceil(y + f * 0.2) };
+}
+
+/** The table's sentence (its caption's head and the picture's label): "PREDESCI trial: …", the name before the colon so the caption names the trial, then the rows as words. */
+export function paperWords(t: Trial): string {
+  const said = (r: Row) => `${r.label.toLowerCase()} ${r.lines.map((l) => (l.fig ? `${l.t} ${l.fig}` : l.t)).join('; ')}`;
+  return `${t.short} trial: ${paperRows(t).map(said).join('. ')}.`;
 }
