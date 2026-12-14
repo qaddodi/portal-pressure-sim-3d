@@ -574,7 +574,7 @@ test('two voices (critique 13 Dec, recs 3, 4, 9, 11 to 13; his pick: serif): the
   assert.match(PAPER_VARS, /--accent: #8b2635;/, 'the samples\' oxblood');
   assert.match(CSS, /\.full\.paged :is\(\.kick, \.lbl\) \{[^}]*color: var\(--accent\)/, 'kickers and labels in the one accent');
   assert.doesNotMatch(CSS, /plate-head::before/, 'no bar over a plate\'s title');
-  assert.match(CSS, /hyphenate-limit-chars: 6 3 3; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 3; -webkit-hyphenate-limit-lines: 2;/);
+  assert.match(CSS, /hyphenate-limit-chars: 7 3 4; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 4; -webkit-hyphenate-limit-lines: 2;/);
   assert.match(CSS, /\.full\.paged :is\(\.line-say, h1, h2\) \{ -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; \}/);
   assert.match(CSS, /\.full\.paged \.mk \{[^}]*border-radius: 1\.8mm; background: var\(--ink\); color: var\(--paper\)/, 'a figure\'s marker in the words is a dark disc');
   const { builtinDecks, lazyDecks, loadBuiltin } = await import('../src/decks/registry.ts');
@@ -633,7 +633,9 @@ test('over every talk, a block whose figure was drawn prints it where the plate 
     const leads = html.match(/<div class="say"><p class="lead">/g) ?? [];
     assert.equal(leads.length, 1, `${d.id}: one drop cap, on the first paragraph of background`);
     assert.ok(html.indexOf('<div class="say"><p class="lead">') === html.indexOf('<div class="say">'), `${d.id}: the first background the page prints`);
-    blocks += asks.length;
+    // (a block of several figures is one lettered group and still a figure on the page, so it counts once)
+    blocks += asks.length + new Set(whole.filter((a) => !all.includes(a)).map((a) => a.of)).size;
   }
-  assert.ok(blocks > 300, `${blocks} figures over the talks`);
+  // (blocks of several figures, a slider's series, a timeline's, a button row's, are the group's and not counted here)
+  assert.ok(blocks > 250, `${blocks} figures over the talks`);
 });

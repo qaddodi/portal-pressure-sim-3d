@@ -162,8 +162,9 @@ const paper = (S: string): string => `
   ${S} .screen .eq { font-size: 10.4pt; } ${S} .screen p + p { margin-top: ${GAPS.tight}; }
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last, ${S} .pic .pic-one + :is(.pic-one, .pic-last) { margin-top: 1.6mm; }
   ${S} .pic { margin-top: ${GAPS.line}; }
-  /* a chart has no square corner on paper: the card's own ground is drawn rounded, and a chart with none (a tree, the stages' staircase) has no box, so the picture itself is not rounded:
-     a corner radius on the box cut the Baveno stages' fourth bar short at its right end (Circulation, 14 Dec) */
+  /* a chart has no square corner on paper: its box is rounded, as a figure's edge is faded. Drawing that reaches the box's edge is kept inside the rounding by notes-pages.ts trimCharts (CHART_PAD),
+     so a corner radius never cuts a bar or a label short (the Baveno stages' fourth bar, Circulation, 14 Dec) */
+  ${S} .pic svg { border-radius: 2.6mm; }
   /* a caption as a journal sets one: "Fig. N" in the accent, the plain caption, and the key at the right, its colour bar rounded with its two ends (a source key as short rounded strokes) */
   ${S} :is(.fig-key, .pic-cap) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 2mm; row-gap: .6mm; margin: ${GAPS.half} 0 0;
     font-size: ${TYPE.note}; line-height: ${LEAD.note}; color: var(--ink-2); }
@@ -288,8 +289,9 @@ ${paper('.full.paged')}
 .full.paged .plate-text > .pic { width: auto; min-width: calc(var(--col) * ${CHART_SHARE}); max-width: var(--col); margin-left: auto; }
 /* the words set as a journal sets them: hyphenated, with a paragraph told by its indent, not a gap (a paragraph that goes on from the column or plate before is not indented) */
 .full.paged :is(.say, .ask) { -webkit-hyphens: auto; hyphens: auto; text-wrap: pretty; }
-/* (a break leaves at least three letters each side of it, in words of six or more, and no more than two lines in a row end in one: rec 12; ragged right, never justified) */
-.full.paged :is(.say, .ask) { hyphenate-limit-chars: 6 3 3; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 3; -webkit-hyphenate-limit-lines: 2; }
+/* (a break leaves three letters before it and four after, in words of seven or more, so no line starts on a stub like "sis";
+   no more than two lines in a row end in one: rec 12; ragged right, never justified) */
+.full.paged :is(.say, .ask) { hyphenate-limit-chars: 7 3 4; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 4; -webkit-hyphenate-limit-lines: 2; }
 /* (a key line or a title, set large, is never hyphenated, and its lines are balanced: rec 12) */
 .full.paged :is(.line-say, h1, h2) { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
 .full.paged .say p + p, .full.paged .say + .say:not(.cont) p:first-child { margin-top: 0; text-indent: 1.2em; } .full.paged .slide .say + .say { margin-top: 0; }
@@ -537,6 +539,10 @@ const claimsOf = (svg: string): { head: string; name: string; says: Set<string> 
  *  tracing as free, wedged, then with the HVPG; the SAAG plane on two slides): the fuller, later one prints, the earlier is the same chart told less (his round-2 critic, 14 Dec: the ladder twice). */
 export function supersededCharts(ordered: readonly string[]): Set<string> {
   const claims = ordered.map(claimsOf), gone = new Set<string>();
+  // (a trial's own table, when a comparison of it with another trial prints in the talk: the comparison has its row for each, so the table alone would tell it twice)
+  const labelOf = (svg: string): string => /aria-label="([^"]*)"/.exec(svg)?.[1] ?? '';
+  const paired = new Set(ordered.flatMap((svg) => { const m = /^(.+?) and (.+?), side by side\./.exec(labelOf(svg)); return m ? [m[1]!, m[2]!] : []; }));
+  for (const svg of ordered) { const m = /^(.+?) trial: /.exec(labelOf(svg)); if (m && paired.has(m[1]!)) gone.add(svg); }
   ordered.forEach((svg, i) => {
     const a = claims[i]!;
     if (!a.says.size || !/\d/.test([...a.says].join(' '))) return;

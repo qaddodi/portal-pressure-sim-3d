@@ -39,3 +39,14 @@ test('charts of different numbers under one head both print (two patients are tw
   const charts = new Map<string, string[]>([['presin', [ladder('')]], ['eus-ladder', [svg('Pressure from gut to heart: Intestine 24, Portal vein 21, Hepatic vein 7, RA 5 mmHg. HVPG 2.0, PPG 14.3.')]]]);
   assert.equal(count(handoutHTML(d, [], '', charts), 'aria-label="Pressure from gut to heart'), 2);
 });
+
+test('a trial\'s own table prints once when a comparison with another trial prints in the talk: the comparison holds its row', async () => {
+  const d = (await loadBuiltin('landmark-trials'))!;
+  const [a, b] = d.slides.slice(0, 2).map((s) => s.id) as [string, string];
+  const single = svg('PREDESCI trial: patients 201 patients: x. result: y.'), other = svg('SAAG trial: patients 9. result: z.');
+  const pair = svg('Timolol 2005 and PREDESCI, side by side. Patients: x');
+  const html = handoutHTML(d, [], '', new Map([[a, [single, other]], [b, [pair]]]));
+  assert.equal(count(html, 'aria-label="PREDESCI trial:'), 0, 'the single table is left out');
+  assert.equal(count(html, 'aria-label="SAAG trial:'), 1, 'a trial that is in no comparison still prints');
+  assert.equal(count(html, 'side by side'), 1, 'the comparison prints');
+});

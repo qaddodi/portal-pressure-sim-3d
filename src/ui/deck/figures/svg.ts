@@ -4,6 +4,7 @@
 import { figureItems, type Box, type Item, type Paint } from '../../shell/figure-image.ts';
 import type { NameBox } from './grow.ts';
 import { wrapAttr } from './wrap.ts';
+import { settingLine, type Setting } from './slider-stops.ts';
 
 const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 const n = (v: number): string => String(Math.round(v * 10) / 10);
@@ -67,6 +68,8 @@ export interface FigureIn {
   wrap?: { id: string; mask: string; rows: readonly number[]; left?: readonly number[]; plate?: boolean };
   /** what is wrong with the figure as it prints (wrap.ts groundFaults), kept on it as `data-faults` so a proof run can list every figure that bleeds or prints black */
   faults?: readonly string[];
+  /** a figure taken along a slide's slider (slider-stops.ts): the slider's name, this figure's value and the key reading there, kept on the SVG as data attributes for the page that captions it */
+  setting?: Setting;
   /** where a name may not stand: the picture's strong ink as a coarse grid (wrap.ts inkAttr), read by the notes when they grow the names */
   ink?: string;
 }
@@ -128,7 +131,11 @@ export function figureSvg(f: FigureIn): string {
     + (f.faults?.length ? ` data-faults="${esc(f.faults.join('; '))}"` : '') + (f.ink ? ` data-ink="${esc(f.ink)}"` : '');
   const wears = !f.wrap ? '' : plate ? ` clip-path="url(#${wid})"` : ` mask="url(#${wid})"`;
   const picture = `<image href="${esc(f.picture)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none"${wears}/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(f.label)}"${wrapAt}>`
+  const g = f.setting;
+  const reads = g?.reading ? ` data-reading="${esc(g.reading.name)}" data-reading-value="${esc(g.reading.value)}"` : '';
+  const settingAt = g ? ` data-setting="${esc(g.name)}" data-setting-value="${esc(g.value)}"${reads}` : '';
+  const said = esc(g ? `${settingLine(g)}. ${f.label}` : f.label);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${said}"${wrapAt}${settingAt}>`
     + `${defs.length ? `<defs>${defs.join('')}</defs>` : ''}${picture}${body}</svg>`;
 }
 

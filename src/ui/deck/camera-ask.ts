@@ -18,11 +18,18 @@ export interface CameraAsk {
   own: boolean;
 }
 
+/**
+ * Print notes (14 Dec, the critic: "HVPG Fig. 1 is a pink box with an unlabeled catheter"): the route step's figure is the whole way in, neck to hepatic vein, as the slide's own shot frames it.
+ * The chase camera that glides in behind the tip while the catheter advances would stop that figure on a close-up of the vein over bare tissue. The notes' walks turn this on for their
+ * pictures only (figures/snap-walk.ts, in-app.ts); the reader's own app never does, so the chase is unchanged there.
+ */
+export const notesCamera = { wholeRoute: false };
+
 export function cameraAsk(v: View, at: CathState | null): CameraAsk {
   if (v.words === 'case') return { view: 'body', shot: 'play', chase: false, own: true };
   const view = (v.scene ? v.scene.view : 'body') as CameraAsk['view'], body = view === 'body' && !v.slide?.visual;
   // (the catheter's own shots: the tip close up, the balloon just behind it and the vein ahead (2D cathFocus 'tip', both). The route step keeps the slide's own, the whole way in)
   const close = body ? closeUpOf(at) : null;
   const shot = (close ? tipCloseShot(close) : null) ?? v.shot;
-  return { view, shot, chase: body && at !== null, own: shot === v.shot };
+  return { view, shot, chase: body && at !== null && !(notesCamera.wholeRoute && at === 'route'), own: shot === v.shot };
 }

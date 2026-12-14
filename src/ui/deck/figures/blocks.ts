@@ -10,6 +10,7 @@ import { FIG_MAX, figKey } from './group.ts';
 import { copiedOf } from '../../../decks/hp/copied-of.ts';
 import { procPlanOf } from '../procs-plan.ts';
 import { withStates } from './states.ts';
+import { figureStops, sliderOf } from './slider-stops.ts';
 import { withDays, type Rest } from './timeline.ts';
 
 /** The paper box a figure is drawn in, CSS px (recs.md section 4, choice 4): neither a phone's nor a Mac's framing but the same for every reader. Both short sides are under 390 px, so the
@@ -21,9 +22,10 @@ export const boxFor = (aspect: number): BoxName => (aspect < 1 ? 'tall' : 'wide'
 
 /** The moment of a slide a figure is drawn at: the slide's end (its last beat, its procedure done, as the room last sees it),
  *  or one of its camera views (`n` 0 is the slide's own, 1 on are its beats).
+ *  or, on a slide whose slider moves the model, the slider put at `x` (the figure `n` of `of` along it: slider-stops.ts, slider-step.ts).
  *  A timeline's figure is at one of the two rests of its days (`rest`: day 0, or the days done; timeline.ts).
- *  (Another kind of moment, a procedure's start or a slider's setting, is added here with its way of being reached in snap-walk.ts and in-app.ts.) */
-export type Moment = { k: 'end' } | { k: 'view'; n: number } | { k: 'rest'; rest: Rest };
+ *  (Another kind of moment, a procedure's start, is added here with its way of being reached in snap-walk.ts and in-app.ts.) */
+export type Moment = { k: 'end' } | { k: 'view'; n: number } | { k: 'slider'; x: number; n: number; of: number } | { k: 'rest'; rest: Rest };
 
 // (the figures of a block are kept under figKey(of, k), at most FIG_MAX: figures/group.ts, the one contract of every figure thread)
 export { FIG_MAX, figKey };
@@ -137,6 +139,13 @@ export function figureAsks(d: Pick<Deck, 'id' | 'slides'>): FigureAsk[] {
     const nBeats = last.beats?.length ?? 0;
     const end = pictureOf(last, nBeats, patients[i]!, !!proc);
     if (!showsFigure(last)) continue;
+    // (a slide whose slider moves the model prints its figures along the slider, both ends and evenly between, whatever figures went before it: slider-stops.ts)
+    const w = sliderOf(last);
+    if (w) {
+      const xs = figureStops(w), lens = last.scene?.lens ?? null;
+      out.push({ of: first.id, plans: xs.map((x, k): Plan => ({ block: first.id, slide: last.id, at: { k: 'slider', x, n: k + 1, of: xs.length }, lens, label: null })), end });
+      continue;
+    }
     const recent = shown.slice(-LOOK_BACK);
     // (the views a slide's beats go through: each camera a person sees that the end does not show again)
     const plans: Plan[] = [];
