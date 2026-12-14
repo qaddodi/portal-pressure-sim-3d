@@ -239,6 +239,27 @@ export function placeNames(names: readonly NameIn[], pic: { w: number; h: number
 /** The smallest share of its size a name is made by the last resort of meeting another (placeNames): 6 pt of 8. */
 const SHRINK_FLOOR = 0.75;
 
+/** The sizes a crowded figure's names are tried at, as shares of 8 pt (the smallest, 6 pt, is where a legend's own text stands: owner, 14 Dec 2026, "about 8 pt"). */
+export const FIT_SCALES = [1, 0.92, 0.85, 0.78] as const;
+
+/**
+ * placeNames at the largest size (of FIT_SCALES) where every name stands on clear ground: a figure whose names cannot all be clear at 8 pt is set once, all its names together, a step
+ * smaller (so a figure's names stay one size), and only when no size clears them all does the one that leaves the least ink under them stand. `scale` is the share of 8 pt chosen.
+ */
+export function placeFit(names: readonly NameIn[], pic: { w: number; h: number }, unitMm: number,
+  o: { right?: (y0: number, y1: number) => number; left?: (y0: number, y1: number) => number; ink?: Ink | null; inset?: number } = {}): { laid: Laid[]; scale: number } {
+  if (!o.ink || !(unitMm > 0)) return { laid: placeNames(names, pic, unitMm, o), scale: 1 };
+  let best: { laid: Laid[]; scale: number; t: number } | null = null;
+  for (const scale of FIT_SCALES) {
+    const laid = placeNames(names, pic, unitMm / scale, o);
+    const rest = laid.reduce((a, l) => a + (l.cost ?? 0), 0), left = laid.filter((l) => (l.cost ?? 0) > 0).length;
+    const t = rest + 0.2 * left + 0.05 * (1 - scale);
+    if (!best || t < best.t) best = { laid, scale, t };
+    if (!left) break;
+  }
+  return { laid: best!.laid, scale: best!.scale };
+}
+
 // --- a name in two lines -------------------------------------------------------------------------------------------------------------------------------------------------------
 /** A text of a name group as the notes read it: its left, its middle line and its letters' size (svg.ts writes each with dominant-baseline central). */
 export interface NameText { x: number; y: number; size: number; /** the text is where the name's value begins (evenName marked it: its size no longer shows it) */ val?: boolean }
@@ -251,7 +272,7 @@ export const PRINT_GUESS_MM = 100;
  */
 export function strayNames(names: readonly NameIn[], pic: { w: number; h: number }, unitMm: number, o: { ink?: Ink | null; inset?: number } = {}): number[] {
   if (!o.ink || !(unitMm > 0)) return [];
-  const laid = placeNames(names, pic, unitMm, { ink: o.ink, inset: o.inset ?? 0 }), pad = NAME_AIR * pic.w * 0.5;
+  const laid = placeFit(names, pic, unitMm, { ink: o.ink, inset: o.inset ?? 0 }).laid, pad = NAME_AIR * pic.w * 0.5;
   const rect = (i: number): Rect => {
     const n = names[i]!, g = laid[i]!, b = g.two && n.two ? n.two.box : n.box, w = b.w * g.k, h = b.h * g.k;
     return { x: b.x + b.w / 2 - w / 2 + g.dx, y: b.y + b.h / 2 - h / 2 + g.dy, w, h };

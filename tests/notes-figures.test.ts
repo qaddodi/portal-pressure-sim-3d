@@ -205,11 +205,11 @@ test('a figure\'s legend: its number, a short title and one sentence that says w
   const k = keyModel('pressure', 'light');
   const l = legendOf({ view: 'body', lens: 'pressure', key: k, names: namesOf(svg) });
   assert.equal(l.title, 'Portal circulation, pressure');
-  assert.equal(l.sentence, 'The portal veins in the abdomen, seen from the front; vessels coloured by pressure; IVC is the inferior vena cava.');
+  assert.equal(l.sentence, 'The portal veins in the abdomen, seen from the front; vessels colored by pressure; IVC is the inferior vena cava.');
   assert.equal(legendOf({ view: 'lobule', lens: null, key: null, names: [] }).title, 'Liver lobule');
   assert.equal(legendOf({ view: 'lobule', lens: null, key: null, names: [] }).sentence, 'A liver lobule in section.');
   assert.equal(legendOf({ view: null, shot: 'wedge', lens: null, key: null, names: [] }).title, 'Wedged catheter');
-  assert.match(legendOf({ view: 'body', lens: 'origin', key: keyModel('origin', 'light'), names: [] }).sentence, /each vein keeps the colour of its source\.$/);
+  assert.match(legendOf({ view: 'body', lens: 'origin', key: keyModel('origin', 'light'), names: [] }).sentence, /each vein keeps the color of its source\.$/);
   // (a legend with no word of clinical claim: only the view, the lens and the names the figure carries)
   assert.equal(legendOf({ view: 'sinusoid', lens: 'flow', key: keyModel('flow', 'light'), names: [] }).title, 'Hepatic sinusoid, flow volume');
 });

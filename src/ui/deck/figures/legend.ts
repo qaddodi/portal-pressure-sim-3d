@@ -26,7 +26,7 @@ const ABBR: Record<string, string> = Object.fromEntries(Object.entries(SWATCH_WO
 const GLOSS: Record<string, string> = { IVC: 'inferior vena cava', SVC: 'superior vena cava', RA: 'right atrium', PV: 'portal vein', HVPG: 'hepatic venous pressure gradient',
   WHVP: 'wedged hepatic venous pressure', FHVP: 'free hepatic venous pressure', PPG: 'portal pressure gradient' };
 
-/** How each lens's colour is said after "coloured by". The ramp lenses give their scale in the key under the figure; the others say their colours here. */
+/** How each lens's colour is said after "colored by". The ramp lenses give their scale in the key under the figure; the others say their colours here. */
 const COLOUR: Record<string, string> = {
   pressure: 'pressure', flow: 'flow volume', velocity: 'blood velocity against normal', heat: 'congestion, the pressure above its healthy value', drop: 'pressure drop',
   delta: 'the change in pressure', since: 'the change in pressure', oxygen: 'blood oxygen', direction: 'flow direction', firstpass: 'the first pass through the liver',
@@ -90,13 +90,13 @@ export function legendOf(i: LegendIn): Legend {
   let colour = '';
   if (k) {
     if (lens === 'origin' && k.swatches) {
-      colour = 'each vein keeps the colour of its source';
+      colour = 'each vein keeps the color of its source';
     } else if (lens === 'firstpass' && k.swatches) {
-      colour = `vessels coloured by ${COLOUR.firstpass}: ${list(k.swatches.map((s) => ABBR[s.label] ?? plainName(s.label)))}`;
+      colour = `vessels colored by ${COLOUR.firstpass}: ${list(k.swatches.map((s) => ABBR[s.label] ?? plainName(s.label)))}`;
     } else if (k.swatches) {
-      colour = `vessels coloured by ${COLOUR[lens] ?? k.name.toLowerCase()}: ${list(k.swatches.map((s) => plainName(s.label)))}`;
+      colour = `vessels colored by ${COLOUR[lens] ?? k.name.toLowerCase()}: ${list(k.swatches.map((s) => plainName(s.label)))}`;
     } else {
-      colour = `vessels coloured by ${COLOUR[lens] ?? k.name.toLowerCase()}`;
+      colour = `vessels colored by ${COLOUR[lens] ?? k.name.toLowerCase()}`;
     }
   }
   // (an abbreviation the figure's names carry is said in full once)
