@@ -874,7 +874,7 @@ function wirePage(w: Window, back?: string): void {
 
 /** The full notes as sheets of two columns (notes-pages.ts: Safari prints CSS columns as one column), laid out once the page's own fonts are in, so they are measured in the
  *  type they print in. A narrow screen shows the sheets scaled to its width; paper prints them at their size. */
-function layOutSheets(w: Window): Promise<void> {
+export function layOutSheets(w: Window, as?: { dialog?: boolean }): Promise<void> {
   const doc = w.document, full = doc.getElementById('full');
   if (!full) return Promise.resolve();
   const faces = ['400 10pt Inter', '600 10pt Inter', displayLoad(600, '12pt'), displayLoad(400, '10pt')];
@@ -882,7 +882,8 @@ function layOutSheets(w: Window): Promise<void> {
   return loaded.catch(() => undefined).then(() => {
     if (full.classList.contains('paged')) return;
     // (the reader's paper, and no page margin, so the browser prints no header or footer of its own; iOS sets the page in its print dialog, and gets a smaller sheet)
-    const nav = w.navigator, dialog = printsInDialog(nav), paper = paperOf(nav?.language);
+    // (`as.dialog` says which sheet is wanted when it is not this device's own: the audit's notes pages make the iPhone's sheet on a Mac and the Mac's on an iPhone)
+    const nav = w.navigator, dialog = as?.dialog ?? printsInDialog(nav), paper = paperOf(nav?.language);
     if (!dialog) { const st = doc.createElement('style'); st.id = 'page-box'; st.textContent = pageCSS(paper); doc.head.append(st); }
     const head = full.querySelector('h1')?.textContent ?? '', box = sheetBox(paper, dialog);
     // (a number keeps its unit on one line before the words are measured into columns)
@@ -908,22 +909,30 @@ function layOutSheets(w: Window): Promise<void> {
 /** Writes the notes into `w`, the tab opened inside the tap (library.ts notes: it is opened there, before this module is loaded, so it is not blocked), when the talk and its numbers
  *  are ready; where no tab could be opened, saves them as a file. `deck` may be a talk still being read (deck-of.ts loadDeck). Throws when there is no such talk, with the tab closed. */
 export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window | null = window.open('', '_blank'), figures?: ReadonlyMap<string, string>, back?: string): Promise<void> {
+  let html: string;
+  try { html = await handoutPage(deck, figures); } catch (e) { shut(w); throw e; }
+  const d = await Promise.resolve(deck).catch((): null => null);
+  if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); wirePage(w, back); }
+  else download(`${slug(d?.title ?? 'notes')}-lecture-notes.html`, await laidOut(html), 'text/html');
+}
+
+/** The notes page of a talk as one HTML text (not yet laid out in sheets): its numbers worked out, its charts drawn, `figures` laid in.
+ *  Throws NotesError when the talk or its numbers are not there. */
+export async function handoutPage(deck: Deck | Promise<Deck | null>, figures?: ReadonlyMap<string, string>): Promise<string> {
   let d: Deck | null = null;
   try { d = await deck; } catch { d = null; }
-  if (!d) { shut(w); throw new NotesError('no-talk'); }
+  if (!d) throw new NotesError('no-talk');
   // (the numbers are the notes' own: a page whose readings could not be worked out printed "…" in their place under a foot that vouched for them, review 4 Dec E-10; it is not printed)
   const fps = await slideFps(d).catch((): null => null);
-  if (!fps || d.slides.some((_, i) => !fps[i])) { shut(w); throw new NotesError('numbers'); }
+  if (!fps || d.slides.some((_, i) => !fps[i])) throw new NotesError('numbers');
   // (each slide's own chart, from its card's own build; a talk whose charts can't be drawn prints its words alone)
   const nc = await import('./notes-charts.ts').catch(() => null);
   const charts = nc ? await nc.deckCharts(d).catch(() => undefined) : undefined;
   // (a talk whose chart numbers are not in yet: not made with a chart gone and its words standing, "The graph follows…"; the notes say the numbers did not come)
-  if (charts && nc?.chartsLacking(d.id)) { shut(w); throw new NotesError('numbers'); }
+  if (charts && nc?.chartsLacking(d.id)) throw new NotesError('numbers');
   // (the instruments drawn with the figures, the scope, are laid with their slides' charts: figures/instrument-merge.ts)
   const laid = withInstruments(charts, figures);
-  const html = handoutHTML(d, fps, new URL('./', location.href).href, laid.charts, laid.figures, charts ? nc?.noFlowLines(d.id) : undefined);
-  if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); wirePage(w, back); }
-  else download(`${slug(d.title)}-lecture-notes.html`, await laidOut(html), 'text/html');
+  return handoutHTML(d, fps, new URL('./', location.href).href, laid.charts, laid.figures, charts ? nc?.noFlowLines(d.id) : undefined);
 }
 
 /** A tab the notes were going to fill is closed when they cannot be made; the notes page (figures/notes-page.ts writes them into itself) is not: it says why, and stays. */

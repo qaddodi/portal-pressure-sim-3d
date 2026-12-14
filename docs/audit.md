@@ -106,3 +106,22 @@ The card checks (`audit/card-boxes.ts` foot, `audit/collide.ts` rectangles) are 
 Not caught (needs a human or a new claim): a pressure said without its unit (a bare "PV 10.9" under the Pressure drop lens against "PV 21"), a threshold the patient plainly passes ("slow flow under 15 cm/s" beside 25 cm/s),
 a leader that points at nothing, geometry cut off by the screen other than the probe, any scene state but the stents (add a `SceneClaim` in `figure-scene.ts`). The number check reads words, so a slide that says a before and an after of one
 quantity in two sentences can raise a false alarm; `tests/figure-faults-decks.test.ts` measures it on every talk's own words (2 of 402 slides on 13 Dec).
+
+## Notes pages (14 Dec 2026, his ask: "add the notes to the ?audit so I can paste a command and generate notes whatever it says and gives me back a zip")
+
+A box named NOTES PAGES on both `?audit` pages (the Mac's outer page, `capture-outer.ts`, and the self-test panel `?audit=here` on an iPhone or iPad, `page.ts`). He pastes the line `npm run notes-pages` takes (`scripts/notes-pages.mjs`),
+presses **Make notes pages**, and the page makes the printed Lecture-notes pages of the talks and pages the line names, on the devices it names, and gives one zip for an outside AI to review. `&notespages=<command>` fills the box from the address.
+
+- **Command** (`audit/notes-command.ts`, pure): `--talks ids|all|random:N`, `--pages all|first|last|middle|1,3,5-7|random:N`, `--random-pages N`, `--device letter|iphone|both`, `--seed S`, `--fresh` (draw the figures again), `--list` (names the talk ids).
+  The words before the first flag (`npm run notes-pages --`, `node scripts/notes-pages.mjs`) are left out; `--out`, `--port`, `--figure-s` are said to be unused, never an error. The seeded draw is the terminal command's (mulberry32, same order of draws),
+  so the same seed picks the same talks and sheets in both (`tests/audit-notes-command.test.ts` compares them).
+- **Run** (`audit/notes-run.ts`): per talk, what Print notes does: the figures drawn by the app in a Mac-size frame (`figures/notes-page.ts frameWalk`, kept for the build by `figures/keep.ts`, so a second run of a talk skips the drawing), the notes made by
+  `handout.ts handoutPage` and laid out as sheets by `layOutSheets(w, { dialog })` in an off-screen frame, once for **each device asked whatever this device is** (`dialog` is the iPhone's 186 x 212 mm print-dialog sheet; Letter, or A4 by language, is the other).
+  A talk whose figures were not all drawn, or whose charts printed "Working this out", gives no pages and says why (never a stand-in, as in the terminal command).
+- **A sheet's picture** (`audit/notes-sheets.ts`): a browser cannot write a PDF, so each chosen sheet is drawn from the laid-out page: the sheet's markup and the page's styles (fonts inlined as data addresses) inside an SVG `foreignObject` with real
+  `html` and `body` elements (so `body.sheets` selectors match), drawn on a canvas at 200 dpi, written as a JPEG. A first draw that comes out blank is made once more; a canvas the browser will not read back is said in the manifest, not hidden.
+- **The zip** (`audit/notes-pack.ts`): `README-FIRST.md`, `manifest.json` (talk, device, page, of, figures, charts, figure numbers, paper, picture state), `pages.md`, `pages/<talk>-<device>-NN.jpg`, `text/<talk>-<device>-NN.txt`,
+  `html/<talk>-<device>.html` (the whole talk's laid-out notes, to open and Print > Save as PDF), `contact-<device>.jpg`. No PDF: a page cannot write one.
+- The screen: the box steps aside as the capture's form does and the page's own progress panel and Stop are used; on the Mac the figure frame is shown in the room like a capture frame, on the phone it stands under the panel.
+- Held in memory until Save (about 0.3 to 1 MB a page): a run stops with a note past 400 MB.
+- **Unproven when pushed (14 Dec, no browser run allowed that night):** the foreignObject picture in Safari and Chrome (fonts, blank first draw, canvas read-back), the figure frame under the self-test panel on an iPhone, and the sheets' look against `npm run notes-pages`' PDF cuts.
