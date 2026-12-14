@@ -47,7 +47,10 @@ export class El {
     // (a region's columns stand side by side and it grows to what the sheet leaves it (flex 1 1 auto, handout.ts) or to the height it is set to, as a browser lays it: never the sum
     // of its columns, which made a region of two full columns read as twice its room, and the sheet's judge took a block set in the columns for half empty paper)
     if (this.classList.contains('cols') && this.parentElement) return Math.max(this.clientHeight, ...this.children.map((c) => c.height));
-    const own = this.tagName === 'p' && !this.children.length ? this.text.split(/(?<=[.?!])\s+/).filter(Boolean).length * SENTENCE_PX : this.h;
+    // (a chart set narrower is as much shorter, where the document says how wide its figures print (`figPx`): the tests of a figure set smaller to fit)
+    const narrow = this.classList.contains('pic') && this.ownerDocument.figPx && Number.parseFloat(this.vars.width ?? '') > 0
+      ? Number.parseFloat(this.vars.width!) / this.ownerDocument.figAtMm : 1;
+    const own = this.tagName === 'p' && !this.children.length ? this.text.split(/(?<=[.?!])\s+/).filter(Boolean).length * SENTENCE_PX : this.h * narrow;
     return own + kids;
   }
   /** A figure's height as printed: none, unless the document says how tall its figures print (`figPx` at `figAtMm` wide, then in step with the width it is set at: a column figure's own

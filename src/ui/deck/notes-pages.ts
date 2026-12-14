@@ -17,9 +17,10 @@ import { CREDIT } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
 import { PRINT_STAY, columnAll, layNames } from './figures/names-dom.ts';
 import { finishSheets } from './notes-end.ts';
+import { GROW_MAX } from './figures/grow.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, MAX_MEASURE_MM, plateHolds, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
-  captionMm, figWMax, figShare, fill, plateEls, plateOf, roomOf, sentencesOf,
+  captionMm, figWMax, figShare, fill, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf,
   storyOf, STRIP_W, type Plate, type Story,
 } from './notes-wrap.ts';
 
@@ -603,6 +604,35 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (was) f.style.setProperty('width', was); else f.style.removeProperty('width');
     return false;
   };
+  /** The narrowest a figure may be set, mm: where its smallest name (a figure's, figures/svg.ts data-name, grown as far as names grow) or its smallest word (a chart's) prints at
+   *  NAME_FLOOR_PT; FOOT_FIG_STEPS' least share of a column where it says neither. */
+  const floorOf = (f: HTMLElement): number => {
+    const w = colOf(roomOf(o.box).w), all = (e: HTMLElement): HTMLElement[] => [e, ...kidsOf(e).flatMap(all)];
+    const els = all(f), svg = els.find((e) => e.tagName.toLowerCase() === 'svg');
+    const stageW = Number((svg?.getAttribute('viewBox') ?? '').split(/[\s,]+/)[2]);
+    if (!svg || !(stageW > 0)) return w * Math.min(...FOOT_FIG_STEPS);
+    const names = els.map((e) => Number((e.getAttribute('data-name') ?? '').split(' ')[4])).filter((v) => v > 0);
+    const words = els.filter((e) => e.tagName.toLowerCase() === 'text').map((e) => Number.parseFloat(e.getAttribute('font-size') ?? '')).filter((v) => v > 0);
+    const pt = NAME_FLOOR_PT * (25.4 / 72);
+    if (names.length) return (pt * stageW) / (Math.min(...names) * GROW_MAX);
+    if (words.length) return (pt * stageW) / Math.min(...words);
+    return w * Math.min(...FOOT_FIG_STEPS);
+  };
+  /** A waiting figure set in the rest of the current column, smaller, down to its floor (floorOf); false (the column as it was) where it does not fit even there, or the column is empty. */
+  const fitHere = (u: Unit): boolean => {
+    const f = u.el.matches('figure.pic') ? u.el : ownFig(u);
+    if (!f || empty()) return false;
+    const w = colOf(roomOf(o.box).w), floor = floorOf(f);
+    put(u);
+    if (!over()) return true;
+    for (let k = 0.95; k > 0.3 && k * w >= floor - 1e-6; k -= 0.05) {
+      f.style.setProperty('width', `${(k * w).toFixed(1)}mm`);
+      if (!over()) return true;
+    }
+    undo(u);
+    f.style.removeProperty('width');
+    return false;
+  };
   /** A unit alone in its column that still runs past it: its figure set smaller, LONE_FIG_STEPS, the first width that fits; the smallest when none does. */
   const lone = (u: Unit): void => {
     const f = ownFig(u), w = colOf(roomOf(o.box).w);
@@ -650,6 +680,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (a figure or chart never goes ahead of one that waits for the next column: they print in their order, Fig. 3 before Fig. 4; the words may go on past them)
     if (wait && held.length && floats(unit)) { held.push(unit); return 'ok'; }
     // (nothing of another block goes ahead of a chart that waits: the chart heads the next column first, so it never prints after the next block's heading (Varices 8, 13 Dec))
+    // (a section ends while its figure waits for the next column: the figure is set smaller here, to the room its section leaves, while its names stay at NAME_FLOOR_PT or more
+    // (design lead's ruling, 14 Dec pm: the waiting figure shrinks to its floor; one that cannot fit even there waits, as before))
+    while (held.length && held[0]!.from !== unit.from && fitHere(held[0]!)) held.shift();
     if (held.length && held[0]!.from !== unit.from && !next()) return unit;
     let u = unit;
     for (;;) {
@@ -994,6 +1027,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       if (!queue.length || queue[0]!.story || wideOf(queue[0]!)) {
         // (one that does not fit ends the sheet: it and the ones after it open the next, in their order)
         while (held.length) {
+          if (fitHere(held[0]!)) { held.shift(); continue; }
           const x = held.shift()!; const r = flow(x, false);
           if (r !== 'ok') { queue.unshift(r, ...held); held = []; break out; }
         }

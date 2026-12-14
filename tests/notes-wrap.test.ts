@@ -906,3 +906,31 @@ test('what is on screen breaks between its pieces in the columns: the case stays
     assert.deepEqual(colsOver(full), [], `${name}, ${before}: every column holds what it has room for`);
   }
 });
+
+test('a section that ends while its figure waits sets the figure smaller in the room it leaves, never past its names\' floor (design lead ruling, 14 Dec pm)', () => {
+  const PT = 6.5 * (25.4 / 72);
+  for (const [name, box] of BOXES) for (const size of [16, 11]) for (const pre of [8, 10, 12, 14, 16, 18]) {
+    const d = new Doc(), colW = colOf(roomOf(box).w);
+    d.figAtMm = colW;
+    d.figPx = 1;
+    // (a short section, its words, then its chart, after another section; the chart's smallest word, `size` units of 420 across, prints at the floor at `floor` mm)
+    const svg = el(d, 'svg', '', 0, el(d, 'text', '', 0));
+    svg.setAttribute('viewBox', '0 0 420 300');
+    svg.children[0]!.setAttribute('font-size', String(size));
+    const chart = el(d, 'figure', 'pic', 330, svg);
+    const sec = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'h2', '', 26), el(d, 'div', 'line-say', 56)), el(d, 'div', 'say', 0, para(d, sentences(3))), chart);
+    const full = notes(d, [block(d, { say: pre }), sec, block(d, { say: 12 })]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const floor = (PT * 420) / size, w = Number.parseFloat(chart.vars.width ?? '');
+    assert.ok(!(w > 0) || w >= floor - 0.1, `${name}, ${size}, ${pre}: the chart is never set under its floor (${w} mm, floor ${floor.toFixed(1)})`);
+    const cols = sheetsOf(full).flatMap((sh) => regionsOf(sh).flatMap((r) => r.children)).filter((c) => c.children.length);
+    const col = cols.find((c) => all(c).includes(chart))!, before = cols[cols.indexOf(col) - 1];
+    // (where the chart opens its column, having waited, the room it left could not hold it even at its floor)
+    const atHead = col.children[0]?.children[0] === chart;
+    if (atHead && before) {
+      const left = before.clientHeight - before.scrollHeight, least = (330 * Math.min(colW, floor)) / colW;
+      assert.ok(left < least + 1, `${name}, ${size}, ${pre}: ${Math.round(left)} px left before the chart, which fits ${Math.round(least)} px at its floor`);
+    }
+    assert.deepEqual(colsOver(full), [], `${name}, ${size}, ${pre}: every column holds what it has room for`);
+  }
+});
