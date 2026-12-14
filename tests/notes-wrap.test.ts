@@ -556,7 +556,7 @@ test('the magazine page (owner 13 Dec: "Make notes better magazine like"): a jou
   assert.match(CSS, /:is\(\.fig-key, \.pic-cap\) \.fk-no \{[^}]*color: var\(--accent\)/, 'the figure\'s number in its caption, in the accent');
   assert.match(CSS, /\.fig-key \.fk-bar \{[^}]*border-radius: \.7mm;/, 'a key\'s colour bar rounded at both ends: no square corner on the page');
   assert.match(CSS, /\.paged \.sheet-head \{[^}]*border-bottom: \.5pt solid var\(--rule\)/, 'the running head over a hairline');
-  assert.match(CSS, /\.paged \.sheet-foot \.n \{ font-size: 7pt; font-weight: 500;[^}]*\} \.paged \.sheet-foot \.n b \{[^}]*font-weight: 600; color: var\(--ink\); \}/,
+  assert.match(CSS, /\.paged \.sheet-foot \.n \{ font-size: 7\.6pt; font-weight: 500;[^}]*\}\s+\.paged \.sheet-foot \.n b \{[^}]*font-weight: 600; color: var\(--ink\); \}/,
     'the folio in Inter, as the heads are: the page number dark, the talk\'s name beside it light');
   assert.match(CSS, /\.paged \.sheet:nth-child\(odd\) \.sheet-foot \{ flex-direction: row-reverse; \}/, 'the folio at the outer edge of a spread');
   assert.doesNotMatch(CSS, /\.col \+ \.col:not\(:empty\) \{[^}]*border-left/, 'no rule between the columns: the samples part them with air');
