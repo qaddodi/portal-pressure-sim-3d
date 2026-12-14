@@ -28,6 +28,8 @@ test('every Doppler and beat-by-beat slide prints from its recording, and leaves
         // (a later part of a cut slide has no run of its own: the block prints its first part's)
         if (k === 'evgraph' && !(cs[i] as { procedure?: unknown }).procedure) return;
         const g = (charts.get(s.id) ?? [])[0];
+        // (a Doppler that records no flow prints no box: its sentence stands in the slide's words, notes-charts.ts noFlowLines)
+        if (!g && k === 'doppler' && nc.noFlowLines(id).has(s.id)) return;
         if (!g) { miss.push(`${id}/${s.id} (${k})`); return; }
         if (/Acquiring/.test(g)) bad.push(`${id}/${s.id}: caught before its record`);
         if (g.includes('rgba(0,0,0,1)') && /<rect[^>]*width="\d+"[^>]*rgba\(0,0,0,1\)/.test(g)) bad.push(`${id}/${s.id}: the bedside's black plate`);
