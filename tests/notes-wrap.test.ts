@@ -732,3 +732,21 @@ test('a block whose table cannot stand under level columns opens in the column b
   assert.ok(bHead, 'the heading follows the chart, beside it');
   assert.ok(order.indexOf(bHead!) < order.indexOf(band), 'and comes before its table');
 });
+
+test('a heading whose picture cannot stand in what is left of a column keeps its words under it there; the picture waits for the next column, never the heading moved on with it (review item 14)', () => {
+  const d = new Doc();
+  const filler = block(d, { say: 5, picH: 0 });
+  for (const e of all(filler).filter((x) => x.className === 'pic' || x.className === 'screen')) e.remove();
+  const b = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'h2', '', 26), el(d, 'div', 'line-say', 56), el(d, 'figure', 'pic', 460)),
+    el(d, 'div', 'say', 0, para(d, sentences(6))));
+  const full = notes(d, [filler, b, block(d, { say: 10 })]);
+  paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
+  // (the composer lays copies: the filler's heading is the first laid, this block's the second; its words are the only ones that reach a sixth sentence... of six)
+  const heads = all(full).filter((e) => e.tagName === 'h2' && e.closest('.col'));
+  const headCol = heads[1]!.closest('.col')!, fillerCol = heads[0]!.closest('.col')!;
+  const picCol = all(full).find((e) => e.className === 'pic' && e.h === 460)!.closest('.col')!;
+  assert.equal(headCol, fillerCol, 'the heading stays in the column the block before it ends in');
+  assert.notEqual(picCol, headCol, 'its picture heads the next column');
+  const after = all(headCol).slice(all(headCol).indexOf(heads[1]!));
+  assert.ok(after.some((e) => e.tagName === 'p' && e.text.startsWith('Sentence number 1 ')), 'its words go on under it');
+});

@@ -388,6 +388,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   let col!: HTMLElement, sheet!: HTMLElement, region!: HTMLElement, foot!: HTMLElement;
   // (the units laid in this region, in order: a balanced region is laid again from them; the charts waiting for the head of the next column)
   let placed: Unit[] = [], held: Unit[] = [];
+  // (whether the unit being laid is followed by its own block's words: its heading may then stand without its figure, the words after it, the figure waiting for the next column (item 14))
+  let wordsNext = false;
   // (the sheets kept so far, the plates on them (they alternate sides), and the version being laid now: its plates, the figures set smaller, the blocks spilled into the columns)
   let kept = 0, plates = 0, laidPlates = 0, shrunk = 0, spilled = 0, aimsOut = !aims && !toc, aimsOff = false;
   const classed = (e: Element, cls: string): boolean => e.className.split(' ').includes(cls);
@@ -522,8 +524,12 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         const hs = kids.slice(0, k);
         return hs.some(headish) && (hs.every(headish) || (say1 >= 0 && k <= say1 && hs.some((x) => x.tagName.toLowerCase() === 'h2')));
       };
+      // (a heading whose figure or chart is all that follows it in its top, with its block's words next in line, may stand without it: the words go on under the heading and the picture
+      // waits for the next column's head (flow), so the column is not left blank under a heading that moved on with its figure (HVPG 6, a column 60% empty, review item 14, 14 Dec))
+      const floatAfter = (k: number): boolean => wordsNext && k === kids.length - 1 && kids.slice(0, k).every(headish)
+        && (kids[k]!.matches('figure.fig') || kids[k]!.matches('figure.pic'));
       for (let k = kids.length - 1; k >= least; k--) {
-        if (bare(k)) continue;
+        if (bare(k) && !floatAfter(k)) continue;
         const head = part(0, k, u.el.classList.contains('cont'));
         put(head);
         if (!over()) return part(k, kids.length, true);
@@ -629,6 +635,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       }
       if (wait && floats(u)) { held.push(u); return 'ok'; }
       const rest = split(u);
+      // (a heading that stood without its picture: the picture waits for the next column, the block's words go on here under the heading)
+      if (wait && rest && wordsNext && floats(rest)) { held.push(rest); return 'ok'; }
       if (!next()) return rest ?? u;
       if (rest) u = rest;
     }
@@ -977,7 +985,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         if (tryPlate(own, t)) { queue.shift(); continue; }
         if (!(fresh() && !bandsOf(sheet).length)) { floated.push(queue.shift()!); continue; }
       }
+      const after = queue[1];
+      wordsNext = !!after && after.from === u.from && !after.story && after.el.matches('div.say');
       const r = flow(u, true);
+      wordsNext = false;
       if (r === 'ok') { queue.shift(); continue; }
       queue[0] = r;
       break;
