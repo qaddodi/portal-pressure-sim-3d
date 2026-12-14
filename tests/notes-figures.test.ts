@@ -192,8 +192,10 @@ test('the notes place each figure under its block\'s key line, inside the block\
   const figs = new Map(asks.map((a) => [a.block, `<svg data-fig="${a.block}"><text>Portal vein 21.0</text></svg>`]));
   const plain = handoutHTML(d, []), withFigs = handoutHTML(d, [], '', undefined, figs);
   assert.ok(!plain.includes('class="fig"'), 'no figure without figures');
-  assert.ok(!plain.includes('The figures were drawn at the same time'));
-  assert.ok(withFigs.includes('The figures were drawn at the same time'), 'the foot says where the figures came from');
+  for (const html of [plain, withFigs]) {
+    assert.ok(html.includes('Patient values and figures are illustrative.'), 'the foot says the values and figures are illustrative');
+    assert.ok(!/drawn at the same time|computed when these notes/.test(html), 'the foot is no log of when the pages were made');
+  }
   for (const a of asks) {
     const at = withFigs.indexOf(`data-fig="${a.block}"`);
     assert.ok(at > 0, `${a.block}: printed`);

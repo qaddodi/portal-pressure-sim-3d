@@ -92,6 +92,11 @@ export function instrumentCaption(kind: string, label: string, head = '', who: {
     }
     return `${what} stiffness by transient elastography (kPa), read against the Baveno VIII rule of five.`;
   }
+  // (a forest plot: what each row is, never the first trial's name, which the picture's own sentence opens with)
+  if (kind === 'forest') {
+    return 'Treatment effect in each trial on its own adverse outcome, as a ratio with its 95% confidence interval. '
+      + 'The vertical line marks a ratio of 1, no difference between the arms.';
+  }
   return '';
 }
 const withCaption = (svg: string, c: string): string => (c ? svg.replace(/^<svg /, `<svg data-caption="${c.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" `) : svg);
@@ -143,6 +148,7 @@ export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, s
   function finish(svg: string): string {
     if (kind === 'hvpg' || kind === 'reading') return withCaption(onThePage(svg), instrumentCaption(kind, labelOf(svg), headOf(svg)));
     if (kind === 'fibroscan') return withCaption(svg, instrumentCaption(kind, labelOf(svg), svg.includes('<image') ? 'map' : '', whoseMap(slide, zone)));
+    if (kind === 'forest') return withCaption(svg, instrumentCaption(kind, labelOf(svg)));
     return svg;
   }
 }
