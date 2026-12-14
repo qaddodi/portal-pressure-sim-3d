@@ -1,0 +1,125 @@
+// The data readouts of the printed Lecture notes (owner, 14 Dec 2026: "data readouts ... to be included in notes"). A slide's data card shows a few readings of the patient it
+// ends on (pressures, flows, volumes, the vital signs); on paper they are one small aligned block under the slide's key line, as a textbook sets a patient's values: the name at the
+// left, the number with its unit after it, and where the value started ("from 9.5") in a column of its own, so the numbers of a block and of every block read down one grid.
+// Everything comes from the card's own tile model (cards/tiles-2d.ts tileView: name, number, unit, the state it counts from), at the slide's end state; nothing is typed here.
+// A number is said once on the page: a reading the slide's words or its chart already print is left out (readoutsOf `printed`), and the HVPG fall a response slide shows is one row
+// that also says what it fell from, so the HVPG row does not say it again. The lab results are the lab table's (LAB_READINGS).
+import type { Slide } from '../../decks/schema.ts';
+import { LAB_KEYS } from './notes-labs.ts';
+import type { Fp } from '../talk/slide-states.ts';
+import { tileView, type TileView, type Fp as TileFp } from '../cards/tiles-2d.ts';
+import { withResponse } from '../../decks/hp/derived-tiles.ts';
+import { NOT_MEASURABLE } from '../cuts.ts';
+import { readingName } from '../../decks/say/prose.ts';
+
+/** The readings the lab table prints instead (notes-labs.ts LAB_KEYS: ascitic fluid, serum albumin, kidney, blood count and chemistry,
+ *  the encephalopathy index), so no reading is printed twice and none is lost. */
+export const LAB_READINGS: ReadonlySet<string> = LAB_KEYS;
+
+/** One row of a block: the reading's name, its number, its unit (set tight after the number for a percent or a count in thousands), and what stands beside it. */
+export interface Readout {
+  key: string; name: string; value: string; unit: string; tight: boolean;
+  /** the unit as the card sets it, which the page's words may use instead ("65 /min") */
+  card: string;
+  /** what the number says besides itself: the mean of a blood pressure, where the reading started ("from 9.5"), "unchanged" */
+  notes: string[];
+  /** the slide's key readings, set a weight heavier */
+  strong: boolean;
+}
+
+const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const plain = (s: string): string => s.replace(/\s/g, ' ');
+/** Whether `text` says `what` as a whole number ("5.0 kPa" is not in "15.0 kPa", "from 9.5" is not in "from 19.5"). */
+function says(text: string, what: string): boolean {
+  for (let i = text.indexOf(what); i >= 0; i = text.indexOf(what, i + 1)) {
+    const before = text[i - 1] ?? ' ', after = text[i + what.length] ?? ' ';
+    if (!/[\d.]/.test(before) && !/\d/.test(after) && !(after === '.' && /\d/.test(text[i + what.length + 1] ?? ''))) return true;
+  }
+  return false;
+}
+/** "129/70 (90)": the pressure and, in brackets, its mean. */
+const BP = /^(\d+\/\d+) \((\d+)\)$/;
+
+/** The text the slide's charts print (their `<text>` labels): a reading a chart already labels with its unit is not printed a second time under it. */
+export function chartText(svgs: string): string {
+  return [...svgs.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, '')).join(' ').replace(/&nbsp;/g, ' ');
+}
+
+/** The change a tile says ("from 9.5", "No change") as the notes word it. */
+const changeOf = (delta: string): string => (/^no change$/i.test(delta) ? 'unchanged' : delta);
+
+/** A reading's name as the notes print it (the prose's own table of names: no mention of a model), and a unit a textbook spells out (the heart rate in beats a minute). */
+const nameOf = (t: TileView): string => readingName(t.name);
+const unitOf = (t: TileView): string => (t.k === 'hr' ? 'beats/min' : t.unit);
+
+function rowOf(t: TileView): Readout | null {
+  if (t.none && t.word !== NOT_MEASURABLE) return null;
+  if (t.none) return { key: t.k, name: nameOf(t), value: 'not measurable', unit: '', card: '', tight: false, notes: [], strong: t.key };
+  const bp = BP.exec(t.text);
+  const notes = [...(bp ? [`mean ${bp[2]}`] : []), ...(t.delta ? [changeOf(t.delta)] : [])];
+  return { key: t.k, name: nameOf(t), value: bp ? bp[1]! : t.text, unit: unitOf(t), card: t.unit, tight: t.pct, notes, strong: t.key };
+}
+
+/** What a slide's end state says as readouts: the slide's tiles in the card's order, each with the state it counts from. `before` is the state of the slide before the block (the change a
+ *  slide counts from when it names none), `at` a slide's state by id. `said` holds the readings the block's own line prints, `printed` the words the page already holds. */
+export function readoutsOf(s: Slide, fp: Fp | null, before: Fp | null, at: (id: string) => Fp | null, said: ReadonlySet<string> = new Set(), printed = ''): Readout[] {
+  const spec = s.tiles;
+  if (!spec || !fp) return [];
+  const from = (d: string | boolean | null | undefined): Fp | null => (d === true ? before : typeof d === 'string' ? at(d) : null);
+  const ref = from(spec.delta) as TileFp | null;
+  // (the HVPG response: the fall from the slide the response counts from, a row of its own that also says what it fell from)
+  const resp = spec.resp ? withResponse(fp, from(spec.resp)) : fp;
+  const keys = [...spec.keys, ...(spec.resp && !spec.keys.includes('hvpgFall') ? ['hvpgFall'] : [])].filter((k) => !LAB_READINGS.has(k) && !said.has(k));
+  const rows: Readout[] = [];
+  for (const k of keys) {
+    const t = tileView(k, (resp ?? fp) as TileFp, { ref, key: spec.key.includes(k) });
+    const r = rowOf(t);
+    if (!r) continue;
+    // (a number the page already prints, in the slide's words or on its chart with its unit, is not said again)
+    const said1 = (u: string): string => plain(`${r.value}${r.tight ? '' : ' '}${u}`).trim();
+    if (/\d/.test(r.value) && [r.unit, r.card].some((u) => says(plain(printed), said1(u)))) continue;
+    rows.push(r);
+  }
+  // (a start the page already says, "the HVPG from 16.6 mmHg to 14.5 mmHg", is not said again beside the number)
+  for (const r of rows) r.notes = r.notes.filter((n) => !n.startsWith('from ') || !says(plain(printed), n));
+  // (the fall row says what the HVPG fell from: the HVPG row beside it does not say it again)
+  const fall = rows.find((r) => r.key === 'hvpgFall');
+  if (fall) {
+    const from0 = /^from ([\d.]+)/.exec(fall.notes.find((n) => n.startsWith('from ')) ?? '')?.[1];
+    const h = rows.find((r) => r.key === 'hvpg');
+    if (h && from0) h.notes = h.notes.filter((n) => n !== `from ${from0}`);
+  }
+  return rows;
+}
+
+/** The block's readouts as the page prints them: one paragraph of rows (`.rd`), each row's name, number, unit and notes in a cell of their own, so the grid in the paper's stylesheet
+ *  (READOUT_CSS) aligns them; saved to a file with no sheets the rows run on in a line, a middle dot between them. */
+export function readoutsHTML(rows: readonly Readout[]): string {
+  if (!rows.length) return '';
+  const noted = rows.some((r) => r.notes.length);
+  const cells = rows.map((r) => {
+    const num = `<${r.strong ? 'b' : 'span'} class="n">${esc(r.value)}</${r.strong ? 'b' : 'span'}>`;
+    const unit = `<span class="u${r.tight ? ' t' : ''}">${esc(r.unit)}</span>`;
+    const note = r.notes.length ? ` <span class="was">${esc(r.notes.join(', '))}</span>` : noted ? ' <span class="was"></span>' : '';
+    return `<span class="st"><span class="sl">${esc(r.name)}</span> ${num}${r.tight ? '' : ' '}${unit}${note}<span class="rule"></span></span>`;
+  });
+  return `<p class="rd${noted ? ' noted' : ''}">${cells.join('<span class="sep"> &nbsp;·&nbsp; </span>')}</p>`;
+}
+
+/** The readouts' look on a sheet: a grid of four columns (name, number, unit, note) shared by the rows, a hairline under each row, the number set large and right-aligned in tabular
+ *  figures so the last digits stand over each other, its unit small after it, the note small and quiet at the right. */
+export const READOUT_CSS = `
+.rd .rule { display: none; }
+.full.paged .screen .rd { display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; margin-top: 4mm; border-top: .5pt solid var(--rule); }
+.full.paged .screen .rd.noted { grid-template-columns: 1fr auto auto auto; }
+.full.paged .screen .rd:first-child { margin-top: 0; }
+.full.paged .rd .sep { display: none; }
+.full.paged .rd .st { display: contents; }
+.full.paged .rd .st > * { padding: 2.2mm 0 2.4mm; }
+.full.paged .rd .rule { grid-column: 1 / -1; display: block; height: 0; padding: 0; border-bottom: .5pt solid var(--rule); }
+.full.paged .rd .sl { padding-right: 4mm; font-size: 5.8pt; line-height: 1.2; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.full.paged .rd .n { text-align: right; font-size: 14pt; line-height: 1; font-weight: 600; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.full.paged .rd .u { text-align: left; padding-left: 1.2mm; font-size: 8.6pt; line-height: 1; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.full.paged .rd .u.t { padding-left: 0; }
+.full.paged .rd .was { text-align: right; padding-left: 4mm; font-size: 7.4pt; line-height: 1.2; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+`;

@@ -20,14 +20,14 @@ import { CHECK_TITLE } from '../../decks/check.ts';
 import { caseOf } from '../../decks/schema.ts';
 import { slideFps, type Fp } from '../talk/slide-states.ts';
 import { plainText } from '../text/tokens.ts';
-import { TILE } from '../charts/tiles.generated.ts';
 import { download } from './download.ts';
 import { PAPER_VARS, PAPER_FONT } from './notes-wait.ts';
 import { sayOf } from '../../decks/say/index.ts';
 import { textbookDeck } from '../../decks/say/textbook.ts';
-import { readingName } from '../../decks/say/prose.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
+import { readoutsOf, readoutsHTML, chartText, READOUT_CSS } from './notes-readouts.ts';
+import { labsHTML, labsCSS } from './notes-labs.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { GAP, MARGINS, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
 import { BODY_LINE_PT, CHART_SHARE, DC_BOX_PT, DC_PT, PLATE_GAP_MM } from './notes-wrap.ts';
@@ -35,7 +35,9 @@ import { AUTHOR } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
 import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
+import { ownFigure } from './figures/states.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
+import { SWATCH_WORDS, legendOf, namesOf } from './figures/legend.ts';
 import type { LensId } from '../../scene/lenses/model.ts';
 
 /** The page's side padding on screen, in px, and the room a scaled sheet keeps from the screen's edge besides it (sheetFit). */
@@ -153,6 +155,7 @@ const paper = (S: string): string => `
   /* what is on the slide (its case, its other lines, the readings) in the notes' Inter, on the paper: no box, no rule of its own (the readings carry theirs) */
   ${S} .screen { margin-top: 4mm; padding: 0; background: none; border: 0; border-radius: 0; color: var(--ink); font-size: 9pt; line-height: 12.6pt; }
   ${S} .screen .case { color: var(--ink-2); }
+  ${labsCSS(S)}
   ${S} .screen .eq { font-size: 10.4pt; } ${S} .screen p + p { margin-top: 1.6mm; }
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last, ${S} .pic .pic-one + :is(.pic-one, .pic-last) { margin-top: 1.6mm; }
   ${S} .pic { margin-top: 4mm; }
@@ -162,7 +165,12 @@ const paper = (S: string): string => `
   ${S} :is(.fig-key, .pic-cap) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 2mm; row-gap: .6mm; margin: 2mm 0 0; font-size: 7.4pt; line-height: 10pt; color: var(--ink-2); }
   ${S} :is(.fig-key, .pic-cap) .fk-no { margin: 0; font-weight: 600; color: var(--accent); letter-spacing: .01em; }
   ${S} .fig-key .fk-name { font-weight: 400; color: var(--ink-2); }
-  ${S} .fig-key .fk-legend { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; column-gap: 3mm; row-gap: .6mm; margin-left: auto; color: var(--ink-2); }
+  /* the legend: the number, then its title and its one sentence in a column of their own, set at 8 pt; the colour key is a line of its own under it, from the left */
+  ${S} .fig-key:not(.fig-scale) { flex-wrap: nowrap; font-size: 8pt; line-height: 10.4pt; }
+  ${S} .fig-key:not(.fig-scale) .fk-name { flex: 1 1 0; min-width: 0; text-wrap: pretty; }
+  ${S} .fig-key .fk-title { font-weight: 600; color: var(--ink); }
+  ${S} .fig-key.fig-scale { margin-top: 1mm; }
+  ${S} .fig-key .fk-legend { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; column-gap: 3mm; row-gap: .6mm; color: var(--ink-2); }
   ${S} .fig-key .fk-legend > span, ${S} .fig-key .fk-scale { display: inline-flex; align-items: center; white-space: nowrap; }
   ${S} .fig-key .fk-scale { gap: 1.4mm; color: var(--ink-3); }
   ${S} .fig-key .fk-bar { width: 22mm; height: 1.4mm; border-radius: .7mm; }
@@ -210,7 +218,9 @@ const SHEETS = `
 .paged .sheet-head span, .paged .sheet-foot span { white-space: nowrap; }
 .paged .sheet-head span:first-child { overflow: hidden; text-overflow: ellipsis; }
 /* the notes' colophon (what the numbers and figures are) over the copyright line of the last sheet, on a line of its own (notes-pages.ts) */
-.paged .sheet-foot { flex-wrap: wrap; row-gap: .8mm; } .paged .sheet-foot .colophon { flex-basis: 100%; white-space: normal; font-size: 6.4pt; line-height: 8.6pt; }
+.paged .sheet-foot { flex-wrap: wrap; row-gap: .8mm; }
+/* (the colophon: what the numbers and figures are, in a line of its own over a hairline, as a book's last page closes, in a size that reads: 7 pt) */
+.paged .sheet-foot .colophon { flex-basis: 100%; margin-bottom: 1.2mm; padding-top: 2mm; border-top: .5pt solid var(--rule); white-space: normal; font-size: 7pt; line-height: 9.4pt; }
 /* the folio as a magazine's: the page's number in ink, then the talk's title, at the outer corner (the left on an odd page, as the samples' spread opens, the right on an even one), the copyright
    line quiet at the other */
 .paged .sheet-foot .n { font-size: 7pt; font-weight: 500; letter-spacing: .04em; color: var(--ink-3); } .paged .sheet-foot .n b { margin-right: 2.2mm; font-weight: 600; color: var(--ink); }
@@ -268,7 +278,9 @@ ${paper('.full.paged')}
 /* the running order, "In this chapter", after the opening block's words (notes-pages.ts: beside its figure where it fits): its numbers in the accent */
 .full.paged .rail { display: flow-root; margin-top: 5mm; padding-top: 3mm; border-top: .5pt solid var(--rule); }
 .full.paged :is(.rail, .aims, .check) ol { list-style: none; margin: 0; padding: 0; }
-.full.paged .rail li { display: grid; grid-template-columns: 5.5mm minmax(0, 1fr); font-size: 8.6pt; line-height: 12pt; font-weight: 500; color: var(--ink); }
+.full.paged .rail li { display: grid; grid-template-columns: 5.5mm minmax(0, 1fr) auto; column-gap: 2mm; font-size: 8.6pt; line-height: 12pt; font-weight: 500; color: var(--ink); }
+/* (the page each line starts on, at the right in figures that keep their width: filled by notes-end.ts once the sheets are laid) */
+.full.paged .rail .pg { min-width: 4mm; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-3); }
 .full.paged .rail li::before, .full.paged .aims li::before, .full.paged .check li::before { font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
 .full.paged :is(.rail, .aims, .check) li::before { content: attr(data-n); }
 /* what the room will be able to do: a band across the page under the opening figure, after an ink rule, in three columns with large hanging numbers (one column beside a figure or in a column) */
@@ -279,22 +291,31 @@ ${paper('.full.paged')}
 .full.paged .plate-text > .aims { display: flow-root; margin-top: 4mm; }
 .full.paged .aims li { position: relative; margin: 0; padding-left: 7mm; }
 .full.paged .aims li::before { position: absolute; left: 0; top: -.4mm; font-family: Inter, system-ui, sans-serif; font-size: 15pt; line-height: 1; }
-/* the readings as stat rows: the name in small spaced capitals at the left, the value large at the right in Inter with its unit, a hairline between rows */
-.full.paged .screen .rd { display: block; margin-top: 4mm; border-top: .5pt solid var(--rule); } .full.paged .screen .rd:first-child { margin-top: 0; }
-.full.paged .rd .sep { display: none; }
-.full.paged .rd .st { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; padding: 2.2mm 0 2.4mm; border-bottom: .5pt solid var(--rule); }
-.full.paged .rd .sl { font-size: 5.8pt; line-height: 1.2; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
-.full.paged .rd .n { font-size: 14pt; line-height: 1; font-weight: 600; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
-.full.paged .rd small { font-size: 8.6pt; font-weight: 500; letter-spacing: 0; color: var(--ink-2); }
+/* the readings as aligned rows: the name in small spaced capitals at the left, the number large with its unit small after it, where it started at the right (notes-readouts.ts READOUT_CSS) */
+${READOUT_CSS}
 /* a question to the room: its Q at the left in the accent, in place of the label */
 .full.paged .ask { position: relative; padding-left: 5mm; }
 .full.paged .ask .lbl { display: none; }
 .full.paged .ask::before { content: 'Q'; position: absolute; left: 0; top: 2.6mm; font-size: 10pt; line-height: 12pt; font-weight: 600; color: var(--accent); }
-/* the questions to close, numbered in the accent */
-.full.paged .check li { position: relative; padding-left: 6mm; }
-.full.paged .check li::before { position: absolute; left: 0; top: 0; font-size: 11pt; line-height: 11.6pt; }
-/* (the slide a later question is from, run in before it in small capitals rather than a line of its own) */
-.full.paged .later .from { float: left; margin: 0 1.8mm 0 0; padding-top: .23mm; line-height: 11.6pt; color: var(--ink-3); }
+/* the end of the chapter, set as a textbook sets its review (owner brief 14 Dec: "the end-of-chapter review section of a great medical textbook"): each question in the sans, semibold, black,
+   its answer under it in the reading face in the second ink, the number large in the accent at the left, a hairline between questions. --e is the scale the end is set at: 1, or what
+   notes-end.ts fitEnd found the last sheet takes, so a short review fills its page in larger type instead of standing in a corner over blank paper. */
+.full.paged .check { --e: 1; padding-top: calc(var(--e) * 4.4mm); }
+.full.paged .check h2 { font-size: calc(18pt + var(--e) * 2pt); }
+.full.paged .check li { position: relative; margin-top: 0; padding: calc(var(--e) * 3.2mm) 0 calc(var(--e) * 3mm) calc(var(--e) * 8.6mm); border-top: .5pt solid var(--rule); }
+.full.paged .check .qhead li, .full.paged .col > .check > ol:first-child > li { border-top: 0; padding-top: calc(var(--e) * 1.6mm); }
+.full.paged .check .qhead { margin-bottom: 0; }
+.full.paged .check li::before { position: absolute; left: 0; top: calc(var(--e) * 3.1mm); font-size: calc(var(--e) * 12.5pt); line-height: 1; }
+.full.paged .check .qhead li::before, .full.paged .col > .check > ol:first-child > li::before { top: calc(var(--e) * 1.5mm); }
+.full.paged .check .q { margin: 0; font-size: calc(var(--e) * 9.8pt); line-height: calc(var(--e) * 13pt); font-weight: 600; letter-spacing: -.003em; color: var(--ink); }
+.full.paged .check .a { margin: calc(var(--e) * 1.3mm) 0 0; font-family: ${BODY.stack}; font-variation-settings: ${BODY.axes};
+  font-size: calc(var(--e) * ${BODY.size}); line-height: calc(var(--e) * ${BODY.line});
+  letter-spacing: .003em; color: var(--ink-2); }
+/* (the section a later question is from, a small line of capitals over it: the number stands level with the question) */
+.full.paged .later .from { display: block; margin: 0 0 calc(var(--e) * .7mm); font-size: calc(var(--e) * 6.4pt); line-height: calc(var(--e) * 8pt); font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.full.paged .later li::before { top: calc(var(--e) * 5.4mm); }
+.full.paged .later .qhead li::before, .full.paged .col > .later > ol:first-child > li::before { top: calc(var(--e) * 3.8mm); }
 /* the end mark: a small mark in the accent after the article's last word, its corners rounded */
 .full.paged .say p.fin::after { content: ''; display: inline-block; width: 1.7mm; height: 1.7mm; margin-left: 1.4mm; border-radius: .5mm; background: var(--accent);
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -344,7 +365,7 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
 /* the slide's figure as the room saw it, drawn by the app on this device with its own names as text (deck/figures, owner 13 Dec 2026), under the key line; its lens key under it */
 .fig .fig-pic { overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .fig-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 11.5px; line-height: 1.3; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.fig-key .fk-name { color: var(--ink-2); font-weight: 600; }
+.fig-key .fk-name { color: var(--ink-2); font-weight: 400; } .fig-key .fk-title { color: var(--ink); font-weight: 600; }
 .fig-key .fk-bar { display: inline-block; width: 84px; height: 6px; border-radius: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .fig-key .fk-dot { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-right: 3px; vertical-align: -1px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 /* the slide's own chart, as its card draws it (owner, 1 Dec: "I love the charts and figures in notes"), under the On screen panel */
@@ -398,29 +419,13 @@ type At = (id: string) => Fp | null;
  *  and a little room; never above 1. Paper ignores it (@media screen). */
 export const sheetFit = (screenW: number, box: Box): number => Math.min(1, (screenW - 2 * SIDE - FIT_ROOM) / ((box.w * 96) / 25.4));
 
-/** The readings a slide's tiles show, as they print them; the slide's key readings in bold. A reading the block's words already print (`{hvpg}` in its line, "5.6 kPa" in its
- *  case) is not printed again. */
-function tilesHTML(s: Slide, fp: Fp | null, said: ReadonlySet<string> = new Set(), printed = ''): string {
-  const keys = s.tiles?.keys ?? [];
-  if (!keys.length || !fp) return '';
-  const key = new Set(s.tiles?.key ?? []);
-  const rows = keys.filter((k) => TILE[k] && !said.has(k)).flatMap((k) => {
-    const v = reading(k, undefined, false, fp, () => null);
-    if (/\d/.test(v) && printed.includes(esc(v).replace(/\s/g, ' '))) return [];
-    // (on paper a stat row, as a journal sets its figures: the name small over the value large, its unit small after it; the words and the number are the card's, unchanged)
-    const val = esc(v).replace(/^([^\s]*\d[^\s]*) (.+)$/, '$1 <small>$2</small>'), name = `<span class="sl">${esc(readingName(TILE[k]!.t))}</span> `;
-    return [`<span class="st">${name}${key.has(k) ? `<b class="n">${val}</b>` : `<span class="n">${val}</span>`}</span>`];
-  });
-  return rows.length ? `<p class="rd">${rows.join('<span class="sep"> &nbsp;·&nbsp; </span>')}</p>` : '';
-}
-
 /** The readings a line prints at its own slide (`{hvpg}`, `{pv:0}`; not `{hvpg@other}`, another slide's). */
 const readingsIn = (line: string | undefined): string[] =>
   line ? parseLine(line).flatMap((p: Piece) => (p.t === 'value' && !p.at ? [p.key] : [])) : [];
 
 /** "On screen": the rest of what the room sees on the slide's cards, in their order (the case card, then each card's line but the first, which is the block's key line: keyHTML),
  *  with the readings of the moment that no line already prints. Each line prints once on the page (owner, 1 Dec 2026: "NO repetitions. At all.") */
-function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At): string {
+function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | null = null, others = ''): string {
   const rows: string[] = [];
   const c = caseOf(parts[0]!);
   if (c) rows.push(`<p class="case">${esc(plainText(c.text, fps[0] ?? null, fpAt))}${parts[0]!.caseQ ? ` ${esc(plainText(parts[0]!.caseQ, fps[0] ?? null, fpAt))}` : ''}</p>`);
@@ -433,8 +438,13 @@ function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At): string {
   // (a reading in an earlier card's words is that card's moment: only the last card's own words stand for the tiles, which are the last card's)
   const last = parts.at(-1)!, said = new Set([...readingsIn(last.line), ...readingsIn(last.caveat)]);
   const key = parts[0]!.line ? lineHTML(parts[0]!.line, fps[0] ?? null, fpAt) : '';
-  const t = tilesHTML(last, fps[parts.length - 1] ?? null, said, (key + rows.join('')).replace(/<[^>]+>/g, '').replace(/\s/g, ' '));
+  // (the readings the page already prints, in its words or on its chart with the unit, are not said again)
+  const printed = `${(key + rows.join('')).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')} ${others}`;
+  const t = readoutsHTML(readoutsOf(last, fps[parts.length - 1] ?? null, before, (id) => fpAt(id), said, printed));
   if (t) rows.push(t);
+  // (the test cards' laboratory readings, ruled as a textbook's lab table: notes-labs.ts)
+  const labs = labsHTML(last, fps[parts.length - 1] ?? null, said, (key + rows.join('')).replace(/<[^>]+>/g, '').replace(/\s/g, ' '));
+  if (labs) rows.push(labs);
   return rows.length ? `<div class="screen">${rows.join('')}</div>` : '';
 }
 
@@ -453,7 +463,7 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
   // (the chart is a figure of the article too, numbered in the one sequence with the slide's figures, its number under it; a slide of many pictures keeps the number with its last
   // picture, so it never stands alone at the head of a column)
   // (a chart with no name of its own takes no number: a caption is never "Fig. 8." alone, notes critique 13 Dec, rec 5)
-  const name = chartName(svgs[0]!), cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b>${name}</p>` : '';
+  const name = captionOf(svgs[0]!) || chartName(svgs[0]!), cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b>${name}</p>` : '';
   // (a picture of one case among several, a ladder's six patients, carries the case's name over it, as the card names each cell: unnamed, the six read as one chart six times, the
   // owner's "Why is the 'where is the resistance' ladders not labeled?", 13 Dec evening)
   const one = (svg: string): string => {
@@ -464,6 +474,12 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
   const shown = svgs.map((svg) => one(svg.replace(/<text\b[^>]*><\/text>/g, '')));
   const body = many && cap ? `${shown.slice(0, -1).join('')}<div class="pic-last">${shown.at(-1)}${cap}</div>` : `${shown.join('')}${cap}`;
   return { html: `<figure class="pic${many ? ' many' : ''}">${body}</figure>`, many, named: !!name };
+}
+
+/** An instrument's caption as the picture carries it (data-caption: what is plotted against what, in a textbook's words), set after the figure's number. */
+function captionOf(svg: string): string {
+  const c = /^<svg [^>]*data-caption="([^"]*)"/.exec(svg)?.[1];
+  return c ? ` ${c.replace(/&quot;/g, '"').replace(/&amp;/g, '&')}` : '';
 }
 
 /** A chart's name for its caption, as a journal's caption opens: the head of the picture's own sentence (its aria-label, from the card's build: "Pressure from gut to heart"), when that head
@@ -510,7 +526,7 @@ const laterOf = (d: Deck, b: NoteBlock): boolean => !b.asked && !!ASKED[d.id]?.l
 /** The notes are for the learner, not the speaker (owner, 1 Dec 2026: "those PDF notes are NOT presenter facing, but they're LEARNER facing ... change the wording as such",
  *  "forget about 0 min and before and DO case first etc etc"). Their words, here only: the Presenter view keeps the speaker's (notes-model.ts NOTE_WORDS). */
 export const LEARNER = {
-  name: 'Lecture notes', ask: 'Question', later: 'More questions', laterKick: 'Check yourself', check: 'To close', toc: 'In this chapter',
+  name: 'Lecture notes', ask: 'Question', later: 'More questions', laterKick: 'Review questions', check: 'Chapter review', toc: 'In this chapter',
 } as const;
 /** A note's sentence that tells the speaker what to press ("Step through it with Next.", "Press Next to step through it: ..."): left off the learner's page. */
 const forSpeaker = (t: string): boolean => /\bNext\b/.test(t) || /^Press\b/.test(t);
@@ -519,34 +535,38 @@ const forLearner = (t: string): string => t.split(/(?<=[.?!])\s+/).filter((x) =>
 /** What the foot says when the notes carry figures. */
 const FIGS_FOOT = 'The figures were drawn at the same time.';
 
-/** A figure's lens key, under it, in words and the lens's own colours (scene/labels/key.ts keyModel, the Light look the figure is drawn in): colour always comes with words on paper. */
+/** A figure's lens key, under its legend: the lens's own colours (scene/labels/key.ts keyModel, the Light look the figure is drawn in) with their end numbers, small. What the colours count is
+ *  said in the legend above it (figures/legend.ts), so colour always comes with words on paper. */
 export function figKeyHTML(lens: string | null | undefined): string {
-  if (!lens || !lensColours(lens as LensId) || !KEY_LENSES.includes(lens)) return '';
-  const k = keyModel(lens, 'light');
+  const k = keyOf(lens);
   if (!k) return '';
-  const name = `<span class="fk-name">${esc(k.name)}${k.unit ? `, ${esc(k.unit)}` : ''}</span>`;
-  // (the caption's title, then its legend: on paper the legend goes on its own line, each item, and the colour bar with its two ends, kept whole: notes critique 13 Dec, rec 6)
   if (k.scale) {
-    const ends = (t: string): string => `<span class="n">${esc(t)}</span>`;
-    const bar = `<span class="fk-scale">${ends(k.scale.lo)}<span class="fk-bar" style="background: ${esc(k.scale.gradient)}"></span>${ends(k.scale.hi)}</span>`;
-    return `<p class="fig-key">${name} <span class="fk-legend">${bar}</span></p>`;
+    // (the unit stands once, after the top end: "30 mmHg"; a lens that counts against normal says so in its legend)
+    const unit = k.unit && k.lens !== 'velocity' ? ` ${esc(k.unit)}` : '';
+    const ends = (t: string, u = ''): string => `<span class="n">${esc(t)}${u}</span>`;
+    const bar = `<span class="fk-scale">${ends(k.scale.lo)}<span class="fk-bar" style="background: ${esc(k.scale.gradient)}"></span>${ends(k.scale.hi, unit)}</span>`;
+    return `<p class="fig-key fig-scale"><span class="fk-legend">${bar}</span></p>`;
   }
-  const dots = (k.swatches ?? []).map((w) => `<span><span class="fk-dot" style="background: ${esc(w.colour)}"></span>${esc(w.label)}</span>`).join(' ');
-  return dots ? `<p class="fig-key">${name} <span class="fk-legend">${dots}</span></p>` : '';
+  const dots = (k.swatches ?? []).map((w) => `<span><span class="fk-dot" style="background: ${esc(w.colour)}"></span>${esc(SWATCH_WORDS[w.label] ?? w.label)}</span>`).join(' ');
+  return dots ? `<p class="fig-key fig-scale"><span class="fk-legend">${dots}</span></p>` : '';
 }
+/** The lens's key model, or null for a lens that does not colour the figure. */
+const keyOf = (lens: string | null | undefined): ReturnType<typeof keyModel> => (!lens || !lensColours(lens as LensId) || !KEY_LENSES.includes(lens) ? null : keyModel(lens, 'light'));
 
 /** The block's picture for the notes (deck/figures: drawn on this device when Print notes was pressed), or null for a block that has none. */
 const figureSvgOf = (b: NoteBlock, figures: ReadonlyMap<string, string> | undefined): string | null => {
-  const svg = figures?.get(b.parts[0]!.id);
+  const svg = figures ? ownFigure(figures, b.parts[0]!.id) : null;
   return svg && svg.startsWith('<svg') ? svg : null;
 };
-/** The block's figure with its caption under it: the figure's number, as a journal numbers its figures ("Fig. 3", owner 13 Dec 2026: "Make notes better magazine like"), then its lens key;
- *  nothing for a block that has none. */
+/** The block's figure with its legend under it: the figure's number, as a journal numbers its figures ("Fig. 3", owner 13 Dec 2026: "Make notes better magazine like"), a short title and one
+ *  sentence that says what it shows (figures/legend.ts), then its colour key; nothing for a block that has none. */
 function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefined, no = 0, again = false): string {
   const svg = figureSvgOf(b, figures);
   if (!svg) return '';
-  const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '', key = figKeyHTML(b.parts.at(-1)!.scene?.lens);
-  const cap = key ? key.replace('<p class="fig-key">', `<p class="fig-key">${num}`) : num ? `<p class="fig-key">${num}</p>` : '';
+  const last = b.parts.at(-1)!, lens = last.scene?.lens ?? null;
+  const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg) });
+  const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
+  const cap = `<p class="fig-key">${num}<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}</span></p>${figKeyHTML(lens)}`;
   return `<figure class="fig"><div class="fig-pic">${again ? svg.replace(/^<svg /, '<svg data-again="" ') : svg}</div>${cap}</figure>`;
 }
 
@@ -574,7 +594,7 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
 ${key ? `<div class="line-say"><p>${key}</p></div>` : ''}
 ${o.same ? '' : figureHTML(b, figures, o.fig, o.again)}
-${screenHTML(b.parts, fpsOf, fpAt)}
+${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`)}
 ${pics.many ? '' : pics.html}
 </div>
 ${pics.many ? pics.html : ''}
@@ -583,6 +603,11 @@ ${laterOf(d, b) ? '' : b.asks.map((x) => `<div class="ask"><p class="lbl">${LEAR
 ${srcs.length ? `<p class="src">${NW.sources}: ${esc(srcs.join('; '))}</p>` : ''}
 </section>`;
 }
+
+/** One line of the running order: its number, its name and a slot for its page, filled once the sheets are laid (notes-end.ts numberOutline finds the page of the block numbered `at`;
+ *  the slot is there from the start, so filling it moves nothing). */
+const outlineItem = (name: string, i: number, at: number | null): string => `<li data-n="${String(i + 1).padStart(2, '0')}"${at == null ? '' : ` data-at="${at}"`}>`
+  + `<span class="rt">${esc(name)}</span><span class="pg"></span></li>`;
 
 /** The notes for a deck as one standalone HTML page: the full notes (the run sheet is gone; Print prints the page);
  *  fps: the numbers at each slide (what the model reads there); app: the app's own address, for its fonts (none without it); charts: each slide's own chart pictures, by slide id
@@ -597,6 +622,8 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
   // (the notes read the model through the same braces as the slide's words: {hvpg}, {asc}, {pv@clot}; P-20)
   const byId = new Map(d.slides.map((s, i) => [s.id, i]));
   const fpAt = (id: string): Fp | null => { const j = byId.get(id); return j == null ? null : fps[j] ?? null; };
+  // (the summary and the aims carry the readings' braces like a slide's words)
+  const plain = (t: string): string => plainText(t, null, fpAt);
   const fonts = app ? `${app.replace(/[^/]*$/, '')}fonts/` : '';
   const blocks = notesOf(d, sayOf, (t, at) => plainText(t, fps[at] ?? null, fpAt));
   // (a closing question carries braces like a slide's words, {map@low}: they read the numbers of the slide it asks about, found by its words, else the talk's last slide; they printed as braces)
@@ -607,6 +634,8 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
     return plainText(t, fps[at >= 0 ? at : d.slides.length - 1] ?? null, fpAt);
   };
   const later = blocks.filter((b) => laterOf(d, b) && b.asks.length);
+  // (the number of the block each line of the running order starts at: its page is found once the sheets are laid)
+  const startOf = (name: string): number | null => blocks.find((b) => (b.section ?? b.title) === name)?.n ?? null;
   const charts = drawn && onceEach(blocks, drawn);
   // (the figures and the charts numbered in one sequence, in the order they print, as a journal numbers its figures; the drop cap on the first block whose background prints)
   let figN = 0;
@@ -632,10 +661,10 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
 <section class="layout full" id="full">
 <header class="cover${titleSize(d.title)}"><div class="cover-top"><div><p class="eyebrow">${LEARNER.name}</p><h1>${esc(d.title)}</h1>\
 <p class="by">${esc(AUTHOR)}</p><p class="meta">${esc(meta)}</p></div></div>
-${d.summary ? `<p class="sum">${esc(d.summary)}</p>` : ''}
-${outline.length ? `<nav class="rail"><p class="lbl">${LEARNER.toc}</p><ol>${outline.map((k, i) => `<li data-n="${String(i + 1).padStart(2, '0')}">${esc(k)}</li>`).join('')}</ol></nav>` : ''}
+${d.summary ? `<p class="sum">${esc(plain(d.summary))}</p>` : ''}
+${outline.length ? `<nav class="rail"><p class="lbl">${LEARNER.toc}</p><ol>${outline.map((k, i) => outlineItem(k, i, startOf(k))).join('')}</ol></nav>` : ''}
 ${d.objectives.length ? `<div class="plan aims"><section><p class="lbl">${esc(OBJECTIVES_HEAD)}</p><ol>\
-${d.objectives.map((o, i) => `<li data-n="${i + 1}">${esc(o)}</li>`).join('')}</ol></section></div>` : ''}
+${d.objectives.map((o, i) => `<li data-n="${i + 1}">${esc(plain(o))}</li>`).join('')}</ol></section></div>` : ''}
 </header>
 ${blocks.map((b, i) => blockHTML(d, b, fps, fpAt, charts, figures, marks[i])).join('\n')}
 ${later.length ? `<section class="check later"><p class="lbl">${LEARNER.laterKick}</p><h2>${LEARNER.later}</h2><ol>${

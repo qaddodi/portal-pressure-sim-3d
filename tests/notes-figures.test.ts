@@ -7,7 +7,10 @@ import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import type { Deck, Slide } from '../src/decks/schema.ts';
 import { figureAsks, patientStates, figKey, FIG_MAX, showsFigure, boxFor, BOX } from '../src/ui/deck/figures/blocks.ts';
 import { figureSvg, figureWords, fontParts, nameGroups } from '../src/ui/deck/figures/svg.ts';
-import { GROW_MAX, NAME_PT, growNames, growTransform, parseName } from '../src/ui/deck/figures/grow.ts';
+import { GROW_MAX, NAME_PT, evenName, growNames, growTransform, parseName, placeNames, stackOf } from '../src/ui/deck/figures/grow.ts';
+import { legendOf, namesOf } from '../src/ui/deck/figures/legend.ts';
+import { keyModel } from '../src/scene/labels/key.ts';
+import { KEY_MM, captionMm } from '../src/ui/deck/notes-wrap.ts';
 import { handoutHTML, figKeyHTML, blocksOf } from '../src/ui/deck/handout.ts';
 import { planLayout, setBareRoom, barePlan } from '../src/ui/layout/plan.ts';
 import { fluid } from '../src/scene/labels/type.ts';
@@ -20,7 +23,8 @@ const all = async (): Promise<Deck[]> => Promise.all(IDS.map(async (id) => (awai
 test('a talk prints a figure only on blocks the room sees one on, and each is news: never a picture the last figures already show; the end of a block last', async () => {
   let blocks = 0, figs = 0;
   for (const d of await all()) {
-    const asks = figureAsks(d), byId = new Map(d.slides.map((s) => [s.id, s]));
+    // (a button group's other figures are asked for under keys of their own, `<block>#2`: tests/notes-button-states.test.ts)
+    const asks = figureAsks(d).filter((a) => !a.button || a.button.k === 0), byId = new Map(d.slides.map((s) => [s.id, s]));
     const bs = blocksOf(d);
     blocks += bs.length; figs += asks.length;
     const keys = new Set<string>();
@@ -32,6 +36,7 @@ test('a talk prints a figure only on blocks the room sees one on, and each is ne
       assert.ok(b.parts.some((p) => p.id === a.slide), `${d.id}/${a.block}: drawn at a card of its block`);
       assert.ok(showsFigure(s), `${d.id}/${a.slide}: shows the figure (no table, no centred panel)`);
       assert.match(a.block, new RegExp(`^${a.of.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}(#[2-4])?$`), `${d.id}/${a.block}: the block's key`);
+      // (a slide whose buttons change its figure is a group, asked for whole even where its own state repeats the block before: states.ts)
     }
     for (const of of new Set(asks.map((a) => a.of))) {
       const mine = asks.filter((a) => a.of === of);
@@ -180,13 +185,65 @@ test('the notes place each figure under its block\'s key line, inside the block\
   assert.equal(handoutHTML(d, [], '', undefined, new Map([['no-such-slide', '<svg></svg>']])).includes('class="fig"'), false);
 });
 
-test('a figure\'s key: the lens\'s name, unit, end numbers and colours, from the app\'s own key; none for Anatomy', () => {
+test('a figure\'s key: the lens\'s end numbers and colours, the unit once after the top end, swatches in full words; none for Anatomy', () => {
   const k = figKeyHTML('pressure');
-  assert.match(k, /^<p class="fig-key"><span class="fk-name">Pressure, mmHg<\/span>/);
+  assert.match(k, /^<p class="fig-key fig-scale"><span class="fk-legend">/);
   assert.match(k, /class="fk-bar" style="background: linear-gradient\(in oklab to right/);
+  assert.match(k, /30 mmHg<\/span>/, 'the unit stands once, after the top end');
+  assert.ok(!k.includes('fk-name'), 'what the colours count is the legend\'s: the key carries no name');
+  const o = figKeyHTML('origin');
+  for (const w of ['Superior mesenteric', 'Inferior mesenteric', 'Splenic', 'Systemic', 'Hepatic artery']) assert.ok(o.includes(`</span>${w}</span>`), `${w}: a swatch in words, not SMV, IMV, SV`);
   assert.equal(figKeyHTML('neutral'), '');
   assert.equal(figKeyHTML(null), '');
   assert.equal(figKeyHTML('no-such-lens'), '');
+});
+
+test('a figure\'s legend: its number, a short title and one sentence that says what the figure shows, from the slide\'s view and lens and the names the figure carries', () => {
+  const g = (name: string, ...words: string[]): string => `<g data-name="${name}">${words.map((w, i) => `<text x="${i * 40}" y="5" font-size="12">${w}</text>`.repeat(2)).join('')}</g>`;
+  const svg = `<svg>${g('0 20 90 16 12', 'Portal', 'vein', '9.5', 'mmHg')}${g('0 5 60 16 12', 'S', 'P', 'L', 'E', 'E', 'N')}${g('0 40 60 16 12', 'IVC', '5.4', 'mmHg')}${g('0 60 60 16 12', 'Portal', 'vein', '9.5')}</svg>`;
+  assert.deepEqual(namesOf(svg), ['spleen', 'portal vein', 'IVC'], 'the names, top down, each once, with their readings left out, letters joined, a long capital name in lower case');
+  const k = keyModel('pressure', 'light');
+  const l = legendOf({ view: 'body', lens: 'pressure', key: k, names: namesOf(svg) });
+  assert.equal(l.title, 'Portal circulation, pressure');
+  assert.equal(l.sentence, 'The portal veins in the abdomen, seen from the front; vessels coloured by pressure; IVC is the inferior vena cava.');
+  assert.equal(legendOf({ view: 'lobule', lens: null, key: null, names: [] }).title, 'Liver lobule');
+  assert.equal(legendOf({ view: 'lobule', lens: null, key: null, names: [] }).sentence, 'A liver lobule in section.');
+  assert.equal(legendOf({ view: null, shot: 'wedge', lens: null, key: null, names: [] }).title, 'Wedged catheter');
+  assert.match(legendOf({ view: 'body', lens: 'origin', key: keyModel('origin', 'light'), names: [] }).sentence, /each vein keeps the colour of its source\.$/);
+  // (a legend with no word of clinical claim: only the view, the lens and the names the figure carries)
+  assert.equal(legendOf({ view: 'sinusoid', lens: 'flow', key: keyModel('flow', 'light'), names: [] }).title, 'Hepatic sinusoid, flow volume');
+});
+
+test('the caption\'s room grows with its words and its key line, never under the old one-line room', () => {
+  assert.equal(captionMm({ chars: 10, row: false }, 110), KEY_MM);
+  const long = captionMm({ chars: 170, row: true }, 110), short = captionMm({ chars: 90, row: false }, 110);
+  assert.ok(long > short && long > KEY_MM, `${long} mm over ${short} mm`);
+  assert.ok(captionMm({ chars: 170, row: false }, 60) > captionMm({ chars: 170, row: false }, 110), 'a narrower figure sets the same words in more lines');
+});
+
+test('a name set in two sizes (words, then a larger value and unit) is set in one, each part where the one before it now ends, the value marked', () => {
+  const box = { x: 100, y: 50, w: 190, h: 26, f: 12 };
+  const texts = [{ x: 100, y: 62, size: 13.6 }, { x: 142, y: 62, size: 13.6 }, { x: 180, y: 59.5, size: 20.8 }, { x: 225, y: 62.5, size: 12 }];
+  const e = evenName(box, texts)!;
+  assert.equal(e.size, 13.6, 'the size of the words');
+  assert.equal(e.val, 180, 'the value begins at the old start of the larger text');
+  assert.ok(e.box.h < box.h && e.box.f === 13.6, `its box is one line of the words' size: ${e.box.h} high, was ${box.h}`);
+  const xs = [100, 142, 180, 225].map((x) => e.at.get(x)!);
+  for (let i = 1; i < xs.length; i++) assert.ok(xs[i]! > xs[i - 1]!, 'in the same order, none on another');
+  assert.equal(e.at.get(100), 100, 'from the name\'s own left');
+  assert.equal(evenName({ x: 0, y: 0, w: 50, h: 17, f: 12 }, [{ x: 0, y: 8, size: 12 }, { x: 20, y: 8, size: 12 }]), null, 'a name at one size is left as it is');
+  assert.equal(evenName({ x: 0, y: 0, w: 50, h: 40, f: 12 }, [{ x: 0, y: 8, size: 12 }, { x: 0, y: 30, size: 22 }]), null, 'a name on two lines is left as it is');
+  // (stackOf finds the value by its mark when every size is the same)
+  const st = stackOf(e.box, [{ x: 0, y: 0, size: 13.6 }, { x: 40, y: 0, size: 13.6, val: true }, { x: 70, y: 0, size: 13.6, val: true }]);
+  assert.ok(st && st.w2 > 0, 'two lines from the mark');
+});
+
+test('a figure\'s names print at one size: a name is moved off the ink and the others before any is made smaller', () => {
+  const stage = { w: 818, h: 792 }, unit = 0.14, ink = { w: 160, h: 155, grid: new Uint8Array(160 * 155) };
+  const names = [0, 1, 2, 3].map((i) => ({ box: { x: 300 + i * 20, y: 300 + i * 6, w: 150, h: 17, f: 13.6 } }));
+  const laid = placeNames(names, stage, unit, { ink });
+  assert.equal(new Set(laid.map((x) => x.k)).size, 1, 'one size for every name');
+  assert.ok(laid.every((x) => x.k > 1.3), 'about 8 pt (13.6 units at 0.14 mm a unit is 5.4 pt: grown by 1.48)');
 });
 
 test('the figure frame is told apart by its name, and its storage writes are dropped while its reads work', () => {
@@ -205,7 +262,7 @@ test('the figure frame is told apart by its name, and its storage writes are dro
 });
 
 test('the snapshot walk takes a slide\'s other camera view at its own beat, a card in front counted; the end at the slide\'s last picture', async () => {
-  const { itemFor } = await import('../src/ui/deck/figures/snap-walk.ts');
+  const { itemFor } = await import('../src/ui/deck/figures/item-of.ts');
   const items = [{ slideId: 's', stop: 4, beat: 3, step: null, stepsOf: 0, id: 'end' }, { slideId: 'z', stop: 5, beat: 0, step: null, stepsOf: 0, id: 'z' }];
   const target = (stop: number, beat: number): string => `s${stop}b${beat}`;
   assert.equal(itemFor(items, { slide: 's', at: { k: 'end' } }, 0, target)!.id, 'end');

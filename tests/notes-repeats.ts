@@ -74,7 +74,7 @@ export function blockPieces(block: string): Piece[] {
   const key = /<div class="line-say">([\s\S]*?)<\/div>/.exec(block)?.[1];
   if (key) for (const p of piecesOf(text(key))) out.push({ where: 'key', text: p });
   const screen = /<div class="screen">([\s\S]*?)<\/div>/.exec(block)?.[1];
-  if (screen) for (const m of screen.matchAll(/<p( class="rd")?[^>]*>([\s\S]*?)<\/p>/g)) {
+  if (screen) for (const m of screen.matchAll(/<p( class="rd[^"]*")?[^>]*>([\s\S]*?)<\/p>/g)) {
     if (m[1]) for (const r of text(m[2]!).split(' · ')) out.push({ where: 'readings', text: r.trim() });
     else for (const p of piecesOf(text(m[2]!))) out.push({ where: 'screen', text: p });
   }

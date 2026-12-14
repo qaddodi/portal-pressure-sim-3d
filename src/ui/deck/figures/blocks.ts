@@ -8,6 +8,7 @@ import type { Deck, Slide, SlideScene } from '../../../decks/schema.ts';
 import { blocksOf } from '../notes-model.ts';
 import { copiedOf } from '../../../decks/hp/copied-of.ts';
 import { procPlanOf } from '../procs-plan.ts';
+import { withStates } from './states.ts';
 
 /** The paper box a figure is drawn in, CSS px (recs.md section 4, choice 4): neither a phone's nor a Mac's framing but the same for every reader. Both short sides are under 390 px, so the
  *  names take the phone's sizes (scene/labels/type.ts fluid) and print at about 8 to 9 pt at a column's width. `tall` is for a subject taller than it is wide (the whole body). */
@@ -39,6 +40,9 @@ export interface FigureAsk {
   at: Moment;
   /** a few plain words for a panel of a group (the view's name: "Portal tract"), or null where the view has none of its own */
   label: string | null;
+  /** the figure is one of a slide's compare buttons' (states.ts): the button's place in the slide's row, its words, and whether it is the slide's own state (drawn as the slide ends; any
+   *  other is pressed first) */
+  button?: { k: number; of: number; label: string; own: boolean };
 }
 
 /** The lobule's and the sinusoid's own camera views, named as a textbook names the places (a panel of the lobule dive carries it). */
@@ -153,5 +157,6 @@ export function figureAsks(d: Pick<Deck, 'id' | 'slides'>): FigureAsk[] {
     out.push({ of: first.id, plans: mine, end });
     for (const p of mine) shown.push({ pic: p.at.k === 'end' ? end : pictureOf(last, p.at.n, patients[i]!, false), of: first.id });
   }
-  return out.flatMap((o) => o.plans.map((p, k): FigureAsk => ({ block: figKey(o.of, k + 1), of: o.of, slide: p.slide, lens: p.lens, at: p.at, label: o.plans.length > 1 ? p.label : null })));
+  const flat = out.flatMap((o) => o.plans.map((p, k): FigureAsk => ({ block: figKey(o.of, k + 1), of: o.of, slide: p.slide, lens: p.lens, at: p.at, label: o.plans.length > 1 ? p.label : null })));
+  return withStates(d, flat);
 }

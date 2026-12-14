@@ -178,6 +178,8 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   const real = (ms: number): number => ms * SPEED;
   const kit = { cardUp: () => true };
   const still = async (): Promise<string> => (await k.stillPage(real, false, false, kit)).moving;
+  // (a compare button's figure is the snapshot method's (snap-walk.ts presses the button); this walk prints the slide's own state only)
+  if (a.button && !a.button.own) return null;
   const at = stopOf(a.slide);
   if (at < 0 || !live()) return null;
   const store = useUi.getState, stops = store().stops.length;
