@@ -1011,7 +1011,6 @@
   ],
   "src/ui/deck/handout.ts": [
    "teaching | .pic width | 100%",
-   "teaching | width min | 100%",
    "teaching | .colophon flex-basis | 100%",
    "teaching | html -webkit-text-size-adjust | 100%",
    "teaching | block width | 100%"
