@@ -433,6 +433,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** A paragraph of background breaks between sentences, as a journal column breaks it: the longest run of its sentences that fits stays (put), the rest is returned, or null when no head fits.
    *  A unit taller than a whole column on its own (`alone`), or a block's top that runs over a column which holds something, breaks between its parts instead: its title and key line here, its
    *  picture heading the next column. A question never breaks from its answer, nor a chart or a figure from its caption. */
+  /** A block top's heading parts: its small line, its title and its key line. */
+  const headish = (k: HTMLElement): boolean => k.tagName.toLowerCase() === 'h2' || k.matches('p.kick') || k.matches('div.line-say');
   const split = (u: Unit, alone = false): Unit | null => {
     const top = !alone && u.el.matches('div.top');
     // (nor the running order or the objectives from their label)
@@ -447,7 +449,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       };
       // (the head keeps at least the title, so a title never stands alone at a column's foot)
       const least = Math.max(1, kids.findIndex((k) => k.tagName.toLowerCase() === 'h2') + (top ? 2 : 1));
+      // (nor a title, its small line or its key line at a column's foot without what they head: the head reaches past the key line to the figure, readings or chart, or it does not break
+      // here (Day 2, 14 Dec: the title in one column, the key line alone in the next, the figure overleaf))
+      const say1 = kids.findIndex((k) => k.matches('div.line-say'));
+      const bare = (k: number): boolean => {
+        const hs = kids.slice(0, k);
+        return hs.some(headish) && (hs.every(headish) || (say1 >= 0 && k <= say1 && hs.some((x) => x.tagName.toLowerCase() === 'h2')));
+      };
       for (let k = kids.length - 1; k >= least; k--) {
+        if (bare(k)) continue;
         const head = part(0, k, u.el.classList.contains('cont'));
         put(head);
         if (!over()) return part(k, kids.length, true);
@@ -690,6 +700,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     }
     const { plate, rest, g } = laid;
     plate.classList.toggle('open', rest.length > 0);
+    // (a group with no words beside it stands in the middle of the measure, not at one side of blank paper: critic round 5, Budd-Chiari Fig. 1)
+    const centred = s.group && !(wordsDeep(plate) > 0);
+    plate.classList.toggle('at-c', centred);
+    if (centred) plate.style.setProperty('--fx', `${Math.max(0, (page.w - g.figW) / 2).toFixed(2)}mm`);
     laidPlates++;
     shrunk += Math.max(0, 1 - g.figH / Math.max(1, full));
     col = region.firstElementChild as HTMLElement;
@@ -792,7 +806,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const lastCol = colsIn(lastRegion).filter((c) => c.children.length).at(-1);
     const frag = lastCol?.lastElementChild as HTMLElement | null | undefined;
     const tail = frag ? frag.lastElementChild as HTMLElement | null : null;
-    return !!tail && tail.matches('div.top') && kidsOf(tail).some((k) => k.tagName.toLowerCase() === 'h2') && !kidsOf(tail).some((k) => k.matches('figure.fig') || k.matches('figure.pic'));
+    // (a title without its figure, or a piece of heading alone: the small line, the title or the key line with nothing they head, Day 2, 14 Dec)
+    return !!tail && tail.matches('div.top') && (kidsOf(tail).some((k) => k.tagName.toLowerCase() === 'h2') && !kidsOf(tail).some((k) => k.matches('figure.fig') || k.matches('figure.pic'))
+      || kidsOf(tail).every(headish));
   };
 
   /** Lays one sheet from `q` (the units still to place, in order) with version `t`: what is left for the next sheet, and the marks the sheet is judged by. */

@@ -33,6 +33,7 @@ import type { CathState, ReadingKey } from '../../decks/schema.ts';
 import type { ProcCards } from './store.ts';
 import { HandWatch, isCut, type HandView } from './hand-watch.ts';
 import { coveredLook } from '../../boot/ready.ts';
+import { notesNames } from './notes-names.ts';
 import { CathShow, calloutsFor, calloutNeeds, shapeOf, BLOCKED_SAYS, type CathFrame, type CathText, type CalloutKind } from './cath-show.ts';
 import { clock } from '../../clock/frame.ts';
 
@@ -334,7 +335,7 @@ export class LabelController {
     const list: Meta[] = [];
     // Under the HVPG catheter the figure's names are hidden: "the HVPG catheter's readings stand alone, so it hides them" (stage.js setCatheter, `cath-on`; a
     // treatment keeps them). They fade out as the catheter comes in and back as it goes.
-    if (st.cath || st.quiet) return list;
+    if ((st.cath || st.quiet) && !notesNames.on) return list;
     if (st.panel) return list;
     const d = this.deps;
     const picked = st.picked ? STATIONS.find((s) => s.vessel === st.picked)?.id ?? null : null;

@@ -7,7 +7,7 @@ import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import type { Deck, Slide } from '../src/decks/schema.ts';
 import { figureAsks, patientStates, figKey, FIG_MAX, showsFigure, boxFor, BOX, NO_PATIENT_TOOLS } from '../src/ui/deck/figures/blocks.ts';
 import { figureSvg, figureWords, fontParts, nameGroups } from '../src/ui/deck/figures/svg.ts';
-import { GROW_MAX, NAME_PT, evenName, growNames, growTransform, parseName, placeFit, placeNames, stackOf } from '../src/ui/deck/figures/grow.ts';
+import { GROW_MAX, NAME_PT, PLATE_AIR, evenName, growNames, growTransform, parseName, placeFit, placeNames, stackOf } from '../src/ui/deck/figures/grow.ts';
 import { legendOf, namesOf } from '../src/ui/deck/figures/legend.ts';
 import { keyModel } from '../src/scene/labels/key.ts';
 import { KEY_MM, captionMm } from '../src/ui/deck/notes-wrap.ts';
@@ -291,6 +291,13 @@ test('a crowded figure sets all its names one step smaller until they stand clea
   assert.ok((full[0]!.cost ?? 0) > 0, 'at 8 pt the name has no clear ground');
   assert.ok(fit.scale < 1, 'the figure steps its names down');
   assert.ok(fit.scale >= 0.78, 'never below 6 pt');
+});
+
+test('a name on a plate stands off the frame\'s edge, not flush against it', () => {
+  const pic = { w: 800, h: 800 }, names = [{ box: { x: 3, y: 400, w: 90, h: 17, f: 13.6 } }];
+  const flush = placeNames(names, pic, 100 / pic.w, { inset: 0 })[0]!, aired = placeNames(names, pic, 100 / pic.w, { inset: PLATE_AIR * pic.w })[0]!;
+  assert.ok(aired.dx + names[0]!.box.x - (names[0]!.box.w * (aired.k - 1)) / 2 >= PLATE_AIR * pic.w - 1e-6, 'the name stands inside the air');
+  assert.ok(flush.dx + names[0]!.box.x - (names[0]!.box.w * (flush.k - 1)) / 2 < PLATE_AIR * pic.w, 'with no air it stands at the edge');
 });
 
 test('a close view of the hepatic veins and the heart is not called the portal veins in the abdomen', () => {

@@ -17,6 +17,7 @@ import { parseLine, type Piece } from '../text/line.ts';
 import { reading, lineText } from './line-text.ts';
 import { outlineOf, OBJECTIVES_HEAD } from '../../decks/outline.ts';
 import { sameQuestion } from './same-question.ts';
+import { freshReadout } from './notes-end.ts';
 import { CHECK_TITLE } from '../../decks/check.ts';
 import { caseOf } from '../../decks/schema.ts';
 import { slideFps, type Fp } from '../talk/slide-states.ts';
@@ -271,6 +272,8 @@ ${paper('.full.paged')}
 /* a plate set at the right of the page (every other plate, notes-pages.ts: the figures alternate sides as a magazine's do): the figure at the right, its floats at the right,
    the words down its left */
 .full.paged .plate.at-r .fig { left: auto; right: 0; } .full.paged .plate.at-r .plate-text > .pic { margin-left: 0; }
+/* a group of panels with no words beside it, in the middle of the measure */
+.full.paged .plate.at-c .fig { left: var(--fx); right: auto; }
 .full.paged .plate-sp.r { float: right; clear: right; }
 /* the key line across under the title, never round the figure (notes critique 13 Dec, rec 2) */
 .full.paged .plate-head .line-say { margin: 3mm 0 0; }
@@ -453,10 +456,17 @@ const readingsIn = (line: string | undefined): string[] =>
 
 /** "On screen": the rest of what the room sees on the slide's cards, in their order (the case card, then each card's line but the first, which is the block's key line: keyHTML),
  *  with the readings of the moment that no line already prints. Each line prints once on the page (owner, 1 Dec 2026: "NO repetitions. At all.") */
-function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | null = null, others = '', labels: readonly string[] = []): string {
+function screenHTML(
+  parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | null = null, others = '', labels: readonly string[] = [],
+  asks: readonly [string, string][] = [], held: { last: string } | null = null,
+): string {
   const rows: string[] = [];
   const c = caseOf(parts[0]!);
-  if (c) rows.push(`<p class="case">${esc(plainText(c.text, fps[0] ?? null, fpAt))}${parts[0]!.caseQ ? ` ${esc(plainText(parts[0]!.caseQ, fps[0] ?? null, fpAt))}` : ''}</p>`);
+  // (a question the notes answer, here under the slide or in the review at the end, is not printed as a lone line first: it was printed twice, and once without its answer)
+  const asked = (t: string): boolean => asks.some(([q]) => sameQuestion(q, plainText(t, fps[0] ?? null, fpAt)));
+  // (a question slide's prompt, when the block asks its own question with the answer, is that question in other words: the notes ask it once)
+  const shown = [c && !asked(c.text) && !(c.kicker !== 'Case' && asks.length) ? c.text : '', parts[0]!.caseQ && !asked(parts[0]!.caseQ) ? parts[0]!.caseQ : ''].filter(Boolean);
+  if (shown.length) rows.push(`<p class="case">${shown.map((t) => esc(plainText(t, fps[0] ?? null, fpAt))).join(' ')}</p>`);
   // (a slide cut into cards can carry the same line on each: it prints once)
   parts.forEach((s, i) => {
     if (s.line && i > 0 && !parts.slice(0, i).some((p) => p.line === s.line)) rows.push(`<p>${lineHTML(s.line, fps[i] ?? null, fpAt)}</p>`);
@@ -469,7 +479,9 @@ function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | n
   // (the readings the page already prints, in its words or on its chart with the unit, are not said again)
   const printed = `${(key + rows.join('')).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')} ${others}`;
   const t = readoutsHTML(readoutsOf(last, fps[parts.length - 1] ?? null, before, (id) => fpAt(id), said, printed, labels));
-  if (t) rows.push(t);
+  // (the same readings as the block before printed, the model not having moved between two slides: they print once, with the first)
+  const strip = held ? freshReadout(held, t) : t;
+  if (strip) rows.push(strip);
   // (the test cards' laboratory readings, ruled as a textbook's lab table: notes-labs.ts)
   const labs = labsHTML(last, fps[parts.length - 1] ?? null, said, (key + rows.join('')).replace(/<[^>]+>/g, '').replace(/\s/g, ' '));
   if (labs) rows.push(labs);
@@ -694,21 +706,27 @@ interface BlockMarks {
   again?: boolean;
   /** the block's figure is one the notes printed before, the same view with the same names and numbers (a talk that stays on one patient for several slides): printed once */
   same?: boolean;
+  /** the readings the block before printed, shared by every block: a block whose readings read the same does not print them again */
+  held?: { last: string };
 }
 
 /** One slide of the notes (docs/approved/notes-pdf-layout.md): the small line (its part of the talk), the title with the slide's number in it, the slide's key line, what is on the
  *  slide and its chart, held together as the block's top; then the background, the question with its answer and the sources, which may flow on into the next column. Nothing that
  *  is the speaker's: no minute, no Do line, no label telling the speaker what to say. */
-function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>, o: BlockMarks = {}): string {
+function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: ReadonlyMap<string, readonly string[]>,
+  figures?: ReadonlyMap<string, string>, o: BlockMarks = {}, lines?: ReadonlyMap<string, string>): string {
   const fpsOf = b.parts.map((_, i) => fps[b.at + i] ?? null), kick = o.kick ?? '';
-  const pics = picturesHTML(b.parts, charts, o.chart), key = keyHTML(b.parts, fpsOf, fpAt), bg = b.background.map(forLearner).filter(Boolean);
+  // (a Doppler that records no flow prints no box: its sentence stands with the slide's words, notes-charts.ts noFlowLines)
+  const said = b.parts.map((p) => lines?.get(p.id) ?? '').filter(Boolean);
+  const pics = picturesHTML(b.parts, charts, o.chart), key = keyHTML(b.parts, fpsOf, fpAt), bg = [...b.background.map(forLearner).filter(Boolean), ...said];
+  const shownLabels = [...labelsOf(pics.html), ...(o.same ? [] : labelsOf(figureSvgOf(b, figures) ?? ''))];
   const srcs = withCites(b.sources, pics.html);
   return `<section class="slide">
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
 ${key ? `<div class="line-say"><p>${key}</p></div>` : ''}
 ${o.same ? '' : figureHTML(b, figures, o.fig, o.again)}
-${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, [...labelsOf(pics.html), ...(o.same ? [] : labelsOf(figureSvgOf(b, figures) ?? ''))])}
+${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, shownLabels, b.asks, o.held ?? null)}
 ${pics.many ? '' : pics.html}
 </div>
 ${pics.many ? pics.html : ''}
@@ -726,7 +744,7 @@ const outlineItem = (name: string, i: number, at: number | null): string => `<li
 /** The notes for a deck as one standalone HTML page: the full notes (the run sheet is gone; Print prints the page);
  *  fps: the numbers at each slide (what the model reads there); app: the app's own address, for its fonts (none without it); charts: each slide's own chart pictures, by slide id
  *  (notes-charts.ts deckCharts); figures: each figure block's picture as SVG, by its first slide id (deck/figures, drawn on this device when Print notes was pressed). */
-export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>): string {
+export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>, lines?: ReadonlyMap<string, string>): string {
   // (a figure that says nothing to its text stays off the paper: figures/fit.ts)
   figures = withoutBlankFigures(talk, figures);
   // (the notes read as a textbook: the talk's words that point at the app print in their textbook form, decks/say/textbook.ts; the slides and the Presenter view keep their own)
@@ -766,7 +784,7 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
   let figN = 0;
   const leadAt = blocks.findIndex((b) => b.background.map(forLearner).some(Boolean));
   // (the kicker only where the part changes; a figure's view (the view, its camera, lobule framing and lens) said once as a hero)
-  const views = new Set<string>();
+  const views = new Set<string>(), held = { last: '' };
   let prevKick = '';
   const marks: BlockMarks[] = blocks.map((b, i) => {
     const svg = figureSvgOf(b, figures), sc = b.parts.at(-1)!.scene;
@@ -780,7 +798,7 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
     const fig = svg && !same ? ++figN : 0;
     const kick = b.kicker && b.kicker !== prevKick ? b.kicker : '';
     prevKick = b.kicker || prevKick;
-    return { fig, chart: picturesHTML(b.parts, charts).named ? ++figN : 0, lead: i === leadAt, kick, again, same };
+    return { fig, chart: picturesHTML(b.parts, charts).named ? ++figN : 0, lead: i === leadAt, kick, again, same, held };
   });
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(d.title)} · ${LEARNER.name.toLowerCase()}</title><style>${fontFaces(fonts)}${CSS}</style></head><body><main>
@@ -793,7 +811,7 @@ ${outline.length ? `<nav class="rail"><p class="lbl">${LEARNER.toc}</p><ol>${out
 ${d.objectives.length ? `<div class="plan aims"><section><p class="lbl">${esc(OBJECTIVES_HEAD)}</p><ol>\
 ${d.objectives.map((o, i) => `<li data-n="${i + 1}">${esc(plain(o))}</li>`).join('')}</ol></section></div>` : ''}
 </header>
-${blocks.map((b, i) => blockHTML(d, b, fps, fpAt, charts, figures, marks[i])).join('\n')}
+${blocks.map((b, i) => blockHTML(d, b, fps, fpAt, charts, figures, marks[i], lines)).join('\n')}
 ${later.length ? `<section class="check later"><p class="lbl">${LEARNER.laterKick}</p><h2>${LEARNER.later}</h2><ol>${
   later.map(([b, x], i) => `<li data-n="${i + 1}"><p class="from">Section ${numText(b)}</p>${askHTML(x)}</li>`).join('')}</ol></section>` : ''}
 ${d.checks.length ? `<section class="check"><p class="lbl">${LEARNER.check}</p><h2>${esc(CHECK_TITLE)}</h2><ol>${
@@ -856,8 +874,9 @@ export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window |
   const fps = await slideFps(d).catch((): null => null);
   if (!fps || d.slides.some((_, i) => !fps[i])) { shut(w); throw new NotesError('numbers'); }
   // (each slide's own chart, from its card's own build; a talk whose charts can't be drawn prints its words alone)
-  const charts = await import('./notes-charts.ts').then((m) => m.deckCharts(d!)).catch(() => undefined);
-  const html = handoutHTML(d, fps, new URL('./', location.href).href, charts, figures);
+  const nc = await import('./notes-charts.ts').catch(() => null);
+  const charts = nc ? await nc.deckCharts(d).catch(() => undefined) : undefined;
+  const html = handoutHTML(d, fps, new URL('./', location.href).href, charts, figures, charts ? nc?.noFlowLines(d.id) : undefined);
   if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); wirePage(w, back); }
   else download(`${slug(d.title)}-lecture-notes.html`, await laidOut(html), 'text/html');
 }

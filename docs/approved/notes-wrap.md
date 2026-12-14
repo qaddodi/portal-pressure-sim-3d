@@ -3,7 +3,7 @@
 Reference: `notes-wrap-A.png` (this folder), page 2 of direction A, Wrap, of his mock. In project files: `/mnt/project-files/notes-design-13dec/` (`notes-design-mocks.pdf`, `pages/A-wrap-*.png`,
 `compare-page2-capillary-beds.png` with today's page beside it, `scripts/mk.py` for the contour method). The mock was made from crops of the figure on the capillary-bed and lobule blocks of The portal circulation.
 
-Code: `src/ui/deck/figures/wrap.ts` (the figure's alpha and its outline), `figures/svg.ts` (the mask on the picture), `figures/in-app.ts` (the pixel read, once a figure), `src/ui/deck/notes-wrap.ts` (the story and its
+Code: `src/ui/deck/figures/wrap.ts` (the figure's alpha and its outline), `figures/svg.ts` (the picture; a mask only where an old figure carries one, the cut is baked into the pixels since 14 Dec), `figures/in-app.ts` (the pixel read, once a figure), `src/ui/deck/notes-wrap.ts` (the story and its
 plate: geometry, markup, the fill beside the figure), `notes-pages.ts` (regions of columns, balancing, the plate's size), `handout.ts` (the rules). Tests: `tests/notes-wrap.test.ts` (with the stand-in document `tests/notes-wrap-dom.ts`).
 
 ## His words

@@ -188,7 +188,7 @@ export function figureCalls(plan: FigurePlan, r: Reads = {}): FigureCalls {
 
   if (plan.ripple) notDrawn.push('ripple (2D draws no halo: stage-glow.js, 13 Nov 2026)');
   // (the lobule's stations whose pressure the slide's callout asks to stand beside their names: only a slide that says so)
-  const reads = plan.callout?.reads ?? [];
+  const reads = plan.callout?.reads ?? plan.reads;
   const lit = (plan.callout?.lit ?? []).filter((k) => reads.includes(k));
   const readsTone = reads.length && plan.callout?.kind === 'wedge' ? 'wedge' : null;
   return { named, pins, normalSpleen: plan.normalOutline.includes('spleen'), marked, res: plan.res, caudate: plan.caudate, caudateVeins: plan.caudateVeins, focus: focusOfStations(plan.labels), cards, calipers, spans,
