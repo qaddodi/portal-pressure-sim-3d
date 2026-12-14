@@ -74,7 +74,6 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   ['In the model the kidney does retain sodium: its urine sodium', 'The kidney retains sodium: urine sodium'],
   ['In the model, eight units of red cells', 'Eight units of red cells'],
   ['; the model compresses it to show its direction', ''],
-  ["; the numbers in the graph are the model's, not the guideline's", ''],
   // Meso-Rex bypass
   ['The model is adult-sized: read its numbers as', 'The numbers are adult values: read them as'],
   ['In the model the cavernoma', 'The cavernoma'],

@@ -48,7 +48,8 @@ test('a talk prints a figure only on blocks the room sees one on, and each is ne
       const isEnd = (m: typeof mine[number]['at']): boolean => m.k === 'end' || (m.k === 'rest' && m.rest === 'end') || (m.k === 'step' && m.n === m.of - 1);
       const last = mine.at(-1)!.at;
       assert.ok(along ? last.k === 'slider' : isEnd(last), `${d.id}/${of}: the end prints last`);
-      assert.equal(mine.filter((a) => isEnd(a.at)).length, along ? 0 : 1, `${d.id}/${of}: the end once`);
+      // (a procedure slide that is also a compare row: the last step is the slide's own end, and each other button is pressed at the end)
+      assert.equal(mine.filter((a) => isEnd(a.at)).length, along ? 0 : 1 + (steps ? mine.filter((a) => a.button).length : 0), `${d.id}/${of}: the end once`);
       // (a slide cut into cards plays its procedure on one of them, which the steps are drawn at)
       if (!steps) assert.equal(mine.at(-1)!.slide, bs.find((x) => x.parts[0]!.id === of)!.parts.at(-1)!.id, `${d.id}/${of}: the end is the block's last card`);
     }
@@ -294,6 +295,16 @@ test('a crowded figure sets all its names one step smaller until they stand clea
   assert.ok((full[0]!.cost ?? 0) > 0, 'at 8 pt the name has no clear ground');
   assert.ok(fit.scale < 1, 'the figure steps its names down');
   assert.ok(fit.scale >= 0.78, 'never below 6 pt');
+});
+
+test('a name no ground near it holds goes to clear ground anywhere when the figure has no column for it (a panel of a group)', () => {
+  const pic = { w: 800, h: 800 }, grid = new Uint8Array(100 * 100).fill(1);
+  for (let y = 0; y < 100; y++) for (let x = 60; x < 100; x++) grid[y * 100 + x] = 0;
+  const ink = { w: 100, h: 100, grid }, names = [{ box: { x: 100, y: 400, w: 90, h: 17, f: 13.6 } }];
+  const near = placeNames(names, pic, 100 / pic.w, { ink })[0]!, far = placeNames(names, pic, 100 / pic.w, { ink, anywhere: true })[0]!;
+  assert.ok((near.cost ?? 0) > 0, 'near the name there is only ink');
+  assert.equal(far.cost, 0, 'anywhere finds the clear strip');
+  assert.ok(far.from, 'and the name keeps a leader back to where it stood');
 });
 
 test('a name on a plate stands off the frame\'s edge, not flush against it', () => {

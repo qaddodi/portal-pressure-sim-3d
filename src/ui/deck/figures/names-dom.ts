@@ -2,7 +2,7 @@
 // before the notes are laid out (the column widens the figure, and the words wrap its new outline); then, once each figure's printed width is known, every name grown toward 8 pt, slid off
 // the vessel strokes and kept out of the faded edge, its leader redrawn to where it now stands. The numbers are all grow.ts (pure, tested in node); this file only reads and writes the SVG.
 import { GROW_MAX, PLATE_AIR, PRINT_GUESSES_MM, aboutTransform, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
-  type Link, type NameBox, type NameIn, type NameText, type Pt, type Stack } from './grow.ts';
+  type Ink, type Link, type NameBox, type NameIn, type NameText, type Pt, type Stack } from './grow.ts';
 import { FEATHER, GRID_W, SEAM, parseInkAttr, parseWrapAttr, wrapAttr } from './wrap.ts';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -177,28 +177,37 @@ export function dropRepeats(svgs: readonly Element[]): void {
   const first = svgs[0];
   if (!first || svgs.length < 2) return;
   const seen = new Set(nameEls(first).map(wordsOnly).filter((w): w is string => !!w));
-  for (const svg of svgs.slice(1)) {
-    const gs = nameEls(svg), vb = viewBoxOf(svg);
-    const repeats = gs.filter((g) => { const w = wordsOnly(g); return !!w && seen.has(w); });
-    if (!repeats.length || !vb) continue;
-    const boxes = gs.map((g) => parseName(g.getAttribute('data-name')));
-    if (boxes.some((b) => !b)) continue;
+  for (const svg of svgs.slice(1)) dropNames(svg, (g) => { const w = wordsOnly(g); return !!w && seen.has(w); });
+}
+
+/** A name that reads no rise ("Right atrium 0.0 mmHg above healthy"): clutter on a figure where the part is normal (critic, 14 Dec 2026). Only a rise over healthy: an absolute 0.0 is kept. */
+export function zeroRise(g: Element): boolean {
+  const said = kids(g).filter((t) => tag(t) === 'text').map((t) => (t.textContent ?? '').trim()).join(' ');
+  return /(^|\s)[-\u2212]?0\.0(\s|$)/.test(said) && /(above|vs\.?)\s+healthy/.test(said);
+}
+
+/** Leaves the names `gone` says off a figure, each with its dot and its leader. */
+function dropNames(svg: Element, gone: (g: Element) => boolean): void {
+  const gs = nameEls(svg), vb = viewBoxOf(svg), repeats = gs.filter(gone);
+  if (!repeats.length || !vb) return;
+  const boxes = gs.map((g) => parseName(g.getAttribute('data-name')));
+  const out = new Set<Element>(repeats);
+  if (!boxes.some((b) => !b)) {
     const { dots, leads } = marksOf(svg);
     const links = linkLeaders(boxes as NameBox[], dots, leads.map((l) => l.ends), vb.w);
-    const gone = new Set<Element>(repeats);
     for (const g of repeats) {
       const link = links.find((l) => l.name === gs.indexOf(g));
       if (!link) continue;
-      gone.add(leads[link.lead]!.el);
+      out.add(leads[link.lead]!.el);
       // (the dot at the vessel's end of that leader: the small rounded box the app drew on it)
       for (const e of kids(svg)) {
         if (tag(e) !== 'rect') continue;
         const w = num(e, 'width'), h = num(e, 'height');
-        if (Math.abs(w - h) < 0.3 && w >= 4 && w <= 8 && Math.hypot(num(e, 'x') + w / 2 - link.dot.x, num(e, 'y') + h / 2 - link.dot.y) < 0.5) gone.add(e);
+        if (Math.abs(w - h) < 0.3 && w >= 4 && w <= 8 && Math.hypot(num(e, 'x') + w / 2 - link.dot.x, num(e, 'y') + h / 2 - link.dot.y) < 0.5) out.add(e);
       }
     }
-    svg.replaceChildren(...kids(svg).filter((e) => !gone.has(e)));
   }
+  svg.replaceChildren(...kids(svg).filter((e) => !out.has(e)));
 }
 
 /** Every figure under `root` (each `.fig-pic`'s svg) through evenNames, then columnNames. */
@@ -209,7 +218,7 @@ export function columnAll(root: Element): void {
     if (!hasCls(k, 'fig-pic')) { columnAll(k); continue; }
     const svg = kids(k)[0];
     // (a panel of a figure group keeps its shape: the group is laid out as one picture, figures/group.ts)
-    if (svg && tag(svg) === 'svg') { evenNames(svg); if (!hasCls(k, 'gp')) columnNames(svg); }
+    if (svg && tag(svg) === 'svg') { dropNames(svg, zeroRise); evenNames(svg); if (!hasCls(k, 'gp')) columnNames(svg); }
   }
 }
 
@@ -221,7 +230,7 @@ export function columnAll(root: Element): void {
 export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number): void {
   const vb = viewBoxOf(svg), groups = nameEls(svg);
   if (!vb || !(figMm > 0) || !groups.length) return;
-  const unit = figMm / vb.w, pic = picOf(svg, vb);
+  const unit = figMm / vb.w, pic = picOf(svg, vb), panel = !!svg.parentElement && hasCls(svg.parentElement, 'gp'), plate = svg.getAttribute('data-plate') != null;
   const mm = (y: number): number => (y - vb.y) * unit, toX = (x: number): number => x / unit + vb.x;
   for (const g of groups) {
     const col = /^[lr] (-?[\d.]+) (-?[\d.]+)$/.exec(g.getAttribute('data-col') ?? ''), b = parseName(g.getAttribute('data-name'));
@@ -239,7 +248,10 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
   const { laid } = placeFit(names, pic, unit, {
     ...(rightMm ? { right: (y0: number, y1: number) => toX(rightMm(mm(y0), mm(y1))) } : {}),
     ...(leftMm ? { left: (y0: number, y1: number) => toX(leftMm(mm(y0), mm(y1))) } : {}),
-    ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : svg.getAttribute('data-plate') != null ? PLATE_AIR * pic.w : 0,
+    ink: panel ? withLetter(parseInkAttr(svg.getAttribute('data-ink')), pic, unit) : parseInkAttr(svg.getAttribute('data-ink')),
+    inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : svg.getAttribute('data-plate') != null ? PLATE_AIR * pic.w : 0,
+    // (a panel of a group or a plate has no column beside it: a name no ground nearby holds goes to clear ground anywhere in the panel, a leader back to where it stood)
+    ...(panel || plate ? { anywhere: true } : {}),
   });
   const swap = new Map<Element, Element>(), added: Element[] = [];
   laid.forEach((gr, i) => {
@@ -277,6 +289,16 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
   // (the leaders drawn here go over the picture and under every name)
   const im = kids(svg).find((e) => tag(e) === 'image');
   svg.replaceChildren(...kids(svg).flatMap((e) => (e === im ? [e, ...added] : [swap.get(e) ?? e])));
+}
+
+/** A panel's letter (handout.ts .gp-no: 1.6 mm in, 0.8 mm down, about 4 mm square) as ink, so no name stands under it. */
+const LETTER_MM = { w: 7, h: 6 };
+function withLetter(ink: Ink | null, pic: { w: number; h: number }, unit: number): Ink | null {
+  if (!ink) return ink;
+  const grid = Uint8Array.from(ink.grid), sx = ink.w / pic.w, sy = ink.h / pic.h;
+  const c1 = Math.min(ink.w, Math.ceil((LETTER_MM.w / unit) * sx)), r1 = Math.min(ink.h, Math.ceil((LETTER_MM.h / unit) * sy));
+  for (let r = 0; r < r1; r++) for (let c = 0; c < c1; c++) grid[r * ink.w + c] = 1;
+  return { w: ink.w, h: ink.h, grid };
 }
 
 /** A name's own ink: the colour of its first text that is painted (the halo texts are not). */

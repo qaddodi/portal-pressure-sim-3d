@@ -12,7 +12,7 @@ import '../charts.css';
  */
 export function TraceCard({ chain, bands = null, gap = null, style = null, cited = null, height }: { chain: readonly TalkPoint[] } & Omit<TraceSpec, 'pts'>) {
   const pts = chain.filter((p) => p.fp);
-  const label = style === 'milestones' ? 'HVPG over the talk so far' : 'Pressures over the talk so far';
+  const label = style === 'milestones' ? 'HVPG over the course' : 'Pressures over the course';
   const memo = `trace|${style ?? ''}`;
   const empty = (c: { w: number; type: { sm: number } }) => {
     const W = Math.max(160, c.w);

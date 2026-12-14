@@ -28,21 +28,27 @@ export const stepWords = (title: string, k: number): string => (title.trim().rep
 
 /** The asks of a talk with its procedures' steps put in: the block of a slide that plays a procedure is asked for as a group, one figure for each step in the order the room plays them,
  *  each captioned with the step's own title. The last step is the procedure done, which the slide's single figure was.
- *  A block that is already a group of another kind (a slider's values, a compare row's
- *  buttons, a time-lapse's two rests) keeps it. Every other ask stands as it was, in the talk's order. */
+ *  A compare row's own button gives its place to the steps and its other buttons stay; a block that is already a group of another kind
+ *  (a slider's values, a time-lapse's two rests) keeps it. Every other ask stands as it was, in the talk's order. */
 export function withSteps(d: Pick<Deck, 'id' | 'slides'>, asks: readonly FigureAsk[]): FigureAsk[] {
   const out: FigureAsk[] = [];
   for (const b of blocksOf(d)) {
     const id = b.parts[0]!.id, mine = asks.filter((a) => a.of === id);
-    const other = mine.some((a) => a.button || a.at.k === 'slider' || a.at.k === 'rest');
+    const along = mine.some((a) => a.at.k === 'slider' || a.at.k === 'rest');
     // (a slide cut into cards plays its procedure on one of them: the steps are that card's, whichever card ends the block)
-    const at = other ? undefined : [...b.parts].reverse().find((p) => showsFigure(p) && stepPlanOf(d, p.id));
+    const at = along ? undefined : [...b.parts].reverse().find((p) => showsFigure(p) && stepPlanOf(d, p.id));
     const plan = at ? stepPlanOf(d, at.id) : null;
-    if (!at || !plan) { out.push(...mine); continue; }
+    // (a slide that is also a compare row: its own button is the slide as the procedure leaves it,
+    //  so the steps take that button's place in the row and every other button stays)
+    const own = mine.find((a) => a.button?.own);
+    const buttons = mine.some((a) => a.button);
+    if (!at || !plan || (buttons && (!own || own.slide !== at.id))) { out.push(...mine); continue; }
     const lens = at.scene?.lens ?? null;
-    for (let k = 0; k < plan.steps; k++) {
-      out.push({ block: figKey(id, k + 1), of: id, slide: at.id, lens, at: { k: 'step', n: k, of: plan.steps }, label: stepWords(plan.titles[k] ?? '', k) });
-    }
+    const steps = Array.from({ length: plan.steps }, (_, k): FigureAsk => (
+      { block: '', of: id, slide: at.id, lens: own?.lens ?? lens, at: { k: 'step', n: k, of: plan.steps }, label: stepWords(plan.titles[k] ?? '', k) }));
+    const list = buttons ? mine.flatMap((a) => (a === own ? steps : [a])) : steps;
+    if (list.length > FIG_MAX) { out.push(...mine); continue; }
+    out.push(...list.map((a, k): FigureAsk => ({ ...a, block: figKey(id, k + 1) })));
   }
   return out;
 }
@@ -59,6 +65,11 @@ export const stepsKey = (slideId: string): string => `${slideId}#steps`;
 /** Whether a figure's SVG is a step's picture. */
 export const isStepFigure = (svg: string): boolean => /^<svg (?:[^>]*\s)?data-step=""/.test(svg.slice(0, 300));
 
+/** A monitor's picture without the ids its pieces carry (a step's picture has ids of its own), to tell whether two steps draw the same. */
+const plainMonitor = (svg: string): string => [...svg.matchAll(/\sid="([^"]+)"/g)].reduce(
+  (t, m) => t.split(`id="${m[1]}"`).join('id=""').split(`(#${m[1]})`).join('(#)').split(`"#${m[1]}"`).join('"#"'), svg);
+export const sameMonitor = (a: string, b: string): boolean => plainMonitor(a) === plainMonitor(b);
+
 /** The monitors the figure groups of a talk print under their panels, by the block's first slide id: a block whose panels are a procedure's steps (every panel drawn) and whose slide has a monitor
  *  drawn at each step. The slide's own single monitor is the last step's, so it is taken out of `charts` (it would print twice).
  *  A block that printed fewer panels than the procedure has steps keeps its
@@ -73,7 +84,8 @@ export function takeStepMonitors(
     if (ps.length < 2 || !isStepFigure(ps[0]!) || !slide) continue;
     const mons = drawn.get(stepsKey(slide.id))!;
     if (mons.length !== ps.length) continue;
-    out.set(id, [...mons]);
+    // (a monitor that reads as the step before's is not printed again: it stands once, under the first panel it applies to; the group keeps its panels' height)
+    out.set(id, mons.map((m, k) => (k > 0 && sameMonitor(m, mons[k - 1]!) ? '' : m)));
     charts.delete(slide.id);
   }
   return out;

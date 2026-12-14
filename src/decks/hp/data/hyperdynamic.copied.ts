@@ -358,12 +358,12 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "site": "sin",
-   "title": "Cardiac output rises and arterial pressure falls as the HVPG rises",
-   "line": "As the HVPG rises, the cardiac output rises and the arterial pressure falls. At {hvpg}, in decompensated cirrhosis, the cardiac output is {co} at a blood pressure of {map}.",
-   "notes": "Each point is the model's cirrhosis from mild to severe, settled for a year. Across the range the model's output roughly doubles and its heart rate climbs, while its MAP stays close to where it began: it dips in the middle of the range and comes back, so the fall in arterial pressure that patients show is small on this curve. AASLD 2024 describes this hyperdynamic state as systemic vasodilation with a higher cardiac output and sodium and water retention, once portal hypertension is clinically significant; the numbers on the chart are the model's, not the guideline's. The ring is this talk's decompensated patient; the curve is one model patient per point, so the ring need not lie on it. (AASLD 2024 Fig. 2.) Real patients vary far more.",
+   "title": "Cardiac output rises as the HVPG rises",
+   "line": "As the HVPG rises, the cardiac output rises and the arterial pressure changes little. At {hvpg}, in decompensated cirrhosis, the cardiac output is {co} at a blood pressure of {map}.",
+   "notes": "Each point is cirrhosis from mild to severe, settled for a year. Across the range the cardiac output roughly doubles and the heart rate climbs, while the MAP stays close to where it began: it dips in the middle of the range and comes back. AASLD 2024 describes this hyperdynamic state as systemic vasodilation with a higher cardiac output and sodium and water retention, once portal hypertension is clinically significant. The ring is the decompensated patient; each point of the curve is a separate patient, so the ring need not lie on it. (AASLD 2024 Fig. 2.) Real patients vary far more.",
    "ask": [
     "The HVPG climbs in a patient with cirrhosis. How do the cardiac output and the mean arterial pressure change?",
-    "The cardiac output rises and the MAP falls: the systemic vascular resistance falls by more than the output rises."
+    "The cardiac output rises, and the MAP changes little."
    ]
   },
   {

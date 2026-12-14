@@ -6,6 +6,8 @@ import type { CopiedSlide } from './hp/types.ts';
 
 /** One button of a compare group: what it switches, by the first field it has. `own` marks the slide's own state (pressed when the slide opens). */
 export interface CompareOpt {
+  /** the label the notes print under this button's figure when it is not the button's own (decks/note-labels.ts) */
+  note?: string;
   label: string; short?: string; own?: boolean; params?: Record<string, unknown>; preset?: string; slide?: string; lens?: string;
   /** the way the lobule is drawn this button shows (scene/lobule/geometry.ts): the outline crosses over and the camera centres it; the model is left alone */
   unit?: string;
@@ -84,7 +86,7 @@ function compareRow(s: CopiedSlide): SlideControls['compare'] {
   if (!Array.isArray(list) || !list.length) return undefined;
   const recs = list.filter(rec);
   const opts: CompareOpt[] = recs.map((o, k) => ({
-    label: String(o.label ?? ''), ...(typeof o.short === 'string' ? { short: o.short } : {}), ...(o.own ? { own: true } : {}),
+    label: String(o.label ?? ''), ...(typeof o.note === 'string' ? { note: o.note } : {}), ...(typeof o.short === 'string' ? { short: o.short } : {}), ...(o.own ? { own: true } : {}),
     ...(rec(o.params) ? { params: o.params } : {}), ...(typeof o.preset === 'string' ? { preset: o.preset } : {}),
     ...(typeof o.slide === 'string' ? { slide: o.slide } : {}), ...(typeof o.lens === 'string' ? { lens: o.lens } : {}),
     ...(typeof o.unit === 'string' ? { unit: o.unit } : {}),

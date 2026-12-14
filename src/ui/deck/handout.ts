@@ -42,6 +42,7 @@ import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from 
 import { fileSlug } from '../text/slug.ts';
 import { ownFigure } from './figures/states.ts';
 import { noteOfSvg } from './figures/pair-alike.ts';
+import { withInstruments } from './figures/instrument-merge.ts';
 import { withoutBlankFigures, withoutFlatReadings } from './figures/fit.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
 import { SWATCH_WORDS, legendOf, namesOf } from './figures/legend.ts';
@@ -198,7 +199,7 @@ const paper = (S: string): string => `
   /* a procedure's step: the figure, and under it the monitor as that step leaves it (the same width, so the figure and its tracing read as one panel;
      the air between is a share of the panel's width) */
   ${S} .fig.group .gp.mon svg { height: auto; display: block; }
-  ${S} .fig.group .gp.mon svg + svg { margin-top: 3%; }
+  ${S} .fig.group .gp.mon svg + svg { margin-top: calc(var(--full) * .03); }
   /* (set in a column, a group is two panels a row: a third of a column is too small for a name) */
   ${S} .col .fig.group .gp { width: var(--pwc); }
   ${S} .gp-no { position: absolute; left: 1.6mm; top: .8mm; font: 600 9pt/1 Inter, system-ui, sans-serif; color: var(--ink); -webkit-text-stroke: .7mm var(--paper); paint-order: stroke fill; }
@@ -365,7 +366,7 @@ ${READOUT_CSS}
   /* (on the element that holds --sheet-fit, sheetFit: set on #full, a rule on body read it unset and never scaled, so a phone showed the page cut off at its right edge, 1 Dec) */
   .sheets .full.paged { zoom: var(--sheet-fit, 1); }
   /* (the sheets lie on a quiet ground, so the room between two reads as the gap between two pages, never as a blank band in a page: 14 Dec, his iPhone, Sites 3) */
-  body.sheets { background: color-mix(in oklab, var(--rule) 50%, var(--paper)); }
+  body.sheets { background: color-mix(in oklab, var(--rule), var(--paper)); }
   .full.paged .sheet { margin: 0 auto 24px; box-shadow: 0 0 0 1px var(--rule); }
 }`;
 
@@ -671,7 +672,8 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   const tags = panels.map(readPanel), n = Math.min(panels.length, FIG_MAX), fa = svgAspect(panels[0]!) || 340 / 280, blockLens = last?.scene?.lens ?? null;
   // (a procedure's steps: each panel is the figure with the step's monitor under it, so the panel is as much taller as the monitor is; the monitors of one group share one shape)
   const mons = monitors && monitors.length >= n ? monitors.slice(0, n).map((m) => m.replace(/<text\b[^>]*><\/text>/g, '')) : null;
-  const ma = mons ? Math.min(...mons.map((m) => svgAspect(m) || 0)) : 0;
+  // (a step whose monitor is the one before's has none of its own: its slot stays, so the panels of a row stand level)
+  const ma = mons ? Math.min(...mons.filter(Boolean).map((m) => svgAspect(m) || 0)) : 0;
   const a = mons && ma > 0 ? 1 / (1 / fa + 0.03 + 1 / ma) : fa, g = gridOf(n, a);
   const lenses = lensesOf(tags.slice(0, n).map((t) => t.lens ?? blockLens)), legend = panelLegend(tags.slice(0, n).map((t) => t.label));
   const keys = lenses.map((l) => {
@@ -689,7 +691,9 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
     ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? blockLens : null, key: same ? keyOf(blockLens) : null, names: namesOf(panels[0]!) }) : null;
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a procedure's steps carry their monitor under each panel: the caption says so once)
-  const under = mons && ma > 0 ? ' Under each panel, the pressure recording at that step.' : '';
+  const all = ' Under each panel, the pressure recording at that step.';
+  const some = ' Under a panel, the pressure recording at that step; a step that leaves it unchanged shows none.';
+  const under = mons && ma > 0 ? (mons.every(Boolean) ? all : some) : '';
   const what = lg ? `<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${esc(under)}</span>` : '';
   // (the legend of the panels on a line of its own, like a key row: the caption's first line is nowrap, its words share the line with the number only)
   // (panels whose names are the names of their lens keys ("Oxygen", "Pressure") are said once, by the keys, which carry their letters)
@@ -915,7 +919,9 @@ export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window |
   const charts = nc ? await nc.deckCharts(d).catch(() => undefined) : undefined;
   // (a talk whose chart numbers are not in yet: not made with a chart gone and its words standing, "The graph follows…"; the notes say the numbers did not come)
   if (charts && nc?.chartsLacking(d.id)) { shut(w); throw new NotesError('numbers'); }
-  const html = handoutHTML(d, fps, new URL('./', location.href).href, charts, figures, charts ? nc?.noFlowLines(d.id) : undefined);
+  // (the instruments drawn with the figures, the scope, are laid with their slides' charts: figures/instrument-merge.ts)
+  const laid = withInstruments(charts, figures);
+  const html = handoutHTML(d, fps, new URL('./', location.href).href, laid.charts, laid.figures, charts ? nc?.noFlowLines(d.id) : undefined);
   if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); wirePage(w, back); }
   else download(`${slug(d.title)}-lecture-notes.html`, await laidOut(html), 'text/html');
 }

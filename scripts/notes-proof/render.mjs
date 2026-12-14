@@ -229,9 +229,10 @@ const PAINT = '.full.paged .sheet svg:not(svg svg) { background: #000 !important
 
 /**
  * Lays out talk `id`'s notes from `figs` on each device and judges every sheet. Writes the sheets' pictures to `<out>pages/`. Returns { device: { sheets, ms, error? } }.
- * `mine`: custom decks to put in the library first.
+ * `mine`: custom decks to put in the library first. `pick(total)` names the 1-based sheets to photograph (default: all); `light` (scripts/notes-pages.mjs) skips the hole check, the marked
+ * copies and the sheet pictures (the rules' facts are still read, so `pending` charts show) and writes the talk's print as `<out>pdf/<talk>-<device>.pdf` instead.
  */
-export async function renderTalk({ base, id, figs, out, mine = [], say = console.log, ink = 12, only = Object.keys(DEVICES) }) {
+export async function renderTalk({ base, id, figs, out, mine = [], say = console.log, ink = 12, only = Object.keys(DEVICES), pick = null, light = false }) {
   mkdirSync(`${out}pages`, { recursive: true });
   const browser = await chromium.launch({ args: ['--no-sandbox'] });
   const res = {};
@@ -255,9 +256,23 @@ export async function renderTalk({ base, id, figs, out, mine = [], say = console
         await page.waitForTimeout(300);
         const sheets = await page.evaluate(probeSheets, [CPM, ink]);
         const els = await page.$$('.full.paged .sheet');
+        const want = pick ? new Set(pick(els.length)) : null, pages = [];
+        if (light) {
+          // (the real file: Chromium's print of the page, as Print notes makes it (the @page the notes add; iOS's print dialog box where the sheet is the dialog's); scripts/notes-pages.mjs cuts its pages into pictures)
+          mkdirSync(`${out}pdf`, { recursive: true });
+          const pdf = `${out}pdf/${id}-${dev}.pdf`;
+          await page.emulateMedia({ media: 'print' });
+          const dialog = dev === 'iphone';
+          await page.pdf({ path: pdf, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 }, ...(dialog ? { width: '186mm', height: '212mm' } : { preferCSSPageSize: true }) });
+          res[dev] = { sheets, total: els.length, pdf, ms: Date.now() - t0, errors: errs };
+          say(`${id} ${dev}: ${els.length} sheets, pdf written in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+          continue;
+        }
         for (let i = 0; i < els.length; i++) {
+          if (want && !want.has(i + 1)) continue;
           const tag = `${id}-${dev}-${String(i + 1).padStart(2, '0')}`;
           await els[i].screenshot({ path: `${out}pages/${tag}.jpg`, type: 'jpeg', quality: 82 });
+          pages.push({ n: i + 1, file: `${out}pages/${tag}.jpg` });
         }
         // rule 2: the holes, on a render with every figure and chart painted solid
         const { HOLE_W_MM, HOLE_H_MM, PAPER_WHITE } = await page.evaluate(() => import('/scripts/notes-proof/checks.ts')
