@@ -307,7 +307,6 @@ test('every block with a figure wraps, however long, on Letter, A4 and the iPhon
     const plates = sheets.flatMap((s) => bandsOf(s).filter((b) => b.classList.contains('plate-band')));
     // (the figures are a journal's one-and-a-half-column size since the outside reviews, 13 Dec: a block that comes when more than a quarter of a sheet is free and its plate
     // will not fit there is set in the columns, its figure a column wide (rec 1c); every other figure block is a plate, and each figure prints once)
-    console.log('DBG', name, sheets.map((s) => s.children.map((c) => c.className + (c.className==='cols' ? '[' + all(c).filter((e)=>e.tagName==='h2'||e.classList.contains('fig')).map((e)=>e.tagName==='h2'?'h':'F').join('') + ']' : '')).join(' ')).join(' || '));
     assert.ok(plates.length >= 3, `${name}: the figure blocks are plates, the 40- and 90-sentence ones too (${plates.length})`);
     assert.equal(all(full).filter((e) => e.classList.contains('fig')).length, 4, `${name}: each figure once`);
     for (const s of sheets) for (const r of regionsOf(s)) for (const c of r.children) {
@@ -465,7 +464,6 @@ test('the white space: over many talks on Letter, A4 and the iPhone sheet, sheet
   for (const [name, box] of BOXES) {
     const empty: number[] = [];
     for (let t = 0; t < 20; t++) {
-      (globalThis as any).DBG = name === 'Letter' && t < 3;
       const d = new Doc();
       const blocks = Array.from({ length: 12 }, () => block(d, { say: 2 + Math.floor(rnd() * 12), ...(rnd() < 0.7 ? { fig: {} } : {}), picH: rnd() < 0.3 ? 0 : 150 + rnd() * 120 }));
       const full = notes(d, blocks);

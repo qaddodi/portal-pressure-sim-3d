@@ -544,15 +544,23 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
    *  smaller than `least` of that, its words filled beside the figure; the units that go on under it, or null (the sheet as it was) when it does not fit. A plate alternates sides, the opening one
    *  at the left for its initial; a block of few words, or one whose view was printed before, is a column plate (half the width), its words and chart down the other column. */
   const tryPlate = (s: Story, t: Try, least = MIN_FIG_SHARE): HTMLElement[] | null => {
-    const wasEmpty = regionEmpty(), above = region, aboveUnits = joined(placed);
-    if (!wasEmpty && !balance()) return null;
+    const above = region, aboveUnits = joined(placed);
+    // (a region that cannot end level because what it holds does not break (a chart and its sources line, alone under the plate above) would end the sheet over blank paper: they
+    // wait instead and head the columns under this plate, as a journal floats a figure to the next room; the figures are numbered in the order they print, paginate)
+    let lifted: Unit[] = [];
+    if (!regionEmpty() && !balance()) {
+      if (!aboveUnits.some(floats) || aboveUnits.some((u) => u.breaks || u.story)) return null;
+      lifted = aboveUnits;
+      relay([], null);
+    }
+    const wasEmpty = regionEmpty();
     const b = doc.createElement('div');
     b.className = 'band plate-band';
     if (wasEmpty) sheet.insertBefore(b, region); else { sheet.append(b, foot); newRegion(); }
     const fail = (): null => {
       drop(b);
       // (laid again as they were, the columns go on from where they had reached: a block set in them next follows in its order)
-      if (!wasEmpty) { drop(region); region = above; relay(aboveUnits, null); } else col = region.firstElementChild as HTMLElement;
+      if (!wasEmpty) { drop(region); region = above; relay(aboveUnits, null); } else if (lifted.length) relay(lifted, null); else col = region.firstElementChild as HTMLElement;
       return null;
     };
     const side: 'l' | 'r' = (plates + laidPlates) % 2 === 1 && s.left && !s.lead ? 'r' : 'l';
@@ -633,6 +641,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     shrunk += Math.max(0, 1 - g.figH / Math.max(1, full));
     col = region.firstElementChild as HTMLElement;
     placed = [];
+    if (lifted.length) held = [...lifted, ...held];
     return rest;
   };
   /** How deep a plate's words reach under its top, mm (what is beside the figure, not the floats that trace it); 0 when it cannot be read. */
@@ -703,7 +712,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   };
   /** A section's title (with its key line) left at the foot of the sheet's last column while its words go on overleaf. */
   const stranded = (): boolean => {
-    const lastCol = colsIn(regionsOf(sheet).at(-1)!).filter((c) => c.children.length).at(-1);
+    const lastRegion = regionsOf(sheet).at(-1);
+    if (!lastRegion) return false;
+    const lastCol = colsIn(lastRegion).filter((c) => c.children.length).at(-1);
     const frag = lastCol?.lastElementChild as HTMLElement | null | undefined;
     const tail = frag ? frag.lastElementChild as HTMLElement | null : null;
     return !!tail && tail.matches('div.top') && kidsOf(tail).some((k) => k.tagName.toLowerCase() === 'h2') && !kidsOf(tail).some((k) => k.matches('figure.fig') || k.matches('figure.pic'));
@@ -720,22 +731,19 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         // (one that does not fit ends the sheet: it and the ones after it open the next, in their order)
         while (held.length) {
           const x = held.shift()!; const r = flow(x, false);
-          if (r !== 'ok') { if ((globalThis as any).DBG) console.log('DBGE held', freeShare().toFixed(2), x.el.className, JSON.stringify(t)); queue.unshift(r, ...held); held = []; break out; }
+          if (r !== 'ok') { queue.unshift(r, ...held); held = []; break out; }
         }
         if (!queue.length) break;
       }
       const u = queue[0]!;
       if (u.story) {
         const r = plateStep(u, t);
-        if (r === 'end') { if ((globalThis as any).DBG && freeShare() > 0.3) console.log('DBGE end', freeShare().toFixed(2), JSON.stringify(t), u.story!.half); break; }
+        if (r === 'end') break;
         queue.splice(0, 1, ...(r ?? u.fallback!));
         continue;
       }
       const r = flow(u, true);
       if (r === 'ok') { queue.shift(); continue; }
-      if ((globalThis as any).DBG) {
-        console.log('DBGE flow', freeShare().toFixed(2), colsIn(region).indexOf(col), u.el.className, readMetric(u.el, 'offsetHeight'), room().toFixed(0), JSON.stringify(t));
-      }
       queue[0] = r;
       break;
     }
@@ -744,6 +752,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (the notes' last sheet ends as a journal page ends: its last columns balanced, level)
     const last = !rest.length;
     if (last && !regionEmpty()) balance();
+    // (an empty region left under a plate that reached the sheet's foot is taken away: nothing stands under the plate, so no blank columns are kept there)
+    const under = kidsOf(sheet)[kidsOf(sheet).indexOf(region) - 1];
+    if (regionEmpty() && regionsOf(sheet).length > 1 && under && classed(under, 'plate-band')) drop(region);
     // (a sheet that kept room for the colophon and does not end the notes gives it back: the next sheet ends them)
     if (rest.length && colo?.parentElement === foot) drop(colo);
     const lone = !!rest[0] && !rest[0].story && floats(rest[0]) && !!rest[1]?.story;
@@ -770,7 +781,6 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
             const r = laySheet(q, t);
             // (a version that places nothing is never kept while another places something)
             const s = sheetScore(r.marks) + (r.rest.length === q.length && r.rest[0] === q[0] ? 10 : 0);
-            if ((globalThis as any).DBG) ((globalThis as any).VS ??= []).push(JSON.stringify(t) + ' ' + s.toFixed(3) + ' ' + JSON.stringify(r.marks));
             if (!best || s < best.score - 1e-6) { best = { t, score: s }; got = r; }
             if (s <= GOOD_ENOUGH || fixed) { onPage = true; break; }
             drop(sheet);
@@ -782,7 +792,6 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
             foot.insertBefore(colo, foot.firstElementChild);
             if (sheetOver()) { drop(sheet); aimsOut = aimsBefore; got = laySheet(q, best!.t, true); }
           }
-          if ((globalThis as any).DBG) { if (best!.score > 0.3) console.log('DBGV', best!.score.toFixed(2), '\n  ' + (globalThis as any).VS.join('\n  ')); (globalThis as any).VS = []; }
           log.push({ q, aims: aimsBefore, plates: platesBefore, t: best!.t, laid: laidPlates });
           plates += laidPlates;
           kept++;
@@ -924,5 +933,16 @@ export function paginate(doc: Document, full: HTMLElement, o: SheetsOf): number 
   full.replaceChildren(host);
   full.classList.add('paged');
   boxVars(full, o.box);
+  renumber(host);
   return host.children.length;
+}
+
+/** The figures numbered in the order they print: a chart that waited for the room under the next plate (tryPlate) prints after that plate's figure, so "Fig. 3" always comes before "Fig. 4". */
+function renumber(host: Element): void {
+  let n = 0;
+  const walk = (e: Element): void => {
+    if (e.classList.contains('fk-no')) { e.textContent = `Fig. ${++n}`; return; }
+    for (const k of [...e.children]) walk(k);
+  };
+  walk(host);
 }
