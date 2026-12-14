@@ -1,0 +1,277 @@
+// The proof's pages (scripts/notes-proof.mjs steps b and c): a talk's notes laid out by the app's own code from the captured figures, on Letter (a Mac, 1280 px wide) and on an iPhone
+// (iOS sets the page in its print dialog: notes-pages.ts DIALOG_SHEET), and every sheet judged against the owner's rules (src/ui/deck/notes-checks.ts). The notes are written into a
+// blank page of the dev server's origin by handout.ts openHandout, the same call the notes page makes once its figures are drawn (figures/notes-page.ts), so the sheets are the app's.
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+const require = createRequire(import.meta.url);
+const { chromium, devices } = require('playwright');
+
+/** The devices the notes are judged on. */
+export const DEVICES = {
+  letter: { viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 2, locale: 'en-US' },
+  iphone: { ...devices['iPhone 15 Pro Max'], locale: 'en-US' },
+};
+/** Cells a millimetre for the figures' ink and the hole check. */
+const CPM = 4;
+const KEY = 'pps3d.scripts';
+
+/** In the page: writes the notes of `id` with `figs` ({block: svg}) by openHandout, as the notes page does. */
+async function writeNotes([id, figs]) {
+  await import('/src/boot/started.ts');
+  const { loadDeck } = await import('/src/ui/deck/deck-of.ts');
+  const h = await import('/src/ui/deck/handout.ts');
+  window.__notesErr = '';
+  h.openHandout(loadDeck(id), window, new Map(Object.entries(figs)), location.href).catch((e) => { window.__notesErr = String(e?.message ?? e); });
+}
+
+/** In the page: every sheet's facts and the rules judged on it, except the holes (which need the painted render). Distances in mm from the sheet's top left. */
+async function probeSheets([cpm, inkSeen]) {
+  const C = await import('/src/ui/deck/notes-checks.ts');
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const box = (r) => ({ x0: r1(r.x0), y0: r1(r.y0), x1: r1(r.x1), y1: r1(r.y1) });
+  const sheets = [...document.querySelectorAll('.full.paged .sheet')];
+  const out = [];
+  for (const [si, sh] of sheets.entries()) {
+    const S = sh.getBoundingClientRect(), wMm = (sh.offsetWidth * 25.4) / 96, hMm = (sh.offsetHeight * 25.4) / 96, k = wMm / S.width;
+    const mm = (r) => ({ x0: (r.left - S.left) * k, y0: (r.top - S.top) * k, x1: (r.right - S.left) * k, y1: (r.bottom - S.top) * k });
+    const cs = getComputedStyle(sh), px = (v) => (parseFloat(v) * 25.4) / 96;
+    const head = sh.querySelector('.sheet-head'), foot = sh.querySelector('.sheet-foot');
+    const area = { x0: px(cs.paddingLeft), x1: wMm - px(cs.paddingRight), y0: head ? mm(head.getBoundingClientRect()).y1 : px(cs.paddingTop),
+      y1: foot ? mm(foot.getBoundingClientRect()).y0 : hMm - px(cs.paddingBottom) };
+    // (the block a thing belongs to: its section's title, or the last title printed before it, for a piece of a block that goes on in the columns)
+    const titleOf = (el) => (el.closest('section')?.querySelector('h2')?.textContent
+      ?? document.evaluate('preceding::h2[1]', el, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue?.textContent ?? '').replace(/^\s*\d+\s*/, '').trim();
+    // (the figures: each printed picture, its block's title, its faults, its ink grid)
+    const figs = [...sh.querySelectorAll('figure.fig .fig-pic > svg')].map((svg, i) => ({ i, svg, fig: svg.closest('figure.fig'), r: mm(svg.getBoundingClientRect()), title: titleOf(svg),
+      no: svg.closest('figure.fig')?.querySelector('.fk-no')?.textContent?.trim() ?? '' }));
+    // (the words: every word of text outside the pictures, with what it captions)
+    const words = [];
+    const tw = document.createTreeWalker(sh, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+      if (!n.data.trim() || n.parentElement.closest('svg')) continue;
+      const cap = n.parentElement.closest('.fig-key, .pic-cap'), own = cap?.closest('figure') ?? null;
+      for (const m of n.data.matchAll(/\S+/g)) {
+        const rg = document.createRange();
+        rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+        for (const q of rg.getClientRects()) if (q.width > 0.5) words.push({ t: m[0], r: mm(q), own, foot: !!n.parentElement.closest('.sheet-head, .sheet-foot') });
+      }
+    }
+    // (the plates' initials, drawn by the plate's ::before: a letter printed beside the figure)
+    const initials = [];
+    const meas = document.createElement('canvas').getContext('2d');
+    for (const body of sh.querySelectorAll('.plate-body[data-dc]')) {
+      const st = getComputedStyle(body, '::before'), b = mm(body.getBoundingClientRect()), letter = body.getAttribute('data-dc') ?? '';
+      meas.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+      const m = meas.measureText(letter), x0 = b.x0 + parseFloat(body.style.getPropertyValue('--dc-x') || '0') + px(String(-m.actualBoundingBoxLeft));
+      const lines = C.linesOf([...body.querySelectorAll('.plate-text')].flatMap((t) => {
+        const rs = [], w2 = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
+        for (let n = w2.nextNode(); n; n = w2.nextNode()) { if (!n.data.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(n); rs.push(...[...rg.getClientRects()].map(mm)); }
+        return rs;
+      }));
+      // (the letter stands three body lines deep from the first line's top: its ink, measured in its own face)
+      const top = lines[0]?.y0 ?? b.y0, lh = lines.length > 1 ? lines[1].y0 - lines[0].y0 : 4.41;
+      const r = { x0, y0: top, x1: x0 + px(String(m.actualBoundingBoxLeft + m.actualBoundingBoxRight)), y1: top + C.DC_DEPTH * lh - 0.6 };
+      initials.push({ kind: 'plate', letter, r, faults: C.initialFaults(r, lines), title: titleOf(body) });
+      words.push({ t: `initial ${letter}`, r, own: null, foot: false });
+    }
+    // (the columns' initials: the first letter of the notes' opening paragraph, floated)
+    for (const p of sh.querySelectorAll('.say:not(.cont) > p.lead:first-child')) {
+      if (p.closest('.plate-text')) continue;
+      const n = [...p.childNodes].find((c) => c.nodeType === 3 && c.data.trim());
+      if (!n) continue;
+      const at = n.data.search(/\S/), rg = document.createRange();
+      rg.setStart(n, at); rg.setEnd(n, at + 1);
+      const lr = rg.getBoundingClientRect(), r = mm(lr);
+      const rest = document.createRange(); rest.setStart(n, at + 1); rest.setEnd(n, n.data.length);
+      const lines = C.linesOf([...rest.getClientRects()].map(mm));
+      initials.push({ kind: 'column', letter: n.data[at], r, faults: C.initialFaults(r, lines), title: titleOf(p) });
+    }
+    // (the figures' names, as laid out (grown) on paper)
+    const names = figs.flatMap((f) => [...f.svg.querySelectorAll('g[data-name]')].map((g) => {
+      // (a name's halo is a second text of the same words under it: each is counted once)
+      const texts = [...g.querySelectorAll('text')].map((t) => ({ t: t.textContent, r: mm(t.getBoundingClientRect()) }))
+        .filter((t, i, a) => !a.slice(0, i).some((q) => q.t === t.t && Math.abs(q.r.x0 - t.r.x0) < 0.3 && Math.abs(q.r.y0 - t.r.y0) < 0.3));
+      const all = texts.map((t) => t.r);
+      return { f, text: texts.map((t) => t.t).join(' '), texts, r: { x0: Math.min(...all.map((q) => q.x0)), y0: Math.min(...all.map((q) => q.y0)),
+        x1: Math.max(...all.map((q) => q.x1)), y1: Math.max(...all.map((q) => q.y1)) } };
+    })).filter((n) => n.texts.length);
+
+    // rule 1: each figure's ink, as it prints (the svg drawn whole: the picture through its mask, its leaders and names), and the words near it
+    const near = [];
+    for (const f of figs) {
+      const W = Math.max(1, Math.round((f.r.x1 - f.r.x0) * cpm)), H = Math.max(1, Math.round((f.r.y1 - f.r.y0) * cpm));
+      const clone = f.svg.cloneNode(true);
+      clone.setAttribute('width', String(W)); clone.setAttribute('height', String(H));
+      const img = new Image();
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`;
+      try { await img.decode(); } catch { f.inkFailed = true; continue; }
+      const cv = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = cv.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0, W, H);
+      const mask = C.inkMask(g.getImageData(0, 0, W, H).data, W, H, inkSeen), s = C.sums(mask, W, H);
+      f.inkShare = r1((100 * C.countIn(s, W, H, 0, 0, W, H)) / (W * H));
+      for (const w of words) {
+        if (w.own === f.fig || C.rectGap(w.r, f.r) >= C.WORD_AIR_MM) continue;
+        const cell = { x0: (w.r.x0 - f.r.x0) * cpm, y0: (w.r.y0 - f.r.y0) * cpm, x1: (w.r.x1 - f.r.x0) * cpm, y1: (w.r.y1 - f.r.y0) * cpm };
+        const hit = C.nearestInk(mask, s, W, H, cell, C.WORD_AIR_MM * cpm);
+        if (hit) near.push({ w, f, d: hit.d / cpm, what: 'ink', at: { x: f.r.x0 + hit.x / cpm, y: f.r.y0 + hit.y / cpm } });
+      }
+    }
+    for (const nm of names) for (const w of words) {
+      if (w.own === nm.f.fig) continue;
+      const d = C.rectGap(w.r, nm.r);
+      if (d < C.WORD_AIR_MM) near.push({ w, f: nm.f, d, what: `the name "${nm.text}"`, at: { x: (nm.r.x0 + nm.r.x1) / 2, y: (nm.r.y0 + nm.r.y1) / 2 } });
+    }
+    // (one fault a line of words and a figure: its nearest word, and how many of its words are too near)
+    const groups = new Map();
+    for (const n of near) {
+      const key = `${n.f.i}|${Math.round((n.w.r.y0 + n.w.r.y1) * 2)}`, g = groups.get(key);
+      if (!g) groups.set(key, { ...n, n: 1, ws: new Set([n.w]) });
+      else { if (!g.ws.has(n.w)) { g.ws.add(n.w); g.n++; } if (n.d < g.d) Object.assign(g, { w: n.w, d: n.d, what: n.what, at: n.at }); }
+    }
+    const wordsNear = [...groups.values()].map((g) => ({ figure: g.f.title, figNo: g.f.no, word: g.w.t, words: g.n, mm: r1(g.d), near: g.what, word_at: box(g.w.r),
+      ink_at: { x: r1(g.at.x), y: r1(g.at.y) } })).sort((a, b) => a.mm - b.mm);
+
+    // rule 4: the strong ink under each name's letters (its type box less the space above and below the letters)
+    const onInk = [], onPlate = [];
+    for (const nm of names) {
+      let cells = 0, of = 0;
+      const fr = nm.f.r, fw = fr.x1 - fr.x0, fh = fr.y1 - fr.y0, ink = nm.f.svg.getAttribute('data-ink');
+      // (a plate is tissue to its edges (wrap.ts isPlate): every name on it stands on the drawing by design, so it is listed apart, never counted as a fault)
+      const plate = nm.f.svg.hasAttribute('data-plate');
+      if (!ink) { onInk.push({ figure: nm.f.title, name: nm.text, error: 'the figure carries no ink grid (data-ink)' }); continue; }
+      for (const t of nm.texts) {
+        const pad = (t.r.y1 - t.r.y0) * 0.18;
+        const c = C.nameInk(ink, { x0: (t.r.x0 - fr.x0) / fw, y0: (t.r.y0 + pad - fr.y0) / fh, x1: (t.r.x1 - fr.x0) / fw, y1: (t.r.y1 - pad - fr.y0) / fh });
+        if (c) { cells += c.cells; of += c.of; }
+      }
+      if (cells >= C.NAME_INK_CELLS) (plate ? onPlate : onInk).push({ figure: nm.f.title, figNo: nm.f.no, name: nm.text, cells, of, share: r1((100 * cells) / Math.max(1, of)), at: box(nm.r) });
+    }
+    onInk.sort((a, b) => (b.share ?? 0) - (a.share ?? 0));
+    // (a chart that printed its waiting words in place of its picture: its numbers were not ready when the notes were laid out)
+    const pending = [...sh.querySelectorAll('p, div, span, text')].filter((e) => !e.children.length && !e.closest('.pic-cap, .fig-key') && /^\s*Working this out\b/.test(e.textContent ?? ''))
+      .map((e) => ({ title: titleOf(e), words: (e.textContent ?? '').trim(), at: box(mm(e.getBoundingClientRect())) }));
+
+    // rule 3: the figures' own faults
+    const figFaults = figs.flatMap((f) => { const a = f.svg.getAttribute('data-faults'); return a ? [{ figure: f.title, figNo: f.no, faults: a.split('; '), at: box(f.r) }] : []; });
+    const noInk = figs.filter((f) => !f.svg.getAttribute('data-ink')).map((f) => f.title);
+
+    // (for the holes, judged on the painted render in node's next step: the type area, the columns and what is drawn, mm)
+    const gap = 6, cw = (area.x1 - area.x0 - gap) / 2;
+    const cols = [{ x0: area.x0, x1: area.x0 + cw }, { x0: area.x1 - cw, x1: area.x1 }];
+    const content = [...words.filter((w) => !w.foot).map((w) => w.r), ...figs.map((f) => f.r),
+      ...[...sh.querySelectorAll('svg, hr')].filter((e) => !e.parentElement.closest('svg') && !e.closest('.sheet-head, .sheet-foot')).map((e) => mm(e.getBoundingClientRect()))];
+    const held = si === sheets.length - 1 ? C.afterLast(cols, content, area.y1) : [];
+    out.push({ sheet: si + 1, wMm: r1(wMm), hMm: r1(hMm), area: box(area), held: held.map((h) => ({ ...h, y0: Number.isFinite(h.y0) ? h.y0 : area.y0 })),
+      figures: figs.map((f) => ({ title: f.title, no: f.no, at: box(f.r), inkShare: f.inkShare ?? null, inkFailed: !!f.inkFailed })),
+      wordsNear, onInk, onPlate, pending, figFaults, noInk, initials: initials.map((x) => ({ kind: x.kind, letter: x.letter, title: x.title, at: box(x.r), faults: x.faults })) });
+  }
+  return out;
+}
+
+/** In the page: the holes of one sheet from its painted render (a PNG, base64). */
+async function holesOf([png, area, held, wMm, cpm, holeW, holeH, white]) {
+  const C = await import('/src/ui/deck/notes-checks.ts');
+  const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+  const cv = Object.assign(document.createElement('canvas'), { width: bmp.width, height: bmp.height }), g = cv.getContext('2d', { willReadFrequently: true });
+  g.drawImage(bmp, 0, 0);
+  const d = g.getImageData(0, 0, bmp.width, bmp.height).data, ppm = bmp.width / wMm;
+  const W = Math.floor(wMm * cpm), H = Math.floor((bmp.height / ppm) * cpm), paper = new Uint8Array(W * H).fill(1);
+  // (a cell is paper only when every pixel in it is)
+  for (let y = 0; y < bmp.height; y++) for (let x = 0; x < bmp.width; x++) {
+    const i = (y * bmp.width + x) * 4;
+    if (d[i] >= white && d[i + 1] >= white && d[i + 2] >= white) continue;
+    const cx = Math.floor((x / ppm) * cpm), cy = Math.floor((y / ppm) * cpm);
+    if (cx < W && cy < H) paper[cy * W + cx] = 0;
+  }
+  const sc = (r) => ({ x0: r.x0 * cpm, y0: r.y0 * cpm, x1: r.x1 * cpm, y1: r.y1 * cpm });
+  return C.holes(paper, W, H, sc(area), { w: holeW * cpm, h: holeH * cpm }, held.map(sc))
+    .map((r) => ({ x0: Math.round((r.x0 / cpm) * 10) / 10, y0: Math.round((r.y0 / cpm) * 10) / 10, w: Math.round(((r.x1 - r.x0) / cpm) * 10) / 10, h: Math.round(((r.y1 - r.y0) / cpm) * 10) / 10 }));
+}
+
+/** In the page: red boxes over one sheet where its faults are (taken off again by `unmark`). */
+function mark([si, boxes]) {
+  const sh = document.querySelectorAll('.full.paged .sheet')[si], k = (sh.offsetWidth * 25.4) / 96 / sh.getBoundingClientRect().width;
+  const S = sh.getBoundingClientRect(), z = parseFloat(getComputedStyle(document.getElementById('full')).zoom) || 1;
+  const layer = document.createElement('div');
+  layer.className = 'proof-marks';
+  layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:99';
+  if (getComputedStyle(sh).position === 'static') sh.style.position = 'relative';
+  for (const b of boxes) {
+    const e = document.createElement('div'), mmPx = 96 / 25.4;
+    e.style.cssText = `position:absolute;left:${b.x0 * mmPx}px;top:${b.y0 * mmPx}px;width:${Math.max(1, (b.x1 - b.x0) * mmPx)}px;height:${Math.max(1, (b.y1 - b.y0) * mmPx)}px;`
+      + `outline:1.5px solid ${b.c};background:${b.c}22`;
+    layer.append(e);
+  }
+  sh.append(layer);
+  return { k, S: S.width, z };
+}
+const unmark = () => { for (const e of document.querySelectorAll('.proof-marks')) e.remove(); };
+
+const PAINT = '.full.paged .sheet svg:not(svg svg) { background: #000 !important; } .full.paged .sheet svg:not(svg svg) * { visibility: hidden !important; }';
+
+/**
+ * Lays out talk `id`'s notes from `figs` on each device and judges every sheet. Writes the sheets' pictures to `<out>pages/`. Returns { device: { sheets, ms, error? } }.
+ * `mine`: custom decks to put in the library first.
+ */
+export async function renderTalk({ base, id, figs, out, mine = [], say = console.log, ink = 12, only = Object.keys(DEVICES) }) {
+  mkdirSync(`${out}pages`, { recursive: true });
+  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const res = {};
+  try {
+    for (const dev of only) {
+      const t0 = Date.now();
+      const ctx = await browser.newContext({ ...DEVICES[dev], serviceWorkers: 'block' });
+      const page = await ctx.newPage();
+      const errs = [];
+      page.on('pageerror', (e) => errs.push(String(e.message).slice(0, 300)));
+      await page.addInitScript(([key, list]) => { if (list.length) localStorage.setItem(key, JSON.stringify(list)); }, [KEY, mine]);
+      try {
+        await page.goto(`${base}__proof/blank.html`);
+        await page.evaluate(writeNotes, [id, figs]);
+        await page.waitForFunction(() => window.__notesErr || document.querySelectorAll('.full.paged .sheet').length > 0, null, { timeout: 600000, polling: 500 });
+        const err = await page.evaluate(() => window.__notesErr);
+        if (err) throw new Error(`the notes could not be made: ${err}`);
+        await page.evaluate(() => document.fonts.ready);
+        // (an iPhone shows the sheets scaled to its screen; they print at their size, so they are judged at it)
+        await page.evaluate(() => document.getElementById('full')?.style.setProperty('--sheet-fit', '1'));
+        await page.waitForTimeout(300);
+        const sheets = await page.evaluate(probeSheets, [CPM, ink]);
+        const els = await page.$$('.full.paged .sheet');
+        for (let i = 0; i < els.length; i++) {
+          const tag = `${id}-${dev}-${String(i + 1).padStart(2, '0')}`;
+          await els[i].screenshot({ path: `${out}pages/${tag}.jpg`, type: 'jpeg', quality: 82 });
+        }
+        // rule 2: the holes, on a render with every figure and chart painted solid
+        const { HOLE_W_MM, HOLE_H_MM, PAPER_WHITE } = await page.evaluate(() => import('/src/ui/deck/notes-checks.ts')
+          .then((m) => ({ HOLE_W_MM: m.HOLE_W_MM, HOLE_H_MM: m.HOLE_H_MM, PAPER_WHITE: m.PAPER_WHITE })));
+        const style = await page.addStyleTag({ content: PAINT });
+        await page.waitForTimeout(150);
+        for (let i = 0; i < els.length; i++) {
+          const png = (await els[i].screenshot({ type: 'png' })).toString('base64'), s = sheets[i];
+          s.holes = await page.evaluate(holesOf, [png, s.area, s.held, s.wMm, CPM, HOLE_W_MM, HOLE_H_MM, PAPER_WHITE]);
+          // (on the talk's last sheet a blank that reaches the foot beside the column the talk ends in is the columns left unbalanced: named apart)
+          if (i === els.length - 1) for (const h of s.holes) if (h.y0 + h.h >= s.area.y1 - 1) h.balance = true;
+        }
+        await style.evaluate((e) => e.remove());
+        // (the sheets with faults again, with each fault boxed: red words too near a figure, orange a name on a stroke, blue a hole, purple a faulty figure or initial)
+        for (let i = 0; i < els.length; i++) {
+          const s = sheets[i], boxes = [
+            ...s.wordsNear.map((f) => ({ ...f.word_at, c: '#e00000' })), ...s.onInk.filter((f) => f.at).map((f) => ({ ...f.at, c: '#ff8c00' })),
+            ...s.holes.map((h) => ({ x0: h.x0, y0: h.y0, x1: h.x0 + h.w, y1: h.y0 + h.h, c: '#0060ff' })),
+            ...s.figFaults.map((f) => ({ ...f.at, c: '#9b00d0' })), ...s.pending.map((f) => ({ ...f.at, c: '#9b00d0' })),
+            ...s.initials.filter((x) => x.faults.length).map((x) => ({ ...x.at, c: '#9b00d0' }))];
+          if (!boxes.length) continue;
+          await page.evaluate(mark, [i, boxes]);
+          await els[i].screenshot({ path: `${out}pages/${id}-${dev}-${String(i + 1).padStart(2, '0')}-marked.jpg`, type: 'jpeg', quality: 82 });
+          await page.evaluate(unmark);
+        }
+        res[dev] = { sheets, ms: Date.now() - t0, errors: errs };
+        say(`${id} ${dev}: ${sheets.length} sheets in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+      } catch (e) {
+        res[dev] = { sheets: [], ms: Date.now() - t0, error: String(e?.message ?? e).slice(0, 400), errors: errs };
+        say(`${id} ${dev}: FAILED ${res[dev].error}`);
+      } finally { await ctx.close(); }
+    }
+  } finally { await browser.close(); }
+  return res;
+}

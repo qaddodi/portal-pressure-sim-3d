@@ -1,0 +1,48 @@
+{
+  "id": "my-notes-proof",
+  "title": "A talk of your own",
+  "summary": "A small talk made in the library, to prove the printed notes of a talk of your own: a figure slide, a figure with its chart, and a chart of flows.",
+  "deck": {
+    "objectives": ["Trace portal blood from the gut to the liver", "Read the pressure ladder of a cirrhotic liver"],
+    "checks": [["Which veins join to form the portal vein?", "The splenic vein and the superior mesenteric vein, behind the pancreas."]],
+    "slides": [
+      {
+        "id": "whole",
+        "preset": "healthy",
+        "cam": "portal",
+        "lens": "origin",
+        "labels": ["SMV", "SV", "CONF", "IMV"],
+        "kicker": "Your own talk",
+        "title": "Where portal blood comes from",
+        "line": "The splenic and superior mesenteric veins join behind the pancreas to form the portal vein.",
+        "notes": "Portal blood drains the gut from the distal esophagus to the upper rectum, and the spleen, pancreas and gallbladder. It carries absorbed nutrients, toxins and bacterial products to the liver first. The inferior mesenteric vein most often joins the splenic vein. On the figure each vein keeps the color of its source, and the colors run side by side into the portal vein. This slide is a figure alone: the notes print its picture with the words laid round it.",
+        "ask": ["Which veins form the portal vein?", "The superior mesenteric vein and the splenic vein."]
+      },
+      {
+        "id": "ladder",
+        "preset": "cirr-comp",
+        "cam": "route",
+        "lens": "drop",
+        "labels": ["CONF", "SIN_R", "RHV", "RA"],
+        "tool": { "kind": "profile" },
+        "key": ["hvpg", "ppg"],
+        "kicker": "Your own talk",
+        "title": "The pressure ladder in cirrhosis",
+        "line": "In cirrhosis the largest drop is across the sinusoids: the HVPG is {hvpg}.",
+        "notes": "The ladder runs from the splanchnic veins to the right atrium, through the liver and the hepatic vein. In a cirrhotic liver the sinusoids hold most of the resistance, so most of the pressure is lost there. This slide has a figure and a chart: the notes print both."
+      },
+      {
+        "id": "flows",
+        "preset": "cirr-comp",
+        "cam": "portal",
+        "tool": { "kind": "flows", "of": "inflow" },
+        "data": "tiles",
+        "tiles": ["pvFlow", "pv"],
+        "kicker": "Your own talk",
+        "title": "Where the portal flow goes",
+        "line": "The portal flow and its pressure, read from the model.",
+        "notes": "The chart shows where the portal inflow comes from in this patient. A chart slide prints its chart in the columns."
+      }
+    ]
+  }
+}
