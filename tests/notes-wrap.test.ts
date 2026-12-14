@@ -574,7 +574,7 @@ test('two voices (critique 13 Dec, recs 3, 4, 9, 11 to 13; his pick: serif): the
   assert.match(PAPER_VARS, /--accent: #8b2635;/, 'the samples\' oxblood');
   assert.match(CSS, /\.full\.paged :is\(\.kick, \.lbl\) \{[^}]*color: var\(--accent\)/, 'kickers and labels in the one accent');
   assert.doesNotMatch(CSS, /plate-head::before/, 'no bar over a plate\'s title');
-  assert.match(CSS, /hyphenate-limit-chars: 6 3 3; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 3; -webkit-hyphenate-limit-lines: 2;/);
+  assert.match(CSS, /hyphenate-limit-chars: 7 3 4; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 4; -webkit-hyphenate-limit-lines: 2;/);
   assert.match(CSS, /\.full\.paged :is\(\.line-say, h1, h2\) \{ -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; \}/);
   assert.match(CSS, /\.full\.paged \.mk \{[^}]*border-radius: 1\.8mm; background: var\(--ink\); color: var\(--paper\)/, 'a figure\'s marker in the words is a dark disc');
   const { builtinDecks, lazyDecks, loadBuiltin } = await import('../src/decks/registry.ts');
