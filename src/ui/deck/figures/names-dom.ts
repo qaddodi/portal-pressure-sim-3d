@@ -230,7 +230,7 @@ export function columnAll(root: Element): void {
 export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number): void {
   const vb = viewBoxOf(svg), groups = nameEls(svg);
   if (!vb || !(figMm > 0) || !groups.length) return;
-  const unit = figMm / vb.w, pic = picOf(svg, vb), panel = !!svg.parentElement && hasCls(svg.parentElement, 'gp');
+  const unit = figMm / vb.w, pic = picOf(svg, vb), panel = !!svg.parentElement && hasCls(svg.parentElement, 'gp'), plate = svg.getAttribute('data-plate') != null;
   const mm = (y: number): number => (y - vb.y) * unit, toX = (x: number): number => x / unit + vb.x;
   for (const g of groups) {
     const col = /^[lr] (-?[\d.]+) (-?[\d.]+)$/.exec(g.getAttribute('data-col') ?? ''), b = parseName(g.getAttribute('data-name'));
@@ -250,8 +250,8 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
     ...(leftMm ? { left: (y0: number, y1: number) => toX(leftMm(mm(y0), mm(y1))) } : {}),
     ink: panel ? withLetter(parseInkAttr(svg.getAttribute('data-ink')), pic, unit) : parseInkAttr(svg.getAttribute('data-ink')),
     inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : svg.getAttribute('data-plate') != null ? PLATE_AIR * pic.w : 0,
-    // (a panel of a group has no column beside it: a name no ground nearby holds goes to clear ground anywhere in the panel, a leader back to where it stood)
-    ...(panel ? { anywhere: true } : {}),
+    // (a panel of a group or a plate has no column beside it: a name no ground nearby holds goes to clear ground anywhere in the panel, a leader back to where it stood)
+    ...(panel || plate ? { anywhere: true } : {}),
   });
   const swap = new Map<Element, Element>(), added: Element[] = [];
   laid.forEach((gr, i) => {
