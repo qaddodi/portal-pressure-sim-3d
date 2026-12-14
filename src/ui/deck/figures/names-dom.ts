@@ -131,7 +131,7 @@ export function columnNames(svg: Element): void {
  * clipped the label. A label that names nothing is worse than none (owner's audit, 14 Dec 2026: an orphan "mmHg above healthy" under Fig. 20), so it is left off the page.
  */
 export function orphan(g: Element): boolean {
-  const words = kids(g).filter((t) => tag(t) === 'text').map((t) => (t.textContent ?? '').trim()).filter(Boolean);
+  const words = kids(g).filter((t) => tag(t) === 'text').flatMap((t) => (t.textContent ?? '').trim().split(/\s+/)).filter(Boolean);
   // (lower case as a reading's tail is: a label "Healthy" that names a reference is not one)
   return words.length > 0 && words.every((w) => /^(mmHg|above|vs\.?|healthy)$/.test(w));
 }
@@ -164,7 +164,7 @@ export function evenNames(svg: Element): void {
 
 /** A name's words with no reading (a structure, "Arteriole"), lower case, or null where it carries a number. Each text is drawn twice (halo, then fill). */
 function wordsOnly(g: Element): string | null {
-  const texts = kids(g).filter((t) => tag(t) === 'text').map((t) => (t.textContent ?? '').trim()).filter(Boolean);
+  const texts = kids(g).filter((t) => tag(t) === 'text').flatMap((t) => (t.textContent ?? '').trim().split(/\s+/)).filter(Boolean);
   if (!texts.length || texts.some((w) => /\d/.test(w))) return null;
   const half = texts.length / 2, drawnTwice = Number.isInteger(half) && texts.slice(0, half).join(' ') === texts.slice(half).join(' ');
   return (drawnTwice ? texts.slice(0, half) : texts).join(' ').toLowerCase();
@@ -298,7 +298,7 @@ export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1:
 
 /** An organ's caption: its letters all capitals, no number ("SMALL BOWEL", set letter by letter). */
 export function organCaption(g: Element): boolean {
-  const said = kids(g).filter((t) => tag(t) === 'text').map((t) => (t.textContent ?? '').trim()).filter(Boolean);
+  const said = kids(g).filter((t) => tag(t) === 'text').flatMap((t) => (t.textContent ?? '').trim().split(/\s+/)).filter(Boolean);
   // (four letters at least: a short capitals name is a station's abbreviation, "SVC", never left off)
   return said.length > 0 && said.every((w) => /^[A-Z]+$/.test(w)) && said.join('').length >= 4;
 }

@@ -350,3 +350,15 @@ test('the snapshot walk takes a slide\'s other camera view at its own beat, a ca
   assert.equal(itemFor(items, { slide: 's', at: { k: 'view', n: 1 } }, 1, target)!.beat, 2, 'a case card in front is a beat of its own');
   assert.equal(itemFor(items, { slide: 'nope', at: { k: 'end' } }, 0, target), null);
 });
+
+test('a name\'s words on one line print as one text in the page\'s own font, never at the screen font\'s word places (Sites Figs. 4 to 14, 14 Dec: "mmHg  above  healthy")', async () => {
+  const { wordRuns } = await import('../src/ui/deck/figures/svg.ts');
+  const font = 'normal 500 12px Inter', big = 'normal 700 13px Inter';
+  const t = (text: string, x: number, w: number, f = font, extra = {}) => ({ k: 'text' as const, text, x, y: 100, w, font: f, fill: '#333', halo: '', haloW: 0, spacing: 0, rot: 0, alpha: 1, ...extra });
+  const runs = wordRuns([t('PV', 10, 16), t('11.2', 30, 24, big), t('mmHg', 58, 34), t('above', 96, 36), t('healthy', 136, 44), t('Clot', 10, 26, font, { y: 130 })]);
+  assert.deepEqual(runs.map((r) => (r as { text: string }).text), ['PV', '11.2', 'mmHg above healthy', 'Clot'], 'the words of one look and line join; the value and the next line stay apart');
+  const joined = runs[2] as { x: number; w: number };
+  assert.equal(joined.x, 58);
+  assert.equal(joined.w, 136 + 44 - 58, 'the run spans its words');
+  assert.equal(wordRuns([t('a', 0, 10), t('b', 40, 10)]).length, 2, 'words far apart on one line are two names');
+});

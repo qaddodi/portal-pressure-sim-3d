@@ -110,13 +110,30 @@ export function nameGroups(items: readonly Item[], at: { x: number; y: number })
   });
 }
 
+/** The words of one line set as one text: the capture reads each word where the screen's font put it, and on paper the PDF's font is narrower, so "11.2 mmHg  above  healthy" printed
+ *  with gaps between its words (Sites Figs. 4, 8, 12 and 14, 14 Dec). Consecutive words of one look (font, ink, halo, alpha), upright and unspaced, on one line and a space apart, become one
+ *  text at the first word's place, set by the page's own font with its own spaces. A value in another size or weight stays a text of its own (grow.ts stackOf reads where it begins). */
+export function wordRuns(items: readonly Item[]): Item[] {
+  const out: Item[] = [];
+  for (const it of items) {
+    const prev = out.at(-1);
+    if (prev && prev.k === 'text' && it.k === 'text' && !prev.rot && !it.rot && !prev.spacing && !it.spacing && prev.font === it.font && prev.fill === it.fill
+      && prev.halo === it.halo && prev.haloW === it.haloW && prev.alpha === it.alpha && Math.abs(prev.y - it.y) < 0.5) {
+      const size = fontParts(it.font)?.size ?? 12, gap = it.x - (prev.x + prev.w);
+      if (gap > -0.5 && gap < 0.6 * size) { out[out.length - 1] = { ...prev, text: `${prev.text} ${it.text}`, w: it.x + it.w - prev.x }; continue; }
+    }
+    out.push(it);
+  }
+  return out;
+}
+
 /** The figure as one SVG of the stage's size: the picture under, the settled names on the stage over it (figure-image.ts figureItems: faded and off-stage ones are left out). */
 export function figureSvg(f: FigureIn): string {
   const defs: string[] = [];
   const items = figureItems(f.items, f.stage), groups = nameGroups(items, f.stage), named = new Set(groups.flatMap((g) => g.of));
   // (lines, paths and lone grounds first, in order, so a leader runs under its name; then each name whole, as a group that the notes can grow on paper)
   const body = items.map((i, k) => (named.has(k) ? '' : itemSvg(i, f.stage, defs))).join('') + groups.map((g) => `<g data-name="${[g.box.x, g.box.y, g.box.w, g.box.h, g.box.f].map(n).join(' ')}">`
-    + `${g.of.map((k) => itemSvg(items[k]!, f.stage, defs)).join('')}</g>`).join('');
+    + `${wordRuns(g.of.map((k) => items[k]!)).map((i) => itemSvg(i, f.stage, defs)).join('')}</g>`).join('');
   const w = n(f.stage.w), h = n(f.stage.h);
   // (the wrap design: only the picture is masked, so the names over it stay real text; a mask laid on the whole figure would make a PDF of its names a picture)
   const wid = f.wrap ? `fm-${f.wrap.id.replace(/[^\w-]/g, '')}` : '';
