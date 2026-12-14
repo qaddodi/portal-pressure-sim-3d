@@ -840,3 +840,26 @@ test('a plate is as tall as its figure prints, its legend measured, never the es
     assert.deepEqual(colsOver(full), [], `${name}: every column holds what it has room for`);
   }
 });
+
+test('what is on screen goes beside the figure a piece at a time, and page 1\'s running order stands beside it: no blank paper beside the opening plate (design lead ruling A3, 14 Dec)', () => {
+  for (const [name, box] of BOXES) for (const say of [2, 4, 6]) {
+    const d = new Doc();
+    // (the case and its readings fit beside the figure; its lab table, taller than the figure, does not)
+    const b = block(d, { fig: {}, say, picH: 120 }), scr = all(b).find((e) => e.className === 'screen')!;
+    scr.h = 0;
+    scr.append(el(d, 'p', 'case', 40), el(d, 'div', 'rd', 70), el(d, 'table', 'labs', 420));
+    const cover = el(d, 'header', 'cover', 120, el(d, 'div', 'aims', 60), el(d, 'nav', 'rail', 90));
+    const full = el(d, 'section', 'layout full', 0, cover, b, block(d, { say: 8 }), el(d, 'p', 'foot', 20));
+    d.body.append(el(d, 'main', '', 0, full));
+    paginate(d as unknown as Document, asEl(full), { box });
+    const text = all(full).find((e) => e.className === 'plate-text');
+    assert.ok(text, `${name}, ${say}: the block is a plate`);
+    const beside = all(text!);
+    assert.ok(beside.some((e) => e.className === 'case') && beside.some((e) => e.className === 'rd'), `${name}, ${say}: the case and its readings stand beside the figure`);
+    assert.ok(!beside.some((e) => e.className === 'labs'), `${name}, ${say}: the lab table that does not fit goes on in the columns`);
+    assert.equal(all(full).filter((e) => e.className === 'labs').length, 1, `${name}, ${say}: and prints once`);
+    const rail = all(full).find((e) => e.className === 'rail');
+    assert.ok(rail && all(sheetsOf(full)[0]!).includes(rail), `${name}, ${say}: the running order is on page 1`);
+    assert.deepEqual(colsOver(full), [], `${name}, ${say}: every column holds what it has room for`);
+  }
+});
