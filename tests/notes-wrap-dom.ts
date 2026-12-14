@@ -2,6 +2,8 @@
 // element's height is its own `h` plus its children's; the few rules a plate needs are written out: a plate's body is as tall as its figure's room or its words (the figure stands out of the
 // flow), the floats that wrap the words take no height, a column holds what its sheet leaves, and a sheet is a box of a given height whose bands take theirs.
 export const SENTENCE_PX = 40;
+/** A line of a paragraph, px, where the document measures its paragraphs by their lines (`lineChars`). */
+export const LINE_PX = 15;
 
 export class El {
   className = ''; children: El[] = []; parentElement: El | null = null; text = ''; h = 0; attrs: Record<string, string> = {};
@@ -50,7 +52,9 @@ export class El {
     // (a chart set narrower is as much shorter, where the document says how wide its figures print (`figPx`): the tests of a figure set smaller to fit)
     const narrow = this.classList.contains('pic') && this.ownerDocument.figPx && Number.parseFloat(this.vars.width ?? '') > 0
       ? Number.parseFloat(this.vars.width!) / this.ownerDocument.figAtMm : 1;
-    const own = this.tagName === 'p' && !this.children.length ? this.text.split(/(?<=[.?!])\s+/).filter(Boolean).length * SENTENCE_PX : this.h * narrow;
+    // (`lineChars`: a paragraph is as tall as its lines, LINE_PX each, so it can break between words; else a sentence is SENTENCE_PX)
+    const lc = this.ownerDocument.lineChars, lines = (t: string): number => Math.ceil(t.length / lc) * LINE_PX;
+    const own = this.tagName === 'p' && !this.children.length ? (lc ? lines(this.text) : this.text.split(/(?<=[.?!])\s+/).filter(Boolean).length * SENTENCE_PX) : this.h * narrow;
     return own + kids;
   }
   /** A figure's height as printed: none, unless the document says how tall its figures print (`figPx` at `figAtMm` wide, then in step with the width it is set at: a column figure's own
@@ -83,6 +87,8 @@ export class Doc {
   bodyOver = 0;
   /** how tall each figure prints, px, at `figAtMm` wide (0: figures take no height, as before) */
   figPx = 0; figAtMm = 1;
+  /** characters a line (0: paragraphs measured by their sentences) */
+  lineChars = 0;
   createElement(tag: string) { return new El(tag, this); }
 }
 export const el = (doc: Doc, tag: string, cls: string, h = 0, ...kids: El[]) => { const e = doc.createElement(tag); e.className = cls; e.h = h; e.append(...kids); return e; };

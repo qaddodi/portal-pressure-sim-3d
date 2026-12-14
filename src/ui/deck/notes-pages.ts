@@ -163,6 +163,9 @@ const SNUG_TRIES = 3, SNUG_MM = 6;
 export const FREE_SHARE = 0.08;
 /** A sentence shorter than this, characters, is a widow when it stands alone at a column's foot or head (about two lines of a column). */
 export const WIDOW_CHARS = 120;
+/** Three lines of a column, characters: what a break between words must keep here over a break between sentences; the piece it keeps is more than two lines,
+ *  WIDOW_CHARS (design lead ruling, 14 Dec pm). */
+export const LINES_CHARS = 180;
 
 /** One piece of the notes: the element to place, and the section it came from (its fragment carries that section's classes, so it is styled as before). A block with a wrap figure (notes-wrap.ts)
  *  is a story: its plate goes across the sheet and the rest of it fills the columns under it; `fallback` is the pieces it is made of, for the one case no sheet can take its plate.
@@ -413,6 +416,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   let placed: Unit[] = [], held: Unit[] = [];
   // (whether the unit being laid is followed by its own block's words: its heading may then stand without its figure, the words after it, the figure waiting for the next column (item 14))
   let wordsNext = false;
+  /** the unit after the one being laid, where the caller knows it (a heading looks at the words it heads: roomFor) */
+  let after1: Unit | null = null;
   // (the sheets kept so far, the plates on them (they alternate sides), and the version being laid now: its plates, the figures set smaller, the blocks spilled into the columns)
   let kept = 0, plates = 0, laidPlates = 0, shrunk = 0, spilled = 0, aimsOut = !aims && !toc, aimsOff = false;
   const classed = (e: Element, cls: string): boolean => e.className.split(' ').includes(cls);
@@ -522,6 +527,19 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** A paragraph of background breaks between sentences, as a journal column breaks it: the longest run of its sentences that fits stays (put), the rest is returned, or null when no head fits.
    *  A unit taller than a whole column on its own (`alone`), or a block's top that runs over a column which holds something, breaks between its parts instead: its title and key line here, its
    *  picture heading the next column. A question never breaks from its answer, nor a chart or a figure from its caption. */
+  /** A block's top that is its heading alone (its small line, title and key line). */
+  const headOnly = (u: Unit): boolean => u.el.matches('div.top') && u.el.children.length > 0 && kidsOf(u.el).every(headish);
+  /** Whether the words `w` that a heading heads can start under it in this column: whole, or broken (split) with its least piece here. Nothing is left laid. */
+  const roomFor = (w: Unit | null): boolean => {
+    if (!w || !texty(w)) return true;
+    put(w);
+    const fits = !over();
+    undo(w);
+    if (fits) return true;
+    const n = placed.length, rest = split(w);
+    if (rest && placed.length > n) undo(placed.at(-1)!);
+    return !!rest;
+  };
   /** A unit of words a heading may stand over while its figure waits for the next column: a paragraph of the background, a question, or what is on screen alone. */
   const texty = (u: Unit): boolean => u.el.matches('div.say') || u.el.matches('div.ask')
     || (u.el.matches('div.top') && u.el.children.length > 0 && kidsOf(u.el).every((k) => k.matches('div.screen')));
@@ -556,21 +574,42 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         if (bare(k) && !floatAfter(k)) continue;
         const head = part(0, k, u.el.classList.contains('cont'));
         put(head);
-        if (!over()) return part(k, kids.length, true);
+        // (a heading that stays while its figure goes on keeps three lines of its own words under it, or goes on too)
+        if (!over() && (!bare(k) || roomFor(after1))) return part(k, kids.length, true);
         undo(head);
       }
       return null;
     }
     const p = u.breaks ? u.el.firstElementChild : null, text = p?.textContent ?? '';
+    if (!p) return null;
     const said = sentencesOf(text);
-    if (!p || said.length < 2) return null;
-    const part = (from: number, to: number, cont: boolean): Unit => {
+    const piece = (words: string, cont: boolean, on: boolean): Unit => {
       const el = u.el.cloneNode(false) as HTMLElement, q = p.cloneNode(false) as HTMLElement;
-      q.textContent = said.slice(from, to).join(' ');
+      q.textContent = words;
       el.append(q);
       if (cont) el.classList.add('cont');
-      return { ...u, el, first: u.first && !cont, last: cont ? u.last : false, goesOn: from > 0 ? true : u.goesOn };
+      return { ...u, el, first: u.first && !cont, last: cont ? u.last : false, goesOn: on ? true : u.goesOn };
     };
+    const part = (from: number, to: number, cont: boolean): Unit => piece(said.slice(from, to).join(' '), cont, from > 0);
+    const own = u.el.classList.contains('cont');
+    // (and between words, as a journal column breaks its lines, where that keeps at least LINES_CHARS more of the paragraph here than its sentences can, and leaves WIDOW_CHARS or more to go on:
+    // a heading needs three lines of its own words under it, and a long sentence that did not fit left the room under the heading blank (design lead ruling, 14 Dec pm))
+    const words = text.split(' ');
+    const byWords = (atLeast: number): Unit | null => {
+      let a = 0, b = words.length - 1;
+      while (a < b) {
+        const k = Math.ceil((a + b) / 2), head = piece(words.slice(0, k).join(' '), own, false);
+        put(head);
+        const o1 = over();
+        undo(head);
+        if (o1) b = k - 1; else a = k;
+      }
+      const head = words.slice(0, a).join(' '), tail = words.slice(a).join(' ');
+      if (head.length <= WIDOW_CHARS || head.length < atLeast + LINES_CHARS || tail.length < WIDOW_CHARS) return null;
+      put(piece(head, own, false));
+      return piece(tail, true, true);
+    };
+    if (said.length < 2) return byWords(0);
     // (no widow at a column's foot or head, the reviews' "no 1-line splits": a piece of one short sentence never stands alone there, while one long sentence (two lines or more) may,
     // so a column's foot under a plate takes the paragraph's opening sentence rather than stand blank (Tipping 3, 14 Dec: two sentences were asked for there, one of five lines fitted))
     const widow = (from: number, to: number): boolean => to - from < 2 && (said[from]?.length ?? 0) < WIDOW_CHARS;
@@ -584,8 +623,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     }
     // (a tail of one short sentence: one sentence less stays, so two go on)
     if (lo > 1 && widow(lo, said.length)) lo--;
-    if (lo < 1 || widow(0, lo) || widow(lo, said.length)) return null;
-    put(part(0, lo, u.el.classList.contains('cont')));
+    const ok = !(lo < 1 || widow(0, lo) || widow(lo, said.length));
+    const finer = byWords(ok ? said.slice(0, lo).join(' ').length : 0);
+    if (finer) return finer;
+    if (!ok) return null;
+    put(part(0, lo, own));
     return part(lo, said.length, true);
   };
   /** A figure in a column that runs over it, set a little smaller (at most a sixth) to stay beside its words; or, for the last piece of a block, the block's figure already in this column. */
@@ -688,7 +730,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     for (;;) {
       const fresh1 = empty();
       put(u);
-      if (!over() || shrink(u)) return 'ok';
+      // (a heading alone in its unit stays at a column's foot only with three lines of its own words under it (design lead ruling, 14 Dec pm): else it heads the next column)
+      if ((!over() || shrink(u)) && (fresh1 || !headOnly(u) || roomFor(after1))) return 'ok';
       undo(u);
       if (fresh1) {
         const rest = split(u, true);
@@ -719,7 +762,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const outer = held;
     held = [];
     try {
-      for (const u of us) if (flow(u, true) !== 'ok') return false;
+      for (const [i, u] of us.entries()) {
+        after1 = us[i + 1] ?? null;
+        if (flow(u, true) !== 'ok') return false;
+      }
+      after1 = null;
       const last = held;
       held = [];
       for (const u of last) if (flow(u, false) !== 'ok') return false;
@@ -1097,8 +1144,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // (words of the block come next: its background, its question, or what is on screen (a case is words): the journal rule, a figure that does not fit the rest of the column goes
       // to the next column's head and these words fill the room under its heading (his ask, 14 Dec pm: half-empty columns before a figure that did not fit, dozens of pages))
       wordsNext = !!after && after.from === u.from && !after.story && texty(after);
+      after1 = after ?? null;
       const r = flow(u, true);
       wordsNext = false;
+      after1 = null;
       if (r === 'ok') { queue.shift(); continue; }
       queue[0] = r;
       break;
