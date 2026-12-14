@@ -1,0 +1,46 @@
+// The opening and the end of the printed Lecture notes (src/ui/deck/notes-end.ts, handout.ts), as the owner's brief of 14 Dec 2026 asks: the end of a chapter reads as a textbook's review.
+//   1. no brace is left in anything the notes print: the Day talk's closing question printed "a portal flow of {pvFlow@fasting}" as written, because the summary, the aims and the
+//      questions to close were never read through the readings' braces as a slide's words are;
+//   2. each line of "In this chapter" carries the page its first block starts on, found after the sheets are laid (numberOutline);
+//   3. the review's sizes all follow one scale (--e), which fitEnd sets, and its numbers, kickers and hairlines are the review's own.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
+import { CSS, handoutHTML } from '../src/ui/deck/handout.ts';
+import { numberOutline, END_SCALES } from '../src/ui/deck/notes-end.ts';
+import { Doc, el, para, all, type El } from './notes-wrap-dom.ts';
+
+const IDS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
+
+test('no brace of a reading is left in anything any talk prints, the cover and the review questions included', async () => {
+  const bad: string[] = [];
+  for (const id of IDS) {
+    const d = (await loadBuiltin(id))!;
+    const text = handoutHTML(d).replace(/<style>[\s\S]*?<\/style>/, '').replace(/<[^>]+>/g, ' ');
+    for (const m of text.matchAll(/\{[^}]{1,40}\}/g)) bad.push(`${id}: ${m[0]}`);
+  }
+  assert.deepEqual(bad, [], 'read the words through plainText (handout.ts plain)');
+});
+
+test('a line of the running order carries the page of the block it starts at, and none where no block is found', () => {
+  const doc = new Doc();
+  const li = (at: string | null) => { const e = el(doc, 'li', '', 0, el(doc, 'span', 'rt', 0), el(doc, 'span', 'pg', 0)); if (at) e.setAttribute('data-at', at); return e; };
+  const lines = [li('1'), li('5'), li('9'), li(null)];
+  const rail = el(doc, 'nav', 'rail', 0, el(doc, 'ol', '', 0, ...lines));
+  const head = (n: string) => { const hn = el(doc, 'span', 'hn n', 0); hn.text = n; return el(doc, 'section', 'slide', 0, el(doc, 'div', 'top', 0, el(doc, 'h2', '', 0, hn))); };
+  const sheet = (...k: El[]) => el(doc, 'div', 'sheet', 0, el(doc, 'div', 'cols', 0, el(doc, 'div', 'col', 0, ...k)));
+  const host = el(doc, 'div', 'sheets', 0, sheet(rail, head('1')), sheet(head('2'), head('3–4')), sheet(head('5')));
+  numberOutline(host as unknown as HTMLElement);
+  assert.deepEqual(lines.map((l) => l.children[1]!.textContent), ['1', '3', '', ''], 'block 5 is at page 3; block 9 and the line with none print no number');
+  assert.ok(all(host).length > 0 && para(doc, '').tagName === 'p');
+});
+
+test('the review is set by one scale: every size of its questions, answers and kickers reads --e, and the scales go down from the largest', () => {
+  for (const rule of ['.check .q', '.check .a', '.later .from']) {
+    const at = CSS.lastIndexOf(`.full.paged ${rule} {`);
+    assert.ok(at > 0, `${rule} is set for the sheets`);
+    assert.match(CSS.slice(at, CSS.indexOf('}', at)), /font-size: calc\(var\(--e\)/, `${rule} follows --e`);
+  }
+  assert.deepEqual([...END_SCALES], [...END_SCALES].sort((a, b) => b - a));
+  assert.ok(END_SCALES.every((s) => s > 1 && s <= 1.3), 'type at most a third larger: a short review stands in its own type, it does not shout');
+});

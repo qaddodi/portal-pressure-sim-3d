@@ -16,6 +16,7 @@
 import { CREDIT } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
 import { columnAll, layNames } from './figures/names-dom.ts';
+import { finishSheets } from './notes-end.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
   captionMm, figWMax, figShare, fill, plateEls, plateOf, roomOf, sentencesOf,
@@ -896,6 +897,8 @@ function lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units:
   });
   finMark(host);
   growAll(host);
+  // (the running order's pages and the chapter review's scale: notes-end.ts)
+  finishSheets(host);
   probe.remove();
   return host;
 }
