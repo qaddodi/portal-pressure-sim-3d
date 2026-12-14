@@ -133,10 +133,10 @@ export const labsCSS = (S: string): string => `
   ${S} .screen .labs:first-child { margin-top: 0; } ${S} .screen > * + .labs { margin-top: 4mm; }
   ${S} .labs :is(th, td) { padding: 1.5mm 2mm 1.5mm 0; text-align: left; vertical-align: baseline; font-weight: 400; font-family: Inter, system-ui, sans-serif; }
   ${S} .labs thead th { padding-top: 1.4mm; padding-bottom: 1.2mm; border-bottom: .5pt solid var(--ink);
-    font-size: 5.8pt; line-height: 1.2; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+    font-size: 6.4pt; line-height: 1.2; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
   ${S} .labs tbody tr + tr :is(th, td) { border-top: .5pt solid var(--rule); }
   ${S} .labs tbody + tbody tr.lt th { border-top: .5pt solid var(--ink); }
-  ${S} .labs tr.lt th { padding: 2mm 0 .6mm; font-size: 5.8pt; line-height: 1.2; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+  ${S} .labs tr.lt th { padding: 2mm 0 .6mm; font-size: 6.4pt; line-height: 1.2; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
   ${S} .labs tr.lt + tr :is(th, td) { border-top: 0; padding-top: .8mm; }
   ${S} .labs tbody th { font-weight: 500; }
   ${S} .labs .ls { display: block; margin-top: .3mm; font-size: 6.4pt; line-height: 8pt; font-weight: 400; color: var(--ink-3); }
