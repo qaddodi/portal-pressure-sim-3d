@@ -213,15 +213,23 @@ export function plotNumbers(pl, fr, X, Y, fs, keepOff = [], part = 'all') {
     put(text, x, y, anchor, 'pze-t on');
   }
   // (A name in the longest form that touches nothing standing; the shortest where every form does.)
-  const name = (a, x, y, anchor, room) => {
+  const name = (a, x, y, anchor, room, slide) => {
     const forms = [...new Set(a.only ? [a[a.only]] : [a.fullFrom > W ? null : a.name, a.short, a.abbr, a.key].filter(Boolean))].filter((t) => est(t, fs, 0.62) <= room);   // (fullFrom: the full name only on a plot this wide)
     const ok = forms.find((t) => !taken.some((o) => hit(boxOf(t, x, y, anchor), o)));
-    put(ok ?? forms.at(-1) ?? a.key, x, y, anchor, 'pze-ax', true);
+    if (!ok && slide) {
+      // (every form touches a point or a number where it stands: the name slides along its axis, a line at a time,
+      //  to the first clear place, so a patient's dot never sits on the axis's name)
+      for (let k = 1; k <= 6; k++) {
+        const at = forms.find((t) => !taken.some((o) => hit(boxOf(t, x + slide[0] * k, y + slide[1] * k, anchor), o)));
+        if (at) { put(at, x + slide[0] * k, y + slide[1] * k, anchor, 'pze-ax', true); return; }
+      }
+    }
+    put(ok ?? forms.at(-1) ?? a.abbr ?? a.key, x, y, anchor, 'pze-ax', true);
   };
   // (axisNames: false leaves the names off a plane drawn only to show the zones' shape.)
   if (part !== 'ticks' && pl.axisNames !== false) {
-    name(pl.x, W - PAD - 3, foot, 'end', W * 0.6);
-    name(pl.y, PAD + 3, PAD + 3 + fs * 0.8, 'start', W * 0.6);
+    name(pl.x, W - PAD - 3, foot, 'end', W * 0.6, [-fs * 1.2, 0]);
+    name(pl.y, PAD + 3, PAD + 3 + fs * 0.8, 'start', W * 0.6, [0, fs * 1.2]);
   }
   if (part !== 'names') for (const [, text, x, y, anchor] of rest) put(text, x, y, anchor, 'pze-t');
   return out;

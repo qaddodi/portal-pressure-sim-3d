@@ -39,11 +39,16 @@ const UNITS = 'mmHg|mm|cm|nm|µm|mL|dL|L|mg|g|kg|µg|ng|mEq|mmol|IU|U|min|h|hour
 const GLUE = new RegExp(`(\\d) (?=(?:${UNITS})(?![\\w/])|(?:mL|L|mg|g|mEq)/)|\\b(Figs?\\.|Sections?|pp?\\.) (?=\\d)`, 'g');
 export const glue = (t: string): string => t.replace(GLUE, (_m, d: string | undefined, w: string | undefined) => `${d ?? w}\u00a0`);
 
-/** `glue` over every text of a laid-out page, in place (done on the page, not in the markup the notes are made from: the words in the markup stay as written). */
+/** The medical prefixes a long word breaks after, as a textbook breaks it ("trans-jugular", "porto-systemic"): the browser's dictionary broke "tran-sjugular" (outside audit 14 Dec, item 10).
+ *  A soft hyphen goes after the prefix when a consonant and five letters or more follow it; a word that carries a soft hyphen breaks only there. A figure's names (svg) are never broken. */
+const SOFT = /\b(trans|porto|intra|extra|hepato|spleno|meso|gastro|esophago|supra|hyper)(?=[bcdfghjklmnpqrstvwxz][a-z]{5,})/gi;
+export const softHyphens = (t: string): string => t.replace(SOFT, '$1\u00ad');
+
+/** `glue` and `softHyphens` over every text of a laid-out page, in place (done on the page, not in the markup the notes are made from: the words in the markup stay as written). */
 export function glueDom(root: Element): void {
   const doc = root.ownerDocument, walk = doc.createTreeWalker(root, 4);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-    const t = n.nodeValue ?? '', g = glue(t);
+    const t = n.nodeValue ?? '', inSvg = !!n.parentElement?.closest('svg'), g = inSvg ? glue(t) : softHyphens(glue(t));
     if (g !== t) n.nodeValue = g;
   }
 }

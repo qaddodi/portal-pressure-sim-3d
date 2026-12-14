@@ -28,7 +28,7 @@ export { endOf, itemFor };
 import { pressOption } from './press-opt.ts';
 import { sameAs, sameKey, stampState } from './states.ts';
 import { stampStep } from './proc-steps.ts';
-import { foldAlike, keepsFor } from './pair-alike.ts';
+import { chartsAscites, foldAlike, keepsFor } from './pair-alike.ts';
 import type { ChoiceRef } from '../../debug/audit/capture-fast-plan.ts';
 import { allInstrumentSlides, takeScopes } from './instruments.ts';
 
@@ -187,7 +187,11 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
       // (a figure of a group with a name of its own, the lobule's views: its label and lens go on it as a panel, group.ts tagPanel; a button's is marked by states.ts)
       let out = svg && a.label && !a.button ? stampStep(tagPanel(svg, { label: a.label, lens: a.lens }), a) : svg;
       // (a timeline whose two pictures look alike prints the days done once, with a note: pair-alike.ts)
-      if (restOf.has(a.of) && out) { out = await foldAlike(asks, i, out, kept, on.took); if (out?.startsWith('<svg') && !out.startsWith('<svg data-same')) kept.set(i, out); }
+      if (restOf.has(a.of) && out) {
+        const apart = chartsAscites(deck.id, a.slide);
+        out = await foldAlike(asks, i, out, kept, on.took, apart);
+        if (out?.startsWith('<svg') && !out.startsWith('<svg data-same')) kept.set(i, out);
+      }
       on.took(i, out);
     }
     // (the instruments' pictures, at their slides' states; a failure here never costs a figure: instruments.ts)

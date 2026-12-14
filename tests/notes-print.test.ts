@@ -142,3 +142,12 @@ test('a phone fits the sheet to its screen as held, whatever wide width the page
   const box = sheetBox('letter', true), px = (box.w * 96) / 25.4;
   assert.ok(px * sheetFit(screenWidth(1280, 1280, 440), box) < 440, 'the whole sheet within a 440 px screen');
 });
+
+test('a long medical word breaks after its prefix, never inside it (the outside audit, 14 Dec: "tran-sjugular")', async () => {
+  const { softHyphens } = await import('../src/ui/deck/notes-type.ts');
+  assert.equal(softHyphens('a transjugular route'), 'a trans­jugular route');
+  assert.equal(softHyphens('the portosystemic gradient'), 'the porto­systemic gradient');
+  assert.equal(softHyphens('Intrahepatic'), 'Intra­hepatic');
+  // (a vowel after the prefix, or a short word, is left to the browser)
+  assert.equal(softHyphens('transient transudate transit'), 'transient transudate transit');
+});
