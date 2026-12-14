@@ -683,7 +683,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     drop(trial.plate);
     if (can < least * want) return fail();
     // (the panels of a group are never printed under PANEL_MIN_SHARE of the measure, except on a bare sheet, where nothing larger can be had)
-    const wide = (h: number): boolean => !s.group || bare || panelShare(s, Math.min(h * s.aspect, figWMax(page.w, share)), page.w) >= PANEL_MIN_SHARE;
+    // (on a bare sheet the largest size stands even when its panels come under the least, nothing larger being had; a smaller one never does: the figure is not shrunk there to keep the block's
+    // words on the sheet, which printed Circulation's five panels as thumbnails)
+    const wide = (h: number): boolean => !s.group
+      || panelShare(s, Math.min(h * s.aspect, figWMax(page.w, share)), page.w) >= PANEL_MIN_SHARE || (bare && h >= Math.min(want, can) - 1e-6);
     if (!wide(Math.min(want, can))) return fail();
     // (a figure of height h, its words filled beside it: null when the plate leaves the columns no room)
     const attempt = (h: number): { plate: HTMLElement; rest: HTMLElement[]; g: Plate } | null => {
