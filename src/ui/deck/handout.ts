@@ -515,7 +515,7 @@ function screenHTML(
   const key = keyHTML(parts, fps, fpAt);
   // (the readings the page already prints, in its words or on its chart with the unit, are not said again)
   const printed = `${(key + rows.join('')).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')} ${others}`;
-  const rd = readoutsOf(last, fps[parts.length - 1] ?? null, before, (id) => fpAt(id), said, printed, labels), t = readoutsHTML(held ? freshReadout(held, rd) : rd);
+  const rd = readoutsOf(last, fps[parts.length - 1] ?? null, before, (id) => fpAt(id), said, printed, labels, parts.some((p) => !!p.vignette)), t = readoutsHTML(held ? freshReadout(held, rd) : rd);
   // (the same readings as the block before printed, the model not having moved between two slides: they print once, with the first)
   if (t) rows.push(t);
   // (the test cards' laboratory readings, ruled as a textbook's lab table: notes-labs.ts)

@@ -89,3 +89,16 @@ test('every readout of every talk is one aligned row, named in plain words, with
   assert.ok(rows > 200, `${rows} readouts printed across the talks`);
   assert.deepEqual(bad, []);
 });
+
+test('a block that opens a new case prints no "from": a readout counts from this patient\'s own earlier state, never another patient\'s (ruling A7, same-gradient p4 "56% from 97%")', async () => {
+  const was = fp({ pv: 9.5, ppg: 4.1, hvpg: 3, pvFlow: 1.1, liver: 0.97, shunt: 0.02 }), now = fp({ pv: 21, ppg: 15, hvpg: 14, pvFlow: 0.8, liver: 0.56, shunt: 0.4 });
+  const changes = (rows: Readout[]) => rows.flatMap((r) => r.notes.filter((n) => !/^mean /.test(n)));
+  assert.ok(changes(readoutsOf(tiles(['pv', 'liver'], { delta: 'ref' }), now, null, () => was)).length > 0, 'the same patient later: its change is said');
+  assert.deepEqual(changes(readoutsOf(tiles(['pv', 'liver'], { delta: 'ref' }), now, null, () => was, new Set(), '', [], true)), [], 'a block opening a new case');
+  const bad: string[] = [];
+  for (const id of deckOrder()) {
+    const d = (await loadBuiltin(id))!;
+    for (const s of d.slides) if (s.vignette && s.tiles) for (const n of changes(readoutsOf(s, now, was, () => was))) bad.push(`${id}/${s.id}: ${n}`);
+  }
+  assert.deepEqual(bad, []);
+});
