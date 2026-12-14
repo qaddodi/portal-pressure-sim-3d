@@ -92,6 +92,16 @@ const HAND = {
     check: 'unchecked',
     guard: [`\\{(?:>=|≥)${LSM_CUTS.ruleIn} kPa\\}`, `(?:LSM|liver stiffness)(?: measurement)? ≥${LSM_CUTS.ruleIn} kPa`],
   },
+  'lsm.rulein.bmi': {
+    text: 'a BMI <30', value: 30, unit: 'kg/m²',
+    means: `The LSM rule-in (${LSM_CUTS.ruleIn} kPa or more) holds in MASLD only at a BMI under 30; at 30 or more ANTICIPATE-NASH or the spleen stiffness decides, `
+      + 'so a stiffness plane reads such a case as indeterminate.',
+    source: { doc: B8, ref: '1.16b', quote: null },
+    check: 'unchecked',
+    note: 'Owner ruling H4, 14 Dec 2026 ("Mark it indeterminate"): the stiffness plane reads a case at a BMI of 30 or more whose LSM alone is in the CSPH zone '
+      + 'as indeterminate (ui/charts/plane/model.ts zoneOf).',
+    guard: ['BMI <30', 'BMI ≥30'],
+  },
   'ssm.rulein': {
     text: `>${SSM_CUTS.ruleIn} kPa`, value: SSM_CUTS.ruleIn, unit: 'kPa',
     means: `A spleen stiffness above ${SSM_CUTS.ruleIn} kPa on the 100 Hz probe rules CSPH in (compensated advanced chronic liver disease of any cause).`,

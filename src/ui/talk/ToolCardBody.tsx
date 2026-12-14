@@ -32,6 +32,7 @@ import { FlowsCard } from '../charts/flows/FlowsCard.tsx';
 import { flowsInputOf } from '../charts/flows/parts.ts';
 import { PlaneCard } from '../charts/plane/PlaneCard.tsx';
 import { loadPoints, planeRows, pointsSync, trailStops } from '../charts/plane/data.ts';
+import { withPatient } from '../charts/plane/model.ts';
 import { TrialCard, PressureCard, TrialPairCard } from '../charts/trial/TrialCard.tsx';
 import type { PairRow } from '../charts/trial/pair.ts';
 import { ForestCard } from '../charts/forest/ForestCard.tsx';
@@ -190,7 +191,8 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
     case 'lumen': return <LumenCard params={((x) => (isParams(x) ? x : null))(params ?? patient.params)} vessel={(tool.vessel as string | undefined) ?? 'PV_TRUNK'} site={(tool.site as string | undefined) ?? null} name={(tool.name as string | undefined) ?? null} ghost={typeof tool.was === 'string' ? ghostThrombus(results?.[copied.slides.findIndex((x) => x.id === tool.was)]?.params, (tool.vessel as string | undefined) ?? 'PV_TRUNK') : null} />;
     // (the slide's own fingerprint, as 2D's tool-flows reads it (fp.at.Q): never the live frame, whose flows pulse with every beat and made the bar jump between 57 % and 81 %)
     case 'flows': return <FlowsCard of={tool.of === 'inflow' ? 'inflow' : 'portal'} input={flowsInputOf(fp as never)} healthy={flowsInputOf(healthy as never)} />;
-    case 'plane': return <PlaneCard plane={tool.plane as never} ring={fp as never} stops={trailStops(tool.trail as never, fpOf as never) ?? undefined} />;
+    // lint-ok unsafe-cast: the copied tool is untyped JSON, read as every case of this switch reads it (the line changed only to lay the slide's BMI on the case, H4)
+    case 'plane': return <PlaneCard plane={tool.plane as never} ring={withPatient(fp, tool.patient) as never} stops={trailStops(tool.trail as never, fpOf as never) ?? undefined} />;
     case 'trial': {
       // A trial card never carries the HVPG scale (Mohammad, 3 Dec 2026, Varices 9: "wtf is that HVPG bar"; the slide's HVPG is in the header row). The scale stands
       // alone on a beta-blocker slide with no trial (the Treatment talk): the slide's own HVPG, and the one its change started from.
