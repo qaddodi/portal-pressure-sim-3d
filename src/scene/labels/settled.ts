@@ -33,6 +33,12 @@ let shown: ShownFp = null, held = false;
 export function setShownFp(fp: ShownFp, hold = false): void { shown = fp ?? null; held = !!fp && hold; }
 export const shownFp = (): ShownFp => shown;
 
+/** Whether the model stands exactly on a saved state the snapshot host put back and paused (set by the host, src/debug/snapshot/host-pin.ts; null in the app).
+ *  That state IS the slide's own, so the labels read its numbers: a still taken of it (a notes figure, an audit capture) prints the slide's number, never the beat the frame happened to hold
+ *  (Circulation 1, 14 Dec: portal vein 9.4 on the figure, 9.5 in the readout beside it, 9.0 on slides 4 and 5 of the same state). */
+let pinnedProbe: (() => boolean) | null = null;
+export function setPinnedProbe(probe: (() => boolean) | null): void { pinnedProbe = probe; }
+
 /** The metric keys a station's number is taken from (ui/action/read.ts BAR_KEY), as the fingerprint carries them. */
 const KEYS = ['pv', 'whvp', 'fhvp', 'hvpg', 'ivc', 'ra', 'ppg'] as const;
 
@@ -55,15 +61,16 @@ let kept: { f: FrameLike; fp: ShownFp; view: FrameLike; held: boolean } | null =
 export function settledFrame<F extends FrameLike>(f: F | null | undefined, fp: ShownFp = shown): F | null {
   if (!f) return null;
   if (!fp?.at?.P) return f;
-  if (kept && kept.f === f && kept.fp === fp && kept.held === held) return kept.view as F;
+  const pinned = !!pinnedProbe?.();
+  if (kept && kept.f === f && kept.fp === fp && kept.held === (held || pinned)) return kept.view as F;
   let view: FrameLike = f;
-  if (held || atRest(f, fp)) {
+  if (held || pinned || atRest(f, fp)) {
     const m: Record<string, unknown> = { ...(f.metrics as Record<string, unknown> | undefined) };
     for (const k of KEYS) if (typeof fp[k] === 'number' && Number.isFinite(fp[k])) m[k] = fp[k];
     // (the right atrium's bar reading, `vitals.ra`, is the number the station prints before `ra`)
     if (typeof fp.ra === 'number' && m.vitals && typeof m.vitals === 'object') m.vitals = { ...(m.vitals as object), ra: fp.ra };
     view = { ...f, P: fp.at.P, Pf: fp.at.P, Q: fp.at.Q ?? f.Q, Qf: fp.at.Q ?? f.Qf, metrics: m };
   }
-  kept = { f, fp, view, held };
+  kept = { f, fp, view, held: held || pinned };
   return view as F;
 }
