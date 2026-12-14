@@ -3,7 +3,7 @@
 // Judged on synthetic pictures the size the page reads them at (ISLAND_W).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ISLAND_W, groundFaults, islandAlpha, onPaper, paperAlpha, type Rgb } from '../src/ui/deck/figures/wrap.ts';
+import { CUT_PX, ISLAND_W, bakedAlpha, groundFaults, islandAlpha, islandSoft, onPaper, paperAlpha, upsample, type Rgb } from '../src/ui/deck/figures/wrap.ts';
 
 const GROUND: Rgb = [244, 240, 232];
 type Px = { data: Uint8ClampedArray; w: number; h: number };
@@ -58,4 +58,29 @@ test('a scene whose ground runs to the frame edge, and a figure with black vesse
 test('a plate (a picture that fills its frame) is judged only for near-black areas', () => {
   const flat = new Float32Array(W * H).fill(1);
   assert.deepEqual(groundFaults({ data: onPaper(scene, flat), w: W, h: H }, { island: false, plate: true }), []);
+});
+
+// The cut is baked into the picture's pixels at their full size (owner, 14 Dec 2026, "crisp at print resolution ... cut cleanly"): no mask rides on the picture, so no page that prints to PDF
+// can spread the edge over the few pixels of a small mask image.
+test('an island is cut at the full size of the picture with an edge about CUT_PX wide, where the coarse copy ramps over several of its own cells', () => {
+  const soft = islandSoft(island, GROUND)!;
+  assert.ok(soft);
+  const scale = 4, w = W * scale, h = H * scale, a = bakedAlpha({ data: soft, w: W, h: H }, w, h);
+  const row = Math.round(h / 2) * w;
+  // (across the disc's edge at about 100 + 1 cells out: from kept to paper in a few device pixels)
+  let first = -1, last = -1;
+  for (let x = Math.round(w / 2); x < w; x++) { const v = a[row + x]!; if (first < 0 && v < 0.98) first = x; if (last < 0 && v < 0.02) { last = x; break; } }
+  assert.ok(first > 0 && last > first, 'an edge is found');
+  assert.ok(last - first <= Math.ceil(CUT_PX * 2) + 1, `the edge spans ${last - first} px at 4x the copy, the coarse ramp was ${3 * scale}`);
+  assert.ok(a[row + Math.round(w / 2)]! > 0.999, 'the middle is kept');
+  assert.ok(a[row + Math.round(w / 2 + 109 * scale)]! < 0.001, 'the glow round it is paper');
+  assert.ok(a[0]! < 0.001 && a[w * h - 1]! < 0.001, 'the corners of the frame are paper');
+});
+
+test('a figure with no island wears the fade at its own frame alone, and upsample holds a flat field flat', () => {
+  const a = bakedAlpha(null, 120, 90), p = paperAlpha(120, 90);
+  assert.equal(a.length, p.length);
+  for (let i = 0; i < a.length; i += 37) assert.equal(a[i], p[i]);
+  const flat = upsample(new Float32Array(12).fill(0.5), 4, 3, 17, 13);
+  assert.ok(flat.every((v) => Math.abs(v - 0.5) < 1e-6));
 });

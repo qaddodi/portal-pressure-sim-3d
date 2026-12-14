@@ -14,6 +14,11 @@ export type BoxName = keyof typeof BOX;
 /** The box for a subject of this shape (its width over its height, as the layout judges a slide's room: plan.ts figureAspect). */
 export const boxFor = (aspect: number): BoxName => (aspect < 1 ? 'tall' : 'wide');
 
+/** A slide whose figure is a microscope picture: the lobule or the sinusoid (the drawing is 1 to 2 px lines and fine tissue, printed at the width of a column or more). */
+export const isMicroscope = (s: Slide): boolean => s.scene?.view === 'lobule' || s.scene?.view === 'sinusoid';
+/** The least pixel ratio a microscope figure is drawn at (about 300 dpi at 110 mm on paper), and the JPEG quality it is kept at (the thin coloured lines of the tissue keep their edges). */
+export const MICRO_RATIO = 2, MICRO_QUALITY = 0.92;
+
 export interface FigureAsk {
   /** the block's first slide id: the notes place the figure under that block's title */
   block: string;

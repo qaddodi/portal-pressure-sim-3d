@@ -236,15 +236,56 @@ export function inkCore(px: Pixels, ground: Rgb, close = 3): Float32Array {
   return filled(shrink(grow(strong, w, h, close), w, h, close), w, h);
 }
 
-/** The alpha of an island drawing cut to its own shape (its core, one cell more, a one-cell feather, times the fade at the picture's edge), or null when the picture is a scene. */
-export function islandAlpha(px: Pixels, ground: Rgb): Float32Array | null {
+/** An island drawing's own shape as a soft alpha at the picture's size (its core, one cell more, a one-cell feather), without the fade at the picture's edge; null when the picture is a scene. */
+export function islandSoft(px: Pixels, ground: Rgb): Float32Array | null {
   const { w, h, data } = px, core = inkCore(px, ground);
   let seen = 0, inside = 0;
   for (let i = 0; i < w * h; i++) if (inkOf(data, i, ground) > SEEN_INK) { seen++; if (core[i]) inside++; }
   if (!seen || inside < ISLAND_SHARE * seen) return null;
-  const cut = blur(blur(grow(core, w, h, 1), w, h, 1, true), w, h, 1, false), edge = paperAlpha(w, h);
-  for (let i = 0; i < w * h; i++) cut[i] = cut[i]! * edge[i]!;
-  return cut;
+  return blur(blur(grow(core, w, h, 1), w, h, 1, true), w, h, 1, false);
+}
+
+/** The alpha of an island drawing cut to its own shape (islandSoft times the fade at the picture's edge), or null when the picture is a scene. This is the outline the words are laid against;
+ *  the picture itself is cut with bakedAlpha. */
+export function islandAlpha(px: Pixels, ground: Rgb): Float32Array | null {
+  const soft = islandSoft(px, ground);
+  return soft ? edged(soft, px.w, px.h) : null;
+}
+/** `soft` (w x h) times the fade at the picture's own edge, as a new array. */
+export function edged(soft: Float32Array, w: number, h: number): Float32Array {
+  const edge = paperAlpha(w, h), out = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) out[i] = soft[i]! * edge[i]!;
+  return out;
+}
+
+/** How many device pixels the edge of a cut island is spread over when it is baked into the picture: a clean antialiased edge, not the soft ramp of the coarse copy it was found on. */
+export const CUT_PX = 1.6;
+
+/** `src` (sw x sh) read at w x h cells with bilinear weights (cell centres on cell centres, the edge held). */
+export function upsample(src: Float32Array, sw: number, sh: number, w: number, h: number): Float32Array {
+  const out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const fy = Math.min(sh - 1, Math.max(0, ((y + 0.5) * sh) / h - 0.5)), y0 = Math.floor(fy), y1 = Math.min(sh - 1, y0 + 1), ty = fy - y0;
+    for (let x = 0; x < w; x++) {
+      const fx = Math.min(sw - 1, Math.max(0, ((x + 0.5) * sw) / w - 0.5)), x0 = Math.floor(fx), x1 = Math.min(sw - 1, x0 + 1), tx = fx - x0;
+      const top = src[y0 * sw + x0]! * (1 - tx) + src[y0 * sw + x1]! * tx, bot = src[y1 * sw + x0]! * (1 - tx) + src[y1 * sw + x1]! * tx;
+      out[y * w + x] = top * (1 - ty) + bot * ty;
+    }
+  }
+  return out;
+}
+
+/** The alpha that is baked into a figure's pixels at its full size (w x h), so the picture reaches the paper already on white and no mask is laid over it (a mask is rasterised, at the
+ *  resolution of its own small image, wherever a page is printed to PDF, and its edge came out as a soft band several pixels wide): an island's own shape, found on a coarse copy (`soft`, sw x sh,
+ *  islandSoft), is sharpened to an edge CUT_PX wide at this size, times the fade at the picture's own edge; any other figure wears the fade alone. */
+export function bakedAlpha(soft: { data: Float32Array; w: number; h: number } | null, w: number, h: number): Float32Array {
+  const edge = paperAlpha(w, h);
+  if (!soft) return edge;
+  const up = upsample(soft.data, soft.w, soft.h, w, h);
+  // (the coarse copy is a ramp 3 of its cells wide: its middle, 0.5, is the cut; stretched so the ramp spans CUT_PX device pixels)
+  const k = (3 * w) / soft.w / CUT_PX;
+  for (let i = 0; i < w * h; i++) up[i] = softer((up[i]! - 0.5) * k + 0.5) * edge[i]!;
+  return up;
 }
 
 /** What the page shows of a figure as plain colours: its print pixels laid on paper under `alpha` (w x h, the same size as `px`). */

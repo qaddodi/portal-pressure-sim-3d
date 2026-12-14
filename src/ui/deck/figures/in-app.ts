@@ -18,9 +18,9 @@ import { readStyle } from '../../layout-snap.ts';
 import type { Item } from '../../shell/figure-image.ts';
 import type { Deck } from '../../../decks/schema.ts';
 import { LOOKS, type LookChoice } from '../../../looks/looks.ts';
-import type { FigureAsk } from './blocks.ts';
+import { MICRO_RATIO, MICRO_QUALITY, isMicroscope, type FigureAsk } from './blocks.ts';
 import { figureSvg, figureWords } from './svg.ts';
-import { GRID_W, INK_W, ISLAND_W, ROWS, figureAlpha, groundFaults, inkAttr, inkGrid, isPlate, islandAlpha, nameRects, onPaper, paperAlpha, parseColour, whitenGround, wrapRows,
+import { GRID_W, INK_W, ISLAND_W, ROWS, bakedAlpha, edged, figureAlpha, groundFaults, inkAttr, inkGrid, isPlate, islandSoft, nameRects, parseColour, whitenGround, wrapRows,
   wrapRowsLeft, type Rect } from './wrap.ts';
 import type { WalkHooks } from './run.ts';
 
@@ -28,7 +28,7 @@ import type { WalkHooks } from './run.ts';
 const SPEED = 20;
 /** The figure's pixel ratio: the capture's own (capture-all.ts, his iPhone captures), at most 2. */
 const RATIO_CAP = 2;
-/** The JPEG's quality (the figure is the only raster on the page). */
+/** The JPEG's quality (the figure is the only raster on the page); a microscope figure's is blocks.ts MICRO_QUALITY. */
 const QUALITY = 0.85;
 /** The longest the talk may take to open, and one figure to be drawn, ms of real time; past it the figure prints without a picture. */
 const OPEN_WAIT_MS = 30000, FIGURE_MS = 45000;
@@ -77,7 +77,8 @@ function alphaPng(alpha: Float32Array, w: number, h: number): string {
     return c.toDataURL('image/png');
   } finally { free(c); }
 }
-type Wrap = { id: string; mask: string; rows: number[]; left: number[]; plate?: boolean; island?: Float32Array };
+/** `island`: the outline the words are laid against; `soft`: the island's own shape on the coarse copy it was found on, which the picture is cut with at full size (wrap.ts bakedAlpha). */
+type Wrap = { id: string; mask: string; rows: number[]; left: number[]; plate?: boolean; island?: Float32Array; soft?: { data: Float32Array; w: number; h: number } };
 function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], id: string): Wrap | null {
   const w = GRID_W, h = Math.max(8, Math.round((out.height * w) / out.width));
   const small = Object.assign(document.createElement('canvas'), { width: w, height: h });
@@ -92,49 +93,45 @@ function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], 
     // (a picture filled to its edges prints whole, a plate with rounded corners: its outline is its box)
     if (isPlate({ data: px.data, w, h }, rgb)) { const box = Array.from({ length: ROWS }, () => 1); return { id, mask: '', rows: box, left: box, plate: true }; }
     // (a drawing standing as one island on the ground is cut to its own shape, at ISLAND_W cells: no wash, glow or streak of the stage's ground round it; its outline is that shape)
-    const big = readCopy(out, ISLAND_W), cut = big ? islandAlpha(big, rgb) : null;
-    if (big && cut) {
-      const rows = wrapRows(cut, big.w, big.h, names), left = wrapRowsLeft(cut, big.w, big.h, names);
-      if (rows.some((v) => v > 0)) return { id, mask: alphaPng(cut, big.w, big.h), rows, left, island: cut };
+    const big = readCopy(out, ISLAND_W), soft = big ? islandSoft(big, rgb) : null;
+    if (big && soft) {
+      const cut = edged(soft, big.w, big.h), rows = wrapRows(cut, big.w, big.h, names), left = wrapRowsLeft(cut, big.w, big.h, names);
+      if (rows.some((v) => v > 0)) return { id, mask: '', rows, left, island: cut, soft: { data: soft, w: big.w, h: big.h } };
     }
     const alpha = figureAlpha({ data: px.data, w, h }, rgb), rows = wrapRows(alpha, w, h, names), left = wrapRowsLeft(alpha, w, h, names);
     if (!rows.some((v) => v > 0)) return null;
-    // (the outline is read from the wash round what is drawn; the picture itself wears only the fade at its own edge, so nothing bleeds: wrap.ts paperAlpha)
-    const shown = paperAlpha(w, h), m = g.createImageData(w, h);
-    for (let i = 0; i < w * h; i++) { m.data[i * 4] = m.data[i * 4 + 1] = m.data[i * 4 + 2] = 255; m.data[i * 4 + 3] = Math.round(shown[i]! * 255); }
-    g.putImageData(m, 0, 0);
-    return { id, mask: small.toDataURL('image/png'), rows, left };
+    // (the outline is read from the wash round what is drawn; the picture itself wears only the fade at its own edge, baked into its pixels: wrap.ts bakedAlpha)
+    return { id, mask: '', rows, left };
   } finally { free(small); }
 }
 
-/** The print copy's stage ground turned to paper white (wrap.ts whitenGround), in place; left as drawn where the canvas cannot be read. */
-function paperGround(out: HTMLCanvasElement, ground: string): void {
+/** The print copy laid on paper, in place and at its full size (nothing is left for a mask to do on the page): the stage's ground turned to paper white (wrap.ts whitenGround), then the figure's
+ *  own cut baked in (wrap.ts bakedAlpha: an island cut to its shape with a clean edge, any other figure faded at its own frame). Left as drawn where the canvas cannot be read. */
+function paperPicture(out: HTMLCanvasElement, ground: string, wrap: Wrap): void {
   const g = out.getContext('2d', { willReadFrequently: true }), rgb = parseColour(ground);
   if (!g || !rgb) return;
   try {
-    const px = g.getImageData(0, 0, out.width, out.height);
-    whitenGround(px.data, rgb);
+    const px = g.getImageData(0, 0, out.width, out.height), d = px.data;
+    whitenGround(d, rgb);
+    const alpha = bakedAlpha(wrap.soft ?? null, out.width, out.height);
+    for (let i = 0, n = out.width * out.height; i < n; i++) {
+      const a = alpha[i]!;
+      if (a >= 1) continue;
+      for (let c = 0; c < 3; c++) d[i * 4 + c] = Math.round(255 + (d[i * 4 + c]! - 255) * a);
+    }
     g.putImageData(px, 0, 0);
   } catch { /* a canvas the page may not read: the figure keeps its ground */ }
 }
 
-/** The alpha the page lays on the picture, at w x h cells: the island's cut (resampled) or the frame's fade. */
-function shownAt(wrap: Wrap | null, w: number, h: number): Float32Array {
-  if (!wrap?.island) return paperAlpha(w, h);
-  const src = wrap.island, sw = ISLAND_W, sh = Math.round(src.length / sw), out = new Float32Array(w * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) out[y * w + x] = src[Math.min(sh - 1, Math.floor(((y + 0.5) * sh) / h)) * sw + Math.min(sw - 1, Math.floor(((x + 0.5) * sw) / w))]!;
-  return out;
-}
-/** What is wrong with the figure as it prints (wrap.ts groundFaults), read on an ISLAND_W copy of the print picture under the alpha the page lays on it. */
+/** What is wrong with the figure as it prints (wrap.ts groundFaults), read on an ISLAND_W copy of the print picture, which already lies on paper. */
 function printFaults(out: HTMLCanvasElement, wrap: Wrap): string[] {
   const px = readCopy(out, ISLAND_W);
   if (!px) return [];
-  const alpha = wrap.plate ? new Float32Array(px.w * px.h).fill(1) : wrap.island && wrap.island.length === px.w * px.h ? wrap.island : paperAlpha(px.w, px.h);
-  return groundFaults({ data: onPaper(px, alpha), w: px.w, h: px.h }, { island: !!wrap.island, plate: !!wrap.plate });
+  return groundFaults({ data: px.data, w: px.w, h: px.h }, { island: !!wrap.soft, plate: !!wrap.plate });
 }
 
 /** The figure in its room now, with its names: one SVG, or the reason it could not be made. `id` names the figure on the notes page (its mask is found by it). */
-async function drawFigure(label: string, ratio: number, id: string): Promise<{ svg: string } | { why: string }> {
+async function drawFigure(label: string, ratio: number, id: string, quality = QUALITY): Promise<{ svg: string } | { why: string }> {
   // (the renderer is set to the picture's ratio once, at the first figure, and kept there for the walk: no resize down and back up, and no second full draw, per figure.
   // walkInApp puts the resting ratio back once, when it ends; the sheet covers the page, so its picture is never seen at the other size)
   const shot = figureShot.take(ratio, { keepSize: true, restore: false });
@@ -155,25 +152,26 @@ async function drawFigure(label: string, ratio: number, id: string): Promise<{ s
     // (the wrap design: the picture's alpha and outline, from the picture before it is encoded; the names count as part of the figure's outline)
     const wrap = wrapOf(out, ground, nameRects(items, room), id);
     // (then the print copy's ground turned to paper white, so the fade softens only the drawing's cut edges: critique rec 8; the alpha above was read from the picture as drawn)
-    if (wrap && !wrap.plate) paperGround(out, ground);
+    if (wrap && !wrap.plate) paperPicture(out, ground, wrap);
     // (the figure judged as it prints: the ground bleeding round an island, a scene's frame not fading to paper, near-black areas; named on the figure and in the console, never hidden)
     const faults = wrap ? printFaults(out, wrap) : [];
     // (where a name may not stand on paper: the strong ink of the picture as it prints)
     const inkPx = readCopy(out, INK_W), ink = inkPx
-      ? inkAttr(inkGrid(inkPx, wrap?.plate ? undefined : shownAt(wrap, inkPx.w, inkPx.h), wrap?.plate ? parseColour(ground) ?? undefined : undefined), inkPx.w, inkPx.h)
+      ? inkAttr(inkGrid(inkPx, undefined, wrap?.plate ? parseColour(ground) ?? undefined : undefined), inkPx.w, inkPx.h)
       : undefined;
     if (faults.length) console.warn(`[notes] ${id}: ${faults.join('; ')}`);
-    const blob = await new Promise<Blob | null>((ok) => out.toBlob(ok, 'image/jpeg', QUALITY));
+    const blob = await new Promise<Blob | null>((ok) => out.toBlob(ok, 'image/jpeg', quality));
     if (!blob) return { why: 'the figure could not be encoded' };
     const picture = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
     const words = figureWords(items, room);
-    const { island: _cut, ...kept } = wrap ?? { island: undefined };
-    return { svg: figureSvg({ stage: room, picture, items, label: words ? `${label}: ${words}` : label, ...(wrap ? { wrap: kept as Omit<Wrap, 'island'> } : {}), faults, ...(ink ? { ink } : {}) }) };
+    const { island: _cut, soft: _soft, ...kept } = wrap ?? { island: undefined, soft: undefined };
+    const named = words ? `${label}: ${words}` : label;
+    return { svg: figureSvg({ stage: room, picture, items, label: named, ...(wrap ? { wrap: kept as Omit<Wrap, 'island' | 'soft'> } : {}), faults, ...(ink ? { ink } : {}) }) };
   } finally { free(out); free(shot.canvas); }
 }
 
 /** One figure: its slide stepped to its end and still, then drawn; a slide whose own state did not arrive prints none (never a wrong picture). */
-async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: number): Promise<string | null> {
+async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: number, quality = QUALITY): Promise<string | null> {
   const [k, j] = await Promise.all([import('../../debug/audit/capture-settle.ts'), import('../../debug/audit/capture-jump.ts')]);
   const real = (ms: number): number => ms * SPEED;
   const kit = { cardUp: () => true };
@@ -188,7 +186,7 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   const moving = await still();
   if (!live()) return null;
   if (moving && k.STATE_WAIT.test(moving)) { console.warn(`[notes] ${a.slide} printed without a picture: ${moving}`); return null; }
-  const made = await drawFigure(title, ratio, a.block);
+  const made = await drawFigure(title, ratio, a.block, quality);
   if ('why' in made) { console.warn(`[notes] ${a.slide} printed without a picture: ${made.why}`); return null; }
   return made.svg;
 }
@@ -212,10 +210,13 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
     for (let i = 0; i < asks.length && !on.stopped(); i++) {
       const a = asks[i]!;
       on.at(i);
-      const title = deck.slides.find((x) => x.id === a.slide)?.title ?? a.slide;
+      const slide = deck.slides.find((x) => x.id === a.slide), title = slide?.title ?? a.slide;
+      // (a microscope figure is drawn at least at MICRO_RATIO whatever the device's own, and kept finer: its lines are one pixel wide, and it is printed large)
+      const micro = !!slide && isMicroscope(slide);
       // (a figure that takes too long prints without a picture; the walk goes on to the next)
       let live = true;
-      const svg = await Promise.race([takeOne(a, title, () => live, ratio).catch((): null => null), waitReal(FIGURE_MS).then((): null => null)]);
+      const drawn = takeOne(a, title, () => live, micro ? Math.max(ratio, MICRO_RATIO) : ratio, micro ? MICRO_QUALITY : QUALITY).catch((): null => null);
+      const svg = await Promise.race([drawn, waitReal(FIGURE_MS).then((): null => null)]);
       live = false;
       on.took(i, svg);
     }
