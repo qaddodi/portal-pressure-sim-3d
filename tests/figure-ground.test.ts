@@ -3,7 +3,7 @@
 // Judged on synthetic pictures the size the page reads them at (ISLAND_W).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CUT_PX, ISLAND_W, bakedAlpha, groundFaults, islandAlpha, islandSoft, onPaper, paperAlpha, upsample, type Rgb } from '../src/ui/deck/figures/wrap.ts';
+import { CUT_PX, ISLAND_W, bakedAlpha, groundFaults, islandAlpha, islandSoft, onPaper, paperAlpha, stainCut, upsample, type Rgb } from '../src/ui/deck/figures/wrap.ts';
 
 const GROUND: Rgb = [244, 240, 232];
 type Px = { data: Uint8ClampedArray; w: number; h: number };
@@ -98,4 +98,25 @@ test('thin dark outlines are not a black vessel, a wide black vein still is, and
   const soft = islandAlpha(runs, GROUND);
   assert.ok(soft);
   assert.equal(groundFaults({ data: onPaper(runs, soft!), w: W, h: H }, { island: true }).filter((f) => /bleeds/.test(f)).length, 0);
+});
+
+const PINK: Rgb = [229, 194, 194];
+/** a hexagon-ish drawing of strong colour on one flat pink field, as the trichrome stain's lobule */
+const stain = (r: number, ox = 0) => picture(W, H, (x, y) => {
+  const d = Math.hypot(x - cx - ox, y - cy);
+  if (d < r) return (Math.floor(x / 10) + Math.floor(y / 10)) % 2 ? [60, 90, 200] : [150, 40, 70];
+  return PINK;
+});
+test('a drawing on a flat stained field is cut to its own shape, a drawing that runs into the frame or fills a third is not', () => {
+  const cut = stainCut(stain(145));
+  assert.ok(cut, 'the lobule on its pink is a drawing on a field');
+  assert.deepEqual(cut!.field, PINK);
+  assert.ok(cut!.soft[Math.round(cy) * W + Math.round(cx)]! > 0.99, 'the drawing is kept');
+  assert.ok(cut!.soft[2 * W + 2]! < 0.02, 'the field is cut away');
+  assert.equal(stainCut(stain(145, 250)), null, 'a drawing that runs into the frame stays a plate');
+  assert.equal(stainCut(stain(100)), null, 'a small drawing (a third of the picture or less) stays a plate');
+});
+test('tissue to its frame has no one-colour band, so it stays a plate', () => {
+  const tissue = picture(W, H, (x, y) => ((Math.floor(x / 7) * 31 + Math.floor(y / 5) * 17) % 5 < 2 ? [120, 60, 70] : [235, 200, 190]));
+  assert.equal(stainCut(tissue), null);
 });
