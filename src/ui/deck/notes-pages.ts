@@ -168,6 +168,8 @@ interface Unit {
   el: HTMLElement; from: HTMLElement | null; first: boolean; last: boolean; breaks?: boolean; goesOn?: boolean; story?: Story; fallback?: Unit[];
   /** the picture of a figure group, as a piece of its block: set as a band across the sheet where its panels can be PANEL_MIN_SHARE of the measure, else waits for the next sheet's head */
   band?: Story;
+  /** a wide picture taken from its block's top to follow the block's words (besideFirst): it is laid as it comes, never taken out again */
+  later?: boolean;
 }
 
 /** Marks each block with the part of the talk it is in (`data-part`, for the running head: the kicker over its title, which handout.ts prints only where the part changes, carried on)
@@ -256,6 +258,9 @@ function unitsOf(full: HTMLElement): { band: HTMLElement | null; units: Unit[]; 
   return { band, units, colophon };
 }
 
+/** A piece of a block's heading: its title, the small line over it, its key line. */
+const headPiece = (k: HTMLElement): boolean => k.tagName.toLowerCase() === 'h2' || k.matches('p.kick') || k.matches('div.line-say');
+
 /** A unit that is an algorithm too wide for a column (handout.ts `figure.pic.wide`): it is laid across both columns at its natural size, in a band of its own (wideStep). */
 const wideOf = (u: Unit): HTMLElement | null => {
   if (u.story) return null;
@@ -263,7 +268,7 @@ const wideOf = (u: Unit): HTMLElement | null => {
   // (alone in its shell, or the last of a block's top after its heading: the band carries the heading over the picture, across the sheet)
   const ks = [...u.el.children] as HTMLElement[], last = ks.at(-1);
   if (!last?.matches('figure.pic.wide')) return null;
-  return ks.slice(0, -1).every((k) => k.matches('h2, p.kick, div.line-say')) ? last : null;
+  return ks.slice(0, -1).every(headPiece) ? last : null;
 };
 
 /** What is left of a story once its plate is laid, as units of the columns: fragments of the block (so they carry its classes and close with its rule), a slide's many pictures one by one. */
@@ -822,6 +827,21 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (!wasEmpty) { drop(region); region = above; relay(aboveUnits, null); } else col = region.firstElementChild as HTMLElement;
     return wasFresh ? null : 'end';
   };
+  /** A wide unit and the units of its block after it (its words, its question; not its sources line, which closes the block under the table) as they go when the table follows the words:
+   *  the heading as a unit of the columns, the words, then the table alone, marked `later`. `n`: how many units of the queue they replace. Null when nothing could go before the table. */
+  const besideFirst = (u: Unit, q: readonly Unit[]): { n: number; units: Unit[] } | null => {
+    const fig = wideOf(u)!, head = u.el === fig ? [] : kidsOf(u.el).slice(0, -1);
+    let n = 1;
+    while (n < q.length && q[n]!.from === u.from && !q[n]!.story && !q[n]!.band && !wideOf(q[n]!) && !q[n]!.el.matches('p.src')) n++;
+    if (!head.length && n === 1) return null;
+    const shell = (kids: readonly HTMLElement[]): HTMLElement => {
+      const e = u.el.cloneNode(false) as HTMLElement;
+      e.append(...kids.map((k) => k.cloneNode(true) as HTMLElement));
+      return e;
+    };
+    const table: Unit = { ...u, el: u.el === fig ? fig.cloneNode(true) as HTMLElement : shell([fig]), first: !head.length && u.first, later: true };
+    return { n, units: [...(head.length ? [{ ...u, el: shell(head), last: false }] : []), ...q.slice(1, n), table] };
+  };
   const aimsUnit = (): Unit => ({ el: aims!, from: null, first: true, last: true });
   const tocUnit = (): Unit[] => (toc ? [{ el: toc, from: null, first: true, last: true }] : []);
 
@@ -940,9 +960,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         if (w === 'end') break;
       }
       if (wideOf(u)) {
+        // (a block whose table or wide picture would stand under columns that cannot end level (a chart alone in one, paper beside it) opens in the column beside instead: its heading
+        // and words go on there and the table follows them, in the first band across both columns (Ascites 6, Table 1 under a profile alone in its column, a quarter of the page blank,
+        // review item 32, 14 Dec). Only in a version that sets a block in the columns; the sheet's judge picks between them, as a plate's does (tryPlate))
+        const moved = t.spill && !u.later && !regionEmpty() ? besideFirst(u, queue) : null;
+        if (moved && !balance()) { queue.splice(0, moved.n, ...moved.units); continue; }
         const w = wideStep(u);
         if (w === 'ok') { queue.shift(); continue; }
-        if (w === 'end') break;
+        // (and where the table has no room left on this sheet: its block's heading and words go on in the columns here, the table opens the next sheet)
+        if (w === 'end') { if (moved) { queue.splice(0, moved.n, ...moved.units); continue; } break; }
       }
       // (the picture of a figure group: a band across the sheet when its panels are PANEL_MIN_SHARE of the measure there; else it waits for the head of the next sheet while the words after it
       // fill this one, as a textbook floats its figures)

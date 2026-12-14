@@ -13,7 +13,7 @@ import {
 } from '../src/ui/deck/notes-wrap.ts';
 import { FREE_SHARE, OVERLEAF, PARTED, TRIES, paginate, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
-import { Doc, El, all, block, el } from './notes-wrap-dom.ts';
+import { Doc, El, all, block, el, para, sentences } from './notes-wrap-dom.ts';
 
 const GROUND = [241, 236, 224] as const;
 /** A picture w x h of the stage's ground with an ellipse of "organ" in it (centre cx,cy as fractions, radii rx,ry as fractions) and, if asked, a faint shading of the ground itself. */
@@ -711,4 +711,24 @@ test('an equation is part of the block\'s top, centred under the key line, in a 
   assert.ok(s.eqs, 'the story keeps the equations');
   const { head } = plateEls(s, plateOf(s.rows, s.aspect, 170, 60, s.key, undefined, s.cap), 'l');
   assert.ok(all(head as unknown as El).some((e) => e.classList.contains('eqs')), 'in the plate\'s head, across');
+});
+
+test('a block whose table cannot stand under level columns opens in the column beside the chart above it: its heading and words there, the table after them across the sheet (review item 32)', () => {
+  const d = new Doc();
+  // (a block that ends on a chart too tall to share a column, then a block whose top is its heading and a table across the page, then its words)
+  const a = block(d, { say: 6, picH: 450 });
+  const wide = el(d, 'figure', 'pic wide tbl', 220), h2 = el(d, 'h2', '', 26);
+  const b = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, h2, el(d, 'div', 'line-say', 56), wide), el(d, 'div', 'say', 0, para(d, sentences(5))));
+  const full = notes(d, [a, b, block(d, { say: 8 })]);
+  paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
+  const sheets = sheetsOf(full), chart = all(a).find((e) => e.className === 'pic');
+  const chartSheet = sheets.find((s) => all(s).some((e) => e.className === 'pic' && e.h === 450))!;
+  const heads = all(chartSheet).filter((e) => e.tagName === 'h2' && e.closest('.col'));
+  assert.ok(chart === undefined || heads.length >= 2, 'the next block\'s heading is set in the columns of the sheet the chart ends');
+  const band = all(full).find((e) => e.className.includes('wide-band'))!;
+  assert.ok(band && all(band).some((e) => e.className === 'pic wide tbl'), 'the table is laid across the sheet');
+  const order = all(full);
+  const bHead = order.filter((e) => e.tagName === 'h2').find((e) => order.indexOf(e) > order.indexOf(chartSheet) && e.closest('.col') && e.closest('.sheet') === chartSheet && order.indexOf(e) > order.findIndex((x) => x.className === 'pic' && x.h === 450));
+  assert.ok(bHead, 'the heading follows the chart, beside it');
+  assert.ok(order.indexOf(bHead!) < order.indexOf(band), 'and comes before its table');
 });
