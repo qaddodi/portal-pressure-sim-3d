@@ -12,12 +12,12 @@ import { stationsWhole, noZeroChange, reversedInWords, lostDots } from '../src/u
 const STATIONS = { pv: 23.73, sin: 21.83, whvp: 19.63, fhvp: 8.87, ivc: 6.67, ra: 7.93 };
 const fp = { ...STATIONS, hvpg: 10.76, ppg: 17.06, asc: 0, saag: 0, tp: 0 };
 
-test('a station reads whole on paper and keeps the slide\'s decimal in the app; a gradient keeps its decimal on paper', () => {
+test('a station reads whole on paper and keeps the slide\'s decimal in the app; a gradient too since "Round gradients whole too" (tests/paper-pressures-whole.test.ts)', () => {
   assert.equal(valueText('ra', fp, false, 'paper'), '8 mmHg');
   assert.equal(valueText('ra', fp, false, 'prose'), '7.9 mmHg', 'the app is unchanged');
-  assert.equal(valueText('hvpg', fp, false, 'paper'), '10.8 mmHg');
+  assert.equal(valueText('hvpg', fp, false, 'paper'), '11 mmHg');
   assert.equal(plainText('an HVPG of about {hvpg}', fp, () => null, 'paper'), 'an HVPG of about 11 mmHg', 'a reading the words call approximate is whole on paper');
-  assert.equal(plainText('an HVPG of {hvpg}', fp, () => null, 'paper'), 'an HVPG of 10.8 mmHg');
+  assert.equal(plainText('an HVPG of {hvpg}', fp, () => null, 'paper'), 'an HVPG of 11 mmHg');
   assert.equal(paperWhole('+17.0 vs healthy'), '+17 vs healthy');
   assert.equal(paperWhole('−0.4'), '0', 'a change that rounds to nothing loses its sign');
 });

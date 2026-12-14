@@ -33,7 +33,7 @@ test('where a reading started stands beside it ("from 9.5"), and a blood pressur
 
 test('a number the page already prints is not printed again: in the slide\'s words, on its chart with the unit, or in the background', () => {
   const base = fp({ pv: 20.8, pvFlow: 1.1, ppg: 14.3 });
-  // (the portal pressure is a station: the page prints it whole, 21)
+  // (a pressure or a gradient prints whole on paper: 21 and 14; a chart's "14.3 mmHg" is the same reading)
   const all = (printed: string, said: string[] = []) => readoutsOf(tiles(['pv', 'pvFlow', 'ppg']), base, null, none, new Set(said), printed).map((r) => r.key);
   assert.deepEqual(all(''), ['pv', 'pvFlow', 'ppg']);
   assert.deepEqual(all('', ['pv']), ['pvFlow', 'ppg'], 'a reading the line prints from its token');
@@ -60,7 +60,7 @@ test('the HVPG fall of a response slide is a row of its own; the HVPG row does n
   const rows = readoutsOf(s, fp({ hvpg: 14.5, map: 88, sbp: 120, dbp: 70 }), null, (id) => fps[id] ?? null);
   assert.deepEqual(rows.map((r) => r.key), ['hvpg', 'map', 'hvpgFall']);
   assert.deepEqual([row(rows, 'hvpgFall')!.name, row(rows, 'hvpgFall')!.value, row(rows, 'hvpgFall')!.unit], ['HVPG fall', '13', '%']);
-  assert.deepEqual(row(rows, 'hvpgFall')!.notes, ['from 16.6 mmHg']);
+  assert.deepEqual(row(rows, 'hvpgFall')!.notes, ['from 17 mmHg'], 'whole on paper, as every gradient ("Round gradients whole too", 14 Dec)');
   assert.deepEqual(row(rows, 'hvpg')!.notes, [], 'its start is said once, on the fall');
 });
 

@@ -26,11 +26,12 @@ export const meanPart = (bpText: string): string => { const m = /\((\d+)\)/.exec
 /** Where a reading is printed: in a tile or a table cell ('tile'), where a word may stand in for the number ("Use the PSG", "Not measurable"), or inside a sentence ('prose': a slide's line,
  *  its notes, the Presenter view, the handout, the lecture export), where a tile's word breaks the sentence ("The HVPG falls to Use the PSG", review 3 Dec L-01). */
 export type Place = 'tile' | 'prose' | 'paper';
-/** The pressures read at one place in the circuit (a station), as against a gradient between two (HVPG, PPG, EUS-PPG, across a stent). On paper ('paper': the printed notes, as words
- *  in a sentence) a station prints whole, as the charts print it, and a gradient keeps its decimal (owner, 14 Dec 2026, his pick on the card "Should printed station pressures always be
- *  whole numbers?": "Whole numbers for stations"; Sites 7 said "the right atrium is 3.5 mmHg" over a chart that read 3). The app is unchanged. */
-export const STATION_KEYS: ReadonlySet<string> = new Set(['pv', 'sin', 'whvp', 'fhvp', 'ivc', 'ra']);
-/** A station's reading or its change, written whole for paper: every decimal number in the text rounded ("8.3" -> "8", "+17.0 vs healthy" -> "+17 vs healthy"); a change that rounds to
+/** The pressures read at one place in the circuit (a station), as against a gradient between two (HVPG, PPG, EUS-PPG, across a stent). On paper ('paper': the printed notes) every
+ *  pressure and every gradient prints whole, as the charts print a station (owner, 14 Dec 2026: "Whole numbers for stations", then "Round gradients whole too"; Sites 7 said
+ *  "the right atrium is 3.5 mmHg" over a chart that read 3). The app is unchanged. */
+/** Whether a reading prints whole on paper: every reading in mmHg, a station or a gradient. The one rule for the notes' words, tables, readouts and keys. */
+export const paperWholeKey = (key: string): boolean => TILE[key]?.u === 'mmHg';
+/** A pressure's reading or its change, written whole for paper: every decimal number in the text rounded ("8.3" -> "8", "+17.0 vs healthy" -> "+17 vs healthy"); a change that rounds to
  *  nothing loses its sign. */
 export const paperWhole = (text: string): string => text.replace(/([+−-]?)(\d+\.\d+)/g, (_, sign: string, num: string) => {
   const r = Math.round(Number(num));
@@ -47,7 +48,7 @@ export function valueText(key: string, fp: Fp | null | undefined, whole = false,
   // (the HVPG of a patient whose hepatic vein is blocked is no number: ui/cuts.ts, "Not measurable")
   // (or beside a stent: no HVPG is read, the PSG is, F-17: hv-flag.ts)
   const gone = place === 'tile' ? readingGoneWord(key, fp) : proseGoneWord(key, fp);
-  if (place === 'paper' && STATION_KEYS.has(key)) whole = true;
+  if (place === 'paper' && paperWholeKey(key)) whole = true;
   if (gone) return gone;
   if (!T || typeof v !== 'number' || !Number.isFinite(v)) return VALUE_PENDING;
   const floor = varixFloorRunning(key, v);
