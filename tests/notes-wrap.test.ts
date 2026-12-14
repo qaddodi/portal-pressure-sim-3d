@@ -8,7 +8,7 @@ import { GROUND_FULL, GROUND_WHITE, ROWS, figureAlpha, nameRects, parseColour, p
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
 import {
   AIR_MM, BAND_MM, BODY_LINE_PT, FIG_STEPS, DC_LINES, HERO_ASPECT, KEY_MM, EASE_MM, MAX_MEASURE_MM, MIN_MEASURE_MM,
-  NUM_W_MM, POCKET_LINES, SNAP_MM, dcRoom, figWMax, figShare, fill, plateEls, plateOf, roomOf, storyOf,
+  NUM_W_MM, POCKET_LINES, SNAP_MM, colOf, dcRoom, figWMax, figShare, fill, plateEls, plateOf, roomOf, storyOf,
   TRIM_ROWS, trimEmpty,
 } from '../src/ui/deck/notes-wrap.ts';
 import { FREE_SHARE, OVERLEAF, PARTED, TRIES, paginate, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
@@ -794,4 +794,72 @@ test('the plate rule: a figure beside words is never narrower than its names all
   assert.equal(plateHolds(want - 1, 0.9, 185.9, f.floorW), false, 'narrower than its names allow');
   assert.equal(plateHolds(Math.max(want, 90), 0.9, 185.9, f.floorW), true);
   assert.equal(plateHolds(60, 0.9, 185.9, 0), false, 'its words would run 127 mm');
+});
+
+/** Every column of every sheet holds no more than its room: nothing runs past the page's foot, where the column cuts it off. */
+const colsOver = (full: El): string[] => sheetsOf(full).flatMap((sh, i) => regionsOf(sh).flatMap((r) => r.children
+  .filter((c) => c.scrollHeight > c.clientHeight + 0.5).map((c) => `sheet ${i + 1}: a column holds ${Math.round(c.scrollHeight)} px in ${Math.round(c.clientHeight)}`)));
+
+test('a figure group under its heading is a band across the sheet or waits for the next sheet, and no column\'s content passes the page foot (gastric-varices Figs 7 and 8, 14 Dec pm)', () => {
+  // (a group of panels of the usual shape, which goes across the sheet; and one of tall panels, each with its monitor under it, which at a column's width prints taller than the column)
+  for (const [name, box] of BOXES) for (const aspect of [1.2, 0.3]) {
+    for (const before of [6, 14, 22]) {
+      const d = new Doc(), colW = colOf(roomOf(box).w);
+      d.figAtMm = colW;
+      d.figPx = ((colW / aspect + 18) * 96) / 25.4;
+      const full = notes(d, [block(d, { say: before }), block(d, { group: aspect, say: 5 }), block(d, { say: 6 })]);
+      paginate(d as unknown as Document, asEl(full), { box });
+      assert.deepEqual(colsOver(full), [], `${name}, ${before} sentences before the group: every column holds what it has room for`);
+      const g = all(full).find((e) => e.classList.contains('group'))!;
+      // (the group's picture is a band across the sheet (its heading over it, or its heading in the columns of the sheet before), or, set in a column, it fits there)
+      const col = g.closest('div.col') ?? all(full).find((e) => e.classList.contains('col') && all(e).includes(g));
+      assert.ok(!col || col.scrollHeight <= col.clientHeight + 0.5, `${name}, ${before}: the group never runs past its column`);
+      // (read as a group under its heading: a band across the sheet, never a column's figure, wherever its panels can be large there)
+      if (aspect > 1) assert.ok(g.closest('section.slide')?.parentElement?.classList.contains('band'), `${name}, ${before}: the group of aspect ${aspect} is a band across the sheet`);
+      // (its heading prints once, before its words)
+      const h2s = all(full).filter((e) => e.tagName === 'h2');
+      assert.equal(h2s.length, 3, `${name}, ${before}: each block's title prints once`);
+    }
+  }
+});
+
+test('a plate is as tall as its figure prints, its legend measured, never the estimate from its letters alone', () => {
+  for (const [name, box] of BOXES) {
+    const d = new Doc(), colW = colOf(roomOf(box).w);
+    // (a figure whose legend prints 22 mm deep at a column's width: deeper than its letters say)
+    d.figAtMm = colW;
+    d.figPx = ((colW / 1.25 + 22) * 96) / 25.4;
+    const full = notes(d, [block(d, { fig: {}, say: 12 }), block(d, { fig: {}, say: 8 })]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const bodies = all(full).filter((e) => e.classList.contains('plate-body'));
+    assert.ok(bodies.length, `${name}: a plate is laid`);
+    for (const b of bodies) {
+      const fig = b.children.find((c) => c.classList.contains('fig'))!, fh = (Number.parseFloat(b.vars['--fh']!) * 96) / 25.4;
+      assert.ok(fh >= fig.height - 0.5, `${name}: the plate's room ${Math.round(fh)} px holds its figure as printed, ${Math.round(fig.height)} px`);
+    }
+    assert.deepEqual(colsOver(full), [], `${name}: every column holds what it has room for`);
+  }
+});
+
+test('what is on screen goes beside the figure a piece at a time, and page 1\'s running order stands beside it: no blank paper beside the opening plate (design lead ruling A3, 14 Dec)', () => {
+  for (const [name, box] of BOXES) for (const say of [2, 4, 6]) {
+    const d = new Doc();
+    // (the case and its readings fit beside the figure; its lab table, taller than the figure, does not)
+    const b = block(d, { fig: {}, say, picH: 120 }), scr = all(b).find((e) => e.className === 'screen')!;
+    scr.h = 0;
+    scr.append(el(d, 'p', 'case', 40), el(d, 'div', 'rd', 70), el(d, 'table', 'labs', 420));
+    const cover = el(d, 'header', 'cover', 120, el(d, 'div', 'aims', 60), el(d, 'nav', 'rail', 90));
+    const full = el(d, 'section', 'layout full', 0, cover, b, block(d, { say: 8 }), el(d, 'p', 'foot', 20));
+    d.body.append(el(d, 'main', '', 0, full));
+    paginate(d as unknown as Document, asEl(full), { box });
+    const text = all(full).find((e) => e.className === 'plate-text');
+    assert.ok(text, `${name}, ${say}: the block is a plate`);
+    const beside = all(text!);
+    assert.ok(beside.some((e) => e.className === 'case') && beside.some((e) => e.className === 'rd'), `${name}, ${say}: the case and its readings stand beside the figure`);
+    assert.ok(!beside.some((e) => e.className === 'labs'), `${name}, ${say}: the lab table that does not fit goes on in the columns`);
+    assert.equal(all(full).filter((e) => e.className === 'labs').length, 1, `${name}, ${say}: and prints once`);
+    const rail = all(full).find((e) => e.className === 'rail');
+    assert.ok(rail && all(sheetsOf(full)[0]!).includes(rail), `${name}, ${say}: the running order is on page 1`);
+    assert.deepEqual(colsOver(full), [], `${name}, ${say}: every column holds what it has room for`);
+  }
 });

@@ -73,12 +73,17 @@ export const KEY_MM = 8.5;
 /** The width of a caption that is the figure's number alone ("Fig. 12"), mm. */
 export const NUM_W_MM = 14;
 /** A figure's legend as the notes size it (handout.ts figureHTML: the number, a title and one sentence at 8 pt, then a colour key line): its letters, and whether a key line follows. */
-export interface Cap { chars: number; row: boolean }
+export interface Cap {
+  chars: number; row: boolean;
+  /** the legend's height as the page measured it, mm, at the figure's width (notes-pages.ts tryPlate): the estimate from its letters is never taken under it */
+  mm?: number;
+}
 /** The width the number takes beside the legend's words, an 8 pt letter's average advance with the space it wraps at, a line's height, the air above the legend, and the key line's height, mm. */
 const CAP_ROW_CHARS = 90;
 const CAP_NUM_MM = 11, CAP_CHAR_MM = 1.5, CAP_LINE_MM = 3.7, CAP_AIR_MM = 2, CAP_KEY_MM = 4.3;
 /** The room a legend takes under a figure `figW` mm wide: its lines, rounded up, and its key line. */
-export const captionMm = (c: Cap, figW: number): number => Math.max(KEY_MM, CAP_AIR_MM + Math.ceil((c.chars * CAP_CHAR_MM) / Math.max(20, figW - CAP_NUM_MM)) * CAP_LINE_MM + (c.row ? CAP_KEY_MM : 0));
+export const captionMm = (c: Cap, figW: number): number =>
+  Math.max(KEY_MM, c.mm ?? 0, CAP_AIR_MM + Math.ceil((c.chars * CAP_CHAR_MM) / Math.max(20, figW - CAP_NUM_MM)) * CAP_LINE_MM + (c.row ? CAP_KEY_MM : 0));
 /** The narrowest a chart beside a figure is set, as a share of a column's width (handout.ts sets the same floor). */
 export const CHART_SHARE = 0.8;
 /** The air above a plate's body (under its title) and under it (over the columns that go on), mm: handout.ts sets them, the plate's room counts them. */
@@ -430,12 +435,28 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
   // so the case still comes before its question. Closing the box left the paper beside every plate blank, 35 to 45% of the page (Sites 2, 3, 4 and 7, 14 Dec))
   const screens = s.after.filter((e) => has(e, 'screen')), others = s.after.filter((e) => !has(e, 'screen'));
   let waits = false;
+  // (what is on screen goes beside the figure a piece at a time, the case, its readings, its lab table, in order: taken whole, the case and its tables were taller than the room left
+  // beside the figure, so all of it waited and the paper there stood blank, 40 to 70 mm beside the opening plate (design lead ruling A3, 14 Dec). The pieces that fit stay; the rest
+  // goes on in the columns, in its order)
   const onScreen = (): void => {
     for (const e of screens) {
       if (full || waits) { rest.push(copy(e)); continue; }
       const q = copy(e);
       text.append(q);
-      if (over()) { drop(q); rest.push(copy(e)); waits = true; }
+      if (!over()) continue;
+      const pieces = kids(q);
+      for (const k of pieces) drop(k);
+      let n = 0;
+      for (; n < pieces.length; n++) {
+        q.append(pieces[n]!);
+        if (over()) { drop(pieces[n]!); break; }
+      }
+      waits = true;
+      if (n === 0) { drop(q); rest.push(copy(e)); continue; }
+      const left = e.cloneNode(false) as HTMLElement;
+      left.classList.add('cont');
+      left.append(...pieces.slice(n));
+      if (left.children.length) rest.push(left);
     }
   };
   if (!s.lead) onScreen();
@@ -479,10 +500,16 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
   if (!say.children.length) drop(say);
   if (s.lead) onScreen();
   // (then whole questions, and then the chart and the sources, in order; none of them beside the figure while the case they follow waits for the columns)
+  const blocked = waits && !full;
   if (waits) full = true;
   const a = whole(s.asks);
   rest.push(...s.asks.slice(a).map(copy));
   const b = full ? 0 : whole(others);
-  rest.push(...others.slice(b).map(copy));
+  const left = others.slice(b);
+  // (page 1's running order is no part of the block: it stands beside the opening figure where it fits, even while the block's case waits for the columns, rather than go on overleaf
+  // (design lead ruling A3, 14 Dec: "In this chapter" on page 2 with the paper beside Fig. 1 blank))
+  const r = blocked ? left.findIndex((e) => has(e, 'rail')) : -1;
+  if (r >= 0) { full = false; if (whole([left[r]!]) === 1) left.splice(r, 1); }
+  rest.push(...left.map(copy));
   return rest;
 }

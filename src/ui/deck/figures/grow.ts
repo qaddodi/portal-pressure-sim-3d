@@ -90,6 +90,11 @@ export function parseName(attr: string | null | undefined): NameBox | null {
 const REF_W = 818;
 /** How far a name may slide off the ink, the air kept round it from the ink and from another name, and the search steps (shares of the figure's width). */
 export const REACH = 60 / REF_W, INK_AIR = 5 / REF_W, NAME_AIR = 3 / REF_W;
+/** Two names keep this share of the shorter one's height clear between them, so two names never read as one name's lines (design lead, 14 Dec 2026: "Sinusoids 17.7" set right over
+ *  "Portal vein 20.7", the portal vein's name right over the left gastric vein's). */
+export const NAME_SEP = 0.4;
+/** The air two names keep between them, units: NAME_SEP of the shorter's height, never less than half NAME_AIR of the picture. */
+export const nameAir = (a: Rect, b: Rect, picW: number): number => Math.max(NAME_AIR * picW * 0.5, NAME_SEP * Math.min(a.h, b.h));
 /** How many times REACH a name may go to find clear ground when none is within REACH (it then keeps a leader to where it stood). */
 export const FAR_REACH = 3;
 const STEP_X = 4 / REF_W, STEP_Y = 3 / REF_W;
@@ -99,7 +104,7 @@ export interface Ink { w: number; h: number; grid: Uint8Array }
 export interface Rect { x: number; y: number; w: number; h: number }
 
 /** The ink's summed-area table, (w + 1) x (h + 1): any box's count of ink cells at four reads. */
-function inkSums(ink: Ink): Float64Array {
+export function inkSums(ink: Ink): Float64Array {
   const W = ink.w + 1, s = new Float64Array(W * (ink.h + 1));
   for (let y = 0; y < ink.h; y++) {
     let row = 0;
@@ -136,7 +141,7 @@ export function slideOff(b: Rect, o: { ink: Ink; sums: Float64Array; pic: { w: n
   const cost = (x: number, y: number): number => {
     const at = { x, y, w: b.w, h: b.h };
     let c = inkCost(o.ink, o.sums, at, o.pic, air);
-    for (const t of o.others) if (meets(at, t, pad)) c += 1;
+    for (const t of o.others) if (meets(at, t, Math.max(pad, NAME_SEP * Math.min(b.h, t.h)))) c += 1;
     return c;
   };
   const here = cost(b.x, b.y);
@@ -237,7 +242,7 @@ export function placeNames(names: readonly NameIn[], pic: { w: number; h: number
     let moved = false;
     for (let i = 0; i < names.length; i++) {
       for (let j = i + 1; j < names.length; j++) {
-        if (was[i]![j] || !meets(cur[i]!, cur[j]!, NAME_AIR * pic.w * 0.5)) continue;
+        if (was[i]![j] || !meets(cur[i]!, cur[j]!, nameAir(cur[i]!, cur[j]!, pic.w))) continue;
         for (const m of [i, j]) {
           if (out[m]!.k <= SHRINK_FLOOR * k0[m]!) continue;
           const c = cur[m]!, f = 0.96, cx = c.x + c.w / 2, cy = c.y + c.h / 2;
@@ -297,7 +302,7 @@ export const PRINT_GUESSES_MM = [PRINT_GUESS_MM, 70] as const;
  */
 export function strayNames(names: readonly NameIn[], pic: { w: number; h: number }, unitMm: number, o: { ink?: Ink | null; inset?: number } = {}): number[] {
   if (!o.ink || !(unitMm > 0)) return [];
-  const laid = placeFit(names, pic, unitMm, { ink: o.ink, inset: o.inset ?? 0 }).laid, pad = NAME_AIR * pic.w * 0.5;
+  const laid = placeFit(names, pic, unitMm, { ink: o.ink, inset: o.inset ?? 0 }).laid;
   const rect = (i: number): Rect => {
     const n = names[i]!, g = laid[i]!, b = g.two && n.two ? n.two.box : n.box, w = b.w * g.k, h = b.h * g.k;
     return { x: b.x + b.w / 2 - w / 2 + g.dx, y: b.y + b.h / 2 - h / 2 + g.dy, w, h };
@@ -305,7 +310,7 @@ export function strayNames(names: readonly NameIn[], pic: { w: number; h: number
   const rs = names.map((_, i) => rect(i)), out = new Set<number>();
   laid.forEach((g, i) => { if ((g.cost ?? 0) > 0) out.add(i); });
   for (let i = 0; i < names.length; i++) {
-    for (let j = i + 1; j < names.length; j++) if (!out.has(i) && !out.has(j) && meets(rs[i]!, rs[j]!, pad)) out.add(j);
+    for (let j = i + 1; j < names.length; j++) if (!out.has(i) && !out.has(j) && meets(rs[i]!, rs[j]!, nameAir(rs[i]!, rs[j]!, pic.w))) out.add(j);
   }
   return [...out].sort((a, b) => a - b);
 }
@@ -500,3 +505,35 @@ export const aboutTransform = (p: Pt, k: number): string => {
 };
 /** The growth of a name in a column: toward NAME_PT, never past GROW_MAX (what the column was laid for). */
 export const columnK = (f: number, unitMm: number): number => (unitMm > 0 ? Math.round(Math.min(GROW_MAX, Math.max(1, (NAME_PT * PT_MM) / (f * unitMm))) * 1000) / 1000 : 1);
+
+// --- names where the app set them ----------------------------------------------------------------------------------------------------------------------------------------------
+/** The step a stay-put name's growth is taken back by while it meets another. */
+const STAY_STEP = 0.05;
+/**
+ * Each name where the app set it, only grown about its own middle toward NAME_PT (never past GROW_MAX, never out of the picture), and grown less where that would bring it onto another
+ * name it stood clear of on the screen (both are taken back a step at a time, never below their screen size). No name moves and none draws a leader: the leaders are the app's own, to
+ * the points its labels name (design lead, 14 Dec 2026, Mohammad's Sites Fig. 6: names stacked in a column had leaders drawn to where they used to sit, not to what they name).
+ */
+export function stayPut(names: readonly NameIn[], pic: { w: number; h: number }, unitMm: number): Laid[] {
+  const full = names.map(({ box: b }) => {
+    let k = Math.min(GROW_MAX, Math.max(1, (NAME_PT * PT_MM) / (b.f * unitMm)));
+    // (inside the picture: grown about its middle, its far side within the edge)
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2, room = Math.min(cx, pic.w - cx) * 2 / b.w, roomY = Math.min(cy, pic.h - cy) * 2 / b.h;
+    k = Math.max(1, Math.min(k, room, roomY));
+    return k;
+  });
+  const ks = full.slice();
+  const rect = (i: number, k: number): Rect => { const b = names[i]!.box; return { x: b.x + b.w / 2 - (b.w * k) / 2, y: b.y + b.h / 2 - (b.h * k) / 2, w: b.w * k, h: b.h * k }; };
+  const clearOnScreen = (i: number, j: number): boolean => !meets(rect(i, 1), rect(j, 1), 0);
+  for (let pass = 0; pass < 60; pass++) {
+    let moved = false;
+    for (let i = 0; i < names.length; i++) {
+      for (let j = i + 1; j < names.length; j++) {
+        if (!clearOnScreen(i, j) || !meets(rect(i, ks[i]!), rect(j, ks[j]!), 0)) continue;
+        for (const m of [i, j]) if (ks[m]! > 1) { ks[m] = Math.max(1, ks[m]! - STAY_STEP); moved = true; }
+      }
+    }
+    if (!moved) break;
+  }
+  return ks.map((k) => ({ k: Math.round(k * 1000) / 1000, dx: 0, dy: 0, two: false, cost: 0 }));
+}
