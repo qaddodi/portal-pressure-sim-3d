@@ -1,7 +1,7 @@
-// ?audit's Notes pages, the picture of a sheet (src/ui/debug/audit/notes-sheets.ts): the fonts put into the page's styles. The drawing needs a browser's canvas.
+// ?audit's Notes pages, the picture of a sheet (src/ui/deck/notes-sheets.ts): the fonts put into the page's styles. The drawing needs a browser's canvas.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { base64, inlineFonts } from '../src/ui/debug/audit/notes-sheets.ts';
+import { base64, inlineFonts } from '../src/ui/deck/notes-sheets.ts';
 
 test('base64 matches the platform\'s, for a font-sized file too', () => {
   const big = Uint8Array.from({ length: 200_000 }, (_, i) => (i * 31 + 7) & 255);

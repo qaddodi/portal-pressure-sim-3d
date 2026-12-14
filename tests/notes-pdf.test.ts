@@ -1,0 +1,218 @@
+// Print notes opens the notes as a real PDF (owner, 14 Dec 2026: "just have the notes open as PDF right away", "I want a real PDF"): the file's writer and the page's drawing surface
+// (src/ui/deck/pdf-file.ts, pdf-fonts.ts, pdf-draw.ts, pdf-page.ts). A PDF reader finds every object by the offsets in the file's cross-reference table and every glyph by the font's numbers, so
+// these read what is written the way a reader does: the objects by their offsets, the streams inflated, the text back through the fonts. No browser is needed; the painter that feeds the surface
+// (notes-paint.ts) reads a laid-out page and is checked where it runs.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
+import { PdfFile, pdfText } from '../src/ui/deck/pdf-file.ts';
+import { PdfFonts, type FontData, type FontFiles } from '../src/ui/deck/pdf-fonts.ts';
+import { PdfDraw, parseColor } from '../src/ui/deck/pdf-draw.ts';
+import { addPage, closePdf, splitPixels } from '../src/ui/deck/pdf-page.ts';
+import { PDF_MAX_PAGES } from '../src/ui/deck/notes-pdf.ts';
+import { DISPLAY_FAMILY } from '../src/ui/type-faces.ts';
+
+const dir = 'public/fonts/pdf/';
+const files: FontFiles = { data: async (id) => JSON.parse(readFileSync(`${dir}${id}.json`, 'utf8')) as FontData, file: async (id) => new Uint8Array(readFileSync(`${dir}${id}.ttf`)) };
+const SERIF = `400 13.33px "${DISPLAY_FAMILY}", Georgia, serif`, LABEL = '600 9px Inter, system-ui', TITLE = `600 28px "${DISPLAY_FAMILY}", Georgia, serif`;
+const text = (b: Uint8Array): string => Buffer.from(b).toString('latin1');
+
+/** A PDF read as a reader reads it: the objects by the cross-reference table, a stream inflated when it says so. */
+function read(pdf: Uint8Array) {
+  const t = text(pdf), start = Number(/startxref\n(\d+)\n%%EOF\n$/.exec(t)![1]);
+  assert.ok(t.slice(start).startsWith('xref\n'), 'startxref points at the table');
+  const size = Number(/\/Size (\d+)/.exec(t)![1]);
+  const rows = t.slice(start).split('\n').slice(2, 2 + size);
+  assert.equal(rows[0], '0000000000 65535 f ');
+  const at = rows.slice(1).map((r, i) => { assert.match(r, /^\d{10} 00000 n $/); const o = Number(r.slice(0, 10)); assert.ok(t.slice(o).startsWith(`${i + 1} 0 obj\n`), `object ${i + 1} is where the table says`); return o; });
+  const obj = (n: number): { dict: string; stream: Uint8Array | null } => {
+    const from = at[n - 1]!, body = t.slice(from, t.indexOf('\nendobj\n', from)), head = body.slice(body.indexOf('\n') + 1);
+    const s = head.indexOf('\nstream\n');
+    if (s < 0) return { dict: head, stream: null };
+    const len = Number(/\/Length (\d+)/.exec(head)![1]), from2 = from + body.indexOf('\n') + 1 + s + 8;
+    let data: Uint8Array = pdf.subarray(from2, from2 + len);
+    assert.equal(text(pdf.subarray(from2 + len, from2 + len + 10)), '\nendstream', `object ${n}: its stream is exactly its length`);
+    if (/\/Filter \/FlateDecode/.test(head)) data = inflateSync(data);
+    return { dict: head.slice(0, s), stream: data };
+  };
+  return { t, size, count: size - 1, obj };
+}
+
+async function sample(build: (d: PdfDraw) => void, o: { w?: number; h?: number } = {}) {
+  const pdf = new PdfFile(), pagesId = pdf.reserve(), fonts = new PdfFonts(files, pdf);
+  await fonts.prepare([PdfFonts.key(SERIF, "'opsz' 10", ''), PdfFonts.key(LABEL, '', 'tabular-nums'), PdfFonts.key(LABEL, '', ''), PdfFonts.key(TITLE, "'opsz' 72", '')]);
+  const d = new PdfDraw(fonts, { left: 100, top: 50, width: o.w ?? 816, height: o.h ?? 1056 }, () => null);
+  d.font = SERIF; d.variation = "'opsz' 10";
+  build(d);
+  const page = await addPage(pdf, pagesId, d);
+  await fonts.embed();
+  const bytes = closePdf(pdf, pagesId, [page], 'Sites – notes');
+  // (a number that is not one is written as NaN, which a strict reader refuses: found in the first render, when a surface's transparency began undefined)
+  const r = read(bytes);
+  for (let n = 1; n <= r.count; n++) { const o = r.obj(n); assert.doesNotMatch(o.dict + (o.stream && !/\/Subtype \/(Image|CIDFontType2)|\/Length1/.test(o.dict) ? text(o.stream) : ''), /NaN|undefined|Infinity/, `object ${n}`); }
+  return { bytes, draw: d, page };
+}
+
+test('the file is a PDF a reader can walk: every object where the table says, every stream as long as it says, the catalog and the page tree in place', async () => {
+  const { bytes } = await sample((d) => { d.fillStyle = '#fff'; d.fillRect(100, 50, 816, 1056); });
+  const r = read(bytes);
+  assert.ok(r.t.startsWith('%PDF-1.5\n') && r.t.endsWith('%%EOF\n'));
+  const root = Number(/\/Root (\d+) 0 R/.exec(r.t)![1]), pages = Number(/\/Pages (\d+) 0 R/.exec(r.obj(root).dict)![1]);
+  assert.match(r.obj(pages).dict, /\/Type \/Pages \/Count 1 \/Kids \[\d+ 0 R\]/);
+  assert.match(r.t, /\/MediaBox \[0 0 612 792\]/, 'a Letter sheet of 816 x 1056 px is 612 x 792 pt');
+  assert.match(r.t, /\/Title <FEFF/);
+});
+
+test('the words of a page are text: each word drawn reads back through the fonts, in order, with a space between words (selecting, searching and copying work)', async () => {
+  const words = ['The', 'portal', 'vein', 'carries', 'blood', '—', 'ΔP', '≥', '5', 'mmHg.'];
+  const { bytes } = await sample((d) => {
+    d.fillStyle = 'rgb(27, 26, 24)';
+    let x = 140; const adv = (s: string): number => d.measureText(s).width;
+    for (const w of words) { for (const ch of w) { d.fillText(ch, x, 200); x += adv(ch); } x += adv(' '); }
+  });
+  const r = read(bytes), page = r.obj(Number(/\/Contents (\d+) 0 R/.exec(r.t)![1]));
+  const content = text(page.stream!), tj = [...content.matchAll(/\[([^\]]*)\] TJ/g)];
+  assert.ok(tj.length > 0 && tj.length < words.join('').length / 2, 'letters of a line are joined into runs, not one text object a letter');
+  // (the glyph numbers back to characters: the page's fonts, by the name the content uses)
+  const res = /\/Font << ([^>]*) >>/.exec(r.t)![1]!, names = new Map([...res.matchAll(/\/(F\d+) (\d+) 0 R/g)].map((m) => [m[1]!, Number(m[2])]));
+  const baseOf = (n: number): string => /\/BaseFont \/([A-Za-z0-9-]+)/.exec(r.obj(n).dict)![1]!;
+  const back = (name: string, gid: number): string => {
+    const id = baseOf(names.get(name)!), d = JSON.parse(readFileSync(`${dir}${id}.json`, 'utf8')) as FontData;
+    const cp = Object.entries(d.cmap).find(([, g]) => g === gid)?.[0];
+    return cp ? String.fromCodePoint(Number(cp)) : '?';
+  };
+  let said = '';
+  for (const m of content.matchAll(/BT \/(F\d+) ([\d.]+) Tf [^\n]*?\[([^\]]*)\] TJ ET/g)) for (const g of m[3]!.matchAll(/<([0-9A-F]{4})>/g)) said += back(m[1]!, parseInt(g[1]!, 16));
+  assert.equal(said.replace(/\s+/g, ' ').trim(), words.join(' '));
+  // (and the table that says it to a reader: a ToUnicode for each font)
+  assert.ok([...names.values()].every((n) => /\/ToUnicode \d+ 0 R/.test(r.obj(n).dict)));
+  const uni = r.obj(Number(/\/ToUnicode (\d+) 0 R/.exec(r.obj([...names.values()][0]!).dict)![1])).stream!;
+  assert.match(text(uni), /beginbfchar\n<[0-9A-F]{4}> <[0-9A-F]{4}>/);
+});
+
+test('a letter is set where the layout put it: the run starts at the first letter\'s place, and a letter the layout set wider or tighter is moved by the run\'s own adjustments', async () => {
+  let w = 0;
+  const { bytes } = await sample((d) => {
+    d.fillStyle = '#000'; w = d.measureText('a').width;
+    d.fillText('a', 140, 200); d.fillText('a', 140 + w + 0.5, 200); d.fillText('a', 140 + 2 * w + 0.5 - 0.4, 200);   // (the second half a px after the first's end, the third 0.4 px before the second's)
+  });
+  const r = read(bytes), content = text(r.obj(Number(/\/Contents (\d+) 0 R/.exec(r.t)![1])).stream!);
+  const m = /BT \/F\d+ ([\d.]+) Tf 1 0 0 -1 ([\d.-]+) ([\d.-]+) Tm \[<([0-9A-F]{4})> ([\d.-]+) <[0-9A-F]{4}> ([\d.-]+) <[0-9A-F]{4}>\] TJ ET/.exec(content)!;
+  assert.ok(m, 'one run of three letters');
+  const size = Number(m[1]);
+    assert.ok(Math.abs(Number(m[5]) - (-0.5 / size) * 1000) < 1, 'half a px after: the next letter is moved right');
+  assert.ok(Math.abs(Number(m[6]) - (0.4 / size) * 1000) < 1, 'a little before: the next letter is moved left');
+  assert.ok(Math.abs(size - 13.33 * 0.93) < 1e-3, 'the display face is set at the size the app draws it');
+});
+
+test('shapes: a rounded box is a path of curves that passes through its tangent points; a gradient is a shading with its stops; a clip is closed again; nothing is left open', async () => {
+  const { bytes, draw } = await sample((d) => {
+    d.fillStyle = 'rgb(246, 243, 237)';
+    d.save();
+    d.beginPath(); d.moveTo(160, 120); d.lineTo(400, 120); d.arcTo(420, 120, 420, 140, 20); d.lineTo(420, 240); d.closePath(); d.clip();
+    d.beginPath(); d.moveTo(160, 120); d.lineTo(400, 120); d.arcTo(420, 120, 420, 140, 20); d.lineTo(420, 240); d.closePath(); d.fill();
+    const g = d.createLinearGradient(160, 300, 420, 300); g.addColorStop(0, 'rgb(210, 68, 138)'); g.addColorStop(0.5, 'rgb(122, 134, 224)'); g.addColorStop(1, 'rgb(79, 169, 214)');
+    d.fillStyle = g; d.fillRect(160, 300, 260, 30);
+    d.globalAlpha = 0.5; d.fillStyle = 'rgb(0, 0, 0)'; d.fillRect(10, 10, 5, 5);
+    d.restore();
+    d.save();   // (left open on purpose: the page closes it)
+  });
+  const content = text(read(bytes).obj(Number(/\/Contents (\d+) 0 R/.exec(text(bytes))![1])).stream!);
+  const curve = /([\d.]+) ([\d.]+) m 400 120 l ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) c/.exec(content.replace(/ h /g, ' '));
+  const arc = /400 120 l (\S+) (\S+) (\S+) (\S+) 420 140 c/.exec(content)!;
+  assert.ok(arc, 'the corner ends on the second tangent point');
+  // (a quarter of a circle of radius 20 about (400, 140): the curve's middle is 20 from the centre)
+  const p0 = [400, 120], c1 = [Number(arc[1]), Number(arc[2])], c2 = [Number(arc[3]), Number(arc[4])], p3 = [420, 140];
+  const mid = [0, 1].map((i) => (p0[i]! + 3 * c1[i]! + 3 * c2[i]! + p3[i]!) / 8);
+  assert.ok(Math.abs(Math.hypot(mid[0]! - 400, mid[1]! - 140) - 20) < 0.05, 'the curve is the circle');
+  void curve;
+  assert.match(content, /W n/); assert.match(content, /\/S1 sh/);
+  const q = (content.match(/^q$/gm) ?? []).length, Q = (content.match(/^Q$/gm) ?? []).length;
+  assert.equal(q, Q, 'every q is closed');
+  assert.equal(draw.shadings.length, 1);
+  assert.match(draw.shadings[0]!.dict, /\/FunctionType 3[\s\S]*\/Bounds \[0.5\]/, 'three stops are two functions between');
+  assert.match(text(bytes), /\/Type \/ExtGState \/ca 0.5 \/CA 0.5 >>/, 'half-clear paint is a transparency');
+});
+
+test('a picture is an image over its box, upright, with its transparency as a mask; a colour is read in each form the browser gives it', async () => {
+  const rgba = new Uint8ClampedArray([255, 0, 0, 255, 0, 255, 0, 128, 0, 0, 255, 255, 9, 9, 9, 0]);
+  const pdf = new PdfFile(), pagesId = pdf.reserve(), fonts = new PdfFonts(files, pdf);
+  const d = new PdfDraw(fonts, { left: 0, top: 0, width: 200, height: 200 }, (_img, w, h) => ({ w: 2, h: 2, rgba: (void w, void h, rgba) }));
+  d.drawImage({} as CanvasImageSource, 10, 20, 100, 50);
+  const page = await addPage(pdf, pagesId, d);
+  const bytes = closePdf(pdf, pagesId, [page], 'x'), r = read(bytes);
+  assert.match(text(r.obj(Number(/\/Contents (\d+) 0 R/.exec(r.t)![1])).stream!), /q 100 0 0 -50 10 70 cm \/I1 Do Q/, 'the picture\'s top edge on the box\'s top, in a page that runs downwards');
+  const sp = splitPixels({ w: 2, h: 2, rgba });
+  assert.deepEqual([...sp.rgb.subarray(0, 6)], [255, 0, 0, 0, 255, 0]);
+  assert.deepEqual([...sp.alpha!], [255, 128, 255, 0]);
+  assert.equal(splitPixels({ w: 1, h: 1, rgba: new Uint8ClampedArray([1, 2, 3, 255]) }).alpha, null, 'an opaque picture has no mask');
+  assert.match(r.t, /\/SMask \d+ 0 R/);
+  assert.deepEqual(parseColor('rgb(139, 38, 53)'), { r: 139, g: 38, b: 53, a: 1 });
+  assert.deepEqual(parseColor('rgba(0, 0, 0, 0.5)'), { r: 0, g: 0, b: 0, a: 0.5 });
+  assert.deepEqual(parseColor('rgb(10 20 30 / 50%)'), { r: 10, g: 20, b: 30, a: 0.5 });
+  assert.deepEqual(parseColor('color(srgb 1 0.5 0 / 0.25)'), { r: 255, g: 127.5, b: 0, a: 0.25 });
+  assert.deepEqual(parseColor('#8b2635'), { r: 139, g: 38, b: 53, a: 1 });
+  assert.equal(parseColor('transparent')!.a, 0);
+  assert.equal(parseColor('oklch(0.5 0.1 20)'), null, 'a colour not read is not guessed');
+});
+
+test('the title is written safely in any script, and the bounds hold', () => {
+  assert.equal(pdfText('Ab'), '<FEFF00410062>');
+  assert.equal(pdfText('é–𝑥'), '<FEFF00E92013D835DC65>', 'an accent, a dash and a letter outside the first plane');
+  assert.ok(PDF_MAX_PAGES >= 40, 'room for the longest talk\'s notes');
+  assert.throws(() => closePdf(new PdfFile(), 1, [], 'T'), /needs a page/);
+});
+
+test('a talk that is not there makes no PDF and opens nothing: it fails as the notes page does, with its reason', async () => {
+  const { openNotesPdf } = await import('../src/ui/deck/notes-pdf.ts'), { NotesError } = await import('../src/ui/deck/handout.ts');
+  const opened: string[] = [], win = { document: {}, location: { href: 'https://x.test/app/', replace: (u: string) => { opened.push(u); } } } as unknown as Window;
+  await assert.rejects(openNotesPdf(Promise.resolve(null), win, undefined, { progress() {} }), (e: unknown) => e instanceof NotesError && e.why === 'no-talk');
+  assert.deepEqual(opened, []);
+});
+
+test('letters set apart by the type\'s own letter-spacing are one word; a gap wider than that is a space between words', async () => {
+  const { bytes } = await sample((d) => {
+    d.font = LABEL; d.variation = ''; d.fillStyle = '#000'; d.spacing = 1.44;
+    let x = 140;
+    for (const ch of 'HV') { d.fillText(ch, x, 200); x += d.measureText(ch).width + 1.44; }
+    x += d.measureText(' ').width + 1.44;
+    for (const ch of 'PG') { d.fillText(ch, x, 200); x += d.measureText(ch).width + 1.44; }
+  });
+  const r = read(bytes), content = text(r.obj(Number(/\/Contents (\d+) 0 R/.exec(r.t)![1])).stream!);
+  const gids = [...content.matchAll(/<([0-9A-F]{4})>/g)].map((m) => m[1]);
+  assert.equal(gids.length, 5, 'H V, one space, P G: not a space between every letter');
+});
+
+test('a sheet the size of a sheet of paper to within a rounding is set on that paper, at its top; any other size keeps its own', async () => {
+  const { paperFor } = await import('../src/ui/deck/pdf-draw.ts');
+  assert.deepEqual(paperFor(612, 790.289), { w: 612, h: 792 }, 'the notes\' sheet is 790.3 pt of the 792');
+  assert.deepEqual(paperFor(595.28, 841.2), { w: 595.276, h: 841.89 });
+  assert.deepEqual(paperFor(139.5, 159), { w: 139.5, h: 159 }, 'the iPhone print dialog\'s sheet is its own');
+  const { bytes } = await sample((d) => { d.fillStyle = 'rgb(0, 0, 0)'; d.fillRect(100, 50, 5, 5); }, { w: 816, h: 1053.7 });
+  const r = read(bytes);
+  assert.match(r.t, /\/MediaBox \[0 0 612 792\]/);
+  assert.match(text(r.obj(Number(/\/Contents (\d+) 0 R/.exec(r.t)![1])).stream!), /^0\.75 0 0 -0\.75 -75 829\.5 cm/, 'the sheet\'s top stays at the page\'s top: 792 + 50 x 0.75 - ... (flip from the paper\'s height)');
+});
+
+test('a large shaded picture is written as a JPEG when that is much the smaller, a flat or small one stays lossless, and a JPEG that cannot be made changes nothing', async () => {
+  const W = 300, H = 200;
+  // (shaded: every pixel different, so it does not pack; flat: one colour, which packs to almost nothing)
+  const shaded = new Uint8ClampedArray(W * H * 4), flat = new Uint8ClampedArray(W * H * 4).fill(255);
+  for (let i = 0; i < W * H; i++) { shaded[i * 4] = (i * 7919) & 255; shaded[i * 4 + 1] = (i * 104729) & 255; shaded[i * 4 + 2] = (i * 15485863) & 255; shaded[i * 4 + 3] = 255; }
+  const made = async (rgba: Uint8ClampedArray, w: number, h: number, jpeg?: (px: { w: number; h: number }) => Promise<Uint8Array | null>) => {
+    const pdf = new PdfFile(), pagesId = pdf.reserve(), fonts = new PdfFonts(files, pdf);
+    const d = new PdfDraw(fonts, { left: 0, top: 0, width: 400, height: 400 }, () => ({ w, h, rgba }));
+    d.drawImage({} as CanvasImageSource, 10, 20, 100, 60);
+    const page = await addPage(pdf, pagesId, d, jpeg ? { jpeg } : {});
+    return read(closePdf(pdf, pagesId, [page], 'x'));
+  };
+  const small = async () => new Uint8Array(1000).fill(7);
+  const r = await made(shaded, W, H, small);
+  assert.match(r.t, /\/Filter \/DCTDecode/, 'a shaded picture whose JPEG is a fraction of its lossless size is a JPEG');
+  assert.equal(r.obj(Number(/\/I1 (\d+) 0 R/.exec(r.t)![1])).stream!.length, 1000, 'the JPEG bytes are the stream, as they are');
+  assert.doesNotMatch((await made(flat, W, H, async () => new Uint8Array(5000).fill(1))).t, /DCTDecode/, 'a flat picture packs smaller than its JPEG: it stays lossless');
+  assert.doesNotMatch((await made(shaded, 100, 100, small)).t, /DCTDecode/, 'a picture under JPEG_MIN_PIXELS is not tried');
+  assert.doesNotMatch((await made(shaded, W, H, async () => null)).t, /DCTDecode/, 'no JPEG: lossless');
+  assert.doesNotMatch((await made(shaded, W, H)).t, /DCTDecode/, 'no JPEG maker: lossless');
+});

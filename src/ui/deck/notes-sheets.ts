@@ -1,6 +1,6 @@
 // ?audit, Notes pages: the files and pictures of the printed sheets. The sheet is drawn by notes-paint.ts from the layout the notes engine made (never laid out a second time); this file holds the
 // font files the page names (inlined so a figure's picture needs nothing from the network), the JPEG of a drawn sheet and the contact sheets.
-import { clock } from '../../../clock/frame.ts';
+import { clock } from '../../clock/frame.ts';
 
 /** A font file named in the notes' own style text. */
 const FONT_URL = /url\((https?:\/\/[^)\s"']+\.woff2)\)/g;
@@ -72,4 +72,38 @@ export async function contactSheets(doc: Document, items: readonly { thumb: HTML
     cv.width = 0; cv.height = 0;
   }
   return out;
+}
+
+/** A picture as pixels, for a PDF: `src` drawn on a canvas `w` x `h` CSS px at `perPx` pixels to a px (an SVG figure is drawn at that size, so it is as sharp as its pixels),
+ *  then let go. Null when the browser will not give the pixels. */
+export function pixelsOf(doc: Document, src: CanvasImageSource, w: number, h: number, perPx: number, maxPixels = 6_000_000): { w: number; h: number; rgba: Uint8ClampedArray } | null {
+  const k = Math.min(perPx, Math.sqrt(maxPixels / Math.max(1, w * h))), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+  const cv = doc.createElement('canvas');
+  cv.width = cw; cv.height = ch;
+  try {
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    if (!g) return null;
+    g.drawImage(src, 0, 0, cw, ch);
+    return { w: cw, h: ch, rgba: g.getImageData(0, 0, cw, ch).data };
+  } catch { return null; } finally { cv.width = 0; cv.height = 0; }
+}
+
+/** A picture's colour as a JPEG for a PDF: its pixels laid over paper white (a clear pixel is white, so a figure's edge never darkens with black), at `quality`.
+ *  Null when the browser will not. */
+export async function jpegOfPixels(doc: Document, px: { w: number; h: number; rgba: Uint8ClampedArray }, quality = 0.92): Promise<Uint8Array | null> {
+  const out = new Uint8ClampedArray(px.rgba.length);
+  for (let i = 0; i < px.rgba.length; i += 4) {
+    const a = px.rgba[i + 3]! / 255;
+    for (let c = 0; c < 3; c++) out[i + c] = Math.round(px.rgba[i + c]! * a + 255 * (1 - a));
+    out[i + 3] = 255;
+  }
+  const cv = doc.createElement('canvas');
+  cv.width = px.w; cv.height = px.h;
+  try {
+    const g = cv.getContext('2d');
+    if (!g) return null;
+    g.putImageData(new ImageData(out, px.w, px.h), 0, 0);
+    const blob = await new Promise<Blob | null>((ok) => { try { cv.toBlob((b) => { ok(b); }, 'image/jpeg', quality); } catch { ok(null); } });
+    return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
+  } catch { return null; } finally { cv.width = 0; cv.height = 0; }
 }

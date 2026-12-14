@@ -1,0 +1,156 @@
+{
+ "inter-400-14": {
+  "family": "inter",
+  "wght": 400,
+  "opsz": 14,
+  "bytes": 168260,
+  "glyphs": 1541,
+  "chars": 1055,
+  "features": [
+   "tnum"
+  ]
+ },
+ "inter-500-14": {
+  "family": "inter",
+  "wght": 500,
+  "opsz": 14,
+  "bytes": 168712,
+  "glyphs": 1541,
+  "chars": 1055,
+  "features": [
+   "tnum"
+  ]
+ },
+ "inter-600-14": {
+  "family": "inter",
+  "wght": 600,
+  "opsz": 14,
+  "bytes": 169136,
+  "glyphs": 1541,
+  "chars": 1055,
+  "features": [
+   "tnum"
+  ]
+ },
+ "inter-700-14": {
+  "family": "inter",
+  "wght": 700,
+  "opsz": 14,
+  "bytes": 169428,
+  "glyphs": 1541,
+  "chars": 1055,
+  "features": [
+   "tnum"
+  ]
+ },
+ "inter-600-32": {
+  "family": "inter",
+  "wght": 600,
+  "opsz": 32,
+  "bytes": 168260,
+  "glyphs": 1541,
+  "chars": 1055,
+  "features": [
+   "tnum"
+  ]
+ },
+ "symbols-400-14": {
+  "family": "symbols",
+  "wght": 400,
+  "opsz": 14,
+  "bytes": 3404,
+  "glyphs": 21,
+  "chars": 19,
+  "features": []
+ },
+ "symbols-600-14": {
+  "family": "symbols",
+  "wght": 600,
+  "opsz": 14,
+  "bytes": 3412,
+  "glyphs": 21,
+  "chars": 19,
+  "features": []
+ },
+ "display-400-10": {
+  "family": "display",
+  "wght": 400,
+  "opsz": 10,
+  "bytes": 76240,
+  "glyphs": 634,
+  "chars": 502,
+  "features": []
+ },
+ "display-400-12": {
+  "family": "display",
+  "wght": 400,
+  "opsz": 12,
+  "bytes": 76248,
+  "glyphs": 634,
+  "chars": 502,
+  "features": []
+ },
+ "display-400-24": {
+  "family": "display",
+  "wght": 400,
+  "opsz": 24,
+  "bytes": 76132,
+  "glyphs": 634,
+  "chars": 502,
+  "features": []
+ },
+ "display-400-72": {
+  "family": "display",
+  "wght": 400,
+  "opsz": 72,
+  "bytes": 76076,
+  "glyphs": 634,
+  "chars": 502,
+  "features": []
+ },
+ "display-600-10": {
+  "family": "display",
+  "wght": 600,
+  "opsz": 10,
+  "bytes": 76272,
+  "glyphs": 634,
+  "chars": 502,
+  "features": []
+ },
+ "display-600-12": {
+  "family": "display",
+  "wght": 600,
+  "opsz": 12,
+  "bytes": 76276,
+  "glyphs": 634,
+  "chars": 502,
+  "features": []
+ },
+ "display-600-24": {
+  "family": "display",
+  "wght": 600,
+  "opsz": 24,
+  "bytes": 76164,
+  "glyphs": 634,
+  "chars": 502,
+  "features": []
+ },
+ "display-600-72": {
+  "family": "display",
+  "wght": 600,
+  "opsz": 72,
+  "bytes": 76180,
+  "glyphs": 634,
+  "chars": 502,
+  "features": []
+ },
+ "mono-500": {
+  "family": "mono",
+  "wght": 500,
+  "opsz": null,
+  "bytes": 83488,
+  "glyphs": 769,
+  "chars": 482,
+  "features": []
+ }
+}

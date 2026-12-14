@@ -1,0 +1,51 @@
+// A drawn page, written into the PDF (notes-pdf.ts): its content stream, the pictures it names (with their transparency), the shadings and transparencies, and the page object;
+// and the pages tree, the catalog and the information that close the file. Reads what pdf-draw.ts collected; knows nothing of the notes.
+import { deflate, n3, pdfText, type PdfFile } from './pdf-file.ts';
+import type { PdfDraw, Pixels } from './pdf-draw.ts';
+
+/** A picture's pixels as the PDF holds them: the colour (RGB, three bytes a pixel) and, when any pixel is not opaque, the transparency (one byte a pixel). */
+export function splitPixels(px: Pixels): { rgb: Uint8Array; alpha: Uint8Array | null } {
+  const n = px.w * px.h, rgb = new Uint8Array(n * 3), alpha = new Uint8Array(n);
+  let clear = false;
+  for (let i = 0, j = 0; i < n; i++, j += 3) {
+    rgb[j] = px.rgba[i * 4]!; rgb[j + 1] = px.rgba[i * 4 + 1]!; rgb[j + 2] = px.rgba[i * 4 + 2]!;
+    const a = px.rgba[i * 4 + 3]!; alpha[i] = a; if (a < 255) clear = true;
+  }
+  return { rgb, alpha: clear ? alpha : null };
+}
+
+/** A picture is written as a JPEG, not as lossless pixels, only when it has at least this many pixels and the JPEG is under this share of the lossless size
+ *  (a flat chart is smaller lossless and stays sharp; a shaded 3D picture is about a third the size). */
+export const JPEG_MIN_PIXELS = 40_000, JPEG_SHARE = 0.6;
+
+/** Writes one drawn page under `parent`; returns the page's object number. `jpeg` makes a JPEG of a picture's colour (over white), or null when it cannot: it is tried for each large picture
+ *  and used when it is much the smaller (the transparency stays lossless either way). */
+export async function addPage(pdf: PdfFile, parent: number, draw: PdfDraw, o: { jpeg?(px: Pixels): Promise<Uint8Array | null> } = {}): Promise<number> {
+  const content = await pdf.addPacked('', new TextEncoder().encode(draw.content()));
+  const xobj: string[] = [];
+  for (const im of draw.images) {
+    const { rgb, alpha } = splitPixels(im.px);
+    const mask = alpha ? await pdf.addPacked(`/Type /XObject /Subtype /Image /Width ${im.px.w} /Height ${im.px.h} /ColorSpace /DeviceGray /BitsPerComponent 8`, alpha) : 0;
+    const dict = `/Type /XObject /Subtype /Image /Width ${im.px.w} /Height ${im.px.h} /ColorSpace /DeviceRGB /BitsPerComponent 8${mask ? ` /SMask ${mask} 0 R` : ''}`;
+    const z = await deflate(rgb), cut = o.jpeg && im.px.w * im.px.h >= JPEG_MIN_PIXELS ? await o.jpeg(im.px).catch((): null => null) : null;
+    const id = cut && cut.length < JPEG_SHARE * z.data.length
+      ? pdf.add(`${dict} /Filter /DCTDecode`, cut)
+      : pdf.add(`${dict}${z.packed ? ' /Filter /FlateDecode' : ''}`, z.data);
+    xobj.push(`/${im.name} ${id} 0 R`);
+  }
+  const fonts = [...draw.fontRes].map(([name, obj]) => `/${name} ${obj} 0 R`).join(' ');
+  const gs = [...draw.alphas].map(([a, name]) => `/${name} << /Type /ExtGState /ca ${a} /CA ${a} >>`).join(' ');
+  const sh = draw.shadings.map((s) => `/${s.name} ${s.dict}`).join(' ');
+  const part = (key: string, body: string): string => (body ? ` /${key} << ${body} >>` : '');
+  const res = `<< /ProcSet [/PDF /Text /ImageC]${part('Font', fonts)}${part('XObject', xobj.join(' '))}${part('ExtGState', gs)}${part('Shading', sh)} >>`;
+  return pdf.add(`<< /Type /Page /Parent ${parent} 0 R /MediaBox [0 0 ${n3(draw.widthPt)} ${n3(draw.heightPt)}] /Resources ${res} /Contents ${content} 0 R >>`);
+}
+
+/** Closes the file: the pages tree (reserved as `pagesId` before the first page), the catalog and the information; the finished bytes. */
+export function closePdf(pdf: PdfFile, pagesId: number, pages: readonly number[], title: string): Uint8Array {
+  if (!pages.length) throw new Error('a PDF needs a page');
+  pdf.write(pagesId, `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((p) => `${p} 0 R`).join(' ')}] >>`);
+  const root = pdf.add(`<< /Type /Catalog /Pages ${pagesId} 0 R /PageLayout /OneColumn /ViewerPreferences << /DisplayDocTitle true >> >>`);
+  const info = pdf.add(`<< /Title ${pdfText(title)} /Producer ${pdfText('Portal Pressure Simulator 3D')} >>`);
+  return pdf.finish(root, info);
+}
