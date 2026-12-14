@@ -209,6 +209,9 @@ export function placeNames(names: readonly NameIn[], pic: { w: number; h: number
   names.forEach((n, i) => {
     const k = g[i]!.k, others = cur.filter((_, j) => j !== i && !was[i]![j]);
     const one = cur[i]!, base = { ink, sums, pic, anywhere: o.anywhere };
+    // (a name whose label does not say what point it names (no anchor) stays where the app set it, only grown: moved, its leader could only be guessed, and a guessed leader pointed at the
+    // wrong structure in every figure (Mohammad, 14 Dec 2026, Sites Fig. 6: "that is NOT the central vein"). The names round it give way, or the least of them is left off)
+    if (!n.anchor) { out[i] = { ...out[i]!, cost: inkCost(ink, sums, one, pic, 0) }; return; }
     let box = n.box, at = slideOff(one, { ...base, others, room: room(one.w, one.h) }), two = false;
     if (n.two && at.cost > 0) {
       // (the harness's choice: each version at its own best spot judged on the ink alone, and the two lines kept only when they stand clearer)
@@ -225,14 +228,7 @@ export function placeNames(names: readonly NameIn[], pic: { w: number; h: number
     // own has nothing to point at: it stays where the app set it, grown, and the names round it give way or the least of them is left off (names-dom.ts unfit))
     const gone = Math.hypot(at.x + r.w / 2 - (n.box.x + n.box.w / 2), at.y + r.h / 2 - (n.box.y + n.box.h / 2)) > STRAY_LINES * r.h;
     let from: { from?: Pt } = {};
-    if ((at.far || gone) && !n.led) {
-      if (n.anchor) from = { from: { ...n.anchor } };
-      else {
-        // (within reach only, where it still reads as its part's: no leader)
-        if (two) { box = n.box; two = false; r = grown(box, k); }
-        at = slideOff(one, { ...base, others, room: room(one.w, one.h), near: true });
-      }
-    }
+    if ((at.far || gone) && !n.led) from = { from: { ...n.anchor } };
     cur[i] = { x: at.x, y: at.y, w: r.w, h: r.h };
     out[i] = { k, dx: Math.round((at.x - r.x) * 10) / 10, dy: Math.round((at.y - r.y) * 10) / 10, two, cost: at.cost, ...from };
   });
@@ -394,7 +390,8 @@ export interface Pt { x: number; y: number }
 export interface Link { name: number; dot: Pt; lead: number; at: 0 | 1 }
 
 /** The links between dots, leaders (each its two ends) and names: a leader with one end on a dot belongs to the name its other end reaches. */
-export function linkLeaders(names: readonly NameBox[], dots: readonly Pt[], leads: readonly (readonly [Pt, Pt])[], picW: number, anchors: readonly (Pt | null | undefined)[] = []): Link[] {
+export function linkLeaders(names: readonly NameBox[], dots: readonly Pt[], leads: readonly (readonly [Pt, Pt])[], picW: number, anchors: readonly (Pt | null | undefined)[] = [],
+  trueOnly = false): Link[] {
   const s = picW / REF_W, out = new Map<number, Link>(), used = new Set<number>();
   const d2 = (p: Pt, b: NameBox): number => Math.max(b.x - p.x, 0, p.x - b.x - b.w) ** 2 + Math.max(b.y - p.y, 0, p.y - b.y - b.h) ** 2;
   const nearest = (p: Pt): number => { let best = 0; names.forEach((b, i) => { if (d2(p, b) < d2(p, names[best]!)) best = i; }); return best; };
@@ -408,6 +405,8 @@ export function linkLeaders(names: readonly NameBox[], dots: readonly Pt[], lead
       used.add(li);
     }
   });
+  // (a leader the notes may move is only one known to end at the point its name names: `trueOnly`, design lead 14 Dec 2026; the guesses below are for leaving a name off with its leader)
+  if (trueOnly) return [...out.values()];
   // (then a leader with one end on a dot belongs to the name its other end reaches)
   leads.forEach((l, li) => {
     if (used.has(li)) return;
@@ -505,35 +504,3 @@ export const aboutTransform = (p: Pt, k: number): string => {
 };
 /** The growth of a name in a column: toward NAME_PT, never past GROW_MAX (what the column was laid for). */
 export const columnK = (f: number, unitMm: number): number => (unitMm > 0 ? Math.round(Math.min(GROW_MAX, Math.max(1, (NAME_PT * PT_MM) / (f * unitMm))) * 1000) / 1000 : 1);
-
-// --- names where the app set them ----------------------------------------------------------------------------------------------------------------------------------------------
-/** The step a stay-put name's growth is taken back by while it meets another. */
-const STAY_STEP = 0.05;
-/**
- * Each name where the app set it, only grown about its own middle toward NAME_PT (never past GROW_MAX, never out of the picture), and grown less where that would bring it onto another
- * name it stood clear of on the screen (both are taken back a step at a time, never below their screen size). No name moves and none draws a leader: the leaders are the app's own, to
- * the points its labels name (design lead, 14 Dec 2026, Mohammad's Sites Fig. 6: names stacked in a column had leaders drawn to where they used to sit, not to what they name).
- */
-export function stayPut(names: readonly NameIn[], pic: { w: number; h: number }, unitMm: number): Laid[] {
-  const full = names.map(({ box: b }) => {
-    let k = Math.min(GROW_MAX, Math.max(1, (NAME_PT * PT_MM) / (b.f * unitMm)));
-    // (inside the picture: grown about its middle, its far side within the edge)
-    const cx = b.x + b.w / 2, cy = b.y + b.h / 2, room = Math.min(cx, pic.w - cx) * 2 / b.w, roomY = Math.min(cy, pic.h - cy) * 2 / b.h;
-    k = Math.max(1, Math.min(k, room, roomY));
-    return k;
-  });
-  const ks = full.slice();
-  const rect = (i: number, k: number): Rect => { const b = names[i]!.box; return { x: b.x + b.w / 2 - (b.w * k) / 2, y: b.y + b.h / 2 - (b.h * k) / 2, w: b.w * k, h: b.h * k }; };
-  const clearOnScreen = (i: number, j: number): boolean => !meets(rect(i, 1), rect(j, 1), 0);
-  for (let pass = 0; pass < 60; pass++) {
-    let moved = false;
-    for (let i = 0; i < names.length; i++) {
-      for (let j = i + 1; j < names.length; j++) {
-        if (!clearOnScreen(i, j) || !meets(rect(i, ks[i]!), rect(j, ks[j]!), 0)) continue;
-        for (const m of [i, j]) if (ks[m]! > 1) { ks[m] = Math.max(1, ks[m]! - STAY_STEP); moved = true; }
-      }
-    }
-    if (!moved) break;
-  }
-  return ks.map((k) => ({ k: Math.round(k * 1000) / 1000, dx: 0, dy: 0, two: false, cost: 0 }));
-}

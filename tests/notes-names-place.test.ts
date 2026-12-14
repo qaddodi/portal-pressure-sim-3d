@@ -4,7 +4,7 @@
 // 11 a column is only for parts in its own band, and a leader that runs far is seen all the way (at least LEAD_MIN_MM on paper, over a paper halo).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { columnAll, columnNames, FLOOR_PT, layNames, nameless, PRINT_STAY, splitCaptions } from '../src/ui/deck/figures/names-dom.ts';
+import { columnAll, columnNames, FLOOR_PT, layNames, nameless, splitCaptions } from '../src/ui/deck/figures/names-dom.ts';
 import { inkAttr, parseInkAttr } from '../src/ui/deck/figures/wrap.ts';
 
 class E {
@@ -94,7 +94,7 @@ test('items 7 and 22: names that cannot all stand clear in a small figure: none 
   const ink = inkOf(96, 40, () => true);
   const rows = Array.from({ length: 14 }, (_, i) => ({ y: 10 + i * 12, words: i === 3 ? 'HVPG 6.0 mmHg' : i % 4 === 0 ? `Vein ${i}` : `Station ${i} ${10 + i}.0 mmHg above healthy`, n: i }));
   const kids = rows.flatMap((r) => [el('line', { x1: 20, y1: r.y + 8, x2: 60, y2: r.y + 8 }), dot(20, r.y + 8),
-    el('g', { 'data-name': `62 ${r.y} ${r.words.length * 7.5} 17 13.6` }, text(62, r.y + 8, r.words))]);
+    el('g', { 'data-name': `62 ${r.y} ${r.words.length * 7.5} 17 13.6`, 'data-anchor': `20 ${r.y + 8}` }, text(62, r.y + 8, r.words))]);
   const svg = el('svg', { viewBox: '0 0 818 200', width: 818, height: 200, 'data-ink': ink }, el('image', { x: 0, y: 0, width: 818, height: 200 }), ...kids);
   const box = el('div', { class: 'fig-pic gp' }, svg);
   box.append();
@@ -135,7 +135,9 @@ test('item 11: a column is for the parts in its own band; a name whose part lies
     const ink = inkOf(160, 40, (x) => x > vessel[0] && x < vessel[1]);
     return el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-wrap': rows, 'data-wrap-l': rows, 'data-ink': ink }, el('image', { x: 0, y: 0, width: 818, height: 792 }),
       el('line', { x1: 40, y1: 370, x2: 88, y2: 370 }), dot(40, 370), el('line', { x1: 30, y1: 400, x2: 88, y2: 405 }), dot(30, 400), el('line', { x1: 35, y1: 430, x2: 88, y2: 445 }), dot(35, 430),
-      el('g', { 'data-name': '90 362 70 17 13.6' }, text(90, 370, 'Arteriole')), el('g', { 'data-name': '90 397 70 17 13.6' }, text(90, 405, 'Lymphatic')), el('g', { 'data-name': '90 437 70 17 13.6' }, text(90, 445, 'Ductule')),
+      el('g', { 'data-name': '90 362 70 17 13.6', 'data-anchor': '40 370' }, text(90, 370, 'Arteriole')),
+      el('g', { 'data-name': '90 397 70 17 13.6', 'data-anchor': '30 400' }, text(90, 405, 'Lymphatic')),
+      el('g', { 'data-name': '90 437 70 17 13.6', 'data-anchor': '35 430' }, text(90, 445, 'Ductule')),
       el('g', { 'data-name': `${strayX} 200 40 17 13.6`, 'data-anchor': `${strayX + 20} 222` }, text(strayX, 208, 'Vein')));
   };
   const mid = build(405, [250, 600]);
@@ -276,10 +278,13 @@ test('before a name is left off it slides along its own leader, away from the po
   assert.ok(moved, 'one of them moved');
 });
 
-test('a caption the page\'s words mention is kept where it had to leave its organ, with a leader back to the spot the app set it on (design lead, 14 Dec 2026)', () => {
+test('a caption the page\'s words mention is kept where it had to leave its organ, with a leader to the point its label names (design lead, 14 Dec 2026)', () => {
   const cap = (x: number, y: number, s: string): E => el('g', { 'data-name': `${x} ${y - 7.5} ${s.length * 9} 15 12` }, text(x, y, s, 12, { 'letter-spacing': 2 }));
-  const build = (): E => el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': inkOf(96, 40, (x) => x > 360 && x < 500) }, el('image', { x: 0, y: 0, width: 818, height: 792 }),
-    cap(400, 600, 'RIGHT ATRIUM'));
+  const build = (): E => {
+    const c = cap(400, 600, 'RIGHT ATRIUM');
+    c.setAttribute('data-anchor', '454 600');
+    return el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': inkOf(96, 40, (x) => x > 360 && x < 500) }, el('image', { x: 0, y: 0, width: 818, height: 792 }), c);
+  };
   const plain = build();
   layNames(asEl(plain), 120);
   assert.equal(names(plain).length, 0, 'unmentioned, it is left off');
@@ -292,39 +297,64 @@ test('a caption the page\'s words mention is kept where it had to leave its orga
   assert.ok(lead, 'a leader ends on the spot it named');
 });
 
-test('the notes print every name where the app set it, with the app\'s own leaders: no name is moved or stacked in a column, and no leader is drawn, moved or taken away (design lead, 14 Dec 2026, Sites Fig. 6)', () => {
-  assert.equal(PRINT_STAY, true, 'the notes print with names staying put');
-  // (random crowded figures through the notes' own two steps, as notes-pages runs them: columnAll then layNames, both staying put)
+test('a name only moves on paper when its label says what point it names, and then its leader runs to that point; a name with no anchor stays where the app set it with its leader as drawn (design lead, 14 Dec 2026, Sites Fig. 6)', () => {
+  // (random crowded figures through the notes' own two steps, as notes-pages runs them: columnAll then layNames; half the names carry their anchor, the rest none, as views did before
+  // their captions wrote one; every name hangs on an app leader (with a dot or without) or none)
   let seed = 23;
   const rnd = (): number => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  let judged = 0;
+  let stayed = 0, moved = 0, drawn = 0;
   for (let f = 0; f < 30; f++) {
     const blobs = Array.from({ length: 6 }, () => ({ x: rnd() * 818, y: rnd() * 792, r: 60 + rnd() * 140 }));
     const ink = inkOf(96, 40, (x, y) => blobs.some((b) => Math.hypot(x - b.x, y - b.y) < b.r));
-    const kids: E[] = [el('image', { x: 0, y: 0, width: 818, height: 792 })];
-    const n = 5 + Math.floor(rnd() * 8);
+    const kids: E[] = [el('image', { x: 0, y: 0, width: 818, height: 792 })], appLines = new Map<E, string>();
+    const n = 5 + Math.floor(rnd() * 8), anchorOf = new Map<string, { x: number; y: number }>();
     for (let i = 0; i < n; i++) {
-      const a = { x: 80 + rnd() * 650, y: 60 + rnd() * 660 }, bx = Math.round(a.x + 12), by = Math.round(a.y - 30 - rnd() * 40), anchored = i % 2 === 0;
-      if (i % 3 !== 2) kids.splice(1, 0, el('line', { x1: a.x, y1: a.y, x2: bx, y2: by + 8.5 }), dot(a.x, a.y));
-      kids.push(el('g', { 'data-name': `${bx} ${by} 110 17 13.6`, ...(anchored ? { 'data-anchor': `${a.x} ${a.y}` } : {}) }, text(bx, by + 8, `Vessel ${f}-${i} ${10 + i} mmHg`)));
+      const a = { x: 80 + rnd() * 650, y: 60 + rnd() * 660 }, bx = Math.min(Math.round(a.x + 12), 700), by = Math.max(4, Math.round(a.y - 30 - rnd() * 40)), anchored = i % 2 === 0, words = `Vessel ${f}-${i} ${10 + i} mmHg`;
+      if (i % 3 !== 2) {
+        const ln = el('line', { x1: a.x, y1: a.y, x2: bx, y2: by + 8.5 });
+        appLines.set(ln, words);
+        kids.splice(1, 0, ln, ...(i % 3 === 0 ? [dot(a.x, a.y)] : []));
+      }
+      if (anchored) anchorOf.set(words, a);
+      kids.push(el('g', { 'data-name': `${bx} ${by} 110 17 13.6`, ...(anchored ? { 'data-anchor': `${a.x} ${a.y}` } : {}) }, text(bx, by + 8, words)));
     }
-    const svg = el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': ink, 'data-wrap': '0', 'data-wrap-l': '0' }, ...kids);
+    const svg = el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': ink }, ...kids);
     const fig = el('div', { class: 'fig-pic' }, svg), root = el('div', {}, fig);
-    const marks = (): string[] => svg.children.filter((k) => k.tagName !== 'g' && k.tagName !== 'image').map((k) => `${k.tagName} ${JSON.stringify(k.attrs)}`).sort();
-    const before = marks(), at = new Map(names(svg).map((g) => [said(g), g.getAttribute('data-name')!] as const));
-    columnAll(asEl(root), PRINT_STAY);
-    layNames(asEl(svg), 50 + rnd() * 70, undefined, undefined, '', PRINT_STAY);
-    assert.deepEqual(marks(), before, `figure ${f}: every leader and dot is the app's own, as it drew it`);
-    const live = names(svg);
-    assert.equal(live.length, n, `figure ${f}: no name is left off`);
+    const at = new Map(names(svg).map((g) => [said(g), g.getAttribute('data-name')!] as const));
+    const before = new Map([...appLines.keys()].map((l) => [l, JSON.stringify(l.attrs)] as const));
+    columnAll(asEl(root));
+    layNames(asEl(svg), 50 + rnd() * 70);
+    const live = names(svg), whose = (w: string): E | undefined => live.find((g) => said(g) === w);
     for (const g of live) {
-      assert.equal(g.getAttribute('data-col'), null, `figure ${f}: no name goes to a column`);
-      const [bx, by, w, h] = at.get(said(g))!.split(' ').map(Number) as [number, number, number, number];
+      const w = said(g), [bx, by, bw, bh] = at.get(w)!.split(' ').map(Number) as [number, number, number, number];
       const m = /translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/.exec(g.getAttribute('transform') ?? '');
-      const cx = m ? Number(m[1]) : bx + w / 2, cy = m ? Number(m[2]) : by + h / 2;
-      assert.ok(Math.abs(cx - (bx + w / 2)) < 0.06 && Math.abs(cy - (by + h / 2)) < 0.06, `figure ${f}: "${said(g)}" stands where the app set it`);
-      judged++;
+      const cx = m ? Number(m[1]) : bx + bw / 2, cy = m ? Number(m[2]) : by + bh / 2, still = Math.abs(cx - (bx + bw / 2)) < 0.06 && Math.abs(cy - (by + bh / 2)) < 0.06;
+      if (!anchorOf.has(w)) {
+        assert.equal(g.getAttribute('data-col'), null, `figure ${f}: "${w}" has no anchor and goes to no column`);
+        // (grown about its middle, or held inside the picture's edge by the growth alone: the grown name still covers the middle of where the app set it, and never stands off it)
+        const k = m ? Number(m[3]) : 1, gw = bw * k, gh = bh * k, mx = bx + bw / 2, my = by + bh / 2;
+        assert.ok(Math.abs(cx - mx) <= Math.max(0.06, (gw - bw) / 2 + 0.1) && Math.abs(cy - my) <= Math.max(0.06, (gh - bh) / 2 + 0.1),
+          `figure ${f}: "${w}" has no anchor and stays where the app set it (${cx},${cy} from ${mx},${my}, k ${k})`);
+        stayed++;
+      } else if (!still || g.getAttribute('data-col') != null) moved++;
+    }
+    // (an app leader of a name with no anchor is as the app drew it, or gone with its name)
+    for (const [ln, w] of appLines) {
+      if (anchorOf.has(w)) continue;
+      const kept = svg.children.includes(ln);
+      if (kept && whose(w)) assert.equal(JSON.stringify(ln.attrs), before.get(ln), `figure ${f}: the leader of "${w}" (no anchor) is as the app drew it`);
+    }
+    // (every leader the paper drew or moved ends at the anchor of a name, and that name has one)
+    const anchors = [...anchorOf.values()];
+    for (const k of svg.children) {
+      if (k.getAttribute('data-halo') != null || !['line', 'path'].includes(k.tagName)) continue;
+      if (appLines.has(k) && JSON.stringify(k.attrs) === before.get(k)) continue;
+      const pts = k.tagName === 'line' ? [[Number(k.getAttribute('x1')), Number(k.getAttribute('y1'))], [Number(k.getAttribute('x2')), Number(k.getAttribute('y2'))]]
+        : [...(k.getAttribute('d') ?? '').matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g)].map((p) => [Number(p[1]), Number(p[2])]);
+      const ends = [pts[0]!, pts[pts.length - 1]!];
+      assert.ok(ends.some(([x, y]) => anchors.some((a) => Math.hypot(a.x - x!, a.y - y!) < 1)), `figure ${f}: a leader the paper drew (${JSON.stringify(ends)}) ends at a name's anchor`);
+      drawn++;
     }
   }
-  assert.ok(judged > 200, `${judged} names judged`);
+  assert.ok(stayed > 60 && moved > 10 && drawn > 10, `${stayed} names with no anchor stayed, ${moved} with one moved, ${drawn} leaders drawn or moved by the paper`);
 });

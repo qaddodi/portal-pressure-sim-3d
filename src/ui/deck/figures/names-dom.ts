@@ -2,7 +2,7 @@
 // before the notes are laid out (the column widens the figure, and the words wrap its new outline); then, once each figure's printed width is known, every name grown toward 8 pt, slid off
 // the vessel strokes and kept out of the faded edge, its leader redrawn to where it now stands. The numbers are all grow.ts (pure, tested in node); this file only reads and writes the SVG.
 import { GROW_MAX, NAME_AIR, NAME_PT, PLATE_AIR,
-  PRINT_GUESSES_MM, aboutTransform, stayPut, inkCost,
+  PRINT_GUESSES_MM, aboutTransform, inkCost,
   inkSums, nameAir, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
   type Ink, type Laid, type Link, type NameBox, type NameIn, type NameText, type Pt, type Stack } from './grow.ts';
 import { FEATHER, GRID_W, SEAM, parseInkAttr, parseWrapAttr, wrapAttr } from './wrap.ts';
@@ -184,7 +184,7 @@ export function columnNames(svg: Element): void {
   if (ok.length < 3) return;
   const names: NameIn[] = ok.map(({ b, g }) => ({ box: b, two: stackFor(g, b), anchor: anchorOf(g) }));
   const { dots, leads } = marksOf(svg);
-  const links = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w, names.map((n) => n.anchor));
+  const links = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w, names.map((n) => n.anchor), true);
   for (const l of links) names[l.name]!.led = true;
   // (the names no clear ground holds, judged at the size the figure is guessed to print, may join a column the figure has, a leader to where each stood)
   const faded = svg.getAttribute('data-plate') == null && svg.getAttribute('data-wrap') != null;
@@ -358,23 +358,14 @@ export function splitCaptions(svg: Element): void {
 }
 
 /** Every figure under `root` (each `.fig-pic`'s svg) through evenNames, then columnNames. */
-/**
- * The notes print every name where the app set it (stayPut), with the app's own leaders, and stack none in a column (design lead, 14 Dec 2026, until every view's labels carry their
- * anchors): a leader the print draws must end at the point the label names, and today only the circulation's stations say where that is. Collisions are better than wrong leaders.
- */
-export const PRINT_STAY = true;
-
-export function columnAll(root: Element, stay = false): void {
+export function columnAll(root: Element): void {
   const panels = kids(root).filter((k) => hasCls(k, 'fig-pic') && hasCls(k, 'gp')).map((k) => kids(k)[0]).filter((e): e is Element => !!e && tag(e) === 'svg');
   dropRepeats(panels);
   for (const k of kids(root)) {
-    if (!hasCls(k, 'fig-pic')) { columnAll(k, stay); continue; }
+    if (!hasCls(k, 'fig-pic')) { columnAll(k); continue; }
     const svg = kids(k)[0];
     // (a panel of a figure group keeps its shape: the group is laid out as one picture, figures/group.ts)
-    if (svg && tag(svg) === 'svg') { splitCaptions(svg); dropNames(svg, (g) => zeroRise(g) || orphan(g) || nameless(g));
-      // (staying put, no name is stacked or moved to a column: PRINT_STAY)
-      if (!stay) { evenNames(svg); if (!hasCls(k, 'gp')) columnNames(svg); }
-    }
+    if (svg && tag(svg) === 'svg') { splitCaptions(svg); dropNames(svg, (g) => zeroRise(g) || orphan(g) || nameless(g)); evenNames(svg); if (!hasCls(k, 'gp')) columnNames(svg); }
   }
 }
 
@@ -383,9 +374,8 @@ export function columnAll(root: Element, stay = false): void {
  * column's edge, and each moved name's straight leader redrawn from its dot to the name's nearest side. `rightMm(y0, y1)` / `leftMm(y0, y1)`: how far a name may reach, mm from the figure's
  * left, between those heights (mm from its top): the words beside a plate.
  */
-export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number, pageWords = '', stay = false): void {
-  if (stay) stayOnPaper(svg, figMm);
-  else placeOnPaper(svg, figMm, rightMm, leftMm, pageWords);
+export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number, pageWords = ''): void {
+  placeOnPaper(svg, figMm, rightMm, leftMm, pageWords);
   // (the last step: each line of every name one text, set by the browser that prints it)
   oneTextPerLine(svg);
 }
@@ -434,17 +424,6 @@ export function oneTextPerLine(svg: Element): void {
   }
 }
 
-/** layNames staying put (PRINT_STAY): each name grown about its middle where the app set it (grow.ts stayPut); no name moves, none is left off, no leader is drawn, moved or removed. */
-function stayOnPaper(svg: Element, figMm: number): void {
-  const vb = viewBoxOf(svg), groups = nameEls(svg);
-  if (!vb || !(figMm > 0) || !groups.length) return;
-  const unit = figMm / vb.w, pic = picOf(svg, vb);
-  seeLeaders(svg, unit);
-  const ok = groups.flatMap((g) => { const b = parseName(g.getAttribute('data-name')); return b ? [{ b, g }] : []; });
-  const laid = stayPut(ok.map(({ b }) => ({ box: b })), pic, unit);
-  ok.forEach(({ b, g }, i) => { const gr = laid[i]!; if (gr.k > 1) g.setAttribute('transform', growTransform(b, gr)); });
-}
-
 /** layNames' placing: the names grown, slid, stacked, dropped and their leaders redrawn, on the texts as the screen set them. */
 function placeOnPaper(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number, pageWords = ''): void {
   const vb = viewBoxOf(svg), groups = nameEls(svg);
@@ -462,7 +441,8 @@ function placeOnPaper(svg: Element, figMm: number, rightMm?: (y0: number, y1: nu
   if (!ok.length) return;
   const names: NameIn[] = ok.map(({ b, g }) => ({ box: b, two: stackFor(g, b), anchor: anchorOf(g) }));
   const { dots, leads } = marksOf(svg);
-  const links = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w, names.map((n) => n.anchor));
+  // (only a leader known to end at its name's anchor is moved with its name: grow.ts linkLeaders trueOnly)
+  const links = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w, names.map((n) => n.anchor), true);
   for (const l of links) names[l.name]!.led = true;
   // (a plate is clipped whole, and a figure with no wrap design wears no fade: only the faded picture keeps its names inside its fade)
   const faded = svg.getAttribute('data-plate') == null && svg.getAttribute('data-wrap') != null;
@@ -540,7 +520,9 @@ function placeOnPaper(svg: Element, figMm: number, rightMm?: (y0: number, y1: nu
     swap.set(el, make(svg, 'line', { x1: r1(from.x), y1: r1(from.y), x2: r1(end.x), y2: r1(end.y), stroke: p.color, 'stroke-width': p.w, 'stroke-linecap': 'round', opacity: p.op }));
   });
   // (a name left off takes its dot and its leader with it: a dot is only drawn where a name points from it; a reading left off is kept on the figure for its caption, `data-dropped`)
-  const gone = marksWith(svg, ok.map((o) => o.g), links, leads, new Set([...off].map((i) => ok[i]!.g).concat(ok.filter((o) => capOff.has(o.g)).map((o) => o.g))));
+  // (found by every guess, the leaders a name with no anchor hangs on too: one that is never moved is still taken away with its name)
+  const anyLinks = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w, names.map((n) => n.anchor));
+  const gone = marksWith(svg, ok.map((o) => o.g), anyLinks, leads, new Set([...off].map((i) => ok[i]!.g).concat(ok.filter((o) => capOff.has(o.g)).map((o) => o.g))));
   for (const e of covered) gone.add(e);
   const lost = [...off].map((i) => ok[i]!.g).filter((g) => !organCaption(g)).map(nameWords).filter(Boolean);
   if (lost.length) svg.setAttribute('data-dropped', lost.join('; '));
@@ -669,11 +651,11 @@ function droppedCaptions(gs: readonly Element[], names: readonly NameIn[], laid:
 /** The air an organ's caption keeps from every other name, in its own heights: more than a line's leading (about a quarter), so it never reads as one more line of the name beside it. */
 const CAPTION_AIR = 0.75;
 
-/** A caption that went further than CAPTION_SLIDE of its height from where the app set it, given a leader back to that spot (the organ it names); any other laid name as it is. */
+/** A caption that went further than CAPTION_SLIDE of its height from where the app set it, given a leader to the point its label names (its organ); any other laid name as it is. */
 function homeLed(g: Element, n: NameIn, l: Laid): Laid {
-  if (!organCaption(g) || l.from) return l;
+  if (!organCaption(g) || l.from || !n.anchor) return l;
   const b = l.two && n.two ? n.two.box : n.box;
-  return Math.hypot(l.dx, l.dy) > CAPTION_SLIDE * b.h * l.k ? { ...l, from: { x: b.x + b.w / 2, y: b.y + b.h / 2 } } : l;
+  return Math.hypot(l.dx, l.dy) > CAPTION_SLIDE * b.h * l.k ? { ...l, from: { ...n.anchor } } : l;
 }
 
 /** A panel's letter (handout.ts .gp-no: 1.6 mm in, 0.8 mm down, about 4 mm square) as ink, so no name stands under it. */
