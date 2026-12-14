@@ -241,6 +241,22 @@ test('every sheet the notes tab lays out carries its page number and the copyrig
   assert.equal(doc.body.children.length, 1, 'the off-screen copy used to measure is gone');
 });
 
+test('a running head never names the talk twice: where the part of the talk is called as the talk is, the left names the notes alone', () => {
+  const doc = new Doc();
+  const slides = Array.from({ length: 6 }, (_, i) => {
+    const kick = para(doc, i < 3 ? 'The portal circulation' : 'Inside the liver');
+    kick.className = 'kick';
+    return el(doc, 'section', 'slide', 0, el(doc, 'div', 'top', 40, kick), el(doc, 'div', 'say', 0, para(doc, 'One. Two. Three. Four. Five.')));
+  });
+  const full = el(doc, 'section', 'layout full', 0, el(doc, 'header', 'cover', 30), ...slides);
+  doc.body.append(el(doc, 'main', '', 0, full));
+  paginate(doc as unknown as Document, full as unknown as HTMLElement, { box: sheetBox('letter', false), head: 'The portal circulation', label: 'Lecture notes' });
+  const heads = full.children[0]!.children.slice(1).map((s) => s.children[0]!).filter((h) => h.className === 'sheet-head')
+    .map((h) => [h.children[0]!.textContent, h.children[1]!.textContent]);
+  assert.ok(heads.some(([, part]) => part === 'The portal circulation') && heads.some(([, part]) => part === 'Inside the liver'), 'both parts head a sheet');
+  for (const [left, part] of heads) assert.equal(left, part === 'The portal circulation' ? 'Lecture notes' : 'Lecture notes · The portal circulation');
+});
+
 test('the closing line never stands alone on a sheet: it is set in the last sheet\'s foot, as a colophon (Gradients printed a page that held it alone; Sites a near-blank last page)', () => {
   const doc = new Doc();
   // (columns of 100 and no cover: a slide and the two questions fill the first column to the brim, so the line alone would start the next)

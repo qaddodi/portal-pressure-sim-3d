@@ -1,0 +1,49 @@
+// The printed Lecture notes' type scale and vertical rhythm, in one place (owner 14 Dec 2026, "refine the typography": pages that read like a finished medical textbook).
+// Before this the paper CSS (handout.ts) set about 25 sizes between 5.8 pt and 21 pt, seven of them within a point of each other (6.4, 6.6, 6.8, 7, 7.4, 7.6, 7.8);
+// a reader sees that as a page that is almost, never quite, consistent. The scale is now eight steps, each used for one kind of thing:
+//   micro  colophon, a reading's name, a figure's marker disc
+//   label  every small-capital line: running head, folio, cover line, kicker, labels
+//   fine   sources, the foot line, a page number
+//   note   a figure's caption and the name over a chart
+//   small  what is on the slide, the outline, a question and its answer
+//   body   the reading text (Fraunces: BODY in handout.ts, whose line is BODY_LINE_PT, the band of a figure's outline)
+//   key    the key line under a title (Inter 500)
+//   lede   the cover's standfirst (Fraunces)
+// Sizes are CSS pt. The reading face is drawn at 93% (its size-adjust, type-faces.ts), so a Fraunces size here draws at 0.93 of itself.
+// Gaps between blocks are whole or half body lines, so a heading's space, a caption's space and the space round a question keep one measure down the page.
+import { BAND_MM } from './notes-wrap.ts';
+
+export const TYPE = {
+  micro: '6.4pt',
+  label: '6.8pt',
+  fine: '7.6pt',
+  note: '8pt',
+  small: '9pt',
+  key: '10.6pt',
+  lede: '13.3pt',
+} as const;
+
+/** Leading of each small step, pt: a note and a caption share one line; small text sits on 12.6 (a body line less 0.6 pt, so two of them keep a body line's beat). */
+export const LEAD = { micro: '8.6pt', fine: '10.2pt', note: '10.6pt', small: '12.6pt', key: '15.4pt' } as const;
+
+/** One body line, mm; a half line is the least gap between two blocks, and a whole line the gap before a new kind of thing (a figure, a question, a head). */
+export const LINE_MM = Math.round(BAND_MM * 100) / 100;
+export const HALF_MM = Math.round((BAND_MM / 2) * 100) / 100;
+
+/** The space-between kinds of one measure, as `margin`/`padding` values: `tight` between a head and the line under it, `half` inside a block, `line` between blocks. */
+export const GAPS = { tight: `${Math.round((BAND_MM / 4) * 100) / 100}mm`, half: `${HALF_MM}mm`, line: `${LINE_MM}mm` } as const;
+
+/** Keeps a number with its unit, and "Fig." and "Section" with their number, on one line: a printed page never ends a line on "9.5" and starts the next with "mmHg" (a no-break space joins them).
+ *  The units a talk's words use; a word of another kind keeps its ordinary space. */
+const UNITS = 'mmHg|mm|cm|nm|µm|mL|dL|L|mg|g|kg|µg|ng|mEq|mmol|IU|U|min|h|hours?|days?|weeks?|months?|years?|seconds?|s|Hz|kPa|bpm|%';
+const GLUE = new RegExp(`(\\d) (?=(?:${UNITS})(?![\\w/])|(?:mL|L|mg|g|mEq)/)|\\b(Figs?\\.|Sections?|pp?\\.) (?=\\d)`, 'g');
+export const glue = (t: string): string => t.replace(GLUE, (_m, d: string | undefined, w: string | undefined) => `${d ?? w}\u00a0`);
+
+/** `glue` over every text of a laid-out page, in place (done on the page, not in the markup the notes are made from: the words in the markup stay as written). */
+export function glueDom(root: Element): void {
+  const doc = root.ownerDocument, walk = doc.createTreeWalker(root, 4);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const t = n.nodeValue ?? '', g = glue(t);
+    if (g !== t) n.nodeValue = g;
+  }
+}

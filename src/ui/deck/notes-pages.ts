@@ -284,6 +284,11 @@ export const TAIL_FILL = 0.3, TAIL_CANDS = 2;
 export const TAIL_TRIES: readonly Try[] = [{ scale: 0.86, spill: true }, { scale: 0.74, spill: true }, { scale: 0.62, spill: true }];
 /** A sheet that leaves no more than this share of its page empty is kept without laying another version of it. */
 export const GOOD_ENOUGH = 0.05;
+/** What a block set in the columns for want of room for its plate counts against the sheet: a group of panels, which a column's width makes small, counts as several. */
+const spillOf = (s: Story): number => (s.group ? GROUP_SPILL : 1);
+export const GROUP_SPILL = 6;
+/** The share of a sheet that must be free before a group of panels is set in its columns rather than open the next sheet. */
+export const GROUP_FREE = 0.3;
 
 /** How a laid sheet is judged (lower is better): the share of its page left empty (columns short of their region, paper beside a figure its words did not reach, paper under its last
  *  row), and a little for each figure set smaller than the sheet would give it, a block set in the columns for want of room for its plate, a section's title left at a sheet's foot without its
@@ -349,7 +354,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     sheet.className = 'sheet';
     // (the running head, from page 2: "Lecture notes · the talk's title" at the left, the part of the talk the sheet opens in at the right, so a reader knows where they are;
     // page 1 opens with the title)
-    if (kept > 0 && o.head) sheet.append(line('sheet-head', 'div', o.label ? `${o.label} · ${o.head}` : o.head, partOf(first)));
+    // (a talk whose first part is named as the talk is would print its title twice across the head: the left then names the notes alone)
+    if (kept > 0 && o.head) {
+      const part = partOf(first), same = part.trim().toLowerCase() === o.head.trim().toLowerCase();
+      sheet.append(line('sheet-head', 'div', o.label ? (same ? o.label : `${o.label} · ${o.head}`) : o.head, part));
+    }
     if (band && kept === 0) { const b = doc.createElement('div'); b.className = 'band'; b.append(band); sheet.append(b); }
     // (the copyright line and the page number close every sheet, so they are on every printed page; the number is filled in once the sheets are counted)
     foot = line('sheet-foot', 'p', o.foot ?? CREDIT);
@@ -589,11 +598,13 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       return null;
     };
     const side: 'l' | 'r' = (plates + laidPlates) % 2 === 1 && s.left && !s.lead ? 'r' : 'l';
-    const rows = side === 'r' ? s.left! : s.rows, share = s.hero ? HERO_W_SHARE : s.half ? HALF_W_SHARE : FIG_W_SHARE;
+    // (a group of panels is the page's width as a hero is, set smaller by a version's scale)
+    const big = s.hero || s.group;
+    const rows = side === 'r' ? s.left! : s.rows, share = big ? HERO_W_SHARE : s.half ? HALF_W_SHARE : FIG_W_SHARE;
     const page = roomOf(o.box), avail = room();
     // (a hero is as tall as HERO_SHARE of the room and never made smaller by a version's scale: it is the page's picture)
-    const full = Math.min(s.hero ? HERO_SHARE * page.h : figShare(page.h), figWMax(page.w, share) / s.aspect);
-    const want = s.hero ? full : Math.min(full * t.scale, MAX_FIG_SHARE * page.h, figWMax(page.w, share) / s.aspect);
+    const full = Math.min(big ? HERO_SHARE * page.h : figShare(page.h), figWMax(page.w, share) / s.aspect);
+    const want = s.hero ? full : Math.min(full * t.scale, big ? full : MAX_FIG_SHARE * page.h, figWMax(page.w, share) / s.aspect);
     // (the head first, alone, to know what height is left for the figure)
     const trial = plateEls(s, plateOf(rows, s.aspect, page.w, want, s.key, share, s.cap), side);
     b.append(trial.plate);
@@ -704,9 +715,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       if (!aimsOut) { aimsOut = true; if (aims && aims.parentElement?.parentElement !== sheet) { rest.unshift(aimsUnit()); aimsOff = true; } }
       return rest;
     }
-    if (fresh()) { spilled++; return null; }
+    if (fresh()) { spilled += spillOf(s); return null; }
     // (with room left, the block is set in the columns here, its figure at a column's width with its caption, rather than a sheet ended over blank paper; or the sheet ends, for this version)
-    if (t.spill && (freeShare() > FREE_SHARE || (regionEmpty() && room() >= WORDS_MM))) { spilled++; return null; }
+    // (a group of panels is set in the columns, two panels a row, only where ending the sheet would leave GROUP_FREE of it blank; else the sheet ends before it and the group opens the next)
+    const spillOk = s.group ? freeShare() > GROUP_FREE : freeShare() > FREE_SHARE || (regionEmpty() && room() >= WORDS_MM);
+    if (t.spill && spillOk) { spilled += spillOf(s); return null; }
     if (!regionEmpty()) balance();
     return 'end';
   };
