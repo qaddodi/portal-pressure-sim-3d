@@ -7,7 +7,7 @@
 import type { Deck, Slide, SlideScene } from '../../../decks/schema.ts';
 import { blocksOf } from '../notes-model.ts';
 import { isExaggerated } from '../../../decks/exaggerated.ts';
-import { FIG_MAX, figKey } from './group.ts';
+import { FIG_MAX, figKey, type OtherCase } from './group.ts';
 import { copiedOf } from '../../../decks/hp/copied-of.ts';
 import { procPlanOf } from '../procs-plan.ts';
 import { withStates } from './states.ts';
@@ -52,7 +52,7 @@ export interface FigureAsk {
   label: string | null;
   /** the figure is one of a slide's compare buttons' (states.ts): the button's place in the slide's row, its words, and whether it is the slide's own state (drawn as the slide ends; any
    *  other is pressed first) */
-  button?: { k: number; of: number; label: string; own: boolean };
+  button?: { k: number; of: number; label: string; own: boolean; other?: OtherCase };
 }
 
 /** The lobule's and the sinusoid's own camera views, named as a textbook names the places (a panel of the lobule dive carries it). */
