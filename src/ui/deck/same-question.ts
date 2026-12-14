@@ -1,0 +1,19 @@
+// Whether two review questions ask the same thing (the notes' end carries "More questions" and "Check what you remember": Circulation printed "What HVPG defines clinically significant
+// portal hypertension?" in both, and "Which veins form the portal vein?" beside "Which two veins join to form the portal vein?", 14 Dec).
+// Judged on the content words: the shorter question's words (at least three of them) all stand in the longer's, and the longer is at most twice as long.
+
+const FILLER = new Set(['what', 'which', 'who', 'when', 'where', 'why', 'how', 'the', 'and', 'for', 'are', 'does', 'did', 'was', 'this', 'that', 'with', 'from', 'can', 'its', 'his', 'her']);
+
+/** The words of a question that carry its meaning: lower case, no braces or punctuation, no fillers or words of two letters, a plural taken as its singular. */
+export function contentWords(q: string): Set<string> {
+  const words = q.toLowerCase().replace(/\{[^}]*\}/g, ' ').replace(/[^a-z0-9≥≤<> ]+/g, ' ').split(/\s+/)
+    .filter((w) => w.length > 2 && !FILLER.has(w)).map((w) => (w.length > 4 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w));
+  return new Set(words);
+}
+
+/** True when `a` and `b` ask the same thing. */
+export function sameQuestion(a: string, b: string): boolean {
+  const x = contentWords(a), y = contentWords(b), [small, large] = x.size <= y.size ? [x, y] : [y, x];
+  if (small.size < 3 || large.size > small.size * 2) return false;
+  return [...small].every((w) => large.has(w));
+}
