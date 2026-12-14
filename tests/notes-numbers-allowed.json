@@ -7,7 +7,6 @@
  "doppler/relation | 15 cm/s": "curve",
  "doppler/relation | 26 cm/s": "curve",
  "endoscopy/air | 9 mmHg": "normal",
- "gastric-varices/relation | 2.4 mm": "curve",
  "first-tap/tb | 2,291": "trial",
  "hvpg/hvpg | 12 mmHg": "guideline",
  "hyperdynamic/loss | 1 L": "setting",

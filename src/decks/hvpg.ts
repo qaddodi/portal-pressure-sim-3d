@@ -14,7 +14,7 @@ interface Plate { shot: ShotName; model?: { preset: string } }
 
 /** The fields each slice slide carries, in the order its card reads them: the rest of a planned slide's fields are not the slice's. */
 const SLICE: Record<string, readonly string[]> = {
-  route: ['id', 'kicker', 'title', 'line', 'vignette', 'terms', 'notes', 'ask', 'cath'],
+  route: ['id', 'kicker', 'title', 'line', 'vignette', 'sex', 'terms', 'notes', 'ask', 'cath'],
   free: ['id', 'kicker', 'title', 'line', 'terms', 'notes', 'ask', 'cath'],
   wedge: ['id', 'kicker', 'title', 'line', 'terms', 'notes', 'ask', 'cath'],
   hvpg: ['id', 'kicker', 'title', 'line', 'notes', 'ask', 'cath', 'eq'],

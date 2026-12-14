@@ -22,7 +22,6 @@ const ABOUT_CASE = /\b(in this case|this patient|here|his|her|the model's|in the
 /** Typed on purpose, with the reason. */
 const TYPED_OK: Record<string, string> = {
   'stiffness/fibrosis | HVPG up to about 12 mmHg': 'literature: where LSM stops tracking the HVPG',
-  'gastric-varices/relation | varix falls to about 2.4 mm': 'curve: the chart\'s own BRTO line, the same at every HVPG',
 };
 
 test('no note says the same sentence twice', async () => {
