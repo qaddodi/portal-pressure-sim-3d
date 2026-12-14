@@ -215,8 +215,8 @@ function unitsOf(full: HTMLElement): { band: HTMLElement | null; units: Unit[]; 
           // (what is on screen breaks between its pieces, the case, its readings, its lab table, as a column breaks a block's words: taken whole, a case and its tables that did not fit the
           // rest of a column moved on together and left the room blank (layout check, 14 Dec pm: gastric-varices p2, variceal-bleed p5 and p9, encephalopathy p9). A heading keeps the case)
           const groups = groups0.flatMap((g) => {
-            const last = g.at(-1)!, pieces = [...last.children] as HTMLElement[];
-            if (!last.matches('div.screen') || pieces.length < 2) return [g];
+            const last = g.at(-1), pieces = last ? [...last.children] as HTMLElement[] : [];
+            if (!last?.matches('div.screen') || pieces.length < 2) return [g];
             return pieces.map((k, j) => {
               const shell = last.cloneNode(false) as HTMLElement;
               if (j > 0) shell.classList.add('cont');
