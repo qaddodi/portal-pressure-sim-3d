@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { valueText, plainText, paperWhole } from '../src/ui/text/tokens.ts';
-import { stationsWhole, noZeroChange, reversedInWords, lostDots } from '../src/ui/deck/figures/svg.ts';
+import { stationsWhole, noZeroChange, reversedInWords, lostDots, noDash } from '../src/ui/deck/figures/svg.ts';
+import type { Item } from '../src/ui/shell/figure-image.ts';
 
 // (decimals no talk types beside mmHg, so a hit is the patient's reading printed with its decimal)
 const STATIONS = { pv: 23.73, sin: 21.83, whvp: 19.63, fhvp: 8.87, ivc: 6.67, ra: 7.93 };
@@ -95,4 +96,14 @@ test('a label\'s reading prints whole from its raw value, rounded once: 9.46 is 
   assert.deepEqual(said(stationsWhole([t('Splenic vein', 0, 60, at), t('0.7', 64, 18, at)])), ['Splenic vein', '0.7'], 'a reading the app gave no whole number (flow) keeps its decimal');
   assert.equal(anchorAttr([t('Portal vein', 0, 60, at)], { x: 20, y: 40 }), ' data-anchor="100 50"', 'the anchor in the figure\'s units');
   assert.equal(anchorAttr([t('STOMACH', 0, 60)], { x: 0, y: 0 }), '', 'a caption names no point');
+});
+
+test('a reading the app has none of (its dash) is left off a printed name, the name kept: the right atrium is named, never "—" (review, 14 Dec 2026)', () => {
+  const t = (text: string, x: number): Item => ({ k: 'text', text, x, y: 100, w: 40, font: 'normal 600 12px Inter', fill: '#333', halo: '', haloW: 0, spacing: 0, rot: 0, alpha: 1 });
+  const said = (items: Item[]): string => items.map((i) => (i.k === 'text' ? i.text : '')).join(' ');
+  assert.equal(said(noDash([t('Right atrium', 0), t('—', 90)])), 'Right atrium', 'the dash as a text of its own');
+  assert.equal(said(noDash([t('Right atrium —', 0)])), 'Right atrium', 'the dash at the end of the run');
+  assert.equal(said(noDash([t('Ligated vein', 0), t('–', 90)])), 'Ligated vein');
+  assert.equal(said(noDash([t('IVC', 0), t('−4', 40), t('mmHg', 80)])), 'IVC −4 mmHg', 'a minus sign is a reading');
+  assert.equal(said(noDash([t('HVPG 10 — 15', 0)])), 'HVPG 10 — 15', 'a dash between two numbers stays');
 });
