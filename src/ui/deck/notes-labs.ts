@@ -8,9 +8,8 @@
 import type { Slide } from '../../decks/schema.ts';
 import type { Fp } from '../text/tokens.ts';
 import { valueText } from '../text/tokens.ts';
-import { rateShown } from '../cards/ratings.ts';
-import { NO_ASC, SCALE, TILE, RENIN_LO, RENIN_HI, UNA_TARGET, UNA_TOL } from './from2d/table-marks.js';
-import { SAAG_PORTAL, TP_HIGH, TP_SBP } from '../../engine/hales/portal/ascites-cuts.js';
+import { rateShown, scaleOf } from '../cards/ratings.ts';
+import { NO_ASC, TILE } from './from2d/table-marks.js';
 import { IAP_BANDS, iapSev } from '../tests/copied/abdomen-slice.copied.js';
 
 const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
@@ -25,20 +24,21 @@ interface Test {
   /** the way a flagged result lies from its cut-off */
   dir(fp: Fp, word: string): '↑' | '↓' | '';
 }
-const cuts = (k: string): number[] => ((SCALE as unknown as Record<string, [number, number, number[]] | undefined>)[k]?.[2] ?? []);
+/** The cut-offs of a reading's bar, as its tile draws them (the engine's, through cards/ratings.ts scaleOf). */
+const cuts = (k: string): number[] => [...(scaleOf(k)?.[2] ?? [])];
 const num = (v: number, d: number): string => v.toFixed(d);
 const none = (): string[] => ['—'];
 
 /** Every reading of the printed labs, by the tile's key: the Tests cards' own (Ascites, Kidney, the blood). The order is the order a panel prints. */
 const TESTS: Record<string, Test> = {
   // ascitic fluid (Tests > Ascites: the tap's three numbers)
-  saag: { name: 'SAAG', sub: TILE.saag?.s, ref: () => [`≥${SAAG_PORTAL}`], dir: () => '↑' },
-  tp: { name: 'Ascitic fluid protein', sub: TILE.tp?.s, ref: () => [`<${TP_SBP} SBP risk`, `≥${TP_HIGH} high`], dir: (_f, w) => (w === 'High' ? '↑' : '↓') },
+  saag: { name: 'SAAG', sub: TILE.saag?.s, ref: () => [`≥${cuts('saag')[0]}`], dir: () => '↑' },
+  tp: { name: 'Ascitic fluid protein', sub: TILE.tp?.s, ref: () => [`<${cuts('tp')[0]} SBP risk`, `≥${cuts('tp')[1]} high`], dir: (_f, w) => (w === 'High' ? '↑' : '↓') },
   aalb: { name: 'Ascitic fluid albumin', ref: none, dir: () => '' },
   salb: { name: 'Serum albumin', ref: () => [`≥${num(cuts('salb')[0] ?? 0, 1)}`], dir: () => '↓' },
   // kidney (Tests > Kidney)
-  una: { name: 'Urine sodium', ref: () => [`≥${UNA_TARGET - UNA_TOL}`], dir: () => '↓' },
-  renin: { name: 'Renin', ref: () => [`${RENIN_LO}–${RENIN_HI}`], dir: (_f, w) => (w === 'Raised' ? '↑' : '↓') },
+  una: { name: 'Urine sodium', ref: () => [`≥${cuts('una')[0]}`], dir: () => '↓' },
+  renin: { name: 'Renin', ref: () => [`${cuts('renin')[0]}–${cuts('renin')[1]}`], dir: (_f, w) => (w === 'Raised' ? '↑' : '↓') },
   renalPerf: { name: 'Renal perfusion pressure', sub: TILE.renalPerf?.s, ref: none, dir: () => '' },
   rbf: { name: 'Renal blood flow', sub: TILE.rbf?.s, ref: none, dir: () => '' },
   rpp: { name: 'Abdominal perfusion pressure', sub: TILE.rpp?.s, ref: none, dir: () => '' },
@@ -46,7 +46,7 @@ const TESTS: Record<string, Test> = {
   // blood
   hb: { name: 'Hemoglobin', ref: () => [`≥${cuts('hb')[1]}`], dir: () => '↓' },
   hbTo: { name: 'Hemoglobin after re-equilibration', ref: () => [`≥${cuts('hb')[1]}`], dir: () => '↓' },
-  plt: { name: 'Platelets', ref: () => [`≥${cuts('plt')[1]}`], dir: () => '↓' },
+  plt: { name: 'Platelets', ref: () => [`≥${cuts('plt')[0]}`], dir: () => '↓' },
   he: { name: 'Encephalopathy risk index', sub: '0 to 1', ref: () => [`<${num(cuts('he')[0] ?? 0, 2)}`], dir: () => '↑' },
 };
 
@@ -121,16 +121,19 @@ export function labsHTML(s: Slide, fp: Fp | null, said: ReadonlySet<string> = ne
     groups.push(`<tbody data-labs="${p.id}"><tr class="lt"><th scope="colgroup" colspan="4">${esc(p.title)}</th></tr>${cells.map(rowHTML).join('')}</tbody>`);
   }
   return groups.length
-    ? `<table class="labs"><thead><tr><th scope="col">Test</th><th scope="col" class="lr">Result</th><th scope="col">Reference</th><th scope="col">Flag</th></tr></thead>${groups.join('')}</table>` : '';
+    ? `<table class="labs"><thead><tr><th scope="col">Test</th><th scope="col" class="lr">Result</th><th scope="col">Reference</th><th scope="col">Flag</th></tr></thead>`
+      + `${groups.join('')}</table>` : '';
 }
 
 /** The labs' ruling and type on paper, under a scope: a rule above and below the table and a hairline under its head and each row (as a journal rules a table), the title in small spaced capitals
  *  over it, the test in the reading face's sans at the notes' small size, the result's number tabular and bold where it is flagged. No fill, no border box, no round or sharp corner. */
 export const labsCSS = (S: string): string => `
-  ${S} .labs { display: table; width: 100%; margin: 3.2mm 0 0; border-collapse: collapse; border-top: .75pt solid var(--ink); border-bottom: .75pt solid var(--ink); font-size: 7.6pt; line-height: 9.6pt; color: var(--ink); }
+  ${S} .labs { display: table; width: 100%; margin: 3.2mm 0 0; border-collapse: collapse;
+    border-top: .75pt solid var(--ink); border-bottom: .75pt solid var(--ink); font-size: 7.6pt; line-height: 9.6pt; color: var(--ink); }
   ${S} .screen .labs:first-child { margin-top: 0; } ${S} .screen > * + .labs { margin-top: 4mm; }
   ${S} .labs :is(th, td) { padding: 1.5mm 2mm 1.5mm 0; text-align: left; vertical-align: baseline; font-weight: 400; font-family: Inter, system-ui, sans-serif; }
-  ${S} .labs thead th { padding-top: 1.4mm; padding-bottom: 1.2mm; border-bottom: .5pt solid var(--ink); font-size: 5.8pt; line-height: 1.2; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  ${S} .labs thead th { padding-top: 1.4mm; padding-bottom: 1.2mm; border-bottom: .5pt solid var(--ink);
+    font-size: 5.8pt; line-height: 1.2; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
   ${S} .labs tbody tr + tr :is(th, td) { border-top: .5pt solid var(--rule); }
   ${S} .labs tbody + tbody tr.lt th { border-top: .5pt solid var(--ink); }
   ${S} .labs tr.lt th { padding: 2mm 0 .6mm; font-size: 5.8pt; line-height: 1.2; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
@@ -140,6 +143,6 @@ export const labsCSS = (S: string): string => `
   ${S} .labs .lr { text-align: right; white-space: nowrap; padding-right: 3mm; } ${S} .labs td.lr .n { font-size: 9pt; font-weight: 500; letter-spacing: -.005em; }
   ${S} .labs td.lr small { font-size: 6.4pt; font-weight: 400; color: var(--ink-2); }
   ${S} .labs .lc { white-space: nowrap; color: var(--ink-2); font-variant-numeric: tabular-nums; } ${S} .labs td.lg { color: var(--ink-3); }
-  ${S} .labs td.lf .n { font-weight: 700; } ${S} .labs td.lg.lf { font-weight: 700; color: var(--ink); }
-  ${S} .labs .la { display: inline-block; margin-right: .3mm; font-weight: 700; }
+  ${S} .labs td.lf .n { font-weight: 600; } ${S} .labs td.lg.lf { font-weight: 600; color: var(--ink); }
+  ${S} .labs .la { display: inline-block; margin-right: .3mm; font-weight: 600; }
 `;
