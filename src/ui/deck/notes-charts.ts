@@ -74,6 +74,46 @@ registerPaper('doppler', (c) => { const note = notesOf(c.deckId)?.doppler[c.slid
 export function onThePage(svg: string): string {
   return svg.replace(/^(<svg [^>]*>)<rect x="0" y="0" width="[\d.]+" height="[\d.]+" rx="12"[^>]*\/>/, '$1');
 }
+/** A monitor's head line, as the card draws it above the plot: its words ("CATHETER TIP PRESSURE · mmHg", "NEEDLE · mmHg": always upper case and ending in the unit). */
+const HEAD_LINE = /<text ([^>]*)>[A-Z][A-Z ,\-]*· mmHg<\/text>/;
+const attrOf = (a: string, k: string): string | undefined => new RegExp(`(?:^| )${k}="([^"]*)"`).exec(a)?.[1];
+
+/** A monitor's picture as a figure of the page, its head line left off (owner's art direction, 14 Dec 2026, item 17: "the caption names the figure"; the card's own title printed over the plot
+ *  as well as under it, two titles and a gap). The card's head is two things on one row: the words that say
+ *  what the tip measures and its unit, and the one word of what it reads (HVPG, PPG, a vessel).
+ *  Both go, the word stays only where a reading stands beside it (a step's "PV 22.6" is a reading, not a title). The unit moves to the axis, where a textbook figure keeps it: "mmHg" above the
+ *  top of the y axis, in the axis numbers' own type. The band the head held is then cropped, the picture drawn up the page, so no gap is left over the plot; its box and aspect ratio say the new shape
+ *  (the app is untouched: this runs on the notes' markup only). A picture with no head line, as a Doppler's or an elastogram, comes back as it was. */
+export function dropHead(svg: string): string {
+  const head = HEAD_LINE.exec(svg);
+  const open = /^<svg [^>]*>/.exec(svg)?.[0];
+  const box = /^<svg [^>]*?viewBox="0 0 ([\d.]+) ([\d.]+)" width="[\d.]+" height="[\d.]+" style="aspect-ratio: [\d.]+ \/ [\d.]+"/.exec(svg);
+  if (!head || !open || !box) return svg;
+  const hy = attrOf(head[1]!, 'y');
+  let out = svg.replace(head[0], '');
+  const texts = () => [...out.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)].map((m) => ({
+    el: m[0], a: m[1]!, s: m[2]!, x: Number(attrOf(m[1]!, 'x')), y: Number(attrOf(m[1]!, 'y')), fs: Number(attrOf(m[1]!, 'font-size')),
+  }));
+  // (the word of what the tip reads stands on the head's row, in bold; with no number set big beside it, it is the title's other half and goes)
+  const label = texts().find((t) => attrOf(t.a, 'y') === hy && attrOf(t.a, 'font-weight') === '700' && attrOf(t.a, 'text-anchor') !== 'end');
+  if (label && !texts().some((t) => attrOf(t.a, 'text-anchor') === 'end' && t.fs > label.fs)) out = out.replace(label.el, '');
+  const lines = [...out.matchAll(/<rect [^>]*?y="([\d.]+)" width="([\d.]+)" height="1" [^>]*?\/>/g)].filter((m) => Number(m[2]) > 100).map((m) => Number(m[1]));
+  const ticks = texts().filter((t) => attrOf(t.a, 'dominant-baseline') === 'central' && t.x < 30 && /^\d+$/.test(t.s));
+  if (!lines.length || !ticks.length) return out;
+  // (the unit stands a line above the top of the axis, left with the axis numbers)
+  const first = ticks[0]!, uy = Math.round((Math.min(...lines, ...ticks.map((t) => t.y)) - 16) * 100) / 100;
+  const unit = first.el.replace(/ y="[\d.]+"/, ` y="${uy}"`).replace(/>[^<]*<\/text>$/, '>mmHg</text>');
+  out = out.replace(first.el, unit + first.el);
+  // (what is left of the picture, topmost: the unit, the axis numbers, a word or a reading kept on the head's row; the frame's own 10 px of air above it stays)
+  const top = Math.min(...texts().map((t) => t.y - t.fs * (attrOf(t.a, 'dominant-baseline') === 'central' ? 0.5 : 0.8)));
+  const cut = Math.max(0, Math.floor(top - 10));
+  const w = box[1]!, h = Number(box[2]) - cut;
+  if (cut <= 0) return out;
+  const was = /viewBox="0 0 [\d.]+ [\d.]+" width="([\d.]+)" height="[\d.]+" style="aspect-ratio: [\d.]+ \/ [\d.]+"/;
+  const shaped = out.replace(was, `viewBox="0 0 ${w} ${h}" width="$1" height="${h}" style="aspect-ratio: ${w} / ${h}"`);
+  const o = /^<svg [^>]*>/.exec(shaped)![0];
+  return `${o}<g transform="translate(0 -${cut})">${shaped.slice(o.length, shaped.lastIndexOf('</svg>'))}</g></svg>`;
+}
 /** The caption an instrument's picture carries in the notes, as a textbook words a figure: what is plotted against what, never a reading (the figure and the slide's key line say the numbers once).
  *  From the picture's own sentence (its aria-label, which the card builds from the slide's state). Empty: the notes fall back to the head of that sentence. */
 export function instrumentCaption(kind: string, label: string, head = '', who: { named?: string; zone?: string } = {}): string {
@@ -152,7 +192,7 @@ export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, s
   const one = pics[0]!, w = wide[0];
   return w && wide.length === 1 && Math.abs(heightOf(w) - heightOf(one)) < 1 ? [one.replace(/^<svg /, `<svg data-strip="${attr(w)}" `)] : pics;
   function finish(svg: string): string {
-    if (kind === 'hvpg' || kind === 'reading') return withCaption(onThePage(svg), instrumentCaption(kind, labelOf(svg), headOf(svg)));
+    if (kind === 'hvpg' || kind === 'reading') return withCaption(dropHead(onThePage(svg)), instrumentCaption(kind, labelOf(svg), headOf(svg)));
     if (kind === 'fibroscan') return withCaption(svg, instrumentCaption(kind, labelOf(svg), svg.includes('<image') ? 'map' : '', whoseMap(slide, zone)));
     if (kind === 'forest') return withCaption(svg, instrumentCaption(kind, labelOf(svg)));
     return svg;

@@ -9,7 +9,7 @@ import { frameSvg } from '../src/ui/charts/svg.ts';
 const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false } });
 after(() => server.close());
 // (notes-charts.ts reads the cards' .tsx: loaded through vite, as the card-layer tests do)
-const { instrumentCaption, onThePage } = await server.ssrLoadModule('/src/ui/deck/notes-charts.ts') as typeof import('../src/ui/deck/notes-charts.ts');
+const { instrumentCaption, onThePage, dropHead } = await server.ssrLoadModule('/src/ui/deck/notes-charts.ts') as typeof import('../src/ui/deck/notes-charts.ts');
 
 const PLATE = '<rect x="0" y="0" width="330" height="190" rx="12" fill="rgba(245,240,230,1)" stroke="none"/>';
 
@@ -140,4 +140,68 @@ test('the abdomen is a drawing of the belly: its outline stays in its box, the f
   assert.doesNotMatch(ab.abdomenCaption(v), /\b(card|tile|button|slider|tap|dial|slide|model)\b/i, 'textbook words');
   const none = abView({ ascites: { volume: 0, grade: 0, iap: 6, ratePerDay: 0, totalProtein: 0, albumin: 0 } }, { albumin: 3 }, null, null)!;
   assert.match(ab.abdomenCaption(none), /no free fluid/);
+});
+
+// A monitor on paper is a figure with a caption, not a card with a title (owner's art direction, 14 Dec 2026, item 17: Fig. 6 of the HVPG talk printed "HVPG   CATHETER TIP PRESSURE · mmHg" over the plot
+// and the caption under it): the head line is left off, the unit stands on the axis, and the band the head held is cropped so no gap is left. The app's card keeps its head.
+const HEADED = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 190" width="420" height="190" style="aspect-ratio: 420 / 190" role="img" aria-label="x">`
+  + `<text x="93.38" y="25" font-size="13" font-weight="600" text-anchor="start" dominant-baseline="alphabetic" fill="red">CATHETER TIP PRESSURE · mmHg</text>`
+  + `<text x="36" y="25" font-size="15" font-weight="700" text-anchor="start" dominant-baseline="alphabetic" fill="red">HVPG</text>`
+  + `<rect x="36" y="166" width="372" height="1" fill="grey" stroke="none"/><text x="15" y="166.5" font-size="13" font-weight="500" text-anchor="start" dominant-baseline="central" fill="ink">0</text>`
+  + `<rect x="36" y="126" width="372" height="1" fill="grey" stroke="none"/><text x="15" y="126.5" font-size="13" font-weight="500" text-anchor="start" dominant-baseline="central" fill="ink">10</text>`
+  + `<rect x="36" y="65" width="372" height="1" fill="grey" stroke="none"/><path d="M39 136L94 138" fill="none"/></svg>`;
+
+test('a monitor prints with no head line: its words and its one-word title go, the unit moves to the axis, the empty band is cropped', () => {
+  const out = dropHead(HEADED);
+  assert.ok(!/CATHETER TIP PRESSURE/.test(out) && !/>HVPG</.test(out), 'no head line, no title word');
+  assert.match(out, /<text x="15" y="49" [^>]*dominant-baseline="central"[^>]*>mmHg<\/text>/, 'the unit stands over the axis numbers, in their type');
+  assert.match(out, /^<svg [^>]*viewBox="0 0 420 158" width="420" height="158" style="aspect-ratio: 420 \/ 158"/, 'the box says the cropped shape: the band the head held is gone');
+  assert.match(out, /<g transform="translate\(0 -32\)">.*<\/g><\/svg>$/, 'the drawing is moved up by what was cut');
+  assert.equal(dropHead(out), out, 'a second pass changes nothing');
+  const bare = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 200" width="330" height="200" style="aspect-ratio: 330 / 200"><text x="5" y="5">Liver stiffness</text></svg>';
+  assert.equal(dropHead(bare), bare, 'a picture with no head line (a Doppler, an elastogram) is as it was');
+});
+
+test('a step keeps its reading, a name beside its number, and loses only the card\'s title', () => {
+  const read = HEADED.replace('</svg>', '<text x="408" y="50" font-size="26" font-weight="700" text-anchor="end" dominant-baseline="alphabetic" fill="red">22.6</text></svg>').replace('>HVPG<', '>PV<');
+  const out = dropHead(read);
+  assert.ok(!/CATHETER TIP PRESSURE/.test(out), 'the title goes');
+  assert.ok(out.includes('>PV</text>') && out.includes('>22.6</text>'), 'the reading and its name stay');
+  assert.ok(out.includes('>mmHg</text>'), 'the unit is on the axis');
+});
+
+test('no monitor of any talk prints its card\'s head line, and each prints its unit on the axis', { timeout: 600_000 }, async () => {
+  ensureChartsBaked();
+  const nc = await server.ssrLoadModule('/src/ui/deck/notes-charts.ts');
+  const reg = await server.ssrLoadModule('/src/decks/registry.ts');
+  const { copiedOf } = await server.ssrLoadModule('/src/decks/hp/copied-of.ts');
+  const ids: string[] = [...new Set([...reg.builtinDecks().map((x: { id: string }) => x.id), ...reg.lazyDecks().map((x: { id: string }) => x.id)])];
+  const bad: string[] = [];
+  let n = 0;
+  for (const id of ids) {
+    const kinds = new Map<string, string>();
+    ((copiedOf(id)?.slides ?? []) as { id: string; tool?: { kind?: string } }[]).forEach((c) => { if (c.tool?.kind === 'hvpg' || c.tool?.kind === 'reading') kinds.set(c.id, c.tool.kind); });
+    if (!kinds.size) continue;
+    const d = await reg.loadBuiltin(id), charts: Map<string, string[]> = await nc.deckCharts(d);
+    for (const [sid, pics] of charts) {
+      if (!kinds.has(sid.split('#')[0]!)) continue;
+      for (const svg of pics) {
+        n++;
+        const at = `${id}/${sid}`;
+        // (the strip the page may set across both columns is the same picture drawn wide: it carries the same rule)
+        for (const one of [svg, ...(/ data-strip="([^"]*)"/.exec(svg) ? [(/ data-strip="([^"]*)"/.exec(svg)![1]!).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')] : [])]) {
+          if (/>[A-Z][A-Z ,\-]*· mmHg<\/text>/.test(one)) bad.push(`${at}: the card's head line is printed`);
+          if (!/>mmHg<\/text>/.test(one)) bad.push(`${at}: no unit on the axis`);
+          const box = /^<svg [^>]*viewBox="0 0 ([\d.]+) ([\d.]+)" width="([\d.]+)" height="([\d.]+)" style="aspect-ratio: ([\d.]+) \/ ([\d.]+)"/.exec(one);
+          if (!box || box[1] !== box[3] || box[1] !== box[5] || box[2] !== box[4] || box[2] !== box[6]) bad.push(`${at}: the box and its aspect ratio disagree`);
+          // (nothing is left over the plot: the top of the picture holds the unit, a title word with its reading, or the axis, never a blank band over 40 px)
+          const first = Math.min(...[...one.matchAll(/<text x="[\d.]+" y="([\d.]+)"/g)].map((m) => Number(m[1])));
+          const cut = Number(/translate\(0 -(\d+)\)/.exec(one)?.[1] ?? 0);
+          if (first - cut > 50) bad.push(`${at}: a ${Math.round(first - cut)} px gap above the first word`);
+        }
+      }
+    }
+  }
+  assert.ok(n >= 10, `${n} monitor pictures walked`);
+  assert.deepEqual(bad, []);
 });
