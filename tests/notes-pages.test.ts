@@ -171,7 +171,10 @@ test('every talk names its author under the title, from the one source the menu 
 // A small stand-in for the notes tab's document: an element's height is its own `h` (or, for a paragraph, 10 a sentence) plus its children's; a column holds 100, less the
 // cover band on the first sheet.
 class El {
-  className = ''; children: El[] = []; parentElement: El | null = null; text = ''; h = 0; attrs: Record<string, string> = {}; style = { cssText: '', setProperty(k: string, v: string) { (this as Record<string, unknown>)[k] = v; } };
+  className = ''; children: El[] = []; parentElement: El | null = null; text = ''; h = 0; attrs: Record<string, string> = {}; style = {
+    cssText: '', setProperty(k: string, v: string) { (this as Record<string, unknown>)[k] = v; }, removeProperty(k: string) { delete (this as Record<string, unknown>)[k]; },
+    getPropertyValue(k: string): string { return String((this as Record<string, unknown>)[k] ?? ''); },
+  };
   readonly tagName: string; readonly ownerDocument: Doc;
   constructor(tagName: string, ownerDocument: Doc) { this.tagName = tagName; this.ownerDocument = ownerDocument; }
   get classList() {
@@ -194,6 +197,8 @@ class El {
   get textContent(): string { return this.text + this.children.map((c) => c.textContent).join(''); }
   set textContent(t: string) { this.children = []; this.text = t; }
   setAttribute(k: string, v: string) { this.attrs[k] = v; }
+  getAttribute(k: string): string | null { return this.attrs[k] ?? null; }
+  insertBefore(x: El, ref: El | null) { x.remove(); x.parentElement = this; const i = ref ? this.children.indexOf(ref) : -1; if (i < 0) this.children.push(x); else this.children.splice(i, 0, x); }
   matches(sel: string) { const [tag, ...cls] = sel.split('.'); return (!tag || tag === this.tagName) && cls.every((c) => this.classList.contains(c)); }
   closest(sel: string): El | null { let e: El | null = this; while (e && !e.matches(sel)) e = e.parentElement; return e; }
   querySelector(tag: string): El | null { for (const c of this.children) { if (c.tagName === tag) return c; const f = c.querySelector(tag); if (f) return f; } return null; }
@@ -224,7 +229,9 @@ test('every sheet the notes tab lays out carries its page number and the copyrig
   sheets.forEach((s, i) => {
     const foot = s.lastElementChild!;
     assert.equal(foot.className, 'sheet-foot');
-    assert.equal(foot.textContent, `${CREDIT}${i + 1} of ${sheets.length}`);
+    // (a magazine folio, as the samples he approved, 14 Dec: the page number and the talk's name, not "3 of 7")
+    assert.equal(foot.textContent, `${CREDIT}${i + 1}The portal circulation`);
+    assert.equal(foot.lastElementChild!.firstElementChild?.textContent, String(i + 1), 'the page number set apart from the name');
     const head = s.children[0]!;
     if (i === 0) assert.notEqual(head.className, 'sheet-head', 'page 1 opens with the title itself');
     else assert.equal(`${head.className}: ${head.textContent}`, 'sheet-head: Lecture notes · The portal circulation');
@@ -234,7 +241,7 @@ test('every sheet the notes tab lays out carries its page number and the copyrig
   assert.equal(doc.body.children.length, 1, 'the off-screen copy used to measure is gone');
 });
 
-test('the closing line never stands alone on a sheet: it goes with the last question before it (Gradients printed a page that held it alone)', () => {
+test('the closing line never stands alone on a sheet: it is set in the last sheet\'s foot, as a colophon (Gradients printed a page that held it alone; Sites a near-blank last page)', () => {
   const doc = new Doc();
   // (columns of 100 and no cover: a slide and the two questions fill the first column to the brim, so the line alone would start the next)
   const full = el(doc, 'section', 'layout full', 0,
@@ -243,11 +250,12 @@ test('the closing line never stands alone on a sheet: it goes with the last ques
     Object.assign(para(doc, 'The numbers are the model\'s.'), { className: 'foot' }));
   doc.body.append(el(doc, 'main', '', 0, full));
   paginate(doc as unknown as Document, full as unknown as HTMLElement, { box: sheetBox('letter', false) });
-  const cols = full.children[0]!.children.flatMap((s) => s.children.find((k) => k.className === 'cols')?.children ?? []);
-  const withFoot = cols.filter(hasFoot);
-  assert.equal(withFoot.length, 1);
-  const col = withFoot[0]!, items = all(col).filter((e) => e.tagName === 'li');
-  assert.ok(items.length >= 1, 'the closing line shares its column with the last question');
+  const sheets = full.children[0]!.children;
+  const colo = sheets.flatMap((s) => all(s).filter((e) => e.className === 'colophon'));
+  assert.equal(colo.length, 1, 'the line once');
+  assert.ok(all(sheets.at(-1)!.children.find((k) => k.className === 'sheet-foot')!).includes(colo[0]!), 'in the last sheet\'s foot');
+  assert.ok(all(sheets.at(-1)!).some((e) => e.tagName === 'li'), 'on the sheet that holds the last question');
+  assert.equal(all(full).filter(hasFoot).length, 0, 'never a paragraph of its own in the columns');
 });
 const all = (e: El): El[] => [e, ...e.children.flatMap(all)];
 const hasFoot = (c: El): boolean => all(c).some((e) => e.className === 'foot');

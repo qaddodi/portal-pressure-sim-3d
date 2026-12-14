@@ -52,10 +52,11 @@ plate: geometry, markup, the fill beside the figure), `notes-pages.ts` (regions 
 - **Running head and folio**: one line at the left, "Lecture notes · the talk's title", in spaced capitals over a hairline (rec 9); the page number in the display face over a hairline at the foot, beside the copyright line.
 - **A hairline between two columns** that both hold words, down the middle of the gap; the second column's measure is unchanged.
 - **Charts are figures too** (12:10 PM ET, "Need to look professional and beautiful"): numbered in one sequence with the figures, the number under the chart (a slide of many pictures keeps it with its last).
-- **A chart is drawn as a journal figure on paper** (12:25 PM ET, "Getting better but still not quite"; critique rec 5): square corners (no rounded bar, panel or box), and every word 6.1 pt (the
-  chart's smaller words) or 6.5 pt (the rest) in A4's 87 mm column, under the 7 pt caption (`journalFrame` in `src/ui/charts/svg.ts`). Everything else is the card's own drawing: its zones' tints,
-  its line and colours (owner, 2:17 PM: "the ladder has no backgrounds like the real deal"; the critique's tint-free journal style was built in 45c28fc44 and taken back). Each caption reads "Fig. N."
-  in bold, then the chart's name from its own sentence when that carries no number; a chart with no name of its own takes no number and no caption (never "Fig. 8." alone).
+- **A chart prints as the card draws it** (owner, 13 Dec 2026, 6:22 PM ET, on the proofs: "Why is the rectangle on the ladder on the resistance not rounded", "wtf is wrong with the
+  equation and the arrows ... It like even looks better in the app"): its rounded corners and every word at the card's size in its place. The journal setting of 12:25 PM (square corners, words
+  shrunk to 6.1 and 6.5 pt where they stood) pulled an equation's subscripts and a value's unit apart and is gone. Rule from now on: nothing printed may look worse than the same thing in the app.
+  Each caption reads "Fig. N." in bold, then the chart's name from its own sentence when that carries no number; a chart with no name of its own takes no number and no caption.
+- **A picture of one case among several** (a ladder's six patients) carries the case's name over it, as the card names each cell (his "Why is the ladders not labeled?"; `data-name`).
 - **What is on the slide** (the case, its other lines, the readings) is set between a rule and a hairline on the paper, no tinted rounded card; the background prints in full ink at 8.5 pt.
 - **No pull quotes**: a pull quote prints the slide's words twice, and the notes say each thing once (1 Dec, "NO repetitions. At all.").
 - Proven by node tests (`tests/notes-wrap.test.ts`); not yet laid out in a browser.

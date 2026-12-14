@@ -73,13 +73,14 @@ export const all = (e: El): El[] => [e, ...e.children.flatMap(all)];
 export const sentences = (n: number): string => Array.from({ length: n }, (_, i) => `Sentence number ${i + 1} says one thing.`).join(' ');
 
 /** A block of the notes as handout.ts writes it: the top (kick, title, line, figure, what is on screen, chart), the background, the question, the sources. `fig` is the figure's svg attributes
- *  (a viewBox and the outline) or none. */
-export function block(doc: Doc, o: { fig?: { aspect?: number; rows?: string } | null; say?: number; pics?: number; picH?: number } = {}): El {
+ *  (a viewBox and the outline) or none; `kick`, the block opens a part of the talk. */
+export function block(doc: Doc, o: { fig?: { aspect?: number; rows?: string } | null; say?: number; pics?: number; picH?: number; kick?: boolean } = {}): El {
   const svg = doc.createElement('svg');
   if (o.fig) { const a = o.fig.aspect ?? 1.25; svg.setAttribute('viewBox', `0 0 ${Math.round(a * 700)} 700`); svg.setAttribute('data-wrap', o.fig.rows ?? Array.from({ length: 48 }, (_, i) => (i === 0 ? 0.2 : 0.9)).join(',')); }
   const fig = o.fig ? el(doc, 'figure', 'fig', 250, el(doc, 'div', 'fig-pic', 0, svg), el(doc, 'p', 'fig-key', 14)) : null;
   const pics = o.pics ?? 1;
-  const top = el(doc, 'div', 'top', 0, el(doc, 'p', 'kick', 14), el(doc, 'h2', '', 26), el(doc, 'div', 'line-say', 56), ...(fig ? [fig] : []),
+  // (a kicker only where the talk's part changes, as handout.ts writes it: a block that opens a part with a figure is a hero, notes-wrap.ts HERO_W_SHARE)
+  const top = el(doc, 'div', 'top', 0, ...(o.kick ? [el(doc, 'p', 'kick', 14)] : []), el(doc, 'h2', '', 26), el(doc, 'div', 'line-say', 56), ...(fig ? [fig] : []),
     el(doc, 'div', 'screen', 70), ...(pics <= 2 ? [el(doc, 'figure', 'pic', o.picH ?? 190)] : []));
   const sec = el(doc, 'section', 'slide', 0, top);
   if (pics > 2) sec.append(el(doc, 'figure', 'pic many', 0, ...Array.from({ length: pics }, () => el(doc, 'svg', '', 100))));

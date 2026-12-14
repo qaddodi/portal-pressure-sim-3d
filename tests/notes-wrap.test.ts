@@ -6,8 +6,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GROUND_FULL, GROUND_WHITE, ROWS, figureAlpha, nameRects, parseColour, parseWrapAttr, whitenGround, wrapAttr, wrapRows } from '../src/ui/deck/figures/wrap.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
-import { AIR_MM, BAND_MM, COVER_FIG_SHARE, DC_LINES, DC_MM, KEY_MM, KEY_W_MM, EASE_MM, MIN_FIG_SHARE, MIN_MEASURE_MM, NUM_W_MM, POCKET_LINES, SNAP_MM, figWMax, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
-import { FREE_SHARE, paginate, sheetBox } from '../src/ui/deck/notes-pages.ts';
+import {
+  AIR_MM, BAND_MM, BODY_LINE_PT, COVER_FIG_SHARE, FIG_STEPS, DC_LINES, HERO_ASPECT, KEY_MM, EASE_MM, MIN_FIG_SHARE, MIN_MEASURE_MM,
+  NUM_W_MM, POCKET_LINES, SNAP_MM, dcRoom, figWMax, figShare, fill, plateEls, plateOf, roomOf, storyOf,
+} from '../src/ui/deck/notes-wrap.ts';
+import { FREE_SHARE, TRIES, paginate, sheetBox } from '../src/ui/deck/notes-pages.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 import { Doc, El, all, block, el } from './notes-wrap-dom.ts';
 
@@ -157,9 +160,12 @@ const asEl = (e: El): HTMLElement => e as unknown as HTMLElement;
 const dropEl = (e: HTMLElement): void => (e as unknown as El).remove();
 
 test('a block with a wrap figure is a story: its plate has the title and key line across, the figure at the left and the floats beside it; the rest waits for the columns', () => {
-  const d = new Doc(), sec = block(d, { fig: {}, say: 6 });
+  const d = new Doc(), sec = block(d, { fig: { aspect: HERO_ASPECT }, say: 6, kick: true });
   const s = storyOf(asEl(sec.cloneNode(true)))!;
   assert.ok(s, 'a story');
+  assert.ok(s.hero, 'a block that opens a part with a wide figure is a hero');
+  // (a figure near square never spans the page as a hero: it left the page's sides blank, the lobule on the 14 Dec proof; it stands beside the words)
+  assert.equal(storyOf(asEl(block(d, { fig: { aspect: 1.25 }, say: 6, kick: true })))!.hero, false, 'a figure near square is not a hero');
   assert.equal(s.paras.length, 1);
   assert.deepEqual(s.after.map((e) => e.className.split(' ')[0]), ['screen', 'pic', 'src'], 'what is on screen, the chart and the sources go on under the plate');
   assert.equal(s.asks.length, 1);
@@ -229,13 +235,22 @@ test('beside the figure the opening paragraph opens with an initial three lines 
   assert.equal(body.attrs['data-dc'], 'S', 'the plate draws the paragraph\'s own first letter');
   assert.equal(body.vars['--dc-x'], `${g.steps[0]!.w}mm`, 'at the first line\'s start');
   const mm = (v: string | undefined): number => Number.parseFloat(v ?? '0');
+  // (the initial's room is its own letter's width, not one width for every letter: a wide P covered "ortal", 14 Dec proof)
+  assert.ok(dcRoom('W') > dcRoom('S') && dcRoom('S') > dcRoom('I'), 'a wide letter takes more room than a narrow one');
+  // (one float a line, as tall as the line in the line's own unit, so the floats and the lines never drift apart: a float rounded to the mm put the fourth line under the
+  // widened third float, 14 Dec proof; its height in mm is data-h)
   let top = 0;
   for (const sp of sps) {
-    const w = Number(sp.attrs['data-w']), widened = top < DC_LINES * BAND_MM - 1e-6;
-    assert.ok(Math.abs(mm(sp.vars.width) - (w + (widened ? DC_MM : 0))) < 0.01, `the float at ${top.toFixed(1)} mm ${widened ? 'makes room for the initial' : 'is as it was'}`);
-    top += mm(sp.vars.height);
+    const w = Number(sp.attrs['data-w']), h = Number(sp.attrs['data-h']), widened = top < DC_LINES * BAND_MM - 1e-6;
+    assert.ok(h <= BAND_MM + 1e-3, 'a float is never taller than a line');
+    if (h > BAND_MM - 1e-3) assert.equal(sp.vars.height, `${BODY_LINE_PT}pt`, 'a whole line\'s float is set in points, as the line is');
+    assert.ok(Math.abs(mm(sp.vars.width) - (w + (widened ? dcRoom('S') : 0))) < 0.01, `the float at ${top.toFixed(1)} mm ${widened ? 'makes room for the initial' : 'is as it was'}`);
+    top += h;
   }
-  assert.ok(Math.abs(sps.filter((sp) => 'data-dc-line' in sp.attrs).reduce((a, sp) => a + mm(sp.vars.height), 0) - DC_LINES * BAND_MM) < 0.01, 'exactly the first three lines');
+  // (the letter never stands left of the lines under it: beside a figure that widens below its top, the lines under the initial were set out past it, 14 Dec proof)
+  const dcs = sps.filter((sp) => 'data-dc-line' in sp.attrs), under = sps.find((sp) => !('data-dc-line' in sp.attrs));
+  if (under) for (const sp of dcs) assert.ok(Number(sp.attrs['data-w']) >= Number(under.attrs['data-w']) - 1e-6, 'the initial\'s lines start no further left than the line under them');
+  assert.ok(Math.abs(sps.filter((sp) => 'data-dc-line' in sp.attrs).reduce((a, sp) => a + Number(sp.attrs['data-h']), 0) - DC_LINES * BAND_MM) < 0.01, 'exactly the first three lines');
   // (no part of the paragraph beside the figure: no initial in the plate, the floats as they were)
   const els2 = plateEls(s, g);
   fill(s, els2.text, () => true, dropEl);
@@ -265,7 +280,7 @@ test('a caption that is the figure\'s number alone keeps a narrow band clear und
   const wide = plateOf(rows, 1.25, room.w, figShare(room.h), true), narrow = plateOf(rows, 1.25, room.w, figShare(room.h), NUM_W_MM);
   const tall = (g: typeof wide): number => g.steps.reduce((a, x) => a + x.h, 0);
   assert.ok(Math.abs(tall(narrow) - (narrow.figH + KEY_MM)) < 0.01 && Math.abs(tall(wide) - (wide.figH + KEY_MM)) < 0.01, 'both keep a line under the figure for the caption');
-  assert.ok(wide.steps.at(-1)!.w >= Math.min(wide.figW, KEY_W_MM) + AIR_MM - 1e-6, `the key's line is clear of it (${wide.steps.at(-1)!.w} mm)`);
+  assert.ok(wide.steps.at(-1)!.w >= wide.figW + AIR_MM - 1e-6, `the key's line, the figure's width with its key at the right, is clear of it (${wide.steps.at(-1)!.w} mm)`);
   assert.ok(narrow.steps.at(-1)!.w <= wide.steps.at(-1)!.w, `the number alone lends the words more room than a key (${narrow.steps.at(-1)!.w}, ${wide.steps.at(-1)!.w} mm)`);
 });
 
@@ -292,6 +307,7 @@ test('every block with a figure wraps, however long, on Letter, A4 and the iPhon
     const plates = sheets.flatMap((s) => bandsOf(s).filter((b) => b.classList.contains('plate-band')));
     // (the figures are a journal's one-and-a-half-column size since the outside reviews, 13 Dec: a block that comes when more than a quarter of a sheet is free and its plate
     // will not fit there is set in the columns, its figure a column wide (rec 1c); every other figure block is a plate, and each figure prints once)
+    console.log('DBG', name, sheets.map((s) => s.children.map((c) => c.className + (c.className==='cols' ? '[' + all(c).filter((e)=>e.tagName==='h2'||e.classList.contains('fig')).map((e)=>e.tagName==='h2'?'h':'F').join('') + ']' : '')).join(' ')).join(' || '));
     assert.ok(plates.length >= 3, `${name}: the figure blocks are plates, the 40- and 90-sentence ones too (${plates.length})`);
     assert.equal(all(full).filter((e) => e.classList.contains('fig')).length, 4, `${name}: each figure once`);
     for (const s of sheets) for (const r of regionsOf(s)) for (const c of r.children) {
@@ -319,11 +335,12 @@ test('a plate under a sheet\'s columns closes them balanced: the region above it
   assert.ok(above.clientHeight - Math.max(a, b) < 0.5 * 96 / 25.4 + 1e-6, 'and it is no taller than the taller column needs, to half a millimetre');
 });
 
-test('a figure is made smaller, never under its least share, when that keeps its whole block on the sheet; one that cannot be kept keeps its full size', () => {
+test('a figure is made smaller, never under its least share, when that keeps its whole block on the sheet; one that cannot be kept is not made smaller for it', () => {
   const box = sheetBox('letter', true), room = roomOf(box);
   const want = Math.min(figShare(room.h), figWMax(room.w) / 1.25), fullW = want * 1.25;
   const lay = (picH: number) => {
-    const d = new Doc(), full = notes(d, [block(d, { fig: {}, say: 1, picH })]);
+    // (words enough for a full plate: a block of few words is a column plate, notes-wrap.ts SHORT_CHARS)
+    const d = new Doc(), full = notes(d, [block(d, { fig: {}, say: 19, picH })]);
     full.children.shift();   // (no cover: the plate opens a sheet of its own)
     paginate(d as unknown as Document, asEl(full), { box });
     const sheets = sheetsOf(full), body = all(full).find((e) => e.className === 'plate-body')!;
@@ -331,12 +348,16 @@ test('a figure is made smaller, never under its least share, when that keeps its
     return { figW: Number.parseFloat(body.vars['--fw']!), onPlateSheet };
   };
   const roomy = lay(190);
-  assert.ok(Math.abs(roomy.figW - fullW) < 0.1 && roomy.onPlateSheet, 'with room, the full figure and the chart under it');
+  // (a figure whose words end above its foot is set to their depth, never under the last of FIG_STEPS of its size: notes-pages.ts SNUG_TRIES)
+  const snug = FIG_STEPS.at(-1)! * fullW - 0.1;
+  assert.ok(roomy.figW <= fullW + 0.1 && roomy.figW >= snug && roomy.onPlateSheet, `with room, the figure (${roomy.figW.toFixed(1)} of ${fullW.toFixed(1)} mm) and the chart under it`);
   const tight = lay(500);
-  assert.ok(tight.figW < fullW - 1 && tight.figW >= MIN_FIG_SHARE * fullW - 0.01, `a smaller figure (${tight.figW.toFixed(1)} of ${fullW.toFixed(1)} mm) keeps the chart on its sheet`);
+  // (each sheet is laid in several versions, its figures at TRIES' scales of their size: never under MIN_FIG_SHARE of the smallest)
+  const least = Math.min(...TRIES.map((t) => t.scale)) * MIN_FIG_SHARE * fullW;
+  assert.ok(tight.figW < roomy.figW - 1 && tight.figW >= least - 0.01, `a smaller figure (${tight.figW.toFixed(1)} of ${fullW.toFixed(1)} mm) keeps the chart on its sheet`);
   assert.ok(tight.onPlateSheet);
   const never = lay(700);
-  assert.ok(Math.abs(never.figW - fullW) < 0.1 && !never.onPlateSheet, 'a chart no size can keep: the full figure, the chart on the next sheet');
+  assert.ok(never.figW >= snug && !never.onPlateSheet, 'a chart no size can keep: the figure is not made smaller for it, the chart on the next sheet');
 });
 
 test('a chart never breaks from its caption: a chart taller than a column still keeps its number under it', () => {
@@ -444,6 +465,7 @@ test('the white space: over many talks on Letter, A4 and the iPhone sheet, sheet
   for (const [name, box] of BOXES) {
     const empty: number[] = [];
     for (let t = 0; t < 20; t++) {
+      (globalThis as any).DBG = name === 'Letter' && t < 3;
       const d = new Doc();
       const blocks = Array.from({ length: 12 }, () => block(d, { say: 2 + Math.floor(rnd() * 12), ...(rnd() < 0.7 ? { fig: {} } : {}), picH: rnd() < 0.3 ? 0 : 150 + rnd() * 120 }));
       const full = notes(d, blocks);
@@ -468,11 +490,25 @@ test('the cover still opens page 1, and a plate goes under it', () => {
   assert.deepEqual(bandsOf(first).map((b) => b.className), ['band', 'band plate-band']);
 });
 
+test('a chart is trimmed to what it draws: its ground ends under its last mark, so no empty band stands under a chart (magazine samples, 14 Dec)', () => {
+  const d = new Doc(), b = block(d, { say: 3, picH: 120 });
+  const pic = all(b).find((e) => e.className === 'pic')!, svg = el(d, 'svg', '', 120);
+  svg.setAttribute('viewBox', '0 0 300 200');
+  (svg as unknown as { getBBox: () => { y: number; height: number } }).getBBox = () => ({ y: 4, height: 120 });
+  pic.append(svg);
+  const full = notes(d, [b]);
+  paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false) });
+  assert.equal(svg.getAttribute('viewBox'), '0 0.00 300 126.00', 'from its top to two units under its lowest mark');
+  assert.equal(svg.vars['aspect-ratio'], '300 / 126.00', 'and its box as tall as that');
+});
+
 // ---- the page's rules, and the markup of a real talk ----
 test('the print rules of a plate: floats, not shape-outside (Safari ignores it in print); the figure behind the words; no box round a figure; the words hyphenated', async () => {
   const { CSS } = await import('../src/ui/deck/handout.ts');
-  assert.match(CSS, /\.full\.paged \.plate-sp \{ float: left; clear: left; \}/, 'one float a band of the figure\'s height');
-  assert.doesNotMatch(CSS, /shape-outside/, 'Safari prints no shape-outside, so the lines are laid against the outline the notes\' own way');
+  // (each float's shape is its own box, said outright: Chromium otherwise sets the lines beside a narrow float to the width of a wider float stacked under it, 14 Dec proof;
+  // the box is what Safari uses anyway, so nothing hangs on a shape Safari would not print)
+  assert.match(CSS, /\.full\.paged \.plate-sp \{ float: left; clear: left; shape-outside: inset\(0\); \}/, 'one float a band of the figure\'s height, shaped as its box');
+  assert.doesNotMatch(CSS, /shape-outside: (?!inset\(0\))/, 'Safari prints no shape-outside, so the lines are laid against the outline the notes\' own way');
   assert.match(CSS, /\.full\.paged \.plate \.fig \{ position: absolute; z-index: -1; left: 0; top: 0; width: var\(--fw\)/, 'the figure stands out of the flow, behind the words');
   assert.match(CSS, /\.full\.paged \.plate-body \{ position: relative; z-index: 0; display: flow-root; min-height: var\(--fh\)/, 'its own stacking room, as tall as the figure, holding its floats');
   assert.match(CSS, /hyphens: auto/);
@@ -485,18 +521,27 @@ test('the print rules of a plate: floats, not shape-outside (Safari ignores it i
 
 test('the magazine page (owner 13 Dec: "Make notes better magazine like"): a journal opening, a drop cap on the opening words only, numbered figures, ruled heads, folios and columns', async () => {
   const { CSS } = await import('../src/ui/deck/handout.ts');
-  assert.match(CSS, /\.full\.paged \.cover \{[^}]*border-top: 2\.2pt solid var\(--ink\)/, 'the opening under a heavy rule');
-  assert.match(CSS, /\.full\.paged \.cover h1 \{[^}]*font-size: 34pt;/, 'its title large, in Inter (his pick on the outside reviews, 13 Dec)');
+  // (the opening as the magazine samples he approved, 14 Dec: a running head over a hairline, the title very large, a step smaller for a longer title, never shrunk to fit)
+  assert.match(CSS, /\.full\.paged \.cover :is\(\.eyebrow, \.by, \.meta\) \{ grid-row: 1;[^}]*border-bottom: \.5pt solid var\(--rule\)/, 'the opening\'s running head over a hairline');
+  assert.match(CSS, /\.full\.paged \.cover h1 \{[^}]*font-size: 58pt;/, 'its title very large, in Inter (his pick on the outside reviews, 13 Dec)');
+  assert.match(CSS, /\.full\.paged \.cover\.long h1 \{ font-size: 44pt;/);
+  const { titleSize } = await import('../src/ui/deck/handout.ts');
+  assert.equal(titleSize('The portal circulation'), '', 'a title that fits one line at 58 pt keeps it');
+  assert.equal(titleSize('Measuring HVPG and PPG'), ' long', 'capitals are wider: a title of capitals takes the step down to stay on one line');
+  assert.equal(titleSize('Sites and causes of portal hypertension'), ' longer');
   assert.match(CSS, /\nh1, h2 \{ font-weight: 600; \}/, 'titles and heads in the sans: no display face on them');
-  assert.match(CSS, /\.full\.paged\.dialog \.cover h1 \{[^}]*font-size: 26pt;/, 'smaller on the iPhone dialog\'s sheet, so block 1 starts on page 1');
+  assert.match(CSS, /\.full\.paged\.dialog \.cover h1 \{[^}]*font-size: 40pt;/, 'smaller on the iPhone dialog\'s sheet, so block 1 starts on page 1');
   assert.match(CSS, /\.full\.paged \.cover-top, \.full\.paged \.cover-top > div \{ display: contents; \}/, 'the opening set in the journal\'s order by its grid');
-  assert.match(CSS, /\.full\.paged \.say:not\(\.cont\) > p\.lead:first-child::first-letter \{ float: left;[^}]*font-size: 48\.4pt; line-height: \.76;/, 'the drop cap three lines deep, never on a paragraph that goes on');
+  assert.match(CSS, /\.full\.paged \.say:not\(\.cont\) > p\.lead:first-child::first-letter \{ float: left;[^}]*font-size: 51\.6pt; line-height: 36pt;/,
+    'the drop cap three lines deep, never on a paragraph that goes on');
   assert.match(CSS, /\.full\.paged \.plate-body\[data-dc\]::before \{ content: attr\(data-dc\); position: absolute; left: var\(--dc-x\);/, 'beside the figure, the plate draws the initial');
-  assert.match(CSS, /\.fig-key \.fk-no \{/, 'the figure\'s number in its caption');
+  assert.match(CSS, /:is\(\.fig-key, \.pic-cap\) \.fk-no \{[^}]*color: var\(--accent\)/, 'the figure\'s number in its caption, in the accent');
+  assert.match(CSS, /\.fig-key \.fk-bar \{[^}]*border-radius: \.7mm;/, 'a key\'s colour bar rounded at both ends: no square corner on the page');
   assert.match(CSS, /\.paged \.sheet-head \{[^}]*border-bottom: \.5pt solid var\(--rule\)/, 'the running head over a hairline');
-  assert.match(CSS, /\.paged \.sheet-foot \.n \{ font-size: 8pt; font-weight: 600;/, 'the folio in Inter, as the heads are');
-  assert.match(CSS, /\.full\.paged \.col \+ \.col:not\(:empty\) \{ margin-left: -([\d.]+)mm; padding-left: calc\(\1mm - \.5pt\); border-left: \.5pt solid var\(--rule\); \}/,
-    'a hairline between two columns that both hold words, the second column\'s measure kept');
+  assert.match(CSS, /\.paged \.sheet-foot \.n \{ font-size: 7pt; font-weight: 500;[^}]*\} \.paged \.sheet-foot \.n b \{[^}]*font-weight: 600; color: var\(--ink\); \}/,
+    'the folio in Inter, as the heads are: the page number dark, the talk\'s name beside it light');
+  assert.match(CSS, /\.paged \.sheet:nth-child\(odd\) \.sheet-foot \{ flex-direction: row-reverse; \}/, 'the folio at the outer edge of a spread');
+  assert.doesNotMatch(CSS, /\.col \+ \.col:not\(:empty\) \{[^}]*border-left/, 'no rule between the columns: the samples part them with air');
   assert.match(CSS, /\.full\.paged \.plate-text \.say:not\(\.cont\) > p\.lead:first-child::first-letter \{ float: none;/,
     'beside the figure a raised initial: a floated cap cannot rise above the floats that trace the figure, and took the words under it');
   assert.ok(CSS.lastIndexOf('.plate-text .say:not(.cont) > p.lead') > CSS.lastIndexOf('.full.paged .say:not(.cont) > p.lead:first-child::first-letter'), 'after the drop cap rule');
@@ -506,10 +551,11 @@ test('the magazine page (owner 13 Dec: "Make notes better magazine like"): a jou
 test('two voices (critique 13 Dec, recs 3, 4, 9, 11 to 13; his pick: serif): the reading text in the display face at its text size, the rest Inter; one accent ink for labels; said once', async () => {
   const { CSS, handoutHTML } = await import('../src/ui/deck/handout.ts');
   const { PAPER_VARS } = await import('../src/ui/deck/notes-wait.ts');
-  assert.match(CSS, /\.full\.paged \.slide \.say \{[^}]*font-family: 'Fraunces'[^}]*font-size: 9\.9pt; line-height: 12\.5pt; font-variation-settings: 'opsz' 10;/, 'the background in the serif, 9.2 pt drawn, on a 12.5 pt line');
-  assert.doesNotMatch(/\.full\.paged \.sum \{[^}]*\}/.exec(CSS)![0], /Fraunces/, 'the standfirst in Inter: the serif is the reading text\'s and the initial\'s alone');
-  assert.match(CSS, /\.full\.paged \.screen \{[^}]*font-size: 8\.4pt; line-height: 11\.6pt;/, 'the case in Inter');
-  assert.match(PAPER_VARS, /--accent: #a3412c;/);
+  assert.match(CSS, /\.full\.paged \.slide \.say \{[^}]*font-family: 'Fraunces'[^}]*font-size: 10pt; line-height: 13\.2pt; font-variation-settings: 'opsz' 10;/,
+    'the background in the serif, 9.3 pt drawn, on a 13.2 pt line');
+  assert.match(/\.full\.paged \.sum \{[^}]*\}/.exec(CSS)![0], /Fraunces[^}]*color: var\(--ink-2\)/, 'the talk\'s standfirst in the serif, in the second ink, as the samples set it (14 Dec)');
+  assert.match(CSS, /\.full\.paged \.screen \{[^}]*font-size: 9pt; line-height: 12\.6pt;/, 'the case in Inter');
+  assert.match(PAPER_VARS, /--accent: #8b2635;/, 'the samples\' oxblood');
   assert.match(CSS, /\.full\.paged :is\(\.kick, \.lbl\) \{[^}]*color: var\(--accent\)/, 'kickers and labels in the one accent');
   assert.doesNotMatch(CSS, /plate-head::before/, 'no bar over a plate\'s title');
   assert.match(CSS, /hyphenate-limit-chars: 6 3 3; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 3; -webkit-hyphenate-limit-lines: 2;/);
@@ -535,15 +581,16 @@ test('charts are figures of the article: numbered in one sequence with the figur
     : i === 0 ? ' aria-label="Hepatic inflow, now"' : i === 2 ? ' aria-label="Six patients"' : '');
   const charts = new Map(d.slides.map((sl, i) => [sl.id, i === 2 ? Array.from({ length: 6 }, (_, k) => `<svg data-k="${i}-${k}"${k ? '' : named(i)}></svg>`) : [`<svg data-k="${i}"${named(i)}></svg>`]]));
   const html = handoutHTML(d, [], '', charts, figures);
-  const every = [...html.matchAll(/<b class="fk-no">Fig\. (\d+)\.<\/b>/g)].map((m) => Number(m[1]));
+  const every = [...html.matchAll(/<b class="fk-no">Fig\. (\d+)<\/b>/g)].map((m) => Number(m[1]));
   assert.ok(every.length > asks.length, 'the charts carry numbers too');
   assert.deepEqual(every, every.map((_, k) => k + 1), 'one sequence, in the order they print');
-  assert.match(html, /<div class="pic-last"><svg data-k="2-5"><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+\.<\/b> Six patients\.<\/p><\/div><\/figure>/, 'the number goes with the last of many pictures');
-  assert.match(html, /<svg data-k="0"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+\.<\/b> Hepatic inflow, now\.<\/p><\/figure>/, 'and under a single chart');
-  assert.match(html, /<svg data-k="4"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+\.<\/b> Pressure from gut to heart\.<\/p>/, 'the caption names the chart, from its own sentence');
+  assert.match(html, /<div class="pic-last"><svg data-k="2-5"><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b> Six patients\.<\/p><\/div><\/figure>/,
+    'the number goes with the last of many pictures');
+  assert.match(html, /<svg data-k="0"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b> Hepatic inflow, now\.<\/p><\/figure>/, 'and under a single chart');
+  assert.match(html, /<svg data-k="4"[^>]*><\/svg><p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b> Pressure from gut to heart\.<\/p>/, 'the caption names the chart, from its own sentence');
   // (a chart whose sentence has a number in its head, or no sentence, takes no number at all: a caption is never "Fig. 8." alone, critique rec 5)
   assert.match(html, /<svg data-k="5"[^>]*><\/svg><\/figure>/, 'never a number alone: a chart with no name of its own takes no caption');
-  assert.doesNotMatch(html, /<b class="fk-no">Fig\. \d+\.<\/b><\/p>/, 'no caption is the number alone');
+  assert.doesNotMatch(html, /<b class="fk-no">Fig\. \d+<\/b><\/p>/, 'no caption is the number alone');
 });
 
 test('over every talk, a block whose figure was drawn prints it where the plate looks for it: the first thing in the figure, in the top, with its outline', async () => {
@@ -561,9 +608,9 @@ test('over every talk, a block whose figure was drawn prints it where the plate 
     const found = html.match(/<div class="top">[^]*?<figure class="fig"><div class="fig-pic"><svg [^>]*data-wrap="[\d.,]+"/g) ?? [];
     assert.equal(found.length, asks.length, `${d.id}: every drawn figure sits in its block's top as a figure, a picture and its svg with the outline`);
     assert.equal(new Set(html.match(/<mask id="(fm-[^"]+)"/g)).size, asks.length, `${d.id}: each figure has an id of its own on the page`);
-    const nums = [...html.matchAll(/<p class="fig-key"><b class="fk-no">Fig\. (\d+)\.<\/b>/g)].map((m) => Number(m[1]));
+    const nums = [...html.matchAll(/<p class="fig-key"><b class="fk-no">Fig\. (\d+)<\/b>/g)].map((m) => Number(m[1]));
     assert.equal(nums.length, asks.length, `${d.id}: each figure numbered in its caption`);
-    const every = [...html.matchAll(/<b class="fk-no">Fig\. (\d+)\.<\/b>/g)].map((m) => Number(m[1]));
+    const every = [...html.matchAll(/<b class="fk-no">Fig\. (\d+)<\/b>/g)].map((m) => Number(m[1]));
     assert.deepEqual(every, every.map((_, k) => k + 1), `${d.id}: figures and charts numbered in one sequence, in the order they print`);
     const leads = html.match(/<div class="say"><p class="lead">/g) ?? [];
     assert.equal(leads.length, 1, `${d.id}: one drop cap, on the first paragraph of background`);
