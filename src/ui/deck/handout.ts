@@ -454,7 +454,10 @@ const readingsIn = (line: string | undefined): string[] =>
 
 /** "On screen": the rest of what the room sees on the slide's cards, in their order (the case card, then each card's line but the first, which is the block's key line: keyHTML),
  *  with the readings of the moment that no line already prints. Each line prints once on the page (owner, 1 Dec 2026: "NO repetitions. At all.") */
-function screenHTML(parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | null = null, others = '', labels: readonly string[] = [], asks: readonly [string, string][] = [], held: { last: string } | null = null): string {
+function screenHTML(
+  parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | null = null, others = '', labels: readonly string[] = [],
+  asks: readonly [string, string][] = [], held: { last: string } | null = null,
+): string {
   const rows: string[] = [];
   const c = caseOf(parts[0]!);
   // (a question the notes answer, here under the slide or in the review at the end, is not printed as a lone line first: it was printed twice, and once without its answer)
@@ -712,13 +715,14 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
   // (a Doppler that records no flow prints no box: its sentence stands with the slide's words, notes-charts.ts noFlowLines)
   const said = b.parts.map((p) => lines?.get(p.id) ?? '').filter(Boolean);
   const pics = picturesHTML(b.parts, charts, o.chart), key = keyHTML(b.parts, fpsOf, fpAt), bg = [...b.background.map(forLearner).filter(Boolean), ...said];
+  const shownLabels = [...labelsOf(pics.html), ...(o.same ? [] : labelsOf(figureSvgOf(b, figures) ?? ''))];
   const srcs = withCites(b.sources, pics.html);
   return `<section class="slide">
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
 ${key ? `<div class="line-say"><p>${key}</p></div>` : ''}
 ${o.same ? '' : figureHTML(b, figures, o.fig, o.again)}
-${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, [...labelsOf(pics.html), ...(o.same ? [] : labelsOf(figureSvgOf(b, figures) ?? ''))], b.asks, o.held ?? null)}
+${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, shownLabels, b.asks, o.held ?? null)}
 ${pics.many ? '' : pics.html}
 </div>
 ${pics.many ? pics.html : ''}
