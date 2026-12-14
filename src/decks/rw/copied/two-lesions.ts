@@ -189,7 +189,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    "kicker": "Add congestion",
    "site": "cardiac",
    "title": "Add right heart failure with tricuspid regurgitation",
-   "line": "The failing right heart lifts the right atrium to {ra}. The FHVP follows to {fhvp}, the WHVP to {whvp}, and the HVPG falls to {hvpg}.",
+   "line": "The failing right heart lifts the right atrium to {ra}. The FHVP follows to {fhvp}, the WHVP to {whvp}, and the HVPG stays at {hvpg}.",
    "notes": "The model's right heart failure patient, with severe tricuspid regurgitation, the salt and water a failing heart keeps, and diuretics. The right atrial pressure raises the FHVP one for one, and the WHVP, the sinusoidal pressure, rises with it, so the congestion is in the absolute pressures and the HVPG does not show it. Cardiac output falls and so does portal inflow, which is why both gradients fall in the model. Ascites and liver stiffness rise with the congestion. A raised jugular venous pressure and a mosaic pattern on imaging point to the heart; an echocardiogram shows the right ventricle and the tricuspid valve. Constrictive pericarditis does the same, but it is rare: when it is suspected, EASL 2025 asks for a hemodynamic study.",
    "ask": [
     "Which pressure does a raised right atrial pressure lift first?",
@@ -445,7 +445,8 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "Two lesions move the gradients apart and hide cirrhosis",
-   "line": "The clot raises the PPG and lowers the HVPG. In this patient, right heart failure lowers both too: it lifts the free hepatic and IVC pressures with the wedged one.",
+   "line": "The clot raises the PPG and lowers the HVPG. " +
+    "In this patient, right heart failure lowers both a little, the HVPG to {hvpg@unclot} and the PPG to {ppg@unclot}: it lifts the free hepatic and IVC pressures with the wedged one.",
    "notes": "Four states of the same man, each against the first row. The clot is upstream of the liver and congestion is downstream, and the portal vein pressure and the ascites climb with each. A gradient measures the difference across the liver; it does not say how high the whole circuit sits.",
    "ask": [
     "Which reading rises with both lesions and with either: the HVPG, the PPG or the portal vein pressure?",

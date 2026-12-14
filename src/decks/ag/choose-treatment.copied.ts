@@ -173,7 +173,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "kicker": "Ascites",
    "site": "sin",
    "title": "Ascites that returns despite full-dose diuretics",
-   "line": "He has no hepatic encephalopathy and a low bilirubin, so he is a TIPS candidate and has a covered TIPS. Over four weeks the ascites falls to {asc}; liver blood flow is {liver} of normal.",
+   "line": "He has no hepatic encephalopathy and a bilirubin of 1.8 mg/dL, so he is a TIPS candidate and has a covered TIPS. Over four weeks the ascites falls to {asc}; liver blood flow is {liver} of normal.",
    "caveat": "The model runs him with diuretics off, so the fall in ascites is the TIPS alone; in practice his diuretics continue at first.",
    "notes": "Refractory ascites recurs {fact:recurs.within-4-weeks} despite maximum diuretic doses and dietary sodium restriction, or diuretics cannot be tolerated. Large-volume paracentesis (LVP) with albumin, {fact:albumin.lvp.dose} per liter of ascites removed, treats it but must be repeated, because the fluid comes from the sinusoids and only a lower sinusoidal pressure stops it at its source. Baveno VIII: patients with recurrent or refractory ascites should be considered for a TIPS, discussed together with liver transplant. The stent may be dilated to the smallest diameter that controls the ascites, to lower the risk of hepatic encephalopathy and heart failure. Prior hepatic encephalopathy, an elevated bilirubin, heart failure or pulmonary hypertension weigh against TIPS. (Baveno VIII 6.3 to 6.5.)",
    "ask": [
@@ -253,7 +253,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "site": "pre",
    "title": "New portal vein thrombosis (PVT) in cirrhosis",
    "line": "Anticoagulate recent thrombosis occluding {fact:share.gt-50-pct} of the main portal vein for {fact:interval.ge-6-months}. He is anticoagulated, and the vein recanalizes: portal flow now {pvFlow}, PPG {ppg}.",
-   "notes": "Portal vein thrombosis (PVT) is far more common in cirrhosis than without it; Baveno VIII advises looking for it at each 6-month HCC surveillance ultrasound (9.16). Contrast-enhanced imaging first excludes tumor invasion, which enhances in the arterial phase and expands the vein (9.17). Anticoagulation should also be considered for symptomatic PVT and for non-tumoral PVT with HCC (9.19), and it is recommended in any potential transplant candidate with PVT (9.18). Started early, anticoagulation achieves recanalization far more often than no treatment. Low-molecular-weight heparin, a vitamin K antagonist or a direct oral anticoagulant (DOAC) may be used; a DOAC is safe in Child–Pugh A, used with caution in B and not in C (9.23, 9.24). Banding can be done without stopping heparin or a vitamin K antagonist (8.11). Anticoagulation is continued until transplant in a candidate, and long-term use is considered whether or not the vein recanalizes (9.20). Here the thrombus raised the PPG well above an HVPG that barely changed, because it lies upstream of the sinusoids. In the model the thrombus always resolves; in patients it does not always.",
+   "notes": "Portal vein thrombosis (PVT) is far more common in cirrhosis than without it; Baveno VIII advises looking for it at each 6-month HCC surveillance ultrasound (9.16). Contrast-enhanced imaging first excludes tumor invasion, which enhances in the arterial phase and expands the vein (9.17). Anticoagulation should also be considered for symptomatic PVT and for non-tumoral PVT with HCC (9.19), and it is recommended in any potential transplant candidate with PVT (9.18). Started early, anticoagulation achieves recanalization far more often than no treatment. Low-molecular-weight heparin, a vitamin K antagonist or a direct oral anticoagulant (DOAC) may be used; a DOAC is safe in Child–Pugh A, used with caution in B and not in C (9.23, 9.24). Banding can be done without stopping heparin or a vitamin K antagonist (8.11). Anticoagulation is continued until transplant in a candidate, and long-term use is considered whether or not the vein recanalizes (9.20). Here the thrombus raised the PPG well above an HVPG that barely changed, because it lies upstream of the sinusoids. In the model the thrombus recanalizes steadily on anticoagulation, and at six months part of the lumen is still occluded; in patients recanalization is complete in only about half.",
    "ask": [
     "Which PVT in cirrhosis is anticoagulated?",
     "Any PVT in a transplant candidate; otherwise recent PVT that is complete or occludes {fact:share.gt-50-pct} of the main portal vein, symptomatic PVT, or non-tumoral PVT with HCC."
@@ -281,7 +281,8 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "kicker": "Thrombosis",
    "site": "pre",
    "title": "Six months later, the portal vein in cross-section",
-   "line": "The thrombus that occluded {fact:share.gt-50-pct} of the lumen has resolved. Anticoagulation continues after recanalization while the prothrombotic cause persists, with follow-up imaging to decide the rest.",
+   "line": "The thrombus that occluded {fact:share.gt-50-pct} of the lumen has partly recanalized: {clot} of the lumen is still occluded. " +
+    "Anticoagulation continues after recanalization while the prothrombotic cause persists, with follow-up imaging to decide the rest.",
    "notes": "The same man as the slide before, six months after anticoagulation started.",
    "ask": [
     "After six months of anticoagulation the vein has recanalized. Should anticoagulation be stopped?",
@@ -329,7 +330,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "site": "pre",
    "title": "Acute portal vein thrombosis without liver disease",
    "line": "Start therapeutic-dose anticoagulation at diagnosis; the earlier, the likelier the vein recanalizes. A transient risk factor means {fact:interval.ge-6-months}, but her homozygous factor V Leiden is permanent, so it continues long term. Portal flow is now {pvFlow}, the PPG {ppg}.",
-   "notes": "Recent PVT without cirrhosis threatens the bowel, through extension into the mesenteric veins, and hepatic portal perfusion. The OCP is stopped. Baveno VIII advises a workup for permanent and reversible risk factors, because several often coexist (9.5). Recent PVT rarely resolves spontaneously. The start at diagnosis is statement 9.6, and the {fact:interval.ge-6-months} is 9.8. When the thrombus extends to the SMV, the bowel is assessed for ischemia (9.7); endovascular treatment is considered, in experienced centers, only if ischemia persists or worsens after {fact:interval.range-24-to-48-hours} of anticoagulation (9.14). Neither thrombolysis nor TIPS is first-line. The long-term dose stays therapeutic (9.10a, Fig. 5); the next slide shows the chart. In the model the thrombus always resolves on anticoagulation; in patients the vein recanalizes in only some. (Baveno VIII 9.5 to 9.10, 9.14.)",
+   "notes": "Recent PVT without cirrhosis threatens the bowel, through extension into the mesenteric veins, and hepatic portal perfusion. The OCP is stopped. Baveno VIII advises a workup for permanent and reversible risk factors, because several often coexist (9.5). Recent PVT rarely resolves spontaneously. The start at diagnosis is statement 9.6, and the {fact:interval.ge-6-months} is 9.8. When the thrombus extends to the SMV, the bowel is assessed for ischemia (9.7); endovascular treatment is considered, in experienced centers, only if ischemia persists or worsens after {fact:interval.range-24-to-48-hours} of anticoagulation (9.14). Neither thrombolysis nor TIPS is first-line. The long-term dose stays therapeutic (9.10a, Fig. 5); the next slide shows the chart. In the model the thrombus recanalizes steadily on anticoagulation, and at six months part of the lumen is still occluded; in patients the vein recanalizes in only some. (Baveno VIII 9.5 to 9.10, 9.14.)",
    "ask": [
     "How long is anticoagulation given after recent PVT?",
     "{fact:interval.ge-6-months} (Baveno VIII 9.8), and long term when a permanent major risk factor is found (9.10)."
@@ -356,8 +357,10 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "kicker": "Thrombosis",
    "site": "pre",
    "title": "Six months later, the lumen in cross-section",
-   "line": "The acute thrombus has resolved and the vein is fully patent.",
-   "notes": "The same woman as the slide before, six months after anticoagulation started.",
+   "line": "The acute thrombus has partly recanalized: {clot} of the lumen is still occluded. " +
+    "With anticoagulation, complete recanalization is reached in about half of patients.",
+   "notes": "The same woman as the slide before, six months after anticoagulation started. " +
+    "In a meta-analysis anticoagulation gave complete recanalization in 53% against 33% without it (Loffredo, Gastroenterology 2017, PMID 28479379).",
    "ask": [
     "Why is recanalization more frequent when anticoagulation is started early?",
     "Recent PVT rarely resolves spontaneously, and recanalization is more frequent the earlier anticoagulation is started (Baveno VIII 9.6)."

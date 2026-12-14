@@ -29,7 +29,7 @@ const pAt = (a: LobuleIn, t: number): number => (t <= 0.5 ? a.pv! + (a.sin! - a.
 
 export function lobuleFrame(a: LobuleIn, c: ChartCtx): Frame {
   const W = Math.max(240, c.w), f = c.type.sm, pal = c.pal;
-  const L = lobuleLayout(W, f, measure, a);
+  const L = lobuleLayout(W, f, measure, a, !!c.paper);
   const oxy = a.view === 'oxygen', S = L.strip;
   const hasP = !!L.dots;
   const shapes: Shape[] = [];

@@ -66,7 +66,7 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   ['Which heart disease congests the liver', 'Which heart disease causes hepatic congestion'],
   ['Each cardiac cause congests the liver from downstream', 'Each cardiac cause raises the pressure in the liver from downstream'],
   // Pregnancy
-  ['; the model gives one fixed dose, so its heart rate stays above that target', ''],
+  ['; the model gives one fixed dose, so its heart rate stays above that target', '; on this fixed dose her heart rate stays above that target'],
   ['The model returns to baseline at once; in patients it takes about', 'After delivery the circulation returns to baseline over about'],
   // The next bleed
   ['; the model shows such a rise, though the evidence for it in patients is weak', ', though the evidence for such a rise is weak'],
@@ -198,18 +198,18 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   [', and the model shows her off carvedilol', ', and here she is off carvedilol'],
   ['The model shows the HVPG on carvedilol here', 'This HVPG is on carvedilol'],
   // Treating the cause
-  ['Note: in the model the patient is off carvedilol', 'The patient is off carvedilol'],
+  // (H5 item 1: the case is on carvedilol, so print drops the model's note rather than state it as a clinical fact)
+  [' Note: in the model the patient is off carvedilol, so the changes that follow come from treating the cause alone.', ''],
   ["Here the model's HVPG falls", 'Here the HVPG falls'],
-  ['The model shows him off carvedilol throughout', 'He is off carvedilol throughout'],
-  ['In the model she is off carvedilol', 'She is off carvedilol'],
+  [' The model shows him off carvedilol throughout.', ''],
+  [' In the model she is off carvedilol, so the changes that follow come from treating the cause alone.', ''],
   [', and the LSM line comes from the model', ''],
   ['their second year is the model with fibrosis regressing', 'in their second year fibrosis regresses'],
   ['Patients vary far more than the model does, and the pressure', 'Real patients vary far more, and the pressure'],
   ["but in the model the second patient's fibrosis", "but the second patient's fibrosis"],
   // Choosing a treatment
   ['The model runs him with diuretics off, so the fall in ascites is the TIPS alone; in practice', 'The fall in ascites shown is the TIPS alone; in practice'],
-  ['In the model the thrombus always resolves on anticoagulation', 'The thrombus resolves here on anticoagulation'],
-  ['In the model the thrombus always resolves; in patients', 'The thrombus resolves here; in patients'],
+  ['In the model the thrombus recanalizes steadily on anticoagulation, and at six months', 'Here the thrombus recanalizes steadily on anticoagulation, and at six months'],
   ['The model leaves the anticoagulant off here', 'The anticoagulant is left off here'],
   // The circuit; the circulation; a day of portal pressure; Doppler
   ['; the model shows a rise of about', '; here it rises about'],

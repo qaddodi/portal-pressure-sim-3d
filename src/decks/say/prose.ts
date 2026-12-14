@@ -60,8 +60,14 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   [', as this monitor reads it', ''],
   ['She sits in the red cell.', 'She falls in the cell that calls for long-term anticoagulation.'],
   [' The anticoagulant is left off here, so the change is due to the shunt alone.', ''],
-  ['The thrombus resolves here; in patients it does not always.', 'The thrombus does not always resolve.'],
-  ['The thrombus resolves here on anticoagulation; in patients the vein recanalizes in only some.', 'On anticoagulation the vein recanalizes in only some patients.'],
+  [
+    'Here the thrombus recanalizes steadily on anticoagulation, and at six months part of the lumen is still occluded; in patients recanalization is complete in only about half.',
+    'On anticoagulation the vein recanalizes, and the recanalization is complete in only about half of patients.',
+  ],
+  [
+    'Here the thrombus recanalizes steadily on anticoagulation, and at six months part of the lumen is still occluded; in patients the vein recanalizes in only some.',
+    'On anticoagulation the vein recanalizes in only some patients.',
+  ],
   ['Here the HVPG falls at the pace of the LSM, faster than in patients:', 'In this patient the HVPG falls at the pace of the LSM, faster than is usual:'],
   // The lobule: how the figure's cells are laid out is the figure's business
   [' Under Voronoi the figure lets the cells round the lobule in focus vary, and gives that one a cell of its own so that it meets its neighbours with no gap.', ''],

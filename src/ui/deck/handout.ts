@@ -35,7 +35,8 @@ import { trialsTableHTML, trialsCSS } from './notes-trials.ts';
 import { summaryTableHTML, summaryTableCSS } from './notes-table.ts';
 import { panelReadings } from './figures/panel-readings.ts';
 import { takeStepMonitors } from './figures/proc-steps.ts';
-import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter, panelsOf, readArtery, readPanel, svgAspect, type ArteryShown } from './figures/group.ts';
+import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter, panelsOf, readArtery, readOther, readPanel, svgAspect,
+  withOther, type ArteryShown, type OtherCase } from './figures/group.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { GAP, MARGINS, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
 import { BODY_LINE_PT, CHART_SHARE, DC_BOX_PT, DC_PT, PLATE_GAP_MM } from './notes-wrap.ts';
@@ -803,8 +804,8 @@ function uniquePanel(svg: string, i: number): string {
   return ids.reduce((s, id) => s.split(`"${id}"`).join(`"${id}-p${i}"`).split(`#${id})`).join(`#${id}-p${i})`).split(`"#${id}"`).join(`"#${id}-p${i}"`), svg);
 }
 /** The panels' captions with their readings: each panel's words, then the reading its button stands on (panel-readings.ts), where every panel has one. */
-const withReadings = (labels: readonly string[], says?: ReadonlyMap<string, string> | null): string[] =>
-  says && labels.every((l) => says.has(l)) ? labels.map((l) => `${l} · ${says.get(l)}`) : [...labels];
+const withReadings = (labels: readonly string[], says?: ReadonlyMap<string, string> | null, others: readonly (OtherCase | null)[] = []): string[] =>
+  (says && labels.every((l) => says.has(l)) ? labels.map((l) => `${l} · ${says.get(l)}`) : [...labels]).map((l, i) => withOther(l, others[i] ?? null));
 
 /** A figure group as a textbook figure panel (owner, 14 Dec 2026: timelines, sliders and buttons print every figure): panels a, b, c on one stage box and one scale, each under its letter
  *  in the corner, then one caption: "Fig. N", the legend the single figure has (what is drawn and how, figures/legend.ts), what each panel shows, and the lens key (each lens once, with
@@ -817,7 +818,7 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   // (a step whose monitor is the one before's has none of its own: its slot stays, so the panels of a row stand level)
   const ma = mons ? Math.min(...mons.filter(Boolean).map((m) => svgAspect(m) || 0)) : 0;
   const a = mons && ma > 0 ? 1 / (1 / fa + 0.03 + 1 / ma) : fa, g = gridOf(n, a);
-  const lenses = lensesOf(tags.slice(0, n).map((t) => t.lens ?? blockLens)), legend = panelLegend(withReadings(tags.slice(0, n).map((t) => t.label), says));
+  const lenses = lensesOf(tags.slice(0, n).map((t) => t.lens ?? blockLens)), legend = panelLegend(withReadings(tags.slice(0, n).map((t) => t.label), says, panels.slice(0, n).map(readOther)));
   // (the artery a panel of the lens shows: the lens's key names it once for all its panels)
   const arteryOf = (lens: string): ArteryShown | null => {
     const shown = panels.slice(0, n).map((p, i) => ((tags[i]!.lens ?? blockLens) === lens ? readArtery(p) : null)).filter((x): x is ArteryShown => !!x);

@@ -1019,14 +1019,6 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥30%(?![\\w/])"],
   },
-  "lsmfall.gt-30-pct": {
-    text: ">30%", value: 30, unit: "%",
-    means: "Read in the talks as: “lies before the sinusoids. The second patient has no CSPH, and his LSM falls by >30%. The BMI, the drugs and the alcohol are not in th”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])>30%(?![\\w/])"],
-  },
   "map.ge-65-mmhg": {
     text: "≥65 mmHg", value: 65, unit: "mmHg",
     means: "Read in the talks as: “n. Both values can still be within their normal ranges (4 to 8 L/min, and a MAP ≥65 mmHg): what counts is the change from baseline, not a”.",
