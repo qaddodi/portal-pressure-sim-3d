@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
-import { handoutHTML, lineText, splitSources, blocksOf, minuteAt, CSS, eqHTML, sheetFit } from '../src/ui/deck/handout.ts';
+import { handoutHTML, lineText, splitSources, blocksOf, minuteAt, CSS, eqHTML, sheetFit, screenWidth } from '../src/ui/deck/handout.ts';
 import { sheetBox } from '../src/ui/deck/notes-pages.ts';
 import { sameQuestion } from '../src/ui/deck/same-question.ts';
 import type { EqPart } from '../src/decks/schema.ts';
@@ -130,4 +130,15 @@ test('every equation of every talk prints each subscript the card sets under its
   assert.ok(n >= 13, `the subscripts the talks carry today are all checked (${n})`);   // (16 until the gradients talk's equations folded into HVPG, 2 Dec)
   assert.equal(eqHTML([{ tag: 'mi', text: 'P', sub: 'portal vein' }, { tag: 'mo', text: '−' }, { tag: 'mi', text: 'P', sub: 'IVC' }]), 'P<sub>portal vein</sub> − P<sub>IVC</sub>');
   assert.equal(eqHTML([{ tag: 'mfrac', text: 'P ⋅ r / w', num: [{ tag: 'mi', text: 'P' }], den: [{ tag: 'mi', text: 'w' }] }]), 'P ⋅ r / w', 'a fraction with no subscript keeps its own reading');
+});
+
+test('a phone fits the sheet to its screen as held, whatever wide width the page reports (his iPhone, Sites 3, 14 Dec: the sheet shown at full size, cut at the right)', () => {
+  // (iOS reported the 1280 px frame the figures were drawn in as the layout width and the window's)
+  assert.equal(screenWidth(1280, 1280, 440), 440);
+  assert.equal(screenWidth(1280, 0, 956), 956);
+  // (a desktop reports no screen as held: its layout width, which leaves out the scroll bar)
+  assert.equal(screenWidth(1265, 1280, 0), 1265);
+  assert.equal(screenWidth(0, 390, 0), 390);
+  const box = sheetBox('letter', true), px = (box.w * 96) / 25.4;
+  assert.ok(px * sheetFit(screenWidth(1280, 1280, 440), box) < 440, 'the whole sheet within a 440 px screen');
 });

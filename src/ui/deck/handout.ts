@@ -363,6 +363,8 @@ ${READOUT_CSS}
   body.sheets main { max-width: none; }
   /* (on the element that holds --sheet-fit, sheetFit: set on #full, a rule on body read it unset and never scaled, so a phone showed the page cut off at its right edge, 1 Dec) */
   .sheets .full.paged { zoom: var(--sheet-fit, 1); }
+  /* (the sheets lie on a quiet ground, so the room between two reads as the gap between two pages, never as a blank band in a page: 14 Dec, his iPhone, Sites 3) */
+  body.sheets { background: color-mix(in oklab, var(--rule) 50%, var(--paper)); }
   .full.paged .sheet { margin: 0 auto 24px; box-shadow: 0 0 0 1px var(--rule); }
 }`;
 
@@ -457,6 +459,8 @@ type At = (id: string) => Fp | null;
 
 /** The scale a screen shows a sheet at (`--sheet-fit` on #full, whose zoom reads it): the whole sheet, at 96 px an inch, within the screen's width less the page's side padding
  *  and a little room; never above 1. Paper ignores it (@media screen). */
+/** The width a sheet is fitted to: the narrowest the page reports of its layout width, its window and (a phone or tablet, `held` > 0) its screen as it is held; 0 is not reported. */
+export const screenWidth = (own: number, inner: number, held: number): number => Math.min(...[own, inner, held].filter((x) => x > 0), Infinity);
 export const sheetFit = (screenW: number, box: Box): number => Math.min(1, (screenW - 2 * SIDE - FIT_ROOM) / ((box.w * 96) / 25.4));
 
 /** The readings a line prints at its own slide (`{hvpg}`, `{pv:0}`; not `{hvpg@other}`, another slide's). */
@@ -881,9 +885,12 @@ function layOutSheets(w: Window): Promise<void> {
     // (a page at 96 px an inch with room around it; a phone shows it scaled down to fit, never wider than its screen. The width is the page's own layout width, never innerWidth alone: the
     // notes page held the 1280 px frame the figures were drawn in, and an iPhone can still report that wide view, or a pinch, as innerWidth after the notes are written over it, so the sheet
     // was shown at full size and cut off at the right, 13 Dec. The layout width also leaves out a desktop window's scroll bar.)
+    // (and on a phone or tablet never wider than its screen in the way it is held: iOS went on reporting the wide frame's width after the notes were written, and the sheet was shown at full
+    // size, cut at the right edge, 14 Dec, his iPhone, Sites 3)
     const fit = (): void => {
-      const own = readMetric(doc.documentElement, 'clientWidth');
-      full.style.setProperty('--sheet-fit', String(sheetFit(own || w.innerWidth, box)));
+      const own = readMetric(doc.documentElement, 'clientWidth'), scr = w.screen, wide = w.matchMedia?.('(orientation: landscape)').matches ?? false;
+      const held = dialog && scr ? (wide ? Math.max(scr.width, scr.height) : Math.min(scr.width, scr.height)) : 0;
+      full.style.setProperty('--sheet-fit', String(sheetFit(screenWidth(own, w.innerWidth, held), box)));
     };
     fit();
     w.addEventListener('resize', fit);

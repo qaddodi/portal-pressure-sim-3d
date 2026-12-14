@@ -365,6 +365,8 @@ export const RELAX = { spleenBase: 45, spleenExtra: 165, toneBase: 30, toneExtra
 // interstitium (kidney.js kidneyDay), and the kidney decides how much the body keeps.
 /** The most a day's sub-step of the belly may move, mL (slowStep: a numerical device, not a ceiling on the fill). */
 export const ASC_SUB_ML = 250;
+/** A dry belly whose lymph made is within this share of what the lymphatics carry is stepped in quarter days like a filling one (slowStep): the overflow can begin inside the day. */
+const ASC_NEAR_CAP = 0.75;
 // (Refit with the lymph layer, 6 Dec 2026: bulk 0.6 to 0.3 and kIap 0.16 to 0.24, fitted with the lymph constants under Shear 1970's ceiling; spikes/ascites.)
 export const PERIT = { bulk: 0.3, bulkL: 1 / 2000, kIap: 0.24, ceil: 930 / 1440 };
 // Protein in lymph and ascites (Kedem–Katchalsky sieving per bed, then a peritoneal mass balance).
@@ -2194,7 +2196,7 @@ export class Engine {
     // Large net fluxes need smaller steps, and established ascites needs a
     // two-hour ceiling even when the instantaneous net is close to zero.
     // A larger step can alternate between draining and filling the circulation.
-    const maxStep = s.ascites >= 500 ? 1 / 12 : (s.ascites > 0 || st.net > 0 || p.diuretics) ? 1 / 4 : 1;
+    const maxStep = s.ascites >= 500 ? 1 / 12 : (s.ascites > 0 || st.net > 0 || p.diuretics || st.made > ASC_NEAR_CAP * s.lymphCap) ? 1 / 4 : 1;
     const fluidSteps = Math.ceil(days / maxStep);
     const nSub = Math.min(48, Math.max(fluidSteps, Math.ceil(Math.abs(st.net) * 1440 * days / ASC_SUB_ML)));
     for (let j = 0; j < nSub; j++) {
