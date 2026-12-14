@@ -12,7 +12,8 @@ import { bakedById } from '../charts/baked/store.ts';
 import { fact, type Fact } from '../../clinical/facts.ts';
 import { GAPS } from './notes-type.ts';
 import { hvpgBesideStent, PSG } from '../cuts.ts';
-import { paperWhole, paperWholeKey } from '../text/tokens.ts';
+import { paperWholeKey } from '../text/tokens.ts';
+import { fmt } from '../charts/fmt.ts';
 
 const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
@@ -55,10 +56,12 @@ function normalRow(cols: readonly { k: string }[], asc: boolean): string {
 
 const ARROW: Readonly<Record<string, string>> = { 2: '↑↑', 1: '↑', 0: '•', '-1': '↓', '-2': '↓↓' };
 
+const refText = (c: Cell): string => (paperWholeKey(c.k) && c.k !== 'map' && typeof c.v === 'number' && Number.isFinite(c.v) && /\d/.test(c.text) ? fmt(c.v, 0) : c.text);
 function cellHTML(c: Cell): string {
   switch (c.kind) {
-    // (a pressure or a gradient prints whole on paper, as in the words: tokens.ts paperWholeKey, "Round gradients whole too", 14 Dec)
-    case 'ref': return `<td class="tr"${c.rate ? ` data-rate="${c.rate}"` : ''}><span class="n">${esc(paperWholeKey(c.k) ? paperWhole(c.text) : c.text)}</span></td>`;
+    // (a pressure or a gradient prints whole on paper, as in the words: tokens.ts paperWholeKey, "Round gradients whole too", 14 Dec; rounded once, from the model's own number, never
+    // from the tenth the card prints: 9.46 went 9.5 then 10 beside a figure's 9, design lead, 14 Dec)
+    case 'ref': return `<td class="tr"${c.rate ? ` data-rate="${c.rate}"` : ''}><span class="n">${esc(refText(c))}</span></td>`;
     case 'blank': return '<td class="tr tz">○</td>';
     case 'removed': return '<td class="tr tw">Removed</td>';
     case 'floor': return `<td class="tr tw">${esc(c.text)}</td>`;
