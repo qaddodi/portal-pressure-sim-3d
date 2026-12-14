@@ -13,7 +13,7 @@ import { sceneApi } from '../../../scene/api.ts';
 import { figureShot } from '../../../scene/figure-shot.ts';
 import { talkOn } from '../../../state/deck.ts';
 import { leaveTalk } from '../../shell/talk.ts';
-import type { Deck } from '../../../decks/schema.ts';
+import { caseOf, type Deck } from '../../../decks/schema.ts';
 import type { LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
 import type { WalkHooks } from './run.ts';
@@ -32,6 +32,17 @@ export class SnapUnavailable extends Error { constructor(why: string) { super(wh
 
 /** Laps of the walk, real ms (the notes page's console line, and the test). */
 export interface SnapLaps { warm: number; prepare: number; figures: number[] }
+
+/** The picture a figure of `slide` is taken at: its end (`endOf`), or one of the slide's camera views, the end's picture moved to the beat that view is on (a card in front of the slide, its case or its
+ *  question, is a beat of its own). `target` makes the output id of a beat. Pure. */
+export function itemFor<T extends { slideId: string; stop: number; beat: number; step: number | null; stepsOf: number; id: string }>(
+  items: readonly T[], a: Pick<FigureAsk, 'slide' | 'at'>, front: number, target: (stop: number, beat: number) => string,
+): T | null {
+  const end = endOf(items, a.slide);
+  if (!end || a.at.k !== 'view') return end;
+  const beat = front + a.at.n;
+  return { ...end, beat, step: null, stepsOf: 0, id: target(end.stop, beat) };
+}
 
 /** The stop and beat a figure is taken at: the last picture the capture would take of the slide's stop (its last beat, or the end of its procedure's last step). Pure. */
 export function endOf<T extends { slideId: string; stop: number }>(items: readonly T[], slide: string): T | null {
@@ -95,7 +106,8 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
     for (let i = 0; i < asks.length && !on.stopped(); i++) {
       const a = asks[i]!, f0 = clock.nowReal();
       on.at(i);
-      const it = endOf(items, a.slide);
+      const slide = deck.slides.find((x) => x.id === a.slide);
+      const it = itemFor(items, a, slide && caseOf(slide) ? 1 : 0, (stop, beat) => plan.targetId(deck.id, stop, beat));
       const title = deck.slides.find((x) => x.id === a.slide)?.title ?? a.slide;
       let svg: string | null = null;
       if (it) {

@@ -203,3 +203,13 @@ test('the figure frame is told apart by its name, and its storage writes are dro
   s.setItem('kept', 'overwritten'); s.removeItem('kept'); s.clear();
   assert.equal(s.getItem('kept'), 'yes');
 });
+
+test('the snapshot walk takes a slide\'s other camera view at its own beat, a card in front counted; the end at the slide\'s last picture', async () => {
+  const { itemFor } = await import('../src/ui/deck/figures/snap-walk.ts');
+  const items = [{ slideId: 's', stop: 4, beat: 3, step: null, stepsOf: 0, id: 'end' }, { slideId: 'z', stop: 5, beat: 0, step: null, stepsOf: 0, id: 'z' }];
+  const target = (stop: number, beat: number): string => `s${stop}b${beat}`;
+  assert.equal(itemFor(items, { slide: 's', at: { k: 'end' } }, 0, target)!.id, 'end');
+  assert.deepEqual(itemFor(items, { slide: 's', at: { k: 'view', n: 1 } }, 0, target), { slideId: 's', stop: 4, beat: 1, step: null, stepsOf: 0, id: 's4b1' });
+  assert.equal(itemFor(items, { slide: 's', at: { k: 'view', n: 1 } }, 1, target)!.beat, 2, 'a case card in front is a beat of its own');
+  assert.equal(itemFor(items, { slide: 'nope', at: { k: 'end' } }, 0, target), null);
+});
