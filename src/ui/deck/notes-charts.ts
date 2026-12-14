@@ -164,8 +164,9 @@ async function mapsOf(deck: Deck): Promise<void> {
 
 /** Every slide's pictures, by slide id, once the talk's baked numbers are in (the card's first numbers; a talk with none prints its words alone). */
 const lacking = new Map<string, number>();
-/** How many of the talk's charts were left off the notes for want of numbers, when the talk's baked chart file is not there (the engine moved on and its bake has not landed): the notes are then not made
- *  (openHandout, as for readings that did not come), never made with a chart gone and the words that point at it left standing ("The graph follows…"). 0 for a talk whose file is in. */
+/** How many of the talk's charts were left off the notes for want of numbers, when the talk's baked chart file is not there (the engine moved on and its bake has not landed).
+ *  The notes are then not made (openHandout, as for readings that did not come), never made with a chart gone and the words that point at it left standing ("The graph follows…").
+ *  0 for a talk whose file is in. */
 export const chartsLacking = (id: string): number => lacking.get(id) ?? 0;
 export async function deckCharts(deck: Deck): Promise<Map<string, string[]>> {
   await Promise.all([loadBakedDeckWhole(deck.id), loadNotesDeckWhole(deck.id)]).catch(() => undefined);
