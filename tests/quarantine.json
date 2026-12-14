@@ -17,5 +17,17 @@
   "why": "tests/labels-frame-share.test.ts declares MAX_FRAMES = 20000 inline since that thread made the test deterministic (35351f9d9); the ceiling belongs in tests/budgets.json. Red at the integration branch tip on 13 Dec, not touched by the notes push.",
   "since": "2026-12-13",
   "expires": "2026-12-20"
+ },
+ "tests/part-state-trail.test.ts": {
+  "owner": "Rewrite notes prose as a textbook (thread), handed to Fix red app tests (thread)",
+  "why": "Asserts 'the walk found the time-lapse charts' and finds none: the hvpg talk has no baked states under node (bakedById('hvpg') is null). Red at the integration branch tip on 14 Dec with the notes change reverted (checked), not traced.",
+  "since": "2026-12-14",
+  "expires": "2026-12-21"
+ },
+ "tests/lapse-starts-everywhere.test.ts": {
+  "owner": "Rewrite notes prose as a textbook (thread), handed to Fix red app tests (thread)",
+  "why": "Times out at its 150 s budget in the gate (a deck walk of every talk, 150 s alone). Red at the integration branch tip on 14 Dec, not touched by the notes prose change.",
+  "since": "2026-12-14",
+  "expires": "2026-12-21"
  }
 }

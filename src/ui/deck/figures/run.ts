@@ -3,19 +3,23 @@
 // Nothing is stored in the repo, so a figure can never be older than the talk it prints.
 //
 // The flow is two taps (recs.md section 5): a tab may only open from a tap, and the figures are drawn while the app's own tab is in front (a tab behind gets no frames). Print notes covers
-// the app with a quiet sheet that shows each figure as it is drawn and how far it has got; when the last is in and the app is put back as it was, "Open the notes" opens them. A figure that
+// the app with a quiet sheet with a progress bar (14 Dec 2026, Mohammad: "I keep seeing the figures being drawn it's so weird ... I see loading bar"): the figures are never shown as they are
+// drawn, only how far the notes have got; when the last is in and the app is put back as it was, "Open the notes" opens them. A figure that
 // could not be drawn prints none, never a wrong one; a walk that failed prints the notes as they were, without figures. The figures a talk drew are kept until the page is reloaded (a new
 // build reloads it): the next Print notes of that talk opens at once, in one tap.
 import { clock } from '../../../clock/frame.ts';
 import type { Deck } from '../../../decks/schema.ts';
 import { fadeAttrs, fadeAway, type FadeAxis } from '../../fade-dom.ts';
 import { D_SMALL, EASE_ARRIVE } from '../../motion.ts';
-import { figureAsks, BOX, type FigureAsk } from './blocks.ts';
+import { figureAsks, type FigureAsk } from './blocks.ts';
+
+/** The progress bar's width, CSS px (the sheet's column). */
+const BAR_W = 300;
 
 /** The words of the sheet (plain, a person's; HUMANIZED-DESIGN.md). */
 export const FIG_WORDS = {
   eyebrow: 'Lecture notes',
-  title: 'Drawing the figures',
+  title: 'Preparing the notes',
   ready: 'Ready to print',
   opening: 'Opening the talk…',
   progress: (n: number, of: number) => `Figure ${n} of ${of}`,
@@ -55,25 +59,28 @@ export interface Run {
   close(): void;
 }
 
+/** The bar's share for the talk's opening, and where it stands once the figures are in and the notes are being laid out. */
+const OPENING_SHARE = 0.12, LAID_SHARE = 0.94;
+/** The bar's share once `n` of `of` figures are done: the opening, then the figures evenly, up to where the laying out begins. Pure. */
+export const shareAt = (n: number, of: number): number => (of > 0 ? OPENING_SHARE + ((LAID_SHARE - OPENING_SHARE) * Math.min(n, of)) / of : LAID_SHARE);
+
 const STYLE_ID = 'nf-style';
 const CSS = `
 .nf-sheet { position: fixed; inset: 0; z-index: 2147482000; display: flex; align-items: center; justify-content: center; padding: 24px 16px; box-sizing: border-box;
   background: var(--bg); color: var(--text); font-family: var(--font-ui); touch-action: none; overscroll-behavior: none; animation: nf-in var(--d-small) var(--ease-arrive) both; }
-.nf-col { display: flex; flex-direction: column; align-items: center; gap: 12px; width: ${BOX.tall.w}px; max-width: 100%; text-align: center; }
+.nf-col { display: flex; flex-direction: column; align-items: center; gap: 12px; width: ${BAR_W}px; max-width: 100%; text-align: center; }
 .nf-eyebrow { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .nf-title { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.25; }
 .nf-say { margin: 0; min-height: 2.9em; font-size: 15px; line-height: 1.45; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.nf-stage { width: ${BOX.tall.w}px; max-width: 100%; }
-.nf-room { display: grid; place-items: center; height: ${BOX.tall.h}px; }
-.nf-room > * { grid-area: 1 / 1; }
-.nf-pic { width: 100%; max-height: 100%; overflow: hidden; border-radius: var(--r-card); animation: nf-in var(--d-small) var(--ease-arrive) both; }
-.nf-pic svg { display: block; width: 100%; height: auto; max-height: ${BOX.tall.h}px; }
+.nf-stage { width: ${BAR_W}px; max-width: 100%; padding: 6px 0 10px; }
+.nf-track { height: 4px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--text) 12%, transparent); }
+.nf-fill { height: 100%; border-radius: 2px; background: var(--text); transform-origin: 0 50%; transform: scaleX(0); transition: transform var(--d-small) var(--ease-arrive); }
 .nf-acts { display: flex; justify-content: center; } .nf-btn + .nf-btn { margin-inline-start: 10px; }
 .nf-btn { min-height: 44px; padding: 0 20px; border-radius: var(--r-control); border: 0; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
   background: var(--text); color: var(--bg); }
 .nf-btn.nf-quiet { background: transparent; color: var(--text-2); }
 @keyframes nf-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .nf-sheet, .nf-pic { animation: none; } }`;
+@media (prefers-reduced-motion: reduce) { .nf-sheet { animation: none; } .nf-fill { transition: none; } }`;
 
 /** The one fade's attributes on a plain element (fade.tsx fadeAttrs): shown, or easing away and inert at once. */
 function fade(e: HTMLElement, on: boolean, axis: FadeAxis): void {
@@ -103,10 +110,11 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
   app?.setAttribute('inert', '');
   const title = el(doc, 'h2', 'nf-title', FIG_WORDS.title); title.id = 'nf-title';
   const say = el(doc, 'p', 'nf-say', FIG_WORDS.opening); say.setAttribute('aria-live', 'polite');
-  // (the figure's room: each figure comes in over the last as it is drawn; it gives its height back, easing, only when a talk has no figure to draw; fade.tsx)
-  const stage = el(doc, 'div', 'nf-stage'), room = el(doc, 'div', 'nf-room fade-in');
+  // (the progress bar: how far the notes have got, never the figures themselves; it eases along by its transform, and gives its height back, easing, only when a talk has no figure; fade.tsx)
+  const stage = el(doc, 'div', 'nf-stage'), track = el(doc, 'div', 'nf-track'), fill = el(doc, 'div', 'nf-fill');
+  fill.setAttribute('role', 'progressbar'); fill.setAttribute('aria-labelledby', 'nf-title'); fill.setAttribute('aria-valuemin', '0'); fill.setAttribute('aria-valuemax', '100');
   fade(stage, true, 'y');
-  stage.append(room);
+  track.append(fill); stage.append(track);
   const acts = el(doc, 'div', 'nf-acts'), cancel = el(doc, 'button', 'nf-btn nf-quiet'), go = el(doc, 'button', 'nf-btn');
   // (Open the notes comes in once the figures are drawn, its room easing open as Cancel's gives way; fade.tsx)
   cancel.append(el(doc, 'span', 'fade-in', env.auto ? FIG_WORDS.skip : FIG_WORDS.cancel)); fade(cancel, true, 'x');
@@ -118,27 +126,29 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
   doc.body.append(sheet);
 
   const figures = new Map<string, string>();
-  let asks: FigureAsk[] = [], drawn = 0, stopped = false, closed = false, last: HTMLElement | null = null;
+  let asks: FigureAsk[] = [], drawn = 0, stopped = false, closed = false;
   const after = (fn: () => void, ms: number): unknown => clock.afterReal(fn, ms, 'notes-figures');
-  /** a figure just drawn comes in over the one before, which eases away (fade.tsx fadeAway) */
-  const show = (svg: string): void => {
-    const pic = el(doc, 'div', 'nf-pic'); pic.innerHTML = svg; room.append(pic);
-    if (last) fadeAway(last, D_SMALL, EASE_ARRIVE, after);
-    last = pic;
+  /** the bar at `p` (0..1): its transform only, eased by the sheet's own transition */
+  const bar = (p: number): void => {
+    const v = Math.max(0, Math.min(1, p));
+    fill.style.transform = `scaleX(${v.toFixed(3)})`; fill.setAttribute('aria-valuenow', String(Math.round(v * 100)));
   };
+  bar(OPENING_SHARE / 2);
   const finish = (words: string): void => {
     if (closed) return;
     if (env.auto) {
       // (the notes page: what was drawn goes straight into the notes, laid out in this page; the sheet stands until they replace it)
       say.textContent = stopped ? FIG_WORDS.skip : words;
       title.textContent = FIG_WORDS.laying;
+      bar(LAID_SHARE);
       fade(cancel, false, 'x');
       closed = true;
+      if (dk && !stopped && asks.length && figures.size === asks.length) env.keep?.(dk.id, figures);
       open(stopped ? new Map() : figures);
       return;
     }
     if (stopped) { close(); return; }
-    if (!last) fade(stage, false, 'y');
+    if (!drawn) fade(stage, false, 'y'); else bar(1);
     say.textContent = words;
     title.textContent = FIG_WORDS.ready;
     fade(cancel, false, 'x'); fade(go, true, 'x');
@@ -158,8 +168,8 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
   go.addEventListener('click', () => { open(figures); close(); });
 
   const hooks: WalkHooks = {
-    at: (i) => { say.textContent = FIG_WORDS.progress(i + 1, asks.length); },
-    took: (i, svg) => { if (svg == null) return; figures.set(asks[i]!.block, svg); drawn++; show(svg); },
+    at: (i) => { say.textContent = FIG_WORDS.progress(i + 1, asks.length); bar(shareAt(i, asks.length)); },
+    took: (i, svg) => { bar(shareAt(i + 1, asks.length)); if (svg == null) return; figures.set(asks[i]!.block, svg); drawn++; },
     stopped: () => stopped,
   };
   void deck.then((got) => {
