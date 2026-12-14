@@ -68,6 +68,37 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   ['The values are compared with the healthy liver of the first section;', 'The values are compared with the healthy liver above;'],
   ["The table's Q is the flow in the portal vein trunk", 'Q is the flow in the portal vein trunk'],
   ["so it is lower than the summary's Liver R, the liver's own resistance", "so it is lower than the liver's own resistance"],
+  // Batch 2: pointers at the picture and reading directions, said as a textbook says them
+  ['so his blood pressure and heart rate are shown instead.', 'so the blood pressure and heart rate, not the hemoglobin, show the early loss.'],
+  [', so the varix is not shown here.', ': its early effect is on the portal pressure, not on the varix.'],
+  ['Read beside PREDESCI, it is why the line is CSPH:', 'Together with PREDESCI, it explains why the line is CSPH:'],
+  ['The four patients have a similar portal vein pressure.', 'These patients have a similar portal vein pressure.'],
+  ['Read down the rows as the blood flows:', 'The rows follow the path of the blood:'],
+  [
+    'Read from top to bottom, the resistance moves along the lobule from the portal tract to the central vein.',
+    'The rows follow the lobule: the resistance moves from the portal tract to the central vein.',
+  ],
+  ['Read from top to bottom. ', ''],
+  ['Here fibrosis regresses evenly over the year; in patients the course is less regular.', 'Fibrosis regresses evenly over the year; in practice the course is less regular.'],
+  ['Here fibrosis regresses evenly over the year', 'In this patient fibrosis regresses evenly over the year'],
+  ['Here the liver makes ', 'At this point the liver makes '],
+  ['Here a healthy liver makes', 'A healthy liver makes'],
+  [' The endoscope here stays in the esophagus, so the fundus is shown from outside.', ''],
+  [' The endoscope here stays in the esophagus, so the fundal varix is given only as a number.', ''],
+  ['it is shown only here,', 'it is reported only here,'],
+  [', shown here,', ','],
+  ['Sinusoidal obstruction syndrome is shown with a protein-rich ascites', 'Sinusoidal obstruction syndrome gives a protein-rich ascites'],
+  ['Only the vasodilation of infection is shown, as a lower arterial tone, and', 'Infection acts through vasodilation, a lower arterial tone, and'],
+  [' on the figure is the PPG plus', ' is the PPG plus'],
+  ['No vessel stands out on the figure because', 'No one vessel stands out because'],
+  ['On the figure the hepatic artery and the sinusoids narrow when the buffer is off.', 'When the buffer is off, the hepatic artery and the sinusoids narrow.'],
+  // The early TIPS trial: the sentence said "under that reference" with nothing before it; the same statement is worded in full in the TIPS talk
+  [
+    'AASLD 2024 needs no beta-blocker after a TIPS under that reference (stated for gastric varices); '
+      + 'the lost portal perfusion of the sinusoids is the reason the stent is kept for high-risk patients.',
+    'AASLD 2024 does not require a nonselective beta-blocker after a TIPS once the portosystemic gradient is below the variceal reference (stated for gastric varices). '
+      + 'The stent is kept for high-risk patients because it takes portal perfusion away from the sinusoids.',
+  ],
 ];
 
 /** The captions that say where the engine parts from patients ("Model limit: ..."): a slide carries one as a line of its caveat (decks/overlay/limits.ts). The notes state the medicine, so the
