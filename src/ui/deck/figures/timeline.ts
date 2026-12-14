@@ -27,8 +27,8 @@ export function spanWords(days: number): string {
 export function restWords(s: Slide, rest: Rest): string {
   const l = s.lapse;
   if (!l) return '';
-  // (the start says the state the days begin from in the slide's own words, never "Day 0:" in front of it: a state that names its own time ("Two years on", "Fasting") contradicted it, and a talk timed
-  // in minutes has no day 0; with no state named, it is the start of the days)
+  // (the start says the state the days begin from in the slide's own words, never "Day 0:" in front of it: a state that names its own time ("Two years on", "Fasting")
+  // contradicted it, and a talk timed in minutes has no day 0; with no state named, it is the start of the days)
   return rest === 'start' ? l.from ?? 'Day 0' : l.to ?? `${spanWords(l.days)} later`;
 }
 

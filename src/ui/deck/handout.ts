@@ -155,7 +155,8 @@ const paper = (S: string): string => `
   ${S} .cover .meta { grid-column: 3; padding-left: 4mm; text-align: right; }
   ${S} .cover h1 { grid-area: 2 / 1 / 3 / -1; margin: 7.4mm 0 0 -.02em; font-size: 58pt; line-height: 1.04; letter-spacing: -.037em; }
   ${S} .cover.long h1 { font-size: 44pt; letter-spacing: -.032em; } ${S} .cover.longer h1 { font-size: 36pt; letter-spacing: -.028em; }
-  ${S} .sum { grid-area: 3 / 1 / 4 / -1; margin-top: ${GAPS.line}; max-width: 150mm; text-wrap: balance; -webkit-hyphens: manual; hyphens: manual; font-family: ${BODY.stack}; font-variation-settings: 'opsz' 12; font-size: ${TYPE.lede}; line-height: 17.4pt;
+  ${S} .sum { grid-area: 3 / 1 / 4 / -1; margin-top: ${GAPS.line}; max-width: 150mm; text-wrap: balance; -webkit-hyphens: manual; hyphens: manual;
+    font-family: ${BODY.stack}; font-variation-settings: 'opsz' 12; font-size: ${TYPE.lede}; line-height: 17.4pt;
     color: var(--ink-2); }
   ${S} .cover .rail { grid-area: 4 / 1 / 5 / -1; margin-top: 5mm; }
   ${S} .plan { display: block; } ${S} .cover .plan { grid-area: 5 / 1 / 6 / -1; margin-top: 6mm; }
@@ -833,12 +834,16 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   // (a slider's panels say which quantity they step, from the first value to the last: "None ¼ ½ ¾ Occlusive" alone never named it, B3, 14 Dec 2026)
   const sets = panels.slice(0, n).map(settingOf), stepped = sets.every((x) => x && x.name === sets[0]?.name) && n > 1 ? sets : null;
   const steps = stepped ? ` The panels step the ${midSentence(stepped[0]!.name)} from ${midSentence(stepped[0]!.value)} to ${midSentence(stepped.at(-1)!.value)}.` : '';
-  const what = lg ? `<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${esc(under)}${esc(steps)}</span>` : steps ? `<span class="fk-name">${esc(steps.trim())}</span>` : '';
+  const words = lg ? `<b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${esc(under)}${esc(steps)}` : esc(steps.trim());
+  const what = lg || steps ? `<span class="fk-name">${words}</span>` : '';
   // (the legend of the panels on a line of its own, like a key row: the caption's first line is nowrap, its words share the line with the number only)
   // (panels whose names are the names of their lens keys ("Oxygen", "Pressure") are said once, by the keys, which carry their letters)
   const lensName = (t: { label?: string }) => (t.label ?? '').toLowerCase();
   // (a panel named by its lens, whole or in part ("Origin" for the key "Blood origin"), is said by that lens's key, which carries its letter: the letter is keyed once, B6)
-  const named = (t: { label?: string }) => !t.label || lenses.some((l) => { const k = (keyOf(l.lens)?.name ?? '').toLowerCase(), w = lensName(t); return k === w || (lenses.length > 1 && !!w && (k.includes(w) || w.includes(k))); });
+  const named = (t: { label?: string }) => !t.label || lenses.some((l) => {
+    const k = (keyOf(l.lens)?.name ?? '').toLowerCase(), w = lensName(t);
+    return k === w || (lenses.length > 1 && !!w && (k.includes(w) || w.includes(k)));
+  });
   const saysLens = lenses.length > 1 && tags.slice(0, n).every(named);
   const entry = (l: string) => `<span><b>${esc(l.slice(0, 1))}</b>${esc(l.slice(1))}</span>`;
   // (panels none of which has words to say would print bare letters, "a b": the letters on the pictures stand alone)

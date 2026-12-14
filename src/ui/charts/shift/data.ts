@@ -30,6 +30,7 @@ export function shiftData(slides: readonly ShiftSlide[], states: (j: number) => 
 /** The state's name by its largest move off the one before: the reading and the way it went ("SVR down"), or "No change" when none moved. */
 export function changeName(from: Readings | null | undefined, to: Readings | null | undefined): string {
   if (!from || !to) return 'Next state';
-  const move = SHIFT_KEYS.map((k) => ({ k, d: (to[k]! - from[k]!) / Math.max(Math.abs(from[k]!), 1e-6) })).filter((m) => Number.isFinite(m.d) && Math.abs(m.d) > MOVED).sort((a, b) => Math.abs(b.d) - Math.abs(a.d))[0];
+  const moves = SHIFT_KEYS.map((k) => ({ k, d: (to[k]! - from[k]!) / Math.max(Math.abs(from[k]!), 1e-6) }));
+  const move = moves.filter((m) => Number.isFinite(m.d) && Math.abs(m.d) > MOVED).sort((a, b) => Math.abs(b.d) - Math.abs(a.d))[0];
   return move ? `${SHIFT_LINE[move.k]![0]} ${move.d > 0 ? 'up' : 'down'}` : 'No change';
 }
