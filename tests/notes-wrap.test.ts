@@ -619,9 +619,9 @@ test('over every talk, a block whose figure was drawn prints it where the plate 
   let blocks = 0;
   const ids = [...new Set([...builtinDecks().map((x) => x.id), ...lazyDecks().map((x) => x.id)])];
   for (const id of ids) {
-    const d = (await loadBuiltin(id))!, all = figureAsks(d);
-    // (a block's first figure: the others of its group print through the group's own layout)
-    const asks = all.filter((a) => a.block === a.of);
+    // (a block of several figures prints them as one lettered group: tests/notes-figure-group.test.ts; here the blocks of one figure)
+    const d = (await loadBuiltin(id))!, whole = figureAsks(d), all = whole.filter((a) => whole.filter((b) => b.of === a.of).length === 1);
+    const asks = all;
     if (!asks.length) continue;
     const figures = new Map(all.map((a) => [a.block, figureSvg({ ...FIG, wrap: { id: `${d.id}-${a.block}`, mask: 'data:image/png;base64,BB', rows } })]));
     const html = handoutHTML(d, [], '', undefined, figures);
