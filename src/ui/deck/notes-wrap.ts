@@ -10,7 +10,7 @@
 // block (more background, the questions left, what is on screen, the chart, the sources) goes on in the two columns right under it. So every block with a figure wraps, on every sheet, whatever its
 // length. (The first build made the whole block the plate and printed it in the columns when it did not fit a sheet whole; on the iPhone print dialog's sheet almost no block did, so nothing wrapped.)
 // The words are filled by measuring in the tab (notes-pages.ts); the geometry and the markup are here, pure, and judged in node (tests/notes-wrap.test.ts).
-import { parseWrapAttr } from './figures/wrap.ts';
+import { ROWS, parseWrapAttr } from './figures/wrap.ts';
 
 /** The gap between the two columns, mm (notes-pages.ts GAP reads it; rec 15: 6 mm, with the hairline down its middle). */
 export const COL_GAP_MM = 6;
@@ -65,6 +65,7 @@ export const NUM_W_MM = 14;
 /** A figure's legend as the notes size it (handout.ts figureHTML: the number, a title and one sentence at 8 pt, then a colour key line): its letters, and whether a key line follows. */
 export interface Cap { chars: number; row: boolean }
 /** The width the number takes beside the legend's words, an 8 pt letter's average advance with the space it wraps at, a line's height, the air above the legend, and the key line's height, mm. */
+const CAP_ROW_CHARS = 90;
 const CAP_NUM_MM = 11, CAP_CHAR_MM = 1.5, CAP_LINE_MM = 3.7, CAP_AIR_MM = 2, CAP_KEY_MM = 4.3;
 /** The room a legend takes under a figure `figW` mm wide: its lines, rounded up, and its key line. */
 export const captionMm = (c: Cap, figW: number): number => Math.max(KEY_MM, CAP_AIR_MM + Math.ceil((c.chars * CAP_CHAR_MM) / Math.max(20, figW - CAP_NUM_MM)) * CAP_LINE_MM + (c.row ? CAP_KEY_MM : 0));
@@ -153,10 +154,18 @@ const make = (from: Element, tag: string, cls: string): HTMLElement => { const e
 const copy = <T extends HTMLElement>(e: T): T => e.cloneNode(true) as T;
 
 /** The figure of a block (the first `figure.fig` in its top), its svg and the outline it carries, or null: a block with none, or with a figure the wrap design did not draw, is not a plate. */
-export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; left: number[] | null; aspect: number; own: number; key: boolean | number; cap: Cap | null; again: boolean } | null {
+export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; left: number[] | null; aspect: number; own: number; key: boolean | number; cap: Cap | null; again: boolean; group: boolean } | null {
   const top = first(kids(sec), 'top');
   const fig = top ? first(kids(top), 'fig') : undefined;
   if (!fig) return null;
+  // (a figure group, panels a, b, c under one caption (figures/group.ts): one picture the shape of its grid, which no outline cuts: the words go under it, or beside it where the sheet
+  // gives it less than the page's width; its caption is as tall as handout.ts says, `data-cap-mm`)
+  if (has(fig, 'group')) {
+    const ar = Number(fig.getAttribute('data-aspect')), chars = Number(fig.getAttribute('data-cap-chars')), keys = Number(fig.getAttribute('data-cap-keys')) || 0;
+    // (its caption is sized as any caption is, from its letters: the legend of the panels, and a line more for each lens key after the first, which the key row's height does not cover)
+    const cap: Cap = { chars: Math.max(1, chars || 0) + CAP_ROW_CHARS * Math.max(0, keys - 1), row: keys > 0 };
+    return ar > 0.3 && ar < 6 ? { fig, rows: Array(ROWS).fill(1), left: null, aspect: ar, own: ar, key: true, cap, again: false, group: true } : null;
+  }
   const pic = first(kids(fig), 'fig-pic'), svg = pic ? kids(pic)[0] : undefined;
   const rows = parseWrapAttr(svg?.getAttribute('data-wrap')), vb = /^-?[\d.]+ -?[\d.]+ ([\d.]+) ([\d.]+)$/.exec(svg?.getAttribute('viewBox') ?? '');
   const aspect = vb ? Number(vb[1]) / Number(vb[2]) : 0;
@@ -168,7 +177,7 @@ export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; 
   const im = svg ? kids(svg).find((e) => e.tagName.toLowerCase() === 'image') : undefined, iw = Number(im?.getAttribute('width')), ih = Number(im?.getAttribute('height'));
   const own = iw > 0 && ih > 0 ? iw / ih : aspect;
   const chars = (cap?.textContent ?? '').length, row = kids(fig).some((k) => has(k, 'fig-scale'));
-  return { fig, rows, left: parseWrapAttr(svg?.getAttribute('data-wrap-l')), aspect, own, key, cap: chars > 0 ? { chars, row } : null, again: svg?.getAttribute('data-again') != null };
+  return { fig, rows, left: parseWrapAttr(svg?.getAttribute('data-wrap-l')), aspect, own, key, cap: chars > 0 ? { chars, row } : null, again: svg?.getAttribute('data-again') != null, group: false };
 }
 
 /** A block with a figure, taken apart for its plate: kept whole so a plate can be made again for another sheet. Every piece is the section's own (a copy of it): nothing is said twice and no number
@@ -189,6 +198,8 @@ export interface Story {
   lead: boolean;
   /** it opens a part of the talk (its kicker) with a wide view (HERO_ASPECT) not printed before, and is not the opening block: its figure is a hero (HERO_W_SHARE) */
   hero: boolean;
+  /** its figure is a group of panels (figures/group.ts): the page's width, never a column plate */
+  group: boolean;
   /** the questions, whole */
   asks: HTMLElement[];
   /** what is on screen, the chart (or each of a slide's many pictures), then the sources: they print in the columns under the plate */
@@ -208,8 +219,8 @@ export function storyOf(sec: HTMLElement): Story | null {
   return {
     sec, fig: f.fig, rows: f.rows, left: f.left, aspect: f.aspect, key: f.key, cap: f.cap,
     // (the opening figure, under the cover, is never a column plate: page 1 opens with the figure first, its words beside it)
-    half: !lead && !hero && (f.again || paras.join(' ').length < SHORT_CHARS),
-    hero,
+    half: !f.group && !lead && !hero && (f.again || paras.join(' ').length < SHORT_CHARS),
+    hero, group: f.group,
     head: t.filter((e) => has(e, 'kick') || e.tagName.toLowerCase() === 'h2'),
     line: first(t, 'line-say') ?? null,
     paras,

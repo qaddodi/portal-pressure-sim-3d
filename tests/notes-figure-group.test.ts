@@ -52,3 +52,46 @@ test('the shared caption: letters with labels, and each lens once with the panel
   assert.equal(svgAspect(svg(340, 400)), 0.85);
   assert.equal(svgAspect('<svg>'), 0);
 });
+
+import { loadBuiltin } from '../src/decks/registry.ts';
+import { figureAsks } from '../src/ui/deck/figures/blocks.ts';
+import { figureSvg } from '../src/ui/deck/figures/svg.ts';
+import { groupHTML, handoutHTML } from '../src/ui/deck/handout.ts';
+
+const panel = (id: string, label: string, lens: string | null): string => tagPanel(figureSvg({
+  stage: { x: 0, y: 0, w: 340, h: 280 }, picture: 'data:image/jpeg;base64,AA', items: [], label: 'figure',
+  wrap: { id, mask: 'data:image/png;base64,AA', rows: Array.from({ length: 48 }, () => 0.8) },
+}), { label, lens });
+
+test('a group prints as one figure: lettered panels, one caption, each lens once, ids that do not clash', () => {
+  const html = groupHTML([panel('p', 'Day 0', 'pressure'), panel('p', 'Day 90', 'pressure'), panel('p', 'Day 180', 'flow')], 3);
+  assert.equal((html.match(/class="fig-pic gp"/g) ?? []).length, 3);
+  assert.ok(html.includes('<b class="gp-no">a</b>') && html.includes('<b class="gp-no">c</b>'));
+  assert.equal((html.match(/<b class="fk-no">Fig\. 3<\/b>/g) ?? []).length, 1, 'one number for the group');
+  assert.ok(html.includes('<b>a</b> Day 0') && html.includes('<b>c</b> Day 180'));
+  // (two lenses: each key says which panels it colours)
+  assert.equal((html.match(/class="gp-for"/g) ?? []).length, 2);
+  assert.ok(html.includes('<b class="gp-for">a, b</b>') && html.includes('<b class="gp-for">c</b>'));
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]!);
+  assert.equal(new Set(ids).size, ids.length, `ids are unique: ${ids.join(' ')}`);
+  for (const m of html.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(m[1]!), `${m[1]} is defined`);
+  assert.ok(/data-aspect="[\d.]+"/.test(html) && /data-cap-chars="\d+"/.test(html));
+  // (one lens for all: one key, no letters)
+  const one = groupHTML([panel('q', 'a', 'pressure'), panel('q', 'b', 'pressure')], 1);
+  assert.ok(!one.includes('gp-for'));
+});
+
+test('a talk block with several figures in the map prints one group, numbered once; one figure prints as before', async () => {
+  const d = (await loadBuiltin('circulation'))!, asks = figureAsks(d);
+  assert.ok(asks.length >= 3);
+  const m = new Map<string, string>();
+  asks.forEach((a, i) => {
+    const n = i === 0 ? 3 : 1;
+    for (let k = 1; k <= n; k++) m.set(figKey(a.block, k), panel(`${a.block}-${k}`, `Step ${k}`, a.lens));
+  });
+  const html = handoutHTML(d, [], '', undefined, m);
+  assert.equal((html.match(/<figure class="fig group"/g) ?? []).length, 1);
+  assert.equal((html.match(/<figure class="fig"/g) ?? []).length, asks.length - 1);
+  assert.ok(html.includes('<b class="fk-no">Fig. 1</b>') && html.includes('<b class="fk-no">Fig. 2</b>'));
+  assert.equal((html.match(/<b class="fk-no">Fig\. 1<\/b>/g) ?? []).length, 1);
+});
