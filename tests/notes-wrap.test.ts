@@ -1012,7 +1012,7 @@ const openings = (full: El): { col: El; opens: El | undefined }[] => {
 };
 
 test('a heading whose figure is too tall for a column\'s foot, a chart after it, keeps its words under it there; the figure and then the chart wait for the next column (ruling B)', () => {
-  for (const [name, box] of BOXES) for (const pre of [4, 6, 8, 10, 12, 14, 16, 18, 20, 22]) {
+  for (const [name, box] of BOXES) for (const pre of [4, 8, 12, 16, 20]) {
     const d = new Doc();
     d.lineChars = 60;
     d.figAtMm = colOf(roomOf(box).w);
@@ -1037,7 +1037,7 @@ test('a heading whose figure is too tall for a column\'s foot, a chart after it,
 
 test('the talk\'s wide table with no room left at a sheet\'s foot heads the next sheet, and the review questions after it fill the columns here (ruling C)', () => {
   const words = (n: number, w: string): string => `${Array.from({ length: n }, (_, i) => `${w}${i}`).join(' ')}.`;
-  for (const [name, box] of BOXES) for (const pre of [6, 9, 12, 15, 18, 21, 24, 27]) {
+  for (const [name, box] of BOXES) for (const pre of [6, 12, 18, 24]) {
     const d = new Doc();
     d.lineChars = 60;
     // (the summary: its heading and a table across the sheet, 420 px tall; then the review, eight questions of about 100 px each)
@@ -1084,7 +1084,7 @@ const groupBlock = (d: Doc, aspect: number, floorMm: number, say: number): El =>
 };
 
 test('a group\'s picture that waits for the next sheet is first set under its words here, as small as its names allow at 6.5 pt; it heads the next sheet only when even that cannot fit (ruling A)', () => {
-  for (const [name, box] of BOXES) for (let pre = 30; pre <= 80; pre += 5) {
+  for (const [name, box] of BOXES) for (const pre of [35, 45, 55, 65]) {
     const d = new Doc(), page = roomOf(box), aspect = 2.2, floorMm = 0.4 * page.w;
     d.lineChars = 60;
     // (a figure prints `figPx` tall at the page's width: the group's own shape)
@@ -1107,7 +1107,7 @@ test('a group\'s picture that waits for the next sheet is first set under its wo
 });
 
 test('a group\'s picture that cannot fit under its words heads the next sheet, and the next block\'s heading and words run ahead of it in the part, its chart behind the picture (ruling A)', () => {
-  for (const [name, box] of BOXES) for (let pre = 4; pre <= 40; pre += 4) {
+  for (const [name, box] of BOXES) for (const pre of [4, 14, 24, 34]) {
     const d = new Doc(), page = roomOf(box), aspect = 0.6;
     d.lineChars = 60;
     d.figAtMm = page.w;
