@@ -448,7 +448,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // (nor a title, its small line or its key line at a column's foot without what they head: the head reaches past the key line to the figure, readings or chart, or it does not break
       // here (Day 2, 14 Dec: the title in one column, the key line alone in the next, the figure overleaf))
       const say1 = kids.findIndex((k) => k.matches('div.line-say'));
-      const bare = (k: number): boolean => kids.slice(0, k).some(headish) && (kids.slice(0, k).every(headish) || (say1 >= 0 && k <= say1 && kids.slice(0, k).some((x) => x.tagName.toLowerCase() === 'h2')));
+      const bare = (k: number): boolean => {
+        const hs = kids.slice(0, k);
+        return hs.some(headish) && (hs.every(headish) || (say1 >= 0 && k <= say1 && hs.some((x) => x.tagName.toLowerCase() === 'h2')));
+      };
       for (let k = kids.length - 1; k >= least; k--) {
         if (bare(k)) continue;
         const head = part(0, k, u.el.classList.contains('cont'));
