@@ -57,6 +57,12 @@ const sigOf = (at: PinAt): number[] => (at ? [...Array.from(at.Q ?? []), ...Arra
 const sameSig = (a: number[], b: number[]): boolean => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]!) <= 1e-3 * (1 + Math.abs(x)));
 interface Template { t0: number; L: number; pts: number[][]; mean: number; pm: number; hasPair: boolean; mk: number[]; live: number }
 
+/** The labelled step of the velocity scale: every 1, 2, 5, 10, 20, 50... cm/s, the first that gives at most five a side with the labels at least 18 px apart (pxPerV: px for each cm/s). */
+export function tickStep(scale: number, pxPerV: number): number {
+  for (const s of [1, 2, 5, 10, 20, 50, 100, 200, 500]) if (scale / s <= 5 && s * pxPerV >= 18) return s;
+  return 500;
+}
+
 /** The hepatic artery's usual resistive index (Doppler of a native or transplanted liver; 0.55 to 0.80). */
 export const HA_RI = [0.55, 0.8] as const;
 /** `dev`: which way a reading out of its usual range departs, said as a word beside the number (owner's pick 1A, 10 Dec: a rating is told in words and ink, never a status hue). */
@@ -107,6 +113,12 @@ export class DopplerModel {
   private wallLast = 0;
   /** a slide's own options (2D doppler.js configure): the velocity scale fixed at ± nyq cm/s with the baseline at base (0 top to 1 bottom), calipers, the paired trace, the hepatic vein's waves named */
   private opts = { fixed: null as { nyq: number; base: number } | null, calipers: false, pair: false, waves: false };
+  /** A velocity axis given from outside (the printed notes: every strip of one kind of vessel in a talk reads on one axis, print-axis.ts): the scale (cm/s on the larger side) and the baseline
+   *  (0 top to 1 bottom) the trace is drawn on, whatever its own signal would pick. Unlike a slide's fixed scale it is no Nyquist limit: it is chosen to hold every strip it is shared by,
+   *  so nothing wraps. `tick`: the labelled step every strip on it carries. `pair`: the same for the paired trace's band. Null: the monitor fits its own signal, as a scanner does. */
+  axis: { scale: number; base: number; tick?: number; pair?: { scale: number; base: number } | null } | null = null;
+  /** The extremes the last frame's trace asked its scale to hold (cm/s as drawn, above and below the baseline), and the paired trace's: what a shared axis must hold (print-axis.ts). */
+  want = { pos: 0, neg: 0, pairPos: 0, pairNeg: 0, h: 0 };
   private calMk = { hi: { on: false, from: 0, to: 0, at: 0 }, lo: { on: false, from: 0, to: 0, at: 0 } };
   private wl: { pts: WavePts; sgn: number; alpha: number; out: boolean } | null = null;
   private labAt = 0;
@@ -673,6 +685,7 @@ export class DopplerModel {
     const padL = PAD_L as number, padR = PAD_R as number, ov = this.ovTop != null, padT = ov ? this.ovTop! : 26, padB = ov ? 34 : 20, yLab = ov ? h - 11 : 13;
     // (A slide's paired trace takes a band at the foot of the trace area: the main trace is shorter by it, the card the same size.)
     const W = Math.max(1, Math.round(w - padL - padR)), Hall = Math.max(1, Math.round(h - padT - padB)), PB = this.opts.pair ? pairBand(Hall) as number : 0, H = PB ? Hall - PB - PAIR_GAP : Hall;
+    this.want.h = H;
     this.motion = false;
     // (this frame's time, and the calipers' pick from it, before the strip: the index there is the marks' own, this frame)
     const tNow0 = this.buf.length >= 2 ? this.clockNow(nowMs) : null;
@@ -736,7 +749,9 @@ export class DopplerModel {
     const tbRaw = pos + neg < 1 ? 0.5 : pos > 0 && neg < pos * 0.08 ? 0.88 : neg > 0 && pos < neg * 0.08 ? 0.12 : clamp(0.1 + 0.8 * (pos / (pos + neg)), 0.12, 0.88);
     const tbF = Math.round(tbRaw * 10) / 10;
     const fits = st.scale != null && need <= st.scale && (pos >= neg) === (st.baseF == null || st.baseF >= 0.5);
-    fitScale(st, { fixed: this.opts.fixed, holding, fits, target, tbF, tNow });
+    this.want.pos = pos; this.want.neg = neg;
+    if (this.axis && !this.opts.fixed) { st.scale = this.axis.scale; st.baseF = this.axis.base; st.settleAt = tNow; }
+    else fitScale(st, { fixed: this.opts.fixed, holding, fits, target, tbF, tNow });
     const scale = st.scale as number, baseF = st.baseF as number;
     const baseY = Math.round(H * baseF);
     const pxPerV = (baseF >= 0.5 ? baseY : H - baseY) / scale;
@@ -750,9 +765,7 @@ export class DopplerModel {
     // baseline
     shapes.push({ k: 'line', x1: padL, y1: yB + 0.5, x2: padL + W, y2: yB + 0.5, pen: { color: white(0.8), w: 1 } });
     // the velocity scale on the right: a labelled tick every 1, 2, 5, 10, 20, 50... cm/s (the first that gives at most five a side), a half tick between
-    const LAB = [1, 2, 5, 10, 20, 50, 100, 200, 500];
-    let lab = 500;
-    for (let i = 0; i < LAB.length; i++) if (scale / LAB[i]! <= 5 && LAB[i]! * pxPerV >= 18) { lab = LAB[i]!; break; }
+    const lab = this.axis?.tick ?? tickStep(scale, pxPerV);
     const minor = lab / 2;
     for (let q = -Math.ceil(scale / minor); q <= Math.ceil(scale / minor); q++) {
       const v = q * minor, y = padT + baseY - v * pxPerV;
@@ -935,10 +948,13 @@ export class DopplerModel {
     let pos = 0, neg = 0;
     for (const p of this.buf) { if (p[0]! < tNow - sweep || p[0]! > tNow || !Number.isFinite(p[2]!)) continue; const v = sg * p[2]!; if (v > pos) pos = v; if (-v > neg) neg = -v; }
     // (its scale holds still as the main one does: it grows at once when the trace would clip, and shrinks only after 3 s)
-    const want = pairScale(pos, neg) as { scale: number; base: number }, need = Math.max(pos, neg, 8) / 0.85;
+    this.want.pairPos = pos; this.want.pairNeg = neg;
+    const held = this.axis?.pair ?? null;
+    const want = held ?? pairScale(pos, neg) as { scale: number; base: number }, need = Math.max(pos, neg, 8) / 0.85;
     let ps = this.pairSc;
     const set = () => { ps = this.pairSc = { id, scale: want.scale, base: want.base, at: tNow }; };
-    if (!ps || ps.id !== id || need > ps.scale || (want.base >= 0.5) !== (ps.base >= 0.5)) set();
+    if (held) set();
+    else if (!ps || ps.id !== id || need > ps.scale || (want.base >= 0.5) !== (ps.base >= 0.5)) set();
     else if (want.scale < ps.scale || Math.abs(want.base - ps.base) > 0.15) { if (tNow - ps.at > 3) set(); }
     else ps.at = tNow;
     const sc = this.pairSc!, by = y0 + Math.round(PB * sc.base), ppv = (sc.base >= 0.5 ? by - y0 : y0 + PB - by) / sc.scale;

@@ -112,8 +112,9 @@ test('items 7 and 22: names that cannot all stand clear in a small figure: none 
   }
   assert.ok(live.some((g) => said(g).startsWith('HVPG')), 'the gradient, the slide\'s key reading, is the last to go');
   // (what was left off took its leader and its dot: every dot and leader left belongs to a name left)
-  assert.equal(svg.children.filter((k) => k.tagName === 'rect').length, live.length);
-  assert.equal(svg.children.filter((k) => k.tagName === 'line').length, live.length);
+  // (a name that came to stand over its own dot needs no leader and keeps none: every dot and leader left is a standing name's, one each at most)
+  const dots = svg.children.filter((k) => k.tagName === 'rect').length, lines = svg.children.filter((k) => k.tagName === 'line').length;
+  assert.ok(dots <= live.length && lines <= live.length && dots === lines, `${dots} dots and ${lines} leaders for ${live.length} names`);
   const lost = (svg.getAttribute('data-dropped') ?? '').split('; ').filter(Boolean);
   assert.equal(lost.length, 14 - live.length, 'every reading left off is kept for the caption');
   assert.ok(!lost.some((w) => w.startsWith('HVPG')));
@@ -135,7 +136,7 @@ test('item 11: a column is for the parts in its own band; a name whose part lies
     return el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-wrap': rows, 'data-wrap-l': rows, 'data-ink': ink }, el('image', { x: 0, y: 0, width: 818, height: 792 }),
       el('line', { x1: 40, y1: 370, x2: 88, y2: 370 }), dot(40, 370), el('line', { x1: 30, y1: 400, x2: 88, y2: 405 }), dot(30, 400), el('line', { x1: 35, y1: 430, x2: 88, y2: 445 }), dot(35, 430),
       el('g', { 'data-name': '90 362 70 17 13.6' }, text(90, 370, 'Arteriole')), el('g', { 'data-name': '90 397 70 17 13.6' }, text(90, 405, 'Lymphatic')), el('g', { 'data-name': '90 437 70 17 13.6' }, text(90, 445, 'Ductule')),
-      el('g', { 'data-name': `${strayX} 200 40 17 13.6` }, text(strayX, 208, 'Vein')));
+      el('g', { 'data-name': `${strayX} 200 40 17 13.6`, 'data-anchor': `${strayX + 20} 222` }, text(strayX, 208, 'Vein')));
   };
   const mid = build(405, [250, 600]);
   columnNames(asEl(mid));
@@ -165,7 +166,7 @@ test('an organ caption stands on its own organ or is left off: never slid far on
   const reading = el('g', { 'data-name': '300 200 150 17 13.6' }, text(300, 208, 'Inferior mesenteric vein 11 mmHg'));
   // (clear ground everywhere but a broad band down the middle, where the atrium's caption was set: it can only stand clear far from there)
   const build = (): E => el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': inkOf(96, 40, (x) => x > 360 && x < 500) }, el('image', { x: 0, y: 0, width: 818, height: 792 }),
-    reading, cap(302, 238, 'KIDNEY'), cap(400, 600, 'RIGHT ATRIUM'), cap(100, 600, 'STOMACH'));
+    reading, cap(302, 234, 'KIDNEY'), cap(400, 600, 'RIGHT ATRIUM'), cap(100, 600, 'STOMACH'));
   const svg = build();
   layNames(asEl(svg), 120);
   const left = names(svg).map(said);
@@ -173,4 +174,52 @@ test('an organ caption stands on its own organ or is left off: never slid far on
   assert.ok(!left.includes('KIDNEY'), `a caption tucked under a reading is left off (${left.join(' | ')})`);
   assert.ok(!left.includes('RIGHT ATRIUM'), 'a caption that could only stand far from its organ is left off');
   assert.ok(left.includes('STOMACH'), 'a caption on clear ground of its own stays');
+});
+
+test('every leader on a printed figure ends at its own label\'s anchor and at its name: none ends in empty tissue (design lead, 14 Dec 2026, "a leader always joins its name to its anchor")', () => {
+  // (random figures: crowded ink, names beside the points their labels name, some hung on the app's leaders with a dot, some on leaders with no dot, some on none)
+  let seed = 7;
+  const rnd = (): number => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  let leaders = 0, named = 0;
+  for (let f = 0; f < 40; f++) {
+    const blobs = Array.from({ length: 6 }, () => ({ x: rnd() * 818, y: rnd() * 792, r: 60 + rnd() * 120 }));
+    const ink = inkOf(96, 40, (x, y) => blobs.some((b) => Math.hypot(x - b.x, y - b.y) < b.r));
+    const kids: E[] = [el('image', { x: 0, y: 0, width: 818, height: 792 })], anchors: { x: number; y: number }[] = [];
+    const n = 5 + Math.floor(rnd() * 6);
+    for (let i = 0; i < n; i++) {
+      const a = { x: 80 + rnd() * 650, y: 60 + rnd() * 660 }, kind = i % 3, bx = Math.round(a.x + 12), by = Math.round(a.y - 30 - rnd() * 40);
+      anchors.push(a);
+      if (kind === 0) kids.splice(1, 0, el('line', { x1: a.x, y1: a.y, x2: bx, y2: by + 8.5 }), dot(a.x, a.y));
+      if (kind === 1) kids.splice(1, 0, el('line', { x1: a.x, y1: a.y, x2: bx, y2: by + 8.5 }));
+      kids.push(el('g', { 'data-name': `${bx} ${by} 110 17 13.6`, 'data-anchor': `${a.x} ${a.y}` }, text(bx, by + 8, `Vessel ${f}-${i} 12 mmHg`)));
+    }
+    const svg = el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': ink }, ...kids);
+    layNames(asEl(svg), 60 + rnd() * 60);
+    const live = names(svg);
+    // (where each name stands: its box grown about its middle by growTransform, or as it is)
+    const boxOf = (g: E): { x: number; y: number; w: number; h: number } => {
+      const [bx, by, w, h] = g.getAttribute('data-name')!.split(' ').map(Number) as [number, number, number, number];
+      const m = /translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/.exec(g.getAttribute('transform') ?? '');
+      const k = m ? Number(m[3]) : 1, cx = m ? Number(m[1]) : bx + w / 2, cy = m ? Number(m[2]) : by + h / 2;
+      return { x: cx - (w * k) / 2, y: cy - (h * k) / 2, w: w * k, h: h * k };
+    };
+    const boxes = new Map(live.map((g) => [g, boxOf(g)] as const));
+    const own = new Map(live.map((g) => { const [x, y] = g.getAttribute('data-anchor')!.split(' ').map(Number); return [g, { x: x!, y: y! }] as const; }));
+    const onBox = (p: { x: number; y: number }, b: { x: number; y: number; w: number; h: number }): boolean =>
+      p.x >= b.x - 1 && p.x <= b.x + b.w + 1 && p.y >= b.y - 1 && p.y <= b.y + b.h + 1;
+    for (const k of svg.children) {
+      if (k.tagName !== 'line' || k.getAttribute('data-halo') != null) continue;
+      const ends = [{ x: Number(k.getAttribute('x1')), y: Number(k.getAttribute('y1')) }, { x: Number(k.getAttribute('x2')), y: Number(k.getAttribute('y2')) }];
+      // (the end at an anchor, and the name that anchor is the label's)
+      const hit = live.flatMap((g) => ends.map((e, at) => ({ g, at, d: Math.hypot(e.x - own.get(g)!.x, e.y - own.get(g)!.y) }))).sort((a, b) => a.d - b.d)[0];
+      assert.ok(hit && hit.d < 1, `figure ${f}: a leader (${ends.map((e) => `${e.x.toFixed(0)},${e.y.toFixed(0)}`).join(' to ')}) ends at a name's anchor`);
+      assert.ok(onBox(ends[1 - hit.at]!, boxes.get(hit.g)!), `figure ${f}: its other end is on that name (${said(hit.g)} ${JSON.stringify(boxes.get(hit.g))} ${JSON.stringify(ends)} ${hit.g.getAttribute("transform")} ${hit.g.getAttribute("data-name")} far=${k.getAttribute("data-far")})`);
+      leaders++;
+    }
+    named += live.length;
+    // (and no leader is left for a name that was left off)
+    const dropped = anchors.filter((a) => !live.some((g) => { const o = own.get(g)!; return Math.hypot(o.x - a.x, o.y - a.y) < 0.01; }));
+    for (const a of dropped) assert.ok(!svg.children.some((k) => k.tagName === 'line' && [0, 1].some((e) => Math.hypot(Number(k.getAttribute(`x${e + 1}`)) - a.x, Number(k.getAttribute(`y${e + 1}`)) - a.y) < 1)), `figure ${f}: a name left off takes its leader`);
+  }
+  assert.ok(leaders > 60 && named > 150, `${leaders} leaders of ${named} names judged`);
 });

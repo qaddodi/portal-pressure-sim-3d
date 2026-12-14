@@ -166,6 +166,9 @@ export interface Draw {
   word: string;
   /** The station's reading, formatted. */
   value: string;
+  /** The reading in mmHg rounded once from its raw value, signed as `value` is ("+8", "−3"), where the reading is a pressure, a drop or a change in mmHg: the printed notes print it whole
+   *  from here, never by rounding the formatted tenth again (9.46 printed 9 in the words and 10 on the figure, 14 Dec 2026). Absent for any other reading. */
+  whole?: string;
   /** The colour token the slide's words give this station (null: its own ink). */
   tone: string | null;
   /** Where the station's ring stands on its vessel (station only; every station has one, as in the 2D app). */
@@ -689,7 +692,8 @@ export class LabelController {
       const say = this.live(m, snap);
       this.out.push({
         id, kind: m.kind, alpha, mix: s.mix, ringAlpha: alpha * rk, x: box.x0, y: box.y0, w: s.p.w, h: s.p.h, form: s.p.form, word: snap?.word ?? form?.text ?? '',
-        value: this.valueOf(m), tone: snap ? snap.tone : this.state.tones[m.station.id] ?? null, dot: ringed ? { x: ring.x, y: ring.y } : null, anchor: { x: ring.x, y: ring.y },
+        value: this.valueOf(m), whole: this.wholeOf(m),
+        tone: snap ? snap.tone : this.state.tones[m.station.id] ?? null, dot: ringed ? { x: ring.x, y: ring.y } : null, anchor: { x: ring.x, y: ring.y },
         vw: organ ? 0 : this.halfWidths.get(id) ?? 0, rev: snap ? snap.rev : !!m.rev, pad, ...say, bare: m.station.kind === 'organ' || !this.hasNumber(m.station),
         leader,
       });
@@ -701,7 +705,8 @@ export class LabelController {
           const fa = d.project(fp, this.pt2), fbox = boxOf(f.p, fa.x, fa.y), fform = m.forms[f.p.form];
           this.out.push({
             id: id + GHOST, kind: m.kind, alpha, mix: s.oldMix, ringAlpha: 0, ghost: true, x: fbox.x0, y: fbox.y0, w: f.p.w, h: f.p.h, form: f.p.form, word: fs?.word ?? fform?.text ?? '',
-            value: this.valueOf(m), tone: fs ? fs.tone : this.state.tones[m.station.id] ?? null, dot: null, anchor: { x: fa.x, y: fa.y }, rev: fs ? fs.rev : !!m.rev, pad, ...this.live(m, fs),
+            value: this.valueOf(m), whole: this.wholeOf(m),
+            tone: fs ? fs.tone : this.state.tones[m.station.id] ?? null, dot: null, anchor: { x: fa.x, y: fa.y }, rev: fs ? fs.rev : !!m.rev, pad, ...this.live(m, fs),
             leader: f.p.leader && !organ ? leaderGeom(fa.x, fa.y, { x0: fbox.x0 + pad.x, y0: fbox.y0 + pad.y, x1: fbox.x1 - pad.x, y1: fbox.y1 - pad.y }) : null,
           });
         }
@@ -747,6 +752,14 @@ export class LabelController {
     return !!st.picked && m.station.vessel === st.picked;
   }
 
+  /** The reading whole, from its raw value (Draw.whole). */
+  private wholeOf(m: Meta): string | undefined {
+    if (!this.hasNumber(m.station)) return undefined;
+    const signed = m.ex.lens === 'delta', raw = m.ex.number != null ? m.ex.raw : m.station.node ? this.deps.pressure(m.station.node) : undefined;
+    if (raw == null || !Number.isFinite(raw)) return undefined;
+    const r = Math.round(raw);
+    return r === 0 ? '0' : signed ? `${r > 0 ? '+' : '\u2212'}${Math.abs(r)}` : String(r);
+  }
   private valueOf(m: Meta): string {
     if (!this.hasNumber(m.station)) return '';
     if (m.ex.number != null) return m.ex.number;
