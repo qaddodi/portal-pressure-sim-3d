@@ -120,3 +120,24 @@ test('every scope slide of the talks is found by its card, with its own options'
   assert.ok(eso.length >= 5, `the endoscopy talk's scope slides are found (${eso.length})`);
   assert.ok(eso.every((x) => x.tool.kind === 'scope'));
 });
+
+test('the abdomen is a drawing of the belly: its outline stays in its box, the fluid fills to the level the volume gives, the pressure scale stands beside it', async () => {
+  const ab = await server.ssrLoadModule('/src/ui/tests/abdomen/print.ts') as typeof import('../src/ui/tests/abdomen/print.ts');
+  const { abView } = await server.ssrLoadModule('/src/ui/tests/abdomen/model.ts') as typeof import('../src/ui/tests/abdomen/model.ts');
+  const { paletteOf } = await server.ssrLoadModule('/src/ui/charts/palette.ts') as typeof import('../src/ui/charts/palette.ts');
+  const { paperPalette } = await server.ssrLoadModule('/src/ui/charts/paper-ink.ts') as typeof import('../src/ui/charts/paper-ink.ts');
+  const { frameSvg: fsvg } = await server.ssrLoadModule('/src/ui/charts/svg.ts') as typeof import('../src/ui/charts/svg.ts');
+  const pts = ab.bellyOutline(200);
+  assert.ok(pts.every((v) => v >= -0.001 && v <= 200.001), 'the outline stays inside its box');
+  const fluid = ab.below(pts, 100), ys = fluid.filter((_, i) => i % 2);
+  assert.ok(ys.length >= 6 && Math.min(...ys) >= 99.999, 'the fluid is the part of the belly below its level');
+  assert.deepEqual(ab.below(pts, 201), [], 'a level under the belly holds none');
+  const v = abView({ ascites: { volume: 5900, grade: 3, iap: 14, ratePerDay: 0, totalProtein: 1.2, albumin: 1.0 } }, { albumin: 3 }, null, null)!;
+  const svg = fsvg(ab.abdomenFrame(v, paperPalette(paletteOf('light'))), 'ab1');
+  assert.match(svg, /data-caption="Abdomen with ascites: the fluid fills the belly/);
+  assert.match(svg, /5\.9 L/);
+  assert.match(svg, />mmHg</, 'the pressure scale is drawn beside it');
+  assert.doesNotMatch(ab.abdomenCaption(v), /\b(card|tile|button|slider|tap|dial|slide|model)\b/i, 'textbook words');
+  const none = abView({ ascites: { volume: 0, grade: 0, iap: 6, ratePerDay: 0, totalProtein: 0, albumin: 0 } }, { albumin: 3 }, null, null)!;
+  assert.match(ab.abdomenCaption(none), /no free fluid/);
+});

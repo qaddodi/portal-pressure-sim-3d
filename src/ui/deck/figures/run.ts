@@ -39,7 +39,7 @@ export interface WalkHooks {
   at(i: number): void;
   /** figure `i` is drawn (its SVG), or could not be (null) */
   took(i: number, svg: string | null): void;
-  /** an instrument's picture of a slide, drawn at the slide's state (protocol.ts INSTRUMENT_PREFIX); optional: the old walk draws none */
+  /** an instrument's picture of a slide, drawn at the slide's state (protocol.ts isInstrumentKey); optional: the old walk draws none */
   extra?(key: string, svg: string): void;
   /** Cancel was tapped: draw no more */
   stopped(): boolean;

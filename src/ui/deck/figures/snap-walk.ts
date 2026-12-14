@@ -30,7 +30,7 @@ import { sameAs, sameKey, stampState } from './states.ts';
 import { stampStep } from './proc-steps.ts';
 import { foldAlike, keepsFor } from './pair-alike.ts';
 import type { ChoiceRef } from '../../debug/audit/capture-fast-plan.ts';
-import { scopeSlidesOf, takeScopes } from './instruments.ts';
+import { allInstrumentSlides, takeScopes } from './instruments.ts';
 
 /** The longest the page may take to draw its first figure before the host is called unavailable (then the old walk draws the notes' figures), ms of real time. */
 const READY_MS = 30000;
@@ -81,8 +81,8 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
       : { kind: s.kind, title: s.kind, beats: 1 })),
   }];
   const stopOf = (slide: string): number => stops.findIndex((s) => s.kind === 'slide' && s.slide.id === slide);
-  // (the slides whose scope prints too, instruments.ts: their state is set as a figure's is, after the figures)
-  const scopes = scopeSlidesOf(deck);
+  // (the slides whose scope or abdomen prints too, instruments.ts: their state is set as a figure's is, after the figures)
+  const scopes = allInstrumentSlides(deck);
   const pick = new Set([...asks.map((a) => a.slide), ...scopes.map((x) => x.slide)].map((id) => `${deck.id}:${stopOf(id)}`));
   const items = plan.planFast(fast, pick, () => 'notes');
   const picked = new Set([...asks.map((a) => a.slide), ...scopes.map((x) => x.slide)].map((id) => `${deck.id}/${id}`));
