@@ -97,7 +97,9 @@ export function labelFaults(svg: string): string[] {
     for (const r of rules) {
       // (let off: a haloed axis number or name on a gridline, and a threshold's name on its own dashed line; never a reading on a rule, and never a word on an upright dashed rule: the event's
       // line, the case's line, "Stent or not")
-      if (b.halo && !(upright(r) && r.dashed) && (!reading(b) || r.dashed)) continue;
+      // (a threshold's name has its number in it, "HVPG 10 mmHg", "Variceal <12": a dot's name, "Carvedilol", on a dashed line is struck through)
+      const named = /\d/.test(b.s);
+      if (b.halo && !(upright(r) && r.dashed) && (!reading(b) ? (!r.dashed || named) : (r.dashed && named))) continue;
       if (!crosses(r, b)) continue;
       bad.push(`a rule runs through "${b.s}"`);
       break;
@@ -122,9 +124,11 @@ test('the checker finds an overlap and a struck word, and leaves a clear chart a
 /** Words in a picture that print a pressure or a gradient with a decimal: a station or gradient name, or "mmHg", beside a number like 25.4. */
 export function decimalPressures(svg: string): string[] {
   const out: string[] = [];
+  // (a course of pressures, the trace: its values stand alone under their states, "16.8", "23.6" beside a line's name, so every number in it is a pressure or a gradient)
+  const course = /aria-label="[^"]*(WHVP|over the course)/.test(svg.slice(0, 600));
   for (const m of svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)) {
     const t = m[1]!.replace(/&amp;/g, '&');
-    if (/\d\.\d/.test(t) && (/\b(HVPG|PPG|PSG|WHVP|FHVP|IVC|PV|RA|SMV)\b/.test(t) || /mmHg/.test(t))) out.push(t);
+    if (/\d\.\d/.test(t) && (/\b(HVPG|PPG|PSG|WHVP|FHVP|IVC|PV|RA|SMV)\b/.test(t) || /mmHg/.test(t) || (course && /^[−-]?\d+\.\d$/.test(t)))) out.push(t);
   }
   return out;
 }
