@@ -14,6 +14,8 @@ import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { userDeck } from '../src/ui/deck/user-deck.ts';
 import { TEXTBOOK, NOT_TEXTBOOK, textbook, textbookDeck } from '../src/decks/say/textbook.ts';
 import { PLAIN, NOT_PLAIN, PLAIN_KEEP } from '../src/decks/say/plain.ts';
+import { PROSE, withoutLimits, readingName } from '../src/decks/say/prose.ts';
+import { limitLine } from '../src/clinical/model-limits.ts';
 import type { Deck } from '../src/decks/schema.ts';
 
 const IDS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
@@ -58,6 +60,16 @@ test('every textbook pair still matches words a talk has, and changes them', asy
   }
   assert.deepEqual(plainStale, [], 'a talk was reworded: remove its plain pair');
   assert.equal(new Set(PLAIN.map(([f]) => String(f))).size, PLAIN.length, 'each plain pair once');
+  // (PROSE's pairs read the words after PLAIN's, in order: prose.ts)
+  now = now.map((t) => withoutLimits(t));
+  const proseStale: string[] = [];
+  for (const [from, to] of PROSE) {
+    const hits = (t: string): boolean => (typeof from === 'string' ? t.includes(from) : new RegExp(from.source).test(t));
+    if (!now.some(hits)) proseStale.push(String(from).slice(0, 100));
+    now = now.map((t) => (typeof from === 'string' ? t.split(from).join(to) : t.replace(from, to)));
+  }
+  assert.deepEqual(proseStale, [], 'a talk was reworded: remove its prose pair');
+  assert.equal(new Set(PROSE.map(([f]) => String(f))).size, PROSE.length, 'each prose pair once');
 });
 
 test('no printed word of any talk names the model or the simulation: the notes state the medicine', async () => {
@@ -82,7 +94,7 @@ test('the slides keep their own words: only the notes take the textbook wording'
   assert.equal(JSON.stringify(d), before, 'the talk is not changed in place');
   const wall = d.slides.find((s) => s.id === 'wall')!;
   assert.match(wall.notes ?? '', /the card's 100 nm/, 'the Presenter view keeps the speaker\'s words');
-  assert.match(tb.slides.find((s) => s.id === 'wall')!.notes ?? '', /; the drawn 100 nm is a round figure/);
+  assert.match(tb.slides.find((s) => s.id === 'wall')!.notes ?? '', /; 100 nm is a round figure within that range/);
   assert.doesNotMatch(printed(handoutHTML(d)), /the card's 100 nm/);
 });
 
@@ -103,4 +115,12 @@ test('a script of your own prints as a textbook too: no "Tap X:", no dragging, n
   assert.match(page, /The sinusoids carry the drop\./);
   assert.match(page, /“Ascites” shows the rest\./);
   assert.match(page, /Portal flow rises after a meal\./);
+});
+
+test('the notes print no half of a "Model limit" caption, and no reading is named for the machine', () => {
+  assert.equal(textbook(`The TIPS opens the shunt. ${limitLine('tips-ascites')}`), 'The TIPS opens the shunt.');
+  assert.equal(textbook(limitLine('terli-days')), '');
+  assert.equal(withoutLimits('No limit here.'), 'No limit here.');
+  assert.equal(readingName('HE risk (model)'), 'HE risk index');
+  assert.equal(readingName('Ascites'), 'Ascites');
 });
