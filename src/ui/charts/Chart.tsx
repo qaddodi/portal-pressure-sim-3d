@@ -11,7 +11,7 @@ import { paperPalette } from './paper-ink.ts';
 import { ChartPainter } from './painter.ts';
 import type { Frame } from './scene.ts';
 import { frameTable, tableKey, type DataTable } from './table.ts';
-import { frameSvg, journalFrame } from './svg.ts';
+import { frameSvg } from './svg.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { onResync } from '../layout/resync.ts';
 
@@ -45,6 +45,8 @@ interface Props {
   readings?: readonly (readonly [string, string])[];
   /** a chart that follows a live source: redrawn on the clock every `every` ms with the build it was last given (no render; its hidden table follows the page's own renders). 0: off */
   every?: number;
+  /** on paper, the case the picture is of where the card names it beside the picture, not in it (a ladder's cell): printed over the picture (svg.ts frameSvg `data-name`) */
+  name?: string;
 }
 
 // The charts ask to be measured when something around them changes (a box's size, a style on the card), a few at a time: fourteen on the ladders slide, each asking about
@@ -84,7 +86,7 @@ function measureOnMount(read: () => () => void): void {
 }
 
 /** One chart: a box that takes its width from the card, a GPU canvas for the shapes and a text layer for the words. */
-export function Chart({ build, deps, label, tag = 'chart', className, painter: painterOut, glide = true, memo, readings, every = 0 }: Props) {
+export function Chart({ build, deps, label, tag = 'chart', className, painter: painterOut, glide = true, memo, readings, every = 0, name = '' }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const painter = useRef<ChartPainter | null>(null);
   const [w, setW] = useState(0);
@@ -168,8 +170,8 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   // On paper (rendered to markup, no effect runs): the frame the card would draw, at the print width, as one SVG picture, in the light look throughout (a monitor's bedside black too: paper-ink.ts).
   if (env?.print) {
     const pw = env.print.w, frame = build({ w: pw, pal: paperPalette(paletteOf(look)), type: chartType(device), look, fit: 1, still: true });
-    // (set as a journal's figure: square corners, words at a figure's size; svg.ts journalFrame)
-    return frame.shapes.length ? <div data-print-chart="" dangerouslySetInnerHTML={{ __html: frameSvg(journalFrame(frame), `p${uid.replace(/\W+/g, '')}`) }} /> : null;
+    // (the card's own drawing: its rounded corners, its words at the card's sizes, so nothing on paper looks worse than in the app; svg.ts)
+    return frame.shapes.length ? <div data-print-chart="" dangerouslySetInnerHTML={{ __html: frameSvg(frame, `p${uid.replace(/\W+/g, '')}`, name) }} /> : null;
   }
   // The picture is one image with a sentence; its numbers are in a hidden table beside it (table.ts): the image role would hide them from a screen reader, so the table is its sibling, out of the way, never in the Tab order.
   const rows = useMemo(() => [...(table?.rows ?? []), ...(readings ?? []).map((r) => [r[0], r[1]])], [table, readings]);

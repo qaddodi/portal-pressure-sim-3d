@@ -15,7 +15,7 @@ import { parseWrapAttr } from './figures/wrap.ts';
 /** The gap between the two columns, mm (notes-pages.ts GAP reads it; rec 15: 6 mm, with the hairline down its middle). */
 export const COL_GAP_MM = 6;
 /** The air between what the figure draws and a line of words, mm (the two outside reviews, 13 Dec: 3 to 4 mm from the visible contour). */
-export const AIR_MM = 3.5;
+export const AIR_MM = 4.5;
 /** The height of one band of the outline, mm: one line of the background (12.5 pt), so each line meets one band. */
 export const BAND_MM = 4.41;
 /** The words follow the figure's outline line by line (the two outside reviews, 13 Dec: "a vertical wall ... the eye sees a hidden rectangle"), as a journal runs text round a
@@ -32,7 +32,17 @@ export const colOf = (w: number): number => (w - COL_GAP_MM) / 2;
 /** The share of the page's width the figure's box may take: a journal's one-and-a-half-column figure (the two outside reviews, 13 Dec: 118 to 138 mm on Letter). */
 export const FIG_W_SHARE = 0.66;
 /** The widest the figure's box is made (about 123 mm on Letter, 120 on the iPhone sheet). */
-export const figWMax = (w: number): number => FIG_W_SHARE * w;
+export const figWMax = (w: number, share: number = FIG_W_SHARE): number => share * w;
+/** A column plate's figure: half the text width, for a block whose words are few or whose view was printed before, with its words, readings and chart down the second column
+ *  (the magazine review, 13 Dec, recs 2 and 4: "size the art to the words", "one hero per view"). */
+export const HALF_W_SHARE = 0.5;
+/** A part's opening figure (a hero): the full width of the page and up to HERO_SHARE of its height, the words flowing into the paper its outline leaves where that is a line's measure,
+ *  and on in the columns under it (owner, 13 Dec 2026 evening: "can make some figures huge that's fine / Some magazines do that!!!", "Please be experimental", "take risks / But it has to
+ *  look beautiful"). */
+export const HERO_W_SHARE = 1;
+export const HERO_SHARE = 0.68;
+/** A block whose background is shorter than this many characters is set as a column plate: beside a two-thirds figure its words stopped halfway down (review, fault 2). */
+export const SHORT_CHARS = 700;
 /** The tallest the figure is made, as a share of the sheet's room (reviews: 48 to 52%). */
 export const FIG_SHARE = 0.5;
 /** The smallest a figure is made, as a share of the height it would have on a sheet of its own: a plate goes under what a sheet already holds only when its figure can be this large, and a
@@ -73,9 +83,10 @@ export const figShare = (room: number): number => FIG_SHARE * room;
  * of the background a band, where the words beside it start: AIR_MM clear of what the figure draws on that line, pockets shorter than POCKET_LINES bridged, neighbours eased to EASE_MM apart,
  * in whole SNAP_MM steps.
  */
-export function plateOf(rows: readonly number[], aspect: number, w: number, maxH: number, key: boolean | number = false): Plate {
-  const ext = Math.max(0, ...rows), far = w - MIN_MEASURE_MM;
-  const figW = Math.max(30, Math.min(figWMax(w), maxH * aspect, ext > 0 ? (far - AIR_MM) / ext : Infinity));
+export function plateOf(rows: readonly number[], aspect: number, w: number, maxH: number, key: boolean | number = false, share: number = FIG_W_SHARE): Plate {
+  // (a hero, the full width: a band its outline leaves too narrow for a line's measure is shut, the words go under it; any other figure leaves every band a measure)
+  const hero = share >= HERO_W_SHARE, ext = Math.max(0, ...rows), far = hero ? w : w - MIN_MEASURE_MM;
+  const figW = Math.max(30, Math.min(figWMax(w, share), maxH * aspect, ext > 0 && !hero ? (far - AIR_MM) / ext : Infinity));
   const figH = figW / aspect, n = Math.max(1, Math.ceil(figH / BAND_MM - 1e-9));
   // (each line: the widest of its band's rows and the row each side of them, so a name standing out of the outline is never cut across)
   const e: number[] = [];
@@ -93,7 +104,7 @@ export function plateOf(rows: readonly number[], aspect: number, w: number, maxH
   // (eased: a line starts at most EASE_MM from its neighbours, by moving the words away from the drawing; then set in whole SNAP_MM steps, never past the far edge)
   for (let i = 1; i < shut.length; i++) shut[i] = Math.max(shut[i]!, shut[i - 1]! - EASE_MM);
   for (let i = shut.length - 2; i >= 0; i--) shut[i] = Math.max(shut[i]!, shut[i + 1]! - EASE_MM);
-  const edge = shut.map((v) => Math.min(Math.ceil(v / SNAP_MM - 1e-9) * SNAP_MM, far));
+  const edge = shut.map((v) => { const x = Math.min(Math.ceil(v / SNAP_MM - 1e-9) * SNAP_MM, far); return hero && w - x < MIN_MEASURE_MM ? w : x; });
   const steps: Step[] = [];
   edge.forEach((x, i) => {
     const h = i < n ? Math.min(figH, (i + 1) * BAND_MM) - i * BAND_MM : KEY_MM, last = steps.at(-1);
@@ -115,7 +126,7 @@ const make = (from: Element, tag: string, cls: string): HTMLElement => { const e
 const copy = <T extends HTMLElement>(e: T): T => e.cloneNode(true) as T;
 
 /** The figure of a block (the first `figure.fig` in its top), its svg and the outline it carries, or null: a block with none, or with a figure the wrap design did not draw, is not a plate. */
-export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; aspect: number; key: boolean | number } | null {
+export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; left: number[] | null; aspect: number; key: boolean | number; again: boolean } | null {
   const top = first(kids(sec), 'top');
   const fig = top ? first(kids(top), 'fig') : undefined;
   if (!fig) return null;
@@ -125,7 +136,8 @@ export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; 
   if (!rows || !(aspect > 0.3 && aspect < 4)) return null;
   // (a caption with a lens key, as wide as a key; one that is the figure's number alone, narrow)
   const cap = first(kids(fig), 'fig-key');
-  return { fig, rows, aspect, key: !cap ? false : kids(cap).some((k) => has(k, 'fk-name')) ? true : NUM_W_MM };
+  const key = !cap ? false : kids(cap).some((k) => has(k, 'fk-name')) ? true : NUM_W_MM;
+  return { fig, rows, left: parseWrapAttr(svg?.getAttribute('data-wrap-l')), aspect, key, again: svg?.getAttribute('data-again') != null };
 }
 
 /** A block with a figure, taken apart for its plate: kept whole so a plate can be made again for another sheet. Every piece is the section's own (a copy of it): nothing is said twice and no number
@@ -134,12 +146,18 @@ export interface Story {
   /** the section the block was (its copy): the pieces that go on in the columns are styled as its fragments */
   sec: HTMLElement;
   head: HTMLElement[]; fig: HTMLElement; rows: number[]; aspect: number; key: boolean | number;
+  /** the outline read from the figure's right edge (figures/wrap.ts wrapRowsLeft), for a plate set at the right of the page; null where the figure carries none */
+  left: number[] | null;
+  /** a column plate (HALF_W_SHARE): its words are short, or its view was printed before (handout.ts marks the figure's svg `data-again`); never the opening block */
+  half: boolean;
   /** the block's key line, set as the plate's standfirst */
   line: HTMLElement | null;
   /** the background, a paragraph each; the empty shell a paragraph is printed in */
   paras: string[]; say: HTMLElement | null;
   /** its first paragraph opens the notes' words (handout.ts `lead`: set with a drop cap) */
   lead: boolean;
+  /** it opens a part of the talk (its kicker) with a view not printed before, and is not the opening block: its figure is a hero (HERO_W_SHARE) */
+  hero: boolean;
   /** the questions, whole */
   asks: HTMLElement[];
   /** what is on screen, the chart (or each of a slide's many pictures), then the sources: they print in the columns under the plate */
@@ -154,12 +172,17 @@ export function storyOf(sec: HTMLElement): Story | null {
   const t = kids(top), sayEl = first(parts, 'say');
   const many = parts.filter((p) => has(p, 'pic') && has(p, 'many'));
   const ps = sayEl ? kids(sayEl).filter((p) => !has(p, 'lbl')) : [];
+  const paras = ps.map((p) => p.textContent ?? '').filter((x) => x.trim()), lead = !!ps[0] && has(ps[0], 'lead');
+  const hero = !lead && !f.again && t.some((e) => has(e, 'kick'));
   return {
-    sec, fig: f.fig, rows: f.rows, aspect: f.aspect, key: f.key,
+    sec, fig: f.fig, rows: f.rows, left: f.left, aspect: f.aspect, key: f.key,
+    // (the opening figure, under the cover, is never a column plate: page 1 opens with the figure first, its words beside it)
+    half: !lead && !hero && (f.again || paras.join(' ').length < SHORT_CHARS),
+    hero,
     head: t.filter((e) => has(e, 'kick') || e.tagName.toLowerCase() === 'h2'),
     line: first(t, 'line-say') ?? null,
-    paras: ps.map((p) => p.textContent ?? '').filter((x) => x.trim()),
-    lead: !!ps[0] && has(ps[0], 'lead'),
+    paras,
+    lead,
     say: sayEl ? (sayEl.cloneNode(false) as HTMLElement) : null,
     asks: parts.filter((e) => has(e, 'ask')),
     after: [...t.filter((e) => has(e, 'screen') || (has(e, 'pic') && !has(e, 'many'))), ...many, ...parts.filter((e) => has(e, 'src'))],
@@ -178,8 +201,8 @@ export function paraEl(s: Story, text: string, cont = false, lead = false): HTML
 
 /** The plate's elements for a story at a figure size: the section (`slide plate`), its head (the kicker and title across), its body (the figure at the left, out of the flow and behind the
  *  words, as tall as `--fh`), and the words' box beside it with the floats in it (the key line goes in the head, across). The background and the questions are added by the one who measures (fill). */
-export function plateEls(s: Story, g: Plate): { plate: HTMLElement; head: HTMLElement; body: HTMLElement; text: HTMLElement } {
-  const plate = make(s.sec, 'section', `${s.sec.className} plate`), head = make(s.sec, 'div', 'plate-head');
+export function plateEls(s: Story, g: Plate, side: 'l' | 'r' = 'l'): { plate: HTMLElement; head: HTMLElement; body: HTMLElement; text: HTMLElement } {
+  const plate = make(s.sec, 'section', `${s.sec.className} plate${side === 'r' ? ' at-r' : ''}`), head = make(s.sec, 'div', 'plate-head');
   // (the key line across, under the title, before the figure: it never wraps round it, rec 2)
   head.append(...s.head.map(copy), ...(s.line ? [copy(s.line)] : []));
   const body = make(s.sec, 'div', 'plate-body'), text = make(s.sec, 'div', 'plate-text');
@@ -194,12 +217,14 @@ export function plateEls(s: Story, g: Plate): { plate: HTMLElement; head: HTMLEl
     return top < cut - 1e-6 && at > cut + 1e-6 ? [{ w: st.w, h: cut - top, dc: true }, { w: st.w, h: at - cut, dc: false }] : [{ ...st, dc: top < cut - 1e-6 }];
   });
   // (the initial's three lines start together, at the farthest of them, so the letter stands square beside all three)
-  const dcW = Math.max(0, ...runs.filter((r) => r.dc).map((r) => r.w));
-  if (s.lead) for (const r of runs) if (r.dc) r.w = dcW;
+  // (and never short of where the lines under them start: a block of words beside an initial that starts left of the lines below it read as a misaligned paragraph, 13 Dec proof)
+  const below = runs.find((r) => !r.dc)?.w ?? 0;
+  const dcW = Math.max(0, below - DC_MM, ...runs.filter((r) => r.dc).map((r) => r.w));
+  if (s.lead && side === 'l') for (const r of runs) if (r.dc) r.w = dcW;
   for (const st of runs) {
-    const sp = make(s.sec, 'div', 'plate-sp');
+    const sp = make(s.sec, 'div', side === 'r' ? 'plate-sp r' : 'plate-sp');
     sp.setAttribute('data-w', String(st.w));
-    if (st.dc) sp.setAttribute('data-dc-line', '');
+    if (st.dc && side === 'l') sp.setAttribute('data-dc-line', '');
     sp.style.setProperty('width', `${st.w}mm`); sp.style.setProperty('height', `${st.h.toFixed(2)}mm`);
     text.append(sp);
   }

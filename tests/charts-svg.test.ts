@@ -3,8 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CHARTS } from '../src/ui/charts/registry.ts';
-import { PAPER_COL_MM, PAPER_TEXT_PT, frameSvg, journalFrame, samePicture, idPrefix, svgColour } from '../src/ui/charts/svg.ts';
-import { PAPERS, MARGINS, GAP } from '../src/ui/deck/notes-pages.ts';
+import { frameSvg, samePicture, idPrefix, svgColour } from '../src/ui/charts/svg.ts';
 import type { Frame, TextShape } from '../src/ui/charts/scene.ts';
 import { ctxOf } from './charts-helpers.ts';
 
@@ -49,34 +48,19 @@ test('two slides\' pictures on one page never share a clip or a gradient name, a
   assert.equal(samePicture(a), samePicture(b));
 });
 
-test('on paper a chart is set as a journal figure: square corners, its words 6.1 and 6.5 pt at the column (critique rec 5), never above, every word in its place', () => {
+test('on paper a chart is the card\'s own drawing: its rounded corners and every word at the card\'s size in its place (owner 13 Dec evening: "It like even looks better in the app")', () => {
   const ink = [0, 0, 0, 1];
-  const pt = (330 / ((PAPER_COL_MM * 96) / 25.4)) * (96 / 72);
   const f = { w: 330, h: 100, label: 'x', shapes: [
     { k: 'clip', x: 0, y: 0, w: 330, h: 90, r: 10 }, { k: 'rect', x: 10, y: 10, w: 100, h: 20, r: 6, fill: [1, 0, 0, 1] }, { k: 'unclip' },
-    { k: 'text', x: 50, y: 40, s: 'PRE', size: 13.6, color: ink, halo: { color: [1, 1, 1, 1], w: 4 } },
-    { k: 'text', x: 60, y: 50, s: 'tick', size: 10, color: ink }, { k: 'text', x: 70, y: 60, s: 'small', size: 9.5, color: ink },
-    { k: 'text', x: 75, y: 65, s: 'tiny', size: 6, color: ink },
+    { k: 'band', top: [0, 50, 330, 30], bottom: [0, 80, 330, 80], fill: [1, 0, 0, 0.2] }, { k: 'path', pts: [0, 50, 330, 30], pen: { color: [1, 0, 0, 1], w: 4 } },
+    { k: 'text', x: 50, y: 40, s: 'P', size: 13.6, color: ink, italic: true }, { k: 'text', x: 58, y: 44, s: 'c', size: 9.5, color: ink, italic: true },
   ] } as unknown as Frame;
-  const j = journalFrame(f) as unknown as { shapes: Record<string, unknown>[] };
-  assert.equal(j.shapes[0]!.r, 0); assert.equal(j.shapes[1]!.r, 0);
-  const [big, mid, small, tiny] = j.shapes.filter((s) => s.k === 'text') as { size: number; x: number; y: number; halo?: { w: number } }[];
-  assert.ok(Math.abs(big!.size - PAPER_TEXT_PT.large * pt) < 1e-9 && Math.abs(big!.halo!.w - (4 * big!.size) / 13.6) < 1e-9, 'a large word set to 6.5 pt, its halo with it');
-  assert.ok(Math.abs(mid!.size - PAPER_TEXT_PT.large * pt) < 1e-9, 'the larger half at 6.5 pt');
-  assert.ok(Math.abs(small!.size - PAPER_TEXT_PT.small * pt) < 1e-9, 'the smaller half at 6.1 pt');
-  assert.equal(tiny!.size, 6, 'a word already smaller keeps its size');
-  assert.deepEqual([big!.x, big!.y, mid!.x, small!.y], [50, 40, 60, 60], 'each in its place');
-  assert.doesNotMatch(frameSvg(journalFrame(f)), /rx=/, 'no rounded corner on paper');
-  // (the column the words are sized for is the narrowest the notes print: A4's)
-  assert.ok(Math.abs(PAPER_COL_MM - (PAPERS.a4.w - 2 * MARGINS[1] - GAP) / 2) <= 2, `${PAPER_COL_MM} mm against A4's column`);
-});
-
-test('on paper a chart keeps its own drawing: its zones\' tints, its line and its colours (owner 13 Dec: "the ladder has no backgrounds like the real deal")', () => {
-  const ink = [0, 0, 0, 1];
-  const f = { w: 330, h: 100, label: 'x', shapes: [
-    { k: 'rect', x: 0, y: 0, w: 100, h: 90, fill: [0.9, 0.9, 1, 1] }, { k: 'band', top: [0, 50, 330, 30], bottom: [0, 80, 330, 80], fill: [1, 0, 0, 0.2] },
-    { k: 'path', pts: [0, 50, 330, 30], pen: { color: [1, 0, 0, 1], w: 4 } }, { k: 'text', x: 30, y: 45, s: '14', size: 13, color: ink },
-  ] } as unknown as Frame;
-  const j = journalFrame(f).shapes as unknown as Record<string, unknown>[];
-  assert.deepEqual(j.slice(0, 3), f.shapes.slice(0, 3), 'the tint, the fill and the line as the card draws them');
+  const svg = frameSvg(f, 'p1', 'Portal vein thrombosis');
+  assert.match(svg, /<clipPath id="p1c0"><rect [^>]*rx="10"/, 'the panel keeps its rounded corners');
+  assert.match(svg, /<rect x="10" y="10" width="100" height="20" rx="6"/, 'and the bar its own');
+  // (an equation's letter and its subscript keep the card's sizes and places: a word made smaller where it stood pulled them apart)
+  assert.match(svg, /<text x="50" y="40"[^>]*font-size="13.6"[^>]*>P<\/text>/);
+  assert.match(svg, /<text x="58" y="44"[^>]*font-size="9.5"[^>]*>c<\/text>/);
+  assert.match(svg, /^<svg [^>]*data-name="Portal vein thrombosis"/, 'the case it is of, for the notes to print over it');
+  assert.doesNotMatch(frameSvg(f), /data-name/, 'none where the card names none');
 });

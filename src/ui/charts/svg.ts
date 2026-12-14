@@ -40,35 +40,13 @@ function textOf(s: TextShape): string {
   return `${halo}<text${base} fill="${svgColour(s.color)}">${words}</text>`;
 }
 
-/** The narrowest column a chart prints in, mm (A4's, its margins and gutter taken off: notes-pages.ts; tests/charts-svg.test.ts holds the two together). A chart's words are sized for it. */
-export const PAPER_COL_MM = 87;
-/** A chart's words on paper, pt at the printed column (notes critique 13 Dec, rec 5; Nature asks 5 to 7 pt at final size): the smaller words of a chart 6.1, the rest 6.5, never above the
- *  7 pt caption under it. */
-export const PAPER_TEXT_PT = { small: 6.1, large: 6.5 } as const;
+// (on paper a chart is the card's own drawing, its rounded corners and its words at the card's sizes (owner, 13 Dec 2026 evening, on the notes set as a journal's figure: "Why is the
+// rectangle on the ladder on the resistance not rounded", "wtf is wrong with the equation and the arrows ... It like even looks better in the app": a word made smaller where it stood
+// pulled an equation's subscripts and a value's unit apart). Nothing printed may look worse than the same thing in the app.)
 
-/**
- * A chart's frame as a journal sets a figure (owner, 13 Dec 2026, on the notes: "Make notes better magazine like ... Need to look professional and beautiful ... Getting better but still not
- * quite"; the notes critique, rec 5): square corners (no rounded bar, panel or box), and every word at a figure's size, 6.1 pt for the chart's smaller words and 6.5 pt for the rest in the
- * narrowest printed column (a word already smaller keeps its size). Every word keeps its place and its anchor, so a smaller word never meets what its larger one did not. Everything else is
- * the card's own drawing: its zones' tints, its line, its colours and its numbers (owner, 13 Dec 2:17 PM, on the ladder drawn without its zones: "the ladder has no backgrounds like the real deal").
- */
-export function journalFrame(f: Frame): Frame {
-  // (px of the frame to a printed pt: the frame is drawn PAPER_COL_MM wide)
-  const pt = (f.w / ((PAPER_COL_MM * 96) / 25.4)) * (96 / 72);
-  const all = f.shapes as readonly Shape[];
-  const sizes = all.flatMap((s) => (s.k === 'text' ? [s.size] : [])).sort((a, b) => a - b);
-  const mid = sizes.length ? sizes[Math.floor(sizes.length / 2)]! : 0;
-  const shapes = all.map((s): Shape => {
-    if ((s.k === 'rect' || s.k === 'clip') && s.r) return { ...s, r: 0 };
-    if (s.k !== 'text') return s;
-    const size = Math.min(s.size, (s.size < mid ? PAPER_TEXT_PT.small : PAPER_TEXT_PT.large) * pt), k = size / s.size;
-    return k === 1 ? s : { ...s, size, ...(s.halo ? { halo: { ...s.halo, w: s.halo.w * k } } : {}) };
-  });
-  return { ...f, shapes };
-}
-
-/** One frame as an SVG element, its box the frame's own (w by h px); `id` keeps two pictures' clips and gradients apart on one page. */
-export function frameSvg(f: Frame, id = 'c'): string {
+/** One frame as an SVG element, its box the frame's own (w by h px); `id` keeps two pictures' clips and gradients apart on one page; `name`, the patient or case a picture is of
+ *  where the card names it beside the picture (a ladder's six cells), kept on the picture for the notes to print over it (`data-name`). */
+export function frameSvg(f: Frame, id = 'c', name = ''): string {
   const out: string[] = [];
   let k = 0, open = 0;
   for (const s of f.shapes as readonly Shape[]) {
@@ -122,7 +100,7 @@ export function frameSvg(f: Frame, id = 'c'): string {
   while (open-- > 0) out.push('</g>');
   // (its shape is the frame's own wherever the page sizes it: the box and its aspect ratio say the same, so a picture set to its column's width is never stretched or squashed)
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(f.w)} ${n(f.h)}" width="${n(f.w)}" height="${n(f.h)}" style="aspect-ratio: ${n(f.w)} / ${n(f.h)}"`
-    + ` role="img" aria-label="${esc(f.label)}"${f.cite ? ` data-cite="${esc(f.cite)}"` : ''}>${out.join('')}</svg>`;
+    + ` role="img" aria-label="${esc(f.label)}"${f.cite ? ` data-cite="${esc(f.cite)}"` : ''}${name ? ` data-name="${esc(name)}"` : ''}>${out.join('')}</svg>`;
 }
 
 /** Each slide's pictures on one page name their clips and gradients under the slide's own prefix (React's identifierPrefix, read by Chart's useId), so no two share a name. */

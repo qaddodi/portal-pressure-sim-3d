@@ -6,8 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GROUND_FULL, GROUND_WHITE, ROWS, figureAlpha, nameRects, parseColour, parseWrapAttr, whitenGround, wrapAttr, wrapRows } from '../src/ui/deck/figures/wrap.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
-import { AIR_MM, BAND_MM, COVER_FIG_SHARE, DC_LINES, DC_MM, KEY_MM, KEY_W_MM, EASE_MM, MIN_FIG_SHARE, MIN_MEASURE_MM, NUM_W_MM, POCKET_LINES, SNAP_MM, figWMax, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
-import { FREE_SHARE, paginate, sheetBox } from '../src/ui/deck/notes-pages.ts';
+import { AIR_MM, BAND_MM, COVER_FIG_SHARE, FIG_STEPS, DC_LINES, DC_MM, KEY_MM, KEY_W_MM, EASE_MM, MIN_FIG_SHARE, MIN_MEASURE_MM, NUM_W_MM, POCKET_LINES, SNAP_MM, figWMax, figShare, fill, plateEls, plateOf, roomOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
+import { FREE_SHARE, TRIES, paginate, sheetBox } from '../src/ui/deck/notes-pages.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 import { Doc, El, all, block, el } from './notes-wrap-dom.ts';
 
@@ -157,9 +157,10 @@ const asEl = (e: El): HTMLElement => e as unknown as HTMLElement;
 const dropEl = (e: HTMLElement): void => (e as unknown as El).remove();
 
 test('a block with a wrap figure is a story: its plate has the title and key line across, the figure at the left and the floats beside it; the rest waits for the columns', () => {
-  const d = new Doc(), sec = block(d, { fig: {}, say: 6 });
+  const d = new Doc(), sec = block(d, { fig: {}, say: 6, kick: true });
   const s = storyOf(asEl(sec.cloneNode(true)))!;
   assert.ok(s, 'a story');
+  assert.ok(s.hero, 'a block that opens a part with its figure is a hero');
   assert.equal(s.paras.length, 1);
   assert.deepEqual(s.after.map((e) => e.className.split(' ')[0]), ['screen', 'pic', 'src'], 'what is on screen, the chart and the sources go on under the plate');
   assert.equal(s.asks.length, 1);
@@ -292,6 +293,7 @@ test('every block with a figure wraps, however long, on Letter, A4 and the iPhon
     const plates = sheets.flatMap((s) => bandsOf(s).filter((b) => b.classList.contains('plate-band')));
     // (the figures are a journal's one-and-a-half-column size since the outside reviews, 13 Dec: a block that comes when more than a quarter of a sheet is free and its plate
     // will not fit there is set in the columns, its figure a column wide (rec 1c); every other figure block is a plate, and each figure prints once)
+    console.log('DBG', name, sheets.map((s) => s.children.map((c) => c.className + (c.className==='cols' ? '[' + all(c).filter((e)=>e.tagName==='h2'||e.classList.contains('fig')).map((e)=>e.tagName==='h2'?'h':'F').join('') + ']' : '')).join(' ')).join(' || '));
     assert.ok(plates.length >= 3, `${name}: the figure blocks are plates, the 40- and 90-sentence ones too (${plates.length})`);
     assert.equal(all(full).filter((e) => e.classList.contains('fig')).length, 4, `${name}: each figure once`);
     for (const s of sheets) for (const r of regionsOf(s)) for (const c of r.children) {
@@ -319,11 +321,12 @@ test('a plate under a sheet\'s columns closes them balanced: the region above it
   assert.ok(above.clientHeight - Math.max(a, b) < 0.5 * 96 / 25.4 + 1e-6, 'and it is no taller than the taller column needs, to half a millimetre');
 });
 
-test('a figure is made smaller, never under its least share, when that keeps its whole block on the sheet; one that cannot be kept keeps its full size', () => {
+test('a figure is made smaller, never under its least share, when that keeps its whole block on the sheet; one that cannot be kept is not made smaller for it', () => {
   const box = sheetBox('letter', true), room = roomOf(box);
   const want = Math.min(figShare(room.h), figWMax(room.w) / 1.25), fullW = want * 1.25;
   const lay = (picH: number) => {
-    const d = new Doc(), full = notes(d, [block(d, { fig: {}, say: 1, picH })]);
+    // (words enough for a full plate: a block of few words is a column plate, notes-wrap.ts SHORT_CHARS)
+    const d = new Doc(), full = notes(d, [block(d, { fig: {}, say: 19, picH })]);
     full.children.shift();   // (no cover: the plate opens a sheet of its own)
     paginate(d as unknown as Document, asEl(full), { box });
     const sheets = sheetsOf(full), body = all(full).find((e) => e.className === 'plate-body')!;
@@ -331,12 +334,16 @@ test('a figure is made smaller, never under its least share, when that keeps its
     return { figW: Number.parseFloat(body.vars['--fw']!), onPlateSheet };
   };
   const roomy = lay(190);
-  assert.ok(Math.abs(roomy.figW - fullW) < 0.1 && roomy.onPlateSheet, 'with room, the full figure and the chart under it');
+  // (a figure whose words end above its foot is set to their depth, never under the last of FIG_STEPS of its size: notes-pages.ts SNUG_TRIES)
+  const snug = FIG_STEPS.at(-1)! * fullW - 0.1;
+  assert.ok(roomy.figW <= fullW + 0.1 && roomy.figW >= snug && roomy.onPlateSheet, `with room, the figure (${roomy.figW.toFixed(1)} of ${fullW.toFixed(1)} mm) and the chart under it`);
   const tight = lay(500);
-  assert.ok(tight.figW < fullW - 1 && tight.figW >= MIN_FIG_SHARE * fullW - 0.01, `a smaller figure (${tight.figW.toFixed(1)} of ${fullW.toFixed(1)} mm) keeps the chart on its sheet`);
+  // (each sheet is laid in several versions, its figures at TRIES' scales of their size: never under MIN_FIG_SHARE of the smallest)
+  const least = Math.min(...TRIES.map((t) => t.scale)) * MIN_FIG_SHARE * fullW;
+  assert.ok(tight.figW < roomy.figW - 1 && tight.figW >= least - 0.01, `a smaller figure (${tight.figW.toFixed(1)} of ${fullW.toFixed(1)} mm) keeps the chart on its sheet`);
   assert.ok(tight.onPlateSheet);
   const never = lay(700);
-  assert.ok(Math.abs(never.figW - fullW) < 0.1 && !never.onPlateSheet, 'a chart no size can keep: the full figure, the chart on the next sheet');
+  assert.ok(never.figW >= snug && !never.onPlateSheet, 'a chart no size can keep: the figure is not made smaller for it, the chart on the next sheet');
 });
 
 test('a chart never breaks from its caption: a chart taller than a column still keeps its number under it', () => {
@@ -444,6 +451,7 @@ test('the white space: over many talks on Letter, A4 and the iPhone sheet, sheet
   for (const [name, box] of BOXES) {
     const empty: number[] = [];
     for (let t = 0; t < 20; t++) {
+      (globalThis as any).DBG = name === 'Letter' && t < 3;
       const d = new Doc();
       const blocks = Array.from({ length: 12 }, () => block(d, { say: 2 + Math.floor(rnd() * 12), ...(rnd() < 0.7 ? { fig: {} } : {}), picH: rnd() < 0.3 ? 0 : 150 + rnd() * 120 }));
       const full = notes(d, blocks);

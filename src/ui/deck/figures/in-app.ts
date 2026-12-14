@@ -20,7 +20,8 @@ import type { Deck } from '../../../decks/schema.ts';
 import { LOOKS, type LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
 import { figureSvg, figureWords } from './svg.ts';
-import { GRID_W, figureAlpha, nameRects, parseColour, whitenGround, wrapRows, type Rect } from './wrap.ts';
+import { GRID_W, INK_W, ISLAND_W, ROWS, figureAlpha, groundFaults, inkAttr, inkGrid, isPlate, islandAlpha, nameRects, onPaper, paperAlpha, parseColour, whitenGround, wrapRows,
+  wrapRowsLeft, type Rect } from './wrap.ts';
 import type { WalkHooks } from './run.ts';
 
 /** The page clock's speed for the walk: every glide and fade lands in a few frames (the capture's speed mode). */
@@ -53,7 +54,31 @@ export function roomOf(stage: { x: number; y: number; w: number; h: number }, ro
 
 /** The wrap design's alpha for the picture on `out` (wrap.ts): a small copy is read, the figure's own alpha and its outline are worked out in node-tested code, and the alpha is kept as a small PNG
  *  (white, the alpha in its alpha channel) that the page stretches over the figure. Null where the copy cannot be read: the figure then prints as a plain picture on its own ground. */
-function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], id: string): { id: string; mask: string; rows: number[] } | null {
+/** A copy of `out` `w` cells wide, read back (null where the canvas may not be read). */
+function readCopy(out: HTMLCanvasElement, w: number): { data: Uint8ClampedArray; w: number; h: number } | null {
+  const h = Math.max(8, Math.round((out.height * w) / out.width)), c = Object.assign(document.createElement('canvas'), { width: w, height: h });
+  try {
+    const g = c.getContext('2d', { willReadFrequently: true });
+    if (!g) return null;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(out, 0, 0, w, h);
+    return { data: g.getImageData(0, 0, w, h).data, w, h };
+  } catch { return null; } finally { free(c); }
+}
+/** An alpha (w x h, 0..1) as the PNG the page stretches over the picture: white, the alpha in its alpha channel. */
+function alphaPng(alpha: Float32Array, w: number, h: number): string {
+  const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
+  try {
+    const g = c.getContext('2d');
+    if (!g) return '';
+    const m = g.createImageData(w, h);
+    for (let i = 0; i < w * h; i++) { m.data[i * 4] = m.data[i * 4 + 1] = m.data[i * 4 + 2] = 255; m.data[i * 4 + 3] = Math.round(alpha[i]! * 255); }
+    g.putImageData(m, 0, 0);
+    return c.toDataURL('image/png');
+  } finally { free(c); }
+}
+type Wrap = { id: string; mask: string; rows: number[]; left: number[]; plate?: boolean; island?: Float32Array };
+function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], id: string): Wrap | null {
   const w = GRID_W, h = Math.max(8, Math.round((out.height * w) / out.width));
   const small = Object.assign(document.createElement('canvas'), { width: w, height: h });
   try {
@@ -64,12 +89,21 @@ function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], 
     const px = g.getImageData(0, 0, w, h);
     // (the ground the picture was laid on; its corner when the browser hands the colour back in a form this does not read)
     const rgb = parseColour(ground) ?? [px.data[0]!, px.data[1]!, px.data[2]!] as const;
-    const alpha = figureAlpha({ data: px.data, w, h }, rgb), rows = wrapRows(alpha, w, h, names);
+    // (a picture filled to its edges prints whole, a plate with rounded corners: its outline is its box)
+    if (isPlate({ data: px.data, w, h }, rgb)) { const box = Array.from({ length: ROWS }, () => 1); return { id, mask: '', rows: box, left: box, plate: true }; }
+    // (a drawing standing as one island on the ground is cut to its own shape, at ISLAND_W cells: no wash, glow or streak of the stage's ground round it; its outline is that shape)
+    const big = readCopy(out, ISLAND_W), cut = big ? islandAlpha(big, rgb) : null;
+    if (big && cut) {
+      const rows = wrapRows(cut, big.w, big.h, names), left = wrapRowsLeft(cut, big.w, big.h, names);
+      if (rows.some((v) => v > 0)) return { id, mask: alphaPng(cut, big.w, big.h), rows, left, island: cut };
+    }
+    const alpha = figureAlpha({ data: px.data, w, h }, rgb), rows = wrapRows(alpha, w, h, names), left = wrapRowsLeft(alpha, w, h, names);
     if (!rows.some((v) => v > 0)) return null;
-    const m = g.createImageData(w, h);
-    for (let i = 0; i < w * h; i++) { m.data[i * 4] = m.data[i * 4 + 1] = m.data[i * 4 + 2] = 255; m.data[i * 4 + 3] = Math.round(alpha[i]! * 255); }
+    // (the outline is read from the wash round what is drawn; the picture itself wears only the fade at its own edge, so nothing bleeds: wrap.ts paperAlpha)
+    const shown = paperAlpha(w, h), m = g.createImageData(w, h);
+    for (let i = 0; i < w * h; i++) { m.data[i * 4] = m.data[i * 4 + 1] = m.data[i * 4 + 2] = 255; m.data[i * 4 + 3] = Math.round(shown[i]! * 255); }
     g.putImageData(m, 0, 0);
-    return { id, mask: small.toDataURL('image/png'), rows };
+    return { id, mask: small.toDataURL('image/png'), rows, left };
   } finally { free(small); }
 }
 
@@ -82,6 +116,21 @@ function paperGround(out: HTMLCanvasElement, ground: string): void {
     whitenGround(px.data, rgb);
     g.putImageData(px, 0, 0);
   } catch { /* a canvas the page may not read: the figure keeps its ground */ }
+}
+
+/** The alpha the page lays on the picture, at w x h cells: the island's cut (resampled) or the frame's fade. */
+function shownAt(wrap: Wrap | null, w: number, h: number): Float32Array {
+  if (!wrap?.island) return paperAlpha(w, h);
+  const src = wrap.island, sw = ISLAND_W, sh = Math.round(src.length / sw), out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) out[y * w + x] = src[Math.min(sh - 1, Math.floor(((y + 0.5) * sh) / h)) * sw + Math.min(sw - 1, Math.floor(((x + 0.5) * sw) / w))]!;
+  return out;
+}
+/** What is wrong with the figure as it prints (wrap.ts groundFaults), read on an ISLAND_W copy of the print picture under the alpha the page lays on it. */
+function printFaults(out: HTMLCanvasElement, wrap: Wrap): string[] {
+  const px = readCopy(out, ISLAND_W);
+  if (!px) return [];
+  const alpha = wrap.plate ? new Float32Array(px.w * px.h).fill(1) : wrap.island && wrap.island.length === px.w * px.h ? wrap.island : paperAlpha(px.w, px.h);
+  return groundFaults({ data: onPaper(px, alpha), w: px.w, h: px.h }, { island: !!wrap.island, plate: !!wrap.plate });
 }
 
 /** The figure in its room now, with its names: one SVG, or the reason it could not be made. `id` names the figure on the notes page (its mask is found by it). */
@@ -106,12 +155,18 @@ async function drawFigure(label: string, ratio: number, id: string): Promise<{ s
     // (the wrap design: the picture's alpha and outline, from the picture before it is encoded; the names count as part of the figure's outline)
     const wrap = wrapOf(out, ground, nameRects(items, room), id);
     // (then the print copy's ground turned to paper white, so the fade softens only the drawing's cut edges: critique rec 8; the alpha above was read from the picture as drawn)
-    if (wrap) paperGround(out, ground);
+    if (wrap && !wrap.plate) paperGround(out, ground);
+    // (the figure judged as it prints: the ground bleeding round an island, a scene's frame not fading to paper, near-black areas; named on the figure and in the console, never hidden)
+    const faults = wrap ? printFaults(out, wrap) : [];
+    // (where a name may not stand on paper: the strong ink of the picture as it prints)
+    const inkPx = readCopy(out, INK_W), ink = inkPx ? inkAttr(inkGrid(inkPx, wrap?.plate ? undefined : shownAt(wrap, inkPx.w, inkPx.h)), inkPx.w, inkPx.h) : undefined;
+    if (faults.length) console.warn(`[notes] ${id}: ${faults.join('; ')}`);
     const blob = await new Promise<Blob | null>((ok) => out.toBlob(ok, 'image/jpeg', QUALITY));
     if (!blob) return { why: 'the figure could not be encoded' };
     const picture = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
     const words = figureWords(items, room);
-    return { svg: figureSvg({ stage: room, picture, items, label: words ? `${label}: ${words}` : label, ...(wrap ? { wrap } : {}) }) };
+    const { island: _cut, ...kept } = wrap ?? { island: undefined };
+    return { svg: figureSvg({ stage: room, picture, items, label: words ? `${label}: ${words}` : label, ...(wrap ? { wrap: kept as Omit<Wrap, 'island'> } : {}), faults, ...(ink ? { ink } : {}) }) };
   } finally { free(out); free(shot.canvas); }
 }
 
