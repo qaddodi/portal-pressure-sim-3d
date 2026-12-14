@@ -3,17 +3,18 @@
 // left, the number with its unit after it, and where the value started ("from 9.5") in a column of its own, so the numbers of a block and of every block read down one grid.
 // Everything comes from the card's own tile model (cards/tiles-2d.ts tileView: name, number, unit, the state it counts from), at the slide's end state; nothing is typed here.
 // A number is said once on the page: a reading the slide's words or its chart already print is left out (readoutsOf `printed`), and the HVPG fall a response slide shows is one row
-// that also says what it fell from, so the HVPG row does not say it again. The lab results are the lab table's once it prints them (LAB_READINGS).
+// that also says what it fell from, so the HVPG row does not say it again. The lab results are the lab table's (LAB_READINGS).
 import type { Slide } from '../../decks/schema.ts';
+import { LAB_KEYS } from './notes-labs.ts';
 import type { Fp } from '../talk/slide-states.ts';
 import { tileView, type TileView, type Fp as TileFp } from '../cards/tiles-2d.ts';
 import { withResponse } from '../../decks/hp/derived-tiles.ts';
 import { NOT_MEASURABLE } from '../cuts.ts';
 import { readingName } from '../../decks/say/prose.ts';
 
-/** The readings a lab table prints instead (notes-labs.ts: ascitic fluid saag, tp, aalb; serum albumin salb; kidney una, renin, renalPerf, rbf, rpp, iap; blood count and chemistry hb, hbTo, plt;
- *  the encephalopathy index he): the lab table's thread lists them here when its table prints them, so no reading is printed twice and none is lost in between. Empty until then. */
-export const LAB_READINGS: ReadonlySet<string> = new Set<string>();
+/** The readings the lab table prints instead (notes-labs.ts LAB_KEYS: ascitic fluid, serum albumin, kidney, blood count and chemistry,
+ *  the encephalopathy index), so no reading is printed twice and none is lost. */
+export const LAB_READINGS: ReadonlySet<string> = LAB_KEYS;
 
 /** One row of a block: the reading's name, its number, its unit (set tight after the number for a percent or a count in thousands), and what stands beside it. */
 export interface Readout {
