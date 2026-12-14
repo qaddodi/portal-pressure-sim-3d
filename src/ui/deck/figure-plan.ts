@@ -65,6 +65,11 @@ export interface FigurePlan {
   /** `reads`: the lobule's stations (captions.ts CapKey) whose pressure stands beside their names while this callout shows (3D only: the wedge slide's Sinusoids and central vein);
    *  `lit`: those of them that take the callout's colour */
   callout: { at: string; label: string; kind: string; reads?: string[]; lit?: string[] } | null;
+  /**
+   * The same list for a slide that has no pointer: the stations whose pressure stands beside their names
+   * (the four-patient slide asks for the central vein's, which parts Budd–Chiari from cirrhosis).
+   */
+  reads: string[];
   /** The readings on the figure (pv, ivc, ra, web, split) that no station label already carries, and the Circuit's (rLiver...). */
   sites: string[];
   calipers: CaliperItem[];
@@ -85,7 +90,8 @@ export interface FigurePlan {
   unresolved: string[];
 }
 
-export const EMPTY_PLAN: FigurePlan = { labels: [], tones: {}, glow: [], organs: [], res: [], lit: [], marks: [], caudate: false, caudateVeins: false, callout: null, sites: [], calipers: [], spans: [], spot: null, normalOutline: [], lapseGlow: [], ripple: null, steps: null, glowSeq: 0, since: null, bare: [], unresolved: [] };
+export const EMPTY_PLAN: FigurePlan = { labels: [], tones: {}, glow: [], organs: [], res: [], lit: [], marks: [], caudate: false, caudateVeins: false, callout: null,
+  reads: [], sites: [], calipers: [], spans: [], spot: null, normalOutline: [], lapseGlow: [], ripple: null, steps: null, glowSeq: 0, since: null, bare: [], unresolved: [] };
 
 // ── the words of a slide that point at the figure (presenter-words.js termList / slideTargets) ──
 const AUTO_TERMS = ['cavernoma'];
@@ -297,7 +303,8 @@ export function figurePlan(s: CopiedSlide): FigurePlan {
 
   return {
     labels: [...new Set(labelSet)], tones, glow: [...glow.values()], organs: pins, res: [...res.keys()], lit: [...lit], marks, caudate: pins.some((o) => o.id === 'caudate' || o.id === 'caudate-lobe'), caudateVeins: pins.some((o) => o.id === 'caudate'),
-    callout, sites, calipers, spans, spot: sp ? { edges: sp.edges, organs: sp.organs } : null, normalOutline, lapseGlow,
+    callout, reads: Array.isArray(s.reads) ? (s.reads as unknown[]).filter((x): x is string => typeof x === 'string') : [],
+    sites, calipers, spans, spot: sp ? { edges: sp.edges, organs: sp.organs } : null, normalOutline, lapseGlow,
     ripple: s.ripple === true ? true : typeof s.ripple === 'string' ? s.ripple : null, steps, glowSeq: seq, since, bare, unresolved,
   };
 }
