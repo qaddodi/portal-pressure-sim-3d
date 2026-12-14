@@ -33,7 +33,8 @@ export class SnapUnavailable extends Error { constructor(why: string) { super(wh
 /** Laps of the walk, real ms (the notes page's console line, and the test). */
 export interface SnapLaps { warm: number; prepare: number; figures: number[] }
 
-/** The picture a figure of `slide` is taken at: its end (`endOf`), or one of the slide's camera views, the end's picture moved to the beat that view is on (a card in front of the slide, its case or its
+/** The picture a figure of `slide` is taken at: its end (`endOf`), or one of the slide's camera views,
+ *  the end's picture moved to the beat that view is on (a card in front of the slide, its case or its
  *  question, is a beat of its own). `target` makes the output id of a beat. Pure. */
 export function itemFor<T extends { slideId: string; stop: number; beat: number; step: number | null; stepsOf: number; id: string }>(
   items: readonly T[], a: Pick<FigureAsk, 'slide' | 'at'>, front: number, target: (stop: number, beat: number) => string,

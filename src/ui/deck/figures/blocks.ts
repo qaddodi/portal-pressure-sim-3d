@@ -16,8 +16,9 @@ export type BoxName = keyof typeof BOX;
 /** The box for a subject of this shape (its width over its height, as the layout judges a slide's room: plan.ts figureAspect). */
 export const boxFor = (aspect: number): BoxName => (aspect < 1 ? 'tall' : 'wide');
 
-/** The moment of a slide a figure is drawn at: the slide's end (its last beat, its procedure done, as the room last sees it), or one of its camera views (`n` 0 is the slide's own, 1 on are its beats).
- *  (A moment that is none of these, a procedure's start or a slider's setting, is another kind here, with the walk's way of reaching it in in-app.ts `reach`.) */
+/** The moment of a slide a figure is drawn at: the slide's end (its last beat, its procedure done, as the room last sees it),
+ *  or one of its camera views (`n` 0 is the slide's own, 1 on are its beats).
+ *  (Another kind of moment, a procedure's start or a slider's setting, is added here with its way of being reached in snap-walk.ts and in-app.ts.) */
 export type Moment = { k: 'end' } | { k: 'view'; n: number };
 
 /** The most figures one block of the notes prints (a part of the talk that dives through four views of the lobule is the longest there is). */
@@ -80,7 +81,8 @@ const subset = (a: readonly string[], b: readonly string[]): boolean => a.every(
 /** True when picture `a` shows nothing that `b` does not: the same base, every name of `a` on `b`. */
 const within = (a: Picture, b: Picture): boolean => a.base === b.base && subset(a.names, b.names);
 
-/** The state of the patient each slide stands on, as a key: two slides with the same key are on the same patient, the same numbers. The 2D deck's fields apply to the slide before's in order (decks/hp/types.ts: a preset,
+/** The state of the patient each slide stands on, as a key: two slides with the same key are on the same patient, the same numbers.
+ *  The 2D deck's fields apply to the slide before's in order (decks/hp/types.ts: a preset,
  *  its days, parameters, action, ramp), so a slide that sets none leaves the patient as it was, and `sameAs` goes back to an earlier slide's settled state. A talk with no such fields (a person's own)
  *  has each slide's `model`, kept the same way. */
 export function patientStates(d: Pick<Deck, 'slides'>, cs: { slides: readonly unknown[] } | undefined): string[] {
@@ -132,7 +134,11 @@ export function figureAsks(d: Pick<Deck, 'id' | 'slides'>): FigureAsk[] {
       const pic = pictureOf(last, v, patients[i]!, false);
       if (!views.some((x) => x.pic.base === pic.base) && pic.base !== end.base) views.push({ v, pic });
     }
-    for (const x of views) if (plans.length < FIG_MAX - 1) plans.push({ block: first.id, slide: last.id, at: { k: 'view', n: x.v }, lens: lensOf(x.v), label: wordsOf(x.v > 0 ? last.beats?.[x.v - 1] : last.scene) });
+    for (const x of views) {
+      if (plans.length >= FIG_MAX - 1) break;
+      const sc = x.v > 0 ? last.beats?.[x.v - 1] : last.scene;
+      plans.push({ block: first.id, slide: last.id, at: { k: 'view', n: x.v }, lens: lensOf(x.v), label: wordsOf(sc) });
+    }
     // (the end: skipped when it is no news, but a block that has other figures keeps its end, which is the slide as it stands)
     const news = !recent.some((r) => within(end, r.pic));
     const upgrade = news && shown.length && recent.at(-1) && recent.at(-1)!.pic.base === end.base && subset(recent.at(-1)!.pic.names, end.names) && !plans.length;
