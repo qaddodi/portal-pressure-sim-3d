@@ -35,16 +35,18 @@ test('a talk prints a figure only on blocks the room sees one on, and each is ne
       assert.ok(b, `${d.id}/${a.of}: a block of the notes`);
       assert.ok(b.parts.some((p) => p.id === a.slide), `${d.id}/${a.block}: drawn at a card of its block`);
       assert.ok(showsFigure(s), `${d.id}/${a.slide}: shows the figure (no table, no centred panel)`);
-      assert.match(a.block, new RegExp(`^${a.of.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}(#[2-4])?$`), `${d.id}/${a.block}: the block's key`);
+      assert.match(a.block, new RegExp(`^${a.of.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}(#[2-6])?$`), `${d.id}/${a.block}: the block's key`);
       // (a slide whose buttons change its figure is a group, asked for whole even where its own state repeats the block before: states.ts)
     }
     for (const of of new Set(asks.map((a) => a.of))) {
       const mine = asks.filter((a) => a.of === of);
       assert.ok(mine.length <= FIG_MAX, `${d.id}/${of}: at most ${FIG_MAX} figures`);
       mine.forEach((a, k) => assert.equal(a.block, figKey(of, k + 1), `${d.id}/${of}: keys in print order`));
+      // (a slide's slider prints its series along the slider, no end of its own: slider-stops.ts, tests/notes-slider-stops.test.ts)
+      const along = mine.some((a) => a.at.k === 'slider'), isEnd = (m: typeof mine[number]['at']): boolean => m.k === 'end' || (m.k === 'rest' && m.rest === 'end');
       const last = mine.at(-1)!.at;
-      assert.ok(last.k === 'end' || (last.k === 'rest' && last.rest === 'end'), `${d.id}/${of}: the end prints last`);
-      assert.equal(mine.filter((a) => a.at.k === 'end' || (a.at.k === 'rest' && a.at.rest === 'end')).length, 1, `${d.id}/${of}: the end once`);
+      assert.ok(along ? last.k === 'slider' : isEnd(last), `${d.id}/${of}: the end prints last`);
+      assert.equal(mine.filter((a) => isEnd(a.at)).length, along ? 0 : 1, `${d.id}/${of}: the end once`);
       assert.equal(mine.at(-1)!.slide, bs.find((x) => x.parts[0]!.id === of)!.parts.at(-1)!.id, `${d.id}/${of}: the end is the block's last card`);
     }
     for (const b of bs) if (b.parts.at(-1)!.table) assert.ok(!asks.some((a) => a.of === b.parts[0]!.id), `${d.id}/${b.parts[0]!.id}: a summary table prints no figure`);
@@ -180,7 +182,8 @@ test('on paper a name grows toward 8 pt about its middle, never past the figure,
 
 test('the notes place each figure under its block\'s key line, inside the block\'s top, with its lens key in words; the notes without figures are as they were', async () => {
   const d = (await loadBuiltin('ncph'))!;
-  const asks = figureAsks(d);
+  // (a slider's later figures are the group's panels, printed as one figure with the first: tests/notes-figure-group.test.ts)
+  const asks = figureAsks(d).filter((a) => a.at.k !== 'slider' || a.at.n === 1);
   assert.ok(asks.length >= 3, 'NCPH has figures');
   const figs = new Map(asks.map((a) => [a.block, `<svg data-fig="${a.block}"></svg>`]));
   const plain = handoutHTML(d, []), withFigs = handoutHTML(d, [], '', undefined, figs);

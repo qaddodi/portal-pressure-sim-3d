@@ -6,6 +6,7 @@ import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import type { Deck } from '../src/decks/schema.ts';
 import { figureAsks, showsFigure } from '../src/ui/deck/figures/blocks.ts';
 import { blocksOf } from '../src/ui/deck/notes-model.ts';
+import { sliderOf } from '../src/ui/deck/figures/slider-stops.ts';
 import { buttonStates, movesFigure, ownFigure, sameAs, sameKey, stampState, stateKey } from '../src/ui/deck/figures/states.ts';
 
 const IDS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
@@ -17,7 +18,7 @@ test('every slide with a compare row that moves the figure is asked for as a gro
     const asks = figureAsks(d), keys = new Set<string>();
     for (const a of asks) { assert.ok(!keys.has(a.block), `${d.id}/${a.block}: a key is asked once`); keys.add(a.block); }
     for (const b of blocksOf(d)) {
-      const id = b.parts[0]!.id, last = b.parts.at(-1)!, states = showsFigure(last) ? buttonStates(last) : null;
+      const id = b.parts[0]!.id, last = b.parts.at(-1)!, states = showsFigure(last) && !sliderOf(last) ? buttonStates(last) : null;
       const mine = asks.filter((a) => a.button && a.slide === last.id);
       if (!states) { assert.equal(mine.length, 0, `${d.id}/${id}: no buttons that move the figure, no button figures`); continue; }
       groups++;
