@@ -521,6 +521,8 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   // Sites and causes
   // (on paper nothing lights: the numbers stand on the figure at once)
   ['The numbers light in turn along the route, through both lobes;', 'The numbers follow the route, through both lobes;'],
+  // (TIPS complete 17: the table reads 6.8 against 2.7 mmHg, not "only a little lower"; his pick on the PSG card, 14 Dec 9:18 AM ET, which carried this rewording)
+  ['and a 12 mm stent only a little lower,', 'and a 12 mm stent lower still,'],
   ['The profile in the data card runs from the splanchnic veins to the right atrium:', 'The pressure profile runs from the splanchnic veins to the right atrium:'],
   // (the notes print this slide's figure colored by congestion, so a sentence about the pressure-drop coloring described a figure the reader cannot see (Sites 7, 14 Dec))
   ['On the pressure drop view, the thrombosed veins stand out.', ''],

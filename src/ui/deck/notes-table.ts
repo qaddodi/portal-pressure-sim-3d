@@ -9,6 +9,7 @@ import { tableModel, type Cell, type Fp, type ResolvedRow } from '../talk/table-
 import { bakedById } from '../charts/baked/store.ts';
 import { fact, type Fact } from '../../clinical/facts.ts';
 import { GAPS } from './notes-type.ts';
+import { hvpgBesideStent, PSG } from '../../engine/hv-flag.ts';
 
 const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
@@ -86,7 +87,11 @@ export function summaryTableHTML(d: Deck, parts: readonly Slide[], fpAt: (id: st
   const m = tableModel(spec, rows, fpAt);
   if (m.rows.some((r) => r.cells.some((c) => c.kind === 'pend'))) return '';
   const units = m.cols.some((c) => c.unit);
-  const head = `<thead><tr><th scope="col">${esc(m.rowHead)}</th>${m.cols.map((c) => `<th scope="col" class="tr">${esc(c.label)}</th>`).join('')}</tr>`
+  // (once a stent is in, the gradient is the PSG (his pick, 14 Dec 9:18 AM ET: "PSG once a stent is in"): the column is named for what its rows read, both where a row before the stent
+  // stands with those after it)
+  const stented = rows.filter((r) => hvpgBesideStent(r.f)).length, label = (c: { k: string; label: string }): string =>
+    (c.k !== 'ppg' || !stented ? c.label : stented === rows.length ? PSG.short : `${c.label} · ${PSG.short}`);
+  const head = `<thead><tr><th scope="col">${esc(m.rowHead)}</th>${m.cols.map((c) => `<th scope="col" class="tr">${esc(label(c))}</th>`).join('')}</tr>`
     + (units ? `<tr class="tu"><th></th>${unitRuns(m.cols.map((c) => c.unit)).map((u) => `<th class="tu1"${u.span > 1 ? ` colspan="${u.span}"` : ''}>${esc(u.unit)}</th>`).join('')}</tr>` : '')
     + '</thead>';
   const body = m.rows.map((r) => {
@@ -95,7 +100,9 @@ export function summaryTableHTML(d: Deck, parts: readonly Slide[], fpAt: (id: st
     return `<tr${r.ref ? ' class="ref"' : ''}><th scope="row">${site}${esc(r.title)}${under}</th>${r.cells.map(cellHTML).join('')}</tr>`;
   }).join('');
   const normal = normalRow(m.cols, m.ascCols);
-  const cap = `<p class="pic-cap"><b class="tk-no">Table ${no}</b><span class="fk-name"> ${esc(m.legend)}</span></p>`;
+  const both = stented > 0 && stented < rows.length && m.cols.some((c) => c.k === 'ppg');
+  const legend = both ? `${m.legend} ${PSG.short}: the gradient with a stent in.` : m.legend;
+  const cap = `<p class="pic-cap"><b class="tk-no">Table ${no}</b><span class="fk-name"> ${esc(legend)}</span></p>`;
   return `<figure class="pic wide tbl" style="--wide:${TABLE_W}"><table class="labs tsum">${head}<tbody>${normal}${body}</tbody></table>${cap}</figure>`;
 }
 

@@ -5,6 +5,7 @@ import { look, type Look } from '../looks.ts';
 import type { Rgba } from '../colour.ts';
 import type { Frame, Shape, TextShape } from '../scene.ts';
 import { measure } from '../measure.ts';
+import { PSG } from '../../../engine/hv-flag.ts';
 import {
   COLS, DROP, DROP_NAMES, KEY, PANELS, TITLES, TR, VW, dropIn, dropLayout, keyCols, smooth01, stentSpan, ten, traceFit, traceFor, traceIn, traceLayout, xAt, type Panel, type StentState, type TraceIn,
 } from './model.ts';
@@ -101,7 +102,9 @@ export { PANELS };
 export interface DropOpts { to?: 'ppg' | 'stent'; max?: number }
 export function dropFrame(st: StentState, c: ChartCtx, o: DropOpts = {}): Frame {
   const { fs } = unitSize(c), p = new Pic(c, fs), G = dropLayout(fs), id = st.id;
-  const label = st.have ? `${id}, where the pressure goes: ${ten(st.dp)} mmHg across the stent${o.to === 'ppg' ? `, ${ten(st.ppg)} mmHg PPG` : ''}` : `${id}: no stent`;
+  // (on paper the gradient with a stent in is the PSG, as the notes' words and table name it: his pick, 14 Dec, "PSG once a stent is in"; the card keeps its PPG)
+  const grad = c.paper ? PSG.short : 'PPG';
+  const label = st.have ? `${id}, where the pressure goes: ${ten(st.dp)} mmHg across the stent${o.to === 'ppg' ? `, ${ten(st.ppg)} mmHg ${grad}` : ''}` : `${id}: no stent`;
   if (!st.have) return empty(p, G.h, id, 'Where the pressure goes.');
   const D = dropIn(st, o), tr = D.o, N = tr.x.length - 1, ex = 1, on = D.on, len = D.len, { px0, px1, ppg, pHi } = D;
   const xa = tr.x[0]!, xb = tr.x[N]!, ky = (G.yB - G.yT) / Math.max(1e-6, pHi), Y = (v: number) => clamp(G.yB - v * ky, G.yT, G.yB);
@@ -125,7 +128,7 @@ export function dropFrame(st: StentState, c: ChartCtx, o: DropOpts = {}): Frame 
     for (let i = 0; i <= N; i++) { if (on_[i] || on_[i + 1]) run.push(line[2 * i]!, line[2 * i + 1]!); else flush(); }
     flush();
   }
-  p.text(4, Y(ppg) - 0.8 * fs, D.ppgWord, 'stent.mark.text', fs, 'start', ex * on);
+  p.text(4, Y(ppg) - 0.8 * fs, D.ppgWord.replace(/^PPG\b/, grad), 'stent.mark.text', fs, 'start', ex * on);
   p.text(4, G.baseY, 'Portal vein', 'stent.cap', fs, 'start', ex);
   p.text((px0 + px1) / 2, G.baseY, 'Stent', 'stent.cap', fs, 'middle', ex);
   p.text(DROP.w - 4, G.baseY, 'IVC', 'stent.cap', fs, 'end', ex);

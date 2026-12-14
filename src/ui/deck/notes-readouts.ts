@@ -12,6 +12,7 @@ import { withResponse } from '../../decks/hp/derived-tiles.ts';
 import { NOT_MEASURABLE } from '../cuts.ts';
 import { readingName } from '../../decks/say/prose.ts';
 import { STATION_KEYS, paperWhole } from '../text/tokens.ts';
+import { hvpgBesideStent, PSG } from '../../engine/hv-flag.ts';
 
 /** The readings the lab table prints instead (notes-labs.ts LAB_KEYS: ascitic fluid, serum albumin, kidney, blood count and chemistry,
  *  the encephalopathy index), so no reading is printed twice and none is lost. */
@@ -104,6 +105,8 @@ export function readoutsOf(s: Slide, fp: Fp | null, before: Fp | null, at: (id: 
     const t = tileView(k, (resp ?? fp) as TileFp, { ref, key: spec.key.includes(k) });
     const r = rowOf(t);
     if (!r) continue;
+    // (with a stent in, the gradient is named the PSG on paper, as the words and the table name it: his pick, 14 Dec, "PSG once a stent is in")
+    if (k === 'ppg' && hvpgBesideStent(resp ?? fp)) r.name = PSG.short;
     // (a number the page already prints, in the slide's words, on its chart or in its figure, is not said again)
     if (printedBy(r, printed, labels)) continue;
     rows.push(r);
