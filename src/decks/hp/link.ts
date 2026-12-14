@@ -15,7 +15,7 @@ import { mergeStates } from '../../ui/charts/baked/view.ts';
 import { copiedOf } from './copied-of.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { viewAt } from '../../ui/deck/presenter-machine.ts';
-import { lapseStart, playLapse, playsLapse, readyLapse, showLapseEnd, stopLapse } from './lapse.ts';
+import { lapseStart, playLapse, playsLapse, readyLapse, showLapseEnd, startFpOf, stopLapse } from './lapse.ts';
 import { lapseViewNow, registerLapseShow, type LapseShown, type LapseView } from './lapse-view.ts';
 import { slideLanded, onLanded } from '../../ui/deck/landing.ts';
 import { pushFor, showPushEnd } from './lapse-push.ts';
@@ -97,7 +97,11 @@ export function linkStates(deck: Deck): () => void {
     // (the slide on show, for the one rule that has its cards follow the live model while a control plays it away from the slide's state: ui/talk/slide-live.ts)
     setLiveSlide(stop.kind === 'slide' ? `${deck.id}/${ids[i]}` : null);
     // (the figure's station labels print this state's pressures and flows while the model rests on it, or a control of the slide is pressed: scene/labels/settled.ts)
-    setShownFp(stop.kind === 'slide' ? (shown?.[i]?.fp as Record<string, unknown> | undefined) : null, stop.kind === 'slide' && useVariant.getState().key === `${deck.id}/${ids[i]}`);
+    // (a time-lapse shown at its day 0, the capture's rest: the model stands on the days' start, so the labels print that state's numbers,
+    //  never the slide's own end: Two lesions "Clot", day 0 read 25.7 for 33.0)
+    const dayZero = stop.kind === 'slide' && lapseShown === 'start' ? (startFpOf(res, i) as Record<string, unknown> | null) : null;
+    const pressed = stop.kind === 'slide' && useVariant.getState().key === `${deck.id}/${ids[i]}`;
+    setShownFp(stop.kind === 'slide' ? (dayZero ?? (shown?.[i]?.fp as Record<string, unknown> | undefined)) : null, pressed);
     const r: Readings = readingsOf(shown?.[i]?.fp, live);
     for (const n of named) {
       const fp = shown?.[ids.indexOf(n.at)]?.fp;
@@ -144,7 +148,7 @@ export function linkStates(deck: Deck): () => void {
         readyLapse(key, cs);
         // (the capture's day 0: the figure is put on the start state at once, and the days are never played)
         sendEngine({ type: 'morph', snap: start, ms: asked ? 0 : MORPH_MS });
-        if (asked) { lapseShown = 'start'; } else {
+        if (asked) { lapseShown = 'start'; setShownFp(startFpOf(res, i) as Record<string, unknown> | null); } else {
           waiting = { stop: pos.stop, run: () => playLapse(key, cs, start, snap, () => {}, reduce, push, true) };
           if (cam) pushedAt = pos.stop;
           tryRun();
