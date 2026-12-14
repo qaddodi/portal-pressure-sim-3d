@@ -9,6 +9,7 @@
 // the speaker what to press or ask, keeps the finding after "Tap X:", and turns a talk's cross-reference into a plain one.
 import type { Deck, Slide } from '../schema.ts';
 import { PLAIN, PLAIN_DROP } from './plain.ts';
+import { PROSE, withoutLimits } from './prose.ts';
 
 /** The talks' words and the notes' textbook words in their place, in the order they apply. */
 export const TEXTBOOK: readonly (readonly [string, string])[] = [
@@ -599,9 +600,11 @@ function plainSentence(s: string): string {
 /** The notes' words for a talk's words: TEXTBOOK's pairs, then the general pass, sentence by sentence. Text with no app words comes back as it was. */
 export function textbook(t: string): string {
   if (!t) return t;
-  let out = t;
+  // (the captions that say where the engine parts from patients go whole before any pair reads the words: prose.ts)
+  let out = withoutLimits(t);
   for (const [from, to] of TEXTBOOK) if (out.includes(from)) out = out.split(from).join(to);
   for (const [from, to] of PLAIN) out = typeof from === 'string' ? out.split(from).join(to) : out.replace(from, to);
+  for (const [from, to] of PROSE) out = typeof from === 'string' ? out.split(from).join(to) : out.replace(from, to);
   out = out.replace(/\b[Tt]he “([^”]+)” talks?\b/g, "“$1”");
   const parts = out.split(/(?<=[.?!])\s+(?=[A-Z(“])/).map(plainSentence).filter((x) => x.trim());
   return parts.join(' ').replace(/\s{2,}/g, ' ').trim();
