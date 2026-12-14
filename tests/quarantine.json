@@ -65,11 +65,5 @@
   "why": "Passes (160 of 160) but takes 294 s alone in the cloud container, over the gate's 150 s per-file limit; selected by a sinusoid caption change that touches no shader (14 Dec, figure names thread). Needs the build-once fix the gate's 30 s warning asks for.",
   "since": "2026-12-14",
   "expires": "2026-12-21"
- },
- "tests/say-lines.test.ts": {
-  "owner": "Clinical words thread (deck words)",
-  "why": "two-lesions slide 'summary' has a say line with markup or an em dash since 3f15023fc (H5: split the long deck lines); red at the integration branch tip on 14 Dec, not touched by the notes cover push.",
-  "since": "2026-12-14",
-  "expires": "2026-12-21"
  }
 }
