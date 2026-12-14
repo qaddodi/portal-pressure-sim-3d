@@ -50,7 +50,7 @@ export function setBaked(id: string, b: BakedDeck | null): boolean {
   fetched.delete(id);
   return false;
 }
-export const forgetBaked = () => { held.clear(); fetched.clear(); loading.clear(); waiting.clear(); };
+export const forgetBaked = () => { held.clear(); fetched.clear(); loading.clear(); waiting.clear(); fetching.clear(); };
 
 /** Fetches a deck's file once. The talk waits for it at most CHARTS_FETCH_MS and then opens; the transfer is never cut. A file that comes after the wait is laid in when it comes, the deck's
  *  words are matched with it again (trustBaked) and `onBakedLate` hears it, so the talk's states switch from the live chain to the file. Before (6 Dec), the wait aborted the transfer: a file
@@ -58,9 +58,14 @@ export const forgetBaked = () => { held.clear(); fetched.clear(); loading.clear(
  *  that chain on an iPhone, and a headless run logged "signal is aborted" with the file 94 kB and 0.3 s away. */
 export function loadBakedDeck(id: string): Promise<void> {
   let p = loading.get(id);
-  if (!p) { p = browser ? waitFor(fetchDeck(id), CHARTS_FETCH_MS) : Promise.resolve(); loading.set(id, p); }
+  if (!p) { p = browser ? waitFor(fetchOnce(id), CHARTS_FETCH_MS) : Promise.resolve(); loading.set(id, p); }
   return p;
 }
+// (one transfer for each deck, whoever asks: the talk waits for it at most CHARTS_FETCH_MS, the printed notes for all of it)
+const fetching = new Map<string, Promise<void>>();
+const fetchOnce = (id: string): Promise<void> => { let p = fetching.get(id); if (!p) { p = fetchDeck(id); fetching.set(id, p); } return p; };
+/** The deck's file, waited for until it is in or has failed (no time limit of the talk's own): the printed notes wait for their charts and never print a card that is still "working this out". */
+export const loadBakedDeckWhole = (id: string): Promise<void> => (browser ? fetchOnce(id) : Promise.resolve());
 /** `p`, or nothing once `ms` of real time have gone (p goes on). */
 export function waitFor(p: Promise<void>, ms: number): Promise<void> {
   return new Promise<void>((done) => { const t = clock.afterReal(() => done(), ms); void p.finally(() => { clock.cancel(t); done(); }); });
