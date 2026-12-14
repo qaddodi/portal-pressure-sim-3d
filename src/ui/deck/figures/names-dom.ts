@@ -25,10 +25,17 @@ function picOf(svg: Element, vb: { w: number; h: number }): { w: number; h: numb
   return w > 0 && h > 0 ? { w, h } : { w: vb.w, h: vb.h };
 }
 
+/** A text the app turned (a probe's reading, a catheter brace's: svg.ts itemSvg writes its turn as the text's own `transform`).
+ *  Its x and y are the turn's middle, so a name of turned text is grown and slid as a whole by its group's transform and never
+ *  re-set, stacked in two lines or moved to a column by its own x and y. */
+const turned = (t: Element): boolean => tag(t) === 'text' && t.getAttribute('transform') != null;
+/** Whether a name holds a turned text. */
+const hasTurned = (g: Element): boolean => kids(g).some(turned);
+
 const nameEls = (svg: Element): Element[] => kids(svg).filter((g) => tag(g) === 'g' && g.getAttribute('data-name') != null);
 const textsOf = (g: Element): NameText[] => kids(g).map((t) => ({ x: num(t, 'x'), y: num(t, 'y'), size: num(t, 'font-size'), ...(t.getAttribute('data-val') != null ? { val: true } : {}) }));
 /** The name in two lines, when it is all text (a chip's ground would need its own shape). */
-const stackFor = (g: Element, b: NameBox): Stack | null => (kids(g).every((t) => tag(t) === 'text' && num(t, 'font-size') > 0) ? stackOf(b, textsOf(g)) : null);
+const stackFor = (g: Element, b: NameBox): Stack | null => (kids(g).every((t) => tag(t) === 'text' && num(t, 'font-size') > 0 && !turned(t)) ? stackOf(b, textsOf(g)) : null);
 
 /** Sets the name's texts in two lines, aligned to the box's left or right, and keeps the new box on the group. */
 function setStacked(g: Element, s: Stack, align: 'l' | 'r'): void {
@@ -48,25 +55,73 @@ function shift(g: Element, dx: number, dy: number): void {
   }
 }
 
-/** The leaders' dots and the leaders (each its element and two ends) the app drew straight on the figure. */
+/** The numbers of a path's own placing as svg.ts itemSvg writes it, `translate(tx ty) matrix(a b c d e f)`, or null for a path that carries another. */
+function pathPlace(el: Element): { at: (x: number, y: number) => Pt; scale: number } | null {
+  const m = /^translate\((-?[\d.e-]+) (-?[\d.e-]+)\) matrix\((-?[\d.e-]+) (-?[\d.e-]+) (-?[\d.e-]+) (-?[\d.e-]+) (-?[\d.e-]+) (-?[\d.e-]+)\)$/.exec(el.getAttribute('transform') ?? '');
+  if (!m) return null;
+  const [tx, ty, a, b, c, d, e, f] = m.slice(1).map(Number) as [number, number, number, number, number, number, number, number];
+  return { at: (x, y) => ({ x: a * x + c * y + e + tx, y: b * x + d * y + f + ty }), scale: Math.sqrt(Math.abs(a * d - b * c)) };
+}
+/** The points of a straight run of path data (absolute M, L, H and V only: how the app draws a leader), or null for any other path (a curve, a brace, a shape). */
+function runOf(d: string): Pt[] | null {
+  const pts: Pt[] = [];
+  const parts = d.match(/[A-Za-z][^A-Za-z]*/g);
+  if (!parts || parts.join('') !== d.trim()) return null;
+  for (const part of parts) {
+    const cmd = part[0]!, nums = (part.slice(1).match(/-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? []).map(Number), last = pts.at(-1);
+    if (cmd === 'M' || cmd === 'L') {
+      if (!nums.length || nums.length % 2) return null;
+      for (let i = 0; i < nums.length; i += 2) pts.push({ x: nums[i]!, y: nums[i + 1]! });
+    } else if ((cmd === 'H' || cmd === 'V') && last && nums.length) {
+      for (const v of nums) pts.push(cmd === 'H' ? { x: v, y: pts.at(-1)!.y } : { x: pts.at(-1)!.x, y: v });
+    } else return null;
+  }
+  return pts.length >= 2 && pts.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)) ? pts : null;
+}
+/** A dot as the app draws it, as a small rounded square (a box) or a small filled circle (capture-dom.ts writes a circle as two arcs): its middle in the figure's units, or null for anything else. */
+function dotMiddle(e: Element): Pt | null {
+  if (tag(e) === 'rect') {
+    const x = num(e, 'x'), y = num(e, 'y'), w = num(e, 'width'), h = num(e, 'height');
+    return Math.abs(w - h) < 0.3 && w >= 4 && w <= 8 && num(e, 'rx') >= w / 2 - 0.6 ? { x: x + w / 2, y: y + h / 2 } : null;
+  }
+  if (tag(e) !== 'path' || (e.getAttribute('fill') ?? 'none') === 'none') return null;
+  const m = /^M(-?[\d.e-]+) (-?[\d.e-]+)a([\d.e-]+) ([\d.e-]+) 0 1 0 (-?[\d.e-]+) 0a/.exec(e.getAttribute('d') ?? ''), at = pathPlace(e);
+  if (!m || !at) return null;
+  const r = Number(m[3]);
+  return Math.abs(Number(m[3]) - Number(m[4])) < 0.01 && Math.abs(Number(m[5]) - 2 * r) < 0.01 && 2 * r * at.scale >= 4 && 2 * r * at.scale <= 8 ? at.at(Number(m[1]) + r, Number(m[2])) : null;
+}
+/** A path drawn as a leader: stroked, not filled, a straight run (runOf); its two ends in the figure's units. */
+function pathLeader(e: Element): [Pt, Pt] | null {
+  if (tag(e) !== 'path' || (e.getAttribute('fill') ?? 'none') !== 'none' || (e.getAttribute('stroke') ?? 'none') === 'none') return null;
+  const run = runOf(e.getAttribute('d') ?? ''), at = pathPlace(e);
+  if (!run || !at) return null;
+  const a = at.at(run[0]!.x, run[0]!.y), b = at.at(run.at(-1)!.x, run.at(-1)!.y);
+  return Math.hypot(a.x - b.x, a.y - b.y) > 3 ? [a, b] : null;
+}
+
+/** The leaders' dots and the leaders (each its element and two ends) the app drew straight on the figure: a line, a thin box, or a straight path (the catheter stack's leaders and dots are paths,
+ *  capture-dom.ts svgShape), so a name that is slid on paper keeps its leader whichever way the app drew it. */
 function marksOf(svg: Element): { dots: Pt[]; leads: { el: Element; ends: readonly [Pt, Pt] }[] } {
   const dots: Pt[] = [], leads: { el: Element; ends: readonly [Pt, Pt] }[] = [];
   for (const e of kids(svg)) {
     if (tag(e) === 'line') leads.push({ el: e, ends: [{ x: num(e, 'x1'), y: num(e, 'y1') }, { x: num(e, 'x2'), y: num(e, 'y2') }] });
+    const dm = dotMiddle(e), pl = pathLeader(e);
+    if (pl) leads.push({ el: e, ends: pl });
+    if (dm) { dots.push(dm); continue; }
     if (tag(e) !== 'rect') continue;
     const x = num(e, 'x'), y = num(e, 'y'), w = num(e, 'width'), h = num(e, 'height');
-    // (a dot: the small rounded square at a leader's vessel end; a leader: a box one pixel thin)
-    if (Math.abs(w - h) < 0.3 && w >= 4 && w <= 8 && num(e, 'rx') >= w / 2 - 0.6) dots.push({ x: x + w / 2, y: y + h / 2 });
-    else if (h <= 1.5 && w > 3) leads.push({ el: e, ends: [{ x, y: y + h / 2 }, { x: x + w, y: y + h / 2 }] });
+    // (a leader: a box one pixel thin)
+    if (h <= 1.5 && w > 3) leads.push({ el: e, ends: [{ x, y: y + h / 2 }, { x: x + w, y: y + h / 2 }] });
     else if (w <= 1.5 && h > 3) leads.push({ el: e, ends: [{ x: x + w / 2, y }, { x: x + w / 2, y: y + h }] });
   }
   return { dots, leads };
 }
-/** A leader's paint, whichever way the app drew it: a line's stroke, a thin box's fill. */
+/** A leader's paint, whichever way the app drew it: a line's or a path's stroke (a path's width in its own units, made the figure's), a thin box's fill. */
 function leadPaint(el: Element): { color: string; w: string; op: string | null } {
-  const line = tag(el) === 'line';
-  return { color: el.getAttribute(line ? 'stroke' : 'fill') ?? 'currentColor', w: line ? el.getAttribute('stroke-width') ?? '1' : r1(Math.min(num(el, 'width'), num(el, 'height'))),
-    op: el.getAttribute('opacity') };
+  const stroked = tag(el) === 'line' || tag(el) === 'path';
+  const sw = Number(el.getAttribute('stroke-width') ?? 1);
+  const w = tag(el) === 'path' ? sw * (pathPlace(el)?.scale ?? 1) : tag(el) === 'line' ? sw : Math.min(num(el, 'width'), num(el, 'height'));
+  return { color: el.getAttribute(stroked ? 'stroke' : 'fill') ?? 'currentColor', w: r1(w), op: el.getAttribute('opacity') };
 }
 function make(svg: Element, name: string, attrs: Record<string, string | null>): Element {
   const e = svg.ownerDocument.createElementNS(SVG_NS, name);
@@ -93,13 +148,9 @@ export function nameWords(g: Element): string {
   return (twice ? words.slice(0, half) : words).join(' ');
 }
 
-/** The dots (the small rounded boxes the app draws at a leader's vessel end) within half a unit of `at`. */
+/** The dots (the small rounded boxes or filled circles the app draws at a leader's vessel end) within half a unit of `at`. */
 function dotsAt(svg: Element, at: Pt): Element[] {
-  return kids(svg).filter((e) => {
-    if (tag(e) !== 'rect') return false;
-    const w = num(e, 'width'), h = num(e, 'height');
-    return Math.abs(w - h) < 0.3 && w >= 4 && w <= 8 && Math.hypot(num(e, 'x') + w / 2 - at.x, num(e, 'y') + h / 2 - at.y) < 0.5;
-  });
+  return kids(svg).filter((e) => { const m = dotMiddle(e); return !!m && Math.hypot(m.x - at.x, m.y - at.y) < 0.5; });
 }
 /** What leaves the figure with `gone` names: each name, its leader and its dot (a dot is only drawn where a name points from it). */
 function marksWith(svg: Element, gs: readonly Element[], links: readonly Link[], leads: readonly { el: Element }[], gone: ReadonlySet<Element>): Set<Element> {
@@ -122,7 +173,8 @@ export function columnNames(svg: Element): void {
   const vb = viewBoxOf(svg), groups = nameEls(svg);
   if (!vb || vb.x !== 0 || vb.y !== 0 || groups.some((g) => g.getAttribute('data-col') != null)) return;
   const pic = picOf(svg, vb), boxes = groups.map((g) => parseName(g.getAttribute('data-name')));
-  const ok = boxes.flatMap((b, i) => (b ? [{ b, g: groups[i]! }] : []));
+  // (a name of turned text stays by its part: a column sets texts by their own x and y, which a turn is about)
+  const ok = boxes.flatMap((b, i) => (b && !hasTurned(groups[i]!) ? [{ b, g: groups[i]! }] : []));
   if (ok.length < 3) return;
   const names: NameIn[] = ok.map(({ b, g }) => ({ box: b, two: stackFor(g, b) }));
   const { dots, leads } = marksOf(svg);
@@ -189,7 +241,7 @@ export function evenNames(svg: Element): void {
   for (const g of nameEls(svg)) {
     if (orphan(g)) { svg.replaceChildren(...kids(svg).filter((e) => e !== g)); continue; }
     const b = parseName(g.getAttribute('data-name'));
-    if (!b || g.getAttribute('data-even') != null || !kids(g).every((t) => tag(t) === 'text' && num(t, 'font-size') > 0)) continue;
+    if (!b || g.getAttribute('data-even') != null || hasTurned(g) || !kids(g).every((t) => tag(t) === 'text' && num(t, 'font-size') > 0)) continue;
     const e = evenName(b, textsOf(g));
     if (!e) continue;
     const y = num(kids(g).reduce((a, t) => (num(t, 'x') < num(a, 'x') ? t : a), kids(g)[0]!), 'y');
