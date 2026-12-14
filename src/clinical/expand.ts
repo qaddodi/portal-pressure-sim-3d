@@ -7,12 +7,18 @@ import { factPill, factText, isFactKey } from './facts.ts';
 
 const TOKEN = /\{fact:([\w.-]+)(\|pill)?\}/g;
 
+/** A fact's words at the start of a sentence begin with a capital ("a fall of 20%" after a full stop reads "A fall of 20%"); a fact that begins with a symbol, a number or a unit is left as it is. */
+const sentenceStart = (s: string, at: number): boolean => at === 0 || /(?:^|[.?!]["”)]?)\s+$/.test(s.slice(0, at));
+const capital = (t: string): string => (/^[a-z][a-z]* /.test(t) ? t[0]!.toUpperCase() + t.slice(1) : t);
+
 /** A string with its fact tokens filled in. */
 export function expandFactText(s: string): string {
   if (!s.includes('{fact:')) return s;
-  return s.replace(TOKEN, (_, key: string, pill?: string) => {
+  return s.replace(TOKEN, (m, key: string, pill: string | undefined, at: number) => {
     if (!isFactKey(key)) throw new Error(`{fact:${key}} is not in the clinical facts table (src/clinical/facts.ts)`);
-    return pill ? factPill(key) : factText(key);
+    if (pill) return factPill(key);
+    const t = factText(key);
+    return sentenceStart(s, at) ? capital(t) : t;
   });
 }
 

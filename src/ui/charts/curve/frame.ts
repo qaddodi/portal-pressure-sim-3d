@@ -400,6 +400,25 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     boxes.push(px2.box);
     say(wordShapes, px2.x, px2.y, xtxt, lk('cv.name', {}, '--text-2'), { anchor: px2.anchor as TextShape['anchor'] });
   }
+  // On paper the case is drawn the way the slide's words say it: "The ring is the patient before the bleed" (14 decks' notes), a ring on each line where the case reads it, and its upright
+  // named, so a reader can tell it from a cut-off (design lead, 14 Dec 2026, C4; the screen draws neither: the 29 Oct "no more circles" is the screen's).
+  if (c.paper && ok && ser) {
+    const obs = { ...ob, boxes, lines: ob.lines.map((q: Any) => ({ ...q, w: 3 })) }, rr2 = dr * 1.8;
+    ls.forEach((l: Any, j: number) => {
+      const y = goal!.ys[j], sc = j && !G.one && sR ? sR : sL;
+      if (!Number.isFinite(y)) return;
+      const px = cx, py = Yj(j)(clamp(y as number, sc.min, sc.max)), dl = lk('cv.dot', {}, l.c);
+      dotShapes.push({ k: 'circle', cx: px, cy: py, r: rr2, pen: { color: dl.fill ?? dl.stroke!, w: 1.8 }, key: 'cv-case-ring' });
+      boxes.push([px - rr2 - 1, py - rr2 - 1, px + rr2 + 1, py + rr2 + 1]);
+    });
+    const word = 'This case', ww = 1.1 * cw(word, f, true);
+    const cs = xk
+      ? [{ x: cx + 0.6 * f, y: B - 2.2 * f, anchor: 'start' }, { x: cx - 0.6 * f, y: B - 2.2 * f, anchor: 'end' }]
+      : [0.9, 2.1, 3.3].flatMap((dy) => [{ x: cx + 0.6 * f, y: T + dy * f, anchor: 'start' }, { x: cx - 0.6 * f, y: T + dy * f, anchor: 'end' }]);
+    const pl = P.placeWord(cs, ww, f, obs);
+    boxes.push(pl.box);
+    say(wordShapes, pl.x, pl.y, word, lk('cv.name', {}, '--text-2'), { anchor: pl.anchor as TextShape['anchor'] });
+  }
   // the cut-offs' names
   cutLabs.forEach((q) => {
     const ly = q.cands[0].y + 0.35 * f, endN = (x0: number, x1: number) => ob.segs.filter((s2: Seg) => s2.w == null && P.segHits(s2 as unknown as [number, number, number, number], [x0, ly - 2 * f, x1, ly + 2 * f])).length;

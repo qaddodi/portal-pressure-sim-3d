@@ -10,7 +10,7 @@ import { absentWord } from '../cuts.ts';
 import { NOT_MEASURABLE } from '../../engine/hales/portal/pressure-cuts.js';
 import { hvpgNotMeasurable, hvpgBesideStent, HV_READINGS } from '../../engine/hv-flag.ts';
 import { lcFirst } from '../../engine/hales/portal/lc-first.js';
-import { bedsideMean } from '../../engine/hales/portal/bedside-mean.js';
+import { meanOf } from '../charts/mean.ts';
 import { fmt, unitAfter } from '../charts/fmt.ts';
 import { gapText, stationText } from '../charts/readings.ts';
 import { HEADING as WAVE_HEADING, CUT as WAVE_CUT, waveVessel, waveScale, waveWords, type Trace } from './table-wave.ts';
@@ -23,20 +23,24 @@ const rateOf = (v: unknown): 'hi' | 'mid' | null => (v === 'hi' || v === 'mid' ?
 export type Fp = Record<string, number | null | undefined>;
 
 /**
- * The share of its baseline a pressure must move before a table calls it changed (owner, 27 Nov, L6: 16.4 to 15.2 on 07.11 is a drift the words call unchanged, so it shows the level dash).
- * table-marks.js (the 2D app's, copied) steps the gradients at 0.5 mmHg; that is too fine for a table that names a baseline, so the table asks this first. Only the gradients: the
- * other columns keep the 2D steps.
+ * The share of its baseline a reading must move before a table calls it changed: one rule for every column (design lead, 14 Dec 2026, review F1). Owner, 27 Nov, L6: 16.4 to 15.2 on 07.11 is a drift
+ * the words call unchanged, so it shows the level dash. table-marks.js (the 2D app's, copied) steps each column at its own small amount (0.5 mmHg for a gradient, 2 for a blood pressure or a
+ * heart rate); that is too fine for a table that names a baseline, so the table asks this first, and a mark is an arrow only where the move is 10% or more of the baseline AND past the column's own
+ * step. Until 14 Dec the band covered the gradients and liver flow only (liver flow: Mohammad's pick 4 Dec, capture 94f3447, Landmark trials summary: a covered TIPS read "unchanged" in one row
+ * and a green up arrow in the next for 71 to 71 and 65 to 70), while the key said "a pressure within 10%" of every table: a blood pressure 2 to 9% off, a heart rate 6% down and a PV 2 to 7% up wore
+ * arrows under that key (Carvedilol 11, Tipping 4, Bleed 72h 9, Variceal bleed). The key and the marks now share this one number (`UNCHANGED_KEY` words it).
  */
-// (liver blood flow too, Mohammad's pick 4 Dec, capture 94f3447, Landmark trials summary: a covered TIPS read "unchanged" in one row and a green ↑ in the next for 71 to 71 and 65 to 70;
-//  total liver flow barely moves after a stent, the artery buffering, so a move under 10% is the level dash in every table)
-export const UNCHANGED_UNDER: Readonly<Record<string, number>> = { hvpg: 0.1, ppg: 0.1, liver: 0.1 };
-/** The arrow of a cell against another row: the 2D app's (dirRel), and the level dash where a gradient moved less than UNCHANGED_UNDER of the baseline it is read against. */
+export const UNCHANGED_UNDER = 0.1;
+/** What the key says the level dash means in a table that compares rows: the same words on every table, as the rule is the same on every column. "Too small to read" is the column's own step
+ *  (table-marks.js STEP_REL: 0.5 mmHg for a gradient, 2 for a heart rate, 150 mL of ascites): a gradient 2.0 to 2.3 is 15% but 0.3 mmHg, under what a catheter reads. */
+export const STEADY = ` (a change under ${Math.round(UNCHANGED_UNDER * 100)}%, or too small to read)`;
+/** The arrow of a cell against another row: the 2D app's (dirRel), and the level dash where the cell moved less than UNCHANGED_UNDER of the baseline it is read against (any column). */
 export function dirAgainst(k: string, f: Fp, ref: Fp): number {
-  const d: number = dirRel(k, f, ref), under = UNCHANGED_UNDER[k];
-  if (d === 0 || under == null) return d;
+  const d: number = dirRel(k, f, ref);
+  if (d === 0) return d;
   const a = atShown(k, fpv(k, f)), b = atShown(k, fpv(k, ref));
   if (a == null || b == null) return 0;
-  return Math.abs(a - b) < under * Math.max(Math.abs(b), 1e-6) ? 0 : d;
+  return Math.abs(a - b) < UNCHANGED_UNDER * Math.max(Math.abs(b), 1e-6) ? 0 : d;
 }
 export const DEFAULT_COLS = ['pv', 'whvp', 'fhvp', 'ivc', 'ra', 'hvpg', 'ppg'];
 
@@ -81,7 +85,7 @@ export const unitOf = (k: string): string => (k === 'varix' || k === 'gv' ? ' mm
 export function bpText(sbp: number | null | undefined, dbp: number | null | undefined, map: number): string {
   if (!Number.isFinite(map)) return '—';
   const r = (v: number) => String(Math.round(v));
-  return Number.isFinite(sbp) && Number.isFinite(dbp) ? `${r(sbp!)}/${r(dbp!)} (${r(bedsideMean(Math.round(sbp!), Math.round(dbp!)))})` : `MAP ${r(map)}`;
+  return Number.isFinite(sbp) && Number.isFinite(dbp) ? `${r(sbp!)}/${r(dbp!)} (${r(meanOf(sbp, dbp, map))})` : `MAP ${r(map)}`;
 }
 /** A value as its column prints it (a pressure in whole mmHg, a gradient to one decimal, the rest as their tile prints them). */
 export function valueText(k: string, f: Fp): string {
@@ -99,7 +103,15 @@ export function valueText(k: string, f: Fp): string {
 
 /** After a TIPS the gradient that is read is the PPG; the HVPG the model still prints is its own output, so a table shows it no arrow. */
 export const AFTER_TIPS_SR = 'not read after a TIPS: the gradient read is the PPG';
-const AFTER_TIPS_LEGEND = 'HVPG not read after a TIPS (the PPG is)';
+// (the rule is the engine's, hvpgBesideShunt: any shunt, a TIPS or DIPS, a portocaval or mesocaval one, so the key says "a shunt",
+//  never "a TIPS" over a table that has none: Meso-Rex 7, review F3; and the gradient that is read is the PSG, the name the notes give the column once a shunt is in)
+export const NOT_READ_LEGEND = NOT_MEASURABLE.toLowerCase();
+export const AFTER_SHUNT_LEGEND = 'HVPG not read with a shunt in (the PSG is)';
+/** The key's words for the ○ cells a table prints: one clause for the one meaning a table's ○ has, one for both where it has two (Doppler 9). '' where no cell is a ○. */
+export function circleKey(notMeasurable: boolean, aShunt: boolean): string {
+  if (notMeasurable && aShunt) return `○ ${NOT_READ_LEGEND}, or the HVPG with a shunt in (the PSG is read)`;
+  return notMeasurable ? `○ ${NOT_READ_LEGEND}` : aShunt ? `○ ${AFTER_SHUNT_LEGEND}` : '';
+}
 
 /** The heading a column stands under: the pressures in mmHg together, the two ascitic readings together, any other column alone. */
 export const groupOf = (k: string): string => (PRESS.has(k) ? 'Pressures' : k === 'saag' || k === 'tp' ? 'Ascites' : '');
@@ -109,6 +121,18 @@ export const groupOf = (k: string): string => (PRESS.has(k) ? 'Pressures' : k ==
 export function shownRows<R>(spec: TableSpec, rows: readonly R[]): Array<{ r: R; n: number }> {
   const at = spec.window ? partRowsOf(rowRefs(spec.of, spec.vs), spec.window) : rows.map((_, n) => n);
   return at.filter((n) => n < rows.length).map((n) => ({ r: rows[n]!, n }));
+}
+
+/** A row's note once it no longer says the row's own name: "Preemptive TIPS: controlled bleed, Child–Pugh C 12" under the row
+ *  "Controlled bleed, Child–Pugh C 12" is "Preemptive TIPS", and a note that is
+ *  only the name is nothing (TIPS candidacy 10, review F3). The name is found whole and without regard to case; the colon or comma that joined it goes with it. */
+export function noteBesideTitle(note: string, title: string): string {
+  const t = title.trim();
+  if (!note || !t) return note;
+  const at = note.toLowerCase().indexOf(t.toLowerCase());
+  if (at < 0) return note;
+  const rest = `${note.slice(0, at)} ${note.slice(at + t.length)}`.replace(/\s+/g, ' ').replace(/^[\s:;,.–—-]+|[\s:;,–—-]+$/g, '').trim();
+  return rest ? rest[0]!.toUpperCase() + rest.slice(1) : '';
 }
 
 export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: string) => Fp | null = () => null): TableModel {
@@ -183,16 +207,14 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
     focus: !!spec.focusRow && (r.spec.key === spec.focusRow || r.spec.id === spec.focusRow),
     ref: isRef(r, n),
     cells: [...cols.map((k) => cell(k, r, n)), ...(ascCols ? asc(r, n) : [])],
-    notes: notes.map((_, j) => [r.spec.note].flat()[j] || ''),
+    notes: notes.map((_, j) => noteBesideTitle([r.spec.note].flat()[j] || '', r.title)),
   }));
   // One legend, built from the table itself: what the arrows compare with, the reference row's units, the ring.
   // A table of both varix columns names their one unit once, the normal caliber said once (the legend stands on every page of a paged table).
   const bothVarix = cols.includes('gv') && cols.includes('varix');
   const unitNotes = printsNumbers ? cols.filter((k: string) => UNIT_NOTES[k] && !(bothVarix && k === 'varix')).map((k: string) => (bothVarix && k === 'gv' ? UNIT_NOTE_BOTH_VARICES : UNIT_NOTES[k]!)) : [];
   const refTitle = first ? lcFirst(rows[0].title) : 'the baseline';
-  // (the baseline is named in the legend, or under each row where rows compare with rows of their own; a pressure within UNCHANGED_UNDER of it is the dash, and the legend says so, L6)
-  const pr = cols.some((k: string) => k === 'hvpg' || k === 'ppg'), fl = cols.includes('liver');
-  const steady = pr || fl ? ` (a ${pr && fl ? 'pressure or flow' : pr ? 'pressure' : 'liver flow'} within ${Math.round(UNCHANGED_UNDER.hvpg! * 100)}%)` : '';
+  // (the baseline is named in the legend, or under each row where rows compare with rows of their own; a cell within UNCHANGED_UNDER of it, in any column, is the dash, and the key says so: L6, F1)
   // The marks the key explains are the marks the table uses, read from the cells, so a mark nobody sees is never explained
   // and a mark in a cell is never left out, on every table of every talk (capture 94f3447, Varices 14: a key listing
   // "↓ lower", "↑↑ ↓↓" and the level dash over a table of one-arrow cells and "None").
@@ -217,11 +239,15 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
     if (!text) return '';
     const t = rel && !named ? `${text}${join} ${against}` : text;
     named = true;
-    return rel && text.startsWith('•') ? `${t}${steady}` : t;
+    return rel && text.startsWith('•') ? `${t}${STEADY}` : t;
   });   // (the level dash is a cell's reading too: a legend that did not name it left the "–" in a row undefined)
   const colours = [eff.has('good') ? 'green better' : '', eff.has('bad') ? 'red worse' : '', eff.size && neutral ? 'plain ink neither better nor worse' : ''].filter(Boolean).join(', ');
   const key = parts.filter(Boolean).join('; ') + (rel && colours ? `. ${colours[0]!.toUpperCase()}${colours.slice(1)}` : '');
-  const legend = [key, rows.some((r) => blank(r).length) ? `○ ${NOT_MEASURABLE.toLowerCase()}` : '', cols.includes('hvpg') && rows.some((r, n) => afterTips(r, 'hvpg', n)) ? `○ ${AFTER_TIPS_LEGEND}` : '', ...unitNotes, spec.foot || '']
+  // (the ○ is explained from the cells the table prints, not from what the rows could blank: a row's blank list may name a column this table does not have, and a table that prints no ○ then explained
+  //  one, Budd-Chiari 8, NCPH, Lobule 10; and where a table's ○ means two things the key says both, Doppler 9: review F2)
+  const circles = rowModels.flatMap((r) => r.cells.filter((c) => c.kind === 'blank'));
+  const circle = circleKey(circles.some((c) => c.sr !== AFTER_TIPS_SR), circles.some((c) => c.sr === AFTER_TIPS_SR));
+  const legend = [key, circle, ...unitNotes, spec.foot || '']
     .filter(Boolean).map((x) => x.replace(/\.$/, '')).join('. ') + '.';
   return { cols: colModels, ascCols, rel, rows: rowModels, legend, rowHead: spec.rowHead || 'Level', noteHeads: notes };
 }

@@ -11,7 +11,7 @@ import { tileView, type TileView, type Fp as TileFp } from '../cards/tiles-2d.ts
 import { withResponse } from '../../decks/hp/derived-tiles.ts';
 import { NOT_MEASURABLE } from '../cuts.ts';
 import { readingName } from '../../decks/say/prose.ts';
-import { STATION_KEYS, paperWhole } from '../text/tokens.ts';
+import { paperWholeKey, paperWhole } from '../text/tokens.ts';
 import { hvpgBesideStent, PSG } from '../cuts.ts';
 
 /** The readings the lab table prints instead (notes-labs.ts LAB_KEYS: ascitic fluid, serum albumin, kidney, blood count and chemistry,
@@ -72,10 +72,13 @@ function printedBy(r: Readout, printed: string, labels: readonly string[]): bool
   if (!/\d/.test(r.value)) return false;
   const w = (u: string): string => plain(`${r.value}${r.tight ? '' : ' '}${u}`).trim();
   if ([r.unit, r.card].some((u) => says(plain(printed), w(u)))) return true;
+  // (a pressure prints whole on paper while a chart may print it with its unit and a tenth, "14.3 mmHg": the same reading when that rounds to it)
+  const tenths = (t: string): string[] => [...plain(t).matchAll(/(?<![\d.])(\d+\.\d+) ?mmHg/g)].map((m) => String(Math.round(Number(m[1]))));
+  if (paperWholeKey(r.key) && [printed, ...labels].some((t) => tenths(t).includes(r.value))) return true;
   const own = new Set([r.unit, r.card].map(w));
-  // (a station's readout is whole on paper while a picture may label it bare with its decimal: the same reading when it rounds to it; a bare whole number is never taken for a pressure,
+  // (a pressure's readout is whole on paper while a picture may label it bare with its decimal: the same reading when it rounds to it; a bare whole number is never taken for a pressure,
   // a figure's step markers being bare whole numbers too)
-  const bare = (t: string): boolean => /^\d+\.\d+$/.test(t) && (t === r.value || (STATION_KEYS.has(r.key) && String(Math.round(Number(t))) === r.value));
+  const bare = (t: string): boolean => /^\d+\.\d+$/.test(t) && (t === r.value || (paperWholeKey(r.key) && String(Math.round(Number(t))) === r.value));
   return labels.some((t) => own.has(plain(t)) || (r.unit === 'mmHg' && bare(plain(t))));
 }
 
@@ -83,8 +86,8 @@ function rowOf(t: TileView): Readout | null {
   if (t.none && t.word !== NOT_MEASURABLE) return null;
   if (t.none) return { key: t.k, name: nameOf(t), value: 'not measurable', unit: '', card: '', tight: false, notes: [], strong: t.key };
   const bp = BP.exec(t.text);
-  // (a station pressure prints whole on paper, its change too; a gradient keeps its decimal: tokens.ts STATION_KEYS, his ruling of 14 Dec)
-  const station = STATION_KEYS.has(t.k), whole = (x: string): string => (station ? paperWhole(x) : x);
+  // (a pressure or a gradient prints whole on paper, its change too, and so does the HVPG response's "from 16.5 mmHg": tokens.ts paperWholeKey, his rulings of 14 Dec)
+  const press = paperWholeKey(t.k) || t.k === 'hvpgFall', whole = (x: string): string => (press ? paperWhole(x) : x);
   const notes = [...(bp ? [`mean ${bp[2]}`] : []), ...(t.delta ? [whole(changeOf(t.delta))] : [])];
   return { key: t.k, name: nameOf(t), value: whole(bp ? bp[1]! : t.text), unit: unitOf(t), card: t.unit, tight: t.pct, notes, strong: t.key };
 }
@@ -92,11 +95,14 @@ function rowOf(t: TileView): Readout | null {
 /** What a slide's end state says as readouts: the slide's tiles in the card's order, each with the state it counts from. `before` is the state of the slide before the block
  *  (the change a slide counts from when it names none), `at` a slide's state by id. `said` holds the readings the block's own line prints, `printed` the words the page
  *  already holds, `labels` the labels its pictures print (labelsOf). */
-export function readoutsOf(s: Slide, fp: Fp | null, before: Fp | null, at: (id: string) => Fp | null, said: ReadonlySet<string> = new Set(), printed = '', labels: readonly string[] = []): Readout[] {
+export function readoutsOf(
+  s: Slide, fp: Fp | null, before: Fp | null, at: (id: string) => Fp | null, said: ReadonlySet<string> = new Set(), printed = '', labels: readonly string[] = [], newCase = false,
+): Readout[] {
   const spec = s.tiles;
   if (!spec || !fp) return [];
   const from = (d: string | boolean | null | undefined): Fp | null => (d === true ? before : typeof d === 'string' ? at(d) : null);
-  const ref = from(spec.delta) as TileFp | null;
+  // (a block that opens a new case (its own vignette) counts from nothing: "56% from 97%" set the fourth man against the first, design lead ruling A7, 14 Dec. A "from" is this patient's own)
+  const ref = (newCase || s.vignette ? null : from(spec.delta)) as TileFp | null;
   // (the HVPG response: the fall from the slide the response counts from, a row of its own that also says what it fell from)
   const resp = spec.resp ? withResponse(fp, from(spec.resp)) : fp;
   const keys = [...spec.keys, ...(spec.resp && !spec.keys.includes('hvpgFall') ? ['hvpgFall'] : [])].filter((k) => !LAB_READINGS.has(k) && !said.has(k));

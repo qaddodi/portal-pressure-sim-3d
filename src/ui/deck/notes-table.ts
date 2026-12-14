@@ -12,6 +12,7 @@ import { bakedById } from '../charts/baked/store.ts';
 import { fact, type Fact } from '../../clinical/facts.ts';
 import { GAPS } from './notes-type.ts';
 import { hvpgBesideStent, PSG } from '../cuts.ts';
+import { paperWhole, paperWholeKey } from '../text/tokens.ts';
 
 const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
@@ -56,7 +57,8 @@ const ARROW: Readonly<Record<string, string>> = { 2: '↑↑', 1: '↑', 0: '•
 
 function cellHTML(c: Cell): string {
   switch (c.kind) {
-    case 'ref': return `<td class="tr"${c.rate ? ` data-rate="${c.rate}"` : ''}><span class="n">${esc(c.text)}</span></td>`;
+    // (a pressure or a gradient prints whole on paper, as in the words: tokens.ts paperWholeKey, "Round gradients whole too", 14 Dec)
+    case 'ref': return `<td class="tr"${c.rate ? ` data-rate="${c.rate}"` : ''}><span class="n">${esc(paperWholeKey(c.k) ? paperWhole(c.text) : c.text)}</span></td>`;
     case 'blank': return '<td class="tr tz">○</td>';
     case 'removed': return '<td class="tr tw">Removed</td>';
     case 'floor': return `<td class="tr tw">${esc(c.text)}</td>`;
@@ -96,7 +98,7 @@ export function summaryTableHTML(d: Deck, parts: readonly Slide[], fpAt: (id: st
   }).join('');
   const normal = normalRow(m.cols, m.ascCols);
   const both = stented > 0 && stented < rows.length && m.cols.some((c) => c.k === 'ppg');
-  const legend = both ? `${m.legend} ${PSG.short}: the gradient with a stent in.` : m.legend;
+  const legend = both ? `${m.legend} ${PSG.short}: the gradient with a shunt in.` : m.legend;
   const cap = `<p class="pic-cap"><b class="tk-no">Table ${no}</b><span class="fk-name"> ${esc(legend)}</span></p>`;
   return `<figure class="pic wide tbl" style="--wide:${TABLE_W}"><table class="labs tsum">${head}<tbody>${normal}${body}</tbody></table>${cap}</figure>`;
 }

@@ -439,8 +439,9 @@ vec4 lensProfileAt(sampler2D grad, int e, float u) {
 // The streams of a lane lens melt into each other across the vessel (stream-melt.ts, the same rule as lobule/ink.ts pickStream).
 // c: the lanes' cumulative edges. f: the place across (0 one wall .. 1 the other). lab: the five streams' colours in OKLab
 // (lenses/field.ts writes the palette so: laneColA/B). Each stream's coverage under a gaussian of STREAM_SOFT_EDGE; the streams
-// that are there never narrower than STREAM_FLOOR; each next stream blended into what stands so far along the hue circle (OKLCh):
-// orange to violet keeps its colour and teal is not a grey in between.
+// that are there never narrower than STREAM_FLOOR; each next stream blended into what stands so far in a STRAIGHT LINE in OKLab, never round the
+// hue circle: round the circle, orange to violet passed through yellow, green, cyan and blue, a rainbow on every border (Mohammad's capture, 14 Dec;
+// the design lead's ruling). A border between two streams shows only those two colours.
 // (tanh's argument is clamped: past about 10 it is 1 to float precision, and an unclamped tanh of a big number is NaN on SwiftShader and some drivers, which turned every mixed vein black)
 float streamPhi(float x) { return 0.5 * (1.0 + tanh(clamp(0.7978846 * (x + 0.044715 * x * x * x), -15.0, 15.0))); }
 vec3 streamSrgb(vec3 o) {
@@ -486,12 +487,7 @@ vec3 streamMelt(vec4 c, float f, vec3 lab[5]) {
     if (tot == 0.0) { acc = o; tot = cov; continue; }
     float t = cov / (tot + cov);
     tot += cov;
-    float c0 = length(acc.yz), c1 = length(o.yz);
-    float h1 = atan(o.z, o.y), h0 = c0 > 1e-5 ? atan(acc.z, acc.y) : h1;
-    float dh = h1 - h0;
-    if (dh > 3.14159265) dh -= 6.2831853; else if (dh < -3.14159265) dh += 6.2831853;
-    float C = mix(c0, c1, t), H = h0 + dh * t;
-    acc = vec3(mix(acc.x, o.x, t), C * cos(H), C * sin(H));
+    acc = mix(acc, o, t);
   }
   return streamSrgb(acc);
 }

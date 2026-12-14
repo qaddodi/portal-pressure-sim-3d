@@ -35,20 +35,35 @@ export const GAPS = { tight: `${Math.round((BAND_MM / 4) * 100) / 100}mm`, half:
 
 /** Keeps a number with its unit, and "Fig." and "Section" with their number, on one line: a printed page never ends a line on "9.5" and starts the next with "mmHg" (a no-break space joins them).
  *  The units a talk's words use; a word of another kind keeps its ordinary space. */
-const UNITS = 'mmHg|mm|cm|nm|µm|mL|dL|L|mg|g|kg|µg|ng|mEq|mmol|IU|U|min|h|hours?|days?|weeks?|months?|years?|seconds?|s|Hz|kPa|bpm|%';
-const GLUE = new RegExp(`(\\d) (?=(?:${UNITS})(?![\\w/])|(?:mL|L|mg|g|mEq)/)|\\b(Figs?\\.|Sections?|pp?\\.) (?=\\d)`, 'g');
-export const glue = (t: string): string => t.replace(GLUE, (_m, d: string | undefined, w: string | undefined) => `${d ?? w}\u00a0`);
+const UNITS = 'mmHg|mm|cm|nm|µm|mL|dL|L|mg|g|kg|µg|ng|mEq|mmol|IU|U|min|h|hr|hours?|days?|weeks?|months?|years?|seconds?|s|Hz|kPa|bpm|%';
+// (a rate or a concentration is a unit over a unit, "cm/s", "mg/dL", "mL/min/kg": the whole of it must follow the number,
+// so a slash is no reason to leave the unit behind: SSM <25 / kPa, <15 / cm/s, 14 Dec)
+const UNIT = `(?:${UNITS})(?:/(?:${UNITS}))*`;
+const GLUE = new RegExp(`(\\d) (?=${UNIT}(?![\\w/]))|\\b(Figs?\\.|Sections?|pp?\\.) (?=\\d)`, 'g');
+/** A unit joined to the unit before it by a times sign ("cm × s", "mmHg × min") and a "·" between two facts never end a line alone:
+ *  the signs stay with the word before, a no-break hyphen holds a run of capitals ("HRS‑AKI"). */
+const TIMES = / ([×·]) (?=\S)/g;
+const CAPS_HYPHEN = /\b([A-Z]{2,})-(?=[A-Z]{2,}\b)/g;
+export const glue = (t: string): string => t.replace(GLUE, (_m, d: string | undefined, w: string | undefined) => `${d ?? w}\u00a0`)
+  .replace(TIMES, '\u00a0$1 ').replace(CAPS_HYPHEN, '$1\u2011');
 
 /** The medical prefixes a long word breaks after, as a textbook breaks it ("trans-jugular", "porto-systemic"): the browser's dictionary broke "tran-sjugular" (outside audit 14 Dec, item 10).
  *  A soft hyphen goes after the prefix when a consonant and five letters or more follow it; a word that carries a soft hyphen breaks only there. A figure's names (svg) are never broken. */
-const SOFT = /\b(trans|porto|intra|extra|hepato|spleno|meso|gastro|esophago|supra|hyper)(?=[bcdfghjklmnpqrstvwxz][a-z]{5,})/gi;
+const SOFT = /\b(trans|porto|intra|extra|hepato|spleno|meso|gastro|esophago|supra|hyper|non|cortico|vaso|endo|nephro|cardio|veno)(?=[bcdfghjklmnpqrstvwxz][a-z]{5,})/gi;
 export const softHyphens = (t: string): string => t.replace(SOFT, '$1\u00ad');
 
-/** `glue` and `softHyphens` over every text of a laid-out page, in place (done on the page, not in the markup the notes are made from: the words in the markup stay as written). */
+const UNIT_AFTER = new RegExp(`^ (?=${UNIT}(?![\\w/]))`);
+/** `glue` and `softHyphens` over every text of a laid-out page, in place (done on the page, not in the markup the notes are made from: the words in the markup stay as written).
+ *  A number and its unit that stand in two elements ("<25" in bold, " kPa" after it) are joined across the two texts; an equation never breaks inside (every space in it holds). */
 export function glueDom(root: Element): void {
   const doc = root.ownerDocument, walk = doc.createTreeWalker(root, 4);
+  let before = '';
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-    const t = n.nodeValue ?? '', inSvg = !!n.parentElement?.closest('svg'), g = inSvg ? glue(t) : softHyphens(glue(t));
+    const t = n.nodeValue ?? '', el = n.parentElement, inSvg = !!el?.closest('svg');
+    let g = inSvg ? glue(t) : softHyphens(glue(t));
+    if (/\d$/.test(before) && UNIT_AFTER.test(g)) g = `\u00a0${g.slice(1)}`;
+    if (el?.closest('.eq')) g = g.replace(/ /g, '\u00a0');
     if (g !== t) n.nodeValue = g;
+    if (t.trim()) before = g;
   }
 }

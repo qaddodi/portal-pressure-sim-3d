@@ -13,8 +13,9 @@ const SH: number[] = [], LAB_OUT: Lab = [0, 0, 0];
  *  (lobule3d.ts writeInk keeps them per place along a vessel: worked out again for every vertex, they were most of a 45 to 87 ms frame on a lens change, node).
  *  The streams used to be picked whole (the one under `across`), so two neighbouring vertices of different streams made the GPU blend between unrelated colours across the triangle between them
  *  (the rainbow wedge on the portal venule's disc and the speckle at junctions: Mohammad's screenshot, 4 Dec). Now the colour is the streams' own, melted: each stream's coverage under a gaussian of
- *  STREAM_SOFT_EDGE round `across`, taken in order, and each next stream blended into what stands so far along the hue circle (OKLCh), so orange to violet keeps its colour and teal is not a grey
- *  in between. A single stream is its own colour exactly. */
+ *  STREAM_SOFT_EDGE round `across`, taken in order, and each next stream blended into what stands so far in a straight line in OKLab,
+ *  never round the hue circle (round the circle, orange to violet passed through yellow, green, cyan and blue: rainbow borders,
+ *  Mohammad's capture of 14 Dec). A border between two streams shows only those two colours. A single stream is its own colour exactly. */
 export function pickStream(st: { cols: readonly Rgb[]; w: readonly number[] }, across: number, out: Rgb): Rgb {
   const n = st.w.length;
   let sum = 0; for (let i = 0; i < n; i++) sum += st.w[i]!;
@@ -45,11 +46,7 @@ export function pickStream(st: { cols: readonly Rgb[]; w: readonly number[] }, a
     const o = labOf(st.cols[i]!);
     if (tot === 0) { L = o[0]; A = o[1]; B = o[2]; tot = cov; continue; }
     const t = cov / (tot + cov); tot += cov;
-    const c0 = Math.hypot(A, B), c1 = Math.hypot(o[1], o[2]), h0 = Math.atan2(B, A);
-    let dh = Math.atan2(o[2], o[1]) - h0;
-    if (dh > Math.PI) dh -= 2 * Math.PI; else if (dh < -Math.PI) dh += 2 * Math.PI;
-    const C = c0 + (c1 - c0) * t, H = h0 + dh * t;
-    L += (o[0] - L) * t; A = C * Math.cos(H); B = C * Math.sin(H);
+    L += (o[0] - L) * t; A += (o[1] - A) * t; B += (o[2] - B) * t;
   }
   LAB_OUT[0] = L; LAB_OUT[1] = A; LAB_OUT[2] = B;
   const c = fromOklab(LAB_OUT);

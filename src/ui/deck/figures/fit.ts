@@ -9,6 +9,8 @@ import type { Deck, Slide } from '../../../decks/schema.ts';
 import { DEFAULT_LENS } from '../../../scene/lenses/model.ts';
 import { blocksOf } from '../notes-model.ts';
 import { readPanel, tagPanel } from './group.ts';
+import { fadeInset } from './grow.ts';
+import { FEATHER, GRID_W, SEAM } from './wrap.ts';
 
 /** Whether a drawn figure carries a number on it (a station's reading, a drop, a rate): any name with a digit. */
 export const carriesNumber = (svg: string): boolean => /<text\b[^>]*>[^<]*\d/.test(svg);
@@ -57,3 +59,10 @@ export function withoutFlatReadings(figures: ReadonlyMap<string, string> | undef
   }
   return out ?? figures;
 }
+
+/** The share of a figure's shorter side kept as air beyond the fade at its frame (the subject never touches the fade). */
+export const FRAME_AIR = 0.01;
+/** The air, in the figure's own units, that a lobule or sinusoid keeps inside the frame of a figure w by h: the fade at the picture's own edge (what names stay out of, grow.ts fadeInset) and
+ *  FRAME_AIR more. The walks give it to the camera while they draw (scene/camera/notes-frame.ts), so the subject lies whole inside the tile, whatever the room (the design lead's ruling,
+ *  14 Dec 2026: the tile stays, the framing is the fix). */
+export const frameInset = (w: number, h: number): number => fadeInset({ w, h }, SEAM, GRID_W, FEATHER) + FRAME_AIR * Math.min(w, h);

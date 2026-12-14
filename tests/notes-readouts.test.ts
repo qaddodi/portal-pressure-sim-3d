@@ -33,7 +33,7 @@ test('where a reading started stands beside it ("from 9.5"), and a blood pressur
 
 test('a number the page already prints is not printed again: in the slide\'s words, on its chart with the unit, or in the background', () => {
   const base = fp({ pv: 20.8, pvFlow: 1.1, ppg: 14.3 });
-  // (the portal pressure is a station: the page prints it whole, 21)
+  // (a pressure or a gradient prints whole on paper: 21 and 14; a chart's "14.3 mmHg" is the same reading)
   const all = (printed: string, said: string[] = []) => readoutsOf(tiles(['pv', 'pvFlow', 'ppg']), base, null, none, new Set(said), printed).map((r) => r.key);
   assert.deepEqual(all(''), ['pv', 'pvFlow', 'ppg']);
   assert.deepEqual(all('', ['pv']), ['pvFlow', 'ppg'], 'a reading the line prints from its token');
@@ -60,7 +60,7 @@ test('the HVPG fall of a response slide is a row of its own; the HVPG row does n
   const rows = readoutsOf(s, fp({ hvpg: 14.5, map: 88, sbp: 120, dbp: 70 }), null, (id) => fps[id] ?? null);
   assert.deepEqual(rows.map((r) => r.key), ['hvpg', 'map', 'hvpgFall']);
   assert.deepEqual([row(rows, 'hvpgFall')!.name, row(rows, 'hvpgFall')!.value, row(rows, 'hvpgFall')!.unit], ['HVPG fall', '13', '%']);
-  assert.deepEqual(row(rows, 'hvpgFall')!.notes, ['from 16.6 mmHg']);
+  assert.deepEqual(row(rows, 'hvpgFall')!.notes, ['from 17 mmHg'], 'whole on paper, as every gradient ("Round gradients whole too", 14 Dec)');
   assert.deepEqual(row(rows, 'hvpg')!.notes, [], 'its start is said once, on the fall');
 });
 
@@ -87,5 +87,18 @@ test('every readout of every talk is one aligned row, named in plain words, with
   }
   // (a floor that says the walk found the readouts: a reading the slide before printed with the same number is left out, notes-end.ts freshReadout, so 235 print, not 250)
   assert.ok(rows > 200, `${rows} readouts printed across the talks`);
+  assert.deepEqual(bad, []);
+});
+
+test('a block that opens a new case prints no "from": a readout counts from this patient\'s own earlier state, never another patient\'s (ruling A7, same-gradient p4 "56% from 97%")', async () => {
+  const was = fp({ pv: 9.5, ppg: 4.1, hvpg: 3, pvFlow: 1.1, liver: 0.97, shunt: 0.02 }), now = fp({ pv: 21, ppg: 15, hvpg: 14, pvFlow: 0.8, liver: 0.56, shunt: 0.4 });
+  const changes = (rows: Readout[]) => rows.flatMap((r) => r.notes.filter((n) => !/^mean /.test(n)));
+  assert.ok(changes(readoutsOf(tiles(['pv', 'liver'], { delta: 'ref' }), now, null, () => was)).length > 0, 'the same patient later: its change is said');
+  assert.deepEqual(changes(readoutsOf(tiles(['pv', 'liver'], { delta: 'ref' }), now, null, () => was, new Set(), '', [], true)), [], 'a block opening a new case');
+  const bad: string[] = [];
+  for (const id of deckOrder()) {
+    const d = (await loadBuiltin(id))!;
+    for (const s of d.slides) if (s.vignette && s.tiles) for (const n of changes(readoutsOf(s, now, was, () => was))) bad.push(`${id}/${s.id}: ${n}`);
+  }
   assert.deepEqual(bad, []);
 });

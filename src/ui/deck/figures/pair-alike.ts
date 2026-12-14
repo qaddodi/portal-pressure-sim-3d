@@ -46,10 +46,11 @@ export const emptyMap = (tool: { kind?: unknown; of?: unknown; own?: unknown } |
   asks && tool?.kind === 'saag' && !tool.of && !tool.own;
 
 const lower = (s: string): string => lcFirst(s);
-/** What the legend says of a pair that looks alike: "The drawing looks the same from day 0 (diagnosis) to 2 months later." The words of the two panels' own captions. */
+/** What the legend says of a pair that looks alike: "The drawing looks the same from diagnosis to 2 months later." The words of the two panels' own captions. */
 export function noteOf(start: string, end: string): string {
+  // (the panels' own words, never "day 0": a talk timed in minutes has none, and a start such as "Two years on" is a time of its own)
   const what = start.replace(/^Day 0:?\s*/, '').trim();
-  return `The drawing looks the same from day 0${what ? ` (${lower(what)})` : ''} to ${lower(end.trim())}.`;
+  return `The drawing looks the same from ${what ? lower(what) : 'the start'} to ${lower(end.trim())}.`;
 }
 
 /** The figure marked with the note its legend will say (figures.ts reads it back: `noteOfSvg`). */
