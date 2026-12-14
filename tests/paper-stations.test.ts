@@ -107,3 +107,17 @@ test('a reading the app has none of (its dash) is left off a printed name, the n
   assert.equal(said(noDash([t('IVC', 0), t('−4', 40), t('mmHg', 80)])), 'IVC −4 mmHg', 'a minus sign is a reading');
   assert.equal(said(noDash([t('HVPG 10 — 15', 0)])), 'HVPG 10 — 15', 'a dash between two numbers stays');
 });
+
+test('a change line prints its number rounded once from the raw change, never its tenth rounded again (+2.46 prints +2, never +3 from "+2.5")', async () => {
+  const { signedWhole } = await import('../src/scene/labels/controller.ts');
+  assert.equal(signedWhole(2.46), '+2');
+  assert.equal(signedWhole(-2.46), '−2');
+  assert.equal(signedWhole(0.3), '0');
+  assert.equal(signedWhole(undefined), undefined);
+  const t = (text: string, y: number, whole?: string): Item => ({ k: 'text', text, x: 0, y, w: 120, font: 'normal 600 12px Inter', fill: '#333', halo: '', haloW: 0, spacing: 0, rot: 0, alpha: 1,
+    ...(whole ? { lab: { x: 10, y: 10, whole } } : {}) });
+  const said = (items: Item[]): string => items.map((i) => (i.k === 'text' ? i.text : '')).join(' | ');
+  assert.equal(said(stationsWhole([t('Sinusoids', 100), t('12.5', 100, '12'), t('mmHg', 100), t('+2.5 mmHg above healthy', 116, signedWhole(2.46))], true)),
+    'Sinusoids | 12 | mmHg | +2 mmHg above healthy');
+  assert.equal(said(stationsWhole([t('Splenic vein', 100), t('−2.5 mmHg below healthy', 116, signedWhole(-2.46))], true)), 'Splenic vein | −2 mmHg below healthy');
+});
