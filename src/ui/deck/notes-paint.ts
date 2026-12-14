@@ -5,7 +5,7 @@
 // style of each element, the box of each figure) and drawn at the place the browser put it, on a canvas of that same document (so the fonts the page loaded are the fonts drawn). A figure is an
 // inline SVG: it is drawn as one picture at its measured box. The drawing is then checked against the layout it came from (each letter drawn, each figure drawn, ink where each line of words is),
 // and a sheet that does not pass is not written as a picture: a wrong picture is worse than none.
-import { readBox, readLineBoxes, readStyle, readTextRects } from '../layout-snap.ts';
+import { glyphRect, readBox, readLineBoxes, readStyle, readTextRects } from '../layout-snap.ts';
 import { base64 } from './notes-sheets.ts';
 import { PdfDraw, type Draw, type Pixels } from './pdf-draw.ts';
 import { PdfFonts } from './pdf-fonts.ts';
@@ -168,8 +168,8 @@ function lettersOf(node: Text): Letter[] {
     while (j < d.length && /[̀-ͯ‍️]/.test(d[j]!)) j++;
     const ch = d.slice(i, j);
     if (/\S/.test(ch) || ch === '­') {
-      const rs = readTextRects(node, i, j).filter((r) => r.width > 0 || r.height > 0);
-      if (rs[0]) out.push({ at: i, text: ch, r: rs[0] });
+      const r = glyphRect(readTextRects(node, i, j), ch === '\u00ad');
+      if (r) out.push({ at: i, text: ch, r });
     }
     i = j;
   }
