@@ -36,6 +36,7 @@ export function runNotesFrame(): void {
         const asks = figureAsks(d), hooks = {
           at: (i: number) => post({ nf: 'at', i }),
           took: (i: number, svg: string | null) => post(svg ? { nf: 'shot', i, svg } : { nf: 'miss', i }),
+          extra: (key: string, svg: string) => post({ nf: 'extra', key, svg }),
           stopped: () => stopped,
         };
         // (the snapshot method, a quarter of a second a slide on his iPhone (snap-walk.ts); a talk of your own, or a page whose host cannot start, is walked the old way)

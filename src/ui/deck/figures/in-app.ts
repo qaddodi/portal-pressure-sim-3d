@@ -27,7 +27,7 @@ import { settingHere } from './slider-step.ts';
 import { stampStep } from './proc-steps.ts';
 import { leaveRest, reachRest } from './lapse-rest.ts';
 import { walkOrder } from './timeline.ts';
-import { foldAlike, keepsFor } from './pair-alike.ts';
+import { chartsAscites, foldAlike, keepsFor } from './pair-alike.ts';
 import { figureSvg, figureWords } from './svg.ts';
 import { GRID_W, INK_W, ISLAND_W, ROWS, bakedAlpha, edged, figureAlpha, groundFaults, inkAttr, inkGrid, inkWithBody, isPlate, islandSoft, nameRects, stainCut, parseColour, whitenGround, wrapRows,
   wrapRowsLeft, type Rect } from './wrap.ts';
@@ -277,7 +277,11 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
       // (a figure of a group with a name of its own, the lobule's views: its label and lens go on it as a panel, group.ts tagPanel; a button's is marked by states.ts)
       let out = svg && a.label && !a.button ? stampStep(tagPanel(svg, { label: a.label, lens: a.lens }), a) : svg;
       // (a timeline whose two pictures look alike prints the days done once, with a note: pair-alike.ts)
-      if (restOf.has(a.of) && out) { out = await foldAlike(asks, i, out, kept, on.took); if (out?.startsWith('<svg') && !out.startsWith('<svg data-same')) kept.set(i, out); }
+      if (restOf.has(a.of) && out) {
+        const apart = chartsAscites(deck.id, a.slide);
+        out = await foldAlike(asks, i, out, kept, on.took, apart);
+        if (out?.startsWith('<svg') && !out.startsWith('<svg data-same')) kept.set(i, out);
+      }
       on.took(i, out);
     }
   } finally {

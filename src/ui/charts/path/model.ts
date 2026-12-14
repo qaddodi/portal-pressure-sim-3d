@@ -10,6 +10,9 @@ import { shown as shownOf } from '../fmt.ts';
 import { ctxLine, ctxOfFp } from '../stiff/context.ts';
 import { bedsideMean } from '../../../engine/hales/portal/bedside-mean.js';
 
+/** A number and its unit stay on one line ("72 h" never leaves the h alone): a no-break space between them, where the wrap splits on plain spaces. */
+export const glueUnits = (t: string): string => t.replace(/(\d) (h|hours?|days?|weeks?|months?|mmHg|mm|kPa|%)(?![\w])/g, '$1\u00a0$2');
+
 export { PATHS, knownOf, litOf, outcomeOf, readingFor, chipsOf, patientFor, isLive, isCardKind, drawCard, WORST, OUTCOMES, CARD_WIDE_MIN };
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -167,7 +170,7 @@ export function mapPlace(tree: Node, W: number, k = 1, oy = 0, wordsOf: (id: str
     for (const ln of words) {
       if (fits(ln, room)) { out.push(ln); continue; }
       let cur = '';
-      for (const wd of ln.split(' ')) { const t = cur ? `${cur} ${wd}` : wd; if (cur && !fits(t, room)) { out.push(cur); cur = wd; } else cur = t; }
+      for (const wd of glueUnits(ln).split(' ')) { const t = cur ? `${cur} ${wd}` : wd; if (cur && !fits(t, room)) { out.push(cur); cur = wd; } else cur = t; }
       if (cur) out.push(cur);
     }
     return out;

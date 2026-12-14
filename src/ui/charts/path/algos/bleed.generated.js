@@ -8,7 +8,7 @@ import { inheritTone, cpClass, NONE } from './helpers.generated.js';
 const tree = inheritTone({
   id: 'root', t: 'Suspected variceal bleeding', r: 'Esophageal varix or GOV1', s: 'Vasoactive drug, antibiotics, restrictive transfusion. Endoscopy within 12 h. Band ligation.', stmt: '5.18', tone: 'n', kids: [
     { id: 'ctrl', t: 'Bleeding controlled', tone: 'ok', sh: 'Controlled', kids: [
-      { id: 'ptips', t: 'Meets pTIPS criteria', r: 'Preemptive TIPS within 72 h', s: 'Child–Pugh C 10–13, B 8–9 with active bleeding, or HVPG ≥20. Age <75, creatinine <3, no heart failure.', stmt: '5.31', tone: 'bad', sh: 'pTIPS' },
+      { id: 'ptips', t: 'Meets pTIPS criteria', r: 'Preemptive TIPS within 72\u00a0h', s: 'Child–Pugh C 10–13, B 8–9 with active bleeding, or HVPG ≥20. Age <75, creatinine <3, no heart failure.', stmt: '5.31', tone: 'bad', sh: 'pTIPS' },
       { id: 'nopt', t: 'Criteria not met', r: 'Carvedilol and banding', s: 'EVL every 2–4 weeks until eradication. Rebleeding: consider TIPS.', stmt: 'Fig. 3', tone: 'ok', sh: 'Banding' }] },
     { id: 'fail', t: 'Not controlled', r: 'Covered stent, then salvage TIPS', s: 'Covered esophageal stent, preferred over balloon tamponade, as a bridge to TIPS or transplant. Evaluate for transplant.', stmt: '5.35, 5.36', tone: 'bad', sh: 'Stent' }] }, 'n');
 

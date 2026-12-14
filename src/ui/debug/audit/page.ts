@@ -26,6 +26,7 @@ import { recoverUi } from './capture-recover.ts';
 import { deliverUi } from './capture-deliver.ts';
 import { countsWords } from './capture-fast-plan.ts';
 import { progressUi, runStage } from './capture-progress-ui.ts';
+import { notesUi } from './notes-ui.ts';
 import { parseCases, whatOf } from './capture-cases-plan.ts';
 import { saveFiles } from '../../capture/save-files.ts';
 
@@ -227,7 +228,20 @@ export function mountAudit(mode: 'here' | 'run'): void {
     cmds.append(lab); link('Run full', () => { void go('full'); }, cmds); link('Run quick', () => { void go('quick'); }, cmds);
     const more = link('Copy report  ›', () => { copies.hidden = !copies.hidden; }, cmds); more.style.cssText = 'margin:0 0 0 auto';
     copyRow();
-    body.append(recover.el, what.el, picker.el, speedOpts.el, speedRow, animRow, capBtn, cmds, copies);
+    // (Notes pages: paste the notes-pages command, get a zip of printed Lecture-notes pages; the figure frame stands under this panel, which covers the screen while a run goes)
+    const notes = notesUi(document, {
+      win: window, prog, status: (t) => { status.textContent = t; },
+      begin: () => {
+        if (running) return false;
+        running = true; setRunning(true); stop = false; saveRow.hidden = true; capStop.hidden = false; capStop.disabled = false;
+        out.hidden = true; bar.hidden = true; pctLine.hidden = true; startedAt = clock.now();
+        return true;
+      },
+      end: () => { running = false; hush(); capStop.hidden = true; setRunning(false); },
+      stopped: () => stop,
+      placeFrame: (f) => { f.style.cssText = 'position:fixed;left:0;top:0;width:1280px;height:800px;border:0;z-index:299'; document.body.append(f); return () => { f.remove(); }; },
+    }, flagValue('notespages') ?? '');
+    body.append(recover.el, what.el, picker.el, speedOpts.el, speedRow, animRow, capBtn, notes.el, cmds, copies);
     // (the stage holds everything a run shows, in the order it reads: the status, the progress, then Stop below it; a run puts the stage alone in the middle of the screen)
     root.append(head, runStage(document, { status, bar, words: pctLine, prog, stop: capStop }), body, saveRow, out);
   } else {

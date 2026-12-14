@@ -6,6 +6,7 @@ import type { FigureAsk } from './blocks.ts';
 import { figKey } from './group.ts';
 import { sameAs } from './states.ts';
 import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
+import { copiedOf } from '../../../decks/hp/copied-of.ts';
 
 /** The mean colour distance (of 441) under which two pictures look alike, over the whole small picture. */
 export const MEAN_MAX = 3;
@@ -31,6 +32,13 @@ export function lookAlike(stats: PictureStats | null, a: string, b: string): boo
   if (x.length !== y.length) return false;
   return x.every((v, i) => Math.abs(v - y[i]!) < NUMBER_MOVE);
 }
+
+/** Whether the chart of a slide's timeline draws the ascites (a flow-time chart with an ascites line): the figure beside it never says "looks the same" then. The two pictures of the body can be alike
+ *  to the eye while the chart under them runs 5.0 L to 0.2 L (choose-treatment, the DIPS, 14 Dec 2026: "the drawing looks the same" over a chart of the ascites resolving). */
+export const chartsAscites = (deckId: string, slideId: string): boolean => {
+  const lines = (copiedOf(deckId)?.slides.find((x) => x.id === slideId)?.tool as { lines?: unknown } | undefined)?.lines;
+  return Array.isArray(lines) && lines.includes('asc');
+};
 
 const lower = (s: string): string => lcFirst(s);
 /** What the legend says of a pair that looks alike: "The drawing looks the same from day 0 (diagnosis) to 2 months later." The words of the two panels' own captions. */
@@ -88,8 +96,9 @@ export async function pictureStats(a: string, b: string): Promise<PictureStats |
 /** What a walk hands over for ask `i` once drawn: the figure itself, or, for a day 0 whose picture looks like its days done, the mark of that figure (states.ts `sameAs`, which the page never prints
  *  twice) after the days done were handed over again with the note the legend says. `kept` holds the figures of the walk's timeline pairs by ask; `took` hands a figure over. */
 export async function foldAlike(
-  asks: readonly Pick<FigureAsk, 'block' | 'of' | 'at' | 'label'>[], i: number, svg: string | null, kept: Map<number, string>, took: (i: number, svg: string | null) => void,
+  asks: readonly Pick<FigureAsk, 'block' | 'of' | 'at' | 'label'>[], i: number, svg: string | null, kept: Map<number, string>, took: (i: number, svg: string | null) => void, apart = false,
 ): Promise<string | null> {
+  if (apart) return svg;
   const j = partnerOf(asks, i);
   const end = j >= 0 ? kept.get(j) : undefined;
   if (!svg || !end || !svg.startsWith('<svg') || !end.startsWith('<svg')) return svg;

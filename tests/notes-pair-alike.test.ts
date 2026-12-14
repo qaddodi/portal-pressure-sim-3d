@@ -56,3 +56,20 @@ test('a folded pair prints as the days done alone: the day 0 slot is a mark of i
   assert.deepEqual(panelsOf(figures, 'a'), [end]);
   assert.equal(ownFigure(figures, 'a'), end);
 });
+
+test('a timeline whose chart draws the ascites is never folded into "the drawing looks the same" (choose treatment, the DIPS)', async () => {
+  const { chartsAscites } = await import('../src/ui/deck/figures/pair-alike.ts');
+  const { setCopied } = await import('../src/decks/hp/copied-of.ts');
+  setCopied({ id: 'x-asc', slides: [{ id: 'a', tool: { kind: 'flowtime', lines: ['asc', 'liver'] } }, { id: 'b', tool: { kind: 'flowtime', lines: ['liver'] } }] } as unknown as Parameters<typeof setCopied>[0]);
+  assert.equal(chartsAscites('x-asc', 'a'), true);
+  assert.equal(chartsAscites('x-asc', 'b'), false);
+  assert.equal(chartsAscites('x-asc', 'none'), false);
+  assert.equal(chartsAscites('no-such-deck', 'a'), false);
+});
+
+test('a stiffness slide\'s legend names the probe, not the portal veins (audit item 6d)', async () => {
+  const { legendOf } = await import('../src/ui/deck/figures/legend.ts');
+  const base = { view: 'body', shot: null, lens: null, key: null, names: ['Liver'] } as unknown as Parameters<typeof legendOf>[0];
+  assert.match(legendOf({ ...base, tool: 'fibroscan' }).title, /elastography/i);
+  assert.doesNotMatch(legendOf({ ...base, tool: null }).title, /elastography/i);
+});

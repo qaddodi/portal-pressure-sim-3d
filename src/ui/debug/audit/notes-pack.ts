@@ -1,0 +1,158 @@
+// ?audit, Notes pages: the words of the zip (README-FIRST.md, manifest.json, pages.md) and its name, from what a run found. Pure: a run's record in, text out (tests/audit-notes-pack.test.ts).
+// The zip is the audit's shape for a reviewer that cannot open the app: a README first, a manifest that lists every page, the page pictures, a contact sheet and the notes as text.
+import type { Device } from './notes-command.ts';
+
+/** One printed sheet as the run found it. */
+export interface PageRec {
+  page: number;
+  of: number;
+  /** the picture's path in the zip, or null when it could not be made */
+  file: string | null;
+  /** the sheet's words, a text file in the zip */
+  text: string | null;
+  /** the 3D figures (and their plates) on the sheet, and the charts */
+  figures: number;
+  charts: number;
+  /** the figure numbers the sheet prints ("Fig. 3"), in order */
+  figureNos: string[];
+  /** 'ok', or why there is no picture */
+  picture: string;
+  width?: number;
+  height?: number;
+  /** the share of the picture that is not paper-white (a blank picture shows as under 0.002) */
+  ink?: number;
+}
+export interface DeviceRec {
+  sheets: number;
+  /** what sheet it is: Letter, A4 or the iPhone print dialog's */
+  sheet: string;
+  /** the talk's laid-out notes as one page you can open and print, in the zip */
+  html: string | null;
+  pages: PageRec[];
+}
+export interface TalkRec {
+  id: string;
+  title: string;
+  figures: { asked: number; drawn: number; how: string };
+  devices: Partial<Record<Device, DeviceRec>>;
+}
+/** What a run found, for the files. */
+export interface NotesRun {
+  build: string;
+  at: string;
+  userAgent: string;
+  /** the command as it was read, the seed it drew with, and the devices and talks it came to */
+  command: string;
+  seed: string;
+  devices: Device[];
+  talks: TalkRec[];
+  /** talks that gave no pages, with why */
+  failed: Record<string, string>;
+  stopped: boolean;
+  notes: string[];
+  contact: Partial<Record<Device, string[]>>;
+  seconds: number;
+}
+
+export const SCHEMA = 'notes-pages/1';
+const p2 = (n: number): string => String(n).padStart(2, '0');
+const plural = (n: number, w: string): string => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+/** The zip's name: the build and the time, as the audit's other zips are. */
+export const notesZipName = (build: string, at: Date): string =>
+  `portal-pressure-notes-pages-${build.replace(/[^\w.-]+/g, '-') || 'dev'}-${at.getFullYear()}${p2(at.getMonth() + 1)}${p2(at.getDate())}`
+  + `-${p2(at.getHours())}${p2(at.getMinutes())}${p2(at.getSeconds())}.zip`;
+/** A page's file stem: the talk, the device and the sheet number. */
+export const pageStem = (talk: string, device: Device, n: number): string => `${talk}-${device}-${p2(n)}`;
+
+const pagesOf = (r: NotesRun): { t: TalkRec; d: Device; rec: DeviceRec; p: PageRec }[] =>
+  r.talks.flatMap((t) => (Object.keys(t.devices) as Device[]).flatMap((d) => t.devices[d]!.pages.map((p) => ({ t, d, rec: t.devices[d]!, p }))));
+
+/** manifest.json: every talk, device and page the run made, with the figure count, so a reviewer (or a script) can pick pages without opening the pictures. */
+export function manifestJson(r: NotesRun): string {
+  const pages = pagesOf(r);
+  return `${JSON.stringify({
+    schema: SCHEMA, build: r.build, madeAt: r.at, taken: { command: r.command, seed: r.seed, devices: r.devices, stopped: r.stopped },
+    device: r.userAgent, seconds: Math.round(r.seconds),
+    counts: {
+      talks: r.talks.length, failedTalks: Object.keys(r.failed).length, pages: pages.length,
+      pictures: pages.filter((x) => x.p.file).length, withoutPicture: pages.filter((x) => !x.p.file).length,
+    },
+    talks: r.talks.map((t) => ({
+      id: t.id, title: t.title, figures: t.figures,
+      devices: Object.fromEntries((Object.keys(t.devices) as Device[]).map((d) => {
+        const v = t.devices[d]!;
+        return [d, { sheets: v.sheets, sheet: v.sheet, html: v.html, pages: v.pages }];
+      })),
+    })),
+    failed: r.failed, contactSheets: r.contact, notes: r.notes,
+  }, null, 1)}\n`;
+}
+
+/** pages.md: the same list as lines a person reads: talk, page, device, figures, file. */
+export function pagesMd(r: NotesRun): string {
+  const out = [`# Notes pages (build ${r.build})`, '', `\`${r.command}\``, ''];
+  for (const d of r.devices) {
+    out.push(`## ${d}`, '');
+    for (const c of r.contact[d] ?? []) out.push(`- contact sheet: ${c}`);
+    for (const { t, d: dev, p } of pagesOf(r)) {
+      if (dev !== d) continue;
+      const charts = p.charts ? `, ${plural(p.charts, 'chart')}` : '';
+      out.push(`- ${t.id} page ${p.page} of ${p.of}: ${plural(p.figures, 'figure')}${charts} · ${p.file ?? `no picture (${p.picture})`}`);
+    }
+    out.push('');
+  }
+  for (const [id, why] of Object.entries(r.failed)) out.push(`FAILED ${id}: ${why}`);
+  return `${out.join('\n')}\n`;
+}
+
+const SHEET_WORDS: Record<string, string> = { letter: 'a Mac print (Letter, or A4 where the language is not US English)', iphone: 'an iPhone print (iOS\'s print dialog sheet, 186 x 212 mm)' };
+
+/** README-FIRST.md: what is in the zip, how it was made, and what it is not. Written for the reader who gets only this file. */
+export function readmeFirst(r: NotesRun): string {
+  const pages = pagesOf(r), shot = pages.filter((x) => x.p.file).length;
+  const l: string[] = [
+    '# Printed lecture notes: pages to review', '',
+    `Build ${r.build}, made ${r.at}${r.stopped ? ' (stopped early: only what was finished is here)' : ''}.`,
+    `Taken: \`${r.command}\` (seed ${r.seed}).`, '',
+    `${plural(shot, 'page picture')} from ${plural(r.talks.length, 'talk')}${Object.keys(r.failed).length ? `; ${plural(Object.keys(r.failed).length, 'talk')} gave none (below)` : ''}.`, '',
+    '## What these are', '',
+    'The pages of the app\'s printed Lecture notes (Print notes), laid out by the app\'s own notes engine on this device with the real 3D figures drawn by the app, one JPEG a page. '
+      + 'The engine lays a talk out as sheets (two columns, figures with the text wrapped round them, charts, tables, the questions at the end); each picture is one sheet at about 200 dpi.',
+    ...r.devices.map((d) => `- **${d}**: ${SHEET_WORDS[d] ?? d}.`), '',
+    '## How to read the zip', '',
+    '1. `contact-<device>.jpg`: the pages side by side, to see the whole run at once.',
+    '2. `pages/<talk>-<device>-NN.jpg`: one printed sheet. NN is the sheet\'s number in its talk (the manifest says how many sheets the talk has).',
+    '3. `manifest.json`: every talk, device and page: how many figures and charts are on it, the figure numbers it prints, the paper, and whether its picture was made.',
+    '4. `text/<talk>-<device>-NN.txt`: the words printed on that sheet, for checking the picture against its text.',
+    '5. `html/<talk>-<device>.html`: the whole talk\'s notes laid out as one page; open it and Print > Save as PDF for the full file '
+      + '(a browser page cannot write a PDF itself, so no PDF is in this zip).',
+    '6. `pages.md`: the same list as plain lines.', '',
+    '## What it is not', '',
+    '- The pictures are drawn from the laid-out page by the browser (not printed to paper or a PDF), so print-only rules (page breaks, the `@page` box, '
+      + 'colour adjust) are not applied; the layout, wrap, type and figures are the print layout\'s.',
+    '- Figures are drawn at the app\'s Mac size (1280 x 800) and placed by the engine; they are the app\'s picture of each slide, not a recording of a real patient.',
+    '- A talk is never printed with a stand-in: one whose figures could not all be drawn, or whose charts printed their waiting words, '
+      + 'is listed under "Talks that gave no pages", with no page of it.', '',
+  ];
+  const missing = pages.filter((x) => !x.p.file);
+  if (missing.length) {
+    l.push('## Pages without a picture', '');
+    for (const { t, d, p } of missing.slice(0, 40)) l.push(`- ${t.id} ${d} page ${p.page}: ${p.picture}`);
+    if (missing.length > 40) l.push(`- … and ${missing.length - 40} more (manifest.json)`);
+    l.push('');
+  }
+  const blank = pages.filter((x) => x.p.file && (x.p.ink ?? 1) < 0.002);
+  if (blank.length) {
+    const names = blank.slice(0, 12).map((x) => `${x.t.id} ${x.d} p${x.p.page}`).join(', ');
+    l.push('## Pictures that look blank', '', `${blank.length} picture(s) came out almost white and may be wrong: ${names}. Treat them as not taken.`, '');
+  }
+  if (Object.keys(r.failed).length) {
+    l.push('## Talks that gave no pages', '');
+    for (const [id, why] of Object.entries(r.failed)) l.push(`- ${id}: ${why}`);
+    l.push('');
+  }
+  if (r.notes.length) l.push('## Notes from the run', '', ...r.notes.map((n) => `- ${n}`), '');
+  l.push('## The device', '', r.userAgent, '');
+  return l.join('\n');
+}

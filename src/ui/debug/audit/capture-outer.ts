@@ -21,6 +21,7 @@ import { clock } from '../../../clock/frame.ts';
 import { captureUnified } from './capture-unified.ts';
 import { progressUi } from './capture-progress-ui.ts';
 import { paceUi, paceQuery, type CapturePace } from './capture-pace.ts';
+import { notesUi } from './notes-ui.ts';
 
 /** The address of the app in a capture frame: the same path with the capture flags (and none of the self-test's). */
 export function captureSrc(pathname: string, search: string, o: {
@@ -74,7 +75,28 @@ export function addCaptureControls(k: OuterKit): void {
   // (the two opt-in speed options: both off unless the address asks; they only speed the static capture, so the older walk and the snapshot method do not show them)
   const pace = paceUi(doc); pace.show(flagValue('fast') !== '0' && flagValue('method') !== 'snapshot');
   const prog = progressUi(doc), form = [recover.el, what.el, picker.el];
-  wrap.append(prog.el, recover.el, what.el, picker.el, pace.el, go, stopBtn, deliver.el); bar.append(wrap);
+  // (Notes pages: paste the notes-pages command, get a zip of printed Lecture-notes pages. The figures are drawn in a frame shown in the room, as the capture's frames are; the form
+  // steps aside as in a capture)
+  const notes = notesUi(doc, {
+    win, prog, status: (t) => { status.textContent = t; },
+    begin: () => {
+      if (k.busy()) return false;
+      k.setBusy(true); stop = false; stopAt = -1; deliver.clear(); go.disabled = true; for (const f of form) f.hidden = true;
+      notes.el.hidden = true; pace.aside(true);
+      return true;
+    },
+    end: () => { k.setBusy(false); go.disabled = false; what.el.hidden = false; picker.el.hidden = false; notes.el.hidden = false; pace.aside(false); recover.el.hidden = true; },
+    stopped: () => stop,
+    placeFrame: (f) => {
+      const box = doc.createElement('div'); box.className = 'ao-wrap'; box.style.margin = '0 6px';
+      room.textContent = ''; box.append(f); room.append(box);
+      const r = readBox(room), s = fitScale(1280, 800, Math.max(1, r.width - 24), Math.max(1, r.height - 24));
+      box.style.width = `${Math.round(1280 * s)}px`; box.style.height = `${Math.round(800 * s)}px`;
+      f.style.width = '1280px'; f.style.height = '800px'; f.style.transform = `scale(${s})`;
+      return () => { box.remove(); };
+    },
+  }, flagValue('notespages') ?? '');
+  wrap.append(prog.el, recover.el, what.el, picker.el, pace.el, go, stopBtn, notes.el, deliver.el); bar.append(wrap);
 
   /** What a size says while its app loads or starts again: a line under its bar. */
   const say = (id: string, t: string) => { prog.loading(id, t); };

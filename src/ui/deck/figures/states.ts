@@ -33,7 +33,7 @@ export function buttonStates(s: Pick<Slide, 'controls' | 'scene'>): ButtonState[
   if (!row || row.length < 2 || !row.every(movesFigure)) return null;
   const own = Math.max(0, row.findIndex((o) => o.own));
   const base = s.scene?.lens ?? null;
-  return row.map((o, k) => ({ k, label: o.label, own: k === own, how: o.how, lens: o.how === 'lens' && !o.own && o.lens ? o.lens : base }));
+  return row.map((o, k) => ({ k, label: o.note ?? o.label, own: k === own, how: o.how, lens: o.how === 'lens' && !o.own && o.lens ? o.lens : base }));
 }
 
 /** The asks of a talk with its buttons' figures put in: a block whose slide has such a row is asked for as a group, one figure for each button of the row in the row's order, the slide's own

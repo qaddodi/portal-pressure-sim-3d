@@ -42,6 +42,7 @@ import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from 
 import { fileSlug } from '../text/slug.ts';
 import { ownFigure } from './figures/states.ts';
 import { noteOfSvg } from './figures/pair-alike.ts';
+import { withInstruments } from './figures/instrument-merge.ts';
 import { withoutBlankFigures, withoutFlatReadings } from './figures/fit.ts';
 import { keyModel, lensColours, KEY_LENSES } from '../../scene/labels/key.ts';
 import { SWATCH_WORDS, legendOf, namesOf } from './figures/legend.ts';
@@ -198,7 +199,7 @@ const paper = (S: string): string => `
   /* a procedure's step: the figure, and under it the monitor as that step leaves it (the same width, so the figure and its tracing read as one panel;
      the air between is a share of the panel's width) */
   ${S} .fig.group .gp.mon svg { height: auto; display: block; }
-  ${S} .fig.group .gp.mon svg + svg { margin-top: 3%; }
+  ${S} .fig.group .gp.mon svg + svg { margin-top: calc(var(--full) * .03); }
   /* (set in a column, a group is two panels a row: a third of a column is too small for a name) */
   ${S} .col .fig.group .gp { width: var(--pwc); }
   ${S} .gp-no { position: absolute; left: 1.6mm; top: .8mm; font: 600 9pt/1 Inter, system-ui, sans-serif; color: var(--ink); -webkit-text-stroke: .7mm var(--paper); paint-order: stroke fill; }
@@ -365,7 +366,7 @@ ${READOUT_CSS}
   /* (on the element that holds --sheet-fit, sheetFit: set on #full, a rule on body read it unset and never scaled, so a phone showed the page cut off at its right edge, 1 Dec) */
   .sheets .full.paged { zoom: var(--sheet-fit, 1); }
   /* (the sheets lie on a quiet ground, so the room between two reads as the gap between two pages, never as a blank band in a page: 14 Dec, his iPhone, Sites 3) */
-  body.sheets { background: color-mix(in oklab, var(--rule) 50%, var(--paper)); }
+  body.sheets { background: color-mix(in oklab, var(--rule), var(--paper)); }
   .full.paged .sheet { margin: 0 auto 24px; box-shadow: 0 0 0 1px var(--rule); }
 }`;
 
@@ -556,9 +557,12 @@ const chartHead = (svg: string): string => `${(/aria-label="([^"]*)"/.exec(svg)?
 /** A chart's name for its caption, as a journal's caption opens: the head of the picture's own sentence (its aria-label, from the card's build: "Pressure from gut to heart"), when that head
  *  carries no number (a number printed in a caption would be a second telling of the chart's own; the notes say each thing once) and is short; otherwise nothing, and the chart takes no number. */
 function chartName(svg: string): string {
-  const label = /^<svg [^>]*aria-label="([^"]*)"/.exec(svg)?.[1] ?? '', head = label.split(':')[0]!.trim();
-  if (!head || /\d/.test(head) || head.length > 80) return '';
-  return ` ${head.replace(/[.,;\s]+$/, '')}.`;
+  const label = /^<svg [^>]*aria-label="([^"]*)"/.exec(svg)?.[1] ?? '';
+  // (a span of time is not a reading: "over 180 days" names the chart; and a label with no colon names itself by its first clause, "Acute variceal bleeding, the patient's path lit")
+  const clean = (h: string): boolean => !!h && h.length <= 80 && !/\d/.test(h.replace(/\b\d+\s*(?:days?|weeks?|months?|years?|hours?)\b/g, ''));
+  const colon = label.split(':')[0]!.trim(), alone = !label.includes(':');
+  const head = [colon, ...(alone ? [label.split(/;\s|\.\s|\.$/)[0]!.trim(), label.split(/[,;]\s|\.\s|\.$/)[0]!.trim()] : [])].find(clean);
+  return head ? ` ${head.replace(/[.,;\s]+$/, '')}.` : '';
 }
 
 /** What a chart says, as the clauses of its own sentence ("Pressure from gut to heart", "Intestine 26", "HVPG 3.2"…), and the case it names, if any. */
@@ -687,7 +691,8 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   const cell = (svg: string, i: number): string => `<div class="fig-pic gp${stacked ? ' mon' : ''}">${uniquePanel(svg, i)}${stacked ? stacked[i] : ''}<b class="gp-no">${panelLetter(i)}</b></div>`;
   const pics = panels.slice(0, n).map(cell).join('');
   const same = lenses.length < 2, lg = last
-    ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? blockLens : null, key: same ? keyOf(blockLens) : null, names: namesOf(panels[0]!) }) : null;
+    ? legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens: same ? blockLens : null, key: same ? keyOf(blockLens) : null, names: namesOf(panels[0]!),
+        tool: last.tool?.kind ?? null }) : null;
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a procedure's steps carry their monitor under each panel: the caption says so once)
   const all = ' Under each panel, the pressure recording at that step.';
@@ -719,7 +724,7 @@ function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefin
   // (a block with several figures prints them as one group: timeline moments, a slider's steps, a control's states)
   const panels = panelsOf(figures, b.parts[0]!.id);
   if (panels.length >= 2) return groupHTML(panels, no, last, monitors);
-  const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg) });
+  const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null });
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a timeline whose day 0 looked like its days done printed once: its legend says so, figures/pair-alike.ts)
   const note = noteOfSvg(svg), said = note ? ` ${esc(note)}` : '';
@@ -874,7 +879,7 @@ function wirePage(w: Window, back?: string): void {
 
 /** The full notes as sheets of two columns (notes-pages.ts: Safari prints CSS columns as one column), laid out once the page's own fonts are in, so they are measured in the
  *  type they print in. A narrow screen shows the sheets scaled to its width; paper prints them at their size. */
-function layOutSheets(w: Window): Promise<void> {
+export function layOutSheets(w: Window, as?: { dialog?: boolean }): Promise<void> {
   const doc = w.document, full = doc.getElementById('full');
   if (!full) return Promise.resolve();
   const faces = ['400 10pt Inter', '600 10pt Inter', displayLoad(600, '12pt'), displayLoad(400, '10pt')];
@@ -882,7 +887,8 @@ function layOutSheets(w: Window): Promise<void> {
   return loaded.catch(() => undefined).then(() => {
     if (full.classList.contains('paged')) return;
     // (the reader's paper, and no page margin, so the browser prints no header or footer of its own; iOS sets the page in its print dialog, and gets a smaller sheet)
-    const nav = w.navigator, dialog = printsInDialog(nav), paper = paperOf(nav?.language);
+    // (`as.dialog` says which sheet is wanted when it is not this device's own: the audit's notes pages make the iPhone's sheet on a Mac and the Mac's on an iPhone)
+    const nav = w.navigator, dialog = as?.dialog ?? printsInDialog(nav), paper = paperOf(nav?.language);
     if (!dialog) { const st = doc.createElement('style'); st.id = 'page-box'; st.textContent = pageCSS(paper); doc.head.append(st); }
     const head = full.querySelector('h1')?.textContent ?? '', box = sheetBox(paper, dialog);
     // (a number keeps its unit on one line before the words are measured into columns)
@@ -908,20 +914,30 @@ function layOutSheets(w: Window): Promise<void> {
 /** Writes the notes into `w`, the tab opened inside the tap (library.ts notes: it is opened there, before this module is loaded, so it is not blocked), when the talk and its numbers
  *  are ready; where no tab could be opened, saves them as a file. `deck` may be a talk still being read (deck-of.ts loadDeck). Throws when there is no such talk, with the tab closed. */
 export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window | null = window.open('', '_blank'), figures?: ReadonlyMap<string, string>, back?: string): Promise<void> {
+  let html: string;
+  try { html = await handoutPage(deck, figures); } catch (e) { shut(w); throw e; }
+  const d = await Promise.resolve(deck).catch((): null => null);
+  if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); wirePage(w, back); }
+  else download(`${slug(d?.title ?? 'notes')}-lecture-notes.html`, await laidOut(html), 'text/html');
+}
+
+/** The notes page of a talk as one HTML text (not yet laid out in sheets): its numbers worked out, its charts drawn, `figures` laid in.
+ *  Throws NotesError when the talk or its numbers are not there. */
+export async function handoutPage(deck: Deck | Promise<Deck | null>, figures?: ReadonlyMap<string, string>): Promise<string> {
   let d: Deck | null = null;
   try { d = await deck; } catch { d = null; }
-  if (!d) { shut(w); throw new NotesError('no-talk'); }
+  if (!d) throw new NotesError('no-talk');
   // (the numbers are the notes' own: a page whose readings could not be worked out printed "…" in their place under a foot that vouched for them, review 4 Dec E-10; it is not printed)
   const fps = await slideFps(d).catch((): null => null);
-  if (!fps || d.slides.some((_, i) => !fps[i])) { shut(w); throw new NotesError('numbers'); }
+  if (!fps || d.slides.some((_, i) => !fps[i])) throw new NotesError('numbers');
   // (each slide's own chart, from its card's own build; a talk whose charts can't be drawn prints its words alone)
   const nc = await import('./notes-charts.ts').catch(() => null);
   const charts = nc ? await nc.deckCharts(d).catch(() => undefined) : undefined;
   // (a talk whose chart numbers are not in yet: not made with a chart gone and its words standing, "The graph follows…"; the notes say the numbers did not come)
-  if (charts && nc?.chartsLacking(d.id)) { shut(w); throw new NotesError('numbers'); }
-  const html = handoutHTML(d, fps, new URL('./', location.href).href, charts, figures, charts ? nc?.noFlowLines(d.id) : undefined);
-  if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); wirePage(w, back); }
-  else download(`${slug(d.title)}-lecture-notes.html`, await laidOut(html), 'text/html');
+  if (charts && nc?.chartsLacking(d.id)) throw new NotesError('numbers');
+  // (the instruments drawn with the figures, the scope, are laid with their slides' charts: figures/instrument-merge.ts)
+  const laid = withInstruments(charts, figures);
+  return handoutHTML(d, fps, new URL('./', location.href).href, laid.charts, laid.figures, charts ? nc?.noFlowLines(d.id) : undefined);
 }
 
 /** A tab the notes were going to fill is closed when they cannot be made; the notes page (figures/notes-page.ts writes them into itself) is not: it says why, and stays. */

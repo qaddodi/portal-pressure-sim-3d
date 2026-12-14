@@ -14,7 +14,11 @@ import { SCALE as SCALE_ANY } from '../src/ui/deck/from2d/table-marks.js';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
 import { SAAG_PORTAL, TP_HIGH, TP_SBP } from '../src/engine/hales/portal/ascites-cuts.js';
 import { fpsOf } from './notes-repeats.ts';
+import { ensureChartsBaked } from './baked-decks.ts';
 import type { Slide } from '../src/decks/schema.ts';
+
+// (the every-talk test reads each slide's readings from the baked chart data: bake what is stale first, as every test that reads it does; run bare it passed or failed on no readings at all)
+ensureChartsBaked();
 
 const SCALE = SCALE_ANY as unknown as Record<string, [number, number, number[]]>;
 const slideWith = (keys: string[]): Slide => ({ tiles: { keys } } as unknown as Slide);

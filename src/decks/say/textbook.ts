@@ -302,7 +302,6 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
     'In the graph, the lower panel shows the splanchnic arterial inflow and the portal pressure rising together from healthy.',
   ],
   ['and the chart\'s blood volume ends above baseline.', 'and the blood volume ends above baseline.'],
-  ['the numbers on the chart are the model\'s, not the guideline\'s.', 'the numbers in the graph are the model\'s, not the guideline\'s.'],
   // Landmark trials
   ['The card ticks each entry rule the model can read from this man:', 'Of the entry rules, the model can read three from this man:'],
   ['Throughout this talk the model shows the mechanism,', 'Throughout, the model shows the mechanism,'],
