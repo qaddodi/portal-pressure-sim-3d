@@ -14,7 +14,7 @@ import { D_SMALL, EASE_ARRIVE } from '../../motion.ts';
 import { figureAsks, type FigureAsk } from './blocks.ts';
 
 /** The progress bar's width, CSS px (the sheet's column). */
-const BAR_W = 300;
+export const BAR_W = 300;
 
 /** The words of the sheet (plain, a person's; HUMANIZED-DESIGN.md). */
 export const FIG_WORDS = {
