@@ -211,3 +211,30 @@ test('F3. no row of any table repeats its own name in the line under it', async 
   }
   assert.ok(notes > 5, `${notes} notes checked`);
 });
+
+// ---- the owner's pick, 14 Dec: plain ink for BP and HR ------------------------------------------------------------------------------------------------------------------------------
+
+test('a blood pressure or heart rate that moves is an arrow in plain ink, never green "better" or red "worse", in every table (owner, 14 Dec: "Plain ink for BP and HR")', async () => {
+  const { effOf, neutralChange } = await import('../src/ui/deck/from2d/table-marks.js');
+  for (const k of ['map', 'sbp', 'hr']) {
+    assert.equal(neutralChange(k), true, `${k} is neutral`);
+    for (const d of [-2, -1, 1, 2]) assert.equal(effOf(k, d), null, `${k} ${d}: no good or bad colour`);
+  }
+  assert.equal(effOf('hvpg', -1), 'good', 'a gradient that falls is still better');
+  assert.equal(effOf('liver', 1), 'good', 'liver flow that rises is still better');
+  let seen = 0;
+  for (const { d, s, name } of tables) {
+    const m = tableModel(s.table!, pendingRows(d, s));
+    if (!m.rel) continue;
+    m.rows.forEach((r) => r.cells.forEach((c) => {
+      if (c.kind !== 'dir' || !['map', 'sbp', 'hr'].includes(c.k) || c.arrow === 0) return;
+      seen++;
+      assert.equal(c.eff, null, `${name} "${r.title}" ${c.k}: an arrow for a pressure or rate moving wears no colour`);
+      assert.equal(c.rate, null, `${name} "${r.title}" ${c.k}: and no rating tone`);
+    }));
+    if (m.cols.some((c) => ['map', 'hr'].includes(c.k)) && m.rows.some((r) => r.cells.some((c) => ['map', 'hr'].includes(c.k) && c.kind === 'dir' && c.arrow !== 0))) {
+      assert.match(m.legend, /plain ink neither better nor worse/, `${name}: the key names the plain ink`);
+    }
+  }
+  assert.ok(seen > 5, `${seen} BP or HR arrows checked`);
+});
