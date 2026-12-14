@@ -505,3 +505,35 @@ export const aboutTransform = (p: Pt, k: number): string => {
 };
 /** The growth of a name in a column: toward NAME_PT, never past GROW_MAX (what the column was laid for). */
 export const columnK = (f: number, unitMm: number): number => (unitMm > 0 ? Math.round(Math.min(GROW_MAX, Math.max(1, (NAME_PT * PT_MM) / (f * unitMm))) * 1000) / 1000 : 1);
+
+// --- names where the app set them ----------------------------------------------------------------------------------------------------------------------------------------------
+/** The step a stay-put name's growth is taken back by while it meets another. */
+const STAY_STEP = 0.05;
+/**
+ * Each name where the app set it, only grown about its own middle toward NAME_PT (never past GROW_MAX, never out of the picture), and grown less where that would bring it onto another
+ * name it stood clear of on the screen (both are taken back a step at a time, never below their screen size). No name moves and none draws a leader: the leaders are the app's own, to
+ * the points its labels name (design lead, 14 Dec 2026, Mohammad's Sites Fig. 6: names stacked in a column had leaders drawn to where they used to sit, not to what they name).
+ */
+export function stayPut(names: readonly NameIn[], pic: { w: number; h: number }, unitMm: number): Laid[] {
+  const full = names.map(({ box: b }) => {
+    let k = Math.min(GROW_MAX, Math.max(1, (NAME_PT * PT_MM) / (b.f * unitMm)));
+    // (inside the picture: grown about its middle, its far side within the edge)
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2, room = Math.min(cx, pic.w - cx) * 2 / b.w, roomY = Math.min(cy, pic.h - cy) * 2 / b.h;
+    k = Math.max(1, Math.min(k, room, roomY));
+    return k;
+  });
+  const ks = full.slice();
+  const rect = (i: number, k: number): Rect => { const b = names[i]!.box; return { x: b.x + b.w / 2 - (b.w * k) / 2, y: b.y + b.h / 2 - (b.h * k) / 2, w: b.w * k, h: b.h * k }; };
+  const clearOnScreen = (i: number, j: number): boolean => !meets(rect(i, 1), rect(j, 1), 0);
+  for (let pass = 0; pass < 60; pass++) {
+    let moved = false;
+    for (let i = 0; i < names.length; i++) {
+      for (let j = i + 1; j < names.length; j++) {
+        if (!clearOnScreen(i, j) || !meets(rect(i, ks[i]!), rect(j, ks[j]!), 0)) continue;
+        for (const m of [i, j]) if (ks[m]! > 1) { ks[m] = Math.max(1, ks[m]! - STAY_STEP); moved = true; }
+      }
+    }
+    if (!moved) break;
+  }
+  return ks.map((k) => ({ k: Math.round(k * 1000) / 1000, dx: 0, dy: 0, two: false, cost: 0 }));
+}

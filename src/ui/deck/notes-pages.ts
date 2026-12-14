@@ -15,7 +15,7 @@
 
 import { CREDIT } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
-import { columnAll, layNames } from './figures/names-dom.ts';
+import { PRINT_STAY, columnAll, layNames } from './figures/names-dom.ts';
 import { finishSheets } from './notes-end.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, MAX_MEASURE_MM, plateHolds, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
@@ -1188,7 +1188,7 @@ function growAll(root: HTMLElement, seen = new Map<Element, string>()): void {
     const beside = (y0: number, y1: number): { w: number; r: boolean }[] => edge.filter((e) => e.top < y1 && e.top + e.h > y0);
     if (svg) {
       layNames(svg, figMm, (y0, y1) => Math.min(figMm, ...beside(y0, y1).filter((e) => !e.r).map((e) => e.w)),
-        (y0, y1) => Math.max(0, ...beside(y0, y1).filter((e) => e.r).map((e) => figMm - e.w)), pageWords(k, seen));
+        (y0, y1) => Math.max(0, ...beside(y0, y1).filter((e) => e.r).map((e) => figMm - e.w)), pageWords(k, seen), PRINT_STAY);
     }
   }
 }
@@ -1224,7 +1224,7 @@ const TRIM_AIR = 2;
 export function paginate(doc: Document, full: HTMLElement, o: SheetsOf): number {
   trimCharts(full);
   // (crowded edge names stand in a column beside their figure before the words are laid against its outline: figures/names-dom.ts)
-  columnAll(full);
+  columnAll(full, PRINT_STAY);
   const { band, units, colophon } = unitsOf(full);
   // (the iPhone print dialog's sheet, which iOS sizes itself, sets a smaller opening: handout.ts)
   full.classList.toggle('dialog', o.box.paper == null);
