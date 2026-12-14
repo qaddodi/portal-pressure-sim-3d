@@ -6,6 +6,7 @@ import { ORGAN, shearSpeed } from './copied/fibro-model.copied.js';
 import { fix1 } from '../copied/num.copied.js';
 import { fibroFrame, layoutOf, driftOf, MAP_RADIUS, type OrganId } from './model.ts';
 import { elastogramPrint } from './print-gl.ts';
+import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 
 /** The map's height on a page: the pane's plot height at a card's width. */
 const MAP_H = 200;
@@ -21,4 +22,11 @@ export function fibroPaperFrame(organ: OrganId, kpa: number, w: number, pal: Par
 
 export function FibroPaperMap({ organ, kpa }: { organ: OrganId; kpa: number }) {
   return <Chart tag="fibro-paper" label={`${organ === 'liver' ? 'Liver' : 'Spleen'} elastogram`} glide={false} deps={[organ, kpa]} build={(c) => fibroPaperFrame(organ, kpa, c.w, c.pal)} />;
+}
+
+/** Whose a FibroScan map is, in the caption's words: the case the slide is (its title, where that is a statement rather than a question)
+ *  and the zone of Baveno VIII's rule of five the reading falls in. */
+export function whoseMap(slide: { title: string }, zone: string): { named: string; zone: string } {
+  const title = slide.title.trim(), low = (w: string) => (/^[A-Z][a-z]/.test(w) ? lcFirst(w) : w);
+  return { named: title && !/\?$/.test(title) ? `, ${low(title)}` : '', zone: zone ? `: the reading falls in the zone "${low(zone)}"` : '' };
 }

@@ -91,6 +91,8 @@ test('colours the canvas hands back are read; the outline attribute round-trips 
 });
 
 const textItem: Item = { k: 'text', text: 'Portal vein', x: 120, y: 100, w: 70, font: 'normal 600 12px Inter', fill: '#222', halo: '#fff', haloW: 3, spacing: 0, rot: 0, alpha: 1 };
+// (a figure that carries a number: a bare whole-body picture with no number on it stays off the paper, figures/fit.ts)
+const FIG_NUM = { stage: { x: 0, y: 0, w: 700, h: 560 }, picture: 'data:image/jpeg;base64,AAAA', items: [{ ...textItem, text: 'Portal vein 21.0' }], label: 'Portal vein' };
 const FIG = { stage: { x: 0, y: 0, w: 700, h: 560 }, picture: 'data:image/jpeg;base64,AAAA', items: [textItem], label: 'Portal vein' };
 
 test('the figure SVG masks only the picture, so its names stay real text, and carries the outline for the notes', () => {
@@ -592,7 +594,7 @@ test('charts are figures of the article: numbered in one sequence with the figur
   const { loadBuiltin } = await import('../src/decks/registry.ts');
   const d = (await loadBuiltin('sites'))!, asks = figureAsks(d).filter((a) => !a.button || a.button.k === 0);
   const rows = Array.from({ length: ROWS }, () => 0.8);
-  const figures = new Map(asks.map((a) => [a.block, figureSvg({ ...FIG, wrap: { id: `${d.id}-${a.block}`, mask: 'data:image/png;base64,BB', rows } })]));
+  const figures = new Map(asks.map((a) => [a.block, figureSvg({ ...FIG_NUM, wrap: { id: `${d.id}-${a.block}`, mask: 'data:image/png;base64,BB', rows } })]));
   // (one chart a slide, and six pictures on the third slide)
   const named = (i: number): string => (i === 4 ? ' aria-label="Pressure from gut to heart: Intestine 14, Portal vein 10"' : i === 5 ? ' aria-label="Across the lobule, pressure 9.5 mmHg"'
     : i === 0 ? ' aria-label="Hepatic inflow, now"' : i === 2 ? ' aria-label="Six patients"' : '');
@@ -622,7 +624,7 @@ test('over every talk, a block whose figure was drawn prints it where the plate 
     const d = (await loadBuiltin(id))!, whole = figureAsks(d), all = whole.filter((a) => whole.filter((b) => b.of === a.of).length === 1);
     const asks = all;
     if (!asks.length) continue;
-    const figures = new Map(all.map((a) => [a.block, figureSvg({ ...FIG, wrap: { id: `${d.id}-${a.block}`, mask: 'data:image/png;base64,BB', rows } })]));
+    const figures = new Map(all.map((a) => [a.block, figureSvg({ ...FIG_NUM, wrap: { id: `${d.id}-${a.block}`, mask: 'data:image/png;base64,BB', rows } })]));
     const html = handoutHTML(d, [], '', undefined, figures);
     const found = html.match(/<div class="top">[^]*?<figure class="fig"><div class="fig-pic"><svg [^>]*data-wrap="[\d.,]+"/g) ?? [];
     assert.equal(found.length, asks.length, `${d.id}: every drawn figure sits in its block's top as a figure, a picture and its svg with the outline`);
