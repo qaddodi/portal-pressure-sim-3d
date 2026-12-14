@@ -5,7 +5,9 @@
 import { createElement } from 'react';
 import { loadNotesDeck, notesOf, trustNotes } from '../charts/baked/notes.ts';
 import { registerPaper } from '../talk/paper-cards.ts';
-import { DopplerPaper } from '../tests/doppler/print.tsx';
+import { DopplerPaper, prepareSpectrum, type Tool as DopTool } from '../tests/doppler/print.tsx';
+import { paperPalette } from '../charts/paper-ink.ts';
+import { paletteOf } from '../charts/palette.ts';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { ChartEnv } from '../charts/Chart.tsx';
@@ -56,7 +58,9 @@ export function onThePage(svg: string): string {
 export function instrumentCaption(kind: string, label: string, head = ''): string {
   // (the monitor's own head word says which reading it draws: FHVP, WHVP or HVPG; EUS-PPG or PPG)
   if (kind === 'hvpg') {
-    if (head === 'HVPG') return 'Catheter tracing in the hepatic vein: pressure (mmHg) against time, free and then wedged; the hepatic venous pressure gradient is the wedged minus the free pressure.';
+    if (/^HVPG$/.test(head)) {
+      return 'Catheter tracing in the hepatic vein: pressure (mmHg) against time, free and then wedged; the hepatic venous pressure gradient is the wedged minus the free pressure.';
+    }
     if (head === 'WHVP') return 'Catheter tracing in the hepatic vein: pressure (mmHg) against time, free and then wedged after the balloon is inflated.';
     return 'Catheter tracing in the hepatic vein: free pressure (mmHg) against time.';
   }
@@ -93,11 +97,24 @@ export function slideCharts(deck: Deck, slide: Slide): string[] {
   });
 }
 
+/** The Doppler spectra the deck's slides print, drawn with the app's own shader ahead of the notes (print.tsx prepareSpectrum); a talk with none, or a device that cannot, prints the stand-in. */
+async function spectraOf(deck: Deck): Promise<void> {
+  const cs = copiedOf(deck.id), n = notesOf(deck.id);
+  if (!cs || !n) return;
+  const pal = paperPalette(paletteOf('light'));
+  for (const [i, s] of deck.slides.entries()) {
+    const tool = (cs.slides[i] as { tool?: { kind?: unknown } } | undefined)?.tool, note = n.doppler[s.id];
+    if (tool?.kind !== 'doppler' || !note) continue;
+    try { await prepareSpectrum(note, tool as DopTool, PRINT_CHART_W, pal); } catch { /* the stand-in prints */ }
+  }
+}
+
 /** Every slide's pictures, by slide id, once the talk's baked numbers are in (the card's first numbers; a talk with none prints its words alone). */
 export async function deckCharts(deck: Deck): Promise<Map<string, string[]>> {
   await Promise.all([loadBakedDeck(deck.id), loadNotesDeck(deck.id)]).catch(() => undefined);
   const copied = copiedOf(deck.id);
   if (copied) { trustBaked(copied); trustNotes(copied); }
+  await spectraOf(deck);
   const out = new Map<string, string[]>();
   for (const s of deck.slides) { const p = slideCharts(deck, s); if (p.length) out.set(s.id, p); }
   return out;
