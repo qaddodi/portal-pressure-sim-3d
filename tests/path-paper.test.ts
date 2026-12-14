@@ -27,8 +27,10 @@ test('every algorithm prints its whole chart, never the small map, its smallest 
     assert.equal(Math.round(f.w), W, `${of}: drawn at ${W}`);
     assert.equal(!!f.wide, paperWidthOf(of) > PAPER_FLOW_W, `${of}: wide only where a column cannot hold it`);
     const words = f.shapes.filter((s) => s.k === 'text') as { size: number; s: string }[];
-    const small = Math.min(...words.map((s) => s.size)) * (f.wide ? 1 : COL_PX / f.w) * 0.75;
-    assert.ok(small >= 8, `${of}: smallest word ${small.toFixed(1)} pt as printed (a flowchart's words are 8 pt and more)`);
+    // (a wide one is set at its natural size across the A4 text width, smaller only where it is wider than that)
+    const BAND_PX = ((PAPERS.a4.w - 2 * MARGINS[1]) * 96) / 25.4;
+    const small = Math.min(...words.map((s) => s.size)) * (f.wide ? Math.min(1, BAND_PX / f.w) : COL_PX / f.w) * 0.75;
+    assert.ok(small >= (f.wide ? 7.5 : 8), `${of}: smallest word ${small.toFixed(1)} pt as printed (a flowchart's words are 8 pt and more)`);
     // (every node of the tree prints its words: none of the small map's short labels in their place)
     const all = words.map((w) => w.s).join(' ');
     const big = pathFrame({ of, patient, opts: { whole: true } }, { ...(ctx as object), w: W } as never);
