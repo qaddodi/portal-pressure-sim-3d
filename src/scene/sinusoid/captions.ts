@@ -1,5 +1,6 @@
 // The sinusoid's names as the label layer writes them (SinusoidCaptions.tsx): 2D's layout (names.ts) given what the figure knows (where the plane stands on the canvas, the free room the cards leave,
 // the model's numbers, the name a tap explained), and the words, lines and sizes of each name. Pure: no DOM, no three.js, so a test reads what the layer writes.
+import { notesNames } from '../labels/notes-names.ts';
 import { type Measure, type Vp, LS, lineSize, nameRun, valueRun } from '../labels/type.ts';
 import { LYMPH_UNIT, lymphText } from '../../ui/charts/fluid/lymph-day.generated.js';
 import { microText, type MicroAt, type MicroLens, type MicroModel } from '../lobule/lens-reading.ts';
@@ -43,17 +44,24 @@ export interface CapCtx {
   lit?: ReadonlySet<string>;
 }
 
+/** The lymph protein's word, and what its share is a share of. */
+export const PROTEIN_WORD = 'Protein', PROTEIN_OF = 'of plasma';
+
 /** The readings, as 2D writes them (`value~unit`).
  *  `pUnit`: the three pressures say mmHg wherever the lens key in force does not (labels/unit-rule.ts pressureSays;
  *  2 Dec: bare numbers under the velocity lens read as cm/s). */
 export function readings(m: CapModel | null, porosity: number, pUnit = false, lens: MicroLens = 'pressure', ref: ArrayLike<number> | null = null): NamesInput['text'] {
   const pct = `${Math.round(Math.min(1, Math.max(0, porosity)) * 100)}%~open`;
   if (!m) return { inValue: '?', outValue: '?', sin: '?', fen: pct, lymph: '?', lymphTall: '?' };
-  const lym = `${lymphText(m.lymph)}~${LYMPH_UNIT}`, prot = `Protein ${Math.round(m.lyProt * 100)}%`;
-  // (the no-break space before the dot keeps a wide caption on one line; a tall one splits there, the reading under its name)
+  // (the lymph's protein is a share of the plasma's, and says so: Mohammad, 14 Dec 2026, H5 item 21, "45% of plasma", beside words that say the fluid "carries little protein".
+  // The printed notes set it as a station is, the word over its reading: "Protein", then "45% of plasma" (regionTree's `word|figure~unit` line). The screen keeps "Protein 45%"
+  // for now: the portrait phone's lymph slot in the plate holds no wider a caption (label-keepout.test.ts, iPhone SE); design lead, 14 Dec 2026: the screen follows once that slot is re-placed)
+  const share = Math.round(m.lyProt * 100), lym = `${lymphText(m.lymph)}~${LYMPH_UNIT}`, prot = `${PROTEIN_WORD}|${share}%~${PROTEIN_OF}`;
+  const paper = notesNames.on, screenProt = `${PROTEIN_WORD} ${share}%`;
   // (each end and the sinusoid print the quantity the lens names: the pressure, the drop across the bed, the pressure above healthy, the saturation or the bed's flow; Mohammad, 4 Dec, M4/M5)
   const r = (at: MicroAt) => microText(at, lens, m, ref, pUnit, '~');
-  return { inValue: r('P1'), outValue: r('P3'), sin: r('P2'), fen: pct, lymph: `${lym} · ${prot}`, lymphTall: `${lym} · ${prot}` };
+  return { inValue: r('P1'), outValue: r('P3'), sin: r('P2'), fen: pct, lymph: paper ? `${lym} · ${prot}` : `${lym} · ${screenProt}`,
+    lymphTall: paper ? `${lym} · ${prot}` : `${lym} · ${screenProt}` };
 }
 
 /** What a reading changes about where the names may stand: only how many characters each prints, never its value (the pulse and a treatment move a pressure by a tenth all the time, and a place
@@ -73,7 +81,8 @@ export interface Lines { name: string[]; value: string[]; note: string | null }
 export function linesOf(name: string, value: string, key: NameKey, explain: NameKey | null | undefined): Lines {
   return {
     name: name.split('\n'),
-    value: value ? value.split(' · ').map((l) => l.replace('~', ' ').replace(/ · /, ' · ')) : [],
+    // (a `word|figure~unit` reading is two lines, the word over its reading: regionTree)
+    value: value ? value.split(' · ').flatMap((l) => l.split('|')).map((l) => l.replace('~', ' ')) : [],
     note: explain === key ? SV_NOTE[key] ?? null : null,
   };
 }

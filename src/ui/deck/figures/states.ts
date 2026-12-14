@@ -16,9 +16,19 @@ import { blocksOf } from '../notes-model.ts';
 import type { FigureAsk } from './blocks.ts';
 import { showsFigure } from './blocks.ts';
 import { sliderOf } from './slider-stops.ts';
+import type { OtherCase } from './group.ts';
 
 /** A compare button as the notes read it: its place in the row (k), the caption words, whether it is the slide's own state, and the lens the figure it makes is coloured by. */
-export interface ButtonState { k: number; label: string; own: boolean; how: CompareOpt['how']; lens: string | null }
+export interface ButtonState { k: number; label: string; own: boolean; how: CompareOpt['how']; lens: string | null; other: OtherCase | null }
+
+/** What a button's figure is where it is not the slide's own case: another patient (a preset, or a button the deck flags `patient`),
+ *  another case (it patches the model's parameters: a treatment, a dose, a
+ *  setting); null for the own button, a lens or a unit (the same patient looked at another way) and a time point of the slide's talk (`slide`: the same patient at another stage). */
+export function otherOf(o: CompareOpt, own: boolean): OtherCase | null {
+  if (own || o.how === 'lens' || o.how === 'unit') return null;
+  if (o.preset || o.patient) return 'patient';
+  return o.how === 'params' ? 'case' : null;
+}
 
 /** The key a button's figure is kept under: the block's first slide id for the first button, then `<block>#2`, `#3`... (the figure threads' one key scheme). */
 export const stateKey = (block: string, k: number): string => (k === 0 ? block : `${block}#${k + 1}`);
@@ -33,7 +43,7 @@ export function buttonStates(s: Pick<Slide, 'controls' | 'scene'>): ButtonState[
   if (!row || row.length < 2 || !row.every(movesFigure)) return null;
   const own = Math.max(0, row.findIndex((o) => o.own));
   const base = s.scene?.lens ?? null;
-  return row.map((o, k) => ({ k, label: o.note ?? o.label, own: k === own, how: o.how, lens: o.how === 'lens' && !o.own && o.lens ? o.lens : base }));
+  return row.map((o, k) => ({ k, label: o.note ?? o.label, own: k === own, how: o.how, lens: o.how === 'lens' && !o.own && o.lens ? o.lens : base, other: otherOf(o, k === own) }));
 }
 
 /** The asks of a talk with its buttons' figures put in: a block whose slide has such a row is asked for as a group, one figure for each button of the row in the row's order, the slide's own
@@ -45,7 +55,8 @@ export function withStates(d: Pick<Deck, 'id' | 'slides'>, asks: readonly Figure
     const id = b.parts[0]!.id, last = b.parts.at(-1)!, states = showsFigure(last) && !sliderOf(last) ? buttonStates(last) : null;
     if (!states) continue;
     group.set(id, states.map((st): FigureAsk => ({
-      block: stateKey(id, st.k), of: id, slide: last.id, lens: st.lens, at: { k: 'end' }, label: st.label, button: { k: st.k, of: states.length, label: st.label, own: st.own },
+      block: stateKey(id, st.k), of: id, slide: last.id, lens: st.lens, at: { k: 'end' }, label: st.label,
+      button: { k: st.k, of: states.length, label: st.label, own: st.own, ...(st.other ? { other: st.other } : {}) },
     })));
   }
   const out: FigureAsk[] = [];
@@ -60,14 +71,14 @@ export function withStates(d: Pick<Deck, 'id' | 'slides'>, asks: readonly Figure
 export function stampState(svg: string, a: FigureAsk): string {
   if (!a.button) return svg;
   const label = a.button.label.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  return svg.replace(/^<svg /, `<svg data-panel="${label}"${a.lens ? ` data-lens="${a.lens}"` : ''}${a.button.own ? ' data-own=""' : ''} `);
+  return svg.replace(/^<svg /, `<svg data-panel="${label}"${a.lens ? ` data-lens="${a.lens}"` : ''}${a.button.own ? ' data-own=""' : ''}${a.button.other ? ` data-other="${a.button.other}"` : ''} `);
 }
 /** The mark of a button whose figure came out as the one of key `same`: no picture is kept twice. */
 export const sameAs = (same: string, own = false): string => `<svg xmlns="http://www.w3.org/2000/svg" data-same="${same}"${own ? ' data-own=""' : ''} width="0" height="0"/>`;
 /** A figure's SVG without what makes it the figure of this key (its mask's id, the panel's marks): two figures of one slide that are the same picture compare equal. */
 export function sameKey(svg: string, key: string): string {
   const id = `fm-${key.replace(/[^\w-]/g, '')}`;
-  return svg.replace(/ data-(panel|lens)="[^"]*"| data-own=""/g, '').split(id).join('fm-');
+  return svg.replace(/ data-(panel|lens|other)="[^"]*"| data-own=""/g, '').split(id).join('fm-');
 }
 
 /** The block's own figure for a notes block that prints one figure: the figure under the block's key, or, for a button group, the one marked as the slide's own button (the first button's figure may

@@ -131,6 +131,8 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   const G = curveGeo(t, ser, dots, goal, w, h, f, steps, alt, !!last, !!c.paper);
   const { L, R, T, B, sL, sR, ls, ax, xt } = G;
   const lk = (key: string, state: Record<string, unknown> = {}, tone?: string): Look => look(c, H, key, state, tone ? { c: tokOf(tone) } : {});
+  // (on paper every pressure and gradient in mmHg is a whole number, rounded once from the model's value: his ruling, 14 Dec; a typed cut-off keeps its own)
+  const dOf = (u: unknown, d: number): number => (c.paper && u === 'mmHg' ? 0 : d);
   const X = (x: number) => G.L + (G.R - G.L) * (x - G.x0) / ((G.x1 - G.x0) || 1);
   const Yof = (sc: Any) => (v: number) => G.B - (G.B - G.T) * clamp((v - sc.min) / ((sc.max - sc.min) || 1), 0, 1);
   const YL = Yof(sL), YR = sR ? Yof(sR) : null;
@@ -184,9 +186,13 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   cutVs.forEach((q: Any) => {
     const nm = t.cutNames?.[q.v], vtxt = minusFixed(q.v, Number.isInteger(q.v) ? 0 : 1), isHeld = held(q);
     const y = YL(q.v), txt = nm ? (isHeld ? nm : `${nm} ≥${withUnit(vtxt, ls[0].unit)}`) : P.cutWords(ls[0].k, q.v) || `${G.ag ? P.readingName(t) : ls[0].name} ${withUnit(vtxt, ls[0].unit)}`;
-    cutLabs.push({ txt, rate: q.rate, short: nm ? null : P.cutWords(ls[0].k, q.v) ? txt : vtxt, twS: 1.12 * cw(vtxt, f, true), tw: 1.12 * cw(txt, f, true), lines: cutVs.filter((o: Any) => o !== q && !held(o)).map((o: Any) => ({ y: YL(o.v), x0: L, x1: R })),
+    // (on paper the gridlines cost a name more than a data line does, less than a word on a word)
+    const grid = c.paper ? sL.ticks.filter((v: number) => Math.abs(YL(v) - y) > 1).map((v: number) => ({ y: YL(v), x0: L, x1: R, w: 4 })) : [];
+    const others = cutVs.filter((o: Any) => o !== q && !held(o)).map((o: Any) => ({ y: YL(o.v), x0: L, x1: R }));
+    cutLabs.push({ txt, rate: q.rate, short: nm ? null : P.cutWords(ls[0].k, q.v) ? txt : vtxt, twS: 1.12 * cw(vtxt, f, true), tw: 1.12 * cw(txt, f, true), lines: [...others, ...grid],
       cands: [{ x: R - 3, y: y - 0.35 * f, anchor: 'end' }, { x: L + 3, y: y - 0.35 * f, anchor: 'start' },
-        { x: R - 3, y: y + 0.35 * f, anchor: 'end', on: true }, { x: L + 3, y: y + 0.35 * f, anchor: 'start', on: true },
+        // (on paper a name is never set on its own line, the halo only breaks the line round it: it reads struck through, Same pressure different kidney 6)
+        ...(c.paper ? [] : [{ x: R - 3, y: y + 0.35 * f, anchor: 'end', on: true }, { x: L + 3, y: y + 0.35 * f, anchor: 'start', on: true }]),
         { x: R - 3, y: y + 1.05 * f, anchor: 'end' }, { x: L + 3, y: y + 1.05 * f, anchor: 'start' },
         ...(isHeld ? [{ x: L + 0.3 * (R - L), y: y - 0.35 * f, anchor: 'start' }, { x: L + 0.55 * (R - L), y: y - 0.35 * f, anchor: 'start' }, { x: L + 0.3 * (R - L), y: y + 1.05 * f, anchor: 'start' }] : [])] });
     if (!isHeld) { const g = lk('plot.grid.line', { cut: true, rate: q.rate }); cutShapes.push({ k: 'line', x1: L, x2: R, y1: y, y2: y, pen: stroke(g) }); }
@@ -305,6 +311,8 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   if (ok) atShapes.push({ k: 'line', x1: cxNow, x2: cxNow, y1: xk ? B - 0.8 * f : T - 0.4 * f, y2: B, pen: stroke(lk('cv.at', { atx: !!xk })), key: 'cv-at' });
   const ob: Any = { segs, boxes: [] as number[][], lines: [...cutVs.filter((q: Any) => !held(q)).map((q: Any) => ({ y: YL(q.v), x0: L, x1: R, w: 5 })), { y: B, x0: L, x1: R }],
     bounds: [L + 1, T - 1.3 * f, R - 1, B - 0.15 * f], cutBounds: [L, T - 0.1 * f, R, B - 0.1 * f], inside: [0, 0, G.w, G.h] };
+  // (on paper the gridlines are lines a word keeps off too: a reading on one reads struck through, Same pressure different kidney 6)
+  if (c.paper) sL.ticks.forEach((v: number) => ob.lines.push({ y: YL(v), x0: L, x1: R, w: 3 }));
   const rr = Math.max(5, f * 0.45) + 2, ddr = dr + 2;
   const boxes: number[][] = [...(ok ? [xk ? [cx - 1.5, G.B - 0.8 * f, cx + 1.5, G.B] : [cx - 1.5, G.T - 0.4 * f, cx + 1.5, G.B]] : []),
     ...dotPts.flatMap((d) => d.at.filter(Boolean).map((p) => [p![0] - ddr, p![1] - ddr, p![0] + ddr, p![1] + ddr]))];
@@ -369,8 +377,8 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     if (!idx.length) return;
     for (const [i, side] of [[idx[0], -1], [idx[idx.length - 1], 1]] as [number, number][]) {
       // (a varix under the model's floor is the word the tile prints, never a size: fact varix.none, owner H2)
-      const txt = varixFloorWord(l.k, ys[i]) ?? minusFixed(ys[i], l.d), tw = 1.1 * cw(txt, f, true), px = X(xs[i]), py = Y(ys[i]);
-      const an = side < 0 ? 'start' : 'end', cs = [-0.6, 1.4, -1.7, 2.5].map((dy) => ({ x: px - side * 0.5 * f, y: py + dy * f, anchor: an }));
+      const txt = varixFloorWord(l.k, ys[i]) ?? minusFixed(ys[i], dOf(l.unit, l.d)), tw = 1.1 * cw(txt, f, true), px = X(xs[i]), py = Y(ys[i]);
+      const an = side < 0 ? 'start' : 'end', cs = [-0.6, 1.4, -1.7, 2.5, -2.8, 3.7].map((dy) => ({ x: px - side * 0.5 * f, y: py + dy * f, anchor: an }));
       const pl = P.placeWord(cs, tw, f, { ...ob, boxes, lines: ob.lines.map((q: Any) => ({ ...q, w: 3 })) });
       boxes.push(pl.box);
       say(wordShapes, pl.x, pl.y, txt, lk('cv.name', {}, l.c), { anchor: pl.anchor as TextShape['anchor'] });   // (the weight is the look's own, cv.name: 2D's 700, as the line names have)
@@ -389,7 +397,7 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     });
     want.forEach(({ px, py }) => boxes.push([px - ddr, py - ddr, px + ddr, py + ddr]));
     want.forEach(({ j, px, py }) => {
-      const l = ls[j], y = goal!.ys[j] as number, txt = varixFloorWord(l.k, y) ?? withUnit(minusFixed(y, l.d), l.unit, true), tw = 1.1 * cw(txt, f, true);
+      const l = ls[j], y = goal!.ys[j] as number, txt = varixFloorWord(l.k, y) ?? withUnit(minusFixed(y, dOf(l.unit, l.d)), l.unit, true), tw = 1.1 * cw(txt, f, true);
       const cs = [-0.9, -1.8, 1.9, 2.8].flatMap((dy) => [
         { x: px + 0.7 * f, y: py + dy * f, anchor: 'start' }, { x: px - 0.7 * f, y: py + dy * f, anchor: 'end' }, { x: px, y: py + dy * f, anchor: 'middle' }]);
       const pl = P.placeWord(cs, tw, f, obs);
@@ -398,32 +406,13 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
       dotShapes.push({ k: 'circle', cx: px, cy: py, r: dr, fill: dl.fill, pen: { color: dl.stroke!, w: dl.width ?? 1 } });
       say(wordShapes, pl.x, pl.y, txt, lk('cv.name', {}, l.c), { anchor: pl.anchor as TextShape['anchor'] });
     });
-    const xtxt = `HVPG ${minusFixed(goal!.x as number, ax.d)}`, xw = 1.1 * cw(xtxt, f, true);
+    const xtxt = `HVPG ${minusFixed(goal!.x as number, dOf(ax.unit, ax.d))}`, xw = 1.1 * cw(xtxt, f, true);
     const xs2 = [
       { x: cx, y: B - 1.15 * f, anchor: 'middle' }, { x: cx + 0.5 * f, y: B - 1.15 * f, anchor: 'start' },
       { x: cx - 0.5 * f, y: B - 1.15 * f, anchor: 'end' }, { x: cx, y: B - 2.2 * f, anchor: 'middle' }];
     const px2 = P.placeWord(xs2, xw, f, obs);
     boxes.push(px2.box);
     say(wordShapes, px2.x, px2.y, xtxt, lk('cv.name', {}, '--text-2'), { anchor: px2.anchor as TextShape['anchor'] });
-  }
-  // On paper the case is drawn the way the slide's words say it: "The ring is the patient before the bleed" (14 decks' notes), a ring on each line where the case reads it, and its upright
-  // named, so a reader can tell it from a cut-off (design lead, 14 Dec 2026, C4; the screen draws neither: the 29 Oct "no more circles" is the screen's).
-  if (c.paper && ok && ser) {
-    const obs = { ...ob, boxes, lines: ob.lines.map((q: Any) => ({ ...q, w: 3 })) }, rr2 = dr * 1.8;
-    ls.forEach((l: Any, j: number) => {
-      const y = goal!.ys[j], sc = j && !G.one && sR ? sR : sL;
-      if (!Number.isFinite(y)) return;
-      const px = cx, py = Yj(j)(clamp(y as number, sc.min, sc.max)), dl = lk('cv.dot', {}, l.c);
-      dotShapes.push({ k: 'circle', cx: px, cy: py, r: rr2, pen: { color: dl.fill ?? dl.stroke!, w: 1.8 }, key: 'cv-case-ring' });
-      boxes.push([px - rr2 - 1, py - rr2 - 1, px + rr2 + 1, py + rr2 + 1]);
-    });
-    const word = 'This case', ww = 1.1 * cw(word, f, true);
-    const cs = xk
-      ? [{ x: cx + 0.6 * f, y: B - 2.2 * f, anchor: 'start' }, { x: cx - 0.6 * f, y: B - 2.2 * f, anchor: 'end' }]
-      : [0.9, 2.1, 3.3].flatMap((dy) => [{ x: cx + 0.6 * f, y: T + dy * f, anchor: 'start' }, { x: cx - 0.6 * f, y: T + dy * f, anchor: 'end' }]);
-    const pl = P.placeWord(cs, ww, f, obs);
-    boxes.push(pl.box);
-    say(wordShapes, pl.x, pl.y, word, lk('cv.name', {}, '--text-2'), { anchor: pl.anchor as TextShape['anchor'] });
   }
   // the cut-offs' names
   cutLabs.forEach((q) => {
@@ -449,6 +438,33 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   }
   // the lines' names on the drawing (when they fit) or their key at the top (when they do not)
   if (ser && fits) lineNames.forEach((n) => say(wordShapes, n.x, n.y, ls[n.j].name, lk('cv.name', {}, ls[n.j].c), { anchor: n.anchor as TextShape['anchor'] }));
+
+  // On paper the case is drawn the way the slide's words say it: "The ring is the patient before the bleed" (14 decks' notes), a ring on each line where the case reads it, and its upright
+  // named, so a reader can tell it from a cut-off (design lead, 14 Dec 2026, C4; the screen draws neither: the 29 Oct "no more circles" is the screen's). The name is placed last, on
+  // the first spot that no word, no ring and no tick already on the chart overlaps, over the upright's head or down either side of it.
+  if (c.paper && ok && ser) {
+    const rr2 = dr * 1.8, taken: number[][] = [];
+    ls.forEach((l: Any, j: number) => {
+      const y = goal!.ys[j], sc = j && !G.one && sR ? sR : sL;
+      if (!Number.isFinite(y)) return;
+      const px = cx, py = Yj(j)(clamp(y as number, sc.min, sc.max)), dl = lk('cv.dot', {}, l.c);
+      dotShapes.push({ k: 'circle', cx: px, cy: py, r: rr2, pen: { color: dl.fill ?? dl.stroke!, w: 1.8 }, key: 'cv-case-ring' });
+      taken.push([px - rr2 - 1, py - rr2 - 1, px + rr2 + 1, py + rr2 + 1]);
+    });
+    for (const q of [...panelShapes, ...zoneShapes, ...gridShapes, ...legendShapes, ...axisShapes, ...stepShapes, ...wordShapes, ...(G.ag && !fits ? altShapes : [])]) {
+      if (q.k !== 'text' || !q.s.trim()) continue;
+      const w = cw(q.s, q.size, (q.weight ?? 500) >= 600), x0 = q.anchor === 'end' ? q.x - w : q.anchor === 'middle' ? q.x - w / 2 : q.x;
+      const [u0, u1] = q.baseline === 'middle' ? [-0.36, 0.36] : q.baseline === 'top' ? [0, 0.92] : [-0.72, 0.2];
+      taken.push([x0, q.y + u0 * q.size, x0 + w, q.y + u1 * q.size]);
+    }
+    const ww = 1.1 * cw('This case', f, true), hit = (x0: number, y: number) => taken.filter((t) => x0 < t[2]! && x0 + ww > t[0]! && y - 0.72 * f < t[3]! && y + 0.2 * f > t[1]!).length;
+    const rows = Math.max(1, Math.floor((B - T) / (0.8 * f))), dys = Array.from({ length: rows }, (_, i) => 0.9 + i * 0.8);
+    const cs = [{ x: cx, y: T - 0.45 * f, anchor: 'middle' }, ...dys.flatMap((dy) => [{ x: cx + 0.6 * f, y: T + dy * f, anchor: 'start' }, { x: cx - 0.6 * f, y: T + dy * f, anchor: 'end' }])]
+      .filter((q) => { const x0 = q.anchor === 'end' ? q.x - ww : q.anchor === 'middle' ? q.x - ww / 2 : q.x; return x0 >= 1 && x0 + ww <= G.w - 1 && q.y - 0.72 * f >= 0 && q.y + 0.2 * f <= B; });
+    const at = (q: { x: number; y: number; anchor: string }) => hit(q.anchor === 'end' ? q.x - ww : q.anchor === 'middle' ? q.x - ww / 2 : q.x, q.y);
+    const pick = cs.find((q) => at(q) === 0) ?? cs.reduce((a, q) => (at(q) < at(a) ? q : a), cs[0]!);
+    if (pick) say(wordShapes, pick.x, pick.y, 'This case', lk('cv.name', {}, '--text-2'), { anchor: pick.anchor as TextShape['anchor'] });
+  }
 
   const label = `${ls.map((l: Any) => l.name).join(' and ')} against ${ax.name.toLowerCase()}, ${minusFixed(G.x0, ax.d)} to ${minusFixed(G.x1, ax.d)} ${ax.unit}`
     + (ok ? `; this case at ${minusFixed(goal!.x as number, ax.d)} ${ax.unit}: ${ls.map((l: Any, j: number) => (Number.isFinite(goal!.ys[j]) ? `${l.name} ${minusFixed(goal!.ys[j] as number, l.d)} ${l.unit}` : '')).filter(Boolean).join(', ')}` : '')

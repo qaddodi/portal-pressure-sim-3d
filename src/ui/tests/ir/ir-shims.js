@@ -5,8 +5,9 @@ import { PAPER_INK } from '../../charts/paper-ink.ts';
 import { latest } from '../../../engine/store.ts';
 import { readFrame } from '../slide/reads.ts';
 
-/** v to d decimals with a true minus (2D util.js fmt). */
-export const fmt = chartFmt;
+/** v to d decimals with a true minus (2D util.js fmt). On paper every reading of the monitor is a pressure or a gradient in mmHg, and prints whole, rounded once from the model's value (his ruling,
+ *  14 Dec 2026: "Round gradients whole too"; tokens.ts paperWholeKey): the tags, the gradient's word and the big number. */
+export const fmt = (v, d = 1) => chartFmt(v, paper ? 0 : d);
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 let paper = false;
 /** Runs `draw` with the monitor's tokens read as on paper (synchronous: the notes render the card to markup, and nothing else draws meanwhile). */

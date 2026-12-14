@@ -37,7 +37,7 @@ export const FALL_WORDS: Readonly<Record<Fall, string>> = {
   sinusoid: 'The fall sits at the narrowed sinusoids, before the central vein',
 };
 
-export const fmtP = (v: number | null): string => (Number.isFinite(v) ? `${v! < -0.05 ? '−' : ''}${Math.abs(v!).toFixed(1)} mmHg` : '—');
+export const fmtP = (v: number | null, paper = false): string => (Number.isFinite(v) ? `${v! < -0.05 ? '−' : ''}${Math.abs(v!).toFixed(paper ? 0 : 1)} mmHg` : '—');
 
 /** The chart in a sentence (a screen reader's). */
 export function lobuleWords(a: LobuleIn): string {
@@ -75,7 +75,7 @@ export interface LobuleLayout {
 export const scaleTop = (p: LobulePressures): number => Math.max(25, ...[p.pv, p.sin, p.cv].filter((v): v is number => Number.isFinite(v)).map((v) => v + 2));
 
 /** The strip's drawing at width W and card type size f. */
-export function lobuleLayout(W: number, f: number, meas: Measure, a: LobuleIn): LobuleLayout {
+export function lobuleLayout(W: number, f: number, meas: Measure, a: LobuleIn, paper = false): LobuleLayout {
   const px = (w: Word) => sizeOf(w, f), wt = (w: Word) => TYPE[w][0];
   const texts: LText[] = [];
   const say = (x: number, y: number, t: string, word: Word, anchor: LText['anchor'], only: LobuleView | null = null) => texts.push({ x, y, t, word, anchor, only });
@@ -96,7 +96,7 @@ export function lobuleLayout(W: number, f: number, meas: Measure, a: LobuleIn): 
   say((bracket.x0 + bracket.x1) / 2, by + d + f * 0.4, 'Injured first', 'hurt', 'middle', 'oxygen');
   const oxyFoot = by + d + f * 0.4 + px('hurt') * 1.2;
   // pressure: the three numbers and the sentence
-  say(0, row, fmtP(a.pv), 'num', 'start', 'pressure'); say(W / 2, row, fmtP(a.sin), 'num', 'middle', 'pressure'); say(W, row, fmtP(a.cv), 'num', 'end', 'pressure');
+  say(0, row, fmtP(a.pv, paper), 'num', 'start', 'pressure'); say(W / 2, row, fmtP(a.sin, paper), 'num', 'middle', 'pressure'); say(W, row, fmtP(a.cv, paper), 'num', 'end', 'pressure');
   const sy = row + px('num') * 1.3 + f * 0.35, lh = px('say') * 1.35;
   const fall = fallOf(a);
   const lines = fall ? wrapWords(FALL_WORDS[fall], W, px('say'), wt('say'), meas, SAY_LINES) : [];

@@ -144,7 +144,7 @@ export function SinusoidCaptions() {
         e.words = words;
         e.root.replaceChildren(...tree.map(node));
         if (arrow) e.root.appendChild(arrowEl(arrow));
-        e.root.setAttribute('aria-label', [name.replace(/\n/g, ' '), ...value.split(' · ').map((l) => l.replace('~', ' '))].join(' '));
+        e.root.setAttribute('aria-label', [name.replace(/\n/g, ' '), ...value.split(' · ').map((l) => l.replace('|', ' ').replace('~', ' '))].join(' '));
       }
       return e;
     };

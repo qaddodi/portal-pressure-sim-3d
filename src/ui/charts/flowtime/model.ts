@@ -45,10 +45,11 @@ export function refsOf(tool: { lines?: unknown; refs?: unknown } | null | undefi
 const opt = (k: string): LineOpt => LINE[k]?.[5] || {};
 export const modelLines = (lines: readonly string[]) => lines.filter((k) => !opt(k).given);
 export const trailKeys = (tool: { lines?: readonly string[] } | null | undefined) => (tool?.lines ? modelLines(tool.lines) : true);
-export const withUnit = (v: number, d: number, unit: string) => joinUnit(v.toFixed(d), unit, true);
+/** A value with its unit; on paper a pressure (mmHg) prints whole, as every pressure does there (his ruling, 14 Dec: "Round gradients whole too"). */
+export const withUnit = (v: number, d: number, unit: string, paper = false) => joinUnit(v.toFixed(paper && unit === 'mmHg' ? 0 : d), unit, true);
 /** A line's value as every chart prints it (its first value, its head, its sentence): the number with its unit, or the word the tile prints where the reading is
  *  not a size at all, "None" for a varix under the model's floor (fact varix.none; owner H2, 14 Dec 2026: the chart plotted 3.8 to 2.0 mm under a tile that said None). */
-export const lineValue = (key: string, v: number, d: number, unit: string): string => varixFloorWord(key, v) ?? withUnit(v, d, unit);
+export const lineValue = (key: string, v: number, d: number, unit: string, paper = false): string => varixFloorWord(key, v) ?? withUnit(v, d, unit, paper);
 
 export type Trail = readonly (readonly number[])[];
 export interface FlowSeries {
@@ -159,23 +160,27 @@ export const linesOf = (keys: readonly string[], stented = false): LineRow[] => 
 
 export interface StartPlan {
   ls: { k: 'pv' | 'flow'; key: string; unit: string; d: number; Y: (v: number) => number }[]; own: [number, number, number][];
-  circles: [number, number, number][]; right: Box[]; starts: { x: number; y: number; box: Box; txt: string; r: number }[];
+  circles: [number, number, number][]; right: Box[];
+  /** the gridlines' rows on paper (a value is kept off them), none on screen */
+  grid: number[];
+  starts: { x: number; y: number; box: Box; txt: string; r: number }[];
   left: Box[]; rects: Box[];
 }
 /**
  * Everything the first values and head labels keep clear of, and where the first values stand. It reads the whole lines, never the head's minute, so it is worked out
  * once per chart and size, not each frame of the heads' glide: worked out each frame it was 2 to 24 ms of the tween phase (iPhone ?perf, 3 Dec: a 27 ms tween on a slide change, chart:flowtime).
  */
-export function startPlan(G: Geo, ser: FlowSeries, LINES: readonly LineRow[], rxN: number): StartPlan {
-  const key = `${rxN}|${LINES.map((l) => l.join(',')).join(';')}|${Object.values(G).filter((v) => typeof v === 'number' || typeof v === 'boolean').join(',')}|${G.FB.join()}|${G.PB.join()}`;
+export function startPlan(G: Geo, ser: FlowSeries, LINES: readonly LineRow[], rxN: number, paper = false): StartPlan {
+  const geo = Object.values(G).filter((v) => typeof v === 'number' || typeof v === 'boolean').join(',');
+  const key = `${paper ? 'paper|' : ''}${rxN}|${LINES.map((l) => l.join(',')).join(';')}|${geo}|${G.FB.join()}|${G.PB.join()}`;
   let per = plans.get(ser);
   if (!per) plans.set(ser, per = new Map());
   let p = per.get(key);
-  if (!p) { p = startPlanNow(G, ser, LINES, rxN); if (per.size > 8) per.clear(); per.set(key, p); }
+  if (!p) { p = startPlanNow(G, ser, LINES, rxN, paper); if (per.size > 8) per.clear(); per.set(key, p); }
   return p;
 }
 const plans = new WeakMap<FlowSeries, Map<string, StartPlan>>();
-function startPlanNow(G: Geo, ser: FlowSeries, LINES: readonly LineRow[], rxN: number): StartPlan {
+function startPlanNow(G: Geo, ser: FlowSeries, LINES: readonly LineRow[], rxN: number, paper: boolean): StartPlan {
   const f = G.f, ax = ser.ax, rs = Math.max(3, f * 0.3) + 2, rd = Math.max(4, f * 0.42) + 2;
   const ls = LINES.map(([k, s, key, , , unit, d]) => ({ k, key, unit, d, Y: yOf(k === 'flow' ? G.FB : G.PB, ser[s]) }));
   const left = numberBoxes(G, ser.pScale, ls[0]!.Y, 0, rxN), right = numberBoxes(G, ser.fScale, ls[1]!.Y, 1, rxN);
@@ -186,10 +191,13 @@ function startPlanNow(G: Geo, ser: FlowSeries, LINES: readonly LineRow[], rxN: n
     rects.push([(x0 + xm) / 2 - fw / 2, (x0 + xm) / 2 + fw / 2, ty - 0.78 * f, ty + 0.25 * f], [xm + 6, xm + 6 + mw, ty - 0.78 * f, ty + 0.25 * f]);
     soft.push([xm - 1, xm + 1, G.T - 1.5 * f, G.B]);
   }
+  // (on paper a value keeps off the gridlines: a word on one reads struck through, Same pressure different kidney 6; the halo only breaks the line round it)
+  const grid = paper ? ser.pScale.ticks.map((v) => ls[0]!.Y(v)) : [];
+  for (const gy of grid) soft.push([x0, x1, gy - 0.5, gy + 0.5]);
   const own = ls.map((l) => [x0, l.Y(ser[l.k][0]!), rs] as [number, number, number]), circles = [...own, ...ls.map((l) => [x1, l.Y(ser[l.k].at(-1)!), rd] as [number, number, number])];
-  const txt = ls.map((l) => lineValue(l.key, ser[l.k][0]!, l.d, l.unit));
+  const txt = ls.map((l) => lineValue(l.key, ser[l.k][0]!, l.d, l.unit, paper));
   const at = placeStarts({ f, area: [3, G.w - 3, G.keyH + 0.1 * f + 3, G.B - 1], texts: txt, own, circles, lines, rects, soft, width: (t) => cw(t, f, true) });
-  return { ls, own, circles, right, left, rects, starts: at.map((a, i) => ({ x: a.x, y: a.y, box: a.box, txt: txt[i]!, r: rs })) };
+  return { ls, own, circles, right, left, rects, grid, starts: at.map((a, i) => ({ x: a.x, y: a.y, box: a.box, txt: txt[i]!, r: rs })) };
 }
 /** Whether a line's value goes left of its head: when drawn right of it, it would run off the chart or onto a number in the right margin. */
 export function headLeft(hx: number, hy: number, tw: number, f: number, w: number, boxes: readonly Box[] = []): boolean {

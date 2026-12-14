@@ -73,7 +73,9 @@ export interface PlacedName { x: number; y: number; anchor: 'start' | 'middle' |
 export interface ZoneWords { z: Zone; cls: string; x: number; y: number; anchor: 'start' | 'middle' | 'end'; lines: string[]; box: Box; fs?: number; onLine?: boolean }
 
 /** The tile's printed number, 2D valOf. */
-export const valOf = (k: string, v: number | null | undefined) => (v == null || !Number.isFinite(v) ? '—' : fmt(v * (TILE[k]?.x ?? 1), TILE[k]?.d ?? 1));
+/** A reading as printed; on paper a pressure (a tile in mmHg) prints whole, as every pressure does there (his ruling, 14 Dec: "Round gradients whole too"). */
+export const valOf = (k: string, v: number | null | undefined, paper = false) =>
+  (v == null || !Number.isFinite(v) ? '—' : fmt(v * (TILE[k]?.x ?? 1), paper && TILE[k]?.u === 'mmHg' ? 0 : TILE[k]?.d ?? 1));
 export const unitOf = (k: string) => TILE[k]?.u || '';
 /** A state as the plane plots it: the HVPG of a patient whose hepatic vein is blocked is no number, so a plane with the HVPG on an axis has no point to plot
  *  for them (ui/cuts.ts, "Not measurable"); every other reading stands. */
@@ -81,10 +83,10 @@ export const unitOf = (k: string) => TILE[k]?.u || '';
 export const plotted = <T extends Fp | null | undefined>(f: T): T => (f && hvpgGone(f) ? ({ ...f, hvpg: null } as T) : f);
 const word = (a: Axis) => (a.short || a.name || a.key).split(',')[0]!;
 /** The case's reading under the card's plot: its two values and the zone they fall in (2D planeReading). */
-export function planeReading(pl: PlaneDef, fp: Fp | null | undefined, ctx: string | null = null): string {
+export function planeReading(pl: PlaneDef, fp: Fp | null | undefined, ctx: string | null = null, paper = false): string {
   // (a case whose HVPG cannot be measured has no point on a plane that plots it: its other reading is still told, the HVPG says why it is not drawn)
   if (fp && hvpgGone(fp) && (pl.x.key === 'hvpg' || pl.y.key === 'hvpg')) {
-    const one = (a: Axis) => (a.key === 'hvpg' ? hvpgGoneWord(fp)! : `${valOf(a.key, fp[a.key])}${unitAfter(unitOf(a.key))}`);
+    const one = (a: Axis) => (a.key === 'hvpg' ? hvpgGoneWord(fp)! : `${valOf(a.key, fp[a.key], paper)}${unitAfter(unitOf(a.key))}`);
     return `${word(pl.x)} ${one(pl.x)} · ${word(pl.y)} ${one(pl.y)}`;
   }
   if (!fp || !Number.isFinite(fp[pl.x.key]) || !Number.isFinite(fp[pl.y.key])) return '';
@@ -93,7 +95,7 @@ export function planeReading(pl: PlaneDef, fp: Fp | null | undefined, ctx: strin
   // (a case the rule-in does not cover says why it is indeterminate: its BMI)
   const why = z && ruleInNotForBmi(pl, { ...f, bmi: fp.bmi }, (zoneOf0 as (pl: PlaneDef, f: Fp) => Zone | null)(pl, f)) ? `, BMI ${fp.bmi}` : '';
   const tail = ctx ? ` · ${ctxShort(ctx)}` : pl.zoneNote ? ` · ${pl.zoneNote}` : z ? ` · ${z.t}${why}` : '';
-  return `${word(pl.x)} ${valOf(pl.x.key, f[pl.x.key])}${u(pl.x.key)} · ${word(pl.y)} ${valOf(pl.y.key, f[pl.y.key])}${u(pl.y.key)}${tail}`;
+  return `${word(pl.x)} ${valOf(pl.x.key, f[pl.x.key], paper)}${u(pl.x.key)} · ${word(pl.y)} ${valOf(pl.y.key, f[pl.y.key], paper)}${u(pl.y.key)}${tail}`;
 }
 /** The stiffness and platelets plane (any plane whose axes are the liver stiffness and the platelets): the one that is read against Baveno VIII's rules, so the one where their context matters. */
 export const isStiffPlane = (pl: PlaneDef | null | undefined): boolean => !!pl && pl.x.key === 'lsm' && pl.y.key === 'plt';

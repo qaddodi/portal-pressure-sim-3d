@@ -237,6 +237,8 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
    "compare": [
     {
      "label": "Proximal",
+     "note": "Proximal stenosis",
+     "patient": true,
      "params": {
       "stenosis": {
        "TIPS": 0.65
@@ -253,6 +255,8 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
     },
     {
      "label": "Mid",
+     "note": "Mid-stent stenosis",
+     "patient": true,
      "params": {
       "stenosis": {
        "TIPS": 0
@@ -266,6 +270,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
     },
     {
      "label": "Distal",
+     "note": "Distal stenosis",
      "own": true,
      "params": {
       "stenosis": {

@@ -387,6 +387,9 @@ export function columnAll(root: Element, stay = false): void {
 export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number, pageWords = '', stay = false): void {
   if (stay) stayOnPaper(svg, figMm);
   else placeOnPaper(svg, figMm, rightMm, leftMm, pageWords);
+  // (then every leader is seen on paper: seeAllLeaders)
+  const vb = viewBoxOf(svg);
+  if (vb && figMm > 0) seeAllLeaders(svg, figMm / vb.w);
   // (the last step: each line of every name one text, set by the browser that prints it)
   oneTextPerLine(svg);
 }
@@ -523,7 +526,7 @@ function placeOnPaper(svg: Element, figMm: number, rightMm?: (y0: number, y1: nu
       const ink = nameInk(g);
       added.push(...seenLead(svg, make(svg, 'line', { x1: r1(gr.from.x), y1: r1(gr.from.y), x2: r1(end.x), y2: r1(end.y), stroke: ink, 'stroke-width': r1(FAR_LEAD.w * pic.w),
         'stroke-linecap': 'round', opacity: FAR_LEAD.op, 'data-far': '' }), unit));
-      added.push(make(svg, 'circle', { cx: r1(gr.from.x), cy: r1(gr.from.y), r: r1(DOT_R * pic.w), fill: ink, opacity: '0.85', 'data-anchor-dot': '' }));
+      added.push(make(svg, 'circle', { cx: r1(gr.from.x), cy: r1(gr.from.y), r: r1(DOT_R * pic.w), fill: solid(ink), opacity: '0.85', 'data-anchor-dot': '' }));
       return;
     }
     const end = { x: Math.max(x, Math.min(x + w, link.dot.x)), y: Math.max(y, Math.min(y + h, link.dot.y)) };
@@ -621,6 +624,7 @@ function alongLeader(i: number, at: Pt, names: readonly NameIn[], laid: readonly
 function seenLead(svg: Element, lead: Element, unit: number): Element[] {
   const w = Math.max(Number(lead.getAttribute('stroke-width') ?? 0), LEAD_MIN_MM / unit);
   lead.setAttribute('stroke-width', r1(w));
+  lead.setAttribute('stroke', solid(lead.getAttribute('stroke') ?? 'currentColor'));
   lead.setAttribute('opacity', LEAD_OPACITY);
   lead.setAttribute('data-seen', '');
   const halo = make(svg, tag(lead), { stroke: LEAD_HALO, 'stroke-width': r1(w + (2 * HALO_MM) / unit), 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none', 'data-halo': '' });
@@ -633,6 +637,39 @@ function seeLeaders(svg: Element, unit: number): void {
   if (!far.length) return;
   const set = new Map(far.map((e) => [e, seenLead(svg, e, unit)] as const));
   svg.replaceChildren(...kids(svg).flatMap((e) => set.get(e) ?? [e]));
+}
+
+/** A leader's ink with no alpha of its own: the app draws its leaders at half strength over the screen's crisp pixels, which on paper over tissue is not seen at all. */
+function solid(c: string): string {
+  const m = /^rgba\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*[\d.]+\s*\)$/.exec(c);
+  return m ? `rgb(${m[1]}, ${m[2]}, ${m[3]})` : c;
+}
+/**
+ * Every leader of a printed figure seen all the way, as a far one is (seenLead): the app's own (a line, a box one pixel thin, a path), where they stand now, each a straight line in its
+ * ink at full strength, at least LEAD_MIN_MM wide on paper, over a paper halo. The app draws a leader one screen pixel wide at half strength; printed at a figure's width that is a rule
+ * a tenth of a millimetre wide at half ink, lost over the tissue it crosses (Mohammad, 14 Dec 2026: "leaders aren't visible"; the Lobule's leaders in the render at 39805c89f were
+ * drawn to their structures and could not be seen). Done once.
+ */
+function seeAllLeaders(svg: Element, unit: number): void {
+  const { leads } = marksOf(svg), set = new Map<Element, Element[]>();
+  for (const { el, ends } of leads) {
+    if (el.getAttribute('data-seen') != null || el.getAttribute('data-halo') != null) continue;
+    const p = leadPaint(el);
+    if (tag(el) === 'line') { el.setAttribute('stroke', solid(p.color)); set.set(el, seenLead(svg, el, unit)); continue; }
+    if (tag(el) === 'path') {
+      // (a path keeps its own shape and place (its transform scales its width): only its paint changes, and a halo of the same path goes under it)
+      const k = pathPlace(el)?.scale ?? 1, w = Math.max(Number(el.getAttribute('stroke-width') ?? 1), LEAD_MIN_MM / unit / k);
+      el.setAttribute('stroke', solid(p.color)); el.setAttribute('stroke-width', r1(w)); el.setAttribute('opacity', LEAD_OPACITY); el.setAttribute('data-seen', '');
+      const halo = make(svg, 'path', { d: el.getAttribute('d'), transform: el.getAttribute('transform'), stroke: LEAD_HALO, 'stroke-width': r1(w + (2 * HALO_MM) / unit / k),
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none', 'data-halo': '' });
+      set.set(el, [halo, el]);
+      continue;
+    }
+    // (a box one pixel thin: the same rule as a line)
+    const line = make(svg, 'line', { x1: r1(ends[0].x), y1: r1(ends[0].y), x2: r1(ends[1].x), y2: r1(ends[1].y), stroke: solid(p.color), 'stroke-width': p.w, 'stroke-linecap': 'round' });
+    set.set(el, seenLead(svg, line, unit));
+  }
+  if (set.size) svg.replaceChildren(...kids(svg).flatMap((e) => set.get(e) ?? [e]));
 }
 
 /** An organ's caption: its letters all capitals, no number ("SMALL BOWEL", set letter by letter). */

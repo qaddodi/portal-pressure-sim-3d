@@ -97,11 +97,13 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
     });
   }
   // the first values: a ring at each line's start and its value clear of the lines, the rings and the numbers
-  const plan = startPlan(G, ser, LINES, rx.length);
+  const plan = startPlan(G, ser, LINES, rx.length, !!c.paper);
+  const startAt: number[] = [];
   plan.starts.forEach(({ x, y, txt }, i) => {
     const ring = lk('ft.start', {}, LINES[i]![3]);
     shapes.push({ k: 'circle', cx: plan.own[i]![0], cy: plan.own[i]![1], r: Math.max(3, f * 0.3), fill: ring.fill, pen: { color: ring.stroke!, w: ring.width! } });
     say(x, y, txt, lk('ft.v0', {}, LINES[i]![3]));
+    startAt.push(shapes.length - 1);
   });
   // the lines up to minute m, each with its head and its value
   const mins = ser.min, nm = mins.length;
@@ -122,7 +124,9 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
   // the lowest row a head's value may stand on: its baseline clears the clock's axis by the text's own descender and halo ("4.0 mmHg" stood on the axis line, the g and the halo struck through it, Portal vein thrombosis 5, capture 6ec6d323)
   const floorY = B - 0.5 * f;
   heads.forEach(({ hx, hy, v, i }) => {
-    const [, , key, col, , unit, d] = LINES[i]!, txt = lineValue(key, v, d, unit), tw = cw(txt, f * 1.1, true), left = headLeft(hx, hy, tw, f, w, boxes);
+    const [, , key, col, , unit, d] = LINES[i]!, txt = lineValue(key, v, d, unit, !!c.paper), tw = cw(txt, f * 1.1, true);
+    // (on paper a value never runs on past the plot into the right axis's numbers)
+    const room = c.paper && ser.fScale ? Math.min(w, R + 3) : w, left = headLeft(hx, hy, tw, f, room, boxes);
     const dot = lk('ft.dot', {}, col);
     shapes.push({ k: 'circle', cx: hx, cy: hy, r: Math.max(4, f * 0.42), fill: dot.fill, pen: { color: dot.stroke!, w: dot.width! } });
     // near the start the first value is already there: the head's own value waits
@@ -154,7 +158,10 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
       const t = at(k), other = at(idx[1 - n]!);
       const free = (y: number) => !plan.starts.some(({ box: q }) => hit(box(t, y), q)) && !hit(box(t, y), box(other, other.y));
       // (a value also keeps off the lines: "3.0 L" stood on the HVPG line's last stretch, Precipitants 3, capture 6ec6d323; where no row is clear of them the rows above are used as before)
-      const rows = [t.y, t.y + 1.15 * f, t.y - 1.15 * f, t.y + 2.3 * f, t.y - 2.3 * f, t.y + 3.45 * f, t.y - 3.45 * f].filter((c) => c <= floorY && c - 0.85 * f > top);
+      const onGrid = (c: number) => plan.grid.some((gy) => gy > c - 0.85 * f - 0.5 && gy < c + 0.25 * f + 0.5);
+      // (on paper the rows off the gridlines come first: a value on one reads struck through)
+      const rows = [t.y, t.y + 1.15 * f, t.y - 1.15 * f, t.y + 2.3 * f, t.y - 2.3 * f, t.y + 3.45 * f, t.y - 3.45 * f].filter((c) => c <= floorY && c - 0.85 * f > top)
+        .sort((a, b) => Number(onGrid(a)) - Number(onGrid(b)));
       const clearOf = (tt: Extract<Shape, { k: 'text' }>, c: number) => !drawn.some((pts) => pathHitsBox(pts, box(tt, c), 0.2 * f));
       // (where no row is clear of both lines, a row clear of the OTHER line is next: its own line may run under it, the halo breaks it, as the first values do. "21.0 kPa" kept its
       // place on the HVPG line's end, Cause treated alcohol, iPhone, 7 Dec: the only rows clear of both were off the plot, and the fallback took the struck row)
@@ -174,6 +181,28 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
         const wd = cw(t.s, t.size ?? f, true), past = Math.max(...plan.starts.filter(({ box: q }) => hit(box(t, t.y), q)).map(({ box: q }) => q[1]!)) + 0.4 * f;
         if (Number.isFinite(past) && past + wd <= w - 2) shapes[k] = { ...t, x: past };
       }
+    }
+  }
+  // (on paper no value stands on a gridline: a word on one reads struck through, the halo only breaks the line round it, Same pressure different kidney 6. A value on one moves the least
+  // way that clears it, to just above the line or just under it, keeping off the other values, the rings and the lines; where no such place is clear it stays)
+  if (c.paper && plan.grid.length) {
+    const vals = [...startAt, shapes.length - 3, shapes.length - 1], at = (k: number) => shapes[k] as Extract<Shape, { k: 'text' }>;
+    const bx = (t: Extract<Shape, { k: 'text' }>, y: number) => {
+      const wd = cw(t.s, t.size ?? f, true), x0 = t.anchor === 'end' ? t.x - wd : t.x;
+      return [x0, x0 + wd, y - 0.85 * f, y + 0.25 * f] as const;
+    };
+    const meet = (p: readonly number[], q: readonly number[]) => p[0]! < q[1]! && q[0]! < p[1]! && p[2]! < q[3]! && q[2]! < p[3]!;
+    const rings: [number, number, number][] = [...plan.own, ...heads.map((q) => [q.hx, q.hy, Math.max(4, f * 0.42)] as [number, number, number])];
+    const ringHit = (b: readonly number[]) => rings.some(([cx, cy, r]) => cx + r > b[0]! && cx - r < b[1]! && cy + r > b[2]! && cy - r < b[3]!);
+    for (const k of vals) {
+      const t = at(k);
+      if (!t || t.alpha === 0) continue;
+      const gy = plan.grid.find((g) => g > t.y - 0.85 * f - 0.5 && g < t.y + 0.25 * f + 0.5);
+      if (gy === undefined) continue;
+      const tries = [gy - 0.25 * f - 1.5, gy + 0.85 * f + 1.5].sort((a, b) => Math.abs(a - t.y) - Math.abs(b - t.y)).filter((y) => y <= floorY && y - 0.85 * f > top);
+      const ok = (y: number) => !vals.some((j) => j !== k && at(j) && at(j).alpha !== 0 && meet(bx(t, y), bx(at(j), at(j).y))) && !ringHit(bx(t, y));
+      const y = tries.find((q) => ok(q) && !drawn.some((pts) => pathHitsBox(pts, bx(t, q), 0.2 * f))) ?? tries.find(ok);
+      if (y !== undefined) shapes[k] = { ...t, y };
     }
   }
   // a value that was moved off its own point (clear of the lines, the rings and the other numbers) says whose it is with a short leader of its line's colour, so it is never read as the neighbouring line's
@@ -198,7 +227,7 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
   // a reference: another state's value of a line, a dashed tick over the plot's right third in the line's colour with its words at the tick's left, on its own row, so the words never meet a head's value (those stand at the right)
   for (const r of spec.refs ?? []) {
     const j = r.slot === 'flow' ? 1 : 0, Y = j ? upY : lowY, col = LINES[j]![3], y = clamp(Y(r.v), T, B), x0 = X(ax.from + (ax.end - ax.from) * 0.62);
-    const rl = lk('plot.line', {}, col), words = `${r.text} ${lineValue(LINES[j]![2], r.v, LINES[j]![6], LINES[j]![5])}`;
+    const rl = lk('plot.line', {}, col), words = `${r.text} ${lineValue(LINES[j]![2], r.v, LINES[j]![6], LINES[j]![5], !!c.paper)}`;
     shapes.push({ k: 'line', x1: x0, x2: R, y1: y, y2: y, pen: { color: rl.stroke!, w: Math.max(1, (rl.width ?? 2) * 0.7), dash: [4, 3] } });
     // its words keep off every other word and, where a place allows, off the lines (A-D10, capture 3531bdfa:
     // "EVL alone 6.5 mm" printed over "16.4 mmHg" and an axis number): the row beside the tick first,

@@ -128,9 +128,15 @@ export function evSample(spec: EvSpec, t: number, f: Readonly<Record<string, num
 
 /** Where the goal's name ("Variceal <12") goes in its band: [x, anchor, baseline y]: the first spot no line stands in (the left under the band's edge, the right, then low in the band). */
 export function goalSpot(L: number, R: number, f: number, edge: number, bottom: number, starts: readonly number[], ends: readonly number[] = starts,
-  o: { w: number; start: readonly (readonly number[])[]; end: readonly (readonly number[])[] } | null = null): [number, 'start' | 'end', number] {
+  o: { w: number; start: readonly (readonly number[])[]; end: readonly (readonly number[])[]; vx?: number } | null = null): [number, 'start' | 'end', number] {
   const free = (levels: readonly number[], yb: number) => levels.every((v) => v < yb - 1.1 * f || v > yb + 0.4 * f);
-  const clear = (side: 'start' | 'end', x: number, yb: number) => !o?.w || !o[side]?.some(([a, b, c, d]) => a! < (side === 'start' ? x + o.w : x) && b! > (side === 'start' ? x : x - o.w) && c! < yb + 0.3 * f && d! > yb - 0.9 * f);
+  // (vx: the change's upright line, which the name keeps off on paper: "Variceal <12" ran under it)
+  const past = (side: 'start' | 'end', x: number) => o?.vx == null || !(side === 'start' ? x - 1 < o.vx && x + o.w + 1 > o.vx : x - o.w - 1 < o.vx && x + 1 > o.vx);
+  const hitsTag = (side: 'start' | 'end', x: number, yb: number) => !!o?.[side]?.some(([a, b, c, d]) => {
+    const x0 = side === 'start' ? x : x - o.w;
+    return a! < x0 + o.w && b! > x0 && c! < yb + 0.3 * f && d! > yb - 0.9 * f;
+  });
+  const clear = (side: 'start' | 'end', x: number, yb: number) => !o?.w || (past(side, x) && !hitsTag(side, x, yb));
   const spots: [number, 'start' | 'end', number, readonly number[]][] = [[L + 0.5 * f, 'start', edge + 1.0 * f, starts], [R - 0.5 * f, 'end', edge + 1.0 * f, ends], [L + 0.5 * f, 'start', bottom - 0.5 * f, starts], [R - 0.5 * f, 'end', bottom - 0.5 * f, ends]];
   const at = spots.find(([x, side, yb, lv], i) => (i < 2 || bottom - edge >= 2.6 * f) && free(lv, yb) && clear(side, x, yb)) || spots[0]!;
   return [at[0], at[1], at[2]];

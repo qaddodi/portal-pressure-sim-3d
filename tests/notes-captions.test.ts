@@ -213,3 +213,41 @@ test('the cover standfirst balances its lines, a bold question head never hyphen
     assert.match(html, new RegExp(`<ol data-count="${d.objectives.length}">`), `${id}: the count is on the list`);
   }
 });
+
+test('a compare panel that is not the slide\'s own case says so in its caption, in every talk (design lead, 14 Dec 2026)', async () => {
+  const { builtinDecks, lazyDecks, loadBuiltin } = await import('../src/decks/registry.ts');
+  const { figureAsks } = await import('../src/ui/deck/figures/blocks.ts');
+  const { buttonStates, stampState } = await import('../src/ui/deck/figures/states.ts');
+  const { groupHTML } = await import('../src/ui/deck/handout.ts');
+  const { readOther, tagPanel } = await import('../src/ui/deck/figures/group.ts');
+  const ids = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
+  let marked = 0, own = 0;
+  for (const id of ids) {
+    const d = (await loadBuiltin(id))!;
+    for (const a of figureAsks(d).filter((x) => x.button)) {
+      const s = d.slides.find((x) => x.id === a.slide)!, st = buttonStates(s)!.find((x) => x.k === a.button!.k)!;
+      const opt = s.controls!.compare!.opts[st.k]!;
+      // (the ask carries what the state says; the own button, a lens and a unit are the slide's own case looked at: no mark)
+      assert.equal(a.button!.other ?? null, st.other, `${id}/${a.slide}/${st.label}: the ask carries the button's mark`);
+      if (st.own || opt.how === 'lens' || opt.how === 'unit') { assert.equal(st.other, null, `${id}/${a.slide}/${st.label}: the slide's own case needs no mark`); own++; continue; }
+      if (opt.preset || opt.patient) assert.equal(st.other, 'patient', `${id}/${a.slide}/${st.label}: a patient of its own says so`);
+      else if (opt.how === 'params') assert.equal(st.other, 'case', `${id}/${a.slide}/${st.label}: a button that is not the slide's own case says so`);
+      if (st.other) {
+        marked++;
+        // (the panel carries the mark, and the group's caption prints it after the panel's words)
+        const base = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80" width="100" height="80"></svg>';
+        const panel = stampState(tagPanel(base, { label: a.button!.label, lens: a.lens }), a);
+        assert.equal(readOther(panel), st.other);
+        const ownPanel = stampState(tagPanel(base, { label: 'Own', lens: a.lens }), { ...a, button: { ...a.button!, own: true, other: undefined } });
+        const html = groupHTML([ownPanel, panel], 2);
+        const word = st.other === 'patient' ? 'another patient' : 'another case';
+        assert.match(html, new RegExp(`\\(${word}\\)`), `${id}/${a.slide}/${st.label}: the caption says ${word}`);
+        assert.equal((html.match(/another (patient|case)/g) ?? []).length, 1, 'only the other panel says it');
+      }
+    }
+  }
+  assert.ok(marked >= 40 && own >= 60, `${marked} marked panels, ${own} own/lens/unit panels`);
+  // (the design lead's case: the TIPS Doppler's stenosis row; the slide is on the distal stenosis, the mid-stent one is another patient)
+  const t = (await loadBuiltin('tips-doppler'))!, narrow = t.slides.find((s) => s.id === 'narrow')!;
+  assert.deepEqual(buttonStates(narrow)!.map((b) => [b.label, b.other]), [['Proximal stenosis', 'patient'], ['Mid-stent stenosis', 'patient'], ['Distal stenosis', null]]);
+});

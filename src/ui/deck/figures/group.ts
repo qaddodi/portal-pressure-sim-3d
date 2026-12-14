@@ -35,6 +35,24 @@ export function tagPanel(svg: string, t: PanelTag): string {
   r = r.replace(/>$/, `${label ? ` data-panel="${attr(label)}"` : ''}${t.lens ? ` data-lens="${attr(t.lens)}"` : ''}>`);
   return r + svg.slice(root.length);
 }
+/** What a compare panel is when it is not the slide's own case (states.ts `buttonStates`): another patient (a patient the slide's row names, or a button that sets the very thing the own button sets
+ *  at another place), or another case (a treatment or a setting of the slide's patient that the slide itself is not on).
+ *  The caption says so after the panel's words: "Mid-stent stenosis (another patient)". */
+export type OtherCase = 'patient' | 'case';
+export const OTHER_WORDS: Readonly<Record<OtherCase, string>> = { patient: 'another patient', case: 'another case' };
+/** The panel's mark as the figure carries it (`data-other`), or null for the slide's own case, a lens, a unit and a panel that no button made. */
+export function readOther(svg: string): OtherCase | null {
+  const v = /\sdata-other="([^"]*)"/.exec(rootOf(svg))?.[1];
+  return v === 'patient' || v === 'case' ? v : null;
+}
+/** A panel's words with its mark: "Mid (another patient)", before the reading's " · " where the words carry one. */
+export const withOther = (label: string, other: OtherCase | null): string => {
+  if (!other || !label) return label;
+  const at = label.indexOf(' · ');
+  const mark = ` (${OTHER_WORDS[other]})`;
+  return at < 0 ? label + mark : label.slice(0, at) + mark + label.slice(at);
+};
+
 /** A panel's tag, read back from its SVG. */
 export function readPanel(svg: string): { label: string; lens: string | null } {
   const root = rootOf(svg);

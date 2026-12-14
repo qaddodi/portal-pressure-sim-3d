@@ -11,6 +11,8 @@ export interface CompareOpt {
   label: string; short?: string; own?: boolean; params?: Record<string, unknown>; preset?: string; slide?: string; lens?: string;
   /** the way the lobule is drawn this button shows (scene/lobule/geometry.ts): the outline crosses over and the camera centres it; the model is left alone */
   unit?: string;
+  /** this button names another patient than the slide's own (a `preset` always does; a button of the same parameters at another place says so here): the notes' caption says "another patient" */
+  patient?: boolean;
   /** the Doppler gate or the instrument options this button sets (the model is left alone) */
   gate?: string; tool?: Record<string, unknown>;
   /** the days the patient this button names lives at its params (2D `days`) */
@@ -89,7 +91,7 @@ function compareRow(s: CopiedSlide): SlideControls['compare'] {
     label: String(o.label ?? ''), ...(typeof o.note === 'string' ? { note: o.note } : {}), ...(typeof o.short === 'string' ? { short: o.short } : {}), ...(o.own ? { own: true } : {}),
     ...(rec(o.params) ? { params: o.params } : {}), ...(typeof o.preset === 'string' ? { preset: o.preset } : {}),
     ...(typeof o.slide === 'string' ? { slide: o.slide } : {}), ...(typeof o.lens === 'string' ? { lens: o.lens } : {}),
-    ...(typeof o.unit === 'string' ? { unit: o.unit } : {}),
+    ...(typeof o.unit === 'string' ? { unit: o.unit } : {}), ...(o.patient === true ? { patient: true } : {}),
     ...(typeof o.gate === 'string' ? { gate: o.gate } : {}), ...(rec(o.tool) ? { tool: o.tool } : {}),
     ...(typeof o.days === 'number' ? { days: o.days } : {}),
     ...(rec(o.action) ? { action: o.action } : {}),

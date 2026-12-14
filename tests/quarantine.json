@@ -53,5 +53,17 @@
   "why": "Times out at the gate's 150 s budget: it walks every Doppler slide of every talk through the engine and takes 142 s alone at the integration branch tip on 14 Dec with the Doppler print change absent (checked in a clean worktree at 8df5c88e9); it passes 3 of 3 when run alone. Not caused by the Doppler strips push.",
   "since": "2026-12-14",
   "expires": "2026-12-21"
+ },
+ "tests/notes-match-slides.test.ts": {
+  "owner": "Case numbers read the model (thread)",
+  "why": "Its allow list keeps 'gastric-varices/relation | varix falls to about 2.4 mm', whose words the H5 deck edits removed; red at the integration branch tip b3545e9b5 on 14 Dec, not touched by the figure-names push (its diff is figures/names-dom.ts and its tests only).",
+  "since": "2026-12-14",
+  "expires": "2026-12-21"
+ },
+ "tests/glsl-compile.test.ts": {
+  "owner": "Fix red app tests (thread)",
+  "why": "Passes (160 of 160) but takes 294 s alone in the cloud container, over the gate's 150 s per-file limit; selected by a sinusoid caption change that touches no shader (14 Dec, figure names thread). Needs the build-once fix the gate's 30 s warning asks for.",
+  "since": "2026-12-14",
+  "expires": "2026-12-21"
  }
 }

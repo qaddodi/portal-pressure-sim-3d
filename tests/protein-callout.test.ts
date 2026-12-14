@@ -120,3 +120,25 @@ test('the Sinusoid is no callout: its name and its pressure stand INSIDE the lum
   }
   assert.equal(calloutOf('sin'), undefined, 'the Sinusoid is not a key entry');
 });
+
+test('the lymph\'s protein says what it is a share of: on the printed notes "Protein" over "45% of plasma", a station\'s name over its value (Mohammad, 14 Dec 2026, H5 item 21)', async () => {
+  const { readings, linesOf } = await import('../src/scene/sinusoid/captions.ts');
+  const { regionTree } = await import('../src/scene/sinusoid/region.ts');
+  const { notesNames } = await import('../src/scene/labels/notes-names.ts');
+  const m = { P1: 9, P2: 8, P3: 7, lymph: 1.2, lyProt: 0.45 } as unknown as Parameters<typeof readings>[0];
+  const flat = (n: unknown): string => (typeof n === 'string' ? n : (n as { kids: unknown[] }).kids.map(flat).join(''));
+  notesNames.on = true;
+  try {
+    for (const form of ['lymph', 'lymphTall'] as const) {
+      const value = readings(m, 0.5)[form];
+      const lines = regionTree('Hepatic lymph', value).map(flat);
+      assert.deepEqual(lines.slice(-2), ['Protein', '45% of plasma'], `${form}: the word over its reading (${JSON.stringify(lines)})`);
+      assert.deepEqual(linesOf('Hepatic lymph', value, 'lymph', null).value.slice(-2), ['Protein', '45% of plasma'], `${form}: sized as two lines`);
+    }
+  } finally { notesNames.on = false; }
+  // (a ratio reading never stands without what it is a ratio of, on paper)
+  notesNames.on = true;
+  try { assert.match(readings(m, 0.5).lymph, /%~of plasma/); } finally { notesNames.on = false; }
+  // (the screen keeps its caption until the phone's lymph slot is placed again)
+  assert.match(readings(m, 0.5).lymph, /Protein 45%$/);
+});

@@ -113,7 +113,7 @@ test('items 7 and 22: names that cannot all stand clear in a small figure: none 
   assert.ok(live.some((g) => said(g).startsWith('HVPG')), 'the gradient, the slide\'s key reading, is the last to go');
   // (what was left off took its leader and its dot: every dot and leader left belongs to a name left)
   // (a name that came to stand over its own dot needs no leader and keeps none: every dot and leader left is a standing name's, one each at most)
-  const dots = svg.children.filter((k) => k.tagName === 'rect').length, lines = svg.children.filter((k) => k.tagName === 'line').length;
+  const dots = svg.children.filter((k) => k.tagName === 'rect').length, lines = svg.children.filter((k) => k.tagName === 'line' && k.getAttribute('data-halo') == null).length;
   assert.ok(dots <= live.length && lines <= live.length && dots === lines, `${dots} dots and ${lines} leaders for ${live.length} names`);
   const lost = (svg.getAttribute('data-dropped') ?? '').split('; ').filter(Boolean);
   assert.equal(lost.length, 14 - live.length, 'every reading left off is kept for the caption');
@@ -321,7 +321,9 @@ test('a name only moves on paper when its label says what point it names, and th
     const svg = el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': ink }, ...kids);
     const fig = el('div', { class: 'fig-pic' }, svg), root = el('div', {}, fig);
     const at = new Map(names(svg).map((g) => [said(g), g.getAttribute('data-name')!] as const));
-    const before = new Map([...appLines.keys()].map((l) => [l, JSON.stringify(l.attrs)] as const));
+    // (where each leader runs: its paint is the paper's own, seen all the way, notes-names-safari.test.ts)
+    const geo = (l: E): string => ['x1', 'y1', 'x2', 'y2'].map((a) => l.getAttribute(a)).join(' ');
+    const before = new Map([...appLines.keys()].map((l) => [l, geo(l)] as const));
     columnAll(asEl(root));
     layNames(asEl(svg), 50 + rnd() * 70);
     const live = names(svg), whose = (w: string): E | undefined => live.find((g) => said(g) === w);
@@ -342,13 +344,13 @@ test('a name only moves on paper when its label says what point it names, and th
     for (const [ln, w] of appLines) {
       if (anchorOf.has(w)) continue;
       const kept = svg.children.includes(ln);
-      if (kept && whose(w)) assert.equal(JSON.stringify(ln.attrs), before.get(ln), `figure ${f}: the leader of "${w}" (no anchor) is as the app drew it`);
+      if (kept && whose(w)) assert.equal(geo(ln), before.get(ln), `figure ${f}: the leader of "${w}" (no anchor) runs as the app drew it`);
     }
     // (every leader the paper drew or moved ends at the anchor of a name, and that name has one)
     const anchors = [...anchorOf.values()];
     for (const k of svg.children) {
       if (k.getAttribute('data-halo') != null || !['line', 'path'].includes(k.tagName)) continue;
-      if (appLines.has(k) && JSON.stringify(k.attrs) === before.get(k)) continue;
+      if (appLines.has(k) && geo(k) === before.get(k)) continue;
       const pts = k.tagName === 'line' ? [[Number(k.getAttribute('x1')), Number(k.getAttribute('y1'))], [Number(k.getAttribute('x2')), Number(k.getAttribute('y2'))]]
         : [...(k.getAttribute('d') ?? '').matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g)].map((p) => [Number(p[1]), Number(p[2])]);
       const ends = [pts[0]!, pts[pts.length - 1]!];
@@ -377,7 +379,9 @@ test('the notes print every name where the app set it, with the app\'s own leade
     }
     const svg = el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': ink, 'data-wrap': '0', 'data-wrap-l': '0' }, ...kids);
     const fig = el('div', { class: 'fig-pic' }, svg), root = el('div', {}, fig);
-    const marks = (): string[] => svg.children.filter((k) => k.tagName !== 'g' && k.tagName !== 'image').map((k) => `${k.tagName} ${JSON.stringify(k.attrs)}`).sort();
+    // (each leader by where it runs and each dot by where it stands: the paint of a leader is the paper's own, seen all the way, notes-names-safari.test.ts)
+    const marks = (): string[] => svg.children.filter((k) => k.tagName !== 'g' && k.tagName !== 'image' && k.getAttribute('data-halo') == null)
+      .map((k) => `${k.tagName} ${['x1', 'y1', 'x2', 'y2', 'x', 'y', 'width', 'height'].map((a) => k.getAttribute(a)).join(' ')}`).sort();
     const before = marks(), at = new Map(names(svg).map((g) => [said(g), g.getAttribute('data-name')!] as const));
     columnAll(asEl(root), PRINT_STAY);
     layNames(asEl(svg), 50 + rnd() * 70, undefined, undefined, '', PRINT_STAY);
