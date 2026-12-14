@@ -19,6 +19,7 @@ import type { Item } from '../../shell/figure-image.ts';
 import { caseOf, type Deck } from '../../../decks/schema.ts';
 import { LOOKS, type LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
+import { notesCamera } from '../camera-ask.ts';
 import { tagPanel } from './group.ts';
 import { figureSvg, figureWords } from './svg.ts';
 import { GRID_W, INK_W, ISLAND_W, ROWS, figureAlpha, groundFaults, inkAttr, inkGrid, isPlate, islandAlpha, nameRects, onPaper, paperAlpha, parseColour, whitenGround, wrapRows,
@@ -214,6 +215,7 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
   try {
     // the look the notes print in (Light), the flow marks off and the figure's own detail pinned: in memory only, and put back below
     s.setUnsaved({ look: 'light' as LookChoice, lookChosen: true, autoDetail: false });
+    notesCamera.wholeRoute = true;
     if (marks.chevrons) { b.setUnsaved({ chevrons: false, keyChevrons: false }); sceneApi.setBlood({}); }
     const k = await import('../../debug/audit/capture-settle.ts');
     speedBack = k.startCaptureClock(SPEED, false);
@@ -233,6 +235,7 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
       on.took(i, svg && a.label && !a.button ? tagPanel(svg, { label: a.label, lens: a.lens }) : svg);
     }
   } finally {
+    notesCamera.wholeRoute = false;
     figureShot.release();
     speedBack?.();
     useSettings.getState().setUnsaved(look);

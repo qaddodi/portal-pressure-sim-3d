@@ -16,6 +16,7 @@ import { leaveTalk } from '../../shell/talk.ts';
 import { caseOf, type Deck } from '../../../decks/schema.ts';
 import type { LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
+import { notesCamera } from '../camera-ask.ts';
 import { tagPanel } from './group.ts';
 import type { WalkHooks } from './run.ts';
 import { endOf, itemFor } from './item-of.ts';
@@ -91,6 +92,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
   try {
     // the look the notes print in (Light), the flow marks off and the figure's own detail pinned: in memory only, and put back below
     s.setUnsaved({ look: 'light' as LookChoice, lookChosen: true, autoDetail: false });
+    notesCamera.wholeRoute = true;
     if (marks.chevrons) { b.setUnsaved({ chevrons: false, keyChevrons: false }); sceneApi.setBlood({}); }
     clock.setDrawing(false);
     // (the talk read in and opened, the lobule made when a figure needs it; then its states and its charts, before the first figure)
@@ -160,6 +162,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
       on.took(i, svg && a.label && !a.button ? tagPanel(svg, { label: a.label, lens: a.lens }) : svg);
     }
   } finally {
+    notesCamera.wholeRoute = false;
     setStaticLayout(false); setStaticApply(false); setCaptureStill(false); setCaptureSettle(false); unholdCss(); setModelBank(false);
     figureShot.release();
     useSettings.getState().setUnsaved(look);
