@@ -21,23 +21,29 @@ const over = (a: { x: number; y: number; w: number; h: number }, b: typeof a, pa
 
 /**
  * Each name's growth on a figure `stage` units big printed at `unitMm` mm a unit. `right(y0, y1)` is how far right a name may reach between those heights (the words' edge beside a plate),
- * the stage's width by default; `left(y0, y1)` how far left (a plate at the right of the page), 0 by default. A name that met another name on the screen is held as it was against that one only; one that cannot grow at all keeps its size.
+ * the stage's width by default; `left(y0, y1)` how far left (a plate at the right of the page), 0 by default. A name that met another name on the screen is held as it was against
+ * that one only; one that cannot grow at all keeps its size.
+ * `inset` keeps every name that far inside the stage's edges (the fade at a picture's own edge: placeNames).
  */
 export function growNames(names: readonly NameBox[], stage: { w: number; h: number }, unitMm: number, right: (y0: number, y1: number) => number = () => stage.w,
-  left: (y0: number, y1: number) => number = () => 0): Grow[] {
+  left: (y0: number, y1: number) => number = () => 0, inset = 0): Grow[] {
   if (!(unitMm > 0)) return names.map(() => ({ k: 1, dx: 0, dy: 0 }));
   const pad = NAME_AIR_MM / unitMm;
   const k = names.map((b) => Math.min(GROW_MAX, Math.max(1, (NAME_PT * PT_MM) / (b.f * unitMm))));
   const boxOf = (i: number): { x: number; y: number; w: number; h: number; dx: number; dy: number } => {
     const b = names[i]!, w = b.w * k[i]!, h = b.h * k[i]!, cx = b.x + b.w / 2, cy = b.y + b.h / 2;
     let x = cx - w / 2, y = cy - h / 2;
-    y = Math.max(0, Math.min(stage.h - h, y));
-    const r = Math.min(stage.w, right(y, y + h)), l = Math.max(0, left(y, y + h));
+    y = Math.max(inset, Math.min(stage.h - inset - h, y));
+    const r = Math.min(stage.w - inset, right(y, y + h)), l = Math.max(inset, left(y, y + h));
     x = Math.max(l, Math.min(r - w, x));
     return { x, y, w, h, dx: x - (cx - w / 2), dy: y - (cy - h / 2) };
   };
   // (a name too big for its room once moved in is made smaller until it fits)
-  const fits = (i: number): boolean => { const o = boxOf(i); return o.x >= Math.max(0, left(o.y, o.y + o.h)) - 1e-6 && o.y >= -1e-6 && o.x + o.w <= Math.min(stage.w, right(o.y, o.y + o.h)) + 1e-6 && o.y + o.h <= stage.h + 1e-6; };
+  const fits = (i: number): boolean => {
+    const o = boxOf(i);
+    return o.x >= Math.max(inset, left(o.y, o.y + o.h)) - 1e-6 && o.y >= inset - 1e-6 && o.x + o.w <= Math.min(stage.w - inset, right(o.y, o.y + o.h)) + 1e-6
+      && o.y + o.h <= stage.h - inset + 1e-6;
+  };
   names.forEach((_, i) => { while (k[i]! > 1 && !fits(i)) k[i] = Math.max(1, k[i]! * 0.95); });
   // (names that did not meet on the screen never meet on paper: both are made smaller, a little at a time, until they clear)
   const was = names.map((a, i) => names.map((b, j) => i !== j && over(a, b, 0)));
@@ -69,3 +75,244 @@ export function parseName(attr: string | null | undefined): NameBox | null {
   const v = (attr ?? '').trim().split(/\s+/).map(Number);
   return v.length === 5 && v.every(Number.isFinite) && v[2]! > 0 && v[3]! > 0 && v[4]! > 0 ? { x: v[0]!, y: v[1]!, w: v[2]!, h: v[3]!, f: v[4]! } : null;
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// Names off the ink (owner's rules, 13 Dec 2026, ruled on the design samples, for every figure of every talk and custom deck). The design harness that made the approved samples measured
+// in the units of an 818-unit-wide figure; each of its lengths is kept here as a share of the figure's width, so a figure captured at another size keeps the same proportions.
+// 1. A name never sits on a vessel stroke: once grown it slides to the nearest spot within REACH where its box and INK_AIR round it cover no strong ink (wrap.ts inkGrid, `data-ink`) and no
+//    other name. A name already clear stays put.
+// 2. A name with no clear ground in one line is tried in two (its words, then its value and unit, left-aligned); it keeps whichever covers less ink.
+// 3. Names stay inside what is shown: never in the fade at the picture's own edge (`inset`, from wrap.ts FEATHER).
+// 4. Three or more names whose leaders end within EDGE_SHARE of one side leave the drawing for a tidy column beside it, each with an elbow leader to its own dot (edgeColumns).
+
+/** The design harness's figure width, units: its lengths below are shares of it. */
+const REF_W = 818;
+/** How far a name may slide off the ink, the air kept round it from the ink and from another name, and the search steps (shares of the figure's width). */
+export const REACH = 60 / REF_W, INK_AIR = 5 / REF_W, NAME_AIR = 3 / REF_W;
+const STEP_X = 4 / REF_W, STEP_Y = 3 / REF_W;
+
+/** A picture's strong ink over its W x H units, as wrap.ts parseInkAttr reads it back: `w` x `h` cells, 1 where a name may not stand. */
+export interface Ink { w: number; h: number; grid: Uint8Array }
+export interface Rect { x: number; y: number; w: number; h: number }
+
+/** The ink's summed-area table, (w + 1) x (h + 1): any box's count of ink cells at four reads. */
+function inkSums(ink: Ink): Float64Array {
+  const W = ink.w + 1, s = new Float64Array(W * (ink.h + 1));
+  for (let y = 0; y < ink.h; y++) {
+    let row = 0;
+    for (let x = 0; x < ink.w; x++) { row += ink.grid[y * ink.w + x]!; s[(y + 1) * W + x + 1] = s[y * W + x + 1]! + row; }
+  }
+  return s;
+}
+
+/** How much ink a box on a `pic` units picture covers: the mean of its box with `air` round it, three times the mean of the box itself, and a little more for any ink in the box at all
+ *  (the harness's measure: a name on a stroke costs far more than a stroke in its air). A box wholly off the picture costs 1. */
+export function inkCost(ink: Ink, sums: Float64Array, b: Rect, pic: { w: number; h: number }, air: number): number {
+  const sx = ink.w / pic.w, sy = ink.h / pic.h, W = ink.w + 1;
+  const cells = (x0: number, y0: number, x1: number, y1: number): { n: number; s: number } => {
+    const c0 = Math.max(0, Math.floor(x0 * sx)), c1 = Math.min(ink.w, Math.floor(x1 * sx) + 1), r0 = Math.max(0, Math.floor(y0 * sy)), r1 = Math.min(ink.h, Math.floor(y1 * sy) + 1);
+    if (c1 <= c0 || r1 <= r0) return { n: 0, s: 0 };
+    return { n: (c1 - c0) * (r1 - r0), s: sums[r1 * W + c1]! - sums[r0 * W + c1]! - sums[r1 * W + c0]! + sums[r0 * W + c0]! };
+  };
+  const a = cells(b.x - air, b.y - air, b.x + b.w + air, b.y + b.h + air), o = cells(b.x, b.y, b.x + b.w, b.y + b.h);
+  if (!a.n) return 1;
+  return a.s / a.n + 3 * (o.n ? o.s / o.n : 0) + (o.s > 0 ? 0.02 : 0);
+}
+
+const meets = (a: Rect, b: Rect, pad: number): boolean => a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
+
+/**
+ * The nearest place for a box clear of ink and of `others`, within REACH of where it is: each spot is judged 20 times its cost (inkCost, plus 1 for each name it meets) and 0.4 more when
+ * the cost is not nought, plus 0.004 a reference unit of the way moved; the lowest wins. `room(x, y)` puts a spot back inside where a name may stand. A box already clear stays where it is.
+ */
+export function slideOff(b: Rect, o: { ink: Ink; sums: Float64Array; pic: { w: number; h: number }; others: readonly Rect[]; room: (x: number, y: number) => { x: number; y: number } }):
+  { x: number; y: number; cost: number } {
+  const s = o.pic.w, air = INK_AIR * s, pad = NAME_AIR * s;
+  const cost = (x: number, y: number): number => {
+    const at = { x, y, w: b.w, h: b.h };
+    let c = inkCost(o.ink, o.sums, at, o.pic, air);
+    for (const t of o.others) if (meets(at, t, pad)) c += 1;
+    return c;
+  };
+  const here = cost(b.x, b.y);
+  if (here === 0) return { x: b.x, y: b.y, cost: 0 };
+  let best = { t: Infinity, x: b.x, y: b.y, cost: here };
+  const reach = REACH * s, sx = STEP_X * s, sy = STEP_Y * s;
+  for (let dy = -reach; dy <= reach + 1e-9; dy += sy) {
+    for (let dx = -reach; dx <= reach + 1e-9; dx += sx) {
+      const p = o.room(b.x + dx, b.y + dy), c = cost(p.x, p.y);
+      const t = 20 * c + (c > 0 ? 0.4 : 0) + (0.004 * Math.hypot(p.x - b.x, p.y - b.y) * REF_W) / s;
+      if (t < best.t - 1e-12) best = { t, x: p.x, y: p.y, cost: c };
+    }
+  }
+  return { x: best.x, y: best.y, cost: best.cost };
+}
+
+/** A name as the notes lay it: its box, and the same name set in two lines when it has a value to put on the second (stackOf), or null. */
+export interface NameIn { box: NameBox; two?: Stack | null }
+/** How a name is laid: grown and moved as Grow says about the middle of its box, or of its two-line box when `two`. */
+export interface Laid extends Grow { two: boolean }
+
+/** The fade at a picture's own edge, units, that a name stays out of (wrap.ts paperAlpha: SEAM cells of paper, then FEATHER of its shorter side). */
+export const fadeInset = (pic: { w: number; h: number }, seamCells: number, gridW: number, feather: number): number =>
+  (seamCells * pic.w) / gridW + Math.max((2 * pic.w) / gridW, feather * Math.min(pic.w, pic.h));
+
+/**
+ * Each name's place on paper: grown toward NAME_PT (growNames), then, when the picture's ink is known, slid off the ink and off the other names (slideOff), trying a name in two lines where
+ * one line finds no clear ground. `inset` keeps every name that far inside the picture (its faded edge); `right`/`left` as for growNames.
+ */
+export function placeNames(names: readonly NameIn[], pic: { w: number; h: number }, unitMm: number, o: { right?: (y0: number, y1: number) => number;
+  left?: (y0: number, y1: number) => number; ink?: Ink | null; inset?: number } = {}): Laid[] {
+  const right = o.right ?? ((): number => pic.w), left = o.left ?? ((): number => 0), inset = o.inset ?? 0;
+  const g = growNames(names.map((n) => n.box), pic, unitMm, right, left, inset);
+  if (!o.ink || !(unitMm > 0)) return g.map((x) => ({ ...x, two: false }));
+  const ink = o.ink, sums = inkSums(ink);
+  const room = (w: number, h: number) => (x: number, y: number): { x: number; y: number } => {
+    const yy = Math.max(inset, Math.min(pic.h - inset - h, y));
+    const lo = Math.max(inset, left(yy, yy + h)), hi = Math.min(pic.w - inset, right(yy, yy + h)) - w;
+    return { x: Math.max(lo, Math.min(hi, x)), y: yy };
+  };
+  const grown = (b: NameBox, k: number, dx = 0, dy = 0): Rect => ({ x: b.x + b.w / 2 - (b.w * k) / 2 + dx, y: b.y + b.h / 2 - (b.h * k) / 2 + dy, w: b.w * k, h: b.h * k });
+  const cur = names.map((n, i) => grown(n.box, g[i]!.k, g[i]!.dx, g[i]!.dy));
+  // (two names that met on the screen are held as they were against each other, as growNames holds them)
+  const was = names.map((a, i) => names.map((b, j) => i !== j && meets(a.box, b.box, 0)));
+  const out: Laid[] = g.map((x) => ({ ...x, two: false }));
+  names.forEach((n, i) => {
+    const k = g[i]!.k, others = cur.filter((_, j) => j !== i && !was[i]![j]);
+    const one = cur[i]!, base = { ink, sums, pic };
+    let box = n.box, at = slideOff(one, { ...base, others, room: room(one.w, one.h) }), two = false;
+    if (n.two && at.cost > 0) {
+      // (the harness's choice: each version at its own best spot judged on the ink alone, and the two lines kept only when they stand clearer)
+      const alone = slideOff(one, { ...base, others: [], room: room(one.w, one.h) }).cost;
+      const t0 = grown(n.two.box, k), t = { ...t0, ...room(t0.w, t0.h)(t0.x, t0.y) };
+      if (alone > 0 && slideOff(t, { ...base, others: [], room: room(t.w, t.h) }).cost < alone) {
+        box = n.two.box; two = true;
+        at = slideOff(t, { ...base, others, room: room(t.w, t.h) });
+      }
+    }
+    const r = grown(box, k);
+    cur[i] = { x: at.x, y: at.y, w: r.w, h: r.h };
+    out[i] = { k, dx: Math.round((at.x - r.x) * 10) / 10, dy: Math.round((at.y - r.y) * 10) / 10, two };
+  });
+  return out;
+}
+
+// --- a name in two lines -------------------------------------------------------------------------------------------------------------------------------------------------------
+/** A text of a name group as the notes read it: its left, its middle line and its letters' size (svg.ts writes each with dominant-baseline central). */
+export interface NameText { x: number; y: number; size: number }
+/** A name set in two lines: its box, the width of its words (line 1) and of its value and unit (line 2), line 1's height, and where its value begins on line 1 of the screen. */
+export interface Stack { box: NameBox; w1: number; w2: number; l1: number; vx: number }
+/** A value is set at least this much larger than the words it follows (the app's names: words 13.6 px, value 20.8 to 22.9 px). */
+const VALUE_GAIN = 1.25;
+
+/** The name in two lines (owner's rule 2): its words on line 1, its value and unit on line 2, both from its left. Null when it has no larger value after words (nothing to put on line 2). */
+export function stackOf(box: NameBox, texts: readonly NameText[]): Stack | null {
+  if (!texts.length) return null;
+  const big = Math.max(...texts.map((t) => t.size));
+  const vx = Math.min(...texts.filter((t) => t.size >= big - 0.05).map((t) => t.x));
+  const words = texts.filter((t) => t.x < vx - 0.5);
+  if (!words.length || big < VALUE_GAIN * Math.min(...words.map((t) => t.size))) return null;
+  const f1 = Math.max(...words.map((t) => t.size)), l1 = 1.25 * f1;
+  // (the words end where the value began less the space the app set between them, about a third of the words' size)
+  const w1 = Math.max(1, vx - box.x - 0.37 * f1), w2 = box.x + box.w - vx;
+  return { box: { x: box.x, y: box.y, w: Math.max(w1, w2), h: l1 + box.h, f: box.f }, w1, w2, l1, vx };
+}
+
+/** Where a text of the name stands in two lines: line 1 at the box's top line, line 2 under it (each keeps its own rise against the value), aligned to the box's left (`l`) or right (`r`). */
+export function stackedAt(s: Stack, t: NameText, align: 'l' | 'r' = 'l'): { x: number; y: number } {
+  const W = s.box.w;
+  if (t.x >= s.vx - 0.5) return { x: t.x - s.vx + s.box.x + (align === 'r' ? W - s.w2 : 0), y: t.y + s.l1 };
+  return { x: t.x + (align === 'r' ? W - s.w1 : 0), y: s.box.y + s.l1 / 2 };
+}
+
+// --- crowded edge columns ------------------------------------------------------------------------------------------------------------------------------------------------------
+/** A leader's dot (the 6.1 x 6.1 rounded rect the app draws at the vessel end of a leader) is within this of the leader's end, and its name within LINK_NAME of the other end (units at REF_W). */
+const LINK_DOT = 6, LINK_NAME = 10;
+/** The share of the width at either side whose dots count as at the edge; how many make a column; the gap between the drawing and the column, the column's own margin, the least
+ *  vertical air between two names in it, and how wide a name with a value must be to break in two there (the harness's numbers on an 818-unit figure). */
+export const EDGE_SHARE = 0.12, MIN_COLUMN = 3;
+const COL_GAP = 26 / REF_W, COL_PAD = 16 / REF_W, COL_AIR = 10 / REF_W, SPLIT_W = 150 / REF_W;
+/** The leader ends this short of the column (units at REF_W), and turns this far before its end. */
+const LEAD_END = 6 / REF_W, LEAD_ELBOW = 10 / REF_W;
+
+export interface Pt { x: number; y: number }
+/** Which name hangs on which dot by which leader: `lead` indexes the leaders, `at` is the leader's end at the dot (0 its first point, 1 its second). */
+export interface Link { name: number; dot: Pt; lead: number; at: 0 | 1 }
+
+/** The links between dots, leaders (each its two ends) and names: a leader with one end on a dot belongs to the name its other end reaches. */
+export function linkLeaders(names: readonly NameBox[], dots: readonly Pt[], leads: readonly (readonly [Pt, Pt])[], picW: number): Link[] {
+  const s = picW / REF_W, out = new Map<number, Link>();
+  const d2 = (p: Pt, b: NameBox): number => Math.max(b.x - p.x, 0, p.x - b.x - b.w) ** 2 + Math.max(b.y - p.y, 0, p.y - b.y - b.h) ** 2;
+  leads.forEach((l, li) => {
+    for (const at of [0, 1] as const) {
+      const end = l[at], other = l[1 - at]!, dot = dots.find((p) => Math.hypot(p.x - end.x, p.y - end.y) < LINK_DOT * s);
+      if (!dot || !names.length) continue;
+      let best = 0;
+      names.forEach((b, i) => { if (d2(other, b) < d2(other, names[best]!)) best = i; });
+      if (d2(other, names[best]!) < (LINK_NAME * s) ** 2) out.set(best, { name: best, dot, lead: li, at });
+    }
+  });
+  return [...out.values()];
+}
+
+/** A name moved into a column: its box at the column (unscaled), the point it grows about (the column's edge at its middle), whether it breaks in two lines, its leader's elbow path, and the
+ *  leader it replaces. */
+export interface Columned { name: number; side: 'l' | 'r'; box: NameBox; two: boolean; about: Pt; path: readonly [Pt, Pt, Pt]; lead: number }
+/** The columns a figure's crowded edges make, and how far its view is widened on each side to hold them (units). */
+export interface Columns { names: Columned[]; ext: { l: number; r: number } }
+
+/**
+ * Crowded edge columns (owner's rule 4): MIN_COLUMN or more names whose dots lie within EDGE_SHARE of one side leave the drawing for a column in clear space beside it, right-aligned on the left
+ * and left-aligned on the right, in their dots' order down the figure, packed with COL_AIR between them and centred on their dots, each with an elbow leader (its dot, a point LEAD_ELBOW before
+ * the column, the column) to its own dot. A name with a value wider than SPLIT_W breaks in two lines. The column is laid for names grown `k` times (the most they grow on paper), so it holds them.
+ */
+export function edgeColumns(names: readonly NameIn[], links: readonly Link[], pic: { w: number; h: number }, k = GROW_MAX): Columns {
+  const s = pic.w, out: Columned[] = [], ext = { l: 0, r: 0 };
+  for (const side of ['l', 'r'] as const) {
+    const on = links.filter((l) => (side === 'l' ? l.dot.x < EDGE_SHARE * s : l.dot.x > (1 - EDGE_SHARE) * s));
+    if (on.length < MIN_COLUMN) continue;
+    const cs = [...on].sort((a, b) => Math.round(a.dot.y) - Math.round(b.dot.y) || (side === 'l' ? a.dot.x - b.dot.x : b.dot.x - a.dot.x)).map((l) => {
+      const n = names[l.name]!, two = !!n.two && n.box.w > SPLIT_W * s;
+      return { l, two, box: two ? n.two!.box : n.box };
+    });
+    const wMax = Math.max(...cs.map((c) => c.box.w * k));
+    ext[side] = wMax + (COL_GAP + COL_PAD) * s;
+    // (in the dots' order, each at its dot's height but never nearer the one above than COL_AIR, then all moved together so they centre on their dots, and kept inside the figure's height)
+    const ys: number[] = [];
+    cs.forEach((c, i) => {
+      const h = c.box.h * k, prev = i ? { y: ys[i - 1]!, h: cs[i - 1]!.box.h * k } : null;
+      ys.push(prev ? Math.max(c.l.dot.y, prev.y + prev.h / 2 + h / 2 + COL_AIR * s) : c.l.dot.y);
+    });
+    const shift = (cs.reduce((a, c) => a + c.l.dot.y, 0) - ys.reduce((a, y) => a + y, 0)) / ys.length;
+    const top = ys[0]! + shift - (cs[0]!.box.h * k) / 2, bottom = ys.at(-1)! + shift + (cs.at(-1)!.box.h * k) / 2, pad = COL_PAD * s;
+    const fit = top < pad ? pad - top : bottom > pic.h - pad ? Math.max(pad - top, pic.h - pad - bottom) : 0;
+    const col = side === 'l' ? -COL_GAP * s : pic.w + COL_GAP * s, sign = side === 'l' ? 1 : -1;
+    cs.forEach((c, i) => {
+      const y = ys[i]! + shift + fit, b = c.box, end = col + sign * LEAD_END * s;
+      out.push({ name: c.l.name, side, two: c.two, lead: c.l.lead, about: { x: col, y },
+        box: { x: side === 'l' ? col - b.w : col, y: y - b.h / 2, w: b.w, h: b.h, f: b.f },
+        path: [c.l.dot, { x: end + sign * LEAD_ELBOW * s, y }, { x: end, y }] });
+    });
+  }
+  return { names: out, ext };
+}
+
+/** The outline the notes lay their words against (wrap.ts wrapRows, `rows`: where the figure ends from its left; `left`: from its right), once the view is widened by `ext` and the columns'
+ *  names and leaders, `spans` (picture units: x0 x1 y0 y1), stand beside the picture. */
+export function widenRows(rows: readonly number[], pic: { w: number; h: number }, ext: { l: number; r: number }, spans: readonly [number, number, number, number][], fromRight: boolean): number[] {
+  const W = pic.w + ext.l + ext.r, n = rows.length;
+  return rows.map((v, i) => {
+    let e = v > 0 ? ((fromRight ? ext.r : ext.l) + v * pic.w) / W : 0;
+    const y0 = (i / n) * pic.h, y1 = ((i + 1) / n) * pic.h;
+    for (const [a, b, t, u] of spans) if (u > y0 && t < y1) e = Math.max(e, fromRight ? 1 - (ext.l + a) / W : (ext.l + b) / W);
+    return Math.round(Math.min(1, e) * 100) / 100;
+  });
+}
+
+/** A column name's `transform` on paper: grown `k` times about the column's edge at its middle, so it stays aligned to the column and on its leader. */
+export const aboutTransform = (p: Pt, k: number): string => {
+  const r = (v: number): string => String(Math.round(v * 100) / 100);
+  return `translate(${r(p.x)} ${r(p.y)}) scale(${k}) translate(${r(-p.x)} ${r(-p.y)})`;
+};
+/** The growth of a name in a column: toward NAME_PT, never past GROW_MAX (what the column was laid for). */
+export const columnK = (f: number, unitMm: number): number => (unitMm > 0 ? Math.round(Math.min(GROW_MAX, Math.max(1, (NAME_PT * PT_MM) / (f * unitMm))) * 1000) / 1000 : 1);

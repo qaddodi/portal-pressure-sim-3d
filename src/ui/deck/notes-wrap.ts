@@ -131,7 +131,7 @@ export function figureOf(sec: HTMLElement): { fig: HTMLElement; rows: number[]; 
   const fig = top ? first(kids(top), 'fig') : undefined;
   if (!fig) return null;
   const pic = first(kids(fig), 'fig-pic'), svg = pic ? kids(pic)[0] : undefined;
-  const rows = parseWrapAttr(svg?.getAttribute('data-wrap')), vb = /^0 0 ([\d.]+) ([\d.]+)$/.exec(svg?.getAttribute('viewBox') ?? '');
+  const rows = parseWrapAttr(svg?.getAttribute('data-wrap')), vb = /^-?[\d.]+ -?[\d.]+ ([\d.]+) ([\d.]+)$/.exec(svg?.getAttribute('viewBox') ?? '');
   const aspect = vb ? Number(vb[1]) / Number(vb[2]) : 0;
   if (!rows || !(aspect > 0.3 && aspect < 4)) return null;
   // (a caption with a lens key, as wide as a key; one that is the figure's number alone, narrow)
