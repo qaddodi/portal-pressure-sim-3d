@@ -3,7 +3,7 @@
  "files": {
   "src/decks/ag/albumin-amend.ts": [
    "case | albumin is | 2.4 g/dL",
-   "teaching | more than | 5 L",
+   "case | more than | 5 L",
    "teaching | recommended at | 6 to 8 g",
    "teaching | …. Above | 5 L"
   ],
