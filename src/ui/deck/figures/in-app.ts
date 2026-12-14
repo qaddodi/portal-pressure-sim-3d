@@ -171,7 +171,8 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
     const words = figureWords(items, room);
     const { island: _cut, soft: _soft, ...kept } = wrap ?? { island: undefined, soft: undefined };
     const named = words ? `${label}: ${words}` : label;
-    return { svg: figureSvg({ stage: room, picture, items, label: named, ...(wrap ? { wrap: kept as Omit<Wrap, 'island' | 'soft'> } : {}), faults, ...(ink ? { ink } : {}), ...(setting ? { setting } : {}) }) };
+    const wrapped = wrap ? { wrap: kept as Omit<Wrap, 'island' | 'soft'> } : {};
+    return { svg: figureSvg({ stage: room, picture, items, label: named, ...wrapped, faults, ...(ink ? { ink } : {}), ...(setting ? { setting } : {}) }) };
   } finally { free(out); free(shot.canvas); }
 }
 
