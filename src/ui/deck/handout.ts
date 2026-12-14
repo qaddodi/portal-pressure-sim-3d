@@ -171,7 +171,9 @@ const paper = (S: string): string => `
   ${S} .fig-key .fk-name { font-weight: 400; color: var(--ink-2); }
   /* the legend: the number, then its title and its one sentence in a column of their own, set at 8 pt; the colour key is a line of its own under it, from the left */
   ${S} .fig-key:not(.fig-scale) { flex-wrap: nowrap; font-size: 8pt; line-height: 10.4pt; }
-  ${S} .fig-key:not(.fig-scale) .fk-name { flex: 1 1 0; min-width: 0; text-wrap: pretty; }
+  /* (a chart's caption hangs as a figure's does: the number at the left, the words in a column of their own, never under the number) */
+  ${S} .pic-cap { flex-wrap: nowrap; }
+  ${S} :is(.fig-key:not(.fig-scale), .pic-cap) .fk-name { flex: 1 1 0; min-width: 0; text-wrap: pretty; }
   ${S} .fig-key .fk-title { font-weight: 600; color: var(--ink); }
   ${S} .fig-key.fig-scale { margin-top: 1mm; }
   ${S} .fig-key .fk-legend { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; column-gap: 3mm; row-gap: .6mm; color: var(--ink-2); }
@@ -494,7 +496,7 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
   // (the chart is a figure of the article too, numbered in the one sequence with the slide's figures, its number under it; a slide of many pictures keeps the number with its last
   // picture, so it never stands alone at the head of a column)
   // (a chart with no name of its own takes no number: a caption is never "Fig. 8." alone, notes critique 13 Dec, rec 5)
-  const name = captionOf(svgs[0]!) || chartName(svgs[0]!), cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b>${name}</p>` : '';
+  const name = captionOf(svgs[0]!) || chartName(svgs[0]!), cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b><span class="fk-name">${name}</span></p>` : '';
   // (a picture of one case among several, a ladder's six patients, carries the case's name over it, as the card names each cell: unnamed, the six read as one chart six times, the
   // owner's "Why is the 'where is the resistance' ladders not labeled?", 13 Dec evening)
   const one = (svg: string): string => {
@@ -524,12 +526,36 @@ function chartName(svg: string): string {
   return ` ${head.replace(/[.,;\s]+$/, '')}.`;
 }
 
+/** What a chart says, as the clauses of its own sentence ("Pressure from gut to heart", "Intestine 26", "HVPG 3.2"…), and the case it names, if any. */
+const claimsOf = (svg: string): { head: string; name: string; says: Set<string> } => {
+  const label = /aria-label="([^"]*)"/.exec(svg)?.[1] ?? '', name = /data-name="([^"]*)"/.exec(svg)?.[1] ?? '';
+  const [head = '', ...rest] = label.split(/:\s+/);
+  return { head, name, says: new Set(rest.join(': ').split(/\s*[,;]\s+|\.\s+/).map((c) => c.trim().replace(/\.$/, '')).filter(Boolean)) };
+};
+
+/** A chart a later one of the talk says in full and adds to, or draws again with the same numbers (the HVPG ladder of one patient, then the same ladder with the EUS-PPG bracket; the catheter
+ *  tracing as free, wedged, then with the HVPG; the SAAG plane on two slides): the fuller, later one prints, the earlier is the same chart told less (his round-2 critic, 14 Dec: the ladder twice). */
+export function supersededCharts(ordered: readonly string[]): Set<string> {
+  const claims = ordered.map(claimsOf), gone = new Set<string>();
+  ordered.forEach((svg, i) => {
+    const a = claims[i]!;
+    if (!a.says.size || !/\d/.test([...a.says].join(' '))) return;
+    for (let j = i + 1; j < ordered.length; j++) {
+      const b = claims[j]!;
+      if (b.head !== a.head || b.name !== a.name || samePicture(ordered[j]!) === samePicture(svg)) continue;
+      if ([...a.says].every((c) => b.says.has(c))) { gone.add(svg); return; }
+    }
+  });
+  return gone;
+}
+
 /** Each chart picture once in the notes: a picture an earlier block already printed is left out of the later ones (run7 proof, 13 Dec: Circulation printed the same gut-to-heart
- *  ladder as Fig. 4 and Fig. 6, a page apart; his "NO repetitions. At all."). */
+ *  ladder as Fig. 4 and Fig. 6, a page apart; his "NO repetitions. At all."), and a chart a later one says in full is left out (supersededCharts). */
 function onceEach(blocks: readonly NoteBlock[], charts: ReadonlyMap<string, readonly string[]>): Map<string, string[]> {
+  const parts = blocks.flatMap((b) => b.parts), gone = supersededCharts(parts.flatMap((s) => charts.get(s.id) ?? []));
   const seen = new Set<string>(), out = new Map<string, string[]>();
-  for (const s of blocks.flatMap((b) => b.parts)) {
-    const fresh = (charts.get(s.id) ?? []).filter((svg) => { const k = samePicture(svg); if (seen.has(k)) return false; seen.add(k); return true; });
+  for (const s of parts) {
+    const fresh = (charts.get(s.id) ?? []).filter((svg) => { const k = samePicture(svg); if (gone.has(svg) || seen.has(k)) return false; seen.add(k); return true; });
     if (fresh.length) out.set(s.id, fresh);
   }
   return out;

@@ -331,7 +331,7 @@ function drawLadder(spec, W, compact, p, H) {
   if (!compact) {
     const cw = (W - STEP_GAP * (n - 1)) / n;
     spec.steps.forEach((st, i) => {
-      const x = i * (cw + STEP_GAP), top = (n - 1 - i) * STAIR;
+      const x = i * (cw + STEP_GAP), top = p.flat ? 0 : (n - 1 - i) * STAIR;   // (p.flat: on paper the stages stand level, a table's header row, not a staircase leaving a hole above its first stage)
       ops.push(line('path.step', x, top + 1.5, x + cw, top + 1.5, i === s, TOKEN[st[3]]));
       y = Math.max(y, top + 3 + 8 + stepWords(st, i, x, top + 3 + 8, cw, true));
     });
