@@ -328,7 +328,28 @@ function drawLadder(spec, W, compact, p, H) {
     return y - y0;
   };
   let y = 0;
-  if (!compact) {
+  if (p.flat) {
+    // on paper (p.flat): the stages are the rows of a table, stage and name at the left, what makes the stage beside them in the width the words need (four narrow columns broke "decompensation")
+    const lw = 54, nameW = 118, critX = lw + nameW + COL_GAP, critW = W - critX;
+    spec.steps.forEach((st, i) => {
+      const on = i === s, tone = TOKEN[st[3]], top = y;
+      let yy = top + 8;
+      if (on) { ops.push(text('yo', 0, yy + baseOf(ROLE.yo), 'Patient is here', true, tone)); yy += ROLE.yo.lh; }
+      ops.push(text('sn', 0, yy + baseOf(ROLE.sn), `Stage ${i + 1}`, on, tone));
+      const name = fl(H, [[{ text: hyphenate(H, 'r', st[0], nameW), face: 'r' }]], nameW);
+      put(ops, name.items, lw, yy, on, tone);
+      const sd = fl(H, [[{ text: st[1], face: 't' }]], critW);
+      put(ops, sd.items, critX, yy, on, tone);
+      let ch = sd.h;
+      if (on) {
+        const sw = fl(H, [[{ text: st[2], face: 'sw' }]], critW);
+        put(ops, sw.items, critX, yy + ch + 4, true, tone);
+        ch += 4 + sw.h;
+      }
+      ops.push(line('path.step', 0, top + 1.5, W, top + 1.5, on, tone));
+      y = yy + Math.max(name.h, ch, ROLE.sn.lh) + 4;
+    });
+  } else if (!compact) {
     const cw = (W - STEP_GAP * (n - 1)) / n;
     spec.steps.forEach((st, i) => {
       const x = i * (cw + STEP_GAP), top = (n - 1 - i) * STAIR;

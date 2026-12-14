@@ -22,3 +22,31 @@ test('a chart of the same name that the next slide of a block draws again prints
   assert.equal(count(html, 'aria-label="Other chart: 1 to 2"'), 2, 'a chart of another name prints, and its copy for another case prints too');
   assert.equal(count(html, 'data-name="Second case"'), 1, 'the case is named');
 });
+
+const ladder = (extra: string) => svg(`Pressure from gut to heart: Intestine 26, Portal vein 23, Hepatic vein 8, RA 5 mmHg. HVPG 3.2, ${extra}PPG 15.7.`);
+
+test('a chart that a later one of the talk says in full and adds to prints once, as the later: the ladder with its EUS bracket, not twice', async () => {
+  const d = (await loadBuiltin('hvpg'))!;
+  const [a, b] = ['presin', 'eus-ladder'];
+  const charts = new Map<string, string[]>([[a!, [ladder('')]], [b!, [ladder('EUS-PPG 15.0, ')]]]);
+  const html = handoutHTML(d, [], '', charts);
+  assert.equal(count(html, 'aria-label="Pressure from gut to heart'), 1, 'the ladder prints once');
+  assert.ok(html.includes('EUS-PPG 15.0'), 'the one that prints is the fuller');
+});
+
+test('charts of different numbers under one head both print (two patients are two charts)', async () => {
+  const d = (await loadBuiltin('hvpg'))!;
+  const charts = new Map<string, string[]>([['presin', [ladder('')]], ['eus-ladder', [svg('Pressure from gut to heart: Intestine 24, Portal vein 21, Hepatic vein 7, RA 5 mmHg. HVPG 2.0, PPG 14.3.')]]]);
+  assert.equal(count(handoutHTML(d, [], '', charts), 'aria-label="Pressure from gut to heart'), 2);
+});
+
+test('a trial\'s own table prints once when a comparison with another trial prints in the talk: the comparison holds its row', async () => {
+  const d = (await loadBuiltin('landmark-trials'))!;
+  const [a, b] = d.slides.slice(0, 2).map((s) => s.id) as [string, string];
+  const single = svg('PREDESCI trial: patients 201 patients: x. result: y.'), other = svg('SAAG trial: patients 9. result: z.');
+  const pair = svg('Timolol 2005 and PREDESCI, side by side. Patients: x');
+  const html = handoutHTML(d, [], '', new Map([[a, [single, other]], [b, [pair]]]));
+  assert.equal(count(html, 'aria-label="PREDESCI trial:'), 0, 'the single table is left out');
+  assert.equal(count(html, 'aria-label="SAAG trial:'), 1, 'a trial that is in no comparison still prints');
+  assert.equal(count(html, 'side by side'), 1, 'the comparison prints');
+});

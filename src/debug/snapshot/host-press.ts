@@ -60,7 +60,7 @@ async function letGo(r: Req): Promise<void> {
 }
 
 /** The press has reached the slide: no control holds a token (press-pending.ts), and the model is back on its moment, paused (a choice that eases the patient is waited for to its end). */
-async function afterPress(r: Req): Promise<void> {
+export async function afterPress(r: Req): Promise<void> {
   await untilReal(r, () => !pressWaiting(), PRESS_MS);
   if (!r.live()) return;
   // (the same as a slide that eased to a state of its own: put back exactly when the page saved one, else the pause is confirmed and a morph or procedure waited for)

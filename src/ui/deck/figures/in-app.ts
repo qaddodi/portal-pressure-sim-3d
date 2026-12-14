@@ -19,7 +19,11 @@ import type { Item } from '../../shell/figure-image.ts';
 import { caseOf, type Deck } from '../../../decks/schema.ts';
 import { LOOKS, type LookChoice } from '../../../looks/looks.ts';
 import { MICRO_RATIO, MICRO_QUALITY, isMicroscope, type FigureAsk } from './blocks.ts';
+import { notesCamera } from '../camera-ask.ts';
 import { tagPanel } from './group.ts';
+import { labelForm, labelOf, sliderOf, type Setting } from './slider-stops.ts';
+import { settingHere } from './slider-step.ts';
+import { leaveRest, reachRest } from './lapse-rest.ts';
 import { figureSvg, figureWords } from './svg.ts';
 import { GRID_W, INK_W, ISLAND_W, ROWS, bakedAlpha, edged, figureAlpha, groundFaults, inkAttr, inkGrid, isPlate, islandSoft, nameRects, parseColour, whitenGround, wrapRows,
   wrapRowsLeft, type Rect } from './wrap.ts';
@@ -132,7 +136,7 @@ function printFaults(out: HTMLCanvasElement, wrap: Wrap): string[] {
 }
 
 /** The figure in its room now, with its names: one SVG, or the reason it could not be made. `id` names the figure on the notes page (its mask is found by it). */
-export async function drawFigure(label: string, ratio: number, id: string, quality = QUALITY): Promise<{ svg: string } | { why: string }> {
+export async function drawFigure(label: string, ratio: number, id: string, setting?: Setting, quality = QUALITY): Promise<{ svg: string } | { why: string }> {
   // (the renderer is set to the picture's ratio once, at the first figure, and kept there for the walk: no resize down and back up, and no second full draw, per figure.
   // walkInApp puts the resting ratio back once, when it ends; the sheet covers the page, so its picture is never seen at the other size)
   const shot = figureShot.take(ratio, { keepSize: true, restore: false });
@@ -167,12 +171,12 @@ export async function drawFigure(label: string, ratio: number, id: string, quali
     const words = figureWords(items, room);
     const { island: _cut, soft: _soft, ...kept } = wrap ?? { island: undefined, soft: undefined };
     const named = words ? `${label}: ${words}` : label;
-    return { svg: figureSvg({ stage: room, picture, items, label: named, ...(wrap ? { wrap: kept as Omit<Wrap, 'island' | 'soft'> } : {}), faults, ...(ink ? { ink } : {}) }) };
+    return { svg: figureSvg({ stage: room, picture, items, label: named, ...(wrap ? { wrap: kept as Omit<Wrap, 'island' | 'soft'> } : {}), faults, ...(ink ? { ink } : {}), ...(setting ? { setting } : {}) }) };
   } finally { free(out); free(shot.canvas); }
 }
 
 /** One figure: its slide stepped to its end and still, then drawn; a slide whose own state did not arrive prints none (never a wrong picture). */
-async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: number, quality = QUALITY): Promise<string | null> {
+async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: number, deck: Deck, quality = QUALITY): Promise<string | null> {
   const [k, j] = await Promise.all([import('../../debug/audit/capture-settle.ts'), import('../../debug/audit/capture-jump.ts')]);
   const real = (ms: number): number => ms * SPEED;
   const kit = { cardUp: () => true };
@@ -182,6 +186,16 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   const at = stopOf(a.slide);
   if (at < 0 || !live()) return null;
   const store = useUi.getState, stops = store().stops.length;
+  // (a timeline's figure: the slide's days at day 0 or done, shown by the app's own rest, no day played; lapse-rest.ts)
+  if (a.at.k === 'rest') {
+    if (!(await reachRest(at, a.at.rest, live))) { console.warn(`[notes] ${a.slide} printed without a picture: its days would not show ${a.at.rest}`); return null; }
+    const moved = await still();
+    if (!live()) return null;
+    if (moved && k.STATE_WAIT.test(moved)) { console.warn(`[notes] ${a.slide} printed without a picture: ${moved}`); return null; }
+    const shot = await drawFigure(title, ratio, a.block);
+    if ('why' in shot) { console.warn(`[notes] ${a.slide} printed without a picture: ${shot.why}`); return null; }
+    return shot.svg;
+  }
   // (a slide's second figure goes on from where its first left the talk; the first goes to the slide)
   if (store().pos.stop !== at) {
     if (j.needsBackJump(store().pos.stop, at, stops)) store().go(stops - 1);
@@ -195,12 +209,22 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
     if (await j.stepToBeat(walker, at, front + a.at.n) !== 'there') return null;
   } else await j.stepToEnd(walker, at);
   if (store().pos.stop !== at) store().go(at);
-  const moving = await still();
+  let moving = await still();
+  // (a figure along a slide's slider: the slide's state at the slider's value is worked out and the model sent to it,
+  //  as a finger's drag does it, and the page waited for until it has reached the slide)
+  const i = a.at.k === 'slider' ? deck.slides.findIndex((x) => x.id === a.slide) : -1, w = i >= 0 ? sliderOf(deck.slides[i]!) : null;
+  if (a.at.k === 'slider' && w) {
+    const [{ setWhatIfSettled }, { pressWaiting }] = await Promise.all([import('../../talk/controls-run.ts'), import('../../talk/press-pending.ts')]);
+    await setWhatIfSettled(deck, i, w.paths, a.at.x);
+    await untilReal(() => !pressWaiting(), FIGURE_MS / 2);
+    moving = await still();
+  }
   if (!live()) return null;
   if (moving && k.STATE_WAIT.test(moving)) { console.warn(`[notes] ${a.slide} printed without a picture: ${moving}`); return null; }
-  const made = await drawFigure(title, ratio, a.block, quality);
+  const setting = w ? await settingHere(deck, deck.slides[i]!, (a.at as { x: number }).x) : null;
+  const made = await drawFigure(title, ratio, a.block, setting ?? undefined, quality);
   if ('why' in made) { console.warn(`[notes] ${a.slide} printed without a picture: ${made.why}`); return null; }
-  return made.svg;
+  return setting ? tagPanel(made.svg, { label: labelOf(setting, labelForm(deck.slides[i]!)), lens: a.lens }) : made.svg;
 }
 
 /** Walks `deck` in this app and hands each figure over as it is drawn; puts back what it changed when it ends (all drawn, stopped, or failed). Rejects when the talk would not open. */
@@ -212,6 +236,7 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
   try {
     // the look the notes print in (Light), the flow marks off and the figure's own detail pinned: in memory only, and put back below
     s.setUnsaved({ look: 'light' as LookChoice, lookChosen: true, autoDetail: false });
+    notesCamera.wholeRoute = true;
     if (marks.chevrons) { b.setUnsaved({ chevrons: false, keyChevrons: false }); sceneApi.setBlood({}); }
     const k = await import('../../debug/audit/capture-settle.ts');
     speedBack = k.startCaptureClock(SPEED, false);
@@ -227,13 +252,15 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
       const micro = !!slide && isMicroscope(slide);
       // (a figure that takes too long prints without a picture; the walk goes on to the next)
       let live = true;
-      const drawn = takeOne(a, title, () => live, micro ? Math.max(ratio, MICRO_RATIO) : ratio, micro ? MICRO_QUALITY : QUALITY).catch((): null => null);
+      const drawn = takeOne(a, title, () => live, micro ? Math.max(ratio, MICRO_RATIO) : ratio, deck, micro ? MICRO_QUALITY : QUALITY).catch((): null => null);
       const svg = await Promise.race([drawn, waitReal(FIGURE_MS).then((): null => null)]);
       live = false;
       // (a figure of a group with a name of its own, the lobule's views: its label and lens go on it as a panel, group.ts tagPanel; a button's is marked by states.ts)
       on.took(i, svg && a.label && !a.button ? tagPanel(svg, { label: a.label, lens: a.lens }) : svg);
     }
   } finally {
+    notesCamera.wholeRoute = false;
+    leaveRest();
     figureShot.release();
     speedBack?.();
     useSettings.getState().setUnsaved(look);
