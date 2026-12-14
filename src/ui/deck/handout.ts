@@ -180,7 +180,7 @@ const paper = (S: string): string => `
      picture); a letter in each panel's corner, ringed in the paper's colour so no ink runs into it; one caption, the legend of the panels at its left */
   ${S} .fig.group .gp-grid { display: flex; flex-wrap: wrap; justify-content: center; margin-bottom: calc(var(--gap) * -1); }
   ${S} .fig.group .gp { position: relative; flex: none; width: var(--pw); aspect-ratio: var(--ar); margin: 0 calc(var(--gap) / 2) var(--gap); }
-  ${S} .fig.group .gp svg { width: 100%; height: 100%; }
+  ${S} .fig.group .gp svg { width: var(--full); height: var(--full); }
   ${S} .gp-no { position: absolute; left: 1.6mm; top: .8mm; font: 600 9pt/1 Inter, system-ui, sans-serif; color: var(--ink); -webkit-text-stroke: .7mm var(--paper); paint-order: stroke fill; }
   ${S} .gp-legend { display: inline-flex; flex-wrap: wrap; column-gap: 3mm; row-gap: .6mm; }
   ${S} .gp-legend b, ${S} .gp-for { font-weight: 600; color: var(--ink); } ${S} .gp-for { margin-right: 1.4mm; }
