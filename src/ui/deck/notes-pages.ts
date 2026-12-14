@@ -819,9 +819,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   const tryPlate = (s: Story, t: Try, least = MIN_FIG_SHARE): HTMLElement[] | null => {
     const above = region, aboveUnits = joined(placed);
     // (a region that cannot end level keeps the plate off this sheet: what it holds is never floated past the plate's heading, where it would read as the next block's (Varices 8, 13 Dec))
-    // (one that holds only what does not break (a chart and its sources line) ends as short as they allow, the chart alone in its column, rather than leave the sheet's foot blank)
-    // (only in a version that does not set a block in the columns: in one that does, the next block goes on in the column beside the chart instead, and the sheet's judge picks)
-    if (!regionEmpty() && !balance() && !(!t.spill && placed.every((u) => !u.breaks && !u.story) && balance(true))) return null;
+    // (never over a chart alone in its column beside an empty one: the block goes on in the empty column instead, its heading and words beside the chart (design lead ruling, 14 Dec pm,
+    // the item 32 rule; the fill measurement found 8 such columns), in a version that sets a block in the columns, and the sheet's judge picks)
+    if (!regionEmpty() && !balance()) return null;
     const wasEmpty = regionEmpty();
     // (a sheet with nothing on it, not even the cover: a figure is as large there as the sheet allows)
     const bare = fresh() && !bandsOf(sheet).length;

@@ -986,3 +986,20 @@ test('the review\'s heading stays with its first question\'s question line; its 
     assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
   }
 });
+
+test('no chart stands alone in its column beside an empty one over a plate: the next block goes on in the empty column (design lead ruling, 14 Dec pm, the item 32 rule)', () => {
+  for (const [name, box] of BOXES) for (const pre of [6, 9, 12, 15, 18, 21, 24]) {
+    const d = new Doc();
+    // (a plate whose words all stand beside its figure, its chart and sources line going on under it (they do not break), then another block with a plate)
+    const full = notes(d, [block(d, { say: pre }), block(d, { fig: {}, say: 2, picH: 300 }), block(d, { fig: {}, say: 10 }), block(d, { say: 8 })]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    for (const [i, sh] of sheetsOf(full).entries()) {
+      sh.children.forEach((r, j) => {
+        if (r.className !== 'cols' || !sh.children[j + 1]?.classList.contains('plate-band')) return;
+        const held = r.children.map((c) => c.children.length);
+        assert.ok(held.every((n) => n > 0) || held.every((n) => n === 0), `${name}, ${pre}: sheet ${i + 1} sets a plate under a column beside an empty one`);
+      });
+    }
+    assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
+  }
+});
