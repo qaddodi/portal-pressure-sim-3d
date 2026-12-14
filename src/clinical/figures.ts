@@ -1210,14 +1210,6 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])0 to 20 mmHg(?![\\w/])"],
   },
-  "pressure.range-17-to-24-mmhg": {
-    text: "17 to 24 mmHg", value: [17, 24], unit: "mmHg",
-    means: "Read in the talks as: “2.8 g/dL over 60 days, without diuretics. Sinusoidal pressure rises from about 17 to 24 mmHg. The lymphatics dilate and carry more, yet the as”.",
-    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])17 to 24 mmHg(?![\\w/])"],
-  },
   "pressure.under-1-mmhg": {
     text: "1 mmHg", value: 1, unit: "mmHg",
     means: "Read in the talks as: “ifference between the two widens as the sinusoidal resistance grows, from under 1 mmHg in mild cirrhosis to about 2 mmHg in advanced dis”.",
