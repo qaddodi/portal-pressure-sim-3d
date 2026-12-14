@@ -466,8 +466,12 @@ test('the white space: over many talks on Letter, A4 and the iPhone sheet, sheet
     for (let t = 0; t < 20; t++) {
       const d = new Doc();
       const blocks = Array.from({ length: 12 }, () => block(d, { say: 2 + Math.floor(rnd() * 12), ...(rnd() < 0.7 ? { fig: {} } : {}), picH: rnd() < 0.3 ? 0 : 150 + rnd() * 120 }));
+      blocks.forEach((b, i) => { all(b).find((e) => e.tagName === 'h2')!.text = `Block ${i}`; });
       const full = notes(d, blocks);
       paginate(d as unknown as Document, asEl(full), { box, head: 'Talk' });
+      // (each block prints once: a sheet that laid plates was once taken for one that laid nothing, and its blocks printed again on the next sheet, 13 Dec)
+      const titles = sheetsOf(full).flatMap((s) => all(s)).filter((e) => e.tagName === 'h2' && e.text.startsWith('Block ')).map((e) => e.text);
+      assert.deepEqual([...titles].sort(), blocks.map((_, i) => `Block ${i}`).sort(), `${name}, talk ${t}: every block prints once`);
       for (const s of sheetsOf(full).slice(0, -1)) {
         // (the room under the last line of each column, over the sheet's two columns of its full inner height)
         const free = regionsOf(s).flatMap((r) => r.children).reduce((a, c) => a + Math.max(0, c.clientHeight - c.scrollHeight), 0);
@@ -478,6 +482,22 @@ test('the white space: over many talks on Letter, A4 and the iPhone sheet, sheet
     const p90 = empty[Math.floor(empty.length * 0.9)]!;
     assert.ok(p90 <= 0.125, `${name}: nine sheets in ten at most 12% empty (the tenth worst ${(100 * p90).toFixed(0)}%)`);
     assert.ok(empty.at(-1)! <= 0.25, `${name}: no sheet but the last a quarter empty (worst ${(100 * empty.at(-1)!).toFixed(0)}%)`);
+  }
+});
+
+test('a sheet whose charts wait for the columns under its next plate is not taken for an empty one: no block prints twice (13 Dec, ten-years and five more talks)', () => {
+  // (what is left after such a sheet begins with the chart that waited, the very unit the sheet began with, and was as long as what it began from: the sheet passed for one that laid
+  // nothing and its two plates printed again on the next sheet; these eight blocks on A4 and the iPhone sheet did that)
+  for (const box of [sheetBox('a4', false), sheetBox('letter', true)]) {
+    let seed = 56;
+    const rnd = (): number => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const d = new Doc();
+    const blocks = Array.from({ length: 8 }, () => block(d, { say: 2 + Math.floor(rnd() * 12), ...(rnd() < 0.7 ? { fig: {} } : {}), picH: rnd() < 0.3 ? 0 : 150 + rnd() * 120 }));
+    blocks.forEach((b, i) => { all(b).find((e) => e.tagName === 'h2')!.text = `Block ${i}`; });
+    const full = notes(d, blocks);
+    paginate(d as unknown as Document, asEl(full), { box, head: 'Talk' });
+    const titles = sheetsOf(full).flatMap((s) => all(s)).filter((e) => e.tagName === 'h2' && e.text.startsWith('Block ')).map((e) => e.text);
+    assert.deepEqual(titles, blocks.map((_, i) => `Block ${i}`), 'each block prints once, in order');
   }
 });
 

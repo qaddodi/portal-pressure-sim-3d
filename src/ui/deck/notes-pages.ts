@@ -287,6 +287,8 @@ export interface SheetMarks {
   aimsOff?: boolean;
   /** the blank runs taller than HOLE_MM down a column (or under the sheet's last row) on a sheet that does not end the notes */
   holes?: number;
+  /** the sheet holds nothing of what it was laid from (pagination moves on by one unit so nothing loops) */
+  none?: boolean;
 }
 /** The tallest blank a column may leave on a sheet that does not end the talk, mm: three lines of the background (owner, 13 Dec 2026 evening: "empty areas like lands of emptiness"). */
 export const HOLE_MM = 3 * BAND_MM;
@@ -662,8 +664,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (!laid && s.hero && !fresh()) laid = tryPlate({ ...s, hero: false }, t);
     // (under the cover, page 1's only band, a figure may be smaller still rather than print in a column: page 1 is never the cover alone)
     if (!laid && fresh() && bandsOf(sheet).length) laid = tryPlate(s, t, COVER_FIG_SHARE);
-    // (charts at the foot of the columns that keep the plate off this sheet wait for the columns under it instead, as a journal floats a figure to the next room, rather than
-    // end the sheet over blank paper; they are numbered in the order they print, paginate)
+    // (charts at the foot of the columns that keep this plate off the sheet wait for the columns under it instead, as a journal floats a figure to the next room, rather than
+    // end the sheet over blank paper; the figures are numbered in the order they print, paginate)
     if (!laid && !regionEmpty()) {
       const us = joined(placed);
       let k = us.length;
@@ -769,7 +771,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (a sheet that kept room for the colophon and does not end the notes gives it back: the next sheet ends them)
     if (rest.length && colo?.parentElement === foot) drop(colo);
     const lone = !!rest[0] && !rest[0].story && floats(rest[0]) && !!rest[1]?.story;
-    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes };
+    // (whether the sheet holds anything of `q`: a plate, or a unit in its columns. Not read from what is left: a chart that waited heads what is left, the same unit `q` began with,
+    // and what is left can be as long as `q` was, so a sheet of two plates passed for empty and its blocks printed again on the next sheet, 13 Dec)
+    const none = laidPlates === 0 && regionsOf(sheet).every((r) => colsIn(r).every((c) => !c.children.length));
+    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none };
     return { rest, marks };
   };
 
@@ -786,12 +791,12 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       const pass = (q: Unit[], tries: readonly Try[], replay: Try[] = []): void => {
         for (let guard = 0; q.length && guard < 400; guard++) {
           const aimsBefore = aimsOut, platesBefore = plates, fixed = replay[guard];
-          let best: { t: Try; score: number } | null = null, got: { rest: Unit[] } | null = null, onPage = false;
+          let best: { t: Try; score: number } | null = null, got: { rest: Unit[]; marks?: SheetMarks } | null = null, onPage = false;
           for (const t of fixed ? [fixed] : guard === 0 ? tries : TRIES) {
             aimsOut = aimsBefore;
             const r = laySheet(q, t);
             // (a version that places nothing is never kept while another places something)
-            const s = sheetScore(r.marks) + (r.rest.length === q.length && r.rest[0] === q[0] ? 10 : 0);
+            const s = sheetScore(r.marks) + (r.marks.none ? 10 : 0);
             if (!best || s < best.score - 1e-6) { best = { t, score: s }; got = r; }
             if (s <= GOOD_ENOUGH || fixed) { onPage = true; break; }
             drop(sheet);
@@ -807,7 +812,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           plates += laidPlates;
           kept++;
           // (a sheet that placed nothing at all still moves on: its first unit stands alone on it, so nothing loops)
-          if (got!.rest.length === q.length && got!.rest[0] === q[0]) { put(q[0]!); got = { rest: q.slice(1) }; }
+          if (got!.marks?.none) { put(q[0]!); got = { rest: q.slice(1) }; }
           q = got!.rest;
         }
       };
