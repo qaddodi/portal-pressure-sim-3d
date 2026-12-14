@@ -122,7 +122,9 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
   // the lowest row a head's value may stand on: its baseline clears the clock's axis by the text's own descender and halo ("4.0 mmHg" stood on the axis line, the g and the halo struck through it, Portal vein thrombosis 5, capture 6ec6d323)
   const floorY = B - 0.5 * f;
   heads.forEach(({ hx, hy, v, i }) => {
-    const [, , key, col, , unit, d] = LINES[i]!, txt = lineValue(key, v, d, unit), tw = cw(txt, f * 1.1, true), left = headLeft(hx, hy, tw, f, w, boxes);
+    const [, , key, col, , unit, d] = LINES[i]!, txt = lineValue(key, v, d, unit), tw = cw(txt, f * 1.1, true);
+    // (on paper a value never runs on past the plot into the right axis's numbers)
+    const room = c.paper && ser.fScale ? Math.min(w, R + 3) : w, left = headLeft(hx, hy, tw, f, room, boxes);
     const dot = lk('ft.dot', {}, col);
     shapes.push({ k: 'circle', cx: hx, cy: hy, r: Math.max(4, f * 0.42), fill: dot.fill, pen: { color: dot.stroke!, w: dot.width! } });
     // near the start the first value is already there: the head's own value waits

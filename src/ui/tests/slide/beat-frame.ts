@@ -168,7 +168,11 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
     for (let j = 0; bot - j * sq >= paperTop - 2; j++) { if ((j % 5 === 0) !== heavy) continue; const y = Math.round(bot - j * sq) + 0.5; shapes.push({ k: 'line', x1: L, y1: y, x2: R, y2: y, pen, key: `ph-${heavy ? 'h' : 'f'}-${j}` }); }
   }
   shapes.push({ k: 'unclip' });
-  if (gate) T(8, top - 10, 'mmHg', 12, 500, faint, { baseline: 'alphabetic', key: 'unit' });
+  // (on paper the unit is turned up the gutter, as on the profile: set across it, its word ran through the paper's first upright line)
+  if (gate) {
+    if (paper) T(10, (top + bot) / 2, 'mmHg', 12, 500, faint, { anchor: 'middle', rot: -90, key: 'unit' });
+    else T(8, top - 10, 'mmHg', 12, 500, faint, { baseline: 'alphabetic', key: 'unit' });
+  }
 
   // the EKG strip, in the text colour, over the model's own beats: lead II with its waves in seconds, a narrow QRS, a rounded P and T; it ends at "now", with the pressures
   if (lay.ekg && rec.t.length > 1) {

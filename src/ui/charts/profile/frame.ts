@@ -68,9 +68,11 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
 
   // The route's three zones on soft tints (rounded with the plot's band), each named over the plot.
   const y0 = G.T - G.hdr, ph = G.B - y0, zf = zoneSize(f), zs = zoneSpans() as [number, number][];
-  shapes.push({ k: 'clip', x: 0, y: y0, w, h: ph, r: plotR(w, ph) });
+  // (on paper the tints are the plot's own, between its first and last station: across the gutter and under the unit's word they read as the screen card's ground behind the figure; design lead, C1)
+  const zx0 = c.paper ? G.L : 0, zx1 = c.paper ? G.R : w;
+  shapes.push({ k: 'clip', x: zx0, y: y0, w: zx1 - zx0, h: ph, r: plotR(zx1 - zx0, ph) });
   zs.forEach(([a, b], k) => {
-    const tx0 = k ? G.x(a) - G.slot / 2 : 0, tx1 = k < zs.length - 1 ? G.x(b) + G.slot / 2 : w;
+    const tx0 = k ? G.x(a) - G.slot / 2 : zx0, tx1 = k < zs.length - 1 ? G.x(b) + G.slot / 2 : zx1;
     shapes.push({ k: 'rect', x: tx0, y: y0, w: tx1 - tx0, h: G.B - y0, fill: lk(ZONE_LOOK[k]).fill });
   });
   shapes.push({ k: 'unclip' });
