@@ -41,6 +41,9 @@ const float COLL_RELIEF_G = ${F(COLL_RELIEF_G)};
 const vec3 RELIEF_LIT = ${V3(RELIEF_LIT)};
 const vec3 RELIEF_SHADE = ${V3(RELIEF_SHADE)};
 const float RELIEF_KNEE = ${F(RELIEF_KNEE)};
-float reliefS(vec2 dh, vec2 L) { float x = -RELIEF_G * dot(dh, L), a = abs(x); return sign(x) * (min(a, RELIEF_KNEE) + (1.0 - RELIEF_KNEE) * tanh(max(a - RELIEF_KNEE, 0.0) / (1.0 - RELIEF_KNEE))); }
+float reliefS(vec2 dh, vec2 L) {
+  float x = -RELIEF_G * dot(dh, L), a = abs(x);
+  return sign(x) * (min(a, RELIEF_KNEE) + (1.0 - RELIEF_KNEE) * tanh(clamp((a - RELIEF_KNEE) / (1.0 - RELIEF_KNEE), 0.0, 15.0)));
+}
 vec3 reliefColour(vec3 c, float s) { return mix(c * (1.0 - RELIEF_SHADE * -min(s, 0.0)), c + (1.0 - c) * RELIEF_LIT * max(s, 0.0), step(0.0, s)); }
 `;

@@ -31,7 +31,8 @@ ${LENS_PROFILE_GLSL}
 // (lenses/field.ts writes the palette so: laneColA/B). Each stream's coverage under a gaussian of STREAM_SOFT_EDGE; the streams
 // that are there never narrower than STREAM_FLOOR; each next stream blended into what stands so far along the hue circle (OKLCh):
 // orange to violet keeps its colour and teal is not a grey in between.
-float streamPhi(float x) { return 0.5 * (1.0 + tanh(0.7978846 * (x + 0.044715 * x * x * x))); }
+// (tanh's argument is clamped: past about 10 it is 1 to float precision, and an unclamped tanh of a big number is NaN on SwiftShader and some drivers, which turned every mixed vein black)
+float streamPhi(float x) { return 0.5 * (1.0 + tanh(clamp(0.7978846 * (x + 0.044715 * x * x * x), -15.0, 15.0))); }
 vec3 streamSrgb(vec3 o) {
   vec3 q = vec3(o.x + 0.3963377774 * o.y + 0.2158037573 * o.z,
     o.x - 0.1055613458 * o.y - 0.0638541728 * o.z,
