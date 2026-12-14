@@ -134,6 +134,7 @@ export function dropFrame(st: StentState, c: ChartCtx, o: DropOpts = {}): Frame 
   COLS.forEach((col, q) => p.dot(lefts[q]! + DROP.dotR, G.nameY, DROP.dotR, `stent.key.dot.${col}`, dims[q]));
   COLS.forEach((col, q) => p.text(lefts[q]! + 2 * DROP.dotR + 3, G.nameY, DROP_NAMES[col], 'stent.key.text', kf, 'start', dims[q]));
   COLS.forEach((_, q) => p.text(lefts[q]! + 2 * DROP.dotR + 3, G.valY, D.words[q]!, 'stent.lab', kf, 'start', dims[q]));
-  p.text(DROP.gutter, G.totY, D.totWord, 'stent.mark.text', Math.min(fs, (DROP.w - 2 * DROP.gutter) / (30 * 0.6)), 'start', ex);
+  // (on paper the slide's key line says the drop across the stent; the chart's foot would print the same number again)
+  if (!c.paper) p.text(DROP.gutter, G.totY, D.totWord, 'stent.mark.text', Math.min(fs, (DROP.w - 2 * DROP.gutter) / (30 * 0.6)), 'start', ex);
   return frameOf(p, G.h, label);
 }
