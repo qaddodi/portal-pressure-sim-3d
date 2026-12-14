@@ -7,7 +7,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
-import { columnAll, layNames } from '../src/ui/deck/figures/names-dom.ts';
+import { columnAll, layNames, PRINT_STAY } from '../src/ui/deck/figures/names-dom.ts';
+import { readFileSync } from 'node:fs';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 
 class E {
@@ -159,4 +160,86 @@ test('two words the screen set touching are never fused on paper: a name and its
       assert.doesNotMatch(said, /[a-z][A-Z0-9]{2}|[a-z]\d/, `no word runs into the next (${how})`);
     }
   }
+});
+
+// --- real captures: the Lobule and Sites figures as the render at 39805c89f captured them (design lead, 14 Dec 2026: random figures passed while the real page failed) -------------
+const CAPTURES = ['lobule-schisto-stain', 'lobule-fig7', 'lobule-fig4', 'lobule-cirr', 'sites-sin', 'sites-postsin'];
+const captured = (name: string): { svg: E; root: E } => {
+  const svg = parse(readFileSync(new URL(`./fixtures/notes-captures/${name}.svg`, import.meta.url), 'utf8'));
+  const d = svg.ownerDocument, pic = new E('div', d), root = new E('div', d);
+  pic.className = 'fig-pic'; pic.append(svg); root.append(pic);
+  return { svg, root };
+};
+type Box = { x: number; y: number; w: number; h: number };
+const standsAt = (g: E): Box => {
+  const [bx, by, w, h] = g.getAttribute('data-name')!.split(' ').map(Number) as [number, number, number, number];
+  const m = /translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/.exec(g.getAttribute('transform') ?? '');
+  const k = m ? Number(m[3]) : 1, cx = m ? Number(m[1]) : bx + w / 2, cy = m ? Number(m[2]) : by + h / 2;
+  return { x: cx - (w * k) / 2, y: cy - (h * k) / 2, w: w * k, h: h * k };
+};
+const leaderEnds = (svg: E): { el: E; ends: [number, number][] }[] => svg.children.filter((k) => k.tagName === 'line' && k.getAttribute('data-halo') == null)
+  .map((el) => ({ el, ends: [[Number(el.getAttribute('x1')), Number(el.getAttribute('y1'))], [Number(el.getAttribute('x2')), Number(el.getAttribute('y2'))]] as [number, number][] }));
+const anchorOf = (g: E): [number, number] | null => { const a = g.getAttribute('data-anchor'); return a ? a.split(' ').map(Number) as [number, number] : null; };
+/** Every leader of the printed figure seen on paper: at least 0.2 mm wide, nearly opaque, its ink at full strength, over a paper halo of the same run just under it. */
+function seenAll(svg: E, mm: number, where: string): number {
+  const unit = mm / Number(svg.getAttribute('viewBox')!.split(' ')[2]);
+  let n = 0;
+  for (const { el } of leaderEnds(svg)) {
+    assert.ok(Number(el.getAttribute('stroke-width')) * unit >= 0.2 - 0.01, `${where}: a leader at least 0.2 mm wide on paper`);
+    assert.ok(Number(el.getAttribute('opacity') ?? 1) >= 0.9, `${where}: nearly opaque`);
+    assert.doesNotMatch(el.getAttribute('stroke') ?? '', /rgba\([^)]*,\s*0?\.\d+\s*\)/, `${where}: its ink at full strength`);
+    const halo = svg.children[svg.children.indexOf(el) - 1]!;
+    assert.equal(halo.getAttribute('data-halo'), '', `${where}: over a paper halo`);
+    assert.equal(['x1', 'y1', 'x2', 'y2'].map((a) => halo.getAttribute(a)).join(), ['x1', 'y1', 'x2', 'y2'].map((a) => el.getAttribute(a)).join(), `${where}: the halo runs under it`);
+    n++;
+  }
+  return n;
+}
+
+test('the real Lobule and Sites captures print as the notes print them today: every name where the app set it, every leader where the app drew it, and every leader seen on paper (Mohammad, 14 Dec 2026: "leaders aren\'t visible")', () => {
+  let leaders = 0;
+  for (const name of CAPTURES) for (const mm of [70, 110]) {
+    const { svg, root } = captured(name);
+    const before = new Map(nameGroups(svg).map((g) => [g, g.getAttribute('data-name')!] as const));
+    const ends = (): string[] => leaderEnds(svg).map((l) => l.ends.map((p) => p.map((v) => v.toFixed(0)).join(',')).sort().join(' ')).sort();
+    // (the app's leaders as the capture holds them: lines, and boxes one pixel thin)
+    const was = [...svg.children.filter((k) => k.tagName === 'line').map((l) => [[l.getAttribute('x1'), l.getAttribute('y1')], [l.getAttribute('x2'), l.getAttribute('y2')]]),
+      ...svg.children.filter((k) => k.tagName === 'rect' && Number(k.getAttribute('height')) <= 1.5 && Number(k.getAttribute('width')) > 3)
+        .map((r) => { const x = Number(r.getAttribute('x')), y = Number(r.getAttribute('y')) + Number(r.getAttribute('height')) / 2; return [[x, y], [x + Number(r.getAttribute('width')), y]]; })]
+      .map((l) => l.map((p) => p.map((v) => Number(v).toFixed(0)).join(',')).sort().join(' ')).sort();
+    columnAll(root as unknown as Element, PRINT_STAY);
+    layNames(svg as unknown as Element, mm, undefined, undefined, '', PRINT_STAY);
+    const where = `${name} at ${mm} mm`;
+    for (const [g, at] of before) {
+      const b = standsAt(g), [bx, by, bw, bh] = at.split(' ').map(Number) as [number, number, number, number];
+      assert.ok(Math.abs(b.x + b.w / 2 - (bx + bw / 2)) < 0.1 && Math.abs(b.y + b.h / 2 - (by + bh / 2)) < 0.1, `${where}: "${deep(g).slice(0, 30)}" stands where the app set it`);
+    }
+    assert.deepEqual(ends(), was, `${where}: every leader runs where the app drew it, none added or lost`);
+    leaders += seenAll(svg, mm, where);
+  }
+  assert.ok(leaders > 40, `${leaders} leaders judged`);
+});
+
+test('the real Lobule and Sites captures, where names move (once the anchors are trusted): a name that moves has a leader from its anchor to where it now stands, and no other leader is left at that anchor', () => {
+  let moved = 0;
+  for (const name of CAPTURES) for (const mm of [70, 110]) {
+    const { svg, root } = captured(name);
+    const before = new Map(nameGroups(svg).map((g) => [g, g.getAttribute('data-name')!] as const));
+    columnAll(root as unknown as Element);
+    layNames(svg as unknown as Element, mm);
+    const where = `${name} at ${mm} mm`, lines = leaderEnds(svg);
+    for (const g of nameGroups(svg)) {
+      const a = anchorOf(g), at = before.get(g), b = standsAt(g);
+      if (!a || !at) continue;
+      const [bx, by, bw, bh] = at.split(' ').map(Number) as [number, number, number, number];
+      if (Math.hypot(b.x + b.w / 2 - (bx + bw / 2), b.y + b.h / 2 - (by + bh / 2)) < bh) continue;
+      const atAnchor = lines.filter((l) => l.ends.some(([x, y]) => Math.hypot(x - a[0], y - a[1]) < 1.5));
+      const reaching = atAnchor.filter((l) => l.ends.some(([x, y]) => x >= b.x - 1 && x <= b.x + b.w + 1 && y >= b.y - 1 && y <= b.y + b.h + 1));
+      assert.equal(reaching.length, 1, `${where}: "${deep(g).slice(0, 30)}" moved, and one leader runs from its anchor (${a}) to it (${JSON.stringify(b)})`);
+      assert.equal(atAnchor.length, 1, `${where}: no other leader is left at its anchor`);
+      moved++;
+    }
+    seenAll(svg, mm, where);
+  }
+  assert.ok(moved > 10, `${moved} moved names judged`);
 });

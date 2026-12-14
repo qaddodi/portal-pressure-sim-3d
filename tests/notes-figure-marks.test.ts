@@ -54,7 +54,7 @@ test('a name slid off the ink keeps its leader when the app drew the leader and 
   layNames(asEl(svg), 100);
   const at = box(g);
   assert.ok(Math.abs(at.x + at.w / 2 - 355) > 20 || Math.abs(at.y + at.h / 2 - 108) > 20, 'the name was moved off the ink');
-  const leads = svg.children.filter((k) => k.tagName === 'line' || (k.tagName === 'path' && k.getAttribute('fill') === 'none'));
+  const leads = svg.children.filter((k) => k.getAttribute('data-halo') == null && (k.tagName === 'line' || (k.tagName === 'path' && k.getAttribute('fill') === 'none')));
   assert.equal(leads.length, 1, 'one leader');
   const l = leads[0]!;
   assert.equal(l.tagName, 'line', 'redrawn as a line from the dot to the name');
@@ -62,7 +62,7 @@ test('a name slid off the ink keeps its leader when the app drew the leader and 
   const x2 = Number(l.getAttribute('x2')), y2 = Number(l.getAttribute('y2'));
   assert.ok(x2 >= at.x - 0.6 && x2 <= at.x + at.w + 0.6 && y2 >= at.y - 0.6 && y2 <= at.y + at.h + 0.6, `it ends on the name's box (${x2}, ${y2}) in ${JSON.stringify(at)}`);
   assert.equal(l.getAttribute('stroke'), '#2a7', 'in the leader\'s own ink');
-  assert.equal(l.getAttribute('stroke-width'), '1.5');
+  assert.ok(Number(l.getAttribute('stroke-width')) >= 1.5, 'never thinner than the app drew it (seen on paper: notes-names-safari.test.ts)');
 });
 
 test('a name left off takes its path leader and its path dot with it: no dot is printed that no name points from', () => {
