@@ -215,7 +215,9 @@ const SHEETS = `
 .paged .sheet-head span, .paged .sheet-foot span { white-space: nowrap; }
 .paged .sheet-head span:first-child { overflow: hidden; text-overflow: ellipsis; }
 /* the notes' colophon (what the numbers and figures are) over the copyright line of the last sheet, on a line of its own (notes-pages.ts) */
-.paged .sheet-foot { flex-wrap: wrap; row-gap: .8mm; } .paged .sheet-foot .colophon { flex-basis: 100%; white-space: normal; font-size: 6.4pt; line-height: 8.6pt; }
+.paged .sheet-foot { flex-wrap: wrap; row-gap: .8mm; }
+/* (the colophon: what the numbers and figures are, in a line of its own over a hairline, as a book's last page closes, in a size that reads: 7 pt) */
+.paged .sheet-foot .colophon { flex-basis: 100%; margin-bottom: 1.2mm; padding-top: 2mm; border-top: .5pt solid var(--rule); white-space: normal; font-size: 7pt; line-height: 9.4pt; }
 /* the folio as a magazine's: the page's number in ink, then the talk's title, at the outer corner (the left on an odd page, as the samples' spread opens, the right on an even one), the copyright
    line quiet at the other */
 .paged .sheet-foot .n { font-size: 7pt; font-weight: 500; letter-spacing: .04em; color: var(--ink-3); } .paged .sheet-foot .n b { margin-right: 2.2mm; font-weight: 600; color: var(--ink); }
@@ -273,7 +275,9 @@ ${paper('.full.paged')}
 /* the running order, "In this chapter", after the opening block's words (notes-pages.ts: beside its figure where it fits): its numbers in the accent */
 .full.paged .rail { display: flow-root; margin-top: 5mm; padding-top: 3mm; border-top: .5pt solid var(--rule); }
 .full.paged :is(.rail, .aims, .check) ol { list-style: none; margin: 0; padding: 0; }
-.full.paged .rail li { display: grid; grid-template-columns: 5.5mm minmax(0, 1fr); font-size: 8.6pt; line-height: 12pt; font-weight: 500; color: var(--ink); }
+.full.paged .rail li { display: grid; grid-template-columns: 5.5mm minmax(0, 1fr) auto; column-gap: 2mm; font-size: 8.6pt; line-height: 12pt; font-weight: 500; color: var(--ink); }
+/* (the page each line starts on, at the right in figures that keep their width: filled by notes-end.ts once the sheets are laid) */
+.full.paged .rail .pg { min-width: 4mm; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-3); }
 .full.paged .rail li::before, .full.paged .aims li::before, .full.paged .check li::before { font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
 .full.paged :is(.rail, .aims, .check) li::before { content: attr(data-n); }
 /* what the room will be able to do: a band across the page under the opening figure, after an ink rule, in three columns with large hanging numbers (one column beside a figure or in a column) */
@@ -290,11 +294,25 @@ ${READOUT_CSS}
 .full.paged .ask { position: relative; padding-left: 5mm; }
 .full.paged .ask .lbl { display: none; }
 .full.paged .ask::before { content: 'Q'; position: absolute; left: 0; top: 2.6mm; font-size: 10pt; line-height: 12pt; font-weight: 600; color: var(--accent); }
-/* the questions to close, numbered in the accent */
-.full.paged .check li { position: relative; padding-left: 6mm; }
-.full.paged .check li::before { position: absolute; left: 0; top: 0; font-size: 11pt; line-height: 11.6pt; }
-/* (the slide a later question is from, run in before it in small capitals rather than a line of its own) */
-.full.paged .later .from { float: left; margin: 0 1.8mm 0 0; padding-top: .23mm; line-height: 11.6pt; color: var(--ink-3); }
+/* the end of the chapter, set as a textbook sets its review (owner brief 14 Dec: "the end-of-chapter review section of a great medical textbook"): each question in the sans, semibold, black,
+   its answer under it in the reading face in the second ink, the number large in the accent at the left, a hairline between questions. --e is the scale the end is set at: 1, or what
+   notes-end.ts fitEnd found the last sheet takes, so a short review fills its page in larger type instead of standing in a corner over blank paper. */
+.full.paged .check { --e: 1; padding-top: calc(var(--e) * 4.4mm); }
+.full.paged .check h2 { font-size: calc(18pt + var(--e) * 2pt); }
+.full.paged .check li { position: relative; margin-top: 0; padding: calc(var(--e) * 3.2mm) 0 calc(var(--e) * 3mm) calc(var(--e) * 8.6mm); border-top: .5pt solid var(--rule); }
+.full.paged .check .qhead li, .full.paged .col > .check > ol:first-child > li { border-top: 0; padding-top: calc(var(--e) * 1.6mm); }
+.full.paged .check .qhead { margin-bottom: 0; }
+.full.paged .check li::before { position: absolute; left: 0; top: calc(var(--e) * 3.1mm); font-size: calc(var(--e) * 12.5pt); line-height: 1; }
+.full.paged .check .qhead li::before, .full.paged .col > .check > ol:first-child > li::before { top: calc(var(--e) * 1.5mm); }
+.full.paged .check .q { margin: 0; font-size: calc(var(--e) * 9.8pt); line-height: calc(var(--e) * 13pt); font-weight: 600; letter-spacing: -.003em; color: var(--ink); }
+.full.paged .check .a { margin: calc(var(--e) * 1.3mm) 0 0; font-family: ${BODY.stack}; font-variation-settings: ${BODY.axes};
+  font-size: calc(var(--e) * ${BODY.size}); line-height: calc(var(--e) * ${BODY.line});
+  letter-spacing: .003em; color: var(--ink-2); }
+/* (the section a later question is from, a small line of capitals over it: the number stands level with the question) */
+.full.paged .later .from { display: block; margin: 0 0 calc(var(--e) * .7mm); font-size: calc(var(--e) * 6.4pt); line-height: calc(var(--e) * 8pt); font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.full.paged .later li::before { top: calc(var(--e) * 5.4mm); }
+.full.paged .later .qhead li::before, .full.paged .col > .later > ol:first-child > li::before { top: calc(var(--e) * 3.8mm); }
 /* the end mark: a small mark in the accent after the article's last word, its corners rounded */
 .full.paged .say p.fin::after { content: ''; display: inline-block; width: 1.7mm; height: 1.7mm; margin-left: 1.4mm; border-radius: .5mm; background: var(--accent);
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -496,7 +514,7 @@ const laterOf = (d: Deck, b: NoteBlock): boolean => !b.asked && !!ASKED[d.id]?.l
 /** The notes are for the learner, not the speaker (owner, 1 Dec 2026: "those PDF notes are NOT presenter facing, but they're LEARNER facing ... change the wording as such",
  *  "forget about 0 min and before and DO case first etc etc"). Their words, here only: the Presenter view keeps the speaker's (notes-model.ts NOTE_WORDS). */
 export const LEARNER = {
-  name: 'Lecture notes', ask: 'Question', later: 'More questions', laterKick: 'Check yourself', check: 'To close', toc: 'In this chapter',
+  name: 'Lecture notes', ask: 'Question', later: 'More questions', laterKick: 'Review questions', check: 'Chapter review', toc: 'In this chapter',
 } as const;
 /** A note's sentence that tells the speaker what to press ("Step through it with Next.", "Press Next to step through it: ..."): left off the learner's page. */
 const forSpeaker = (t: string): boolean => /\bNext\b/.test(t) || /^Press\b/.test(t);
@@ -574,6 +592,11 @@ ${srcs.length ? `<p class="src">${NW.sources}: ${esc(srcs.join('; '))}</p>` : ''
 </section>`;
 }
 
+/** One line of the running order: its number, its name and a slot for its page, filled once the sheets are laid (notes-end.ts numberOutline finds the page of the block numbered `at`;
+ *  the slot is there from the start, so filling it moves nothing). */
+const outlineItem = (name: string, i: number, at: number | null): string => `<li data-n="${String(i + 1).padStart(2, '0')}"${at == null ? '' : ` data-at="${at}"`}>`
+  + `<span class="rt">${esc(name)}</span><span class="pg"></span></li>`;
+
 /** The notes for a deck as one standalone HTML page: the full notes (the run sheet is gone; Print prints the page);
  *  fps: the numbers at each slide (what the model reads there); app: the app's own address, for its fonts (none without it); charts: each slide's own chart pictures, by slide id
  *  (notes-charts.ts deckCharts); figures: each figure block's picture as SVG, by its first slide id (deck/figures, drawn on this device when Print notes was pressed). */
@@ -587,6 +610,8 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
   // (the notes read the model through the same braces as the slide's words: {hvpg}, {asc}, {pv@clot}; P-20)
   const byId = new Map(d.slides.map((s, i) => [s.id, i]));
   const fpAt = (id: string): Fp | null => { const j = byId.get(id); return j == null ? null : fps[j] ?? null; };
+  // (the summary and the aims carry the readings' braces like a slide's words)
+  const plain = (t: string): string => plainText(t, null, fpAt);
   const fonts = app ? `${app.replace(/[^/]*$/, '')}fonts/` : '';
   const blocks = notesOf(d, sayOf, (t, at) => plainText(t, fps[at] ?? null, fpAt));
   // (a closing question carries braces like a slide's words, {map@low}: they read the numbers of the slide it asks about, found by its words, else the talk's last slide; they printed as braces)
@@ -597,6 +622,8 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
     return plainText(t, fps[at >= 0 ? at : d.slides.length - 1] ?? null, fpAt);
   };
   const later = blocks.filter((b) => laterOf(d, b) && b.asks.length);
+  // (the number of the block each line of the running order starts at: its page is found once the sheets are laid)
+  const startOf = (name: string): number | null => blocks.find((b) => (b.section ?? b.title) === name)?.n ?? null;
   const charts = drawn && onceEach(blocks, drawn);
   // (the figures and the charts numbered in one sequence, in the order they print, as a journal numbers its figures; the drop cap on the first block whose background prints)
   let figN = 0;
@@ -622,10 +649,10 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
 <section class="layout full" id="full">
 <header class="cover${titleSize(d.title)}"><div class="cover-top"><div><p class="eyebrow">${LEARNER.name}</p><h1>${esc(d.title)}</h1>\
 <p class="by">${esc(AUTHOR)}</p><p class="meta">${esc(meta)}</p></div></div>
-${d.summary ? `<p class="sum">${esc(d.summary)}</p>` : ''}
-${outline.length ? `<nav class="rail"><p class="lbl">${LEARNER.toc}</p><ol>${outline.map((k, i) => `<li data-n="${String(i + 1).padStart(2, '0')}">${esc(k)}</li>`).join('')}</ol></nav>` : ''}
+${d.summary ? `<p class="sum">${esc(plain(d.summary))}</p>` : ''}
+${outline.length ? `<nav class="rail"><p class="lbl">${LEARNER.toc}</p><ol>${outline.map((k, i) => outlineItem(k, i, startOf(k))).join('')}</ol></nav>` : ''}
 ${d.objectives.length ? `<div class="plan aims"><section><p class="lbl">${esc(OBJECTIVES_HEAD)}</p><ol>\
-${d.objectives.map((o, i) => `<li data-n="${i + 1}">${esc(o)}</li>`).join('')}</ol></section></div>` : ''}
+${d.objectives.map((o, i) => `<li data-n="${i + 1}">${esc(plain(o))}</li>`).join('')}</ol></section></div>` : ''}
 </header>
 ${blocks.map((b, i) => blockHTML(d, b, fps, fpAt, charts, figures, marks[i])).join('\n')}
 ${later.length ? `<section class="check later"><p class="lbl">${LEARNER.laterKick}</p><h2>${LEARNER.later}</h2><ol>${

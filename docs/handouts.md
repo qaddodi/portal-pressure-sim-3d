@@ -136,3 +136,9 @@ His words: "Like text moves around figure and no harsh transitions like squares 
 - **The screen fit on a phone** reads the page's layout width (`documentElement.clientWidth`), not `innerWidth`: the notes page held the 1280 px figure frame, and the sheets showed at full size, cut off (likely cause, 13 Dec).
 - Tests: `tests/notes-wrap.test.ts` (stand-in document `tests/notes-wrap-dom.ts`). One approved headless Chromium run (13 Dec, two real talks, Letter and the iPhone sheet, stand-in pictures from his Portal circulation
   notes PDF): `/mnt/project-files/notes-wrap-redesign-13dec/`. Not yet seen in Safari.
+
+Opening and end (14 Dec 2026, notes front and end matter thread): the review at the end of a talk is set as a textbook sets its chapter review (`handout.ts` `.check` rules, `src/ui/deck/notes-end.ts`).
+Each question is the sans, semibold; its answer the reading face in the second ink; a later question carries a small "Section N" line; the number is large in the accent, a hairline between questions.
+Every size reads `--e`, which `fitEnd` sets once the sheets are laid to the largest of 1.3, 1.24, 1.18, 1.12, 1.06 the last sheet takes (none: 1), so a short review fills its page in larger type; a review that is longer than a page stays at 1.
+Whitespace left under it is the talk's end, which the owner's no-blank-area rule allows. "In this chapter" shows the page each part starts on (`numberOutline`: the slot is in the markup, the number is written after layout, so nothing moves).
+The summary, the aims, the review questions and a slide's case are read through the readings' braces like any slide's words; `tests/notes-end.test.ts` fails on a brace in any talk's notes.
