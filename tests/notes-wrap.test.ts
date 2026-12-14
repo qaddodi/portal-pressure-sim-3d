@@ -416,8 +416,9 @@ test('a sheet the next plate leaves ends balanced: its last columns level, never
   const sheets = sheetsOf(full);
   assert.ok(sheets.length >= 2, 'the second plate opens the next sheet');
   const last = sheets[0]!.children.filter((c) => c.className === 'cols').at(-1)!;
-  assert.ok(last.vars.height, 'the last columns of the sheet it leaves are set to a height');
-  assert.ok(last.children.every((c) => c.children.length > 0), 'and both hold something');
+  // (set to a height, level, under which the sheet ends; or the next block goes on in them (more than FREE_SHARE of the sheet was free): never a column left empty beside the chart)
+  assert.ok(last.children.every((c) => c.children.length > 0), 'both of the last columns hold something');
+  assert.ok(last.vars.height || all(last).some((e) => e.tagName === 'h2'), 'they are set to a height, or the next block goes on in them');
 });
 
 test('with no room for its plate, a block goes on in the columns there with its figure a whole column wide, never shrunk to a thumbnail, rather than open a new sheet under a blank third (run10, "those still suck")', () => {
@@ -428,14 +429,14 @@ test('with no room for its plate, a block goes on in the columns there with its 
     // (the plate on the first sheet with a smaller figure; where even its least does not fit, the block goes on in the columns there with its figure a whole column wide, never shrunk)
     assert.ok(plated || (fig.closest('.col') && !fig.style.getPropertyValue('width')), `${say} sentences before it: a plate on the first sheet or a column-wide figure, not a second sheet under a blank third`);
   }
-  // (with the sheet nearly full, the sheet ends balanced and the plate opens the next one, as before)
-  const d = new Doc(), full = notes(d, [block(d, { say: 18 }), block(d, { fig: {}, say: 3, picH: 190 })]);
+  // (with the sheet nearly full (under FREE_SHARE of it free), the sheet ends balanced and the plate opens the next one, as before)
+  const d = new Doc(), full = notes(d, [block(d, { say: 23 }), block(d, { fig: {}, say: 3, picH: 190 })]);
   paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false), head: 'Talk' });
   assert.equal(all(full).filter((e) => e.className === 'plate-body').length, 1);
   assert.ok(FREE_SHARE === 0.08);
 });
 
-test('a chart too tall for what is left of a column waits for the head of the next one, and the words after it fill the column; charts keep their order', () => {
+test('a chart too tall for what is left of a column waits for the head of the next one, its own block\'s words going on past it, never the next block\'s heading; charts keep their order', () => {
   const d = new Doc(), b = block(d, { say: 2, picH: 0 }), b2 = block(d, { say: 2, picH: 0 });
   const pic = all(b).find((e) => e.className === 'pic')!, pic2 = all(b2).find((e) => e.className === 'pic')!;
   // (the chart stands apart from the top, as the rest of a plate leaves it in the columns)
@@ -443,7 +444,7 @@ test('a chart too tall for what is left of a column waits for the head of the ne
   pic.append(el(d, 'svg', '', 300), el(d, 'p', 'pic-cap', 20)); pic2.append(el(d, 'svg', '', 60), el(d, 'p', 'pic-cap', 20));
   const top = all(b).find((e) => e.className === 'top')!;
   top.parentElement!.insertBefore(pic, top.nextElementSibling); b2.insertBefore(pic2, all(b2).find((e) => e.className === 'top')!.nextElementSibling);
-  const filler = block(d, { say: 16 });
+  const filler = block(d, { say: 16 }), head2 = all(b2).find((e) => e.tagName === 'h2')!;
   const full = notes(d, [filler, b, b2, block(d, { say: 30 })]);
   paginate(d as unknown as Document, asEl(full), { box: sheetBox('letter', false) });
   const caps = all(full).filter((e) => e.className === 'pic-cap');
@@ -451,11 +452,8 @@ test('a chart too tall for what is left of a column waits for the head of the ne
   assert.ok(at(caps[0]!) < at(caps[1]!), 'the first chart still prints before the second');
   const col = caps[0]!.closest('.col')!;
   assert.equal(col.parentElement!.children.indexOf(col) > 0 || sheetsOf(full).indexOf(col.closest('.sheet')!) > 0, true, 'the tall chart moved on');
-  const first = sheetsOf(full)[0]!;
-  for (const r of regionsOf(first)) for (const c of r.children) {
-    if (c === col) continue;
-    assert.ok(c.clientHeight - c.scrollHeight < 100, `a column it left is filled by the words after it, not left with the chart's height empty: ${Math.round(c.clientHeight - c.scrollHeight)} px free`);
-  }
+  // (only its own block's words go on past it: the next block's heading prints after it, never before, where the chart would read as the next block's (Varices 8, 13 Dec))
+  assert.ok(at(head2) > 0 && at(caps[0]!) < at(head2), 'the chart prints before the next block\'s heading');
 });
 
 test('the white space: over many talks on Letter, A4 and the iPhone sheet, sheets end full; nine in ten leave at most 12% of the page empty, none but the last a quarter (critique 13 Dec, rec 1d)', () => {

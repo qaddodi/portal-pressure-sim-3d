@@ -510,6 +510,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   function flow(unit: Unit, wait: boolean): 'ok' | Unit {
     // (a figure or chart never goes ahead of one that waits for the next column: they print in their order, Fig. 3 before Fig. 4; the words may go on past them)
     if (wait && held.length && floats(unit)) { held.push(unit); return 'ok'; }
+    // (nothing of another block goes ahead of a chart that waits: the chart heads the next column first, so it never prints after the next block's heading (Varices 8, 13 Dec))
+    if (held.length && held[0]!.from !== unit.from && !next()) return unit;
     let u = unit;
     for (;;) {
       const fresh1 = empty();
@@ -554,12 +556,13 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     return Math.min(...hs) >= Math.max(...hs) / 3 || Math.max(...hs) - Math.min(...hs) <= LONE_MM;
   };
   /** The current region's columns balanced: the least height (to half a millimetre) at which what it holds still fits, so its columns end level. False (the region as it was) when it cannot be. */
-  const balance = (): boolean => {
+  const balance = (loose = false): boolean => {
     const us = joined(placed), full = room();
     let lo = 0, hi = full;
     while (hi - lo > 0.5) { const mid = (lo + hi) / 2; if (relay(us, mid)) hi = mid; else lo = mid; }
     // (laid a little taller than the least height: at the very edge a column's fraction of a pixel decides, and a single chart went to the second column beside an empty first, run8 proof)
-    if (relay(us, Math.min(full, hi + BALANCE_SLACK_MM)) && level()) return true;
+    // (`loose`: as short as what it holds allows even when the columns cannot end level, a chart that does not break standing alone in its column)
+    if (relay(us, Math.min(full, hi + BALANCE_SLACK_MM)) && (loose || level())) return true;
     relay(us, null);
     return false;
   };
@@ -569,14 +572,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
    *  at the left for its initial; a block of few words, or one whose view was printed before, is a column plate (half the width), its words and chart down the other column. */
   const tryPlate = (s: Story, t: Try, least = MIN_FIG_SHARE): HTMLElement[] | null => {
     const above = region, aboveUnits = joined(placed);
-    // (a region that cannot end level because what it holds does not break (a chart and its sources line, alone under the plate above) would end the sheet over blank paper: they
-    // wait instead and head the columns under this plate, as a journal floats a figure to the next room; the figures are numbered in the order they print, paginate)
-    let lifted: Unit[] = [];
-    if (!regionEmpty() && !balance()) {
-      if (!aboveUnits.some(floats) || aboveUnits.some((u) => u.breaks || u.story)) return null;
-      lifted = aboveUnits;
-      relay([], null);
-    }
+    // (a region that cannot end level keeps the plate off this sheet: what it holds is never floated past the plate's heading, where it would read as the next block's (Varices 8, 13 Dec))
+    // (one that holds only what does not break (a chart and its sources line) ends as short as they allow, the chart alone in its column, rather than leave the sheet's foot blank)
+    // (only in a version that does not set a block in the columns: in one that does, the next block goes on in the column beside the chart instead, and the sheet's judge picks)
+    if (!regionEmpty() && !balance() && !(!t.spill && placed.every((u) => !u.breaks && !u.story) && balance(true))) return null;
     const wasEmpty = regionEmpty();
     const b = doc.createElement('div');
     b.className = 'band plate-band';
@@ -584,7 +583,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const fail = (): null => {
       drop(b);
       // (laid again as they were, the columns go on from where they had reached: a block set in them next follows in its order)
-      if (!wasEmpty) { drop(region); region = above; relay(aboveUnits, null); } else if (lifted.length) relay(lifted, null); else col = region.firstElementChild as HTMLElement;
+      if (!wasEmpty) { drop(region); region = above; relay(aboveUnits, null); } else col = region.firstElementChild as HTMLElement;
       return null;
     };
     const side: 'l' | 'r' = (plates + laidPlates) % 2 === 1 && s.left && !s.lead ? 'r' : 'l';
@@ -665,7 +664,6 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     shrunk += Math.max(0, 1 - g.figH / Math.max(1, full));
     col = region.firstElementChild as HTMLElement;
     placed = [];
-    if (lifted.length) held = [...lifted, ...held];
     return rest;
   };
   /** How deep a plate's words reach under its top, mm (what is beside the figure, not the floats that trace it); 0 when it cannot be read. */
@@ -686,17 +684,6 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (!laid && s.hero && !fresh()) laid = tryPlate({ ...s, hero: false }, t);
     // (under the cover, page 1's only band, a figure may be smaller still rather than print in a column: page 1 is never the cover alone)
     if (!laid && fresh() && bandsOf(sheet).length) laid = tryPlate(s, t, COVER_FIG_SHARE);
-    // (charts at the foot of the columns that keep this plate off the sheet wait for the columns under it instead, as a journal floats a figure to the next room, rather than
-    // end the sheet over blank paper; the figures are numbered in the order they print, paginate)
-    if (!laid && !regionEmpty()) {
-      const us = joined(placed);
-      let k = us.length;
-      while (k > 0 && floats(us[k - 1]!)) k--;
-      if (k < us.length && relay(us.slice(0, k), null)) {
-        laid = tryPlate(s, t);
-        if (laid) held = [...us.slice(k), ...held]; else relay(us, null);
-      } else if (k < us.length) relay(us, null);
-    }
     if (laid) {
       const rest = restUnits(s, laid);
       // (the objectives under the opening plate when they fit there (tryPlate), else at the head of the columns)
