@@ -165,7 +165,7 @@ const paper = (S: string): string => `
   ${S} .fig, ${S} .pic { width: 100%; max-width: none; margin-top: 2.2mm; } ${S} .pic svg + svg, ${S} .pic svg + .pic-last, ${S} .pic .pic-one + :is(.pic-one, .pic-last) { margin-top: 1.6mm; }
   ${S} .pic { margin-top: ${GAPS.line}; }
   /* (an algorithm across both columns: its natural size, 1 px = 0.2646 mm, so its words print as the app's do, centred in the band) */
-  .full.paged .wide-band .pic { width: min(100%, calc(var(--wide) * 0.2646mm)); margin-left: auto; margin-right: auto; }
+  .full.paged .wide-band .pic { max-width: calc(var(--wide) * 0.2646mm); margin-left: auto; margin-right: auto; }
   /* a chart has no square corner on paper: its box is rounded, as a figure's edge is faded. Drawing that reaches the box's edge is kept inside the rounding by notes-pages.ts trimCharts (CHART_PAD),
      so a corner radius never cuts a bar or a label short (the Baveno stages' fourth bar, Circulation, 14 Dec) */
   ${S} .pic svg { border-radius: 2.6mm; }
