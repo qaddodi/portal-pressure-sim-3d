@@ -1,7 +1,7 @@
 // The proof's one server: a vite dev server of this repo (the app the figures are drawn by, and the modules the notes are laid out with), plus a blank page of the same origin that the
 // notes are written into (`/__proof/blank.html`), as the notes page writes them into itself (figures/notes-page.ts -> handout.ts openHandout).
-// `figureMs`, when given, is the one change from the app as shipped: the walk's time limit for one figure (in-app.ts FIGURE_MS) is set to it in the served module, never in the file,
-// for a machine too busy to draw a figure in the shipped time; the report says so.
+// `figureMs`, when given, is the one change from the app as shipped: the walk's time limit for one figure (in-app.ts FIGURE_MS, and the notes page's watch over its frame, notes-page.ts
+// FIGURE_MS) is set in the served modules, never in the files, for a machine too busy to draw a figure in the shipped time; the report says so.
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
@@ -20,9 +20,13 @@ export async function startServer({ port = 5213, figureMs = 0 } = {}) {
       });
     },
     transform(code, id) {
-      if (!figureMs || !id.split('?')[0].endsWith('/src/ui/deck/figures/in-app.ts')) return null;
-      const out = code.replace(/FIGURE_MS = \d+/, `FIGURE_MS = ${Math.round(figureMs)}`);
-      if (out === code) throw new Error('notes-proof: FIGURE_MS not found in in-app.ts');
+      const file = id.split('?')[0];
+      // (the walk's limit in the app (in-app.ts), and the notes page's own watch over its frame (notes-page.ts), which lets the frame go after that long without a word from it:
+      // a quarter minute longer, so the walk's own limit always speaks first)
+      const at = file.endsWith('/src/ui/deck/figures/in-app.ts') ? figureMs : file.endsWith('/src/ui/deck/figures/notes-page.ts') ? figureMs + 15000 : 0;
+      if (!figureMs || !at) return null;
+      const out = code.replace(/FIGURE_MS = \d+/, `FIGURE_MS = ${Math.round(at)}`);
+      if (out === code) throw new Error(`notes-proof: FIGURE_MS not found in ${file}`);
       return { code: out, map: null };
     },
   };

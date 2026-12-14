@@ -49,18 +49,19 @@ async function notesPass(browser, base, id, mine, say, capMs) {
     let last = '', st = null;
     while (Date.now() - t0 < capMs) {
       await sleep(3000);
+      // (the walk ends with its 'done'; the notes page may also give up on its frame (notes-page.ts: no word from it for its FIGURE_MS) and lay the notes out without the rest)
       try { st = await page.evaluate(() => ({ log: window.__log.slice(-3).join(','), n: Object.keys(window.__shots).length, miss: window.__miss.length, done: window.__log.includes('done'),
-        failed: window.__log.some((l) => l.startsWith('failed')) })); } catch { continue; }
+        failed: window.__log.some((l) => l.startsWith('failed')), gaveUp: !document.querySelector('iframe.nf-frame') && window.__log.includes('hello') })); } catch { continue; }
       const s = `${st.n} drawn, ${st.miss} missed, ${st.log}`;
       if (s !== last) { say(s); last = s; }
-      if (st.done || st.failed) break;
+      if (st.done || st.failed || st.gaveUp) break;
     }
     const blocks = await asksIn(page, id);
     if (!blocks) throw new Error(`no talk ${id}`);
     const got = await page.evaluate(() => window.__shots);
     const shots = {}, misses = [];
     blocks.forEach((b, i) => { if (got[i]) shots[b] = got[i]; else misses.push(b); });
-    if (!st?.done) say(`the walk did not finish (${st?.failed ? 'failed' : 'time limit'}): ${misses.length} not drawn`);
+    if (!st?.done) say(`the walk did not finish (${st?.failed ? 'failed' : st?.gaveUp ? 'the notes page let its frame go' : 'time limit'}): ${misses.length} not drawn`);
     return { blocks, shots, misses };
   } finally { await ctx.close(); }
 }
