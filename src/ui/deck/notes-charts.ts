@@ -7,12 +7,12 @@ import { loadNotesDeck, notesOf, trustNotes } from '../charts/baked/notes.ts';
 import { registerPaper } from '../talk/paper-cards.ts';
 import { HVPG_STEPS, stepsOf } from '../talk/hvpg-plan.ts';
 import { makeElastograms } from '../tests/fibro/print-gl.ts';
+import { whoseMap } from '../tests/fibro/print.tsx';
 import { DopplerPaper, prepareSpectrum, type Tool as DopTool } from '../tests/doppler/print.tsx';
 import { paperPalette } from '../charts/paper-ink.ts';
 import { paletteOf } from '../charts/palette.ts';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Deck, Slide } from '../../decks/schema.ts';
-import { lcFirst } from '../../engine/hales/portal/lc-first.js';
 import { ChartEnv } from '../charts/Chart.tsx';
 import { ToolCard } from '../talk/ToolCardBody.tsx';
 import { loadBakedDeck, trustBaked } from '../charts/baked/store.ts';
@@ -81,12 +81,6 @@ export function instrumentCaption(kind: string, label: string, head = '', who: {
     return `${what} stiffness by transient elastography (kPa), read against the Baveno VIII rule of five.`;
   }
   return '';
-}
-/** Whose a FibroScan map is, in the caption's words: the case the slide is (its title, where that is a statement rather than a question)
- *  and the zone of Baveno VIII's rule of five the reading falls in. */
-function whoseMap(slide: Slide, zone: string): { named: string; zone: string } {
-  const title = slide.title.trim(), low = (w: string) => (/^[A-Z][a-z]/.test(w) ? lcFirst(w) : w);
-  return { named: title && !/\?$/.test(title) ? `, ${low(title)}` : '', zone: zone ? `: the reading falls in the zone "${low(zone)}"` : '' };
 }
 const withCaption = (svg: string, c: string): string => (c ? svg.replace(/^<svg /, `<svg data-caption="${c.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" `) : svg);
 const headOf = (svg: string): string => />([A-Z][A-Za-z-]{2,8})<\/text>/.exec(svg)?.[1] ?? '';
