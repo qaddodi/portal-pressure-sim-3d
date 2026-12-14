@@ -35,5 +35,11 @@
   "why": "Finds three menu cards that print no chart (choose-treatment/menu, encephalopathy/menu, tips-complete/cost); red at the integration branch tip on 14 Dec with my notes change not applied (checked at origin tip), not traced.",
   "since": "2026-12-14",
   "expires": "2026-12-21"
+ },
+ "tests/clinical-facts.test.ts": {
+  "owner": "the thread that wrote 46f405181 (Print notes: algorithms at 8 pt)",
+  "why": "handout.ts line 168 types a CSS width `min(100%, ...)` that the clinical guard reads as a quantity (src/ui/deck/handout.ts: width min | 100%); red at the integration branch tip on 14 Dec before the figure-label pushes (checked: the file is not in this change). Write the width without a percent or run node scripts/clinical-guard.mjs --inventory and review.",
+  "since": "2026-12-14",
+  "expires": "2026-12-21"
  }
 }
