@@ -27,7 +27,7 @@ import { settingHere } from './slider-step.ts';
 import { leaveRest, reachRest } from './lapse-rest.ts';
 import { walkOrder } from './timeline.ts';
 import { figureSvg, figureWords } from './svg.ts';
-import { GRID_W, INK_W, ISLAND_W, ROWS, bakedAlpha, edged, figureAlpha, groundFaults, inkAttr, inkGrid, isPlate, islandSoft, nameRects, stainCut, parseColour, whitenGround, wrapRows,
+import { GRID_W, INK_W, ISLAND_W, ROWS, bakedAlpha, edged, figureAlpha, groundFaults, inkAttr, inkGrid, inkWithBody, isPlate, islandSoft, nameRects, stainCut, parseColour, whitenGround, wrapRows,
   wrapRowsLeft, type Rect } from './wrap.ts';
 import type { WalkHooks } from './run.ts';
 
@@ -86,6 +86,11 @@ function alphaPng(alpha: Float32Array, w: number, h: number): string {
 }
 /** `island`: the outline the words are laid against; `soft`: the island's own shape on the coarse copy it was found on, which the picture is cut with at full size (wrap.ts bakedAlpha). */
 type Wrap = { id: string; mask: string; rows: number[]; left: number[]; plate?: boolean; field?: boolean; island?: Float32Array; soft?: { data: Float32Array; w: number; h: number } };
+
+/** An island's ink grid with its whole body set (wrap.ts inkWithBody); any other figure's grid as it is. */
+function bodied(grid: Uint8Array, px: { w: number; h: number }, wrap: Wrap | null | undefined): Uint8Array {
+  return wrap?.soft ? inkWithBody(grid, px.w, px.h, wrap.soft.data, wrap.soft.w, wrap.soft.h) : grid;
+}
 function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], id: string): Wrap | null {
   const w = GRID_W, h = Math.max(8, Math.round((out.height * w) / out.width));
   const small = Object.assign(document.createElement('canvas'), { width: w, height: h });
@@ -168,7 +173,7 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
     const faults = wrap ? printFaults(out, wrap) : [];
     // (where a name may not stand on paper: the strong ink of the picture as it prints)
     const inkPx = readCopy(out, INK_W), ink = inkPx
-      ? inkAttr(inkGrid(inkPx, undefined, wrap?.plate ? parseColour(ground) ?? undefined : undefined), inkPx.w, inkPx.h)
+      ? inkAttr(bodied(inkGrid(inkPx, undefined, wrap?.plate ? parseColour(ground) ?? undefined : undefined), inkPx, wrap), inkPx.w, inkPx.h)
       : undefined;
     if (faults.length) console.warn(`[notes] ${id}: ${faults.join('; ')}`);
     const blob = await new Promise<Blob | null>((ok) => out.toBlob(ok, 'image/jpeg', quality));

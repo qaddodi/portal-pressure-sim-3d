@@ -293,6 +293,16 @@ test('a crowded figure sets all its names one step smaller until they stand clea
   assert.ok(fit.scale >= 0.78, 'never below 6 pt');
 });
 
+test('a name no ground near it holds goes to clear ground anywhere when the figure has no column for it (a panel of a group)', () => {
+  const pic = { w: 800, h: 800 }, grid = new Uint8Array(100 * 100).fill(1);
+  for (let y = 0; y < 100; y++) for (let x = 60; x < 100; x++) grid[y * 100 + x] = 0;
+  const ink = { w: 100, h: 100, grid }, names = [{ box: { x: 100, y: 400, w: 90, h: 17, f: 13.6 } }];
+  const near = placeNames(names, pic, 100 / pic.w, { ink })[0]!, far = placeNames(names, pic, 100 / pic.w, { ink, anywhere: true })[0]!;
+  assert.ok((near.cost ?? 0) > 0, 'near the name there is only ink');
+  assert.equal(far.cost, 0, 'anywhere finds the clear strip');
+  assert.ok(far.from, 'and the name keeps a leader back to where it stood');
+});
+
 test('a name on a plate stands off the frame\'s edge, not flush against it', () => {
   const pic = { w: 800, h: 800 }, names = [{ box: { x: 3, y: 400, w: 90, h: 17, f: 13.6 } }];
   const flush = placeNames(names, pic, 100 / pic.w, { inset: 0 })[0]!, aired = placeNames(names, pic, 100 / pic.w, { inset: PLATE_AIR * pic.w })[0]!;
