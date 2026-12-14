@@ -359,6 +359,12 @@ export const RULES = {
       return out;
     },
   },
+  /** A GLSL tanh takes a clamped argument (14 Dec): tanh of a large number overflows to NaN on SwiftShader and some drivers (exp(2x) / exp(2x) is inf / inf), so the Blood origin lanes drew every
+   *  mixed vein black in the printed notes. Write `tanh(clamp(x, lo, hi))`; past 10 the answer is 1 to float precision. */
+  'glsl-tanh-unclamped': {
+    applies: (p) => !vendored(p),
+    visit: (n) => n.type === 'TemplateElement' && /(^|[^.\w])tanh\((?!\s*clamp\()/.test(n.value.raw),
+  },
   /** Every shader material is named: the late-program row of ?perf and the audit name a program by `material.name` (three.js WebGLPrograms), so an unnamed one shows only as "program" and cannot be traced to its owner. */
   'unnamed-shader': {
     applies: (p) => !vendored(p),
