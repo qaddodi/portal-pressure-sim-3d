@@ -83,7 +83,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
     "hvpg"
    ],
    "rail": true,
-   "vignette": "A 57-year-old man treated for hepatitis C ten years ago has small esophageal varices on EGD. His platelets are 88K, his liver stiffness is 23.7 kPa, and there is no ascites.",
+   "vignette": "A 57-year-old man treated for hepatitis C ten years ago has small esophageal varices on EGD. His platelets are {plt}, his liver stiffness is {lsm}, and there is no ascites.",
    "caseQ": "Where is the resistance?",
    "kicker": "Case 1",
    "site": "sin",
@@ -128,7 +128,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
     "ppg"
    ],
    "rail": true,
-   "vignette": "A 24-year-old woman who had an umbilical vein catheter as a neonate presents with hematemesis. EGD shows esophageal varices, with splenomegaly, platelets 77K and normal liver tests.",
+   "vignette": "A 24-year-old woman who had an umbilical vein catheter as a neonate presents with hematemesis. EGD shows esophageal varices, with splenomegaly, platelets {plt} and normal liver tests.",
    "caseQ": "Where is the resistance?",
    "kicker": "Case 2",
    "site": "pre",
@@ -168,7 +168,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
     "ppg"
    ],
    "rail": true,
-   "vignette": "A 61-year-old man who had mediastinal radiation for Hodgkin lymphoma 20 years ago has leg edema and ascites. His JVP rises on inspiration. Ascitic fluid: SAAG 1.5 g/dL, total protein 4.1 g/dL.",
+   "vignette": "A 61-year-old man who had mediastinal radiation for Hodgkin lymphoma 20 years ago has leg edema and ascites. His JVP rises on inspiration. Ascitic fluid: SAAG {saag}, total protein {tp}.",
    "caseQ": "Where is the resistance?",
    "kicker": "Case 3",
    "site": "cardiac",
@@ -206,7 +206,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
     "hvpg"
    ],
    "rail": true,
-   "vignette": "A 44-year-old woman has drunk comfrey tea daily for months. Over 3 weeks she has developed tender hepatomegaly, weight gain and ascites, with a SAAG of 1.5 g/dL and a total protein of 3.9 g/dL.",
+   "vignette": "A 44-year-old woman has drunk comfrey tea daily for months. Over 3 weeks she has developed tender hepatomegaly, weight gain and ascites, with a SAAG of {saag} and a total protein of {tp}.",
    "caseQ": "Where is the resistance?",
    "kicker": "Case 4",
    "site": "postsin",
@@ -245,7 +245,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
     "ppg"
    ],
    "rail": true,
-   "vignette": "A 33-year-old man who fished in Lake Victoria as a boy presents with hematemesis. EGD shows large esophageal varices, with splenomegaly, platelets 71K and LSM 6.1 kPa.",
+   "vignette": "A 33-year-old man who fished in Lake Victoria as a boy presents with hematemesis. EGD shows large esophageal varices, with splenomegaly, platelets {plt} and LSM {lsm}.",
    "caseQ": "Where is the resistance?",
    "kicker": "Case 5",
    "site": "presin",
@@ -291,7 +291,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
     "ppg"
    ],
    "rail": true,
-   "vignette": "A 36-year-old man from Nepal has had leg edema for a year and now has ascites. Dilated collateral veins run up his flanks. The ascites has a SAAG of 1.5 g/dL and a total protein of 4.2 g/dL.",
+   "vignette": "A 36-year-old man from Nepal has had leg edema for a year and now has ascites. Dilated collateral veins run up his flanks. The ascites has a SAAG of {saag} and a total protein of {tp}.",
    "caseQ": "Where is the resistance?",
    "kicker": "Case 6",
    "site": "post",

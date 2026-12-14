@@ -86,7 +86,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Year 0: carvedilol now?",
    "cite": "Baveno VIII 3.16",
-   "vignette": "A 56-year-old man with type 2 diabetes and a BMI of 28 has a nodular liver on an ultrasound done for gallstones. He feels well, and his platelets are 155K.",
+   "vignette": "A 56-year-old man with type 2 diabetes and a BMI of 28 has a nodular liver on an ultrasound done for gallstones. He feels well, and his platelets are {plt}.",
    "caseQ": "His HVPG excludes CSPH. Does he need carvedilol?",
    "line": "His HVPG is {hvpg}, not {fact:csph.hvpg|pill}: no beta-blocker yet. He starts weight loss, glycemic control and ultrasound surveillance for hepatocellular carcinoma {fact:surveillance.every-6-months}.",
    "notes": "In compensated cirrhosis without clinically significant portal hypertension, Baveno VIII advises against a beta-blocker to prevent decompensation (3.16). His liver stiffness (LSM) and platelets are in the indeterminate zone, shown as the ring on the plane in the data card, so HVPG measurement decides. HVPG = WHVP − FHVP (wedged minus free hepatic venous pressure). An HVPG {fact:gradient.gt-5-mmhg} is portal hypertension; {fact:hvpg.ge-10-mmhg} is clinically significant (CSPH), where varices and decompensation become possible, and the risk rises with the gradient. HVPG measurement is the reference standard but invasive, so most centers reserve it for trials, uncertain cases and evaluation before liver resection. The weight-loss target is {fact:share.ge-7-to-10-pct}, with control of lipids and alcohol abstinence as well. HCC surveillance, with or without AFP, begins at the diagnosis of cirrhosis and continues indefinitely. In this case the injury is never removed, so every later step over the next ten years can be shown in the same man. Fibrosis advances steadily in the model; nothing else changes until carvedilol.",
@@ -212,7 +212,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "line": "Measured here to follow carvedilol, the HVPG is {hvpg}, up from {hvpg@d0} at diagnosis and past the {fact:csph.hvpg|pill} where CSPH begins. Varices and decompensation are now possible.",
    "notes": "Here the HVPG is measured as well, as in a study, to show the effect of carvedilol on it; in practice the LSM and platelets were enough to start carvedilol. From about 12 mmHg the risk of variceal bleeding climbs, and the risk of ascites and other decompensation rises with each mmHg. Repeat HVPG measurements are not routine; in practice LSM, platelet count and endoscopy track this rise, and grade 1 ascites, seen only on ultrasound, may already be present without constituting decompensation.",
    "ask": [
-    "His HVPG is 13 mmHg and he feels well. Does he need a drug?",
+    "His HVPG is {hvpg} and he feels well. Does he need a drug?",
     "Yes. Baveno VIII recommends carvedilol at CSPH, to prevent decompensation."
    ]
   },

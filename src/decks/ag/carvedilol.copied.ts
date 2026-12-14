@@ -86,7 +86,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "key": [
     "lsm"
    ],
-   "vignette": "A 54-year-old woman with MASH cirrhosis, a BMI of 27 and type 2 diabetes. She feels well. Her platelets are 155K.",
+   "vignette": "A 54-year-old woman with MASH cirrhosis, a BMI of 27 and type 2 diabetes. She feels well. Her platelets are {plt}.",
    "kicker": "First visit",
    "site": "sin",
    "title": "LSM 12 kPa, platelets 155K: does she need carvedilol?",
@@ -141,7 +141,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "line": "Her LSM is now {lsm} ({fact:lsm.rulein|pill}), with platelets of {plt}. On the first-visit path that rules in CSPH without an HVPG, and she starts carvedilol.",
    "notes": "Source: Baveno VIII 1.16. That rule-in applies to non-obese MASLD, as here (BMI <30), so the first-visit algorithm, lit for her new LSM and platelet count, now ends at carvedilol. With obesity the rule does not apply, and a model that includes BMI decides. Over two years the model's HVPG has risen above {fact:hvpg.above-12-mmhg}. LSM and platelet count are inexpensive and repeatable, which is why they are used to follow patients between HVPG measurements.",
    "ask": [
-    "Her LSM was 12 kPa two years ago and is now 29 kPa. What changed?",
+    "Her LSM was {lsm@first} two years ago and is now {lsm}. What changed?",
     "CSPH is now ruled in (LSM {fact:lsm.rulein} in non-obese MASLD), so carvedilol is started."
    ]
   },
@@ -513,7 +513,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "key": [
     "hvpg"
    ],
-   "vignette": "A 49-year-old man with alcohol-associated cirrhosis, ascites and varices, on carvedilol. He stopped drinking two years ago. His ascites has resolved off diuretics, and his albumin is 3.9 g/dL.",
+   "vignette": "A 49-year-old man with alcohol-associated cirrhosis, ascites and varices, on carvedilol. He stopped drinking two years ago. His ascites has resolved off diuretics, and his albumin is {salb}.",
    "kicker": "Stopping",
    "site": "sin",
    "title": "Two years abstinent: has CSPH resolved?",
@@ -556,7 +556,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "line": "A month off carvedilol his HVPG is {hvpg}, not {fact:csph.hvpg|pill}. CSPH has resolved, so carvedilol may be stopped, even where varices remain.",
    "notes": "Source: Baveno VIII 7.16 to 7.19. Stopping requires confirmed resolution of CSPH in a recompensated patient (7.18, a weak recommendation), by the HVPG off carvedilol (7.16). Without HVPG measurement, an LSM {fact:lsm.lt-10-kpa}, or {fact:lsm.lt-15-kpa} with an SSM {fact:ssm.lt-25-kpa}, may rule out CSPH (7.19). Varices and collaterals can persist after CSPH resolves and do not confirm or exclude it (7.17). Where no test shows resolution, carvedilol is continued. HCC surveillance continues (7.14).",
    "ask": [
-    "His HVPG, off carvedilol, is 8 mmHg, but large varices remain. May carvedilol be stopped?",
+    "His HVPG, off carvedilol, is {hvpg}, but large varices remain. May carvedilol be stopped?",
     "Yes. The HVPG confirms that CSPH has resolved, and varices that remain do not argue against stopping (Baveno VIII 7.16 to 7.18)."
    ]
   },
