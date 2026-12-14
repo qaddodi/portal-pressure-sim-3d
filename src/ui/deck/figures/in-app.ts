@@ -19,6 +19,7 @@ import type { Item } from '../../shell/figure-image.ts';
 import { caseOf, type Deck } from '../../../decks/schema.ts';
 import { LOOKS, type LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
+import { tagPanel } from './group.ts';
 import { figureSvg, figureWords } from './svg.ts';
 import { GRID_W, INK_W, ISLAND_W, ROWS, figureAlpha, groundFaults, inkAttr, inkGrid, isPlate, islandAlpha, nameRects, onPaper, paperAlpha, parseColour, whitenGround, wrapRows,
   wrapRowsLeft, type Rect } from './wrap.ts';
@@ -228,7 +229,8 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
       let live = true;
       const svg = await Promise.race([takeOne(a, title, () => live, ratio).catch((): null => null), waitReal(FIGURE_MS).then((): null => null)]);
       live = false;
-      on.took(i, svg);
+      // (a figure of a group with a name of its own, the lobule's views: its label and lens go on it as a panel, group.ts tagPanel; a button's is marked by states.ts)
+      on.took(i, svg && a.label && !a.button ? tagPanel(svg, { label: a.label, lens: a.lens }) : svg);
     }
   } finally {
     figureShot.release();

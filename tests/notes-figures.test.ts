@@ -67,7 +67,8 @@ test('a talk that goes through several camera views on one slide prints each (th
   const lobule = figureAsks((await loadBuiltin('lobule'))!).filter((a) => a.of === 'lobule');
   assert.deepEqual(lobule.map((a) => a.at), [{ k: 'view', n: 0 }, { k: 'view', n: 1 }, { k: 'view', n: 2 }, { k: 'end' }]);
   assert.deepEqual(lobule.map((a) => a.block), ['lobule', 'lobule#2', 'lobule#3', 'lobule#4']);
-  for (const a of figureAsks((await loadBuiltin('circulation'))!)) assert.equal(a.at.k, 'end');
+  assert.deepEqual(lobule.map((a) => a.label), ['Portal tract', 'Sinusoid', 'Central vein', 'Whole lobule'], 'each panel named for the place it shows');
+  for (const a of figureAsks((await loadBuiltin('circulation'))!)) { assert.equal(a.at.k, 'end'); assert.equal(a.label, null, 'a block of one figure has no panel label'); }
 });
 
 test('the paper box: a subject taller than wide is drawn upright, and both boxes take the phone\'s label sizes', () => {

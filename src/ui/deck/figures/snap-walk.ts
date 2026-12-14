@@ -16,6 +16,7 @@ import { leaveTalk } from '../../shell/talk.ts';
 import { caseOf, type Deck } from '../../../decks/schema.ts';
 import type { LookChoice } from '../../../looks/looks.ts';
 import type { FigureAsk } from './blocks.ts';
+import { tagPanel } from './group.ts';
 import type { WalkHooks } from './run.ts';
 import { endOf, itemFor } from './item-of.ts';
 export { endOf, itemFor };
@@ -155,7 +156,8 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
         if (svg && a.button) svg = markButton(svg, a, shown);
       }
       laps?.figures.push(clock.nowReal() - f0);
-      on.took(i, svg);
+      // (a figure of a group with a name of its own, the lobule's views: its label and lens go on it as a panel, group.ts tagPanel; a button's is marked by states.ts)
+      on.took(i, svg && a.label && !a.button ? tagPanel(svg, { label: a.label, lens: a.lens }) : svg);
     }
   } finally {
     setStaticLayout(false); setStaticApply(false); setCaptureStill(false); setCaptureSettle(false); unholdCss(); setModelBank(false);

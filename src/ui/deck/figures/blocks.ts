@@ -6,6 +6,7 @@
 // The moment is the slide as the room last sees it: the last card of a cut slide at its last beat (the walk in the frame steps to the slide's end, capture-jump.ts stepToEnd).
 import type { Deck, Slide, SlideScene } from '../../../decks/schema.ts';
 import { blocksOf } from '../notes-model.ts';
+import { FIG_MAX, figKey } from './group.ts';
 import { copiedOf } from '../../../decks/hp/copied-of.ts';
 import { procPlanOf } from '../procs-plan.ts';
 import { withStates } from './states.ts';
@@ -22,10 +23,8 @@ export const boxFor = (aspect: number): BoxName => (aspect < 1 ? 'tall' : 'wide'
  *  (Another kind of moment, a procedure's start or a slider's setting, is added here with its way of being reached in snap-walk.ts and in-app.ts.) */
 export type Moment = { k: 'end' } | { k: 'view'; n: number };
 
-/** The most figures one block of the notes prints (a part of the talk that dives through four views of the lobule is the longest there is). */
-export const FIG_MAX = 4;
-/** The key a block's k-th figure (from 1, in the order they print) is kept and printed under: the first is the block's own id, the others `<id>#k`. */
-export const figKey = (block: string, k: number): string => (k <= 1 ? block : `${block}#${k}`);
+// (the figures of a block are kept under figKey(of, k), at most FIG_MAX: figures/group.ts, the one contract of every figure thread)
+export { FIG_MAX, figKey };
 
 export interface FigureAsk {
   /** the key the figure is kept under (figKey): the block's first slide id for its first figure, `<id>#2`, `<id>#3`... for the others */
