@@ -79,7 +79,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "In MASLD with obesity, is the HVPG the whole gradient?",
    "cite": "Baveno VIII 2.5",
    "line": "Her HVPG is {hvpg}, yet the PPG is {ppg}. Presinusoidal resistance lies upstream of the sinusoids, so the wedged hepatic venous pressure (WHVP) does not reflect it.",
-   "notes": "Baveno VIII (2.5) says that in MASLD-related compensated advanced chronic liver disease (cACLD) the HVPG may underestimate the true portal pressure gradient. The model represents that as added presinusoidal resistance, in the portal venules and periportal fibrosis. That placement is the model's explanation, not a proven mechanism, and it overstates the effect: in patients the difference is smaller and variable. The BMI and the diabetes are in the case only; the model has neither.",
+   "notes": "Baveno VIII says that in compensated advanced chronic liver disease (cACLD) due to metabolic dysfunction-associated steatotic liver disease (MASLD) the HVPG may underestimate the true portal pressure gradient. One explanation is added presinusoidal resistance, in the portal venules and periportal fibrosis. That mechanism is not proven, the gap drawn here is larger than usually seen, and in patients it is smaller and variable. The BMI and the diabetes describe the patient but do not enter the calculation of the pressures. Sources: Baveno VIII 2.5.",
    "ask": [
     "Her HVPG is {hvpg} and the PPG, measured directly in the portal vein, is {ppg}. Why do they differ?",
     "Part of the resistance is presinusoidal, which the WHVP does not reflect, so the HVPG underestimates the portal pressure gradient."
@@ -135,7 +135,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "Which part of her PPG does the HVPG miss?",
    "cite": "Baveno VIII 2.5",
    "line": "At the same HVPG her PPG is higher. Presinusoidal resistance lies upstream of the sinusoids, so her HVPG of {hvpg} omits part of her PPG of {ppg}.",
-   "notes": "Each line is a liver with more or less fibrosis, the HVPG across and the PPG up. In the lower line there is no presinusoidal fibrosis, so the PPG rises with the HVPG. The upper line is her liver: Baveno VIII (2.5) says that in MASLD-related cACLD the HVPG may underestimate the true portal pressure gradient, and the model represents that as presinusoidal fibrosis in the portal venules and periportal tissue. On the chart the missing share is the vertical gap between the lines. The ring is her. That placement is the model's reading of the statement, not a proven mechanism, and the size of the gap is the model's own, not a published figure.",
+   "notes": "Each line follows one liver across increasing degrees of fibrosis and relates the HVPG to the PPG. The lower line has no presinusoidal fibrosis, so the PPG rises with the HVPG. The upper line is her liver: in MASLD-related cACLD the HVPG may underestimate the true portal pressure gradient, and one explanation is presinusoidal fibrosis in the portal venules and periportal tissue. The vertical gap between the lines is the share of the PPG that the HVPG misses, and the ring marks her. That mechanism is not proven, and no published figure gives the size of the gap. Sources: Baveno VIII 2.5.",
    "ask": [
     "Which component of her PPG does the HVPG omit?",
     "The presinusoidal resistance, in the portal venules and periportal fibrosis. The WHVP reflects the sinusoids and everything downstream of them."
@@ -167,7 +167,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "What does her HVPG still say about risk?",
    "cite": "Baveno VIII 2.5",
    "line": "An HVPG of {hvpg} is {fact:csph.hvpg|pill}, which carries a significantly higher risk of decompensation. A lower HVPG carries a lower risk, but not none.",
-   "notes": "Baveno VIII 2.5 states both risks. Because the HVPG can underestimate the gradient in MASLD, a value just {fact:gradient.lt-10-mmhg} still carries some risk of decompensation: in milder cirrhosis the PPG can remain high. On the plane, a dot above the dashed line is a PPG higher than the HVPG, and a dot to the right of the HVPG 10 line is CSPH whatever the PPG.",
+   "notes": "Baveno VIII states both risks. Because the HVPG can underestimate the gradient in MASLD, a value just {fact:gradient.lt-10-mmhg} still carries some risk of decompensation: in milder cirrhosis the PPG can remain high. A PPG above the HVPG means that some resistance lies outside the sinusoids, and an HVPG of {fact:hvpg.ormore-10-mmhg} or more is CSPH whatever the PPG. Sources: Baveno VIII 2.5.",
    "ask": [
     "In MASLD cirrhosis with obesity the HVPG is 8 mmHg. Does that exclude an elevated portal pressure gradient?",
     "No. The HVPG can underestimate the gradient, and the risk at an HVPG {fact:hvpg.lt-10-mmhg} is lower but still present."
@@ -192,7 +192,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "At a BMI of 30 or more, does the {fact:stiffness.cutoff-25-kpa} rule hold?",
    "cite": "Baveno VIII 1.14, 1.16",
    "line": "Her liver stiffness (LSM) is {lsm} and her platelets {plt}. The {fact:stiffness.cutoff-25-kpa} rule needs a BMI <30; ANTICIPATE-NASH, which includes the BMI, estimates the probability: {fact:nicer.ge-75-pct} means CSPH.",
-   "notes": "The {fact:stiffness.cutoff-25-kpa} rule-in holds for viral, alcohol-associated and non-obese MASLD cirrhosis. The models Baveno VIII names for MASLD with obesity are ANTICIPATE-NASH, built on LSM, platelet count and BMI, and NICER. The model has no BMI, so it shows the LSM and platelets and leaves the probability to the calculator. An LSM of {fact:lsm.range-15-to-25-kpa} is the indeterminate zone, where a model or spleen stiffness measurement (SSM) decides: an SSM {fact:ssm.rulein} rules CSPH in (1.16). Hers is below that cut-off, so the SSM tile does not decide her case.",
+   "notes": "The {fact:stiffness.cutoff-25-kpa} rule-in holds for viral, alcohol-associated and non-obese MASLD cirrhosis. Before an LSM cut-off is applied, check that it was validated in patients like this one: a BMI of 36 places her outside the population in which the rule-in was validated, so her platelet count and imaging findings carry more weight. The validated models Baveno VIII names for MASLD with obesity are ANTICIPATE-NASH, built on LSM, platelet count and BMI, and NICER; the probability is calculated separately, with the BMI. An LSM of {fact:lsm.range-15-to-25-kpa} is the indeterminate zone, where a validated model or spleen stiffness measurement (SSM) decides: an SSM {fact:ssm.rulein} rules CSPH in. Hers is below that cut-off, so her SSM does not decide her case. Sources: Baveno VIII 1.16.",
    "ask": [
     "A man with MASH, a BMI of 36 and an LSM of 27 kPa. Is CSPH ruled in?",
     "Not by the {fact:stiffness.cutoff-25-kpa} rule, which is for a BMI <30. ANTICIPATE-NASH decides: {fact:anticipate.ge-75-pct} means CSPH."
@@ -223,7 +223,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "Without CSPH, what does a falling LSM mean?",
    "cite": "Baveno VIII 1.15, 2.6",
    "line": "An LSM of {lsm} with platelets of {plt} rules CSPH out. Without CSPH, Baveno VIII reads a large, confirmed fall in LSM as possible fibrosis regression.",
-   "notes": "The rule-out thresholds are an LSM {fact:lsm.ruleout} and platelets {fact:lsm.ruleout.platelets} (Baveno VIII 1.15). LSM is measured fasting and confirmed on repeat measurement (1.4).",
+   "notes": "The rule-out thresholds are an LSM {fact:lsm.ruleout} and platelets {fact:lsm.ruleout.platelets} LSM is measured fasting and confirmed on repeat measurement. Sources: Baveno VIII 1.4, 1.15.",
    "ask": [
     "Which patients does the regression statement cover?",
     "Patients with MASLD-related cACLD without CSPH."
@@ -269,7 +269,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "How far can a 12% weight loss lower the LSM?",
    "cite": "Baveno VIII 2.13, 2.6",
    "line": "After 1 year, his LSM has fallen from {lsm@start} to {lsm}, short of the {fact:lsmfall.ge-30-pct} fall that, once confirmed, may mean the fibrosis has regressed by ≥1 stage.",
-   "notes": "In MASLD-related cACLD, a weight loss of {fact:weightloss.ge-10-pct} is associated with a fall in LSM of {fact:lsmfall.ge-30-pct} (Baveno VIII 2.13). That reading holds only without CSPH (2.6), and combining it with an improving second test such as the ELF score improves accuracy (2.7). Baveno VIII prefers to read these changes as a change in the risk of liver-related events, not as a fibrosis stage (2.8, 2.9). In the model fibrosis regresses evenly over the year; in patients the course is less regular. The 12% is the slide's own figure.",
+   "notes": "In MASLD-related cACLD, a weight loss of {fact:weightloss.ge-10-pct} is associated with a fall in LSM of {fact:lsmfall.ge-30-pct}. That reading holds only without CSPH, and combining it with an improving second test such as the ELF score improves accuracy. Baveno VIII prefers to read these changes as a change in the risk of liver-related events, not as a fibrosis stage. Here the fibrosis regresses evenly over the year; in patients the course is less regular. The 12% weight loss is a value chosen for this illustration. Sources: Baveno VIII 2.6 to 2.9, 2.13.",
    "ask": [
     "His LSM falls from 15 to 10 kPa on two measurements, and he has no CSPH. What may that mean?",
     "A confirmed fall of {fact:lsmfall.ge-30-pct} may mean the fibrosis has regressed by ≥1 stage."
@@ -289,8 +289,8 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Liver stiffness and weight",
    "site": "sin",
    "title": "What has changed in the lobule a year on?",
-   "line": "In the model, a year of weight loss thins the septa and his LSM is {lsm}. In patients the change is slower and less even.",
-   "notes": "The same patient, one year on, inside the lobule. A fall in LSM is not the same as regressed fibrosis: it also follows resolving steatosis and inflammation. In patients without CSPH, Baveno VIII reads a confirmed fall of {fact:lsmfall.ge-30-pct} as possible fibrosis regression of ≥1 stage (2.6), and a second test such as the ELF score improves accuracy (2.7). It prefers to read these changes as a change in the risk of liver-related events, not as a fibrosis stage (2.8, 2.9).",
+   "line": "After a year of weight loss the septa are thinner and his LSM is {lsm}. In patients the change is slower and less even.",
+   "notes": "This is the same patient one year on, seen inside the lobule. A fall in LSM is not the same as regressed fibrosis: it also follows resolving steatosis and inflammation. In patients without CSPH, Baveno VIII reads a confirmed fall of {fact:lsmfall.ge-30-pct} as possible fibrosis regression of ≥1 stage, and a second test such as the ELF score improves accuracy. It prefers to read these changes as a change in the risk of liver-related events, not as a fibrosis stage. Sources: Baveno VIII 2.6 to 2.9.",
    "ask": [
     "Does a fall in LSM prove the fibrosis has regressed?",
     "No. LSM also falls as steatosis and inflammation settle, so a confirmed fall of {fact:lsmfall.ge-30-pct} only suggests regression, best read with a second test such as the ELF score."
@@ -322,10 +322,10 @@ const DECK_DATA: CopiedDeck = {
    "title": "How does portal pressure change the risk of bariatric surgery?",
    "cite": "Baveno VIII 2.14, 2.15, 2.16",
    "line": "Bariatric surgery adds only a modest risk without CSPH, needs an expert center with CSPH, and is generally contraindicated in decompensated cirrhosis.",
-   "notes": "Baveno VIII 2.14: in MASLD-related cACLD without CSPH, metabolic and bariatric surgery may also improve histology and liver-related events. That makes MASLD cACLD an obesity-associated condition that justifies considering surgery at a lower BMI threshold. 2.15: complications are more frequent with CSPH, and the expert center works through a multidisciplinary team. 2.16: the exception in decompensated cirrhosis is a highly specialized setting, such as surgery together with a liver transplant, and again the team and the center matter. The three dots are the model's patients on the flow-and-pressure plane as they stand; the plane does not predict surgical risk. The dashed line is a PPG of 12 mmHg, the reference after a TIPS and not a bleeding threshold (varices can bleed below it); CSPH is an HVPG of {fact:hvpg.ormore-10-mmhg} or more, and the patients are named for their HVPG.",
+   "notes": "In MASLD-related cACLD without CSPH, metabolic and bariatric surgery may also improve histology and liver-related events. That makes MASLD cACLD an obesity-associated condition that justifies considering surgery at a lower BMI threshold. Complications are more frequent with CSPH, and the expert center works through a multidisciplinary team. The exception in decompensated cirrhosis is a highly specialized setting, such as surgery together with a liver transplant, and again the team and the center matter. The three dots are three illustrated patients on the flow-and-pressure plane, each shown as it stands; the plane does not predict surgical risk. The dashed line is a PPG of 12 mmHg, the reference after a TIPS and not a bleeding threshold (varices can bleed below it); CSPH is an HVPG of {fact:hvpg.ormore-10-mmhg} or more, and the patients are named for their HVPG. Sources: Baveno VIII 2.14 to 2.16.",
    "ask": [
     "A woman with MASLD cirrhosis and a BMI of 38 has varices and an HVPG of 12 mmHg. Can she have bariatric surgery?",
-    "Only after a multidisciplinary team in an expert center weighs it. Complications are more frequent with CSPH (Baveno VIII 2.15)."
+    "Only after a multidisciplinary team in an expert center weighs it. Complications are more frequent with CSPH. Sources: Baveno VIII 2.15."
    ]
   },
   {
@@ -352,7 +352,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Are the new drugs safe, and do they treat the cirrhosis?",
    "line": "SGLT2 inhibitors and GLP-1-based therapies can be used safely in cACLD for their approved indications. No drug is approved for MASLD cirrhosis itself.",
-   "notes": "Baveno VIII 2.19 adds the condition that there be no contraindication; those indications are type 2 diabetes, and obesity as well for the GLP-1 class. Efficacy data from patients without cirrhosis should not be carried over to established cirrhosis (2.17). Management therefore rests on lifestyle, the metabolic comorbidities, preventing decompensation and referral for trials (2.18). In the US, resmetirom (approved March 2024) and semaglutide (approved August 2025) carry an indication for MASH with moderate to advanced fibrosis, F2 to F3, and both labels are written for non-cirrhotic liver, so neither covers a patient with cirrhosis; a cirrhosis indication awaits outcome trials. That status was checked on 11 December 2026 and changes quickly. The model has no drug for this, so the card holds the rules. (Baveno VIII 2.17, 2.18, 2.19.)",
+   "notes": "Baveno VIII adds the condition that there be no contraindication; the approved indications are type 2 diabetes, and obesity as well for the GLP-1 class. Efficacy data from patients without cirrhosis should not be carried over to established cirrhosis. Management therefore rests on lifestyle, the metabolic comorbidities, preventing decompensation and referral for trials. In the US, resmetirom (approved March 2024) and semaglutide (approved August 2025) carry an indication for MASH with moderate to advanced fibrosis, F2 to F3, and both labels are written for non-cirrhotic liver, so neither covers a patient with cirrhosis; a cirrhosis indication awaits outcome trials. That status was checked on 11 December 2026 and changes quickly. No drug effect is illustrated here, so the rules are given in words. Sources: Baveno VIII 2.17, 2.18, 2.19.",
    "ask": [
     "A patient with MASLD cirrhosis and type 2 diabetes is offered a GLP-1 receptor agonist. Is it safe, and is it a treatment for the cirrhosis?",
     "It is safe for the diabetes. No drug is approved for MASLD cirrhosis itself."
@@ -379,10 +379,10 @@ const DECK_DATA: CopiedDeck = {
    "title": "With alcohol use, is cutting down enough?",
    "cite": "Baveno VIII 2.1, 2.2",
    "line": "In another patient with CSPH, alcohol use adds to the liver injury of MASLD. In alcohol-associated disease Baveno VIII favors complete abstinence over reduction (2.2), and he is advised to stop too.",
-   "notes": "Return to or continuation of alcohol use is a major driver of liver-related events in alcohol-associated cACLD (Baveno VIII 2.1), which is the setting of statement 2.2. For cirrhosis of any cause, the advice to stop is a consensus statement carried over from earlier Baveno meetings, so a man with MASH who drinks heavily is advised to stop. The model has no alcohol, so the numbers show his cirrhosis only.",
+   "notes": "Return to or continuation of alcohol use is a major driver of liver-related events in alcohol-associated cACLD, which is the setting of the abstinence statement. For cirrhosis of any cause, the advice to stop is a consensus statement carried over from earlier Baveno meetings, so a man with MASH who drinks heavily is advised to stop. The pressures shown reflect his cirrhosis only, not the alcohol. Sources: Baveno VIII 2.1, 2.2.",
    "ask": [
     "A man with MASH cirrhosis drinks four beers a night. Is cutting down enough?",
-    "No. Complete abstinence is favored over reduction (Baveno VIII 2.2, in alcohol-associated disease), and he is advised to stop."
+    "No. In alcohol-associated disease complete abstinence is favored over reduction, and he is advised to stop. Sources: Baveno VIII 2.2."
    ]
   },
   {
@@ -428,7 +428,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "In MASLD the gradients, the rules and the advice change",
    "line": "The HVPG can underestimate the PPG, a BMI ≥30 changes the LSM rule, and weight loss lowers the LSM. Abstinence matters more than reduction.",
-   "notes": "In the first patient part of the resistance lies before the sinusoids. The second patient has no CSPH, and his LSM falls from {lsm@start} to {lsm@regress}, about a quarter: short of the {fact:lsmfall.ge-30-pct} fall Baveno VIII reads as possible regression. The BMI, the drugs and the alcohol are not in the model.",
+   "notes": "In the first patient, part of the resistance lies upstream of the sinusoids. The second patient has no CSPH, and his LSM falls from {lsm@start} to {lsm@regress}, about a quarter: short of the {fact:lsmfall.ge-30-pct} fall Baveno VIII reads as possible regression. The BMI, the drugs and the alcohol do not enter the pressures shown.",
    "ask": [
     "Which gradient in MASLD cirrhosis with obesity can be higher than the HVPG?",
     "The PPG, measured in the portal vein."

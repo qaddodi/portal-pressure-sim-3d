@@ -54,7 +54,7 @@ const DECK_DATA: CopiedDeck = {
    "It falls: a capillarized sinusoid lets less protein out, so the fluid has a high SAAG and a total protein {fact:protein.lt-2p5-gdl}."
   ]
  ],
- "summary": "The lobule from portal tract to central vein, and the point in it where each disease adds resistance. Ends with what the wedged pressure reflects at each site.",
+ "summary": "The lobule from portal tract to central vein, the point in it where each disease adds resistance, and what the wedged pressure reflects at each site.",
  "topic": "more",
  "short": "Inside the lobule",
  "head": "Lobule",
@@ -87,7 +87,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "The lobule",
    "title": "Which way does blood run in the lobule?",
    "line": "Blood from portal venules and hepatic arterioles enters at the corners, runs through the sinusoids and drains to the central vein.",
-   "notes": "The classic lobule is a hexagon about a millimeter across. The corners are the portal tracts; the blood runs along hepatocyte plates one cell thick, and the central vein is the terminal hepatic venule. Each disease in this talk adds resistance at one point on that path, and that site determines the pressures, the HVPG and the character of the ascites.",
+   "notes": "Start in a portal tract, at one corner of the classic lobule, a hexagon about a millimeter across. Blood from a portal venule and a hepatic arteriole enters the sinusoids, runs along hepatocyte plates one cell thick, and drains to the central vein, the terminal hepatic venule. Bile travels in the opposite direction, toward the bile ductule in the portal tract. Each disease below adds resistance at one point on this path, and that site determines the pressures, the HVPG and the character of the ascites.",
    "ask": [
     "Which way does blood run in the lobule?",
     "From the portal tracts at the edge, through the sinusoids, to the central vein."
@@ -143,7 +143,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "The lobule",
    "title": "What does a trichrome stain show?",
    "line": "Masson's trichrome colors hepatocyte cytoplasm red and collagen blue, so a biopsy shows where in the lobule the fibrosis lies.",
-   "notes": "Masson's trichrome is the routine stain for fibrosis on a liver biopsy. Nuclei stain blue-black; thin new collagen stains pale and dense old collagen deep blue. In a normal liver the blue is limited to the portal tract stroma and the wall of the central vein. The model draws only collagen added by disease, so the healthy lobule here shows none. Fibrosis is staged on this stain. METAVIR: F0 no fibrosis, F1 portal fibrosis without septa, F2 portal fibrosis with few septa, F3 numerous septa without cirrhosis, F4 cirrhosis. The slides that follow show where each disease lays the collagen down, not a stage.",
+   "notes": "Masson's trichrome is the routine stain for fibrosis on a liver biopsy. Nuclei stain blue-black; thin new collagen stains pale and dense old collagen deep blue. In a normal liver the blue is limited to the portal tract stroma and the wall of the central vein. The healthy lobule is drawn without any collagen, because the stains that follow show only the collagen that disease adds. Fibrosis is staged on this stain. METAVIR: F0 no fibrosis, F1 portal fibrosis without septa, F2 portal fibrosis with few septa, F3 numerous septa without cirrhosis, F4 cirrhosis. The stains that follow show where each disease deposits collagen, not how far it has advanced.",
    "ask": [
     "What does a trichrome stain show that H&E does not?",
     "Collagen, in blue, so the stage and the pattern of fibrosis can be read."
@@ -171,7 +171,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "Schistosomiasis",
    "vignette": "A 28-year-old man raised by the Nile has had variceal bleeding. His liver tests are normal, and he has splenomegaly and no ascites.",
    "line": "Eggs lodge in the portal venules, and granulomas cause portal tract fibrosis upstream of the sinusoids. The portal vein pressure is {pv}, but the HVPG only {hvpg}.",
-   "notes": "Schistosoma mansoni and japonicum eggs reach the liver in the portal blood, and the granulomas heal into pipestem fibrosis. The sinusoidal pressure, and the wedged pressure that reflects it, stay near normal. Liver function is preserved for years. Porto-sinusoidal vascular disorder behaves the same way. Only a direct portal pressure measurement, or an EUS-guided PPG, shows the gradient.",
+   "notes": "Schistosoma mansoni and japonicum eggs reach the liver in the portal blood, and the granulomas heal into pipestem fibrosis. The sinusoidal pressure, and the wedged pressure that reflects it, stay near normal. Liver function is preserved for years. Porto-sinusoidal vascular disorder can behave the same way. Only a direct portal pressure measurement, or an EUS-guided PPG, shows the gradient.",
    "ask": [
     "Why do patients with schistosomiasis bleed from varices but have ascites less often?",
     "The resistance is presinusoidal: the portal pressure is high, but the sinusoidal pressure, which drives ascites formation, is not."
@@ -193,7 +193,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "presin",
    "title": "Schistosomiasis on trichrome",
    "line": "The blue stays around the portal venules, with little in the sinusoids, so the resistance sits upstream of them. The HVPG is {hvpg}.",
-   "notes": "This is Symmers pipestem fibrosis: the lobular architecture is kept, with no nodules. With the sinusoids spared, liver function is preserved. On biopsy the granulomas, sometimes with eggs, sit in the portal tracts. A needle core can miss the large tracts, and ultrasound grades periportal fibrosis better than biopsy does.",
+   "notes": "Portal fibrosis that keeps the lobular architecture and forms no nodules is Symmers pipestem fibrosis. With the sinusoids spared, liver function is preserved. On biopsy the granulomas, sometimes with eggs, sit in the portal tracts. A needle core can miss the large tracts, and ultrasound grades periportal fibrosis better than biopsy does.",
    "ask": [
     "A trichrome shows broad portal fibrosis without nodules. Why is the HVPG normal?",
     "The collagen surrounds the portal venules, upstream of the sinusoids, and the wedged pressure reflects the sinusoids."
@@ -312,7 +312,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "Sinusoidal obstruction syndrome (SOS)",
    "vignette": "Three weeks after busulfan conditioning for a hematopoietic stem cell transplant, a 45-year-old woman has tender hepatomegaly, 4 kg of weight gain and a bilirubin of 3.1 mg/dL.",
    "line": "Sloughed endothelial cells occlude the sinusoids and small central veins, between the wedged and free positions. The HVPG rises to {hvpg} and the portal vein pressure to {pv}.",
-   "notes": "Toxic injury to the sinusoidal endothelium, from myeloablative conditioning, oxaliplatin or pyrrolizidine alkaloids in herbal teas, causes the cells to round up and slough; red cells join them in the occlusion, and the small central veins then become fibrotic. An HVPG {fact:hvpg.ge-10-mmhg} at transjugular biopsy supports the diagnosis (EASL 2016); Baveno VIII gives no cut-off of its own for sinusoidal obstruction. The SAAG is {fact:saag.ge-1p1-gdl}, but the ascitic protein varies: most of 116 patients with pyrrolizidine alkaloid–induced disease had a total protein {fact:protein.lt-2p5-gdl} (Liu, BMC Gastroenterol 2020, PMID 32019495), so the protein does not separate sinusoidal obstruction syndrome from cirrhosis. Defibrotide is the treatment for severe disease.",
+   "notes": "Toxic injury to the sinusoidal endothelium, from myeloablative conditioning, oxaliplatin or pyrrolizidine alkaloids in herbal teas, causes the cells to round up and slough. Red cells join them in the occlusion, and the small central veins then become fibrotic. An HVPG {fact:hvpg.ge-10-mmhg} at transjugular biopsy supports the diagnosis (EASL 2016); Baveno VIII gives no cut-off of its own for sinusoidal obstruction. The SAAG is {fact:saag.ge-1p1-gdl}, but the ascitic protein varies: most of 116 patients with pyrrolizidine alkaloid–induced disease had a total protein {fact:protein.lt-2p5-gdl} (Liu, BMC Gastroenterol 2020), so the protein does not separate sinusoidal obstruction syndrome from cirrhosis. Defibrotide is the treatment for severe disease. Sources: PMID 32019495.",
    "ask": [
     "Why does the HVPG rise in sinusoidal obstruction syndrome, but not in Budd–Chiari syndrome?",
     "The resistance lies upstream of the hepatic veins, between the wedged and free positions; in Budd–Chiari the resistance is downstream of both."
@@ -397,7 +397,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "presin",
    "title": "What does the wedged pressure reflect?",
    "line": "In cirrhosis sinusoidal pressure approximates portal pressure, so the wedged pressure (WHVP) estimates it. In schistosomiasis the portal pressure is high but sinusoidal pressure is not: the WHVP stays normal.",
-   "notes": "Wedging the catheter, or inflating its balloon, stops flow in that hepatic vein. The static column of blood upstream of the tip then equilibrates with the pressure where it next meets flowing blood: the sinusoids. In schistosomiasis, shown here, the HVPG is normal as well. Only a direct portal pressure measurement or the PPG shows presinusoidal resistance. Part of the resistance is presinusoidal in some sinusoidal disease too: Baveno VIII keeps its statement that in MASLD-related cirrhosis signs of portal hypertension can appear below an HVPG of {fact:hvpg.below-10-mmhg}, and the {talk:masld} talk takes it up.",
+   "notes": "Wedging the catheter, or inflating its balloon, stops flow in that hepatic vein. The static column of blood upstream of the tip then equilibrates with the pressure where it next meets flowing blood: the sinusoids. In schistosomiasis the HVPG is normal as well. Only a direct portal pressure measurement or the PPG shows presinusoidal resistance. Part of the resistance is presinusoidal in some sinusoidal disease too: Baveno VIII keeps its statement that in MASLD-related cirrhosis signs of portal hypertension can appear below an HVPG of {fact:hvpg.below-10-mmhg}, and the {talk:masld} talk takes it up.",
    "ask": [
     "Which sites of resistance does the wedged pressure miss?",
     "Prehepatic and presinusoidal resistance, such as portal vein thrombosis and schistosomiasis."
@@ -515,7 +515,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "The wedge reads portal pressure only for sinusoidal or later block",
    "line": "On the dashed line the wedged pressure equals the portal pressure, as in cirrhosis and right heart failure (Rt HF). " +
     "Below it, the resistance is prehepatic or presinusoidal, as in portal vein thrombosis (PVT), and the wedged pressure misses it.",
-   "notes": "Each disease is a point: the portal pressure on the x-axis, the WHVP on the y-axis. Cirrhosis and sinusoidal obstruction syndrome lie on the line, because the resistance is in or downstream of the sinusoids and the WHVP reflects the pressure upstream of it. Right heart failure lies on it as well, with every pressure high and no gradient. Schistosomiasis and portal vein thrombosis fall far below it, with near-normal sinusoids and a normal HVPG. Only a direct portal pressure measurement, or the PPG, shows them. (AASLD 2024 Table 1 and p. 1181; an earlier Baveno statement that Baveno VIII leaves standing: the right atrial pressure measured to rule out a posthepatic component. That result is the model's own, from the site of the resistance.)",
+   "notes": "Each point is one disease, shown as a calculated example rather than a measured patient, with the portal pressure on the x-axis and the WHVP on the y-axis. Cirrhosis and sinusoidal obstruction syndrome lie on the line, because the resistance is in or downstream of the sinusoids and the WHVP reflects the pressure upstream of it. Right heart failure lies on it as well, with every pressure high and no gradient. Schistosomiasis and portal vein thrombosis fall far below it, with near-normal sinusoids and a normal HVPG. Only a direct portal pressure measurement, or the PPG, shows them. The right atrial pressure is measured to rule out a posthepatic component, as an earlier Baveno statement, retained in Baveno VIII, advises. The placement of each disease follows from where its resistance lies. Sources: AASLD 2024 Table 1 and p. 1181.",
    "ask": [
     "A patient has varices, a portal vein pressure of 20 mmHg and a wedged pressure of 8 mmHg. Where is the resistance?",
     "Upstream of the sinusoids: in the portal vein or the portal venules, as in portal vein thrombosis or schistosomiasis."
@@ -565,7 +565,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "Site of resistance in each disease",
    "line": "The wedged pressure reflects the sinusoids, so the HVPG rises only when the resistance is in them or in the central veins.",
-   "notes": "Read from top to bottom, the resistance moves along the lobule from the portal tract to the central vein. The HVPG rises only in cirrhosis and sinusoidal obstruction syndrome. The ascitic total protein follows the sinusoidal wall: low when the wall is capillarized, high when it remains fenestrated, as in congestive hepatopathy. In sinusoidal obstruction syndrome it varies, so it does not locate the resistance there. Presinusoidal disease causes ascites less often, and not through the sinusoids, which stay at normal pressure.",
+   "notes": "The rows follow the lobule: the resistance moves from the portal tract to the central vein. The HVPG rises only in cirrhosis and sinusoidal obstruction syndrome. The ascitic total protein follows the sinusoidal wall: low when the wall is capillarized, high when it remains fenestrated, as in congestive hepatopathy. In sinusoidal obstruction syndrome it varies, so it does not locate the resistance there. Presinusoidal disease causes ascites less often, and not through the sinusoids, which stay at normal pressure.",
    "ask": [
     "Three weeks after a stem cell transplant: weight gain, tender hepatomegaly, ascites with a high serum–ascites albumin gradient (SAAG) and an elevated HVPG. Where does the resistance lie?",
     "At the central veins: sinusoidal obstruction syndrome. The history and the timing make the diagnosis; the ascitic protein does not, because it varies. " +
@@ -597,8 +597,8 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Optional",
    "title": "The lobule can be drawn three ways",
-   "line": "Each is a fair cut of the same tissue. They differ in what sits in the middle, and that is why zones 1 to 3 belong to one of them.",
-   "notes": "Classic lobule (Kiernan, 1833): drawn around the central vein, with a portal tract at each corner; this talk follows the blood with it. " +
+   "line": "Each drawing is a fair cut of the same tissue. They differ in what sits in the middle, and zones 1 to 3 belong only to the acinus.",
+   "notes": "Classic lobule (Kiernan, 1833): drawn around the central vein, with a portal tract at each corner, it is the unit used above to follow the blood. " +
     "Portal lobule (Mall, 1906): centered on one portal tract, which makes it the unit of bile secretion. " +
     "Acinus (Rappaport, 1954): built on the terminal portal branches along the edge two lobules share, " +
     "with zone 1 nearest the inflow and zone 3 nearest the outflow. " +
@@ -659,7 +659,7 @@ const DECK_DATA: CopiedDeck = {
    "caveat": "The lobule in focus keeps six sides, one of the shapes the study found.",
    "notes": "Lau and colleagues (Sci Rep 2021) traced classic lobules in normal pig and human liver and drew the Voronoi diagram of the central veins. " +
      "In 1,035 human lobules from five sections, heptagons were the most common shape (34 %), then hexagons (32 %); the mean lobule area was 0.89 mm². " +
-     "Across five ways of drawing the zones from the Voronoi cells, 85 to 90 % of the landmarks fell in the right zone " +
+     "Zones drawn from the Voronoi cells in five different ways placed 85 to 90 % of the landmarks in the correct zone " +
      "(portal tracts in zone 1, glutamine synthetase-positive hepatocytes in zone 3). " +
      "Pig lobules were most often pentagons (40 %). The study is two-dimensional and the human sections came from one center. " +
      "Under Voronoi the figure lets the cells round the lobule in focus vary, and gives that one a cell of its own so that it meets its neighbors with no gap.",

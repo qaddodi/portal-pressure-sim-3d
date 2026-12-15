@@ -69,12 +69,17 @@ const TIPPING_DATA: CopiedDeck = {
     "hvpg"
    ],
    "vignette": "A 56-year-old man has cirrhosis from hepatitis C, cured two years ago, and chronic hepatitis B. He has had no ascites, variceal bleeding or HE. His platelets are {plt} and he has small esophageal varices.",
-   "caveat": "He takes carvedilol, and his hepatitis B is treated, as it should be. The model has no virus, so each second hit is shown as the injury itself.",
+   "caveat": "He takes carvedilol, and his hepatitis B is treated. The model has no virus, so each second hit is shown as the injury itself.",
    "kicker": "Starting point",
    "site": "sin",
    "title": "What can tip him over?",
    "line": "His HVPG is {hvpg} on carvedilol. He has no ascites today, but a second hit can precipitate ascites, variceal bleeding or overt hepatic encephalopathy. Before carvedilol it was higher.",
-   "notes": "CSPH means the portal pressure is high enough for varices and decompensation to develop. Compensated cirrhosis with CSPH can stay stable for years. Carvedilol for CSPH is Baveno VIII 3.15, and he takes it; his hepatitis B is treated too. Press Before carvedilol for the reading that made the diagnosis. The next slides cover what Baveno VIII names: a second liver injury, an infection and surgery, then the antibiotic question; each is shown on carvedilol, with a button for the same course without it.",
+   "notes": "CSPH means the portal pressure is high enough for varices and decompensation to develop. Compensated cirrhosis with CSPH can stay stable for years. "
+    + "Decompensation is established by the first overt complication: ascites, variceal bleeding or overt hepatic encephalopathy. "
+    + "When a patient presents with one of these, first identify that complication, and then ask what precipitated it, including an infection or a superimposed liver injury. "
+    + "Carvedilol for CSPH is covered by Baveno VIII, and he takes it; his hepatitis B is treated too. Press Before carvedilol for the reading that made the diagnosis. "
+    + "The next slides cover what Baveno VIII names: a second liver injury, an infection and surgery, then the antibiotic question; each is shown on carvedilol, with a button for the same course without it. "
+    + "Sources: Baveno VIII 3.15.",
    "ask": [
     "What does an HVPG of 11 mmHg tell you about a man with no ascites?",
     "He has CSPH, so he is at risk of decompensation, but he is still compensated today."
@@ -151,7 +156,11 @@ const TIPPING_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A second liver injury",
    "line": "A hepatitis B flare raises resistance in his fibrotic sinusoids. Two weeks on carvedilol: HVPG {hvpg}, ascites {asc}. Press No carvedilol for the same two weeks without it.",
-   "notes": "Baveno VIII 3.7: a superimposed acute liver injury (alcohol-associated hepatitis, acute viral hepatitis, an HBV flare, autoimmune hepatitis or drug-induced liver injury) can precipitate decompensation or acute-on-chronic liver failure in compensated cirrhosis. In the model the injury is more fibrosis and a falling serum albumin over two weeks. The same portal inflow meets the higher resistance at a higher pressure, and with a lower oncotic pressure, fluid leaves the sinusoids. On carvedilol the HVPG still rises but little ascites forms in two weeks; without it the ascites is larger. The model does not tell the causes apart, and its two weeks are one course: a real flare can still decompensate a patient who takes carvedilol.",
+   "notes": "Baveno VIII says a superimposed acute liver injury (alcohol-associated hepatitis, acute viral hepatitis, an HBV flare, autoimmune hepatitis or drug-induced liver injury) can precipitate decompensation or acute-on-chronic liver failure in compensated cirrhosis. "
+    + "In the model the injury is more fibrosis and a falling serum albumin over two weeks. "
+    + "The same portal inflow meets the higher resistance at a higher pressure, and with a lower oncotic pressure, fluid leaves the sinusoids. "
+    + "Comparing the two courses of the same patient, the HVPG still rises on carvedilol but less ascites forms in two weeks than without it. "
+    + "The model does not tell the causes apart, and its two weeks are one course: a real flare can still decompensate a patient who takes carvedilol. Sources: Baveno VIII 3.7.",
    "ask": [
     "Name two second liver injuries that can precipitate decompensation in compensated cirrhosis.",
     "Two of these: alcohol-associated hepatitis, acute viral hepatitis or an HBV flare, autoimmune hepatitis, drug-induced liver injury (Baveno VIII 3.7)."
@@ -207,7 +216,11 @@ const TIPPING_DATA: CopiedDeck = {
    "title": "The same man, now with an infection",
    "cite": "Baveno VIII 3.10",
    "line": "In the same man, before the flare, a bacterial infection causes vasodilation. On carvedilol his heart rate rises only to {hr}, his blood pressure falls to {map} and the HVPG is {hvpg}.",
-   "notes": "Baveno VIII 3.10: a bacterial infection in compensated cirrhosis with CSPH can precipitate decompensation or ACLF, and so worsen the natural history; without CSPH its effect on the course is unclear (3.11, LoE 5). Infection dilates the splanchnic and systemic arteries. Splanchnic inflow into the portal vein increases, and the faster heart rate maintains the blood pressure. The model has no infection and no inflammation: it shows only the vasodilation, as a lower arterial tone, and the model's reflexes keep the MAP {fact:map.gt-65-mmhg}. Carvedilol blunts the rise in heart rate that would maintain the pressure, so in the model the pressure falls further than without it. A real infection can take the MAP lower and cause AKI, which the model does not show.",
+   "notes": "Baveno VIII says a bacterial infection in compensated cirrhosis with CSPH can precipitate decompensation or ACLF, and so worsen the natural history; without CSPH its effect on the course is unclear (LoE 5). "
+    + "Infection dilates the splanchnic and systemic arteries. Splanchnic inflow into the portal vein increases, and the faster heart rate maintains the blood pressure. "
+    + "The model has no infection and no inflammation: it shows only the vasodilation, as a lower arterial tone, and the model's reflexes keep the MAP {fact:map.gt-65-mmhg}. "
+    + "Carvedilol blunts the rise in heart rate that would maintain the pressure, so in the model the pressure falls further than without it. "
+    + "A real infection can take the MAP lower and cause AKI, which the model does not show. Sources: Baveno VIII 3.10, 3.11.",
    "ask": [
     "What does a bacterial infection do to the circulation of a man with CSPH?",
     "It causes arterial vasodilation, so the heart rate rises, the MAP falls, and the portal inflow and the HVPG rise."
@@ -279,7 +292,12 @@ const TIPPING_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Before abdominal surgery: how high is too high?",
    "line": "Surgery, especially major surgery, can precipitate decompensation. After abdominal surgery, short-term mortality is higher once the HVPG is {>=16 mmHg}.",
-   "notes": "Baveno VIII 3.13 names both ACLF and decompensation, in compensated cirrhosis with CSPH, and says the risk rises with the severity of portal hypertension. The HVPG threshold is an earlier Baveno statement that Baveno VIII leaves standing, in candidates for non-hepatic abdominal surgery. Baveno VIII 3.20, part b: a preoperative TIPS may be considered before major surgery to reduce the risk of postoperative decompensation (low-quality evidence, weak recommendation). The slider increases the fibrosis, so the HVPG rises toward 16 mmHg, on carvedilol as shown. Periodontal disease is also associated with a higher risk of decompensation, and regular dental and periodontal care may lower it (Baveno VIII 3.12 and 3.23, weak); the model has no oral cavity.",
+   "notes": "Baveno VIII names both ACLF and decompensation, in compensated cirrhosis with CSPH, and says the risk rises with the severity of portal hypertension. "
+    + "The HVPG threshold is an earlier Baveno statement that Baveno VIII leaves standing, in candidates for non-hepatic abdominal surgery. "
+    + "Baveno VIII says a preoperative TIPS may be considered before major surgery to reduce the risk of postoperative decompensation (low-quality evidence, weak recommendation). "
+    + "The slider increases the fibrosis, so the HVPG rises toward 16 mmHg, on carvedilol as shown. "
+    + "Periodontal disease is also associated with a higher risk of decompensation, and regular dental and periodontal care may lower it (weak recommendations); the model has no oral cavity. "
+    + "Sources: Baveno VIII 3.12, 3.13, 3.20 (part b), 3.23.",
    "ask": [
     "At what HVPG does short-term mortality after abdominal surgery rise, and what can be considered before major surgery?",
     "An HVPG {fact:hvpg.ge-16-mmhg} (an earlier Baveno threshold; Baveno VIII 3.13: the risk rises with portal hypertension). A preoperative TIPS may be considered, on weak evidence (3.20)."
@@ -334,7 +352,10 @@ const TIPPING_DATA: CopiedDeck = {
    "site": "sin",
    "title": "After his first ascites: should he start an antibiotic?",
    "line": "Five months of progression on carvedilol, from the same start, bring {asc} of ascites and protein {tp}. The next slide gives the Baveno VIII advice and the question his protein raises.",
-   "notes": "Baveno VIII 4.12: after the first decompensating event, long-term primary antibiotic prophylaxis is not recommended to prevent further decompensation (LoE 2, strong recommendation, new). It does not stop the usual treatment of an infection when one occurs. In the model fibrosis progresses and the serum albumin falls over five months. The question his ascitic protein raises, primary SBP prophylaxis, is separate from 4.12, covered by AASLD 2021 and taken up on the next slide.",
+   "notes": "Baveno VIII does not recommend long-term primary antibiotic prophylaxis after the first decompensating event to prevent further decompensation (LoE 2, strong recommendation, new). "
+    + "It does not stop the usual treatment of an infection when one occurs. In the model fibrosis progresses and the serum albumin falls over five months. "
+    + "The question his ascitic protein raises, primary SBP prophylaxis, is separate from the Baveno VIII statement, covered by AASLD 2021 and taken up on the next slide. "
+    + "Sources: Baveno VIII 4.12.",
    "ask": [
     "A man has had his first episode of ascites. Should he start a long-term antibiotic to prevent further decompensation?",
     "No. Long-term primary antibiotic prophylaxis is not recommended after the first decompensating event (Baveno VIII 4.12, strong)."
@@ -375,7 +396,12 @@ const TIPPING_DATA: CopiedDeck = {
    "site": "sin",
    "title": "No long-term antibiotic to prevent further decompensation",
    "line": "Baveno VIII advises against long-term antibiotics to prevent further decompensation. His ascitic protein is {tp}, {fact:protein.lt-1p5-gdl|pill}, so primary SBP prophylaxis may be considered in selected patients with poor liver or kidney function.",
-   "notes": "Baveno VIII 4.12 applies after the first decompensating event (LoE 2, strong recommendation). The same man as the slide before, five months on. The statement covers only that preventive use: it does not stop the treatment of an infection, and it leaves other indications for prophylaxis, such as secondary prophylaxis after an episode of SBP, as they are. The selection is from AASLD 2021 (SBP prophylaxis): no prior SBP or gastrointestinal bleed, low-protein ascites, and advanced liver failure (Child–Pugh score ≥9 with bilirubin {fact:bilirubin.ge-3-mgdl}) or impaired renal function (creatinine {fact:creatinine.ge-1p2-mgdl}, BUN ≥25 mg/dL or sodium ≤130 mEq/L); in the trial behind this, norfloxacin cut first SBP at one year from 60% to 7%. That is a different question from 4.12: whether this ascites puts him at high risk of a first SBP. Norfloxacin is not sold in the US, where ciprofloxacin is the reasonable alternative (AASLD 2021). The model has no bilirubin or kidney function, so it cannot say whether he meets the second part.",
+   "notes": "The Baveno VIII statement applies after the first decompensating event (LoE 2, strong recommendation). The same man as the slide before, five months on. "
+    + "The statement covers only that preventive use: it does not stop the treatment of an infection, and it leaves other indications for prophylaxis, such as secondary prophylaxis after an episode of SBP, as they are. "
+    + "The selection is from AASLD 2021 (SBP prophylaxis): no prior SBP or gastrointestinal bleed, low-protein ascites, and advanced liver failure (Child–Pugh score ≥9 with bilirubin {fact:bilirubin.ge-3-mgdl}) or impaired renal function (creatinine {fact:creatinine.ge-1p2-mgdl}, BUN ≥25 mg/dL or sodium ≤130 mEq/L); in the trial behind this, norfloxacin cut first SBP at one year from 60% to 7%. "
+    + "That is a different question from the Baveno VIII statement: whether this ascites puts him at high risk of a first SBP. "
+    + "Norfloxacin is not sold in the US, where ciprofloxacin is the reasonable alternative (AASLD 2021). Sources: Baveno VIII 4.12. "
+    + "The model has no bilirubin or kidney function, so it cannot say whether he meets the second part.",
    "ask": [
     "Does a man with his first ascites start a long-term antibiotic to prevent the next decompensation?",
     "No. It is not recommended (Baveno VIII 4.12, strong). An infection is still treated when it occurs."
@@ -418,7 +444,12 @@ const TIPPING_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "What precipitates decompensation",
    "line": "A second liver injury, an infection or surgery can precipitate decompensation, even on carvedilol. Dental care may help. No long-term antibiotic is started to prevent the next one.",
-   "notes": "Each row is its own course from the same start on carvedilol, not one course in sequence. Decompensation in compensated cirrhosis with CSPH often follows a second hit. The statements are 3.7 (liver injury), 3.10 (infection) and 3.13 (surgery, especially major surgery). The risk of surgery rises with the HVPG, and an HVPG {fact:hvpg.ge-16-mmhg} carries a higher short-term mortality (an earlier Baveno statement that Baveno VIII leaves standing). The paper behind the number: in 140 patients with cirrhosis Reverter found that an HVPG above that value was independently associated with death after elective extrahepatic surgery, and a still higher one marked a very high risk (J Hepatol 2019, PMID 31330170). The dental statements are 3.12 and 3.23. The antibiotic statement, 4.12, applies after the first decompensating event; other indications for prophylaxis are unchanged.",
+   "notes": "Each row is its own course from the same start on carvedilol, not one course in sequence. Decompensation in compensated cirrhosis with CSPH often follows a second hit. "
+    + "Baveno VIII names these precipitants in separate statements: liver injury, infection and surgery, especially major surgery. "
+    + "The risk of surgery rises with the HVPG, and an HVPG {fact:hvpg.ge-16-mmhg} carries a higher short-term mortality (an earlier Baveno statement that Baveno VIII leaves standing). "
+    + "The paper behind the number: in 140 patients with cirrhosis Reverter found that an HVPG above that value was independently associated with death after elective extrahepatic surgery, and a still higher one marked a very high risk (Reverter, J Hepatol 2019). "
+    + "Two further statements address dental care. The antibiotic statement applies after the first decompensating event; other indications for prophylaxis are unchanged. "
+    + "Sources: Baveno VIII 3.7, 3.10, 3.12, 3.13, 3.23, 4.12; Reverter, J Hepatol 2019, PMID 31330170.",
    "ask": [
     "Name three events that can precipitate decompensation in a compensated patient with CSPH.",
     "A second liver injury, a bacterial infection and surgery, especially major surgery."

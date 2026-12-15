@@ -140,7 +140,11 @@ const TREATMENT_DATA: CopiedDeck = {
    "title": "A patient with decompensated cirrhosis",
    "vignette": "A 58-year-old woman with MASH cirrhosis has ascites controlled on spironolactone and furosemide. A surveillance EGD shows large esophageal varices. She has never bled.",
    "line": "In this case the HVPG is {hvpg}, with large varices and ascites. Treatment lowers portal inflow or intrahepatic resistance, or bypasses the liver.",
-   "notes": "Portal pressure = flow × resistance. Nonselective beta-blockers (NSBBs) and the vasoactive drugs used in variceal bleeding reduce portal inflow; carvedilol also lowers intrahepatic resistance; TIPS bypasses it. Endoscopic variceal ligation (EVL) treats the varix, not the pressure. Treating the cause (alcohol abstinence, antiviral therapy) lowers the resistance over months to years. On an NSBB, {fact:nsbb.response} counts as a response before any bleed (an earlier Baveno statement that Baveno VIII keeps). After a bleed the fall has to reach {fact:nsbb.response.secondary} (Feu 1995).",
+   "notes": "Portal pressure = flow × resistance. The hepatic venous pressure gradient (HVPG), the wedged minus the free hepatic venous pressure, reflects the "
+     + "sinusoidal part of that pressure. Nonselective beta-blockers (NSBBs) and the vasoactive drugs used in variceal bleeding reduce portal inflow; "
+     + "carvedilol also lowers intrahepatic resistance; TIPS bypasses it. Endoscopic variceal ligation (EVL) treats the varix, not the pressure. Treating the "
+     + "cause (alcohol abstinence, antiviral therapy) lowers the resistance over months to years. On an NSBB, {fact:nsbb.response} "
+     + "counts as a response before any bleed, a criterion Baveno VIII carries forward from earlier consensus. After a bleed the fall has to reach {fact:nsbb.response.secondary} (Feu 1995).",
    "ask": [
     "Name a treatment that reduces portal inflow and one that lowers intrahepatic resistance.",
     "Inflow: propranolol, octreotide, terlipressin. Resistance: carvedilol, treating the cause; TIPS bypasses it."
@@ -191,7 +195,11 @@ const TREATMENT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Propranolol at a starting dose",
    "line": "At a starting dose, β1 blockade lowers cardiac output and β2 blockade leaves splanchnic α-adrenergic vasoconstriction unopposed. Portal inflow falls to {pvFlow}, the HVPG from {hvpg@target} to {hvpg}. For this patient a response is {fact:nsbb.response}.",
-   "notes": "Propranolol (or nadolol) is titrated to a resting heart rate of 55 to 60 bpm, keeping systolic blood pressure {fact:pressure.gt-90-mmhg}. It prevents a first variceal bleed from large varices and, with EVL, rebleeding. About a third to a half of patients achieve a protective HVPG fall. In refractory ascites with hypotension or hepatorenal syndrome with acute kidney injury (HRS-AKI), the dose is reduced or stopped. The model shows a starting dose: the heart rate falls to about 73 bpm. Colored by flow, the mesenteric and portal veins thin. The tile shows the percent fall from the untreated patient; this patient has never bled, so the rule is the one before a bleed.",
+   "notes": "Propranolol (or nadolol) is titrated to a resting heart rate of 55 to 60 bpm, keeping systolic blood pressure {fact:pressure.gt-90-mmhg}. It prevents a first variceal "
+     + "bleed from large varices and, with EVL, rebleeding. About a third to a half of patients achieve a protective HVPG fall. In refractory ascites with "
+     + "hypotension or hepatorenal syndrome with acute kidney injury (HRS-AKI), the dose is reduced or stopped. This is a starting dose: the heart rate falls "
+     + "to about 73 bpm, and the lower portal flow narrows the mesenteric and portal veins. The percent fall is measured from the untreated patient; because "
+     + "she has never bled, the response rule is the one that applies before a bleed.",
    "ask": [
     "How is propranolol titrated?",
     "To a resting heart rate of 55 to 60 bpm, keeping systolic blood pressure {fact:pressure.gt-90-mmhg}."
@@ -240,7 +248,14 @@ const TREATMENT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Carvedilol on the same patient",
    "line": "Carvedilol’s α1 blockade is thought to lower sinusoidal tone: the HVPG falls further, from {hvpg@target} to {hvpg}, and the blood pressure to {map}. Reduce or stop it if systolic BP stays {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}, or with HRS-AKI. A response is {fact:nsbb.response}.",
-   "notes": "Carvedilol {fact:carvedilol.dose-6p25-to-12p5-mgday}. Its α1 blockade relaxes activated, contractile hepatic stellate cells and lowers intrahepatic resistance, so it lowers the HVPG more than propranolol and achieves a protective fall in about half of propranolol nonresponders. Baveno VIII recommends a nonselective beta-blocker, preferably carvedilol, in compensated cirrhosis with clinically significant portal hypertension, to prevent decompensation. In PREDESCI, 201 patients with compensated cirrhosis and CSPH took a beta-blocker (propranolol, or carvedilol by their response to propranolol) or placebo; decompensation or death occurred in 16% versus 27% (hazard ratio 0.51), mostly because fewer patients developed ascites. Monitor blood pressure, especially with ascites. Portal inflow falls as well, as with propranolol, so carvedilol acts on both inflow and intrahepatic resistance. PREDESCI is Villanueva, Lancet 2019.",
+   "notes": "Carvedilol {fact:carvedilol.dose-6p25-to-12p5-mgday}. Its α1 blockade relaxes activated, contractile hepatic stellate cells and lowers intrahepatic resistance, so it lowers "
+     + "the HVPG more than propranolol and achieves a protective fall in about half of propranolol nonresponders. Baveno VIII recommends a nonselective "
+     + "beta-blocker, preferably carvedilol, in compensated cirrhosis with clinically significant portal hypertension, to prevent decompensation. In PREDESCI "
+     + "(Villanueva, Lancet 2019), 201 patients with compensated cirrhosis and clinically significant portal hypertension (CSPH) took a beta-blocker "
+     + "(propranolol, or carvedilol according to their HVPG response to propranolol) or placebo; decompensation or death occurred in 16% versus 27% (hazard ratio 0.51), "
+     + "mostly because fewer patients developed ascites. Monitor blood pressure, especially with ascites. Portal inflow falls as well, as with propranolol, so "
+     + "carvedilol acts on both inflow and intrahepatic resistance. When comparing the two drugs in this patient, look at the change in arterial pressure and "
+     + "at the change in HVPG, because α1 blockade also lowers blood pressure.",
    "ask": [
     "Why does carvedilol lower HVPG more than propranolol?",
     "Its α1 blockade also lowers intrahepatic vascular resistance."
@@ -290,7 +305,10 @@ const TREATMENT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Carvedilol and propranolol in the sinusoid",
    "line": "Carvedilol’s α1 blockade may also relax sinusoidal stellate cells, so the HVPG falls from {hvpg@target} to {hvpg}. A response is {fact:nsbb.response}.",
-   "notes": "Switch between the two drugs: in trials carvedilol lowers the HVPG by about 2 mmHg more than propranolol. In the model the difference between the two widens as the sinusoidal resistance grows, from under {fact:pressure.under-1-mmhg} in mild cirrhosis to about 2 mmHg in advanced disease. Baveno VIII prefers carvedilol in compensated cirrhosis with clinically significant portal hypertension, to prevent decompensation, and it remains a choice with ascites and varices. Whenever systolic BP stays {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}, or HRS-AKI develops, reduce the dose or stop the drug, and restart it once these resolve (Baveno VIII 3.15, 4.6).",
+   "notes": "In trials carvedilol lowers the HVPG by about 2 mmHg more than propranolol. In this patient the difference between the two widens as the sinusoidal "
+     + "resistance grows, from under {fact:pressure.under-1-mmhg} in mild cirrhosis to about 2 mmHg in advanced disease. Baveno VIII prefers carvedilol in compensated cirrhosis "
+     + "with clinically significant portal hypertension, to prevent decompensation, and it remains a choice with ascites and varices. Whenever systolic BP stays {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}, "
+     + "or HRS-AKI develops, reduce the dose or stop the drug, and restart it once these resolve. Sources: Baveno VIII 3.15, 4.6.",
    "ask": [
     "Why does carvedilol lower the HVPG more than propranolol in cirrhosis?",
     "Unlike propranolol, it lowers sinusoidal resistance, which is most of the resistance in cirrhosis."
@@ -325,7 +343,10 @@ const TREATMENT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Octreotide in an acute bleed",
    "line": "In acute variceal bleeding, octreotide, a somatostatin analog, blocks vasodilator peptides, so splanchnic inflow falls to {pvFlow}. Its effect on portal pressure is modest, partly transient.",
-   "notes": "Suspected variceal bleeding: octreotide at once (a {fact:octreotide.dose-50-ug} bolus, then 25 to 50 µg/h), continued for {fact:bleed.vasoactive.days}. The full management sequence is in the {talk:variceal-bleed} talk. Terlipressin and somatostatin are alternatives. Octreotide lowers the portal pressure less than terlipressin, so the model gives it a smaller fall (splanchnic resistance × 1.35 against × 1.9), in line with HVPG studies of somatostatin analogs (Escorsell 2001, Baik 2005). Colored by flow, the portal vein thins.",
+   "notes": "In suspected variceal bleeding, octreotide is started at once (a {fact:octreotide.dose-50-ug} bolus, then 25 to 50 µg/h), continued for {fact:bleed.vasoactive.days}. The full management "
+     + "sequence is in the {talk:variceal-bleed} talk. Terlipressin and somatostatin are alternatives. Octreotide lowers the portal pressure less than "
+     + "terlipressin, so the model gives it a smaller fall (splanchnic resistance × 1.35 against × 1.9), in line with HVPG studies of somatostatin analogs (Escorsell 2001, Baik 2005). "
+     + "The lower flow narrows the portal vein.",
    "ask": [
     "How does octreotide lower the portal pressure, and why is the effect modest?",
     "It reduces splanchnic inflow; the effect is modest and partly transient."
@@ -383,7 +404,13 @@ const TREATMENT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Terlipressin in HRS-AKI and variceal bleeding",
    "line": "Terlipressin, a vasopressin analog, constricts the splanchnic arterioles, so portal inflow falls to {pvFlow}. In HRS-AKI it is given with albumin, and the abdominal perfusion pressure (APP) rises to {rpp}. In an acute variceal bleed, terlipressin is given for the bleed itself, and albumin is not part of that regimen.",
-   "notes": "Terlipressin is a first-line vasoactive drug for acute variceal bleeding ({fact:terlipressin.dose-2-mg} IV {fact:terlipressin.every-4-to-6-hours} for the first {fact:interval.range-24-to-48-hours}, then {fact:drug.dose-1-mg} {fact:interval.every-4-to-6-hours}, AASLD 2024), and it lowers the portal pressure more than octreotide. In hepatorenal syndrome with acute kidney injury (HRS-AKI) it is given with albumin: Baveno VIII advises terlipressin and albumin for HRS-AKI (6.18), and terlipressin preferably as a continuous infusion, starting at {fact:terlipressin.dose-2-to-3-mg} in 24 hours, because it causes fewer adverse events than boluses (6.19). It is avoided with hypoxia or volume overload, because of the risk of respiratory failure; ischemia is another risk, and serum sodium is monitored for hyponatremia (Baveno VIII 5.9). Norepinephrine is the alternative where terlipressin is unavailable or not tolerated (6.20). The model's kidney balances sodium and has no filtration rate or creatinine, so it cannot show HRS-AKI reversing; the APP tile is the MAP minus the intra-abdominal pressure (APP = MAP − IAP), a pressure with no normal range, not renal function. Colored by flow, the mesenteric and portal veins thin further.",
+   "notes": "Terlipressin is a first-line vasoactive drug for acute variceal bleeding ({fact:terlipressin.dose-2-mg} IV {fact:terlipressin.every-4-to-6-hours} for the first {fact:interval.range-24-to-48-hours}, then {fact:drug.dose-1-mg} {fact:interval.every-4-to-6-hours}), "
+     + "and it lowers the portal pressure more than octreotide. In hepatorenal syndrome with acute kidney injury (HRS-AKI) it is given with albumin: Baveno "
+     + "VIII advises terlipressin and albumin for HRS-AKI, and terlipressin preferably as a continuous infusion, starting at {fact:terlipressin.dose-2-to-3-mg} in 24 hours, because it "
+     + "causes fewer adverse events than boluses. It is avoided with hypoxia or volume overload, because of the risk of respiratory failure; ischemia is "
+     + "another risk, and serum sodium is monitored for hyponatremia. Norepinephrine is the alternative where terlipressin is unavailable or not tolerated. "
+     + "The abdominal perfusion pressure (APP) is the MAP minus the intra-abdominal pressure (APP = MAP − IAP), a pressure with no normal range; it is not a "
+     + "measure of renal function. The lower portal inflow narrows the mesenteric and portal veins. Sources: Baveno VIII 5.9, 6.18, 6.19, 6.20; AASLD 2024.",
    "caveat": limitLine('terli-days'),
    "ask": [
     "What is given with terlipressin for HRS-AKI?",
@@ -470,7 +497,17 @@ const TREATMENT_DATA: CopiedDeck = {
    "caveat": FIRST_MINUTES,
    "title": "Where does each treatment move the patient?",
    "line": "Each ring is the patient before treatment, each dot on treatment. Drugs that reduce inflow move the dot left; a TIPS drops it to a lower resistance line.",
-   "notes": "Portal pressure = flow × resistance (Ohm's law), so a patient is a point on a plane: portal flow across, the gradient up (the PPG, or the PSG once a stent is in), and every line from the origin is one resistance (the gradient divided by the flow, in mmHg per L/min). Propranolol, octreotide and terlipressin reduce inflow, so the dot moves left; the pressure falls less than the flow, so it ends on a steeper line. Carvedilol moves the dot lowest of the drugs. It lowers the inflow about as much as propranolol (terlipressin lowers it most); because it lowers the inflow too, it also ends on a steeper line, so its α1 effect does not show as a lower line on this plane. The TIPS creates a portosystemic channel: the flow rises and the pressure falls, so the dot lands on a much lower line. Resistance here means the whole portal circuit (gradient ÷ flow), not intrahepatic resistance alone. Terlipressin narrows the splanchnic arterioles and the mean arterial pressure rises with it; its size here is the model's fitted peak, from small studies, and a larger 2-hour cohort measured a much smaller fall, so read it as a direction. Octreotide blocks vasodilatory peptides in the gut and tolerance builds quickly: a bolus helps for minutes and the model has the dot back at the ring within a quarter of an hour. The stent is a channel from the portal vein to a hepatic vein, so blood skips the sinusoids and the gradient is read across it, as the PSG. The numbers are the model's for this one patient, not trial results.",
+   "notes": "Portal pressure = flow × resistance (Ohm's law), so a patient is a point on a plane: portal flow across, the gradient up (the PPG, or the PSG once a "
+     + "stent is in), and every line from the origin is one resistance (the gradient divided by the flow, in mmHg per L/min). Propranolol, octreotide and "
+     + "terlipressin reduce inflow, so the dot moves left; the pressure falls less than the flow, so it ends on a steeper line. Carvedilol takes the dot "
+     + "lowest of the drugs. It lowers inflow about as much as propranolol (terlipressin lowers it most), so it also ends on a steeper line; its α1 effect on "
+     + "intrahepatic resistance does not appear as a lower line on this plane. The TIPS creates a portosystemic channel: the flow rises and the pressure "
+     + "falls, so the dot lands on a much lower line. Resistance here means the whole portal circuit (gradient ÷ flow), not intrahepatic resistance alone. "
+     + "Terlipressin narrows the splanchnic arterioles and the mean arterial pressure rises with it; its size here is the model's fitted peak, from small "
+     + "studies, and a larger 2-hour cohort measured a much smaller fall, so read it as a direction. Octreotide blocks vasodilatory peptides in the gut and "
+     + "tolerance builds quickly: a bolus helps for minutes and the model has the dot back at the ring within a quarter of an hour. The stent is a channel "
+     + "from the portal vein to a hepatic vein, so blood skips the sinusoids and the gradient is read across it, as the PSG. The numbers are the model's for "
+     + "this one patient, not trial results.",
    "ask": [
     "On this plane, which treatments lower the flow, and which lower the resistance of the whole circuit?",
     "The drugs move it left, each onto a steeper line because inflow falls, and carvedilol ends lowest. A TIPS lowers the resistance of the whole circuit, so the dot drops to a much lower line."
@@ -530,7 +567,15 @@ const TREATMENT_DATA: CopiedDeck = {
    "title": "A woman with schistosomiasis on a beta-blocker",
    "line": "The resistance lies in fibrosed portal venules, upstream of the sinusoids that carvedilol's α1 effect relaxes. "
     + "The portal vein pressure falls mainly by lowering inflow, to {pv}; carvedilol takes it a little lower than propranolol, through its fall in blood pressure.",
-   "notes": "Schistosome eggs lodge in the small portal venules, and the granulomas heal as periportal fibrosis. The sinusoids are spared, so the wedged hepatic venous pressure (WHVP) reflects near-normal sinusoidal pressure and the HVPG underestimates portal pressure. Porto-sinusoidal vascular disorder (PSVD) gives the same presinusoidal picture without the parasite. The HVPG does fall a little more on carvedilol, as sinusoidal tone falls, but in presinusoidal disease the HVPG never reflected portal pressure, so that fall does not protect the varices. Reducing inflow is then the only remaining way to lower portal pressure; most trials in non-cirrhotic portal hypertension used propranolol. In hepatosplenic schistosomiasis, a randomized trial (61 patients) and a retrospective study (57) found no difference in rebleeding between carvedilol and propranolol; neither measured portal pressure. For vascular liver disease Baveno VIII finds the evidence insufficient to prefer carvedilol over other beta-blockers (8.9), and no evidence to favor banding over a beta-blocker for primary prophylaxis (8.8). In practice: carvedilol is preferred in cirrhosis with clinically significant portal hypertension (CSPH); in PSVD, an NSBB or EVL, with no beta-blocker preferred; with hypotension or HRS-AKI, reduce the dose or stop (Baveno VIII 3.15, 4.6, 8.8, 8.9).",
+   "notes": "Schistosome eggs lodge in the small portal venules, and the granulomas heal as periportal fibrosis. The sinusoids are spared, so the wedged hepatic "
+     + "venous pressure (WHVP) reflects near-normal sinusoidal pressure and the HVPG underestimates portal pressure. Porto-sinusoidal vascular disorder (PSVD) "
+     + "gives the same presinusoidal picture without the parasite. The HVPG does fall a little more on carvedilol, as sinusoidal tone falls, but in "
+     + "presinusoidal disease the HVPG never reflected portal pressure, so that fall does not protect the varices. Reducing inflow is then the only remaining "
+     + "way to lower portal pressure; most trials in non-cirrhotic portal hypertension used propranolol. In hepatosplenic schistosomiasis, a randomized trial (61 "
+     + "patients) and a retrospective study (57) found no difference in rebleeding between carvedilol and propranolol; neither measured portal pressure. For "
+     + "vascular liver disease Baveno VIII finds the evidence insufficient to prefer carvedilol over other beta-blockers, and no evidence to favor banding "
+     + "over a beta-blocker for primary prophylaxis. In practice, carvedilol is preferred in cirrhosis with CSPH; in PSVD, either an NSBB or EVL is "
+     + "acceptable, with no beta-blocker preferred; and with hypotension or HRS-AKI the dose is reduced or the drug stopped. Sources: Baveno VIII 3.15, 4.6, 8.8, 8.9.",
    "ask": [
     "Switch to propranolol. What happens to the portal vein pressure, and why?",
     "It rises a little. The α1 effect of carvedilol acts on the sinusoids, downstream of the resistance in the portal venules, so its extra benefit here is small."
@@ -593,7 +638,11 @@ const TREATMENT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Both drugs across the range of fibrosis",
    "line": "The dashed diagonal is no change. In the first patient, with MASH cirrhosis, carvedilol lowers the HVPG from {hvpg} to {hvpg@carv}, and propranolol only to {hvpg@prop}. Both are a response ({fact:nsbb.response}), carvedilol by more.",
-   "notes": "Each point is this patient with more or less fibrosis, the HVPG read before a drug (across) and on it (up). The green zone is a response by the rule before a bleed (an earlier Baveno statement that Baveno VIII keeps); after a bleed the fall needed is {fact:nsbb.response.secondary}. Carvedilol lies below propranolol all the way along, because it also lowers the sinusoidal tone. In the model every patient responds to some degree; in practice about half do not respond to propranolol, which is why the HVPG fall, not the heart rate, is the measure. One model patient per point: real responses vary far more. (AASLD 2024 statement 12, carvedilol at CSPH.)",
+   "notes": "Each point is the same liver at a different degree of fibrosis, with the HVPG read before a drug (across) and on it (up). The green zone is a response "
+     + "by the rule before a bleed, a criterion Baveno VIII carries forward from earlier consensus; after a bleed the fall needed is {fact:nsbb.response.secondary}. Carvedilol lies "
+     + "below propranolol all the way along because it also lowers sinusoidal tone. In this example the HVPG falls to some degree at every stage of fibrosis; "
+     + "in practice about half of patients do not respond to propranolol, which is why the HVPG fall, not the heart rate, is the measure of response. Real "
+     + "responses vary far more than this single patient suggests. Sources: AASLD 2024 statement 12.",
    "ask": [
     "Her HVPG falls from 16.5 to 15.5 mmHg on propranolol. Has she responded?",
     "No. That is a 6% fall and still {fact:pressure.gt-12-mmhg}; a response needs {fact:nsbb.response}."

@@ -92,7 +92,11 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "When is short-term albumin indicated?",
    "line": "Albumin is given for SBP, AKI >stage 1A and large-volume paracentesis (LVP), and with terlipressin for HRS-AKI (Baveno VIII 6.18). He has {asc} of ascites, so LVP comes first.",
-   "notes": "Sources: AASLD 2021 and EASL 2018 for SBP, AKI and LVP. The HRS-AKI indication, with terlipressin, is statement 6.18. Baveno VIII and AASLD 2024 give no dose; the doses on the card are AASLD 2021: {fact:drug.dose-1p5-gkg} on day 1 and {fact:drug.dose-1-gkg} on day 3 for SBP, {fact:drug.dose-1-gkg} a day for 2 days as the volume challenge in AKI, {fact:albumin.lvp.dose} for every liter of ascites removed at paracentesis, and {fact:drug.dose-1-gkg} on day 1 then a daily dose with terlipressin in HRS-AKI. Local protocols vary. The model has no infection, and its kidney balances sodium with no filtration rate or creatinine, so the slides that follow show what it can: the serum albumin, the blood volume and the pressures.",
+   "notes": "Sources: AASLD 2021; EASL 2018; Baveno VIII 6.18. "
+    + "Albumin is indicated for SBP, for AKI beyond stage 1A and for large-volume paracentesis, and with terlipressin for HRS-AKI. "
+    + "Baveno VIII and AASLD 2024 give no dose; the doses given are AASLD 2021's: {fact:drug.dose-1p5-gkg} on day 1 and {fact:drug.dose-1-gkg} on day 3 for SBP, {fact:drug.dose-1-gkg} a day for 2 days as the volume challenge in AKI, {fact:albumin.lvp.dose} for every liter of ascites removed at paracentesis, and {fact:drug.dose-1-gkg} on day 1 then a daily dose with terlipressin in HRS-AKI. "
+    + "Local protocols vary. "
+    + "The model has no infection, and its kidney balances sodium with no filtration rate or creatinine, so the slides that follow show what it can: the serum albumin, the blood volume and the pressures.",
    "ask": [
     "Name the four indications for short-term albumin in cirrhosis.",
     "SBP, AKI beyond stage 1A, a large-volume paracentesis, and HRS-AKI together with terlipressin."
@@ -147,7 +151,11 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Albumin and a 6 L paracentesis",
    "line": "LVP drains the ascites to {asc}. After a paracentesis of more than {fact:paracentesis.morethan-5-l}, albumin is recommended at {fact:albumin.lvp.dose|pill} per liter removed. His serum albumin ({salb}) is a separate reading and does not set the dose.",
-   "notes": "Sources: AASLD 2021 and EASL 2018. Albumin maintains the effective arterial blood volume after LVP. Without it, splanchnic vasodilation worsens over the following days, which can cause AKI, hyponatremia and faster reaccumulation of ascites (post-paracentesis circulatory dysfunction). The model's kidney has no filtration rate or creatinine, so it shows no AKI; what it shows after the paracentesis is the sodium balance and renin a day later, which the buttons compare: an early trend, since the clinical definition of post-paracentesis circulatory dysfunction reads the plasma renin on the sixth day (Ginès, Gastroenterology 1996, PMID 8831595). This dose is AASLD 2021's, as expert opinion; the risk of post-paracentesis circulatory dysfunction may rise above {fact:paracentesis.above-8-l} in one session. Baveno VIII and AASLD 2024 give no dose.",
+   "notes": "Sources: AASLD 2021; EASL 2018; Ginès, Gastroenterology 1996, PMID 8831595. Albumin maintains the effective arterial blood volume after LVP. "
+    + "Without it, splanchnic vasodilation worsens over the following days, which can cause AKI, hyponatremia and faster reaccumulation of ascites (post-paracentesis circulatory dysfunction). "
+    + "The model's kidney has no filtration rate or creatinine, so it shows no AKI; what it shows after the paracentesis is the sodium balance and renin a day later, which the buttons compare: an early trend, since the clinical definition of post-paracentesis circulatory dysfunction reads the plasma renin on the sixth day (Ginès, Gastroenterology 1996). "
+    + "This dose is AASLD 2021's, as expert opinion; the risk of post-paracentesis circulatory dysfunction may rise above {fact:paracentesis.above-8-l} in one session. "
+    + "Baveno VIII and AASLD 2024 give no dose.",
    "ask": [
     "Why is albumin given with large-volume paracentesis, and how much?",
     "It protects the effective arterial blood volume and renal function after LVP. The dose is {fact:albumin.lvp.dose} for every liter removed when {fact:volume.gt-5-l} is drained."
@@ -199,8 +207,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "notes": "Source: Gines, Gastroenterology 1988 (abstract read, PMID 3360270). "
     + "Paracentesis cleared the ascites in 50 of 52 patients with albumin and 48 of 53 without, and the hospital stay was about 11 days in both. "
     + "Without albumin, plasma renin activity and aldosterone rose markedly, blood urea nitrogen rose and the serum sodium fell; with albumin none of these changed significantly. "
-    + "The paper reads these as activation of the vasoactive systems that albumin prevents. "
-    + "Survival after entry was similar in the two groups. "
+    + "The paper reads these as activation of the vasoactive systems that albumin prevents. Survival after entry was similar in the two groups. "
     + "In a multivariate analysis, hyponatremia or renal impairment after the first paracentesis, and the complications of the first admission, were the only independent predictors of death. "
     + "The model gives the paracentesis and the serum albumin, and its kidney balances sodium and has no filtration rate or creatinine, so it cannot repeat the trial.",
    "ask": [
@@ -249,10 +256,10 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "What does albumin add to the antibiotic in SBP?",
    "line": "Sort randomized patients with spontaneous bacterial peritonitis to cefotaxime with or without albumin.",
-   "notes": "Source: Sort, N Engl J Med 1999 (abstract read, PMID 10432325). "
-    + "Cefotaxime was dosed by the serum creatinine. "
-    + "Renal impairment was a deterioration that did not reverse during the stay. "
-    + "The infection resolved about equally in the two arms (59 of 63 on cefotaxime, 62 of 63 with albumin; P = 0.36), so the benefit was in the kidney and in survival, not in the infection. "
+   "notes": "Source: Sort, N Engl J Med 1999 (abstract read, PMID 10432325). Cefotaxime was dosed by the serum creatinine. "
+    + "Renal impairment was defined as a deterioration that did not reverse during the stay. "
+    + "The infection resolved about equally in the two arms (59 of 63 on cefotaxime, 62 of 63 with albumin; "
+    + "P = 0.36), so the benefit was in the kidney and in survival, not in the infection. "
     + "Plasma renin activity was higher on cefotaxime alone, highest in patients whose kidneys failed. "
     + "The model has no infection, so this is a slide about the evidence, and the kidney it does have has no filtration rate or creatinine.",
    "ask": [
@@ -314,7 +321,11 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Albumin for ascites that keeps returning",
    "line": "Suppose his ascites keeps recurring and he cannot have a TIPS. On long-term albumin his serum albumin is {salb} and the ascites stabilizes at {asc}.",
-   "notes": "Source: Baveno VIII 6.10, RA4.12, RA4.13. Baveno VIII says this treatment may be considered here because it can improve control and reduce ascites-related complications (LoE 3, a weak recommendation). Who benefits, the best albumin level to start at, and long-term albumin against TIPS are research questions in the same report. In the model a higher serum albumin raises the plasma oncotic pressure, so peritoneal reabsorption increases. The model has no filtration rate or creatinine, and its time course is not a patient's: it sets the serum albumin at its target at once, where in patients repeated infusions raise it slowly and by less.",
+   "notes": "Source: Baveno VIII 6.10, RA4.12, RA4.13. "
+    + "Baveno VIII says this treatment may be considered in this setting because it can improve control and reduce ascites-related complications (LoE 3, a weak recommendation). "
+    + "Who benefits, the best albumin level to start at, and long-term albumin against TIPS are research questions in the same report. "
+    + "In the model a higher serum albumin raises the plasma oncotic pressure, so peritoneal reabsorption increases. "
+    + "The model has no filtration rate or creatinine, and its time course is not a patient's: it sets the serum albumin at its target at once, where in patients repeated infusions raise it slowly and by less.",
    "ask": [
     "Who may be considered for long-term albumin?",
     "A patient with recurrent or refractory ascites who is not a TIPS candidate (Baveno VIII 6.10, a weak recommendation)."
@@ -345,7 +356,10 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "The algorithm for recurrent or refractory ascites",
    "line": "For recurrent or refractory ascites the algorithm recommends a TIPS. When a TIPS is not possible, long-term albumin may help while liver transplantation is discussed.",
-   "notes": "Source: Baveno VIII 6.3 to 6.11. The TIPS recommendation is 6.3; TIPS and liver transplantation are discussed together (6.4), and renal function is assessed first (6.9). Statement 6.10 also covers a TIPS that is not enough. A patient who is not a transplant candidate may have a home drainage device, a tunneled peritoneal catheter or a low-flow pump, instead of repeated LVP (6.11). The algorithm is applied to a man who cannot have a TIPS and is a transplant candidate.",
+   "notes": "Source: Baveno VIII 6.3 to 6.11. The algorithm first considers a TIPS, discusses it together with liver transplantation, and assesses renal function first. "
+    + "Long-term albumin also applies when a TIPS is not enough. "
+    + "A patient who is not a transplant candidate may have a home drainage device, a tunneled peritoneal catheter or a low-flow pump, instead of repeated LVP. "
+    + "The algorithm is applied to a man who cannot have a TIPS and is a transplant candidate.",
    "ask": [
     "A man with refractory ascites cannot have a TIPS and is not a transplant candidate. What does the algorithm offer?",
     "A home drainage device instead of repeated LVP, and long-term albumin may help (Baveno VIII 6.10, 6.11)."
@@ -375,7 +389,19 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Why did two albumin trials disagree?",
    "line": "ANSWER gave weekly albumin to patients with uncomplicated ascites on diuretics and counted deaths to 18 months. ATTIRE infused hospitalized patients daily to a serum albumin of 3.0 g/dL and counted infection, renal dysfunction or death. MACHT added midodrine to albumin in patients on the transplant list.",
-   "notes": "ANSWER (Caraceni, Lancet 2018) randomized 440 patients at 33 hospitals in Italy to standard care with or without albumin, {fact:albumin.dose-40-g} twice weekly for 2 weeks and then {fact:albumin.dose-40-g} weekly. The diuretics were an aldosterone antagonist at {fact:drug.dose-200-mgday} or more and furosemide at {fact:furosemide.dose-25-mgday} or more. Survival at 18 months was 77% with albumin against 66% (hazard ratio 0.62). The trial was open label. ATTIRE (China et al., N Engl J Med 2021) was an open-label multicenter trial in the United Kingdom: 777 patients with decompensated cirrhosis and a serum albumin under 30 g/L were randomized to daily albumin infusions to a target level or to standard care. A new infection, renal dysfunction or death within days 3 to 15 occurred in 29.7% with albumin and 30.2% with standard care (adjusted odds ratio 0.98), and pulmonary edema or fluid overload occurred in 23 against 8 events. MACHT (Solà, J Hepatol 2018) randomized 196 patients awaiting a transplant, double blind, to midodrine {fact:midodrine.dose-15-to-30-mg} a day plus albumin {fact:albumin.dose-40-g} {fact:interval.every-15-days}, or to placebos, for up to a year. The complications counted were renal failure, hyponatremia, infection, hepatic encephalopathy and gastrointestinal bleeding (P = 0.402); for 1-year mortality P = 0.527. The abstract gives no result per arm, so the chart has no row for it. Baveno VIII 6.10 is narrower than ANSWER: it is for recurrent or refractory ascites in a patient who cannot have a TIPS, and it is weak. The MACHT regimen is not 6.10, which concerns albumin alone. Baveno VIII has no statement that encourages albumin to a target level in hospital; the four indications of the first slide stand. The model has no deaths, so it cannot repeat any of the trials.",
+   "notes": "When reading an albumin trial, first check why patients received albumin and which outcome the investigators measured. "
+    + "ANSWER (Caraceni, Lancet 2018) randomized 440 patients at 33 hospitals in Italy to standard care with or without albumin, {fact:albumin.dose-40-g} twice weekly for 2 weeks and then {fact:albumin.dose-40-g} weekly. "
+    + "The diuretics were an aldosterone antagonist at {fact:drug.dose-200-mgday} or more and furosemide at {fact:furosemide.dose-25-mgday} or more. "
+    + "Survival at 18 months was 77% with albumin against 66% (hazard ratio 0.62). The trial was open label. "
+    + "ATTIRE (China et al., N Engl J Med 2021) was an open-label multicenter trial in the United Kingdom: 777 patients with decompensated cirrhosis and a serum albumin under 30 g/L were randomized to daily albumin infusions to a target level or to standard care. "
+    + "A new infection, renal dysfunction or death within days 3 to 15 occurred in 29.7% with albumin and 30.2% with standard care (adjusted odds ratio 0.98), and pulmonary edema or fluid overload occurred in 23 against 8 events. "
+    + "MACHT (Solà, J Hepatol 2018) randomized 196 patients awaiting a transplant, double blind, to midodrine {fact:midodrine.dose-15-to-30-mg} a day plus albumin {fact:albumin.dose-40-g} {fact:interval.every-15-days}, or to placebos, for up to a year. "
+    + "The complications counted were renal failure, hyponatremia, infection, hepatic encephalopathy and gastrointestinal bleeding (P = 0.402); for 1-year mortality P = 0.527. "
+    + "The abstract gives no result per arm, so the table has no row for it. "
+    + "Baveno VIII 6.10 is narrower than ANSWER: it is for recurrent or refractory ascites in a patient who cannot have a TIPS, and it is weak. "
+    + "The MACHT regimen is not 6.10, which concerns albumin alone. "
+    + "Baveno VIII has no statement that encourages albumin to a target level in hospital; its four indications for short-term albumin are unchanged. "
+    + "The model has no deaths, so it cannot repeat any of the trials.",
    "ask": [
     "Why did two albumin trials disagree?",
     "They asked different questions. ANSWER gave weekly albumin to patients with uncomplicated ascites and counted deaths: fewer died. ATTIRE gave daily infusions to inpatients to reach 3.0 g/dL and counted infection, renal dysfunction or death: no difference."
@@ -410,7 +436,11 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A man with HRS-AKI on terlipressin",
    "line": "Suppose he now has HRS-AKI. Terlipressin constricts the splanchnic arteries: his blood pressure rises to {map} and the portal pressure falls to {pv}. Baveno VIII pairs it with albumin.",
-   "notes": "Source: Baveno VIII 6.18 to 6.20. Pairing terlipressin with albumin is LoE 1, strong. Terlipressin is preferably given as a continuous intravenous infusion starting at 2 to 3 mg/24 h, which causes fewer adverse events than boluses (6.19). Norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated (6.20). Terlipressin also constricts the systemic arteries, and the portal inflow falls with the pressure. The model cannot show renal recovery. Baveno VIII gives no albumin dose here; the dose of {fact:albumin.dose-1-gkg} on day 1 and then a daily dose for the duration of therapy is AASLD 2021.",
+   "notes": "Source: Baveno VIII 6.18 to 6.20. Pairing terlipressin with albumin is LoE 1, strong. "
+    + "Terlipressin is preferably given as a continuous intravenous infusion starting at 2 to 3 mg/24 h, which causes fewer adverse events than boluses. "
+    + "Norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated. "
+    + "Terlipressin also constricts the systemic arteries, and the portal inflow falls with the pressure. The model cannot show renal recovery. "
+    + "Baveno VIII gives no albumin dose for this indication; the dose of {fact:albumin.dose-1-gkg} on day 1 and then a daily dose for the duration of therapy is AASLD 2021.",
    "ask": [
     "What is given with terlipressin in HRS-AKI?",
     "Albumin (Baveno VIII 6.18). Norepinephrine is the alternative if terlipressin cannot be used."
@@ -436,7 +466,10 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "CONFIRM: terlipressin in HRS-AKI",
    "line": "The model shows the pressures. CONFIRM counted verified reversal of type 1 HRS (now HRS-AKI) in adults given terlipressin or placebo.",
-   "notes": "CONFIRM (Wong, N Engl J Med 2021) randomized 300 patients 2 to 1 for {fact:interval.upto-14-days}, and 32% (63 of 199) reversed with terlipressin against 17% (17 of 101) with placebo (P = 0.006). Deaths from respiratory disorders by day 90 were 11% (22 of 199) against 2% (2 of 101), so oxygenation and volume status are watched. More reversal did not establish a survival benefit. Baveno VIII 6.18: terlipressin and albumin should be considered in HRS-AKI. The model has no filtration rate or creatinine, so it cannot show reversal.",
+   "notes": "CONFIRM (Wong, N Engl J Med 2021) randomized 300 patients 2 to 1 for {fact:interval.upto-14-days}, and 32% (63 of 199) reversed with terlipressin against 17% (17 of 101) with placebo (P = 0.006). "
+    + "Deaths from respiratory disorders by day 90 were 11% (22 of 199) against 2% (2 of 101), so oxygenation and volume status are watched. "
+    + "More reversal did not establish a survival benefit. Baveno VIII says terlipressin and albumin should be considered in HRS-AKI. "
+    + "The model has no filtration rate or creatinine, so it cannot show reversal. Sources: Baveno VIII 6.18.",
    "ask": [
     "What did CONFIRM show for terlipressin plus albumin, and what was its main risk?",
     "More verified HRS reversal, 32% against 17%, with more deaths from respiratory disorders, 11% against 2%."
@@ -571,7 +604,9 @@ const ALBUMIN_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "What albumin changes",
    "line": "Albumin protects the circulation after LVP, may improve ascites control in selected patients who cannot have a TIPS, and goes with terlipressin in HRS-AKI. More volume raises the portal pressure. The arrows in each row compare it with the row named after “vs” under its title.",
-   "notes": "The four short-term indications also include SBP and AKI beyond stage 1A (AASLD 2021 and EASL 2018; HRS-AKI is Baveno VIII 6.18). The long-term use is for recurrent or refractory ascites (6.10, weak). The doses for the short-term indications are from AASLD 2021: {fact:albumin.lvp.dose} per liter removed at LVP, {fact:drug.dose-1p5-gkg} then {fact:drug.dose-1-gkg} for SBP, and {fact:drug.dose-1-gkg} then a daily dose with terlipressin in HRS-AKI.",
+   "notes": "The four short-term indications also include SBP and AKI beyond stage 1A. The long-term use is for recurrent or refractory ascites, and it is a weak recommendation. "
+    + "The doses for the short-term indications are from AASLD 2021: {fact:albumin.lvp.dose} per liter removed at LVP, {fact:drug.dose-1p5-gkg} then {fact:drug.dose-1-gkg} for SBP, and {fact:drug.dose-1-gkg} then a daily dose with terlipressin in HRS-AKI. "
+    + "Sources: AASLD 2021; EASL 2018; Baveno VIII 6.10, 6.18.",
    "ask": [
     "Which of the four indications does the model show best?",
     "LVP and HRS-AKI, through the serum albumin and the pressures. It has no infection, filtration rate or creatinine."
