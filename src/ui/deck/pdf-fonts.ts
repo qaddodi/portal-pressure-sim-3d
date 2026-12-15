@@ -23,7 +23,8 @@ const INTER_W = [400, 500, 600, 700] as const, DISPLAY_OPSZ = [10, 12, 24, 72] a
 /** The display face's size-adjust in the notes' @font-face (type-faces.ts DISPLAY_SIZE_ADJUST), and the symbols' beside it. */
 export const DISPLAY_ADJUST = 0.93;
 
-/** The files that stand for `t`, first choice first: the display face for the display face, the mono face for the mono face, Inter for everything else; each followed by the faces
+/** The files that stand for `t`, first choice first: the display face for the display face, the mono face for the mono face, STIX Two Math for an equation,
+ *  Inter for everything else; each followed by the faces
  *  the page falls to for a
  *  character it lacks (the arrows and signs, then Inter for the Greek the display face does not carry). Pure. */
 export function chainOf(t: Type): Link[] {
@@ -37,6 +38,8 @@ export function chainOf(t: Type): Link[] {
     const w = t.weight >= 550 ? 600 : 400, o = nearest(Math.max(9, t.opsz ?? t.size), DISPLAY_OPSZ, true);
     return [{ id: `display-${w}-${o}`, adj: DISPLAY_ADJUST }, symbols(DISPLAY_ADJUST), inter(1)];
   }
+  // (an equation's letters: the one maths exception, STIX Two Math, cut down to what an equation uses; the faces after it are the page's own fall-back for a character it lacks)
+  if (fam === 'stix two math' || fam === 'cambria math') return [{ id: 'math-400', adj: 1 }, inter(1), symbols(1)];
   if (fam.includes('jetbrains') || fam === 'monospace' || fam === 'ui-monospace') return [{ id: 'mono-500', adj: 1 }, inter(1), symbols(1)];
   return [inter(1), symbols(1)];
 }

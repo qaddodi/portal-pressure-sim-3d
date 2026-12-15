@@ -128,6 +128,10 @@ const FONTS: [string, string, string][] = [
   [DISPLAY_FAMILY, 'fraunces-latin.woff2', LATIN],
   ['Inter', 'inter-symbols.woff2', SYMBOLS],
   [DISPLAY_FAMILY, 'inter-symbols.woff2', SYMBOLS],
+  // (the display face has no Greek: fonts.css gives it Inter's Greek files at its own size-adjust, so "α1 blockade", "β1", "σ" and "ΔP" in the reading text are drawn in the app's faces;
+  // the notes' list had left these two out, and the browser drew every Greek letter of a talk's words from a system face (Liberation Serif, Times, Georgia), 15 Dec 2026)
+  [DISPLAY_FAMILY, 'inter-greek-ext.woff2', GREEK_EXT],
+  [DISPLAY_FAMILY, 'inter-greek.woff2', GREEK],
   // (an equation's letters: the one maths exception, carried so an equation prints the same on every device; fetched only where one is drawn)
   ['STIX Two Math', 'stix-two-math.woff2', MATH_RANGE],
 ];
