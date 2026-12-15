@@ -47,10 +47,10 @@ const box = (g: E): { x: number; y: number; w: number; h: number } => {
 };
 
 test('a name slid off the ink keeps its leader when the app drew the leader and its dot as paths (the catheter stack\'s): the leader runs from the dot to the name where it stands now', () => {
-  // (the name stands on a vessel 250 to 500 wide, its leader a path to a dot on a point at its left)
+  // (the name stands on a vessel 250 to 500 wide, its leader a path to a dot on a point below it at its left: on the type scale, 7 pt, it finds clear ground without standing on its dot)
   const ink = inkOf((x) => x > 250 && x < 500);
-  const g = el('g', { 'data-name': '300 100 110 17 13.6', 'data-anchor': '100 108' }, text(300, 108, 'HV 8 mmHg'));
-  const svg = el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': ink }, el('image', { x: 0, y: 0, width: 818, height: 792 }), pathLead(300, 108, 100, 108), pathDot(100, 108), g);
+  const g = el('g', { 'data-name': '300 100 110 17 13.6', 'data-anchor': '100 300' }, text(300, 108, 'HV 8 mmHg'));
+  const svg = el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': ink }, el('image', { x: 0, y: 0, width: 818, height: 792 }), pathLead(300, 108, 100, 300), pathDot(100, 300), g);
   layNames(asEl(svg), 100);
   const at = box(g);
   assert.ok(Math.abs(at.x + at.w / 2 - 355) > 20 || Math.abs(at.y + at.h / 2 - 108) > 20, 'the name was moved off the ink');
@@ -58,7 +58,7 @@ test('a name slid off the ink keeps its leader when the app drew the leader and 
   assert.equal(leads.length, 1, 'one leader');
   const l = leads[0]!;
   assert.equal(l.tagName, 'line', 'redrawn as a line from the dot to the name');
-  assert.deepEqual([Number(l.getAttribute('x1')), Number(l.getAttribute('y1'))], [100, 108], 'it starts on the dot');
+  assert.deepEqual([Number(l.getAttribute('x1')), Number(l.getAttribute('y1'))], [100, 300], 'it starts on the dot');
   const x2 = Number(l.getAttribute('x2')), y2 = Number(l.getAttribute('y2'));
   assert.ok(x2 >= at.x - 0.6 && x2 <= at.x + at.w + 0.6 && y2 >= at.y - 0.6 && y2 <= at.y + at.h + 0.6, `it ends on the name's box (${x2}, ${y2}) in ${JSON.stringify(at)}`);
   assert.equal(l.getAttribute('stroke'), '#2a7', 'in the leader\'s own ink');

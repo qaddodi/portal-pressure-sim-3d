@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import type { Deck } from '../src/decks/schema.ts';
-import { isTimeline, restsOf, restWords, spanWords, walkOrder, RESTS } from '../src/ui/deck/figures/timeline.ts';
+import { isTimeline, restsOf, restWords, spanWords, stepWords, walkOrder, RESTS } from '../src/ui/deck/figures/timeline.ts';
 import { LABEL_MAX, figKey } from '../src/ui/deck/figures/group.ts';
 import { figureAsks, showsFigure } from '../src/ui/deck/figures/blocks.ts';
 import { blocksOf } from '../src/ui/deck/notes-model.ts';
@@ -76,7 +76,8 @@ test('a talk asks for the group of every timeline block, day 0 then the days don
       pairs++;
       assert.deepEqual(mine.map((a) => a.block), mine.map((_, k) => figKey(id, k + 1)), `${d.id}/${id}: keys in print order`);
       assert.equal(restOf(mine[0]!), 'start', `${d.id}/${id}: day 0 first`);
-      assert.equal(mine[0]!.label, restsOf(days)[0]!.words);
+      // (its own start words, or, where an earlier timeline of the talk printed the same pair, the step's own name: stepWords)
+      assert.ok([restsOf(days)[0]!.words, ...stepWords(days, d.slides.filter(isTimeline))].includes(mine[0]!.label ?? ''), `${d.id}/${id}: "${mine[0]!.label}"`);
       if (mine.some((a) => a.button)) {
         combined++;
         assert.ok(mine.slice(1).every((a) => a.button && restOf(a) === undefined), `${d.id}/${id}: then the buttons`);
@@ -116,4 +117,22 @@ test('the walk draws a timeline\'s day 0 after the days done of its slide, and e
       for (let k = 0; k < asks.length; k++) if (asks[k]!.of === a.of && k !== i) assert.ok(order.indexOf(k) < order.indexOf(i), `${d.id}/${a.of}: day 0 after ${asks[k]!.block}`);
     });
   }
+});
+
+// (15 Dec 2026, two-lesions Fig. 9: each step of the case runs three months, and every step's pair printed "a Day 0 · b 3 months later", the next step's the same as the last's. A talk never
+//  prints one pair of panel words for two timelines: a later step's start says which step it is, in the slide's own words: its kicker, its title's first clause, its title.)
+test('no talk prints the same pair of panel words for two timelines: a later step says which step it is', async () => {
+  let pairs = 0;
+  for (const d of await all()) {
+    const by = new Map<string, string[]>();
+    const asks = figureAsks(d), timed = new Set(asks.filter((x) => x.at.k === 'rest' && x.at.rest === 'start').map((x) => x.of));
+    for (const a of asks.filter((x) => timed.has(x.of) && !x.button)) by.set(a.of, [...(by.get(a.of) ?? []), a.label ?? '']);
+    const said = [...by.values()].filter((v) => v.length === 2).map((v) => v.join(' · '));
+    assert.equal(new Set(said).size, said.length, `${d.id}: ${JSON.stringify(said)}`);
+    for (const w of [...by.values()].flat()) assert.ok(w.length <= LABEL_MAX, `${d.id}: "${w}" fits a panel's label`);
+    pairs += said.length;
+  }
+  assert.ok(pairs >= 20, `${pairs} pairs judged`);
+  const two = (await loadBuiltin('two-lesions'))!, starts = figureAsks(two).filter((x) => x.at.k === 'rest' && x.at.rest === 'start').map((x) => x.label);
+  assert.deepEqual(starts, ['Day 0', 'Add congestion', 'Open the vein', 'Take them out'], 'two-lesions: each step names itself');
 });
