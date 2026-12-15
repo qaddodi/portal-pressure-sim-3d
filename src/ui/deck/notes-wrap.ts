@@ -535,7 +535,8 @@ export const LINES_CHARS = 180;
 /**
  * Where a paragraph breaks when only part of it fits (`fits`, whether a head of it does): between sentences, the most that fit, less the last when that would leave one short sentence
  * (under WIDOW_CHARS) to go on alone, and none when what stays is one short sentence; or between words, at an ordinary space, where that keeps LINES_CHARS more than the sentences can and
- * leaves WIDOW_CHARS or more on each side, never just after a sign ("≥ 10") (design lead ruling, 14 Dec pm). The stay and the go-on, or null where no break keeps the ruling: the whole paragraph goes on.
+ * leaves WIDOW_CHARS or more on each side, never just after a sign ("≥ 10") (design lead ruling, 14 Dec pm).
+ * The stay and the go-on, or null where no break keeps the ruling: the whole paragraph goes on.
  * One rule for every place a paragraph breaks: beside a plate's figure (fill) as at a column's foot. `widows` false where nothing stands alone: the words beside a plate run straight on
  * into the columns under it, so its sentences keep as many as fit (with the widow rules there, 15 Dec, endoscopy's opening plate gave up a sentence and left 19 mm of its columns blank).
  */
