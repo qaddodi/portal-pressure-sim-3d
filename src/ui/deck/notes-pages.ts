@@ -364,6 +364,8 @@ export interface Try {
   /** a block whose plate does not fit the room left runs on in the columns, its heading and words here, its figure heading the next sheet with the words after it beside it
    *  (text never waits for a figure, design lead, 15 Dec), rather than the sheet ending over the room */
   runOn?: boolean;
+  /** false: no figure bleeds in this version (a figure kept inside the type area where a bled one leaves the sheet worse) */
+  bleed?: boolean;
 }
 /** The versions of each sheet that are laid and judged, in order; the first that leaves the sheet near full is kept at once. */
 export const TRIES: readonly Try[] = [
@@ -377,6 +379,8 @@ export const TRIES: readonly Try[] = [
   { scale: 1, spill: true, strip: true }, { scale: 1, spill: false, strip: true },
   // (and the block that does not fit runs on in the columns, its figure overleaf (Try.runOn))
   { scale: 1, spill: true, runOn: true }, { scale: 0.86, spill: true, runOn: true },
+  // (and the versions again with no figure bled, where a bled one leaves the sheet worse)
+  { scale: 1, spill: true, bleed: false }, { scale: 0.86, spill: true, bleed: false }, { scale: 1.16, spill: true, bleed: false },
 ];
 /** How many units ahead a sheet looks for a chart a strip version could lay (Try.strip). */
 const STRIP_LOOK = 16;
@@ -988,7 +992,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (a figure beside its words may run past the type area at its outer side, into the margin and off the paper where it draws and names nothing there: the bigger it is printed, the more it
     // says, magazine style (owner, 15 Dec). `pw` is the width the figure may spread over, the bled side included; the words keep the measure they had)
     const svgOf = (e: HTMLElement): HTMLElement | null => (e.tagName.toLowerCase() === 'svg' ? e : kidsOf(e).map(svgOf).find(Boolean) ?? null);
-    const bleed = big ? 0 : bleedOf(freeEdge(svgOf(s.fig) ?? undefined, side), Math.min(figWMax(page.w, share), figShare(page.h) * s.aspect), o.box.pad[1]);
+    const bleed = big || t.bleed === false ? 0 : bleedOf(freeEdge(svgOf(s.fig) ?? undefined, side), Math.min(figWMax(page.w, share), figShare(page.h) * s.aspect), o.box.pad[1]);
     const pw = page.w + bleed;
     // (a hero is as tall as HERO_SHARE of the room and never made smaller by a version's scale: it is the page's picture)
     // (a group of tall panels, a 2 x 2 of a figure and its monitor, is as tall as GROUP_TALL_SHARE of the page where that lets it span the measure: at a hero's height it stood in the middle with
