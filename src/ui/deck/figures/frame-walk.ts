@@ -6,7 +6,7 @@ import { useEngine } from '../../../engine/index.ts';
 import { clock } from '../../../clock/frame.ts';
 import { loadDeck } from '../deck-of.ts';
 import { figureAsks } from './blocks.ts';
-import { walkInApp } from './in-app.ts';
+import { setPictureType, walkInApp } from './in-app.ts';
 import { walkSnapshot, SnapUnavailable, type SnapLaps } from './snap-walk.ts';
 import { isFigureMsg, type FigureMsg } from './protocol.ts';
 
@@ -33,7 +33,9 @@ export function runNotesFrame(): void {
       started = true;
       void loadDeck(m.deck).then(async (d) => {
         if (!d) { post({ nf: 'failed', why: `no talk ${m.deck}` }); return; }
-        const asks = figureAsks(d), hooks = {
+        // (`only`: the figures the page has no picture of, baked.ts; the others are not drawn. `pic`: the picture's file type, WebP for the baked figures)
+        if (m.pic) setPictureType(m.pic);
+        const asks = figureAsks(d).filter((a) => !m.only || m.only.includes(a.block)), hooks = {
           at: (i: number) => post({ nf: 'at', i }),
           took: (i: number, svg: string | null) => post(svg ? { nf: 'shot', i, svg } : { nf: 'miss', i }),
           extra: (key: string, svg: string) => post({ nf: 'extra', key, svg }),

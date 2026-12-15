@@ -52,6 +52,7 @@ export const NOT_PIN_DERIVED = {
   'gen-rw-numbers-3d.mjs': 'one of the four departure records: run by gen-engine-departures.mjs',
   'gen-advanced-numbers-3d.mjs': 'one of the four departure records: run by gen-engine-departures.mjs',
   'gen-lumen-mask.mjs': 'the stomach mesh, not the engine',
+  'gen-notes-figures.mjs': 'Print notes\' figures carry the engine commit inside their keys (src/ui/deck/figures/baked.ts figureKey): after a pin move they miss and are drawn live until baked again (headless, the owner\'s OK), and tests/notes-figures-baked.test.ts lists them',
   'gen-placed-organs.mjs': 'the approved organ placement, not the engine',
   'gen-sewn-courses.mjs': 'organ and vessel geometry, not the engine',
   'gen-shunt-courses.mjs': 'organ and vessel geometry, not the engine',
