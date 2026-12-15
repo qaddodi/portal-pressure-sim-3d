@@ -10,7 +10,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
  "minutes": 15,
  "objectives": [
   "Name who qualifies for a preemptive, a late, a rescue and an elective TIPS",
-  "Know what weighs against an elective TIPS, and what does not rule one out alone",
+  "Know what weighs against an elective TIPS, and what does not rule one out by itself",
   "Read the gradients with the right atrial pressure before deciding"
  ],
  "checks": [
@@ -176,7 +176,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Age is one of the preemptive TIPS criteria",
    "line": "She qualifies on Child–Pugh, and her kidney and heart are within the trials' limits. At 79 she is past the age Baveno VIII names for a preemptive TIPS, so for now she has carvedilol and banding. Her PPG is {ppg}.",
-   "notes": "The preemptive TIPS trials behind statement 5.31 enrolled patients {fact:tips.preemptive.trial-age} with a creatinine under {fact:creatinine.under-3-mgdl} and no heart failure; the footnote of the Baveno VIII bleeding algorithm (Fig. 3) makes the same three conditions the pTIPS criteria, and age above 75 is research question RA5.10. AASLD 2024 notes that the trials of preemptive TIPS left out older patients, severe kidney disease and heart failure. She meets 5.31 on Child–Pugh but not the age, so she has carvedilol and banding; a TIPS returns if she rebleeds (4.13) or bleeding is not controlled (5.36, 5.37).",
+   "notes": "The preemptive TIPS trials behind statement 5.31 enrolled patients {fact:tips.preemptive.trial-age} with a creatinine under {fact:creatinine.under-3-mgdl} and no heart failure; the footnote of the Baveno VIII bleeding algorithm (Fig. 3) makes the same three conditions the pTIPS criteria, and age above 75 is research question RA5.10. AASLD 2024 notes that the trials of preemptive TIPS left out older patients, severe kidney disease and heart failure. She meets 5.31 on Child–Pugh but not the age, so she gets carvedilol and banding; a TIPS is reconsidered if she rebleeds (4.13) or bleeding is not controlled (5.36, 5.37).",
    "ask": [
     "Name the conditions beside the Child–Pugh criteria for a preemptive TIPS.",
     "Age {fact:tips.preemptive.trial-age}, creatinine {fact:creatinine.lt-3-mgdl} and no heart failure (the footnote of Baveno VIII Fig. 3)."
@@ -233,7 +233,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "notes": "Baveno VIII 5.32 is new in this edition (level of evidence 4, a weak recommendation): in a patient who meets the preemptive TIPS criteria but missed " +
     "the preferred window, a later TIPS, inside the windows the card lists for Child–Pugh C and for Child–Pugh B with active bleeding, may still provide " +
     "benefit. The window stays the target: 5.31 asks for the " +
-    "stent within {fact:tips.window.max}, ideally {fact:tips.within-24-hours}. Statement 5.32 answers the bleed that comes in before a weekend or to " +
+    "stent within {fact:tips.window.max}, ideally {fact:tips.within-24-hours}. Statement 5.32 is for the patient who bleeds before a weekend or presents to " +
     "a center without TIPS on site; AASLD 2024 adds that transfer to a center that can place one should be considered.",
    "ask": [
     "He met the preemptive criteria, but no TIPS could be placed within the window. What does Baveno VIII say?",
@@ -403,7 +403,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
     "renin"
    ],
    "delta": "ascites",
-   "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of the blood that bypasses the liver is called the shunt fraction; the model counts the arterial blood that leaves through the stent as well as the portal blood. The kidney tiles show why the fluid stops forming: with the stent the kidney stops retaining sodium, so the urine sodium rises and the renin falls over the weeks. Quiroga and colleagues found the same in 17 patients with refractory ascites a month after a TIPS: more sodium in the urine and less plasma renin, with the arterial pressure unchanged (Hepatology 1995, PMID 7705810)."
+   "notes": "The stent gives portal blood a low-resistance path to the right heart. The portal pressure falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of the blood that bypasses the liver is called the shunt fraction; the model counts both the portal blood and the arterial blood that leaves through the stent. The kidney tiles show why the fluid stops forming: with the stent the kidney stops retaining sodium, so the urine sodium rises and the renin falls over the weeks. Quiroga and colleagues found the same in 17 patients with refractory ascites a month after a TIPS: more sodium in the urine and less plasma renin, with the arterial pressure unchanged (Hepatology 1995, PMID 7705810)."
   },
   {
    "title": "Fibrosis decides how much liver blood flow a stent leaves",
@@ -537,7 +537,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A high MELD argues against an elective TIPS",
    "line": "A MELD that does not exclude a preemptive TIPS argues against an elective one: before any stent, his liver blood flow is only {liver} of normal.",
-   "notes": "AASLD 2021: patients with high MELD scores, 18 or more, are in general poor candidates for TIPS (Baveno VIII sets no MELD threshold for TIPS; its only MELD 18 is the risk of post-banding ulcer bleeding, 5.47); advanced age, cardiopulmonary insufficiency and sarcopenia predispose to more complications and to encephalopathy; patients with refractory ascites and liver dysfunction that precludes TIPS should be considered for liver transplant. For a bleed that meets the preemptive criteria (Baveno VIII 5.33) the stent is lifesaving and the alternative is worse: the stakes, not the MELD, differ. Baveno VIII 6.4: TIPS and transplant are discussed together; 6.9: renal function is staged.",
+   "notes": "AASLD 2021: patients with high MELD scores, 18 or more, are in general poor candidates for TIPS (Baveno VIII sets no MELD threshold for TIPS; its only MELD 18 is the risk of post-banding ulcer bleeding, 5.47); advanced age, cardiopulmonary insufficiency and sarcopenia predispose to more complications and to encephalopathy; patients with refractory ascites and liver dysfunction that precludes TIPS should be considered for liver transplant. For a bleed that meets the preemptive criteria (Baveno VIII 5.33) the stent is lifesaving and the alternative is worse, so the same MELD is accepted there. Baveno VIII 6.4: TIPS and transplant are discussed together; 6.9: renal function is staged.",
    "ask": [
     "Why can the same MELD allow a preemptive TIPS and argue against an elective one?",
     "In a bleed that meets the criteria the stent saves lives and waiting is worse; in ascites the survival benefit is smaller and not urgent, and a failing liver is harmed by the lost portal perfusion."
@@ -582,7 +582,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "title": "A raised right atrial pressure points to the heart",
    "line": "His right atrial pressure is {ra}, and the portal vein pressure is {pv}. The HVPG of {hvpg} and the PPG of {ppg} are measured against the same raised pressure, so they understate it: congestion, not only sinusoidal resistance, drives the ascites.",
    "notes": "Right-sided congestion lifts the free and the wedged hepatic vein pressures together, so in pure congestion the HVPG stays normal or low; here the " +
-    "HVPG is still raised, so the liver is diseased as well as the heart. For the PPG the reason is that the IVC rises with the right atrium. A high " +
+    "HVPG is still raised, so both the liver and the heart are diseased. The PPG understates it because the IVC pressure rises with the right atrium. A high " +
     "ascitic fluid protein ({fact:protein.gt-2p5-gdl}) also points to a cardiac source (AASLD 2021). His heart is the model's Right heart failure with " +
     "tricuspid regurgitation patient, here on top of his cirrhosis; the regurgitant jet carries the atrial pressure back into the hepatic veins, so the " +
     "hepatic and portal Doppler become pulsatile (the {talk:outflow} talk). Baveno VIII 6.5 names cardiac failure with encephalopathy as the risk of " +
@@ -794,9 +794,9 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "The indication, liver, heart and brain decide",
    "line": "The indication comes first; hepatic, cardiac, renal and neurologic status then decide whether the benefit outweighs the risk.",
-   "notes": "Six states of the model against a healthy reference. Each stent trades a lower PPG for portal blood that bypasses the liver and a heavier right heart. A failing liver cannot spare the portal blood and a congested heart cannot take the blood, so an elective TIPS for ascites is weighed against both; a preemptive or rescue TIPS for a bleed goes ahead more readily. An old episode of encephalopathy, age and frailty are weighed with the rest and decide alone only when the guideline says so.",
+   "notes": "Six states of the model against a healthy reference. Each stent lowers the PPG, but portal blood bypasses the liver and the right heart takes more load. A failing liver cannot spare the portal blood and a congested heart cannot take the extra volume, so an elective TIPS for ascites is weighed against both; a preemptive or rescue TIPS for a bleed goes ahead more readily. An old episode of encephalopathy, age and frailty are weighed with the rest and decide alone only when the guideline says so.",
    "ask": [
-    "Which two organs does an elective TIPS for ascites ask the most of?",
+    "Which two organs does an elective TIPS for ascites stress the most?",
     "The liver, which loses portal perfusion, and the heart, which receives the shunted blood as added preload."
    ],
    "note": "Decision and reason"

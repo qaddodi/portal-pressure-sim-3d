@@ -421,7 +421,7 @@ const BLEED_72H_DATA: CopiedDeck = {
       site: "sin",
       title: "What now?",
       line: "A salvage TIPS. A covered esophageal stent holds the bleeding until it is in. The portosystemic gradient (PSG) falls to {ppg} and "
-        + "the bleeding stops. A rescue TIPS is another thing: a later rebleed, on carvedilol and banding.",
+        + "the bleeding stops. A rescue TIPS is different: it is for a later rebleed on carvedilol and banding.",
       lineAhead: "A salvage TIPS. A covered esophageal stent will hold the bleeding until it is in, and the portosystemic gradient (PSG) will fall.",
       interact: {
         prompt: "Treatment failure at hour 60. What now?",
@@ -464,7 +464,7 @@ const BLEED_72H_DATA: CopiedDeck = {
       kicker: "Day 7",
       site: "sin",
       title: "Day 7",
-      line: "The octreotide stopped when the TIPS went in. The ceftriaxone ran {fact:bleed.antibiotic.duration}; the lactulose goes on. His "
+      line: "The octreotide stopped when the TIPS went in. The ceftriaxone ran {fact:bleed.antibiotic.duration}; the lactulose continues. His "
         + "hemoglobin is {hb}, so he goes home on iron.",
       interact: {
         prompt: "Which drug stopped when the TIPS went in?",

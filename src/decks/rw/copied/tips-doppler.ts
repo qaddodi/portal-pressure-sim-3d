@@ -524,8 +524,8 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
      "velocity is higher than before, and the intrahepatic branches flow toward the stent. A change of {fact:velocity.gt-50-cms} in stent velocity also " +
      "suggests stenosis. The PV velocity column is the main portal vein. The Doppler column draws the stent's velocity over eight seconds of breaths and " +
      "beats, so its highest beat can pass the top of the {fact:velocity.range-90-to-190-cms} band: the band judges one peak reading at one point, not the top of a trace. In the stenosed row the trace " +
-     "sits below the patent stent's, as the row's <90 away from the jet says; the jet itself is the reading on the stenosis slide. Doppler is a screen, not " +
-     "a verdict: in a prospective study of 218 paired examinations in 87 patients each Doppler sign had a sensitivity under 58% and a negative predictive " +
+     "sits below the patent stent's, as the row's <90 away from the jet says; the jet itself is the reading on the stenosis slide. Doppler screens for dysfunction " +
+     "but does not settle it: in a prospective study of 218 paired examinations in 87 patients each Doppler sign had a sensitivity under 58% and a negative predictive " +
      "value under 73%, so dysfunction cannot be ruled out by Doppler alone (Nicolas, World J Hepatol 2017, PMID 29026464), and abnormal velocities on a " +
      "covered stent's baseline study predicted later dysfunction poorly (Habibollahi, Ultrasound Q 2020, PMID 31136539).",
    "ask": [

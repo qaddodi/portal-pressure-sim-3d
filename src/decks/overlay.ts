@@ -54,7 +54,7 @@ const SPLIT: Readonly<Record<string, SplitSlide>> = {
   'meso-rex/months': { against: 'Chronic PVT', againstNote: 'Before the bypass', label: 'Months later', labelNote: 'After the Rex bypass', with: 'child' },
   'cause-treated/year2': { against: 'Start carvedilol', againstNote: 'Before the virus is cured', label: 'Two years after cure', labelNote: 'After the cause was cured', with: 'before' },
   // (owner, 8 Dec, "do it" on the ascites recs: a high portal pressure on both sides, ascites on one; the left figure is the lobule slide's schistosomiasis patient)
-  'ascites/where-fig': { against: 'Schistosomiasis', againstNote: 'Block before the sinusoids', label: 'Fills with ascites', labelNote: 'Cirrhosis, a sinusoidal block', with: 'where' },
+  'ascites/where-fig': { against: 'Schistosomiasis', againstNote: 'Block before the sinusoids', label: 'Develops ascites', labelNote: 'Cirrhosis, a sinusoidal block', with: 'where' },
 };
 
 /** Questions inside the talk, by slide (decks/interact.ts). His 11 Dec 2026 picks (ask first, a decision a year in Ten years); the words come from the slides' own notes and statements. */
@@ -138,7 +138,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
     ] },
   },
   'variceal-bleed/blood-paper': {
-    prompt: 'In 921 patients with severe upper gastrointestinal bleeding, transfusing below {fact:hemoglobin.below-7-gdl} was set against below {fact:hemoglobin.below-9-gdl}. What share of the restrictive group was alive at 6 weeks?',
+    prompt: 'In 921 patients with severe upper gastrointestinal bleeding, transfusing below {fact:hemoglobin.below-7-gdl} was compared with below {fact:hemoglobin.below-9-gdl}. What share of the restrictive group was alive at 6 weeks?',
     commit: { kind: 'choose', options: [
       { text: 'About 80%', why: 'Higher: 95% of the restrictive group were alive at 6 weeks, against 91% of the liberal group (Villanueva 2013).' },
       { text: 'About 88%', why: 'Higher: 95% of the restrictive group were alive at 6 weeks, against 91% of the liberal group (Villanueva 2013).' },
@@ -284,7 +284,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
       options: [
         {
           text: 'The HVPG stays down and no ascites forms',
-          why: 'The HVPG still rises. Carvedilol lowers the pressure under the injury, it does not cancel the injury.',
+          why: 'The HVPG still rises. Carvedilol lowers the pressure, but it does not undo the injury.',
         },
         {
           text: 'The HVPG rises, but little ascites forms',
@@ -314,7 +314,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
         },
         {
           text: 'It falls',
-          why: 'Vasodilation lowers the pressure, and the body answers with a faster heart. Carvedilol blunts that answer, it does not reverse it.',
+          why: 'Vasodilation lowers the pressure, and the heart rate rises in response. Carvedilol blunts that response; it does not reverse it.',
         },
       ],
     },

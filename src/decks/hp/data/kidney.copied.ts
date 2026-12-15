@@ -35,8 +35,8 @@ const DECK_DATA: CopiedDeck = {
     "contraindicated or not tolerated (Baveno VIII 6.18 to 6.20)."
   ],
   [
-   "Why can no pressure on the card stand in for a renal assessment before a TIPS for ascites?",
-   "The MAP and the APP are pressures, with no filtration behind them. Baveno VIII 6.9 asks for renal function to be assessed and chronic kidney disease staged by eGFR for risk stratification."
+   "Why can no pressure on the card replace a renal assessment before a TIPS for ascites?",
+   "The MAP and the APP are pressures; neither measures filtration. Baveno VIII 6.9 asks for renal function to be assessed and chronic kidney disease staged by eGFR for risk stratification."
   ]
  ],
  "summary": "Why the kidney holds sodium behind the sinusoids and not the portal vein, what months off diuretics do, when carvedilol is held, HRS-AKI, and the steps before a TIPS.",
@@ -84,7 +84,7 @@ const DECK_DATA: CopiedDeck = {
     "button shows the man with schistosomiasis.",
    "notes": "Schistosomiasis blocks the flow in the portal venules, upstream of the sinusoids, so his portal vein pressure is high while the pressure inside his " +
     "liver stays near normal. His kidney excretes the sodium he eats, less what leaves by other routes, and he forms no ascites. The man with cirrhosis has " +
-    "the same order of portal pressure behind a sinusoidal block, and his kidney retains sodium the day his diuretics stop. The next two slides are the " +
+    "a similar portal pressure behind a sinusoidal block, and his kidney retains sodium the day his diuretics stop. The next two slides are the " +
     "studies that separated the two pressures. The model's kidney reads the sinusoidal gradient, the pressure an HVPG measures, together with the filling " +
     "of the arteries; the {talk:lobule} talk shows where each lesion lies.",
    "ask": [
@@ -126,7 +126,7 @@ const DECK_DATA: CopiedDeck = {
     "closed retained sodium and formed ascites.",
    "notes": "Earlier work had shown that dogs with the same cirrhosis and an end-to-side shunt, which lowers the portal vein pressure but leaves the liver's " +
     "outflow blocked, still retained sodium before ascites formed. A side-to-side shunt also lets the liver drain backward through the portal vein, so the " +
-    "sinusoids are decompressed. Most of the dogs then held their balance on a higher sodium intake. Given a mineralocorticoid, the dogs that formed " +
+    "sinusoids are decompressed. Most of the dogs then stayed in balance on a higher sodium intake. Given a mineralocorticoid, the dogs that formed " +
     "ascites had a narrowed shunt or a gradient left across it, and those that escaped had a wide-open one, though both were equally cirrhotic. The authors " +
     "concluded that normalizing the pressure inside the liver removes the early renal sodium retention that is not due to portal venous hypertension or to " +
     "the ascites itself.",
@@ -226,10 +226,10 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "The abdominal perfusion pressure is MAP minus IAP",
    "line": "The intra-abdominal pressure (IAP) is subtracted from the MAP. At a blood pressure of {map} and an IAP of {iap}, the abdominal perfusion pressure (APP) is {rpp}.",
-   "notes": "The definition is that of the World Society of the Abdominal Compartment Syndrome (WSACS). In health the IAP is about 5 mmHg and lowers the APP " +
+   "notes": "The definition comes from the World Society of the Abdominal Compartment Syndrome (WSACS). In health the IAP is about 5 mmHg and lowers the APP " +
     "little. The WSACS consensus did not support an APP-directed resuscitation target (PMID 23673399). The blood pressure itself keeps Baveno VIII " +
     "4.6's lines (systolic {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}). The tile is not the renal perfusion pressure either, which is the " +
-    "renal artery less the renal vein. The model has no creatinine, so it cannot say whether a kidney is injured or recovering. Tense ascites lowers the " +
+    "renal artery pressure minus the renal vein pressure. The model has no creatinine, so it cannot say whether a kidney is injured or recovering. Tense ascites lowers the " +
     "APP by raising the IAP, and paracentesis raises it again; this is the one slide that shows it, because the decisions that follow read the blood " +
     "pressure and the creatinine, not the APP.",
    "ask": [
@@ -282,7 +282,7 @@ const DECK_DATA: CopiedDeck = {
    "line": "Later he stops his diuretics. Four months on, {asc} of ascites has accumulated and the IAP has risen from {iap@pressure} to {iap}, with his MAP at {map}. His urine sodium, " +
     "{una@two} the day after he stopped, is back to {una}.",
    "notes": "The IAP rises with the volume of ascites, and more steeply once the ascites is tense. The MAP falls only slightly, so the APP falls mostly by the rise " +
-    "in IAP. A steady state is a balance: whatever the kidney is told, it excretes what is eaten once the retained sodium has gone somewhere. Here it has " +
+    "in IAP. At steady state sodium is in balance: even a kidney signaled to retain it excretes what is eaten once the retained sodium has collected somewhere. Here it has " +
     "gone into the ascites, so the urine sodium recovers while the ascites stays. In the model, renin falls as the retained fluid refills the circulation, " +
     "and stays raised. In patients, tense ascites also compresses the renal veins and reduces urine output; the model has no GFR or creatinine and does not " +
     "diagnose HRS-AKI. The serum albumin falls over the four months, as in the {talk:ascites} talk.",

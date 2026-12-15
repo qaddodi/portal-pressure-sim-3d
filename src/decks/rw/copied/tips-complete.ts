@@ -250,7 +250,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "site": "sin",
    "title": "TIPS also treats refractory hydrothorax and Budd–Chiari",
    "line": "Baveno VIII considers TIPS for refractory hydrothorax, Budd–Chiari syndrome when recanalization fails, main portal vein thrombosis that does not improve on anticoagulation, and a fundal bleed.",
-   "notes": "Baveno VIII 6.7: hepatic hydrothorax refractory to standard medical treatment (the model draws no chest). 8.34: in Budd–Chiari syndrome, when medical management is not enough and recanalization is not an option or has failed, TIPS is the recommended next step; the {talk:budd-chiari} talk shows the DIPS used when no hepatic vein can be reached. 9.26: in cirrhosis with main portal vein thrombosis that does not improve on anticoagulation and who have complications of portal hypertension or are potential transplant candidates; 9.27: TIPS may be first-line in main portal vein thrombosis with complications and a contraindication to anticoagulation (weak). 5.41: TIPS with or without variceal embolization as soon as possible after a GOV2 or IGV1 bleed; the last slides compare it with balloon-occluded retrograde transvenous obliteration (BRTO). 5.44 adds severe or refractory bleeding from portal hypertensive gastropathy, where TIPS is the most effective rescue therapy.",
+   "notes": "Baveno VIII 6.7: hepatic hydrothorax refractory to standard medical treatment (the model draws no chest). 8.34: in Budd–Chiari syndrome, when medical management is not enough and recanalization is not an option or has failed, TIPS is the recommended next step; the {talk:budd-chiari} talk shows the DIPS used when no hepatic vein can be reached. 9.26: for patients with cirrhosis whose main portal vein thrombosis does not improve on anticoagulation and who have complications of portal hypertension or are potential transplant candidates; 9.27: TIPS may be first-line in main portal vein thrombosis with complications and a contraindication to anticoagulation (weak). 5.41: TIPS with or without variceal embolization as soon as possible after a GOV2 or IGV1 bleed; the last slides compare it with balloon-occluded retrograde transvenous obliteration (BRTO). 5.44 adds severe or refractory bleeding from portal hypertensive gastropathy, where TIPS is the most effective rescue therapy.",
    "ask": [
     "Name three indications for TIPS other than a variceal bleed or ascites.",
     "Refractory hepatic hydrothorax, Budd–Chiari syndrome when recanalization fails, and main portal vein thrombosis that does not improve on anticoagulation."
@@ -425,7 +425,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Each shunt trades gradient for blood that bypasses the liver",
    "line": "From {ppg}, a drug lowers the PPG slightly, and liver blood flow with it. Each shunt lowers it further and sends portal blood around the liver; the artery holds the flow.",
-   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current position. The drugs move him a little, down and slightly to the left. With a TIPS, a mesocaval shunt or a portocaval shunt, he lands well below the {fact:ppg.under-12-mmhg} line and far to the right: most portal flow bypasses the liver, though the hepatic artery keeps liver blood flow close to where it started. A larger stent lies further down and to the right than a smaller one. The chart puts the shunted share of the blood across. These are the model's numbers for one patient, not trial results. Surgical shunts are compared in the {talk:meso-rex} talk.",
+   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current position. The drugs move him a little, down and slightly to the left. With a TIPS, a mesocaval shunt or a portocaval shunt, he lands well below the {fact:ppg.under-12-mmhg} line and far to the right: most portal flow bypasses the liver, though the hepatic artery keeps liver blood flow close to where it started. A larger stent lies further down and to the right than a smaller one. The horizontal axis is the shunted share of the blood. These are the model's numbers for one patient, not trial results. Surgical shunts are compared in the {talk:meso-rex} talk.",
    "ask": [
     "Which treatment on the chart lowers the gradient the most, and what is its downside?",
     "The portocaval shunt: it lowers the gradient the most, and all portal flow bypasses the liver."
@@ -665,7 +665,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "caseQ": "Do you narrow the stent?",
    "kicker": "After the stent",
    "site": "sin",
-   "title": "Treat the precipitant and lactulose together; reduce the stent last",
+   "title": "Treat the precipitant, give lactulose; reduce the stent last",
    "line": "Look for infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia and treat them while giving lactulose. Add rifaximin after a recurrence. If HE recurs or persists despite this, a large spontaneous shunt can be embolized or the stent reduced or occluded.",
    "notes": "Overt hepatic encephalopathy is a recognized complication of TIPS: more portal blood reaches the systemic circulation without first-pass hepatic clearance. Baveno VIII 6.17 makes shunt embolization and narrowing or closing the TIPS a weak recommendation; 6.12 recommends embolizing large spontaneous shunts in any recurrent or persistent encephalopathy, with a transplant discussion, and 5.34 says refractory encephalopathy after a TIPS may raise a patient's transplant priority. TIPS reduction is last because it reverses part of the portal decompression. The model has no ammonia or brain; the fraction of the blood that bypasses the liver stands in for the risk.",
    "ask": [
@@ -938,7 +938,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "notes": "Four states of decompensated cirrhosis, each from its slide. In the table an 8 mm stent takes the PSG below {fact:ppg.under-12-mmhg} and a 12 mm stent only a little lower, while a short 6 mm waist in a 10 mm stent leaves it about as open as an 8 mm one. The last column is the model's index of encephalopathy risk, not a clinical score. The DIPS patient has Budd–Chiari syndrome and a table of her own in that talk.",
    "ask": [
     "What is the trade-off of every portosystemic shunt?",
-    "A lower gradient against less hepatic portal perfusion and more hepatic encephalopathy."
+    "A lower gradient in exchange for less hepatic portal perfusion and more hepatic encephalopathy."
    ]
   }
  ],

@@ -166,7 +166,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
     "A man with polycythemia vera has Budd–Chiari syndrome. Is the search for a cause finished?",
     "No. Adults without cirrhosis often have more than one cause, which may be occult, so the work-up is systematic and thorough (Baveno VIII 8.3)."
    ],
-   "notes": "Source: Baveno VIII 8.3 (strong): in adults without cirrhosis, vascular liver diseases are often associated with more than one aetiological factor, which may be occult at presentation, and a comprehensive work-up is advised. The detail is the EASL 2016 guideline on vascular diseases of the liver: inherited and acquired thrombophilia (protein S, protein C, antithrombin, factor V Leiden, the prothrombin gene variant, and antiphospholipid antibodies, repeated later if positive); a myeloproliferative neoplasm (JAK2 V617F first, then CALR if it is negative, then bone marrow histology and a hematologist); paroxysmal nocturnal hemoglobinuria (PNH); autoimmune disorders. Oral contraceptives and pregnancy are risk factors, which is why Baveno VIII counsels women with vascular liver disease on non-oestrogen contraception (8.15). Finding one cause does not end the search, and the cause treated changes the plan: with a myeloproliferative neoplasm anticoagulation is indefinite and the neoplasm is treated. Here the case already carries polycythemia vera; the model does not simulate the cause."
+   "notes": "Source: Baveno VIII 8.3 (strong): in adults without cirrhosis, vascular liver diseases are often associated with more than one etiological factor, which may be occult at presentation, and a comprehensive work-up is advised. The detail is the EASL 2016 guideline on vascular diseases of the liver: inherited and acquired thrombophilia (protein S, protein C, antithrombin, factor V Leiden, the prothrombin gene variant, and antiphospholipid antibodies, repeated later if positive); a myeloproliferative neoplasm (JAK2 V617F first, then CALR if it is negative, then bone marrow histology and a hematologist); paroxysmal nocturnal hemoglobinuria (PNH); autoimmune disorders. Oral contraceptives and pregnancy are risk factors, which is why Baveno VIII counsels women with vascular liver disease on non-estrogen contraception (8.15). Finding one cause does not end the search, and the cause changes the plan: with a myeloproliferative neoplasm anticoagulation is indefinite and the neoplasm is treated. This patient is already known to have polycythemia vera; the model does not simulate the cause."
   },
   {
    "id": "ladder",
@@ -493,7 +493,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
     "Why is the LI-RADS classification not used in Budd–Chiari syndrome?",
     "It cannot be applied to these nodules. MRI with a hepatobiliary agent is used instead, and suspected HCC needs histology (Baveno VIII 8.30)."
    ],
-   "question": "A patient has chronic Budd–Chiari syndrome. How is HCC surveilled, and does LI-RADS apply?"
+   "question": "A patient has chronic Budd–Chiari syndrome. How do you screen for HCC, and does LI-RADS apply?"
   },
   {
    "id": "summary",

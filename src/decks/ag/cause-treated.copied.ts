@@ -86,7 +86,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Why start carvedilol before the virus is cured?",
    "vignette": "A 52-year-old man with hepatitis C cirrhosis, diagnosed at blood donation, starts sofosbuvir-velpatasvir. He feels well and has never had ascites or bleeding.",
-   "line": "His liver stiffness (LSM) of {lsm} is below the {fact:lsm.below-25-kpa} that rules CSPH in by stiffness alone; with platelets of {plt}, CSPH is likely but not ruled in. ANTICIPATE can still call CSPH, and the HVPG of {hvpg} confirms it, so carvedilol starts with the antivirals.",
+   "line": "His liver stiffness (LSM) of {lsm} is below the {fact:lsm.below-25-kpa} that rules CSPH in by stiffness alone; with platelets of {plt}, CSPH is likely but not ruled in. ANTICIPATE can still rule CSPH in, and the HVPG of {hvpg} confirms it, so carvedilol starts with the antivirals.",
    "notes": "Curing hepatitis C does not lower the portal pressure at once. In the indeterminate zone between 15 and 25 kPa, Baveno VIII calls CSPH present when a validated model such as ANTICIPATE puts its probability at {fact:anticipate.ormore-75-pct} or more. Note: in the model the patient is off carvedilol, so the changes that follow come from treating the cause alone.",
    "ask": [
     "Why start carvedilol now, if the virus will soon be cured?",

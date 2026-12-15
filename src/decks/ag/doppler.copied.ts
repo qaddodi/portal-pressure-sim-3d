@@ -163,7 +163,7 @@ const DOPPLER_DATA: CopiedDeck = {
    "kicker": "Doppler",
    "title": "Portal Doppler after a meal",
    "line": "Within 30 minutes of a meal, the splanchnic arterioles dilate and portal flow rises by {fact:flow.range-40-to-80-pct}. Scan fasting, or velocity is overestimated and slow flow missed.",
-   "notes": "The response is called postprandial hyperemia. Portal velocity rises by up to 100%, and the rise is still present at 1 hour; it is blunted in cirrhosis. A normal liver accommodates the extra flow with little rise in pressure. The slow flow a meal can mask is that of early cirrhosis. Liver stiffness also rises after a meal, which is why VCTE (FibroScan) is also done fasting.",
+   "notes": "The response is called postprandial hyperemia. Portal velocity rises by up to 100%, and the rise is still present at 1 hour; it is blunted in cirrhosis. A normal liver accommodates the extra flow with little rise in pressure. A meal can mask the slow flow of early cirrhosis. Liver stiffness also rises after a meal, which is why VCTE (FibroScan) is also done fasting.",
    "ask": [
     "Why is portal Doppler done fasting?",
     "A meal raises portal flow and velocity, which can mask the slow flow of portal hypertension."
@@ -254,7 +254,7 @@ const DOPPLER_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Doppler before a TIPS is considered",
    "line": "The spectrum is below the baseline: portal flow is hepatofugal, out through a splenorenal shunt. It signals a large spontaneous shunt and a worse prognosis.",
-   "notes": "Hepatofugal flow appears in advanced cirrhosis, when intrahepatic resistance exceeds that of the collaterals. The liver then depends on the hepatic artery. It raises the risk of portal vein thrombosis and of hepatic encephalopathy, and it is a caution before TIPS. Bidirectional (to-and-fro) flow precedes full reversal. On the color map the reversed portal and splenic veins are blue, the color of flow away from the transducer. Read the direction in the splenic and superior mesenteric veins as well as the portal trunk. In 222 patients with cirrhosis, 10.8% had bidirectional or reversed portal flow; they had lower albumin, worse Child–Pugh and MELD scores, a splenorenal shunt, and lower survival in Child–Pugh B and C (Kondo and colleagues, World J Gastroenterol 2015).",
+   "notes": "Hepatofugal flow appears in advanced cirrhosis, when intrahepatic resistance exceeds that of the collaterals. The liver then depends on the hepatic artery. It raises the risk of portal vein thrombosis and of hepatic encephalopathy, and it is a caution before TIPS. Bidirectional (to-and-fro) flow precedes full reversal. On the color map the reversed portal and splenic veins are blue, the color of flow away from the transducer. Read the direction in the portal trunk and also in the splenic and superior mesenteric veins. In 222 patients with cirrhosis, 10.8% had bidirectional or reversed portal flow; they had lower albumin, worse Child–Pugh and MELD scores, a splenorenal shunt, and lower survival in Child–Pugh B and C (Kondo and colleagues, World J Gastroenterol 2015).",
    "ask": [
     "What does hepatofugal portal flow tell you about the liver?",
     "Intrahepatic resistance exceeds that of the collaterals, so portal blood leaves through them: advanced cirrhosis."

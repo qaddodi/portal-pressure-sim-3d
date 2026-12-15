@@ -37,7 +37,7 @@ const DECK_DATA: CopiedDeck = {
  "checks": [
   [
    "A woman with MASLD cirrhosis and a BMI of 35 has an HVPG of {hvpg@under} and a PPG of {ppg@under}. Which measurement better reflects the true gradient, and does the HVPG still count?",
-   "The PPG: in MASLD cirrhosis the HVPG can underestimate the gradient. An HVPG {fact:csph.hvpg} still goes with a higher risk of decompensation."
+   "The PPG: in MASLD cirrhosis the HVPG can underestimate the gradient. An HVPG {fact:csph.hvpg} still carries a higher risk of decompensation."
   ],
   [
    "Why is an LSM of 27 kPa not enough to rule CSPH in at a BMI of 34?",
@@ -76,7 +76,7 @@ const DECK_DATA: CopiedDeck = {
    "caseQ": "Will her HVPG reflect the full portal pressure gradient?",
    "kicker": "The two gradients",
    "site": "sin",
-   "title": "In MASLD with obesity, does the HVPG tell the whole story?",
+   "title": "In MASLD with obesity, is the HVPG the whole gradient?",
    "cite": "Baveno VIII 2.5",
    "line": "Her HVPG is {hvpg}, yet the PPG is {ppg}. Presinusoidal resistance lies upstream of the sinusoids, so the wedged hepatic venous pressure (WHVP) does not reflect it.",
    "notes": "Baveno VIII (2.5) says that in MASLD-related compensated advanced chronic liver disease (cACLD) the HVPG may underestimate the true portal pressure gradient. The model represents that as added presinusoidal resistance, in the portal venules and periportal fibrosis. That placement is the model's explanation, not a proven mechanism, and it overstates the effect: in patients the difference is smaller and variable. The BMI and the diabetes are in the case only; the model has neither.",
@@ -352,7 +352,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Are the new drugs safe, and do they treat the cirrhosis?",
    "line": "SGLT2 inhibitors and GLP-1-based therapies can be used safely in cACLD for their approved indications. No drug is approved for MASLD cirrhosis itself.",
-   "notes": "Baveno VIII 2.19 adds the condition that there be no contraindication; those indications are type 2 diabetes, and obesity as well for the GLP-1 class. Efficacy data from patients without cirrhosis should not be carried over to established cirrhosis (2.17). Management therefore rests on lifestyle, the metabolic comorbidities, preventing decompensation and referral for trials (2.18). In the US, resmetirom (approved March 2024) and semaglutide (approved August 2025) carry an indication for MASH with moderate to advanced fibrosis, F2 to F3, and both labels are written for non-cirrhotic liver, so neither covers a patient with cirrhosis; a cirrhosis indication waits on outcome trials. That status was checked on 11 December 2026 and moves quickly. The model has no drug for this, so the card holds the rules. (Baveno VIII 2.17, 2.18, 2.19.)",
+   "notes": "Baveno VIII 2.19 adds the condition that there be no contraindication; those indications are type 2 diabetes, and obesity as well for the GLP-1 class. Efficacy data from patients without cirrhosis should not be carried over to established cirrhosis (2.17). Management therefore rests on lifestyle, the metabolic comorbidities, preventing decompensation and referral for trials (2.18). In the US, resmetirom (approved March 2024) and semaglutide (approved August 2025) carry an indication for MASH with moderate to advanced fibrosis, F2 to F3, and both labels are written for non-cirrhotic liver, so neither covers a patient with cirrhosis; a cirrhosis indication awaits outcome trials. That status was checked on 11 December 2026 and changes quickly. The model has no drug for this, so the card holds the rules. (Baveno VIII 2.17, 2.18, 2.19.)",
    "ask": [
     "A patient with MASLD cirrhosis and type 2 diabetes is offered a GLP-1 receptor agonist. Is it safe, and is it a treatment for the cirrhosis?",
     "It is safe for the diabetes. No drug is approved for MASLD cirrhosis itself."
@@ -379,7 +379,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "With alcohol use, is cutting down enough?",
    "cite": "Baveno VIII 2.1, 2.2",
    "line": "In another patient with CSPH, alcohol use adds to the liver injury of MASLD. In alcohol-associated disease Baveno VIII favors complete abstinence over reduction (2.2), and he is advised to stop too.",
-   "notes": "Return to or continuation of alcohol use is a major driver of liver-related events in alcohol-associated cACLD (Baveno VIII 2.1), which is the setting of statement 2.2. The encouragement for all cirrhosis is a consensus statement that still stands from earlier Baveno meetings that Baveno VIII leaves standing, so a man with MASH who drinks heavily is advised to stop. The model has no alcohol, so the numbers show his cirrhosis only.",
+   "notes": "Return to or continuation of alcohol use is a major driver of liver-related events in alcohol-associated cACLD (Baveno VIII 2.1), which is the setting of statement 2.2. For cirrhosis of any cause, the advice to stop is a consensus statement carried over from earlier Baveno meetings, so a man with MASH who drinks heavily is advised to stop. The model has no alcohol, so the numbers show his cirrhosis only.",
    "ask": [
     "A man with MASH cirrhosis drinks four beers a night. Is cutting down enough?",
     "No. Complete abstinence is favored over reduction (Baveno VIII 2.2, in alcohol-associated disease), and he is advised to stop."

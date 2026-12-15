@@ -18,7 +18,7 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   [/ \(abstract read\)/g, ''],
   [/ \(abstract read, (PMID \d+)\)/g, ' ($1)'],
   [/ ?None of those three has an abstract on PubMed, so only their titles were read and none of their details are given here\./g, ''],
-  [/ That status was checked on \d+ \w+ \d{4} and moves quickly\./g, ' That status moves quickly.'],
+  [/ That status was checked on \d+ \w+ \d{4} and changes quickly\./g, ' That status changes quickly.'],
   [/\bThe abstract gives\b/g, 'The paper gives'],
   [/\bas its abstract reported it\b/g, 'as the paper reported it'],
   // Ascites
@@ -67,7 +67,6 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   ['She is still taking carvedilol here, which is the state that triggers the rule.', 'She is still taking carvedilol, which is the situation the rule covers.'],
   [', and the values are compared with the prebleed state', ''],
   ['The algorithm is the first visit as Baveno VIII draws it, applied to her LSM and platelet count.', 'This is the first-visit pathway of Baveno VIII, applied to her LSM and platelet count.'],
-  ['The packed red cells win back part of the', 'The packed red cells restore part of the'],
   // The Doppler talk, the portal vein clots, the causes treated
   [', as this monitor reads it', ''],
   ['She sits in the red cell.', 'She falls in the cell that calls for long-term anticoagulation.'],
@@ -82,7 +81,7 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   ],
   ['Here the HVPG falls at the pace of the LSM, faster than in patients:', 'In this patient the HVPG falls at the pace of the LSM, faster than is usual:'],
   // The lobule: how the figure's cells are laid out is the figure's business
-  [' Under Voronoi the figure lets the cells round the lobule in focus vary, and gives that one a cell of its own so that it meets its neighbours with no gap.', ''],
+  [' Under Voronoi the figure lets the cells round the lobule in focus vary, and gives that one a cell of its own so that it meets its neighbors with no gap.', ''],
   // The portal circulation
   [' Colored by origin, each vein keeps the color of its source, and the colors run side by side into the portal vein.', ''],
   ['the drawn 100 nm is a round figure inside that range', '100 nm is a round figure within that range'],
@@ -95,7 +94,6 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   // Batch 2: pointers at the picture and reading directions, said as a textbook says them
   ['so his blood pressure and heart rate are shown instead.', 'so the blood pressure and heart rate, not the hemoglobin, show the early loss.'],
   [', so the varix is not shown here.', ': its early effect is on the portal pressure, not on the varix.'],
-  ['Read beside PREDESCI, it is why the line is CSPH:', 'Together with PREDESCI, it explains why the line is CSPH:'],
   ['The four patients have a similar portal vein pressure.', 'These patients have a similar portal vein pressure.'],
   ['Read down the rows as the blood flows:', 'The rows follow the path of the blood:'],
   [
@@ -115,13 +113,6 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   [' on the figure is the PPG plus', ' is the PPG plus'],
   ['No vessel stands out on the figure because', 'No one vessel stands out because'],
   ['On the figure the hepatic artery and the sinusoids narrow when the buffer is off.', 'When the buffer is off, the hepatic artery and the sinusoids narrow.'],
-  // The early TIPS trial: the sentence said "under that reference" with nothing before it; the same statement is worded in full in the TIPS talk
-  [
-    'AASLD 2024 needs no beta-blocker after a TIPS under that reference (stated for gastric varices); '
-      + 'the lost portal perfusion of the sinusoids is the reason the stent is kept for high-risk patients.',
-    'AASLD 2024 does not require a nonselective beta-blocker after a TIPS once the portosystemic gradient is below the variceal reference (stated for gastric varices). '
-      + 'The stent is kept for high-risk patients because it takes portal perfusion away from the sinusoids.',
-  ],
   // Batch 3: "Here ..." said of the picture, the illustrative numbers, the Baveno carry-overs, American spelling
   [' He is measured here to show the method.', ' The HVPG is measured to show the method.'],
   ['Here the HVPG is measured to show the fall; in practice carvedilol', 'In studies the HVPG shows the fall; in practice carvedilol'],
@@ -135,13 +126,11 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   ['Here a varix is graded by size alone.', 'Varices can be graded by size alone.'],
   ['Here the splanchnic arteriolar tone is varied. ', ''],
   ['Here LSM follows', 'LSM follows'],
-  ['Here the case already carries polycythemia vera.', 'This patient already has polycythemia vera.'],
   [/(^|[.;:] )Here (?=\S)/g, '$1In this patient '],
   ['The tracing drawn here is time-compressed.', 'The tracing is time-compressed.'],
   ['The waist drawn here is focal,', 'The waist is focal,'],
   ['portal vein thrombosis is used here because it shows', 'portal vein thrombosis is the example because it shows'],
   [' at every diameter here,', ' at every diameter,'],
-  ['statement that still stands from earlier Baveno meetings that Baveno VIII leaves standing', 'statement carried over from earlier Baveno meetings'],
   [
     'is an earlier Baveno statement that Baveno VIII leaves standing, in candidates for non-hepatic abdominal surgery',
     'in candidates for non-hepatic abdominal surgery is carried over from earlier Baveno consensus',
@@ -154,8 +143,6 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   [/([;:]) here\b/g, '$1 in this patient'],
   [' and here the ascites', ' and in this patient the ascites'],
   ['The fasting value here is', 'The fasting value is'],
-  ['single-centre', 'single-center'],
-  ['one centre', 'one center'],
   ['analogue', 'analog'],
   // Batch 4: table words, a garbled randomization ratio, "as shown"
   ['it is held, so it has no row.', 'it is held, so its effect does not last.'],

@@ -23,7 +23,7 @@ export const WHERE_SLIDES: Slide[] = [
         label: "Portal vein thrombosis",
         short: "PVT",
         preset: "pvt-chronic",
-        title: "Portal vein thrombosis (PVT) holds pressure before the liver",
+        title: "In portal vein thrombosis (PVT) the block lies before the liver",
         line:
           "Upstream of the clot the portal vein is at {pv}, but the cavernoma brings blood to the lobule at near-normal " +
           "pressure. The sinusoids stay at {sin}, and no ascites forms.",
@@ -63,9 +63,9 @@ export const WHERE_SLIDES: Slide[] = [
     key: ["sin"],
     kicker: "Where the pressure is",
     site: "presin",
-    title: "Why does schistosomiasis stay dry?",
+    title: "Why is ascites uncommon in schistosomiasis?",
     line:
-      "In schistosomiasis the portal vein is at {pv}, but the resistance sits in the portal tracts, before the " +
+      "The portal vein is at {pv}, but the resistance lies in the portal tracts, before the " +
       "sinusoids. The sinusoids stay at {sin}, so the liver makes little extra lymph and no ascites forms.",
     notes:
       "The four buttons are four patients with a similar portal vein pressure. Press each in turn and read the lobule: the " +
@@ -99,9 +99,9 @@ export const WHERE_SLIDES: Slide[] = [
       {
         label: "Cirrhosis",
         preset: "cirr-decomp",
-        title: "In cirrhosis the sinusoid outruns the lymphatics",
+        title: "In cirrhosis filtration exceeds lymphatic drainage",
         line:
-          "At {sin} the filtrate into the space of Disse outruns the lymphatics, and the rest weeps from the liver into " +
+          "At {sin} filtration into the space of Disse exceeds lymphatic drainage, and the rest weeps from the liver into " +
           "the peritoneal cavity.",
       },
     ],
@@ -115,7 +115,7 @@ export const WHERE_SLIDES: Slide[] = [
     key: ["sin"],
     kicker: "Where the pressure is",
     site: "presin",
-    title: "What do the lymphatics do behind a presinusoidal block?",
+    title: "What do the lymphatics do after a presinusoidal block?",
     line:
       "Downstream of the portal tract the sinusoid is at {sin}. Filtration into the space of Disse rises only a " +
       "little, and the lymphatics carry all of it.",
@@ -144,14 +144,14 @@ export const WHERE_SLIDES: Slide[] = [
     key: ["asc"],
     kicker: "Where the pressure is",
     site: "sin",
-    title: "Which of the two patients fills with ascites?",
+    title: "Which of the two patients develops ascites?",
     line:
       "Both patients have a high portal vein pressure. Only the cirrhotic liver, its sinusoids at {sin}, makes more " +
       "lymph than the lymphatics carry, and the ascites is {asc}.",
     notes:
-      "Left, the schistosomiasis patient of the lobule slide; right, decompensated cirrhosis on diuretics. A dry " +
-      "abdomen with varices and a large spleen points before the sinusoids: a portal vein clot, schistosomiasis or " +
-      "porto-sinusoidal vascular disorder. Ascites in those patients still happens, less often, and calls for a look " +
+      "Left, the schistosomiasis patient of the lobule slide; right, decompensated cirrhosis on diuretics. No " +
+      "ascites despite varices and a large spleen points to resistance before the sinusoids: a portal vein clot, schistosomiasis or " +
+      "porto-sinusoidal vascular disorder. Those patients can still develop ascites, less often, and it calls for a search " +
       "for another cause as well.",
     ask: [
       "Varices, a 17 cm spleen, normal liver tests and no ascites. Where is the resistance likely to be?",
@@ -202,7 +202,7 @@ export const WHERE_SLIDES: Slide[] = [
     title: "Where along the path of the blood does ascites form?",
     line:
       "The portal vein pressure is high in every patient below the first row. Only a block in or beyond the sinusoids" +
-      " raises the sinusoidal pressure, and in the model only those patients fill with ascites.",
+      " raises the sinusoidal pressure, and in the model only those patients develop ascites.",
     notes:
       "Read down the rows as the blood flows: before the liver, at the portal tract, in the sinusoids, beyond the " +
       "central vein. The wedged hepatic venous pressure reflects the sinusoids, which is why the HVPG is normal in " +

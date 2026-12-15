@@ -207,7 +207,7 @@ const VARICES_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Varices grow as the gradient climbs",
    "line": "Over six months in the model (years in a patient), the HVPG climbs from {hvpg@collat} to {hvpg}, and small varices become large.",
-   "notes": "The time-lapse runs the model's disease clock while the cirrhosis advances; in patients the yearly rate at which small varices turn large is about 1 in 10. Collateral flow increases with the gradient; by the end about two thirds of portal flow is shunted. Congestive splenomegaly sequesters platelets (hypersplenism): thrombocytopenia with a high liver stiffness measurement (LSM) suggests CSPH. Baveno VIII's endoscopy-sparing rule: screening endoscopy can be avoided when LSM is {fact:lsm.lt-20-kpa} and the platelet count is {fact:lsm.ruleout.platelets}.",
+   "notes": "The time-lapse runs the model's disease clock while the cirrhosis advances; in patients about 1 in 10 small varices become large each year. Collateral flow increases with the gradient; by the end about two thirds of portal flow is shunted. Congestive splenomegaly sequesters platelets (hypersplenism): thrombocytopenia with a high liver stiffness measurement (LSM) suggests CSPH. Baveno VIII's endoscopy-sparing rule: screening endoscopy can be avoided when LSM is {fact:lsm.lt-20-kpa} and the platelet count is {fact:lsm.ruleout.platelets}.",
    "ask": [
     "Over six months the HVPG climbs. What happens to the varices?",
     "They grow from small to large as the gradient rises, and more portal flow is shunted through collaterals."
@@ -368,7 +368,7 @@ const VARICES_DATA: CopiedDeck = {
    "title": "Size, red wale marks and liver function predict a first bleed",
    "line": "Beyond the HVPG, a large varix, red wale marks (red streaks that show a thin wall) and Child–Pugh B or C each raise the risk of a first bleed.",
    "notes": "On the scope the marks run lengthwise along the varix, where its wall is thinnest; with the wall stress on the last slide, " +
-    "they are why a varix of the same size and pressure can be the one that ruptures. The scope here shows a large varix carrying them. Child–Pugh B or C " +
+    "they explain why, of two varices of the same size and pressure, one can rupture and the other not. The scope here shows a large varix with them. Child–Pugh B or C " +
     "adds poor hemostasis and a higher portal pressure. How each sign is graded at endoscopy is taught in the {talk:endoscopy} talk.",
    "ask": [
     "What besides the HVPG predicts a first bleed?",
