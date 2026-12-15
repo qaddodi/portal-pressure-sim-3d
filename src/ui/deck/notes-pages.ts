@@ -1434,6 +1434,44 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     }
     return b.blank;
   };
+  /** The charts set taller (growTall), each with the drawing it printed before: a version of a sheet that is not kept puts them back (untall). */
+  const talled = new Map<HTMLElement, Element>();
+  /** The drawings of a chart at the layout widths of TALL_WIDTHS, shortest first (notes-charts.ts `data-tall`), or none. */
+  const talls = (orig: Element): string[] => {
+    try { const a = JSON.parse(orig.getAttribute('data-tall') ?? '[]') as unknown; return Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string') : []; } catch { return []; }
+  };
+  /** Puts back the charts set taller on a version of a sheet that was not kept (their sheet is off the host). */
+  const untall = (): void => {
+    for (const [f, orig] of talled) if (!host.contains(f)) { f.querySelector('svg')?.replaceWith(orig); talled.delete(f); }
+  };
+  /**
+   * A column that ends with a blank over HOLE_MM gets its charts set taller (owner, 15 Dec: "if gaps are big make the figure bigger to fill"): a chart in a column is as wide as the column,
+   * so the way to a bigger one is a chart drawn at a narrower layout width, which is taller and sets its words larger (notes-charts.ts TALL_WIDTHS, `data-tall`). The last chart of the column first,
+   * the tallest drawing that leaves the column whole. A chart that is not in a column of its own (a plate's, a strip across the page) stays as drawn.
+   */
+  const growTall = (): void => {
+    for (const r of regionsOf(sheet)) {
+      for (const c of colsIn(r)) {
+        const foot = (): number => mm(readMetric(r, 'clientHeight')) - held1(c);
+        if (foot() <= HOLE_MM) continue;
+        // (the model's page has no selector search: a column of it holds no drawn chart)
+        const figs = Array.from(c.querySelectorAll?.('figure.pic') ?? [], (e) => e as HTMLElement).filter((f) => !f.classList.contains('wide') && !!f.querySelector('svg[data-tall]')).reverse();
+        for (const f of figs) {
+          const now = f.querySelector('svg')!, orig = talled.get(f) ?? now, alts = talls(orig);
+          for (let k = alts.length - 1; k >= 0 && foot() > HOLE_MM; k--) {
+            const tmp = doc.createElement('div');
+            tmp.innerHTML = alts[k]!;
+            const next = tmp.firstElementChild;
+            if (!next) continue;
+            now.replaceWith(next);
+            if (overCol(c)) { next.replaceWith(now); continue; }
+            talled.set(f, orig);
+            break;
+          }
+        }
+      }
+    }
+  };
   /** How much of a sheet's room it fills: its bands across the page and what its columns hold, as a share. */
   const sheetFill = (sh: HTMLElement): number => {
     const across = bandsOf(sh).reduce((a, b) => a + hOf(b), 0) * n;
@@ -1515,6 +1553,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** Lays one sheet from `q` (the units still to place, in order) with version `t`: what is left for the next sheet, and the marks the sheet is judged by. */
   const laySheet = function* (q: readonly Unit[], t: Try, close = false): Generator<void, { rest: Unit[]; marks: SheetMarks }> {
     laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false; frontKept = false;
+    untall();
     /** the pictures of figure groups that wait for the head of the next sheet */
     const floated: Unit[] = [];
     /** the waiting pictures already tried under their words on this sheet; the blocks whose headings ran ahead of them */
@@ -1733,6 +1772,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (regionEmpty() && regionsOf(sheet).length > 1 && under && (classed(under, 'plate-band') || classed(under, 'wide-band'))) drop(region);
     // (a sheet that kept room for the colophon and does not end the notes gives it back: the next sheet ends them)
     if (rest.length && colo?.parentElement === foot) drop(colo);
+    if (!last) growTall();
     const lone = !!rest[0] && !rest[0].story && floats(rest[0]) && !!rest[1]?.story;
     // (whether the sheet holds anything of `q`: a plate, or a unit in its columns. Not read from what is left: a chart that waited heads what is left, the same unit `q` began with,
     // and what is left can be as long as `q` was, so a sheet of two plates passed for empty and its blocks printed again on the next sheet, 13 Dec)

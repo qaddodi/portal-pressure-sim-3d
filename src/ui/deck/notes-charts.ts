@@ -41,6 +41,10 @@ export const TIME_AXIS_KINDS: readonly string[] = ['trace', 'reading'];
  *  apart (owner, 14 Dec: "the full width ladder looks like shit"), and the flows bar, a fixed set of vessels, stretched the same way. A new kind is a column chart unless it is listed here. */
 export const STRIP_KINDS: readonly string[] = TIME_AXIS_KINDS;
 const STRIP = { ...PRINT, print: { w: STRIP_W } } as const;
+/** The layout widths a chart is also drawn at, px, widest first (`data-tall`): a narrower layout is a taller picture with larger words. The least width is where the card's largest word
+ *  (13.6 px) prints at the key line's size (10.5 pt) in the widest column. */
+export const TALL_WIDTHS: readonly number[] = [370, 345, 320];
+const widthOf = (svg: string): number => Number(/^<svg [^>]*viewBox="[-\d.]+ [-\d.]+ ([\d.]+) [\d.]+"/.exec(svg)?.[1]);
 const heightOf = (svg: string): number => Number(/^<svg [^>]*viewBox="[-\d.]+ [-\d.]+ [\d.]+ ([\d.]+)"/.exec(svg)?.[1]);
 const attr = (v: string): string => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -181,7 +185,7 @@ const noFlow = (deckId: string): Map<string, string> => { let m = noFlows.get(de
 export const noFlowLines = (deckId: string): ReadonlyMap<string, string> => noFlow(deckId);
 
 /** The SVG pictures a slide's data card draws, in its order; none for a slide with no chart card (a title, a device card, a slide with no data card) or one that plays live. */
-export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, step?: PrintStep): string[] {
+export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, step?: PrintStep, width: number = PRINT_CHART_W): string[] {
   // (a slide the deck calls a deliberate exaggeration prints no chart: its readings are past the real ones)
   if (isExaggerated(slide)) return [];
   const i = deck.slides.findIndex((s) => s.id === slide.id), cs = copiedOf(deck.id)?.slides[i] as
@@ -194,29 +198,49 @@ export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, s
     if (dopplerFlow(rec) === 'still') noFlow(deck.id).set(slide.id, dopplerNoFlowLine(rec));
     return [];
   }
-  let html = '';
-  try {
-    const card = createElement(ToolCard, { deck, slide });
-    const env = step ? { ...PRINT, print: { w: stepW(), step } } : PRINT;
-    // (a step's picture has ids of its own: the pictures of one slide's steps stand on one page)
-    const prefix = step ? `${idPrefix(i)}k${Object.values(step.clocks).join('_')}` : idPrefix(i);
-    html = renderToStaticMarkup(createElement(ChartEnv.Provider, { value: env }, card), { identifierPrefix: prefix });
-  } catch { return []; }
   const kind = String(cs?.tool?.kind ?? '');
+  /** The slide's card rendered to markup at `env`'s width, its pictures that did get their numbers. */
+  const render = (env: object, prefix: string): { html: string; got: string[] } | null => {
+    try {
+      const html = renderToStaticMarkup(createElement(ChartEnv.Provider, { value: env }, createElement(ToolCard, { deck, slide })), { identifierPrefix: prefix });
+      return { html, got: [...html.matchAll(PICTURE)].map((m) => m[1]!) };
+    } catch { return null; }
+  };
+  // (a step's picture has ids of its own: the pictures of one slide's steps stand on one page)
+  const prefix = step ? `${idPrefix(i)}k${Object.values(step.clocks).join('_')}` : idPrefix(i);
+  const main = render(step ? { ...PRINT, print: { w: stepW(), step } } : width === PRINT_CHART_W ? PRINT : { ...PRINT, print: { w: width } }, prefix);
+  if (!main) return [];
+  const html = main.html;
   const zone = [...html.matchAll(PICTURE)].map((m) => /rule of five: ([^.]+)\.?$/.exec(labelOf(m[1]!))?.[1]).find(Boolean) ?? '';
   // (a chart whose numbers did not come stays off the paper: the words "working this out for the patient on screen" are never printed)
   const still = (svg: string): boolean => svg.includes(WAIT_WORDS);
-  if (waiting) waiting.n += [...html.matchAll(PICTURE)].filter((m) => still(m[1]!)).length;
-  const pics = [...html.matchAll(PICTURE)].filter((m) => !still(m[1]!)).map((m) => finish(m[1]!));
+  if (waiting) waiting.n += main.got.filter((g) => still(g)).length;
+  let pics = main.got.filter((g) => !still(g)).map((g) => finish(g));
+  // (each picture also carries itself drawn taller, `data-tall`: the page sets one where a column would end with a blank under it (tallOf))
+  if (!step && width === PRINT_CHART_W && pics.length) pics = withTall(pics);
   // (one picture of a card that keeps its height when wider carries itself drawn as a strip, `data-strip`, for the page to set across both columns where that leaves less blank)
   if (step || pics.length !== 1 || !STRIP_KINDS.includes(kind)) return pics;
   let wide: string[] = [];
-  try {
-    const strip = renderToStaticMarkup(createElement(ChartEnv.Provider, { value: STRIP }, createElement(ToolCard, { deck, slide })), { identifierPrefix: `${idPrefix(i)}s` });
-    wide = [...strip.matchAll(PICTURE)].filter((m) => !still(m[1]!)).map((m) => finish(m[1]!));
-  } catch { return pics; }
+  const strip = render(STRIP, `${idPrefix(i)}s`);
+  if (!strip) return pics;
+  wide = strip.got.filter((g) => !still(g)).map((g) => finish(g));
   const one = pics[0]!, w = wide[0];
   return w && wide.length === 1 && Math.abs(heightOf(w) - heightOf(one)) < 1 ? [one.replace(/^<svg /, `<svg data-strip="${attr(w)}" `)] : pics;
+  /** Each picture with the drawings of it at the layout widths of TALL_WIDTHS (a narrower layout is a taller picture, its words larger), those that are taller than it is. */
+  function withTall(base: string[]): string[] {
+    const drawn = TALL_WIDTHS.map((w, k) => ({ w, r: render({ ...PRINT, print: { w, tall: true } }, `${idPrefix(i)}t${k}`) }));
+    return base.map((one, j) => {
+      // (each a taller shape than the one before it, the picture itself first: a card whose height is fixed has no use for the narrower ones)
+      let was = heightOf(one) / widthOf(one);
+      const alts = drawn.flatMap(({ r }) => {
+        const g = r?.got.filter((x) => !still(x)).map((x) => finish(x));
+        if (!g || g.length !== base.length || !(heightOf(g[j]!) / widthOf(g[j]!) > was + 0.02)) return [];
+        was = heightOf(g[j]!) / widthOf(g[j]!);
+        return [g[j]!];
+      });
+      return alts.length ? one.replace(/^<svg /, `<svg data-tall="${attr(JSON.stringify(alts))}" `) : one;
+    });
+  }
   function finish(drawn: string): string {
     // (every picture stands on the page with no card ground behind it: onThePage)
     const svg = onThePage(drawn);
