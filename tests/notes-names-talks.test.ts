@@ -191,3 +191,18 @@ test('names that move on paper print on the one type scale too: 7 pt, organ capt
   }
   assert.ok(judged > 200, `${judged} runs judged`);
 });
+
+// (design lead's N6, 15 Dec 2026: "a structure common to all panels of one view is named once, on the first panel; a structure drawn only in panel b or c is named there". Lobule Fig. 19
+//  draws three views (the classic lobule, the acinus, the portal lobule) and printed b and c with no names: their "Central vein" and "Portal tract" were taken for panel a's)
+test('group panels: a later panel of the same view leaves panel a\'s names off; a panel of another view keeps its own (N6)', () => {
+  const group = (keys: string[]): E[] => {
+    const d = new D(), root = new E('div', d), svgs = keys.map((k) => parse(FIGS[k]!));
+    for (const svg of svgs) { const p = new E('div', d); p.className = 'fig-pic gp'; p.append(svg); root.append(p); }
+    columnAll(root as unknown as Element, PRINT_STAY);
+    return svgs;
+  };
+  const views = group(['lobule/units', 'lobule/units#2', 'lobule/units#3']).map((s) => nameGroups(s).map(said).sort());
+  for (const [i, v] of views.entries()) assert.deepEqual(v, ['Central vein', 'Portal tract'], `lobule Fig. 19 panel ${'abc'[i]} names its own view`);
+  const same = group(['two-inflows/clot', 'two-inflows/clot#2']).map((s) => nameGroups(s).map(said));
+  assert.ok(same[0]!.includes('Hepatic artery') && !same[1]!.includes('Hepatic artery') && !same[1]!.includes('KIDNEY'), `one view: named once, on panel a (${JSON.stringify(same)})`);
+});

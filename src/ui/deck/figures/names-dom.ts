@@ -288,8 +288,21 @@ function wordsOnly(g: Element): string | null {
 export function dropRepeats(svgs: readonly Element[]): void {
   const first = svgs[0];
   if (!first || svgs.length < 2) return;
-  const seen = new Set(nameEls(first).map(wordsOnly).filter((w): w is string => !!w));
-  for (const svg of svgs.slice(1)) dropNames(svg, (g) => { const w = wordsOnly(g); return !!w && seen.has(w); });
+  // (only where the panel shows the same view: the structure stands where the first panel has it. A panel of another view (lobule Fig. 19: the classic lobule, the acinus, the portal
+  // lobule) names its own structures, though the words are the same: design lead's N6, 15 Dec 2026, "b and c have no names at all")
+  const seen = nameEls(first).flatMap((g) => { const w = wordsOnly(g), at = placeOf(first, g); return w && at ? [{ w, at }] : []; });
+  for (const svg of svgs.slice(1)) dropNames(svg, (g) => {
+    const w = wordsOnly(g), at = placeOf(svg, g);
+    return !!w && !!at && seen.some((o) => o.w === w && Math.hypot(o.at.x - at.x, o.at.y - at.y) <= SAME_VIEW);
+  });
+}
+/** How near, as a share of its panel, a structure stands to where the first panel has it for the two panels to show the same view. */
+export const SAME_VIEW = 0.03;
+/** Where a name's structure stands in its panel, as shares of the panel's width and height: the point it names, or its own middle. */
+function placeOf(svg: Element, g: Element): Pt | null {
+  const vb = viewBoxOf(svg), a = anchorOf(g), b = parseName(g.getAttribute('data-name'));
+  const p = a ?? (b ? { x: b.x + b.w / 2, y: b.y + b.h / 2 } : null);
+  return vb && p && vb.w > 0 && vb.h > 0 ? { x: (p.x - vb.x) / vb.w, y: (p.y - vb.y) / vb.h } : null;
 }
 
 /** A name that reads no rise ("Right atrium 0.0 mmHg above healthy"): clutter on a figure where the part is normal (critic, 14 Dec 2026). Only a rise over healthy: an absolute 0.0 is kept. */
