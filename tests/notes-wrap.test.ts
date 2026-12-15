@@ -526,7 +526,10 @@ test('the print rules of a plate: floats, not shape-outside (Safari ignores it i
   assert.doesNotMatch(CSS, /shape-outside: (?!inset\(0\))/, 'Safari prints no shape-outside, so the lines are laid against the outline the notes\' own way');
   assert.match(CSS, /\.full\.paged \.plate \.fig \{ position: absolute; z-index: -1; left: 0; top: 0; width: var\(--fw\)/, 'the figure stands out of the flow, behind the words');
   assert.match(CSS, /\.full\.paged \.plate-body \{ position: relative; z-index: 0; display: flow-root; min-height: var\(--fh\)/, 'its own stacking room, as tall as the figure, holding its floats');
-  assert.match(CSS, /hyphens: auto/);
+  // (the words break only at the soft hyphens notes-type.ts makes (3 letters each side, never in an abbreviation, a name or a number and its unit), so the reading text is
+  // hyphens: manual, never the browser's own auto breaks (wording ruling, 15 Dec routing section 7))
+  assert.match(CSS, /:is\(\.say, \.ask\) \{ -webkit-hyphens: manual; hyphens: manual;/, 'the words hyphenated at the made breaks only');
+  assert.doesNotMatch(CSS, /hyphens: auto/, 'no browser-chosen breaks');
   // (the first box beside the figure opens at its top: a margin on it collapsed through the words' box and moved the box and its floats down, so a case that opened the words ran the
   // plate past its figure and waited for the columns (hvpg 8, 15 Dec); a case's rules stand beside the figure, never across it)
   assert.match(CSS, /\.full\.paged \.plate-text > \.plate-sp \+ :not\(\.plate-sp\) \{ margin-top: 0; \}/, 'no margin opens the words beside a figure');
