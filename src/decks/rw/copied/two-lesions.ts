@@ -56,10 +56,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "One man with cirrhosis, two gradients",
    "line": "The HVPG is {hvpg} and the PPG is {ppg}. The portal vein pressure is {pv} and the right atrial pressure {ra}.",
-   "notes": "This man is the reference patient, and every later reading is compared with his. All the resistance is in the sinusoids, so the wedged pressure "
-     + "reflects the portal pressure and the two gradients move together. Two lesions can separate them, one upstream of the sinusoids and one downstream of "
-     + "the hepatic veins. In the sequence that follows, a portal vein clot is added, then right heart failure with tricuspid regurgitation, and then each is "
-     + "removed.",
+   "notes": "This man is the reference patient, and every later reading is compared with his. All the resistance is in the sinusoids, so the wedged pressure reflects the portal pressure and the two gradients move together. Two lesions can separate them, one upstream of the sinusoids and one downstream of the hepatic veins. In the sequence that follows, a portal vein clot is added, then right heart failure with tricuspid regurgitation, and then each is removed.",
    "ask": [
     "Where does the resistance lie in this man?",
     "In the sinusoids, which is why the HVPG tracks the PPG."
@@ -125,14 +122,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    "site": "pre",
    "title": "Add a portal vein clot",
    "line": "The PPG rises sharply, then falls partway as collaterals open, ending at {ppg}, up from {ppg@base}. The HVPG falls to {hvpg}: less portal blood reaches the sinusoids.",
-   "notes": "The clot adds a second site of resistance before the liver, and the WHVP does not reflect it. All readings are compared with his state before the "
-     + "clot. The partial fall in the PPG takes weeks, and splanchnic vasoconstriction contributes to it. The portal vein pressure equals the PPG plus the IVC "
-     + "pressure. Upstream of the clot the portal pressure climbs, while the WHVP falls. In cirrhosis the thrombus is often partial and found on surveillance "
-     + "imaging, and Baveno VIII advises screening for it at the same visit as HCC surveillance. The HVPG cannot show the clot or the pressure upstream of it; "
-     + "that pressure is shown only by a direct portal vein pressure measurement, and the clot itself by imaging. Clinical data point the same way: "
-     + "among 356 patients with cirrhosis and recent variceal bleeding, the HVPG was lower with advanced (occlusive) PVT than with mild or no PVT, while grade "
-     + "III varices were more common. A partial clot, as in most patients, leaves the HVPG nearly unchanged. A clot does not raise the HVPG, and the HVPG "
-     + "underestimates the portal pressure whenever one is present. Sources: Baveno VIII 9.16; Rao, J Dig Dis 2023; EASL 2025.",
+   "notes": "The clot adds a second site of resistance before the liver, and the WHVP does not reflect it. All readings are compared with his state before the clot. The partial fall in the PPG takes weeks, and splanchnic vasoconstriction contributes to it. The portal vein pressure equals the PPG plus the IVC pressure. Upstream of the clot the portal pressure climbs, while the WHVP falls. In cirrhosis the thrombus is often partial and found on surveillance imaging, and Baveno VIII advises screening for it at the same visit as HCC surveillance. The HVPG cannot show the clot or the pressure upstream of it; that pressure is shown only by a direct portal vein pressure measurement, and the clot itself by imaging. Clinical data point the same way: among 356 patients with cirrhosis and recent variceal bleeding, the HVPG was lower with advanced (occlusive) PVT than with mild or no PVT, while grade III varices were more common. A partial clot, as in most patients, leaves the HVPG nearly unchanged. A clot does not raise the HVPG, and the HVPG underestimates the portal pressure whenever one is present. Sources: Baveno VIII 9.16; Rao, J Dig Dis 2023; EASL 2025.",
    "ask": [
     "Cirrhosis, a new occlusive portal vein thrombus, and a lower HVPG. What does the PPG do?",
     "It rises. The HVPG does not reflect a lesion upstream of the sinusoids."
@@ -156,9 +146,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    "site": "pre",
    "title": "After the clot: the varices and the platelets",
    "line": "Upstream of the clot the portal pressure is {pv}. The HVPG has fallen from {hvpg@base} to {hvpg}, yet the varices reach {varix} and the platelets fall to {plt}.",
-   "notes": "A lower HVPG does not mean a lower risk. The varices follow the pressure upstream of the clot, and the spleen and platelets follow the portal "
-     + "pressure, not the wedge. Baveno VIII asks for upper endoscopy (EGD) at the diagnosis of PVT in cirrhosis, and a low HVPG is no reason to skip it. "
-     + "Sources: Baveno VIII 9.11.",
+   "notes": "A lower HVPG does not mean a lower risk. The varices follow the pressure upstream of the clot, and the spleen and platelets follow the portal pressure, not the wedge. Baveno VIII asks for upper endoscopy (EGD) at the diagnosis of PVT in cirrhosis, and a low HVPG is no reason to skip it. Sources: Baveno VIII 9.11.",
    "ask": [
     "A new occlusive portal vein thrombus lowers the HVPG. May the screening endoscopy wait?",
     "No. The varices follow the pressure upstream of the clot. Sources: Baveno VIII 9.11."
@@ -230,12 +218,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    "site": "cardiac",
    "title": "Add right heart failure with tricuspid regurgitation",
    "line": "Right heart failure raises the right atrial pressure to {ra}. The FHVP follows to {fhvp}, the WHVP to {whvp}, and the HVPG stays at {hvpg}.",
-   "notes": "He now has right heart failure from severe tricuspid regurgitation, with the sodium and water retention of heart failure, and takes diuretics. The "
-     + "right atrial pressure is transmitted to the FHVP one for one, and the WHVP, which reflects the sinusoidal pressure, rises with it, so the congestion "
-     + "appears in the absolute pressures but not in the HVPG. In this example cardiac output falls and so does portal inflow, which lowers both gradients. "
-     + "Ascites and liver stiffness rise with the congestion. A raised jugular venous pressure and a mosaic pattern on imaging point to the heart, and an "
-     + "echocardiogram shows the right ventricle and the tricuspid valve. Constrictive pericarditis raises the venous pressures in the same way but is rare; "
-     + "when it is suspected, a hemodynamic study is advised. Sources: EASL 2025.",
+   "notes": "He now has right heart failure from severe tricuspid regurgitation, with the sodium and water retention of heart failure, and takes diuretics. The right atrial pressure is transmitted to the FHVP one for one, and the WHVP, which reflects the sinusoidal pressure, rises with it, so the congestion appears in the absolute pressures but not in the HVPG. In this example cardiac output falls and so does portal inflow, which lowers both gradients. Ascites and liver stiffness rise with the congestion. A raised jugular venous pressure and a mosaic pattern on imaging point to the heart, and an echocardiogram shows the right ventricle and the tricuspid valve. Constrictive pericarditis raises the venous pressures in the same way but is rare; when it is suspected, a hemodynamic study is advised. Sources: EASL 2025.",
    "ask": [
     "Which pressure rises first when the right atrial pressure rises?",
     "The FHVP, one for one. The WHVP follows, so the gradient does not show it."
@@ -296,9 +279,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    "site": "pre",
    "title": "Open the vein and leave the heart as it is",
    "line": "With the vein open, portal flow returns to {pvFlow} and the PPG falls to {ppg}. The right atrial pressure is still high, {ra}, so the portal pressure falls only to {pv}.",
-   "notes": "The congestion is unchanged: the FHVP and the WHVP remain high, and the ascites with them. Baveno VIII keeps anticoagulation for "
-     + "{fact:interval.ge-6-months} and considers long-term use, whether or not the vein recanalizes; a separate statement sets who is anticoagulated. A "
-     + "patent vein on imaging is not a reason to stop. Sources: Baveno VIII 9.19, 9.20.",
+   "notes": "The congestion is unchanged: the FHVP and the WHVP remain high, and the ascites with them. Baveno VIII keeps anticoagulation for {fact:interval.ge-6-months} and considers long-term use, whether or not the vein recanalizes; a separate statement sets who is anticoagulated. A patent vein on imaging is not a reason to stop. Sources: Baveno VIII 9.19, 9.20.",
    "ask": [
     "The portal vein is open at 6 months. Is anticoagulation stopped on that basis?",
     "No. Anticoagulation continues for {fact:interval.ge-6-months}, and Baveno VIII considers long-term use whether or not the vein recanalizes. Sources: Baveno VIII 9.20."
@@ -363,8 +344,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    "site": "cardiac",
    "title": "After the heart failure is treated",
    "line": "With the heart failure treated, the right atrium is {ra} and the HVPG {hvpg}, near the {hvpg@base} he started with. The cirrhosis was present throughout, and the two lesions masked it.",
-   "notes": "The heart and the clot each lowered the HVPG, so for months it understated his portal hypertension. A gradient that fell when a lesion was added says "
-     + "little about the underlying cirrhosis.",
+   "notes": "The heart and the clot each lowered the HVPG, so for months it understated his portal hypertension. A gradient that fell when a lesion was added says little about the underlying cirrhosis.",
    "ask": [
     "A man's HVPG rises after his heart failure is treated. Is the cirrhosis worse?",
     "No. The congestion had masked it, and with the heart failure treated the HVPG returns to the level set by the cirrhosis."
@@ -431,9 +411,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    "site": "cardiac",
    "title": "Both lesions together: does either gradient show it?",
    "line": "The clot raises the PPG and congestion lowers it, so it is {ppg}, close to {ppg@base} before either. The HVPG is {hvpg}, with a portal vein pressure of {pv}.",
-   "notes": "With both lesions present, he has the highest portal vein pressure and the most ascites of the four states. Neither gradient shows the problem. The "
-     + "absolute pressures do: the portal vein, the FHVP and the right atrium. The two lesions act at opposite ends of the liver, so their effects add in the "
-     + "pressures and partly cancel in the gradients.",
+   "notes": "With both lesions present, he has the highest portal vein pressure and the most ascites of the four states. Neither gradient shows the problem. The absolute pressures do: the portal vein, the FHVP and the right atrium. The two lesions act at opposite ends of the liver, so their effects add in the pressures and partly cancel in the gradients.",
    "ask": [
     "With both lesions the PPG is close to that of the cirrhosis alone. Is the portal pressure the same?",
     "No. The portal vein pressure is far higher. The two lesions cancel in the PPG, which is a difference between two pressures rather than a level."
@@ -473,11 +451,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
     "Right atrial pressure",
     "Echocardiography for right heart failure and the tricuspid valve; a hemodynamic study if constriction is suspected"
    ],
-   "notes": "Portal vein thrombosis in cirrhosis is screened for at the same time as HCC surveillance. The HVPG technique calls for the IVC pressure at the hepatic "
-     + "vein outlet and the right atrial pressure to be recorded beside the FHVP and WHVP: an FHVP more than {fact:fhvp.morethan-2-mmhg} above the IVC calls "
-     + "for venography to rule out obstruction between the two. A hemodynamic study is advised when constrictive pericarditis is suspected, which is rare; "
-     + "right heart failure and tricuspid regurgitation are the more likely cardiac causes and show on an echocardiogram. The HVPG reflects none of the three. "
-     + "Sources: Baveno VIII 9.16; AASLD 2024; EASL 2025.",
+   "notes": "Portal vein thrombosis in cirrhosis is screened for at the same time as HCC surveillance. The HVPG technique calls for the IVC pressure at the hepatic vein outlet and the right atrial pressure to be recorded beside the FHVP and WHVP: an FHVP more than {fact:fhvp.morethan-2-mmhg} above the IVC calls for venography to rule out obstruction between the two. A hemodynamic study is advised when constrictive pericarditis is suspected, which is rare; right heart failure and tricuspid regurgitation are the more likely cardiac causes and show on an echocardiogram. The HVPG reflects none of the three. Sources: Baveno VIII 9.16; AASLD 2024; EASL 2025.",
    "ask": [
     "Which two pressures are added to the FHVP and WHVP?",
     "The IVC pressure at the hepatic vein outlet and the right atrial pressure."
@@ -530,11 +504,8 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "Two lesions move the gradients apart and hide cirrhosis",
    "line": "The clot raises the PPG and lowers the HVPG. " +
-    "In this patient, right heart failure lowers both a little, the HVPG to {hvpg@unclot} and the PPG to {ppg@unclot}, because it raises the free hepatic "
-      + "and IVC pressures along with the wedged pressure.",
-   "notes": "The four states of the same man are each compared with the first, cirrhosis alone. The clot is upstream of the liver and the congestion is downstream, "
-     + "and the portal vein pressure and the ascites increase with each. A gradient measures the difference across the liver; it does not show how high the "
-     + "pressures are throughout the circuit.",
+    "In this patient, right heart failure lowers both a little, the HVPG to {hvpg@unclot} and the PPG to {ppg@unclot}, because it raises the free hepatic and IVC pressures along with the wedged pressure.",
+   "notes": "The four states of the same man are each compared with the first, cirrhosis alone. The clot is upstream of the liver and the congestion is downstream, and the portal vein pressure and the ascites increase with each. A gradient measures the difference across the liver; it does not show how high the pressures are throughout the circuit.",
    "ask": [
     "Which reading rises with both lesions and with either: the HVPG, the PPG or the portal vein pressure?",
     "The portal vein pressure. Both gradients can fall or stay unchanged."

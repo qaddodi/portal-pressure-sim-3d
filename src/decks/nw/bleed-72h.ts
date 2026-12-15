@@ -136,12 +136,9 @@ const BLEED_72H_DATA: CopiedDeck = {
       },
       notes: "Ask what goes in before the endoscope. The usual answer is the endoscope itself. Baveno VIII advises the vasoactive drug as soon as a variceal bleed "
         + "is suspected and an antibiotic at presentation, a third-generation cephalosporin where local resistance allows; lactulose by mouth or enema. In the US "
-        + "the drug is octreotide, a {fact:octreotide.dose-50-ug} IV bolus and then an infusion; ceftriaxone {fact:ceftriaxone.dose-1-gday}. Plasma is not given "
-        + "for the INR; platelets and fibrinogen are not "
-        + "routine. Erythromycin {fact:erythromycin.dose-250-mg} IV, {fact:erythromycin.before-endoscopy} before the endoscope, clears the stomach if the QT "
-        + "allows. A proton pump inhibitor started before "
-        + "the endoscopy stops once the bleed proves variceal. The first unit is given for shock, because the hemoglobin has not yet caught up. Sources: Baveno "
-        + "VIII 5.7, 5.10, 5.11, 5.14, 5.20, 5.22 to 5.24; AASLD 2024 "
+        + "the drug is octreotide, a {fact:octreotide.dose-50-ug} IV bolus and then an infusion; ceftriaxone {fact:ceftriaxone.dose-1-gday}. Plasma is not given for the INR; platelets and fibrinogen are not "
+        + "routine. Erythromycin {fact:erythromycin.dose-250-mg} IV, {fact:erythromycin.before-endoscopy} before the endoscope, clears the stomach if the QT allows. A proton pump inhibitor started before "
+        + "the endoscopy stops once the bleed proves variceal. The first unit is given for shock, because the hemoglobin has not yet caught up. Sources: Baveno VIII 5.7, 5.10, 5.11, 5.14, 5.20, 5.22 to 5.24; AASLD 2024 "
         + "(doses).",
       ask: [
         "What does he get before the endoscope?",
@@ -200,8 +197,7 @@ const BLEED_72H_DATA: CopiedDeck = {
         },
       },
       notes: "Ask the target, then show the trial. The trial of Villanueva and colleagues (NEJM 2013, Barcelona, Spain) was done at one center, excluded massive "
-        + "bleeding, and randomized 921 patients with severe upper GI bleeding to transfusion below {fact:hemoglobin.below-7-gdl} or below "
-        + "{fact:hemoglobin.below-9-gdl}, stratified by cirrhosis. Survival at 6 "
+        + "bleeding, and randomized 921 patients with severe upper GI bleeding to transfusion below {fact:hemoglobin.below-7-gdl} or below {fact:hemoglobin.below-9-gdl}, stratified by cirrhosis. Survival at 6 "
         + "weeks was 95% against 91% (hazard ratio 0.55), further bleeding 10% against 16%, adverse events 40% against 48%. The benefit held in Child–Pugh A and "
         + "B (hazard ratio 0.30) but not in C (1.04). In the liberal arm the portal pressure gradient rose over the first 5 days; in the restrictive arm it did "
         + "not. Baveno VIII sets the target at {fact:hb.transfuse.target} and allows more for heart disease, age, instability or ongoing bleeding. In this illustration the "
@@ -292,8 +288,7 @@ const BLEED_72H_DATA: CopiedDeck = {
       },
       notes: "Ask, and let someone argue for waiting. Baveno VIII gives three ways to qualify after bleeding from esophageal or GOV-1 varices (LoE 1, strong): "
         + "Child–Pugh C 10 to 13, a Child–Pugh score of 8 or 9 with blood seen coming from the varix at the first endoscopy, or an HVPG (hepatic venous pressure "
-        + "gradient) of {fact:tips.preemptive.hvpg} at the time of the bleed. The footnote of its algorithm adds age {fact:tips.preemptive.trial-age}, creatinine "
-        + "under {fact:creatinine.under-3-mgdl} and no heart failure. "
+        + "gradient) of {fact:tips.preemptive.hvpg} at the time of the bleed. The footnote of its algorithm adds age {fact:tips.preemptive.trial-age}, creatinine under {fact:creatinine.under-3-mgdl} and no heart failure. "
         + "Acute-on-chronic liver failure (ACLF), encephalopathy, a high bilirubin or MELD, and alcohol-related hepatitis are not absolute contraindications. The "
         + "evidence comes from two trials. García-Pagán and colleagues (NEJM 2010, centers in Europe) randomized 63 patients with Child–Pugh C 10 to 13, or B "
         + "with active bleeding: 1-year survival was 86% with the early TIPS against 61%, and rebleeding or failure to control occurred in 1 patient against 14. "
@@ -474,11 +469,9 @@ const BLEED_72H_DATA: CopiedDeck = {
         + "Baveno VIII lets Child–Pugh A patients have a shorter course or none; lactulose; oral nutrition as soon as possible; contrast CT or MRI of the abdomen "
         + "for portal vein thrombosis, hepatocellular carcinoma and the collaterals; anticoagulation held until the bleeding is controlled; and iron for blood "
         + "loss anemia (the Baveno VIII algorithm names a hemoglobin under 10 g/dL). Six-week mortality is the outcome that counts for this bleed. Had there been "
-        + "no TIPS, carvedilol and banding would start as the octreotide stopped. Where an HVPG is "
-        + "measured on treatment after a bleed, the response is {fact:nsbb.response.after-bleed}, "
+        + "no TIPS, carvedilol and banding would start as the octreotide stopped. Where an HVPG is measured on treatment after a bleed, the response is {fact:nsbb.response.after-bleed}, "
         + "a larger fall than before a bleed. In the study of Feu and colleagues (Lancet 1995, Barcelona; 69 patients on propranolol), rebleeding at 1, 2 and 3 "
-        + "years was 4%, 9% and 9% with a fall of 20% or more, against 28%, 39% and 66%; none of the 8 who reached {fact:nsbb.response.hvpg} rebled. Sources: "
-        + "Baveno VIII 4.8, 5.7, 5.8, 5.10, 5.12, 5.15, 5.22, 5.26, 5.27, 5.30; AASLD 2024; PMID 7564785.",
+        + "years was 4%, 9% and 9% with a fall of 20% or more, against 28%, 39% and 66%; none of the 8 who reached {fact:nsbb.response.hvpg} rebled. Sources: Baveno VIII 4.8, 5.7, 5.8, 5.10, 5.12, 5.15, 5.22, 5.26, 5.27, 5.30; AASLD 2024; PMID 7564785.",
       ask: [
         "Which drug stopped when the TIPS went in?",
         "The vasoactive drug, which runs {fact:bleed.vasoactive.days} or until a TIPS (Baveno VIII 5.7).",
