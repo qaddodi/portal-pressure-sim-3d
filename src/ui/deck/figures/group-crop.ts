@@ -35,10 +35,15 @@ export function cropGroup(panels: readonly string[]): string[] {
   const all = unionExtent(facts.map((f) => extentOf(f!)));
   return panels.map((p, i) => {
     const cut = cutAttrs(facts[i]!, all);
-    if (!cut) return p;
-    const open = OPEN.exec(p)![0];
-    let o = open;
-    for (const [k, v] of Object.entries(cut)) if (v != null && (k === 'viewBox' || k.startsWith('data-') || attrOf(open, k) != null)) o = setAttr(o, k, v);
-    return o + p.slice(open.length);
+    return cut ? withAttrs(p, cut) : p;
   });
+}
+
+/** A figure's markup with its cut attributes (notes-wrap.ts cutAttrs) set on its own svg element: its view and outline always, its width and height where it carries them. */
+export function withAttrs(svg: string, cut: Readonly<Record<string, string | null>>): string {
+  const open = OPEN.exec(svg)?.[0];
+  if (!open) return svg;
+  let o = open;
+  for (const [k, v] of Object.entries(cut)) if (v != null && (k === 'viewBox' || k.startsWith('data-') || attrOf(open, k) != null)) o = setAttr(o, k, v);
+  return o + svg.slice(open.length);
 }
