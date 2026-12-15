@@ -14,6 +14,13 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   [/gradient, and the blood volume (?:here|on this slide) is the result\./g, 'gradient; the blood volume is the result.'],
   ['Colored by flow, the mesenteric and portal veins thin further.', 'The mesenteric and portal veins thin further.'],
   ['The red blocks mark where the pressure falls.', 'The blocks mark where the pressure falls.'],
+  // (no word of how the talk was built or read in print: "(abstract read)", what only a title gave, the day a status was checked; the notes state the medicine, not the reading of it)
+  [/ \(abstract read\)/g, ''],
+  [/ \(abstract read, (PMID \d+)\)/g, ' ($1)'],
+  [/ ?None of those three has an abstract on PubMed, so only their titles were read and none of their details are given here\./g, ''],
+  [/ That status was checked on \d+ \w+ \d{4} and moves quickly\./g, ' That status moves quickly.'],
+  [/\bThe abstract gives\b/g, 'The paper gives'],
+  [/\bas its abstract reported it\b/g, 'as the paper reported it'],
   // Ascites
   ['Compare the first lymph section, where the same lymphatics drained almost all the filtrate.', 'Earlier, the same lymphatics drained almost all the filtrate.'],
   [', more than in the first lymph section,', ', more than before,'],

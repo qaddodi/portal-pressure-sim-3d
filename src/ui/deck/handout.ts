@@ -334,7 +334,8 @@ ${paper('.full.paged')}
 /* (a chart beside a figure takes the measure the figure leaves it, up to a column's width and down to four fifths of one, as the samples set the gut-to-heart chart beside its figure, 14 Dec) */
 .full.paged .plate-text > .pic { width: auto; min-width: calc(var(--col) * ${CHART_SHARE}); max-width: var(--col); margin-left: auto; }
 /* the words set as a journal sets them: hyphenated, with a paragraph told by its indent, not a gap (a paragraph that goes on from the column or plate before is not indented) */
-.full.paged :is(.say, .ask) { -webkit-hyphens: auto; hyphens: auto; text-wrap: pretty; }
+/* (breaks only where the page put a soft hyphen: notes-type.ts softHyphens, three letters or more each side, never in a head, an abbreviation or a name; the browser's dictionary split "rec-ommendation" and "cre-atinine") */
+.full.paged :is(.say, .ask) { -webkit-hyphens: manual; hyphens: manual; text-wrap: pretty; }
 /* (a break leaves three letters before it and four after, in words of seven or more, so no line starts on a stub like "sis";
    no more than two lines in a row end in one: rec 12; ragged right, never justified) */
 .full.paged :is(.say, .ask) { hyphenate-limit-chars: 7 3 4; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 4; -webkit-hyphenate-limit-lines: 2; }
