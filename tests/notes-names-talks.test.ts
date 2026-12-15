@@ -166,3 +166,28 @@ test('every probe reading prints level on one line, its number and unit, PROBE_C
   }
   assert.ok(judged >= 30, `${judged} readings judged`);
 });
+
+// (fault 6 of the routing, 15 Dec 2026: the moving path (layNames when names move, after the lecture) grew names toward 8 pt and set a crowded figure's names smaller, down to 6 pt: a second
+//  scale. It grows each name to the one type scale's size, a name 7 pt, an organ's caption 6.5 pt, and never sets one smaller.)
+test('names that move on paper print on the one type scale too: 7 pt, organ captions 6.5 pt, at any print width, one figure per talk', () => {
+  let judged = 0;
+  const firsts = [...new Map(KEYS.map((k) => [k.split('/')[0], k] as const)).values()];
+  for (const key of firsts) for (const mm of [70, 110]) {
+    const svg = parse(FIGS[key]!), d = svg.ownerDocument, pic = new E('div', d), root = new E('div', d);
+    pic.className = 'fig-pic'; pic.append(svg); root.append(pic);
+    columnAll(root as unknown as Element);
+    const unit = mm / Number(svg.getAttribute('viewBox')!.split(' ')[2]);
+    layNames(svg as unknown as Element, mm);
+    for (const g of nameGroups(svg)) {
+      const runs = g.children.filter((t) => t.tagName === 'text' && t.getAttribute('transform') == null).flatMap((t) => (t.children.length ? t.children : [t]));
+      const k = Number(/scale\(([\d.]+)\)/.exec(g.getAttribute('transform') ?? '')?.[1] ?? 1);
+      for (const r of runs) {
+        const pt = (Number(r.getAttribute('font-size') ?? r.parent?.getAttribute('font-size')) * k * unit) / PT;
+        // (a name the screen set smaller than the scale's size is grown to it; one the screen set larger, at most GROW_MAX away, keeps its size and never shrinks)
+        assert.ok(pt >= (isCaption(g) ? 6.5 : 7) - 0.05 || (pt < 6.5 && k >= 2.99), `${key} at ${mm} mm: "${said(g)}" prints at ${pt.toFixed(2)} pt (k ${k}, ${r.getAttribute("font-size")})`);
+        judged++;
+      }
+    }
+  }
+  assert.ok(judged > 200, `${judged} runs judged`);
+});

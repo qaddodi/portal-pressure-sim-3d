@@ -163,12 +163,12 @@ test('a name is kept whole on paper: its words, value and unit and the chip unde
   assert.equal(parseName('10 30 0 20 12'), null);
 });
 
-test('on paper a name grows toward 8 pt about its middle, never past the figure, the words beside it or another name it did not meet on the screen', () => {
+test('on paper a name grows to the type scale\'s 7 pt about its middle, never past the figure or the words beside it, and is never made smaller to clear another name', () => {
   const stage = { w: 800, h: 600 }, unit = 100 / 800;   // a Mac's room printed 100 mm wide: 12 px names would print at 4.3 pt
   const lone = growNames([{ x: 380, y: 290, w: 40, h: 15, f: 12 }], stage, unit);
-  assert.ok(Math.abs(lone[0]!.k * 12 * unit - (NAME_PT * 25.4) / 72) < 0.01, 'a lone name reaches 8 pt');
+  assert.ok(Math.abs(lone[0]!.k * 12 * unit - (NAME_PT * 25.4) / 72) < 0.01, 'a lone name reaches 7 pt');
   assert.ok(growNames([{ x: 380, y: 290, w: 40, h: 15, f: 4 }], stage, unit)[0]!.k <= GROW_MAX);
-  assert.deepEqual(growNames([{ x: 100, y: 100, w: 40, h: 15, f: 20 }], stage, 1), [{ k: 1, dx: 0, dy: 0 }], 'a name already over 8 pt is left as it is');
+  assert.deepEqual(growNames([{ x: 100, y: 100, w: 40, h: 15, f: 20 }], stage, 1), [{ k: 1, dx: 0, dy: 0 }], 'a name already over 7 pt is left as it is');
   // (at the figure's edge it is moved in, not cut)
   const edge = growNames([{ x: 760, y: 0, w: 40, h: 15, f: 12 }], stage, unit)[0]!;
   const box = { x: 760, y: 0, w: 40, h: 15, f: 12 }, w = box.w * edge.k, x = box.x + box.w / 2 - w / 2 + edge.dx;
@@ -176,11 +176,10 @@ test('on paper a name grows toward 8 pt about its middle, never past the figure,
   // (beside a plate's words: never past their edge)
   const r = growNames([box], stage, unit, () => 700)[0]!;
   assert.ok(box.x + box.w / 2 + (box.w * r.k) / 2 + r.dx <= 700 + 0.1);
-  // (two names close on the screen do not meet when grown)
+  // (two names close on the screen both grow to 7 pt, one size: where they then meet, names-dom.ts slides one or leaves it off, never sets them smaller)
   const two = [{ x: 100, y: 100, w: 60, h: 15, f: 12 }, { x: 100, y: 120, w: 60, h: 15, f: 12 }];
-  const g = growNames(two, stage, unit), bs = two.map((b, i) => ({ y: b.y + b.h / 2 - (b.h * g[i]!.k) / 2 + g[i]!.dy, h: b.h * g[i]!.k }));
-  assert.ok(bs[0]!.y + bs[0]!.h <= bs[1]!.y + 0.1, 'they clear');
-  assert.ok(g[0]!.k > 1, 'and still grow as far as they can');
+  const g = growNames(two, stage, unit);
+  assert.ok(g.every((x) => Math.abs(x.k - lone[0]!.k) < 0.001), 'both at 7 pt');
   assert.equal(growTransform(two[0]!, { k: 2, dx: 0, dy: 0 }), 'translate(130 107.5) scale(2) translate(-130 -107.5)');
 });
 
@@ -276,7 +275,7 @@ test('a figure\'s names print at one size: a name is moved off the ink and the o
   const names = [0, 1, 2, 3].map((i) => ({ box: { x: 300 + i * 20, y: 300 + i * 6, w: 150, h: 17, f: 13.6 }, anchor: { x: 290 + i * 20, y: 330 + i * 6 } }));
   const laid = placeNames(names, stage, unit, { ink });
   assert.equal(new Set(laid.map((x) => x.k)).size, 1, 'one size for every name');
-  assert.ok(laid.every((x) => x.k > 1.3), 'about 8 pt (13.6 units at 0.14 mm a unit is 5.4 pt: grown by 1.48)');
+  assert.ok(laid.every((x) => Math.abs(x.k - 1.296) < 0.01), 'at 7 pt, the one type scale (13.6 units at 0.14 mm a unit is 5.4 pt: grown by 1.30)');
 });
 
 test('the figure frame is told apart by its name, and its storage writes are dropped while its reads work', () => {
@@ -294,7 +293,7 @@ test('the figure frame is told apart by its name, and its storage writes are dro
   assert.equal(s.getItem('kept'), 'yes');
 });
 
-test('a crowded figure sets all its names one step smaller until they stand clear of the ink', () => {
+test('a crowded figure never sets its names smaller to stand clear of the ink: one type scale (design lead, 15 Dec 2026)', () => {
   // a picture inked everywhere but one pocket, 120 units wide: a 13.6 name 90 units wide printed at 8 pt does not fit it, at a smaller size it does
   const pic = { w: 800, h: 800 }, gw = 160, grid = new Uint8Array(gw * gw).fill(1);
   for (let y = 70; y < 90; y++) for (let x = 20; x < 20 + 28; x++) grid[y * gw + x] = 0;
@@ -302,9 +301,8 @@ test('a crowded figure sets all its names one step smaller until they stand clea
   const unit = 100 / pic.w;
   const full = placeNames(names, pic, unit, { ink });
   const fit = placeFit(names, pic, unit, { ink });
-  assert.ok((full[0]!.cost ?? 0) > 0, 'at 8 pt the name has no clear ground');
-  assert.ok(fit.scale < 1, 'the figure steps its names down');
-  assert.ok(fit.scale >= 0.78, 'never below 6 pt');
+  assert.ok((full[0]!.cost ?? 0) > 0, 'at 7 pt the name has no clear ground');
+  assert.equal(fit.scale, 1, 'the figure keeps its names at 7 pt');
 });
 
 test('a name no ground near it holds goes to clear ground anywhere when the figure has no column for it (a panel of a group)', () => {

@@ -1,5 +1,5 @@
 // The figures' names laid on paper, on the printed SVG itself (owner's rules, 13 Dec 2026, for every figure of every talk and custom deck): crowded edge names in a column beside the drawing,
-// before the notes are laid out (the column widens the figure, and the words wrap its new outline); then, once each figure's printed width is known, every name grown toward 8 pt, slid off
+// before the notes are laid out (the column widens the figure, and the words wrap its new outline); then, once each figure's printed width is known, every name set on the one type scale, slid off
 // the vessel strokes and kept out of the faded edge, its leader redrawn to where it now stands. The numbers are all grow.ts (pure, tested in node); this file only reads and writes the SVG.
 import { GROW_MAX, NAME_AIR, NAME_PT, PLATE_AIR,
   PRINT_GUESSES_MM, aboutTransform, inkCost, PRINT_NAME_PT, PRINT_CAPTION_PT, LINE_PITCH, VALUE_WEIGHT, UNIT_WEIGHT, emOf, typeSet,
@@ -403,7 +403,7 @@ export function columnAll(root: Element, stay = false): void {
 
 /**
  * A figure's names on paper, now that it prints `figMm` wide. Staying put (`stay`, PRINT_STAY): each on the one printed type scale where the app set it (stayOnPaper). Moving (after the
- * lecture; not yet on the type scale): each grown toward 8 pt and slid off the ink and out of the faded edge (grow.ts placeNames), a column's names grown about their
+ * lecture): each on the same type scale (printType) and slid off the ink and out of the faded edge (grow.ts placeNames), a column's names grown about their
  * column's edge, and each moved name's straight leader redrawn from its dot to the name's nearest side. `rightMm(y0, y1)` / `leftMm(y0, y1)`: how far a name may reach, mm from the figure's
  * left, between those heights (mm from its top): the words beside a plate.
  */
@@ -799,10 +799,14 @@ function placeOnPaper(svg: Element, figMm: number, rightMm?: (y0: number, y1: nu
   for (const g of groups) {
     const col = /^[lr] (-?[\d.]+) (-?[\d.]+)$/.exec(g.getAttribute('data-col') ?? ''), b = parseName(g.getAttribute('data-name'));
     if (!col || !b) continue;
-    const k = columnK(b.f, unit);
+    const k = columnK(b.f, unit, organCaption(g) ? PRINT_CAPTION_PT : PRINT_NAME_PT);
     if (k > 1) g.setAttribute('transform', aboutTransform({ x: Number(col[1]), y: Number(col[2]) }, k));
   }
-  const ok = groups.flatMap((g) => { const b = g.getAttribute('data-col') == null ? parseName(g.getAttribute('data-name')) : null; return b ? [{ b, g }] : []; });
+  // (each grown to its size on the one type scale: a name to PRINT_NAME_PT, an organ's caption to PRINT_CAPTION_PT, grow.ts toSize)
+  const ok = groups.flatMap((g) => {
+    const b = g.getAttribute('data-col') == null ? parseName(g.getAttribute('data-name')) : null;
+    return b ? [{ b: { ...b, pt: organCaption(g) ? PRINT_CAPTION_PT : PRINT_NAME_PT }, g }] : [];
+  });
   if (!ok.length) return;
   const names: NameIn[] = ok.map(({ b, g }) => ({ box: b, two: stackFor(g, b), anchor: anchorOf(g) }));
   const { dots, leads } = marksOf(svg);
