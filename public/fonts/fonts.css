@@ -129,3 +129,13 @@
   descent-override: 22.5%;
   line-gap-override: 0%;
 }
+
+/* STIX Two Math: the one maths exception to the two families (owner, 4 Dec 2026, docs/approved/type.md). An equation's letters (.pz-eq math, the notes' .eq) are set in it on every
+   device: it was the system's own face, which a phone and a Windows machine do not have, so the same equation printed in another face there. Fetched only when an equation is drawn. */
+@font-face {
+  font-family: 'STIX Two Math';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(stix-two-math.woff2) format('woff2');
+}

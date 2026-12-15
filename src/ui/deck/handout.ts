@@ -118,6 +118,7 @@ const SYMBOLS = [
   'U+2248, U+2260, U+2264, U+2265, U+221A, U+221D, U+221E, U+2318',
   'U+2325, U+25B2, U+25BC, U+25CB, U+2713, U+2714, U+2715, U+27F2',
 ].join(', ');
+const MATH_RANGE = 'U+0-10FFFF';
 const FONTS: [string, string, string][] = [
   ['Inter', 'inter-greek-ext.woff2', GREEK_EXT],
   ['Inter', 'inter-greek.woff2', GREEK],
@@ -127,13 +128,15 @@ const FONTS: [string, string, string][] = [
   [DISPLAY_FAMILY, 'fraunces-latin.woff2', LATIN],
   ['Inter', 'inter-symbols.woff2', SYMBOLS],
   [DISPLAY_FAMILY, 'inter-symbols.woff2', SYMBOLS],
+  // (an equation's letters: the one maths exception, carried so an equation prints the same on every device; fetched only where one is drawn)
+  ['STIX Two Math', 'stix-two-math.woff2', MATH_RANGE],
 ];
 /** The app's own two typefaces, from its own fonts folder, so the page sets in Inter and the display face on any computer (no font is fetched from anywhere else). */
 const fontFaces = (fonts: string): string => (fonts && /^https?:\/\/[^"'()\s]+$/.test(fonts)
   ? FONTS.map(([f, file, range]) => {
     // (the display face is drawn at its size-adjust here as in the app: type-faces.ts)
     const adjust = f === DISPLAY_FAMILY ? `size-adjust: ${Math.round(DISPLAY_SIZE_ADJUST * 100)}%; ` : '';
-    return `@font-face { font-family: '${f}'; font-style: normal; font-weight: 400 700; font-display: block; ${adjust}`
+    return `@font-face { font-family: '${f}'; font-style: normal; font-weight: ${f === 'STIX Two Math' ? '400' : '400 700'}; font-display: block; ${adjust}`
     + `src: url(${fonts}${file}) format('woff2'); unicode-range: ${range}; }`;
   }).join('\n')
   : '');
