@@ -18,6 +18,8 @@ import { readMetric, readPlace } from '../layout-snap.ts';
 import { PRINT_STAY, columnAll, layNames } from './figures/names-dom.ts';
 import { finishSheets } from './notes-end.ts';
 import { featherSheets } from './notes-feather.ts';
+import { holdPictures } from './notes-hold.ts';
+import { sameOn, watched, type Knobs } from './notes-knobs.ts';
 import { sheetBlank } from './notes-blank.ts';
 import { keysOnce } from './figures/key-once.ts';
 import { GROW_MAX } from './figures/grow.ts';
@@ -353,7 +355,7 @@ function joined(us: readonly Unit[]): Unit[] {
 
 /** What a sheet is laid with (the magazine review, 13 Dec, rec 1: "compose each page, then pick the best of several"): its plates' figures at `scale` of the size the sheet gives them, and
  *  whether a plate that does not fit sets its block in the columns there (`spill`) or ends the sheet, for the next sheet to open with it. */
-export interface Try {
+export interface Try extends Knobs {
   scale: number; spill: boolean;
   /** false: a figure keeps its size beside words that end above its foot (the room beside it takes the block's readings and chart), rather than be set to their depth */
   snug?: boolean;
@@ -765,10 +767,16 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
    */
   const elastic = (f: HTMLElement, fits: () => boolean, from = 1): boolean => {
     const w = colOf(roomOf(o.box).w), floor = floorOf(f), was = f.style.getPropertyValue('width');
-    for (let k = Math.min(0.95, from - 0.05); k > 0.3 - 1e-9 && k * w >= floor - 1e-6; k -= 0.05) {
-      f.style.setProperty('width', `${(k * w).toFixed(1)}mm`);
-      if (fits()) return true;
+    const widths: string[] = [];
+    for (let k = Math.min(0.95, from - 0.05); k > 0.3 - 1e-9 && k * w >= floor - 1e-6; k -= 0.05) widths.push(`${(k * w).toFixed(1)}mm`);
+    // (a narrower figure is never taller, so the widest width that fits is found by halving, a layout for each halving, not for each width: 14 widths were 14 forced layouts)
+    let lo = 0, hi = widths.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      f.style.setProperty('width', widths[mid]!);
+      if (fits()) hi = mid; else lo = mid + 1;
     }
+    if (lo < widths.length) { f.style.setProperty('width', widths[lo]!); return true; }
     if (was) f.style.setProperty('width', was); else f.style.removeProperty('width');
     return false;
   };
@@ -1736,11 +1744,16 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         for (let guard = 0; q.length && guard < 400; guard++) {
           const aimsBefore = aimsOut, platesBefore = plates, fixed = replay[guard];
           let best: { t: Try; score: number } | null = null, got: { rest: Unit[]; marks?: SheetMarks } | null = null, onPage = false;
+          // (what each version laid read of itself: a version that agrees with one laid on all of that, and on nothing else, would lay the sheet just as it did, so it is not laid, notes-knobs.ts)
+          const laidTries: { t: Try; used: ReadonlySet<keyof Try> }[] = [];
           for (const t of fixed ? [fixed] : guard === 0 ? tries : TRIES) {
             // (the strip versions only where a chart that carries a strip is near: elsewhere they lay the sheet as the version before them did)
             if (t.strip && !fixed && !q.slice(0, STRIP_LOOK).some(strippable)) continue;
+            if (!fixed && laidTries.some((l) => sameOn(l.t, t, l.used))) continue;
             aimsOut = aimsBefore;
-            const r = laySheet(q, t);
+            const watch = watched(t);
+            const r = laySheet(q, watch.probe);
+            laidTries.push({ t, used: watch.used });
             // (a version that places nothing is never kept while another places something)
             const s = sheetScore(r.marks) + (r.marks.none ? 10 : 0);
             if (!best || s < best.score - 1e-6) { best = { t, score: s }; got = r; }
@@ -1952,6 +1965,11 @@ const TRIM_AIR = 2;
 /** Lays the full notes out as sheets of two columns, in place: `full` keeps its id and classes and gains `paged` and the sheets' box; its flowing contents move into the
  *  sheets. Returns the number of sheets. */
 export function paginate(doc: Document, full: HTMLElement, o: SheetsOf): number {
+  // (the pictures' bytes stand aside while the sheets are laid, notes-hold.ts, and come back into the sheets)
+  const putBack = holdPictures(full);
+  try { return paginateHeld(doc, full, o); } finally { putBack(full); }
+}
+function paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): number {
   trimCharts(full);
   // (crowded edge names stand in a column beside their figure before the words are laid against its outline: figures/names-dom.ts)
   columnAll(full, PRINT_STAY);
