@@ -1344,8 +1344,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** The one chart a unit holds and nothing else (a chart with its caption, however many wrappers it stands in), or null: what may be laid beside a plate's figure as the words are. */
   const loneChart = (u: Unit): HTMLElement | null => {
     if (u.story || u.band || wideOf(u)) return null;
-    const figs = Array.from(u.el.querySelectorAll('figure'));
-    const f = u.el.matches('figure.pic') ? u.el : figs.length === 1 && figs[0]!.matches('.pic') ? figs[0]! : null;
+    const figs: HTMLElement[] = [];
+    const find = (e: HTMLElement): void => { if (e.tagName.toLowerCase() === 'figure') figs.push(e); else kidsOf(e).forEach(find); };
+    find(u.el);
+    const f = figs.length === 1 && figs[0]!.matches('.pic') ? figs[0]! : null;
     return f && (f === u.el || (u.el.textContent ?? '').trim() === (f.textContent ?? '').trim()) ? f : null;
   };
   /** A block's story as the plate of its figure alone, its heading and words gone on ahead of it: no heading, no words of its own; the words after it fill beside it. */
