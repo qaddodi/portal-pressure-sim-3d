@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
-import { columnAll, layNames, PRINT_STAY } from '../src/ui/deck/figures/names-dom.ts';
+import { columnAll, layNames, PRINT_STAY, POINT_CLEAR, LEAD_NEED } from '../src/ui/deck/figures/names-dom.ts';
 import { readFileSync } from 'node:fs';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 
@@ -336,4 +336,32 @@ test('every letter the capture reads one at a time says whether it begins a word
   const src = readFileSync(new URL('../src/ui/capture/capture-dom.ts', import.meta.url), 'utf8');
   assert.match(src, /let at = w\.index, first = true;/, 'the capture tracks a word\'s first letter');
   assert.match(src, /wb: first,/, 'and writes it on the letter it emits');
+});
+
+// (design lead's N3, 15 Dec 2026, the render at 6b1eeecc4: Lobule Fig. 5's "Portal venule 22.7" leader grazed the arteriole's disc and read as the arteriole's; at the portal tract the four
+//  names stacked and their leaders ran past each other's points. On paper a name's leader keeps POINT_CLEAR of its lines from any point another name names, and no name stands on one: it steps
+//  off within two lines, else of the two the one that says less (no reading beside a reading) and is not mentioned is left off; two alike both stay.)
+test('no printed leader runs past another name\'s point and no name stands on one (design lead\'s N3)', () => {
+  let judged = 0;
+  for (const name of [...TYPE_CAPTURES, 'lobule-schisto', 'where-resistance-a1']) for (const mm of [70, 110]) {
+    const { svg, root } = captured(name);
+    columnAll(root as unknown as Element, PRINT_STAY);
+    layNames(svg as unknown as Element, mm, undefined, undefined, '', PRINT_STAY);
+    const gs = nameGroups(svg).filter((g) => !isCaption(g));
+    for (const g of gs) {
+      const a = anchorOf(g);
+      if (!a) continue;
+      const b = standsAt(g), f = Number(g.getAttribute('data-name')!.split(' ')[4]), rho = POINT_CLEAR * 1.25 * f, e = [Math.max(b.x, Math.min(b.x + b.w, a[0])), Math.max(b.y, Math.min(b.y + b.h, a[1]))] as const;
+      const led = Math.hypot(e[0] - a[0], e[1] - a[1]) > LEAD_NEED * b.h;
+      for (const o of gs) {
+        const p = anchorOf(o);
+        if (!p || o === g || Math.hypot(p[0] - a[0], p[1] - a[1]) < rho) continue;
+        judged++;
+        assert.ok(!(p[0] > b.x && p[0] < b.x + b.w && p[1] > b.y && p[1] < b.y + b.h), `${name} at ${mm} mm: "${deep(g).slice(0, 24)}" stands on the point of "${deep(o).slice(0, 24)}"`);
+        const dx: number = e[0] - a[0], dy: number = e[1] - a[1], t: number = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+        assert.ok(!led || Math.hypot(a[0] + dx * t - p[0], a[1] + dy * t - p[1]) >= rho, `${name} at ${mm} mm: "${deep(g).slice(0, 24)}"'s leader runs past the point of "${deep(o).slice(0, 24)}"`);
+      }
+    }
+  }
+  assert.ok(judged > 200, `${judged} pairs judged`);
 });

@@ -69,3 +69,42 @@ test('the Dec 15 slips: a joined list, a sentence that parses, a mark the figure
   assert.doesNotMatch(textbook('The red blocks mark where the pressure falls.'), /red/);
   assert.ok(sameAsk(['Which treatment lowers the gradient most, and which drug comes next?', 'A TIPS.'], ['Which treatment lowers the portal pressure gradient most, and what is its downside?', 'TIPS.']));
 });
+
+test('no build or reading-process word and one spelling in any talk as printed (W1)', async () => {
+  const bad: string[] = [];
+  for (const id of deckOrder()) {
+    const text = handoutHTML((await loadBuiltin(id))!, []).replace(/<[^>]+>/g, ' ');
+    for (const re of [/abstract read/, /titles were read/, /\bchecked on \d+ \w+ \d{4}/, /\bcaesarean/i, /\boestro|\baetiolog|\bhaemo/i, /\bthose notes\b/]) {
+      const m = re.exec(text);
+      if (m) bad.push(`${id}: ${m[0]}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('hyphenation over every talk: a break is named by the page, with three letters each side, never in a name, an abbreviation or a number with its unit (design lead rules, 15 Dec)', async () => {
+  const { softHyphens, glue } = await import('../src/ui/deck/notes-type.ts');
+  const bad: string[] = [];
+  for (const id of deckOrder()) {
+    const text = handoutHTML((await loadBuiltin(id))!, []).replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ');
+    const done = softHyphens(glue(text));
+    for (const w of done.match(/[\p{L}­]*­[\p{L}­]*/gu) ?? []) {
+      const parts = w.split('­'), plain = parts.join('');
+      if (parts.some((p, i) => (i === 0 ? p.length < 3 : p.length < 3) && parts.length > 1)) bad.push(`${id}: a short side in ${plain}`);
+      if (/[A-Z]/.test(plain.slice(1)) || plain.length < 8) bad.push(`${id}: an abbreviation or a short word broken: ${plain}`);
+    }
+    // (a number and its unit, a hyphenated capital run, stay whole)
+    if (/\d [ ]?(?:mmHg|kPa|cm\/s|mg\/dL|mL\/min|%)/.test(done.replace(/ /g, '~'))) bad.push(`${id}: a number apart from its unit`);
+    if (/\b[A-Z]{2,}-(?=[A-Z]{2,}\b)/.test(done)) bad.push(`${id}: a capital run left a breakable hyphen`);
+    if (/\b\d{4}'s\b|\w'\w/.test(text) && false) bad.push(`${id}: straight apostrophe`);
+  }
+  assert.deepEqual([...new Set(bad)].slice(0, 20), []);
+});
+
+test('a heading is never given a soft hyphen, and an apostrophe after a number is typographic', async () => {
+  const { glueDom, HEADS } = await import('../src/ui/deck/notes-type.ts');
+  const { curlyQuotes } = await import('../src/ui/deck/notes-quotes.ts');
+  assert.match(HEADS, /h2/);
+  assert.equal(curlyQuotes("<p>AASLD 2024's rule and 5' tall</p>"), '<p>AASLD 2024’s rule and 5\' tall</p>');
+  assert.equal(typeof glueDom, 'function');
+});

@@ -47,11 +47,35 @@ const CAPS_HYPHEN = /\b([A-Z]{2,})-(?=[A-Z]{2,}\b)/g;
 export const glue = (t: string): string => t.replace(GLUE, (_m, d: string | undefined, w: string | undefined) => `${d ?? w}\u00a0`)
   .replace(TIMES, '\u00a0$1 ').replace(CAPS_HYPHEN, '$1\u2011');
 
-/** The medical prefixes a long word breaks after, as a textbook breaks it ("trans-jugular", "porto-systemic"): the browser's dictionary broke "tran-sjugular" (outside audit 14 Dec, item 10).
- *  A soft hyphen goes after the prefix when a consonant and five letters or more follow it; a word that carries a soft hyphen breaks only there. A figure's names (svg) are never broken. */
-const SOFT = /\b(trans|porto|intra|extra|hepato|spleno|meso|gastro|esophago|supra|hyper|non|cortico|vaso|endo|nephro|cardio|veno)(?=[bcdfghjklmnpqrstvwxz][a-z]{5,})/gi;
-export const softHyphens = (t: string): string => t.replace(SOFT, '$1\u00ad');
+/** Where a long word may break, as a textbook breaks it ("trans-jugular", "porto-systemic", "infec-tion"): the browser's own dictionary broke "tran-sjugular", "rec-ommendation" and "cre-atinine"
+ *  (14-15 Dec), and Safari
+ *  and Chromium do not agree on its limits. So the page names every break itself with a soft hyphen and sets its words with `hyphens: manual` (handout.ts), which breaks only there.
+ *  A break is after a medical prefix (a consonant and five letters or more follow it) or before a medical ending,
+ *  in a word of nine letters or more written all in lower case (a capital or a digit
+ *  inside is an abbreviation or a name, never broken), always with three letters or more on each side. */
+const PREFIX = /^(trans|porto|intra|extra|hepato|spleno|meso|gastro|esophago|supra|hyper|non|cortico|vaso|endo|nephro|cardio|veno)(?=[bcdfghjklmnpqrstvwxz][a-z]{5,}$)/i;
+const ENDING = /^(?:tion|sion|ment|ness|ology|ologic|ologist|itis|osis|pathy|graphy|scopy|emia|uria|genic|plasty|ectomy|otomy|ostomy|ative|ility|ically)s?$/;
+/** The break points of one word, as letter counts from its start. */
+export function breakPoints(w: string): number[] {
+  if (w.length < 8 || /[^A-Za-z]/.test(w)) return [];
+  const at = new Set<number>();
+  const pre = PREFIX.exec(w);
+  if (pre) at.add(pre[1]!.length);
+  if (w.length >= 9 && w === w.toLowerCase()) for (let i = 3; i <= w.length - 3; i++) if (ENDING.test(w.slice(i))) at.add(i);
+  // (and no piece between two breaks under three letters: "trans-fu-sion" keeps only its prefix break)
+  const out: number[] = [];
+  for (const i of [...at].filter((x) => x >= 3 && w.length - x >= 3).sort((x, y) => x - y)) if (i - (out.at(-1) ?? 0) >= 3) out.push(i);
+  return out;
+}
+export const softHyphens = (t: string): string => t.replace(/(?<![\p{L}\p{N}\u00ad])[A-Za-z]{8,}(?![\p{L}\p{N}\u00ad])/gu, (w, off: number, all: string) => {
+  // (a word that touches a hyphen or a slash, "hepato-renal", "mg/dL", is left to its own break)
+  if (/[-‑–/]/.test(all[off - 1] ?? '') || /[-‑–/]/.test(all[off + w.length] ?? '')) return w;
+  const pts = breakPoints(w);
+  return pts.reduce((o, i, k) => `${o}${w.slice(k ? pts[k - 1]! : 0, i)}\u00ad`, '') + w.slice(pts.at(-1) ?? 0);
+});
 
+/** A heading, a kicker, a label and a question's head are never hyphenated (design lead, 15 Dec). */
+export const HEADS = 'h1, h2, h3, h4, .lbl, .kick, .from, .q, .line-say, .eyebrow, .by, .meta';
 const UNIT_AFTER = new RegExp(`^ (?=${UNIT}(?![\\w/]))`);
 /** `glue` and `softHyphens` over every text of a laid-out page, in place (done on the page, not in the markup the notes are made from: the words in the markup stay as written).
  *  A number and its unit that stand in two elements ("<25" in bold, " kPa" after it) are joined across the two texts; an equation never breaks inside (every space in it holds). */
@@ -60,7 +84,8 @@ export function glueDom(root: Element): void {
   let before = '';
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const t = n.nodeValue ?? '', el = n.parentElement, inSvg = !!el?.closest('svg');
-    let g = inSvg ? glue(t) : softHyphens(glue(t));
+    const head = !!el?.closest(HEADS);
+    let g = inSvg ? glue(t) : head ? glue(t) : softHyphens(glue(t));
     if (/\d$/.test(before) && UNIT_AFTER.test(g)) g = `\u00a0${g.slice(1)}`;
     if (el?.closest('.eq')) g = g.replace(/ /g, '\u00a0');
     if (g !== t) n.nodeValue = g;

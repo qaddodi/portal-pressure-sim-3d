@@ -14,6 +14,8 @@ function setText(text: string, prev: string): { out: string; last: string } {
   let out = '', p = prev;
   for (let i = 0; i < s.length; i++) {
     const c = s[i]!, n = s[i + 1] ?? '';
+    // (an apostrophe between a number and a letter is a possessive or a plural, "AASLD 2024’s", never a prime)
+    if (c === "'" && /\d/.test(p) && /[a-z]/.test(n)) { out += '’'; p = c; continue; }
     if ((c === "'" || c === '"') && /\d/.test(p)) { out += c === '"' ? '&quot;' : c; p = c; continue; }
     if (c === '"') out += !p || OPENS_BEFORE.test(p) ? '“' : '”';
     else if (c === "'") out += (!p || OPENS_BEFORE.test(p)) && LETTER.test(n) ? '‘' : '’';
