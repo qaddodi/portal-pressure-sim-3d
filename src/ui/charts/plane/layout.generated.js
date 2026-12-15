@@ -1,5 +1,6 @@
 // Copied from the 2D app's src/ui/visual-plane.js (the layout half, from "// ── Conditions" to "// ── Drawing ──") at 9592c95dc5. Kept here since 28 Nov 2026: edit this file directly.
 // @ts-nocheck
+import { tickDecimals, axisNumber } from '../axes.ts';
 import { HVPG_CUTS, PPG_CUTS, HVPG_WORDS } from '../../../engine/hales/portal/pressure-cuts.js';
 import { BAVENO, BAVENO_AXES, bavenoRects, bavenoHatch } from '../criteria/zones.ts';
 import { clamp, numName, tileShown } from './shim.ts';
@@ -250,7 +251,8 @@ const ticksOf = (a) => a.ticks || [a.min ?? 0, a.max];
  *  each on its own so no number is ever left out for a name. The last x number is centred on the plot's right edge, so the right
  *  margin keeps half of it (6 px from the panel's edge: it stands in the foot row, clear of the rounded corner). */
 export function axesFrame(pl, W, H, fs) {
-  const yw = Math.max(...ticksOf(pl.y).map((v) => est(String(v), fs, 0.62))), xw = Math.max(...ticksOf(pl.x).map((v) => est(String(v), fs, 0.62)));
+  const yd = tickDecimals(ticksOf(pl.y)), xd = tickDecimals(ticksOf(pl.x));
+  const yw = Math.max(...ticksOf(pl.y).map((v) => est(axisNumber(v, yd), fs, 0.62))), xw = Math.max(...ticksOf(pl.x).map((v) => est(axisNumber(v, xd), fs, 0.62)));
   const nameBase = H - PAD - 3 - fs * 0.25, numBase = nameBase - fs * 1.3;
   return {
     L: PAD + 3 + yw + AX_TICK + AX_GAP + 2, R: W - PAD - xw / 2,
@@ -265,22 +267,22 @@ export function axesFrame(pl, W, H, fs) {
  *  y, anchor, cls, box }, y the baseline. */
 export function axesMarks(pl, fr, X, Y, fs, W) {
   const x0 = pl.x.min ?? 0, y0 = pl.y.min ?? 0, xt = ticksOf(pl.x), yt = ticksOf(pl.y);
-  const grid = [], ticks = [], nums = [];
+  const grid = [], ticks = [], nums = [], xd = tickDecimals(xt), yd = tickDecimals(yt);   // (each axis's numbers share one count of decimals: axes.ts tickDecimals)
   const boxOf = (text, x, y, anchor) => { const w = est(text, fs, 0.62), l = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2; return [l, y - fs * 0.8, l + w, y + fs * 0.25]; };
   const put = (text, x, y, anchor, cls) => nums.push({ text, x, y, anchor, cls, box: boxOf(text, x, y, anchor) });
   const shared = xt.includes(x0) && yt.includes(y0) && String(x0) === String(y0);
   for (const v of xt) {
     ticks.push({ x1: X(v), y1: fr.B, x2: X(v), y2: fr.B + AX_TICK });
     if (v > x0) grid.push({ x1: X(v), y1: fr.T, x2: X(v), y2: fr.B });
-    if (!(shared && v === x0)) put(String(v), X(v), fr.numBase, 'middle', 'pze-t');
+    if (!(shared && v === x0)) put(axisNumber(v, xd), X(v), fr.numBase, 'middle', 'pze-t');
   }
   for (const v of yt) {
     ticks.push({ x1: fr.L - AX_TICK, y1: Y(v), x2: fr.L, y2: Y(v) });
-    if (v > y0) { grid.push({ x1: fr.L, y1: Y(v), x2: fr.R, y2: Y(v) }); put(String(v), fr.L - AX_TICK - AX_GAP, Y(v) + fs * 0.35, 'end', 'pze-t'); }
-    else if (!shared) put(String(v), fr.L - AX_TICK - AX_GAP, Y(v) + fs * 0.35, 'end', 'pze-t');
+    if (v > y0) { grid.push({ x1: fr.L, y1: Y(v), x2: fr.R, y2: Y(v) }); put(axisNumber(v, yd), fr.L - AX_TICK - AX_GAP, Y(v) + fs * 0.35, 'end', 'pze-t'); }
+    else if (!shared) put(axisNumber(v, yd), fr.L - AX_TICK - AX_GAP, Y(v) + fs * 0.35, 'end', 'pze-t');
   }
-  // (One 0 for the origin, outside both axes: left of the x numbers and under the y numbers.)
-  if (shared) put(String(x0), fr.L - AX_TICK - AX_GAP, fr.numBase, 'end', 'pze-t');
+  // (One 0 for the origin, outside both axes: left of the x numbers and under the y numbers; it is written to the fewer decimals, a lone 0 being the origin of a whole axis too.)
+  if (shared) put(axisNumber(x0, Math.min(xd, yd)), fr.L - AX_TICK - AX_GAP, fr.numBase, 'end', 'pze-t');
   const room = W - 2 * (PAD + 3), form = (a) => { const forms = [...new Set([a.name, a.short, a.abbr, a.key].filter(Boolean))]; return forms.find((t) => est(t, fs, 0.62) <= room) ?? forms.at(-1); };
   const xn = form(pl.x), yn = form(pl.y), xw = est(xn, fs, 0.62);
   const names = [];

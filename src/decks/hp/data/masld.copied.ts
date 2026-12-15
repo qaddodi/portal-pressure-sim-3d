@@ -44,8 +44,8 @@ const DECK_DATA: CopiedDeck = {
    "The {fact:stiffness.cutoff-25-kpa} rule is for viral, alcohol-associated and non-obese (BMI <30) MASLD cirrhosis. At a BMI ≥30, ANTICIPATE-NASH decides: a probability {fact:anticipate.ge-75-pct} means CSPH."
   ],
   [
-   "A man with MASLD cirrhosis and no CSPH loses 12% of his weight, and two measurements show his LSM falling from 15 to 10 kPa. What may that mean?",
-   "A confirmed fall {fact:lsmfall.ge-30-pct} may mean the fibrosis has regressed by ≥1 stage. The statement is for patients without CSPH."
+   "A man with MASLD cirrhosis and no CSPH loses 12% of his weight, and two measurements show his LSM falling from {lsm@start} to {lsm@regress}. What may that mean?",
+   "Not yet regression: a confirmed fall {fact:lsmfall.ge-30-pct} may mean the fibrosis has regressed by ≥1 stage, and his fall is smaller. The statement is for patients without CSPH."
   ],
   [
    "A man with MASLD cirrhosis and type 2 diabetes asks about a GLP-1-based therapy or an SGLT2 inhibitor. Can he take one, and does either treat the cirrhosis?",
@@ -271,8 +271,8 @@ const DECK_DATA: CopiedDeck = {
    "line": "After 1 year, his LSM has fallen from {lsm@start} to {lsm}, short of the {fact:lsmfall.ge-30-pct} fall that, once confirmed, may mean the fibrosis has regressed by ≥1 stage.",
    "notes": "In MASLD-related cACLD, a weight loss of {fact:weightloss.ge-10-pct} is associated with a fall in LSM of {fact:lsmfall.ge-30-pct}. That reading holds only without CSPH, and combining it with an improving second test such as the ELF score improves accuracy. Baveno VIII prefers to read these changes as a change in the risk of liver-related events, not as a fibrosis stage. Here the fibrosis regresses evenly over the year; in patients the course is less regular. The 12% weight loss is a value chosen for this illustration. Sources: Baveno VIII 2.6 to 2.9, 2.13.",
    "ask": [
-    "His LSM falls from 15 to 10 kPa on two measurements, and he has no CSPH. What may that mean?",
-    "A confirmed fall of {fact:lsmfall.ge-30-pct} may mean the fibrosis has regressed by ≥1 stage."
+    "His LSM falls from {lsm@start} to {lsm@regress} on two measurements, and he has no CSPH. What may that mean?",
+    "Not yet regression: a confirmed fall of {fact:lsmfall.ge-30-pct} may mean the fibrosis has regressed by ≥1 stage, and his fall is smaller."
    ]
   },
   {
