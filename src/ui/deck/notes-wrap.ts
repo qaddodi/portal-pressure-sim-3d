@@ -108,7 +108,7 @@ export const figShare = (room: number): number => FIG_SHARE * room;
  * most `maxH` mm of height for the figure: the figure as large as FIG_W_SHARE of the page and `maxH` allow, and no wider than leaves the words MIN_MEASURE_MM beside its widest line; then
  * one straight edge where the words beside it start, AIR_MM clear of the widest it draws, in whole SNAP_MM steps.
  */
-export function plateOf(rows: readonly number[], aspect: number, w: number, maxH: number, key: boolean | number = false, share: number = FIG_W_SHARE, cap: Cap | null = null): Plate {
+export function plateOf(rows: readonly number[], aspect: number, w: number, maxH: number, key: boolean | number = false, share: number = FIG_W_SHARE, cap: Cap | null = null, inset = 0): Plate {
   // (a hero, the full width: a band its outline leaves too narrow for a line's measure is shut, the words go under it; any other figure leaves every band a measure)
   const hero = share >= HERO_W_SHARE, ext = Math.max(0, ...rows), far = hero ? w : w - MIN_MEASURE_MM;
   const figW = Math.max(30, Math.min(figWMax(w, share), maxH * aspect, ext > 0 && !hero ? (far - AIR_MM) / ext : Infinity));
@@ -116,7 +116,7 @@ export function plateOf(rows: readonly number[], aspect: number, w: number, maxH
   // (the words beside the figure keep one straight edge, AIR_MM clear of the widest that the figure draws and names, down its height and its caption's: a rectangle, never a staircase
   // that follows its contour line by line (design lead, 15 Dec, from his Circulation p3: "the text follows the figure's diagonal edge", review item 21))
   const keyW = key === true ? figW : key || 0;
-  const keyH = cap && keyW ? captionMm(cap, figW) : KEY_MM;
+  const keyH = cap && keyW ? captionMm(cap, figW - inset) : KEY_MM;
   const x0 = Math.max(ext * figW, Math.min(figW, keyW)) + AIR_MM;
   const x = Math.min(Math.ceil(x0 / SNAP_MM - 1e-9) * SNAP_MM, far), edge = hero && w - x < MIN_MEASURE_MM ? w : x;
   const steps: Step[] = [{ h: figH + (keyW ? keyH : 0), w: Math.round(edge * 100) / 100 }];
@@ -336,7 +336,7 @@ export const BLEED_MAX_MM = 22;
  * The share of a figure's width that is free at its `side` ('l' or 'r') of anything that says something: its strong ink (`data-ink`) and its names, each grown as far as names grow (as extentOf reads
  * them). The faint drawing round them (the pale tissue, the fade) is not counted: it carries no point of the figure. -1 where the figure does not say (no ink grid, no view): it never bleeds.
  */
-export function freeEdge(svg: Element | undefined, side: 'l' | 'r'): number {
+export function freeEdge(svg: Element | undefined, side: 'l' | 'r', what: 'all' | 'names' = 'all'): number {
   if (!svg) return -1;
   const vb = /^(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)$/.exec(svg.getAttribute('viewBox') ?? ''), ink = parseInkAttr(svg.getAttribute('data-ink'));
   if (!vb || !ink) return -1;
@@ -344,9 +344,9 @@ export function freeEdge(svg: Element | undefined, side: 'l' | 'r'): number {
   let x0 = 1, x1 = 0;
   const cols = Array.from({ length: ink.w }, (_, i) => Array.from({ length: ink.h }, (_, j) => ink.grid[j * ink.w + i]!).some((v) => v > 0));
   const c0 = cols.indexOf(true), c1 = cols.lastIndexOf(true);
-  if (c0 >= 0) { x0 = c0 / ink.w; x1 = (c1 + 1) / ink.w; }
+  if (c0 >= 0 && what === 'all') { x0 = c0 / ink.w; x1 = (c1 + 1) / ink.w; }
   for (const [nx, nw] of nameXs(svg)) { const g = (GROW_MAX - 1) * nw; x0 = Math.min(x0, (nx - g - x) / w); x1 = Math.max(x1, (nx + nw + g - x) / w); }
-  if (x1 < x0) return -1;
+  if (x1 < x0) return what === 'names' ? 1 : -1;
   return Math.max(0, Math.min(1, side === 'l' ? x0 : 1 - x1));
 }
 /**
@@ -354,10 +354,13 @@ export function freeEdge(svg: Element | undefined, side: 'l' | 'r'): number {
  * words beside it keeping their measure. Only as far as what the figure says stays BLEED_SAFE_MM clear of the paper's edge: `free` is the share of its width that is free of names and strong
  * ink at that side (freeEdge), `w0` the width it would be without the bleed, `pad` the margin at that side.
  * A labelled or inked edge gives what the margin leaves (never a crop); a clear one gives more.
+ * `freeNames` is the same share counting the names alone: a name is text, and text never enters the margin (owner, 15 Dec 2026: "the page has no safe margins anymore, for text I mean"), so
+ * the bleed never runs past where the names stop: only the figure's drawing (its pale tissue, its strong ink within BLEED_SAFE_MM of the edge) goes into the margin, never a word of it.
  */
-export function bleedOf(free: number, w0: number, pad: number): number {
+export function bleedOf(free: number, w0: number, pad: number, freeNames = 1): number {
   if (!(free >= 0) || !(w0 > 0)) return 0;
-  return Math.max(0, Math.min(BLEED_MAX_MM, (pad - BLEED_SAFE_MM + free * w0) / (1 - Math.min(free, 0.9))));
+  const ink = (pad - BLEED_SAFE_MM + free * w0) / (1 - Math.min(free, 0.9)), names = (Math.max(0, freeNames) * w0) / (1 - Math.min(Math.max(0, freeNames), 0.9));
+  return Math.max(0, Math.min(BLEED_MAX_MM, ink, names));
 }
 
 /** The heights of every text an svg draws (its names), in its own units. */

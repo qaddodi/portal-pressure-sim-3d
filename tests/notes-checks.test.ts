@@ -1,7 +1,7 @@
 // The printed notes' page checks (scripts/notes-proof/checks.ts), each rule over small synthetic pages: the proof (scripts/notes-proof.mjs) runs them on every sheet of every talk.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HOLE_H_MM, HOLE_W_MM, WORD_AIR_MM, afterLast, countIn, figureFaults, holes, initialFaults, inkMask, linesOf, nameInk, nearestInk, rectGap, sums } from '../scripts/notes-proof/checks.ts';
+import { HOLE_H_MM, HOLE_W_MM, MARGIN_TOL_MM, WORD_AIR_MM, afterLast, marginFaults, countIn, figureFaults, holes, initialFaults, inkMask, linesOf, nameInk, nearestInk, rectGap, sums } from '../scripts/notes-proof/checks.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
 import { inkAttr } from '../src/ui/deck/figures/wrap.ts';
 
@@ -78,4 +78,18 @@ test('rule 5: an initial needs its three lines beside it, each starting right af
   // (the rects of one line join; lines come back top to bottom)
   assert.deepEqual(linesOf([{ x0: 30, y0: 10, x1: 40, y1: 13 }, { x0: 0, y0: 0, x1: 20, y1: 3 }, { x0: 10, y0: 10.2, x1: 25, y1: 13.1 }]),
     [{ x0: 0, y0: 0, x1: 20, y1: 3 }, { x0: 10, y0: 10, x1: 40, y1: 13.1 }]);
+});
+
+test('rule 6: no text box (a word, or a figure\'s own label) crosses the sheet\'s safe margin; the running head and foot are held to the sides only', () => {
+  const safe = { x0: 15, y0: 15, x1: 200, y1: 262 };
+  const box = (x0: number, y0: number, x1: number, y1: number, extra: object = {}) => ({ t: 'w', r: { x0, y0, x1, y1 }, foot: false, fig: false, ...extra });
+  // inside, and a hair out (a display title's optical hang) are clean
+  assert.deepEqual(marginFaults([box(15, 20, 60, 24), box(15 - MARGIN_TOL_MM, 20, 60, 24), box(100, 20, 200.4, 24)], safe), []);
+  // a caption bled with its figure (circulation p2: "Fig. 3" at 6 mm), a label past the right margin, a word in the foot margin
+  const f = marginFaults([box(6, 141, 12, 145), box(180, 151, 205, 155, { fig: true }), box(20, 260, 60, 265)], safe);
+  assert.equal(f.length, 3);
+  assert.match(f[0]!.out, /left margin/); assert.match(f[1]!.out, /right margin/); assert.equal(f[1]!.fig, true); assert.match(f[2]!.out, /foot margin/);
+  // the running head and foot stand in the top and foot margins by design: sides only
+  assert.deepEqual(marginFaults([box(15, 5, 80, 9, { foot: true }), box(15, 268, 80, 272, { foot: true })], safe), []);
+  assert.equal(marginFaults([box(5, 5, 80, 9, { foot: true })], safe).length, 1);
 });

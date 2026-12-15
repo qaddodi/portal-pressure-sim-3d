@@ -38,5 +38,5 @@ test('the notes lay every step monitor out at the width of the least panel a gro
   const pt = (panelMm: number): number => CARD_WORDS_PX * PX_MM * (panelMm / (stepW() * PX_MM)) * PT_PER_MM;
   assert.equal(stepW(), stepChartW(least));
   assert.ok(pt(least) >= FLOOR_PT, `${pt(least).toFixed(2)} pt in a ${least.toFixed(0)} mm panel`);
-  assert.ok(stepW() > STEP_CHART_W, 'wider than the old fixed frame');
+  assert.ok(stepW() >= STEP_CHART_W, 'never narrower than the old fixed frame (the iOS sheet\'s safe margins, 15 Dec 2026, make its least panel the floor itself)');
 });

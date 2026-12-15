@@ -127,6 +127,8 @@ test('every sheet is one page box: on Letter and on A4 the sheet is the paper wi
     const d = sheetBox(paper, true);
     assert.ok(d.h <= SAFARI_AREA - 2 && d.w <= PAPERS.a4.w - 2 * 6.35, 'iOS: the sheet fits the dialog\'s page');
     assert.ok((d.w - 2 * d.pad[1] - GAP) / 2 >= 82, 'iOS: a column still holds a chart');
+    // (text keeps a safe margin on every sheet, the iOS dialog's too: it was 2 mm all round, 15 Dec 2026, "the page has no safe margins anymore")
+    assert.ok(d.pad[1] >= 8 && d.pad[0] >= 6 && d.pad[2] >= 6, `iOS: safe margins (${d.pad.join(', ')} mm)`);
   }
   assert.equal(paperOf('en-US'), 'letter'); assert.equal(paperOf('en-CA'), 'letter'); assert.equal(paperOf('es-MX'), 'letter'); assert.equal(paperOf('en'), 'letter');
   assert.equal(paperOf('en-GB'), 'a4'); assert.equal(paperOf('de-DE'), 'a4'); assert.equal(paperOf('ar-JO'), 'a4'); assert.equal(paperOf('fr'), 'a4');

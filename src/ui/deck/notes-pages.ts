@@ -39,13 +39,15 @@ export const SPARE = 0.6;
 /** The full notes' two columns: the space between them, mm. */
 export const GAP = COL_GAP_MM;
 /** A sheet where the print dialog sets the page (iOS, iPadOS), mm: inside the smallest page area known, 216 mm high and 197 mm wide (A4 less a quarter inch a side). */
-export const DIALOG_SHEET = { w: 186, h: 212, pad: 2 } as const;
+export const DIALOG_SHEET = { w: 186, h: 212, pad: [6, 8, 6] } as const;
+// (its margins, mm: top, sides, foot. They were 2 mm all round, text nearly at the sheet's edge, "the page has no safe margins anymore" (owner, 15 Dec 2026). The sides are the widest that still
+// leave a column the 82 mm of a printed chart: (186 - 2 x 8 - 6) / 2; the sheet itself stands inside the area iOS gives, so on paper the text is further in than these)
 
 /** A sheet's box, mm: its size and its padding (top, sides, foot); `paper` is the paper the page asks for, null where the print dialog sets it. */
 export interface Box { w: number; h: number; pad: readonly [number, number, number]; paper: Paper | null }
 
 export function sheetBox(paper: Paper, dialog: boolean): Box {
-  if (dialog) { const p = DIALOG_SHEET.pad; return { w: DIALOG_SHEET.w, h: DIALOG_SHEET.h, pad: [p, p, p], paper: null }; }
+  if (dialog) return { w: DIALOG_SHEET.w, h: DIALOG_SHEET.h, pad: DIALOG_SHEET.pad, paper: null };
   return { w: PAPERS[paper].w, h: PAPERS[paper].h - SPARE, pad: MARGINS, paper };
 }
 
@@ -1018,7 +1020,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (a figure beside its words may run past the type area at its outer side, into the margin and off the paper where it draws and names nothing there: the bigger it is printed, the more it
     // says, magazine style (owner, 15 Dec). `pw` is the width the figure may spread over, the bled side included; the words keep the measure they had)
     const svgOf = (e: HTMLElement): HTMLElement | null => (e.tagName.toLowerCase() === 'svg' ? e : kidsOf(e).map(svgOf).find(Boolean) ?? null);
-    const bleed = big || t.bleed === false ? 0 : bleedOf(freeEdge(svgOf(s.fig) ?? undefined, side), Math.min(figWMax(page.w, share), figShare(page.h) * s.aspect), o.box.pad[1]);
+    const svgEl = svgOf(s.fig) ?? undefined, bleedW0 = Math.min(figWMax(page.w, share), figShare(page.h) * s.aspect);
+    // (names stop the bleed where they stop: text keeps the type area, only the drawing goes into the margin)
+    const bleed = big || t.bleed === false ? 0 : bleedOf(freeEdge(svgEl, side), bleedW0, o.box.pad[1], freeEdge(svgEl, side, 'names'));
     const pw = page.w + bleed;
     // (a hero is as tall as HERO_SHARE of the room and never made smaller by a version's scale: it is the page's picture)
     // (a group of tall panels, a 2 x 2 of a figure and its monitor, is as tall as GROUP_TALL_SHARE of the page where that lets it span the measure: at a hero's height it stood in the middle with
@@ -1032,10 +1036,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (!big && minH > full + 1e-6) return fail();
     const want = s.hero ? full : Math.max(Math.min(full * t.scale, big ? full : MAX_FIG_SHARE * page.h, figWMax(pw, share) / s.aspect), minH);
     // (the head first, alone, to know what height is left for the figure)
-    const trial = plateEls(s, plateOf(rows, s.aspect, pw, want, s.key, share, s.cap), side, bleed, t.keyFull === true);
+    const trial = plateEls(s, plateOf(rows, s.aspect, pw, want, s.key, share, s.cap, bleed), side, bleed, t.keyFull === true);
     b.append(trial.plate);
     drop(trial.body);
-    const can = avail - mm(readMetric(b, 'offsetHeight')) - PLATE_GAP_MM - (s.key ? (s.cap ? captionMm(s.cap, Math.min(figWMax(pw, share), want * s.aspect)) : KEY_MM) : 0) - FIT_MM;
+    const can = avail - mm(readMetric(b, 'offsetHeight')) - PLATE_GAP_MM - (s.key ? (s.cap ? captionMm(s.cap, Math.min(figWMax(pw, share), want * s.aspect) - bleed) : KEY_MM) : 0) - FIT_MM;
     drop(trial.plate);
     // (`under`: a group's picture that waited, set under its block's words, as small as its names allow at NAME_FLOOR_PT: the floor is the hard rule there, the panels' least share
     // gives way to it (design lead ruling A, 14 Dec pm). A group whose panels name nothing keeps the least share)
@@ -1050,7 +1054,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (a figure of height h, its words filled beside it: null when the plate leaves the columns no room)
     let loose = false, stage = 0;
     const attempt = (h: number): { plate: HTMLElement; rest: HTMLElement[]; g: Plate; took: Took } | null => {
-      let g = plateOf(rows, s.aspect, pw, h, s.key, share, s.cap);
+      let g = plateOf(rows, s.aspect, pw, h, s.key, share, s.cap, bleed);
       // (the plate rule: names never under 6.5 pt, lines beside never past 112 mm; a figure that cannot keep both goes in a column (plateHolds). A hero or a group spans the page)
       if (!big && !plateHolds(g.figW, Math.max(0, ...rows), pw, s.floorW)) return null;
       const build = (): ReturnType<typeof plateEls> => {
@@ -1067,7 +1071,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // where it runs past the plan the plan is made again with its legend as tall as it prints)
       const real = mm(readMetric(els.body.firstElementChild as HTMLElement, 'offsetHeight')), plan = g.steps.reduce((a, x) => a + x.h, 0);
       if (s.key && real > plan + 0.3) {
-        g = plateOf(rows, s.aspect, pw, h, s.key, share, { ...(s.cap ?? { chars: 0, row: false }), mm: real - g.figH });
+        g = plateOf(rows, s.aspect, pw, h, s.key, share, { ...(s.cap ?? { chars: 0, row: false }), mm: real - g.figH }, bleed);
         els = build();
       }
       // (page 1's running order beside the opening figure, after its words, its readings and its chart, where it fits (the approved samples, 14 Dec))

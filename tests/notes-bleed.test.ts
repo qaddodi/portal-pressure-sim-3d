@@ -48,3 +48,25 @@ test('a labelled edge gets only what the margin leaves; a clear edge may go past
   // (a sheet whose margin is no wider than the safe zone leaves a labelled figure where it is)
   assert.equal(bleedOf(0, 100, 2), 0);
 });
+
+// Text never bleeds (owner, 15 Dec 2026: "the page has no safe margins anymore, for text I mean"; a figure may bleed "as long as it's a non dominant part", labels stay inside).
+test('a figure\'s names never run into the margin: the bleed stops where its names do, whatever its ink', () => {
+  // (ink alone leaves 20% free at the left; a name at 4..14 leaves 4%: the names' share is the bound)
+  const fig = figure(2, 7, [[4, 10]]);
+  const all = freeEdge(fig, 'l'), names = freeEdge(fig, 'l', 'names');
+  assert.ok(names <= all + 1e-9 && names < 0.2);
+  for (const pad of [8, 15]) for (const w0 of [50, 90, 125]) {
+    const b = bleedOf(all, w0, pad, names), W = w0 + b;
+    // the bled part of the box is the margin the names clear: names x-start (share of W) is at least the bleed
+    assert.ok(names * W >= b - 1e-9, `pad ${pad} w0 ${w0}: bleed ${b.toFixed(2)} mm, names clear ${(names * W).toFixed(2)} mm`);
+  }
+  // a figure with no names has no names to protect: the ink's rule alone
+  assert.equal(freeEdge(figure(2, 7), 'l', 'names'), 1);
+  assert.equal(bleedOf(0.2, 100, 15, 1), bleedOf(0.2, 100, 15));
+});
+
+test('a bled figure\'s caption, key and legend are set in from the bled side, so text keeps the type area', async () => {
+  const { CSS: css } = await import('../src/ui/deck/handout.ts');
+  assert.match(css, /plate-body\[data-bleed\] \.fig > :not\(\.fig-pic\) \{ margin-left: var\(--bl\); \}/);
+  assert.match(css, /plate\.at-r \.plate-body\[data-bleed\] \.fig > :not\(\.fig-pic\) \{ margin-left: 0; margin-right: var\(--bl\); \}/);
+});

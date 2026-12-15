@@ -168,7 +168,9 @@ export function readoutsHTML(rows: readonly Readout[]): string {
  *  figures so the last digits stand over each other, its unit small after it, the note small and quiet at the right. */
 export const READOUT_CSS = `
 .rd .rule { display: none; }
-.full.paged .screen .rd { display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; margin-top: 4mm; border-top: .5pt solid var(--rule); }
+/* (min-width: a readout grid beside the floats of a plate is set only where its columns fit; at its auto width it took the 0 mm left beside a
+   full-width figure and printed its words past the sheet's edge, Doppler 3 on the iPhone sheet, 15 Dec 2026) */
+.full.paged .screen .rd { min-width: min-content; display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; margin-top: 4mm; border-top: .5pt solid var(--rule); }
 .full.paged .screen .rd.noted { grid-template-columns: 1fr auto auto auto; }
 .full.paged .screen .rd:first-child { margin-top: 0; }
 .full.paged .rd .sep { display: none; }
