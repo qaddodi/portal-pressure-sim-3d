@@ -218,3 +218,21 @@ export function marginFaults(words: readonly TextBox[], safe: Rect, tol = MARGIN
   }
   return res;
 }
+
+/**
+ * Rule 7: the face a text is set in is one the notes carry. A text's computed `font-family` list names, first, the face the page asked for; where that face is not among the notes' own
+ * @font-face families (`carried`) and is not a generic or the system's own, the browser drew it in whatever it fell back to ("wrong fonts" on a printed sheet). One fault a face and sheet, with how many boxes and the first words.
+ */
+export function fontFaults(texts: readonly { t: string; family: string }[], carried: ReadonlySet<string>): { family: string; n: number; first: string }[] {
+  // (STIX Two Math is the owner's one maths exception, kept as the system's own face for an equation's letters: 4 Dec 2026, docs/approved/type.md)
+  const generic = new Set(['stix two math', 'serif', 'sans-serif', 'monospace', 'system-ui', 'ui-sans-serif', 'ui-serif', 'ui-monospace', 'cursive', 'fantasy']);
+  const by = new Map<string, { family: string; n: number; first: string }>();
+  for (const x of texts) {
+    const first = (x.family.split(',')[0] ?? '').trim().replace(/^['"]|['"]$/g, '');
+    if (!first || carried.has(first.toLowerCase()) || generic.has(first.toLowerCase())) continue;
+    const e = by.get(first) ?? { family: first, n: 0, first: x.t };
+    e.n++;
+    by.set(first, e);
+  }
+  return [...by.values()];
+}

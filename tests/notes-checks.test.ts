@@ -93,3 +93,12 @@ test('rule 6: no text box (a word, or a figure\'s own label) crosses the sheet\'
   assert.deepEqual(marginFaults([box(15, 5, 80, 9, { foot: true }), box(15, 268, 80, 272, { foot: true })], safe), []);
   assert.equal(marginFaults([box(5, 5, 80, 9, { foot: true })], safe).length, 1);
 });
+
+test('rule 7: a text whose first face is not one the notes carry (and not a generic) is a fallback', async () => {
+  const { fontFaults } = await import('../scripts/notes-proof/checks.ts');
+  const carried = new Set(['inter', 'source serif 4']);
+  const t = (family: string) => ({ t: 'word', family });
+  assert.deepEqual(fontFaults([t('Inter, system-ui, sans-serif'), t('"Source Serif 4", serif'), t('system-ui')], carried), []);
+  const f = fontFaults([t('"Times New Roman", serif'), t('"Times New Roman", serif'), t('Georgia')], carried);
+  assert.deepEqual(f.map((x) => [x.family, x.n]), [['Times New Roman', 2], ['Georgia', 1]]);
+});

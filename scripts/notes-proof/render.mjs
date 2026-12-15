@@ -183,12 +183,17 @@ async function probeSheets([cpm, inkSeen]) {
       ...[...sh.querySelectorAll('svg text, svg tspan')].filter((e) => !e.closest('defs') && (e.textContent ?? '').trim() && !(e.tagName === 'tspan' && e.parentElement?.tagName === 'text'))
         .map((e) => ({ t: (e.textContent ?? '').trim().slice(0, 40), r: mm(e.getBoundingClientRect()), foot: false, fig: true, in: where(e) })).filter((x) => x.r.x1 > x.r.x0)];
     const margin = C.marginFaults(texts, safe).map((f) => ({ ...f, at: box(f.at) }));
+    // rule 7: a text set in a face the notes do not carry (the faces the page's own @font-face names are `carried`)
+    const carried = new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/^['"]|['"]$/g, '').toLowerCase()));
+    const fam = (e) => getComputedStyle(e).fontFamily;
+    const fonts = C.fontFaults([...words.filter((w) => w.el).map((w) => ({ t: w.t, family: fam(w.el) })),
+      ...[...sh.querySelectorAll('svg text')].map((e) => ({ t: (e.textContent ?? '').trim().slice(0, 30), family: fam(e) }))], carried);
     const content = [...words.filter((w) => !w.foot).map((w) => w.r), ...figs.map((f) => f.r),
       ...[...sh.querySelectorAll('svg, hr')].filter((e) => !e.parentElement.closest('svg') && !e.closest('.sheet-head, .sheet-foot')).map((e) => mm(e.getBoundingClientRect()))];
     const held = si === sheets.length - 1 ? C.afterLast(cols, content, area.y1) : [];
     out.push({ sheet: si + 1, wMm: r1(wMm), hMm: r1(hMm), area: box(area), held: held.map((h) => ({ ...h, y0: Number.isFinite(h.y0) ? h.y0 : area.y0 })),
       figures: figs.map((f) => ({ title: f.title, no: f.no, at: box(f.r), inkShare: f.inkShare ?? null, inkFailed: !!f.inkFailed })),
-      wordsNear, onInk, onPlate, clash, pending, figFaults, noInk, margin, cover: band ? box(mm(band.getBoundingClientRect())) : null,
+      wordsNear, onInk, onPlate, clash, pending, figFaults, noInk, margin, fonts, cover: band ? box(mm(band.getBoundingClientRect())) : null,
       initials: initials.map((x) => ({ kind: x.kind, letter: x.letter, title: x.title, at: box(x.r), faults: x.faults })) });
   }
   return out;
