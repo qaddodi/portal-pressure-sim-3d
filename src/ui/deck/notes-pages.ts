@@ -17,6 +17,7 @@ import { CREDIT } from '../shell/words.ts';
 import { readMetric, readPlace } from '../layout-snap.ts';
 import { PRINT_STAY, columnAll, layNames } from './figures/names-dom.ts';
 import { finishSheets } from './notes-end.ts';
+import { featherSheets } from './notes-feather.ts';
 import { sheetBlank } from './notes-blank.ts';
 import { keysOnce } from './figures/key-once.ts';
 import { GROW_MAX } from './figures/grow.ts';
@@ -1325,9 +1326,27 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     }
     if (!used) return null;
     // (only the figures passed before words that were laid wait: one passed with nothing laid after it keeps its place; a block taken apart and not reached is whole again)
-    const kept = skipped.filter((_, k) => skippedAt[k]! < used);
+    let kept = skipped.filter((_, k) => skippedAt[k]! < used);
+    // (the charts that waited come up beside the figure, in their order, where the paper there is still free after the words: they printed right under the plate, the paper beside the
+    // figure blank, hvpg p4, 15 Dec. The first that does not fit, or is not a chart that stands alone, stops it: nothing is put out of its order)
+    while (kept.length) {
+      const chart = loneChart(kept[0]!);
+      if (!chart) break;
+      const q = chart.cloneNode(true) as HTMLElement, tail = kept[0]!.tail?.cloneNode(true) as HTMLElement | undefined;
+      text.append(q);
+      if (tail) text.append(tail);
+      if (over()) { drop(q); if (tail) drop(tail); break; }
+      kept = kept.slice(1);
+    }
     for (const g of grown.reverse()) if (g.at >= used) list.splice(g.at, g.n, g.u);
     return { next: [...(rest ? [rest] : []), ...kept, ...list.slice(used)], all: own.length > 0 };
+  };
+  /** The one chart a unit holds and nothing else (a chart with its caption, however many wrappers it stands in), or null: what may be laid beside a plate's figure as the words are. */
+  const loneChart = (u: Unit): HTMLElement | null => {
+    if (u.story || u.band || wideOf(u)) return null;
+    const figs = Array.from(u.el.querySelectorAll('figure'));
+    const f = u.el.matches('figure.pic') ? u.el : figs.length === 1 && figs[0]!.matches('.pic') ? figs[0]! : null;
+    return f && (f === u.el || (u.el.textContent ?? '').trim() === (f.textContent ?? '').trim()) ? f : null;
   };
   /** A block's story as the plate of its figure alone, its heading and words gone on ahead of it: no heading, no words of its own; the words after it fill beside it. */
   const headless = (s: Story): Story => ({ ...s, head: [], line: null, eqs: null, after: [], paras: [], asks: [], lead: false });
@@ -1826,6 +1845,8 @@ function lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units:
   growAll(host);
   // (the running order's pages and the chapter review's scale: notes-end.ts)
   finishSheets(host);
+  // (each column's foot shared out between its gaps, so the columns end level at the sheet's foot: notes-feather.ts)
+  featherSheets(host);
   probe.remove();
   return host;
 }
