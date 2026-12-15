@@ -4,7 +4,7 @@
 // The cut-offs, the arrows and the colours are table-marks.js, copied verbatim from the 2D app (ui/deck/from2d/); nothing here is a second copy of them.
 import type { TableRowSpec, TableSpec } from '../../decks/schema.ts';
 import { partRowsOf, rowRefs } from '../../decks/overlay.ts';
-import { COLS, CUT, PRESS, TILE, NO_ASC, atShown, dirAbs, dirRel, rateAbs, effOf, neutralChange, fpv, pressDp, headOf, sameHead, tileOf } from '../deck/from2d/table-marks.js';
+import { COLS, CUT, PRESS, TILE, NO_ASC, STEP_REL, atShown, dirAbs, dirRel, rateAbs, effOf, neutralChange, fpv, pressDp, headOf, sameHead, tileOf } from '../deck/from2d/table-marks.js';
 import { SAAG_PORTAL, TP_HIGH, saagPortal, tpHigh } from '../../engine/hales/portal/ascites-cuts.js';
 import { absentWord } from '../cuts.ts';
 import { NOT_MEASURABLE } from '../../engine/hales/portal/pressure-cuts.js';
@@ -36,11 +36,22 @@ export const UNCHANGED_UNDER = 0.1;
 export const STEADY = ` (a change under ${Math.round(UNCHANGED_UNDER * 100)}%, or too small to read)`;
 /** The arrow of a cell against another row: the 2D app's (dirRel), and the level dash where the cell moved less than UNCHANGED_UNDER of the baseline it is read against (any column). */
 export function dirAgainst(k: string, f: Fp, ref: Fp): number {
-  const d: number = dirRel(k, f, ref);
+  const g = printedFp(k, f), h = printedFp(k, ref), d: number = dirRel(k, g, h);
   if (d === 0) return d;
-  const a = atShown(k, fpv(k, f)), b = atShown(k, fpv(k, ref));
+  const a = atShown(k, fpv(k, g)), b = atShown(k, fpv(k, h));
   if (a == null || b == null) return 0;
-  return Math.abs(a - b) < UNCHANGED_UNDER * Math.max(Math.abs(b), 1e-6) ? 0 : d;
+  if (Math.abs(a - b) < UNCHANGED_UNDER * Math.max(Math.abs(b), 1e-6)) return 0;
+  // (the column's own step is a resolution, so it is asked of the real change: a right atrium of 4.3 to 5.5 prints 4 and 6, a step of 2 by the rounding, where the change is 1.2 mmHg, under what a
+  //  catheter reads: Two lesions 1, review T2, 15 Dec. A column with a graded rule of its own (the ascites) keeps it.)
+  const x = fpv(k, g), y = fpv(k, h);
+  return k !== 'asc' && x != null && y != null && Math.abs(x - y) < ((STEP_REL as Record<string, number>)[k] ?? 1) ? 0 : d;
+}
+/** The patient's numbers as the table prints them. A mark is judged on the number the reader is shown, never on one behind it. For a blood pressure that is the bedside mean of the printed
+ *  systolic and diastolic ("118/68 (85)", charts/mean.ts), not the model's own MAP: 84.5 against 75.6 is 10.5% on the model's, and the printed 85 against 76 is 10.6%, yet the cell judged on the
+ *  model's said "unchanged" beside a printed fall of more than a tenth (Variceal bleed, review of 15 Dec). Every other column prints its own number, to its tile's decimals
+ *  (table-marks.js atShown), and is judged on that. */
+export function printedFp(k: string, f: Fp): Fp {
+  return k === 'map' && Number.isFinite(f.sbp) && Number.isFinite(f.dbp) ? { ...f, map: meanOf(f.sbp, f.dbp, f.map as number) } : f;
 }
 export const DEFAULT_COLS = ['pv', 'whvp', 'fhvp', 'ivc', 'ra', 'hvpg', 'ppg'];
 
@@ -169,8 +180,8 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
     if (!r.f || (rel && !isRef(r, n) && !refOfRow(r))) return { ...base, kind: 'pend', sr: 'calculating' };
     if (k === 'spleen' && !(fpv(k, r.f) > 0)) return { ...base, kind: 'removed', text: 'Removed', sr: 'removed' };
     const text = valueText(k, r.f);
-    if (isRef(r, n)) return { ...base, kind: 'ref', text, rate: rel ? null : rateOf(rateAbs(k, dirAbs(k, r.f))), sr: text + unitOf(k), v: fpv(k, r.f) ?? undefined };
-    const ref = refOfRow(r), d: number = rel ? (ref ? dirAgainst(k, r.f, ref) : 0) : dirAbs(k, r.f), v = text + unitOf(k);
+    if (isRef(r, n)) return { ...base, kind: 'ref', text, rate: rel ? null : rateOf(rateAbs(k, dirAbs(k, printedFp(k, r.f)))), sr: text + unitOf(k), v: fpv(k, r.f) ?? undefined };
+    const ref = refOfRow(r), d: number = rel ? (ref ? dirAgainst(k, r.f, ref) : 0) : dirAbs(k, printedFp(k, r.f)), v = text + unitOf(k);
     const calm = (spec.calm ?? []).includes(k) || (r.spec.calm ?? []).includes(k);
     // (a varix that is only the vein's own caliber is the word "None" in EVERY row that has it, the reference row's included:
     //  the reference row printed "None" while a row just like it printed the level dash, two marks for one fact, capture 94f3447,

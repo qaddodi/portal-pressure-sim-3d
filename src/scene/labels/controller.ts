@@ -19,7 +19,7 @@ import { mixedUnits, bareItems, unitItems, unitCounts, keyUnit, namesQuantity } 
 import { vesselBands, vesselLinesSteps } from './vessel-lines.ts';
 import { STATIONS, ROUTE_STATIONS, figureCourses, type Station } from './stations.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
-import { silhouettesSteps, onOtherOrgan, shareOnOther, spotOffsetsSteps, organBox, type Silhouettes, type To2Screen } from './organ-screen.ts';
+import { silhouettes, silhouettesSteps, onOtherOrgan, shareOnOther, spotOffsetsSteps, organBox, organPaperAt, type Silhouettes, type To2Screen } from './organ-screen.ts';
 import { x3, y3 } from '../frame2d.ts';
 import { fmtPressure } from '../../ui/text/line.ts';
 import { LS, TWO_LINES, boxSize, nameAbove, nameRun, organRun, stationRuns, type Say } from './type.ts';
@@ -656,6 +656,9 @@ export class LabelController {
     const nWalls = roomBlk.length;
     this.taken.length = 0;
     let roomBusy = false;
+    // (while the printed notes take their pictures, the organs' silhouettes as the camera sees them now: organPaperAt)
+    let paperSil: Silhouettes | null = null;
+    const paperTo: To2Screen = (x, y, z) => { const p = d.project(this.tmp2.set(x3(x), y3(y), z), { x: 0, y: 0 }); return [p.x, p.y]; };
     for (const [id, s] of this.fader.frame) {
       if (s.alpha <= 0) continue;
       if (id === 'key') {
@@ -671,7 +674,11 @@ export class LabelController {
       const fz = frozen?.get(id), a = fz ?? d.project(p, this.pt);
       const ax = a.x, ay = a.y;
       const ring = s.from && !fz ? d.project(pr, this.pt2) : a;
-      const box = boxOf(s.p, ax, ay);
+      // (on paper an organ's caption stands on its own organ's middle, its anchor there, or is left out where an organ in front covers that point (design lead, 15 Dec 2026:
+      // KIDNEY printed on the left gastric vein, RIGHT ATRIUM on the IVC); the screen keeps the 2D app's places: organ-screen.ts organPaperAt)
+      const onPaper = notesNames.on && m.station.kind === 'organ' && !!m.station.at2d ? organPaperAt(m.station.name, paperSil ??= silhouettes(paperTo)) : null;
+      if (onPaper?.hidden) continue;
+      const box = onPaper ? { x0: onPaper.x - s.p.w / 2, y0: onPaper.y - s.p.h / 2, x1: onPaper.x + s.p.w / 2, y1: onPaper.y + s.p.h / 2 } : boxOf(s.p, ax, ay);
       // a label that comes to stand under a card or past the edge (carried by the camera, or a card sliding in) fades out whole and back once clear: never seen cut (2D roomFade)
       roomBlk.length = nWalls;
       for (const t of this.taken) roomBlk.push(t);
@@ -695,7 +702,7 @@ export class LabelController {
       this.out.push({
         id, kind: m.kind, alpha, mix: s.mix, ringAlpha: alpha * rk, x: box.x0, y: box.y0, w: s.p.w, h: s.p.h, form: s.p.form, word: snap?.word ?? form?.text ?? '',
         value: this.valueOf(m), whole: this.wholeOf(m),
-        tone: snap ? snap.tone : this.state.tones[m.station.id] ?? null, dot: ringed ? { x: ring.x, y: ring.y } : null, anchor: { x: ring.x, y: ring.y },
+        tone: snap ? snap.tone : this.state.tones[m.station.id] ?? null, dot: ringed ? { x: ring.x, y: ring.y } : null, anchor: onPaper ? { x: onPaper.x, y: onPaper.y } : { x: ring.x, y: ring.y },
         vw: organ ? 0 : this.halfWidths.get(id) ?? 0, rev: snap ? snap.rev : !!m.rev, pad, ...say, bare: m.station.kind === 'organ' || !this.hasNumber(m.station),
         leader,
       });

@@ -4,87 +4,11 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { ensureChartsBaked } from './baked-decks.ts';
-import { measure } from '../src/ui/charts/measure.ts';
+import { wordBoxes, ruleSegs, guideSegs, strikes, crosses, overlap, str, type Box } from './helpers-chart-svg.ts';
 
 const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false } });
 after(() => server.close());
 
-export interface Box { x0: number; y0: number; x1: number; y1: number; s: string; halo: boolean }
-const num = (a: string, k: string): number => Number(new RegExp(`(?:^|\\s)${k}="([-\\d.]+)"`).exec(a)?.[1]);
-const str = (a: string, k: string): string | undefined => new RegExp(`(?:^|\\s)${k}="([^"]*)"`).exec(a)?.[1];
-const unesc = (s: string): string => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
-
-/** The boxes of a picture's words, a halo's twin (same words, same place, drawn with a stroke) counted once, a turned word (the unit up an axis) skipped. */
-export function wordBoxes(svg: string): Box[] {
-  const out: Box[] = [], seen = new Map<string, Box>();
-  for (const m of svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)) {
-    const a = m[1]!, s = unesc(m[2]!), size = num(a, 'font-size'), x = num(a, 'x'), y = num(a, 'y');
-    // (a word at no opacity is not on the page: a reading the card fades in when it is shown)
-    if (/ (?:fill-)?opacity="0"/.test(` ${a}`)) continue;
-    // (a word set in mathematical italics has no measure here: its glyphs are the equation's own)
-    if (/[\u{1D400}-\u{1D7FF}]/u.test(s)) continue;
-    if (!s.trim() || !Number.isFinite(x) || !Number.isFinite(y) || / transform="[^"]*rotate/.test(` ${a}`)) continue;
-    const key = `${x}|${y}|${s}`;
-    // (a word with a halo is two texts, the first drawn with a stroke in the ground's colour: the halo breaks any line behind the word, so a rule behind such a word does not strike it)
-    if (seen.has(key)) { if (/ stroke="/.test(` ${a}`)) seen.get(key)!.halo = true; continue; }
-    const w = measure(s, size, Number(str(a, 'font-weight') ?? 500)), an = str(a, 'text-anchor') ?? 'start', x0 = an === 'end' ? x - w : an === 'middle' ? x - w / 2 : x;
-    const mid = str(a, 'dominant-baseline') === 'central' || str(a, 'dominant-baseline') === 'middle';
-    // (the ink of a line of type: its cap height and its descender, not the em box: a line's box is 0.72 above its baseline and 0.2 below)
-    const box: Box = { x0, x1: x0 + w, y0: mid ? y - 0.36 * size : y - 0.72 * size, y1: mid ? y + 0.36 * size : y + 0.2 * size, s, halo: / stroke="/.test(` ${a}`) };
-    seen.set(key, box);
-    out.push(box);
-  }
-  return out;
-}
-/** The straight rules of a picture: its lines, and its rects thin enough to be rules (a gridline drawn as a one-pixel box). */
-export function ruleSegs(svg: string): { x0: number; y0: number; x1: number; y1: number; dashed?: boolean }[] {
-  const out: { x0: number; y0: number; x1: number; y1: number; dashed?: boolean }[] = [];
-  // (a thick line is a bar or a band, not a rule: a rule is a hairline)
-  for (const m of svg.matchAll(/<line ([^>]*)\/>/g)) {
-    if (num(m[1]!, 'stroke-width') > 2.5) continue;
-    out.push({ x0: num(m[1]!, 'x1'), y0: num(m[1]!, 'y1'), x1: num(m[1]!, 'x2'), y1: num(m[1]!, 'y2'), dashed: !!str(m[1]!, 'stroke-dasharray') });
-  }
-  for (const m of svg.matchAll(/<rect ([^>]*)\/>/g)) {
-    const x = num(m[1]!, 'x'), y = num(m[1]!, 'y'), w = num(m[1]!, 'width'), h = num(m[1]!, 'height');
-    if (w >= 8 && h <= 1.6) out.push({ x0: x, y0: y + h / 2, x1: x + w, y1: y + h / 2 });
-    else if (h >= 8 && w <= 1.6) out.push({ x0: x + w / 2, y0: y, x1: x + w / 2, y1: y + h });
-  }
-  return out.filter((r) => [r.x0, r.y0, r.x1, r.y1].every(Number.isFinite));
-}
-/** The guide lines drawn as paths: an open path that is dashed or a hairline (a threshold, a drop line, a leader), as its straight pieces. A solid data line is not one. */
-export function guideSegs(svg: string): { x0: number; y0: number; x1: number; y1: number }[] {
-  const out: { x0: number; y0: number; x1: number; y1: number }[] = [];
-  for (const m of svg.matchAll(/<path ([^>]*)\/>/g)) {
-    const a = m[1]!, d = str(a, 'd') ?? '';
-    if (/Z$/.test(d) || (str(a, 'fill') ?? 'none') !== 'none') continue;
-    if (!(str(a, 'stroke-dasharray') || num(a, 'stroke-width') <= 1.2)) continue;
-    const pts = [...d.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)].map((q) => [Number(q[1]), Number(q[2])] as const);
-    for (let i = 1; i < pts.length; i++) out.push({ x0: pts[i - 1]![0], y0: pts[i - 1]![1], x1: pts[i]![0], y1: pts[i]![1] });
-  }
-  return out;
-}
-/** Whether a straight piece passes through a word's box: it enters and leaves it (neither end inside), so a leader that ends at a word is not through it. */
-export function strikes(r: { x0: number; y0: number; x1: number; y1: number }, b: Box): boolean {
-  const inside = (x: number, y: number): boolean => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1;
-  if (inside(r.x0, r.y0) || inside(r.x1, r.y1)) return false;
-  // the piece clipped to the box shrunk by a pixel (Liang-Barsky)
-  const bx0 = b.x0 + 1, bx1 = b.x1 - 1, by0 = b.y0 + 1, by1 = b.y1 - 1, dx = r.x1 - r.x0, dy = r.y1 - r.y0;
-  let t0 = 0, t1 = 1;
-  for (const [p, q] of [[-dx, r.x0 - bx0], [dx, bx1 - r.x0], [-dy, r.y0 - by0], [dy, by1 - r.y0]] as const) {
-    if (p === 0) { if (q < 0) return false; } else { const t = q / p; if (p < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); }
-  }
-  return t0 < t1 - 1e-6;
-}
-const overlap = (a: Box, b: Box, pad = 0): boolean => a.x0 < b.x1 - pad && b.x0 < a.x1 - pad && a.y0 < b.y1 - pad && b.y0 < a.y1 - pad;
-/** Whether a straight rule goes through a word's box, its ends past the box's edge (a rule that ends at a word, as a leader, is not through it). */
-export function crosses(r: { x0: number; y0: number; x1: number; y1: number }, b: Box): boolean {
-  const horiz = Math.abs(r.y1 - r.y0) < 0.5, vert = Math.abs(r.x1 - r.x0) < 0.5;
-  // (a rule within a sliver of the box's top or bottom edge is touching the type's ascent or descent room, not through the letters)
-  const m = 1 + 0.15 * (b.y1 - b.y0);
-  if (horiz) return r.y0 > b.y0 + m && r.y0 < b.y1 - m && Math.min(r.x0, r.x1) < b.x0 + 1 && Math.max(r.x0, r.x1) > b.x1 - 1;
-  if (vert) return r.x0 > b.x0 + 1 && r.x0 < b.x1 - 1 && Math.min(r.y0, r.y1) < b.y0 + 1 && Math.max(r.y0, r.y1) > b.y1 - 1;
-  return false;
-}
 /** The faults of one picture: pairs of words that overlap, words a rule runs through. */
 export function labelFaults(svg: string): string[] {
   const boxes = wordBoxes(svg), rules = ruleSegs(svg), bad: string[] = [];
@@ -119,6 +43,14 @@ test('the checker finds an overlap and a struck word, and leaves a clear chart a
   assert.deepEqual(labelFaults(svg(`${t(10, 20, 'Fundal')}<line x1="0" y1="30" x2="200" y2="30" stroke="grey"/>`)), [], 'a rule under it');
   assert.equal(labelFaults(svg(`${t(10, 20, 'Fundal')}<path d="M0 10L200 30" fill="none" stroke="grey" stroke-width="1" stroke-dasharray="3 3"/>`)).length, 1, 'a dashed guide through a word');
   assert.deepEqual(labelFaults(svg(`${t(10, 20, 'Fundal')}<path d="M0 90L30 17" fill="none" stroke="grey" stroke-width="1"/>`)), [], 'a leader that ends at the word');
+});
+
+test('a word turned up an axis is a box on its side: the checker finds the unit running into an axis number', () => {
+  const tick = (y: number, s: string) => `<text x="30" y="${y}" font-size="13" font-weight="500" text-anchor="end" dominant-baseline="central" fill="#000">${s}</text>`;
+  const unit = (x: number) => `<text x="${x}" y="154.5" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 ${x} 154.5)" fill="#000">mmHg</text>`;
+  const svg = (u: number) => `<svg viewBox="0 0 200 300">${tick(130.67, '20')}${tick(154.5, '15')}${unit(u)}</svg>`;
+  assert.equal(labelFaults(svg(10)).length > 0, true, 'the unit at 10 px runs into the 20 and the 15');
+  assert.deepEqual(labelFaults(svg(6.5)), [], 'set clear of the numbers');
 });
 
 /** Words in a picture that print a pressure or a gradient with a decimal: a station or gradient name, or "mmHg", beside a number like 25.4. */

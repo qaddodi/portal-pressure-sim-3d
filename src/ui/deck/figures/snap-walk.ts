@@ -18,7 +18,7 @@ import type { LookChoice } from '../../../looks/looks.ts';
 import { MICRO_QUALITY, MICRO_RATIO, isMicroscope, type FigureAsk } from './blocks.ts';
 import { notesCamera } from '../camera-ask.ts';
 import { notesFrame } from '../../../scene/camera/notes-frame.ts';
-import { frameInset } from './fit.ts';
+import { aloneInBlock, frameInset } from './fit.ts';
 import { notesNames } from '../../../scene/labels/notes-names.ts';
 import { tagPanel } from './group.ts';
 import { walkOrder } from './timeline.ts';
@@ -158,7 +158,8 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
               }
               const d0 = clock.nowReal();
               const setting = a.at.k === 'slider' ? await settingHere(deck, deck.slides.find((x) => x.id === a.slide)!, a.at.x) : null;
-              const made = await drawFigure(a.button && a.button.k > 0 ? `${title}, ${a.button.label}` : title, want, a.block, setting ?? undefined, micro ? MICRO_QUALITY : undefined);
+              const words = a.button && a.button.k > 0 ? `${title}, ${a.button.label}` : title;
+              const made = await drawFigure(words, want, a.block, setting ?? undefined, micro ? MICRO_QUALITY : undefined, aloneInBlock(asks, a));
               if (clock.nowReal() - q0 > SLOW_MS) {
                 const ph = Object.entries(plan.phasesOf(api.stats())).filter(([, ms]) => ms >= 50).map(([k, ms]) => `${k} ${Math.round(ms)}`).join(', ');
                 console.warn(`[notes] ${a.slide}: setting the slide ${Math.round(d0 - q0)} ms (${ph}), the figure ${Math.round(clock.nowReal() - d0)} ms`);

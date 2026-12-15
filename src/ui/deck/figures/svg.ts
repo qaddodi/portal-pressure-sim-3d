@@ -67,7 +67,8 @@ export interface FigureIn {
   /** the wrap design (wrap.ts): the figure's own alpha as a small PNG (data URL, white with the alpha in its alpha channel) that melts the picture's edge into the paper, with no box, and the
    *  outline the notes' lines follow; `id` is unique among the figures of one page (a mask is found by its id in the whole document).
    *  `mask` is '' when the cut is already baked into the picture's pixels (in-app.ts paperPicture): the picture then wears none. */
-  wrap?: { id: string; mask: string; rows: readonly number[]; left?: readonly number[]; plate?: boolean };
+  wrap?: { id: string; mask: string; rows: readonly number[]; left?: readonly number[]; plate?: boolean; whole?: boolean };
+  // (`whole`: cropped to its subject, wrap.ts inkCrop: kept as `data-whole`, a figure with no fade to keep names out of)
   /** what is wrong with the figure as it prints (wrap.ts groundFaults), kept on it as `data-faults` so a proof run can list every figure that bleeds or prints black */
   faults?: readonly string[];
   /** a figure taken along a slide's slider (slider-stops.ts): the slider's name, this figure's value and the key reading there, kept on the SVG as data attributes for the page that captions it */
@@ -107,6 +108,15 @@ export function nameGroups(items: readonly Item[], at: { x: number; y: number })
       if (a && b && (a.f || b.f) && (a.rot || b.rot ? a.f > 0 && b.f > 0 && Math.abs(a.rot - b.rot) < 0.01 : true) && touch(a, b)) up[root(i)] = root(j);
     }
   }
+  // (and the texts of one label are one name however far apart the screen set them: each carries its label's own point (capture-dom.ts `lab`). A station's change chip stands a gap past its
+  // value, "Portal vein 19" then "+9 vs healthy" 23 px on: read as two names, the chip was left off as a reading with no name and the name printed 148 px from its vessel with no leader,
+  // bleed-72h Fig. 5 at 6b1eeecc4, design lead's N1)
+  const byLab = new Map<string, number>();
+  items.forEach((it, i) => {
+    if (it.k !== 'text' || !it.lab || !Number.isFinite(it.lab.x) || !Number.isFinite(it.lab.y)) return;
+    const key = `${Math.round(it.lab.x * 2)} ${Math.round(it.lab.y * 2)}`, first = byLab.get(key);
+    if (first == null) byLab.set(key, i); else up[root(i)] = root(first);
+  });
   const by = new Map<number, number[]>();
   boxes.forEach((b, i) => { if (b) by.set(root(i), [...(by.get(root(i)) ?? []), i]); });
   return [...by.values()].filter((of) => of.some((i) => boxes[i]!.f > 0)).map((of) => {
@@ -132,7 +142,8 @@ const MARK = '\u27f2';
  * the screen's browser put it, and where its canvas would set a word at another width than the browser did (Safari, a tracked caption, tabular figures) it reads the word one letter at a
  * time (ui/capture/capture-dom.ts). On paper every letter then stood at the screen's x in the page's own font, and every later step took each letter for a word. Here the letters of a word
  * join with no space and the words of a run with one, so a printed name never holds a letter or a word at an x of its own: the printing browser sets the run. Consecutive texts of one look
- * (font, ink, halo, alpha, tracking), upright, on one line: closer than GLUE_EM of their size past the tracking they are one word; closer than RUN_EM, the next word. A tracked caption
+ * (font, ink, halo, alpha, tracking), upright, on one line: a letter that says whether it begins a word (`wb`) is one with the word before it or the next word as it says; of the rest, closer
+ * than GLUE_EM of their size past the tracking they are one word, closer than RUN_EM the next word. A tracked caption
  * ("STOMACH") keeps its tracking as the run's letter-spacing. A value in another size or weight stays a text of its own (grow.ts stackOf reads where it begins).
  */
 export function wordRuns(items: readonly Item[]): Item[] {
@@ -142,8 +153,10 @@ export function wordRuns(items: readonly Item[]): Item[] {
     if (prev && isText(prev) && isText(it) && !prev.rot && !it.rot && prev.font === it.font && prev.fill === it.fill && prev.halo === it.halo && prev.haloW === it.haloW
       && prev.alpha === it.alpha && Math.abs(prev.spacing - it.spacing) < 0.01 && prev.text.trim() !== MARK && it.text.trim() !== MARK) {
       const size = sizeOf(it), gap = it.x - (prev.x + prev.w), ls = Math.max(0, it.spacing);
-      if (Math.abs(prev.y - it.y) < 0.2 * size && gap > -0.35 * size && gap < RUN_EM * size + 2 * ls) {
-        const glue = gap < GLUE_EM * size + ls && touches(prev.text, it.text, true);
+      if (Math.abs(prev.y - it.y) < 0.2 * size && gap > -0.35 * size && (it.wb === false || gap < RUN_EM * size + 2 * ls)) {
+        // (a letter the capture read at a time says itself whether it begins a word: the text's own spaces, never x, which a tracked caption puts at any gap, "E s o p h a g u s", "RIGHTATRIUM";
+        // geometry decides only for a text that does not say)
+        const glue = it.wb !== undefined ? !it.wb : gap < GLUE_EM * size + ls && touches(prev.text, it.text, true);
         // (the run keeps the label's reading whole from whichever of its texts is the number: capture-dom.ts lab)
         const lab = prev.lab?.whole ? prev.lab : it.lab ?? prev.lab;
         out[out.length - 1] = { ...prev, text: `${prev.text.trimEnd()}${glue ? '' : ' '}${it.text.trimStart()}`, w: Math.max(prev.w, it.x + it.w - prev.x), ...(lab ? { lab } : {}) };
@@ -220,7 +233,8 @@ export function stationsWhole(name: readonly Item[], pressure = false): Item[] {
 }
 
 /** A name's change line that says nothing at the precision it prints: "Right hepatic vein 0.0 mmHg drop", "+0 vs healthy" (The portal circulation Fig. 5, 14 Dec, review item 22).
- *  A line that reads a change (a drop, above or below healthy, since, vs) and whose every number is zero is left off; the name above it stays. A pressure of 0 is a reading, and stays. */
+ *  A reading of a change (a drop, above or below healthy, since, vs) whose every number is zero is left off, its number through its change word; the name beside or above it stays.
+ *  A pressure of 0 is a reading, and stays. */
 /** A dash the app prints for a reading it has none of: a chamber's drop, a tied-off vessel, a value not yet worked out. A textbook names the part and prints no reading there, so the
  *  paper leaves the dash off and keeps the name (review, 14 Dec 2026: "the right atrium still shows a drop or dash", where-resistance Figs 5 and 11, circulation Fig 5). */
 const NO_READING = /(?:^|\s)[\u2014\u2013]$/;
@@ -232,17 +246,28 @@ export function noDash(name: readonly Item[]): Item[] {
   });
 }
 
+const CHANGE_WORD = /\b(?:drop|above|below|vs|since|change|rise|fall|healthy)\b/i;
+// (one row of a name: texts of the same copy whose heights overlap. The app sets a station's number larger than its unit, so the number's middle sits a few units above the unit's,
+// "0" at y 636.6 and 20.8 px beside "mmHg drop" at 639.6 and 12 px; a row read as y within half a unit split them and the zero drop printed, prehepatic Fig. gradients 2, 15 Dec)
+const sameRow = (a: TextItem, b: TextItem): boolean => a.halo === b.halo && a.haloW === b.haloW && Math.abs(a.y - b.y) < 0.4 * Math.min(sizeOf(a), sizeOf(b));
 export function noZeroChange(name: readonly Item[]): Item[] {
-  const lines = new Map<number, Item[]>();
-  for (const i of name) if (i.k === 'text') {
-    const at = [...lines.keys()].find((y) => Math.abs(y - i.y) < 0.5) ?? i.y;
-    lines.set(at, [...(lines.get(at) ?? []), i]);
+  const rows: TextItem[][] = [];
+  for (const i of name) if (isText(i) && !i.rot) {
+    const row = rows.find((r) => r.some((j) => sameRow(i, j)));
+    if (row) row.push(i); else rows.push([i]);
   }
   const off = new Set<Item>();
-  for (const line of lines.values()) {
-    const said = line.map((i) => (i.k === 'text' ? i.text : '')).join(' ');
-    const nums = said.match(/\d+(?:\.\d+)?/g) ?? [];
-    if (nums.length && nums.every((x) => Number(x) === 0) && /\b(?:drop|above|below|vs|since|change|rise|fall|healthy)\b/i.test(said)) for (const i of line) off.add(i);
+  for (const row of rows) {
+    const line = [...row].sort((a, b) => a.x - b.x);
+    line.forEach((it, j) => {
+      if (!CHANGE_WORD.test(it.text)) return;
+      // (the reading is the nearest number at or before the change word, through the word: the name on the same row stays)
+      let k = j;
+      while (k >= 0 && !/\d/.test(line[k]!.text)) k--;
+      if (k < 0) return;
+      const span = line.slice(k, j + 1), nums = span.map((t) => t.text).join(' ').match(/\d+(?:\.\d+)?/g) ?? [];
+      if (nums.every((x) => Number(x) === 0)) for (const t of span) off.add(t);
+    });
   }
   return name.filter((i) => !off.has(i));
 }
@@ -308,7 +333,9 @@ export function figureSvg(f: FigureIn): string {
     defs.push(`<mask id="${wid}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" style="mask-type: alpha">`
       + `<image href="${esc(f.wrap.mask)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none"/></mask>`);
   }
-  const wrapAt = (f.wrap ? ` data-wrap="${wrapAttr(f.wrap.rows)}"${f.wrap.left ? ` data-wrap-l="${wrapAttr(f.wrap.left)}"` : ''}${plate ? ' data-plate=""' : ''}` : '')
+  const wrapAt = (f.wrap
+    ? ` data-wrap="${wrapAttr(f.wrap.rows)}"${f.wrap.left ? ` data-wrap-l="${wrapAttr(f.wrap.left)}"` : ''}${plate ? ' data-plate=""' : ''}${f.wrap.whole ? ' data-whole=""' : ''}`
+    : '')
     + (f.faults?.length ? ` data-faults="${esc(f.faults.join('; '))}"` : '') + (f.ink ? ` data-ink="${esc(f.ink)}"` : '');
   const wears = !f.wrap || (!plate && !f.wrap.mask) ? '' : plate ? ` clip-path="url(#${wid})"` : ` mask="url(#${wid})"`;
   const picture = `<image href="${esc(f.picture)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none"${wears}/>`;

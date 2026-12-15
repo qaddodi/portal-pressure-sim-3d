@@ -9,7 +9,7 @@ import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
 import { meanOf } from '../src/ui/charts/mean.ts';
 import { printed, vitalCells, metricsOfFp, vitalsFrame, vitalsLabel } from '../src/ui/charts/vitals/model.ts';
 import { valueText } from '../src/ui/text/tokens.ts';
-import { bpText, tableModel, UNCHANGED_UNDER, STEADY, circleKey, AFTER_SHUNT_LEGEND } from '../src/ui/talk/table-model.ts';
+import { bpText, tableModel, UNCHANGED_UNDER, STEADY, circleKey, AFTER_SHUNT_LEGEND, printedFp } from '../src/ui/talk/table-model.ts';
 import { pendingRows } from '../src/ui/talk/table-rows.ts';
 import { atShown, fpv, STEP_REL } from '../src/ui/deck/from2d/table-marks.js';
 import { labsHTML } from '../src/ui/deck/notes-labs.ts';
@@ -86,12 +86,13 @@ test('F1. in every table of every talk an arrow marks a change of 10% or more of
       const base = baseOf(rows, n);
       r.cells.forEach((c) => {
         if (c.kind !== 'dir' || !rows[n]!.f || !base?.f) return;
-        const a = atShown(c.k, fpv(c.k, rows[n]!.f!)), b = atShown(c.k, fpv(c.k, base.f));
+        const a = atShown(c.k, fpv(c.k, printedFp(c.k, rows[n]!.f!))), b = atShown(c.k, fpv(c.k, printedFp(c.k, base.f)));
         if (a == null || b == null) return;
         const big = Math.abs(a - b) >= UNCHANGED_UNDER * Math.max(Math.abs(b), 1e-6);
         if (c.arrow === 0) {
           // (the dash is the key's "under 10%, or too small to read": a move of 10% or more is level only under the column's own step)
-          assert.ok(!big || Math.abs(a - b) < ((STEP_REL as Record<string, number>)[c.k] ?? 1), `${name} "${r.title}" ${c.k}: ${b} to ${a} is 10% or more and past its step, yet level`);
+          const x = fpv(c.k, printedFp(c.k, rows[n]!.f!)), y = fpv(c.k, printedFp(c.k, base.f));
+          assert.ok(!big || Math.abs(x - y) < ((STEP_REL as Record<string, number>)[c.k] ?? 1), `${name} "${r.title}" ${c.k}: ${b} to ${a} is 10% or more and past its step, yet level`);
           return;
         }
         arrows++;
@@ -237,4 +238,95 @@ test('a blood pressure or heart rate that moves is an arrow in plain ink, never 
     }
   }
   assert.ok(seen > 5, `${seen} BP or HR arrows checked`);
+});
+
+// ---- every mark follows from the cell's own change against the key's rule (design lead, 15 Dec: Treatment 1 octreotide, Circuit 1 meal rows) ---------------------------------------------
+
+test('a blood pressure mark is judged on the mean the reader is shown (the bedside sum of the printed pressures), not the model\'s own MAP behind it', async () => {
+  const { dirAgainst } = await import('../src/ui/talk/table-model.ts');
+  const ref = { map: 84.4, sbp: 118, dbp: 68 }, cell = { map: 76.6, sbp: 104, dbp: 62 };
+  assert.equal(printedFp('map', ref).map, 85, '118/68 prints (85)');
+  assert.equal(printedFp('map', cell).map, 76, '104/62 prints (76)');
+  assert.equal(dirAgainst('map', cell, ref), -1, '85 to 76 is a fall of 10.6% as printed, though the model\'s 84.4 to 76.6 is 9%');
+  assert.equal(printedFp('hvpg', { hvpg: 14.5, sbp: 100, dbp: 60 }).hvpg, 14.5, 'only the blood pressure is read through its printed pressures');
+  assert.equal(printedFp('map', { map: 80 }).map, 80, 'no systolic and diastolic: the model\'s own');
+});
+
+test('every mark of every compared table is the one the key\'s rule gives the numbers the table prints, against the row it names; a colour is the column\'s, never a row\'s own', async () => {
+  const { effOf, STEP_REL, ASC_G2 } = await import('../src/ui/deck/from2d/table-marks.js') as unknown as {
+    effOf: (k: string, d: number) => 'good' | 'bad' | null; STEP_REL: Record<string, number>; ASC_G2: number };
+  const calm: string[] = [];
+  let checked = 0;
+  for (const { d, s, name } of tables) {
+    const rows = pendingRows(d, s), m = tableModel(s.table!, rows);
+    if (!m.rel) continue;
+    m.rows.forEach((r, n) => {
+      if (r.ref) return;
+      const base = baseOf(rows, n);
+      r.cells.forEach((c) => {
+        if (c.kind !== 'dir' || !rows[n]!.f || !base?.f || c.k === 'asc') return;
+        // (independent of the code under test: the printed numbers, the key's 10%, the column's own step, the double arrow from 40%)
+        const a = atShown(c.k, fpv(c.k, printedFp(c.k, rows[n]!.f!))), b = atShown(c.k, fpv(c.k, printedFp(c.k, base.f)));
+        if (a == null || b == null) return;
+        const dd = a - b, rel = Math.abs(dd) / Math.max(Math.abs(b), 1e-6);
+        // (the 10% and the 40% on the numbers as printed; the column's step, a resolution, on the real change)
+        const x = fpv(c.k, printedFp(c.k, rows[n]!.f!)), y = fpv(c.k, printedFp(c.k, base.f));
+        const want = rel < UNCHANGED_UNDER || Math.abs(x - y) < (STEP_REL[c.k] ?? 1) ? 0 : (dd > 0 ? 1 : -1) * (rel >= 0.4 ? 2 : 1);
+        assert.equal(c.arrow, want, `${name} "${r.title}" ${c.k}: ${b} to ${a} (${(rel * 100).toFixed(1)}%) should read ${want}, reads ${c.arrow}`);
+        checked++;
+        const row = r.key, spec = rows[n]!.spec, isCalm = (s.table!.calm ?? []).includes(c.k) || (spec.calm ?? []).includes(c.k);
+        if (isCalm) { calm.push(`${name}/${row} ${c.k}`); assert.equal(c.eff, null, `${name} "${r.title}" ${c.k}: a calm cell wears no colour`); }
+        else assert.equal(c.eff, effOf(c.k, c.arrow), `${name} "${r.title}" ${c.k}: the colour is the column's (${c.arrow})`);
+      });
+    });
+  }
+  assert.ok(checked > 400, `${checked} marks recomputed`);
+  // (a deck's own "calm" is an author's ruling that a change in that cell is no better or worse, and the key names plain ink for it; each is listed so a new one is a decision)
+  assert.deepEqual(calm, [
+    'hyperdynamic/summary/r1 co', 'hyperdynamic/summary/r2 co', 'hyperdynamic/summary/full co', 'hyperdynamic/summary/loss co', 'hyperdynamic/summary/over co', 'circuit/summary/meal ppg',
+    'circuit/summary/both ppg', 'two-lesions/summary/clot pv', 'two-lesions/summary/clot hvpg', 'two-lesions/summary/clot ppg', 'two-lesions/summary/clot ra',
+    'two-lesions/summary/unclot pv', 'two-lesions/summary/unclot hvpg', 'two-lesions/summary/unclot ppg', 'two-lesions/summary/unclot ra',
+    'two-lesions/summary/together pv', 'two-lesions/summary/together hvpg', 'two-lesions/summary/together ppg', 'two-lesions/summary/together ra',
+  ], 'the cells an author has set to plain ink: the hyperdynamic cardiac output, both meal rows\' PPG rise, and the whole two-lesions table, which compares lesions, not treatments');
+});
+
+// ---- review of 15 Dec, T1 to T3 -------------------------------------------------------------------------------------------------------------------------------------------------------
+
+test('T2. a change is a mark only if it is past the column\'s step as it really is: a right atrium of 4.3 to 5.5 prints 4 and 6 but moved 1.2 mmHg, under the 2 a catheter reads', async () => {
+  const { dirAgainst } = await import('../src/ui/talk/table-model.ts');
+  assert.equal(dirAgainst('ra', { ra: 5.51 }, { ra: 4.35 }), 0, 'two-lesions "Cirrhosis and clot": level, not ↑↑');
+  assert.equal(dirAgainst('ra', { ra: 8.3 }, { ra: 6 }), 1, 'a real 2.3 mmHg, a third of 6, is still a mark');
+  assert.equal(dirAgainst('ra', { ra: 18.2 }, { ra: 4.35 }), 2, 'and a large one keeps its double arrow');
+});
+
+test('T2. colour says better or worse for the patient, never up or down: a table that compares lesions, not treatments, and the two meal rows, carry arrows in plain ink', () => {
+  const colours = (deck: string) => tables.filter((t) => t.d.id === deck).flatMap((t) => tableModel(t.s.table!, pendingRows(t.d, t.s)).rows.flatMap((r) => r.cells.filter((c) => c.kind === 'dir' && c.arrow !== 0 && (c.eff || c.rate))
+    .map((c) => `${r.title} ${c.k}`)));
+  assert.deepEqual(colours('two-lesions'), [], 'two lesions: no cell is green or red (a falling PPG in heart failure is not better)');
+  const meal = tables.find((t) => t.d.id === 'circuit')!;
+  const m = tableModel(meal.s.table!, pendingRows(meal.d, meal.s));
+  for (const title of ['Healthy, after a meal', 'Cirrhosis, after a meal']) {
+    const c = m.rows.find((r) => r.title === title)!.cells.find((x) => x.k === 'ppg')!;
+    assert.ok(c.kind === 'dir' && c.arrow !== 0 && c.eff === null, `${title}: the PPG rise is an arrow in plain ink`);
+  }
+});
+
+test('T3. in a table where a row carries a site head, every row carries one (a preset row had none: Lobule 11 "Schistosomiasis")', () => {
+  const bad: string[] = [];
+  for (const { d, s, name } of tables) {
+    const m = tableModel(s.table!, pendingRows(d, s));
+    const heads = m.rows.map((r) => r.head);
+    if (heads.some(Boolean)) m.rows.forEach((r, n) => { if (!heads[n]) bad.push(`${name} "${r.title}"`); });
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('T3. a row\'s name and the lines under it never end on a word alone', async () => {
+  const { noOrphan } = await import('../src/ui/deck/notes-table.ts');
+  assert.equal(noOrphan('No added resistance: congestion of zone 3'), 'No added resistance: congestion of zone\u00a03');
+  assert.equal(noOrphan('Healthy'), 'Healthy');
+  const { summaryTableHTML } = await import('../src/ui/deck/notes-table.ts');
+  const d = decks.find((x) => x.id === 'lobule')!, fps = fpsOf(d);
+  const html = summaryTableHTML(d, [d.slides.find((x) => x.table?.of?.length)!], (id) => fps[d.slides.findIndex((x) => x.id === id)] ?? null, 1);
+  assert.match(html, /zone\u00a03/, 'the lobule table prints "zone 3" together');
 });

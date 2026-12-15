@@ -212,7 +212,7 @@ test('the notes place each figure under its block\'s key line, inside the block\
 
 test('a figure\'s key: the lens\'s end numbers and colours, the unit once after the top end, swatches in full words; none for Anatomy', () => {
   const k = figKeyHTML('pressure');
-  assert.match(k, /^<p class="fig-key fig-scale"><span class="fk-legend">/);
+  assert.match(k, /^<p class="fig-key fig-scale" data-key="[^"]+"><span class="fk-legend">/);
   assert.match(k, /class="fk-bar" style="background: linear-gradient\(in oklab to right/);
   assert.match(k, /30 mmHg<\/span>/, 'the unit stands once, after the top end');
   assert.ok(!k.includes('fk-name'), 'what the colours count is the legend\'s: the key carries no name');
@@ -221,6 +221,13 @@ test('a figure\'s key: the lens\'s end numbers and colours, the unit once after 
   assert.equal(figKeyHTML('neutral'), '');
   assert.equal(figKeyHTML(null), '');
   assert.equal(figKeyHTML('no-such-lens'), '');
+});
+
+test('a name set as one text of spaced letters is the word again in the legend, never "E s o p h a g u s" (hvpg Fig. 11, 15 Dec)', () => {
+  const g = (words: string[], y: number): string => `<g data-name="0 ${y} 60 16 12">${words.map((w, i) => `<text x="${i * 40}" y="${y}" font-size="12">${w}</text>`.repeat(2)).join('')}</g>`;
+  const svg = `<svg>${g(['E S O P H A G U S'], 5)}${g(['S P L E E N'], 30)}${g(['Portal', 'vein'], 60)}</svg>`;
+  assert.deepEqual(namesOf(svg), ['esophagus', 'spleen', 'portal vein']);
+  assert.ok(!/\b\w \w \w/.test(legendOf({ view: 'body', lens: 'pressure', key: keyModel('pressure', 'light'), names: namesOf(svg) }).sentence), 'no letters a space apart in the sentence');
 });
 
 test('a figure\'s legend: its number, a short title and one sentence that says what the figure shows, from the slide\'s view and lens and the names the figure carries', () => {
@@ -371,6 +378,17 @@ test('a name\'s words on one line print as one text in the page\'s own font, nev
   assert.equal(cap[0]!.spacing, 2.4, 'set with the tracking the screen gave it');
   assert.equal(cap[0]!.w, 70);
   assert.equal(wordRuns([t('IVC', 0, 20), t('4', 24, 7)]).length, 1, 'a one-figure reading still joins its name');
+});
+
+test('letters the capture read one at a time join as the text\'s own spaces say, whatever gaps the browser put between them (hvpg Fig. 11, 15 Dec: "E s o p h a g u s", "RIGHTATRIUM")', async () => {
+  const { wordRuns } = await import('../src/ui/deck/figures/svg.ts');
+  const font = 'normal 600 11px Inter', look = { spacing: 1.6 };
+  const t = (text: string, x: number, wb: boolean) => ({ k: 'text' as const, text, x, y: 100, w: 8, font, fill: '#333', halo: '', haloW: 0, rot: 0, alpha: 1, ...look, wb });
+  // (the gaps are the wrong ones on purpose: wide between the letters of one word, none between two words)
+  const wide = [...'ESOPHAGUS'].map((c, k) => t(c, k * 14, k === 0));
+  assert.deepEqual(wordRuns(wide).map((r) => (r as { text: string }).text), ['ESOPHAGUS'], 'wide gaps, still one word');
+  const none = [...'RIGHT'].map((c, k) => t(c, k * 8, k === 0)).concat([...'ATRIUM'].map((c, k) => t(c, 40 + k * 8, k === 0)));
+  assert.deepEqual(wordRuns(none).map((r) => (r as { text: string }).text), ['RIGHT ATRIUM'], 'no gap between two words, still two words');
 });
 
 test('a name the capture read letter by letter (Safari: "ortal vei n", "gast ri c") is set as whole words, one space between words, and its number and unit stay their own texts', async () => {

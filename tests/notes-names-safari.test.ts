@@ -50,15 +50,15 @@ const sizeOf = (l: Look): number => Number(/([\d.]+)px/.exec(l.font)![1]);
 /** One element of a label, as the capture emits it: every halo first, then every letter's ink (capture-dom.ts emit). `apart`: one letter at a time, as Safari's capture reads it; else a
  *  word at a time, as Chromium's. `ls`: the element's tracking (a caption's). The screen font's advance is 0.6 of the size a letter, its space 0.28. */
 function element(said: string, x0: number, y: number, look: Look, apart: boolean, ls = 0): Item[] {
-  const size = sizeOf(look), adv = 0.6 * size + ls, sp = 0.28 * size + ls, pieces: { t: string; x: number; w: number }[] = [];
+  const size = sizeOf(look), adv = 0.6 * size + ls, sp = 0.28 * size + ls, pieces: { t: string; x: number; w: number; wb?: boolean }[] = [];
   let x = x0;
   for (const word of said.split(' ')) {
-    if (apart || ls) for (const c of word) { pieces.push({ t: c, x, w: adv }); x += adv; }
+    if (apart || ls) [...word].forEach((c, k) => { pieces.push({ t: c, x, w: adv, wb: k === 0 }); x += adv; });
     else { pieces.push({ t: word, x, w: adv * word.length }); x += adv * word.length; }
     x += sp;
   }
   const one = (p: (typeof pieces)[number], halo: boolean): Item => ({ k: 'text', text: p.t, x: p.x, y, w: p.w, font: look.font, fill: halo ? 'rgba(0,0,0,0)' : look.fill,
-    halo: halo ? HALO.halo : '', haloW: halo ? HALO.haloW : 0, spacing: ls && (apart || ls) ? ls : 0, rot: 0, alpha: 1 });
+    halo: halo ? HALO.halo : '', haloW: halo ? HALO.haloW : 0, spacing: ls && (apart || ls) ? ls : 0, rot: 0, alpha: 1, ...(p.wb === undefined ? {} : { wb: p.wb }) });
   return [...pieces.map((p) => one(p, true)), ...pieces.map((p) => one(p, false))];
 }
 const endOf = (said: string, x0: number, look: Look, ls = 0): number =>
@@ -71,7 +71,7 @@ function screen(apart: boolean): Item[] {
       ...element(name, x, y, NAME, apart), ...element(value, vx, y, VALUE, apart), ...element('mmHg', ux, y, NAME, apart)];
   };
   return [...label('Portal vein', '9.7', 200, 120), ...label('Left gastric vein', '10.4', 420, 260), ...label('Inferior mesenteric vein', '11.2', 300, 420),
-    ...element('STOMACH', 600, 60, CAP, apart, 2.4)];
+    ...element('STOMACH', 600, 60, CAP, apart, 2.4), ...element('RIGHT ATRIUM', 600, 200, CAP, apart, 2.4)];
 }
 
 /** The figure as the notes print it: read from the capture, laid as a figure of `mm` mm. */
@@ -196,28 +196,105 @@ function seenAll(svg: E, mm: number, where: string): number {
   return n;
 }
 
-test('the real Lobule and Sites captures print as the notes print them today: every name where the app set it, every leader where the app drew it, and every leader seen on paper (Mohammad, 14 Dec 2026: "leaders aren\'t visible")', () => {
-  let leaders = 0;
-  for (const name of CAPTURES) for (const mm of [70, 110]) {
+// (and the render at 6b1eeecc4: the drop lens with a zero drop, organ captions, a turned catheter reading)
+const TYPE_CAPTURES = [...CAPTURES, 'prehepatic-drop', 'prehepatic-liver', 'circuit-ohm', 'treatment-target', 'treatment-prop', 'hyperdynamic-forward'];
+const PT = 25.4 / 72;
+const gap = (a: Box, b: Box): number => Math.hypot(Math.max(0, a.x - b.x - b.w, b.x - a.x - a.w), Math.max(0, a.y - b.y - b.h, b.y - a.y - a.h));
+const cross = (a: number[], b: number[], c: number[], d: number[]): boolean => {
+  const o = (p: number[], q: number[], r: number[]): number => (q[0]! - p[0]!) * (r[1]! - p[1]!) - (q[1]! - p[1]!) * (r[0]! - p[0]!);
+  return o(a, b, c) * o(a, b, d) < -1e-6 && o(c, d, a) * o(c, d, b) < -1e-6;
+};
+const isCaption = (g: E): boolean => /^[A-Z]{4,}( [A-Z]+)*$/.test(deep(g.children.find((t) => t.tagName === 'text' && !t.children.some((r) => r.getAttribute('stroke') != null)) ?? g).trim());
+
+test('every printed figure is set on one type scale (design lead, 15 Dec 2026): every name and value 7 pt, every caption 6.5 pt, whatever the print width; no name grown or shrunk; a name that met another slid at most two lines along its leader or left off; no two leaders cross; no zero drop', () => {
+  let judged = 0;
+  for (const name of TYPE_CAPTURES) for (const mm of [70, 90, 110, 160]) {
     const { svg, root } = captured(name);
     const before = new Map(nameGroups(svg).map((g) => [g, g.getAttribute('data-name')!] as const));
-    const ends = (): string[] => leaderEnds(svg).map((l) => l.ends.map((p) => p.map((v) => v.toFixed(0)).join(',')).sort().join(' ')).sort();
-    // (the app's leaders as the capture holds them: lines, and boxes one pixel thin)
-    const was = [...svg.children.filter((k) => k.tagName === 'line').map((l) => [[l.getAttribute('x1'), l.getAttribute('y1')], [l.getAttribute('x2'), l.getAttribute('y2')]]),
-      ...svg.children.filter((k) => k.tagName === 'rect' && Number(k.getAttribute('height')) <= 1.5 && Number(k.getAttribute('width')) > 3)
-        .map((r) => { const x = Number(r.getAttribute('x')), y = Number(r.getAttribute('y')) + Number(r.getAttribute('height')) / 2; return [[x, y], [x + Number(r.getAttribute('width')), y]]; })]
-      .map((l) => l.map((p) => p.map((v) => Number(v).toFixed(0)).join(',')).sort().join(' ')).sort();
+    const crossedBefore = new Set<string>();
+    const lines0 = leaderEnds(svg);
+    lines0.forEach((a, i) => lines0.forEach((b, j) => { if (j > i && cross(a.ends[0]!, a.ends[1]!, b.ends[0]!, b.ends[1]!)) crossedBefore.add(`${a.ends} ${b.ends}`); }));
     columnAll(root as unknown as Element, PRINT_STAY);
     layNames(svg as unknown as Element, mm, undefined, undefined, '', PRINT_STAY);
-    const where = `${name} at ${mm} mm`;
-    for (const [g, at] of before) {
-      const b = standsAt(g), [bx, by, bw, bh] = at.split(' ').map(Number) as [number, number, number, number];
-      assert.ok(Math.abs(b.x + b.w / 2 - (bx + bw / 2)) < 0.1 && Math.abs(b.y + b.h / 2 - (by + bh / 2)) < 0.1, `${where}: "${deep(g).slice(0, 30)}" stands where the app set it`);
+    const where = `${name} at ${mm} mm`, unit = mm / Number(svg.getAttribute('viewBox')!.split(' ')[2]);
+    const sizes = new Set<number>();
+    for (const g of nameGroups(svg)) {
+      // (judged on the printed figure, not on source text)
+      assert.ok(!/scale/.test(g.getAttribute('transform') ?? ''), `${where}: "${deep(g).slice(0, 30)}" is not grown or shrunk`);
+      const runs = g.children.filter((t) => t.tagName === 'text').flatMap((t) => (t.children.length ? t.children : [t]));
+      for (const r of runs) {
+        const pt = (Number(r.getAttribute('font-size')) * unit) / PT;
+        assert.ok(pt >= 6.5 - 0.02 && pt <= 7.2, `${where}: "${deep(r)}" prints at ${pt.toFixed(2)} pt`);
+        if (!isCaption(g)) sizes.add(Math.round(pt * 100) / 100);
+      }
+      for (const t of g.children.filter((t) => t.tagName === 'text' && !t.children.some((r) => r.getAttribute('stroke') != null))) {
+        assert.ok(!/(^|\s)[+\u2212-]?0(\.0)?\s*(mmHg\s*)?(drop|above|below|vs)\b/.test(deep(t)), `${where}: no zero change prints ("${deep(t)}")`);
+      }
+      // (where it stands: within two of its lines of where the app set it)
+      const [bx, by, bw, bh] = before.get(g)!.split(' ').map(Number) as [number, number, number, number], b = standsAt(g), f = Number(g.getAttribute('data-name')!.split(' ')[4]);
+      assert.ok(gap(b, { x: bx, y: by, w: bw, h: bh }) <= 2 * 1.25 * f + 0.5, `${where}: "${deep(g).slice(0, 30)}" stands within two lines of where the app set it`);
+      judged++;
     }
-    assert.deepEqual(ends(), was, `${where}: every leader runs where the app drew it, none added or lost`);
-    leaders += seenAll(svg, mm, where);
+    assert.ok(sizes.size <= 1, `${where}: every name in the figure prints at one size (${[...sizes]})`);
+    // (no two names left meeting, and no two leaders crossing that the app did not draw crossing)
+    const gs = nameGroups(svg), bs = gs.map(standsAt);
+    for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+      const a = bs[i]!, o = bs[j]!;
+      assert.ok(!(a.x < o.x + o.w && o.x < a.x + a.w && a.y < o.y + o.h && o.y < a.y + a.h), `${where}: "${deep(gs[i]!).slice(0, 20)}" and "${deep(gs[j]!).slice(0, 20)}" do not overlap`);
+    }
+    const ls = leaderEnds(svg);
+    ls.forEach((a, i) => ls.forEach((b, j) => {
+      if (j > i && !crossedBefore.has(`${a.ends} ${b.ends}`) && !crossedBefore.has(`${b.ends} ${a.ends}`)) assert.ok(!cross(a.ends[0]!, a.ends[1]!, b.ends[0]!, b.ends[1]!), `${where}: two leaders cross`);
+    }));
+    seenAll(svg, mm, where);
   }
-  assert.ok(leaders > 40, `${leaders} leaders judged`);
+  assert.ok(judged > 300, `${judged} names judged`);
+});
+
+test('every printed name stands on the point it names or has a leader that ends there (design lead\'s N1, 15 Dec 2026): a name off its anchor with no leader of its own takes one', () => {
+  let led = 0, judged = 0;
+  for (const name of TYPE_CAPTURES) for (const mm of [70, 110]) {
+    const { svg, root } = captured(name);
+    columnAll(root as unknown as Element, PRINT_STAY);
+    layNames(svg as unknown as Element, mm, undefined, undefined, '', PRINT_STAY);
+    const lines = leaderEnds(svg);
+    for (const g of nameGroups(svg)) {
+      const a = anchorOf(g);
+      if (!a || isCaption(g)) continue;
+      const b = standsAt(g), off = Math.hypot(Math.max(0, b.x - a[0], a[0] - b.x - b.w), Math.max(0, b.y - a[1], a[1] - b.y - b.h));
+      judged++;
+      if (off <= 0.6 * b.h) continue;
+      const reach = lines.filter((l) => l.ends.some(([x, y]) => Math.hypot(x - a[0], y - a[1]) < 1.5) && l.ends.some(([x, y]) => x >= b.x - 2 && x <= b.x + b.w + 2 && y >= b.y - 2 && y <= b.y + b.h + 2));
+      assert.ok(reach.length >= 1, `${name} at ${mm} mm: "${deep(g).slice(0, 30)}" stands ${off.toFixed(0)} off what it names and has a leader to it`);
+      led++;
+    }
+  }
+  assert.ok(judged > 60 && led > 20, `${judged} names judged, ${led} on a leader`);
+});
+
+test('one label\'s texts are one name however far apart the screen set them: a station\'s change chip a gap past its value prints with its name (bleed-72h Fig. 5 at 6b1eeecc4)', () => {
+  const lab = { x: 300, y: 120 }, t = (text: string, x: number, look: Look, w: number): Item => ({ k: 'text', text, x, y: 120, w, font: look.font, fill: look.fill, halo: '', haloW: 0, spacing: 0, rot: 0, alpha: 1, lab });
+  const items: Item[] = [t('Portal vein', 20, NAME, 72), t('19', 96, VALUE, 24), t('+9 vs healthy', 144, NAME, 90)];
+  const svg = parse(figureSvg({ stage: { x: 0, y: 0, w: 818, h: 560 }, picture: 'data:,', items, label: 'x' }));
+  const gs = nameGroups(svg);
+  assert.equal(gs.length, 1, 'one name');
+  assert.ok(/Portal vein.*19.*\+9 vs healthy/.test(deep(gs[0]!)), 'its chip with it');
+});
+
+test('on the type scale a name the page\'s words mention is never left off to clear another (design lead, 15 Dec 2026)', () => {
+  let kept = 0;
+  for (const name of TYPE_CAPTURES) {
+    const { svg, root } = captured(name);
+    const words = nameGroups(svg).flatMap((g) => g.children.filter((t) => t.tagName === 'text').map((t) => t.textContent ?? '')).join(' ');
+    columnAll(root as unknown as Element, PRINT_STAY);
+    // (a name is mentioned by its words of three letters or more: a zone's numeral is not)
+    const worded = (): string[] => nameGroups(svg).map((g) => deep(g)).filter((w) => /[A-Za-z]{3}/.test(w));
+    const n = worded();
+    layNames(svg as unknown as Element, 70, undefined, undefined, words, PRINT_STAY);
+    assert.equal(worded().length, n.length, `${name}: every mentioned name stays`);
+    kept += n.length;
+  }
+  assert.ok(kept > 40, `${kept} names kept`);
 });
 
 test('the real Lobule and Sites captures, where names move (once the anchors are trusted): a name that moves has a leader from its anchor to where it now stands, and no other leader is left at that anchor', () => {
@@ -242,4 +319,21 @@ test('the real Lobule and Sites captures, where names move (once the anchors are
     seenAll(svg, mm, where);
   }
   assert.ok(moved > 10, `${moved} moved names judged`);
+});
+
+test('a tracked two-word caption prints its words one space apart whatever gap the screen set between them (hvpg Fig. 11, 15 Dec: "RIGHTATRIUM")', () => {
+  const svg = parse(figureSvg({ stage: { x: 0, y: 0, w: 818, h: 560 }, picture: 'data:,', items: screen(true), label: 'x' }));
+  const d = svg.ownerDocument, pic = new E('div', d), root = new E('div', d);
+  pic.className = 'fig-pic';
+  pic.append(svg);
+  root.append(pic);
+  columnAll(root as unknown as Element);
+  layNames(svg as unknown as Element, 120);
+  assert.ok(linesOf(svg).includes('RIGHT ATRIUM'), JSON.stringify(linesOf(svg)));
+});
+
+test('every letter the capture reads one at a time says whether it begins a word (capture-dom.ts), the printed words never depend on x', () => {
+  const src = readFileSync(new URL('../src/ui/capture/capture-dom.ts', import.meta.url), 'utf8');
+  assert.match(src, /let at = w\.index, first = true;/, 'the capture tracks a word\'s first letter');
+  assert.match(src, /wb: first,/, 'and writes it on the letter it emits');
 });

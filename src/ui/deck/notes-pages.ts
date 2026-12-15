@@ -17,6 +17,7 @@ import { CREDIT } from '../shell/words.ts';
 import { readMetric, readPlace } from '../layout-snap.ts';
 import { PRINT_STAY, columnAll, layNames } from './figures/names-dom.ts';
 import { finishSheets } from './notes-end.ts';
+import { keysOnce } from './figures/key-once.ts';
 import { GROW_MAX } from './figures/grow.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, MAX_MEASURE_MM, plateHolds, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
@@ -1698,14 +1699,17 @@ export function paginate(doc: Document, full: HTMLElement, o: SheetsOf): number 
   full.classList.add('paged');
   boxVars(full, o.box);
   renumber(host);
+  keysOnce(host);
   return host.children.length;
 }
 
-/** The figures numbered in the order they print: a chart that waited for the room under the next plate (tryPlate) prints after that plate's figure, so "Fig. 3" always comes before "Fig. 4". */
+/** The figures numbered in the order they print: a chart that waited for the room under the next plate (tryPlate) prints after that plate's figure, so "Fig. 3" always comes before "Fig. 4".
+ *  The tables are numbered the same way, in a sequence of their own: "Table 2" never stands before "Table 1". */
 function renumber(host: Element): void {
-  let n = 0;
+  let n = 0, t = 0;
   const walk = (e: Element): void => {
     if (e.classList.contains('fk-no')) { e.textContent = `Fig. ${++n}`; return; }
+    if (e.classList.contains('tk-no')) { e.textContent = `Table ${++t}`; return; }
     for (const k of [...e.children]) walk(k);
   };
   walk(host);

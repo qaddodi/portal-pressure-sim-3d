@@ -170,7 +170,12 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
   shapes.push({ k: 'unclip' });
   // (on paper the unit is turned up the gutter, as on the profile: set across it, its word ran through the paper's first upright line)
   if (gate) {
-    if (paper) T(10, (top + bot) / 2, 'mmHg', 12, 500, faint, { anchor: 'middle', rot: -90, key: 'unit' });
+    // (turned up the gutter, whose right edge is the axis numbers' left: its centre is half its height left of the widest number, never a fixed 10 px, which a "20" in the type's
+    // own width reached (gastric varices Fig. 4, 15 Dec: the g of "mmHg" on the 20))
+    if (paper) {
+      const half = 0.5 * 12 * 13 / 12, numbersAt = L - 6 - measure('25', 12 * 13 / 12, 500);
+      T(Math.max(half, Math.min(10, numbersAt - 2 - half)), (top + bot) / 2, 'mmHg', 12, 500, faint, { anchor: 'middle', rot: -90, key: 'unit' });
+    }
     else T(8, top - 10, 'mmHg', 12, 500, faint, { baseline: 'alphabetic', key: 'unit' });
   }
 

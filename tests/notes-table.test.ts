@@ -6,6 +6,7 @@ import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
 import { COLUMN_MM, MEASURE_MM, summaryTableHTML } from '../src/ui/deck/notes-table.ts';
 import { readFileSync } from 'node:fs';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
+import { TABLE_SLOT } from '../src/ui/deck/notes-labs.ts';
 import type { Fp } from '../src/ui/talk/table-model.ts';
 import type { Fp as StateFp } from '../src/ui/talk/slide-states.ts';
 
@@ -18,7 +19,7 @@ test('the Sites summary prints as a table across both columns: every patient, th
   const fps: Record<string, Fp> = { pvt: sick(21, 2), presin: sick(23, 3.2), sin: sick(25, 16.6), postsin: sick(18, 11), post: sick(24, 2), cardiac: sick(21, 0.9) };
   const html = summaryTableHTML(d, [s], (id) => fps[id] ?? null, 1, () => healthy);
   assert.match(html, /^<figure class="pic wide tbl" style="--tw:[\d.]+mm"><table class="labs tsum"/, 'a wide figure: the page lays it across both columns');
-  for (const t of ['Healthy', 'Portal vein thrombosis', 'Schistosomiasis', 'Cirrhosis', 'Sinusoidal obstruction syndrome', 'Budd–Chiari syndrome', 'Right heart failure']) assert.ok(html.includes(t), t);
+  for (const t of ['Healthy', 'Portal vein thrombosis', 'Schistosomiasis', 'Cirrhosis', 'Sinusoidal obstruction syndrome', 'Budd–Chiari syndrome', 'Right heart failure']) assert.ok(html.replace(/\u00a0/g, ' ').includes(t), t);
   assert.match(html, /<tr class="ref">/, 'the reference row is marked');
   assert.match(html, /<span class="ta">↑/, 'the other rows carry arrows');
   // (owner, 14 Dec 9:54 AM ET: "arrows only in tables no numbers"): a patient's cell is its arrow alone; the numbers are the reference row's and the normal ranges'
@@ -33,7 +34,7 @@ test('the Sites summary prints as a table across both columns: every patient, th
 
 test('every talk\'s notes print each summary table that has its numbers, once, numbered in order; a talk with none prints no table', async () => {
   const ids = [...new Set([...builtinDecks().map((x) => x.id), ...lazyDecks().map((x) => x.id)])];
-  let withTable = 0;
+  let withTable = 0, kinds = 0;
   for (const id of ids) {
     const d = (await loadBuiltin(id))!;
     // (every slide's numbers known: a stand-in patient for each, so each table that is not a table of trials prints)
@@ -41,12 +42,18 @@ test('every talk\'s notes print each summary table that has its numbers, once, n
     const html = handoutHTML(d, fps);
     const nos = [...html.matchAll(/<b class="tk-no">Table (\d+)<\/b>/g)].map((m) => Number(m[1]));
     assert.deepEqual(nos, nos.map((_, k) => k + 1), `${id}: one sequence`);
+    // (every table of every kind is numbered and captioned, journal style: summary tables, the trials table and the lab tables are one sequence, in the order they print, design lead 15 Dec 2026)
+    const tables = (html.match(/<table\b/g) ?? []).length;
+    assert.equal(nos.length, tables, `${id}: ${tables} tables, ${nos.length} numbered`);
+    kinds += (html.match(/<table class="labs trials"/g) ?? []).length * 1000 + (html.match(/<table class="labs">/g) ?? []).length;
+    assert.ok(!html.includes(TABLE_SLOT), `${id}: no number slot is left in the markup`);
     // (whether a table prints is read with a stand-in for its own patients too, so the count never hangs on whether this machine holds the baked files (public/baked): with none,
     // a table of a patient no slide shows printed nothing, and the count fell to 19 on a thread with no bake, 14 Dec)
     const s = d.slides.find((x) => x.table?.of.length);
     if (s && summaryTableHTML(d, [s], () => sick(20, 12), 1, () => healthy)) withTable++;
   }
   assert.ok(withTable >= 20, `most talks end on a table (${withTable})`);
+  assert.ok(kinds >= 1000 && kinds % 1000 >= 1, `a trials table and a lab table are in the sequence (${kinds})`);
 });
 
 test('each unit stands under its own column heading, set like it, a unit shared by neighbours repeated under each (review item 33, 14 Dec)', async () => {

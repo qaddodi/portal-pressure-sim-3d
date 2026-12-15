@@ -30,7 +30,7 @@ import { textbookDeck, withoutFigureWords } from '../../decks/say/textbook.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { readoutsOf, readoutsHTML, chartText, labelsOf, READOUT_CSS } from './notes-readouts.ts';
-import { labsHTML, labsCSS } from './notes-labs.ts';
+import { labsHTML, labsCSS, TABLE_SLOT } from './notes-labs.ts';
 import { trialsTableHTML, trialsCSS } from './notes-trials.ts';
 import { summaryTableHTML, summaryTableCSS } from './notes-table.ts';
 import { panelReadings } from './figures/panel-readings.ts';
@@ -198,7 +198,7 @@ const paper = (S: string): string => `
   /* a caption as a journal sets one: "Fig. N" in the accent, the plain caption, and the key at the right, its colour bar rounded with its two ends (a source key as short rounded strokes) */
   ${S} :is(.fig-key, .pic-cap) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 2mm; row-gap: .6mm; margin: ${GAPS.half} 0 0;
     font-size: ${TYPE.note}; line-height: ${LEAD.note}; color: var(--ink-2); }
-  ${S} :is(.fig-key, .pic-cap) .fk-no { margin: 0; font-weight: 600; color: var(--accent); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+  ${S} :is(.fig-key, .pic-cap) :is(.fk-no, .tk-no) { margin: 0; font-weight: 600; color: var(--accent); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
   ${S} .fig-key .fk-name { font-weight: 400; color: var(--ink-2); }
   /* the legend: the number, then its title and its one sentence in a column of their own, set at 8 pt; the colour key is a line of its own under it, from the left */
   ${S} .fig-key:not(.fig-scale) { flex-wrap: nowrap; font-size: 8pt; line-height: 10.4pt; }
@@ -516,7 +516,7 @@ const readingsIn = (line: string | undefined): string[] =>
  *  with the readings of the moment that no line already prints. Each line prints once on the page (owner, 1 Dec 2026: "NO repetitions. At all.") */
 function screenHTML(
   parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | null = null, others = '', labels: readonly string[] = [],
-  asks: readonly [string, string][] = [], held: { last: string[]; labs?: Set<string> } | null = null, deck: Deck | null = null,
+  asks: readonly [string, string][] = [], held: { last: string[]; labs?: Set<string> } | null = null, deck: Deck | null = null, tables?: { n: number },
 ): string {
   const rows: string[] = [];
   const c = caseOf(parts[0]!);
@@ -528,8 +528,12 @@ function screenHTML(
   const kick = c && shown[0] === c.text ? c.kicker : 'Case';
   if (shown.length) rows.push(`<p class="case" data-kick="${esc(kick)}">${shown.map((t) => esc(plainText(t, fps[0] ?? null, fpAt, 'paper'))).join(' ')}</p>`);
   // (each card's own line is the block's key line, keyHTML; a card's caveat stays with the panel)
+  // (a caveat is printed once in the notes, with its first card: Treatment's "Terlipressin and octreotide show their peak effect…" stood under two cards in a row; `held.labs` is the page's record)
+  const cavSeen = held?.labs ?? new Set<string>();
   parts.forEach((s, i) => {
-    if (s.caveat) rows.push(`<p>${lineHTML(s.caveat, fps[i] ?? null, fpAt)}</p>`);
+    if (!s.caveat || cavSeen.has(`caveat:${s.caveat}`)) return;
+    cavSeen.add(`caveat:${s.caveat}`);
+    rows.push(`<p>${lineHTML(s.caveat, fps[i] ?? null, fpAt)}</p>`);
   });
   // (a reading in an earlier card's words is that card's moment: only the last card's own words stand for the tiles, which are the last card's)
   const last = parts.at(-1)!, said = new Set([...readingsIn(last.line), ...readingsIn(last.caveat)]);
@@ -544,7 +548,8 @@ function screenHTML(
   const sex = deck ? sexAt(deck.slides, last) : null;
   const labs = labsHTML(last, fps[parts.length - 1] ?? null, said, (key + rows.join('')).replace(/<[^>]+>/g, '').replace(/\s/g, ' '), sex);
   // (a lab table the notes printed before, the same readings word for word, is not printed again: carvedilol and ncph printed one twice in a row, ruling A9)
-  if (labs && !held?.labs?.has(labs)) { rows.push(labs); held?.labs?.add(labs); }
+  // (a lab table is a table like the others: it takes the talk's next number as it prints)
+  if (labs && !held?.labs?.has(labs)) { rows.push(labs.replace(TABLE_SLOT, String(tables ? ++tables.n : 1))); held?.labs?.add(labs); }
   return rows.length ? `<div class="screen">${rows.join('')}</div>` : '';
 }
 
@@ -658,7 +663,7 @@ export function pictureCaption(svgs: readonly string[], who: readonly string[], 
   const heads = svgs.map((svg) => chartHead(svg).split('|')[0]!);
   if (heads.every((x) => x === heads[0]) && who.every(Boolean) && new Set(who).size === who.length) {
     const h = bare(chartName(svgs[0]!, ''));
-    const names = who.length <= 3 ? `${who.slice(0, -1).join(', ')}${who.length > 2 ? ',' : ''} and ${who.at(-1)}` : `${NUMBER_WORDS[who.length] ?? who.length} patients`;
+    const names = who.length <= 3 ? `${who.slice(0, -1).join(', ')}${who.length > 2 ? ',' : ''} and ${who.at(-1)}` : `${NUMBER_WORDS[who.length] ?? who.length} cases`;
     return h ? ` ${h} in ${names}.` : each[0];
   }
   return each[0];
@@ -803,10 +808,10 @@ export function figKeyHTML(lens: string | null | undefined, artery: ArteryShown 
     const unit = k.unit && k.lens !== 'velocity' ? ` ${esc(k.unit)}` : '';
     const ends = (t: string, u = ''): string => `<span class="n">${esc(t)}${u}</span>`;
     const bar = `<span class="fk-scale">${ends(k.scale.lo)}<span class="fk-bar" style="background: ${esc(k.scale.gradient)}"></span>${ends(k.scale.hi, unit)}</span>`;
-    return `<p class="fig-key fig-scale"><span class="fk-legend">${bar}${own}</span></p>`;
+    return `<p class="fig-key fig-scale" data-key="${esc(`${k.lens}${artery ?? ''}`)}"><span class="fk-legend">${bar}${own}</span></p>`;
   }
   const dots = (k.swatches ?? []).map((w) => `<span><span class="fk-dot" style="background: ${esc(w.colour)}"></span>${esc(SWATCH_WORDS[w.label] ?? w.label)}</span>`).join(' ');
-  return dots ? `<p class="fig-key fig-scale"><span class="fk-legend">${dots}</span></p>` : '';
+  return dots ? `<p class="fig-key fig-scale" data-key="${esc(k.lens)}"><span class="fk-legend">${dots}</span></p>` : '';
 }
 /** The lens's key model, or null for a lens that does not colour the figure. */
 const keyOf = (lens: string | null | undefined): ReturnType<typeof keyModel> => (!lens || !lensColours(lens as LensId) || !KEY_LENSES.includes(lens) ? null : keyModel(lens, 'light'));
@@ -833,7 +838,7 @@ export const GP_LETTER = 0.035;
  *  in the corner, then one caption: "Fig. N", the legend the single figure has (what is drawn and how, figures/legend.ts), what each panel shows, and the lens key (each lens once, with
  *  the letters of the panels it colours). The group is one picture the shape of its grid (`data-aspect`, `data-cap-chars`, `data-cap-keys`: notes-wrap.ts figureOf), so the page
  *  lays it as it lays a hero. */
-export function groupHTML(panels: readonly string[], no = 0, last: Slide | null = null, monitors?: readonly string[], says?: ReadonlyMap<string, string> | null): string {
+export function groupHTML(panels: readonly string[], no = 0, last: Slide | null = null, monitors?: readonly string[], says?: ReadonlyMap<string, string> | null, tell = ''): string {
   const tags = panels.map(readPanel), n = Math.min(panels.length, FIG_MAX), fa = svgAspect(panels[0]!) || 340 / 280, blockLens = last?.scene?.lens ?? null;
   // (a procedure's steps: each panel is the figure with the step's monitor under it, so the panel is as much taller as the monitor is; the monitors of one group share one shape)
   const mons = monitors && monitors.length >= n ? monitors.slice(0, n).map((m) => m.replace(/<text\b[^>]*><\/text>/g, '')) : null;
@@ -858,7 +863,7 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
     // (panels of different lenses: each key says which panels it colours, and what it counts, since the one legend sentence cannot say both)
     const name = keyOf(l.lens)?.name ?? '';
     const head = `<p class="fig-key fig-scale"><b class="gp-for">${l.letters.join(', ')}</b><span class="fk-name">${esc(name)}</span>`;
-    return k && lenses.length > 1 ? k.replace('<p class="fig-key fig-scale">', head) : k;
+    return k && lenses.length > 1 ? k.replace(/<p class="fig-key fig-scale"[^>]*>/, head) : k;
   }).filter(Boolean);
   const pct = (v: number): string => `${(v * 100).toFixed(3)}%`;
   const stacked = mons && ma > 0 && !apart ? mons : null;
@@ -881,8 +886,9 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   // (a slider's panels say which quantity they step, from the first value to the last: "None ¼ ½ ¾ Occlusive" alone never named it, B3, 14 Dec 2026)
   const sets = panels.slice(0, n).map(settingOf), stepped = sets.every((x) => x && x.name === sets[0]?.name) && n > 1 ? sets : null;
   const steps = stepped ? ` The panels step the ${midSentence(stepped[0]!.name)} from ${midSentence(stepped[0]!.value)} to ${midSentence(stepped.at(-1)!.value)}.` : '';
-  const words = lg ? `<b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${esc(under)}${esc(steps)}` : esc(steps.trim());
-  const what = lg || steps ? `<span class="fk-name">${words}</span>` : '';
+  const told = tell ? ` ${esc(tell)}` : '';
+  const words = lg ? `<b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${esc(under)}${esc(steps)}${told}` : esc(`${steps}${told}`.trim());
+  const what = `<span class="fk-name">${words}<span class="fk-same"></span></span>`;
   // (the legend of the panels on a line of its own, like a key row: the caption's first line is nowrap, its words share the line with the number only)
   // (panels whose names are the names of their lens keys ("Oxygen", "Pressure") are said once, by the keys, which carry their letters)
   const lensName = (t: { label?: string }) => (t.label ?? '').toLowerCase();
@@ -896,7 +902,7 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   // (panels none of which has words to say would print bare letters, "a b": the letters on the pictures stand alone)
   const row = saysLens || !tags.slice(0, n).some((t) => t.label) ? '' : `<p class="fig-key fig-scale gp-legend-row"><span class="gp-legend">${legend.map(entry).join(' ')}</span></p>`;
   const cap = `<p class="fig-key gp-cap">${num}${what}</p>${row}`;
-  const chars = lg ? lg.title.length + lg.sentence.length + under.length + steps.length + 2 : 0;
+  const chars = lg ? lg.title.length + lg.sentence.length + under.length + steps.length + tell.length + 2 : 0;
   const vars = `--pw:${pct(g.pw)};--pwc:${pct(0.5 - g.gap)};--gap:${pct(g.gap)};--full:${pct(1)};--ar:${a.toFixed(4)}`;
   const shape = `data-aspect="${g.aspect.toFixed(4)}" data-pw="${g.pw.toFixed(4)}"`;
   return `<figure class="fig group" data-n="${n}" ${shape} data-cap-chars="${chars}" data-cap-keys="${keys.length + (row ? 1 : 0)}" style="${vars}">`
@@ -905,22 +911,47 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
 
 /** The block's figure with its legend under it: the figure's number, as a journal numbers its figures ("Fig. 3", owner 13 Dec 2026: "Make notes better magazine like"), a short title and one
  *  sentence that says what it shows (figures/legend.ts), then its colour key; nothing for a block that has none. */
-function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefined, no = 0, again = false, monitors?: readonly string[], says?: ReadonlyMap<string, string> | null): string {
+function figureHTML(b: NoteBlock, figures: ReadonlyMap<string, string> | undefined, no = 0, again = false, monitors?: readonly string[], says?: ReadonlyMap<string, string> | null, tell = ''): string {
   const svg = figureSvgOf(b, figures);
   if (!svg) return '';
   const last = b.parts.at(-1)!, lens = last.scene?.lens ?? null;
   // (a block with several figures prints them as one group: timeline moments, a slider's steps, a control's states)
   const panels = panelsOf(figures, b.parts[0]!.id);
-  if (panels.length >= 2) return groupHTML(panels, no, last, monitors, says);
+  if (panels.length >= 2) return groupHTML(panels, no, last, monitors, says, tell);
   // (the artery is named where a scale key stands under the figure, legend.ts arteryKey)
   const artery = keyOf(lens)?.scale ? readArtery(svg) : null;
   const lg = legendOf({ view: last.scene?.view ?? null, shot: last.shot ?? null, lens, key: keyOf(lens), names: namesOf(svg), tool: last.tool?.kind ?? null, artery,
     close: isCloseShot(last.scene?.shot), organ: last.scene?.terms?.includes('spleen') ? 'spleen' : null });
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a timeline whose day 0 looked like its days done printed once: its legend says so, figures/pair-alike.ts)
-  const note = noteOfSvg(svg), said = note ? ` ${esc(note)}` : '';
-  const cap = `<p class="fig-key">${num}<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${said}</span></p>${figKeyHTML(lens, artery)}`;
+  const note = noteOfSvg(svg), said = `${note ? ` ${esc(note)}` : ''}${tell ? ` ${esc(tell)}` : ''}`;
+  const cap = `<p class="fig-key">${num}<span class="fk-name"><b class="fk-title">${esc(lg.title)}.</b> ${esc(lg.sentence)}${said}<span class="fk-same"></span></span></p>${figKeyHTML(lens, artery)}`;
   return `<figure class="fig"><div class="fig-pic">${again ? svg.replace(/^<svg /, '<svg data-again="" ') : svg}</div>${cap}</figure>`;
+}
+
+/** The words each figure's caption takes where the talk would print two the same (design lead, 15 Dec 2026, hyperdynamic Figs 2 and 3: "Portal circulation, flow volume..." twice).
+ *  A caption says what is drawn, and two pictures drawn the same way are told apart by the slide each stands on, as the charts' captions are (captionsOf): the slide's title as a sentence,
+ *  else its part, else its section. Keyed by the block's first slide. Every figure of a set that reads the same takes its own, the first as well, so no figure reads as the other's copy. */
+export function figureTells(blocks: readonly NoteBlock[], figures: ReadonlyMap<string, string> | undefined, marks: readonly BlockMarks[],
+  says: (b: NoteBlock) => ReadonlyMap<string, string> | null): Map<string, string> {
+  const rows = blocks.flatMap((b, i) => {
+    if (marks[i]!.same || !marks[i]!.fig) return [];
+    const html = figureHTML(b, figures, marks[i]!.fig, marks[i]!.again, marks[i]!.mons, says(b));
+    const cap = /<p class="fig-key[^"]*"><b class="fk-no">[^<]*<\/b>(?:<span class="fk-name">([\s\S]*?)<\/span>)?<\/p>/.exec(html)?.[1] ?? '';
+    const text = cap.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    return cap ? [{ b, text }] : [];
+  });
+  const twice = (xs: readonly string[]): Set<string> => { const seen = new Set<string>(), dup = new Set<string>(); for (const x of xs) (seen.has(x) ? dup : seen).add(x); return dup; };
+  const d0 = twice(rows.map((r) => r.text)), out = new Map<string, string>();
+  const said = (r: typeof rows[number], say: string): boolean => !!say && r.text.toLowerCase().includes(say.toLowerCase().replace(/\.$/, ''));
+  const stage = rows.map((r) => (d0.has(r.text) ? [titleSentence(r.b.title), titleSentence(r.b.kicker ?? '')].find((s) => s && !said(r, s)) ?? '' : ''));
+  const d1 = twice(rows.map((r, i) => (d0.has(r.text) ? `${r.text}|${stage[i]}` : '')));
+  rows.forEach((r, i) => {
+    if (!d0.has(r.text)) return;
+    // (the title or the part is not enough where two figures stand under the same one: the section's number is the only difference left, as it is for the charts)
+    out.set(r.b.parts[0]!.id, d1.has(`${r.text}|${stage[i]}`) || !stage[i] ? `${stage[i] ? `${stage[i]} ` : ''}Section ${numText(r.b)}.` : stage[i]!);
+  });
+  return out;
 }
 
 /** What a block carries for the page as a whole: its figure's number (from 1, in the order the figures print) and whether its background opens the notes' words (`lead`: the first paragraph
@@ -939,6 +970,8 @@ interface BlockMarks {
   mons?: readonly string[];
   /** the summary tables printed so far, shared by every block: each is numbered in its own sequence, Table 1, Table 2 */
   tables?: { n: number };
+  /** the words that tell this block's figure from another of the talk whose caption would read the same (figureTells): its slide's title, else its part, else its section */
+  tell?: string;
   /** each block's chart caption as the talk prints it, no two the same (captionsOf) */
   captions?: ReadonlyMap<string, string>;
 }
@@ -956,15 +989,18 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
   const srcs = withCites(b.sources, pics.html);
   // (the slide's summary table, the comparison the talk ends on, across both columns: notes-table.ts. A table of trials keeps its own form (notes-trials.ts) and goes across both columns
   // too: set among what is on screen, it was crammed into one column, four columns of words in 90 mm (landmark-trials p9, design lead's A10, 14 Dec))
+  // (the block's lab table prints in its words, before its summary or trial table: the numbers follow that order)
+  const screen = screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, shownLabels, b.asks, o.held ?? null, d, o.tables);
   const trials = trialsTableHTML(d, b.parts, fpAt);
-  const tbl = trials ? `<figure class="pic wide tbl trials-tbl">${trials}</figure>` : o.tables ? summaryTableHTML(d, b.parts, fpAt, o.tables.n + 1) : '';
+  const tbl = trials ? `<figure class="pic wide tbl trials-tbl">${trials.replace(TABLE_SLOT, String((o.tables ? ++o.tables.n : 1)))}</figure>`
+    : o.tables ? summaryTableHTML(d, b.parts, fpAt, o.tables.n + 1) : '';
   if (tbl && !trials && o.tables) o.tables.n++;
   return `<section class="slide">
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
 ${key ? `<div class="line-say">${key}</div>` : ''}${eqsHTML(b.parts)}
-${o.same ? '' : figureHTML(b, figures, o.fig, o.again, o.mons, panelReadings(b.parts.at(-1)!, fpAt))}
-${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, shownLabels, b.asks, o.held ?? null, d)}
+${o.same ? '' : figureHTML(b, figures, o.fig, o.again, o.mons, panelReadings(b.parts.at(-1)!, fpAt), o.tell)}
+${screen}
 ${tbl}
 ${pics.many ? '' : pics.html}
 </div>
@@ -1047,6 +1083,8 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
     prevKick = b.kicker || prevKick;
     return { fig, chart: picturesHTML(b.parts, charts, 0, captions).named ? ++figN : 0, lead: i === leadAt, kick, again, same, held, tables, captions, mons: stepMons.get(b.parts[0]!.id) };
   });
+  // (two figures of the talk that would read the same are told apart by their slides' words, figureTells)
+  for (const [id, tell] of figureTells(blocks, figures, marks, (b) => panelReadings(b.parts.at(-1)!, fpAt))) marks[blocks.findIndex((b) => b.parts[0]!.id === id)]!.tell = tell;
   // (every quote and apostrophe the paper prints is curly, whatever source typed it: notes-quotes.ts)
   return curlyQuotes(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(d.title)} · ${LEARNER.name.toLowerCase()}</title><style>${fontFaces(fonts)}${CSS}</style></head><body><main>

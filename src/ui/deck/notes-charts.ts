@@ -75,16 +75,29 @@ registerPaper('doppler', (c) => {
 
 /** A chart as a figure of the page, not a card: the rounded ground the card draws behind its plot on screen (a plate, one rect across the whole picture, its corners rounded, filled in the card's
  *  surface colour) is left off, so the plot stands on the paper (owner, 14 Dec 2026: no card boxes, nothing with a sharp or boxed ground). One rule for every picture of every card (the monitors, the
- *  vitals, the beat strips, the curves, the paths, the Doppler: design lead, section C1): a filled rounded rect as wide as the picture and over half as tall goes. The Doppler keeps its black image: a
- *  spectral Doppler is an ultrasound picture, rounded to the card's own corners, and the image is not a rect. Anything else that is rounded or filled (a bar, a tag, a zone) stays. */
+ *  vitals, the beat strips, the curves, the paths, the Doppler: design lead, section C1, and again 15 Dec on Hyperdynamic 5, 7 and 9: "the tinted rounded grounds are still there"): a filled rounded
+ *  rect as wide as the picture and as tall as a plot (24 px or more) goes, whether it is the card's plate or one plot's panel (the stacked plots of a shift chart have a panel each). The words that
+ *  stood on that ground carried a halo in its colour; the halo takes the paper's own colour (white), so a word still breaks the gridline behind it.
+ *  The Doppler keeps its black image: a spectral Doppler is an ultrasound picture, rounded to the card's own corners,
+ *  and the image is not a rect. Anything else that is rounded or filled (a bar, a tag, a zone) stays. */
 export function onThePage(svg: string): string {
   const box = /^<svg [^>]*?viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);
   if (!box) return svg;
-  const W = Number(box[1]), H = Number(box[2]);
-  return svg.replace(/<rect ([^>]*?)\/>/g, (all, a: string) => {
+  const W = Number(box[1]);
+  const grounds = new Set<string>();
+  const out = svg.replace(/<rect ([^>]*?)\/>/g, (all, a: string) => {
     const g = (k: string): number => Number(new RegExp(`(?:^|\\s)${k}="([-\\d.]+)"`).exec(a)?.[1]);
     const fill = /(?:^|\s)fill="([^"]*)"/.exec(a)?.[1];
-    return g('rx') > 0 && g('x') <= 0.5 && g('width') >= W - 1 && g('height') > H * 0.5 && fill && fill !== 'none' ? '' : all;
+    if (!(g('rx') > 0 && g('x') <= 0.5 && g('width') >= W - 1 && g('height') >= 24 && fill && fill !== 'none' && !/(?:^|\s)stroke="(?!none")/.test(a))) return all;
+    grounds.add(fill);
+    return '';
+  });
+  if (!grounds.size) return out;
+  // (a halo in the ground's colour is drawn as a stroke on the word's twin: it becomes the paper's colour)
+  return out.replace(/<text ([^>]*)>/g, (all, a: string) => {
+    const stroke = /(?:^|\s)stroke="([^"]*)"/.exec(a)?.[1];
+    if (!stroke || !grounds.has(stroke)) return all;
+    return `<text ${a.replace(/(?:^|\s)stroke="[^"]*"/, ' stroke="#fff"').trim()}>`;
   });
 }
 /** A monitor's head line, as the card draws it above the plot: its words ("CATHETER TIP PRESSURE · mmHg", "NEEDLE · mmHg": always upper case and ending in the unit). */
