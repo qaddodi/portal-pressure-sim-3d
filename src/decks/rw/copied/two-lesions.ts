@@ -92,7 +92,21 @@ const TWO_LESIONS_DATA: CopiedDeck = {
      "hvpg"
     ],
     "keepTiles": true,
-    "title": "The PPG and the HVPG over three months"
+    "title": "The PPG and the HVPG over three months",
+    "view": {
+     "scales": {
+      "ppg": [
+       0,
+       40,
+       10
+      ],
+      "hvpg": [
+       0,
+       40,
+       10
+      ]
+     }
+    }
    },
    "data": "tiles",
    "tiles": [
@@ -172,7 +186,21 @@ const TWO_LESIONS_DATA: CopiedDeck = {
      "hvpg"
     ],
     "keepTiles": true,
-    "title": "Portal pressure and the HVPG over two months"
+    "title": "Portal pressure and the HVPG over two months",
+    "view": {
+     "scales": {
+      "pv": [
+       0,
+       40,
+       10
+      ],
+      "hvpg": [
+       0,
+       40,
+       10
+      ]
+     }
+    }
    },
    "data": "tiles",
    "tiles": [
@@ -220,7 +248,21 @@ const TWO_LESIONS_DATA: CopiedDeck = {
      "pv"
     ],
     "keepTiles": true,
-    "title": "The PPG and portal pressure over three months"
+    "title": "The PPG and portal pressure over three months",
+    "view": {
+     "scales": {
+      "ppg": [
+       0,
+       40,
+       10
+      ],
+      "pv": [
+       0,
+       40,
+       10
+      ]
+     }
+    }
    },
    "data": "tiles",
    "tiles": [
@@ -277,7 +319,16 @@ const TWO_LESIONS_DATA: CopiedDeck = {
      "asc"
     ],
     "keepTiles": true,
-    "title": "The HVPG and ascites over three months"
+    "title": "The HVPG and ascites over three months",
+    "view": {
+     "scales": {
+      "hvpg": [
+       0,
+       40,
+       10
+      ]
+     }
+    }
    },
    "data": "tiles",
    "tiles": [
