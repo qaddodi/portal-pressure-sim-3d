@@ -222,7 +222,7 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
     const words = figureWords(items, room);
     const { island: _cut, soft: _soft, field: _field, feather: _feather, ...kept } = wrap ?? { island: undefined, soft: undefined };
     const named = words ? `${label}: ${words}` : label;
-    const wrapped = wrap ? { wrap: kept as Omit<Wrap, 'island' | 'soft' | 'field'> } : {};
+    const wrapped = wrap ? { wrap: { ...(kept as Omit<Wrap, 'island' | 'soft' | 'field' | 'feather'>), ...(feather != null ? { whole: true } : {}) } } : {};
     const svg = figureSvg({ stage: room, picture, items, label: named, ...wrapped, faults, ...(ink ? { ink } : {}), ...(setting ? { setting } : {}) });
     return { svg: tagArtery(svg, artery) };
   } finally { free(out); free(shot.canvas); }
