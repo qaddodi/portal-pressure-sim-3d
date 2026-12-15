@@ -520,8 +520,12 @@ function screenHTML(
   const kick = c && shown[0] === c.text ? c.kicker : 'Case';
   if (shown.length) rows.push(`<p class="case" data-kick="${esc(kick)}">${shown.map((t) => esc(plainText(t, fps[0] ?? null, fpAt, 'paper'))).join(' ')}</p>`);
   // (each card's own line is the block's key line, keyHTML; a card's caveat stays with the panel)
+  // (a caveat is printed once in the notes, with its first card: Treatment's "Terlipressin and octreotide show their peak effect…" stood under two cards in a row; `held.labs` is the page's record)
+  const cavSeen = held?.labs ?? new Set<string>();
   parts.forEach((s, i) => {
-    if (s.caveat) rows.push(`<p>${lineHTML(s.caveat, fps[i] ?? null, fpAt)}</p>`);
+    if (!s.caveat || cavSeen.has(`caveat:${s.caveat}`)) return;
+    cavSeen.add(`caveat:${s.caveat}`);
+    rows.push(`<p>${lineHTML(s.caveat, fps[i] ?? null, fpAt)}</p>`);
   });
   // (a reading in an earlier card's words is that card's moment: only the last card's own words stand for the tiles, which are the last card's)
   const last = parts.at(-1)!, said = new Set([...readingsIn(last.line), ...readingsIn(last.caveat)]);

@@ -9,6 +9,11 @@
 import { LIMIT_WORDS, LIMIT_LEAD } from '../../clinical/model-limits.ts';
 
 export const PROSE: readonly (readonly [string | RegExp, string])[] = [
+  // (words that read the printed figure wrong, or do not parse once a clause went: Dec 15 render of Treatment and The hyperdynamic circulation)
+  ['adds inflow and retains sodium, water', 'adds inflow and retains sodium and water'],
+  [/gradient, and the blood volume (?:here|on this slide) is the result\./g, 'gradient; the blood volume is the result.'],
+  ['Colored by flow, the mesenteric and portal veins thin further.', 'The mesenteric and portal veins thin further.'],
+  ['The red blocks mark where the pressure falls.', 'The blocks mark where the pressure falls.'],
   // Ascites
   ['Compare the first lymph section, where the same lymphatics drained almost all the filtrate.', 'Earlier, the same lymphatics drained almost all the filtrate.'],
   [', more than in the first lymph section,', ', more than before,'],
