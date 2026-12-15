@@ -516,7 +516,7 @@ const STIFFNESS_DATA: CopiedDeck = {
    "site": "cardiac",
    "title": "A woman with heart failure and an LSM in the cirrhosis range",
    "vignette": "A 70-year-old woman with severe tricuspid regurgitation is admitted with heart failure and ascites. VCTE, done for elevated liver enzymes, gives an LSM in the cirrhosis range.",
-   "line": "An LSM {fact:lsm.gt-25-kpa} is common in decompensated heart failure and falls within days of diuresis. Assess the jugular venous pressure and obtain an echocardiogram before diagnosing cirrhosis.",
+   "line": "An LSM {fact:lsm.gt-25-kpa} can occur in decompensated heart failure and may fall within days of diuresis. Assess the jugular venous pressure and obtain an echocardiogram before diagnosing cirrhosis.",
    "notes": "Elevated right atrial pressure (RAP) distends the hepatic veins and sinusoids and raises the LSM. The HVPG is normal because the wedged and free hepatic venous pressures (WHVP and FHVP) rise together. Hepatic venous outflow obstruction, as in Budd–Chiari syndrome, does the same.",
    "ask": [
     "LSM 32 kPa with an elevated JVP. What is the likely explanation?",

@@ -171,7 +171,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "Schistosomiasis",
    "vignette": "A 28-year-old man raised by the Nile has had variceal bleeding. His liver tests are normal, and he has splenomegaly and no ascites.",
    "line": "Eggs lodge in the portal venules, and granulomas cause portal tract fibrosis upstream of the sinusoids. The portal vein pressure is {pv}, but the HVPG only {hvpg}.",
-   "notes": "Schistosoma mansoni and japonicum eggs reach the liver in the portal blood, and the granulomas heal into pipestem fibrosis. The sinusoidal pressure, and the wedged pressure that reflects it, stay near normal. Liver function is preserved for years. Porto-sinusoidal vascular disorder can behave the same way. Only a direct portal pressure measurement, or an EUS-guided PPG, shows the gradient.",
+   "notes": "Schistosoma mansoni and japonicum eggs reach the liver in the portal blood, and the granulomas heal into pipestem fibrosis. The sinusoidal pressure, and the wedged pressure that reflects it, stay near normal. Liver function is preserved for years. Porto-sinusoidal vascular disorder can behave the same way. A direct portal pressure measurement, or an EUS-guided PPG, shows the gradient that the HVPG misses or underestimates.",
    "ask": [
     "Why do patients with schistosomiasis bleed from varices but have ascites less often?",
     "The resistance is presinusoidal: the portal pressure is high, but the sinusoidal pressure, which drives ascites formation, is not."
@@ -284,7 +284,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Cirrhosis on trichrome",
    "line": "Blue septa link the portal tracts and ring nodules of hepatocytes. Thin pale septa are young collagen; broad deep blue septa are older. The HVPG is {hvpg}.",
-   "notes": "The septa connect to central veins and to portal tracts. Septal thickness and small nodule size on biopsy each correlate with the HVPG (Nagula, J Hepatol 2006), which is why the Laennec system splits F4 into 4A to 4C by septal width. CSPH is still not diagnosed by histology: Baveno VIII defines it as an HVPG {fact:csph.hvpg}, and in most patients an LSM {fact:lsm.rulein} rules it in without a catheter. In the model the stain shows how far the collagen has matured from compensated to decompensated disease.",
+   "notes": "The septa connect to central veins and to portal tracts. Septal thickness and small nodule size on biopsy each correlate with the HVPG (Nagula, J Hepatol 2006), which is why the Laennec system splits F4 into 4A to 4C by septal width. CSPH is still not diagnosed by histology: Baveno VIII defines it as an HVPG {fact:csph.hvpg}, and in viral or alcohol-associated cACLD, or MASLD-related cACLD with a BMI below 30, an LSM {fact:lsm.rulein} rules it in without a catheter. In the model the stain shows how far the collagen has matured from compensated to decompensated disease.",
    "ask": [
     "Two biopsies are both F4. Which patient likely has the higher HVPG?",
     "The one with broad septa and small nodules: septal thickness tracks the HVPG."
@@ -397,7 +397,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "presin",
    "title": "What does the wedged pressure reflect?",
    "line": "In cirrhosis sinusoidal pressure approximates portal pressure, so the wedged pressure (WHVP) estimates it. In schistosomiasis the portal pressure is high but sinusoidal pressure is not: the WHVP stays normal.",
-   "notes": "Wedging the catheter, or inflating its balloon, stops flow in that hepatic vein. The static column of blood upstream of the tip then equilibrates with the pressure where it next meets flowing blood: the sinusoids. In schistosomiasis the HVPG is normal as well. Only a direct portal pressure measurement or the PPG shows presinusoidal resistance. Part of the resistance is presinusoidal in some sinusoidal disease too: Baveno VIII keeps its statement that in MASLD-related cirrhosis signs of portal hypertension can appear below an HVPG of {fact:hvpg.below-10-mmhg}, and the {talk:masld} talk takes it up.",
+   "notes": "Wedging the catheter, or inflating its balloon, stops flow in that hepatic vein. The static column of blood upstream of the tip then equilibrates with the pressure where it next meets flowing blood: the sinusoids. In schistosomiasis the HVPG is normal as well. A direct portal pressure measurement or the PPG shows presinusoidal resistance that the HVPG misses or underestimates. Part of the resistance is presinusoidal in some sinusoidal disease too: Baveno VIII keeps its statement that in MASLD-related cirrhosis signs of portal hypertension can appear below an HVPG of {fact:hvpg.below-10-mmhg}, and the {talk:masld} talk takes it up.",
    "ask": [
     "Which sites of resistance does the wedged pressure miss?",
     "Prehepatic and presinusoidal resistance, such as portal vein thrombosis and schistosomiasis."
@@ -424,7 +424,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "presin",
    "title": "Why is the sinusoidal pressure well below the portal pressure?",
    "line": "Resistance upstream of the sinusoids holds the sinusoidal pressure to {sin} while the portal pressure is {pv}. The wedged column ends in the sinusoids, so the WHVP, {whvp}, is normal.",
-   "notes": "In schistosomiasis the eggs obstruct the portal venules in the portal tracts. The HVPG stays normal as well. Only a direct portal pressure measurement or the PPG shows the presinusoidal resistance.",
+   "notes": "In schistosomiasis the eggs obstruct the portal venules in the portal tracts. The HVPG stays normal as well. A direct portal pressure measurement or the PPG shows the presinusoidal resistance that the HVPG misses or underestimates.",
    "ask": [
     "Why is the wedged pressure normal when the portal vein pressure is high in schistosomiasis?",
     "The resistance lies upstream of the sinusoids, so the sinusoidal pressure, which the WHVP reflects, is normal."
@@ -515,7 +515,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "The wedge reads portal pressure only for sinusoidal or later block",
    "line": "On the dashed line the wedged pressure equals the portal pressure, as in cirrhosis and right heart failure (Rt HF). " +
     "Below it, the resistance is prehepatic or presinusoidal, as in portal vein thrombosis (PVT), and the wedged pressure misses it.",
-   "notes": "Each point is one disease, shown as a calculated example rather than a measured patient, with the portal pressure on the x-axis and the WHVP on the y-axis. Cirrhosis and sinusoidal obstruction syndrome lie on the line, because the resistance is in or downstream of the sinusoids and the WHVP reflects the pressure upstream of it. Right heart failure lies on it as well, with every pressure high and no gradient. Schistosomiasis and portal vein thrombosis fall far below it, with near-normal sinusoids and a normal HVPG. Only a direct portal pressure measurement, or the PPG, shows them. The right atrial pressure is measured to rule out a posthepatic component, as an earlier Baveno statement, retained in Baveno VIII, advises. The placement of each disease follows from where its resistance lies. Sources: AASLD 2024 Table 1 and p. 1181.",
+   "notes": "Each point is one disease, shown as a calculated example rather than a measured patient, with the portal pressure on the x-axis and the WHVP on the y-axis. Cirrhosis and sinusoidal obstruction syndrome lie on the line, because the resistance is in or downstream of the sinusoids and the WHVP reflects the pressure upstream of it. Right heart failure lies on it as well, with every pressure high and no gradient. Schistosomiasis and portal vein thrombosis fall far below it, with near-normal sinusoids and a normal HVPG. A direct portal pressure measurement, or the PPG, shows what the HVPG misses. The right atrial pressure is measured to rule out a posthepatic component, as an earlier Baveno statement, retained in Baveno VIII, advises. The placement of each disease follows from where its resistance lies. Sources: AASLD 2024 Table 1 and p. 1181.",
    "ask": [
     "A patient has varices, a portal vein pressure of 20 mmHg and a wedged pressure of 8 mmHg. Where is the resistance?",
     "Upstream of the sinusoids: in the portal vein or the portal venules, as in portal vein thrombosis or schistosomiasis."

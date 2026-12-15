@@ -553,7 +553,7 @@ const SITES_DATA: CopiedDeck = {
    "kicker": "How to tell them apart",
    "title": "Telling the six sites apart",
    "line": "Read each ladder from gut to heart: the biggest drop marks the resistance. Only a drop between the wedged and free positions raises the HVPG.",
-   "notes": "Read each ladder from left to right. Prehepatic and presinusoidal: the pressure drop is upstream of the sinusoids that the WHVP reflects, so the HVPG is normal and only a direct portal pressure (or the PPG) shows it. Sinusoidal and postsinusoidal: the drop lies between the wedged and free positions, the segment the HVPG measures. Posthepatic: the drop is downstream of the hepatic vein. Cardiac: there is no focal drop; every pressure is high.",
+   "notes": "Read each ladder from left to right. Prehepatic and presinusoidal: the pressure drop is upstream of the sinusoids that the WHVP reflects, so the HVPG misses or underestimates it, and a direct portal pressure (or the PPG) shows it. Sinusoidal and postsinusoidal: the drop lies between the wedged and free positions, the segment the HVPG measures. Posthepatic: the drop is downstream of the hepatic vein. Cardiac: there is no focal drop; every pressure is high.",
    "ask": [
     "Which two levels raise the HVPG?",
     "Sinusoidal and postsinusoidal: only there does the resistance lie between the wedged and free positions."

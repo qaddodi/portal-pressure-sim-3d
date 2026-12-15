@@ -598,7 +598,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "Gastric varices: each treatment against its own starting point",
    "line": "In cirrhosis, glue stops a fundal bleed and a TIPS prevents the next. If a TIPS is contraindicated, the team chooses by the shunt's anatomy and the " +
-     "bleeding site: BRTO, endoscopic or surgical methods. In isolated splenic vein thrombosis, coils and glue stop it; splenectomy cures it.",
+     "bleeding site: BRTO, endoscopic or surgical methods. In isolated splenic vein thrombosis, coils and glue stop the bleeding; splenectomy treats the cause.",
    "notes": "The class of the varix and the anatomy of its shunt decide the treatment. GOV1 follow the esophageal rules. Cardiofundal varices are treated with an NSBB before a bleed; after one, a TIPS is preferred. A TIPS lowers every pressure and diverts portal flow from the liver, so the HE risk rises; BRTO preserves that flow and lowers the risk, but the PPG and the esophageal varix rise. A normal liver with fundal varices points to splenic vein thrombosis. Sources: Baveno VIII 5.41.",
    "ask": [
     "Which treatment raises the portal pressure, and which lowers it?",

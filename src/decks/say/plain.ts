@@ -52,7 +52,6 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   ['In the model, a ', 'A '],
   // The kidney
   ["The model's kidney reads the sinusoidal gradient", 'The kidney responds to the sinusoidal gradient'],
-  ["The model's kidney carries such a reflex: it retains sodium", 'Through such a reflex the kidney retains sodium'],
   ['In the model the kidney reads this underfilling: its renin', 'The kidney senses this underfilling: its renin'],
   [': the model has no GFR or creatinine, and no guideline', ', and no guideline'],
   ['In the model, renin falls as', 'In this patient, renin falls as'],

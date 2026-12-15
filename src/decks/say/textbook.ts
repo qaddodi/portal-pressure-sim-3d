@@ -81,7 +81,6 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['The other button shows the man with schistosomiasis.', 'He is compared with the man with schistosomiasis.'],
   ['The next two slides are the studies that separated the two pressures.', 'The next two sections are the studies that separated the two pressures.'],
   ['; the “Inside the lobule: the site of each disease” talk shows where each lesion lies.', ' (where each lesion lies: see “Inside the lobule: the site of each disease”).'],
-  ['which is why the two men on the first slide differ.', 'which is why the two men in the first section differ.'],
   [
     'The tile is not the renal perfusion pressure either, which is the renal artery pressure minus the renal vein pressure.',
     'The APP is not the renal perfusion pressure either, which is the renal artery pressure minus the renal vein pressure.',

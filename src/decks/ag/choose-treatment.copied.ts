@@ -581,7 +581,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
      + "alone. After a TIPS or a DIPS the HVPG is not read, and in Budd–Chiari syndrome it cannot be, so those have no dot.",
    "notes": "The HVPG runs across and the PPG up, against the cut-offs used throughout (HVPG 5 and 10, PPG {fact:gradient.gt-5-mmhg}). The HVPG 10 line marks clinically significant "
      + "portal hypertension (CSPH: an HVPG of {fact:hvpg.ormore-10-mmhg} or more), and an HVPG to its right is CSPH, whatever the PPG. The two patients with cirrhosis start from "
-     + "their own rings, the man with tense ascites slightly higher. Carvedilol lowers inflow, so the fall is small; the TIPS creates a channel that bypasses "
+     + "their own rings, the man with tense ascites slightly higher. Carvedilol lowers inflow and, modestly, intrahepatic resistance, so the fall is small; the TIPS creates a channel that bypasses "
      + "the sinusoids, so its fall is much larger. The two patients with PVT and the patient with Budd–Chiari syndrome start with a high PPG for their HVPG; "
      + "in cirrhosis the thrombus adds to a sinusoidal HVPG, so the HVPG alone would miss the pressure it adds. In Budd–Chiari syndrome the hepatic veins "
      + "cannot be wedged, so she has no point on this plane. After a TIPS the gradient read is the portosystemic gradient (PSG) across the stent, not the "

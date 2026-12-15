@@ -654,7 +654,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "line": "Start carvedilol at CSPH and continue it through ascites and varices. Hold it for a persistent systolic {fact:carvedilol.hold.sbp}, " +
     "MAP {fact:carvedilol.hold.map} or HRS-AKI; after recompensation, stop it once CSPH has resolved.",
    "notes": "Carvedilol is not started before CSPH is demonstrated. It replaces screening endoscopy, is combined with EVL after a bleed, and is restarted after a "
-     + "hold. A TIPS that brings the portosystemic gradient (PSG) to {fact:psg.target} can replace it. The evidence that CSPH has resolved is an HVPG {fact:hvpg.lt-10-mmhg} off the "
+     + "hold. For gastric varices, a TIPS that brings the portosystemic gradient (PSG) to {fact:psg.target} can replace it. The evidence that CSPH has resolved is an HVPG {fact:hvpg.lt-10-mmhg} off the "
      + "drug or, less reliably, a low LSM. Sources: Baveno VIII 7.16, 7.19.",
    "ask": [
     "Which three findings hold carvedilol in decompensated cirrhosis?",

@@ -168,7 +168,7 @@ const DECK_DATA: CopiedDeck = {
    "line": "As the shunt was occluded the portal pressure rose and renal blood flow fell by almost half, while the blood pressure, the right atrial pressure and the hormones measured did not change.",
    "notes": "Jalan and colleagues proposed a hepatorenal reflex to explain the fall in renal blood flow: a signal from the liver to the renal circulation, because nothing they measured in the systemic circulation accounted for it. "
     + "The study did not directly measure a neural signal, so the reflex remains the investigators' proposed explanation. The cardiac output fell too, by much less. "
-    + "The model's kidney carries such a reflex: it retains sodium as the sinusoidal gradient rises, which is why the two men on the first slide differ.",
+    + "If such a reflex operates, the kidney would retain sodium as the sinusoidal gradient rises, which would explain why the two men described first differ.",
    "ask": [
     "What happened to renal blood flow when a TIPS was occluded, and what did not change?",
     "It fell by almost half as the portal pressure rose, while the blood pressure, the right atrial pressure and the hormones measured stayed the same."
@@ -191,7 +191,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Arterial vasodilation keeps the MAP low in decompensation",
    "line": "His splanchnic and systemic arteries are dilated and underfilled. His heart rate is {hr} and cardiac output {co}, yet his blood pressure is only {map}, with the MAP in parentheses.",
-   "notes": "The kidneys retain sodium and water, and at a late stage compensatory renal vasoconstriction produces hepatorenal syndrome. "
+   "notes": "The kidneys retain sodium and water, and at a late stage compensatory renal vasoconstriction contributes to hepatorenal syndrome-acute kidney injury (HRS-AKI). "
     + "The decisions about the nonselective beta-blocker that follow depend on this blood pressure: Baveno VIII reduces or stops it at a systolic {fact:carvedilol.hold.sbp} or a mean arterial pressure (MAP) {fact:carvedilol.hold.map}, or with HRS-AKI. "
     + "In the model the kidney reads this underfilling: its renin is raised, and its urine sodium falls as soon as the diuretics stop. "
     + "Sources: AASLD 2024, introduction and Figure 2; Baveno VIII 4.6.",
