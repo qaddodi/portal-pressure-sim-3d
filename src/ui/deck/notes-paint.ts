@@ -168,11 +168,15 @@ function firstLetter(el: HTMLElement, cs: CSSStyleDeclaration): { node: Text; fr
  *  the line broke at it (the next letter is on a later line), whatever box the browser gave it. Safari gives a soft hyphen that did not break a box with width and Chromium none,
  *  and a hyphen drawn on that box put a stray mark across "hyper-tension" in the middle of a line (15 Dec). Where it did break, the hyphen follows the letter before it on that line,
  *  not the soft hyphen's own box. Pure. */
-export function softHyphen(before: Box4 | undefined, own: Box4, after: Box4 | undefined): { x: number } | null {
+export function softHyphen(before: Box4 | undefined, own: Box4, after: Box4 | undefined): { left: number; follows: boolean } | null {
   if (!after || !(after.top > own.top + own.height * 0.5)) return null;
   const same = before && before.top > own.top - own.height * 0.5 && before.top < own.top + own.height * 0.5;
-  return { x: same ? before!.right : own.left };
+  return same ? { left: before!.left, follows: true } : { left: own.left, follows: false };
 }
+/** Where a hyphen that ends a line is drawn: right after the letter before it, that letter's left edge and its own advance in the face it is drawn in. Never that letter's box's right edge:
+ *  in Safari the box of the last letter of a hyphenated line takes in the hyphen the browser adds, so a hyphen drawn at its right edge stood a hyphen's width off the word, out in the margin
+ *  ("portal pres -", 15 Dec). Pure. */
+export const hyphenX = (letterLeft: number, advance: number): number => letterLeft + advance;
 interface Box4 { left: number; right: number; top: number; height: number }
 
 /** The letters of one text node: its box per letter, as the page laid them out. */
@@ -214,16 +218,20 @@ function textOps(s: Sink, node: Text, el: HTMLElement, cs: CSSStyleDeclaration, 
     const how = cs.textTransform, prev = l.at > 0 ? node.data[l.at - 1]! : ' ';
     let shown = real ? transformed(l.text, how, prev) : '';
     const hy = real ? null : softHyphen(letters[n - 1]?.r, l.r, next?.r);
-    const hx = hy?.x ?? l.r.left;
+    const hyLetter = hy?.follows ? letters[n - 1]!.text : '';
     if (!real) { if (hy) shown = '-'; } else if (broken && hyphened && /[\p{L}\p{N}]/u.test(l.text) && /[\p{L}\p{N}]/u.test(next!.text)) {
-      s.ops.push((g) => { setType(g, font, mine); g.fillStyle = mine.color; g.globalAlpha = alpha; g.textBaseline = 'alphabetic'; g.fillText('-', l.r.right, l.r.top + metrics(g).asc); });
+      s.ops.push((g) => {
+        setType(g, font, mine); g.fillStyle = mine.color; g.globalAlpha = alpha; g.textBaseline = 'alphabetic';
+        g.fillText('-', hyphenX(l.r.left, g.measureText(l.text).width), l.r.top + metrics(g).asc);
+      });
     }
     const box = l.r;
     s.ops.push((g) => {
       setType(g, font, mine); g.fillStyle = mine.color; g.globalAlpha = alpha; g.textBaseline = 'alphabetic';
       const caps = mine.fontVariantCaps;
       if (caps && 'fontVariantCaps' in g) Object.assign(g, { fontVariantCaps: caps });
-      if (shown) g.fillText(shown, real ? box.left : hx, box.top + metrics(g).asc);
+      const x = real ? box.left : hyphenX(hy!.left, hyLetter ? g.measureText(hyLetter).width : 0);
+      if (shown) g.fillText(shown, x, box.top + metrics(g).asc);
     });
     if (real) s.drawn++;
     if (under) s.ops.push((g) => { g.fillStyle = mine.color; g.globalAlpha = alpha; g.fillRect(box.left, box.bottom - size * 0.12, box.width, Math.max(0.5, size * 0.06)); });
