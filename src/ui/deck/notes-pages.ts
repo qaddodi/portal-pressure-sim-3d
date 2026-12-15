@@ -437,6 +437,9 @@ export interface SheetMarks {
 }
 /** The tallest blank a column may leave on a sheet that does not end the talk, mm: three lines of the background (owner, 13 Dec 2026 evening: "empty areas like lands of emptiness"). */
 export const HOLE_MM = 3 * BAND_MM;
+/** A blank down a column counts as one hole for each HOLE_SPAN_MM of its height: a column left 200 mm blank beside a full one counted as one hole, as a 17 mm foot does, so a version
+ *  that left a whole column empty beat one whose next block's words filled it with two short feet (encephalopathy p9, 15 Dec: a question alone over 199 mm of paper). */
+export const HOLE_SPAN_MM = 4 * HOLE_MM;
 /** How far, mm, the column under a plate is set down so its first line stands on the words' baseline grid beside the figure: `gap` is from the last line beside the figure (its foot)
  *  to the plate's foot; the next line of the grid at or under the foot (design lead, 14 Dec: "the baseline grid carries straight through", no extra gap). */
 export const gridShift = (gap: number, line: number = BAND_MM): number => {
@@ -1377,7 +1380,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         const cs = colsIn(k), hs = cs.map(held1), top = Math.max(...hs);
         // (the region's own height when it fills the sheet's foot, else what its fullest column holds)
         const rh = k === regionsOf(sh).at(-1) && !last ? h : Math.min(h, top);
-        for (const x of hs) { gone += Math.max(0, rh - x) * cw; if (!last && rh - x > HOLE_MM) holes++; }
+        for (const x of hs) { gone += Math.max(0, rh - x) * cw; if (!last && rh - x > HOLE_MM) holes += Math.ceil((rh - x) / HOLE_SPAN_MM); }
         if (k === regionsOf(sh).at(-1) && last) used -= h - top;
       } else if (classed(k, 'plate-band')) {
         for (const body of kidsOf(k).flatMap((p) => kidsOf(p)).filter((x) => classed(x, 'plate-body'))) {
