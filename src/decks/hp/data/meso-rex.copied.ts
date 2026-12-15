@@ -191,7 +191,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "A meso-Rex bypass needs a patent left portal vein",
    "cite": "Baveno VIII 9.31",
    "line": "The graft is anastomosed to the umbilical portion of the left portal vein, the Rex recess. The intrahepatic portal venous system must be patent.",
-   "notes": "The Rex recess lies in the umbilical fissure. A meso-Rex bypass should be considered in a child with features of portal hypertension for preprimary prophylaxis (no varices yet) and primary prophylaxis of variceal hemorrhage, and for other complications of portal hypertension. To reach a success rate {fact:share.gt-90-pct}, established criteria must be met; besides the patency, they include but are not limited to surgical expertise in performing the bypass (Baveno VIII 9.31). Preoperative imaging must show the left portal vein and the intrahepatic portal branches.",
+   "notes": "The Rex recess lies in the umbilical fissure. A meso-Rex bypass should be considered in a child with features of portal hypertension for preprimary prophylaxis (no varices yet) and primary prophylaxis of variceal hemorrhage, and for other complications of portal hypertension. To reach a success rate {fact:share.gt-90-pct}, established criteria must be met; besides patency, these include surgical expertise in performing the bypass, among others (Baveno VIII 9.31). Preoperative imaging must show the left portal vein and the intrahepatic portal branches.",
    "ask": [
     "Which two conditions give a meso-Rex bypass a success rate {fact:share.gt-90-pct}?",
     "A patent intrahepatic portal venous system and surgical expertise in the operation (Baveno VIII 9.31)."

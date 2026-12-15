@@ -373,7 +373,7 @@ const DECK_DATA: CopiedDeck = {
     "His ultrasound shows a new portal vein thrombus. What tells a bland clot from tumor thrombus?",
     "Contrast CT or MRI: enhancing soft tissue in the vein, restricted diffusion of the thrombus and vessel expansion suggest tumor thrombus."
    ],
-   "notes": "On the 6-month surveillance ultrasound the main portal vein is always looked at, because many thrombi are found there by chance. The picture is echogenic material in a distended vein with no flow, and the grayscale image alone does not separate the two. On contrast CT or MRI, unequivocal enhancing soft tissue within the vein, restricted diffusion of the thrombus and expansion of the vessel are the most characteristic signs of tumor (Cannella 2020, Diagn Interv Radiol 26:531, a review of the imaging). A tumor thrombus is macrovascular invasion by HCC and moves the question from anticoagulation to the cancer; the slides that follow are for a bland clot. The model simulates a bland clot only."
+   "notes": "On the 6-month surveillance ultrasound the main portal vein is always looked at, because many thrombi are found there by chance. The picture is echogenic material in a distended vein with no flow, and the grayscale image alone does not separate the two. On contrast CT or MRI, unequivocal enhancing soft tissue within the vein, restricted diffusion of the thrombus and expansion of the vessel are the most characteristic signs of tumor (Cannella 2020, Diagn Interv Radiol 26:531, a review of the imaging). A tumor thrombus is macrovascular invasion by HCC, and the decision is then about treating the cancer, not about anticoagulation; the slides that follow are for a bland clot. The model simulates a bland clot only."
   },
   {
    "id": "gradients",
@@ -697,7 +697,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "Across six patients, PVT raises the PPG and not the HVPG",
-   "line": "The resistance is prehepatic, so the HVPG barely changes; the PPG rises because the portal vein itself carries the resistance.",
+   "line": "The resistance is prehepatic, so the HVPG barely changes; the PPG rises because the resistance is in the portal vein itself.",
    "notes": "Without cirrhosis, LSM and hepatic synthetic function are normal. In cirrhosis PVT adds to the sinusoidal resistance without changing the WHVP. Look for PVT on every surveillance ultrasound, treat the thrombus with early anticoagulation, and manage the varices as in cirrhosis.",
    "ask": [
     "PVT with a normal liver: which measurement stays normal?",

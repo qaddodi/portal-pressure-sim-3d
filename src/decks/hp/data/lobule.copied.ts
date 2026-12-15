@@ -284,7 +284,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Cirrhosis on trichrome",
    "line": "Blue septa link the portal tracts and ring nodules of hepatocytes. Thin pale septa are young collagen; broad deep blue septa are older. The HVPG is {hvpg}.",
-   "notes": "The septa connect to central veins and to portal tracts. Septal thickness and small nodule size on biopsy each correlate with the HVPG (Nagula, J Hepatol 2006), which is why the Laennec system splits F4 into 4A to 4C by septal width. Histology is still not how CSPH is found: Baveno VIII defines it as an HVPG {fact:csph.hvpg}, and in most patients an LSM {fact:lsm.rulein} rules it in without a catheter. In the model the stain shows how far the collagen has matured from compensated to decompensated disease.",
+   "notes": "The septa connect to central veins and to portal tracts. Septal thickness and small nodule size on biopsy each correlate with the HVPG (Nagula, J Hepatol 2006), which is why the Laennec system splits F4 into 4A to 4C by septal width. CSPH is still not diagnosed by histology: Baveno VIII defines it as an HVPG {fact:csph.hvpg}, and in most patients an LSM {fact:lsm.rulein} rules it in without a catheter. In the model the stain shows how far the collagen has matured from compensated to decompensated disease.",
    "ask": [
     "Two biopsies are both F4. Which patient likely has the higher HVPG?",
     "The one with broad septa and small nodules: septal thickness tracks the HVPG."
@@ -332,7 +332,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Postsinusoidal",
    "site": "postsin",
    "title": "SOS on trichrome",
-   "line": "In established disease, collagen rings the central vein and reaches into zone 3, downstream of the sinusoids. The wedged pressure sees it, and the HVPG is {hvpg}.",
+   "line": "In established disease, collagen rings the central vein and reaches into zone 3, downstream of the sinusoids. The wedged pressure reflects it, and the HVPG is {hvpg}.",
    "notes": "As sinusoidal obstruction syndrome evolves, the collagen is loose and is laid down first under the venular endothelium. Trichrome shows it best: the vein lumen narrows to a slit inside a blue collar. Early disease is mostly sinusoidal dilatation, congestion and hemorrhage in zone 3, with little collagen. When the diagnosis is unclear and the platelet count is low, a transjugular biopsy gives the histology and the HVPG in one procedure.",
    "ask": [
     "Where is the collagen in established SOS?",
@@ -658,11 +658,11 @@ const DECK_DATA: CopiedDeck = {
    "line": "Grow a cell outward from each central vein and the cells meet in the pattern a Voronoi diagram predicts. Most human lobules have 6 or 7 sides.",
    "caveat": "The lobule in focus keeps six sides, one of the shapes the study found.",
    "notes": "Lau and colleagues (Sci Rep 2021) traced classic lobules in normal pig and human liver and drew the Voronoi diagram of the central veins. " +
-     "In 1,035 human lobules from five sections, heptagons were the commonest shape (34 %), then hexagons (32 %); the mean lobule area was 0.89 mm². " +
+     "In 1,035 human lobules from five sections, heptagons were the most common shape (34 %), then hexagons (32 %); the mean lobule area was 0.89 mm². " +
      "Across five ways of drawing the zones from the Voronoi cells, 85 to 90 % of the landmarks fell in the right zone " +
      "(portal tracts in zone 1, glutamine synthetase-positive hepatocytes in zone 3). " +
-     "Pig lobules were most often pentagons (40 %). The study is two-dimensional and the human sections came from one centre. " +
-     "Under Voronoi the figure lets the cells round the lobule in focus vary, and gives that one a cell of its own so that it meets its neighbours with no gap.",
+     "Pig lobules were most often pentagons (40 %). The study is two-dimensional and the human sections came from one center. " +
+     "Under Voronoi the figure lets the cells round the lobule in focus vary, and gives that one a cell of its own so that it meets its neighbors with no gap.",
    "ask": [
     "Why is the hexagon only a drawing?",
     "Central veins sit off the lattice, so each lobule is the region nearer its own vein than any other: a Voronoi cell, most often with 6 or 7 sides."

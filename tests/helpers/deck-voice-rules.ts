@@ -12,6 +12,9 @@ export const AI_WORDS = new RegExp('\\b(' + [
   'north star', "here's the thing", 'worth noting', "it's important to note", 'holistic', 'synergy', 'myriad',
 ].join('|') + ')\\b', 'i');
 
+/** British spellings a US reader would not write (the stems; a rule below reads them). */
+const BRITISH = 'centre|colour|tumour|litre|fibre|behaviour|neighbour|favour|labour|oestrogen|oesophag|aetiolog|haemo|haema|oedema|anaemi|diarrhoea|ischaemi'
+  + '|caesarean|paediatric|foetal|commoner|commonest|whilst|programme|judgement';
 export const VOICE: readonly VoiceRule[] = [
   { id: 'voice-ai-words', why: 'A word a model writes and an attending does not (the human-writer list)', re: AI_WORDS },
   // ("Which lever does carvedilol pull?" asked what the slide teaches in a figure of speech; the plain question is how the drug lowers portal pressure.)
@@ -38,5 +41,8 @@ export const VOICE: readonly VoiceRule[] = [
     re: /\bis shown by\b|\bserves? (?:as|to)\b|\bin order to\b|\bprior to\b|\butili[sz]\w*\b|\bresides?\b|\boriginat(?:es?|ing) (?:here|there|in|from)\b/i },
   { id: 'voice-figure-of-speech', why: 'A figure of speech where the physiology has a plain verb: a kidney does not "answer", filtration does not "outrun", an abdomen does not "stay dry" or "fill"',
     re: /\boutruns?\b|\bw[io]ns? back\b|\bstays? dry\b|\ba dry abdomen\b|\bfills? with ascites\b|\b(?:smaller|kidney['’]s) answer\b/i },
-  { id: 'voice-lay', why: 'A lay word for a clinical one (docs/HUMANIZED-DESIGN.md section 4): the abdomen, a paracentesis', re: /\bbelly\b|\b(?:first|every|each|next|last|after the|of the|large-volume) tap\b/i },
+  { id: 'voice-lay', why: 'A lay word for a clinical one (docs/HUMANIZED-DESIGN.md section 4): the abdomen, a paracentesis',
+    re: /\bbelly\b|\b(?:first|every|each|next|last|after the|of the|large-volume) tap\b/i },
+  { id: 'voice-us-spelling', why: 'British spelling: the learners are US physicians, and the words are fixed in the talk, never by a print-only replacement',
+    re: new RegExp(`\\b(?:${BRITISH})\\w*`, 'i') },
 ];

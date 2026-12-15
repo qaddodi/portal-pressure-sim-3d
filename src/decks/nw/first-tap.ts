@@ -26,14 +26,14 @@ const SLIDES: CopiedSlide[] = [
     cam: 'fit',
     tool: { kind: 'saag' },
     interact: {
-      prompt: 'A 55-year-old man has had 3 weeks of a growing abdomen. Ultrasound shows moderate ascites. You are about to do his first diagnostic paracentesis. What do you send?',
+      prompt: 'A 55-year-old man has had 3 weeks of increasing abdominal girth. Ultrasound shows moderate ascites. You are about to do his first diagnostic paracentesis. What do you send?',
       commit: {
         kind: 'choose',
         options: [
           {
             text: 'Cell count, albumin, protein, culture', right: true,
-            why: 'The neutrophil count and the culture look for infection, the albumin (with a serum albumin drawn the same day) asks about portal '
-              + 'hypertension, and the protein asks about the sinusoids.',
+            why: 'The neutrophil count and the culture look for infection, the albumin (with a serum albumin drawn the same day) tests for portal '
+              + 'hypertension, and the protein reflects the sinusoids.',
           },
           {
             text: 'Protein, LDH and glucose: exudate or not',
@@ -195,7 +195,7 @@ const SLIDES: CopiedSlide[] = [
     line: 'A 63-year-old woman with 2 months of early satiety and weight loss. A SAAG {fact:saag.lt-1p1-gdl} points away from portal hypertension: '
       + 'look at the peritoneum. Cytology shows adenocarcinoma, peritoneal carcinomatosis. The model has no peritoneum to seed, so its portal '
       + 'pressures stay normal, it makes no ascites, and this fluid is drawn on the map from her sample.',
-    notes: 'In 448 patients with ascites, 45 (10%) had malignancy-related ascites, and it was not one fluid. Peritoneal carcinomatosis without massive '
+    notes: 'In 448 patients with ascites, 45 (10%) had malignancy-related ascites, and it did not give one type of fluid. Peritoneal carcinomatosis without massive '
       + 'liver metastases gave a uniformly positive cytology, a high protein and a low SAAG; massive liver metastases alone gave a negative cytology, '
       + 'a low protein and a high SAAG; hepatocellular carcinoma on cirrhosis gave a negative cytology with the cirrhotic pattern. Of the patients '
       + 'with peritoneal carcinomatosis, 96.7% had a positive cytology (Runyon, Hepatology 1988, PMID 3417231). '
@@ -262,7 +262,7 @@ const SLIDES: CopiedSlide[] = [
         kind: 'choose',
         options: [
           { text: 'Nothing new: the neutrophils do', right: true, why: 'Infection barely moves the SAAG or the protein. The neutrophil count makes the diagnosis.' },
-          { text: 'A protein of 1.0 excludes infection', why: 'A low protein is the fluid most prone to infection, not protected from it.' },
+          { text: 'A protein of 1.0 excludes infection', why: 'A low-protein fluid is the most prone to infection, not protected from it.' },
           { text: 'Infection would have lowered the SAAG', why: 'The SAAG stays a marker of portal hypertension in infected fluid; that is why the exudate idea failed.' },
         ],
       },
@@ -276,7 +276,7 @@ const SLIDES: CopiedSlide[] = [
       + 'symptoms of it, or only encephalopathy or AKI (AASLD 2021; EASL 2018). Baveno VIII keeps short-term albumin for SBP and prompt antibiotics '
       + 'for every bacterial infection. In the 901 samples the protein of most infected fluids was low, which is why the exudate split failed (Runyon '
       + '1992, PMID 1616215), and in infected ascites the SAAG was still 89% accurate (Akriviadis, Scand J Gastroenterol 1996, PMID 8858753). Ask the '
-      + 'room when this is not spontaneous: a protein over 1 g/dL, a glucose under 50 mg/dL and an LDH over the serum upper limit of normal flagged '
+      + 'room when this is not spontaneous: a protein over 1 g/dL, a glucose under 50 mg/dL and an LDH over the serum upper limit of normal identified '
       + 'every gut perforation, with a specificity of 45% (Akriviadis and Runyon, Gastroenterology 1990, PMID 2293571). His protein of 1.0 does not '
       + 'meet the first. Culture in blood culture bottles at the bedside, before the first antibiotic dose.',
     ask: [

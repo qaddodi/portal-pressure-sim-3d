@@ -147,7 +147,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "kicker": "Year 0",
    "site": "sin",
    "title": "How well does his liver work at year 0?",
-   "line": "Child–Pugh A5: nothing is lost yet. His albumin is {salb}, from the model; the bilirubin, INR and creatinine are set for this man.",
+   "line": "Child–Pugh A5: liver function is intact. His albumin is {salb}, from the model; the bilirubin, INR and creatinine are set for this man.",
    "notes": "Child–Pugh adds points for bilirubin, albumin, INR, ascites and encephalopathy (Pugh 1973); the MELD uses bilirubin, INR and creatinine (Kamath 2001). " +
      "Baveno VIII uses the Child–Pugh class twice in this story: a preemptive TIPS after a bleed depends on it (5.31), and recompensation needs Child–Pugh " +
      "A5 or A6 (7.4). Bilirubin, INR and creatinine are not model outputs: they are set for this man so the score follows his story, and the card names " +
@@ -382,8 +382,8 @@ const TEN_YEARS_DATA: CopiedDeck = {
    ],
    "kicker": "Year 6",
    "site": "sin",
-   "title": "What is his Child–Pugh class now that ascites has come?",
-   "line": "Ascites on diuretics and an albumin of {salb} put him at Child–Pugh B 8, up from A5 at year 0. The MELD on the card has moved too.",
+   "title": "What is his Child–Pugh class now that he has ascites?",
+   "line": "Ascites on diuretics and an albumin of {salb} put him at Child–Pugh B 8, up from A5 at year 0. The MELD on the card has changed too.",
    "notes": "Controlled ascites still scores: it counts as mild, two points, because it needs diuretics. The low albumin adds the most points. Carvedilol lowers " +
      "the portal pressure but does not repair the liver, so the score follows the disease, not the drug. Bilirubin, INR and creatinine are not model " +
      "outputs: they are set for this man so the score follows his story, and the card names them. The albumin is the model's."
@@ -500,7 +500,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "kicker": "Year 8",
    "site": "sin",
    "title": "Has the bleed changed his Child–Pugh class?",
-   "line": "No: Child–Pugh B 8, as at year 6. The MELD on the card is higher. The class is coarse, and the MELD shows the drift.",
+   "line": "No: Child–Pugh B 8, as at year 6. The MELD on the card is higher. The class is a coarse measure; the MELD shows the change.",
    "notes": "He was not actively bleeding at endoscopy and is Child–Pugh B 8, so he does not meet the Child–Pugh criterion for a preemptive TIPS (Baveno VIII " +
      "5.31). The class has not moved since year 6, but the INR and bilirubin have, and the MELD picks that up. This is one reason to follow both scores. " +
      "Bilirubin, INR and creatinine are not model outputs: they are set for this man so the score follows his story, and the card names them. The albumin is " +
@@ -865,7 +865,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Ten years on one line: the varix follows the HVPG",
    "line": "Carvedilol took the HVPG from {hvpg@y2-hvpg} to {hvpg@carv}; the TIPS, a PPG of {ppg@rebleed} to a PSG of {ppg@tips}. The varix lags: both dots lie above the line; banding put it below.",
-   "notes": "The line is the model's cirrhosis from mild to severe, each point at steady state after a year, with the varix (left) and its wall stress as a fraction of the model's tear stress (right) against the HVPG, as on the {talk:varices} talk. The dots are this talk's visits. A varix regresses over weeks to months; left alone, it would return to the line, down to the vein's resting caliber on the flat part, under {fact:varix.none}, too small to count as a varix. Banding left portal pressure unchanged, and the varix grows back to the line within months (see Preventing the next bleed). The ring is him after the TIPS. The cause was never removed, so each treatment bought time and none ended the climb. Wall stress rises faster than the diameter because it grows with both the transmural pressure and the radius (Laplace's law; AASLD 2024 p. 1193). Baveno VIII 4.8 combines carvedilol with banding after a bleed, and 4.13 says to consider a TIPS when bleeding continues. One model patient per point; real patients vary far more.",
+   "notes": "The line is the model's cirrhosis from mild to severe, each point at steady state after a year, with the varix (left) and its wall stress as a fraction of the model's tear stress (right) against the HVPG, as on the {talk:varices} talk. The dots are this talk's visits. A varix regresses over weeks to months; left alone, it would return to the line, down to the vein's resting caliber on the flat part, under {fact:varix.none}, too small to count as a varix. Banding left portal pressure unchanged, and the varix grows back to the line within months (see Preventing the next bleed). The ring is him after the TIPS. The cause was never removed, so each treatment delayed progression and none stopped it. Wall stress rises faster than the diameter because it grows with both the transmural pressure and the radius (Laplace's law; AASLD 2024 p. 1193). Baveno VIII 4.8 combines carvedilol with banding after a bleed, and 4.13 says to consider a TIPS when bleeding continues. One model patient per point; real patients vary far more.",
    "ask": [
     "Which of his treatments removed the varix without lowering the HVPG?",
     "Banding: it obliterates the varix but leaves portal pressure unchanged, so the varix recurs after the bands slough."

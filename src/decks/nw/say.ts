@@ -5,7 +5,7 @@ const SAY_NW_DATA: Record<string, Record<string, string>> = {
   'bleed-72h': {
     door: 'Ask how big this bleed is before you show the numbers. The pulse and the pressure answer now; the first hemoglobin has not caught up.',
     'first-hour': 'Ask what goes in before the endoscope. Octreotide and ceftriaxone start at the door; plasma for the INR does not.',
-    volume: 'Ask the target, then show the curve. Every unit that lifts his blood pressure lifts his portal pressure too.',
+    volume: 'Ask the target, then show the curve. Every unit that raises his blood pressure raises his portal pressure too.',
     scope: 'Ask when, then show the varix. Have the room add up his Child–Pugh score from the card and keep the word spurting.',
     ptips: 'Let someone argue for waiting. The bands stopped the bleed, but what the endoscopist saw decides the TIPS.',
     slot: 'Ask whether a slot past 72 hours is too late. Baveno VIII keeps a late window, a weak recommendation, and his is a week.',

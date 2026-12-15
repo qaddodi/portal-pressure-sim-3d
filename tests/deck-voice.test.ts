@@ -58,6 +58,7 @@ test('each voice rule fails the sentence that taught it and passes a plain round
     'voice-officialese': 'Besides the HVPG, CSPH is shown by a liver stiffness ≥25 kPa.',
     'voice-figure-of-speech': 'With albumin the urine sodium is higher and renin is lower, a smaller answer.',
     'voice-lay': 'The belly refills at the same pace with or without albumin.',
+    'voice-us-spelling': 'The human sections came from one centre, and heptagons were the commonest shape.',
   };
   const plain = ['From there a patient can decompensate with ascites, variceal bleeding or encephalopathy.', 'Resistance here means the whole portal circuit.',
     'So repeat endoscopy 3 to 6 months after eradication.', 'Intrahepatic resistance exceeds that of the collaterals.', 'Always record the right atrial pressure as well.',

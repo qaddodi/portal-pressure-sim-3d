@@ -41,7 +41,7 @@ const ALBUMIN_DATA: CopiedDeck = {
   ],
   [
    "In the model a second and third albumin infusion raise the MAP and the portal pressure. What does that say about the dose?",
-   "More volume is not more benefit. The portal pressure rises with the blood volume, so the dose follows the indication."
+   "Extra volume adds no benefit. The portal pressure rises with the blood volume, so the dose follows the indication."
   ]
  ],
  "topic": "more",
@@ -147,7 +147,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Albumin and a 6 L paracentesis",
    "line": "LVP drains the ascites to {asc}. After a paracentesis of more than {fact:paracentesis.morethan-5-l}, albumin is recommended at {fact:albumin.lvp.dose|pill} per liter removed. His serum albumin ({salb}) is a separate reading and does not set the dose.",
-   "notes": "Sources: AASLD 2021 and EASL 2018. Albumin maintains the effective arterial blood volume after LVP. Without it, splanchnic vasodilation worsens over the following days, which can cause AKI, hyponatremia and faster reaccumulation of ascites (post-paracentesis circulatory dysfunction). The model's kidney has no filtration rate or creatinine, so it shows no AKI; its answer to the paracentesis is the sodium balance and renin a day later, which the buttons compare: an early trend, since the clinical definition of post-paracentesis circulatory dysfunction reads the plasma renin on the sixth day (Ginès, Gastroenterology 1996, PMID 8831595). This dose is AASLD 2021's, as expert opinion; the risk of post-paracentesis circulatory dysfunction may rise above {fact:paracentesis.above-8-l} in one session. Baveno VIII and AASLD 2024 give no dose.",
+   "notes": "Sources: AASLD 2021 and EASL 2018. Albumin maintains the effective arterial blood volume after LVP. Without it, splanchnic vasodilation worsens over the following days, which can cause AKI, hyponatremia and faster reaccumulation of ascites (post-paracentesis circulatory dysfunction). The model's kidney has no filtration rate or creatinine, so it shows no AKI; what it shows after the paracentesis is the sodium balance and renin a day later, which the buttons compare: an early trend, since the clinical definition of post-paracentesis circulatory dysfunction reads the plasma renin on the sixth day (Ginès, Gastroenterology 1996, PMID 8831595). This dose is AASLD 2021's, as expert opinion; the risk of post-paracentesis circulatory dysfunction may rise above {fact:paracentesis.above-8-l} in one session. Baveno VIII and AASLD 2024 give no dose.",
    "ask": [
     "Why is albumin given with large-volume paracentesis, and how much?",
     "It protects the effective arterial blood volume and renal function after LVP. The dose is {fact:albumin.lvp.dose} for every liter removed when {fact:volume.gt-5-l} is drained."
@@ -413,7 +413,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "notes": "Source: Baveno VIII 6.18 to 6.20. Pairing terlipressin with albumin is LoE 1, strong. Terlipressin is preferably given as a continuous intravenous infusion starting at 2 to 3 mg/24 h, which causes fewer adverse events than boluses (6.19). Norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated (6.20). Terlipressin also constricts the systemic arteries, and the portal inflow falls with the pressure. The model cannot show renal recovery. Baveno VIII gives no albumin dose here; the dose of {fact:albumin.dose-1-gkg} on day 1 and then a daily dose for the duration of therapy is AASLD 2021.",
    "ask": [
     "What is given with terlipressin in HRS-AKI?",
-    "Albumin (Baveno VIII 6.18). Norepinephrine stands in for terlipressin if it cannot be used."
+    "Albumin (Baveno VIII 6.18). Norepinephrine is the alternative if terlipressin cannot be used."
    ]
   },
   {
@@ -512,8 +512,8 @@ const ALBUMIN_DATA: CopiedDeck = {
    "kicker": "HRS-AKI",
    "site": "sin",
    "title": "In the model, what does a third infusion do?",
-   "line": "In the model, two more albumin infusions raise his blood pressure to {map} and the portal pressure to {pv}. Volume beyond the need has a cost, so the dose follows the indication.",
-   "notes": "This is the model's behavior, not a guideline statement. In patients the harm of albumin beyond the need is mostly volume overload and pulmonary edema, as in ATTIRE and CONFIRM, more than a rise in portal pressure. Blood volume rises with each infusion, and the portal pressure, which terlipressin had lowered, rises with the volume that reaches the splanchnic circulation. Baveno VIII gives no ceiling, and the AASLD 2021 dose is a weight-based figure, not a count of infusions. At the bedside the response also guides the dose, and the patient is monitored for volume overload.",
+   "line": "In the model, two more albumin infusions raise his blood pressure to {map} and the portal pressure to {pv}. More volume than needed does harm, so the dose follows the indication.",
+   "notes": "This is the model's behavior, not a guideline statement. In patients the harm of excess albumin is mostly volume overload and pulmonary edema, as in ATTIRE and CONFIRM, more than a rise in portal pressure. Blood volume rises with each infusion, and the portal pressure, which terlipressin had lowered, rises with the volume that reaches the splanchnic circulation. Baveno VIII gives no ceiling, and the AASLD 2021 dose is a weight-based figure, not a count of infusions. At the bedside the response also guides the dose, and the patient is monitored for volume overload.",
    "ask": [
     "In the model each extra albumin infusion raises the portal pressure. Why?",
     "The blood volume rises, and more of it reaches the splanchnic circulation and the portal vein."

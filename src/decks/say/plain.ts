@@ -136,7 +136,7 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   // Albumin
   ['In the model a second and third albumin', 'A second and third albumin'],
   [
-    "The model's kidney has no filtration rate or creatinine, so it shows no AKI; its answer to the paracentesis is the sodium balance and renin a day later, compared with and without albumin",
+    "The model's kidney has no filtration rate or creatinine, so it shows no AKI; what it shows after the paracentesis is the sodium balance and renin a day later, compared with and without albumin",
     'The figure compares the sodium balance and renin a day after the paracentesis, with and without albumin',
   ],
   ['In the model a higher serum albumin', 'A higher serum albumin'],
@@ -263,7 +263,7 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
     'The APP',
   ],
   ['In the model propranolol lowers the HVPG', 'Here propranolol lowers the HVPG'],
-  ["are the model's peak and first-minutes effects, not what", 'show their peak effect of the first minutes, not what'],
+  ["are the model's peak and first-minutes effects, not their", 'show their peak effect of the first minutes, not their'],
   ["its size here is the model's fitted peak, from small studies", 'its size here is the peak from small studies'],
   [' and the model has the dot back at the ring within a quarter of an hour', ', and the dot is back at the ring within a quarter of an hour'],
   ['Of the drugs, the model has carvedilol lowering it furthest, and trials find it', 'Of the drugs, carvedilol lowers it furthest here, and trials find it'],

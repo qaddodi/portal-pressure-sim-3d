@@ -9,7 +9,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
  "title": "What the scope sees",
  "minutes": 9,
  "summary": "What the endoscopist sees and decides: varix size and red wale marks, the Sarin classes of gastric varices, gastropathy against GAVE, the banding " +
-  "ulcer, ectopic varices, and why a varix that looks flatter under air is no better.",
+  "ulcer, ectopic varices, and why a varix flattened by insufflation is no better.",
  "objectives": [
   "Tell small ({fact:varix.small}) from large ({fact:varix.large}) varices, and read red wale marks separately",
   "Name the Sarin classes of gastric varices and which are managed as esophageal",
@@ -77,7 +77,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    "kicker": "Size and signs",
    "title": "A large varix is wider and more tortuous than a small one",
    "line": "A varix {fact:varix.small} is small and one {fact:varix.large} is large; this one measures {varix}.",
-   "notes": "The app grades a varix by size alone. AASLD 2024 also names a medium grade. The endoscopic view draws the difference. Large varices, and small varices with red wale marks or in Child–Pugh C cirrhosis, are high risk and call for primary prophylaxis (AASLD 2024). The Small button shows the patient with clinically significant portal hypertension (CSPH); the Large button returns to the decompensated patient the slide opens on. Every slide in this talk keeps that patient.",
+   "notes": "The app grades a varix by size alone. AASLD 2024 also names a medium grade. The endoscopic view shows the difference. Large varices, and small varices with red wale marks or in Child–Pugh C cirrhosis, are high risk and call for primary prophylaxis (AASLD 2024). The Small button shows the patient with clinically significant portal hypertension (CSPH); the Large button returns to the decompensated patient the slide opens on. Every slide in this talk keeps that patient.",
    "ask": [
     "What size separates a small varix from a large one?",
     "A small varix is {fact:varix.small} and a large one is {fact:varix.large}."
@@ -204,7 +204,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    "line": "Portal hypertensive gastropathy is treated by lowering the portal pressure, with an NSBB first and a TIPS for severe or refractory bleeding. GAVE is " +
     "not a lesion of portal pressure and is treated at endoscopy.",
    "notes": "Baveno VIII keeps the earlier statement that the two must be told apart, because their treatments differ. Statement 5.44 puts the NSBB first for " +
-    "gastropathy and calls the TIPS its most effective rescue; endoscopic therapy is kept for focal lesions or salvage, because it leaves the portal " +
+    "gastropathy and calls the TIPS its most effective rescue; endoscopic therapy is kept for focal lesions or salvage, because it does not lower the portal " +
     "pressure where it was. For GAVE that needs repeated transfusion, band ligation is recommended over " +
     "argon plasma coagulation: it eradicates the lesions more often and in fewer sessions, with less rebleeding, fewer admissions and fewer transfusions " +
     "(5.43). Gastropathy occurs only with portal hypertension, mostly as a mosaic pattern in the proximal stomach; GAVE lies in the antrum and also occurs " +
@@ -292,7 +292,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
     "endoscopy or from inside the veins, with a TIPS or transvenous obliteration.",
    "notes": "Baveno VIII advises either endovascular treatment (a TIPS or transvenous obliteration) or endoscopic treatment for ectopic varices; the evidence is " +
     "case series (5.42, level of evidence 4). Reviews define them as dilated portosystemic collaterals outside the gastroesophageal region. Duodenal " +
-    "varices are seen above all with extrahepatic portal vein obstruction. Rectal varices lie above the dentate line and collapse with pressure, unlike " +
+    "varices occur most often with extrahepatic portal vein obstruction. Rectal varices lie above the dentate line and collapse with pressure, unlike " +
     "hemorrhoids, which portal hypertension does not make more common. Stomal varices give a purple ring around the stoma, as after colectomy for " +
     "ulcerative colitis in primary sclerosing cholangitis (Clinicopathological features and treatment of ectopic varices with portal hypertension, " +
     "PMC3170857). The figure shows the rectal veins carrying portal flow to the systemic veins.",

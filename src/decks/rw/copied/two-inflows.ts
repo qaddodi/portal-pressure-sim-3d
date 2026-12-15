@@ -80,7 +80,7 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
     "sinusoids": "lobule:sinusoid"
    },
    "kicker": "Two inflows",
-   "title": "Where do the two bloods meet?",
+   "title": "Where do portal and arterial blood meet?",
    "line": "A portal venule and a hepatic arteriole drain into the same sinusoids, entering in zone 1.",
    "notes": "The Oxygen button shows portal blood only slightly darker than arterial blood; it still supplies half the oxygen. The portal tract contains a portal venule, a hepatic arteriole and a bile ductule. Arteriolar blood enters the sinusoids near the tract, in zone 1, and mixes with portal blood; part of it first supplies the peribiliary capillary plexus. The bile ducts have no portal supply, so they depend on the artery alone.",
    "ask": [
@@ -159,7 +159,7 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    "site": "pre",
    "title": "How long should he be anticoagulated?",
    "line": "The arterial buffer maintains hepatic perfusion but does not treat the thrombus. His myeloproliferative neoplasm is a permanent major risk factor, so the grid calls for long-term, therapeutic-dose anticoagulation.",
-   "notes": "For portal vein thrombosis (PVT) without cirrhosis, Baveno VIII recommends therapeutic anticoagulation started at once (9.6) and given for {fact:anticoagulation.atleast-6-months} (9.8). Whether to go on depends on the risk factors (9.10, Fig. 5). Two questions place the patient: was the thrombosis provoked by a reversible factor in the last 3 months, and is there a permanent factor, and is it major? A myeloproliferative neoplasm and thrombophilia are the examples of major permanent factors the guideline gives (9.5). This man has no reversible factor, so he falls in the red cell of the grid (9.10a, strong). Without a permanent major factor, long-term lower-dose DOACs can be considered (9.10b, weak); stopping can be considered after a reversible factor resolves and with no permanent one (9.10c, weak).",
+   "notes": "For portal vein thrombosis (PVT) without cirrhosis, Baveno VIII recommends therapeutic anticoagulation started at once (9.6) and given for {fact:anticoagulation.atleast-6-months} (9.8). Whether to continue depends on the risk factors (9.10, Fig. 5). Two questions place the patient: was the thrombosis provoked by a reversible factor in the last 3 months, and is there a permanent factor, and is it major? A myeloproliferative neoplasm and thrombophilia are the examples of major permanent factors the guideline gives (9.5). This man has no reversible factor, so he falls in the red cell of the grid (9.10a, strong). Without a permanent major factor, long-term lower-dose DOACs can be considered (9.10b, weak); stopping can be considered after a reversible factor resolves and with no permanent one (9.10c, weak).",
    "ask": [
     "A man with a JAK2-positive myeloproliferative neoplasm has PVT. Is 6 months of anticoagulation enough?",
     "No. A permanent major risk factor calls for long-term anticoagulation at a therapeutic dose (Baveno VIII 9.10a)."
@@ -250,7 +250,7 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    "vignette": "A 52-year-old man had a deceased-donor liver transplant 10 days ago. His AST and ALT have risen sharply overnight.",
    "caseQ": "Which structures have lost their only blood supply?",
    "line": "With [hepatic artery](ha) thrombosis, portal flow barely changes. Liver blood flow falls to {liver} of normal, and the bile ducts lose their only blood supply.",
-   "notes": "In a graft the hepatocytes may survive on portal blood, but often do not; the bile ducts become ischemic first: bile leaks, strictures and abscesses follow, and early thrombosis often needs revascularization or retransplantation. Doppler shows no arterial signal, so the resistive index cannot be read. In a graft that still has flow, a high index early after transplant or a low one (under 0.5) with a slow systolic upstroke (tardus parvus) calls for a look at the artery.",
+   "notes": "In a graft the hepatocytes may survive on portal blood, but often do not; the bile ducts become ischemic first: bile leaks, strictures and abscesses follow, and early thrombosis often needs revascularization or retransplantation. Doppler shows no arterial signal, so the resistive index cannot be read. In a graft that still has flow, a high index early after transplant or a low one (under 0.5) with a slow systolic upstroke (tardus parvus) calls for evaluation of the artery.",
    "ask": [
     "Hepatic artery thrombosis develops after liver transplant. Which structure is most at risk?",
     "The bile ducts, which have no portal supply."

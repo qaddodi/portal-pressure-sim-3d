@@ -161,14 +161,14 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['; the talks follow Baveno VIII,', '; these notes follow Baveno VIII,'],
   ['The profile card compares his pressures before and after the stent.', 'His pressures are compared before and after the stent.'],
   // Same pressure, different kidney
-  ['Why can no pressure on the card stand in for a renal assessment before a TIPS for ascites?', 'Why can none of these pressures stand in for a renal assessment before a TIPS for ascites?'],
+  ['Why can no pressure on the card replace a renal assessment before a TIPS for ascites?', 'Why can none of these pressures replace a renal assessment before a TIPS for ascites?'],
   ['The other button shows the man with schistosomiasis.', 'He is compared with the man with schistosomiasis.'],
   ['The next two slides are the studies that separated the two pressures.', 'The next two sections are the studies that separated the two pressures.'],
   ['; the “Inside the lobule: the site of each disease” talk shows where each lesion lies.', ' (where each lesion lies: see “Inside the lobule: the site of each disease”).'],
   ['which is why the two men on the first slide differ.', 'which is why the two men in the first section differ.'],
   ['Every decision in this talk reads this blood pressure:', 'Every decision here reads this blood pressure:'],
   [
-    'The tile is not the renal perfusion pressure either, which is the renal artery less the renal vein.',
+    'The tile is not the renal perfusion pressure either, which is the renal artery pressure minus the renal vein pressure.',
     'The APP is not the renal perfusion pressure either, which is the renal artery pressure minus the renal vein pressure.',
   ],
   [
@@ -227,7 +227,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['The tile shows the percent fall from the previous measurement.', 'The percent fall is from the previous measurement.'],
   ['Carvedilol management is on the next slide.', 'Carvedilol management follows.'],
   ['What is the first decompensation in this case?', 'What is the first decompensation in this patient?'],
-  ['The MELD on the card has moved too.', 'The MELD has moved too.'],
+  ['The MELD on the card has changed too.', 'The MELD has changed too.'],
   ['The MELD on the card is higher.', 'The MELD is higher.'],
   ['The same chart as at year 0, with the last stage lit.', 'The same algorithm as at year 0, at its last stage.'],
   ['Where does the chart place him at year 10, and what does it advise?', 'Where does the algorithm place him at year 10, and what does it advise?'],
@@ -442,7 +442,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['What lowered the HVPG in this case?', 'What lowered the HVPG in this patient?'],
   // What the scope sees
   ['The app grades a varix by size alone.', 'Here a varix is graded by size alone.'],
-  ['The endoscopic view draws the difference.', ''],
+  ['The endoscopic view shows the difference.', ''],
   [
     'The Small button shows the patient with clinically significant portal hypertension (CSPH); the Large button returns to the decompensated patient the slide opens on.',
     'The small varix is in the patient with clinically significant portal hypertension (CSPH); the large one is in the decompensated patient.',
@@ -564,8 +564,8 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['Read each ladder from the gut at the left to the right atrium at the right.', 'Read each profile from the gut at the left to the right atrium at the right.'],
   ['Which part of the ladder does the HVPG read?', 'Which part of the profile does the HVPG read?'],
   [
-    'The talk adds a portal vein clot, then right heart failure with tricuspid regurgitation, then takes each away.',
-    'A portal vein clot is added, then right heart failure with tricuspid regurgitation, then each is taken away.',
+    'The talk adds a portal vein clot, then right heart failure with tricuspid regurgitation, then removes each.',
+    'A portal vein clot is added, then right heart failure with tricuspid regurgitation, then each is removed.',
   ],
   ['The chart starts at the patient before the clot.', 'The graph starts at the patient before the clot.'],
   ['Put both lesions back and press the buttons.', ''],

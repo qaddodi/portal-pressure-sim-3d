@@ -133,7 +133,7 @@ const DECK_DATA: CopiedDeck = {
    "notes": "Rearranged, SVR = MAP ÷ CO: {map:mean@rest} ÷ {co@rest} in health, and {map:mean} ÷ {co} in this case, clearly lower. The same pattern marks vasodilation in sepsis or pregnancy, and it is the opposite of heart failure, with its low output and vasoconstriction. Both values can still be within their normal ranges (4 to 8 L/min, and a MAP {fact:map.ge-65-mmhg}): what counts is the change from baseline, not a cut-off. The heart is not spared. Cirrhotic cardiomyopathy, a latent mix of reduced contractility, diastolic dysfunction and a prolonged QT interval, shows under strain, as at TIPS insertion or transplantation (Møller and Henriksen, J Hepatol 2010). The model's heart has no such dysfunction: its high output comes from the vasodilation alone.",
    "ask": [
     "A patient with cirrhosis has a MAP of 75 mmHg and a cardiac output of 7 L/min. Is the heart failing?",
-    "No. An output above that of health with a low MAP means a low systemic vascular resistance (SVR): the hyperdynamic circulation."
+    "No. A cardiac output above normal with a low MAP means a low systemic vascular resistance (SVR): the hyperdynamic circulation."
    ]
   },
   {
@@ -225,7 +225,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Does blood volume matter to the portal pressure?",
    "line": "The blood volume is {bv}, and the [portal vein](pv) pressure is {pv}. Volume that expands the circulation expands the portal system too.",
-   "notes": "Cirrhosis dilates the splanchnic and systemic arteries, and the kidneys retain sodium and water to fill them, so the blood volume is larger than in health. The portal pressure depends on intrahepatic resistance and on portal inflow. Volume changes the second.",
+   "notes": "Cirrhosis dilates the splanchnic and systemic arteries, and the kidneys retain sodium and water to fill them, so the blood volume is larger than in health. The portal pressure depends on intrahepatic resistance and on portal inflow. Blood volume changes the inflow.",
    "ask": [
     "Name the two things that set the portal pressure.",
     "The resistance to portal flow and the portal inflow."

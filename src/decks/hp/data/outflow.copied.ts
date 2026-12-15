@@ -153,7 +153,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "postsin",
    "title": "As SOS improves, what happens to the ascites and the HVPG?",
    "line": "As the endothelium heals, the central veins clear; over the following weeks the ascites shrinks to {asc} and the HVPG falls to {hvpg}.",
-   "notes": "This is one recovery course, not a rule that SOS settles by itself. Mild SOS is managed with supportive care (fluid and sodium management, diuretics, analgesia) and close monitoring, because it can progress; early treatment can be considered as it worsens. Defibrotide is the treatment for severe and very severe SOS, which carries high mortality with renal or respiratory failure. For prevention: reduced-intensity conditioning where possible, and ursodeoxycholic acid prophylaxis in many centers.",
+   "notes": "This is one recovery course, not a rule that SOS resolves without treatment. Mild SOS is managed with supportive care (fluid and sodium management, diuretics, analgesia) and close monitoring, because it can progress; early treatment can be considered as it worsens. Defibrotide is the treatment for severe and very severe SOS, which carries high mortality with renal or respiratory failure. For prevention: reduced-intensity conditioning where possible, and ursodeoxycholic acid prophylaxis in many centers.",
    "ask": [
     "Which drug treats severe sinusoidal obstruction syndrome?",
     "Defibrotide, which protects the injured sinusoidal endothelium."
@@ -361,7 +361,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "What does an IVC web do when the right atrium is normal?",
    "vignette": "A 36-year-old man who grew up in Nepal has ascites, lower-extremity edema and dilated veins over his back and flanks. His JVP is normal.",
    "caseQ": "Where is the resistance?",
-   "line": "A membranous web in the IVC above the hepatic veins adds outflow resistance: IVC pressure below it is {ivc}, but the right atrium is not raised ({ra}).",
+   "line": "A membranous web in the IVC above the hepatic veins adds outflow resistance: IVC pressure below it is {ivc}, but the right atrial pressure is not raised ({ra}).",
    "notes": "Membranous obstruction of the IVC is a form of Budd–Chiari syndrome, common in South and East Asia and southern Africa. The liver is congested as in heart failure, but the echocardiogram is normal. Doppler shows high-velocity or turbulent flow at the web and slow or reversed flow below it. The PPG, measured against the IVC below the web, appears normal; portal pressure minus right atrial pressure shows the full gradient. Angioplasty, with or without stenting, is the treatment. On the figure, colored by congestion, the veins below the web are congested, while the upper-body veins are not.",
    "ask": [
     "Congested liver, ascites, normal JVP and a normal echocardiogram. Where does the resistance lie?",

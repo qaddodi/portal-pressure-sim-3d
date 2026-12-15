@@ -138,7 +138,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
     ] },
   },
   'variceal-bleed/blood-paper': {
-    prompt: 'In 921 patients with severe upper gastrointestinal bleeding, transfusing below {fact:hemoglobin.below-7-gdl} was set against below {fact:hemoglobin.below-9-gdl}. What share of the restrictive group was alive at 6 weeks?',
+    prompt: 'In 921 patients with severe upper gastrointestinal bleeding, transfusing below {fact:hemoglobin.below-7-gdl} was compared with below {fact:hemoglobin.below-9-gdl}. What share of the restrictive group was alive at 6 weeks?',
     commit: { kind: 'choose', options: [
       { text: 'About 80%', why: 'Higher: 95% of the restrictive group were alive at 6 weeks, against 91% of the liberal group (Villanueva 2013).' },
       { text: 'About 88%', why: 'Higher: 95% of the restrictive group were alive at 6 weeks, against 91% of the liberal group (Villanueva 2013).' },
@@ -284,7 +284,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
       options: [
         {
           text: 'The HVPG stays down and no ascites forms',
-          why: 'The HVPG still rises. Carvedilol lowers the pressure under the injury, it does not cancel the injury.',
+          why: 'The HVPG still rises. Carvedilol lowers the pressure, but it does not undo the injury.',
         },
         {
           text: 'The HVPG rises, but little ascites forms',
@@ -314,7 +314,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
         },
         {
           text: 'It falls',
-          why: 'Vasodilation lowers the pressure, and the body answers with a faster heart. Carvedilol blunts that answer, it does not reverse it.',
+          why: 'Vasodilation lowers the pressure, and the heart rate rises in response. Carvedilol blunts that response; it does not reverse it.',
         },
       ],
     },
