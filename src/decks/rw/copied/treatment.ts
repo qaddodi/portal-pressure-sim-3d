@@ -644,8 +644,8 @@ const TREATMENT_DATA: CopiedDeck = {
      + "in practice about half of patients do not respond to propranolol, which is why the HVPG fall, not the heart rate, is the measure of response. Real "
      + "responses vary far more than this single patient suggests. Sources: AASLD 2024 statement 12.",
    "ask": [
-    "Her HVPG falls from 16.5 to 15.5 mmHg on propranolol. Has she responded?",
-    "No. That is a 6% fall and still {fact:pressure.gt-12-mmhg}; a response needs {fact:nsbb.response}."
+    "Her HVPG falls from {hvpg@target} to {hvpg@prop} on propranolol. Has she responded?",
+    "Yes. The HVPG falls by more than 10%, so it meets the response rule, {fact:nsbb.response}, though it is still {fact:pressure.gt-12-mmhg}."
    ]
   },
   {
