@@ -77,7 +77,7 @@ function grow(a: Float32Array, w: number, h: number, r: number): Float32Array {
 }
 
 /** Where the figure is, 0 to 1 a cell: what is drawn (anything that differs from the ground), a soft margin round it, and a feather at the picture's edge. Row by row, w x h cells. */
-export function figureAlpha(px: Pixels, ground: Rgb): Float32Array {
+export function figureAlpha(px: Pixels, ground: Rgb, feather = FEATHER): Float32Array {
   const { w, h, data } = px, n = w * h;
   const drawn = new Float32Array(n);
   for (let i = 0; i < n; i++) {
@@ -90,7 +90,7 @@ export function figureAlpha(px: Pixels, ground: Rgb): Float32Array {
   for (let k = 0; k < 2; k++) wash = blur(blur(wash, w, h, fall, true), w, h, fall, false);
   // (only where the printed picture shows (paperAlpha): wherever any of it can be seen, faint at the cut edge too, the words keep out; the outline was once read through the edge's fade, so
   // the words ran over a drawing's last visible millimetres at the frame (owner, 13 Dec evening: "Text bleed into the figure ... No margin"))
-  const shown = paperAlpha(w, h), out = new Float32Array(n);
+  const shown = paperAlpha(w, h, feather), out = new Float32Array(n);
   for (let i = 0; i < n; i++) out[i] = shown[i]! > SHOWN ? softer((wash[i]! - 0.05) / 0.55) : 0;
   // (the outermost cells are paper, always: the page stretches this small alpha smoothly over the picture, and a cell at the edge that kept a trace of alpha printed the stage's ground as a thin
   // tinted line along the figure's edge, the seams of the outside reviews, 13 Dec)
@@ -101,8 +101,8 @@ export function figureAlpha(px: Pixels, ground: Rgb): Float32Array {
 /** The alpha the page lays on a figure's picture: 1 everywhere but the fade at the picture's own edge (FEATHER), and paper in its outermost cells (SEAM). What is drawn keeps its own
  *  edge, sharp, on paper white (whitenGround turns the stage's ground to the paper first): there is no wash round it, so nothing of the stage's ground or of a drawing's pale edge bleeds into
  *  the page (owner, 13 Dec evening). figureAlpha, which does wash round what is drawn, is only the outline the words are laid against. */
-export function paperAlpha(w: number, h: number): Float32Array {
-  const feather = Math.max(2, FEATHER * Math.min(w, h)), out = new Float32Array(w * h);
+export function paperAlpha(w: number, h: number, edge = FEATHER): Float32Array {
+  const feather = Math.max(2, edge * Math.min(w, h)), out = new Float32Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     if (x < SEAM || y < SEAM || x >= w - SEAM || y >= h - SEAM) continue;
     // (each side fades on its own and the two multiply, so a corner rounds off softly rather than meeting in a crease; measured from inside the seam, so the fade reaches 0 at it)
@@ -110,6 +110,61 @@ export function paperAlpha(w: number, h: number): Float32Array {
     out[y * w + x] = softer(ex) * softer(ey);
   }
   return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// The tile is cropped to its subject (the design lead's ruling, 14 Dec 2026 night, Mohammad's 0 to 5% waste target: the notes' layout measured 8 to 9% of every page as white inside the drawings, the
+// stage's air between and round the organs). A figure whose whole drawing lies inside its picture is cut down to the drawing's own box, its names and CROP_MARGIN of that box's shorter side
+// round them,
+// so the subject fills the tile. Nothing is cut by it (the box holds every drawn cell), so the fade at the frame narrows to WHOLE_FEATHER: it only softens the paper's edge. A picture whose drawing
+// touches its frame (the room cuts it, tissue to the frame) is left as it is, with its fade.
+
+/** The margin kept round the subject and its names, as a share of the box's shorter side (the design lead: 3%), and the fade left at the frame of a cropped figure (the same, so the ink clears it). */
+export const CROP_MARGIN = 0.03, WHOLE_FEATHER = 0.03;
+/** A name is padded by this share of its own height on every side before it counts as part of the subject: the notes set every name at 7 pt,
+ *  larger than the screen's, and a name grown past its box must find paper. */
+export const NAME_PAD = 0.5;
+/** A drawing this near the frame (cells of the GRID_W copy) touches it: the picture is cut there, so it keeps its fade and is not cropped. */
+export const CROP_TOUCH = SEAM + 1;
+/** A crop that keeps more than this share of the picture is not worth the re-draw. */
+export const CROP_WORTH = 0.92;
+
+/** The box of the drawn cells of a picture (anything that differs from the ground, as figureAlpha reads it) as fractions of its size, rounded outward to whole cells; null when nothing is drawn. */
+export function inkBox(px: Pixels, ground: Rgb): Rect | null {
+  const { w, h, data } = px;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    if (Math.max(Math.abs(data[i]! - ground[0]), Math.abs(data[i + 1]! - ground[1]), Math.abs(data[i + 2]! - ground[2])) > DRAWN && (data[i + 3] ?? 255) > 8) {
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+  }
+  return x1 < 0 ? null : [x0 / w, y0 / h, (x1 + 1) / w, (y1 + 1) / h];
+}
+
+/** The crop of a picture w by h cells that holds its drawing (`ink`, fractions) and its names (`names`, fractions, each padded by NAME_PAD of its height) with CROP_MARGIN of the box's shorter side
+ *  round them, as fractions of the picture; null when the drawing touches the frame, when a name lies off the picture, or when the crop would keep CROP_WORTH of the picture or more. The box is
+ *  never smaller than the drawing and never beyond the picture. The share of the crop the subject and its names fill is 1 / (1 + 2 x CROP_MARGIN)² at the least, 0.89
+ *  (the test holds it above 0.85). */
+export function inkCrop(ink: Rect | null, names: readonly Rect[], w: number, h: number): Rect | null {
+  if (!ink || !(w > 0) || !(h > 0)) return null;
+  const [ix0, iy0, ix1, iy1] = ink;
+  if (ix0 * w < CROP_TOUCH || iy0 * h < CROP_TOUCH || (1 - ix1) * w < CROP_TOUCH || (1 - iy1) * h < CROP_TOUCH) return null;
+  let x0 = ix0, y0 = iy0, x1 = ix1, y1 = iy1;
+  for (const [nx0, ny0, nx1, ny1] of names) {
+    if (nx1 <= 0 || ny1 <= 0 || nx0 >= 1 || ny0 >= 1) return null;
+    const pad = (ny1 - ny0) * NAME_PAD;
+    x0 = Math.min(x0, nx0 - pad * (h / w)); x1 = Math.max(x1, nx1 + pad * (h / w));
+    y0 = Math.min(y0, ny0 - pad); y1 = Math.max(y1, ny1 + pad);
+  }
+  // (a name's padding may reach past the picture: the box stops at the picture's edge, and the crop is then the picture on that side)
+  x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(1, x1); y1 = Math.min(1, y1);
+  const bw = (x1 - x0) * w, bh = (y1 - y0) * h, m = CROP_MARGIN * Math.min(bw, bh);
+  const c: Rect = [Math.max(0, x0 - m / w), Math.max(0, y0 - m / h), Math.min(1, x1 + m / w), Math.min(1, y1 + m / h)];
+  return (c[2] - c[0]) * (c[3] - c[1]) >= CROP_WORTH ? null : c;
 }
 
 /** The share of the band just inside a picture's edge that must be drawn for the figure to print as a plate: a picture filled to its edges with tissue (the sinusoidal wall, a lobule seen
@@ -291,8 +346,8 @@ export function islandAlpha(px: Pixels, ground: Rgb): Float32Array | null {
   return soft ? edged(soft, px.w, px.h) : null;
 }
 /** `soft` (w x h) times the fade at the picture's own edge, as a new array. */
-export function edged(soft: Float32Array, w: number, h: number): Float32Array {
-  const edge = paperAlpha(w, h), out = new Float32Array(w * h);
+export function edged(soft: Float32Array, w: number, h: number, feather = FEATHER): Float32Array {
+  const edge = paperAlpha(w, h, feather), out = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) out[i] = soft[i]! * edge[i]!;
   return out;
 }
@@ -320,8 +375,8 @@ export function upsample(src: Float32Array, sw: number, sh: number, w: number, h
 /** The alpha that is baked into a figure's pixels at its full size (w x h), so the picture reaches the paper already on white and no mask is laid over it (a mask is rasterised, at the
  *  resolution of its own small image, wherever a page is printed to PDF, and its edge came out as a soft band several pixels wide): an island's own shape, found on a coarse copy (`soft`, sw x sh,
  *  islandSoft), is sharpened to an edge CUT_PX wide at this size, times the fade at the picture's own edge; any other figure wears the fade alone. */
-export function bakedAlpha(soft: { data: Float32Array; w: number; h: number } | null, w: number, h: number): Float32Array {
-  const edge = paperAlpha(w, h);
+export function bakedAlpha(soft: { data: Float32Array; w: number; h: number } | null, w: number, h: number, feather = FEATHER): Float32Array {
+  const edge = paperAlpha(w, h, feather);
   if (!soft) return edge;
   let a = soft.data;
   for (let k = 0; k < 2; k++) a = blur(blur(a, soft.w, soft.h, CUT_SMOOTH, true), soft.w, soft.h, CUT_SMOOTH, false);
@@ -351,7 +406,7 @@ export const BLACK_THICK = 2;
 
 /** What is wrong with a figure as it prints (`shown`: onPaper's pixels, w x h): the stage's ground bleeding round an island, a scene whose frame does not fade to paper, or near-black areas.
  *  An empty list for a figure that prints clean. `plate` figures print whole in their rounded frame and are judged only for near-black. */
-export function groundFaults(shown: Pixels, opts: { island: boolean; plate?: boolean }): string[] {
+export function groundFaults(shown: Pixels, opts: { island: boolean; plate?: boolean; feather?: number }): string[] {
   const { w, h, data } = shown, white: Rgb = [255, 255, 255], out: string[] = [];
   let seen = 0;
   for (let i = 0; i < w * h; i++) if (inkOf(data, i, white) > PAPER_TINT) seen++;
@@ -359,7 +414,7 @@ export function groundFaults(shown: Pixels, opts: { island: boolean; plate?: boo
   if (opts.island && !opts.plate) {
     const near = grow(inkCore(shown, white), w, h, Math.max(2, Math.round(w * 0.006)));
     // (the fade at the picture's own frame is the design where a drawing runs off it, so it is not a bleed: only what lies past the shape inside that band counts)
-    const band = Math.ceil(FEATHER * Math.min(w, h)) + SEAM;
+    const band = Math.ceil((opts.feather ?? FEATHER) * Math.min(w, h)) + SEAM;
     let bad = 0;
     for (let y = band; y < h - band; y++) for (let x = band; x < w - band; x++) if (!near[y * w + x] && inkOf(data, y * w + x, white) > PAPER_TINT) bad++;
     if (bad > ISLAND_BLEED * seen) out.push(`the ground bleeds round the drawing (${((bad / seen) * 100).toFixed(1)}% of its ink lies past its shape)`);

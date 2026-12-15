@@ -5,7 +5,7 @@
 // The rules are general (every plate in every talk, every soft hyphen), so they are held on the pure functions the painter calls.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { softHyphen, stackLayer, stackOrder } from '../src/ui/deck/notes-paint.ts';
+import { hyphenX, softHyphen, stackLayer, stackOrder } from '../src/ui/deck/notes-paint.ts';
 
 const piece = (name: string, position: string, zIndex: string, at: number) => ({ name, ...stackLayer(position, zIndex), at });
 const order = (ps: ReturnType<typeof piece>[]): string[] => stackOrder(ps).map((p) => p.name);
@@ -31,7 +31,17 @@ test('a soft hyphen prints nothing where the line did not break, whatever width 
   assert.equal(softHyphen(before, box(108, 50, 0), nextSameLine), null, 'Chromium: no width, no break');
   assert.equal(softHyphen(before, same, nextSameLine), null, 'Safari: a width, still no break: nothing, not a mark across the word');
   assert.equal(softHyphen(before, same, undefined), null, 'the last letter of its text, no line after it');
-  assert.deepEqual(softHyphen(before, same, nextLine), { x: 108 }, 'the line broke at it: the hyphen sits at the end of the letter before it');
-  assert.deepEqual(softHyphen(box(200, 20, 8), same, nextLine), { x: 108 }, 'a letter before it on another line does not move the hyphen');
-  assert.deepEqual(softHyphen(undefined, same, nextLine), { x: 108 }, 'no letter before it: its own place');
+  assert.deepEqual(softHyphen(before, same, nextLine), { left: 100, follows: true }, 'the line broke at it: the hyphen follows the letter before it');
+  assert.deepEqual(softHyphen(box(200, 20, 8), same, nextLine), { left: 108, follows: false }, 'a letter before it on another line does not move the hyphen');
+  assert.deepEqual(softHyphen(undefined, same, nextLine), { left: 108, follows: false }, 'no letter before it: its own place');
+});
+
+test('a hyphen that ends a line is drawn at the end of the last glyph, not at the right edge of its box, which in Safari takes in the hyphen the browser adds', () => {
+  // ("s" of "pres-sure": its glyph is 7.5 px wide, and Safari's box for it is 7.5 + the hyphen's 4.2)
+  const glyph = 7.5, hyphen = 4.2, s = box(300, 50, glyph + hyphen);
+  assert.ok(Math.abs(hyphenX(s.left, glyph) - (s.left + glyph)) < 0.2 * (96 / 72), 'within 0.2 pt of the glyph\'s end');
+  assert.ok(hyphenX(s.left, glyph) < s.right - hyphen + 0.01, 'never the box\'s right edge, where the hyphen stood off the word');
+  // (the soft hyphen that broke: the same place, from the letter before it)
+  const b = softHyphen(box(300, 50, glyph + hyphen), box(311.7, 50, 4.2), box(40, 66, 8))!;
+  assert.equal(hyphenX(b.left, glyph), 307.5);
 });

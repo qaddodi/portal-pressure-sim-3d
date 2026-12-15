@@ -20,7 +20,7 @@ import { useShell } from '../shell/store.ts';
 import { useSheetSwipe } from '../shell/use-sheet-swipe.ts';
 import { placeAt, placePopover, stageTop, type PlaceOpts } from '../shell/place.ts';
 import { pushPage, type Push } from './page-push.ts';
-import { sheetRoot } from '../shell/SheetClip.tsx';
+import { useSheetRoot } from '../shell/SheetClip.tsx';
 import { I } from '../shell/icons.tsx';
 import { D_SMALL, LEAVE_SLACK_MS } from '../motion.ts';
 import { useSurfaceMode, type SurfaceMode } from './mode.ts';
@@ -192,7 +192,7 @@ function MenuFrame(p: MenuProps & { ctl: MenuCtl }) {
     if (page && open && el && !geo) setGeo({ h: el.offsetHeight, top: el.scrollTop, ch: el.clientHeight });
     else if (!pg.shown && geo) setGeo(null);
   }, [page, open, pg.shown, geo, ref]);
-  const root = mount === 'sheets' ? sheetRoot() : null;
+  const found = useSheetRoot(), root = mount === 'sheets' ? found : null;
   if (!shown || (mount === 'sheets' && !root)) return null;
   const h = headOf(mode, { field: field != null, always: headAlways });
   const rows = (<>
