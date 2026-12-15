@@ -15,7 +15,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
  ],
  "checks": [
   [
-   "In cirrhosis with CSPH, an occlusive portal vein clot appears and the HVPG falls from 11 to 8 mmHg. Has the portal hypertension improved?",
+   "In cirrhosis with CSPH, an occlusive portal vein clot appears and the HVPG falls from {hvpg@base} to {hvpg@clot}. Has the portal hypertension improved?",
    "No. The WHVP reflects the sinusoidal pressure, which falls because less portal blood reaches the sinusoids; the clot lies upstream of them, and the PPG rises."
   ],
   [

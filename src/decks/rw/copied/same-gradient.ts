@@ -20,7 +20,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
    "Upstream of the wedge, in the portal tracts or the portal vein branches. The WHVP does not reflect it, so the HVPG leaves it out."
   ],
   [
-   "The portal flow rises from 1.2 to 1.6 L/min and the HVPG stays at 12 mmHg. What changed in the liver?",
+   "The portal flow rises from {pvFlow@ref} to {pvFlow@flow} and the HVPG stays at {hvpg@flow}. What changed in the liver?",
    "The sinusoidal resistance fell by about a quarter. The same gradient at a higher flow means less resistance."
   ],
   [
