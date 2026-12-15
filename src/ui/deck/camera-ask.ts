@@ -8,6 +8,7 @@ import type { View } from './presenter-machine.ts';
 import { tipCloseShot, closeUpOf } from './cath-shot.ts';
 import type { CathState } from '../../decks/schema.ts';
 import type { Shot, ShotName } from '../../scene/camera/shots.ts';
+import { lobuleShot } from '../../scene/lobule/shots.ts';
 
 export interface CameraAsk {
   view: 'body' | 'lobule' | 'sinusoid' | 'circuit';
@@ -50,7 +51,10 @@ export function cameraAsk(v: View, at: CathState | null): CameraAsk {
   const close = body ? closeUpOf(at) : null;
   // (print notes: a station that does not step is framed wider, so the hexagon's corners stand in the tile)
   const station = notesCamera.stationWiden > 1 && view === 'lobule' && isWidenedStation(v.scene?.lobuleCam);
-  const wide = station && v.shot && typeof v.shot === 'object' ? widened(v.shot, notesCamera.stationWiden) : null;
+  // (the sinusoid station reaches only from the portal tract to the central vein, so widening it about its own aim still slices the far corners:
+  //  it takes the whole lobule's frame, which holds the same path)
+  const own = v.shot && typeof v.shot === 'object' ? widened(v.shot, notesCamera.stationWiden) : null;
+  const wide = !station ? null : v.scene?.lobuleCam === 'lobule:sinusoid' ? lobuleShot('lobule') : own;
   const shot = wide ?? (close ? tipCloseShot(close) : null) ?? v.shot;
   return { view, shot, chase: body && at !== null && !(notesCamera.wholeRoute && at === 'route'), own: wide ? true : shot === v.shot };
 }

@@ -13,7 +13,7 @@ import { copiedDecks } from './helpers-deck-chain.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
 import { bakedById } from '../src/ui/charts/baked/store.ts';
 import { plainText, tokensOf, VALUE_PENDING, type Fp } from '../src/ui/text/tokens.ts';
-import { BEFORE, AFTER } from './helpers-typed-quantity.ts';
+import { isThreshold } from './helpers-typed-quantity.ts';
 
 ensureChartsBaked();
 
@@ -48,8 +48,7 @@ test('a note holds no hand-typed model number: a quantity is a token, a threshol
     // (the braces are filled in at print time; what is typed outside them is what this test judges)
     const t = (s.notes ?? '').replace(/\{[^}]*\}/g, '§');
     for (const m of t.matchAll(QUANTITY)) {
-      const before = t.slice(Math.max(0, m.index! - 28), m.index!), after = t.slice(m.index! + m[0].length, m.index! + m[0].length + 24);
-      if (BEFORE.test(before) || AFTER.test(after)) continue;
+      if (isThreshold(t, m.index!, m[0].length)) continue;
       found.add(`${d.id}/${s.id} | ${m[0].trim()}`);
     }
   }

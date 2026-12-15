@@ -16,7 +16,6 @@
  "lobule/voronoi | 1,035": "trial",
  "lobule/wedge | 10 mmHg": "guideline",
  "masld/surgery | 12 mmHg": "guideline",
- "ncph/relation | 10 kPa": "curve",
  "ncph/relation | 5 mmHg": "curve",
  "outflow/relation | 2 kPa": "curve",
  "outflow/relation | 20 kPa": "curve",
@@ -28,7 +27,6 @@
  "stiffness/ssm-2 | 10 mmHg": "guideline",
  "stiffness/ssm-2 | 17 kPa": "guideline",
  "ten-years/bleed | 20 mmHg": "guideline",
- "ten-years/relation | 2 mm": "curve",
  "tipping/surgery | 16 mmHg": "curve",
  "tips-complete/summary | 8 mm": "setting",
  "tips-doppler/jet | 140 cm/s": "trial",
@@ -36,6 +34,8 @@
  "variceal-bleed/oct | 0.5 mmHg": "derived",
  "variceal-bleed/oct | 1 L": "setting",
  "variceal-bleed/oct | 1.5 mmHg": "derived",
- "varices/relation | 2.5 mm": "normal",
- "varices/relation | 5 mm": "normal"
+ "day/summary | 19.0 mmHg": "trial",
+ "day/summary | 12.9 mmHg": "trial",
+ "history/groszmann | 15.7 mmHg": "trial",
+ "gastric-varices/relation | 9.3 mm": "curve"
 }

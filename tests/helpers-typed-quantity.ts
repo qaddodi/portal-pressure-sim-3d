@@ -5,9 +5,27 @@
 export const BEFORE = /(?:under|below|above|over|from|beyond|exceed(?:s|ed)?|reach(?:es|ed)?|crosses?|passes|at or above|at least|more than|less than|up to|than|[<>≥≤]|\d(?:[\d.,]*) (?:to|and|or)|between [\d.,]+|(?:line|threshold|cut-?offs?|reference|rule|limit|criterion|criteria) (?:at|of)|exactly|within)\s+(?:about |around |roughly |near )?$|[<>≥≤]$/i;
 /** What follows one: "or more", the start of a range, a rule word, a device size ("an 8 mm stent"). */
 export const AFTER = /^\s?(?:or more|or less|or higher|or lower|or above|or below|to [−-]?\d|rule|line|reference|threshold|cut-?offs?|mark|stents?|conduit|waist|variceal reference|–|per )/i;
-/** A threshold by the words around the quantity at `at` (its length `len`) in `t`. */
+/** A reading that moves: "the HVPG falls from 16.5 to 15.5 mmHg", "rose from 16.7 to 19.0", "has fallen from 15 to 9 kPa". Both ends are readings, never a threshold,
+ *  though "from" and "16.5 to" read like one (number audit, 15 Dec 2026: "falls from 11.1 to 8.5 mmHg" and "falls from 16.5 to 15.5 mmHg" in a check and a case question
+ *  went past the rule while the model read other numbers). A threshold's own "from" ("CSPH from about 10 mmHg") has no verb of change before it. */
+export const CHANGE = /\b(?:fall(?:s|ing|en)?|fell|rise[sn]?|rising|rose|drop(?:s|ped|ping)?|climb(?:s|ed|ing)?|go(?:es)?|went|gone|move[sd]?|lower(?:s|ed)?|raise[sd]?|cut|cuts|declin(?:es?|ed)|increas(?:es?|ed)|decreas(?:es?|ed)|improv(?:es?|ed)|worsen(?:s|ed)?|come[s]? down|came down|shrinks?|shrank|grows?|grew|(?<=\b(?:HVPG|PPG|LSM|SSM)\s+)only)\s+(?:only\s+|just\s+|back\s+)?from\s+(?:about\s+|around\s+|roughly\s+)?([−-]?\d[\d.,]*)(?:\s?[a-zA-Zµ/%]+)?\s+to\s+(?:about\s+|around\s+)?([−-]?\d[\d.,]*)/gi;
+/** The places in `t` where a number is one end of a change (CHANGE): its start index. */
+export function changeEnds(t: string): Set<number> {
+  const out = new Set<number>();
+  for (const m of t.matchAll(CHANGE)) {
+    const a = m.index! + m[0].lastIndexOf(m[1]!, m[0].length - m[2]!.length - 1), b = m.index! + m[0].length - m[2]!.length;
+    out.add(a); out.add(b);
+  }
+  return out;
+}
+/** The unit of the change's end that follows `from` in `t` ("11.1| to 8.5 mmHg" gives mmHg). */
+function unitAfter(t: string, from: number): string | undefined {
+  const m = /^\s+to\s+(?:about\s+|around\s+)?[−-]?\d[\d.,]*\s?(mmHg|kPa|g\/dL|L\/min|cm\/s|cm|mm|beats\/min|\/min|L(?![\w/])|K(?![\w/]))/.exec(t.slice(from, from + 40));
+  return m?.[1];
+}
+/** A threshold by the words around the quantity at `at` (its length `len`) in `t`; one end of a change (changeEnds) never is. */
 export const isThreshold = (t: string, at: number, len: number): boolean =>
-  BEFORE.test(t.slice(Math.max(0, at - 28), at)) || AFTER.test(t.slice(at + len, at + len + 24));
+  !changeEnds(t).has(at + (/^\s/.test(t.slice(at, at + len)) ? 1 : 0)) && (BEFORE.test(t.slice(Math.max(0, at - 28), at)) || AFTER.test(t.slice(at + len, at + len + 24)));
 
 /** A quantity a model reading prints: a number with a reading's unit, or a platelet count ("90K", "138,000"). */
 export const READING_QUANTITY = /(?<![\w.,{§])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s?(mmHg|kPa|g\/dL|L\/min|cm\/s|cm|mm|beats\/min|\/min|L(?![\w/])|K(?![\w/])|\/µL)?(?![\w/])/g;
@@ -35,10 +53,16 @@ export function readingNamed(before: string, unit: string): string | null {
 /** Every quantity in `text` (its braces taken out first) that names a model reading and is not a threshold: the number as typed and the reading it names. */
 export function typedReadings(text: string): { typed: string; key: string }[] {
   const t = text.replace(/\{[^}]*\}/g, '§');
-  const out: { typed: string; key: string }[] = [];
+  const out: { typed: string; key: string }[] = [], ends = changeEnds(t);
   for (const m of t.matchAll(READING_QUANTITY)) {
-    // (a bare number is a quantity only as a count in thousands, "138,000")
-    if (!m[2] && !m[1]!.includes(',')) continue;
+    // (a bare number is a quantity only as a count in thousands, "138,000", or as the start of a change, which takes the unit its end has: "from 11.1 to 8.5 mmHg")
+    const unit = m[2] ?? (ends.has(m.index!) ? unitAfter(t, m.index! + m[0].length) : undefined);
+    if (!unit && !m[1]!.includes(',')) continue;
+    if (!m[2] && unit) {
+      const key = readingNamed(t.slice(Math.max(0, m.index! - 70), m.index!), unit);
+      if (key) out.push({ typed: `${m[1]} ${unit}`, key });
+      continue;
+    }
     if (isThreshold(t, m.index!, m[0].length)) continue;
     const key = readingNamed(t.slice(Math.max(0, m.index! - 70), m.index!), m[2] ?? ',');
     if (key) out.push({ typed: m[0].trim(), key });

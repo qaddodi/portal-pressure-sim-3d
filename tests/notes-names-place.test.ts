@@ -4,7 +4,7 @@
 // 11 a column is only for parts in its own band, and a leader that runs far is seen all the way (at least LEAD_MIN_MM on paper, over a paper halo).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { columnAll, columnNames, FLOOR_PT, layNames, nameless, PRINT_STAY, splitCaptions } from '../src/ui/deck/figures/names-dom.ts';
+import { columnAll, columnNames, FAR_LINES, FLOOR_PT, layNames, nameless, PRINT_STAY, splitCaptions } from '../src/ui/deck/figures/names-dom.ts';
 import { inkAttr, parseInkAttr } from '../src/ui/deck/figures/wrap.ts';
 
 class E {
@@ -390,7 +390,8 @@ test('the notes print every name on the one type scale where the app set it: no 
       const [x, y, w, h, size] = boxes[i]!, [bx, by, bw, bh] = at.get(said(g))!.split(' ').map(Number) as [number, number, number, number];
       assert.ok(Math.abs((size * unit * 72) / 25.4 - 7) < 0.05, `figure ${f}: "${said(g)}" prints at 7 pt`);
       const off = Math.hypot(Math.max(0, x - bx - bw, bx - x - w), Math.max(0, y - by - bh, by - y - h));
-      assert.ok(off <= 2 * 1.25 * size + 0.5, `figure ${f}: "${said(g)}" stands within two lines of where the app set it (${off.toFixed(1)})`);
+      // (two lines for a name that met another; up to FAR_LINES for one the page mentions, which is never left off and never prints over another: owner, 15 Dec 2026, "every element")
+      assert.ok(off <= FAR_LINES * 1.25 * size + 0.5, `figure ${f}: "${said(g)}" stands within ${FAR_LINES} lines of where the app set it (${off.toFixed(1)})`);
       for (let j = i + 1; j < live.length; j++) {
         const o = boxes[j]!;
         assert.ok(!(x < o[0] + o[2] && o[0] < x + w && y < o[1] + o[3] && o[1] < y + h), `figure ${f}: "${said(g)}" and "${said(live[j]!)}" do not meet`);
@@ -406,4 +407,21 @@ test('the notes print every name on the one type scale where the app set it: no 
   }
   assert.ok(judged > 150, `${judged} names judged`);
   assert.ok(left > 0, `${left} names left off where they met`);
+});
+
+// A name wider than its picture is broken in two lines, never clipped (owner, 15 Dec 2026: "text clipping"; the same rule for every name of every figure).
+test('a name wider than the room is broken in two lines at the run that leaves both shortest; one that fits, or that no break fits, is left', async () => {
+  const { breakWide } = await import('../src/ui/deck/figures/grow.ts');
+  // (TIPS Fig. 13: "LPV 19 mmHg" "+10 mmHg vs healthy" "flow reversed" in a figure 818 wide, the whole name 918 wide)
+  const box = { x: 15.9, y: 436.3, w: 918.5, h: 48.9, f: 1 };
+  const texts = [{ x: 15.9, y: 460, size: 39.2 }, { x: 330, y: 460, size: 39.2 }, { x: 700, y: 460, size: 39.2 }];
+  const br = breakWide(box, texts, 800);
+  assert.ok(br && br.at === 1 && br.box.w <= 800 && br.box.h > box.h, JSON.stringify(br));
+  assert.equal(br!.x1, 330, 'the break that leaves the longer line shortest (604 against 669)');
+  assert.equal(breakWide(box, texts, 650)?.at, 1);
+  assert.equal(breakWide(box, texts, 600), null, 'no break leaves both lines within 600');
+  assert.equal(breakWide(box, texts, 1000), null, 'a name that fits is left');
+  assert.equal(breakWide(box, texts, 300), null, 'no break fits: left for the clamp');
+  assert.equal(breakWide(box, [texts[0]!], 800), null, 'one run has nowhere to break');
+  assert.equal(breakWide(box, [texts[0]!, { x: 330, y: 520, size: 39.2 }], 800), null, 'a name already on two lines is left');
 });

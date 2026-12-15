@@ -118,6 +118,7 @@ const SYMBOLS = [
   'U+2248, U+2260, U+2264, U+2265, U+221A, U+221D, U+221E, U+2318',
   'U+2325, U+25B2, U+25BC, U+25CB, U+2713, U+2714, U+2715, U+27F2',
 ].join(', ');
+const MATH_RANGE = 'U+0-10FFFF';
 const FONTS: [string, string, string][] = [
   ['Inter', 'inter-greek-ext.woff2', GREEK_EXT],
   ['Inter', 'inter-greek.woff2', GREEK],
@@ -127,13 +128,15 @@ const FONTS: [string, string, string][] = [
   [DISPLAY_FAMILY, 'fraunces-latin.woff2', LATIN],
   ['Inter', 'inter-symbols.woff2', SYMBOLS],
   [DISPLAY_FAMILY, 'inter-symbols.woff2', SYMBOLS],
+  // (an equation's letters: the one maths exception, carried so an equation prints the same on every device; fetched only where one is drawn)
+  ['STIX Two Math', 'stix-two-math.woff2', MATH_RANGE],
 ];
 /** The app's own two typefaces, from its own fonts folder, so the page sets in Inter and the display face on any computer (no font is fetched from anywhere else). */
 const fontFaces = (fonts: string): string => (fonts && /^https?:\/\/[^"'()\s]+$/.test(fonts)
   ? FONTS.map(([f, file, range]) => {
     // (the display face is drawn at its size-adjust here as in the app: type-faces.ts)
     const adjust = f === DISPLAY_FAMILY ? `size-adjust: ${Math.round(DISPLAY_SIZE_ADJUST * 100)}%; ` : '';
-    return `@font-face { font-family: '${f}'; font-style: normal; font-weight: 400 700; font-display: block; ${adjust}`
+    return `@font-face { font-family: '${f}'; font-style: normal; font-weight: ${f === 'STIX Two Math' ? '400' : '400 700'}; font-display: block; ${adjust}`
     + `src: url(${fonts}${file}) format('woff2'); unicode-range: ${range}; }`;
   }).join('\n')
   : '');
@@ -364,7 +367,10 @@ ${paper('.full.paged')}
    no more than two lines in a row end in one: rec 12; ragged right, never justified) */
 .full.paged :is(.say, .ask) { hyphenate-limit-chars: 7 3 4; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 4; -webkit-hyphenate-limit-lines: 2; }
 /* (a key line or a title, set large, is never hyphenated, and its lines are balanced: rec 12) */
-.full.paged :is(.line-say, h1, h2, .ask .q) { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
+.full.paged :is(.line-say, h1, h2, .ask .q, .check .q) { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
+/* (every other block of words: no lone short word on a paragraph's last line, wherever the block stands: the aims, a list's items, a review question's answer, a caption) */
+.full.paged :is(p, li, dd, td, th, .fig-key .fk-name) { text-wrap: pretty; }
+.full.paged :is(.line-say, h1, h2, .ask .q, .check .q) { text-wrap: balance; }
 .full.paged .say p + p, .full.paged .say + .say:not(.cont) p:first-child { margin-top: 0; text-indent: 1.2em; } .full.paged .slide .say + .say { margin-top: 0; }
 /* the magazine pass (13 Dec review, /mnt/project-files/notes-magazine-13dec/recs.md; the samples he approved, 14 Dec): one accent ink, used on purpose (the part of the talk in the running head,
    the kicker, the section number, a figure's number, the Q, the numbers of the outline and the aims), the readings are stat rows, the article ends on a small mark */

@@ -28,9 +28,9 @@ test('widened, the central-vein frame holds the hexagon corners; the app and a g
     // (the hexagon's side corners stand at 1 R: the frame's half width, in lobule radii, is at least that)
     const unit = lobuleShot('lobule').half[0] / (1.12 / 0.96);   // (the whole-lobule shot is 1.12 R, over its 0.96 share, in these units)
     assert.ok(wide[0] / unit >= 1.0, `half width ${(wide[0] / unit).toFixed(2)} R holds the corners`);
-    // (the sinusoid station is widened the same; the portal tract's close-up keeps its zoom)
-    const sin = halfOf(cameraAsk(viewOf('lobule:sinusoid'), null)), sinPlain = lobuleShot('lobule:sinusoid').half;
-    assert.ok(Math.abs(sin[0] / sinPlain[0] - STATION_WIDEN) < 1e-9);
+    // (the portal tract's close-up keeps its zoom)
+    // (the sinusoid station only reaches the central vein, so it takes the whole lobule's frame: the far corners stand in the tile too)
+    assert.deepEqual(cameraAsk(viewOf('lobule:sinusoid'), null).shot, lobuleShot('lobule'));
     assert.deepEqual(halfOf(cameraAsk(viewOf('lobule:triad'), null)), lobuleShot('lobule:triad').half);
   } finally { notesCamera.stationWiden = 1; }
 });
