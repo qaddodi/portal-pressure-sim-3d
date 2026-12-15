@@ -9,7 +9,7 @@ import { figureSvg } from '../src/ui/deck/figures/svg.ts';
 import {
   AIR_MM, BAND_MM, BODY_LINE_PT, FIG_STEPS, DC_LINES, HERO_ASPECT, KEY_MM, MAX_MEASURE_MM, MIN_MEASURE_MM,
   NAME_SIDE_RATIO, NUM_W_MM, SNAP_MM, colOf, dcRoom, figWMax, figShare, fill, nameSide, plateEls, plateOf, roomOf, storyOf,
-  TRIM_ROWS, TRIM_SIDE, trimEmpty,
+  TRIM_ROWS, TRIM_SIDE, trimEmpty, CHART_SHARE, chartWidest,
 } from '../src/ui/deck/notes-wrap.ts';
 import { FREE_SHARE, OVERLEAF, PARTED, TRIES, gridShift, paginate, paginateIn, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
 import { GROW_MAX } from '../src/ui/deck/figures/grow.ts';
@@ -1363,4 +1363,24 @@ test('a wide-frame figure in the middle of a part is laid across the sheet, its 
     assert.equal(plates.length, 1, `${name}: the panorama is a plate across the sheet`);
     assert.equal(sentenceCount(full), 6 + 5 + 4, `${name}: no sentence lost`);
   }
+});
+
+test('a chart beside a plate\'s figure is as wide as the room allows, between four fifths of a column and a column, never the narrowest at once', () => {
+  const doc = new Doc();
+  const widthOf = (q: El): number => Number(/\* ([\d.]+)\)/.exec(q.vars.width ?? '')?.[1] ?? 1);
+  // (the room: the chart overflows past `fits` of a column wide)
+  const lay = (fits: number): { share: number; over: boolean } => {
+    const q = el(doc, 'figure', 'pic');
+    const over = (): boolean => widthOf(q) > fits + 1e-9;
+    chartWidest(asEl(q), over);
+    return { share: widthOf(q), over: over() };
+  };
+  const roomy = lay(0.97);
+  assert.ok(roomy.share > 0.95 && roomy.share <= 0.97 + 1e-9 && !roomy.over, `97% of a column fits, the chart is at ${roomy.share}`);
+  const half = lay(0.9);
+  assert.ok(half.share > 0.88 && half.share <= 0.9 + 1e-9 && !half.over, `90% fits, the chart is at ${half.share}`);
+  assert.equal(lay(0.8).share, CHART_SHARE, 'where only the narrowest fits, it stays there');
+  const none = lay(0.5);
+  assert.equal(none.share, CHART_SHARE);
+  assert.ok(none.over, 'where not even the narrowest fits the caller still sees an overflow and drops it');
 });

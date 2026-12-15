@@ -482,6 +482,28 @@ export function plateEls(s: Story, g: Plate, side: 'l' | 'r' = 'l', bleed = 0): 
   return { plate, head, body, text };
 }
 
+/** How finely a chart beside a plate's figure is sized between its narrowest and a column: a share of a column. */
+const CHART_STEP = 0.01;
+/**
+ * A chart laid beside a plate's figure that overflows the figure's height is set as wide as the room allows, between its narrowest (CHART_SHARE of a column, handout.ts) and a column: found by
+ * halving, never the narrowest at once (Sites 1, 15 Dec: the pressure chart stood at four fifths of the column, indented from the words above it, with 9 mm of paper over it, when most of the
+ * column fitted). Leaves the chart at its narrowest when even that overflows (the caller drops it).
+ */
+export function chartWidest(q: HTMLElement, over: () => boolean): void {
+  const at = (share: number): void => q.style.setProperty('width', `calc(var(--col) * ${share})`);
+  at(CHART_SHARE);
+  if (over()) return;
+  let lo = CHART_SHARE, hi = 1;
+  at(hi);
+  if (!over()) return;
+  while (hi - lo > CHART_STEP) {
+    const mid = (lo + hi) / 2;
+    at(mid);
+    if (over()) hi = mid; else lo = mid;
+  }
+  at(lo);
+}
+
 /** Splits a paragraph between sentences, as a journal column breaks it. */
 export const sentencesOf = (text: string): string[] => text.split(/(?<=[.?!])\s+(?=[A-Z(“"])/);
 
@@ -503,7 +525,7 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
       if (has(es[k]!, 'src') && !kids(text).some((x) => !has(x, 'plate-sp'))) { full = true; break; }
       const q = copy(es[k]!);
       text.append(q);
-      if (over() && has(q, 'pic')) q.style.setProperty('width', `calc(var(--col) * ${CHART_SHARE})`);
+      if (over() && has(q, 'pic')) chartWidest(q, over);
       if (over()) { drop(q); full = true; break; }
     }
     return k;

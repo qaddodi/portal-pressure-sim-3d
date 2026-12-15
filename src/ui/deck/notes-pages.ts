@@ -26,7 +26,7 @@ import { GROW_MAX } from './figures/grow.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, MAX_MEASURE_MM, plateHolds, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
   bleedOf, captionMm, figWMax, figShare, fill, freeEdge, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf,
-  isWideFig, storyOf, STRIP_W, type Plate, type Story,
+  isWideFig, storyOf, STRIP_W, chartWidest, type Plate, type Story,
 } from './notes-wrap.ts';
 
 export type Paper = 'letter' | 'a4';
@@ -1362,6 +1362,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       const q = chart.cloneNode(true) as HTMLElement, tail = kept[0]!.tail?.cloneNode(true) as HTMLElement | undefined;
       text.append(q);
       if (tail) text.append(tail);
+      if (over()) chartWidest(q, over);
       if (over()) { drop(q); if (tail) drop(tail); break; }
       kept = kept.slice(1);
     }

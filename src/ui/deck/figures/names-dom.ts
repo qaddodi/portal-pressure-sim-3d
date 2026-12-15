@@ -2,7 +2,7 @@
 // before the notes are laid out (the column widens the figure, and the words wrap its new outline); then, once each figure's printed width is known, every name set on the one type scale, slid off
 // the vessel strokes and kept out of the faded edge, its leader redrawn to where it now stands. The numbers are all grow.ts (pure, tested in node); this file only reads and writes the SVG.
 import { GROW_MAX, NAME_AIR, NAME_PT, PLATE_AIR,
-  PRINT_GUESSES_MM, aboutTransform, inkCost, PRINT_NAME_PT, PRINT_CAPTION_PT, LINE_PITCH, VALUE_WEIGHT, UNIT_WEIGHT, emOf, typeSet,
+  PRINT_GUESSES_MM, aboutTransform, inkCost, PRINT_NAME_PT, PRINT_CAPTION_PT, MARK_MM, MARK_PT, LINE_PITCH, VALUE_WEIGHT, UNIT_WEIGHT, emOf, typeSet,
   inkSums, nameAir, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
   type Ink, type Laid, type Link, type NameBox, type NameIn, type NameText, type Pt, type Stack } from './grow.ts';
 import { FEATHER, GRID_W, SEAM, parseInkAttr, parseWrapAttr, wrapAttr } from './wrap.ts';
@@ -60,6 +60,8 @@ function shift(g: Element, dx: number, dy: number): void {
   for (const t of kids(g)) {
     if (t.getAttribute('x') != null) t.setAttribute('x', r1(num(t, 'x') + dx));
     if (t.getAttribute('y') != null) t.setAttribute('y', r1(num(t, 'y') + dy));
+    if (t.getAttribute('cx') != null) t.setAttribute('cx', r1(num(t, 'cx') + dx));
+    if (t.getAttribute('cy') != null) t.setAttribute('cy', r1(num(t, 'cy') + dy));
   }
 }
 
@@ -489,6 +491,32 @@ function stayOnPaper(svg: Element, figMm: number, pageWords: string): void {
 const r2 = (v: number): string => String(Math.round(v * 100) / 100);
 const keyOf = (t: Element): string => `${t.getAttribute('x')}|${t.getAttribute('y')}`;
 /**
+ * A numbered step of the figure (svg.ts isStepName: `data-marker`) printed as the marker the words use (handout.ts `.mk`): a dark disc of MARK_MM with its numeral in paper white, MARK_PT, centred
+ * where the number stood. The name's box is the disc, so leaders, clearing and the page's room all see its real shape.
+ */
+function stepDisc(g: Element, unit: number): void {
+  const b = parseName(g.getAttribute('data-name'));
+  if (!b) return;
+  const ink = nameInk(g), said = nameWords(g), r = (MARK_MM / 2) / unit, size = (MARK_PT * PT_MM) / unit, cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+  const doc = g.ownerDocument, ns = 'http://www.w3.org/2000/svg';
+  const disc = doc.createElementNS(ns, 'circle'), text = doc.createElementNS(ns, 'text');
+  const ring = { stroke: STEP_RING, 'stroke-width': r2(STEP_RING_MM / unit) };
+  for (const [k, v] of Object.entries({ cx: r2(cx), cy: r2(cy), r: r2(r), fill: ink, ...ring, 'data-step-disc': '' })) disc.setAttribute(k, v);
+  const lead = emOf(said) * size;
+  const face = { 'dominant-baseline': 'central', 'font-weight': '600', 'font-size': r2(size), 'font-family': FIGURE_FACE, fill: STEP_PAPER };
+  for (const [k, v] of Object.entries({ x: r2(cx - lead / 2), y: r2(cy), ...face })) text.setAttribute(k, v);
+  text.textContent = said;
+  g.replaceChildren(disc, text);
+  g.setAttribute('data-name', boxAttr({ x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, f: size }));
+  g.setAttribute('data-lines', '');
+  g.setAttribute('data-typed', '');
+}
+/** The paper's white, the ring that parts a disc from the picture under it, and the face the figure's names are set in. */
+// lint-ok raw-colour: the notes' paper is white; a figure is a picture on it, outside the app's palette
+const STEP_RING_MM = 0.25, STEP_PAPER = '#fff', STEP_RING = 'rgba(255, 255, 255, 0.9)';
+const FIGURE_FACE = 'Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+
+/**
  * Every name of a printed figure on the one type scale (grow.ts typeSet): its words, value and unit at PRINT_NAME_PT whatever the figure's printed width, the value's numeral medium and its
  * unit lighter; an organ's caption at PRINT_CAPTION_PT in tracked capitals. Each name keeps the side its leader meets. A turned reading (a catheter's brace) keeps its middle and its turn.
  * The name's box is its new one. Done once.
@@ -497,6 +525,7 @@ export function printType(svg: Element, unit: number): void {
   for (const g of nameEls(svg)) {
     if (g.getAttribute('data-typed') != null) continue;
     g.setAttribute('data-typed', '');
+    if (g.getAttribute('data-marker') != null) { stepDisc(g, unit); continue; }
     const cap = organCaption(g), size = ((cap ? PRINT_CAPTION_PT : PRINT_NAME_PT) * PT_MM) / unit;
     const b = parseName(g.getAttribute('data-name')), texts = kids(g).filter((t) => tag(t) === 'text');
     if (!b || !texts.length) continue;

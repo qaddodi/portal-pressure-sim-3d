@@ -321,6 +321,20 @@ export function lostDots(items: readonly Item[]): Item[] {
   return items.filter((i) => !dot(i) || held(i));
 }
 
+/** The larger a step marker's numeral stands over the smallest letters of a figure (the app sets it 1.75 times a name's size, ui/scene/labels/labels.css `.cl[data-fig="step"]`). */
+const STEP_OVER = 1.5;
+/**
+ * Whether a name is a numbered step of the figure ("1" to "5" along the route): its one numeral alone, in bold, a good deal larger than the figure's names. The notes print such a name as the
+ * disc its words are marked with (names-dom.ts stepDisc): the figure's numbers then look like the numbers in the text beside it (Mohammad, 15 Dec: "the circles you know").
+ */
+export function isStepName(name: readonly Item[], smallest: number): boolean {
+  const texts = name.filter((i): i is TextItem => isText(i) && !!i.text.trim());
+  if (!texts.length || texts.some((t) => t.rot)) return false;
+  const said = new Set(texts.map((t) => t.text.trim()));
+  if (said.size !== 1 || !/^\d{1,2}$/.test([...said][0]!)) return false;
+  return texts.every((t) => { const f = fontParts(t.font); return !!f && Number(f.weight) >= 600 && f.size >= STEP_OVER * smallest; });
+}
+
 /** A name's anchor, the point its label names (capture-dom.ts `lab`), as `data-anchor` in the figure's units: every leader the notes draw for it ends there (names-dom.ts). None where no
  *  text of it carries one (an organ's caption, a card's words). */
 export function anchorAttr(name: readonly Item[], at: { x: number; y: number }): string {
@@ -336,6 +350,8 @@ export function figureSvg(f: FigureIn): string {
   const shaped = groups.map((g) => reversedInWords(noZeroChange(noDash(stationsWhole(wordRuns(g.of.map((k) => items[k]!)), pressure)))));
   // (a figure that prints a gradient beside its two stations prints them so they subtract: the low station takes the rounding difference, tokens.ts PAPER_GRADIENT)
   lowStationsSubtract(shaped);
+  const smallest = Math.min(...items.filter(isText).map((t) => fontParts(t.font)?.size ?? Infinity));
+  const steps = new Set(shaped.flatMap((name, gi) => (isStepName(name, smallest) ? [gi] : [])));
   const nameSvg = (gi: number): string => {
     const texts = shaped[gi]!, glued = gluedTexts(texts);
     return texts.map((i, k) => itemSvg(i, f.stage, defs).replace(/^<text /, glued.has(k) ? '<text data-glue="" ' : '<text ')).join('');
@@ -343,7 +359,10 @@ export function figureSvg(f: FigureIn): string {
   // (lines, paths and lone grounds first, in order, so a leader runs under its name; then each name whole, as a group that the notes can grow on paper)
   // (a turned text, in no name, prints its pressure whole as a name does: a catheter's brace reading)
   const body = items.map((i, k) => (named.has(k) ? '' : itemSvg(isText(i) && i.rot ? stationsWhole([i], pressure)[0]! : i, f.stage, defs))).join('')
-    + groups.map((g, gi) => `<g data-name="${[g.box.x, g.box.y, g.box.w, g.box.h, g.box.f].map(n).join(' ')}"${anchorAttr(g.of.map((k) => items[k]!), f.stage)}>${nameSvg(gi)}</g>`).join('');
+    + groups.map((g, gi) => {
+      const box = [g.box.x, g.box.y, g.box.w, g.box.h, g.box.f].map(n).join(' '), marker = steps.has(gi) ? ' data-marker=""' : '';
+      return `<g data-name="${box}"${anchorAttr(g.of.map((k) => items[k]!), f.stage)}${marker}>${nameSvg(gi)}</g>`;
+    }).join('');
   const w = n(f.stage.w), h = n(f.stage.h);
   // (the wrap design: only the picture is masked, so the names over it stay real text; a mask laid on the whole figure would make a PDF of its names a picture)
   const wid = f.wrap ? `fm-${f.wrap.id.replace(/[^\w-]/g, '')}` : '';

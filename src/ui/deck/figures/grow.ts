@@ -493,6 +493,8 @@ export const columnK = (f: number, unitMm: number, pt = NAME_PT): number => (uni
  * left off (names-dom.ts clearNames).
  */
 export const PRINT_NAME_PT = 7, PRINT_CAPTION_PT = 6.5;
+/** A numbered marker (the figure's step numbers, and the same in the words: handout.ts `.mk`) on paper: a disc this wide, mm, its numeral this size, pt (notes-type.ts TYPE.micro). */
+export const MARK_MM = 3.6, MARK_PT = 6.4;
 /** A caption's tracking, a share of its size, and the pitch of a name's lines, in its size. */
 export const CAPTION_TRACK = 0.08, LINE_PITCH = 1.25;
 /** The weights on paper: a value's numeral medium, its unit lighter, at the name's size (the name keeps the app's weight). */

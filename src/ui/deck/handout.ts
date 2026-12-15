@@ -13,6 +13,7 @@
 // two columns, the slide number in the title line and the minute in the small line over it, the line to say under the title, and only the top of a block (title, Do, say line,
 // On screen, chart) kept whole; the background, the question and the sources flow on into the next column.
 import { cropGroup } from './figures/group-crop.ts';
+import { MARK_MM } from './figures/grow.ts';
 import { curlyQuotes } from './notes-quotes.ts';
 import type { Deck, Slide, EqPart } from '../../decks/schema.ts';
 import { parseLine, type Piece } from '../text/line.ts';
@@ -256,8 +257,9 @@ const paper = (S: string): string => `
   ${S} .later .from { font-size: ${TYPE.label}; }
   ${S} .check { padding-top: ${GAPS.line}; } ${S} .check ol { margin-top: ${GAPS.half}; } ${S} .check li { margin-top: ${GAPS.half}; }
   /* a numbered marker of the figure, where the words name it ("sinusoids 2"), set as the figure sets it: a small dark disc with its numeral (rec 13) */
-  ${S} .mk { display: inline-block; width: 3.6mm; height: 3.6mm; margin: 0 .3mm; border-radius: 1.8mm; background: var(--ink); color: var(--paper); font-family: Inter, system-ui, sans-serif;
-    font-size: ${TYPE.micro}; font-weight: 600; line-height: 3.6mm; text-align: center; text-indent: 0; vertical-align: .3mm; font-variant-numeric: tabular-nums;
+  ${S} .mk { display: inline-block; width: ${MARK_MM}mm; height: ${MARK_MM}mm; margin: 0 .3mm; border-radius: ${MARK_MM / 2}mm; background: var(--ink); color: var(--paper);
+    font-family: Inter, system-ui, sans-serif;
+    font-size: ${TYPE.micro}; font-weight: 600; line-height: ${MARK_MM}mm; text-align: center; text-indent: 0; vertical-align: .3mm; font-variant-numeric: tabular-nums;
     -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   ${S} .nb { white-space: nowrap; }
   ${S} .foot { margin-top: ${GAPS.line}; font-size: ${TYPE.fine}; }`;
