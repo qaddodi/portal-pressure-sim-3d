@@ -33,7 +33,8 @@ export function runNotesFrame(): void {
       started = true;
       void loadDeck(m.deck).then(async (d) => {
         if (!d) { post({ nf: 'failed', why: `no talk ${m.deck}` }); return; }
-        const asks = figureAsks(d), hooks = {
+        // (`only`: the figures the page has no picture of (figures/keep.ts keeps each by its key); the others are not drawn)
+        const asks = figureAsks(d).filter((a) => !m.only || m.only.includes(a.block)), hooks = {
           at: (i: number) => post({ nf: 'at', i }),
           took: (i: number, svg: string | null) => post(svg ? { nf: 'shot', i, svg } : { nf: 'miss', i }),
           extra: (key: string, svg: string) => post({ nf: 'extra', key, svg }),

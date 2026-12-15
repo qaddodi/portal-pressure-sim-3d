@@ -253,16 +253,17 @@ test('the notes page: a talk that is not there says so, with the way back to the
   run.close();
 });
 
-test('the notes page: figures kept on this device for this build are laid in with no frame and no app', async () => {
+test('the notes page: figures kept on this device, each under its key, are laid in with no frame and no app', async () => {
   const { runNotesPage } = await import('../src/ui/deck/figures/notes-page.ts');
   const { figureAsks } = await import('../src/ui/deck/figures/blocks.ts');
   const { FIG_WORDS } = await import('../src/ui/deck/figures/run.ts');
-  const { keepKey, setKeepBuild } = await import('../src/ui/deck/figures/keep.ts');
+  const { figKey, setKeepBuild } = await import('../src/ui/deck/figures/keep.ts');
+  const { figureKey } = await import('../src/ui/deck/figures/figure-key.ts');
   const d = (await loadBuiltin('ncph'))!, asks = figureAsks(d);
   const g = globalThis as { indexedDB?: unknown };
   const had = g.indexedDB;
-  // (a stand-in store holding this talk's figures under this build's key)
-  const held = new Map<string, unknown>([[keepKey('b@1', 'ncph', null), asks.map((a, i) => [a.block, `<svg data-i="${i}"></svg>`])]]);
+  // (a stand-in store holding each of this talk's figures under its figure key, drawn by this build's code (no VITE_FIGURE_CODE: the build))
+  const held = new Map<string, unknown>(asks.map((a, i) => [figKey('b@1', figureKey(d, a)), { svg: `<svg data-i="${i}"></svg>`, at: 1 }]));
   const req = <T>(v: T) => { const q: { result: T; onsuccess?: () => void } = { result: v }; setTimeout(() => q.onsuccess?.(), 0); return q; };
   const db = { close() {}, transaction: () => ({ objectStore: () => ({ get: (k: string) => req(held.get(k)), getKey: (k: string) => req(held.has(k) ? k : undefined) }) }) };
   g.indexedDB = { open: () => { const q: { result: unknown; onsuccess?: () => void } = { result: db }; setTimeout(() => q.onsuccess?.(), 0); return q; } };

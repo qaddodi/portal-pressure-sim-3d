@@ -74,8 +74,67 @@ export async function keepFigures(id: string, figures: ReadonlyMap<string, strin
   const build = buildNow(), db = build ? await open() : null;
   if (!db) return;
   const keys = (await ask(db, 'readonly', (s) => s.getAllKeys())) ?? [];
-  for (const k of keys) if (typeof k === 'string' && !k.startsWith(`${build}|`)) await ask(db, 'readwrite', (s) => s.delete(k));
+  // (each figure kept by its own key, below, is not a build's: it stays)
+  for (const k of keys) if (typeof k === 'string' && !k.startsWith(`${build}|`) && !/^[fx]\|/.test(k)) await ask(db, 'readwrite', (s) => s.delete(k));
   const k = keepKey(build, id, mine);
   if ((await ask(db, 'readwrite', (s) => s.put([...figures], k))) !== undefined) known.add(k);
   db.close();
+}
+
+// ---- each figure kept by its own key (plan /mnt/project-files/plans/notes-pdf-instant/round2.md, owner 15 Dec 2026: "only change them if we actually change the slide views") ----
+// A talk of the app's own keeps each figure under its figure key (figure-key.ts: its slide's view, its patient, the engine) and the code that draws figures (VITE_FIGURE_CODE, the tree
+// of the scene, the figures, the capture and the looks at the build: scripts/build.mjs), not under the build: a push that changes neither leaves every kept figure in use, and a talk whose one
+// slide view changed draws only that figure again. A talk of your own keeps its figures by its words, as above.
+
+/** The code the figures are drawn by: the build's VITE_FIGURE_CODE, or the build itself where it has none (every build then draws its figures again, as before). */
+const codeNow = (): string => String((import.meta as { env?: Record<string, string | undefined> }).env?.VITE_FIGURE_CODE ?? '') || buildNow();
+/** How many figures a device keeps, newest first (a figure is about a megabyte: a phone's storage is not filled). */
+export const KEEP_MAX = 240;
+/** The store key of one figure kept by its figure key, drawn by `code`. Pure. */
+export const figKey = (code: string, key: string): string => `f|${code}|${key}`;
+const extKey = (code: string, talk: string, keys: readonly string[]): string => `x|${code}|${talk}|${wordsSig(keys)}`;
+interface Held { svg?: string; extras?: [string, string][]; at: number }
+const isHeld = (v: unknown): v is Held => !!v && typeof v === 'object' && typeof (v as Held).at === 'number';
+
+/** The kept figures of talk `id` whose keys (block to figure key) match: block to SVG, and the instruments' pictures where every figure was kept. Never throws. */
+export async function readFigureSet(id: string, keys: ReadonlyMap<string, string>): Promise<Map<string, string>> {
+  const out = new Map<string, string>(), code = codeNow(), db = code ? await open() : null;
+  if (!db) return out;
+  try {
+    for (const [block, k] of keys) {
+      const v = await ask<unknown>(db, 'readonly', (s) => s.get(figKey(code, k)));
+      if (isHeld(v) && typeof v.svg === 'string' && v.svg.startsWith('<svg')) out.set(block, v.svg);
+    }
+    if (out.size === keys.size) {
+      const v = await ask<unknown>(db, 'readonly', (s) => s.get(extKey(code, id, [...keys.values()])));
+      if (isHeld(v) && Array.isArray(v.extras)) for (const [ik, svg] of v.extras) out.set(ik, svg);
+    }
+  } finally { db.close(); }
+  return out;
+}
+
+/** Keeps talk `id`'s figures, each under its key, and the instruments' pictures beside them; lets go of figures drawn by other code and of the oldest past KEEP_MAX. Never throws. */
+export async function keepFigureSet(id: string, keys: ReadonlyMap<string, string>, figures: ReadonlyMap<string, string>, isExtra: (k: string) => boolean): Promise<void> {
+  const code = codeNow(), db = code ? await open() : null;
+  if (!db) return;
+  try {
+    // lint-ok raw-time: the age of a kept figure across visits is wall time (page time starts again with each page)
+    const now = Date.now(), all = ((await ask(db, 'readonly', (s) => s.getAllKeys())) ?? []).filter((k): k is string => typeof k === 'string');
+    // (figures drawn by other code go)
+    for (const k of all) if (/^[fx]\|/.test(k) && !k.startsWith(`f|${code}|`) && !k.startsWith(`x|${code}|`)) await ask(db, 'readwrite', (s) => s.delete(k));
+    for (const [block, k] of keys) {
+      const svg = figures.get(block);
+      if (svg) await ask(db, 'readwrite', (s) => s.put({ svg, at: now } satisfies Held, figKey(code, k)));
+    }
+    const extras = [...figures].filter(([k]) => isExtra(k));
+    if (extras.length && [...keys.keys()].every((b) => figures.has(b))) await ask(db, 'readwrite', (s) => s.put({ extras, at: now } satisfies Held, extKey(code, id, [...keys.values()])));
+    // (the oldest past KEEP_MAX go)
+    const left = ((await ask(db, 'readonly', (s) => s.getAllKeys())) ?? []).filter((k): k is string => typeof k === 'string' && k.startsWith('f|'));
+    if (left.length > KEEP_MAX) {
+      const ages: [string, number][] = [];
+      for (const k of left) { const v = await ask<unknown>(db, 'readonly', (s) => s.get(k)); ages.push([k, isHeld(v) ? v.at : 0]); }
+      ages.sort((a, b) => a[1] - b[1]);
+      for (const [k] of ages.slice(0, left.length - KEEP_MAX)) await ask(db, 'readwrite', (s) => s.delete(k));
+    }
+  } finally { db.close(); }
 }

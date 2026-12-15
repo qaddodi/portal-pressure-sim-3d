@@ -1,7 +1,7 @@
 // A drawn page, written into the PDF (notes-pdf.ts): its content stream, the pictures it names (with their transparency), the shadings and transparencies, and the page object;
 // and the pages tree, the catalog and the information that close the file. Reads what pdf-draw.ts collected; knows nothing of the notes.
 import { deflate, n3, pdfText, type PdfFile } from './pdf-file.ts';
-import type { PdfDraw, Pixels } from './pdf-draw.ts';
+import type { Jpeg, PdfDraw, Pixels } from './pdf-draw.ts';
 import { inTurns, turns, type Turn } from '../../clock/slice.ts';
 
 /** Pixels split in one step of `splitSteps`: about a millisecond of work on a phone, so a 6 MP figure is many short steps, never one long task (clock/slice.ts). */
@@ -42,6 +42,8 @@ export async function addPage(
   const xobj: string[] = [];
   for (const im of draw.images) {
     await turn.give();
+    if (im.jpeg) { xobj.push(`/${im.name} ${await addJpeg(pdf, im.jpeg, im.mask ?? null, turn)} 0 R`); continue; }
+    if (!im.px) continue;
     const { rgb, alpha } = await inTurns(splitSteps(im.px), turn);
     await turn.give();
     const mask = alpha ? await pdf.addPacked(`/Type /XObject /Subtype /Image /Width ${im.px.w} /Height ${im.px.h} /ColorSpace /DeviceGray /BitsPerComponent 8`, alpha) : 0;
@@ -58,6 +60,23 @@ export async function addPage(
   const part = (key: string, body: string): string => (body ? ` /${key} << ${body} >>` : '');
   const res = `<< /ProcSet [/PDF /Text /ImageC]${part('Font', fonts)}${part('XObject', xobj.join(' '))}${part('ExtGState', gs)}${part('Shading', sh)} >>`;
   return pdf.add(`<< /Type /Page /Parent ${parent} 0 R /MediaBox [0 0 ${n3(draw.widthPt)} ${n3(draw.heightPt)}] /Resources ${res} /Contents ${content} 0 R >>`);
+}
+
+/** The transparency of a JPEG written as it is: one byte a pixel, the alpha of `mask`. */
+function maskBytes(mask: Pixels): Uint8Array {
+  const n = mask.w * mask.h, out = new Uint8Array(n);
+  for (let i = 0; i < n; i++) out[i] = mask.rgba[i * 4 + 3]!;
+  return out;
+}
+
+/** A JPEG written into the PDF as it is (DCTDecode), with its transparency as a soft mask of its own size (the PDF stretches a mask over the picture, smoothly: /Interpolate). */
+async function addJpeg(pdf: PdfFile, j: Jpeg, mask: Pixels | null, turn: Turn): Promise<number> {
+  const m = mask
+    ? await pdf.addPacked(`/Type /XObject /Subtype /Image /Width ${mask.w} /Height ${mask.h} /ColorSpace /DeviceGray /BitsPerComponent 8 /Interpolate true`, maskBytes(mask))
+    : 0;
+  await turn.give();
+  const cs = j.comps === 1 ? '/DeviceGray' : '/DeviceRGB';
+  return pdf.add(`/Type /XObject /Subtype /Image /Width ${j.w} /Height ${j.h} /ColorSpace ${cs} /BitsPerComponent 8${m ? ` /SMask ${m} 0 R` : ''} /Filter /DCTDecode`, j.bytes);
 }
 
 /** Closes the file: the pages tree (reserved as `pagesId` before the first page), the catalog and the information; the finished bytes. */

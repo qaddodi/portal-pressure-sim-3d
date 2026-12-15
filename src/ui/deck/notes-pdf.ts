@@ -40,7 +40,11 @@ export function fontFilesAt(at: string): FontFiles {
 }
 
 /** What making a PDF found, added up over its sheets: letters the layout has, letters drawn (found their box), letters with no glyph, drawing steps that failed. */
-export interface PdfStats { sheets: number; letters: number; drawn: number; lost: number; failed: number }
+export interface PdfStats {
+  sheets: number; letters: number; drawn: number; lost: number; failed: number;
+  /** figures and charts drawn as what they are, those drawn as pictures, and why */
+  native: number; asPicture: number; why: Set<string>;
+}
 
 /** The PDF of a notes page's HTML text: the notes laid out as the reader's paper's sheets in a page out of sight, each drawn and checked, then written as pages.
  *  `lay` lays the page out (handout.ts layOutSheets) so this file stays free of the notes engine; `progress` hears how far it has got (0 to 1) and the words for it.
@@ -81,13 +85,20 @@ export async function notesPdf(
     const css = [...fw.document.querySelectorAll('style')].map((s) => s.textContent ?? '').join('\n');
     const inlined = await inlineFonts(css, fontBytes);
     if (inlined.missing.length) throw new Error(`a font file could not be read (${inlined.missing[0]})`);
-    const total: PdfStats = { sheets: 0, letters: 0, drawn: 0, lost: 0, failed: 0 };
+    const total: PdfStats = { sheets: 0, letters: 0, drawn: 0, lost: 0, failed: 0, native: 0, asPicture: 0, why: new Set() };
     const pdf = new PdfFile(), pagesId = pdf.reserve(), fonts = new PdfFonts(env.files, pdf), pages: number[] = [];
     const raster = (img: CanvasImageSource, w: number, h: number) => pixelsOf(doc, img, w, h, PDF_FIGURE_PER_PX);
     for (let i = 0; i < sheets.length; i++) {
       env.progress(i / sheets.length, PDF_WORDS.page(i + 1, sheets.length));
       await turn.rest();
-      const { draw, report } = await paintSheetPdf(sheets[i]!, { fonts, fontCss: inlined.css, raster, turn });
+      let { draw, report } = await paintSheetPdf(sheets[i]!, { fonts, fontCss: inlined.css, raster, turn });
+      // (a figure drawn as what it is that threw: the sheet is drawn again with every figure a picture, as before, so one figure this cannot draw never costs the reader the PDF)
+      if (!report.ok && report.nativeFailed) {
+        console.warn(`[notes] page ${i + 1}: a figure drawn as shapes failed (${report.reasons.join('; ')}); drawn again with its figures as pictures`);
+        ({ draw, report } = await paintSheetPdf(sheets[i]!, { fonts, fontCss: inlined.css, raster, turn, asPictures: true }));
+      }
+      total.native += report.native ?? 0; total.asPicture += report.asPicture?.length ?? 0;
+      for (const w of report.asPicture ?? []) total.why.add(w);
       total.sheets++; total.letters += report.letters; total.drawn += report.drawn; total.lost += report.lost ?? 0; total.failed += report.failed ?? 0;
       if (!report.ok) throw new Error(`page ${i + 1}: ${report.reasons.join('; ')}`);
       if (draw.warnings.has('a picture could not be read')) throw new Error(`page ${i + 1}: a figure's picture could not be read`);
@@ -118,7 +129,8 @@ export async function makeNotesPdf(
     const made = notesPdf(html, title, {
       doc: win.document, files: fontFilesAt(new URL('./fonts/pdf/', win.location.href).href), lay: (w, turn) => h.layOutSheets(w, { dialog: false, rest: () => turn.give() ?? undefined }),
       progress: (done, words) => { if (!over) env.progress(done, words); },
-      stats: (t) => { console.info(`[notes] PDF: ${t.sheets} pages, ${t.drawn} of ${t.letters} letters drawn, ${t.lost} without a glyph, ${t.failed} drawing steps failed`); },
+      stats: (t) => { console.info(`[notes] PDF: ${t.sheets} pages, ${t.drawn} of ${t.letters} letters drawn, ${t.lost} without a glyph, ${t.failed} drawing steps failed; `
+        + `${t.native} figures drawn as shapes, ${t.asPicture} as pictures${t.why.size ? ` (${[...t.why].slice(0, 4).join('; ')})` : ''}`); },
     });
     return { bytes: await Promise.race([made, late]), talk: d?.id ?? 'notes', title };
   } catch (e) { console.warn('Print notes: no PDF made:', e); return null; } finally { if (timer) clock.cancel(timer); }
