@@ -12,7 +12,7 @@ test('every two-lesions time chart draws its pressures on the same scale', () =>
     const tool = (s as { tool?: { kind?: string; lines?: string[]; view?: { scales?: Record<string, number[]> } } }).tool;
     if (tool?.kind !== 'flowtime') continue;
     for (const k of (tool.lines ?? []).filter((l) => MMHG.includes(l))) {
-      const sc = tool.view?.scales?.[k];
+      const sc: number[] | undefined = tool.view?.scales?.[k];
       assert.ok(sc, `${s.id}: the ${k} line has no fixed scale`);
       seen.push(sc.join(','));
     }
