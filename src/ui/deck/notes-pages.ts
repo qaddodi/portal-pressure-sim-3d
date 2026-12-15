@@ -398,6 +398,12 @@ function stripOf(u: Unit, doc: Document): Unit | null {
   f.style.setProperty('--wide', String(STRIP_W));
   return { ...u, el };
 }
+/** The least share of its page the notes' last sheet holds (L6: no last-page stub), and the scales the chapter review is tried at to get there (tailReview): fitEnd's, then
+ *  pullBack's closest that keeps the type at a textbook's footnote or more. */
+export const LAST_FILL = 0.5;
+export const END_FILL: readonly number[] = [1.06, 1.12, 1.18, 1.24, 1.3, 0.96, 0.92, 0.88];
+/** What one more sheet counts as among the review's scales (tailReview): a page, so a scale that ends the notes a sheet sooner wins while the pages it leaves are no emptier. */
+export const END_SHEET = 1;
 /** When the last sheet fills less than TAIL_FILL of its page, one of the last TAIL_CANDS sheets with a plate is laid again in the tighter versions of TAIL_TRIES (run). */
 export const TAIL_FILL = 0.3, TAIL_CANDS = 2;
 export const TAIL_TRIES: readonly Try[] = [{ scale: 0.86, spill: true }, { scale: 0.74, spill: true }, { scale: 0.62, spill: true }];
@@ -467,6 +473,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** the unit after the one being laid, where the caller knows it (a heading looks at the words it heads: roomFor) */
   let after1: Unit | null = null;
   // (the sheets kept so far, the plates on them (they alternate sides), and the version being laid now: its plates, the figures set smaller, the blocks spilled into the columns)
+  /** the scale the chapter review is set at on the sheets laid now (tailReview), null for fitEnd's own */
+  let endE: number | null = null;
   let kept = 0, plates = 0, laidPlates = 0, shrunk = 0, spilled = 0, aimsOut = !aims && !toc, aimsOff = false, frontKept = false;
   const classed = (e: Element, cls: string): boolean => e.className.split(' ').includes(cls);
   const kidsOf = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElement[];
@@ -504,6 +512,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   const newSheet = (first: Unit | undefined, close = false): void => {
     sheet = doc.createElement('div');
     sheet.className = 'sheet';
+    // (the review's scale as tailReview sets it, kept by fitEnd: data-tight)
+    if (endE != null) { sheet.style.setProperty('--e', String(endE)); sheet.setAttribute('data-tight', ''); }
     // (the running head, from page 2: "Lecture notes · the talk's title" at the left, the part of the talk the sheet opens in at the right, so a reader knows where they are;
     // page 1 opens with the title)
     // (a talk whose first part is named as the talk is would print its title twice across the head: the right is then left empty. The left is the same on every sheet: it read
@@ -1351,20 +1361,20 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** What a laid sheet leaves empty, as a share of its page: columns short of their region (a region that goes on to the next sheet is full by its nature), paper beside a figure its words
    *  did not reach, and paper under its last row (none on the notes' last sheet, which ends where the words do). */
   let holes = 0;
-  const emptyShare = (last: boolean): number => {
+  const emptyShare = (last: boolean, sh: HTMLElement = sheet): number => {
     const page = roomOf(o.box), cw = colOf(page.w);
     let gone = 0, used = 0;
     holes = 0;
-    for (const k of kidsOf(sheet)) {
+    for (const k of kidsOf(sh)) {
       if (classed(k, 'sheet-head') || classed(k, 'sheet-foot')) continue;
       const h = hOf(k);
       used += h;
       if (classed(k, 'cols')) {
         const cs = colsIn(k), hs = cs.map(held1), top = Math.max(...hs);
         // (the region's own height when it fills the sheet's foot, else what its fullest column holds)
-        const rh = k === regionsOf(sheet).at(-1) && !last ? h : Math.min(h, top);
+        const rh = k === regionsOf(sh).at(-1) && !last ? h : Math.min(h, top);
         for (const x of hs) { gone += Math.max(0, rh - x) * cw; if (!last && rh - x > HOLE_MM) holes++; }
-        if (k === regionsOf(sheet).at(-1) && last) used -= h - top;
+        if (k === regionsOf(sh).at(-1) && last) used -= h - top;
       } else if (classed(k, 'plate-band')) {
         for (const body of kidsOf(k).flatMap((p) => kidsOf(p)).filter((x) => classed(x, 'plate-body'))) {
           const text = kidsOf(body).find((x) => classed(x, 'plate-text'));
@@ -1395,6 +1405,12 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       || kidsOf(tail).every(headish));
   };
 
+  /** How much of its page the notes' last sheet holds: its bands, its regions and the fullest column of its last region, as a share of the page's room (L6). */
+  const lastFill = (): number => {
+    const sh = kidsOf(host).at(-1)!, rs = regionsOf(sh);
+    const across = bandsOf(sh).reduce((a, k) => a + hOf(k), 0), above = rs.slice(0, -1).reduce((a, r) => a + hOf(r), 0), last = rs.at(-1);
+    return (across + above + (last ? Math.max(0, ...colsIn(last).map(held1)) : 0)) / roomOf(o.box).h;
+  };
   /** The block a unit is a piece of (its section), or the unit itself when it is no block's (the cover, the questions after the talk). */
   const blockOf = (u: Unit): HTMLElement => u.story?.sec ?? u.from ?? u.el;
   /** Words only: nothing in the unit is a figure, a chart or a table. */
@@ -1727,6 +1743,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         }
       };
       pass(q0, TRIES);
+      tailPlates();
+      tailReview();
+      /** A last sheet that would hold a few lines: the sheets from one of the last with a plate laid again tighter (below). */
+      function tailPlates(): void {
       // (a last sheet that would hold a few lines (a question and the foot): one of the last TAIL_CANDS sheets with a plate is laid again in a tighter version (TAIL_TRIES: its short
       // blocks in the columns, or its figure smaller), the sheets after it in the versions they had, so what follows moves up and the notes end a sheet sooner; kept only when they do,
       // else the sheets are laid again as they were. Magazine review 13 Dec: no page is left near blank)
@@ -1748,6 +1768,37 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       const j = cands.at(-1)!;
       back(j);
       pass(all[j]!.q, TRIES, all.slice(j).map((x) => x.t));
+      }
+      /**
+       * L6, no last-page stub (design lead, 15 Dec: the last page is full, or the talk ends higher on the page before; stubs 55 to 88% empty, outflow p12, gastric-varices p14): where
+       * the last sheet fills less than LAST_FILL of its page and the chapter review is on it, the sheets from the review's first are laid again with the review set at one of END_FILL
+       * scales (--e on each sheet, `endE`), the first that fills the last page that far: larger type first (fitEnd's scales), then closer (pullBack's least); else as they were.
+       */
+      function tailReview(): void {
+        if (log.length < 2 || lastFill() >= LAST_FILL) return;
+        const all = log.slice(), j = kidsOf(host).findIndex((sh) => regionsOf(sh).some((r) => colsIn(r).some((c) => kidsOf(c).some((f) => classed(f, 'check')))));
+        if (j < 0) return;
+        const back = (): void => {
+          for (const sh of kidsOf(host).slice(j)) drop(sh);
+          log.length = j; kept = j; plates = all[j]!.plates; aimsOut = all[j]!.aims;
+        };
+        // (of the scales that fill the last page that far, the one that leaves the sheets from the review's first least empty, so the review's pages stay full too)
+        let best: number | null = null, least = Infinity;
+        const h0 = holes;
+        for (const e of END_FILL) {
+          back();
+          endE = e;
+          pass(all[j]!.q, TRIES);
+          if (lastFill() < LAST_FILL) continue;
+          const shs = kidsOf(host).slice(j), gone = shs.reduce((a, sh, i) => a + emptyShare(i === shs.length - 1, sh), 0) + END_SHEET * shs.length;
+          if (gone < least - 1e-9) { least = gone; best = e; }
+        }
+        holes = h0;
+        endE = best;
+        back();
+        if (best != null) pass(all[j]!.q, TRIES);
+        else pass(all[j]!.q, TRIES, all.slice(j).map((x) => x.t));
+      }
     },
   };
 }
