@@ -145,8 +145,9 @@ test('a summary table is as wide as its content needs: its columns hold their wi
     const html = s ? summaryTableHTML(d, [s], () => sick(20, 12), 1, () => healthy) : '';
     if (!html) continue;
     n++;
-    const cols = [...html.matchAll(/<col style="width:([\d.]+)mm">/g)].map((m) => Number(m[1]));
-    const total = Number(/<table class="labs tsum" style="width:([\d.]+)mm">/.exec(html)![1]);
+    // (each column's planned width, mm; the table prints at its measure, each column its share of it)
+    const cols = [...html.matchAll(/<col style="width:[\d.]+%" data-mm="([\d.]+)">/g)].map((m) => Number(m[1]));
+    const total = Number(/<table class="labs tsum" style="width:100%" data-mm="([\d.]+)">/.exec(html)![1]);
     assert.ok(Math.abs(cols.reduce((a, x) => a + x, 0) - total) < 0.5 || total >= MEASURE_MM - 0.1, `${id}: the columns add up to the table`);
     assert.ok(total <= MEASURE_MM + 0.05, `${id}: never past the measure`);
     assert.equal(/class="pic( wide)? tbl"/.exec(html)![1] === ' wide', total > COLUMN_MM, `${id}: across both columns only when it does not fit one (${total.toFixed(1)} mm)`);

@@ -586,8 +586,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     return c.tagName.toLowerCase() === 'p' && !c.children.length ? [sc, c] : null;
   };
   const split = (u: Unit, alone = false): Unit | null => {
-    // (the review's heading stays with its first question's question line; the answer goes on to the next column's head (design lead ruling, 14 Dec pm): a heading and a whole
-    // question with its answer moved on together and left the room blank)
+    // (a review's question never parts from its answer, nor its heading from its first question (design lead, 15 Dec, L4: the question at one column's foot and its answer at the next
+    // column's head, albumin p8, hvpg p16, outflow p12): the heading and the whole first question go on together. Only a first question taller than a whole column on its own
+    // (`alone`) breaks there, its heading and question line here, its answer heading the next column, as the 14 Dec ruling set every one)
+    if (u.el.matches('div.qhead') && !(alone && whole())) return null;
     if (u.el.matches('div.qhead')) {
       const kids = kidsOf(u.el), ol = kids.at(-1), li = ol ? kidsOf(ol)[0] : undefined;
       const ans = li ? kidsOf(li).filter((k) => k.matches('p.a')) : [];
@@ -1482,7 +1484,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const lone = !!rest[0] && !rest[0].story && floats(rest[0]) && !!rest[1]?.story;
     // (whether the sheet holds anything of `q`: a plate, or a unit in its columns. Not read from what is left: a chart that waited heads what is left, the same unit `q` began with,
     // and what is left can be as long as `q` was, so a sheet of two plates passed for empty and its blocks printed again on the next sheet, 13 Dec)
-    const none = laidPlates === 0 && regionsOf(sheet).every((r) => colsIn(r).every((c) => !c.children.length));
+    // (a band across the sheet is laid too: a wide table that fills a sheet on its own was taken for nothing laid, and put again in a column, cut off at its foot (model, gastric-varices
+    // on the iPhone sheet, 15 Dec))
+    const none = laidPlates === 0 && !bandsOf(sheet).some((b) => classed(b, 'wide-band')) && regionsOf(sheet).every((r) => colsIn(r).every((c) => !c.children.length));
     // (a figure or chart that goes overleaf while its block's words or heading print here: it would print a page from its section, Landmark trials 3, instruments, 14 Dec)
     const here = new Set(regionsOf(sheet).flatMap((r) => colsIn(r)).flatMap((c) => kidsOf(c)).map((f) => fromOf.get(f)).filter((x): x is HTMLElement => !!x));
     const gone = (u: Unit): boolean => !u.story && !!u.from && floats(u) && here.has(u.from);

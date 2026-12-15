@@ -149,10 +149,12 @@ export function summaryTableHTML(d: Deck, parts: readonly Slide[], fpAt: (id: st
   const both = stented > 0 && stented < rows.length && m.cols.some((c) => c.k === 'ppg');
   const legend = both ? `${m.legend} ${PSG.short}: the gradient with a shunt in.` : m.legend;
   const cap = `<p class="pic-cap"><b class="tk-no">Table ${no}</b><span class="fk-name"> ${esc(legend)}</span></p>`;
-  // (as wide as its content needs, set flush left with its caption on the same edge; one that fits a column is set in the column, the other column left to the words (A10 ruling))
-  const w = tableCols(m, label, numbers), mm = (x: number): string => `${x.toFixed(1)}mm`;
-  const cg = `<colgroup><col style="width:${mm(w.label)}">${w.cols.map((x) => `<col style="width:${mm(x)}">`).join('')}</colgroup>`;
-  return `<figure class="pic${w.total > COLUMN_MM ? ' wide' : ''} tbl" style="--tw:${mm(w.total)}"><table class="labs tsum" style="width:${mm(w.total)}">${cg}${head}`
+  // (one that fits a column is set in the column, the other column left to the words (A10 ruling); at its measure, flush left, its columns as its content plans them, each its share of
+  // the measure (design lead, 15 Dec, L8: tables at 50 to 75% of the width left the rest of the measure blank in about every talk). `data-mm`: each column's planned width)
+  const w = tableCols(m, label, numbers), mm = (x: number): string => `${x.toFixed(1)}mm`, sum = w.label + w.cols.reduce((a, x) => a + x, 0);
+  const col = (x: number): string => `<col style="width:${((100 * x) / sum).toFixed(2)}%" data-mm="${x.toFixed(1)}">`;
+  const cg = `<colgroup>${col(w.label)}${w.cols.map(col).join('')}</colgroup>`;
+  return `<figure class="pic${w.total > COLUMN_MM ? ' wide' : ''} tbl" style="--tw:${mm(w.total)}"><table class="labs tsum" style="width:100%" data-mm="${w.total.toFixed(1)}">${cg}${head}`
     + `<tbody>${normal}${body}</tbody></table>${cap}</figure>`;
 }
 
@@ -162,9 +164,9 @@ export const summaryTableCSS = (S: string): string => `
   ${S} figure.tbl { margin: 0; }
   /* (under its heading's key line, a line's room before the table's top rule: it stood 1 mm under it, TIPS complete, 14 Dec) */
   ${S} .top > figure.tbl { margin-top: ${GAPS.line}; }
-  /* (a table is as wide as its content needs (tableCols), flush left, its caption on the table's own left edge and no wider than it; its rules end where it ends (design lead's
-     A10 ruling, 14 Dec pm: at the full measure its columns stood up to 90% empty). Its columns are set (table-layout fixed), so it prints as wide as it was planned */
-  ${S} figure.pic.tbl, ${S} .wide-band figure.pic.tbl { width: fit-content; max-width: 100%; margin-left: 0; margin-right: auto; }
+  /* (a table is at its measure, a column's or the page's, flush left, its caption on its left edge (design lead, 15 Dec, L8: tables at half to three quarters of the width); one that fits a
+     column is set in a column (A10 ruling, 14 Dec pm: across the page its columns stood up to 90% empty). Its columns keep the shares its content plans (table-layout fixed) */
+  ${S} figure.pic.tbl, ${S} .wide-band figure.pic.tbl { width: 100%; max-width: 100%; margin-left: 0; margin-right: 0; }
   ${S} figure.pic.tbl > .pic-cap { contain: inline-size; }
   ${S} .labs.tsum { table-layout: fixed; max-width: 100%; }
   ${S} figure.pic.tbl.trials-tbl { width: 100%; }

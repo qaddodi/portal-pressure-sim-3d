@@ -956,7 +956,7 @@ test('a heading needs three lines of its own words under it, not its whole first
   }
 });
 
-test('the review\'s heading stays with its first question\'s question line; its answer may go on to the next column (design lead ruling, 14 Dec pm)', () => {
+test('the review\'s heading stays with its first question\'s question line; an answer taller than a whole column goes on to the next column (rulings of 14 Dec pm and 15 Dec, L4)', () => {
   const words = (n: number, w: string): string => `${Array.from({ length: n }, (_, i) => `${w}${i}`).join(' ')}.`;
   for (const [name, box] of BOXES) for (const pre of [4, 8, 12, 16, 20]) {
     const d = new Doc();
