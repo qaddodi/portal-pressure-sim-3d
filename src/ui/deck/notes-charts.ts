@@ -2,7 +2,7 @@
 // charts set to print (Chart.tsx ChartEnv `print`): every chart writes the frame its card draws, from the card's own build and inputs, as one SVG picture. Nothing is drawn by a
 // second hand, so the picture on paper is the card's picture. Rendered to markup, no effect runs: no device is claimed, no figure is touched, nothing on screen changes.
 // Read with the notes page, as its own chunk (react-dom/server is no part of the first load).
-import { MONITOR_WAITS, STEP_CHART_W } from './figures/step-monitor.ts';
+import { MONITOR_WAITS, stepW } from './figures/step-monitor.ts';
 import { createElement } from 'react';
 import { loadNotesDeckWhole, notesOf, trustNotes } from '../charts/baked/notes.ts';
 import { registerPaper } from '../talk/paper-cards.ts';
@@ -197,7 +197,7 @@ export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, s
   let html = '';
   try {
     const card = createElement(ToolCard, { deck, slide });
-    const env = step ? { ...PRINT, print: { w: STEP_CHART_W, step } } : PRINT;
+    const env = step ? { ...PRINT, print: { w: stepW(), step } } : PRINT;
     // (a step's picture has ids of its own: the pictures of one slide's steps stand on one page)
     const prefix = step ? `${idPrefix(i)}k${Object.values(step.clocks).join('_')}` : idPrefix(i);
     html = renderToStaticMarkup(createElement(ChartEnv.Provider, { value: env }, card), { identifierPrefix: prefix });
