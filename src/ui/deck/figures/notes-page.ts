@@ -13,7 +13,7 @@ import { drawFigures, type Run, type Walk, type WalkHooks } from './run.ts';
 import { isFigureMsg, isInstrumentKey, type FigureMsg } from './protocol.ts';
 import { readKept, keepFigures, readFigureSet, keepFigureSet } from './keep.ts';
 import { figureKey } from './figure-key.ts';
-import { figureAsks, type FigureAsk } from './blocks.ts';
+import { figureAsks, WIDE_FRAME, type FigureAsk } from './blocks.ts';
 import { readMine } from '../script-library.ts';
 
 /** The Mac the figures are framed for: the app's own default screen (ui-store.ts vp). */
@@ -75,11 +75,13 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
   }
   // (the frame, made only when the figures must be drawn: a talk whose figures this device kept for this build (keep.ts) starts no app at all)
   let frame: HTMLIFrameElement | null = null;
-  const makeFrame = (): HTMLIFrameElement => {
+  const makeFrame = (size?: { w: number; h: number }): HTMLIFrameElement => {
     const f = doc.createElement('iframe');
     f.name = NOTES_FRAME; f.title = 'The figures being drawn'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
     f.className = 'nf-frame';
     f.src = new URL('./', win.location.href).href;
+    // (a frame of another shape than the Mac's, for the views that lie across the stage: blocks.ts WIDE_VIEWS)
+    if (size) { f.style.width = `${size.w}px`; f.style.height = `${size.h}px`; }
     doc.body.append(f);
     doc.body.classList.add('nf-drawing');
     return f;
@@ -99,9 +101,15 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
     const left = asks.map((a, i) => ({ a, i })).filter((x) => !kept.has(x.a.block));
     if (!left.length) return;
     // (only the figures not kept are drawn, by the app in the frame; it numbers them from 0 among those it was asked for, and each is handed on under its own number in the talk)
-    frame = makeFrame();
-    const sub: WalkHooks = { ...on, at: (j) => on.at(left[j]?.i ?? j), took: (j, svg) => on.took(left[j]?.i ?? j, svg) };
-    await frameWalk(frame, win, ratio, left.length < asks.length ? { only: left.map((x) => x.a.block) } : {})(d, left.map((x) => x.a), sub);
+    // (the views that lie across the stage are drawn in a frame as wide as they are, after the rest: one app at a time, the first frame let go before the second is made)
+    const parts = [{ size: undefined, part: left.filter((x) => !x.a.wide) }, { size: WIDE_FRAME, part: left.filter((x) => x.a.wide) }].filter((x) => x.part.length);
+    for (const { size, part } of parts) {
+      if (on.stopped()) break;
+      if (frame) fadeAway(frame, D_SMALL, EASE_ARRIVE, (fn, ms) => clock.afterReal(fn, ms, 'notes-page'))();   // (under the sheet: nothing is seen go)
+      frame = makeFrame(size);
+      const sub: WalkHooks = { ...on, at: (j) => on.at(part[j]?.i ?? j), took: (j, svg) => on.took(part[j]?.i ?? j, svg) };
+      await frameWalk(frame, win, ratio, part.length < asks.length ? { only: part.map((x) => x.a.block) } : {})(d, part.map((x) => x.a), sub);
+    }
   };
   const run: Run = drawFigures(deck, {
     doc, walk, auto: true,

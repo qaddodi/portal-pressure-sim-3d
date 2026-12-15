@@ -51,6 +51,9 @@ export const HERO_SHARE = 0.68;
 /** A hero is a wide figure, at least this much wider than it is tall: across the page it leaves no paper beside it (the samples he approved, 14 Dec, set the sinusoid wall so); a figure near
  *  square is set beside its words, as the samples set the lobule (across the page, a hexagon stood between two blank margins, run16). */
 export const HERO_ASPECT = 1.4;
+/** A figure this much wider than tall is a panorama: it spans the page as a hero does wherever its block stands in a part, not only where it opens one. In a column plate (half the measure) it is
+ *  a band 50 mm tall that its names cannot be read in; across the sheet it is as large as the page's own picture (Mohammad, 15 Dec: the sinusoid "squished" in one column). */
+export const PANORAMA_ASPECT = 1.8;
 /** A block whose background is shorter than this many characters is set as a column plate: beside a two-thirds figure its words stopped halfway down (review, fault 2). */
 export const SHORT_CHARS = 700;
 /** The tallest the figure is made, as a share of the sheet's room (reviews: 48 to 52%). */
@@ -188,6 +191,14 @@ const groupFloorW = (fig: HTMLElement): number => {
   const pw = Number(fig.getAttribute('data-pw')) || 1;
   return Math.max(0, ...all(fig).filter((e) => e.tagName.toLowerCase() === 'svg').map(svgFloorW)) / pw;
 };
+/** The shape of a figure's picture, width over height, without the columns of names set beside it (0 where it has none); `own` of figureOf. */
+export function shapeOf(fig: HTMLElement): number {
+  const pic = first(kids(fig), 'fig-pic'), svg = pic ? kids(pic)[0] : undefined;
+  if (!svg) return 0;
+  const vb = /^-?[\d.]+ -?[\d.]+ ([\d.]+) ([\d.]+)$/.exec(svg.getAttribute('viewBox') ?? ''), im = kids(svg).find((e) => e.tagName.toLowerCase() === 'image');
+  const iw = Number(im?.getAttribute('width')), ih = Number(im?.getAttribute('height'));
+  return iw > 0 && ih > 0 ? iw / ih : vb ? Number(vb[1]) / Number(vb[2]) : 0;
+}
 export function figureOf(sec: HTMLElement): FigureRead | null {
   const top = first(kids(sec), 'top');
   const fig = top ? first(kids(top), 'fig') : undefined;
@@ -378,7 +389,8 @@ export interface Story {
   lead: boolean;
   /** the initial raised in its line, never drawn by the plate (the words beside the figure open with the objectives, notes-pages.ts aims-side): the talk keeps its one initial (L7) */
   raised?: boolean;
-  /** it opens a part of the talk (its kicker) with a wide view (HERO_ASPECT) not printed before, and is not the opening block: its figure is a hero (HERO_W_SHARE) */
+  /** it opens a part of the talk (its kicker) with a wide view (HERO_ASPECT), or its view is a panorama (PANORAMA_ASPECT), not printed before,
+   *  and is not the opening block: its figure is a hero (HERO_W_SHARE) */
   hero: boolean;
   /** its figure is a group of panels (figures/group.ts): the page's width, never a column plate */
   group: boolean;
@@ -397,7 +409,7 @@ export function storyOf(sec: HTMLElement): Story | null {
   const many = parts.filter((p) => has(p, 'pic') && has(p, 'many'));
   const ps = sayEl ? kids(sayEl).filter((p) => !has(p, 'lbl')) : [];
   const paras = ps.map((p) => p.textContent ?? '').filter((x) => x.trim()), lead = !!ps[0] && has(ps[0], 'lead');
-  const hero = !lead && !f.again && f.own >= HERO_ASPECT && t.some((e) => has(e, 'kick'));
+  const hero = !lead && !f.again && f.own >= HERO_ASPECT && (t.some((e) => has(e, 'kick')) || f.own >= PANORAMA_ASPECT);
   return {
     sec, fig: f.fig, rows: f.rows, left: f.left, names: f.names, aspect: f.aspect, key: f.key, cap: f.cap, floorW: f.floorW,
     // (the opening figure, under the cover, is never a column plate: page 1 opens with the figure first, its words beside it)

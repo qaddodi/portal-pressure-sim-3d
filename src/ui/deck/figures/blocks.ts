@@ -53,6 +53,25 @@ export interface FigureAsk {
   /** the figure is one of a slide's compare buttons' (states.ts): the button's place in the slide's row, its words, and whether it is the slide's own state (drawn as the slide ends; any
    *  other is pressed first) */
   button?: { k: number; of: number; label: string; own: boolean; other?: OtherCase };
+  /** drawn in the wide frame (WIDE_FRAME): the view stretches across the page (WIDE_VIEWS), so the app frames it in a room as wide as it is,
+   *  and it prints across the sheet (notes-wrap.ts PANORAMA_ASPECT) */
+  wide?: true;
+}
+
+/** The views whose subject lies across the stage (plan.ts figureAspect: the sinusoid, 3.4 along by 1.9 across). The app frames one in the free room it is given, so a square room
+ *  (the Mac's frame, a card at its side) shows it as a band across a square tile, small once printed. Drawn in a frame as wide as the subject, the app itself lays the view across
+ *  the whole width, shows more of it and names it where it stands (Mohammad, 15 Dec: "the sinusoidal view span the entirety of the upper portion of the page ... now it's squished").
+ *  tests/notes-wide.test.ts keeps this list to plan.ts's own judgement of every view. */
+export const WIDE_VIEWS: ReadonlySet<string> = new Set(['sinusoid']);
+/** The least width over height at which plan.ts judges a view's subject wide (the Mac's frame), and the frame such a figure is drawn in, CSS px:
+ *  the shape of the whole free room, not the Mac's. */
+export const WIDE_ASPECT = 1.7;
+export const WIDE_FRAME = { w: 1800, h: 700 } as const;
+/** A block's figures are all drawn in the wide frame when every one of them shows a wide view (they share one stage and one scale, group.ts: never one wide panel beside a square one). */
+export function withWide(d: Pick<Deck, 'slides'>, asks: FigureAsk[]): FigureAsk[] {
+  const view = (a: FigureAsk): string | undefined => d.slides.find((s) => s.id === a.slide)?.scene?.view;
+  const wide = new Set([...new Set(asks.map((a) => a.of))].filter((of) => asks.filter((a) => a.of === of).every((a) => WIDE_VIEWS.has(view(a) ?? ''))));
+  return asks.map((a) => (wide.has(a.of) ? { ...a, wide: true as const } : a));
 }
 
 /** The lobule's and the sinusoid's own camera views, named as a textbook names the places (a panel of the lobule dive carries it). */
@@ -187,5 +206,5 @@ export function figureAsks(d: Pick<Deck, 'id' | 'slides'>): FigureAsk[] {
   const flat = out.flatMap((o) => o.plans.map((p, k): FigureAsk => ({ block: figKey(o.of, k + 1), of: o.of, slide: p.slide, lens: p.lens, at: p.at, label: o.plans.length > 1 ? p.label : null })));
   // (a slide that plays days is a group of its own, its day 0 and its days done, whatever the plan above judged: figures/timeline.ts)
   // (a slide that plays a procedure is a group of its own, one figure for each step, unless a slider, buttons or days already make it one: figures/proc-steps.ts)
-  return withSteps(d, withDays(d, withStates(d, flat)));
+  return withWide(d, withSteps(d, withDays(d, withStates(d, flat))));
 }

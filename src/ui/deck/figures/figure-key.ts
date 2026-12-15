@@ -42,6 +42,7 @@ export function figureKey(d: Pick<Deck, 'id' | 'slides'>, a: FigureAsk, engine: 
   const cs = copiedOf(d.id);
   // (the patient: every slide's patient fields up to the drawn one, and the deck's own models, which a slide that names none keeps)
   const chain = d.slides.slice(0, i + 1).map((s, k) => [pick(cs?.slides[k], PATIENT_FIELDS), s.model ?? null]);
-  const ask = { block: a.block, of: a.of, slide: a.slide, lens: a.lens, at: a.at, label: a.label, button: a.button ?? null };
+  // (`wide` only where it is so: every other figure keeps the key it had, and so the picture this device kept)
+  const ask = { block: a.block, of: a.of, slide: a.slide, lens: a.lens, at: a.at, label: a.label, button: a.button ?? null, ...(a.wide ? { wide: true } : {}) };
   return hash64(stable([FIGURE_EPOCH, engine, ask, slide ? pick(slide, VIEW_FIELDS) : null, chain]));
 }
