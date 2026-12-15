@@ -5,6 +5,7 @@
 // style of each element, the box of each figure) and drawn at the place the browser put it, on a canvas of that same document (so the fonts the page loaded are the fonts drawn). A figure is an
 // inline SVG: it is drawn as one picture at its measured box. The drawing is then checked against the layout it came from (each letter drawn, each figure drawn, ink where each line of words is),
 // and a sheet that does not pass is not written as a picture: a wrong picture is worse than none.
+import { inTurns, turns, type Turn } from '../../clock/slice.ts';
 import { glyphRect, readBox, readLineBoxes, readStyle, readTextRects } from '../layout-snap.ts';
 import { base64 } from './notes-sheets.ts';
 import { PdfDraw, type Draw, type Pixels } from './pdf-draw.ts';
@@ -401,7 +402,7 @@ export function stackLayer(position: string | null | undefined, zIndex: string |
   const z = parseInt(zIndex ?? '', 10), n = Number.isFinite(z) ? z : 0;
   return { layer: n < 0 ? 'neg' : 'pos', z: n };
 }
-export interface StackPiece { layer: StackLayer; z: number; at: number; run(): void }
+export interface StackPiece { layer: StackLayer; z: number; at: number; run(): Iterable<void> | void }
 /** The pieces in paint order: the negative ones by z-index, then the flow in the page's order, then the positive ones by z-index (the page's order between equals). Pure. */
 export function stackOrder<T extends { layer: StackLayer; z: number; at: number }>(pieces: readonly T[]): T[] {
   const rank = (p: T): number => (p.layer === 'neg' ? 0 : p.layer === 'flow' ? 1 : 2);
@@ -409,7 +410,7 @@ export function stackOrder<T extends { layer: StackLayer; z: number; at: number 
 }
 
 /** One element child of a block, drawn: a figure as its picture, an image or canvas as it is, anything else as a block of its own. */
-function child(s: Sink, ce: HTMLElement, a: number, fontCss: string, hidden: boolean): void {
+function* child(s: Sink, ce: HTMLElement, a: number, fontCss: string, hidden: boolean): Generator<void, void, void> {
   const name = ce.localName;
   if (name === 'svg') { drawFigure(s, ce, a, fontCss, hidden); return; }
   if (name === 'img' || name === 'canvas') {
@@ -420,10 +421,13 @@ function child(s: Sink, ce: HTMLElement, a: number, fontCss: string, hidden: boo
     }
     return;
   }
-  walk(s, ce, a, fontCss);
+  yield* walk(s, ce, a, fontCss);
 }
 
-function walk(s: Sink, el: HTMLElement, alpha: number, fontCss: string): void {
+/** The sheet walked in paint order, reading each element's style and boxes into drawing steps. A generator: each element is a point where the walk may rest (clock/slice.ts), so a sheet of
+ *  three thousand elements is never one long task on the app's main thread (owner, 15 Dec: "the app freezes while the printing is preparing?"). */
+function* walk(s: Sink, el: HTMLElement, alpha: number, fontCss: string): Generator<void, void, void> {
+  yield;
   const cs = readStyle(el);
   if (cs.display === 'none') return;
   const hidden = cs.visibility === 'hidden' || cs.visibility === 'collapse', a = alpha * (Number.isFinite(parseFloat(cs.opacity)) ? parseFloat(cs.opacity) : 1);
@@ -455,10 +459,10 @@ function walk(s: Sink, el: HTMLElement, alpha: number, fontCss: string): void {
     const ce = c as HTMLElement, name = ce.localName;
     if (name === 'style' || name === 'script' || name === 'br') return;
     const ccs = readStyle(ce);
-    pieces.push({ ...stackLayer(ccs.position, ccs.zIndex), at, run: () => { child(s, ce, a, fontCss, hidden); } });
+    pieces.push({ ...stackLayer(ccs.position, ccs.zIndex), at, run: () => child(s, ce, a, fontCss, hidden) });
   });
   pseudo('::after', Number.MAX_SAFE_INTEGER);
-  for (const piece of stackOrder(pieces)) piece.run();
+  for (const piece of stackOrder(pieces)) { const steps = piece.run(); if (steps) yield* steps; }
   if (clips) s.ops.push((g) => { g.restore(); });
 }
 
@@ -510,10 +514,10 @@ function letGo(s: Sink): void { for (const im of s.pics) im.removeAttribute('src
 
 /** A sheet drawn on a canvas of its own document from the layout the page already has, and checked against that layout. `fontCss` is the page's @font-face text with the files inlined.
  *  Never lays anything out: it only reads boxes and styles. The canvas is returned either way, with a report that says whether the picture may be written. */
-export async function paintSheet(sheet: HTMLElement, o: { scale: number; fontCss: string }): Promise<{ canvas: HTMLCanvasElement; report: PaintReport }> {
-  const doc = sheet.ownerDocument, root = readBox(sheet), k = o.scale;
+export async function paintSheet(sheet: HTMLElement, o: { scale: number; fontCss: string; turn?: Turn }): Promise<{ canvas: HTMLCanvasElement; report: PaintReport }> {
+  const doc = sheet.ownerDocument, root = readBox(sheet), k = o.scale, turn = o.turn ?? turns();
   const s = newSink();
-  walk(s, sheet, 1, o.fontCss);
+  await inTurns(walk(s, sheet, 1, o.fontCss), turn);
   const cv = doc.createElement('canvas');
   cv.width = Math.round(root.width * k); cv.height = Math.round(root.height * k);
   const g = cv.getContext('2d', { willReadFrequently: true });
@@ -529,7 +533,11 @@ export async function paintSheet(sheet: HTMLElement, o: { scale: number; fontCss
   g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
   // (everything is drawn in the page's own CSS px: the sheet's corner is the canvas's, and one CSS px is `scale` canvas pixels)
   g.setTransform(k, 0, 0, k, -root.left * k, -root.top * k);
-  for (const op of s.ops) { try { op(g); } catch (e) { s.warnings.push(`a drawing step failed: ${String((e as Error)?.message ?? e).slice(0, 80)}`); } }
+  for (const op of s.ops) {
+    // (a rest leaves the canvas's transform and alpha as they are: nothing else draws on this canvas)
+    if (turn.due()) await turn.rest();
+    try { op(g); } catch (e) { s.warnings.push(`a drawing step failed: ${String((e as Error)?.message ?? e).slice(0, 80)}`); }
+  }
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
   letGo(s);
   const reasons: string[] = [];
@@ -553,9 +561,11 @@ export async function paintSheet(sheet: HTMLElement, o: { scale: number; fontCss
 /** A sheet drawn as one page of a PDF, from the layout the page already has (never laid out again): every letter is set as text in the PDF's own font at the box the layout gave it, every box,
  *  rule and gradient is a shape, every figure a picture (`raster` reads one as pixels). Checked against that layout like the canvas drawing: a page with letters missing is refused, not written. */
 type Raster = (img: CanvasImageSource, w: number, h: number) => Pixels | null;
-export async function paintSheetPdf(sheet: HTMLElement, o: { fonts: PdfFonts; fontCss: string; raster: Raster }): Promise<{ draw: PdfDraw; report: PaintReport }> {
-  const root = readBox(sheet), s = newSink();
-  walk(s, sheet, 1, o.fontCss);
+export async function paintSheetPdf(
+  sheet: HTMLElement, o: { fonts: PdfFonts; fontCss: string; raster: Raster; turn?: Turn },
+): Promise<{ draw: PdfDraw; report: PaintReport }> {
+  const root = readBox(sheet), s = newSink(), turn = o.turn ?? turns();
+  await inTurns(walk(s, sheet, 1, o.fontCss), turn);
   await o.fonts.prepare(s.faces);
   await Promise.all(s.imgs);
   const draw = new PdfDraw(o.fonts, { left: root.left, top: root.top, width: root.width, height: root.height }, o.raster);
@@ -563,7 +573,10 @@ export async function paintSheetPdf(sheet: HTMLElement, o: { fonts: PdfFonts; fo
   // lint-ok raw-colour: the paper under the sheet is white whatever the app's look, as the printed page is (PAPER_VARS --paper)
   draw.fillStyle = 'rgb(255, 255, 255)'; draw.fillRect(root.left, root.top, root.width, root.height);
   let failed = 0;
-  for (const op of s.ops) { try { op(draw); } catch (e) { failed++; s.warnings.push(`a drawing step failed: ${String((e as Error)?.message ?? e).slice(0, 80)}`); } }
+  for (const op of s.ops) {
+    if (turn.due()) await turn.rest();
+    try { op(draw); } catch (e) { failed++; s.warnings.push(`a drawing step failed: ${String((e as Error)?.message ?? e).slice(0, 80)}`); }
+  }
   letGo(s);
   const reasons: string[] = [];
   if (s.letters && s.drawn / s.letters < PDF_LETTERS_FOUND) reasons.push(`only ${s.drawn} of ${s.letters} letters of the page were found a box to be drawn in`);

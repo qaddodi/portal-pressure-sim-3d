@@ -182,3 +182,8 @@ Tests: `tests/notes-pdf.test.ts` (the file, read back the way a PDF reader reads
 - **Letters are placed before they are drawn (15 Dec 2026).** From 14 Dec 8:30 PM Eastern (ce4985740) a soft hyphen the line did not break at made its drawing step read a place it did not have and throw;
   every sheet carries such hyphens, every sheet was refused, and Print notes made no PDF at all, only the notes page with its Print button. `notes-paint.ts letterAt` settles each letter's place
   (or that it prints nothing) when the drawing is planned, so a drawing step never meets a letter without one (`tests/notes-paint-order.test.ts`).
+- **Long work takes turns (15 Dec 2026, his words: "the app freezes while the printing is preparing?").** Print notes makes the PDF in a frame of the app's own origin, so all of its work runs on
+  the app's one main thread: each sheet's drawing, each picture's writing and each figure's pixel passes were one task each, and the app could neither draw nor hear a tap until it ended.
+  `src/clock/slice.ts` gives long work turns of `TURN_MS` (the background step cap): the sheet walk (`notes-paint.ts walk`) is a generator run by `inTurns`, the drawing steps, the pictures'
+  pixel split (`pdf-page.ts splitSteps`, SPLIT_STEP pixels a step) and the figure's passes (`figures/in-app.ts`) rest in a task of their own between turns (`tests/notes-turns.test.ts`).
+  The sheet layout itself (`notes-pages.ts paginate`) is still one task; its owner is asked to give it turns the same way.

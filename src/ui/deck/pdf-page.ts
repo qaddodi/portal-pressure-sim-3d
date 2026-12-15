@@ -2,16 +2,30 @@
 // and the pages tree, the catalog and the information that close the file. Reads what pdf-draw.ts collected; knows nothing of the notes.
 import { deflate, n3, pdfText, type PdfFile } from './pdf-file.ts';
 import type { PdfDraw, Pixels } from './pdf-draw.ts';
+import { inTurns, turns, type Turn } from '../../clock/slice.ts';
+
+/** Pixels split in one step of `splitSteps`: about a millisecond of work on a phone, so a 6 MP figure is many short steps, never one long task (clock/slice.ts). */
+export const SPLIT_STEP = 1 << 17;
+
+/** `splitPixels` as a walk that may rest after every SPLIT_STEP pixels. */
+export function* splitSteps(px: Pixels): Generator<void, { rgb: Uint8Array; alpha: Uint8Array | null }, void> {
+  const n = px.w * px.h, rgb = new Uint8Array(n * 3), alpha = new Uint8Array(n);
+  let clear = false;
+  for (let from = 0; from < n; from += SPLIT_STEP) {
+    const to = Math.min(n, from + SPLIT_STEP);
+    for (let i = from, j = from * 3; i < to; i++, j += 3) {
+      rgb[j] = px.rgba[i * 4]!; rgb[j + 1] = px.rgba[i * 4 + 1]!; rgb[j + 2] = px.rgba[i * 4 + 2]!;
+      const a = px.rgba[i * 4 + 3]!; alpha[i] = a; if (a < 255) clear = true;
+    }
+    if (to < n) yield;
+  }
+  return { rgb, alpha: clear ? alpha : null };
+}
 
 /** A picture's pixels as the PDF holds them: the colour (RGB, three bytes a pixel) and, when any pixel is not opaque, the transparency (one byte a pixel). */
 export function splitPixels(px: Pixels): { rgb: Uint8Array; alpha: Uint8Array | null } {
-  const n = px.w * px.h, rgb = new Uint8Array(n * 3), alpha = new Uint8Array(n);
-  let clear = false;
-  for (let i = 0, j = 0; i < n; i++, j += 3) {
-    rgb[j] = px.rgba[i * 4]!; rgb[j + 1] = px.rgba[i * 4 + 1]!; rgb[j + 2] = px.rgba[i * 4 + 2]!;
-    const a = px.rgba[i * 4 + 3]!; alpha[i] = a; if (a < 255) clear = true;
-  }
-  return { rgb, alpha: clear ? alpha : null };
+  const walk = splitSteps(px);
+  for (;;) { const r = walk.next(); if (r.done) return r.value; }
 }
 
 /** A picture is written as a JPEG, not as lossless pixels, only when it has at least this many pixels and the JPEG is under this share of the lossless size
@@ -19,12 +33,17 @@ export function splitPixels(px: Pixels): { rgb: Uint8Array; alpha: Uint8Array | 
 export const JPEG_MIN_PIXELS = 40_000, JPEG_SHARE = 0.6;
 
 /** Writes one drawn page under `parent`; returns the page's object number. `jpeg` makes a JPEG of a picture's colour (over white), or null when it cannot: it is tried for each large picture
- *  and used when it is much the smaller (the transparency stays lossless either way). */
-export async function addPage(pdf: PdfFile, parent: number, draw: PdfDraw, o: { jpeg?(px: Pixels): Promise<Uint8Array | null> } = {}): Promise<number> {
+ *  and used when it is much the smaller (the transparency stays lossless either way). `turn` is the long work's turns: each picture rests between its steps. */
+export async function addPage(
+  pdf: PdfFile, parent: number, draw: PdfDraw, o: { jpeg?(px: Pixels): Promise<Uint8Array | null>; turn?: Turn } = {},
+): Promise<number> {
+  const turn = o.turn ?? turns();
   const content = await pdf.addPacked('', new TextEncoder().encode(draw.content()));
   const xobj: string[] = [];
   for (const im of draw.images) {
-    const { rgb, alpha } = splitPixels(im.px);
+    await turn.give();
+    const { rgb, alpha } = await inTurns(splitSteps(im.px), turn);
+    await turn.give();
     const mask = alpha ? await pdf.addPacked(`/Type /XObject /Subtype /Image /Width ${im.px.w} /Height ${im.px.h} /ColorSpace /DeviceGray /BitsPerComponent 8`, alpha) : 0;
     const dict = `/Type /XObject /Subtype /Image /Width ${im.px.w} /Height ${im.px.h} /ColorSpace /DeviceRGB /BitsPerComponent 8${mask ? ` /SMask ${mask} 0 R` : ''}`;
     const z = await deflate(rgb), cut = o.jpeg && im.px.w * im.px.h >= JPEG_MIN_PIXELS ? await o.jpeg(im.px).catch((): null => null) : null;

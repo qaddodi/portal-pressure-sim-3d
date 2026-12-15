@@ -5,6 +5,7 @@
 // Why here and not in a frame: a frame is a second whole app (its GL, its engine) beside the reader's, and an iPhone let the page go twice (13 Dec: in the page, then in a tab of its own).
 // One app draws everything; what the walk changed (the talk and where it was, the look, the flow marks, the clock's speed) is put back when it ends, stopped or not.
 import { clock } from '../../../clock/frame.ts';
+import { nextTask } from '../../../clock/idle.ts';
 import { useUi } from '../../ui-store.ts';
 import { talkId } from '../../../state/deck.ts';
 import { startTalk, leaveTalk } from '../../shell/talk.ts';
@@ -200,17 +201,23 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
     g.drawImage(shot.canvas, (room.x - shot.css.x) * k, (room.y - shot.css.y) * k, room.w * k, room.h * k, 0, 0, out.width, out.height);
     const items = readLayers([...document.querySelectorAll('.lb-layer:not(.lb-key-layer)')])
       .filter((i): i is Item => i.k === 'text' || i.k === 'line' || i.k === 'path' || i.k === 'box');
+    // (what follows reads only the picture and the names already read: each pixel pass is a task of its own, so the app round the notes keeps drawing and hearing taps while a figure is
+    //  made; owner, 15 Dec: "the app freezes while the printing is preparing?", clock/slice.ts)
+    await nextTask();
     // (the tile cropped to its subject: a drawing that lies wholly inside the picture is cut down to its box, its names and 3% (wrap.ts inkCrop),
     //  and its fade narrows to the paper's edge; one the room cuts is left. Only a figure alone in its block: the panels of a group share one stage and one scale, group.ts)
     const cut = tight ? cropTo(out, ground, nameRects(items, room), room, shot, k, g) : null;
     let feather: number | undefined;
     if (cut) { free(out); out = cut.out; room = cut.room; feather = WHOLE_FEATHER; }
+    await nextTask();
     // (the wrap design: the picture's alpha and outline, from the picture before it is encoded; the names count as part of the figure's outline)
     const wrap = wrapOf(out, ground, nameRects(items, room), id, feather);
+    await nextTask();
     // (then the print copy's ground turned to paper white, so the fade softens only the drawing's cut edges: critique rec 8; the alpha above was read from the picture as drawn)
-    if (wrap && !wrap.plate) paperPicture(out, ground, wrap);
+    if (wrap && !wrap.plate) { paperPicture(out, ground, wrap); await nextTask(); }
     // (the figure judged as it prints: the ground bleeding round an island, a scene's frame not fading to paper, near-black areas; named on the figure and in the console, never hidden)
     const faults = wrap ? printFaults(out, wrap) : [];
+    await nextTask();
     // (where a name may not stand on paper: the strong ink of the picture as it prints)
     const inkPx = readCopy(out, INK_W), ink = inkPx
       ? inkAttr(bodied(inkGrid(inkPx, undefined, wrap?.plate ? parseColour(ground) ?? undefined : undefined), inkPx, wrap), inkPx.w, inkPx.h)

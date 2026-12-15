@@ -6,6 +6,7 @@
 // PDF viewer shows it,
 // on a Mac, an iPad and an iPhone alike. A sheet that fails its own check, or any step that cannot finish, makes no PDF: the caller shows the notes as the page with its Print button, as before.
 import { clock, type TimerId } from '../../clock/frame.ts';
+import { turns } from '../../clock/slice.ts';
 import { readBox } from '../layout-snap.ts';
 import { fadeAway } from '../fade-dom.ts';
 import { D_SMALL, EASE_ARRIVE } from '../motion.ts';
@@ -80,16 +81,21 @@ export async function notesPdf(
     const total: PdfStats = { sheets: 0, letters: 0, drawn: 0, lost: 0, failed: 0 };
     const pdf = new PdfFile(), pagesId = pdf.reserve(), fonts = new PdfFonts(env.files, pdf), pages: number[] = [];
     const raster = (img: CanvasImageSource, w: number, h: number) => pixelsOf(doc, img, w, h, PDF_FIGURE_PER_PX);
+    // (one set of turns for the whole PDF: the drawing and the writing rest every few ms, so the page this is made in, the app itself when it is made in the background, keeps drawing and
+    //  hearing taps; owner, 15 Dec: "the app freezes while the printing is preparing?")
+    const turn = turns();
     for (let i = 0; i < sheets.length; i++) {
       env.progress(i / sheets.length, PDF_WORDS.page(i + 1, sheets.length));
-      const { draw, report } = await paintSheetPdf(sheets[i]!, { fonts, fontCss: inlined.css, raster });
+      await turn.rest();
+      const { draw, report } = await paintSheetPdf(sheets[i]!, { fonts, fontCss: inlined.css, raster, turn });
       total.sheets++; total.letters += report.letters; total.drawn += report.drawn; total.lost += report.lost ?? 0; total.failed += report.failed ?? 0;
       if (!report.ok) throw new Error(`page ${i + 1}: ${report.reasons.join('; ')}`);
       if (draw.warnings.has('a picture could not be read')) throw new Error(`page ${i + 1}: a figure's picture could not be read`);
       const box = readBox(sheets[i]!);
       if (box.width < 100 || box.height < 100) throw new Error(`page ${i + 1} has no size`);
-      pages.push(await addPage(pdf, pagesId, draw, { jpeg: (px) => jpegOfPixels(doc, px) }));
+      pages.push(await addPage(pdf, pagesId, draw, { jpeg: (px) => jpegOfPixels(doc, px), turn }));
     }
+    await turn.rest();
     await fonts.embed();
     env.stats?.(total);
     return closePdf(pdf, pagesId, pages, title);
