@@ -21,8 +21,9 @@ test('a caption says for whom: the case a picture names, or the patient of its s
   assert.equal(chartSubject(svg('data-name="Schistosomiasis" aria-label="x"')), 'schistosomiasis');
   assert.equal(chartSubject(profile), '');
   // (the patient of a slide: its level, else the cause its title names; a proper name keeps its capitals)
-  assert.equal(chartSubject(profile, { site: 'pre' }), 'portal vein thrombosis');
-  assert.equal(chartSubject(profile, { site: 'post' }), 'Budd–Chiari syndrome');
+  assert.equal(chartSubject(profile, { title: 'Portal vein thrombosis (PVT)' }), 'portal vein thrombosis');
+  assert.equal(chartSubject(profile, { site: 'pre' } as { title?: string }), '', 'the level is where the highest lesion sits: it names no patient');
+  assert.equal(chartSubject(profile, { title: 'Budd–Chiari syndrome' }), 'Budd–Chiari syndrome');
   assert.equal(slideCause({ title: 'Right heart failure' }), 'right heart failure');
   assert.equal(slideCause({ title: 'Where does the pressure fall?' }), '');
   assert.equal(midSentence('Cirrhosis'), 'cirrhosis');
@@ -98,7 +99,7 @@ test('a chart sentence of a known kind is read into the phrase a journal prints 
   assert.equal(tidyName('ppg and he risk (model) over 60 days'), 'PPG and HE risk over 60 days');
   assert.equal(chartName(svg('aria-label="main portal vein in cross-section: 100% of the lumen occluded"')), ' Main portal vein in cross-section.');
   assert.equal(chartName(svg('aria-label="PPG and sinusoidal flow, 20 s after stent open: PPG 18.8 mmHg to 8.4 mmHg"')), ' PPG and sinusoidal flow after stent open.');
-  assert.equal(chartName(svg('aria-label="Degree of portal vein occlusion, the patient\'s path lit. Remnant lumen 0%"')), ' Degree of portal vein occlusion, the patient\'s path lit.');
+  assert.equal(chartName(svg('aria-label="Degree of portal vein occlusion, the patient\'s path lit. Remnant lumen 0%"')), ' Degree of portal vein occlusion.');
   // (a chart that says nothing a caption can use takes the words of its slide)
   assert.equal(chartName(svg('aria-label="HVPG 14.5 mmHg, from 16.6"'), '', 'Propranolol lowers the HVPG'), ' Propranolol lowers the HVPG.');
 });
@@ -116,12 +117,14 @@ test('over every talk, no two chart captions of one talk read the same, and a pr
     for (const id of IDS) {
       const d = await reg.loadBuiltin(id), charts: Map<string, string[]> = await nc.deckCharts(d);
       const html: string = h.handoutHTML(d, [], '', charts);
-      const caps = [...html.matchAll(/<p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name">([^<]*)<\/span>/g)].map((m) => m[1]!.trim());
+      const caps = [...html.matchAll(/<p class="pic-cap"><b class="[ft]k-no">(?:Fig\. |Table )\d+<\/b><span class="fk-name">([^<]*)<\/span>/g)].map((m) => m[1]!.trim());
       captions += caps.length;
       // (B1: every chart in print has its number and its caption)
       // (a table is numbered in its own sequence, Table 1: it is no figure)
-      for (const m of html.matchAll(/<figure class="pic(?![^"]*\btbl\b)[^"]*"[^>]*>([\s\S]*?)<\/figure>/g)) if (!/<p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name">\s*\S/.test(m[1]!)) bald.push(`${id}: ${(/aria-label="([^"]{0,60})/.exec(m[1]!)?.[1] ?? '').trim()}`);
+      for (const m of html.matchAll(/<figure class="pic(?![^"]*\btbl\b)[^"]*"[^>]*>([\s\S]*?)<\/figure>/g)) if (!/<p class="pic-cap"><b class="[ft]k-no">(?:Fig\. |Table )\d+<\/b><span class="fk-name">\s*\S/.test(m[1]!)) bald.push(`${id}: ${(/aria-label="([^"]{0,60})/.exec(m[1]!)?.[1] ?? '').trim()}`);
       // (B2: a caption starts with a capital, holds no lower-case abbreviation, no "(model)", no unit after a comma)
+      // (C2: no machine string: "Section 6.", "(model)", "the patient's path lit")
+      for (const c of caps) if (/\bSection \d|path lit|\(model\)/.test(c)) bad.push(`${id}: machine words: ${c}`);
       for (const c of caps) if (!/^[\p{Lu}\d“"]/u.test(c) || /\b(?:ppg|hvpg|psg|whvp|fhvp|lsm)\b|\(model\)|,\s*(?:mmHg|kPa|L\/min|K\/µL|g\/dL)\b/.test(c)) bad.push(`${id}: ${c}`);
       const seen = new Set<string>();
       for (const c of caps) { if (seen.has(c)) same.push(`${id}: ${c}`); seen.add(c); }
@@ -241,7 +244,7 @@ test('a compare panel that is not the slide\'s own case says so in its caption, 
       assert.equal(a.button!.other ?? null, st.other, `${id}/${a.slide}/${st.label}: the ask carries the button's mark`);
       if (st.own || opt.how === 'lens' || opt.how === 'unit') { assert.equal(st.other, null, `${id}/${a.slide}/${st.label}: the slide's own case needs no mark`); own++; continue; }
       if (opt.preset || opt.patient) assert.equal(st.other, 'patient', `${id}/${a.slide}/${st.label}: a patient of its own says so`);
-      else if (opt.how === 'params') assert.equal(st.other, 'case', `${id}/${a.slide}/${st.label}: a button that is not the slide's own case says so`);
+      else assert.equal(st.other, null, `${id}/${a.slide}/${st.label}: the same patient with another thing done is named by its own words, not marked as another patient`);
       if (st.other) {
         marked++;
         // (the panel carries the mark, and the group's caption prints it after the panel's words)
@@ -250,14 +253,36 @@ test('a compare panel that is not the slide\'s own case says so in its caption, 
         assert.equal(readOther(panel), st.other);
         const ownPanel = stampState(tagPanel(base, { label: 'Own', lens: a.lens }), { ...a, button: { ...a.button!, own: true, other: undefined } });
         const html = groupHTML([ownPanel, panel], 2);
-        const word = st.other === 'patient' ? 'another patient' : 'another case';
+        const word = 'another patient';
         assert.match(html, new RegExp(`\\(${word}\\)`), `${id}/${a.slide}/${st.label}: the caption says ${word}`);
         assert.equal((html.match(/another (patient|case)/g) ?? []).length, 1, 'only the other panel says it');
       }
     }
   }
-  assert.ok(marked >= 40 && own >= 60, `${marked} marked panels, ${own} own/lens/unit panels`);
+  assert.ok(marked >= 20 && own >= 60, `${marked} marked panels, ${own} own/lens/unit panels`);
   // (the design lead's case: the TIPS Doppler's stenosis row; the slide is on the distal stenosis, the mid-stent one is another patient)
   const t = (await loadBuiltin('tips-doppler'))!, narrow = t.slides.find((s) => s.id === 'narrow')!;
   assert.deepEqual(buttonStates(narrow)!.map((b) => [b.label, b.other]), [['Proximal stenosis', 'patient'], ['Mid-stent stenosis', 'patient'], ['Distal stenosis', null]]);
+});
+
+test('a study\'s card is a table of the study: "Table N", the citation and what it found (history, design lead 15 Dec 2026)', async () => {
+  const { captionFromLabel } = await import('../src/ui/deck/figures/chart-caption.ts');
+  const label = 'Lebrec 1981, N Engl J Med. Who: 74 patients with cirrhosis. Counted: Patients free of recurrent GI bleeding. Found: Free of rebleeding at one year: 96% on propranolol, 50% on placebo. Limit: A small trial.';
+  assert.equal(captionFromLabel(label), 'Lebrec 1981, N Engl J Med. Free of rebleeding at one year: 96% on propranolol, 50% on placebo');
+  assert.equal(captionFromLabel('Garcia-Tsao 1985, Hepatology. Who: 93 patients with alcohol-associated cirrhosis'), 'Garcia-Tsao 1985, Hepatology', 'a card with no finding is named by its citation');
+  const { createServer } = await import('vite');
+  ensureChartsBaked();
+  const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false } });
+  try {
+    const nc = await server.ssrLoadModule('/src/ui/deck/notes-charts.ts');
+    const reg = await server.ssrLoadModule('/src/decks/registry.ts');
+    const h = await server.ssrLoadModule('/src/ui/deck/handout.ts');
+    const d = await reg.loadBuiltin('history');
+    const html: string = h.handoutHTML(d, [], '', await nc.deckCharts(d));
+    const tables = [...html.matchAll(/<b class="tk-no">Table (\d+)<\/b><span class="fk-name">([^<]*)<\/span>/g)];
+    assert.ok(tables.length >= 11, `${tables.length} study tables`);
+    assert.deepEqual(tables.map((m) => Number(m[1])), tables.map((_, i) => i + 1), 'one sequence');
+    assert.ok(tables.every((m) => /^ \S+ \d{4}, [^.]+\. \S/.test(m[2]!)), 'each says its citation and then what it found');
+    assert.doesNotMatch(html, /<b class="fk-no">Fig\. \d+<\/b><span class="fk-name"> (?:Lebrec|Garcia-Tsao) /, 'no study is a figure');
+  } finally { await server.close(); }
 });

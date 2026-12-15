@@ -330,3 +330,24 @@ test('T3. a row\'s name and the lines under it never end on a word alone', async
   const html = summaryTableHTML(d, [d.slides.find((x) => x.table?.of?.length)!], (id) => fps[d.slides.findIndex((x) => x.id === id)] ?? null, 1);
   assert.match(html, /zone\u00a03/, 'the lobule table prints "zone 3" together');
 });
+
+// ---- TIPS complete: the stents' PSG is told apart by its number (owner's default, 15 Dec) ---------------------------------------------------------------------------------------------
+
+test('TIPS complete prints the PSG number in the 8, 10 and 12 mm rows so the rows can be told apart; every other cell of every table stays arrows only', async () => {
+  const { summaryTableHTML } = await import('../src/ui/deck/notes-table.ts');
+  const d = decks.find((x) => x.id === 'tips-complete')!, fps = fpsOf(d);
+  const s = d.slides.find((x) => x.table?.of?.length)!;
+  const html = summaryTableHTML(d, [s], (id) => fps[d.slides.findIndex((x) => x.id === id)] ?? null, 1);
+  assert.deepEqual(s.table!.numbers, ['ppg']);
+  const rows = [...(html.split('<tbody>')[1] ?? '').matchAll(/<tr( class="ref")?><th[^>]*>([\s\S]*?)<\/th>([\s\S]*?)<\/tr>/g)].filter((m) => !m[1]);
+  assert.equal(rows.length, 3, 'the three stent rows');
+  const cellsOf = (tr: string) => [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1]!);
+  const ppg = rows.map((r) => cellsOf(r[3]!)[0]!);
+  const nums = ppg.map((c) => /<span class="n">([\d.]+)<\/span> <span class="ta">/.exec(c)?.[1]);
+  assert.ok(nums.every(Boolean), `the PSG cell is the number, then the arrow: ${ppg.join(' | ')}`);
+  assert.equal(new Set(nums).size >= 2, true, `the numbers tell the 8 mm and the 12 mm stents apart: ${nums.join(', ')}`);
+  for (const r of rows) for (const c of cellsOf(r[3]!).slice(1)) assert.doesNotMatch(c.replace(/<span class="ls">[^<]*<\/span>/, ''), /\d/, `the other columns stay arrows only: ${c}`);
+  // (only a deck that names a column prints numbers: every other table's patient cells carry none, and a named column is one the table has)
+  for (const { s: t, name } of tables) for (const k of t.table!.numbers ?? []) assert.ok((t.table!.cols ?? []).includes(k), `${name}: numbers names a column the table has (${k})`);
+  assert.deepEqual(tables.filter((t) => t.s.table!.numbers).map((t) => t.name), ['tips-complete/summary'], 'one table asks for numbers');
+});

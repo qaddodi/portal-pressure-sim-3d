@@ -14,7 +14,8 @@ const UNIT = /,\s*(?:mmHg|kPa|L\/min|K\/µL|g\/dL|mL\/day|cm\/s|mm|%|L|kg|\/min)
 const capital = (t: string): string => (t ? t[0]!.toUpperCase() + t.slice(1) : t);
 /** A name as a caption writes it: no formula in brackets, no "(model)", no unit after a comma, abbreviations in capitals. */
 export function tidyName(t: string): string {
-  const bare = t.replace(/\s*\([^)]*\)/g, '').replace(UNIT, '').replace(/,\s*\d+\s*s\b(?=\s+after)/, '');
+  // (the path chart's label says how it is drawn, "..., the patient's path lit": a how-it-is-drawn phrase is not a name)
+  const bare = t.replace(/,?\s*the patient['’]s path lit\b/i, '').replace(/\s*\([^)]*\)/g, '').replace(UNIT, '').replace(/,\s*\d+\s*s\b(?=\s+after)/, '');
   const caps = bare.replace(/\b[A-Za-z]{2,5}\b/g, (w) => (ACRONYMS.has(w.toUpperCase()) ? w.toUpperCase() : w));
   return caps.replace(/\bhe risk\b/g, 'HE risk').replace(/\s{2,}/g, ' ').trim();
 }
@@ -31,12 +32,17 @@ const axisOf = (t: string): string => lcFirst(tidyName(t));
  *  The Child–Pugh card: "Child–Pugh A 5: Bilirubin 1, …". */
 export function captionFromLabel(label: string): string {
   const trial = /^(.+? trial): patients/.exec(label) ?? /^(.+?)\. Who:/.exec(label) ?? /^(.+?, side by side)\./.exec(label);
+  // (a study's card is a table of the study: its caption is the citation and its finding, as a journal's table says what it found;
+  // history printed "Lebrec 1981, N Engl J Med" and nothing more, 15 Dec 2026)
+  const found = /\. Who: [\s\S]*?\bFound: (.+?)(?:\s+Limit:|\s*$)/.exec(label)?.[1];
+  if (trial && found) return `${trial[1]!.trim()}. ${found.trim().replace(/\.$/, '')}`;
   if (trial) return trial[1]!.trim();
   if (/^Child–Pugh [ABC] \d+:/.test(label)) return 'Child–Pugh score';
   // (the change-from-healthy chart grows by a state a slide: its caption names the readings it draws and the last state it has reached, B5;
   // the state stands after a colon, so its own capital is right)
   const shift = /^Change from healthy: .*?;?\s*([^;]+?), CO [\d.]+%[^;]*$/.exec(label);
   if (shift) return `Change from healthy in cardiac output, resistance, pressure, volume and inflow. Last step: ${shift[1]!.trim()}`;
-  const m = /^([^:.]+?) against (.+?)(?:,\s*-?[\d.−]+ to |\s*[:;]|\s*$)/.exec(label);
+  // (a chart's own name may stand before it, "Treatment menu: PPG against the share shunted…": the caption is what is drawn against what, not the chart's name)
+  const m = /^(?:[^:.]{2,60}:\s+)?([^:.]+?) against (.+?)(?:,\s*-?[\d.−]+ to |\s*[:;]|\.\s|\s*$)/.exec(label);
   return m ? `${seriesOf(m[1]!)} against ${axisOf(m[2]!)}` : '';
 }

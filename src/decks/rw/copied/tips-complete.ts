@@ -908,6 +908,9 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ],
    "asc": false,
    "vs": "first",
+   "numbers": [
+    "ppg"
+   ],
    "rowHead": "State",
    "of": [
     {

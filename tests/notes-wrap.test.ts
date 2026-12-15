@@ -553,7 +553,7 @@ test('the magazine page (owner 13 Dec: "Make notes better magazine like"): a jou
   assert.match(CSS, /\.full\.paged \.say:not\(\.cont\) > p\.lead:first-child::first-letter \{ float: left;[^}]*font-size: 51\.6pt; line-height: 36pt;/,
     'the drop cap three lines deep, never on a paragraph that goes on');
   assert.match(CSS, /\.full\.paged \.plate-body\[data-dc\]::before \{ content: attr\(data-dc\); position: absolute; left: var\(--dc-x\);/, 'beside the figure, the plate draws the initial');
-  assert.match(CSS, /:is\(\.fig-key, \.pic-cap\) \.fk-no \{[^}]*color: var\(--accent\)/, 'the figure\'s number in its caption, in the accent');
+  assert.match(CSS, /:is\(\.fig-key, \.pic-cap\) (?:\.fk-no|:is\(\.fk-no, \.tk-no\)) \{[^}]*color: var\(--accent\)/, 'the figure\'s number in its caption, in the accent');
   assert.match(CSS, /\.fig-key \.fk-bar \{[^}]*border-radius: \.7mm;/, 'a key\'s colour bar rounded at both ends: no square corner on the page');
   assert.match(CSS, /\.paged \.sheet-head \{[^}]*border-bottom: \.5pt solid var\(--rule\)/, 'the running head over a hairline');
   assert.match(CSS, /\.paged \.sheet-foot \.n \{ font-size: 7\.6pt; font-weight: 500;[^}]*\}\s+\.paged \.sheet-foot \.n b \{[^}]*font-weight: 600; color: var\(--ink\); \}/,
@@ -1142,15 +1142,16 @@ test('a group\'s picture that cannot fit under its words heads the next sheet, a
 
 test('text never waits for a figure: past a group\'s picture that waits overleaf, the next part\'s heading and words run ahead, the heading never apart from its first words, the picture one page from its mention at most and figures in their order (design lead, 15 Dec)', () => {
   const nextWords = Array.from({ length: 60 }, (_, i) => `Next words ${i} say one thing.`).join(' ');
-  let across = 0;
+  let across = 0, acrossEq = 0;
   for (const [name, box] of BOXES) for (const kind of ['chart', 'plate'] as const) for (const pre of [4, 14, 24, 34]) {
     const d = new Doc(), page = roomOf(box), aspect = 0.6;
     d.lineChars = 60;
     d.figAtMm = page.w;
     d.figPx = ((page.w / aspect) * 96) / 25.4;
-    // (the block after the tall group opens the next part of the talk: its small line, its title, then a chart or a figure set as a plate, then its words)
+    // (the block after the tall group opens the next part of the talk: its small line, its title, then a chart or a figure set as a plate, then its words; the chart's block
+    // carries an equation under its key line, words too, which run ahead with the heading (hvpg 12, 15 Dec))
     const next = kind === 'plate' ? block(d, { fig: {}, say: 4, kick: true })
-      : el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'p', 'kick', 14), el(d, 'h2', '', 28), el(d, 'div', 'line-say', 56), el(d, 'figure', 'pic', 210)),
+      : el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'p', 'kick', 14), el(d, 'h2', '', 28), el(d, 'div', 'line-say', 56), el(d, 'div', 'eqs', 20), el(d, 'figure', 'pic', 210)),
         el(d, 'div', 'say', 0, para(d, nextWords)), el(d, 'p', 'src', 14));
     if (kind === 'plate') { all(next).find((e) => e.tagName === 'h2')!.h = 28; all(next).find((e) => e.matches('div.say'))!.children[0]!.text = nextWords; }
     const blocks = [block(d, { say: pre }), groupBlock(d, aspect, 0.9 * page.w, 6), next, block(d, { say: 8 })];
@@ -1180,6 +1181,7 @@ test('text never waits for a figure: past a group\'s picture that waits overleaf
     const ahead = nx.some((p) => es.indexOf(p) < es.indexOf(g) && on(p) < gi);
     if (ahead) {
       across++;
+      if (kind === 'chart') acrossEq++;
       for (const c of regionsOf(sheets[hi]!).at(-1)!.children) {
         const left = c.clientHeight - c.scrollHeight;
         assert.ok(left < 14 + 28 + 56 + 4 * LINE_PX, `${name}, ${kind}, ${pre}: ${Math.round(left)} px of a column left blank while the picture waits overleaf`);
@@ -1191,6 +1193,7 @@ test('text never waits for a figure: past a group\'s picture that waits overleaf
   }
   // (the words did run on past the picture across the part's heading, where the page had room for them: they waited for the figure before)
   assert.ok(across > 0, 'the next part\'s words never ran ahead of the waiting picture');
+  assert.ok(acrossEq > 0, 'a heading with an equation under it never ran ahead of the waiting picture');
 });
 
 test('a figure\'s names face the margin, never the words: a plate sets its figure on the side its names stand on and its words on the other, on every paper (owner, 15 Dec)', () => {
