@@ -420,6 +420,9 @@ function stripOf(u: Unit, doc: Document): Unit | null {
  *  pullBack's closest that keeps the type at a textbook's footnote or more. */
 export const LAST_FILL = 0.5;
 export const END_FILL: readonly number[] = [1.06, 1.12, 1.18, 1.24, 1.3, 0.96, 0.92, 0.88];
+/** The larger scales tried only when none of END_FILL fills the last page that far (first tap, 15 Dec: 7 pages, the last at 35%, the largest of END_FILL reaching 47%): the review's type at
+ *  these is still a textbook's reading size, 10.9 pt at the largest. */
+export const END_FILL_MORE: readonly number[] = [1.36, 1.42];
 /** What one more sheet counts as among the review's scales (tailReview): a page, so a scale that ends the notes a sheet sooner wins while the pages it leaves are no emptier. */
 export const END_SHEET = 1;
 /** When the last sheet fills less than TAIL_FILL of its page, one of the last TAIL_CANDS sheets with a plate is laid again in the tighter versions of TAIL_TRIES (run). */
@@ -1845,6 +1848,13 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           if (lastFill() < LAST_FILL) continue;
           const shs = kidsOf(host).slice(j), gone = shs.reduce((a, sh, i) => a + emptyShare(i === shs.length - 1, sh), 0) + END_SHEET * shs.length;
           if (gone < least - 1e-9) { least = gone; best = e; }
+        }
+        // (none of the usual scales filled the last page: the larger ones, the first of them that does)
+        for (const e of best == null ? END_FILL_MORE : []) {
+          back();
+          endE = e;
+          yield* pass(all[j]!.q, TRIES);
+          if (lastFill() >= LAST_FILL) { best = e; break; }
         }
         holes = h0;
         endE = best;
