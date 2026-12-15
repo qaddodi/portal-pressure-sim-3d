@@ -175,4 +175,20 @@ export function noLoneColumn(t: Laid): string[] {
   return out;
 }
 
-export const RULES = { figureWhole, captionGap, sourcesKept, questionsKept, caseClear, noStub, oneInitial, tableMeasure, pageBlank, noLoneColumn } as const;
+/** Text never waits for a figure (design lead, 15 Dec): a block's heading never ends a column that has room under it for HEAD_ROOM_MM of its words while they go on in a later column
+ *  (circulation p2: "Normal pressures" over 49 mm of blank paper, its figure in the next column, its words overleaf). */
+export const HEAD_ROOM_MM = 15;
+export function headWords(t: Laid): string[] {
+  const out: string[] = [];
+  t.sheets.forEach((s, i) => {
+    for (const r of regions(s)) for (const c of r.children) {
+      const top = c.children.at(-1)?.children.at(-1);
+      if (!top || !(top.tagName === 'div' && has(top, 'top')) || !top.children.some((k) => k.tagName === 'h2') || top.children.some(isFig)) continue;
+      const left = mm(r.clientHeight) - c.children.reduce((a, x) => a + mm(x.offsetHeight), 0);
+      if (left > HEAD_ROOM_MM) out.push(`${where(t, i)}: a heading over ${left.toFixed(0)} mm of blank, its words in a later column`);
+    }
+  });
+  return out;
+}
+
+export const RULES = { figureWhole, captionGap, sourcesKept, questionsKept, caseClear, noStub, oneInitial, tableMeasure, pageBlank, noLoneColumn, headWords } as const;

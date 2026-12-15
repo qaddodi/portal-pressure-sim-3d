@@ -846,6 +846,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       undo(u);
       if (fresh1) {
         const rest = split(u, true);
+        // (a heading that opens its column without its figure: the figure waits for the next column's head and the block's words fill under the heading here, as in a column that
+        // holds something (below); moved on at once it took the next column and the words went overleaf, circulation p2, 15 Dec: the column under a heading 49 mm blank)
+        if (wait && rest && wordsNext && floats(rest)) { held.push(rest); return 'ok'; }
         if (rest) { if (!next()) return rest; u = rest; continue; }
         if (!whole()) { if (!next()) return u; continue; }
         put(u);
