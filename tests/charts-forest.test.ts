@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TRIALS } from '../src/ui/charts/trial/trials.generated.ts';
-import { forestLayout, armsLayout, ratiosOf, ratioText, fmtRatio, ratesText, forestWords, FOREST_SCALE, KINDS, NO_RATIO } from '../src/ui/charts/forest/model.ts';
+import { forestLayout, armsLayout, ratiosOf, ratioText, fmtRatio, ratesText, forestWords, FOREST_SCALE, KINDS, NO_RATIO, NOT_POOLED } from '../src/ui/charts/forest/model.ts';
 import { forestFrame, armsFrame } from '../src/ui/charts/forest/frame.ts';
 import { measure } from '../src/ui/charts/measure.ts';
 import { ctxOf, eachLook, judge } from './charts-helpers.ts';
@@ -64,5 +64,25 @@ test('an arm bar is as wide as its share and its percent stands inside the bar o
   for (const [i, a] of t.arms.entries()) {
     const p = L.texts.find((x) => x.look === 'forest.pct' && x.t === `${a.rate}%`)!;
     assert.ok(p.anchor === 'end' ? bars[i]!.w > 40 : true, `${a.rate}%`);
+  }
+});
+
+test('a mark belongs to its own row at every width: nearer its name than the next row\'s, clear of every word, the reference line short of the ratio\'s words, "not pooled" said only where there is something to pool (K5)', () => {
+  const rated = all.filter((t) => ratiosOf(t).length);
+  for (const W of [330, 420]) for (const scope of [rated.slice(0, 4), rated]) {
+    const L = forestLayout(scope, W, 13, measure);
+    const marks = L.rects.filter((r) => r.look === 'forest.mk' || r.look === 'forest.mk.dim').sort((a, b) => a.y - b.y);
+    marks.forEach((m, i) => {
+      // the last word above the mark (its own row's) is nearer than the first word below it (the next row's, or a rule's caption), by a baseline against a cap height
+      const mid = m.y + m.h / 2, above = Math.max(...L.texts.filter((t) => t.y < mid).map((t) => t.y)), below = Math.min(...L.texts.filter((t) => t.y > mid).map((t) => t.y - 13 * 0.75));
+      assert.ok(mid - above < below - mid, `${W}: mark ${i} at ${mid} is nearer the words below (${below}) than those above (${above})`);
+    });
+    const ref = L.lines.filter((l) => l.look === 'forest.ref');
+    for (const l of ref) for (const t of L.texts) {
+      const hw = (t.t.length * 7) / 2, x0 = t.anchor === 'end' ? t.x - hw * 2 : t.anchor === 'middle' ? t.x - hw : t.x, x1 = x0 + hw * 2;
+      if (l.x1 >= x0 && l.x1 <= x1) assert.ok(l.y2 < t.y - 11 || l.y1 > t.y + 3, `${W}: the reference line at ${l.x1} runs through "${t.t}"`);
+    }
+    const per = KINDS.map((k) => scope.filter((t) => ratiosOf(t)[0]?.kind === k).length).filter((n) => n > 0);
+    assert.equal(L.texts.filter((t) => t.t === NOT_POOLED).length, per.filter((n) => n > 1).length || 1, 'said under each group of two or more, once when there is none');
   }
 });
