@@ -143,10 +143,9 @@ export const BALANCE_SLACK_MM = 1;
 
 /** An empty region under a plate this tall or more takes the next block's words when its plate does not fit, mm (about six lines); a shorter one is left as the sheet's foot. */
 export const WORDS_MM = 30;
-/** The sizes a figure in a column may be set at to stay there, as shares of the column. */
-export const COL_FIG_STEPS = [0.92, 0.84] as const;
-/** The widths, as shares of a column, a figure may take at a sheet's foot rather than leave the room there blank (footFig); and the least room, mm, worth trying it in. */
-export const FOOT_FIG_STEPS = [0.84, 0.76, 0.68, 0.6] as const, FOOT_ROOM_MM = 30;
+/** The least share of a column a figure is set at where neither its names nor its words say its floor (floorOf); and the least room, mm, worth setting a figure smaller in at a
+ *  sheet's foot (footFig). */
+export const FIG_FLOOR_SHARE = 0.6, FOOT_ROOM_MM = 30;
 /** The widths, as shares of a column, a figure taller than a whole column on its own is set at, the first that fits: never cut off at the page's foot (gastric-varices Figs 7 and 8, 14 Dec pm). */
 export const LONE_FIG_STEPS = [0.76, 0.68, 0.6, 0.52, 0.44, 0.36] as const;
 /** Columns that cannot be balanced still take a plate under them when one ends no more than this short of the other, mm (a figure that cannot be shared, beside the words after it). */
@@ -690,28 +689,35 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       .flatMap((x) => (x.matches('div.top') ? kidsOf(x) : [])).filter((x) => x.matches('figure.fig')).at(-1);
     const f = own ?? (u.last && u.from ? mine() : undefined);
     if (!f) return false;
-    const w = colOf(roomOf(o.box).w), was = f.style.getPropertyValue('width'), now = was ? parseFloat(was) : w;
-    for (const k of COL_FIG_STEPS) {
-      if (k * w >= now - 0.05) continue;
+    const w = colOf(roomOf(o.box).w), was = f.style.getPropertyValue('width');
+    return elastic(f, () => !overCol(col), was ? parseFloat(was) / w : 1);
+  };
+  /**
+   * Sets a figure `f` in a column smaller, a twentieth of the column at a time below `from` of it, down to its names' floor (floorOf), until `fits`: true at the first width that does; false,
+   * its width as it was, where none does. Figures are elastic (design lead rule 3, 15 Dec): one shrinks into room that would go blank, before anything moves to the next column or page.
+   */
+  const elastic = (f: HTMLElement, fits: () => boolean, from = 1): boolean => {
+    const w = colOf(roomOf(o.box).w), floor = floorOf(f), was = f.style.getPropertyValue('width');
+    for (let k = Math.min(0.95, from - 0.05); k > 0.3 - 1e-9 && k * w >= floor - 1e-6; k -= 0.05) {
       f.style.setProperty('width', `${(k * w).toFixed(1)}mm`);
-      if (!overCol(col)) return true;
+      if (fits()) return true;
     }
     if (was) f.style.setProperty('width', was); else f.style.removeProperty('width');
     return false;
   };
   /** The narrowest a figure may be set, mm: where its smallest name (a figure's, figures/svg.ts data-name, grown as far as names grow) or its smallest word (a chart's) prints at
-   *  NAME_FLOOR_PT; FOOT_FIG_STEPS' least share of a column where it says neither. */
+   *  NAME_FLOOR_PT; FIG_FLOOR_SHARE of a column where it says neither. */
   const floorOf = (f: HTMLElement): number => {
     const w = colOf(roomOf(o.box).w), all = (e: HTMLElement): HTMLElement[] => [e, ...kidsOf(e).flatMap(all)];
     const els = all(f), svg = els.find((e) => e.tagName.toLowerCase() === 'svg');
     const stageW = Number((svg?.getAttribute('viewBox') ?? '').split(/[\s,]+/)[2]);
-    if (!svg || !(stageW > 0)) return w * Math.min(...FOOT_FIG_STEPS);
+    if (!svg || !(stageW > 0)) return w * FIG_FLOOR_SHARE;
     const names = els.map((e) => Number((e.getAttribute('data-name') ?? '').split(' ')[4])).filter((v) => v > 0);
     const words = els.filter((e) => e.tagName.toLowerCase() === 'text').map((e) => Number.parseFloat(e.getAttribute('font-size') ?? '')).filter((v) => v > 0);
     const pt = NAME_FLOOR_PT * (25.4 / 72);
     if (names.length) return (pt * stageW) / (Math.min(...names) * GROW_MAX);
     if (words.length) return (pt * stageW) / Math.min(...words);
-    return w * Math.min(...FOOT_FIG_STEPS);
+    return w * FIG_FLOOR_SHARE;
   };
   /** A waiting figure set in the rest of the current column, smaller, down to its floor (floorOf); false (the column as it was) where it does not fit even there, or the column is empty. */
   const fitHere = (u: Unit): boolean => {
@@ -737,20 +743,14 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       if (!over()) return;
     }
   };
-  /** A block's figure set at the foot of the current column, smaller than a column figure may usually be (FOOT_FIG_STEPS), when that is what keeps the room there from going blank;
+  /** A block's figure set at the foot of the current column, smaller, down to its names' floor (elastic), when that is what keeps the room there from going blank;
    *  false (the column as it was) when it does not fit even so, or the column has little room. */
   const footFig = (u: Unit): boolean => {
     const f = ownFig(u);
     if (!f || mm(readMetric(col, 'clientHeight') - held1(col)) < FOOT_ROOM_MM) return false;
     put(u);
-    if (!over()) return true;
-    const w = colOf(roomOf(o.box).w);
-    for (const k of FOOT_FIG_STEPS) {
-      f.style.setProperty('width', `${(k * w).toFixed(1)}mm`);
-      if (!over()) return true;
-    }
+    if (!over() || elastic(f, () => !over())) return true;
     undo(u);
-    f.style.removeProperty('width');
     return false;
   };
   /** The next column of this region, with the charts that waited for it at its head; false at the region's last column (the sheet is full, or a region laid again ran over). */
