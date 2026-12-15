@@ -8,7 +8,7 @@ import type { DeviceClass } from '../layout/device.ts';
 import { chartType, panelType, slideType, toolType, type ChartType } from './type.ts';
 import { fitOf, ownWidth, readThenWrite, rememberBox, sizeStyleMoved, WAITING_ATTR } from './fit.ts';
 import { paletteOf, type Palette } from './palette.ts';
-import { paperPalette } from './paper-ink.ts';
+import { paperCapped, paperPalette } from './paper-ink.ts';
 import { ChartPainter } from './painter.ts';
 import type { Frame } from './scene.ts';
 import { frameTable, tableKey, type DataTable } from './table.ts';
@@ -179,7 +179,7 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
 
   // On paper (rendered to markup, no effect runs): the frame the card would draw, at the print width, as one SVG picture, in the light look throughout (a monitor's bedside black too: paper-ink.ts).
   if (env?.print) {
-    const pw = env.print.w, frame = build({ w: pw, pal: paperPalette(paletteOf(look)), type: chartType(device), look, fit: 1, still: true, paper: true });
+    const pw = env.print.w, frame = paperCapped(build({ w: pw, pal: paperPalette(paletteOf(look)), type: chartType(device), look, fit: 1, still: true, paper: true }), pw);
     // (the card's own drawing: its rounded corners, its words at the card's sizes, so nothing on paper looks worse than in the app; svg.ts)
     return frame.shapes.length ? <div data-print-chart="" dangerouslySetInnerHTML={{ __html: frameSvg(frame, `p${uid.replace(/\W+/g, '')}`, name) }} /> : null;
   }
