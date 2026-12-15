@@ -6,10 +6,10 @@ import { textbook, TYPOGRAPHY } from '../src/decks/say/textbook.ts';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 
-test('a prefix is closed before a lower-case word; a capital or a digit keeps its hyphen', () => {
+test('non and re close before a lower-case word; post keeps its hyphen before a procedure', () => {
   assert.equal(textbook('non-invasive tests in non-obese patients, a non-responder'), 'noninvasive tests in nonobese patients, a nonresponder');
-  assert.equal(textbook('Non-bleeding varices, post-banding ulcers, re-titrate and re-evaluate'), 'Nonbleeding varices, postbanding ulcers, retitrate and reevaluate');
-  assert.equal(textbook('after post-TIPS and pre-TIPS pressure'), 'after post-TIPS and pre-TIPS pressure');
+  assert.equal(textbook('Non-bleeding varices, postbanding ulcers, re-titrate and re-evaluate'), 'Nonbleeding varices, post-banding ulcers, retitrate and reevaluate');
+  assert.equal(textbook('after post-TIPS and pre-TIPS pressure, post-paracentesis'), 'after post-TIPS and pre-TIPS pressure, post-paracentesis');
 });
 
 test('a span of percent says its unit once; a change from one value to another keeps both', () => {
@@ -29,7 +29,7 @@ test('no printed word of any talk keeps a form the rules close', async () => {
   for (const id of ids) {
     const text = handoutHTML((await loadBuiltin(id))!).replace(/<[^>]+>/g, ' ');
     for (const [re, name] of [
-      [/\b(?:[Nn]on|[Pp]ost|[Rr]e)-[a-z]{3}/, 'an open prefix'], [/(?<!from )(?<![\d.])\d+(?:\.\d+)?% to \d+(?:\.\d+)?%/, 'a percent span with two signs'],
+      [/\b(?:[Nn]on|[Rr]e)-[a-z]{3}|\bpostbanding\b/i, 'an open prefix'], [/(?<!from )(?<![\d.])\d+(?:\.\d+)?% to \d+(?:\.\d+)?%/, 'a percent span with two signs'],
       [/\b[xyz] axis\b/, 'x axis'], [/\d %/, 'a spaced percent sign'],
     ] as const) { const m = re.exec(text); if (m) bad.push(`${id}: ${name}: ${m[0]}`); }
   }
