@@ -14,6 +14,7 @@ import { withStates } from './states.ts';
 import { figureStops, sliderOf } from './slider-stops.ts';
 import { withDays, type Rest } from './timeline.ts';
 import { withSteps } from './proc-steps.ts';
+import { stationWidenFor } from '../camera-ask.ts';
 
 /** The paper box a figure is drawn in, CSS px (recs.md section 4, choice 4): neither a phone's nor a Mac's framing but the same for every reader. Both short sides are under 390 px, so the
  *  names take the phone's sizes (scene/labels/type.ts fluid) and print at about 8 to 9 pt at a column's width. `tall` is for a subject taller than it is wide (the whole body). */
@@ -67,6 +68,12 @@ export const WIDE_VIEWS: ReadonlySet<string> = new Set(['sinusoid']);
  *  the shape of the whole free room, not the Mac's. */
 export const WIDE_ASPECT = 1.7;
 export const WIDE_FRAME = { w: 1700, h: 800 } as const;
+/** What a panel shows of its view's own station: its view's name for a panel of a stepped group (Lobule Fig. 1: portal tract, sinusoid, central vein), none for a compare button's panel (its
+ *  name is the state it shows, "Pressure" or "Pressure drop", on the same camera). */
+const stationName = (a: Pick<FigureAsk, 'label' | 'button'>): string | null => (a.button ? null : a.label);
+/** How much wider the notes frame this figure's station (camera-ask.ts stationWidenFor): not when its block steps from one station to the next. */
+export const widenOf = (asks: readonly FigureAsk[], a: FigureAsk): number => stationWidenFor(stationName(a), asks.filter((x) => x.of === a.of).map(stationName));
+
 /** A block's figures are all drawn in the wide frame when every one of them shows a wide view (they share one stage and one scale, group.ts: never one wide panel beside a square one). */
 export function withWide(d: Pick<Deck, 'slides'>, asks: FigureAsk[]): FigureAsk[] {
   const view = (a: FigureAsk): string | undefined => d.slides.find((s) => s.id === a.slide)?.scene?.view;

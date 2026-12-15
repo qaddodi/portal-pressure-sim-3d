@@ -20,8 +20,8 @@ import { readStyle } from '../../layout-snap.ts';
 import type { Item } from '../../shell/figure-image.ts';
 import { caseOf, type Deck } from '../../../decks/schema.ts';
 import { LOOKS, type LookChoice } from '../../../looks/looks.ts';
-import { MICRO_RATIO, MICRO_QUALITY, isMicroscope, type FigureAsk } from './blocks.ts';
-import { notesCamera, stationWidenFor } from '../camera-ask.ts';
+import { MICRO_RATIO, MICRO_QUALITY, isMicroscope, widenOf, type FigureAsk } from './blocks.ts';
+import { notesCamera } from '../camera-ask.ts';
 import { notesFrame } from '../../../scene/camera/notes-frame.ts';
 import { aloneInBlock, frameInset } from './fit.ts';
 import { notesNames } from '../../../scene/labels/notes-names.ts';
@@ -313,7 +313,7 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
       if (on.stopped()) break;
       const a = asks[i]!;
       on.at(i);
-      notesCamera.stationWiden = stationWidenFor(a.label);
+      notesCamera.stationWiden = widenOf(asks, a);
       const slide = deck.slides.find((x) => x.id === a.slide), title = slide?.title ?? a.slide;
       // (a microscope figure is drawn at least at MICRO_RATIO whatever the device's own, and kept finer: its lines are one pixel wide, and it is printed large)
       const micro = !!slide && isMicroscope(slide);

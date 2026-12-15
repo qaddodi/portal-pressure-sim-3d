@@ -26,16 +26,17 @@ export interface CameraAsk {
 export const notesCamera = { wholeRoute: false, stationWiden: 1 };
 
 /**
- * Print notes (15 Dec, "the lobule is cut off on the sides"): the central-vein station frames 0.7 lobule radii each way, so its picture slices the hexagon's left and right corners, which on
- * paper is a straight faded edge through the lobule. A central-vein picture that stands alone (no sibling panels: figures/blocks.ts `label` is null) is framed this much wider in the notes, so
- * the hexagon's corners (1.0 R) stand inside the tile; the vein and its resistance stay large. A panel of a group of stations (Fig. 1: portal tract, sinusoid, central vein) keeps its zoom,
- * which is what that figure teaches. The reader's own app never widens.
+ * Print notes (15 Dec, "the lobule is cut off on the sides"): the central-vein and sinusoid stations frame 0.7 to 0.76 lobule radii each way, so a picture of one slices the hexagon's corners (or
+ * the central vein and its name) with a straight faded edge. A picture of a station whose panels all show the same station (one picture alone, or the same view in two states: the SOS pair,
+ * "a" and "b") is framed this much wider in the notes, so the corners and the vein stand inside the tile. A group that steps from one station to the next (Lobule Fig. 1: portal tract,
+ * sinusoid, central vein) keeps every zoom, which is what that figure teaches. The reader's own app never widens.
  */
 export const STATION_WIDEN = 1.4;
-/** The widening the notes give a figure: `label` is the figure's panel name (null for a picture that stands alone). */
-export const stationWidenFor = (label: string | null): number => (label === null ? STATION_WIDEN : 1);
-/** The lobule camera that frames the central vein (the one station the notes widen). */
-export const isCentralStation = (cam: string | null | undefined): boolean => cam === 'lobule:central';
+/** The widening the notes give a panel named `label`, among the panels of its figure (`siblings`: every panel's name, null for a picture with none): only a figure that does not step between stations. */
+export const stationWidenFor = (label: string | null, siblings: readonly (string | null)[] = []): number =>
+  siblings.every((x) => x === label) ? STATION_WIDEN : 1;
+/** The lobule cameras the notes widen: the sinusoid's and the central vein's stations (the portal tract's close-up is the lesion itself and keeps its zoom). */
+export const isWidenedStation = (cam: string | null | undefined): boolean => cam === 'lobule:central' || cam === 'lobule:sinusoid';
 
 /** A shot with the room it frames made `k` times wider and taller about the same aim. */
 function widened(s: Shot, k: number): Shot {
@@ -47,8 +48,8 @@ export function cameraAsk(v: View, at: CathState | null): CameraAsk {
   const view = (v.scene ? v.scene.view : 'body') as CameraAsk['view'], body = view === 'body' && !v.slide?.visual;
   // (the catheter's own shots: the tip close up, the balloon just behind it and the vein ahead (2D cathFocus 'tip', both). The route step keeps the slide's own, the whole way in)
   const close = body ? closeUpOf(at) : null;
-  // (print notes: a lone central-vein picture is framed wider, so the hexagon's corners stand in the tile)
-  const wide = notesCamera.stationWiden > 1 && view === 'lobule' && isCentralStation(v.scene?.lobuleCam) && v.shot && typeof v.shot === 'object' ? widened(v.shot, notesCamera.stationWiden) : null;
+  // (print notes: a station that does not step is framed wider, so the hexagon's corners stand in the tile)
+  const wide = notesCamera.stationWiden > 1 && view === 'lobule' && isWidenedStation(v.scene?.lobuleCam) && v.shot && typeof v.shot === 'object' ? widened(v.shot, notesCamera.stationWiden) : null;
   const shot = wide ?? (close ? tipCloseShot(close) : null) ?? v.shot;
   return { view, shot, chase: body && at !== null && !(notesCamera.wholeRoute && at === 'route'), own: wide ? true : shot === v.shot };
 }

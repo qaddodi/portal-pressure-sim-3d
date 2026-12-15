@@ -9,9 +9,12 @@ import type { View } from '../src/ui/deck/presenter-machine.ts';
 const viewOf = (cam: string): View => ({ words: 'slide', scene: { view: 'lobule', lobuleCam: cam }, shot: lobuleShot(cam as 'lobule:central'), slide: { id: 'x' } }) as unknown as View;
 const halfOf = (a: ReturnType<typeof cameraAsk>): [number, number] => (a.shot as { half: [number, number] }).half;
 
-test('only a picture that stands alone is widened', () => {
-  assert.equal(stationWidenFor(null), STATION_WIDEN);
-  assert.equal(stationWidenFor('Central vein'), 1);
+test('a figure that stands alone, or shows one station twice, is widened; one that steps between stations is not', () => {
+  assert.equal(stationWidenFor(null, [null]), STATION_WIDEN);
+  assert.equal(stationWidenFor('Central vein', ['Central vein', 'Central vein']), STATION_WIDEN);
+  // (Lobule Fig. 1: portal tract, sinusoid, central vein, whole lobule)
+  const fig1 = ['Portal tract', 'Sinusoid', 'Central vein', 'Whole lobule'];
+  for (const l of fig1) assert.equal(stationWidenFor(l, fig1), 1);
 });
 
 test('widened, the central-vein frame holds the hexagon corners; the app and a group panel keep the close-up', () => {
@@ -25,8 +28,22 @@ test('widened, the central-vein frame holds the hexagon corners; the app and a g
     // (the hexagon's side corners stand at 1 R: the frame's half width, in lobule radii, is at least that)
     const unit = lobuleShot('lobule').half[0] / (1.12 / 0.96);   // (the whole-lobule shot is 1.12 R, over its 0.96 share, in these units)
     assert.ok(wide[0] / unit >= 1.0, `half width ${(wide[0] / unit).toFixed(2)} R holds the corners`);
-    // (the other stations are not widened)
+    // (the sinusoid station is widened the same; the portal tract's close-up keeps its zoom)
+    const sin = halfOf(cameraAsk(viewOf('lobule:sinusoid'), null)), sinPlain = lobuleShot('lobule:sinusoid').half;
+    assert.ok(Math.abs(sin[0] / sinPlain[0] - STATION_WIDEN) < 1e-9);
     assert.deepEqual(halfOf(cameraAsk(viewOf('lobule:triad'), null)), lobuleShot('lobule:triad').half);
-    assert.deepEqual(halfOf(cameraAsk(viewOf('lobule:sinusoid'), null)), lobuleShot('lobule:sinusoid').half);
   } finally { notesCamera.stationWiden = 1; }
+});
+
+// (the notes' own asks, over every talk: the rule is read off the real figures, so a new talk follows it)
+import { loadDeck } from '../src/ui/deck/deck-of.ts';
+import { figureAsks, widenOf } from '../src/ui/deck/figures/blocks.ts';
+
+test('Lobule Fig. 1 keeps its zoom at every panel; Where resistance Case 4 (the same station in two states) is widened', async () => {
+  const lobule = figureAsks((await loadDeck('lobule'))!), fig1 = lobule.filter((a) => a.of === lobule[0]!.of);
+  assert.ok(fig1.length >= 3, 'Fig. 1 has its panels');
+  for (const a of fig1) assert.equal(widenOf(lobule, a), 1, `Fig. 1 panel ${a.block}`);
+  const rw = figureAsks((await loadDeck('where-resistance'))!), c4 = rw.filter((a) => a.of === 'a4');
+  assert.equal(c4.length, 2);
+  for (const a of c4) assert.equal(widenOf(rw, a), STATION_WIDEN);
 });
