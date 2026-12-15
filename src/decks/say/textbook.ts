@@ -400,13 +400,24 @@ export const US_SPELLING: readonly (readonly [RegExp, string])[] = [
   [/\btumour/g, 'tumor'], [/\bcolour/g, 'color'], [/\bcentre\b/g, 'center'], [/\bcaesarean/g, 'cesarean'], [/\bCaesarean/g, 'Cesarean'], [/\bpaediatric/g, 'pediatric'], [/\bfoetal/g, 'fetal'],
 ];
 
+/** The linking openers a sentence sets off with a comma ("Instead of" and "In addition to" open a phrase and take none). */
+const LINKING = [
+  'In practice', 'In contrast', 'In addition(?! to)', 'For example', 'For instance', 'Of note', 'By contrast', 'At present', 'In general', 'In short', 'As a result',
+  'Instead(?! of)', 'Otherwise', 'However', 'Therefore', 'Moreover', 'Furthermore', 'Overall', 'Importantly', 'Similarly', 'Conversely', 'Meanwhile', 'Consequently', 'Nevertheless',
+];
 /** The notes' one set of typographic rules for words and numbers (15 Dec 2026, the prose audit of every talk), said once here so no talk is patched by hand:
- *   - "non" and "re" close before a lower-case word, as an American medical text sets them: "noninvasive", "nonobese", "retitrate"; "post" keeps its hyphen before a procedure ("post-banding", "post-TIPS", "post-paracentesis");
+ *   - "non" and "re" close before a lower-case word, as an American medical text sets them: "noninvasive", "nonobese", "retitrate";
+ *     "post" keeps its hyphen before a procedure ("post-banding", "post-TIPS", "post-paracentesis");
  *   - a span of percent says its unit once, like every other unit ("40 to 80%", as "62 to 70 mmHg"); a change from one value to another keeps both ("from 100% to 88%");
  *   - an axis is "x-axis", a number and its percent sign stand together ("34%"), and a span of weeks or days in figures says "to" ("2 to 4 weeks"), as the rest of the notes do. */
 export const TYPOGRAPHY: readonly (readonly [RegExp, string | ((m: string, ...g: string[]) => string)])[] = [
   [/\b([Nn]on|[Rr]e)-(?=[a-z]{3})/g, '$1'],
   [/\b([Pp])ostbanding\b/g, '$1ost-banding'],
+  // (a sentence that opens with a linking adverb or phrase sets it off with a comma, every time: "In practice, the diagnosis is made on imaging.")
+  [new RegExp(String.raw`(^|[.?!:;] |\n)(${LINKING.join('|')})(?= [A-Za-z{(“])`, 'g'), '$1$2,'],
+  // (an author's name is spelled one way in a talk's citations: "Ginès" and "García-Tsao" as the first author writes them, never with the accent dropped in one place)
+  [/\bGines\b/g, 'Ginès'],
+  [/\bGarcia-(Tsao|Pagán)\b/g, 'García-$1'],
   [/(\bfrom )?(\d+(?:\.\d+)?)% to (\d+(?:\.\d+)?)%/g, (m: string, from: string | undefined, a: string, b: string) => (from ? m : `${a} to ${b}%`)],
   [/\b([xyz]) axis\b/g, '$1-axis'],
   [/(\d) %/g, (_m: string, n: string) => `${n}%`],

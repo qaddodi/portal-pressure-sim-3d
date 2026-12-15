@@ -17,6 +17,15 @@ test('a span of percent says its unit once; a change from one value to another k
   assert.equal(textbook('weight falls from 100% to 88% and HE from 45.9% to 22.1%'), 'weight falls from 100% to 88% and HE from 45.9% to 22.1%');
 });
 
+test('a sentence that opens with a linking adverb or phrase sets it off with a comma', () => {
+  const said = 'In practice the diagnosis is made on imaging. Otherwise carvedilol plus EVL goes on. However, it waits. Instead of a repeat, test.';
+  assert.equal(textbook(said), 'In practice, the diagnosis is made on imaging. Otherwise, carvedilol plus EVL goes on. However, it waits. Instead of a repeat, test.');
+});
+
+test('an author is named with the accent in every citation', () => {
+  assert.equal(textbook('Gines, Gastroenterology 1988; Garcia-Tsao, Hepatology; Ginès 1996'), 'Ginès, Gastroenterology 1988; García-Tsao, Hepatology; Ginès 1996');
+});
+
 test('an axis, a percent sign and a span of weeks', () => {
   assert.equal(textbook('on the x axis and the y axis'), 'on the x-axis and the y-axis');
   assert.equal(textbook('heptagons were the most common (34 %)'), 'heptagons were the most common (34%)');
@@ -30,7 +39,8 @@ test('no printed word of any talk keeps a form the rules close', async () => {
     const text = handoutHTML((await loadBuiltin(id))!).replace(/<[^>]+>/g, ' ');
     for (const [re, name] of [
       [/\b(?:[Nn]on|[Rr]e)-[a-z]{3}|\bpostbanding\b/i, 'an open prefix'], [/(?<!from )(?<![\d.])\d+(?:\.\d+)?% to \d+(?:\.\d+)?%/, 'a percent span with two signs'],
-      [/\b[xyz] axis\b/, 'x axis'], [/\d %/, 'a spaced percent sign'],
+      [/\b[xyz] axis\b/, 'x axis'], [/\d %/, 'a spaced percent sign'], [/\bGines\b|\bGarcia-Tsao\b/, 'an author without his accent'],
+      [/(?:^|[.?!] )(?:In practice|Otherwise|However|Therefore|For example|In contrast) (?=[a-z])/m, 'a linking opener without its comma'],
     ] as const) { const m = re.exec(text); if (m) bad.push(`${id}: ${name}: ${m[0]}`); }
   }
   assert.deepEqual(bad, [], 'say each once in textbook.ts TYPOGRAPHY');

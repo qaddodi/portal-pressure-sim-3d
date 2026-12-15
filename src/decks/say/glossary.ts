@@ -9,7 +9,8 @@
 // A long form is typed here once, in the words the talks use. tests/notes-glossary.test.ts holds the rules and the table.
 import type { Deck, Slide } from '../schema.ts';
 
-/** Abbreviation to its long form. `a` is the article an abbreviation takes when it is said as a word ("a TIPS", "a SAAG"); a spelled-out one takes "an" before a vowel letter's name (an HVPG, an LSM). */
+/** Abbreviation to its long form. `a` is the article an abbreviation takes when it is said as a word ("a TIPS", "a SAAG");
+ *  a spelled-out one takes "an" before a vowel letter's name (an HVPG, an LSM). */
 export const GLOSSARY: Readonly<Record<string, { long: string; a?: 'a' | 'an' }>> = {
   HVPG: { long: 'hepatic venous pressure gradient' },
   PPG: { long: 'portal pressure gradient' },

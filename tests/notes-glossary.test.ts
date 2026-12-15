@@ -57,7 +57,8 @@ test('in every talk each glossary abbreviation is spelled out, or defined, where
           if (seen.has(k)) continue;
           seen.add(k);
           const before = plain.slice(Math.max(0, m.index! - 120), m.index!).toLowerCase(), after = plain.slice(m.index! + m[0].length, m.index! + m[0].length + 100).toLowerCase();
-          const ok = /\($/.test(before) || before.includes(GLOSSARY[k]!.long.toLowerCase().replace(/–/g, '-')) || before.replace(/–/g, '-').includes(GLOSSARY[k]!.long.toLowerCase().replace(/–/g, '-'))
+          const long = GLOSSARY[k]!.long.toLowerCase().replace(/–/g, '-');
+          const ok = /\($/.test(before) || before.replace(/–/g, '-').includes(long)
             || after.startsWith(` (${GLOSSARY[k]!.long.toLowerCase()}`);
           if (!ok) bad.push(`${id} ${name}: ${k} first used undefined: ${plain.slice(Math.max(0, m.index! - 40), m.index! + 40)}`);
         }
