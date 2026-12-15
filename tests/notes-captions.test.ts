@@ -29,6 +29,15 @@ test('a caption says for whom: the case a picture names, or the patient of its s
   assert.equal(midSentence('SOS'), 'SOS');
 });
 
+test('six profiles of one chart are six cases, not six patients: the treatments of one patient are not other people (design lead, 15 Dec 2026, treatment Fig. 15)', () => {
+  const svg = (n: string): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" aria-label="Pressure from gut to heart: Intestine 26" data-name="${n}"></svg>`;
+  const names = ['Propranolol', 'Carvedilol', 'Terlipressin', 'Octreotide', 'TIPS', 'No treatment'];
+  const cap = pictureCaption(names.map(svg), names);
+  assert.match(cap, /in six cases\.$/);
+  assert.doesNotMatch(cap, /patients/);
+  assert.match(pictureCaption(names.slice(0, 3).map(svg), names.slice(0, 3)), /in Propranolol, Carvedilol, and Terlipressin\.$/);
+});
+
 test('a figure of two pictures names each (audit 35): left and right for the pair that reads side by side, top and bottom for a stack', () => {
   const a = svg('aria-label="Intestinal capillary: a continuous wall"'), b = svg('aria-label="Hepatic sinusoid: a fenestrated wall"');
   assert.equal(pictureCaption([a, b], ['', '']), ' Top: Intestinal capillary. Bottom: Hepatic sinusoid.');
@@ -110,7 +119,8 @@ test('over every talk, no two chart captions of one talk read the same, and a pr
       const caps = [...html.matchAll(/<p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name">([^<]*)<\/span>/g)].map((m) => m[1]!.trim());
       captions += caps.length;
       // (B1: every chart in print has its number and its caption)
-      for (const m of html.matchAll(/<figure class="pic[^"]*"[^>]*>([\s\S]*?)<\/figure>/g)) if (!/<p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name">\s*\S/.test(m[1]!)) bald.push(`${id}: ${(/aria-label="([^"]{0,60})/.exec(m[1]!)?.[1] ?? '').trim()}`);
+      // (a table is numbered in its own sequence, Table 1: it is no figure)
+      for (const m of html.matchAll(/<figure class="pic(?![^"]*\btbl\b)[^"]*"[^>]*>([\s\S]*?)<\/figure>/g)) if (!/<p class="pic-cap"><b class="fk-no">Fig\. \d+<\/b><span class="fk-name">\s*\S/.test(m[1]!)) bald.push(`${id}: ${(/aria-label="([^"]{0,60})/.exec(m[1]!)?.[1] ?? '').trim()}`);
       // (B2: a caption starts with a capital, holds no lower-case abbreviation, no "(model)", no unit after a comma)
       for (const c of caps) if (!/^[\p{Lu}\d“"]/u.test(c) || /\b(?:ppg|hvpg|psg|whvp|fhvp|lsm)\b|\(model\)|,\s*(?:mmHg|kPa|L\/min|K\/µL|g\/dL)\b/.test(c)) bad.push(`${id}: ${c}`);
       const seen = new Set<string>();
@@ -195,7 +205,7 @@ test('the change-from-healthy chart names its states by what changed and its cap
   assert.equal(changeName(A, B), 'CO up');
   assert.equal(changeName(B, C), 'SVR down');
   assert.equal(changeName(C, D), 'No change');
-  assert.equal(captionFromLabel('Change from healthy: Healthy, CO 100%, SVR 100%; Compensated, CO 106%, SVR 93%; Is the heart failing?, CO 164%, SVR 55%, MAP 98%'), 'Change from healthy through Is the heart failing?');
+  assert.equal(captionFromLabel('Change from healthy: Healthy, CO 100%, SVR 100%; Compensated, CO 106%, SVR 93%; Is the heart failing?, CO 164%, SVR 55%, MAP 98%'), 'Change from healthy in cardiac output, resistance, pressure, volume and inflow. Last step: Is the heart failing?');
   const slides = ['A healthy circulation', 'What happens to the arteries?', 'Is the heart failing?'].map((title) => ({ title, tool: { kind: 'shift' } })) as never;
   const names = shiftData(slides, (j) => ({ fp: [A, B, B][j] as never })).stages.map((x) => x.name);
   assert.deepEqual(names, ['A healthy circulation', 'CO up', 'No change'], 'a state a question names is named by its change');

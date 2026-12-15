@@ -3,6 +3,9 @@
 // Judged on synthetic pictures: the framing math, no render.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
+import { figureAsks } from '../src/ui/deck/figures/blocks.ts';
+import { aloneInBlock } from '../src/ui/deck/figures/fit.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
 import { CROP_MARGIN, CROP_TOUCH, CROP_WORTH, FEATHER, NAME_PAD, WHOLE_FEATHER, bakedAlpha, inkBox, inkCrop, paperAlpha, type Rect, type Rgb } from '../src/ui/deck/figures/wrap.ts';
 
@@ -88,4 +91,18 @@ test('a cropped figure says so on its SVG (`data-whole`), so the names keep to i
   assert.match(figureSvg({ ...base, wrap: { id: 'a', mask: '', rows, whole: true } }), /<svg [^>]* data-wrap="[^"]*" data-whole=""/);
   assert.doesNotMatch(figureSvg({ ...base, wrap: { id: 'a', mask: '', rows } }), /data-whole/);
   assert.doesNotMatch(figureSvg(base), /data-whole/);
+});
+
+test('over every talk: only a figure alone in its block is cropped to its own subject; a group\'s panels keep one stage', async () => {
+  const ids = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
+  let alone = 0, panels = 0;
+  for (const id of ids) {
+    const d = (await loadBuiltin(id))!, asks = figureAsks(d);
+    for (const a of asks) {
+      const sole = asks.filter((x) => x.of === a.of).length === 1;
+      if (aloneInBlock(asks, a)) { assert.ok(sole && !a.button && !a.label, `${id} ${a.block}: alone`); alone++; } else if (!sole) panels++;
+      if (!sole) assert.ok(!aloneInBlock(asks, a), `${id} ${a.block}: a panel of a group is never cropped alone`);
+    }
+  }
+  assert.ok(alone > 20 && panels > 20, `${alone} alone, ${panels} panels`);
 });

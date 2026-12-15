@@ -11,8 +11,17 @@ export function contentWords(q: string): Set<string> {
   return new Set(words);
 }
 
-/** True when `a` and `b` ask the same thing. */
+/** The first clause of a question, up to its first comma or " and ": "Which treatment lowers the gradient most, and which drug comes next?" asks "Which treatment lowers the gradient most". */
+const stem = (q: string): string => q.split(/,| and /)[0]!;
+
+/** True when `a` and `b` ask the same thing, or open with the same clause of four content words or more (a question and the same one with a second part added). */
 export function sameQuestion(a: string, b: string): boolean {
+  if (sameWhole(a, b)) return true;
+  const x = stem(a), y = stem(b);
+  return (x !== a || y !== b) && contentWords(x).size >= 4 && contentWords(y).size >= 4 && sameWhole(x, y);
+}
+
+function sameWhole(a: string, b: string): boolean {
   const x = contentWords(a), y = contentWords(b), [small, large] = x.size <= y.size ? [x, y] : [y, x];
   if (small.size < 3 || large.size > small.size * 2) return false;
   if ([...small].every((w) => large.has(w))) return true;

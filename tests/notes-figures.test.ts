@@ -212,7 +212,7 @@ test('the notes place each figure under its block\'s key line, inside the block\
 
 test('a figure\'s key: the lens\'s end numbers and colours, the unit once after the top end, swatches in full words; none for Anatomy', () => {
   const k = figKeyHTML('pressure');
-  assert.match(k, /^<p class="fig-key fig-scale"><span class="fk-legend">/);
+  assert.match(k, /^<p class="fig-key fig-scale" data-key="[^"]+"><span class="fk-legend">/);
   assert.match(k, /class="fk-bar" style="background: linear-gradient\(in oklab to right/);
   assert.match(k, /30 mmHg<\/span>/, 'the unit stands once, after the top end');
   assert.ok(!k.includes('fk-name'), 'what the colours count is the legend\'s: the key carries no name');

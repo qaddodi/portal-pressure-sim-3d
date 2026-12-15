@@ -44,3 +44,30 @@ test('a question reworded with the same answer is asked once', () => {
   assert.ok(sameAsk(['Which veins form the portal vein?', 'The splenic and superior mesenteric veins.'], ['What joins to make the portal vein?', 'The splenic and superior mesenteric veins join.']));
   assert.ok(!sameAsk(['What is HVPG?', 'The wedged minus the free hepatic venous pressure.'], ['What is the SAAG?', 'Serum albumin minus ascitic albumin, at or above 1.1 g/dL.']));
 });
+
+// (the standing disclaimers a talk repeats on later cards are a content call, listed here until the design lead rules; every other sentence prints once across a block and the block after it)
+const KNOWN_REPEATS = ['The numbers are for this one patient, not trial results.', 'A response is a fall of 10% or more or an HVPG of 12 mmHg or less.', 'The point on the map is this patient’s sample.'];
+test('no sentence of 40 letters or more prints twice in one block or in two blocks in a row, in any talk', async () => {
+  const bad: string[] = [];
+  for (const id of deckOrder()) {
+    const html = handoutHTML((await loadBuiltin(id))!, []);
+    let prev = new Set<string>();
+    html.split('<section class="slide">').slice(1).forEach((blk, i) => {
+      const text = blk.split('</section>')[0]!.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|\u00a0/g, ' ');
+      const here = new Set<string>();
+      for (const s of text.split(/(?<=[.?!])\s+/).map((x) => x.replace(/\s+/g, ' ').trim()).filter((x) => x.length >= 40 && !KNOWN_REPEATS.includes(x))) {
+        if (here.has(s) || prev.has(s)) bad.push(`${id} block ${i + 1}: ${s.slice(0, 70)}`);
+        here.add(s);
+      }
+      prev = here;
+    });
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('the Dec 15 slips: a joined list, a sentence that parses, a mark the figure does not show', () => {
+  assert.equal(textbook('adds inflow and retains sodium, water'), 'adds inflow and retains sodium and water');
+  assert.equal(textbook('follow the sinusoidal pressure gradient, and the blood volume here is the result.'), 'follow the sinusoidal pressure gradient; the blood volume is the result.');
+  assert.doesNotMatch(textbook('The red blocks mark where the pressure falls.'), /red/);
+  assert.ok(sameAsk(['Which treatment lowers the gradient most, and which drug comes next?', 'A TIPS.'], ['Which treatment lowers the portal pressure gradient most, and what is its downside?', 'TIPS.']));
+});

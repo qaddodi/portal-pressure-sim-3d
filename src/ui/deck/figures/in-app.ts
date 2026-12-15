@@ -22,7 +22,7 @@ import { LOOKS, type LookChoice } from '../../../looks/looks.ts';
 import { MICRO_RATIO, MICRO_QUALITY, isMicroscope, type FigureAsk } from './blocks.ts';
 import { notesCamera } from '../camera-ask.ts';
 import { notesFrame } from '../../../scene/camera/notes-frame.ts';
-import { frameInset } from './fit.ts';
+import { aloneInBlock, frameInset } from './fit.ts';
 import { notesNames } from '../../../scene/labels/notes-names.ts';
 import { tagArtery, tagPanel } from './group.ts';
 import { labelForm, labelOf, sliderOf, type Setting } from './slider-stops.ts';
@@ -179,7 +179,7 @@ function cropTo(out: HTMLCanvasElement, ground: string, names: readonly Rect[], 
 }
 
 /** The figure in its room now, with its names: one SVG, or the reason it could not be made. `id` names the figure on the notes page (its mask is found by it). */
-export async function drawFigure(label: string, ratio: number, id: string, setting?: Setting, quality = QUALITY): Promise<{ svg: string } | { why: string }> {
+export async function drawFigure(label: string, ratio: number, id: string, setting?: Setting, quality = QUALITY, tight = false): Promise<{ svg: string } | { why: string }> {
   // (the renderer is set to the picture's ratio once, at the first figure, and kept there for the walk: no resize down and back up, and no second full draw, per figure.
   // walkInApp puts the resting ratio back once, when it ends; the sheet covers the page, so its picture is never seen at the other size)
   const shot = figureShot.take(ratio, { keepSize: true, restore: false });
@@ -201,8 +201,8 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
     const items = readLayers([...document.querySelectorAll('.lb-layer:not(.lb-key-layer)')])
       .filter((i): i is Item => i.k === 'text' || i.k === 'line' || i.k === 'path' || i.k === 'box');
     // (the tile cropped to its subject: a drawing that lies wholly inside the picture is cut down to its box, its names and 3% (wrap.ts inkCrop),
-    //  and its fade narrows to the paper's edge; one the room cuts is left)
-    const cut = cropTo(out, ground, nameRects(items, room), room, shot, k, g);
+    //  and its fade narrows to the paper's edge; one the room cuts is left. Only a figure alone in its block: the panels of a group share one stage and one scale, group.ts)
+    const cut = tight ? cropTo(out, ground, nameRects(items, room), room, shot, k, g) : null;
     let feather: number | undefined;
     if (cut) { free(out); out = cut.out; room = cut.room; feather = WHOLE_FEATHER; }
     // (the wrap design: the picture's alpha and outline, from the picture before it is encoded; the names count as part of the figure's outline)
@@ -229,7 +229,7 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
 }
 
 /** One figure: its slide stepped to its end and still, then drawn; a slide whose own state did not arrive prints none (never a wrong picture). */
-async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: number, deck: Deck, quality = QUALITY): Promise<string | null> {
+async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: number, deck: Deck, quality = QUALITY, tight = false): Promise<string | null> {
   const [k, j] = await Promise.all([import('../../debug/audit/capture-settle.ts'), import('../../debug/audit/capture-jump.ts')]);
   const real = (ms: number): number => ms * SPEED;
   const kit = { cardUp: () => true };
@@ -277,7 +277,7 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   if (!live()) return null;
   if (moving && k.STATE_WAIT.test(moving)) { console.warn(`[notes] ${a.slide} printed without a picture: ${moving}`); return null; }
   const setting = w ? await settingHere(deck, deck.slides[i]!, (a.at as { x: number }).x) : null;
-  const made = await drawFigure(title, ratio, a.block, setting ?? undefined, quality);
+  const made = await drawFigure(title, ratio, a.block, setting ?? undefined, quality, tight);
   if ('why' in made) { console.warn(`[notes] ${a.slide} printed without a picture: ${made.why}`); return null; }
   return setting ? tagPanel(made.svg, { label: labelOf(setting, labelForm(deck.slides[i]!)), lens: a.lens }) : made.svg;
 }
@@ -311,7 +311,7 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
       const micro = !!slide && isMicroscope(slide);
       // (a figure that takes too long prints without a picture; the walk goes on to the next)
       let live = true;
-      const drawn = takeOne(a, title, () => live, micro ? Math.max(ratio, MICRO_RATIO) : ratio, deck, micro ? MICRO_QUALITY : QUALITY).catch((): null => null);
+      const drawn = takeOne(a, title, () => live, micro ? Math.max(ratio, MICRO_RATIO) : ratio, deck, micro ? MICRO_QUALITY : QUALITY, aloneInBlock(asks, a)).catch((): null => null);
       const svg = await Promise.race([drawn, waitReal(FIGURE_MS).then((): null => null)]);
       live = false;
       // (a figure of a group with a name of its own, the lobule's views: its label and lens go on it as a panel, group.ts tagPanel; a button's is marked by states.ts)
