@@ -73,14 +73,14 @@ test('the gauge\'s flag is the verdict\'s own judgment, not a second one (the pa
 });
 
 test('a portal vein\'s phasicity class is the same wherever the window ends (the median beat of the whole window, not the one nearest its mean)', () => {
-  // one beat in four is damped (0.10) among beats that read Phasic (0.29): a 3 s window holds only two or three whole beats, so one pick or an average of two flipped with where it ended
-  const amp = (beat: number) => (beat % 4 === 3 ? 1 : 3);
+  // one beat in four is damped (0.04) among beats that read Phasic (0.12); since 14 Dec the cut is 0.095, so these are the engine's own numbers, not 2D's: a 3 s window holds only two or three whole beats, so one pick or an average of two flipped with where it ended
+  const amp = (beat: number) => (beat % 4 === 3 ? 0.4 : 1.2);
   const classes = new Set<string>();
   for (let end = 6; end < 10; end += 0.2) classes.add(read('PV_TRUNK', 18, amp, end).pattern);
   assert.equal(classes.size, 1, `one class over every window end, got ${[...classes].join(', ')}`);
   assert.equal([...classes][0], 'Phasic', 'the typical beat of the window swings');
   const damped = new Set<string>();
-  for (let end = 6; end < 10; end += 0.2) damped.add(read('PV_TRUNK', 18, (b) => (b % 4 === 3 ? 3 : 1), end).pattern);
+  for (let end = 6; end < 10; end += 0.2) damped.add(read('PV_TRUNK', 18, (b) => (b % 4 === 3 ? 1.2 : 0.4), end).pattern);
   assert.deepEqual([...damped], ['Monophasic'], 'and where most beats are damped, the window reads damped');
 });
 
@@ -89,7 +89,7 @@ test('the Pulsatility tile and the phasicity class are one number: the tile read
   let sawBoth = new Set<string>();
   for (const damped of [0, 1, 2, 3]) {
     for (const mean of [14, 18, 26]) {
-      const r = read('PV_TRUNK', mean, (b) => (b % 4 < damped ? 1 : 3), 9 + damped * 0.3);
+      const r = read('PV_TRUNK', mean, (b) => (b % 4 < damped ? 0.4 : 1.2), 9 + damped * 0.3);
       const tile = Number(r.tiles.find((t) => t.k === 'Pulsatility')!.v);
       const cls = r.pattern;
       // the tile is printed to two places: compare against the cut with that rounding
