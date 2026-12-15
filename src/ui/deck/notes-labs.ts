@@ -114,13 +114,30 @@ const columnsOf = (cells: readonly Cell[]): { ref: boolean; flag: boolean; n: nu
   return { ref, flag, n: 2 + (ref ? 1 : 0) + (flag ? 1 : 0) };
 };
 
+/** A result's number cut at its decimal point, so every row of a table puts its point in one place: the whole part (and the sign) stands right-aligned, the fraction left-aligned after it,
+ *  the unit in a column of its own after both (owner, 15 Dec 2026: numbers aligned on the decimals and the units; "76 mmol/day" over "2.3 × normal" set the 76 and the 2.3 two characters apart). */
+export function splitNumber(n: string): { whole: string; frac: string } {
+  const m = /^(.*\d)(\.\d+)$/.exec(n);
+  return m ? { whole: m[1]!, frac: m[2]! } : { whole: n, frac: '' };
+}
+
 function rowHTML(c: Cell, cols: { ref: boolean; flag: boolean }): string {
   const name = `<th scope="row">${esc(c.test.name)}${c.test.sub ? `<span class="ls">${esc(c.test.sub)}</span>` : ''}</th>`;
-  const res = `<td class="lr${c.flagged ? ' lf' : ''}"><span class="n">${esc(c.number)}</span>${c.unit ? ` <small>${esc(c.unit)}</small>` : ''}</td>`;
+  const { whole, frac } = splitNumber(c.number), tone = c.flagged ? ' lf' : '';
+  const unit = c.unit ? `<small>${esc(c.unit)}</small>` : '';
+  const res = `<td class="lr lw${tone}"><span class="n">${esc(whole)}</span></td><td class="lr ld${tone}"><span class="n">${esc(frac)}</span></td><td class="lr lu">${unit}</td>`;
   const ref = cols.ref ? `<td class="lc">${c.ref.map(esc).join('<br>')}</td>` : '';
   const flag = cols.flag ? `<td class="lg${c.flagged ? ' lf' : ''}">${c.arrow ? `<span class="la">${c.arrow}</span> ` : ''}${esc(c.word)}</td>` : '';
   return `<tr>${name}${res}${ref}${flag}</tr>`;
 }
+
+/** Where each column of a lab table stands, % of its width, by the optional columns it prints: the same in every lab table of a talk, so the results of one table sit under the results of the
+ *  last (the browser keeps a column no narrower than its longest word, so a long flag still gets its room). The result is three cells: whole part, fraction, unit. */
+export const LAB_SHARES: Readonly<Record<string, readonly number[]>> = {
+  'ref+flag': [31, 8, 6, 14, 21, 20], ref: [38, 10, 7, 17, 28], flag: [40, 10, 7, 17, 26], none: [52, 12, 8, 28],
+};
+const colsOf = (cols: { ref: boolean; flag: boolean }): string => `<colgroup>${LAB_SHARES[cols.ref && cols.flag ? 'ref+flag' : cols.ref ? 'ref' : cols.flag ? 'flag' : 'none']!
+  .map((w) => `<col style="width:${w}%">`).join('')}</colgroup>`;
 
 /** Where a table's number goes in the markup of a table the page numbers itself
  *  (handout.ts numbers every table of a talk in the order it prints, summary tables, trial tables and lab tables alike). */
@@ -148,12 +165,13 @@ export function labsHTML(s: Slide, fp: Fp | null, said: ReadonlySet<string> = ne
   if (!panels.length) return '';
   // (one head and one set of columns serve every group, so the results line up down the table; a column no row uses is left out of all of them)
   const cols = columnsOf(panels.flatMap((x) => x.cells));
-  const title = (p: (typeof PANELS)[number]): string => `<tr class="lt"><th scope="colgroup" colspan="${cols.n}">${esc(p.title)}</th></tr>`;
+  const title = (p: (typeof PANELS)[number]): string => `<tr class="lt"><th scope="colgroup" colspan="${cols.n + 2}">${esc(p.title)}</th></tr>`;
   const groups = panels.map(({ p, cells }) => `<tbody data-labs="${p.id}">${title(p)}${cells.map((c) => rowHTML(c, cols)).join('')}</tbody>`);
-  const head = ['<th scope="col">Test</th>', '<th scope="col" class="lr">Result</th>', cols.ref ? '<th scope="col">Reference</th>' : '', cols.flag ? '<th scope="col">Flag</th>' : ''].join('');
+  const th = (t: string, a = ''): string => `<th scope="col"${a}>${t}</th>`;
+  const head = [th('Test'), th('Result', ' class="lr" colspan="3"'), cols.ref ? th('Reference') : '', cols.flag ? th('Flag') : ''].join('');
   const names = panels.map((x) => x.p.title.toLowerCase());
   const caption = tableCaption(`Laboratory results of the patient shown: ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]}.`);
-  return `<table class="labs">${caption}<thead><tr>${head}</tr></thead>${groups.join('')}</table>`;
+  return `<table class="labs">${caption}${colsOf(cols)}<thead><tr>${head}</tr></thead>${groups.join('')}</table>`;
 }
 
 /** The labs' ruling and type on paper, under a scope: a rule above and below the table and a hairline under its head and each row (as a journal rules a table), the title in small spaced capitals
@@ -174,7 +192,10 @@ export const labsCSS = (S: string): string => `
   ${S} .labs tr.lt + tr :is(th, td) { border-top: 0; padding-top: .8mm; }
   ${S} .labs tbody th { font-weight: 500; }
   ${S} .labs .ls { display: block; margin-top: .3mm; font-size: 6.4pt; line-height: 8pt; font-weight: 400; color: var(--ink-3); }
-  ${S} .labs .lr { text-align: right; white-space: nowrap; padding-right: 3mm; } ${S} .labs td.lr .n { font-size: 9pt; font-weight: 500; letter-spacing: -.005em; }
+  /* (the result is three cells, the whole part right-aligned, the fraction and the unit left-aligned: every number of a column stands on its decimal point, every unit in one line) */
+  ${S} .labs .lr { text-align: right; white-space: nowrap; padding-right: 3mm; font-variant-numeric: tabular-nums; }
+  ${S} .labs td.lw { padding-right: 0; } ${S} .labs td.ld { padding-left: 0; padding-right: .8mm; text-align: left; } ${S} .labs td.lu { padding-left: .6mm; text-align: left; }
+  ${S} .labs td.lr .n { font-size: 9pt; font-weight: 500; letter-spacing: -.005em; }
   ${S} .labs td.lr small { font-size: 6.4pt; font-weight: 400; color: var(--ink-2); }
   ${S} .labs .lc { white-space: nowrap; color: var(--ink-2); font-variant-numeric: tabular-nums; } ${S} .labs td.lg { color: var(--ink-3); }
   ${S} .labs td.lf .n { font-weight: 600; } ${S} .labs td.lg.lf { font-weight: 600; color: var(--ink); }
