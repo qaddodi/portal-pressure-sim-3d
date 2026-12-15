@@ -56,7 +56,7 @@ export function useSlideTiles(deckId: string, slideId: string): (SlideTiles & { 
   return useMemo(() => {
     if (!copied) return null;
     const lay = layoutOf(vp.w, vp.h), slides = copied.slides as CopiedSlide[], i = slides.findIndex((x) => x.id === slideId);
-    const fp = after ? after : liveKey ? liveFp() : lap > 0 ? liveFp() : lap === 0 ? (startFpOf(results, i) as Fp | null) : null;
+    const fp = after ? after : liveKey ? liveFp() : lap > 0 ? liveFp() : lap === 0 ? (startFpOf(results, i, !!slides[i]?.preset) as Fp | null) : null;
     const live = fp ? liveResults(results, i, fp) : null;
     const t = tilesAt(slides, (live ?? results) as never, i, lay === 'stack' || lay === 'tab');
     return t && live ? { ...t, live: true } : t;

@@ -132,7 +132,7 @@ export function linkFigure(): () => void {
     const l = useLapse.getState();
     if (!lastSlide || l.key !== lastSlide || l.done) return undefined;
     if (l.d >= 1) return liveFp() as Fp | null;
-    return startFpOf(useStates.getState().results[lastDeck], lastIndex) as Fp | null;
+    return startFpOf(useStates.getState().results[lastDeck], lastIndex, !!copiedOf(lastDeck)?.slides[lastIndex]?.preset) as Fp | null;
   };
   const follow = () => {
     const live = useSlidePin.getState().live;

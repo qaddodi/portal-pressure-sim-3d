@@ -15,6 +15,7 @@ import { readoutsOf } from '../src/ui/deck/notes-readouts.ts';
 import { plainText, valueText, paperNumber, PAPER_DIFFERENCE, type Fp } from '../src/ui/text/tokens.ts';
 import { chartsFile, type BakedDeck } from '../src/ui/charts/baked/store.ts';
 import { copiedOf } from '../src/decks/hp/deck.ts';
+import { dayZeroFp } from '../src/decks/hp/day-zero.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
 import { fpsOf } from './notes-repeats.ts';
 import { typedReadings, READING_QUANTITY, isThreshold } from './helpers-typed-quantity.ts';
@@ -24,7 +25,7 @@ ensureChartsBaked();
 
 const allowed: Record<string, string> = JSON.parse(readFileSync(new URL('./words-numbers-allowed.json', import.meta.url), 'utf8'));
 
-/** The state each slide's time-lapse starts from, as the build baked it (decks/hp/lapse.ts startFpOf: its own start, else the slide before). */
+/** The state each slide's time-lapse starts from, as the build baked it (decks/hp/day-zero.ts: the slide before's state, the slide's own start only where it opens a patient of its own). */
 function startFpsOf(d: Deck): (Fp | null)[] {
   const copied = copiedOf(d.id);
   let baked: BakedDeck | null = null;
@@ -34,7 +35,7 @@ function startFpsOf(d: Deck): (Fp | null)[] {
     const i = at.get(s.id) ?? at.get(s.id.replace(/-\d+$/, ''));
     if (i == null || !baked) return null;
     const st = baked.states[i] as { start?: { fp?: Fp } } | undefined;
-    return st?.start?.fp ?? (baked.states[i - 1]?.fp as Fp | undefined) ?? null;
+    return dayZeroFp(st?.start?.fp, baked.states[i - 1]?.fp as Fp | undefined, !!copied?.slides[i]?.preset);
   });
 }
 
@@ -238,4 +239,33 @@ test('a table\'s reference row and a figure\'s names print the gradient and its 
   const tenths = [[text('WHVP 20.4')], [text('FHVP 7.5')], [text('HVPG 12.9')]];
   lowStationsSubtract(tenths);
   assert.equal(tenths[1]![0]!.text, 'FHVP 7.5', 'the app\'s tenths are never touched');
+});
+
+test('Day 0 is the state before the treatment, in every talk: the days start from the slide before\'s state, never the instant after the slide\'s own parameters (owner, 15 Dec)', () => {
+  const bad: string[] = [];
+  let n = 0, moved = 0;
+  for (const { d } of talks) {
+    const copied = copiedOf(d.id);
+    let baked: BakedDeck | null = null;
+    try { baked = JSON.parse(readFileSync(new URL(`../public/${chartsFile(d.id)}`, import.meta.url), 'utf8')) as BakedDeck; } catch { /* not baked */ }
+    if (!copied || !baked) continue;
+    copied.slides.forEach((cs, i) => {
+      const st = baked!.states[i] as { fp?: Fp; start?: { fp?: Fp } } | undefined, before = baked!.states[i - 1]?.fp as Fp | undefined;
+      if (!cs.lapse || !(typeof cs.days === 'number' && cs.days > 0) || !st?.start?.fp || (i === 0 && !cs.preset)) return;
+      n++;
+      const day0 = dayZeroFp(st.start.fp, before, !!cs.preset);
+      if (cs.preset) { if (day0 !== st.start.fp) bad.push(`${d.id}/${cs.id}: a patient of its own starts at its own start`); return; }
+      if (day0 !== (before ?? null)) bad.push(`${d.id}/${cs.id}: day 0 is not the slide before's state`);
+      if (day0 !== st.start.fp) moved++;
+    });
+  }
+  assert.ok(n >= 20 && moved >= 5, `${n} time-lapses judged, ${moved} whose day 0 was the instant after the treatment`);
+  assert.deepEqual(bad, []);
+  // (two lesions "Unclot": the vein opened is PV 33.6 the instant after; day 0 is the 37.3 the chart starts from)
+  const two = talks.find((t) => t.d.id === 'two-lesions')!, k = two.d.slides.findIndex((s) => s.id === 'unclot');
+  assert.equal(numberOf(valueText('pv', two.starts[k]!, false, 'paper')), 37);
+  assert.equal(numberOf(valueText('pv', two.fps[k]!, false, 'paper')), 30);
+  assert.equal(dayZeroFp({ pv: 34 }, { pv: 37 }, false)!.pv, 37);
+  assert.equal(dayZeroFp({ pv: 34 }, { pv: 37 }, true)!.pv, 34);
+  assert.equal(dayZeroFp({ pv: 34 }, null, false)!.pv, 34, 'a first slide has no state before');
 });
