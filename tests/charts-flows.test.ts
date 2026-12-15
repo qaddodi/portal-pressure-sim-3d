@@ -147,3 +147,20 @@ test('the Healthy bracket: both end ticks are drawn, whole and inside the card, 
   assert.ok(n > 500);
   assert.deepEqual(fitDash(undefined, 100), undefined);
 });
+
+test('a leader under the bar reaches the top of the name it belongs to, within 4 px, at every width (circuit Fig 10, K2)', async () => {
+  const parts = flowParts(await fp('cirr-decomp'))!, h = flowParts(await fp('healthy'))!;
+  let seen = 0;
+  for (const w of [260, 330, 420]) {
+    const c = ctxOf('light', w), fr = flowsFrame({ of: 'portal', parts, healthy: h, tiers: null }, c).frame;
+    const words = fr.shapes.filter((s): s is Extract<typeof s, { k: 'text' }> => s.k === 'text' && !!s.s && (s.alpha ?? 1) > 0.5 && s.s.includes('%') && /[a-z]/.test(s.s));
+    const leads = fr.shapes.filter((s): s is Extract<typeof s, { k: 'line' }> => s.k === 'line' && s.x1 === s.x2 && s.y2 - s.y1 > 1 && (s.pen.color[3] ?? 1) > 0.5);
+    for (const l of leads) {
+      seen++;
+      const under = words.filter((t) => t.y - t.size > l.y2 - 6 && Math.abs(l.x1 - t.x) <= measure(t.s, t.size, t.weight ?? 600) / 2 + 1).sort((a, b) => a.y - b.y)[0];
+      assert.ok(under, `${w}: a leader at ${l.x1} has no name under it`);
+      assert.ok(under.y - 0.72 * under.size - l.y2 <= 4.5 && under.y - 0.72 * under.size - l.y2 >= 0, `${w}: the leader ends ${(under.y - 0.72 * under.size - l.y2).toFixed(1)} px above "${under.s}"`);
+    }
+  }
+  assert.ok(seen >= 3, `${seen} leaders walked`);
+});
