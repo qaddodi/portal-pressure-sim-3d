@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { silhouettes, onOtherOrgan, spotOffsets, organOfName } from '../src/scene/labels/organ-screen.ts';
+import { silhouettes, onOtherOrgan, spotOffsets, organOfName, organPaperAt, onOrgan } from '../src/scene/labels/organ-screen.ts';
+import { organMidZ } from '../src/scene/organs/organ-front.ts';
 import { solve, type Item } from '../src/scene/labels/solver.ts';
 // @ts-ignore copied plain JS
 import { nameSpots, NAME_ORGAN, NEAR } from '../src/scene/labels/organ2d/organ-names.copied.js';
@@ -83,4 +84,27 @@ test('an organ\'s name a vessel line crosses steps a little along its own organ,
   // (a Circuit caption or a bracket's words, which name no organ to stay on, stand exactly where they are put)
   const exact = solve({ items: [{ ...it, onOther: undefined }], view, blockers: [], lines }).placed[0];
   assert.equal(exact.dy, -p.h / 2);
+});
+
+test('on paper an organ\'s caption stands on its own organ\'s middle as the camera sees it, never on a vessel or organ beside it, and is left out where a nearer organ covers that point (design lead, 15 Dec 2026)', () => {
+  const ids = NAME_ORGAN as Record<string, string>;
+  // (the front view, and the camera turned either way: a point's depth slides it sideways)
+  const views: [string, (x: number, y: number, z: number) => [number, number]][] = [
+    ['front', (x, y) => [x + 40, y + 60]], ['turned left', (x, y, z) => [x + 40 + 120 * z, y + 60]], ['turned right', (x, y, z) => [x + 40 - 120 * z, y + 60 + 30 * z]]];
+  let judged = 0;
+  for (const [view, to] of views) {
+    const sil = silhouettes(to);
+    for (const name of Object.keys(ids)) {
+      const at = organPaperAt(name, sil);
+      assert.ok(at, `${view}: ${name} has a place on its organ`);
+      assert.ok(onOrgan(sil, ids[name]!, at!.x, at!.y), `${view}: ${name}'s caption stands inside its own organ's silhouette`);
+      const front = Object.values(ids).filter((o) => o.split('-')[0] !== ids[name]!.split('-')[0] && organMidZ(o) > organMidZ(ids[name]!) && onOrgan(sil, o, at!.x, at!.y));
+      assert.equal(at!.hidden, front.length > 0, `${view}: ${name} is left out exactly where a nearer organ (${front}) covers its middle`);
+      judged++;
+    }
+  }
+  assert.equal(judged, 3 * Object.keys(ids).length);
+  // (the front view: the kidney's middle lies behind the stomach and the colon, so KIDNEY is left out rather than printed on what covers it)
+  assert.equal(organPaperAt('Kidney', silhouettes(views[0]![1]))!.hidden, true);
+  assert.equal(organPaperAt('Liver', silhouettes(views[0]![1]))!.hidden, false);
 });
