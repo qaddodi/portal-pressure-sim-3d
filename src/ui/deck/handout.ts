@@ -40,7 +40,7 @@ import { takeStepMonitors } from './figures/proc-steps.ts';
 import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter, panelsOf, readArtery, readOther, readPanel, svgAspect,
   withOther, type ArteryShown, type OtherCase } from './figures/group.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
-import { GAP, MARGINS, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
+import { GAP, MARGINS, pageCSS, paperOf, printsInDialog, sheetBox, paginate, paginateIn, type Box } from './notes-pages.ts';
 import { BODY_LINE_PT, CHART_SHARE, DC_BOX_PT, DC_PT, PLATE_GAP_MM } from './notes-wrap.ts';
 import { CAPTION_GAP_MM, GAPS, LEAD, TYPE, glueDom } from './notes-type.ts';
 import { AUTHOR } from '../shell/words.ts';
@@ -1167,12 +1167,12 @@ function wirePage(w: Window, back?: string): void {
 
 /** The full notes as sheets of two columns (notes-pages.ts: Safari prints CSS columns as one column), laid out once the page's own fonts are in, so they are measured in the
  *  type they print in. A narrow screen shows the sheets scaled to its width; paper prints them at their size. */
-export function layOutSheets(w: Window, as?: { dialog?: boolean }): Promise<void> {
+export function layOutSheets(w: Window, as?: { dialog?: boolean; rest?: () => Promise<void> | void }): Promise<void> {
   const doc = w.document, full = doc.getElementById('full');
   if (!full) return Promise.resolve();
   const faces = ['400 10pt Inter', '600 10pt Inter', displayLoad(600, '12pt'), displayLoad(400, '10pt')];
   const loaded = doc.fonts ? Promise.all(faces.map((f) => doc.fonts.load(f).catch(() => []))).then(() => doc.fonts.ready) : Promise.resolve();
-  return loaded.catch(() => undefined).then(() => {
+  return loaded.catch(() => undefined).then(async () => {
     if (full.classList.contains('paged')) return;
     // (the reader's paper, and no page margin, so the browser prints no header or footer of its own; iOS sets the page in its print dialog, and gets a smaller sheet)
     // (`as.dialog` says which sheet is wanted when it is not this device's own: the audit's notes pages make the iPhone's sheet on a Mac and the Mac's on an iPhone)
@@ -1181,7 +1181,9 @@ export function layOutSheets(w: Window, as?: { dialog?: boolean }): Promise<void
     const head = full.querySelector('h1')?.textContent ?? '', box = sheetBox(paper, dialog);
     // (a number keeps its unit on one line before the words are measured into columns)
     glueDom(full);
-    paginate(doc, full, { box, head, label: LEARNER.name });
+    const sheetsOf = { box, head, label: LEARNER.name };
+    // (in turns where the caller gives a `rest` (the background build, which shares the app's one thread), else in one go, as the notes page does)
+    if (as?.rest) await paginateIn(doc, full, sheetsOf, as.rest); else paginate(doc, full, sheetsOf);
     doc.body.classList.add('sheets');
     // (a page at 96 px an inch with room around it; a phone shows it scaled down to fit, never wider than its screen. The width is the page's own layout width, never innerWidth alone: the
     // notes page held the 1280 px frame the figures were drawn in, and an iPhone can still report that wide view, or a pinch, as innerWidth after the notes are written over it, so the sheet

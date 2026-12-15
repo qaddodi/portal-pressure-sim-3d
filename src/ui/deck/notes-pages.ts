@@ -1497,7 +1497,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     return ok;
   };
   /** Lays one sheet from `q` (the units still to place, in order) with version `t`: what is left for the next sheet, and the marks the sheet is judged by. */
-  const laySheet = (q: readonly Unit[], t: Try, close = false): { rest: Unit[]; marks: SheetMarks } => {
+  const laySheet = function* (q: readonly Unit[], t: Try, close = false): Generator<void, { rest: Unit[]; marks: SheetMarks }> {
     laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false; frontKept = false;
     /** the pictures of figure groups that wait for the head of the next sheet */
     const floated: Unit[] = [];
@@ -1519,6 +1519,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     newSheet(q[0], close || endOnly(q));
     const queue = [...q];
     out: while (queue.length || held.length) {
+      // (a place to rest between two units: one version of a sheet is a few hundred ms of layout)
+      yield;
       // (a chart still waiting takes the next room there is before a plate or the end of the notes)
       if (!queue.length || queue[0]!.story || wideOf(queue[0]!)) {
         // (one that does not fit ends the sheet: it and the ones after it open the next, in their order)
@@ -1732,7 +1734,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
 
   return {
     /** Lays every sheet: each in the versions of TRIES (stopping at the first that is good enough), the best one kept. */
-    run(units: readonly Unit[]): void {
+    *run(units: readonly Unit[]): Generator<void, void> {
       // (notes that do not open on a figure: the objectives and the running order head the first column)
       const first = !units[0]?.story && !aimsOut;
       const q0: Unit[] = first ? [...(aims ? [aimsUnit()] : []), ...tocUnit(), ...units] : [...units];
@@ -1740,7 +1742,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       /** What each kept sheet started from, so the sheets from one of them on can be laid again. */
       const log: { q: Unit[]; aims: boolean; plates: number; t: Try; laid: number }[] = [];
       /** Lays sheets from `q` until the notes end: the first in the versions of `tries`, the rest in TRIES, or each in the version `replay` names. */
-      const pass = (q: Unit[], tries: readonly Try[], replay: Try[] = []): void => {
+      function* pass(q: Unit[], tries: readonly Try[], replay: Try[] = []): Generator<void, void> {
         for (let guard = 0; q.length && guard < 400; guard++) {
           const aimsBefore = aimsOut, platesBefore = plates, fixed = replay[guard];
           let best: { t: Try; score: number } | null = null, got: { rest: Unit[]; marks?: SheetMarks } | null = null, onPage = false;
@@ -1752,7 +1754,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
             if (!fixed && laidTries.some((l) => sameOn(l.t, t, l.used))) continue;
             aimsOut = aimsBefore;
             const watch = watched(t);
-            const r = laySheet(q, watch.probe);
+            const r = yield* laySheet(q, watch.probe);
             laidTries.push({ t, used: watch.used });
             // (a version that places nothing is never kept while another places something)
             const s = sheetScore(r.marks) + (r.marks.none ? 10 : 0);
@@ -1761,11 +1763,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
             drop(sheet);
           }
           // (the kept version is laid again, unless it is the one on the page now)
-          if (!onPage) { aimsOut = aimsBefore; got = laySheet(q, best!.t); }
+          if (!onPage) { aimsOut = aimsBefore; got = yield* laySheet(q, best!.t); }
           // (the sheet that ends the notes takes the colophon in its foot; when that runs it over, the sheet is laid again keeping room for it, and what no longer fits goes on)
           if (colo && !got!.rest.length && colo.parentElement !== foot) {
             foot.insertBefore(colo, foot.firstElementChild);
-            if (sheetOver()) { drop(sheet); aimsOut = aimsBefore; got = laySheet(q, best!.t, true); }
+            if (sheetOver()) { drop(sheet); aimsOut = aimsBefore; got = yield* laySheet(q, best!.t, true); }
           }
           log.push({ q, aims: aimsBefore, plates: platesBefore, t: best!.t, laid: laidPlates });
           plates += laidPlates;
@@ -1778,11 +1780,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           if (r > 0) q = [q[r]!, ...q.slice(0, r), ...q.slice(r + 1)];
         }
       };
-      pass(q0, TRIES);
-      tailPlates();
-      tailReview();
+      yield* pass(q0, TRIES);
+      yield* tailPlates();
+      yield* tailReview();
       /** A last sheet that would hold a few lines: the sheets from one of the last with a plate laid again tighter (below). */
-      function tailPlates(): void {
+      function* tailPlates(): Generator<void, void> {
       // (a last sheet that would hold a few lines (a question and the foot): one of the last TAIL_CANDS sheets with a plate is laid again in a tighter version (TAIL_TRIES: its short
       // blocks in the columns, or its figure smaller), the sheets after it in the versions they had, so what follows moves up and the notes end a sheet sooner; kept only when they do,
       // else the sheets are laid again as they were. Magazine review 13 Dec: no page is left near blank)
@@ -1797,20 +1799,20 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       for (const j of cands) {
         for (const t of TAIL_TRIES) {
           back(j);
-          pass(all[j]!.q, [t], [t, ...all.slice(j + 1).map((x) => x.t)]);
+          yield* pass(all[j]!.q, [t], [t, ...all.slice(j + 1).map((x) => x.t)]);
           if (log.length < n0) return;
         }
       }
       const j = cands.at(-1)!;
       back(j);
-      pass(all[j]!.q, TRIES, all.slice(j).map((x) => x.t));
+      yield* pass(all[j]!.q, TRIES, all.slice(j).map((x) => x.t));
       }
       /**
        * L6, no last-page stub (design lead, 15 Dec: the last page is full, or the talk ends higher on the page before; stubs 55 to 88% empty, outflow p12, gastric-varices p14): where
        * the last sheet fills less than LAST_FILL of its page and the chapter review is on it, the sheets from the review's first are laid again with the review set at one of END_FILL
        * scales (--e on each sheet, `endE`), the first that fills the last page that far: larger type first (fitEnd's scales), then closer (pullBack's least); else as they were.
        */
-      function tailReview(): void {
+      function* tailReview(): Generator<void, void> {
         if (log.length < 2 || lastFill() >= LAST_FILL) return;
         const all = log.slice(), j = kidsOf(host).findIndex((sh) => regionsOf(sh).some((r) => colsIn(r).some((c) => kidsOf(c).some((f) => classed(f, 'check')))));
         if (j < 0) return;
@@ -1824,7 +1826,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         for (const e of END_FILL) {
           back();
           endE = e;
-          pass(all[j]!.q, TRIES);
+          yield* pass(all[j]!.q, TRIES);
           if (lastFill() < LAST_FILL) continue;
           const shs = kidsOf(host).slice(j), gone = shs.reduce((a, sh, i) => a + emptyShare(i === shs.length - 1, sh), 0) + END_SHEET * shs.length;
           if (gone < least - 1e-9) { least = gone; best = e; }
@@ -1832,8 +1834,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         holes = h0;
         endE = best;
         back();
-        if (best != null) pass(all[j]!.q, TRIES);
-        else pass(all[j]!.q, TRIES, all.slice(j).map((x) => x.t));
+        if (best != null) yield* pass(all[j]!.q, TRIES);
+        else yield* pass(all[j]!.q, TRIES, all.slice(j).map((x) => x.t));
       }
     },
   };
@@ -1841,7 +1843,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
 
 /** Packs units into sheets inside a copy of `scope` shown off screen (so nothing moves on screen while it is measured, and the copy carries the classes and the box the sheets
  *  are styled by), numbers the pages, and returns the host holding the sheets. */
-function lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units: Unit[], n: number, o: SheetsOf, colophon: HTMLElement | null = null): HTMLElement {
+function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units: Unit[], n: number, o: SheetsOf, colophon: HTMLElement | null = null): Generator<void, HTMLElement> {
   const probe = doc.createElement('section');
   probe.className = `${scope.className} paged`;
   probe.setAttribute('aria-hidden', 'true');
@@ -1856,7 +1858,7 @@ function lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units:
   const aims = band ? elKids(band).find((k) => hasCls(k, 'aims')) ?? null : null, toc = band ? elKids(band).find((k) => hasCls(k, 'rail')) ?? null : null;
   // (both leave the opening in the hidden copy the sheets are laid in, before any sheet is shown, as the plan that held them did)
   for (const k of [aims, toc]) k?.remove();
-  composer(doc, host, band, n, o, aims, colophon, toc).run(units);
+  yield* composer(doc, host, band, n, o, aims, colophon, toc).run(units);
   const sheets = elKids(host);
   // (the folio: the page's number, then the talk's title, as a magazine's)
   sheets.forEach((sh, i) => {
@@ -1866,9 +1868,12 @@ function lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units:
     f?.lastElementChild?.replaceChildren(no, title);
   });
   finMark(host);
+  yield;
   growAll(host);
+  yield;
   // (the running order's pages and the chapter review's scale: notes-end.ts)
   finishSheets(host);
+  yield;
   // (each column's foot shared out between its gaps, so the columns end level at the sheet's foot: notes-feather.ts)
   featherSheets(host);
   probe.remove();
@@ -1965,18 +1970,35 @@ const TRIM_AIR = 2;
 /** Lays the full notes out as sheets of two columns, in place: `full` keeps its id and classes and gains `paged` and the sheets' box; its flowing contents move into the
  *  sheets. Returns the number of sheets. */
 export function paginate(doc: Document, full: HTMLElement, o: SheetsOf): number {
+  const steps = paginateSteps(doc, full, o);
+  let r = steps.next();
+  while (!r.done) r = steps.next();
+  return r.value;
+}
+/** The same, in turns: `rest` is awaited at each place the work can stop (between two units of a sheet, between the phases after them; a caller that wants a rest only once a turn is spent
+ *  passes `() => turn.due() ? turn.rest() : undefined`), so a page that is drawing and taking taps is
+ *  never held for the whole laying, which was one task of 43 s on Lobule (15 Dec: the app froze while the notes PDF was prepared). `rest` is a task of its own (clock/slice.ts). */
+export async function paginateIn(doc: Document, full: HTMLElement, o: SheetsOf, rest: () => Promise<void> | void): Promise<number> {
+  const steps = paginateSteps(doc, full, o);
+  let r = steps.next();
+  while (!r.done) { await rest(); r = steps.next(); }
+  return r.value;
+}
+function* paginateSteps(doc: Document, full: HTMLElement, o: SheetsOf): Generator<void, number> {
   // (the pictures' bytes stand aside while the sheets are laid, notes-hold.ts, and come back into the sheets)
   const putBack = holdPictures(full);
-  try { return paginateHeld(doc, full, o); } finally { putBack(full); }
+  try { return yield* paginateHeld(doc, full, o); } finally { putBack(full); }
 }
-function paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): number {
+function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator<void, number> {
   trimCharts(full);
+  yield;
   // (crowded edge names stand in a column beside their figure before the words are laid against its outline: figures/names-dom.ts)
   columnAll(full, PRINT_STAY);
+  yield;
   const { band, units, colophon } = unitsOf(full);
   // (the iPhone print dialog's sheet, which iOS sizes itself, sets a smaller opening: handout.ts)
   full.classList.toggle('dialog', o.box.paper == null);
-  const host = lay(doc, full, band, units, 2, o, colophon);
+  const host = yield* lay(doc, full, band, units, 2, o, colophon);
   full.replaceChildren(host);
   full.classList.add('paged');
   boxVars(full, o.box);

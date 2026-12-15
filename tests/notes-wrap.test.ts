@@ -11,7 +11,7 @@ import {
   NAME_SIDE_RATIO, NUM_W_MM, SNAP_MM, colOf, dcRoom, figWMax, figShare, fill, nameSide, plateEls, plateOf, roomOf, storyOf,
   TRIM_ROWS, TRIM_SIDE, trimEmpty,
 } from '../src/ui/deck/notes-wrap.ts';
-import { FREE_SHARE, OVERLEAF, PARTED, TRIES, gridShift, paginate, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
+import { FREE_SHARE, OVERLEAF, PARTED, TRIES, gridShift, paginate, paginateIn, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
 import { GROW_MAX } from '../src/ui/deck/figures/grow.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
 import { Doc, El, LINE_PX, all, block, el, para, sentences } from './notes-wrap-dom.ts';
@@ -1326,4 +1326,19 @@ test('a paragraph runs on past a plate as magazine runaround: beside the figure 
     }
   }
   assert.ok(seen > 0, 'some plate\'s words go on in the columns');
+});
+
+test('the sheets laid in turns (paginateIn) are the sheets laid in one go, and the laying rests at least once for each sheet it lays (the app is never held for the whole laying)', async () => {
+  const build = (): { d: Doc; full: El } => {
+    const d = new Doc();
+    return { d, full: notes(d, [6, 3, 40, 5, 90, 8, 2].map((n, i) => block(d, { say: n, ...([true, false, true, true, true, false, false][i] ? { fig: {} } : {}) }))) };
+  };
+  const shape = (full: El): string => all(full).map((e) => `${e.tagName}.${e.className}`).join('|');
+  const a = build(), b = build(), box = sheetBox('letter', false);
+  const nA = paginate(a.d as unknown as Document, asEl(a.full), { box, head: 'Talk', label: 'Lecture notes' });
+  let rests = 0;
+  const nB = await paginateIn(b.d as unknown as Document, asEl(b.full), { box, head: 'Talk', label: 'Lecture notes' }, () => { rests++; });
+  assert.equal(nB, nA);
+  assert.equal(shape(b.full), shape(a.full), 'the same sheets');
+  assert.ok(rests >= nA, `rested ${rests} times for ${nA} sheets`);
 });
