@@ -1,0 +1,53 @@
+// A chart that carries itself drawn taller (notes-charts.ts `data-tall`, TALL_WIDTHS): the page sets it in a column that would end with a blank under it (owner, 15 Dec: "if gaps are big make
+// the figure bigger to fill"). The general rule, over every picture of the decks walked: each drawing is a taller shape than the picture, they step up in height, and the words stay within
+// the page's type: none larger than the key line's, none smaller than a figure's least. No browser: the server render the notes tests use.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'vite';
+import { ensureChartsBaked } from './baked-decks.ts';
+import { sheetBox, GAP } from '../src/ui/deck/notes-pages.ts';
+import { TYPE } from '../src/ui/deck/notes-type.ts';
+
+const BOXES = [sheetBox('letter', false), sheetBox('a4', false), sheetBox('letter', true)];
+const cols = BOXES.map((b) => (b.w - 2 * b.pad[1] - GAP) / 2);
+const WIDEST = Math.max(...cols), NARROW = Math.min(...cols);
+const PT = 72 / 25.4, KEY_PT = Number.parseFloat(TYPE.key), MIN_PT = 6;
+const DECKS = ['outflow', 'circulation', 'hvpg', 'sites'];
+const box = (svg: string): { w: number; h: number } => { const m = /^<svg [^>]*viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg); return { w: Number(m?.[1]), h: Number(m?.[2]) }; };
+
+test('every drawing a chart carries taller is a taller shape, in steps, with its words inside the page\'s type', { timeout: 600_000 }, async () => {
+  ensureChartsBaked();
+  const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false } });
+  try {
+    const nc = await server.ssrLoadModule('/src/ui/deck/notes-charts.ts');
+    const reg = await server.ssrLoadModule('/src/decks/registry.ts');
+    const bad: string[] = [];
+    let tall = 0, pictures = 0;
+    for (const id of DECKS) {
+      const d = await reg.loadBuiltin(id);
+      for (const s of d.slides as { id: string }[]) {
+        for (const pic of nc.slideCharts(d, s) as string[]) {
+          pictures++;
+          const m = /^<svg data-tall="([^"]*)"/.exec(pic) ?? /^<svg [^>]*? data-tall="([^"]*)"/.exec(pic);
+          if (!m) continue;
+          const alts: string[] = JSON.parse(m[1]!.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
+          const at = `${id}/${s.id}`, base = box(pic);
+          let was = base.h / base.w;
+          assert.ok(alts.length > 0 && alts.length <= nc.TALL_WIDTHS.length, `${at}: a chart that carries a tall drawing carries at least one`);
+          for (const a of alts) {
+            tall++;
+            const b = box(a), sizes = [...a.matchAll(/font-size="([\d.]+)"/g)].map((x) => Number(x[1]));
+            if (!(b.h / b.w > was + 0.0199)) bad.push(`${at}: a drawing no taller than the one before it`);
+            was = b.h / b.w;
+            if (b.w >= nc.PRINT_CHART_W || b.w < Math.min(...nc.TALL_WIDTHS) - 0.5) bad.push(`${at}: laid out ${b.w} px`);
+            const big = Math.max(...sizes) * (WIDEST / b.w) * PT, small = Math.min(...sizes) * (NARROW / b.w) * PT;
+            if (big > KEY_PT + 0.05) bad.push(`${at}: a word prints at ${big.toFixed(1)} pt, over the key line's ${KEY_PT} pt`);
+            if (small < MIN_PT) bad.push(`${at}: a word prints at ${small.toFixed(1)} pt`);
+          }
+        }
+      }
+    }
+    assert.deepEqual(bad, []);
+    assert.ok(pictures >= 20 && tall >= 10, `the walk is not vacuous (${pictures} pictures, ${tall} tall drawings)`);
+  } finally { await server.close(); }
+});
