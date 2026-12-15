@@ -634,6 +634,7 @@ export function textbookDeck(d: Deck): Deck {
     ...s, kicker: textbook(s.kicker), title: textbook(s.title), line: tb(s.line), caveat: tb(s.caveat), notes: tb(s.notes), vignette: tb(s.vignette), question: tb(s.question),
     caseQ: tb(s.caseQ), ask: askOf(s.ask), interact: s.interact ? { ...s.interact, prompt: textbook(s.interact.prompt) } : s.interact,
   }; });
+  once(slides);
   return {
     ...d, slides, title: textbook(d.title), summary: textbook(d.summary), objectives: d.objectives.map(textbook), checks: d.checks.map(([q, a]) => [textbook(q), textbook(a)] as [string, string]),
     sections: d.sections?.map(([name, keys]): [string, string[]] => [textbook(name), keys.map(textbook)]),
@@ -665,3 +666,28 @@ export const US_SPELLING: readonly (readonly [RegExp, string])[] = [
   [/\b([Hh])aem(o|a)/g, '$1em$2'], [/\banaemi/g, 'anemi'], [/\bischaemi/g, 'ischemi'], [/\boesophag/g, 'esophag'], [/\bdiarrhoea/g, 'diarrhea'],
   [/\btumour/g, 'tumor'], [/\bcolour/g, 'color'], [/\bcentre\b/g, 'center'], [/\bpaediatric/g, 'pediatric'], [/\bfoetal/g, 'fetal'],
 ];
+
+/** A sentence the cards of one part (the run of slides under one kicker) repeat prints once, with the first card that needs it ("The numbers are for this one patient, not trial results." stood under each
+ *  card of Treatment's compared slides; the coordinator's ruling, 15 Dec: the same rule as the shared caveat). Only whole sentences of 40 letters or more, in a card's line, caveat or note. */
+function once(slides: Slide[]): void {
+  let part = '', seen = new Set<string>(), last = new Set<string>(), mine = new Set<string>();
+  const cut = (t: string | undefined): string | undefined => {
+    if (!t) return t;
+    const out = t.split(/(?<=[.?!])\s+(?=[A-Z(“])/).filter((x) => {
+      const k = x.trim();
+      if (k.length < 40) return true;
+      if (seen.has(k) || last.has(k)) return false;
+      seen.add(k);
+      mine.add(k);
+      return true;
+    });
+    return out.join(' ');
+  };
+  slides.forEach((s, i) => {
+    // (a new part starts afresh, but never repeats what the card just before it printed: two cards in a row are one page's reading)
+    if (s.kicker !== part) { part = s.kicker; seen = new Set(); }
+    mine = new Set();
+    slides[i] = { ...s, line: cut(s.line), caveat: cut(s.caveat), notes: cut(s.notes) };
+    last = mine.size ? new Set([...mine, ...seen]) : last;
+  });
+}
