@@ -628,6 +628,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** Whether the words `w` that a heading heads can start under it in this column: whole, or broken (split) with its least piece here. Nothing is left laid. */
   const roomFor = (w: Unit | null): boolean => {
     if (!w || !texty(w)) return true;
+    // (a case is one piece, never broken: a heading and its key line stand at the column's foot with it heading the next column (owner, 15 Dec: "lots of wasted space"; Outflow 4 and 5, the whole
+    // block moved on and the foot stood 17 and 22% blank). Measured on the real pages, blank over 16 mm summed over each paper's pages but the last: Letter 1071 to 1046, iPhone sheet 902 to 900)
+    if (w.el.matches('div.top') && kidsOf(w.el).every((k) => k.matches('div.screen'))) return true;
     put(w);
     const fits = !over();
     undo(w);
