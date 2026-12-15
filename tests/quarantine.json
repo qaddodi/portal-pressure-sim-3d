@@ -60,27 +60,9 @@
   "since": "2026-12-14",
   "expires": "2026-12-21"
  },
- "tests/clinical-facts.test.ts": {
-  "owner": "Notes captions thread (362aa59e9)",
-  "why": "src/ui/deck/handout.ts gained a typed '0 0 | 100%' that the clinical inventory does not hold (362aa59e9, captions push); red at the integration branch tip on 15 Dec, not touched by the names push.",
-  "since": "2026-12-15",
-  "expires": "2026-12-22"
- },
- "tests/names-table.test.ts": {
-  "owner": "Deck words threads (found by the notes names thread), handed to the one notes thread",
-  "why": "SAAG: 4 talks use it before any words for it (baseline 3). Red at the integration branch tip fdd1e322a era (checked on a clean checkout of origin), deck words, not the chart names change.",
-  "since": "2026-12-15",
-  "expires": "2026-12-19"
- },
- "tests/numbers-shown.test.ts": {
-  "owner": "Deck words threads (found by the notes names thread), handed to the one notes thread",
-  "why": "choose-treatment a3-lumen and a4-lumen cite 'clot' that nothing on the slide shows. Red at the integration branch tip (checked on a clean checkout of origin), deck words, not the chart names change.",
-  "since": "2026-12-15",
-  "expires": "2026-12-19"
- },
  "tests/notes-live-numbers.test.ts": {
   "owner": "Notes, all remaining work (thread cmsg_01T6SpdbTRmS3a55cuSCiouSWRC5nec478vuYM3a1c4VnX)",
-  "why": "gastric-varices/relation notes type '8.5 mm' (a varix size) with no token or listed reason; red at the integration branch tip on 15 Dec before the case-numbers push (checked with the change stashed), not traced.",
+  "why": "gastric-varices/relation notes: 5575a85d4 made \"2.0 to 8.5 mm\" \"none (…) to 8.5 mm\"; the baked curve now tops at 9.3 mm, so 8.5 is stale. Model number, his word.",
   "since": "2026-12-15",
   "expires": "2026-12-22"
  }

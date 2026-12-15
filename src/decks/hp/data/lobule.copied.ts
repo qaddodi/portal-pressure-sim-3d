@@ -567,7 +567,7 @@ const DECK_DATA: CopiedDeck = {
    "line": "The wedged pressure reflects the sinusoids, so the HVPG rises only when the resistance is in them or in the central veins.",
    "notes": "Read from top to bottom, the resistance moves along the lobule from the portal tract to the central vein. The HVPG rises only in cirrhosis and sinusoidal obstruction syndrome. The ascitic total protein follows the sinusoidal wall: low when the wall is capillarized, high when it remains fenestrated, as in congestive hepatopathy. In sinusoidal obstruction syndrome it varies, so it does not locate the resistance there. Presinusoidal disease causes ascites less often, and not through the sinusoids, which stay at normal pressure.",
    "ask": [
-    "Three weeks after a stem cell transplant: weight gain, tender hepatomegaly, ascites with a high SAAG and an elevated HVPG. Where does the resistance lie?",
+    "Three weeks after a stem cell transplant: weight gain, tender hepatomegaly, ascites with a high serum–ascites albumin gradient (SAAG) and an elevated HVPG. Where does the resistance lie?",
     "At the central veins: sinusoidal obstruction syndrome. The history and the timing make the diagnosis; the ascitic protein does not, because it varies. " +
     "Without that history, think first of cirrhosis."
    ]
