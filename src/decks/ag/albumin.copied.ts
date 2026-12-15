@@ -104,9 +104,6 @@ const ALBUMIN_DATA: CopiedDeck = {
     "kind": "paracentesis",
     "mL": 5100
    },
-   "params": {
-    "albumin": 2.74
-   },
    "cam": "fit",
    "tool": {
     "kind": "abdomen"

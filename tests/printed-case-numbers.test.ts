@@ -126,3 +126,11 @@ test('a chart rounds a pressure once on paper, from the model\'s number: 9.46 is
   assert.equal(printedParts([1.6, 1.6, 1.6, 0.2], out, 1), 5);
   assert.deepEqual(out, [2, 2, 1, 0], 'whole parts that add up to the whole total (the largest remainder takes the leftover)');
 });
+
+test('the albumin talk prints the case\'s own serum albumin on its tap slide too (2.2 g/dL, never a typed 2.7)', () => {
+  const t = talks.find((x) => x.d.id === 'albumin')!, at = (id: string) => t.d.slides.findIndex((s) => s.id === id);
+  const ind = valueText('salb', t.fps[at('ind')]!, false, 'paper'), tap = valueText('salb', t.fps[at('tap')]!, false, 'paper');
+  assert.equal(tap, ind);
+  assert.equal(tap, '2.2 g/dL');
+  assert.ok(!(copiedOf('albumin')!.slides.find((s) => s.id === 'tap')!.params as { albumin?: number } | null | undefined)?.albumin, 'the tap slide types no albumin of its own');
+});
