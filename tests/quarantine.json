@@ -60,12 +60,6 @@
   "since": "2026-12-14",
   "expires": "2026-12-21"
  },
- "tests/numbers-shown.test.ts": {
-  "owner": "Deck words threads (found by the notes names thread), handed to the one notes thread",
-  "why": "choose-treatment a3-lumen and a4-lumen cite 'clot' that nothing on the slide shows. Red at the integration branch tip (checked on a clean checkout of origin), deck words, not the chart names change.",
-  "since": "2026-12-15",
-  "expires": "2026-12-19"
- },
  "tests/notes-live-numbers.test.ts": {
   "owner": "Notes, all remaining work (thread cmsg_01T6SpdbTRmS3a55cuSCiouSWRC5nec478vuYM3a1c4VnX)",
   "why": "gastric-varices/relation notes type '8.5 mm' (a varix size) with no token or listed reason; red at the integration branch tip on 15 Dec before the case-numbers push (checked with the change stashed), not traced.",

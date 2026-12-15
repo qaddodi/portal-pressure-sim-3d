@@ -273,7 +273,8 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "ppg",
-    "pvFlow"
+    "pvFlow",
+    "clot"
    ],
    "key": [
     "ppg"
@@ -349,7 +350,8 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "ppg",
-    "pvFlow"
+    "pvFlow",
+    "clot"
    ],
    "key": [
     "ppg"
