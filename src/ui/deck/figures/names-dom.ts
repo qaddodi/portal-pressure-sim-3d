@@ -618,6 +618,8 @@ export const LEAD_NEED = 0.6;
 export const STUB = 0.3;
 /** The furthest a name is slid along its leader to clear another, in its lines, and the step it is tried at. */
 export const CLEAR_LINES = 2;
+/** How far, in lines of a name, two names the page mentions are looked for a clear place before they are left met (CLEAR_LINES is the first reach). */
+export const FAR_LINES = 8;
 const CLEAR_STEP = 0.25;
 /** How far, in a name's lines, its leader and its words keep from the point another name names (the venule's leader grazing the arteriole's disc read as the arteriole's: design lead's N3, 15 Dec). */
 export const POINT_CLEAR = 0.6;
@@ -764,6 +766,18 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     }
     return tries.find((m) => fit(i, { ...b, x: b.x + m.dx, y: b.y + m.dy }, a, own)) ?? null;
   };
+  // (two names the page's words both mention never go, but never print over each other either: before they are left met, either is looked for a clear spot anywhere in the figure's room, nearest
+  // first, up to FAR_LINES of its lines away (owner, 15 Dec 2026: "every element": Lobule Fig. 1 printed 'Portal ve' under 'Central vein 6.7')
+  const farOff = (i: number): { dx: number; dy: number } | null => {
+    const a = anchors[i], b = boxes[i]!;
+    if (!a) return null;
+    const line = LINE_PITCH * b.f, own = leadOf(i)?.lead;
+    for (let k = 1; k <= FAR_LINES / CLEAR_STEP; k++) for (let q = 0; q < 24; q++) {
+      const d = k * CLEAR_STEP * line, t = (q * Math.PI) / 12, m = { dx: d * Math.cos(t), dy: d * Math.sin(t) };
+      if (fit(i, { ...b, x: b.x + m.dx, y: b.y + m.dy }, a, own)) return m;
+    }
+    return null;
+  };
   const added: Element[] = [], swap = new Map<Element, Element>(), stubs = new Set<Element>();
   const move = (i: number, d: { dx: number; dy: number }): void => {
     const g = gs[i]!, b = boxes[i]!, a = anchors[i];
@@ -802,6 +816,8 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     // (along its leader first, either name; then, before one is left off, any way within the same two lines, its leader drawn to where it stands)
     const tried = order.map((i) => [i, slide(i)] as const).find(([, d]) => !!d) ?? order.map((i) => [i, stepOff(i)] as const).find(([, d]) => !!d);
     if (tried) { move(tried[0], tried[1]!); continue; }
+    const far = order.map((i) => [i, farOff(i)] as const).find(([, d]) => !!d);
+    if (far) { move(far[0], far[1]!); continue; }
     if (kept[order[0]!]) { met.add(`${pair[0]} ${pair[1]}`); continue; }
     off.add(order[0]!);
   }

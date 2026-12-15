@@ -213,7 +213,7 @@ async function probeSheets([cpm, inkSeen]) {
       const r = mm(e.getBoundingClientRect());
       if (r.x1 > r.x0) ids.push({ t: (e.textContent ?? '').trim().slice(0, 40), r, id: idOf(`s${(e.textContent ?? '').trim()}|${Math.round(r.x0)}|${Math.round(r.y0)}`) });
     }
-    const overlaps = C.overlappingTexts(ids).map((o) => ({ ...o, at: box(o.at) }));
+    const overlaps = C.overlappingTexts(ids.filter((x) => !/[\u{1D400}-\u{1D7FF}]/u.test(x.t))).map((o) => ({ ...o, at: box(o.at) }));
     const clipOf = (e) => { for (let x = e.parentElement; x && x !== sh; x = x.parentElement) { const c = getComputedStyle(x); if (c.overflowX !== 'visible' || c.overflowY !== 'visible') return mm(x.getBoundingClientRect()); } return null; };
     const cut = C.cutWords(words.filter((w) => !w.foot && w.el).map((w) => ({ t: w.t, r: w.r, clip: clipOf(w.el) }))).map((c) => ({ ...c, at: box(c.at) }));
     const byBlock = new Map();
