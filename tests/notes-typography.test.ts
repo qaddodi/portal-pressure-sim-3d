@@ -1,0 +1,38 @@
+// The notes' typographic rules for words and numbers (src/decks/say/textbook.ts TYPOGRAPHY; 15 Dec 2026, the prose audit of every talk): one house style, said once, so a talk's own words
+// never decide it. Pinned over every printed word of every built-in talk.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { textbook, TYPOGRAPHY } from '../src/decks/say/textbook.ts';
+import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
+import { handoutHTML } from '../src/ui/deck/handout.ts';
+
+test('a prefix is closed before a lower-case word; a capital or a digit keeps its hyphen', () => {
+  assert.equal(textbook('non-invasive tests in non-obese patients, a non-responder'), 'noninvasive tests in nonobese patients, a nonresponder');
+  assert.equal(textbook('Non-bleeding varices, post-banding ulcers, re-titrate and re-evaluate'), 'Nonbleeding varices, postbanding ulcers, retitrate and reevaluate');
+  assert.equal(textbook('after post-TIPS and pre-TIPS pressure'), 'after post-TIPS and pre-TIPS pressure');
+});
+
+test('a span of percent says its unit once; a change from one value to another keeps both', () => {
+  assert.equal(textbook('Blood volume rises by 30% to 50%, and stenosis in 25% to 49% of tracts.'), 'Blood volume rises by 30 to 50%, and stenosis in 25 to 49% of tracts.');
+  assert.equal(textbook('weight falls from 100% to 88% and HE from 45.9% to 22.1%'), 'weight falls from 100% to 88% and HE from 45.9% to 22.1%');
+});
+
+test('an axis, a percent sign and a span of weeks', () => {
+  assert.equal(textbook('on the x axis and the y axis'), 'on the x-axis and the y-axis');
+  assert.equal(textbook('heptagons were the most common (34 %)'), 'heptagons were the most common (34%)');
+  assert.equal(textbook('EVL every 2–4 weeks; Child–Pugh C 10–13'), 'EVL every 2 to 4 weeks; Child–Pugh C 10–13');
+});
+
+test('no printed word of any talk keeps a form the rules close', async () => {
+  const ids = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
+  const bad: string[] = [];
+  for (const id of ids) {
+    const text = handoutHTML((await loadBuiltin(id))!).replace(/<[^>]+>/g, ' ');
+    for (const [re, name] of [
+      [/\b(?:[Nn]on|[Pp]ost|[Rr]e)-[a-z]{3}/, 'an open prefix'], [/(?<!from )(?<![\d.])\d+(?:\.\d+)?% to \d+(?:\.\d+)?%/, 'a percent span with two signs'],
+      [/\b[xyz] axis\b/, 'x axis'], [/\d %/, 'a spaced percent sign'],
+    ] as const) { const m = re.exec(text); if (m) bad.push(`${id}: ${name}: ${m[0]}`); }
+  }
+  assert.deepEqual(bad, [], 'say each once in textbook.ts TYPOGRAPHY');
+  assert.ok(TYPOGRAPHY.length >= 5);
+});
