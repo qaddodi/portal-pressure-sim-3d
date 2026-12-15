@@ -178,7 +178,23 @@ interface Unit {
   band?: Story;
   /** a wide picture taken from its block's top to follow the block's words (besideFirst): it is laid as it comes, never taken out again */
   later?: boolean;
+  /** the block's Sources line, kept with this piece's last line wherever it goes (design lead, 15 Dec, L3: a Sources line alone at a column's or a page's head, budd-chiari p9, ncph p9,
+   *  meso-rex p4, variceal-bleed p13): laid after it, taken off with it, and carried by the last piece when it breaks (tailed) */
+  tail?: HTMLElement;
 }
+
+/** The units with each Sources line taken in as the tail of the piece before it, of its block (Unit.tail): a Sources line never stands as a unit of its own after another piece. */
+function tailed(us: readonly Unit[]): Unit[] {
+  const out: Unit[] = [];
+  for (const u of us) {
+    const prev = out.at(-1);
+    if (u.el.matches('p.src') && prev && !prev.tail && !prev.story && prev.from === u.from) out[out.length - 1] = { ...prev, tail: u.el, last: u.last };
+    else out.push(u);
+  }
+  return out;
+}
+/** A Sources line kept with a piece that is laid some other way (a group's picture set as a plate): it goes on as a unit after it. */
+const tailOf = (u: Unit): Unit[] => (u.tail ? [{ el: u.tail, from: u.from, first: false, last: u.last }] : []);
 
 /** Marks each block with the part of the talk it is in (`data-part`, for the running head: the kicker over its title, which handout.ts prints only where the part changes, carried on)
  *  and the last background of the talk `data-fin` (finMark: the end mark). A copy of a block or of its background shell carries the marks. */
@@ -247,12 +263,12 @@ function unitsOf(full: HTMLElement): { band: HTMLElement | null; units: Unit[]; 
           }
         } else parts.push(c);
       }
-      const pieces = parts.map((el, i): Unit => ({
+      const pieces = tailed(parts.map((el, i): Unit => ({
         el, from: sec, first: i === 0, last: i === parts.length - 1, breaks: el.matches('div.say'),
         // (the group's picture under its heading too: since a heading keeps what it heads (018fe2922) the picture is never its top's first child, and a group read only as a first child
         // fell into a column, its panels and their monitors past the page's foot, its caption and keys cut off (gastric-varices Figs 7 and 8, 14 Dec pm))
         ...(story?.group && el.matches('div.top') && ([...el.children] as HTMLElement[]).some((k) => k.matches('figure.fig.group')) ? { band: story } : {}),
-      }));
+      })));
       if (story) units.push({ el: sec, from: null, first: true, last: true, story, fallback: pieces });
       else units.push(...pieces);
       continue;
@@ -316,7 +332,7 @@ function restUnits(s: Story, els: HTMLElement[]): Unit[] {
     })
     : [el]));
   // (page 1's running order is no part of the block: it is laid on its own, not as a piece of block 1, so it can open page 2 apart from it)
-  return flat.map((el, i): Unit => ({ el, from: el.classList.contains('rail') ? null : s.sec, first: false, last: i === flat.length - 1, breaks: el.matches('div.say') }));
+  return tailed(flat.map((el, i): Unit => ({ el, from: el.classList.contains('rail') ? null : s.sec, first: false, last: i === flat.length - 1, breaks: el.matches('div.say') })));
 }
 
 /** Two halves of a unit broken between columns, joined again (a paragraph's sentences, or a block top's parts), so the columns can be laid again from the whole. */
@@ -331,7 +347,7 @@ function joined(us: readonly Unit[]): Unit[] {
       p.textContent = [a?.textContent ?? '', b?.textContent ?? ''].filter(Boolean).join(' ');
       el.append(p);
     } else el.append(...[...prev.el.children, ...u.el.children].map((k) => k.cloneNode(true)));
-    out[out.length - 1] = { ...prev, el, last: u.last };
+    out[out.length - 1] = { ...prev, el, last: u.last, tail: u.tail };
   }
   return out;
 }
@@ -538,13 +554,14 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   const put = (u: Unit): void => {
     const h = holder(u);
     ownFig(u)?.style.removeProperty('width');
-    h.append(u.el);
+    h.append(u.el, ...(u.tail ? [u.tail] : []));
     if (u.from) h.classList.toggle('open', !u.last);
     placed.push(u);
   };
   const undo = (u: Unit): void => {
     const h = u.el.parentElement;
     drop(u.el);
+    if (u.tail) drop(u.tail);
     placed = placed.filter((x) => x !== u);
     if (h && h !== col && !h.children.length) drop(h);
     else if (h && h !== col && u.from) h.classList.add('open');
@@ -604,7 +621,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       li2.removeAttribute('data-n');
       li2.append(...ans.map((k) => k.cloneNode(true) as HTMLElement));
       ol2.append(li2);
-      const first: Unit = { ...u, el: head, last: false };
+      const first: Unit = { ...u, el: head, last: false, tail: undefined };
       put(first);
       if (!over()) return { ...u, el: ol2, first: false };
       undo(first);
@@ -619,7 +636,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         const el = u.el.cloneNode(false) as HTMLElement;
         el.append(...kids.slice(from, to).map((k) => k.cloneNode(true) as HTMLElement));
         if (cont) el.classList.add('cont');
-        return { ...u, el, first: u.first && !cont, last: cont ? u.last : false, goesOn: cont || u.goesOn };
+        return { ...u, el, first: u.first && !cont, last: cont ? u.last : false, goesOn: cont || u.goesOn, tail: to === kids.length ? u.tail : undefined };
       };
       // (the head keeps at least the title, so a title never stands alone at a column's foot)
       const least = Math.max(1, kids.findIndex((k) => k.tagName.toLowerCase() === 'h2') + (top ? 2 : 1));
@@ -649,7 +666,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const via = u.breaks ? [] : caseVia(u.el), p = u.breaks ? u.el.firstElementChild : via ? via.at(-1)! : null, text = p?.textContent ?? '';
     if (!p) return null;
     const said = sentencesOf(text);
-    const piece = (words: string, cont: boolean, on: boolean): Unit => {
+    const piece = (words: string, cont: boolean, on: boolean, end = on): Unit => {
       const el = u.el.cloneNode(false) as HTMLElement, q = p.cloneNode(false) as HTMLElement;
       q.textContent = words;
       // (the case's own boxes between the unit and its paragraph, each a shell, marked as going on where the piece does)
@@ -659,9 +676,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       if (cont) el.classList.add('cont');
       // (the grid's set-down belongs to the piece under the plate, not to one that goes on in the next column)
       if (on) el.style.removeProperty('margin-top');
-      return { ...u, el, first: u.first && !cont, last: cont ? u.last : false, goesOn: on ? true : u.goesOn };
+      return { ...u, el, first: u.first && !cont, last: cont ? u.last : false, goesOn: on ? true : u.goesOn, tail: end ? u.tail : undefined };
     };
-    const part = (from: number, to: number, cont: boolean): Unit => piece(said.slice(from, to).join(' '), cont, from > 0);
+    const part = (from: number, to: number, cont: boolean): Unit => piece(said.slice(from, to).join(' '), cont, from > 0, to === said.length);
     const own = u.el.classList.contains('cont');
     // (and between words, as a journal column breaks its lines, where that keeps at least LINES_CHARS more of the paragraph here than its sentences can, and leaves WIDOW_CHARS or more to go on:
     // a heading needs three lines of its own words under it, and a long sentence that did not fit left the room under the heading blank (design lead ruling, 14 Dec pm))
@@ -1106,7 +1123,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (in a copy of its block's section, so the block's own styles reach it)
     const holderEl = u.from ? u.from.cloneNode(false) as HTMLElement : doc.createElement('div');
     if (u.from) { fromOf.set(holderEl, u.from); if (!u.first) holderEl.classList.add('cont'); }
-    holderEl.append(u.el);
+    holderEl.append(u.el, ...(u.tail ? [u.tail] : []));
     b.append(holderEl);
     if (room() >= FIT_MM) { col = region.firstElementChild as HTMLElement; placed = []; return 'ok'; }
     drop(b);
@@ -1125,8 +1142,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       e.append(...kids.map((k) => k.cloneNode(true) as HTMLElement));
       return e;
     };
-    const table: Unit = { ...u, el: u.el === fig ? fig.cloneNode(true) as HTMLElement : shell([fig]), first: !head.length && u.first, later: true };
-    return { n, units: [...(head.length ? [{ ...u, el: shell(head), last: false }] : []), ...q.slice(1, n), table] };
+    // (the block's Sources line, kept with the last words that go first, closes the block under the table as before (L3))
+    const lastWords = n > 1 ? q[n - 1]! : null, tail = u.tail ?? lastWords?.tail;
+    const table: Unit = { ...u, el: u.el === fig ? fig.cloneNode(true) as HTMLElement : shell([fig]), first: !head.length && u.first, later: true, tail };
+    const words = q.slice(1, n).map((x) => (x === lastWords ? { ...x, tail: undefined } : x));
+    return { n, units: [...(head.length ? [{ ...u, el: shell(head), last: false, tail: undefined }] : []), ...words, table] };
   };
   const aimsUnit = (): Unit => ({ el: aims!, from: null, first: true, last: true });
   const tocUnit = (): Unit[] => (toc ? [{ el: toc, from: null, first: true, last: true }] : []);
@@ -1156,7 +1176,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       }
       const pair = headOnly(u) ? (w && texty(w) && !w.story && !carriesFig(w.el, 8) && w.from === u.from ? [u, w] : null) : [u];
       if (!pair) break;
-      const qs = pair.map((x) => x.el.cloneNode(true) as HTMLElement);
+      const qs = pair.flatMap((x) => [x.el, ...(x.tail ? [x.tail] : [])].map((e) => e.cloneNode(true) as HTMLElement));
       text.append(...qs);
       if (!over()) { i += pair.length; used = i; continue; }
       for (const q of qs) drop(q);
@@ -1295,7 +1315,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       return e;
     };
     // (a group's picture keeps its band: it is set across the sheet after the one it waits behind)
-    return { head: { ...u, el: shell(ks.slice(0, -1), classed(u.el, 'cont')), last: false, band: undefined }, fig: { ...u, el: shell([f], true), first: false, goesOn: true } };
+    return { head: { ...u, el: shell(ks.slice(0, -1), classed(u.el, 'cont')), last: false, band: undefined, tail: undefined }, fig: { ...u, el: shell([f], true), first: false, goesOn: true } };
   };
   /** A piece of a block that waits behind a waiting picture when its block's heading ran ahead: a figure or chart, or what is on screen when it holds a table (its lab table, ruling
    *  of 14 Dec pm: the case's words run ahead, the table follows right after the picture). Never a plate, a band or a wide table, which end the run. */
@@ -1336,7 +1356,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // (design lead ruling A, 14 Dec pm: the picture is first set under its block's words here, as small as its names allow; where it still cannot fit, the next block's words run
       // ahead of it, words only and within the part, its heading with them and its figure behind the picture; past the talk's wide table, the review questions do (ruling C))
       if (floated.length && blockOf(u) !== blockOf(floated[0]!)) {
-        if (!triedUnder.has(floated[0]!)) { triedUnder.add(floated[0]!); if (underWords(floated[0]!, t)) { floated.shift(); continue; } }
+        if (!triedUnder.has(floated[0]!)) { triedUnder.add(floated[0]!); if (underWords(floated[0]!, t)) { queue.unshift(...tailOf(floated.shift()!)); continue; } }
         // (a chart or figure of a block whose heading ran ahead waits behind the picture too, and the block's words go on)
         if (ranAhead.has(blockOf(u)) && waits(u)) { floated.push(queue.shift()!); continue; }
         // (words of another block that run on past the picture: their block's figure, when it comes, waits behind the picture too, and its words after it go on)
@@ -1424,12 +1444,17 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         // (its heading, where the unit carries it, goes across over the band, as a plate's does)
         const kids = kidsOf(u.el), at = kids.findIndex((k) => k.matches('figure.fig.group')), headed = at > 0;
         const own: Story = { ...u.band, ...(headed ? {} : { head: [], line: null, eqs: null }), after: [], paras: [], asks: [], lead: false, hero: !!u.band.group || u.band.hero };
-        // (the words after it go on beside the picture where it is set with room beside it, as beside a plate)
-        nextUnits = queue.slice(1);
+        // (the words after it go on beside the picture where it is set with room beside it, as beside a plate; its Sources line first (L3))
+        const src = tailOf(u);
+        nextUnits = [...src, ...queue.slice(1)];
         tookBeside = NO_TOOK;
         const set = tryPlate(own, t);
         nextUnits = [];
-        if (set) { queue.splice(0, 1 + tookBeside.used, ...afterBeside(tookBeside)); continue; }
+        if (set) {
+          const used = tookBeside.used;
+          queue.splice(0, 1 + Math.max(0, used - src.length), ...(used < src.length ? src : []), ...afterBeside(tookBeside));
+          continue;
+        }
         if (!(fresh() && !bandsOf(sheet).length)) {
           // (the picture waits for the next sheet's head; its heading stays here, the block's words under it, so no words print ahead of their heading)
           if (headed) {
@@ -1440,7 +1465,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
               return e;
             };
             const pic: Unit = { ...u, el: part(kids.slice(at), true), first: false, goesOn: true };
-            queue[0] = { ...u, el: part(kids.slice(0, at), u.el.classList.contains('cont')), band: undefined, last: false };
+            queue[0] = { ...u, el: part(kids.slice(0, at), u.el.classList.contains('cont')), band: undefined, last: false, tail: undefined };
             floated.push(pic);
             continue;
           }
@@ -1468,7 +1493,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (a figure next in line, too tall for the room left at the sheet's foot, is set smaller there, down to FOOT_FIG_MIN of a column's width, rather than leave that room blank
     // and open the next sheet: the room is blank paper otherwise (owner, 13 Dec: "still some wasted space"))
     // (the notes end while a group's picture waits: it is set under its words here when it fits, ruling A)
-    if (!queue.length && floated[0] && !triedUnder.has(floated[0]) && underWords(floated[0], t)) floated.shift();
+    if (!queue.length && floated[0] && !triedUnder.has(floated[0]) && underWords(floated[0], t)) {
+      // (its Sources line under it, in the columns, where there is room; else it opens the next sheet (L3))
+      const src = tailOf(floated.shift()!)[0];
+      if (src && flow(src, false) !== 'ok') queue.push(src);
+    }
     const nx = held[0] ?? (held.length ? undefined : queue[0]);
     if (nx && !nx.story && !floated.length && footFig(nx)) { if (held[0] === nx) held.shift(); else queue.shift(); }
     const rest = [...floated, ...held, ...queue];

@@ -25,7 +25,7 @@ test('every talk is laid on both papers', () => {
 
 test('L1: a figure and its caption are one unit, never split and never cut off at a column\'s, a page\'s or a plate\'s foot', () => judge(RULES.figureWhole));
 test('L2: one fixed gap after every caption', { todo: 'not yet built' }, () => judge(RULES.captionGap));
-test('L3: a Sources line keeps with the line before it', { todo: 'not yet built' }, () => judge(RULES.sourcesKept));
+test('L3: a Sources line keeps with the line before it', () => judge(RULES.sourcesKept));
 test('L4: a question keeps with its answer; the review\'s lists never interleave', () => judge(RULES.questionsKept));
 test('L5: a case\'s hairlines never enter a figure\'s box', () => judge(RULES.caseClear));
 test('L6: no last-page stub', { todo: 'not yet built' }, () => judge(RULES.noStub));

@@ -425,6 +425,8 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
   const whole = (es: HTMLElement[]): number => {
     let k = 0;
     for (; k < es.length && !full; k++) {
+      // (a Sources line keeps with the line before it (design lead, 15 Dec, L3): it never opens the words beside a figure)
+      if (has(es[k]!, 'src') && !kids(text).some((x) => !has(x, 'plate-sp'))) { full = true; break; }
       const q = copy(es[k]!);
       text.append(q);
       if (over() && has(q, 'pic')) q.style.setProperty('width', `calc(var(--col) * ${CHART_SHARE})`);
