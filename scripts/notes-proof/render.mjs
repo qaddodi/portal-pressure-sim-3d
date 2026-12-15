@@ -164,7 +164,7 @@ async function probeSheets([cpm, inkSeen]) {
       if (over > 0.3) clash.push({ figure: a.f.title, figNo: a.f.no, names: [a.text, b.text], mm2: r1(over), at: box({ x0: Math.min(a.r.x0, b.r.x0), y0: Math.min(a.r.y0, b.r.y0),
         x1: Math.max(a.r.x1, b.r.x1), y1: Math.max(a.r.y1, b.r.y1) }) });
     }
-    // rule 8: every head on the type scale, none ending on a word alone (the kind of a head is its class: a title is an h2, a key line the paragraph under .line-say)
+    // rule 13: every head on the type scale, none ending on a word alone (the kind of a head is its class: a title is an h2, a key line the paragraph under .line-say)
     const headKind = (e) => (e.tagName === 'H2' ? 'h2' : e.matches('.line-say p') ? 'key' : e.matches('.kick') ? 'kick' : e.matches('.lbl') ? 'lbl' : e.matches('.from') ? 'from' : e.matches('.q') ? 'q' : '');
     const heads = [];
     for (const e of sh.querySelectorAll('h2, .line-say p, .kick, .lbl, .from, .q')) {
