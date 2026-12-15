@@ -16,7 +16,7 @@ import { leaveTalk } from '../../shell/talk.ts';
 import { caseOf, type Deck } from '../../../decks/schema.ts';
 import type { LookChoice } from '../../../looks/looks.ts';
 import { MICRO_QUALITY, MICRO_RATIO, isMicroscope, type FigureAsk } from './blocks.ts';
-import { notesCamera } from '../camera-ask.ts';
+import { notesCamera, stationWidenFor } from '../camera-ask.ts';
 import { notesFrame } from '../../../scene/camera/notes-frame.ts';
 import { aloneInBlock, frameInset } from './fit.ts';
 import { notesNames } from '../../../scene/labels/notes-names.ts';
@@ -129,6 +129,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
       if (on.stopped()) break;
       const a = asks[i]!, f0 = clock.nowReal();
       on.at(i);
+      notesCamera.stationWiden = stationWidenFor(a.label);
       const slide = deck.slides.find((x) => x.id === a.slide);
       const it = itemFor(items, a, slide && caseOf(slide) ? 1 : 0, (stop, beat) => plan.targetId(deck.id, stop, beat));
       const title = slide?.title ?? a.slide;
@@ -202,6 +203,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
     if (!on.stopped() && on.extra) await takeScopes({ api, plan, items, scopes, extra: on.extra, stopped: on.stopped, real: waitReal, limit: FIGURE_MS });
   } finally {
     notesCamera.wholeRoute = false;
+    notesCamera.stationWiden = 1;
     notesFrame.inset = null;
     notesNames.on = false;
     setStaticLayout(false); setStaticApply(false); setCaptureStill(false); setCaptureSettle(false); unholdCss(); setModelBank(false);
