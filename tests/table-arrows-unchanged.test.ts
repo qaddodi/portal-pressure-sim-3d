@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { pendingRows } from '../src/ui/talk/table-rows.ts';
-import { tableModel, dirAgainst, UNCHANGED_UNDER } from '../src/ui/talk/table-model.ts';
+import { tableModel, dirAgainst, printedFp, UNCHANGED_UNDER } from '../src/ui/talk/table-model.ts';
 import { colChars, printsValue, VALUE_CH } from '../src/ui/cards/table-words.ts';
 import { STEP_REL, atShown, fpv } from '../src/ui/deck/from2d/table-marks.js';
 import type { Slide } from '../src/decks/schema.ts';
@@ -52,7 +52,7 @@ test('every table in every deck: a HVPG or PPG cell is level exactly when it mov
       const base = baseOf(rows, n);
       r.cells.forEach((c) => {
         if (c.kind !== 'dir' || !rows[n]!.f || !base?.f) return;
-        const a = atShown(c.k, fpv(c.k, rows[n]!.f)), b = atShown(c.k, fpv(c.k, base.f));
+        const a = atShown(c.k, fpv(c.k, printedFp(c.k, rows[n]!.f))), b = atShown(c.k, fpv(c.k, printedFp(c.k, base.f)));
         if (a == null || b == null || (c.k === 'hvpg' && Number.isFinite(rows[n]!.f!.tipsFlow))) return;
         const under = Math.abs(a - b) < UNCHANGED_UNDER * Math.max(Math.abs(b), 1e-6);
         seen++;
