@@ -315,6 +315,8 @@ ${paper('.full.paged')}
 /* beside the figure the opening letter is a raised initial, not a drop: a float there cannot rise above the floats that trace the figure, so a drop cap sent the whole paragraph under the figure
    (13 Dec Chromium run: the words beside the first figure were gone) */
 .full.paged .plate-text .say:not(.cont) > p.lead:first-child::first-letter { float: none; margin: 0 .4mm 0 0; font-size: 21pt; line-height: 1; }
+/* with the figure at the right (its names stand there, owner 15 Dec), the words' left edge is the page's margin: the initial drops three lines there as it does in a column */
+.full.paged .plate.at-r .plate-text .say:not(.cont) > p.lead:first-child::first-letter { float: left; margin: 1.3mm 1.6mm 0 0; font-size: ${DC_PT}pt; line-height: ${DC_BOX_PT}pt; }
 /* a real initial three lines deep beside the figure (notes critique 13 Dec, rec 7): the first three lines' floats are widened by its letter's room (notes-wrap.ts fill, dcRoom) and the letter is set
    at the first line's start over them, drawn by the plate, its own letter in the words taken out of the line */
 .full.paged .plate-body[data-dc] .plate-text .say:not(.cont) > p.lead:first-child::first-letter { font-size: 0; margin: 0; }

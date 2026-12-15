@@ -214,6 +214,30 @@ export interface FigureRead {
   group: boolean;
   /** the least width its names allow, mm: at any narrower, a name grown as far as names grow prints under NAME_FLOOR_PT (0: no names) */
   floorW: number;
+  /** the side of its drawing its names stand on (nameSide), null where they stand on both or it names nothing */
+  names: 'l' | 'r' | null;
+}
+/** Names that stand more than this many times on one side of the drawing as on the other are on that side (nameSide): the side with more of them faces the margin. */
+export const NAME_SIDE_RATIO = 1;
+/**
+ * The side of a stage `svg`'s drawing its names stand on, by their area (figures/svg.ts data-name: x y w h f), each name in a column beside the drawing on its column's side
+ * (names-dom.ts data-col): 'r' when more of them stand right of the drawing's middle than left of it (NAME_SIDE_RATIO), 'l' the other way, else null. A plate sets its figure on that
+ * side, its words on the other, so the names face the margin and never the words (owner, 15 Dec: "lobule with labels on right then text on left not on right").
+ */
+export function nameSide(svg: Element | undefined): 'l' | 'r' | null {
+  if (!svg) return null;
+  const vb = /^(-?[\d.]+) -?[\d.]+ ([\d.]+) [\d.]+$/.exec(svg.getAttribute('viewBox') ?? '');
+  const im = kids(svg).find((e) => e.tagName.toLowerCase() === 'image'), iw = Number(im?.getAttribute('width'));
+  const mid = im && iw > 0 ? Number(im.getAttribute('x') ?? 0) + iw / 2 : vb ? Number(vb[1]) + Number(vb[2]) / 2 : NaN;
+  if (!Number.isFinite(mid)) return null;
+  let l = 0, r = 0;
+  for (const g of kids(svg)) {
+    const b = (g.getAttribute('data-name') ?? '').split(' ').map(Number), col = (g.getAttribute('data-col') ?? '').split(' ')[0];
+    if (b.length < 4 || !(b[2]! > 0 && b[3]! > 0)) continue;
+    const a = b[2]! * b[3]!, right = col === 'r' || col === 'l' ? col === 'r' : b[0]! + b[2]! / 2 > mid;
+    if (right) r += a; else l += a;
+  }
+  return r > NAME_SIDE_RATIO * l ? 'r' : l > NAME_SIDE_RATIO * r ? 'l' : null;
 }
 /** The least width a stage `svg` may print at, mm, so that its smallest name (figures/svg.ts data-name: x y w h f, grown as far as names grow) stays at NAME_FLOOR_PT; 0 when it names nothing. */
 const svgFloorW = (svg: HTMLElement): number => {
@@ -237,7 +261,7 @@ export function figureOf(sec: HTMLElement): FigureRead | null {
     const ar = Number(fig.getAttribute('data-aspect')), chars = Number(fig.getAttribute('data-cap-chars')), keys = Number(fig.getAttribute('data-cap-keys')) || 0;
     // (its caption is sized as any caption is, from its letters: the legend of the panels, and a line more for each lens key after the first, which the key row's height does not cover)
     const cap: Cap = { chars: Math.max(1, chars || 0) + CAP_ROW_CHARS * Math.max(0, keys - 1), row: keys > 0 };
-    return ar > 0.3 && ar < 6 ? { fig, rows: Array(ROWS).fill(1), left: null, aspect: ar, own: ar, key: true, cap, again: false, group: true, floorW: groupFloorW(fig) } : null;
+    return ar > 0.3 && ar < 6 ? { fig, rows: Array(ROWS).fill(1), left: null, aspect: ar, own: ar, key: true, cap, again: false, group: true, floorW: groupFloorW(fig), names: null } : null;
   }
   const pic = first(kids(fig), 'fig-pic'), svg = pic ? kids(pic)[0] : undefined;
   if (svg) trimEmpty(svg);
@@ -256,7 +280,7 @@ export function figureOf(sec: HTMLElement): FigureRead | null {
   const fs = svg ? kids(svg).map((g) => Number((g.getAttribute('data-name') ?? '').split(' ')[4])).filter((f) => f > 0) : [];
   const floorW = fs.length && stageW > 0 ? (NAME_FLOOR_PT * (25.4 / 72) * stageW) / (Math.min(...fs) * GROW_MAX) : 0;
   return { fig, rows, left: parseWrapAttr(svg?.getAttribute('data-wrap-l')), aspect, own, key, cap: chars > 0 ? { chars, row } : null, again: svg?.getAttribute('data-again') != null, group: false,
-    floorW };
+    floorW, names: nameSide(svg) };
 }
 
 /** The width a strip is laid out at, px (about twice a column's): a tracing whose card keeps its height when it is wider (a beat-by-beat record, a pressure profile, a reading, a flow
@@ -317,6 +341,8 @@ export interface Story {
   floorW: number;
   /** the outline read from the figure's right edge (figures/wrap.ts wrapRowsLeft), for a plate set at the right of the page; null where the figure carries none */
   left: number[] | null;
+  /** the side of the drawing its names stand on (nameSide): the plate sets the figure there, the words on the other side */
+  names: 'l' | 'r' | null;
   /** a column plate (HALF_W_SHARE): its words are short, or its view was printed before (handout.ts marks the figure's svg `data-again`); never the opening block */
   half: boolean;
   /** the block's key line, set as the plate's standfirst */
@@ -348,7 +374,7 @@ export function storyOf(sec: HTMLElement): Story | null {
   const paras = ps.map((p) => p.textContent ?? '').filter((x) => x.trim()), lead = !!ps[0] && has(ps[0], 'lead');
   const hero = !lead && !f.again && f.own >= HERO_ASPECT && t.some((e) => has(e, 'kick'));
   return {
-    sec, fig: f.fig, rows: f.rows, left: f.left, aspect: f.aspect, key: f.key, cap: f.cap, floorW: f.floorW,
+    sec, fig: f.fig, rows: f.rows, left: f.left, names: f.names, aspect: f.aspect, key: f.key, cap: f.cap, floorW: f.floorW,
     // (the opening figure, under the cover, is never a column plate: page 1 opens with the figure first, its words beside it)
     half: !f.group && !lead && !hero && (f.again || paras.join(' ').length < SHORT_CHARS),
     hero, group: f.group,
