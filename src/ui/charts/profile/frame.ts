@@ -116,8 +116,9 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
     const r = blockRect(G, f, py, i, blockSpan(xs[i]!, G.slot, tw));
     shapes.push({ k: 'rect', x: r.x, y: r.y, w: r.w, h: r.h, r: r.r, fill: fade(bg.fill, op) });
     shapes.push({ k: 'clip', x: r.x, y: r.y, w: r.w, h: r.h, r: r.r });
-    const sc = fade(st.fill, op * (st.fillOpacity ?? 1))!;
-    for (const [ax, ay, bx, by] of hatchLines(r.x, r.y, r.w, r.h)) shapes.push({ k: 'line', x1: ax!, y1: ay!, x2: bx!, y2: by!, pen: { color: sc, w: 4 } });
+    // (on paper the stripes are fine and light: the heavy ones of the screen ran behind the reading at the block's own station and covered it, carvedilol 15, tips-candidacy 13/15; K4)
+    const sc = fade(st.fill, op * (st.fillOpacity ?? 1) * (c.paper ? 0.5 : 1))!;
+    for (const [ax, ay, bx, by] of hatchLines(r.x, r.y, r.w, r.h)) shapes.push({ k: 'line', x1: ax!, y1: ay!, x2: bx!, y2: by!, pen: { color: sc, w: c.paper ? 1.6 : 4 } });
     shapes.push({ k: 'unclip' });
     shapes.push({ k: 'rect', x: r.x, y: r.y, w: r.w, h: r.h, r: r.r, pen: { color: fade(bk.stroke, op * (bk.strokeOpacity ?? 1))!, w: bk.width ?? 1.2 } });
   }
@@ -140,7 +141,8 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
 
   // The readings on their dots, a whole number, with a halo of the card's colour.
   const vk = lk('prof.v');
-  for (let i = 0; i < NS; i++) shapes.push(text(xs[i]!, py[i]! + (plan.sides[i]?.by ?? 0.36 * f), words0(sh.v[i]!), vk));
+  const vHalo = c.paper && vk.halo ? { ...vk, halo: { ...vk.halo, w: Math.max(vk.halo.w, 5) } } : vk;
+  for (let i = 0; i < NS; i++) shapes.push(text(xs[i]!, py[i]! + (plan.sides[i]?.by ?? 0.36 * f), words0(sh.v[i]!), vHalo));
 
   // The healthy and earlier lines' names, each with a halo of the card's colour (no box behind the word).
   const nk = lk('prof.name');

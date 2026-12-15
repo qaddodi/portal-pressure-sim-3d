@@ -160,7 +160,9 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
   const paperTop = lay.ekg ? lay.ekg.top : top;
   shapes.push({ k: 'clip', x: L, y: paperTop - 2, w: plotW, h: bot - paperTop + 2 });
   const pxS = plotW / (x1 - x0), X0 = L - x0 * pxS, i0 = Math.floor((L - X0) / sq);
-  for (let pass = 0; pass < 2; pass++) {
+  // (on the printed page the squares are left off: a pink graph paper under a journal figure is a screen's ground,
+  // and its lines ran through the numbers; the axis keeps its own ruled lines. Owner, 15 Dec, K4)
+  for (let pass = 0; pass < (paper ? 0 : 2); pass++) {
     const heavy = pass === 1;
     if (!heavy && !paperFine(sq)) continue;
     const pen = { color: withAlpha(danger, heavy ? 0.26 : 0.11), w: 1 };

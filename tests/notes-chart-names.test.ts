@@ -107,6 +107,12 @@ export function grounds(svg: string, W: number): string[] {
   return out;
 }
 
+/** The EKG graph paper of the beat strip: three or more hairlines in the danger red at the paper's low alpha. A journal figure carries none (owner, 15 Dec, K4: "no card grounds or pink ECG grid in print"). */
+export function pinkGrid(svg: string): string[] {
+  const n = [...svg.matchAll(/<line [^>]*stroke="rgba\(194,\s*63,\s*42,\s*0\.(?:11|26)\)"/g)].length;
+  return n >= 3 ? [`pink ECG graph paper, ${n} lines`] : [];
+}
+
 test('the checks find a leader in the air, a wrapped name and a ring on the floor, and leave a clear chart alone', () => {
   const t = (x: number, y: number, s: string, wt = 600) => `<text x="${x}" y="${y}" font-size="12" font-weight="${wt}" text-anchor="start" fill="black">${s}</text>`;
   const svg = (inner: string) => `<svg viewBox="0 0 400 200">${inner}</svg>`;
@@ -117,6 +123,9 @@ test('the checks find a leader in the air, a wrapped name and a ring on the floo
   assert.equal(wrapped(svg(`${t(10, 20, 'Advanced')}${t(10, 34, 'cirrhosis')}${by}`)).length, 1);
   assert.deepEqual(wrapped(svg(`${t(10, 20, 'Advanced')}${t(80, 34, 'cirrhosis')}${by}`)), []);
   const axis = '<line x1="30" y1="150" x2="390" y2="150" stroke="grey" stroke-width="1"/><line x1="30" y1="50" x2="390" y2="50" stroke="grey" stroke-width="1"/>';
+  const pink = (n: number) => Array.from({ length: n }, (_, i) => `<line x1="${i}" y1="0" x2="${i}" y2="9" stroke="rgba(194,63,42,0.11)" stroke-width="1"/>`).join('');
+  assert.equal(pinkGrid(svg(pink(5))).length, 1);
+  assert.deepEqual(pinkGrid(svg(pink(1))), []);
   assert.equal(ringsOnFloor(svg(`${axis}<circle cx="200" cy="150" r="6" fill="none" stroke="black"/>`), 400).length, 1);
   assert.deepEqual(ringsOnFloor(svg(`${axis}<circle cx="200" cy="120" r="6" fill="none" stroke="black"/>`), 400), []);
 });
@@ -140,7 +149,7 @@ test('every name in a printed chart of any talk is one line by its own mark, its
       for (const svg of pics) {
         n++;
         const W = Number(/viewBox="0 0 ([\d.]+)/.exec(svg)?.[1] ?? 420);
-        const f = [...looseLeaders(svg, W), ...wrapped(svg).map((q) => `wrapped: ${q}`), ...ambiguous(svg).map((q) => `ambiguous: ${q}`), ...ringsOnFloor(svg, W), ...grounds(svg, W)];
+        const f = [...looseLeaders(svg, W), ...wrapped(svg).map((q) => `wrapped: ${q}`), ...ambiguous(svg).map((q) => `ambiguous: ${q}`), ...ringsOnFloor(svg, W), ...grounds(svg, W), ...pinkGrid(svg)];
         if (f.length) bad.push(`${id}/${sid}: ${f.slice(0, 3).join('; ')}`);
       }
     }
