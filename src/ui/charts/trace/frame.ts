@@ -110,7 +110,7 @@ function fullFrame(pts: readonly TalkPoint[], runs: readonly Run[], gapName: str
   for (const e of ends) {
     shapes.push({ k: 'rect', x: sx, y: e.y - 1.5, w: 8, h: 3, r: 1.5, fill: lk('talk.swatch', {}, tokName(e.c)).fill });
     say(tx, e.y + 0.35 * fs, e.a, lk('talk.lbl.n'));
-    if (!narrow) say(tx + textW(e.a, fs, 700) + 4, e.y + 0.35 * fs, whole(c, e.r), lk('talk.lbl.v'));
+    if (!narrow) say(tx + textW(e.a, fs, 700) + 4, e.y + 0.35 * fs, whole(c, pts[last]!.fp[LINES.find((l) => l[1] === e.a)?.[0] ?? '']), lk('talk.lbl.v'));
   }
   const axis = lk('time.axis.line');
   rule(L, B, R, B, axis);
