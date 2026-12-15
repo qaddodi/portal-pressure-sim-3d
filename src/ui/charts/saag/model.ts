@@ -1,4 +1,5 @@
 // The SAAG and ascitic protein plane (2D: tool-saag.js, host 'saag'; AASLD 2021 Table 4). Cut-offs from the engine copy (ascites-cuts.js), words from the 2D file.
+import { tickDecimals, axisNumber } from '../axes.ts';
 import { SAAG_PORTAL, TP_HIGH, saagPortal, tpHigh } from '../../../engine/hales/portal/ascites-cuts.js';
 import { NO_ASC } from '../tiles.generated.ts';
 import { fmt } from '../fmt.ts';
@@ -75,7 +76,9 @@ export function saagLayout(W: number, f: number, meas: Measure, pts: readonly Pt
   say(L + f * 0.4, T + ql * 1.15, ZONE_WORDS.portal, 'saag.ql');
   say(L + f * 0.4, T + ph - ql * 0.4, ZONE_WORDS.none, 'saag.ql');
   for (const s of [0, SAAG_PORTAL, SAAG_MAX]) say(L - f * 0.4, Y(s) + tk * 0.34, String(s), 'saag.ax', 'end');
-  for (const p of [0, TP_HIGH, TP_MAX]) say(X(p), T + ph + tk * 1.15, String(p), 'saag.ax', 'middle');
+  // (the protein axis runs 0, 2.5, 5: one count of decimals for its numbers, axes.ts tickDecimals; the SAAG's own are a cut-off between its ends, left as written)
+  const pTicks = [0, TP_HIGH, TP_MAX], pd = tickDecimals(pTicks);
+  for (const p of pTicks) say(X(p), T + ph + tk * 1.15, axisNumber(p, pd), 'saag.ax', p === TP_MAX ? 'end' : 'middle');
   say(L, axl * 0.9, 'SAAG, g/dL', 'saag.axl');
   say(L + pw / 2, T + ph + tk * 1.15 + axl * 1.35, 'Ascitic protein, g/dL', 'saag.axl', 'middle');
   let y = T + ph + tk * 1.15 + axl * 1.35 + f * 0.3;

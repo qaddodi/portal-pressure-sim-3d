@@ -23,7 +23,7 @@ export function rankedFrame(given: readonly RankedRow[], c: ChartCtx): Frame {
     shapes.push({ k: 'line', x1: X(v), y1: top - 6, x2: X(v), y2: top + rows.length * rh, pen: { color: grid, w: 1 } });
     shapes.push({ k: 'text', x: X(v), y: top + rows.length * rh + f * 1.25, s: String(v), size: f, color: mute, anchor: 'middle', baseline: 'alphabetic' });
   }
-  shapes.push({ k: 'text', x: x0, y: H - 2, s: 'PPG, mmHg', size: f, color: mute, anchor: 'start', baseline: 'alphabetic' });
+  shapes.push({ k: 'text', x: x0, y: H - Math.ceil(f * 0.3), s: 'PPG, mmHg', size: f, color: mute, anchor: 'start', baseline: 'alphabetic' });
   const sameFrom = rows.length > 0 && rows.every((r) => r.from === rows[0]!.from);
   if (sameFrom) {
     const x = X(rows[0]!.from);
