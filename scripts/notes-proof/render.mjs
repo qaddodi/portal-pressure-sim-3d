@@ -188,12 +188,20 @@ async function probeSheets([cpm, inkSeen]) {
     const fam = (e) => getComputedStyle(e).fontFamily;
     const fonts = C.fontFaults([...words.filter((w) => w.el).map((w) => ({ t: w.t, family: fam(w.el) })),
       ...[...sh.querySelectorAll('svg text')].map((e) => ({ t: (e.textContent ?? '').trim().slice(0, 30), family: fam(e) }))], carried);
+    // rule 8: a label cut by its own picture's edge (each figure's text boxes against the figure's box)
+    const clipped = [];
+    for (const f of figs) {
+      const own = [...f.svg.querySelectorAll('text')].filter((e) => !e.closest('defs') && (e.textContent ?? '').trim())
+        .map((e) => ({ t: (e.textContent ?? '').trim().slice(0, 50), r: mm(e.getBoundingClientRect()), name: e.closest('[data-name]')?.getAttribute('data-name') ?? '' })).filter((x) => x.r.x1 > x.r.x0);
+      // (a name's halo is a second text of the same words under it: each is counted once)
+      for (const c of C.clippedLabels(own, f.r)) if (!clipped.some((o) => o.t === c.t && Math.abs(o.at.x0 - r1(c.at.x0)) < 0.2 && Math.abs(o.at.y0 - r1(c.at.y0)) < 0.2)) clipped.push({ ...c, name: own.find((o) => o.t === c.t && o.r === c.at)?.name ?? '', figure: f.title, no: f.no, at: box(c.at) });
+    }
     const content = [...words.filter((w) => !w.foot).map((w) => w.r), ...figs.map((f) => f.r),
       ...[...sh.querySelectorAll('svg, hr')].filter((e) => !e.parentElement.closest('svg') && !e.closest('.sheet-head, .sheet-foot')).map((e) => mm(e.getBoundingClientRect()))];
     const held = si === sheets.length - 1 ? C.afterLast(cols, content, area.y1) : [];
     out.push({ sheet: si + 1, wMm: r1(wMm), hMm: r1(hMm), area: box(area), held: held.map((h) => ({ ...h, y0: Number.isFinite(h.y0) ? h.y0 : area.y0 })),
       figures: figs.map((f) => ({ title: f.title, no: f.no, at: box(f.r), inkShare: f.inkShare ?? null, inkFailed: !!f.inkFailed })),
-      wordsNear, onInk, onPlate, clash, pending, figFaults, noInk, margin, fonts, cover: band ? box(mm(band.getBoundingClientRect())) : null,
+      wordsNear, onInk, onPlate, clash, pending, figFaults, noInk, margin, fonts, clipped, cover: band ? box(mm(band.getBoundingClientRect())) : null,
       initials: initials.map((x) => ({ kind: x.kind, letter: x.letter, title: x.title, at: box(x.r), faults: x.faults })) });
   }
   return out;
@@ -310,7 +318,7 @@ export async function renderTalk({ base, id, figs, out, mine = [], say = console
             ...s.wordsNear.map((f) => ({ ...f.word_at, c: '#e00000' })), ...s.onInk.filter((f) => f.at).map((f) => ({ ...f.at, c: '#ff8c00' })), ...s.clash.map((f) => ({ ...f.at, c: '#ff8c00' })),
             ...s.holes.map((h) => ({ x0: h.x0, y0: h.y0, x1: h.x0 + h.w, y1: h.y0 + h.h, c: '#0060ff' })),
             ...s.figFaults.map((f) => ({ ...f.at, c: '#9b00d0' })), ...s.pending.map((f) => ({ ...f.at, c: '#9b00d0' })),
-            ...s.margin.map((f) => ({ ...f.at, c: '#e00000' })), ...s.initials.filter((x) => x.faults.length).map((x) => ({ ...x.at, c: '#9b00d0' }))];
+            ...s.margin.map((f) => ({ ...f.at, c: '#e00000' })), ...s.clipped.map((f) => ({ ...f.at, c: '#e00000' })), ...s.initials.filter((x) => x.faults.length).map((x) => ({ ...x.at, c: '#9b00d0' }))];
           if (!boxes.length) continue;
           await page.evaluate(mark, [i, boxes]);
           await els[i].screenshot({ path: `${out}pages/${id}-${dev}-${String(i + 1).padStart(2, '0')}-marked.jpg`, type: 'jpeg', quality: 82 });

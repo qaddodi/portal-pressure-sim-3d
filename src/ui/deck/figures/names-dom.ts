@@ -3,7 +3,7 @@
 // the vessel strokes and kept out of the faded edge, its leader redrawn to where it now stands. The numbers are all grow.ts (pure, tested in node); this file only reads and writes the SVG.
 import { GROW_MAX, NAME_AIR, NAME_PT, PLATE_AIR,
   PRINT_GUESSES_MM, aboutTransform, inkCost, PRINT_NAME_PT, PRINT_CAPTION_PT, MARK_MM, MARK_PT, LINE_PITCH, VALUE_WEIGHT, UNIT_WEIGHT, emOf, typeSet,
-  inkSums, nameAir, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
+  breakWide, inkSums, nameAir, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
   type Ink, type Laid, type Link, type NameBox, type NameIn, type NameText, type Pt, type Stack } from './grow.ts';
 import { FEATHER, GRID_W, SEAM, parseInkAttr, parseWrapAttr, wrapAttr } from './wrap.ts';
 import { noZeroChange } from './svg.ts';
@@ -681,6 +681,25 @@ export function inward(b: NameBox, room: Room, a: Pt | null): { dx: number; dy: 
 }
 
 /**
+ * A name wider than the picture's room is set in two lines (grow.ts breakWide), before any name is placed: the picture is clipped to its box, so a name that cannot stand inside it prints with
+ * its last letters missing. The texts after the break keep their own offsets, the second line under the first from the box's left.
+ */
+function breakWideNames(svg: Element, maxW: number): void {
+  for (const g of nameEls(svg)) {
+    const b = parseName(g.getAttribute('data-name')), ks = kids(g);
+    if (!b || !ks.every((t) => tag(t) === 'text' && num(t, 'font-size') > 0 && !turned(t))) continue;
+    const br = breakWide(b, textsOf(g), maxW);
+    if (!br) continue;
+    ks.forEach((t) => {
+      if (num(t, 'x') < br.x1 - 0.01) return;
+      t.setAttribute('x', r1(num(t, 'x') - br.x1 + b.x));
+      t.setAttribute('y', r1(num(t, 'y') + br.l1));
+    });
+    g.setAttribute('data-name', boxAttr(br.box));
+  }
+}
+
+/**
  * The names of a figure set on the type scale that now meet another name (grow.ts nameAir): the less important of the two (an organ's caption, then a name with no reading, then a reading,
  * then a gradient; never one the page's words mention) is slid along its leader, away from the point it names or back toward it, at most CLEAR_LINES of its lines, to the first place clear of
  * every name, wholly inside the figure's box (roomOf), whose leader crosses no other leader and runs through no name; else the other is tried; then each is stepped any way within the same two
@@ -688,6 +707,7 @@ export function inward(b: NameBox, room: Room, a: Pt | null): { dx: number; dy: 
  * (design lead, 15 Dec 2026). A name with no anchor apart from where it stands (a caption on its organ) is never slid. Two names the words both mention stay, met.
  */
 function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: string, room: Room = { x0: 0, y0: 0, x1: pic.w, y1: pic.h }): void {
+  breakWideNames(svg, (room.x1 - room.x0) / (1 + WIDTH_SLACK) - 1);
   const all = nameEls(svg).flatMap((g) => { const b = parseName(g.getAttribute('data-name')); return b ? [{ g, b }] : []; });
   if (!all.length) return;
   const gs = all.map((o) => o.g), boxes = all.map((o) => ({ ...o.b })), anchors = gs.map(anchorOf), said = pageWords.toLowerCase(), kept = gs.map((g) => mentions(said, g));

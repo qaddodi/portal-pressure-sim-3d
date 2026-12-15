@@ -102,3 +102,12 @@ test('rule 7: a text whose first face is not one the notes carry (and not a gene
   const f = fontFaults([t('"Times New Roman", serif'), t('"Times New Roman", serif'), t('Georgia')], carried);
   assert.deepEqual(f.map((x) => [x.family, x.n]), [['Times New Roman', 2], ['Georgia', 1]]);
 });
+
+test('rule 8: a label that passes its picture\'s edge is cut (the drawing is clipped to its box); one inside is not', async () => {
+  const { clippedLabels } = await import('../scripts/notes-proof/checks.ts');
+  const box = { x0: 124, y0: 40, x1: 175, y1: 90 };
+  const t = (x0: number, x1: number) => ({ t: 'LPV 19 mmHg +10 mmHg vs healthy flow reversed', r: { x0, y0: 60, x1, y1: 63 } });
+  assert.deepEqual(clippedLabels([t(126, 170), t(124, 175)], box), []);
+  const f = clippedLabels([t(125, 180)], box);
+  assert.equal(f.length, 1); assert.equal(f[0]!.by, 5);
+});

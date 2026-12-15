@@ -10,6 +10,7 @@ const RULES = {
   ink: 'Rule 4: a name on a vessel stroke (3 or more strong-ink cells under its letters)',
   clash: 'Rule 4: two names of one figure whose letters run into each other',
   initials: 'Rule 5: an initial beside empty space (or touching its words)',
+  clipped: 'Rule 8: a label cut by its own picture\'s edge',
   fonts: 'Rule 7: text set in a face the notes do not carry (the browser drew a fallback)',
   margin: 'Rule 6: text (a word, or a figure\'s own label) outside the sheet\'s safe margin',
   pending: 'A chart that printed its waiting words in place of its picture',
@@ -86,6 +87,7 @@ export function writeReport(run, out) {
         }
         for (const x of s.initials) for (const f of x.faults) rows.push(`- initial "${x.letter}" (${x.kind}, ${x.title}) at ${at(x.at)}: ${f}`);
         for (const f of s.margin ?? []) rows.push(`- margin: "${f.t}"${f.fig ? ' (a figure label)' : ''} at ${at(f.at)} is ${f.out}${f.in ? ` (in ${f.in})` : ''}`);
+        for (const f of s.clipped ?? []) rows.push(`- cut label: "${f.t}" on ${f.no} ${f.figure} at ${at(f.at)} runs ${f.by} mm past its picture's edge${f.name ? ` (its name box "${f.name}")` : ''}`);
         for (const f of s.fonts ?? []) rows.push(`- font: ${f.n} text(s) set in "${f.family}", a face the notes do not carry (first: "${f.first}")`);
         for (const f of s.pending) rows.push(`- chart waiting: "${f.words}" in ${f.title} at ${at(f.at)}`);
         if (s.noInk?.length) rows.push(`- (no ink grid on: ${s.noInk.join('; ')})`);

@@ -407,3 +407,20 @@ test('the notes print every name on the one type scale where the app set it: no 
   assert.ok(judged > 150, `${judged} names judged`);
   assert.ok(left > 0, `${left} names left off where they met`);
 });
+
+// A name wider than its picture is broken in two lines, never clipped (owner, 15 Dec 2026: "text clipping"; the same rule for every name of every figure).
+test('a name wider than the room is broken in two lines at the run that leaves both shortest; one that fits, or that no break fits, is left', async () => {
+  const { breakWide } = await import('../src/ui/deck/figures/grow.ts');
+  // (TIPS Fig. 13: "LPV 19 mmHg" "+10 mmHg vs healthy" "flow reversed" in a figure 818 wide, the whole name 918 wide)
+  const box = { x: 15.9, y: 436.3, w: 918.5, h: 48.9, f: 1 };
+  const texts = [{ x: 15.9, y: 460, size: 39.2 }, { x: 330, y: 460, size: 39.2 }, { x: 700, y: 460, size: 39.2 }];
+  const br = breakWide(box, texts, 800);
+  assert.ok(br && br.at === 1 && br.box.w <= 800 && br.box.h > box.h, JSON.stringify(br));
+  assert.equal(br!.x1, 330, 'the break that leaves the longer line shortest (604 against 669)');
+  assert.equal(breakWide(box, texts, 650)?.at, 1);
+  assert.equal(breakWide(box, texts, 600), null, 'no break leaves both lines within 600');
+  assert.equal(breakWide(box, texts, 1000), null, 'a name that fits is left');
+  assert.equal(breakWide(box, texts, 300), null, 'no break fits: left for the clamp');
+  assert.equal(breakWide(box, [texts[0]!], 800), null, 'one run has nowhere to break');
+  assert.equal(breakWide(box, [texts[0]!, { x: 330, y: 520, size: 39.2 }], 800), null, 'a name already on two lines is left');
+});

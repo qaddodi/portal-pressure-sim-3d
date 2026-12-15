@@ -235,3 +235,16 @@ export function fontFaults(texts: readonly { t: string; family: string }[], carr
   }
   return [...by.values()];
 }
+
+/**
+ * Rule 8: no label is cut by its own picture's edge. A figure's drawing is clipped to its box, so a name that runs past the box prints with its last letters missing ("flow revers").
+ * `texts` are the svg's text boxes and `box` the picture's, both in mm; a letter is cut when its box passes the picture's edge by more than `tol`. One fault a label.
+ */
+export function clippedLabels(texts: readonly { t: string; r: Rect }[], box: Rect, tol = 0.5): { t: string; at: Rect; by: number }[] {
+  const out: { t: string; at: Rect; by: number }[] = [];
+  for (const x of texts) {
+    const by = Math.max(box.x0 - x.r.x0, x.r.x1 - box.x1, box.y0 - x.r.y0, x.r.y1 - box.y1);
+    if (by > tol) out.push({ t: x.t, at: x.r, by: Math.round(by * 10) / 10 });
+  }
+  return out;
+}
