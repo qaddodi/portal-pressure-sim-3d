@@ -219,7 +219,8 @@ test('every printed figure is set on one type scale (design lead, 15 Dec 2026): 
     const where = `${name} at ${mm} mm`, unit = mm / Number(svg.getAttribute('viewBox')!.split(' ')[2]);
     const sizes = new Set<number>();
     for (const g of nameGroups(svg)) {
-      assert.doesNotMatch(g.getAttribute('transform') ?? '', /scale/, `${where}: "${deep(g).slice(0, 30)}" is not grown or shrunk`);
+      // (judged on the printed figure, not on source text)
+      assert.ok(!/scale/.test(g.getAttribute('transform') ?? ''), `${where}: "${deep(g).slice(0, 30)}" is not grown or shrunk`);
       const runs = g.children.filter((t) => t.tagName === 'text').flatMap((t) => (t.children.length ? t.children : [t]));
       for (const r of runs) {
         const pt = (Number(r.getAttribute('font-size')) * unit) / PT;
@@ -227,7 +228,7 @@ test('every printed figure is set on one type scale (design lead, 15 Dec 2026): 
         if (!isCaption(g)) sizes.add(Math.round(pt * 100) / 100);
       }
       for (const t of g.children.filter((t) => t.tagName === 'text' && !t.children.some((r) => r.getAttribute('stroke') != null))) {
-        assert.doesNotMatch(deep(t), /(^|\s)[+\u2212-]?0(\.0)?\s*(mmHg\s*)?(drop|above|below|vs)\b/, `${where}: no zero change prints ("${deep(t)}")`);
+        assert.ok(!/(^|\s)[+\u2212-]?0(\.0)?\s*(mmHg\s*)?(drop|above|below|vs)\b/.test(deep(t)), `${where}: no zero change prints ("${deep(t)}")`);
       }
       // (where it stands: within two of its lines of where the app set it)
       const [bx, by, bw, bh] = before.get(g)!.split(' ').map(Number) as [number, number, number, number], b = standsAt(g), f = Number(g.getAttribute('data-name')!.split(' ')[4]);
