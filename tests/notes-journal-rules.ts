@@ -108,6 +108,9 @@ export function caseClear(t: Laid): string[] {
       const edge = Number(text?.children.find((x) => has(x, 'plate-sp'))?.getAttribute('data-w')) || 0;
       for (const c of text ? all(text).filter((x) => has(x, 'case')) : []) {
         const off = edge + (parseFloat(c.vars['margin-left'] ?? '') || 0) + (parseFloat(c.vars['margin-right'] ?? '') || 0);
+        // (a case that starts below the figure's foot is not beside it: under a figure as wide as the measure, which words only run under, every case stands there)
+        const fh = parseFloat(body.vars['--fh'] ?? '') || 0;
+        if (yIn(c, body) >= fh - 0.1) continue;
         if (off < fw + AIR_MM - 0.1) out.push(`${where(t, i)}: a case's rules start ${off.toFixed(1)} mm in, inside a figure ${fw.toFixed(1)} mm wide`);
       }
     }
