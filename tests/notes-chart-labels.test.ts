@@ -77,7 +77,6 @@ export function decimalPressures(svg: string): string[] {
 
 /** Pictures known to have a reading on a rule, to be fixed (each is one reading in one chart; a new fault anywhere else fails the test). */
 const OPEN = [
-  'tips-doppler/relation',   // "PPG 12 mmHg" cut-off name on a gridline (curve chart, every candidate place is worse)
   'tipping/antibiotic',      // "0.0 L" first value on the ascites line's flat stretch drawn as a straight line
   'cause-treated/relation',  // "This case" on the second sweep's own dashed line (a crowded plot)
 ];

@@ -506,6 +506,7 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   }
 
   // the cut-offs' names
+  const nameGaps: number[][] = [];
   cutLabs.forEach((q) => {
     const ly = q.cands[0].y + 0.35 * f, endN = (x0: number, x1: number) => ob.segs.filter((s2: Seg) => s2.w == null && P.segHits(s2 as unknown as [number, number, number, number], [x0, ly - 2 * f, x1, ly + 2 * f])).length;
     const rN = endN(G.R - q.tw - 3, G.R), lN = endN(G.L, G.L + q.tw + 3), ends = lN < rN ? [['start', G.L + 3], ['end', G.R - 3]] : [['end', G.R - 3], ['start', G.L + 3]];
@@ -517,6 +518,7 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     if (p.n) { const r2 = P.placeWord(cs, q.tw, f, obs); if (r2.n < p.n) p = r2; }
     if (q.short && (q.useShort || p.n > 0)) { const r2 = P.placeWord([...clear, ...q.cands, ...near], q.twS, f, obs); if (q.useShort || r2.n < p.n) { p = r2; short = true; q.useShort = true; } }
     boxes.push(p.box);
+    if (c.paper) nameGaps.push(p.box as number[]);
     say(wordShapes, p.x, p.y, short ? q.short! : q.txt, lk('cv.cut', { rate: q.rate, on: !!p.on }), { anchor: p.anchor });
   });
   // the zone's name inside it
@@ -540,7 +542,19 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     const under = lineShapes.some((l) => l.k === 'path' && l.pts.length >= 4 && l.pts.every((v, j) => j % 2 === 0 || Math.abs(v - q.y1) < 2));
     if (under) cutShapes[i] = { ...q, pen: { ...q.pen, dash: undefined, w: Math.min(q.pen.w, 1) } };
   });
-  const shapes: Shape[] = [...panelShapes, ...zoneShapes, ...gridShapes, ...cutShapes, ...xCutShapes, ...legendShapes, ...(G.ag && !fits ? altShapes : []), ...axisShapes, ...stepShapes, ...atShapes, ...walkShapes, ...lineShapes, ...leadShapes, ...dotShapes, ...wordShapes];
+  // (on paper a gridline is broken where a cut-off's name had no row clear of it: the line stops 2 px short of the word's box and starts again past it, never behind the word: tips-doppler "PPG 12 mmHg")
+  const gridGapped: Shape[] = !c.paper || !nameGaps.length ? gridShapes : gridShapes.flatMap((g): Shape[] => {
+    if (g.k !== 'line' || g.y1 !== g.y2) return [g];
+    const hit = nameGaps.filter((b) => g.y1 > b[1]! - 1 && g.y1 < b[3]! + 1 && Math.min(g.x1, g.x2) < b[2]! && b[0]! < Math.max(g.x1, g.x2)).sort((a, b) => a[0]! - b[0]!);
+    if (!hit.length) return [g];
+    const out: Shape[] = [];
+    let x = Math.min(g.x1, g.x2);
+    const end = Math.max(g.x1, g.x2);
+    for (const b of hit) { if (b[0]! - 2 > x) out.push({ ...g, x1: x, x2: b[0]! - 2 }); x = Math.max(x, b[2]! + 2); }
+    if (end > x) out.push({ ...g, x1: x, x2: end });
+    return out;
+  });
+  const shapes: Shape[] = [...panelShapes, ...zoneShapes, ...gridGapped, ...cutShapes, ...xCutShapes, ...legendShapes, ...(G.ag && !fits ? altShapes : []), ...axisShapes, ...stepShapes, ...atShapes, ...walkShapes, ...lineShapes, ...leadShapes, ...dotShapes, ...wordShapes];
   // the walks sit under the lines in 2D's order (walks, arrows, lines, leads, dots, names): walks above are pushed with arrows; keep that order
   return { frame: { w, h, shapes, label }, G, fits, crowded, names: { placed: named2.placed, groups, dr } };
 }
