@@ -17,8 +17,9 @@ export const PAPER_FIGURE_MAX_PX = 17;
 /** A word's size on paper: the card's own, never over the figure's largest. On the screen (`paper` false) the card's own. */
 export const paperSize = (px: number, paper?: boolean): number => (paper ? Math.min(px, PAPER_FIGURE_MAX_PX) : px);
 
-/** A frame whose words are none larger than the figure's largest (the one place a card's big numeral, a course's end value or a lumen's percentage is held to paper's scale: a picture set wider than a column
- *  scales the cap with its width, a narrower one, a step's panel, keeps the column's). Words already under it, and every shape that is not a word, stay as they are. */
+/** A frame whose words are none larger than the figure's largest (the one place a card's big numeral, a course's end value or a lumen's percentage is held to paper's scale:
+ *  a picture set wider than a column scales the cap with its width, a narrower one, a step's panel, keeps the column's).
+ *  Words already under it, and every shape that is not a word, stay as they are. */
 export function paperCapped(frame: Frame, pw: number): Frame {
   const cap = PAPER_FIGURE_MAX_PX * Math.max(1, pw / 420);
   if (!frame.shapes.some((q) => q.k === 'text' && q.size > cap + 0.01)) return frame;

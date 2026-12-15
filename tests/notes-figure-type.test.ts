@@ -34,7 +34,7 @@ test('a printed frame caps every word at the figure\'s largest: an instrument nu
   const ink = await server.ssrLoadModule('/src/ui/charts/paper-ink.ts') as typeof import('../src/ui/charts/paper-ink.ts');
   const word = (size: number) => ({ k: 'text' as const, x: 0, y: 0, s: '42', size, weight: 600, color: [0, 0, 0, 1] as [number, number, number, number] });
   const frame = { w: 420, h: 100, shapes: [word(60), word(40), word(13.6)], label: 'x' };
-  const sizes = (f: { shapes: { size?: number }[] }) => f.shapes.map((q) => q.size);
+  const sizes = (f: { shapes: readonly object[] }) => f.shapes.map((q) => (q as { size?: number }).size);
   assert.deepEqual(sizes(ink.paperCapped(frame, 420)), [ink.PAPER_FIGURE_MAX_PX, ink.PAPER_FIGURE_MAX_PX, 13.6]);
   assert.deepEqual(sizes(ink.paperCapped(frame, 880)), [ink.PAPER_FIGURE_MAX_PX * (880 / 420), ink.PAPER_FIGURE_MAX_PX * (880 / 420), 13.6], 'a strip across both columns scales the cap');
   assert.deepEqual(sizes(ink.paperCapped(frame, 260)), [ink.PAPER_FIGURE_MAX_PX, ink.PAPER_FIGURE_MAX_PX, 13.6], 'a step\'s panel keeps the column\'s');
