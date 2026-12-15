@@ -8,6 +8,28 @@ import { PdfFonts, typeOf, type Link } from './pdf-fonts.ts';
 export interface Gradient { addColorStop(offset: number, color: string): void }
 /** A picture as pixels, for a figure: RGBA, row by row. */
 export interface Pixels { w: number; h: number; rgba: Uint8ClampedArray }
+/** A picture already encoded as a JPEG, written into the PDF as it is (DCTDecode: never decoded or encoded again): its bytes, size and colour components (1 grey, 3 colour). */
+export interface Jpeg { bytes: Uint8Array; w: number; h: number; comps: 1 | 3 }
+/** A picture on a page: pixels (written lossless or as a JPEG, pdf-page.ts), or a JPEG as it is with its transparency (`mask`, one byte a pixel, any size: the PDF stretches it over the picture). */
+export interface PageImage { name: string; px?: Pixels; jpeg?: Jpeg; mask?: Pixels | null }
+
+/** The size and colour components of a JPEG, read from its frame header, or null when the bytes are not a JPEG this PDF can carry as it is (baseline or progressive, grey or colour). Pure. */
+export function jpegInfo(b: Uint8Array): { w: number; h: number; comps: 1 | 3 } | null {
+  if (b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8) return null;
+  let i = 2;
+  while (i + 9 < b.length) {
+    if (b[i] !== 0xff) return null;
+    const m = b[i + 1]!, len = (b[i + 2]! << 8) | b[i + 3]!;
+    // (SOF0 baseline, SOF1 extended, SOF2 progressive: the frame's height, width and components)
+    if (m === 0xc0 || m === 0xc1 || m === 0xc2) {
+      const h = (b[i + 5]! << 8) | b[i + 6]!, w = (b[i + 7]! << 8) | b[i + 8]!, c = b[i + 9]!;
+      return w > 0 && h > 0 && (c === 1 || c === 3) ? { w, h, comps: c } : null;
+    }
+    if (m === 0xd9 || m === 0xda) return null;
+    i += 2 + len;
+  }
+  return null;
+}
 /** The calls the sheet painter makes: a canvas's 2D context has them all, and so does PdfDraw. */
 export interface Draw {
   font: string; fillStyle: string | Gradient | CanvasPattern; globalAlpha: number; textBaseline: CanvasTextBaseline;
@@ -60,13 +82,22 @@ class Grad implements Gradient {
 }
 
 interface Paint { rgb: string; alpha: number }
-interface Run { key: string; chain: Link[]; link: Link; size: number; slant: number; y: number; paint: Paint; items: { x: number; gid: number; adv: number }[]; pen: number; spaced: boolean }
+interface Run {
+  key: string; chain: Link[]; link: Link; size: number; slant: number; y: number; paint: Paint; items: { x: number; gid: number; adv: number }[]; pen: number; spaced: boolean;
+  /** letters drawn as their outline (a name's halo, under its letters): the stroke's width */
+  stroke?: number;
+}
 
 /** One page being drawn: the content stream's text, and the images, shadings and transparencies it names. */
 export class PdfDraw {
   font = ''; variation = ''; features = ''; spacing = 0; globalAlpha = 1; textBaseline: CanvasTextBaseline = 'alphabetic';
   // (black until a step sets its colour, as a canvas's first state)
   fillStyle: string | Gradient | CanvasPattern = 'rgb(0, 0, 0)'; // lint-ok raw-colour: a drawing surface's own default, no look
+  // (the stroke, for a figure's lines and names drawn as shapes, notes-svg-pdf.ts)
+  strokeStyle = 'rgb(0, 0, 0)'; // lint-ok raw-colour: a drawing surface's own default, no look
+  lineWidth = 1; lineCap: CanvasLineCap = 'butt'; lineJoin: CanvasLineJoin = 'miter'; miterLimit = 4; dash: number[] = []; dashOffset = 0;
+  /** fillText draws the letters' outline in strokeStyle at lineWidth instead of filling them (a halo) */
+  textStroke = false;
   /** what could not be drawn, for the report */
   readonly warnings = new Set<string>();
   /** letters set as text, and letters no face had a glyph for */
@@ -79,7 +110,7 @@ export class PdfDraw {
   private run: Run | null = null;
   private gs = new Map<string, string>();
   readonly shadings: { name: string; dict: string; fn: string }[] = [];
-  readonly images: { name: string; px: Pixels }[] = [];
+  readonly images: PageImage[] = [];
   /** the fonts this page used, by resource name */
   readonly fontRes = new Map<string, number>();
   private depth = 0;
@@ -132,10 +163,11 @@ export class PdfDraw {
       pen = it.x + it.adv;
     }
     this.apply(r.paint.rgb, r.paint.alpha);
-    this.out.push(`BT /${res.name} ${n3(r.size)} Tf 1 0 ${n3(r.slant)} -1 ${n3(first.x)} ${n3(r.y)} Tm [${tj.join(' ')}] TJ ET`);
+    const how = r.stroke ? ` ${n3(r.stroke)} w 1 j ${r.paint.rgb} RG 1 Tr` : '';
+    this.out.push(`BT /${res.name} ${n3(r.size)} Tf${how} 1 0 ${n3(r.slant)} -1 ${n3(first.x)} ${n3(r.y)} Tm [${tj.join(' ')}] TJ ET`);
   }
 
-  private fillPath(path: string): void {
+  private fillPath(path: string, op = 'f'): void {
     this.flush();
     const c = this.colour();
     if (typeof this.fillStyle !== 'string') {
@@ -147,7 +179,7 @@ export class PdfDraw {
     if (!c) { this.warnings.add(`a colour not read: ${String(this.fillStyle).slice(0, 40)}`); return; }
     if (c.a * this.globalAlpha <= 0) return;
     this.apply(rgb3(c), Math.min(1, Math.max(0, c.a * this.globalAlpha)));
-    this.out.push(`${path} f`);
+    this.out.push(`${path} ${op}`);
   }
   private shading(g: Grad): string {
     const stops = [...g.stops].sort((a, b) => a[0] - b[0]);
@@ -183,7 +215,25 @@ export class PdfDraw {
     this.path += `${n3(t1[0] - ux * k)} ${n3(t1[1] - uy * k)} ${n3(t2[0] - vx * k)} ${n3(t2[1] - vy * k)} ${n3(t2[0])} ${n3(t2[1])} c `;
     this.cur = t2;
   }
-  fill(): void { if (this.path) this.fillPath(this.path.trim()); }
+  fill(rule?: CanvasFillRule): void { if (this.path) this.fillPath(this.path.trim(), rule === 'evenodd' ? 'f*' : 'f'); }
+  bezierCurveTo(c1x: number, c1y: number, c2x: number, c2y: number, x: number, y: number): void {
+    if (!this.cur) this.moveTo(c1x, c1y);
+    this.path += `${n3(c1x)} ${n3(c1y)} ${n3(c2x)} ${n3(c2y)} ${n3(x)} ${n3(y)} c `; this.cur = [x, y];
+  }
+  /** the path drawn as a line in strokeStyle, lineWidth, lineCap, lineJoin and dash (the state is the stroke's own: nothing after it is drawn in it) */
+  stroke(): void {
+    this.flush();
+    const c = parseColor(this.strokeStyle), path = this.path.trim();
+    if (!path || this.lineWidth <= 0) return;
+    if (!c) { this.warnings.add(`a colour not read: ${this.strokeStyle.slice(0, 40)}`); return; }
+    const a = Math.min(1, Math.max(0, c.a * this.globalAlpha));
+    if (a <= 0) return;
+    const cap = { butt: 0, round: 1, square: 2 }[this.lineCap] ?? 0, join = { miter: 0, round: 1, bevel: 2 }[this.lineJoin] ?? 0;
+    const dash = this.dash.length ? `[${this.dash.map(n3).join(' ')}] ${n3(this.dashOffset)} d ` : '';
+    this.out.push(`q /${this.alphaName(a)} gs ${rgb3(c)} RG ${n3(this.lineWidth)} w ${cap} J ${join} j ${n3(this.miterLimit)} M ${dash}${path} S Q`);
+  }
+  /** a change of coordinates for what follows, until the restore that matches the save before it (a figure drawn in its own units) */
+  transform(a: number, b: number, c: number, d: number, e: number, f: number): void { this.flush(); this.out.push(`${[a, b, c, d, e, f].map(n3).join(' ')} cm`); }
   clip(): void { this.flush(); if (this.path) this.out.push(`${this.path.trim()} W n`); }
   save(): void { this.flush(); this.stack.push({ ...this.painted }); this.out.push('q'); this.depth++; }
   restore(): void {
@@ -206,6 +256,16 @@ export class PdfDraw {
     if (this.globalAlpha < 1) { this.out.push('Q'); this.painted.alpha = -1; }
   }
 
+  /** a JPEG drawn as it is in the box (x, y, w, h) of the units drawn in now, with its transparency `mask` where it has one: never decoded or encoded again */
+  drawJpeg(jpeg: Jpeg, x: number, y: number, w: number, h: number, mask: Pixels | null = null): void {
+    this.flush();
+    const name = `I${this.images.length + 1}`;
+    this.images.push({ name, jpeg, mask });
+    if (this.globalAlpha < 1) { this.out.push('q', `/${this.alphaName(this.globalAlpha)} gs`); this.painted.alpha = this.globalAlpha; }
+    this.out.push(`q ${n3(w)} 0 0 ${n3(-h)} ${n3(x)} ${n3(y + h)} cm /${name} Do Q`);
+    if (this.globalAlpha < 1) { this.out.push('Q'); this.painted.alpha = -1; }
+  }
+
   // text --------------------------------------------------------------------------------------------------------------------------------------------------------
   private key(): string { return PdfFonts.key(this.font, this.variation, this.features); }
   /** the font's size and metrics at the font set now (a canvas's measureText: the box of a line of letters is the face's ascent and descent) */
@@ -219,7 +279,8 @@ export class PdfDraw {
   }
   /** a letter, or a word, with its baseline at y: set as text in the face the font names, joined to the letters beside it */
   fillText(text: string, x: number, y: number): void {
-    const t = typeOf(this.font, this.variation, this.features), chain = this.fonts.chain(this.key()), c = this.colour();
+    const t = typeOf(this.font, this.variation, this.features), chain = this.fonts.chain(this.key()), c = this.textStroke ? parseColor(this.strokeStyle) : this.colour();
+    const stroke = this.textStroke ? this.lineWidth : 0;
     if (!t || !chain || !c) { this.warnings.add(!c ? 'text in a colour not read' : 'text in a font not prepared'); return; }
     const alpha = Math.min(1, Math.max(0, c.a * this.globalAlpha)), rgb = rgb3(c);
     let pen = x;
@@ -229,7 +290,8 @@ export class PdfDraw {
       if (!found) { this.lost++; continue; }
       const size = t.size * found.link.adj, adv = (found.adv * size) / this.fonts.face(found.link.id).upem;
       const r = this.run, slant = t.italic || found.slant ? 0.2 : 0;
-      const near = !!r && r.key === this.key() && Math.abs(r.y - y) < 0.05 && r.paint.rgb === rgb && Math.abs(r.paint.alpha - alpha) < 1e-6 && r.slant === slant;
+      const near = !!r && r.key === this.key() && Math.abs(r.y - y) < 0.05 && r.paint.rgb === rgb && Math.abs(r.paint.alpha - alpha) < 1e-6 && r.slant === slant
+        && (r.stroke ?? 0) === stroke;
       const gap = r ? pen - r.pen : 0, joined = near && gap > -1 && gap < size * 1.5;
       // (a gap the width of a space is the space between two words: it is written as one, in the face of the word before it or of the one after, so the text reads "word word", not "wordword")
       const spaced = !!r && joined && gap - this.spacing > size * 0.12;
@@ -248,7 +310,7 @@ export class PdfDraw {
         const lead = r && spaced && !r.spaced ? spaceIn(chain, found.link) : null;
         this.flush();
         const items = lead ? [{ x: pen - lead.adv, gid: lead.gid, adv: lead.adv }, { x: pen, gid: found.gid, adv }] : [{ x: pen, gid: found.gid, adv }];
-        this.run = { key: this.key(), chain, link: found.link, size, slant, y, paint: { rgb, alpha }, items, pen: pen + adv, spaced: false };
+        this.run = { key: this.key(), chain, link: found.link, size, slant, y, paint: { rgb, alpha }, items, pen: pen + adv, spaced: false, ...(stroke ? { stroke } : {}) };
       }
       pen += adv;
     }

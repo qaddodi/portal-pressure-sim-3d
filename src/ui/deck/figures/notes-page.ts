@@ -10,9 +10,10 @@ import type { Deck } from '../../../decks/schema.ts';
 import { loadDeck } from '../deck-of.ts';
 import { W } from '../words.ts';
 import { drawFigures, type Run, type Walk, type WalkHooks } from './run.ts';
-import { readBaked } from './baked.ts';
 import { isFigureMsg, isInstrumentKey, type FigureMsg } from './protocol.ts';
-import { readKept, keepFigures } from './keep.ts';
+import { readKept, keepFigures, readFigureSet, keepFigureSet } from './keep.ts';
+import { figureKey } from './figure-key.ts';
+import { figureAsks, type FigureAsk } from './blocks.ts';
 import { readMine } from '../script-library.ts';
 import type { BgMsg } from '../notes-bg.ts';
 
@@ -30,7 +31,7 @@ export function frameRatio(screenW: number, screenH: number, deviceRatio: number
 /** The walk, done by the app in the frame: the frame is asked for the talk once it is up, and each figure it posts is handed on. */
 export function frameWalk(
   frame: HTMLIFrameElement, win: Pick<Window, 'addEventListener' | 'removeEventListener'> & { location: { origin: string } }, ratio: number,
-  o: { only?: string[]; pic?: 'jpeg' | 'webp' } = {},
+  o: { only?: string[] } = {},
 ): Walk {
   return (deck: Deck, _asks, on) => new Promise<void>((done, fail) => {
     let timer = clock.afterReal(() => end(new Error('the app did not start in the frame')), HELLO_MS, 'notes-page');
@@ -45,7 +46,7 @@ export function frameWalk(
     const onMsg = (e: MessageEvent): void => {
       if (e.origin !== win.location.origin || e.source !== frame.contentWindow || !isFigureMsg(e.data)) return;
       const m = e.data;
-      if (m.nf === 'hello') { again(); send({ nf: 'start', deck: deck.id, ratio, ...(o.only ? { only: o.only } : {}), ...(o.pic ? { pic: o.pic } : {}) }); }
+      if (m.nf === 'hello') { again(); send({ nf: 'start', deck: deck.id, ratio, ...(o.only ? { only: o.only } : {}) }); }
       else if (m.nf === 'at') { again(); on.at(m.i); }
       else if (m.nf === 'shot' || m.nf === 'miss') { again(); on.took(m.i, m.nf === 'shot' ? m.svg : null); }
       else if (m.nf === 'extra') { again(); on.extra?.(m.key, m.svg); }
@@ -90,34 +91,32 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
   const bg = new URLSearchParams(win.location.search).has('bg') && win.parent !== win;
   const post = (m: BgMsg, move: Transferable[] = []): void => { try { win.parent.postMessage(m, win.location.origin, move); } catch { /* (the app let the frame go) */ } };
   const back = tab || bg ? undefined : new URL('./', win.location.href).href;
-  // (`&draw`: every figure drawn here, none read from the figures kept for every reader or on this device, at `&ratio` and as `&pic`: how scripts/gen-notes-figures.mjs bakes them)
-  const params = new URLSearchParams(win.location.search), draw = params.has('draw');
-  const asked = Number(params.get('ratio'));
-  const ratio = draw && asked >= 1 && asked <= 3 ? asked : frameRatio(win.innerWidth, win.innerHeight, win.devicePixelRatio);
-  const pic = draw && params.get('pic') === 'webp' ? 'webp' as const : undefined;
+  const ratio = frameRatio(win.innerWidth, win.innerHeight, win.devicePixelRatio);
+  /** each figure's key (figure-key.ts), for a talk of the app's own: a figure is kept on this device by it, until its slide view changes */
+  const keysOf = (d: Deck, asks: readonly FigureAsk[]): Map<string, string> => new Map(asks.map((a) => [a.block, figureKey(d, a)]));
   const walk: Walk = async (d, asks, on) => {
     const mine = d.mine ? readMine().find((x) => x.id === d.id) ?? null : null;
-    const kept = draw ? null : await readKept(d.id, mine).catch((): null => null);
-    if (kept && asks.every((a) => kept.has(a.block))) {
-      asks.forEach((a, i) => { on.at(i); on.took(i, kept.get(a.block) ?? null); });
-      for (const [k, v] of kept) if (isInstrumentKey(k)) on.extra?.(k, v);
-      return;
-    }
-    // (the figures drawn once for every reader, baked.ts: each whose slide view is unchanged is used as it is; only the others are drawn here, by the app in the frame)
-    const baked = draw || d.mine ? new Map<string, string>() : await readBaked(d, asks, win.location.href);
-    asks.forEach((a, i) => { if (baked.has(a.block)) { on.at(i); on.took(i, baked.get(a.block) ?? null); } });
-    for (const [k, v] of baked) if (isInstrumentKey(k)) on.extra?.(k, v);
-    const left = asks.map((a, i) => ({ a, i })).filter((x) => !baked.has(x.a.block));
+    // (a talk of your own: kept whole by its words; a talk of the app's: each figure by its key, figures/keep.ts)
+    const kept = mine ? await readKept(d.id, mine).catch((): null => null) ?? new Map<string, string>() : await readFigureSet(d.id, keysOf(d, asks)).catch(() => new Map<string, string>());
+    asks.forEach((a, i) => { if (kept.has(a.block)) { on.at(i); on.took(i, kept.get(a.block) ?? null); } });
+    for (const [k, v] of kept) if (isInstrumentKey(k)) on.extra?.(k, v);
+    const left = asks.map((a, i) => ({ a, i })).filter((x) => !kept.has(x.a.block));
     if (!left.length) return;
+    // (only the figures not kept are drawn, by the app in the frame; it numbers them from 0 among those it was asked for, and each is handed on under its own number in the talk)
     frame = makeFrame();
-    // (the frame numbers the figures it draws from 0 among those it was asked for: each is handed on under its own number in the talk)
     const sub: WalkHooks = { ...on, at: (j) => on.at(left[j]?.i ?? j), took: (j, svg) => on.took(left[j]?.i ?? j, svg) };
-    await frameWalk(frame, win, ratio, { ...(left.length < asks.length ? { only: left.map((x) => x.a.block) } : {}), ...(pic ? { pic } : {}) })(d, left.map((x) => x.a), sub);
+    await frameWalk(frame, win, ratio, left.length < asks.length ? { only: left.map((x) => x.a.block) } : {})(d, left.map((x) => x.a), sub);
   };
   const run: Run = drawFigures(deck, {
     doc, walk, auto: true,
-    // (every figure drawn: kept on this device for this build, so the next Print notes of this talk opens at once, in a tab of its own)
-    keep: (_id, figures) => { void deck.then((d) => { if (d) void keepFigures(d.id, figures, d.mine ? readMine().find((x) => x.id === d.id) ?? null : null); }); },
+    // (every figure drawn: kept on this device, each by its key (a talk of your own whole, by its words), so the next Print notes of this talk draws none of them)
+    keep: (_id, figures) => {
+      void deck.then((d) => {
+        if (!d) return;
+        if (d.mine) void keepFigures(d.id, figures, readMine().find((x) => x.id === d.id) ?? null);
+        else void keepFigureSet(d.id, keysOf(d, figureAsks(d)), figures, isInstrumentKey);
+      });
+    },
   }, (figures) => {
     // (the frame's app is let go before the notes' own numbers are worked out: never two engines at once)
     if (frame) fadeAway(frame, D_SMALL, EASE_ARRIVE, (fn, ms) => clock.afterReal(fn, ms, 'notes-page'))();   // (under the sheet: nothing is seen go)

@@ -15,6 +15,12 @@ const preset = process.env.VITE_BUILD?.split('@');
 const commit = preset?.[1] || sh('rev-parse', '--short=8', 'HEAD') || process.env.GITHUB_SHA?.slice(0, 8) || 'local';
 const branch = preset?.[0] || sh('rev-parse', '--abbrev-ref', 'HEAD') || process.env.GITHUB_REF_NAME || 'unknown';
 
+// The code Print notes' figures are drawn by (VITE_FIGURE_CODE): the git trees of the folders that make a figure's picture. A device keeps each figure under its slide view's key and this
+// (src/ui/deck/figures/keep.ts, figure-key.ts), so a push that changes none of these folders leaves every kept figure in use; '' (no git) falls back to the build, which draws them again.
+const FIGURE_CODE_DIRS = ['src/scene', 'src/ui/deck/figures', 'src/ui/capture', 'src/looks', 'src/ui/debug/audit', 'src/ui/styles', 'src/engine'];
+const figureTrees = FIGURE_CODE_DIRS.map((d) => sh('rev-parse', `HEAD:${d}`));
+const figureCode = figureTrees.every(Boolean) ? figureTrees.map((t) => t.slice(0, 6)).join('') : '';
+
 // The release: package.json's version, stamped into the bundle as VITE_RELEASE (About and the feedback draft show it; docs/release.md says how it is bumped).
 const release = JSON.parse(readFileSync(`${root}package.json`, 'utf8')).version;
 
@@ -64,7 +70,7 @@ if (onMain && checks) { console.error(`main does not ship with a failed check: $
 // The release gate (P-01): main ships only a commit whose full-suite result is on record and green (scripts/release-gate.mjs; `npm run release:check` writes it).
 if (onMain) { const why = checkRoot(root); if (why) { console.error(`main does not ship without a green full-suite record: ${why}`); process.exit(1); } }
 
-const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig } });
+const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
 if (r.status !== 0) process.exit(r.status ?? 1);
 // The MIT notices go with the app (About › Licenses links them; audit 10 Dec: the file stayed in the repo, so the shipped app carried none)
 copyFileSync(`${root}THIRD-PARTY-NOTICES.md`, `${root}dist/third-party-notices.txt`);

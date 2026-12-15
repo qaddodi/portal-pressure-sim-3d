@@ -3,7 +3,7 @@ export type FigureMsg =
   /** the frame's app is up */
   | { nf: 'hello' }
   /** the page asks the frame to walk a talk and draw the figures of `asks` (block ids, in order), at `ratio` times the frame's CSS size */
-  | { nf: 'start'; deck: string; ratio: number; only?: string[]; pic?: 'jpeg' | 'webp' }
+  | { nf: 'start'; deck: string; ratio: number; only?: string[] }
   /** figure `i` is being drawn now */
   | { nf: 'at'; i: number }
   /** figure `i`, drawn */
@@ -37,7 +37,7 @@ export function isFigureMsg(v: unknown): v is FigureMsg {
     case 'hello': case 'done': case 'stop': return true;
     case 'start':
       return str(m.deck) && typeof m.ratio === 'number' && m.ratio >= 1 && m.ratio <= 3
-        && (m.only === undefined || (Array.isArray(m.only) && m.only.every(str))) && (m.pic === undefined || m.pic === 'jpeg' || m.pic === 'webp');
+        && (m.only === undefined || (Array.isArray(m.only) && m.only.every(str)));
     case 'at': case 'miss': return int(m.i);
     case 'shot': return int(m.i) && str(m.svg) && m.svg.startsWith('<svg');
     case 'extra': return str(m.key) && isInstrumentKey(m.key) && str(m.svg) && m.svg.startsWith('<svg');

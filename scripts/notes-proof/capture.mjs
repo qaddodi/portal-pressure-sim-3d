@@ -18,14 +18,13 @@ async function newPage(browser, view, mine, say) {
   const page = await ctx.newPage();
   await page.addInitScript(([key, list]) => {
     if (list.length) try { localStorage.setItem(key, JSON.stringify(list)); } catch { /* (a frame that may not write) */ }
-    window.__shots = {}; window.__miss = []; window.__log = []; window.__extras = {};
+    window.__shots = {}; window.__miss = []; window.__log = [];
     addEventListener('message', (e) => {
       const m = e.data;
       if (!m || !m.nf) return;
       window.__log.push(m.nf + (m.i ?? ''));
       if (m.nf === 'shot') window.__shots[m.i] = m.svg;
       if (m.nf === 'miss') window.__miss.push(m.i);
-      if (m.nf === 'extra') window.__extras[m.key] = m.svg;
     });
   }, [KEY, mine]);
   page.on('pageerror', (e) => say(`pageerror ${String(e.message).slice(0, 200)}`));
@@ -42,10 +41,10 @@ const asksIn = (page, id) => page.evaluate(async (id) => {
 }, id);
 
 /** The first pass: the notes page draws every figure in its frame. Resolves with { blocks, shots: {block: svg}, misses: [block] }. */
-async function notesPass(browser, base, id, mine, say, capMs, query = '') {
+async function notesPass(browser, base, id, mine, say, capMs) {
   const { ctx, page } = await newPage(browser, NOTES_VIEW, mine, say);
   try {
-    await page.goto(`${base}?notes=${encodeURIComponent(id)}${query}`, { waitUntil: 'commit' });
+    await page.goto(`${base}?notes=${encodeURIComponent(id)}`, { waitUntil: 'commit' });
     const t0 = Date.now();
     let last = '', st = null;
     while (Date.now() - t0 < capMs) {
@@ -60,18 +59,17 @@ async function notesPass(browser, base, id, mine, say, capMs, query = '') {
     const blocks = await asksIn(page, id);
     if (!blocks) throw new Error(`no talk ${id}`);
     const got = await page.evaluate(() => window.__shots);
-    const extras = await page.evaluate(() => window.__extras);
     const shots = {}, misses = [];
     blocks.forEach((b, i) => { if (got[i]) shots[b] = got[i]; else misses.push(b); });
     if (!blocks.length) say('this talk prints no 3D figure (every slide is a table, a card, or a paper\'s own patients: blocks.ts showsFigure), so nothing is drawn');
     else if (!st?.done) say(`the walk did not finish (${st?.failed ? 'failed' : st?.gaveUp ? 'the notes page let its frame go' : 'time limit'}): ${misses.length} not drawn`);
-    return { blocks, shots, misses, extras };
+    return { blocks, shots, misses };
   } finally { await ctx.close(); }
 }
 
 /** A retry: the app itself (no frame) walks only the figures still missing, with the same walk and ratio the frame used, after `warm` (one figure already drawn, drawn again and thrown
  *  away: the first figure of a walk also pays for the scene's first draws, which is why the first figure is the one that misses on a busy machine). Resolves with {block: svg}. */
-async function walkAgain(browser, base, id, want, warm, mine, say, ratio, pic) {
+async function walkAgain(browser, base, id, want, warm, mine, say, ratio) {
   const { ctx, page } = await newPage(browser, MAC, mine, say);
   try {
     await page.goto(base, { waitUntil: 'commit' });
@@ -82,16 +80,15 @@ async function walkAgain(browser, base, id, want, warm, mine, say, ratio, pic) {
         return s.status === 'ready' && s.frames > 0 && document.documentElement.dataset.boot !== 'wait';
       } catch { return false; }
     }, null, { timeout: 180000, polling: 1000 });
-    return await page.evaluate(async ([id, want, warm, ratio, pic]) => {
+    return await page.evaluate(async ([id, want, warm, ratio]) => {
       const { loadDeck } = await import('/src/ui/deck/deck-of.ts');
       const { figureAsks } = await import('/src/ui/deck/figures/blocks.ts');
-      const { walkInApp, setPictureType } = await import('/src/ui/deck/figures/in-app.ts');
-      if (pic) setPictureType(pic);
+      const { walkInApp } = await import('/src/ui/deck/figures/in-app.ts');
       const d = await loadDeck(id);
       const all = figureAsks(d), asks = [...all.filter((a) => a.block === warm), ...all.filter((a) => want.includes(a.block))], out = {};
       await walkInApp(d, asks, { at: () => {}, took: (i, svg) => { if (svg && asks[i].block !== warm) out[asks[i].block] = svg; }, stopped: () => false }, ratio);
       return out;
-    }, [id, want, warm, ratio, pic]);
+    }, [id, want, warm, ratio]);
   } finally { await ctx.close(); }
 }
 
@@ -99,25 +96,23 @@ async function walkAgain(browser, base, id, want, warm, mine, say, ratio, pic) {
  * Draws talk `id`'s figures. `mine`: custom decks to put in the library first (script-library.ts Script objects). Returns { blocks, shots, misses, tries: [{try, asked, drawn}] }:
  * `misses` are the blocks still without a figure after every retry.
  */
-export async function captureTalk({ base, id, mine = [], tries = 3, say = console.log, capMs = 1800000, ratio: want = null, pic = null }) {
+export async function captureTalk({ base, id, mine = [], tries = 3, say = console.log, capMs = 1800000 }) {
   const browser = await chromium.launch({ args: GL });
   try {
-    // (`ratio` and `pic`: the bake's own size and file type, figures/baked.ts; the notes page then draws every figure (`&draw`), reading none it kept)
-    const query = want ? `&draw&ratio=${want}${pic ? `&pic=${pic}` : ''}` : '';
-    const first = await notesPass(browser, base, id, mine, say, capMs, query);
+    const first = await notesPass(browser, base, id, mine, say, capMs);
     const shots = { ...first.shots }, log = [{ try: 0, asked: first.blocks.length, drawn: Object.keys(first.shots).length }];
     // (the frame's ratio for this window: notes-page.ts frameRatio(1280, 900, 1))
-    const ratio = want ?? Math.round(Math.min(2, Math.max(1, Math.sqrt((NOTES_VIEW.width * NOTES_VIEW.height) / (MAC.width * MAC.height)))) * 100) / 100;
+    const ratio = Math.round(Math.min(2, Math.max(1, Math.sqrt((NOTES_VIEW.width * NOTES_VIEW.height) / (MAC.width * MAC.height)))) * 100) / 100;
     for (let t = 1; t <= tries; t++) {
-      const missing = first.blocks.filter((b) => !shots[b]);
-      if (!missing.length) break;
-      say(`retry ${t}: ${missing.join(', ')}`);
+      const want = first.blocks.filter((b) => !shots[b]);
+      if (!want.length) break;
+      say(`retry ${t}: ${want.join(', ')}`);
       let got = {};
       const warm = first.blocks.find((b) => shots[b]) ?? null;
-      try { got = await walkAgain(browser, base, id, missing, warm, mine, say, ratio, pic); } catch (e) { say(`retry ${t} failed: ${String(e?.message ?? e).slice(0, 200)}`); }
+      try { got = await walkAgain(browser, base, id, want, warm, mine, say, ratio); } catch (e) { say(`retry ${t} failed: ${String(e?.message ?? e).slice(0, 200)}`); }
       Object.assign(shots, got);
-      log.push({ try: t, asked: missing.length, drawn: Object.keys(got).length });
+      log.push({ try: t, asked: want.length, drawn: Object.keys(got).length });
     }
-    return { blocks: first.blocks, shots, extras: first.extras ?? {}, misses: first.blocks.filter((b) => !shots[b]), tries: log };
+    return { blocks: first.blocks, shots, misses: first.blocks.filter((b) => !shots[b]), tries: log };
   } finally { await browser.close(); }
 }

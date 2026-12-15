@@ -186,4 +186,12 @@ Tests: `tests/notes-pdf.test.ts` (the file, read back the way a PDF reader reads
   the app's one main thread: each sheet's drawing, each picture's writing and each figure's pixel passes were one task each, and the app could neither draw nor hear a tap until it ended.
   `src/clock/slice.ts` gives long work turns of `TURN_MS` (the background step cap): the sheet walk (`notes-paint.ts walk`) is a generator run by `inTurns`, the drawing steps, the pictures'
   pixel split (`pdf-page.ts splitSteps`, SPLIT_STEP pixels a step) and the figure's passes (`figures/in-app.ts`) rest in a task of their own between turns (`tests/notes-turns.test.ts`).
-  The sheet layout itself (`notes-pages.ts paginate`) is still one task; its owner is asked to give it turns the same way.
+  The sheet layout (`notes-pages.ts paginateIn`) takes the same turns through `layOutSheets(w, { rest })`.
+- **Figures go into the PDF as what they are (15 Dec 2026, his words: "trying to print still crashes the phone"; plan `/mnt/project-files/plans/notes-pdf-instant/round2.md`, idea 1).**
+  Every SVG on a sheet used to be copied with its fonts inlined, decoded as a picture of its own, drawn at three pixels to a CSS px and encoded again: about 1.4 GB and 50 s of Lobule's 60 s.
+  `notes-svg-pdf.ts` reads a figure or chart as it is laid out: its picture's JPEG goes into the PDF byte for byte (`PdfDraw.drawJpeg`, `pdf-page.ts addJpeg`, its wrap mask the soft mask),
+  shrunk once to `PRINT_PPI` only when it is far sharper than its printed box; names, leaders and chart shapes are PDF paths and text in the PDF's fonts (`svg-path.ts` reads a path).
+  Anything it cannot draw so makes that SVG a picture as before, and a sheet whose native figure throws is drawn again with pictures (`notes-pdf.ts`). The PDF's console line counts both.
+- **Figures kept by their slide view, not by the build (15 Dec 2026).** A talk of the app's keeps each figure on the device under `figure-key.ts figureKey` (the slide's view, its patient,
+  the engine) and `VITE_FIGURE_CODE` (the git trees of the folders that draw figures, `scripts/build.mjs`): a push that changes neither draws nothing again, and a changed slide view draws only
+  its figure (`keep.ts readFigureSet`, the frame's `only`). A talk of your own is kept whole by its words, as before.

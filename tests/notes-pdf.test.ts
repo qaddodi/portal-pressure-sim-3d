@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { PdfFile, pdfText } from '../src/ui/deck/pdf-file.ts';
 import { PdfFonts, type FontData, type FontFiles } from '../src/ui/deck/pdf-fonts.ts';
-import { PdfDraw, parseColor } from '../src/ui/deck/pdf-draw.ts';
+import { PdfDraw, jpegInfo, parseColor } from '../src/ui/deck/pdf-draw.ts';
 import { addPage, closePdf, splitPixels } from '../src/ui/deck/pdf-page.ts';
 import { PDF_MAX_PAGES } from '../src/ui/deck/notes-pdf.ts';
 import { DISPLAY_FAMILY } from '../src/ui/type-faces.ts';
@@ -215,4 +215,42 @@ test('a large shaded picture is written as a JPEG when that is much the smaller,
   assert.doesNotMatch((await made(shaded, 100, 100, small)).t, /DCTDecode/, 'a picture under JPEG_MIN_PIXELS is not tried');
   assert.doesNotMatch((await made(shaded, W, H, async () => null)).t, /DCTDecode/, 'no JPEG: lossless');
   assert.doesNotMatch((await made(shaded, W, H)).t, /DCTDecode/, 'no JPEG maker: lossless');
+});
+
+// (a figure's picture goes into the PDF as it is: notes-svg-pdf.ts, owner 15 Dec 2026 "trying to print still crashes the phone")
+/** A JPEG's first bytes as a browser writes them: SOI, an APP0, then the baseline frame header (SOF0) with its height, width and components. */
+const jpegHead = (w: number, h: number, comps = 3): Uint8Array => new Uint8Array([
+  0xff, 0xd8, 0xff, 0xe0, 0x00, 0x04, 0x00, 0x00, 0xff, 0xc0, 0x00, 0x11, 0x08, h >> 8, h & 255, w >> 8, w & 255, comps, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1, 0xff, 0xd9,
+]);
+
+test('a figure\'s JPEG is written into the PDF as it is, never decoded or encoded again, its fade as a soft mask the reader stretches smoothly', async () => {
+  const jpeg = jpegHead(640, 400);
+  assert.deepEqual(jpegInfo(jpeg), { w: 640, h: 400, comps: 3 });
+  assert.equal(jpegInfo(new Uint8Array([0x89, 0x50, 0x4e, 0x47])), null, 'a PNG is not a JPEG');
+  const mask = { w: 4, h: 2, rgba: new Uint8ClampedArray(32).map((_, i) => (i % 4 === 3 ? i * 7 : 255)) };
+  const pdf = new PdfFile(), pagesId = pdf.reserve(), fonts = new PdfFonts(files, pdf);
+  const d = new PdfDraw(fonts, { left: 0, top: 0, width: 400, height: 400 }, () => { throw new Error('a JPEG is never rasterized'); });
+  d.save(); d.transform(0.5, 0, 0, 0.5, 10, 20); d.drawJpeg({ bytes: jpeg, w: 640, h: 400, comps: 3 }, 0, 0, 640, 400, mask); d.restore();
+  const r = read(closePdf(pdf, pagesId, [await addPage(pdf, pagesId, d)], 'x'));
+  const im = r.obj(Number(/\/I1 (\d+) 0 R/.exec(r.t)![1]));
+  assert.match(im.dict, /\/Width 640 \/Height 400 \/ColorSpace \/DeviceRGB .*\/Filter \/DCTDecode/);
+  assert.deepEqual([...im.stream!], [...jpeg], 'the JPEG\'s bytes are the stream, byte for byte');
+  const sm = r.obj(Number(/\/SMask (\d+) 0 R/.exec(im.dict)![1]));
+  assert.match(sm.dict, /\/Width 4 \/Height 2 \/ColorSpace \/DeviceGray .*\/Interpolate true/);
+  assert.deepEqual([...sm.stream!], [21, 49, 77, 105, 133, 161, 189, 217], 'the mask is the alpha, one byte a pixel');
+  const content = text(r.obj(Number(/\/Contents (\d+) 0 R/.exec(r.t)![1])).stream!);
+  assert.match(content, /0\.5 0 0 0\.5 10 20 cm/, 'the figure is drawn in its own units');
+});
+
+test('a figure\'s lines are strokes with their width, caps, joins and dash, and a name\'s halo is its letters\' outline under them', async () => {
+  const { bytes } = await sample((d) => {
+    Object.assign(d, { strokeStyle: 'rgb(255, 0, 0)', lineWidth: 2, lineCap: 'round', lineJoin: 'bevel', dash: [3, 1] });
+    d.beginPath(); d.moveTo(0, 0); d.bezierCurveTo(1, 2, 3, 4, 5, 6); d.stroke();
+    d.font = LABEL; d.variation = ''; d.features = ''; d.textStroke = true; d.strokeStyle = 'rgb(255, 255, 255)'; d.lineWidth = 3; d.fillText('Liver', 200, 200);
+    d.textStroke = false; d.fillStyle = 'rgb(0, 0, 0)'; d.fillText('Liver', 200, 200);
+  });
+  const r = read(bytes), c = text(r.obj(Number(/\/Contents (\d+) 0 R/.exec(r.t)![1])).stream!);
+  assert.match(c, /1 0 0 RG 2 w 1 J 2 j 4 M \[3 1\] 0 d 0 0 m 1 2 3 4 5 6 c S/);
+  assert.match(c, /Tf 3 w 1 j 1 1 1 RG 1 Tr/, 'the halo is drawn as the letters\' outline, round at the corners');
+  assert.equal((c.match(/TJ ET/g) ?? []).length, 2, 'the halo and the letters are two runs: the outline does not join the fill');
 });

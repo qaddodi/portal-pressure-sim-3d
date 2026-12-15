@@ -44,10 +44,6 @@ const SPEED = 20;
 const RATIO_CAP = 2;
 /** The JPEG's quality (the figure is the only raster on the page); a microscope figure's is blocks.ts MICRO_QUALITY. */
 const QUALITY = 0.85;
-/** The picture's file type: a JPEG on the reader's device; the figures baked once for every reader (scripts/gen-notes-figures.mjs, baked.ts) are WebP, about two thirds the bytes at the same
- *  sharpness, so a large picture of every figure fits the site. Set by the frame's start message (protocol.ts `pic`). */
-let picType: 'image/jpeg' | 'image/webp' = 'image/jpeg';
-export const setPictureType = (t: 'jpeg' | 'webp'): void => { picType = t === 'webp' ? 'image/webp' : 'image/jpeg'; };
 /** The longest the talk may take to open, and one figure to be drawn, ms of real time; past it the figure prints without a picture. */
 const OPEN_WAIT_MS = 30000, FIGURE_MS = 45000;
 
@@ -227,7 +223,7 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
       ? inkAttr(bodied(inkGrid(inkPx, undefined, wrap?.plate ? parseColour(ground) ?? undefined : undefined), inkPx, wrap), inkPx.w, inkPx.h)
       : undefined;
     if (faults.length) console.warn(`[notes] ${id}: ${faults.join('; ')}`);
-    const blob = await new Promise<Blob | null>((ok) => out.toBlob(ok, picType, quality));
+    const blob = await new Promise<Blob | null>((ok) => out.toBlob(ok, 'image/jpeg', quality));
     if (!blob) return { why: 'the figure could not be encoded' };
     const picture = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
     const words = figureWords(items, room);

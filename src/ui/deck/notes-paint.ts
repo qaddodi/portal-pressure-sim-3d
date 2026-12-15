@@ -10,6 +10,7 @@ import { glyphRect, readBox, readLineBoxes, readStyle, readTextRects } from '../
 import { base64 } from './notes-sheets.ts';
 import { PdfDraw, type Draw, type Pixels } from './pdf-draw.ts';
 import { PdfFonts } from './pdf-fonts.ts';
+import { svgPdf, type TypeKit } from './notes-svg-pdf.ts';
 
 /** A PDF page is written only when at least this share of its letters were found a box and at most this share had no glyph: a reader finds a missing letter (owner, 14 Dec 2026: "letters missing"). */
 export const PDF_LETTERS_FOUND = 0.998, PDF_LETTERS_LOST = 0.001;
@@ -20,6 +21,8 @@ export interface PaintReport {
   letters: number; drawn: number; lines: number; inked: number; figures: number; figuresDrawn: number;
   /** a PDF page's letters that had no glyph in its fonts, and the drawing steps (a letter, a box, a figure) that threw and so left something out of the page */
   lost?: number; failed?: number;
+  /** a PDF page's figures drawn as what they are (notes-svg-pdf.ts), why the others were drawn as pictures, and whether a step of one threw */
+  native?: number; asPicture?: string[]; nativeFailed?: boolean;
 }
 
 /** The words of a computed `content` value (`"Q"`, `'\00b7'` as the browser gives it), or null when it is not a string (none, normal, a picture, a counter). Pure. */
@@ -112,6 +115,10 @@ interface Sink {
   /** the figures' pictures, let go once the sheet is drawn (each holds its decoded image: kept, they added about 65 MB a page on Lobule, 15 Dec 2026) */
   pics: HTMLImageElement[];
   letters: number; drawn: number; figures: number; figuresDrawn: number; warnings: string[]; lines: DOMRect[]; figBoxes: DOMRect[];
+  /** drawing a PDF: a figure or chart is drawn as what it is (notes-svg-pdf.ts), its picture's JPEG as it is and its words as text, not as a picture of itself */
+  pdf: boolean;
+  /** figures drawn as what they are, and the reasons the others were drawn as pictures; whether a step of one threw (the sheet is then drawn again with every figure a picture) */
+  native: number; asPicture: string[]; nativeFailed: boolean;
 }
 
 function rrPath(g: Draw, x: number, y: number, w: number, h: number, r: number[]): void {
@@ -125,18 +132,18 @@ function rrPath(g: Draw, x: number, y: number, w: number, h: number, r: number[]
   g.closePath();
 }
 
-const fontOf = (cs: CSSStyleDeclaration): string => `${cs.fontStyle === 'italic' || cs.fontStyle === 'oblique' ? 'italic ' : ''}${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+export const fontOf = (cs: CSSStyleDeclaration): string => `${cs.fontStyle === 'italic' || cs.fontStyle === 'oblique' ? 'italic ' : ''}${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
 /** The variation and layout settings of a type, which a canvas's font string cannot carry (a canvas ignores them; the PDF's fonts do not:
  *  the notes set their body in the display face at optical size 10). */
 const variationOf = (cs: CSSStyleDeclaration): string => (cs.fontVariationSettings && cs.fontVariationSettings !== 'normal' ? cs.fontVariationSettings : '');
 const clearOf = (v: string): string => (v && v !== 'normal' ? v : '');
 const featuresOf = (cs: CSSStyleDeclaration): string => `${clearOf(cs.fontVariantNumeric)} ${clearOf(cs.fontFeatureSettings)}`.trim();
-const faceKey = (font: string, cs: CSSStyleDeclaration): string => PdfFonts.key(font, variationOf(cs), featuresOf(cs));
+export const faceKey = (font: string, cs: CSSStyleDeclaration): string => PdfFonts.key(font, variationOf(cs), featuresOf(cs));
 /** Sets the type of `cs` on a surface: its font string, and what that string cannot say. */
-function setType(g: Draw, font: string, cs: CSSStyleDeclaration): void { g.font = font; g.variation = variationOf(cs); g.features = featuresOf(cs); g.spacing = px(cs.letterSpacing) || 0; }
+export function setType(g: Draw, font: string, cs: CSSStyleDeclaration): void { g.font = font; g.variation = variationOf(cs); g.features = featuresOf(cs); g.spacing = px(cs.letterSpacing) || 0; }
 const ascents = new Map<string, number>();
 /** The font's ascent and descent in px at the font set on `g` (the same numbers the page's layout used for the box of a line of letters). */
-function metrics(g: Draw): { asc: number; desc: number } {
+export function metrics(g: Draw): { asc: number; desc: number } {
   const key = g.font + (g.variation ?? ''), hit = ascents.get(key);
   if (hit != null) return { asc: hit, desc: ascents.get(`${key}|d`) ?? 0 };
   const m = g.measureText('Hxg');
@@ -471,6 +478,20 @@ function drawFigure(s: Sink, svg: Element, alpha: number, fontCss: string, hidde
   if (hidden || cs.display === 'none' || cs.visibility === 'hidden' || box.width <= 0 || box.height <= 0) return;
   const a = alpha * (Number.isFinite(parseFloat(cs.opacity)) ? parseFloat(cs.opacity) : 1);
   s.figures++; s.figBoxes.push(box);
+  if (s.pdf && s.native >= 0) {
+    let reason = '';
+    const d = svgPdf(svg as SVGSVGElement, a, KIT, (w) => { reason = w; });
+    if (d) {
+      s.native++;
+      for (const f of d.fonts) s.fonts.add(f);
+      for (const f of d.faces) s.faces.add(f);
+      s.imgs.push(...d.imgs); s.pics.push(...d.pics); s.letters += d.letters; s.drawn += d.letters;
+      const tagged = d.ops.map((op): Op => (g) => { try { op(g); } catch (e) { s.nativeFailed = true; throw e; } });
+      s.ops.push(...tagged, () => { s.figuresDrawn++; });
+      return;
+    }
+    s.asPicture.push(reason);
+  }
   const made = figureImage(s, svg, box, fontCss);
   if (!made) return;
   s.ops.push((g) => {
@@ -505,7 +526,11 @@ function overlapsOf(s: Sink): string[] {
   return out;
 }
 
-const newSink = (): Sink => ({
+/** The painter's type helpers, lent to the figure painter so a figure's words are set as the sheet's are. */
+const KIT: TypeKit = { fontOf, faceKey, setType, metrics, transformed };
+
+const newSink = (pdf = false): Sink => ({
+  pdf, native: 0, asPicture: [], nativeFailed: false,
   first: new Map(), ops: [], fonts: new Set(), faces: new Set(), text: [], imgs: [], pics: [], letters: 0, drawn: 0, figures: 0, figuresDrawn: 0, warnings: [], lines: [], figBoxes: [],
 });
 
@@ -562,9 +587,11 @@ export async function paintSheet(sheet: HTMLElement, o: { scale: number; fontCss
  *  rule and gradient is a shape, every figure a picture (`raster` reads one as pixels). Checked against that layout like the canvas drawing: a page with letters missing is refused, not written. */
 type Raster = (img: CanvasImageSource, w: number, h: number) => Pixels | null;
 export async function paintSheetPdf(
-  sheet: HTMLElement, o: { fonts: PdfFonts; fontCss: string; raster: Raster; turn?: Turn },
+  sheet: HTMLElement, o: { fonts: PdfFonts; fontCss: string; raster: Raster; turn?: Turn; asPictures?: boolean },
 ): Promise<{ draw: PdfDraw; report: PaintReport }> {
-  const root = readBox(sheet), s = newSink(), turn = o.turn ?? turns();
+  const root = readBox(sheet), s = newSink(true), turn = o.turn ?? turns();
+  // (every figure as a picture, as before: the second try of a sheet whose figure drawn as what it is threw)
+  if (o.asPictures) s.native = -1;
   await inTurns(walk(s, sheet, 1, o.fontCss), turn);
   await o.fonts.prepare(s.faces);
   await Promise.all(s.imgs);
@@ -591,6 +618,7 @@ export async function paintSheetPdf(
   const warnings = [...new Set([...s.warnings, ...overlapsOf(s), ...draw.warnings])];
   const report: PaintReport = {
     ok: !reasons.length, reasons, warnings, letters: s.letters, drawn: s.drawn, lines: 0, inked: 0, figures: s.figures, figuresDrawn: s.figuresDrawn, lost: draw.lost, failed,
+    native: Math.max(0, s.native), asPicture: s.asPicture, nativeFailed: s.nativeFailed,
   };
   return { draw, report };
 }
