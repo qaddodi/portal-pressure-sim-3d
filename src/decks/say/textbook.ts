@@ -667,8 +667,10 @@ export const US_SPELLING: readonly (readonly [RegExp, string])[] = [
   [/\btumour/g, 'tumor'], [/\bcolour/g, 'color'], [/\bcentre\b/g, 'center'], [/\bpaediatric/g, 'pediatric'], [/\bfoetal/g, 'fetal'],
 ];
 
-/** A sentence the cards of one part (the run of slides under one kicker) repeat prints once, with the first card that needs it ("The numbers are for this one patient, not trial results." stood under each
- *  card of Treatment's compared slides; the coordinator's ruling, 15 Dec: the same rule as the shared caveat). Only whole sentences of 40 letters or more, in a card's line, caveat or note. */
+/** A sentence the cards of one part (the run of slides under one kicker) repeat prints once,
+ *  with the first card that needs it ("The numbers are for this one patient, not trial results." stood under each
+ *  card of Treatment's compared slides; the coordinator's ruling, 15 Dec: the same rule as the shared caveat).
+ *  Only whole sentences of 40 letters or more, in a card's line, caveat or note. */
 function once(slides: Slide[]): void {
   let part = '', seen = new Set<string>(), last = new Set<string>(), mine = new Set<string>();
   const cut = (t: string | undefined): string | undefined => {
@@ -687,7 +689,7 @@ function once(slides: Slide[]): void {
     // (a new part starts afresh, but never repeats what the card just before it printed: two cards in a row are one page's reading)
     if (s.kicker !== part) { part = s.kicker; seen = new Set(); }
     mine = new Set();
-    slides[i] = { ...s, line: cut(s.line), caveat: cut(s.caveat), notes: cut(s.notes) };
+    slides[i] = { ...s, ...(s.line ? { line: cut(s.line)! } : {}), ...(s.caveat ? { caveat: cut(s.caveat) } : {}), ...(s.notes ? { notes: cut(s.notes) } : {}) };
     last = mine.size ? new Set([...mine, ...seen]) : last;
   });
 }
