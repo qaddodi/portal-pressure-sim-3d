@@ -423,3 +423,18 @@ test('a held page is shown when the host answers with an error page (5xx or 404)
   const none = runSw(sw, [], { fetch: () => Promise.resolve({ status: 503, type: 'basic', clone() { return this; }, tag: 'error' }) });
   assert.equal(((await navigate(none)) as { tag: string }).tag, 'error', 'nothing held: the host\'s own answer');
 });
+
+test('Print notes\' PDF: the worker answers its lasting address from the PDF cache for any kind of request (view, download, reload), and one no longer kept says so in a page (15 Dec 2026)', async () => {
+  const { PDF_DIR, pdfCacheName } = await import('../src/ui/deck/pdf-keep.ts');
+  const sw = buildSw({ build: 'p1', files: [], boot: ['index.html'], later: [] });
+  const w = runSw(sw, []);
+  const url = `https://x.test/app/${PDF_DIR}circulation/the-portal-circulation-lecture-notes.pdf`;
+  w.store.set(pdfCacheName('https://x.test/app/'), new Map([[url, { tag: 'pdf' }]]));
+  const ask = (u: string, mode: string) => { let answered: Promise<unknown> | undefined; w.on.fetch!({ request: { method: 'GET', url: u, mode }, respondWith: (p: Promise<unknown>) => { answered = p; }, waitUntil() {} } as never); return answered; };
+  for (const mode of ['navigate', 'no-cors', 'cors', 'same-origin']) assert.equal(((await ask(`${url}?x=1`, mode)) as { tag: string }).tag, 'pdf', `${mode}: the kept PDF`);
+  const gone = (await ask(`https://x.test/app/${PDF_DIR}ascites/ascites-lecture-notes.pdf`, 'navigate')) as Response;
+  assert.equal(gone.status, 404);
+  assert.ok((await gone.text()).includes('Print notes again'), 'the page says what to do');
+  assert.equal(w.fetched.length, 0, 'the host is never asked for a kept PDF');
+  assert.equal(ask('https://x.test/other/notes-pdf/a/b.pdf', 'navigate'), undefined, 'another scope\'s address is not this worker\'s');
+});

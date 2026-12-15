@@ -45,3 +45,15 @@ test('a hyphen that ends a line is drawn at the end of the last glyph, not at th
   const b = softHyphen(box(300, 50, glyph + hyphen), box(311.7, 50, 4.2), box(40, 66, 8))!;
   assert.equal(hyphenX(b.left, glyph), 307.5);
 });
+
+test('every letter\'s place is settled before drawing, and a soft hyphen the line did not break at prints nothing and fails nothing (15 Dec 2026: every page with one was refused, so Print notes made no PDF)', async () => {
+  const { letterAt } = await import('../src/ui/deck/notes-paint.ts');
+  const before = { text: 's', r: box(100, 50, 8) }, own = box(108, 50, 4.2);
+  // (no break, in Chromium (no width), in Safari (a width), at a text's end: nothing to print, so no drawing step is made for it)
+  for (const after of [box(108, 50, 8), box(112.2, 50, 8), undefined]) assert.equal(letterAt(false, own, before, after), null);
+  assert.equal(letterAt(false, box(0, 0, 0), undefined, undefined), null, 'a soft hyphen with no letter on either side');
+  // (the line broke at it: after the letter before it, or at its own place)
+  assert.deepEqual(letterAt(false, own, before, box(40, 66, 8)), { left: 100, after: 's' });
+  assert.deepEqual(letterAt(false, own, undefined, box(40, 66, 8)), { left: 108, after: '' });
+  assert.deepEqual(letterAt(true, box(7, 50, 8), undefined, undefined), { left: 7, after: '' }, 'a real letter at its own box');
+});

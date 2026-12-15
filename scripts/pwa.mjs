@@ -17,6 +17,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { PDF_DIR, PDF_CACHE_PREFIX } from '../src/ui/deck/pdf-keep.ts';
 
 /** Every file under `dir` as a path relative to it, '/'-separated, without the worker itself, the build note, the hidden source maps (`*.map`: a tester's trace is read against them, no page fetches them), guides/ (the two tester guides, about 1 MB each, and the two tutorial PDFs, about 0.35 MB each,
  *  opened from a link; offline, Help › Tutorial says so instead of opening a page that cannot load: shell/tutorial-link.ts) and the About flyers (about/, 2 MB and 0.6 MB PDFs opened from a link). */
@@ -97,6 +98,10 @@ const NAME = PREFIX + BUILD;
 const href = (f) => new URL(f, SCOPE).href;
 const URLS = new Set(BOOT.concat(LATER).map(href));
 const HOME = href('index.html');
+const PDF_PATH = SCOPE.pathname + ${JSON.stringify(PDF_DIR)};
+const PDF_CACHE = ${JSON.stringify(PDF_CACHE_PREFIX)} + SCOPE.pathname;
+const PDF_GONE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Lecture notes</title>'
+  + '<p style="font: 17px/1.5 system-ui, sans-serif; margin: 3em auto; max-width: 30em; padding: 0 1em">These lecture notes are no longer kept on this device. Open the talk and press Print notes again.</p>';
 // How long a page waits for the network before the held copy is shown, when one is held (the install holds one, so only a first visit waits for the network alone).
 const NAV_WAIT_MS = 1500;
 // Save-Data on, or a 2g link: the parts opened later are not filled in the background (they are fetched on use and kept, as ever). iOS's Low Data Mode is not visible to a page; Chrome's Data Saver is.
@@ -168,6 +173,12 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== SCOPE.origin || !url.pathname.startsWith(SCOPE.pathname)) return;
+  // Print notes' PDF, kept by the notes tab in this copy's own cache (src/ui/deck/pdf-keep.ts): its address lasts as long as the PDF is kept, so Download, Share, Print and reload read it again
+  // (a blob: address died with the page that made it). Answered from the cache whatever kind of request reads it; one no longer kept says so in a page, never the host's 404.
+  if (url.pathname.startsWith(PDF_PATH)) {
+    e.respondWith(caches.open(PDF_CACHE).then((c) => c.match(url.origin + url.pathname)).then((hit) => hit || new Response(PDF_GONE, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } })));
+    return;
+  }
   if (req.mode === 'navigate') {
     // only this copy's own front page; another copy under this one (the /preview/ folder of the live site) is its own worker's
     const home = url.pathname === SCOPE.pathname || url.pathname === SCOPE.pathname + 'index.html';

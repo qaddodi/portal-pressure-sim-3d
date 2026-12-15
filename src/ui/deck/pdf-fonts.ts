@@ -60,6 +60,9 @@ export interface Found { link: Link; gid: number; adv: number; slant: boolean }
  *  as the letter, slanted. Null for any other. Pure. */
 export function substitute(cp: number): { cp: number; slant: boolean } | null {
   if (cp === 0x22c5) return { cp: 0xb7, slant: false };
+  // (the hyphen and the no-break hyphen, which the page's type pass sets to hold "HRS‑AKI" on one line (notes-type.ts glue), are the hyphen-minus glyph in the app's faces, as the browser draws them;
+  // 15 Dec 2026: with no glyph for U+2011 every sheet that held one was refused and 8 of the 43 talks made no PDF)
+  if (cp === 0x2010 || cp === 0x2011) return { cp: 0x2d, slant: false };
   if (cp === 0x210e) return { cp: 0x68, slant: true };
   if (cp >= 0x1d434 && cp <= 0x1d467) { const i = cp - 0x1d434; return { cp: i < 26 ? 65 + i : 97 + (i - 26), slant: true }; }
   return null;

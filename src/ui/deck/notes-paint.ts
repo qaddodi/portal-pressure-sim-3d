@@ -108,6 +108,8 @@ const SVG_QUIET: [string, string][] = [['opacity', '1'], ['display', 'inline'], 
 type Op = (g: Draw) => void;
 interface Sink {
   first: Map<Text, NonNullable<ReturnType<typeof firstLetter>>>; ops: Op[]; fonts: Set<string>; faces: Set<string>; text: string[]; imgs: Promise<void>[];
+  /** the figures' pictures, let go once the sheet is drawn (each holds its decoded image: kept, they added about 65 MB a page on Lobule, 15 Dec 2026) */
+  pics: HTMLImageElement[];
   letters: number; drawn: number; figures: number; figuresDrawn: number; warnings: string[]; lines: DOMRect[]; figBoxes: DOMRect[];
 }
 
@@ -178,6 +180,14 @@ export function softHyphen(before: Box4 | undefined, own: Box4, after: Box4 | un
  *  ("portal pres -", 15 Dec). Pure. */
 export const hyphenX = (letterLeft: number, advance: number): number => letterLeft + advance;
 interface Box4 { left: number; right: number; top: number; height: number }
+/** Where a letter of a text node prints, settled before anything is drawn: a real letter at its own box; a soft hyphen only where the line broke at it, after the letter before it on that line
+ *  (`after`, whose advance the drawing adds) or at its own place; null when it prints nothing (a soft hyphen the line did not break at, 15 Dec 2026: a drawing step read the place of such a hyphen,
+ *  found none and threw, every page with one was refused, and Print notes made no PDF at all). Pure. */
+export function letterAt(real: boolean, own: Box4, before: { text: string; r: Box4 } | undefined, after: Box4 | undefined): { left: number; after: string } | null {
+  if (real) return { left: own.left, after: '' };
+  const hy = softHyphen(before?.r, own, after);
+  return hy ? { left: hy.left, after: hy.follows ? before!.text : '' } : null;
+}
 
 /** The letters of one text node: its box per letter, as the page laid them out. */
 interface Letter { at: number; text: string; r: DOMRect }
@@ -217,22 +227,23 @@ function textOps(s: Sink, node: Text, el: HTMLElement, cs: CSSStyleDeclaration, 
     const broken = next && next.r.top > l.r.top + l.r.height * 0.5 && next.at === l.at + l.text.length;
     const how = cs.textTransform, prev = l.at > 0 ? node.data[l.at - 1]! : ' ';
     let shown = real ? transformed(l.text, how, prev) : '';
-    const hy = real ? null : softHyphen(letters[n - 1]?.r, l.r, next?.r);
-    const hyLetter = hy?.follows ? letters[n - 1]!.text : '';
-    if (!real) { if (hy) shown = '-'; } else if (broken && hyphened && /[\p{L}\p{N}]/u.test(l.text) && /[\p{L}\p{N}]/u.test(next!.text)) {
+    const at = letterAt(real, l.r, letters[n - 1], next?.r);
+    if (!real) { if (at) shown = '-'; } else if (broken && hyphened && /[\p{L}\p{N}]/u.test(l.text) && /[\p{L}\p{N}]/u.test(next!.text)) {
       s.ops.push((g) => {
         setType(g, font, mine); g.fillStyle = mine.color; g.globalAlpha = alpha; g.textBaseline = 'alphabetic';
         g.fillText('-', hyphenX(l.r.left, g.measureText(l.text).width), l.r.top + metrics(g).asc);
       });
     }
     const box = l.r;
-    s.ops.push((g) => {
-      setType(g, font, mine); g.fillStyle = mine.color; g.globalAlpha = alpha; g.textBaseline = 'alphabetic';
-      const caps = mine.fontVariantCaps;
-      if (caps && 'fontVariantCaps' in g) Object.assign(g, { fontVariantCaps: caps });
-      const x = real ? box.left : hyphenX(hy!.left, hyLetter ? g.measureText(hyLetter).width : 0);
-      if (shown) g.fillText(shown, x, box.top + metrics(g).asc);
-    });
+    // (only a letter that prints is drawn: the place is settled here, so a drawing step never meets a letter that has none, such as a soft hyphen the line did not break at)
+    if (shown && at) {
+      s.ops.push((g) => {
+        setType(g, font, mine); g.fillStyle = mine.color; g.globalAlpha = alpha; g.textBaseline = 'alphabetic';
+        const caps = mine.fontVariantCaps;
+        if (caps && 'fontVariantCaps' in g) Object.assign(g, { fontVariantCaps: caps });
+        g.fillText(shown, hyphenX(at.left, at.after ? g.measureText(at.after).width : 0), box.top + metrics(g).asc);
+      });
+    }
     if (real) s.drawn++;
     if (under) s.ops.push((g) => { g.fillStyle = mine.color; g.globalAlpha = alpha; g.fillRect(box.left, box.bottom - size * 0.12, box.width, Math.max(0.5, size * 0.06)); });
   });
@@ -336,6 +347,7 @@ function figureImage(s: Sink, svg: Element, box: DOMRect, css: string): { img: H
   }
   const text = new XMLSerializer().serializeToString(copy);
   const img = doc.createElement('img');
+  s.pics.push(img);
   s.imgs.push(new Promise<void>((ok) => {
     img.onload = () => { ok(); };
     img.onerror = () => { s.warnings.push('a figure could not be drawn as a picture'); ok(); };
@@ -490,8 +502,11 @@ function overlapsOf(s: Sink): string[] {
 }
 
 const newSink = (): Sink => ({
-  first: new Map(), ops: [], fonts: new Set(), faces: new Set(), text: [], imgs: [], letters: 0, drawn: 0, figures: 0, figuresDrawn: 0, warnings: [], lines: [], figBoxes: [],
+  first: new Map(), ops: [], fonts: new Set(), faces: new Set(), text: [], imgs: [], pics: [], letters: 0, drawn: 0, figures: 0, figuresDrawn: 0, warnings: [], lines: [], figBoxes: [],
 });
+
+/** The figures' pictures of a drawn sheet let go: their pixels are in the drawing now, and a picture kept holds its decoded image until the page's garbage collector happens to run. */
+function letGo(s: Sink): void { for (const im of s.pics) im.removeAttribute('src'); s.pics.length = 0; }
 
 /** A sheet drawn on a canvas of its own document from the layout the page already has, and checked against that layout. `fontCss` is the page's @font-face text with the files inlined.
  *  Never lays anything out: it only reads boxes and styles. The canvas is returned either way, with a report that says whether the picture may be written. */
@@ -516,6 +531,7 @@ export async function paintSheet(sheet: HTMLElement, o: { scale: number; fontCss
   g.setTransform(k, 0, 0, k, -root.left * k, -root.top * k);
   for (const op of s.ops) { try { op(g); } catch (e) { s.warnings.push(`a drawing step failed: ${String((e as Error)?.message ?? e).slice(0, 80)}`); } }
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  letGo(s);
   const reasons: string[] = [];
   if (s.letters && s.drawn / s.letters < 0.98) reasons.push(`only ${s.drawn} of ${s.letters} letters of the page were found a box to be drawn in`);
   if (s.figuresDrawn < s.figures) reasons.push(`${s.figures - s.figuresDrawn} of ${s.figures} figures could not be drawn`);
@@ -548,6 +564,7 @@ export async function paintSheetPdf(sheet: HTMLElement, o: { fonts: PdfFonts; fo
   draw.fillStyle = 'rgb(255, 255, 255)'; draw.fillRect(root.left, root.top, root.width, root.height);
   let failed = 0;
   for (const op of s.ops) { try { op(draw); } catch (e) { failed++; s.warnings.push(`a drawing step failed: ${String((e as Error)?.message ?? e).slice(0, 80)}`); } }
+  letGo(s);
   const reasons: string[] = [];
   if (s.letters && s.drawn / s.letters < PDF_LETTERS_FOUND) reasons.push(`only ${s.drawn} of ${s.letters} letters of the page were found a box to be drawn in`);
   if (s.figuresDrawn < s.figures) reasons.push(`${s.figures - s.figuresDrawn} of ${s.figures} figures could not be drawn`);

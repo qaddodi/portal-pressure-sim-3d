@@ -8,6 +8,7 @@ import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { chainOf, typeOf, substitute, DISPLAY_ADJUST, type FontData } from '../src/ui/deck/pdf-fonts.ts';
 import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST } from '../src/ui/type-faces.ts';
+import { glue } from '../src/ui/deck/notes-type.ts';
 
 const dir = 'public/fonts/pdf/';
 const manifest = JSON.parse(readFileSync(`${dir}manifest.json`, 'utf8')) as Record<string, { family: string; wght: number; opsz: number | null; bytes: number; chars: number }>;
@@ -41,6 +42,7 @@ test('a type is matched to a file of the right face, weight and optical size, an
   assert.deepEqual([...t('italic 600 9px Inter', '', 'tabular-nums "ss01" 1').features].sort(), ['ss01', 'tnum']);
   assert.equal(typeOf('not a font'), null);
   assert.deepEqual([substitute(0x22c5), substitute(0x1d463), substitute(0x1d434), substitute(0x41)], [{ cp: 0xb7, slant: false }, { cp: 0x76, slant: true }, { cp: 0x41, slant: true }, null]);
+  assert.deepEqual([substitute(0x2011), substitute(0x2010)], [{ cp: 0x2d, slant: false }, { cp: 0x2d, slant: false }], 'the no-break hyphen the type pass sets is the hyphen glyph');
 });
 
 test('every character any talk\'s notes print has a glyph in the PDF\'s fonts: Inter for the labels and the display face for the words', async () => {
@@ -51,7 +53,8 @@ test('every character any talk\'s notes print has a glyph in the PDF\'s fonts: I
     const html = handoutHTML(d, []).replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ')
       .replace(/&#(\d+);/g, (_m, n: string) => String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_m, n: string) => String.fromCodePoint(parseInt(n, 16)))
       .replace(/&nbsp;/g, ' ').replace(/&(amp|lt|gt|quot|apos);/g, (_m, n: string) => ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" })[n]!);
-    for (const ch of html) if (/\S/.test(ch)) chars.add(ch);
+    // (as the page sets them: its type pass adds no-break spaces and hyphens when the sheets are laid out (notes-type.ts glue), after this HTML is written)
+    for (const ch of glue(html)) if (/\S/.test(ch)) chars.add(ch);
   }
   assert.ok(chars.size > 80, 'the notes were read');
   const lacking = new Map<string, string[]>();
