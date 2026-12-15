@@ -96,7 +96,7 @@ export const COURSES: readonly Course[] = [
     steps: [
       { day: 3, id: 'diur1', note: { title: 'Diuretics at the starting dose', detail: `${cap(diureticRung(0))}, with a sodium-restricted diet. The abdomen does not get smaller.`, sev: 'info' } },
       { day: 12, id: 'diur2', note: { title: 'Diuretic doses doubled', detail: `${cap(diureticRung(1))}, the same ${DIURETICS.ratio} ratio. The weight does not fall.`, sev: 'info' } },
-      { day: 21, id: 'diur3', note: { title: 'Maximum diuretic doses', detail: `${cap(diureticRung(2))}, the most that can be given. The fluid still does not give way.`, sev: 'caution' } },
+      { day: 21, id: 'diur3', note: { title: 'Maximum diuretic doses', detail: `${cap(diureticRung(2))}, the most that can be given. The ascites persists.`, sev: 'caution' } },
       { day: 35, id: 'tap1', act: 'paracentesis' },
       { day: 65, id: 'tap2', act: 'paracentesis', detail: `The fluid was back within ${DIURETICS.refractoryWeeks} weeks of the first paracentesis, on the maximum diuretic doses.` },
       { day: 95, id: 'tap3', act: 'paracentesis', detail: `Back within ${DIURETICS.refractoryWeeks} weeks again, on the maximum diuretic doses.` },
@@ -105,7 +105,7 @@ export const COURSES: readonly Course[] = [
         detail: `The fluid came back within ${DIURETICS.refractoryWeeks} weeks of every paracentesis, on ${diureticRung(2)}: refractory ascites. A TIPS is considered, with transplant.`,
       },
     ],
-    story: 'Diuretics from the start, raised to the maximum by Day {diur3}, and the fluid still came back within four weeks of each large tap with albumin: '
+    story: 'Diuretics from the start, raised to the maximum by Day {diur3}, and the fluid still came back within four weeks of each paracentesis with albumin: '
       + 'Day {tap1}, {tap2} and {tap3}. A TIPS on Day {tips}.',
     path: 'Diuretics, paracentesis, TIPS',
     state: ['tips', 'ascites', 'meds'],
@@ -155,7 +155,7 @@ export const COURSES: readonly Course[] = [
       // cleared it by Day 150. After four weeks the fluid has not given way to medical therapy (7.6 L): the angioplasty, not the lysis, is what clears it)
       {
         day: 30, id: 'angioplasty', set: { thrombus: { RHV_IVC: 0 } }, label: 'Angioplasty, right hepatic vein',
-        detail: 'The fluid has not given way on anticoagulation and diuretics. A short block opened with a balloon; the other two hepatic veins stay blocked.',
+        detail: 'Ascites persists on anticoagulation and diuretics. A short block opened with a balloon; the other two hepatic veins stay blocked.',
       },
     ],
     story: 'All three hepatic veins blocked, with massive ascites on diuretics. Anticoagulation from Day {anticoag}, then an angioplasty of the right hepatic vein on Day {angioplasty}.',

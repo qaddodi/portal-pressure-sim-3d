@@ -3,10 +3,10 @@ import { expandFactsIn } from '../../clinical/expand.ts';
 
 const SAY_NW_DATA: Record<string, Record<string, string>> = {
   'bleed-72h': {
-    door: 'Ask how big this bleed is before you show the numbers. The pulse and the pressure answer now; the first hemoglobin has not caught up.',
+    door: 'Ask how big this bleed is before you show the numbers. The pulse and blood pressure already show it; the first hemoglobin has not caught up.',
     'first-hour': 'Ask what goes in before the endoscope. Octreotide and ceftriaxone start at the door; plasma for the INR does not.',
     volume: 'Ask the target, then show the curve. Every unit that raises his blood pressure raises his portal pressure too.',
-    scope: 'Ask when, then show the varix. Have the room add up his Child–Pugh score from the card and keep the word spurting.',
+    scope: 'Ask when, then show the varix. Have the room add up his Child–Pugh score from the card and remember the word spurting.',
     ptips: 'Let someone argue for waiting. The bands stopped the bleed, but what the endoscopist saw decides the TIPS.',
     slot: 'Ask whether a slot past 72 hours is too late. Baveno VIII keeps a late window, a weak recommendation, and his is a week.',
     rebleed: 'Ask what to call it before what to do. A rebleed in the first five days is treatment failure, not a new bleed.',
@@ -15,20 +15,20 @@ const SAY_NW_DATA: Record<string, Record<string, string>> = {
     summary: 'Run down the table. The pulse and the pressure track the blood lost, the bands stop the bleed, and the TIPS lowers the pressure.',
   },
   'first-tap': {
-    tap: 'Ask what they would send before you show it. Most say exudate or transudate; the albumin gradient replaced that split a generation ago.',
+    tap: 'Ask what they would send before you show it. Most say exudate or transudate; the albumin gradient replaced that distinction a generation ago.',
     cirrhosis: 'Do the subtraction out loud once: serum albumin minus ascitic albumin. A high gradient and a low protein is the cirrhotic fluid.',
     heart: 'Same gradient, but the protein is high. The sinusoids are congested and still leak protein, so look at the neck veins first.',
     veins: 'The heart is normal, so look past the sinusoids at the hepatic veins. Postpartum pain and a big tender liver fit Budd–Chiari syndrome.',
     peritoneum: 'A low gradient means the peritoneum made this fluid, not portal hypertension. Cytology is positive in nearly every carcinomatosis.',
     tb: 'Lymphocytes, a low gradient and a negative cytology. Send adenosine deaminase, then get a peritoneal biopsy; the smear is almost always negative.',
     infection: 'Same man, same corner of the map, and he has a fever. Only the neutrophil count tells you this fluid is infected.',
-    summary: 'The gradient and the protein put each fluid in a corner. Then something else settles it: the neck veins, the Doppler, the cytology, the deaminase or the neutrophils.',
+    summary: 'The gradient and the protein place each fluid in a corner of the map. A second finding then settles it: the neck veins, Doppler, cytology, adenosine deaminase or the neutrophil count.',
   },
   'history': {
     lebrec: 'Get a number from the room before you show it. The dose here was set by the heart rate; the pressure target comes from the next papers.',
     'garcia-tsao': 'One look at 93 patients, and nobody who had bled was below 12. Ask whether that alone proves that lowering the pressure protects.',
     groszmann: 'Same man, now on propranolol. Here the line became a target: those who got there did not bleed, on either arm.',
-    feu: 'After a bleed the bar is higher. Ask for the cut before you show it; most carry over the smaller fall from primary prophylaxis.',
+    feu: 'After a bleed the bar is higher. Ask for the cutoff before you show it; most carry over the smaller fall from primary prophylaxis.',
     richter: 'Three patients, a stent in each tract. Rösch had described this shunt as experimental work about twenty years before.',
     rossle: 'A hundred patients and no control group. The pressure fell as hoped; the stents narrowed or closed in about a third.',
     bureau: 'The same man a month later, with the bare stent narrowed inside. Covering the stent is what changed that.',
