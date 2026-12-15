@@ -252,7 +252,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
    "site": "presin",
    "title": "Case 5: large varices and normal liver stiffness",
    "line": "Schistosomiasis. Eggs lodge in the portal venules, upstream of the sinusoids, so the HVPG stays at {hvpg} with a patent portal vein.",
-   "notes": "Schistosoma mansoni is endemic around Lake Victoria. The eggs cause periportal fibrosis. Hepatocytes are spared, so liver tests, liver stiffness and albumin stay near normal. Cases 2 and 5 both have a low HVPG and a raised PPG, so the catheter readings look alike; the discriminating finding is portal vein patency. The pressure drop lies at the thrombus in case 2 and in the portal venules in case 5.",
+   "notes": "Schistosoma mansoni is endemic around Lake Victoria. The eggs cause periportal fibrosis. Hepatocytes are spared, so liver tests, liver stiffness and albumin stay near normal. Cases 2 and 5 both have a low HVPG and a raised PPG, so the catheter readings look alike; the discriminating finding is portal vein patency.",
    "ask": [
     "Cases 2 and 5 both have a low HVPG and a raised PPG. What distinguishes them?",
     "The portal vein: occluded in case 2, patent in case 5. The pressure drop lies at the thrombus in case 2 and in the portal venules in case 5."

@@ -254,7 +254,7 @@ const DECK_DATA: CopiedDeck = {
    "cite": "Baveno VIII 8.18",
    "line": "She has taken propranolol since her first visit: her HVPG is {hvpg} and her heart rate {hr}. Red wale marks indicate a high-risk varix; for a " +
     "medium or large one banding is usually preferred, and the two treatments are not combined.",
-   "caveat": "In this illustration she responds to propranolol, so the pressure falls; individual responses vary. Fetal growth is monitored.",
+   "caveat": "In this illustration she responds well to propranolol, so the pressure falls; individual responses vary. Fetal growth is monitored.",
    "notes": "Baveno VIII, written for vascular liver disease, says prophylaxis in pregnancy follows the same principles as outside it, including propranolol, and " +
     "recommends a nonselective beta-blocker for CSPH whatever the varices, so she started propranolol at her first visit and remains on it throughout. " +
     "AASLD 2024 offers a beta-blocker or banding for medium and large varices, one treatment and not both, and prefers banding when red signs are present, " +

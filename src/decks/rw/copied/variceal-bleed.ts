@@ -806,7 +806,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "kicker": "The bridge",
    "site": "sin",
    "title": "What bridges to a TIPS?",
-   "line": "A covered esophageal stent is the preferred bridge to a TIPS (Baveno VIII); balloon tamponade is the fallback when the stent is unavailable or "
+   "line": "A covered esophageal stent is the preferred bridge to a TIPS (Baveno VIII 5.35); balloon tamponade is the fallback when the stent is unavailable or "
      + "unsuitable. In this patient the gastric balloon is inflated first, against the cardia, and the bleeding stops. Blood pressure recovers to {map}.",
    "notes": "The stent can bridge to a TIPS or to a transplant. AASLD 2024 notes that a stent can stay in place for up to a week and a balloon for 24 hours at "
      + "most, and that specialized esophageal stents were not FDA approved in the United States, so many US centers have only balloon tamponade. Intubate "
