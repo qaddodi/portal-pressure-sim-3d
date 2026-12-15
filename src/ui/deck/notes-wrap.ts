@@ -233,34 +233,50 @@ export const TRIM_ROWS = 3;
  * no empty row left at either end.
  */
 export function trimEmpty(svg: Element): void {
-  const r = parseWrapAttr(svg.getAttribute('data-wrap')), l = parseWrapAttr(svg.getAttribute('data-wrap-l'));
-  const vb = /^(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)$/.exec(svg.getAttribute('viewBox') ?? '');
-  if (!r || !vb) return;
+  const f = svgFacts(svg);
+  const cut = f ? cutAttrs(f, extentOf(f)) : null;
+  if (!cut) return;
+  for (const [k, v] of Object.entries(cut)) if (v != null && (k === 'viewBox' || k.startsWith('data-') || svg.getAttribute(k))) svg.setAttribute(k, v);
+}
+
+/** What a figure says of its own extent: its view, its outline read from its left (`r`, data-wrap) and from its right (`l`, data-wrap-l), its strong ink, each name's left edge and width,
+ *  and the height of every text it sets, all in its own units. */
+export interface SvgFacts {
+  vb: [number, number, number, number]; r: number[]; l: number[] | null; ink: ReturnType<typeof parseInkAttr>; names: [number, number][]; ys: number[];
+}
+/** A figure element's facts, or null where it carries no outline or view. */
+export function svgFacts(svg: Element): SvgFacts | null {
+  const r = parseWrapAttr(svg.getAttribute('data-wrap')), vb = /^(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)$/.exec(svg.getAttribute('viewBox') ?? '');
+  if (!r || !vb) return null;
+  return { vb: vb.slice(1).map(Number) as SvgFacts['vb'], r, l: parseWrapAttr(svg.getAttribute('data-wrap-l')), ink: parseInkAttr(svg.getAttribute('data-ink')), names: nameXs(svg),
+    ys: textYs(svg) };
+}
+/** Where a figure's drawing and names lie: rows [a, b) of its outline and the share [x0, x1] of its width, with the air trimEmpty keeps round them (a row each way, TRIM_SIDE each side,
+ *  the room each name may grow into on paper). */
+export interface Extent { a: number; b: number; x0: number; x1: number }
+export function extentOf(f: SvgFacts): Extent {
+  const { r, l, ink } = f, [, y, w, h] = f.vb, x = f.vb[0], n = r.length;
   const blank = (i: number): boolean => r[i]! <= 0.01 && (!l || (l[i] ?? 0) <= 0.01);
-  const [x, y, w, h] = vb.slice(1).map(Number) as [number, number, number, number], n = r.length;
   let a = 0, b = n;
   while (a < b && blank(a)) a++;
   while (b > a && blank(b - 1)) b--;
   // (never into a row that holds ink the coarse outline missed (a faint atrium at a figure's top, Sites 12 and 15 on iPhone, 14 Dec) or a name: the ink grid and every text's
   // height bound the cut, and a row of air is kept above and below what is drawn)
-  const ink = parseInkAttr(svg.getAttribute('data-ink'));
   if (ink) {
     const rowsInk = Array.from({ length: ink.h }, (_, j) => ink.grid.subarray(j * ink.w, (j + 1) * ink.w).some((v) => v > 0));
     const i0 = rowsInk.indexOf(true), i1 = rowsInk.lastIndexOf(true);
     if (i0 >= 0) { a = Math.min(a, Math.floor((i0 / ink.h) * n)); b = Math.max(b, Math.ceil(((i1 + 1) / ink.h) * n)); }
   }
-  const ys = textYs(svg).map((t) => ((t - y) / h) * n);
+  const ys = f.ys.map((t) => ((t - y) / h) * n);
   if (ys.length) { a = Math.min(a, Math.floor(Math.min(...ys)) - 1); b = Math.max(b, Math.ceil(Math.max(...ys)) + 1); }
   a = Math.max(0, a - 1);
   b = Math.min(n, b + 1);
-  const top = a >= TRIM_ROWS ? a : 0, foot = n - b >= TRIM_ROWS ? n - b : 0;
   // (and its sides: the air left and right of what it draws, its names and its ink, cut to TRIM_SIDE of its width (design lead rule 4, 15 Dec: "the figure is a small picture inside a much
-  // larger white box", circulation p2 on his phone): the outline is read again against the narrower box)
-  const rows = r.slice(top, n - foot), lefts = l?.slice(top, n - foot) ?? null;
+  // larger white box", circulation p2 on his phone): read on the rows kept)
   let x0 = 1, x1 = 0;
-  rows.forEach((v, i) => { if (v > 0.01) x1 = Math.max(x1, v); const lv = lefts?.[i] ?? 0; if (lv > 0.01) x0 = Math.min(x0, 1 - lv); });
+  for (let i = a; i < b; i++) { if (r[i]! > 0.01) x1 = Math.max(x1, r[i]!); const lv = l?.[i] ?? 0; if (lv > 0.01) x0 = Math.min(x0, 1 - lv); }
   // (only a figure that carries both outlines: the reach of each row from either edge is what is read again against the narrower box)
-  if (!lefts) { x0 = 0; x1 = 1; }
+  if (!l) return { a, b, x0: 0, x1: 1 };
   if (ink) {
     const cols = Array.from({ length: ink.w }, (_, i) => Array.from({ length: ink.h }, (_, j) => ink.grid[j * ink.w + i]!).some((v) => v > 0));
     const c0 = cols.indexOf(true), c1 = cols.lastIndexOf(true);
@@ -268,20 +284,29 @@ export function trimEmpty(svg: Element): void {
   }
   // (a name keeps the room it may grow into on paper, GROW_MAX times its stage size, either way: cut to its stage box, a grown name at the page's edge was cut off, Circulation Fig. 1)
   const grow = (nw: number): number => (GROW_MAX - 1) * nw;
-  if (lefts) for (const [nx, nw] of nameXs(svg)) { x0 = Math.min(x0, (nx - grow(nw) - x) / w); x1 = Math.max(x1, (nx + nw + grow(nw) - x) / w); }
-  x0 = Math.max(0, x0 - TRIM_SIDE);
-  x1 = Math.min(1, x1 + TRIM_SIDE);
-  const cutL = x0 >= 2 * TRIM_SIDE ? x0 : 0, cutR = 1 - x1 >= 2 * TRIM_SIDE ? 1 - x1 : 0;
-  if (!top && !foot && !cutL && !cutR) return;
+  for (const [nx, nw] of f.names) { x0 = Math.min(x0, (nx - grow(nw) - x) / w); x1 = Math.max(x1, (nx + nw + grow(nw) - x) / w); }
+  return { a, b, x0: Math.max(0, x0 - TRIM_SIDE), x1: Math.min(1, x1 + TRIM_SIDE) };
+}
+/** The extent that holds every one of `es`: the panels of a group share one stage and one scale, so they are cut as one (figures/group-crop.ts). */
+export const unionExtent = (es: readonly Extent[]): Extent =>
+  ({ a: Math.min(...es.map((e) => e.a)), b: Math.max(...es.map((e) => e.b)), x0: Math.min(...es.map((e) => e.x0)), x1: Math.max(...es.map((e) => e.x1)) });
+/** A figure's attributes once cut to `e` (TRIM_ROWS of empty rows or more at its top or foot, 2 x TRIM_SIDE of its width or more at a side): its view, its size and its outline, read again
+ *  from the cut edges; null when nothing is cut. */
+export function cutAttrs(f: SvgFacts, e: Extent): Record<'viewBox' | 'height' | 'data-wrap', string> & Record<'width' | 'data-wrap-l', string | null> | null {
+  const { r, l } = f, [x, y, w, h] = f.vb, n = r.length;
+  const top = e.a >= TRIM_ROWS ? e.a : 0, foot = n - e.b >= TRIM_ROWS ? n - e.b : 0;
+  const cutL = e.x0 >= 2 * TRIM_SIDE ? e.x0 : 0, cutR = 1 - e.x1 >= 2 * TRIM_SIDE ? 1 - e.x1 : 0;
+  if (!top && !foot && !cutL && !cutR) return null;
+  const rows = r.slice(top, n - foot), lefts = l?.slice(top, n - foot) ?? null;
   const y1 = y + (h * top) / n, h1 = (h * (n - top - foot)) / n, xa = x + w * cutL, w1 = w * (1 - cutL - cutR), k = 1 - cutL - cutR;
   const sides = cutL > 0 || cutR > 0;
-  svg.setAttribute('viewBox', `${sides ? xa.toFixed(2) : x} ${y1.toFixed(2)} ${sides ? w1.toFixed(2) : w} ${h1.toFixed(2)}`);
-  if (svg.getAttribute('height')) svg.setAttribute('height', h1.toFixed(2));
-  if (sides && svg.getAttribute('width')) svg.setAttribute('width', w1.toFixed(2));
   // (each row's reach from the box's left (data-wrap) and from its right (data-wrap-l), measured again from the cut edges; an empty row stays empty)
   const fit = (v: number, cut: number): number => (v > 0.01 ? Math.min(1, Math.max(0, (v - cut) / k)) : 0);
-  svg.setAttribute('data-wrap', (sides ? rows.map((v) => +fit(v, cutL).toFixed(4)) : rows).join(','));
-  if (lefts) svg.setAttribute('data-wrap-l', (sides ? lefts.map((v) => +fit(v, cutR).toFixed(4)) : lefts).join(','));
+  return {
+    viewBox: `${sides ? xa.toFixed(2) : x} ${y1.toFixed(2)} ${sides ? w1.toFixed(2) : w} ${h1.toFixed(2)}`, height: h1.toFixed(2), width: sides ? w1.toFixed(2) : null,
+    'data-wrap': (sides ? rows.map((v) => +fit(v, cutL).toFixed(4)) : rows).join(','),
+    'data-wrap-l': lefts ? (sides ? lefts.map((v) => +fit(v, cutR).toFixed(4)) : lefts).join(',') : null,
+  };
 }
 
 /** The air kept each side of what a figure draws when its sides are cut (trimEmpty), as a share of its width: about 2 mm at a plate's size. */

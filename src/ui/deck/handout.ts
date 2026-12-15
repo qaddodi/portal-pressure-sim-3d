@@ -12,6 +12,7 @@
 // Black ink on white in any look and on any paper size. On paper the full notes are a journal page (owner, 1 Dec 2026, "Two columns, recs 2 to 6"; docs/approved/notes-pdf-layout.md):
 // two columns, the slide number in the title line and the minute in the small line over it, the line to say under the title, and only the top of a block (title, Do, say line,
 // On screen, chart) kept whole; the background, the question and the sources flow on into the next column.
+import { cropGroup } from './figures/group-crop.ts';
 import { curlyQuotes } from './notes-quotes.ts';
 import type { Deck, Slide, EqPart } from '../../decks/schema.ts';
 import { parseLine, type Piece } from '../text/line.ts';
@@ -863,7 +864,9 @@ export const GP_LETTER = 0.035;
  *  in the corner, then one caption: "Fig. N", the legend the single figure has (what is drawn and how, figures/legend.ts), what each panel shows, and the lens key (each lens once, with
  *  the letters of the panels it colours). The group is one picture the shape of its grid (`data-aspect`, `data-cap-chars`, `data-cap-keys`: notes-wrap.ts figureOf), so the page
  *  lays it as it lays a hero. */
-export function groupHTML(panels: readonly string[], no = 0, last: Slide | null = null, monitors?: readonly string[], says?: ReadonlyMap<string, string> | null, tell = ''): string {
+export function groupHTML(drawn: readonly string[], no = 0, last: Slide | null = null, monitors?: readonly string[], says?: ReadonlyMap<string, string> | null, tell = ''): string {
+  // (the panels cut to the box that holds all their drawings and names, as one stage: figures/group-crop.ts)
+  const panels = cropGroup(drawn);
   const tags = panels.map(readPanel), n = Math.min(panels.length, FIG_MAX), fa = svgAspect(panels[0]!) || 340 / 280, blockLens = last?.scene?.lens ?? null;
   // (a procedure's steps: each panel is the figure with the step's monitor under it, so the panel is as much taller as the monitor is; the monitors of one group share one shape)
   const mons = monitors && monitors.length >= n ? monitors.slice(0, n).map((m) => m.replace(/<text\b[^>]*><\/text>/g, '')) : null;
