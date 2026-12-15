@@ -13,8 +13,32 @@ export function dense(pts: readonly (readonly [number, number])[]): [number, num
   }
   return out;
 }
-export interface PlaceArgs { f: number; area: Box; texts: readonly string[]; own: readonly (readonly [number, number, number])[]; circles: readonly (readonly [number, number, number])[]; lines: readonly (readonly (readonly [number, number])[])[]; rects?: readonly Box[]; soft?: readonly Box[]; width: (t: string) => number }
+type Ring = readonly [number, number, number];
+export interface PlaceArgs {
+  f: number; area: Box; texts: readonly string[]; own: readonly Ring[]; circles: readonly Ring[]; lines: readonly (readonly (readonly [number, number])[])[];
+  rects?: readonly Box[]; soft?: readonly Box[]; width: (t: string) => number;
+}
 export interface Placed { x: number; y: number; box: Box }
+/**
+ * The leader a first value draws to its ring when it stands away from it (flowtime/frame.ts): from the ring's edge to the nearest point of the box;
+ * null when the value is near enough to need none.
+ */
+function leaderOf(cx: number, cy: number, r: number, box: Box, f: number): readonly [number, number, number, number] | null {
+  const qx = Math.min(Math.max(cx, box[0]), box[1]), qy = Math.min(Math.max(cy, box[2]), box[3]), dx = qx - cx, dy = qy - cy, dist = Math.hypot(dx, dy);
+  return dist < r + 0.9 * f ? null : [cx + (dx / dist) * (r + 1), cy + (dy / dist) * (r + 1), qx - (dx / dist) * 2, qy - (dy / dist) * 2];
+}
+/** Whether the straight leader (x0,y0)-(x1,y1) passes over the ring (cx,cy,r) of another value's start or end. */
+function runsOverRing(l: readonly [number, number, number, number], [cx, cy, r]: readonly [number, number, number]): boolean {
+  const n = Math.max(1, Math.ceil(Math.hypot(l[2] - l[0], l[3] - l[1]) / 1.5));
+  for (let k = 0; k <= n; k++) if (Math.hypot(l[0] + ((l[2] - l[0]) * k) / n - cx, l[1] + ((l[3] - l[1]) * k) / n - cy) < r + 1) return true;
+  return false;
+}
+/** Whether the straight leader (x0,y0)-(x1,y1) passes through the box (sampled every 1.5 px, box grown by m): a leader that runs through another value reads as that value's. */
+function runsThrough(l: readonly [number, number, number, number], b: Box, m: number): boolean {
+  const n = Math.max(1, Math.ceil(Math.hypot(l[2] - l[0], l[3] - l[1]) / 1.5));
+  for (let k = 0; k <= n; k++) { const x = l[0] + ((l[2] - l[0]) * k) / n, y = l[1] + ((l[3] - l[1]) * k) / n; if (x > b[0] - m && x < b[1] + m && y > b[2] - m && y < b[3] + m) return true; }
+  return false;
+}
 export function placeStarts({ f, area, texts, own, circles, lines, rects = [], soft = [], width }: PlaceArgs): Placed[] {
   const up = 0.78 * f, down = 0.25 * f, gap = 2, line = 2.6;
   // (the lines' points sorted by x: a place counts only the points in its own columns, found by a binary search, not by reading every point for each of its 300-odd places)
@@ -52,7 +76,14 @@ export function placeStarts({ f, area, texts, own, circles, lines, rects = [], s
     if (i === cands.length) { best = { cost, chosen: chosen.slice() }; return; }
     for (const c of cands[i]!) {
       let extra = c.cost;
-      for (const o of chosen) if (hits(c.box, o.box, gap)) extra += BAD;
+      // (a value's leader to its ring never runs through another first value: tipping/antibiotic, the HVPG's "9 mmHg" led through the ascites' "0.0 L" on the same row)
+      const lc = leaderOf(own[i]![0], own[i]![1], own[i]![2] - 2, c.box, f);
+      if (lc) for (const q of circles) if (Math.hypot(q[0] - own[i]![0], q[1] - own[i]![1]) > 1 && runsOverRing(lc, q)) extra += BAD;
+      chosen.forEach((o, j) => {
+        if (hits(c.box, o.box, gap)) extra += BAD;
+        const lo = leaderOf(own[j]![0], own[j]![1], own[j]![2] - 2, o.box, f);
+        if ((lc && runsThrough(lc, o.box, 1)) || (lo && runsThrough(lo, c.box, 1))) extra += BAD;
+      });
       chosen.push(c); walk(i + 1, chosen, cost + extra); chosen.pop();
     }
   };

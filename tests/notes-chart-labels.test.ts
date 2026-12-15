@@ -4,7 +4,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { ensureChartsBaked } from './baked-decks.ts';
-import { wordBoxes, ruleSegs, guideSegs, dataSegs, touches, strikes, crosses, overlap, str, type Box } from './helpers-chart-svg.ts';
+import { wordBoxes, ruleSegs, guideSegs, dataSegs, touches, strikes, crosses, overlap, str, num, type Box } from './helpers-chart-svg.ts';
 
 const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false } });
 after(() => server.close());
@@ -63,6 +63,20 @@ test('a word turned up an axis is a box on its side: the checker finds the unit 
   assert.deepEqual(labelFaults(svg(6.5)), [], 'set clear of the numbers');
 });
 
+test('the checker finds a name standing on a dashed line, and leaves one beside it alone', () => {
+  const t = (y: number) => `<text x="20" y="${y}" font-size="12" font-weight="500" text-anchor="start" dominant-baseline="alphabetic" fill="#000">Healthy</text>`;
+  const dash = '<path d="M0 50L60 50L120 52" fill="none" stroke="grey" stroke-width="1" stroke-dasharray="3 3"/>';
+  assert.equal(nameOnDashedLine(`<svg viewBox="0 0 200 100">${t(54)}${dash}</svg>`).length, 1);
+  assert.deepEqual(nameOnDashedLine(`<svg viewBox="0 0 200 100">${t(72)}${dash}</svg>`), []);
+});
+
+test('the checker finds a hatch stripe behind a number', () => {
+  const n = '<text x="50" y="50" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="alphabetic" fill="#000">29</text>';
+  const stripe = (x: number) => `<line x1="${x}" y1="80" x2="${x + 40}" y2="20" stroke="grey" stroke-width="1.6"/>`;
+  assert.equal(hatchUnderNumbers(`<svg viewBox="0 0 200 100">${n}${stripe(20)}${stripe(40)}${stripe(60)}</svg>`).length, 1);
+  assert.deepEqual(hatchUnderNumbers(`<svg viewBox="0 0 200 100">${n}${stripe(120)}${stripe(140)}${stripe(160)}</svg>`), []);
+});
+
 /** Words in a picture that print a pressure or a gradient with a decimal: a station or gradient name, or "mmHg", beside a number like 25.4. */
 export function decimalPressures(svg: string): string[] {
   const out: string[] = [];
@@ -75,10 +89,36 @@ export function decimalPressures(svg: string): string[] {
   return out;
 }
 
-/** Pictures known to have a reading on a rule, to be fixed (each is one reading in one chart; a new fault anywhere else fails the test). */
-const OPEN = [
-  'tipping/antibiotic',      // the HVPG's first value "9 mmHg" has a leader to its ring that runs through the ascites' "0.0 L" (two first values on one row, no clear row)
-];
+/**
+ * Numbers a hatched block's stripes run behind (design lead, 15 Dec, K4: carvedilol 15, tips-candidacy 13/15): the profile's red block is drawn with 1.6 px stripes on paper, three or more parallel
+ * hairlines; a whole number of the picture (a reading) with a stripe through its box is a fault.
+ */
+export function hatchUnderNumbers(svg: string): string[] {
+  const stripes = [...svg.matchAll(/<line ([^>]*)\/>/g)].filter((m) => num(m[1]!, 'stroke-width') === 1.6)
+    .map((m) => ({ x0: num(m[1]!, 'x1'), y0: num(m[1]!, 'y1'), x1: num(m[1]!, 'x2'), y1: num(m[1]!, 'y2') })).filter((q) => [q.x0, q.y0, q.x1, q.y1].every(Number.isFinite));
+  if (stripes.length < 3) return [];
+  return wordBoxes(svg).filter((b) => /^\d+$/.test(b.s) && stripes.some((q) => touches(q, b))).map((b) => `a hatch stripe runs behind "${b.s}"`);
+}
+
+/**
+ * Names that stand on a dashed line (design lead, 15 Dec, K4: "Healthy" and "Before" on their own dashed lines in the profile): a word of three letters or more whose box, grown 1.5 px, a dashed path of
+ * three points or more enters. (A dashed leader has two points and ends at its word.)
+ */
+export function nameOnDashedLine(svg: string): string[] {
+  const segs: { x0: number; y0: number; x1: number; y1: number }[] = [];
+  for (const m of svg.matchAll(/<path ([^>]*)\/>/g)) {
+    const a = m[1]!, d = str(a, 'd') ?? '';
+    if (!str(a, 'stroke-dasharray') || /Z$/.test(d)) continue;
+    const pts = [...d.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)].map((q) => [Number(q[1]), Number(q[2])] as const);
+    if (pts.length < 3) continue;
+    for (let i = 1; i < pts.length; i++) segs.push({ x0: pts[i - 1]![0], y0: pts[i - 1]![1], x1: pts[i]![0], y1: pts[i]![1] });
+  }
+  return wordBoxes(svg).filter((b) => /[A-Za-z]{3}/.test(b.s))
+    .filter((b) => segs.some((q) => touches(q, { ...b, x0: b.x0 - 1.5, x1: b.x1 + 1.5, y0: b.y0 - 1.5, y1: b.y1 + 1.5 }))).map((b) => `"${b.s}" stands on a dashed line`);
+}
+
+/** Pictures known to have a reading on a rule, to be fixed (each is one reading in one chart; a new fault anywhere else fails the test). None: tipping/antibiotic's first values stand clear of each other's leaders. */
+const OPEN: string[] = [];
 
 test('no printed chart of any talk has two words on each other, or a rule through a word', { timeout: 600_000 }, async () => {
   ensureChartsBaked();
@@ -93,7 +133,7 @@ test('no printed chart of any talk has two words on each other, or a rule throug
     const charts: Map<string, string[]> = await nc.deckCharts(d);
     for (const [sid, pics] of charts) for (const svg of pics) {
       n++;
-      const f = labelFaults(svg);
+      const f = [...labelFaults(svg), ...hatchUnderNumbers(svg), ...nameOnDashedLine(svg)];
       if (f.length && !OPEN.includes(`${id}/${sid}`)) bad.push(`${id}/${sid}: ${f.slice(0, 3).join('; ')}`);
       const dec = decimalPressures(svg);
       if (dec.length) frac.push(`${id}/${sid}: ${dec.slice(0, 3).join('; ')}`);

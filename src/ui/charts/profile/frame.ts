@@ -13,7 +13,7 @@ import { paperOnce } from '../../text/tokens.ts';
 import { ZONE_LOOK, zoneLines } from './layout.generated.js';
 import {
   BRACE_NAME, FULL_NAMES, NS, STATIONS, spanRate, spanTail, blockRect, blockSpan, bracePts, bracketGeom, cutRuns, gap1, gridOf, holesOf, pillSize, profileWords, smooth, whole,
-  yOf, zoneSize, zoneSpans, hatchLines, PATH, type Prof, type ProfilePlan,
+  yOf, zoneSize, zoneSpans, hatchLines, PATH, type Box, type Prof, type ProfilePlan,
 } from './model.ts';
 import { pressureColour } from './pressure-colour.ts';
 import { stationLink } from '../link.ts';
@@ -118,7 +118,11 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
     shapes.push({ k: 'clip', x: r.x, y: r.y, w: r.w, h: r.h, r: r.r });
     // (on paper the stripes are fine and light: the heavy ones of the screen ran behind the reading at the block's own station and covered it, carvedilol 15, tips-candidacy 13/15; K4)
     const sc = fade(st.fill, op * (st.fillOpacity ?? 1) * (c.paper ? 0.5 : 1))!;
-    for (const [ax, ay, bx, by] of hatchLines(r.x, r.y, r.w, r.h)) shapes.push({ k: 'line', x1: ax!, y1: ay!, x2: bx!, y2: by!, pen: { color: sc, w: c.paper ? 1.6 : 4 } });
+    for (const [ax, ay, bx, by] of hatchLines(r.x, r.y, r.w, r.h)) {
+      // (on paper no stripe runs behind a reading: each stripe stops 3 px short of every number's box and starts again past it, carvedilol 15 and tips-candidacy 13/15, K4)
+      for (const [x1, y1, x2, y2] of c.paper ? stripePieces(ax!, ay!, bx!, by!, plan.sides.flatMap((v) => (v?.box ? [v.box as Box] : []))) : [[ax!, ay!, bx!, by!]])
+        shapes.push({ k: 'line', x1, y1, x2, y2, pen: { color: sc, w: c.paper ? 1.6 : 4 } });
+    }
     shapes.push({ k: 'unclip' });
     shapes.push({ k: 'rect', x: r.x, y: r.y, w: r.w, h: r.h, r: r.r, pen: { color: fade(bk.stroke, op * (bk.strokeOpacity ?? 1))!, w: bk.width ?? 1.2 } });
   }
@@ -205,6 +209,26 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
   }
   void whole;
   return { w, h: plan.h, shapes, label: profileWords(plan.goal, spans) };
+}
+
+/** A stripe (ax,ay)-(bx,by) as the pieces left when every box (grown by 3 px) is cut out of it. */
+function stripePieces(ax: number, ay: number, bx: number, by: number, boxes: readonly Box[]): [number, number, number, number][] {
+  const cuts: [number, number][] = [], dx = bx - ax, dy = by - ay;
+  for (const b of boxes) {
+    let t0 = 0, t1 = 1;
+    for (const [p, q] of [[-dx, ax - (b[0] - 3)], [dx, b[1] + 3 - ax], [-dy, ay - (b[2] - 3)], [dy, b[3] + 3 - ay]] as const) {
+      if (p === 0) { if (q < 0) { t0 = 2; break; } } else { const t = q / p; if (p < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); }
+    }
+    if (t0 < t1) cuts.push([t0, t1]);
+  }
+  cuts.sort((a, b) => a[0] - b[0]);
+  const out: [number, number, number, number][] = [];
+  let at = 0;
+  for (const [t0, t1] of [...cuts, [1, 1] as [number, number]]) {
+    if (t0 > at + 1e-6) out.push([ax + dx * at, ay + dy * at, ax + dx * t0, ay + dy * t0]);
+    at = Math.max(at, t1);
+  }
+  return out;
 }
 
 /** The chart at rest on its plan (every fade done). */

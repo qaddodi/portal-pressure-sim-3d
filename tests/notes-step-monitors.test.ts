@@ -2,7 +2,7 @@
 // first step's monitor printed the screen's waiting line (HVPG Fig. 10, review item 15, 14 Dec 2026).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STEP_CHART_W, MONITOR_WAITS } from '../src/ui/deck/figures/step-monitor.ts';
+import { STEP_CHART_W, MONITOR_WAITS, stepChartW } from '../src/ui/deck/figures/step-monitor.ts';
 const PRINT_CHART_W = 420;
 import { colsOf, GAP_SHARE } from '../src/ui/deck/figures/group.ts';
 
@@ -21,4 +21,11 @@ test('the words a monitor shows before its tracing starts are known, so a step t
   for (const w of ['The tracing starts once the needle is in the portal vein.', 'The tracing starts once the tip is in the hepatic vein.', 'Waiting for the hepatic vein.']) {
     assert.ok(MONITOR_WAITS.includes(w), w);
   }
+});
+
+test('a wider panel lays its monitor out wider, so the plot fills the panel and the words stay at the page size (ten-years Fig 22)', () => {
+  const pt = (panelMm: number): number => CARD_WORDS_PX * PX_MM * (panelMm / (stepChartW(panelMm) * PX_MM)) * PT_PER_MM;
+  for (const mm of [50, 70, 90, 120]) assert.ok(pt(mm) >= FLOOR_PT && pt(mm) <= 7.2, `${mm} mm: ${pt(mm).toFixed(2)} pt`);
+  assert.equal(stepChartW(40), STEP_CHART_W, 'a small panel keeps the floor width');
+  assert.ok(stepChartW(90) > 1.6 * stepChartW(50), 'the frame grows with the panel');
 });

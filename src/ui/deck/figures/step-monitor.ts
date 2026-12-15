@@ -8,3 +8,14 @@ export const STEP_CHART_W = 260;
 /** The words a monitor shows before its tracing starts or while it waits (the catheter's and the readings' notes): a step whose monitor says one has no tracing to print. */
 export const MONITOR_WAITS: readonly string[] = [HVPG_TEXT.notes.idle, HVPG_TEXT.notes.wait,
   ...SCRIPT_IDS.flatMap((id) => { const n = (scriptById(id) as { notes?: { idle?: string[]; wait?: string[] } } | null)?.notes; return [n?.idle ?? [], n?.wait ?? []]; })].flat().filter(Boolean);
+
+/** The type the card draws its words at, px, and the type the page wants them at, pt (the design lead's 6.5 to 7 pt: 6.75 between them). */
+const CARD_WORDS_PX = 12, WORDS_PT = 6.75, MM_PER_PT = 25.4 / 72, PX_MM = 25.4 / 96;
+/**
+ * The width a step's monitor is laid out at for a panel `panelMm` wide, px: the frame grows with the panel and the type does not (15 Dec, K5: ten-years Fig 22, a plot as small as a 50 mm panel's
+ * with its numbers printed at the size of a 90 mm panel's). The page scales the picture to the panel, so the words print at CARD_WORDS_PX x panelMm / (W x PX_MM): the width that holds them at
+ * WORDS_PT is the panel's own. A 50 mm panel gets 252 px (STEP_CHART_W, 260, is the floor), a 90 mm one 454, a plate across the page more.
+ */
+export function stepChartW(panelMm: number): number {
+  return Math.max(STEP_CHART_W, Math.round((CARD_WORDS_PX * PX_MM * panelMm) / (WORDS_PT * MM_PER_PT * PX_MM)));
+}

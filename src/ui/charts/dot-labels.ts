@@ -47,7 +47,13 @@ export interface PlotBox { L: number; R: number; T: number; B: number }
 export const midline = (cy: number, size: number) => cy + 0.35 * size;
 
 /** Places one name per item. `ok` is false when any name overlaps another name or a mark, leaves the plot, or has a word wider than its column. */
-export function columnLabels(items: readonly LabelIn[], plot: PlotBox, f: number, size = f): { placed: Placed[]; ok: boolean } {
+export function columnLabels(items: readonly LabelIn[], plot: PlotBox, f: number, size = f, rules: readonly (readonly number[])[] = []): { placed: Placed[]; ok: boolean } {
+  // (on paper a name keeps off the plot's level rules, the cut-off's dashed line and the gridlines: `rules` are tiers of rows, the most to keep clear first; the first tier every name fits is used)
+  let last = columnLabelsAt(items, plot, f, size, []);
+  for (const tier of rules) { const o = columnLabelsAt(items, plot, f, size, tier); last = o; if (o.ok) return o; }
+  return rules.length ? last : columnLabelsAt(items, plot, f, size, []);
+}
+function columnLabelsAt(items: readonly LabelIn[], plot: PlotBox, f: number, size: number, rules: readonly number[]): { placed: Placed[]; ok: boolean } {
   const lh = 1.25 * size, gap = 1.4 * f, midX = (plot.L + plot.R) / 2, top = plot.T - 0.6 * f, bottom = plot.B - 0.2 * f;
   type L = Placed & { c: number; want: number; h: number; x0: number; x1: number; room: number };
   const ls: L[] = [];
@@ -71,7 +77,7 @@ export function columnLabels(items: readonly LabelIn[], plot: PlotBox, f: number
     ok = okWide;
     for (const l of ls) l.c = l.want;
     // the marks are fixed: a name that would cover one moves off it, up or down, whichever is nearer
-    const fixed = items.map((it) => ({ x0: it.x - it.r - 2, x1: it.x + it.r + 2, c: it.y, h: 2 * it.r + 4 }));
+    const fixed = [...items.map((it) => ({ x0: it.x - it.r - 2, x1: it.x + it.r + 2, c: it.y, h: 2 * it.r + 4 })), ...rules.map((y) => ({ x0: plot.L, x1: plot.R, c: y, h: 2.5 }))];
     const across = (a: { x0: number; x1: number }, b: { x0: number; x1: number }) => !(a.x1 < b.x0 - 3 || b.x1 < a.x0 - 3);
     ls.sort((a, b) => a.want - b.want || a.i - b.i);   // (on screen the names keep their dots' order)
     for (let pass = 0; pass < 600; pass++) {
@@ -123,15 +129,16 @@ export function columnLabels(items: readonly LabelIn[], plot: PlotBox, f: number
   settle();
   // A leader through another place's mark reads as naming that mark (UI review 4 Dec, B-20; Choose a treatment at 532 px: Propranolol's leader ran through Carvedilol's dot, and the check
   // never looked). The name whose leader runs through a mark and that mark's own name swap turns in their column, the layout runs again, and the swap is kept when fewer leaders do.
+  // (a leader that crosses another name's leader reads as naming the wrong dot as well: the pair is looked at the same way, tips-complete Fig 10, "TIPS, 8 mm" over "TIPS, 10 mm")
   const through = (): [L, L] | null => {
     for (const l of ls) {
       const g = l.lead;
       if (!g) continue;
-      for (const q of ls) if (q !== l && q.side === l.side && segDisc(g, items[q.i]!.x, items[q.i]!.y) < items[q.i]!.r + 1) return [l, q];
+      for (const q of ls) if (q !== l && q.side === l.side && (segDisc(g, items[q.i]!.x, items[q.i]!.y) < items[q.i]!.r + 1 || (q.lead && segsCross(g, q.lead)))) return [l, q];
     }
     return null;
   };
-  const count = () => ls.filter((l) => l.lead && ls.some((q) => q !== l && segDisc(l.lead!, items[q.i]!.x, items[q.i]!.y) < items[q.i]!.r + 1)).length;
+  const count = () => ls.filter((l) => l.lead && ls.some((q) => q !== l && (segDisc(l.lead!, items[q.i]!.x, items[q.i]!.y) < items[q.i]!.r + 1 || (q.lead && segsCross(l.lead!, q.lead))))).length;
   // (failing a swap, the name steps along its column, half a line at a time, up to two lines either way, where the leader then clears)
   const tries = (a: L, b: L): (() => void)[] => [() => { const w = a.want; a.want = b.want; b.want = w; },
     ...[1, -1, 2, -2, 3, -3, 4, -4].map((k) => () => { a.want += k * 0.5 * lh; })];
