@@ -507,8 +507,56 @@ export function chartWidest(q: HTMLElement, over: () => boolean): void {
   at(lo);
 }
 
-/** Splits a paragraph between sentences, as a journal column breaks it. */
-export const sentencesOf = (text: string): string[] => text.split(/(?<=[.?!])\s+(?=[A-Z(“"])/);
+/** The abbreviations a sentence never ends on, though a capital may follow them ("Dr. Patel", "e.g. TIPS", "vs. HVPG"). "Fig." and "No." before a number need none: glue holds them
+ *  with a no-break space, which is never a break. */
+const ABBR = /(?:^|[\s(])(?:Drs?|Prof|vs|e\.g|i\.e|et al|approx|cf)\.$/i;
+/** Splits a paragraph between sentences, as a journal column breaks it: after a full stop, a question or an exclamation mark, and the closing quote or bracket that goes with it, at an
+ *  ordinary space (never a no-break space, which glue set to hold "Fig. 3" or "12 mmHg"), before a capital, an opening quote or bracket, or a number; never after an abbreviation.
+ *  The pieces joined with one space give the paragraph back (Journal Notes review, 15 Dec). */
+export const sentencesOf = (text: string): string[] => {
+  const out: string[] = [];
+  let at = 0;
+  for (const m of text.matchAll(/([.?!][”"’)]*) +(?=[A-Z(“"0-9])/g)) {
+    const end = m.index + m[1]!.length;
+    if (ABBR.test(text.slice(at, end))) continue;
+    out.push(text.slice(at, end));
+    at = m.index + m[0].length;
+  }
+  out.push(text.slice(at));
+  return out;
+};
+
+/** A sentence shorter than this, characters, is a widow when it stands alone at a column's foot or head (about two lines of a column). */
+export const WIDOW_CHARS = 120;
+/** Three lines of a column, characters: what a break between words must keep here over a break between sentences; the piece it keeps is more than two lines,
+ *  WIDOW_CHARS (design lead ruling, 14 Dec pm). */
+export const LINES_CHARS = 180;
+
+/**
+ * Where a paragraph breaks when only part of it fits (`fits`, whether a head of it does): between sentences, the most that fit, less the last when that would leave one short sentence
+ * (under WIDOW_CHARS) to go on alone, and none when what stays is one short sentence; or between words, at an ordinary space, where that keeps LINES_CHARS more than the sentences can and
+ * leaves WIDOW_CHARS or more on each side (design lead ruling, 14 Dec pm). The stay and the go-on, or null where no break keeps the ruling: the whole paragraph goes on.
+ * One rule for every place a paragraph breaks: beside a plate's figure (fill) as at a column's foot.
+ */
+export function breakToFit(text: string, fits: (head: string) => boolean): [string, string] | null {
+  const most = (bits: readonly string[]): number => {
+    let lo = 0, hi = bits.length - 1;
+    while (lo < hi) {
+      const k = Math.ceil((lo + hi) / 2);
+      if (fits(bits.slice(0, k).join(' '))) lo = k; else hi = k - 1;
+    }
+    return lo;
+  };
+  const said = sentencesOf(text), words = text.split(' ');
+  let k = said.length > 1 ? most(said) : 0;
+  if (k > 1 && said.length - k === 1 && said.at(-1)!.length < WIDOW_CHARS) k--;
+  if (k === 1 && said[0]!.length < WIDOW_CHARS) k = 0;
+  if (said.length - k === 1 && said.at(-1)!.length < WIDOW_CHARS) k = 0;
+  const sHead = said.slice(0, k).join(' ');
+  const w = words.length > 1 ? most(words) : 0, wHead = words.slice(0, w).join(' '), wTail = words.slice(w).join(' ');
+  if (wHead.length > WIDOW_CHARS && wTail.length >= WIDOW_CHARS && wHead.length >= sHead.length + LINES_CHARS) return [wHead, wTail];
+  return k > 0 ? [sHead, said.slice(k).join(' ')] : null;
+}
 
 /**
  * Fills the words' box of a plate with what fits beside the figure: what is on screen (the case, the readings: each whole), then the background paragraph by paragraph and then sentence by
@@ -587,16 +635,10 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
     say.append(para);
     if (!over()) continue;
     drop(para);
-    // (the longest run of the paragraph's sentences that fits beside the figure stays; the rest starts the columns)
-    const said = sentencesOf(s.paras[i]!);
-    let lo = 0, hi = said.length - 1;
-    while (lo < hi) {
-      const k = Math.ceil((lo + hi) / 2), head = p(said.slice(0, k).join(' '), lead);
-      say.append(head);
-      if (over()) hi = k - 1; else lo = k;
-      drop(head);
-    }
-    if (lo > 0) { say.append(p(said.slice(0, lo).join(' '), lead)); rest.push(paraEl(s, said.slice(lo).join(' '), true)); } else rest.push(paraEl(s, s.paras[i]!, false, lead));
+    // (what fits of the paragraph beside the figure stays, broken as a column breaks it (breakToFit: between sentences, or between words where one long sentence would leave the paper
+    // beside the figure blank); the rest starts the columns)
+    const cut = breakToFit(s.paras[i]!, (head) => { const e = p(head, lead); say.append(e); const no = over(); drop(e); return !no; });
+    if (cut) { say.append(p(cut[0], lead)); rest.push(paraEl(s, cut[1], true)); } else rest.push(paraEl(s, s.paras[i]!, false, lead));
     full = true;
   }
   for (; i < s.paras.length; i++) rest.push(paraEl(s, s.paras[i]!, false, s.lead && i === 0));

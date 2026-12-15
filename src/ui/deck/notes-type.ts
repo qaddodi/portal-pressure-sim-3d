@@ -46,8 +46,10 @@ const GLUE = new RegExp(`(\\d) (?=${UNIT}(?![\\w/]))|\\b(Figs?\\.|Sections?|pp?\
  *  the signs stay with the word before, a no-break hyphen holds a run of capitals ("HRS‑AKI"). */
 const TIMES = / ([×·]) (?=\S)/g;
 const CAPS_HYPHEN = /\b([A-Z]{2,})-(?=[A-Z]{2,}\b)/g;
+/** A comparison or a sign set apart from its number ("HVPG ≥ 10", "± 2") never ends a line without it (Journal Notes review, 15 Dec). */
+const SIGN = /(^|\s)([<>≤≥=±≈~]) (?=[−-]?\d)/g;
 export const glue = (t: string): string => t.replace(GLUE, (_m, d: string | undefined, w: string | undefined) => `${d ?? w}\u00a0`)
-  .replace(TIMES, '\u00a0$1 ').replace(CAPS_HYPHEN, '$1\u2011');
+  .replace(TIMES, '\u00a0$1 ').replace(CAPS_HYPHEN, '$1\u2011').replace(SIGN, '$1$2\u00a0');
 
 /** Where a long word may break, as a textbook breaks it ("trans-jugular", "porto-systemic", "infec-tion"): the browser's own dictionary broke "tran-sjugular", "rec-ommendation" and "cre-atinine"
  *  (14-15 Dec), and Safari

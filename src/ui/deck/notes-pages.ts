@@ -25,7 +25,7 @@ import { keysOnce } from './figures/key-once.ts';
 import { GROW_MAX } from './figures/grow.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, MAX_MEASURE_MM, plateHolds, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
-  bleedOf, captionMm, figWMax, figShare, fill, freeEdge, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf,
+  bleedOf, captionMm, figWMax, figShare, fill, freeEdge, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf, LINES_CHARS, WIDOW_CHARS,
   isWideFig, storyOf, STRIP_W, chartWidest, type Plate, type Story,
 } from './notes-wrap.ts';
 
@@ -167,11 +167,8 @@ const SNUG_TRIES = 3, SNUG_MM = 6;
 export const FREE_SHARE = 0.08;
 /** The share of a sheet's columns that must stand free for a block whose plate does not fit there to run on in them, its figure heading the next sheet. */
 export const RUN_ON_SHARE = 0.05;
-/** A sentence shorter than this, characters, is a widow when it stands alone at a column's foot or head (about two lines of a column). */
-export const WIDOW_CHARS = 120;
-/** Three lines of a column, characters: what a break between words must keep here over a break between sentences; the piece it keeps is more than two lines,
- *  WIDOW_CHARS (design lead ruling, 14 Dec pm). */
-export const LINES_CHARS = 180;
+/** The widow and three-line limits of a break: one rule with the plate's (notes-wrap.ts breakToFit). */
+export { LINES_CHARS, WIDOW_CHARS } from './notes-wrap.ts';
 
 /** One piece of the notes: the element to place, and the section it came from (its fragment carries that section's classes, so it is styled as before). A block with a wrap figure (notes-wrap.ts)
  *  is a story: its plate goes across the sheet and the rest of it fills the columns under it; `fallback` is the pieces it is made of, for the one case no sheet can take its plate.
