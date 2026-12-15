@@ -20,6 +20,7 @@ import { reading, lineText } from './line-text.ts';
 import { outlineOf, OBJECTIVES_HEAD } from '../../decks/outline.ts';
 import { sameAsk, sameQuestion } from './same-question.ts';
 import { freshReadout } from './notes-end.ts';
+import { paperRemainders } from './notes-remainder.ts';
 import { CHECK_TITLE } from '../../decks/check.ts';
 import { caseOf } from '../../decks/schema.ts';
 import { slideFps, type Fp } from '../talk/slide-states.ts';
@@ -1056,7 +1057,10 @@ const outlineItem = (name: string, i: number, at: number | null): string => `<li
 /** The notes for a deck as one standalone HTML page: the full notes (the run sheet is gone; Print prints the page);
  *  fps: the numbers at each slide (what the model reads there); app: the app's own address, for its fonts (none without it); charts: each slide's own chart pictures, by slide id
  *  (notes-charts.ts deckCharts); figures: each figure block's picture as SVG, by its first slide id (deck/figures, drawn on this device when Print notes was pressed). */
-export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>, lines?: ReadonlyMap<string, string>): string {
+export function handoutHTML(talk: Deck, fpsIn: Fp[] = [], app = '',
+  drawn?: ReadonlyMap<string, readonly string[]>, figures?: ReadonlyMap<string, string>, lines?: ReadonlyMap<string, string>): string {
+  // (a remainder after a stated draw-off is the printed start less the printed amount: notes-remainder.ts)
+  const fps = paperRemainders(talk, fpsIn);
   // (a figure that says nothing to its text stays off the paper: figures/fit.ts)
   figures = withoutFlatReadings(withoutBlankFigures(talk, figures));
   // (the notes read as a textbook: the talk's words that point at the app print in their textbook form, decks/say/textbook.ts; the slides and the Presenter view keep their own)

@@ -33,6 +33,20 @@ export const paperWholeKey = (key: string): boolean => TILE[key]?.u === 'mmHg';
  *  pressure is the MAP minus the IAP (its tile's own definition): Kidney 5 printed "118/68 (85) mmHg and an IAP of 7 mmHg ... the APP is 77 mmHg", the model's 84.45 − 7.40 (design lead,
  *  15 Dec, NUMBERS: "MAP 85 minus IAP 7 printed as APP 77"). The MAP in it is the one the blood pressure prints in its brackets (charts/mean.ts meanOf). */
 export const PAPER_DIFFERENCE: Readonly<Record<string, readonly [string, string]>> = { rpp: ['map', 'iap'] };
+/** A volume left after an amount taken off, as paper works it: the printed start less the printed amount, each as its tile prints it, so a reader's subtraction on the page gives it. The albumin
+ *  talk's tap printed "6.4 L ... drains 6 L, leaving 0.5 L" (the model's 6.449 less its 5.998 left 0.451, each rounded alone); it prints 0.4 (owner, 15 Dec: "print the remainder as the printed
+ *  start minus the printed drain"). Returns the remainder in the reading's own unit (mL for the ascites), or null where the rule does not apply: an unknown start, a drain that is not smaller
+ *  than the start, or a remainder that is more than the last digit's rounding from the model's own (a different thing, left alone). */
+export function paperLeft(key: string, start: unknown, taken: number, own: unknown): number | null {
+  const T = TILE[key], num = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
+  if (!T || !num(start) || !num(own) || !(taken > 0)) return null;
+  const x = T.x ?? 1, d = T.d ?? 1, step = 10 ** -d;
+  // (a reading as its tile prints it, in the tile's own unit, to the tile's decimals)
+  const shown = (v: number) => Number(fmt(v * x, d).replace('−', '-'));
+  const left = Number((shown(start) - shown(taken)).toFixed(d));
+  // (only ever the last digit's rounding: a remainder further from the model's own is a different thing, left alone)
+  return left >= step && Math.abs(left - shown(own)) <= step * 1.001 ? Math.round(left / x) : null;
+}
 /** A reading's number as paper prints it, rounded once from the model's own value; a difference from its printed parts (PAPER_DIFFERENCE); the MAP as its brackets print it. Null where
  *  the reading is not a whole number on paper or is not known. */
 export function paperNumber(key: string, fp: Readonly<Record<string, unknown>> | null | undefined): number | null {

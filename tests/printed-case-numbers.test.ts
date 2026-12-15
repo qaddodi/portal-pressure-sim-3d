@@ -5,6 +5,7 @@
 //   1. a number the words give for the slide's patient is the model's token, never typed: tests/words-read-model.test.ts (now with the talk's closing questions, its summary and aims, and the
 //      names it missed: "portosystemic gradient", heart rate, APP, IAP); a token prints the model's reading at its slide by construction;
 //   2. a title's number and a case's number from before its time-lapse (listed 'title' and 'start') are this patient's: each is the model's own reading, as paper prints it;
+//   4. a remainder after a stated draw-off is the printed start less the printed draw-off (notes-remainder.ts, tokens.ts paperLeft), in every talk;
 //   3. the readouts print each reading as the words print it (one rule: ui/text/tokens.ts paperNumber), and a difference the page prints beside its parts is their difference as printed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -125,6 +126,36 @@ test('a chart rounds a pressure once on paper, from the model\'s number: 9.46 is
   const out: number[] = [];
   assert.equal(printedParts([1.6, 1.6, 1.6, 0.2], out, 1), 5);
   assert.deepEqual(out, [2, 2, 1, 0], 'whole parts that add up to the whole total (the largest remainder takes the leftover)');
+});
+
+test('a remainder prints as the printed start less the printed amount taken off, in every talk (owner, 15 Dec: albumin "6.4 L, drains 6 L, leaving 0.5 L" is 0.4)', async () => {
+  const { paperLeft } = await import('../src/ui/text/tokens.ts');
+  const { paperRemainders, actionsOf } = await import('../src/ui/deck/notes-remainder.ts');
+  // (the rule on the albumin tap: the model's 6449 mL less its own 5998 left 451, each printed alone 6.4, 6.0, 0.5)
+  assert.equal(paperLeft('asc', 6449.254, 6000, 451.26), 400);
+  assert.equal(paperLeft('asc', 6212.5, 5100, 1112.4), 1100, 'a remainder that already adds up is the same number');
+  assert.equal(paperLeft('asc', 6449.254, 6000, 3000), null, 'a remainder far from the model\'s own is a different thing, left alone');
+  assert.equal(paperLeft('asc', 5000, 6000, 0), null, 'a draw-off that is not smaller than the start');
+  assert.equal(paperLeft('asc', null, 6000, 451), null);
+  const bad: string[] = [];
+  let n = 0;
+  for (const { d, fps } of talks) {
+    const copied = copiedOf(d.id), paper = paperRemainders(d, fps);
+    if (!copied) continue;
+    copied.slides.forEach((cs, k) => {
+      const tap = actionsOf(cs).find((a) => a?.kind === 'paracentesis' && typeof a.mL === 'number');
+      const at = d.slides.findIndex((s) => s.id === cs.id), before = d.slides.findIndex((s) => s.id === copied.slides[k - 1]?.id);
+      if (!tap || at < 0 || before < 0) return;
+      n++;
+      const start = numberOf(valueText('asc', paper[before]!, false, 'paper')), left = numberOf(valueText('asc', paper[at]!, false, 'paper'));
+      const gone = numberOf(valueText('asc', { asc: (tap.mL as number) }, false, 'paper'));
+      // (a slide that opens its own patient, a belly that filled again after the tap: no remainder of this tap)
+      if (start == null || left == null || gone == null || gone >= start) return;
+      if (Math.abs(start - gone - left) > 1e-9) bad.push(`${d.id}/${cs.id}: starts at ${start} L, takes off ${gone} L, prints ${left} L left`);
+    });
+  }
+  assert.ok(n >= 4, `${n} taps judged`);
+  assert.deepEqual(bad, []);
 });
 
 test('the albumin talk prints the case\'s own serum albumin on its tap slide too (2.2 g/dL, never a typed 2.7)', () => {
