@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
-import { readoutsOf, readoutsHTML, chartText, labelsOf, LAB_READINGS, type Readout } from '../src/ui/deck/notes-readouts.ts';
+import { READOUT_CSS, readoutsOf, readoutsHTML, chartText, labelsOf, LAB_READINGS, type Readout } from '../src/ui/deck/notes-readouts.ts';
 import { fpsOf } from './notes-repeats.ts';
 import type { Slide } from '../src/decks/schema.ts';
 import type { Fp } from '../src/ui/talk/slide-states.ts';
@@ -101,4 +101,8 @@ test('a block that opens a new case prints no "from": a readout counts from this
     for (const s of d.slides) if (s.vignette && s.tiles) for (const n of changes(readoutsOf(s, now, was, () => was))) bad.push(`${id}/${s.id}: ${n}`);
   }
   assert.deepEqual(bad, []);
+});
+
+test('a readout grid beside a plate\'s floats is as wide as its columns need (min-content), so it never takes the 0 mm left beside a full-width figure and prints its words past the sheet\'s edge', async () => {
+  assert.match(READOUT_CSS, /\.full\.paged \.screen \.rd \{ min-width: min-content; display: grid;/);
 });

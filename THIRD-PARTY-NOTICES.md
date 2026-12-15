@@ -13,6 +13,7 @@ The Work (see `LICENSE`) is proprietary. These third-party components are not pa
 | Inter (fonts) | SIL Open Font License 1.1 | The Inter Project Authors |
 | JetBrains Mono (fonts) | SIL Open Font License 1.1 | The JetBrains Mono Project Authors |
 | Fraunces (fonts) | SIL Open Font License 1.1 | The Fraunces Project Authors (Undercase Type) |
+| STIX Two Math (font) | SIL Open Font License 1.1 | The STIX Fonts Project Authors (2001-2021) |
 
 The MIT licence requires its notice to stay with the software; the OFL permits redistribution of the fonts unchanged and without selling them alone. SIL OFL 1.1: https://openfontlicense.org
 

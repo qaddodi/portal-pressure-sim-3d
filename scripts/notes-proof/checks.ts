@@ -196,3 +196,42 @@ export function initialFaults(letter: Rect, lines: readonly Rect[], depth = DC_D
   });
   return out;
 }
+
+/** Rule 6: the least a text may stand inside the sheet's safe margin, mm of tolerance (a display title hangs its first letter a hair, optically). */
+export const MARGIN_TOL_MM = 0.6;
+/** A piece of text on a sheet: a word (or the text of a figure's label), its box in mm from the sheet's top left, and whether it is the running head or foot or part of a figure. */
+export interface TextBox { t: string; r: Rect; foot: boolean; fig: boolean; in?: string }
+/**
+ * Rule 6 (owner, 15 Dec 2026: "the page has no safe margins anymore, for text I mean"): every text box lies inside the sheet's padding box (`safe`: the type area's left and right, the page's
+ * top and foot). A figure may bleed past the margin, even off the paper, where what bleeds is its minor, unlabelled part; its labels never do, so a figure's own text is judged like the words.
+ * The running head and foot are held to the sides only (they stand in the top and foot margins by design). One fault a box; none for a sheet inside its margins.
+ */
+export function marginFaults(words: readonly TextBox[], safe: Rect, tol = MARGIN_TOL_MM): { t: string; fig: boolean; at: Rect; out: string; in: string }[] {
+  const res: { t: string; fig: boolean; at: Rect; out: string; in: string }[] = [];
+  for (const w of words) {
+    const out: string[] = [];
+    if (w.r.x0 < safe.x0 - tol) out.push(`${(safe.x0 - w.r.x0).toFixed(1)} mm into the left margin`);
+    if (w.r.x1 > safe.x1 + tol) out.push(`${(w.r.x1 - safe.x1).toFixed(1)} mm into the right margin`);
+    if (!w.foot && w.r.y0 < safe.y0 - tol) out.push(`${(safe.y0 - w.r.y0).toFixed(1)} mm into the top margin`);
+    if (!w.foot && w.r.y1 > safe.y1 + tol) out.push(`${(w.r.y1 - safe.y1).toFixed(1)} mm into the foot margin`);
+    if (out.length) res.push({ t: w.t, fig: w.fig, at: w.r, out: out.join(', '), in: w.in ?? '' });
+  }
+  return res;
+}
+
+/**
+ * Rule 7: the face a text is set in is one the notes carry. A text's computed `font-family` list names, first, the face the page asked for; where that face is not among the notes' own
+ * @font-face families (`carried`) and is not a generic or the system's own, the browser drew it in whatever it fell back to ("wrong fonts" on a printed sheet). One fault a face and sheet, with how many boxes and the first words.
+ */
+export function fontFaults(texts: readonly { t: string; family: string }[], carried: ReadonlySet<string>): { family: string; n: number; first: string }[] {
+  const generic = new Set(['serif', 'sans-serif', 'monospace', 'system-ui', 'ui-sans-serif', 'ui-serif', 'ui-monospace', 'cursive', 'fantasy']);
+  const by = new Map<string, { family: string; n: number; first: string }>();
+  for (const x of texts) {
+    const first = (x.family.split(',')[0] ?? '').trim().replace(/^['"]|['"]$/g, '');
+    if (!first || carried.has(first.toLowerCase()) || generic.has(first.toLowerCase())) continue;
+    const e = by.get(first) ?? { family: first, n: 0, first: x.t };
+    e.n++;
+    by.set(first, e);
+  }
+  return [...by.values()];
+}

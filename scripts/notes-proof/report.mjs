@@ -10,15 +10,17 @@ const RULES = {
   ink: 'Rule 4: a name on a vessel stroke (3 or more strong-ink cells under its letters)',
   clash: 'Rule 4: two names of one figure whose letters run into each other',
   initials: 'Rule 5: an initial beside empty space (or touching its words)',
+  fonts: 'Rule 7: text set in a face the notes do not carry (the browser drew a fallback)',
+  margin: 'Rule 6: text (a word, or a figure\'s own label) outside the sheet\'s safe margin',
   pending: 'A chart that printed its waiting words in place of its picture',
 };
 const at = (r) => (r ? `(${r.x0}, ${r.y0})` : '');
 
 /** The counts of one device's sheets. */
 export function counts(sheets) {
-  const c = { sheets: sheets.length, near: 0, holes: 0, balance: 0, cover: 0, figs: 0, ink: 0, clash: 0, initials: 0, pending: 0, plateNames: 0 };
+  const c = { sheets: sheets.length, near: 0, holes: 0, balance: 0, cover: 0, figs: 0, margin: 0, ink: 0, clash: 0, initials: 0, pending: 0, plateNames: 0 };
   for (const s of sheets) {
-    c.near += s.wordsNear.length; c.ink += s.onInk.filter((x) => !x.error).length; c.figs += s.figFaults.length; c.pending += s.pending.length;
+    c.near += s.wordsNear.length; c.ink += s.onInk.filter((x) => !x.error).length; c.figs += s.figFaults.length; c.pending += s.pending.length; c.margin += s.margin?.length ?? 0;
     c.initials += s.initials.filter((x) => x.faults.length).length; c.plateNames += s.onPlate.length; c.clash += s.clash?.length ?? 0;
     for (const h of s.holes ?? []) { if (h.balance) c.balance++; else if (h.cover) c.cover++; else c.holes++; }
   }
@@ -83,6 +85,8 @@ export function writeReport(run, out) {
             : `- name on a stroke: "${f.name}" on ${f.figNo} ${f.figure} at ${at(f.at)}: ${f.cells} of ${f.of} cells (${f.share}%)`);
         }
         for (const x of s.initials) for (const f of x.faults) rows.push(`- initial "${x.letter}" (${x.kind}, ${x.title}) at ${at(x.at)}: ${f}`);
+        for (const f of s.margin ?? []) rows.push(`- margin: "${f.t}"${f.fig ? ' (a figure label)' : ''} at ${at(f.at)} is ${f.out}${f.in ? ` (in ${f.in})` : ''}`);
+        for (const f of s.fonts ?? []) rows.push(`- font: ${f.n} text(s) set in "${f.family}", a face the notes do not carry (first: "${f.first}")`);
         for (const f of s.pending) rows.push(`- chart waiting: "${f.words}" in ${f.title} at ${at(f.at)}`);
         if (s.noInk?.length) rows.push(`- (no ink grid on: ${s.noInk.join('; ')})`);
         if (s.onPlate?.length) rows.push(`- (names on a plate, not counted: ${s.onPlate.map((f) => `"${f.name}"`).join(', ')})`);

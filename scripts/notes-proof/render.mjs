@@ -53,7 +53,7 @@ async function probeSheets([cpm, inkSeen]) {
       for (const m of n.data.matchAll(/\S+/g)) {
         const rg = document.createRange();
         rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
-        for (const q of rg.getClientRects()) if (q.width > 0.5) words.push({ t: m[0], r: mm(q), own, foot: !!n.parentElement.closest('.sheet-head, .sheet-foot') });
+        for (const q of rg.getClientRects()) if (q.width > 0.5) words.push({ t: m[0], r: mm(q), own, el: n.parentElement, foot: !!n.parentElement.closest('.sheet-head, .sheet-foot') });
       }
     }
     // (the plates' initials, drawn by the plate's ::before: a letter printed beside the figure)
@@ -175,12 +175,25 @@ async function probeSheets([cpm, inkSeen]) {
     // (for the holes, judged on the painted render in node's next step: the type area, the columns and what is drawn, mm)
     const gap = 6, cw = (area.x1 - area.x0 - gap) / 2;
     const cols = [{ x0: area.x0, x1: area.x0 + cw }, { x0: area.x1 - cw, x1: area.x1 }];
+    // rule 6: every text box inside the sheet's padding box (the words, and the letters a figure's own labels print)
+    const safe = { x0: px(cs.paddingLeft), x1: wMm - px(cs.paddingRight), y0: px(cs.paddingTop), y1: hMm - px(cs.paddingBottom) };
+    // (`in`: the element's place, six ancestors up, each with its x extent in mm, so a fault says which box carried the text out)
+    const where = (e) => { const p = []; for (let x = e; x && x !== sh && p.length < 6; x = x.parentElement) p.push(`${(() => { const q = mm(x.getBoundingClientRect()); return `[${Math.round(q.x0)}-${Math.round(q.x1)}]`; })()}${x.tagName.toLowerCase()}${x.className && typeof x.className === 'string' ? `.${x.className.trim().split(/\s+/).slice(0, 2).join('.')}` : ''}`); return p.join(' < '); };
+    const texts = [...words.filter((w) => !String(w.t).startsWith('initial ')).map((w) => ({ t: w.t, r: w.r, foot: w.foot, fig: false, in: w.el ? where(w.el) : '' })),
+      ...[...sh.querySelectorAll('svg text, svg tspan')].filter((e) => !e.closest('defs') && (e.textContent ?? '').trim() && !(e.tagName === 'tspan' && e.parentElement?.tagName === 'text'))
+        .map((e) => ({ t: (e.textContent ?? '').trim().slice(0, 40), r: mm(e.getBoundingClientRect()), foot: false, fig: true, in: where(e) })).filter((x) => x.r.x1 > x.r.x0)];
+    const margin = C.marginFaults(texts, safe).map((f) => ({ ...f, at: box(f.at) }));
+    // rule 7: a text set in a face the notes do not carry (the faces the page's own @font-face names are `carried`)
+    const carried = new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/^['"]|['"]$/g, '').toLowerCase()));
+    const fam = (e) => getComputedStyle(e).fontFamily;
+    const fonts = C.fontFaults([...words.filter((w) => w.el).map((w) => ({ t: w.t, family: fam(w.el) })),
+      ...[...sh.querySelectorAll('svg text')].map((e) => ({ t: (e.textContent ?? '').trim().slice(0, 30), family: fam(e) }))], carried);
     const content = [...words.filter((w) => !w.foot).map((w) => w.r), ...figs.map((f) => f.r),
       ...[...sh.querySelectorAll('svg, hr')].filter((e) => !e.parentElement.closest('svg') && !e.closest('.sheet-head, .sheet-foot')).map((e) => mm(e.getBoundingClientRect()))];
     const held = si === sheets.length - 1 ? C.afterLast(cols, content, area.y1) : [];
     out.push({ sheet: si + 1, wMm: r1(wMm), hMm: r1(hMm), area: box(area), held: held.map((h) => ({ ...h, y0: Number.isFinite(h.y0) ? h.y0 : area.y0 })),
       figures: figs.map((f) => ({ title: f.title, no: f.no, at: box(f.r), inkShare: f.inkShare ?? null, inkFailed: !!f.inkFailed })),
-      wordsNear, onInk, onPlate, clash, pending, figFaults, noInk, cover: band ? box(mm(band.getBoundingClientRect())) : null,
+      wordsNear, onInk, onPlate, clash, pending, figFaults, noInk, margin, fonts, cover: band ? box(mm(band.getBoundingClientRect())) : null,
       initials: initials.map((x) => ({ kind: x.kind, letter: x.letter, title: x.title, at: box(x.r), faults: x.faults })) });
   }
   return out;
@@ -297,7 +310,7 @@ export async function renderTalk({ base, id, figs, out, mine = [], say = console
             ...s.wordsNear.map((f) => ({ ...f.word_at, c: '#e00000' })), ...s.onInk.filter((f) => f.at).map((f) => ({ ...f.at, c: '#ff8c00' })), ...s.clash.map((f) => ({ ...f.at, c: '#ff8c00' })),
             ...s.holes.map((h) => ({ x0: h.x0, y0: h.y0, x1: h.x0 + h.w, y1: h.y0 + h.h, c: '#0060ff' })),
             ...s.figFaults.map((f) => ({ ...f.at, c: '#9b00d0' })), ...s.pending.map((f) => ({ ...f.at, c: '#9b00d0' })),
-            ...s.initials.filter((x) => x.faults.length).map((x) => ({ ...x.at, c: '#9b00d0' }))];
+            ...s.margin.map((f) => ({ ...f.at, c: '#e00000' })), ...s.initials.filter((x) => x.faults.length).map((x) => ({ ...x.at, c: '#9b00d0' }))];
           if (!boxes.length) continue;
           await page.evaluate(mark, [i, boxes]);
           await els[i].screenshot({ path: `${out}pages/${id}-${dev}-${String(i + 1).padStart(2, '0')}-marked.jpg`, type: 'jpeg', quality: 82 });
