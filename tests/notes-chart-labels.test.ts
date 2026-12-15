@@ -77,7 +77,7 @@ export function decimalPressures(svg: string): string[] {
 
 /** Pictures known to have a reading on a rule, to be fixed (each is one reading in one chart; a new fault anywhere else fails the test). */
 const OPEN = [
-  'tipping/antibiotic',      // "0.0 L" first value on the ascites line's flat stretch drawn as a straight line
+  'tipping/antibiotic',      // the HVPG's first value "9 mmHg" has a leader to its ring that runs through the ascites' "0.0 L" (two first values on one row, no clear row)
 ];
 
 test('no printed chart of any talk has two words on each other, or a rule through a word', { timeout: 600_000 }, async () => {
