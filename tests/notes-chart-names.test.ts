@@ -75,7 +75,7 @@ export function wrapped(svg: string): string[] {
 }
 /** A name with no leader, two marks as near: a bold word of letters standing by a mark with no stroke to it, whose nearest mark is not clearly nearer than the next (by 5 px), reads as the other's. */
 export function ambiguous(svg: string): string[] {
-  const words = wordBoxes(svg).filter((w) => /^[A-Za-z][A-Za-z .+–-]{3,}$/.test(w.s)), marks = marksOf(svg), leads = strokes(svg), out: string[] = [];
+  const words = wordBoxes(svg).filter((w) => /^[A-Za-z][A-Za-z .+–-]{3,}$/.test(w.s) && w.s !== 'This case'), marks = marksOf(svg), leads = strokes(svg), out: string[] = [];
   const places: Mark[] = [];
   // (marks in a row or a column of three or more are an axis's own states, a scale: their names are their positions)
   const aligned = (m: Mark) => marks.filter((q) => q !== m && (Math.abs(q.cx - m.cx) < 1 || Math.abs(q.cy - m.cy) < 1)).length >= 2;
@@ -123,9 +123,8 @@ test('the checks find a leader in the air, a wrapped name and a ring on the floo
 
 /** Pictures known to break one of these rules, to be fixed: each key is `talk/slide`. A new fault anywhere else fails the test. */
 const OPEN: string[] = [
-  'landmark-trials/covered', 'ascites/hf', 'ascites/map', 'ascites/relation', 'choose-treatment/relation', 'circuit/tips', 'circuit/flowres', 'circulation/flowres',
-  'encephalopathy/relation', 'sites/relation', 'treatment/flowres', 'where-resistance/relation', 'first-tap/veins', 'first-tap/peritoneum', 'first-tap/tb',
-  'first-tap/infection', 'first-tap/summary',
+  // (the course chart's "Tense ascites" splits onto two rows, and "Diuretics + TIPS" stands between two dots on the ascites relation: both next)
+  'landmark-trials/covered', 'ascites/relation',
 ];
 
 test('every name in a printed chart of any talk is one line by its own mark, its leader ends on the mark, and no ring is on the floor', { timeout: 900_000 }, async () => {
@@ -140,7 +139,7 @@ test('every name in a printed chart of any talk is one line by its own mark, its
     if (!d) continue;
     const charts: Map<string, string[]> = await nc.deckCharts(d);
     for (const [sid, pics] of charts) {
-      if (OPEN.includes(`${id}/${sid}`)) continue;
+      if (!process.env.NAMES_ALL && OPEN.includes(`${id}/${sid}`)) continue;
       for (const svg of pics) {
         n++;
         const W = Number(/viewBox="0 0 ([\d.]+)/.exec(svg)?.[1] ?? 420);

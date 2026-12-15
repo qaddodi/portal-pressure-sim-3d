@@ -11,6 +11,7 @@ import {
 import { tileShown } from './shim.ts';
 import { fullIsoNames } from './iso-names.ts';
 import { leadTogether } from './close-leads.ts';
+import { oneLineNames } from './one-line.ts';
 import { TILE } from '../tiles.generated.ts';
 import { fmt, unitAfter } from '../fmt.ts';
 import { ctxLine, ctxOfFp, ctxShort } from '../stiff/context.ts';
@@ -157,6 +158,8 @@ export interface LayoutIn {
   ringWas?: Fp | null;
   /** the card's trail: the stops before this slide, in order */
   stops?: readonly Stop[];
+  /** the printed page: every point's name is one line, never wrapped (one-line.ts) */
+  oneLine?: boolean;
 }
 export interface PlaneLayout {
   pl: PlaneDef; fr: Fr; axed: boolean; guide: boolean; W: number; H: number; fs: number;
@@ -207,7 +210,13 @@ function layoutOnce(inp: LayoutIn): PlaneLayout {
     : layoutPlane0(pl, fr, X, Y, fs, at, card, extra, pr, axed ? 3 : pl.nameGap || 0);
   const { words, lines } = lay;
   // (A point with company has a leader to its name: close-leads.ts.)
-  const names = card ? lay.names : leadTogether(at, lay.names, pr, fr, [...words.map((w: ZoneWords) => w.box), ...lines.map((l: { box: Box }) => l.box)]);
+  const together = card ? lay.names : leadTogether(at, lay.names, pr, fr, [...words.map((w: ZoneWords) => w.box), ...lines.map((l: { box: Box }) => l.box)]);
+  // (on paper a name is never wrapped: the name that the layout broke is set on one line at the nearest clear place, with a leader when it stands off its point)
+  // (the cut-off lines are walls: a one-line name never stands across one)
+  const wall = (c: Seg): Box => [Math.min(c.x1, c.x2) - 1, Math.min(c.y1, c.y2) - 1, Math.max(c.x1, c.x2) + 1, Math.max(c.y1, c.y2) + 1];
+  const walls: Box[] = guide || axed ? [] : (cutSegs0(pl, X, Y, fr, true) as Seg[]).map(wall);
+  const keepClear: Box[] = [...words.map((w: ZoneWords) => w.box), ...lines.map((l: { box: Box }) => l.box), ...axisNames.map((n) => n.box), ...extra];
+  const names = card || !inp.oneLine ? together : oneLineNames(at, together, pr, fr, fs, keepClear, walls);
   const nums: Word[] = card ? cardNums : axed ? [...ax!.nums, ...ax!.names] : [...axisNames, ...plotNumbers0(pl, fr, X, Y, fs, [...pointBoxes, ...axisNames.map((n) => n.box), ...names.filter(Boolean).map((n) => n!.box), ...words.map((w: ZoneWords) => w.box), ...lines.map((l: { box: Box }) => l.box)], 'ticks')];
   const boxes = (pl.boxes || []).map((b) => { const [x0, x1, y0, y1] = zoneRect0(pl, b); return { x: X(x0), y: Y(y1), w: X(x1) - X(x0), h: Y(y0) - Y(y1) }; });
   // The cut-off lines, broken 4 px clear of a name that sits across one, and of a number a line runs to.
