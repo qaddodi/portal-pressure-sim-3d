@@ -174,3 +174,11 @@ time) and draws it as a page through `pdf-draw.ts`, and the tab goes to the file
   so the words inside a figure's own picture are not selectable (the names laid over a figure are text).
 - Any failure (a sheet fails its check, a letter has no glyph, a font cannot be read, 150 s passed) shows the notes page with its Print button instead, as before; so does a notes page opened in the app's own tab (no pop-up).
 Tests: `tests/notes-pdf.test.ts` (the file, read back the way a PDF reader reads it) and `tests/pdf-fonts.test.ts`.
+- **A lasting address (15 Dec 2026, his words: "when I try to download it or print it it doesn't really work", on more than one browser).** The tab used to go to a `blob:` address of its own making, and a blob
+  address dies with the page that made it, which is the moment the tab leaves it for the PDF: the viewer drew what it had read, but Download, Save As, Share, some Prints and a reload read the address
+  again and found nothing (WebKit bug 226509), and a saved file got a random name. Now the notes tab keeps the PDF in this copy's own cache (`pps3d-notes@<scope>`, the newest 4 kept) and the service worker
+  answers `<scope>notes-pdf/<talk>/<title>-lecture-notes.pdf` from it with the PDF's type and file name (`src/ui/deck/pdf-keep.ts`, `scripts/pwa.mjs`). The address is read back through the worker before
+  the tab goes there; with no worker in charge (a local run, a first visit before it took over, an older worker) the tab takes the blob as before. Tests: `tests/pdf-keep.test.ts`, `tests/pwa.test.ts`.
+- **Letters are placed before they are drawn (15 Dec 2026).** From 14 Dec 8:30 PM Eastern (ce4985740) a soft hyphen the line did not break at made its drawing step read a place it did not have and throw;
+  every sheet carries such hyphens, every sheet was refused, and Print notes made no PDF at all, only the notes page with its Print button. `notes-paint.ts letterAt` settles each letter's place
+  (or that it prints nothing) when the drawing is planned, so a drawing step never meets a letter without one (`tests/notes-paint-order.test.ts`).

@@ -15,6 +15,7 @@ import { paintSheetPdf } from './notes-paint.ts';
 import { PdfFile } from './pdf-file.ts';
 import { PdfFonts, type FontData, type FontFiles } from './pdf-fonts.ts';
 import { addPage, closePdf } from './pdf-page.ts';
+import { keepEnvOf, keepPdf, type KeepEnv } from './pdf-keep.ts';
 
 /** The words said while the PDF is made (the notes page's own line, under "Laying out the notes"). */
 export const PDF_WORDS = { page: (n: number, of: number) => `Drawing page ${n} of ${of}`, fonts: 'Getting the fonts ready' } as const;
@@ -115,7 +116,18 @@ export async function openNotesPdf(
     });
     bytes = await Promise.race([made, late]);
   } catch (e) { console.warn('Print notes: no PDF made, the notes page is shown instead:', e); return false; } finally { if (timer) clock.cancel(timer); }
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
-  win.location.replace(url);
+  await showPdf(win, bytes, d?.id ?? 'notes', title);
   return true;
+}
+
+/** Takes `win`'s tab to the PDF: at an address that lasts while the PDF is shown, so the viewer's Download, Share, Print and reload can read it again (pdf-keep.ts); at a blob: address, which
+ *  dies with this page, only where this page has no worker to keep it. Returns where the tab went. `env` and `blob` are the page's own (stand-ins in the tests). */
+export async function showPdf(
+  win: Pick<Window, 'location'>, bytes: Uint8Array, talk: string, title: string,
+  env: KeepEnv = keepEnvOf(win as Window), blob: (b: Blob) => string = (b) => URL.createObjectURL(b),
+): Promise<string> {
+  const kept = await keepPdf(env, new URL('./', win.location.href).href, talk, title, bytes);
+  const to = kept ?? blob(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
+  win.location.replace(to);
+  return to;
 }
