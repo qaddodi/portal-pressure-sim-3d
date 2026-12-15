@@ -32,7 +32,8 @@ import { leaveRest, reachRest } from './lapse-rest.ts';
 import { walkOrder } from './timeline.ts';
 import { chartsAscites, foldAlike, keepsFor } from './pair-alike.ts';
 import { figureSvg, figureWords } from './svg.ts';
-import { GRID_W, INK_W, ISLAND_W, ROWS, bakedAlpha, edged, figureAlpha, groundFaults, inkAttr, inkGrid, inkWithBody, isPlate, islandSoft, nameRects, stainCut, parseColour, whitenGround, wrapRows,
+import { GRID_W, INK_W, ISLAND_W, ROWS, WHOLE_FEATHER, bakedAlpha, edged, figureAlpha, groundFaults, inkAttr, inkBox, inkCrop,
+  inkGrid, inkWithBody, isPlate, islandSoft, nameRects, stainCut, parseColour, whitenGround, wrapRows,
   wrapRowsLeft, type Rect } from './wrap.ts';
 import type { WalkHooks } from './run.ts';
 
@@ -90,13 +91,17 @@ function alphaPng(alpha: Float32Array, w: number, h: number): string {
   } finally { free(c); }
 }
 /** `island`: the outline the words are laid against; `soft`: the island's own shape on the coarse copy it was found on, which the picture is cut with at full size (wrap.ts bakedAlpha). */
-type Wrap = { id: string; mask: string; rows: number[]; left: number[]; plate?: boolean; field?: boolean; island?: Float32Array; soft?: { data: Float32Array; w: number; h: number } };
+type Wrap = {
+  id: string; mask: string; rows: number[]; left: number[]; plate?: boolean; field?: boolean; island?: Float32Array; soft?: { data: Float32Array; w: number; h: number };
+  /** the fade at the picture's frame where it is not wrap.ts FEATHER (a figure cropped to its subject: WHOLE_FEATHER) */
+  feather?: number;
+};
 
 /** An island's ink grid with its whole body set (wrap.ts inkWithBody); any other figure's grid as it is. */
 function bodied(grid: Uint8Array, px: { w: number; h: number }, wrap: Wrap | null | undefined): Uint8Array {
   return wrap?.soft ? inkWithBody(grid, px.w, px.h, wrap.soft.data, wrap.soft.w, wrap.soft.h) : grid;
 }
-function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], id: string): Wrap | null {
+function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], id: string, feather?: number): Wrap | null {
   const w = GRID_W, h = Math.max(8, Math.round((out.height * w) / out.width));
   const small = Object.assign(document.createElement('canvas'), { width: w, height: h });
   try {
@@ -115,13 +120,15 @@ function wrapOf(out: HTMLCanvasElement, ground: string, names: readonly Rect[], 
     // (a drawing standing as one island on the ground is cut to its own shape, at ISLAND_W cells: no wash, glow or streak of the stage's ground round it; its outline is that shape)
     const soft = stain ? stain.soft : big ? islandSoft(big, rgb) : null;
     if (big && soft) {
-      const cut = edged(soft, big.w, big.h), rows = wrapRows(cut, big.w, big.h, names), left = wrapRowsLeft(cut, big.w, big.h, names);
-      if (rows.some((v) => v > 0)) return { id, mask: '', rows, left, island: cut, soft: { data: soft, w: big.w, h: big.h }, ...(stain ? { field: true } : {}) };
+      const cut = edged(soft, big.w, big.h, feather), rows = wrapRows(cut, big.w, big.h, names), left = wrapRowsLeft(cut, big.w, big.h, names);
+      if (rows.some((v) => v > 0)) {
+        return { id, mask: '', rows, left, island: cut, soft: { data: soft, w: big.w, h: big.h }, ...(stain ? { field: true } : {}), ...(feather != null ? { feather } : {}) };
+      }
     }
-    const alpha = figureAlpha({ data: px.data, w, h }, rgb), rows = wrapRows(alpha, w, h, names), left = wrapRowsLeft(alpha, w, h, names);
+    const alpha = figureAlpha({ data: px.data, w, h }, rgb, feather), rows = wrapRows(alpha, w, h, names), left = wrapRowsLeft(alpha, w, h, names);
     if (!rows.some((v) => v > 0)) return null;
     // (the outline is read from the wash round what is drawn; the picture itself wears only the fade at its own edge, baked into its pixels: wrap.ts bakedAlpha)
-    return { id, mask: '', rows, left };
+    return { id, mask: '', rows, left, ...(feather != null ? { feather } : {}) };
   } finally { free(small); }
 }
 
@@ -134,7 +141,7 @@ function paperPicture(out: HTMLCanvasElement, ground: string, wrap: Wrap): void 
     const px = g.getImageData(0, 0, out.width, out.height), d = px.data;
     // (a drawing on its own field is cut by its shape alone: whitening the field's colour would hollow the drawing's own pink)
     if (!wrap.field) whitenGround(d, rgb);
-    const alpha = bakedAlpha(wrap.soft ?? null, out.width, out.height);
+    const alpha = bakedAlpha(wrap.soft ?? null, out.width, out.height, wrap.feather);
     for (let i = 0, n = out.width * out.height; i < n; i++) {
       const a = alpha[i]!;
       if (a >= 1) continue;
@@ -148,7 +155,27 @@ function paperPicture(out: HTMLCanvasElement, ground: string, wrap: Wrap): void 
 function printFaults(out: HTMLCanvasElement, wrap: Wrap): string[] {
   const px = readCopy(out, ISLAND_W);
   if (!px) return [];
-  return groundFaults({ data: px.data, w: px.w, h: px.h }, { island: !!wrap.soft, plate: !!wrap.plate });
+  return groundFaults({ data: px.data, w: px.w, h: px.h }, { island: !!wrap.soft, plate: !!wrap.plate, ...(wrap.feather != null ? { feather: wrap.feather } : {}) });
+}
+
+/** The figure's picture cut down to its subject (wrap.ts inkCrop): the drawn box, the names and 3% of it, found on a GRID_W copy of `out`; the new canvas and room, or null where the
+ *  drawing touches the frame (the room cuts it, tissue to the frame), the crop would not be worth it, or the picture cannot be read.
+ *  `from` is the canvas the picture was cut from, at `k` canvas px per page px. */
+type Box = { x: number; y: number; w: number; h: number };
+function cropTo(out: HTMLCanvasElement, ground: string, names: readonly Rect[], room: Box, from: { canvas: HTMLCanvasElement; css: { x: number; y: number } }, k: number,
+  g: CanvasRenderingContext2D): { out: HTMLCanvasElement; room: { x: number; y: number; w: number; h: number } } | null {
+  const px = readCopy(out, GRID_W), rgb = parseColour(ground);
+  if (!px || !rgb) return null;
+  const c = inkCrop(inkBox({ data: px.data, w: px.w, h: px.h }, rgb), names, px.w, px.h);
+  if (!c) return null;
+  const next = { x: room.x + c[0] * room.w, y: room.y + c[1] * room.h, w: (c[2] - c[0]) * room.w, h: (c[3] - c[1]) * room.h };
+  const made = Object.assign(document.createElement('canvas'), { width: Math.round(next.w * k), height: Math.round(next.h * k) });
+  const h = made.getContext('2d');
+  if (!h || made.width < 8 || made.height < 8) { free(made); return null; }
+  h.fillStyle = g.fillStyle;
+  h.fillRect(0, 0, made.width, made.height);
+  h.drawImage(from.canvas, (next.x - from.css.x) * k, (next.y - from.css.y) * k, next.w * k, next.h * k, 0, 0, made.width, made.height);
+  return { out: made, room: next };
 }
 
 /** The figure in its room now, with its names: one SVG, or the reason it could not be made. `id` names the figure on the notes page (its mask is found by it). */
@@ -157,10 +184,11 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
   // walkInApp puts the resting ratio back once, when it ends; the sheet covers the page, so its picture is never seen at the other size)
   const shot = figureShot.take(ratio, { keepSize: true, restore: false });
   if (!shot) return { why: 'the figure could not be drawn' };
-  const room = roomOf(shot.css, useUi.getState().boxes.free), k = shot.canvas.width / shot.css.w;
+  let room = roomOf(shot.css, useUi.getState().boxes.free);
+  const k = shot.canvas.width / shot.css.w;
   // (the artery the scene drew in the room, read as the picture was drawn: a printed scale key names it, handout.ts figKeyHTML)
   const artery = arteryInRoom(sceneApi.arteryCourses(), { x: room.x - shot.css.x, y: room.y - shot.css.y, w: room.w, h: room.h });
-  const out = Object.assign(document.createElement('canvas'), { width: Math.round(room.w * k), height: Math.round(room.h * k) });
+  let out = Object.assign(document.createElement('canvas'), { width: Math.round(room.w * k), height: Math.round(room.h * k) });
   try {
     const g = out.getContext('2d');
     if (!g) return { why: 'no canvas to lay the figure on' };
@@ -172,8 +200,13 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
     g.drawImage(shot.canvas, (room.x - shot.css.x) * k, (room.y - shot.css.y) * k, room.w * k, room.h * k, 0, 0, out.width, out.height);
     const items = readLayers([...document.querySelectorAll('.lb-layer:not(.lb-key-layer)')])
       .filter((i): i is Item => i.k === 'text' || i.k === 'line' || i.k === 'path' || i.k === 'box');
+    // (the tile cropped to its subject: a drawing that lies wholly inside the picture is cut down to its box, its names and 3% (wrap.ts inkCrop),
+    //  and its fade narrows to the paper's edge; one the room cuts is left)
+    const cut = cropTo(out, ground, nameRects(items, room), room, shot, k, g);
+    let feather: number | undefined;
+    if (cut) { free(out); out = cut.out; room = cut.room; feather = WHOLE_FEATHER; }
     // (the wrap design: the picture's alpha and outline, from the picture before it is encoded; the names count as part of the figure's outline)
-    const wrap = wrapOf(out, ground, nameRects(items, room), id);
+    const wrap = wrapOf(out, ground, nameRects(items, room), id, feather);
     // (then the print copy's ground turned to paper white, so the fade softens only the drawing's cut edges: critique rec 8; the alpha above was read from the picture as drawn)
     if (wrap && !wrap.plate) paperPicture(out, ground, wrap);
     // (the figure judged as it prints: the ground bleeding round an island, a scene's frame not fading to paper, near-black areas; named on the figure and in the console, never hidden)
@@ -187,7 +220,7 @@ export async function drawFigure(label: string, ratio: number, id: string, setti
     if (!blob) return { why: 'the figure could not be encoded' };
     const picture = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
     const words = figureWords(items, room);
-    const { island: _cut, soft: _soft, field: _field, ...kept } = wrap ?? { island: undefined, soft: undefined };
+    const { island: _cut, soft: _soft, field: _field, feather: _feather, ...kept } = wrap ?? { island: undefined, soft: undefined };
     const named = words ? `${label}: ${words}` : label;
     const wrapped = wrap ? { wrap: kept as Omit<Wrap, 'island' | 'soft' | 'field'> } : {};
     const svg = figureSvg({ stage: room, picture, items, label: named, ...wrapped, faults, ...(ink ? { ink } : {}), ...(setting ? { setting } : {}) });

@@ -14,7 +14,7 @@ const num = (a: string, k: string): number => Number(new RegExp(`(?:^|\\s)${k}="
 const str = (a: string, k: string): string | undefined => new RegExp(`(?:^|\\s)${k}="([^"]*)"`).exec(a)?.[1];
 const unesc = (s: string): string => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 
-/** The boxes of a picture's words, a halo's twin (same words, same place, drawn with a stroke) counted once, a turned word (the unit up an axis) skipped. */
+/** The boxes of a picture's words, a halo's twin (same words, same place, drawn with a stroke) counted once, a word turned a quarter (the unit up an axis) as its box on its side, another turn skipped. */
 export function wordBoxes(svg: string): Box[] {
   const out: Box[] = [], seen = new Map<string, Box>();
   for (const m of svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)) {
@@ -23,7 +23,17 @@ export function wordBoxes(svg: string): Box[] {
     if (/ (?:fill-)?opacity="0"/.test(` ${a}`)) continue;
     // (a word set in mathematical italics has no measure here: its glyphs are the equation's own)
     if (/[\u{1D400}-\u{1D7FF}]/u.test(s)) continue;
-    if (!s.trim() || !Number.isFinite(x) || !Number.isFinite(y) || / transform="[^"]*rotate/.test(` ${a}`)) continue;
+    if (!s.trim() || !Number.isFinite(x) || !Number.isFinite(y)) continue;
+    const turn = /transform="rotate\((-?[\d.]+) /.exec(a)?.[1];
+    // (a word turned up an axis, the unit: its em box stands on its side, reading up from its place when it starts there, and the gutter's axis numbers must clear it: gastric varices Fig. 4, 15 Dec)
+    if (turn && Math.abs(Math.abs(Number(turn)) - 90) < 0.5) {
+      const w = measure(s, size, Number(str(a, 'font-weight') ?? 500)), an = str(a, 'text-anchor') ?? 'start', up = Number(turn) < 0;
+      const along0 = an === 'middle' ? -w / 2 : an === 'end' ? -w : 0;
+      const [y0, y1] = up ? [y - (along0 + w), y - along0] : [y + along0, y + along0 + w];
+      out.push({ x0: x - 0.5 * size, x1: x + 0.5 * size, y0, y1, s, halo: false });
+      continue;
+    }
+    if (/ transform="[^"]*rotate/.test(` ${a}`)) continue;
     const key = `${x}|${y}|${s}`;
     // (a word with a halo is two texts, the first drawn with a stroke in the ground's colour: the halo breaks any line behind the word, so a rule behind such a word does not strike it)
     if (seen.has(key)) { if (/ stroke="/.test(` ${a}`)) seen.get(key)!.halo = true; continue; }
@@ -119,6 +129,14 @@ test('the checker finds an overlap and a struck word, and leaves a clear chart a
   assert.deepEqual(labelFaults(svg(`${t(10, 20, 'Fundal')}<line x1="0" y1="30" x2="200" y2="30" stroke="grey"/>`)), [], 'a rule under it');
   assert.equal(labelFaults(svg(`${t(10, 20, 'Fundal')}<path d="M0 10L200 30" fill="none" stroke="grey" stroke-width="1" stroke-dasharray="3 3"/>`)).length, 1, 'a dashed guide through a word');
   assert.deepEqual(labelFaults(svg(`${t(10, 20, 'Fundal')}<path d="M0 90L30 17" fill="none" stroke="grey" stroke-width="1"/>`)), [], 'a leader that ends at the word');
+});
+
+test('a word turned up an axis is a box on its side: the checker finds the unit running into an axis number', () => {
+  const tick = (y: number, s: string) => `<text x="30" y="${y}" font-size="13" font-weight="500" text-anchor="end" dominant-baseline="central" fill="#000">${s}</text>`;
+  const unit = (x: number) => `<text x="${x}" y="154.5" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 ${x} 154.5)" fill="#000">mmHg</text>`;
+  const svg = (u: number) => `<svg viewBox="0 0 200 300">${tick(130.67, '20')}${tick(154.5, '15')}${unit(u)}</svg>`;
+  assert.equal(labelFaults(svg(10)).length > 0, true, 'the unit at 10 px runs into the 20 and the 15');
+  assert.deepEqual(labelFaults(svg(6.5)), [], 'set clear of the numbers');
 });
 
 /** Words in a picture that print a pressure or a gradient with a decimal: a station or gradient name, or "mmHg", beside a number like 25.4. */

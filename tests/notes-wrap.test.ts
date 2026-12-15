@@ -7,9 +7,9 @@ import assert from 'node:assert/strict';
 import { GROUND_FULL, GROUND_WHITE, ROWS, figureAlpha, nameRects, parseColour, parseWrapAttr, whitenGround, wrapAttr, wrapRows } from '../src/ui/deck/figures/wrap.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
 import {
-  AIR_MM, BAND_MM, BODY_LINE_PT, FIG_STEPS, DC_LINES, HERO_ASPECT, KEY_MM, EASE_MM, MAX_MEASURE_MM, MIN_MEASURE_MM,
-  NUM_W_MM, POCKET_LINES, SNAP_MM, colOf, dcRoom, figWMax, figShare, fill, plateEls, plateOf, roomOf, storyOf,
-  TRIM_ROWS, trimEmpty,
+  AIR_MM, BAND_MM, BODY_LINE_PT, FIG_STEPS, DC_LINES, HERO_ASPECT, KEY_MM, MAX_MEASURE_MM, MIN_MEASURE_MM,
+  NAME_SIDE_RATIO, NUM_W_MM, SNAP_MM, colOf, dcRoom, figWMax, figShare, fill, nameSide, plateEls, plateOf, roomOf, storyOf,
+  TRIM_ROWS, TRIM_SIDE, trimEmpty,
 } from '../src/ui/deck/notes-wrap.ts';
 import { FREE_SHARE, OVERLEAF, PARTED, TRIES, gridShift, paginate, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
 import { GROW_MAX } from '../src/ui/deck/figures/grow.ts';
@@ -116,7 +116,7 @@ const hexagon = Array.from({ length: ROWS }, (_, r) => Math.round((0.55 + 0.38 *
 const PROFILES: [string, number[]][] = [['even', Array.from({ length: ROWS }, () => 0.9)], ['hexagon', hexagon], ['spike', Array.from({ length: ROWS }, (_, r) => (r === 20 ? 1 : 0.6))],
   ['full', Array.from({ length: ROWS }, () => 1)]];
 
-test('on every paper the figure is a journal\'s one-and-a-half-column figure and the words follow its outline line by line, clear of it, never squeezed', () => {
+test('on every paper the figure is a journal\'s one-and-a-half-column figure and the words beside it keep one straight edge, clear of the widest it draws, never squeezed (design lead, 15 Dec)', () => {
   for (const [name, box] of BOXES) {
     const room = roomOf(box);
     for (const aspect of [0.85, 1.25, 1.9]) for (const [pn, rows] of PROFILES) for (const key of [false, true]) {
@@ -125,37 +125,15 @@ test('on every paper the figure is a journal\'s one-and-a-half-column figure and
       assert.ok(g.figH <= figShare(room.h) + 1e-6, `${tag}: no taller than its share of the sheet`);
       assert.ok(Math.abs(g.figW / g.figH - aspect) < 1e-9, `${tag}: its own shape`);
       assert.ok(Math.abs(g.steps.reduce((a, s) => a + s.h, 0) - g.figH - (key ? KEY_MM : 0)) < 1e-6, `${tag}: the floats cover the figure (and its caption), no more`);
-      for (const s of g.steps) {
-        assert.ok(room.w - s.w >= MIN_MEASURE_MM - 1e-6, `${tag}: a line beside the figure keeps ${MIN_MEASURE_MM} mm (${(room.w - s.w).toFixed(1)})`);
-        assert.ok(Math.abs(s.w / SNAP_MM - Math.round(s.w / SNAP_MM)) < 1e-6, `${tag}: in whole ${SNAP_MM} mm steps`);
-      }
-      for (let i = 1; i < g.steps.length; i++) assert.ok(Math.abs(g.steps[i]!.w - g.steps[i - 1]!.w) <= EASE_MM + SNAP_MM + 1e-6, `${tag}: neighbours eased`);
-      // (no line meets the drawing: on every line the drawing ends AIR_MM short of where the words start)
-      let y = 0;
-      for (const s of g.steps) {
-        const top = Math.min(y, g.figH), bot = Math.min(g.figH, y + s.h);
-        if (bot > top) {
-          const r0 = Math.floor((top / g.figH) * ROWS), r1 = Math.min(ROWS - 1, Math.ceil((bot / g.figH) * ROWS) - 1);
-          assert.ok(Math.max(...rows.slice(r0, r1 + 1)) * g.figW + AIR_MM <= s.w + 1e-6, `${tag}: at ${y.toFixed(1)} mm a line starts at ${s.w}, past the drawing`);
-        }
-        y += s.h;
-      }
+      // (one edge: the words beside the figure all start at the same x, its ink box and AIR_MM, never a staircase following its contour (his Circulation p3, Fig. 5))
+      assert.equal(g.steps.length, 1, `${tag}: one straight edge (${g.steps.map((s) => s.w).join(' ')})`);
+      const s = g.steps[0]!;
+      assert.ok(room.w - s.w >= MIN_MEASURE_MM - 1e-6, `${tag}: a line beside the figure keeps ${MIN_MEASURE_MM} mm (${(room.w - s.w).toFixed(1)})`);
+      assert.ok(Math.abs(s.w / SNAP_MM - Math.round(s.w / SNAP_MM)) < 1e-6, `${tag}: in whole ${SNAP_MM} mm steps`);
+      assert.ok(Math.max(...rows) * g.figW + AIR_MM <= s.w + 1e-6, `${tag}: the words start at ${s.w}, ${AIR_MM} mm past the widest the figure draws`);
+      assert.ok(s.w - (Math.max(...rows, key ? 1 : 0) * g.figW + AIR_MM) < SNAP_MM, `${tag}: and no further than a step past it`);
     }
   }
-});
-
-test('the words follow the silhouette: beside the hexagon\'s narrow top and foot they start well left of its widest point, never in a notch shorter than three lines', () => {
-  const room = roomOf(sheetBox('letter', false));
-  const hex = plateOf(hexagon, 1.0, room.w, figShare(room.h));
-  const ws = hex.steps.map((s) => s.w), widest = Math.max(...ws);
-  assert.ok(widest - ws[0]! >= 8, `the top shoulder starts ${(widest - ws[0]!).toFixed(1)} mm left of the widest line`);
-  assert.ok(widest - ws.at(-1)! >= 8, 'and the foot');
-  // (a notch two lines deep in a flat outline is bridged: the edge stays straight there)
-  const notch = Array.from({ length: ROWS }, (_, r) => (r === 24 || r === 25 ? 0.4 : 0.9));
-  const g = plateOf(notch, 1.0, room.w, figShare(room.h));
-  assert.equal(new Set(g.steps.map((s) => s.w)).size, 1, `a pocket under ${POCKET_LINES} lines is bridged: one straight edge`);
-  const flat = plateOf(PROFILES[0]![1], 1.0, room.w, figShare(room.h));
-  assert.equal(flat.steps.length, 1, 'a flat outline: one straight edge');
 });
 
 // ---- the plate of a block, and the sheets ----
@@ -548,6 +526,10 @@ test('the print rules of a plate: floats, not shape-outside (Safari ignores it i
   assert.match(CSS, /\.full\.paged \.plate \.fig \{ position: absolute; z-index: -1; left: 0; top: 0; width: var\(--fw\)/, 'the figure stands out of the flow, behind the words');
   assert.match(CSS, /\.full\.paged \.plate-body \{ position: relative; z-index: 0; display: flow-root; min-height: var\(--fh\)/, 'its own stacking room, as tall as the figure, holding its floats');
   assert.match(CSS, /hyphens: auto/);
+  // (the first box beside the figure opens at its top: a margin on it collapsed through the words' box and moved the box and its floats down, so a case that opened the words ran the
+  // plate past its figure and waited for the columns (hvpg 8, 15 Dec); a case's rules stand beside the figure, never across it)
+  assert.match(CSS, /\.full\.paged \.plate-text > \.plate-sp \+ :not\(\.plate-sp\) \{ margin-top: 0; \}/, 'no margin opens the words beside a figure');
+  assert.match(CSS, /\.full\.paged \.plate-text \.screen \.case \{ display: flow-root; \}/, 'a case beside a figure is a box of its own');
   const pic = /\.fig \.fig-pic \{([^}]*)\}/.exec(CSS)![1]!;
   assert.doesNotMatch(pic, /border-radius|background|border|box-shadow/, 'the figure has no box: its edge is the mask\'s');
   assert.doesNotMatch(CSS, /\.fig-pic \{[^}]*border-radius/);
@@ -682,6 +664,33 @@ test('a figure\'s empty rows at its top and foot are cut off it, the picture, it
   assert.equal(one.getAttribute('viewBox'), '0 0 100 100', 'a sliver of paper under TRIM_ROWS rows is kept: the picture\'s own feather');
 });
 
+test('a figure\'s air left and right of what it draws is cut off it too, to TRIM_SIDE of its width, never into a name; its outline is read again from the cut edges (design lead rule 4, 15 Dec)', () => {
+  const d = new Doc(), svg = el(d, 'svg', '');
+  // (drawn from 30% to 70% of its width on every row: the outline from its left edge (data-wrap) and from its right (data-wrap-l))
+  svg.setAttribute('viewBox', '0 0 1000 480');
+  svg.setAttribute('width', '1000');
+  svg.setAttribute('data-wrap', Array(48).fill(0.7).join(','));
+  svg.setAttribute('data-wrap-l', Array(48).fill(0.7).join(','));
+  trimEmpty(svg as unknown as Element);
+  const [x, , w] = (svg.getAttribute('viewBox') ?? '').split(' ').map(Number);
+  assert.ok(Math.abs(x! - 1000 * (0.3 - TRIM_SIDE)) < 0.5 && Math.abs(w! - 1000 * (0.4 + 2 * TRIM_SIDE)) < 0.5, `the box is the drawing and TRIM_SIDE each side: viewBox ${svg.getAttribute('viewBox')}`);
+  assert.equal(svg.getAttribute('width'), w!.toFixed(2), 'its width cut with it');
+  const r = Number((svg.getAttribute('data-wrap') ?? '').split(',')[0]), l = Number((svg.getAttribute('data-wrap-l') ?? '').split(',')[0]);
+  assert.ok(Math.abs(r - (0.4 + TRIM_SIDE) / (0.4 + 2 * TRIM_SIDE)) < 1e-3 && Math.abs(l - r) < 1e-3, `the outline read from the new edges (${r}, ${l})`);
+  const again = svg.getAttribute('viewBox');
+  trimEmpty(svg as unknown as Element);
+  assert.equal(svg.getAttribute('viewBox'), again, 'a trimmed figure is left as it is');
+  // (a name that stands out past the drawing keeps its place in the box)
+  const named = el(d, 'svg', '', 0, el(d, 'g', ''));
+  named.setAttribute('viewBox', '0 0 1000 480');
+  named.setAttribute('data-wrap', Array(48).fill(0.7).join(','));
+  named.setAttribute('data-wrap-l', Array(48).fill(0.7).join(','));
+  named.children[0]!.setAttribute('data-name', '80 100 150 30 14');
+  trimEmpty(named as unknown as Element);
+  const nx = Number((named.getAttribute('viewBox') ?? '').split(' ')[0]);
+  assert.ok(nx <= 80 - (GROW_MAX - 1) * 150 || nx <= 0, `the name at 80, 150 wide, keeps the room it may grow into on paper (the box starts at ${nx})`);
+});
+
 test('a figure that goes overleaf to head the next sheet costs less than one printed a page from its section behind another block (Ascites 6, 14 Dec)', () => {
   const m = { empty: 0, shrunk: 0, spilled: 0, stranded: false, lone: false, parted: 2 };
   assert.ok(OVERLEAF < PARTED);
@@ -758,24 +767,6 @@ test('a heading whose picture cannot stand in what is left of a column keeps its
   assert.notEqual(picCol, headCol, 'its picture heads the next column');
   const after = all(headCol).slice(all(headCol).indexOf(heads[1]!));
   assert.ok(after.some((e) => e.tagName === 'p' && e.text.startsWith('Sentence number 1 ')), 'its words go on under it');
-});
-
-test('the words\' edge beside a figure never zig-zags: small steps that do not keep one way for four lines start at their widest; a slope and a big step stay (review item 21)', async () => {
-  const { unstair, STAIR_MM, STAIR_LINES } = await import('../src/ui/deck/notes-wrap.ts');
-  assert.deepEqual(unstair([60, 63, 66, 63, 69, 72, 72]), [66, 66, 66, 66, 72, 72, 72], 'in and out by three millimetres: one edge, the widest');
-  assert.deepEqual(unstair([30, 33, 36, 39, 42, 45, 45, 48]), [30, 33, 36, 39, 42, 45, 45, 48], 'a slope of the outline is followed');
-  assert.deepEqual(unstair([60, 63, 186, 186, 63, 60], 186), [63, 63, 186, 186, 63, 63], 'a shut line is never joined to its neighbours');
-  // (over every edge a plate lays: between neighbouring lines a small change only where the edge keeps going that way for STAIR_LINES lines)
-  for (const rows of [Array.from({ length: 48 }, (_, i) => 0.6 + 0.3 * Math.abs(Math.sin(i / 2))), Array.from({ length: 48 }, (_, i) => 0.5 + (i % 3) * 0.08)]) {
-    const g = plateOf(rows, 0.9, 186, 120);
-    const xs = g.steps.map((s) => s.w);
-    for (let i = 1; i < xs.length - 1; i++) {
-      const d = xs[i]! - xs[i - 1]!;
-      if (d === 0 || Math.abs(d) >= STAIR_MM) continue;
-      assert.ok(Math.sign(xs[i + 1]! - xs[i]!) !== -Math.sign(d) || Math.abs(xs[i + 1]! - xs[i]!) >= STAIR_MM, `no step in and straight back out at line ${i}: ${xs.join(' ')}`);
-    }
-    assert.ok(STAIR_LINES === 4);
-  }
 });
 
 test('the plate rule: a figure beside words is never narrower than its names allow at 6.5 pt, nor than leaves its words a line of 112 mm (design lead, items 13 and 31)', async () => {
@@ -1146,6 +1137,93 @@ test('a group\'s picture that cannot fit under its words heads the next sheet, a
     assert.deepEqual(early.map((e) => e.className), [], `${name}, ${kind}, ${pre}: a figure printed ahead of the waiting group`);
     assert.equal(es.filter((e) => e.tagName === 'h2' && e.h === 28).length, 1, `${name}, ${kind}, ${pre}: the next block's heading prints once`);
     assert.deepEqual(colsOver(full), [], `${name}, ${kind}, ${pre}: every column holds what it has room for`);
+  }
+});
+
+test('text never waits for a figure: past a group\'s picture that waits overleaf, the next part\'s heading and words run ahead, the heading never apart from its first words, the picture one page from its mention at most and figures in their order (design lead, 15 Dec)', () => {
+  const nextWords = Array.from({ length: 60 }, (_, i) => `Next words ${i} say one thing.`).join(' ');
+  let across = 0;
+  for (const [name, box] of BOXES) for (const kind of ['chart', 'plate'] as const) for (const pre of [4, 14, 24, 34]) {
+    const d = new Doc(), page = roomOf(box), aspect = 0.6;
+    d.lineChars = 60;
+    d.figAtMm = page.w;
+    d.figPx = ((page.w / aspect) * 96) / 25.4;
+    // (the block after the tall group opens the next part of the talk: its small line, its title, then a chart or a figure set as a plate, then its words)
+    const next = kind === 'plate' ? block(d, { fig: {}, say: 4, kick: true })
+      : el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'p', 'kick', 14), el(d, 'h2', '', 28), el(d, 'div', 'line-say', 56), el(d, 'figure', 'pic', 210)),
+        el(d, 'div', 'say', 0, para(d, nextWords)), el(d, 'p', 'src', 14));
+    if (kind === 'plate') { all(next).find((e) => e.tagName === 'h2')!.h = 28; all(next).find((e) => e.matches('div.say'))!.children[0]!.text = nextWords; }
+    const blocks = [block(d, { say: pre }), groupBlock(d, aspect, 0.9 * page.w, 6), next, block(d, { say: 8 })];
+    blocks.forEach((b, i) => {
+      b.setAttribute('data-part', i < 2 ? 'One' : 'Two');
+      for (const e of all(b)) if (e.tagName === 'h2' || e.matches('figure.fig') || e.matches('figure.pic')) e.setAttribute('data-b', String(i));
+    });
+    const full = notes(d, blocks);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const sheets = sheetsOf(full), es = all(full), g = es.find((e) => e.matches('figure.fig') && e.classList.contains('group'))!;
+    const on = (e: El): number => sheets.findIndex((sh) => all(sh).includes(e));
+    const gi = on(g), hi = on(es.find((e) => e.tagName === 'h2' && e.h === 27)!);
+    const kick = es.find((e) => e.matches('p.kick') && !!e.parentElement && all(e.parentElement).some((k) => k.tagName === 'h2' && k.h === 28))!;
+    const title = es.find((e) => e.tagName === 'h2' && e.h === 28)!, nx = es.filter((e) => e.tagName === 'p' && /^Next words/.test(e.text));
+    // (the part's small line and title print on the page of that part's first words)
+    assert.ok(on(kick) === on(title) && on(title) === on(nx[0]!), `${name}, ${kind}, ${pre}: the part's heading (p${on(kick) + 1}, p${on(title) + 1}) apart from its first words (p${on(nx[0]!) + 1})`);
+    // (the waiting picture lands no more than one page after its first mention, its block's heading; and figures print in their blocks' order, so their numbers run in page order.
+    // A figure that waits behind a picture nearly a page tall can still land two pages on: elastic figures (design lead rule 3, 15 Dec) are what set it smaller to land a page on)
+    const figs = es.filter((e) => (e.matches('figure.fig') || e.matches('figure.pic')) && e.getAttribute('data-b') != null);
+    for (const f of figs.filter((x) => x === g)) {
+      const b = f.getAttribute('data-b'), fp = on(f), hp = on(es.find((e) => e.tagName === 'h2' && e.getAttribute('data-b') === b)!);
+      assert.ok(fp >= hp && fp - hp <= 1, `${name}, ${kind}, ${pre}: block ${b}'s figure on p${fp + 1}, its heading on p${hp + 1}`);
+    }
+    const order = figs.map((f) => Number(f.getAttribute('data-b')));
+    assert.deepEqual(order, [...order].sort((a, b) => a - b), `${name}, ${kind}, ${pre}: figures out of their order`);
+    // (while the next part's words run ahead, the page the picture waited from is full: no column keeps room for its heading and three lines)
+    const ahead = nx.some((p) => es.indexOf(p) < es.indexOf(g) && on(p) < gi);
+    if (ahead) {
+      across++;
+      for (const c of regionsOf(sheets[hi]!).at(-1)!.children) {
+        const left = c.clientHeight - c.scrollHeight;
+        assert.ok(left < 14 + 28 + 56 + 4 * LINE_PX, `${name}, ${kind}, ${pre}: ${Math.round(left)} px of a column left blank while the picture waits overleaf`);
+      }
+    }
+    assert.equal(nx.map((p) => p.text).join(' '), nextWords, `${name}, ${kind}, ${pre}: the next part's words print whole, once`);
+    assert.equal(es.filter((e) => e.tagName === 'h2' && e.h === 28).length, 1, `${name}, ${kind}, ${pre}: the next part's heading prints once`);
+    assert.deepEqual(colsOver(full), [], `${name}, ${kind}, ${pre}: every column holds what it has room for`);
+  }
+  // (the words did run on past the picture across the part's heading, where the page had room for them: they waited for the figure before)
+  assert.ok(across > 0, 'the next part\'s words never ran ahead of the waiting picture');
+});
+
+test('a figure\'s names face the margin, never the words: a plate sets its figure on the side its names stand on and its words on the other, on every paper (owner, 15 Dec)', () => {
+  // (names as figures/svg.ts writes them, x y w h f in the stage's units, the stage 875 wide: on the right, on the left, in a column beside the drawing, or on both sides alike)
+  const named = (d: Doc, xs: number[], col?: 'l' | 'r'): El[] => xs.map((x) => {
+    const g = el(d, 'g', '');
+    g.setAttribute('data-name', `${x} 100 120 30 14`);
+    if (col) g.setAttribute('data-col', `${col} 0 0`);
+    return g;
+  });
+  const svgWith = (d: Doc, names: El[]): El => { const s = el(d, 'svg', '', 0, ...names); s.setAttribute('viewBox', '0 0 875 700'); return s; };
+  const d0 = new Doc();
+  assert.equal(nameSide(asEl(svgWith(d0, named(d0, [600, 700, 650, 100])))), 'r', 'three names right, one left: right');
+  assert.equal(nameSide(asEl(svgWith(d0, named(d0, [20, 60, 700])))), 'l', 'two names left, one right: left');
+  assert.equal(nameSide(asEl(svgWith(d0, named(d0, [20, 700])))), null, 'one each side: no side');
+  assert.equal(nameSide(asEl(svgWith(d0, named(d0, [20, 40], 'r')))), 'r', 'a column of names stands on its column\'s side');
+  assert.equal(nameSide(asEl(svgWith(d0, []))), null, 'no names: no side');
+  assert.equal(nameSide(asEl(svgWith(d0, named(d0, [600, 700, 20, 40, 60])))), 'l', 'more on the left: left, so most names face the margin');
+  assert.ok(NAME_SIDE_RATIO >= 1, 'a side is where most of the names are');
+  for (const [name, box] of BOXES) for (const side of ['l', 'r'] as const) {
+    const d = new Doc();
+    const blocks = Array.from({ length: 6 }, (_, i) => {
+      const b = block(d, { fig: {}, say: 10 + 3 * i });
+      const svg = all(b).find((e) => e.tagName === 'svg' && e.getAttribute('data-wrap') != null)!;
+      svg.setAttribute('data-wrap-l', svg.getAttribute('data-wrap')!);
+      svg.append(...named(d, side === 'r' ? [620, 700, 660] : [10, 40, 80]));
+      return b;
+    });
+    const full = notes(d, blocks);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const plates = sheetsOf(full).flatMap((s) => bandsOf(s).filter((b) => b.classList.contains('plate-band'))).flatMap((b) => b.children).filter((e) => e.classList.contains('plate') && !e.classList.contains('at-c'));
+    assert.ok(plates.length > 0, `${name}: blocks set as plates`);
+    for (const p of plates) assert.equal(p.classList.contains('at-r'), side === 'r', `${name}: names on the ${side === 'r' ? 'right' : 'left'}, a plate set its figure ${p.classList.contains('at-r') ? 'right' : 'left'}`);
   }
 });
 

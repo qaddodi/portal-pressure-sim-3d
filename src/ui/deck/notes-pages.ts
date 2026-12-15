@@ -561,6 +561,14 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     || (u.el.matches('div.top') && u.el.children.length > 0 && kidsOf(u.el).every((k) => k.matches('div.screen')));
   /** A block top's heading parts: its small line, its title and its key line. */
   const headish = (k: HTMLElement): boolean => k.tagName.toLowerCase() === 'h2' || k.matches('p.kick') || k.matches('div.line-say');
+  /** The boxes from a top that holds only what is on screen down to its case's one paragraph (the screen, then the paragraph), or null when it is not that: a case alone. */
+  const caseVia = (e: HTMLElement): HTMLElement[] | null => {
+    if (!e.matches('div.top') || e.children.length !== 1) return null;
+    const sc = e.firstElementChild as HTMLElement;
+    if (!sc.matches('div.screen') || sc.children.length !== 1) return null;
+    const c = sc.firstElementChild as HTMLElement;
+    return c.tagName.toLowerCase() === 'p' && !c.children.length ? [sc, c] : null;
+  };
   const split = (u: Unit, alone = false): Unit | null => {
     // (the review's heading stays with its first question's question line; the answer goes on to the next column's head (design lead ruling, 14 Dec pm): a heading and a whole
     // question with its answer moved on together and left the room blank)
@@ -618,13 +626,18 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       }
       return null;
     }
-    const p = u.breaks ? u.el.firstElementChild : null, text = p?.textContent ?? '';
+    // (a paragraph of the background, or the case on screen: a patient's story is words and breaks between sentences as the background does, so a heading need not leave the
+    // column's foot blank over a case that is longer than the room left (15 Dec, the text never waits: a third of the short columns on the 8 talks stood over a case))
+    const via = u.breaks ? [] : caseVia(u.el), p = u.breaks ? u.el.firstElementChild : via ? via.at(-1)! : null, text = p?.textContent ?? '';
     if (!p) return null;
     const said = sentencesOf(text);
     const piece = (words: string, cont: boolean, on: boolean): Unit => {
       const el = u.el.cloneNode(false) as HTMLElement, q = p.cloneNode(false) as HTMLElement;
       q.textContent = words;
-      el.append(q);
+      // (the case's own boxes between the unit and its paragraph, each a shell, marked as going on where the piece does)
+      let at = el;
+      for (const box of (via ?? []).slice(0, -1)) { const c = box.cloneNode(false) as HTMLElement; if (cont) c.classList.add('cont'); at.append(c); at = c; }
+      at.append(q);
       if (cont) el.classList.add('cont');
       // (the grid's set-down belongs to the piece under the plate, not to one that goes on in the next column)
       if (on) el.style.removeProperty('margin-top');
@@ -855,7 +868,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       if (!wasEmpty) { drop(region); region = above; relay(aboveUnits, null); } else col = region.firstElementChild as HTMLElement;
       return null;
     };
-    const side: 'l' | 'r' = (plates + laidPlates) % 2 === 1 && s.left && !s.lead ? 'r' : 'l';
+    // (the figure on the side its names stand on, the words on the other, so the names face the margin, never the words (owner, 15 Dec); a figure named on both sides alternates)
+    const side: 'l' | 'r' = !s.left ? 'l' : s.names ?? ((plates + laidPlates) % 2 === 1 && !s.lead ? 'r' : 'l');
     // (a group of panels is the page's width as a hero is, set smaller by a version's scale)
     const big = s.hero || s.group;
     const rows = side === 'r' ? s.left! : s.rows, share = big ? HERO_W_SHARE : s.half ? HALF_W_SHARE : FIG_W_SHARE;
@@ -1182,15 +1196,19 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   const review = (u: Unit): boolean => !!u.from && classed(u.from, 'check');
   /** Whether `u` may print ahead of `w`, a picture or a table that waits for the head of the next sheet, as a journal's words run on past a figure set overleaf (design lead rulings A and C,
    *  14 Dec pm): words only, never a figure or a table; past a group's picture, the next block's words while the part of the talk goes on; past the talk's wide table, its review questions. */
+  // (across a part's heading too, the heading never apart from that part's first words (headAhead): text never waits for a figure, design lead, 15 Dec)
   const ahead = (u: Unit, w: Unit): boolean => !u.story && !u.band && !wideOf(u) && wordsOnly(u.el)
-    && (wideOf(w) ? review(u) : !review(u) && partOf(u) === partOf(w));
+    && (wideOf(w) ? review(u) : !review(u));
   /** A block's heading top (its small line, title and key line, then its figure or group) that runs ahead of a waiting picture: its heading here, its figure waiting behind the picture,
    *  so figures still print in their order. Null when the top is not that, or no words of its block follow it to stand under the heading. */
   const headAhead = (u: Unit, next: Unit | undefined, w: Unit): { head: Unit; fig: Unit } | null => {
     const ks = kidsOf(u.el), f = ks.at(-1);
     if (!next) return null;
     if (u.story || !u.el.matches('div.top') || ks.length < 2 || !f || !(f.matches('figure.fig') || f.matches('figure.pic')) || f.matches('figure.pic.wide')) return null;
-    if (!ks.slice(0, -1).every(headish) || next.from !== u.from || !texty(next) || !ahead(next, w) || partOf(u) !== partOf(w)) return null;
+    // (its heading parts, then what is on screen when that is words alone (a case): the case runs ahead under its heading too, the figure after it waits (15 Dec, text never waits))
+    const lead = ks.slice(0, -1), cased = (k: HTMLElement): boolean => k.matches('div.screen') && wordsOnly(k);
+    if (!headish(lead[0]!) || lead.some((k, i) => !headish(k) && !(cased(k) && lead.slice(i).every(cased)))) return null;
+    if (next.from !== u.from || !texty(next) || !ahead(next, w)) return null;
     const shell = (kids: HTMLElement[], cont: boolean): HTMLElement => {
       const e = u.el.cloneNode(false) as HTMLElement;
       e.append(...kids.map((k) => k.cloneNode(true) as HTMLElement));
@@ -1242,10 +1260,12 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         if (!triedUnder.has(floated[0]!)) { triedUnder.add(floated[0]!); if (underWords(floated[0]!, t)) { floated.shift(); continue; } }
         // (a chart or figure of a block whose heading ran ahead waits behind the picture too, and the block's words go on)
         if (ranAhead.has(blockOf(u)) && waits(u)) { floated.push(queue.shift()!); continue; }
+        // (words of another block that run on past the picture: their block's figure, when it comes, waits behind the picture too, and its words after it go on)
+        if (ahead(u, floated[0]!)) ranAhead.add(blockOf(u));
         if (!ahead(u, floated[0]!)) {
           // (a block set as a plate runs ahead in its pieces: its heading and words here, its figure a column wide right after the waiting picture, so figures keep their order
           // (design lead, 14 Dec pm). Blocks after it run on too, headings and words, until the columns are full; never past the part's end, never a chart or a table)
-          const pieces = u.story && !wideOf(floated[0]!) && partOf(u) === partOf(floated[0]!) ? u.fallback ?? [] : [u, ...queue.slice(1)];
+          const pieces = u.story && !wideOf(floated[0]!) ? u.fallback ?? [] : [u, ...queue.slice(1)];
           const words1 = pieces[0] ? wordsPast(pieces[0], pieces.slice(1)) : undefined, sp = pieces[0] ? headAhead(pieces[0], words1, floated[0]!) : null;
           if (!sp) break;
           after1 = words1!;
@@ -1266,6 +1286,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       }
       if (u.story) {
         const r = plateStep(u, t);
+        // (text never waits for a figure (design lead, 15 Dec, the journal float rule: 90% of the short columns on the 8 talks were a sheet ended before a figure, a case or a table
+        // that did not fit the room left): the block's heading and words go on here in the columns, its figure opens the next sheet as a band across it at its full size, and
+        // the words after it run on (the waiting picture above)
         if (r === 'end') break;
         // (a block that opens the notes and is set in the columns still carries the objectives and the running order: they head its first column)
         if (!r && !aimsOut) { aimsOut = true; queue.splice(0, 1, ...(aims ? [aimsUnit()] : []), ...tocUnit(), ...u.fallback!); continue; }
@@ -1587,3 +1610,4 @@ function renumber(host: Element): void {
   };
   walk(host);
 }
+

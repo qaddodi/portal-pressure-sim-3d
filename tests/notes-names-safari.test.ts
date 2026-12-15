@@ -50,15 +50,15 @@ const sizeOf = (l: Look): number => Number(/([\d.]+)px/.exec(l.font)![1]);
 /** One element of a label, as the capture emits it: every halo first, then every letter's ink (capture-dom.ts emit). `apart`: one letter at a time, as Safari's capture reads it; else a
  *  word at a time, as Chromium's. `ls`: the element's tracking (a caption's). The screen font's advance is 0.6 of the size a letter, its space 0.28. */
 function element(said: string, x0: number, y: number, look: Look, apart: boolean, ls = 0): Item[] {
-  const size = sizeOf(look), adv = 0.6 * size + ls, sp = 0.28 * size + ls, pieces: { t: string; x: number; w: number }[] = [];
+  const size = sizeOf(look), adv = 0.6 * size + ls, sp = 0.28 * size + ls, pieces: { t: string; x: number; w: number; wb?: boolean }[] = [];
   let x = x0;
   for (const word of said.split(' ')) {
-    if (apart || ls) for (const c of word) { pieces.push({ t: c, x, w: adv }); x += adv; }
+    if (apart || ls) [...word].forEach((c, k) => { pieces.push({ t: c, x, w: adv, wb: k === 0 }); x += adv; });
     else { pieces.push({ t: word, x, w: adv * word.length }); x += adv * word.length; }
     x += sp;
   }
   const one = (p: (typeof pieces)[number], halo: boolean): Item => ({ k: 'text', text: p.t, x: p.x, y, w: p.w, font: look.font, fill: halo ? 'rgba(0,0,0,0)' : look.fill,
-    halo: halo ? HALO.halo : '', haloW: halo ? HALO.haloW : 0, spacing: ls && (apart || ls) ? ls : 0, rot: 0, alpha: 1 });
+    halo: halo ? HALO.halo : '', haloW: halo ? HALO.haloW : 0, spacing: ls && (apart || ls) ? ls : 0, rot: 0, alpha: 1, ...(p.wb === undefined ? {} : { wb: p.wb }) });
   return [...pieces.map((p) => one(p, true)), ...pieces.map((p) => one(p, false))];
 }
 const endOf = (said: string, x0: number, look: Look, ls = 0): number =>
@@ -71,7 +71,7 @@ function screen(apart: boolean): Item[] {
       ...element(name, x, y, NAME, apart), ...element(value, vx, y, VALUE, apart), ...element('mmHg', ux, y, NAME, apart)];
   };
   return [...label('Portal vein', '9.7', 200, 120), ...label('Left gastric vein', '10.4', 420, 260), ...label('Inferior mesenteric vein', '11.2', 300, 420),
-    ...element('STOMACH', 600, 60, CAP, apart, 2.4)];
+    ...element('STOMACH', 600, 60, CAP, apart, 2.4), ...element('RIGHT ATRIUM', 600, 200, CAP, apart, 2.4)];
 }
 
 /** The figure as the notes print it: read from the capture, laid as a figure of `mm` mm. */
@@ -288,4 +288,21 @@ test('the real Lobule and Sites captures, where names move (once the anchors are
     seenAll(svg, mm, where);
   }
   assert.ok(moved > 10, `${moved} moved names judged`);
+});
+
+test('a tracked two-word caption prints its words one space apart whatever gap the screen set between them (hvpg Fig. 11, 15 Dec: "RIGHTATRIUM")', () => {
+  const svg = parse(figureSvg({ stage: { x: 0, y: 0, w: 818, h: 560 }, picture: 'data:,', items: screen(true), label: 'x' }));
+  const d = svg.ownerDocument, pic = new E('div', d), root = new E('div', d);
+  pic.className = 'fig-pic';
+  pic.append(svg);
+  root.append(pic);
+  columnAll(root as unknown as Element);
+  layNames(svg as unknown as Element, 120);
+  assert.ok(linesOf(svg).includes('RIGHT ATRIUM'), JSON.stringify(linesOf(svg)));
+});
+
+test('every letter the capture reads one at a time says whether it begins a word (capture-dom.ts), the printed words never depend on x', () => {
+  const src = readFileSync(new URL('../src/ui/capture/capture-dom.ts', import.meta.url), 'utf8');
+  assert.match(src, /let at = w\.index, first = true;/, 'the capture tracks a word\'s first letter');
+  assert.match(src, /wb: first,/, 'and writes it on the letter it emits');
 });

@@ -164,6 +164,21 @@ function firstLetter(el: HTMLElement, cs: CSSStyleDeclaration): { node: Text; fr
   return null;
 }
 
+/** What a soft hyphen (U+00AD) prints, from the boxes the page gave the letter before it (`before`), the soft hyphen itself (`own`) and the letter after it (`after`): nothing unless
+ *  the line broke at it (the next letter is on a later line), whatever box the browser gave it. Safari gives a soft hyphen that did not break a box with width and Chromium none,
+ *  and a hyphen drawn on that box put a stray mark across "hyper-tension" in the middle of a line (15 Dec). Where it did break, the hyphen follows the letter before it on that line,
+ *  not the soft hyphen's own box. Pure. */
+export function softHyphen(before: Box4 | undefined, own: Box4, after: Box4 | undefined): { left: number; follows: boolean } | null {
+  if (!after || !(after.top > own.top + own.height * 0.5)) return null;
+  const same = before && before.top > own.top - own.height * 0.5 && before.top < own.top + own.height * 0.5;
+  return same ? { left: before!.left, follows: true } : { left: own.left, follows: false };
+}
+/** Where a hyphen that ends a line is drawn: right after the letter before it, that letter's left edge and its own advance in the face it is drawn in. Never that letter's box's right edge:
+ *  in Safari the box of the last letter of a hyphenated line takes in the hyphen the browser adds, so a hyphen drawn at its right edge stood a hyphen's width off the word, out in the margin
+ *  ("portal pres -", 15 Dec). Pure. */
+export const hyphenX = (letterLeft: number, advance: number): number => letterLeft + advance;
+interface Box4 { left: number; right: number; top: number; height: number }
+
 /** The letters of one text node: its box per letter, as the page laid them out. */
 interface Letter { at: number; text: string; r: DOMRect }
 function lettersOf(node: Text): Letter[] {
@@ -202,15 +217,21 @@ function textOps(s: Sink, node: Text, el: HTMLElement, cs: CSSStyleDeclaration, 
     const broken = next && next.r.top > l.r.top + l.r.height * 0.5 && next.at === l.at + l.text.length;
     const how = cs.textTransform, prev = l.at > 0 ? node.data[l.at - 1]! : ' ';
     let shown = real ? transformed(l.text, how, prev) : '';
-    if (!real) { if (broken || l.r.width > 0.5) shown = '-'; } else if (broken && hyphened && /[\p{L}\p{N}]/u.test(l.text) && /[\p{L}\p{N}]/u.test(next!.text)) {
-      s.ops.push((g) => { setType(g, font, mine); g.fillStyle = mine.color; g.globalAlpha = alpha; g.textBaseline = 'alphabetic'; g.fillText('-', l.r.right, l.r.top + metrics(g).asc); });
+    const hy = real ? null : softHyphen(letters[n - 1]?.r, l.r, next?.r);
+    const hyLetter = hy?.follows ? letters[n - 1]!.text : '';
+    if (!real) { if (hy) shown = '-'; } else if (broken && hyphened && /[\p{L}\p{N}]/u.test(l.text) && /[\p{L}\p{N}]/u.test(next!.text)) {
+      s.ops.push((g) => {
+        setType(g, font, mine); g.fillStyle = mine.color; g.globalAlpha = alpha; g.textBaseline = 'alphabetic';
+        g.fillText('-', hyphenX(l.r.left, g.measureText(l.text).width), l.r.top + metrics(g).asc);
+      });
     }
     const box = l.r;
     s.ops.push((g) => {
       setType(g, font, mine); g.fillStyle = mine.color; g.globalAlpha = alpha; g.textBaseline = 'alphabetic';
       const caps = mine.fontVariantCaps;
       if (caps && 'fontVariantCaps' in g) Object.assign(g, { fontVariantCaps: caps });
-      if (shown) g.fillText(shown, box.left, box.top + metrics(g).asc);
+      const x = real ? box.left : hyphenX(hy!.left, hyLetter ? g.measureText(hyLetter).width : 0);
+      if (shown) g.fillText(shown, x, box.top + metrics(g).asc);
     });
     if (real) s.drawn++;
     if (under) s.ops.push((g) => { g.fillStyle = mine.color; g.globalAlpha = alpha; g.fillRect(box.left, box.bottom - size * 0.12, box.width, Math.max(0.5, size * 0.06)); });
@@ -359,6 +380,37 @@ function boxOps(s: Sink, el: HTMLElement, cs: CSSStyleDeclaration, box: DOMRect,
   }
 }
 
+/** Where a piece of an element's content stands in CSS's paint order: under the element's own words (`neg`, a positioned child with a negative z-index),
+ *  with them in the page's order (`flow`: its words and
+ *  its boxes that are not positioned), or over them (`pos`, a positioned child or pseudo-element, by z-index, the page's order between equals). Pure. */
+export type StackLayer = 'neg' | 'flow' | 'pos';
+export function stackLayer(position: string | null | undefined, zIndex: string | null | undefined): { layer: StackLayer; z: number } {
+  if (!position || position === 'static') return { layer: 'flow', z: 0 };
+  const z = parseInt(zIndex ?? '', 10), n = Number.isFinite(z) ? z : 0;
+  return { layer: n < 0 ? 'neg' : 'pos', z: n };
+}
+export interface StackPiece { layer: StackLayer; z: number; at: number; run(): void }
+/** The pieces in paint order: the negative ones by z-index, then the flow in the page's order, then the positive ones by z-index (the page's order between equals). Pure. */
+export function stackOrder<T extends { layer: StackLayer; z: number; at: number }>(pieces: readonly T[]): T[] {
+  const rank = (p: T): number => (p.layer === 'neg' ? 0 : p.layer === 'flow' ? 1 : 2);
+  return [...pieces].sort((a, b) => rank(a) - rank(b) || (a.layer === 'flow' ? 0 : a.z - b.z) || a.at - b.at);
+}
+
+/** One element child of a block, drawn: a figure as its picture, an image or canvas as it is, anything else as a block of its own. */
+function child(s: Sink, ce: HTMLElement, a: number, fontCss: string, hidden: boolean): void {
+  const name = ce.localName;
+  if (name === 'svg') { drawFigure(s, ce, a, fontCss, hidden); return; }
+  if (name === 'img' || name === 'canvas') {
+    const ccs = readStyle(ce), b = readBox(ce);
+    if (ccs.display !== 'none' && ccs.visibility !== 'hidden' && b.width > 0) {
+      s.figures++; s.figuresDrawn++; s.figBoxes.push(b);
+      s.ops.push((g) => { g.globalAlpha = a; try { g.drawImage(ce as HTMLImageElement, b.left, b.top, b.width, b.height); } catch { s.warnings.push(`a <${name}> could not be drawn`); } });
+    }
+    return;
+  }
+  walk(s, ce, a, fontCss);
+}
+
 function walk(s: Sink, el: HTMLElement, alpha: number, fontCss: string): void {
   const cs = readStyle(el);
   if (cs.display === 'none') return;
@@ -373,26 +425,28 @@ function walk(s: Sink, el: HTMLElement, alpha: number, fontCss: string): void {
     const r = radiiOf(cs, box.width, box.height);
     s.ops.push((g) => { g.save(); rrPath(g, box.left, box.top, box.width, box.height, r); g.clip(); });
   }
-  if (!hidden) pseudoOps(s, el, cs, '::before', a);
   const fl = firstLetter(el, cs);
   if (fl) s.first.set(fl.node, fl);
-  for (const c of el.childNodes) {
-    if (c.nodeType === Node.TEXT_NODE) { if (!hidden) textOps(s, c as Text, el, cs, a); continue; }
-    if (c.nodeType !== Node.ELEMENT_NODE) continue;
+  // (painted in the order CSS paints, not the order of the page: a child laid under its parent's words by a negative z-index is drawn first, the words and the in-flow boxes next, and what is
+  //  positioned over them last, so a drop cap that stands over a figure is drawn after the figure's paper-white picture, never under it: the missing "P", 15 Dec; stackLayers)
+  const pieces: StackPiece[] = [];
+  const pseudo = (which: '::before' | '::after', at: number): void => {
+    if (hidden) return;
+    let ps: CSSStyleDeclaration;
+    try { ps = readStyle(el, which); } catch { return; }
+    pieces.push({ ...stackLayer(ps.position, ps.zIndex), at, run: () => { pseudoOps(s, el, cs, which, a); } });
+  };
+  pseudo('::before', -1);
+  [...el.childNodes].forEach((c, at) => {
+    if (c.nodeType === Node.TEXT_NODE) { pieces.push({ layer: 'flow', z: 0, at, run: () => { if (!hidden) textOps(s, c as Text, el, cs, a); } }); return; }
+    if (c.nodeType !== Node.ELEMENT_NODE) return;
     const ce = c as HTMLElement, name = ce.localName;
-    if (name === 'svg') { drawFigure(s, ce, a, fontCss, hidden); continue; }
-    if (name === 'img' || name === 'canvas') {
-      const ccs = readStyle(ce), b = readBox(ce);
-      if (ccs.display !== 'none' && ccs.visibility !== 'hidden' && b.width > 0) {
-        s.figures++; s.figuresDrawn++; s.figBoxes.push(b);
-        s.ops.push((g) => { g.globalAlpha = a; try { g.drawImage(ce as HTMLImageElement, b.left, b.top, b.width, b.height); } catch { s.warnings.push(`a <${name}> could not be drawn`); } });
-      }
-      continue;
-    }
-    if (name === 'style' || name === 'script' || name === 'br') continue;
-    walk(s, ce, a, fontCss);
-  }
-  if (!hidden) pseudoOps(s, el, cs, '::after', a);
+    if (name === 'style' || name === 'script' || name === 'br') return;
+    const ccs = readStyle(ce);
+    pieces.push({ ...stackLayer(ccs.position, ccs.zIndex), at, run: () => { child(s, ce, a, fontCss, hidden); } });
+  });
+  pseudo('::after', Number.MAX_SAFE_INTEGER);
+  for (const piece of stackOrder(pieces)) piece.run();
   if (clips) s.ops.push((g) => { g.restore(); });
 }
 

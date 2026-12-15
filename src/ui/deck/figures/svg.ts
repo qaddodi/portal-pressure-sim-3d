@@ -132,7 +132,8 @@ const MARK = '\u27f2';
  * the screen's browser put it, and where its canvas would set a word at another width than the browser did (Safari, a tracked caption, tabular figures) it reads the word one letter at a
  * time (ui/capture/capture-dom.ts). On paper every letter then stood at the screen's x in the page's own font, and every later step took each letter for a word. Here the letters of a word
  * join with no space and the words of a run with one, so a printed name never holds a letter or a word at an x of its own: the printing browser sets the run. Consecutive texts of one look
- * (font, ink, halo, alpha, tracking), upright, on one line: closer than GLUE_EM of their size past the tracking they are one word; closer than RUN_EM, the next word. A tracked caption
+ * (font, ink, halo, alpha, tracking), upright, on one line: a letter that says whether it begins a word (`wb`) is one with the word before it or the next word as it says; of the rest, closer
+ * than GLUE_EM of their size past the tracking they are one word, closer than RUN_EM the next word. A tracked caption
  * ("STOMACH") keeps its tracking as the run's letter-spacing. A value in another size or weight stays a text of its own (grow.ts stackOf reads where it begins).
  */
 export function wordRuns(items: readonly Item[]): Item[] {
@@ -142,8 +143,10 @@ export function wordRuns(items: readonly Item[]): Item[] {
     if (prev && isText(prev) && isText(it) && !prev.rot && !it.rot && prev.font === it.font && prev.fill === it.fill && prev.halo === it.halo && prev.haloW === it.haloW
       && prev.alpha === it.alpha && Math.abs(prev.spacing - it.spacing) < 0.01 && prev.text.trim() !== MARK && it.text.trim() !== MARK) {
       const size = sizeOf(it), gap = it.x - (prev.x + prev.w), ls = Math.max(0, it.spacing);
-      if (Math.abs(prev.y - it.y) < 0.2 * size && gap > -0.35 * size && gap < RUN_EM * size + 2 * ls) {
-        const glue = gap < GLUE_EM * size + ls && touches(prev.text, it.text, true);
+      if (Math.abs(prev.y - it.y) < 0.2 * size && gap > -0.35 * size && (it.wb === false || gap < RUN_EM * size + 2 * ls)) {
+        // (a letter the capture read at a time says itself whether it begins a word: the text's own spaces, never x, which a tracked caption puts at any gap, "E s o p h a g u s", "RIGHTATRIUM";
+        // geometry decides only for a text that does not say)
+        const glue = it.wb !== undefined ? !it.wb : gap < GLUE_EM * size + ls && touches(prev.text, it.text, true);
         // (the run keeps the label's reading whole from whichever of its texts is the number: capture-dom.ts lab)
         const lab = prev.lab?.whole ? prev.lab : it.lab ?? prev.lab;
         out[out.length - 1] = { ...prev, text: `${prev.text.trimEnd()}${glue ? '' : ' '}${it.text.trimStart()}`, w: Math.max(prev.w, it.x + it.w - prev.x), ...(lab ? { lab } : {}) };

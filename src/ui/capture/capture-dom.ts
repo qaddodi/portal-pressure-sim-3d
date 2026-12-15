@@ -338,7 +338,7 @@ function visitEl(el: Element, c: Ctx, above: number, clips: ClipRect[], k: numbe
         const mw = spaced || turn !== 0 ? 0 : measureWidth(font, shown) + ls * shown.length;
         const apart = spaced || SYMBOLS.test(w[0]) || (turn === 0 && mw > 0 && Math.abs(mw - tr.width) > Math.max(0.9, fpx * 0.035));
         if (apart) {
-          let at = w.index;
+          let at = w.index, first = true;
           for (const ch of w[0]) {
             const cr = readTextRects(n as Text, at, at + ch.length)[0];
             at += ch.length;
@@ -346,7 +346,8 @@ function visitEl(el: Element, c: Ctx, above: number, clips: ClipRect[], k: numbe
             if (SYMBOLS.test(ch)) { c.out.push({ k: 'path', d: symbolPath(ch, cr.left, cr.top + cr.height / 2 - fpx / 2, cr.width, fpx), m: [1, 0, 0, 1, 0, 0], fill: null, stroke: cs.color, sw: Math.max(1, fpx * 0.1), join: 'round', cap: 'round', alpha, clip: own, clips: inner } as Paintable); continue; }
             // (a letter keeps its word's tracking: one letter draws the same with it, and the printed notes set the letters again as one word with that tracking, figures/svg.ts wordRuns)
             emit({ k: 'text', text: transformed(ch, cs.textTransform), x: unturned(cr, turn).x, y: cr.top + cr.height / 2, w: unturned(cr, turn).w, font, fill: cs.color,
-              halo: sw > 0 ? sc : '', haloW: sw, spacing: spaced ? ls : 0, rot: turn, alpha, clip: own, clips: inner, ...(ts.length ? { ts } : {}) } as Paintable);
+              halo: sw > 0 ? sc : '', haloW: sw, spacing: spaced ? ls : 0, rot: turn, alpha, clip: own, clips: inner, wb: first, ...(ts.length ? { ts } : {}) } as Paintable);
+            first = false;
           }
           continue;
         }
