@@ -162,7 +162,7 @@ const SNUG_TRIES = 3, SNUG_MM = 6;
  *  (rec 1c; a fifth after the outside reviews, 13 Dec; under a tenth since "still some wasted space", owner 13 Dec evening). */
 export const FREE_SHARE = 0.08;
 /** The share of a sheet's columns that must stand free for a block whose plate does not fit there to run on in them, its figure heading the next sheet. */
-export const RUN_ON_SHARE = 0.2;
+export const RUN_ON_SHARE = 0.05;
 /** A sentence shorter than this, characters, is a widow when it stands alone at a column's foot or head (about two lines of a column). */
 export const WIDOW_CHARS = 120;
 /** Three lines of a column, characters: what a break between words must keep here over a break between sentences; the piece it keeps is more than two lines,
@@ -309,14 +309,11 @@ const wideOf = (u: Unit): HTMLElement | null => {
   return ks.slice(0, -1).every(headPiece) ? last : null;
 };
 
-/** What a plate took beside its figure from the units after its block (besideMore): how many of them it used up, the figures and charts among those that wait for the words
- *  laid beside it, and the rest of a paragraph broken there. */
-interface Took { used: number; skipped: Unit[]; rest: Unit | null }
-const NO_TOOK: Took = { used: 0, skipped: [], rest: null };
-/** The units that go on after a plate that took words beside its figure: the rest of the paragraph broken there, then the figures it passed, in their order. */
-const afterBeside = (t: Took): Unit[] => [...(t.rest ? [t.rest] : []), ...t.skipped];
+/** What a plate took beside its figure from the units after its block (besideMore): the stream that goes on after it in their place (the rest of a paragraph broken there, the figures
+ *  and charts that waited for the words laid beside it, then what was not reached), or null when it took nothing. */
+type Took = { next: Unit[]; all?: boolean } | null;
 /** The most figures or charts the words beside a plate run past (besideMore). */
-export const BESIDE_SKIP = 2;
+export const BESIDE_SKIP = 3;
 
 /** What is left of a story once its plate is laid, as units of the columns: fragments of the block (so they carry its classes and close with its rule), a slide's many pictures one by one. */
 function restUnits(s: Story, els: HTMLElement[]): Unit[] {
@@ -489,10 +486,12 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     region = doc.createElement('div');
     region.className = 'cols';
     for (let i = 0; i < n; i++) { const c = doc.createElement('div'); c.className = 'col'; region.append(c); }
-    sheet.append(region, foot);
+    sheet.insertBefore(region, tail());
     col = region.firstElementChild as HTMLElement;
     placed = [];
   };
+  /** Where what is laid next on the sheet goes: before a figure set at the sheet's foot (tryPlate `atFoot`), else before the foot line. */
+  const tail = (): HTMLElement => kidsOf(sheet).find((k) => classed(k, 'at-foot')) ?? foot;
   /** The part of the talk a unit belongs to (marks: each block's section `data-part`): the running head names the part a sheet opens in. */
   const partOf = (u: Unit | undefined): string => (u?.story?.sec ?? u?.from)?.getAttribute('data-part') ?? '';
   /** The colophon as the foot sets it (a line of its own over the copyright line), made once. */
@@ -576,6 +575,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (h && h !== col && !h.children.length) drop(h);
     else if (h && h !== col && u.from) h.classList.add('open');
   };
+  /** Whether `e` stands in `box` (its parents up to it). */
+  const within = (e: HTMLElement, box: HTMLElement): boolean => { for (let x: HTMLElement | null = e; x; x = x.parentElement) if (x === box) return true; return false; };
   const over = (): boolean => overCol(col);
   const empty = (): boolean => !col.children.length;
   // (a column under a band, or under another region, is short)
@@ -823,8 +824,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (nothing of another block goes ahead of a chart that waits: the chart heads the next column first, so it never prints after the next block's heading (Varices 8, 13 Dec))
     // (a section ends while its figure waits for the next column: the figure is set smaller here, to the room its section leaves, while its names stay at NAME_FLOOR_PT or more
     // (design lead's ruling, 14 Dec pm: the waiting figure shrinks to its floor; one that cannot fit even there waits, as before))
-    while (held.length && held[0]!.from !== unit.from && fitHere(held[0]!)) held.shift();
-    if (held.length && held[0]!.from !== unit.from && !next()) return unit;
+    // (one set to wait for the head of the next column while the words fill this one (balance's `defer`) lets them by)
+    while (held.length && !early.has(held[0]!) && held[0]!.from !== unit.from && fitHere(held[0]!)) held.shift();
+    if (held.length && !early.has(held[0]!) && held[0]!.from !== unit.from && !next()) return unit;
     let u = unit;
     for (;;) {
       const fresh1 = empty();
@@ -847,21 +849,40 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       const rest = split(u);
       // (a heading that stood without its picture: the picture waits for the next column, the block's words go on here under the heading)
       if (wait && rest && wordsNext && floats(rest)) { held.push(rest); return 'ok'; }
+      // (a column that holds only figures or charts at its head, with room the words after them cannot take: the figures go to the head of the next column of the region and the
+      // words take this one, as a journal floats a figure to a column's head (where-resistance p2, 15 Dec: a profile alone in its column over 80 mm of paper, the next case beside it))
+      if (wait && !rest && col.nextElementSibling) {
+        // (only real figures (taller than the words' room for a heading and its lines), and only for a block's words: never past the objectives or the running order, nor the review)
+        const heads = placed.filter((x) => within(x.el, col)), tall = heads.reduce((a, x) => a + hOf(x.el), 0) >= WORDS_MM;
+        if (heads.length && tall && !!u.from && !review(u) && heads.every((x) => floats(x) && !x.story && !!x.from)) {
+          for (const x of heads) undo(x);
+          held = [...heads, ...held];
+          for (const x of heads) early.add(x);
+          continue;
+        }
+      }
       if (!next()) return rest ?? u;
       if (rest) u = rest;
     }
   }
 
-  /** Lays `us` again in the current region at `h` mm of height (null: the room the sheet leaves it): true when they all fit in its columns, none running over. */
-  const relay = (us: readonly Unit[], h: number | null): boolean => {
+  /** The figures laid to wait for the head of the next column while the words after them fill this one (relay's `defer`). */
+  let early = new Set<Unit>();
+  /** Lays `us` again in the current region at `h` mm of height (null: the room the sheet leaves it): true when they all fit in its columns, none running over. `defer`: the figures and
+   *  charts that open `us` wait for the head of the next column, and the words after them fill this one first (a journal's float at a column's head). */
+  const relay = (us: readonly Unit[], h: number | null, defer = false): boolean => {
     if (h == null) { region.style.removeProperty('flex'); region.style.removeProperty('height'); } else { region.style.setProperty('flex', 'none'); region.style.setProperty('height', `${h}mm`); }
     for (const c of colsIn(region)) c.replaceChildren();
     col = region.firstElementChild as HTMLElement;
     placed = [];
-    const outer = held;
-    held = [];
+    const outer = held, outerEarly = early;
+    let from = 0;
+    if (defer) while (from < us.length - 1 && floats(us[from]!)) from++;
+    held = us.slice(0, from);
+    early = new Set(held);
     try {
       for (const [i, u] of us.entries()) {
+        if (i < from) continue;
         after1 = us[i + 1] ?? null;
         if (flow(u, true) !== 'ok') return false;
       }
@@ -870,7 +891,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       held = [];
       for (const u of last) if (flow(u, false) !== 'ok') return false;
       return held.length === 0 && colsIn(region).every((c) => !overCol(c));
-    } finally { held = outer; }
+    } finally { held = outer; early = outerEarly; }
   };
   /** Whether the region's columns came out near level (what each column holds, not its box): no column holding under a third of the fullest, or ending more than LONE_MM short of it
    *  (a unit that cannot be shared may stand beside the words after it). */
@@ -881,14 +902,31 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (Math.min(...hs) <= 0.5 && Math.max(...hs) > BAND_MM + 0.5) return false;
     return Math.min(...hs) >= Math.max(...hs) / 3 || Math.max(...hs) - Math.min(...hs) <= LONE_MM;
   };
+  /** The least height, mm, at which `us` fit the current region's columns, or null where they do not fit its room; the region is laid again at its room. */
+  const leastOf = (us: readonly Unit[]): number | null => {
+    const full = room();
+    if (!relay(us, full)) { relay(us, null); return null; }
+    let lo = 0, hi = full;
+    while (hi - lo > 0.5) { const mid = (lo + hi) / 2; if (relay(us, mid)) hi = mid; else lo = mid; }
+    relay(us, null);
+    return hi + BALANCE_SLACK_MM;
+  };
   /** The current region's columns balanced: the least height (to half a millimetre) at which what it holds still fits, so its columns end level. False (the region as it was) when it cannot be. */
   const balance = (loose = false): boolean => {
     const us = joined(placed), full = room();
-    let lo = 0, hi = full;
-    while (hi - lo > 0.5) { const mid = (lo + hi) / 2; if (relay(us, mid)) hi = mid; else lo = mid; }
     // (laid a little taller than the least height: at the very edge a column's fraction of a pixel decides, and a single chart went to the second column beside an empty first, run8 proof)
     // (`loose`: as short as what it holds allows even when the columns cannot end level, a chart that does not break standing alone in its column)
-    if (relay(us, Math.min(full, hi + BALANCE_SLACK_MM)) && (loose || level())) return true;
+    const least = (defer: boolean): number | null => {
+      let lo = 0, hi = full;
+      while (hi - lo > 0.5) { const mid = (lo + hi) / 2; if (relay(us, mid, defer)) hi = mid; else lo = mid; }
+      return relay(us, Math.min(full, hi + BALANCE_SLACK_MM), defer) && (loose || level()) ? hi : null;
+    };
+    // (and, where a figure or a chart opens the region, with it at the head of the second column, the words that follow it filling the first: a chart alone over its column
+    // could not end level with the words beside it, 40 to 70 mm of the column blank over each plate of where-resistance, 15 Dec)
+    const a = least(false), b = us.length > 1 && floats(us[0]!) ? least(true) : null;
+    const defer = b != null && (a == null || b < a - BAND_MM);
+    const h = defer ? b : a;
+    if (h != null) { relay(us, Math.min(full, h + BALANCE_SLACK_MM), defer); return true; }
     relay(us, null);
     return false;
   };
@@ -896,20 +934,28 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   /** A story's plate on this sheet: under what the current region holds (balanced) or across its empty head, its figure as large as the room left allows (times the version's scale) and no
    *  smaller than `least` of that, its words filled beside the figure; the units that go on under it, or null (the sheet as it was) when it does not fit. A plate alternates sides, the opening one
    *  at the left for its initial; a block of few words, or one whose view was printed before, is a column plate (half the width), its words and chart down the other column. */
-  const tryPlate = (s: Story, t: Try, least = MIN_FIG_SHARE, under = false): HTMLElement[] | null => {
+  const tryPlate = (s: Story, t: Try, least = MIN_FIG_SHARE, under = false, atFoot = false): HTMLElement[] | null => {
     const above = region, aboveUnits = joined(placed);
+    // (`atFoot`: a figure with no words of its own (headless) set at the sheet's foot, under the region that holds the words before it, which go on filling that region over it
+    // (the journal's float at a page's foot): set under its words, between two regions, the words after it could not fill the room left under it, a question too tall for it, and the
+    // sheet's foot stood blank, where-resistance pp. 2 to 6, 15 Dec. One a sheet, and only under words)
+    if (atFoot && (regionEmpty() || kidsOf(sheet).some((k) => classed(k, 'at-foot')) || s.head.length || s.paras.length)) return null;
+    /** the least height the region's words take, mm, balanced (atFoot) */
+    const need = atFoot ? leastOf(aboveUnits) : 0;
+    if (need == null) return null;
     // (a region that cannot end level keeps the plate off this sheet: what it holds is never floated past the plate's heading, where it would read as the next block's (Varices 8, 13 Dec))
     // (never over a chart alone in its column beside an empty one: the block goes on in the empty column instead, its heading and words beside the chart (design lead ruling, 14 Dec pm,
     // the item 32 rule; the fill measurement found 8 such columns), in a version that sets a block in the columns, and the sheet's judge picks)
-    if (!regionEmpty() && !balance()) return null;
-    const wasEmpty = regionEmpty();
+    if (!atFoot && !regionEmpty() && !balance()) return null;
+    const wasEmpty = !atFoot && regionEmpty();
     // (a sheet with nothing on it, not even the cover: a figure is as large there as the sheet allows)
     const bare = fresh() && !bandsOf(sheet).length;
     const b = doc.createElement('div');
     b.className = 'band plate-band';
-    if (wasEmpty) sheet.insertBefore(b, region); else { sheet.append(b, foot); newRegion(); }
+    if (atFoot) { b.classList.add('at-foot'); sheet.insertBefore(b, foot); } else if (wasEmpty) sheet.insertBefore(b, region); else { sheet.insertBefore(b, tail()); newRegion(); }
     const fail = (): null => {
       drop(b);
+      if (atFoot) { relay(aboveUnits, null); return null; }
       // (laid again as they were, the columns go on from where they had reached: a block set in them next follows in its order)
       if (!wasEmpty) { drop(region); region = above; relay(aboveUnits, null); } else col = region.firstElementChild as HTMLElement;
       return null;
@@ -919,7 +965,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (a group of panels is the page's width as a hero is, set smaller by a version's scale)
     const big = s.hero || s.group;
     const rows = side === 'r' ? s.left! : s.rows, share = big ? HERO_W_SHARE : s.half ? HALF_W_SHARE : FIG_W_SHARE;
-    const page = roomOf(o.box), avail = room();
+    const page = roomOf(o.box), avail = room() - need;
     // (a hero is as tall as HERO_SHARE of the room and never made smaller by a version's scale: it is the page's picture)
     // (a group of tall panels, a 2 x 2 of a figure and its monitor, is as tall as GROUP_TALL_SHARE of the page where that lets it span the measure: at a hero's height it stood in the middle with
     // 45% of the width blank, outside audit 14 Dec item 10)
@@ -993,13 +1039,17 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       }
       // (all of the block beside its figure: the words after it go on there, a whole unit at a time, while they fit (design lead, 15 Dec: text never waits for a figure; the paper
       // beside a figure whose own words ended stood blank, 3 to 15% of the page on the 8 talks))
-      const took = rest.length ? NO_TOOK : besideMore(els.text, over);
-      if (room() >= FIT_MM) return { plate: els.plate, rest, g, took };
+      // (and where what is left of the block is its figures and charts alone, which wait under the plate: the words after them come up beside the figure, and the stream after the plate
+      // starts with them (circulation p3, 15 Dec: the profile left under its plate, the paper beside the figure half blank))
+      const waitsOnly = rest.length > 0 && !(!aimsOut && kept === 0) && rest.every((e) => !wordsOnly(e) || classed(e, 'src'));
+      const took = atFoot ? null : !rest.length ? besideMore(els.text, over) : waitsOnly ? besideMore(els.text, over, restUnits(s, rest)) : null;
+      if (atFoot ? relay(aboveUnits, null) : room() >= FIT_MM) return { plate: els.plate, rest, g, took };
       for (const k of kidsOf(b)) drop(k);
       return null;
     };
     // (whether what is left of the block fits the columns under the plate, on this sheet; the columns are left empty again)
     const keeps = (rest: HTMLElement[]): boolean => {
+      if (atFoot) return relay(aboveUnits, null);
       const ok = relay(restUnits(s, rest), null);
       for (const c of colsIn(region)) c.replaceChildren();
       col = region.firstElementChild as HTMLElement;
@@ -1117,8 +1167,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (centred) plate.style.setProperty('--fx', `${Math.max(0, (page.w - g.figW) / 2).toFixed(2)}mm`);
     laidPlates++;
     shrunk += Math.max(0, 1 - g.figH / Math.max(1, full));
-    col = region.firstElementChild as HTMLElement;
-    placed = [];
+    // (at the foot, the region over it goes on from where its words reach)
+    if (atFoot) relay(aboveUnits, null);
+    else { col = region.firstElementChild as HTMLElement; placed = []; }
     return rest;
   };
   /** How deep a plate's words reach under its top, mm (what is beside the figure, not the floats that trace it); 0 when it cannot be read. */
@@ -1136,7 +1187,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (!wasEmpty && !balance() && !balance(true)) return null;
     const b = doc.createElement('div');
     b.className = 'band wide-band';
-    if (wasEmpty) sheet.insertBefore(b, region); else { sheet.append(b, foot); newRegion(); }
+    if (wasEmpty) sheet.insertBefore(b, region); else { sheet.insertBefore(b, tail()); newRegion(); }
     // (in a copy of its block's section, so the block's own styles reach it)
     const holderEl = u.from ? u.from.cloneNode(false) as HTMLElement : doc.createElement('div');
     if (u.from) { fromOf.set(holderEl, u.from); if (!u.first) holderEl.classList.add('cont'); }
@@ -1168,62 +1219,102 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   const aimsUnit = (): Unit => ({ el: aims!, from: null, first: true, last: true });
   const tocUnit = (): Unit[] => (toc ? [{ el: toc, from: null, first: true, last: true }] : []);
 
-  /** What a story does on this sheet: its plate (the units that go on under it), its pieces in the columns (null), or the sheet ends before it ('end'). */
   /**
    * Lays the units after a plate's block (nextUnits) in the words' box beside its figure, in order, while the box stays within the figure's height (`over`): words only, a heading only with
-   * the whole of its first words after it, never past a figure, a chart, a table or a plate, which keep their order; a paragraph that does not fit whole breaks between its sentences there,
-   * its rest going on in the columns (design lead, 15 Dec: text never waits for a figure; the paper beside a figure whose own words ended stood blank, 3 to 15% of the page on the 8 talks).
-   * How many units were laid whole, and the rest of the one broken, if any.
+   * the first words it heads, a paragraph that does not fit whole broken between its sentences there, its rest going on in the columns (design lead, 15 Dec: text never waits for a figure;
+   * the paper beside a figure whose own words ended stood blank, 3 to 15% of the page on the 8 talks). A figure, a chart or a table met on the way waits (BESIDE_SKIP of them), and so does
+   * the figure of a block set as a plate: its heading and words run on beside this figure and its figure follows right under it, a plate of its own, with the words after it beside it
+   * (the journal flow: one stream of words through the frames, the figures floats; a block's plate that came next stopped the words, and the paper beside a short block's figure stood
+   * blank, circulation p2, 15 Dec). The stream that goes on after the plate in place of `own` (the plate's own figures left to wait) and nextUnits, or null when nothing was laid.
    */
-  const besideMore = (text: HTMLElement, over: () => boolean): Took => {
-    let i = 0;
-    const skipped: Unit[] = [];
-    const done = (rest: Unit | null, used: number): Took => ({ used, skipped: rest || used ? skipped.slice() : [], rest });
-    let used = 0;
-    while (i < nextUnits.length) {
-      const u = nextUnits[i]!, w = nextUnits[i + 1];
+  const besideMore = (text: HTMLElement, over: () => boolean, own: readonly Unit[] = []): Took => {
+    const list = [...own, ...nextUnits], skipped: Unit[] = [], skippedAt: number[] = [], grown: { at: number; n: number; u: Unit }[] = [];
+    let i = 0, used = 0, rest: Unit | null = null;
+    const pass = (u: Unit, at: number): void => { skipped.push(u); skippedAt.push(at); };
+    while (i < list.length) {
+      const u = list[i]!;
+      // (a block set as a plate: taken apart, its heading and words in the stream, its figure waiting as a plate with no heading of its own)
+      if (u.story && !u.band && skipped.length < BESIDE_SKIP) {
+        const pieces = u.fallback ?? [], words1 = pieces[0] ? wordsPast(pieces[0], pieces.slice(1)) : undefined;
+        const sp = pieces[0] && words1 ? headAhead(pieces[0], words1, pieces[0]) : null;
+        if (sp) {
+          const parts = [sp.head, ...pieces.slice(1)];
+          list.splice(i, 1, ...parts);
+          grown.push({ at: i, n: parts.length, u });
+          pass({ ...sp.fig, band: headless(u.story) }, i);
+          continue;
+        }
+      }
       if (u.story || u.band || wideOf(u) || classed(u.el, 'rail') || classed(u.el, 'aims')) break;
       // (a figure, a chart or a table of the stream waits: it follows the words laid here, right under the plate, in its order, and the words after it come up beside the figure
       // (text never waits for a figure: Sites 4, 15 Dec, a chart next in line left the third of the page beside the lobule blank))
       if (carriesFig(u.el, 8) || !wordsOnly(u.el)) {
         if (skipped.length >= BESIDE_SKIP) break;
-        skipped.push(u);
+        pass(u, i);
         i++;
         continue;
       }
-      const pair = headOnly(u) ? (w && texty(w) && !w.story && !carriesFig(w.el, 8) && w.from === u.from ? [u, w] : null) : [u];
-      if (!pair) break;
-      const qs = pair.flatMap((x) => [x.el, ...(x.tail ? [x.tail] : [])].map((e) => e.cloneNode(true) as HTMLElement));
+      // (a heading goes only with the first words it heads, past its block's figures and charts, which wait)
+      let j = i + 1;
+      if (headOnly(u)) while (list[j] && list[j]!.from === u.from && waits(list[j]!)) j++;
+      const w = list[j];
+      if (headOnly(u) && !(w && texty(w) && !w.story && !carriesFig(w.el, 8) && w.from === u.from)) break;
+      const passed = headOnly(u) ? list.slice(i + 1, j) : [];
+      if (skipped.length + passed.length > BESIDE_SKIP) break;
+      const pair = headOnly(u) ? [u, w!] : [u], end = headOnly(u) ? j : i;
+      const els = (x: Unit): HTMLElement[] => [x.el, ...(x.tail ? [x.tail] : [])].map((e) => e.cloneNode(true) as HTMLElement);
+      const qs = pair.flatMap(els);
       text.append(...qs);
-      if (!over()) { i += pair.length; used = i; continue; }
+      if (!over()) { passed.forEach((x, k) => pass(x, i + 1 + k)); i = end + 1; used = i; continue; }
       for (const q of qs) drop(q);
-      // (a paragraph alone breaks between its sentences: the longest head that fits stays, two sentences or one long one, and the rest goes on)
-      const p0 = pair.length === 1 && u.breaks ? u.el.firstElementChild as HTMLElement | null : null, said = p0 ? sentencesOf(p0.textContent ?? '') : [];
-      if (!p0 || said.length < 2) break;
+      // (a paragraph breaks between its sentences: the longest head that fits stays, two sentences or one long one, and the rest goes on; under its heading too. Or between its
+      // words, as a journal breaks a paragraph at a figure's foot, where that keeps LINES_CHARS more of it beside the figure and leaves WIDOW_CHARS or more of it on each side (the
+      // rule the columns break by, design lead 14 Dec pm): beside a figure a long sentence that did not fit left the paper beside it blank)
+      const last = pair.at(-1)!, p0 = last.breaks ? last.el.firstElementChild as HTMLElement | null : null, text0 = p0?.textContent ?? '';
+      if (!p0) break;
       const shell = (words: string, cont: boolean): HTMLElement => {
-        const e = u.el.cloneNode(false) as HTMLElement, q = p0.cloneNode(false) as HTMLElement;
+        const e = last.el.cloneNode(false) as HTMLElement, q = p0.cloneNode(false) as HTMLElement;
         q.textContent = words;
         e.append(q);
         if (cont) e.classList.add('cont');
         return e;
       };
-      let lo = 0, hi = said.length - 1;
-      while (lo < hi) {
-        const k = Math.ceil((lo + hi) / 2), h = shell(said.slice(0, k).join(' '), classed(u.el, 'cont'));
-        text.append(h);
-        if (over()) hi = k - 1; else lo = k;
-        drop(h);
-      }
-      if (lo < 1 || (lo < 2 && said[0]!.length < WIDOW_CHARS) || (said.length - lo < 2 && said.at(-1)!.length < WIDOW_CHARS)) break;
-      text.append(shell(said.slice(0, lo).join(' '), classed(u.el, 'cont')));
-      return done({ ...u, el: shell(said.slice(lo).join(' '), true), first: false, goesOn: true }, i + 1);
+      const before = pair.slice(0, -1).flatMap(els);
+      text.append(...before);
+      /** The most of `bits` (sentences or words) whose head fits beside the figure. */
+      const most = (bits: string[]): number => {
+        let lo = 0, hi = bits.length - 1;
+        while (lo < hi) {
+          const k = Math.ceil((lo + hi) / 2), h = shell(bits.slice(0, k).join(' '), classed(last.el, 'cont'));
+          text.append(h);
+          if (over()) hi = k - 1; else lo = k;
+          drop(h);
+        }
+        return lo;
+      };
+      const said = sentencesOf(text0), words = text0.split(' ');
+      const s1 = said.length > 1 ? most(said) : 0;
+      const bySaid = s1 >= 1 && !(s1 < 2 && said[0]!.length < WIDOW_CHARS) && !(said.length - s1 < 2 && said.at(-1)!.length < WIDOW_CHARS);
+      const w1 = most(words), wHead = words.slice(0, w1).join(' '), wTail = words.slice(w1).join(' ');
+      const byWords = wHead.length > WIDOW_CHARS && wTail.length >= WIDOW_CHARS && wHead.length >= (bySaid ? said.slice(0, s1).join(' ').length : 0) + LINES_CHARS;
+      if (!bySaid && !byWords) { for (const q of before) drop(q); break; }
+      const [head, tail] = byWords ? [wHead, wTail] : [said.slice(0, s1).join(' '), said.slice(s1).join(' ')];
+      text.append(shell(head, classed(last.el, 'cont')));
+      passed.forEach((x, k) => pass(x, i + 1 + k));
+      rest = { ...last, el: shell(tail, true), first: false, goesOn: true };
+      used = end + 1;
+      break;
     }
-    // (only the figures passed before words that were laid wait: one passed with nothing laid after it keeps its place)
-    const kept = skipped.filter((x) => nextUnits.indexOf(x) < used);
-    return { used, skipped: kept, rest: null };
+    if (!used) return null;
+    // (only the figures passed before words that were laid wait: one passed with nothing laid after it keeps its place; a block taken apart and not reached is whole again)
+    const kept = skipped.filter((_, k) => skippedAt[k]! < used);
+    for (const g of grown.reverse()) if (g.at >= used) list.splice(g.at, g.n, g.u);
+    return { next: [...(rest ? [rest] : []), ...kept, ...list.slice(used)], all: own.length > 0 };
   };
+  /** A block's story as the plate of its figure alone, its heading and words gone on ahead of it: no heading, no words of its own; the words after it fill beside it. */
+  const headless = (s: Story): Story => ({ ...s, head: [], line: null, eqs: null, after: [], paras: [], asks: [], lead: false });
   /** The units after the story being laid as a plate, in order (laySheet sets them), and what the plate laid took beside its figure (besideMore). */
-  let nextUnits: readonly Unit[] = [], tookBeside: Took = NO_TOOK;
+  let nextUnits: readonly Unit[] = [], tookBeside: Took = null;
   const plateStep = (u: Unit, t: Try): Unit[] | null | 'end' => {
     const s = u.story!;
     let laid = tryPlate(s, t);
@@ -1232,7 +1323,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (under the cover, page 1's only band, a figure may be smaller still rather than print in a column: page 1 is never the cover alone; not a group, whose panels would be small)
     if (!laid && !s.group && fresh() && bandsOf(sheet).length) laid = tryPlate(s, t, COVER_FIG_SHARE);
     if (laid) {
-      const rest = restUnits(s, laid);
+      // (the plate's own leftovers taken into the stream beside it: what goes on is that stream)
+      const took = tookBeside as Took;
+      const rest = took?.all ? [] : restUnits(s, laid);
       // (the objectives under the opening plate when they fit there (tryPlate), else in the columns after what is left of block 1, ahead of the running order: never between block 1's
       // words and its sources (recompensation p1, "Sources: Baveno VIII 3.15" under "By the end you can", design lead's A4, 14 Dec))
       if (!aimsOut) {
@@ -1345,8 +1438,17 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   };
   /** A group's picture that waited for the next sheet, set under its block's words on this one, as large as the room left allows and down to where its names print at NAME_FLOOR_PT
    *  (design lead ruling A, 14 Dec pm: the 6.5 pt floor is the hard rule, the panels' least share gives way to it). */
-  const underWords = (pic: Unit, t: Try): boolean =>
-    !!pic.band && !!tryPlate({ ...pic.band, head: [], line: null, eqs: null, after: [], paras: [], asks: [], lead: false, hero: !!pic.band.group || pic.band.hero }, t, MIN_FIG_SHARE, true);
+  // (the words that come next in line, `after`, fill beside it where it leaves a measure (besideMore, tookBeside): text never waits for a figure, and a group set under its words
+  // stood in the middle of the page with paper both sides, where-resistance pp. 3 to 6, 15 Dec)
+  const underWords = (pic: Unit, t: Try, after: readonly Unit[] = []): boolean => {
+    nextUnits = after;
+    tookBeside = null;
+    const own = pic.band ? { ...headless(pic.band), hero: !!pic.band.group || pic.band.hero } : null;
+    // (at the sheet's foot first, the words after it filling the region over it; else between the regions, the words after it beside it and under it)
+    const ok = !!own && (!!tryPlate(own, t, MIN_FIG_SHARE, true, true) || !!tryPlate(own, t, MIN_FIG_SHARE, true));
+    nextUnits = [];
+    return ok;
+  };
   /** Lays one sheet from `q` (the units still to place, in order) with version `t`: what is left for the next sheet, and the marks the sheet is judged by. */
   const laySheet = (q: readonly Unit[], t: Try, close = false): { rest: Unit[]; marks: SheetMarks } => {
     laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false; frontKept = false;
@@ -1359,10 +1461,13 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const underAgain = (): boolean => {
       const f = floated[0];
       if (!f?.band || (triedUnder.get(f) ?? -1) >= puts) return false;
-      const ok = underWords(f, t);
+      const src = tailOf(f), ok = underWords(f, t, [...src, ...queue]);
       triedUnder.set(f, puts);
-      if (ok) queue.unshift(...tailOf(floated.shift()!));
-      return ok;
+      if (!ok) return false;
+      floated.shift();
+      const took = tookBeside as Took;
+      if (took) queue.splice(0, queue.length, ...took.next); else queue.unshift(...src);
+      return true;
     };
     newSheet(q[0], close || endOnly(q));
     const queue = [...q];
@@ -1416,7 +1521,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       }
       if (u.story) {
         nextUnits = queue.slice(1);
-        tookBeside = NO_TOOK;
+        tookBeside = null;
         const r = plateStep(u, t);
         nextUnits = [];
         // (text never waits for a figure (design lead, 15 Dec, the journal float rule: 90% of the short columns on the 8 talks were a sheet ended before a figure, a case or a table
@@ -1433,7 +1538,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           if (fr === sp.head) { if (!regionEmpty()) balance(); break; }
           queue.splice(0, 1, ...(fr === 'ok' ? [] : [fr]), ...pieces.slice(1));
           // (its figure waits for the next sheet's head, a plate with no heading of its own, the words that come next in line beside it (besideMore))
-          floated.push({ ...sp.fig, band: { ...u.story, head: [], line: null, eqs: null, after: [], paras: [], asks: [], lead: false } });
+          floated.push({ ...sp.fig, band: headless(u.story) });
           ranAhead.add(blockOf(sp.head));
           if (fr !== 'ok') break;
           continue;
@@ -1441,7 +1546,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         // (a block that opens the notes and is set in the columns still carries the objectives and the running order: they head its first column)
         if (!r && !aimsOut) { aimsOut = true; queue.splice(0, 1, ...(aims ? [aimsUnit()] : []), ...tocUnit(), ...u.fallback!); continue; }
         // (with the units laid beside its figure after it)
-        queue.splice(0, 1 + (r ? tookBeside.used : 0), ...(r ?? u.fallback!), ...(r ? afterBeside(tookBeside) : []));
+        const took = tookBeside as Took;
+        if (r && took) queue.splice(0, queue.length, ...r, ...took.next); else queue.splice(0, 1, ...(r ?? u.fallback!));
         continue;
       }
       const st = t.strip ? stripOf(u, doc) : null;
@@ -1478,12 +1584,12 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         // (the words after it go on beside the picture where it is set with room beside it, as beside a plate; its Sources line first (L3))
         const src = tailOf(u);
         nextUnits = [...src, ...queue.slice(1)];
-        tookBeside = NO_TOOK;
+        tookBeside = null;
         const set = tryPlate(own, t);
         nextUnits = [];
         if (set) {
-          const used = tookBeside.used;
-          queue.splice(0, 1 + Math.max(0, used - src.length), ...(used < src.length ? src : []), ...afterBeside(tookBeside));
+          const took = tookBeside as Took;
+          queue.splice(0, took ? queue.length : 1, ...(took ? took.next : src));
           continue;
         }
         if (!(fresh() && !bandsOf(sheet).length)) {
@@ -1521,10 +1627,18 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // (a figure or chart taller than any column left on the sheet waits for the next sheet's head, and what follows runs on here ahead of it: the next block's heading and words,
       // its own figure behind it, so figures keep their order (the journal float rule: text never waits for a figure, design lead 15 Dec; a chart too tall for the region under
       // a group left it blank, 52 mm, Ascites 5, lobule 2))
+      // (in an empty region, first set smaller in its first column, down to its names' floor, where that fills the region instead (elastic, design lead rule 3):
+      // a chart a few millimetres too tall for the room under a group left all of it blank, outflow 7)
       const w2 = queue[1];
+      if (r === u && floats(u) && regionEmpty()) {
+        col = region.firstElementChild as HTMLElement;
+        put(u);
+        const f = u.el.matches('figure.pic') ? u.el : kidsOf(u.el)[0]!;
+        if (!over() || elastic(f, () => !over())) { queue.shift(); continue; }
+        undo(u);
+      }
       if (r === u && floats(u) && w2 && (w2.story || ahead(w2, u)) && blockOf(w2) !== blockOf(u)) {
         floated.push(queue.shift()!);
-        if (regionEmpty()) col = region.firstElementChild as HTMLElement;
         continue;
       }
       queue[0] = r;

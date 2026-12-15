@@ -873,8 +873,8 @@ test('figures float and words flow: a figure that does not fit the rest of its c
     cols.forEach((c, i) => {
       const next = cols[i + 1];
       if (!next) return;
-      // (a column short of its room only where the next column opens with a figure that waited for it: never past its section, so the room it leaves is the section's end)
-      const opens = next.children[0]?.children[0], waited = !!opens && opens.matches('div.top') && opens.children[0]?.classList.contains('fig');
+      // (a column short of its room only where the next column opens with a figure or a chart that waited for it, a float at the column's head)
+      const opens = next.children[0]?.children[0], waited = !!opens && opens.matches('div.top') && ['fig', 'pic'].some((k) => opens.children[0]?.classList.contains(k));
       // (or with a heading the room left could not hold with three lines of its words under it (design lead ruling, 14 Dec pm))
       const headed = !!opens && opens.matches('div.top') && opens.children.some((k) => k.tagName === 'h2') && c.clientHeight - c.scrollHeight < 14 + 26 + 56 + 70 + 3 * LINE_PX;
       assert.ok(c.scrollHeight >= 0.85 * c.clientHeight || waited || headed,
