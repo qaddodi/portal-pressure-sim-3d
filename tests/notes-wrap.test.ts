@@ -1384,3 +1384,11 @@ test('a chart beside a plate\'s figure is as wide as the room allows, between fo
   assert.equal(none.share, CHART_SHARE);
   assert.ok(none.over, 'where not even the narrowest fits the caller still sees an overflow and drops it');
 });
+
+test('a plate\'s key line is set across the whole measure in the versions that ask (Try.keyFull), and at its own 150 mm measure otherwise', () => {
+  const d = new Doc(), s = storyOf(asEl(block(d, { fig: { aspect: HERO_ASPECT }, say: 6, kick: true })))!;
+  const g = plateOf(s.rows, s.aspect, letter.w, figShare(letter.h), s.key);
+  const line = (full: boolean): El => (plateEls(s, g, 'l', 0, full) as unknown as Record<string, El>).head!.children.find((c) => c.className === 'line-say')!;
+  assert.equal(line(true).vars['max-width'], 'none');
+  assert.equal(line(false).vars['max-width'], undefined);
+});

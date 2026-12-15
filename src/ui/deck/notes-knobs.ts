@@ -4,9 +4,9 @@
 // The rule is general, not a list of cases: record which knobs each laying reads, and skip a version that agrees on all of them.
 
 /** The knobs of a version: everything a version says of how a sheet is laid. */
-export interface Knobs { scale: number; spill: boolean; snug?: boolean; grow?: boolean; strip?: boolean; runOn?: boolean; bleed?: boolean }
+export interface Knobs { scale: number; spill: boolean; snug?: boolean; grow?: boolean; strip?: boolean; runOn?: boolean; bleed?: boolean; keyFull?: boolean }
 /** Every knob a version has (a new one is added here, or the rule cannot see it and skips versions it should lay: tests/notes-knobs.test.ts holds the list to the interface's own). */
-export const KNOB_NAMES: readonly (keyof Knobs)[] = ['scale', 'spill', 'snug', 'grow', 'strip', 'runOn', 'bleed'];
+export const KNOB_NAMES: readonly (keyof Knobs)[] = ['scale', 'spill', 'snug', 'grow', 'strip', 'runOn', 'bleed', 'keyFull'];
 
 /** A version that records which of its knobs are read: lay the sheet with `probe`, then `used` holds them. */
 export function watched<T extends Knobs>(t: T): { probe: T; used: ReadonlySet<keyof Knobs> } {

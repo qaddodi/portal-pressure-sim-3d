@@ -439,10 +439,13 @@ export function paraEl(s: Story, text: string, cont = false, lead = false): HTML
 
 /** The plate's elements for a story at a figure size: the section (`slide plate`), its head (the kicker and title across), its body (the figure at the left, out of the flow and behind the
  *  words, as tall as `--fh`), and the words' box beside it with the floats in it (the key line goes in the head, across). The background and the questions are added by the one who measures (fill). */
-export function plateEls(s: Story, g: Plate, side: 'l' | 'r' = 'l', bleed = 0): { plate: HTMLElement; head: HTMLElement; body: HTMLElement; text: HTMLElement } {
+export function plateEls(s: Story, g: Plate, side: 'l' | 'r' = 'l', bleed = 0, keyFull = false): { plate: HTMLElement; head: HTMLElement; body: HTMLElement; text: HTMLElement } {
   const plate = make(s.sec, 'section', `${s.sec.className} plate${side === 'r' ? ' at-r' : ''}`), head = make(s.sec, 'div', 'plate-head');
   // (the key line across, under the title, before the figure: it never wraps round it, rec 2)
-  head.append(...s.head.map(copy), ...(s.line ? [copy(s.line)] : []), ...(s.eqs ? [copy(s.eqs)] : []));
+  const line = s.line ? copy(s.line) : null;
+  // (the key line across the whole measure: the 150 mm it is set at, handout.ts, leaves the paper to the right of its lines blank)
+  if (line && keyFull) line.style.setProperty('max-width', 'none');
+  head.append(...s.head.map(copy), ...(line ? [line] : []), ...(s.eqs ? [copy(s.eqs)] : []));
   const body = make(s.sec, 'div', 'plate-body'), text = make(s.sec, 'div', 'plate-text');
   body.style.setProperty('--fw', `${g.figW.toFixed(2)}mm`);
   // (a figure that bleeds: its box runs `bleed` mm past the type area at its outer side, and the words keep the measure they had, so each float is that much shorter from the plate's own edge)
