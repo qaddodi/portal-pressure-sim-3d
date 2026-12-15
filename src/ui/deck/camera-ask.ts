@@ -32,7 +32,7 @@ export const notesCamera = { wholeRoute: false, stationWiden: 1 };
  * sinusoid, central vein) keeps every zoom, which is what that figure teaches. The reader's own app never widens.
  */
 export const STATION_WIDEN = 1.4;
-/** The widening the notes give a panel named `label`, among the panels of its figure (`siblings`: every panel's name, null for a picture with none): only a figure that does not step between stations. */
+/** The widening the notes give a panel named `label`: `siblings` are the names of every panel of its figure (null for none). Only a figure that does not step between stations is widened. */
 export const stationWidenFor = (label: string | null, siblings: readonly (string | null)[] = []): number =>
   siblings.every((x) => x === label) ? STATION_WIDEN : 1;
 /** The lobule cameras the notes widen: the sinusoid's and the central vein's stations (the portal tract's close-up is the lesion itself and keeps its zoom). */
@@ -49,7 +49,8 @@ export function cameraAsk(v: View, at: CathState | null): CameraAsk {
   // (the catheter's own shots: the tip close up, the balloon just behind it and the vein ahead (2D cathFocus 'tip', both). The route step keeps the slide's own, the whole way in)
   const close = body ? closeUpOf(at) : null;
   // (print notes: a station that does not step is framed wider, so the hexagon's corners stand in the tile)
-  const wide = notesCamera.stationWiden > 1 && view === 'lobule' && isWidenedStation(v.scene?.lobuleCam) && v.shot && typeof v.shot === 'object' ? widened(v.shot, notesCamera.stationWiden) : null;
+  const station = notesCamera.stationWiden > 1 && view === 'lobule' && isWidenedStation(v.scene?.lobuleCam);
+  const wide = station && v.shot && typeof v.shot === 'object' ? widened(v.shot, notesCamera.stationWiden) : null;
   const shot = wide ?? (close ? tipCloseShot(close) : null) ?? v.shot;
   return { view, shot, chase: body && at !== null && !(notesCamera.wholeRoute && at === 'route'), own: wide ? true : shot === v.shot };
 }
