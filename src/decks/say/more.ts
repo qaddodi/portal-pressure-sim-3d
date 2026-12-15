@@ -107,7 +107,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     still: 'Her HVPG is still {fact:hvpg.ge-10-mmhg}, and that carries a much higher risk of decompensation. A value just below 10 is not reassuring.',
     bmi: 'The {fact:stiffness.cutoff-25-kpa} rule needs a BMI <30. At hers, ANTICIPATE-NASH or NICER estimates the probability, and {fact:nicer.ge-75-pct} means CSPH.',
     start: 'A different patient: LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets} rules CSPH out. He starts diet and exercise.',
-    regress: 'A year on, his LSM has fallen by more than 30%. Without CSPH, a confirmed fall that large may mean regression by a stage.',
+    regress: 'A year on, his LSM has fallen, but not by {fact:lsmfall.ge-30-pct}. Without CSPH, a confirmed fall that large may mean regression by a stage.',
     'regress-lobule': 'Inside the lobule the septa are thinner. In patients regression is slower and uneven, and a falling LSM can also be resolving steatosis.',
     surgery: 'Bariatric surgery adds modest risk without CSPH, needs an expert center with CSPH, and is generally contraindicated once decompensated.',
     drugs: 'SGLT2 inhibitors and GLP-1-based drugs are safe in cACLD for their approved indications. None is approved for the cirrhosis itself.',

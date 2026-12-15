@@ -268,7 +268,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "How far can a 12% weight loss lower the LSM?",
    "cite": "Baveno VIII 2.13, 2.6",
-   "line": "After 1 year, his LSM has fallen from {lsm@start} to {lsm}. A confirmed fall of {fact:lsmfall.ge-30-pct} may mean the fibrosis has regressed by ≥1 stage.",
+   "line": "After 1 year, his LSM has fallen from {lsm@start} to {lsm}, short of the {fact:lsmfall.ge-30-pct} fall that, once confirmed, may mean the fibrosis has regressed by ≥1 stage.",
    "notes": "In MASLD-related cACLD, a weight loss of {fact:weightloss.ge-10-pct} is associated with a fall in LSM of {fact:lsmfall.ge-30-pct} (Baveno VIII 2.13). That reading holds only without CSPH (2.6), and combining it with an improving second test such as the ELF score improves accuracy (2.7). Baveno VIII prefers to read these changes as a change in the risk of liver-related events, not as a fibrosis stage (2.8, 2.9). In the model fibrosis regresses evenly over the year; in patients the course is less regular. The 12% is the slide's own figure.",
    "ask": [
     "His LSM falls from 15 to 10 kPa on two measurements, and he has no CSPH. What may that mean?",

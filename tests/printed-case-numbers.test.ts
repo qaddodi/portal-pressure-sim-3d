@@ -165,3 +165,28 @@ test('the albumin talk prints the case\'s own serum albumin on its tap slide too
   assert.equal(tap, '2.2 g/dL');
   assert.ok(!(copiedOf('albumin')!.slides.find((s) => s.id === 'tap')!.params as { albumin?: number } | null | undefined)?.albumin, 'the tap slide types no albumin of its own');
 });
+
+test('words that say a fall is short of a threshold (or reaches it) are true of the model\'s own two readings, in every talk (owner, 15 Dec: MASLD 12.4 to 9.2 kPa is 26%, short of 30%)', () => {
+  const bad: string[] = [];
+  let n = 0;
+  for (const { d, fps } of talks) {
+    const byId = new Map(d.slides.map((s, i) => [s.id, i]));
+    d.slides.forEach((s, i) => {
+      const at = (a: string | undefined): Fp | null => (a ? fps[byId.get(a) ?? -1] ?? null : fps[i] ?? null);
+      for (const [path, text] of [['line', s.line], ['notes', s.notes]] as const) {
+        for (const sentence of (text ?? '').split(/(?<=[.?!])\s+/)) {
+          const says = /\b(short of|not by|less than|reaches|meets)\b[^.]*?[≥>](\d+)%/.exec(sentence);
+          const reads = [...sentence.matchAll(/\{(\w+)(?:@([\w-]+))?\}/g)];
+          if (!says || reads.length < 2 || reads[0]![1] !== reads[1]![1]) continue;
+          const key = reads[0]![1]!, a = at(reads[0]![2])?.[key], b = at(reads[1]![2])?.[key];
+          if (typeof a !== 'number' || typeof b !== 'number') continue;
+          n++;
+          const fall = ((a - b) / a) * 100, short = /short of|not by|less than/.test(says[1]!), limit = Number(says[2]);
+          if (short !== fall < limit) bad.push(`${d.id}/${s.id} ${path}: says "${says[1]} ≥${limit}%", the model's ${key} falls ${fall.toFixed(1)}% (${a} to ${b})`);
+        }
+      }
+    });
+  }
+  assert.ok(n >= 2, `${n} such sentences judged`);
+  assert.deepEqual(bad, []);
+});
