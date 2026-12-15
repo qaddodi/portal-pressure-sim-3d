@@ -358,7 +358,7 @@ test('no printed leader runs past another name\'s point and no name stands on on
         if (!p || o === g || Math.hypot(p[0] - a[0], p[1] - a[1]) < rho) continue;
         judged++;
         assert.ok(!(p[0] > b.x && p[0] < b.x + b.w && p[1] > b.y && p[1] < b.y + b.h), `${name} at ${mm} mm: "${deep(g).slice(0, 24)}" stands on the point of "${deep(o).slice(0, 24)}"`);
-        const dx = e[0] - a[0], dy = e[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+        const dx: number = e[0] - a[0], dy: number = e[1] - a[1], t: number = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
         assert.ok(!led || Math.hypot(a[0] + dx * t - p[0], a[1] + dy * t - p[1]) >= rho, `${name} at ${mm} mm: "${deep(g).slice(0, 24)}"'s leader runs past the point of "${deep(o).slice(0, 24)}"`);
       }
     }
