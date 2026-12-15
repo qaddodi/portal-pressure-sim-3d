@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { columnAll, layNames, PRINT_STAY, EDGE_MM, WIDTH_SLACK, POINT_CLEAR, WORDS_CLEAR, PROBE_CLEAR } from '../src/ui/deck/figures/names-dom.ts';
+import { columnAll, layNames, PRINT_STAY, EDGE_MM, WIDTH_SLACK, POINT_CLEAR, WORDS_CLEAR, PROBE_CLEAR, STUB } from '../src/ui/deck/figures/names-dom.ts';
 
 class E {
   children: E[] = []; attrs: Record<string, string> = {}; className = ''; readonly tagName: string; readonly ownerDocument: D;
@@ -205,4 +205,19 @@ test('group panels: a later panel of the same view leaves panel a\'s names off; 
   for (const [i, v] of views.entries()) assert.deepEqual(v, ['Central vein', 'Portal tract'], `lobule Fig. 19 panel ${'abc'[i]} names its own view`);
   const same = group(['two-inflows/clot', 'two-inflows/clot#2']).map((s) => nameGroups(s).map(said));
   assert.ok(same[0]!.includes('Hepatic artery') && !same[1]!.includes('Hepatic artery') && !same[1]!.includes('KIDNEY'), `one view: named once, on panel a (${JSON.stringify(same)})`);
+});
+
+// (design lead's N7, 15 Dec 2026: a 3 px pink mark beside a name, lobule Fig. 20b: a name the type scale set over the point its leader named kept its leader, now a stub a few units long,
+//  printed 0.2 mm wide over its halo with round caps: a dot of ink. The cut words, "SPACE OF DISSE", "flow rev", "Portal tract", are the inside-the-box rule above.)
+test('no printed leader is a stub: a name standing at its point keeps no leader, over every talk (N7)', () => {
+  let judged = 0;
+  for (const key of KEYS) for (const mm of [70, 110]) {
+    const svg = laid(key, mm), f = Math.min(...nameGroups(svg).map((g) => boxOf(g).h), Infinity);
+    for (const l of svg.children.filter((k) => k.tagName === 'line' && k.getAttribute('data-halo') == null)) {
+      const len = Math.hypot(Number(l.getAttribute('x2')) - Number(l.getAttribute('x1')), Number(l.getAttribute('y2')) - Number(l.getAttribute('y1')));
+      assert.ok(len >= STUB * f - 0.5, `${key} at ${mm} mm: a leader ${len.toFixed(1)} long`);
+      judged++;
+    }
+  }
+  assert.ok(judged > 500, `${judged} leaders judged`);
 });

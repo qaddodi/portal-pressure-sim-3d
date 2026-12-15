@@ -585,6 +585,8 @@ const NUMERAL_SAID = /^[+\u2212\u2013-]?\d[\d.,]*%?$/;
 
 /** A name further than this from the point it names (in its own heights) with no leader of its own takes one to it on paper. */
 export const LEAD_NEED = 0.6;
+/** A leader shorter than this, in its name's heights, once its name is set on paper, is a stub: the name stands at its point and the leader is left off. */
+export const STUB = 0.3;
 /** The furthest a name is slid along its leader to clear another, in its lines, and the step it is tried at. */
 export const CLEAR_LINES = 2;
 const CLEAR_STEP = 0.25;
@@ -713,7 +715,7 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     }
     return tries.find((m) => fit(i, { ...b, x: b.x + m.dx, y: b.y + m.dy }, a, own)) ?? null;
   };
-  const added: Element[] = [], swap = new Map<Element, Element>();
+  const added: Element[] = [], swap = new Map<Element, Element>(), stubs = new Set<Element>();
   const move = (i: number, d: { dx: number; dy: number }): void => {
     const g = gs[i]!, b = boxes[i]!, a = anchors[i];
     shift(g, d.dx, d.dy);
@@ -773,9 +775,11 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
   boxes.forEach((b, i) => {
     const link = leadOf(i);
     if (off.has(i) || !link) return;
-    const end = ends[link.lead]![link.at === 0 ? 1 : 0], e = nearOn(end, b);
-    if (Math.hypot(e.x - end.x, e.y - end.y) <= 1) return;
+    const end = ends[link.lead]![link.at === 0 ? 1 : 0], e = nearOn(end, b), at = ends[link.lead]![link.at];
+    if (Math.hypot(e.x - end.x, e.y - end.y) <= 1 && Math.hypot(end.x - at.x, end.y - at.y) >= STUB * b.h) return;
     const dot = ends[link.lead]![link.at], to = nearOn(dot, b);
+    // (a name that stands at the point its leader names needs none: the leader would print as a stub, a dot of ink beside its words (lobule Fig. 20b's 3 px mark, N7); it goes, and its dot)
+    if (Math.hypot(to.x - dot.x, to.y - dot.y) < STUB * b.h) { stubs.add(leads[link.lead]!.el); for (const d of dotsAt(svg, dot)) stubs.add(d); return; }
     ends[link.lead]![link.at === 0 ? 1 : 0] = to;
     const el = leads[link.lead]!.el;
     if (tag(el) === 'line') { el.setAttribute(`x${link.at === 0 ? 2 : 1}`, r1(to.x)); el.setAttribute(`y${link.at === 0 ? 2 : 1}`, r1(to.y)); return; }
@@ -791,10 +795,11 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     added.push(make(svg, 'line', { x1: r1(a.x), y1: r1(a.y), x2: r1(e.x), y2: r1(e.y), stroke: ink, 'stroke-width': '1', 'stroke-linecap': 'round', 'data-cleared': '', 'data-for': String(i) }));
     added.push(make(svg, 'circle', { cx: r1(a.x), cy: r1(a.y), r: r1(DOT_R * pic.w), fill: solid(ink), opacity: '0.85', 'data-anchor-dot': '' }));
   });
-  if (!off.size && !added.length && !swap.size) return;
+  if (!off.size && !added.length && !swap.size && !stubs.size) return;
   // (a name left off takes its dot and its leader with it; a reading left off is kept for its caption, `data-dropped`)
   const anyLinks = linkLeaders(all.map((o) => o.b), dots, leads.map((l) => l.ends), pic.w, anchors);
   const gone = marksWith(svg, gs, anyLinks, leads, new Set([...off].map((i) => gs[i]!)));
+  for (const e of stubs) gone.add(e);
   const lost = [...off].map((i) => gs[i]!).filter((g) => !organCaption(g)).map(nameWords).filter(Boolean);
   if (lost.length) svg.setAttribute('data-dropped', [svg.getAttribute('data-dropped'), ...lost].filter(Boolean).join('; '));
   // (the leaders drawn here go over the picture and under every name)
