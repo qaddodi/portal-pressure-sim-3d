@@ -53,7 +53,7 @@ export function tableCols(m: { rowHead: string; cols: readonly { k: string; labe
   label: (c: { k: string; label: string }) => string = (c) => c.label, numbers: ReadonlySet<string> = new Set()): { label: number; cols: number[]; total: number } {
   const lab = Math.max(textMm(m.rowHead, PT.head, 0.12, true), ...m.rows.map((r) => Math.max(textMm(r.title, PT.cell), r.head ? textMm(r.head, PT.site, 0.12, true) : 0)));
   const cell = (c: Cell | undefined, k: string): number => !c || c.kind === 'none' ? 0 : textMm(c.kind === 'ref' ? refText(c) : c.kind === 'blank' ? '○' : c.kind === 'removed' ? 'Removed'
-    : c.kind === 'floor' ? c.text : (numbers.has(k) && c.text ? `${c.text} ` : '') + (ARROW[String(c.arrow)] ?? ''), PT.cell);
+    : c.kind === 'floor' ? c.text : (numbers.has(k) && c.text ? `${paperNumber(k, c.text)} ` : '') + (ARROW[String(c.arrow)] ?? ''), PT.cell);
   const cols = m.cols.map((c, j) => Math.max(textMm(label(c), PT.head, 0.12, true), c.unit ? textMm(c.unit, PT.head) : 0, ...m.rows.map((r) => cell(r.cells[j], c.k))) * ROOM + NUM_PAD_MM);
   const nums = cols.reduce((a, x) => a + x, 0), labW = Math.max(20, Math.min(LABEL_MAX_MM, lab * ROOM, MEASURE_MM - nums - LABEL_PAD_MM)) + LABEL_PAD_MM;
   return { label: labW, cols, total: Math.min(MEASURE_MM, labW + nums) };
@@ -99,6 +99,8 @@ export const noOrphan = (t: string): string => t.replace(/ (?=[^ ]+$)/, '\u00a0'
 const ARROW: Readonly<Record<string, string>> = { 2: '↑↑', 1: '↑', 0: '•', '-1': '↓', '-2': '↓↓' };
 
 const refText = (c: Cell): string => (paperWholeKey(c.k) && c.k !== 'map' && typeof c.v === 'number' && Number.isFinite(c.v) && /\d/.test(c.text) ? fmt(c.v, 0) : c.text);
+/** A pressure prints whole on paper (tokens.ts paperWholeKey, owner 14 Dec): the cell's tile decimals are the screen's. */
+const paperNumber = (k: string, text: string): string => paperWholeKey(k) && Number.isFinite(parseFloat(text)) ? String(Math.round(parseFloat(text))) : text;
 function cellHTML(c: Cell, numbers: ReadonlySet<string> = new Set()): string {
   switch (c.kind) {
     // (a pressure or a gradient prints whole on paper, as in the words: tokens.ts paperWholeKey, "Round gradients whole too", 14 Dec; rounded once, from the model's own number, never
@@ -112,7 +114,7 @@ function cellHTML(c: Cell, numbers: ReadonlySet<string> = new Set()): string {
       const tone = c.eff ? ` data-eff="${c.eff}"` : c.rate ? ` data-rate="${c.rate}"` : '';
       // (the arrow alone: "arrows only in tables no numbers", owner, 14 Dec 9:54 AM ET; "↑ 9" beside a reference row's 9 read as a fault. The number is the reference row's to carry)
       // (a column the deck names in `numbers` prints the patient's number, then its arrow, where arrows alone cannot tell rows apart: TIPS complete's 8, 10 and 12 mm stents, owner, 15 Dec)
-      const num = numbers.has(c.k) && c.text ? `<span class="n">${esc(c.text)}</span> ` : '';
+      const num = numbers.has(c.k) && c.text ? `<span class="n">${esc(paperNumber(c.k, c.text))}</span> ` : '';
       return `<td class="tr${c.arrow === 0 ? ' tz' : ''}"${tone}>${num}<span class="ta">${ARROW[String(c.arrow)] ?? ''}</span>${c.miss ? `<span class="ls">${esc(c.miss)}</span>` : ''}</td>`;
     }
   }
