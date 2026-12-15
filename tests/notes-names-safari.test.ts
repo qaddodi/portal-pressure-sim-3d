@@ -251,6 +251,36 @@ test('every printed figure is set on one type scale (design lead, 15 Dec 2026): 
   assert.ok(judged > 300, `${judged} names judged`);
 });
 
+test('every printed name stands on the point it names or has a leader that ends there (design lead\'s N1, 15 Dec 2026): a name off its anchor with no leader of its own takes one', () => {
+  let led = 0, judged = 0;
+  for (const name of TYPE_CAPTURES) for (const mm of [70, 110]) {
+    const { svg, root } = captured(name);
+    columnAll(root as unknown as Element, PRINT_STAY);
+    layNames(svg as unknown as Element, mm, undefined, undefined, '', PRINT_STAY);
+    const lines = leaderEnds(svg);
+    for (const g of nameGroups(svg)) {
+      const a = anchorOf(g);
+      if (!a || isCaption(g)) continue;
+      const b = standsAt(g), off = Math.hypot(Math.max(0, b.x - a[0], a[0] - b.x - b.w), Math.max(0, b.y - a[1], a[1] - b.y - b.h));
+      judged++;
+      if (off <= 0.6 * b.h) continue;
+      const reach = lines.filter((l) => l.ends.some(([x, y]) => Math.hypot(x - a[0], y - a[1]) < 1.5) && l.ends.some(([x, y]) => x >= b.x - 2 && x <= b.x + b.w + 2 && y >= b.y - 2 && y <= b.y + b.h + 2));
+      assert.ok(reach.length >= 1, `${name} at ${mm} mm: "${deep(g).slice(0, 30)}" stands ${off.toFixed(0)} off what it names and has a leader to it`);
+      led++;
+    }
+  }
+  assert.ok(judged > 60 && led > 20, `${judged} names judged, ${led} on a leader`);
+});
+
+test('one label\'s texts are one name however far apart the screen set them: a station\'s change chip a gap past its value prints with its name (bleed-72h Fig. 5 at 6b1eeecc4)', () => {
+  const lab = { x: 300, y: 120 }, t = (text: string, x: number, look: Look, w: number): Item => ({ k: 'text', text, x, y: 120, w, font: look.font, fill: look.fill, halo: '', haloW: 0, spacing: 0, rot: 0, alpha: 1, lab });
+  const items: Item[] = [t('Portal vein', 20, NAME, 72), t('19', 96, VALUE, 24), t('+9 vs healthy', 144, NAME, 90)];
+  const svg = parse(figureSvg({ stage: { x: 0, y: 0, w: 818, h: 560 }, picture: 'data:,', items, label: 'x' }));
+  const gs = nameGroups(svg);
+  assert.equal(gs.length, 1, 'one name');
+  assert.ok(/Portal vein.*19.*\+9 vs healthy/.test(deep(gs[0]!)), 'its chip with it');
+});
+
 test('on the type scale a name the page\'s words mention is never left off to clear another (design lead, 15 Dec 2026)', () => {
   let kept = 0;
   for (const name of TYPE_CAPTURES) {
