@@ -238,7 +238,13 @@ function layoutOnce(inp: LayoutIn): PlaneLayout {
     if (stops.length) {
       // (The trail's rings and names first, the zones' words then keeping clear of them and of its line.)
       const avoid = [...numBoxes, ...(dotBoxes0(now, was, r + g) as number[][]).map((b) => [...b])];
-      const st = stops.map((s) => { const f = shownReading(pl, s.f); return { x: X(f[pl.x.key]!), y: Y(f[pl.y.key]!), name: s.name }; });
+      // (a stop past the axes' range stands at the plot's rim, its ring whole inside and clear of the axis words along the foot:
+      // cause-treated Fig 13, a ring half out of the plot and its line through "LSM, kPa")
+      const pin = (q: { x: number; y: number }) => {
+        const foot = numBoxes.filter((b) => b[3] > fr.B - 2.2 * fs && b[1] > (fr.T + fr.B) / 2).map((b) => b[1] - 7), yMax = Math.min(fr.B - 7, ...foot);
+        return { x: +Math.min(fr.R - 7, Math.max(fr.L + 7, q.x)).toFixed(1), y: +Math.min(yMax, Math.max(fr.T + 7, q.y)).toFixed(1) };
+      };
+      const st = stops.map((s) => { const f = shownReading(pl, s.f); return { ...pin({ x: X(f[pl.x.key]!), y: Y(f[pl.y.key]!) }), name: s.name }; });
       const bx = trailBoxes0(st, now) as number[][];
       const nm = placeStopNames0(st, fr, fs, [...avoid, ...bx, ...(lineBoxes0(pl, X, Y, fr, fs) as Box[])]) as PlaceStop[];
       trail = { stops: st, names: nm };

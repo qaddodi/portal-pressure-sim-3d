@@ -76,7 +76,7 @@ function routesFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
     // (the slot's leader stays, clear, so two frames still pair up and the words glide)
     const pill = e?.pill, py = pill ? geo.pillsT + pill.row * (geo.ph + geo.pg) : geo.pillsT, lx = pill ? pill.lx : cx;
     shapes.push({
-      k: 'line', x1: lx, y1: geo.barB + 0.15 * f, x2: lx, y2: pill ? py - 0.1 * f : geo.barB + 0.15 * f,
+      k: 'line', x1: lx, y1: geo.barB + 0.15 * f, x2: lx, y2: pill ? Math.max(geo.barB + 0.15 * f, pillTop(py, geo.ph, f, pillText.size!)) : geo.barB + 0.15 * f,
       pen: { color: withAlpha(lead.stroke!, pill ? 1 : 0), w: lead.width!, cap: 'round' },
     });
     shapes.push({
@@ -87,6 +87,9 @@ function routesFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
   const frame: Frame = { w, h, shapes, label: flowsSummary(lay.parts, a.healthy, 'portal') };
   return { frame, tiers: Object.fromEntries(spans.map((s, i) => [s.id, tiers[i]!])), parts: lay.parts };
 }
+
+/** Where a pill's leader ends: 2 px above its words' capitals, so the hairline reaches the name it belongs to and does not stop short in the air (circuit Fig 10, 15 Dec K2). */
+export const pillTop = (py: number, ph: number, f: number, size: number): number => py + ph / 2 + 0.36 * f - 0.72 * size - 2;
 
 function inflowFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
   const f = c.type.sm, w = Math.max(160, c.w), geo = inflowGeo(f);

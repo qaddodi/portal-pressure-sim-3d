@@ -147,3 +147,14 @@ test('the rows of a plane: names from the slide, readings from its state or the 
   assert.deepEqual(trailStops([{ slide: 'a', name: 'Before' }], fp), [{ f: { lsm: 5, plt: 250 }, name: 'Before' }]);
   assert.deepEqual(trailStops(undefined, fp), []);
 });
+
+test('a trail stop past the axes stands whole inside the plot, clear of the axis words, and keeps its name (cause-treated Fig 13, K5)', () => {
+  const ring = { lsm: 22.1, plt: 92 };
+  for (const far of [{ lsm: 80, plt: 20 }, { lsm: 60, plt: 70 }, { lsm: 30, plt: 10 }]) {
+    const L = planeLayout({ plane: planeOf('csph')!, W: 420, H: 167, fs: 13.6, card: true, ring, stops: [{ f: far, name: 'Before cure' }] });
+    const s = L.trail.stops[0]!;
+    assert.ok(s.x >= L.fr.L + 6 && s.x <= L.fr.R - 6 && s.y >= L.fr.T + 6 && s.y <= L.fr.B - 6, `the ring at ${s.x}, ${s.y} is not inside ${JSON.stringify(L.fr)}`);
+    for (const n of L.nums) { const b = n.box; assert.ok(!(s.x > b[0] - 5 && s.x < b[2] + 5 && s.y > b[1] - 5 && s.y < b[3] + 5), `the ring is on the axis word "${n.text}"`); }
+    assert.ok(L.trail.names[0], `the ring at ${s.x}, ${s.y} has no name`);
+  }
+});

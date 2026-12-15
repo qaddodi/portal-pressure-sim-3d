@@ -8,6 +8,7 @@ import type { Rgba } from '../colour.ts';
 import type { Shape } from '../scene.ts';
 import { measure } from '../measure.ts';
 import { measureMath, MI } from '../math-metrics.ts';
+import { paperSize } from '../paper-ink.ts';
 import { pressureColour } from '../profile/pressure-colour.ts';
 import { NOT_SHOWN } from '../fmt.ts';
 import { starlingShown, type Forces } from './model.ts';
@@ -45,7 +46,7 @@ export function wallBlock(out: Shape[], F: Forces | null, c: ChartCtx, W: number
     out.push({ k: 'text', x, y, s, size, weight, color, anchor, baseline: 'alphabetic', ...(o.font ? { font: o.font } : {}), ...(o.halo ? { halo } : {}) });
 
   // ── the equation, in symbols, centred (equation-centred.md); each term set on its own, centred on its measured width, so nothing strips the spaces round an operator ──
-  const eqSize = 22 * u, subK = 0.68, subSize = Math.max(12, eqSize * subK), subDy = eqSize * 0.22;
+  const eqSize = paperSize(22 * u, c.paper), subK = 0.68, subSize = Math.max(12, eqSize * subK), subDy = eqSize * 0.22;
   const op = (s: string): Tok => ({ s: ` ${s} ` });
   const toks: Tok[] = [
     { s: '(' }, { s: MI.P, sub: MI.c }, op('−'), { s: MI.P, sub: MI.i }, { s: ')' }, op('−'),
@@ -64,7 +65,7 @@ export function wallBlock(out: Shape[], F: Forces | null, c: ChartCtx, W: number
   });
 
   // ── the net filtration, one line, centred: "Net filtration 5.8 mmHg out" ──
-  const nBase = y0 + 52 * u, sm = 13 * u, big = 17 * u;
+  const nBase = y0 + 52 * u, sm = 13 * u, big = paperSize(17 * u, c.paper);
   const netWord = S ? f1(Math.abs(S.net)) : NOT_SHOWN, dirWord = S && S.net < 0 ? ' mmHg in' : ' mmHg out';
   const w1 = measure('Net filtration', sm, 500) + 0.3 * sm, w2 = measure(netWord, big, 600), w3 = measure(dirWord, sm, 500), nx = W / 2 - (w1 + w2 + w3) / 2;
   text(nx, nBase, 'Net filtration', sm, 500, K.text3);

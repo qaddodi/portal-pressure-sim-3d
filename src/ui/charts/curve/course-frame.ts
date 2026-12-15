@@ -114,11 +114,11 @@ export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: A
     }
     const word = (text: string, p: Any, tone?: string, key = 'cv.dname') => { if (p) say(p.x, p.y, text, lk(key, {}, tone), { anchor: p.anchor }); };
     word(co.words.start, labels.start);
-    // (on paper the first word is set in two short rows when, in one, it would run across the decision's upright line: "Tense ascites" under "Stent or not", Landmark trials 15)
-    const bw = mw(co.words.before, f, true), xWait = X(ser.wait), cut = co.words.before.lastIndexOf(' ', Math.ceil(co.words.before.length / 2) + 2);
-    const split = c.paper && cut > 0 && xd - 4 < xWait && xd - 4 + bw > xWait - 1;
-    const beforeRows = (split ? [co.words.before.slice(0, cut), co.words.before.slice(cut + 1)] : [co.words.before])
-      .map((text, k, all) => ({ text, p: { x: xd - 4, y: yd - 10 - (all.length - 1 - k) * 1.1 * f, anchor: 'start' as const } }));
+    // (on paper the first word stands on one row, left of the decision's upright line when, from its dot, it would run across it: "Tense ascites" under "Stent or not", Landmark trials 15;
+    // two short rows read as two names)
+    const bw = mw(co.words.before, f, true), xWait = X(ser.wait), x0 = xd - 4;
+    const beforeX = c.paper && x0 < xWait && x0 + bw > xWait - 1 ? xWait - 6 - bw : x0;
+    const beforeRows = [{ text: co.words.before, p: { x: beforeX, y: yd - 10, anchor: 'start' as const } }];
     if (graded) {
       // beside what they name: the first word above its dot, the refill's word under the rising line
       for (const r of beforeRows) word(r.text, r.p);
@@ -133,6 +133,19 @@ export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: A
     dot(xd, yd, HEAD_C);
     ser.tails.forEach((q: Any, j: number) => dot(tailPx[j]!.at(-1)![0]!, tailPx[j]!.at(-1)![1]!, q.c));
     ser.tails.forEach((q: Any, j: number) => word(q.name, labels.tails[j], q.c, 'cv.name'));
+    // (on paper a line's name that is off its own end dot, or as near another line's, draws a leader to its dot: "Diuretics + TIPS" stood between two dots, ascites 12)
+    if (c.paper) ser.tails.forEach((q: Any, j: number) => {
+      const p = labels.tails[j];
+      if (!p || !q.name) return;
+      const tw = mw(q.name, f, true), x0 = p.anchor === 'end' ? p.x - tw : p.anchor === 'middle' ? p.x - tw / 2 : p.x, box = [x0, p.y - 0.72 * f, x0 + tw, p.y + 0.2 * f] as const;
+      const dots = tailPx.map((t) => t.at(-1)!), reach = (d: number[]) => Math.hypot(Math.max(box[0] - d[0]!, 0, d[0]! - box[2]), Math.max(box[1] - d[1]!, 0, d[1]! - box[3]));
+      const own = reach(dots[j]!), other = Math.min(...dots.filter((_: unknown, i: number) => i !== j).map(reach), Infinity);
+      if (own <= 1.2 * f && other - own >= 0.5 * f) return;
+      const d = dots[j]!, sx = Math.min(Math.max(d[0]!, box[0]), box[2]), sy = Math.min(Math.max(d[1]!, box[1]), box[3]), len = Math.hypot(d[0]! - sx, d[1]! - sy);
+      if (len < r + 3) return;
+      const k = (len - r - 1) / len;
+      shapes.push({ k: 'line', x1: sx, y1: sy, x2: sx + (d[0]! - sx) * k, y2: sy + (d[1]! - sy) * k, pen: pen(lk('cv.lead')) });
+    });
     if (c.paper && graded) {
       // (on paper the decision at the end of the first days is marked, and the refill's word stands clear of every line: paper-course.ts)
       const lines = [flattenPath(hd), ...tailPx.map((t) => flattenPath(C.smoothPath(t))), [L, B, R, B]];

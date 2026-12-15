@@ -336,6 +336,16 @@ test('the registry entry: done, seven specimens, each sound in every look', () =
   assert.equal(bracketGeom(g, 13, twAt(13), 0, 11).ticks.length, 2);
 });
 
+test('on paper the blocks are hatched finely and lightly, so a block never hides the number at its station (K4)', async () => {
+  const [b, hl] = [profileOf(await fpOf('cirr-decomp'))!, profileOf(await fpOf('healthy'))!];
+  const plan = planProfile(400, 0, 13, goalOf(b, hl, null), hl, null, SPANS), v = restView(plan);
+  const lines = (c: ReturnType<typeof ctxOf>) => profileFrame(plan, v, c).shapes.filter((s) => s.k === 'line' && s.pen && s.pen.w >= 1.5);
+  const screen = lines(ctxOf('light', 400)), paper = lines({ ...ctxOf('light', 400), paper: true });
+  assert.ok(screen.length > 0 && paper.length === screen.length, 'the same stripes');
+  assert.ok(screen.every((s) => s.k === 'line' && s.pen!.w === 4), 'the screen keeps its heavy stripes');
+  assert.ok(paper.every((s) => s.k === 'line' && s.pen!.w < 2), 'paper stripes are fine');
+});
+
 test('a frame in the middle of a glide keeps the box; held, it has no bracket and no block; the readings are the shown ones', async () => {
   const of = async (id: string) => profileOf(await fpOf(id))!;
   const [a, b] = [await of('csph'), await of('cirr-decomp')], hl = await of('healthy');

@@ -70,7 +70,8 @@ export function forestLayout(trials: readonly (Trial | null)[], W: number, f: nu
   const padL = meas(tickText(tk[0] ?? a), fs, 500) / 2 + 1, padR = meas(tickText(tk[tk.length - 1] ?? b), fs, 500) / 2 + 1;
   const x0 = ip + padL, x1 = Math.max(x0 + 40, W - ip - padR), la = Math.log(a), span = Math.log(b) - la;
   const X = (v: number) => x0 + ((Math.log(Math.min(b, Math.max(a, v))) - la) / span) * (x1 - x0);
-  let y = 0;
+  let y = 0, saidPooled = false;
+  const lastKind = [...KINDS].reverse().find((k) => rows.some((q) => q.kind === k));
   for (const kind of KINDS) {
     const group = rows.filter((q) => q.kind === kind).sort(order);
     if (!group.length) continue;
@@ -85,13 +86,16 @@ export function forestLayout(trials: readonly (Trial | null)[], W: number, f: nu
       const nw = meas(name, sizeOf(nm, f), TYPE[nm]![0]), vw = meas(val, fs, 500);
       const ofText = r.vs || r.of || '', ofRoom = W - 2 * ip - nw - vw - f * 1.2;
       const ofLines = ofText && meas(ofText, fs, 500) > ofRoom ? wrapWords(ofText, W - 2 * ip, fs, 500, meas, Infinity) : null;
-      const rowH = Math.round(lh + f * 1.25) + (ofLines ? Math.round(ofLines.length * fs * 1.3 + f * 0.4) : 0) + (line ? Math.round(f * 0.95) : 0);
+      const rowH = Math.round(lh + f * 1.6) + (ofLines ? Math.round(ofLines.length * fs * 1.3 + f * 0.4) : 0) + (line ? Math.round(f * 0.95) : 0);
       if (t.id === selected) rects.push({ x: 0, y, w: W, h: rowH, r: Math.round(f * 0.6), look: 'forest.sel' });
       say(ip, y + f, name, nm);
       say(W - ip, y + f, val, on ? 'forest.val' : 'forest.val.dim', 'end');
+      // (a wrapped endpoint stands between the name and the mark, so the mark closes its own row; a mark is one em under its own name and more
+      // than that above the next row's, so it never reads as the next row's: landmark-trials Fig 20, 15 Dec K5)
       if (!ofLines) say(ip + nw + f * 0.45, y + f, ofText, 'forest.of');
-      else ofLines.forEach((ln, k) => say(ip, y + lh + f * 1.3 + fs * 1.1 + k * fs * 1.3, ln, 'forest.of'));
-      const ty = Math.round(y + lh + f * 0.55), s = Math.round(f * 0.7);
+      else ofLines.forEach((ln, k) => say(ip, y + f + (k + 1) * fs * 1.3, ln, 'forest.of'));
+      const ofH = ofLines ? Math.round(ofLines.length * fs * 1.3) : 0;
+      const ty = Math.round(y + f * 1.9 + ofH), s = Math.round(f * 0.7);
       const ci = on ? 'forest.ci' : 'forest.ci.dim';
       lines.push({ x1: X(r.lo), y1: ty, x2: X(r.hi), y2: ty, look: ci });
       rects.push({ x: X(r.est) - s / 2, y: ty - s / 2, w: s, h: s, r: 1.5, look: on ? 'forest.mk' : 'forest.mk.dim' });
@@ -99,13 +103,14 @@ export function forestLayout(trials: readonly (Trial | null)[], W: number, f: nu
       const ah = f * 0.45;
       if (r.hi > b + 1e-9) { const x = X(b); lines.push({ x1: x - ah, y1: ty - ah * 0.8, x2: x, y2: ty, look: ci }, { x1: x - ah, y1: ty + ah * 0.8, x2: x, y2: ty, look: ci }); }
       if (r.lo < a - 1e-9) { const x = X(a); lines.push({ x1: x + ah, y1: ty - ah * 0.8, x2: x, y2: ty, look: ci }, { x1: x + ah, y1: ty + ah * 0.8, x2: x, y2: ty, look: ci }); }
-      lines.push({ x1: X(1), y1: ty - s, x2: X(1), y2: ty + s, look: 'forest.ref' });
+      // (the reference line is short, clear of the name row above: it ran through the end of the ratio's words)
+      lines.push({ x1: X(1), y1: ty - s * 0.8, x2: X(1), y2: ty + s * 0.8, look: 'forest.ref' });
       if (line) say(ip, y + lh + f * 0.9 + fs * 1.1 + (ofLines ? Math.round(ofLines.length * fs * 1.3 + f * 0.4) : 0), line, 'forest.why');
       hits.push({ id: t.id, y, h: rowH });
       y += rowH;
     }
-    say(ip, y + fs * 0.9, NOT_POOLED, 'forest.k');
-    y += fs * 0.9 + f * 0.7;
+    // (said once, under the group that has trials to pool, not under every group)
+    if (group.length > 1 || (!saidPooled && kind === lastKind && rows.length > 1)) { say(ip, y + fs * 0.9, NOT_POOLED, 'forest.k'); saidPooled = true; y += fs * 0.9 + f * 0.7; } else y += f * 0.4;
   }
   if (rows.length) {
     lines.push({ x1: x0, y1: y, x2: x1, y2: y, look: 'forest.axis' });
