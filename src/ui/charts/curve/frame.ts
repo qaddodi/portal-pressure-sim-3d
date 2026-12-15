@@ -542,7 +542,8 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     const under = lineShapes.some((l) => l.k === 'path' && l.pts.length >= 4 && l.pts.every((v, j) => j % 2 === 0 || Math.abs(v - q.y1) < 2));
     if (under) cutShapes[i] = { ...q, pen: { ...q.pen, dash: undefined, w: Math.min(q.pen.w, 1) } };
   });
-  // (on paper a gridline is broken where a cut-off's name had no row clear of it: the line stops 2 px short of the word's box and starts again past it, never behind the word: tips-doppler "PPG 12 mmHg")
+  // (on paper a gridline is broken where a cut-off's name had no row clear of it: the line stops 2 px short of the word's box
+  // and starts again past it, never behind the word: tips-doppler "PPG 12 mmHg")
   const gridGapped: Shape[] = !c.paper || !nameGaps.length ? gridShapes : gridShapes.flatMap((g): Shape[] => {
     if (g.k !== 'line' || g.y1 !== g.y2) return [g];
     const hit = nameGaps.filter((b) => g.y1 > b[1]! - 1 && g.y1 < b[3]! + 1 && Math.min(g.x1, g.x2) < b[2]! && b[0]! < Math.max(g.x1, g.x2)).sort((a, b) => a[0]! - b[0]!);
@@ -554,7 +555,8 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     if (end > x) out.push({ ...g, x1: x, x2: end });
     return out;
   });
-  const shapes: Shape[] = [...panelShapes, ...zoneShapes, ...gridGapped, ...cutShapes, ...xCutShapes, ...legendShapes, ...(G.ag && !fits ? altShapes : []), ...axisShapes, ...stepShapes, ...atShapes, ...walkShapes, ...lineShapes, ...leadShapes, ...dotShapes, ...wordShapes];
+  const shapes: Shape[] = [...panelShapes, ...zoneShapes, ...gridGapped, ...cutShapes, ...xCutShapes, ...legendShapes,
+    ...(G.ag && !fits ? altShapes : []), ...axisShapes, ...stepShapes, ...atShapes, ...walkShapes, ...lineShapes, ...leadShapes, ...dotShapes, ...wordShapes];
   // the walks sit under the lines in 2D's order (walks, arrows, lines, leads, dots, names): walks above are pushed with arrows; keep that order
   return { frame: { w, h, shapes, label }, G, fits, crowded, names: { placed: named2.placed, groups, dr } };
 }
