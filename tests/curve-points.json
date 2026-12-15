@@ -1,0 +1,53 @@
+{
+ "_what": "Every number the words read off a slide's own chart ('curve' in tests/notes-numbers-allowed.json and tests/words-numbers-allowed.json), with how it is read off the baked curve. tests/curve-points.test.ts works each out from the chart the slide draws and fails when the typed number is not the chart's. Kinds: end (the series' last point), at (the series at an x: a number, or reading@slide for a patient's x), cross (the x where the series crosses a y), flat (the series stays near the number for every x up to `upto`), floor (the series' least value). A number said with 'about' may be off by 10%; any other must round to the chart's.",
+ "doppler/relation | line | 19 mmHg": {
+  "kind": "cross",
+  "series": "pvVel",
+  "y": 15,
+  "about": true
+ },
+ "doppler/relation | 26 cm/s": {
+  "kind": "flat",
+  "series": "pvVel",
+  "upto": 10,
+  "about": true
+ },
+ "doppler/relation | 10 mmHg": {
+  "kind": "flat-x",
+  "series": "pvVel",
+  "near": 26,
+  "about": true
+ },
+ "doppler/relation | 15 cm/s": {
+  "kind": "mark",
+  "why": "the graph's cut-off mark ({fact:velocity.lt-15-cms}), not a point of the line"
+ },
+ "ncph/relation | 5 mmHg": {
+  "kind": "at",
+  "series": "ppg",
+  "x": "lsm@relation",
+  "about": true
+ },
+ "outflow/relation | 20 kPa": {
+  "kind": "cross",
+  "series": "hvpg",
+  "y": 10,
+  "about": true
+ },
+ "outflow/relation | 25 kPa": {
+  "kind": "mark",
+  "why": "the Baveno VIII rule-in cut-off the line is read against"
+ },
+ "outflow/relation | 2 kPa": {
+  "kind": "mark",
+  "why": "a slope of the model (kPa per mmHg of FHVP), not a point of this line"
+ },
+ "tipping/surgery | 16 mmHg": {
+  "kind": "mark",
+  "why": "the slider's far end on carvedilol, not a chart"
+ },
+ "gastric-varices/relation | 9.3 mm": {
+  "kind": "end",
+  "series": "Esophageal"
+ }
+}

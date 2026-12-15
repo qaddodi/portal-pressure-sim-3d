@@ -139,7 +139,7 @@
    "teaching | 5 then | 10 mmHg",
    "teaching | climbs through | 5 mmHg",
    "teaching | begins and | 10 mmHg",
-   "case | HVPG of | 7 mmHg"
+   "teaching | HVPG of | 7 mmHg"
   ],
   "src/decks/ag/day.copied.ts": [
    "teaching | meal a | 1 L",
@@ -165,7 +165,7 @@
    "case | has had | 5 days",
    "case | has had | 6 weeks",
    "case | refractory ascites | 6 months",
-   "model | of about | 15.5 mmHg",
+   "model | of about | 19 mmHg",
    "teaching | stays near | 26 cm/s",
    "teaching | HVPG of | 10 mmHg",
    "case | graph marks | 15 cm/s",
@@ -713,7 +713,6 @@
    "case | HVPG of | 12 mmHg",
    "case | PPG of | 14 mmHg",
    "teaching | the second | 15 mmHg",
-   "teaching | stays at | 12 mmHg",
    "case | HVPG of | 12 mmHg",
    "case | is also | 12 mmHg",
    "teaching | HVPG of | 12 mmHg",
@@ -844,7 +843,6 @@
    "teaching | leave about | 58%"
   ],
   "src/decks/rw/copied/two-lesions.ts": [
-   "teaching | falls from | 11 to 8 mmHg",
    "teaching | rises from | 4 to 16 mmHg",
    "teaching | HVPG of | 4 mmHg",
    "teaching | PPG of | 13 mmHg",
