@@ -191,7 +191,7 @@ export function columnNames(svg: Element): void {
   const links = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w, names.map((n) => n.anchor), true);
   for (const l of links) names[l.name]!.led = true;
   // (the names no clear ground holds, judged at the size the figure is guessed to print, may join a column the figure has, a leader to where each stood)
-  const faded = svg.getAttribute('data-plate') == null && svg.getAttribute('data-wrap') != null;
+  const faded = svg.getAttribute('data-plate') == null && svg.getAttribute('data-whole') == null && svg.getAttribute('data-wrap') != null;
   const where = { ink: parseInkAttr(svg.getAttribute('data-ink')), inset: faded ? fadeInset(pic, SEAM, GRID_W, FEATHER) : svg.getAttribute('data-plate') != null ? PLATE_AIR * pic.w : 0 };
   // (judged at the largest and at a smaller size the figure may print at: a smaller print gives the names less ground)
   const stray = [...new Set(PRINT_GUESSES_MM.flatMap((mm) => strayNames(names, pic, mm / pic.w, where)))].sort((a, b) => a - b);
@@ -651,7 +651,7 @@ function placeOnPaper(svg: Element, figMm: number, rightMm?: (y0: number, y1: nu
   const links = linkLeaders(names.map((n) => n.box), dots, leads.map((l) => l.ends), pic.w, names.map((n) => n.anchor), true);
   for (const l of links) names[l.name]!.led = true;
   // (a plate is clipped whole, and a figure with no wrap design wears no fade: only the faded picture keeps its names inside its fade)
-  const faded = svg.getAttribute('data-plate') == null && svg.getAttribute('data-wrap') != null;
+  const faded = svg.getAttribute('data-plate') == null && svg.getAttribute('data-whole') == null && svg.getAttribute('data-wrap') != null;
   const ink = panel ? withLetter(parseInkAttr(svg.getAttribute('data-ink')), pic, unit) : parseInkAttr(svg.getAttribute('data-ink'));
   const fit = (alive: readonly number[]): { laid: Laid[]; scale: number } => placeFit(alive.map((i) => names[i]!), pic, unit, {
     ...(rightMm ? { right: (y0: number, y1: number) => toX(rightMm(mm(y0), mm(y1))) } : {}),
