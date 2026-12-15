@@ -26,7 +26,7 @@ import { GROW_MAX } from './figures/grow.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, MAX_MEASURE_MM, plateHolds, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
   bleedOf, captionMm, figWMax, figShare, fill, freeEdge, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf, LINES_CHARS, WIDOW_CHARS,
-  isWideFig, storyOf, STRIP_W, chartWidest, type Plate, type Story,
+  isWideFig, storyOf, STRIP_W, chartWidest, trimEmpty, type Plate, type Story,
 } from './notes-wrap.ts';
 
 export type Paper = 'letter' | 'a4';
@@ -2036,6 +2036,16 @@ function trimCharts(root: HTMLElement): void {
     k.removeAttribute('height');
   }
 }
+/** Every lone figure under `root` cut to what it draws and names (notes-wrap.ts trimEmpty), once, before the sheets are laid: the plate path cut its figure when it read it (storyOf, figureOf),
+ *  so a figure that printed in a column, or in a piece of a block that goes on, kept the stage's empty bands (HVPG Fig 4 on Letter: 13 mm of paper above and below the lobule, 15 Dec).
+ *  The panels of a group are cut together where the group is made (figures/group-crop.ts) and are left as they are. */
+export function trimFigures(root: Element): void {
+  for (const k of elKids(root)) {
+    if (!hasCls(k, 'fig-pic')) { trimFigures(k); continue; }
+    const svg = elKids(k)[0];
+    if (!hasCls(k, 'gp') && svg && svg.tagName.toLowerCase() === 'svg') trimEmpty(svg);
+  }
+}
 /** The air a drawing that reaches a chart's edge keeps there, in the chart's units: more than a 2.6 mm corner radius cuts from a square corner (about 3.7 of 420 units at a column). */
 const CHART_PAD = 4;
 /** The air a trimmed chart keeps under its drawing, in its own units. */
@@ -2068,6 +2078,8 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   yield;
   // (crowded edge names stand in a column beside their figure before the words are laid against its outline: figures/names-dom.ts)
   columnAll(full, PRINT_STAY);
+  // (every figure cut to its drawing and names before anything is laid, wherever it will print: trimFigures)
+  trimFigures(full);
   yield;
   const { band, units, colophon } = unitsOf(full);
   // (the iPhone print dialog's sheet, which iOS sizes itself, sets a smaller opening: handout.ts)
