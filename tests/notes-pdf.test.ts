@@ -246,11 +246,12 @@ test('a figure\'s lines are strokes with their width, caps, joins and dash, and 
   const { bytes } = await sample((d) => {
     Object.assign(d, { strokeStyle: 'rgb(255, 0, 0)', lineWidth: 2, lineCap: 'round', lineJoin: 'bevel', dash: [3, 1] });
     d.beginPath(); d.moveTo(0, 0); d.bezierCurveTo(1, 2, 3, 4, 5, 6); d.stroke();
-    d.font = LABEL; d.variation = ''; d.features = ''; d.textStroke = true; d.strokeStyle = 'rgb(255, 255, 255)'; d.lineWidth = 3; d.fillText('Liver', 200, 200);
+    d.font = LABEL; d.variation = ''; d.features = ''; d.lineJoin = 'round'; d.textStroke = true; d.strokeStyle = 'rgb(255, 255, 255)'; d.lineWidth = 3; d.fillText('Liver', 200, 200);
     d.textStroke = false; d.fillStyle = 'rgb(0, 0, 0)'; d.fillText('Liver', 200, 200);
   });
   const r = read(bytes), c = text(r.obj(Number(/\/Contents (\d+) 0 R/.exec(r.t)![1])).stream!);
   assert.match(c, /1 0 0 RG 2 w 1 J 2 j 4 M \[3 1\] 0 d 0 0 m 1 2 3 4 5 6 c S/);
   assert.match(c, /Tf 3 w 1 j 1 1 1 RG 1 Tr/, 'the halo is drawn as the letters\' outline, round at the corners');
   assert.equal((c.match(/TJ ET/g) ?? []).length, 2, 'the halo and the letters are two runs: the outline does not join the fill');
+  assert.match(c, /Tf 0 Tr .*TJ ET$/m, 'the letters after a halo say they are filled: the render mode outlives the text object');
 });
