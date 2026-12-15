@@ -121,11 +121,8 @@ test('the checks find a leader in the air, a wrapped name and a ring on the floo
   assert.deepEqual(ringsOnFloor(svg(`${axis}<circle cx="200" cy="120" r="6" fill="none" stroke="black"/>`), 400), []);
 });
 
-/** Pictures known to break one of these rules, to be fixed: each key is `talk/slide`. A new fault anywhere else fails the test. */
-const OPEN: string[] = [
-  // (the course chart's "Tense ascites" splits onto two rows, and "Diuretics + TIPS" stands between two dots on the ascites relation: both next)
-  'landmark-trials/covered', 'ascites/relation',
-];
+/** Pictures known to break one of these rules, to be fixed: each key is `talk/slide`. A new fault anywhere else fails the test. (None: the course chart's "Tense ascites" stands on one row and a name off its dot has a leader.) */
+const OPEN: string[] = [];
 
 test('every name in a printed chart of any talk is one line by its own mark, its leader ends on the mark, and no ring is on the floor', { timeout: 900_000 }, async () => {
   ensureChartsBaked();

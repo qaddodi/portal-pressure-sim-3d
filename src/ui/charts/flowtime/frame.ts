@@ -249,7 +249,7 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
     const sp = clear?.sp ?? spots[0]!;
     say(sp.x, sp.y, words, wl, { anchor: 'end' });
   }
-  const label = flowTimeLabel(ser, keys, clock, heads.map((hd) => hd.v));
+  const label = flowTimeLabel(ser, keys, clock, heads.map((hd) => hd.v), spec.stented);
   return { frame: { w, h, shapes, label, ...(want > h + 0.5 ? { want: Math.round(want) } : null) }, G };
 }
 /** A head value moved along each of its rows (nearest row first, then nearest step), into the plot, up to its own width, to the first place `ok` says is clear; null where none is. */

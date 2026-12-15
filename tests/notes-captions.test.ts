@@ -95,6 +95,9 @@ test('a chart sentence of a known kind is read into the phrase a journal prints 
   assert.equal(captionFromLabel('Timolol 2005 and PREDESCI, side by side. N Engl J Med 2005 · Groszmann'), 'Timolol 2005 and PREDESCI, side by side');
   assert.equal(captionFromLabel('Child–Pugh B 8: Bilirubin 1, Albumin 3'), 'Child–Pugh score');
   assert.equal(captionFromLabel('Pressure from gut to heart: Intestine 24'), '');
+  // (a course reads as what it follows after what, not as its axis title: Landmark trials 15 was captioned "Ascites, liters.")
+  assert.equal(captionFromLabel('Ascites, liters: tense ascites, 6.1 liters; after the lvp 1.1 liters, 3.9 liters at 7 days; No stent 5.9 liters at 28 days; Covered TIPS 0 liters at 28 days'),
+    'Ascites after the LVP: No stent and Covered TIPS');
   // (names as a caption writes them: abbreviations in capitals, no formula, no "(model)", the first letter capital)
   assert.equal(tidyName('ppg and he risk (model) over 60 days'), 'PPG and HE risk over 60 days');
   assert.equal(chartName(svg('aria-label="main portal vein in cross-section: 100% of the lumen occluded"')), ' Main portal vein in cross-section.');

@@ -42,6 +42,14 @@ export function captionFromLabel(label: string): string {
   // the state stands after a colon, so its own capital is right)
   const shift = /^Change from healthy: .*?;?\s*([^;]+?), CO [\d.]+%[^;]*$/.exec(label);
   if (shift) return `Change from healthy in cardiac output, resistance, pressure, volume and inflow. Last step: ${shift[1]!.trim()}`;
+  // (a course: "Ascites, liters: tense ascites, 6.1 liters; after the lvp 1.1 liters, 3.9 liters at 7 days; No stent 5.9 liters at 28 days; Covered TIPS 0 liters at 28 days": what it reads,
+  // after what, and the lines it follows; its caption was the axis title, "Ascites, liters.", Landmark trials 15)
+  const course = /^([^,:;]+), [^:;]+: .*?; after the ([a-z]{2,12}) [^;]*? at \d+ days?; (.+)$/.exec(label);
+  if (course) {
+    const arms = course[3]!.split('; ').map((q) => /^(.+?) -?[\d.]+ \S+ at \d+ days?$/.exec(q)?.[1]).filter((q): q is string => !!q);
+    const event = course[2]!.length <= 4 ? course[2]!.toUpperCase() : course[2]!;
+    if (arms.length) return `${course[1]!.trim()} after the ${event}: ${arms.join(' and ')}`;
+  }
   // (a chart's own name may stand before it, "Treatment menu: PPG against the share shunted…": the caption is what is drawn against what, not the chart's name)
   const m = /^(?:[^:.]{2,60}:\s+)?([^:.]+?) against (.+?)(?:,\s*-?[\d.−]+ to |\s*[:;]|\.\s|\s*$)/.exec(label);
   return m ? `${seriesOf(m[1]!)} against ${axisOf(m[2]!)}` : '';
