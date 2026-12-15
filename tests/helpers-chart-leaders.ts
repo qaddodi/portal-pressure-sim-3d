@@ -59,6 +59,7 @@ export function leaderFaults(svg: string, W: number): string[] {
   const ls = leadersOf(svg, W), marks = marksOf(svg), bad: string[] = [];
   for (let i = 0; i < ls.length; i++) for (let j = i + 1; j < ls.length; j++) if (segsCrossed(ls[i]!.seg, ls[j]!.seg)) bad.push(`the leaders of "${ls[i]!.word.s}" and "${ls[j]!.word.s}" cross`);
   for (const l of ls) {
+    // (a leader that ends within reach of two marks at once names neither plainly: outflow Fig 17, three dots a dot apart and leaders ending between them)
     const own = marks.filter((m) => Math.hypot(l.to[0] - m.cx, l.to[1] - m.cy) <= m.r + 3).sort((a, b) => Math.hypot(l.to[0] - a.cx, l.to[1] - a.cy) - Math.hypot(l.to[0] - b.cx, l.to[1] - b.cy))[0];
     // (a leader from a word to the mark it ends on is let off the marks that overlap that one: dots drawn on each other are one place)
     const through = marks.filter((m) => m !== own && !(own && Math.hypot(m.cx - own.cx, m.cy - own.cy) < m.r + own.r) && dist(l.seg, m.cx, m.cy) < m.r - 0.5);
