@@ -221,6 +221,11 @@ const paper = (S: string): string => `
      the air between is a share of the panel's width) */
   ${S} .fig.group .gp.mon svg { height: auto; display: block; }
   ${S} .fig.group .gp.mon svg + svg { margin-top: calc(var(--full) * .03); }
+  /* (the monitors of the steps that have their own, in a row under the pictures, each with its panel's letter at its left) */
+  ${S} .fig.group .gp-br { flex: 0 0 100%; height: 0; }
+  ${S} .fig.group .gp.gp-m { display: grid; grid-template-columns: var(--lw) minmax(0, 1fr); align-items: start; }
+  ${S} .fig.group .gp.gp-m svg { height: auto; display: block; }
+  ${S} .fig.group .gp.gp-m .gp-no { position: static; padding-top: .8mm; }
   /* (set in a column, a group is two panels a row: a third of a column is too small for a name) */
   ${S} .col .fig.group .gp { width: var(--pwc); }
   ${S} .gp-no { position: absolute; left: 1.6mm; top: .8mm; font: 600 9pt/1 Inter, system-ui, sans-serif; color: var(--ink); -webkit-text-stroke: .7mm var(--paper); paint-order: stroke fill; }
@@ -821,6 +826,9 @@ function uniquePanel(svg: string, i: number): string {
 const withReadings = (labels: readonly string[], says?: ReadonlyMap<string, string> | null, others: readonly (OtherCase | null)[] = []): string[] =>
   (says && labels.every((l) => says.has(l)) ? labels.map((l) => `${l} · ${says.get(l)}`) : [...labels]).map((l, i) => withOther(l, others[i] ?? null));
 
+/** The column a monitor's panel letter stands in, left of its tracing, as a share of the group's width (groupHTML, monitors apart). */
+export const GP_LETTER = 0.035;
+
 /** A figure group as a textbook figure panel (owner, 14 Dec 2026: timelines, sliders and buttons print every figure): panels a, b, c on one stage box and one scale, each under its letter
  *  in the corner, then one caption: "Fig. N", the legend the single figure has (what is drawn and how, figures/legend.ts), what each panel shows, and the lens key (each lens once, with
  *  the letters of the panels it colours). The group is one picture the shape of its grid (`data-aspect`, `data-cap-chars`, `data-cap-keys`: notes-wrap.ts figureOf), so the page
@@ -831,7 +839,14 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   const mons = monitors && monitors.length >= n ? monitors.slice(0, n).map((m) => m.replace(/<text\b[^>]*><\/text>/g, '')) : null;
   // (a step whose monitor is the one before's has none of its own: its slot stays, so the panels of a row stand level)
   const ma = mons ? Math.min(...mons.filter(Boolean).map((m) => svgAspect(m) || 0)) : 0;
-  const a = mons && ma > 0 ? 1 / (1 / fa + 0.03 + 1 / ma) : fa, g = gridOf(n, a);
+  // (steps of which some show no monitor of their own: the pictures stand in their grid at their own shape and the monitors there are follow in a row under them, each with its
+  // panel's letter, so no slot under a picture stands blank (gastric varices and encephalopathy, 15 Dec: four panels, two monitors, a quarter of the figure was empty slots))
+  const apart = !!mons && ma > 0 && !mons.every(Boolean);
+  const a = mons && ma > 0 && !apart ? 1 / (1 / fa + 0.03 + 1 / ma) : fa, g0 = gridOf(n, a);
+  const shown = apart ? mons!.map((m, i) => [m, i] as const).filter(([m]) => !!m) : [];
+  const mg = apart ? gridOf(shown.length, ma * (g0.pw / (g0.pw - GP_LETTER))) : null;
+  const g = mg ? { ...g0, aspect: 1 / (1 / g0.aspect + g0.gap + (Math.ceil(shown.length / g0.cols) * (g0.pw - GP_LETTER)) / ma
+    + (Math.ceil(shown.length / g0.cols) - 1) * g0.gap) } : g0;
   const lenses = lensesOf(tags.slice(0, n).map((t) => t.lens ?? blockLens)), legend = panelLegend(withReadings(tags.slice(0, n).map((t) => t.label), says, panels.slice(0, n).map(readOther)));
   // (the artery a panel of the lens shows: the lens's key names it once for all its panels)
   const arteryOf = (lens: string): ArteryShown | null => {
@@ -846,9 +861,13 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
     return k && lenses.length > 1 ? k.replace('<p class="fig-key fig-scale">', head) : k;
   }).filter(Boolean);
   const pct = (v: number): string => `${(v * 100).toFixed(3)}%`;
-  const stacked = mons && ma > 0 ? mons : null;
+  const stacked = mons && ma > 0 && !apart ? mons : null;
   const cell = (svg: string, i: number): string => `<div class="fig-pic gp${stacked ? ' mon' : ''}">${uniquePanel(svg, i)}${stacked ? stacked[i] : ''}<b class="gp-no">${panelLetter(i)}</b></div>`;
-  const pics = panels.slice(0, n).map(cell).join('');
+  // (a monitor in the row under the pictures: its letter in a narrow column at its left, the tracing beside it; as wide as a picture)
+  const lw = pct(GP_LETTER / g0.pw), mar = ((g0.pw * ma) / (g0.pw - GP_LETTER)).toFixed(4);
+  const monCell = ([m, i]: readonly [string, number]): string =>
+    `<div class="fig-pic gp gp-m" style="--ar:${mar};--lw:${lw}"><b class="gp-no">${panelLetter(i)}</b>${m}</div>`;
+  const pics = panels.slice(0, n).map(cell).join('') + (mg ? `<i class="gp-br"></i>${shown.map(monCell).join('')}` : '');
   // (the caption says the artery keeps its own red where a scale key under it names the artery: one lens's, or any of the panels' lenses')
   const scaledArtery = lenses.map((l) => (keyOf(l.lens)?.scale ? arteryOf(l.lens) : null)).find(Boolean) ?? null;
   const same = lenses.length < 2, lg = last
@@ -857,7 +876,7 @@ export function groupHTML(panels: readonly string[], no = 0, last: Slide | null 
   const num = no ? `<b class="fk-no">Fig. ${no}</b>` : '';
   // (a procedure's steps carry their monitor under each panel: the caption says so once)
   const all = ' Under each panel, the pressure recording at that step.';
-  const some = ' Under a panel, the pressure recording at that step; a step that leaves it unchanged shows none.';
+  const some = ' Under the panels, the pressure recording of each step that changes it, by its letter.';
   const under = mons && ma > 0 ? (mons.every(Boolean) ? all : some) : '';
   // (a slider's panels say which quantity they step, from the first value to the last: "None ¼ ½ ¾ Occlusive" alone never named it, B3, 14 Dec 2026)
   const sets = panels.slice(0, n).map(settingOf), stepped = sets.every((x) => x && x.name === sets[0]?.name) && n > 1 ? sets : null;
