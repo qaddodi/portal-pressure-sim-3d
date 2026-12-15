@@ -76,7 +76,10 @@ function articleBefore(t: string, at: number): { from: number; word: string } | 
 const opensSentence = (t: string, at: number): boolean => /(?:^|[.?!:] |\n)$/.test(t.slice(Math.max(0, at - 3), at));
 
 /** Words after which a measure needs no "the" of its own: a determiner, a possessive, a join or a list comma. */
-const NO_THE = new Set(['the', 'a', 'an', 'his', 'her', 'its', 'their', 'our', 'this', 'that', 'these', 'those', 'each', 'any', 'no', 'every', 'both', 'and', 'or', 'nor', 'than', 'vs', 'versus', 'plus', 'minus', 'not']);
+const NO_THE = new Set([
+  'the', 'a', 'an', 'his', 'her', 'its', 'their', 'our', 'this', 'that', 'these', 'those', 'each', 'any', 'no', 'every', 'both',
+  'and', 'or', 'nor', 'than', 'vs', 'versus', 'plus', 'minus', 'not',
+]);
 
 /** One text of one scope: `done` is the set of abbreviations already spelled out in the scope, and it grows. */
 export function spellText(text: string, done: Set<string>): string {
