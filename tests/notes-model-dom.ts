@@ -265,13 +265,15 @@ function figuresOf(d: Deck): Map<string, string> {
 /** A chart's height in its 420 px card, by its kind; the kinds that keep their height when wider carry a strip of themselves (notes-charts.ts STRIP_KINDS). */
 const CHART_H: Record<string, number> = { trace: 170, reading: 170, doppler: 210, hvpg: 230 };
 const STRIP = new Set(['trace', 'reading']);
-function chartsOf(d: Deck): Map<string, string[]> {
+/** `algorithms`: a guideline path map (kind `path`) is a stand-in drawn wider than a column (data-wide), which the page sets across both columns in a band, as the real one is. */
+function chartsOf(d: Deck, algorithms = false): Map<string, string[]> {
   const out = new Map<string, string[]>();
   for (const s of d.slides) {
     const kind = (s as { tool?: { kind?: string } }).tool?.kind;
     if (!kind || isExaggerated(s)) continue;
     const h = CHART_H[kind] ?? 250, label = `${kind}: ${s.title ?? ''}`;
     const svg = (w: number): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${label}"></svg>`;
+    if (algorithms && kind === 'path') { out.set(s.id, [svg(640).replace('<svg ', '<svg data-wide="640" ')]); continue; }
     const one = STRIP.has(kind) ? svg(420).replace('<svg ', `<svg data-strip="${svg(880).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}" `) : svg(420);
     out.set(s.id, [one]);
   }
@@ -285,11 +287,11 @@ const fpsOf = (d: Deck): Fp[] => d.slides.map(() => new Proxy({}, { get: (_t, k)
 export interface Laid { id: string; paper: PaperName; sheets: El[]; blank: number[]; lastFill: number; why: Record<string, number>[] }
 const decks = new Map<string, Deck>();
 /** A talk's notes laid on a paper by the app's page maker, in the model; each sheet's blank share (the last measured down to where the notes end) and how much of its page the last fills. */
-export async function layTalk(id: string, paper: PaperName): Promise<Laid> {
+export async function layTalk(id: string, paper: PaperName, algorithms = false): Promise<Laid> {
   const d = decks.get(id) ?? (await loadBuiltin(id))!;
   decks.set(id, d);
   const box = PAPERS[paper], doc = new Doc();
-  const html = handoutHTML(d, fpsOf(d), '', chartsOf(d), figuresOf(d));
+  const html = handoutHTML(d, fpsOf(d), '', chartsOf(d, algorithms), figuresOf(d));
   const full = find(parse(doc, html), 'full')!;
   flatten(full);
   doc.model = modelOf(box, doc);
