@@ -531,6 +531,13 @@ export const LEAD_NEED = 0.6;
 /** The furthest a name is slid along its leader to clear another, in its lines, and the step it is tried at. */
 export const CLEAR_LINES = 2;
 const CLEAR_STEP = 0.25;
+/** How far, in a name's lines, its leader and its words keep from the point another name names (the venule's leader grazing the arteriole's disc read as the arteriole's: design lead's N3, 15 Dec). */
+export const POINT_CLEAR = 0.6;
+/** The distance from point p to segment a-b. */
+const segDist = (p: Pt, a: Pt, b: Pt): number => {
+  const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(a.x + dx * t - p.x, a.y + dy * t - p.y);
+};
 /** Whether segments a-b and c-d cross (touching at an end is not crossing). */
 function crosses(a: Pt, b: Pt, c: Pt, d: Pt): boolean {
   const o = (p: Pt, q: Pt, r: Pt): number => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
@@ -562,6 +569,26 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
   const rank = (i: number): number => { const w = nameWords(gs[i]!); return organCaption(gs[i]!) ? 0 : /\b(?:HVPG|PPG|PSG|EUS)\b/.test(w) ? 3 : /\d/.test(w) ? 2 : 1; };
   const meet = (a: NameBox, b: NameBox): boolean => { const p = nameAir(a, b, pic.w); return a.x < b.x + b.w + p && b.x < a.x + a.w + p && a.y < b.y + b.h + p && b.y < a.y + a.h + p; };
   const leadOf = (i: number): Link | undefined => links.find((l) => l.name === i);
+  // (the points the other names name, an organ's caption's excepted (a name may stand on an organ); one at its own point is its own)
+  const fouled = (i: number, r: NameBox): number[] => {
+    const a = anchors[i];
+    if (!a) return [];
+    const rho = POINT_CLEAR * LINE_PITCH * r.f, e = nearOn(a, r), led = Math.hypot(e.x - a.x, e.y - a.y) > LEAD_NEED * r.h || !!leadOf(i);
+    return anchors.flatMap((p, j) => {
+      if (!p || j === i || off.has(j) || organCaption(gs[j]!) || Math.hypot(p.x - a.x, p.y - a.y) < rho) return [];
+      return (p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h) || (led && segDist(p, a, e) < rho) ? [j] : [];
+    });
+  };
+  const fouls = (i: number, r: NameBox): boolean => fouled(i, r).length > 0;
+  const fit = (i: number, r: NameBox, a: Pt, own: number | undefined): boolean => {
+    if (r.x < 0 || r.y < 0 || r.x + r.w > pic.w || r.y + r.h > pic.h) return false;
+    if (a.x >= r.x && a.x <= r.x + r.w && a.y >= r.y && a.y <= r.y + r.h) return false;
+    if (boxes.some((o, j) => j !== i && !off.has(j) && meet(r, o))) return false;
+    const e = nearOn(a, r);
+    if (ends.some((l, j) => j !== own && crosses(a, e, l[0], l[1]))) return false;
+    if (boxes.some((o, j) => j !== i && !off.has(j) && through(a, e, o))) return false;
+    return !fouls(i, r);
+  };
   const slide = (i: number): { dx: number; dy: number } | null => {
     const a = anchors[i], b = boxes[i]!;
     if (!a) return null;
@@ -570,15 +597,22 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     const ux = (cx - a.x) / len, uy = (cy - a.y) / len, line = LINE_PITCH * b.f, own = leadOf(i)?.lead;
     for (let k = 1; k <= CLEAR_LINES / CLEAR_STEP; k++) for (const sgn of [1, -1]) {
       const d = sgn * k * CLEAR_STEP * line, r = { ...b, x: b.x + ux * d, y: b.y + uy * d };
-      if (r.x < 0 || r.y < 0 || r.x + r.w > pic.w || r.y + r.h > pic.h) continue;
-      if (a.x >= r.x && a.x <= r.x + r.w && a.y >= r.y && a.y <= r.y + r.h) continue;
-      if (boxes.some((o, j) => j !== i && !off.has(j) && meet(r, o))) continue;
-      const e = nearOn(a, r);
-      if (ends.some((l, j) => j !== own && crosses(a, e, l[0], l[1]))) continue;
-      if (boxes.some((o, j) => j !== i && !off.has(j) && through(a, e, o))) continue;
-      return { dx: ux * d, dy: uy * d };
+      if (fit(i, r, a, own)) return { dx: ux * d, dy: uy * d };
     }
     return null;
+  };
+  // (a name whose leader passes another's point, or whose words stand on it, steps off: along its leader first, then any way, the nearest spot within CLEAR_LINES of its lines)
+  const stepOff = (i: number): { dx: number; dy: number } | null => {
+    const a = anchors[i], b = boxes[i]!;
+    if (!a) return null;
+    const along = slide(i);
+    if (along) return along;
+    const line = LINE_PITCH * b.f, own = leadOf(i)?.lead, tries: { dx: number; dy: number; d: number }[] = [];
+    for (let k = 1; k <= CLEAR_LINES / CLEAR_STEP; k++) for (let q = 0; q < 16; q++) {
+      const d = k * CLEAR_STEP * line, t = (q * Math.PI) / 8;
+      tries.push({ dx: d * Math.cos(t), dy: d * Math.sin(t), d });
+    }
+    return tries.find((m) => fit(i, { ...b, x: b.x + m.dx, y: b.y + m.dy }, a, own)) ?? null;
   };
   const added: Element[] = [], swap = new Map<Element, Element>();
   const move = (i: number, d: { dx: number; dy: number }): void => {
@@ -622,6 +656,18 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     if (kept[order[0]!]) { met.add(`${pair[0]} ${pair[1]}`); continue; }
     off.add(order[0]!);
   }
+  // (then no leader runs past another name's point and no name stands on one: the name steps off; with no spot to step to, of it and the name whose point it passes, one that says
+  // less (a name with no reading beside a reading) and that the words do not mention is left off; two alike both stay)
+  boxes.forEach((b, i) => {
+    if (off.has(i) || !fouls(i, b)) return;
+    const d = stepOff(i);
+    if (d) { move(i, d); return; }
+    for (const j of fouled(i, b)) {
+      const less = rank(i) < rank(j) ? i : rank(j) < rank(i) ? j : -1;
+      if (less >= 0 && !kept[less]) off.add(less);
+      if (off.has(i)) return;
+    }
+  });
   // (a name that stands away from the point it names, with no leader of its own, takes one to it: on the screen a name beside its vessel needs none, its words a few pixels from the
   // vessel's edge; on paper the anchor is the vessel's middle, the name set at another size, and the reader has no hover (design lead's N1, 15 Dec 2026: "every name sits on its structure
   // or draws a visible leader that ends on it"). An organ's caption stands on its organ and takes none.)
