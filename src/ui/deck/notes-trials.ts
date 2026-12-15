@@ -4,6 +4,7 @@
 // against its abstract) and every number from the two slides' states, written as the slides' tiles write them; nothing is typed here. A follow-up the abstract does not state says so.
 // Pure: the page writes it (handout.ts screenHTML), the sheets lay it out. The ruling is the labs table's (notes-labs.ts labsCSS).
 import { lcFirst } from '../shell/words.ts';
+import { tableCaption } from './notes-labs.ts';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import type { Fp } from '../talk/slide-states.ts';
 import { copiedOf } from '../../decks/hp/copied-of.ts';
@@ -71,9 +72,9 @@ const rowHTML = (r: Row, fpAt: (id: string) => Fp | null): string => {
 export function trialsTableHTML(d: Deck, parts: readonly Slide[], fpAt: (id: string) => Fp | null): string {
   const rows = rowsOf(d, parts);
   if (rows.length < 2) return '';
-  return `<table class="labs trials"><thead><tr><th scope="col">Trial</th><th scope="col">Given against</th><th scope="col">Change in the patient shown</th>`
-    + `<th scope="col">Counted, and follow-up</th></tr></thead><tbody>${rows.map((r) => rowHTML(r, fpAt)).join('')}</tbody></table>`
-    + '<p class="trials-note">Each change compares the patient shown without the treatment and with it; the trials counted the outcome in the last column, not these readings.</p>';
+  const words = 'The trials of this section. Each change compares the patient shown without the treatment and with it; the trials counted the outcome in the last column, not these readings.';
+  return `<table class="labs trials">${tableCaption(words)}<thead><tr><th scope="col">Trial</th><th scope="col">Given against</th><th scope="col">Change in the patient shown</th>`
+    + `<th scope="col">Counted, and follow-up</th></tr></thead><tbody>${rows.map((r) => rowHTML(r, fpAt)).join('')}</tbody></table>`;
 }
 
 /** The trials table's type on paper: the labs table's ruling (labsCSS), left-aligned cells, the line under a name small and grey, the note under it in the notes' small size. */
@@ -81,5 +82,4 @@ export const trialsCSS = (S: string): string => `
   ${S} .labs.trials td { text-align: left; white-space: normal; vertical-align: top; padding-right: 2.2mm; font-variant-numeric: tabular-nums; }
   ${S} .labs.trials th[scope="row"] { vertical-align: top; padding-right: 2.2mm; }
   ${S} .labs.trials td .ls { display: block; margin-top: .3mm; font-size: 6.4pt; line-height: 8pt; color: var(--ink-3); }
-  ${S} .trials-note { margin-top: 1.4mm; font-size: 6.4pt; line-height: 8.4pt; color: var(--ink-3); }
 `;

@@ -85,7 +85,9 @@ export const STENT_PARAM = /^(tips|dips)\./;
 const paperNames = (t: CurveTool, paper: boolean) => (l: Any): Any => (paper && l.k === 'ppg' && STENT_PARAM.test(String((t as Any).param ?? '')) ? { ...l, name: PSG.short } : l);
 export function curveGeo(t: CurveTool, ser: Any | null, dots: Any[], goal: Goal | null, w: number, h: number, f: number, steps = false, alt = false, last = false, paper = false) {
   const ls = P.drawnLines(t).map(paperNames(t, paper)), ax = P.spellAxis(P.axisMeta(t)), ag = !!P.againstOf(t), xk = P.xKeyOf(t);
-  const vals0 = ls.map((_: unknown, j: number) => [...(ser ? ser.ys[j] : [goal?.ys[j]]), ...dots.map((d) => dotXY(t, d, j, ls)?.[1])].filter(Number.isFinite) as number[]);
+  // (on paper the case's ring is on the line, so the scale holds the case's own value too: the ring sat on the floor at 86 over a MAP of 85, Hyperdynamic 10, which reads as zero)
+  const withCase = (j: number): unknown[] => (paper && ser ? [goal?.ys[j]] : []);
+  const vals0 = ls.map((_: unknown, j: number) => [...(ser ? ser.ys[j] : [goal?.ys[j]]), ...withCase(j), ...dots.map((d) => dotXY(t, d, j, ls)?.[1])].filter(Number.isFinite) as number[]);
   const one = ag || (!!t.oneScale && ls.length > 1);
   const vals = one ? [vals0.flat()] : vals0, keyLs = ag ? [{ ...P.lineMeta(P.curveLines(t)[0]), name: P.readingName(t), c: '--text-2', bare: true }] : ls;
   let x0: number, x1: number;

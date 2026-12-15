@@ -579,7 +579,10 @@ const CIRCUIT_DATA: CopiedDeck = {
      "kicker": "Both",
      "id": "both",
      "title": "Cirrhosis, after a meal",
-     "vs": "resist"
+     "vs": "resist",
+     "calm": [
+      "ppg"
+     ]
     },
     {
      "preset": "cirr-decomp",

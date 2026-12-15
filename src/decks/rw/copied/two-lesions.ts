@@ -419,6 +419,13 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    ],
    "asc": false,
    "vs": "first",
+   "calm": [
+    "pv",
+    "hvpg",
+    "ppg",
+    "ra",
+    "asc"
+   ],
    "rowHead": "Patient",
    "of": [
     {

@@ -1603,11 +1603,13 @@ export function paginate(doc: Document, full: HTMLElement, o: SheetsOf): number 
   return host.children.length;
 }
 
-/** The figures numbered in the order they print: a chart that waited for the room under the next plate (tryPlate) prints after that plate's figure, so "Fig. 3" always comes before "Fig. 4". */
+/** The figures numbered in the order they print: a chart that waited for the room under the next plate (tryPlate) prints after that plate's figure, so "Fig. 3" always comes before "Fig. 4".
+ *  The tables are numbered the same way, in a sequence of their own: "Table 2" never stands before "Table 1". */
 function renumber(host: Element): void {
-  let n = 0;
+  let n = 0, t = 0;
   const walk = (e: Element): void => {
     if (e.classList.contains('fk-no')) { e.textContent = `Fig. ${++n}`; return; }
+    if (e.classList.contains('tk-no')) { e.textContent = `Table ${++t}`; return; }
     for (const k of [...e.children]) walk(k);
   };
   walk(host);

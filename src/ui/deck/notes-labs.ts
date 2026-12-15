@@ -122,6 +122,12 @@ function rowHTML(c: Cell, cols: { ref: boolean; flag: boolean }): string {
   return `<tr>${name}${res}${ref}${flag}</tr>`;
 }
 
+/** Where a table's number goes in the markup of a table the page numbers itself
+ *  (handout.ts numbers every table of a talk in the order it prints, summary tables, trial tables and lab tables alike). */
+export const TABLE_SLOT = '@@table@@';
+/** A table's caption, journal style: its number and its words, in the table's own `<caption>` so it travels with the table wherever the page sets it. */
+export const tableCaption = (words: string): string => `<caption><b class="tk-no">Table ${TABLE_SLOT}</b><span class="fk-name"> ${esc(words)}</span></caption>`;
+
 /** The labs of a slide as one printed table, a group of rows for each test card the slide shows (its title in small capitals over its rows), or '' when it shows none: `s` the slide (its
  *  tiles say which readings its cards show), `fp` its state. One head and one set of columns serve every group, so the results line up down the table. A reading the block's words already print
  *  (`said`: braced in its line; `printed`: the words as they stand) is left out, as the notes say each number once (owner, 1 Dec 2026). */
@@ -145,12 +151,17 @@ export function labsHTML(s: Slide, fp: Fp | null, said: ReadonlySet<string> = ne
   const title = (p: (typeof PANELS)[number]): string => `<tr class="lt"><th scope="colgroup" colspan="${cols.n}">${esc(p.title)}</th></tr>`;
   const groups = panels.map(({ p, cells }) => `<tbody data-labs="${p.id}">${title(p)}${cells.map((c) => rowHTML(c, cols)).join('')}</tbody>`);
   const head = ['<th scope="col">Test</th>', '<th scope="col" class="lr">Result</th>', cols.ref ? '<th scope="col">Reference</th>' : '', cols.flag ? '<th scope="col">Flag</th>' : ''].join('');
-  return `<table class="labs"><thead><tr>${head}</tr></thead>${groups.join('')}</table>`;
+  const names = panels.map((x) => x.p.title.toLowerCase());
+  const caption = tableCaption(`Laboratory results of the patient shown: ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]}.`);
+  return `<table class="labs">${caption}<thead><tr>${head}</tr></thead>${groups.join('')}</table>`;
 }
 
 /** The labs' ruling and type on paper, under a scope: a rule above and below the table and a hairline under its head and each row (as a journal rules a table), the title in small spaced capitals
  *  over it, the test in the reading face's sans at the notes' small size, the result's number tabular and bold where it is flagged. No fill, no border box, no round or sharp corner. */
 export const labsCSS = (S: string): string => `
+  ${S} .labs > caption { caption-side: bottom; display: table-caption; padding: 1.4mm 0 0; text-align: left;
+    font-family: Inter, system-ui, sans-serif; font-size: 8pt; line-height: 10.4pt; color: var(--ink-2); }
+  ${S} .labs > caption .tk-no { margin-right: 2mm; font-weight: 600; color: var(--accent); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
   ${S} .labs { display: table; width: 100%; margin: 3.2mm 0 0; border-collapse: collapse;
     border-top: .75pt solid var(--ink); border-bottom: .75pt solid var(--ink); font-size: 7.6pt; line-height: 9.6pt; color: var(--ink); }
   ${S} .screen .labs:first-child { margin-top: 0; } ${S} .screen > * + .labs { margin-top: 4mm; }

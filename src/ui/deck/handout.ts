@@ -30,7 +30,7 @@ import { textbookDeck, withoutFigureWords } from '../../decks/say/textbook.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
 import { readoutsOf, readoutsHTML, chartText, labelsOf, READOUT_CSS } from './notes-readouts.ts';
-import { labsHTML, labsCSS } from './notes-labs.ts';
+import { labsHTML, labsCSS, TABLE_SLOT } from './notes-labs.ts';
 import { trialsTableHTML, trialsCSS } from './notes-trials.ts';
 import { summaryTableHTML, summaryTableCSS } from './notes-table.ts';
 import { panelReadings } from './figures/panel-readings.ts';
@@ -198,7 +198,7 @@ const paper = (S: string): string => `
   /* a caption as a journal sets one: "Fig. N" in the accent, the plain caption, and the key at the right, its colour bar rounded with its two ends (a source key as short rounded strokes) */
   ${S} :is(.fig-key, .pic-cap) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 2mm; row-gap: .6mm; margin: ${GAPS.half} 0 0;
     font-size: ${TYPE.note}; line-height: ${LEAD.note}; color: var(--ink-2); }
-  ${S} :is(.fig-key, .pic-cap) .fk-no { margin: 0; font-weight: 600; color: var(--accent); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+  ${S} :is(.fig-key, .pic-cap) :is(.fk-no, .tk-no) { margin: 0; font-weight: 600; color: var(--accent); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
   ${S} .fig-key .fk-name { font-weight: 400; color: var(--ink-2); }
   /* the legend: the number, then its title and its one sentence in a column of their own, set at 8 pt; the colour key is a line of its own under it, from the left */
   ${S} .fig-key:not(.fig-scale) { flex-wrap: nowrap; font-size: 8pt; line-height: 10.4pt; }
@@ -511,7 +511,7 @@ const readingsIn = (line: string | undefined): string[] =>
  *  with the readings of the moment that no line already prints. Each line prints once on the page (owner, 1 Dec 2026: "NO repetitions. At all.") */
 function screenHTML(
   parts: Slide[], fps: (Fp | null)[], fpAt: At, before: Fp | null = null, others = '', labels: readonly string[] = [],
-  asks: readonly [string, string][] = [], held: { last: string[]; labs?: Set<string> } | null = null, deck: Deck | null = null,
+  asks: readonly [string, string][] = [], held: { last: string[]; labs?: Set<string> } | null = null, deck: Deck | null = null, tables?: { n: number },
 ): string {
   const rows: string[] = [];
   const c = caseOf(parts[0]!);
@@ -543,7 +543,8 @@ function screenHTML(
   const sex = deck ? sexAt(deck.slides, last) : null;
   const labs = labsHTML(last, fps[parts.length - 1] ?? null, said, (key + rows.join('')).replace(/<[^>]+>/g, '').replace(/\s/g, ' '), sex);
   // (a lab table the notes printed before, the same readings word for word, is not printed again: carvedilol and ncph printed one twice in a row, ruling A9)
-  if (labs && !held?.labs?.has(labs)) { rows.push(labs); held?.labs?.add(labs); }
+  // (a lab table is a table like the others: it takes the talk's next number as it prints)
+  if (labs && !held?.labs?.has(labs)) { rows.push(labs.replace(TABLE_SLOT, String(tables ? ++tables.n : 1))); held?.labs?.add(labs); }
   return rows.length ? `<div class="screen">${rows.join('')}</div>` : '';
 }
 
@@ -969,15 +970,18 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
   const srcs = withCites(b.sources, pics.html);
   // (the slide's summary table, the comparison the talk ends on, across both columns: notes-table.ts. A table of trials keeps its own form (notes-trials.ts) and goes across both columns
   // too: set among what is on screen, it was crammed into one column, four columns of words in 90 mm (landmark-trials p9, design lead's A10, 14 Dec))
+  // (the block's lab table prints in its words, before its summary or trial table: the numbers follow that order)
+  const screen = screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, shownLabels, b.asks, o.held ?? null, d, o.tables);
   const trials = trialsTableHTML(d, b.parts, fpAt);
-  const tbl = trials ? `<figure class="pic wide tbl trials-tbl">${trials}</figure>` : o.tables ? summaryTableHTML(d, b.parts, fpAt, o.tables.n + 1) : '';
+  const tbl = trials ? `<figure class="pic wide tbl trials-tbl">${trials.replace(TABLE_SLOT, String((o.tables ? ++o.tables.n : 1)))}</figure>`
+    : o.tables ? summaryTableHTML(d, b.parts, fpAt, o.tables.n + 1) : '';
   if (tbl && !trials && o.tables) o.tables.n++;
   return `<section class="slide">
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
 ${key ? `<div class="line-say">${key}</div>` : ''}${eqsHTML(b.parts)}
 ${o.same ? '' : figureHTML(b, figures, o.fig, o.again, o.mons, panelReadings(b.parts.at(-1)!, fpAt), o.tell)}
-${screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, shownLabels, b.asks, o.held ?? null, d)}
+${screen}
 ${tbl}
 ${pics.many ? '' : pics.html}
 </div>

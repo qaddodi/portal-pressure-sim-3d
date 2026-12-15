@@ -57,7 +57,7 @@ test('every table in every deck: a HVPG or PPG cell is level exactly when it mov
         const under = Math.abs(a - b) < UNCHANGED_UNDER * Math.max(Math.abs(b), 1e-6);
         seen++;
         if (under) { assert.equal(c.arrow, 0, `${name} "${r.title}" ${c.k}: ${b} to ${a} is under 10%, so it is level`); level++; }
-        else if (Math.abs(a - b) >= STEP_REL[c.k as 'hvpg']) assert.notEqual(c.arrow, 0, `${name} "${r.title}" ${c.k}: ${b} to ${a} is 10% or more (and past the 2D app's own half-mmHg step), so it keeps its arrow`);
+        else if (Math.abs(fpv(c.k, printedFp(c.k, rows[n]!.f!)) - fpv(c.k, printedFp(c.k, base.f))) >= STEP_REL[c.k as 'hvpg']) assert.notEqual(c.arrow, 0, `${name} "${r.title}" ${c.k}: ${b} to ${a} is 10% or more (and past the column's own step on the real change), so it keeps its arrow`);
       });
     });
   }
