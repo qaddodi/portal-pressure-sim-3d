@@ -45,3 +45,44 @@ test('the pass in path/model glues composite units too', async () => {
   const { glueUnits } = await import('../src/ui/charts/path/model.ts');
   assert.equal(glueUnits('<15 cm/s and 5 mg/dL in 72 h').replace(/ /g, '~'), '<15~cm/s and 5~mg/dL in 72~h');
 });
+
+// A break stands where a dictionary puts it, never between a suffix's consonant and its vowel (15 Dec, every talk: "cirrh-osis" 459 times, "thromb-osis", "hepat-itis", "hist-ology").
+test('a medical suffix takes the consonant before it: cir-rhosis, throm-bosis, hepa-titis, probabil-ity', async () => {
+  const { softHyphens } = await import('../src/ui/deck/notes-type.ts');
+  const brk = (w: string): string => softHyphens(w).replace(/­/g, '-');
+  const want: Record<string, string> = {
+    cirrhosis: 'cir-rhosis', thrombosis: 'throm-bosis', diagnosis: 'diag-nosis', prognosis: 'prog-nosis', steatosis: 'stea-tosis', sclerosis: 'scle-rosis',
+    hepatitis: 'hepa-titis', peritonitis: 'perito-nitis', pericarditis: 'pericar-ditis', cholangitis: 'cholan-gitis', pancreatitis: 'pancrea-titis',
+    hyponatremia: 'hypona-tremia', hypokalemia: 'hypoka-lemia', hyperkalemia: 'hyper-kalemia', hyperemia: 'hyper-emia', polycythemia: 'polycy-themia',
+    hepatology: 'hepa-tology', histology: 'his-tology', radiology: 'radi-ology', physiology: 'physi-ology', neurologic: 'neu-rologic',
+    illustrative: 'illustra-tive', alternative: 'alterna-tive', probability: 'probabil-ity', stability: 'stabil-ity', splenectomy: 'splenec-tomy',
+    // (the breaks that were right stay)
+    circulation: 'circula-tion', treatment: 'treat-ment', stiffness: 'stiff-ness', endoscopy: 'endo-scopy', hypertension: 'hyper-ten-sion', transjugular: 'trans-jugular',
+  };
+  for (const [w, b] of Object.entries(want)) assert.equal(brk(w), b, w);
+});
+
+test('no word of any talk breaks between a suffix\'s consonant and its vowel, or leaves a piece under three letters', async () => {
+  const { breakPoints } = await import('../src/ui/deck/notes-type.ts');
+  const { builtinDecks, lazyDecks, loadBuiltin } = await import('../src/decks/registry.ts');
+  const { handoutHTML } = await import('../src/ui/deck/handout.ts');
+  const ids = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
+  const words = new Set<string>();
+  for (const id of ids) {
+    const text = handoutHTML((await loadBuiltin(id))!).replace(/<[^>]+>/g, ' ');
+    for (const m of text.matchAll(/(?<![\p{L}\p{N}­\-‑–/])[A-Za-z]{8,}(?![\p{L}\p{N}­\-‑–/])/gu)) words.add(m[0]);
+  }
+  const bad: string[] = [];
+  for (const w of words) {
+    const pts = breakPoints(w);
+    pts.forEach((i, k) => {
+      const right = w.slice(i), left = w.slice(k ? pts[k - 1]! : 0, i);
+      if (left.length < 3 || right.length < 3) bad.push(`${w}: a piece under three letters`);
+      // (a right piece that opens with a vowel suffix leaves its consonant behind: "cirrh-osis"; "hyper-emia" and "radi-ology" follow a vowel or a prefix)
+      if (/^(?:osis|itis|emia|ative|ility|ectomy)/.test(right) && !/[aeiou]$|^hyper$/.test(left)) bad.push(`${w}: breaks as ${left}-${right}`);
+      if (/^(?:ative|ility|ectomy)/.test(right)) bad.push(`${w}: breaks as ${left}-${right}`);
+    });
+  }
+  assert.deepEqual(bad, [], 'a suffix that starts with a vowel takes the consonant before it (notes-type.ts shifted)');
+  assert.ok(words.size > 1000, `${words.size} words read`);
+});

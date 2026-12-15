@@ -19,7 +19,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    "No. The WHVP reflects the sinusoidal pressure, which falls because less portal blood reaches the sinusoids; the clot lies upstream of them, and the PPG rises."
   ],
   [
-   "The right atrial pressure rises from 4 to 16 mmHg in a man with cirrhosis. What happens to the FHVP, and why does it matter?",
+   "The right atrial pressure rises from {ra@varices} to {ra@both} in a man with cirrhosis. What happens to the FHVP, and why does it matter?",
    "It rises with the right atrium, and the WHVP follows. Every absolute pressure is higher, but the HVPG, a difference, does not show the congestion."
   ],
   [

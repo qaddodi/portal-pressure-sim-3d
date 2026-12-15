@@ -11,6 +11,7 @@ import { isExaggerated } from '../exaggerated.ts';
 import type { Deck, Slide } from '../schema.ts';
 import { PLAIN, PLAIN_DROP } from './plain.ts';
 import { PROSE, withPrintLimits } from './prose.ts';
+import { spellOut } from './glossary.ts';
 import { learnerSlide } from './learner.ts';
 
 /** The talks' words and the notes' textbook words in their place, in the order they apply. */
@@ -347,6 +348,7 @@ export function textbook(t: string): string {
   out = out.replace(/\b[Tt]he “([^”]+)” talks?\b/g, "“$1”");
   // (house style is US: the British forms a source's words carry)
   for (const [re, to] of US_SPELLING) out = out.replace(re, to);
+  for (const [re, to] of TYPOGRAPHY) out = typeof to === 'string' ? out.replace(re, to) : out.replace(re, to);
   // (a figure of the guideline is never read as this handout's own: "Baveno VIII (Fig. 3)" is "Baveno VIII (its Fig. 3)", "(9.10a, Fig. 5)" is "(9.10a, Baveno VIII Fig. 5)")
   out = out.replace(/Baveno VIII \((Figs?\. \d)/g, 'Baveno VIII (its $1').replace(/(\(\d+\.\d+[a-z]?, )(Figs?\. \d)/g, '$1Baveno VIII $2');
   const parts = out.split(/(?<=[.?!])\s+(?=[A-Z(“])/).map(plainSentence).filter((x) => x.trim());
@@ -366,10 +368,10 @@ export function textbookDeck(d: Deck): Deck {
     caseQ: tb(s.caseQ), ask: askOf(s.ask), interact: s.interact ? { ...s.interact, prompt: textbook(s.interact.prompt) } : s.interact,
   }; });
   once(slides);
-  return {
+  return spellOut({
     ...d, slides, title: textbook(d.title), summary: textbook(d.summary), objectives: d.objectives.map(textbook), checks: d.checks.map(([q, a]) => [textbook(q), textbook(a)] as [string, string]),
     sections: d.sections?.map(([name, keys]): [string, string[]] => [textbook(name), keys.map(textbook)]),
-  };
+  });
 }
 
 /** The words of a block that prints no figure: a sentence that points at "the figure" or at a view of it ("In cross-section,", "Colored by oxygen,") says nothing where there is none.
@@ -396,6 +398,30 @@ export const US_SPELLING: readonly (readonly [RegExp, string])[] = [
   [/\baetiolog/g, 'etiolog'], [/\bAetiolog/g, 'Etiolog'], [/\boedema/g, 'edema'], [/\bOedema/g, 'Edema'],
   [/\b([Hh])aem(o|a)/g, '$1em$2'], [/\banaemi/g, 'anemi'], [/\bischaemi/g, 'ischemi'], [/\boesophag/g, 'esophag'], [/\bdiarrhoea/g, 'diarrhea'],
   [/\btumour/g, 'tumor'], [/\bcolour/g, 'color'], [/\bcentre\b/g, 'center'], [/\bcaesarean/g, 'cesarean'], [/\bCaesarean/g, 'Cesarean'], [/\bpaediatric/g, 'pediatric'], [/\bfoetal/g, 'fetal'],
+];
+
+/** The linking openers a sentence sets off with a comma ("Instead of" and "In addition to" open a phrase and take none). */
+const LINKING = [
+  'In practice', 'In contrast', 'In addition(?! to)', 'For example', 'For instance', 'Of note', 'By contrast', 'At present', 'In general', 'In short', 'As a result',
+  'Instead(?! of)', 'Otherwise', 'However', 'Therefore', 'Moreover', 'Furthermore', 'Overall', 'Importantly', 'Similarly', 'Conversely', 'Meanwhile', 'Consequently', 'Nevertheless',
+];
+/** The notes' one set of typographic rules for words and numbers (15 Dec 2026, the prose audit of every talk), said once here so no talk is patched by hand:
+ *   - "non" and "re" close before a lower-case word, as an American medical text sets them: "noninvasive", "nonobese", "retitrate";
+ *     "post" keeps its hyphen before a procedure ("post-banding", "post-TIPS", "post-paracentesis");
+ *   - a span of percent says its unit once, like every other unit ("40 to 80%", as "62 to 70 mmHg"); a change from one value to another keeps both ("from 100% to 88%");
+ *   - an axis is "x-axis", a number and its percent sign stand together ("34%"), and a span of weeks or days in figures says "to" ("2 to 4 weeks"), as the rest of the notes do. */
+export const TYPOGRAPHY: readonly (readonly [RegExp, string | ((m: string, ...g: string[]) => string)])[] = [
+  [/\b([Nn]on|[Rr]e)-(?=[a-z]{3})/g, '$1'],
+  [/\b([Pp])ostbanding\b/g, '$1ost-banding'],
+  // (a sentence that opens with a linking adverb or phrase sets it off with a comma, every time: "In practice, the diagnosis is made on imaging.")
+  [new RegExp(String.raw`(^|[.?!:;] |\n)(${LINKING.join('|')})(?= [A-Za-z{(“])`, 'g'), '$1$2,'],
+  // (an author's name is spelled one way in a talk's citations: "Ginès" and "García-Tsao" as the first author writes them, never with the accent dropped in one place)
+  [/\bGines\b/g, 'Ginès'],
+  [/\bGarcia-(Tsao|Pagán)\b/g, 'García-$1'],
+  [/(\bfrom )?(\d+(?:\.\d+)?)% to (\d+(?:\.\d+)?)%/g, (m: string, from: string | undefined, a: string, b: string) => (from ? m : `${a} to ${b}%`)],
+  [/\b([xyz]) axis\b/g, '$1-axis'],
+  [/(\d) %/g, (_m: string, n: string) => `${n}%`],
+  [/(\d)–(\d+(?:\.\d+)?)(?= (?:weeks?|days?|months?|years?|hours?|minutes?|mmHg|kPa|mL|L|g\/dL|mg\/dL)\b)/g, '$1 to $2'],
 ];
 
 /** A sentence the cards of one part (the run of slides under one kicker) repeat prints once,

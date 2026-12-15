@@ -9,7 +9,7 @@ export function rankedFrame(given: readonly RankedRow[], c: ChartCtx): Frame {
   // (on paper every pressure prints whole, each rounded once from the model's own number, the change the difference of the two printed: model.ts paperRow)
   const rows = c.paper ? given.map(paperRow) : given, chg = c.paper ? paperChangeText : changeText, num = (v: number): string => (c.paper ? String(v) : v.toFixed(1));
   const W = Math.max(280, c.w), f = c.type.sm, pal = c.pal;
-  const rh = Math.round(f * 2.9), top = Math.round(f * 1.9), bot = Math.round(f * 2.4), gap = Math.round(f * 0.8);
+  const rh = Math.round(f * 2.9), top = Math.round(f * 1.9), bot = Math.round(f * 2.6), gap = Math.round(f * 0.8);
   const nameW = Math.min(W * 0.34, Math.max(0, ...rows.map((r) => measure(r.name, f, 600))) + gap);
   const chgW = Math.min(W * 0.36, Math.max(0, ...rows.map((r) => measure(chg(r), f, 600))) + gap);
   const x0 = nameW, x1 = Math.max(x0 + 60, W - chgW - gap), max = rankedMax(rows);
@@ -23,7 +23,7 @@ export function rankedFrame(given: readonly RankedRow[], c: ChartCtx): Frame {
     shapes.push({ k: 'line', x1: X(v), y1: top - 6, x2: X(v), y2: top + rows.length * rh, pen: { color: grid, w: 1 } });
     shapes.push({ k: 'text', x: X(v), y: top + rows.length * rh + f * 1.25, s: String(v), size: f, color: mute, anchor: 'middle', baseline: 'alphabetic' });
   }
-  shapes.push({ k: 'text', x: x0, y: H - 2, s: 'PPG, mmHg', size: f, color: mute, anchor: 'start', baseline: 'alphabetic' });
+  shapes.push({ k: 'text', x: x0, y: H - 3, s: 'PPG, mmHg', size: f, color: mute, anchor: 'start', baseline: 'alphabetic' });
   const sameFrom = rows.length > 0 && rows.every((r) => r.from === rows[0]!.from);
   if (sameFrom) {
     const x = X(rows[0]!.from);

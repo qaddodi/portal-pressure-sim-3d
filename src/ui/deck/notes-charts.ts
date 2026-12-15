@@ -26,6 +26,7 @@ import { isExaggerated } from '../../decks/exaggerated.ts';
 import { planOfSlide, stepClocks, stepPlanOf, stepsKey } from './figures/proc-steps.ts';
 import type { PrintStep } from '../charts/print-step.ts';
 import { emptyMap } from './figures/pair-alike.ts';
+import { inkWords } from './notes-ink.ts';
 
 /** The width a printed chart is laid out at, px. The card's words keep the sizes the card gives them (12 to 13.6 px, its type floor), and the picture is set to its column: laid out at 420 px a
  *  chart's smallest word prints at 7 pt in the narrowest column (87 mm), a journal figure's labels, where laid out at the 330 px of a side card on a Mac they printed at 9 pt, as large as the body. */
@@ -243,7 +244,7 @@ export function slideCharts(deck: Deck, slide: Slide, waiting?: { n: number }, s
   }
   function finish(drawn: string): string {
     // (every picture stands on the page with no card ground behind it: onThePage)
-    const svg = onThePage(drawn);
+    const svg = inkWords(onThePage(drawn));
     if (kind === 'hvpg' || kind === 'reading') return withCaption(dropHead(svg), instrumentCaption(kind, labelOf(svg), headOf(svg)));
     if (kind === 'fibroscan') return withCaption(svg, instrumentCaption(kind, labelOf(svg), svg.includes('<image') ? 'map' : '', whoseMap(slide, zone)));
     if (kind === 'forest') return withCaption(svg, instrumentCaption(kind, labelOf(svg)));
