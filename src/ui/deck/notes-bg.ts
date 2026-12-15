@@ -8,6 +8,8 @@ import { clock, type TimerId } from '../../clock/frame.ts';
 import { create } from 'zustand';
 import { useShell } from '../shell/store.ts';
 import { keepEnvOf, keepPdf } from './pdf-keep.ts';
+import { fadeAway } from '../fade-dom.ts';
+import { D_SMALL, EASE_ARRIVE } from '../motion.ts';
 
 /** The words the note says (plain, HUMANIZED §4). */
 export const BG_WORDS = {
@@ -25,7 +27,9 @@ export const isBgMsg = (m: unknown): m is BgMsg => !!m && typeof m === 'object' 
 /** The longest a build may take, ms of real time: past it the frame is let go and the note offers the notes page. */
 export const BG_MS = 8 * 60_000;
 
-let running: { id: string; title: string } | null = null;
+let running: { id: string; title: string; stop(): void } | null = null;
+/** Lets a build in the background go, saying nothing (a page being left, a test). */
+export const stopNotesBuild = (): void => { running?.stop(); };
 
 /** The talk whose notes are being made and how far they have got (0 to 1), for its Print notes button in the menu (UMenu.tsx); id null when none is. */
 export const useNotesBuild = create<{ id: string | null; done: number }>(() => ({ id: null, done: 0 }));
@@ -35,18 +39,22 @@ export function buildNotesInBackground(id: string, title: string, env: { win: Wi
   const { win, doc } = env, say = useShell.getState().say;
   if (running) { say(BG_WORDS.busy(running.title), 'info'); return true; }
   const url = new URL(`./?notes=${encodeURIComponent(id)}&bg`, win.location.href).href;
-  const frame = doc.createElement('iframe');
-  // (on the screen, so the device gives its figure frame pictures to draw with, but under the app, unseen and out of reach of a tap, the keyboard and a screen reader)
-  frame.style.cssText = 'position: fixed; left: 0; top: 0; width: 1280px; height: 800px; border: 0; opacity: 0.01; pointer-events: none; z-index: -1;';
-  frame.setAttribute('aria-hidden', 'true'); frame.tabIndex = -1; frame.title = 'The lecture notes being made';
-  frame.setAttribute('inert', '');
-  running = { id, title };
+  let frame: HTMLIFrameElement;
+  try {
+    frame = doc.createElement('iframe');
+    // (on the screen, so the device gives its figure frame pictures to draw with, but under the app, unseen and out of reach of a tap, the keyboard and a screen reader)
+    frame.style.cssText = 'position: fixed; left: 0; top: 0; width: 1280px; height: 800px; border: 0; opacity: 0.01; pointer-events: none; z-index: -1;';
+    frame.setAttribute('aria-hidden', 'true'); frame.tabIndex = -1; frame.title = 'The lecture notes being made';
+    frame.setAttribute('inert', '');
+  } catch { return false; }
+  running = { id, title, stop: () => { end(); } };
   useNotesBuild.setState({ id, done: 0 });
   let timer: TimerId | null = null;
   const end = (): void => {
     win.removeEventListener('message', onMsg);
     if (timer) clock.cancel(timer);
-    frame.remove();   // (the notes page and everything it held go with it)
+    // (the notes page and everything it held go with it; the frame is unseen, so its going is too)
+    fadeAway(frame, D_SMALL, EASE_ARRIVE, (fn, ms) => clock.afterReal(fn, ms, 'notes-bg'))();
     running = null;
     useNotesBuild.setState({ id: null, done: 0 });
   };
