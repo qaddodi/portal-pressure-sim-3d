@@ -190,3 +190,52 @@ test('words that say a fall is short of a threshold (or reaches it) are true of 
   assert.ok(n >= 2, `${n} such sentences judged`);
   assert.deepEqual(bad, []);
 });
+
+test('a gradient beside its whole stations subtracts, in every talk, in the words, the readouts, a table and a figure (owner, 15 Dec, H3: WHVP 20, FHVP 8, HVPG 13 prints FHVP 7)', async () => {
+  const { PAPER_GRADIENT } = await import('../src/ui/text/tokens.ts');
+  const { readingGone } = await import('../src/engine/hv-flag.ts');
+  // (the case that was shown: WHVP 20.4, FHVP 7.5, HVPG 12.9 rounded alone read 20, 8 and 13)
+  const shown = { whvp: 20.4, fhvp: 7.5, hvpg: 12.9, hvpgValid: true, pv: 18.6, ivc: 4.5, ppg: 14.1 } as unknown as Fp;
+  assert.equal(plainText('WHVP {whvp}, FHVP {fhvp}, HVPG {hvpg}; PV {pv}, IVC {ivc}, PPG {ppg}.', shown, () => null, 'paper'),
+    'WHVP 20 mmHg, FHVP 7 mmHg, HVPG 13 mmHg; PV 19 mmHg, IVC 5 mmHg, PPG 14 mmHg.', 'the gradient keeps its rounding, the low station takes the difference (the app keeps 7.5)');
+  assert.equal(valueText('fhvp', shown, false, 'prose'), '7.5 mmHg');
+  // (every state of every talk where the gradient is a reading)
+  const bad: string[] = [];
+  let n = 0, moved = 0;
+  for (const { d, fps } of talks) d.slides.forEach((s, i) => {
+    const f = fps[i];
+    if (!f) return;
+    for (const [g, [hi, lo]] of Object.entries(PAPER_GRADIENT)) {
+      if (readingGone(g, f) || ![g, hi, lo].every((k) => typeof f[k] === 'number')) continue;
+      n++;
+      const printed = (k: string): number => numberOf(valueText(k, f, false, 'paper'))!;
+      if (printed(hi) - printed(lo) !== printed(g)) bad.push(`${d.id}/${s.id}: ${hi} ${printed(hi)} less ${lo} ${printed(lo)} is not ${g} ${printed(g)}`);
+      if (printed(lo) !== Math.round(f[lo] as number)) moved++;
+      if (Math.abs(printed(lo) - (f[lo] as number)) >= 1.5) bad.push(`${d.id}/${s.id}: ${lo} moved by more than the last digit`);
+    }
+  });
+  assert.ok(n > 500 && moved > 0, `${n} states judged, ${moved} moved the low station by its rounding`);
+  assert.deepEqual(bad, []);
+});
+
+test('a table\'s reference row and a figure\'s names print the gradient and its stations so they subtract', async () => {
+  const { summaryTableHTML } = await import('../src/ui/deck/notes-table.ts');
+  const { lowStationsSubtract } = await import('../src/ui/deck/figures/svg.ts');
+  const d = (await loadBuiltin('sites'))!, s = d.slides.find((x) => x.table?.of.length)!;
+  const ref = { pv: 18.6, whvp: 20.4, fhvp: 7.5, ra: 3.5, ivc: 4.5, hvpg: 12.9, ppg: 14.1, asc: 0, saag: 0, tp: 0 } as unknown as Fp;
+  const html = summaryTableHTML(d, [s], () => ref as never, 1, () => ref as never);
+  const row = /<tr class="ref">([\s\S]*?)<\/tr>/.exec(html)?.[1] ?? '';
+  const nums = [...row.matchAll(/<span class="n">(\d+)<\/span>/g)].map((m) => Number(m[1]));
+  assert.deepEqual(nums.slice(0, 6), [19, 20, 7, 4, 13, 14], 'PV, WHVP, FHVP, RA, HVPG, PPG as the row prints them: 20 less 7 is 13');
+  // (a figure's names: the texts are rewritten in place, halo copy and ink alike)
+  const text = (t: string) => ({ k: 'text' as const, text: t, x: 0, y: 0, w: 10, font: 'normal 400 12px x', fill: '', halo: '', haloW: 0, spacing: 0, rot: 0, alpha: 1 });
+  const names = [[text('WHVP 20 mmHg')], [text('FHVP 8 mmHg'), text('FHVP 8 mmHg')], [text('HVPG 13 mmHg')]];
+  lowStationsSubtract(names);
+  assert.deepEqual(names[1]!.map((t) => t.text), ['FHVP 7 mmHg', 'FHVP 7 mmHg']);
+  const apart = [[text('WHVP 20 mmHg')], [text('FHVP 8 mmHg')], [text('HVPG 15 mmHg')]];
+  lowStationsSubtract(apart);
+  assert.equal(apart[1]![0]!.text, 'FHVP 8 mmHg', 'three that are not within a digit of adding up are no rounding: left alone');
+  const tenths = [[text('WHVP 20.4')], [text('FHVP 7.5')], [text('HVPG 12.9')]];
+  lowStationsSubtract(tenths);
+  assert.equal(tenths[1]![0]!.text, 'FHVP 7.5', 'the app\'s tenths are never touched');
+});

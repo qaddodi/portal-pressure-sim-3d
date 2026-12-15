@@ -232,6 +232,25 @@ export function stationsWhole(name: readonly Item[], pressure = false): Item[] {
   return out;
 }
 
+/** The names of a figure that print a gradient beside both its stations (WHVP, FHVP, HVPG) print them so the page subtracts: the HVPG keeps its own rounding and the FHVP, the low station, takes
+ *  the rounding difference (owner, 15 Dec, H3; the same rule as the words and the tables, tokens.ts paperNumber). Only whole numbers on paper, only when the three stand in one figure and are
+ *  within the last digit of adding up; the digits are rewritten in place (a number that would change its length is left). */
+export function lowStationsSubtract(names: readonly (readonly Item[])[]): void {
+  const found: Record<string, { texts: TextItem[]; n: number }> = {};
+  for (const name of names) {
+    const words = name.map((i) => (isText(i) ? i.text : '')).join(' '), m = /\b(WHVP|FHVP|HVPG)\b[^\d\u2212-]*(\d+)\b(?!\.)/.exec(words);
+    if (!m || found[m[1]!]) continue;
+    // (every text that carries the number: the halo copy of a name and its ink are two texts)
+    const has = new RegExp(`(?:^|[^\\d.])${m[2]}(?![\\d.])`), texts = name.filter((i): i is TextItem => isText(i) && has.test(i.text));
+    if (texts.length) found[m[1]!] = { texts, n: Number(m[2]) };
+  }
+  const { WHVP: w, FHVP: lo, HVPG: g } = found;
+  if (!w || !lo || !g) return;
+  const want = w.n - g.n;
+  if (want === lo.n || Math.abs(want - lo.n) > 1 || want < 0 || String(want).length !== String(lo.n).length) return;
+  for (const t of lo.texts) t.text = t.text.replace(String(lo.n), String(want));
+}
+
 /** A name's change line that says nothing at the precision it prints: "Right hepatic vein 0.0 mmHg drop", "+0 vs healthy" (The portal circulation Fig. 5, 14 Dec, review item 22).
  *  A reading of a change (a drop, above or below healthy, since, vs) whose every number is zero is left off, its number through its change word; the name beside or above it stays.
  *  A pressure of 0 is a reading, and stays. */
@@ -314,14 +333,17 @@ export function figureSvg(f: FigureIn): string {
   const defs: string[] = [];
   const items = lostDots(figureItems(f.items, f.stage)), groups = nameGroups(items, f.stage), named = new Set(groups.flatMap((g) => g.of)), pressure = readsPressure(items);
   // (each name's letters set as words and its words as runs first, so every later rule reads words, never letters: wordRuns)
-  const nameSvg = (of: readonly number[]): string => {
-    const texts = reversedInWords(noZeroChange(noDash(stationsWhole(wordRuns(of.map((k) => items[k]!)), pressure)))), glued = gluedTexts(texts);
+  const shaped = groups.map((g) => reversedInWords(noZeroChange(noDash(stationsWhole(wordRuns(g.of.map((k) => items[k]!)), pressure)))));
+  // (a figure that prints a gradient beside its two stations prints them so they subtract: the low station takes the rounding difference, tokens.ts PAPER_GRADIENT)
+  lowStationsSubtract(shaped);
+  const nameSvg = (gi: number): string => {
+    const texts = shaped[gi]!, glued = gluedTexts(texts);
     return texts.map((i, k) => itemSvg(i, f.stage, defs).replace(/^<text /, glued.has(k) ? '<text data-glue="" ' : '<text ')).join('');
   };
   // (lines, paths and lone grounds first, in order, so a leader runs under its name; then each name whole, as a group that the notes can grow on paper)
   // (a turned text, in no name, prints its pressure whole as a name does: a catheter's brace reading)
   const body = items.map((i, k) => (named.has(k) ? '' : itemSvg(isText(i) && i.rot ? stationsWhole([i], pressure)[0]! : i, f.stage, defs))).join('')
-    + groups.map((g) => `<g data-name="${[g.box.x, g.box.y, g.box.w, g.box.h, g.box.f].map(n).join(' ')}"${anchorAttr(g.of.map((k) => items[k]!), f.stage)}>${nameSvg(g.of)}</g>`).join('');
+    + groups.map((g, gi) => `<g data-name="${[g.box.x, g.box.y, g.box.w, g.box.h, g.box.f].map(n).join(' ')}"${anchorAttr(g.of.map((k) => items[k]!), f.stage)}>${nameSvg(gi)}</g>`).join('');
   const w = n(f.stage.w), h = n(f.stage.h);
   // (the wrap design: only the picture is masked, so the names over it stay real text; a mask laid on the whole figure would make a PDF of its names a picture)
   const wid = f.wrap ? `fm-${f.wrap.id.replace(/[^\w-]/g, '')}` : '';

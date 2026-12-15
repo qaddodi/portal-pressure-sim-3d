@@ -12,6 +12,7 @@ import { hvpgNotMeasurable, hvpgBesideStent, HV_READINGS } from '../../engine/hv
 import { lcFirst } from '../../engine/hales/portal/lc-first.js';
 import { meanOf } from '../charts/mean.ts';
 import { fmt, unitAfter } from '../charts/fmt.ts';
+import { paperNumber } from '../text/tokens.ts';
 import { gapText, stationText } from '../charts/readings.ts';
 import { HEADING as WAVE_HEADING, CUT as WAVE_CUT, waveVessel, waveScale, waveWords, type Trace } from './table-wave.ts';
 
@@ -74,6 +75,8 @@ export interface Cell {
   sr: string;
   /** a 'ref' cell's own number as the model gives it, so the printed notes round it once (a pressure whole: 9.46 is 9, never 9.46 to 9.5 to 10) */
   v?: number;
+  /** the number paper prints for this cell, whole, from the row's own state (tokens.ts paperNumber: a low station is its high one less the gradient, so a row's stations subtract); a pressure only */
+  pv?: number;
   /** a 'wave' cell: the vessel, the scale (cm/s to the edge), the trace (null: not in yet) and the hover words */
   wave?: { vessel: string; max: number; trace: Trace | null; pending: boolean; title: string };
 }
@@ -168,6 +171,7 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
   const blank = (r: ResolvedRow) => (hvpgNotMeasurable(r.f) ? [...new Set([...(r.spec.blank ?? []), ...HV_READINGS])] : r.spec.blank ?? []);
   // (beside a stent no row shows an HVPG, the reference row included: hv-flag.ts, F-17)
   const afterTips = (r: ResolvedRow, k: string, _n: number) => k === 'hvpg' && hvpgBesideStent(r.f);
+  const paperOf = (k: string, f: Fp): { pv?: number } => { const v = paperNumber(k, f); return v == null ? {} : { pv: v }; };
   const cell = (k: string, r: ResolvedRow, n: number): Cell => {
     const base: Cell = { k, kind: 'dir', text: '', arrow: 0, rate: null, eff: null, miss: '', sr: '' };
     if (blank(r).includes(k)) return { ...base, kind: 'blank', sr: NOT_MEASURABLE.toLowerCase() };
@@ -180,7 +184,7 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
     if (!r.f || (rel && !isRef(r, n) && !refOfRow(r))) return { ...base, kind: 'pend', sr: 'calculating' };
     if (k === 'spleen' && !(fpv(k, r.f) > 0)) return { ...base, kind: 'removed', text: 'Removed', sr: 'removed' };
     const text = valueText(k, r.f);
-    if (isRef(r, n)) return { ...base, kind: 'ref', text, rate: rel ? null : rateOf(rateAbs(k, dirAbs(k, printedFp(k, r.f)))), sr: text + unitOf(k), v: fpv(k, r.f) ?? undefined };
+    if (isRef(r, n)) return { ...base, kind: 'ref', text, rate: rel ? null : rateOf(rateAbs(k, dirAbs(k, printedFp(k, r.f)))), sr: text + unitOf(k), v: fpv(k, r.f) ?? undefined, ...paperOf(k, r.f) };
     const ref = refOfRow(r), d: number = rel ? (ref ? dirAgainst(k, r.f, ref) : 0) : dirAbs(k, printedFp(k, r.f)), v = text + unitOf(k);
     const calm = (spec.calm ?? []).includes(k) || (r.spec.calm ?? []).includes(k);
     // (a varix that is only the vein's own caliber is the word "None" in EVERY row that has it, the reference row's included:
@@ -189,7 +193,7 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
     //  the word says it, and the arrow's direction stays in the words a screen reader hears.)
     if (absentWord(k, fpv(k, r.f))) return { ...base, kind: 'floor', text, sr: `${text.toLowerCase()}, ${(rel ? WORDREL : WORD)[d]}` };
     const miss = (r.spec.miss ?? []).includes(k) ? 'Misses' : (r.spec.missPart ?? []).includes(k) ? 'Misses part' : '';
-    return { ...base, text, arrow: d, rate: rel ? null : rateOf(rateAbs(k, d)), eff: rel && !calm ? effOf(k, d) : null, miss,
+    return { ...base, ...paperOf(k, r.f), text, arrow: d, rate: rel ? null : rateOf(rateAbs(k, d)), eff: rel && !calm ? effOf(k, d) : null, miss,
       sr: `${rel ? WORDREL[d] : WORD[d]}, ${v}${miss ? `, ${miss.toLowerCase()} the resistance` : ''}` };
   };
   const asc = (r: ResolvedRow, n: number): Cell[] => {

@@ -33,6 +33,13 @@ export const paperWholeKey = (key: string): boolean => TILE[key]?.u === 'mmHg';
  *  pressure is the MAP minus the IAP (its tile's own definition): Kidney 5 printed "118/68 (85) mmHg and an IAP of 7 mmHg ... the APP is 77 mmHg", the model's 84.45 − 7.40 (design lead,
  *  15 Dec, NUMBERS: "MAP 85 minus IAP 7 printed as APP 77"). The MAP in it is the one the blood pressure prints in its brackets (charts/mean.ts meanOf). */
 export const PAPER_DIFFERENCE: Readonly<Record<string, readonly [string, string]>> = { rpp: ['map', 'iap'] };
+/** A gradient and the two stations it is the difference of, [high, low]: the HVPG is the wedged less the free hepatic venous pressure, the PPG the portal vein less the IVC (the tiles' own
+ *  definitions, table-marks.js). On paper every station and every gradient prints whole, each rounded once from its own raw number, so 20.4 less 7.5 (13 beside a WHVP of 20 and an FHVP of 8)
+ *  does not subtract. The gradient decides thresholds and keeps its own rounding; the LOW station takes the rounding difference, so the page's subtraction checks (owner, 15 Dec, H3:
+ *  "keep the gradient's own rounding and adjust the low station by the rounding difference"). The EUS-PPG and the stent's drop stand between points no tile prints, and are left. */
+export const PAPER_GRADIENT: Readonly<Record<string, readonly [string, string]>> = { hvpg: ['whvp', 'fhvp'], ppg: ['pv', 'ivc'] };
+/** The gradient a station is the low end of, with its high end: fhvp of the hvpg, ivc of the ppg. */
+const LOW_END: Readonly<Record<string, readonly [string, string]>> = Object.fromEntries(Object.entries(PAPER_GRADIENT).map(([g, [hi, lo]]) => [lo, [g, hi] as const]));
 /** A volume left after an amount taken off, as paper works it: the printed start less the printed amount, each as its tile prints it, so a reader's subtraction on the page gives it. The albumin
  *  talk's tap printed "6.4 L ... drains 6 L, leaving 0.5 L" (the model's 6.449 less its 5.998 left 0.451, each rounded alone); it prints 0.4 (owner, 15 Dec: "print the remainder as the printed
  *  start minus the printed drain"). Returns the remainder in the reading's own unit (mL for the ascites), or null where the rule does not apply: an unknown start, a drain that is not smaller
@@ -57,7 +64,14 @@ export function paperNumber(key: string, fp: Readonly<Record<string, unknown>> |
     const a = paperNumber(parts[0], fp), b = paperNumber(parts[1], fp);
     if (a != null && b != null) return a - b;
   }
-  return paperWholeKey(key) && num(v) ? Math.round(v) : null;
+  const own = paperWholeKey(key) && num(v) ? Math.round(v) : null;
+  // (a gradient printed beside its whole stations: the low station is the high one less the gradient, only ever by the last digit's rounding)
+  const low = LOW_END[key];
+  if (own != null && low && fp && !readingGone(low[0], fp as Fp)) {
+    const g = paperNumber(low[0], fp), hi = paperNumber(low[1], fp);
+    if (g != null && hi != null && Math.abs(hi - g - own) <= 1) return hi - g;
+  }
+  return own;
 }
 /** A pressure's reading or its change, written whole for paper: every decimal number in the text rounded ("8.3" -> "8", "+17.0 vs healthy" -> "+17 vs healthy"); a change that rounds to
  *  nothing loses its sign. */

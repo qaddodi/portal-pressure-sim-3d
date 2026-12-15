@@ -7,7 +7,7 @@ import { bandKeys, bandRuns } from '../plot/rx-bands.generated.js';
 import { hvpgRate } from '../../../engine/hales/portal/pressure-cuts.js';
 import { hvpgBesideStent, PSG } from '../../../engine/hv-flag.ts';
 import { HVPG_C } from './model.ts';
-import { paperOnce } from '../../text/tokens.ts';
+import { paperOnce, paperNumber } from '../../text/tokens.ts';
 import { LINES, WEDGE_C, daysOf, f1, keepClear, layoutMiles, layoutTalk, milesHeight, rowPlaces, spanWords, talkHeight, textW, tokName, type Layout, type Run, type TalkPoint } from './model.ts';
 
 const rate = hvpgRate as (v: number) => 'ok' | 'mid' | 'hi';
@@ -32,6 +32,11 @@ export const runsOf = (pts: readonly TalkPoint[], bands: readonly string[] | nul
 
 /** A pressure as printed: whole on paper, as every pressure and gradient there (his ruling, 14 Dec: "Round gradients whole too"), rounded once from the model's number; the card keeps its tenth. */
 const whole = (c: ChartCtx, v: number | null | undefined): string => paperOnce(v, !!c.paper, f1(v));
+/** A station's value at a line's end: on paper its number as the words print it (tokens.ts paperNumber: the FHVP is the WHVP less the HVPG as printed), else `whole`. */
+const stationEnd = (c: ChartCtx, fp: Readonly<Record<string, unknown>>, key: string): string => {
+  const p = c.paper ? paperNumber(key, fp) : null;
+  return p != null ? String(p) : whole(c, fp[key] as number | null | undefined);
+};
 
 export function traceFrame(spec: TraceSpec, c: ChartCtx): Frame {
   const pts = spec.pts.filter((p) => p.fp), f = c.type.sm, W = Math.max(160, c.w), gapName = gapNameOf(spec.gap), runs = runsOf(pts, spec.bands);
@@ -110,7 +115,7 @@ function fullFrame(pts: readonly TalkPoint[], runs: readonly Run[], gapName: str
   for (const e of ends) {
     shapes.push({ k: 'rect', x: sx, y: e.y - 1.5, w: 8, h: 3, r: 1.5, fill: lk('talk.swatch', {}, tokName(e.c)).fill });
     say(tx, e.y + 0.35 * fs, e.a, lk('talk.lbl.n'));
-    if (!narrow) say(tx + textW(e.a, fs, 700) + 4, e.y + 0.35 * fs, whole(c, pts[last]!.fp[LINES.find((l) => l[1] === e.a)?.[0] ?? '']), lk('talk.lbl.v'));
+    if (!narrow) say(tx + textW(e.a, fs, 700) + 4, e.y + 0.35 * fs, stationEnd(c, pts[last]!.fp, LINES.find((l) => l[1] === e.a)?.[0] ?? ''), lk('talk.lbl.v'));
   }
   const axis = lk('time.axis.line');
   rule(L, B, R, B, axis);
