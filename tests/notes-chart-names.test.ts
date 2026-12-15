@@ -6,32 +6,11 @@ import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { ensureChartsBaked } from './baked-decks.ts';
 import { wordBoxes, ruleSegs, num, str, type Box } from './helpers-chart-svg.ts';
+import { marksOf, strokes, leaderFaults, type Mark } from './helpers-chart-leaders.ts';
 
 const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false } });
 after(() => server.close());
 
-export interface Mark { cx: number; cy: number; r: number; ring: boolean }
-export interface Seg { x0: number; y0: number; x1: number; y1: number }
-
-/** The marks of a picture: its circles of 2.5 px or more (a ring is one with no fill). */
-export function marksOf(svg: string): Mark[] {
-  const out: Mark[] = [];
-  for (const m of svg.matchAll(/<circle ([^>]*)\/>/g)) {
-    const a = m[1]!, r = num(a, 'r'), fill = str(a, 'fill') ?? 'black';
-    if (r >= 2.5) out.push({ cx: num(a, 'cx'), cy: num(a, 'cy'), r, ring: fill === 'none' || /,0\)$/.test(fill) });
-  }
-  return out;
-}
-/** The thin straight strokes of a picture that could be leaders: lines and two-point paths, a hairline's width, not a gridline (a rule across the plot). */
-export function strokes(svg: string): Seg[] {
-  const out: Seg[] = [];
-  for (const m of svg.matchAll(/<line ([^>]*)\/>/g)) if (num(m[1]!, 'stroke-width') <= 1.3) out.push({ x0: num(m[1]!, 'x1'), y0: num(m[1]!, 'y1'), x1: num(m[1]!, 'x2'), y1: num(m[1]!, 'y2') });
-  for (const m of svg.matchAll(/<path ([^>]*)\/>/g)) {
-    const d = str(m[1]!, 'd') ?? '', pts = [...d.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)];
-    if (pts.length === 2 && !/Z$/.test(d) && num(m[1]!, 'stroke-width') <= 1.3) out.push({ x0: +pts[0]![1]!, y0: +pts[0]![2]!, x1: +pts[1]![1]!, y1: +pts[1]![2]! });
-  }
-  return out.filter((q) => [q.x0, q.y0, q.x1, q.y1].every(Number.isFinite));
-}
 const near = (x: number, y: number, b: Box, pad: number): boolean => x > b.x0 - pad && x < b.x1 + pad && y > b.y0 - pad && y < b.y1 + pad;
 /** Leaders that end in the air: a stroke with one end on a word and a length of 6 px or more whose other end is on no mark, no word and no rule. */
 export function looseLeaders(svg: string, W: number): string[] {
@@ -126,6 +105,13 @@ test('the checks find a leader in the air, a wrapped name and a ring on the floo
   const pink = (n: number) => Array.from({ length: n }, (_, i) => `<line x1="${i}" y1="0" x2="${i}" y2="9" stroke="rgba(194,63,42,0.11)" stroke-width="1"/>`).join('');
   assert.equal(pinkGrid(svg(pink(5))).length, 1);
   assert.deepEqual(pinkGrid(svg(pink(1))), []);
+  // (a leader ends on its own dot and crosses no other leader, and passes through no other dot: tips-complete Fig 10, "TIPS, 8 mm" over "TIPS, 10 mm" with their leaders crossed)
+  const lead = (x0: number, y0: number, x1: number, y1: number) => `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="black" stroke-width="1"/>`;
+  const dots = (...p: number[][]) => p.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="black"/>`).join('');
+  const names = `${t(10, 20, 'TIPS 10')}${t(10, 60, 'TIPS 8')}`;
+  assert.deepEqual(leaderFaults(svg(`${names}${dots([200, 30], [200, 80])}${lead(50, 18, 197, 30)}${lead(50, 58, 197, 80)}`), 400), [], 'leaders side by side');
+  assert.equal(leaderFaults(svg(`${names}${dots([200, 30], [200, 80])}${lead(50, 18, 197, 80)}${lead(50, 58, 197, 30)}`), 400).filter((q) => /cross/.test(q)).length, 1, 'crossed leaders');
+  assert.equal(leaderFaults(svg(`${names}${dots([200, 80], [120, 47])}${lead(50, 18, 197, 80)}`), 400).filter((q) => /runs through/.test(q)).length, 1, 'a leader through another dot');
   assert.equal(ringsOnFloor(svg(`${axis}<circle cx="200" cy="150" r="6" fill="none" stroke="black"/>`), 400).length, 1);
   assert.deepEqual(ringsOnFloor(svg(`${axis}<circle cx="200" cy="120" r="6" fill="none" stroke="black"/>`), 400), []);
 });
@@ -149,7 +135,7 @@ test('every name in a printed chart of any talk is one line by its own mark, its
       for (const svg of pics) {
         n++;
         const W = Number(/viewBox="0 0 ([\d.]+)/.exec(svg)?.[1] ?? 420);
-        const f = [...looseLeaders(svg, W), ...wrapped(svg).map((q) => `wrapped: ${q}`), ...ambiguous(svg).map((q) => `ambiguous: ${q}`), ...ringsOnFloor(svg, W), ...grounds(svg, W), ...pinkGrid(svg)];
+        const f = [...looseLeaders(svg, W), ...wrapped(svg).map((q) => `wrapped: ${q}`), ...ambiguous(svg).map((q) => `ambiguous: ${q}`), ...ringsOnFloor(svg, W), ...grounds(svg, W), ...pinkGrid(svg), ...leaderFaults(svg, W)];
         if (f.length) bad.push(`${id}/${sid}: ${f.slice(0, 3).join('; ')}`);
       }
     }

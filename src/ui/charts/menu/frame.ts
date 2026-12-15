@@ -116,10 +116,12 @@ function drawOnce(spec: MenuSpec, c: ChartCtx, w: number, h: number, f: number, 
   const marks: M[] = [...(ring ? [{ ...ring, name: baseLabel, ring: true }] : []), ...pts.map((q) => ({ x: q.x, y: q.y, r: q.r, name: short ? q.d.short : q.d.name, ring: false }))];
   const dn = lk('cv.dname'), size = dn.size ?? f, wName = dn.weight ?? 600;
   const groups = groupMarks(marks);
+  // (on paper no name stands on a level rule: the cut-off's dashed line is kept clear first, the gridlines too where the names all still fit between them; tips-complete Fig 10 "Carvedilol" on the 12)
+  const paperRules = [[...(yc == null ? [] : [yc]), ...sL.ticks.map((v: number) => Y(v))], ...(yc == null ? [] : [[yc]])];
   const { placed, ok } = columnLabels(groups.map((g) => ({
     x: g.x, y: g.y, r: g.r,
     lines: (room: number) => nameLines(g.ms.map((m): LabelLine => ({ s: m.name, weight: wName })), room, size),
-  })), { L, R, T, B }, f, size);
+  })), { L, R, T, B }, f, size, c.paper ? paperRules : []);
   const names: Shape[] = [], leads: Shape[] = [], ll = lk('cv.lead');
   placed.forEach((p: Placed) => {
     p.lines.forEach((ln, j) => say(names, p.x, midline(p.top + (j + 0.5) * p.lh, size), ln.s, { ...dn, weight: ln.weight }, { anchor: p.anchor }));
