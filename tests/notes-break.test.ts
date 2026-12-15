@@ -4,7 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Doc, el, block } from './notes-wrap-dom.ts';
 import { LINES_CHARS, WIDOW_CHARS, breakToFit, fill, sentencesOf, storyOf } from '../src/ui/deck/notes-wrap.ts';
-import { glue } from '../src/ui/deck/notes-type.ts';
+
+const long = (n: number): string => 'word '.repeat(n).trim();
+const fitsTo = (n: number) => (head: string): boolean => head.length <= n;
 
 test('a sentence never ends on an abbreviation or at a no-break space, and the pieces give the paragraph back', () => {
   const t = 'Dr. Patel saw it, e.g. TIPS vs. HVPG. See Fig. 3. “Why?” Next one. 12 patients bled. Class C. It ends.';
@@ -14,18 +16,22 @@ test('a sentence never ends on an abbreviation or at a no-break space, and the p
   assert.deepEqual(sentencesOf('Is it safe? No. It is not.'), ['Is it safe?', 'No.', 'It is not.']);
 });
 
-test('a comparison sign keeps its number on its line', () => {
-  assert.equal(glue('HVPG ≥ 10 and ± 2 and < −3').replace(/ /g, '~'), 'HVPG ≥~10 and ±~2 and <~−3');
-  assert.equal(glue('a < b'), 'a < b');
+test('a word break never ends the piece that stays on a comparison sign', () => {
+  const t = `${'the gradient was measured with care '.repeat(5)}and HVPG ≥ 10 ${'confirms it in this patient again '.repeat(5)}`.trim();
+  for (let n = 150; n < t.length - 120; n++) {
+    const cut = breakToFit(t, fitsTo(n));
+    if (cut) assert.ok(!/[<>≤≥=±≈~]$/.test(cut[0]), `cut at ${n}: ${cut[0].slice(-12)}`);
+  }
 });
 
-const long = (n: number): string => 'word '.repeat(n).trim();
-const fitsTo = (n: number) => (head: string): boolean => head.length <= n;
 
 test('a break between sentences steps back rather than leave a short last sentence alone, and none keeps one short sentence', () => {
   const a = `A ${long(30)}.`, b = `B ${long(30)}.`, c = 'Short end.';
   assert.deepEqual(breakToFit(`${a} ${b} ${c}`, fitsTo(a.length + b.length + 1)), [a, `${b} ${c}`]);
-  assert.equal(breakToFit(`Too short. ${long(20)}.`, fitsTo(15)), null);
+  assert.equal(breakToFit(`Too short. And ${long(20)}.`, fitsTo(15)), null);
+  // (beside a plate nothing stands alone: the words run on into the columns under it, so the sentences keep as many as fit)
+  assert.deepEqual(breakToFit(`${a} ${b} ${c}`, fitsTo(a.length + b.length + 1), false), [`${a} ${b}`, c]);
+  assert.deepEqual(breakToFit(`Too short. And ${long(20)}.`, fitsTo(15), false), ["Too short.", `And ${long(20)}.`]);
 });
 
 test('one long sentence breaks between words where that keeps three more lines here and a widow\'s worth on each side', () => {

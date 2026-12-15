@@ -535,10 +535,11 @@ export const LINES_CHARS = 180;
 /**
  * Where a paragraph breaks when only part of it fits (`fits`, whether a head of it does): between sentences, the most that fit, less the last when that would leave one short sentence
  * (under WIDOW_CHARS) to go on alone, and none when what stays is one short sentence; or between words, at an ordinary space, where that keeps LINES_CHARS more than the sentences can and
- * leaves WIDOW_CHARS or more on each side (design lead ruling, 14 Dec pm). The stay and the go-on, or null where no break keeps the ruling: the whole paragraph goes on.
- * One rule for every place a paragraph breaks: beside a plate's figure (fill) as at a column's foot.
+ * leaves WIDOW_CHARS or more on each side, never just after a sign ("≥ 10") (design lead ruling, 14 Dec pm). The stay and the go-on, or null where no break keeps the ruling: the whole paragraph goes on.
+ * One rule for every place a paragraph breaks: beside a plate's figure (fill) as at a column's foot. `widows` false where nothing stands alone: the words beside a plate run straight on
+ * into the columns under it, so its sentences keep as many as fit (with the widow rules there, 15 Dec, endoscopy's opening plate gave up a sentence and left 19 mm of its columns blank).
  */
-export function breakToFit(text: string, fits: (head: string) => boolean): [string, string] | null {
+export function breakToFit(text: string, fits: (head: string) => boolean, widows = true): [string, string] | null {
   const most = (bits: readonly string[]): number => {
     let lo = 0, hi = bits.length - 1;
     while (lo < hi) {
@@ -547,11 +548,12 @@ export function breakToFit(text: string, fits: (head: string) => boolean): [stri
     }
     return lo;
   };
-  const said = sentencesOf(text), words = text.split(' ');
+  // (never after a comparison or a sign set apart from its number: "HVPG ≥ | 10" would end a line on the sign)
+  const said = sentencesOf(text), words = text.split(/(?<![<>≤≥=±≈~]) /);
   let k = said.length > 1 ? most(said) : 0;
-  if (k > 1 && said.length - k === 1 && said.at(-1)!.length < WIDOW_CHARS) k--;
-  if (k === 1 && said[0]!.length < WIDOW_CHARS) k = 0;
-  if (said.length - k === 1 && said.at(-1)!.length < WIDOW_CHARS) k = 0;
+  if (widows && k > 1 && said.length - k === 1 && said.at(-1)!.length < WIDOW_CHARS) k--;
+  if (widows && k === 1 && said[0]!.length < WIDOW_CHARS) k = 0;
+  if (widows && k > 0 && said.length - k === 1 && said.at(-1)!.length < WIDOW_CHARS) k = 0;
   const sHead = said.slice(0, k).join(' ');
   const w = words.length > 1 ? most(words) : 0, wHead = words.slice(0, w).join(' '), wTail = words.slice(w).join(' ');
   if (wHead.length > WIDOW_CHARS && wTail.length >= WIDOW_CHARS && wHead.length >= sHead.length + LINES_CHARS) return [wHead, wTail];
@@ -637,7 +639,7 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
     drop(para);
     // (what fits of the paragraph beside the figure stays, broken as a column breaks it (breakToFit: between sentences, or between words where one long sentence would leave the paper
     // beside the figure blank); the rest starts the columns)
-    const cut = breakToFit(s.paras[i]!, (head) => { const e = p(head, lead); say.append(e); const no = over(); drop(e); return !no; });
+    const cut = breakToFit(s.paras[i]!, (head) => { const e = p(head, lead); say.append(e); const no = over(); drop(e); return !no; }, false);
     if (cut) { say.append(p(cut[0], lead)); rest.push(paraEl(s, cut[1], true)); } else rest.push(paraEl(s, s.paras[i]!, false, lead));
     full = true;
   }
