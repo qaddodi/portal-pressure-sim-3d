@@ -1,7 +1,8 @@
 // Where the shell mounts the sheets (the chunk itself: ui/shell/sheets-load.ts). Nothing here is on screen until a person opens it, so it comes in behind the first picture: when the cover has lifted
 // and the page is quiet (the ladder's slot), or at once on the first touch, key or open sheet (a person never waits on a closed door). Save-Data pages read it on that first use only.
 import { createElement, useEffect, useState } from 'react';
-import { sheetsPart, loadSheets } from './sheets-load.ts';
+import { sheetsPart, loadSheets, slotStands, askedWord } from './sheets-load.ts';
+import { waitCue, type Cue } from './wait-cue.ts';
 import { useShell, anyShellPanel } from './store.ts';
 import { useSelection } from '../action/selection.ts';
 import { useDialogs } from '../deck/dialogs.ts';
@@ -17,6 +18,20 @@ const asked = (): boolean => {
 
 export function SheetsSlot() {
   const [Ready, set] = useState(sheetsPart.get);
+  // (the door: while this stands and the sheets are not in, a second tap on an opener keeps what the first asked for; shell/store.ts toggle)
+  useEffect(() => { slotStands(true); return () => slotStands(false); }, []);
+  // (the calm cue the app gives every wait it did not expect: a tap that has nothing to show yet says so after 300 ms, and goes when the sheet is up)
+  useEffect(() => {
+    if (Ready) return;
+    let cue: Cue | null = null;
+    const sync = (): void => {
+      if (asked() && !cue) cue = waitCue(askedWord(useShell.getState().sheet));
+      else if (!asked() && cue) { cue(); cue = null; }
+    };
+    sync();
+    const offs = [useShell.subscribe(sync), useSelection.subscribe(sync), useDialogs.subscribe(sync), useGuard.subscribe(sync)];
+    return () => { for (const off of offs) off(); cue?.(); };
+  }, [Ready]);
   useEffect(() => {
     if (Ready) return;
     let live = true;

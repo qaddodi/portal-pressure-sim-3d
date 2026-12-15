@@ -8,6 +8,7 @@ import type { LensId } from '../../scene/lenses/model.ts';
 
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { UNIT_IDS, type UnitId } from '../../scene/lobule/geometry.ts';
+import { loadSheets, sheetsPending } from './sheets-load.ts';
 /** What stands in the menus' one slot: a menu (or the timeline chart, until it is a panel). Opening one closes the one before it. */
 export type Sheet = 'menu' | 'settings' | 'search' | 'help' | 'guide' | 'show' | 'lens' | 'speed' | 'jump' | 'readings' | 'timeline' | null;
 /** The panels of the shell that stood in the menus' slot until stage 2 of the menu unification: each has its own flag (`panels`), so a menu opens over them;
@@ -163,6 +164,8 @@ export const useShell = create<ShellState>((set, get) => ({
   toggle: (sheet) => {
     const s = get();
     if (!isUp(s, sheet) && reopenedByTail(sheet)) return;
+    // (asked and nothing shown yet because the sheets are still being read in: a second tap is the same ask, never a close; it asks the chunk again)
+    if (isUp(s, sheet) && sheetsPending()) { void loadSheets(); return; }
     set(isUp(s, sheet) ? hiding(s, sheet) : showing(s, sheet));
   },
   say: (text, tone = 'info', action, sticky = false) => {
