@@ -315,8 +315,6 @@ ${paper('.full.paged')}
 /* beside the figure the opening letter is a raised initial, not a drop: a float there cannot rise above the floats that trace the figure, so a drop cap sent the whole paragraph under the figure
    (13 Dec Chromium run: the words beside the first figure were gone) */
 .full.paged .plate-text .say:not(.cont) > p.lead:first-child::first-letter { float: none; margin: 0 .4mm 0 0; font-size: 21pt; line-height: 1; }
-/* with the figure at the right (its names stand there, owner 15 Dec), the words' left edge is the page's margin: the initial drops three lines there as it does in a column */
-.full.paged .plate.at-r .plate-text .say:not(.cont) > p.lead:first-child::first-letter { float: left; margin: 1.3mm 1.6mm 0 0; font-size: ${DC_PT}pt; line-height: ${DC_BOX_PT}pt; }
 /* a real initial three lines deep beside the figure (notes critique 13 Dec, rec 7): the first three lines' floats are widened by its letter's room (notes-wrap.ts fill, dcRoom) and the letter is set
    at the first line's start over them, drawn by the plate, its own letter in the words taken out of the line */
 .full.paged .plate-body[data-dc] .plate-text .say:not(.cont) > p.lead:first-child::first-letter { font-size: 0; margin: 0; }
@@ -328,6 +326,11 @@ ${paper('.full.paged')}
 /* (what is on screen is words and ruled rows: its words run round the figure's outline as the background's do, each ruled row (a grid) or table a box of its own beside the floats. Set as one box,
    it found no room beside the outline's steps when it opened the words, went under the whole figure, and the plate printed with nothing beside it (Sites 2, 3, 4 and 6, 14 Dec)) */
 .full.paged .plate-text > :is(.pic, .ask) { display: flow-root; }
+/* (the first box beside the figure opens at the figure's top: a margin on it collapsed through the words' box and set the box and every float tracing the figure that much lower, so a
+   case or a question that opened the words ran the plate past its figure and waited for the columns, the paper beside the figure blank (hvpg 8, 15 Dec: 17 px)) */
+.full.paged .plate-text > .plate-sp + :not(.plate-sp) { margin-top: 0; }
+/* (a case's rules stand beside the figure, never across it: the case is a box of its own beside the floats) */
+.full.paged .plate-text .screen .case { display: flow-root; }
 /* (a chart beside a figure takes the measure the figure leaves it, up to a column's width and down to four fifths of one, as the samples set the gut-to-heart chart beside its figure, 14 Dec) */
 .full.paged .plate-text > .pic { width: auto; min-width: calc(var(--col) * ${CHART_SHARE}); max-width: var(--col); margin-left: auto; }
 /* the words set as a journal sets them: hyphenated, with a paragraph told by its indent, not a gap (a paragraph that goes on from the column or plate before is not indented) */

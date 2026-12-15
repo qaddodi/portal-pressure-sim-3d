@@ -95,7 +95,9 @@ export function namesOf(svg: string): string[] {
     // (a name set letter by letter, SPLEEN, is one word; a name ends where its reading begins)
     const head: string[] = [];
     for (const w of words) { if (isReading(w)) break; if (w) head.push(w); }
-    const name = (head.length > 1 && head.every((w) => w.length === 1) ? head.join('') : head.join(' ')).trim();
+    // (and a name one text of letters set a space apart, "S P L E E N", is the word again: a name is never read letter by letter)
+    const said = head.join(' '), spaced = /^\S( \S){3,}$/u.test(said);
+    const name = (head.length > 1 && head.every((w) => w.length === 1) ? head.join('') : spaced ? said.replace(/ /g, '') : said).trim();
     if (name && /[A-Za-z]/.test(name)) found.push({ y: by, x: bx, name });
   }
   const out: string[] = [];

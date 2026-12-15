@@ -16,17 +16,12 @@ import { GROW_MAX } from './figures/grow.ts';
 /** The gap between the two columns, mm (notes-pages.ts GAP reads it; rec 15: 6 mm, with the hairline down its middle). */
 export const COL_GAP_MM = 6;
 /** The air between what the figure draws and a line of words, mm (the two outside reviews, 13 Dec: 3 to 4 mm from the visible contour). */
-export const AIR_MM = 4.5;
+export const AIR_MM = 3;
 /** The line of the background, pt (the approved magazine samples, 14 Dec: 9.3 pt Fraunces on 13.2 pt; handout.ts BODY). */
 export const BODY_LINE_PT = 13.2;
 /** The height of one band of the outline, mm: one line of the background, so each line meets one band. */
 export const BAND_MM = (BODY_LINE_PT * 25.4) / 72;
-/** The words follow the figure's outline line by line (the two outside reviews, 13 Dec: "a vertical wall ... the eye sees a hidden rectangle"), as a journal runs text round a
- *  silhouette: an inward pocket shorter than this many lines is bridged, so no line starts in a notch, */
-export const POCKET_LINES = 3;
-/** two neighbouring lines start at most this far apart, mm (eased by moving the words away from the drawing, never into it), */
-export const EASE_MM = 4;
-/** a change under this is not made, mm (the edge is set in whole steps of it), */
+/** The words' edge beside a figure is set in whole steps of this, mm, */
 export const SNAP_MM = 3;
 /** and a line beside the figure keeps at least this measure, mm (about 34 characters of the reading face). */
 export const MIN_MEASURE_MM = 52;
@@ -104,81 +99,23 @@ export interface Plate {
 /** The height a figure is given on a sheet with `room` mm of height: its share of it. */
 export const figShare = (room: number): number => FIG_SHARE * room;
 
-/** A step in the words' edge smaller than this, mm, is a real turn of the outline only where the edge keeps going that way for STAIR_LINES lines; */
-export const STAIR_MM = 6;
-export const STAIR_LINES = 4;
-/** The words' edge beside a figure with its stairs taken out: lines that step in and out by a few millimetres (five lines at four indents beside a straight edge, The portal circulation
- *  Fig. 5 and Sites Fig. 1, review item 21, 14 Dec) start at one edge, the widest of them, so the text's edge never zig-zags; a slope that keeps one way for STAIR_LINES lines or more, and a
- *  step of STAIR_MM or more, are the figure's own shape and stay. `shutAt`: an edge that shuts its line (a hero's), never joined to another. */
-export function unstair(edge: readonly number[], shutAt = Infinity): number[] {
-  const out = [...edge];
-  // (the edge cut into pieces that keep one way, each a run of lines; a big step or a shut line ends a piece)
-  const pieces: [number, number][] = [];
-  let from = 0, dir = 0;
-  for (let i = 1; i <= out.length; i++) {
-    const d = i < out.length ? out[i]! - out[i - 1]! : 0, s = Math.sign(d);
-    const breaks = i === out.length || Math.abs(d) >= STAIR_MM || out[i]! >= shutAt || out[i - 1]! >= shutAt || (s !== 0 && dir !== 0 && s !== dir);
-    if (breaks) { pieces.push([from, i]); from = i; dir = 0; } else if (s !== 0) dir = s;
-  }
-  // (a piece that keeps one way for STAIR_LINES lines and moves is a slope; the pieces between slopes and big steps, together, are set at their widest)
-  const slope = ([a, b]: [number, number]): boolean => b - a >= STAIR_LINES && out[a] !== out[b - 1];
-  let run: number[] = [];
-  const flush = (): void => {
-    if (run.length > 1) { const top = Math.max(...run.map((i) => out[i]!)); for (const i of run) out[i] = top; }
-    run = [];
-  };
-  for (let p = 0; p < pieces.length; p++) {
-    const [a, b] = pieces[p]!;
-    const bigBefore = a > 0 && (Math.abs(out[a]! - out[a - 1]!) >= STAIR_MM || out[a]! >= shutAt || out[a - 1]! >= shutAt);
-    if (bigBefore || slope(pieces[p]!) || out[a]! >= shutAt) flush();
-    if (slope(pieces[p]!) || out[a]! >= shutAt) continue;
-    for (let i = a; i < b; i++) run.push(i);
-  }
-  flush();
-  return out;
-}
-
 /**
  * The plate of a figure with this outline (`rows`, how far across its width the drawing reaches, down its height) and this shape (`aspect`, width over height) on a page `w` mm wide, with at
- * most `maxH` mm of height for the figure: the figure as large as FIG_W_SHARE of the page and `maxH` allow, and no wider than leaves the words MIN_MEASURE_MM beside its widest line; then, a line
- * of the background a band, where the words beside it start: AIR_MM clear of what the figure draws on that line, pockets shorter than POCKET_LINES bridged, neighbours eased to EASE_MM apart,
- * in whole SNAP_MM steps.
+ * most `maxH` mm of height for the figure: the figure as large as FIG_W_SHARE of the page and `maxH` allow, and no wider than leaves the words MIN_MEASURE_MM beside its widest line; then
+ * one straight edge where the words beside it start, AIR_MM clear of the widest it draws, in whole SNAP_MM steps.
  */
 export function plateOf(rows: readonly number[], aspect: number, w: number, maxH: number, key: boolean | number = false, share: number = FIG_W_SHARE, cap: Cap | null = null): Plate {
   // (a hero, the full width: a band its outline leaves too narrow for a line's measure is shut, the words go under it; any other figure leaves every band a measure)
   const hero = share >= HERO_W_SHARE, ext = Math.max(0, ...rows), far = hero ? w : w - MIN_MEASURE_MM;
   const figW = Math.max(30, Math.min(figWMax(w, share), maxH * aspect, ext > 0 && !hero ? (far - AIR_MM) / ext : Infinity));
-  const figH = figW / aspect, n = Math.max(1, Math.ceil(figH / BAND_MM - 1e-9));
-  // (each line: the widest of its band's rows and the row each side of them, so a name standing out of the outline is never cut across)
-  const e: number[] = [];
-  for (let b = 0; b < n; b++) {
-    const y0 = b * BAND_MM, y1 = Math.min(figH, (b + 1) * BAND_MM);
-    const r0 = Math.min(rows.length - 1, Math.floor((y0 / figH) * rows.length)), r1 = Math.min(rows.length - 1, Math.max(r0, Math.ceil((y1 / figH) * rows.length) - 1));
-    e.push(Math.max(...rows.slice(Math.max(0, r0 - 1), r1 + 2)) * figW + AIR_MM);
-  }
-  // (the caption under the figure, its number and lens key (`key`: true, or the caption's width in mm), is kept clear too: one more line)
-  // (a lens key's caption runs the figure's width, its key at the right: the samples' caption, 14 Dec)
+  const figH = figW / aspect;
+  // (the words beside the figure keep one straight edge, AIR_MM clear of the widest that the figure draws and names, down its height and its caption's: a rectangle, never a staircase
+  // that follows its contour line by line (design lead, 15 Dec, from his Circulation p3: "the text follows the figure's diagonal edge", review item 21))
   const keyW = key === true ? figW : key || 0;
-  if (keyW) e.push(Math.min(figW, keyW) + AIR_MM);
-  // (the legend's own height: lines of 8 pt words, then its key line)
   const keyH = cap && keyW ? captionMm(cap, figW) : KEY_MM;
-  // (an inward pocket shorter than POCKET_LINES is bridged: each line takes the least of the widest line within POCKET_LINES - 1 above and the widest within as many below it)
-  const k = POCKET_LINES - 1, at = (i: number): number => e[Math.max(0, Math.min(e.length - 1, i))]!;
-  const shut = e.map((v, i) => Math.max(v, Math.min(Math.max(...Array.from({ length: k + 1 }, (_, j) => at(i - j))), Math.max(...Array.from({ length: k + 1 }, (_, j) => at(i + j))))));
-  // (eased: a line starts at most EASE_MM from its neighbours, by moving the words away from the drawing; then set in whole SNAP_MM steps, never past the far edge)
-  for (let i = 1; i < shut.length; i++) shut[i] = Math.max(shut[i]!, shut[i - 1]! - EASE_MM);
-  for (let i = shut.length - 2; i >= 0; i--) shut[i] = Math.max(shut[i]!, shut[i + 1]! - EASE_MM);
-  const snap = (v: number): number => { const x = Math.min(Math.ceil(v / SNAP_MM - 1e-9) * SNAP_MM, far); return hero && w - x < MIN_MEASURE_MM ? w : x; };
-  // (the stairs taken out, then eased again: a run set at its widest stands at most EASE_MM from the lines beside it, the words moved away from the drawing, never into it)
-  const flat = unstair(shut.map(snap), hero ? w : Infinity);
-  for (let i = 1; i < flat.length; i++) if (flat[i]! < w && flat[i - 1]! < w) flat[i] = Math.max(flat[i]!, flat[i - 1]! - EASE_MM);
-  for (let i = flat.length - 2; i >= 0; i--) if (flat[i]! < w && flat[i + 1]! < w) flat[i] = Math.max(flat[i]!, flat[i + 1]! - EASE_MM);
-  const edge = flat.map(snap);
-  const steps: Step[] = [];
-  edge.forEach((x, i) => {
-    const h = i < n ? Math.min(figH, (i + 1) * BAND_MM) - i * BAND_MM : keyH, last = steps.at(-1);
-    if (last && Math.abs(last.w - x) < 1e-6) last.h += h; else steps.push({ h, w: Math.round(x * 100) / 100 });
-  });
+  const x0 = Math.max(ext * figW, Math.min(figW, keyW)) + AIR_MM;
+  const x = Math.min(Math.ceil(x0 / SNAP_MM - 1e-9) * SNAP_MM, far), edge = hero && w - x < MIN_MEASURE_MM ? w : x;
+  const steps: Step[] = [{ h: figH + (keyW ? keyH : 0), w: Math.round(edge * 100) / 100 }];
   return { figW, figH, steps };
 }
 
@@ -329,7 +266,9 @@ export function trimEmpty(svg: Element): void {
     const c0 = cols.indexOf(true), c1 = cols.lastIndexOf(true);
     if (c0 >= 0) { x0 = Math.min(x0, c0 / ink.w); x1 = Math.max(x1, (c1 + 1) / ink.w); }
   }
-  if (lefts) for (const [nx, nw] of nameXs(svg)) { x0 = Math.min(x0, (nx - x) / w); x1 = Math.max(x1, (nx + nw - x) / w); }
+  // (a name keeps the room it may grow into on paper, GROW_MAX times its stage size, either way: cut to its stage box, a grown name at the page's edge was cut off, Circulation Fig. 1)
+  const grow = (nw: number): number => (GROW_MAX - 1) * nw;
+  if (lefts) for (const [nx, nw] of nameXs(svg)) { x0 = Math.min(x0, (nx - grow(nw) - x) / w); x1 = Math.max(x1, (nx + nw + grow(nw) - x) / w); }
   x0 = Math.max(0, x0 - TRIM_SIDE);
   x1 = Math.min(1, x1 + TRIM_SIDE);
   const cutL = x0 >= 2 * TRIM_SIDE ? x0 : 0, cutR = 1 - x1 >= 2 * TRIM_SIDE ? 1 - x1 : 0;
