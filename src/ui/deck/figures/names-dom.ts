@@ -393,6 +393,8 @@ export function columnAll(root: Element, stay = false): void {
     const svg = kids(k)[0];
     // (a panel of a figure group keeps its shape: the group is laid out as one picture, figures/group.ts)
     if (svg && tag(svg) === 'svg') { splitCaptions(svg); dropNames(svg, (g) => zeroRise(g) || orphan(g) || nameless(g)); zeroReadings(svg);
+      const again = repeatNames(svg);
+      if (again.size) dropNames(svg, (g) => again.has(g));
       // (staying put, no name is stacked or moved to a column: PRINT_STAY)
       if (!stay) { evenNames(svg); if (!hasCls(k, 'gp')) columnNames(svg); }
     }
@@ -468,7 +470,7 @@ function stayOnPaper(svg: Element, figMm: number, pageWords: string): void {
   if (!vb || !(figMm > 0) || !nameEls(svg).length) return;
   const unit = figMm / vb.w;
   printType(svg, unit);
-  clearNames(svg, picOf(svg, vb), pageWords);
+  clearNames(svg, picOf(svg, vb), pageWords, roomOf(vb, picOf(svg, vb), unit));
 }
 
 const r2 = (v: number): string => String(Math.round(v * 100) / 100);
@@ -491,6 +493,7 @@ export function printType(svg: Element, unit: number): void {
       // (a halo is a share of the letters' size)
       if (sw != null) t.setAttribute('stroke-width', r2((Number(sw) * size) / s0));
     };
+    if (hasTurned(g) && PROBE_READ.test(nameWords(g))) { levelProbe(g, texts, size, resize); continue; }
     if (hasTurned(g)) {
       // (a turned text turns about its middle (svg.ts itemSvg): it keeps that middle at its new width)
       for (const t of texts) {
@@ -526,6 +529,47 @@ export function printType(svg: Element, unit: number): void {
   }
 }
 
+/** A probe's reading (the FibroScan's screen: "23.7 kPa"), which the app turns with the probe's body. */
+const PROBE_READ = /\bkPa\b/;
+/** How far a probe's level reading stands from the probe's axis, in the screen's units (the body is about 24 across): clear of the probe's drawing. */
+export const PROBE_CLEAR = 16;
+/**
+ * A probe's reading set level on paper, never turned (design lead's N5, 15 Dec 2026: "23.7 kPa" turned with the probe, struck through by it and cut, "28.3 kP"): its number and unit on one
+ * line at the name's size, standing beside the probe's screen, PROBE_CLEAR off the probe's axis on the side away from the picture's middle, so the probe never crosses it. The point it
+ * names is the probe's screen; clearNames then keeps it inside the figure's box.
+ */
+function levelProbe(g: Element, texts: Element[], size: number, resize: (t: Element) => void): void {
+  const turns = texts.flatMap((t) => {
+    const m = /rotate\((-?[\d.]+) (-?[\d.]+) (-?[\d.]+)\)/.exec(t.getAttribute('transform') ?? '');
+    return m ? [{ t, a: Number(m[1]), x: Number(m[2]), y: Number(m[3]) }] : [];
+  });
+  if (!turns.length) return;
+  const th = (turns[0]!.a * Math.PI) / 180, ux = Math.cos(th), uy = Math.sin(th);
+  const mid = { x: turns.reduce((s, o) => s + o.x, 0) / turns.length, y: turns.reduce((s, o) => s + o.y, 0) / turns.length };
+  // (the reading's texts in the order they read along the probe; a halo and its ink share a place)
+  const order = [...new Map([...turns].sort((p, q) => (p.x * ux + p.y * uy) - (q.x * ux + q.y * uy)).map((o) => [`${r1(o.x)} ${r1(o.y)}`, o] as const)).keys()];
+  const words = order.map((k) => turns.find((o) => `${r1(o.x)} ${r1(o.y)}` === k)!.t.textContent?.trim() ?? '');
+  const widths = words.map((w) => emOf(w) * size), gap = 0.27 * size, w = widths.reduce((a, b) => a + b, 0) + gap * Math.max(0, words.length - 1), h = LINE_PITCH * size;
+  // (beside the probe: off its axis along its normal, the side away from the picture's middle; the box's reach along that normal is added so no corner meets the probe)
+  const svg = g.parentElement, vb = svg ? viewBoxOf(svg) : null, cx = vb ? vb.x + vb.w / 2 : mid.x, cy = vb ? vb.y + vb.h / 2 : mid.y;
+  let nx = -uy, ny = ux;
+  if (nx * (mid.x - cx) + ny * (mid.y - cy) < 0) { nx = -nx; ny = -ny; }
+  const reach = Math.abs(nx) * (w / 2) + Math.abs(ny) * (h / 2), at = { x: mid.x + nx * (PROBE_CLEAR + reach), y: mid.y + ny * (PROBE_CLEAR + reach) };
+  const x0 = at.x - w / 2, x = order.map((_, k) => x0 + widths.slice(0, k).reduce((a, b) => a + b, 0) + gap * k);
+  for (const o of turns) {
+    const k = order.indexOf(`${r1(o.x)} ${r1(o.y)}`);
+    o.t.removeAttribute('transform');
+    resize(o.t);
+    o.t.setAttribute('x', r2(x[k]!));
+    o.t.setAttribute('y', r2(at.y));
+    o.t.setAttribute('font-weight', NUMERAL_SAID.test(words[k]!) ? VALUE_WEIGHT : UNIT_WEIGHT);
+    if (k > 0) o.t.removeAttribute('data-glue');
+  }
+  g.setAttribute('data-name', boxAttr({ x: x0, y: at.y - h / 2, w, h, f: size }));
+  g.setAttribute('data-anchor', `${r1(mid.x)} ${r1(mid.y)}`);
+}
+const NUMERAL_SAID = /^[+\u2212\u2013-]?\d[\d.,]*%?$/;
+
 /** A name further than this from the point it names (in its own heights) with no leader of its own takes one to it on paper. */
 export const LEAD_NEED = 0.6;
 /** The furthest a name is slid along its leader to clear another, in its lines, and the step it is tried at. */
@@ -533,6 +577,8 @@ export const CLEAR_LINES = 2;
 const CLEAR_STEP = 0.25;
 /** How far, in a name's lines, its leader and its words keep from the point another name names (the venule's leader grazing the arteriole's disc read as the arteriole's: design lead's N3, 15 Dec). */
 export const POINT_CLEAR = 0.6;
+/** The share of POINT_CLEAR a name's words keep from another name's point: a name beside the arteriole's tip read as the arteriole's (lobule Fig. 1a, design lead's N3 remainder). */
+export const WORDS_CLEAR = 0.5;
 /** The distance from point p to segment a-b. */
 const segDist = (p: Pt, a: Pt, b: Pt): number => {
   const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
@@ -554,19 +600,58 @@ function through(a: Pt, b: Pt, r: { x: number; y: number; w: number; h: number }
 }
 const nearOn = (p: Pt, r: { x: number; y: number; w: number; h: number }): Pt => ({ x: Math.max(r.x, Math.min(r.x + r.w, p.x)), y: Math.max(r.y, Math.min(r.y + r.h, p.y)) });
 
+/** The box every printed name lies wholly inside: the figure's box as printed (its view, which the notes may have cut down: notes-wrap.ts trimEmpty) within its picture. */
+export interface Room { x0: number; y0: number; x1: number; y1: number }
+/** The air a name keeps from the figure's box, mm: the tile's rounded corner and the print's own setting of the letters (a name's width is estimated before its font sets it) never
+ *  cut a letter off. */
+export const EDGE_MM = 1;
+/** A share of a name's estimated width that its printed letters may run past the estimate (grow.ts emOf), at its right: kept inside the figure's box too. */
+export const WIDTH_SLACK = 0.06;
+/** The room the names of a figure printed `unit` mm a unit stand in: its view within its picture, EDGE_MM inside. */
+export function roomOf(vb: { x: number; y: number; w: number; h: number }, pic: { w: number; h: number }, unit: number): Room {
+  const air = unit > 0 ? EDGE_MM / unit : 0;
+  return { x0: Math.max(0, vb.x) + air, y0: Math.max(0, vb.y) + air, x1: Math.min(pic.w, vb.x + vb.w) - air, y1: Math.min(pic.h, vb.y + vb.h) - air };
+}
+/** Whether a name's box, its slack at its right, lies wholly inside the room. */
+export const within = (r: NameBox, room: Room): boolean => r.x >= room.x0 - 0.1 && r.y >= room.y0 - 0.1 && r.x + r.w * (1 + WIDTH_SLACK) <= room.x1 + 0.1 && r.y + r.h <= room.y1 + 0.1;
+/**
+ * The move that brings a name wholly inside the room, or null where it is inside: along the line from the point it names through the name (its leader) where it has one and that line
+ * runs inward, else straight in. A name wider or taller than the room stands at its left or top.
+ */
+export function inward(b: NameBox, room: Room, a: Pt | null): { dx: number; dy: number } | null {
+  const w = b.w * (1 + WIDTH_SLACK);
+  const need = (lo: number, hi: number, x: number, size: number): number => (x < lo || size > hi - lo ? lo - x : x + size > hi ? hi - x - size : 0);
+  const nx = need(room.x0, room.x1, b.x, w), ny = need(room.y0, room.y1, b.y, b.h);
+  if (Math.abs(nx) < 0.01 && Math.abs(ny) < 0.01) return null;
+  if (a) {
+    // (along the leader: the step t on the line from the name's middle toward the point it names that brings each side in, when the line runs that way)
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2, ux = a.x - cx, uy = a.y - cy;
+    const tx = nx ? (Math.sign(ux) === Math.sign(nx) && Math.abs(ux) > 0.01 ? nx / ux : -1) : 0, ty = ny ? (Math.sign(uy) === Math.sign(ny) && Math.abs(uy) > 0.01 ? ny / uy : -1) : 0;
+    const t = Math.max(tx, ty);
+    if (tx >= 0 && ty >= 0 && t <= 1) {
+      const m = { ...b, x: b.x + ux * t, y: b.y + uy * t };
+      if (within(m, room)) return { dx: ux * t, dy: uy * t };
+    }
+  }
+  return { dx: nx, dy: ny };
+}
+
 /**
  * The names of a figure set on the type scale that now meet another name (grow.ts nameAir): the less important of the two (an organ's caption, then a name with no reading, then a reading,
  * then a gradient; never one the page's words mention) is slid along its leader, away from the point it names or back toward it, at most CLEAR_LINES of its lines, to the first place clear of
- * every name, inside the picture, whose leader crosses no other leader and runs through no name; else the other is tried; else the less important is left off with its leader and dot
+ * every name, wholly inside the figure's box (roomOf), whose leader crosses no other leader and runs through no name; else the other is tried; then each is stepped any way within the same two
+ * lines (stepOff); else the less important is left off with its leader and dot
  * (design lead, 15 Dec 2026). A name with no anchor apart from where it stands (a caption on its organ) is never slid. Two names the words both mention stay, met.
  */
-function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: string): void {
+function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: string, room: Room = { x0: 0, y0: 0, x1: pic.w, y1: pic.h }): void {
   const all = nameEls(svg).flatMap((g) => { const b = parseName(g.getAttribute('data-name')); return b ? [{ g, b }] : []; });
   if (!all.length) return;
   const gs = all.map((o) => o.g), boxes = all.map((o) => ({ ...o.b })), anchors = gs.map(anchorOf), said = pageWords.toLowerCase(), kept = gs.map((g) => mentions(said, g));
   const { dots, leads } = marksOf(svg), ends = leads.map((l) => [...l.ends] as [Pt, Pt]);
   const links = linkLeaders(boxes, dots, ends, pic.w, anchors, true), off = new Set<number>(), met = new Set<string>();
   const rank = (i: number): number => { const w = nameWords(gs[i]!); return organCaption(gs[i]!) ? 0 : /\b(?:HVPG|PPG|PSG|EUS)\b/.test(w) ? 3 : /\d/.test(w) ? 2 : 1; };
+  // (of two names alike at a portal tract's corner, the lymphatic and the bile ductule say less than the venule and the arteriole that carry the blood: the corner stack, N3)
+  const minor = (i: number): number => (/^(?:hepatic )?lymph$|^lymphatic|^bile ductule$/i.test(structureOf(gs[i]!)) ? 1 : 0);
   const meet = (a: NameBox, b: NameBox): boolean => { const p = nameAir(a, b, pic.w); return a.x < b.x + b.w + p && b.x < a.x + a.w + p && a.y < b.y + b.h + p && b.y < a.y + a.h + p; };
   const leadOf = (i: number): Link | undefined => links.find((l) => l.name === i);
   // (the points the other names name, an organ's caption's excepted (a name may stand on an organ); one at its own point is its own)
@@ -576,12 +661,13 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     const rho = POINT_CLEAR * LINE_PITCH * r.f, e = nearOn(a, r), led = Math.hypot(e.x - a.x, e.y - a.y) > LEAD_NEED * r.h || !!leadOf(i);
     return anchors.flatMap((p, j) => {
       if (!p || j === i || off.has(j) || organCaption(gs[j]!) || Math.hypot(p.x - a.x, p.y - a.y) < rho) return [];
-      return (p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h) || (led && segDist(p, a, e) < rho) ? [j] : [];
+      const q = nearOn(p, r);
+      return Math.hypot(q.x - p.x, q.y - p.y) < WORDS_CLEAR * rho || (led && segDist(p, a, e) < rho) ? [j] : [];
     });
   };
   const fouls = (i: number, r: NameBox): boolean => fouled(i, r).length > 0;
   const fit = (i: number, r: NameBox, a: Pt, own: number | undefined): boolean => {
-    if (r.x < 0 || r.y < 0 || r.x + r.w > pic.w || r.y + r.h > pic.h) return false;
+    if (!within(r, room)) return false;
     if (a.x >= r.x && a.x <= r.x + r.w && a.y >= r.y && a.y <= r.y + r.h) return false;
     if (boxes.some((o, j) => j !== i && !off.has(j) && meet(r, o))) return false;
     const e = nearOn(a, r);
@@ -637,11 +723,9 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     const p = leadPaint(el);
     swap.set(el, make(svg, 'line', { x1: r1(from.x), y1: r1(from.y), x2: r1(e.x), y2: r1(e.y), stroke: p.color, 'stroke-width': p.w, 'stroke-linecap': 'round', opacity: p.op }));
   };
-  // (a name the type scale took past the picture's edge comes back inside it, its leader with it)
-  boxes.forEach((b, i) => {
-    const dx = b.x < 0 ? -b.x : b.x + b.w > pic.w ? pic.w - b.x - b.w : 0, dy = b.y < 0 ? -b.y : b.y + b.h > pic.h ? pic.h - b.y - b.h : 0;
-    if (dx || dy) move(i, { dx, dy });
-  });
+  // (a name the type scale took past the figure's box, or into its edge's air, comes back wholly inside it, its leader with it: slid inward along its leader where it has one, else
+  // straight in (a caption along its organ); the Sites and HVPG figures printed "STOMAC", "KIDNE", "SPLEEI" at their right edge, 15 Dec)
+  boxes.forEach((b, i) => { const d = inward(b, room, anchors[i]); if (d) move(i, d); });
   for (let pass = 0; pass < 4 * all.length; pass++) {
     let pair: [number, number] | null = null;
     for (let i = 0; i < boxes.length && !pair; i++) for (let j = i + 1; j < boxes.length; j++) {
@@ -651,7 +735,8 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     }
     if (!pair) break;
     const order = [...pair].sort((a, b) => Number(kept[a]) - Number(kept[b]) || rank(a) - rank(b) || b - a);
-    const tried = order.map((i) => [i, slide(i)] as const).find(([, d]) => !!d);
+    // (along its leader first, either name; then, before one is left off, any way within the same two lines, its leader drawn to where it stands)
+    const tried = order.map((i) => [i, slide(i)] as const).find(([, d]) => !!d) ?? order.map((i) => [i, stepOff(i)] as const).find(([, d]) => !!d);
     if (tried) { move(tried[0], tried[1]!); continue; }
     if (kept[order[0]!]) { met.add(`${pair[0]} ${pair[1]}`); continue; }
     off.add(order[0]!);
@@ -663,7 +748,7 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     const d = stepOff(i);
     if (d) { move(i, d); return; }
     for (const j of fouled(i, b)) {
-      const less = rank(i) < rank(j) ? i : rank(j) < rank(i) ? j : -1;
+      const less = rank(i) < rank(j) ? i : rank(j) < rank(i) ? j : minor(i) > minor(j) ? i : minor(j) > minor(i) ? j : -1;
       if (less >= 0 && !kept[less]) off.add(less);
       if (off.has(i)) return;
     }
@@ -848,13 +933,32 @@ function unfit(gs: readonly Element[], names: readonly NameIn[], laid: readonly 
 /** Whether the page's words (lower case) name the structure a name labels: its leading words, up to its first number, unit or mark ("Portal vein" of "Portal vein 19 mmHg",
  *  "Hepatic lymph" of "Hepatic lymph 5,330 mL/day · Protein 45%"), at least three letters. */
 export function mentions(words: string, g: Element): boolean {
+  const name = structureOf(g);
+  return name.length >= 3 && words.includes(name);
+}
+/** A name's leading words, lower case: the structure it names ("portal vein" of "Portal vein 19 mmHg"). */
+function structureOf(g: Element): string {
   const lead: string[] = [];
   for (const w of nameWords(g).split(/\s+/).filter(Boolean)) {
     if (/\d/.test(w) || !/^[A-Za-z'\u2019-]+$/.test(w) || /^(mmHg|above|below|vs|healthy|drop|flow|reversed)$/i.test(w)) break;
     lead.push(w);
   }
-  const name = lead.join(' ').toLowerCase();
-  return name.length >= 3 && words.includes(name);
+  return lead.join(' ').toLowerCase();
+}
+
+/**
+ * The names of one figure that say a structure another name of it already says, with nothing more (design lead's N4, 15 Dec 2026: "DIPS" printed twice on one stent, the stent's own mark
+ * and its reading "DIPS 8 mm", tips-complete Fig. 18, budd-chiari Fig. 8b): a name with no reading whose words lead another name's is the repeat, or, of two alike with no reading, the
+ * later. A structure with two readings keeps both. Organ captions are left to their own rule.
+ */
+export function repeatNames(svg: Element): Set<Element> {
+  const gs = nameEls(svg).filter((g) => !organCaption(g)), out = new Set<Element>();
+  gs.forEach((g, i) => {
+    const lead = structureOf(g);
+    if (lead.length < 2 || /\d/.test(nameWords(g))) return;
+    if (gs.some((o, j) => o !== g && structureOf(o) === lead && (/\d/.test(nameWords(o)) || j < i))) out.add(g);
+  });
+  return out;
 }
 
 /** The steps a name about to be left off is tried at, along its leader, in its own heights. */
@@ -934,11 +1038,15 @@ function seeAllLeaders(svg: Element, unit: number): void {
   if (set.size) svg.replaceChildren(...kids(svg).flatMap((e) => set.get(e) ?? [e]));
 }
 
+/** A device's name in capitals: a shunt's, never an organ's caption. */
+const DEVICE = /^(?:TIPS|DIPS|BRTO|PARTO|CARTO|DSRS)$/;
 /** An organ's caption: its letters all capitals, no number ("SMALL BOWEL", set letter by letter). */
 export function organCaption(g: Element): boolean {
-  const said = kids(g).filter((t) => tag(t) === 'text').flatMap((t) => (t.textContent ?? '').trim().split(/\s+/)).filter(Boolean);
-  // (four letters at least: a short capitals name is a station's abbreviation, "SVC", never left off)
-  return said.length > 0 && said.every((w) => /^[A-Z]+$/.test(w)) && said.join('').length >= 4;
+  // (its words read once: each text is drawn twice, halo and ink, and "LHV" read twice was six letters, a caption: Sites Fig. 14 printed the left hepatic vein's name at a caption's size
+  // with no leader, beside the middle vein's point, 15 Dec)
+  const said = nameWords(g).split(/\s+/).filter(Boolean);
+  // (four letters at least: a short capitals name is a station's abbreviation, "SVC", never left off; a shunt's name, "TIPS", "DIPS", is a device's, with a leader to its stent)
+  return said.length > 0 && said.every((w) => /^[A-Z]+$/.test(w)) && said.join('').length >= 4 && !DEVICE.test(said.join(' '));
 }
 
 /** The furthest an organ caption may be slid from where the app set it, in its own heights. */

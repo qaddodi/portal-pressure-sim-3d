@@ -17,6 +17,7 @@ class E {
   getAttribute(k: string): string | null { return this.attrs[k] ?? null; }
   getAttributeNames(): string[] { return Object.keys(this.attrs); }
   setAttribute(k: string, v: string): void { this.attrs[k] = v; }
+  removeAttribute(k: string): void { delete this.attrs[k]; }
   textContent: string | null = null; parent: E | null = null;
   get parentElement(): E | null { return this.parent; }
   append(...xs: E[]): void { for (const x of xs) { x.parent = this; this.children.push(x); } }
