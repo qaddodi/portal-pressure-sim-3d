@@ -6,7 +6,7 @@
 // PDF viewer shows it,
 // on a Mac, an iPad and an iPhone alike. A sheet that fails its own check, or any step that cannot finish, makes no PDF: the caller shows the notes as the page with its Print button, as before.
 import { clock, type TimerId } from '../../clock/frame.ts';
-import { turns } from '../../clock/slice.ts';
+import { turns, type Turn } from '../../clock/slice.ts';
 import { readBox } from '../layout-snap.ts';
 import { fadeAway } from '../fade-dom.ts';
 import { D_SMALL, EASE_ARRIVE } from '../motion.ts';
@@ -48,7 +48,7 @@ export interface PdfStats { sheets: number; letters: number; drawn: number; lost
 export async function notesPdf(
   html: string,
   title: string,
-  env: { doc: Document; files: FontFiles; lay(win: Window): Promise<void>; progress(done: number, words: string): void; stats?(t: PdfStats): void },
+  env: { doc: Document; files: FontFiles; lay(win: Window, turn: Turn): Promise<void>; progress(done: number, words: string): void; stats?(t: PdfStats): void },
 ): Promise<Uint8Array> {
   const { doc } = env;
   // (one frame out of sight, wide, so the sheets lay out at their own size; the paper itself, never the iPhone print dialog's smaller sheet)
@@ -56,10 +56,13 @@ export async function notesPdf(
   frame.setAttribute('aria-hidden', 'true'); frame.title = 'The notes being laid out';
   frame.style.cssText = 'position: fixed; left: -10000px; top: 0; width: 2000px; height: 1400px; border: 0; visibility: hidden;';
   const fw = frame.contentWindow;
+  // (one set of turns for the whole PDF: the laying, the drawing and the writing rest every few ms, so the page this is made in, the app itself when it is made in the background, keeps
+  //  drawing and hearing taps; owner, 15 Dec: "the app freezes while the printing is preparing?", clock/slice.ts)
+  const turn = turns();
   try {
     if (!fw) throw new Error('no page to lay the notes out in');
     fw.document.open(); fw.document.write(html); fw.document.close();
-    await env.lay(fw);
+    await env.lay(fw, turn);
     await fw.document.fonts.ready;
     const full = fw.document.getElementById('full');
     if (!full) throw new Error('the notes had no page to lay out');
@@ -81,9 +84,6 @@ export async function notesPdf(
     const total: PdfStats = { sheets: 0, letters: 0, drawn: 0, lost: 0, failed: 0 };
     const pdf = new PdfFile(), pagesId = pdf.reserve(), fonts = new PdfFonts(env.files, pdf), pages: number[] = [];
     const raster = (img: CanvasImageSource, w: number, h: number) => pixelsOf(doc, img, w, h, PDF_FIGURE_PER_PX);
-    // (one set of turns for the whole PDF: the drawing and the writing rest every few ms, so the page this is made in, the app itself when it is made in the background, keeps drawing and
-    //  hearing taps; owner, 15 Dec: "the app freezes while the printing is preparing?")
-    const turn = turns();
     for (let i = 0; i < sheets.length; i++) {
       env.progress(i / sheets.length, PDF_WORDS.page(i + 1, sheets.length));
       await turn.rest();
@@ -116,7 +116,7 @@ export async function makeNotesPdf(
   const late = new Promise<never>((_ok, no) => { timer = clock.afterReal(() => { over = true; no(new Error(`it took over ${PDF_MS / 1000} s`)); }, PDF_MS, 'notes-pdf'); });
   try {
     const made = notesPdf(html, title, {
-      doc: win.document, files: fontFilesAt(new URL('./fonts/pdf/', win.location.href).href), lay: (w) => h.layOutSheets(w, { dialog: false }),
+      doc: win.document, files: fontFilesAt(new URL('./fonts/pdf/', win.location.href).href), lay: (w, turn) => h.layOutSheets(w, { dialog: false, rest: () => turn.give() ?? undefined }),
       progress: (done, words) => { if (!over) env.progress(done, words); },
       stats: (t) => { console.info(`[notes] PDF: ${t.sheets} pages, ${t.drawn} of ${t.letters} letters drawn, ${t.lost} without a glyph, ${t.failed} drawing steps failed`); },
     });
