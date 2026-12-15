@@ -1,0 +1,177 @@
+// The journal page rules of the printed notes (design lead's rulings, 15 Dec 2026, "Page"; routing faults L1 to L8), each judged over a laid talk in the model of tests/notes-model-dom.ts.
+// Each returns the faults it finds, one line each, so a test over every talk and both papers can name them all. The numbers are the model's: see notes-model-dom.ts.
+import type { El } from './notes-wrap-dom.ts';
+import { PX, PAPERS, type Laid } from './notes-model-dom.ts';
+import { AIR_MM, roomOf } from '../src/ui/deck/notes-wrap.ts';
+import { CAPTION_GAP_MM } from '../src/ui/deck/notes-type.ts';
+
+const has = (e: El, c: string): boolean => e.hasClass(c);
+const mm = (px: number): number => px / PX;
+const all = (e: El): El[] => [e, ...e.children.flatMap(all)];
+const isFig = (e: El): boolean => e.tagName === 'figure' && (has(e, 'fig') || has(e, 'pic'));
+const regions = (s: El): El[] => s.children.filter((k) => has(k, 'cols'));
+const cols = (s: El): El[] => regions(s).flatMap((r) => r.children);
+/** The first box of a column: its first fragment's first piece. */
+const head = (c: El): El | undefined => c.children[0]?.children[0];
+/** Where a box stands from the top of `top`, mm (each box's place in its parent, down through them). */
+const yIn = (e: El, top: El): number => { let y = 0; for (let x: El | null = e; x && x !== top; x = x.parentElement) y += mm(x.offsetTop); return y; };
+const where = (t: Laid, i: number): string => `${t.id} ${t.paper} p${i + 1}`;
+
+/** L1: a figure and its caption are one unit, never split and never cut: no column holds more than its room, no sheet more than its page, no plate's figure runs past its plate. */
+export function figureWhole(t: Laid): string[] {
+  const out: string[] = [], page = roomOf(PAPERS[t.paper]);
+  t.sheets.forEach((s, i) => {
+    for (const c of cols(s)) {
+      const held = c.children.reduce((a, x) => a + mm(x.offsetHeight), 0), room = mm(c.clientHeight);
+      if (held > room + 0.5 && all(c).some(isFig)) out.push(`${where(t, i)}: a column holds ${held.toFixed(1)} of ${room.toFixed(1)} mm, a figure cut at its foot`);
+    }
+    const used = s.children.filter((k) => has(k, 'band') || has(k, 'cols')).reduce((a, k) => a + mm(k.offsetHeight), 0);
+    if (used > page.h + 0.5) out.push(`${where(t, i)}: the sheet holds ${used.toFixed(1)} of ${page.h.toFixed(1)} mm`);
+    for (const body of all(s).filter((x) => has(x, 'plate-body'))) {
+      const f = body.children.find((x) => has(x, 'fig')), fh = parseFloat(body.vars['--fh'] ?? '') || 0;
+      if (f && mm(f.offsetHeight) > fh + 0.5) out.push(`${where(t, i)}: a plate's figure and caption ${mm(f.offsetHeight).toFixed(1)} mm in a plate of ${fh.toFixed(1)}`);
+    }
+  });
+  return out;
+}
+
+/** L2: one fixed gap after every caption: the next box in its column starts CAPTION_GAP_MM under it in its own section, never less in the next. */
+export function captionGap(t: Laid): string[] {
+  const out: string[] = [];
+  t.sheets.forEach((s, i) => {
+    for (const c of cols(s)) {
+      for (const f of all(c).filter((x) => isFig(x) && !x.closest('.plate-body'))) {
+        // (the box after it: its next sibling, or its parent's, up to the column; then down to the first piece that prints)
+        let at: El = f, nx: El | null = null;
+        while (at !== c && !nx) { const p = at.parentElement!; nx = p.children[p.children.indexOf(at) + 1] ?? null; if (!nx) at = p; }
+        if (!nx) continue;
+        while (nx.children.length && ['div', 'section'].includes(nx.tagName) && !has(nx, 'ask')) nx = nx.children[0]!;
+        const gap = yIn(nx, c) - (yIn(f, c) + mm(f.offsetHeight));
+        const same = f.closest('.slide') === nx.closest('.slide');
+        if (same ? Math.abs(gap - CAPTION_GAP_MM) > 0.2 : gap < CAPTION_GAP_MM - 0.2) out.push(`${where(t, i)}: ${gap.toFixed(1)} mm after a caption (${nx.tagName}.${nx.className})`);
+      }
+    }
+  });
+  return out;
+}
+
+/** L3: a Sources line keeps with the line before it: never the first thing in a column or beside a plate's figure. */
+export function sourcesKept(t: Laid): string[] {
+  const out: string[] = [];
+  t.sheets.forEach((s, i) => {
+    for (const c of cols(s)) { const h = head(c); if (h && h.tagName === 'p' && has(h, 'src')) out.push(`${where(t, i)}: "${h.textContent.slice(0, 40)}" heads a column`); }
+    for (const tx of all(s).filter((x) => has(x, 'plate-text'))) {
+      const first = tx.children.find((x) => !has(x, 'plate-sp'));
+      if (first && has(first, 'src')) out.push(`${where(t, i)}: a Sources line opens the words beside a figure`);
+    }
+  });
+  return out;
+}
+
+/** L4: a question keeps with its answer (in the block and in the review), and the review's two lists never interleave: in reading order each list's questions follow one another, the first
+ *  under its heading, and the second list starts after the first ends. */
+export function questionsKept(t: Laid): string[] {
+  const out: string[] = [];
+  const seq: { list: string; n: number; head: boolean; at: string }[] = [];
+  t.sheets.forEach((s, i) => {
+    for (const a of all(s).filter((x) => has(x, 'ask'))) {
+      if (!a.children.some((x) => has(x, 'q')) || !a.children.some((x) => has(x, 'a'))) out.push(`${where(t, i)}: a question parted from its answer`);
+    }
+    for (const sec of all(s).filter((x) => x.tagName === 'section' && has(x, 'check'))) {
+      const list = has(sec, 'later') ? 'more' : 'check';
+      for (const ol of all(sec).filter((x) => x.tagName === 'ol')) {
+        const start = Number(ol.getAttribute('start') ?? 1);
+        ol.children.forEach((li, k) => {
+          if (has(li, 'cont') || !li.children.some((x) => has(x, 'q')) || !li.children.some((x) => has(x, 'a'))) out.push(`${where(t, i)}: a review question parted from its answer`);
+          if (!has(li, 'cont')) seq.push({ list, n: start + k, head: !!ol.parentElement && has(ol.parentElement, 'qhead'), at: where(t, i) });
+        });
+      }
+    }
+  });
+  const done = new Set<string>();
+  let last: { list: string; n: number } | null = null;
+  for (const q of seq) {
+    if (last && q.list !== last.list) { if (done.has(q.list)) out.push(`${q.at}: the review's lists interleave (${q.list} ${q.n} after ${last.list} ${last.n})`); done.add(last.list); }
+    if ((!last || last.list !== q.list) && (q.n !== 1 || !q.head)) out.push(`${q.at}: ${q.list} question ${q.n} opens its list${q.head ? '' : ' without its heading'}`);
+    if (last && last.list === q.list && q.n !== last.n + 1) out.push(`${q.at}: ${q.list} question ${q.n} after ${last.n}`);
+    last = q;
+  }
+  return out;
+}
+
+/** L5: a case's hairlines never enter a figure's box: beside a plate's figure, a case starts clear of the whole box (AIR_MM past it), never at the outline's edge. */
+export function caseClear(t: Laid): string[] {
+  const out: string[] = [];
+  t.sheets.forEach((s, i) => {
+    for (const body of all(s).filter((x) => has(x, 'plate-body'))) {
+      const fw = parseFloat(body.vars['--fw'] ?? '') || 0, text = body.children.find((x) => has(x, 'plate-text'));
+      const edge = Number(text?.children.find((x) => has(x, 'plate-sp'))?.getAttribute('data-w')) || 0;
+      for (const c of text ? all(text).filter((x) => has(x, 'case')) : []) {
+        const off = edge + (parseFloat(c.vars['margin-left'] ?? '') || 0) + (parseFloat(c.vars['margin-right'] ?? '') || 0);
+        if (off < fw + AIR_MM - 0.1) out.push(`${where(t, i)}: a case's rules start ${off.toFixed(1)} mm in, inside a figure ${fw.toFixed(1)} mm wide`);
+      }
+    }
+  });
+  return out;
+}
+
+/** L6: no last-page stub: the last page holds at least LAST_FILL of its page (else the talk ends higher on the page before). */
+export const LAST_FILL = 0.5;
+export function noStub(t: Laid): string[] {
+  return t.sheets.length > 1 && t.lastFill < LAST_FILL ? [`${t.id} ${t.paper}: the last page holds ${(t.lastFill * 100).toFixed(0)}% of its page`] : [];
+}
+
+/** L7: one drop cap a talk, on its first paragraph: exactly one initial is set (a plate's drawn initial, or a lead paragraph's first letter at the head of its words), it stands on the talk's first
+ *  paragraph in reading order, and on page 1 when page 1 holds any paragraph. */
+export function oneInitial(t: Laid): string[] {
+  const caps: { at: number; p: El }[] = [], paras: { at: number; p: El }[] = [];
+  t.sheets.forEach((s, i) => {
+    for (const p of all(s).filter((x) => x.tagName === 'p' && !!x.parentElement && has(x.parentElement, 'say'))) {
+      paras.push({ at: i, p });
+      // (beside a plate the initial is drawn by the plate or raised in the line; in a column it drops: either way it is the lead paragraph's at the head of its words)
+      const say = p.parentElement!;
+      if (has(p, 'lead') && !has(say, 'cont') && say.children[0] === p) caps.push({ at: i, p });
+    }
+  });
+  const out: string[] = [];
+  if (caps.length !== 1) out.push(`${t.id} ${t.paper}: ${caps.length} initials`);
+  const first = paras[0];
+  if (first && caps[0] && caps[0].p !== first.p) out.push(`${t.id} ${t.paper}: the initial is on page ${caps[0].at + 1}, not on the first paragraph (page ${first.at + 1})`);
+  if (first && first.at === 0 && caps[0] && caps[0].at !== 0) out.push(`${t.id} ${t.paper}: page 1 has words but no initial`);
+  return out;
+}
+
+/** L8: a table at its measure, flush left: as wide as the column, the words beside a plate or the page it stands in. */
+export function tableMeasure(t: Laid): string[] {
+  const out: string[] = [];
+  t.sheets.forEach((s, i) => {
+    for (const tb of all(s).filter((x) => x.tagName === 'table')) {
+      const room = tb.closest('.col') ?? tb.closest('.plate-text') ?? tb.closest('.band');
+      if (!room) continue;
+      const w = mm(tb.clientWidth), m = mm(room.clientWidth) - (tb.closest('.ask') ? 5 : 0);
+      if (Math.abs(w - m) > 1) out.push(`${where(t, i)}: a table ${w.toFixed(0)} mm wide in a measure of ${m.toFixed(0)}`);
+    }
+  });
+  return out;
+}
+
+/** The page rule: no page more than BLANK_GOAL blank, the last measured down to where the notes end. */
+export const BLANK_GOAL = 0.05;
+export function pageBlank(t: Laid): string[] {
+  return t.blank.flatMap((b, i) => (b > BLANK_GOAL ? [`${where(t, i)}: ${(b * 100).toFixed(0)}% blank`] : []));
+}
+
+/** No region with one column empty beside a full one, but where the notes end (hvpg p9: Fig. 15 alone in the left column, the right blank). */
+export function noLoneColumn(t: Laid): string[] {
+  const out: string[] = [];
+  t.sheets.forEach((s, i) => {
+    regions(s).forEach((r, j, rs) => {
+      if (i === t.sheets.length - 1 && j === rs.length - 1) return;
+      const hs = r.children.map((c) => c.children.reduce((a, x) => a + mm(x.offsetHeight), 0));
+      if (Math.min(...hs) < 1 && Math.max(...hs) > 10) out.push(`${where(t, i)}: one column of a region holds ${Math.max(...hs).toFixed(0)} mm, the other nothing`);
+    });
+  });
+  return out;
+}
+
+export const RULES = { figureWhole, captionGap, sourcesKept, questionsKept, caseClear, noStub, oneInitial, tableMeasure, pageBlank, noLoneColumn } as const;

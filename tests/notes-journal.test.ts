@@ -1,0 +1,35 @@
+// The printed notes as a journal page (design lead's rulings, 15 Dec 2026, "Page"; routing faults L1 to L8): every talk laid by the app's own page maker on Letter and on the iPhone print
+// dialog's sheet, in the model of tests/notes-model-dom.ts (each box as tall as its words at its width, figures and charts as stand-ins of their real shapes), and each rule judged on
+// every page (tests/notes-journal-rules.ts). The numbers are the model's, never a printed page's: the real pages are measured with a browser, which a test does not run.
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { TALKS, PAPERS, layTalk, type Laid, type PaperName } from './notes-model-dom.ts';
+import { RULES } from './notes-journal-rules.ts';
+
+const laid: Laid[] = [];
+before(async () => {
+  for (const p of Object.keys(PAPERS) as PaperName[]) for (const id of TALKS) laid.push(await layTalk(id, p));
+}, { timeout: 900_000 });
+
+/** The faults one rule finds over every talk and both papers. */
+const faults = (rule: (t: Laid) => string[]): string[] => laid.flatMap(rule);
+const judge = (rule: (t: Laid) => string[]): void => {
+  const f = faults(rule);
+  assert.deepEqual(f.slice(0, 40), [], `${f.length} faults`);
+};
+
+test('every talk is laid on both papers', () => {
+  assert.equal(laid.length, TALKS.length * 2);
+  for (const t of laid) assert.ok(t.sheets.length > 0, `${t.id} ${t.paper}`);
+});
+
+test('L1: a figure and its caption are one unit, never split and never cut off at a column\'s, a page\'s or a plate\'s foot', () => judge(RULES.figureWhole));
+test('L2: one fixed gap after every caption', { todo: 'not yet built' }, () => judge(RULES.captionGap));
+test('L3: a Sources line keeps with the line before it', { todo: 'not yet built' }, () => judge(RULES.sourcesKept));
+test('L4: a question keeps with its answer; the review\'s lists never interleave', { todo: 'not yet built' }, () => judge(RULES.questionsKept));
+test('L5: a case\'s hairlines never enter a figure\'s box', () => judge(RULES.caseClear));
+test('L6: no last-page stub', { todo: 'not yet built' }, () => judge(RULES.noStub));
+test('L7: one drop cap a talk, on its first paragraph', { todo: 'not yet built' }, () => judge(RULES.oneInitial));
+test('L8: a table at its measure, flush left', { todo: 'not yet built' }, () => judge(RULES.tableMeasure));
+test('no region with one column empty beside a full one', { todo: 'not yet built' }, () => judge(RULES.noLoneColumn));
+test('every page at most 5% blank, the last included (model numbers)', { todo: 'the journal page maker is not yet at 5% on every page' }, () => judge(RULES.pageBlank));

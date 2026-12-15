@@ -6,21 +6,38 @@ export const SENTENCE_PX = 40;
 export const LINE_PX = 15;
 
 export class El {
-  className = ''; children: El[] = []; parentElement: El | null = null; text = ''; h = 0; attrs: Record<string, string> = {};
+  children: El[] = []; parentElement: El | null = null; h = 0; attrs: Record<string, string> = {};
   vars: Record<string, string> = {};
-  style = { cssText: '', setProperty: (k: string, v: string) => { this.vars[k] = v; }, removeProperty: (k: string) => { delete this.vars[k]; }, getPropertyValue: (k: string): string => this.vars[k] ?? '' };
+  // (every change bumps the document's version, so a model may keep what it measured while nothing changes)
+  #cls = ''; #text = '';
+  get className(): string { return this.#cls; }
+  set className(v: string) { this.#cls = v; this.#tokens = null; this.ownerDocument.version++; }
+  get text(): string { return this.#text; }
+  set text(v: string) { this.#text = v; this.ownerDocument.version++; }
+  style = ((el: El) => ({
+    // (written whole, as a browser takes it: the declarations it holds, and no other)
+    get cssText(): string { return ''; },
+    set cssText(v: string) { el.vars = {}; for (const d of v.split(';')) { const i = d.indexOf(':'); if (i > 0) el.vars[d.slice(0, i).trim()] = d.slice(i + 1).trim(); } el.ownerDocument.version++; },
+    setProperty: (k: string, v: string) => { el.vars[k] = v; el.ownerDocument.version++; },
+    removeProperty: (k: string) => { delete el.vars[k]; el.ownerDocument.version++; }, getPropertyValue: (k: string): string => el.vars[k] ?? '',
+  }))(this);
+
   readonly tagName: string; readonly ownerDocument: Doc;
   constructor(tagName: string, ownerDocument: Doc) { this.tagName = tagName; this.ownerDocument = ownerDocument; }
+  #tokens: string[] | null = null;
+  /** Whether the element wears a class (classList.contains without making the list). */
+  hasClass(c: string): boolean { return (this.#tokens ??= this.#cls.split(' ').filter(Boolean)).includes(c); }
   get classList() {
     const set = () => new Set(this.className.split(' ').filter(Boolean)), put = (k: Set<string>) => { this.className = [...k].join(' '); };
-    return { contains: (c: string) => set().has(c), add: (c: string) => { const k = set(); k.add(c); put(k); },
+    const tokens = (): string[] => (this.#tokens ??= this.#cls.split(' ').filter(Boolean));
+    return { contains: (c: string) => tokens().includes(c), add: (c: string) => { const k = set(); k.add(c); put(k); },
       toggle: (c: string, on: boolean) => { const k = set(); if (on) k.add(c); else k.delete(c); put(k); } };
   }
-  append(...xs: El[]) { for (const x of xs) { x.remove(); x.parentElement = this; this.children.push(x); } }
-  insertBefore(x: El, ref: El | null) { x.remove(); x.parentElement = this; const i = ref ? this.children.indexOf(ref) : -1; if (i < 0) this.children.push(x); else this.children.splice(i, 0, x); }
-  replaceChildren(...xs: El[]) { for (const c of this.children) c.parentElement = null; this.children = []; this.append(...xs); }
-  replaceWith(...xs: El[]) { const p = this.parentElement; if (!p) return; const i = p.children.indexOf(this); this.remove(); for (const [j, x] of xs.entries()) { x.remove(); x.parentElement = p; p.children.splice(i + j, 0, x); } }
-  remove() { const p = this.parentElement; if (p) p.children.splice(p.children.indexOf(this), 1); this.parentElement = null; }
+  append(...xs: El[]) { this.ownerDocument.version++; for (const x of xs) { x.remove(); x.parentElement = this; this.children.push(x); } }
+  insertBefore(x: El, ref: El | null) { this.ownerDocument.version++; x.remove(); x.parentElement = this; const i = ref ? this.children.indexOf(ref) : -1; if (i < 0) this.children.push(x); else this.children.splice(i, 0, x); }
+  replaceChildren(...xs: El[]) { this.ownerDocument.version++; for (const c of this.children) c.parentElement = null; this.children = []; this.append(...xs); }
+  replaceWith(...xs: El[]) { this.ownerDocument.version++; const p = this.parentElement; if (!p) return; const i = p.children.indexOf(this); this.remove(); for (const [j, x] of xs.entries()) { x.remove(); x.parentElement = p; p.children.splice(i + j, 0, x); } }
+  remove() { this.ownerDocument.version++; const p = this.parentElement; if (p) p.children.splice(p.children.indexOf(this), 1); this.parentElement = null; }
   cloneNode(deep: boolean): El {
     const e = new El(this.tagName, this.ownerDocument);
     Object.assign(e, { className: this.className, text: this.text, h: this.h, attrs: { ...this.attrs }, vars: { ...this.vars } });
@@ -31,15 +48,17 @@ export class El {
   get lastElementChild(): El | null { return this.children.at(-1) ?? null; }
   get nextElementSibling(): El | null { const p = this.parentElement; return p ? p.children[p.children.indexOf(this) + 1] ?? null : null; }
   get textContent(): string { return this.text + this.children.map((c) => c.textContent).join(''); }
-  set textContent(t: string) { this.children = []; this.text = t; }
-  setAttribute(k: string, v: string) { this.attrs[k] = v; }
+  set textContent(t: string) { for (const c of this.children) c.parentElement = null; this.children = []; this.text = t; }
+  setAttribute(k: string, v: string) { this.attrs[k] = v; this.ownerDocument.version++; }
   getAttribute(k: string): string | null { return this.attrs[k] ?? null; }
   getAttributeNames(): string[] { return Object.keys(this.attrs); }
-  removeAttribute(k: string) { delete this.attrs[k]; }
+  removeAttribute(k: string) { delete this.attrs[k]; this.ownerDocument.version++; }
   matches(sel: string) { const [tag, ...cls] = sel.split('.'); return (!tag || tag === this.tagName) && cls.every((c) => this.classList.contains(c)); }
   querySelector(sel: string): El | null { for (const c of this.children) { if (c.matches(sel)) return c; const f = c.querySelector(sel); if (f) return f; } return null; }
   closest(sel: string): El | null { let e: El | null = this; while (e && !e.matches(sel)) e = e.parentElement; return e; }
   get height(): number {
+    // (the model of a real talk's page (notes-model-dom.ts): heights from the words' letters at the width an element is set at)
+    if (this.ownerDocument.model) return this.ownerDocument.model.height(this);
     const kids = this.children.reduce((a, c) => a + c.height, 0);
     if (this.classList.contains('plate-sp')) return 0;
     if (this.classList.contains('fig')) return this.figHeight();
@@ -67,10 +86,15 @@ export class El {
     const body = this.parentElement?.classList.contains('plate-body') ? this.parentElement : null, w = Number.parseFloat((body ? body.vars['--fw'] : this.vars.width) ?? '');
     return d.figPx * (w > 0 ? w / d.figAtMm : 1);
   }
+  /** A box's width, px: the model's (notes-model-dom.ts), else none (NaN, as a node without layout reads it). */
+  get clientWidth(): number { return this.ownerDocument.model ? this.ownerDocument.model.width(this) : Number.NaN; }
+  /** Where a box starts in its parent, px: the model's (the boxes before it, floats taking none), else none. */
+  get offsetTop(): number { return this.ownerDocument.model ? this.ownerDocument.model.top(this) : Number.NaN; }
   get scrollHeight() { return this.height; }
   get offsetHeight() { return this.height; }
   /** A region of columns set to a height (a balanced one) is that tall; the last one holds what the bands and the set regions leave of the sheet's inner height; a column is as tall as its region. */
   get clientHeight(): number {
+    if (this.ownerDocument.model && this.classList.contains('cols') && !this.vars.height) return this.ownerDocument.model.room(this);
     if (this.classList.contains('col')) return this.parentElement ? this.parentElement.clientHeight : 0;
     if (this.classList.contains('cols')) {
       const set = (e: El): number | null => (e.vars.height ? Number.parseFloat(e.vars.height) * 96 / 25.4 : null);
@@ -85,13 +109,18 @@ export class El {
 /** The height a sheet gives its bands and columns together, px: Letter's 279.4 mm less the margins, the head and the foot. */
 export const INNER_PX = 900;
 export class Doc {
+  /** bumped by every change to any element of the document */
+  version = 0;
   body = new El('body', this);
   bodyOver = 0;
   /** how tall each figure prints, px, at `figAtMm` wide (0: figures take no height, as before) */
   figPx = 0; figAtMm = 1;
   /** characters a line (0: paragraphs measured by their sentences) */
   lineChars = 0;
+  /** the model of a real talk's page, where heights come from the words (notes-model-dom.ts); null: the stand-in heights above */
+  model: { height(e: El): number; width(e: El): number; top(e: El): number; room(e: El): number } | null = null;
   createElement(tag: string) { return new El(tag, this); }
+  createElementNS(_ns: string, tag: string) { return new El(tag, this); }
 }
 export const el = (doc: Doc, tag: string, cls: string, h = 0, ...kids: El[]) => { const e = doc.createElement(tag); e.className = cls; e.h = h; e.append(...kids); return e; };
 export const para = (doc: Doc, text: string) => { const p = doc.createElement('p'); p.text = text; return p; };

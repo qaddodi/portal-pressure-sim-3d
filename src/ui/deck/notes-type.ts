@@ -29,6 +29,8 @@ export const LEAD = { micro: '8.6pt', fine: '10.2pt', note: '10.6pt', small: '12
 /** One body line, mm; a half line is the least gap between two blocks, and a whole line the gap before a new kind of thing (a figure, a question, a head). */
 export const LINE_MM = Math.round(BAND_MM * 100) / 100;
 export const HALF_MM = Math.round((BAND_MM / 2) * 100) / 100;
+/** The one gap after every caption, mm (design lead's ruling, 15 Dec, L2): a body line, whatever follows the figure in its column (words, a question, the sources, another figure). */
+export const CAPTION_GAP_MM = LINE_MM;
 
 /** The space-between kinds of one measure, as `margin`/`padding` values: `tight` between a head and the line under it, `half` inside a block, `line` between blocks. */
 export const GAPS = { tight: `${Math.round((BAND_MM / 4) * 100) / 100}mm`, half: `${HALF_MM}mm`, line: `${LINE_MM}mm` } as const;
