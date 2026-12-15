@@ -47,9 +47,11 @@ const CAPS_HYPHEN = /\b([A-Z]{2,})-(?=[A-Z]{2,}\b)/g;
 export const glue = (t: string): string => t.replace(GLUE, (_m, d: string | undefined, w: string | undefined) => `${d ?? w}\u00a0`)
   .replace(TIMES, '\u00a0$1 ').replace(CAPS_HYPHEN, '$1\u2011');
 
-/** Where a long word may break, as a textbook breaks it ("trans-jugular", "porto-systemic", "infec-tion"): the browser's own dictionary broke "tran-sjugular", "rec-ommendation" and "cre-atinine" (14-15 Dec), and Safari
+/** Where a long word may break, as a textbook breaks it ("trans-jugular", "porto-systemic", "infec-tion"): the browser's own dictionary broke "tran-sjugular", "rec-ommendation" and "cre-atinine"
+ *  (14-15 Dec), and Safari
  *  and Chromium do not agree on its limits. So the page names every break itself with a soft hyphen and sets its words with `hyphens: manual` (handout.ts), which breaks only there.
- *  A break is after a medical prefix (a consonant and five letters or more follow it) or before a medical ending, in a word of nine letters or more written all in lower case (a capital or a digit
+ *  A break is after a medical prefix (a consonant and five letters or more follow it) or before a medical ending,
+ *  in a word of nine letters or more written all in lower case (a capital or a digit
  *  inside is an abbreviation or a name, never broken), always with three letters or more on each side. */
 const PREFIX = /^(trans|porto|intra|extra|hepato|spleno|meso|gastro|esophago|supra|hyper|non|cortico|vaso|endo|nephro|cardio|veno)(?=[bcdfghjklmnpqrstvwxz][a-z]{5,}$)/i;
 const ENDING = /^(?:tion|sion|ment|ness|ology|ologic|ologist|itis|osis|pathy|graphy|scopy|emia|uria|genic|plasty|ectomy|otomy|ostomy|ative|ility|ically)s?$/;
