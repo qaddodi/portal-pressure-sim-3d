@@ -95,7 +95,9 @@ const geo = (sc: SlideScene | undefined | null, shot: Slide['shot']): string => 
 function pictureOf(s: Slide, view: number, patient: string, done: boolean): Picture {
   const sc = view > 0 ? s.beats?.[view - 1] : s.scene;
   return {
-    base: JSON.stringify([geo(sc, s.shot), patient, s.cath ?? null, s.lapse ?? null, done, s.split ? [s.split.with ?? null] : null]),
+    // (the time-lapse is in the picture until it has run: where the slide ends it has, and the picture is the settled patient, the same as any later slide on that patient:
+    // hyperdynamic "Is the heart failing?" printed the figure the lapse slide before it ended on, 15 Dec 2026)
+    base: JSON.stringify([geo(sc, s.shot), patient, s.cath ?? null, view >= (s.beats?.length ?? 0) ? null : s.lapse ?? null, done, s.split ? [s.split.with ?? null] : null]),
     names: sc ? [...new Set(sc.labels)].sort() : [],
   };
 }

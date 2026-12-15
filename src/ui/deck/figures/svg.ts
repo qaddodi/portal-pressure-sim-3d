@@ -67,7 +67,8 @@ export interface FigureIn {
   /** the wrap design (wrap.ts): the figure's own alpha as a small PNG (data URL, white with the alpha in its alpha channel) that melts the picture's edge into the paper, with no box, and the
    *  outline the notes' lines follow; `id` is unique among the figures of one page (a mask is found by its id in the whole document).
    *  `mask` is '' when the cut is already baked into the picture's pixels (in-app.ts paperPicture): the picture then wears none. */
-  wrap?: { id: string; mask: string; rows: readonly number[]; left?: readonly number[]; plate?: boolean };
+  wrap?: { id: string; mask: string; rows: readonly number[]; left?: readonly number[]; plate?: boolean; whole?: boolean };
+  // (`whole`: cropped to its subject, wrap.ts inkCrop: kept as `data-whole`, a figure with no fade to keep names out of)
   /** what is wrong with the figure as it prints (wrap.ts groundFaults), kept on it as `data-faults` so a proof run can list every figure that bleeds or prints black */
   faults?: readonly string[];
   /** a figure taken along a slide's slider (slider-stops.ts): the slider's name, this figure's value and the key reading there, kept on the SVG as data attributes for the page that captions it */
@@ -223,7 +224,8 @@ export function stationsWhole(name: readonly Item[], pressure = false): Item[] {
 }
 
 /** A name's change line that says nothing at the precision it prints: "Right hepatic vein 0.0 mmHg drop", "+0 vs healthy" (The portal circulation Fig. 5, 14 Dec, review item 22).
- *  A line that reads a change (a drop, above or below healthy, since, vs) and whose every number is zero is left off; the name above it stays. A pressure of 0 is a reading, and stays. */
+ *  A reading of a change (a drop, above or below healthy, since, vs) whose every number is zero is left off, its number through its change word; the name beside or above it stays.
+ *  A pressure of 0 is a reading, and stays. */
 /** A dash the app prints for a reading it has none of: a chamber's drop, a tied-off vessel, a value not yet worked out. A textbook names the part and prints no reading there, so the
  *  paper leaves the dash off and keeps the name (review, 14 Dec 2026: "the right atrium still shows a drop or dash", where-resistance Figs 5 and 11, circulation Fig 5). */
 const NO_READING = /(?:^|\s)[\u2014\u2013]$/;
@@ -235,17 +237,28 @@ export function noDash(name: readonly Item[]): Item[] {
   });
 }
 
+const CHANGE_WORD = /\b(?:drop|above|below|vs|since|change|rise|fall|healthy)\b/i;
+// (one row of a name: texts of the same copy whose heights overlap. The app sets a station's number larger than its unit, so the number's middle sits a few units above the unit's,
+// "0" at y 636.6 and 20.8 px beside "mmHg drop" at 639.6 and 12 px; a row read as y within half a unit split them and the zero drop printed, prehepatic Fig. gradients 2, 15 Dec)
+const sameRow = (a: TextItem, b: TextItem): boolean => a.halo === b.halo && a.haloW === b.haloW && Math.abs(a.y - b.y) < 0.4 * Math.min(sizeOf(a), sizeOf(b));
 export function noZeroChange(name: readonly Item[]): Item[] {
-  const lines = new Map<number, Item[]>();
-  for (const i of name) if (i.k === 'text') {
-    const at = [...lines.keys()].find((y) => Math.abs(y - i.y) < 0.5) ?? i.y;
-    lines.set(at, [...(lines.get(at) ?? []), i]);
+  const rows: TextItem[][] = [];
+  for (const i of name) if (isText(i) && !i.rot) {
+    const row = rows.find((r) => r.some((j) => sameRow(i, j)));
+    if (row) row.push(i); else rows.push([i]);
   }
   const off = new Set<Item>();
-  for (const line of lines.values()) {
-    const said = line.map((i) => (i.k === 'text' ? i.text : '')).join(' ');
-    const nums = said.match(/\d+(?:\.\d+)?/g) ?? [];
-    if (nums.length && nums.every((x) => Number(x) === 0) && /\b(?:drop|above|below|vs|since|change|rise|fall|healthy)\b/i.test(said)) for (const i of line) off.add(i);
+  for (const row of rows) {
+    const line = [...row].sort((a, b) => a.x - b.x);
+    line.forEach((it, j) => {
+      if (!CHANGE_WORD.test(it.text)) return;
+      // (the reading is the nearest number at or before the change word, through the word: the name on the same row stays)
+      let k = j;
+      while (k >= 0 && !/\d/.test(line[k]!.text)) k--;
+      if (k < 0) return;
+      const span = line.slice(k, j + 1), nums = span.map((t) => t.text).join(' ').match(/\d+(?:\.\d+)?/g) ?? [];
+      if (nums.every((x) => Number(x) === 0)) for (const t of span) off.add(t);
+    });
   }
   return name.filter((i) => !off.has(i));
 }
@@ -311,7 +324,9 @@ export function figureSvg(f: FigureIn): string {
     defs.push(`<mask id="${wid}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" style="mask-type: alpha">`
       + `<image href="${esc(f.wrap.mask)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none"/></mask>`);
   }
-  const wrapAt = (f.wrap ? ` data-wrap="${wrapAttr(f.wrap.rows)}"${f.wrap.left ? ` data-wrap-l="${wrapAttr(f.wrap.left)}"` : ''}${plate ? ' data-plate=""' : ''}` : '')
+  const wrapAt = (f.wrap
+    ? ` data-wrap="${wrapAttr(f.wrap.rows)}"${f.wrap.left ? ` data-wrap-l="${wrapAttr(f.wrap.left)}"` : ''}${plate ? ' data-plate=""' : ''}${f.wrap.whole ? ' data-whole=""' : ''}`
+    : '')
     + (f.faults?.length ? ` data-faults="${esc(f.faults.join('; '))}"` : '') + (f.ink ? ` data-ink="${esc(f.ink)}"` : '');
   const wears = !f.wrap || (!plate && !f.wrap.mask) ? '' : plate ? ` clip-path="url(#${wid})"` : ` mask="url(#${wid})"`;
   const picture = `<image href="${esc(f.picture)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none"${wears}/>`;

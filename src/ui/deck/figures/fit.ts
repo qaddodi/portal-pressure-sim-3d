@@ -8,6 +8,7 @@
 import type { Deck, Slide } from '../../../decks/schema.ts';
 import { DEFAULT_LENS } from '../../../scene/lenses/model.ts';
 import { blocksOf } from '../notes-model.ts';
+import type { FigureAsk } from './blocks.ts';
 import { readPanel, tagPanel } from './group.ts';
 import { fadeInset } from './grow.ts';
 import { FEATHER, GRID_W, SEAM } from './wrap.ts';
@@ -66,3 +67,8 @@ export const FRAME_AIR = 0.01;
  *  FRAME_AIR more. The walks give it to the camera while they draw (scene/camera/notes-frame.ts), so the subject lies whole inside the tile, whatever the room (the design lead's ruling,
  *  14 Dec 2026: the tile stays, the framing is the fix). */
 export const frameInset = (w: number, h: number): number => fadeInset({ w, h }, SEAM, GRID_W, FEATHER) + FRAME_AIR * Math.min(w, h);
+
+/** Whether a figure stands alone in its block, so its picture may be cropped to its own subject (wrap.ts inkCrop): the panels of a group (a timeline's moments, a slider's stops, a button's states, a
+ *  procedure's steps, a view of the lobule) share one stage and one scale (group.ts), so each is drawn on the room as it is and the group is judged as one. */
+export const aloneInBlock = (asks: readonly FigureAsk[], a: FigureAsk): boolean =>
+  !a.button && !a.label && (a.at.k === 'end' || a.at.k === 'view') && asks.filter((x) => x.of === a.of).length === 1;

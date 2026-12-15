@@ -506,34 +506,72 @@ export const aboutTransform = (p: Pt, k: number): string => {
 export const columnK = (f: number, unitMm: number): number => (unitMm > 0 ? Math.round(Math.min(GROW_MAX, Math.max(1, (NAME_PT * PT_MM) / (f * unitMm))) * 1000) / 1000 : 1);
 
 
-// --- names where the app set them ----------------------------------------------------------------------------------------------------------------------------------------------
-/** The step a stay-put name's growth is taken back by while it meets another. */
-const STAY_STEP = 0.05;
+// --- one printed type scale ----------------------------------------------------------------------------------------------------------------------------------------------------
 /**
- * Each name where the app set it, only grown about its own middle toward NAME_PT (never past GROW_MAX, never out of the picture), and grown less where that would bring it onto another
- * name it stood clear of on the screen (both are taken back a step at a time, never below their screen size). No name moves and none draws a leader: the leaders are the app's own, to
- * the points its labels name (design lead, 14 Dec 2026, Mohammad's Sites Fig. 6: names stacked in a column had leaders drawn to where they used to sit, not to what they name).
+ * One type scale for every printed figure (design lead, 15 Dec 2026, on Mohammad's Circulation PDF: Fig. 5 printed "IVC 2 mmHg drop" big and bold beside "Right hepatic vein" and "Sinusoids"
+ * at about 3 pt; Fig. 8 "Portal venule 9.1" huge beside small neighbours). The app sets each name in screen pixels for the screen it was on, and a name's size on paper followed the
+ * figure's print width and how far each name could grow: so names of one figure printed at many sizes. On paper every name and its value print at PRINT_NAME_PT, whatever the figure's
+ * width; an organ's caption at PRINT_CAPTION_PT in tracked capitals. Nothing grows to fill space and nothing shrinks to fit: a name that then meets another is slid along its leader or
+ * left off (names-dom.ts clearNames).
  */
-export function stayPut(names: readonly NameIn[], pic: { w: number; h: number }, unitMm: number): Laid[] {
-  const full = names.map(({ box: b }) => {
-    let k = Math.min(GROW_MAX, Math.max(1, (NAME_PT * PT_MM) / (b.f * unitMm)));
-    // (inside the picture: grown about its middle, its far side within the edge)
-    const cx = b.x + b.w / 2, cy = b.y + b.h / 2, room = Math.min(cx, pic.w - cx) * 2 / b.w, roomY = Math.min(cy, pic.h - cy) * 2 / b.h;
-    k = Math.max(1, Math.min(k, room, roomY));
-    return k;
-  });
-  const ks = full.slice();
-  const rect = (i: number, k: number): Rect => { const b = names[i]!.box; return { x: b.x + b.w / 2 - (b.w * k) / 2, y: b.y + b.h / 2 - (b.h * k) / 2, w: b.w * k, h: b.h * k }; };
-  const clearOnScreen = (i: number, j: number): boolean => !meets(rect(i, 1), rect(j, 1), 0);
-  for (let pass = 0; pass < 60; pass++) {
-    let moved = false;
-    for (let i = 0; i < names.length; i++) {
-      for (let j = i + 1; j < names.length; j++) {
-        if (!clearOnScreen(i, j) || !meets(rect(i, ks[i]!), rect(j, ks[j]!), 0)) continue;
-        for (const m of [i, j]) if (ks[m]! > 1) { ks[m] = Math.max(1, ks[m]! - STAY_STEP); moved = true; }
-      }
-    }
-    if (!moved) break;
+export const PRINT_NAME_PT = 7, PRINT_CAPTION_PT = 6.5;
+/** A caption's tracking, a share of its size, and the pitch of a name's lines, in its size. */
+export const CAPTION_TRACK = 0.08, LINE_PITCH = 1.25;
+/** The weights on paper: a value's numeral medium, its unit lighter, at the name's size (the name keeps the app's weight). */
+export const VALUE_WEIGHT = '500', UNIT_WEIGHT = '400';
+/** A space set between two texts of a line, in their size (names-dom.ts oneTextPerLine sets a real space). */
+const SPACE_W = 0.27;
+/** The advance of a text in Inter's semibold, in ems: a close estimate (the notes never measure a text, they are laid before the page's fonts set it). */
+export function emOf(said: string): number {
+  let w = 0;
+  for (const c of said) w += /[A-Z]/.test(c) ? (/[MW]/.test(c) ? 0.9 : /[IJ]/.test(c) ? 0.32 : 0.7) : /[0-9]/.test(c) ? 0.62 : /[mw]/.test(c) ? 0.86 : /[iljtfr.,:;'!|]/.test(c) ? 0.32
+    : /\s/.test(c) ? SPACE_W : /[a-z]/.test(c) ? 0.57 : 0.6;
+  return w;
+}
+/** A text of a name as the type scale reads it: `key` is shared by a text and its halo copy. */
+export interface TypeText { key: string; x: number; y: number; size: number; said: string; glue: boolean }
+/** What a text of a name is: its words (the app's weight), a value's numeral (medium) or the unit after it (lighter). */
+export type TypeRole = 'name' | 'value' | 'unit';
+/** A name set at one printed size: each text's place and role, by key, and the name's new box. */
+export interface TypeSet { at: Map<string, { x: number; y: number; role: TypeRole }>; box: NameBox; size: number; track: number }
+const NUMERAL = /^[+\u2212\u2013-]?\d[\d.,]*%?$/;
+
+/**
+ * A name's texts set at `size` (svg units), line by line as the app set them, each line from its left at LINE_PITCH, each text where the one before it ends. The name keeps the side that
+ * faces the point it names (its anchor: the edge its leader meets), or its middle where the anchor is under it, so its leader still meets it. `caption`: an organ's caption, tracked.
+ */
+export function typeSet(texts: readonly TypeText[], size: number, anchor: Pt | null, caption = false): TypeSet | null {
+  const one = [...new Map(texts.map((t) => [t.key, t] as const)).values()];
+  if (!one.length || !(size > 0)) return null;
+  // (a line: texts whose heights overlap; the app sets a value larger than its words, its middle a few units higher)
+  const lines: TypeText[][] = [];
+  for (const t of [...one].sort((a, b) => a.y - b.y)) {
+    const line = lines.find((l) => l.some((o) => Math.abs(o.y - t.y) < 0.4 * Math.min(o.size, t.size)));
+    if (line) line.push(t); else lines.push([t]);
   }
-  return ks.map((k) => ({ k: Math.round(k * 1000) / 1000, dx: 0, dy: 0, two: false, cost: 0 }));
+  for (const l of lines) l.sort((a, b) => a.x - b.x);
+  const track = caption ? CAPTION_TRACK * size : 0;
+  // (where the name stood: from its texts, each as wide as its letters at its own size)
+  const was = {
+    x0: Math.min(...one.map((t) => t.x)), x1: Math.max(...one.map((t) => t.x + emOf(t.said) * t.size + (caption ? CAPTION_TRACK * t.size * [...t.said].length : 0))),
+    y0: Math.min(...one.map((t) => t.y - 0.625 * t.size)), y1: Math.max(...one.map((t) => t.y + 0.625 * t.size)),
+  };
+  const widths = lines.map((l) => l.reduce((w, t, k) => w + (k > 0 && !t.glue ? SPACE_W * size : 0) + emOf(t.said) * size + track * [...t.said].length, 0));
+  const w = Math.max(...widths), h = lines.length * LINE_PITCH * size;
+  const a = anchor;
+  const x = !a || (a.x >= was.x0 && a.x <= was.x1) ? (was.x0 + was.x1) / 2 - w / 2 : a.x < was.x0 ? was.x0 : was.x1 - w;
+  const y = !a || (a.y >= was.y0 && a.y <= was.y1) ? (was.y0 + was.y1) / 2 - h / 2 : a.y < was.y0 ? was.y0 : was.y1 - h;
+  const at = new Map<string, { x: number; y: number; role: TypeRole }>();
+  lines.forEach((l, i) => {
+    let cx = x, seenValue = false;
+    const cy = y + (i + 0.5) * LINE_PITCH * size;
+    l.forEach((t, k) => {
+      if (k > 0 && !t.glue) cx += SPACE_W * size;
+      const said = t.said.trim(), value = NUMERAL.test(said), role: TypeRole = value ? 'value' : seenValue && !/\d/.test(said) ? 'unit' : 'name';
+      if (value) seenValue = true;
+      at.set(t.key, { x: cx, y: cy, role });
+      cx += emOf(t.said) * size + track * [...t.said].length;
+    });
+  });
+  return { at, box: { x, y, w, h, f: size }, size, track };
 }

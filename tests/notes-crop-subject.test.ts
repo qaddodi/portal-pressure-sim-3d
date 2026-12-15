@@ -3,6 +3,10 @@
 // Judged on synthetic pictures: the framing math, no render.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
+import { figureAsks } from '../src/ui/deck/figures/blocks.ts';
+import { aloneInBlock } from '../src/ui/deck/figures/fit.ts';
+import { figureSvg } from '../src/ui/deck/figures/svg.ts';
 import { CROP_MARGIN, CROP_TOUCH, CROP_WORTH, FEATHER, NAME_PAD, WHOLE_FEATHER, bakedAlpha, inkBox, inkCrop, paperAlpha, type Rect, type Rgb } from '../src/ui/deck/figures/wrap.ts';
 
 const GROUND: Rgb = [244, 240, 232], INK = [120, 40, 40];
@@ -79,4 +83,26 @@ test('the fade of a cropped figure leaves its drawing whole, and the default fad
   assert.ok(lowWide > 0.05 * seen, 'the old fade would have eaten the margin (the reason it narrows)');
   assert.deepEqual([...paperAlpha(60, 40)], [...paperAlpha(60, 40, FEATHER)], 'no argument, the fade as before');
   assert.ok(WHOLE_FEATHER < FEATHER);
+});
+
+test('a cropped figure says so on its SVG (`data-whole`), so the names keep to its frame and not to a fade it does not have', () => {
+  const base = { stage: { x: 0, y: 0, w: 100, h: 60 }, picture: 'data:image/jpeg;base64,AA', items: [], label: 'x' };
+  const rows = Array.from({ length: 48 }, () => 0.8);
+  assert.match(figureSvg({ ...base, wrap: { id: 'a', mask: '', rows, whole: true } }), /<svg [^>]* data-wrap="[^"]*" data-whole=""/);
+  assert.doesNotMatch(figureSvg({ ...base, wrap: { id: 'a', mask: '', rows } }), /data-whole/);
+  assert.doesNotMatch(figureSvg(base), /data-whole/);
+});
+
+test('over every talk: only a figure alone in its block is cropped to its own subject; a group\'s panels keep one stage', async () => {
+  const ids = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
+  let alone = 0, panels = 0;
+  for (const id of ids) {
+    const d = (await loadBuiltin(id))!, asks = figureAsks(d);
+    for (const a of asks) {
+      const sole = asks.filter((x) => x.of === a.of).length === 1;
+      if (aloneInBlock(asks, a)) { assert.ok(sole && !a.button && !a.label, `${id} ${a.block}: alone`); alone++; } else if (!sole) panels++;
+      if (!sole) assert.ok(!aloneInBlock(asks, a), `${id} ${a.block}: a panel of a group is never cropped alone`);
+    }
+  }
+  assert.ok(alone > 20 && panels > 20, `${alone} alone, ${panels} panels`);
 });

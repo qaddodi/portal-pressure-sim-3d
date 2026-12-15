@@ -361,12 +361,12 @@ test('a name only moves on paper when its label says what point it names, and th
   assert.ok(stayed > 60 && moved > 10 && drawn > 10, `${stayed} names with no anchor stayed, ${moved} with one moved, ${drawn} leaders drawn or moved by the paper`);
 });
 
-test('the notes print every name where the app set it, with the app\'s own leaders: no name is moved or stacked in a column, and no leader is drawn, moved or taken away (design lead, 14 Dec 2026, Sites Fig. 6)', () => {
+test('the notes print every name on the one type scale where the app set it: no name goes to a column or is grown; one that meets another slides at most two lines along its leader or is left off with its leader and dot (design lead, 14 and 15 Dec 2026)', () => {
   assert.equal(PRINT_STAY, true, 'the notes print with names staying put');
   // (random crowded figures through the notes' own two steps, as notes-pages runs them: columnAll then layNames, both staying put)
   let seed = 23;
   const rnd = (): number => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  let judged = 0;
+  let judged = 0, left = 0;
   for (let f = 0; f < 30; f++) {
     const blobs = Array.from({ length: 6 }, () => ({ x: rnd() * 818, y: rnd() * 792, r: 60 + rnd() * 140 }));
     const ink = inkOf(96, 40, (x, y) => blobs.some((b) => Math.hypot(x - b.x, y - b.y) < b.r));
@@ -379,23 +379,31 @@ test('the notes print every name where the app set it, with the app\'s own leade
     }
     const svg = el('svg', { viewBox: '0 0 818 792', width: 818, height: 792, 'data-ink': ink, 'data-wrap': '0', 'data-wrap-l': '0' }, ...kids);
     const fig = el('div', { class: 'fig-pic' }, svg), root = el('div', {}, fig);
-    // (each leader by where it runs and each dot by where it stands: the paint of a leader is the paper's own, seen all the way, notes-names-safari.test.ts)
-    const marks = (): string[] => svg.children.filter((k) => k.tagName !== 'g' && k.tagName !== 'image' && k.getAttribute('data-halo') == null)
-      .map((k) => `${k.tagName} ${['x1', 'y1', 'x2', 'y2', 'x', 'y', 'width', 'height'].map((a) => k.getAttribute(a)).join(' ')}`).sort();
-    const before = marks(), at = new Map(names(svg).map((g) => [said(g), g.getAttribute('data-name')!] as const));
+    const at = new Map(names(svg).map((g) => [said(g), g.getAttribute('data-name')!] as const)), mm = 50 + rnd() * 70, unit = mm / 818;
     columnAll(asEl(root), PRINT_STAY);
-    layNames(asEl(svg), 50 + rnd() * 70, undefined, undefined, '', PRINT_STAY);
-    assert.deepEqual(marks(), before, `figure ${f}: every leader and dot is the app's own, as it drew it`);
-    const live = names(svg);
-    assert.equal(live.length, n, `figure ${f}: no name is left off`);
-    for (const g of live) {
+    layNames(asEl(svg), mm, undefined, undefined, '', PRINT_STAY);
+    const live = names(svg), boxes = live.map((g) => g.getAttribute('data-name')!.split(' ').map(Number) as [number, number, number, number, number]);
+    left += n - live.length;
+    live.forEach((g, i) => {
       assert.equal(g.getAttribute('data-col'), null, `figure ${f}: no name goes to a column`);
-      const [bx, by, w, h] = at.get(said(g))!.split(' ').map(Number) as [number, number, number, number];
-      const m = /translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/.exec(g.getAttribute('transform') ?? '');
-      const cx = m ? Number(m[1]) : bx + w / 2, cy = m ? Number(m[2]) : by + h / 2;
-      assert.ok(Math.abs(cx - (bx + w / 2)) < 0.06 && Math.abs(cy - (by + h / 2)) < 0.06, `figure ${f}: "${said(g)}" stands where the app set it`);
+      assert.doesNotMatch(g.getAttribute('transform') ?? '', /scale/, `figure ${f}: no name is grown`);
+      const [x, y, w, h, size] = boxes[i]!, [bx, by, bw, bh] = at.get(said(g))!.split(' ').map(Number) as [number, number, number, number];
+      assert.ok(Math.abs((size * unit * 72) / 25.4 - 7) < 0.05, `figure ${f}: "${said(g)}" prints at 7 pt`);
+      const off = Math.hypot(Math.max(0, x - bx - bw, bx - x - w), Math.max(0, y - by - bh, by - y - h));
+      assert.ok(off <= 2 * 1.25 * size + 0.5, `figure ${f}: "${said(g)}" stands within two lines of where the app set it (${off.toFixed(1)})`);
+      for (let j = i + 1; j < live.length; j++) {
+        const o = boxes[j]!;
+        assert.ok(!(x < o[0] + o[2] && o[0] < x + w && y < o[1] + o[3] && o[1] < y + h), `figure ${f}: "${said(g)}" and "${said(live[j]!)}" do not meet`);
+      }
       judged++;
+    });
+    // (every dot left on the figure is the end of a leader: a name left off took its own)
+    const ls = svg.children.filter((k) => k.tagName === 'line' && k.getAttribute('data-halo') == null);
+    for (const d of svg.children.filter((k) => k.tagName === 'rect' && k.getAttribute('rx') === '3')) {
+      const cx = Number(d.getAttribute('x')) + 3.05, cy = Number(d.getAttribute('y')) + 3.05;
+      assert.ok(ls.some((l) => [['x1', 'y1'], ['x2', 'y2']].some(([a, b]) => Math.hypot(Number(l.getAttribute(a!)) - cx, Number(l.getAttribute(b!)) - cy) < 1)), `figure ${f}: a dot left has its leader`);
     }
   }
-  assert.ok(judged > 200, `${judged} names judged`);
+  assert.ok(judged > 150, `${judged} names judged`);
+  assert.ok(left > 0, `${left} names left off where they met`);
 });

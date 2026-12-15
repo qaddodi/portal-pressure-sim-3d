@@ -17,6 +17,7 @@ import { CREDIT } from '../shell/words.ts';
 import { readMetric, readPlace } from '../layout-snap.ts';
 import { PRINT_STAY, columnAll, layNames } from './figures/names-dom.ts';
 import { finishSheets } from './notes-end.ts';
+import { keysOnce } from './figures/key-once.ts';
 import { GROW_MAX } from './figures/grow.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, MAX_MEASURE_MM, plateHolds, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
@@ -1598,6 +1599,7 @@ export function paginate(doc: Document, full: HTMLElement, o: SheetsOf): number 
   full.classList.add('paged');
   boxVars(full, o.box);
   renumber(host);
+  keysOnce(host);
   return host.children.length;
 }
 

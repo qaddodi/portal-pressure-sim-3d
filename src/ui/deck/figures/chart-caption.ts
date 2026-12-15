@@ -33,9 +33,10 @@ export function captionFromLabel(label: string): string {
   const trial = /^(.+? trial): patients/.exec(label) ?? /^(.+?)\. Who:/.exec(label) ?? /^(.+?, side by side)\./.exec(label);
   if (trial) return trial[1]!.trim();
   if (/^Child–Pugh [ABC] \d+:/.test(label)) return 'Child–Pugh score';
-  // (the change-from-healthy chart grows by a state a slide: its caption names the last state it has reached, B5)
+  // (the change-from-healthy chart grows by a state a slide: its caption names the readings it draws and the last state it has reached, B5;
+  // the state stands after a colon, so its own capital is right)
   const shift = /^Change from healthy: .*?;?\s*([^;]+?), CO [\d.]+%[^;]*$/.exec(label);
-  if (shift) return `Change from healthy through ${shift[1]!.trim()}`;
+  if (shift) return `Change from healthy in cardiac output, resistance, pressure, volume and inflow. Last step: ${shift[1]!.trim()}`;
   const m = /^([^:.]+?) against (.+?)(?:,\s*-?[\d.−]+ to |\s*[:;]|\s*$)/.exec(label);
   return m ? `${seriesOf(m[1]!)} against ${axisOf(m[2]!)}` : '';
 }
