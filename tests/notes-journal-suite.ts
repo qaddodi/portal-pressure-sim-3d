@@ -5,7 +5,7 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { TALKS, layTalk, type Laid, type PaperName } from './notes-model-dom.ts';
-import { RULES } from './notes-journal-rules.ts';
+import { RULES, meanBlank } from './notes-journal-rules.ts';
 
 /** Every journal rule over every talk laid on one paper. */
 export function journalSuite(paper: PaperName): void {
@@ -34,6 +34,10 @@ test('L5: a case\'s hairlines never enter a figure\'s box', () => judge(RULES.ca
 test('L6: no last-page stub: the last page holds half its page or more', () => judge(RULES.noStub));
 test('L7: one drop cap a talk, on its first paragraph, on the opening page', () => judge(RULES.oneInitial));
 test('L8: a table at its measure, flush left', () => judge(RULES.tableMeasure));
+test('the mean page stays under its goal of blank paper (model numbers: a ratchet, the goal only goes down)', () => {
+  const f = meanBlank(laid, paper);
+  assert.deepEqual(f, [], `${f.length} faults`);
+});
 test('text never waits for a figure: no heading ends a column over room for its words while they go on in a later column', { todo: 'four left (iPhone: gastric-varices p11, stiffness p3, history p1, p3)' }, () => judge(RULES.headWords));
 test('no region with one column empty beside a full one', { todo: 'not yet built' }, () => judge(RULES.noLoneColumn));
 test('every page at most 5% blank, the last included (model numbers)', { todo: 'the journal page maker is not yet at 5% on every page' }, () => judge(RULES.pageBlank));

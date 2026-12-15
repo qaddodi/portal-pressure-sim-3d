@@ -1,7 +1,7 @@
 // The journal page rules of the printed notes (design lead's rulings, 15 Dec 2026, "Page"; routing faults L1 to L8), each judged over a laid talk in the model of tests/notes-model-dom.ts.
 // Each returns the faults it finds, one line each, so a test over every talk and both papers can name them all. The numbers are the model's: see notes-model-dom.ts.
 import type { El } from './notes-wrap-dom.ts';
-import { PX, PAPERS, type Laid } from './notes-model-dom.ts';
+import { PX, PAPERS, type Laid, type PaperName } from './notes-model-dom.ts';
 import { AIR_MM, roomOf } from '../src/ui/deck/notes-wrap.ts';
 import { CAPTION_GAP_MM } from '../src/ui/deck/notes-type.ts';
 
@@ -160,6 +160,15 @@ export function tableMeasure(t: Laid): string[] {
 export const BLANK_GOAL = 0.05;
 export function pageBlank(t: Laid): string[] {
   return t.blank.flatMap((b, i) => (b > BLANK_GOAL ? [`${where(t, i)}: ${(b * 100).toFixed(0)}% blank`] : []));
+}
+
+/** The least the page maker may be held to, as the mean blank of every page but each talk's last, over every talk, by paper (model numbers, 15 Dec 2026: 9.65% on Letter, 10.29% on the iPhone
+ *  sheet). A goal only goes down: the real pages, measured in a browser as holes wider than 16 mm, read about 11 to 12% and are the number that counts. */
+export const MEAN_BLANK_GOAL: Record<PaperName, number> = { letter: 0.0975, iphone: 0.1035 };
+export function meanBlank(laid: readonly Laid[], paper: PaperName): string[] {
+  const b = laid.flatMap((t) => t.blank.slice(0, -1));
+  const mean = b.reduce((a, x) => a + x, 0) / Math.max(1, b.length);
+  return mean > MEAN_BLANK_GOAL[paper] ? [`${paper}: the mean page is ${(mean * 100).toFixed(2)}% blank, over ${(MEAN_BLANK_GOAL[paper] * 100).toFixed(2)}%`] : [];
 }
 
 /** No region with one column empty beside a full one, but where the notes end (hvpg p9: Fig. 15 alone in the left column, the right blank). */

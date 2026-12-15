@@ -23,7 +23,7 @@ import { keysOnce } from './figures/key-once.ts';
 import { GROW_MAX } from './figures/grow.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, MAX_MEASURE_MM, plateHolds, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
-  captionMm, figWMax, figShare, fill, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf,
+  bleedOf, captionMm, figWMax, figShare, fill, freeEdge, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf,
   storyOf, STRIP_W, type Plate, type Story,
 } from './notes-wrap.ts';
 
@@ -985,22 +985,27 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const big = s.hero || s.group;
     const rows = side === 'r' ? s.left! : s.rows, share = big ? HERO_W_SHARE : s.half ? HALF_W_SHARE : FIG_W_SHARE;
     const page = roomOf(o.box), avail = room() - need;
+    // (a figure beside its words may run past the type area at its outer side, into the margin and off the paper where it draws and names nothing there: the bigger it is printed, the more it
+    // says, magazine style (owner, 15 Dec). `pw` is the width the figure may spread over, the bled side included; the words keep the measure they had)
+    const svgOf = (e: HTMLElement): HTMLElement | null => (e.tagName.toLowerCase() === 'svg' ? e : kidsOf(e).map(svgOf).find(Boolean) ?? null);
+    const bleed = big ? 0 : bleedOf(freeEdge(svgOf(s.fig) ?? undefined, side), Math.min(figWMax(page.w, share), figShare(page.h) * s.aspect), o.box.pad[1]);
+    const pw = page.w + bleed;
     // (a hero is as tall as HERO_SHARE of the room and never made smaller by a version's scale: it is the page's picture)
     // (a group of tall panels, a 2 x 2 of a figure and its monitor, is as tall as GROUP_TALL_SHARE of the page where that lets it span the measure: at a hero's height it stood in the middle with
     // 45% of the width blank, outside audit 14 Dec item 10)
     const heroH = s.group ? Math.max(HERO_SHARE * page.h, Math.min(GROUP_TALL_SHARE * page.h, figWMax(page.w, share) / s.aspect)) : HERO_SHARE * page.h;
-    const full = Math.min(big ? heroH : figShare(page.h), figWMax(page.w, share) / s.aspect);
+    const full = Math.min(big ? heroH : figShare(page.h), figWMax(pw, share) / s.aspect);
     // (the plate rule's least height (design lead, 14 Dec, items 13 and 31; plateHolds): a figure beside words no narrower than its names allow at 6.5 pt, nor than leaves its words a line of
     // 112 mm at its widest. It replaces the shares a figure was shrunk to (60%, 40% under the cover); a version's smaller scale never takes a figure under it. Where even the largest size
     // cannot keep it, the block is set in the columns, its figure a column wide)
-    const ext = Math.max(0, ...rows), minW = big ? 0 : Math.max(s.floorW, ext > 0 ? (page.w - AIR_MM - MAX_MEASURE_MM) / ext : 0), minH = minW / s.aspect;
+    const ext = Math.max(0, ...rows), minW = big ? 0 : Math.max(s.floorW, ext > 0 ? (pw - AIR_MM - MAX_MEASURE_MM) / ext : 0), minH = minW / s.aspect;
     if (!big && minH > full + 1e-6) return fail();
-    const want = s.hero ? full : Math.max(Math.min(full * t.scale, big ? full : MAX_FIG_SHARE * page.h, figWMax(page.w, share) / s.aspect), minH);
+    const want = s.hero ? full : Math.max(Math.min(full * t.scale, big ? full : MAX_FIG_SHARE * page.h, figWMax(pw, share) / s.aspect), minH);
     // (the head first, alone, to know what height is left for the figure)
-    const trial = plateEls(s, plateOf(rows, s.aspect, page.w, want, s.key, share, s.cap), side);
+    const trial = plateEls(s, plateOf(rows, s.aspect, pw, want, s.key, share, s.cap), side, bleed);
     b.append(trial.plate);
     drop(trial.body);
-    const can = avail - mm(readMetric(b, 'offsetHeight')) - PLATE_GAP_MM - (s.key ? (s.cap ? captionMm(s.cap, Math.min(figWMax(page.w, share), want * s.aspect)) : KEY_MM) : 0) - FIT_MM;
+    const can = avail - mm(readMetric(b, 'offsetHeight')) - PLATE_GAP_MM - (s.key ? (s.cap ? captionMm(s.cap, Math.min(figWMax(pw, share), want * s.aspect)) : KEY_MM) : 0) - FIT_MM;
     drop(trial.plate);
     // (`under`: a group's picture that waited, set under its block's words, as small as its names allow at NAME_FLOOR_PT: the floor is the hard rule there, the panels' least share
     // gives way to it (design lead ruling A, 14 Dec pm). A group whose panels name nothing keeps the least share)
@@ -1015,11 +1020,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (a figure of height h, its words filled beside it: null when the plate leaves the columns no room)
     let loose = false, stage = 0;
     const attempt = (h: number): { plate: HTMLElement; rest: HTMLElement[]; g: Plate; took: Took } | null => {
-      let g = plateOf(rows, s.aspect, page.w, h, s.key, share, s.cap);
+      let g = plateOf(rows, s.aspect, pw, h, s.key, share, s.cap);
       // (the plate rule: names never under 6.5 pt, lines beside never past 112 mm; a figure that cannot keep both goes in a column (plateHolds). A hero or a group spans the page)
-      if (!big && !plateHolds(g.figW, Math.max(0, ...rows), page.w, s.floorW)) return null;
+      if (!big && !plateHolds(g.figW, Math.max(0, ...rows), pw, s.floorW)) return null;
       const build = (): ReturnType<typeof plateEls> => {
-        const e = plateEls(s, g, side);
+        const e = plateEls(s, g, side, bleed);
         // (a chart beside the figure keeps a column's width)
         e.text.style.setProperty('--col', `${colOf(page.w).toFixed(2)}mm`);
         for (const k of kidsOf(b)) drop(k);
@@ -1032,7 +1037,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // where it runs past the plan the plan is made again with its legend as tall as it prints)
       const real = mm(readMetric(els.body.firstElementChild as HTMLElement, 'offsetHeight')), plan = g.steps.reduce((a, x) => a + x.h, 0);
       if (s.key && real > plan + 0.3) {
-        g = plateOf(rows, s.aspect, page.w, h, s.key, share, { ...(s.cap ?? { chars: 0, row: false }), mm: real - g.figH });
+        g = plateOf(rows, s.aspect, pw, h, s.key, share, { ...(s.cap ?? { chars: 0, row: false }), mm: real - g.figH });
         els = build();
       }
       // (page 1's running order beside the opening figure, after its words, its readings and its chart, where it fits (the approved samples, 14 Dec))
@@ -1873,13 +1878,13 @@ const elKids = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElem
 const hasCls = (e: Element, cls: string): boolean => (typeof e.className === 'string' ? e.className : (e.getAttribute('class') ?? '')).split(' ').includes(cls);
 /** How far a plate's figure lets a name reach, mm from the figure's left, down its height: the floats its words start beside (notes-wrap.ts plateEls), less a millimetre of air. */
 function wordsEdge(body: HTMLElement): { top: number; h: number; w: number; r: boolean }[] {
-  const text = elKids(body).find((k) => hasCls(k, 'plate-text'));
+  const text = elKids(body).find((k) => hasCls(k, 'plate-text')), bleed = Number(body.getAttribute('data-bleed')) || 0;
   let at = 0;
   return (text ? elKids(text).filter((k) => hasCls(k, 'plate-sp')) : []).map((sp) => {
     const h = Number(sp.getAttribute('data-h')) || 0, top = at;
     at += h;
     // (a name keeps AIR_MM from the words, as the drawing does: it never reaches past the outline the words are laid against)
-    return { top, h, w: Number(sp.getAttribute('data-w')) - AIR_MM, r: hasCls(sp, 'r') };
+    return { top, h, w: Number(sp.getAttribute('data-w')) + bleed - AIR_MM, r: hasCls(sp, 'r') };
   });
 }
 /** The words of the sheet a figure prints on, without any figure's own names: a name they mention is never left off the figure (figures/names-dom.ts unfit). */

@@ -320,6 +320,9 @@ ${paper('.full.paged')}
 /* a plate set at the right of the page (every other plate, notes-pages.ts: the figures alternate sides as a magazine's do): the figure at the right, its floats at the right,
    the words down its left */
 .full.paged .plate.at-r .fig { left: auto; right: 0; } .full.paged .plate.at-r .plate-text > .pic { margin-left: 0; }
+/* a figure that bleeds (notes-wrap.ts bleedOf): its box runs --bl past the type area at its outer side, into the margin and, where it draws nothing there, off the paper */
+.full.paged .plate-body[data-bleed] .fig { left: calc(0mm - var(--bl)); }
+.full.paged .plate.at-r .plate-body[data-bleed] .fig { left: auto; right: calc(0mm - var(--bl)); }
 /* a group of panels with no words beside it, in the middle of the measure */
 .full.paged .plate.at-c .fig { left: var(--fx); right: auto; }
 .full.paged .plate-sp.r { float: right; clear: right; }

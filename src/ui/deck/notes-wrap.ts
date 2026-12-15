@@ -316,6 +316,38 @@ function nameXs(svg: Element): [number, number][] {
   return Array.from(svg.children ?? []).map((g) => (g.getAttribute('data-name') ?? '').split(' ').map(Number)).filter((b) => b.length >= 4 && b[2]! > 0).map((b) => [b[0]!, b[2]!]);
 }
 
+/** The nearest the names and strong ink of a figure that bleeds may come to the paper's edge, mm (a print's safe zone; nothing that says something is ever cropped or left in it). */
+export const BLEED_SAFE_MM = 6;
+/** The most a figure's box runs past the type area at its bled side, mm (up to the margin and a little over it, which crops only paper the figure draws nothing in). */
+export const BLEED_MAX_MM = 22;
+/**
+ * The share of a figure's width that is free at its `side` ('l' or 'r') of anything that says something: its strong ink (`data-ink`) and its names, each grown as far as names grow (as extentOf reads
+ * them). The faint drawing round them (the pale tissue, the fade) is not counted: it carries no point of the figure. -1 where the figure does not say (no ink grid, no view): it never bleeds.
+ */
+export function freeEdge(svg: Element | undefined, side: 'l' | 'r'): number {
+  if (!svg) return -1;
+  const vb = /^(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)$/.exec(svg.getAttribute('viewBox') ?? ''), ink = parseInkAttr(svg.getAttribute('data-ink'));
+  if (!vb || !ink) return -1;
+  const x = Number(vb[1]), w = Number(vb[3]);
+  let x0 = 1, x1 = 0;
+  const cols = Array.from({ length: ink.w }, (_, i) => Array.from({ length: ink.h }, (_, j) => ink.grid[j * ink.w + i]!).some((v) => v > 0));
+  const c0 = cols.indexOf(true), c1 = cols.lastIndexOf(true);
+  if (c0 >= 0) { x0 = c0 / ink.w; x1 = (c1 + 1) / ink.w; }
+  for (const [nx, nw] of nameXs(svg)) { const g = (GROW_MAX - 1) * nw; x0 = Math.min(x0, (nx - g - x) / w); x1 = Math.max(x1, (nx + nw + g - x) / w); }
+  if (x1 < x0) return -1;
+  return Math.max(0, Math.min(1, side === 'l' ? x0 : 1 - x1));
+}
+/**
+ * How far, mm, a plate's figure runs past the type area at its outer `side`: its box is wider by that and its outer part lies in the margin (or, past the paper's edge, is cropped there), the
+ * words beside it keeping their measure. Only as far as what the figure says stays BLEED_SAFE_MM clear of the paper's edge: `free` is the share of its width that is free of names and strong
+ * ink at that side (freeEdge), `w0` the width it would be without the bleed, `pad` the margin at that side.
+ * A labelled or inked edge gives what the margin leaves (never a crop); a clear one gives more.
+ */
+export function bleedOf(free: number, w0: number, pad: number): number {
+  if (!(free >= 0) || !(w0 > 0)) return 0;
+  return Math.max(0, Math.min(BLEED_MAX_MM, (pad - BLEED_SAFE_MM + free * w0) / (1 - Math.min(free, 0.9))));
+}
+
 /** The heights of every text an svg draws (its names), in its own units. */
 function textYs(e: Element): number[] {
   const own = e.tagName.toLowerCase() === 'text' ? [Number(e.getAttribute('y'))].filter(Number.isFinite) : [];
@@ -394,17 +426,19 @@ export function paraEl(s: Story, text: string, cont = false, lead = false): HTML
 
 /** The plate's elements for a story at a figure size: the section (`slide plate`), its head (the kicker and title across), its body (the figure at the left, out of the flow and behind the
  *  words, as tall as `--fh`), and the words' box beside it with the floats in it (the key line goes in the head, across). The background and the questions are added by the one who measures (fill). */
-export function plateEls(s: Story, g: Plate, side: 'l' | 'r' = 'l'): { plate: HTMLElement; head: HTMLElement; body: HTMLElement; text: HTMLElement } {
+export function plateEls(s: Story, g: Plate, side: 'l' | 'r' = 'l', bleed = 0): { plate: HTMLElement; head: HTMLElement; body: HTMLElement; text: HTMLElement } {
   const plate = make(s.sec, 'section', `${s.sec.className} plate${side === 'r' ? ' at-r' : ''}`), head = make(s.sec, 'div', 'plate-head');
   // (the key line across, under the title, before the figure: it never wraps round it, rec 2)
   head.append(...s.head.map(copy), ...(s.line ? [copy(s.line)] : []), ...(s.eqs ? [copy(s.eqs)] : []));
   const body = make(s.sec, 'div', 'plate-body'), text = make(s.sec, 'div', 'plate-text');
   body.style.setProperty('--fw', `${g.figW.toFixed(2)}mm`);
+  // (a figure that bleeds: its box runs `bleed` mm past the type area at its outer side, and the words keep the measure they had, so each float is that much shorter from the plate's own edge)
+  if (bleed > 0) { body.style.setProperty('--bl', `${bleed.toFixed(2)}mm`); body.setAttribute('data-bleed', bleed.toFixed(2)); }
   body.style.setProperty('--fh', `${g.steps.reduce((a, x) => a + x.h, 0).toFixed(2)}mm`);
   // (a float a run of lines, cut where the first three lines end, so an initial can widen those alone: fill, rec 7)
   const cut = DC_LINES * BAND_MM;
   let at = 0;
-  const runs = g.steps.flatMap((st) => {
+  const runs = g.steps.map((st) => ({ ...st, w: Math.max(0, Math.round((st.w - bleed) * 100) / 100) })).flatMap((st) => {
     const top = at;
     at += st.h;
     return top < cut - 1e-6 && at > cut + 1e-6 ? [{ w: st.w, h: cut - top, dc: true }, { w: st.w, h: at - cut, dc: false }] : [{ ...st, dc: top < cut - 1e-6 }];
