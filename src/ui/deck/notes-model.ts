@@ -55,6 +55,36 @@ export function splitSources(notes: string): { say: string; sources: string[] } 
   return { say: say.join(' ').trim(), sources };
 }
 
+/** One source line from a block's several (the slide's cite and the note's "Sources:" sentence often name the same guideline, so "Baveno VIII 5.4; PMID 23281973; Baveno VIII
+ *  5.3, 5.4" printed twice over; editorial review, 15 Dec 2026). Each item is one citation; the items that name the same document with statement numbers ("Baveno VIII 5.3",
+ *  "AASLD 2024 statements 7, 12", "PMID 1, 2") become one, their numbers in order, each once, a number a range already covers left out. Anything else keeps its words, once. */
+const LOC = String.raw`(?:RA)?\d+(?:\.\d+)?[a-z]?`;
+const LOCS = new RegExp(String.raw`^(.*?)\s+(${LOC}(?:(?:,\s*|\s+(?:to|and)\s+)${LOC})*)$`);
+export function mergeSources(list: readonly string[]): string[] {
+  const out: (string | { doc: string; locs: string[] })[] = [], docs = new Map<string, { doc: string; locs: string[] }>();
+  const key = (l: string): number[] => (/^(RA)?(\d+)(?:\.(\d+))?([a-z]?)/.exec(l) ?? []).slice(1).map((x, i) => (i === 0 ? (x ? 1 : 0) : i === 3 ? (x ? x.charCodeAt(0) : 0) : Number(x ?? 0)));
+  const cmp = (a: string, b: string): number => { const x = key(a), y = key(b); for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i]! - y[i]!; return 0; };
+  for (const item of list.flatMap((s) => s.split(/;\s*/)).map((s) => s.trim().replace(/\.$/, '')).filter(Boolean)) {
+    const m = LOCS.exec(item);
+    // (a document is named by words: "Baveno VIII", "AASLD 2024 statements", "PMID"; a bare number list, or a page or figure locator, keeps its own words)
+    if (!m || !/[A-Za-z]/.test(m[1]!) || /\b(?:Fig|Table|p)\.?$|\b(?:Figs?|Tables?)$/.test(m[1]!) || !/^(?:Baveno|AASLD|EASL|PMIDs?\b)/.test(m[1]!)) {
+      if (!out.includes(item)) out.push(item);
+      continue;
+    }
+    const doc = m[1]!.replace(/\bstatement\b/, 'statements').replace(/^PMID$/, 'PMID');
+    const locs = m[2]!.split(/,\s*|\s+and\s+/);
+    let g = docs.get(doc);
+    if (!g) { g = { doc, locs: [] }; docs.set(doc, g); out.push(g); }
+    for (const l of locs) if (!g.locs.includes(l)) g.locs.push(l);
+  }
+  return out.map((x) => {
+    if (typeof x === 'string') return x;
+    const ranges = x.locs.filter((l) => / to /.test(l)).map((l) => l.split(' to ') as [string, string]);
+    const locs = x.locs.filter((l) => / to /.test(l) || !ranges.some(([a, b]) => cmp(a, l) <= 0 && cmp(l, b) <= 0));
+    return `${x.doc} ${locs.sort((a, b) => cmp(a, b)).join(', ')}`;
+  });
+}
+
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** What the speaker does on one slide beyond a single Next, in the order it happens, read from the slide as the talk plays it (presenter-machine.ts beats, procs-link.ts, the HVPG
@@ -123,7 +153,7 @@ export function notesOf(d: Deck, sayOf: (deck: string, slide: string) => string 
     if (first.cite) sources.push(first.cite);
     return {
       at: b.at, n, m: n + b.parts.length - 1, parts: b.parts, kicker: first.kicker, title: first.title || 'Slide', section: sectionOf(d, first), minute: minuteAt(d, b.at),
-      say: sayOf(d.id, first.id), background, sources: [...new Set(sources)], asks, asked: b.parts.some((s) => picks.has(s.id)), do: [...new Set(b.parts.flatMap((s) => doOf(d, s)))],
+      say: sayOf(d.id, first.id), background, sources: mergeSources(sources), asks, asked: b.parts.some((s) => picks.has(s.id)), do: [...new Set(b.parts.flatMap((s) => doOf(d, s)))],
     };
   });
 }

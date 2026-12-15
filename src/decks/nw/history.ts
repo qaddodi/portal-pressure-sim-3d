@@ -73,9 +73,9 @@ const HISTORY_DATA: CopiedDeck = {
         },
       },
       line: 'A month after his bleed, on propranolol, his heart rate is {hr} and his HVPG {hvpg}.',
-      notes: 'Let the room choose before you go on. Most pick lower. The trap: the trial set the dose by heart rate, a 25% fall, not by portal '
-        + 'pressure; the pressure target comes from the next three papers. With hepatologists, skip the question and press Next. Source: Lebrec, N Engl J Med 1981 '
-        + '(abstract read). The model shows the drug slowing the heart and lowering the HVPG; it cannot count bleeds.',
+      notes: 'Let the room choose before you go on. Most pick lower. In this trial propranolol was dosed to reduce the heart rate by 25%, not to reach a '
+        + 'portal pressure target; the pressure targets come from the next three papers. With hepatologists, skip the question and press Next. Source: '
+        + 'Lebrec, N Engl J Med 1981 (abstract read). The model shows the drug slowing the heart and lowering the HVPG; it cannot count bleeds.',
       ask: ['What did Lebrec and colleagues use to set the propranolol dose?', 'The heart rate: a 25% fall. The HVPG was not the target.'],
     },
     {
@@ -113,9 +113,9 @@ const HISTORY_DATA: CopiedDeck = {
         },
       },
       line: 'This man\'s HVPG is {hvpg}: on the side of the line where all 49 who had bled were.',
-      notes: 'Wait for the room to choose. Here the line comes from one look at each patient, before any trial aimed for it. Six of the 15 patients without '
-        + 'varices were under 12. Mean HVPG was much the same with small and large varices. With hepatologists, skip the question. Source: '
-        + 'Garcia-Tsao, Hepatology 1985 (abstract read).',
+      notes: 'Wait for the room to choose. The threshold comes from a single examination of each patient, made before any trial aimed for it. Six of the '
+        + '15 patients without varices were under 12. Mean HVPG was much the same with small and large varices. With hepatologists, skip the question. '
+        + 'Source: Garcia-Tsao, Hepatology 1985 (abstract read).',
       ask: ['Why can a cross-sectional study not tell you that 12 mmHg protects?', 'It shows who had bled, not what lowering the HVPG does. That took a trial.'],
     },
     {
@@ -152,10 +152,10 @@ const HISTORY_DATA: CopiedDeck = {
         },
       },
       line: 'Propranolol takes his HVPG to {hvpg}: under the line.',
-      notes: 'The same man as the slide before, now on propranolol. The point to draw out: the 1985 line held up as a target. Wait for the room to choose; '
-        + 'most expect a few bleeds. On propranolol the HVPG fell from 18.1 to 15.7 mmHg at 3 months. Today the response in primary prophylaxis is '
-        + '{fact:nsbb.response}; after a bleed, the paper on the next slide set the bar higher. With hepatologists, skip the question. Source: Groszmann, '
-        + 'Gastroenterology 1990 (abstract read).',
+      notes: 'The same man as the slide before, now on propranolol. The point to draw out: the threshold of 1985 held up as a treatment target. Wait for '
+        + 'the room to choose; most expect a few bleeds. On propranolol the HVPG fell from 18.1 to 15.7 mmHg at 3 months. Today a response in primary '
+        + 'prophylaxis is {fact:nsbb.response}; after a bleed, the paper that follows set a stricter target. With hepatologists, skip the question. '
+        + 'Source: Groszmann, Gastroenterology 1990 (abstract read).',
       ask: ['What HVPG target came out of this trial?', '12 mmHg or less: no one who reached it bled.'],
     },
     {
@@ -195,10 +195,10 @@ const HISTORY_DATA: CopiedDeck = {
         },
       },
       line: 'After his bleed, 3 months of propranolol bring his HVPG to {hvpg}.',
-      notes: 'Another man, after a variceal bleed. The question beat shows his HVPG before the drug; the answer shows it at 3 months, a fall well short of 20%. '
-        + 'None of the 8 who reached 12 mmHg or less rebled. The trap: the '
-        + 'room carries over the primary prophylaxis response ({fact:nsbb.response.primary}); after a bleed it is {fact:nsbb.response.after-bleed}. With '
-        + 'hepatologists, skip the question. Source: Feu, Lancet 1995 (abstract read).',
+      notes: 'Another man, after a variceal bleed. The question beat shows his HVPG before the drug; the answer shows it at 3 months, a fall well short of '
+        + '20%. None of the 8 who reached 12 mmHg or less rebled. The primary prophylaxis response ({fact:nsbb.response.primary}) should not be carried '
+        + 'over to patients who have bled; after a bleed the response is {fact:nsbb.response.after-bleed}. With hepatologists, skip the question. '
+        + 'Source: Feu, Lancet 1995 (abstract read).',
       ask: ['After a bleed, what HVPG response on propranolol predicts a low risk of rebleeding?', 'The risk was lowest with {fact:nsbb.response.after-bleed}.'],
     },
     // ── The stent ──
@@ -241,10 +241,10 @@ const HISTORY_DATA: CopiedDeck = {
       },
       line: 'From the jugular vein, through a hepatic vein and the liver, into a portal vein branch, with a metal stent holding the tract open: the transjugular '
         + 'intrahepatic portosystemic shunt (TIPS).',
-      notes: 'The idea is older than the stent. Rösch, Hanafee and Snow published experimental work on this route in Radiology in 1969 '
-        + 'and the American Journal of Surgery in 1971, and in 1982 Colapinto and colleagues used a Grüntzig balloon catheter (CMAJ). '
-        + 'None of those three has an abstract on PubMed, so only their titles were read and none of their details are given here. Palmaz is '
-        + 'among the authors of this paper. Source: Richter, Radiology 1990 (abstract read).',
+      notes: 'The idea is older than the stent. Rösch, Hanafee and Snow published experimental work on this route in Radiology in 1969 and in the American '
+        + 'Journal of Surgery in 1971. In 1982 Colapinto and colleagues followed with a Grüntzig balloon catheter (CMAJ). None of those three has an '
+        + 'abstract on PubMed, so only their titles were read and none of their details are given here. Palmaz is among the authors of this paper. '
+        + 'Source: Richter, Radiology 1990 (abstract read).',
       ask: ['What did the stent add to the older balloon shunt?', 'It held the tract open.'],
     },
     {
@@ -324,9 +324,10 @@ const HISTORY_DATA: CopiedDeck = {
         },
       },
       line: 'A month on, his bare stent has narrowed: the gradient is back to {ppg}, over 12, and less blood takes the shunt ({shunt}). The trial counted that as dysfunction.',
-      notes: 'The same man a month later, with the bare stent narrowed inside. The paper opens on the problem it set out to solve: dysfunction in about half of '
-        + 'shunts at a year. Actuarial HE at one year was 21% with covered stents and 41% with bare ones, not significant; survival 71% and 60% at one year, also '
-        + 'not significant. With hepatologists, skip the question. Source: Bureau, Gastroenterology 2004 (abstract read).',
+      notes: 'This is the same patient a month later, with the bare stent narrowed inside. The paper opens on the problem it set out to solve: dysfunction '
+        + 'in about half of shunts at a year. Actuarial hepatic encephalopathy (HE) at one year was 21% with covered stents and 41% with bare ones, not '
+        + 'significant; survival 71% and 60% at one year, also not significant. With hepatologists, skip the question. Source: Bureau, Gastroenterology '
+        + '2004 (abstract read).',
       ask: ['How did this trial define shunt dysfunction?', 'A lumen narrowed by more than half, or a portosystemic gradient over 12 mmHg.'],
     },
     {
@@ -367,10 +368,10 @@ const HISTORY_DATA: CopiedDeck = {
         },
       },
       line: 'A covered stent in the first days after his bleed: his gradient is {ppg}.',
-      notes: 'Twenty years after the first stent shunt, the question moved from whether a TIPS works to when. Patients were randomized in the first 24 hours after '
-        + 'admission, and the stent was placed in the 72 hours after that. Seven in the drug and banding arm needed a TIPS after treatment failure '
-        + '(the trial called it rescue; today it is salvage), and four of them died. '
-        + 'Today\'s rule is Baveno VIII 5.31. With hepatologists, skip the question. Source: García-Pagán, N Engl J Med 2010 (abstract read).',
+      notes: 'Twenty years after the first stent shunt, the question moved from whether a TIPS works to when. Patients were randomized in the first '
+        + '24 hours after admission, and the stent was placed in the 72 hours after that. Seven in the drug and banding arm needed a TIPS after '
+        + 'treatment failure (the trial called it rescue; Baveno VIII now calls it salvage), and four of them died. The current recommendation is in '
+        + 'Baveno VIII. With hepatologists, skip the question. Sources: García-Pagán, N Engl J Med 2010 (abstract read); Baveno VIII 5.31.',
       ask: ['Who did the early TIPS trial enroll?', 'Child C, or Child B with active bleeding at endoscopy, after vasoactive drugs and endoscopic therapy.'],
     },
     // ── Albumin ──
@@ -410,9 +411,9 @@ const HISTORY_DATA: CopiedDeck = {
         },
       },
       line: 'Off diuretics for 4 months, he has {asc} of ascites.',
-      notes: 'The trial asked whether paracentesis could replace diuretics for tense ascites. The trap is to read it as paracentesis alone: every paracentesis in the '
-        + 'paracentesis arm came with albumin, which is why the next paper asked whether the albumin was needed. With hepatologists, skip the question. Source: '
-        + 'Ginès, Gastroenterology 1987 (abstract read).',
+      notes: 'The trial asked whether paracentesis could replace diuretics for tense ascites. The paracentesis arm should not be read as paracentesis '
+        + 'alone: every paracentesis in that arm was given with albumin, which is why the next paper asked whether the albumin was needed. With '
+        + 'hepatologists, skip the question. Source: Ginès, Gastroenterology 1987 (abstract read).',
       ask: ['What did the 1987 trial leave open?', 'Whether the albumin given with each paracentesis was needed.'],
     },
     {
@@ -452,9 +453,9 @@ const HISTORY_DATA: CopiedDeck = {
       },
       lineAhead: 'Paracentesis will drain 6 L.',
       line: 'Paracentesis drains 6 L and leaves {asc}.',
-      notes: 'The same man, after paracentesis. Renal impairment or hyponatremia after the first paracentesis, with other complications in that admission, predicted death in their '
-        + 'multivariate analysis, though survival by arm was similar. Today\'s dose is per liter removed; see {talk:albumin}. With hepatologists, skip the '
-        + 'question. Source: Ginès, Gastroenterology 1988 (abstract read).',
+      notes: 'This is the same patient after paracentesis. In the investigators\' multivariate analysis, renal impairment or hyponatremia after the first '
+        + 'paracentesis, together with other complications in that admission, predicted death, although survival by arm was similar. Today\'s dose is '
+        + 'per liter removed; see {talk:albumin}. With hepatologists, skip the question. Source: Ginès, Gastroenterology 1988 (abstract read).',
       ask: ['What does albumin prevent after a large-volume paracentesis?', 'Renal impairment, hyponatremia and the rise in renin and aldosterone.'],
     },
     {
@@ -492,9 +493,9 @@ const HISTORY_DATA: CopiedDeck = {
         },
       },
       line: 'Albumin expands his plasma volume: his MAP is {map}.',
-      notes: 'The infection resolved in 94% and 98% of the two arms. Death at 3 months was 41% without albumin '
-        + 'and 22% with it. The model has no infection; it shows only what the albumin does to his circulation. For the dose see {talk:albumin}. With '
-        + 'hepatologists, skip the question. Source: Sort, N Engl J Med 1999 (abstract read).',
+      notes: 'The infection resolved in 94% and 98% of the two arms, so the benefit of albumin was not in clearing the infection. Death at 3 months was '
+        + '41% without albumin and 22% with it. The model has no infection; it shows only what the albumin does to his circulation. For the dose see '
+        + '{talk:albumin}. With hepatologists, skip the question. Source: Sort, N Engl J Med 1999 (abstract read).',
       ask: ['In SBP, what did albumin add to cefotaxime?', 'Less renal impairment (10% against 33%) and fewer deaths in hospital (10% against 29%).'],
     },
     // ── Summary ──
@@ -516,9 +517,12 @@ const HISTORY_DATA: CopiedDeck = {
         { id: 'gines-1988', kicker: 'Ginès 1988', title: 'After paracentesis', vs: 'gines-1987', note: 'Kidney or sodium trouble: 1 with albumin, 11 without' },
       ],
       line: 'The model shows the pressures each paper turned on. The papers counted the bleeds, the narrowed stents, the kidneys and the deaths.',
-      notes: 'Each row is a slide of this talk. Read across: the line from 1985, the drug that takes a man under it, the stent that takes the gradient lower still, '
-        + 'and the narrowed bare stent that brings it back. The albumin papers moved the kidney and the sodium, which this table does not show. Close by asking '
-        + 'which of these numbers the room uses every week.',
+      notes: 'Each row is one of the papers above. Read in order, they follow one clinical question as it changed. The 1985 study asked whether portal '
+        + 'pressure could identify patients at risk of bleeding: none of the 49 who had bled had an HVPG below the threshold it found. The propranolol '
+        + 'trials that followed asked whether lowering the HVPG with propranolol prevented a further bleed, and in them no patient who reached that '
+        + 'threshold had a bleed. The stent studies added a longer-term question: would the lower gradient persist if the shunt narrowed? With the bare '
+        + 'stent it often did not, and the covered stent was tested against that problem. The albumin papers moved the kidney and the sodium, which '
+        + 'this table does not show. Close by asking which of these numbers the room uses every week.',
       ask: [
         'Which of these papers set a number you use at the bedside?',
         'Garcia-Tsao and Groszmann (12 mmHg), Feu (a 20% fall after a bleed), Bureau (covered stents), Ginès (albumin with large-volume paracentesis) and Sort (albumin in SBP).',

@@ -484,7 +484,7 @@ export const SHORT_PHONE_TITLES: Readonly<Record<string, string>> = {
   'gastric-varices/summary-2': 'Gastric varices: before treatment, and a TIPS',
   'gastric-varices/summary-3': 'Gastric varices: when a TIPS is not an option',
   'gastric-varices/summary-4': 'Splenic vein thrombosis: coils with cyanoacrylate',
-  'gastric-varices/summary-5': 'Splenic vein thrombosis: splenectomy cures it',
+  'gastric-varices/summary-5': 'Splenic vein thrombosis: treating the cause',
 };
 /** The data card of each part of a slide cut for a short phone, where the card cannot stand whole on both: Varices 8's two trials read across become one trial a slide (the same card the single
  *  trial slides use). By "deck/slide", the tool of part 1, part 2 ...; a slide with no entry keeps the card on every part. */
@@ -511,7 +511,7 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'gastric-varices/summary': 'Gastric varices: before treatment, and a TIPS',
   'gastric-varices/summary-2': 'Gastric varices: when a TIPS is not an option',
   'gastric-varices/summary-3': 'Splenic vein thrombosis: coils with cyanoacrylate',
-  'gastric-varices/summary-4': 'Splenic vein thrombosis: splenectomy cures it',
+  'gastric-varices/summary-4': 'Splenic vein thrombosis: treating the cause',
   'kidney/pressure-2': 'His IAP lowers his APP below his MAP',
   'kidney/carv-2': 'When to reduce or stop carvedilol',
   'landmark-trials/predesci-arms': 'What does propranolol do to his HVPG?',

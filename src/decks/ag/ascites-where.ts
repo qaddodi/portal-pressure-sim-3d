@@ -70,9 +70,9 @@ export const WHERE_SLIDES: Slide[] = [
     notes:
       "The four buttons are four patients with a similar portal vein pressure. Press each in turn and read the lobule: the " +
       "pressure falls at a different point along the path of the blood in each. Ascites forms where the sinusoids" +
-      " are under pressure, because that is where the liver's lymph is made. Prehepatic and presinusoidal portal " +
-      "hypertension cause ascites less often, and the sinusoids, at near-normal pressure, do not explain it when they" +
-      " do. About a quarter of patients with portal vein thrombosis without cirrhosis have ascites at diagnosis (29 " +
+      " are under pressure, because the liver's lymph is made at the sinusoidal wall. Prehepatic and presinusoidal portal " +
+      "hypertension cause ascites less often, and when ascites does occur in them the near-normal sinusoidal pressure" +
+      " does not explain it, so another cause should be sought. About a quarter of patients with portal vein thrombosis without cirrhosis have ascites at diagnosis (29 " +
       "of 103; Spaander, Aliment Pharmacol Ther 2010), and about a fifth of patients with porto-sinusoidal vascular " +
       "disorder (117 of 587; Magaz, J Hepatol 2025). Porto-sinusoidal vascular disorder behaves like schistosomiasis " +
       "in the model.",
@@ -123,7 +123,7 @@ export const WHERE_SLIDES: Slide[] = [
       "The card's lymph gauge sets the lymph the liver and the gut make against what the lymphatics can carry. In the" +
       " model a healthy liver makes about 0.5 mL/min of lymph, the liver in schistosomiasis about 2 and the " +
       "decompensated cirrhotic liver about 3.6; only in cirrhosis do the liver and the gut together pass the " +
-      "lymphatics' capacity. The gut's capillaries see the portal pressure in both patients, but their continuous " +
+      "lymphatics' capacity. The gut's capillaries are exposed to the portal pressure in both patients, but their continuous " +
       "wall holds protein back (the next section).",
     ask: [
       "The lymph gauge reads well under capacity in schistosomiasis. What would have to rise for ascites to form?",
@@ -151,8 +151,8 @@ export const WHERE_SLIDES: Slide[] = [
     notes:
       "Left, the schistosomiasis patient of the lobule slide; right, decompensated cirrhosis on diuretics. No " +
       "ascites despite varices and a large spleen points to resistance before the sinusoids: a portal vein clot, schistosomiasis or " +
-      "porto-sinusoidal vascular disorder. Those patients can still develop ascites, less often, and it calls for a search " +
-      "for another cause as well.",
+      "porto-sinusoidal vascular disorder. Those patients can still develop ascites, less often, and when they do the search " +
+      "should include another cause as well.",
     ask: [
       "Varices, a 17 cm spleen, normal liver tests and no ascites. Where is the resistance likely to be?",
       "Before the sinusoids: a portal vein clot, schistosomiasis or porto-sinusoidal vascular disorder. Doppler ultrasound or CT first.",

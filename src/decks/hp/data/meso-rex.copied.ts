@@ -63,8 +63,8 @@ const DECK_DATA: CopiedDeck = {
    "cite": "Baveno VIII 1.24, 9.29",
    "vignette": "A 6-year-old boy presents with hematemesis. He had an umbilical venous catheter as a newborn, his liver tests are normal, and he has splenomegaly. His platelet count is {plt}.",
    "caveat": "The model is adult-sized: read its numbers as the pattern, not as pediatric values.",
-   "line": "Varices with splenomegaly, thrombocytopenia and normal liver tests point to prehepatic portal hypertension. Here spleen length is {spleen} and platelets are {plt}.",
-   "notes": "In children, extrahepatic portal vein obstruction and chronic liver disease from biliary atresia are the two leading causes of portal hypertension (Baveno VIII 1.24). Chronic portal vein thrombosis in a child is a complete obstruction to the flow of portal blood into the liver; it can be congenital or acquired, and imaging makes the diagnosis (9.29). Umbilical venous catheterization in the neonatal period is a recognized cause of recent PVT, which can resolve spontaneously in a neonate (9.38). The workup still looks for liver disease and for a thrombophilia (9.30). The case uses the model’s chronic PVT.",
+   "line": "Varices with splenomegaly, thrombocytopenia and normal liver tests point to prehepatic portal hypertension. In this child spleen length is {spleen} and platelets are {plt}.",
+   "notes": "In children, extrahepatic portal vein obstruction and chronic liver disease from biliary atresia are the two leading causes of portal hypertension. Chronic portal vein thrombosis in a child is a complete obstruction to the flow of portal blood into the liver; it can be congenital or acquired, and imaging establishes the diagnosis. Umbilical venous catheterization in the neonatal period is a recognized cause of recent PVT, which can resolve spontaneously in a neonate. The workup still looks for liver disease and for a thrombophilia. The case uses the model’s chronic PVT. Sources: Baveno VIII 1.24, 9.29, 9.30, 9.38.",
    "ask": [
     "A child has variceal bleeding and normal liver tests. What is the likely cause?",
     "Extrahepatic portal vein obstruction (chronic PVT). It is one of the two leading causes of portal hypertension in children; the other is biliary atresia."
@@ -99,7 +99,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "pre",
    "title": "On Doppler the portal vein has no flow, ringed by a cavernoma",
    "line": "The main portal vein shows no flow. A cavernoma of small collaterals carries blood around the thrombus, and the pressure upstream is {pv}.",
-   "notes": "On color Doppler the cavernoma appears as tortuous collaterals at the porta hepatis. It carries some portal flow into the liver but not enough to decompress the portal system, so varices form and splenomegaly develops. Contrast CT or MR angiography maps the thrombus, the cavernoma and the veins upstream and downstream, which the surgeon needs before a bypass. In the model the cavernoma is the periportal collateral, which develops over months.",
+   "notes": "On color Doppler the cavernoma appears as tortuous collaterals at the porta hepatis. It carries some portal flow into the liver but not enough to decompress the portal system, so varices form and splenomegaly develops. Contrast CT or MR angiography maps the thrombus, the cavernoma and the veins upstream and downstream, information the surgeon needs before a bypass. In the model the cavernoma is the periportal collateral, which develops over months.",
    "ask": [
     "What does Doppler show in place of an occluded main portal vein?",
     "No flow in the main portal vein, and a network of small collaterals around it: the cavernoma."
@@ -158,7 +158,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "Liver stiffness is normal and spleen stiffness is high",
    "cite": "Baveno VIII 1.25, 1.26",
    "line": "Liver stiffness is {lsm} and spleen stiffness is {ssm}. In children neither can rule varices in or out alone, because the cut-offs still need validation.",
-   "notes": "Baveno VIII calls liver stiffness a valuable complementary tool in children at risk of portal hypertension from chronic liver disease, and for following its progress (1.25), within the limit of statement 1.26. A rule that combines the age-adjusted Z-score of spleen length with the platelet count and the serum albumin may predict high-risk varices and set the interval between endoscopies (1.27). In the model liver stiffness stays normal with PVT, and spleen stiffness tracks portal pressure.",
+   "notes": "Baveno VIII calls liver stiffness a valuable complementary tool in children at risk of portal hypertension from chronic liver disease, and for following its progress, within the limit that stiffness cannot be relied on alone in children. A rule that combines the age-adjusted Z-score of spleen length with the platelet count and the serum albumin may predict high-risk varices and set the interval between endoscopies. In the model liver stiffness stays normal with PVT, and spleen stiffness tracks portal pressure. Sources: Baveno VIII 1.25, 1.26, 1.27.",
    "ask": [
     "A child has a normal liver stiffness. Does that exclude varices?",
     "No. Liver stiffness cannot be relied on alone in children, and with prehepatic PVT it stays normal while spleen stiffness is high (Baveno VIII 1.26)."
@@ -190,8 +190,8 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "The bypass",
    "title": "A meso-Rex bypass needs a patent left portal vein",
    "cite": "Baveno VIII 9.31",
-   "line": "The graft is anastomosed to the umbilical portion of the left portal vein, the Rex recess. The intrahepatic portal venous system must be patent.",
-   "notes": "The Rex recess lies in the umbilical fissure. A meso-Rex bypass should be considered in a child with features of portal hypertension for preprimary prophylaxis (no varices yet) and primary prophylaxis of variceal hemorrhage, and for other complications of portal hypertension. To reach a success rate {fact:share.gt-90-pct}, established criteria must be met; besides patency, these include surgical expertise in performing the bypass, among others (Baveno VIII 9.31). Preoperative imaging must show the left portal vein and the intrahepatic portal branches.",
+   "line": "The graft carries mesenteric blood to the umbilical portion of the left portal vein (the Rex recess), so the intrahepatic portal system must be patent.",
+   "notes": "The purpose of the bypass is to restore portal flow to the liver: the graft carries blood from the mesenteric circulation to the left portal vein, which is why the team needs to know whether the intrahepatic left portal vein is patent. The anastomosis is made at the Rex recess, the umbilical portion of the left portal vein, which lies in the umbilical fissure. A meso-Rex bypass should be considered in a child with features of portal hypertension for preprimary prophylaxis (no varices yet) and primary prophylaxis of variceal hemorrhage, and for other complications of portal hypertension. To reach a success rate {fact:share.gt-90-pct}, established criteria must be met; besides patency, these include surgical expertise in performing the bypass, among others. Preoperative imaging must show the left portal vein and the intrahepatic portal branches. Sources: Baveno VIII 9.31.",
    "ask": [
     "Which two conditions give a meso-Rex bypass a success rate {fact:share.gt-90-pct}?",
     "A patent intrahepatic portal venous system and surgical expertise in the operation (Baveno VIII 9.31)."
@@ -223,7 +223,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "A vein graft carries mesenteric blood past the clot to the liver",
    "cite": "Baveno VIII 9.34",
    "line": "A graft joins the superior mesenteric vein to the left portal vein. Hepatopetal portal flow is restored, and the PPG falls to {ppg}.",
-   "notes": "The graft is usually an autologous vein, and its mesenteric end lies below the thrombus. It bypasses the occluded main portal vein and the cavernoma, so mesenteric and splenic venous blood reaches the sinusoids at low pressure. A meso-Rex bypass is the preferred operation for secondary prophylaxis in a child with chronic portal vein thrombosis (Baveno VIII 9.34). The tiles compare with the child before the operation.",
+   "notes": "The graft is usually an autologous vein, and its mesenteric end lies below the thrombus. It bypasses the occluded main portal vein and the cavernoma, so mesenteric and splenic venous blood reaches the sinusoids at low pressure. A meso-Rex bypass is the preferred operation for secondary prophylaxis in a child with chronic portal vein thrombosis. The tiles compare with the child before the operation. Sources: Baveno VIII 9.34.",
    "ask": [
     "Where does a meso-Rex graft run?",
     "From the superior mesenteric vein, past the occluded main portal vein, to the left portal vein in the Rex recess."
@@ -315,7 +315,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "The bypass",
    "title": "Months later spleen size decreases and the platelet count rises",
    "line": "At 6 months the spleen measures {spleen} and platelets have risen to {plt}, as portal pressure falls and the collaterals regress.",
-   "notes": "With the bypass patent the varices decompress too, and splenic sequestration falls. In the model this takes months, not days, and spleen stiffness falls with it. In a child, bypass function is judged by the same signs: spleen size, platelet count and varices at endoscopy. Annual surveillance is advised for portosystemic shunts (Baveno VIII 9.36); the meso-Rex graft carries portal blood into the liver.",
+   "notes": "With the bypass patent the varices decompress too, and splenic sequestration falls. In the model this takes months, not days, and spleen stiffness falls with it. In a child, bypass function is judged by the same signs: spleen size, platelet count and varices at endoscopy. Annual surveillance is advised for portosystemic shunts; the meso-Rex graft carries portal blood into the liver. Sources: Baveno VIII 9.36.",
    "ask": [
     "Which two signs show the bypass is patent in the months after surgery?",
     "Spleen size decreases and the platelet count rises, as portal pressure falls and the collaterals regress."
@@ -374,7 +374,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "Without a patent intrahepatic portal system, a DSRS is an option",
    "cite": "Baveno VIII 9.34, 9.35",
    "line": "Without a patent intrahepatic portal system, a distal splenorenal shunt (DSRS) decompresses the varices, yet the PPG falls only to {ppg}, from {ppg@child}; {shunt} of the blood bypasses the liver.",
-   "notes": "When a meso-Rex bypass is not feasible, Baveno VIII advises portal vein recanalization, endoscopic treatment with or without a nonselective beta-blocker, or a distal splenorenal shunt (9.34). A distal splenorenal shunt (DSRS) can be considered for recurrent variceal hemorrhage when there is no hepatopulmonary syndrome, portopulmonary hypertension or encephalopathy (9.35). In the model the shunt drains through the splenic vein, and the buttons compare it with the bypass in the same child.",
+   "notes": "When a meso-Rex bypass is not feasible, Baveno VIII advises portal vein recanalization, endoscopic treatment with or without a nonselective beta-blocker, or a distal splenorenal shunt. A distal splenorenal shunt (DSRS) can be considered for recurrent variceal hemorrhage when there is no hepatopulmonary syndrome, portopulmonary hypertension or encephalopathy. In the model the shunt drains through the splenic vein, and the buttons compare it with the bypass in the same child. Sources: Baveno VIII 9.34, 9.35.",
    "ask": [
     "What does Baveno VIII offer for secondary prophylaxis when a meso-Rex bypass is not feasible?",
     "Portal vein recanalization, endoscopic treatment with or without a nonselective beta-blocker, or a distal splenorenal shunt."
@@ -426,7 +426,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "Only the meso-Rex bypass restores portal flow to the liver",
    "line": "Every other shunt lowers the gradient by diverting portal flow from the liver. The meso-Rex bypass returns it to the liver, so the PPG falls and liver blood flow rises.",
-   "notes": "In a child with prehepatic PVT, the HVPG and liver stiffness are normal, and the cavernoma cannot carry enough flow. A meso-Rex bypass joins the superior mesenteric vein to a patent left portal vein. It requires a patent intrahepatic portal system and surgical expertise (Baveno VIII 9.31), and it is the preferred operation for secondary prophylaxis (9.34). If it is not feasible, portal vein recanalization, endoscopic treatment or a distal splenorenal shunt (DSRS) are the options. The rows compare the child before and after, and the other shunts, with the same model.",
+   "notes": "In a child with prehepatic PVT, the HVPG and liver stiffness are normal, and the cavernoma cannot carry enough flow. A meso-Rex bypass joins the superior mesenteric vein to a patent left portal vein. It requires a patent intrahepatic portal system and surgical expertise, and it is the preferred operation for secondary prophylaxis. If it is not feasible, portal vein recanalization, endoscopic treatment or a distal splenorenal shunt (DSRS) are the options. The rows compare the child before and after, and the other shunts, with the same model. Sources: Baveno VIII 9.31, 9.34.",
    "ask": [
     "Why is a meso-Rex bypass different from every portosystemic shunt?",
     "It returns mesenteric venous blood to the liver instead of diverting it around the liver, so the gradient falls and liver blood flow rises."

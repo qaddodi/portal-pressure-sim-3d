@@ -29,7 +29,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
   ],
   [
    "Without an HVPG, what is accepted as enough to diagnose CSPH?",
-   "Decompensation, varices, collaterals or hepatofugal flow; when compensated, also LSM {fact:lsm.rulein} (not in obese MASLD), SSM {fact:ssm.rulein} or ANTICIPATE {fact:anticipate.rulein} (1.16)."
+   "Decompensation, varices, collaterals or hepatofugal flow; when compensated, also LSM {fact:lsm.rulein} (not in obese MASLD), SSM {fact:ssm.rulein} or ANTICIPATE {fact:anticipate.rulein}. Sources: Baveno VIII 1.16."
   ]
  ],
  "slides": [
@@ -65,7 +65,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "With purely sinusoidal resistance the PPG is close to the HVPG",
    "line": "All of his resistance lies in the sinusoids, so the HVPG, {hvpg}, accounts for nearly all of the PPG, {ppg}. The portal vein carries {pvFlow}.",
-   "notes": "He is the first of four men with the same HVPG. Sinusoidal resistance lies between the wedged and the free hepatic vein positions (AASLD 2024 statement 3, the HVPG as the gold standard in cirrhosis). The PPG is a little higher because it also includes the small drop along the portal vein and from the hepatic vein to the IVC. An HVPG of {fact:hvpg.ormore-10-mmhg} or more is clinically significant portal hypertension (AASLD 2024 statement 4). The model sets the cirrhosis of each of the four patients so that the HVPG reads the same, to one decimal; every other number on the next slides is what the model then gives.",
+   "notes": "He is the first of four men with the same hepatic venous pressure gradient (HVPG), the wedged minus the free hepatic venous pressure. Sinusoidal resistance lies between the wedged and the free hepatic vein positions, so the HVPG, the reference standard in cirrhosis, captures it. The portal pressure gradient (PPG), the directly measured portal vein pressure minus the IVC pressure, is a little higher because it also includes the small drop along the portal vein and from the hepatic vein to the IVC. An HVPG of {fact:hvpg.ormore-10-mmhg} or more is clinically significant portal hypertension. The four patients are matched to the same HVPG, to one decimal, and every other value that follows is calculated from that match. Sources: AASLD 2024 statements 3 and 4.",
    "ask": [
     "In cirrhosis with all the resistance in the sinusoids, how do the HVPG and the PPG compare?",
     "They are close, with the PPG slightly higher: the HVPG captures nearly all of the portal pressure gradient."
@@ -98,15 +98,15 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
    ],
    "delta": "ref",
    "vignette": "A 61-year-old man with MASH, type 2 diabetes and a BMI of 34 has large esophageal varices on EGD and platelets of {plt}. No ascites.",
-   "caseQ": "His HVPG matches the first man's. Will his PPG?",
+   "caseQ": "His HVPG matches the first man's. Will his PPG match too?",
    "kicker": "Upstream resistance",
    "site": "sin",
    "title": "Resistance upstream of the wedge raises the PPG but not the HVPG",
    "line": "In another patient with CSPH, part of the resistance lies in the portal tracts. The HVPG is {hvpg}, close to the first man's {hvpg@ref}. The PPG is {ppg}, against {ppg@ref}.",
-   "notes": "Baveno VIII 2.5 and AASLD 2024 statement 5: in obese and MASLD-related cirrhosis the HVPG may underestimate the true portal pressure gradient, and an HVPG of {fact:hvpg.ormore-10-mmhg} or more still carries a higher risk of decompensation. The model puts the missing part of the resistance in the portal venules and the periportal fibrosis, upstream of the sinusoids that the wedged pressure reflects. That placement is the model's explanation, not a proven mechanism, and it overstates the effect: in patients the difference is smaller and varies. More of his portal blood bypasses the liver than in the first man, and the liver receives less of its normal flow, although the HVPG is the same. The BMI and the diabetes are in the case only; the model has neither.",
+   "notes": "In obese and MASLD-related cirrhosis the HVPG may underestimate the true portal pressure gradient, and an HVPG of {fact:hvpg.ormore-10-mmhg} or more still carries a higher risk of decompensation. One explanation places the missing part of the resistance in the portal venules and the periportal fibrosis, upstream of the sinusoids that the wedged pressure reflects. That mechanism is not proven, the gap drawn here is larger than usually seen, and in patients the gap is smaller and varies. More of his portal blood bypasses the liver than in the first man, and the liver receives less of its normal flow, although the HVPG is the same. The BMI and the diabetes describe the patient but do not enter the calculation of the pressures. Sources: Baveno VIII 2.5; AASLD 2024 statement 5.",
    "ask": [
-    "Two men have an HVPG of 12 mmHg. One has a PPG of 14 mmHg and the other 16 mmHg. Which has resistance upstream of the wedge?",
-    "The second. The extra PPG is resistance in the portal tracts, which the WHVP does not reflect."
+    "Two men have an HVPG of 12 mmHg. One has a PPG of 14 mmHg and the other 16 mmHg. Which has more resistance upstream of the wedge?",
+    "The second. The extra PPG reflects resistance in the portal tracts, which the WHVP does not capture."
    ]
   },
   {
@@ -139,8 +139,8 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
    "kicker": "Portal flow",
    "site": "sin",
    "title": "The same HVPG can mean more flow through a less resistant liver",
-   "line": "In another patient with CSPH, the portal vein carries {pvFlow}, against {pvFlow@ref} in the first. The HVPG is {hvpg}: the same pressure drop across more flow means the model's sinusoidal resistance (gradient ÷ flow) is lower.",
-   "notes": "The HVPG is a pressure drop, and a pressure drop is flow times resistance. The same HVPG can therefore come from a high flow through a lower resistance, or a low flow through a higher resistance. In this man splanchnic vasodilation, the hyperdynamic circulation of cirrhosis, sends more blood through the portal vein, and the model needs a lower cirrhosis setting than in the first man to give the same HVPG. With more flow the PPG is a little higher and the model gives him more ascites. The HVPG cannot separate flow from resistance: that takes the portal vein Doppler or a measured flow, and it is why a drug that lowers inflow can lower the pressure without changing the sinusoids.",
+   "line": "In another patient with CSPH, the portal vein carries {pvFlow}, against {pvFlow@ref} in the first. The HVPG is {hvpg}: the same pressure drop across more flow means the sinusoidal resistance (gradient ÷ flow) is lower.",
+   "notes": "The HVPG is a pressure drop, and a pressure drop is flow times resistance. The same HVPG can therefore come from a high flow through a lower resistance, or a low flow through a higher resistance. In this man, splanchnic vasodilation, the hyperdynamic circulation of cirrhosis, sends more blood through the portal vein, so a milder cirrhosis than in the first man gives the same HVPG. With more flow the PPG is a little higher and he has more ascites. The HVPG cannot separate flow from resistance: that takes the portal vein Doppler or a measured flow, and it is why a drug that lowers inflow can lower the pressure without changing the sinusoids.",
    "ask": [
     "Two men have the same HVPG. One has 1.2 L/min of portal flow and the other 1.6 L/min. Which has the lower sinusoidal resistance?",
     "The second: the same pressure drop at a higher flow means less resistance."
@@ -194,7 +194,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A splenorenal shunt brings the PPG down to the HVPG",
    "line": "The shunt carries the portal blood away from the liver. The PPG is {ppg}, level with the HVPG, and the portal flow is {pvFlow}: hepatofugal.",
-   "notes": "A large spontaneous splenorenal shunt, as in end-stage cirrhosis, decompresses the portal vein: the blood leaves through the shunt, the portal vein drains the sinusoids, and the portal pressure is set by them. The catheter measures none of this. Imaging shows it: AASLD 2024 statement 6 counts portosystemic collaterals or hepatofugal flow on imaging as enough to diagnose CSPH, with or without an HVPG. The colors on the figure show the direction of flow: the usual direction in teal, reversed flow in orange.",
+   "notes": "A large spontaneous splenorenal shunt, as in end-stage cirrhosis, decompresses the portal vein: the blood leaves through the shunt, the flow in the portal vein reverses (hepatofugal, away from the liver) so that it drains the sinusoids, and the portal pressure is set by the sinusoidal pressure. The hepatic vein catheter does not show this, but imaging does. Portosystemic collaterals or hepatofugal flow on imaging are enough to diagnose CSPH, with or without an HVPG. Sources: AASLD 2024 statement 6.",
    "ask": [
     "A man with an HVPG of 12 mmHg has a PPG of 12 mmHg and hepatofugal portal flow. What explains it?",
     "A large spontaneous portosystemic shunt, such as a splenorenal shunt, that drains the portal vein."
@@ -222,8 +222,8 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
    "kicker": "Collaterals",
    "site": "sin",
    "title": "The shunt decompresses varices but cuts liver perfusion",
-   "line": "The varices are {varix} and the platelets {plt}, better than in the first man. The liver gets {liver} of its normal flow, and the model's HE risk (0 to 1) is in its high range.",
-   "notes": "In the model the shunt lowers the portal vein pressure, so the spleen is smaller. Those are the markers followed in clinic, and here they make him look better than he is. The model's HE risk, built from the shunt fraction and the hepatic blood flow, is the highest of the four: it is the model's index, not a clinical score. The overt encephalopathy in the case is the clue that a catheter reading would not give.",
+   "line": "The varices are {varix} and the platelets {plt}, better than in the first man. The liver gets {liver} of its normal flow, and the HE risk index (0 to 1) is in its high range.",
+   "notes": "The shunt lowers the portal vein pressure, so the varices and the spleen are smaller and the platelet count is higher. These are markers followed in clinic, and here they make him look better than he is. The HE risk index, built from the shunt fraction and the hepatic blood flow, is the highest of the four. It is an index defined for this illustration, not a clinically validated score. The overt encephalopathy in his history is the clue that the pressure measurements do not give.",
    "ask": [
     "A man with an HVPG of 12 mmHg has small varices, a platelet count of 140K and recurrent encephalopathy. Is that reassuring?",
     "No. The same gradient can hide a shunt that spares the varices and the platelets while hepatic portal perfusion falls."
@@ -253,10 +253,10 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
    ],
    "kicker": "Side by side",
    "title": "Four patients, one HVPG, four pressure profiles",
-   "line": "The HVPG bracket is the same in all four. Upstream it differs: highest with resistance in the portal tracts, lowest when a shunt drains the blood.",
-   "notes": "Read each ladder from the gut at the left to the right atrium at the right. The HVPG bracket is the drop between the wedged and the free hepatic vein positions. In the man with a high inflow, the pressure upstream of it sits a little above the reference.",
+   "line": "The HVPG bracket is the same in all four. Upstream the pressure differs: highest with resistance in the portal tracts, lowest when a shunt drains the blood.",
+   "notes": "Each pressure profile runs from the gut to the right atrium. The HVPG bracket is the drop between the wedged and the free hepatic vein positions. In the man with a high inflow, the pressure upstream of the bracket sits a little above that of the first man.",
    "ask": [
-    "Which part of the ladder does the HVPG read?",
+    "Which part of the pressure profile does the HVPG read?",
     "Only the drop between the wedged and the free hepatic vein positions, the sinusoids. Everything upstream of the wedge is outside it."
    ]
   },
@@ -306,8 +306,8 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "One HVPG, four circulations: read it with the PPG, flow and imaging",
-   "line": "The HVPG reads the sinusoids. Upstream resistance, the portal flow and a shunt sit outside it, so when a patient does not fit the HVPG, measure the rest.",
-   "notes": "Read across a row: the same HVPG in every patient, and everything else different. The HVPG misses part of the resistance when some of it lies in the portal tracts (Baveno VIII 2.5, AASLD 2024 statement 5). It cannot tell a high flow through a lower resistance from a low flow through a higher one. It does not detect a collateral at all; imaging does (AASLD 2024 statement 6). A PPG, a portal vein Doppler and cross-sectional imaging read what the wedged pressure leaves out. In each patient the model's cirrhosis was tuned to match the HVPG; in patients the HVPG, the PPG and the flow vary together and with the cause.",
+   "line": "The HVPG reads the sinusoids. Upstream resistance, the portal flow and a shunt sit outside it, so when the picture does not fit the HVPG, measure the rest.",
+   "notes": "Across the four patients the HVPG is the same and everything else differs. The HVPG misses part of the resistance when some of it lies in the portal tracts. It cannot tell a high flow through a lower resistance from a low flow through a higher one. It does not detect a collateral at all; imaging does. A PPG, a portal vein Doppler and cross-sectional imaging show what the wedged pressure leaves out. The four patients were matched to the same HVPG; in real patients the HVPG, the PPG and the flow vary together and with the cause. Sources: Baveno VIII 2.5; AASLD 2024 statements 5 and 6.",
    "ask": [
     "A man has an HVPG of 12 mmHg. What do you add to check what the HVPG leaves out?",
     "The PPG, from a direct portal vein pressure, for resistance upstream of the wedge; a portal vein Doppler for the flow; contrast-enhanced CT or MRI for collaterals."

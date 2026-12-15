@@ -53,7 +53,7 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    "kicker": "Two inflows",
    "title": "Two vessels perfuse the liver",
    "line": "About three quarters of hepatic blood flow arrives by the [portal vein](pv), {pvFlow} here, and a quarter by the [hepatic artery](ha).",
-   "notes": "Portal blood has already traversed the intestinal and splenic capillary beds, so it is partly deoxygenated but rich in absorbed nutrients and gut hormones. Arterial blood is fully saturated, so each vessel supplies about half of hepatic oxygen delivery. Later slides show hepatic artery Doppler, a low-resistance waveform with continuous diastolic flow. The resistive index, RI = (peak systolic − end-diastolic velocity) / peak systolic, measures that low resistance; the usual hepatic artery value is 0.55 to 0.80.",
+   "notes": "Portal blood has already traversed the intestinal and splenic capillary beds, so it is partly deoxygenated but rich in absorbed nutrients and gut hormones. Arterial blood is fully saturated, so although the artery carries only a quarter of the flow, each vessel supplies about half of hepatic oxygen delivery. On Doppler, the hepatic artery has a low-resistance waveform with continuous diastolic flow. The resistive index, RI = (peak systolic − end-diastolic velocity) / peak systolic, measures that low resistance; the usual hepatic artery value is 0.55 to 0.80.",
    "ask": [
     "What share of hepatic oxygen delivery comes from the portal vein?",
     "About half, although it carries about three quarters of the flow."
@@ -82,7 +82,7 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    "kicker": "Two inflows",
    "title": "Where do portal and arterial blood meet?",
    "line": "A portal venule and a hepatic arteriole drain into the same sinusoids, entering in zone 1.",
-   "notes": "The Oxygen button shows portal blood only slightly darker than arterial blood; it still supplies half the oxygen. The portal tract contains a portal venule, a hepatic arteriole and a bile ductule. Arteriolar blood enters the sinusoids near the tract, in zone 1, and mixes with portal blood; part of it first supplies the peribiliary capillary plexus. The bile ducts have no portal supply, so they depend on the artery alone.",
+   "notes": "Portal blood is only slightly less saturated than arterial blood and still supplies half of the oxygen. The portal tract contains a portal venule, a hepatic arteriole and a bile ductule. Arteriolar blood enters the sinusoids near the tract, in zone 1, and mixes with portal blood; part of it first supplies the peribiliary capillary plexus. The bile ducts have no portal supply, so they depend on the artery alone.",
    "ask": [
     "Where do portal and arterial blood meet?",
     "In the sinusoids, which both enter at the portal tracts."
@@ -130,7 +130,7 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    "vignette": "A 47-year-old man with a newly diagnosed JAK2-positive myeloproliferative neoplasm has had 3 days of constant abdominal pain. His liver tests are normal.",
    "caseQ": "What will his hepatic artery do?",
    "line": "With the portal vein occluded, hepatic [artery](ha) flow about doubles and collaterals carry a little portal blood, so liver blood flow falls only to {liver} of normal. The dilated artery offers less resistance, so its resistive index falls below the usual 0.55 to 0.80.",
-   "notes": "The Oxygen button shows the sinusoids brightening. This is the hepatic arterial buffer response. Adenosine is released at a constant rate around the hepatic arterioles and is normally washed out by portal flow; when portal flow falls, adenosine accumulates and dilates the arterioles. The buffer compensates for part, not all, of the lost flow. That is why acute portal vein thrombosis rarely causes hepatic infarction. With the Oxygen button on, the saturation of blood entering the sinusoids rises from about 88% to 95%, because most of it is now arterial. On the Doppler the resistive index, (peak systolic − end-diastolic velocity) / peak systolic, falls because diastolic flow rises.",
+   "notes": "When portal flow falls, the hepatic artery dilates and the sinusoids receive more arterial, better oxygenated blood. This is the hepatic arterial buffer response. Adenosine is released at a constant rate around the hepatic arterioles and is normally washed out by portal flow; when portal flow falls, adenosine accumulates and dilates the arterioles. The buffer compensates for part, not all, of the lost flow, which is why acute portal vein thrombosis rarely causes hepatic infarction. The saturation of blood entering the sinusoids rises from about 88% to 95%, because most of it is now arterial. On Doppler the resistive index, (peak systolic − end-diastolic velocity) / peak systolic, falls because diastolic flow rises.",
    "ask": [
     "Why does acute portal vein thrombosis rarely cause hepatic infarction?",
     "The hepatic artery dilates (the buffer response) and keeps the liver perfused."
@@ -159,7 +159,7 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    "site": "pre",
    "title": "How long should he be anticoagulated?",
    "line": "The arterial buffer maintains hepatic perfusion but does not treat the thrombus. His myeloproliferative neoplasm is a permanent major risk factor, so the grid calls for long-term, therapeutic-dose anticoagulation.",
-   "notes": "For portal vein thrombosis (PVT) without cirrhosis, Baveno VIII recommends therapeutic anticoagulation started at once (9.6) and given for {fact:anticoagulation.atleast-6-months} (9.8). Whether to continue depends on the risk factors (9.10, Fig. 5). Two questions place the patient: was the thrombosis provoked by a reversible factor in the last 3 months, and is there a permanent factor, and is it major? A myeloproliferative neoplasm and thrombophilia are the examples of major permanent factors the guideline gives (9.5). This man has no reversible factor, so he falls in the red cell of the grid (9.10a, strong). Without a permanent major factor, long-term lower-dose DOACs can be considered (9.10b, weak); stopping can be considered after a reversible factor resolves and with no permanent one (9.10c, weak).",
+   "notes": "For portal vein thrombosis (PVT) without cirrhosis, Baveno VIII recommends therapeutic anticoagulation started at once and given for {fact:anticoagulation.atleast-6-months}. Whether to continue depends on the risk factors. Two questions place the patient: was the thrombosis provoked by a reversible factor in the last 3 months, and is there a permanent factor, and is it major? A myeloproliferative neoplasm and thrombophilia are the examples of major permanent factors the guideline gives. This man has no reversible factor, so he falls in the group for whom long-term therapeutic anticoagulation is recommended (strong). Without a permanent major factor, long-term lower-dose DOACs can be considered (weak); stopping can be considered after a reversible factor resolves and with no permanent one (weak). Sources: Baveno VIII 9.5, 9.6, 9.8, 9.10 (Fig. 5), 9.10a, 9.10b, 9.10c.",
    "ask": [
     "A man with a JAK2-positive myeloproliferative neoplasm has PVT. Is 6 months of anticoagulation enough?",
     "No. A permanent major risk factor calls for long-term anticoagulation at a therapeutic dose (Baveno VIII 9.10a)."
@@ -202,7 +202,7 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    "site": "pre",
    "title": "Switch the buffer off",
    "line": "Hepatic arterial flow adjusts to portal flow, never the reverse. With the buffer on, liver blood flow is {liver} of normal.",
-   "notes": "Portal flow is not regulated by the liver; it is set by the splanchnic (mesenteric and splenic) arterioles. On the figure the hepatic artery and the sinusoids narrow when the buffer is off.",
+   "notes": "Portal flow is not regulated by the liver; it is set by the splanchnic (mesenteric and splenic) arterioles. With the buffer off, the hepatic artery cannot dilate as portal flow falls, so its inflow to the sinusoids does not rise to replace the lost portal flow.",
    "ask": [
     "Why does the same thrombus reduce liver blood flow far more with the buffer off?",
     "The hepatic artery can no longer dilate, so nothing replaces the portal share, about three quarters of the flow."
@@ -250,7 +250,7 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    "vignette": "A 52-year-old man had a deceased-donor liver transplant 10 days ago. His AST and ALT have risen sharply overnight.",
    "caseQ": "Which structures have lost their only blood supply?",
    "line": "With [hepatic artery](ha) thrombosis, portal flow barely changes. Liver blood flow falls to {liver} of normal, and the bile ducts lose their only blood supply.",
-   "notes": "In a graft the hepatocytes may survive on portal blood, but often do not; the bile ducts become ischemic first: bile leaks, strictures and abscesses follow, and early thrombosis often needs revascularization or retransplantation. Doppler shows no arterial signal, so the resistive index cannot be read. In a graft that still has flow, a high index early after transplant or a low one (under 0.5) with a slow systolic upstroke (tardus parvus) calls for evaluation of the artery.",
+   "notes": "Portal flow is preserved, yet the bile ducts are at risk, because in a liver graft they depend on the hepatic artery alone. Preserved portal flow can therefore give false reassurance when the artery is occluded. The hepatocytes may survive on portal blood, but often do not. The bile ducts become ischemic first, and bile leaks, strictures and abscesses follow; early thrombosis often needs revascularization or retransplantation. Doppler shows no arterial signal, so the resistive index cannot be read. In a graft that still has arterial flow, a high index early after transplant or a low one (under 0.5) with a slow systolic upstroke (tardus parvus) calls for evaluation of the artery.",
    "ask": [
     "Hepatic artery thrombosis develops after liver transplant. Which structure is most at risk?",
     "The bile ducts, which have no portal supply."
@@ -327,7 +327,7 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "The liver after a TIPS",
    "line": "After TIPS, intrahepatic portal flow turns hepatofugal, toward the stent, and the hepatic [artery](ha) dilates. Liver blood flow holds at {liver} of normal, most of it now arterial.",
-   "notes": "Hepatic artery velocity rises as the buffer responds. With little hepatic reserve, liver failure can follow: a rising bilirubin and hepatic encephalopathy are the warning signs, and the reason TIPS is avoided in very advanced liver failure.",
+   "notes": "Hepatic artery velocity rises as the buffer responds. In a patient with little hepatic reserve, the loss of portal perfusion can lead to liver failure; a rising bilirubin and hepatic encephalopathy are the warning signs, and this risk is why TIPS is avoided in very advanced liver failure.",
    "ask": [
     "Which direction is flow in the intrahepatic portal branches after TIPS?",
     "Usually hepatofugal, toward the stent, because the stent is the path of least resistance."
@@ -375,7 +375,7 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    "site": "pre",
    "title": "Without the buffer, hepatic blood flow falls below half of normal",
    "line": "With the portal vein occluded, the buffer maintains {liver} of normal liver blood flow. Without it, liver blood flow would fall below half of normal.",
-   "notes": "Each point is a normal liver with thrombus filling more of the portal vein lumen. Both lines barely change until the thrombus fills about half the lumen. With the buffer switched off in the model, the fall is nearly three times as large (20 points against 55). The lines end at the values of the patient on the clot slide, whose collaterals carry a little portal blood; a normal liver with the vein closed would keep 71% and 38%. For comparison, the artery made up 44 ± 4% of a change in portal flow over a wide range of flows in the laboratory (Lautt and colleagues, Gastroenterology 1990); 44% of a loss of three quarters of the flow would leave about 58% of normal, so at full occlusion the model's buffer is stronger than that measured figure and its percentages are illustrative. Because of the buffer, acute portal vein thrombosis rarely causes hepatic infarction, while hepatic artery thrombosis, which nothing buffers, does more harm. (Iranpour 2016: hepatic artery flow and velocity rise when portal flow falls. Baveno VIII, AASLD 2024 and EASL 2025 do not give these numbers.)",
+   "notes": "Each point is a calculated normal liver with thrombus filling more of the portal vein lumen; the points illustrate the physiology and are not patient measurements. Both lines barely change until the thrombus fills about half the lumen. With the buffer switched off in the model, the fall is nearly three times as large (20 points against 55). The lines end at the values of the patient with acute portal vein thrombosis described above, whose collaterals carry a little portal blood; a normal liver with the vein closed would keep 71% and 38%. For comparison, the artery made up 44 ± 4% of a change in portal flow over a wide range of flows in the laboratory (Lautt and colleagues, Gastroenterology 1990); 44% of a loss of three quarters of the flow would leave about 58% of normal, so the buffer shown at full occlusion is stronger than that measured figure, and its percentages are illustrative. Because of the buffer, acute portal vein thrombosis rarely causes hepatic infarction, while hepatic artery thrombosis, which nothing buffers, does more harm. Hepatic artery flow and velocity rise when portal flow falls (Iranpour 2016). None of the current guidelines gives these numbers. Sources: Baveno VIII, AASLD 2024, EASL 2025.",
    "ask": [
     "Why is most hepatic blood flow preserved in acute portal vein thrombosis?",
     "The hepatic artery dilates as the portal flow falls: the arterial buffer response."
@@ -430,7 +430,7 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "The artery buffers the portal vein, never the reverse",
    "line": "The [artery](ha) buffers every fall in portal flow; nothing buffers a fall in arterial flow.",
-   "notes": "Portal flow falls with portal vein thrombosis, with portosystemic collaterals and after TIPS; each time the arterial compensation is partial, and the greater it is, the higher the artery's Doppler velocity. When hepatic arterial flow fails, the bile ducts are injured first.",
+   "notes": "Portal flow falls with portal vein thrombosis, with portosystemic collaterals and after TIPS. Each time the arterial compensation is partial, and the larger it is, the higher the artery's Doppler velocity. When hepatic arterial flow fails, the bile ducts are injured first.",
    "ask": [
     "After TIPS, hepatic artery velocity has doubled. Is that a complication?",
     "No: it is the expected buffer response to reduced portal inflow."
