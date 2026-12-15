@@ -12,6 +12,7 @@ import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { isExaggerated } from '../src/decks/exaggerated.ts';
 import { paginate, sheetBox, type Box } from '../src/ui/deck/notes-pages.ts';
 import { AIR_MM, colOf, roomOf } from '../src/ui/deck/notes-wrap.ts';
+import { CAPTION_GAP_MM, LINE_MM } from '../src/ui/deck/notes-type.ts';
 import { ROWS } from '../src/ui/deck/figures/wrap.ts';
 import type { Deck } from '../src/decks/schema.ts';
 import type { Fp } from '../src/ui/talk/slide-states.ts';
@@ -27,7 +28,8 @@ export type PaperName = keyof typeof PAPERS;
 // ---------- reading the page's markup into the fake document ----------
 const VOID = new Set(['br', 'img', 'meta', 'link', 'input', 'hr', 'col', 'source', 'wbr', 'area', 'base', 'embed', 'param', 'track']);
 const ENT: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', shy: '­', thinsp: ' ', minus: '−', times: '×', middot: '·' };
-const decode = (t: string): string => t.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (m, k: string) => (k[0] === '#' ? String.fromCodePoint(k[1] === 'x' || k[1] === 'X' ? parseInt(k.slice(2), 16) : Number(k.slice(1))) : ENT[k] ?? m));
+const code = (k: string): string => String.fromCodePoint(k[1] === 'x' || k[1] === 'X' ? parseInt(k.slice(2), 16) : Number(k.slice(1)));
+const decode = (t: string): string => t.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (m, k: string) => (k[0] === '#' ? code(k) : ENT[k] ?? m));
 /** Reads markup into the fake document: elements, their attributes, classes and inline style (each declaration a style value), their words; comments and style and script left out. */
 export function parse(doc: Doc, html: string): El {
   const root = doc.createElement('div');
@@ -108,12 +110,27 @@ function airOf(e: El): Air {
   airs.set(e, { v, a });
   return a;
 }
+/** A figure or a chart that prints its caption in its column (not a plate's own figure). */
+const captioned = (x: El | undefined): boolean => !!x && x.tagName === 'figure' && (has(x, 'fig') || has(x, 'pic')) && !(x.parentElement && has(x.parentElement, 'plate-body'));
+/** handout.ts SHEETS, L2: whatever follows a caption in a block starts CAPTION_GAP_MM under it (its margin; its padding as before). */
 function airNow(e: El): Air {
+  const a = airBase(e), p = e.parentElement, prev = p ? p.children[p.children.indexOf(e) - 1] : undefined;
+  const ends = (x: El | undefined): boolean => captioned(x) || (!!x && (has(x, 'top') || has(x, 'screen')) && captioned(x.children.at(-1)));
+  const inBlock = !!p && within(p, 'slide') && ends(prev);
+  const underBlock = !!p && has(p, 'col') && has(e, 'cont') && !!prev && has(prev, 'slide') && ends(prev.children.at(-1));
+  const b: Air = inBlock || underBlock ? [CAPTION_GAP_MM, a[1], a[2], a[3], a[4]] : a;
+  // (a block's first child's top margin collapses with its parent's, as in a browser, where the parent has no padding or rule above it: the two print as the larger, not their sum)
+  if (p && !prev && COLLAPSE.some((c) => has(p, c)) && airOf(p)[3] === 0 && !has(p, 'ask') && !has(p, 'case')) return [Math.max(0, b[0] - airOf(p)[0]), b[1], b[2], b[3], b[4]];
+  return b;
+}
+/** Boxes in the flow whose first child's top margin collapses through them (block boxes; never a column, a flex or grid box, or one with padding or a rule at its top). */
+const COLLAPSE = ['screen', 'top', 'say', 'slide', 'check', 'rd'];
+function airBase(e: El): Air {
   const t = e.tagName, p = e.parentElement, cont = has(e, 'cont'), prev = p ? p.children[p.children.indexOf(e) - 1] : undefined;
   const inPlate = !!p && has(p, 'plate-text'), first = inPlate && (!prev || has(prev, 'plate-sp'));
   const m = (top: number, bottom = 0): Air => [top, bottom, 0, 0, 0];
-  if (t === 'section' && has(e, 'slide')) return has(e, 'plate') ? [0, 0, 0, 4.4, 0] : [0, 0, 0, cont ? 0 : L, has(e, 'open') ? 0 : H];
-  if (t === 'section' && has(e, 'check')) return [0, 0, 0, cont ? 0 : 4.4 * endOf(e).e, 0];
+  if (t === 'section' && has(e, 'slide')) return has(e, 'plate') ? [0, 0, 0, LINE_MM, 0] : [0, 0, 0, cont ? 0 : L, has(e, 'open') ? 0 : H];
+  if (t === 'section' && has(e, 'check')) return [0, 0, 0, cont ? 0 : Math.max(CAPTION_GAP_MM, 4.4 * endOf(e).e), 0];
   if (has(e, 'say')) return m(cont || inPlate ? 0 : L);
   if (has(e, 'ask')) return [first ? 0 : inPlate ? 3 : L, 0, 5, H, 0];
   if (has(e, 'src')) return m(H);
@@ -252,7 +269,8 @@ function chartsOf(d: Deck): Map<string, string[]> {
   for (const s of d.slides) {
     const kind = (s as { tool?: { kind?: string } }).tool?.kind;
     if (!kind || isExaggerated(s)) continue;
-    const h = CHART_H[kind] ?? 250, svg = (w: number): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${kind}: ${s.title ?? ''}"></svg>`;
+    const h = CHART_H[kind] ?? 250, label = `${kind}: ${s.title ?? ''}`;
+    const svg = (w: number): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${label}"></svg>`;
     const one = STRIP.has(kind) ? svg(420).replace('<svg ', `<svg data-strip="${svg(880).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}" `) : svg(420);
     out.set(s.id, [one]);
   }

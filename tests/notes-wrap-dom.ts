@@ -34,9 +34,17 @@ export class El {
       toggle: (c: string, on: boolean) => { const k = set(); if (on) k.add(c); else k.delete(c); put(k); } };
   }
   append(...xs: El[]) { this.ownerDocument.version++; for (const x of xs) { x.remove(); x.parentElement = this; this.children.push(x); } }
-  insertBefore(x: El, ref: El | null) { this.ownerDocument.version++; x.remove(); x.parentElement = this; const i = ref ? this.children.indexOf(ref) : -1; if (i < 0) this.children.push(x); else this.children.splice(i, 0, x); }
+  insertBefore(x: El, ref: El | null) {
+    this.ownerDocument.version++; x.remove(); x.parentElement = this;
+    const i = ref ? this.children.indexOf(ref) : -1;
+    if (i < 0) this.children.push(x); else this.children.splice(i, 0, x);
+  }
   replaceChildren(...xs: El[]) { this.ownerDocument.version++; for (const c of this.children) c.parentElement = null; this.children = []; this.append(...xs); }
-  replaceWith(...xs: El[]) { this.ownerDocument.version++; const p = this.parentElement; if (!p) return; const i = p.children.indexOf(this); this.remove(); for (const [j, x] of xs.entries()) { x.remove(); x.parentElement = p; p.children.splice(i + j, 0, x); } }
+  replaceWith(...xs: El[]) {
+    this.ownerDocument.version++; const p = this.parentElement; if (!p) return;
+    const i = p.children.indexOf(this); this.remove();
+    for (const [j, x] of xs.entries()) { x.remove(); x.parentElement = p; p.children.splice(i + j, 0, x); }
+  }
   remove() { this.ownerDocument.version++; const p = this.parentElement; if (p) p.children.splice(p.children.indexOf(this), 1); this.parentElement = null; }
   cloneNode(deep: boolean): El {
     const e = new El(this.tagName, this.ownerDocument);

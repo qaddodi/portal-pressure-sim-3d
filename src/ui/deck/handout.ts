@@ -40,7 +40,7 @@ import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { GAP, MARGINS, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
 import { BODY_LINE_PT, CHART_SHARE, DC_BOX_PT, DC_PT, PLATE_GAP_MM } from './notes-wrap.ts';
-import { GAPS, LEAD, TYPE, glueDom } from './notes-type.ts';
+import { CAPTION_GAP_MM, GAPS, LEAD, TYPE, glueDom } from './notes-type.ts';
 import { AUTHOR } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
 import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
@@ -291,6 +291,13 @@ const SHEETS = `
 .paged .sheet:nth-child(odd) .sheet-foot { flex-direction: row-reverse; } .paged .sheet-foot > span:not(.n) { font-size: ${TYPE.micro}; }
 .full.paged .slide.cont, .full.paged .check.cont { padding-top: 0; } .full.paged .slide.open { padding-bottom: 0; border-bottom: 0; }
 .full.paged .pic + .pic { margin-top: 1.6mm; } .full.paged .check ol + ol { margin-top: 0; } .full.paged .say.cont, .full.paged .slide .say.cont { margin-top: 0; }
+/* one fixed gap after every caption (design lead, 15 Dec, L2): whatever follows a figure or a chart in its column, a paragraph that goes on, a Sources line, the next chart or the next top,
+   starts CAPTION_GAP_MM under the caption (it was 0, 1.6, 2.2 or 2.3 mm, 160 captions on the 43 talks), and so does a block that goes on in the column under it (its first child's
+   margin collapses into the gap). Never a plate's own figure, whose words stand beside it */
+.full.paged .slide :is(figure.fig, figure.pic):not(.plate-body > *) + *,
+.full.paged .slide :is(.top, .screen):has(> :is(figure.fig, figure.pic):last-child) + *,
+.full.paged .col > .slide:has(> :is(figure.fig, figure.pic):last-child) + .cont,
+.full.paged .col > .slide:has(> :is(.top, .screen):last-child > :is(figure.fig, figure.pic):last-child) + .cont { margin-top: ${CAPTION_GAP_MM}mm; }
 ${paper('.full.paged')}
 /* a block with a figure opens like a feature page in a journal (notes-wrap.ts; owner 13 Dec 2026, "like a magazine ... Science mag is a good example"; docs/approved/notes-wrap.md):
    the kicker and title across, the figure melted into the paper at the left (no box, figures/wrap.ts) and the key line and background down its right, one float a band of its height as wide
@@ -301,7 +308,8 @@ ${paper('.full.paged')}
 .paged .plate-band { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .paged .plate-band > :not(.plan, .rail) { grid-column: 1 / -1; }
 .paged .plate-band > .plan { margin-top: 3mm; } .paged .col .plan { margin-top: 0; }
 .full.paged .plate-band > .rail { margin-top: 3mm; padding: 4mm 0 0 7mm; border-top-color: var(--ink); }
-.full.paged .plate { padding-top: 4.4mm; }
+/* (a block set as a plate opens one line under what is above it, as every block does, and so one fixed gap under a caption above it, L2) */
+.full.paged .plate { padding-top: ${GAPS.line}; }
 .full.paged .plate-body { position: relative; z-index: 0; display: flow-root; min-height: var(--fh); margin: ${PLATE_GAP_MM / 2}mm 0 ${PLATE_GAP_MM / 2}mm; }
 .full.paged .plate .fig { position: absolute; z-index: -1; left: 0; top: 0; width: var(--fw); max-width: none; margin: 0; }
 /* (each float carries its own box as its shape: Chromium then sets a line beside the floats it meets; with plain floats, a narrow float under a wide one and over two wider ones lent its
@@ -382,7 +390,8 @@ ${READOUT_CSS}
    notes-end.ts fitEnd found the last sheet takes, so a short review fills its page in larger type instead of standing in a corner over blank paper. */
 /* (the defaults are on the page, not on the review: the sheets' own --e and --g, which fitEnd sets, are inherited from there) */
 .full.paged { --e: 1; --g: 1; }
-.full.paged .check { padding-top: calc(var(--e) * 4.4mm); }
+/* (never less than one fixed gap over the review, which may follow a caption, L2) */
+.full.paged .check { padding-top: max(${CAPTION_GAP_MM}mm, calc(var(--e) * 4.4mm)); }
 .full.paged .check h2 { font-size: calc(18pt + var(--e) * 2pt); }
 .full.paged .check li { position: relative; margin-top: 0; padding: calc(var(--e) * var(--g) * 3.2mm) 0 calc(var(--e) * var(--g) * 3mm) calc(var(--e) * 8.6mm); border-top: .5pt solid var(--rule); }
 .full.paged .check .qhead li, .full.paged .col > .check > ol:first-child > li { border-top: 0; padding-top: calc(var(--e) * 1.6mm); }

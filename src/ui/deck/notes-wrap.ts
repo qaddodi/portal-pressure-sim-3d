@@ -517,5 +517,21 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
   const r = blocked ? left.findIndex((e) => has(e, 'rail')) : -1;
   if (r >= 0) { full = false; if (whole([left[r]!]) === 1) left.splice(r, 1); }
   rest.push(...left.map(copy));
+  // (a Sources line keeps with the line before it (L3): when it is the first thing left for the columns, it would head the column under the plate alone, so the last piece laid beside
+  // the figure goes on with it: the last paragraph whole, or the last question, chart or case; never the running order)
+  const back = rest[0] && has(rest[0], 'src') ? kids(text).filter((k) => !has(k, 'plate-sp')).at(-1) : undefined;
+  if (back && has(back, 'say')) {
+    const last = kids(back).at(-1), n = s.paras.length - 1;
+    if (last && n >= 0 && last.textContent === s.paras[n]) {
+      drop(last);
+      rest.unshift(paraEl(s, s.paras[n]!, false, s.lead && n === 0));
+      if (!back.children.length) drop(back);
+      if (letter && !kids(say).some((k) => has(k, 'lead'))) initial(false);
+    }
+  } else if (back && !has(back, 'rail')) {
+    drop(back);
+    back.style.removeProperty('width');
+    rest.unshift(back);
+  }
   return rest;
 }
