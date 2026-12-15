@@ -37,19 +37,19 @@ export const stentSpan = (): [number, number] => { const S = sideLayout(11); ret
 export const dropTop = (ppg: number) => clamp(Math.ceil((ppg + 1e-9) / 4) * 4, 8, 40);
 
 // ── the numbers' words ──
-export const ten = (v: number) => (Math.min(99.9, Math.max(0, Math.round(v * 10) / 10))).toFixed(1);
+export const ten = (v: number): string => (Math.min(99.9, Math.max(0, Math.round(v * 10) / 10))).toFixed(1);
 export const int = (v: number) => String(Math.max(0, Math.round(v)));
 
 /** The pressure each part takes, in whole tenths of a mmHg that add up to the stent's own drop as it prints (largest remainder, the earlier part on a tie). Writes into out, returns the total in tenths. */
-export function printedParts(parts: readonly number[], out: number[] = []): number {
+export function printedParts(parts: readonly number[], out: number[] = [], per = 10): number {
   let sum = 0;
   for (let i = 0; i < parts.length; i++) sum += Math.max(0, parts[i]!);
-  const total = Math.round(sum * 10);
+  const total = Math.round(sum * per);
   let used = 0;
-  for (let i = 0; i < parts.length; i++) { out[i] = Math.floor(Math.max(0, parts[i]!) * 10 + 1e-9); used += out[i]!; }
+  for (let i = 0; i < parts.length; i++) { out[i] = Math.floor(Math.max(0, parts[i]!) * per + 1e-9); used += out[i]!; }
   for (let left = total - used; left > 0; left--) {
     let best = -1, br = -1;
-    for (let i = 0; i < parts.length; i++) { const r = Math.max(0, parts[i]!) * 10 - out[i]!; if (r > br + 1e-12) { br = r; best = i; } }
+    for (let i = 0; i < parts.length; i++) { const r = Math.max(0, parts[i]!) * per - out[i]!; if (r > br + 1e-12) { br = r; best = i; } }
     out[best]!++;
   }
   return total;
@@ -204,14 +204,19 @@ export function keyCols(fs: number, cols: readonly (typeof COLS)[number][] = COL
 
 /** What the staircase draws for a state: its trace, the printed parts and the words. to: 'ppg' shows the veins outside the stent too, 'stent' starts at the stent's own drop; max: the scale's top when a slide gives one. */
 export interface DropIn { o: Trace; len: number; px0: number; px1: number; ppg: number; pHi: number; on: number; vals: number[]; words: string[]; ppgWord: string; totWord: string }
-export function dropIn(st: StentState, o: { to?: 'ppg' | 'stent'; max?: number } = {}): DropIn {
+const tenText = (v: number): string => ten(v);
+export function dropIn(st: StentState, o: { to?: 'ppg' | 'stent'; max?: number; paper?: boolean } = {}): DropIn {
   const on = o.to === 'ppg' ? 1 : 0, T = traceIn(st);
   T.ppg = T.dp + (T.ppg - T.dp) * on;
+  // (the parts and their total are printed so they add up: in tenths on the card; on paper in whole mmHg, each rounded once from the model's own number with the largest remainder, never the
+  // card's tenths rounded again (9.46 read 9.5 and then 10 beside words that said 9: design lead, 15 Dec, NUMBERS))
+  const per = o.paper ? 1 : 10, ten = o.paper ? (v: number) => String(Math.max(0, Math.round(v))) : tenText;
   const parts4 = [T.tract, T.ends, T.wall, T.jet], tenths: number[] = [];
-  const dpTen = printedParts(parts4, tenths), ppgTen = Math.round(T.ppg * 10), outTen = Math.max(0, ppgTen - dpTen);
+  const dpTen = printedParts(parts4, tenths, per), ppgTen = Math.round(T.ppg * per), outTen = Math.max(0, ppgTen - dpTen);
   const [px0, px1] = stentSpan();
-  const vals = [outTen / 10, ...tenths.map((t) => t / 10)];
+  const vals = [outTen / per, ...tenths.map((t) => t / per)];
   const maxMm = +(o.max ?? 0) > 0 ? clamp(+o.max!, 6, 40) : 0;
   const top = maxMm > 0 ? maxMm : dropTop(st.dp + st.out * on);
-  return { o: traceFor(T), len: T.sh.len, px0, px1, ppg: T.ppg, pHi: Math.max(4, top), on, vals, words: vals.map(ten), ppgWord: `PPG ${ten(ppgTen / 10)}`, totWord: `Across the stent ${ten(dpTen / 10)} mmHg` };
+  const ppgWord = `PPG ${ten(ppgTen / per)}`, totWord = `Across the stent ${ten(dpTen / per)} mmHg`;
+  return { o: traceFor(T), len: T.sh.len, px0, px1, ppg: T.ppg, pHi: Math.max(4, top), on, vals, words: vals.map(ten), ppgWord, totWord };
 }

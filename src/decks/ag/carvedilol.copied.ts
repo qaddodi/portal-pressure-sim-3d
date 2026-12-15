@@ -16,7 +16,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
  ],
  "checks": [
   [
-   "Cirrhosis, liver stiffness measurement (LSM) 12 kPa, platelets 160K. Does she start carvedilol?",
+   "Cirrhosis, liver stiffness measurement (LSM) {lsm@first}, platelets {plt@first}. Does she start carvedilol?",
    "No. CSPH is ruled out, and Baveno VIII advises against a nonselective beta-blocker (NSBB) to prevent decompensation without CSPH. LSM is repeated {fact:interval.in-12-months}."
   ],
   [
@@ -28,7 +28,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "Reduce the dose or stop it. Restart and re-titrate once the blood pressure has recovered and any HRS-AKI has resolved (Baveno VIII 4.6, 4.7)."
   ],
   [
-   "After recompensation the HVPG, measured off carvedilol, is 8 mmHg. May the drug be stopped, and what if the varices are still there?",
+   "After recompensation the HVPG, measured off carvedilol, is {hvpg@stop}. May the drug be stopped, and what if the varices are still there?",
    "Yes: an HVPG {fact:hvpg.lt-10-mmhg} off carvedilol confirms that CSPH has resolved. Varices that remain do not argue against stopping (7.16 to 7.18)."
   ]
  ],
@@ -89,11 +89,11 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "vignette": "A 54-year-old woman with MASH cirrhosis, a BMI of 27 and type 2 diabetes. She feels well. Her platelets are {plt}.",
    "kicker": "First visit",
    "site": "sin",
-   "title": "LSM 12 kPa, platelets 155K: does she need carvedilol?",
+   "title": "LSM 12.4 kPa, platelets 155K: does she need carvedilol?",
    "line": "Her liver stiffness (LSM) is {lsm} and her platelet count {plt}, ruling out CSPH. Carvedilol does not prevent decompensation without CSPH, so LSM is repeated in a year.",
    "notes": "Source: Baveno VIII 1.15, 3.16. The rule-out thresholds are an LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets}. She has cirrhosis, so the cause is treated: weight loss, glycemic control and ultrasound {fact:surveillance.every-6-months} for HCC surveillance. The chart shows the first visit as Baveno VIII draws it, lit for her own LSM and platelet count.",
    "ask": [
-    "A woman with compensated cirrhosis has an LSM of 12 kPa and platelets of 160K. Does she need carvedilol?",
+    "A woman with compensated cirrhosis has an LSM of {lsm} and platelets of {plt}. Does she need carvedilol?",
     "No. CSPH is ruled out, and an NSBB does not prevent decompensation without CSPH. Repeat LSM {fact:interval.in-12-months}."
    ]
   },
@@ -465,7 +465,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
     "The rule that lets a beta-blocker stop at that gradient was written for gastric varices; for her esophageal bleed it is a judgment.",
    "notes": "Source: Baveno VIII 4.13; AASLD 2024. The TIPS for rebleeding is Baveno VIII 4.13. The no-beta-blocker rule comes from AASLD 2024's discussion of secondary prophylaxis of gastric variceal bleeding (NSBB not required once the gradient is {fact:psg.target}); it is stated for gastric varices only, so for her esophageal bleed no guideline says carvedilol can stop, and Baveno VIII has no separate statement on carvedilol after a TIPS. The model shows her off carvedilol here, which is a modeling choice, not a rule. The PSG, read across the stent, is the portal pressure minus the IVC pressure. A TIPS also diverts portal flow from the liver, so she is monitored for hepatic encephalopathy.",
    "ask": [
-    "After a TIPS her portosystemic gradient is 9 mmHg. Does she still need carvedilol for variceal bleeding?",
+    "After a TIPS her portosystemic gradient is {ppg}. Does she still need carvedilol for variceal bleeding?",
     "Not by a stated rule. The gradient {fact:pressure.lt-12-mmhg} that lets a beta-blocker stop was written for gastric varices; " +
      "for an esophageal bleed it is a judgment, and the model shows her off carvedilol."
    ]

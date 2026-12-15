@@ -36,7 +36,7 @@ const DECK_DATA: CopiedDeck = {
  "summary": "MASLD cirrhosis with obesity: what to measure when the HVPG underestimates the portal pressure gradient, and which rules and advice apply.",
  "checks": [
   [
-   "A woman with MASLD cirrhosis and a BMI of 35 has an HVPG of 11 mmHg and a PPG of 14 mmHg. Which measurement better reflects the true gradient, and does the HVPG still count?",
+   "A woman with MASLD cirrhosis and a BMI of 35 has an HVPG of {hvpg@under} and a PPG of {ppg@under}. Which measurement better reflects the true gradient, and does the HVPG still count?",
    "The PPG: in MASLD cirrhosis the HVPG can underestimate the gradient. An HVPG {fact:csph.hvpg} still goes with a higher risk of decompensation."
   ],
   [

@@ -175,7 +175,7 @@ export function layoutTalk({ pts, W, HT, fs, runs = [], gapName = 'PV − WHVP',
   const Y = (v: number) => B - ((B - T) * clamp(v, 0, pMax)) / pMax;
   const gStep = tickStep((B - T) / pMax, [5, 10, 20, 25, 50]);   // (the one tick rule, axes.ts: every 5 mmHg where the labels keep TICK_PITCH_MIN apart)
   // The lines' names at the right end, top to bottom, never touching, held inside the plot whatever the values.
-  const ends = n ? LINES.map(([k, a, c]) => ({ a, c: c as string, v: f1(pts[last]!.fp[k]), y: Y(pts[last]!.fp[k] || 0) })).sort((p, q) => p.y - q.y) : [];
+  const ends = n ? LINES.map(([k, a, c]) => ({ a, c: c as string, v: f1(pts[last]!.fp[k]), r: pts[last]!.fp[k], y: Y(pts[last]!.fp[k] || 0) })).sort((p, q) => p.y - q.y) : [];
   ends.forEach((e, k) => { if (k) e.y = Math.max(e.y, ends[k - 1]!.y + 1.25 * fs); });
   if (ends.length) {
     const over = ends[ends.length - 1]!.y - (B - 0.2 * fs);

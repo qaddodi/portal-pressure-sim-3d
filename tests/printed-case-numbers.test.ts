@@ -1,0 +1,128 @@
+// Every case number the printed notes give is the model's reading for that slide, printed by one rounding rule (design lead's 43-talk read, 15 Dec 2026, NUMBERS; the owner's ruling H1,
+// "Words read the model"). Before: a title typed "LSM 12 kPa, platelets 155K" over a case that read 12.4 kPa, a question typed 160K, a check typed "the HVPG off carvedilol is 8 mmHg" where
+// the model read 7, a case typed "15 kPa and 138K" beside a figure of 15.3 and 134, an APP of 77 beside "118/68 (85)" and an IAP of 7, a blood pressure "from 84" beside a table's "(85)".
+// Held here on what paper prints, with the numbers the build baked:
+//   1. a number the words give for the slide's patient is the model's token, never typed: tests/words-read-model.test.ts (now with the talk's closing questions, its summary and aims, and the
+//      names it missed: "portosystemic gradient", heart rate, APP, IAP); a token prints the model's reading at its slide by construction;
+//   2. a title's number and a case's number from before its time-lapse (listed 'title' and 'start') are this patient's: each is the model's own reading, as paper prints it;
+//   3. the readouts print each reading as the words print it (one rule: ui/text/tokens.ts paperNumber), and a difference the page prints beside its parts is their difference as printed.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
+import { readoutsOf } from '../src/ui/deck/notes-readouts.ts';
+import { plainText, valueText, paperNumber, PAPER_DIFFERENCE, type Fp } from '../src/ui/text/tokens.ts';
+import { chartsFile, type BakedDeck } from '../src/ui/charts/baked/store.ts';
+import { copiedOf } from '../src/decks/hp/deck.ts';
+import { ensureChartsBaked } from './baked-decks.ts';
+import { fpsOf } from './notes-repeats.ts';
+import { typedReadings, READING_QUANTITY, isThreshold } from './helpers-typed-quantity.ts';
+import type { Deck } from '../src/decks/schema.ts';
+
+ensureChartsBaked();
+
+const allowed: Record<string, string> = JSON.parse(readFileSync(new URL('./words-numbers-allowed.json', import.meta.url), 'utf8'));
+
+/** The state each slide's time-lapse starts from, as the build baked it (decks/hp/lapse.ts startFpOf: its own start, else the slide before). */
+function startFpsOf(d: Deck): (Fp | null)[] {
+  const copied = copiedOf(d.id);
+  let baked: BakedDeck | null = null;
+  try { baked = JSON.parse(readFileSync(new URL(`../public/${chartsFile(d.id)}`, import.meta.url), 'utf8')) as BakedDeck; } catch { /* not baked */ }
+  const at = new Map((copied?.slides ?? []).map((s, i) => [s.id, i]));
+  return d.slides.map((s) => {
+    const i = at.get(s.id) ?? at.get(s.id.replace(/-\d+$/, ''));
+    if (i == null || !baked) return null;
+    const st = baked.states[i] as { start?: { fp?: Fp } } | undefined;
+    return st?.start?.fp ?? (baked.states[i - 1]?.fp as Fp | undefined) ?? null;
+  });
+}
+
+/** The number of a printed reading ("12.4 kPa" 12.4, "155K" 155, "118/68 (85) mmHg" 85, the mean): null where it prints none. */
+const numberOf = (t: string): number | null => {
+  const m = /\((\d+)\)/.exec(t) ?? /[−-]?\d[\d,]*(?:\.\d+)?/.exec(t);
+  return m ? Number((m[1] ?? m[0]).replace(/,/g, '').replace('−', '-')) : null;
+};
+const same = (a: number | null, b: number | null): boolean => a != null && b != null && Math.abs(a - b) < 1e-9;
+
+const talks: { d: Deck; fps: Fp[]; starts: (Fp | null)[] }[] = [];
+for (const id of deckOrder()) {
+  const d = (await loadBuiltin(id))!, fps = fpsOf(d);
+  if (fps.some((f) => Object.keys(f).length)) talks.push({ d, fps, starts: startFpsOf(d) });
+}
+
+test('the baked numbers are there to judge against', () => assert.ok(talks.length >= 40, `${talks.length} talks baked`));
+
+test('a title\'s number and a case\'s number from before its time-lapse are the model\'s own reading', () => {
+  const bad: string[] = [], seen = new Set<string>();
+  for (const { d, fps, starts } of talks) d.slides.forEach((s, i) => {
+    for (const [path, text, f] of [['title', s.title ?? '', fps[i]], ['vignette', s.vignette ?? '', starts[i]]] as const) {
+      for (const q of typedReadings(text)) {
+        const k = `${d.id}/${s.id} | ${path} | ${q.typed}`, why = allowed[k];
+        if (why !== 'title' && why !== 'start') continue;
+        seen.add(k);
+        const model = valueText(q.key, f ?? null, false, 'paper');
+        if (!same(numberOf(model), numberOf(q.typed))) bad.push(`${k}: the model reads ${model}`);
+      }
+    }
+  });
+  assert.deepEqual(bad, []);
+  const listed = Object.entries(allowed).filter(([, w]) => w === 'title' || w === 'start').map(([k]) => k);
+  assert.deepEqual(listed.filter((k) => !seen.has(k)), [], 'every title and start entry was judged');
+});
+
+test('a readout prints each reading as the words do, and the APP as the printed MAP minus the printed IAP', () => {
+  const bad: string[] = [];
+  let n = 0;
+  for (const { d, fps } of talks) {
+    const byId = new Map(d.slides.map((s, i) => [s.id, i]));
+    const fpAt = (id: string): Fp | null => { const j = byId.get(id); return j == null ? null : fps[j] ?? null; };
+    d.slides.forEach((s, i) => {
+      const f = fps[i];
+      if (!f || !s.tiles) return;
+      for (const r of readoutsOf(s, f as never, (i ? fps[i - 1] ?? null : null) as never, fpAt as never)) {
+        const words = valueText(r.key, f, false, 'paper');
+        // (a blood pressure: its mean in the readout's note is the words' bracket)
+        const said = r.key === 'map' ? Number(/^mean (\d+)/.exec(r.notes.join(' '))?.[1]) : numberOf(r.value);
+        if (said == null || !Number.isFinite(said) || numberOf(words) == null) continue;
+        n++;
+        if (!same(said, numberOf(words))) bad.push(`${d.id}/${s.id}: the readout prints ${r.key} ${r.value} ${r.notes.join(' ')}, the words ${words}`);
+        // (where it started, the same way: "from 84" beside a "(85)" was the model's MAP, not the bracket's)
+        const from = /^from ([\d.]+)/.exec(r.notes.find((x) => x.startsWith('from ')) ?? '')?.[1];
+        const ref = typeof s.tiles.delta === 'string' ? fpAt(s.tiles.delta) : null;
+        if (from && ref && r.key in { map: 1, rpp: 1 } && Number(from) !== paperNumber(r.key, ref)) bad.push(`${d.id}/${s.id}: ${r.key} from ${from}, its start prints ${paperNumber(r.key, ref)}`);
+      }
+      for (const [k, [a, b]] of Object.entries(PAPER_DIFFERENCE)) {
+        const v = paperNumber(k, f), pa = paperNumber(a, f), pb = paperNumber(b, f);
+        if (v != null && pa != null && pb != null && v !== pa - pb) bad.push(`${d.id}/${s.id}: ${k} ${v} is not ${a} ${pa} minus ${b} ${pb}`);
+      }
+    });
+  }
+  assert.ok(n > 100, `${n} readouts judged`);
+  assert.deepEqual(bad, []);
+});
+
+test('the rule, on a stand-in patient: the APP is the printed MAP minus the printed IAP, a blood pressure starts from its bracket', () => {
+  // (Kidney 5 as baked on 15 Dec: 117.95/67.70, the model's MAP 84.45, IAP 7.40, APP 77.05)
+  const f = { sbp: 117.95, dbp: 67.7, map: 84.45, iap: 7.4, rpp: 77.05 } as unknown as Fp;
+  assert.equal(plainText('At a blood pressure of {map} and an IAP of {iap}, the APP is {rpp}.', f, () => null, 'paper'), 'At a blood pressure of 118/68 (85) mmHg and an IAP of 7 mmHg, the APP is 78 mmHg.');
+  assert.equal(valueText('rpp', f, false, 'prose'), '77 mmHg', 'the app keeps the model\'s own APP');
+  const s = { id: 's', kicker: 'k', title: 't', line: '', tiles: { deck: 'd', slide: 's', keys: ['map'], key: [], delta: 'a' } } as never;
+  const now = { sbp: 94.28, dbp: 64.88, map: 74.68 } as unknown as Fp, before = { sbp: 118.02, dbp: 67.74, map: 84.5 } as unknown as Fp;
+  const [r] = readoutsOf(s, now as never, null, () => before as never);
+  assert.deepEqual([r!.value, r!.notes], ['94/65', ['mean 75', 'from 85']], 'the variceal bleed\'s "from 84" read the model\'s 84.5, not the "(85)" the table prints');
+  assert.ok(READING_QUANTITY && isThreshold('under 12 mmHg', 6, 7));
+});
+
+test('a chart rounds a pressure once on paper, from the model\'s number: 9.46 is 9 (never the card\'s 9.5 rounded again), parts that add up to their total', async () => {
+  const { paperOnce } = await import('../src/ui/text/tokens.ts');
+  assert.equal(paperOnce(9.46, true, '9.5'), '9');
+  assert.equal(paperOnce(9.46, false, '9.5'), '9.5', 'the card keeps its tenth');
+  const { paperRow, paperChangeText } = await import('../src/ui/charts/ranked/model.ts');
+  const r = paperRow({ name: 'Carvedilol', from: 16.5, to: 12.5, d: -4, pct: -24, fromRaw: 16.46, toRaw: 12.54 });
+  assert.deepEqual([r.from, r.to, r.d], [16, 13, -3], 'each rounded once, the change their printed difference');
+  assert.equal(paperChangeText(r), '−3 mmHg (−19%)');
+  const { printedParts } = await import('../src/ui/charts/stent/model.ts');
+  const out: number[] = [];
+  assert.equal(printedParts([1.6, 1.6, 1.6, 0.2], out, 1), 5);
+  assert.deepEqual(out, [2, 2, 1, 0], 'whole parts that add up to the whole total (the largest remainder takes the leftover)');
+});

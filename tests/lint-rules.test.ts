@@ -24,6 +24,7 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
     'const r = readBox(el); const w = readMetric(el, "offsetWidth");'],
   ['layout-read-in-frame', 'src/ui/x.ts', "clock.on('tags', () => { const w = el.offsetWidth; const b = readBox(el); }, 0, { name: 'x' });",
     "const w = el.offsetWidth; clock.on('tags', () => { el.style.transform = `translateX(${w}px)`; }, 0, { name: 'x' });"],
+  ['paper-round-twice', 'src/ui/charts/x/frame.ts', 'const t = paperWhole(f1(v));', 'const t = paperOnce(v, c.paper, f1(v));'],
   ['camera-time-copy', 'src/ui/deck/x.ts', 'const DIVE_MS = 1250; sceneApi.goTo(sh, room(), 1100);', 'sceneApi.procedure.pause(sceneApi.goToSlide(sh, room()) + LAND_MS); sceneApi.goTo(sh, r, ms); const LAND_MS = 160;'],
   ['unsafe-cast', 'src/scene/x.ts', 'const a = b as unknown as Rec; const c = d as never;', 'const a = b as Rec; const c = d as unknown;'],
   ['raw-idle', 'src/scene/x.ts', 'const ric = globalThis.requestIdleCallback; requestIdleCallback(f);', '// requestIdleCallback is the slot\'s\nwhenQuiet(step, { tag: "x" });'],

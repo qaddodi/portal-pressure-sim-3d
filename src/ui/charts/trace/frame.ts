@@ -7,7 +7,7 @@ import { bandKeys, bandRuns } from '../plot/rx-bands.generated.js';
 import { hvpgRate } from '../../../engine/hales/portal/pressure-cuts.js';
 import { hvpgBesideStent, PSG } from '../../../engine/hv-flag.ts';
 import { HVPG_C } from './model.ts';
-import { paperWhole } from '../../text/tokens.ts';
+import { paperOnce } from '../../text/tokens.ts';
 import { LINES, WEDGE_C, daysOf, f1, keepClear, layoutMiles, layoutTalk, milesHeight, rowPlaces, spanWords, talkHeight, textW, tokName, type Layout, type Run, type TalkPoint } from './model.ts';
 
 const rate = hvpgRate as (v: number) => 'ok' | 'mid' | 'hi';
@@ -30,8 +30,8 @@ export const gapNameOf = (gap: string | null | undefined) => (typeof gap === 'st
 /** The treatments' runs over the states (rx-bands.js bandRuns). */
 export const runsOf = (pts: readonly TalkPoint[], bands: readonly string[] | null | undefined): Run[] => { const keys = bandKeys({ bands }); return keys.length ? bandRuns(pts.map((p) => p.params), keys) : []; };
 
-/** A pressure as printed: whole on paper, as every pressure and gradient there (his ruling, 14 Dec: "Round gradients whole too"); the card keeps its tenth. */
-const whole = (c: ChartCtx, t: string): string => (c.paper ? paperWhole(t) : t);
+/** A pressure as printed: whole on paper, as every pressure and gradient there (his ruling, 14 Dec: "Round gradients whole too"), rounded once from the model's number; the card keeps its tenth. */
+const whole = (c: ChartCtx, v: number | null | undefined): string => paperOnce(v, !!c.paper, f1(v));
 
 export function traceFrame(spec: TraceSpec, c: ChartCtx): Frame {
   const pts = spec.pts.filter((p) => p.fp), f = c.type.sm, W = Math.max(160, c.w), gapName = gapNameOf(spec.gap), runs = runsOf(pts, spec.bands);
@@ -110,7 +110,7 @@ function fullFrame(pts: readonly TalkPoint[], runs: readonly Run[], gapName: str
   for (const e of ends) {
     shapes.push({ k: 'rect', x: sx, y: e.y - 1.5, w: 8, h: 3, r: 1.5, fill: lk('talk.swatch', {}, tokName(e.c)).fill });
     say(tx, e.y + 0.35 * fs, e.a, lk('talk.lbl.n'));
-    if (!narrow) say(tx + textW(e.a, fs, 700) + 4, e.y + 0.35 * fs, whole(c, e.v), lk('talk.lbl.v'));
+    if (!narrow) say(tx + textW(e.a, fs, 700) + 4, e.y + 0.35 * fs, whole(c, e.r), lk('talk.lbl.v'));
   }
   const axis = lk('time.axis.line');
   rule(L, B, R, B, axis);
@@ -134,8 +134,8 @@ function fullFrame(pts: readonly TalkPoint[], runs: readonly Run[], gapName: str
     if (span && b - a >= 2 * sw2 + 16 && said.every(([x0, x1]) => mx + sw2 + 4 <= x0 || mx - sw2 - 4 >= x1)) say(mx, ty, span, lk('talk.span'), { anchor: 'middle' });
   });
   // The readings rows under the plot (those the box has room for), each value under its state (where it stands clear), named in the right column.
-  const gapV = pts.map((p) => whole(c, f1((p.fp.pv || 0) - (p.fp.whvp || 0))));
-  const hvV = pts.map((p) => whole(c, f1(p.fp.hvpg || 0)));
+  const gapV = pts.map((p) => whole(c, (p.fp.pv || 0) - (p.fp.whvp || 0)));
+  const hvV = pts.map((p) => whole(c, p.fp.hvpg || 0));
   const keepOf = (vs: string[]) => keepClear(pts.map((_, i) => X(i)), vs.map((t) => textW(t, fs, 600)), R + 6);
   const keep1 = keepOf(gapV), rowAt = (key: string) => Lo.rowDefs.find((d) => d[0] === key)?.[1];
   const gapY = rowAt('gap'), hvY = rowAt('hv');
@@ -212,7 +212,7 @@ function milesFrame(pts: readonly TalkPoint[], runs: readonly Run[], W: number, 
   pts.forEach((p, i) => { if (gone(p)) return; const l = lk('talk.pt', { rate: rate(p.fp.hvpg as number) }); shapes.push({ k: 'circle', cx: X(i), cy: Y(p.fp.hvpg || 0), r: i === last ? 6 : 4, fill: l.fill, pen: { color: l.stroke!, w: l.width! } }); });
   if (pts.length && !gone(pts[last]!)) {
     const v = lk('talk.value', { rate: rate(pts[last]!.fp.hvpg as number) });
-    say(R + 10, Y(pts[last]!.fp.hvpg || 0) + 0.35 * vfs, whole(c, f1(pts[last]!.fp.hvpg)), v, { size: Math.max(v.size ?? vfs, vfs) });
+    say(R + 10, Y(pts[last]!.fp.hvpg || 0) + 0.35 * vfs, whole(c, pts[last]!.fp.hvpg), v, { size: Math.max(v.size ?? vfs, vfs) });
   }
   const hvpgAt = (p: (typeof pts)[number]) =>
     `${p.when || `slide ${p.n}`}${p.mile ? `, ${p.mile}` : ''}, ${gone(p) ? `no HVPG beside the stent, ${PSG.short} ${f1(p.fp.ppg)}` : f1(p.fp.hvpg)}`

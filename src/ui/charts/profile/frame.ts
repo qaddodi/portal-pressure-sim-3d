@@ -9,7 +9,7 @@ import { stationText } from '../readings.ts';
 import { look, type Look, type LookCtxIn } from '../looks.ts';
 import type { Rgba } from '../colour.ts';
 import type { Frame, Shape, TextShape } from '../scene.ts';
-import { paperWhole } from '../../text/tokens.ts';
+import { paperOnce } from '../../text/tokens.ts';
 import { ZONE_LOOK, zoneLines } from './layout.generated.js';
 import {
   BRACE_NAME, FULL_NAMES, NS, STATIONS, spanRate, spanTail, blockRect, blockSpan, bracePts, bracketGeom, cutRuns, gap1, gridOf, holesOf, pillSize, profileWords, smooth, whole,
@@ -69,8 +69,9 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
 
   // The route's three zones on soft tints (rounded with the plot's band), each named over the plot.
   const y0 = G.T - G.hdr, ph = G.B - y0, zf = zoneSize(f), zs = zoneSpans() as [number, number][];
-  // (on paper a gradient prints whole, as every pressure does: his ruling "Round gradients whole too", 14 Dec; the card keeps its tenth)
-  const gapOut = (v: number): string => (c.paper ? paperWhole(gap1(v)) : gap1(v));
+  // (on paper a gradient prints whole, as every pressure does: his ruling "Round gradients whole too", 14 Dec, rounded once from the model's own number, never the card's tenth again;
+  // the card keeps its tenth)
+  const gapOut = (v: number): string => paperOnce(v, !!c.paper, gap1(v));
   // (on paper the tints are the plot's own, between its first and last station: across the gutter and under the unit's word they read as the screen card's ground behind the figure; design lead, C1)
   const zx0 = c.paper ? G.L : 0, zx1 = c.paper ? G.R : w;
   shapes.push({ k: 'clip', x: zx0, y: y0, w: zx1 - zx0, h: ph, r: plotR(zx1 - zx0, ph) });
