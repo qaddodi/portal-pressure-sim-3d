@@ -332,7 +332,6 @@
   opacity: 0; transition: opacity var(--d-small) var(--ease-arrive); }
 .um-notes-bar[data-on] { opacity: 1; }
 .um-notes-bar > i { display: block; height: 100%; background: var(--text); transform-origin: 0 50%; transform: scaleX(0); transition: transform var(--d-small) var(--ease-arrive); }
-@media (prefers-reduced-motion: reduce) { .um-notes-bar, .um-notes-bar > i { transition: none; } }
 .um-pv-go { flex-wrap: nowrap; gap: var(--sp-2); }
 .um-inline .um-pv-talk .um-pv-h { padding-top: var(--sp-2); }
 .um-inline { flex: 1 1 100%; display: grid; grid-template-rows: 0fr; overflow: hidden; transition: opacity var(--d-small) var(--ease); opacity: 0; }   /* (opens and shuts by transform: menu.js toggleInline, fold-slide.js) */

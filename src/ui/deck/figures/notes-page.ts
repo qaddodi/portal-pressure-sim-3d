@@ -123,7 +123,8 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
   // (made in the background: how far the figures have got, read off the sheet's own bar, is posted to the app, which shows it on Print notes in the menu)
   const fill = bg ? doc.querySelector<HTMLElement>('.nf-fill') : null;
   if (fill && typeof MutationObserver !== 'undefined') {
-    new MutationObserver(() => { const m = /scaleX\(([\d.]+)\)/.exec(fill.style.transform); if (m) post({ npdf: 'say', done: Number(m[1]) }); }).observe(fill, { attributes: true, attributeFilter: ['style'] });
+    const tell = (): void => { const m = /scaleX\(([\d.]+)\)/.exec(fill.style.transform); if (m) post({ npdf: 'say', done: Number(m[1]) }); };
+    new MutationObserver(tell).observe(fill, { attributes: true, attributeFilter: ['style'] });
   }
   /** the PDF's progress, on the sheet's own line and bar: from where the notes were laid out (the bar's share 0.94) to the end */
   const pdfProgress = (done: number, words: string): void => {
