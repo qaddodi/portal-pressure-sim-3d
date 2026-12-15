@@ -78,7 +78,7 @@ export function saagLayout(W: number, f: number, meas: Measure, pts: readonly Pt
   for (const s of [0, SAAG_PORTAL, SAAG_MAX]) say(L - f * 0.4, Y(s) + tk * 0.34, String(s), 'saag.ax', 'end');
   // (the protein axis runs 0, 2.5, 5: one count of decimals for its numbers, axes.ts tickDecimals; the SAAG's own are a cut-off between its ends, left as written)
   const pTicks = [0, TP_HIGH, TP_MAX], pd = tickDecimals(pTicks);
-  for (const p of pTicks) say(X(p), T + ph + tk * 1.15, axisNumber(p, pd), 'saag.ax', p === TP_MAX ? 'end' : 'middle');
+  for (const p of pTicks) say(X(p), T + ph + tk * 1.15, axisNumber(p, pd), 'saag.ax', p === TP_MAX ? 'end' : p === 0 ? 'start' : 'middle');
   say(L, axl * 0.9, 'SAAG, g/dL', 'saag.axl');
   say(L + pw / 2, T + ph + tk * 1.15 + axl * 1.35, 'Ascitic protein, g/dL', 'saag.axl', 'middle');
   let y = T + ph + tk * 1.15 + axl * 1.35 + f * 0.3;
