@@ -1,0 +1,31 @@
+# Printed notes page builder: where it stands (15 Dec 2026, 3:58 AM ET)
+
+Handed from thread "Finish the printed notes to production quality" to the new blank-space thread. Goal (Mohammad): 0 to 5% blank on every printed page.
+
+## Measure (the only number that counts)
+- Real pages in headless Chromium, blank "as the eye sees it": type area in 1 mm cells, a cell is ink when any pixel is darker than paper (grown by line leading), mean of all pages but the last.
+- Script: `/mnt/project-files/handoffs/notes-blank-15dec/fill.mjs`. Copy to `.scratch/fill.mjs` (git-ignored, never commit). Run:
+  `FILLCACHE=/tmp/fc-<label>/ NODE_PATH=$(npm root -g) NOWRITE=1 node .scratch/fill.mjs <talk ids>` (needs `node scripts/bake-cache.mjs restore` and `node scripts/bake-charts.mjs --only <ids>`).
+- Use a fresh `FILLCACHE` per commit: the older copy cached figure captures in /tmp by talk id, so earlier rounds re-used stale figures. Run with nothing else heavy on the machine (fonts time out under load and page counts shift).
+- `compare.sh` (same folder) interleaves two worktrees talk by talk. Mohammad approved headless measuring "until blank is fixed" (card, 14 Dec 11:49 PM ET).
+
+## Numbers (same script, fresh captures)
+Yesterday 4:52 PM (b24ea008c) to 27c89657b: circulation 34 to 27, sites 32 to 26, hvpg 35 to 30, where-resistance 28 to 26, variceal-bleed 34 to 31, gastric-varices 39 to 30.
+Log: `/mnt/project-files/handoffs/notes-blank-15dec/compare-b24ea008c-vs-27c89657b.log`.
+
+## Where the blank is (eye measure, per page)
+About 3 to 6% outside every box, 7 to 10% white inside figures (a rectangle crop can't remove it: it needs camera framing in scene/camera/notes-frame.ts or words that follow a figure's outline), 5 to 9% beside plates, 9 to 15% short columns.
+
+## Code
+- `src/ui/deck/notes-pages.ts`: composer, laySheet, Try versions (runOn, besideMore, headAhead), fitEnd, the L6 review re-lay (no last-page stub).
+- `src/ui/deck/notes-blank.ts` `sheetBlank`: one blank measure for the page maker's score and the node model. Counting figure-inner air in the score made real pages worse (circulation 27 to 31), so the page maker passes `inner=false`.
+- `src/ui/deck/figures/group-crop.ts`: group panels cut to one shared stage. `notes-wrap.ts` trimEmpty/unionExtent.
+- Node model of every talk: `tests/notes-model-dom.ts`, rules `tests/notes-journal-rules.ts`, run by `tests/notes-journal-letter.test.ts` and `notes-journal-iphone.test.ts` (about 70 s each, keep under 150 s).
+  L1 to L8 pass. Todo: headWords (4 iPhone faults), noLoneColumn (36), pageBlank 5%. The model reads about 10% where real pages read 26 to 33%; trust real pages.
+
+## Leads not yet built
+1. Beside plates: variceal-bleed p9, block 14's words end halfway beside Fig 14 and block 15 does not run on beside it (find why besideMore/headAhead stop).
+2. A block's top breaks after its heading and about 3 lines, its figure floating to the next column or page head (noLoneColumn, encephalopathy p8's 59 mm Summary top).
+3. headWords: the room check under a heading must look past its waiting figure to the words.
+4. Figures grow to absorb a short page's remainder; full-page and full-bleed plates (subject and names inside 6 mm of the trim).
+5. Step monitors drawn at their real panel width at pagination time (stepChartW).
