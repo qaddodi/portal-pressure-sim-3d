@@ -64,6 +64,11 @@ test('a name\'s change line that is zero as printed is left off, its name kept; 
   assert.deepEqual(said(noZeroChange(stationsWhole([t('Portal vein', 0, 50, 60), t('0.2 mmHg drop', 0, 64, 60)]))), ['Portal vein'], 'a drop that is nothing once whole is left off');
   assert.deepEqual(said(noZeroChange([t('Portal vein', 0, 50, 60), t('0.2 mmHg drop', 0, 64, 60)])), ['Portal vein', '0.2 mmHg drop'], 'a drop with a tenth is a drop');
   assert.deepEqual(said(noZeroChange([t('Right atrium', 0, 50, 60), t('0 mmHg', 0, 64, 40)])), ['Right atrium', '0 mmHg'], 'a reading of 0 is a reading');
+  // (the app's own row, prehepatic gradients Fig. 2 at 6b1eeecc4: the number larger than its unit and the name, its middle 3 units higher, all on one row)
+  const big = (text: string, x: number, y: number, w: number, px: number) => ({ ...t(text, x, y, w), font: `normal 600 ${px}px Inter` });
+  const row = [big('Right hepatic vein', 129.5, 393.2, 120, 13.6), big('0', 255, 390.7, 12, 20.8), t('mmHg drop', 267.7, 393.7, 60)];
+  assert.deepEqual(said(noZeroChange(row)), ['Right hepatic vein'], 'a zero drop on the name\'s own row goes, the name stays');
+  assert.deepEqual(said(noZeroChange([big('IVC', 179.5, 234.6, 30, 13.6), big('2', 211, 232.1, 12, 20.8), t('mmHg drop', 223, 235.1, 60)])), ['IVC', '2', 'mmHg drop'], 'a drop of 2 stays');
 });
 
 test('the reversed-flow mark prints as words in its reading\'s look, never as a lone glyph (review item 23)', () => {

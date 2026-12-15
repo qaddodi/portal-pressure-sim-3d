@@ -2,10 +2,12 @@
 // before the notes are laid out (the column widens the figure, and the words wrap its new outline); then, once each figure's printed width is known, every name grown toward 8 pt, slid off
 // the vessel strokes and kept out of the faded edge, its leader redrawn to where it now stands. The numbers are all grow.ts (pure, tested in node); this file only reads and writes the SVG.
 import { GROW_MAX, NAME_AIR, NAME_PT, PLATE_AIR,
-  PRINT_GUESSES_MM, aboutTransform, stayPut, inkCost,
+  PRINT_GUESSES_MM, aboutTransform, inkCost, PRINT_NAME_PT, PRINT_CAPTION_PT, LINE_PITCH, VALUE_WEIGHT, UNIT_WEIGHT, emOf, typeSet,
   inkSums, nameAir, columnK, edgeColumns, evenName, fadeInset, growTransform, linkLeaders, parseName, placeFit, stackOf, stackedAt, strayNames, widenRows,
   type Ink, type Laid, type Link, type NameBox, type NameIn, type NameText, type Pt, type Stack } from './grow.ts';
 import { FEATHER, GRID_W, SEAM, parseInkAttr, parseWrapAttr, wrapAttr } from './wrap.ts';
+import { noZeroChange } from './svg.ts';
+import type { Item } from '../../shell/figure-image.ts';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const kids = (e: Element): Element[] => Array.from(e.children);
@@ -149,7 +151,9 @@ export const FLOOR_PT = 6;
 
 /** The words of a name as the page reads them (each text once: a name drawn twice, halo and fill, is read once). */
 export function nameWords(g: Element): string {
-  const words = kids(g).filter((t) => tag(t) === 'text').flatMap((t) => (t.textContent ?? '').trim().split(/\s+/)).filter(Boolean);
+  // (each text is drawn twice, its halo (stroked) under its ink: the ink is read; a name of halo texts alone is read from them)
+  const all = kids(g).filter((t) => tag(t) === 'text'), ink = all.filter((t) => t.getAttribute('stroke') == null);
+  const words = (ink.length ? ink : all).flatMap((t) => (t.textContent ?? '').trim().split(/\s+/)).filter(Boolean);
   const half = words.length / 2, twice = Number.isInteger(half) && half > 0 && words.slice(0, half).join(' ') === words.slice(half).join(' ');
   return (twice ? words.slice(0, half) : words).join(' ');
 }
@@ -294,6 +298,21 @@ export function zeroRise(g: Element): boolean {
   return /(^|\s)[-\u2212]?0\.0(\s|$)/.test(said) && /(above|vs\.?)\s+healthy/.test(said);
 }
 
+/**
+ * Each name's change reading that is zero as printed, left off with the name kept (svg.ts noZeroChange, the same rule on the figure as it was saved): a figure saved before that rule read the
+ * app's row (the number larger than its "mmHg drop") as two lines and printed "Right hepatic vein 0 mmHg drop" (prehepatic gradients Fig. 2 at 6b1eeecc4; Circulation Fig. 5, design lead 15 Dec).
+ */
+export function zeroReadings(svg: Element): void {
+  for (const g of nameEls(svg)) {
+    const texts = kids(g).filter((t) => tag(t) === 'text' && !turned(t));
+    const items: Item[] = texts.map((t) => ({ k: 'text', text: t.textContent ?? '', x: num(t, 'x'), y: num(t, 'y'), w: 0,
+      font: `normal ${t.getAttribute('font-weight') ?? '400'} ${num(t, 'font-size') || 12}px x`, fill: '', halo: t.getAttribute('stroke') ?? '',
+      haloW: Number(t.getAttribute('stroke-width') ?? 0), spacing: 0, rot: 0, alpha: 1 }));
+    const keep = new Set(noZeroChange(items));
+    if (keep.size < items.length) g.replaceChildren(...kids(g).filter((e) => { const k = texts.indexOf(e); return k < 0 || keep.has(items[k]!); }));
+  }
+}
+
 /** Leaves the names `gone` says off a figure, each with its dot and its leader. */
 function dropNames(svg: Element, gone: (g: Element) => boolean): void {
   const gs = nameEls(svg), vb = viewBoxOf(svg), repeats = gs.filter(gone);
@@ -359,7 +378,8 @@ export function splitCaptions(svg: Element): void {
 
 /** Every figure under `root` (each `.fig-pic`'s svg) through evenNames, then columnNames. */
 /**
- * The notes print every name where the app set it (stayPut), with the app's own leaders, and stack none in a column (design lead, 14 Dec 2026). The render at 39805c89f showed the
+ * The notes print every name where the app set it, on the one printed type scale (printType, clearNames), with the app's own leaders, and stack none in a column
+ * (design lead, 14 Dec 2026). The render at 39805c89f showed the
  * Lobule's names still moved to a column with no leader to what they name (Lobule Figs 4a and 7, Sites Fig 8), though their captions now carry an anchor: until a moved name is shown,
  * on a real captured figure, to take a leader to its anchor in the same step, nothing moves. Collisions are better than leaders that point at the wrong structure.
  */
@@ -372,7 +392,7 @@ export function columnAll(root: Element, stay = false): void {
     if (!hasCls(k, 'fig-pic')) { columnAll(k, stay); continue; }
     const svg = kids(k)[0];
     // (a panel of a figure group keeps its shape: the group is laid out as one picture, figures/group.ts)
-    if (svg && tag(svg) === 'svg') { splitCaptions(svg); dropNames(svg, (g) => zeroRise(g) || orphan(g) || nameless(g));
+    if (svg && tag(svg) === 'svg') { splitCaptions(svg); dropNames(svg, (g) => zeroRise(g) || orphan(g) || nameless(g)); zeroReadings(svg);
       // (staying put, no name is stacked or moved to a column: PRINT_STAY)
       if (!stay) { evenNames(svg); if (!hasCls(k, 'gp')) columnNames(svg); }
     }
@@ -380,12 +400,13 @@ export function columnAll(root: Element, stay = false): void {
 }
 
 /**
- * A figure's names on paper, now that it prints `figMm` wide: each grown toward 8 pt and slid off the ink and out of the faded edge (grow.ts placeNames), a column's names grown about their
+ * A figure's names on paper, now that it prints `figMm` wide. Staying put (`stay`, PRINT_STAY): each on the one printed type scale where the app set it (stayOnPaper). Moving (after the
+ * lecture; not yet on the type scale): each grown toward 8 pt and slid off the ink and out of the faded edge (grow.ts placeNames), a column's names grown about their
  * column's edge, and each moved name's straight leader redrawn from its dot to the name's nearest side. `rightMm(y0, y1)` / `leftMm(y0, y1)`: how far a name may reach, mm from the figure's
  * left, between those heights (mm from its top): the words beside a plate.
  */
 export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number, pageWords = '', stay = false): void {
-  if (stay) stayOnPaper(svg, figMm);
+  if (stay) stayOnPaper(svg, figMm, pageWords);
   else placeOnPaper(svg, figMm, rightMm, leftMm, pageWords);
   // (then every leader is seen on paper: seeAllLeaders)
   const vb = viewBoxOf(svg);
@@ -438,14 +459,175 @@ export function oneTextPerLine(svg: Element): void {
   }
 }
 
-/** layNames staying put (PRINT_STAY): each name grown about its middle where the app set it (grow.ts stayPut); no name moves, none is left off, no leader is drawn, moved or removed. */
-function stayOnPaper(svg: Element, figMm: number): void {
-  const vb = viewBoxOf(svg), groups = nameEls(svg);
-  if (!vb || !(figMm > 0) || !groups.length) return;
-  const unit = figMm / vb.w, pic = picOf(svg, vb);
-  const ok = groups.flatMap((g) => { const b = parseName(g.getAttribute('data-name')); return b ? [{ b, g }] : []; });
-  const laid = stayPut(ok.map(({ b }) => ({ box: b })), pic, unit);
-  ok.forEach(({ b, g }, i) => { const gr = laid[i]!; if (gr.k > 1) g.setAttribute('transform', growTransform(b, gr)); });
+/**
+ * layNames staying put (PRINT_STAY): every name set on the one printed type scale where the app set it (printType), then the names that meet another slid along their leader, at most two
+ * lines, or the less important left off (clearNames). No name is grown or shrunk to fit.
+ */
+function stayOnPaper(svg: Element, figMm: number, pageWords: string): void {
+  const vb = viewBoxOf(svg);
+  if (!vb || !(figMm > 0) || !nameEls(svg).length) return;
+  const unit = figMm / vb.w;
+  printType(svg, unit);
+  clearNames(svg, picOf(svg, vb), pageWords);
+}
+
+const r2 = (v: number): string => String(Math.round(v * 100) / 100);
+const keyOf = (t: Element): string => `${t.getAttribute('x')}|${t.getAttribute('y')}`;
+/**
+ * Every name of a printed figure on the one type scale (grow.ts typeSet): its words, value and unit at PRINT_NAME_PT whatever the figure's printed width, the value's numeral medium and its
+ * unit lighter; an organ's caption at PRINT_CAPTION_PT in tracked capitals. Each name keeps the side its leader meets. A turned reading (a catheter's brace) keeps its middle and its turn.
+ * The name's box is its new one. Done once.
+ */
+export function printType(svg: Element, unit: number): void {
+  for (const g of nameEls(svg)) {
+    if (g.getAttribute('data-typed') != null) continue;
+    g.setAttribute('data-typed', '');
+    const cap = organCaption(g), size = ((cap ? PRINT_CAPTION_PT : PRINT_NAME_PT) * PT_MM) / unit;
+    const b = parseName(g.getAttribute('data-name')), texts = kids(g).filter((t) => tag(t) === 'text');
+    if (!b || !texts.length) continue;
+    const resize = (t: Element): void => {
+      const s0 = num(t, 'font-size') || 12, sw = t.getAttribute('stroke-width');
+      t.setAttribute('font-size', r2(size));
+      // (a halo is a share of the letters' size)
+      if (sw != null) t.setAttribute('stroke-width', r2((Number(sw) * size) / s0));
+    };
+    if (hasTurned(g)) {
+      // (a turned text turns about its middle (svg.ts itemSvg): it keeps that middle at its new width)
+      for (const t of texts) {
+        const m = /rotate\((-?[\d.]+) (-?[\d.]+) (-?[\d.]+)\)/.exec(t.getAttribute('transform') ?? '');
+        resize(t);
+        if (m) t.setAttribute('x', r2(Number(m[2]) - (emOf(t.textContent ?? '') * size) / 2));
+      }
+      continue;
+    }
+    const set = typeSet(texts.map((t) => ({ key: keyOf(t), x: num(t, 'x'), y: num(t, 'y'), size: num(t, 'font-size') || 12, said: t.textContent ?? '',
+      glue: t.getAttribute('data-glue') != null })), size, anchorOf(g), cap);
+    if (!set) continue;
+    const k = size / b.f;
+    for (const e of kids(g)) {
+      if (tag(e) === 'rect' && num(e, 'height') > 1.5 && num(e, 'width') > 1.5) {
+        // (a chip's ground: round the name's new box, its margins at the name's new size)
+        const x = num(e, 'x'), y = num(e, 'y');
+        e.setAttribute('x', r2(set.box.x - (b.x - x) * k)); e.setAttribute('y', r2(set.box.y - (b.y - y) * k));
+        e.setAttribute('width', r2(set.box.w + (num(e, 'width') - b.w) * k)); e.setAttribute('height', r2(set.box.h + (num(e, 'height') - b.h) * k));
+        continue;
+      }
+      if (tag(e) !== 'text') continue;
+      const p = set.at.get(keyOf(e));
+      if (!p) continue;
+      resize(e);
+      e.setAttribute('x', r2(p.x));
+      e.setAttribute('y', r2(p.y));
+      if (p.role === 'value') e.setAttribute('font-weight', VALUE_WEIGHT);
+      else if (p.role === 'unit') e.setAttribute('font-weight', UNIT_WEIGHT);
+      if (cap) e.setAttribute('letter-spacing', r2(set.track));
+    }
+    g.setAttribute('data-name', boxAttr(set.box));
+  }
+}
+
+/** The furthest a name is slid along its leader to clear another, in its lines, and the step it is tried at. */
+export const CLEAR_LINES = 2;
+const CLEAR_STEP = 0.25;
+/** Whether segments a-b and c-d cross (touching at an end is not crossing). */
+function crosses(a: Pt, b: Pt, c: Pt, d: Pt): boolean {
+  const o = (p: Pt, q: Pt, r: Pt): number => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
+}
+/** Whether segment a-b runs through box r (shrunk a little, so a leader that ends on its own name's edge does not count). */
+function through(a: Pt, b: Pt, r: { x: number; y: number; w: number; h: number }): boolean {
+  const i = { x: r.x + 0.5, y: r.y + 0.5, w: r.w - 1, h: r.h - 1 };
+  if (i.w <= 0 || i.h <= 0) return false;
+  const inside = (p: Pt): boolean => p.x > i.x && p.x < i.x + i.w && p.y > i.y && p.y < i.y + i.h;
+  if (inside(a) || inside(b)) return true;
+  const c = [{ x: i.x, y: i.y }, { x: i.x + i.w, y: i.y }, { x: i.x + i.w, y: i.y + i.h }, { x: i.x, y: i.y + i.h }];
+  return c.some((p, k) => crosses(a, b, p, c[(k + 1) % 4]!));
+}
+const nearOn = (p: Pt, r: { x: number; y: number; w: number; h: number }): Pt => ({ x: Math.max(r.x, Math.min(r.x + r.w, p.x)), y: Math.max(r.y, Math.min(r.y + r.h, p.y)) });
+
+/**
+ * The names of a figure set on the type scale that now meet another name (grow.ts nameAir): the less important of the two (an organ's caption, then a name with no reading, then a reading,
+ * then a gradient; never one the page's words mention) is slid along its leader, away from the point it names or back toward it, at most CLEAR_LINES of its lines, to the first place clear of
+ * every name, inside the picture, whose leader crosses no other leader and runs through no name; else the other is tried; else the less important is left off with its leader and dot
+ * (design lead, 15 Dec 2026). A name with no anchor apart from where it stands (a caption on its organ) is never slid. Two names the words both mention stay, met.
+ */
+function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: string): void {
+  const all = nameEls(svg).flatMap((g) => { const b = parseName(g.getAttribute('data-name')); return b ? [{ g, b }] : []; });
+  if (!all.length) return;
+  const gs = all.map((o) => o.g), boxes = all.map((o) => ({ ...o.b })), anchors = gs.map(anchorOf), said = pageWords.toLowerCase(), kept = gs.map((g) => mentions(said, g));
+  const { dots, leads } = marksOf(svg), ends = leads.map((l) => [...l.ends] as [Pt, Pt]);
+  const links = linkLeaders(boxes, dots, ends, pic.w, anchors, true), off = new Set<number>(), met = new Set<string>();
+  const rank = (i: number): number => { const w = nameWords(gs[i]!); return organCaption(gs[i]!) ? 0 : /\b(?:HVPG|PPG|PSG|EUS)\b/.test(w) ? 3 : /\d/.test(w) ? 2 : 1; };
+  const meet = (a: NameBox, b: NameBox): boolean => { const p = nameAir(a, b, pic.w); return a.x < b.x + b.w + p && b.x < a.x + a.w + p && a.y < b.y + b.h + p && b.y < a.y + a.h + p; };
+  const leadOf = (i: number): Link | undefined => links.find((l) => l.name === i);
+  const slide = (i: number): { dx: number; dy: number } | null => {
+    const a = anchors[i], b = boxes[i]!;
+    if (!a) return null;
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2, len = Math.hypot(cx - a.x, cy - a.y);
+    if (len < 0.5 * b.h) return null;
+    const ux = (cx - a.x) / len, uy = (cy - a.y) / len, line = LINE_PITCH * b.f, own = leadOf(i)?.lead;
+    for (let k = 1; k <= CLEAR_LINES / CLEAR_STEP; k++) for (const sgn of [1, -1]) {
+      const d = sgn * k * CLEAR_STEP * line, r = { ...b, x: b.x + ux * d, y: b.y + uy * d };
+      if (r.x < 0 || r.y < 0 || r.x + r.w > pic.w || r.y + r.h > pic.h) continue;
+      if (a.x >= r.x && a.x <= r.x + r.w && a.y >= r.y && a.y <= r.y + r.h) continue;
+      if (boxes.some((o, j) => j !== i && !off.has(j) && meet(r, o))) continue;
+      const e = nearOn(a, r);
+      if (ends.some((l, j) => j !== own && crosses(a, e, l[0], l[1]))) continue;
+      if (boxes.some((o, j) => j !== i && !off.has(j) && through(a, e, o))) continue;
+      return { dx: ux * d, dy: uy * d };
+    }
+    return null;
+  };
+  const added: Element[] = [], swap = new Map<Element, Element>();
+  const move = (i: number, d: { dx: number; dy: number }): void => {
+    const g = gs[i]!, b = boxes[i]!, a = anchors[i];
+    shift(g, d.dx, d.dy);
+    b.x += d.dx; b.y += d.dy;
+    g.setAttribute('data-name', boxAttr(b));
+    if (!a) return;
+    const e = nearOn(a, b), link = leadOf(i);
+    // (its own leader now ends on its new edge; a name the app drew no leader for takes one from the point it names, in its ink, where that point is now off it)
+    if (!link) {
+      if (Math.hypot(e.x - a.x, e.y - a.y) < 0.5 * b.h) return;
+      const lead = make(svg, 'line', { x1: r1(a.x), y1: r1(a.y), x2: r1(e.x), y2: r1(e.y), stroke: nameInk(g), 'stroke-width': '1', 'stroke-linecap': 'round', 'data-cleared': '' });
+      added.push(lead);
+      ends.push([{ ...a }, e]);
+      return;
+    }
+    const el = leads[link.lead]!.el, from = ends[link.lead]![link.at];
+    ends[link.lead]![link.at === 0 ? 1 : 0] = e;
+    if (tag(el) === 'line') { el.setAttribute(`x${link.at === 0 ? 2 : 1}`, r1(e.x)); el.setAttribute(`y${link.at === 0 ? 2 : 1}`, r1(e.y)); return; }
+    const p = leadPaint(el);
+    swap.set(el, make(svg, 'line', { x1: r1(from.x), y1: r1(from.y), x2: r1(e.x), y2: r1(e.y), stroke: p.color, 'stroke-width': p.w, 'stroke-linecap': 'round', opacity: p.op }));
+  };
+  // (a name the type scale took past the picture's edge comes back inside it, its leader with it)
+  boxes.forEach((b, i) => {
+    const dx = b.x < 0 ? -b.x : b.x + b.w > pic.w ? pic.w - b.x - b.w : 0, dy = b.y < 0 ? -b.y : b.y + b.h > pic.h ? pic.h - b.y - b.h : 0;
+    if (dx || dy) move(i, { dx, dy });
+  });
+  for (let pass = 0; pass < 4 * all.length; pass++) {
+    let pair: [number, number] | null = null;
+    for (let i = 0; i < boxes.length && !pair; i++) for (let j = i + 1; j < boxes.length; j++) {
+      if (off.has(i) || off.has(j) || met.has(`${i} ${j}`) || !meet(boxes[i]!, boxes[j]!)) continue;
+      pair = [i, j];
+      break;
+    }
+    if (!pair) break;
+    const order = [...pair].sort((a, b) => Number(kept[a]) - Number(kept[b]) || rank(a) - rank(b) || b - a);
+    const tried = order.map((i) => [i, slide(i)] as const).find(([, d]) => !!d);
+    if (tried) { move(tried[0], tried[1]!); continue; }
+    if (kept[order[0]!]) { met.add(`${pair[0]} ${pair[1]}`); continue; }
+    off.add(order[0]!);
+  }
+  if (!off.size && !added.length && !swap.size) return;
+  // (a name left off takes its dot and its leader with it; a reading left off is kept for its caption, `data-dropped`)
+  const anyLinks = linkLeaders(all.map((o) => o.b), dots, leads.map((l) => l.ends), pic.w, anchors);
+  const gone = marksWith(svg, gs, anyLinks, leads, new Set([...off].map((i) => gs[i]!)));
+  const lost = [...off].map((i) => gs[i]!).filter((g) => !organCaption(g)).map(nameWords).filter(Boolean);
+  if (lost.length) svg.setAttribute('data-dropped', [svg.getAttribute('data-dropped'), ...lost].filter(Boolean).join('; '));
+  // (the leaders drawn here go over the picture and under every name)
+  const im = kids(svg).find((e) => tag(e) === 'image') ?? null, first = im ? null : gs[0]!;
+  svg.replaceChildren(...kids(svg).flatMap((e) => (gone.has(e) ? [] : e === im ? [e, ...added] : e === first ? [...added, e] : [swap.get(e) ?? e])));
 }
 
 /** layNames' placing: the names grown, slid, stacked, dropped and their leaders redrawn, on the texts as the screen set them. */
@@ -589,9 +771,15 @@ function unfit(gs: readonly Element[], names: readonly NameIn[], laid: readonly 
   return [...bad].sort((a, b) => rank(a) - rank(b) || (laid[b]!.cost ?? 0) - (laid[a]!.cost ?? 0) || b - a)[0]!;
 }
 
-/** Whether the page's words (lower case) name the structure a name labels: its words with no number or unit ("Portal vein" of "Portal vein 19 mmHg"), at least three letters. */
+/** Whether the page's words (lower case) name the structure a name labels: its leading words, up to its first number, unit or mark ("Portal vein" of "Portal vein 19 mmHg",
+ *  "Hepatic lymph" of "Hepatic lymph 5,330 mL/day · Protein 45%"), at least three letters. */
 export function mentions(words: string, g: Element): boolean {
-  const name = nameWords(g).split(/\s+/).filter((w) => w && !/\d/.test(w) && !/^(mmHg|mL\/min|L\/min|cm\/s|%|above|below|vs\.?|healthy|drop|flow|reversed)$/i.test(w)).join(' ').toLowerCase();
+  const lead: string[] = [];
+  for (const w of nameWords(g).split(/\s+/).filter(Boolean)) {
+    if (/\d/.test(w) || !/^[A-Za-z'\u2019-]+$/.test(w) || /^(mmHg|above|below|vs|healthy|drop|flow|reversed)$/i.test(w)) break;
+    lead.push(w);
+  }
+  const name = lead.join(' ').toLowerCase();
   return name.length >= 3 && words.includes(name);
 }
 
