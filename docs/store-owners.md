@@ -32,7 +32,6 @@ To change who may write a fact, change the owner's file (add the action), not th
 
 | Store | Owner module | The fact it owns |
 |---|---|---|
-| `useNotesBuild` | `src/ui/deck/notes-bg.ts` | Which talk's lecture notes are being made in the background and how far they have got (Print notes in the menu reads it). |
 | `useCrashNet` | `src/boot/crash-net.ts` | Whether faults came so fast the page says it is broken (the error note reads it). |
 | `useStates` | `src/decks/hp/calc.ts` | A talk's computed states, per slide: the finished results and the failures of the off-screen second engine. |
 | `useLapse` | `src/decks/hp/lapse.ts` | The time-lapse counter of the slide on show: its key, the days played, the days in all, and whether it is done. |

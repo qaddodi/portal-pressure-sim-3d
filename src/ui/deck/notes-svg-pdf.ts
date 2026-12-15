@@ -152,6 +152,28 @@ async function resample(doc: Document, href: string, w: number, h: number): Prom
   } catch { return null; } finally { c.width = 0; c.height = 0; img.removeAttribute('src'); }
 }
 
+/** The style properties a letter of a figure is painted with, each read from the letter's own element (a <tspan> or its <text>): its fill, its outline (a name's halo) and the outline's
+ *  width, join, transparency and paint order. tests/notes-svg-letters.test.ts holds every attribute a figure's name is written with to this list or to LETTER_PLACE. */
+export const LETTER_PAINT = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linejoin', 'paint-order', 'opacity',
+  'font-family', 'font-size', 'font-weight', 'font-style', 'font-variant-caps', 'font-variation-settings', 'font-feature-settings', 'letter-spacing', 'text-transform'] as const;
+/** The attributes that say where a letter is: the browser lays them out, and each letter is drawn where it put it (getExtentOfChar), so none is read here. */
+export const LETTER_PLACE = ['x', 'y', 'dx', 'dy', 'transform', 'text-anchor', 'dominant-baseline', 'alignment-baseline', 'xml:space'] as const;
+
+/** How a letter is painted: its fill and its outline, or null for none. Pure: it reads only the computed style it is given. */
+export function letterPaint(cs: Pick<CSSStyleDeclaration, 'fill' | 'fillOpacity' | 'stroke' | 'strokeWidth' | 'strokeOpacity' | 'strokeLinejoin' | 'paintOrder'>, alpha: number): {
+  fill: { colour: string; alpha: number } | null; stroke: { colour: string; alpha: number; width: number; join: CanvasLineJoin; under: boolean } | null;
+} {
+  const fillA = alpha * num(cs.fillOpacity, 1), strokeA = alpha * num(cs.strokeOpacity, 1), w = num(cs.strokeWidth, 1);
+  // (the paint order: whichever of fill and stroke it names first is painted first; 'normal' is fill, then stroke)
+  const order = (cs.paintOrder || 'normal').trim().split(/\s+/), fi = order.indexOf('fill'), si = order.indexOf('stroke');
+  const under = si >= 0 && (fi < 0 || si < fi);
+  const join = (['miter', 'round', 'bevel'] as const).find((j) => j === cs.strokeLinejoin) ?? 'miter';
+  return {
+    fill: none(cs.fill) || /^url\(/.test(cs.fill.trim()) || fillA <= 0 ? null : { colour: cs.fill, alpha: fillA },
+    stroke: none(cs.stroke) || /^url\(/.test(cs.stroke.trim()) || w <= 0 || strokeA <= 0 ? null : { colour: cs.stroke, alpha: strokeA, width: w, join, under },
+  };
+}
+
 /** A data address's bytes. */
 function bytesOf(href: string): Uint8Array | null {
   const m = /^data:([^;,]+)(;base64)?,(.*)$/s.exec(href);
@@ -248,23 +270,25 @@ export function svgPdf(svg: SVGSVGElement, alpha: number, kit: TypeKit, why?: (w
       letters.push({ ch: kit.transformed(c.ch, c.cs.textTransform, i ? chars[i - 1]!.ch || ' ' : ' '), cs: c.cs, x: r.x, top: r.y, prev: '' });
     }
     if (!letters.length) return;
-    const first = readStyle(el), p = paintOf(first, a);
-    const halo = !none(p.stroke) && p.sw > 0 && /^stroke/.test(first.paintOrder.trim());
+    // (each letter is painted with its OWN element's style: a figure's name is one <text> a line with a <tspan> a run (figures/names-dom.ts oneTextPerLine), and the halo's stroke, its
+    //  width, its join and its paint order are on the tspans, not on the text: read from the text, every name lost its halo, 15 Dec 2026)
+    const paints = letters.map((l) => letterPaint(l.cs, a));
     for (const l of letters) { const font = kit.fontOf(l.cs); out.fonts.push(font); out.faces.push(kit.faceKey(font, l.cs)); out.letters++; }
     out.ops.push(pdf((g) => {
       g.save(); g.transform(m.a, m.b, m.c, m.d, m.e, m.f);
-      const pass = (outline: boolean): void => {
-        for (const l of letters) {
-          const lp = paintOf(l.cs, a), font = kit.fontOf(l.cs);
-          kit.setType(g, font, l.cs); g.textBaseline = 'alphabetic';
-          if (outline) Object.assign(g, { textStroke: true, strokeStyle: lp.stroke, lineWidth: lp.sw, globalAlpha: lp.strokeA });
-          else { if (none(lp.fill)) continue; g.textStroke = false; g.fillStyle = lp.fill; g.globalAlpha = lp.fillA; }
+      // (the outlines laid under the letters first (paint-order: stroke), then the letters, then the outlines laid over them (paint-order normal))
+      const pass = (what: 'under' | 'fill' | 'over'): void => {
+        letters.forEach((l, k) => {
+          const p = paints[k]!;
+          if (what === 'fill' ? !p.fill : !p.stroke || p.stroke.under !== (what === 'under')) return;
+          kit.setType(g, kit.fontOf(l.cs), l.cs); g.textBaseline = 'alphabetic';
+          if (what === 'fill') { g.textStroke = false; g.fillStyle = p.fill!.colour; g.globalAlpha = p.fill!.alpha; }
+          else Object.assign(g, { textStroke: true, strokeStyle: p.stroke!.colour, lineWidth: p.stroke!.width, lineJoin: p.stroke!.join, globalAlpha: p.stroke!.alpha });
           g.fillText(l.ch, l.x, l.top + kit.metrics(g).asc);
-        }
+        });
         g.textStroke = false;
       };
-      if (halo) pass(true);
-      pass(false);
+      pass('under'); pass('fill'); pass('over');
       g.restore();
     }));
   };

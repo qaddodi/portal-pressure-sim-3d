@@ -34,7 +34,6 @@ import { deckOf } from '../deck/deck-of.ts';
 import { openImport } from '../deck/dialogs.ts';
 import { W } from '../deck/words.ts';
 import { canPresenterView } from '../deck/presenter-link.ts';
-import { useNotesBuild } from '../deck/notes-bg.ts';
 import { useScripts, newScript, addStep, removeScript, exportScript, shareScript, shareDeck, shareView, notes, present, presenterView } from '../talk/library.ts';
 import { UI } from '../strings.generated.ts';
 import { presentTopics, patientGroups, LEVELS, slideCount, type DeckMeta } from './library.ts';
@@ -66,18 +65,6 @@ const Btn = ({ icon, label, primary, ghost = true, title, onClick }: { icon?: st
   <Button kind={primary ? 'primary' : ghost ? 'text' : 'secondary'} quiet={!primary && ghost} icon={icon} title={title} onClick={onClick}>{label}</Button>
 );
 
-/** How far talk `id`'s notes have got while they are made in the background (notes-bg.ts): a hairline under its Print notes that fills, there only while they are being made. */
-function NotesBar({ id }: { id: string }) {
-  const b = useNotesBuild((s) => (s.id === id ? s.done : -1));
-  const on = b >= 0, v = Math.max(0, Math.min(1, b));
-  return (
-    <span className="um-notes-bar" data-on={on ? '' : undefined} role={on ? 'progressbar' : undefined} aria-label={on ? W.notesMaking : undefined}
-      aria-valuemin={on ? 0 : undefined} aria-valuemax={on ? 100 : undefined} aria-valuenow={on ? Math.round(v * 100) : undefined}>
-      <i style={{ transform: `scaleX(${v.toFixed(3)})` }} />
-    </span>
-  );
-}
-
 /** A talk's preview (Mohammad's pick C, 4 Dec 2026, docs/approved/talks-menu.md): its level, slides and minutes over its name, with Presenter view, Copy link and Print notes as small icon
  *  buttons on the name's line; the summary; then Resume (when the talk was left part way) and Restart, or Present, on one row. The objectives are not shown here (the title card carries them). */
 function DeckPv({ d, close }: { d: DeckMeta; close(): void }) {
@@ -93,10 +80,7 @@ function DeckPv({ d, close }: { d: DeckMeta; close(): void }) {
         <div className="um-pv-tools">
           {canPresenterView() ? <Button kind="icon" icon="projector" aria-label={W.presenterView} title={W.presenterViewTitle} onClick={() => { presenterView(d.id, r?.at ?? 0); close(); }} /> : null}
           <Button kind="icon" icon="share" aria-label={W.copyLink} title={W.copyLink} onClick={() => shareDeck(d.id)} />
-          <span className="um-print">
-            <Button kind="icon" icon="print" aria-label={W.printNotes} title={W.printNotesTitle} onClick={() => notes(d.id, d.title)} />
-            <NotesBar id={d.id} />
-          </span>
+          <Button kind="icon" icon="print" aria-label={W.printNotes} title={W.printNotesTitle} onClick={() => notes(d.id)} />
         </div>
       </div>
       {d.summary ? <p>{d.summary}</p> : null}
@@ -120,7 +104,7 @@ function ScriptPv({ s, close }: { s: Script; close(): void }) {
         {!s.deck ? <Btn ghost={false} label={W.addState} onClick={() => void addStep(s.id)} /> : null}
         <Btn label={W.shareLink} onClick={() => shareScript(s)} />
         <Btn label={W.exportScript} onClick={() => exportScript(s)} />
-        <span className="um-print"><Btn label={W.printNotes} onClick={() => notes(s.id, s.title)} /><NotesBar id={s.id} /></span>
+        <Btn label={W.printNotes} onClick={() => notes(s.id)} />
         <Btn label={W.del} onClick={() => void removeScript(s.id)} />
       </div>
     </div>

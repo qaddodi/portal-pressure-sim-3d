@@ -84,8 +84,8 @@ class Grad implements Gradient {
 interface Paint { rgb: string; alpha: number }
 interface Run {
   key: string; chain: Link[]; link: Link; size: number; slant: number; y: number; paint: Paint; items: { x: number; gid: number; adv: number }[]; pen: number; spaced: boolean;
-  /** letters drawn as their outline (a name's halo, under its letters): the stroke's width */
-  stroke?: number;
+  /** letters drawn as their outline (a name's halo, under its letters): the stroke's width and join */
+  stroke?: number; join?: number;
 }
 
 /** One page being drawn: the content stream's text, and the images, shadings and transparencies it names. */
@@ -114,6 +114,8 @@ export class PdfDraw {
   /** the fonts this page used, by resource name */
   readonly fontRes = new Map<string, number>();
   private depth = 0;
+  /** a run on this page was drawn as letters' outline (render mode 1): the runs after it say their own mode */
+  private outlined = false;
 
   /** `box` is the sheet's place on the page's document, in CSS px; the page is 3/4 pt to a px,
    *  or `paper` (pt) when the sheet is the size of a sheet of paper to within a rounding: the sheet is at its top. */
@@ -163,7 +165,9 @@ export class PdfDraw {
       pen = it.x + it.adv;
     }
     this.apply(r.paint.rgb, r.paint.alpha);
-    const how = r.stroke ? ` ${n3(r.stroke)} w 1 j ${r.paint.rgb} RG 1 Tr` : '';
+    // (the render mode is part of the graphics state and outlives the text object: once a page has drawn an outline, every run says which it is)
+    const how = r.stroke ? ` ${n3(r.stroke)} w ${r.join ?? 0} j ${r.paint.rgb} RG 1 Tr` : this.outlined ? ' 0 Tr' : '';
+    if (r.stroke) this.outlined = true;
     this.out.push(`BT /${res.name} ${n3(r.size)} Tf${how} 1 0 ${n3(r.slant)} -1 ${n3(first.x)} ${n3(r.y)} Tm [${tj.join(' ')}] TJ ET`);
   }
 
@@ -280,7 +284,7 @@ export class PdfDraw {
   /** a letter, or a word, with its baseline at y: set as text in the face the font names, joined to the letters beside it */
   fillText(text: string, x: number, y: number): void {
     const t = typeOf(this.font, this.variation, this.features), chain = this.fonts.chain(this.key()), c = this.textStroke ? parseColor(this.strokeStyle) : this.colour();
-    const stroke = this.textStroke ? this.lineWidth : 0;
+    const stroke = this.textStroke ? this.lineWidth : 0, join = { miter: 0, round: 1, bevel: 2 }[this.lineJoin] ?? 0;
     if (!t || !chain || !c) { this.warnings.add(!c ? 'text in a colour not read' : 'text in a font not prepared'); return; }
     const alpha = Math.min(1, Math.max(0, c.a * this.globalAlpha)), rgb = rgb3(c);
     let pen = x;
@@ -291,7 +295,7 @@ export class PdfDraw {
       const size = t.size * found.link.adj, adv = (found.adv * size) / this.fonts.face(found.link.id).upem;
       const r = this.run, slant = t.italic || found.slant ? 0.2 : 0;
       const near = !!r && r.key === this.key() && Math.abs(r.y - y) < 0.05 && r.paint.rgb === rgb && Math.abs(r.paint.alpha - alpha) < 1e-6 && r.slant === slant
-        && (r.stroke ?? 0) === stroke;
+        && (r.stroke ?? 0) === stroke && (r.join ?? 0) === (stroke ? join : 0);
       const gap = r ? pen - r.pen : 0, joined = near && gap > -1 && gap < size * 1.5;
       // (a gap the width of a space is the space between two words: it is written as one, in the face of the word before it or of the one after, so the text reads "word word", not "wordword")
       const spaced = !!r && joined && gap - this.spacing > size * 0.12;
@@ -310,7 +314,7 @@ export class PdfDraw {
         const lead = r && spaced && !r.spaced ? spaceIn(chain, found.link) : null;
         this.flush();
         const items = lead ? [{ x: pen - lead.adv, gid: lead.gid, adv: lead.adv }, { x: pen, gid: found.gid, adv }] : [{ x: pen, gid: found.gid, adv }];
-        this.run = { key: this.key(), chain, link: found.link, size, slant, y, paint: { rgb, alpha }, items, pen: pen + adv, spaced: false, ...(stroke ? { stroke } : {}) };
+        this.run = { key: this.key(), chain, link: found.link, size, slant, y, paint: { rgb, alpha }, items, pen: pen + adv, spaced: false, ...(stroke ? { stroke, join } : {}) };
       }
       pen += adv;
     }
