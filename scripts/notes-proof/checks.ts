@@ -248,3 +248,62 @@ export function clippedLabels(texts: readonly { t: string; r: Rect }[], box: Rec
   }
   return out;
 }
+
+/**
+ * Rule 9: the marks of a printed text are right in every block (a paragraph, a list item, a heading, a caption, a table cell). One fault a kind and block: a doubled space, a space before a
+ * comma, full stop, semicolon, colon, closing bracket or percent sign, a comma, semicolon or colon run into the next letter, a doubled comma or full stop, an unbalanced bracket or quotation, a
+ * number run into its unit ("5mmHg"), a unit spelt another way ("mm Hg", "mmhg"), and a word said twice in a row ("the the"). A no-break space is a space the writer chose: never a fault.
+ */
+export interface TextFault { kind: string; at: string }
+const ABBREV = new Set(['e.g', 'i.e', 'vs', 'approx', 'Fig', 'Figs', 'Dr', 'al', 'cf', 'no', 'No', 'etc', 'ca', 'pp', 'Table']);
+export function textFaults(text: string): TextFault[] {
+  const out: TextFault[] = [], at = (m: RegExpMatchArray): string => text.slice(Math.max(0, (m.index ?? 0) - 14), (m.index ?? 0) + 18).replace(/\s+/g, ' ');
+  const add = (kind: string, re: RegExp, keep: (m: RegExpMatchArray) => boolean = () => true): void => { for (const m of text.matchAll(re)) if (keep(m)) out.push({ kind, at: at(m) }); };
+  add('doubled space', /\S {2,}\S/g);
+  add('space before a mark', /\S +[,.;:)%]/g, (m) => !/\.\.\.$|…$/.test(m[0]) && !/^\S\s+\.\s*$/.test(m[0]));
+  add('mark run into a letter', /[a-z][,;:][A-Za-z]/g, (m) => !/^[a-z]:[A-Za-z]$/.test(m[0]) || false);
+  add('doubled mark', /,,|;;|(?<!\.)\.\.(?!\.)|,\.|\.,/g, (m) => !/e\.g\.,|i\.e\.,|vs\.,|al\.,|Fig\.,/.test(text.slice(Math.max(0, (m.index ?? 0) - 4), (m.index ?? 0) + 2)));
+  add('number run into its unit', /\d(?:mmHg|cm\/s|L\/min|mL\/min|mg\/dL|mmol\/L|g\/dL|ng\/mL|mEq\/L|kPa|IU\/L|U\/L|mL|kg|mm)\b/g);
+  add('unit spelt another way', /\bmm Hg\b|\bmmhg\b|\bMmHg\b|\bmmHG\b/g);
+  add('word said twice', /\b([A-Za-z]{3,}) \1\b/g, (m) => !/^(that|had)$/i.test(m[1]!));
+  const bal = (o: string, c: string, kind: string): void => { if ((text.split(o).length - 1) !== (text.split(c).length - 1)) out.push({ kind, at: text.slice(0, 40).replace(/\s+/g, ' ') }); };
+  bal('(', ')', 'unbalanced bracket'); bal('\u201C', '\u201D', 'unbalanced quotation');
+  add('lower-case after a full stop', /\b([A-Za-z.]{2,})\. [a-z]/g, (m) => !ABBREV.has(m[1]!.replace(/\.$/, '')) && !/^[A-Za-z]\.[A-Za-z]/.test(m[1]!));
+  return out;
+}
+
+/** Rule 10: no two texts print over each other. Boxes in mm; two overlap where their common area is over `share` of the smaller one. Each fault is a pair. */
+export function overlappingTexts(boxes: readonly { t: string; r: Rect; id: number }[], share = 0.25): { a: string; b: string; at: Rect }[] {
+  const out: { a: string; b: string; at: Rect }[] = [];
+  const sorted = [...boxes].sort((p, q) => p.r.x0 - q.r.x0);
+  for (let i = 0; i < sorted.length; i++) {
+    const a = sorted[i]!;
+    for (let j = i + 1; j < sorted.length && sorted[j]!.r.x0 < a.r.x1; j++) {
+      const b = sorted[j]!;
+      if (a.id === b.id) continue;
+      const w = Math.min(a.r.x1, b.r.x1) - b.r.x0, h = Math.min(a.r.y1, b.r.y1) - Math.max(a.r.y0, b.r.y0);
+      if (w <= 0 || h <= 0) continue;
+      const small = Math.min((a.r.x1 - a.r.x0) * (a.r.y1 - a.r.y0), (b.r.x1 - b.r.x0) * (b.r.y1 - b.r.y0));
+      if (small > 0 && (w * h) / small > share) out.push({ a: a.t, b: b.t, at: { x0: b.r.x0, y0: Math.max(a.r.y0, b.r.y0), x1: b.r.x0 + w, y1: Math.max(a.r.y0, b.r.y0) + h } });
+    }
+  }
+  return out;
+}
+
+/** Rule 11: a word is not cut by the box that holds it: a text box that passes the edge of the nearest clipping ancestor (overflow hidden) by more than `tol` mm is cut. */
+export function cutWords(words: readonly { t: string; r: Rect; clip: Rect | null }[], tol = 0.5): { t: string; at: Rect; by: number }[] {
+  const out: { t: string; at: Rect; by: number }[] = [];
+  for (const w of words) {
+    if (!w.clip) continue;
+    const by = Math.max(w.clip.x0 - w.r.x0, w.r.x1 - w.clip.x1, w.clip.y0 - w.r.y0, w.r.y1 - w.clip.y1);
+    if (by > tol) out.push({ t: w.t, at: w.r, by: Math.round(by * 10) / 10 });
+  }
+  return out;
+}
+
+/** Rule 12: the last line of a paragraph of three lines or more is not a lone short word (a widow): `lines` are each line's words, in order. */
+export function widowLine(lines: readonly (readonly string[])[], max = 5): boolean {
+  if (lines.length < 3) return false;
+  const last = lines[lines.length - 1]!;
+  return last.length === 1 && last[0]!.replace(/[^\p{L}\p{N}]/gu, '').length <= max;
+}

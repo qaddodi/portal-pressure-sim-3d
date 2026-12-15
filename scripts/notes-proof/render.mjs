@@ -196,12 +196,41 @@ async function probeSheets([cpm, inkSeen]) {
       // (a name's halo is a second text of the same words under it: each is counted once)
       for (const c of C.clippedLabels(own, f.r)) if (!clipped.some((o) => o.t === c.t && Math.abs(o.at.x0 - r1(c.at.x0)) < 0.2 && Math.abs(o.at.y0 - r1(c.at.y0)) < 0.2)) clipped.push({ ...c, name: own.find((o) => o.t === c.t && o.r === c.at)?.name ?? '', figure: f.title, no: f.no, at: box(c.at) });
     }
+    // rules 9 to 12: the marks of every block's text, texts over each other, a word cut by its box, a lone short last line
+    const blockEls = [...sh.querySelectorAll('p, li, h1, h2, h3, h4, td, th, dt, dd')].filter((e) => !e.closest('svg') && !e.querySelector('p, li, h1, h2, h3, h4, td, th'));
+    const seenText = new Set(), marks = [];
+    for (const e of blockEls) {
+      const txt = (e.textContent ?? '').replace(/\u00AD/g, '').trim();
+      if (!txt || seenText.has(txt)) continue;
+      seenText.add(txt);
+      for (const f of C.textFaults(txt)) marks.push({ ...f, in: where(e) });
+    }
+    const keyed = new Map(), ids = [];
+    const idOf = (k) => { if (!keyed.has(k)) keyed.set(k, keyed.size); return keyed.get(k); };
+    for (const w of words) if (!w.foot && w.el && !String(w.t).startsWith('initial ')) ids.push({ t: w.t, r: w.r, id: idOf(`b${[...sh.querySelectorAll('*')].indexOf(w.el.closest('p, li, h1, h2, h3, h4, td, th, figcaption') ?? w.el)}`) });
+    for (const e of sh.querySelectorAll('svg text')) {
+      if (e.closest('defs') || !(e.textContent ?? '').trim()) continue;
+      const r = mm(e.getBoundingClientRect());
+      if (r.x1 > r.x0) ids.push({ t: (e.textContent ?? '').trim().slice(0, 40), r, id: idOf(`s${(e.textContent ?? '').trim()}|${Math.round(r.x0)}|${Math.round(r.y0)}`) });
+    }
+    const overlaps = C.overlappingTexts(ids).map((o) => ({ ...o, at: box(o.at) }));
+    const clipOf = (e) => { for (let x = e.parentElement; x && x !== sh; x = x.parentElement) { const c = getComputedStyle(x); if (c.overflowX !== 'visible' || c.overflowY !== 'visible') return mm(x.getBoundingClientRect()); } return null; };
+    const cut = C.cutWords(words.filter((w) => !w.foot && w.el).map((w) => ({ t: w.t, r: w.r, clip: clipOf(w.el) }))).map((c) => ({ ...c, at: box(c.at) }));
+    const byBlock = new Map();
+    for (const w of words) { const b = w.el?.closest('p, li'); if (b && !b.closest('svg, .sheet-head, .sheet-foot, figure')) { (byBlock.get(b) ?? byBlock.set(b, []).get(b)).push(w); } }
+    const widows = [];
+    for (const [b, ws] of byBlock) {
+      const rows = new Map();
+      for (const w of ws) { const k = Math.round(((w.r.y0 + w.r.y1) / 2) / 1.2); (rows.get(k) ?? rows.set(k, []).get(k)).push(w.t); }
+      const lines = [...rows.entries()].sort((a, c) => a[0] - c[0]).map((x) => x[1]);
+      if (C.widowLine(lines)) widows.push({ t: lines.at(-1).join(' '), at: box(ws.at(-1).r), in: where(b) });
+    }
     const content = [...words.filter((w) => !w.foot).map((w) => w.r), ...figs.map((f) => f.r),
       ...[...sh.querySelectorAll('svg, hr')].filter((e) => !e.parentElement.closest('svg') && !e.closest('.sheet-head, .sheet-foot')).map((e) => mm(e.getBoundingClientRect()))];
     const held = si === sheets.length - 1 ? C.afterLast(cols, content, area.y1) : [];
     out.push({ sheet: si + 1, wMm: r1(wMm), hMm: r1(hMm), area: box(area), held: held.map((h) => ({ ...h, y0: Number.isFinite(h.y0) ? h.y0 : area.y0 })),
       figures: figs.map((f) => ({ title: f.title, no: f.no, at: box(f.r), inkShare: f.inkShare ?? null, inkFailed: !!f.inkFailed })),
-      wordsNear, onInk, onPlate, clash, pending, figFaults, noInk, margin, fonts, clipped, cover: band ? box(mm(band.getBoundingClientRect())) : null,
+      wordsNear, onInk, onPlate, clash, pending, figFaults, noInk, margin, fonts, clipped, marks, overlaps, cut, widows, cover: band ? box(mm(band.getBoundingClientRect())) : null,
       initials: initials.map((x) => ({ kind: x.kind, letter: x.letter, title: x.title, at: box(x.r), faults: x.faults })) });
   }
   return out;

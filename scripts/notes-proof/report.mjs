@@ -88,6 +88,10 @@ export function writeReport(run, out) {
         for (const x of s.initials) for (const f of x.faults) rows.push(`- initial "${x.letter}" (${x.kind}, ${x.title}) at ${at(x.at)}: ${f}`);
         for (const f of s.margin ?? []) rows.push(`- margin: "${f.t}"${f.fig ? ' (a figure label)' : ''} at ${at(f.at)} is ${f.out}${f.in ? ` (in ${f.in})` : ''}`);
         for (const f of s.clipped ?? []) rows.push(`- cut label: "${f.t}" on ${f.no} ${f.figure} at ${at(f.at)} runs ${f.by} mm past its picture's edge${f.name ? ` (its name box "${f.name}")` : ''}`);
+        for (const f of s.marks ?? []) rows.push(`- text: ${f.kind}: "${f.at}"`);
+        for (const f of s.overlaps ?? []) rows.push(`- overlap: "${f.a}" over "${f.b}" at ${at(f.at)}`);
+        for (const f of s.cut ?? []) rows.push(`- cut word: "${f.t}" at ${at(f.at)} runs ${f.by} mm past its box`);
+        for (const f of s.widows ?? []) rows.push(`- widow: "${f.t}" alone on a paragraph's last line at ${at(f.at)}`);
         for (const f of s.fonts ?? []) rows.push(`- font: ${f.n} text(s) set in "${f.family}", a face the notes do not carry (first: "${f.first}")`);
         for (const f of s.pending) rows.push(`- chart waiting: "${f.words}" in ${f.title} at ${at(f.at)}`);
         if (s.noInk?.length) rows.push(`- (no ink grid on: ${s.noInk.join('; ')})`);

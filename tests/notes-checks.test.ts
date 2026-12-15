@@ -111,3 +111,34 @@ test('rule 8: a label that passes its picture\'s edge is cut (the drawing is cli
   const f = clippedLabels([t(125, 180)], box);
   assert.equal(f.length, 1); assert.equal(f[0]!.by, 5);
 });
+
+test('rule 9: the marks of a printed text: spaces, commas, units, doubled words and brackets are right, and ordinary prose is not flagged', async () => {
+  const { textFaults } = await import('../scripts/notes-proof/checks.ts');
+  const kinds = (t: string) => textFaults(t).map((f) => f.kind);
+  assert.deepEqual(kinds('The HVPG is 11 mmHg (above the 10 mmHg cut-off), e.g., in SOS; see Fig. 2 and vs. the rest. A 5.5 L tap, 3 mm wide: fine.'), []);
+  assert.deepEqual(kinds('The  HVPG'), ['doubled space']);
+  assert.deepEqual(kinds('flow , then'), ['space before a mark']);
+  assert.deepEqual(kinds('flow,then'), ['mark run into a letter']);
+  assert.deepEqual(kinds('flow,, then'), ['doubled mark']);
+  assert.deepEqual(kinds('a pressure of 11mmHg'), ['number run into its unit']);
+  assert.deepEqual(kinds('11 mm Hg'), ['unit spelt another way']);
+  assert.deepEqual(kinds('the the flow'), ['word said twice']);
+  assert.deepEqual(kinds('flow (open'), ['unbalanced bracket']);
+  assert.deepEqual(kinds('He said “no'), ['unbalanced quotation']);
+  assert.deepEqual(kinds('It rose. the flow fell'), ['lower-case after a full stop']);
+});
+
+test('rules 10 to 12: overlapping texts, a word cut by its box, and a lone short last line are found; clear ones are not', async () => {
+  const { overlappingTexts, cutWords, widowLine } = await import('../scripts/notes-proof/checks.ts');
+  const b = (id: number, x0: number, y0: number, x1: number, y1: number) => ({ t: `t${id}`, id, r: { x0, y0, x1, y1 } });
+  assert.deepEqual(overlappingTexts([b(1, 10, 10, 30, 13), b(2, 31, 10, 50, 13), b(3, 10, 14, 30, 17)]), []);
+  assert.equal(overlappingTexts([b(1, 10, 10, 30, 13), b(2, 20, 10, 40, 13)]).length, 1);
+  assert.deepEqual(overlappingTexts([b(1, 10, 10, 30, 13), b(1, 20, 10, 40, 13)]), [], 'one element\'s own boxes never overlap');
+  const clip = { x0: 0, y0: 0, x1: 50, y1: 50 };
+  assert.equal(cutWords([{ t: 'rever', r: { x0: 40, y0: 10, x1: 55, y1: 13 }, clip }]).length, 1);
+  assert.deepEqual(cutWords([{ t: 'ok', r: { x0: 40, y0: 10, x1: 50.2, y1: 13 }, clip }, { t: 'free', r: { x0: 400, y0: 1, x1: 500, y1: 2 }, clip: null }]), []);
+  assert.equal(widowLine([['a', 'b'], ['c', 'd'], ['it']]), true);
+  assert.equal(widowLine([['a', 'b'], ['it']]), false, 'two lines are not judged');
+  assert.equal(widowLine([['a'], ['b'], ['hepatic']]), false);
+  assert.equal(widowLine([['a'], ['b'], ['c', 'd']]), false);
+});
