@@ -12,6 +12,9 @@ import { NETWORK, NETWORK_BY_ID, NODE_Z } from '../src/scene/vessels/network.ts'
 import { REST as AT_REST, coursesOf } from '../src/scene/vessels/shape.ts';
 import { STATIONS } from '../src/scene/labels/stations.ts';
 import { TIER_Z } from '../src/scene/frame2d.ts';
+import { TARGETS_FIG } from '../src/scene/labels/figure2d.copied.ts';
+/** A point station the 2D app lights as an organ and no vessel (the right atrium, the heart): it stands on that organ, not on a tube (tests/station-on-structure.test.ts; N2, 15 Dec). */
+const organLit = (id: string): boolean => { const t = (TARGETS_FIG as Record<string, { edges?: readonly string[]; organ?: string }>)[id]; return !!t?.organ && !t.edges?.length; };
 const nodeZ = (id: string): number => NODE_Z.get(id)!;   // (the depth the vessels that meet at a node are drawn at; the dot's own place is stations.ts nodeAt)
 
 const REST: ShotName[] = ['play', 'pick'];
@@ -61,7 +64,7 @@ test('every station dot stands on a vessel it names: inside the drawn tube (+2 p
     rig.resize(w, h);
     rig.goTo(name, fullRoom(w, h), 0, 0); rig.update(0); rig.setOrbit(orbit); rig.update(1);
     for (const s of STATIONS) {
-      if (s.kind === 'organ') continue;
+      if (s.kind === 'organ' || organLit(s.id)) continue;
     for (const u of s.slides ? [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1] : [0.5]) {
       const p = s.at(u, new Vector3());
       const near = NETWORK.filter((v) => (s.vessel ? v.id === s.vessel || !!s.pieces?.includes(v.id) : v.from === s.node || v.to === s.node));
@@ -99,9 +102,9 @@ test('a point station stands at the depth of its vessel, not on the front tier: 
   assert.ok(Math.abs(nodeZ('VAR') - end('C1a')) < 1e-6, `the varices' point ${nodeZ('VAR')} is on their course ${end('C1a')}`);
   for (const id of ['RA', 'VAR']) assert.ok(nodeZ(id) < TIER_Z.front - 0.02, `${id} is not on the front tier`);
   for (const id of ['RA', 'SIN_R', 'VAR']) assert.equal(nodeZ(id), NODE_Z.get(id), `${id}: where the vessels that meet there are drawn`);
-  // (the dot is ON a drawn tube, inside its wall: stations.ts pointAt takes the placed node (the atrium's point, between the cava's and the superior cava's ends) or the nearest point of a drawn target course;
+  // (the dot is ON a drawn tube, inside its wall: stations.ts pointAt takes the placed node or the nearest point of a drawn target course (the atrium's dot is on the heart since 15 Dec);
   //  on the 2D figure it was the node at the tier depth)
-  for (const id of ['RA', 'SIN_R', 'VAR']) {
+  for (const id of ['SIN_R', 'VAR']) {
     const p = STATIONS.find((x) => x.id === id)!.at(0, new Vector3());
     let inside = Infinity;
     for (const v of NETWORK) if (!v.feeder) for (const q of coursesOf(v, AT_REST)[0]!.pts) inside = Math.min(inside, Math.hypot(q[0]! - p.x, q[1]! - p.y, q[2]! - p.z) - v.radius);

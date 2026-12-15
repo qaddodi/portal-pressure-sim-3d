@@ -118,7 +118,7 @@ test('the figure\'s labels and key are hidden from a screen reader (the walk spe
 // (Before the cut-over this asked for the 2D figure's own places (NODE_POS_2D, the plate's organ names) through the one map. The placed anatomy moves the nodes and organs, so the same promise, that a
 //  station which is not one vessel names the place the figure draws, is asked of the placed figure: its node, or the nearest point of a drawn vessel the 2D app lights for it, and the organ's name
 //  anchor on the placed organ's front face.)
-test('a station that is not one vessel stands at its placed node or on a vessel lit for it, and an organ\'s name at the placed organ\'s anchor', async () => {
+test('a station that is not one vessel stands at its placed node, on a vessel lit for it or on the organ lit for it, and an organ\'s name at the placed organ\'s anchor', async () => {
   const { nodeAt, DOT_UNITS } = await import('../src/scene/labels/stations.ts');
   const { PLACED_ORGAN_NAMES } = await import('../src/scene/anatomy/source.ts');
   const { TARGETS_FIG } = await import('../src/scene/labels/figure2d.copied.ts');
@@ -131,9 +131,17 @@ test('a station that is not one vessel stands at its placed node or on a vessel 
   assert.equal(STATIONS.find((s) => s.id === 'SIN_R')?.kind, 'vessel', 'the right sinusoids are named on their bed');
   const points = STATIONS.filter((s) => s.kind === 'point');
   assert.ok(['RA', 'VAR'].every((id) => points.some((s) => s.id === id)), 'the right atrium and the varices are named at a point');
+  const ORGAN_OF: Record<string, string> = { heart: 'Right atrium' };
   for (const st of points) {
     const id = st.id, n = nodeAt(id);
     st.at(0.5, v);
+    // (one the 2D app lights as an organ and no vessel, the right atrium, stands on that organ's front face where its name stands: its node is the cava's end, at the heart's edge; N2, 15 Dec)
+    const tg = (TARGETS_FIG as Record<string, { edges?: readonly string[]; organ?: string }>)[id];
+    if (tg?.organ && !tg.edges?.length) {
+      const p = (PLACED_ORGAN_NAMES as Record<string, readonly [number, number, number]>)[ORGAN_OF[tg.organ]!]!;
+      assert.ok(Math.abs(v.x - x3(p[0])) < 1e-9 && Math.abs(v.y - y3(p[1])) < 1e-9 && Math.abs(v.z - p[2]) < 1e-9, `${id} stands at its organ's name anchor`);
+      continue;
+    }
     const atNode = Math.hypot(v.x - n[0], v.y - n[1], v.z - n[2]) < 1e-9;
     const onLit = ((TARGETS_FIG as Record<string, { edges?: readonly string[] }>)[id]?.edges ?? []).some((e) => {
       const def = NETWORK_BY_ID.get(e);

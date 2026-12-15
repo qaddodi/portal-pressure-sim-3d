@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const src = await import('../src/scene/anatomy/source.ts');
+const { x3, y3 } = await import('../src/scene/frame2d.ts');
 const { SHOTS, SHOT_SUBJECTS, viewReach } = await import('../src/scene/camera/shots.ts');
 const hp = await import('../src/decks/hp/cams.ts');
 const rw = await import('../src/decks/rw/cams.ts');
@@ -168,7 +169,9 @@ test('every organ name stands on its placed organ (inside its front silhouette, 
 test('the point stations stand on the placed vessels that meet there', () => {
   const near = (p: readonly number[], id: string) => Math.min(...src.placedEdge(id)!.map((q) => Math.hypot(q[0] - p[0]!, q[1] - p[1]!, q[2] - p[2]!)));
   const at = (id: string) => STATIONS.find((s) => s.id === id)!.at(0, { set(x: number, y: number, z: number) { return [x, y, z]; } } as never) as unknown as number[];
-  assert.ok(near(at('RA'), 'IVCS_RA') < 0.06, 'RA on the cava\'s end');
+  // (the right atrium is lit as the heart, no vessel: its dot stands on the heart's front face where the organ's name stands, not on the cava's end, where it read as the IVC's name; N2, 15 Dec)
+  const ra = src.PLACED_ORGAN_NAMES['Right atrium']!, p = at('RA');
+  assert.ok(Math.abs(p[0]! - x3(ra[0])) < 1e-9 && Math.abs(p[1]! - y3(ra[1])) < 1e-9 && Math.abs(p[2]! - ra[2]) < 1e-9, 'RA on the heart\'s front face');
   assert.ok(near(at('VAR'), 'C1a') < 0.02, 'the varices on C1a');
   assert.ok(near(at('GV'), 'C2') < 0.02, 'the fundal varices on C2');
 });
