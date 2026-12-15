@@ -280,7 +280,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['The “Gastric varices” talk plays both procedures.', 'Both procedures are described in “Gastric varices”.'],
   ['The buttons compare the two in the same patient.', 'The two are compared in the same patient.'],
   ['Four states of decompensated cirrhosis, each from its slide.', 'Four states of decompensated cirrhosis, each from its section above.'],
-  ['The DIPS patient has Budd–Chiari syndrome and a table of her own in that talk.', 'The DIPS patient has Budd–Chiari syndrome and a table of her own in those notes.'],
+  ['The DIPS patient has Budd–Chiari syndrome and a table of her own in that talk.', 'The DIPS patient has Budd–Chiari syndrome and a table of her own.'],
   // The first paracentesis
   ['Ask the room before showing the answer, and wait.', ''],
   [
@@ -631,7 +631,7 @@ export function textbookDeck(d: Deck): Deck {
   // (a slide the deck itself calls a deliberate exaggeration prints no reading from its state: a textbook gives no number that was made to be too big, and says the point in words)
   const real = (s: Slide): Slide => { if (!isExaggerated(s)) return s; const { tiles: _tiles, ...rest } = s; return rest; };
   const slides = d.slides.map((s0): Slide => { const s = real(s0); return {
-    ...s, kicker: textbook(s.kicker), title: textbook(s.title), line: tb(s.line), caveat: tb(s.caveat), notes: tb(s.notes), vignette: tb(s.vignette), question: tb(s.question),
+    ...s, kicker: textbook(s.kicker), title: textbook(s.title), line: tb(s.line), caveat: tb(s.caveat), notes: tb(s.notes), cite: tb(s.cite), vignette: tb(s.vignette), question: tb(s.question),
     caseQ: tb(s.caseQ), ask: askOf(s.ask), interact: s.interact ? { ...s.interact, prompt: textbook(s.interact.prompt) } : s.interact,
   }; });
   once(slides);
@@ -664,7 +664,7 @@ export const US_SPELLING: readonly (readonly [RegExp, string])[] = [
   [/\boestrogen/g, 'estrogen'], [/\bOestrogen/g, 'Estrogen'],
   [/\baetiolog/g, 'etiolog'], [/\bAetiolog/g, 'Etiolog'], [/\boedema/g, 'edema'], [/\bOedema/g, 'Edema'],
   [/\b([Hh])aem(o|a)/g, '$1em$2'], [/\banaemi/g, 'anemi'], [/\bischaemi/g, 'ischemi'], [/\boesophag/g, 'esophag'], [/\bdiarrhoea/g, 'diarrhea'],
-  [/\btumour/g, 'tumor'], [/\bcolour/g, 'color'], [/\bcentre\b/g, 'center'], [/\bpaediatric/g, 'pediatric'], [/\bfoetal/g, 'fetal'],
+  [/\btumour/g, 'tumor'], [/\bcolour/g, 'color'], [/\bcentre\b/g, 'center'], [/\bcaesarean/g, 'cesarean'], [/\bCaesarean/g, 'Cesarean'], [/\bpaediatric/g, 'pediatric'], [/\bfoetal/g, 'fetal'],
 ];
 
 /** A sentence the cards of one part (the run of slides under one kicker) repeat prints once,

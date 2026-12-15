@@ -29,12 +29,31 @@ export type Place = 'tile' | 'prose' | 'paper';
  *  "the right atrium is 3.5 mmHg" over a chart that read 3). The app is unchanged. */
 /** Whether a reading prints whole on paper: every reading in mmHg, a station or a gradient. The one rule for the notes' words, tables, readouts and keys. */
 export const paperWholeKey = (key: string): boolean => TILE[key]?.u === 'mmHg';
+/** A reading that is the difference of two others the page prints beside it, as paper works it: from those two AS PRINTED, so a reader's sum on the page gives it. The abdominal perfusion
+ *  pressure is the MAP minus the IAP (its tile's own definition): Kidney 5 printed "118/68 (85) mmHg and an IAP of 7 mmHg ... the APP is 77 mmHg", the model's 84.45 − 7.40 (design lead,
+ *  15 Dec, NUMBERS: "MAP 85 minus IAP 7 printed as APP 77"). The MAP in it is the one the blood pressure prints in its brackets (charts/mean.ts meanOf). */
+export const PAPER_DIFFERENCE: Readonly<Record<string, readonly [string, string]>> = { rpp: ['map', 'iap'] };
+/** A reading's number as paper prints it, rounded once from the model's own value; a difference from its printed parts (PAPER_DIFFERENCE); the MAP as its brackets print it. Null where
+ *  the reading is not a whole number on paper or is not known. */
+export function paperNumber(key: string, fp: Readonly<Record<string, unknown>> | null | undefined): number | null {
+  const v = fp?.[key], num = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
+  if (key === 'map') return num(v) ? meanOf(fp!.sbp as number, fp!.dbp as number, v) : null;
+  const parts = PAPER_DIFFERENCE[key];
+  if (parts) {
+    const a = paperNumber(parts[0], fp), b = paperNumber(parts[1], fp);
+    if (a != null && b != null) return a - b;
+  }
+  return paperWholeKey(key) && num(v) ? Math.round(v) : null;
+}
 /** A pressure's reading or its change, written whole for paper: every decimal number in the text rounded ("8.3" -> "8", "+17.0 vs healthy" -> "+17 vs healthy"); a change that rounds to
  *  nothing loses its sign. */
 export const paperWhole = (text: string): string => text.replace(/([+−-]?)(\d+\.\d+)/g, (_, sign: string, num: string) => {
   const r = Math.round(Number(num));
   return r === 0 ? '0' : `${sign}${r}`;
 });
+/** A pressure as a chart or a figure prints it: on paper whole, rounded ONCE from the model's own number, never from the tenth the card prints (9.46 is 9 on paper, as in the words and
+ *  the tables; rounding the card's "9.5" again made it 10 beside words that said 9: design lead, 15 Dec, NUMBERS); on screen the card's own text, `screen`, unchanged. */
+export const paperOnce = (v: number | null | undefined, paper: boolean, screen: string): string => (paper && v != null && Number.isFinite(v) ? fmt(v, 0) : screen);
 /** What a reading that is not taken says inside a sentence: lower case, no instruction, so "the HVPG is not measurable" reads as words. A slide's own words never put such a reading in a sentence
  *  (tests/prose-tokens.test.ts expands every line in every state its slide and its buttons give); this is only what a live state no slide planned prints. */
 export const PROSE_NOT_MEASURABLE = NOT_MEASURABLE.toLowerCase();
@@ -54,6 +73,9 @@ export function valueText(key: string, fp: Fp | null | undefined, whole = false,
   if (key === 'plt') return plateletReading(v);
   if (key === 'map' && mean) return `${meanOf(fp!.sbp as number, fp!.dbp as number, v)} ${T.u}`;
   if (key === 'map') return `${bp(fp!.sbp as number, fp!.dbp as number, v)} ${T.u}`;
+  // (paper: one rounding, from the model's number; a difference from its parts as printed: paperNumber)
+  const onPaper = place === 'paper' ? paperNumber(key, fp) : null;
+  if (onPaper != null) return `${fmt(onPaper, 0)}${unitAfter(T.u)}`;
   return `${fmt(v * (T.x ?? 1), whole ? 0 : T.d ?? 1)}${unitAfter(T.u)}`;
 }
 

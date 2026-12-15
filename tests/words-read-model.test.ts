@@ -8,6 +8,8 @@
 //   asked     the question's own number, the one its answer turns on (left typed until the owner rules on the case)
 //   guideline a rule's number;  trial  a trial's result;  curve  a point read off the slide's own chart;  title  a slide title (titles print no readings)
 //   start     the patient before the slide's time-lapse starts, a state no token reads yet (the token reads a slide's settled end)
+//   setting   what the slide does to the patient, not a reading of him ("a 6 L paracentesis")
+// A 'title' or a 'start' number is this patient's: it must print the model's own reading, as tests/printed-case-numbers.test.ts holds it (a title prints no braces).
 // The list only shrinks: an entry whose number is gone from the words must leave it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,7 +18,7 @@ import { copiedDecks } from './helpers-deck-chain.ts';
 import { typedReadings } from './helpers-typed-quantity.ts';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
 
-const WHY = ['other', 'asked', 'guideline', 'trial', 'curve', 'title', 'start'] as const;
+const WHY = ['other', 'asked', 'guideline', 'trial', 'curve', 'title', 'start', 'setting'] as const;
 const allowed: Record<string, string> = JSON.parse(readFileSync(new URL('./words-numbers-allowed.json', import.meta.url), 'utf8'));
 /** The fields of a slide that are not words a reader sees, or are judged elsewhere (the notes). */
 const NOT_WORDS = new Set(['id', 'notes', 'kicker', 'preset', 'params', 'action', 'ramp', 'cam', 'mark', 'callout', 'scales', 'procedure', 'tiles', 'key', 'frame', 'terms', 'labels',
@@ -41,6 +43,13 @@ test('a number the words give for the slide\'s patient is the model\'s token, no
       words(s, '', out);
       for (const [path, text] of out) for (const q of typedReadings(text)) if (TILE[q.key]) found.add(`${d.id}/${s.id} | ${path} | ${q.typed}`);
     }
+    // (the talk's own closing questions, its summary and its aims print too: carvedilol's check typed the first visit's "LSM 12 kPa, platelets 160K" beside a case that read 12.4 and 155K, and
+    // "the HVPG, measured off carvedilol, is 8 mmHg" where the model read 7; a check reads the slide it asks about with {lsm@first}: design lead, 15 Dec, NUMBERS)
+    const deckWords: [string, string][] = [];
+    d.checks.forEach((c, j) => c.forEach((t, k) => deckWords.push([`checks[${j}][${k}]`, t])));
+    if (d.summary) deckWords.push(['summary', d.summary]);
+    (d.objectives ?? []).forEach((t, j) => deckWords.push([`objectives[${j}]`, t]));
+    for (const [path, text] of deckWords) for (const q of typedReadings(text)) if (TILE[q.key]) found.add(`${d.id}/talk | ${path} | ${q.typed}`);
   }
   const typed = [...found];
   assert.deepEqual(typed.filter((e) => !(e in allowed)), [],

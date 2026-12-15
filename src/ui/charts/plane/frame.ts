@@ -60,7 +60,7 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
   // the plane as it is drawn (a summary with fit: true cuts its axes to its points, so the plot's own height is read from that one)
   const ownWords = card && pl0.key === 'never';
   const plotH = Math.round(spec.height ?? plotHeightOf(pl0, W, card, { room: spec.room }) + (ownWords ? fs * 1.3 + 6 : 0));
-  const L = planeLayout({ plane: pl0, W, H: plotH, fs, card, points: spec.points, ring: spec.ring, ringWas: spec.ringWas, stops: spec.stops });
+  const L = planeLayout({ plane: pl0, W, H: plotH, fs, card, points: spec.points, ring: spec.ring, ringWas: spec.ringWas, stops: spec.stops, oneLine: c.paper });
   const { pl, axed } = L;
   if (card && spec.walk) stepWalk(spec.walk, L, spec.stops ?? [], L.dot);
   const H = { host: card ? 'planecard' : 'plane', px: fs };

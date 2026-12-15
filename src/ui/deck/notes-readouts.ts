@@ -11,7 +11,7 @@ import { tileView, type TileView, type Fp as TileFp } from '../cards/tiles-2d.ts
 import { withResponse } from '../../decks/hp/derived-tiles.ts';
 import { NOT_MEASURABLE } from '../cuts.ts';
 import { readingName } from '../../decks/say/prose.ts';
-import { paperWholeKey, paperWhole } from '../text/tokens.ts';
+import { paperWholeKey, paperWhole, paperNumber } from '../text/tokens.ts';
 import { fmt } from '../charts/fmt.ts';
 import { hvpgBesideStent, PSG } from '../cuts.ts';
 
@@ -89,9 +89,16 @@ function wholeOf(t: TileView, f: TileFp, ref: TileFp | null): { value: string; d
   const num = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
   if (t.k === 'hvpgFall') return { value: t.text, delta: num(f.respFrom) ? `from ${fmt(f.respFrom, 0)} mmHg` : t.delta };
   const v = (f as Record<string, unknown>)[t.k], r0 = ref ? (ref as Record<string, unknown>)[t.k] : undefined;
-  if (!paperWholeKey(t.k) || t.k === 'map' || !num(v) || !/\d/.test(t.text) || BP.test(t.text)) return null;
-  const delta = !t.delta ? '' : num(r0) ? (Math.round(v) === Math.round(r0) ? 'No change' : `from ${fmt(r0, 0)}`) : paperWhole(t.delta);
-  return { value: fmt(v, 0), delta };
+  // (the number paper prints, as the words and the tables print it: tokens.ts paperNumber, the MAP as its brackets say it, the APP as the printed MAP minus the printed IAP;
+  // where it started, the same way: a blood pressure "from 84" beside a table's "118/68 (85)" was the model's MAP, not the bracket's, design lead 15 Dec, NUMBERS)
+  const now = paperNumber(t.k, f), was = ref ? paperNumber(t.k, ref) : null;
+  if (t.k === 'map') {
+    const bp = BP.exec(t.text);
+    return !bp || now == null || !t.delta || was == null ? null : { value: bp[1]!, delta: now === was ? 'No change' : `from ${was}` };
+  }
+  if (!paperWholeKey(t.k) || !num(v) || now == null || !/\d/.test(t.text) || BP.test(t.text)) return null;
+  const delta = !t.delta ? '' : num(r0) && was != null ? (now === was ? 'No change' : `from ${was}`) : paperWhole(t.delta);
+  return { value: fmt(now, 0), delta };
 }
 
 function rowOf(t: TileView, whole: { value: string; delta: string } | null = null): Readout | null {

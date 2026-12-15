@@ -10,15 +10,16 @@ export const isThreshold = (t: string, at: number, len: number): boolean =>
   BEFORE.test(t.slice(Math.max(0, at - 28), at)) || AFTER.test(t.slice(at + len, at + len + 24));
 
 /** A quantity a model reading prints: a number with a reading's unit, or a platelet count ("90K", "138,000"). */
-export const READING_QUANTITY = /(?<![\w.,{§])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s?(mmHg|kPa|g\/dL|L\/min|cm\/s|cm|mm|L(?![\w/])|K(?![\w/])|\/µL)?(?![\w/])/g;
+export const READING_QUANTITY = /(?<![\w.,{§])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s?(mmHg|kPa|g\/dL|L\/min|cm\/s|cm|mm|beats\/min|\/min|L(?![\w/])|K(?![\w/])|\/µL)?(?![\w/])/g;
 
 /** The reading a quantity names, by the last reading's name in the words before it (and its unit agreeing): null when the words name none. */
 const NAMES: readonly [RegExp, string, RegExp][] = [
-  [/\bHVPG\b/g, 'hvpg', /mmHg/], [/\bEUS-PPG\b/g, 'eus', /mmHg/], [/\bPPG\b|portal pressure gradient/g, 'ppg', /mmHg/], [/\bPSG\b/g, 'tipsDp', /mmHg/],
+  [/\bHVPG\b/g, 'hvpg', /mmHg/], [/\bEUS-PPG\b/g, 'eus', /mmHg/], [/\bPPG\b|portal pressure gradient|portosystemic (?:pressure )?gradient/gi, 'ppg', /mmHg/], [/\bPSG\b/g, 'tipsDp', /mmHg/],
   [/platelet/gi, 'plt', /K|,|µL/], [/(?<!ascitic )(?<!ascitic fluid )\balbumin\b/gi, 'salb', /g\/dL/], [/ascitic albumin/gi, 'aalb', /g\/dL/], [/total protein|\bprotein\b/gi, 'tp', /g\/dL/],
   [/\bSAAG\b/g, 'saag', /g\/dL/], [/\bLSM\b|liver stiffness/gi, 'lsm', /kPa/], [/\bSSM\b|spleen stiffness/gi, 'ssm', /kPa/],
   [/right atri\w*|\bRA\b/g, 'ra', /mmHg/], [/\bWHVP\b|wedged (?:hepatic )?(?:venous )?pressure/gi, 'whvp', /mmHg/], [/\bFHVP\b|free hepatic (?:venous )?pressure/gi, 'fhvp', /mmHg/],
-  [/\bIVC\b/g, 'ivc', /mmHg/], [/portal (?:vein )?pressure|\bPV\b/gi, 'pv', /mmHg/], [/\bspleen\b(?! stiffness)/gi, 'spleen', /cm/], [/\bMAP\b|mean arterial/g, 'map', /mmHg/],
+  [/\bIVC\b/g, 'ivc', /mmHg/], [/portal (?:vein )?pressure|\bPV\b/gi, 'pv', /mmHg/], [/\bspleen\b(?! stiffness)/gi, 'spleen', /cm/], [/\bMAP\b|mean arterial/g, 'map', /mmHg/], [/heart rate|\bHR\b|pulse/gi, 'hr', /\/min/],
+  [/\bAPP\b|abdominal perfusion/gi, 'rpp', /mmHg/], [/\bIAP\b|intra-abdominal pressure|bladder pressure/gi, 'iap', /mmHg/],
   [/hemoglobin|\bHb\b/g, 'hb', /g\/dL/], [/\bascites\b/gi, 'asc', /\bL\b/], [/esophageal varix|esophageal varices/gi, 'varix', /mm/], [/fundal varix|gastric varix|fundal varices/gi, 'gv', /mm/],
   [/portal (?:vein )?velocity|portal vein flow velocity/gi, 'pvVel', /cm\/s/], [/portal (?:vein )?flow/gi, 'pvFlow', /L\/min/],
 ];

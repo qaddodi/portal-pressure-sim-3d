@@ -3,6 +3,7 @@ import { SAAG_PORTAL, TP_HIGH, saagPortal, tpHigh } from '../../../engine/hales/
 import { NO_ASC } from '../tiles.generated.ts';
 import { fmt } from '../fmt.ts';
 import { wrapWords } from '../trial/model.ts';
+import { leadHitsBox, segDisc } from '../dot-labels.ts';
 import type { Measure } from '../flows/layout.ts';
 
 export { SAAG_PORTAL, TP_HIGH };
@@ -56,7 +57,9 @@ export interface GDot { cx: number; cy: number; r: number; look: string }
 export interface SaagLayout { texts: GText[]; rects: GRect[]; lines: GLine[]; dots: GDot[]; H: number; plot: { L: number; T: number; pw: number; ph: number } }
 
 /** The plane's drawing at width W and card type size f. Pure. plotH: the plot's height when the card's room asks for less than the width gives (never under 100). */
-export function saagLayout(W: number, f: number, meas: Measure, pts: readonly Pt[], { read = null, source = false, plotH = 0, whys = false }: { read?: string | null; source?: boolean; plotH?: number; whys?: boolean } = {}): SaagLayout {
+export interface SaagOpts { read?: string | null; source?: boolean; plotH?: number; whys?: boolean; oneLine?: boolean }
+export function saagLayout(W: number, f: number, meas: Measure, pts: readonly Pt[], opts: SaagOpts = {}): SaagLayout {
+  const { read = null, source = false, plotH = 0, whys = false, oneLine = false } = opts;
   const texts: GText[] = [], rects: GRect[] = [], lines: GLine[] = [], dots: GDot[] = [];
   const px = (look: string) => sizeOf(look, f), wt = (look: string) => TYPE[look]![0];
   const mt = (s: string, look: string) => meas(s, px(look), wt(look));
@@ -78,9 +81,10 @@ export function saagLayout(W: number, f: number, meas: Measure, pts: readonly Pt
   let y = T + ph + tk * 1.15 + axl * 1.35 + f * 0.3;
   // (a cause's name is its long one, "Right heart failure", unless that takes more than 45 % of the plot's width: then its short one, "Heart failure"; src/decks/names.ts)
   const labelOf = (p: Pt) => (p.short && mt(p.name, 'saag.pl') > pw * 0.45 ? p.short : p.name);
+  type Side = 'start' | 'end' | 'middle';
   const placed = pts.map((p) => ({
     p, x: X(p.tp), y: Y(p.saag), w: mt(labelOf(p), 'saag.pl'), label: labelOf(p),
-    rr: p.own ? rc : r, side: 'start' as 'start' | 'end', ly: 0 }));
+    rr: p.own ? rc : r, side: 'start' as Side, ly: 0, ox: 0 }));
   // (a name may stand on two lines, split at a space: its widest line is its width)
   const widthOf = (_p: Pt, label: string) => Math.max(...label.split('\n').map((l) => mt(l, 'saag.pl')));
   const twoLines = (name: string): string | null => {
@@ -96,9 +100,12 @@ export function saagLayout(W: number, f: number, meas: Measure, pts: readonly Pt
   //  at its dot's height, then a step up or down at a time; failing all, the one that covers least.)
   // (a point the engine does not make is marked by its open ring alone: no second line of words about the model under its name)
   const hOf = (q: (typeof placed)[number]) => pl * 1.05 + (q.label.split('\n').length - 1) * pl * 1.1;
-  const boxOf = (q: (typeof placed)[number], side: 'start' | 'end', ly: number) => {
-    const tx = side === 'start' ? q.x + q.rr + f * 0.35 : q.x - q.rr - f * 0.35;
-    const [x0, x1] = side === 'start' ? [tx, tx + q.w] : [tx - q.w, tx];
+  // (a name's x: beside its dot, `ox` further out, or centred over or under it and kept inside the plane)
+  const textX = (q: (typeof placed)[number], side: Side, ox: number) =>
+    side === 'start' ? q.x + q.rr + f * 0.35 + ox : side === 'end' ? q.x - q.rr - f * 0.35 - ox : Math.min(Math.max(q.x, 2 + q.w / 2), W - 2 - q.w / 2);
+  const boxOf = (q: (typeof placed)[number], side: Side, ly: number, ox = q.ox) => {
+    const tx = textX(q, side, ox);
+    const [x0, x1] = side === 'start' ? [tx, tx + q.w] : side === 'end' ? [tx - q.w, tx] : [tx - q.w / 2, tx + q.w / 2];
     return { x0, x1, y0: ly - pl * 0.7, y1: ly - pl * 0.7 + hOf(q) };
   };
   type Box = { x0: number; x1: number; y0: number; y1: number };
@@ -107,6 +114,8 @@ export function saagLayout(W: number, f: number, meas: Measure, pts: readonly Pt
   for (const [t, y] of [[ZONE_WORDS.portal, T + ql * 1.15], [ZONE_WORDS.none, T + ph - ql * 0.4]] as const) walls.push({ x0: L + f * 0.4, x1: L + f * 0.4 + mt(t, 'saag.ql'), y0: y - ql * 0.85, y1: y + ql * 0.25 });
   // (a label never stands on a cut-off line: the dotted lines at the SAAG and protein cut-offs are walls too, so "Budd–Chiari syndrome" is not struck through by the protein line)
   walls.push({ x0: xc - 1.5, x1: xc + 1.5, y0: T, y1: T + ph }, { x0: L, x1: L + pw, y0: yc - 1.5, y1: yc + 1.5 });
+  // (a place with no area on a name, a dot or a wall is clear; on paper the small push outward that ranks the places is not area)
+  const clearCost = (c: number) => (oneLine ? c < 0.5 : c === 0);
   const yLo = T + pl * 0.8, yHi = T + ph - pls * 0.4, step = pl * 0.55;
   placed.sort((a, b) => a.y - b.y);
   const taken: Box[] = [];
@@ -114,32 +123,59 @@ export function saagLayout(W: number, f: number, meas: Measure, pts: readonly Pt
     const own: 'start' | 'end' = q.x + q.rr + f * 0.35 + q.w <= W ? 'start' : 'end';
     const other: 'start' | 'end' = own === 'start' ? 'end' : 'start';
     const dotsElse = placed.filter((o) => o !== q).map((o) => ({ x0: o.x - o.rr - pad, x1: o.x + o.rr + pad, y0: o.y - o.rr - pad, y1: o.y + o.rr + pad }));
-    let best: { side: 'start' | 'end'; ly: number; cost: number; label: string } | null = null;
+    let best: { side: Side; ly: number; cost: number; label: string; ox: number } | null = null;
     // (the cause's long name first, then its short one where the long one cannot stand clear)
-    const two = twoLines(q.p.name);
+    // (on paper a name is never wrapped: its long name or its short one, on one line)
+    const two = oneLine ? null : twoLines(q.p.name);
     for (const label of [...new Set([q.p.name, ...(two ? [two] : []), ...(q.p.short ? [q.p.short] : [])])]) {
       q.label = label; q.w = widthOf(q.p, label);
-      for (let k = 0; k <= 24 && !(best && best.cost === 0 && best.label === label); k++) {
+      for (let k = 0; k <= 24 && !(best && clearCost(best.cost) && best.label === label); k++) {
         const dy = k === 0 ? 0 : (k % 2 ? -1 : 1) * Math.ceil(k / 2) * step;
-        for (const side of [own, other]) {
-          const ly = Math.min(Math.max(q.y + dy, yLo), yHi), bx = boxOf(q, side, ly);
+        // (on paper a name that has no clear place beside its dot stands further out, and a leader says whose it is)
+        const outs = oneLine ? [0, 1.5 * f, 3 * f, 5 * f, 8 * f] : [0];
+        const sides: Side[] = oneLine ? [own, other, 'middle'] : [own, other];
+        for (const ox of outs) for (const side of sides) {
+          if (side === 'middle' && ox) continue;
+          // (over or under the dot: a step off its middle by the dot's radius and a line)
+          const off = side === 'middle' ? (dy >= 0 ? 1 : -1) * (q.rr + pl) : 0;
+          const ly = Math.min(Math.max(q.y + dy + off, yLo), yHi), bx = boxOf(q, side, ly, ox);
           if (bx.x0 < 0 || bx.x1 > W) continue;
-          const cost = [...dotsElse, ...walls, ...taken].reduce((c, o) => c + hit(bx, o), 0);
-          if (!best || cost < best.cost) best = { side, ly, cost, label };
-          if (cost === 0) break;
+          const cost = [...dotsElse, ...walls, ...taken].reduce((c, o) => c + hit(bx, o), 0) + ox * 0.001 + (side === 'middle' ? 0.2 : 0);
+          if (!best || cost < best.cost) best = { side, ly, cost, label, ox };
+          if (clearCost(cost) && ox === 0) break;
         }
       }
-      if (best && best.cost === 0) break;
+      if (best && clearCost(best.cost)) break;
     }
     q.label = best ? best.label : labelOf(q.p); q.w = widthOf(q.p, q.label);
-    q.side = best ? best.side : own; q.ly = best ? best.ly : Math.min(Math.max(q.y, yLo), yHi);
+    q.ox = best ? best.ox : 0; q.side = best ? best.side : own; q.ly = best ? best.ly : Math.min(Math.max(q.y, yLo), yHi);
     taken.push(boxOf(q, q.side, q.ly));
   }
   for (const q of placed) {
     dots.push({ cx: q.x, cy: q.y, r: q.p.modeled ? q.rr : q.rr - 0.75, look: !q.p.modeled ? 'saag.ptx' : q.p.own ? 'saag.pt.cur' : 'saag.pt' });
-    const tx = q.side === 'start' ? q.x + q.rr + f * 0.35 : q.x - q.rr - f * 0.35;
+    const tx = textX(q, q.side, q.ox);
     const ln = q.label.split('\n');
     ln.forEach((l, i) => say(tx, q.ly + pl * 0.34 + i * pl * 1.1, l, 'saag.pl', q.side));
+    if (oneLine) {
+      // (on paper a name that stands off its own dot, or as near another dot as its own, has a leader that ends on its dot: the eye gives a word to the nearest dot, whatever sits between)
+      const b = boxOf(q, q.side, q.ly), edge = (o: { x: number; y: number; rr: number }) => Math.hypot(Math.max(b.x0 - o.x, 0, o.x - b.x1), Math.max(b.y0 - o.y, 0, o.y - b.y1)) - o.rr;
+      const mine = edge(q), rest = Math.min(Infinity, ...placed.filter((o) => o !== q).map(edge));
+      if (mine > f * 0.9 || rest - mine < f * 0.7) {
+        // (the leader leaves the name's nearest edge point, or the middle of its near edge, whichever runs clear of every other name and dot)
+        const mid = q.side === 'start' ? b.x0 : q.side === 'end' ? b.x1 : (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2;
+        const from = [[Math.min(Math.max(q.x, b.x0), b.x1), Math.min(Math.max(q.y, b.y0), b.y1)], [mid, my], [mid, b.y0 + 1], [mid, b.y1 - 1], [(b.x0 + b.x1) / 2, q.y < my ? b.y0 : b.y1]];
+        const others = placed.filter((o) => o !== q);
+        const hits = (g: number[], o: (typeof placed)[number]) => {
+          const ob = boxOf(o, o.side, o.ly);
+          return leadHitsBox(g, [ob.x0 - 1, ob.y0 - 1, ob.x1 + 1, ob.y1 + 1]) || segDisc(g, o.x, o.y) < o.rr + 1;
+        };
+        const through = (g: number[]) => others.some((o) => hits(g, o));
+        for (const [ex, ey] of from) {
+          const dd = Math.hypot(q.x - ex!, q.y - ey!), g = [ex!, ey!, q.x - ((q.x - ex!) / dd) * (q.rr + 1), q.y - ((q.y - ey!) / dd) * (q.rr + 1)];
+          if (dd > q.rr + 2 && !through(g)) { lines.push({ pts: g, look: 'saag.axis' }); break; }
+        }
+      }
+    }
   }
   if (read) {
     const rl = wrapWords(read, W, px('saag.read'), wt('saag.read'), meas, 4), rh = px('saag.read') * 1.32;

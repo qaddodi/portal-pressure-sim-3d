@@ -232,6 +232,14 @@ export const RULES = {
     },
   },
   /** Time comes from the clock: no performance.now, Date.now, setTimeout or setInterval outside src/clock (the allowance falls with the one-source-of-time work). */
+  /** A printed number is rounded once, from the model's own value (design lead, 15 Dec 2026, NUMBERS: the words read 9 where a chart read 10, because 9.46 printed "9.5" on the card and
+   *  `paperWhole` rounded that tenth again). `paperWhole` rewrites numbers already in a text, so it may only stand where the raw value is gone; a chart or a figure that has the model's
+   *  number prints it with `paperOnce(v, paper, screenText)` (ui/text/tokens.ts). Held on the charts, which always have the model's number; a figure's name text read off the 3D label
+   *  (deck/figures/svg.ts) carries its own once-rounded reading (`lab.whole`). A use where no raw value exists says `lint-ok paper-round-twice: <why>`. */
+  'paper-round-twice': {
+    applies: (p) => !vendored(p) && under(p, 'src/ui/charts'),
+    visit: (n) => n.type === 'CallExpression' && unwrap(n.callee)?.type === 'Identifier' && unwrap(n.callee).name === 'paperWhole',
+  },
   'raw-time': {
     applies: (p) => !vendored(p) && !under(p, 'src/clock'),
     visit: (n) => n.type === 'CallExpression' && ['performance.now', 'Date.now', 'setTimeout', 'setInterval', 'window.setTimeout', 'window.setInterval', 'globalThis.setTimeout', 'globalThis.setInterval'].includes(dotted(unwrap(n.callee))),

@@ -89,17 +89,13 @@
    "teaching | title Anticoagulation | 2 months"
   ],
   "src/decks/ag/carvedilol.copied.ts": [
-   "teaching | measurement LSM | 12 kPa",
-   "teaching | carvedilol is | 8 mmHg",
-   "case | title LSM | 12 kPa",
-   "case | LSM of | 12 kPa",
+   "case | title LSM | 12.4 kPa",
    "model | falls about | 7%",
    "model | responder about | 19%",
    "model | responder about | 27%",
    "case | LSM is | 18 kPa",
    "case | line After | 1.3 L",
-   "case | of the | 1.3 L",
-   "case | gradient is | 9 mmHg"
+   "case | of the | 1.3 L"
   ],
   "src/decks/ag/cause-treated.copied.ts": [
    "case | fallen from | 15 to 9 kPa",
@@ -109,7 +105,7 @@
    "teaching | or more | 24%",
    "teaching | year1 name | 1 year",
    "case | Does a | 12%",
-   "case | LSM of | 15 kPa",
+   "case | LSM of | 15.3 kPa",
    "case | line A | 12%",
    "model | falls from | 100%",
    "model | 100% to | 88%",
@@ -303,8 +299,6 @@
    "teaching | often pentagons | 40 %"
   ],
   "src/decks/hp/data/masld.copied.ts": [
-   "teaching | HVPG of | 11 mmHg",
-   "teaching | PPG of | 14 mmHg",
    "teaching | LSM of | 27 kPa",
    "case | CSPH loses | 12%",
    "case | falling from | 15 to 10 kPa",
