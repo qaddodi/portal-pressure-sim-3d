@@ -485,10 +485,10 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Every option lowers the PPG; shunts bypass the liver",
    "line": "The drugs lower the PPG a little and liver blood flow with it. The stents and shunts lower the PPG further and send portal blood around the liver; the artery holds the flow.",
-   "notes": "Each dot is the same patient after one treatment, calculated by the model from the state on screen; the ring is his current state. Portal blood bypassing the liver is the link to HE: the more of it, the more of what the intestine absorbs reaches the brain without first-pass clearance. The 10 mm stent's dot sits lower and further right than the 8 mm stent's, which is why the narrowest stent that controls the indication is chosen. The chart puts the shunted share of the blood across.",
+   "notes": "Each dot is the same patient after one treatment, calculated by the model from the state on screen; the ring is his current state. Portal blood bypassing the liver is the link to HE: the more of it, the more of what the intestine absorbs reaches the brain without first-pass clearance. The 10 mm stent's dot sits lower and further right than the 8 mm stent's, which is why the narrowest stent that controls the indication is chosen. The horizontal axis is the shunted share of the blood.",
    "ask": [
     "Why is the narrowest stent that controls the indication the one to choose?",
-    "A wider stent lowers the PPG further but diverts more portal blood around the liver, and HE follows the blood that bypasses it."
+    "A wider stent lowers the PPG further but diverts more portal blood around the liver, and the risk of HE rises with the share that bypasses the liver."
    ]
   },
   {
@@ -594,10 +594,10 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "In these patients each shunt trades gradient for liver bypass",
    "line": "The more portal blood bypasses the liver, the lower the gradient and the higher the model's HE risk. The healthy row is the reference; the rows below it come from three patients with cirrhosis, so their differences are the shunt and the disease together.",
-   "notes": "Spontaneous and placed shunts make the same trade. Closing or narrowing a shunt reverses the trade. Treat the precipitant and give lactulose and rifaximin first; turn to the shunt only when HE recurs.",
+   "notes": "A spontaneous shunt and a placed one have the same trade-off, and closing or narrowing either reverses it. Treat the precipitant and give lactulose and rifaximin first; turn to the shunt only when HE recurs.",
    "ask": [
     "What is the trade-off of every portosystemic shunt?",
-    "A lower portal pressure gradient for less portal blood through the liver, and more HE."
+    "A lower portal pressure gradient, with less portal blood through the liver and more HE."
    ]
   }
  ]

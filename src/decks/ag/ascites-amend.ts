@@ -28,8 +28,8 @@ export const AMEND = {
     lines: [
       ['A day after the paracentesis with no albumin, the urine sodium is {una} and renin is {renin}.',
         'A day after the paracentesis with no albumin, the ascites is {asc}, the urine sodium is {una} and renin is {renin}.'],
-      ['With albumin given at the paracentesis, a day later the urine sodium is {una} and renin is {renin}, a smaller answer.',
-        'With albumin given at the paracentesis, the ascites a day later is {asc} as well, the urine sodium is {una} and renin is {renin}, a smaller answer.'],
+      ['With albumin given at the paracentesis, a day later the urine sodium is {una} and renin is {renin}, a smaller response.',
+        'With albumin given at the paracentesis, the ascites a day later is {asc} as well, the urine sodium is {una} and renin is {renin}, a smaller response.'],
     ],
   },
   lvpNotes: {
@@ -37,7 +37,7 @@ export const AMEND = {
     swaps: [
       ['In the model, albumin raises the serum albumin and the plasma oncotic pressure, and the ascites reaccumulates more slowly on "Ascites returns in two weeks". ',
         'In the model, albumin raises the serum albumin, and it wears off over the following days. '
-        + 'The belly refills at the same pace with or without it, since the sodium the kidney keeps sets that. '],
+        + 'The ascites reaccumulates at the same rate with or without it, because renal sodium retention sets that rate. '],
       ['AKI and faster reaccumulation of ascites.', 'AKI and an earlier readmission.'],
     ],
   },

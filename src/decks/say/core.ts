@@ -153,12 +153,12 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
   ascites: {
     start: 'She is well, with CSPH and small varices. Ascites begins in the sinusoids: pressure pushes plasma into the space of Disse, and the lymphatics carry it away.',
     lymph: 'At this sinusoidal pressure the liver makes several times its usual lymph. The lymphatics still carry it all, but they are close to capacity.',
-    fill: 'Two months of the disease clock. Sinusoidal pressure climbs, lymph outruns the lymphatics, and the ascites builds on the chart.',
+    fill: 'Two months of the disease clock. Sinusoidal pressure climbs, lymph production exceeds what the lymphatics drain, and the ascites builds on the chart.',
     balance: 'The lymphatics carry many times their usual flow and still fall behind, so the rest weeps from the liver surface.'
       + ' The peritoneum takes most of it back; the difference is the ascites that accumulates each day.',
     where: 'Four patients, a similar portal vein pressure. Press each and read where the pressure falls along the lobule. Only where the sinusoids carry it does ascites form.',
     'where-sin': 'Behind a presinusoidal block the sinusoids stay near normal, so the liver makes little extra lymph. Press Cirrhosis and the lymph passes what the lymphatics carry.',
-    'where-fig': 'Same varices, same spleen. On the left the abdomen stays dry; on the right it fills, because the sinusoids carry the pressure.',
+    'where-fig': 'Same varices, same spleen. On the left there is no ascites; on the right it forms, because the sinusoids carry the pressure.',
     ladder: 'Read down the rows as the blood flows. Ascites follows the sinusoidal pressure, not the portal vein pressure.',
     saag: 'One diagnostic paracentesis. A SAAG {fact:saag.ge-1p1-gdl} means portal hypertension; the total protein then tells cirrhosis from the heart.',
     walls: 'A congested sinusoid keeps its fenestrae, so the ascites is protein-rich. Cirrhosis closes them, so cirrhotic ascites is protein-poor.',

@@ -470,7 +470,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "Did a larger trial in Child–Pugh B and C find the same?",
    "cite": "Baveno VIII 5.31",
    "line": "This trial took a wider group than today's criteria, any Child–Pugh B or C. Transplant-free survival was again better with a preemptive covered TIPS.",
-   "notes": "The second preemptive TIPS trial (Lv, Lancet Gastroenterol Hepatol 2019) randomized 132 patients with Child–Pugh B or C cirrhosis and acute variceal bleeding, two to a preemptive covered TIPS for each to standard care, after vasoactive drugs and endoscopic therapy. The hazard ratio for transplant-free survival was 0.50. Today's criteria are those of Baveno VIII 5.31. The figure is the same stent: the model's mechanism does not change with the trial.",
+   "notes": "The second preemptive TIPS trial (Lv, Lancet Gastroenterol Hepatol 2019) randomized 132 patients with Child–Pugh B or C cirrhosis and acute variceal bleeding, two to a preemptive covered TIPS for each to standard care, after vasoactive drugs and endoscopic therapy. The hazard ratio for transplant-free survival was 0.50. Today's criteria are in Baveno VIII 5.31. The figure is the same stent: the model's mechanism does not change with the trial.",
    "ask": [
     "What did the 2019 preemptive TIPS trial add to the 2010 one?",
     "It enrolled any Child–Pugh B or C patient and again found better transplant-free survival with a preemptive covered TIPS."

@@ -53,8 +53,8 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "title": "A man with CSPH who has never decompensated",
    "cite": "Baveno VIII 3.15",
    "vignette": "A 47-year-old man with alcohol-associated cirrhosis has about eight drinks a day. He has never had ascites or variceal bleeding, and his platelets are {plt}.",
-   "line": "The HVPG is {hvpg} ({fact:csph.hvpg}): CSPH, with no ascites or variceal bleeding. Baveno VIII advises carvedilol, and he starts it now; the injury goes on.",
-   "notes": "Source: Baveno VIII 3.15. Clinically significant portal hypertension identifies the patients at risk of decompensation. The nonselective beta-blocker (NSBB) is given to prevent decompensation, and Baveno VIII also advises treating the cause. He is treated as he would be: carvedilol from this visit, and he keeps drinking, so the injury continues.",
+   "line": "The HVPG is {hvpg} ({fact:csph.hvpg}): CSPH, with no ascites or variceal bleeding. Baveno VIII advises carvedilol, and he starts it now; he keeps drinking.",
+   "notes": "Source: Baveno VIII 3.15. Clinically significant portal hypertension identifies the patients at risk of decompensation. The nonselective beta-blocker (NSBB) is given to prevent decompensation, and Baveno VIII also advises treating the cause. He gets standard care: carvedilol from this visit. He keeps drinking, so the injury continues.",
    "ask": [
     "What does Baveno VIII advise for compensated cirrhosis with CSPH?",
     "Treat the cause, and start a nonselective beta-blocker, preferably carvedilol, to prevent decompensation."
@@ -133,7 +133,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "notes": "Decompensation is the first episode of ascites, variceal bleeding or overt hepatic encephalopathy, and ascites is the most common first event. It changes the prognosis: median survival falls from {fact:interval.gt-10-years} to about 2 years. In the model carvedilol lowers the HVPG and the first ascites is smaller, but the injury is ongoing, so he still decompensates. The button shows the same year without the drug. New-onset ascites needs a diagnostic paracentesis for the SAAG, the total protein and the PMN count.",
    "ask": [
     "He takes carvedilol and keeps drinking for a year. Does he decompensate?",
-    "Yes. Carvedilol lowers his HVPG and keeps the first ascites smaller, but it does not cancel an injury that continues. Press No carvedilol to see the same year without it."
+    "Yes. Carvedilol lowers his HVPG and keeps the first ascites smaller, but it does not offset an injury that continues. Press No carvedilol to see the same year without it."
    ],
    "question": "He takes carvedilol and keeps drinking for a year. Does he decompensate?",
    "params": {
@@ -506,7 +506,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "Two years, from decompensation to recompensation",
    "line": "Removing the cause lowered the portal pressure more than any drug. CSPH persists off the drug, so he stays on carvedilol, and HCC surveillance continues.",
-   "notes": "The first decompensation is a turning point, but not always an irreversible one. Treat the ascites and the portal pressure, and above all the cause: a patient who becomes abstinent or achieves viral cure can recompensate.",
+   "notes": "The first decompensation is a turning point, but it is not always irreversible. Treat the ascites and the portal pressure, and above all the cause: a patient who becomes abstinent or achieves viral cure can recompensate.",
    "ask": [
     "Name the five criteria Baveno VIII sets for recompensation.",
     "The cause is removed, controlled or suppressed; no ascites on imaging off diuretics and no clinical HE off HE therapy; no recurrent variceal bleeding if bleeding was the decompensating event; these hold for {fact:interval.gt-6-months} in a row; and liver function consistent with Child–Pugh A5 or A6 (Baveno VIII 7.4)."

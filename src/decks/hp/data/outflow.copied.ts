@@ -223,7 +223,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "What does tricuspid regurgitation do to the S wave?",
    "vignette": "A 72-year-old woman with long-standing atrial fibrillation has lower-extremity edema, ascites and an elevated JVP with large v waves. Her liver is pulsatile on palpation.",
    "line": "Severe tricuspid regurgitation drives systolic flow back into the hepatic veins; pressure in the [right atrium](ra) is {ra}, and the venous system is congested back to the splanchnic bed.",
-   "notes": "In tricuspid regurgitation the right ventricle ejects into the right atrium as well as the pulmonary artery, so the S wave diminishes, then reverses. An elevated right atrial pressure without regurgitation makes the waveform more pulsatile, with a tall a wave; a flat (monophasic) waveform points to the liver, not the heart.",
+   "notes": "In tricuspid regurgitation the right ventricle ejects into both the right atrium and the pulmonary artery, so the S wave diminishes, then reverses. An elevated right atrial pressure without regurgitation makes the waveform more pulsatile, with a tall a wave; a flat (monophasic) waveform points to the liver, not the heart.",
    "ask": [
     "What happens to the S wave of the hepatic vein in severe tricuspid regurgitation?",
     "It reverses: systolic flow is retrograde, toward the liver."

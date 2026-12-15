@@ -122,7 +122,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     pressure: 'The abdominal perfusion pressure is the MAP minus the IAP. It is a pressure, not kidney function; the rest of the talk reads the blood pressure.',
     tense: 'Off diuretics four months, tense ascites. The urine sodium is back to what he eats, because the sodium he kept is in his ascites.',
     tap: 'Large-volume paracentesis brings the IAP back down. Albumin goes with it, and the blood pressure holds.',
-    carv: 'Carvedilol lowers the arterial pressure as well as the portal. Reduce or stop it at a systolic {fact:carvedilol.hold.sbp}, a MAP {fact:carvedilol.hold.map}, or HRS-AKI.',
+    carv: 'Carvedilol lowers both the arterial and the portal pressure. Reduce or stop it at a systolic {fact:carvedilol.hold.sbp}, a MAP {fact:carvedilol.hold.map}, or HRS-AKI.',
     terli: 'For HRS-AKI, consider terlipressin with albumin, preferably as a continuous infusion from 2 to 3 mg/24 h. Watch the MAP rise.',
     staging: 'Before a TIPS for ascites, assess renal function and stage CKD by eGFR in every patient. No pressure on the card can tell you that.',
     summary: 'The sinusoids tell the kidney to hold sodium; paracentesis moves the IAP; carvedilol and terlipressin move the MAP.',

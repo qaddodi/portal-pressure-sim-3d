@@ -54,7 +54,7 @@ const SPLIT: Readonly<Record<string, SplitSlide>> = {
   'meso-rex/months': { against: 'Chronic PVT', againstNote: 'Before the bypass', label: 'Months later', labelNote: 'After the Rex bypass', with: 'child' },
   'cause-treated/year2': { against: 'Start carvedilol', againstNote: 'Before the virus is cured', label: 'Two years after cure', labelNote: 'After the cause was cured', with: 'before' },
   // (owner, 8 Dec, "do it" on the ascites recs: a high portal pressure on both sides, ascites on one; the left figure is the lobule slide's schistosomiasis patient)
-  'ascites/where-fig': { against: 'Schistosomiasis', againstNote: 'Block before the sinusoids', label: 'Fills with ascites', labelNote: 'Cirrhosis, a sinusoidal block', with: 'where' },
+  'ascites/where-fig': { against: 'Schistosomiasis', againstNote: 'Block before the sinusoids', label: 'Develops ascites', labelNote: 'Cirrhosis, a sinusoidal block', with: 'where' },
 };
 
 /** Questions inside the talk, by slide (decks/interact.ts). His 11 Dec 2026 picks (ask first, a decision a year in Ten years); the words come from the slides' own notes and statements. */

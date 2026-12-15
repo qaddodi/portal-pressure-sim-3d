@@ -67,7 +67,6 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   ['She is still taking carvedilol here, which is the state that triggers the rule.', 'She is still taking carvedilol, which is the situation the rule covers.'],
   [', and the values are compared with the prebleed state', ''],
   ['The algorithm is the first visit as Baveno VIII draws it, applied to her LSM and platelet count.', 'This is the first-visit pathway of Baveno VIII, applied to her LSM and platelet count.'],
-  ['The packed red cells win back part of the', 'The packed red cells restore part of the'],
   // The Doppler talk, the portal vein clots, the causes treated
   [', as this monitor reads it', ''],
   ['She sits in the red cell.', 'She falls in the cell that calls for long-term anticoagulation.'],

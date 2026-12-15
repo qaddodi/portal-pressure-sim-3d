@@ -124,7 +124,7 @@ const ALBUMIN_DATA: CopiedDeck = {
     },
     {
      "label": "Next day, albumin",
-     "line": "With albumin at the paracentesis, his urine sodium a day later is {una} and renin is {renin}, a smaller answer.",
+     "line": "With albumin at the paracentesis, his urine sodium a day later is {una} and renin is {renin}, a smaller response.",
      "days": 1,
      "action": {
       "kind": "paracentesis",

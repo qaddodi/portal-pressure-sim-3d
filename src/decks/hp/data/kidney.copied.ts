@@ -226,7 +226,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "The abdominal perfusion pressure is MAP minus IAP",
    "line": "The intra-abdominal pressure (IAP) is subtracted from the MAP. At a blood pressure of {map} and an IAP of {iap}, the abdominal perfusion pressure (APP) is {rpp}.",
-   "notes": "The definition is that of the World Society of the Abdominal Compartment Syndrome (WSACS). In health the IAP is about 5 mmHg and lowers the APP " +
+   "notes": "The definition comes from the World Society of the Abdominal Compartment Syndrome (WSACS). In health the IAP is about 5 mmHg and lowers the APP " +
     "little. The WSACS consensus did not support an APP-directed resuscitation target (PMID 23673399). The blood pressure itself keeps Baveno VIII " +
     "4.6's lines (systolic {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}). The tile is not the renal perfusion pressure either, which is the " +
     "renal artery less the renal vein. The model has no creatinine, so it cannot say whether a kidney is injured or recovering. Tense ascites lowers the " +

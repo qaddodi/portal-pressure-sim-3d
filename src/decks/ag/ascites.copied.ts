@@ -109,7 +109,7 @@ const ASCITES_DATA: CopiedDeck = {
    "title": "Where does ascites start?",
    "vignette": "A 55-year-old woman with MASH cirrhosis comes for a routine visit. She feels well and has no ascites. Her platelets are {plt}, and EGD shows small esophageal varices.",
    "line": "Sinusoidal pressure drives plasma into the space of Disse. Hepatic lymphatics drain it until filtration exceeds their capacity.",
-   "notes": "Ascites in portal hypertension is mostly lymph, from the liver and, to a lesser degree, the intestine. The plasma crosses the fenestrated sinusoidal endothelium, and the hepatic lymphatics return it to the blood through the thoracic duct. Hepatic lymph flow can rise many-fold; beyond lymphatic capacity, lymph weeps from the liver surface into the peritoneal cavity. In this case there is clinically significant portal hypertension (CSPH). Ascites can develop once the HVPG is {fact:hvpg.ge-10-mmhg}, the CSPH threshold, and the risk rises with the gradient.",
+   "notes": "Ascites in portal hypertension is mostly lymph, from the liver and, to a lesser degree, the intestine. The plasma crosses the fenestrated sinusoidal endothelium, and the hepatic lymphatics return it to the blood through the thoracic duct. Hepatic lymph flow can rise many-fold; beyond lymphatic capacity, lymph weeps from the liver surface into the peritoneal cavity. This patient has clinically significant portal hypertension (CSPH). Ascites can develop once the HVPG is {fact:hvpg.ge-10-mmhg}, the CSPH threshold, and the risk rises with the gradient.",
    "ask": [
     "What drains the sinusoidal filtrate before ascites forms?",
     "The hepatic lymphatics, to the thoracic duct."
@@ -521,7 +521,7 @@ const ASCITES_DATA: CopiedDeck = {
       "albumin": true
      },
      "days": 1,
-     "line": "With albumin given at the paracentesis, a day later the urine sodium is {una} and renin is {renin}, a smaller answer."
+     "line": "With albumin given at the paracentesis, a day later the urine sodium is {una} and renin is {renin}, a smaller response."
     }
    ],
    "data": "tiles",
@@ -539,11 +539,11 @@ const ASCITES_DATA: CopiedDeck = {
    "kicker": "Large-volume paracentesis",
    "title": "What goes with a large-volume paracentesis?",
    "line": "LVP drains the whole 6 L, and the portal pressure falls slightly. When {fact:volume.gt-5-l} is removed, give {fact:albumin.lvp.dose|pill} of albumin per liter of ascites removed.",
-   "notes": "In the model, albumin raises the serum albumin and the plasma oncotic pressure, and the ascites reaccumulates more slowly on \"Ascites returns in two weeks\". The serum albumin tile rises from 2.4 g/dL. The buttons let a day pass after the paracentesis (an early trend: the clinical definition of post-paracentesis circulatory dysfunction reads the plasma renin on the sixth day, Ginès, Gastroenterology 1996, PMID 8831595): without albumin the kidney's renin drive answers the fall in arterial filling, so urine sodium falls and renin rises, and with albumin both move less. The model's kidney balances sodium but has no serum sodium, filtration rate or creatinine, so no AKI or hyponatremia shows, and in patients the heart rate and blood pressure barely change. The 20% albumin is given during or after the procedure; it prevents post-paracentesis circulatory dysfunction better than saline or synthetic colloids. For {fact:volume.lt-5-l}, albumin is optional. LVP is safe in a single session of a few hours. The slight fall in portal pressure comes from the lower IAP, and the variceal pressure falls with it. After removal of {fact:volume.gt-5-l}, splanchnic vasodilation worsens and the effective arterial blood volume falls over the following days: post-paracentesis circulatory dysfunction, with a rise in plasma renin, hyponatremia, AKI and faster reaccumulation of ascites.",
+   "notes": "In the model, albumin raises the serum albumin and the plasma oncotic pressure, and the ascites reaccumulates more slowly on \"Ascites returns in two weeks\". The serum albumin tile rises from 2.4 g/dL. The buttons let a day pass after the paracentesis (an early trend: the clinical definition of post-paracentesis circulatory dysfunction reads the plasma renin on the sixth day, Ginès, Gastroenterology 1996, PMID 8831595): without albumin, renin rises in response to the fall in arterial filling and urine sodium falls; with albumin both change less. The model's kidney balances sodium but has no serum sodium, filtration rate or creatinine, so no AKI or hyponatremia shows, and in patients the heart rate and blood pressure barely change. The 20% albumin is given during or after the procedure; it prevents post-paracentesis circulatory dysfunction better than saline or synthetic colloids. For {fact:volume.lt-5-l}, albumin is optional. LVP is safe in a single session of a few hours. The slight fall in portal pressure comes from the lower IAP, and the variceal pressure falls with it. After removal of {fact:volume.gt-5-l}, splanchnic vasodilation worsens and the effective arterial blood volume falls over the following days: post-paracentesis circulatory dysfunction, with a rise in plasma renin, hyponatremia, AKI and faster reaccumulation of ascites.",
    "ask": [
     "Why give albumin rather than saline after this paracentesis, and how much?",
     "It prevents post-paracentesis circulatory dysfunction better: less AKI, less hyponatremia, slower reaccumulation. "
-    + "{fact:albumin.lvp.dose} per liter of ascites removed, worked from the liters the paracentesis takes off."
+    + "{fact:albumin.lvp.dose} per liter of ascites removed, calculated from the liters removed."
    ],
    "procedure": "paracentesis"
   },
@@ -600,7 +600,7 @@ const ASCITES_DATA: CopiedDeck = {
      "params": {
       "diuretics": false
      },
-     "line": "Without diuretics the kidney comes back into sodium balance only once the peritoneal cavity holds the fluid it kept, and the ascites stands at {asc}."
+     "line": "Without diuretics the kidney returns to sodium balance only once the retained fluid has collected in the peritoneal cavity, and the ascites is {asc}."
     },
     {
      "label": "Diuretics",
@@ -619,7 +619,7 @@ const ASCITES_DATA: CopiedDeck = {
    "kicker": "Treatment",
    "title": "What do diuretics do to the ascites?",
    "line": "Spironolactone with furosemide and a {fact:sodium.dose-2-gday} sodium restriction produce a natriuresis, so less sodium and water are retained and the ascites stabilizes at {asc}.",
-   "notes": "In the model, diuretics act on the kidney's sodium balance, not on the peritoneum. The kidney tiles read the end of the four weeks: without a diuretic the kidney is back in sodium balance, with the fluid it kept now in the peritoneal cavity; on the diuretic the ascites falls and renin stays raised, the price of the natriuresis. Spironolactone {fact:spironolactone.dose-100-mgday}, with furosemide {fact:furosemide.dose-40-mgday} for recurrent ascites. EASL advises spironolactone alone for a first episode, adding furosemide if weight loss is slow or hyperkalemia develops. Both are increased in a 100:40 ratio to 400 and {fact:drug.dose-160-mgday}. That sodium restriction is about {fact:sodium.dose-5-g} of salt; there is no fluid restriction unless the serum sodium is <125 mEq/L. Aim for a weight loss of up to 0.5 kg/day without peripheral edema, 1 kg/day with it. Reduce or stop for AKI, a serum sodium <125 mEq/L, hepatic encephalopathy or muscle cramps. Diuresis also concentrates the ascites, so its total protein rises.",
+   "notes": "In the model, diuretics act on the kidney's sodium balance, not on the peritoneum. The kidney tiles read the end of the four weeks: without a diuretic the kidney is back in sodium balance, with the retained fluid now in the peritoneal cavity; on the diuretic the ascites falls and renin stays raised, the price of the natriuresis. Spironolactone {fact:spironolactone.dose-100-mgday}, with furosemide {fact:furosemide.dose-40-mgday} for recurrent ascites. EASL advises spironolactone alone for a first episode, adding furosemide if weight loss is slow or hyperkalemia develops. Both are increased in a 100:40 ratio to 400 and {fact:drug.dose-160-mgday}. That sodium restriction is about {fact:sodium.dose-5-g} of salt; there is no fluid restriction unless the serum sodium is <125 mEq/L. Aim for a weight loss of up to 0.5 kg/day without peripheral edema, 1 kg/day with it. Reduce or stop for AKI, a serum sodium <125 mEq/L, hepatic encephalopathy or muscle cramps. Diuresis also concentrates the ascites, so its total protein rises.",
    "ask": [
     "Starting doses of spironolactone and furosemide?",
     "Spironolactone {fact:spironolactone.dose-100-mgday}, with furosemide {fact:furosemide.dose-40-mgday} for recurrent ascites; both are increased in a 100:40 ratio to 400 and {fact:drug.dose-160-mgday}."
@@ -910,7 +910,7 @@ const ASCITES_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "What each ascites treatment does",
    "line": "LVP empties the abdomen, but only diuretics or a TIPS prevent the ascites from returning.",
-   "notes": "LVP leaves the cause of the ascites; albumin protects the circulation; diuretics reduce the ascites more slowly; a TIPS reduces it by lowering the sinusoidal pressure, at the cost of portal perfusion of the liver. Every patient with refractory ascites is also evaluated for liver transplantation. Avoid NSAIDs, ACE inhibitors and ARBs in ascites; long-term albumin is used in some centers for decompensated cirrhosis.",
+   "notes": "LVP does not treat the cause of the ascites; albumin protects the circulation; diuretics reduce the ascites more slowly; a TIPS reduces it by lowering the sinusoidal pressure, at the cost of portal perfusion of the liver. Every patient with refractory ascites is also evaluated for liver transplantation. Avoid NSAIDs, ACE inhibitors and ARBs in ascites; long-term albumin is used in some centers for decompensated cirrhosis.",
    "ask": [
     "Which step acts on the mechanism rather than only the fluid?",
     "A TIPS lowers the sinusoidal pressure and diuretics counter the sodium retention; LVP does neither. Only treating the liver disease removes the cause."

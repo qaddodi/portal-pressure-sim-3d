@@ -284,7 +284,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Cirrhosis on trichrome",
    "line": "Blue septa link the portal tracts and ring nodules of hepatocytes. Thin pale septa are young collagen; broad deep blue septa are older. The HVPG is {hvpg}.",
-   "notes": "The septa join central veins as well as portal tracts. Septal thickness and small nodule size on biopsy each correlate with the HVPG (Nagula, J Hepatol 2006), which is why the Laennec system splits F4 into 4A to 4C by septal width. Histology is still not how CSPH is found: Baveno VIII defines it as an HVPG {fact:csph.hvpg}, and in most patients an LSM {fact:lsm.rulein} rules it in without a catheter. In the model the stain shows how far the collagen has matured from compensated to decompensated disease.",
+   "notes": "The septa connect to central veins and to portal tracts. Septal thickness and small nodule size on biopsy each correlate with the HVPG (Nagula, J Hepatol 2006), which is why the Laennec system splits F4 into 4A to 4C by septal width. Histology is still not how CSPH is found: Baveno VIII defines it as an HVPG {fact:csph.hvpg}, and in most patients an LSM {fact:lsm.rulein} rules it in without a catheter. In the model the stain shows how far the collagen has matured from compensated to decompensated disease.",
    "ask": [
     "Two biopsies are both F4. Which patient likely has the higher HVPG?",
     "The one with broad septa and small nodules: septal thickness tracks the HVPG."

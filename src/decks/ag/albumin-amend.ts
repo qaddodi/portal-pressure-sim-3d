@@ -32,8 +32,8 @@ export const AMEND = {
     lines: [
       ['Without albumin, a day after this paracentesis, his urine sodium is {una} and renin is {renin}.',
         'Without albumin, a day after this paracentesis the ascites is {asc}, his urine sodium is {una} and renin is {renin}.'],
-      ['With albumin at the paracentesis, his urine sodium a day later is {una} and renin is {renin}, a smaller answer.',
-        'With albumin at the paracentesis the ascites a day later is {asc} as well, his urine sodium is {una} and renin is {renin}, a smaller answer.'],
+      ['With albumin at the paracentesis, his urine sodium a day later is {una} and renin is {renin}, a smaller response.',
+        'With albumin at the paracentesis the ascites a day later is {asc} as well, his urine sodium is {una} and renin is {renin}, a smaller response.'],
     ],
   },
   /** The note said that without albumin the ascites reaccumulates faster. What post-paracentesis circulatory dysfunction costs is renin, sodium, the kidney and an earlier readmission (Gines 1996). */
@@ -43,8 +43,8 @@ export const AMEND = {
       ['which can cause AKI, hyponatremia and faster reaccumulation of ascites (post-paracentesis circulatory dysfunction).',
         'which can cause a rise in renin, hyponatremia, AKI and an earlier readmission (post-paracentesis circulatory dysfunction).'],
       ['(Ginès, Gastroenterology 1996, PMID 8831595). This dose',
-        '(Ginès, Gastroenterology 1996, PMID 8831595). The belly refills at the same pace with or without albumin, '
-        + 'since the sodium the kidney keeps sets that; albumin changes the kidney\'s answer, not the belly. This dose'],
+        '(Ginès, Gastroenterology 1996, PMID 8831595). The ascites reaccumulates at the same rate with or without albumin, '
+        + 'because renal sodium retention sets that rate; albumin changes the renal response, not the ascites. This dose'],
     ],
   },
   line: {

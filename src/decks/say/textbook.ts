@@ -15,7 +15,6 @@ import { PROSE, withoutLimits } from './prose.ts';
 /** The talks' words and the notes' textbook words in their place, in the order they apply. */
 export const TEXTBOOK: readonly (readonly [string, string])[] = [
   // "In this case": a textbook's case reads "in this patient"
-  ['In this case there is clinically significant portal hypertension (CSPH).', 'In this patient there is clinically significant portal hypertension (CSPH).'],
   ['In this case the injury is never removed,', 'In this patient the injury is never removed,'],
   ['In this case the liver injury continues,', 'In this patient the liver injury continues,'],
   ['In this case the fall is small;', 'In this patient the fall is small;'],
@@ -102,7 +101,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['The tile shows the mean (time-averaged) velocity,', 'The velocity given is the mean (time-averaged) velocity,'],
   ['The “Doppler ultrasound of TIPS” talk covers the stent itself.', 'The stent itself is covered in “Doppler ultrasound of TIPS”.'],
   // Preventing the next variceal bleed
-  ['follows another path: the “Gastric varices” talk takes it.', 'follows another path (see “Gastric varices”).'],
+  ['is managed differently: the “Gastric varices” talk covers it.', 'is managed differently (see “Gastric varices”).'],
   ['This man is a clear responder, as the fall on the response tile shows; many patients respond less.', 'This man is a clear responder, with a large fall in the HVPG; many patients respond less.'],
   ['; the next slide has the paper.', '; the paper follows.'],
   ['The response tile is the third tile on this slide because the fall is the point of it.', ''],
@@ -113,7 +112,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['4.10 does not withdraw carvedilol and EVL, which the next slides follow.', '4.10 does not withdraw carvedilol and EVL, which the sections that follow take up.'],
   ['He can take both treatments, which the chart takes from the case.', 'He can take both treatments, a fact of the case.'],
   [', as on the “Collaterals and varices” talk.', ' (see “Collaterals and varices”).'],
-  ['The dots are this talk\'s visits, in two walks.', 'The dots are his visits, in two series.'],
+  ['The dots are this talk\'s visits, along two paths.', 'The dots are his visits, along two paths.'],
   ['The “TIPS: indication to follow-up” talk follows the TIPS itself.', 'The TIPS itself is covered in “TIPS: indication to follow-up”.'],
   ['or a TIPS (the “Gastric varices” talk).', 'or a TIPS (see “Gastric varices”).'],
   // Resuscitating an acute variceal bleed
@@ -126,7 +125,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
     'The ring on the varices opens the endoscopic view: it shows the bleeding as the slide arrives, and the jet fades as the bands are placed.',
     'At endoscopy the varix is bleeding, and the jet stops as the bands are placed.',
   ],
-  ['serves as a bridge to a salvage TIPS, which the last section of this talk follows.', 'serves as a bridge to a salvage TIPS, taken up in the last section.'],
+  ['is a bridge to a salvage TIPS, which the last section of this talk follows.', 'is a bridge to a salvage TIPS, covered in the last section.'],
   [
     'This is the acute variceal bleeding algorithm of Baveno VIII (Fig. 3), lit for the patient on the slide.',
     'This is the acute variceal bleeding algorithm of Baveno VIII (Fig. 3), applied to this patient.',
@@ -148,7 +147,6 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
     'The model draws the tube, with the esophageal balloon as a second step on the varices card; it has no stent.',
     'The figure shows the tube, with the esophageal balloon as a second step.',
   ],
-  ['so the day-3 rebleed on this slide is a salvage TIPS.', 'so the day-3 rebleed here calls for a salvage TIPS.'],
   ['uses the word for an early rebleed as well, which the talks do not.', 'uses the word for an early rebleed as well, which these notes do not.'],
   // How we learned portal hypertension
   ['Let the room choose before you go on.', ''],
@@ -266,7 +264,6 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
     '; the last sections compare it with balloon-occluded retrograde transvenous obliteration (BRTO).',
   ],
   ['; the “Who should get a TIPS” talk shows each on a patient.', '; “Who should get a TIPS” shows each on a patient.'],
-  ['The chart puts the shunted share of the blood across.', 'The shunted share of the blood runs across.'],
   ['Surgical shunts are compared in the “Children with portal vein thrombosis” talk.', 'Surgical shunts are compared in “Children with portal vein thrombosis”.'],
   ['Which treatment on the chart lowers the gradient the most, and what is its downside?', 'Which treatment lowers the gradient the most, and what is its downside?'],
   ['The card shows where it is lost and the peak velocity Doppler would read.', 'The profile shows where it is lost and the peak velocity Doppler would read.'],
@@ -329,7 +326,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['The chart reads her blood pressure from the model;', 'The algorithm reads her blood pressure from the model;'],
   ['Carvedilol is still on in the model on this slide, which is the state that triggers the rule.', 'Carvedilol is still on in the model here, which is the state that triggers the rule.'],
   ['; the chart takes the held drug as the case\'s own facts.', '; the held drug is a fact of the case.'],
-  ['so the chart also lights that TIPS and liver transplant may be considered (4.10, weak).', 'so the algorithm also shows that TIPS and liver transplant may be considered (4.10, weak).'],
+  ['so the chart also shows that TIPS and liver transplant may be considered (4.10, weak).', 'so the algorithm also shows that TIPS and liver transplant may be considered (4.10, weak).'],
   ['; the next slide stops the drug for a month.', '; next, the drug is stopped for a month.'],
   // Encephalopathy
   ['In the first-pass view, orange is splanchnic venous blood', 'In the first-pass coloring, orange is splanchnic venous blood'],
@@ -425,7 +422,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['and a high MELD makes a poor candidate (next slide).', 'and a high MELD makes a poor candidate (next section).'],
   [
     'His heart is the model\'s Right heart failure with tricuspid regurgitation patient, here on top of his cirrhosis;',
-    'His heart is that of right heart failure with tricuspid regurgitation, here on top of his cirrhosis;',
+    'He has right heart failure with tricuspid regurgitation on top of his cirrhosis;',
   ],
   ['(the “Congestion: SOS, the heart and the IVC” talk)', '(see “Congestion: SOS, the heart and the IVC”)'],
   ['The card is the rifaximin trial,', 'This is the rifaximin trial,'],
@@ -472,14 +469,14 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['; the “Ascites: why it forms and how it is treated” talk returns to it.', ' (see “Ascites: why it forms and how it is treated”).'],
   ['In this case of compensated cirrhosis, the HVPG is {hvpg}.', 'In this patient with compensated cirrhosis, the HVPG is {hvpg}.'],
   ['The “Decompensation and recompensation” talk follows the stages in order.', 'The stages are followed in order in “Decompensation and recompensation”.'],
-  ['The ring is the CSPH liver of the slide before.', 'The ring is the CSPH liver above.'],
+  ['The ring is the patient with CSPH from the previous slide.', 'The ring is the patient with CSPH described above.'],
   // Liver stiffness
   ['Drag Fibrosis to carry his LSM across the four values.', ''],
   ['Drag the slider to move the fibrosis and watch the septa thicken as the LSM and the HVPG rise.', 'As fibrosis advances, the septa thicken and the LSM and the HVPG rise.'],
   ['Drag Fibrosis to move her across the cut-offs.', ''],
   ['The lit branches are her path.', 'Her path runs through the algorithm.'],
   ['The chart is Baveno VIII Fig. 1, for a patient with suspected cACLD.', 'The algorithm is Baveno VIII Fig. 1, for a patient with suspected cACLD.'],
-  ['She is a new patient, not the woman of the spleen slides, whose platelets are lower.', 'She is a new patient, not the woman of the spleen sections, whose platelets are lower.'],
+  ['She is a new patient, not the woman from the spleen slides, whose platelets are lower.', 'She is a new patient, not the woman from the spleen sections, whose platelets are lower.'],
   ['; the chart follows the statement.', '; the algorithm here follows the statement.'],
   ['Congestion and obesity, on the earlier slides,', 'Congestion and obesity, above,'],
   // Collaterals and varices
@@ -549,7 +546,6 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['The meal plays over a few seconds here.', ''],
   ['The figure plays PARTO;', 'The figure shows PARTO;'],
   ['The ghost reading is the pre-TIPS study,', 'The earlier reading is the pre-TIPS study,'],
-  ['In the EVL walk,', 'In the EVL series,'],
   ['Switch to propranolol. What happens to the portal vein pressure, and why?', 'If the patient is switched to propranolol, what happens to the portal vein pressure, and why?'],
   ['With hepatologists, skip the question.', ''],
   // Two inflows
