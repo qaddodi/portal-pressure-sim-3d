@@ -21,13 +21,12 @@ import type { OtherCase } from './group.ts';
 /** A compare button as the notes read it: its place in the row (k), the caption words, whether it is the slide's own state, and the lens the figure it makes is coloured by. */
 export interface ButtonState { k: number; label: string; own: boolean; how: CompareOpt['how']; lens: string | null; other: OtherCase | null }
 
-/** What a button's figure is where it is not the slide's own case: another patient (a preset, or a button the deck flags `patient`),
- *  another case (it patches the model's parameters: a treatment, a dose, a
- *  setting); null for the own button, a lens or a unit (the same patient looked at another way) and a time point of the slide's talk (`slide`: the same patient at another stage). */
+/** What a button's figure is where it is not the slide's own case: another patient (a preset, or a button the deck flags `patient`); null for the own button, a lens or a unit (the same patient looked
+ *  at another way), a time point of the slide's talk (`slide`: the same patient at another stage) and a button that patches the model's parameters (a treatment, a dose, a stent: the same patient with
+ *  another thing done, which the panel's own words name; "another case" over the same patient's other stent was wrong, tips-complete Fig. 16, design lead 15 Dec 2026). */
 export function otherOf(o: CompareOpt, own: boolean): OtherCase | null {
   if (own || o.how === 'lens' || o.how === 'unit') return null;
-  if (o.preset || o.patient) return 'patient';
-  return o.how === 'params' ? 'case' : null;
+  return o.preset || o.patient ? 'patient' : null;
 }
 
 /** The key a button's figure is kept under: the block's first slide id for the first button, then `<block>#2`, `#3`... (the figure threads' one key scheme). */
