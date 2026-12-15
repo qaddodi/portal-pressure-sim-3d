@@ -341,9 +341,15 @@ test('on paper the blocks are hatched finely and lightly, so a block never hides
   const plan = planProfile(400, 0, 13, goalOf(b, hl, null), hl, null, SPANS), v = restView(plan);
   const lines = (c: ReturnType<typeof ctxOf>) => profileFrame(plan, v, c).shapes.filter((s) => s.k === 'line' && s.pen && s.pen.w >= 1.5);
   const screen = lines(ctxOf('light', 400)), paper = lines({ ...ctxOf('light', 400), paper: true });
-  assert.ok(screen.length > 0 && paper.length === screen.length, 'the same stripes');
+  assert.ok(screen.length > 0 && paper.length >= screen.length, 'the same stripes, a stripe past a number in two pieces');
   assert.ok(screen.every((s) => s.k === 'line' && s.pen!.w === 4), 'the screen keeps its heavy stripes');
   assert.ok(paper.every((s) => s.k === 'line' && s.pen!.w < 2), 'paper stripes are fine');
+  // (and no stripe runs behind a reading: each is cut 3 px short of every number's box)
+  const boxes = plan.sides.flatMap((q) => (q?.box ? [q.box] : []));
+  const through = paper.filter((s) => s.k === 'line' && boxes.some((bx) => {
+    const n = 40; return Array.from({ length: n + 1 }, (_, i) => [s.x1 + ((s.x2 - s.x1) * i) / n, s.y1 + ((s.y2 - s.y1) * i) / n] as const).some(([x, y]) => x > bx[0] && x < bx[1] && y > bx[2] && y < bx[3]);
+  }));
+  assert.equal(through.length, 0, 'no stripe behind a reading');
 });
 
 test('a frame in the middle of a glide keeps the box; held, it has no bracket and no block; the readings are the shown ones', async () => {
