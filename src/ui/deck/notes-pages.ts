@@ -429,6 +429,8 @@ export interface SheetMarks {
   parted?: number;
   /** of those, the ones that head the next sheet, nothing of another block printed before them: a textbook's figure overleaf, at the top of the page turned to */
   overleaf?: number;
+  /** the opening sheet holds no word of the talk's opening paragraph, so not its initial (L7) */
+  leadless?: boolean;
 }
 /** The tallest blank a column may leave on a sheet that does not end the talk, mm: three lines of the background (owner, 13 Dec 2026 evening: "empty areas like lands of emptiness"). */
 export const HOLE_MM = 3 * BAND_MM;
@@ -445,7 +447,12 @@ export const PARTED = 0.3;
 export const OVERLEAF = 0.1;
 export const sheetScore = (m: SheetMarks): number =>
   m.empty + 0.1 * m.shrunk + 0.03 * m.spilled + (m.stranded ? 0.15 : 0) + (m.lone ? 0.08 : 0) + (m.aimsOff ? 0.1 : 0) + 0.25 * (m.holes ?? 0) + PARTED * ((m.parted ?? 0) - (m.overleaf ?? 0))
-  + OVERLEAF * (m.overleaf ?? 0);
+  + OVERLEAF * (m.overleaf ?? 0) + (m.leadless ? LEADLESS : 0);
+/** What an opening page without the talk's opening words costs a version (L7, design lead 15 Dec: the drop cap missing on the opening page of five talks, endoscopy p1 with no opening
+ *  paragraph): more than a figure set smaller, so the opening plate gives a few lines of room where any version can. */
+export const LEADLESS = 0.5;
+/** The lines of the opening paragraph page 1 keeps under the opening figure when none stand beside it (L7: a journal's opening page starts its words). */
+export const LEAD_LINES = 3;
 
 /** The sheets of the notes in the tab, laid one at a time. A sheet holds one or more regions of columns, one under the other: a story's plate closes the region above it (its columns balanced,
  *  so they end level, as a journal's do above a figure) and opens a new one under it. A unit goes into its section's fragment when the column's last fragment is that section's (so a block stays
@@ -964,18 +971,18 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       const fh = (g.steps.reduce((a, x) => a + x.h, 0) * 96) / 25.4;
       const over = (): boolean => readMetric(els.body, 'offsetHeight') > fh + 0.5;
       // (the last stage: the objectives a compact list at the head of the words beside the figure, above block 1's words, where no size sets them under it (design lead, 14 Dec pm:
-      // "Readers expect the aims before the content"); block 1's opening paragraph then has no initial)
+      // "Readers expect the aims before the content"); block 1's opening paragraph keeps the talk's one initial, raised in its line (L7, 15 Dec: no initial on the opening page))
       aims?.classList.toggle('aims-side', false);
       const aside = stage === 3 && !aimsOut && !!aims && kept === 0;
       if (aside) { aims!.classList.add('aims-side'); els.text.append(aims!); if (over()) { drop(aims!); aims!.classList.toggle('aims-side', false); } }
       const beside = aside && !!aims!.parentElement;
-      const st = { ...s, ...(toc && !aimsOut ? { after: [...s.after, toc] } : {}), ...(beside ? { lead: false } : {}) };
+      const st = { ...s, ...(toc && !aimsOut ? { after: [...s.after, toc] } : {}), ...(beside ? { raised: true } : {}) };
       let rest = fill(st, els.text, over, drop);
       // (page 1's objectives a band across the sheet under the opening plate (his pick on the outside reviews, 13 Dec, "Figure first"; the samples' band, 14 Dec), counted in the room the
       // columns keep, so the figure is sized with them on the sheet; the running order that found no room beside the figure joins the band, at its right, rather than go on alone overleaf)
       // (under the plate the objectives stood between block 1's words beside it and the rest of them, its sources, in the columns under the band (design lead's A4, 14 Dec): the band
       // takes them only where all of block 1 stands beside the figure, else they follow block 1 in the columns (plateStep); `loose`, where no size keeps both on page 1, the band as before)
-      if (!aimsOut && aims && kept === 0 && !beside && stage < 3 && (loose || rest.every((e) => classed(e, 'rail')))) {
+      if (!aimsOut && aims && kept === 0 && !beside && stage !== 3 && (loose || rest.every((e) => classed(e, 'rail')))) {
         b.append(aims);
         if (room() < FIT_MM) drop(aims);
         const t = aims.parentElement ? rest.find((e) => classed(e, 'rail')) : undefined;
@@ -1006,9 +1013,12 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (the front matter on page 1: the objectives in the band under the opening figure, and the running order beside the figure or in the band, so neither opens page 2 nor stands
     // after block 1's words (design lead's A4, 14 Dec: "In this chapter" on page 2 in meso-rex, cause-treated, gastric-varices and five more))
     // (where block 1 is too long to stand beside the figure, the size at which what is left of it, then the objectives and the running order, all fit the columns under it)
-    const front = (a: { rest: HTMLElement[] }): boolean => {
+    // (and the talk's opening words start on page 1, its initial with them: beside the figure, or LEAD_LINES lines of them in the columns under it (L7, design lead 15 Dec: the
+    // drop cap missing on the opening page of five talks; a group across the page and the objectives under it took all of page 1, the opening paragraph went overleaf))
+    const front = (a: { plate: HTMLElement; rest: HTMLElement[] }): boolean => {
       const set = !aims || !!aims.parentElement, railSet = !a.rest.some((e) => classed(e, 'rail'));
-      return stage >= 2 ? set : stage === 1 ? set && railSet : (set && railSet) || (!!aims && !aims.parentElement && keepsFront(a.rest));
+      const lead = !s.lead || !!a.plate.querySelector('p.lead') || room() >= (LEAD_LINES + 1) * BAND_MM;
+      return lead && (stage >= 2 ? set : stage === 1 ? set && railSet : (set && railSet) || (!!aims && !aims.parentElement && keepsFront(a.rest)));
     };
     const keepsFront = (rest: HTMLElement[]): boolean => {
       const us = restUnits(s, rest), at = us.findIndex((x) => classed(x.el, 'rail'));
@@ -1032,14 +1042,18 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const floorFig = s.floorW > 0 ? s.floorW / s.aspect : 0;
     const toFloor = !opening || !(floorFig > 0) ? sizes : [...sizes, ...Array.from({ length: 19 }, (_, i) => top * (0.9 - 0.05 * i)), floorFig]
       .filter((h, i, a) => h >= floorFig - 1e-6 && h <= top + 1e-6 && a.indexOf(h) === i).sort((x, y) => y - x).filter(wide);
+    // (and last, for a group whose panels' least share leaves page 1 no line of the opening words: down to its names' floor, the hard rule (ruling A, 14 Dec pm), as its
+    // picture is set under its words; the objectives in the band as in stage 2 (L7))
+    const leadSizes = opening && s.group && s.lead && floorFig > 0
+      ? [...Array.from({ length: 19 }, (_, i) => top * (0.95 - 0.05 * i)), floorFig].filter((h) => h >= floorFig - 1e-6 && h < top - 1e-6 && !wide(h)) : [];
     let tried = sizes;
     // (the objectives start each version off the sheets: one laid by the version tried before stood in its column still, and read as set under this figure, so every later
     // version kept the figure at its largest whether or not they fitted)
     if (opening && aims?.parentElement) drop(aims);
-    for (const p of opening ? [0, 1, 2, 3] : [0]) {
+    for (const p of opening ? [0, 1, 2, 3, 4] : [0]) {
       stage = p;
       loose = p > 0;
-      tried = p === 2 ? toFloor : sizes;
+      tried = p === 2 ? toFloor : p === 4 ? leadSizes : sizes;
       for (const [i, h] of tried.entries()) {
         const a = attempt(h);
         if (!a) continue;
@@ -1524,7 +1538,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const lastFrom = rest[0]?.from;
     let overleaf = 0;
     while (overleaf < rest.length && gone(rest[overleaf]!) && rest[overleaf]!.from === lastFrom) overleaf++;
-    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none, parted, overleaf };
+    const leadless = kept === 0 && !sheet.querySelector('p.lead');
+    const marks = { empty: emptyShare(last), shrunk, spilled, stranded: !last && stranded(), lone, aimsOff, holes, none, parted, overleaf, leadless };
     return { rest, marks };
   };
 

@@ -319,6 +319,8 @@ export interface Story {
   paras: string[]; say: HTMLElement | null;
   /** its first paragraph opens the notes' words (handout.ts `lead`: set with a drop cap) */
   lead: boolean;
+  /** the initial raised in its line, never drawn by the plate (the words beside the figure open with the objectives, notes-pages.ts aims-side): the talk keeps its one initial (L7) */
+  raised?: boolean;
   /** it opens a part of the talk (its kicker) with a wide view (HERO_ASPECT) not printed before, and is not the opening block: its figure is a hero (HERO_W_SHARE) */
   hero: boolean;
   /** its figure is a group of panels (figures/group.ts): the page's width, never a column plate */
@@ -472,7 +474,7 @@ export function fill(s: Story, text: HTMLElement, over: () => boolean, drop: (e:
   const p = (t: string, lead = false): HTMLElement => { const e = make(s.sec, 'p', lead ? 'lead' : ''); e.textContent = t; return e; };
   // (the opening paragraph beside the figure opens with a real initial three lines deep: the first three lines' floats are widened by its room, and the letter is set at the first line's
   // start over them, drawn by the plate (a float cannot rise above the floats that trace the figure, so a floated cap took the words under it: notes critique 13 Dec, rec 7))
-  const letter = s.lead ? /^[A-Za-z]/.exec(s.paras[0] ?? '')?.[0] ?? '' : '';
+  const letter = s.lead && !s.raised ? /^[A-Za-z]/.exec(s.paras[0] ?? '')?.[0] ?? '' : '';
   const sps = ([...text.children] as HTMLElement[]).filter((k) => k.classList.contains('plate-sp') && k.getAttribute('data-dc-line') != null);
   const initial = (on: boolean): void => {
     for (const sp of sps) sp.style.setProperty('width', `${(Number(sp.getAttribute('data-w')) + (on ? dcRoom(letter) : 0)).toFixed(2)}mm`);

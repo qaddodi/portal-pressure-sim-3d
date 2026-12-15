@@ -137,7 +137,8 @@ export function oneInitial(t: Laid): string[] {
   if (caps.length !== 1) out.push(`${t.id} ${t.paper}: ${caps.length} initials`);
   const first = paras[0];
   if (first && caps[0] && caps[0].p !== first.p) out.push(`${t.id} ${t.paper}: the initial is on page ${caps[0].at + 1}, not on the first paragraph (page ${first.at + 1})`);
-  if (first && first.at === 0 && caps[0] && caps[0].at !== 0) out.push(`${t.id} ${t.paper}: page 1 has words but no initial`);
+  // (the opening page carries it: the talk's words start on page 1 (design lead, 15 Dec: no initial on the opening page of five talks, endoscopy p1 with no opening paragraph))
+  if (caps[0] && caps[0].at !== 0) out.push(`${t.id} ${t.paper}: the initial is on page ${caps[0].at + 1}, not on the opening page`);
   return out;
 }
 
