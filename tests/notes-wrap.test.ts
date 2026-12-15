@@ -960,6 +960,30 @@ test('a heading needs three lines of its own words under it, not its whole first
   }
 });
 
+test('a heading and its key line stand at a column\'s foot where the case under them cannot break and heads the next column, rather than the whole block move on and leave the foot blank (Outflow 4 and 5, 15 Dec)', () => {
+  let stood = 0;
+  for (const [name, box] of BOXES) for (const pre of [4, 6, 8, 10, 12, 14, 16, 18, 20]) {
+    const d = new Doc();
+    d.lineChars = 60;
+    // (a block with no plate: its heading and key line, a case that is one piece 150 px tall, then its words)
+    const sec = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, el(d, 'h2', '', 26), el(d, 'div', 'line-say', 56)), el(d, 'div', 'top', 0, el(d, 'div', 'screen', 150)),
+      el(d, 'div', 'say', 0, para(d, sentences(8))), el(d, 'p', 'src', 14));
+    const full = notes(d, [block(d, { say: pre }), sec, block(d, { say: 8 })]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const cols = sheetsOf(full).flatMap((sh) => regionsOf(sh).flatMap((r) => r.children)).filter((c) => c.children.length);
+    cols.forEach((c, i) => {
+      const tail = c.children.at(-1)?.children.at(-1);
+      if (!tail?.matches('div.top') || !tail.children.every((k) => k.tagName === 'h2' || k.matches('div.line-say'))) return;
+      stood++;
+      const next = cols[i + 1]?.children[0]?.children[0];
+      assert.ok(next?.matches('div.top') && next.children.some((k) => k.matches('div.screen')), `${name}, ${pre}: the case opens the column after a heading that stands at a foot`);
+    });
+    assert.equal(all(full).filter((e) => e.matches('div.screen') && e.h === 150).length, 1, `${name}, ${pre}: the case prints once`);
+    assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
+  }
+  assert.ok(stood > 0, 'the walk meets a heading standing at a foot (not vacuous)');
+});
+
 test('the review\'s heading stays with its first question\'s question line; an answer taller than a whole column goes on to the next column (rulings of 14 Dec pm and 15 Dec, L4)', () => {
   const words = (n: number, w: string): string => `${Array.from({ length: n }, (_, i) => `${w}${i}`).join(' ')}.`;
   for (const [name, box] of BOXES) for (const pre of [4, 8, 12, 16, 20]) {
