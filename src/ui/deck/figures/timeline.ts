@@ -4,7 +4,7 @@
 import type { Deck, Slide } from '../../../decks/schema.ts';
 import { blocksOf } from '../notes-model.ts';
 import { showsFigure, type FigureAsk } from './blocks.ts';
-import { figKey } from './group.ts';
+import { figKey, LABEL_MAX } from './group.ts';
 
 /** The two rests of a time-lapse the page can show without playing a day (decks/hp/lapse-view.ts LapseView). */
 export type Rest = 'start' | 'end';
@@ -37,6 +37,14 @@ export function restsOf(s: Slide): { rest: Rest; words: string }[] {
   return isTimeline(s) ? RESTS.map((rest) => ({ rest, words: restWords(s, rest) })) : [];
 }
 
+/** A timeline step's own names, short enough for a panel's label, best first: its kicker where no other timeline of the talk shares it, its title's first clause ("Open the vein" of
+ *  "Open the vein and leave the heart as it is"), its title where it fits LABEL_MAX, its kicker. */
+export function stepWords(s: Slide, timelines: readonly Slide[]): string[] {
+  const k = (s.kicker ?? '').trim(), t = (s.title ?? '').trim(), clause = /^(.{8,}?)(?: and | without | with | in |: |, | \()/.exec(t)?.[1] ?? '';
+  const own = k && timelines.filter((o) => (o.kicker ?? '').trim() === k).length === 1 ? k : '';
+  return [own, clause, t, k].filter((w, i, all) => !!w && w.length <= LABEL_MAX && all.indexOf(w) === i);
+}
+
 const ofBlock = (key: string): string => key.replace(/#\d+$/, '');
 /** The asks of a talk with its timelines' groups put in: the block of a slide that plays days is asked for as a group, its day 0 first (the key `<block>`) and then the days done (`<block>#2`),
  *  whether or not the plan judged its picture news (a timeline's start and end are two asks by the owner's word, never collapsed into the block before). A block whose slide also has compare
@@ -45,11 +53,15 @@ const ofBlock = (key: string): string => key.replace(/#\d+$/, '');
 export function withDays(d: Pick<Deck, 'id' | 'slides'>, asks: readonly FigureAsk[]): FigureAsk[] {
   const by = new Map<string, FigureAsk[]>();
   for (const a of asks) by.set(a.of, [...(by.get(a.of) ?? []), a]);
-  const out: FigureAsk[] = [];
+  const out: FigureAsk[] = [], said: string[] = [], tls = blocksOf(d).flatMap((b) => [...b.parts].reverse().find(isTimeline) ?? []);
   for (const b of blocksOf(d)) {
     const id = b.parts[0]!.id, mine = by.get(id) ?? [], s = [...b.parts].reverse().find(isTimeline);
     if (!s || !showsFigure(b.parts.at(-1)!)) { out.push(...mine); continue; }
     const [start, end] = restsOf(s), lens = s.scene?.lens ?? null;
+    // (a talk never prints one pair of panel words for two steps (two-lesions Fig. 9 repeated "a Day 0 b 3 months later" for the next step, 15 Dec 2026): the later step's start says
+    // which step it is, in the slide's own words (stepWords))
+    if (said.includes(`${start!.words}|${end!.words}`)) start!.words = stepWords(s, tls).find((w) => !said.includes(`${w}|${end!.words}`)) ?? start!.words;
+    said.push(`${start!.words}|${end!.words}`);
     const ask = (k: number, at: FigureAsk['at'], words: string, slide = s.id): FigureAsk => ({ block: figKey(id, k), of: id, slide, lens, at, label: words });
     out.push(ask(1, { k: 'rest', rest: 'start' }, start!.words));
     const buttons = mine.filter((a) => a.button), tail = b.parts.at(-1)!;
