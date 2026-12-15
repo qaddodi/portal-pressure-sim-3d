@@ -59,17 +59,17 @@ export function woff2Chars(path: string): ReadonlySet<number> {
 }
 
 /** The faces a stylesheet declares, in order: family, file and the code points of its unicode-range (null: every one). */
-export interface Face { family: string; file: string; ranges: [number, number][] | null; text: string }
+export interface Face { family: string; file: string; ranges: [number, number][] | null; adjust: string; text: string }
 export function facesOf(css: string): Face[] {
   const out: Face[] = [];
   for (const block of css.match(/@font-face\s*\{[^}]*\}/g) ?? []) {
-    const fam = /font-family:\s*['"]?([^'";]+?)['"]?\s*;/.exec(block)?.[1], file = /url\(['"]?(?:[^)'"]*\/)?([\w.-]+\.woff2)['"]?\)/.exec(block)?.[1], range = /unicode-range:\s*([^;}]+)/.exec(block)?.[1];
+    const fam = /font-family:\s*['"]?([^'";]+?)['"]?\s*;/.exec(block)?.[1], file = /url\(['"]?(?:[^)'"]*\/)?([\w.-]+\.woff2)['"]?\)/.exec(block)?.[1], range = /unicode-range:\s*([^;}]+)/.exec(block)?.[1], adjust = /size-adjust:\s*([\d.]+%)/.exec(block)?.[1] ?? '';
     if (!fam || !file) continue;
     const ranges = range ? range.split(',').map((p) => p.trim().replace(/^U\+/i, '')).filter(Boolean).map((p): [number, number] => {
       const [a, z] = p.split('-');
       return [parseInt(a!, 16), parseInt(z ?? a!, 16)];
     }) : null;
-    out.push({ family: fam, file, ranges, text: `${fam}|${file}|${range ?? ''}` });
+    out.push({ family: fam, file, ranges, adjust, text: `${fam}|${file}|${range ?? ''}|${adjust}` });
   }
   return out;
 }

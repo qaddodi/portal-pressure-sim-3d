@@ -10,7 +10,8 @@ import { readFileSync } from 'node:fs';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { glue } from '../src/ui/deck/notes-type.ts';
-import { DISPLAY_FAMILY } from '../src/ui/type-faces.ts';
+import { DISPLAY_FAMILY, DISPLAY_GREEK_ADJUST, DISPLAY_SIZE_ADJUST } from '../src/ui/type-faces.ts';
+import { chainOf, greekAdjust, typeOf } from '../src/ui/deck/pdf-fonts.ts';
 import { facesOf, faceFor, woff2Chars } from './woff2-cmap.ts';
 
 const DIR = 'public/fonts/';
@@ -32,7 +33,7 @@ test('both hyphens a run of capitals is held with (U+2010, U+2011) are the famil
   }
 });
 
-test('the notes page writes the app\'s faces as fonts.css declares them: the same files, the same ranges, for Inter and for the display face (its Greek included)', async () => {
+test('the notes page writes the app\'s faces as fonts.css declares them: the same files, ranges and size-adjusts, for Inter and for the display face (its Greek included)', async () => {
   const html = handoutHTML((await loadBuiltin('varices'))!, [], BASE);
   const notes = facesOf(html).filter((f) => f.family === 'Inter' || f.family === DISPLAY_FAMILY).map((f) => f.text).sort();
   const app = appFaces.filter((f) => f.family === 'Inter' || f.family === DISPLAY_FAMILY).map((f) => f.text).sort();
@@ -67,4 +68,25 @@ test('every character any talk\'s notes set resolves to one of the app\'s own fi
   const stix = woff2Chars(`${DIR}stix-two-math.woff2`);
   for (const [ch, where] of maths) if (!stix.has(ch.codePointAt(0)!) && !IGNORABLE.test(ch)) lacking.push(`${ch} U+${ch.codePointAt(0)!.toString(16)} in an equation (${[...where].slice(0, 3).join(', ')})`);
   assert.deepEqual(lacking, [], 'a character no app face carries is drawn from a system face on paper: add it to the symbols file (scripts/gen-pdf-fonts.py lists what the PDF carries) or write the character the faces have');
+});
+
+test('the display face\'s Greek is Inter\'s, drawn so it sits on the serif: lowercase at its own size-adjust (x-heights agree), capitals at the face\'s (cap heights agree), the same in the page, the notes and the PDF', () => {
+  const greek = appFaces.filter((f) => f.family === DISPLAY_FAMILY && f.file.startsWith('inter-greek'));
+  const lower = greek.filter((f) => f.adjust === `${Math.round(DISPLAY_GREEK_ADJUST * 100)}%`), caps = greek.filter((f) => f.adjust === `${Math.round(DISPLAY_SIZE_ADJUST * 100)}%`);
+  assert.equal(lower.length + caps.length, greek.length, 'every Greek rule of the display face has one of the two sizes');
+  assert.ok(lower.length >= 1 && caps.length === 1);
+  const inCaps = (cp: number): boolean => caps[0]!.ranges!.some(([a, z]) => cp >= a && cp <= z), inLower = (cp: number): boolean => lower.some((f) => f.ranges!.some(([a, z]) => cp >= a && cp <= z));
+  for (let cp = 0x370; cp <= 0x3ff; cp++) assert.ok(!(inCaps(cp) && inLower(cp)), `U+${cp.toString(16)} is in one Greek rule only`);
+  for (const ch of 'ΔΣΩΓΘ') assert.ok(inCaps(ch.codePointAt(0)!), `${ch} is a capital`);
+  for (const ch of 'αβγδμπσφω') assert.ok(inLower(ch.codePointAt(0)!), `${ch} is a lowercase letter`);
+  // (the x-height and cap height ratios the two numbers come from, read from the real files)
+  assert.ok(Math.abs((DISPLAY_SIZE_ADJUST * 0.482) / 0.546 - DISPLAY_GREEK_ADJUST) < 0.005, 'the lowercase size is the x-height ratio');
+  // (the PDF's painter draws the same sizes)
+  const chain = chainOf(typeOf(`400 10px "${DISPLAY_FAMILY}", Georgia, serif`)!);
+  const inter = chain.find((l) => l.id.startsWith('inter'))!;
+  assert.equal(greekAdjust(chain, inter, 0x3b1), DISPLAY_GREEK_ADJUST);
+  assert.equal(greekAdjust(chain, inter, 0x394), DISPLAY_SIZE_ADJUST);
+  assert.equal(greekAdjust(chain, inter, 0x41), inter.adj, 'a Latin letter keeps the link\'s');
+  const labelChain = chainOf(typeOf('400 10px Inter')!);
+  assert.equal(greekAdjust(labelChain, labelChain[0]!, 0x3b1), 1, 'Inter\'s own Greek in an Inter label is drawn at full size');
 });

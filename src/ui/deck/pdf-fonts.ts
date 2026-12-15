@@ -3,7 +3,7 @@
 // at the weights and optical sizes the notes use, the mono face, and the arrows and signs of Inter's symbols file. Each file is embedded whole as a CID TrueType font with a
 // ToUnicode table, so the text of the PDF is real text: it can be selected, searched and copied.
 import type { PdfFile } from './pdf-file.ts';
-import { DISPLAY_FAMILY } from '../type-faces.ts';
+import { DISPLAY_FAMILY, DISPLAY_GREEK_ADJUST } from '../type-faces.ts';
 
 /** What a font's JSON beside its file says (scripts/gen-pdf-fonts.py). */
 export interface FontData {
@@ -71,6 +71,15 @@ export function substitute(cp: number): { cp: number; slant: boolean } | null {
   return null;
 }
 
+/** The size-adjust a character is drawn at when the display face's chain finds it in Inter: Inter's Greek stands in for the display face's,
+ *  as the page's @font-face rules draw it (fonts.css, handout.ts):
+ *  the lowercase at DISPLAY_GREEK_ADJUST (its x-height on the serif's), the capitals at the display face's own size-adjust. Any other character of the link keeps the link's. Pure. */
+export function greekAdjust(chain: readonly Link[], link: Link, cp: number): number {
+  if (!chain[0]!.id.startsWith('display') || !link.id.startsWith('inter') || cp < 0x370 || cp > 0x3ff) return link.adj;
+  const caps = cp === 0x386 || (cp >= 0x388 && cp <= 0x38a) || cp === 0x38c || cp === 0x38e || cp === 0x38f || (cp >= 0x391 && cp <= 0x3a1) || (cp >= 0x3a3 && cp <= 0x3ab);
+  return caps ? DISPLAY_ADJUST : DISPLAY_GREEK_ADJUST;
+}
+
 /** The fonts of one PDF: loads the files a page's type needs, finds glyphs, remembers which glyphs were used and writes the font objects once every page is drawn. */
 export class PdfFonts {
   private data = new Map<string, FontData>();
@@ -108,10 +117,11 @@ export class PdfFonts {
       let gid = d.cmap[c];
       if (gid == null) continue;
       for (const f of features) { const g = d.feat[f]?.[c]; if (g != null) gid = g; }
+      const adj = greekAdjust(chain, link, cp);
       let u = this.used.get(link.id);
       if (!u) { u = new Map(); this.used.set(link.id, u); }
       u.set(gid, cp);
-      return { link, gid, adv: d.adv[gid] ?? 0, slant };
+      return { link: adj === link.adj ? link : { id: link.id, adj }, gid, adv: d.adv[gid] ?? 0, slant };
     }
     const sub = slant ? null : substitute(cp);
     if (sub) return this.find(chain, sub.cp, features, sub.slant);
