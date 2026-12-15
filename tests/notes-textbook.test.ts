@@ -16,8 +16,8 @@ import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { userDeck } from '../src/ui/deck/user-deck.ts';
 import { TEXTBOOK, NOT_TEXTBOOK, textbook, textbookDeck } from '../src/decks/say/textbook.ts';
 import { PLAIN, NOT_PLAIN, PLAIN_KEEP } from '../src/decks/say/plain.ts';
-import { PROSE, withoutLimits, readingName } from '../src/decks/say/prose.ts';
-import { limitLine } from '../src/clinical/model-limits.ts';
+import { PROSE, withPrintLimits, readingName } from '../src/decks/say/prose.ts';
+import { limitLine, LIMIT_PRINT } from '../src/clinical/model-limits.ts';
 import type { Deck } from '../src/decks/schema.ts';
 
 const IDS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
@@ -63,7 +63,7 @@ test('every textbook pair still matches words a talk has, and changes them', asy
   assert.deepEqual(plainStale, [], 'a talk was reworded: remove its plain pair');
   assert.equal(new Set(PLAIN.map(([f]) => String(f))).size, PLAIN.length, 'each plain pair once');
   // (PROSE's pairs read the words after PLAIN's, in order: prose.ts)
-  now = now.map((t) => withoutLimits(t));
+  now = now.map((t) => withPrintLimits(t));
   const proseStale: string[] = [];
   for (const [from, to] of PROSE) {
     const hits = (t: string): boolean => (typeof from === 'string' ? t.includes(from) : new RegExp(from.source).test(t));
@@ -141,10 +141,14 @@ test('a script of your own prints as a textbook too: no "Tap X:", no dragging, n
   assert.match(page, /Portal flow rises after a meal\./);
 });
 
-test('the notes print no half of a "Model limit" caption, and no reading is named for the machine', () => {
-  assert.equal(textbook(`The TIPS opens the shunt. ${limitLine('tips-ascites')}`), 'The TIPS opens the shunt.');
-  assert.equal(textbook(limitLine('terli-days')), '');
-  assert.equal(withoutLimits('No limit here.'), 'No limit here.');
+test('the notes keep every "Model limit" caption whole, in its standalone print wording, and no reading is named for the machine', () => {
+  // (editorial review, 15 Dec 2026: the print pass had dropped the four qualifications; owner: "Print-only wording")
+  assert.equal(textbook(`The TIPS opens the shunt. ${limitLine('tips-ascites')}`), `The TIPS opens the shunt. ${LIMIT_PRINT['tips-ascites']}`);
+  for (const id of Object.keys(LIMIT_PRINT) as (keyof typeof LIMIT_PRINT)[]) {
+    assert.equal(textbook(limitLine(id)), LIMIT_PRINT[id], id);
+    assert.doesNotMatch(LIMIT_PRINT[id], /\d|\bmodel|simulat/i, `${id}: no number, and no word of the machine`);
+  }
+  assert.equal(withPrintLimits('No limit here.'), 'No limit here.');
   assert.equal(readingName('HE risk (model)'), 'HE risk index');
   assert.equal(readingName('Ascites'), 'Ascites');
 });

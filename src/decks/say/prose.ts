@@ -6,7 +6,7 @@
 //
 // Each pair is the words after TEXTBOOK and PLAIN and the notes' words in their place, in the order they apply; '' leaves them out. A number is never typed here (src/clinical/facts.ts):
 // the pairs key on the words around it. tests/notes-textbook.test.ts holds every pair to words a talk still has.
-import { LIMIT_WORDS, LIMIT_LEAD } from '../../clinical/model-limits.ts';
+import { LIMIT_WORDS, LIMIT_LEAD, LIMIT_PRINT } from '../../clinical/model-limits.ts';
 
 export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   // (words that read the printed figure wrong, or do not parse once a clause went: Dec 15 render of Treatment and The hyperdynamic circulation)
@@ -182,14 +182,14 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   ],
 ];
 
-/** The captions that say where the engine parts from patients ("Model limit: ..."): a slide carries one as a line of its caveat (decks/overlay/limits.ts). The notes state the medicine, so the
- *  whole caption goes, its second sentence too: left alone, "Patients clear it slower, in part." printed on its own under a TIPS slide, with no ascites and no TIPS in the sentence. */
-const LIMIT_LINES: readonly string[] = Object.values(LIMIT_WORDS).map((w) => `${LIMIT_LEAD} ${w}`);
+/** The captions that say where the engine parts from patients ("Model limit: ..."): a slide carries one as a line of its caveat (decks/overlay/limits.ts). The notes keep the qualification
+ *  (editorial review, 15 Dec 2026: the print pass had removed it) in its own print wording, LIMIT_PRINT, which stands alone and names no machine (owner: "Print-only wording"). */
+const LIMIT_SWAPS: readonly (readonly [string, string])[] = (Object.keys(LIMIT_WORDS) as (keyof typeof LIMIT_WORDS)[]).map((id) => [`${LIMIT_LEAD} ${LIMIT_WORDS[id]}`, LIMIT_PRINT[id]] as const);
 
-/** The text with every limit caption taken out whole. */
-export function withoutLimits(t: string): string {
+/** The text with every limit caption in its print wording. */
+export function withPrintLimits(t: string): string {
   let out = t;
-  for (const line of LIMIT_LINES) if (out.includes(line)) out = out.split(line).join('');
+  for (const [line, print] of LIMIT_SWAPS) if (out.includes(line)) out = out.split(line).join(print);
   return out === t ? t : out.replace(/\s{2,}/g, ' ').trim();
 }
 

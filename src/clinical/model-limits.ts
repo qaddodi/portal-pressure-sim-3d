@@ -36,6 +36,15 @@ export const LIMIT_WORDS: Readonly<Record<LimitId, string>> = {
   'fluid-output': 'A liter of fluid lifts the output more here than in patients, by an amount not yet pinned down.',
 };
 
+/** The same four limits as the printed notes say them (owner, 15 Dec 2026, on the editorial review: "Print-only wording"; the slides keep LIMIT_WORDS). Each stands alone, beside the
+ *  figure it qualifies, names the treatment and the finding, and gives no number; the notes never name the machine behind the figures, so the qualification is said as "illustrative". */
+export const LIMIT_PRINT: Readonly<Record<LimitId, string>> = {
+  'bb-ascites': 'The decrease in ascites shown on the beta-blocker is illustrative. Do not use it to estimate the effect of carvedilol on ascites; in the carvedilol trial, plasma volume rose.',
+  'terli-days': 'The full effect of terlipressin is extended here over several days for illustration. The hemodynamic measurements it rests on cover only the first hours after a dose.',
+  'tips-ascites': 'Ascites resolves completely after the TIPS in this illustration. In practice, improvement after TIPS is often slower or incomplete.',
+  'fluid-output': 'This illustration may overstate the rise in cardiac output after fluid administration. The size of the discrepancy is uncertain.',
+};
+
 /** The whole caption: the lead, then the words. */
 export const limitLine = (id: LimitId): string => `${LIMIT_LEAD} ${LIMIT_WORDS[id]}`;
 
