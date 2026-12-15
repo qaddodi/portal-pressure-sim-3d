@@ -1,6 +1,8 @@
 // A procedure step's monitor as the notes print it in a panel of its figure group (figures/proc-steps.ts, notes-charts.ts stepCharts): pure, for node.
 import { HVPG_TEXT } from '../../tests/ir/copied/monitor.copied.js';
 import { SCRIPT_IDS, scriptById } from '../../tests/ir/copied/reading-scripts.copied.js';
+import { PANEL_MIN_SHARE, sheetBox } from '../notes-pages.ts';
+import { roomOf } from '../notes-wrap.ts';
 
 /** The width a procedure step's monitor is laid out at, px: it prints in a panel of its figure group, about 50 to 90 mm wide, where a monitor laid out at PRINT_CHART_W printed its words at
  *  4 pt (HVPG Fig. 10, review item 15, 14 Dec). Laid out at 260 px, the card's 12 px words print at 6.5 pt or more in a 50 mm panel, the print floor. */
@@ -19,3 +21,6 @@ const CARD_WORDS_PX = 12, WORDS_PT = 6.75, MM_PER_PT = 25.4 / 72, PX_MM = 25.4 /
 export function stepChartW(panelMm: number): number {
   return Math.max(STEP_CHART_W, Math.round((CARD_WORDS_PX * PX_MM * panelMm) / (WORDS_PT * MM_PER_PT * PX_MM)));
 }
+/** The width the notes lay a step's monitor out at, px (notes-charts.ts stepCharts): the least panel its group prints at (PANEL_MIN_SHARE of the narrower sheet's measure, the iPhone
+ *  dialog's), so its words print at the design lead's 6.5 to 7 pt there and larger in a wider panel, and the plot is laid out no smaller than that panel needs (K5, ten-years Fig 22). */
+export const stepW = (): number => stepChartW(PANEL_MIN_SHARE * roomOf(sheetBox('letter', true)).w);

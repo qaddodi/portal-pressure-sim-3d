@@ -29,3 +29,14 @@ test('a wider panel lays its monitor out wider, so the plot fills the panel and 
   assert.equal(stepChartW(40), STEP_CHART_W, 'a small panel keeps the floor width');
   assert.ok(stepChartW(90) > 1.6 * stepChartW(50), 'the frame grows with the panel');
 });
+
+test('the notes lay every step monitor out at the width of the least panel a group prints at, so its words are at the floor or larger in any panel (stepChartW is wired)', async () => {
+  const { stepW } = await import('../src/ui/deck/figures/step-monitor.ts');
+  const { PANEL_MIN_SHARE, sheetBox } = await import('../src/ui/deck/notes-pages.ts');
+  const { roomOf } = await import('../src/ui/deck/notes-wrap.ts');
+  const least = PANEL_MIN_SHARE * Math.min(roomOf(sheetBox('letter', true)).w, roomOf(sheetBox('letter', false)).w);
+  const pt = (panelMm: number): number => CARD_WORDS_PX * PX_MM * (panelMm / (stepW() * PX_MM)) * PT_PER_MM;
+  assert.equal(stepW(), stepChartW(least));
+  assert.ok(pt(least) >= FLOOR_PT, `${pt(least).toFixed(2)} pt in a ${least.toFixed(0)} mm panel`);
+  assert.ok(stepW() > STEP_CHART_W, 'wider than the old fixed frame');
+});

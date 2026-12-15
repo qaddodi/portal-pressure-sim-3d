@@ -17,6 +17,7 @@ import { CREDIT } from '../shell/words.ts';
 import { readMetric, readPlace } from '../layout-snap.ts';
 import { PRINT_STAY, columnAll, layNames } from './figures/names-dom.ts';
 import { finishSheets } from './notes-end.ts';
+import { sheetBlank } from './notes-blank.ts';
 import { keysOnce } from './figures/key-once.ts';
 import { GROW_MAX } from './figures/grow.ts';
 import {
@@ -1369,30 +1370,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
    *  did not reach, and paper under its last row (none on the notes' last sheet, which ends where the words do). */
   let holes = 0;
   const emptyShare = (last: boolean, sh: HTMLElement = sheet): number => {
-    const page = roomOf(o.box), cw = colOf(page.w);
-    let gone = 0, used = 0;
+    // (one measure with the model's (notes-blank.ts): a figure or table set narrower than its measure leaves its side air. Not the air inside a drawing's own box, which no version
+    // changes but by the figure's size: counted, the chooser traded a figure's size for a page foot, real circulation p5 28% to 49% blank, 15 Dec round 4)
+    const b = sheetBlank(sh, o.box, last, readMetric, false);
     holes = 0;
-    for (const k of kidsOf(sh)) {
-      if (classed(k, 'sheet-head') || classed(k, 'sheet-foot')) continue;
-      const h = hOf(k);
-      used += h;
-      if (classed(k, 'cols')) {
-        const cs = colsIn(k), hs = cs.map(held1), top = Math.max(...hs);
-        // (the region's own height when it fills the sheet's foot, else what its fullest column holds)
-        const rh = k === regionsOf(sh).at(-1) && !last ? h : Math.min(h, top);
-        for (const x of hs) { gone += Math.max(0, rh - x) * cw; if (!last && rh - x > HOLE_MM) holes += Math.ceil((rh - x) / HOLE_SPAN_MM); }
-        if (k === regionsOf(sh).at(-1) && last) used -= h - top;
-      } else if (classed(k, 'plate-band')) {
-        for (const body of kidsOf(k).flatMap((p) => kidsOf(p)).filter((x) => classed(x, 'plate-body'))) {
-          const text = kidsOf(body).find((x) => classed(x, 'plate-text'));
-          const fh = parseFloat(body.style.getPropertyValue('--fh')) || 0, fw = parseFloat(body.style.getPropertyValue('--fw')) || 0;
-          const words = text ? kidsOf(text).filter((x) => !classed(x, 'plate-sp')).reduce((a, x) => a + hOf(x), 0) : 0;
-          gone += Math.max(0, fh - words) * Math.max(0, page.w - fw - AIR_MM);
-        }
-      }
+    if (!last) {
+      for (const f of b.feet) if (f.mm > HOLE_MM) holes += Math.ceil(f.mm / HOLE_SPAN_MM);
+      if (b.foot > HOLE_MM) holes += 2;
     }
-    if (!last) { gone += Math.max(0, page.h - used) * page.w; if (page.h - used > HOLE_MM) holes += 2; }
-    return gone / (page.w * page.h);
+    return b.blank;
   };
   /** How much of a sheet's room it fills: its bands across the page and what its columns hold, as a share. */
   const sheetFill = (sh: HTMLElement): number => {

@@ -11,6 +11,7 @@ import { tagPanel } from '../src/ui/deck/figures/group.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { isExaggerated } from '../src/decks/exaggerated.ts';
 import { paginate, sheetBox, type Box } from '../src/ui/deck/notes-pages.ts';
+import { sheetBlank } from '../src/ui/deck/notes-blank.ts';
 import { AIR_MM, colOf, roomOf } from '../src/ui/deck/notes-wrap.ts';
 import { CAPTION_GAP_MM, LINE_MM } from '../src/ui/deck/notes-type.ts';
 import { ROWS } from '../src/ui/deck/figures/wrap.ts';
@@ -303,47 +304,6 @@ export async function layTalk(id: string, paper: PaperName): Promise<Laid> {
  *  reach, air beside a figure or a table set narrower than its column or band, and paper under the last row. On the notes' last sheet the area ends where the notes do; `fill`, the share of
  *  the page down to there. */
 export function measure(sheet: El, box: Box, last: boolean): { blank: number; fill: number; why: Record<string, number> } {
-  const page = roomOf(box), col = colOf(page.w), mm = (px: number): number => px / PX;
-  let gone = 0, used = 0;
-  const why: Record<string, number> = {};
-  const add = (k: string, a: number): void => { gone += a; why[k] = (why[k] ?? 0) + a / (page.w * page.h); };
-  const air = (e: El, room: number): void => {
-    // (a figure or a table narrower than the measure it stands in: the paper beside it)
-    if (e.tagName === 'svg' || e.tagName === 'table') {
-      const w = mm(e.clientWidth), h = mm(e.offsetHeight);
-      if (w < room - 1) add('figure air', (room - w) * h);
-      // (and the air inside a figure's own box: the share of each row of its outline it draws nothing in, read from both sides)
-      const r = (e.getAttribute('data-wrap') ?? '').split(',').map(Number), l = (e.getAttribute('data-wrap-l') ?? '').split(',').map(Number);
-      if (r.length > 1 && l.length === r.length) add('figure air', (w * h * r.reduce((a, v, i) => a + Math.min(1, Math.max(0, 1 - (v + l[i]! - 1))), 0)) / r.length);
-      return;
-    }
-    if (has(e, 'gp-grid')) return;
-    for (const k of e.children) air(k, room);
-  };
-  const regions = sheet.children.filter((k) => has(k, 'cols'));
-  for (const k of sheet.children) {
-    if (has(k, 'sheet-head') || has(k, 'sheet-foot')) continue;
-    if (has(k, 'cols')) {
-      const hs = k.children.map((c) => c.children.reduce((a, x) => a + mm(x.offsetHeight), 0));
-      const lastRegion = k === regions.at(-1), rh = lastRegion && last ? Math.max(0, ...hs) : mm(k.clientHeight);
-      used += rh;
-      for (const h of hs) add(lastRegion ? 'column feet' : 'columns over a band', Math.max(0, rh - h) * col);
-      for (const c of k.children) air(c, col);
-      continue;
-    }
-    const h = mm(k.offsetHeight);
-    used += h;
-    if (has(k, 'plate-band')) {
-      for (const body of k.children.flatMap((p) => p.children).filter((x) => has(x, 'plate-body'))) {
-        const text = body.children.find((x) => has(x, 'plate-text'));
-        const fh = parseFloat(body.vars['--fh'] ?? '') || 0, fw = parseFloat(body.vars['--fw'] ?? '') || 0;
-        const words = text ? text.children.filter((x) => !has(x, 'plate-sp')).reduce((a, x) => a + mm(x.offsetHeight), 0) : 0;
-        add('beside a plate', Math.max(0, fh - words) * Math.max(0, page.w - fw - AIR_MM));
-        for (const f of body.children.filter((x) => has(x, 'fig'))) air(f, fw);
-      }
-    } else if (has(k, 'wide-band')) air(k, page.w);
-  }
-  const area = last ? Math.max(1, used) : page.h;
-  if (!last) add('page foot', Math.max(0, page.h - used) * page.w);
-  return { blank: Math.min(1, gone / (page.w * area)), fill: used / page.h, why };
+  const b = sheetBlank(sheet as unknown as HTMLElement, box, last, (e, k) => (e as unknown as El)[k]);
+  return { blank: b.blank, fill: b.fill, why: b.why };
 }
