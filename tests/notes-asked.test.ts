@@ -56,7 +56,7 @@ test('the notes ask the picked questions under their slides and gather every oth
     const later = full.slice(full.indexOf('<section class="check later">'));
     assert.ok(full.includes(`<h2>${LEARNER.later}</h2>`), d.id);
     // (a question kept for the end is left out of "More questions" when the quick check asks the same, or one before it does: each question is asked once, handout.ts later)
-    const inline = blocks.filter((x) => x.asked).flatMap((x) => x.asks), seen: (readonly [string, string])[] = [...inline, ...d.checks.filter((c) => !inline.some((i) => sameQuestion(i[0], c[0])))];
+    const inline = blocks.filter((x) => x.asked).flatMap((x) => x.asks), seen: (readonly [string, string])[] = [...inline, ...textbookDeck(d).checks.filter((c) => !inline.some((i) => sameQuestion(i[0], c[0])))];
     for (const b of blocks) for (const [q, ans] of b.asks) {
       // (as the paper sets it: curly quotes, notes-quotes.ts)
       const asked = curlyQuotes(`<p class="q">${esc(q)}</p>`);

@@ -11,6 +11,7 @@ import { isExaggerated } from '../exaggerated.ts';
 import type { Deck, Slide } from '../schema.ts';
 import { PLAIN, PLAIN_DROP } from './plain.ts';
 import { PROSE, withPrintLimits } from './prose.ts';
+import { spellOut } from './glossary.ts';
 import { learnerSlide } from './learner.ts';
 
 /** The talks' words and the notes' textbook words in their place, in the order they apply. */
@@ -367,10 +368,10 @@ export function textbookDeck(d: Deck): Deck {
     caseQ: tb(s.caseQ), ask: askOf(s.ask), interact: s.interact ? { ...s.interact, prompt: textbook(s.interact.prompt) } : s.interact,
   }; });
   once(slides);
-  return {
+  return spellOut({
     ...d, slides, title: textbook(d.title), summary: textbook(d.summary), objectives: d.objectives.map(textbook), checks: d.checks.map(([q, a]) => [textbook(q), textbook(a)] as [string, string]),
     sections: d.sections?.map(([name, keys]): [string, string[]] => [textbook(name), keys.map(textbook)]),
-  };
+  });
 }
 
 /** The words of a block that prints no figure: a sentence that points at "the figure" or at a view of it ("In cross-section,", "Colored by oxygen,") says nothing where there is none.
