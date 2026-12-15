@@ -18,7 +18,7 @@ test('the Sites summary prints as a table across both columns: every patient, th
   const fps: Record<string, Fp> = { pvt: sick(21, 2), presin: sick(23, 3.2), sin: sick(25, 16.6), postsin: sick(18, 11), post: sick(24, 2), cardiac: sick(21, 0.9) };
   const html = summaryTableHTML(d, [s], (id) => fps[id] ?? null, 1, () => healthy);
   assert.match(html, /^<figure class="pic wide tbl" style="--tw:[\d.]+mm"><table class="labs tsum"/, 'a wide figure: the page lays it across both columns');
-  for (const t of ['Healthy', 'Portal vein thrombosis', 'Schistosomiasis', 'Cirrhosis', 'Sinusoidal obstruction syndrome', 'Budd–Chiari syndrome', 'Right heart failure']) assert.ok(html.includes(t), t);
+  for (const t of ['Healthy', 'Portal vein thrombosis', 'Schistosomiasis', 'Cirrhosis', 'Sinusoidal obstruction syndrome', 'Budd–Chiari syndrome', 'Right heart failure']) assert.ok(html.replace(/\u00a0/g, ' ').includes(t), t);
   assert.match(html, /<tr class="ref">/, 'the reference row is marked');
   assert.match(html, /<span class="ta">↑/, 'the other rows carry arrows');
   // (owner, 14 Dec 9:54 AM ET: "arrows only in tables no numbers"): a patient's cell is its arrow alone; the numbers are the reference row's and the normal ranges'

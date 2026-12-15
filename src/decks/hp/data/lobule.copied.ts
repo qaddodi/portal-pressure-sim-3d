@@ -541,6 +541,7 @@ const DECK_DATA: CopiedDeck = {
     },
     {
      "preset": "schisto",
+     "kicker": "Presinusoidal",
      "title": "Schistosomiasis",
      "note": "Portal venules, in the portal tract"
     },
@@ -551,6 +552,7 @@ const DECK_DATA: CopiedDeck = {
     },
     {
      "preset": "sos",
+     "kicker": "Postsinusoidal",
      "title": "Sinusoidal obstruction syndrome",
      "note": "Central veins"
     },
