@@ -465,6 +465,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   let placed: Unit[] = [], held: Unit[] = [];
   // (whether the unit being laid is followed by its own block's words: its heading may then stand without its figure, the words after it, the figure waiting for the next column (item 14))
   let wordsNext = false;
+  /** how many units have been put so far (a waiting picture is tried again under the words only after more were laid: underAgain) */
+  let puts = 0;
   /** the unit after the one being laid, where the caller knows it (a heading looks at the words it heads: roomFor) */
   let after1: Unit | null = null;
   // (the sheets kept so far, the plates on them (they alternate sides), and the version being laid now: its plates, the figures set smaller, the blocks spilled into the columns)
@@ -559,6 +561,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   const ownFig = (u: Unit): HTMLElement | null => (u.el.matches('div.top') ? kidsOf(u.el).find((k) => k.matches('figure.fig')) ?? null : null);
 
   const put = (u: Unit): void => {
+    puts++;
     const h = holder(u);
     ownFig(u)?.style.removeProperty('width');
     h.append(u.el, ...(u.tail ? [u.tail] : []));
@@ -1350,7 +1353,17 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     /** the pictures of figure groups that wait for the head of the next sheet */
     const floated: Unit[] = [];
     /** the waiting pictures already tried under their words on this sheet; the blocks whose headings ran ahead of them */
-    const triedUnder = new Set<Unit>(), ranAhead = new Set<HTMLElement>();
+    const triedUnder = new Map<Unit, number>(), ranAhead = new Set<HTMLElement>();
+    /** The waiting group's picture set under the words, tried again before the sheet ends where more has been laid since it was last tried (the words that ran ahead of it
+     *  can balance the columns over it now: a chart alone over an empty column kept it off, and the paper under the run-ahead words stood blank, 66%, Ascites 6) */
+    const underAgain = (): boolean => {
+      const f = floated[0];
+      if (!f?.band || (triedUnder.get(f) ?? -1) >= puts) return false;
+      const ok = underWords(f, t);
+      triedUnder.set(f, puts);
+      if (ok) queue.unshift(...tailOf(floated.shift()!));
+      return ok;
+    };
     newSheet(q[0], close || endOnly(q));
     const queue = [...q];
     out: while (queue.length || held.length) {
@@ -1360,6 +1373,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         while (held.length) {
           if (fitHere(held[0]!)) { held.shift(); continue; }
           const x = held.shift()!; const r = flow(x, false);
+          // (before a block set as a plate, a chart that finds no room left waits for the next sheet's head as a group's picture does, and the block's heading and words run on
+          // here ahead of it, its figure behind it (text never waits for a figure, design lead 15 Dec: a chart too tall for the room under a group left 52 mm blank, Ascites 5, lobule 2))
+          if (r === x && queue[0]?.story && floats(x)) { floated.push(x, ...held); held = []; break; }
           if (r !== 'ok') { queue.unshift(r, ...held); held = []; break out; }
         }
         if (!queue.length) break;
@@ -1370,7 +1386,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // (design lead ruling A, 14 Dec pm: the picture is first set under its block's words here, as small as its names allow; where it still cannot fit, the next block's words run
       // ahead of it, words only and within the part, its heading with them and its figure behind the picture; past the talk's wide table, the review questions do (ruling C))
       if (floated.length && blockOf(u) !== blockOf(floated[0]!)) {
-        if (!triedUnder.has(floated[0]!)) { triedUnder.add(floated[0]!); if (underWords(floated[0]!, t)) { queue.unshift(...tailOf(floated.shift()!)); continue; } }
+        if (!triedUnder.has(floated[0]!) && underAgain()) continue;
         // (a chart or figure of a block whose heading ran ahead waits behind the picture too, and the block's words go on)
         if (ranAhead.has(blockOf(u)) && waits(u)) { floated.push(queue.shift()!); continue; }
         // (words of another block that run on past the picture: their block's figure, when it comes, waits behind the picture too, and its words after it go on)
@@ -1380,11 +1396,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           // (design lead, 14 Dec pm). Blocks after it run on too, headings and words, until the columns are full; never past the part's end, never a chart or a table)
           const pieces = u.story && !wideOf(floated[0]!) ? u.fallback ?? [] : [u, ...queue.slice(1)];
           const words1 = pieces[0] ? wordsPast(pieces[0], pieces.slice(1)) : undefined, sp = pieces[0] ? headAhead(pieces[0], words1, floated[0]!) : null;
-          if (!sp) break;
+          if (!sp) { if (underAgain()) continue; break; }
           after1 = words1!;
           const r = flow(sp.head, true);
           after1 = null;
-          if (r !== 'ok') break;
+          if (r !== 'ok') { if (underAgain()) continue; break; }
           if (u.story) queue.splice(0, 1, ...pieces.slice(1)); else queue.shift();
           floated.push(sp.fig);
           ranAhead.add(blockOf(sp.head));
@@ -1395,6 +1411,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       // printed a page before it (hvpg on iPhone, Figs. 10 and 11 swapped, outside audit 14 Dec item 4). A picture alone waits behind it; a block's plate or a figure with words ends the sheet)
       if (floated.length && (u.story || u.band || carriesFig(u.el))) {
         if (u.band || (!u.story && floats(u))) { floated.push(queue.shift()!); continue; }
+        if (underAgain()) continue;
         break;
       }
       if (u.story) {
@@ -1501,13 +1518,22 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       wordsNext = false;
       after1 = null;
       if (r === 'ok') { queue.shift(); continue; }
+      // (a figure or chart taller than any column left on the sheet waits for the next sheet's head, and what follows runs on here ahead of it: the next block's heading and words,
+      // its own figure behind it, so figures keep their order (the journal float rule: text never waits for a figure, design lead 15 Dec; a chart too tall for the region under
+      // a group left it blank, 52 mm, Ascites 5, lobule 2))
+      const w2 = queue[1];
+      if (r === u && floats(u) && w2 && (w2.story || ahead(w2, u)) && blockOf(w2) !== blockOf(u)) {
+        floated.push(queue.shift()!);
+        if (regionEmpty()) col = region.firstElementChild as HTMLElement;
+        continue;
+      }
       queue[0] = r;
       break;
     }
     // (a figure next in line, too tall for the room left at the sheet's foot, is set smaller there, down to FOOT_FIG_MIN of a column's width, rather than leave that room blank
     // and open the next sheet: the room is blank paper otherwise (owner, 13 Dec: "still some wasted space"))
     // (the notes end while a group's picture waits: it is set under its words here when it fits, ruling A)
-    if (!queue.length && floated[0] && !triedUnder.has(floated[0]) && underWords(floated[0], t)) {
+    if (!queue.length && floated[0] && underWords(floated[0], t)) {
       // (its Sources line under it, in the columns, where there is room; else it opens the next sheet (L3))
       const src = tailOf(floated.shift()!)[0];
       if (src && flow(src, false) !== 'ok') queue.push(src);
