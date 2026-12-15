@@ -50,11 +50,11 @@ const PT = { cell: 7.6, head: 6.4, site: 6 } as const;
  *  EMPTY_MAX of it empty, and the table as wide as they add up to, never past the measure (design lead's A10 ruling, 14 Dec pm: tables at the width their content needs; set at the full
  *  measure, a table of three columns of arrows left each 90% empty). */
 export function tableCols(m: { rowHead: string; cols: readonly { k: string; label: string; unit?: string | null }[]; rows: readonly { title: string; head?: string | null; cells: readonly Cell[] }[] },
-  label: (c: { k: string; label: string }) => string = (c) => c.label): { label: number; cols: number[]; total: number } {
+  label: (c: { k: string; label: string }) => string = (c) => c.label, numbers: ReadonlySet<string> = new Set()): { label: number; cols: number[]; total: number } {
   const lab = Math.max(textMm(m.rowHead, PT.head, 0.12, true), ...m.rows.map((r) => Math.max(textMm(r.title, PT.cell), r.head ? textMm(r.head, PT.site, 0.12, true) : 0)));
-  const cell = (c: Cell | undefined): number => !c || c.kind === 'none' ? 0 : textMm(c.kind === 'ref' ? refText(c) : c.kind === 'blank' ? '○' : c.kind === 'removed' ? 'Removed'
-    : c.kind === 'floor' ? c.text : (ARROW[String(c.arrow)] ?? ''), PT.cell);
-  const cols = m.cols.map((c, j) => Math.max(textMm(label(c), PT.head, 0.12, true), c.unit ? textMm(c.unit, PT.head) : 0, ...m.rows.map((r) => cell(r.cells[j]))) * ROOM + NUM_PAD_MM);
+  const cell = (c: Cell | undefined, k: string): number => !c || c.kind === 'none' ? 0 : textMm(c.kind === 'ref' ? refText(c) : c.kind === 'blank' ? '○' : c.kind === 'removed' ? 'Removed'
+    : c.kind === 'floor' ? c.text : (numbers.has(k) && c.text ? `${c.text} ` : '') + (ARROW[String(c.arrow)] ?? ''), PT.cell);
+  const cols = m.cols.map((c, j) => Math.max(textMm(label(c), PT.head, 0.12, true), c.unit ? textMm(c.unit, PT.head) : 0, ...m.rows.map((r) => cell(r.cells[j], c.k))) * ROOM + NUM_PAD_MM);
   const nums = cols.reduce((a, x) => a + x, 0), labW = Math.max(20, Math.min(LABEL_MAX_MM, lab * ROOM, MEASURE_MM - nums - LABEL_PAD_MM)) + LABEL_PAD_MM;
   return { label: labW, cols, total: Math.min(MEASURE_MM, labW + nums) };
 }
@@ -99,7 +99,7 @@ export const noOrphan = (t: string): string => t.replace(/ (?=[^ ]+$)/, '\u00a0'
 const ARROW: Readonly<Record<string, string>> = { 2: '↑↑', 1: '↑', 0: '•', '-1': '↓', '-2': '↓↓' };
 
 const refText = (c: Cell): string => (paperWholeKey(c.k) && c.k !== 'map' && typeof c.v === 'number' && Number.isFinite(c.v) && /\d/.test(c.text) ? fmt(c.v, 0) : c.text);
-function cellHTML(c: Cell): string {
+function cellHTML(c: Cell, numbers: ReadonlySet<string> = new Set()): string {
   switch (c.kind) {
     // (a pressure or a gradient prints whole on paper, as in the words: tokens.ts paperWholeKey, "Round gradients whole too", 14 Dec; rounded once, from the model's own number, never
     // from the tenth the card prints: 9.46 went 9.5 then 10 beside a figure's 9, design lead, 14 Dec)
@@ -111,7 +111,9 @@ function cellHTML(c: Cell): string {
     default: {
       const tone = c.eff ? ` data-eff="${c.eff}"` : c.rate ? ` data-rate="${c.rate}"` : '';
       // (the arrow alone: "arrows only in tables no numbers", owner, 14 Dec 9:54 AM ET; "↑ 9" beside a reference row's 9 read as a fault. The number is the reference row's to carry)
-      return `<td class="tr${c.arrow === 0 ? ' tz' : ''}"${tone}><span class="ta">${ARROW[String(c.arrow)] ?? ''}</span>${c.miss ? `<span class="ls">${esc(c.miss)}</span>` : ''}</td>`;
+      // (a column the deck names in `numbers` prints the patient's number, then its arrow, where arrows alone cannot tell rows apart: TIPS complete's 8, 10 and 12 mm stents, owner, 15 Dec)
+      const num = numbers.has(c.k) && c.text ? `<span class="n">${esc(c.text)}</span> ` : '';
+      return `<td class="tr${c.arrow === 0 ? ' tz' : ''}"${tone}>${num}<span class="ta">${ARROW[String(c.arrow)] ?? ''}</span>${c.miss ? `<span class="ls">${esc(c.miss)}</span>` : ''}</td>`;
     }
   }
 }
@@ -125,7 +127,7 @@ export function summaryTableHTML(d: Deck, parts: readonly Slide[], fpAt: (id: st
   delete spec.window;
   const rows = tableRows(d, { ...s, table: spec }, fpAt, own);
   if (!rows) return '';
-  const m = tableModel(spec, rows, fpAt);
+  const m = tableModel(spec, rows, fpAt), numbers = new Set(spec.numbers ?? []);
   if (m.rows.some((r) => r.cells.some((c) => c.kind === 'pend'))) return '';
   const units = m.cols.some((c) => c.unit);
   // (once a stent is in, the gradient is the PSG (his pick, 14 Dec 9:18 AM ET: "PSG once a stent is in"): the column is named for what its rows read, both where a row before the stent
@@ -139,14 +141,14 @@ export function summaryTableHTML(d: Deck, parts: readonly Slide[], fpAt: (id: st
   const body = m.rows.map((r) => {
     const under = [r.vs, ...r.notes].filter(Boolean).map((t) => `<span class="ls">${esc(noOrphan(t))}</span>`).join('');
     const site = r.head && !r.cont ? `<span class="th-site">${esc(r.head)}</span>` : '';
-    return `<tr${r.ref ? ' class="ref"' : ''}><th scope="row">${site}${esc(noOrphan(r.title))}${under}</th>${r.cells.map(cellHTML).join('')}</tr>`;
+    return `<tr${r.ref ? ' class="ref"' : ''}><th scope="row">${site}${esc(noOrphan(r.title))}${under}</th>${r.cells.map((c) => cellHTML(c, numbers)).join('')}</tr>`;
   }).join('');
   const normal = normalRow(m.cols, m.ascCols);
   const both = stented > 0 && stented < rows.length && m.cols.some((c) => c.k === 'ppg');
   const legend = both ? `${m.legend} ${PSG.short}: the gradient with a shunt in.` : m.legend;
   const cap = `<p class="pic-cap"><b class="tk-no">Table ${no}</b><span class="fk-name"> ${esc(legend)}</span></p>`;
   // (as wide as its content needs, set flush left with its caption on the same edge; one that fits a column is set in the column, the other column left to the words (A10 ruling))
-  const w = tableCols(m, label), mm = (x: number): string => `${x.toFixed(1)}mm`;
+  const w = tableCols(m, label, numbers), mm = (x: number): string => `${x.toFixed(1)}mm`;
   const cg = `<colgroup><col style="width:${mm(w.label)}">${w.cols.map((x) => `<col style="width:${mm(x)}">`).join('')}</colgroup>`;
   return `<figure class="pic${w.total > COLUMN_MM ? ' wide' : ''} tbl" style="--tw:${mm(w.total)}"><table class="labs tsum" style="width:${mm(w.total)}">${cg}${head}`
     + `<tbody>${normal}${body}</tbody></table>${cap}</figure>`;
@@ -176,6 +178,7 @@ export const summaryTableCSS = (S: string): string => `
   ${S} .labs.tsum tr.nr :is(th, td) { color: var(--ink-2); }
   ${S} .labs.tsum tbody tr.nr + tr :is(th, td) { border-top: .5pt solid var(--ink); }
   ${S} .labs.tsum .ta { font-weight: 600; }
+  ${S} .labs.tsum .n + .ta { font-size: .78em; }
   ${S} .labs.tsum .tz { color: var(--ink-3); }
   ${S} .labs.tsum .tw { color: var(--ink-2); }
   /* (the tone is the arrow's: the number stays in the text's ink) */
