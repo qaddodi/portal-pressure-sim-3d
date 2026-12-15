@@ -367,7 +367,10 @@ ${paper('.full.paged')}
    no more than two lines in a row end in one: rec 12; ragged right, never justified) */
 .full.paged :is(.say, .ask) { hyphenate-limit-chars: 7 3 4; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 4; -webkit-hyphenate-limit-lines: 2; }
 /* (a key line or a title, set large, is never hyphenated, and its lines are balanced: rec 12) */
-.full.paged :is(.line-say, h1, h2, .ask .q) { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
+.full.paged :is(.line-say, h1, h2, .ask .q, .check .q) { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
+/* (every other block of words: no lone short word on a paragraph's last line, wherever the block stands: the aims, a list's items, a review question's answer, a caption) */
+.full.paged :is(p, li, dd, td, th, .fig-key .fk-name) { text-wrap: pretty; }
+.full.paged :is(.line-say, h1, h2, .ask .q, .check .q) { text-wrap: balance; }
 .full.paged .say p + p, .full.paged .say + .say:not(.cont) p:first-child { margin-top: 0; text-indent: 1.2em; } .full.paged .slide .say + .say { margin-top: 0; }
 /* the magazine pass (13 Dec review, /mnt/project-files/notes-magazine-13dec/recs.md; the samples he approved, 14 Dec): one accent ink, used on purpose (the part of the talk in the running head,
    the kicker, the section number, a figure's number, the Q, the numbers of the outline and the aims), the readings are stat rows, the article ends on a small mark */
