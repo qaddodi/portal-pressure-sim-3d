@@ -39,7 +39,7 @@ export interface TalkRec {
   title: string;
   figures: { asked: number; drawn: number; how: string };
   /** the talk's PDF (a run with `--pdf`): its path in the zip and its size */
-  pdf?: { file: string; bytes: number };
+  pdf?: { file: string; bytes: number; pages?: number; letters?: number; drawn?: number; lost?: number };
   devices: Partial<Record<Device, DeviceRec>>;
 }
 /** What a run found, for the files. */
@@ -120,7 +120,11 @@ export function pagesMd(r: NotesRun): string {
     out.push('');
   }
   const pdfs = r.talks.filter((t) => t.pdf);
-  if (pdfs.length) out.push('## PDFs', '', ...pdfs.map((t) => `- ${t.id}: ${t.pdf!.file} (${Math.round(t.pdf!.bytes / 1024)} KB)`), '');
+  const said = (t: TalkRec): string => {
+    const f = t.pdf!;
+    return `${Math.round(f.bytes / 1024)} KB${f.pages ? `, ${f.pages} pages, ${f.drawn} of ${f.letters} letters drawn, ${f.lost} without a glyph` : ''}`;
+  };
+  if (pdfs.length) out.push('## PDFs', '', ...pdfs.map((t) => `- ${t.id}: ${t.pdf!.file} (${said(t)})`), '');
   for (const [id, why] of Object.entries(r.failed)) out.push(`FAILED ${id}: ${why}`);
   return `${out.join('\n')}\n`;
 }

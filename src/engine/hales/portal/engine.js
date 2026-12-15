@@ -68,6 +68,28 @@ const EXT_OVERRIDE = { IVC_IS: 'abd', CAUD: 'dia' };
 // up so a tap lowered it, and the ostial reference fell onto the solved cava (test/chest-share.mjs, test/sampling-sites.mjs). The caudate's root was
 // elsewhere: its veins were held at their resting resistance as the cava is (tetherE); draining as their own Starling resistor it grows at 0.6.
 export const DIA = { share: 0.6 };
+// The quiet breath's belly swing (computeExt: iapResp, +1 mmHg at respDepth 1) as each part of the belly's contents sees it. Phenomenological: the two shares are FITTED to a
+// direction and a size, not measured. gut: the share the splanchnic beds (INT, COL, SPL, STO) and every portal-kind vein (the SMV, IMV, splenic, left gastric and portal veins and their
+// branches) take; liver: the share the liver's own vessels ('liv': plexus, sinusoids, central veins, wedge compartments) take. The hepatic veins, the cava, the kidneys and the chest take the
+// whole swing, as before. Before this the gut and the portal veins took all of it and the liver none, which was wrong twice. SIZE: the healthy main portal vein swung 57 % of its mean peak to peak
+// (15.5 of 27.4 cm/s, 18.6 to 36.3), compensated cirrhosis 33 % and decompensated 22 %, the right portal vein 67 %, the SMV and splenic vein about 40 %. Sugano 1999 (PMID 10535490, phase-contrast
+// MR, relative to normal breathing) measured portal flow after MAXIMAL inspiration -24.6 +- 8.3 % and after maximal expiration +11.8 +- 9.4 % in healthy controls (-13.5 +- 4.5 % and +5.9 +- 11.5 % in
+// cirrhosis), mostly in velocity: bounds on the whole range of the breath (36 % peak to peak healthy, 19 % cirrhotic), so a quiet breath must swing well inside them. DIRECTION: portal flow is
+// LOWER in inspiration and higher in expiration (Smith 1985, PMID 3907280: "maximum flow occurring during expiration"; Hsia 2000, PMID 11082378: "normal PV flow was higher in expiration";
+// Sugano), and the model had it the other way, flow rising with the belly's swing (correlation +0.98 with the inspiratory swing): the gut was squeezed and the liver, which sees none, was not,
+// so the squeeze drove blood into it. With the liver taking a larger share than the gut the squeeze is a back-pressure on the liver's side, and flow falls in inspiration. Shares 0.05 and 0.3 give
+// the healthy main portal vein 24 % peak to peak (the component at the breath's frequency), compensated cirrhosis 13 % and decompensated 10 % (cirrhosis attenuated, as Sugano's), flow falling in inspiration (test/portal-breath.mjs); an outside review proposed 10 to 20 %
+// (not a validated reference interval; 24 % is inside the maximal-maneuver bound, 36 %, and the model's cirrhotic 13 % inside the cirrhotic one, 19 %). Not changed: the mean of any flow (the breath has none), the hepatic veins' and the cava's swing, the heart's own beat.
+export const BREATH_BELLY = { gut: 0.05, liver: 0.3 };
+// The heart's beat in the liver. The atrial wave (core/physiology.js raWave, plus and minus 2.5 mmHg) reached the portal vein through the hepatic veins and the sinusoids at a tenth of a mmHg or
+// less (the sinusoids' pressure moved 0.05 mmHg), so the heart's own ripple in a healthy portal vein was 3 % peak to peak (beat PI 0.032 with the breath held, 0.022 to 0.024 in cirrhosis);
+// what the Doppler card read as its phasicity (PI 0.27) was the slope of the breath inside each beat. A healthy portal vein is "slightly pulsatile" in all 54 healthy subjects (Barakat 2004,
+// PMID 15238399) and "more triphasic than biphasic but less pulsatile" in 11 volunteers (Abu-Yousef 1992, PMID 1608087); an outside review (14 Dec 2026) asked for 3 to 6 % either side of
+// the mean. The liver sits against the heart and the diaphragm and moves with the beat: share of the atrial wave is added to the outside pressure of the liver's own vessels ('liv').
+// Phenomenological, FITTED to that ripple, not measured: 0.03 gives the healthy main portal vein a beat PI of about 0.09 (+-4 %), compensated cirrhosis 0.05 and decompensated 0.035, fibrosis: a liver at full cirrhosis takes (1 - 0.8) of it, so the vein flattens as the
+// liver stiffens (test/portal-beat-cirrhosis.mjs asks the beat never to grow with cirrhosis; test/portal-breath.mjs). Hepatic vein and cava waves do not change (their peak to peak moved under 1 cm/s).
+export const BEAT_LIVER = { share: 0.03, fibrosis: 0.8 };
+const BREATH_BEDS = new Set(['INT', 'COL', 'SPL', 'STO']);
 // The hepatic veins a catheter reads (hvpgTrue): each vein's free node, its wedge compartment's stagnant column and leak (topology.js WC_x, WL_x) and the
 // piece of vein at its ostium whose occlusion decides whether a catheter can reach it from the cava. HV_ACCESS: shut, an ostium this occluded cannot be
 // entered (the reading is unavailable); narrow, one this occluded is read with a caveat (the free pressure then sits upstream of the narrowing). Model
@@ -487,6 +509,8 @@ export class Engine {
 
     // Static edge constants
     this.Rbase = new Float64Array(this.E);
+    // (BREATH_BELLY: the share of the quiet breath's belly swing taken off each belly node's outside pressure: 1 - gut on the splanchnic beds and the portal-kind veins, 0 on every other node.)
+    this.breathOff = Float64Array.from(NODES, (n) => (n.ext === 'abd' && (n.kind === 'portal' || BREATH_BEDS.has(n.id)) ? 1 - BREATH_BELLY.gut : 0));
     this.edgeExt = [];
     this.edgeF = new Int32Array(this.E);
     this.edgeT = new Int32Array(this.E);
@@ -992,8 +1016,8 @@ export class Engine {
     this._swing.ppl = ppl; this._swing.iap = iapResp; this._swing.ra = raW;
     for (let i = 0; i < this.N; i++) {
       const ext = NODES[i].ext;
-      this.ext[i] = ext === 'abd' ? iapDev
-        : ext === 'liv' ? still
+      this.ext[i] = ext === 'abd' ? iapDev - this.breathOff[i] * iapResp
+        : ext === 'liv' ? still + BREATH_BELLY.liver * iapResp + this.beatLiver() * raW
         : ext === 'dia' ? this.diaExt(iapDev, still)
         : ext === 'thor' ? pplDev
         : ext === 'eso' ? pplDev + (gastricUp(p) ? 40 : 0)   // (the first step: the gastric balloon, drawn up against the cardia, presses on the veins there; the esophageal balloon, the second, presses on the varices themselves)
@@ -1016,6 +1040,9 @@ export class Engine {
   }
   /** A node's outside pressure, mmHg absolute (topology.js FRAME step 1): the deviation the tube laws read (ext) plus its compartment's resting pressure. */
   outsideAbs(i, ext = this.ext) { return ext[i] + (FRAME.REST[NODES[i].ext] ?? 0); }
+  /** The share of the atrial wave the liver's own vessels take (BEAT_LIVER): its share, less BEAT_LIVER.fibrosis of it at full cirrhosis (a fibrotic liver takes up the beat: without it the
+   *  portal vein's beat pulsatility rose again from cirrhosis 0.85 to 0.98, only because its mean velocity falls, test/portal-beat-cirrhosis.mjs asks it never to grow as the liver stiffens). */
+  beatLiver() { return BEAT_LIVER.share * Math.max(0, 1 - BEAT_LIVER.fibrosis * this.params.cirrhosis); }
   /** The outside pressure of the vessels at the diaphragm ('dia': the hepatic veins' outlets, the caudate veins), mmHg above rest: DIA.share of the
    *  belly's standing pressure and the rest of the calm chest's (THORAX), with the belly's breath and strain (iapDev − still). The one formula for it:
    *  ivcAtHepaticVeins reads the same blend, so the PPG's and HVPG's reference and the veins' own outside pressure cannot part as the chest rises. */
@@ -1025,7 +1052,7 @@ export class Engine {
     const w = this._swing || { ppl: 0, iap: 0, ra: 0 };
     for (let i = 0; i < this.N; i++) {
       const k = NODES[i].ext;
-      out[i] = this.ext[i] - (k === 'abd' || k === 'gas' ? w.iap : k === 'thor' || k === 'eso' ? w.ppl : k === 'dia' ? w.iap : 0);
+      out[i] = this.ext[i] - (k === 'abd' ? (1 - this.breathOff[i]) * w.iap : k === 'gas' ? w.iap : k === 'thor' || k === 'eso' ? w.ppl : k === 'dia' ? w.iap : k === 'liv' ? BREATH_BELLY.liver * w.iap + this.beatLiver() * w.ra : 0);
     }
     out[this.ni.RA] = this.ext[this.ni.RA] - w.ppl - w.ra;
     return out;
@@ -2919,5 +2946,5 @@ function offShunts(p) {
 for (const t of [
   KD, DIA, HV_WEDGE, HV_ORDER, HV_ACCESS, REFLEX, HA_TONE, BELLY_LIFT,
   VARIX, CAUDATE, RESERVOIR, SPLEEN_INFARCT, HYPERDYNAMIC, RELAX, RED, PREGNANCY,
-  CLOT_LYSIS, THORAX, PERIT,
+  CLOT_LYSIS, THORAX, PERIT, BREATH_BELLY, BEAT_LIVER,
 ]) deepFreeze(t);

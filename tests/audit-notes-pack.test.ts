@@ -70,3 +70,9 @@ test('a run of PDFs lists each talk\'s PDF in the manifest, pages.md and the REA
   assert.match(r, /`pdf\/<talk>\.pdf`: each talk's notes as one PDF/);
   assert.equal(notesZipName('abc', new Date(2026, 11, 14, 8, 0, 0), true), 'portal-pressure-notes-pdfs-abc-20261214-080000.zip');
 });
+
+test('a PDF run says, for each talk, how many of its letters were drawn and how many had no glyph, so a missing letter is a number in the zip', () => {
+  const run: NotesRun = { ...RUN, devices: [], contact: {}, failed: {}, talks: [{ id: 'sites', title: 'Sites', figures: { asked: 3, drawn: 3, how: 'drawn now' },
+    pdf: { file: 'pdf/sites.pdf', bytes: 3_072_000, pages: 11, letters: 9000, drawn: 9000, lost: 0 }, devices: {} }] };
+  assert.match(pagesMd(run), /- sites: pdf\/sites\.pdf \(3000 KB, 11 pages, 9000 of 9000 letters drawn, 0 without a glyph\)/);
+});

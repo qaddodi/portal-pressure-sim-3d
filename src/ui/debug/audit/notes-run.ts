@@ -8,7 +8,7 @@ import { figureAsks } from '../../deck/figures/blocks.ts';
 import { frameWalk, frameRatio } from '../../deck/figures/notes-page.ts';
 import { readKept, keepFigures } from '../../deck/figures/keep.ts';
 import { handoutPage, layOutSheets, NotesError } from '../../deck/handout.ts';
-import { fontFilesAt, notesPdf } from '../../deck/notes-pdf.ts';
+import { fontFilesAt, notesPdf, type PdfStats } from '../../deck/notes-pdf.ts';
 import { paperOf, PAPERS } from '../../deck/notes-pages.ts';
 import { readMine } from '../../deck/script-library.ts';
 import { NOTES_FRAME } from '../../../boot/started.ts';
@@ -194,12 +194,14 @@ export async function runNotesPages(plan: Plan, host: NotesHost): Promise<NotesD
         const rec: TalkRec = { id, title: deck.title, figures: { asked: fig.asked, drawn: fig.asked - fig.missing.length, how: fig.how }, devices: {} };
         if (plan.pdf) {
           // (the talk as one PDF, made by the code Print notes uses; never a stand-in: a PDF that cannot be made fails the talk with its reason)
+          const got: { stats: PdfStats | null } = { stats: null };
           const bytes = await notesPdf(html, deck.title, {
             doc: host.doc, files: fontFilesAt(new URL('./fonts/pdf/', host.win.location.href).href), lay: (w) => layOutSheets(w, { dialog: false }),
             progress: (_done, words) => { host.say(`${deck.title}: ${words}`); },
+            stats: (t) => { got.stats = t; },
           });
           mine.push({ name: `pdf/${id}.pdf`, data: bytes });
-          rec.pdf = { file: `pdf/${id}.pdf`, bytes: bytes.length };
+          rec.pdf = { file: `pdf/${id}.pdf`, bytes: bytes.length, ...(got.stats ? { pages: got.stats.sheets, letters: got.stats.letters, drawn: got.stats.drawn, lost: got.stats.lost } : {}) };
           tick();
         }
         for (const device of plan.pdf ? [] : plan.devices) {
