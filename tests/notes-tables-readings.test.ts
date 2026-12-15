@@ -91,7 +91,8 @@ test('F1. in every table of every talk an arrow marks a change of 10% or more of
         const big = Math.abs(a - b) >= UNCHANGED_UNDER * Math.max(Math.abs(b), 1e-6);
         if (c.arrow === 0) {
           // (the dash is the key's "under 10%, or too small to read": a move of 10% or more is level only under the column's own step)
-          assert.ok(!big || Math.abs(a - b) < ((STEP_REL as Record<string, number>)[c.k] ?? 1), `${name} "${r.title}" ${c.k}: ${b} to ${a} is 10% or more and past its step, yet level`);
+          const x = fpv(c.k, printedFp(c.k, rows[n]!.f!)), y = fpv(c.k, printedFp(c.k, base.f));
+          assert.ok(!big || Math.abs(x - y) < ((STEP_REL as Record<string, number>)[c.k] ?? 1), `${name} "${r.title}" ${c.k}: ${b} to ${a} is 10% or more and past its step, yet level`);
           return;
         }
         arrows++;
@@ -268,7 +269,9 @@ test('every mark of every compared table is the one the key\'s rule gives the nu
         const a = atShown(c.k, fpv(c.k, printedFp(c.k, rows[n]!.f!))), b = atShown(c.k, fpv(c.k, printedFp(c.k, base.f)));
         if (a == null || b == null) return;
         const dd = a - b, rel = Math.abs(dd) / Math.max(Math.abs(b), 1e-6);
-        const want = rel < UNCHANGED_UNDER || Math.abs(dd) < (STEP_REL[c.k] ?? 1) ? 0 : (dd > 0 ? 1 : -1) * (rel >= 0.4 ? 2 : 1);
+        // (the 10% and the 40% on the numbers as printed; the column's step, a resolution, on the real change)
+        const x = fpv(c.k, printedFp(c.k, rows[n]!.f!)), y = fpv(c.k, printedFp(c.k, base.f));
+        const want = rel < UNCHANGED_UNDER || Math.abs(x - y) < (STEP_REL[c.k] ?? 1) ? 0 : (dd > 0 ? 1 : -1) * (rel >= 0.4 ? 2 : 1);
         assert.equal(c.arrow, want, `${name} "${r.title}" ${c.k}: ${b} to ${a} (${(rel * 100).toFixed(1)}%) should read ${want}, reads ${c.arrow}`);
         checked++;
         const row = r.key, spec = rows[n]!.spec, isCalm = (s.table!.calm ?? []).includes(c.k) || (spec.calm ?? []).includes(c.k);
@@ -281,5 +284,49 @@ test('every mark of every compared table is the one the key\'s rule gives the nu
   // (a deck's own "calm" is an author's ruling that a change in that cell is no better or worse, and the key names plain ink for it; each is listed so a new one is a decision)
   assert.deepEqual(calm, [
     'hyperdynamic/summary/r1 co', 'hyperdynamic/summary/r2 co', 'hyperdynamic/summary/full co', 'hyperdynamic/summary/loss co', 'hyperdynamic/summary/over co', 'circuit/summary/meal ppg',
-  ], 'the cells an author has set to plain ink: the cardiac output of the hyperdynamic table, and the healthy meal\'s PPG rise');
+    'circuit/summary/both ppg', 'two-lesions/summary/clot pv', 'two-lesions/summary/clot hvpg', 'two-lesions/summary/clot ppg', 'two-lesions/summary/clot ra',
+    'two-lesions/summary/unclot pv', 'two-lesions/summary/unclot hvpg', 'two-lesions/summary/unclot ppg', 'two-lesions/summary/unclot ra',
+    'two-lesions/summary/together pv', 'two-lesions/summary/together hvpg', 'two-lesions/summary/together ppg', 'two-lesions/summary/together ra',
+  ], 'the cells an author has set to plain ink: the hyperdynamic cardiac output, both meal rows\' PPG rise, and the whole two-lesions table, which compares lesions, not treatments');
+});
+
+// ---- review of 15 Dec, T1 to T3 -------------------------------------------------------------------------------------------------------------------------------------------------------
+
+test('T2. a change is a mark only if it is past the column\'s step as it really is: a right atrium of 4.3 to 5.5 prints 4 and 6 but moved 1.2 mmHg, under the 2 a catheter reads', async () => {
+  const { dirAgainst } = await import('../src/ui/talk/table-model.ts');
+  assert.equal(dirAgainst('ra', { ra: 5.51 }, { ra: 4.35 }), 0, 'two-lesions "Cirrhosis and clot": level, not ↑↑');
+  assert.equal(dirAgainst('ra', { ra: 8.3 }, { ra: 6 }), 1, 'a real 2.3 mmHg, a third of 6, is still a mark');
+  assert.equal(dirAgainst('ra', { ra: 18.2 }, { ra: 4.35 }), 2, 'and a large one keeps its double arrow');
+});
+
+test('T2. colour says better or worse for the patient, never up or down: a table that compares lesions, not treatments, and the two meal rows, carry arrows in plain ink', () => {
+  const colours = (deck: string) => tables.filter((t) => t.d.id === deck).flatMap((t) => tableModel(t.s.table!, pendingRows(t.d, t.s)).rows.flatMap((r) => r.cells.filter((c) => c.kind === 'dir' && c.arrow !== 0 && (c.eff || c.rate))
+    .map((c) => `${r.title} ${c.k}`)));
+  assert.deepEqual(colours('two-lesions'), [], 'two lesions: no cell is green or red (a falling PPG in heart failure is not better)');
+  const meal = tables.find((t) => t.d.id === 'circuit')!;
+  const m = tableModel(meal.s.table!, pendingRows(meal.d, meal.s));
+  for (const title of ['Healthy, after a meal', 'Cirrhosis, after a meal']) {
+    const c = m.rows.find((r) => r.title === title)!.cells.find((x) => x.k === 'ppg')!;
+    assert.ok(c.kind === 'dir' && c.arrow !== 0 && c.eff === null, `${title}: the PPG rise is an arrow in plain ink`);
+  }
+});
+
+test('T3. in a table where a row carries a site head, every row carries one (a preset row had none: Lobule 11 "Schistosomiasis")', () => {
+  const bad: string[] = [];
+  for (const { d, s, name } of tables) {
+    const m = tableModel(s.table!, pendingRows(d, s));
+    const heads = m.rows.map((r) => r.head);
+    if (heads.some(Boolean)) m.rows.forEach((r, n) => { if (!heads[n]) bad.push(`${name} "${r.title}"`); });
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('T3. a row\'s name and the lines under it never end on a word alone', async () => {
+  const { noOrphan } = await import('../src/ui/deck/notes-table.ts');
+  assert.equal(noOrphan('No added resistance: congestion of zone 3'), 'No added resistance: congestion of zone\u00a03');
+  assert.equal(noOrphan('Healthy'), 'Healthy');
+  const { summaryTableHTML } = await import('../src/ui/deck/notes-table.ts');
+  const d = decks.find((x) => x.id === 'lobule')!, fps = fpsOf(d);
+  const html = summaryTableHTML(d, [d.slides.find((x) => x.table?.of?.length)!], (id) => fps[d.slides.findIndex((x) => x.id === id)] ?? null, 1);
+  assert.match(html, /zone\u00a03/, 'the lobule table prints "zone 3" together');
 });

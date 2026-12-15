@@ -98,7 +98,6 @@ function pointAt(id: string): [number, number, number] {
   }
   return best;
 }
-const POINTS: Record<string, [number, number, number]> = { RA: pointAt('RA'), SIN_R: pointAt('SIN_R'), VAR: pointAt('VAR'), GV: pointAt('GV') };
 /** Every organ the 2D app names (ORGAN_LABELS): its id here, and the word the 2D plate writes. */
 const ORGAN_WORD: Record<string, string> = { liver: 'Liver', spleen: 'Spleen', stomach: 'Stomach', colon: 'Colon', kidney: 'Kidney', bowel: 'Small bowel', esophagus: 'Esophagus', heart: 'Right atrium' };
 /** Where an organ's name stands, 2D world units: a point inside the placed organ's front silhouette nearest the 2D plate's place (or beside the organ as the 2D name stands beside it),
@@ -109,6 +108,14 @@ const ORGAN_POINTS: Record<string, [number, number, number]> = Object.fromEntrie
   if (!p) throw new Error(`the 2D app has no organ name "${word}"`);
   return [id, at2d(p[0], p[1], PLACED_ORGAN_NAMES[word]![2])];   // (on the organ's own front face, which has real depth)
 }));
+/** A point station whose 2D target lights an organ and no vessel (the right atrium: TARGETS organ 'heart') stands on that organ's front face, where its name stands, not at its topology node:
+ *  the atrium's node is where the cava ends, on the cava's line at the heart's left edge, so "Right atrium 15" hung on the cava with the heart beside it and read as the IVC's name
+ *  (hvpg Fig 16, where-resistance Fig 5, sites Fig 12; notes review 15 Dec, N2). tests/station-on-structure.test.ts. */
+const organOfTarget = (id: string): [number, number, number] | null => {
+  const t = TARGETS_FIG[id];
+  return t?.organ && !t.edges?.length && ORGAN_POINTS[t.organ] ? [...ORGAN_POINTS[t.organ]!] : null;
+};
+const POINTS: Record<string, [number, number, number]> = Object.fromEntries(['RA', 'SIN_R', 'VAR', 'GV'].map((id) => [id, organOfTarget(id) ?? pointAt(id)]));
 
 const DIRS: Record<string, readonly Dir[]> = {
   CONF: ['W', 'SW', 'E'], SV: ['S', 'SE', 'E'], SMV: ['E', 'SE', 'W'], SIN_R: ['W', 'SW', 'NW'], RHV: ['W', 'NW', 'N'], IVCS: ['E', 'NE', 'SE'],

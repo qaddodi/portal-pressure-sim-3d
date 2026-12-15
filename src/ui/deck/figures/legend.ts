@@ -22,20 +22,17 @@ export function arteryKey(kind: ArteryShown): { colour: string; label: string } 
 export const CLOSE_HALF = 1;
 export const isCloseShot = (shot: { half?: readonly number[] } | null | undefined): boolean => !!shot?.half && shot.half.length === 2 && Math.max(...shot.half) < CLOSE_HALF;
 
-/** The cause a slide's level (`Slide.site`: pre, presin, sin, postsin, post, cardiac) stands for, in the order of the name table (decks/names.ts CAUSES): the patient a profile on that slide is of. */
-const SITE_CAUSE: Readonly<Record<string, string>> = { pre: 'pvt', presin: 'schisto', sin: 'cirrhosis', postsin: 'sos', post: 'bcs', cardiac: 'rhf' };
 /** A name as the middle of a sentence: its first letter lower case, unless it carries another capital (Budd–Chiari, an abbreviation). */
 export const midSentence = (t: string): string => { const w = t.trim(); return !w || /[A-Z]/.test(w.slice(1)) ? w : w[0]!.toLowerCase() + w.slice(1); };
-/** The cause a slide stands for, from its level (`Slide.site`) or, failing that, from its title ("Portal vein thrombosis (PVT)", "Right heart failure"): the patient its picture is of. */
-export function slideCause(slide: { site?: string; title?: string } | null | undefined): string {
-  const bySite = CAUSES.find((c) => c.id === SITE_CAUSE[slide?.site ?? '']);
-  const title = (slide?.title ?? '').toLowerCase(), byTitle = CAUSES.find((c) => title.includes(c.long.toLowerCase()));
-  const cause = bySite ?? byTitle;
+/** The cause a slide stands for, from its title ("Portal vein thrombosis (PVT)", "Right heart failure"): the patient its picture is of. Never from its level (`Slide.site`): that is where the highest
+ *  lesion sits, so a patient with two (two-lesions "Clot and heart failure", level cardiac) was "in right heart failure" in the caption of a picture of the clot too (design lead, 15 Dec 2026). */
+export function slideCause(slide: { title?: string } | null | undefined): string {
+  const title = (slide?.title ?? '').toLowerCase(), cause = CAUSES.find((c) => title.includes(c.long.toLowerCase()));
   return cause ? midSentence(cause.long) : '';
 }
 /** Who a picture is of, in words for a caption's "in ...": the case it names itself (a ladder's cell, `data-name`); with `slide`, else the patient of the slide it stands
  *  on ('' when it has neither). */
-export function chartSubject(svg: string, slide?: { site?: string; title?: string } | null): string {
+export function chartSubject(svg: string, slide?: { title?: string } | null): string {
   const named = /^<svg [^>]*data-name="([^"]*)"/.exec(svg)?.[1];
   return named ? midSentence(unesc(named)) : slide ? slideCause(slide) : '';
 }

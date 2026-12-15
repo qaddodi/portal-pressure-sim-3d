@@ -107,3 +107,18 @@ test('panels named for their lens keys are said once: no legend row when the key
   const other = groupHTML([panel('s', 'Healthy', 'pressure'), panel('s', 'Cirrhosis', 'pressure')], 2);
   assert.ok(other.includes('gp-legend-row'), 'labels that name something else keep their line');
 });
+
+test('steps of which some share the monitor before stand with no empty slot: the pictures in their grid, the monitors there are in a row under them, each by its letter', () => {
+  const mon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 150"><path d="M0 0h300"/></svg>';
+  const ps = [0, 1, 2, 3].map((i) => panel('m', `Step ${i + 1}`, 'pressure'));
+  const some = groupHTML(ps, 6, null, [mon, '', '', mon]);
+  // (no picture cell carries a monitor slot: the pictures keep their own shape, and two monitors follow after a break, lettered a and d)
+  assert.doesNotMatch(some, /class="fig-pic gp mon"/);
+  const tail = some.slice(some.indexOf('gp-br'));
+  assert.deepEqual([...tail.matchAll(/class="fig-pic gp gp-m"[^>]*><b class="gp-no">(\w)</g)].map((m) => m[1]), ['a', 'd']);
+  // (the group's shape counts two rows of pictures and one row of monitors, not two rows of picture and monitor)
+  const all = groupHTML(ps, 6, null, [mon, mon, mon, mon]);
+  const asp = (h: string): number => Number(/data-aspect="([\d.]+)"/.exec(h)![1]);
+  assert.ok(asp(some) > asp(all) * 1.15, `${asp(some)} vs ${asp(all)}`);
+  assert.match(all, /class="fig-pic gp mon"/);
+});

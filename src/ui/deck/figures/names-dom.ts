@@ -526,6 +526,8 @@ export function printType(svg: Element, unit: number): void {
   }
 }
 
+/** A name further than this from the point it names (in its own heights) with no leader of its own takes one to it on paper. */
+export const LEAD_NEED = 0.6;
 /** The furthest a name is slid along its leader to clear another, in its lines, and the step it is tried at. */
 export const CLEAR_LINES = 2;
 const CLEAR_STEP = 0.25;
@@ -589,7 +591,8 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     // (its own leader now ends on its new edge; a name the app drew no leader for takes one from the point it names, in its ink, where that point is now off it)
     if (!link) {
       if (Math.hypot(e.x - a.x, e.y - a.y) < 0.5 * b.h) return;
-      const lead = make(svg, 'line', { x1: r1(a.x), y1: r1(a.y), x2: r1(e.x), y2: r1(e.y), stroke: nameInk(g), 'stroke-width': '1', 'stroke-linecap': 'round', 'data-cleared': '' });
+      const lead = make(svg, 'line', { x1: r1(a.x), y1: r1(a.y), x2: r1(e.x), y2: r1(e.y), stroke: nameInk(g), 'stroke-width': '1', 'stroke-linecap': 'round', 'data-cleared': '',
+        'data-for': String(i) });
       added.push(lead);
       ends.push([{ ...a }, e]);
       return;
@@ -619,6 +622,31 @@ function clearNames(svg: Element, pic: { w: number; h: number }, pageWords: stri
     if (kept[order[0]!]) { met.add(`${pair[0]} ${pair[1]}`); continue; }
     off.add(order[0]!);
   }
+  // (a name that stands away from the point it names, with no leader of its own, takes one to it: on the screen a name beside its vessel needs none, its words a few pixels from the
+  // vessel's edge; on paper the anchor is the vessel's middle, the name set at another size, and the reader has no hover (design lead's N1, 15 Dec 2026: "every name sits on its structure
+  // or draws a visible leader that ends on it"). An organ's caption stands on its organ and takes none.)
+  // (a name's own leader still reaches it once the name is set on the type scale: its end on the name's side goes to the name's nearest edge)
+  boxes.forEach((b, i) => {
+    const link = leadOf(i);
+    if (off.has(i) || !link) return;
+    const end = ends[link.lead]![link.at === 0 ? 1 : 0], e = nearOn(end, b);
+    if (Math.hypot(e.x - end.x, e.y - end.y) <= 1) return;
+    const dot = ends[link.lead]![link.at], to = nearOn(dot, b);
+    ends[link.lead]![link.at === 0 ? 1 : 0] = to;
+    const el = leads[link.lead]!.el;
+    if (tag(el) === 'line') { el.setAttribute(`x${link.at === 0 ? 2 : 1}`, r1(to.x)); el.setAttribute(`y${link.at === 0 ? 2 : 1}`, r1(to.y)); return; }
+    const p = leadPaint(el);
+    swap.set(el, make(svg, 'line', { x1: r1(dot.x), y1: r1(dot.y), x2: r1(to.x), y2: r1(to.y), stroke: p.color, 'stroke-width': p.w, 'stroke-linecap': 'round', opacity: p.op }));
+  });
+  boxes.forEach((b, i) => {
+    const a = anchors[i];
+    if (off.has(i) || !a || leadOf(i) || organCaption(gs[i]!) || added.some((l) => l.getAttribute('data-for') === String(i))) return;
+    const e = nearOn(a, b);
+    if (Math.hypot(e.x - a.x, e.y - a.y) <= LEAD_NEED * b.h) return;
+    const ink = nameInk(gs[i]!);
+    added.push(make(svg, 'line', { x1: r1(a.x), y1: r1(a.y), x2: r1(e.x), y2: r1(e.y), stroke: ink, 'stroke-width': '1', 'stroke-linecap': 'round', 'data-cleared': '', 'data-for': String(i) }));
+    added.push(make(svg, 'circle', { cx: r1(a.x), cy: r1(a.y), r: r1(DOT_R * pic.w), fill: solid(ink), opacity: '0.85', 'data-anchor-dot': '' }));
+  });
   if (!off.size && !added.length && !swap.size) return;
   // (a name left off takes its dot and its leader with it; a reading left off is kept for its caption, `data-dropped`)
   const anyLinks = linkLeaders(all.map((o) => o.b), dots, leads.map((l) => l.ends), pic.w, anchors);
