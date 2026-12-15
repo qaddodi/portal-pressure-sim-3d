@@ -364,7 +364,9 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   // and its walk joins there, so the last bit of every leader meets them, whatever side the name stands on)
   const clear = (l: number[]) => { const dx = l[0]! - l[2]!, dy = l[1]! - l[3]!, d = Math.hypot(dx, dy), k = d > 0.5 * f ? (0.5 * f) / d : 0; return [l[0]!, l[1]!, l[2]! + dx * k, l[3]! + dy * k]; };
   const own = (i: number) => (b: number[]) => groups[i]!.ms.some((m) => m.x >= b[0]! && m.x <= b[2]! && m.y >= b[1]! && m.y <= b[3]!);
-  const named2 = sideLabels(groups.map((g) => ({ x: g.x, y: g.y, r: g.r, lines: (room: number) => nameLines(g.ms.map((m) => ({ s: m.txt, weight: dw })), room, dsz) })),
+  // (on paper a name is never wrapped: the column that cannot hold it on a line is not its place, and a leader takes it where it fits)
+  const nameOf = (g: (typeof groups)[number]) => (room: number) => nameLines(g.ms.map((m) => ({ s: m.txt, weight: dw })), room, dsz, !c.paper);
+  const named2 = sideLabels(groups.map((g) => ({ x: g.x, y: g.y, r: g.r, lines: nameOf(g) })),
     { L: L + 1, R: R - 1, T: T - 1.3 * f, B: B - 0.15 * f }, f, dsz,
     (box, lead, i) => P.boxScore(box, nameOb) + (lead ? ob.segs.filter((q: Seg) => (q.w == null || q.w === 2) && (last ? segsMeet(lead, q) : segsCross(clear(lead), q))).length
       + boxes.filter((b) => !own(i)(b) && leadHitsBox(lead, b as Box)).length : 0), last?.near ?? 1, !!last?.free);

@@ -160,13 +160,14 @@ export function columnLabels(items: readonly LabelIn[], plot: PlotBox, f: number
   return { placed: ls.sort((a, b) => a.i - b.i).map(({ i, side, x, anchor, top: t, lh: h, lines, box, lead }) => ({ i, side, x, anchor, top: t, lh: h, lines, box, lead })), ok };
 }
 
-/** A name's lines in a column `room` px wide: the names on one line joined by " · " when that fits, else each name on its own lines, wrapped at its words. */
-export function nameLines(names: readonly LabelLine[], room: number, size: number): LabelLine[] {
+/** A name's lines in a column `room` px wide: the names on one line joined by " · " when that fits, else each name on its own lines, wrapped at its words (`wrap` false: a name is one line, whatever
+ *  the room, and the column that cannot hold it is no place for it: the printed page, where a name never wraps). */
+export function nameLines(names: readonly LabelLine[], room: number, size: number, wrap = true): LabelLine[] {
   if (names.length > 1) {
     const s = names.map((n) => n.s).join(' · '), weight = Math.max(...names.map((n) => n.weight));
     if (measure(s, size, weight) <= room) return [{ s, weight }];
   }
-  return names.flatMap((n) => wrapWords(n.s, size, n.weight, room).map((s) => ({ s, weight: n.weight })));
+  return names.flatMap((n) => (wrap ? wrapWords(n.s, size, n.weight, room) : [n.s]).map((s) => ({ s, weight: n.weight })));
 }
 export function wrapWords(s: string, size: number, weight: number, room: number): string[] {
   if (measure(s, size, weight) <= room) return [s];
@@ -313,7 +314,7 @@ function sideLabelsOnce(items: readonly LabelIn[], plot: PlotBox, f: number, siz
 }
 
 /** The distance from a point to segment `g`. */
-function segDisc(g: readonly number[], x: number, y: number): number {
+export function segDisc(g: readonly number[], x: number, y: number): number {
   const [ax, ay, bx, by] = g as [number, number, number, number], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
   const t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0;
   return Math.hypot(ax + t * dx - x, ay + t * dy - y);
