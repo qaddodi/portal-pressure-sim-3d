@@ -896,7 +896,7 @@ export function placeStopNames(stops, fr, fs, avoid = []) {
   for (const p of stops) {
     const w = est(p.name, fs, 0.62);
     let got = null;
-    for (const d of [9, 14]) {
+    for (const d of [9, 14, 20]) {
       const ways = [[d, 0, 'start'], [-d, 0, 'end'], [0, -d, 'middle'], [0, d, 'middle'], [d * 0.7, -d * 0.7, 'start'], [d * 0.7, d * 0.7, 'start'], [-d * 0.7, -d * 0.7, 'end'], [-d * 0.7, d * 0.7, 'end']];
       for (const [dx, dy, anchor] of ways) {
         const x = p.x + dx, x0 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
