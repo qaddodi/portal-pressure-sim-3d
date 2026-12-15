@@ -555,3 +555,20 @@ export function typeSet(texts: readonly TypeText[], size: number, anchor: Pt | n
   });
   return { at, box: { x, y, w, h, f: size }, size, track };
 }
+
+/**
+ * A name wider than the room its picture gives it, broken in two lines at a run's start (owner, 15 Dec 2026: "text clipping"): a picture is clipped to its box, so "LPV 19 mmHg +10 mmHg vs
+ * healthy flow reversed", 918 units in a figure 818 wide, printed "...flow rever". The break goes before the text that leaves both lines the shortest (the second line starts at that text's own
+ * left, the first ends a space short of it); null where the name already fits `maxW`, where it is not on one line of texts, or where no break leaves both lines within `maxW`. Pure.
+ */
+export function breakWide(box: NameBox, texts: readonly NameText[], maxW: number): { at: number; box: NameBox; l1: number; x1: number } | null {
+  if (box.w <= maxW + 1e-9 || texts.length < 2) return null;
+  if (Math.max(...texts.map((t) => t.y)) - Math.min(...texts.map((t) => t.y)) > 0.5 * Math.min(...texts.map((t) => t.size))) return null;
+  const f = Math.max(...texts.map((t) => t.size)), l1 = 1.25 * f, order = texts.map((t, i) => [t, i] as const).sort((a, b) => a[0].x - b[0].x);
+  let best: { at: number; w: number; x1: number } | null = null;
+  for (const [t, i] of order.slice(1)) {
+    const w1 = t.x - box.x - 0.37 * f, w2 = box.x + box.w - t.x, w = Math.max(w1, w2);
+    if (w1 > 0 && w <= maxW && (!best || w < best.w)) best = { at: i, w, x1: t.x };
+  }
+  return best ? { at: best.at, box: { ...box, w: best.w, h: box.h + l1 }, l1, x1: best.x1 } : null;
+}

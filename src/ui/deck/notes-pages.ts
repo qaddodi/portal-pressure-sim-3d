@@ -26,7 +26,7 @@ import { GROW_MAX } from './figures/grow.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, MAX_MEASURE_MM, plateHolds, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
   bleedOf, captionMm, figWMax, figShare, fill, freeEdge, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf, LINES_CHARS, WIDOW_CHARS,
-  isWideFig, storyOf, STRIP_W, chartWidest, type Plate, type Story,
+  isWideFig, storyOf, STRIP_W, chartWidest, trimEmpty, type Plate, type Story,
 } from './notes-wrap.ts';
 
 export type Paper = 'letter' | 'a4';
@@ -1479,6 +1479,36 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       }
     }
   };
+  /** The wide pictures set larger (growWide), each with the width it was drawn at: a version of a sheet that is not kept puts them back (unwide), as its figure is laid again from its own width. */
+  const wided = new Map<HTMLElement, string>();
+  const unwide = (): void => {
+    const held0 = (e: HTMLElement | null): boolean => !!e && (e === host || held0(e.parentElement));
+    for (const [f, was] of wided) if (!held0(f)) { f.style.setProperty('--wide', was); wided.delete(f); }
+  };
+  /** The shares an algorithm set across the page is grown by, the largest first, where the sheet has a blank over HOLE_MM under it (growWide). */
+  const WIDE_GROW: readonly number[] = [1.3, 1.2, 1.1, 1.05];
+  /**
+   * An algorithm or chart set across the page at its natural width (a wide band) is grown to fill the blank under it (owner, 15 Dec: "if gaps are big make the figure bigger to fill"): its drawing
+   * scales with its width, so its words grow with it (at most a third larger, WIDE_GROW), the largest share that leaves the sheet whole. Never a table or a pair of pictures in a row.
+   */
+  const growWide = (): void => {
+    const blank = (): number => (1 - sheetFill(sheet)) * roomOf(o.box).h;
+    // (the sheet's foot stays where it stands: a figure that reached into the page's foot margin does not overflow the sheet, it pushes the page number down)
+    const footTop = readMetric(foot, 'offsetTop');
+    for (const b of bandsOf(sheet).filter((x) => classed(x, 'wide-band')).reverse()) {
+      if (blank() <= HOLE_MM) return;
+      const within = (e: HTMLElement): HTMLElement | undefined => (e.tagName.toLowerCase() === 'figure' && classed(e, 'pic') && classed(e, 'wide') ? e : kidsOf(e).map(within).find(Boolean));
+      const fig = within(b);
+      const was = fig && !classed(fig, 'row') && kidsOf(fig).some((k) => k.tagName.toLowerCase() === 'svg') ? fig.style.getPropertyValue('--wide') : '';
+      if (!fig || !was || !(Number(was) > 0)) continue;
+      const h0 = hOf(fig);
+      for (const k of WIDE_GROW) {
+        fig.style.setProperty('--wide', String(Math.round(Number(was) * k)));
+        if (!sheetOver() && readMetric(foot, 'offsetTop') <= footTop + 0.5 && hOf(fig) > h0 + 2) { wided.set(fig, was); break; }
+        fig.style.setProperty('--wide', was);
+      }
+    }
+  };
   /** How much of a sheet's room it fills: its bands across the page and what its columns hold, as a share. */
   const sheetFill = (sh: HTMLElement): number => {
     const across = bandsOf(sh).reduce((a, b) => a + hOf(b), 0) * n;
@@ -1561,6 +1591,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
   const laySheet = function* (q: readonly Unit[], t: Try, close = false): Generator<void, { rest: Unit[]; marks: SheetMarks }> {
     laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false; frontKept = false;
     untall();
+    unwide();
     /** the pictures of figure groups that wait for the head of the next sheet */
     const floated: Unit[] = [];
     /** the waiting pictures already tried under their words on this sheet; the blocks whose headings ran ahead of them */
@@ -1779,7 +1810,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (regionEmpty() && regionsOf(sheet).length > 1 && under && (classed(under, 'plate-band') || classed(under, 'wide-band'))) drop(region);
     // (a sheet that kept room for the colophon and does not end the notes gives it back: the next sheet ends them)
     if (rest.length && colo?.parentElement === foot) drop(colo);
-    if (!last) growTall();
+    if (!last) { growTall(); growWide(); }
     const lone = !!rest[0] && !rest[0].story && floats(rest[0]) && !!rest[1]?.story;
     // (whether the sheet holds anything of `q`: a plate, or a unit in its columns. Not read from what is left: a chart that waited heads what is left, the same unit `q` began with,
     // and what is left can be as long as `q` was, so a sheet of two plates passed for empty and its blocks printed again on the next sheet, 13 Dec)
@@ -2036,6 +2067,16 @@ function trimCharts(root: HTMLElement): void {
     k.removeAttribute('height');
   }
 }
+/** Every lone figure under `root` cut to what it draws and names (notes-wrap.ts trimEmpty), once, before the sheets are laid: the plate path cut its figure when it read it (storyOf, figureOf),
+ *  so a figure that printed in a column, or in a piece of a block that goes on, kept the stage's empty bands (HVPG Fig 4 on Letter: 13 mm of paper above and below the lobule, 15 Dec).
+ *  The panels of a group are cut together where the group is made (figures/group-crop.ts) and are left as they are. */
+export function trimFigures(root: Element): void {
+  for (const k of elKids(root)) {
+    if (!hasCls(k, 'fig-pic')) { trimFigures(k); continue; }
+    const svg = elKids(k)[0];
+    if (!hasCls(k, 'gp') && svg && svg.tagName.toLowerCase() === 'svg') trimEmpty(svg);
+  }
+}
 /** The air a drawing that reaches a chart's edge keeps there, in the chart's units: more than a 2.6 mm corner radius cuts from a square corner (about 3.7 of 420 units at a column). */
 const CHART_PAD = 4;
 /** The air a trimmed chart keeps under its drawing, in its own units. */
@@ -2068,6 +2109,8 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   yield;
   // (crowded edge names stand in a column beside their figure before the words are laid against its outline: figures/names-dom.ts)
   columnAll(full, PRINT_STAY);
+  // (every figure cut to its drawing and names before anything is laid, wherever it will print: trimFigures)
+  trimFigures(full);
   yield;
   const { band, units, colophon } = unitsOf(full);
   // (the iPhone print dialog's sheet, which iOS sizes itself, sets a smaller opening: handout.ts)

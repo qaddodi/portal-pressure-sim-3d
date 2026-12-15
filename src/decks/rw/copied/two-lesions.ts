@@ -15,11 +15,11 @@ const TWO_LESIONS_DATA: CopiedDeck = {
  ],
  "checks": [
   [
-   "In cirrhosis with CSPH, an occlusive portal vein clot appears and the HVPG falls from 11 to 8 mmHg. Has the portal hypertension improved?",
+   "In cirrhosis with CSPH, an occlusive portal vein clot appears and the HVPG falls from {hvpg@base} to {hvpg@clot}. Has the portal hypertension improved?",
    "No. The WHVP reflects the sinusoidal pressure, which falls because less portal blood reaches the sinusoids; the clot lies upstream of them, and the PPG rises."
   ],
   [
-   "The right atrial pressure rises from 4 to 16 mmHg in a man with cirrhosis. What happens to the FHVP, and why does it matter?",
+   "The right atrial pressure rises from {ra@varices} to {ra@both} in a man with cirrhosis. What happens to the FHVP, and why does it matter?",
    "It rises with the right atrium, and the WHVP follows. Every absolute pressure is higher, but the HVPG, a difference, does not show the congestion."
   ],
   [

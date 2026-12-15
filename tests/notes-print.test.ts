@@ -1,6 +1,6 @@
 // The printed and PDF speaker notes (src/ui/deck/handout.ts; redesign of 29 Nov 2026, docs/handouts.md). The page is written from the talk the app plays when Print is pressed, so
 // nothing on it can be older than the slides: these tests hold that for every talk.
-import { textbook } from '../src/decks/say/textbook.ts';
+import { textbook, textbookDeck } from '../src/decks/say/textbook.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -33,8 +33,11 @@ test('every talk prints one block per slide the author wrote: a slide cut into s
     assert.equal(count(html, '<section class="slide">'), blocks.length, d.id);
     for (const b of blocks) {
       // (the question as the notes print it: its textbook wording, decks/say/textbook.ts)
-      const q = b.parts[0]!.ask?.[0] && textbook(b.parts[0]!.ask[0]);
-      const twinAsk = b.parts[0]!.ask && [...d.checks, ...blocks.flatMap((x) => (x === b ? [] : x.parts.flatMap((p) => (p.ask ? [p.ask] : []))))].some((c) => sameAsk([textbook(c[0]), textbook(c[1])], [q!, textbook(b.parts[0]!.ask![1])]));
+      // (and with its abbreviations spelled out where the talk first uses them, decks/say/glossary.ts)
+      const sd = textbookDeck(d), spelled = sd.slides.find((x) => x.id === b.parts[0]!.id)!.ask;
+      const spelledAsks = (x: (typeof blocks)[number]) => x.parts.flatMap((p) => { const a = sd.slides.find((y) => y.id === p.id)?.ask; return a ? [a] : []; });
+      const q = spelled?.[0];
+      const twinAsk = spelled && [...sd.checks, ...blocks.flatMap((x) => (x === b ? [] : spelledAsks(x)))].some((c) => sameAsk([c[0], c[1]], [q!, spelled![1]]));
       const e = (t: string) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       // (or the notes ask the same question once, in another wording: the quick check's, handout.ts later)
       const printed = [...html.matchAll(/<p class="q">([^<]*)<\/p>/g)].map((m) => m[1]!);
@@ -160,4 +163,10 @@ test('an equation prints in the one maths face the notes carry (STIX Two Math), 
   const file = new URL('../public/fonts/stix-two-math.woff2', import.meta.url);
   assert.ok(existsSync(file) && statSync(file).size > 100_000, 'the font file is bundled');
   assert.match(readFileSync(new URL('../public/fonts/fonts.css', import.meta.url), 'utf8'), /font-family: 'STIX Two Math'[^}]*stix-two-math\.woff2/);
+});
+
+test('every block of words on a sheet is set to avoid a lone short last word (pretty), every title, key line and question to balance: no block is left to the browser\'s default', async () => {
+  const { CSS } = await import('../src/ui/deck/handout.ts');
+  assert.match(CSS, /\.full\.paged :is\(p, li, dd, td, th, \.fig-key \.fk-name\) \{ text-wrap: pretty; \}/);
+  assert.match(CSS, /\.full\.paged :is\(\.line-say, h1, h2, \.ask \.q, \.check \.q\) \{ text-wrap: balance; \}/);
 });

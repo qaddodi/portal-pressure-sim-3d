@@ -82,7 +82,8 @@ export interface ScoresLayout { texts: SText[]; rects: SRect[]; mark: number[] |
 export const CP_ZONES: readonly { from: number; to: number; name: string; look: string }[] = [{ from: 5, to: 6, name: 'A', look: 'stiff.z0' }, { from: 7, to: 9, name: 'B', look: 'stiff.z2' }, { from: 10, to: 15, name: 'C', look: 'stiff.z3' }];
 
 /** The card at width W and type size f. Pure; the words are never under 12 px (stiff/model.ts sizeOf). */
-export function scoresLayout(W: number, f: number, meas: Measure, s: Scores, note = true): ScoresLayout {
+/** `cut`: the screen card keeps its lines to a few and ends the last with an ellipsis; the printed page never cuts a sentence (cut false), 15 Dec 2026. */
+export function scoresLayout(W: number, f: number, meas: Measure, s: Scores, note = true, cut = true): ScoresLayout {
   const texts: SText[] = [], rects: SRect[] = [];
   const px = (look: string) => sizeOf(look, f), wt = (look: string) => TYPE[look]![0];
   const say = (x: number, y: number, t: string, look: string, anchor: SText['anchor'] = 'start') => texts.push({ x, y, t, look, anchor });
@@ -117,18 +118,18 @@ export function scoresLayout(W: number, f: number, meas: Measure, s: Scores, not
   const mw = s.meld == null ? 'MELD not scored' : `MELD ${s.meld}`;
   say(0, y + pl * 0.85, mw, 'stiff.v.mid');
   y += lh * 1.05;
-  wrapWords(s.inputs, W, pl, wt('stiff.plt'), meas, 2).forEach((l, i) => say(0, y + pl * (0.8 + i * 1.3), l, 'stiff.plt'));
-  y += wrapWords(s.inputs, W, pl, wt('stiff.plt'), meas, 2).length * pl * 1.3;
+  wrapWords(s.inputs, W, pl, wt('stiff.plt'), meas, cut ? 2 : Infinity).forEach((l, i) => say(0, y + pl * (0.8 + i * 1.3), l, 'stiff.plt'));
+  y += wrapWords(s.inputs, W, pl, wt('stiff.plt'), meas, cut ? 2 : Infinity).length * pl * 1.3;
   if (s.verdict) {
     y += f * 0.5;
     // (the verdict is drawn in its tone's look, 600, and measured at that weight: measured at the plain words' 500 its lines were set up to 4 px wider than the box and the last letters were cut)
-    const vl = wrapWords(s.verdict.text, W, pl, wt('stiff.v'), meas, 3);
+    const vl = wrapWords(s.verdict.text, W, pl, wt('stiff.v'), meas, cut ? 3 : Infinity);
     vl.forEach((l, i) => say(0, y + pl * (0.8 + i * 1.3), l, `stiff.v.${s.verdict!.tone}`));
     y += vl.length * pl * 1.3;
   }
   if (note) {
     y += f * 0.5;
-    const nf = px('stiff.note'), nl = wrapWords(NOTE, W, nf, wt('stiff.note'), meas, 4);
+    const nf = px('stiff.note'), nl = wrapWords(NOTE, W, nf, wt('stiff.note'), meas, cut ? 4 : Infinity);
     nl.forEach((l, i) => say(0, y + nf * 0.85 + i * nf * 1.3, l, 'stiff.note'));
     y += nl.length * nf * 1.3;
   }
