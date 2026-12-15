@@ -90,3 +90,25 @@ export function crosses(r: { x0: number; y0: number; x1: number; y1: number }, b
   if (vert) return r.x0 > b.x0 + 1 && r.x0 < b.x1 - 1 && Math.min(r.y0, r.y1) < b.y0 + 1 && Math.max(r.y0, r.y1) > b.y1 - 1;
   return false;
 }
+
+/** The straight pieces of a picture's data lines: open, unfilled paths drawn 1.8 px or heavier with three points or more (a curve, a trace, a course; not a leader, a guide or a bracket). */
+export function dataSegs(svg: string): { x0: number; y0: number; x1: number; y1: number }[] {
+  const out: { x0: number; y0: number; x1: number; y1: number }[] = [];
+  for (const m of svg.matchAll(/<path ([^>]*)\/>/g)) {
+    const a = m[1]!, d = str(a, 'd') ?? '';
+    if (/Z$/.test(d) || (str(a, 'fill') ?? 'none') !== 'none' || !(num(a, 'stroke-width') >= 1.8) || str(a, 'stroke-dasharray')) continue;
+    const pts = [...d.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)].map((q) => [Number(q[1]), Number(q[2])] as const);
+    if (pts.length < 3) continue;
+    for (let i = 1; i < pts.length; i++) out.push({ x0: pts[i - 1]![0], y0: pts[i - 1]![1], x1: pts[i]![0], y1: pts[i]![1] });
+  }
+  return out;
+}
+/** Whether a straight piece enters a word's box, an end inside it or not (the box shrunk by a pixel): a data line on a word. */
+export function touches(r: { x0: number; y0: number; x1: number; y1: number }, b: Box): boolean {
+  const bx0 = b.x0 + 1, bx1 = b.x1 - 1, by0 = b.y0 + 1, by1 = b.y1 - 1, dx = r.x1 - r.x0, dy = r.y1 - r.y0;
+  let t0 = 0, t1 = 1;
+  for (const [p, q] of [[-dx, r.x0 - bx0], [dx, bx1 - r.x0], [-dy, r.y0 - by0], [dy, by1 - r.y0]] as const) {
+    if (p === 0) { if (q < 0) return false; } else { const t = q / p; if (p < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); }
+  }
+  return t0 <= t1;
+}

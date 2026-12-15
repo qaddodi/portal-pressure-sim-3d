@@ -244,8 +244,8 @@ export const xCutName = (k, v) => (k === 'hvpg' && Math.abs(v - HVPG_CUTS.red) <
  *  the row it had of its own). The name takes the widest stretch between the numbers (each 6 px clear, and 8 px in from the panel's edges) when it
  *  fits there with at least three numbers kept: the most numbers that leave it room, `most` at the most. { xt, nameAt }: nameAt the name's centre
  *  in px, null where it fits nowhere (it then stands on a row of its own under the numbers, centred, with the numbers `most` at the most). */
-export function xAxisRow(x0, x1, L, R, w, f, ax, most, last = false) {
-  const nameW = cw(xAxisName(ax), f, 1), at = (v) => L + (R - L) * (v - x0) / ((x1 - x0) || 1), gap = Math.max(6, Math.round(0.9 * f));   // (clear of each number by most of a letter's height: 6 px had the name touching the 0 and the 25)
+export function xAxisRow(x0, x1, L, R, w, f, ax, most, last = false, paper = false) {
+  const nameW = cw(xAxisName(ax), f, 1), at = (v) => L + (R - L) * (v - x0) / ((x1 - x0) || 1), gap = paper ? Math.round(1.6 * f) : Math.max(6, Math.round(0.9 * f));   // (clear of each number by most of a letter's height: 6 px had the name touching the 0 and the 25; on paper by a word's space and more: it read jammed between the numbers, circulation 15)
   // (the widest gap between the numbers ts that holds the name, as its middle; null where none does)
   const nameIn = (ts) => {
     const boxes = ts.map((v) => { const x = at(v), tw = cw(fmtTick(v, ax.d), f); return x <= L + 1 ? [x, x + tw] : x >= R - 1 ? [x - tw, x] : [x - tw / 2, x + tw / 2]; });
@@ -300,7 +300,8 @@ export function boxScore(b, { lines = [], segs = [], boxes = [], bounds = null, 
  *  w: its width, fs: its type size. With near ({ x, y, k }) a spot also costs k for each unit of its box's distance from
  *  that point, so a word strays from what it names only to get clear of something that counts more. With obstacles.inside
  *  ([x0, y0, x1, y1], the drawing's own edges) no word ever leaves it: a spot that would is slid back in before it is
- *  weighed, so it lands on what is there instead. Returns the candidate with its box and n, what it lands on. */
+ *  weighed, so it lands on what is there instead. Returns the candidate with its box and n, what it lands on.
+ *  @param {{ x: number, y: number, k: number, hard?: boolean } | null} [near] */
 export function placeWord(cands, w, fs, obstacles, near = null) {
   let best = null;
   const lim = obstacles.inside;

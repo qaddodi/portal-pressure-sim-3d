@@ -4,7 +4,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { ensureChartsBaked } from './baked-decks.ts';
-import { wordBoxes, ruleSegs, guideSegs, strikes, crosses, overlap, str, type Box } from './helpers-chart-svg.ts';
+import { wordBoxes, ruleSegs, guideSegs, dataSegs, touches, strikes, crosses, overlap, str, type Box } from './helpers-chart-svg.ts';
 
 const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false } });
 after(() => server.close());
@@ -12,6 +12,8 @@ after(() => server.close());
 /** The faults of one picture: pairs of words that overlap, words a rule runs through. */
 export function labelFaults(svg: string): string[] {
   const boxes = wordBoxes(svg), rules = ruleSegs(svg), bad: string[] = [];
+  // (a curve card's picture says so in its label: "A and B against x, 0 to 20 mmHg"; an axis number alone is let off on a gridline)
+  const curve = /aria-label="[^"]* against [^"]*, [-\d.]+ to [-\d.]+ /.test(svg);
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) if (overlap(boxes[i]!, boxes[j]!, 0.5)) bad.push(`"${boxes[i]!.s}" overlaps "${boxes[j]!.s}"`);
   // (a word with a halo is only let off for an axis number or a name: the halo breaks the line round it. A reading with its unit never stands on a gridline: kidney Fig 6, "84 mmHg" on the 75 line)
   const reading = (b: Box): boolean => /\d\s*(mmHg|kPa|L\/min|L|mm|cm)\b/.test(b.s);
@@ -22,15 +24,20 @@ export function labelFaults(svg: string): string[] {
       // (let off: a haloed axis number or name on a gridline, and a threshold's name on its own dashed line; never a reading on a rule, and never a word on an upright dashed rule: the event's
       // line, the case's line, "Stent or not")
       // (a threshold's name has its number in it, "HVPG 10 mmHg", "Variceal <12": a dot's name, "Carvedilol", on a dashed line is struck through)
-      const named = /\d/.test(b.s);
-      if (b.halo && !(upright(r) && r.dashed) && (!reading(b) ? (!r.dashed || named) : (r.dashed && named))) continue;
-      if (!crosses(r, b)) continue;
+      // (a bare reading, "58%" or "6 mmHg", starts with its number: it is a dot's value, not a cut-off's name, so a dashed rule through it is a fault)
+      const named = /\d/.test(b.s) && !/^[−-]?[\d.]+/.test(b.s);
+      // (in a curve chart no word at all stands on a rule, whatever its halo: next-bleed 13 "57%", tips-doppler "PPG 12 mmHg", pregnancy's tags)
+      if (!curve && b.halo && !(upright(r) && r.dashed) && (!reading(b) ? (!r.dashed || named) : (r.dashed && named))) continue;
+      if (!crosses(r, b) || (curve && /^[−-]?[\d.,]+$/.test(b.s))) continue;
       bad.push(`a rule runs through "${b.s}"`);
       break;
     }
   }
   const guides = guideSegs(svg);
   for (const b of boxes) if (!b.halo || !reading(b)) for (const r of guides) if (strikes(r, b)) { bad.push(`a guide line runs through "${b.s}"`); break; }
+  // (a data line through a word: the curve is drawn over the name, or the name stands on the curve: pregnancy 2/4/11, varices 12 "HVPG 17")
+  const data = dataSegs(svg);
+  for (const b of boxes) if (data.some((r) => touches(r, b))) bad.push(`a data line runs through "${b.s}"`);
   return bad;
 }
 
@@ -43,6 +50,9 @@ test('the checker finds an overlap and a struck word, and leaves a clear chart a
   assert.deepEqual(labelFaults(svg(`${t(10, 20, 'Fundal')}<line x1="0" y1="30" x2="200" y2="30" stroke="grey"/>`)), [], 'a rule under it');
   assert.equal(labelFaults(svg(`${t(10, 20, 'Fundal')}<path d="M0 10L200 30" fill="none" stroke="grey" stroke-width="1" stroke-dasharray="3 3"/>`)).length, 1, 'a dashed guide through a word');
   assert.deepEqual(labelFaults(svg(`${t(10, 20, 'Fundal')}<path d="M0 90L30 17" fill="none" stroke="grey" stroke-width="1"/>`)), [], 'a leader that ends at the word');
+  const curve = (y: number) => `<path d="M0 ${y}L40 ${y}L80 ${y}" fill="none" stroke="red" stroke-width="2.5"/>`;
+  assert.equal(labelFaults(svg(`${t(10, 20, 'Fundal')}${curve(16)}`)).length, 1, 'a data line through a word');
+  assert.deepEqual(labelFaults(svg(`${t(10, 20, 'Fundal')}${curve(40)}`)), [], 'a data line under it');
 });
 
 test('a word turned up an axis is a box on its side: the checker finds the unit running into an axis number', () => {

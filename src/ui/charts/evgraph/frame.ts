@@ -120,6 +120,8 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
   const n = run?.n ?? 0, pts = run?.pts;
   let m = 0;
   while (m < n && pts![3 * m]! < t) m++;
+  // (on paper a head's value keeps off every drawn line as well: thin boxes along each line's path, weighed heavier than a word's overlap; tips-complete 5 "8 mmHg", ten-years 22 "58%")
+  const lineBoxes: Box4[] = [];
   const heads = lines.map((l) => {
     const b = l.Y(before[l.j]!), P: number[] = [X(-PRE_S), b, X(0), b];
     if (on) for (let q = 0; q < m; q++) P.push(X(pts![3 * q]!), l.Y(pts![3 * q + 1 + l.j]!));
@@ -127,6 +129,10 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
     if (on && t > 0) P.push(hx, hy);
     const ln = lk('plot.line', {}, l.c);
     shapes.push({ k: 'path', pts: P, pen: { color: ln.stroke!, w: ln.width!, cap: ln.cap, join: ln.join } });
+    if (c.paper) for (let q = 2; q < P.length; q += 2) {
+      const ax = P[q - 2]!, ay = P[q - 1]!, bx = P[q]!, by = P[q + 1]!, steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 4));
+      for (let k = 0; k <= steps; k++) { const px = ax + ((bx - ax) * k) / steps, py = ay + ((by - ay) * k) / steps; lineBoxes.push([px - 1.5, px + 1.5, py - 1.5, py + 1.5]); }
+    }
     return { l, v, hx, hy };
   });
   // Each head's value stands beside its head (right, else left), else under it, else over it: the first spot clear of every word the graph printed (the event's word,
@@ -147,8 +153,9 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
     const beside = [spot('start', -0.7 * f), spot('end', -0.7 * f)], under = spot('middle', 1.5 * f), over = spot('middle', -1.4 * f);
     const close = k > 0 && Math.abs(hy - heads[order[k - 1]!]!.hy) < 1.4 * f;
     const tries = [...(close ? [under, ...beside] : [...beside, under]), over,
-      spot('start', 1.0 * f), spot('end', 1.0 * f), spot('start', -1.9 * f), spot('end', -1.9 * f), spot('middle', 2.6 * f), spot('middle', -2.5 * f)];
-    const cost = (c: (typeof tries)[number]) => [...boxes, ...placed].reduce((n, o) => n + hit(c.b, o), 0);
+      spot('start', 1.0 * f), spot('end', 1.0 * f), spot('start', -1.9 * f), spot('end', -1.9 * f), spot('middle', 2.6 * f), spot('middle', -2.5 * f),
+      ...(c.paper ? [spot('start', 2.2 * f), spot('end', 2.2 * f), spot('start', -3.1 * f), spot('end', -3.1 * f), spot('middle', 3.8 * f), spot('middle', -3.7 * f)] : [])];
+    const cost = (c: (typeof tries)[number]) => [...boxes, ...placed].reduce((n, o) => n + hit(c.b, o), 0) + 6 * lineBoxes.reduce((n, o) => n + hit(c.b, o), 0);
     const at = tries.find((c) => cost(c) === 0) ?? tries.reduce((p, q) => (cost(q) < cost(p) ? q : p));
     placed.push(at.b);
     spots[i] = at;

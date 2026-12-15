@@ -41,8 +41,8 @@ export function allPatientsFrame(ser: Series | null, foot: readonly string[], c:
   line(L, cutY, R, cutY, lk('plot.grid.line', { cut: true, rate: 'hi' }));
   say(lk('cv.tc', { tc: 'hi' }), String(CUT), L - 0.5 * f, cutY, 'end');
   // the zones named in the two corners no line reaches
-  say(lk('ap.zone', { tc: 'hi' }), 'CSPH', X(24), T + 0.9 * f, 'end');
-  say(lk('ap.zone', { tc: 'ok' }), 'No CSPH', X(24), B - 0.9 * f, 'end');
+  say(lk('ap.zone', { tc: 'hi' }), 'CSPH', X(24) - (c.paper ? 0.5 * f : 0), T + 0.9 * f, 'end');
+  say(lk('ap.zone', { tc: 'ok' }), 'No CSPH', X(24) - (c.paper ? 0.5 * f : 0), B - 0.9 * f, 'end');
   for (const m of [12, 24].filter((q) => q <= G.end)) line(+X(m).toFixed(1), +T.toFixed(1), +X(m).toFixed(1), +B.toFixed(1), lk('cv.at'));
   // the clock under the plot
   line(L, B, R, B, lk('time.axis.line'));
@@ -68,8 +68,29 @@ export function allPatientsFrame(ser: Series | null, foot: readonly string[], c:
       shapes.push({ k: 'circle', cx: +X(0).toFixed(1), cy: +Y(p.pts[0]!.hvpg).toFixed(1), r, fill: ring.fill, pen: { color: ring.stroke!, w: ring.width! } });
       for (const m of [12, 24].filter((q) => at(p, q, 'hvpg') != null)) shapes.push({ k: 'circle', cx: +X(m).toFixed(1), cy: +Y(at(p, m, 'hvpg')!).toFixed(1), r: m === 24 ? r + 1 : r, fill: dot.fill, pen: { color: dot.stroke!, w: dot.width! } });
     }
+    // (on paper a value stands clear of every line: the model's places are the screen's, a patient's start value stood on the next patient's line, cause-treated 13 "13.6")
+    const paths = shapes.filter((q): q is Extract<Shape, { k: 'path' }> => q.k === 'path').map((q) => q.pts);
+    const taken: [number, number, number, number][] = [];
+    const struck = (b: readonly number[]) => paths.reduce((n, pts) => {
+      for (let i = 2; i < pts.length; i += 2) {
+        const ax = pts[i - 2]!, ay = pts[i - 1]!, bx = pts[i]!, by = pts[i + 1]!;
+        for (let k = 0; k <= 6; k++) { const x = ax + ((bx - ax) * k) / 6, y = ay + ((by - ay) * k) / 6; if (x > b[0]! - 1 && x < b[2]! + 1 && y > b[1]! - 1 && y < b[3]! + 1) { n++; break; } }
+      }
+      return n;
+    }, 0) + taken.filter((t) => b[0]! < t[2] && b[2]! > t[0] && b[1]! < t[3] && b[3]! > t[1]).length;
     for (const [k, key] of [['start', 'ft.v0'], ['year1', 'cv.v'], ['year2', 'cv.v']] as const) {
-      for (const w of G.words[k]) say(lk(key, {}, tokName(w.p.c)), FMT.hvpg!(w.v), w.x, w.y, 'start');
+      for (const w of G.words[k]) {
+        const l = lk(key, {}, tokName(w.p.c)), txt = FMT.hvpg!(w.v), tw = measure(txt, l.size ?? f, l.weight ?? 500);
+        let x = w.x, y = w.y;
+        if (c.paper) {
+          const spots = [[0, 0], [0, -0.9], [0.5, -0.5], [0.5, 0.9], [0, 0.9], [1, 0], [1, -0.9], [1, 0.9], [0, -1.8], [0, 1.8]].map(([dx, dy]) => [w.x + dx! * f, w.y + dy! * f] as const);
+          const box = (sx: number, sy: number) => [sx, sy + 0.35 * f - 0.72 * f, sx + tw, sy + 0.35 * f + 0.2 * f] as const;
+          const best = spots.find(([sx, sy]) => struck(box(sx, sy)) === 0) ?? spots.reduce((a, q) => (struck(box(q[0], q[1])) < struck(box(a[0], a[1])) ? q : a));
+          [x, y] = best;
+          taken.push([...box(x, y)]);
+        }
+        say(l, txt, x, y, 'start');
+      }
     }
     keyShapes(G, ser, say, lk, shapes);
   }
