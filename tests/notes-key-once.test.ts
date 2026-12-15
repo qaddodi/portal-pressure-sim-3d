@@ -64,6 +64,8 @@ test('over every talk: each single-lens key carries its mark, every figure capti
     const seen = new Set<string>();
     for (const m of caps) {
       const text = (m[1] ?? '').replace(/<[^>]+>/g, '').trim();
+      // (C2: no machine string: "Section 6.", "(model)", "the patient's path lit")
+      if (/\bSection \d|path lit|\(model\)/.test(text)) same.push(`${id}: machine words: ${text}`);
       if (!/class="fk-same"/.test(m[1] ?? '')) nowhere.push(`${id}: ${text.slice(0, 60)}`);
       if (text && seen.has(text)) same.push(`${id}: ${text}`);
       seen.add(text);

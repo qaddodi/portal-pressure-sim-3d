@@ -586,16 +586,19 @@ function picturesOf(parts: readonly Slide[], charts: ReadonlyMap<string, readonl
 
 /** The slide's own chart pictures (notes-charts.ts), under the On screen panel: a cut slide's parts carry the first part's card, so each picture prints once. A slide of several
  *  pictures (more than two: the six patients of a ladder) is `many`: its pictures flow on into the next column one by one, each kept whole, rather than holding the block's top together. */
-function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly string[]> | undefined, no = 0, captions?: ReadonlyMap<string, string>): { html: string; many: boolean; named: boolean } {
-  if (!charts) return { html: '', many: false, named: false };
+function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly string[]> | undefined, no = 0,
+  captions?: ReadonlyMap<string, string>): { html: string; many: boolean; named: boolean; table: boolean } {
+  if (!charts) return { html: '', many: false, named: false, table: false };
   const { svgs, owners } = picturesOf(parts, charts);
   const many = svgs.length > 2;
-  if (!svgs.length) return { html: '', many, named: false };
+  if (!svgs.length) return { html: '', many, named: false, table: false };
   // (the chart is a figure of the article too, numbered in the one sequence with the slide's figures, its number under it; a slide of many pictures keeps the number with its last
   // picture, so it never stands alone at the head of a column)
   // (a chart with no name of its own takes no number: a caption is never "Fig. 8." alone, notes critique 13 Dec, rec 5)
   const name = captions?.get(parts[0]!.id) ?? pictureCaption(svgs, svgs.map((svg) => chartSubject(svg)));
-  const cap = no && name ? `<p class="pic-cap"><b class="fk-no">Fig. ${no}</b><span class="fk-name">${name}</span></p>` : '';
+  // (a study's card, Who / Counted / Found / Limit, is a table of the study: it is "Table N", in the sequence of the tables, its number put in where the block is assembled)
+  const table = svgs.length === 1 && isStudyCard(svgs[0]!);
+  const cap = (table || no) && name ? `<p class="pic-cap"><b class="${table ? 'tk-no' : 'fk-no'}">${table ? `Table ${TABLE_SLOT}` : `Fig. ${no}`}</b><span class="fk-name">${name}</span></p>` : '';
   // (a picture of one case among several, a ladder's six patients, carries the case's name over it, as the card names each cell: unnamed, the six read as one chart six times, the
   // owner's "Why is the 'where is the resistance' ladders not labeled?", 13 Dec evening)
   const one = (svg: string): string => {
@@ -610,8 +613,12 @@ function picturesHTML(parts: Slide[], charts: ReadonlyMap<string, readonly strin
   // (a card of pictures that read side by side (the stent's tube and its pressure profile, data-row) is one wide figure: its pictures in a row, at the widths they were drawn)
   const row = svgs.length === 2 && svgs.every((x) => /^<svg [^>]*data-row="1"/.test(x));
   const wide = one1 ?? (row ? String(svgs.reduce((a, x) => a + Number(/^<svg [^>]*width="([\d.]+)"/.exec(x)?.[1] ?? 0), 0)) : undefined);
-  return { html: `<figure class="pic${many ? ' many' : ''}${wide ? ' wide' : ''}${row ? ' row' : ''}"${wide ? ` style="--wide:${wide}"` : ''}>${body}</figure>`, many, named: !!name };
+  const html = `<figure class="pic${many ? ' many' : ''}${wide ? ' wide' : ''}${row ? ' row' : ''}"${wide ? ` style="--wide:${wide}"` : ''}>${body}</figure>`;
+  return { html, many, named: !!name, table: table && !!name };
 }
+
+/** A study's card: the trial's Who, Counted, Found and Limit (the history talk's eleven studies, the trials of the others), which the notes print as a table of the study. */
+const isStudyCard = (svg: string): boolean => /aria-label="[^"]*\. Who: [^"]*\bCounted: [^"]*\bFound: /.test(svg);
 
 /** An instrument's caption as the picture carries it (data-caption: what is plotted against what, in a textbook's words), set after the figure's number. */
 function captionOf(svg: string): string {
@@ -657,6 +664,9 @@ export function pictureCaption(svgs: readonly string[], who: readonly string[], 
   if (new Set(texts).size === 1) return each[0];
   if (svgs.length === 2 && texts.every(Boolean)) {
     const [a, b] = row ? ['Left', 'Right'] : ['Top', 'Bottom'];
+    // (both halves of a picture are of the same patient: the case is said once, "Both in cirrhosis", never twice in a caption)
+    const both = /^(.+?) in ([^,.]+)$/.exec(texts[0]!), other = /^(.+?) in ([^,.]+)$/.exec(texts[1]!);
+    if (both && other && both[2] === other[2]) return ` ${a}: ${both[1]}. ${b}: ${other[1]}. Both in ${both[2]}.`;
     return ` ${a}: ${texts[0]}. ${b}: ${texts[1]}.`;
   }
   // (a set of one chart drawn for several cases: one caption naming them all)
@@ -673,6 +683,10 @@ const NUMBER_WORDS: Record<number, string> = { 4: 'four', 5: 'five', 6: 'six', 7
 /** The slide's title as a sentence to close a caption with ("A short waist restricts flow at one point."): what the slide says of the picture, in its own words; nothing for a question. */
 const titleSentence = (t: string): string => { const w = t.trim().replace(/\s*\([^)]*\)\s*$/, '').replace(/[.\s]+$/, ''); return !w || w.endsWith('?') || w.length > 100 ? '' : `${w}.`; };
 
+/** The slide's own words that tell a caption from its twin: its title as a sentence, and a title that is a question as the question the picture is for (a kicker, the part of the talk's name, is a
+ *  label and never a caption: "Spontaneous shunts.", "Treatment menu.", "Before pregnancy." stood after captions, 15 Dec 2026). */
+const tellOf = (t: string): string => titleSentence(t) || (/^[^?]{3,100}\?$/.test(t.trim()) ? `For the question “${t.trim()}”` : '');
+
 /** The caption of each block's pictures, as the talk prints them (audit item 2, 14 Dec 2026: "No two captions in one talk may read the same").
  *  A caption says what is drawn, then for whom: the case the
  *  picture names itself (a ladder's cell) always; where the talk would print the same words twice, the patient of the slide it stands on (its level, or the cause its title names); and where
@@ -683,19 +697,19 @@ export function captionsOf(blocks: readonly NoteBlock[], charts: ReadonlyMap<str
     return svgs.length ? [{ id: b.parts[0]!.id, svgs, owners, b }] : [];
   });
   // (a chart whose own sentence names nothing a caption can use takes the words of its slide: its title, else the part of the talk, so no chart prints without a number and a caption)
-  const fb = (r: typeof rows[number]): string[] => r.owners.map((o) => titleSentence(o.title ?? '').replace(/\.$/, '') || r.b.kicker || 'Chart');
+  const fb = (r: typeof rows[number]): string[] => r.owners.map((o) => titleSentence(o.title ?? '').replace(/\.$/, '') || (o.title ?? '').trim() || r.b.kicker || 'Chart');
   const stage0 = rows.map((r) => pictureCaption(r.svgs, r.svgs.map((svg) => chartSubject(svg)), fb(r)));
   const dup = (xs: readonly string[]): Set<string> => { const seen = new Set<string>(), twice = new Set<string>(); for (const x of xs) if (x) (seen.has(x) ? twice : seen).add(x); return twice; };
   const d0 = dup(stage0);
   const stage1 = rows.map((r, i) => (d0.has(stage0[i]!) ? pictureCaption(r.svgs, r.svgs.map((svg, k) => chartSubject(svg, r.owners[k])), fb(r)) : stage0[i]!));
   // (then the slide's own title, as a sentence; a question is no sentence, so the part of the talk it is in; and last the section it is in, which no other chart's caption can share)
   const told = (r: typeof rows[number], i: number, say: string): string => (say && !stage1[i]!.toLowerCase().includes(say.toLowerCase().replace(/[.]$/, '')) ? `${stage1[i]} ${say}` : '');
-  const stage2 = rows.map((r, i) => told(r, i, titleSentence(r.b.title)) || told(r, i, titleSentence(r.b.kicker ?? '')));
+  const stage2 = rows.map((r, i) => told(r, i, tellOf(r.b.title)));
   const d1 = dup(stage1), d2 = dup(rows.map((_, i) => (d1.has(stage1[i]!) ? stage2[i] || stage1[i]! : '')));
   return new Map(rows.map((r, i) => {
     if (!d1.has(stage1[i]!)) return [r.id, stage1[i]!];
     const c = stage2[i] || stage1[i]!;
-    return [r.id, d2.has(c) || !stage2[i] ? `${c} Section ${numText(r.b)}.` : c];
+    return [r.id, d2.has(c) || !stage2[i] ? `${c} In section ${numText(r.b)}.` : c];
   }));
 }
 
@@ -942,14 +956,21 @@ export function figureTells(blocks: readonly NoteBlock[], figures: ReadonlyMap<s
     return cap ? [{ b, text }] : [];
   });
   const twice = (xs: readonly string[]): Set<string> => { const seen = new Set<string>(), dup = new Set<string>(); for (const x of xs) (seen.has(x) ? dup : seen).add(x); return dup; };
-  const d0 = twice(rows.map((r) => r.text)), out = new Map<string, string>();
+  const out = new Map<string, string>();
   const said = (r: typeof rows[number], say: string): boolean => !!say && r.text.toLowerCase().includes(say.toLowerCase().replace(/\.$/, ''));
-  const stage = rows.map((r) => (d0.has(r.text) ? [titleSentence(r.b.title), titleSentence(r.b.kicker ?? '')].find((s) => s && !said(r, s)) ?? '' : ''));
-  const d1 = twice(rows.map((r, i) => (d0.has(r.text) ? `${r.text}|${stage[i]}` : '')));
+  // (a caption says what the figure shows that the one before did not: its slide's statement, "After the clot: the varices and the platelets";
+  // the generic "Portal circulation, pressure. The portal veins in the abdomen, seen from the front" stood under most portal views, C1, design lead 15 Dec 2026.
+  // A slide whose title is a question has no statement: it tells nothing here unless the caption is a twin of another)
+  const stage = rows.map((r) => { const t = titleSentence(r.b.title); return t && !said(r, t) ? t : ''; });
+  const full = rows.map((r, i) => `${r.text} ${stage[i]}`.trim());
+  const d1 = twice(full);
   rows.forEach((r, i) => {
-    if (!d0.has(r.text)) return;
-    // (the title or the part is not enough where two figures stand under the same one: the section's number is the only difference left, as it is for the charts)
-    out.set(r.b.parts[0]!.id, d1.has(`${r.text}|${stage[i]}`) || !stage[i] ? `${stage[i] ? `${stage[i]} ` : ''}Section ${numText(r.b)}.` : stage[i]!);
+    if (!d1.has(full[i]!)) { if (stage[i]) out.set(r.b.parts[0]!.id, stage[i]!); return; }
+    // (still a twin of another figure: the question the slide asks, else the section it is in, which no other figure of the talk shares)
+    const q = stage[i] || (said(r, tellOf(r.b.title)) ? '' : tellOf(r.b.title));
+    const next = `${r.text} ${q}`.trim();
+    const again = twice(full.map((f, k) => (d1.has(f) ? `${rows[k]!.text} ${stage[k] || tellOf(rows[k]!.b.title)}`.trim() : '')));
+    out.set(r.b.parts[0]!.id, again.has(next) || !q ? `${q ? `${q} ` : ''}In section ${numText(r.b)}.` : q);
   });
   return out;
 }
@@ -995,6 +1016,8 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
   const tbl = trials ? `<figure class="pic wide tbl trials-tbl">${trials.replace(TABLE_SLOT, String((o.tables ? ++o.tables.n : 1)))}</figure>`
     : o.tables ? summaryTableHTML(d, b.parts, fpAt, o.tables.n + 1) : '';
   if (tbl && !trials && o.tables) o.tables.n++;
+  // (a study's card prints after the tables of its block: it takes the number after theirs)
+  const picsHtml = pics.html.includes(TABLE_SLOT) ? pics.html.replace(TABLE_SLOT, o.tables ? String(++o.tables.n) : '1') : pics.html;
   return `<section class="slide">
 <div class="top">
 ${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
@@ -1002,9 +1025,9 @@ ${key ? `<div class="line-say">${key}</div>` : ''}${eqsHTML(b.parts)}
 ${o.same ? '' : figureHTML(b, figures, o.fig, o.again, o.mons, panelReadings(b.parts.at(-1)!, fpAt), o.tell)}
 ${screen}
 ${tbl}
-${pics.many ? '' : pics.html}
+${pics.many ? '' : picsHtml}
 </div>
-${pics.many ? pics.html : ''}
+${pics.many ? picsHtml : ''}
 ${bg.length ? `<div class="say">${bg.map((t, i) => `<p${o.lead && !i ? ' class="lead"' : ''}>${esc(t)}</p>`).join('')}</div>` : ''}
 ${laterOf(d, b) ? '' : b.asks.map((x) => `<div class="ask"><p class="lbl">${LEARNER.ask}</p>${askHTML(x)}</div>`).join('')}
 ${srcs.length ? `<p class="src">${NW.sources}: ${esc(srcs.join('; '))}</p>` : ''}
@@ -1081,7 +1104,8 @@ export function handoutHTML(talk: Deck, fps: Fp[] = [], app = '', drawn?: Readon
     const fig = svg && !same ? ++figN : 0;
     const kick = b.kicker && b.kicker !== prevKick ? b.kicker : '';
     prevKick = b.kicker || prevKick;
-    return { fig, chart: picturesHTML(b.parts, charts, 0, captions).named ? ++figN : 0, lead: i === leadAt, kick, again, same, held, tables, captions, mons: stepMons.get(b.parts[0]!.id) };
+    const pic = picturesHTML(b.parts, charts, 0, captions);
+    return { fig, chart: pic.named && !pic.table ? ++figN : 0, lead: i === leadAt, kick, again, same, held, tables, captions, mons: stepMons.get(b.parts[0]!.id) };
   });
   // (two figures of the talk that would read the same are told apart by their slides' words, figureTells)
   for (const [id, tell] of figureTells(blocks, figures, marks, (b) => panelReadings(b.parts.at(-1)!, fpAt))) marks[blocks.findIndex((b) => b.parts[0]!.id === id)]!.tell = tell;
