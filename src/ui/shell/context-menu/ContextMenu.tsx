@@ -7,7 +7,7 @@ import { useSurfaceMode } from '../../surface/mode.ts';
 import { usePresence } from '../../surface/presence.ts';
 import { useOutsidePress } from '../../surface/outside.ts';
 import { holdKeys } from '../../surface/dialog-stack.ts';
-import { sheetRoot } from '../SheetClip.tsx';
+import { useSheetRoot } from '../SheetClip.tsx';
 import { stageBottom, stageTop } from '../place.ts';
 import { useShell } from '../store.ts';
 import { useTalkOn } from '../../../state/deck.ts';
@@ -154,7 +154,7 @@ export function ContextMenu() {
     return () => { unhold(); el?.removeEventListener('focusout', out); };
   }, [open, shown]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (open) ref.current?.querySelector<HTMLElement>('[data-hot="true"]')?.focus({ preventScroll: true }); }, [open, hot, n]);
-  const root = sheetRoot();
+  const root = useSheetRoot();
   if (!shown || !k || !root) return null;
 
   /** Every row on a thing begins with what a click would do (the thing is selected, its card follows); the verb is then the card's own. The rows on empty space, the instruments that

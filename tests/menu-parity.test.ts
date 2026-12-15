@@ -144,7 +144,7 @@ test('every phone sheet stands in one clip box that ends 12 px inside the dock t
   assert.ok(/<InApp>(?:(?!<\/InApp>)[\s\S])*<DifferencesSheet \/>/.test(sheets));
   assert.ok(/<SheetClip id="cards">/.test(src('src/ui/shell/InApp.tsx')) && /<SheetClip id="tests">/.test(src('src/ui/tests/TestsLayer.tsx')));
   const shell = src('src/ui/surface/Menu.tsx');
-  assert.ok(/sheetRoot\(\)/.test(shell) && !/querySelector\('\.sh-root'\)/.test(shell), 'the menu shell mounts its menus in the clip');
+  assert.ok(/useSheetRoot\(\)/.test(shell) && !/querySelector\('\.sh-root'\)/.test(shell), 'the menu shell mounts its menus in the clip');
   for (const f of ['src/ui/menu/UMenu.tsx', 'src/ui/settings/SettingsSheet.tsx', 'src/ui/shell/HelpSheets.tsx']) assert.ok(/<Menu id="/.test(src(f)) && !/createPortal|sheetRoot/.test(src(f)), `${f} is mounted by the shell`);
   // no sheet carries a clip of its own, and nothing but the box clips one
   for (const f of ['src/ui/shell/sheet-swipe.ts', 'src/ui/shell/shell.css', 'src/ui/tests/tests.css', 'src/ui/treat/treat.css', 'src/ui/action/action.css']) assert.ok(!/--sheet-pull/.test(src(f)), f);
