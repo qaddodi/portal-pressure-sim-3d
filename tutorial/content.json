@@ -29,7 +29,7 @@
       "chapters": [
         {
           "id": "screen",
-          "title": "Open it and find your way round the screen",
+          "title": "Open it and find your way around the screen",
           "toc": "Every control, on a Mac and on iPhone",
           "minutes": 5,
           "lead": "Five places on the screen hold everything. Learn them once.",
@@ -105,7 +105,7 @@
             "Press the view you are in a second time to fit it to the screen. On a Mac, A turns Anatomy into Circuit and back."
           ],
           "seeText": "Every view keeps the lens, the patient and the numbers. Only the drawing changes.",
-          "teach": "The circuit is the view to teach resistance in: every bypass is visible at once, and the drop across the liver is one segment you can point at. The lobule is where cirrhosis puts its resistance.",
+          "teach": "The circuit is the view to teach resistance in: every bypass is visible at once, and the drop across the liver is one segment you can point at. In cirrhosis, the added resistance is in the lobule.",
           "next": "Load **Compensated cirrhosis** and go from **Anatomy** down to **Sinusoid**, then straight back to **Circuit**. Any view goes to any other."
         }
       ]
@@ -126,7 +126,7 @@
             "On a Mac, press L to go through the lenses in turn, Shift L to go back."
           ],
           "table": "lenses",
-          "teach": "Pressure and pressure drop answer different questions. A patient with PVT and one with cirrhosis can share a portal pressure; the drop shows the first loses it before the liver and the second across the sinusoids. That is the HVPG’s blind spot, drawn.",
+          "teach": "Pressure and pressure drop answer different questions. A patient with PVT and one with cirrhosis can share a portal pressure; the drop shows the first loses it before the liver and the second across the sinusoids. That is the blind spot of the HVPG, shown on the figure.",
           "next": "Load **Acute portal vein thrombosis**, then **Compensated cirrhosis**, on **Pressure drop**. Then load **Cirrhosis with reversed portal flow** on **Flow direction**.",
           "extra": "The **Show** menu holds **Collateral routes**, the dotted routes that open with pressure. **Settings** sets the **Flow arrows**, which point the way blood moves, orange where it is reversed: **Off**, **Main routes** (the default) or **All vessels**. It also sets the **Labels**: **Key**, **All** or **None**."
         },
@@ -288,7 +288,7 @@
             ],
             "unit": "mmHg, settled"
           },
-          "teach": "ΔP = Q × R, felt rather than recited. A prehepatic block raises the pressure behind it and leaves the HVPG normal, because the sinusoids never see it.",
+          "teach": "This is ΔP = Q × R in practice. A prehepatic block raises the pressure behind it and leaves the HVPG normal, because the block is upstream of the sinusoids.",
           "next": "Put the thrombus back to 0, then move the liver’s **Cirrhosis** to 60% and watch the collaterals take the flow on **Flow volume**."
         },
         {
@@ -296,7 +296,7 @@
           "title": "Time, history and compare",
           "toc": "Jump six months, step back, freeze and compare",
           "minutes": 15,
-          "lead": "Portal hypertension is a course, not a state.",
+          "lead": "Portal hypertension changes over months, and the model follows it.",
           "draw": "time",
           "do": [
             "The play bar runs the heartbeat-scale model. Press and hold play for the speed and for time-lapse, which averages the beat away.",
@@ -305,7 +305,7 @@
             "**Compare from here** (P) freezes this moment and compares the live model with it."
           ],
           "seeText": "Press **Compare from here**, then move the portal vein’s **Thrombus** or jump **+6 mo**. The labels on the figure show ▲ or ▼ where a pressure has moved from the frozen moment.",
-          "teach": "Decompensation has precipitants, and you can watch them arrive. The history is also your undo: nothing you do to a patient is lost.",
+          "teach": "Decompensation has precipitants, and you can watch each one take effect. The history is also your undo: nothing you do to a patient is lost.",
           "next": "Open **Chart**, and in its **Story** go back to the frozen moment. Then try **Until something happens** on **Decompensated cirrhosis**."
         }
       ]
@@ -367,7 +367,7 @@
             ],
             "unit": "mmHg"
           },
-          "teach": "Carvedilol lowers the HVPG more than propranolol because its α1 blockade also lowers intrahepatic tone, at the cost of a lower MAP. A TIPS takes the PPG down by bypassing the liver, and the price is less first-pass extraction and more encephalopathy.",
+          "teach": "Carvedilol lowers the HVPG more than propranolol because its α1 blockade also lowers intrahepatic tone, at the cost of a lower MAP. A TIPS takes the PPG down by bypassing the liver, but that means less first-pass extraction and more encephalopathy.",
           "next": "On the TIPS patient, open **First pass** in the lenses, then **Tests**, **IR** and its TIPS view."
         },
         {
