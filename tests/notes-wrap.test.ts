@@ -9,7 +9,7 @@ import { figureSvg } from '../src/ui/deck/figures/svg.ts';
 import {
   AIR_MM, BAND_MM, BODY_LINE_PT, FIG_STEPS, DC_LINES, HERO_ASPECT, KEY_MM, EASE_MM, MAX_MEASURE_MM, MIN_MEASURE_MM,
   NAME_SIDE_RATIO, NUM_W_MM, POCKET_LINES, SNAP_MM, colOf, dcRoom, figWMax, figShare, fill, nameSide, plateEls, plateOf, roomOf, storyOf,
-  TRIM_ROWS, trimEmpty,
+  TRIM_ROWS, TRIM_SIDE, trimEmpty,
 } from '../src/ui/deck/notes-wrap.ts';
 import { FREE_SHARE, OVERLEAF, PARTED, TRIES, gridShift, paginate, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
 import { GROW_MAX } from '../src/ui/deck/figures/grow.ts';
@@ -680,6 +680,33 @@ test('a figure\'s empty rows at its top and foot are cut off it, the picture, it
   one.setAttribute('data-wrap', [...Array(TRIM_ROWS - 1).fill(0), ...Array(46).fill(0.5)].join(','));
   trimEmpty(one as unknown as Element);
   assert.equal(one.getAttribute('viewBox'), '0 0 100 100', 'a sliver of paper under TRIM_ROWS rows is kept: the picture\'s own feather');
+});
+
+test('a figure\'s air left and right of what it draws is cut off it too, to TRIM_SIDE of its width, never into a name; its outline is read again from the cut edges (design lead rule 4, 15 Dec)', () => {
+  const d = new Doc(), svg = el(d, 'svg', '');
+  // (drawn from 30% to 70% of its width on every row: the outline from its left edge (data-wrap) and from its right (data-wrap-l))
+  svg.setAttribute('viewBox', '0 0 1000 480');
+  svg.setAttribute('width', '1000');
+  svg.setAttribute('data-wrap', Array(48).fill(0.7).join(','));
+  svg.setAttribute('data-wrap-l', Array(48).fill(0.7).join(','));
+  trimEmpty(svg as unknown as Element);
+  const [x, , w] = (svg.getAttribute('viewBox') ?? '').split(' ').map(Number);
+  assert.ok(Math.abs(x! - 1000 * (0.3 - TRIM_SIDE)) < 0.5 && Math.abs(w! - 1000 * (0.4 + 2 * TRIM_SIDE)) < 0.5, `the box is the drawing and TRIM_SIDE each side: viewBox ${svg.getAttribute('viewBox')}`);
+  assert.equal(svg.getAttribute('width'), w!.toFixed(2), 'its width cut with it');
+  const r = Number((svg.getAttribute('data-wrap') ?? '').split(',')[0]), l = Number((svg.getAttribute('data-wrap-l') ?? '').split(',')[0]);
+  assert.ok(Math.abs(r - (0.4 + TRIM_SIDE) / (0.4 + 2 * TRIM_SIDE)) < 1e-3 && Math.abs(l - r) < 1e-3, `the outline read from the new edges (${r}, ${l})`);
+  const again = svg.getAttribute('viewBox');
+  trimEmpty(svg as unknown as Element);
+  assert.equal(svg.getAttribute('viewBox'), again, 'a trimmed figure is left as it is');
+  // (a name that stands out past the drawing keeps its place in the box)
+  const named = el(d, 'svg', '', 0, el(d, 'g', ''));
+  named.setAttribute('viewBox', '0 0 1000 480');
+  named.setAttribute('data-wrap', Array(48).fill(0.7).join(','));
+  named.setAttribute('data-wrap-l', Array(48).fill(0.7).join(','));
+  named.children[0]!.setAttribute('data-name', '80 100 150 30 14');
+  trimEmpty(named as unknown as Element);
+  const nx = Number((named.getAttribute('viewBox') ?? '').split(' ')[0]);
+  assert.ok(nx <= 80, `the name at 80 stays inside the box (it starts at ${nx})`);
 });
 
 test('a figure that goes overleaf to head the next sheet costs less than one printed a page from its section behind another block (Ascites 6, 14 Dec)', () => {

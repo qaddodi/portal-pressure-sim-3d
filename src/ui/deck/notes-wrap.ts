@@ -317,12 +317,39 @@ export function trimEmpty(svg: Element): void {
   a = Math.max(0, a - 1);
   b = Math.min(n, b + 1);
   const top = a >= TRIM_ROWS ? a : 0, foot = n - b >= TRIM_ROWS ? n - b : 0;
-  if (!top && !foot) return;
-  const y1 = y + (h * top) / n, h1 = (h * (n - top - foot)) / n;
-  svg.setAttribute('viewBox', `${x} ${y1.toFixed(2)} ${w} ${h1.toFixed(2)}`);
+  // (and its sides: the air left and right of what it draws, its names and its ink, cut to TRIM_SIDE of its width (design lead rule 4, 15 Dec: "the figure is a small picture inside a much
+  // larger white box", circulation p2 on his phone): the outline is read again against the narrower box)
+  const rows = r.slice(top, n - foot), lefts = l?.slice(top, n - foot) ?? null;
+  let x0 = 1, x1 = 0;
+  rows.forEach((v, i) => { if (v > 0.01) x1 = Math.max(x1, v); const lv = lefts?.[i] ?? 0; if (lv > 0.01) x0 = Math.min(x0, 1 - lv); });
+  // (only a figure that carries both outlines: the reach of each row from either edge is what is read again against the narrower box)
+  if (!lefts) { x0 = 0; x1 = 1; }
+  if (ink) {
+    const cols = Array.from({ length: ink.w }, (_, i) => Array.from({ length: ink.h }, (_, j) => ink.grid[j * ink.w + i]!).some((v) => v > 0));
+    const c0 = cols.indexOf(true), c1 = cols.lastIndexOf(true);
+    if (c0 >= 0) { x0 = Math.min(x0, c0 / ink.w); x1 = Math.max(x1, (c1 + 1) / ink.w); }
+  }
+  if (lefts) for (const [nx, nw] of nameXs(svg)) { x0 = Math.min(x0, (nx - x) / w); x1 = Math.max(x1, (nx + nw - x) / w); }
+  x0 = Math.max(0, x0 - TRIM_SIDE);
+  x1 = Math.min(1, x1 + TRIM_SIDE);
+  const cutL = x0 >= 2 * TRIM_SIDE ? x0 : 0, cutR = 1 - x1 >= 2 * TRIM_SIDE ? 1 - x1 : 0;
+  if (!top && !foot && !cutL && !cutR) return;
+  const y1 = y + (h * top) / n, h1 = (h * (n - top - foot)) / n, xa = x + w * cutL, w1 = w * (1 - cutL - cutR), k = 1 - cutL - cutR;
+  const sides = cutL > 0 || cutR > 0;
+  svg.setAttribute('viewBox', `${sides ? xa.toFixed(2) : x} ${y1.toFixed(2)} ${sides ? w1.toFixed(2) : w} ${h1.toFixed(2)}`);
   if (svg.getAttribute('height')) svg.setAttribute('height', h1.toFixed(2));
-  svg.setAttribute('data-wrap', r.slice(top, n - foot).join(','));
-  if (l) svg.setAttribute('data-wrap-l', l.slice(top, n - foot).join(','));
+  if (sides && svg.getAttribute('width')) svg.setAttribute('width', w1.toFixed(2));
+  // (each row's reach from the box's left (data-wrap) and from its right (data-wrap-l), measured again from the cut edges; an empty row stays empty)
+  const fit = (v: number, cut: number): number => (v > 0.01 ? Math.min(1, Math.max(0, (v - cut) / k)) : 0);
+  svg.setAttribute('data-wrap', (sides ? rows.map((v) => +fit(v, cutL).toFixed(4)) : rows).join(','));
+  if (lefts) svg.setAttribute('data-wrap-l', (sides ? lefts.map((v) => +fit(v, cutR).toFixed(4)) : lefts).join(','));
+}
+
+/** The air kept each side of what a figure draws when its sides are cut (trimEmpty), as a share of its width: about 2 mm at a plate's size. */
+export const TRIM_SIDE = 0.02;
+/** The left edge and width of each name an svg sets (figures/svg.ts data-name: x y w h f), in its own units. */
+function nameXs(svg: Element): [number, number][] {
+  return Array.from(svg.children ?? []).map((g) => (g.getAttribute('data-name') ?? '').split(' ').map(Number)).filter((b) => b.length >= 4 && b[2]! > 0).map((b) => [b[0]!, b[2]!]);
 }
 
 /** The heights of every text an svg draws (its names), in its own units. */
