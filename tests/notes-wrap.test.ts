@@ -692,7 +692,17 @@ test('a figure\'s air left and right of what it draws is cut off it too, to TRIM
   named.children[0]!.setAttribute('data-name', '80 100 150 30 14');
   trimEmpty(named as unknown as Element);
   const nx = Number((named.getAttribute('viewBox') ?? '').split(' ')[0]);
-  assert.ok(nx <= 80 - (GROW_MAX - 1) * 150 || nx <= 0, `the name at 80, 150 wide, keeps the room it may grow into on paper (the box starts at ${nx})`);
+  assert.ok(nx <= 80 - ((GROW_MAX - 1) / 2) * 150 || nx <= 0, `the name at 80, 150 wide, keeps the room it may grow into on paper, about its middle (the box starts at ${nx})`);
+  // (a name grows about its middle: the side beyond it keeps half the extra width a name grown GROW_MAX times takes, never the whole of it on each side (Circulation Fig. 3, 15 Dec))
+  const edge = el(d, 'svg', '', 0, el(d, 'g', ''));
+  edge.setAttribute('viewBox', '0 0 1000 480');
+  edge.setAttribute('data-wrap', Array(48).fill(0.6).join(','));
+  edge.setAttribute('data-wrap-l', Array(48).fill(0.8).join(','));
+  edge.children[0]!.setAttribute('data-name', '500 100 100 30 14');
+  trimEmpty(edge as unknown as Element);
+  const [ex, , ew] = (edge.getAttribute('viewBox') ?? '').split(' ').map(Number);
+  const want = 600 + ((GROW_MAX - 1) / 2) * 100 + TRIM_SIDE * 1000;
+  assert.ok(Math.abs(ex! + ew! - want) < 1, `the box ends where the name, grown about its middle, ends, and TRIM_SIDE more (${ex! + ew!}, not ${want})`);
 });
 
 test('a figure that goes overleaf to head the next sheet costs less than one printed a page from its section behind another block (Ascites 6, 14 Dec)', () => {
