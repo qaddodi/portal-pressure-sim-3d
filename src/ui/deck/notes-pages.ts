@@ -306,15 +306,22 @@ const headPiece = (k: HTMLElement): boolean => k.tagName.toLowerCase() === 'h2' 
 /** A unit that is an algorithm too wide for a column (handout.ts `figure.pic.wide`): it is laid across both columns at its natural size, in a band of its own (wideStep). */
 const wideOf = (u: Unit): HTMLElement | null => {
   if (u.story) return null;
-  if (u.el.matches('figure.pic.wide') || isPanorama(u.el)) return u.el;
+  if (u.el.matches('figure.pic.wide')) return u.el;
   // (alone in its shell, or the last of a block's top after its heading: the band carries the heading over the picture, across the sheet)
   const ks = [...u.el.children] as HTMLElement[], last = ks.at(-1);
-  if (!last || !(last.matches('figure.pic.wide') || isPanorama(last))) return null;
+  if (!last?.matches('figure.pic.wide')) return null;
   return ks.slice(0, -1).every(headPiece) ? last : null;
 };
-/** A block's figure that is a panorama (notes-wrap.ts PANORAMA_ASPECT) and met in the stream of units, not as its block's plate (the plate did not fit where the block came, so its words ran on
- *  and its figure heads the sheet after): across both columns, as a hero is, never squeezed into one. */
-const isPanorama = (e: HTMLElement): boolean => e.matches('figure.fig') && !e.classList.contains('group') && shapeOf(e) >= PANORAMA_ASPECT;
+/** A block's figure that is a panorama (notes-wrap.ts PANORAMA_ASPECT) and met in the stream of units, not as its block's plate (the plate did not fit where the block came, so its words ran
+ *  on and its figure heads the sheet after): across both columns, as a hero is, never squeezed into one. Not `wideOf`: a table too wide for a column takes the words of its block after it and
+ *  lets only review questions run ahead of it, where the words of a panorama's block run ahead under its heading as they do beside a plate (headAhead). */
+const panoramaOf = (u: Unit): HTMLElement | null => {
+  if (u.story || u.later) return null;
+  const is = (e: HTMLElement | undefined): boolean => !!e && e.matches('figure.fig') && !e.classList.contains('group') && shapeOf(e) >= PANORAMA_ASPECT;
+  if (is(u.el)) return u.el;
+  const ks = [...u.el.children] as HTMLElement[], last = ks.at(-1);
+  return last && is(last) && ks.slice(0, -1).every(headPiece) ? last : null;
+};
 
 /** What a plate took beside its figure from the units after its block (besideMore): the stream that goes on after it in their place (the rest of a paragraph broken there, the figures
  *  and charts that waited for the words laid beside it, then what was not reached), or null when it took nothing. */
@@ -1608,12 +1615,15 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         if (w === 'ok') { queue.shift(); continue; }
         if (w === 'end') break;
       }
+      // (a panorama that waited for this sheet, or comes where the sheet has room: a band across it, the words after it under it)
+      // (where there is no room for it, nothing is laid: the columns go on, and break the block's top between its heading, here, and its picture, which heads the next sheet (split))
+      if (panoramaOf(u) && wideStep(u) === 'ok') { queue.shift(); continue; }
       if (wideOf(u)) {
         // (a block whose table or wide picture would stand under columns that cannot end level (a chart alone in one, paper beside it) opens in the column beside instead: its heading
         // and words go on there and the table follows them, in the first band across both columns (Ascites 6, Table 1 under a profile alone in its column, a quarter of the page blank,
         // review item 32, 14 Dec). Only in a version that sets a block in the columns; the sheet's judge picks between them, as a plate's does (tryPlate))
         // (never a panorama: it is its block's picture and heads the sheet it comes to, the words after it under it, not the other way round)
-        const moved = t.spill && !u.later && !regionEmpty() && !isPanorama(wideOf(u)!) ? besideFirst(u, queue) : null;
+        const moved = t.spill && !u.later && !regionEmpty() ? besideFirst(u, queue) : null;
         if (moved && !balance()) { queue.splice(0, moved.n, ...moved.units); continue; }
         const w = wideStep(u);
         if (w === 'ok') { queue.shift(); continue; }
