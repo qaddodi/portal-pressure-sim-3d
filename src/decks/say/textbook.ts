@@ -41,7 +41,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['is the slide\'s own figure.', 'is the authors\' own figure.'],
   [
     ' read the same card, so the room can watch one man\'s liver function slip while his portal pressure is treated.',
-    ' repeat the same scores, so one man\'s liver function can be followed as it slips while his portal pressure is treated.',
+    ' repeat the same scores, so one man\'s liver function can be followed as it worsens while his portal pressure is treated.',
   ],
   // Measuring HVPG and PPG
   [
@@ -50,7 +50,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ],
   // Inside the lobule
   ['Each disease in this talk adds resistance', 'Each disease discussed here adds resistance'],
-  ['The slides that follow show where each disease lays the collagen down, not a stage.', 'The sections that follow show where each disease lays the collagen down, not a stage.'],
+  ['The slides that follow show where each disease lays the collagen down, not a stage.', 'The sections that follow show where each disease deposits collagen, not how far it has advanced.'],
   [', and the “MASLD and portal hypertension” talk takes it up.', ' (see “MASLD and portal hypertension”).'],
   ['; this talk follows the blood with it.', '; these notes follow the blood with it.'],
   // Portal vein thrombosis
@@ -78,7 +78,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['not from the portal hypertension guidelines this talk cites.', 'not from the portal hypertension guidelines cited here.'],
   [
     'She is on propranolol from this slide on, so dragging Weeks of gestation shows the varix held down; the Untreated button on the next two slides shows what pregnancy does without the drug.',
-    'From here on she takes propranolol, which holds the varix down as gestation advances; the next two sections compare the course without the drug.',
+    'From here on she takes propranolol, which keeps the varix from growing as the pregnancy advances; the next two sections compare the course without the drug.',
   ],
   ['Press Untreated to see the flow and the pressure without it: both are higher.', 'Without propranolol, both the flow and the pressure are higher.'],
   ['; press Untreated to see it enlarge.', '; untreated, it enlarges.'],
@@ -166,14 +166,14 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['The next two slides are the studies that separated the two pressures.', 'The next two sections are the studies that separated the two pressures.'],
   ['; the “Inside the lobule: the site of each disease” talk shows where each lesion lies.', ' (where each lesion lies: see “Inside the lobule: the site of each disease”).'],
   ['which is why the two men on the first slide differ.', 'which is why the two men in the first section differ.'],
-  ['Every decision in this talk reads this blood pressure:', 'Every decision here reads this blood pressure:'],
+  ['Every decision in this talk reads this blood pressure:', 'Every decision here depends on this blood pressure:'],
   [
     'The tile is not the renal perfusion pressure either, which is the renal artery pressure minus the renal vein pressure.',
     'The APP is not the renal perfusion pressure either, which is the renal artery pressure minus the renal vein pressure.',
   ],
   [
     '; this is the one slide that shows it, because the decisions that follow read the blood pressure and the creatinine, not the APP.',
-    '; it is shown only here, because the decisions that follow read the blood pressure and the creatinine, not the APP.',
+    '; it is shown only here, because the decisions that follow depend on the blood pressure and the creatinine, not the APP.',
   ],
   [', as in the “Ascites: why it forms and how it is treated” talk.', ' (see “Ascites: why it forms and how it is treated”).'],
   [
@@ -202,7 +202,10 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['What reabsorption does not return is the daily accumulation of ascites, the value under the gauge.', 'What reabsorption does not return is the daily accumulation of ascites.'],
   ['The four buttons are four patients with a similar portal vein pressure.', 'The four patients have a similar portal vein pressure.'],
   ['Press each in turn and read the lobule:', 'In the lobule'],
-  ['The card\'s lymph gauge sets the lymph the liver and the gut make against what the lymphatics can carry.', 'The lymph the liver and the gut make is set against what the lymphatics can carry.'],
+  [
+    'The card\'s lymph gauge sets the lymph the liver and the gut make against what the lymphatics can carry.',
+    'The lymph made by the liver and the gut is compared with what the lymphatics can carry.',
+  ],
   ['The lymph gauge reads well under capacity in schistosomiasis.', 'Lymph flow is well under capacity in schistosomiasis.'],
   ['Left, the schistosomiasis patient of the lobule slide;', 'Left, the schistosomiasis patient of the lobule section;'],
   ['The buttons let a day pass after the paracentesis (an early trend:', 'A day after the paracentesis (an early trend:'],

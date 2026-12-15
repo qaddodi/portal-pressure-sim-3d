@@ -774,7 +774,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "kicker": "After the stent",
    "site": "sin",
    "title": "When HE persists, a smaller stent returns blood to the liver",
-   "line": "A 6 mm waist returns portal blood and the artery gives back as much: liver blood flow holds near {liver}, and the PSG rises to {ppg}. Baveno VIII makes reduction a weak recommendation.",
+   "line": "A 6 mm waist sends more portal blood through the liver; total liver blood flow stays near {liver}, and the PSG rises to {ppg}. Baveno VIII makes reduction a weak recommendation.",
    "notes": "The reduction places a smaller stent coaxially inside the original, and occlusion is the alternative, for encephalopathy that persists despite lactulose and rifaximin (Baveno VIII 6.17). The waist drawn here is focal, the experiment of the previous section, not a uniform 6 mm stent: the two are different shapes with different resistance, and a coaxial device is a longer narrowing than this short one. Either way, part of the portal hypertension that the TIPS was placed to treat returns, so the ascites or the variceal bleeding can recur. The buttons compare the same patient with the stent open and with the waist. The model sets no end point for the reduction: no guideline gives a gradient or a flow that a reduction should reach.",
    "ask": [
     "What is the downside of reducing the stent?",

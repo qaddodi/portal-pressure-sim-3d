@@ -31,7 +31,7 @@ const RESPONSE_DATA: Response = {
     lines: [
       'As a non-responder, propranolol lowers his HVPG only from {hvpg@predesci} to {hvpg}, less than 10%. In PREDESCI he would have been given carvedilol.',
       null,
-      'As a strong responder, propranolol lowers his HVPG from {hvpg@predesci} to {hvpg}, about a quarter. A fall of {fact:nsbb.response.primary} on IV propranolol meant propranolol in the trial.',
+      'As a strong responder, propranolol lowers his HVPG from {hvpg@predesci} to {hvpg}, about a quarter. In the trial, a fall of {fact:nsbb.response.primary} on IV propranolol meant he stayed on propranolol.',
     ],
   },
   'carvedilol/start': {

@@ -2218,7 +2218,7 @@ export const UI = {
    "id": "kidney",
    "title": "Same pressure, different kidney",
    "short": "Same pressure, different kidney",
-   "summary": "Why the kidney holds sodium behind the sinusoids and not the portal vein, what months off diuretics do, when carvedilol is held, HRS-AKI, and the steps before a TIPS.",
+   "summary": "Why sinusoidal, not presinusoidal, portal hypertension makes the kidney retain sodium, what months off diuretics do, when carvedilol is held, HRS-AKI, and the steps before a TIPS.",
    "topic": "more",
    "level": "advanced",
    "minutes": 13
