@@ -76,3 +76,12 @@ test('the card is a chart tool and its frames are sound in every look and width'
     }
   }
 });
+
+// A sentence is never cut with an ellipsis on paper (15 Dec 2026, the prose audit: the note under the Child–Pugh card ended "Kamath 2001, wit…" on an iPhone sheet and in Ten years).
+test('the printed liver-function note keeps every word at a narrow width; the screen card still cuts it at four lines', () => {
+  const s = scoresOf(SCORES_ON['tips-candidacy/pre']!, 2.8);
+  const words = (paper: boolean, w: number): string => scoresFrame(s, { ...ctxOf('light', w), paper }, { note: true }).shapes.flatMap((x) => (x.k === 'text' ? [x.s] : [])).join(' ');
+  for (const w of [160, 200, 240, 330]) assert.ok(!words(true, w).includes('…'), `no ellipsis on paper at ${w}`);
+  assert.ok(words(true, 160).includes('when a sodium is given.'));
+  assert.ok(words(false, 160).includes('…'), 'the screen card keeps its four-line cut');
+});

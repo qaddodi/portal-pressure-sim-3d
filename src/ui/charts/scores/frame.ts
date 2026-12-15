@@ -9,7 +9,7 @@ const CLEAR = [0, 0, 0, 0] as const;
 
 export function scoresFrame(s: Scores, c: ChartCtx, o: { note?: boolean } = {}): Frame {
   const W = Math.max(160, c.w), f = c.type.sm;
-  const L = scoresLayout(W, f, measure, s, o.note !== false);
+  const L = scoresLayout(W, f, measure, s, o.note !== false, !c.paper);
   const lk = (key: string) => look(c, { host: 'stiff' }, key);
   const shapes: Shape[] = [];
   for (const r of L.rects.filter((r) => r.look !== 'stiff.mk')) shapes.push({ k: 'rect', x: r.x, y: r.y, w: r.w, h: r.h, r: r.r, fill: lk(r.look).fill });
