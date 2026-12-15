@@ -13,6 +13,8 @@ import { knownTalk, loadDeck } from '../deck/deck-of.ts';
 import { startTalk, talkMissing } from '../shell/talk.ts';
 import { openPresenterView, canPresenterView } from '../deck/presenter-link.ts';
 import { download } from '../deck/download.ts';
+import { buildNotesInBackground } from '../deck/notes-bg.ts';
+import { builtinDeck } from '../../decks/registry.ts';
 import { shareLinkNow } from '../shell/share-wire.ts';
 import { SHARE_WORDS } from '../shell/share.ts';
 
@@ -118,11 +120,15 @@ export function present(id: string, at = 0): boolean {
  *  frame (or reads them back when this device kept them for this build) and lays out the notes. Owner, 14 Dec 2026: "when I click print note, it should open a new tab, and load the note". The tab
  *  is opened in the tap, which is the only place a browser lets one open; the app stays as it was in the tab behind. Only a browser that blocks the tab leaves the app for the notes in this tab
  *  (with a way back), as before. */
-export const notes = (id: string): void => {
+export const notes = (id: string, title?: string): void => {
   if (!knownTalk(id)) { talkMissing(); return; }
+  // (15 Dec 2026, Mohammad: the app stays in front while the PDF is made, its progress on Print notes in the menu, and the PDF opens in a new tab when it is ready: notes-bg.ts)
+  if (buildNotesInBackground(id, title ?? talkTitle(id))) return;
   const url = new URL(`./?notes=${encodeURIComponent(id)}`, location.href).href;
   const w = window.open(`${url}&tab`, '_blank');
   if (w) { try { w.opener = null; } catch { /* (a tab of another origin's rules) */ } return; }
   location.replace(url);
 };
+/** A talk's title for the words about its notes: a built-in talk's, a lazy one's, or one of your own. */
+const talkTitle = (id: string): string => builtinDeck(id)?.title ?? readMine().find((x) => x.id === id)?.title ?? 'this talk';
 export const presenterView = (id: string, at = 0): void => { if (!canPresenterView()) return; const ok = openPresenterView(); if (!ok) say(W.noNotesWindow, 'bad'); present(id, at); };

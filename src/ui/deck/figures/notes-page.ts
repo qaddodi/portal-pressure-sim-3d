@@ -13,6 +13,7 @@ import { drawFigures, type Run, type Walk } from './run.ts';
 import { isFigureMsg, isInstrumentKey, type FigureMsg } from './protocol.ts';
 import { readKept, keepFigures } from './keep.ts';
 import { readMine } from '../script-library.ts';
+import type { BgMsg } from '../notes-bg.ts';
 
 /** The Mac the figures are framed for: the app's own default screen (ui-store.ts vp). */
 export const MAC = { w: 1280, h: 800 } as const;
@@ -81,7 +82,10 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
   };
   // (a page opened as a tab of its own (talk/library.ts, &tab) leaves the app in the tab it came from: it has no way back, the reader goes back to that tab)
   const tab = new URLSearchParams(win.location.search).has('tab');
-  const back = tab ? undefined : new URL('./', win.location.href).href;
+  // (a page made in the background by the app (notes-bg.ts, `&bg`): it posts how far it has got and the PDF's bytes to the app, which offers them, and shows nothing itself)
+  const bg = new URLSearchParams(win.location.search).has('bg') && win.parent !== win;
+  const post = (m: BgMsg, move: Transferable[] = []): void => { try { win.parent.postMessage(m, win.location.origin, move); } catch { /* (the app let the frame go) */ } };
+  const back = tab || bg ? undefined : new URL('./', win.location.href).href;
   const ratio = frameRatio(win.innerWidth, win.innerHeight, win.devicePixelRatio);
   const walk: Walk = async (d, asks, on) => {
     const mine = d.mine ? readMine().find((x) => x.id === d.id) ?? null : null;
@@ -103,10 +107,24 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
     if (frame) fadeAway(frame, D_SMALL, EASE_ARRIVE, (fn, ms) => clock.afterReal(fn, ms, 'notes-page'))();   // (under the sheet: nothing is seen go)
     // (a notes tab of its own goes straight to the notes as a PDF, made here and shown by the browser's own viewer (notes-pdf.ts, owner 14 Dec: "just have the notes open as PDF right away");
     //  where a PDF could not be made, or in this tab with the app (no tab of its own), the notes page with its Print button, as before)
+    if (bg) {
+      void import('../notes-pdf.ts').then((m) => m.makeNotesPdf(deck, win, figures, { progress: (done) => { post({ npdf: 'say', done: 0.94 + 0.06 * done }); } }))
+        .then((made) => {
+          if (!made) { post({ npdf: 'failed', why: 'no PDF' }); return; }
+          const buf = made.bytes.buffer.slice(made.bytes.byteOffset, made.bytes.byteOffset + made.bytes.byteLength) as ArrayBuffer;
+          post({ npdf: 'pdf', bytes: buf, talk: made.talk, title: made.title }, [buf]);
+        }).catch((e: unknown) => { post({ npdf: 'failed', why: String(e) }); });
+      return;
+    }
     const page = (): Promise<void> => import('../handout.ts').then((h) => h.openHandout(deck, win, figures, back));
     const pdf = tab ? import('../notes-pdf.ts').then((m) => m.openNotesPdf(deck, win, figures, { progress: pdfProgress })) : Promise.resolve(false);
     void pdf.then((made) => (made ? undefined : page())).catch((e: unknown) => say(why(e)));
   }, () => say(W.notFound));
+  // (made in the background: how far the figures have got, read off the sheet's own bar, is posted to the app, which shows it on Print notes in the menu)
+  const fill = bg ? doc.querySelector<HTMLElement>('.nf-fill') : null;
+  if (fill && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => { const m = /scaleX\(([\d.]+)\)/.exec(fill.style.transform); if (m) post({ npdf: 'say', done: Number(m[1]) }); }).observe(fill, { attributes: true, attributeFilter: ['style'] });
+  }
   /** the PDF's progress, on the sheet's own line and bar: from where the notes were laid out (the bar's share 0.94) to the end */
   const pdfProgress = (done: number, words: string): void => {
     const line = doc.querySelector('.nf-say'), fill = doc.querySelector<HTMLElement>('.nf-fill');
@@ -115,6 +133,7 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
   };
   /** a failure, said on the sheet (its words line), with the way back */
   const say = (words: string): void => {
+    if (bg) { post({ npdf: 'failed', why: words }); return; }
     const line = doc.querySelector('.nf-say'), t = doc.querySelector('.nf-title');
     if (t) t.textContent = 'The notes couldn’t be made';
     if (line) line.textContent = words;

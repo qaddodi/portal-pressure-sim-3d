@@ -326,6 +326,13 @@
 .um-pv-hl { flex: 1; min-width: 0; }
 .um-pv-talk .um-pv-h + p { font-size: var(--t-lab); }
 .um-pv-tools { display: flex; flex: none; }
+/* Print notes while its PDF is made in the background (notes-bg.ts, 15 Dec 2026): a hairline under the button that fills as the notes get made, eased in and out with the button's own words unchanged */
+.um-print { position: relative; display: inline-flex; }
+.um-notes-bar { position: absolute; inset-inline: var(--sp-2); bottom: var(--sp-1); height: 2px; overflow: hidden; background: color-mix(in srgb, var(--text) 14%, transparent); pointer-events: none;
+  opacity: 0; transition: opacity var(--d-small) var(--ease-arrive); }
+.um-notes-bar[data-on] { opacity: 1; }
+.um-notes-bar > i { display: block; height: 100%; background: var(--text); transform-origin: 0 50%; transform: scaleX(0); transition: transform var(--d-small) var(--ease-arrive); }
+@media (prefers-reduced-motion: reduce) { .um-notes-bar, .um-notes-bar > i { transition: none; } }
 .um-pv-go { flex-wrap: nowrap; gap: var(--sp-2); }
 .um-inline .um-pv-talk .um-pv-h { padding-top: var(--sp-2); }
 .um-inline { flex: 1 1 100%; display: grid; grid-template-rows: 0fr; overflow: hidden; transition: opacity var(--d-small) var(--ease); opacity: 0; }   /* (opens and shuts by transform: menu.js toggleInline, fold-slide.js) */

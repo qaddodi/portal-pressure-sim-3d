@@ -96,17 +96,17 @@ export async function notesPdf(
   } finally { fadeAway(frame, D_SMALL, EASE_ARRIVE, (fn, ms) => clock.afterReal(fn, ms, 'notes-pdf'))(); }   // (the frame is hidden: nothing is seen go)
 }
 
-/** Opens the notes of `deck` as a PDF in `win`'s tab: makes it, and takes the tab to it. Returns false, leaving the tab as it is, when a PDF could not be made (the caller then shows the notes page
- *  with its Print button). A talk with no notes or no numbers throws as the notes page does (handout.ts NotesError). */
-export async function openNotesPdf(
+/** The notes of `deck` made as a PDF in `win`'s page: the bytes, the talk and its title, or null when a PDF could not be made (the reason is in the console). A talk with no notes or no numbers
+ *  throws as the notes page does (handout.ts NotesError). */
+export async function makeNotesPdf(
   deck: Deck | Promise<Deck | null>, win: Window, figures: ReadonlyMap<string, string> | undefined,
   env: { progress(done: number, words: string): void },
-): Promise<boolean> {
+): Promise<{ bytes: Uint8Array; talk: string; title: string } | null> {
   const h = await import('./handout.ts');
   const html = await h.handoutPage(deck, figures);
   const d = await Promise.resolve(deck).catch((): null => null);
   const title = d?.title ?? 'Lecture notes';
-  let bytes: Uint8Array, over = false, timer: TimerId | null = null;
+  let over = false, timer: TimerId | null = null;
   const late = new Promise<never>((_ok, no) => { timer = clock.afterReal(() => { over = true; no(new Error(`it took over ${PDF_MS / 1000} s`)); }, PDF_MS, 'notes-pdf'); });
   try {
     const made = notesPdf(html, title, {
@@ -114,9 +114,19 @@ export async function openNotesPdf(
       progress: (done, words) => { if (!over) env.progress(done, words); },
       stats: (t) => { console.info(`[notes] PDF: ${t.sheets} pages, ${t.drawn} of ${t.letters} letters drawn, ${t.lost} without a glyph, ${t.failed} drawing steps failed`); },
     });
-    bytes = await Promise.race([made, late]);
-  } catch (e) { console.warn('Print notes: no PDF made, the notes page is shown instead:', e); return false; } finally { if (timer) clock.cancel(timer); }
-  await showPdf(win, bytes, d?.id ?? 'notes', title);
+    return { bytes: await Promise.race([made, late]), talk: d?.id ?? 'notes', title };
+  } catch (e) { console.warn('Print notes: no PDF made:', e); return null; } finally { if (timer) clock.cancel(timer); }
+}
+
+/** Opens the notes of `deck` as a PDF in `win`'s tab: makes it, and takes the tab to it. Returns false, leaving the tab as it is, when a PDF could not be made (the caller then shows the notes page
+ *  with its Print button). */
+export async function openNotesPdf(
+  deck: Deck | Promise<Deck | null>, win: Window, figures: ReadonlyMap<string, string> | undefined,
+  env: { progress(done: number, words: string): void },
+): Promise<boolean> {
+  const made = await makeNotesPdf(deck, win, figures, env);
+  if (!made) return false;
+  await showPdf(win, made.bytes, made.talk, made.title);
   return true;
 }
 
