@@ -93,6 +93,9 @@ function normalRow(cols: readonly { k: string }[], asc: boolean): string {
   return `<tr class="nr"><th scope="row">Normal range</th>${tds}${asc ? '<td class="tr tw" colspan="2">No ascites</td>' : ''}</tr>`;
 }
 
+/** A line of the table's words never ends on a word alone: the last two stay together ("congestion of zone 3", not "…zone" over a stranded "3"; Lobule 11, review T3, 15 Dec). */
+export const noOrphan = (t: string): string => t.replace(/ (?=[^ ]+$)/, '\u00a0');
+
 const ARROW: Readonly<Record<string, string>> = { 2: '↑↑', 1: '↑', 0: '•', '-1': '↓', '-2': '↓↓' };
 
 const refText = (c: Cell): string => (paperWholeKey(c.k) && c.k !== 'map' && typeof c.v === 'number' && Number.isFinite(c.v) && /\d/.test(c.text) ? fmt(c.v, 0) : c.text);
@@ -134,9 +137,9 @@ export function summaryTableHTML(d: Deck, parts: readonly Slide[], fpAt: (id: st
     + (units ? `<tr class="tu"><th></th>${m.cols.map((c) => `<th class="tr">${esc(c.unit)}</th>`).join('')}</tr>` : '')
     + '</thead>';
   const body = m.rows.map((r) => {
-    const under = [r.vs, ...r.notes].filter(Boolean).map((t) => `<span class="ls">${esc(t)}</span>`).join('');
+    const under = [r.vs, ...r.notes].filter(Boolean).map((t) => `<span class="ls">${esc(noOrphan(t))}</span>`).join('');
     const site = r.head && !r.cont ? `<span class="th-site">${esc(r.head)}</span>` : '';
-    return `<tr${r.ref ? ' class="ref"' : ''}><th scope="row">${site}${esc(r.title)}${under}</th>${r.cells.map(cellHTML).join('')}</tr>`;
+    return `<tr${r.ref ? ' class="ref"' : ''}><th scope="row">${site}${esc(noOrphan(r.title))}${under}</th>${r.cells.map(cellHTML).join('')}</tr>`;
   }).join('');
   const normal = normalRow(m.cols, m.ascCols);
   const both = stented > 0 && stented < rows.length && m.cols.some((c) => c.k === 'ppg');

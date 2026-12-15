@@ -4,7 +4,7 @@
 // The cut-offs, the arrows and the colours are table-marks.js, copied verbatim from the 2D app (ui/deck/from2d/); nothing here is a second copy of them.
 import type { TableRowSpec, TableSpec } from '../../decks/schema.ts';
 import { partRowsOf, rowRefs } from '../../decks/overlay.ts';
-import { COLS, CUT, PRESS, TILE, NO_ASC, atShown, dirAbs, dirRel, rateAbs, effOf, neutralChange, fpv, pressDp, headOf, sameHead, tileOf } from '../deck/from2d/table-marks.js';
+import { COLS, CUT, PRESS, TILE, NO_ASC, STEP_REL, atShown, dirAbs, dirRel, rateAbs, effOf, neutralChange, fpv, pressDp, headOf, sameHead, tileOf } from '../deck/from2d/table-marks.js';
 import { SAAG_PORTAL, TP_HIGH, saagPortal, tpHigh } from '../../engine/hales/portal/ascites-cuts.js';
 import { absentWord } from '../cuts.ts';
 import { NOT_MEASURABLE } from '../../engine/hales/portal/pressure-cuts.js';
@@ -40,7 +40,11 @@ export function dirAgainst(k: string, f: Fp, ref: Fp): number {
   if (d === 0) return d;
   const a = atShown(k, fpv(k, g)), b = atShown(k, fpv(k, h));
   if (a == null || b == null) return 0;
-  return Math.abs(a - b) < UNCHANGED_UNDER * Math.max(Math.abs(b), 1e-6) ? 0 : d;
+  if (Math.abs(a - b) < UNCHANGED_UNDER * Math.max(Math.abs(b), 1e-6)) return 0;
+  // (the column's own step is a resolution, so it is asked of the real change: a right atrium of 4.3 to 5.5 prints 4 and 6, a step of 2 by the rounding, where the change is 1.2 mmHg, under what a
+  //  catheter reads: Two lesions 1, review T2, 15 Dec. A column with a graded rule of its own (the ascites) keeps it.)
+  const x = fpv(k, g), y = fpv(k, h);
+  return k !== 'asc' && x != null && y != null && Math.abs(x - y) < ((STEP_REL as Record<string, number>)[k] ?? 1) ? 0 : d;
 }
 /** The patient's numbers as the table prints them. A mark is judged on the number the reader is shown, never on one behind it. For a blood pressure that is the bedside mean of the printed
  *  systolic and diastolic ("118/68 (85)", charts/mean.ts), not the model's own MAP: 84.5 against 75.6 is 10.5% on the model's, and the printed 85 against 76 is 10.6%, yet the cell judged on the

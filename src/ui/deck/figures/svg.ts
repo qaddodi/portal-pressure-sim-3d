@@ -108,6 +108,15 @@ export function nameGroups(items: readonly Item[], at: { x: number; y: number })
       if (a && b && (a.f || b.f) && (a.rot || b.rot ? a.f > 0 && b.f > 0 && Math.abs(a.rot - b.rot) < 0.01 : true) && touch(a, b)) up[root(i)] = root(j);
     }
   }
+  // (and the texts of one label are one name however far apart the screen set them: each carries its label's own point (capture-dom.ts `lab`). A station's change chip stands a gap past its
+  // value, "Portal vein 19" then "+9 vs healthy" 23 px on: read as two names, the chip was left off as a reading with no name and the name printed 148 px from its vessel with no leader,
+  // bleed-72h Fig. 5 at 6b1eeecc4, design lead's N1)
+  const byLab = new Map<string, number>();
+  items.forEach((it, i) => {
+    if (it.k !== 'text' || !it.lab || !Number.isFinite(it.lab.x) || !Number.isFinite(it.lab.y)) return;
+    const key = `${Math.round(it.lab.x * 2)} ${Math.round(it.lab.y * 2)}`, first = byLab.get(key);
+    if (first == null) byLab.set(key, i); else up[root(i)] = root(first);
+  });
   const by = new Map<number, number[]>();
   boxes.forEach((b, i) => { if (b) by.set(root(i), [...(by.get(root(i)) ?? []), i]); });
   return [...by.values()].filter((of) => of.some((i) => boxes[i]!.f > 0)).map((of) => {

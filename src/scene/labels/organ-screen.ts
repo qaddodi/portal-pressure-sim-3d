@@ -142,3 +142,56 @@ export function organBox(name: string, sil: Silhouettes): Box | null {
   for (const q of bs) { b.x0 = Math.min(b.x0, q.x0); b.y0 = Math.min(b.y0, q.y0); b.x1 = Math.max(b.x1, q.x1); b.y1 = Math.max(b.y1, q.y1); }
   return Number.isFinite(b.x0 + b.y0 + b.x1 + b.y1) ? b : null;
 }
+
+/** Whether (x, y) lies on the organ `id`'s silhouette now (even-odd over its rings: a ring's hole is outside). */
+export function onOrgan(sil: Silhouettes, id: string, x: number, y: number): boolean {
+  const rs = sil.rings.get(id) ?? [], bs = sil.bounds.get(id) ?? [], es = sil.edges.get(id) ?? [];
+  let n = 0;
+  rs.forEach((r, k) => { const q = bs[k]!; if (x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1 && inRing(x, y, r, es[k]!)) n++; });
+  return n % 2 === 1;
+}
+/** The grid an organ's most inward point is looked for on, where its silhouette's middle falls outside it (a curved organ: the stomach's J). */
+const INWARD_GRID = 24;
+/**
+ * Where an organ's caption stands on the printed figure (design lead, 15 Dec 2026, the render at 6b1eeecc4: KIDNEY printed on the left gastric vein and on the small bowel, LIVER's
+ * leader on a portal vein branch, RIGHT ATRIUM on the IVC, STOMACH on the splenic vein's end): on its own organ's middle as the camera sees it now, the area centroid of its
+ * silhouette's rings (the placed organ's front outline at its own middle depth, projected: silhouettes), or the point deepest inside it where a curved organ's centroid falls
+ * outside it. `hidden`: that point lies on an organ in front of it (a nearer middle depth), so the caption would name what covers its organ; the paper leaves it out.
+ * Null for a name with no organ silhouette (the screen's own place stands).
+ */
+export function organPaperAt(name: string, sil: Silhouettes): { x: number; y: number; hidden: boolean } | null {
+  const id = organOfName(name), rs = sil.rings.get(id) ?? [];
+  let a = 0, cx = 0, cy = 0;
+  for (const r of rs) {
+    let ra = 0, rx = 0, ry = 0;
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const c = r[j]![0] * r[i]![1] - r[i]![0] * r[j]![1];
+      ra += c; rx += (r[j]![0] + r[i]![0]) * c; ry += (r[j]![1] + r[i]![1]) * c;
+    }
+    // (each ring by its own area, whichever way it winds)
+    if (Math.abs(ra) < 1e-9) continue;
+    a += Math.abs(ra) / 2; cx += (rx / (3 * ra)) * (Math.abs(ra) / 2); cy += (ry / (3 * ra)) * (Math.abs(ra) / 2);
+  }
+  if (!(a > 0)) return null;
+  let p = { x: cx / a, y: cy / a };
+  if (!onOrgan(sil, id, p.x, p.y)) {
+    // (the point of the organ furthest from its outline, on a grid over its box)
+    const b = organBox(name, sil)!;
+    let best = -1;
+    for (let i = 0; i <= INWARD_GRID; i++) for (let j = 0; j <= INWARD_GRID; j++) {
+      const x = b.x0 + ((b.x1 - b.x0) * i) / INWARD_GRID, y = b.y0 + ((b.y1 - b.y0) * j) / INWARD_GRID;
+      if (!onOrgan(sil, id, x, y)) continue;
+      let d = Infinity;
+      for (const r of rs) for (let k = 0, l = r.length - 1; k < r.length; l = k++) d = Math.min(d, segDist(x, y, r[l]!, r[k]!));
+      if (d > best) { best = d; p = { x, y }; }
+    }
+  }
+  const z = organMidZ(id), own = famOf(id);
+  const hidden = OTHER.some((o) => famOf(o) !== own && organMidZ(o) > z && onOrgan(sil, o, p.x, p.y));
+  return { x: p.x, y: p.y, hidden };
+}
+/** The distance from (x, y) to the segment a-b. */
+function segDist(x: number, y: number, a: readonly [number, number], b: readonly [number, number]): number {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, t = l2 > 0 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l2)) : 0;
+  return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy);
+}
