@@ -60,12 +60,6 @@
   "since": "2026-12-14",
   "expires": "2026-12-21"
  },
- "tests/names-table.test.ts": {
-  "owner": "Deck words threads (found by the notes names thread), handed to the one notes thread",
-  "why": "SAAG: 4 talks use it before any words for it (baseline 3). Red at the integration branch tip fdd1e322a era (checked on a clean checkout of origin), deck words, not the chart names change.",
-  "since": "2026-12-15",
-  "expires": "2026-12-19"
- },
  "tests/numbers-shown.test.ts": {
   "owner": "Deck words threads (found by the notes names thread), handed to the one notes thread",
   "why": "choose-treatment a3-lumen and a4-lumen cite 'clot' that nothing on the slide shows. Red at the integration branch tip (checked on a clean checkout of origin), deck words, not the chart names change.",
