@@ -31,6 +31,6 @@ test('L5: a case\'s hairlines never enter a figure\'s box', () => judge(RULES.ca
 test('L6: no last-page stub: the last page holds half its page or more', () => judge(RULES.noStub));
 test('L7: one drop cap a talk, on its first paragraph, on the opening page', () => judge(RULES.oneInitial));
 test('L8: a table at its measure, flush left', () => judge(RULES.tableMeasure));
-test('text never waits for a figure: no heading ends a column over room for its words while they go on in a later column', { todo: 'six left' }, () => judge(RULES.headWords));
+test('text never waits for a figure: no heading ends a column over room for its words while they go on in a later column', { todo: 'four left (iPhone: gastric-varices p11, stiffness p3, history p1, p3)' }, () => judge(RULES.headWords));
 test('no region with one column empty beside a full one', { todo: 'not yet built' }, () => judge(RULES.noLoneColumn));
 test('every page at most 5% blank, the last included (model numbers)', { todo: 'the journal page maker is not yet at 5% on every page' }, () => judge(RULES.pageBlank));

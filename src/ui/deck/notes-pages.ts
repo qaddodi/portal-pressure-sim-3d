@@ -714,7 +714,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         if (o1) b = k - 1; else a = k;
       }
       const head = words.slice(0, a).join(' '), tail = words.slice(a).join(' ');
-      if (head.length <= WIDOW_CHARS || head.length < atLeast + LINES_CHARS || tail.length < WIDOW_CHARS) return null;
+      // (where no sentence break is had, a piece of more than two lines (WIDOW_CHARS) is enough: asking three left four lines under a heading blank, its words in the next column, hvpg p7)
+      if (head.length <= WIDOW_CHARS || (atLeast > 0 && head.length < atLeast + LINES_CHARS) || tail.length < WIDOW_CHARS) return null;
       put(piece(head, own, false));
       return piece(tail, true, true);
     };
