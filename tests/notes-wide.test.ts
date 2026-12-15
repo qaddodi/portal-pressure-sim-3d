@@ -1,12 +1,12 @@
 // A view that lies across the stage (the sinusoid) is drawn for Print notes in a frame as wide as it is, and prints across the sheet (blocks.ts WIDE_VIEWS, notes-page.ts, notes-wrap.ts
-// PANORAMA_ASPECT; Mohammad, 15 Dec: "the sinusoidal view span the entirety of the upper portion of the page ... now it's squished"). The general rule: a view's own shape, as the app's layout
+// WIDE_MARK; Mohammad, 15 Dec: "the sinusoidal view span the entirety of the upper portion of the page ... now it's squished"). The general rule: a view's own shape, as the app's layout
 // judges it (plan.ts figureAspect), decides its frame; it is not a list of slides.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WIDE_ASPECT, WIDE_FRAME, WIDE_VIEWS, figureAsks } from '../src/ui/deck/figures/blocks.ts';
 import { figureKey } from '../src/ui/deck/figures/figure-key.ts';
 import { figureAspect } from '../src/ui/layout/plan.ts';
-import { PANORAMA_ASPECT } from '../src/ui/deck/notes-wrap.ts';
+import { WIDE_MARK } from '../src/ui/deck/notes-wrap.ts';
 import { MAC } from '../src/ui/deck/figures/notes-page.ts';
 import { loadDeck } from '../src/ui/deck/deck-of.ts';
 import { deckOrder } from '../src/decks/registry.ts';
@@ -22,7 +22,7 @@ test('the views drawn in the wide frame are exactly the views the app\'s own lay
 
 test('the wide frame is wider than the shape it is drawn for, and wider than the panorama the page prints across the sheet', () => {
   assert.ok(WIDE_FRAME.w / WIDE_FRAME.h >= WIDE_ASPECT, 'a frame at least as wide as the subject');
-  assert.ok(WIDE_ASPECT >= PANORAMA_ASPECT - 0.2, 'what the app calls wide, the page prints as a panorama (about)');
+  assert.equal(WIDE_MARK, 'data-wide', 'the mark notes-page.ts puts on a wide-frame figure is the one the page builder reads');
 });
 
 test('in every talk a block is all wide or none (its figures share one stage), and a wide ask shows a wide view', async () => {

@@ -51,9 +51,10 @@ export const HERO_SHARE = 0.68;
 /** A hero is a wide figure, at least this much wider than it is tall: across the page it leaves no paper beside it (the samples he approved, 14 Dec, set the sinusoid wall so); a figure near
  *  square is set beside its words, as the samples set the lobule (across the page, a hexagon stood between two blank margins, run16). */
 export const HERO_ASPECT = 1.4;
-/** A figure this much wider than tall is a panorama: it spans the page as a hero does wherever its block stands in a part, not only where it opens one. In a column plate (half the measure) it is
- *  a band 50 mm tall that its names cannot be read in; across the sheet it is as large as the page's own picture (Mohammad, 15 Dec: the sinusoid "squished" in one column). */
-export const PANORAMA_ASPECT = 1.8;
+/** The mark on a figure drawn in the wide frame (figures/blocks.ts WIDE_FRAME, put on by figures/notes-page.ts): a figure of a view that lies across the stage. It spans the sheet as a hero does
+ *  wherever its block stands in a part, not only where it opens one: in a column plate (half the measure) it is a band 50 mm tall that its names cannot be read in (Mohammad, 15 Dec: the
+ *  sinusoid "squished" in one column). The mark, not a shape: the frame decides what is a panorama and the page prints what it was given. */
+export const WIDE_MARK = 'data-wide';
 /** A block whose background is shorter than this many characters is set as a column plate: beside a two-thirds figure its words stopped halfway down (review, fault 2). */
 export const SHORT_CHARS = 700;
 /** The tallest the figure is made, as a share of the sheet's room (reviews: 48 to 52%). */
@@ -149,7 +150,7 @@ const copy = <T extends HTMLElement>(e: T): T => e.cloneNode(true) as T;
 
 /** The figure of a block (the first `figure.fig` in its top), its svg and the outline it carries, or null: a block with none, or with a figure the wrap design did not draw, is not a plate. */
 export interface FigureRead {
-  fig: HTMLElement; rows: number[]; left: number[] | null; aspect: number; own: number; key: boolean | number; cap: Cap | null; again: boolean;
+  fig: HTMLElement; rows: number[]; left: number[] | null; aspect: number; own: number; wide: boolean; key: boolean | number; cap: Cap | null; again: boolean;
   /** a figure group of panels (figures/group.ts) */
   group: boolean;
   /** the least width its names allow, mm: at any narrower, a name grown as far as names grow prints under NAME_FLOOR_PT (0: no names) */
@@ -191,13 +192,10 @@ const groupFloorW = (fig: HTMLElement): number => {
   const pw = Number(fig.getAttribute('data-pw')) || 1;
   return Math.max(0, ...all(fig).filter((e) => e.tagName.toLowerCase() === 'svg').map(svgFloorW)) / pw;
 };
-/** The shape of a figure's picture, width over height, without the columns of names set beside it (0 where it has none); `own` of figureOf. */
-export function shapeOf(fig: HTMLElement): number {
+/** Whether a figure was drawn in the wide frame (WIDE_MARK on its svg). */
+export function isWideFig(fig: HTMLElement): boolean {
   const pic = first(kids(fig), 'fig-pic'), svg = pic ? kids(pic)[0] : undefined;
-  if (!svg) return 0;
-  const vb = /^-?[\d.]+ -?[\d.]+ ([\d.]+) ([\d.]+)$/.exec(svg.getAttribute('viewBox') ?? ''), im = kids(svg).find((e) => e.tagName.toLowerCase() === 'image');
-  const iw = Number(im?.getAttribute('width')), ih = Number(im?.getAttribute('height'));
-  return iw > 0 && ih > 0 ? iw / ih : vb ? Number(vb[1]) / Number(vb[2]) : 0;
+  return !!svg && svg.getAttribute(WIDE_MARK) != null;
 }
 export function figureOf(sec: HTMLElement): FigureRead | null {
   const top = first(kids(sec), 'top');
@@ -209,7 +207,8 @@ export function figureOf(sec: HTMLElement): FigureRead | null {
     const ar = Number(fig.getAttribute('data-aspect')), chars = Number(fig.getAttribute('data-cap-chars')), keys = Number(fig.getAttribute('data-cap-keys')) || 0;
     // (its caption is sized as any caption is, from its letters: the legend of the panels, and a line more for each lens key after the first, which the key row's height does not cover)
     const cap: Cap = { chars: Math.max(1, chars || 0) + CAP_ROW_CHARS * Math.max(0, keys - 1), row: keys > 0 };
-    return ar > 0.3 && ar < 6 ? { fig, rows: Array(ROWS).fill(1), left: null, aspect: ar, own: ar, key: true, cap, again: false, group: true, floorW: groupFloorW(fig), names: null } : null;
+    const read: FigureRead = { fig, rows: Array(ROWS).fill(1), left: null, aspect: ar, own: ar, wide: false, key: true, cap, again: false, group: true, floorW: groupFloorW(fig), names: null };
+    return ar > 0.3 && ar < 6 ? read : null;
   }
   const pic = first(kids(fig), 'fig-pic'), svg = pic ? kids(pic)[0] : undefined;
   if (svg) trimEmpty(svg);
@@ -227,7 +226,9 @@ export function figureOf(sec: HTMLElement): FigureRead | null {
   const stageW = vb ? Number(vb[1]) : 0;
   const fs = svg ? kids(svg).map((g) => Number((g.getAttribute('data-name') ?? '').split(' ')[4])).filter((f) => f > 0) : [];
   const floorW = fs.length && stageW > 0 ? (NAME_FLOOR_PT * (25.4 / 72) * stageW) / (Math.min(...fs) * GROW_MAX) : 0;
-  return { fig, rows, left: parseWrapAttr(svg?.getAttribute('data-wrap-l')), aspect, own, key, cap: chars > 0 ? { chars, row } : null, again: svg?.getAttribute('data-again') != null, group: false,
+  const wide = !!svg && svg.getAttribute(WIDE_MARK) != null;
+  const again = svg?.getAttribute('data-again') != null;
+  return { fig, rows, left: parseWrapAttr(svg?.getAttribute('data-wrap-l')), aspect, own, wide, key, cap: chars > 0 ? { chars, row } : null, again, group: false,
     floorW, names: nameSide(svg) };
 }
 
@@ -389,7 +390,7 @@ export interface Story {
   lead: boolean;
   /** the initial raised in its line, never drawn by the plate (the words beside the figure open with the objectives, notes-pages.ts aims-side): the talk keeps its one initial (L7) */
   raised?: boolean;
-  /** it opens a part of the talk (its kicker) with a wide view (HERO_ASPECT), or its view is a panorama (PANORAMA_ASPECT), not printed before,
+  /** it opens a part of the talk (its kicker) with a wide view (HERO_ASPECT), or its figure was drawn in the wide frame (WIDE_MARK), not printed before,
    *  and is not the opening block: its figure is a hero (HERO_W_SHARE) */
   hero: boolean;
   /** its figure is a group of panels (figures/group.ts): the page's width, never a column plate */
@@ -409,7 +410,7 @@ export function storyOf(sec: HTMLElement): Story | null {
   const many = parts.filter((p) => has(p, 'pic') && has(p, 'many'));
   const ps = sayEl ? kids(sayEl).filter((p) => !has(p, 'lbl')) : [];
   const paras = ps.map((p) => p.textContent ?? '').filter((x) => x.trim()), lead = !!ps[0] && has(ps[0], 'lead');
-  const hero = !lead && !f.again && f.own >= HERO_ASPECT && (t.some((e) => has(e, 'kick')) || f.own >= PANORAMA_ASPECT);
+  const hero = !lead && !f.again && f.own >= HERO_ASPECT && (t.some((e) => has(e, 'kick')) || f.wide);
   return {
     sec, fig: f.fig, rows: f.rows, left: f.left, names: f.names, aspect: f.aspect, key: f.key, cap: f.cap, floorW: f.floorW,
     // (the opening figure, under the cover, is never a column plate: page 1 opens with the figure first, its words beside it)

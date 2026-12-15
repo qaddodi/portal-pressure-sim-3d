@@ -26,7 +26,7 @@ import { GROW_MAX } from './figures/grow.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, MAX_MEASURE_MM, plateHolds, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
   bleedOf, captionMm, figWMax, figShare, fill, freeEdge, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf,
-  PANORAMA_ASPECT, shapeOf, storyOf, STRIP_W, type Plate, type Story,
+  isWideFig, storyOf, STRIP_W, type Plate, type Story,
 } from './notes-wrap.ts';
 
 export type Paper = 'letter' | 'a4';
@@ -312,12 +312,12 @@ const wideOf = (u: Unit): HTMLElement | null => {
   if (!last?.matches('figure.pic.wide')) return null;
   return ks.slice(0, -1).every(headPiece) ? last : null;
 };
-/** A block's figure that is a panorama (notes-wrap.ts PANORAMA_ASPECT) and met in the stream of units, not as its block's plate (the plate did not fit where the block came, so its words ran
+/** A block's figure that was drawn in the wide frame (notes-wrap.ts WIDE_MARK) and met in the stream of units, not as its block's plate (the plate did not fit where the block came, so its words ran
  *  on and its figure heads the sheet after): across both columns, as a hero is, never squeezed into one. Not `wideOf`: a table too wide for a column takes the words of its block after it and
  *  lets only review questions run ahead of it, where the words of a panorama's block run ahead under its heading as they do beside a plate (headAhead). */
 const panoramaOf = (u: Unit): HTMLElement | null => {
   if (u.story || u.later) return null;
-  const is = (e: HTMLElement | undefined): boolean => !!e && e.matches('figure.fig') && !e.classList.contains('group') && shapeOf(e) >= PANORAMA_ASPECT;
+  const is = (e: HTMLElement | undefined): boolean => !!e && e.matches('figure.fig') && !e.classList.contains('group') && isWideFig(e);
   if (is(u.el)) return u.el;
   const ks = [...u.el.children] as HTMLElement[], last = ks.at(-1);
   return last && is(last) && ks.slice(0, -1).every(headPiece) ? last : null;

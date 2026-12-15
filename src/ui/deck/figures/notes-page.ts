@@ -107,7 +107,9 @@ export function runNotesPage(id: string, env: { doc: Document; win: Window } = {
       if (on.stopped()) break;
       if (frame) fadeAway(frame, D_SMALL, EASE_ARRIVE, (fn, ms) => clock.afterReal(fn, ms, 'notes-page'))();   // (under the sheet: nothing is seen go)
       frame = makeFrame(size);
-      const sub: WalkHooks = { ...on, at: (j) => on.at(part[j]?.i ?? j), took: (j, svg) => on.took(part[j]?.i ?? j, svg) };
+      // (a figure drawn in the wide frame is marked, so the page prints it across the sheet: notes-wrap.ts WIDE_MARK)
+      const mark = (svg: string | null): string | null => (size && svg ? svg.replace(/^<svg /, '<svg data-wide="" ') : svg);
+      const sub: WalkHooks = { ...on, at: (j) => on.at(part[j]?.i ?? j), took: (j, svg) => on.took(part[j]?.i ?? j, mark(svg)) };
       await frameWalk(frame, win, ratio, part.length < asks.length ? { only: part.map((x) => x.a.block) } : {})(d, part.map((x) => x.a), sub);
     }
   };

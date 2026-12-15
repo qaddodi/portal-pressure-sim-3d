@@ -137,7 +137,7 @@ export const sentences = (n: number): string => Array.from({ length: n }, (_, i)
 
 /** A block of the notes as handout.ts writes it: the top (kick, title, line, figure, what is on screen, chart), the background, the question, the sources. `fig` is the figure's svg attributes
  *  (a viewBox and the outline) or none; `kick`, the block opens a part of the talk. */
-export function block(doc: Doc, o: { fig?: { aspect?: number; rows?: string } | null; say?: number; pics?: number; picH?: number; kick?: boolean; group?: number } = {}): El {
+export function block(doc: Doc, o: { fig?: { aspect?: number; rows?: string; wide?: boolean } | null; say?: number; pics?: number; picH?: number; kick?: boolean; group?: number } = {}): El {
   const svg = doc.createElement('svg');
   // (`group`: a figure group of panels its shape (handout.ts groupHTML), its legend sized from its letters and keys)
   if (o.group) {
@@ -147,7 +147,7 @@ export function block(doc: Doc, o: { fig?: { aspect?: number; rows?: string } | 
     const sec = el(doc, 'section', 'slide', 0, top, el(doc, 'div', 'say', 0, para(doc, sentences(o.say ?? 4))));
     return sec;
   }
-  if (o.fig) { const a = o.fig.aspect ?? 1.25; svg.setAttribute('viewBox', `0 0 ${Math.round(a * 700)} 700`); svg.setAttribute('data-wrap', o.fig.rows ?? Array.from({ length: 48 }, (_, i) => (i === 0 ? 0.2 : 0.9)).join(',')); }
+  if (o.fig) { const a = o.fig.aspect ?? 1.25; svg.setAttribute('viewBox', `0 0 ${Math.round(a * 700)} 700`); if (o.fig.wide) svg.setAttribute('data-wide', ''); svg.setAttribute('data-wrap', o.fig.rows ?? Array.from({ length: 48 }, (_, i) => (i === 0 ? 0.2 : 0.9)).join(',')); }
   const fig = o.fig ? el(doc, 'figure', 'fig', 250, el(doc, 'div', 'fig-pic', 0, svg), el(doc, 'p', 'fig-key', 14)) : null;
   const pics = o.pics ?? 1;
   // (a kicker only where the talk's part changes, as handout.ts writes it: a block that opens a part with a figure is a hero, notes-wrap.ts HERO_W_SHARE)

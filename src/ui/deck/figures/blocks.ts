@@ -54,7 +54,7 @@ export interface FigureAsk {
    *  other is pressed first) */
   button?: { k: number; of: number; label: string; own: boolean; other?: OtherCase };
   /** drawn in the wide frame (WIDE_FRAME): the view stretches across the page (WIDE_VIEWS), so the app frames it in a room as wide as it is,
-   *  and it prints across the sheet (notes-wrap.ts PANORAMA_ASPECT) */
+   *  and it prints across the sheet (notes-wrap.ts WIDE_MARK) */
   wide?: true;
 }
 
@@ -66,7 +66,7 @@ export const WIDE_VIEWS: ReadonlySet<string> = new Set(['sinusoid']);
 /** The least width over height at which plan.ts judges a view's subject wide (the Mac's frame), and the frame such a figure is drawn in, CSS px:
  *  the shape of the whole free room, not the Mac's. */
 export const WIDE_ASPECT = 1.7;
-export const WIDE_FRAME = { w: 1800, h: 700 } as const;
+export const WIDE_FRAME = { w: 1700, h: 800 } as const;
 /** A block's figures are all drawn in the wide frame when every one of them shows a wide view (they share one stage and one scale, group.ts: never one wide panel beside a square one). */
 export function withWide(d: Pick<Deck, 'slides'>, asks: FigureAsk[]): FigureAsk[] {
   const view = (a: FigureAsk): string | undefined => d.slides.find((s) => s.id === a.slide)?.scene?.view;

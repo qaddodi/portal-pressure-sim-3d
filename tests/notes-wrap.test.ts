@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { GROUND_FULL, GROUND_WHITE, ROWS, figureAlpha, nameRects, parseColour, parseWrapAttr, whitenGround, wrapAttr, wrapRows } from '../src/ui/deck/figures/wrap.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
 import {
-  AIR_MM, BAND_MM, BODY_LINE_PT, FIG_STEPS, DC_LINES, HERO_ASPECT, PANORAMA_ASPECT, KEY_MM, MAX_MEASURE_MM, MIN_MEASURE_MM,
+  AIR_MM, BAND_MM, BODY_LINE_PT, FIG_STEPS, DC_LINES, HERO_ASPECT, KEY_MM, MAX_MEASURE_MM, MIN_MEASURE_MM,
   NAME_SIDE_RATIO, NUM_W_MM, SNAP_MM, colOf, dcRoom, figWMax, figShare, fill, nameSide, plateEls, plateOf, roomOf, storyOf,
   TRIM_ROWS, TRIM_SIDE, trimEmpty,
 } from '../src/ui/deck/notes-wrap.ts';
@@ -1343,21 +1343,20 @@ test('the sheets laid in turns (paginateIn) are the sheets laid in one go, and t
   assert.ok(rests >= nA, `rested ${rests} times for ${nA} sheets`);
 });
 
-test('a panorama (a figure far wider than tall) spans the sheet as a hero wherever its block stands, not only where it opens a part; a wide view that opens no part, and a near-square one, stay as they were', () => {
+test('a figure drawn in the wide frame spans the sheet as a hero wherever its block stands, not only where it opens a part; any other wide view that opens no part, and a near-square one, stay as they were', () => {
   const d = new Doc();
-  const hero = (aspect: number, kick: boolean): boolean => storyOf(asEl(block(d, { fig: { aspect }, say: 6, kick })))!.hero;
-  assert.equal(hero(PANORAMA_ASPECT, false), true, 'a panorama mid-part is a hero');
-  assert.equal(hero(2.4, false), true, 'the wider, the more so');
-  assert.equal(hero(PANORAMA_ASPECT - 0.1, false), false, 'a wide view that opens no part is a column plate as before');
+  const hero = (aspect: number, kick: boolean, wide = false): boolean => storyOf(asEl(block(d, { fig: { aspect, wide }, say: 6, kick })))!.hero;
+  assert.equal(hero(1.56, false, true), true, 'a wide-frame figure mid-part is a hero');
+  assert.equal(hero(2.4, false, true), true, 'the wider, the more so');
+  assert.equal(hero(1.9, false, false), false, 'a wide view not drawn in the wide frame that opens no part is a column plate as before');
   assert.equal(hero(HERO_ASPECT, true), true, 'a wide view that opens a part is a hero as before');
-  assert.equal(hero(1.03, false), false, 'a near-square figure is never a hero');
-  assert.ok(PANORAMA_ASPECT > HERO_ASPECT, 'a panorama is wider than a hero view');
+  assert.equal(hero(1.03, false, true), false, 'a near-square figure is never a hero, marked or not');
 });
 
-test('a panorama in the middle of a part is laid across the sheet, its block\'s words kept, its figure printed once, on every sheet size', () => {
+test('a wide-frame figure in the middle of a part is laid across the sheet, its block\'s words kept, its figure printed once, on every sheet size', () => {
   for (const [name, box] of BOXES) {
     const d = new Doc();
-    const full = notes(d, [block(d, { say: 6 }), block(d, { fig: { aspect: 2.0, rows: Array(48).fill(1).join(',') }, say: 5 }), block(d, { say: 4 })]);
+    const full = notes(d, [block(d, { say: 6 }), block(d, { fig: { aspect: 1.6, wide: true, rows: Array(48).fill(1).join(',') }, say: 5 }), block(d, { say: 4 })]);
     paginate(d as unknown as Document, asEl(full), { box, head: 'Talk' });
     assert.equal(all(full).filter((e) => e.classList.contains('fig')).length, 1, `${name}: the figure once`);
     const plates = sheetsOf(full).flatMap((s) => bandsOf(s).filter((b) => b.classList.contains('plate-band')));
