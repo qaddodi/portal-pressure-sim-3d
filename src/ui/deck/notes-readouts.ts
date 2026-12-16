@@ -160,7 +160,7 @@ export function readoutsHTML(rows: readonly Readout[]): string {
     const tag = r.strong ? 'b' : 'span', { whole, frac } = splitNumber(r.value);
     const num = said ? `<span class="said">${esc(r.value)}</span><span class="nf"></span>` : `<${tag} class="n">${esc(whole)}</${tag}><${tag} class="nf">${esc(frac)}</${tag}>`;
     const unit = `<span class="u${r.tight ? ' t' : ''}">${esc(r.unit)}</span>`;
-    const note = r.notes.length ? ` <span class="was">${esc(r.notes.join(', '))}</span>` : noted ? ' <span class="was"></span>' : '';
+    const note = r.notes.length ? ` <span class="was">${esc(r.notes.join(', '))}</span>` : ' <span class="was"></span>';
     return `<span class="st"><span class="sl">${esc(r.name)}</span> ${num}${r.tight ? '' : ' '}${unit}${note}<span class="rule"></span></span>`;
   });
   return `<p class="rd${noted ? ' noted' : ''}">${cells.join('<span class="sep"> &nbsp;·&nbsp; </span>')}</p>`;
@@ -172,10 +172,12 @@ export const READOUT_CSS = `
 .rd .rule { display: none; }
 /* (min-width: a readout grid beside the floats of a plate is set only where its columns fit; at its auto width it took the 0 mm left beside a
    full-width figure and printed its words past the sheet's edge, Doppler 3 on the iPhone sheet, 15 Dec 2026) */
-/* (five columns: the name, the number's whole part, its fraction, the unit, and the note where a block has one. The columns keep a least width, the same in every block, so the decimal points
-   of every block of a sheet stand in one place, a block with a longer unit or a blood pressure widening its own: a block's numbers were right-aligned as wholes, so "1.7 L/min", "2.0 L" and "18 mmHg" put their points three places) */
-.full.paged .screen .rd { min-width: min-content; display: grid; grid-template-columns: 1fr minmax(9mm, auto) minmax(5.5mm, auto) minmax(13mm, auto); align-items: baseline; margin-top: 4mm; border-top: .5pt solid var(--rule); }
-.full.paged .screen .rd.noted { grid-template-columns: 1fr minmax(9mm, auto) minmax(5.5mm, auto) minmax(13mm, auto) minmax(22mm, auto); }
+/* (five columns in every block, the same in all: the name, the number's whole part, its fraction, the unit, the note, empty where a block has none. Each of the four has a least width that holds
+   the longest value, unit and note of the notes in a block of a column's width, so the decimal points, the units and the notes of every block stand in one place down the sheet; in a narrower
+   block the least width shrinks with it, and a column may still grow to its content (never a collision). It was the content that set the widths, each block its own: "121/60" and "144/80" stood
+   a hand apart, and "1.7 L/min" and "2.0 L" put their points three places, 15 Dec) */
+.full.paged .screen .rd { --rd-w: minmax(min(17.5mm, 20%), auto); --rd-f: minmax(min(6mm, 7%), auto); --rd-u: minmax(min(16mm, 18%), auto); --rd-n: minmax(min(27mm, 30%), auto);
+  min-width: min-content; display: grid; grid-template-columns: 1fr var(--rd-w) var(--rd-f) var(--rd-u) var(--rd-n); align-items: baseline; margin-top: 4mm; border-top: .5pt solid var(--rule); }
 .full.paged .screen .rd:first-child { margin-top: 0; }
 .full.paged .rd .sep { display: none; }
 .full.paged .rd .st { display: contents; }
