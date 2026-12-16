@@ -6,10 +6,11 @@
 // Nothing here reads a page. Where the 3D app does better than the 2D one (the words never take a smaller size; a pair that cannot stack goes beside), it says so.
 import { rolePx } from '../type-roles.ts';
 import { COL_SHARE } from './column.ts';
+import { clamp } from '../num.ts';
+export { clamp };
 
 export type Layout = 'wide' | 'short' | 'stack' | 'tab';
 
-export const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 
 // ── which layout a screen gets (util.js: STACK_MQ, SHORT_SIDE_MQ, TABLET_UP_MQ, SIDEWAYS_MQ; presenter-ladders.js: phone(), short) ──
 export const SHORT_H = 860;           // a wider screen this tall or less takes the compact layout (.pz.short)

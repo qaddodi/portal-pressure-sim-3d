@@ -29,10 +29,10 @@ import { fadeAttrs } from '../../fade.tsx';
 import { reduced } from '../../a11y/motion.ts';
 import { Seg } from '../../surface/Seg.tsx';
 import './fibro.css';
+import { clamp } from '../../../shared/num.ts';
 
 const TAG = 'fibro';
 const { F: FIELDS, NB, t0: WAVE_T0 } = elastogramInputs();
-const clamp = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b);
 const reducedMotion = reduced;
 
 // the simulation's clock for the picture (2D clock.js simTime): it stops while the model is paused and carries on from the same value on resume

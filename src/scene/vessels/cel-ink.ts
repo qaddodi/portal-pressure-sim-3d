@@ -6,6 +6,7 @@ import { STENCIL } from '../compositor.ts';
 import { AlwaysStencilFunc, EqualStencilFunc, KeepStencilOp, ReplaceStencilOp, type Material } from 'three';
 import type { LookId } from '../../looks/looks.ts';
 import { CEL_STYLE } from '../cel-style.ts';
+import { clamp } from '../../shared/num.ts';
 import { fromOklab, toOklab } from '../lenses/oklab.ts';   // (the figure's one cel style: every surface reads its bands and its line from there)
 
 /** tube-cel-glsl.js CEL: the outline's width in CSS px by caliber (LINE_R of the radius, held between LINE_MIN and LINE_MAX), the tone steps and where they change across the tube. */
@@ -37,7 +38,6 @@ export const RIM_A: Readonly<Record<LookId, number>> = { light: 0, soft: 0, dark
 /** The rim's colour: 2D's --light-ink, white (stage-vessels.js: `rim: toRGB('var(--light-ink)')`), on every look. It was the look's text colour, a warm grey-cream, which lay a dirty halo inside the ink. */
 export const RIM_INK = '#FFFFFF';
 
-const clamp = (x: number, a: number, b: number): number => Math.min(Math.max(x, a), b);
 const smoothstep = (a: number, b: number, x: number): number => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 /** The outline's width in CSS px for a tube of screen radius `rCss` CSS px: the same on every screen (the shaders take the radius in CSS px, vessels/shaders.ts). */
