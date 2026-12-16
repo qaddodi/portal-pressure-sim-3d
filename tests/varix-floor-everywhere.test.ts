@@ -35,7 +35,8 @@ test('the facts carry the engine\'s numbers and say where each comes from', () =
   assert.equal(FACTS['varix.none'].source.doc, 'house', 'no guideline gives a size for "no varices": the floor is the model\'s definition');
   for (const k of ['varix.small', 'varix.large'] as const) {
     assert.equal(FACTS[k].value, VARIX_LARGE_MM);
-    assert.equal(FACTS[k].source.doc, 'Baveno VIII');
+    // the 5 mm size is Baveno VII 7.5 and 7.6 (read in full 16 Dec 2026); Baveno VIII 7.5 and 7.6 are about recompensation
+    assert.equal(FACTS[k].source.doc, 'Baveno VII');
     assert.match(FACTS[k].source.quote ?? '', /5 mm/);
   }
 });
