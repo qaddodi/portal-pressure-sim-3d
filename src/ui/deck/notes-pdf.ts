@@ -17,6 +17,7 @@ import { PdfFile } from './pdf-file.ts';
 import { PdfFonts, type FontData, type FontFiles } from './pdf-fonts.ts';
 import { addPage, closePdf } from './pdf-page.ts';
 import { keepEnvOf, keepPdf, type KeepEnv } from './pdf-keep.ts';
+import { eachChapter, leftOutPage, reasonOf } from './notes-left-out.ts';
 
 /** The words said while the PDF is made (the notes page's own line, under "Laying out the notes"). */
 export const PDF_WORDS = { page: (n: number, of: number) => `Drawing page ${n} of ${of}`, fonts: 'Getting the fonts ready' } as const;
@@ -54,7 +55,11 @@ export interface PdfStats {
 export async function notesPdf(
   html: string | readonly string[],
   title: string,
-  env: { doc: Document; files: FontFiles; lay(win: Window, turn: Turn): Promise<void>; progress(done: number, words: string): void; stats?(t: PdfStats): void },
+  env: {
+    doc: Document; files: FontFiles; lay(win: Window, turn: Turn): Promise<void>; progress(done: number, words: string): void; stats?(t: PdfStats): void;
+    /** Given, a chapter that cannot be made is left out of a book (and named on its last page) instead of costing the reader the whole PDF: hears which chapter and why, returns the chapter's name. */
+    skipped?(chapter: number, e: unknown): string;
+  },
 ): Promise<Uint8Array> {
   const { doc } = env;
   const chapters = typeof html === 'string' ? [html] : html;
@@ -73,7 +78,8 @@ export async function notesPdf(
     const pdf = new PdfFile(), pagesId = pdf.reserve(), fonts = new PdfFonts(env.files, pdf), pages: number[] = [];
     const raster = (img: CanvasImageSource, w: number, h: number) => pixelsOf(doc, img, w, h, PDF_FIGURE_PER_PX);
     const many = chapters.length > 1, inlinedOf = new Map<string, string>();
-    for (let c = 0; c < chapters.length; c++) {
+    // (one chapter's sheets drawn and written as pages: a talk's own PDF is one chapter, a book many)
+    const chapterPages = async (c: number): Promise<void> => {
       // (the chapter's share of the bar, and its words: a book says which chapter it is on)
       const share = (done: number): number => (c + Math.min(1, Math.max(0, done))) / chapters.length;
       const words = (w: string): string => (many ? `Chapter ${c + 1} of ${chapters.length}: ${w}` : w);
@@ -120,6 +126,14 @@ export async function notesPdf(
         if (box.width < 100 || box.height < 100) throw new Error(`page ${i + 1}${at} has no size`);
         pages.push(await addPage(pdf, pagesId, draw, { jpeg: (px) => jpegOfPixels(doc, px), turn }));
       }
+    };
+    // (a book's chapter that cannot be made is left out, its pages dropped, and the book's last page says which and why, so a book is never short of a talk without saying so; a talk's own PDF,
+    //  and a book none of whose chapters can be made, throw as before)
+    let from = 0;
+    const out = await eachChapter(chapters.length, (c) => { from = pages.length; return chapterPages(c); }, { isolate: !!env.skipped, undo: () => { pages.length = from; } });
+    if (out.length) {
+      const items = out.map(({ chapter, error }) => ({ label: env.skipped!(chapter, error), why: reasonOf(error) }));
+      pages.push(await addPage(pdf, pagesId, await leftOutPage(fonts, items, raster), { turn }));
     }
     await turn.rest();
     await fonts.embed();
@@ -161,11 +175,12 @@ export async function makePartsPdf(
   make?: PartsMake,
 ): Promise<{ bytes: Uint8Array; talk: string; title: string } | null> {
   const mk = make ?? await realMake();
-  const html: string[] = [];
+  const html: string[] = [], decks: (Deck | null)[] = [];
   for (const p of parts) {
-    try { html.push(await mk.page(p.deck, p.figures)); } catch (e) {
+    const deck = await Promise.resolve(p.deck).catch((): null => null);
+    try { html.push(await mk.page(p.deck, p.figures)); decks.push(deck); } catch (e) {
       if (!env.lacking) throw e;
-      env.lacking(await Promise.resolve(p.deck).catch((): null => null), e);
+      env.lacking(deck, e);
     }
   }
   if (!html.length) return null;
@@ -176,6 +191,8 @@ export async function makePartsPdf(
   try {
     const made = mk.pdf(html, title, {
       doc: win.document, files: fontFilesAt(new URL('./fonts/pdf/', win.location.href).href), lay: mk.lay,
+      // (given `lacking`, a book: a chapter whose pages cannot be drawn is left out and named on the book's last page, as one whose numbers did not come is, never costing the reader every talk)
+      ...(env.lacking && html.length > 1 ? { skipped: (c: number, e: unknown): string => { env.lacking!(decks[c] ?? null, e); return decks[c]?.title ?? 'A talk'; } } : {}),
       progress: (done, words) => { if (!over) env.progress(done, words); },
       stats: (t) => { console.info(`[notes] PDF: ${t.sheets} pages, ${t.drawn} of ${t.letters} letters drawn, ${t.lost} without a glyph, ${t.failed} drawing steps failed; `
         + `${t.native} figures drawn as shapes, ${t.asPicture} as pictures${t.why.size ? ` (${[...t.why].slice(0, 4).join('; ')})` : ''}`); },

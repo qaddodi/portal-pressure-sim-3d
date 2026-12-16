@@ -347,7 +347,7 @@ test('the event-paced axis: a crowd of events gets more room per day than a quie
   for (const pc of p.pieces) { const m = (pc.a + pc.b) / 2; assert.ok(Math.abs((p.at(m) - p.at(pc.a)) - (p.at(pc.b) - p.at(pc.a)) / 2) < 1e-9, 'one scale inside a piece'); }
   for (let d = 0; d < 120; d += 0.37) { assert.ok(p.at(d + 0.37) > p.at(d)); assert.ok(Math.abs(p.day(p.at(d)) - d) < 1e-9, `inverse at ${d}`); }
   assert.deepEqual([scaleFor(0, 9), scaleFor(1, 4), scaleFor(3, 5), scaleFor(5, 4), scaleFor(11, 4.6)], [1 / 3, 1, 3, 6, 10]);
-  assert.deepEqual([scaleWord(1 / 3), scaleWord(1), scaleWord(10)], ['⅓ scale', '1× scale', '10× scale']);
+  assert.deepEqual([scaleWord(1 / 3), scaleWord(1), scaleWord(10)], ['1\u20443 scale', '1× scale', '10× scale']);
   // pieces start and end ON event days, never on a bin edge
   const edges = new Set(p.pieces.flatMap((q) => [q.a, q.b]));
   for (const d of [16, 18, 32, 51, 69, 73.6]) assert.ok(edges.has(d), `a piece edge on day ${d}`);

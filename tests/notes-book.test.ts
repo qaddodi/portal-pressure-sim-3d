@@ -8,6 +8,10 @@ import { CORE_TALKS, SECTIONS } from '../src/ui/menu/library.ts';
 import { bookTalks, bookTitle } from '../src/ui/deck/notes-book.ts';
 import { makeNotesPdf, makePartsPdf, type PartsMake } from '../src/ui/deck/notes-pdf.ts';
 import type { Deck } from '../src/decks/schema.ts';
+import { readFileSync } from 'node:fs';
+import { eachChapter, leftOutPage, reasonOf, wrapLines } from '../src/ui/deck/notes-left-out.ts';
+import { PdfFile } from '../src/ui/deck/pdf-file.ts';
+import { PdfFonts, type FontData, type FontFiles } from '../src/ui/deck/pdf-fonts.ts';
 
 /** A stand-in for the page writer and the PDF maker that records what each PDF was made from: the notes page of each chapter, in order. */
 function recorder() {
@@ -60,4 +64,53 @@ test('a chapter whose notes cannot be made is left out and named; a talk alone s
   assert.equal(new TextDecoder().decode(made.bytes), 'hvpg');
   assert.deepEqual(lacking, ['sites']);
   await assert.rejects(makeNotesPdf(sites, win, undefined, { progress }, broken), /numbers/);
+});
+
+test('a chapter whose pages cannot be drawn is left out, named on the book\'s last page and heard by `lacking`; the rest of the book is made; a talk alone and a book with nothing in it still fail', async () => {
+  const d = (await loadBuiltin('hvpg'))!, sites = (await loadBuiltin('sites'))!, tips = (await loadBuiltin('circulation'))!;
+  // (a PDF maker that, as notesPdf does, hands a chapter it cannot draw to `skipped` and writes the rest)
+  const skipping = (bad: ReadonlySet<number>): PartsMake => ({
+    ...recorder().make,
+    pdf: async (html, _t, env) => {
+      const list = typeof html === 'string' ? [html] : [...html], names: string[] = [];
+      const left = await eachChapter(list.length, async (c) => { if (bad.has(c)) throw new Error(`7 of 900 letters have no glyph (${c})`); }, { isolate: !!env.skipped, undo: () => {} });
+      for (const { chapter, error } of left) names.push(`${env.skipped!(chapter, error)}: ${reasonOf(error)}`);
+      return new TextEncoder().encode(`${list.filter((_h, i) => !bad.has(i)).join(',')}#${names.join(';')}`);
+    },
+  });
+  const lacking: string[] = [];
+  const parts = [d, sites, tips].map((deck) => ({ deck, figures: undefined }));
+  const made = await makePartsPdf(parts, win, { progress, talk: 'book', title: 't', lacking: (x) => lacking.push(x?.id ?? '') }, skipping(new Set([1])));
+  assert.ok(made, 'the book is made');
+  assert.equal(new TextDecoder().decode(made.bytes), `hvpg|,circulation|#${sites.title}: 7 of 900 letters have no glyph (1)`);
+  assert.deepEqual(lacking, ['sites']);
+  // (without `lacking`, a chapter that fails fails the book, as before)
+  assert.equal(await makePartsPdf(parts, win, { progress, talk: 'book', title: 't' }, skipping(new Set([1]))), null);
+  // (every chapter failing is a book with nothing in it: no PDF)
+  assert.equal(await makePartsPdf(parts, win, { progress, talk: 'book', title: 't', lacking: () => {} }, skipping(new Set([0, 1, 2]))), null);
+});
+
+test('eachChapter: an isolated failure is undone and kept, the others run in order, and with nothing isolated the first failure ends it', async () => {
+  const ran: number[] = [], undone: number[] = [];
+  const left = await eachChapter(4, async (c) => { ran.push(c); if (c === 1 || c === 3) throw new Error(`bad ${c}`); }, { isolate: true, undo: (c) => { undone.push(c); } });
+  assert.deepEqual([ran, undone, left.map((l) => l.chapter), left.map((l) => reasonOf(l.error))], [[0, 1, 2, 3], [1, 3], [1, 3], ['bad 1', 'bad 3']]);
+  const ran2: number[] = [];
+  await assert.rejects(eachChapter(3, async (c) => { ran2.push(c); if (c === 1) throw new Error('first'); }, { isolate: false, undo: () => {} }), /first/);
+  assert.deepEqual(ran2, [0, 1]);
+  await assert.rejects(eachChapter(2, async () => { throw new Error('all'); }, { isolate: true, undo: () => {} }), /all/);
+});
+
+test('the page that names what a book left out is drawn in the PDF\'s own fonts, every letter with a glyph, long reasons wrapped inside the margins', async () => {
+  const dir = 'public/fonts/pdf/';
+  const files: FontFiles = { data: async (id) => JSON.parse(readFileSync(`${dir}${id}.json`, 'utf8')) as FontData, file: async (id) => new Uint8Array(readFileSync(`${dir}${id}.ttf`)) };
+  const fonts = new PdfFonts(files, new PdfFile());
+  const why = 'page 4 (chapter 2): 12 of 3400 letters have no glyph in the PDF\'s fonts (1⁄3) and this reason runs on well past the end of a single line so that it has to be wrapped';
+  const g = await leftOutPage(fonts, [{ label: 'Non-cirrhotic portal hypertension', why }, { label: 'Outflow', why: 'a figure could not be drawn' }], () => null);
+  assert.equal(g.lost, 0, 'no letter of the page lacks a glyph');
+  assert.ok(g.letters > why.length, 'the words were set');
+  assert.equal(g.warnings.size, 0);
+  assert.match(g.content(), /BT[\s\S]*ET/);
+  const wide = (s: string): number => s.length * 8, lines = wrapLines(why, 400, wide);
+  assert.ok(lines.length > 1 && lines.every((l) => wide(l) <= 400), 'wrapped inside the width');
+  assert.equal(lines.join(' '), why, 'nothing lost in the wrapping');
 });

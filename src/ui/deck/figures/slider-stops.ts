@@ -6,6 +6,7 @@ import { movesReadings, type WhatIf } from '../../../decks/controls.ts';
 import type { Slide } from '../../../decks/schema.ts';
 import { TILE } from '../../charts/tiles.generated.ts';
 import { valueText, type Fp } from '../../text/tokens.ts';
+import { fraction } from '../../text/fraction.ts';
 import { LABEL_MAX } from './group.ts';
 
 /** The slider counts tried, in order of preference: four figures when the four values fall on the slider's own step (6 to 12 mm in steps of 1 gives 6, 8, 10, 12), else five (a slider from
@@ -32,8 +33,9 @@ export const sliderOf = (s: Slide): WhatIf | null => {
   return w && movesReadings(w) ? w : null;
 };
 
-/** How far along between the two ends a value stands: the nearest simple fraction as one character (¼ ⅓ ½ ⅔ ¾: the ends have their own words), else a percentage. */
-const FRACTIONS: [number, string][] = [[1 / 4, '¼'], [1 / 3, '⅓'], [1 / 2, '½'], [2 / 3, '⅔'], [3 / 4, '¾']];
+/** How far along between the two ends a value stands: the nearest simple fraction (1⁄4 1⁄3 1⁄2 2⁄3 3⁄4: the ends have their own words), else a percentage. Written as numerator, fraction slash and
+ *  denominator, which every face of the app and of the PDF carries: the one-character ⅓ and ⅔ are in none of them (text/fraction.ts). */
+const FRACTIONS: [number, string][] = [[1 / 4, fraction(1, 4)], [1 / 3, fraction(1, 3)], [1 / 2, fraction(1, 2)], [2 / 3, fraction(2, 3)], [3 / 4, fraction(3, 4)]];
 const along = (share: number): string => FRACTIONS.find(([f]) => Math.abs(f - share) < 0.02)?.[1] ?? `${Math.round(share * 100)}%`;
 
 /** The words of one value of the slider, short: a number and its unit where the slider has one, else the end's own word at an end and how far along between (a quarter, halfway) elsewhere. */

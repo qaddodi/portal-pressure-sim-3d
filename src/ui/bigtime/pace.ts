@@ -2,6 +2,7 @@
 // set by how many events it holds, so a busy stretch gets room and a quiet one is folded. Inside a piece the scale never changes, so slopes stay true.
 // Pure: the pieces come from the whole run's event days, so zooming only looks through a window onto the same axis.
 import type { Visit } from './reader-types.ts';
+import { fraction } from '../text/fraction.ts';
 /** one stretch of the axis with one constant scale; a bedside visit (`visit`) is a piece of its own, opened so it is never under `PaceOpts.minPx` wide on the whole stay */
 export interface Piece { a: number; b: number; w: number; visit?: Visit }
 export interface PaceOpts {
@@ -31,7 +32,7 @@ export const scaleFor = (n: number, len: number): number => {
 };
 
 /** a short word for a scale, as the axis row says it */
-export const scaleWord = (w: number): string => (w < 0.5 ? '⅓ scale' : w < 1.5 ? '1× scale' : `${Math.round(w)}× scale`);
+export const scaleWord = (w: number): string => (w < 0.5 ? `${fraction(1, 3)} scale` : w < 1.5 ? '1× scale' : `${Math.round(w)}× scale`);
 
 export function paceOf(days: readonly number[], full: readonly [number, number], opts: PaceOpts = {}): Pace {
   const [f0, f1] = full, span = Math.max(1e-6, f1 - f0), gap = span / 16;
