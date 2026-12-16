@@ -150,12 +150,12 @@ test('over every talk, no two chart captions of one talk read the same, and a pr
 test('a recording shown as a spectrum on one slide and as color on another is two pictures, never the first for both (B4)', async () => {
   const { keep, spectrumOf } = await import('../src/ui/tests/doppler/print-gl.ts');
   const note = {};
-  keep(note, 0, 'spectral.jpg');
-  assert.equal(spectrumOf(note, 0), 'spectral.jpg');
-  assert.equal(spectrumOf(note, 1), undefined, 'color has none yet: it is drawn, not borrowed');
-  keep(note, 1, 'color.jpg');
-  assert.equal(spectrumOf(note, 1), 'color.jpg');
-  assert.equal(spectrumOf(note, 0), 'spectral.jpg');
+  keep(note, 0, 420, 'spectral.jpg');
+  assert.equal(spectrumOf(note, 0, 420), 'spectral.jpg');
+  assert.equal(spectrumOf(note, 1, 420), undefined, 'color has none yet: it is drawn, not borrowed');
+  keep(note, 1, 420, 'color.jpg');
+  assert.equal(spectrumOf(note, 1, 420), 'color.jpg');
+  assert.equal(spectrumOf(note, 0, 420), 'spectral.jpg');
 });
 
 test('the FibroScan legend names the organ the slide puts the probe on, the spleen as well as the liver (B4)', () => {

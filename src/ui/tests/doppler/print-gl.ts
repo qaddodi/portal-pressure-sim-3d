@@ -14,23 +14,27 @@ let now: SpectrumDraw | null = null, failed = false;
 const under = spectrumUnder(() => now, () => { failed = true; });
 /** The pictures made for a recording's note, one for each display (0 spectral, 1 color, 2 variance: a recording shown as color on one slide and as a spectrum on another is two pictures; kept by the
  *  note alone, the first drawn stood for both, and a spectral strip was printed under "Color Doppler", the notes review of 14 Dec 2026, B4). */
-const made = new WeakMap<object, Map<number, string>>();
+const made = new WeakMap<object, Map<string, string>>();
+/** A picture is of one display at one layout width: the trace's edges, the scale's labels and the baseline are laid at that width.
+ *  A picture drawn at 420 px and set in a plate laid at 320 px is squeezed a quarter, and its trace runs past the baseline under the scale
+ *  (Doppler Figs 4 and 6, 15 Dec 2026: the notes also draw each chart at the narrower, taller widths of TALL_WIDTHS). */
+const slot = (mode: number, w: number): string => `${mode}@${Math.round(w)}`;
 
-/** Keeps a picture for a recording in a display. */
-export const keep = (note: object, mode: number, href: string): void => { made.set(note, (made.get(note) ?? new Map<number, string>()).set(mode, href)); };
+/** Keeps a picture for a recording in a display at the layout width w. */
+export const keep = (note: object, mode: number, w: number, href: string): void => { made.set(note, (made.get(note) ?? new Map<string, string>()).set(slot(mode, w), href)); };
 
-/** The picture made for a recording's note in a display (`mode` as the shader's: 0, 1 or 2), or undefined. */
-export const spectrumOf = (note: object, mode: number): string | undefined => made.get(note)?.get(mode);
+/** The picture made for a recording's note in a display (`mode` as the shader's: 0, 1 or 2) at the layout width w, or undefined. */
+export const spectrumOf = (note: object, mode: number, w: number): string | undefined => made.get(note)?.get(slot(mode, w));
 
 /** Draws `d` (the model's numbers for the frame, w x h CSS px) and keeps the JPEG for `note`. True when there is one. */
 export async function makeSpectrum(note: object, d: SpectrumDraw, w: number, h: number): Promise<boolean> {
-  if (made.get(note)?.has(d.mode)) return true;
+  if (made.get(note)?.has(slot(d.mode, w))) return true;
   if (failed) return false;
   // (on paper the noise floor is held down to a trace of itself: the snow over the spectrum is the display's, and a printed ultrasound has a clean black ground behind the band)
   now = { ...d, noiseA: d.noiseA * NOISE_ON_PAPER };
   let href: string | null = null;
   try { href = await pictureOf(under, Math.round(w * PRINT_DPR), Math.round(h * PRINT_DPR)); } finally { now = null; }
   if (!href || failed) return false;
-  keep(note, d.mode, href);
+  keep(note, d.mode, w, href);
   return true;
 }
