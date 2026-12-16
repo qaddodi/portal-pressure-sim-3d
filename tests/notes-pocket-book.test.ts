@@ -1,20 +1,9 @@
-// 1-Page Bedside Pocket Card & Complete Book HTML generators (src/ui/deck/notes-pocket.ts, notes-book.ts).
+// Complete Book HTML generator & no-QR guard (src/ui/deck/notes-book.ts, handout.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
-import { pocketCardHTML } from '../src/ui/deck/notes-pocket.ts';
 import { completeBookHTML } from '../src/ui/deck/notes-book.ts';
-
-test('pocketCardHTML generates a single US Letter quick-reference card with no QR code', async () => {
-  const d = (await loadBuiltin('variceal-bleed'))!;
-  const html = pocketCardHTML(d);
-  assert.match(html, /1-Page Bedside Pocket Card/);
-  assert.doesNotMatch(html, /qr-svg/, 'no QR code on pocket card');
-  assert.doesNotMatch(html, /<style>\s*\/\//, 'no invalid // comment in CSS');
-  assert.match(html, /Resuscitating an acute variceal bleed/);
-  assert.doesNotMatch(html, /\{fact:/, 'no unexpanded clinical fact tokens');
-});
 
 test('completeBookHTML compiles multiple talks with cover and Master TOC, no QR codes', async () => {
   const d1 = (await loadBuiltin('hvpg'))!;

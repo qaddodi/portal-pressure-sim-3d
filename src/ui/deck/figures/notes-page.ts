@@ -67,23 +67,15 @@ const why = (e: unknown): string => {
 /** Opens the notes page for talk `id`: the Mac-size frame under the sheet, the figures drawn in it, then the notes written into this page. `env` is the page (a stand-in in the tests). */
 export function runNotesPage(id: string, env: { doc: Document; win: Window } = { doc: document, win: window }): Run {
   const { doc, win } = env;
-  const qs = new URLSearchParams(win.location.search);
-  // Instant 1-page Bedside Pocket Card (?notes=<id>&pocket=1) or Complete Book (?notes=book): pure HTML, zero WebGL wait.
-  if (id === 'book' || qs.has('pocket')) {
+  // Complete Book (?notes=book): pure HTML, zero WebGL wait.
+  if (id === 'book') {
     let stopped = false;
     const done = (async () => {
       try {
-        if (id === 'book') {
-          const [{ deckOrder, loadBuiltin }, { completeBookHTML }] = await Promise.all([import('../../../decks/registry.ts'), import('../notes-book.ts')]);
-          const loaded = (await Promise.all(deckOrder().map((k) => loadBuiltin(k)))).filter((d): d is Deck => !!d);
-          if (stopped) return;
-          doc.open(); doc.write(completeBookHTML(loaded)); doc.close();
-        } else {
-          const [d, { pocketCardHTML }] = await Promise.all([loadDeck(id).catch((): null => null), import('../notes-pocket.ts')]);
-          if (stopped) return;
-          if (!d) { doc.body.textContent = W.notFound; return; }
-          doc.open(); doc.write(pocketCardHTML(d)); doc.close();
-        }
+        const [{ deckOrder, loadBuiltin }, { completeBookHTML }] = await Promise.all([import('../../../decks/registry.ts'), import('../notes-book.ts')]);
+        const loaded = (await Promise.all(deckOrder().map((k) => loadBuiltin(k)))).filter((d): d is Deck => !!d);
+        if (stopped) return;
+        doc.open(); doc.write(completeBookHTML(loaded)); doc.close();
       } catch {
         if (!stopped) doc.body.textContent = W.notesFailed;
       }

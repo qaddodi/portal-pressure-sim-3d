@@ -87,7 +87,6 @@ function DeckPv({ d, close }: { d: DeckMeta; close(): void }) {
       <div className="um-acts um-pv-go">
         {r ? <Btn primary icon="play" label={W.resumeAt(r.at + 1)} onClick={() => go(r.at)} /> : <Btn primary icon="play" label={W.present} onClick={() => go()} />}
         {r ? <Btn ghost={false} label={W.restart} onClick={() => go()} /> : null}
-        <Btn ghost={false} icon="print" label="Pocket card" onClick={() => notes(d.id, { pocket: true })} />
       </div>
     </div>
   );
