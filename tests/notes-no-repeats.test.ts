@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
-import { repeatsOfDeck, repeatsOf, factsOf, piecesOf } from './notes-repeats.ts';
+import { repeatsOfDeck, repeatsOf, repeatsAcross, fpsOf, factsOf, piecesOf } from './notes-repeats.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { inflowMarker } from '../src/ui/charts/flows/layout.ts';
 
@@ -57,4 +57,24 @@ test('no talk\'s notes say anything twice within a slide', async () => {
   const stale = Object.keys(ALLOWED).filter((k) => !used.has(k));
   assert.deepEqual(stale, [], 'an allowed pair no longer flagged leaves tests/notes-repeats-allowed.json');
   for (const [k, why] of Object.entries(ALLOWED)) assert.ok(why.length > 20, `${k}: says why it is not a repeat`);
+});
+
+/** Pairs of slides of one talk that give the same quantities in the same words and are not a repeat: a later slide applies the rule to its own patient or question, with its reason. */
+const ACROSS: Record<string, string> = JSON.parse(readFileSync(new URL('./notes-repeats-across-allowed.json', import.meta.url), 'utf8'));
+
+test('no talk\'s notes retell a rule of an earlier slide in a later background (HVPG 7, 11 and 12 each gave the PPG rule, 16 Dec); an equation prints once a talk', async () => {
+  const all: string[] = [], used = new Set<string>();
+  for (const id of deckOrder()) {
+    const d = await loadBuiltin(id);
+    if (!d) continue;
+    for (const r of repeatsAcross(d)) {
+      const k = `${id} · ${r.from.split(' ')[0]} | ${r.to.split(' ')[0]} · ${r.b.text.slice(0, 40)}`;
+      if (ACROSS[k]) { used.add(k); continue; }
+      all.push(`${k}\n   [${r.a.where}] ${r.a.text}\n   [background] ${r.b.text}`);
+    }
+    const eqs = handoutHTML(d, fpsOf(d)).split('<section class="slide">').slice(1).flatMap((b) => [...b.matchAll(/<p class="eq">([\s\S]*?)<\/p>/g)].map((m) => m[1]!));
+    assert.equal(new Set(eqs).size, eqs.length, `${id}: an equation is printed once in a talk`);
+  }
+  assert.deepEqual(all, [], `${all.length} retold rules`);
+  assert.deepEqual(Object.keys(ACROSS).filter((k) => !used.has(k)), [], 'an allowed pair no longer flagged leaves tests/notes-repeats-across-allowed.json');
 });

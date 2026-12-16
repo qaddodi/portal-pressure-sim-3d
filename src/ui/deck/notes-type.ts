@@ -99,13 +99,37 @@ export const HEADS = 'h1, h2, h3, h4, .lbl, .kick, .from, .q, .line-say, .eyebro
 /** A table's cells and its heads: never hyphenated (a column wraps between words). */
 export const CELLS = 'table :is(th, td)';
 const UNIT_AFTER = new RegExp(`^ (?=${UNIT}(?![\\w/]))`);
+/** The least the last line of a paragraph may hold, characters (about a third of a column's line): a last line of one or two short words ("it out.") is a runt. */
+export const TAIL_CHARS = 18;
+/** The words a paragraph ends on, joined by no-break spaces until they are TAIL_CHARS long (and never fewer than two words), so the last line is never a word or two alone: the browser's
+ *  own `text-wrap: pretty` only saves the last word (HVPG p4, 16 Dec: a paragraph ended on "it out."). A text of fewer than two spaces, and a tail already that long in one word, keep their spaces. */
+export function tailGlue(t: string): string {
+  const m = /^(.*?)(\s*)$/s.exec(t), body = m?.[1] ?? t, end = m?.[2] ?? '';
+  const parts = body.split(' ');
+  if (parts.length < 3) return t;
+  let k = 1;
+  while (k < parts.length - 1 && (k < 2 || parts.slice(-k).join(' ').length < TAIL_CHARS)) k++;
+  if (k < 2) return t;
+  return `${parts.slice(0, -k).join(' ')} ${parts.slice(-k).join('\u00a0')}${end}`;
+}
+
 /** `glue` and `softHyphens` over every text of a laid-out page, in place (done on the page, not in the markup the notes are made from: the words in the markup stay as written).
  *  A number and its unit that stand in two elements ("<25" in bold, " kPa" after it) are joined across the two texts; an equation never breaks inside (every space in it holds). */
 export function glueDom(root: Element): void {
   const doc = root.ownerDocument, walk = doc.createTreeWalker(root, 4);
   let before = '';
+  // (the last text of each paragraph holds its tail words together: tailGlue)
+  let last: { n: Node; block: Element } | null = null;
+  const ends = (): void => {
+    const v = last?.n.nodeValue;
+    if (last && v) { const g = tailGlue(v); if (g !== v) last.n.nodeValue = g; }
+    last = null;
+  };
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const t = n.nodeValue ?? '', el = n.parentElement, inSvg = !!el?.closest('svg');
+    const block = !inSvg && !el?.closest(`${HEADS}, ${CELLS}, .eq`) ? el?.closest('p, li, dd') ?? null : null;
+    if (last && last.block !== block) ends();
+    if (block && t.trim()) last = { n, block };
     // (a table's words never break inside a word either: a flag "Portal hyper-tension" in its narrow column, 15 Dec; a table's cell wraps between words)
     const head = !!el?.closest(`${HEADS}, ${CELLS}`);
     let g = inSvg ? glue(t) : head ? glue(t) : softHyphens(glue(t));
@@ -114,4 +138,5 @@ export function glueDom(root: Element): void {
     if (g !== t) n.nodeValue = g;
     if (t.trim()) before = g;
   }
+  ends();
 }
