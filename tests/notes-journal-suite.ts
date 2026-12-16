@@ -5,7 +5,8 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { TALKS, layTalk, type Laid, type PaperName } from './notes-model-dom.ts';
-import { RULES, meanBlank } from './notes-journal-rules.ts';
+import { readFileSync } from 'node:fs';
+import { RULES, meanBlank, pageBlankGate } from './notes-journal-rules.ts';
 
 /** Every journal rule over every talk laid on one paper. */
 export function journalSuite(paper: PaperName): void {
@@ -34,6 +35,13 @@ test('L5: a case\'s hairlines never enter a figure\'s box', () => judge(RULES.ca
 test('L6: no last-page stub: the last page holds half its page or more', () => judge(RULES.noStub));
 test('L7: one drop cap a talk, on its first paragraph, on the opening page', () => judge(RULES.oneInitial));
 test('L8: a table at its measure, flush left', () => judge(RULES.tableMeasure));
+if (paper === 'letter') {
+  test('the hard blank gate: no talk has more Letter pages over the blank limit than its ceiling (tests/page-blank-ceiling.json, a frozen file that only goes down)', () => {
+    const ceiling = (JSON.parse(readFileSync(new URL('./page-blank-ceiling.json', import.meta.url), 'utf8')) as { letterPagesOver: Record<string, number> }).letterPagesOver;
+    const f = pageBlankGate(laid, ceiling);
+    assert.deepEqual(f, [], `${f.length} talks over their ceiling`);
+  });
+}
 test('the mean page stays under its goal of blank paper (model numbers: a ratchet, the goal only goes down)', () => {
   const f = meanBlank(laid, paper);
   assert.deepEqual(f, [], `${f.length} faults`);

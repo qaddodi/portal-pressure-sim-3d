@@ -167,6 +167,18 @@ export function pageBlank(t: Laid): string[] {
   return t.blank.flatMap((b, i) => (b > BLANK_GOAL ? [`${where(t, i)}: ${(b * 100).toFixed(0)}% blank`] : []));
 }
 
+/** The hard page gate (owner, 16 Dec 2026): on Letter no page but each talk's last holds more than PAGE_BLANK_MAX of blank paper (the model's share of the type area), beyond the talk's ceiling in
+ *  tests/page-blank-ceiling.json (a frozen file: a ceiling only goes down; a talk it does not list has none). Whatever the cause (a column foot, paper beside a heading or a chart, under a figure),
+ *  a change that leaves a talk with more such pages fails the gate, for every lane; the way out is to grow the figures and charts into the room (growTall, growWide, plateShare, sideHead), not to raise a ceiling. */
+export const PAGE_BLANK_MAX = 0.12;
+export const pagesOver = (t: Laid): number[] => t.blank.slice(0, -1).flatMap((b, i) => (b > PAGE_BLANK_MAX ? [i + 1] : []));
+export function pageBlankGate(laid: readonly Laid[], ceiling: Readonly<Record<string, number>>): string[] {
+  return laid.flatMap((t) => {
+    const over = pagesOver(t), c = ceiling[t.id] ?? 0;
+    return over.length > c ? [`${t.id} ${t.paper}: ${over.length} pages over ${(PAGE_BLANK_MAX * 100).toFixed(0)}% blank (ceiling ${c}): ${over.map((i) => `p${i} ${(t.blank[i - 1]! * 100).toFixed(0)}%`).join(', ')}`] : [];
+  });
+}
+
 /** The least the page maker may be held to, as the mean blank of every page but each talk's last, over every talk, by paper (model numbers, 15 Dec 2026: 9.65% on Letter, 10.29% on the iPhone
  *  sheet). A goal only goes down (the iPhone's rose from 10.35% to 10.70% on 15 Dec, once, when the sheet's safe margins went from 2 mm to 8 mm at the sides: a narrower type area, owner: "the page has no safe margins anymore"): the real pages, measured in a browser as holes wider than 16 mm, read about 11 to 12% and are the number that counts. */
 export const MEAN_BLANK_GOAL: Record<PaperName, number> = { letter: 0.0975, iphone: 0.1070 };
