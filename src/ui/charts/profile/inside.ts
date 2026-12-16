@@ -94,13 +94,15 @@ export function belowFrame(plan: ProfilePlan, view: View, c: ChartCtx): Frame {
   return { ...bare, h, shapes };
 }
 
-/** The chart as the page prints it: the brackets stand inside the plot at its foot, not in a band under it, so the picture is that band shorter at the same plot and words. A printed ladder stands beside a
- *  figure, in the room the figure's height leaves, and the band under its plot kept it from a column's width, indented from the words above it (Sites 1, 16 Dec, "wtf is this blank space"). Null where the
- *  box is too short for the inside brackets (the card's own plan then stands). */
-export function planOnPaper(w: number, h: number, f: number, goal: Goal, hl: Prof | null, bf: Prof | null, spans: Span[], bfName: string): ProfilePlan | null {
-  const hh = heightFor(w, f, spans, h > 0 ? h : undefined), need = Math.ceil(profileGeo(w, 0, f, twAt(f), true, spans).need);
-  // (the shortest box in which every bracket finds a clear place: not on the line, a number or a name; where none does, the band stays under the plot)
-  for (let y = Math.max(need, 0); y <= hh; y += 2) {
+/** The type of the ladder on paper, px at its 420 px layout: the card's own floor. A column's width then prints it larger than the same picture set narrower (a chart that stands at 77% of its column
+ *  prints its 13.6 px words at 6.6 pt; at the whole column 12 px prints 7.5 pt), and the shorter picture it makes fits the room beside a figure at the column's whole width. */
+export const PAPER_TYPE = 12;
+/** The chart as the page prints it: the brackets stand inside the plot at its foot, not in a band under it, and the type is the card's floor, so the picture is as short as it can be with every bracket
+ *  clear. A printed ladder stands beside a figure, in the room the figure's height leaves, and the band under its plot kept it from the column's width, indented from the words above it (Sites 1, 16 Dec,
+ *  "empty space", five times). The shortest box in which every bracket finds a clear place: not on the line, a number or a name. Null where none does (the card's own plan then stands). */
+export function planOnPaper(w: number, h: number, _f: number, goal: Goal, hl: Prof | null, bf: Prof | null, spans: Span[], bfName: string): ProfilePlan | null {
+  const f = PAPER_TYPE, hh = heightFor(w, f, spans, h > 0 ? h : undefined), need = Math.ceil(profileGeo(w, 0, f, twAt(f), true, spans).need);
+  for (let y = need; y <= hh; y += 2) {
     const p = planInside(w, y, f, goal, hl, bf, spans, bfName) as (ProfilePlan & { placed: boolean }) | null;
     if (p?.placed) return p;
   }

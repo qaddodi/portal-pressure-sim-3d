@@ -9,7 +9,7 @@ after(() => server.close());
 
 test('a printed ladder is shorter than the card\'s own, its brackets inside the plot and clear of the line; where none can be placed clear, the card\'s own plan stands', async () => {
   const m = await server.ssrLoadModule('/src/ui/charts/profile/model.ts'), ins = await server.ssrLoadModule('/src/ui/charts/profile/inside.ts');
-  const f = 13.6, w = 420, own = m.heightFor(w, f, m.SPANS, 216);
+  const f = ins.PAPER_TYPE, w = 420, own = m.heightFor(w, 13.6, m.SPANS, 216);
   for (const [name, p, hvpg] of [['sites overview', [14, 10, 9, 8, 7, 6, 5, 3], 2.3], ['cirrhosis', [21, 17.6, 17.3, 16.2, 6.3, 5.1, 4.6, 4], 11.1]] as const) {
     const goal = m.profOf([...p], hvpg, p[1]! - p[7]! > 0 ? 4.1 : 0, 3);
     const plan = ins.planOnPaper(w, 216, f, m.goalOf(goal, null, null), null, null, m.SPANS, 'Before');
