@@ -119,7 +119,7 @@ export function present(id: string, at = 0): boolean {
  *  is opened in the tap, which is the only place a browser lets one open; the app stays as it was in the tab behind. Only a browser that blocks the tab leaves the app for the notes in this tab
  *  (with a way back), as before. */
 export const notes = (id: string): void => {
-  if (id !== 'book' && !knownTalk(id)) { talkMissing(); return; }
+  if (id !== 'book' && id !== 'book-core' && !knownTalk(id)) { talkMissing(); return; }
   const url = new URL(`./?notes=${encodeURIComponent(id)}`, location.href).href;
   const w = window.open(`${url}&tab`, '_blank');
   if (w) { try { w.opener = null; } catch { /* (a tab of another origin's rules) */ } return; }

@@ -67,17 +67,56 @@ const why = (e: unknown): string => {
 /** Opens the notes page for talk `id`: the Mac-size frame under the sheet, the figures drawn in it, then the notes written into this page. `env` is the page (a stand-in in the tests). */
 export function runNotesPage(id: string, env: { doc: Document; win: Window } = { doc: document, win: window }): Run {
   const { doc, win } = env;
-  // Complete Book (?notes=book): pure HTML, zero WebGL wait.
-  if (id === 'book') {
+  // Magazine-rendered Complete Book (?notes=book or ?notes=book-core): compiles each talk with the real handoutPage + paginate magazine engine.
+  if (id === 'book' || id === 'book-core') {
     let stopped = false;
     const done = (async () => {
       try {
-        const [{ deckOrder, loadBuiltin }, { completeBookHTML }] = await Promise.all([import('../../../decks/registry.ts'), import('../notes-book.ts')]);
-        const loaded = (await Promise.all(deckOrder().map((k) => loadBuiltin(k)))).filter((d): d is Deck => !!d);
+        const [{ deckOrder, loadBuiltin }, { CORE_TALKS }, { handoutPage }, { paginate, sheetBox }] = await Promise.all([
+          import('../../../decks/registry.ts'), import('../../menu/library.ts'), import('../handout.ts'), import('../notes-pages.ts'),
+        ]);
+        const ids = id === 'book-core' ? [...CORE_TALKS] : deckOrder();
+        const loaded = (await Promise.all(ids.map((k) => loadBuiltin(k)))).filter((d): d is Deck => !!d);
         if (stopped) return;
-        doc.open(); doc.write(completeBookHTML(loaded)); doc.close();
+        const status = doc.createElement('div');
+        status.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;'
+          + 'font:500 15px/1.4 Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);z-index:9999';
+        status.textContent = `Preparing magazine book (0 of ${loaded.length} chapters)…`;
+        doc.body.replaceChildren(status);
+        const chapterBodies: string[] = [];
+        let sharedHead = '';
+        for (let i = 0; i < loaded.length; i++) {
+          if (stopped) return;
+          const d = loaded[i]!;
+          status.textContent = `Compiling chapter ${i + 1} of ${loaded.length}: ${d.title}…`;
+          const asks = figureAsks(d);
+          const keys = new Map(asks.map((a) => [a.block, figureKey(d, a)]));
+          const kept = await readFigureSet(d.id, keys).catch(() => new Map<string, string>());
+          const html = await handoutPage(d, kept).catch(() => null);
+          if (!html) continue;
+          if (!sharedHead) {
+            const hm = html.match(/<head[^>]*>([\s\S]*?)<\/head>/i);
+            if (hm) sharedHead = hm[1]!;
+          }
+          const sm = html.match(/<section class="layout full" id="full">([\s\S]*?)<\/section>/i);
+          if (sm) chapterBodies.push(`<section class="layout full book-ch" data-ch="${i + 1}" data-title="${d.title.replace(/"/g, '&quot;')}">${sm[1]!}</section>`);
+        }
+        if (stopped) return;
+        const title = id === 'book-core' ? `Portal Hypertension — Core ${loaded.length} Talks` : `Portal Hypertension — Complete Book (${loaded.length} Talks)`;
+        const bookDoc = `<!doctype html><html lang="en"><head>${sharedHead}<title>${title}</title>
+          <style>.book-bar{position:sticky;top:0;z-index:99;display:flex;gap:10px;justify-content:center;padding:10px;background:var(--ink);color:var(--paper)}
+          .book-bar button{padding:6px 14px;border:0;border-radius:6px;font:600 13px/1.2 Inter,system-ui,sans-serif;cursor:pointer;background:var(--paper);color:var(--ink)}
+          .book-ch{page-break-after:always;break-after:page}@media print{.book-bar{display:none}}</style></head>
+          <body><div class="book-bar"><button type="button" id="book-print">Print or save as PDF</button><button type="button" id="book-close">Close</button></div>
+          ${chapterBodies.join('\n')}</body></html>`;
+        doc.open(); doc.write(bookDoc); doc.close();
         doc.getElementById('book-print')?.addEventListener('click', () => win.print());
         doc.getElementById('book-close')?.addEventListener('click', () => win.close());
+        await doc.fonts?.ready;
+        for (const sec of [...doc.querySelectorAll<HTMLElement>('section.book-ch')]) {
+          if (stopped) return;
+          paginate(doc, sec, { box: sheetBox(), head: sec.dataset.title ?? title, foot: title });
+        }
       } catch {
         if (!stopped) doc.body.textContent = W.notesFailed;
       }

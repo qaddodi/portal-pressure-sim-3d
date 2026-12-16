@@ -478,7 +478,17 @@ function SceneBridge() {
       viewport: () => cel.rig.stageSize,
     }, window as unknown as GestureTarget);
     gesturesRef.current = g;
-    return () => { g.dispose(); gesturesRef.current = null; };
+    let lastHover = 0;
+    const onHoverMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || e.buttons !== 0 || talkOn() || scenePicksHeld()) { if (el.style.cursor) el.style.cursor = ''; return; }
+      const now = clock.now();
+      if (now - lastHover < 65) return;
+      lastHover = now;
+      const hit = cel.view === 'lobule' ? cel.pickLobule(e.clientX, e.clientY, raycaster.current) : cel.view === 'sinusoid' ? true : hitAt(e.clientX, e.clientY, false);
+      el.style.cursor = hit ? 'pointer' : '';
+    };
+    el.addEventListener('pointermove', onHoverMove);
+    return () => { el.removeEventListener('pointermove', onHoverMove); el.style.cursor = ''; g.dispose(); gesturesRef.current = null; };
   }, [gl]);
 
   // Gentle tilt (camera/tilt.ts): the pointer or the device's orientation turns the figure a few degrees, as an offset added when the camera is written (the hand's state and Fit never see it).

@@ -5,6 +5,7 @@
 // The tab holds the scope's views only (owner, 2 Dec: Wall mechanics is gone; tests/no-wall-mechanics.test.ts).
 // The picture is a frame on the charts' shared GPU drawer (frame.ts, built from the 2D shader's own columns); it eases as the 2D scope does (motion.ts) on the one clock.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCompare } from '../../compare/store.ts';
 import { clock, DOM } from '../../../clock/frame.ts';
 import { latest, onFrame, useEngine } from '../../../engine/index.ts';
 import { Chart, useLookId, type ChartCtx } from '../../charts/Chart.tsx';
@@ -157,12 +158,29 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, bar
         [{ k: W.tiles.diameter, v: rd.diam }, { k: W.tiles.wall + W.tiles.wallX, v: rd.wall }],
         [{ k: W.tiles.bands + W.tiles.bandsX, v: r ? String(rd.bands) : '—' }, { k: W.figs.cherry, v: r ? (rd.redOn ? W.figs.yes : W.figs.no) : '—' }],
       ]} />
+      {!ghost && <EndoCompare nowD={parseFloat(rd.diam)} />}
       <ActionRow className="endo-act">
         <EusButton />
         <Button kind="primary" disabled={!present} title={present ? '' : W.noBand} onClick={() => { appEnv.action({ kind: 'band' }); }}>
           <OrderIcon n="band" className="ac-ic" />{procLabel('band')}
         </Button>
       </ActionRow>
+    </div>
+  );
+}
+
+function EndoCompare({ nowD }: { nowD: number }) {
+  const snap = useCompare((s) => s.snap);
+  if (!snap?.metrics || !Number.isFinite(nowD)) return null;
+  const m = snap.metrics as Record<string, unknown>;
+  const was = Number((m.varix as { d?: number } | undefined)?.d ?? m.varixD);
+  if (!Number.isFinite(was)) return null;
+  const d = Math.round((nowD - was) * 10) / 10;
+  const arrow = Math.abs(d) < 0.1 ? '·' : d > 0 ? `▲ ${d.toFixed(1)} mm` : `▼ ${Math.abs(d).toFixed(1)} mm`;
+  return (
+    <div className="rp-cmp tnum" style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 6, marginTop: 4, borderTop: '1px solid var(--border)' }}>
+      <span>vs {snap.label}</span>
+      <strong>{was.toFixed(1)} → {nowD.toFixed(1)} mm · {arrow}</strong>
     </div>
   );
 }

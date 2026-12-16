@@ -442,10 +442,11 @@ export function UMenu() {
             </div>
             {mine.length ? <ul aria-labelledby="umt-mine">{mine.map(scriptItem)}</ul> : <p className="um-note">{W.yourScriptsEmpty}</p>}
           </Fade>
-          <Fade as="div" axis="y" className="um-g" on={!words || fold('complete book all talks pdf print').includes(fold(query))}>
-            <div className="um-gl" id="umt-book"><b>Complete Book</b><span>All talks · US Letter</span></div>
+          <Fade as="div" axis="y" className="um-g" on={!words || fold('complete book core 12 all talks pdf print').includes(fold(query))}>
+            <div className="um-gl" id="umt-book"><b>Complete Book</b><span>Magazine notes · US Letter</span></div>
             <div className="um-acts" style={{ padding: '4px 12px 10px' }}>
-              <Btn icon="book" label="Print Complete Book (all talks)" onClick={() => notes('book')} />
+              <Btn icon="book" label="Core 12 talks" onClick={() => notes('book-core')} />
+              <Btn icon="book" label="All talks" onClick={() => notes('book')} />
             </div>
           </Fade>
         </section>
