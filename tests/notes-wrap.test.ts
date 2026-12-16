@@ -340,8 +340,8 @@ test('a figure is made smaller when that keeps its whole block on the sheet, nev
   // (a figure whose words end above its foot is set to their depth, never under the last of FIG_STEPS of its size: notes-pages.ts SNUG_TRIES)
   const snug = FIG_STEPS.at(-1)! * fullW - 0.1;
   assert.ok(roomy.figW <= fullW + 0.1 && roomy.figW >= snug && roomy.onPlateSheet, `with room, the figure (${roomy.figW.toFixed(1)} of ${fullW.toFixed(1)} mm) and the chart under it`);
-  // (a chart that fits with its Sources line under it: the line keeps with it (L3, 15 Dec); at 450 px only the chart fitted, its Sources line alone overleaf)
-  const tight = lay(400);
+  // (a chart that fits with its Sources line under it: the line keeps with it (L3, 15 Dec); at 450 px only the chart fitted; at 500 px the figure steps down to its least, its Sources line alone overleaf)
+  const tight = lay(500);
   // (in every version, whatever its scale: never so narrow that the words beside its widest line (the outline reaches 0.9 of its width) run past MAX_MEASURE_MM (design lead, 14 Dec))
   const least = (room.w - AIR_MM - MAX_MEASURE_MM) / 0.9;
   assert.ok(tight.figW < roomy.figW - 1 && tight.figW >= least - 0.01, `a smaller figure (${tight.figW.toFixed(1)} of ${fullW.toFixed(1)} mm, least ${least.toFixed(1)}) keeps the chart on its sheet`);
