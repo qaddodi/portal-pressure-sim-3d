@@ -54,12 +54,6 @@
   "since": "2026-12-14",
   "expires": "2026-12-21"
  },
- "tests/notes-journal-iphone.test.ts": {
-  "owner": "Fix every word, sentence and comma in notes (thread)",
-  "why": "L7 (one drop cap a talk) is red on the iPhone sheet since bb4772303 (abbreviations spelled out at first use), found by bisect from the figure lane on 16 Dec.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
- },
  "tests/charts-plane.test.ts": {
   "owner": "Fix every chart, point and dot in notes (thread)",
   "why": "The summary-plane test expects the flow axis numbers '1' and '2' where 21cd0e0bd (one decimal count per axis) now prints '1.0' and '2.0'; red at the integration branch tip on 16 Dec, not touched by the zone-chart push. The fixture or the rule needs the chart lane's ruling.",

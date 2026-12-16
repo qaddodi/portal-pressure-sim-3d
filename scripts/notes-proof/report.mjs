@@ -37,7 +37,7 @@ export function writeReport(run, out) {
   const talks = Object.values(run.talks), reused = talks.filter((t) => t.capture?.reused).length;
   if (reused && reused === talks.length) L.push('Figures reused from saved captures (each talk\'s source below), drawn earlier by the app; this run laid out and judged the pages only.');
   else L.push(`Figures drawn by the app (\`?notes=<id>\`, headless Chromium, SwiftShader, 1280 x 800 frame). One figure's time limit: ${run.figureS} s${raised}.`);
-  L.push(`Devices: ${run.devices.join(', ')} (Letter: a Mac at 1280 px; iPhone: iOS's print-dialog sheet, 186 x 212 mm).`
+  L.push(`Devices: ${run.devices.join(', ')} (Letter, the one sheet: a Mac at 1280 px).`
     + ` Positions are mm from the sheet's top left corner. Ink: a channel more than ${run.ink}/255 off paper white.`);
   L.push('A figure\'s own caption is not held to rule 1. Names on a plate (tissue to its frame) are listed apart, not counted.'
     + ' Holes on the last sheet that reach the foot are listed as unbalanced columns.', '');

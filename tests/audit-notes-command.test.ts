@@ -10,8 +10,8 @@ const ALL = ['hvpg', 'ascites', 'tips-complete', 'kidney', 'varices', 'doppler',
 test('a line pasted from the terminal reads, with or without the npm words, quotes and line breaks', () => {
   const a = readCommand('npm run notes-pages -- --talks tips-complete,ascites --pages first,last --device both');
   assert.ok(a.ok && a.cmd.talks === 'tips-complete,ascites' && a.cmd.pages === 'first,last' && a.cmd.devices === 'both');
-  const b = readCommand('--talks "random:3"   --pages \'1,3-5\' --device=iphone --seed 4471');
-  assert.ok(b.ok && b.cmd.talks === 'random:3' && b.cmd.pages === '1,3-5' && b.cmd.devices === 'iphone' && b.cmd.seed === '4471');
+  const b = readCommand('--talks "random:3"   --pages \'1,3-5\' --device=letter --seed 4471');
+  assert.ok(b.ok && b.cmd.talks === 'random:3' && b.cmd.pages === '1,3-5' && b.cmd.devices === 'letter' && b.cmd.seed === '4471');
   const c = readCommand('npm run notes-pages -- \\\n  --talks hvpg \\\n  --random-pages 6 --fresh');
   assert.ok(c.ok && c.cmd.talks === 'hvpg' && c.cmd.randomPages === 6 && c.cmd.fresh && c.cmd.pages === 'all' && c.cmd.devices === 'letter');
   assert.deepEqual(words('a "b c" \'d e\' f\\\ng'), ['a', 'b c', 'd e', 'f', 'g']);
@@ -58,8 +58,10 @@ test('the same seed draws the same talks, pages and devices here as in the termi
     assert.deepEqual(spreadRandomPages(9, ALL.slice(0, 4), rng(seed)), cli.spreadRandomPages(9, ALL.slice(0, 4), cli.rng(seed)));
   }
   assert.deepEqual(chooseDevices('both'), cli.chooseDevices('both'));
-  assert.deepEqual(chooseDevices('iphone,letter'), cli.chooseDevices('iphone,letter'));
-  assert.throws(() => chooseDevices('tablet'), /--device is letter, iphone or both/);
+  assert.deepEqual(chooseDevices('letter,both'), cli.chooseDevices('letter,both'));
+  assert.deepEqual(chooseDevices('both'), ['letter'], 'one sheet: both is read as Letter');
+  assert.throws(() => chooseDevices('iphone'), /--device is letter/, 'the iPhone\'s sheet is gone');
+  assert.throws(() => chooseDevices('tablet'), /--device is letter/);
   assert.throws(() => chooseTalks('nope', ALL, rng(1)), /no talk "nope"/);
   assert.throws(() => choosePages('sometimes', 5, rng(1)), /is not all, first, last/);
 });
@@ -71,9 +73,9 @@ test('a plan draws the talks first, then the pages talk by talk, in the terminal
   const plan = planOf(r.cmd, ALL, '5', 'line');
   const rand = cli.rng(99), talks = cli.chooseTalks('random:3', ALL, rand);
   assert.deepEqual(plan.talks, talks);
-  assert.deepEqual(plan.devices, ['letter', 'iphone']);
+  assert.deepEqual(plan.devices, ['letter']);
   const mine = plan.talks.flatMap((id) => plan.devices.map(() => pagesOf(plan, id, 12)));
-  const theirs = talks.flatMap(() => ['letter', 'iphone'].map(() => cli.choosePages('random:2', 12, rand)));
+  const theirs = talks.flatMap(() => ['letter'].map(() => cli.choosePages('random:2', 12, rand)));
   assert.deepEqual(mine, theirs);
   const spread = readCommand('--talks hvpg,ascites --random-pages 5 --seed 3');
   assert.ok(spread.ok);

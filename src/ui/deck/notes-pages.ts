@@ -3,12 +3,10 @@
 // 156300 "Printing does not respect multi-column layouts", 187610 "Webkit Columns Broken on Print View"). So the page does not ask the browser for columns at all: it measures
 // its own blocks in the tab, fills two fixed columns a sheet, and prints one sheet a page. What the tab shows is what prints.
 //
-// A sheet is a whole page. The page asks the browser for its paper and no margins (@page { size; margin: 0 }), so no browser adds a header or a footer of its own (they need a
-// margin to print in), and the sheet draws its own inside the page box: its margins as padding, a running head from page 2 (the talk's title), and at its foot the owner's
-// copyright line with the page number. Chrome, Safari on a Mac and a saved PDF all fill the page the same way, on Letter or on A4: the paper is chosen from the reader's
-// language (Letter in the US, Canada, Mexico, the Philippines and the countries that print on Letter, A4 elsewhere).
-// iOS and iPadOS ignore @page: they print in the area their print dialog gives, with Safari's footer (caniuse PR 7605). There a sheet is a smaller box that fits the smallest
-// such area known (216 mm high: Safari on a Mac with its headers on, his print preview of 1 Dec), with the same head and foot.
+// A sheet is a whole page, and the page is US Letter, always (owner, 16 Dec 2026: "notes should be standardized pdf letter size ONLY"). The page asks the browser for its paper and no margins
+// (@page { size; margin: 0 }), so no browser adds a header or a footer of its own (they need a margin to print in), and the sheet draws its own inside the page box: its margins as padding, a running
+// head from page 2 (the talk's title), and at its foot the owner's copyright line with the page number. Chrome, Safari on a Mac and a saved PDF all fill the page the same way. (There used to be A4,
+// chosen from the reader's language, and a smaller 186 x 212 mm sheet for the iOS print dialog; there is one paper now, so every rule is tuned for one box.)
 // The units that fill a sheet are the
 // approved ones (docs/approved/notes-pdf-layout.md): a block's top (title, Do, the line to say, On screen, its chart) is one unit and never splits; the background flows by
 // paragraph, then the question and the sources; a slide of more than two pictures gives each picture its own unit; the questions after the talk flow by question.
@@ -30,48 +28,31 @@ import {
   isWideFig, storyOf, STRIP_W, chartWidest, trimEmpty, type Plate, type Story,
 } from './notes-wrap.ts';
 
-export type Paper = 'letter' | 'a4';
-/** The two papers, mm. */
-export const PAPERS: Record<Paper, { readonly w: number; readonly h: number }> = { letter: { w: 215.9, h: 279.4 }, a4: { w: 210, h: 297 } };
-/** The margins inside a page, mm: top, sides, foot (notes critique 13 Dec, rec 15: a journal's 15 mm sides and top, 17 mm foot; columns of 90 mm on Letter, 87 on A4). */
+/** The paper, mm: US Letter. */
+export const PAPER = { w: 215.9, h: 279.4 } as const;
+/** The margins inside a page, mm: top, sides, foot (notes critique 13 Dec, rec 15: a journal's 15 mm sides and top, 17 mm foot; columns of 90 mm). */
 export const MARGINS = [15, 15, 17] as const;
 /** A sheet is this much shorter than its paper, mm, so a rounding in the browser never spills a sheet onto a page of its own. */
 export const SPARE = 0.6;
 /** The full notes' two columns: the space between them, mm. */
 export const GAP = COL_GAP_MM;
-/** A sheet where the print dialog sets the page (iOS, iPadOS), mm: inside the smallest page area known, 216 mm high and 197 mm wide (A4 less a quarter inch a side). */
-export const DIALOG_SHEET = { w: 186, h: 212, pad: [6, 8, 6] } as const;
-// (its margins, mm: top, sides, foot. They were 2 mm all round, text nearly at the sheet's edge, "the page has no safe margins anymore" (owner, 15 Dec 2026). The sides are the widest that still
-// leave a column the 82 mm of a printed chart: (186 - 2 x 8 - 6) / 2; the sheet itself stands inside the area iOS gives, so on paper the text is further in than these)
 
-/** A sheet's box, mm: its size and its padding (top, sides, foot); `paper` is the paper the page asks for, null where the print dialog sets it. */
-export interface Box { w: number; h: number; pad: readonly [number, number, number]; paper: Paper | null }
+/** A sheet's box, mm: its size and its padding (top, sides, foot). */
+export interface Box { w: number; h: number; pad: readonly [number, number, number] }
 
-export function sheetBox(paper: Paper, dialog: boolean): Box {
-  if (dialog) return { w: DIALOG_SHEET.w, h: DIALOG_SHEET.h, pad: DIALOG_SHEET.pad, paper: null };
-  return { w: PAPERS[paper].w, h: PAPERS[paper].h - SPARE, pad: MARGINS, paper };
+/** The one sheet. */
+export function sheetBox(): Box {
+  return { w: PAPER.w, h: PAPER.h - SPARE, pad: MARGINS };
 }
 
-/** The regions that print on Letter (the rest of the world prints on A4). */
-const LETTER = new Set(['US', 'CA', 'MX', 'PH', 'PR', 'CL', 'CO', 'VE', 'GT', 'CR', 'PA', 'DO', 'SV', 'NI', 'HN', 'BZ']);
-/** The reader's paper, from their language tag ("en-US" Letter, "en-GB" A4); a tag with no region is A4, except English alone, which is Letter (the talks are for US physicians). */
-export function paperOf(lang: string | undefined): Paper {
-  const [l = '', r = ''] = (lang ?? '').split(/[-_]/);
-  if (r) return LETTER.has(r.toUpperCase()) ? 'letter' : 'a4';
-  return l.toLowerCase() === 'en' || !l ? 'letter' : 'a4';
-}
-
-/** iOS and iPadOS (an iPad says it is a Mac, with touch). */
-export function printsInDialog(nav: { userAgent?: string; platform?: string; maxTouchPoints?: number } | undefined): boolean {
+/** iOS and iPadOS (an iPad says it is a Mac, with touch): the screen shows the sheet scaled to the screen it is held in (handout.ts layOutSheets). The paper is Letter there as everywhere. */
+export function onIOS(nav: { userAgent?: string; platform?: string; maxTouchPoints?: number } | undefined): boolean {
   if (!nav) return false;
   return /iPhone|iPad|iPod/.test(nav.userAgent ?? '') || (nav.platform === 'MacIntel' && (nav.maxTouchPoints ?? 0) > 1);
 }
 
-/** The page rules the notes tab adds: the paper, and no margin, so the browser has nowhere to print a header or a footer of its own; the sheet carries its own. */
-export const pageCSS = (paper: Paper): string => {
-  const { w, h } = PAPERS[paper];
-  return `@page { size: ${w}mm ${h}mm; margin: 0; }`;
-};
+/** The page rule the notes tab adds: Letter, and no margin, so the browser has nowhere to print a header or a footer of its own; the sheet carries its own. */
+export const pageCSS = (): string => `@page { size: ${PAPER.w}mm ${PAPER.h}mm; margin: 0; }`;
 
 /** A sheet's box as the CSS custom properties the sheet rules read (handout.ts SHEETS). */
 export function boxVars(el: HTMLElement, b: Box): void {
@@ -1523,6 +1504,13 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       }
     }
   };
+  /** The column figures grown back (growNarrow), each with the width it was set at: a version of a sheet that is not kept puts them back (unnarrow). */
+  const narrowed = new Map<HTMLElement, string>();
+  const unnarrow = (): void => {
+    const held0 = (e: HTMLElement | null): boolean => !!e && (e === host || held0(e.parentElement));
+    for (const [f, was] of narrowed) if (!held0(f)) { f.style.setProperty('width', was); narrowed.delete(f); }
+  };
+  const growNarrow = (): void => { growNarrowIn(sheet, colOf(roomOf(o.box).w), (f, was) => { if (!narrowed.has(f)) narrowed.set(f, was); }); };
   /** How much of a sheet's room it fills: its bands across the page and what its columns hold, as a share. */
   const sheetFill = (sh: HTMLElement): number => {
     const across = bandsOf(sh).reduce((a, b) => a + hOf(b), 0) * n;
@@ -1606,6 +1594,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     laidPlates = 0; shrunk = 0; spilled = 0; held = []; aimsOff = false; frontKept = false;
     untall();
     unwide();
+    unnarrow();
     /** the pictures of figure groups that wait for the head of the next sheet */
     const floated: Unit[] = [];
     /** the waiting pictures already tried under their words on this sheet; the blocks whose headings ran ahead of them */
@@ -1824,7 +1813,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     if (regionEmpty() && regionsOf(sheet).length > 1 && under && (classed(under, 'plate-band') || classed(under, 'wide-band'))) drop(region);
     // (a sheet that kept room for the colophon and does not end the notes gives it back: the next sheet ends them)
     if (rest.length && colo?.parentElement === foot) drop(colo);
-    if (!last) { growTall(); growWide(); }
+    if (!last) { growTall(); growWide(); growNarrow(); }
     const lone = !!rest[0] && !rest[0].story && floats(rest[0]) && !!rest[1]?.story;
     // (whether the sheet holds anything of `q`: a plate, or a unit in its columns. Not read from what is left: a chart that waited heads what is left, the same unit `q` began with,
     // and what is left can be as long as `q` was, so a sheet of two plates passed for empty and its blocks printed again on the next sheet, 13 Dec)
@@ -1993,10 +1982,42 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   // (the running order's pages and the chapter review's scale: notes-end.ts)
   finishSheets(host);
   yield;
+  // (every sheet but the last: a column figure grows back into what the finished sheet leaves it (growNarrowIn))
+  elKids(host).slice(0, -1).forEach((sh) => growNarrowIn(sh, colOf(roomOf(o.box).w)));
   // (each column's foot shared out between its gaps, so the columns end level at the sheet's foot: notes-feather.ts)
   featherSheets(host);
   probe.remove();
   return host;
+}
+
+/**
+ * A figure set narrower than its column while the column was laid (fitHere, footFig, elastic, lone: each sets the width that fitted the room it had then) is grown back once its sheet is laid,
+ * and again once every sheet is finished, to the widest width up to the column's (`colW`, mm) that keeps its column whole, the sheet no taller and its foot where it stands (owner, 16 Dec,
+ * ten-years Letter p8 Fig. 17 at 55% of its column: "wtf empty. bigger figure"). What came after it in the column, or a later pass (notes-end.ts), may have left room it never got back.
+ * Stepped down from the column's width, not halved: a figure's words and the lines after it break at its width, so a wider one can come out shorter. `grew` hears each figure grown.
+ */
+export function growNarrowIn(sheet: HTMLElement, colW: number, grew: (f: HTMLElement, was: string) => void = () => {}): void {
+  const kids = (e: Element): HTMLElement[] => Array.from(e.children) as HTMLElement[];
+  const num = (e: HTMLElement, k: 'scrollHeight' | 'clientHeight' | 'offsetTop'): number => readMetric(e, k);
+  const over = (c: HTMLElement): boolean => num(c, 'scrollHeight') > num(c, 'clientHeight') + 0.5;
+  const foot = kids(sheet).find((k) => hasCls(k, 'sheet-foot'));
+  // (walked, not searched: the model's page has no selector search)
+  const walk = (e: HTMLElement): HTMLElement[] => (e.tagName.toLowerCase() === 'figure' ? [e] : kids(e).flatMap(walk));
+  for (const r of kids(sheet).filter((k) => hasCls(k, 'cols'))) {
+    for (const c of kids(r)) {
+      for (const f of kids(c).flatMap(walk).filter((x) => parseFloat(x.style.getPropertyValue('width')) < colW - 0.5)) {
+        const was = f.style.getPropertyValue('width'), w0 = parseFloat(was), sh0 = num(sheet, 'scrollHeight'), ft0 = foot ? num(foot, 'offsetTop') : 0;
+        const fits = (x: number): boolean => {
+          f.style.setProperty('width', `${x.toFixed(1)}mm`);
+          return !over(c) && num(sheet, 'scrollHeight') <= sh0 + 0.5 && (!foot || !Number.isFinite(ft0) || num(foot, 'offsetTop') <= ft0 + 0.5);
+        };
+        let lo = w0;
+        for (let x = colW; x > w0 + 0.5; x -= GROW_MM) if (fits(x)) { lo = x; break; }
+        f.style.setProperty('width', lo > w0 + 0.5 ? `${lo.toFixed(1)}mm` : was);
+        if (lo > w0 + 0.5) grew(f, was);
+      }
+    }
+  }
 }
 
 /** The article's last paragraph of background ends with the end mark (marks: its shell `data-fin`; a journal closes a feature with a small square): the last such paragraph laid. */
@@ -2101,9 +2122,8 @@ const TRIM_AIR = 2;
 export function setTitleStep(full: HTMLElement, box: Box): void {
   const cover = full.querySelector<HTMLElement>('.cover'), h1 = cover?.querySelector('h1');
   if (!cover || !h1) return;
-  cover.classList.remove('long', 'longer');
-  const cls = titleStep(h1.textContent ?? '', roomOf(box).w, box.paper == null).trim();
-  if (cls) cover.classList.add(cls);
+  const cls = titleStep(h1.textContent ?? '', roomOf(box).w).trim();
+  for (const c of ['long', 'longer']) cover.classList.toggle(c, c === cls);
 }
 
 /** Lays the full notes out as sheets of two columns, in place: `full` keeps its id and classes and gains `paged` and the sheets' box; its flowing contents move into the
@@ -2137,8 +2157,6 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   trimFigures(full);
   yield;
   const { band, units, colophon } = unitsOf(full);
-  // (the iPhone print dialog's sheet, which iOS sizes itself, sets a smaller opening: handout.ts)
-  full.classList.toggle('dialog', o.box.paper == null);
   setTitleStep(full, o.box);
   const host = yield* lay(doc, full, band, units, 2, o, colophon);
   full.replaceChildren(host);

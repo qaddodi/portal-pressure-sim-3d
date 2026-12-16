@@ -38,7 +38,7 @@ const markMm = (n: number | string | null | undefined): number => {
   const k = Math.min(2, Math.abs(Number(n)));
   return k === 0 || !Number.isFinite(k) ? textMm('•', PT.cell * 1.7) : k * (PT.arrow * ARROW_RATIO * (25.4 / 72)) + (k - 1) * ARROW_GAP_MM;
 };
-export const PT = { cell: 10, head: 7.4, site: 6.8, note: 7.4, arrow: 15, ref: 11 } as const;
+export const PT = { cell: 10.6, head: 7.6, site: 6.8, note: 7.6, arrow: 20, ref: 10.6 } as const;
 /** A summary table's columns, mm: the row names as wide as the longest (LABEL_MAX_MM at most, where they wrap), each column of numbers as wide as its widest row leaves at most
  *  EMPTY_MAX of it empty, and the table as wide as they add up to, never past the measure (design lead's A10 ruling, 14 Dec pm: tables at the width their content needs; set at the full
  *  measure, a table of three columns of arrows left each 90% empty). */
@@ -95,21 +95,8 @@ function normalRow(cols: readonly { k: string }[], asc: boolean): string {
 /** A line of the table's words never ends on a word alone: the last two stay together ("congestion of zone 3", not "…zone" over a stranded "3"; Lobule 11, review T3, 15 Dec). */
 export const noOrphan = (t: string): string => t.replace(/ (?=[^ ]+$)/, '\u00a0');
 
-/** The marks of a row against the reference: a real arrow, a thick shaft and a solid head, drawn as one filled shape (owner, 16 Dec, on Variceal bleed Table 9: "I hate the arrowheads, use better
- *  ones, not thin ones", then "arrows, not just heads"). The text arrows (↑ ↓) were thin at any size and no heavier face carries a solid arrow with a shaft, so each is a small SVG path,
- *  which the PDF draws as the vector it is (notes-svg-pdf.ts). Taller than wide, the shaft a third of the width, the head the whole of it. A dot stays a dot. */
-export const ARROW_PATH = { up: 'M5 0L10 6L6.7 6L6.7 16L3.3 16L3.3 6L0 6Z', down: 'M5 16L10 10L6.7 10L6.7 0L3.3 0L3.3 10L0 10Z' } as const;
-/** An arrow's proportions: width over height, the gap between a double arrow's two (mm). */
-export const ARROW_RATIO = 10 / 16, ARROW_GAP_MM = 0.9;
-const oneArrow = (dir: 'up' | 'down', cls = ''): string => `<svg class="ar ${dir}${cls}" viewBox="0 0 10 16" aria-hidden="true"><path d="${ARROW_PATH[dir]}"/></svg>`;
-/** A mark as the table's cell prints it: one or two arrows, or the dot. `n` is the card's own arrow: 2 and 1 up, -1 and -2 down, 0 unchanged. */
-export function markHTML(n: number | string | null | undefined, cls = ''): string {
-  const k = Number(n);
-  if (k === 0 || !Number.isFinite(k)) return k === 0 ? '•' : '';
-  return oneArrow(k > 0 ? 'up' : 'down', cls).repeat(Math.min(2, Math.abs(k)));
-}
-/** A table's markup with its arrows said as the text arrows they stand for (↑ ↓), for a test or a reader of the words: the shapes carry no text. */
-export const marksAsText = (h: string): string => h.replace(/<svg class="ar up[^"]*"[\s\S]*?<\/svg>/g, '↑').replace(/<svg class="ar down[^"]*"[\s\S]*?<\/svg>/g, '↓');
+export { ARROW_GAP_MM, ARROW_PATH, ARROW_RATIO, markHTML, marksAsText } from './notes-arrows.ts';
+import { ARROW_GAP_MM, ARROW_RATIO, markHTML, oneArrow } from './notes-arrows.ts';
 /** The card's legend as paper says it: each of its arrows (↑ ↓) is the table's own, small. */
 export const legendHTML = (t: string): string => esc(t).replace(/↑/g, oneArrow('up', ' ar-s')).replace(/↓/g, oneArrow('down', ' ar-s'));
 

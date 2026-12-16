@@ -55,7 +55,7 @@ export async function notesPdf(
   env: { doc: Document; files: FontFiles; lay(win: Window, turn: Turn): Promise<void>; progress(done: number, words: string): void; stats?(t: PdfStats): void },
 ): Promise<Uint8Array> {
   const { doc } = env;
-  // (one frame out of sight, wide, so the sheets lay out at their own size; the paper itself, never the iPhone print dialog's smaller sheet)
+  // (one frame out of sight, wide, so the sheets lay out at their own size: Letter)
   const frame = doc.body.appendChild(Object.assign(doc.createElement('iframe'), { tabIndex: -1 }));
   frame.setAttribute('aria-hidden', 'true'); frame.title = 'The notes being laid out';
   frame.style.cssText = 'position: fixed; left: -10000px; top: 0; width: 2000px; height: 1400px; border: 0; visibility: hidden;';
@@ -127,7 +127,7 @@ export async function makeNotesPdf(
   const late = new Promise<never>((_ok, no) => { timer = clock.afterReal(() => { over = true; no(new Error(`it took over ${PDF_MS / 1000} s`)); }, PDF_MS, 'notes-pdf'); });
   try {
     const made = notesPdf(html, title, {
-      doc: win.document, files: fontFilesAt(new URL('./fonts/pdf/', win.location.href).href), lay: (w, turn) => h.layOutSheets(w, { dialog: false, rest: () => turn.give() ?? undefined }),
+      doc: win.document, files: fontFilesAt(new URL('./fonts/pdf/', win.location.href).href), lay: (w, turn) => h.layOutSheets(w, { rest: () => turn.give() ?? undefined }),
       progress: (done, words) => { if (!over) env.progress(done, words); },
       stats: (t) => { console.info(`[notes] PDF: ${t.sheets} pages, ${t.drawn} of ${t.letters} letters drawn, ${t.lost} without a glyph, ${t.failed} drawing steps failed; `
         + `${t.native} figures drawn as shapes, ${t.asPicture} as pictures${t.why.size ? ` (${[...t.why].slice(0, 4).join('; ')})` : ''}`); },

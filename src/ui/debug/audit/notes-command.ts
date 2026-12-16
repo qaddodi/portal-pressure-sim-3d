@@ -1,9 +1,9 @@
 // ?audit, Notes pages: the command he pastes. It is the same line `npm run notes-pages` takes (scripts/notes-pages.mjs), read here so the page makes the same pages the command does:
-//   npm run notes-pages -- --talks <ids|all|random:N> --pages <all|first|last|middle|1,3,5-7|random:N> --device <letter|iphone|both> [--random-pages N] [--seed S] [--fresh] [--list]
+//   npm run notes-pages -- --talks <ids|all|random:N> --pages <all|first|last|middle|1,3,5-7|random:N> --device <letter> [--random-pages N] [--seed S] [--fresh] [--list]
 // Pure (no page, no clock): the reading of the line, and the choices it makes (which talks, which sheets). The seeded draw is the command's own (mulberry32, the same order of draws), so the
 // same seed picks the same talks and pages here as in the terminal; tests/audit-notes-command.test.ts holds the two together.
 
-export type Device = 'letter' | 'iphone';
+export type Device = 'letter';
 /** The line as it was written: words, not yet checked against the talks. */
 export interface NotesCommand {
   talks: string;
@@ -126,13 +126,11 @@ export function choosePages(spec: string, total: number, rand: () => number): nu
   }
   return [...got].sort((a, b) => a - b);
 }
-/** The devices: letter, iphone, both (or a list). */
+/** The device: letter, the notes' one sheet (`both` is still read, as letter: the iPhone's smaller sheet is gone, 16 Dec 2026). */
 export function chooseDevices(spec: string): Device[] {
   const w = String(spec ?? 'letter').split(/[\s,]+/).filter(Boolean);
-  const out = w.includes('both') ? ['letter', 'iphone'] : w;
-  const ok = (d: string): d is Device => d === 'letter' || d === 'iphone';
-  if (!out.length || !out.every(ok)) throw new Error(`--device is letter, iphone or both (got "${spec}")`);
-  return [...new Set(out)] as Device[];
+  if (!w.length || !w.every((d) => d === 'letter' || d === 'both')) throw new Error(`--device is letter, the notes' one sheet (got "${spec}")`);
+  return ['letter'];
 }
 /** `--random-pages N` across talks: how many sheets each talk gets (N draws over the talks; a talk may get 0). */
 export function spreadRandomPages(n: number, talks: readonly string[], rand: () => number): Record<string, number> {

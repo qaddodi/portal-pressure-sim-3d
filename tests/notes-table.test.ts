@@ -3,6 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
+import { TYPE } from '../src/ui/deck/notes-type.ts';
+import { LABS_PT } from '../src/ui/deck/notes-labs.ts';
 import { ARROW_GAP_MM, ARROW_PATH, ARROW_RATIO, COLUMN_MM, MEASURE_MM, PT, marksAsText, summaryTableHTML, summaryTableCSS } from '../src/ui/deck/notes-table.ts';
 import { readFileSync } from 'node:fs';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
@@ -186,6 +188,9 @@ test('a summary table is as wide as its content needs: its columns hold their wi
 
 test('a summary table is set large: its words at the body size, its arrows and dots much larger and heavy, on both sheets (owner, 16 Dec: "MUCH BIGGER font and bigger bolder arrows in these tables")', async () => {
   // (the sizes are one object, PT; the stylesheet and the planned column widths read it, and the iPhone sheet's tables are the same markup under the same stylesheet)
+  // (every type size a table sets is a step of the notes' scale, never its own: the sizes thread removed 7.4 pt)
+  const steps = new Set(Object.values(TYPE).map(parseFloat));
+  for (const [of, t] of [['PT', PT], ['LABS_PT', LABS_PT]] as const) for (const [k, v] of Object.entries(t)) if (k !== 'arrow') assert.ok(steps.has(v), `${of}.${k} ${v} pt is a step of the type scale`);
   assert.ok(PT.cell >= 10, `the words are 10 pt or more (${PT.cell})`);
   assert.ok(PT.head >= 7.2 && PT.site >= 6.6 && PT.note >= 7.2, 'the heads, the sites over their rows and the notes under a name are over 7 pt, never the 6 pt they were');
   assert.ok(PT.arrow >= 1.4 * PT.cell, `a mark is at least 1.4 times the words (${PT.arrow} pt)`);
@@ -193,9 +198,9 @@ test('a summary table is set large: its words at the body size, its arrows and d
   assert.match(css, new RegExp(`\\.labs\\.tsum \\{[^}]*font-size: ${PT.cell}pt`), 'the table is set at PT.cell');
   // (the arrows are shapes of the table's own size, PT.arrow tall, filled in the cell's colour, a thick shaft under a solid head)
   assert.match(css, new RegExp(`figure\\.tbl \\.ar \\{[^}]*height: ${PT.arrow}pt; width: ${(PT.arrow * ARROW_RATIO).toFixed(2)}pt; fill: currentColor;`), 'each arrow is PT.arrow tall');
-  const shaft = (d: string): number => { const xs = [...d.matchAll(/L([\d.]+) /g)].map((m) => Number(m[1])); return Math.abs(xs[1]! - xs[3]!); };
-  assert.ok(shaft(ARROW_PATH.up) >= 0.3 * 10 && shaft(ARROW_PATH.down) >= 0.3 * 10, 'the shaft is at least a third of the head\'s width: no hairline arrow');
-  assert.match(ARROW_PATH.up, /^M5 0L10 6/, 'a solid head the whole width');
+  // (the shaft is the run between the head's two inner corners, the head the run between its two outer ones)
+  const heft = (d: string): number => { const h = [...d.matchAll(/H([\d.]+)/g)].map((m) => Number(m[1])); const tip = Number(/L([\d.]+) /.exec(d)![1]); return (h[0]! - h[1]!) / (tip - h[2]!); };
+  for (const d of [ARROW_PATH.up, ARROW_PATH.down]) assert.ok(heft(d) >= 0.2 && heft(d) <= 0.3, `the shaft is a quarter of the head's width, neither a hairline nor fat (${heft(d).toFixed(2)})`);
   assert.match(css, /\.labs\.tsum thead th \{ font-size: [\d.]+pt; \}/);
   const sizes = [...css.matchAll(/font-size: ([\d.]+)pt/g)].map((m) => Number(m[1]));
   assert.ok(sizes.length >= 5 && Math.min(...sizes) >= 6.6, `no rule of the table sets type under 6.6 pt (${sizes.join(' ')})`);
