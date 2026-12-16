@@ -38,7 +38,7 @@
  },
  "tests/notes-no-repeats.test.ts": {
   "owner": "Fix the Sites lecture notes PDF (thread)",
-  "why": "The albumin talk's background says post-paracentesis circulatory dysfunction twice (63% the same words, 'Without it, splanchnic vasodilation\u2026' and 'the risk \u2026 may rise above 8 L'); red at the integration branch tip on 14 Dec with this thread's change stashed (checked). A clinical wording, left for his word rather than reworded here.",
+  "why": "The albumin talk's background says post-paracentesis circulatory dysfunction twice (63% the same words, 'Without it, splanchnic vasodilation…' and 'the risk … may rise above 8 L'); red at the integration branch tip on 14 Dec with this thread's change stashed (checked). A clinical wording, left for his word rather than reworded here.",
   "since": "2026-12-14",
   "expires": "2026-12-21"
  },
@@ -59,18 +59,6 @@
   "why": "Passes (160 of 160) but takes 294 s alone in the cloud container, over the gate's 150 s per-file limit; selected by a sinusoid caption change that touches no shader (14 Dec, figure names thread). Needs the build-once fix the gate's 30 s warning asks for.",
   "since": "2026-12-14",
   "expires": "2026-12-21"
- },
- "tests/notes-live-numbers.test.ts": {
-  "owner": "Notes, all remaining work (thread cmsg_01T6SpdbTRmS3a55cuSCiouSWRC5nec478vuYM3a1c4VnX)",
-  "why": "gastric-varices/relation notes: 5575a85d4 made \"2.0 to 8.5 mm\" \"none (\u2026) to 8.5 mm\"; the baked curve now tops at 9.3 mm, so 8.5 is stale. Model number, his word.",
-  "since": "2026-12-15",
-  "expires": "2026-12-22"
- },
- "tests/notes-wrap.test.ts": {
-  "owner": "Check every number against the model (thread)",
-  "why": "Test 'two voices' is red since d97086cec (four case questions read from the model), found by bisect from the figure lane on 16 Dec; the figure lane's own tests in this file pass.",
-  "since": "2026-12-16",
-  "expires": "2026-12-23"
  },
  "tests/notes-journal-iphone.test.ts": {
   "owner": "Fix every word, sentence and comma in notes (thread)",
