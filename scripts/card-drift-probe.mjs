@@ -44,8 +44,8 @@ const READ = () => {
     let n;
     const r = document.createRange();
     while ((n = walker.nextNode())) {
-      // (a reading's hidden sizer holds its widest text for the box's width: not a word of the line)
-      if (n.parentElement?.closest('.dk-roll-sizer')) continue;
+      // (a reading's hidden sizer holds its widest text for the box's width, and its leaving and other values stand stacked in the same box: none is a word of the line)
+      if (n.parentElement?.closest('.dk-roll-sizer, .dk-roll-out, .dk-roll-alts')) continue;
       const s = n.textContent ?? '';
       const re = /\S+/g;
       let m;
@@ -89,8 +89,10 @@ const READ = () => {
     // (a word broken at its hyphen stands on two lines: its last rect's line counts too)
     const tops = [...new Set(ws.flatMap((x) => [x.t, x.tl]))].sort((a, b) => a - b);
     const lines = [];
-    for (const t of tops) if (!lines.length || t - lines[lines.length - 1] > 2) lines.push(t);
-    const lineOf = (t) => lines.findIndex((l, i) => t >= l - 2 && (i === lines.length - 1 || t < lines[i + 1] - 2));
+    // (a line's words share a top to within half a line: a reading rolling in stands a few px off its line while its glide runs)
+    const half = (parseFloat(cs.lineHeight) || px(cs.fontSize) * 1.4) / 2;
+    for (const t of tops) if (!lines.length || t - lines[lines.length - 1] > half) lines.push(t);
+    const lineOf = (t) => lines.findIndex((l, i) => t >= l - half && (i === lines.length - 1 || t < lines[i + 1] - half));
     return {
       cls: el.className && typeof el.className === 'string' ? el.className : el.tagName.toLowerCase(), tag: el.tagName.toLowerCase(),
       top: b.top, h: b.height, w: b.width, cw: el.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight),
@@ -147,7 +149,6 @@ const worker = async () => {
             still = landed && sig === last ? still + 1 : 0; last = sig;
           }
           const st = m.useUi.getState(), stop = st.stops[k];
-          // eslint-disable-next-line no-new-func
           const read = new Function(`return (${READS})()`)();
           return { stop: k, slide: stop?.kind === 'slide' ? stop.slide.id : stop?.kind ?? null, landed: still >= 5, ...read };
         }, [k, READ.toString()]);
