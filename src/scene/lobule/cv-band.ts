@@ -6,6 +6,7 @@
 // (tests/cv-band.test.ts judges the colours and the relief without a GPU).
 import { glslNum as F } from '../cel-glsl.ts';
 import { RELIEF_G, reliefS } from './relief.ts';
+import { clamp } from '../../shared/num.ts';
 
 /** 2D's CV_FILL: the share of the lumen the scar takes at most. */
 export const CV_FILL = 0.55;
@@ -22,7 +23,6 @@ export const CV_EASE_P = 0.02;
 /** The collar's reach past the wall, in the vein's own ring radius (rcv0) at growth 0 and its extra per growth. */
 export const CV_COLLAR0 = 0.1, CV_COLLAR_K = 0.85;
 
-const clamp = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x));
 const smooth = (e0: number, e1: number, x: number): number => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
 const smoother = (t0: number): number => { const t = clamp(t0, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 

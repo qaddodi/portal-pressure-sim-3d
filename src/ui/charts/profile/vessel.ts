@@ -19,8 +19,6 @@ export interface VesselBox {
 }
 /** The room above the line for the zone names, px. */
 export const NAME_ROOM = 30;
-/** The band's height a scale needs: the names' room and the three tracks with air above and below. */
-export const bandNeed = (k: number) => Math.round(NAME_ROOM + 2 * (19 * k + 8));
 /** The line's scale for a band this wide (a Mac pane's 568 px chart draws at 1.3, a phone's 408 at about 1.05). */
 export const vesselScale = (w: number) => Math.min(1.3, Math.max(0.9, 0.4 + w * 0.0016));
 

@@ -16,6 +16,7 @@ import { baseName, ratingTok } from './menu-pure.generated.js';
 import { PSG_TARGET } from '../../../engine/hales/portal/pressure-cuts.js';
 import { curveHeight } from '../curve/frame.ts';
 import { columnLabels, groupMarks, midline, nameLines, type LabelLine, type Placed } from '../dot-labels.ts';
+import { clamp } from '../../../shared/num.ts';
 
 type Any = any;
 /** One treatment's dot: the model's reading for it, in shown units (menuPoints). */
@@ -27,7 +28,6 @@ export interface MenuSpec { dots: readonly MenuDot[]; base: MenuBase | null; bas
 const H = { host: 'curve' };
 /** every dot's radius, in type sizes (one size; the ring is a little larger, 0.45) */
 const DOT_R = 0.42;
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const X_NAME = 'Shunted share of the blood, %';
 const X_AX = { name: X_NAME, unit: '%', d: 0, k: 'shunt' };
 /** a shunt fraction as the share shown (the tile's own ×100) */

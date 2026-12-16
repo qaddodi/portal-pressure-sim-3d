@@ -23,10 +23,10 @@ import {
 import {
   GATES, GUTTER, HEAD, figLayout, mmWord, dpWord, ppgWord, waistWord, sampleAt, xOf, vTop, pTop,
 } from './copied/figure-parts.copied.js';
+import { clamp } from '../../../shared/num.ts';
 
 export type TipsLens = 'velocity' | 'pressure';
 const H = { host: 'stent' };
-const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const mul = (c: Rgba, k: number): Rgba => [c[0], c[1], c[2], c[3] * k];
 const mix = (a: Rgba, b: Rgba, t: number): Rgba => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t];
 /** The 2D figure's word sizes: the gates' and the brackets' numbers 12, the veins' names and the chart's captions 11 (the chart type's floor is 12 px, looks.ts MIN_WORD). */

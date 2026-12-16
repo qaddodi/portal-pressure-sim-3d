@@ -4,9 +4,9 @@ import { NODES } from '../../../engine/hales/portal/topology.js';
 import { tissueP, sinusoidPull, pushOfHepLymph } from '../../../engine/hales/portal/lymph.js';
 import { lymphDay, LYMPH_UNIT } from './lymph-day.generated.js';
 import { fmt } from '../fmt.ts';
+import { clamp } from '../../../shared/num.ts';
 
 export { LYMPH_UNIT };
-const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const NI: Record<string, number> = Object.fromEntries((NODES as { id: string }[]).map((n, i) => [n.id, i]));
 /** A share of the plasma's protein, 0 to 1 (a few percent over 1 is the engine's own rounding), or null. */
 const share = (x: unknown): number | null => { const v = x == null ? null : +(x as number); return v != null && Number.isFinite(v) && v >= 0 && v <= 1.5 ? v : null; };

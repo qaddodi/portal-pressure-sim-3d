@@ -8,8 +8,6 @@ const rules = new Map<string, ShuntCap>();
 export function registerShuntCaps(list: ReadonlyMap<string, ShuntCap>): void { rules.clear(); for (const [k, v] of list) rules.set(k, v); }
 /** The ids of the shunts that carry a cap. */
 export const cappedShuntIds = (): string[] => [...rules.keys()];
-/** The origin vein's edge of a capped shunt. */
-export const shuntSourceOf = (id: string): string | undefined => rules.get(id)?.source;
 /** The diameter (mm) a shunt is DRAWN at: its own, but never wider (drawn) than its origin vein as drawn. `dOf` gives an edge's diameter, undefined when unknown; a vessel with no rule keeps `d`. */
 export function drawnShuntD(id: string, d: number | undefined, dOf: (edge: string) => number | undefined): number | undefined {
   const r = rules.get(id);

@@ -6,9 +6,9 @@ import { EDGE_PATH_2D as TODAY_PATH_2D } from '../anatomy/source.ts';
 import { PLACED_Z } from '../anatomy/placed-network.ts';
 import { aroundEso, onEso, ESO_VARIX_GAP } from '../anatomy/eso-wall.ts';
 import { UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../frame2d.ts';
+import { clamp } from '../../shared/num.ts';
 
 export type P2 = [number, number];
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth01 = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const wiggleAt = (amp: number, env: number, d: number, k: number, seed: number) => amp * env * Math.sin(d * k + seed);   // (wiggle-math.js: the second harmonic is parked at 0)

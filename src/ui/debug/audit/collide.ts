@@ -228,5 +228,3 @@ export function readCollide(doc: Document = document, win: Window = window, styl
   return { vw, vh, safe: safeEdges(doc, st), parts, obstacles };
 }
 
-/** The collisions of the page as it stands: what a capture writes into its slide's state file beside `cards`. */
-export const readHits = (doc: Document = document, win: Window = window): Hit[] => judgeCollisions(readCollide(doc, win));

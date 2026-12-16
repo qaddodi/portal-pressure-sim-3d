@@ -6,6 +6,7 @@ import { LYMPH, sinusoidPull, tissueP } from '../../engine/hales/portal/lymph.js
 import { ORIGIN_N, originFractions, oxygenSat } from '../lenses/blood-model.ts';
 import { TRACT_AREA, areaAt } from './growth.ts';
 import { liverOverflow } from '../disease/dew.ts';
+import { clamp } from '../../shared/num.ts';
 
 const NI: Record<string, number> = Object.fromEntries((NODES as { id: string }[]).map((n, i) => [n.id, i]));
 const EI: Record<string, number> = Object.fromEntries((EDGES as { id: string }[]).map((e, i) => [e.id, i]));
@@ -13,7 +14,6 @@ const EI: Record<string, number> = Object.fromEntries((EDGES as { id: string }[]
 // (a: the arterial blood into the sinusoids, out of the lobe's arterial plexus: the lobar artery A_HR also carries the arterioportal shunt, engine topology ARTERIAL_PLEXUS)
 export const LOBE = { pv: 'RPV', sin: 'SIN_R', cv: 'CV_R', hv: 'RHV', q: 'SIN_RR', a: 'PBP_RS', pre: 'PRE_R', post: 'POST_R_RHV' } as const;
 
-const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 export const smooth = (a: number, b: number, x: number): number => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 /** The healthy patient's reference (the engine's `healthyProfile`): node pressures and edge flows, and the healthy hepatic lymph (mL/min). */

@@ -56,8 +56,6 @@ export async function primeKept(id: string, mine: object | null = null): Promise
   if (has) known.add(k); else known.delete(k);
   return has;
 }
-/** In the tap: whether talk `id`'s figures were found kept by `primeKept`. */
-export const keptNow = (id: string, mine: object | null = null): boolean => !!buildNow() && known.has(keepKey(buildNow(), id, mine));
 
 /** Talk `id`'s kept figures (block id to SVG), or null. */
 export async function readKept(id: string, mine: object | null = null): Promise<Map<string, string> | null> {

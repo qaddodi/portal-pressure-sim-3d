@@ -5,10 +5,10 @@
 import { withAlpha, type Rgba } from '../../charts/colour.ts';
 import type { Shape } from '../../charts/scene.ts';
 import { ribbon } from './bleed.ts';
+import { clamp } from '../../../shared/num.ts';
 
 export const JET_SEG = 18;
 export const TIP_DROPS = 7;
-const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 const smooth = (e0: number, e1: number, x: number) => { const u = clamp((x - e0) / (e1 - e0), 0, 1); return u * u * (3 - 2 * u); };
 const frac = (x: number) => x - Math.floor(x);
 const hash = (i: number) => frac(Math.sin(i * 12.9898 + 4.1) * 43758.5453);

@@ -17,6 +17,7 @@ import { tableH } from '../../layout/chart-box.ts';
 import { caseCallouts } from '../../deck/from2d/card-tiles.js';
 import { hvpgBesideStent, PSG } from '../../../engine/hv-flag.ts';
 import { varixFloorWord } from '../../../shared/cuts.ts';
+import { clamp } from '../../../shared/num.ts';
 
 type Any = any;
 /** The 2D tool object (a deck slide's `tool: { kind: 'curve', … }`), as the 2D app reads it. */
@@ -46,7 +47,6 @@ export interface CurveOut {
   names?: { placed: Placed[]; groups: { x: number; y: number; r: number; ms: { x: number; y: number; r: number; txt: string }[] }[]; dr: number };
 }
 
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const tokOf = (v: string) => v.replace(/^--/, '');
 /** A text's width as the layout reckons it before it is drawn (2D: near enough). */
 // (a word's width as Inter draws it: measure(), never a guess from its letter count; lint rule guessed-text-width)

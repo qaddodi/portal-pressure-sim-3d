@@ -69,9 +69,6 @@ export function sinusoidCorners(): Vec3[] {
   return out;
 }
 
-/** Healthy diameter of every topology edge (mm), the reference the engine's live diameter swells against. */
-export const BASE_D = new Map<string, number>((EDGES as { id: string; d?: number }[]).map((e) => [e.id, e.d ?? 1]));
-
 export interface SceneOptions {
   look?: LookId;
   phone?: boolean;
