@@ -2051,7 +2051,8 @@ function growAll(root: HTMLElement, seen = new Map<Element, string>()): void {
 function trimCharts(root: HTMLElement): void {
   for (const k of elKids(root)) {
     if (k.tagName.toLowerCase() !== 'svg') { trimCharts(k); continue; }
-    if (!k.closest('figure.pic')) continue;
+    // (an arrow of a table's cell or legend (notes-table.ts ARROW_PATH) is no chart: its box is its drawing, and cut with air round it it printed at 0.7 of its size)
+    if (!k.closest('figure.pic') || k.closest('table') || k.classList.contains('ar')) continue;
     const vb = (k.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number), read = (k as Element & { getBBox?: () => { x: number; y: number; width: number; height: number } }).getBBox;
     if (vb.length !== 4 || vb.some((v) => !Number.isFinite(v)) || !read) continue;
     const bb = read.call(k);

@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
-import { COLUMN_MM, MEASURE_MM, PT, summaryTableHTML, summaryTableCSS } from '../src/ui/deck/notes-table.ts';
+import { ARROW_GAP_MM, ARROW_PATH, ARROW_RATIO, COLUMN_MM, MEASURE_MM, PT, marksAsText, summaryTableHTML, summaryTableCSS } from '../src/ui/deck/notes-table.ts';
 import { readFileSync } from 'node:fs';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { TABLE_SLOT } from '../src/ui/deck/notes-labs.ts';
@@ -21,13 +21,13 @@ test('the Sites summary prints as a table across both columns: every patient, th
   assert.match(html, /^<figure class="pic wide tbl" style="--tw:[\d.]+mm"><table class="labs tsum"/, 'a wide figure: the page lays it across both columns');
   for (const t of ['Healthy', 'Portal vein thrombosis', 'Schistosomiasis', 'Cirrhosis', 'Sinusoidal obstruction syndrome', 'Budd–Chiari syndrome', 'Right heart failure']) assert.ok(html.replace(/\u00a0/g, ' ').includes(t), t);
   assert.match(html, /<tr class="ref">/, 'the reference row is marked');
-  assert.match(html, /<span class="ta">▲/, 'the other rows carry arrows');
+  assert.match(html, /<span class="ta"><svg class="ar up"/, 'the other rows carry arrows');
   // (owner, 14 Dec 9:54 AM ET: "arrows only in tables no numbers"): a patient's cell is its arrow alone; the numbers are the reference row's and the normal ranges'
   const cells = [...html.matchAll(/<tr>(?:(?!<\/tr>)[\s\S])*<\/tr>/g)].map((m) => m[0]).filter((r) => !r.includes('th-site') || true).flatMap((r) => [...r.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1]!));
   assert.ok(cells.length > 0, 'the patients\' rows have cells');
-  for (const c of cells) assert.doesNotMatch(c.replace(/<span class="ls">[^<]*<\/span>/, ''), /\d/, `a patient's cell prints no number: ${c}`);
+  for (const c of cells) assert.doesNotMatch(c.replace(/<span class="ls">[^<]*<\/span>/, '').replace(/<svg[\s\S]*?<\/svg>/g, ''), /\d/, `a patient's cell prints no number: ${c}`);
   assert.match(html, /<tr class="ref">[\s\S]*?<span class="n">\d/, 'the reference row carries its numbers');
-  assert.match(html, /<b class="tk-no">Table 1<\/b><span class="fk-name"> [^<]*[a-z][^<]*\.<\/span>/, 'numbered, with the legend as its caption');
+  assert.match(html, /<b class="tk-no">Table 1<\/b><span class="fk-name"> [\s\S]*[a-z][\s\S]*\.<\/span>/, 'numbered, with the legend as its caption');
   assert.doesNotMatch(html, /fk-no/, 'never in the figures\' sequence (notes-pages.ts renumber makes every fk-no a Fig.)');
   assert.equal(summaryTableHTML(d, [s], (id) => (id === 'sin' ? null : fps[id] ?? null), 1, () => healthy), '', 'a number not known: no table, never a stand-in');
 });
@@ -125,6 +125,8 @@ test('a table of trials goes across both columns as a summary table does, never 
 type Face = { upem: number; cmap: Record<string, number>; adv: number[] };
 const face = (w: number): Face => JSON.parse(readFileSync(`public/fonts/pdf/inter-${w}-14.json`, 'utf8')) as Face;
 const SYM = JSON.parse(readFileSync('public/fonts/pdf/symbols-400-14.json', 'utf8')) as Face;
+// (a run of marks: each arrow a shape PT.arrow tall and ARROW_RATIO as wide, a gap between a double's two; a dot the face's bullet at 1.7 times the words)
+const markWidth = (r: string): number => (/^[↑↓]+$/.test(r) ? r.length * PT.arrow * ARROW_RATIO * (25.4 / 72) + (r.length - 1) * ARROW_GAP_MM : [...r].reduce((a, c) => a + realMm(c, PT.cell * 1.7, 600), 0));
 const realMm = (t: string, pt: number, w: number, track = 0, caps = false): number => {
   const f = face(w);
   let em = 0;
@@ -137,7 +139,7 @@ const realMm = (t: string, pt: number, w: number, track = 0, caps = false): numb
 
 test('a summary table is as wide as its content needs: its columns hold their widest row, none more than 40% empty there, flush left; one that fits a column is set in it (A10 ruling)', async () => {
   const ids = [...new Set([...builtinDecks().map((x) => x.id), ...lazyDecks().map((x) => x.id)])];
-  const strip = (t: string): string => t.replace(/<span class="(ls|th-site)">[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
+  const strip = (t: string): string => marksAsText(t).replace(/<span class="(ls|th-site)">[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
   let n = 0;
   for (const id of ids) {
     const d = (await loadBuiltin(id))!;
@@ -161,11 +163,11 @@ test('a summary table is as wide as its content needs: its columns hold their wi
         const span = Number(/colspan="(\d)"/.exec(attrs!)?.[1] ?? 1), t = strip(inner!);
         const head = /<thead>[\s\S]*$/.test(html.slice(0, html.indexOf(body!))) && !html.slice(0, html.indexOf(body!)).includes('<tbody>');
         // (the sizes are the table's own, PT: its words, its heads, the reference row's numbers and the arrows and dots)
-        const arrows = /^[▲▼•○\s]+$/.test(t);
+        const arrows = /^[↑↓•○\s]+$/.test(t);
         // (a cell of a number and its arrow: the number at the words' size, the arrow at its own)
-        const runs = tag === 'th' || arrows ? [t] : t.split(/([▲▼•○]+)/).filter(Boolean);
+        const runs = tag === 'th' || arrows ? [t] : t.split(/([↑↓•○]+)/).filter(Boolean);
         const w = head ? realMm(t, PT.head, cls === ' class="tu"' ? 400 : 600, cls === ' class="tu"' ? 0 : 0.12, cls !== ' class="tu"')
-          : runs.reduce((a, r) => a + (/^[▲▼•○]+$/.test(r) ? realMm(r, PT.arrow, 600) : realMm(r, cls === ' class="ref"' && tag === 'td' ? PT.ref : PT.cell, tag === 'th' ? 500 : cls === ' class="ref"' ? 600 : 400)), 0);
+          : runs.reduce((a, r) => a + (/^[↑↓•○]+$/.test(r) ? markWidth(r) : realMm(r, cls === ' class="ref"' && tag === 'td' ? PT.ref : PT.cell, tag === 'th' ? 500 : cls === ' class="ref"' ? 600 : 400)), 0);
         // (a site's name over its rows, in small spaced capitals, stands in the row names' column too)
         const site = /<span class="th-site">([\s\S]*?)<\/span>/.exec(inner!)?.[1];
         if (span === 1) widest[j] = Math.max(widest[j]!, w, site ? realMm(strip(site), PT.site, 600, 0.12, true) : 0);
@@ -189,7 +191,11 @@ test('a summary table is set large: its words at the body size, its arrows and d
   assert.ok(PT.arrow >= 1.4 * PT.cell, `a mark is at least 1.4 times the words (${PT.arrow} pt)`);
   const css = summaryTableCSS('.S');
   assert.match(css, new RegExp(`\\.labs\\.tsum \\{[^}]*font-size: ${PT.cell}pt`), 'the table is set at PT.cell');
-  assert.match(css, new RegExp(`\\.labs\\.tsum \\.ta \\{ font-size: ${(PT.arrow / PT.cell).toFixed(2)}em; line-height: 1; font-weight: 600; \\}`), 'the arrows are large and in the heaviest weight the PDF carries');
+  // (the arrows are shapes of the table's own size, PT.arrow tall, filled in the cell's colour, a thick shaft under a solid head)
+  assert.match(css, new RegExp(`figure\\.tbl \\.ar \\{[^}]*height: ${PT.arrow}pt; width: ${(PT.arrow * ARROW_RATIO).toFixed(2)}pt; fill: currentColor;`), 'each arrow is PT.arrow tall');
+  const shaft = (d: string): number => { const xs = [...d.matchAll(/L([\d.]+) /g)].map((m) => Number(m[1])); return Math.abs(xs[1]! - xs[3]!); };
+  assert.ok(shaft(ARROW_PATH.up) >= 0.3 * 10 && shaft(ARROW_PATH.down) >= 0.3 * 10, 'the shaft is at least a third of the head\'s width: no hairline arrow');
+  assert.match(ARROW_PATH.up, /^M5 0L10 6/, 'a solid head the whole width');
   assert.match(css, /\.labs\.tsum thead th \{ font-size: [\d.]+pt; \}/);
   const sizes = [...css.matchAll(/font-size: ([\d.]+)pt/g)].map((m) => Number(m[1]));
   assert.ok(sizes.length >= 5 && Math.min(...sizes) >= 6.6, `no rule of the table sets type under 6.6 pt (${sizes.join(' ')})`);
@@ -197,6 +203,6 @@ test('a summary table is set large: its words at the body size, its arrows and d
   const d = (await loadBuiltin('sites'))!;
   const s = d.slides.find((x) => x.table?.of.length)!;
   const html = summaryTableHTML(d, [s], () => sick(20, 12), 1, () => healthy);
-  assert.match(html, /<span class="ta">▲/);
+  assert.match(html, /<span class="ta"><svg class="ar up"/);
   assert.doesNotMatch(html, /font-size/, 'no inline size overrides the table\'s type');
 });
