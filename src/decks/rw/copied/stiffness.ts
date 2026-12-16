@@ -115,10 +115,10 @@ const STIFFNESS_DATA: CopiedDeck = {
    "line": "LSM is {lsm}, with an HVPG of {hvpg}. The rule of 5 for LSM, {fact:lsm.rule-of-5}, grades the risk: each step up is a higher risk of decompensation and death.",
    "notes": "In Baveno VIII the relative risks rise step by step with each higher LSM band, independently of the cause of the liver disease (LoE 1 for the prognostic information, LoE 2 for the rule of 5). Drag Fibrosis to carry his LSM across the four values. An LSM {fact:lsm.lt-10-kpa} makes compensated advanced chronic liver disease (cACLD) unlikely, and {fact:lsm.gt-15-kpa} makes it highly likely. Baveno VIII also says that {fact:stiffness.range-10-to-15-kpa} suggests cACLD, and that the rule-out holds only in the absence of other clinical signs. LSM also rises with hepatic inflammation (a hepatitis flare, alcohol), cholestasis and congestion, so read a high value in its clinical context. In this illustration the LSM follows the sinusoidal gradient and the hepatic venous pressure, which is why it rises with the HVPG. In patients the LSM correlates with the HVPG up to about 12 mmHg and only loosely above it, so the relation drawn here is tighter than a patient's. Sources: Baveno VIII 1.8.",
    "ask": [
-    "Why can LSM rule CSPH in or out, yet not track an HVPG {fact:hvpg.gt-12-mmhg}?",
-    "Above {fact:hvpg.range-10-to-12-mmhg} the HVPG rises mostly with portal inflow and vascular tone, which LSM does not measure."
+    "Why can LSM rule CSPH in or out, yet not track an HVPG above {fact:hvpg.above-10-mmhg}?",
+    "Above {fact:hvpg.above-10-mmhg} the HVPG rises mostly with portal inflow and vascular tone, which LSM does not measure."
    ],
-   "caseQ": "Why can LSM rule CSPH in or out, yet not track an HVPG {fact:hvpg.gt-12-mmhg}?"
+   "caseQ": "Why can LSM rule CSPH in or out, yet not track an HVPG above {fact:hvpg.above-10-mmhg}?"
   },
   {
    "id": "fibrosis-lobule",
