@@ -107,11 +107,11 @@ export function readScriptLink(): string | boolean {
   return id;
 }
 
-/** Opens a talk by id at a slide; says so when there is none. */
-export function present(id: string, at = 0): boolean {
+/** Opens a talk by id at a slide (by its id where given, deck/slide-at.ts; else its number); says so when there is none. */
+export function present(id: string, at = 0, slide: string | null = null): boolean {
   if (!knownTalk(id)) { talkMissing(); return false; }
   useShell.getState().closeAll();
-  return startTalk(id, at);
+  return startTalk(id, at, slide);
 }
 /** Print notes (owner, 13 Dec 2026: the slides' figures with their labels, "render Mac size so the notes are always good anywhere I open them"): the notes open in a tab of their own
  *  (./?notes=<id>&tab, deck/figures/notes-page.ts), which shows only the notes' own loading screen (index.html html[data-page="notes"], never the app's cover), draws each figure in a Mac-size
@@ -125,4 +125,4 @@ export const notes = (id: string): void => {
   if (w) { try { w.opener = null; } catch { /* (a tab of another origin's rules) */ } return; }
   location.replace(url);
 };
-export const presenterView = (id: string, at = 0): void => { if (!canPresenterView()) return; const ok = openPresenterView(); if (!ok) say(W.noNotesWindow, 'bad'); present(id, at); };
+export const presenterView = (id: string, at = 0, s: string | null = null): void => { if (!canPresenterView()) return; if (!openPresenterView()) say(W.noNotesWindow, 'bad'); present(id, at, s); };
