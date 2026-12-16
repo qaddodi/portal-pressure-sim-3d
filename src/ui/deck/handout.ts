@@ -441,7 +441,8 @@ ${READOUT_CSS}
   font-size: calc(var(--e) * ${BODY.size}); line-height: calc(var(--e) * ${BODY.line});
   letter-spacing: .003em; color: var(--ink-2); }
 /* (the section a later question is from, a small line of capitals over it: the number stands level with the question) */
-.full.paged .later .from { display: block; margin: 0 0 calc(var(--e) * .7mm); font-size: calc(var(--e) * 6.4pt); line-height: calc(var(--e) * 8pt); font-weight: 600;
+/* (never under micro, whatever the review is squeezed to: at --e .88 it drew at 5.6 pt, under the scale's smallest step, in 25 talk and sheet pairs; headings audit, his pick 15 Dec) */
+.full.paged .later .from { display: block; margin: 0 0 calc(var(--e) * .7mm); font-size: max(${TYPE.micro}, calc(var(--e) * 6.4pt)); line-height: max(8pt, calc(var(--e) * 8pt)); font-weight: 600;
   letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
 .full.paged .later li::before { top: calc(var(--e) * (var(--g) * 3.1mm + 2.3mm)); }
 .full.paged .later .qhead li::before, .full.paged .col > .later > ol:first-child > li::before { top: calc(var(--e) * 3.8mm); }
