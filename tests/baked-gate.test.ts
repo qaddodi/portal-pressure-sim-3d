@@ -13,6 +13,13 @@ test('which loads read the bake: a preset with years of disease and no days of i
   assert.equal(readsBaked({ type: 'preset', id: 'cirr-decomp' }, days), true);
   assert.equal(readsBaked({ type: 'preset', id: 'cirr-decomp', days: 30 }, days), false, 'its own days: not the baked key');
   assert.equal(readsBaked({ type: 'params' }, days), false);
+  // a deck's chain and presetMetrics restore a baked patient too (hales-engine PR 103), so a second engine's first message, a chain, starts the fetch and waits for it
+  assert.equal(readsBaked({ type: 'sequence', steps: [{ preset: 'healthy' }, { params: {} }] }, days), false, 'a chain of no baked patient');
+  assert.equal(readsBaked({ type: 'sequence', steps: [{ params: {} }, { preset: 'cirr-decomp' }] }, days), true);
+  assert.equal(readsBaked({ type: 'sequence', steps: [{ preset: 'cirr-decomp', presetDays: 30 }] }, days), false, 'a preset with days of its own is simulated');
+  assert.equal(readsBaked({ type: 'sequence', steps: null }, days), false);
+  assert.equal(readsBaked({ type: 'presetMetrics', ids: ['healthy', 'budd-chiari'] }, days), true);
+  assert.equal(readsBaked({ type: 'presetMetrics', ids: ['healthy'] }, days), false);
 });
 
 test('healthy runs at once while the file is fetched; a baked preset waits for it and everything after it keeps its order', async () => {

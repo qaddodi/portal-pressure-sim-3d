@@ -1068,15 +1068,15 @@
   "quote": "213 patients with cirrhosis and portal hypertension (minimal HVPG of 6 mm Hg) to timolol or placebo",
   "evidence": "RCT, 213 patients"
  },
- "hvpg.gt-12-mmhg": {
+ "hvpg.above-10-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "2a87c469b22c",
-  "status": "partial",
-  "source": "AASLD 2024 (statement on spleen stiffness); EASL 2021",
-  "quote": "AASLD: \"When HVPG values exceed 10 mm Hg, spleen stiffness measurements (SSM) by TE show a stronger correlation with HVPG than LSM\"; EASL 2021: LSM \"linear correlation with HVPG is good but not excellent (AUROC 0.67-0.86)\"",
+  "hash": "b5f06605a4d0",
+  "status": "verified",
+  "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (society-hosted copy)",
+  "quote": "\"When HVPG values exceed 10 mm Hg, spleen stiffness measurements (SSM) by TE show a stronger correlation with HVPG than LSM\"",
   "evidence": "practice guidance text",
-  "note": "The guidance says above 10 mmHg, the slide says above 12. A 2D shear-wave study (PMC7790429) found a linear LSM-HVPG relation up to 30 mmHg, so the plateau is contested."
+  "note": "Replaces \">12 mmHg\" and \"10 to 12 mmHg\" on the Stiffness slide (16 Dec 2026). The slide's mechanism, that above this the HVPG follows inflow and tone, is the talk's own."
  },
  "hvpg.lt-10-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1144,16 +1144,6 @@
   "quote": "HVPG values >5 mmHg indicate sinusoidal portal hypertension",
   "evidence": "A.1",
   "note": "Lower end \"1\" is not stated."
- },
- "hvpg.range-10-to-12-mmhg": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "a69ac59eac83",
-  "status": "partial",
-  "source": "AASLD 2024 (statement on spleen stiffness)",
-  "quote": "\"When HVPG values exceed 10 mm Hg, spleen stiffness ... show a stronger correlation with HVPG than LSM\"",
-  "evidence": "practice guidance text",
-  "note": "The guidance gives 10, not 10 to 12. The slide's mechanism (inflow and tone above that range) is the talk's own."
  },
  "imaging.every-3-months": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1294,17 +1284,17 @@
   "source": "No primary study found",
   "quote": "—",
   "evidence": "—",
-  "note": "Two educational pages give 24 to 72 hours for hemodilution; no primary paper or guideline does. APASL 2025 gives no window."
+  "note": "No primary study found. Two educational pages give 24 to 72 hours; a Medscape workup page says redistribution begins after 8 to 12 hours, and a historical review gives a human plasma refill of 20 to 40 hours. Not contradicted, but it is a physiology teaching range."
  },
  "interval.range-4-to-6-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
   "hash": "da66cd7cd7ce",
-  "status": "unsourced",
-  "source": "Gines et al., Gastroenterology 2002 (PMID 12454841) was checked",
-  "quote": "—",
-  "evidence": "—",
-  "note": "The RCT shows TIPS lowers ascites recurrence but gives no time to resolution or an 80% figure."
+  "status": "partial",
+  "source": "Asia-Pacific guideline on ascites (Hepatol Int 2023, doi 10.1007/s12072-023-10536-7), seen as a search summary; Gines 2002 (PMID 12454841)",
+  "quote": "\"ascites will resolve slowly over 4-6 months in approximately 80% of patients\" (APASL; a general ascites statement, not TIPS-specific)",
+  "evidence": "guideline text, not read in full",
+  "note": "The slide attaches it to TIPS. The Gines RCT abstract gives no time to resolution. Not contradicted; the TIPS-specific figure is unsourced."
  },
  "interval.range-6-to-12-weeks": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1367,11 +1357,11 @@
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
   "hash": "af04ed9f5145",
-  "status": "unsourced",
-  "source": "EASL 2016 and Plessier 2010 (PMID 19821530) were checked",
-  "quote": "—",
-  "evidence": "—",
-  "note": "Plessier: recanalisation in 39% of portal veins after a median 234 days. The timing of cavernous transformation is not stated in what I read."
+  "status": "partial",
+  "source": "De Gaetano et al., AJR 1995;165:1151 (PMID 7572494); Turnes 2008 (PMID 19081529)",
+  "quote": "De Gaetano: cavernous transformation \"developed within 6-20 days\" of the acute thrombosis (as summarised in a search result); Turnes: varices \"appeared as early as 1 month after APVT\", mostly during the first year",
+  "evidence": "Doppler series; retrospective cohort",
+  "note": "\"Within 6 months\" is later than the published onset of cavernous transformation, so it is not contradicted. I did not read the AJR paper in full."
  },
  "interval.within-6-weeks": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1681,16 +1671,6 @@
   "quote": "systolic arterial pressure <90 mmHg or mean arterial pressure <65 mmHg",
   "evidence": "4.6 LoE 2; agreement 95%",
   "note": "Citation corrected 16 Dec 2026 (was cited as 4.7). As pressure.below-65-mmhg."
- },
- "pressure.ge-2-mmhg": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "4c2a97e123cb",
-  "status": "partial",
-  "source": "Hepatic venous pressure gradient after BRTO, BMC Gastroenterol 2022 (PMID 36550416)",
-  "quote": "\"Post-HVPG increased compared to pre-HVPG in 21 out of 36 patients (58%), and post-HVPG was overall significantly higher compared to pre-HVPG (P = 0.009)\"",
-  "evidence": "retrospective, 36 patients",
-  "note": "The direction is supported. The size, 2 mmHg or more, is not in the abstract."
  },
  "pressure.gt-12-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
@@ -2101,11 +2081,11 @@
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
   "hash": "441afbb73bbf",
-  "status": "unsourced",
-  "source": "Plessier 2010 and Turnes 2008 (PMID 19081529) were checked",
-  "quote": "—",
-  "evidence": "—",
-  "note": "The \"62% within a week, under 20% later\" figures are from EASL 2025 as the talk cites it, which I could not read. Turnes: recanalisation depends on early heparin, no 62% in the abstract. Plessier gives the 39/80/73% the same note quotes."
+  "status": "partial",
+  "source": "Turnes et al., Clin Gastroenterol Hepatol 2008;6:1412 (PMID 19081529), as quoted by a Clinical Liver Disease consult article (PMC6726384)",
+  "quote": "Consult article: \"recanalization was 60% when anticoagulation was started within the first week of diagnosis; however, it decreased to 20% when it was started later\"; Turnes abstract: recanalisation rates \"were influenced by the precocity of heparin administration\"",
+  "evidence": "retrospective, 38 patients",
+  "note": "The talk says 62% and under 20% (EASL 2025, which I could not open). The Turnes abstract gives no percentage; the 60% and 20% come from the consult article."
  },
  "share.under-50-pct": {
   "name": "Source check (Claude, against the readable source text)",

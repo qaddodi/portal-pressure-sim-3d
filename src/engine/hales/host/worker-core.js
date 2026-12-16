@@ -129,10 +129,17 @@ function whatIfFrom(snapIn, patch) {
 }
 /** The key a loaded patient's snapshot is kept under: the preset, its days, the seed. The app's build bakes snapshots under it (createCore's `baked`). */
 export const keptKey = (id, days, seed) => `${id}|${days ?? ''}|${seed}`;
-function* loadPresetKept(e, kept, id, opts) {
-  const key = keptKey(id, opts.days, e.params.seed), k = kept.get(key);
+/** `from.baked`: the app build's baked patients (createCore's `baked`, made on restingEngine, bake-patients.mjs): a patient not yet kept is restored from there instead of simulated.
+ *  `from.fresh`: `e` is a fresh Engine (a deck's chain, a presetMetrics read), not the bedside's resting one. A restingEngine's snapshot carries the beat clock it ran for 40 s (`cyc`, 40.71); a
+ *  patient loaded on a fresh Engine carries 0, and nothing else differs (test/baked-presets.mjs, every baked preset), so a restore into a fresh Engine sets the beat clock to the fresh one's
+ *  0: the chain gets the numbers a load would have given it, to the last digit. */
+function* loadPresetKept(e, kept, id, opts, from = {}) {
+  const key = keptKey(id, opts.days, e.params.seed);
+  let k = kept.get(key);
+  if (!k) { const b = from.baked?.get(key); if (b) k = b.snap ? { snap: b.snap } : { snap: b }; }
   if (k) {
     e.restore(k.snap);   // (the snapshot carries the patient's references: Engine.snapshot)
+    if (from.fresh) e.cyc = 0;
     e.eventLog = []; e.newEvents = []; e.eventCount = 0;
     return e.params;
   }
@@ -738,7 +745,7 @@ export function createCore(post, { baked } = {}) {
     presetMetrics({ ids, reqId }) {
       const result = {};
       for (const id of ids || []) {
-        const e = new Engine(), g = loadPresetKept(e, keptPresets, id, {});
+        const e = new Engine(), g = loadPresetKept(e, keptPresets, id, {}, { baked, fresh: true });
         for (let n = g.next(); !n.done; n = g.next());
         e.settle(); atBedside(e);
         result[id] = fingerprint(computeMetrics(e), e);
@@ -765,7 +772,7 @@ export function createCore(post, { baked } = {}) {
         // (A preset starts the patient over, so it starts on a fresh engine: a load on an engine that has run other patients left a hair of their solver
         // state in the numbers, enough to change a rounded reading between a chain and the same slides alone, 8 Nov: the ascites chart's dot and the slide.)
         if (st.preset && i) e = new Engine();
-        if (st.preset) yield* loadPresetKept(e, keptPresets, st.preset, st.presetDays != null ? { days: st.presetDays + (PRESETS.find((p) => p.id === st.preset)?.days || 0) } : {});
+        if (st.preset) yield* loadPresetKept(e, keptPresets, st.preset, st.presetDays != null ? { days: st.presetDays + (PRESETS.find((p) => p.id === st.preset)?.days || 0) } : {}, { baked, fresh: true });
         if (st.params) { e.setParams(acceptParams(st.params, e.params)); e.settle(); }
         // Retained salt and water builds up over the first RETAIN_RAMP_DAYS of a time-lapse (a constricted heart keeps fluid day by day); put in as one bolus on day 0 it threw the portal pressure to 74 mmHg
         // on day 12 before the trail settled (Two lesions 5, capture 15c31759). Any other action, and a retention with no days to spread it over, is done at once as before.

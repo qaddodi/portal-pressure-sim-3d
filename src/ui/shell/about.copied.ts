@@ -159,7 +159,7 @@ const ABOUT_DATA: Page = {
      {
       "t": "li",
       "k": [
-       "BRTO of a gastrorenal shunt raises portal pressure by {fact:pressure.ge-2-mmhg}"
+       "BRTO of a gastrorenal shunt raises portal pressure"
       ]
      },
      {

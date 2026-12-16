@@ -587,13 +587,13 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥6 mmHg(?![\\w/])"],
   },
-  "hvpg.gt-12-mmhg": {
-    text: ">12 mmHg", value: 12, unit: "mmHg",
-    means: "Read in the talks as: “does., ask: [ Why can LSM rule CSPH in or out, yet not track an HVPG >12 mmHg?, Above 10 to 12 mmHg the HVPG rises mostly”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
+  "hvpg.above-10-mmhg": {
+    text: "10 mmHg", value: 10, unit: "mmHg",
+    means: "Above an HVPG of 10 mmHg, spleen stiffness tracks the HVPG more closely than liver stiffness does.",
+    source: { doc: "AASLD 2024", ref: "spleen stiffness correlates better with HVPG than LSM when the HVPG exceeds 10 mmHg", quote: null },
     check: 'unchecked',
     scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])>12 mmHg(?![\\w/])"],
+    guard: ["\\bHVPG above 10 mmHg", "\\bAbove 10 mmHg(?! the HVPG)"],
   },
   "hvpg.lt-10-mmhg": {
     text: "<10 mmHg", value: 10, unit: "mmHg",
@@ -650,14 +650,6 @@ export const FIGURES = {
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])1 to 5 mmHg(?![\\w/])"],
-  },
-  "hvpg.range-10-to-12-mmhg": {
-    text: "10 to 12 mmHg", value: [10, 12], unit: "mmHg",
-    means: "Read in the talks as: “rule CSPH in or out, yet not track an HVPG >12 mmHg?, Above 10 to 12 mmHg the HVPG rises mostly with portal inflow and vasc”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])10 to 12 mmHg(?![\\w/])"],
   },
   "imaging.every-3-months": {
     text: "every 3 months", value: 3, unit: "months",
@@ -1114,14 +1106,6 @@ export const FIGURES = {
     check: 'unchecked',
     scope: 'words',
     guard: ["\\bbelow\\s+(?:about\\s+)?90 mmHg(?![\\w/])"],
-  },
-  "pressure.ge-2-mmhg": {
-    text: "≥2 mmHg", value: 2, unit: "mmHg",
-    means: "Read in the talks as: “li, k: [ BRTO of a gastrorenal shunt raises portal pressure by ≥2 mmHg ] }, { t: li, k”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])≥2 mmHg(?![\\w/])"],
   },
   "pressure.gt-12-mmhg": {
     text: ">12 mmHg", value: 12, unit: "mmHg",
