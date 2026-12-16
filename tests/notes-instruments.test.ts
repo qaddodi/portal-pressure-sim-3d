@@ -113,12 +113,17 @@ test('the instruments drawn with the figures are laid with their slide\'s charts
   assert.ok(!isFigureMsg({ nf: 'extra', key: 'b', svg: '<svg>S</svg>' }), 'only an instrument key');
 });
 
-test('every scope slide of the talks is found by its card, with its own options', async () => {
+test('every scope slide of the talks is found, including endoscopy sections whose data card is not the scope', async () => {
   const reg = await server.ssrLoadModule('/src/decks/registry.ts');
   const { scopeSlidesOf } = await server.ssrLoadModule('/src/ui/deck/figures/instruments.ts') as typeof import('../src/ui/deck/figures/instruments.ts');
   const eso = scopeSlidesOf(await reg.loadBuiltin('endoscopy'));
-  assert.ok(eso.length >= 5, `the endoscopy talk's scope slides are found (${eso.length})`);
+  assert.ok(eso.length >= 6, `all endoscopy talk scope slides are found (${eso.length})`);
   assert.ok(eso.every((x) => x.tool.kind === 'scope'));
+  const vb = scopeSlidesOf(await reg.loadBuiltin('variceal-bleed'));
+  assert.ok(vb.some((x) => x.slide === 'band') && vb.some((x) => x.slide === 'tear') && vb.some((x) => x.slide === 'controlled'),
+    `variceal-bleed prints scope pictures on its endoscopy and bleeding slides (${vb.map((x) => x.slide).join(', ')})`);
+  const b72 = scopeSlidesOf(await reg.loadBuiltin('bleed-72h'));
+  assert.ok(b72.some((x) => x.slide === 'scope'), 'bleed-72h prints a scope picture on its endoscopy slide');
 });
 
 test('the abdomen is a drawing of the belly: its outline stays in its box, the fluid fills to the level the volume gives, the pressure scale stands beside it', async () => {

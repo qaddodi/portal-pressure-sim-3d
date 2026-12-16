@@ -253,19 +253,19 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "title": "What goes in before the endoscopy?",
    "line": "Octreotide, ceftriaxone and the first unit of red cells go in before endoscopy. He is transfused for shock; his hemoglobin ({hb}) has not yet fallen. "
      + "The blood pressure is {map}.",
-   "notes": "Give the drugs and the first unit together as soon as variceal bleeding is suspected, in an ICU or step-down unit; the hemoglobin has not yet "
-     + "equilibrated and reads high, so the restrictive threshold of {fact:hemoglobin.thresholdof-7-gdl} applies once he is stable, not to the first reading. Baveno VIII advises "
-     + "continuing the vasoactive drug for {fact:bleed.vasoactive.days} or until a TIPS. Octreotide, a somatostatin analogue: a {fact:octreotide.dose-50-ug} IV bolus, then 25 to 50 µg/h. "
-     + "Terlipressin is an alternative: {fact:terlipressin.dose-2-mg} IV {fact:terlipressin.every-4-to-6-hours} for the first {fact:interval.range-24-to-48-hours}, then {fact:drug.dose-1-mg} {fact:interval.every-4-to-6-hours}. Monitor sodium on terlipressin, "
-     + "because hyponatremia can develop. Somatostatin is the other choice; all three lower portal pressure by reducing splanchnic inflow. Give a "
-     + "third-generation cephalosporin such as ceftriaxone {fact:ceftriaxone.dose-1-gday} IV, for {fact:ceftriaxone.upto-5-days} (AASLD 2024), stopping at discharge if that comes sooner: antibiotic "
-     + "prophylaxis lowers infection, rebleeding and mortality. Baveno VIII allows a shorter course, or none, in Child–Pugh A. Lactulose, oral or by enema, is "
-     + "recommended for every variceal bleed to prevent or treat overt hepatic encephalopathy, because it speeds clearance of blood from the bowel (a strong "
-     + "recommendation). Erythromycin {fact:erythromycin.dose-250-mg} IV, {fact:erythromycin.before-endoscopy} before endoscopy, clears blood from the stomach in the absence of QT prolongation. Intubate "
-     + "before endoscopy for altered consciousness or active hematemesis. Baveno VIII allows stopping the vasoactive drug as early as 24 hours after "
-     + "successful band ligation once a beta-blocker is started. In this patient the portal pressure also falls with the blood loss; octreotide adds about 0.5 "
-     + "mmHg of that fall, less than at rest (about 1.5 mmHg) because the bleed has already cut the flow. With the unit, 1 L of crystalloid is infused. This "
-     + "order is a usual bedside sequence, not a ranking by the guideline. Sources: Baveno VIII 5.5, 5.7 to 5.11, 5.20 to 5.22; AASLD 2024 Table 5.",
+   "notes": "Start vasoactive therapy, antibiotics and the first unit of red cells together as soon as variceal bleeding is suspected, in an ICU or step-down unit. "
+     + "Intubate before endoscopy if consciousness is altered or hematemesis is active. Because the initial hemoglobin has not equilibrated, transfuse for shock now and apply "
+     + "the restrictive threshold of {fact:hemoglobin.thresholdof-7-gdl} once he is stable. With the unit, 1 L of crystalloid is infused.\n\n"
+     + "Octreotide (a somatostatin analogue), terlipressin and somatostatin all lower portal pressure by cutting splanchnic inflow. Baveno VIII advises continuing the vasoactive drug for "
+     + "{fact:bleed.vasoactive.days} or until a TIPS, and allows stopping it as early as 24 hours after successful band ligation once a beta-blocker is started. "
+     + "Octreotide is given as a {fact:octreotide.dose-50-ug} IV bolus, then 25 to 50 µg/h. Terlipressin is an alternative: {fact:terlipressin.dose-2-mg} IV "
+     + "{fact:terlipressin.every-4-to-6-hours} for the first {fact:interval.range-24-to-48-hours}, then {fact:drug.dose-1-mg} {fact:interval.every-4-to-6-hours}, with serum sodium "
+     + "monitored for hyponatremia. Because active blood loss already reduces splanchnic flow, octreotide adds about 0.5 "
+     + "mmHg of that fall, less than at rest (about 1.5 mmHg).\n\n"
+     + "Give a third-generation cephalosporin such as ceftriaxone {fact:ceftriaxone.dose-1-gday} IV for {fact:ceftriaxone.upto-5-days} (AASLD 2024), stopping earlier at discharge; "
+     + "prophylaxis lowers infection, rebleeding and mortality, though Baveno VIII allows a shorter course or none in Child–Pugh A. Give lactulose orally or by enema to clear luminal "
+     + "blood and prevent or treat overt hepatic encephalopathy (strong recommendation). Erythromycin {fact:erythromycin.dose-250-mg} IV, {fact:erythromycin.before-endoscopy} before "
+     + "endoscopy, clears gastric blood when QT prolongation is absent. Sources: Baveno VIII 5.5, 5.7 to 5.11, 5.20 to 5.22; AASLD 2024 Table 5.",
    "ask": [
     "Which drugs are given before endoscopy, and what does each do?",
     "Octreotide lowers the portal pressure; ceftriaxone lowers infection, rebleeding and mortality; lactulose prevents hepatic encephalopathy; erythromycin clears the stomach for endoscopy."

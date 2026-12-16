@@ -7,12 +7,12 @@
  *  one filled shape in the cell's colour. The text arrows (↑ ↓) are thin at any size and no heavier face carries one, so each is a small SVG path, which the PDF draws as the vector it is
  *  (notes-svg-pdf.ts). The path is inset by half the stroke so the round-joined outline (the soft corners) ends on the box. A dot stays a dot. */
 export const ARROW_PATH = {
-  up: 'M8 .4L14.6 9H9.4V21.6H6.6V9H1.4Z', down: 'M8 21.6L14.6 13H9.4V.4H6.6V13H1.4Z',
+  up: 'M8 1L14.2 8.8L9.3 7.6V17H6.7V7.6L1.8 8.8Z', down: 'M8 17L14.2 9.2L9.3 10.4V1H6.7V10.4L1.8 9.2Z',
 } as const;
 /** A mark's proportions: width over height, the gap between a double mark's two (mm). */
-export const ARROW_RATIO = 16 / 22, ARROW_GAP_MM = 1.1;
+export const ARROW_RATIO = 16 / 18, ARROW_GAP_MM = 1.1;
 export const oneArrow = (dir: 'up' | 'down', cls = ''): string =>
-  `<svg class="ar ${dir}${cls}" viewBox="0 0 16 22" aria-hidden="true"><path d="${ARROW_PATH[dir]}" stroke="currentColor" stroke-width=".8" stroke-linejoin="round"/></svg>`;
+  `<svg class="ar ${dir}${cls}" viewBox="0 0 16 18" aria-hidden="true"><path d="${ARROW_PATH[dir]}" stroke="currentColor" stroke-width=".65" stroke-linejoin="round"/></svg>`;
 /** A mark as the table's cell prints it: one or two arrows, or the dot. `n` is the card's own arrow: 2 and 1 up, -1 and -2 down, 0 unchanged. */
 export function markHTML(n: number | string | null | undefined, cls = ''): string {
   const k = Number(n);

@@ -18,12 +18,13 @@ async function newPage(browser, view, mine, say) {
   const page = await ctx.newPage();
   await page.addInitScript(([key, list]) => {
     if (list.length) try { localStorage.setItem(key, JSON.stringify(list)); } catch { /* (a frame that may not write) */ }
-    window.__shots = {}; window.__miss = []; window.__log = [];
+    window.__shots = {}; window.__extras = {}; window.__miss = []; window.__log = [];
     addEventListener('message', (e) => {
       const m = e.data;
       if (!m || !m.nf) return;
       window.__log.push(m.nf + (m.i ?? ''));
       if (m.nf === 'shot') window.__shots[m.i] = m.svg;
+      if (m.nf === 'extra' && m.key) window.__extras[m.key] = m.svg;
       if (m.nf === 'miss') window.__miss.push(m.i);
     });
   }, [KEY, mine]);
@@ -58,8 +59,8 @@ async function notesPass(browser, base, id, mine, say, capMs) {
     }
     const blocks = await asksIn(page, id);
     if (!blocks) throw new Error(`no talk ${id}`);
-    const got = await page.evaluate(() => window.__shots);
-    const shots = {}, misses = [];
+    const { got, extras } = await page.evaluate(() => ({ got: window.__shots, extras: window.__extras }));
+    const shots = { ...extras }, misses = [];
     blocks.forEach((b, i) => { if (got[i]) shots[b] = got[i]; else misses.push(b); });
     if (!blocks.length) say('this talk prints no 3D figure (every slide is a table, a card, or a paper\'s own patients: blocks.ts showsFigure), so nothing is drawn');
     else if (!st?.done) say(`the walk did not finish (${st?.failed ? 'failed' : st?.gaveUp ? 'the notes page let its frame go' : 'time limit'}): ${misses.length} not drawn`);

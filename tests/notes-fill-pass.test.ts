@@ -1,0 +1,80 @@
+// The post-layout final fill pass (src/ui/deck/notes-pages.ts fillSheets):
+// after pagination locks page breaks, measures empty space on every non-last sheet and grows plate figures
+// and outer-column figures (into bleed) to consume it without ever overflowing or adding a page.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Doc } from './notes-wrap-dom.ts';
+import { modelOf, PAPERS, parse } from './notes-model-dom.ts';
+import { fillSheets, sheetBox } from '../src/ui/deck/notes-pages.ts';
+import { sheetBlank } from '../src/ui/deck/notes-blank.ts';
+import { inkAttr } from '../src/ui/deck/figures/wrap.ts';
+
+const box = sheetBox();
+const px = (e: HTMLElement, k: 'offsetHeight' | 'clientHeight' | 'clientWidth'): number => (e as unknown as Record<string, number>)[k] ?? 0;
+
+test('fillSheets grows a plate figure into empty page foot without overflowing or adding a page', () => {
+  const doc = new Doc();
+  doc.model = modelOf(PAPERS.letter, doc);
+  const host = parse(doc, `
+    <div class="sheets">
+      <div class="sheet">
+        <div class="band plate-band">
+          <section class="slide plate at-c">
+            <div class="plate-body" style="--fw:100mm;--fh:85mm;--fx:43mm">
+              <figure class="fig"><div class="fig-pic"><svg viewBox="0 0 400 300"></svg></div></figure>
+              <div class="plate-text"></div>
+            </div>
+          </section>
+        </div>
+        <p class="sheet-foot"><span>Credit</span><span class="n">1</span></p>
+      </div>
+      <div class="sheet">
+        <div class="cols"><div class="col"><p>Last page</p></div><div class="col"></div></div>
+        <p class="sheet-foot"><span>Credit</span><span class="n">2</span></p>
+      </div>
+    </div>
+  `).children[0]!;
+  const sheet0 = host.children[0]!;
+  const body = sheet0.children[0]!.children[0]!.children[0]!;
+  const beforeBlank = sheetBlank(sheet0 as unknown as HTMLElement, box, false, px, false).blank;
+  const beforeFw = parseFloat(body.vars['--fw'] ?? '0');
+
+  fillSheets(host as unknown as HTMLElement, box);
+
+  const afterBlank = sheetBlank(sheet0 as unknown as HTMLElement, box, false, px, false).blank;
+  const afterFw = parseFloat(body.vars['--fw'] ?? '0');
+  assert.equal(host.children.length, 2, 'never adds a page');
+  assert.ok(afterFw > beforeFw + 40, `plate figure grew substantially (${beforeFw} -> ${afterFw} mm)`);
+  assert.ok(afterBlank < beforeBlank - 0.15, `page blank dropped (${(beforeBlank * 100).toFixed(1)}% -> ${(afterBlank * 100).toFixed(1)}%)`);
+});
+
+test('fillSheets bleeds an outer-column figure into the margin when its column has blank space below it', () => {
+  const doc = new Doc();
+  doc.model = modelOf(PAPERS.letter, doc);
+  const grid = new Uint8Array(100);
+  for (let y = 2; y < 8; y++) for (let x = 2; x < 8; x++) grid[y * 10 + x] = 1;
+  const ink = inkAttr(grid, 10, 10);
+  const host = parse(doc, `
+    <div class="sheets">
+      <div class="sheet">
+        <div class="cols">
+          <div class="col">
+            <figure class="fig"><div class="fig-pic"><svg viewBox="0 0 300 250" data-ink="${ink}"></svg></div><figcaption class="fig-key">Caption</figcaption></figure>
+          </div>
+          <div class="col"><p>Right column text</p></div>
+        </div>
+        <p class="sheet-foot"><span>Credit</span><span class="n">1</span></p>
+      </div>
+      <div class="sheet">
+        <div class="cols"><div class="col"><p>Last</p></div><div class="col"></div></div>
+        <p class="sheet-foot"><span>Credit</span><span class="n">2</span></p>
+      </div>
+    </div>
+  `).children[0]!;
+  const sheet0 = host.children[0]!;
+  const fig = sheet0.children[0]!.children[0]!.children[0]!;
+  fillSheets(host as unknown as HTMLElement, box);
+
+  assert.equal(fig.getAttribute('data-bleed-side'), 'l', 'left column bleeds into left margin');
+  assert.ok(Number(fig.getAttribute('data-bleed')) >= 10, `bleed mm set (${fig.getAttribute('data-bleed')})`);
+});

@@ -129,11 +129,11 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
     'Because the fall is large enough that even the higher output cannot raise the pressure.',
   ],
   // The same rule on a later slide of one talk is said once, on the first (HVPG 11 and 12 retold the PPG rule of slide 7)
-  ['A PPG >5 mmHg is portal hypertension; after a TIPS the gradient is aimed at <12 mmHg. ', ''],
-  [' A PPG >5 mmHg is portal hypertension, and after a TIPS the portosystemic gradient (PSG) across the stent is aimed at <12 mmHg.', ''],
+  [/A PPG [^.;]+ is portal hypertension; after a TIPS the gradient is aimed at [^.]+\. /g, ''],
+  [/ A PPG [^.;]+ is portal hypertension, and after a TIPS the portosystemic gradient \(PSG\) across the stent is aimed at [^.]+\./g, ''],
   [' (a specimen of 15 mm or more with a fragment of 10 mm or more, or one an expert pathologist finds adequate)', ''],
-  [' keeps the lines Baveno VIII sets (systolic <90 mmHg, MAP <65 mmHg).', ' keeps the lines Baveno VIII sets.'],
-  ['Normal portal vein velocity is ≥15 cm/s, usually 20 to 40 cm/s.', 'Normal portal vein velocity is ≥15 cm/s.'],
+  [/ keeps the lines Baveno VIII sets \([^)]+\)\./g, ' keeps the lines Baveno VIII sets.'],
+  [/(Normal portal vein velocity is [^,]+), usually [^.]+\./g, '$1.'],
   // The lobule and the circulation
   [
     'Blood from a portal venule and a hepatic arteriole enters the sinusoids, runs along hepatocyte plates one cell thick, and drains to the '

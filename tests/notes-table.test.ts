@@ -198,8 +198,13 @@ test('a summary table is set large: its words at the body size, its arrows and d
   assert.match(css, new RegExp(`\\.labs\\.tsum \\{[^}]*font-size: ${PT.cell}pt`), 'the table is set at PT.cell');
   // (the arrows are shapes of the table's own size, PT.arrow tall, filled in the cell's colour, a thick shaft under a solid head)
   assert.match(css, new RegExp(`figure\\.tbl \\.ar \\{[^}]*height: ${PT.arrow}pt; width: ${(PT.arrow * ARROW_RATIO).toFixed(2)}pt; fill: currentColor;`), 'each arrow is PT.arrow tall');
-  // (the shaft is the run between the head's two inner corners, the head the run between its two outer ones)
-  const heft = (d: string): number => { const h = [...d.matchAll(/H([\d.]+)/g)].map((m) => Number(m[1])); const tip = Number(/L([\d.]+) /.exec(d)![1]); return (h[0]! - h[1]!) / (tip - h[2]!); };
+  // (the shaft is the run between the two inner x coordinates, the head the run between the two outer x coordinates)
+  const heft = (d: string): number => {
+    const xs = [...d.matchAll(/[MLH]([\d.]+)/g)].map((m) => Number(m[1]));
+    const minX = Math.min(...xs), maxX = Math.max(...xs), mid = (minX + maxX) / 2;
+    const inner = xs.filter((x) => Math.abs(x - mid) > 0.5 && x > minX + 0.5 && x < maxX - 0.5);
+    return (Math.max(...inner) - Math.min(...inner)) / (maxX - minX);
+  };
   for (const d of [ARROW_PATH.up, ARROW_PATH.down]) assert.ok(heft(d) >= 0.2 && heft(d) <= 0.3, `the shaft is a quarter of the head's width, neither a hairline nor fat (${heft(d).toFixed(2)})`);
   assert.match(css, /\.labs\.tsum thead th \{ font-size: [\d.]+pt; \}/);
   const sizes = [...css.matchAll(/font-size: ([\d.]+)pt/g)].map((m) => Number(m[1]));

@@ -185,6 +185,7 @@ export function modelOf(box: Box, doc: Doc): NonNullable<Doc['model']> {
     if (!p) return col;
     if (has(e, 'plate-text')) return page.w - (Number(e.children.find((k) => has(k, 'plate-sp'))?.getAttribute('data-w')) || 0);
     if (has(e, 'fig') && has(p, 'plate-body')) return parseFloat(p.vars['--fw'] ?? '') || page.w;
+    if (has(e, 'fig-pic') && p.getAttribute('data-bleed-side')) return widthMm(p) + (parseFloat(p.vars['--bl'] ?? '') || 0);
     const pw = widthMm(p) - airOf(p)[2];
     if (e.tagName === 'figure' && has(e, 'wide') && within(e, 'wide-band')) return Math.min(page.w, (Number(e.vars['--wide']) || 880) * 0.2646);
     if (e.tagName === 'figure' && has(e, 'pic') && has(p, 'plate-text')) return Math.min(pw, col);

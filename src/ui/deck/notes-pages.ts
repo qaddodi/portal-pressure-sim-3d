@@ -24,7 +24,7 @@ import { keysOnce } from './figures/key-once.ts';
 import { GROW_MAX } from './figures/grow.ts';
 import {
   AIR_MM, BAND_MM, COL_GAP_MM, MAX_MEASURE_MM, plateHolds, COVER_FIG_SHARE, FIG_STEPS, FIG_W_SHARE, HALF_W_SHARE, HERO_SHARE, HERO_W_SHARE, colOf, FIT_MM, KEY_MM, MIN_FIG_SHARE, PLATE_GAP_MM,
-  bleedOf, captionMm, figWMax, figShare, fill, freeEdge, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf, LINES_CHARS, WIDOW_CHARS,
+  bleedOf, captionMm, COLUMN_BLEED_MM, figWMax, figShare, fill, freeEdge, NAME_FLOOR_PT, plateEls, plateOf, roomOf, sentencesOf, LINES_CHARS, WIDOW_CHARS,
   isWideFig, storyOf, STRIP_W, chartWidest, trimEmpty, type Plate, type Story,
 } from './notes-wrap.ts';
 
@@ -1455,16 +1455,19 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
    * so the way to a bigger one is a chart drawn at a narrower layout width, which is taller and sets its words larger (notes-charts.ts TALL_WIDTHS, `data-tall`). The last chart of the column first,
    * the tallest drawing that leaves the column whole. A chart that is not in a column of its own (a plate's, a strip across the page) stays as drawn.
    */
-  const growTall = (): void => {
+  const growTall = (): boolean => {
+    let grew = false;
+    const walkPics = (e: HTMLElement): HTMLElement[] => (e.tagName.toLowerCase() === 'figure' && classed(e, 'pic') && !classed(e, 'wide')
+      ? [e] : kidsOf(e).flatMap(walkPics));
+    const findSvg = (e: HTMLElement): HTMLElement | null => (e.tagName.toLowerCase() === 'svg' ? e : kidsOf(e).map(findSvg).find(Boolean) ?? null);
     for (const r of regionsOf(sheet)) {
       for (const c of colsIn(r)) {
-        const foot = (): number => mm(readMetric(r, 'clientHeight')) - held1(c);
-        if (foot() <= HOLE_MM) continue;
-        // (the model's page has no selector search: a column of it holds no drawn chart)
-        const figs = Array.from(c.querySelectorAll?.('figure.pic') ?? [], (e) => e as HTMLElement).filter((f) => !f.classList.contains('wide') && !!f.querySelector('svg[data-tall]')).reverse();
+        const footGap = (): number => mm(readMetric(r, 'clientHeight')) - held1(c);
+        if (footGap() <= HOLE_MM) continue;
+        const figs = walkPics(c).filter((f) => !!findSvg(f)?.getAttribute('data-tall')).reverse();
         for (const f of figs) {
-          const now = f.querySelector('svg')!, orig = talled.get(f) ?? now, alts = talls(orig);
-          for (let k = alts.length - 1; k >= 0 && foot() > HOLE_MM; k--) {
+          const now = findSvg(f)!, orig = talled.get(f) ?? now, alts = talls(orig);
+          for (let k = alts.length - 1; k >= 0 && footGap() > HOLE_MM; k--) {
             const tmp = doc.createElement('div');
             tmp.innerHTML = alts[k]!;
             const next = tmp.firstElementChild;
@@ -1472,11 +1475,13 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
             now.replaceWith(next);
             if (overCol(c)) { next.replaceWith(now); continue; }
             talled.set(f, orig);
+            grew = true;
             break;
           }
         }
       }
     }
+    return grew;
   };
   /** The wide pictures set larger (growWide), each with the width it was drawn at: a version of a sheet that is not kept puts them back (unwide), as its figure is laid again from its own width. */
   const wided = new Map<HTMLElement, string>();
@@ -1484,18 +1489,19 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const held0 = (e: HTMLElement | null): boolean => !!e && (e === host || held0(e.parentElement));
     for (const [f, was] of wided) if (!held0(f)) { f.style.setProperty('--wide', was); wided.delete(f); }
   };
-  /** The shares an algorithm set across the page is grown by, the largest first, where the sheet has a blank over HOLE_MM under it (growWide). */
+  /** The shares an algorithm set across the page is grown by, the largest first, where the sheet has a blank under it (growWide). */
   const WIDE_GROW: readonly number[] = [1.3, 1.2, 1.1, 1.05];
   /**
    * An algorithm or chart set across the page at its natural width (a wide band) is grown to fill the blank under it (owner, 15 Dec: "if gaps are big make the figure bigger to fill"): its drawing
-   * scales with its width, so its words grow with it (at most a third larger, WIDE_GROW), the largest share that leaves the sheet whole. Never a table or a pair of pictures in a row.
+   * scales with its width, so its words grow with it, the largest share that leaves the sheet whole. Never a table or a pair of pictures in a row.
    */
-  const growWide = (): void => {
+  const growWide = (): boolean => {
+    let grew = false;
     const blank = (): number => (1 - sheetFill(sheet)) * roomOf(o.box).h;
     // (the sheet's foot stays where it stands: a figure that reached into the page's foot margin does not overflow the sheet, it pushes the page number down)
     const footTop = readMetric(foot, 'offsetTop');
     for (const b of bandsOf(sheet).filter((x) => classed(x, 'wide-band')).reverse()) {
-      if (blank() <= HOLE_MM) return;
+      if (blank() <= HOLE_MM) return grew;
       const within = (e: HTMLElement): HTMLElement | undefined => (e.tagName.toLowerCase() === 'figure' && classed(e, 'pic') && classed(e, 'wide') ? e : kidsOf(e).map(within).find(Boolean));
       const fig = within(b);
       const was = fig && !classed(fig, 'row') && kidsOf(fig).some((k) => k.tagName.toLowerCase() === 'svg') ? fig.style.getPropertyValue('--wide') : '';
@@ -1503,10 +1509,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       const h0 = hOf(fig);
       for (const k of WIDE_GROW) {
         fig.style.setProperty('--wide', String(Math.round(Number(was) * k)));
-        if (!sheetOver() && readMetric(foot, 'offsetTop') <= footTop + 0.5 && hOf(fig) > h0 + 2) { wided.set(fig, was); break; }
+        if (!sheetOver() && readMetric(foot, 'offsetTop') <= footTop + 0.5 && hOf(fig) > h0 + 1) { wided.set(fig, was); grew = true; break; }
         fig.style.setProperty('--wide', was);
       }
     }
+    return grew;
   };
   /** The column figures grown back (growNarrow), each with the width it was set at: a version of a sheet that is not kept puts them back (unnarrow). */
   const narrowed = new Map<HTMLElement, string>();
@@ -1514,7 +1521,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     const held0 = (e: HTMLElement | null): boolean => !!e && (e === host || held0(e.parentElement));
     for (const [f, was] of narrowed) if (!held0(f)) { f.style.setProperty('width', was); narrowed.delete(f); }
   };
-  const growNarrow = (): void => { growNarrowIn(sheet, colOf(roomOf(o.box).w), (f, was) => { if (!narrowed.has(f)) narrowed.set(f, was); }); };
+  const growNarrow = (): boolean => {
+    let grew = false;
+    growNarrowIn(sheet, colOf(roomOf(o.box).w), (f, was) => { if (!narrowed.has(f)) narrowed.set(f, was); grew = true; });
+    return grew;
+  };
   /** How much of a sheet's room it fills: its bands across the page and what its columns hold, as a share. */
   const sheetFill = (sh: HTMLElement): number => {
     const across = bandsOf(sh).reduce((a, b) => a + hOf(b), 0) * n;
@@ -1981,13 +1992,14 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   });
   finMark(host);
   yield;
-  growAll(host);
-  yield;
   // (the running order's pages and the chapter review's scale: notes-end.ts)
   finishSheets(host);
   yield;
-  // (every sheet but the last: a column figure grows back into what the finished sheet leaves it (growNarrowIn))
-  elKids(host).slice(0, -1).forEach((sh) => growNarrowIn(sh, colOf(roomOf(o.box).w)));
+  // (final fill pass on every sheet but the last: grow plates, column bleeds and narrow figures into remaining empty space without changing pagination)
+  fillSheets(host, o.box);
+  yield;
+  growAll(host);
+  yield;
   // (each column's foot shared out between its gaps, so the columns end level at the sheet's foot: notes-feather.ts)
   featherSheets(host);
   probe.remove();
@@ -2020,6 +2032,165 @@ export function growNarrowIn(sheet: HTMLElement, colW: number, grew: (f: HTMLEle
         f.style.setProperty('width', lo > w0 + 0.5 ? `${lo.toFixed(1)}mm` : was);
         if (lo > w0 + 0.5) grew(f, was);
       }
+    }
+  }
+}
+
+/**
+ * Post-layout final fill pass across every non-last sheet in `host`: measures empty area on each finished sheet and grows plates, column figures (into outer bleed), and narrow figures into the
+ * remaining room without ever changing pagination or adding a page. Runs before `growAll` so labels are placed at final grown sizes and bleed cuts.
+ */
+export function fillSheets(host: HTMLElement, box: Box): void {
+  const page = roomOf(box), colW = colOf(page.w);
+  const px = (e: HTMLElement, k: 'offsetHeight' | 'clientHeight' | 'clientWidth'): number => readMetric(e, k);
+  const hOf = (e: HTMLElement): number => pxMm(readMetric(e, 'offsetHeight'));
+  const held1 = (c: HTMLElement): number => elKids(c).reduce((a, k) => a + hOf(k), 0);
+  const overCol = (c: HTMLElement): boolean => readMetric(c, 'scrollHeight') > readMetric(c, 'clientHeight') + 0.5;
+  const sheetOver = (sh: HTMLElement): boolean => elKids(sh).filter((k) => hasCls(k, 'cols')).some((r) => elKids(r).some(overCol))
+    || readMetric(sh, 'scrollHeight') > readMetric(sh, 'clientHeight') + 0.5;
+  const findSvg = (e: HTMLElement): HTMLElement | null => (e.tagName.toLowerCase() === 'svg' ? e : elKids(e).map(findSvg).find(Boolean) ?? null);
+  const hasCase = (e: HTMLElement): boolean => hasCls(e, 'case') || elKids(e).some(hasCase);
+  const walkFigs = (e: HTMLElement): HTMLElement[] => (e.tagName.toLowerCase() === 'figure' && hasCls(e, 'fig') && !hasCls(e, 'group') ? [e] : elKids(e).flatMap(walkFigs));
+
+  for (const sh of elKids(host).slice(0, -1)) {
+    for (let pass = 0; pass < 4; pass++) {
+      let changed = false;
+      // 1. Grow plate bands into page foot, tightened slack columns, or beside-plate blank space.
+      const platesOn = elKids(sh).filter((b) => hasCls(b, 'plate-band'));
+      if (platesOn.length) {
+        const tightened: { r: HTMLElement; was: string }[] = [];
+        for (const r of elKids(sh).filter((k) => hasCls(k, 'cols'))) {
+          const rh = pxMm(readMetric(r, 'clientHeight')), maxH = Math.max(0, ...elKids(r).map(held1));
+          if (rh - maxH > 2) { tightened.push({ r, was: r.style.height }); r.style.height = `${(maxH + 0.8).toFixed(2)}mm`; }
+        }
+        let plateGrew = false;
+        for (const b of platesOn) {
+          const plate = elKids(b).find((k) => hasCls(k, 'plate')), body = plate ? elKids(plate).find((k) => hasCls(k, 'plate-body')) : undefined;
+          const fig = body ? elKids(body).find((k) => hasCls(k, 'fig')) : undefined, text = body ? elKids(body).find((k) => hasCls(k, 'plate-text')) : undefined;
+          if (!plate || !body || !fig) continue;
+          const fw = parseFloat(body.style.getPropertyValue('--fw')) || 0, fh = parseFloat(body.style.getPropertyValue('--fh')) || 0;
+          if (!(fw > 0) || !(fh > 0)) continue;
+          const bleed = Number(body.getAttribute('data-bleed')) || 0, isGroup = hasCls(fig, 'group');
+          let ar = 0;
+          if (isGroup) ar = Number(fig.getAttribute('data-aspect')) || 1.5;
+          else {
+            const vb = (findSvg(fig)?.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number);
+            if (vb.length === 4 && vb[2]! > 0 && vb[3]! > 0) ar = vb[2]! / vb[3]!;
+          }
+          if (!(ar > 0)) continue;
+          const capH = Math.max(0, fh - fw / ar);
+          const wordsEls = text ? elKids(text).filter((k) => !hasCls(k, 'plate-sp')) : [];
+          const cur = sheetBlank(sh, box, false, px, false);
+          if (!wordsEls.length) {
+            const symCap = !isGroup ? Math.max(page.w + bleed, PAPER.w) : page.w;
+            const targetW = Math.min(symCap, Math.max(fw, (fh + cur.foot - capH) * ar));
+            if (targetW <= fw + 1) continue;
+            const wasFw = body.style.getPropertyValue('--fw'), wasFh = body.style.getPropertyValue('--fh'), wasFx = body.style.getPropertyValue('--fx');
+            const wasBls = body.style.getPropertyValue('--bl-s'), wasBoth = body.getAttribute('data-bleed-both');
+            let hit = false;
+            for (let w = targetW; w > fw + 1; w -= GROW_MM) {
+              const newFh = w / ar + capH;
+              body.style.setProperty('--fw', `${w.toFixed(2)}mm`);
+              body.style.setProperty('--fh', `${newFh.toFixed(2)}mm`);
+              if (w > page.w + 0.5 && !bleed) {
+                const bls = (w - page.w) / 2;
+                body.style.setProperty('--bl-s', `${bls.toFixed(2)}mm`);
+                body.setAttribute('data-bleed-both', bls.toFixed(2));
+              } else {
+                body.style.removeProperty('--bl-s');
+                body.removeAttribute('data-bleed-both');
+                if (hasCls(plate, 'at-c')) body.style.setProperty('--fx', `${Math.max(0, (page.w - w) / 2).toFixed(2)}mm`);
+              }
+              const realH = hOf(fig);
+              if (realH > newFh + 0.3) body.style.setProperty('--fh', `${(realH + 0.2).toFixed(2)}mm`);
+              const fhNow = parseFloat(body.style.getPropertyValue('--fh')) || newFh;
+              if (!sheetOver(sh) && sheetBlank(sh, box, false, px, false).fill <= 1 + 0.5 / page.h && hOf(fig) <= fhNow + 0.5) { hit = true; break; }
+            }
+            if (hit) { plateGrew = true; changed = true; }
+            else {
+              body.style.setProperty('--fw', wasFw);
+              body.style.setProperty('--fh', wasFh);
+              if (wasFx) body.style.setProperty('--fx', wasFx);
+              if (wasBls) body.style.setProperty('--bl-s', wasBls); else body.style.removeProperty('--bl-s');
+              if (wasBoth != null) body.setAttribute('data-bleed-both', wasBoth); else body.removeAttribute('data-bleed-both');
+            }
+          } else if (text && !hasCase(text) && (cur.foot > 2 || (cur.why['beside a plate'] ?? 0) > 0.02)) {
+            const maxW = Math.min(SIDE_W_SHARE * page.w + bleed, page.w + bleed - 44);
+            if (maxW <= fw + 1) continue;
+            const sps = elKids(text).filter((k) => hasCls(k, 'plate-sp'));
+            const origSp = sps.map((sp) => ({
+              sp, w: Number(sp.getAttribute('data-w')) || 0, h: Number(sp.getAttribute('data-h')) || 0, sw: sp.style.width, sh: sp.style.height,
+            }));
+            const wasFw = body.style.getPropertyValue('--fw'), wasFh = body.style.getPropertyValue('--fh');
+            let hit = false;
+            for (let w = maxW; w > fw + 1; w -= GROW_MM) {
+              const sc = w / fw, newFh = w / ar + capH;
+              body.style.setProperty('--fw', `${w.toFixed(2)}mm`);
+              body.style.setProperty('--fh', `${newFh.toFixed(2)}mm`);
+              for (const o0 of origSp) {
+                const nw = Math.max(0, (o0.w + bleed) * sc - bleed), nh = o0.h * sc;
+                o0.sp.setAttribute('data-w', nw.toFixed(2));
+                o0.sp.setAttribute('data-h', nh.toFixed(2));
+                o0.sp.style.width = `${nw.toFixed(2)}mm`;
+                o0.sp.style.height = `${nh.toFixed(2)}mm`;
+              }
+              const realH = hOf(fig);
+              if (realH > newFh + 0.3) body.style.setProperty('--fh', `${(realH + 0.2).toFixed(2)}mm`);
+              const fhNow = parseFloat(body.style.getPropertyValue('--fh')) || newFh;
+              const next = sheetBlank(sh, box, false, px, false);
+              if (!sheetOver(sh) && next.fill <= 1 + 0.5 / page.h && hOf(body) <= fhNow + 0.5 && hOf(fig) <= fhNow + 0.5 && next.blank < cur.blank - 0.002) { hit = true; break; }
+            }
+            if (hit) { plateGrew = true; changed = true; }
+            else {
+              body.style.setProperty('--fw', wasFw);
+              body.style.setProperty('--fh', wasFh);
+              for (const o0 of origSp) {
+                o0.sp.setAttribute('data-w', o0.w.toFixed(2));
+                o0.sp.setAttribute('data-h', o0.h.toFixed(2));
+                o0.sp.style.width = o0.sw;
+                o0.sp.style.height = o0.sh;
+              }
+            }
+          }
+        }
+        if (!plateGrew) for (const t0 of tightened) t0.r.style.height = t0.was;
+      }
+      // 2. Grow narrow column figures back and bleed outer-column figures into the margin.
+      let colGrew = false;
+      const lastR = elKids(sh).filter((k) => hasCls(k, 'cols')).at(-1);
+      const locked = lastR && lastR.style.height && sheetBlank(sh, box, false, px, false).foot > 2 ? lastR.style.height : '';
+      if (locked && lastR) lastR.style.height = '';
+      growNarrowIn(sh, colW, () => { colGrew = true; });
+      for (const r of elKids(sh).filter((k) => hasCls(k, 'cols'))) {
+        const cs = elKids(r);
+        cs.forEach((c, ci) => {
+          if (ci > 0 && ci < cs.length - 1) return;
+          const side: 'l' | 'r' = ci === 0 ? 'l' : 'r';
+          if (pxMm(readMetric(r, 'clientHeight')) - held1(c) <= 2) return;
+          for (const f of walkFigs(c).reverse()) {
+            if (f.getAttribute('data-bleed-side')) continue;
+            const maxBl = Math.min(COLUMN_BLEED_MM, bleedOf(freeEdge(findSvg(f) ?? undefined, side), colW));
+            if (!(maxBl >= 2)) continue;
+            const prev = { bl: f.style.getPropertyValue('--bl'), attr: f.getAttribute('data-bleed'), side: f.getAttribute('data-bleed-side') };
+            let hit = 0;
+            for (let bl = maxBl; bl >= 2; bl -= GROW_MM) {
+              f.style.setProperty('--bl', `${bl.toFixed(2)}mm`);
+              f.setAttribute('data-bleed', bl.toFixed(2));
+              f.setAttribute('data-bleed-side', side);
+              if (!overCol(c) && !sheetOver(sh) && sheetBlank(sh, box, false, px, false).fill <= 1 + 0.5 / page.h) { hit = bl; break; }
+            }
+            if (hit > 0) colGrew = true;
+            else {
+              if (prev.bl) f.style.setProperty('--bl', prev.bl); else f.style.removeProperty('--bl');
+              if (prev.attr != null) f.setAttribute('data-bleed', prev.attr); else f.removeAttribute('data-bleed');
+              if (prev.side != null) f.setAttribute('data-bleed-side', prev.side); else f.removeAttribute('data-bleed-side');
+            }
+          }
+        });
+      }
+      if (colGrew) changed = true;
+      else if (locked && lastR) lastR.style.height = locked;
+      if (!changed) break;
     }
   }
 }
@@ -2079,6 +2250,8 @@ export function bledCut(el: Element | null | undefined): Cut {
     const b = Number(el.getAttribute('data-bleed')) || 0;
     return b > 0 ? (own === 'r' ? { l: 0, r: b } : { l: b, r: 0 }) : NO_CUT;
   }
+  const both = hasCls(el, 'plate-body') ? Number(el.getAttribute('data-bleed-both')) || 0 : 0;
+  if (both > 0) return { l: both, r: both };
   const bl = hasCls(el, 'plate-body') ? Number(el.getAttribute('data-bleed')) || 0 : 0;
   if (!(bl > 0)) return NO_CUT;
   return el.parentElement && hasCls(el.parentElement, 'at-r') ? { l: 0, r: bl } : { l: bl, r: 0 };

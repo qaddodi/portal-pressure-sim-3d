@@ -345,6 +345,12 @@ ${paper('.full.paged')}
 /* ...but only its picture: its caption, key and legend are text, and text keeps the type area (the safe margin), so they are set in from the bled side by what the picture runs past it */
 .full.paged .plate-body[data-bleed] .fig > :not(.fig-pic) { margin-left: var(--bl); }
 .full.paged .plate.at-r .plate-body[data-bleed] .fig > :not(.fig-pic) { margin-left: 0; margin-right: var(--bl); }
+/* a column figure that bleeds into its outer margin (notes-wrap.ts COLUMN_BLEED_MM): only its picture runs past the column, caption stays inside */
+.full.paged .col figure.fig[data-bleed-side="l"] > .fig-pic { width: auto; margin-left: calc(0mm - var(--bl)); }
+.full.paged .col figure.fig[data-bleed-side="r"] > .fig-pic { width: auto; margin-right: calc(0mm - var(--bl)); }
+/* a standalone centered plate grown symmetrically into both margins: drawing reaches the paper edge, caption and labels stay inside the safe margin */
+.full.paged .plate-body[data-bleed-both] .fig { left: calc(0mm - var(--bl-s)); right: auto; }
+.full.paged .plate-body[data-bleed-both] .fig > :not(.fig-pic) { margin-left: var(--bl-s); margin-right: var(--bl-s); }
 /* a group of panels with no words beside it, in the middle of the measure */
 .full.paged .plate.at-c .fig { left: var(--fx); right: auto; }
 .full.paged .plate-sp.r { float: right; clear: right; }

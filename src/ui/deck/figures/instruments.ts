@@ -13,15 +13,33 @@ import type * as Plan from '../../debug/audit/capture-fast-plan.ts';
 /** A slide whose card is an instrument the notes draw, and the options its card gives it (the scope's air, red, readings). */
 export interface ScopeSlide { slide: string; tool: Record<string, unknown>; kind: InstrumentKind }
 
-/** The slides of `deck` whose data card is the `kind` instrument (a talk of your own has none). Pure. */
+/** Endoscopy-specific wording in a slide title or kicker that calls for the app's scope view in the printed notes. */
+const ENDO_TITLE_RE = /\b(endoscop\w*|evl|band(?:ed|ing|s)?|ligation|red wale|cherry[- ]red|white nipple|stigmata)\b/i;
+
+/** Whether a slide carries endoscopy content (a scope card, scope tile, bleed/banding action, or endoscopy title/kicker) so the printed notes include the app's scope view. */
+function wantsScope(s: Pick<Deck['slides'][number], 'id' | 'title' | 'table'>, raw: Record<string, unknown> | undefined): boolean {
+  const tool = raw?.tool as Record<string, unknown> | undefined;
+  if (tool?.kind === 'scope' || raw?.scopeTile) return true;
+  const act = (raw?.action as { kind?: string } | undefined)?.kind;
+  if (act === 'band' || act === 'rupture') return true;
+  if (tool?.kind === 'path' || s.table) return false;
+  const kicker = String(raw?.kicker ?? '').trim();
+  return /^endoscopy$/i.test(kicker) || ENDO_TITLE_RE.test(String(s.title ?? ''));
+}
+
+/** The slides of `deck` that print the `kind` instrument (a talk of your own has none). Pure. */
 export function instrumentSlidesOf(deck: Pick<Deck, 'id' | 'slides'>, kind: InstrumentKind): ScopeSlide[] {
   const cs = copiedOf(deck.id);
   if (!cs) return [];
   const out: ScopeSlide[] = [];
-  const card = kind === 'scope' ? 'scope' : 'abdomen';
   deck.slides.forEach((s, i) => {
-    const tool = (cs.slides[i] as { tool?: Record<string, unknown> } | undefined)?.tool;
-    if (tool?.kind === card) out.push({ slide: s.id, tool, kind });
+    const raw = cs.slides[i] as Record<string, unknown> | undefined;
+    const tool = raw?.tool as Record<string, unknown> | undefined;
+    if (kind === 'scope') {
+      if (wantsScope(s, raw)) out.push({ slide: s.id, tool: tool?.kind === 'scope' ? tool : { kind: 'scope' }, kind });
+    } else if (tool?.kind === 'abdomen') {
+      out.push({ slide: s.id, tool, kind });
+    }
   });
   return out;
 }

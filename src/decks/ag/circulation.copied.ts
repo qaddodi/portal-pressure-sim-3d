@@ -343,7 +343,7 @@ const CIRCULATION_DATA: CopiedDeck = {
     }
    ],
    "kicker": "Definition",
-   "title": "Two livers carrying the same flow",
+   "title": "Healthy versus cirrhotic liver at the same flow",
    "line": "Each line from the origin is one resistance. Fibrosis moves the patient onto a steeper line, so the same portal flow produces a much higher gradient.",
    "notes": "The healthy liver carries about {pvFlow@inflow} at a PPG near {ppg@inflow}. The patient with CSPH carries about the same flow at a PPG of {ppg}, so "
      + "his resistance is about three times higher. Resistance in this sense covers the whole portal circuit: it is the PPG divided by the flow, in mmHg per "
