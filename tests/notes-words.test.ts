@@ -36,6 +36,11 @@ test('no talk, printed with no figures, says "the figure" or a view of it', asyn
 test("a guideline's figure is named as the guideline's, never read as the handout's own; spellings are US", () => {
   assert.match(textbook('the algorithm of Baveno VIII (Fig. 3), lit for him'), /Baveno VIII \(its Fig\. 3\)/);
   assert.match(textbook('Treat it (9.10a, Fig. 5).'), /\(9\.10a, Baveno VIII Fig\. 5\)/);
+  // (any other bare figure says whose it is: the guideline last named; one already carrying its source stays; a Sources line is the source's own)
+  assert.equal(textbook('Baveno VIII (its Fig. 3) is lit. It adds no heart failure (the footnote of Fig. 3).'), 'Baveno VIII (its Fig. 3) is lit. It adds no heart failure (the footnote of Baveno VIII Fig. 3).');
+  assert.match(textbook('The Baveno VIII bleeding algorithm (Fig. 3) makes the same conditions part of it.'), /algorithm \(its Fig\. 3\)/);
+  assert.match(textbook('See Baveno VIII Fig. 5 for the cell.'), /See Baveno VIII Fig\. 5 for/);
+  assert.match(textbook('Sources: Baveno VIII 9.5 to 9.10, 9.14, Fig. 5.'), /9\.14, Fig\. 5\./);
   assert.equal(textbook('an aetiological factor and oestrogen'), 'an etiological factor and estrogen');
   assert.doesNotMatch(textbook('Switch to propranolol. What happens to the portal vein pressure, and why?'), /\bhe\b/);
 });
