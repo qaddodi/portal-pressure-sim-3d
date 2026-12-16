@@ -43,10 +43,10 @@ import { FIG_MAX, colsOf, gridOf, legendOf as panelLegend, lensesOf, panelLetter
 import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { GAP, MARGINS, pageCSS, paperOf, printsInDialog, sheetBox, paginate, paginateIn, type Box } from './notes-pages.ts';
 import { BODY_LINE_PT, CHART_SHARE, DC_BOX_PT, DC_PT, PLATE_GAP_MM } from './notes-wrap.ts';
-import { CAPTION_GAP_MM, GAPS, LEAD, TYPE, glueDom } from './notes-type.ts';
+import { CAPTION_GAP_MM, GAPS, HEADS, LEAD, TYPE, glueDom } from './notes-type.ts';
 import { AUTHOR } from '../shell/words.ts';
 import { readMetric } from '../layout-snap.ts';
-import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
+import { DISPLAY_FAMILY, DISPLAY_GREEK_ADJUST, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
 import { fileSlug } from '../text/slug.ts';
 import { ownFigure } from './figures/states.ts';
 import { noteOfSvg } from './figures/pair-alike.ts';
@@ -103,6 +103,9 @@ export function eqHTML(parts: readonly EqPart[]): string {
 // (the app's own faces and ranges, as public/fonts/fonts.css declares them; tests/notes-print.test.ts holds the two lists the same)
 const GREEK_EXT = 'U+1F00-1FFF';
 const GREEK = 'U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF';
+// (the display face's Greek is Inter's, in two rules: the lowercase at DISPLAY_GREEK_ADJUST so its x-height is the serif's, the capitals at the face's own size-adjust; fonts.css has the same two)
+const GREEK_LOWER = 'U+0370-0377, U+037A-037F, U+0384-0385, U+0387, U+0390, U+03AC-03FF';
+const GREEK_CAPS = 'U+0386, U+0388-038A, U+038C, U+038E-038F, U+0391-03A1, U+03A3-03AB';
 const LATIN_EXT = [
   'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329',
   'U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F',
@@ -119,7 +122,7 @@ const SYMBOLS = [
   'U+2325, U+25B2, U+25BC, U+25CB, U+2713, U+2714, U+2715, U+27F2',
 ].join(', ');
 const MATH_RANGE = 'U+0-10FFFF';
-const FONTS: [string, string, string][] = [
+const FONTS: [string, string, string, number?][] = [
   ['Inter', 'inter-greek-ext.woff2', GREEK_EXT],
   ['Inter', 'inter-greek.woff2', GREEK],
   ['Inter', 'inter-latin-ext.woff2', LATIN_EXT],
@@ -128,14 +131,19 @@ const FONTS: [string, string, string][] = [
   [DISPLAY_FAMILY, 'fraunces-latin.woff2', LATIN],
   ['Inter', 'inter-symbols.woff2', SYMBOLS],
   [DISPLAY_FAMILY, 'inter-symbols.woff2', SYMBOLS],
+  // (the display face has no Greek: fonts.css gives it Inter's Greek files at its own size-adjust, so "α1 blockade", "β1", "σ" and "ΔP" in the reading text are drawn in the app's faces;
+  // the notes' list had left these two out, and the browser drew every Greek letter of a talk's words from a system face (Liberation Serif, Times, Georgia), 15 Dec 2026)
+  [DISPLAY_FAMILY, 'inter-greek-ext.woff2', GREEK_EXT, DISPLAY_GREEK_ADJUST],
+  [DISPLAY_FAMILY, 'inter-greek.woff2', GREEK_LOWER, DISPLAY_GREEK_ADJUST],
+  [DISPLAY_FAMILY, 'inter-greek.woff2', GREEK_CAPS],
   // (an equation's letters: the one maths exception, carried so an equation prints the same on every device; fetched only where one is drawn)
   ['STIX Two Math', 'stix-two-math.woff2', MATH_RANGE],
 ];
 /** The app's own two typefaces, from its own fonts folder, so the page sets in Inter and the display face on any computer (no font is fetched from anywhere else). */
 const fontFaces = (fonts: string): string => (fonts && /^https?:\/\/[^"'()\s]+$/.test(fonts)
-  ? FONTS.map(([f, file, range]) => {
-    // (the display face is drawn at its size-adjust here as in the app: type-faces.ts)
-    const adjust = f === DISPLAY_FAMILY ? `size-adjust: ${Math.round(DISPLAY_SIZE_ADJUST * 100)}%; ` : '';
+  ? FONTS.map(([f, file, range, size]) => {
+    // (the display face is drawn at its size-adjust here as in the app: type-faces.ts; its Greek lowercase at its own)
+    const adjust = f === DISPLAY_FAMILY ? `size-adjust: ${Math.round((size ?? DISPLAY_SIZE_ADJUST) * 100)}%; ` : '';
     return `@font-face { font-family: '${f}'; font-style: normal; font-weight: ${f === 'STIX Two Math' ? '400' : '400 700'}; font-display: block; ${adjust}`
     + `src: url(${fonts}${file}) format('woff2'); unicode-range: ${range}; }`;
   }).join('\n')
@@ -366,8 +374,9 @@ ${paper('.full.paged')}
 /* (a break leaves three letters before it and four after, in words of seven or more, so no line starts on a stub like "sis";
    no more than two lines in a row end in one: rec 12; ragged right, never justified) */
 .full.paged :is(.say, .ask) { hyphenate-limit-chars: 7 3 4; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 4; -webkit-hyphenate-limit-lines: 2; }
-/* (a key line or a title, set large, is never hyphenated, and its lines are balanced: rec 12) */
-.full.paged :is(.line-say, h1, h2, .ask .q, .check .q) { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
+/* (a head of any kind, a key line, a question and the section line over a later question are never hyphenated, and their lines are balanced, so none ends on a word alone: rec 12; one list, HEADS,
+   for every kind of head, since the review's questions and its "Section N" lines stood outside it and left a last line of one word on 216 questions and 462 section lines, 15 Dec) */
+.full.paged :is(${HEADS}, .line-say p, .aims li) { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
 /* (every other block of words: no lone short word on a paragraph's last line, wherever the block stands: the aims, a list's items, a review question's answer, a caption) */
 .full.paged :is(p, li, dd, td, th, .fig-key .fk-name) { text-wrap: pretty; }
 .full.paged :is(.line-say, h1, h2, .ask .q, .check .q) { text-wrap: balance; }
@@ -418,7 +427,8 @@ ${READOUT_CSS}
 .full.paged .col > .check > ol > li.cont, .full.paged .check li.cont { border-top: 0; padding-top: 0; } .full.paged .check li.cont::before { content: none; }
 .full.paged .check li::before { position: absolute; left: 0; top: calc(var(--e) * var(--g) * 3.1mm); font-size: calc(var(--e) * 12.5pt); line-height: 1; }
 .full.paged .check .qhead li::before, .full.paged .col > .check > ol:first-child > li::before { top: calc(var(--e) * 1.5mm); }
-.full.paged .check .q { margin: 0; font-size: calc(var(--e) * 9.8pt); line-height: calc(var(--e) * 13pt); font-weight: 600; letter-spacing: -.003em; color: var(--ink); }
+.full.paged .check .q { margin: 0; font-size: calc(var(--e) * 9.8pt); line-height: calc(var(--e) * 13pt);
+  font-weight: 600; letter-spacing: -.003em; color: var(--ink); }
 .full.paged .check .a { margin: calc(var(--e) * 1.3mm) 0 0; font-family: ${BODY.stack}; font-variation-settings: ${BODY.axes};
   font-size: calc(var(--e) * ${BODY.size}); line-height: calc(var(--e) * ${BODY.line});
   letter-spacing: .003em; color: var(--ink-2); }

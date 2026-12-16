@@ -11,7 +11,9 @@ test('the first use is spelled out, with the right article and capital, and the 
   const done = new Set<string>();
   assert.equal(spell('An HVPG of 10 mmHg is CSPH.', done), 'A hepatic venous pressure gradient (HVPG) of 10 mmHg is clinically significant portal hypertension (CSPH).');
   assert.equal(spell('The HVPG and CSPH again.', done), 'The HVPG and CSPH again.');
-  assert.equal(spell('HVPG falls on carvedilol.'), 'Hepatic venous pressure gradient (HVPG) falls on carvedilol.');
+  assert.equal(spell('HVPG falls on carvedilol.'), 'The hepatic venous pressure gradient (HVPG) falls on carvedilol.');
+  assert.equal(spell('Read SAAG and calculate HVPG, PPG'), 'Read the serum–ascites albumin gradient (SAAG) and calculate the hepatic venous pressure gradient (HVPG), portal pressure gradient (PPG)');
+  assert.equal(spell('Treat CSPH; his LSM rises'), 'Treat clinically significant portal hypertension (CSPH); his liver stiffness measurement (LSM) rises');
   assert.equal(spell('She has an EGD and a TIPS and NSBBs.'), 'She has an upper endoscopy (EGD) and a transjugular intrahepatic portosystemic shunt (TIPS) and nonselective beta-blockers (NSBBs).');
 });
 
