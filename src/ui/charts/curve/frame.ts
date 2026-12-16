@@ -447,7 +447,8 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
       taken.push([px - rr2 - 1, py - rr2 - 1, px + rr2 + 1, py + rr2 + 1]);
       rings.push([px, py]);
     });
-    // (a ring on the plot's edge, the case at week 0, stood on the axis numbers: the "1" and the "3.5" of Pregnancy 1 and 2. The numbers of that side move out together, so the column stays one column.)
+    // (a ring on the plot's edge, the case at week 0, stood on the axis numbers: the "1" and the "3.5" of Pregnancy 1 and 2.
+    // The numbers of that side move out together, so the column stays one column.)
     for (const side of ['end', 'start'] as const) {
       const col = gridShapes.filter((q): q is TextShape => q.k === 'text' && q.anchor === side && Math.abs(q.x - (side === 'end' ? L - 6 : R + 6)) < 0.01);
       const want = Math.max(0, ...col.flatMap((q) => rings.map(([px, py]) => {
