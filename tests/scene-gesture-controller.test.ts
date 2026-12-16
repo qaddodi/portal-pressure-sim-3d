@@ -484,3 +484,49 @@ test('free exploration: a drag turns past 25° (no stop) and Fit takes the short
   assert.ok(Math.abs(o) <= 3 + 1e-9);
   r.run(1500); assert.ok(Math.abs(o) < 1e-3, `home ${o}`);
 });
+
+test('a finger tap on a named structure picks at once; on empty space it waits out the double tap (INT-04)', () => {
+  const T = { pointerType: 'touch' };
+  const NAMED = 300;
+  const mk = (over: Partial<GestureHost> = {}) => { const log: [number, number][] = []; const r = rig({ named: (x) => x === NAMED, tap: (x, y) => { log.push([x, y]); }, ...over }); return { r, log }; };
+  const { r, log } = mk();
+  r.ptr('pointerdown', 1, NAMED, 300, T); r.ptr('pointerup', 1, NAMED, 300, T);
+  assert.deepEqual(log, [[NAMED, 300]], 'on a name: reaches host.tap at 0 ms');
+  r.run(400); assert.equal(log.length, 1, 'and is not picked a second time when the window runs out');
+  const e = mk();
+  e.r.ptr('pointerdown', 1, 500, 300, T); e.r.ptr('pointerup', 1, 500, 300, T);
+  assert.equal(e.log.length, 0, 'on empty space: nothing at 0 ms'); e.r.run(300);
+  assert.equal(e.log.length, 0, 'nor at 300 ms'); e.r.run(40);
+  assert.deepEqual(e.log, [[500, 300]], 'it picks when the double-tap window (DOUBLE_TAP_MS) has run out');
+  // a host that never says (no `named`) keeps the wait
+  const u = rig(); u.ptr('pointerdown', 1, NAMED, 300, T); u.ptr('pointerup', 1, NAMED, 300, T);
+  assert.equal(u.taps.length, 0, 'without host.named every finger tap waits');
+});
+
+test('a double tap on a named structure frames it and keeps the card the first tap opened; off any name it puts the pick back and zooms ×2', () => {
+  const T = { pointerType: 'touch' };
+  const mk = (framed: boolean) => {
+    let sel: string | null = 'was';
+    const frames: number[] = [];
+    const r = rig({ named: () => true, tap: () => { sel = 'LGV'; }, picked: () => sel, setPicked: (p) => { sel = p as string | null; }, frame: (x) => { frames.push(x); return framed; } });
+    return { r, frames, get sel() { return sel; } };
+  };
+  const a = mk(true);
+  a.r.ptr('pointerdown', 1, 300, 300, T); a.r.ptr('pointerup', 1, 300, 300, T); assert.equal(a.sel, 'LGV', 'picked at once');
+  a.r.advance(100);
+  a.r.ptr('pointerdown', 1, 301, 300, T); a.r.ptr('pointerup', 1, 301, 300, T); a.r.run(1500);
+  assert.deepEqual(a.frames, [301], 'the second tap frames the name');
+  assert.equal(a.sel, 'LGV', 'and keeps the card');
+  assert.equal(a.r.hand.k, 1, 'no ×2 zoom on top of the frame');
+  const b = mk(false);
+  b.r.ptr('pointerdown', 1, 300, 300, T); b.r.ptr('pointerup', 1, 300, 300, T); b.r.advance(100);
+  b.r.ptr('pointerdown', 1, 300, 300, T); b.r.ptr('pointerup', 1, 300, 300, T); b.r.run(1500);
+  assert.equal(b.sel, 'was', 'no frame: what the first tap picked is put back');
+  assert.ok(Math.abs(b.r.hand.k - 2) < 1e-6, 'and the point zooms ×2');
+  // a held second touch slid up or down is the one-finger zoom, not a pick
+  const c = mk(true);
+  c.r.ptr('pointerdown', 1, 300, 300, T); c.r.ptr('pointerup', 1, 300, 300, T); c.r.advance(100);
+  c.r.ptr('pointerdown', 1, 300, 300, T); c.r.ptr('pointermove', 1, 300, 340, T); c.r.ptr('pointerup', 1, 300, 340, T); c.r.run(500);
+  assert.equal(c.sel, 'was', 'the slide-zoom puts the first tap\'s pick back');
+  assert.deepEqual(c.frames, []);
+});

@@ -27,7 +27,7 @@ export const FIGURE_CLAIM = 'figure';
 //   one finger after a pinch       carries on as a pan (never a tap, never thrown)
 //   trackpad two-finger scroll     pan        trackpad pinch (and Ctrl or ⌘ + wheel)   zoom about the pointer
 //   mouse wheel                    zoom about the pointer, glided      double click   zoom in ×2 (Shift: out) about the point
-//   double tap                     zoom in ×2 about the point; a finger's tap picks after 0.32 s, so a double tap never highlights
+//   double tap                     zoom in ×2 about the point; a finger's tap on empty space waits 0.32 s (a double tap there never highlights); on a named structure it picks at once
 //   double tap or click on a name  frames that vessel or organ as a slide would (free play: the host's `frame`); on empty space the ×2 zoom
 //   double tap, hold, slide        one-finger zoom about the point (down: in, up: out)
 //   one finger held still ~0.4 s   then drag: turns the camera (and tilts it where the view allows a free turn) instead of panning
@@ -99,6 +99,9 @@ export interface GestureHost {
   setPicked(sel: unknown): void;
   /** Right click, or a long press that lifts without moving (a finger's `touch`): the figure's menu for what is there. */
   context(x: number, y: number, touch?: boolean): void;
+  /** Whether a tap at (x, y) lands on a named vessel or organ the host would pick (free play). A finger's tap there picks at once (no 0.32 s wait); a second tap frames it and keeps
+   *  the card, or, off any name, puts the pick back and zooms (the mouse's double click, I-10). Absent: every finger tap waits for a possible second one. */
+  named?(x: number, y: number, touch: boolean): boolean;
   /** A double tap or double click (zoom in) at (x, y): the host frames the named vessel or organ there as a slide would and answers true,
    *  or answers false and the ×2 zoom about the point runs. Absent: always the zoom. */
   frame?(x: number, y: number, touch: boolean): boolean;
@@ -121,7 +124,7 @@ type Drag =
   | { type: 'rotate'; x: number; y: number; orbit0: number; pitch0?: number; moved: boolean; trail: number[]; touch: boolean; held?: boolean; still?: boolean; pair?: PairTurn }
   | { type: 'pan'; x: number; y: number; v0: View; moved: boolean; trail: number[]; noFling: boolean; touch: boolean }
   | { type: 'pinch'; pa: [number, number]; pb: [number, number]; d0: number; k0: number; anchor: Pt; moved: boolean; m0: Pt; tilt?: { o0: number; p0: number }; mode?: 'zoom' | 'tilt' }
-  | { type: 'dzoom'; m: Pt; y0: number; k0: number; anchor: Pt; moved: boolean; prev: unknown }
+  | { type: 'dzoom'; m: Pt; y0: number; k0: number; anchor: Pt; moved: boolean; prev: unknown; at: boolean }
   | { type: 'ignore' };
 
 export interface Gestures {
@@ -156,7 +159,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   const hand = createGlideTracker();
   let handAge = 80;
   const handSample = (age: number) => { hand.sample(host.hand(), env.now()); handAge = age; };
-  let lastTap: { t: number; x: number; y: number; sel: unknown } | null = null;
+  let lastTap: { t: number; x: number; y: number; sel: unknown; at: boolean } | null = null;   // at: this finger tap picked at once (a named structure)
   let animId = 0, cancelFlick: (() => void) | null = null, flicking = false, orbitId = 0;
   const touchesDown = new Set<number>();
   let menuAt: { x: number; y: number; t: number } | null = null;   // where a right press just opened the menu
@@ -208,8 +211,6 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     animateTo(k <= FIT_K ? { k, ...homePan(k, homeOf()) } : hardOf(to), undefined, null);
   };
 
-  /** The double tap's and the double click's zoom in: the host frames a named structure under the point (free play only: a talk's frame is the slide's), else ×2 about it. */
-  const zoomInAt = (x: number, y: number, touch: boolean) => { if (!host.frame?.(x, y, touch)) animZoomAt(x, y, 2); };
 
   // ── the spring-back: back inside the limits, never lost ────────────────────────────────────────────────────────────────────────
   const kMin = () => host.kMin?.() ?? K_MIN;
@@ -416,7 +417,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       const m = { x: ev.clientX, y: ev.clientY };
       if (tapT) { env.clearTimer(tapT); tapT = 0; }   // the first tap never picks: the viewer is zooming
       claimPointer(ev.pointerId, FIGURE_CLAIM);   // (the slide's dock and swipe leave this finger alone: in a talk the zoom moved the data card too)
-      drag = { type: 'dzoom', m, y0: ev.clientY, k0: host.hand().k, anchor: anchorAt(m, host.hand(), host.centre()), moved: false, prev: lastTap.sel };
+      drag = { type: 'dzoom', m, y0: ev.clientY, k0: host.hand().k, anchor: anchorAt(m, host.hand(), host.centre()), moved: false, prev: lastTap.sel, at: lastTap.at };
       return;
     }
     // a mouse turns the figure; Shift or the middle button pans (a trackpad's own two fingers pan through wheel events)
@@ -502,7 +503,17 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     const d = drag;
     if (!d) return;
     if (d.type === 'ignore') { if (!pointers.size) { drag = null; springBack(); } return; }
-    if (d.type === 'dzoom') { drag = null; if (d.moved) springBack(); else if (ev.type === 'pointerup') { lastTap = null; zoomInAt(ev.clientX, ev.clientY, true); } return; }
+    if (d.type === 'dzoom') {
+      drag = null;
+      // (the first tap picked at once, as it landed on a name: the slide-zoom is not a pick, so what it picked is put back;
+      // a lifted second tap frames that name and keeps the card, else it puts the pick back and zooms)
+      if (d.moved) { if (d.at) host.setPicked(d.prev); springBack(); }
+      else if (ev.type === 'pointerup') {
+        lastTap = null;
+        if (!host.frame?.(ev.clientX, ev.clientY, true)) { if (d.at) host.setPicked(d.prev); animZoomAt(ev.clientX, ev.clientY, 2); }
+      }
+      return;
+    }
     if (d.type === 'pinch') {
       // one finger stays down: it carries on as a pan (never as a tap, never thrown on release)
       const rest = [...pointers.values()][0];
@@ -539,8 +550,12 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       if (ev.shiftKey) animZoomAt(ev.clientX, ev.clientY, 1 / 2); else animZoomAt(ev.clientX, ev.clientY, 2);
       return;
     }
-    lastTap = { t: now, x: ev.clientX, y: ev.clientY, sel: host.picked() };
-    if (isFinger(ev.pointerType) && !still()) {
+    const finger = isFinger(ev.pointerType);
+    const at = finger && !still() && !!host.named?.(ev.clientX, ev.clientY, true);
+    lastTap = { t: now, x: ev.clientX, y: ev.clientY, sel: host.picked(), at };
+    // a finger's tap on a named structure picks at once (INT-04, owner 16 Dec): a second tap frames it and keeps the card, as a double click does
+    if (at) { host.tap(ev.clientX, ev.clientY, true); return; }
+    if (finger && !still()) {
       // a finger's tap waits for a possible second tap (a double tap zooms and never highlights, not even for a moment); then it picks as before
       const x = ev.clientX, y = ev.clientY;
       if (tapT) env.clearTimer(tapT);

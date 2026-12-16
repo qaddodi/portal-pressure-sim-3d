@@ -412,6 +412,8 @@ function SceneBridge() {
         if (cel.view === 'lobule') { const h = cel.pickLobule(x, y, raycaster.current); lobulePicked(h ? lobuleSel(h) : null, h); return; }   // (the lobule's parts, by 2D's own rule: lobule/pick.ts)
         tapSelect(hitAt(x, y, !!touch), { picked: cel.highlight.picked, pick: (id) => sceneApi.pick(id), body: cel.view === 'body' });
       },
+      // a finger's tap on a vessel or organ the tap would pick (Anatomy and Circuit, free play) picks at once; on empty space, the lobule and the sinusoid it waits out a double tap (INT-04)
+      named: (x, y, touch) => !talkOn() && (cel.view === 'body' || cel.view === 'circuit') && !scenePicksHeld() && hitAt(x, y, touch) !== null,
       // a double tap or double click on a named vessel or organ frames it as a slide would (camera audit F4, free play only), as a hand's move; on nothing it is the ×2 zoom
       frame: (x, y, touch) => {
         if (talkOn() || cel.view !== 'body' || scenePicksHeld()) return false;
