@@ -874,7 +874,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     // (design lead's ruling, 14 Dec pm: the waiting figure shrinks to its floor; one that cannot fit even there waits, as before))
     // (one set to wait for the head of the next column while the words fill this one (balance's `defer`) lets them by)
     while (held.length && !early.has(held[0]!) && held[0]!.from !== unit.from && fitHere(held[0]!)) held.shift();
-    if (held.length && !early.has(held[0]!) && held[0]!.from !== unit.from && !next()) return unit;
+    // (but text never waits for a figure (design lead, 15 Dec, the journal float rule): where the region has a next column, the chart that waits will head it, so the next block's
+    // heading and words fill the foot of this one first rather than leave it blank (Mohammad, 16 Dec, tips-doppler p5 and Ascites p1: "empty!!!!!"; the model's Letter column
+    // feet, 16 Dec: 61 of the 250 short columns stood over a chart that waited while the next block could not go ahead of it). Its own figures wait behind the chart, in order.
+    // At a region's last column the chart still heads the next sheet before anything of another block.)
+    if (held.length && !early.has(held[0]!) && held[0]!.from !== unit.from && !runAhead() && !next()) return unit;
     let u = unit;
     for (;;) {
       const fresh1 = empty();
@@ -917,6 +921,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     }
   }
 
+  /** Whether the next block's words may fill the foot of this column while a chart waits for the head of the next: the region has a next column, empty, that the chart fits. */
+  const runAhead = (): boolean => {
+    const nx = col.nextElementSibling as HTMLElement | null;
+    return !!nx && !nx.children.length && !empty();
+  };
   /** The figures laid to wait for the head of the next column while the words after them fill this one (relay's `defer`). */
   let early = new Set<Unit>();
   /** Lays `us` again in the current region at `h` mm of height (null: the room the sheet leaves it): true when they all fit in its columns, none running over. `defer`: the figures and

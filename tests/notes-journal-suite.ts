@@ -7,6 +7,9 @@ import assert from 'node:assert/strict';
 import { TALKS, layTalk, type Laid, type PaperName } from './notes-model-dom.ts';
 import { RULES, meanBlank } from './notes-journal-rules.ts';
 
+/** The column feet still left blank over a waiting figure, per paper (16 Dec: Letter 10 before the run-ahead fix, 8 after). */
+const WORDS_PAST_FIGURE_MAX: Record<string, number> = { letter: 8, iphone: 99 };
+
 /** Every journal rule over every talk laid on one paper. */
 export function journalSuite(paper: PaperName): void {
 const laid: Laid[] = [];
@@ -39,6 +42,10 @@ test('the mean page stays under its goal of blank paper (model numbers: a ratche
   assert.deepEqual(f, [], `${f.length} faults`);
 });
 test('text never waits for a figure: no heading ends a column over room for its words while they go on in a later column', { todo: 'four left (iPhone: gastric-varices p11, stiffness p3, history p1, p3)' }, () => judge(RULES.headWords));
+test('text never waits for a figure past a block\'s end: no column foot blank over a waiting figure while the next block\'s words follow it (model numbers: a ratchet, it only goes down)', () => {
+  const f = faults(RULES.wordsPastFigure);
+  assert.ok(f.length <= WORDS_PAST_FIGURE_MAX[paper], `${f.length} faults, the most allowed ${WORDS_PAST_FIGURE_MAX[paper]}:\n${f.join('\n')}`);
+});
 test('no region with one column empty beside a full one', { todo: 'not yet built' }, () => judge(RULES.noLoneColumn));
 test('every page at most 5% blank, the last included (model numbers)', { todo: 'the journal page maker is not yet at 5% on every page' }, () => judge(RULES.pageBlank));
 }
