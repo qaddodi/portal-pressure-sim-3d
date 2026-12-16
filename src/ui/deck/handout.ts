@@ -255,7 +255,9 @@ const paper = (S: string): string => `
   ${S} .say:not(.cont) > p.lead:first-child::first-letter { float: left; margin: 1.3mm 1.6mm 0 0; font-family: ${DISPLAY_STACK}; font-size: ${DC_PT}pt; line-height: ${DC_BOX_PT}pt;
     font-weight: 600; font-variation-settings: 'opsz' 72; color: var(--ink); }
   /* the key line, the section's standfirst, in Inter under the title */
-  ${S} .line-say { margin-top: ${GAPS.half}; max-width: 150mm; }
+  /* a key line runs the whole measure it stands in, as the standfirst does: a 150 mm measure of its own left the paper to the right of its lines blank on every sheet as wide as the type area
+     (owner, 15 Dec: "why doesn't the subheading extend to this blank space", Sites 1, Circulation 1; a plate's head, a region across both columns) */
+  ${S} .line-say { margin-top: ${GAPS.half}; max-width: none; }
   ${S} .line-say p + p { margin-top: ${GAPS.tight}; }
   ${S} .line-say p { font-size: ${TYPE.key}; line-height: ${LEAD.key}; font-weight: 500; letter-spacing: -.002em; }
   /* the reading text in the reading face (BODY), on its line (BODY.line: one band of a figure's outline, notes-wrap.ts BAND_MM) */
@@ -380,10 +382,13 @@ ${paper('.full.paged')}
 .full.paged :is(.say, .ask) { hyphenate-limit-chars: 7 3 4; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 4; -webkit-hyphenate-limit-lines: 2; }
 /* (a head of any kind, a key line, a question and the section line over a later question are never hyphenated, and their lines are balanced, so none ends on a word alone: rec 12; one list, HEADS,
    for every kind of head, since the review's questions and its "Section N" lines stood outside it and left a last line of one word on 216 questions and 462 section lines, 15 Dec) */
-.full.paged :is(${HEADS}, .line-say p, .aims li) { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
+.full.paged :is(${HEADS}, .aims li) { -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
 /* (every other block of words: no lone short word on a paragraph's last line, wherever the block stands: the aims, a list's items, a review question's answer, a caption) */
 .full.paged :is(p, li, dd, td, th, .fig-key .fk-name) { text-wrap: pretty; }
-.full.paged :is(.line-say, h1, h2, .ask .q, .check .q) { text-wrap: balance; }
+.full.paged :is(h1, h2, .ask .q, .check .q) { text-wrap: balance; }
+/* (a key line is set as the standfirst is: never hyphenated, each line taking every word that fits, the last the short one; balancing pulled all its lines in from the right and left a strip
+   of paper blank beside a key line in a column, HVPG 2, Circulation 3, owner, 15 Dec: "wtf this empty space") */
+.full.paged :is(.line-say, .line-say p) { -webkit-hyphens: manual; hyphens: manual; text-wrap: wrap; }
 .full.paged .say p + p, .full.paged .say + .say:not(.cont) p:first-child { margin-top: 0; text-indent: 1.2em; } .full.paged .slide .say + .say { margin-top: 0; }
 /* the magazine pass (13 Dec review, /mnt/project-files/notes-magazine-13dec/recs.md; the samples he approved, 14 Dec): one accent ink, used on purpose (the part of the talk in the running head,
    the kicker, the section number, a figure's number, the Q, the numbers of the outline and the aims), the readings are stat rows, the article ends on a small mark */

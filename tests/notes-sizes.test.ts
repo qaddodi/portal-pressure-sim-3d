@@ -72,3 +72,14 @@ test('the opening\'s standfirst and title use the whole measure of the sheet: no
   assert.doesNotMatch(/\.full\.paged \.sum \{[^}]*\}/.exec(CSS)?.[0] ?? '', /max-width: \d|text-wrap: (balance|pretty)/, 'and it is neither balanced nor looked ahead');
   assert.match(CSS, /\.full\.paged \.cover \.cover-top h1 \{ text-wrap: wrap; \}/, 'the title fills its lines (the heads\' balance rule is for heads in a column)');
 });
+
+test('a key line runs the whole measure it stands in, as the standfirst does: no width of its own, no balancing (owner, 15 Dec: "why doesn\'t the subheading extend to this blank space")', () => {
+  assert.match(CSS, /\.full\.paged \.line-say \{[^}]*max-width: none;/, 'no 150 mm measure of its own');
+  assert.doesNotMatch(CSS, /\.line-say \{[^}]*max-width: \d/);
+  assert.match(CSS, /\.full\.paged :is\(\.line-say, \.line-say p\) \{[^}]*text-wrap: wrap;/, 'each line takes every word that fits');
+  // (the heads' balance rule lists every kind of head, the key line too (notes-type.ts HEADS, which also keeps its words together): the key line's own rule comes after it, at the same weight)
+  const bare = CSS.replace(/\/\*[\s\S]*?\*\//g, ''), own = bare.indexOf('.full.paged :is(.line-say, .line-say p)');
+  for (const m of bare.matchAll(/[^{}]*\{[^}]*text-wrap: (balance|pretty)[^}]*\}/g)) {
+    if (/line-say/.test(m[0].split('{')[0]!)) assert.ok(m.index! < own, `a key line is never balanced: ${m[0].trim().slice(0, 120)}`);
+  }
+});

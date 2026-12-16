@@ -422,8 +422,9 @@ export function columnAll(root: Element, stay = false): void {
  * column's edge, and each moved name's straight leader redrawn from its dot to the name's nearest side. `rightMm(y0, y1)` / `leftMm(y0, y1)`: how far a name may reach, mm from the figure's
  * left, between those heights (mm from its top): the words beside a plate.
  */
-export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number, pageWords = '', stay = false): void {
-  if (stay) stayOnPaper(svg, figMm, pageWords);
+export function layNames(svg: Element, figMm: number, rightMm?: (y0: number, y1: number) => number, leftMm?: (y0: number, y1: number) => number, pageWords = '', stay = false,
+  cut: Cut = NO_CUT): void {
+  if (stay) stayOnPaper(svg, figMm, pageWords, cut);
   else placeOnPaper(svg, figMm, rightMm, leftMm, pageWords);
   // (then every leader is seen on paper: seeAllLeaders)
   const vb = viewBoxOf(svg);
@@ -480,12 +481,21 @@ export function oneTextPerLine(svg: Element): void {
  * layNames staying put (PRINT_STAY): every name set on the one printed type scale where the app set it (printType), then the names that meet another slid along their leader, at most two
  * lines, or the less important left off (clearNames). No name is grown or shrunk to fit.
  */
-function stayOnPaper(svg: Element, figMm: number, pageWords: string): void {
+function stayOnPaper(svg: Element, figMm: number, pageWords: string, cut: Cut = NO_CUT): void {
   const vb = viewBoxOf(svg);
   if (!vb || !(figMm > 0) || !nameEls(svg).length) return;
   const unit = figMm / vb.w;
   printType(svg, unit);
-  clearNames(svg, picOf(svg, vb), pageWords, roomOf(vb, picOf(svg, vb), unit));
+  clearNames(svg, picOf(svg, vb), pageWords, cutRoom(roomOf(vb, picOf(svg, vb), unit), cut, unit));
+}
+
+/** How far a figure's drawing runs past the type area at each side, mm (a bled figure, notes-wrap.ts bleedOf): its names are kept inside the type area, only the drawing bleeds. */
+export interface Cut { l: number; r: number }
+export const NO_CUT: Cut = { l: 0, r: 0 };
+/** The names' room with the bled strip at each side taken off: no name stands in the margin or off the paper (owner, 15 Dec: "huge figures that bleed outside the paper", words in the type area). */
+export function cutRoom(room: Room, cut: Cut, unit: number): Room {
+  if (!(unit > 0)) return room;
+  return { ...room, x0: room.x0 + Math.max(0, cut.l) / unit, x1: room.x1 - Math.max(0, cut.r) / unit };
 }
 
 const r2 = (v: number): string => String(Math.round(v * 100) / 100);
